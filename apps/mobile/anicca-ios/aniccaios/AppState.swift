@@ -278,10 +278,15 @@ final class AppState: ObservableObject {
             userProfile.displayName = credentials.displayName
             saveUserProfile()
         }
-        Task { await SubscriptionManager.shared.handleLogin(appUserId: credentials.userId) }
-        
-        // Mixpanel: ユーザー識別
-        AnalyticsManager.shared.identify(userId: credentials.userId)
+        Task {
+            await SubscriptionManager.shared.handleLogin(appUserId: credentials.userId)
+            // Keep Mixpanel distinct_id equal to the RevenueCat appUserID after login.
+            // Identifying with the Apple user id here used to diverge the two systems.
+            if SubscriptionManager.shared.isConfigured {
+                AnalyticsManager.shared.identify(userId: Purchases.shared.appUserID)
+            }
+            AnalyticsManager.shared.setUserProperty("apple_user_id", value: credentials.userId)
+        }
         
         // Phase 6: LLM生成Nudgeを取得
         Task {

@@ -38,10 +38,12 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         // Purchase は RevenueCat → Singular S2S で自動送信（アプリ側不要）
         SingularManager.shared.configure(launchOptions: launchOptions)
 
-        // ASA Attribution取得 → app_opened トラック（この順序が重要）
+        // app_opened must fire and flush immediately at launch. Waiting for AdServices
+        // used to drop the only external install (GB, 2026-11-09) before Mixpanel uploaded.
+        AnalyticsManager.shared.track(.appOpened)
+        AnalyticsManager.shared.flush()
         Task {
             await ASAAttributionManager.shared.fetchAttributionIfNeeded()
-            AnalyticsManager.shared.track(.appOpened)
         }
 
         Task {
@@ -67,6 +69,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
 
     func applicationDidEnterBackground(_ application: UIApplication) {
         AnalyticsManager.shared.suspendCurrentScreenVisit()
+        AnalyticsManager.shared.flush()
     }
 
     /// Register for remote notifications when the user has granted alert authorization.

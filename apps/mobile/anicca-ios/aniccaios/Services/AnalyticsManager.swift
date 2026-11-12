@@ -1,4 +1,5 @@
 import Foundation
+import Darwin
 import SwiftUI
 import Mixpanel
 import StoreKit
@@ -15,12 +16,47 @@ final class AnalyticsManager {
     private var sessionID: String { screenVisits.sessionID }
     private var screenVisits = ScreenVisitLedger()
 
-    private var context: [String: MixpanelType] {
+    /// review / sandbox / simulator / internal / production.
+    /// Review devices use a sandbox receipt and Apple's review farm model (iPhone99 / iPad99).
+    /// Internal can be forced with Info.plist ANICCA_APP_ENVIRONMENT=internal or ANICCA_INTERNAL=1.
+    static func resolvedAppEnvironment() -> String {
+        if let override = Bundle.main.object(forInfoDictionaryKey: "ANICCA_APP_ENVIRONMENT") as? String,
+           !override.isEmpty {
+            return override
+        }
+        if ProcessInfo.processInfo.environment["ANICCA_INTERNAL"] == "1" {
+            return "internal"
+        }
         #if targetEnvironment(simulator)
-        let environment = "simulator"
+        return "simulator"
         #else
-        let environment = Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt" ? "sandbox" : "production"
+        if isSandboxReceipt() && isLikelyAppReviewDevice() {
+            return "review"
+        }
+        if isSandboxReceipt() {
+            return "sandbox"
+        }
+        return "production"
         #endif
+    }
+
+    static func isSandboxReceipt() -> Bool {
+        Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+    }
+
+    static func isLikelyAppReviewDevice() -> Bool {
+        var sys = utsname()
+        uname(&sys)
+        let machine = withUnsafePointer(to: &sys.machine) {
+            $0.withMemoryRebound(to: CChar.self, capacity: MemoryLayout.size(ofValue: sys.machine)) {
+                String(cString: $0)
+            }
+        }
+        return machine.hasPrefix("iPhone99") || machine.hasPrefix("iPad99")
+    }
+
+    private var context: [String: MixpanelType] {
+        let environment = AnalyticsManager.resolvedAppEnvironment()
         var values: [String: MixpanelType] = [
             "app_id": "ai.anicca.app.ios",
             "app_version": AppConfig.appVersion,
@@ -47,8 +83,46 @@ final class AnalyticsManager {
         
         // イベントpayloadを端末ログへ出力しない。
         Mixpanel.mainInstance().loggingEnabled = false
+
+        // Persist environment on every event even if a call site forgets to merge context.
+        Mixpanel.mainInstance().registerSuperProperties([
+            "app_id": "ai.anicca.app.ios",
+            "app_environment": AnalyticsManager.resolvedAppEnvironment(),
+        ])
         
         logger.info("Mixpanel initialized")
+    }
+
+    func flush() {
+        Mixpanel.mainInstance().flush()
+    }
+
+    /// Super properties + people properties + RevenueCat attributes for install attribution.
+    func setInstallSource(_ source: String, extra: [String: MixpanelType] = [:]) {
+        var props: [String: MixpanelType] = extra
+        let sourceKey = "anicca_install_source_registered"
+        if UserDefaults.standard.string(forKey: sourceKey) == nil {
+            props["install_source"] = source
+            UserDefaults.standard.set(source, forKey: sourceKey)
+        }
+        if !props.isEmpty {
+            Mixpanel.mainInstance().registerSuperProperties(props)
+            setUserProperties(props)
+        }
+        guard SubscriptionManager.shared.isConfigured else { return }
+        var attrs: [String: String] = [:]
+        for (key, value) in props {
+            attrs[key] = String(describing: value)
+        }
+        if !attrs.isEmpty {
+            Purchases.shared.attribution.setAttributes(attrs)
+        }
+        if props["install_source"] != nil {
+            Purchases.shared.attribution.setMediaSource(source)
+        }
+        if let campaign = extra["campaign_ct"] {
+            Purchases.shared.attribution.setCampaign(String(describing: campaign))
+        }
     }
     
     /// ユーザーIDを設定（ログイン時に呼び出し）

@@ -1,6 +1,7 @@
 import Foundation
 import AdServices
 import Mixpanel
+import RevenueCat
 import OSLog
 
 /// Apple Search Ads Attribution Manager
@@ -44,6 +45,7 @@ final class ASAAttributionManager {
 
             // Organicインストールとしてマーク
             AnalyticsManager.shared.setUserProperty("asa_attribution", value: false)
+            AnalyticsManager.shared.setInstallSource("unknown_organic", extra: ["asa_attribution": false])
         }
     }
 
@@ -100,7 +102,9 @@ final class ASAAttributionManager {
         }
 
         AnalyticsManager.shared.setUserProperties(properties)
-        logger.info("ASA attribution properties set in Mixpanel")
+        let source = attribution.attribution ? "apple_search_ads" : "unknown_organic"
+        AnalyticsManager.shared.setInstallSource(source, extra: properties)
+        logger.info("ASA attribution properties set in Mixpanel and RevenueCat")
     }
 }
 
