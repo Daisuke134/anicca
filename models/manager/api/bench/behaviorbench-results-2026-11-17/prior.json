@@ -1,0 +1,331 @@
+{
+  "arm": "prior",
+  "harness_revision": "ddd646ed2bbecdb79094eb56763ee7664d2f8e1a",
+  "samples_requested": 10,
+  "seed": 42,
+  "generation": {
+    "max_tokens": 512,
+    "temperature": 0.8,
+    "top_p": 0.95,
+    "seed_supported_by_manager": false
+  },
+  "tasks": {
+    "pers_score_pred": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "surv_resp_pred": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "missing_surv_resp": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "seq_surv_resp": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "demo_pred_age": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "acrossdim_pers_score": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "workflow_idea_generation": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface",
+        "Workflow group/BLEURT adapter not implemented"
+      ]
+    },
+    "workflow_method_recommendation": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface",
+        "Workflow group/BLEURT adapter not implemented"
+      ]
+    },
+    "workflow_outcome_prediction": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface",
+        "Workflow group/BLEURT adapter not implemented"
+      ]
+    },
+    "workflow_title_prediction": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface",
+        "Workflow group/BLEURT adapter not implemented"
+      ]
+    },
+    "workflow_impact_prediction": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface",
+        "Workflow group/BLEURT adapter not implemented"
+      ]
+    },
+    "ieo_economics": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "game_behavior_dictator": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "game_behavior_ultimatum_proposer": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "game_behavior_ultimatum_responder": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "game_behavior_trust_investor": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "game_behavior_trust_banker": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "game_behavior_public_goods": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "game_behavior_bomb": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "game_behavior_guessing": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "game_behavior_push_pull": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "multiround_behavior_dictator": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "multiround_behavior_trust_investor": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "multiround_behavior_trust_banker_inv50": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "multiround_behavior_trust_banker_inv100": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "multiround_behavior_public_goods": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "multiround_behavior_bomb": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "multiround_behavior_guessing": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "multiround_behavior_push_pull": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "acrossgame_behavior_dictator": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "acrossgame_behavior_ultimatum_proposer": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "acrossgame_behavior_ultimatum_responder": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "acrossgame_behavior_trust_investor": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "acrossgame_behavior_trust_banker": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "acrossgame_behavior_public_goods": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "acrossgame_behavior_bomb": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "acrossgame_behavior_guessing": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "acrossgame_behavior_push_pull": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    },
+    "strategic_gameplay_guessing": {
+      "status": "NOT_MEASURED",
+      "metrics": null,
+      "reasons": [
+        "Dataset unavailable",
+        "Hillstrom prior has no BehaviorBench generation interface"
+      ]
+    }
+  }
+}
