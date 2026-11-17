@@ -1,0 +1,250 @@
+From 5e8f3a2554a7ffff42023a11883e7010de068c92 Mon Sep 17 00:00:00 2001
+From: Daisuke Narita <140220114+Daisuke134@users.noreply.github.com>
+Date: Sun, 15 Nov 2026 19:55:52 +0000
+Subject: [PATCH] fix(ios): correct widget intent APIs and bundle composition
+
+Resolve the four diagnostics from CI run 43753958986 (PR #9369):
+1. WidgetConfiguration.swift:39, no matching initializer: remove unsupported
+   default from the dynamic String @Parameter initializer; supply For you
+   through WidgetCategoryOptions.defaultResult() instead.
+2. AniccaWidget.swift:105, missing _AppIntents_SwiftUI: import AppIntents
+   alongside SwiftUI to expose Button(intent:label:) through its overlay.
+3. AniccaWidgetBundle.swift:9, ControlWidget is not Widget: remove the sample
+   timer control from buildBlock and delete its unused implementation/intents.
+4. AniccaWidgetBundle.swift:6, opaque return mismatch: remove the invalid
+   control-bearing return and use a top-level iOS 17 availability return
+   followed by the iOS 16 fallback, per SE-0360.
+
+Preserve 538b7c315 Q2 configuration/save/privacy/premium changes, Live Activity,
+iOS 16.6 deployment target and Swift language settings. No non-widget
+production changes. Document the removed control in the bundle.
+
+Verification: reviewed Apple String options/defaultResult/Button signatures
+and Swift SE-0360. Python unittest discovery: 44 tests, 40 pass, 2 skip
+(Swift unavailable), 2 previously documented failures:
+- test_free_onboarding_completes_without_a_network_or_purchase_gate
+- test_primary_offer_and_alternatives_do_not_have_competing_scroll_regions
+Re-ran Q2 widget_check.py: before 14 FAIL/1 WARN, after 2 FAIL/1 WARN,
+iOS16 6 FAIL/1 WARN, unchanged residuals. git diff --check passes.
+No Xcode/Swift on Linux; native compile confirmation remains for macOS CI.
+Commit only on the assigned branch; do not push.
+---
+ .../AniccaWidget/AniccaWidget.swift           |  1 +
+ .../AniccaWidget/AniccaWidgetBundle.swift     | 16 ++--
+ .../AniccaWidget/AniccaWidgetControl.swift    | 81 -------------------
+ .../AniccaWidget/WidgetConfiguration.swift    |  4 +-
+ docs/gates/widget-verification.md             | 40 +++++++++
+ docs/team/BOARD.md                            |  1 +
+ 6 files changed, 51 insertions(+), 92 deletions(-)
+ delete mode 100644 apps/mobile/anicca-ios/AniccaWidget/AniccaWidgetControl.swift
+
+diff --git a/apps/mobile/anicca-ios/AniccaWidget/AniccaWidget.swift b/apps/mobile/anicca-ios/AniccaWidget/AniccaWidget.swift
+index 6eee26620..9bc230a96 100644
+--- a/apps/mobile/anicca-ios/AniccaWidget/AniccaWidget.swift
++++ b/apps/mobile/anicca-ios/AniccaWidget/AniccaWidget.swift
+@@ -1,3 +1,4 @@
++import AppIntents
+ import WidgetKit
+ import SwiftUI
+ 
+diff --git a/apps/mobile/anicca-ios/AniccaWidget/AniccaWidgetBundle.swift b/apps/mobile/anicca-ios/AniccaWidget/AniccaWidgetBundle.swift
+index 15bb496d4..3f4f09a14 100644
+--- a/apps/mobile/anicca-ios/AniccaWidget/AniccaWidgetBundle.swift
++++ b/apps/mobile/anicca-ios/AniccaWidget/AniccaWidgetBundle.swift
+@@ -4,19 +4,15 @@ import SwiftUI
+ @main
+ struct AniccaWidgetBundle: WidgetBundle {
+     var body: some Widget {
+-        // Explicit returns use opaque-result availability, not builder conditionals.
+-        if #available(iOS 18.0, *) {
+-            return WidgetBundleBuilder.buildBlock(
+-                AniccaWidget(), AniccaWidgetLiveActivity(), AniccaWidgetControl()
+-            )
+-        } else if #available(iOS 17.0, *) {
++        // The sample timer control was removed: ControlWidget is not a Widget
++        // accepted by this WidgetBundleBuilder.buildBlock overload.
++        if #available(iOS 17.0, *) {
+             return WidgetBundleBuilder.buildBlock(
+                 AniccaWidget(), AniccaWidgetLiveActivity()
+             )
+-        } else {
+-            return WidgetBundleBuilder.buildBlock(
+-                LegacyAniccaWidget(), AniccaWidgetLiveActivity()
+-            )
+         }
++        return WidgetBundleBuilder.buildBlock(
++            LegacyAniccaWidget(), AniccaWidgetLiveActivity()
++        )
+     }
+ }
+diff --git a/apps/mobile/anicca-ios/AniccaWidget/AniccaWidgetControl.swift b/apps/mobile/anicca-ios/AniccaWidget/AniccaWidgetControl.swift
+deleted file mode 100644
+index 3db31c899..000000000
+--- a/apps/mobile/anicca-ios/AniccaWidget/AniccaWidgetControl.swift
++++ /dev/null
+@@ -1,81 +0,0 @@
+-//
+-//  AniccaWidgetControl.swift
+-//  AniccaWidget
+-//
+-//  Created by CBNS03 on 2025/12/07.
+-//
+-
+-import AppIntents
+-import SwiftUI
+-import WidgetKit
+-
+-@available(iOS 18.0, *)
+-struct AniccaWidgetControl: ControlWidget {
+-    static let kind: String = "ai.anicca.app.ios.AniccaWidget"
+-
+-    var body: some ControlWidgetConfiguration {
+-        AppIntentControlConfiguration(
+-            kind: Self.kind,
+-            provider: Provider()
+-        ) { value in
+-            ControlWidgetToggle(
+-                "Start Timer",
+-                isOn: value.isRunning,
+-                action: StartTimerIntent(value.name)
+-            ) { isRunning in
+-                Label(isRunning ? "On" : "Off", systemImage: "timer")
+-            }
+-        }
+-        .displayName("Timer")
+-        .description("A an example control that runs a timer.")
+-    }
+-}
+-
+-@available(iOS 18.0, *)
+-extension AniccaWidgetControl {
+-    struct Value {
+-        var isRunning: Bool
+-        var name: String
+-    }
+-
+-    struct Provider: AppIntentControlValueProvider {
+-        func previewValue(configuration: TimerConfiguration) -> Value {
+-            AniccaWidgetControl.Value(isRunning: false, name: configuration.timerName)
+-        }
+-
+-        func currentValue(configuration: TimerConfiguration) async throws -> Value {
+-            let isRunning = true // Check if the timer is running
+-            return AniccaWidgetControl.Value(isRunning: isRunning, name: configuration.timerName)
+-        }
+-    }
+-}
+-
+-@available(iOS 18.0, *)
+-struct TimerConfiguration: ControlConfigurationIntent {
+-    static let title: LocalizedStringResource = "Timer Name Configuration"
+-
+-    @Parameter(title: "Timer Name", default: "Timer")
+-    var timerName: String
+-}
+-
+-@available(iOS 18.0, *)
+-struct StartTimerIntent: SetValueIntent {
+-    static let title: LocalizedStringResource = "Start a timer"
+-
+-    @Parameter(title: "Timer Name")
+-    var name: String
+-
+-    @Parameter(title: "Timer is running")
+-    var value: Bool
+-
+-    init() {}
+-
+-    init(_ name: String) {
+-        self.name = name
+-    }
+-
+-    func perform() async throws -> some IntentResult {
+-        // Start the timer…
+-        return .result()
+-    }
+-}
+diff --git a/apps/mobile/anicca-ios/AniccaWidget/WidgetConfiguration.swift b/apps/mobile/anicca-ios/AniccaWidget/WidgetConfiguration.swift
+index 17b930ec4..807dc9f2e 100644
+--- a/apps/mobile/anicca-ios/AniccaWidget/WidgetConfiguration.swift
++++ b/apps/mobile/anicca-ios/AniccaWidget/WidgetConfiguration.swift
+@@ -2,6 +2,8 @@ import AppIntents
+ import WidgetKit
+ 
+ struct WidgetCategoryOptions: DynamicOptionsProvider {
++    func defaultResult() async -> String? { "For you" }
++
+     func results() async throws -> [String] {
+         ["For you"] + Set(WidgetContentStore(defaults: AppGroup.userDefaults).words.map(\.category)).sorted()
+     }
+@@ -36,7 +38,7 @@ struct NudgeConfiguration: WidgetConfigurationIntent {
+     static let description = IntentDescription("Choose your words. Extra themes and refresh frequencies require Premium. iOS controls actual refresh timing.")
+ 
+     @Parameter(title: "Name", default: "Anicca") var name: String
+-    @Parameter(title: "Category", default: "For you", optionsProvider: WidgetCategoryOptions()) var category: String
++    @Parameter(title: "Category", optionsProvider: WidgetCategoryOptions()) var category: String
+     @Parameter(title: "Theme", default: .sage) var theme: NudgeTheme
+     @Parameter(title: "Refresh", default: .daily) var refresh: NudgeRefresh
+ }
+diff --git a/docs/gates/widget-verification.md b/docs/gates/widget-verification.md
+index 43d2b90a2..dfa1e84a3 100644
+--- a/docs/gates/widget-verification.md
++++ b/docs/gates/widget-verification.md
+@@ -1,5 +1,45 @@
+ # Issue #96 widget surface gate — resume verification
+ 
++## PR #9369 compiler repair (2026-11-15 UTC)
++
++CI run 43753958986 reported four widget compiler diagnostics. The follow-up
++keeps the extension's iOS 16.6 deployment target and Swift 5 language mode:
++
++- `WidgetConfiguration.swift:39`: the dynamic String options initializer has
++  no `default:` argument. Use `WidgetCategoryOptions.defaultResult()` to retain
++  the `For you` default, and pass only title/optionsProvider to `@Parameter`.
++- `AniccaWidget.swift:105`: import AppIntents alongside SwiftUI so the
++  `_AppIntents_SwiftUI` cross-import overlay exposes `Button(intent:label:)`.
++- `AniccaWidgetBundle.swift:9`: remove the sample timer ControlWidget from the
++  Widget-only `buildBlock` call and delete its unused implementation/intents.
++  The folder uses synchronized Xcode membership; no project-file edit is needed.
++- `AniccaWidgetBundle.swift:6`: remove the invalid iOS 18 return expression and
++  keep a top-level iOS 17 availability return plus an unconditional iOS 16
++  fallback, following Swift SE-0360. Both branches contain only Widgets and
++  retain Live Activity. The opaque-return diagnostic accompanied the invalid
++  ControlWidget expression; native confirmation remains pending.
++
++API review references:
++[String options initializer](https://developer.apple.com/documentation/appintents/intentparameter/init(title:description:inputoptions:requestvaluedialog:inputconnectionbehavior:optionsprovider:)),
++[defaultResult](https://developer.apple.com/documentation/appintents/dynamicoptionsprovider/defaultresult()),
++[Button intent initializer](https://developer.apple.com/documentation/swiftui/button/init(intent:label:)),
++[SE-0360, implemented in Swift 5.7](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0360-opaque-result-types-with-availability.md).
++
++Re-ran `python3 -m unittest discover -s apps/mobile/anicca-ios/scripts/tests -v`:
++44 tests, 40 passed, the same two paywall failures named below, two Swift skips.
++Re-ran the unmodified `widget_check.py` on all three source fixtures: before
++14 FAIL/1 WARN, after 2 FAIL/1 WARN, iOS16 6 FAIL/1 WARN, matching the prior
++audit. These are source fixtures, not compiler verification. `git diff --check`
++passed; no references to the deleted control or its intents remain in iOS source.
++Swift/Xcode are unavailable on this Linux host, so no native RED/GREEN or build
++success is claimed. No non-widget production files or Q2 gate fixtures changed.
++
++Read installed Superpowers 7.0.1 using-superpowers, systematic-debugging,
++test-driven-development and verification-before-completion. Astra Advisor is
++not exposed. Source-boundary still rejects the old Life Manager checkout path;
++the explicit assignment overrides it and the team workflow's push instruction.
++Commit on `codex/widget-gate-fix` only, no push; keep the assigned worktree.
++
+ ## Result and remaining work
+ 
+ The interrupted changes are retained and completed as a source candidate on
+diff --git a/docs/team/BOARD.md b/docs/team/BOARD.md
+index 2902f7a14..57a25119f 100644
+--- a/docs/team/BOARD.md
++++ b/docs/team/BOARD.md
+@@ -379,3 +379,4 @@
+ - 2026-11-14 19:13 JST / Codex / Anicca iOS Issue #9353 第3ラウンド: Optional Boolビルド不備・CI全文ログ、04/08 reveal、合成ユーザー、3要素eval記録をローカル実装。Sol独立レビュー3指摘を修正・再レビュー解消。Python39件=37成功2skip、新規ローカライズ欠落0。Xcode/実画面/通知sender完全case接続は未確認・未完、D-01〜D-16未完。commit/push/ASC操作0、既存phase1 worktreeに差分を委任元へ。
+ 
+ - 2026-11-16 JST / Codex / Issue #96 widget再開: 全差分の破損監査、iOS 16.6互換経路・17以降個別設定/保存・案内/対照群計測を実装。gate 14→2 FAIL/1 WARN（共有・ストア掲載残）、iOS16は6 FAIL/1 WARN。既存40成功/2既存失敗/2skip維持。Swift/Xcode/実機未検証。証拠 docs/gates/widget-verification.md、現在branchへcommitのみ、push/ASC変更なし。
++- 2026-11-16 JST / Codex / PR #9369 widgetビルド4診断対応: 動的カテゴリの既定値をproviderへ移動、AppIntents import追加、未実装timer Control削除、bundle可用性分岐整理。Q2と非widget動作維持。Python40成功/既知2失敗/2skip、gate既存値維持、API照合済み・Xcode未検証。証拠 docs/gates/widget-verification.md。現branchへcommitのみ、pushなし。次: macOS CIビルド。
+-- 
+2.43.0
+
