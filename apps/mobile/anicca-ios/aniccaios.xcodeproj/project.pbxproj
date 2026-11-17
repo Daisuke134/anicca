@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F22400000000000000000001 /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = F22400000000000000000002 /* Sentry */; };
 		F61A00000000000000000001 /* RiveRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = F61A00000000000000000002 /* RiveRuntime */; };
 		E54CE0022F14A00100000002 /* ManagerBenchCaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E54CE0012F14A00100000001 /* ManagerBenchCaseTests.swift */; };
 		E44CE0022F14A00100000002 /* SyntheticUserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E44CE0012F14A00100000001 /* SyntheticUserTests.swift */; };
@@ -186,6 +187,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F22400000000000000000001 /* Sentry in Frameworks */,
 				F61A00000000000000000001 /* RiveRuntime in Frameworks */,
 				A0714DDC2FC1D35400D7F9C7 /* Singular in Frameworks */,
 				840BA3AC2EC772EA005CDB8D /* RevenueCatUI in Frameworks */,
@@ -372,6 +374,7 @@
 			);
 			name = aniccaios;
 			packageProductDependencies = (
+				F22400000000000000000002 /* Sentry */,
 				F61A00000000000000000002 /* RiveRuntime */,
 				840BA3A92EC772EA005CDB8D /* RevenueCat */,
 				840BA3AB2EC772EA005CDB8D /* RevenueCatUI */,
@@ -458,6 +461,7 @@
 			mainGroup = 8471AE722EB783E1002CECAA;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				F22400000000000000000003 /* XCRemoteSwiftPackageReference "sentry-cocoa" */,
 				F61A00000000000000000003 /* XCRemoteSwiftPackageReference "rive-ios" */,
 				840BA3A82EC772EA005CDB8D /* XCRemoteSwiftPackageReference "purchases-ios" */,
 				840BA3AD2EC77316005CDB8D /* XCRemoteSwiftPackageReference "ComponentsKit" */,
@@ -1555,6 +1559,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+        F22400000000000000000003 /* XCRemoteSwiftPackageReference "sentry-cocoa" */ = {
+            isa = XCRemoteSwiftPackageReference;
+            repositoryURL = "https://github.com/getsentry/sentry-cocoa.git";
+            requirement = {
+                kind = exactVersion;
+                version = 9.35.0;
+            };
+        };
 		F61A00000000000000000003 /* XCRemoteSwiftPackageReference "rive-ios" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/rive-app/rive-ios";
@@ -1606,6 +1618,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+        F22400000000000000000002 /* Sentry */ = {
+            isa = XCSwiftPackageProductDependency;
+            package = F22400000000000000000003 /* XCRemoteSwiftPackageReference "sentry-cocoa" */;
+            productName = Sentry;
+        };
 		F61A00000000000000000002 /* RiveRuntime */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = F61A00000000000000000003 /* XCRemoteSwiftPackageReference "rive-ios" */;
