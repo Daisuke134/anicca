@@ -1,0 +1,506 @@
+[
+  {
+    "task_family": "game_behavior",
+    "model": "Grok",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "XAI_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "game_behavior",
+    "model": "GPT",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "OPENAI_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "game_behavior",
+    "model": "Claude",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "ANTHROPIC_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "game_behavior",
+    "model": "Manager v1",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "127.0.0.1:8791/health connection refused; manager-wiring checkout absent"
+  },
+  {
+    "task_family": "game_behavior",
+    "model": "Be.FM 1.5-4B",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "No local model server/weights configured; research only"
+  },
+  {
+    "task_family": "game_behavior",
+    "model": "prior",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "No preregistered upstream prior for this task family; do not substitute a dummy model"
+  },
+  {
+    "task_family": "multiround_behavior",
+    "model": "Grok",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "XAI_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "multiround_behavior",
+    "model": "GPT",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "OPENAI_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "multiround_behavior",
+    "model": "Claude",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "ANTHROPIC_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "multiround_behavior",
+    "model": "Manager v1",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "127.0.0.1:8791/health connection refused; manager-wiring checkout absent"
+  },
+  {
+    "task_family": "multiround_behavior",
+    "model": "Be.FM 1.5-4B",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "No local model server/weights configured; research only"
+  },
+  {
+    "task_family": "multiround_behavior",
+    "model": "prior",
+    "status": "MEASURED",
+    "score": null,
+    "reason": "Eight full subtasks x two repeats. Push/pull: 500/500 invalid counted wrong per run, Accuracy 0. Other seven: zero invalid. See behaviorbench-runs.json."
+  },
+  {
+    "task_family": "acrossgame_behavior",
+    "model": "Grok",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "XAI_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "acrossgame_behavior",
+    "model": "GPT",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "OPENAI_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "acrossgame_behavior",
+    "model": "Claude",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "ANTHROPIC_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "acrossgame_behavior",
+    "model": "Manager v1",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "127.0.0.1:8791/health connection refused; manager-wiring checkout absent"
+  },
+  {
+    "task_family": "acrossgame_behavior",
+    "model": "Be.FM 1.5-4B",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "No local model server/weights configured; research only"
+  },
+  {
+    "task_family": "acrossgame_behavior",
+    "model": "prior",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "No preregistered upstream prior for this task family; do not substitute a dummy model"
+  },
+  {
+    "task_family": "surv_resp_pred",
+    "model": "Grok",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "XAI_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "surv_resp_pred",
+    "model": "GPT",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "OPENAI_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "surv_resp_pred",
+    "model": "Claude",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "ANTHROPIC_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "surv_resp_pred",
+    "model": "Manager v1",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "127.0.0.1:8791/health connection refused; manager-wiring checkout absent"
+  },
+  {
+    "task_family": "surv_resp_pred",
+    "model": "Be.FM 1.5-4B",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "No local model server/weights configured; research only"
+  },
+  {
+    "task_family": "surv_resp_pred",
+    "model": "prior",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "No preregistered upstream prior for this task family; do not substitute a dummy model"
+  },
+  {
+    "task_family": "seq_surv_resp",
+    "model": "Grok",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "XAI_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "seq_surv_resp",
+    "model": "GPT",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "OPENAI_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "seq_surv_resp",
+    "model": "Claude",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "ANTHROPIC_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "seq_surv_resp",
+    "model": "Manager v1",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "127.0.0.1:8791/health connection refused; manager-wiring checkout absent"
+  },
+  {
+    "task_family": "seq_surv_resp",
+    "model": "Be.FM 1.5-4B",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "No local model server/weights configured; research only"
+  },
+  {
+    "task_family": "seq_surv_resp",
+    "model": "prior",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "No preregistered upstream prior for this task family; do not substitute a dummy model"
+  },
+  {
+    "task_family": "missing_surv_resp",
+    "model": "Grok",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "XAI_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "missing_surv_resp",
+    "model": "GPT",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "OPENAI_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "missing_surv_resp",
+    "model": "Claude",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "ANTHROPIC_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "missing_surv_resp",
+    "model": "Manager v1",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "127.0.0.1:8791/health connection refused; manager-wiring checkout absent"
+  },
+  {
+    "task_family": "missing_surv_resp",
+    "model": "Be.FM 1.5-4B",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "No local model server/weights configured; research only"
+  },
+  {
+    "task_family": "missing_surv_resp",
+    "model": "prior",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "No preregistered upstream prior for this task family; do not substitute a dummy model"
+  },
+  {
+    "task_family": "strategic_gameplay_guessing",
+    "model": "Grok",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "XAI_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "strategic_gameplay_guessing",
+    "model": "GPT",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "OPENAI_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "strategic_gameplay_guessing",
+    "model": "Claude",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "ANTHROPIC_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "strategic_gameplay_guessing",
+    "model": "Manager v1",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "127.0.0.1:8791/health connection refused; manager-wiring checkout absent"
+  },
+  {
+    "task_family": "strategic_gameplay_guessing",
+    "model": "Be.FM 1.5-4B",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "No local model server/weights configured; research only"
+  },
+  {
+    "task_family": "strategic_gameplay_guessing",
+    "model": "prior",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "No preregistered upstream prior for this task family; do not substitute a dummy model"
+  },
+  {
+    "task_family": "pers_score_pred",
+    "model": "Grok",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "XAI_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "pers_score_pred",
+    "model": "GPT",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "OPENAI_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "pers_score_pred",
+    "model": "Claude",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "ANTHROPIC_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "pers_score_pred",
+    "model": "Manager v1",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "127.0.0.1:8791/health connection refused; manager-wiring checkout absent"
+  },
+  {
+    "task_family": "pers_score_pred",
+    "model": "Be.FM 1.5-4B",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "No local model server/weights configured; research only"
+  },
+  {
+    "task_family": "pers_score_pred",
+    "model": "prior",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "No preregistered upstream prior for this task family; do not substitute a dummy model"
+  },
+  {
+    "task_family": "acrossdim_pers_score",
+    "model": "Grok",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "XAI_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "acrossdim_pers_score",
+    "model": "GPT",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "OPENAI_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "acrossdim_pers_score",
+    "model": "Claude",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "ANTHROPIC_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "acrossdim_pers_score",
+    "model": "Manager v1",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "127.0.0.1:8791/health connection refused; manager-wiring checkout absent"
+  },
+  {
+    "task_family": "acrossdim_pers_score",
+    "model": "Be.FM 1.5-4B",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "No local model server/weights configured; research only"
+  },
+  {
+    "task_family": "acrossdim_pers_score",
+    "model": "prior",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "No preregistered upstream prior for this task family; do not substitute a dummy model"
+  },
+  {
+    "task_family": "demo_pred_age",
+    "model": "Grok",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "XAI_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "demo_pred_age",
+    "model": "GPT",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "OPENAI_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "demo_pred_age",
+    "model": "Claude",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "ANTHROPIC_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "demo_pred_age",
+    "model": "Manager v1",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "127.0.0.1:8791/health connection refused; manager-wiring checkout absent"
+  },
+  {
+    "task_family": "demo_pred_age",
+    "model": "Be.FM 1.5-4B",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "No local model server/weights configured; research only"
+  },
+  {
+    "task_family": "demo_pred_age",
+    "model": "prior",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "No preregistered upstream prior for this task family; do not substitute a dummy model"
+  },
+  {
+    "task_family": "scientific_workflow (all five subtasks)",
+    "model": "Grok",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "XAI_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "scientific_workflow (all five subtasks)",
+    "model": "GPT",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "OPENAI_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "scientific_workflow (all five subtasks)",
+    "model": "Claude",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "ANTHROPIC_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "scientific_workflow (all five subtasks)",
+    "model": "Manager v1",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "127.0.0.1:8791/health connection refused; manager-wiring checkout absent"
+  },
+  {
+    "task_family": "scientific_workflow (all five subtasks)",
+    "model": "Be.FM 1.5-4B",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "No local model server/weights configured; research only"
+  },
+  {
+    "task_family": "scientific_workflow (all five subtasks)",
+    "model": "prior",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "No preregistered upstream prior for this task family; do not substitute a dummy model"
+  },
+  {
+    "task_family": "ieo_economics",
+    "model": "Grok",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "XAI_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "ieo_economics",
+    "model": "GPT",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "OPENAI_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "ieo_economics",
+    "model": "Claude",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "ANTHROPIC_API_KEY not present in process environment; no configured endpoint"
+  },
+  {
+    "task_family": "ieo_economics",
+    "model": "Manager v1",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "127.0.0.1:8791/health connection refused; manager-wiring checkout absent"
+  },
+  {
+    "task_family": "ieo_economics",
+    "model": "Be.FM 1.5-4B",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "No local model server/weights configured; research only"
+  },
+  {
+    "task_family": "ieo_economics",
+    "model": "prior",
+    "status": "NOT_MEASURED",
+    "score": null,
+    "reason": "No preregistered upstream prior for this task family; do not substitute a dummy model"
+  }
+]

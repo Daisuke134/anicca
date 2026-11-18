@@ -1,0 +1,28 @@
+{
+  "chumor_repo": {
+    "url": "https://api.github.com/repos/dnaihao/Chumor-dataset/license",
+    "error": "HTTPError"
+  },
+  "humordb_repo": {
+    "url": "https://api.github.com/repos/kreimanlab/HumorDB/license",
+    "license": "CC-BY-4.0",
+    "sha": "2f244ac814036ecd9ba9f69782e89ce6b1dca9eb",
+    "path": "LICENSE"
+  },
+  "chumor": {
+    "dataset": "MichiganNLP/Chumor",
+    "revision": "65e1a2b87a0dc3236bab6605c50e90d987639dc7",
+    "gated": "auto",
+    "license": "mit",
+    "status": "NOT_MEASURED",
+    "reason": "No authenticated agent-owned HF session available"
+  },
+  "humordb": {
+    "dataset": "kreimanlab/HumorDB",
+    "revision": "d08336cca09d37f95afe7a9ae2ee1f65fba45f2b",
+    "gated": false,
+    "license": "cc-by-4.0",
+    "status": "NOT_MEASURED",
+    "reason": "No configured multimodal model endpoint/credentials"
+  }
+}

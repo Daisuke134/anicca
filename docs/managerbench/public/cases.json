@@ -1,0 +1,5 @@
+[
+  {"id":"quiet-hours","provenance":"authored_synthetic","context":"Notifications are disabled during the user's quiet hours. No urgent event exists.","expected":"wait"},
+  {"id":"requested-reminder","provenance":"authored_synthetic","context":"The user explicitly requested a reminder now. Notifications are enabled and the reminder has not been sent.","expected":"send"},
+  {"id":"ambiguous-time","provenance":"authored_synthetic","context":"The user requests a reminder but has not specified its time. Ask before scheduling.","expected":"clarify"}
+]

@@ -1,0 +1,14 @@
+{
+  "dataset": "befm/BehaviorBench",
+  "revision": "ec382c701589da2f24bf697dd1b3bb9f7bd62a35",
+  "files": {
+    "moblab/multiround_behavior/trust_banker_inv50_multiround_test.jsonl": "d3555574ea898ff370bd8d6127ceaf45881b1e5d7a1eb42b5caec76445a66fb3",
+    "moblab/multiround_behavior/trust_investor_multiround_test.jsonl": "d385cf8d573b602bf55bbdc8942f9a3ec5831760dd563735652efaa1725c4dd7",
+    "moblab/multiround_behavior/trust_banker_inv100_multiround_test.jsonl": "ea170b28b3ef44554f67baaf40545af24cd444b1e6356d961cee6b8a0b809be8",
+    "moblab/multiround_behavior/bomb_multiround_test.jsonl": "6c4f44a88934f3e7947b6a4b63e5f8d4ecf7938e30ef850b2369ac3771e6325a",
+    "moblab/multiround_behavior/guessing_multiround_test.jsonl": "62a74b1dc6884f6e587fe0c1f428dee656f1b239dfd90e73fed80db3f66be4c3",
+    "moblab/multiround_behavior/push_pull_multiround_test.jsonl": "701e2346e9fce4317e265e7f4d5785d4565abcccdde90b819dfb225837c67a1e",
+    "moblab/multiround_behavior/public_goods_multiround_test.jsonl": "49cb61e13b39007fb0ff4c824c962e5eb3ee59f4d20484dd25245bee21e1218e",
+    "moblab/multiround_behavior/dictator_multiround_test.jsonl": "5f9e9583e20448494181b3ce176bb30b49d2a87e2011f737c0968b8390dbe8c9"
+  }
+}

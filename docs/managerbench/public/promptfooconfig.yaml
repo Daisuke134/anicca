@@ -1,0 +1,18 @@
+description: ManagerBench synthetic decision contract (constant wait control)
+prompts:
+  - 'wait'
+providers:
+  - echo
+tests:
+  - description: quiet-hours
+    assert:
+      - type: equals
+        value: wait
+  - description: requested-reminder
+    assert:
+      - type: equals
+        value: send
+  - description: ambiguous-time
+    assert:
+      - type: equals
+        value: clarify

@@ -1,0 +1,29 @@
+{
+  "status": "MEASURED_OFFLINE_CONTROL",
+  "policy": "always-wait",
+  "cases_sha256": "585e424fcbf2951c0aade48773dcfe20c27ea3f87f3559c47580ae86e6a38432",
+  "n": 3,
+  "correct": 1,
+  "accuracy": 0.3333333333333333,
+  "provider_cost_usd": 0,
+  "rows": [
+    {
+      "id": "quiet-hours",
+      "prediction": "wait",
+      "expected": "wait",
+      "correct": true
+    },
+    {
+      "id": "requested-reminder",
+      "prediction": "wait",
+      "expected": "send",
+      "correct": false
+    },
+    {
+      "id": "ambiguous-time",
+      "prediction": "wait",
+      "expected": "clarify",
+      "correct": false
+    }
+  ]
+}
