@@ -61,3 +61,28 @@ python -m models.manager.product.export_cases /private/cases.db > /private/cases
 Only measured in-window observations become positive response fields. Missing
 observations stay unknown; old rows without the new projection are skipped.
 The export is read-only, and account deletion removes the source rows.
+
+## Guest home decisions (2026-11-22)
+
+`POST /manager/guest/decisions` is the only anonymous route. Body:
+`{ "guest_id": "<installation UUID>", "delivery_id": "<UUID>", "context": { ... } }`.
+Context uses the existing daily_home schema, including categorical synthetic_user
+answers. Account, sender, observation, upload and deletion routes retain auth.
+Guest UUIDs are bearer-like installation identifiers, not verified accounts.
+They are HMAC namespaced separately from account identities; never use one to
+access account data. Responses retain the generated candidates, weighted choice,
+model provenance and atomic ManagerBench assignment. No-send remains valid.
+
+iOS uses the existing public product origin
+`https://manager-product-production.up.railway.app` directly for guests;
+authenticated users continue through the authenticated proxy. Deploy this product
+source to that service before shipping the client; its older deployment lacks
+this route. Do not expose other private service endpoints without their auth.
+
+Anonymous input is capped at 16 KiB. SQLite-backed hourly limits permit 10
+requests per client IP and 200 total, including retries and failed generations.
+Counters survive workers/restarts and expire after an hour. Use one shared durable
+store. Configure uvicorn forwarded-IP trust only for the actual ingress proxy;
+never trust arbitrary forwarded headers. With no trusted forwarded-IP setup,
+clients behind one proxy share its conservative quota. Guest IDs are not IPs and
+rotating them does not bypass the IP/global caps. No raw IP is stored.

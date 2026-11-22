@@ -52,7 +52,15 @@ final class ModelWordsService {
     /// Account, categorical answers, language, time band and local day bind retries to one
     /// draw. Never reuse the pre-model DailyAffirmationStore's catalog cache.
     func today(user: SyntheticUser, language: String, now: Date = Date()) async throws -> ModelWordDecision {
-        guard let account = AppState.shared.authStatus.userId else { throw AniccaAPIError.unauthorized }
+        let account = AppState.shared.authStatus.userId
+        let guestID: String
+        if let saved = UserDefaults.standard.string(forKey: "modelWordsGuestID"), UUID(uuidString: saved) != nil {
+            guestID = saved
+        } else {
+            guestID = UUID().uuidString.lowercased()
+            UserDefaults.standard.set(guestID, forKey: "modelWordsGuestID")
+        }
+        let identity = account.map { "account:" + $0 } ?? "guest:" + guestID
         let calendar = Calendar.current
         let context: [String: Any] = [
             "source": "daily_home", "language": language,
@@ -61,18 +69,22 @@ final class ModelWordsService {
             "synthetic_user": ["answer_ids": user.answerSnapshot.values, "answer_version": user.answerSnapshot.version]
         ]
         let day = calendar.dateComponents([.year, .month, .day], from: now)
-        let bytes = try JSONSerialization.data(withJSONObject: ["account": account,
+        let bytes = try JSONSerialization.data(withJSONObject: ["account": identity,
             "day": [day.year!, day.month!, day.day!], "timezone": calendar.timeZone.identifier,
             "context": context], options: [.sortedKeys])
         let hex = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
         let raw = Array(hex.prefix(32))
         let id = "\(String(raw[0..<8]))-\(String(raw[8..<12]))-\(String(raw[12..<16]))-\(String(raw[16..<20]))-\(String(raw[20..<32]))"
-        var request = URLRequest(url: AppConfig.proxyBaseURL.appendingPathComponent("manager/decisions"))
+        // Guests use the public product service; the account proxy requires JWT.
+        let baseURL = account == nil ? AppConfig.managerGuestBaseURL : AppConfig.proxyBaseURL
+        var request = URLRequest(url: baseURL.appendingPathComponent(account == nil ? "manager/guest/decisions" : "manager/decisions"))
         request.httpMethod = "POST"
         request.timeoutInterval = 75
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONSerialization.data(withJSONObject: ["delivery_id": id, "context": context])
-        try await NetworkSessionManager.shared.setAuthHeaders(for: &request)
+        var body: [String: Any] = ["delivery_id": id, "context": context]
+        if account == nil { body["guest_id"] = guestID }
+        request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        if account != nil { try await NetworkSessionManager.shared.setAuthHeaders(for: &request) }
         let (data, response) = try await NetworkSessionManager.shared.session.data(for: request)
         guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
             throw AniccaAPIError.serviceUnavailable

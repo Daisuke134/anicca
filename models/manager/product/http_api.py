@@ -20,6 +20,52 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
             raise HTTPException(401, 'authentication required')
         return hmac.new(pseudonym_key, str(account).encode(), hashlib.sha256).hexdigest()
 
+    @api.post('/guest/decisions')
+    async def guest_decide(request: Request):
+        # Bound parsing before model work. Forwarded headers are deliberately
+        # ignored: only the server's configured trusted proxy may set client IP.
+        import json
+        import time
+        import uuid
+        from starlette.concurrency import run_in_threadpool
+        raw = bytearray()
+        async for chunk in request.stream():
+            raw.extend(chunk)
+            if len(raw) > 16384:
+                raise HTTPException(413, 'decision body too large')
+        try:
+            body = json.loads(raw)
+            guest = str(uuid.UUID(body['guest_id']))
+            if set(body) != {'guest_id', 'delivery_id', 'context'}:
+                raise ValueError('invalid fields')
+            if body['context']['source'] != 'daily_home' or 'push_state' in body['context']:
+                raise ValueError('guest home only')
+            owner = hmac.new(pseudonym_key, ('guest:' + guest).encode(), hashlib.sha256).hexdigest()
+            address = request.client.host if request.client else 'unknown'
+            bucket = hmac.new(pseudonym_key, ('ip:' + address).encode(), hashlib.sha256).hexdigest()
+
+            def generate():
+                # Durable shared counters bound spend across workers and restarts.
+                now = int(time.time())
+                with store.connect() as db:
+                    db.execute('BEGIN IMMEDIATE')
+                    db.execute('CREATE TABLE IF NOT EXISTS guest_limits (key TEXT PRIMARY KEY, start INTEGER, count INTEGER)')
+                    db.execute('DELETE FROM guest_limits WHERE start <= ?', (now - 3600,))
+                    for key, limit in ((bucket, 10), ('global', 200)):
+                        row = db.execute('SELECT count FROM guest_limits WHERE key=?', (key,)).fetchone()
+                        if row and row[0] >= limit:
+                            raise HTTPException(429, 'guest limit reached', headers={'Retry-After': '3600'})
+                        db.execute('INSERT INTO guest_limits VALUES (?, ?, 1) ON CONFLICT(key) DO UPDATE SET count=count+1', (key, now))
+                return store.decide(owner, body['delivery_id'], body['context'])
+
+            return await run_in_threadpool(generate)
+        except (ValueError, KeyError, TypeError, AttributeError):
+            raise HTTPException(422, 'invalid guest decision or model output')
+        except PermissionError:
+            raise HTTPException(410, 'subject deleted')
+        except OSError:
+            raise HTTPException(503, 'generation unavailable')
+
     @api.post('/decisions')
     async def decide(request: Request):
         owner = await subject(request)

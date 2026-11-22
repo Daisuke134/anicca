@@ -32,6 +32,10 @@ enum AppConfig {
         return url
     }
 
+    static var managerGuestBaseURL: URL {
+        URL(string: "https://manager-product-production.up.railway.app")!
+    }
+
     static var realtimeSessionURL: URL {
         proxyBaseURL.appendingPathComponent("mobile/realtime/session")
     }
