@@ -15,8 +15,9 @@ class Generator:
     model = 'fixture-model'
     def __call__(self, ctx):
         self.context = ctx
-        return [dict(id='a', kind='reflection', text='Let this breath finish.', probability=.8),
+        candidates = [dict(id='a', kind='reflection', text='Let this breath finish.', probability=.8),
                 dict(id='b', kind='none', text='', probability=.2)]
+        return dict(candidates=candidates, notification_times=['09:00']) if 'notification_state' in ctx else candidates
 
 
 def test_home_context_and_bench_journal_are_committed_before_return(tmp_path):

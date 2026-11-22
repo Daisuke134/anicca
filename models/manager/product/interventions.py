@@ -11,6 +11,7 @@ import sqlite3
 import time
 import urllib.request
 import re
+import unicodedata
 from datetime import datetime, timezone
 
 VOCABULARY = {
@@ -88,6 +89,31 @@ def validate_context(context):
         raise ValueError('context must contain enumerated IDs only')
 
 
+# Conservative display-width budget: CJK/emoji use two units. Actual banner
+# layout still depends on the device, font size and notification settings.
+PUSH_TEXT_WIDTH = 80
+
+def validate_push_text(text):
+    if (not isinstance(text, str) or not text.strip()
+            or any(unicodedata.category(c).startswith('C') or c in '\n\r\u2028\u2029' for c in text)
+            or sum(2 if unicodedata.east_asian_width(c) in {'W', 'F'} else 1 for c in text) > PUSH_TEXT_WIDTH):
+        raise ValueError('push text exceeds single-line banner budget')
+
+def validate_notification_times(times):
+    if (not isinstance(times, list) or len(times) > 1440
+            or any(not isinstance(t, str) or not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]', t) for t in times)
+            or times != sorted(set(times))):
+        raise ValueError('expected sorted unique notification times')
+
+def generation_instructions(context):
+    text = ' Text must fit 80 display-width units (CJK/emoji count as two), without newlines. '
+    if 'notification_state' in context:
+        text += ('Also return notification_times: a sorted unique list of local HH:MM times for this day. '
+                 'Choose timing and daily quantity yourself from the context; [] means no notifications. '
+                 'If a persisted plan is supplied, retain it. ')
+    return text
+
+
 def validate_candidates(candidates):
     if not isinstance(candidates, list) or not 2 <= len(candidates) <= 8:
         raise ValueError('expected 2..8 candidates including no-send')
@@ -103,6 +129,8 @@ def validate_candidates(candidates):
             raise ValueError('invalid probability')
         if c['kind'] not in KINDS or not isinstance(c['text'], str) or len(c['text']) > 500:
             raise ValueError('invalid content')
+        if c['kind'] != 'none':
+            validate_push_text(c['text'])
         if (c['kind'] == 'none') != (c['text'] == ''):
             raise ValueError('no-send must have empty text; send must have text')
     if sum(c['kind'] == 'none' for c in candidates) != 1 or abs(math.fsum(c['probability'] for c in candidates) - 1) > 1e-12:
@@ -134,7 +162,7 @@ class ManagerGenerator:
                   '"text":"","probability":0.5}]}. Choose your own kinds, texts and probabilities. '
                   'Include exactly one none action, 2..8 candidates, probabilities sum to 1. '
                   'Kinds: reflection, humor, question, teaching, breathing, action, none. Context: '
-                  + json.dumps(context, sort_keys=True))
+                  + generation_instructions(context) + json.dumps(context, sort_keys=True))
         request = urllib.request.Request(self.base_url + '/v1/generate',
             data=json.dumps({'backend': 'manager-v1', 'prompt': prompt, 'max_tokens': 600}).encode(),
             headers={'Content-Type': 'application/json'})
@@ -142,7 +170,8 @@ class ManagerGenerator:
             result = json.load(response)
         if result['backend'] != 'manager-v1':
             raise ValueError('unexpected model')
-        return json.loads(result['text'])['candidates']
+        payload = json.loads(result['text'])
+        return payload if 'notification_state' in context else payload['candidates']
 
 
 class ChatLLMGenerator:
@@ -174,7 +203,7 @@ class ChatLLMGenerator:
                   'send nothing). Kinds: reflection, humor, question, teaching, breathing, '
                   'action, none. Return JSON only: {"candidates":[{"id":"a","kind":"reflection",'
                   '"text":"...","probability":0.5},{"id":"b","kind":"none","text":"",'
-                  '"probability":0.5}]}. Context: ' + json.dumps(context, sort_keys=True))
+                  '"probability":0.5}]}. Context: ' + generation_instructions(context) + json.dumps(context, sort_keys=True))
         headers = {'Content-Type': 'application/json'}
         if self.api_key:
             headers['Authorization'] = 'Bearer ' + self.api_key
@@ -195,7 +224,8 @@ class ChatLLMGenerator:
             content = content.strip('`')
             if content.startswith('json'):
                 content = content[4:]
-        return json.loads(content.strip())['candidates']
+        payload = json.loads(content.strip())
+        return payload if 'notification_state' in context else payload['candidates']
 
 
 class InterventionStore:
@@ -204,6 +234,8 @@ class InterventionStore:
         self.draw = draw or secrets.SystemRandom().random
         with self.connect() as db:
             db.execute('CREATE TABLE IF NOT EXISTS cases (subject TEXT, id TEXT, body TEXT, PRIMARY KEY(subject,id))')
+            db.execute('CREATE TABLE IF NOT EXISTS notification_plans (subject TEXT, day TEXT, times TEXT, PRIMARY KEY(subject,day))')
+            db.execute('CREATE TABLE IF NOT EXISTS notification_claims (subject TEXT, day TEXT, slot TEXT, PRIMARY KEY(subject,day,slot))')
             db.execute('CREATE TABLE IF NOT EXISTS deleted (subject TEXT PRIMARY KEY)')
 
     def connect(self):
@@ -237,8 +269,32 @@ class InterventionStore:
                 result = json.loads(old[0])
                 if result['context'] != context:
                     raise ValueError('idempotency conflict')
+                if 'push_state' in context:
+                    return dict(result, send=False, replay=True)
                 return result
-            candidates = self.generate(conditioning)
+            state = context.get('push_state')
+            scheduled_at = None
+            times = None
+            if state:
+                row = db.execute('SELECT times FROM notification_plans WHERE subject=? AND day=?',
+                                 (subject, state['local_day'])).fetchone()
+                times = json.loads(row[0]) if row else None
+                conditioning['notification_state'] = dict(local_day=state['local_day'],
+                    current_time=state['slot'], recent_reactions=state['recent_reactions'],
+                    notification_times=times)
+            generated = self.generate(conditioning)
+            if state:
+                if not isinstance(generated, dict):
+                    raise ValueError('model must choose notification times')
+                proposed = generated['notification_times']
+                validate_notification_times(proposed)
+                if times is None:
+                    times = proposed
+                    db.execute('INSERT INTO notification_plans VALUES (?,?,?)',
+                               (subject, state['local_day'], json.dumps(times)))
+                candidates = generated['candidates']
+            else:
+                candidates = generated
             validate_candidates(candidates)
             u, cumulative = self.draw(), 0
             if not 0 <= u < 1:
@@ -249,13 +305,26 @@ class InterventionStore:
                 if u < cumulative:
                     chosen = candidate
                     break
+            send = chosen['kind'] != 'none'
+            if state:
+                # Only the current minute is eligible; missed times are not burst-sent.
+                slot = state['slot']
+                send = send and slot in times
+                if send:
+                    claim = db.execute('INSERT OR IGNORE INTO notification_claims VALUES (?,?,?)',
+                                       (subject, state['local_day'], slot))
+                    send = claim.rowcount == 1
+                    scheduled_at = state['local_day'] + 'T' + slot
             now = self.clock()
             result = dict(delivery_id=decision_id, decision_point_at=now, context=context,
                 generation_context=conditioning,
                 candidates=candidates, chosen=chosen, assigned_probability=chosen['probability'],
-                send=chosen['kind'] != 'none', backend='manager-v1', policy_version='manager-generated-v1',
+                send=send, backend='manager-v1', policy_version='manager-generated-v1',
                 generator_model=getattr(self.generate, 'model', 'manager-v1'),
                 outcome_window_sec=1800, outcome_window_end=now + 1800, observations=[])
+            if state:
+                result.update(notification_times=times, daily_quantity=len(times),
+                              scheduled_at=scheduled_at, replay=False)
             result['managerbench_case'] = managerbench_case(subject, result)
             db.execute('INSERT INTO cases VALUES (?,?,?)', (subject, decision_id, json.dumps(result)))
             return result
@@ -279,4 +348,6 @@ class InterventionStore:
     def delete(self, subject):
         with self.connect() as db:
             db.execute('INSERT OR IGNORE INTO deleted VALUES (?)', (subject,))
+            db.execute('DELETE FROM notification_plans WHERE subject=?', (subject,))
+            db.execute('DELETE FROM notification_claims WHERE subject=?', (subject,))
             db.execute('DELETE FROM cases WHERE subject=?', (subject,))

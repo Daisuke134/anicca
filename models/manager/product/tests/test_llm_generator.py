@@ -26,6 +26,7 @@ class StubChat(BaseHTTPRequestHandler):
         payload = {'candidates': [
             {'id': 'a', 'kind': 'reflection', 'text': WORDS[state], 'probability': 0.85},
             {'id': 'b', 'kind': 'none', 'text': '', 'probability': 0.15}]}
+        payload['notification_times'] = ['09:00']
         out = json.dumps({'choices': [{'message': {'content': json.dumps(payload)}}]}).encode()
         self.send_response(200)
         self.send_header('Content-Type', 'application/json')

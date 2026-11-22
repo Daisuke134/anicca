@@ -61,3 +61,30 @@ python -m models.manager.product.export_cases /private/cases.db > /private/cases
 Only measured in-window observations become positive response fields. Missing
 observations stay unknown; old rows without the new projection are skipped.
 The export is read-only, and account deletion removes the source rows.
+
+Notification timing contract (2026-11-22):
+Push generation now returns candidates plus notification_times (sorted unique local
+HH:MM strings; an empty list means zero notifications). InterventionStore persists
+the first valid daily plan per subject; daily_quantity is its length, with no
+free/pro fixed count. The model receives categorical personalization, local day,
+current minute, recent reactions and the persisted plan. Only the exact current
+minute is eligible; missed times are skipped, not delivered in a burst.
+The sender must poll every minute for eligible users, passing their actual local
+day/minute, without fixed-slot or plan-count filtering. This checkout contains only
+a historical sender.patch, not the deployed APNs sender source; applying that old
+patch alone does not implement this polling contract.
+
+SQLite atomically claims a subject/day/minute before returning send=true.
+Replaying an accepted push ID returns the saved decision with send=false and
+replay=true; a different ID cannot claim the same minute either. This provides
+at-most-once authorization, not guaranteed delivery: a crash after commit can
+lose a notification. The transport must not independently resend an ambiguous
+APNs attempt. Daily quantity is the model's planned opportunities; the candidate
+none action can reduce actual sends.
+
+Both generators and all candidate validation share an 80 display-width-unit text
+budget (wide characters count as two); blank/control/multiline text is rejected.
+This is a conservative content constraint, not a guarantee across iOS devices,
+accessibility font sizes and notification layouts. Actual device validation remains
+necessary. Old README prior-default wording above predates app_from_env's current
+configured OpenRouter generator.
