@@ -255,7 +255,8 @@ final class DecisionPointRecorder {
                              notificationPermissionObservedAt: NotificationScheduler.shared.authorizationObservedAt),
             stimulus: .init(messageId: selection.quote.id, category: selection.quote.categoryID, tags: Array(Set(tags)).sorted(),
                             scheduledAt: now, treatmentAssigned: selection.quote.id,
-                            assignedProbability: selection.assignedProbability, policyVersion: selection.policyVersion)
+                            assignedProbability: selection.assignedProbability, policyVersion: selection.policyVersion,
+                            candidateIDs: selection.candidateIDs, selectionReason: selection.reason)
         )
         if DecisionPointStore.shared.append(record) {
             AppState.shared.recordSyntheticIntervention(messageId: selection.quote.id, deliveryId: deliveryId, event: "selected", at: now)
@@ -263,9 +264,32 @@ final class DecisionPointRecorder {
         AnalyticsManager.shared.track(.nudgeDecisionMade, properties: [
             "delivery_id": deliveryId, "message_id": selection.quote.id, "category": selection.quote.categoryID,
             "assigned_probability": selection.assignedProbability, "policy_version": selection.policyVersion,
-            "selection_reason": selection.reason, "answer_ids": snapshot.analyticsIDs, "answer_version": snapshot.version, "source": source
+            "candidate_ids": selection.candidateIDs, "selection_reason": selection.reason, "answer_ids": snapshot.analyticsIDs, "answer_version": snapshot.version, "source": source
         ])
         return deliveryId
+    }
+
+    /// A delivery keeps the assignment ID across preview, home and notification
+    /// navigation. Re-displaying that same intervention is not a new assignment.
+    func recordDelivery(deliveryId: String, messageId: String, source: String, userInfo: [AnyHashable: Any]? = nil, at date: Date = Date()) {
+        let key = "com.anicca.measuredInterventionDeliveries"
+        var measured = Set(UserDefaults.standard.stringArray(forKey: key) ?? [])
+        guard !measured.contains(deliveryId) else { return }
+        let stimulus = DecisionPointStore.shared.allCases().first {
+            $0.personId == personId && $0.deliveryId == deliveryId
+        }?.stimulus
+        let decision = userInfo?["decision_point"] as? [String: Any]
+        let payload = decision?["stimulus"] as? [String: Any]
+        let candidates = stimulus?.candidateIDs ?? (payload?["candidate_ids"] as? [String])
+            ?? (userInfo?["candidate_ids"] as? [String])
+        let probability = stimulus?.assignedProbability ?? (payload?["assigned_probability"] as? Double)
+            ?? (userInfo?["assigned_probability"] as? Double)
+        AnalyticsManager.shared.trackInterventionDelivered(
+            deliveryId: deliveryId, messageId: messageId, candidateIDs: candidates,
+            assignedProbability: probability, source: source, at: date
+        )
+        measured.insert(deliveryId)
+        UserDefaults.standard.set(Array(measured), forKey: key)
     }
 
     func recordResponse(deliveryId: String, event: ManagerBenchEvent, at date: Date = Date(), messageId: String? = nil) {
@@ -321,7 +345,7 @@ final class DecisionPointRecorder {
         var vocabulary = Dictionary(uniqueKeysWithValues: OnboardingQuestion.allCases.map { ($0.rawValue, $0.optionIDs + ["unknown", "not_asked"]) })
         vocabulary["birth_context", default: []].append("date_provided")
         vocabulary["age_band"] = ["under_18", "18_24", "25_34", "35_44", "45_54", "55_64", "65_plus", "unknown"]
-        vocabulary["desired_state"] = ["calm", "confidence", "focus", "self_love", "unknown"]
+        vocabulary["desired_state"] = ["calm", "confidence", "focus", "self_love", "letting_go", "unknown"]
         vocabulary["pain_points"] = ["stress", "anxiety", "self_doubt", "procrastination", "sleep", "unknown"]
         vocabulary["struggle_frequency"] = ["rarely", "weekly", "daily", "many_times_daily", "unknown"]
         vocabulary["name_status"] = ["unknown", "provided"]

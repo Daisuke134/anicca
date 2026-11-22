@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 enum InitialExperienceStyle {
     static var accent: Color { AppTheme.Colors.accent }
@@ -53,7 +54,8 @@ struct AffirmationGoalStepView: View {
         ("self_love", "growth_goal_self_love", "heart"),
         ("calm", "growth_goal_calm", "leaf"),
         ("confidence", "growth_goal_confidence", "sun.max"),
-        ("focus", "growth_goal_focus", "scope")
+        ("focus", "growth_goal_focus", "scope"),
+        ("letting_go", "growth_goal_letting_go", "wind")
     ]
 
     var body: some View {
@@ -70,6 +72,8 @@ struct AffirmationGoalStepView: View {
                 .fixedSize(horizontal: false, vertical: true)
             ForEach(options, id: \.0) { option in
                 Button {
+                    // Selection feedback while a value changes (Apple HIG, Playing haptics).
+                    UISelectionFeedbackGenerator().selectionChanged()
                     selection = option.0
                 } label: {
                     HStack(spacing: 14) {
@@ -82,6 +86,7 @@ struct AffirmationGoalStepView: View {
                     }
                     .padding(18)
                     .selectionCard(isSelected: selection == option.0)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("onboarding-goal-\(option.0)")
@@ -179,6 +184,9 @@ struct FirstAffirmationStepView: View {
             Button {
                 guard let quote = selection?.quote else { return }
                 let liked = likedStore.toggle(quote, themeID: ThemeStore().selected.rawValue)
+                // Same impact feedback as the home card's like action
+                // (QuoteCardView), so the save moment feels identical.
+                UIImpactFeedbackGenerator(style: .soft).impactOccurred()
                 if liked, let deliveryId {
                     DecisionPointRecorder.shared.recordResponse(deliveryId: deliveryId, event: .saved)
                 }
@@ -189,13 +197,20 @@ struct FirstAffirmationStepView: View {
                     .font(.subheadline).padding(14)
                     .background(AppTheme.Colors.cardBackground.opacity(0.8))
                     .clipShape(RoundedRectangle(cornerRadius: 18))
+                    .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressScaleButtonStyle())
             .disabled(!revealComplete)
             .accessibilityIdentifier("onboarding-first-save")
             Spacer(minLength: 16)
         } footer: {
-            PrimaryButton(title: String(localized: "growth_set_reminders"), isEnabled: revealComplete, action: next)
+            PrimaryButton(title: String(localized: "growth_set_reminders"), isEnabled: revealComplete) {
+                if let quote = selection?.quote {
+                    DailyAffirmationStore.shared.seed(quote, language: appState.effectiveLanguage.rawValue, deliveryId: deliveryId)
+                }
+                if let deliveryId { DecisionPointRecorder.shared.recordResponse(deliveryId: deliveryId, event: .responded) }
+                next()
+            }
                 .accessibilityIdentifier("onboarding-first-continue")
         }
         .onAppear {
@@ -203,6 +218,9 @@ struct FirstAffirmationStepView: View {
         }
         .onChange(of: revealComplete) { revealed in
             if revealed, let quote = selection?.quote {
+                if let deliveryId {
+                    DecisionPointRecorder.shared.recordDelivery(deliveryId: deliveryId, messageId: quote.id, source: "onboarding")
+                }
                 AnalyticsManager.shared.track(.firstAffirmationViewed, properties: ["quote_id": quote.id, "category": quote.categoryID])
             }
         }
@@ -211,15 +229,21 @@ struct FirstAffirmationStepView: View {
     private func computeSelectionIfNeeded() {
         guard selection == nil else { return }
         let user = appState.syntheticUser
+        if let carryover = PersonalizedNudgeSelector.previewCarryoverSelection(
+            cases: DecisionPointStore.shared.allCases(), personId: user.personId,
+            preferredLanguage: appState.effectiveLanguage) {
+            selection = carryover.selection
+            deliveryId = carryover.deliveryId
+            return
+        }
         let band = PersonalizedNudgeSelector.TimeBand.band(forHour: Calendar.current.component(.hour, from: Date()))
-        selection = PersonalizedNudgeSelector.select(
+        selection = OnboardingManagerPrior.select(
             user: user,
             pool: QuoteProvider.shared.all(preferredLanguage: appState.effectiveLanguage),
-            shownAt: user.shownTimestamps,
             band: band
         )
         if let selection, deliveryId == nil {
-            deliveryId = DecisionPointRecorder.shared.recordDecision(selection: selection, syntheticUser: user, source: "onboarding_preview")
+            deliveryId = DecisionPointRecorder.shared.recordDecision(selection: selection, syntheticUser: user, source: "onboarding_first_intervention")
         }
     }
 }
@@ -239,7 +263,7 @@ private struct AffirmationRevealCard: View {
 
     private var answerLabel: String {
         let goal = answerSnapshot.values["desired_state"]?.first ?? "unknown"
-        guard ["calm", "confidence", "focus", "self_love"].contains(goal) else {
+        guard ["calm", "confidence", "focus", "self_love", "letting_go"].contains(goal) else {
             return String(localized: "growth_first_affirmation")
         }
         return NSLocalizedString("growth_goal_\(goal)", comment: "")
@@ -314,11 +338,6 @@ struct ReminderScheduleStepView: View {
     @State private var didInitialize = false
 
     private var sortedSlots: [NudgeSlot] { selectedSlots.sorted() }
-    private var isValid: Bool {
-        if PersonalizationRules.availableSlots(user: appState.syntheticUser).isEmpty { return true }
-        return PersonalizationRules.isValidSchedule(slots: sortedSlots, frequency: frequency)
-            && !sortedSlots.contains { PersonalizationRules.isQuiet($0, quietHours: appState.syntheticUser.quietHours) }
-    }
 
     var body: some View {
         OnboardingPage(alignment: .leading) {
@@ -327,79 +346,25 @@ struct ReminderScheduleStepView: View {
                 .font(AppTheme.Typography.onboardingTitle)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            Text(String(localized: "growth_reminder_explanation"))
+            // Founder rule (2026-11-22): notification timing is the model's
+            // decision, never a question to the user. This step used to ask
+            // "When should we reach you?" and "How many moments a day?" —
+            // that ask itself is the design error. The step now only says
+            // that Anicca chooses the moment. The schedule saved on continue
+            // is the rules proposal from initializeIfNeeded (not a user
+            // choice), so local delivery keeps working while the server
+            // decision engine takes over timing.
+            Text(String(localized: "growth_reminder_model_timing"))
                 .font(.subheadline).foregroundStyle(AppTheme.Colors.secondaryLabel)
                 .fixedSize(horizontal: false, vertical: true)
-            VStack(alignment: .leading, spacing: 10) {
-                Text(String(localized: "growth_slots_title"))
-                    .font(.headline).fixedSize(horizontal: false, vertical: true)
-                ForEach(PersonalizationRules.presetSlots, id: \.self) { slot in
-                    Button {
-                        toggle(slot)
-                    } label: {
-                        HStack(spacing: 14) {
-                            Text(slot.label)
-                            Spacer()
-                            Image(systemName: selectedSlots.contains(slot) ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(selectedSlots.contains(slot) ? AppTheme.Colors.accent : AppTheme.Colors.secondaryLabel)
-                        }
-                        .padding(14)
-                        .selectionCard(isSelected: selectedSlots.contains(slot))
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(PersonalizationRules.isQuiet(slot, quietHours: appState.syntheticUser.quietHours))
-                    .accessibilityIdentifier("onboarding-slot-\(slot.hour)")
-                    .accessibilityAddTraits(selectedSlots.contains(slot) ? .isSelected : [])
-                }
-            }
-            if !appState.syntheticUser.quietHours.filter({ $0 != "none" }).isEmpty {
-                Text(String(localized: PersonalizationRules.availableSlots(user: appState.syntheticUser).isEmpty
-                            ? "adaptive_no_available_times" : "adaptive_quiet_conflict"))
-                    .font(.subheadline).foregroundStyle(AppTheme.Colors.secondaryLabel)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            VStack(alignment: .leading, spacing: 10) {
-                Text(String(localized: "growth_frequency_title"))
-                    .font(.headline).fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 10) {
-                    ForEach(1...PersonalizationRules.freeFrequencyCap, id: \.self) { count in
-                        Button { frequency = count } label: {
-                            HStack(spacing: 8) {
-                                Text("\(count)").font(.headline)
-                                Image(systemName: frequency == count ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(frequency == count ? AppTheme.Colors.accent : AppTheme.Colors.secondaryLabel)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(14)
-                            .selectionCard(isSelected: frequency == count)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("onboarding-frequency-\(count)")
-                        .accessibilityAddTraits(frequency == count ? .isSelected : [])
-                    }
-                }
-                if frequency > selectedSlots.count {
-                    Text(String(localized: "growth_slots_need_more"))
-                        .font(.caption).foregroundStyle(AppTheme.Colors.secondaryLabel)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
         } footer: {
-            PrimaryButton(title: String(localized: "common_continue"), isEnabled: isValid) {
+            PrimaryButton(title: String(localized: "common_continue"), isEnabled: true) {
                 save()
                 next()
             }
             .accessibilityIdentifier("onboarding-reminder-continue")
         }
         .onAppear { initializeIfNeeded() }
-    }
-
-    private func toggle(_ slot: NudgeSlot) {
-        if selectedSlots.contains(slot) {
-            selectedSlots.remove(slot)
-        } else if selectedSlots.count < PersonalizationRules.freeFrequencyCap {
-            selectedSlots.insert(slot)
-        }
     }
 
     private func initializeIfNeeded() {
@@ -466,6 +431,9 @@ struct FirstInterventionStepView: View {
         .onAppear { computeSelectionIfNeeded() }
         .onChange(of: revealComplete) { revealed in
             if revealed, let quote = selection?.quote {
+                if let deliveryId {
+                    DecisionPointRecorder.shared.recordDelivery(deliveryId: deliveryId, messageId: quote.id, source: "onboarding")
+                }
                 AnalyticsManager.shared.track(.firstAffirmationViewed, properties: [
                     "quote_id": quote.id, "category": quote.categoryID, "source": "first_intervention"
                 ])
@@ -491,10 +459,9 @@ struct FirstInterventionStepView: View {
             return
         }
         let band = PersonalizedNudgeSelector.TimeBand.band(forHour: Calendar.current.component(.hour, from: Date()))
-        selection = PersonalizedNudgeSelector.select(
+        selection = OnboardingManagerPrior.select(
             user: user,
             pool: QuoteProvider.shared.all(preferredLanguage: appState.effectiveLanguage),
-            shownAt: user.shownTimestamps,
             band: band
         )
         if let selection, deliveryId == nil {

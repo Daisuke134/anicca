@@ -16,6 +16,28 @@ final class AnalyticsManager {
     private var screenVisits = ScreenVisitLedger()
     private var onboardingAbandonment = OnboardingAbandonmentTracker()
 
+    /// Missing legacy/sender metadata is explicit, never a fabricated propensity.
+    func trackInterventionDelivered(deliveryId: String, messageId: String, candidateIDs: [String]?, assignedProbability: Double?, source: String, at date: Date) {
+        track(.interventionDelivered, properties: Self.interventionDeliveryProperties(
+            deliveryId: deliveryId, messageId: messageId, candidateIDs: candidateIDs,
+            assignedProbability: assignedProbability, source: source, at: date
+        ))
+    }
+
+    static func interventionDeliveryProperties(deliveryId: String, messageId: String, candidateIDs: [String]?, assignedProbability: Double?, source: String, at date: Date) -> [String: MixpanelType] {
+        var properties: [String: MixpanelType] = [
+            "delivery_id": deliveryId, "message_id": messageId,
+            "candidate_ids": candidateIDs ?? [], "source": source,
+            "delivered_at": Int(date.timeIntervalSince1970 * 1_000),
+        ]
+        if let assignedProbability, assignedProbability.isFinite,
+           assignedProbability > 0, assignedProbability <= 1 {
+            properties["assigned_probability"] = assignedProbability
+        }
+        properties["assignment_metadata_available"] = candidateIDs?.contains(messageId) == true && properties["assigned_probability"] != nil
+        return properties
+    }
+
     private var context: [String: MixpanelType] {
         #if targetEnvironment(simulator)
         let environment = "simulator"
@@ -368,6 +390,7 @@ enum AnalyticsEvent: String {
     case notificationPermissionRequested = "notification_permission_requested"
     case notificationPermissionResult = "notification_permission_result"
     case notificationPrimingViewed = "notification_priming_viewed"
+    case interventionDelivered = "intervention_delivered"
     case nudgeDecisionMade = "nudge_decision_made"
     case purchaseStarted = "purchase_started"
     case purchaseResult = "purchase_result"
@@ -379,6 +402,7 @@ enum AnalyticsEvent: String {
     case appOpened = "app_opened"
 
     // Onboarding funnel (v3 — spec-185 Bible-compliant 20-step)
+    case onboardingPaywallArrived = "onboarding_paywall_arrived"
     case onboardingStarted = "onboarding_started"
     case onboardingStepCompleted = "onboarding_step_completed"
     case onboardingStepViewed = "onboarding_step_viewed"
@@ -441,6 +465,11 @@ enum AnalyticsEvent: String {
 }
 
 enum AnalyticsScreenID: String, CaseIterable {
+    case onboardingFocusCategories = "onboarding.focus_categories"
+    case onboardingMicroPreview = "onboarding.micro_preview"
+    case onboardingThemeChoice = "onboarding.theme_choice"
+    case onboardingIconChoice = "onboarding.icon_choice"
+    case onboardingWidgetPreview = "onboarding.widget_preview"
     case onboardingWelcome = "onboarding.welcome"
     case onboardingGoal = "onboarding.goal"
     case onboardingName = "onboarding.name"
@@ -480,6 +509,12 @@ enum AnalyticsScreenID: String, CaseIterable {
 
     static func onboarding(_ step: OnboardingStep) -> AnalyticsScreenID {
         switch step {
+        case .focusCategories: return .onboardingFocusCategories
+        case .microPreview: return .onboardingMicroPreview
+        case .themeChoice: return .onboardingThemeChoice
+        case .iconChoice: return .onboardingIconChoice
+        case .widgetPreview: return .onboardingWidgetPreview
+        case .paywall: return .paywall
         case .welcome: return .onboardingWelcome
         case .goal: return .onboardingGoal
         case .name: return .onboardingName

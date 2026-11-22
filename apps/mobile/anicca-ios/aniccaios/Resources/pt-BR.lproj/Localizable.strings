@@ -560,7 +560,10 @@
 "legal_terms_of_use" = "Terms of Use (EULA)";
 "settings_delete_account" = "Delete Account";
 "settings_delete_account_confirm" = "Delete";
-"settings_delete_account_message" = "This action cannot be undone. All your data, including purchase history and usage data, will be permanently deleted.";
+"settings_delete_account_message" = "Sua conta Anicca e os dados do app serão excluídos permanentemente. Essa ação não pode ser desfeita. As assinaturas ativas da App Store são gerenciadas separadamente e não serão canceladas.";
+"settings_delete_account_progress" = "Excluindo conta…";
+"settings_delete_account_error_title" = "Não foi possível excluir a conta";
+"settings_delete_account_error_message" = "Não foi possível excluir sua conta. Verifique a conexão e tente novamente.";
 "common_error" = "Erro";
 "common_ok" = "OK";
 
@@ -1374,6 +1377,7 @@
 // Actual remote reminder schedule
 "growth_reminder_title" = "Um momento para você";
 "growth_reminder_explanation" = "Escolha horários no seu fuso horário. A entrega depende das configurações de notificações e da conexão.";
+"growth_reminder_model_timing" = "A Anicca acompanha o seu dia e entrega cada momento no horário em que ele fará mais efeito. Você não precisa escolher os horários.";
 "growth_reminder_free_schedule" = "Grátis: %@";
 "growth_reminder_pro_schedule" = "Pro: %@";
 "growth_notifications_on" = "Notificações permitidas";
@@ -1528,3 +1532,28 @@
 "adaptive_prior_attempts_hint" = "Ter experimentado algo não significa que não funcionou. A seguir, você pode indicar o que não combinou com você.";
 "feed_chosen_from_answers" = "Chosen for you, from your answers";
 "feed_picked_from_answers" = "Picked for you, from your answers";
+
+// Onboarding winner: ownership and first value
+"adaptive_focus_categories_title" = "Onde você gostaria de ter mais espaço para crescer?";
+"adaptive_focus_categories_anxiety" = "Uma mente mais calma";
+"adaptive_focus_categories_self_love" = "Amor-próprio";
+"adaptive_focus_categories_personal_growth" = "Crescimento pessoal";
+"adaptive_focus_categories_body" = "Sentir-me em casa no meu corpo";
+"adaptive_focus_categories_work" = "Trabalho";
+"adaptive_focus_categories_relationships" = "Relacionamentos";
+"adaptive_focus_categories_gratitude" = "Gratidão";
+"winner_micro_title" = "Um pequeno lembrete, só para você";
+"winner_theme_title" = "Faça deste espaço o seu";
+"winner_icon_title" = "Escolha o seu pequeno lembrete";
+"winner_icon_AppIcon" = "Original";
+"winner_icon_AppIconOcean" = "Oceano";
+"winner_icon_AppIconRose" = "Rosa";
+"winner_icon_AppIconNight" = "Noite";
+"winner_icon_error" = "Não foi possível alterar o ícone. Tente de novo ou mantenha o ícone atual.";
+"winner_widget_title" = "Mantenha suas palavras ao alcance";
+"winner_widget_lock" = "Tela bloqueada";
+"winner_widget_home" = "Tela de início";
+"winner_widget_words" = "Há espaço para você aqui.";
+"winner_widget_instructions" = "Tela de início: toque e segure um espaço vazio, escolha Editar e depois Adicionar Widget. Procure por Anicca.\n\nTela bloqueada: toque e segure a tela, escolha Personalizar, depois Adicionar Widgets e Anicca.";
+"winner_widget_add" = "Vou adicionar depois da configuração";
+"winner_widget_later" = "Talvez depois";

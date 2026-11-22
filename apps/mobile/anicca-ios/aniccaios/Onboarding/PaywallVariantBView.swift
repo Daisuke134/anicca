@@ -1,6 +1,7 @@
 import SwiftUI
 import RevenueCat
 import StoreKit
+import UIKit
 
 /// Every plan on sale is shown as a card on the first screen (Issue #9356);
 /// no plan hides behind an "Other plans" sheet.
@@ -159,12 +160,17 @@ struct PaywallVariantBView: View {
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-                Button(String(localized: "paywall_b_retry")) {
+                Button {
                     Task {
                         let loaded = await refreshStorefrontEligibility()
                         trackOfferingLoadResult(loaded)
                     }
+                } label: {
+                    Text(String(localized: "paywall_b_retry"))
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(PressScaleButtonStyle())
                 .font(.headline)
             }
         }
@@ -188,8 +194,12 @@ struct PaywallVariantBView: View {
     }
 
     private var restoreButton: some View {
-        Button(String(localized: "paywall_plan_restore")) { restorePurchases() }
-            .frame(minHeight: 44)
+        Button { restorePurchases() } label: {
+            Text(String(localized: "paywall_plan_restore"))
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+            .buttonStyle(PressScaleButtonStyle())
             .disabled(isPurchasing)
             .accessibilityIdentifier("paywall-restore")
     }
@@ -229,7 +239,9 @@ struct PaywallVariantBView: View {
                 .padding(.vertical, 4)
                 .background(AppTheme.Colors.accent)
                 .clipShape(RoundedRectangle(cornerRadius: 18))
+                .contentShape(Rectangle())
             }
+            .buttonStyle(PressScaleButtonStyle())
             .disabled(selectedPackage == nil || isPurchasing)
             .accessibilityIdentifier("paywall-plan-cta")
         }
@@ -240,6 +252,8 @@ struct PaywallVariantBView: View {
         VStack(spacing: 10) {
             ForEach(orderedPackages, id: \.identifier) { package in
                 Button {
+                    // Selection feedback while a value changes (Apple HIG, Playing haptics).
+                    UISelectionFeedbackGenerator().selectionChanged()
                     selectedPackage = package
                     AnalyticsManager.shared.track(.productSelected, properties: [
                         "product_id": package.storeProduct.productIdentifier,
@@ -248,6 +262,7 @@ struct PaywallVariantBView: View {
                     ])
                 } label: {
                     offerCard(package: package, isSelected: selectedPackage?.identifier == package.identifier)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .disabled(isPurchasing)

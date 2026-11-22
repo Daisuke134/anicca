@@ -560,7 +560,10 @@
 "legal_terms_of_use" = "Terms of Use (EULA)";
 "settings_delete_account" = "Delete Account";
 "settings_delete_account_confirm" = "Delete";
-"settings_delete_account_message" = "This action cannot be undone. All your data, including purchase history and usage data, will be permanently deleted.";
+"settings_delete_account_message" = "Votre compte Anicca et les données de l’app seront définitivement supprimés. Cette action est irréversible. Les abonnements App Store actifs sont gérés séparément et ne seront pas annulés.";
+"settings_delete_account_progress" = "Suppression du compte…";
+"settings_delete_account_error_title" = "Impossible de supprimer le compte";
+"settings_delete_account_error_message" = "Votre compte n’a pas pu être supprimé. Vérifiez votre connexion et réessayez.";
 "common_error" = "Erreur";
 "common_ok" = "OK";
 
@@ -1374,6 +1377,7 @@
 // Actual remote reminder schedule
 "growth_reminder_title" = "Un moment pour vous";
 "growth_reminder_explanation" = "Choisissez les heures de votre fuseau horaire. La réception dépend de vos réglages de notifications et de votre connexion.";
+"growth_reminder_model_timing" = "Anicca suit votre journée et délivre chaque moment à l'heure où il aura le plus d'effet. Vous n'avez pas à choisir les horaires.";
 "growth_reminder_free_schedule" = "Gratuit : %@";
 "growth_reminder_pro_schedule" = "Pro : %@";
 "growth_notifications_on" = "Notifications autorisées";
@@ -1528,3 +1532,28 @@
 "adaptive_prior_attempts_hint" = "Avoir essayé une méthode ne signifie pas qu’elle ne t’a pas aidé·e. Tu peux ensuite indiquer ce qui ne t’a pas convenu.";
 "feed_chosen_from_answers" = "Chosen for you, from your answers";
 "feed_picked_from_answers" = "Picked for you, from your answers";
+
+// Onboarding winner: ownership and first value
+"adaptive_focus_categories_title" = "Où aimerais-tu avoir plus d'espace pour grandir ?";
+"adaptive_focus_categories_anxiety" = "Un esprit plus calme";
+"adaptive_focus_categories_self_love" = "Amour de soi";
+"adaptive_focus_categories_personal_growth" = "Épanouissement personnel";
+"adaptive_focus_categories_body" = "Me sentir chez moi dans mon corps";
+"adaptive_focus_categories_work" = "Travail";
+"adaptive_focus_categories_relationships" = "Relations";
+"adaptive_focus_categories_gratitude" = "Gratitude";
+"winner_micro_title" = "Un petit rappel, rien que pour toi";
+"winner_theme_title" = "Fais de cet espace le tien";
+"winner_icon_title" = "Choisis ton petit rappel";
+"winner_icon_AppIcon" = "Original";
+"winner_icon_AppIconOcean" = "Océan";
+"winner_icon_AppIconRose" = "Rose";
+"winner_icon_AppIconNight" = "Nuit";
+"winner_icon_error" = "L'icône n'a pas pu être modifiée. Réessaie, ou garde ton icône actuelle.";
+"winner_widget_title" = "Garde tes mots à portée de main";
+"winner_widget_lock" = "Écran verrouillé";
+"winner_widget_home" = "Écran d'accueil";
+"winner_widget_words" = "Il y a de la place pour toi ici.";
+"winner_widget_instructions" = "Écran d'accueil : touche longuement un espace vide, choisis Modifier, puis Ajouter un widget. Cherche Anicca.\n\nÉcran verrouillé : touche longuement l'écran, choisis Personnaliser, puis Ajouter des widgets et Anicca.";
+"winner_widget_add" = "Je l'ajouterai après la configuration";
+"winner_widget_later" = "Peut-être plus tard";

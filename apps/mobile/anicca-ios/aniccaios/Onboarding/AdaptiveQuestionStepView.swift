@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// The same single-question card language as StrugglesStepView (round one).
 struct AdaptiveQuestionStepView: View {
@@ -43,7 +44,11 @@ struct AdaptiveQuestionStepView: View {
                 PrimaryButton(title: String(localized: "common_continue"), isEnabled: isValid) { save(skipped: false) }
                     .accessibilityIdentifier("onboarding-\(question.rawValue)-continue")
                 if question == .birthContext {
-                    Button(String(localized: "adaptive_skip")) { save(skipped: true) }
+                    Button { save(skipped: true) } label: {
+                        Text(String(localized: "adaptive_skip"))
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
                         .foregroundStyle(AppTheme.Colors.secondaryLabel)
                         .accessibilityIdentifier("onboarding-birth_context-skip")
                 }
@@ -52,6 +57,7 @@ struct AdaptiveQuestionStepView: View {
         .onAppear {
             let answers = appState.personalizationProfile.answers
             selected = Set(answers.ids(for: question))
+            if question == .tone, selected.isEmpty, !Set(answers.ids(for: .moodBaseline)).isDisjoint(with: ["heavy", "very_heavy"]) { selected = ["gentle"] }
             if let saved = answers.birthDate {
                 birthDate = saved
                 useBirthDate = true
@@ -73,6 +79,7 @@ struct AdaptiveQuestionStepView: View {
                     }
                     .padding(18)
                     .selectionCard(isSelected: selected.contains(option))
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("onboarding-\(question.rawValue)-\(option)")
@@ -104,6 +111,8 @@ struct AdaptiveQuestionStepView: View {
     }
 
     private func toggle(_ option: String) {
+        // Selection feedback while a value changes (Apple HIG, Playing haptics).
+        UISelectionFeedbackGenerator().selectionChanged()
         if question.allowsMultiple {
             if selected.contains(option) { selected.remove(option) }
             else if option == question.exclusiveOption { selected = [option] }

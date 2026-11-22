@@ -18,9 +18,6 @@ struct HomeDeckCard: Identifiable {
     enum Origin: String {
         /// The intervention the Manager chose for this person today.
         case selectedIntervention
-        /// A further word from the same ranked candidate list, explored by
-        /// swiping or by the home advancing on its own.
-        case exploration
         /// The words a tapped notification delivered.
         case notification
     }
@@ -31,16 +28,10 @@ struct HomeDeckCard: Identifiable {
 
     var id: String { quote.id }
 
-    /// Why this word is on screen, shown on the card itself so the
-    /// personalization is felt, not just logged (user rule, 2026-11-15:
-    /// the simulation's effect must be visible in the experience). Every
-    /// deck card comes out of the same ranked, profile-based selection —
-    /// the first card is the intervention chosen for this person, the
-    /// rest are further words from that same ranking.
+    /// The card is the sampled intervention or an opened notification.
     var selectionCaptionKey: String {
         switch origin {
         case .selectedIntervention, .notification: return "feed_chosen_from_answers"
-        case .exploration: return "feed_picked_from_answers"
         }
     }
 }
@@ -50,18 +41,30 @@ struct HomeDeckCard: Identifiable {
 /// pager to rebuild the page.
 final class HomeDeckModel: ObservableObject {
     @Published var cards: [HomeDeckCard] = []
-    /// Size of the ranked candidate list the deck was built from; the
-    /// assignment probability of an explored card is 1 / candidateCount.
-    var candidateCount: Int = 1
+
 }
 
-/// Idle auto-advance for the living home. The interval is provisional: the
-/// living-home research (anicca-ops `files/home-living-ux-research-2026-11-15.md`)
-/// records that no source fixes the number, so it is an eval decision to
-/// make later, not a design constant.
+/// Idle auto-advance for the living home. The user rejected the old 3s recording
+/// dwell on 2026-11-17 because it felt like flashcards, and judged the 20s
+/// dwell still too fast the same day. The 29s value is derived, not picked:
+/// dwell = design words x seconds per word x repetitions + one breath.
+/// - Design words = 15: the p90 of the shipped English pool, measured
+///   2026-11-17 (SupplementalAffirmations p90 = 11 words,
+///   AdaptiveAffirmationCatalog p90 = 15 words).
+/// - Pace = 150 wpm (0.4 s/word): an affirmation is read as subvocal
+///   self-talk, near oral-reading speed and inside the conservative
+///   on-screen-text band (BBC Subtitle Guidelines 160-180 wpm;
+///   DCMP Captioning Key 130-160 wpm).
+/// - Repetitions = 3: the niche winner's form (affirmsoftly,
+///   "Repeat 3 times" — pattern A13 in the distribution ledger).
+/// - Settle = one resonance-frequency breath: 5.5 breaths/min = 10.9 s
+///   (Lehrer & Gevirtz, HRV biofeedback).
+/// 15 x 0.4 x 3 + 10.9 = 28.9 -> 29 s. Production and recording use the
+/// same interval so the recorded experience is the real one. The interval
+/// remains an eval-tunable constant, not a design constant.
 enum HomeAutoAdvance {
-    static let interval: TimeInterval = 8
-    static let recordingInterval: TimeInterval = 3
+    static let interval: TimeInterval = 29
+    static let recordingInterval: TimeInterval = 29
 
     static var isRecordingMode: Bool {
         ProcessInfo.processInfo.arguments.contains("-aniccaRecordingMode")
@@ -114,7 +117,9 @@ struct FeedRootView: View {
     @StateObject private var quoteNavigation = QuoteNavigationCoordinator.shared
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var currentIndex: Int = 0
+    @State private var wordRequest: UUID?
     @State private var navigationRevision: Int = 0
     @State private var displayedIndex: Int?
     @State private var displayedAt: Date?
@@ -165,13 +170,12 @@ struct FeedRootView: View {
 
                 GeometryReader { contentGeometry in
                     if !deckModel.cards.isEmpty {
-                        VerticalPager(count: deckModel.cards.count, currentIndex: $currentIndex, navigationRevision: navigationRevision) { index in
+                        VerticalPager(count: deckModel.cards.count, currentIndex: $currentIndex, navigationRevision: navigationRevision, reduceMotion: reduceMotion) { index in
                             HomeDeckPage(model: deckModel, index: index, pageWidth: geo.size.width)
                                 .frame(width: contentGeometry.size.width, height: contentGeometry.size.height)
                                 .environmentObject(themeStore)
                                 .environmentObject(likedStore)
                         }
-                        .accessibilityIdentifier("feed-today")
                     }
                 }
 
@@ -194,7 +198,7 @@ struct FeedRootView: View {
                     .frame(width: geo.size.width, height: geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom)
                     .scaleEffect(backgroundDrift ? 1.09 : 1.02)
                     .offset(x: backgroundDrift ? -12 : 12)
-                    .animation(.easeInOut(duration: 26).repeatForever(autoreverses: true), value: backgroundDrift)
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 26).repeatForever(autoreverses: true), value: backgroundDrift)
                     .clipped()
                     .overlay {
                         LivingRiveBackground(wordID: displayedWordID)
@@ -203,11 +207,23 @@ struct FeedRootView: View {
                     .accessibilityHidden(true)
             }
         }
+        // The identifier names the home screen itself, not the deck pager.
+        // Since the Manager switch (PR #9399) the deck is legitimately empty
+        // whenever there is no intervention to show — a `none` decision, an
+        // unavailable engine, or a signed-out session (sign-in is skippable
+        // by design) — and the home must still be the identifiable screen
+        // onboarding lands on. Attached to the pager only, `feed-today`
+        // never existed in those states and the onboarding ship gate failed
+        // at the paywall-close assertion on the #9399 merge run.
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("feed-today")
         .environmentObject(themeStore)
         .environmentObject(likedStore)
         .analyticsScreen(.feed, flowID: "feed")
         .onAppear {
-            backgroundDrift = true
+            // Ambient drift is motion, so under Reduce Motion the theme
+            // stays still (apple-design §14; swiftui-animation checklist).
+            if !reduceMotion { backgroundDrift = true }
             refreshToday()
         }
         .onReceive(autoAdvanceTimer) { now in
@@ -219,9 +235,11 @@ struct FeedRootView: View {
                 anySheetPresented: anySheetPresented
             ) else { return }
             pendingEndCause = .autoAdvance
-            withAnimation(.easeInOut(duration: 0.6)) {
-                currentIndex = HomeAutoAdvance.nextIndex(current: currentIndex, count: deckModel.cards.count)
-            }
+            // No withAnimation wrapper here: VerticalPager owns the word
+            // transition. A second, mismatched animation around the binding
+            // animates nothing the pager shows (swiftui-animation: scope an
+            // animation to what it actually drives).
+            currentIndex = HomeAutoAdvance.nextIndex(current: currentIndex, count: deckModel.cards.count)
         }
         .onChange(of: currentIndex) { newIndex in
             handleIndexChange(to: newIndex)
@@ -235,11 +253,14 @@ struct FeedRootView: View {
                     beginDisplay(at: currentIndex)
                 }
             case .background:
+                wordRequest = nil
                 endDisplay(cause: .appClosed)
             default:
                 break
             }
         }
+        .onChange(of: appState.authStatus.userId) { _ in refreshToday() }
+        .onChange(of: appState.syntheticUser.answerSnapshot.values) { _ in refreshToday() }
         .onChange(of: appState.effectiveLanguage) { _ in refreshToday() }
         .onChange(of: quoteNavigation.pendingRequest) { _ in applyPendingQuoteNavigation() }
         .sheet(isPresented: $showSaved, onDismiss: sheetDismissed) {
@@ -288,50 +309,42 @@ struct FeedRootView: View {
 
     private func returnToTodaysWords() {
         lastInteractionAt = Date()
-        guard currentIndex != 0, !deckModel.cards.isEmpty else { return }
+        if deckModel.cards.isEmpty { refreshToday(); return }
+        guard currentIndex != 0 else { return }
         pendingEndCause = .userSwipe
-        withAnimation(.easeInOut(duration: 0.35)) { currentIndex = 0 }
+        currentIndex = 0 // VerticalPager owns the transition (see auto-advance).
     }
 
     private func refreshToday() {
         let now = Date()
         appState.refreshSyntheticUserIfNeeded(now: now)
         let language = appState.effectiveLanguage
-        let presentation = DailyAffirmationStore.shared.todayAffirmation(language: language.rawValue, now: now) {
-            let user = appState.syntheticUser
-            let catalog = QuoteProvider.shared.all(preferredLanguage: language)
-            let band = PersonalizedNudgeSelector.TimeBand.band(forHour: Calendar.current.component(.hour, from: now))
-            guard let selection = PersonalizedNudgeSelector.select(
-                user: user, pool: catalog,
-                shownAt: user.shownTimestamps, now: now, band: band
-            ) else { return catalog.first.map { .init(quote: $0, deliveryId: nil) } }
-            let origin = DecisionPointRecorder.shared.recordDecision(selection: selection, syntheticUser: user, source: "daily_home")
-            return .init(quote: selection.quote, deliveryId: origin)
-        }
-        if let presentation, deckModel.cards.first?.quote.id != presentation.quote.id {
-            buildDeck(selected: presentation, language: language, now: now)
-        }
+        let request = UUID()
+        wordRequest = request
+        let user = appState.syntheticUser
+        endDisplay(cause: .replaced)
+        deckModel.cards = []
         applyPendingQuoteNavigation()
+        guard wordRequest == request else { return }
+        Task { @MainActor in
+            do {
+                let decision = try await ModelWordsService.shared.today(user: user, language: language.rawValue, now: now)
+                guard wordRequest == request, appState.syntheticUser.personId == user.personId,
+                      appState.effectiveLanguage == language else { return }
+                if let quote = decision.quote {
+                    buildDeck(selected: .init(quote: quote, deliveryId: decision.deliveryID), language: language, now: now)
+                }
+            } catch {
+                // An unavailable engine suppresses the intervention. Never rotate
+                // a catalog word or reuse a previous person's cached selection.
+            }
+            if wordRequest == request { applyPendingQuoteNavigation() }
+        }
     }
 
-    /// Deck order: today's chosen intervention first, then the selector's
-    /// ranked candidates in rank order.
     private func buildDeck(selected presentation: DailyAffirmationStore.Presentation, language: LanguagePreference, now: Date, firstOrigin: HomeDeckCard.Origin = .selectedIntervention) {
         endDisplay(cause: .replaced)
-        let user = appState.syntheticUser
-        let catalog = QuoteProvider.shared.all(preferredLanguage: language)
-        let band = PersonalizedNudgeSelector.TimeBand.band(forHour: Calendar.current.component(.hour, from: now))
-        let ranked = PersonalizedNudgeSelector.rankedCandidates(
-            user: user, pool: catalog,
-            shownAt: user.shownTimestamps, now: now, band: band
-        )
-        deckModel.candidateCount = max(ranked.count, 1)
-        var cards = [HomeDeckCard(quote: presentation.quote, origin: firstOrigin, deliveryId: presentation.deliveryId)]
-        for quote in ranked where quote.id != presentation.quote.id {
-            cards.append(HomeDeckCard(quote: quote, origin: .exploration, deliveryId: nil))
-            if cards.count >= 12 { break }
-        }
-        deckModel.cards = cards
+        deckModel.cards = [HomeDeckCard(quote: presentation.quote, origin: firstOrigin, deliveryId: presentation.deliveryId)]
         currentIndex = 0
         navigationRevision += 1
         lastInteractionAt = Date()
@@ -345,6 +358,7 @@ struct FeedRootView: View {
         }
         let notificationDeliveryId = quoteNavigation.pendingRequest?.deliveryId
         guard let destination = quoteNavigation.resolveQuote(in: catalog) else { return }
+        wordRequest = nil // A notification tap wins over any in-flight home request.
         DailyAffirmationStore.shared.seed(destination, language: appState.effectiveLanguage.rawValue, deliveryId: notificationDeliveryId)
         AnalyticsManager.shared.track(.notificationDestinationResolved, properties: ["quote_id": destination.id, "result": "displayed"])
         buildDeck(
@@ -370,21 +384,13 @@ struct FeedRootView: View {
         guard deckModel.cards.indices.contains(index), displayedIndex != index else { return }
         displayedIndex = index
         displayedAt = Date()
-        // An explored word becomes an intervention case the moment it is
-        // actually displayed — never before — with the uniform probability
-        // of its position in the ranked candidate list.
-        if deckModel.cards[index].origin == .exploration, deckModel.cards[index].deliveryId == nil {
-            let card = deckModel.cards[index]
-            let selection = PersonalizedNudgeSelector.Selection(
-                quote: card.quote,
-                reason: "home_deck_exploration",
-                candidateCount: deckModel.candidateCount,
-                assignedProbability: 1.0 / Double(deckModel.candidateCount),
-                policyVersion: PersonalizedNudgeSelector.policyVersion
-            )
-            deckModel.cards[index].deliveryId = DecisionPointRecorder.shared.recordDecision(
-                selection: selection, syntheticUser: appState.syntheticUser, source: "home_deck"
-            )
+        // Older cached presentations have no assignment ID or propensity.
+        if deckModel.cards[index].deliveryId == nil {
+            deckModel.cards[index].deliveryId = UUID().uuidString
+        }
+        let deliveredCard = deckModel.cards[index]
+        if let deliveryId = deliveredCard.deliveryId {
+            DecisionPointRecorder.shared.recordDelivery(deliveryId: deliveryId, messageId: deliveredCard.quote.id, source: "home")
         }
         recordViewedQuoteIfNeeded(at: index)
     }
@@ -443,7 +449,9 @@ struct FeedRootView: View {
                 .foregroundStyle(AppTheme.Colors.label)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(minHeight: 44)
-        }.accessibilityIdentifier(id)
+        }
+        .buttonStyle(PressScaleButtonStyle())
+        .accessibilityIdentifier(id)
     }
 
     private var billingIssueBanner: some View {
@@ -479,7 +487,7 @@ struct FeedRootView: View {
             )
             .shadow(color: .black.opacity(0.3), radius: 8, y: 2)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleButtonStyle())
         .accessibilityIdentifier("billing-issue-banner")
     }
 
@@ -501,6 +509,7 @@ struct FeedRootView: View {
                 .contentShape(Circle())
 
         }
+        .buttonStyle(PressScaleButtonStyle())
         .accessibilityIdentifier(identifier)
     }
 }
