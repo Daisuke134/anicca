@@ -31,6 +31,15 @@ struct ReviewPromptPolicy: Sendable {
         return true
     }
 
+    /// Onboarding has its own once-per-install gate after the first words.
+    /// Require a returning day so even completing onboarding on first launch cannot ask.
+    static func shouldRequestOnboardingReview(
+        distinctOpenDayCount: Int,
+        alreadyRequested: Bool
+    ) -> Bool {
+        distinctOpenDayCount > 1 && !alreadyRequested
+    }
+
     /// Inserts today's day key into the open-day set (idempotent per calendar day).
     static func recordingOpenDay(
         existingDayKeys: Set<String>,

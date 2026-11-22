@@ -96,6 +96,19 @@ final class ReviewPromptPolicyTests: XCTestCase {
         )
     }
 
+    func test_onboardingReviewRequiresReturnVisitAndUnusedInstallGate() {
+        for days in [0, 1] {
+            XCTAssertFalse(ReviewPromptPolicy.shouldRequestOnboardingReview(
+                distinctOpenDayCount: days, alreadyRequested: false))
+        }
+        XCTAssertTrue(ReviewPromptPolicy.shouldRequestOnboardingReview(
+            distinctOpenDayCount: 2, alreadyRequested: false))
+        for days in [2, 10, 365] {
+            XCTAssertFalse(ReviewPromptPolicy.shouldRequestOnboardingReview(
+                distinctOpenDayCount: days, alreadyRequested: true))
+        }
+    }
+
     // MARK: - recordingOpenDay
 
     func test_recordingOpenDay_addsTodayOnce() {

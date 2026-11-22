@@ -177,15 +177,30 @@ struct OnboardingFlowView: View {
         AnalyticsManager.shared.trackOnboardingStepCompleted(
             step: step, profile: appState.personalizationProfile)
 
-        if step == .planReveal, !reviewRequested {
+        #if !DEBUG
+        // FirstAffirmationStepView enables Continue only after the words finish revealing.
+        let arguments = ProcessInfo.processInfo.arguments
+        if step == .planReveal,
+           scenePhase == .active,
+           !["-uiTesting", "UITESTING", "-UITESTING"].contains(where: arguments.contains),
+           ReviewPromptPolicy.shouldRequestOnboardingReview(
+               distinctOpenDayCount: ReviewPromptCoordinator.shared.distinctOpenDayCount,
+               alreadyRequested: reviewRequested) {
+            // Persist before StoreKit: suppressed dialogs still consume this install's attempt.
             reviewRequested = true
-            let arguments = ProcessInfo.processInfo.arguments
-            if !["-uiTesting", "UITESTING", "-UITESTING"].contains(where: arguments.contains) {
-                appState.markReviewRequested()
-                AnalyticsManager.shared.track(.ratingStoreReviewRequested)
-                requestReview()
-            }
+            appState.markReviewRequested()
+            let properties: [String: Any] = [
+                "source": "onboarding_first_intervention",
+                "screen_id": AnalyticsScreenID.onboarding(step).rawValue,
+                "flow_id": "onboarding",
+                "impression_type": "request_attempt",
+            ]
+            // StoreKit does not report whether Apple actually displayed its dialog.
+            AnalyticsManager.shared.track(.ratingPromptShown, properties: properties)
+            AnalyticsManager.shared.track(.ratingStoreReviewRequested, properties: properties)
+            requestReview()
         }
+        #endif
 
         if step == .paywall {
             appState.markOnboardingQuestionsCompleted()
