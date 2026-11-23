@@ -1,0 +1,30 @@
+{
+  "category": "oogiri",
+  "topics": [
+    "ogiri-topic-1",
+    "ogiri-topic-2",
+    "ogiri-topic-3"
+  ],
+  "variants": {
+    "old": {
+      "label": "v1 long",
+      "prompt_chars_template": 37,
+      "prompt_chars_avg_with_topics": 48.33,
+      "responses": 6,
+      "avg_chars": 26.5,
+      "p50_latency_ms": 1102.8
+    },
+    "new": {
+      "label": "v2 half-length one-line",
+      "prompt_chars_template": 16,
+      "prompt_chars_avg_with_topics": 27.33,
+      "responses": 6,
+      "avg_chars": 15,
+      "p50_latency_ms": 1744.2
+    }
+  },
+  "avg_chars_ratio_new_over_old": 0.566,
+  "prompt_template_ratio_new_over_old": 0.432,
+  "win_rate": "not measured",
+  "funniness": "NOT_MEASURED"
+}

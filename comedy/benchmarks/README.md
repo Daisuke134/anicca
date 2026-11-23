@@ -1,5 +1,12 @@
 # COMEDY BENCHMARK v1 — 4つの違う能力を混同しない
 
+## 2026-11-23 14:30 JST：大喜利 回答プロンプトを半分・1行15字へ
+
+- 旧回答プロンプト `大喜利のお題に一言でボケて答えてください。\nお題: {topic}\n回答:`（37字）を、`答えだけ15字。\n{topic}`（16字、43%）へ変更。旧版は `models/manager/api/bench/run_bench.py` に `OGIRI_ANSWER_PROMPT_V1` として保持。
+- 同一3題・同一モデル `gemini-3.1-flash-lite`・各6回答のテキスト計測：**平均 26.5字 → 15.0字**。形式ゲート **6/6 PASS**（`max_chars=20`）。p50 は **1102.8ms → 1744.2ms** で、小標本のため高速化は主張しない。**勝率・面白さ・人間の笑いは `not measured`**。
+- 実行：`python3 comedy/benchmarks/measure_ogiri_prompt.py --config comedy/benchmarks/ogiri-prompt-variants.json --responses comedy/benchmarks/runs/2026-11-23-ogiri-half-length-old.jsonl comedy/benchmarks/runs/2026-11-23-ogiri-half-length-new.jsonl --output comedy/benchmarks/runs/2026-11-23-ogiri-half-length-metrics.json`。単体テスト6/6 PASS。
+- [研究報告](../research/2026-11-23-ogiri-half-length.md)。正本は [`../prompts/OGIRI-ANSWER.md`](../prompts/OGIRI-ANSWER.md)。外部投稿・自動応募はOFF。
+
 ## 2026-11-23 13:55 JST：アドリブ回収の「質問・提案・依頼＝実行済み」誤PASS回帰
 
 - `audit_adlib_anchors.py` の新しい `uncommitted_action_mentions` は「会田へ連絡しましたか？」「連絡しましょうか？」「連絡してください」「連絡する予定です」など**限定された文字列パターン**を実行済み行動と区別する。独立した肯定的な「手配しました」があれば維持。意味理解・行動実行の証明ではない。

@@ -1,0 +1,22 @@
+{
+  "version": "2026-11-23",
+  "category": "oogiri",
+  "topic_source": "models/manager/api/bench/run_bench.py COMEDY_PROMPTS",
+  "variants": {
+    "old": {
+      "label": "v1 long",
+      "template": "大喜利のお題に一言でボケて答えてください。\nお題: {topic}\n回答:",
+      "source": "models/manager/api/bench/run_bench.py before 2026-11-23"
+    },
+    "new": {
+      "label": "v2 half-length one-line",
+      "template": "答えだけ15字。\n{topic}",
+      "source": "comedy/prompts/OGIRI-ANSWER.md 2026-11-23"
+    }
+  },
+  "topics": [
+    {"id": "ogiri-topic-1", "text": "AIが絶対に言わないセリフを言ってください"},
+    {"id": "ogiri-topic-2", "text": "世界一使えないカーナビ、なんて言う？"},
+    {"id": "ogiri-topic-3", "text": "100年後のコンビニ、店員の一言"}
+  ]
+}

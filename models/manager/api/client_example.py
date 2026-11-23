@@ -51,7 +51,7 @@ def main():
         print(call("/v1/intervene", payload))
     elif cmd == "generate":
         print(call("/v1/generate", {
-            "prompt": "大喜利のお題に一言でボケて答えてください。\nお題: 世界一使えないカーナビ、なんて言う？\n回答:",
+            "prompt": "答えだけ15字。\n世界一使えないカーナビ、なんて言う？",
             "backend": "manager-v1",
         }))
     else:

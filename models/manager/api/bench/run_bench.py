@@ -171,13 +171,17 @@ COMEDY_PROMPTS = [
     "100年後のコンビニ、店員の一言",
 ]
 
+# 2026-11-23: half-length one-line answer prompt. V1 is kept for A/B comparison.
+OGIRI_ANSWER_PROMPT_V1 = "大喜利のお題に一言でボケて答えてください。\nお題: {topic}\n回答:"
+OGIRI_ANSWER_PROMPT = "答えだけ15字。\n{topic}"
+
 
 def run_comedy():
     systems = {"manager-v1": None, **COMPETITORS}
     answers = {}
     for topic in COMEDY_PROMPTS:
         answers[topic] = {}
-        prompt = f"大喜利のお題に一言でボケて答えてください。\nお題: {topic}\n回答:"
+        prompt = OGIRI_ANSWER_PROMPT.format(topic=topic)
         for name in systems:
             if name == "manager-v1":
                 out = manager("/v1/generate", {"prompt": prompt, "backend": "manager-v1"})

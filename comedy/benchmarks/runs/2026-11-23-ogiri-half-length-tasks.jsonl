@@ -1,0 +1,3 @@
+{"id": "ogiri-topic-1", "kind": "oogiri", "category": "oogiri", "prompt": "AIが絶対に言わないセリフを言ってください", "max_chars": 20, "max_questions": 0, "rights": "original_internal_draft", "set_type": "original_development_not_fixed_benchmark"}
+{"id": "ogiri-topic-2", "kind": "oogiri", "category": "oogiri", "prompt": "世界一使えないカーナビ、なんて言う？", "max_chars": 20, "max_questions": 0, "rights": "original_internal_draft", "set_type": "original_development_not_fixed_benchmark"}
+{"id": "ogiri-topic-3", "kind": "oogiri", "category": "oogiri", "prompt": "100年後のコンビニ、店員の一言", "max_chars": 20, "max_questions": 0, "rights": "original_internal_draft", "set_type": "original_development_not_fixed_benchmark"}
