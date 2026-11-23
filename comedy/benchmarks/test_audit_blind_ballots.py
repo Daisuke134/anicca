@@ -63,13 +63,15 @@ class BallotAuditTests(unittest.TestCase):
 
     def test_same_rater_cannot_view_both_orders(self):
         p = fixture()
-        with self.assertRaisesRegex(ValueError, "one rater"):
-            audit(p, [ballot(p), ballot(p, variant="v2")])
+        rows = [ballot(p), ballot(p, variant="v2")]
+        r = audit(p, rows)
+        self.assertEqual(r["integrity"], "FAIL")
 
     def test_same_rater_cannot_duplicate_one_pair(self):
         p = fixture()
-        with self.assertRaisesRegex(ValueError, "duplicate"):
-            audit(p, [ballot(p), ballot(p)])
+        rows = [ballot(p), ballot(p)]
+        r = audit(p, rows)
+        self.assertEqual(r["integrity"], "FAIL")
 
     def test_packet_fingerprint_mismatch_rejected(self):
         p = fixture()
@@ -122,6 +124,36 @@ class BallotAuditTests(unittest.TestCase):
         p["publish_enabled"] = True
         with self.assertRaisesRegex(ValueError, "OFF"):
             audit(p, [])
+
+
+    def test_duplicate_rater_id_same_source_type_fails_audit(self):
+        p = fixture()
+        # Two ballots from the same rater_id and same source_type
+        rows = [ballot(p, rater="r1", source="synthetic"),
+                ballot(p, rater="r1", source="synthetic")]
+        r = audit(p, rows)
+        self.assertEqual(r["integrity"], "FAIL")
+        self.assertEqual(r["duplicate_member_ids"], ["r1"])
+
+    def test_duplicate_rater_id_mixed_source_type_fails_audit(self):
+        p = fixture()
+        # Two ballots from the same rater_id but mixed source_type
+        rows = [ballot(p, rater="r1", source="synthetic"),
+                ballot(p, rater="r1", source="human_declared")]
+        r = audit(p, rows)
+        self.assertEqual(r["integrity"], "FAIL")
+        self.assertEqual(r["duplicate_member_ids"], ["r1"])
+        self.assertEqual(r["human_declared_ballots"], 0)
+
+    def test_unique_rater_ids_pass_audit(self):
+        p = fixture()
+        # Three unique rater_ids should pass
+        rows = [ballot(p, rater="r1", source="synthetic"),
+                ballot(p, rater="r2", source="human_declared"),
+                ballot(p, rater="r3", source="synthetic")]
+        r = audit(p, rows)
+        self.assertEqual(r["integrity"], "PASS")
+        self.assertEqual(r["duplicate_member_ids"], [])
 
 
 if __name__ == "__main__":

@@ -79,12 +79,14 @@ def audit(packet: dict, ballots: list[dict]) -> dict:
     if not isinstance(ballots, list):
         raise ValueError("ballots must be a list")
     fingerprint = packet_sha256(packet)
-    raters = {}
+    raters: dict[str, tuple[str, str]] = {}
+    duplicate_member_ids: list[str] = []
     used = set()
     by_source = Counter()
     per_pair = defaultdict(lambda: {"v1_A": 0, "v1_B": 0, "TIE": 0,
                                    "human_v1": 0, "human_v2": 0})
     synthetic_v1, synthetic_v2 = 0, 0
+
     for ballot in ballots:
         if not isinstance(ballot, dict):
             raise ValueError("ballot must be an object")
@@ -101,8 +103,10 @@ def audit(packet: dict, ballots: list[dict]) -> dict:
             raise ValueError("source_type must be synthetic or human_declared")
         if ballot.get("packet_sha256") != fingerprint:
             raise ValueError("stale or cross-run packet fingerprint")
-        if rater in raters and raters[rater] != (variant, source):
-            raise ValueError("one rater cannot view both variants or mix sources")
+
+        if rater in raters:
+            duplicate_member_ids.append(rater)
+            continue
         raters[rater] = (variant, source)
         if (rater, pid) in used:
             raise ValueError("duplicate rater/pair judgment")
@@ -132,7 +136,8 @@ def audit(packet: dict, ballots: list[dict]) -> dict:
         "schema": "offline_blind_ballot_audit_v1",
         "packet_sha256": fingerprint,
         "original_development_not_fixed_benchmark": True,
-        "integrity": "PASS",
+        "integrity": "FAIL" if duplicate_member_ids else "PASS",
+        "duplicate_member_ids": sorted(set(duplicate_member_ids)),
         "total_ballots": len(ballots),
         "synthetic_ballots": by_source["synthetic"],
         "synthetic_variant_counts": {"v1": synthetic_v1, "v2": synthetic_v2},
@@ -185,10 +190,11 @@ def main() -> int:
     except (ValueError, TypeError, OSError, KeyError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
-    print(f"Ballot integrity PASS, synthetic={report['synthetic_ballots']}, "
+    print(f"Ballot integrity {report['integrity']}, "
+          f"synthetic={report['synthetic_ballots']}, "
           f"human_declared={report['human_declared_ballots']}, "
           f"human_status={report['human_status']}")
-    return 0
+    return 0 if report["integrity"] == "PASS" else 1
 
 
 if __name__ == "__main__":
