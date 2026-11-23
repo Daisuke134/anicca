@@ -121,6 +121,7 @@ struct FeedRootView: View {
     @State private var lastInteractionAt: Date = Date()
     @State private var pendingEndCause: HomeDisplayEndCause = .userSwipe
     @State private var backgroundDrift = false
+    @State private var showProgress = false
     @State private var showSettings = false
     @State private var showSaved = false
     @State private var showReminders = false
@@ -135,7 +136,7 @@ struct FeedRootView: View {
     }
 
     private var anySheetPresented: Bool {
-        showSettings || showSaved || showReminders || showThemes
+        showSettings || showSaved || showReminders || showThemes || showProgress
     }
 
     private var displayedWordID: String? {
@@ -153,6 +154,8 @@ struct FeedRootView: View {
                         .foregroundStyle(themeStore.selected.foregroundColor)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 8)
+                    chromeButton(systemName: "calendar", identifier: "feed-progress") { showProgress = true }
+                        .accessibilityLabel(String(localized: "progress_title"))
                     chromeButton(systemName: "paintpalette", identifier: "feed-themes") { showThemes = true }
                     chromeButton(systemName: "slider.horizontal.3", identifier: "feed-settings") { showSettings = true }
                 }
@@ -242,6 +245,12 @@ struct FeedRootView: View {
         }
         .onChange(of: appState.effectiveLanguage) { _ in refreshToday() }
         .onChange(of: quoteNavigation.pendingRequest) { _ in applyPendingQuoteNavigation() }
+        .sheet(isPresented: $showProgress, onDismiss: sheetDismissed) {
+            NavigationStack {
+                UsageProgressView()
+                    .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button(String(localized: "common_close")) { showProgress = false } } }
+            }
+        }
         .sheet(isPresented: $showSaved, onDismiss: sheetDismissed) {
             NavigationStack {
                 LikedQuotesView().environmentObject(likedStore)

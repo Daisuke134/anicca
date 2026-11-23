@@ -12,10 +12,13 @@ import SwiftUI
 struct aniccaiosApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var appState = AppState.shared
+    @StateObject private var usageProgress = UsageProgressModel()
 
     var body: some Scene {
         WindowGroup {
             ContentRouterView()
+                .modifier(UsageDayTracking())
+                .environmentObject(usageProgress)
                 .environmentObject(appState)
                 // v3: OSロケールに追従（locale overrideを撤廃）
                 .tint(AppTheme.Colors.accent)

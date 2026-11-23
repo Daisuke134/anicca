@@ -2812,3 +2812,12 @@
 "adaptive_prior_attempts_hint" = "Haber probado algo no significa que no funcionara. A continuación, puedes indicar qué no te encajó.";
 "feed_chosen_from_answers" = "Chosen for you, from your answers";
 "feed_picked_from_answers" = "Picked for you, from your answers";
+
+// Cumulative progress
+"progress_title" = "Tu progreso";
+"progress_total_days" = "Días en total";
+"progress_kept_forever" = "Cada día que pasas aquí se queda contigo. Las pausas nunca borran tu progreso.";
+"progress_milestone_format" = "¡Celebramos %d días en total!";
+"progress_previous_month" = "Mes anterior";
+"progress_next_month" = "Mes siguiente";
+"progress_used_day" = "Día con Anicca";

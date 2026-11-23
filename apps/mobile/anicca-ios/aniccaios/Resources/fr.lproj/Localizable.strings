@@ -1528,3 +1528,12 @@
 "adaptive_prior_attempts_hint" = "Avoir essayé une méthode ne signifie pas qu’elle ne t’a pas aidé·e. Tu peux ensuite indiquer ce qui ne t’a pas convenu.";
 "feed_chosen_from_answers" = "Chosen for you, from your answers";
 "feed_picked_from_answers" = "Picked for you, from your answers";
+
+// Cumulative progress
+"progress_title" = "Votre parcours";
+"progress_total_days" = "Jours au total";
+"progress_kept_forever" = "Chaque jour passé ici compte pour toujours. Les pauses n’effacent jamais vos progrès.";
+"progress_milestone_format" = "Bravo pour ces %d jours au total !";
+"progress_previous_month" = "Mois précédent";
+"progress_next_month" = "Mois suivant";
+"progress_used_day" = "Jour avec Anicca";

@@ -2894,3 +2894,12 @@
 "adaptive_prior_attempts_hint" = "Trying something does not mean it failed. Next, you can tell us what did not suit you.";
 "feed_chosen_from_answers" = "Chosen for you, from your answers";
 "feed_picked_from_answers" = "Picked for you, from your answers";
+
+// Cumulative progress
+"progress_title" = "Your progress";
+"progress_total_days" = "Total days";
+"progress_kept_forever" = "Every day you spend here stays with you. Gaps never erase your progress.";
+"progress_milestone_format" = "Celebrating %d total days!";
+"progress_previous_month" = "Previous month";
+"progress_next_month" = "Next month";
+"progress_used_day" = "Day with Anicca";
