@@ -24,7 +24,7 @@ final class QuoteProvider {
     func all(preferredLanguage: LanguagePreference = LanguagePreference.detectDefault()) -> [Quote] {
         let base: [Quote]
         switch preferredLanguage {
-        case .ja: base = Self.ja
+        case .ja: base = Self.japanese
         case .es: base = Self.es
         case .en, .de, .fr, .ptBR: base = Self.english
         }
@@ -35,6 +35,14 @@ final class QuoteProvider {
         guard let url = Bundle.main.url(forResource: "SupplementalAffirmations", withExtension: "json"),
               let supplemental = try? supplementalQuotes(at: url) else { return en }
         return en + supplemental
+    }()
+
+    private static let japanese: [Quote] = {
+        guard let path = Bundle.main.path(forResource: "ja", ofType: "lproj"),
+              let bundle = Bundle(path: path),
+              let url = bundle.url(forResource: "SupplementalAffirmations", withExtension: "json"),
+              let supplemental = try? supplementalQuotes(at: url) else { return ja }
+        return ja + supplemental
     }()
 
     static func supplementalQuotes(at url: URL) throws -> [Quote] {

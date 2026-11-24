@@ -12,6 +12,11 @@ struct AffirmationCatalogTests {
             print("FAIL: supplemental catalog must add 400 unique, categorized affirmations")
             exit(1)
         }
+        let japanese = try QuoteProvider.supplementalQuotes(at: URL(fileURLWithPath:
+            "apps/mobile/anicca-ios/aniccaios/Resources/ja.lproj/SupplementalAffirmations.json"))
+        guard japanese.count == 4,
+              japanese.first == Quote(id: "growth.rest.0", text: "今日もよく頑張った"),
+              Set(japanese.map(\.id)).count == japanese.count else { exit(8) }
         let pool = (0..<10).flatMap { i in
             [Quote(id: "growth.calm.\(i)", text: "Calm \(i)"),
              Quote(id: "growth.confidence.\(i)", text: "Confidence \(i)"),
