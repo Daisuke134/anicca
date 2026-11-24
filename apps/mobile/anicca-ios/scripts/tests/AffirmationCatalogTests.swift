@@ -14,8 +14,12 @@ struct AffirmationCatalogTests {
         }
         let japanese = try QuoteProvider.supplementalQuotes(at: URL(fileURLWithPath:
             "apps/mobile/anicca-ios/aniccaios/Resources/ja.lproj/SupplementalAffirmations.json"))
-        guard japanese.count == 4,
-              japanese.first == Quote(id: "growth.rest.0", text: "今日もよく頑張った"),
+        guard japanese.count == 8,
+              japanese.contains(Quote(id: "growth.rest.0", text: "今日もよく頑張った")),
+              japanese.contains(Quote(id: "growth.confidence.0", text: "なんとかなるって思ってる")),
+              japanese.contains(Quote(id: "growth.confidence.1", text: "今できることをやるだけ")),
+              japanese.contains(Quote(id: "growth.confidence.2", text: "失敗も経験のうち")),
+              japanese.contains(Quote(id: "growth.confidence.3", text: "自分らしくいればいい")),
               Set(japanese.map(\.id)).count == japanese.count else { exit(8) }
         let pool = (0..<10).flatMap { i in
             [Quote(id: "growth.calm.\(i)", text: "Calm \(i)"),

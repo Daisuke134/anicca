@@ -1,5 +1,7 @@
 # 同一エンジン実装・制作側申し送り
 
+追記: 供給源・自社勝者の取り込み・最新の計測と制作IDは [追加引き継ぎ](same-engine-words-addendum-2026-11-24.md) を参照。以下は初回実装時の記録。
+
 JA は既存の category → text array JSON と growth.<category>.<index> を利用。
 QuoteProvider.all(.ja) は基本プール＋JA supplemental＋既存 adaptive を返す。
 EN と他言語の既存挙動、既存IDは維持。配列は追記専用（並べ替え禁止）。

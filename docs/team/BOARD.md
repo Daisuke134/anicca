@@ -379,3 +379,5 @@
 - 2026-11-14 19:13 JST / Codex / Anicca iOS Issue #9353 第3ラウンド: Optional Boolビルド不備・CI全文ログ、04/08 reveal、合成ユーザー、3要素eval記録をローカル実装。Sol独立レビュー3指摘を修正・再レビュー解消。Python39件=37成功2skip、新規ローカライズ欠落0。Xcode/実画面/通知sender完全case接続は未確認・未完、D-01〜D-16未完。commit/push/ASC操作0、既存phase1 worktreeに差分を委任元へ。
 
 - 2026-11-24 Codex: same-engine JA supplemental対応、JP-23実測付き原文4件追加。指定計測0/97→0/97（フレーズ行対象外）、原文一致4/4。Swift未導入でテスト実行不可。制作申し送りはteam-outbox/codex/same-engine-words-2026-11-24.md。
+
+- 2026-11-24 Codex: same-engine追記でanicca-words §3 JP-1実読4句を既存JA JSONへ追加（confidence.0–3）、旧ID保持。投稿＋自社勝者455件の指定計測4/455→8/455。残3投稿本文未取得・Swift未導入を引き継ぎ記録。現branchへcommitのみ、push/本番変更なし。
