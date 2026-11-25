@@ -17,13 +17,55 @@ final class AnalyticsManager {
     
     func configure() {
         let token = AppConfig.mixpanelToken
+        // Shared spec (kpi-churn-event-spec-2026-11-11 §3.2): never
+        // initialize with an empty token, and register the app_id /
+        // app_environment super properties on every event so per-app
+        // and production-only aggregation keeps working. This mirrors
+        // the shared AnalyticsManager already shipped in STUDIO CHERIE
+        // (rp47-cherie-wt). Until this fix, Anicca's own manager sent
+        // events with no app_id / app_environment at all, while the
+        // shipped builds and the other family apps do attach them —
+        // rebuilding from this source would have silently broken the
+        // production funnel filters (Issue #46 aggregation default).
+        guard !token.isEmpty else {
+            logger.error("Mixpanel token is empty — analytics disabled")
+            return
+        }
         // trackAutomaticEvents: false (公式推奨 - クライアントサイドの自動イベントは信頼性が低い)
         Mixpanel.initialize(token: token, trackAutomaticEvents: false)
-        
+
+        let instance = Mixpanel.mainInstance()
+        instance.registerSuperProperties([
+            "app_id": Bundle.main.bundleIdentifier ?? "ai.anicca.app.ios",
+            "app_environment": Self.appEnvironment,
+            "app_version": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "unknown",
+            "build": Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "unknown",
+            "platform": "ios",
+            "os_version": Self.osVersion,
+            "language": Locale.preferredLanguages.first ?? Locale.current.identifier,
+            "country": (Locale.current as NSLocale).object(forKey: .countryCode) as? String ?? "unknown",
+        ])
+
         // ログを常時有効化（Debug/Release両方でイベント送信を確認可能）
-        Mixpanel.mainInstance().loggingEnabled = true
-        
+        instance.loggingEnabled = true
+
         logger.info("Mixpanel initialized")
+    }
+
+    /// Spec §3.2 environment derivation (same rule as the shared
+    /// family AnalyticsManager): simulator / sandbox / production,
+    /// derived from the App Store receipt.
+    static var appEnvironment: String {
+        #if targetEnvironment(simulator)
+        return "simulator"
+        #else
+        return Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt" ? "sandbox" : "production"
+        #endif
+    }
+
+    private static var osVersion: String {
+        let v = ProcessInfo.processInfo.operatingSystemVersion
+        return "\(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"
     }
     
     /// ユーザーIDを設定（ログイン時に呼び出し）
