@@ -57,7 +57,7 @@ const pilot = [
 // FAQPage JSON-LD text mirrors the visible pilot Q&A below verbatim (same questions and answers).
 // Page-level freshness: this page's content last changed on 2026-11-29
 // (answer-first summary added). The visible "Last updated" line below
-// carries the same date.
+// carries the same date, in a <time dateTime> element so crawlers can read it.
 const WEBPAGE_JSONLD = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
@@ -115,7 +115,7 @@ export default function EnterprisePage() {
               we do not promise a detection rate in advance.
             </p>
             <p className="mt-4 text-sm text-[hsl(var(--text-secondary))]">
-              Last updated November 29, 2026.
+              Last updated <time dateTime="2026-11-29">November 29, 2026</time>.
             </p>
           </Reveal>
         </div>
