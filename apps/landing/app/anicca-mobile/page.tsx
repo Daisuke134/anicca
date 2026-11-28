@@ -33,6 +33,20 @@ const FAQS = [
   },
 ] as const;
 
+// GEO (2026-11-29): G-DATES parity, following the /enterprise pattern —
+// the audit warned "Date only in structured data" (page audit 89/100,
+// google_ai 19/20). The WebPage node below carries dateModified
+// 2026-11-29, the real date of this page change, and the visible
+// "Last updated" line in the footer carries the same date in a
+// <time dateTime> element so crawlers can read it.
+const aniccaMobilePageLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Anicca - Daily Affirmations · AI Self-Care + Manifestation App',
+  url: 'https://aniccaai.com/anicca-mobile',
+  dateModified: '2026-11-29',
+};
+
 const aniccaMobileFaqLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -80,6 +94,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <main className="mx-auto max-w-3xl px-6 py-16 text-foreground leading-relaxed">
+      <JsonLd data={aniccaMobilePageLd} />
       <JsonLd data={aniccaMobileFaqLd} />
       <header className="mb-14">
         <p className="mb-3 text-sm uppercase tracking-widest text-muted-foreground">
@@ -351,6 +366,9 @@ export default function Page() {
       </section>
 
       <footer className="mt-16 border-t border-border pt-8 text-sm text-muted-foreground">
+        <p className="mb-2">
+          Last updated <time dateTime="2026-11-29">November 29, 2026</time>.
+        </p>
         <p>
           Maker:{' '}
           <Link href="https://aniccaai.com" className="underline">
