@@ -53,6 +53,10 @@ const honneFaqLd = {
     { '@type': 'Question', name: 'What should I check before pasting a message?', acceptedAnswer: { '@type': 'Answer', text: 'Avoid unnecessary personal or confidential details, and only share text you have permission to use. Read the Privacy Policy before entering information you are not comfortable sharing.' } },
   ],
 };
+const honneWebPageLd = {
+  '@context': 'https://schema.org', '@type': 'WebPage', name: 'Honne: AI Chat Analysis & Reply Suggestions',
+  url: 'https://aniccaai.com/honne', description: metadata.description, dateModified: '2026-11-29',
+};
 const SHOTS = {
   input: { file: '3', alt: 'Honne Tone Translator screen with relationship context controls and a message text-entry field.' },
   context: { file: '2', alt: 'Honne onboarding asking who the user is trying to understand, with Partner, Friend, Coworker, and Family choices.' },
@@ -74,6 +78,7 @@ export default function HonneLandingEn() {
   return <main className="honne-page" lang="en">
     <JsonLd data={honneSoftwareLd} />
     <JsonLd data={honneFaqLd} />
+    <JsonLd data={honneWebPageLd} />
     <nav className="honne-nav honne-wrap" aria-label="Honne navigation">
       <a href="/honne" className="honne-brand"><Image src="/honne/app-icon.png" alt="" width={36} height={36} />Honne</a>
       <div className="honne-nav-links"><a href="#how-it-works">How it works</a><a href="#inside">Inside the app</a><a href="#plans">Free &amp; Premium</a><a href="#questions">FAQs</a><a href="/honne/ja" lang="ja">日本語</a></div>
@@ -128,6 +133,6 @@ export default function HonneLandingEn() {
       <h2 id="honne-close">Have a message to think through?</h2><p>Take a second look with Honne, then choose a reply that sounds like you.</p><Download />
       <p className="honne-note">Three free analyses per day. Optional Premium. Requires iOS 18 or later.</p>
     </div></section>
-    <footer className="honne-footer honne-wrap"><a href="/dais">More from Anicca</a><nav aria-label="Honne support"><a href="/honne/privacy">Privacy Policy</a><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms of Use (EULA)</a><a href="/honne/support">Support</a><a href="/about">About Anicca</a><a href="/honne/ja" lang="ja">日本語</a></nav><p>© 2026 Anicca. All rights reserved.</p></footer>
+    <footer className="honne-footer honne-wrap"><a href="/dais">More from Anicca</a><nav aria-label="Honne support"><a href="/honne/privacy">Privacy Policy</a><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms of Use (EULA)</a><a href="/honne/support">Support</a><a href="/about">About Anicca</a><a href="/honne/ja" lang="ja">日本語</a></nav><p>Last updated <time dateTime="2026-11-29">November 29, 2026</time>.</p><p>© 2026 Anicca. All rights reserved.</p></footer>
   </main>;
 }
