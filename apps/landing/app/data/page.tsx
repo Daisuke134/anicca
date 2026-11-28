@@ -38,12 +38,19 @@ export const metadata: Metadata = {
   },
 };
 
+// GEO (2026-11-29): G-DATES parity, following the /enterprise and
+// /anicca-mobile patterns — the audit warned "Date only in structured
+// data" (page audit 88/100, google_ai 19/20). dateModified below is
+// 2026-11-29, the real date of this page change, and the visible
+// "Last updated" line in the footer carries the same date in a
+// <time dateTime> element so crawlers can read it.
 const ld = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
   name: 'Anicca Data Lab',
   url: 'https://aniccaai.com/data',
   description: DATA_DESCRIPTION,
+  dateModified: '2026-11-29',
   inLanguage: 'en',
   publisher: { '@type': 'Organization', name: 'Anicca', url: 'https://aniccaai.com' },
 };
@@ -323,6 +330,9 @@ export default function Page() {
       <Section>
         <Reveal>
           <div className="border-t border-[hsl(var(--border))] pt-6 text-sm text-[hsl(var(--text-secondary))]">
+            <p className="mb-2">
+              Last updated <time dateTime="2026-11-29">November 29, 2026</time>.
+            </p>
             <Link href="/" className="underline hover:text-[hsl(var(--text-primary))]">
               Anicca
             </Link>
