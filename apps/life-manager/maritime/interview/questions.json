@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "protocol": "ai_interview_v1",
+  "target_duration_minutes": [5, 8],
+  "questions": [
+    {
+      "id": "desired_state",
+      "axis": "desired_state",
+      "type": "choice",
+      "options": ["confidence", "focus", "calm", "energy", "self_love"],
+      "text_en": "On the hard days, what feeling do you most want to come back to?",
+      "text_ja": "つらい日に、いちばん取り戻したい感覚はどれですか？",
+      "follow_up": {
+        "when_option": ["confidence", "self_love"],
+        "text_en": "What usually makes that feeling slip away first?",
+        "text_ja": "その感覚が最初に揺らぎやすいのは、どんなときですか？"
+      }
+    },
+    {
+      "id": "pain_point",
+      "axis": "pain_point",
+      "type": "multi",
+      "options": ["stress", "anxiety", "sleep", "self_doubt", "procrastination"],
+      "text_en": "What weighs on you most when a day gets hard? Pick all that fit.",
+      "text_ja": "一日がつらく感じるとき、いちばん重荷になりやすいものは何ですか？（複数選択可）",
+      "follow_up": {
+        "when_option": ["anxiety", "sleep"],
+        "text_en": "Does it usually hit all at once, or build up quietly through the day?",
+        "text_ja": "それは急に押し寄せることが多いですか？それとも一日のなかで少しずつ積み重なりますか？"
+      }
+    },
+    {
+      "id": "struggle_frequency",
+      "axis": "struggle_frequency",
+      "type": "choice",
+      "options": ["rarely", "weekly", "daily", "many_times_daily"],
+      "text_en": "How often do moments like that show up for you lately?",
+      "text_ja": "最近、そのようなつらい瞬間はどのくらいの頻度で訪れますか？",
+      "follow_up": {
+        "when_option": ["daily", "many_times_daily"],
+        "text_en": "When it happens that often, what helps you get through the next ten minutes?",
+        "text_ja": "それほど頻繁にあるとき、次の10分を乗り切る助けになるのは何ですか？"
+      }
+    },
+    {
+      "id": "stress_trigger",
+      "axis": "stress_trigger",
+      "type": "choice",
+      "options": ["work", "social", "morning", "night"],
+      "text_en": "Where or when does the pressure tend to spike?",
+      "text_ja": "プレッシャーやつらさが強まりやすいのは、どんな場面や時間帯ですか？",
+      "follow_up": {
+        "when_option": ["work", "night"],
+        "text_en": "What is the exact moment you notice your body tense up or your thoughts start racing?",
+        "text_ja": "体に力が入ったり、考えが止まらなくなったりする「ちょうどその瞬間」はどんなときですか？"
+      }
+    },
+    {
+      "id": "support_style",
+      "axis": "support_style",
+      "type": "multi",
+      "options": ["affirmation", "practical_step", "reflection", "humor", "breathing"],
+      "text_en": "When you are in a rough moment, what kind of small nudge actually helps?",
+      "text_ja": "しんどい瞬間に、どんな小さなひとことや促しがいちばん助けになりますか？（複数選択可）",
+      "follow_up": {
+        "when_option": ["practical_step", "breathing"],
+        "text_en": "Do you prefer one tiny 10-second action or a short prompt to pause with?",
+        "text_ja": "10秒でできる小さな行動と、一息つくための短い問いかけ、どちらが合いそうですか？"
+      }
+    },
+    {
+      "id": "humor_preference",
+      "axis": "humor_preference",
+      "type": "choice",
+      "options": ["none", "gentle", "playful"],
+      "text_en": "On a hard day, how do you feel about a light touch of humor?",
+      "text_ja": "つらい日に、ちょっとしたユーモアが混ざることはどう感じますか？",
+      "follow_up": {
+        "when_option": ["playful"],
+        "text_en": "What kind of lightness makes you smile without feeling brushed off?",
+        "text_ja": "気持ちを軽く扱われていると感じずに、ふっと笑えるのはどんな軽さですか？"
+      }
+    },
+    {
+      "id": "tone",
+      "axis": "tone",
+      "type": "choice",
+      "options": ["gentle", "direct", "poetic", "practical"],
+      "text_en": "What voice feels easiest to hear when you are tired?",
+      "text_ja": "疲れているとき、いちばんすっと入ってくる語り口はどれですか？"
+    },
+    {
+      "id": "routine_anchor",
+      "axis": "routine_anchor",
+      "type": "choice",
+      "options": ["waking", "commute", "lunch", "bedtime", "none"],
+      "text_en": "Which part of your day has a natural pause where a brief note could land?",
+      "text_ja": "一日のなかで、短いメッセージを受け取りやすい自然な区切りはどれですか？"
+    },
+    {
+      "id": "quiet_hours",
+      "axis": "quiet_hours",
+      "type": "multi",
+      "options": ["morning", "afternoon", "evening", "overnight", "none"],
+      "text_en": "Are there hours when you want complete quiet from the app?",
+      "text_ja": "アプリからの通知を完全に静かにしておきたい時間帯はありますか？（複数選択可）"
+    },
+    {
+      "id": "life_story",
+      "axis": "life_story",
+      "type": "free_text",
+      "text_en": "Tell me about a recent hard day—what happened, how it felt, and what might have helped even a little. Please skip names, emails, or phone numbers.",
+      "text_ja": "最近のつらかった一日について教えてください。何があり、どう感じて、少しでも助けになったかもしれないことは何ですか？（個人名・メールアドレス・電話番号は書かないでください）"
+    }
+  ]
+}
