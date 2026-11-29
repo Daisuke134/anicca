@@ -1,0 +1,34 @@
+name: heartbeat-check
+# Moved from private Daisuke134/anicca-ops on 2026-11-29 (private Actions blocked by billing).
+# Reads anicca-ops heartbeat.json via deploy key; opens/closes a FAILOVER issue here and pings Slack.
+on:
+  schedule: [{cron: "17 * * * *"}]
+  workflow_dispatch: {}
+permissions: {contents: read, issues: write}
+jobs:
+  check:
+    if: github.repository == 'Daisuke134/anicca-products'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Daisuke134/anicca-ops
+          ref: main
+          path: ops
+          ssh-key: ${{ secrets.ANICCA_OPS_DEPLOY_KEY }}
+          persist-credentials: false
+          sparse-checkout: heartbeat.json
+          sparse-checkout-cone-mode: false
+      - name: check age
+        env: {GH_TOKEN: "${{ github.token }}", SLACK: "${{ secrets.SLACK_BOT_TOKEN }}"}
+        run: |
+          age=$(( $(date +%s) - $(jq .epoch ops/heartbeat.json) ))
+          open=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "FAILOVER ACTIVE in:title" --json number -q '.[0].number')
+          echo "age=${age}s open=${open}"
+          if [ $age -gt 21600 ] && [ -z "$open" ]; then
+            gh issue create -R "$GITHUB_REPOSITORY" --title "FAILOVER ACTIVE (heartbeat ${age}s old)" --body "Grok Bot box heartbeat is stale. Muse + Codex/Dots: follow anicca-ops FAILOVER.md. Claim accounts in claims/ before posting."
+            curl -s -X POST https://slack.com/api/chat.postMessage -H "Authorization: Bearer $SLACK" -H 'Content-type: application/json' \
+              -d "{\"channel\":\"C0CBLBGSBJN\",\"text\":\"🚨 FAILOVER ACTIVE: Grok Bot box heartbeat ${age}s old. Muse / Codex: follow https://github.com/Daisuke134/anicca-ops/blob/main/FAILOVER.md (claim accounts in claims/ before posting).\"}" >/dev/null
+          elif [ $age -le 21600 ] && [ -n "$open" ]; then
+            gh issue close -R "$GITHUB_REPOSITORY" "$open" --comment "Heartbeat fresh again (${age}s). Grok side resumes; check claims/."
+          fi

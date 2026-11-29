@@ -1,0 +1,105 @@
+name: open-metrics
+# Moved from private Daisuke134/anicca-ops on 2026-11-29: private-repo Actions are
+# blocked by billing; public-repo Actions are free. Rebuilds aniccaai.com/open
+# metrics.json from anicca-ops team files (read via deploy key secret
+# ANICCA_OPS_DEPLOY_KEY) + read-only RevenueCat / Postiz / Stripe.
+# Secrets are used only on schedule / workflow_dispatch (never pull_request).
+on:
+  schedule: [{cron: "10 */3 * * *"}]
+  workflow_dispatch: {}
+permissions: {contents: write, actions: write}
+concurrency: {group: open-metrics, cancel-in-progress: false}
+jobs:
+  build:
+    if: github.repository == 'Daisuke134/anicca-products'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Daisuke134/anicca-ops
+          ref: main
+          path: ops
+          ssh-key: ${{ secrets.ANICCA_OPS_DEPLOY_KEY }}
+          persist-credentials: false
+          sparse-checkout: |
+            team
+            marketing
+      - name: Test concurrent Open metrics publication
+        run: python3 ops/team/scripts/open/test_open_metrics_publish.py
+      - name: Test Postiz collection and daily cache
+        run: python3 ops/team/scripts/test_fill_post_metrics.py
+      - name: Test public Postiz metrics summary
+        run: python3 ops/team/scripts/open/test_post_metrics_summary.py
+      - name: Test Stripe metrics collection and export
+        run: |
+          python3 ops/team/scripts/open/test_collect_stripe_metrics.py
+          python3 ops/team/scripts/open/test_stripe_metrics_export.py
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+          sparse-checkout: |
+            apps/landing/public/open
+            apps/landing/scripts/open
+      - name: Test Open dashboard summaries
+        working-directory: site
+        run: node --test apps/landing/scripts/open/revenuecat-ui-summary.test.mjs apps/landing/scripts/open/stripe-metrics-ui.test.mjs
+      - name: Collect Postiz post metrics
+        working-directory: ops
+        env:
+          OPEN_TEAM_DIR: "${{ github.workspace }}/ops/team"
+          OPEN_MARKETING_DIR: "${{ github.workspace }}/ops/marketing"
+          POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY }}
+        run: python3 team/scripts/fill_post_metrics.py
+      - name: Collect RevenueCat daily charts
+        working-directory: site
+        env:
+          REVENUECAT_ANICCA_API_KEY: ${{ secrets.REVENUECAT_ANICCA_API_KEY }}
+          REVENUECAT_HONNE_API_KEY: ${{ secrets.REVENUECAT_HONNE_API_KEY }}
+          REVENUECAT_DHAMMA_API_KEY: ${{ secrets.REVENUECAT_DHAMMA_API_KEY }}
+          REVENUECAT_THANKFUL_API_KEY: ${{ secrets.REVENUECAT_THANKFUL_API_KEY }}
+          REVENUECAT_SLEEP_RESET_API_KEY: ${{ secrets.REVENUECAT_SLEEP_RESET_API_KEY }}
+        run: python3 apps/landing/scripts/open/collect_revenuecat_charts.py --output "$RUNNER_TEMP/revenuecat-charts.json"
+      - name: Collect Stripe read-only metrics
+        env:
+          OPEN_STRIPE_READ_KEY: ${{ secrets.OPEN_STRIPE_READ_KEY }}
+        run: python3 ops/team/scripts/open/collect_stripe_metrics.py --output "$RUNNER_TEMP/stripe-metrics.json"
+      - name: Build sanitized metrics.json
+        env:
+          OPEN_TEAM_DIR: "${{ github.workspace }}/ops/team"
+          OPEN_MARKETING_DIR: "${{ github.workspace }}/ops/marketing"
+          OPEN_REVENUECAT_CHARTS: "${{ runner.temp }}/revenuecat-charts.json"
+          OPEN_STRIPE_METRICS: "${{ runner.temp }}/stripe-metrics.json"
+        run: |
+          python3 ops/team/scripts/open/build_open_metrics.py metrics.json
+          python3 -c "import datetime as dt,json;d=json.load(open('metrics.json'));assert d['contract_work']['platforms'] and d['businesses'] and d['agents'];p=d['post_metrics'];assert p['status']!='unavailable' and p['observed_at'],'Postiz collection missing';age=dt.datetime.now(dt.timezone.utc)-dt.datetime.fromisoformat(p['observed_at']).astimezone(dt.timezone.utc);assert dt.timedelta(0)<=age<dt.timedelta(hours=6),f'Postiz feed stale: {age}';r=d['revenuecat_charts'];assert r['observed_at'] and len(r['projects'])==5;assert any(c.get('status')=='observed' for p in r['projects'] for c in p.get('charts',{}).values()), 'RevenueCat returned no observed chart data'"
+      - name: Publish if changed
+        working-directory: site
+        run: |
+          set -euo pipefail
+          cp ../metrics.json apps/landing/public/open/metrics.json
+          git add apps/landing/public/open/metrics.json
+          git diff --cached --quiet -- apps/landing/public/open/metrics.json && { echo "no change"; exit 0; }
+          git config user.name "anicca-open-bot"; git config user.email "anicca-open-bot@users.noreply.github.com"
+          git commit --only -m "open: refresh metrics.json $(TZ=Asia/Tokyo date '+%F %H:%M JST')" -- apps/landing/public/open/metrics.json
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if ! git rebase FETCH_HEAD; then
+              git rebase --abort || true
+              echo "refusing to overwrite a conflicting metrics.json update" >&2
+              exit 1
+            fi
+            if git push origin HEAD:main; then
+              echo "published metrics.json"
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Products main advanced during metrics publication; retrying against latest main ($attempt/3)"
+            fi
+          done
+          echo "metrics.json push did not succeed after 3 attempts" >&2
+          exit 1
+      - name: Deploy dashboard (GITHUB_TOKEN pushes do not trigger push workflows)
+        if: success()
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh workflow run netlify-deploy.yml -R "$GITHUB_REPOSITORY" --ref main
