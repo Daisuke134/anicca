@@ -1,22 +1,27 @@
-→ Daisuke134/life-manager へ移行済み
+# anicca-products — Anicca's product surfaces
 
-# Anicca — Behavior Change Agent + Wake-up SaaS
+**Anicca is the Simulation and Intervention Company.** We build Manager, a
+behavioral foundation model: it simulates how people and societies will
+behave, and intervenes on that prediction — by any means that reaches a
+person (ads, notifications, slideshows, video, changes to the environment,
+people themselves as catalysts). Everything we do is an intervention. The
+model itself is the product, and the Anicca mobile app is the expression of
+the whole company: the main surface, where the intervention is fully under
+our control, end to end.
 
 **One Bible · One Model（Manager）· One Eval（ManagerBench）· One Product（Aniccaモバイルアプリ）** — 成田さん 2026-11-27 t4388u / t4389u. Canonical: https://github.com/Daisuke134/anicca-ops/blob/main/team/BIBLE.md . The four Ones are the engine. Many products run on it; the flagship is the Anicca mobile app.
 
+Canonical company definition: anicca-ops `team/BIBLE.md` and
+`team/COMPANY-ONE-LINER.md`. Live company numbers:
+<https://aniccaai.com/open/>
 
-Proactive agent that helps people break harmful patterns and build better
-habits. Two surfaces share one codebase:
+This repository holds the product surfaces that run on that model:
 
 | Surface | What | Status |
 |---------|------|--------|
-| **iOS app** | Onboarding → 13 problem types → scheduled nudges → 1-screen card UX | Live on App Store (1.9.x) |
-| **Wake-up SaaS** | $9.99/mo — AI calls you every morning, escalates if you're running late | Live at <https://aniccaai.com/alarm> |
-
-The wake-up SaaS uses a real voice agent ("Anicca") who talks back over PSTN,
-not a recorded ringtone. She knows your calendar, your home location, and your
-day-job start time — and if you're falling behind schedule she'll keep calling
-plus optionally email a 報連相 (heads-up) to your manager.
+| **iOS app (Anicca)** | The full-control intervention surface: onboarding → 13 problem types → scheduled nudges → 1-screen card UX | Live on App Store |
+| **Landing site** | aniccaai.com (`apps/landing/`) | Live |
+| **Wake-up calls** | One intervention surface among many: a voice agent that calls in the morning and escalates if you're running late | Live at <https://aniccaai.com/alarm> |
 
 ---
 
