@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="sans-serif">
+<rect width="1200" height="630" fill="#111827"/>
+<text x="60" y="180" font-size="52" font-weight="bold" fill="#ffffff">Our published videos were silent.</text>
+<text x="60" y="260" font-size="36" fill="#fbbf24">So we built a gate that fails closed.</text>
+<text x="60" y="360" font-size="24" fill="#d1d5db">Pre-submit gate, measured 2026-11-29: silent file -91.0 dB FAIL / tone file -27.1 dB PASS</text>
+<text x="60" y="540" font-size="20" fill="#9ca3af">Anicca — how we did it, with the gate's own output</text>
+</svg>
