@@ -259,7 +259,7 @@ export default function AiMonkDatabase({
   return (
     <div className="mx-auto max-w-[1280px] px-5 pb-16 sm:px-8">
         <header className="pb-7 pt-4 sm:pt-8">
-          <h1 id="directory-heading" className="text-3xl font-semibold tracking-tight text-stone-950 sm:text-4xl">AI Monk Database</h1>
+          <h2 id="directory-heading" className="text-3xl font-semibold tracking-tight text-stone-950 sm:text-4xl">The directory</h2>
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-stone-600">Explore monk profiles and research candidates. Compare dated followers, sampled video views, products, and reported revenue.</p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Link href="/the-art-of-ai-monks" className="inline-flex items-center gap-2 rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-stone-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-700"><BookOpen size={16} aria-hidden="true" />Get the book · $9.99</Link>

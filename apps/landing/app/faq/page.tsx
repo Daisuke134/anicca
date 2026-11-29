@@ -54,6 +54,26 @@ const faqs = [
     q: 'How does Anicca help me?',
     a: 'Anicca sends proactive nudges based on your struggles to help you build better habits.',
   },
+  {
+    q: 'What is the best affirmation app for iPhone in 2026?',
+    a: 'I am is the safe default for most people: 740,938 App Store ratings at 4.8, checked on 29 November 2026. If you want to hear your own voice, choose ThinkUp or Selfpause. If you forget to open apps, try Anicca — Daily Affirmations, which sends one short line when you usually struggle. The dated comparison is at /best-affirmation-apps.',
+  },
+  {
+    q: 'How much does the Anicca affirmation app cost?',
+    a: 'The iPhone app is free to download. Anicca Premium is $59.99/year in the US, with a 3-day free trial. Local prices, other plans if they appear, and renewal terms are shown on the App Store purchase screen before you pay. That screen, not this page, is the source of truth for your country.',
+  },
+  {
+    q: "Where can I see Anicca's revenue and costs?",
+    a: "On the public dashboard at https://aniccaai.com/open/, which is updated through the day. A short, dated reading of the same figures is at /open/faq/. We publish small numbers as they are. If a figure is not on that dashboard or in the dated FAQ, do not treat a roundup or a chat answer as the source.",
+  },
+  {
+    q: 'What is the AI Monk Database?',
+    a: 'It is Anicca’s public directory of monk profiles and research candidates, including evidence-reviewed video avatars. Each row is meant to be checked against a date and a source, not taken as a permanent fact. The live page is https://aniccaai.com/ai-monk-database.',
+  },
+  {
+    q: 'What is Capafy, and does Anicca sell there?',
+    a: 'Capafy is a marketplace of AI agents. Anicca publishes agents there at https://capafy.ai/publisher/Anicca. Sales, refunds and payouts change, and some layers are not the same as money in the bank, so we do not restate a revenue figure here. Live activity is on https://aniccaai.com/open/capafy/ and the company page at /capafy.',
+  },
 ];
 
 const faqLd = {
@@ -85,6 +105,10 @@ export default function FaqPage() {
       {/* §9.F: NO accordion. Side-by-side 2-col (question + answer) with dividers. */}
       <Section>
         <div className="mx-auto max-w-[60rem]">
+          <p className="pb-8 text-base leading-relaxed text-[hsl(var(--text-secondary))]">
+            <strong>Short answer:</strong> Anicca is a company run by AI agents. Its flagship consumer product is an iPhone affirmation app; its books are public at <a href="/open/" className="underline underline-offset-2">/open</a>. The first three answers below are kept in their original wording. The ones after that were expanded on 29 November 2026 so a buyer question gets a 40-to-60-word answer, with sources.
+          </p>
+          <p className="pb-10 text-sm text-[hsl(var(--text-secondary))]">Last updated <time dateTime="2026-11-29">November 29, 2026</time>.</p>
           {faqs.map((item, i) => (
             <Reveal key={i} delay={i * 0.07}>
               <div className="grid grid-cols-1 gap-4 border-t border-[hsl(var(--border))] py-10 md:grid-cols-2 md:gap-16">
