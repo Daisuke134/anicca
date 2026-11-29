@@ -36,9 +36,26 @@ export const metadata: Metadata = {
   },
 };
 
+// GEO (2026-11-30): G-DATES parity — the audit warned "Date only in
+// structured data" (page audit 81/100, google_ai 17/20). This page
+// already shows its real revision date ("Last Updated: October 25,
+// 2026") as plain text; the WebPage node below carries that same
+// real date (2026-10-25, the terms' own stated revision date —
+// not bumped, because the terms text did not change today), and
+// the visible line now carries it in a <time dateTime> element so
+// crawlers can read it and it matches the structured data.
+const TERMS_PAGE_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Terms of Use | Anicca',
+  url: 'https://aniccaai.com/terms/en',
+  dateModified: '2026-10-25',
+};
+
 export default function TermsEN() {
   return (
     <main className="container mx-auto max-w-3xl px-4 py-24">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(TERMS_PAGE_LD) }} />
       <h1 className="text-3xl font-bold text-foreground">Terms of Use</h1>
       <p className="mt-6 text-muted-foreground">
         These Terms of Use apply to the Anicca iOS app (the &quot;Service&quot;). By using the Service, you agree to these Terms.
@@ -112,7 +129,7 @@ export default function TermsEN() {
         <a href="/about" className="underline">About Anicca →</a>
       </p>
 
-      <p className="mt-12 text-right text-sm text-muted-foreground">Last Updated: October 25, 2026</p>
+      <p className="mt-12 text-right text-sm text-muted-foreground">Last Updated: <time dateTime="2026-10-25">October 25, 2026</time></p>
     </main>
   );
 }
