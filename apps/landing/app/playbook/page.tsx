@@ -66,6 +66,21 @@ const FAQS = [
   },
 ];
 
+// G-DATES parity (audit 2026-11-30: /playbook scored 82/100 with
+// G-DATES warn 'Date only in structured data: show it on the page
+// too'). The visible 'Last updated' line above the FAQ heading
+// carries the same real date: 2026-11-30, the day this page's
+// document actually changed (this fix). Never auto-bumped.
+const webPageLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: "How to Run an AI for Your Life - Anicca's $29 field manual",
+  url: 'https://aniccaai.com/playbook',
+  dateModified: '2026-11-30',
+  author: { '@type': 'Organization', name: 'Anicca' },
+  publisher: { '@type': 'Organization', name: 'Anicca' },
+};
+
 const faqLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -80,6 +95,7 @@ const faqLd = {
 export default function PlaybookPage() {
   return (
     <main>
+      <JsonLd data={webPageLd} />
       <JsonLd data={faqLd} />
       <ManifestoHero
         headline={<>How to run an AI<br />for your life.</>}
@@ -196,6 +212,9 @@ export default function PlaybookPage() {
       {/* FAQ */}
       <Section>
         <Reveal>
+          <p className="text-xs text-[hsl(var(--text-secondary))] mb-4">
+            Last updated <time dateTime="2026-11-30">November 30, 2026</time>.
+          </p>
           <h2 className="text-xs font-semibold tracking-widest uppercase text-[hsl(var(--text-secondary))] mb-8">
             Questions about the playbook
           </h2>
