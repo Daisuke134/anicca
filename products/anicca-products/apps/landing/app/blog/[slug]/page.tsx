@@ -5,11 +5,12 @@ import { notFound } from "next/navigation";
 import WriterUnlock from "../../../components/blog/WriterUnlock";
 import LiteYouTubeEmbedLoader from "../../../components/blog/LiteYouTubeEmbedLoader";
 import AffiliateEntryReceipt from "../../../components/blog/AffiliateEntryReceipt"; // AFFILIATE_ENTRY_V1
+import { renderManagerMarkdown, managerShareMetadata, blogPairAlternates } from "../../../lib/render-manager-markdown.mjs";
 import { affiliatePlacement, renderMarkdown } from "../../../lib/render-article-markdown";
 import { buildLineStickerShareMetadata } from "../../../lib/line-sticker-share-meta";
 import { buildArticleJsonLd } from "../../../lib/article-jsonld.mjs";
 import { articleFaq, isJapanese } from "../../../lib/article-faq.mjs";
-import { BUSINESSES, businessOf } from "../../../lib/blog-business.mjs";
+import { BUSINESSES, businessOf, businessHubPath } from "../../../lib/blog-business.mjs";
 import { loadAllBlogPosts, detectBlogLang } from "../../../lib/blog-posts";
 import { resolveArticleAttribution } from "../../../lib/article-attribution";
 import type { ArticleAttribution } from "../../../lib/article-attribution";
@@ -110,7 +111,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   return {
     title: `${post.title} | Anicca Articles`,
     description,
-    alternates: { canonical: `https://aniccaai.com/blog/${post.slug}` },
+    ...managerShareMetadata(post),
+    alternates: { canonical: `https://aniccaai.com/blog/${post.slug}`, ...blogPairAlternates(post.slug, loadAllBlogPosts().map((p) => p.slug)) },
     robots: { index: true, follow: true },
     ...buildLineStickerShareMetadata({
       slug: post.slug,
@@ -145,7 +147,7 @@ export default function ResearchPostPage({ params }: { params: { slug: string } 
     ? post.markdown.replace(voiceHeading, `${voiceHeading}\n\n${voiceImage}`)
     : post.markdown;
   const hasYouTubeEmbed = /\[youtube-(?:embed|short):[A-Za-z0-9_-]{11}/.test(articleMarkdown);
-  const html = renderMarkdown(articleMarkdown);
+  const html = post.project === "Manager" ? renderManagerMarkdown(articleMarkdown) : renderMarkdown(articleMarkdown);
   const faq = articleFaq(post);
   const faqJa = isJapanese(post);
   const affiliatePlacementId = affiliatePlacement(articleMarkdown);
@@ -176,7 +178,7 @@ export default function ResearchPostPage({ params }: { params: { slug: string } 
           itemListElement: [
             { "@type": "ListItem", position: 1, name: "Home", item: "https://aniccaai.com" },
             { "@type": "ListItem", position: 2, name: "Articles", item: "https://aniccaai.com/blog" },
-            { "@type": "ListItem", position: 3, name: hub.label, item: `https://aniccaai.com/blog/c/${business}` },
+            { "@type": "ListItem", position: 3, name: hub.label, item: `https://aniccaai.com${businessHubPath(business)}` },
             { "@type": "ListItem", position: 4, name: post.title, item: `https://aniccaai.com/blog/${post.slug}` },
           ],
         }]).replace(/</g, "\\u003c") }}
@@ -193,7 +195,7 @@ export default function ResearchPostPage({ params }: { params: { slug: string } 
         <nav className="font-mono-ui text-[11px] uppercase tracking-[0.22em] text-mist">
           <Link href="/blog" className="transition-colors hover:text-ink">Articles</Link>
           {" / "}
-          <Link href={`/blog/c/${business}`} className="transition-colors hover:text-ink">{hub.label}</Link>
+          <Link href={businessHubPath(business)} className="transition-colors hover:text-ink">{hub.label}</Link>
         </nav>
 
         <p className="mt-12 font-mono-ui text-[11px] uppercase tracking-[0.22em] text-mist">
@@ -322,7 +324,7 @@ export default function ResearchPostPage({ params }: { params: { slug: string } 
         {related.length > 0 && (
           <section className="mt-16 border-t border-bone pt-10">
             <p className="font-mono-ui text-[11px] uppercase tracking-[0.22em] text-mist">
-              More in <Link href={`/blog/c/${business}`} className="text-ink hover:underline">{hub.label}</Link>
+              More in <Link href={businessHubPath(business)} className="text-ink hover:underline">{hub.label}</Link>
             </p>
             <ul className="mt-5 space-y-3">
               {related.map((p) => (

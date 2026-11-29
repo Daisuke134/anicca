@@ -4,7 +4,8 @@ import {
   alternatesFor,
 } from "@/lib/affirmation-alternates";
 import { loadAllBlogPosts, } from "@/lib/blog-posts";
-import { BUSINESSES } from "@/lib/blog-business.mjs";
+import { blogPairLanguages } from "@/lib/render-manager-markdown.mjs";
+import { BUSINESSES, businessHubPath } from "@/lib/blog-business.mjs";
 import { allEnAffirmationSlugs } from "@/lib/en-affirmation-problems";
 import { allEsAffirmationSlugs } from "@/lib/es-affirmation-problems";
 import { JA_AFFIRMATION_PROBLEMS } from "@/lib/ja-affirmation-problems";
@@ -34,6 +35,7 @@ const STATIC_PATHS = [
   "/letter",
   "/tegami",
   "/en",
+  "/ja",
   "/honne",
   "/honne/ja",
   "/pdf-insight",
@@ -77,15 +79,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // sticker posts and archive pagination stay live (and linked) but are not
   // advertised here. Cap blog entries at the 40 newest evergreen posts.
   const isEvergreen = (slug: string) =>
-    !/\d{4}-\d{2}-\d{2}/.test(slug) && !/^line-sticker/.test(slug);
-  const blogEntries: MetadataRoute.Sitemap = loadAllBlogPosts().filter((post) => isEvergreen(post.slug)).slice(0, 40).map((post) => ({
-    url: `${BASE_URL}/blog/${post.slug}`,
-    lastModified: post.date || undefined,
-  }));
+    (!/\d{4}-\d{2}-\d{2}/.test(slug) && !/^line-sticker/.test(slug)) || slug === "best-affirmation-apps-2026-11-05";
+  const allBlogSlugs = loadAllBlogPosts().map((post) => post.slug);
+  const blogEntries: MetadataRoute.Sitemap = loadAllBlogPosts().filter((post) => isEvergreen(post.slug)).slice(0, 40).map((post) => {
+    const languages = blogPairLanguages(post.slug, allBlogSlugs);
+    return {
+      url: `${BASE_URL}/blog/${post.slug}`,
+      lastModified: post.date || undefined,
+      ...(languages ? { alternates: { languages } } : {}),
+    };
+  });
 
   // One hub per business (2026-10-18): each business's articles form their own cluster.
   const businessHubEntries: MetadataRoute.Sitemap = Object.keys(BUSINESSES).map((key) => ({
-    url: `${BASE_URL}/blog/c/${key}`,
+    url: `${BASE_URL}${businessHubPath(key)}`,
   }));
 
   // Hand-written Japanese Life Manager guides (separate from the Writer's /blog posts).

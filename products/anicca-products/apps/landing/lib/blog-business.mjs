@@ -3,6 +3,10 @@
 // so the blog read as one undifferentiated stream (2026-10-18). Post URLs never move; the hubs,
 // breadcrumbs and same-business related links give each business its own topical cluster.
 export const BUSINESSES = {
+  manager: {
+    label: 'Manager',
+    intro: 'Research and working experiments toward Manager: synthetic populations, behavior models and interventions. Our mission is End suffering.',
+  },
   research: { label: 'Research', intro: 'Manager is our central research subject: population models, behavior and environments. Explore papers, hypotheses, experiments and measured results, each with its stated evidence.' },
   thankful: {
     label: 'Thankful',
@@ -69,6 +73,7 @@ export function businessOf(slug, project) {
   // Keep the editorial category consistent before the legacy Manager overlay fallback.
   if (/^manager$/i.test(String(project || ''))) return 'research';
   const p = String(project || '').toLowerCase();
+  if (p === 'manager') return 'manager';
   if (['ai-mindfulness-2026-05-15', 'ai-responsibility-2026-05-08', 'ai-responsibility-2026-05-08-v2-bemo', 'good-agent-evals-measure-outcomes'].includes(s)) return 'research';
   if (p === 'thankful') return 'thankful';
   if (s.startsWith('line-sticker') || p.includes('line') && p.includes('スタンプ')) return 'line-stickers';
@@ -93,3 +98,5 @@ export function editorialOf(slug, project) {
   if (business === 'notes') return 'Build Notes';
   return 'Product guides';
 }
+
+export function businessHubPath(key) { return key === 'manager' ? '/blog/manager' : `/blog/c/${key}`; }

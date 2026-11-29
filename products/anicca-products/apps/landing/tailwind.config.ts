@@ -4,6 +4,7 @@ import animate from 'tailwindcss-animate'
 const config: Config = {
   content: [
     './app/**/*.{js,ts,jsx,tsx,mdx}',
+    './lib/render-manager-markdown.mjs',
     './components/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {

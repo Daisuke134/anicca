@@ -1,0 +1,758 @@
+{
+  "revision": "357212f82ac46fc9a147eed36a29dc70c0c37700",
+  "content_revision": "70c259cb8fab42aad9b65ecf7be431b07c76bc80",
+  "articles": [
+    {
+      "slug": "manager-world-engineering-ja",
+      "sha256": "c98990a764fd658fd42c79d0d31a92228f33c9a71530365454c86cb885dceba8",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-world-engineering-en",
+      "sha256": "b070ac57b1355bc86af6dbf16af26c291b2a8788acf073733902126e6592865d",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-benchmark-first-ja",
+      "sha256": "4ed9667b44285ed9a94a0fc5ce135449b38e8f57b08a023b3f00fa26b13f278d",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-benchmark-first-en",
+      "sha256": "bf66f639ffd1383f7b2d6737c2a748379dab560cd0c3ca8ad809bac7bf85d16f",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-ai-economist-ja",
+      "sha256": "57d55bb9b7ce7286dab584f808d65c55768cc05b62d7198f1c4a136b8d2e6319",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-ai-economist-en",
+      "sha256": "3617cbbaf22a4a66185297ec5cfd26997db7948182b09ee707d6e10b0382effa",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-aaru-ja",
+      "sha256": "ec2681876effbbfcb5efd21818f22979197bb89f5bab689714eb70271fc018ee",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-aaru-en",
+      "sha256": "dc13cf8a6d97b8000129e4afb5ba877682409ed80ce963f605bd2784c594207e",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-simile-ja",
+      "sha256": "14b45d3415d91f9f43423059df4a5991ee3771984c1e6ce3c15b55ea0b9d557c",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-simile-en",
+      "sha256": "34f552d2ba702811bb4d2e39c5a27b476ca3a0f6bbf86a51a95bb50b3bad1ac6",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-human-simulation-landscape-ja",
+      "sha256": "33b260f33ae31e84897aa689c076885ef0a9e91e4f9fa538d4a888cdd61690b7",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-human-simulation-landscape-en",
+      "sha256": "f4740c3f12adfaf202f2c3c5670fa01ca5175dd20900d104864885f43b796379",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-population-foundations-ja",
+      "sha256": "4f3e93d5f40a1a3c517ddaa8076dd0c5bbb0d237fed72af18723094bba672e09",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-population-foundations-en",
+      "sha256": "6604113109fd4a9b828ee71bec3f174bc08166489648f610fed41f849021626d",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-population-weights-sft-dpo-ja",
+      "sha256": "6df27d4cb00499f727bf31e172b827fbda9ee38e2cf086f1b579ffc01abe3dca",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-population-weights-sft-dpo-en",
+      "sha256": "fde8d6af2d2f44e1cba6f85f267a09dd5c0747e1fbecb0e6bda4abf39ccc277d",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-conditional-probability-ja",
+      "sha256": "0392fe6e2f1b0bcb8b102282f6d449d020fc5c2dba61a739bb581e34c1722684",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-conditional-probability-en",
+      "sha256": "1d5555e0a3f2948f338961023b07d709aeef86d0bdc4981ecbd7829a5f0808cc",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-bayesian-network-ja",
+      "sha256": "edefe3fa67946bf9a8314ffc7575eca96a09ff86084680caa10246c2e106e4bc",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-bayesian-network-en",
+      "sha256": "3ff88b591c2f65dcb8b7c382de0749aff68aaa6aa6b038b688db31834cb8090a",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-vae-population-ja",
+      "sha256": "b208182b03b42850cc59866297d5799fe025e8c924ee5bf5b4ddb7602c93e510",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-vae-population-en",
+      "sha256": "c2f827373257b7ea1c9c379c7fd913931c3610f465fa249b07cc248eee745f3e",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-gan-population-ja",
+      "sha256": "a04d88cb8956766ec027ef2ef7635c33854a0e61611c66bf1d6de498e99ee30d",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-gan-population-en",
+      "sha256": "bcb287e25db365bc0a5fe8d0b4c50e556ac4aba32e83123f49ecc36113fda6a0",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-diffusion-population-ja",
+      "sha256": "eef12269c4700f9d17c8934841771e6ea36a7bdfc77cf90217efa44a62e29c53",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-diffusion-population-en",
+      "sha256": "6bbdbbdcddf54ba4aaa5936cfbbb415af8e7716e52de88bc2b897bf0af85c853",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-llm-population-ja",
+      "sha256": "f0354fe26a90979863c4825b7a509cc2a26e33ba73d23ff8177e5493978b13cc",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-llm-population-en",
+      "sha256": "90e9953155292c5bf06772f3cc28c39cb2203e455a14da04964f93b83e6c0cfc",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-population-method-selection-ja",
+      "sha256": "258d9b47516ffdc9442980a4e2eecb95b827d5a7d83f453e6a192ccd10997cde",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-population-method-selection-en",
+      "sha256": "d9dd87f2d8784ef54ee2a1c4a672379559bb45dc6e344ac1d6a4027dfb334e88",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-population-models-and-behavior-ja",
+      "sha256": "f95e7ec17e3160593aa332cd186fb4b51030a30d567259604a2af1b24a21f6ff",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-population-models-and-behavior-en",
+      "sha256": "a7baa83c5b0e46ecd354be7fdccbb870f75040fa834193868ef986ae097c32f7",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-generative-methods-comparison-ja",
+      "sha256": "a9c49a47d8d2b6b15c4615a1adf3358a2490894725357369e5c347cba3bc4200",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-generative-methods-comparison-en",
+      "sha256": "f34a03374de05e1960e88eb91ca58e17fd11cea7a749a275cc8e03b2177dabd9",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-population-dataset-selection-ja",
+      "sha256": "a0392697f08d9c1588ea55b77ac761c29352345adac6366aebe8d6d4e87acc80",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-population-dataset-selection-en",
+      "sha256": "98c596e681d534e01a7367412f9374502a9c4c68e375f18247bcf06a996b6b7c",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-household-integerization-ja",
+      "sha256": "bb57088e05a6d06a173a273616f26e97a3ac378c19910bfa65b22ed85078ba84",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-household-integerization-en",
+      "sha256": "bc4e39225fee207de09db309e0510a9e236c45c1c150a36c056c1331b2e6f73a",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-population-reconstruction-results-ja",
+      "sha256": "c37dc2c7e36ec8afe05802030a6f01483d78ec61cb5f22532155b2d972b9a991",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-population-reconstruction-results-en",
+      "sha256": "1c9305f1ab72bf09873e102cf9382010529e2aef26fd79c527566b04d5b2b525",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-household-population-results-ja",
+      "sha256": "52c65aaeef6818d707079695b59ab11e89c9c84bec61ecc697fd64adcf6a70e6",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-household-population-results-en",
+      "sha256": "0e9d739d936e4557ec3ac924077aa31557725d73d51fd3294c56d401c049ead8",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-population-to-behavior-ja",
+      "sha256": "d272be034a31323ad3b724a5e234ba3e68e4b27d6138400104b2d204489a8f24",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-population-to-behavior-en",
+      "sha256": "93d326065a11954dbcda85b123f98e9ea550f921c49da6d318bbb7bc41e29968",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-behavior-prediction-basics-ja",
+      "sha256": "118123b0414cf1407219a67e5ed5dc40297fdcc72f8312a7a18f324bdd2d5f9e",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-behavior-prediction-basics-en",
+      "sha256": "a721e2c254280d362b9a0220b412855194f7b49b8f5427b3d4f9ea5e88e3fdfe",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-behavior-data-ja",
+      "sha256": "b3ab310c1cea898d70e71e27581922100faf7d1b83f1072b1b7411863f563a8d",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-behavior-data-en",
+      "sha256": "3cf97f640421af8d9d518bff74eaf3d1905c0a16f47920e46d8967467c0890b0",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-goodfire-already-clean-ja",
+      "sha256": "7f4a78557baa39d2018a7972e98d8dcfcaa85e7fc0520462235c88b5222618ca",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-goodfire-already-clean-en",
+      "sha256": "a3dfd6d48ffd8fa18ac2aff6a6e40a041dd477364ec55881a8150dc0c5d83b57",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-numerai-unity-ja",
+      "sha256": "0ecd891afea3f6e9d5b5c25d8f15f11c27c1fd06756fea5f4465eae025dfd7dd",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-numerai-unity-en",
+      "sha256": "180f6ae379f819f502a22e2ffc3b465f88be32900083b0da437d6b32adbcbdb0",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-simulation-lineage-and-mechanisms-ja",
+      "sha256": "51d0a197562ef9ba8e5aa0c5a414ceaee96b564bdd6f27e6d2067709f6c44477",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-simulation-lineage-and-mechanisms-en",
+      "sha256": "64f47e580729078f9b8be0f141bf6622aa40bfe39d24cbf02d899ca1c28ad7c7",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-great-management-evidence-first-en",
+      "sha256": "ec14f2ea58a6d583d2c4e566b2e1a73f62f5957e0ac14d7c55882644a51be661",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-ai-assistant-vs-agent-next-task-en",
+      "sha256": "87935ef419b6ee54f465d128e71d8b8312ef19d23eec81eb38d2509c0894d5e9",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-evidence-cards-r007-r008-en",
+      "sha256": "708cc3a92402a57032529153190fce3d7204d4b1e5aebd0d3e191551d6791fb5",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-population-behavior-causality-field-guide-en",
+      "sha256": "43f09759d3541d753e88ae30d073f8791c78f2270094742dc04cd7841ac66756",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-prediction-intervention-blessing-en",
+      "sha256": "c7c0d41557e3a12bffaacfe9d1bf077e38fe02582c31678afa30e4e6a9420ef3",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-radiant-societies-field-guide-en",
+      "sha256": "9c23fdae8bba4526a1e9ee946f1026ef461054059eb49c683c8128a55d62d462",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-autonomous-agent-money-is-not-wealth-en",
+      "sha256": "59d18deb7d03a962dec95aa04ef0708b95478e56998e39251b78c6a7a2f9ebbf",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-eba-evaluating-beneficial-action-en",
+      "sha256": "328e445183fa8ebad5cdd1c6a8648b5515ddd8d9643119f14f0339f87ba78a57",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-eba-benchmark-landscape-en",
+      "sha256": "8edda9ee35951769a9c95e633e7d68c27bb802317700581bf769ad91e51d4582",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-eba-open-benchmark-en",
+      "sha256": "b39db53a24b42ec0b9b796f1ddd7a17fd7665f0ae3275c6c12c458546a529c98",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-humansand-ampersand-en",
+      "sha256": "73246b20fcfa4e349ecd2c0542b056c36cda6ebba38dce1e36176f3a277ed4f7",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-humansand-ampersand-ja",
+      "sha256": "fb6de5fbedaf4e315de56f197857d97713df97709199e01db38a1f47fd036902",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-artificial-societies-open-behavior-research-ja",
+      "sha256": "f18dc2e04386f36115d305b66d262536ecf04c06775294a8e0c4cd2767322725",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-shared-room-real-work-en",
+      "sha256": "d9dab60f01e99391df5e60474772c62a1cebf5f846de6d9bad0960f5eb1671ba",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-every-pro-an-amateur-en",
+      "sha256": "adb11a2c7a16664d74ace7dbae280071951b780738adf419da82a9a2db4cc0b9",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-every-pro-an-amateur-ja",
+      "sha256": "3f19436485fca511996c6d1d8257ab4e2fbe3cf8f7fcd4e8f1ebbcdfc3ac19e4",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-artificial-societies-jordan-pilot-ja",
+      "sha256": "0d40d8b0d483143d7f1d5be605ae77f52e646caf883538d631c45bf0dcf6d08d",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-behavior-data-audit-ja",
+      "sha256": "b5b34fbf666239eafcedfe7b997a296576cddca0983c507cb8551550b9496996",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-ampersand-api-firsthand-en",
+      "sha256": "2cc209ea4746838ac8501a89737fa69aea60d8b2a8c72aae0ebec46b2fe102af",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-artificial-societies-jordan-pilot-en",
+      "sha256": "4fb11b6c3725c8a087c12d4a74a1f98a5c008248fee77310fd5a27b55fab8935",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-behavior-data-audit-en",
+      "sha256": "0b9c99efb069b12e6a319c2dcf3e0c38c34d0baa8b658b6a10991a1f85801da1",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-naive-autonomous-companies-en",
+      "sha256": "888bd14a5cd08497d647c53dbbccf7435d133763208aabe1393cc411776459b6",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-real-intervention-outcomes-en",
+      "sha256": "0ad28c93990bbfdaf4d98201580accf13f6b91be8c5cf4e8ef5f55614dbfa068",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-real-intervention-outcomes-ja",
+      "sha256": "17f0eb15a3fe9f20c77d991a001eab13182e4d2ad605164ed363792d960fa0aa",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-behavioral-foundation-model-guide-en",
+      "sha256": "e40baa68b04d629c0c5d18b4dcf4e01074f92b0bda3ae2d77c4bb8a4abce9625",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-behavioral-foundation-model-guide-ja",
+      "sha256": "589912341b7df6418d6f1c20746791f4651c2f43b9d2c12b885e54a5d8731d36",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-vipassana-behavior-model-ja",
+      "sha256": "601e79e124596580477a9d56ed22fdb4f407af6dfeba3261f50cd52a4cce9112",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-vipassana-behavior-model-en",
+      "sha256": "14299da2dce57a494b2092afff14189e95d26462c1c271fd37bda93452c627a6",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-measure-welfare-and-harm-ja",
+      "sha256": "5cf7b2f0aaf0bf7094fec3d9a97f667d1e811c602b5e4d0ea201b8da474d3dca",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-measure-welfare-and-harm-en",
+      "sha256": "4e1264709fd67564a5c3b47ad1ee3841452fb7ef3b67a3efe18d29b8728f92a6",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-p11-1-offline-rl-ope-ja",
+      "sha256": "a8e7a640c8aceb8698d932ae183331c2f8fdcd887c21e5cade78adf8757cca18",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-p11-1-offline-rl-ope-en",
+      "sha256": "fd427311374b5ddadbcd436d0ce137d0e88c068ed1afab94c4d521b18fac9cc9",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-p11-2-social-simulation-ja",
+      "sha256": "2b610e9848fce557f25b970eebdc3db7846cd12060034efb244c398fbf6fc692",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-p11-2-social-simulation-en",
+      "sha256": "72ef6489b5f9fb7655d8a9be965eeeeb010566031ba3e927155b9fe0ea7be877",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-p11-3-multi-agent-cognition-ja",
+      "sha256": "d8813225dc9ccde49d5edf41ed2d7b60ee0a3b07396b6570ae0ff16b6cfeed74",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-p11-3-multi-agent-cognition-en",
+      "sha256": "ce1d93f755773f00a8d2e874735ffe33901c073889ccf3e58cbee01ee8259417",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-p11-4-behavior-foundation-model-ja",
+      "sha256": "003d6b52d7c8dd0e2761971c2b2ac200dd41c6559467299e480d12282ac8af1e",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-p11-4-behavior-foundation-model-en",
+      "sha256": "96405a7e04ab1d3484a388edb92993bd4252fa17f67134e6b971327827e749d1",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-p11-5-domain-transfer-finance-ja",
+      "sha256": "4983182fe94cbe7cd01dd5e9c9e2add7d638dadbbca004707c92686bacdbe0c7",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-p11-5-domain-transfer-finance-en",
+      "sha256": "877f7479d62104c68010fd84614aa7bc719493a915a7aef3d8564ea39a4bf681",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-p12-1-reproducibility-ja",
+      "sha256": "2c0f1b05ff47ee84eb169d2d174f13892ebcd4daba40785bce66a87f2e0f286b",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-p12-1-reproducibility-en",
+      "sha256": "b3c2115f003b2bb5d64e086dddd69ad438f5b9df2214bc4a941e263a484250e1",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-bfm-control-arms-en",
+      "sha256": "ead7cc681db1465e2f3a0a4667c82f395a72c49a2c8b1d8d0cc9e835db70fef0",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-bfm-control-arms-ja",
+      "sha256": "95eeafdd62c0b9cc8a2b2af1d1d3dc4f0c2d0467c2d5b1f8cbc82dd0af10f53b",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-behaviorbench-psych101-training-data-ja",
+      "sha256": "e3b8edb9f21ca840cc5c372cff2d9639694010d2d44397bcfc8acfb38d02b660",
+      "lang": "ja"
+    },
+    {
+      "slug": "manager-behaviorbench-psych101-training-data-en",
+      "sha256": "fc59239cb9cbbe9176b7bf6a559b7e7e4f344289ba6189bf10aff942f298c86d",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-behaviorbench-first-run-en",
+      "sha256": "6a09ec516f5838a0ef555862575bea56587c83e1251b8f7cabe18311dbc670d9",
+      "lang": "en"
+    },
+    {
+      "slug": "manager-behaviorbench-first-run-ja",
+      "sha256": "55af56712969ca6a3db748249cba9dab973f069e47f68b025c378911c71bed65",
+      "lang": "ja"
+    }
+  ],
+  "media": [
+    {
+      "url": "https://aniccaai.com/blog/manager/media/9dc9fe3a29087f7a36c32d93ad570b6357a52a334afadb071b14e7d3a86adb2d.png",
+      "sha256": "9dc9fe3a29087f7a36c32d93ad570b6357a52a334afadb071b14e7d3a86adb2d"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/3c05d72aac35a878558f1cb14576369e4e1ed74378c49126d0067e99716d99ef.png",
+      "sha256": "3c05d72aac35a878558f1cb14576369e4e1ed74378c49126d0067e99716d99ef"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/c2b34fa4b38c79c5386200ca31a477fc80e9a3e2c3ff735eb0ac732f1835bc5c.png",
+      "sha256": "c2b34fa4b38c79c5386200ca31a477fc80e9a3e2c3ff735eb0ac732f1835bc5c"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/44e2559cf36951fd05b99b034d6c48c0bef0bfa5793bebd97d7af15bb2cfc57a.png",
+      "sha256": "44e2559cf36951fd05b99b034d6c48c0bef0bfa5793bebd97d7af15bb2cfc57a"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/8b828c20d083053461c13a7afaa983829ecfaf22678d1d35e9b994ba84f0b64f.png",
+      "sha256": "8b828c20d083053461c13a7afaa983829ecfaf22678d1d35e9b994ba84f0b64f"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/114cbab43a81483edea3efce24fde9fc9fef353918f1598b96002efebd479ea4.png",
+      "sha256": "114cbab43a81483edea3efce24fde9fc9fef353918f1598b96002efebd479ea4"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/6bcad6bc5e1bbfed8177e9605ddb8aecc3303b553ea31e9dd7fb9f4c4cc9f81a.png",
+      "sha256": "6bcad6bc5e1bbfed8177e9605ddb8aecc3303b553ea31e9dd7fb9f4c4cc9f81a"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/eb128c3864d700f6ed97817946df3eac49e5c7f28ea0a36a3b5ff1c57f1a5229.png",
+      "sha256": "eb128c3864d700f6ed97817946df3eac49e5c7f28ea0a36a3b5ff1c57f1a5229"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/1027d7fb554e8dbc13b1d79ec21e9e1be67441c74d189e6d880e6d827e8ece84.png",
+      "sha256": "1027d7fb554e8dbc13b1d79ec21e9e1be67441c74d189e6d880e6d827e8ece84"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/9acc6aa8508b836beea71a88e755c3f558c997b02ae81dca28741b2ce2023050.png",
+      "sha256": "9acc6aa8508b836beea71a88e755c3f558c997b02ae81dca28741b2ce2023050"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/af487ccd0c5d711816bfa1ca60335c08ebe98284cf15e2bf524136e4cc504f17.png",
+      "sha256": "af487ccd0c5d711816bfa1ca60335c08ebe98284cf15e2bf524136e4cc504f17"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/f1b0f3aa23b8141b3d33d9ec57b098cc09525d51c569ed98f9e8f4637361df12.png",
+      "sha256": "f1b0f3aa23b8141b3d33d9ec57b098cc09525d51c569ed98f9e8f4637361df12"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/508711f3df00ba5ce381dbeecb8c99351ebbc9733e4f351d1110d0ec2b2adfce.png",
+      "sha256": "508711f3df00ba5ce381dbeecb8c99351ebbc9733e4f351d1110d0ec2b2adfce"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/24723b9d04ebeba73cc2c076548142237bb74c09760c3fb5392d17d6f88b5412.png",
+      "sha256": "24723b9d04ebeba73cc2c076548142237bb74c09760c3fb5392d17d6f88b5412"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/c75b55eb16b7e3914ac451c9684efee3a7e435eb77ce6bdb699ffb17972acc92.png",
+      "sha256": "c75b55eb16b7e3914ac451c9684efee3a7e435eb77ce6bdb699ffb17972acc92"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/29800756ba241a433e6e8e24d07807f378f37ad40158fb525e2d1365ac694ecb.png",
+      "sha256": "29800756ba241a433e6e8e24d07807f378f37ad40158fb525e2d1365ac694ecb"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/9c26978fbafba515d22d1518336043ca1b4c13d05106d08e3ea5d876a61ff212.png",
+      "sha256": "9c26978fbafba515d22d1518336043ca1b4c13d05106d08e3ea5d876a61ff212"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/77f5eba6ed1ce20119a9fe77c4204c19194a26e47b6706277d676fff84236944.png",
+      "sha256": "77f5eba6ed1ce20119a9fe77c4204c19194a26e47b6706277d676fff84236944"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/49b58c16621bc9af72513e0af67d148ab06ff208bf24fd04bb2792c1d2042061.png",
+      "sha256": "49b58c16621bc9af72513e0af67d148ab06ff208bf24fd04bb2792c1d2042061"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/f7abe9b37eac34af40253544d14d7d114dd7044345b5d9466370a1898ce7f690.png",
+      "sha256": "f7abe9b37eac34af40253544d14d7d114dd7044345b5d9466370a1898ce7f690"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/441e6c94305611e6e848ee00552f6e8d72ca30ea5cb22459685a86df76979ee1.png",
+      "sha256": "441e6c94305611e6e848ee00552f6e8d72ca30ea5cb22459685a86df76979ee1"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/c3e8ba63bd7fce272884fec4e10119de2c720047ca4a3ad16e1d4a55e2ce5e67.png",
+      "sha256": "c3e8ba63bd7fce272884fec4e10119de2c720047ca4a3ad16e1d4a55e2ce5e67"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/d8594aa19f99f4514eddf6d7ef672b5f549b421ad228a64345e0a44e312c049d.png",
+      "sha256": "d8594aa19f99f4514eddf6d7ef672b5f549b421ad228a64345e0a44e312c049d"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/4b110ec2b9686fb8df07c78a5c5824ec00d2e1b7bfbf806ce5f87959280ed7dd.png",
+      "sha256": "4b110ec2b9686fb8df07c78a5c5824ec00d2e1b7bfbf806ce5f87959280ed7dd"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/f95dffd7e217815a30522f164588a158316ffc7bad45e50ee6beba853095f55c.png",
+      "sha256": "f95dffd7e217815a30522f164588a158316ffc7bad45e50ee6beba853095f55c"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/0e3cb41af0ffca953ee2c234b3c932778aeb70db6917c02fa2732d815c8879ee.png",
+      "sha256": "0e3cb41af0ffca953ee2c234b3c932778aeb70db6917c02fa2732d815c8879ee"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/b2387a23cde5e752c5fec753ee553719d12263f33e5ce1a0cd20bcf824e1983d.png",
+      "sha256": "b2387a23cde5e752c5fec753ee553719d12263f33e5ce1a0cd20bcf824e1983d"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/e18c3eda0c90e260b0dd5b42bcfc0946490b7e2a2f70988c15c68b8e227d4476.png",
+      "sha256": "e18c3eda0c90e260b0dd5b42bcfc0946490b7e2a2f70988c15c68b8e227d4476"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/d292bb58107aaa6fe1e137a476b19e66672f2a56acf9bff5d7cc80a04555514d.png",
+      "sha256": "d292bb58107aaa6fe1e137a476b19e66672f2a56acf9bff5d7cc80a04555514d"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/8ef49b9e504f98657ffde731ea18e65e4c7222df0a7c0d3fe422c7ff62b06509.png",
+      "sha256": "8ef49b9e504f98657ffde731ea18e65e4c7222df0a7c0d3fe422c7ff62b06509"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/494fb9c736966e9c24f207ab05734e56a402874e393b9ea020e6c4648985e7eb.png",
+      "sha256": "494fb9c736966e9c24f207ab05734e56a402874e393b9ea020e6c4648985e7eb"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/2a118bec752aeaede95234b2a3cd54b629bf6361d2a3dbb307de7a32ebf896dc.png",
+      "sha256": "2a118bec752aeaede95234b2a3cd54b629bf6361d2a3dbb307de7a32ebf896dc"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/f23d66401252228aad65717a5da92ac894c927868a33e153fe0dd61f15c15ee1.png",
+      "sha256": "f23d66401252228aad65717a5da92ac894c927868a33e153fe0dd61f15c15ee1"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/f7bd5ef2c4557afee441645c85f4bb55fa4340768e7f41e23c8a65a6060d4e30.png",
+      "sha256": "f7bd5ef2c4557afee441645c85f4bb55fa4340768e7f41e23c8a65a6060d4e30"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/e8e2893af1fd8c50543592d8ece43444e9d37afe750f4a5a7156575b765d844a.png",
+      "sha256": "e8e2893af1fd8c50543592d8ece43444e9d37afe750f4a5a7156575b765d844a"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/ea2cbfe7316702b92f3544b12fc9de0b8fdb840c6d739158a718138f2f865193.png",
+      "sha256": "ea2cbfe7316702b92f3544b12fc9de0b8fdb840c6d739158a718138f2f865193"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/efc066ddfe6a24739ff29c0cef05431910b28a5a63a89fcea0c2e7acd8d4c0a8.png",
+      "sha256": "efc066ddfe6a24739ff29c0cef05431910b28a5a63a89fcea0c2e7acd8d4c0a8"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/2d3dd83cda9192da5c444e3afb7d90d715e73fc499c2119c9033bcd594aae333.png",
+      "sha256": "2d3dd83cda9192da5c444e3afb7d90d715e73fc499c2119c9033bcd594aae333"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/e5ee77077b6b2b9f5b6c59c613b3d47e70fb08255adc0e9f534f5de054f69786.png",
+      "sha256": "e5ee77077b6b2b9f5b6c59c613b3d47e70fb08255adc0e9f534f5de054f69786"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/69321e23d114ebe2d682040c7d619aa41412a54cffd9a29c6180ee766cef2e8f.png",
+      "sha256": "69321e23d114ebe2d682040c7d619aa41412a54cffd9a29c6180ee766cef2e8f"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/fab621fa2335434280929f94215363f1aa71093375ba6f37dc8d0fbc66ec4b8e.png",
+      "sha256": "fab621fa2335434280929f94215363f1aa71093375ba6f37dc8d0fbc66ec4b8e"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/ecd3992d32e52658e32e12f135b942a4a95614a2c77486ba6ac021af8a1b86ee.png",
+      "sha256": "ecd3992d32e52658e32e12f135b942a4a95614a2c77486ba6ac021af8a1b86ee"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/e97b2b55375c4f5f6df965e04edca600b6ae7bf3a83e3c9210ce561e0449ed60.png",
+      "sha256": "e97b2b55375c4f5f6df965e04edca600b6ae7bf3a83e3c9210ce561e0449ed60"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/1f06d359be84a6adcdaaf9e5f847ddfeb874c3fc0d181bb8113b7b1fb8eb0561.jpg",
+      "sha256": "1f06d359be84a6adcdaaf9e5f847ddfeb874c3fc0d181bb8113b7b1fb8eb0561"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/6bcbad0efcf28550d6fd62d008b23ab671d897f7ffe7925fc72b1f87afc61c3e.png",
+      "sha256": "6bcbad0efcf28550d6fd62d008b23ab671d897f7ffe7925fc72b1f87afc61c3e"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/0d5e7eb47e219484459f9a4cba18036b9c6b5dfe396c5c0e0c677797c1db480d.png",
+      "sha256": "0d5e7eb47e219484459f9a4cba18036b9c6b5dfe396c5c0e0c677797c1db480d"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/93dfeca994994a32e7df1bf3fa21cc9415a7220c019c03c922ba1dfd807aa844.png",
+      "sha256": "93dfeca994994a32e7df1bf3fa21cc9415a7220c019c03c922ba1dfd807aa844"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/90975ad11075597f2837afff21726a7f90d50ad2437ccdeecab4fc88ba485de8.png",
+      "sha256": "90975ad11075597f2837afff21726a7f90d50ad2437ccdeecab4fc88ba485de8"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/db5dfc3a6171eb60235a6131e7a15e5c8e5c72d043df5fa86ea1cd8f96bd218b.png",
+      "sha256": "db5dfc3a6171eb60235a6131e7a15e5c8e5c72d043df5fa86ea1cd8f96bd218b"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/99a7f637e54db25f1ecad832aac44ed596bb3c7dd5d51a43209f528777f63368.png",
+      "sha256": "99a7f637e54db25f1ecad832aac44ed596bb3c7dd5d51a43209f528777f63368"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/0b583f67ed08b72f49ee8ade31300d04b0ebab4425bdb3db6343caa54021d057.png",
+      "sha256": "0b583f67ed08b72f49ee8ade31300d04b0ebab4425bdb3db6343caa54021d057"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/b5a3a8a0c705146d9a6defb4ce7eb2b5f082e345f2159f9ebe5e027edb142ee4.png",
+      "sha256": "b5a3a8a0c705146d9a6defb4ce7eb2b5f082e345f2159f9ebe5e027edb142ee4"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/9db31cf6d9c4f3877e8ede28f56bfa9d32b564b7ebfd826fdf155b73a41a1cdb.png",
+      "sha256": "9db31cf6d9c4f3877e8ede28f56bfa9d32b564b7ebfd826fdf155b73a41a1cdb"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/9b654e122d5ccbc55b8f5f4f2ae65b04d4cfe4101164c11c6018bdc67caf9d1f.png",
+      "sha256": "9b654e122d5ccbc55b8f5f4f2ae65b04d4cfe4101164c11c6018bdc67caf9d1f"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/4128df68cbc5266f5ad6b087eaa3635126638cff3dd6794ed88e1689acec9c17.png",
+      "sha256": "4128df68cbc5266f5ad6b087eaa3635126638cff3dd6794ed88e1689acec9c17"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/859f486ad1bd4f416ed120a09601f29adea1b99ef7651f1e139b2609a8933174.png",
+      "sha256": "859f486ad1bd4f416ed120a09601f29adea1b99ef7651f1e139b2609a8933174"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/680e2a243b08c871b09275300872f6e4a31c8933b94fd39f382b25e598cd4ff8.png",
+      "sha256": "680e2a243b08c871b09275300872f6e4a31c8933b94fd39f382b25e598cd4ff8"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/e811a70f90fd49c2810e35ee93ec7f940fa5c0aab9547a6003afb46b1e48b505.png",
+      "sha256": "e811a70f90fd49c2810e35ee93ec7f940fa5c0aab9547a6003afb46b1e48b505"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/ebddf148283b272ad8da0cc417e4822237d6280ee2bd160caf2a840c2601844a.png",
+      "sha256": "ebddf148283b272ad8da0cc417e4822237d6280ee2bd160caf2a840c2601844a"
+    },
+    {
+      "url": "https://aniccaai.com/blog/manager/media/ac47cc9209caa8c429514f578cf74b28950cfc037655999ee18f4eb8f2c38e3c.png",
+      "sha256": "ac47cc9209caa8c429514f578cf74b28950cfc037655999ee18f4eb8f2c38e3c"
+    }
+  ]
+}
