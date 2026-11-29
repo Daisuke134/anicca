@@ -1,6 +1,6 @@
 {
   "schema": "anicca-company-score/v1",
-  "generated_at": "2026-11-29T21:52:42+09:00",
+  "generated_at": "2026-11-29T21:58:05+09:00",
   "overall": 35.4,
   "weights": {
     "revenue": 25,
