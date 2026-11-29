@@ -10,11 +10,20 @@ Four rules (docs/superpowers/specs/2026-09-25-life-manager-unified-ssot.md row C
      (download/one-time only; CP1 has no subscription-cycle reprice field yet -- C4 note)
   3. zero sales in 30d with real traffic (views)           -> flag a retire/rewrite candidate
   4. best uncovered category among top sellers             -> append a category opportunity
+  6. zero orders in 30d, never auto-repriced before         -> actually LOWER the price, once
+     (Dais 2026-10-08 override, scoped narrowly to this one rule: unlike 1/2/3 above, which
+     stay report_only per the 2026-10-07 "never touch a published Agent" freeze, a price-down
+     for a non-seller is allowed to ship -- never below the Sonnet 5/5.5 cost floor, never for
+     a frozen or selling Agent, never a raise, and only once per Agent, see
+     PRICE_DOWN_DONE_FILENAME below.)
 
 Every queued file is one the factory already reads: UPDATE.json (skills/capafy/catalog/<x>/,
 consumed by inventory_status.py's ready_inventory()) or the category-opportunity backlog
 (read by the offline-build prompt in capafy-loop-daily.sh). No Capafy API write ever happens
 here -- reads are GET /agent/agents and the already-collected analytics/traffic snapshots.
+Rule 6 is the one exception: it also rewrites the catalog's own LISTING.md pricing table (the
+same file a human has always hand-edited before a reprice ships) so the UPDATE.json's target
+price and the listing agree -- still no Capafy API write.
 """
 from __future__ import annotations
 
@@ -64,6 +73,33 @@ CHEAP_MODEL_NAME_TOKEN = "deepseek"
 # Same-Agent update leaves an Agent occupying a review slot; never queue a second one
 # while the first is still in flight (task requirement: no duplicate UPDATE while pending).
 PENDING_SERVER_STATUSES = {"draft", "under_review", "review_rejected", "submitted"}
+
+# Rule 6 (Dais 2026-10-08 override): lower a non-seller's price, once, never below cost.
+NOT_SELLING_PRICE_DOWN_REASON = "daily_decision_not_selling_price_down"
+# One-time marker dropped in the catalog dir once this rule has queued a price-down for
+# that Agent. UPDATE.json itself is not durable enough: production has manually deleted
+# UPDATE.json after a change shipped (2026-10-06, Hook Lab's freeze commit), which would
+# let has_update_file's guard clear and this rule fire again on the same Agent.
+PRICE_DOWN_DONE_FILENAME = "PRICE_DOWN_DONE.json"
+# Claude Sonnet 5 / 5.5 cost per request, per the owner directive (2026-10-08). Named so a
+# future cost-per-request change (model swap, pricing change) is a one-line edit here.
+COST_PER_REQUEST_USD_SONNET5 = 0.12
+COST_FLOOR_SAFETY_MARGIN = 1.2
+CAPAFY_FEE_RATE = 0.20
+# A download sale is one generation, not a metered cap -- same cost-floor formula as a
+# subscription cycle, with a cap of exactly one request (keeps the floor one formula).
+DOWNLOAD_COST_FLOOR_REQUESTS = 1
+# Capafy's "LLM モデル" dropdown values, duplicated from build_config.py's MODEL_IDS (that
+# module is the source of truth for what CP1 actually submits; this file only needs to
+# resolve the Agent's CURRENT model_id so a subscription price-down update can anchor on
+# the unchanged model -- CP1's same-Agent update needs target_model_id or target_one_time_fee
+# to validate, and a subscription Agent has no one_time_fee).
+MODEL_IDS = {
+    "Claude Sonnet 4.6": "anthropic/claude-sonnet-4.6",
+    "Claude Sonnet 5.5": "anthropic/claude-sonnet-5.5",
+    "Claude Sonnet 5": "anthropic/claude-sonnet-5",
+    "DeepSeek V4.1 Flash": "deepseek/deepseek-v4.1-flash",
+}
 
 
 def _num(value):
@@ -122,6 +158,31 @@ def parse_listing_pricing(text):
     return out
 
 
+def parse_listing_caps(text):
+    """{cycle: request cap} from the Pricing table's cap column (3rd column).
+    Download rows have no cap ("-") and are intentionally absent here -- rule 6
+    uses DOWNLOAD_COST_FLOOR_REQUESTS for that mode instead."""
+    out = {}
+    for match in re.finditer(
+        r"^\|\s*(day|week|month|year)\s*\|\s*\$?[\d.]+\s*\|\s*(\d+)\s*\|", text, re.M,
+    ):
+        cycle, cap = match.group(1), match.group(2)
+        try:
+            out[cycle] = int(cap)
+        except ValueError:
+            continue
+    return out
+
+
+def parse_listing_model_id(text):
+    """The Agent's current hosted model_id, from the same 'Primary Model: <name>'
+    header build_config.py reads -- needed so a subscription price-down update can
+    anchor target_model_id on the UNCHANGED current model (see MODEL_IDS above)."""
+    match = re.search(r"Primary Model:\s*([^·\n]+)", text)
+    name = match.group(1).strip() if match else None
+    return MODEL_IDS.get(name) if name else None
+
+
 def build_catalog_index(catalog_dir=CATALOG_DIR):
     index = {}
     if not Path(catalog_dir).is_dir():
@@ -139,8 +200,12 @@ def build_catalog_index(catalog_dir=CATALOG_DIR):
         index[title] = {
             "dir_name": entry.name,
             "dir_path": str(entry),
+            "listing_path": str(listing_path),
             "pricing": parse_listing_pricing(text),
+            "caps": parse_listing_caps(text),
+            "model_id": parse_listing_model_id(text),
             "has_update": (entry / "UPDATE.json").is_file(),
+            "price_down_done": (entry / PRICE_DOWN_DONE_FILENAME).is_file(),
         }
     return index
 
@@ -176,6 +241,82 @@ def catalog_children_titles(catalog_by_title, parent_dir_name):
         if (info or {}).get("dir_name") not in (None, parent_dir_name)
         and str(info.get("dir_name")).endswith(suffix)
     ]
+
+
+# ---------------------------------------------------------------------------
+# Rule 6 price-down math (Dais 2026-10-08 override): a non-seller's price may
+# drop, once, to the successful-seller band's bottom (p25) -- but never below
+# the Sonnet 5/5.5 cost floor, and never above the Agent's current price.
+# ---------------------------------------------------------------------------
+
+def round_up_to_x99(value):
+    """Smallest N.99 price >= value (Capafy list prices are always N.99)."""
+    import math
+    if value is None or value <= 0:
+        return 0.99
+    whole = math.ceil(value - 0.99 - 1e-9)
+    if whole < 0:
+        whole = 0
+    return round(whole + 0.99, 2)
+
+
+def cost_floor_price(cap_requests):
+    """Smallest x.99 list price whose net-of-Capafy's-20%-fee revenue still
+    covers cap_requests x Sonnet 5/5.5 cost x the safety margin."""
+    floor_cost = (cap_requests or 0) * COST_PER_REQUEST_USD_SONNET5 * COST_FLOOR_SAFETY_MARGIN
+    floor_price_raw = floor_cost / (1 - CAPAFY_FEE_RATE)
+    return round_up_to_x99(floor_price_raw)
+
+
+def compute_price_down(current_price, band, cap_requests):
+    """New, strictly-lower price for one pricing cycle, or None if there is no
+    valid lower price (missing band data, or the cost floor already meets or
+    exceeds the current price). Never returns a price >= current_price."""
+    if current_price is None or not band:
+        return None
+    band_p25 = band.get("p25")
+    if band_p25 is None:
+        return None
+    floor_price = cost_floor_price(cap_requests)
+    new_price = max(band_p25, floor_price)
+    if new_price >= current_price:
+        return None
+    return new_price
+
+
+def rewrite_listing_prices(text, new_prices):
+    """Rewrite only the price cell of each cycle in new_prices in the Pricing
+    table, keeping cap/trial columns and every other line untouched -- the
+    same one-column edit a human has always made by hand before a reprice."""
+    if not new_prices:
+        return text
+    pattern = re.compile(r"^(\|\s*)(day|week|month|year|download)(\s*\|\s*)\$?[\d.]+(\s*\|.*)$", re.M)
+
+    def repl(match):
+        cycle = match.group(2)
+        if cycle not in new_prices:
+            return match.group(0)
+        return f"{match.group(1)}{cycle}{match.group(3)}${new_prices[cycle]:.2f}{match.group(4)}"
+
+    return pattern.sub(repl, text)
+
+
+def apply_not_selling_price_down(catalog_dir, listing_path, update, new_prices):
+    """Side effect for the not_selling_price_down finding: rewrite LISTING.md's
+    Pricing table to the new (lower) prices, queue the UPDATE.json the factory
+    already reads, and drop a PRICE_DOWN_DONE.json marker so this Agent is never
+    auto-repriced down a second time. No-ops if UPDATE.json already exists
+    (queue_update_file's own guard) -- then nothing is written at all."""
+    if not queue_update_file(catalog_dir, update):
+        return False
+    listing_path = Path(listing_path)
+    listing_path.write_text(rewrite_listing_prices(listing_path.read_text(encoding="utf-8"), new_prices),
+                             encoding="utf-8")
+    observed_at = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    marker = {"agent_id": update.get("agent_id"), "new_prices": new_prices, "observed_at": observed_at}
+    (Path(catalog_dir) / PRICE_DOWN_DONE_FILENAME).write_text(
+        json.dumps(marker, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return True
 
 
 # ---------------------------------------------------------------------------
