@@ -69,6 +69,13 @@ SHALEV=[  # weekday Mon..Sun; empathy-reframe and solution hooks, one teaching e
  S('anger',"If someone made you angry today,","you do not have to carry their fire home.","Holding anger is like holding a hot coal to throw at someone. You are the one who gets burned. Open your hand: breathe out slowly and let it cool.","Peaceful people still get angry. They just put the coal down sooner.",'#anger','Put the coal down.'),
  S('lonely',"If you feel alone even around people,","you are not broken. You are human.","Tonight, send one honest message to one person. Not perfect. Just true.","Connection is not found. It is practiced, one small message at a time.",'#loneliness','One honest message.'),
 ]
+def playbook():
+    """Refresh the winning formula/hooks from the live AI Monk DB (playbooks[]), fallback to local cache."""
+    try:
+        pb=api('GET',DB_URL,{'User-Agent':'monk-factory'}).get('playbooks') or []
+        if pb: json.dump(pb[0],open(D+'/sources/winning-hooks.json','w'),ensure_ascii=False,indent=1); return pb[0]
+    except Exception: pass
+    return json.load(open(D+'/sources/winning-hooks.json'))
 def pick(d,topic=None):
     if topic in ('db','art'): return grounded(d)
     if topic in BANK and topic!='ebook': return BANK[topic][0]
@@ -89,7 +96,7 @@ def main():
     if today in led and '--force' not in a: print('already generated today',led[today]); return
     t=pick(datetime.date.today())
     if '--topic' in a: t=pick(datetime.date.today(),a[a.index('--topic')+1])
-    print('topic',t['id'])
+    pb=playbook(); print('topic',t['id'],'| playbook',pb.get('id','local'),'| hooks',[h.get('text',h.get('hook')) for h in pb.get('hooks',pb.get('winners',[]))][:2])
     if '--dry' in a: print(t['script']); print('CAPTION:',t['caption']); return
     before=wallet(); print('wallet before',before)
     if before<MAX_COST_PER_DAY: print('wallet too low'); return
