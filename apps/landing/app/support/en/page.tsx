@@ -61,10 +61,25 @@ const FAQ_JSONLD = {
   })),
 };
 
+// GEO (2026-11-30): G-DATES parity, following the /cfo pattern —
+// the audit warned "Date only in structured data" (page audit 87/100,
+// google_ai 19/20). The WebPage node below carries dateModified
+// 2026-11-30, the real date of this page change, and the visible
+// "Last updated" line at the end of the page carries the same date in a
+// <time dateTime> element so crawlers can read it.
+const SUPPORT_PAGE_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Support | Anicca',
+  url: 'https://aniccaai.com/support/en',
+  dateModified: '2026-11-30',
+};
+
 export default function SupportEN() {
   return (
     <main className="container mx-auto max-w-3xl px-4 py-24">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSONLD) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SUPPORT_PAGE_LD) }} />
       <h1 className="text-3xl font-bold text-foreground">Support</h1>
       <p className="mt-6 text-muted-foreground">
         Need help with Anicca? We're here to assist you.
@@ -148,6 +163,9 @@ export default function SupportEN() {
       </section>
       <p className="mt-10 text-muted-foreground">
         <a href="/about" className="underline">About Anicca →</a>
+      </p>
+      <p className="mt-4 text-sm text-muted-foreground">
+        Last updated <time dateTime="2026-11-30">November 30, 2026</time>.
       </p>
     </main>
   )
