@@ -108,6 +108,16 @@ const FAQS = [
   },
 ];
 
+const howItWorksLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'How Anicca works',
+  url: 'https://aniccaai.com/how-it-works',
+  dateModified: '2026-11-29',
+  description: HOW_IT_WORKS_DESCRIPTION,
+  publisher: { '@type': 'Organization', name: 'Anicca', url: 'https://aniccaai.com' },
+};
+
 const faqLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -121,6 +131,7 @@ const faqLd = {
 export default function HowItWorks() {
   return (
     <main className="overflow-x-hidden">
+      <JsonLd data={howItWorksLd} />
       <JsonLd data={faqLd} />
       <Section className="pt-24 pb-4">
         <Reveal>
@@ -237,6 +248,9 @@ export default function HowItWorks() {
             <a href="/dashboard" className="text-[hsl(var(--gold))] underline">aniccaai.com/dashboard</a>, or{' '}
             <a href="/income" className="text-[hsl(var(--gold))] underline">receive basic income</a>.
             {' '}Learn more <a href="/about" className="text-[hsl(var(--gold))] underline">About Anicca</a>.
+          </p>
+          <p className="mt-6 text-xs text-[hsl(var(--text-secondary))]">
+            Last updated <time dateTime="2026-11-29">November 29, 2026</time>.
           </p>
         </Reveal>
       </Section>
