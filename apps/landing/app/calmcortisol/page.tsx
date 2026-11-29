@@ -32,6 +32,13 @@ const FAQS = [
 const calmCortisolLd = [
   {
     '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'CalmCortisol - Stress Relief in 60 Seconds',
+    url: 'https://aniccaai.com/calmcortisol',
+    dateModified: '2026-11-29',
+  },
+  {
+    '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     name: 'CalmCortisol',
     operatingSystem: 'iOS',
@@ -106,6 +113,10 @@ export default function CalmCortisolLanding() {
           </div>
         </Reveal>
       </Section>
+
+      <p className="px-4 pb-4 text-sm text-[hsl(var(--text-secondary))]">
+        Last updated <time dateTime="2026-11-29">November 29, 2026</time>.
+      </p>
     </main>
   );
 }
