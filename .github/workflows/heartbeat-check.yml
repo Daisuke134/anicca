@@ -10,15 +10,17 @@ jobs:
     if: github.repository == 'Daisuke134/anicca-products'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          repository: Daisuke134/anicca-ops
-          ref: main
-          path: ops
-          ssh-key: ${{ secrets.ANICCA_OPS_DEPLOY_KEY }}
-          persist-credentials: false
-          sparse-checkout: heartbeat.json
-          sparse-checkout-cone-mode: false
+      - name: Fetch anicca-ops (deploy key; manual clone because actions/checkout trips on a stale gitlink in anicca-ops)
+        env: {OPS_KEY: "${{ secrets.ANICCA_OPS_DEPLOY_KEY }}"}
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$OPS_KEY" > ~/.ssh/anicca_ops && chmod 600 ~/.ssh/anicca_ops
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/anicca_ops -o IdentitiesOnly=yes"
+          git clone -q --depth 1 --filter=blob:none --sparse git@github.com:Daisuke134/anicca-ops.git ops
+          git -C ops sparse-checkout set --no-cone /heartbeat.json
+          git -C ops config core.sshCommand "$GIT_SSH_COMMAND"
       - name: check age
         env: {GH_TOKEN: "${{ github.token }}", SLACK: "${{ secrets.SLACK_BOT_TOKEN }}"}
         run: |
