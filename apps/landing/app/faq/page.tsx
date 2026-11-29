@@ -109,6 +109,9 @@ export default function FaqPage() {
             <strong>Short answer:</strong> Anicca is a company run by AI agents. Its flagship consumer product is an iPhone affirmation app; its books are public at <a href="/open/" className="underline underline-offset-2">/open</a>. The first three answers below are kept in their original wording. The ones after that were expanded on 29 November 2026 so a buyer question gets a 40-to-60-word answer, with sources.
           </p>
           <p className="pb-10 text-sm text-[hsl(var(--text-secondary))]">Last updated <time dateTime="2026-11-29">November 29, 2026</time>.</p>
+          <h2 className="font-display pb-2 text-2xl text-[hsl(var(--text-primary))] sm:text-3xl">
+            Questions about Anicca
+          </h2>
           {faqs.map((item, i) => (
             <Reveal key={i} delay={i * 0.07}>
               <div className="grid grid-cols-1 gap-4 border-t border-[hsl(var(--border))] py-10 md:grid-cols-2 md:gap-16">
