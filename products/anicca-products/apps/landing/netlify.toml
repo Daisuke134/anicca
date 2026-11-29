@@ -1,0 +1,260 @@
+
+[functions.writer-content]
+  included_files = ["private/writer-articles/**"]
+
+# The GitHub deploy workflow runs from apps/landing, so keep the Web-first
+# redirect in this deploy-root config as well as the repository-root config.
+# Markdown content negotiation for the homepage: forced rewrites route "/",
+# "/en" and "/ja" to the markdown-home function (the /apple-rss/* pattern
+# below). The function returns Markdown for `Accept: text/markdown` and the
+# static homepage HTML otherwise. Keep this block identical in the other
+# netlify.toml (GHA deploys run from apps/landing; Netlify's own git builds
+# read the repository-root config).
+[[redirects]]
+  from = "/"
+  to = "/.netlify/functions/markdown-home"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/en"
+  to = "/.netlify/functions/markdown-home"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/ja"
+  to = "/.netlify/functions/markdown-home"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/life-manager"
+  to = "/lm"
+  status = 301
+  force = true
+
+# Single gate (2026-11-07): Maritime = Life Manager Cloud, so the standalone
+# /maritime marketing page is retired. /lm is the only gate; its Start CTAs
+# hand off directly to the manager consent route.
+[[redirects]]
+  from = "/maritime"
+  to = "/lm"
+  status = 301
+  force = true
+
+# /lm gate (2026-11-29, t4411u): the pinned Life Manager marketing overlay
+# (life-manager@02325f7) still rewrites out/lm.html and out/lm/ja.html with CTAs to
+# the retired Railway app, so money-path smoke failed on every deploy and the
+# rollback restored the same stale page. `npm run build` keeps the Next-built gate
+# pages under out/gate/ (scripts/preserve-clean-lm.mjs), which the overlay never
+# owns; serve /lm and /lm/ja from there. Keep this block identical in the
+# repository-root netlify.toml.
+[[redirects]]
+  from = "/lm"
+  to = "/gate/lm.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/lm/ja"
+  to = "/gate/lm-ja.html"
+  status = 200
+  force = true
+
+# The preserved copies are not public URLs of their own.
+[[headers]]
+  for = "/gate/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+[functions.checkout]
+  included_files = ["private/writer-articles/**"]
+
+[[redirects]]
+  from = "/app"
+  to = "https://apps.apple.com/us/app/daily-affirmations-anicca/id6755129214?pt=93486075&ct=anicca-ios_ig_anicca-en_en&mt=8"
+  status = 302
+  force = true
+
+# Language-prefixed links put the locale before the route (/ja/affirmation-app,
+# /en/affirmation-app) and returned 404: the affirmation pages live at
+# /affirmation-app and its canonical JA twin /affirmation-app/ja. Keep this block
+# identical in the repository-root netlify.toml (GHA deploys run from apps/landing,
+# Netlify's own git builds read the root config).
+[[redirects]]
+  from = "/ja/affirmation-app"
+  to = "/affirmation-app/ja"
+  status = 308
+  force = true
+
+[[redirects]]
+  from = "/en/affirmation-app"
+  to = "/affirmation-app"
+  status = 308
+  force = true
+
+[functions.ebook-download]
+  included_files = ["private/ebooks/**"]
+
+[functions.ai-monk-mcp]
+  node_bundler = "esbuild"
+
+[functions.monk-teachings-mcp]
+  node_bundler = "esbuild"
+
+# Scheduled only in published production deploys. The handler is a no-op while Factory is disabled.
+[functions.monk-factory-tick]
+  schedule = "* * * * *"
+
+# Former public paid-ebook paths — no longer serve file bytes
+[[redirects]]
+  from = "/ebooks/anicca-reset-en.pdf"
+  to = "/monk"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/ebooks/anicca-reset-jp.pdf"
+  to = "/monk"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/ebooks/anicca-reset-en.md"
+  to = "/monk"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/ebooks/anicca-reset-jp.md"
+  to = "/monk"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/ebooks/anicca-reset-en.html"
+  to = "/monk"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/ebooks/anicca-reset-jp.html"
+  to = "/monk"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/ebooks/book.css"
+  to = "/monk"
+  status = 302
+  force = true
+
+# Cookieless first-party site counters (pageviews + funnel events)
+# Honne iOS app: Rork toolkit-compatible structured output (EXPO_PUBLIC_TOOLKIT_URL = https://aniccaai.com/api/honne)
+[[redirects]]
+  from = "/api/honne/llm/object"
+  to = "/.netlify/functions/honne-llm-object"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/hit"
+  to = "/.netlify/functions/hit"
+  status = 200
+
+[[redirects]]
+  from = "/api/stats"
+  to = "/.netlify/functions/stats"
+  status = 200
+
+# Life Manager newsletter onboarding (/lm/newsletter). The page is a static export,
+# so the form and any future posting link use this stable alias instead of the raw
+# function path.
+[[redirects]]
+  from = "/api/newsletter"
+  to = "/.netlify/functions/lm-newsletter-signup"
+  status = 200
+  force = true
+
+# Short, shareable entry for posts and bios.
+[[redirects]]
+  from = "/newsletter"
+  to = "/lm/newsletter"
+  status = 301
+  force = true
+
+# Private CFO behind basic auth (Dais only)
+# Visit /private with Authorization: Basic <base64 of "dais:<password>">
+# Password in Netlify env: PRIVATE_CFO_PASSWORD
+[[headers]]
+  for = "/private"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+# B-travel RETIRED (2026-06-19): the cloud life-call travel loop (apps/life-call, every 30min) is now
+# the single travel system. The legacy B-travel lacked the same-location guard and inserted bogus
+# [Travel] blocks before at-home activities (home→home). Schedule removed so it never runs again.
+# (function file kept only for history; not scheduled.)
+# [functions."life-travel"]
+#   schedule = "0 21 * * *"   # ← disabled; do not re-enable (use the cloud loop)
+
+# Life Manager Cloud retired 2026-11-28. Do not proxy to life-call-production.up.railway.app.
+[[redirects]]
+  from = "/money-printer"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/api/panel/money-printer"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/api/panel/money-printer/*"
+  to = "/"
+  status = 301
+  force = true
+
+[[headers]]
+  for = "/money-printer"
+  [headers.values]
+    Origin-Agent-Cluster = "?1"
+    Permissions-Policy = "tools=(self)"
+    Cache-Control = "no-store"
+    X-Robots-Tag = "noindex"
+
+[[redirects]]
+  from = "/go/*"
+  to = "/.netlify/functions/marketing-go/:splat"
+  status = 200
+
+# B-ask: NO Netlify schedule. The daily question round is driven by the LOCAL
+# cron job "anicca-life-ask" (~/.openclaw/cron/jobs.json, 06:00 JST) which runs
+# node ~/anicca/skills/life/ask/ask.js --action question. That local sender does
+# the `gog gmail send` (gog can't run in a Netlify lambda) and calls this function
+# at ?action=question (GCal-read-only) + ?action=mark-asked.
+# The ?action=reply path is driven by the AgentMail inbound webhook
+# ep_3FBcXGwrcP575GjLm46jCMj2TYr (client_id b-ask-reply-webhook).
+# Required env (this function): GOOGLE_REFRESH_TOKEN, GOOGLE_CLIENT_ID,
+#                               GOOGLE_CLIENT_SECRET (or GOOGLE_CALENDAR_TOKEN), GCAL_ID.
+
+[[headers]]
+  for = "/.well-known/x402"
+  [headers.values]
+    Content-Type = "application/json"
+    Access-Control-Allow-Origin = "*"
+
+[[headers]]
+  for = "/openapi.json"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+
+# x402 sellers share ./_x402.js; esbuild inlines it into each bundle.
+[functions.x402-affirm]
+  node_bundler = "esbuild"
+
+[functions.x402-capafy-skill]
+  node_bundler = "esbuild"

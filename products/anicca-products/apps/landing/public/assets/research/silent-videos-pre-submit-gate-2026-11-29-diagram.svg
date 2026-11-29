@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="300" viewBox="0 0 880 300" font-family="sans-serif">
+<rect width="880" height="300" fill="#ffffff"/>
+<rect x="20" y="110" width="150" height="80" fill="#eef" stroke="#336"/><text x="35" y="145" font-size="15" fill="#111">Artifact +</text><text x="35" y="168" font-size="15" fill="#111">manifest</text>
+<rect x="230" y="30" width="220" height="60" fill="#efe" stroke="#363"/><text x="245" y="55" font-size="14" fill="#111">1. Intent test</text><text x="245" y="75" font-size="12" fill="#333">file vs declared spec / Maestro E2E</text>
+<rect x="230" y="120" width="220" height="60" fill="#efe" stroke="#363"/><text x="245" y="145" font-size="14" fill="#111">2. Music check</text><text x="245" y="165" font-size="12" fill="#333">audio stream + mean_volume &gt; -91.0 dB</text>
+<rect x="230" y="210" width="220" height="60" fill="#efe" stroke="#363"/><text x="245" y="235" font-size="14" fill="#111">3. Best practice</text><text x="245" y="255" font-size="12" fill="#333">winner source 4-set + MSPW fields</text>
+<rect x="520" y="80" width="150" height="60" fill="#dfd" stroke="#363"/><text x="535" y="105" font-size="15" fill="#111">All pass: exit 0</text><text x="535" y="125" font-size="12" fill="#333">publish allowed</text>
+<rect x="520" y="180" width="150" height="60" fill="#fdd" stroke="#933"/><text x="535" y="205" font-size="15" fill="#111">Any fail: exit 1</text><text x="535" y="225" font-size="12" fill="#333">blocked, no publish</text>
+<line x1="170" y1="150" x2="230" y2="60" stroke="#333"/><line x1="170" y1="150" x2="230" y2="150" stroke="#333"/><line x1="170" y1="150" x2="230" y2="240" stroke="#333"/>
+<line x1="450" y1="110" x2="520" y2="110" stroke="#333"/><line x1="450" y1="240" x2="520" y2="210" stroke="#333"/>
+<text x="700" y="115" font-size="13" fill="#111">Fail-closed:</text><text x="700" y="135" font-size="13" fill="#111">a missing check</text><text x="700" y="155" font-size="13" fill="#111">is a failed gate,</text><text x="700" y="175" font-size="13" fill="#111">never a pass.</text>
+</svg>

@@ -1,0 +1,47 @@
+{
+  "language": "ja",
+  "target": "@selawmqt",
+  "provider": "Postiz",
+  "integration_id": "cmt4l2jld031tqp0y8qtyo983",
+  "post_id": "cmvkoqikc2huxlh0yjbzwnayu",
+  "state": "PUBLISHED",
+  "release_url": "https://twitter.com/selawmqt/status/2113542427495841883",
+  "submitted_content": "AI僧侶アバターは、どう商品を売っているのか。\n\nYang Munを入口に調べた日本語の本を公開しました。\n\n『ヤング・ムンの衝撃 - AI僧侶ビジネスの最前線』\n原稿全文は無料。PDF・EPUBは$9.99。\n\n@shalevhvs に敬意を。\n\nhttps://aniccaai.com/the-art-of-ai-monks/ja?utm_source=x&utm_medium=social&utm_campaign=art_of_ai_monks_book_launch_ja",
+  "submitted_content_sha256": "ebc7ef060083836b0c547ba3383dd1590e32fce0513e7746c0a220e6ec8e953b",
+  "provider_content": "AI僧侶アバターは、どう商品を売っているのか。\n\nYang Munを入口に調べた日本語の本を公開しました。\n\n『ヤング・ムンの衝撃 - AI僧侶ビジネスの最前線』\n原稿全文は無料。PDF・EPUBは$9.99。\n\n@shalevhvs に敬意を。",
+  "provider_content_sha256": "3a523c0363a14a8546a851ee632641e1dbdacb74ab3cd0f678a4f452d7ec0b71",
+  "destination_preserved": false,
+  "observed_at": "2026-10-23T08:10:38.347492+00:00",
+  "provider_writes": 1,
+  "duplicate_send": false,
+  "verification": "Original Postiz PUBLISHED/id/integration/body preserved. Native reply has exact parent id, expanded destination/UTM and separately opened permalink. Original body remains without URL; no Postiz resend.",
+  "diagnosis": {
+    "official_route": "GET /public/v1/integration-settings/cmt4l2jld031tqp0y8qtyo983",
+    "official_rule": "X can have maximum 4 pictures, or maximum one video, it can also be without attachments, it can also be published as a long-form article (draft or published) when post_type is set to article, in an article pictures go inside the content as <img src=\"...\"> where they should appear (the src must be a picture from the media library, upload it with uploadFromUrlTool first) do not add links, they will be stripped from the post",
+    "source_commit": "8603fdc3e8873a0e48cb23ab7b3c18b95f67ec33",
+    "source_paths": [
+      "libraries/nestjs-libraries/src/integrations/social/x.provider.ts",
+      "libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts",
+      "libraries/helpers/src/utils/strip.links.ts"
+    ],
+    "private_host_rule_sha256": "7a048d0836ef0cd15d60941799b3037df57d41bfba8c40e29b260dfc0c4e7b86",
+    "next_action": "Link delivered by native reply; preserve original Postiz receipt and separate native reply receipt. Views/clicks/orders remain unmeasured."
+  },
+  "analytics": {
+    "views": null,
+    "clicks": null,
+    "orders": null,
+    "revenue": null
+  },
+  "link_delivery": {
+    "state": "delivered_by_native_reply",
+    "original_post_destination_preserved": false,
+    "reply_url": "https://x.com/selawmqt/status/2113556550073921584",
+    "native_reply_id": "2113556550073921584",
+    "native_parent_id": "2113542427495841883",
+    "destination": "https://aniccaai.com/the-art-of-ai-monks/ja?utm_source=x&utm_medium=social&utm_campaign=art_of_ai_monks_book_launch_ja",
+    "expanded_destination_verified": true,
+    "observed_at": "2026-10-23T09:02:12.575865+00:00",
+    "evidence": "docs/evidence/ai-monk-book-ja-x-link-recovery-20261023.json"
+  }
+}

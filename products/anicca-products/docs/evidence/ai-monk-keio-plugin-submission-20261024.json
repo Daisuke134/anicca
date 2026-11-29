@@ -1,0 +1,179 @@
+{
+  "schema_version": "anicca.ai-monk-keio-plugin-submission.v1",
+  "run_id": "ai-monk-keio-plugin-20261024",
+  "owner_id": "root",
+  "occurrence_id": "existing_keiodaisuke_google_selection_and_openai_device_mfa",
+  "release_sha": "d9520ed2dd64454ce08bcd65fbf7df52caa3a342",
+  "recorded_at": "2026-10-24T07:02:25.582526+00:00",
+  "phase": "existing_account_openai_device_mfa_pending",
+  "command": "Registered leased CuaDriver native Web UI; exact Google account-to-SSOT comparison in RAM; existing OpenAI MFA device notification; Reason Network MCP ownership return request",
+  "loaded_argv_env": {
+    "new_model_flags": 0,
+    "new_session_or_agent_created": 0,
+    "secret_values_logged": false,
+    "shared_security_or_browser_config_changes": 0
+  },
+  "exit_code": 0,
+  "account_scope": {
+    "requested_identity": "Existing Keiodaisuke account; do not create another account",
+    "ssot_requested_google_identity_found": true,
+    "portal_live_identity_verified": false,
+    "dedicated_factory_account": "Separate account used by prior attempts; its final denial remains unchanged",
+    "correction": "Do not infer an all-account or publisher-wide restriction from the dedicated account denial. Verify the requested existing account normally; obey any actual applicable provider refusal.",
+    "google_selected_identity_exact_ssot_match": true
+  },
+  "reason": {
+    "network": "Daisukeのネットワーク",
+    "target": "daisuke/cursor",
+    "initial_live_target": "existing personal cursor session on online Mac mini, idle; roster alone not execution proof",
+    "initial_request_exit_code": 1,
+    "initial_request_result": "No answer within 45 seconds; later inbox response confirms receipt and identity as 参謀",
+    "work_request_count": 1,
+    "fyi_ownership_clarification_count": 1,
+    "grok_acknowledged": true,
+    "acknowledgment_source": "Official reason network inbox response with exact run ID and sender daisuke/cursor",
+    "grok_reported_capabilities": [
+      "box browser inspection and screenshots",
+      "package SHA256 verification",
+      "submission ledger recording"
+    ],
+    "explicit_portal_handoff_count": 1,
+    "handoff_send_exit_code": 0,
+    "handoff_send_response": "Directed to daisuke/cursor",
+    "handoff_acknowledged": null,
+    "current_portal_ui_owner": "Primary performs separate-tab display/login only; no draft/upload/submit until handback acknowledgment",
+    "actual_upload_submit_publish": null,
+    "ownership_return_requested": true,
+    "ownership_return_message_id": "01M5PB4Z14EV470N16QVBZK5TK",
+    "ownership_return_delivery": "delivered: session was waiting for messages",
+    "ownership_return_acknowledged": null
+  },
+  "telegram": {
+    "initial_dialog_inventory_only": true,
+    "grok_named_dialog_found": false,
+    "send": 0,
+    "current_policy": "Dais explicitly stops Telegram for agent communications; use existing Reason Network. No subsequent Telegram reads or sends; unrelated business loops unchanged."
+  },
+  "primary_browser": {
+    "registered_identity": "interactive:dais",
+    "profile_pid_matches": true,
+    "portal_navigation_reached": true,
+    "target_url": "https://platform.openai.com/plugins",
+    "observed_state": "OpenAI Web requires approval in an existing logged-in iPhone ChatGPT app",
+    "account_login_or_rejection_observed": false,
+    "tcc_permission_changes": 0,
+    "direct_cdp_retry": 0,
+    "mac_or_browser_restart": 0,
+    "owned_windows_closed": true,
+    "preexisting_named_windows_retained": true,
+    "clipboard_restored": true,
+    "lease_released": true,
+    "historical_native_failure": "Signed CuaDriver daemon terminated; fallback CLI reported Accessibility permission not granted. A prior live check had both permissions granted. Existing signed app was started only after confirmed not running.",
+    "navigation_fix": "Existing current-space window, owned new tab, native Edit-menu paste followed by Return; original clipboard restored",
+    "owned_new_tab_preserved_for_mfa": true,
+    "mfa": {
+      "method": "device_notification",
+      "requests": 1,
+      "resends": 0,
+      "human_device_approval_verified": false,
+      "account_refusal_observed": false
+    },
+    "followup_observation": {
+      "result": "native tool daemon stopped again; fallback CLI lacks Accessibility permission",
+      "browser_guard": "registered browser still reachable; holder empty",
+      "account_result": "No new account result observed from the failed readback",
+      "shared_config_or_security_changes": 0,
+      "resolved": "Signed driver started only after confirmed not running; fresh native readback confirms same existing-device MFA approval screen; browser lease released"
+    },
+    "latest_successful_observation_at": "2026-10-24T07:03:49.883339+00:00"
+  },
+  "package": {
+    "version": "0.1.3",
+    "asset_url": "https://github.com/Daisuke134/anicca-products/releases/download/ai-monk-plugin-v0.1.3/ai-monk-index-plugin-0.1.3.zip",
+    "sha256": "b64a4682f0fdd4e6408f720ced9d5540abcaeb560c2ecb52cfc883ffce056ac5",
+    "independent_read_only_review": "Blocking 0; package source and recorded ZIP match, free read-only 6 tools, 5 positive/3 negative cases, demo, four policy URLs",
+    "independent_reviewer": "plugin_submission_package_check",
+    "review_does_not_prove_current_portal_acceptance": true,
+    "public_policies_all_200": true
+  },
+  "effect": {
+    "primary_formal_upload": 0,
+    "primary_formal_submit": 0,
+    "primary_formal_publish": 0,
+    "formal_listing_verified": false,
+    "grok_portal_effects_verified": false,
+    "new_account": 0,
+    "payment_or_subscription": 0,
+    "new_api_key": 0,
+    "daily_posting_changes": 0,
+    "telegram_send": 0,
+    "root_x_post_create": 1,
+    "root_x_post_scope": "Independent X book unit; published with purchase URL missing. See ai-monk-book-x-funnel-20261024.json."
+  },
+  "readback": "Requested existing Google identity matches SSOT and is selected. Official OpenAI Web is at existing-device MFA approval. Authenticated OpenAI identity, organization rights, upload, submission and listing remain unverified.",
+  "provider_receipt_id": {
+    "reason_target": "daisuke/cursor",
+    "formal_chatgpt_plugin": null
+  },
+  "evidence_refs": [
+    {
+      "path": "/Users/anicca/.local/state/life-manager/ebook/evidence/ai-monk-keio-plugin-submission-20261024/reason-grok-submit-fence.json",
+      "bytes": 354,
+      "sha256": "9ca829c124e48c57adf7571b0e51a8d3af1de8854e2d655e9dff895096898369"
+    },
+    {
+      "path": "/Users/anicca/.local/state/life-manager/ebook/evidence/ai-monk-keio-plugin-submission-20261024/grok-request.txt",
+      "bytes": 2548,
+      "sha256": "f13d056e62813192b1f12857bf113ea636cadd17933aa64f84dc199772fb94d8"
+    },
+    {
+      "path": "/Users/anicca/.local/state/life-manager/ebook/evidence/ai-monk-keio-plugin-submission-20261024/reason-send-result.private.json",
+      "bytes": 149,
+      "sha256": "a473cb0ae50d4b81d7129d0d8b8f79a031819614eead8cce496487a2c286041b"
+    },
+    {
+      "path": "/Users/anicca/.local/state/life-manager/ebook/evidence/ai-monk-keio-plugin-submission-20261024/grok-portal-handoff-fence.json",
+      "bytes": 303,
+      "sha256": "dfde521f6e8d3a4068193cdc02385bf4130b3d62d4eac8b12bb7038ab5548581"
+    },
+    {
+      "path": "/Users/anicca/.local/state/life-manager/ebook/evidence/ai-monk-keio-plugin-submission-20261024/grok-portal-handoff.txt",
+      "bytes": 2017,
+      "sha256": "646f618d3b8b73ad3043fe5ebfcc371ae0a5dddad8337fecf53071c252190ef2"
+    },
+    {
+      "path": "/Users/anicca/.local/state/life-manager/ebook/evidence/ai-monk-keio-plugin-submission-20261024/grok-portal-handoff-result.private.json",
+      "bytes": 126,
+      "sha256": "8e368b03763e3b1ac1402b33a3ef4d8c48a3e5e75f60f1550e70b352678db696"
+    },
+    {
+      "path": "/Users/anicca/.local/state/life-manager/ebook/evidence/ai-monk-keio-plugin-submission-20261024/primary-browser-handoff-cleanup.json",
+      "bytes": 370,
+      "sha256": "60b9f6bc1d5aae07335ed3a4e9de2bf47f30592a23da54e2738e6b752a229a5f"
+    },
+    {
+      "path": "/Users/anicca/.local/state/life-manager/ebook/evidence/ai-monk-keio-plugin-submission-20261024/public-policy-readback.json",
+      "bytes": 968,
+      "sha256": "132b509ed901eac4530c8f2cf30da53c2c6b40edad1feb963c014def1e3d6fbb"
+    },
+    {
+      "path": "/Users/anicca/.local/state/life-manager/ebook/evidence/ai-monk-keio-plugin-submission-20261024/keio-web-mfa-readback.json",
+      "bytes": 1568,
+      "sha256": "cc422f3e72d9119090f87d754a09c8de8604a53d9406a1e2c8ce83bc3a86dd51"
+    },
+    {
+      "path": "/Users/anicca/.local/state/life-manager/ebook/evidence/ai-monk-keio-plugin-submission-20261024/web-keio-mfa-recheck-after-daemon-start.json",
+      "bytes": 7332,
+      "sha256": "1ce6d23a31ff9003f403edd79746ae49be2b90040392e32701dec5285bca275a"
+    }
+  ],
+  "error_class": "openai_existing_account_device_mfa_pending",
+  "retryable": false,
+  "next_action": "Complete the existing iPhone ChatGPT login approval without resending the prompt; verify authenticated OpenAI identity and portal rights, resolve Reason ownership, then upload and submit the existing v0.1.3 package once.",
+  "claim_limits": [
+    "ChatGPT subscription or Codex runtime access alone does not prove developer verification or directory publication.",
+    "Dedicated account final denial is historical and is not a verified restriction on every existing account.",
+    "Grok receipt is not evidence of portal execution.",
+    "No generated media, paid provider budget or USD10K MRR is achieved by this step."
+  ]
+}

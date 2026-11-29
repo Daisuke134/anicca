@@ -1,0 +1,30 @@
+{
+  "language": "en",
+  "target": "@selawmqt",
+  "provider": "Postiz",
+  "post_id": "cmvjodr4i18bbot0y14apjr6z",
+  "state": "PUBLISHED",
+  "release_url": "https://twitter.com/selawmqt/status/2113286528508285146",
+  "content": "The Art of AI Monks.\n\nWho makes the monks in your feed—and what do they sell?\n\nAn open index of avatars, creators, dated audiences & products.\n\nRespect to @shalevhvs / Yang Mun.\n\nExplore the free database: https://aniccaai.com/ai-monk-database?utm_source=x&utm_medium=social&utm_campaign=ai_monk_index_launch_en",
+  "observed_at": "2026-10-22T15:09:20.329091+00:00",
+  "verification": "Official Postiz readback; independent X timeline not asserted",
+  "analytics": {
+    "views": null,
+    "clicks": null,
+    "orders": null,
+    "revenue": null
+  },
+  "content_is_original_requested_copy": true,
+  "link_delivery": {
+    "original_post_destination_preserved": false,
+    "state": "delivered_by_native_reply",
+    "reply_url": "https://x.com/selawmqt/status/2113583291374952934",
+    "native_reply_id": "2113583291374952934",
+    "parent_id": "2113286528508285146",
+    "destination": "https://aniccaai.com/ai-monk-database?utm_source=x&utm_medium=social&utm_campaign=ai_monk_index_launch_en",
+    "destination_preserved": true,
+    "native_writes": 1,
+    "resends": 0,
+    "observed_at": "2026-10-23T10:48:26.135887+00:00"
+  }
+}

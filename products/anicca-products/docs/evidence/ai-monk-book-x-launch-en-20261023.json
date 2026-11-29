@@ -1,0 +1,30 @@
+{
+  "language": "en",
+  "target": "@selawmqt",
+  "provider": "Postiz",
+  "post_id": "cmvjqztrg1hrgot0ymefyzjqt",
+  "state": "PUBLISHED",
+  "release_url": "https://twitter.com/selawmqt/status/2113304729166213433",
+  "content": "The Art of AI Monks is out.\n\nA 59-page field guide to the avatars, scripts and storefronts behind the robes.\n\nThe full manuscript is free. The $9.99 PDF + EPUB supports the research.\n\nRespect to @shalevhvs / Yang Mun.\n\nhttps://aniccaai.com/the-art-of-ai-monks?utm_source=x&utm_medium=social&utm_campaign=art_of_ai_monks_book_launch_en",
+  "observed_at": "2026-10-22T16:21:26.638850+00:00",
+  "verification": "Official Postiz readback; independent X timeline not asserted",
+  "analytics": {
+    "views": null,
+    "clicks": null,
+    "orders": null,
+    "revenue": null
+  },
+  "content_is_original_requested_copy": true,
+  "link_delivery": {
+    "original_post_destination_preserved": false,
+    "state": "delivered_by_native_reply",
+    "reply_url": "https://x.com/selawmqt/status/2113582983580139758",
+    "native_reply_id": "2113582983580139758",
+    "parent_id": "2113304729166213433",
+    "destination": "https://aniccaai.com/the-art-of-ai-monks?utm_source=x&utm_medium=social&utm_campaign=art_of_ai_monks_book_launch_en",
+    "destination_preserved": true,
+    "native_writes": 1,
+    "resends": 0,
+    "observed_at": "2026-10-23T10:47:13.118362+00:00"
+  }
+}

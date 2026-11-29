@@ -1,0 +1,48 @@
+{
+  "product_observations_added": 20,
+  "seller_claim_counters_added": 14,
+  "priced_offers_added": 18,
+  "price_unknown_added": 2,
+  "sources": 139,
+  "records": 73,
+  "archive": 75,
+  "scope": {
+    "included": 4,
+    "pending": 69,
+    "excluded": 2
+  },
+  "revenue_observations_unchanged": true,
+  "snapshot_sha256": "de15964fe31fd2ea87d7e38adb2f53a5da914fc63e50db50da3657d6ab82897e",
+  "source_acceptance": {
+    "observer": "primary live tool results",
+    "package_tests": {
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0
+    },
+    "directory_helper_tests": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0
+    },
+    "json_source_reference_integrity": {
+      "source_count": 139,
+      "missing_refs": 0,
+      "duplicate_ids": 0
+    },
+    "package_version": "0.4.4",
+    "new_dependencies": 0,
+    "new_tool_implementation": 0,
+    "canonical_revenue_observations": 1
+  },
+  "pending": [],
+  "fresh_review_correction": "Removed unsupported Spanish bio-language classification for Monje Chang; name/link alone are insufficient.",
+  "fresh_review": {
+    "blocking": 0,
+    "read_only": true
+  },
+  "production_evidence": "docs/evidence/ai-monk-database-v044-production-20261024.json",
+  "cli_release_evidence": "docs/evidence/ai-monk-cli-mcp-v044-release-20261024.json"
+}
