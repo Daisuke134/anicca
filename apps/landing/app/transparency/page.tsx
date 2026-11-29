@@ -46,6 +46,7 @@ const ld = {
   '@type': 'AboutPage',
   name: 'Anicca Transparency',
   url: 'https://aniccaai.com/transparency',
+  dateModified: '2026-11-29',
   description:
     'Open build log and verified status of Anicca, an autonomous AI paying a basic income with no human in the loop.',
 };
@@ -199,6 +200,9 @@ export default function Page() {
               </div>
             ))}
           </div>
+          <p className="mt-8 text-sm text-[hsl(var(--text-secondary))]">
+            Last updated <time dateTime="2026-11-29">November 29, 2026</time>.
+          </p>
         </Reveal>
       </Section>
     </main>
