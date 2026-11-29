@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img">
+<rect width="1200" height="520" fill="#FFFFFF"/><rect width="1200" height="8" fill="#06C755"/>
+<text x="80" y="70" fill="#2E2E2E" font-family="Georgia, serif" font-size="30">Our LINE sticker catalogue, counted from this blog on 2026-11-29</text>
+<text x="80" y="105" fill="#6B7268" font-size="17">51 introduction posts on the hub, 39 distinct LINE STORE sets, 16 posts with animated sets in the title.</text>
+<rect x="110" y="170" width="80" height="250" fill="#06C755"/><text x="128" y="158" font-size="20" fill="#2E2E2E">51</text><text x="95" y="455" font-size="16" fill="#6B7268">Posts</text>
+<rect x="350" y="230" width="80" height="190" fill="#06C755"/><text x="368" y="218" font-size="20" fill="#2E2E2E">39</text><text x="330" y="455" font-size="16" fill="#6B7268">Distinct sets</text>
+<rect x="590" y="340" width="80" height="80" fill="#9ADFB8"/><text x="608" y="328" font-size="20" fill="#2E2E2E">16</text><text x="565" y="455" font-size="16" fill="#6B7268">Animated-title posts</text>
+<rect x="830" y="380" width="80" height="40" fill="#9ADFB8"/><text x="848" y="368" font-size="20" fill="#2E2E2E">2</text><text x="795" y="455" font-size="16" fill="#6B7268">Sets re-read today</text>
+<line x1="80" y1="420" x2="1120" y2="420" stroke="#C9CFC4"/>
+</svg>
