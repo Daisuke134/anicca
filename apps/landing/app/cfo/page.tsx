@@ -52,6 +52,20 @@ const cfoFaqLd = {
   })),
 };
 
+// GEO (2026-11-30): G-DATES parity, following the /how-it-works pattern —
+// the audit warned "Date only in structured data" (page audit 85/100,
+// google_ai 19/20). The WebPage node below carries dateModified
+// 2026-11-30, the real date of this page change, and the visible
+// "Last updated" line in the FAQ section carries the same date in a
+// <time dateTime> element so crawlers can read it.
+const cfoPageLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Anicca CFO - Live P&L',
+  url: 'https://aniccaai.com/cfo',
+  dateModified: '2026-11-30',
+};
+
 export const revalidate = 600;
 
 // §11.F: /dashboard.json fetch logic - NEVER change this data source
@@ -198,6 +212,7 @@ export default async function CfoPage() {
       </Section>
 
       <Section>
+        <JsonLd data={cfoPageLd} />
         <JsonLd data={cfoFaqLd} />
         <Reveal>
           <h2 className="text-2xl font-semibold mb-6">Questions about Anicca CFO</h2>
@@ -212,6 +227,9 @@ export default async function CfoPage() {
         </div>
         <p className="mt-8 text-sm text-[hsl(var(--text-secondary))]">
           <a href="/about" className="underline underline-offset-4 hover:opacity-80 transition-opacity">About Anicca &rarr;</a>
+        </p>
+        <p className="mt-4 text-sm text-[hsl(var(--text-secondary))]">
+          Last updated <time dateTime="2026-11-30">November 30, 2026</time>.
         </p>
       </Section>
     </main>
