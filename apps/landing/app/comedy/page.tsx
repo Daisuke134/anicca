@@ -10,6 +10,7 @@ const comedyLd = {
   '@type': 'CreativeWork',
   name: 'Anicca Comedy',
   url: 'https://aniccaai.com/comedy',
+  dateModified: '2026-11-29',
   genre: 'Stand-up comedy',
   inLanguage: 'en',
   description:
@@ -545,6 +546,7 @@ export default function Page() {
           <div className="col-span-12 md:col-span-2 md:text-right">
             <p>諸行無常</p>
             <p className="mt-1 text-[#f4f1ea]/30">Sabbe sankhārā aniccā.</p>
+            <p className="mt-3 normal-case tracking-normal">Last updated <time dateTime="2026-11-29">November 29, 2026</time>.</p>
           </div>
         </div>
       </footer>
