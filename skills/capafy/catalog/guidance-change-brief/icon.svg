@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#13233f"/>
+  <path d="M112 352h288M144 320l72-88 64 44 88-116" fill="none" stroke="#62d8b3" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="144" cy="320" r="16" fill="#fff"/><circle cx="216" cy="232" r="16" fill="#fff"/><circle cx="280" cy="276" r="16" fill="#fff"/><circle cx="368" cy="160" r="16" fill="#fff"/>
+  <text x="256" y="424" text-anchor="middle" fill="#dce9ff" font-family="Arial, sans-serif" font-size="38" font-weight="700">GUIDANCE</text>
+</svg>
