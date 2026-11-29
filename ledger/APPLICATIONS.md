@@ -8,11 +8,11 @@
 2. 無ければまず `claimed` 行を追加 → commit+push (main)。その後に応募。
 3. 応募後に status を更新 (claimed → applied → replied → interview → won/lost) して push。
 4. key = 正規化した一意キー: 会社/VCはドメイン (例 `a16z.com`)、案件は platform:ID (例 `coconala:5339402`)、メールは宛先アドレス。小文字、https:// と末尾/ は外す。
-5. YC / a16z の既存応募には触れない (記録のみ)。秘密情報は書かない。日時はJST。
+5. a16z の既存応募には触れない (記録のみ)。YC W27 は 2026-10-30 16:44 JST 成田さんの指示で提出する（触らないルール撤回）。秘密情報は書かない。日時はJST。
 
 | date (JST) | type | target | key | agent | status | link | next action |
 |---|---|---|---|---|---|---|---|
-| 2026-10-?? | vc | Y Combinator (既存応募) | ycombinator.com | 成田さん | applied | - | 触らない |
+| 2026-10-?? | vc | Y Combinator (既存応募) | ycombinator.com | 成田さん | draft→submit by 11/3 12:00 JST | yc/YC-APPLICATION.md | 提出する (2026-10-30 16:44 成田さん指示) |
 | 2026-10-?? | vc | a16z speedrun (既存応募) | a16z.com | 成田さん | applied | - | 触らない |
 | 2026-10-22 | gig | Upwork: AI-Powered Property Website Article Generation System ($60) | upwork:ai-powered-property-website-article-generation-system | 参謀 | applied | https://www.upwork.com/freelancers/~01f5fe272d6df34084 | 返信待ち。Connects 4残、購入しない |
 | 2026-10-22 | gig | Upwork Project Catalog: AI agent $450 | upwork:catalog:ai-agent | 参謀 | applied | https://www.upwork.com/freelancers/~01f5fe272d6df34084 | 承認済み・受注待ち |
@@ -241,3 +241,15 @@ This is a historical evidence import, not authorization to apply again. Rows inc
 | 2026-10-24T15:10:00+09:00 | hackathon | PayPal AI Hackathon (Devpost, online, Oct 01 - Nov 12 2026) | paypalaihackathon.devpost.com | claude-7 | claimed | https://paypalaihackathon.devpost.com/ | 未登録。既存 Devpost アカウントあり（Shipaton 2026 参加メール）だがログイン手段が credentials.json に無い。応募用ブラウザ fundraiser:dais・job-search:dais は disk_floor_low（12GiB 必要）で起動保留中。空きが戻り次第 claude-7 が登録。資格: 日本在住は対象（除外は制裁対象国など）、締切 11/12 |
 | 2026-10-26T00:30:00+09:00 | gig | Lancers 案件5620321 (アカウント跨ぎ重複: anicca_ai_jp=参謀が提案28078288を2026-10-25 15:54 JSTに応募済み / keiodaisuke のLM lancersループが提案28079351を23:18 JSTに送信) | lancers:5620321 | 参謀 | applied | https://www.lancers.jp/work/detail/5620321 | owner=参謀(28078288)。重複の28079351は辞退しない・顧客フォローは参謀に一本化・keiodaisuke側から追加送信しない。ledger-check.sh は platform:ID 完全一致でアカウント問わず BUSY を返す |
 | 2026-10-26T03:44:00+09:00 | gig | Lancers 案件5620563 (楽天・Yahoo商品画像, 継続案件) 提案28079684 | lancers:5620563 | claude-main(LM lancersループ/keiodaisuke) | applied | https://www.lancers.jp/work/detail/5620563 | keiodaisuke から2026-10-26 03:44 JST に送信(参謀の連絡による。画面では未確認)。顧客フォローは keiodaisuke からのみ。台帳行は送信後に追記(事後claim) |
+| 2026-10-31T10:45:00+09:00 | accelerator | HF0 Residency | hf0.com/apply | 参謀 | submitted | https://www.hf0.com/apply | Application received |
+| 2026-10-31T10:45:00+09:00 | accelerator | EF Fulcrum | fulcrum.efstart.com/apply | 参謀 | blocked | https://fulcrum.efstart.com/apply | Google number-match on iPhone; needs TOTP Google account |
+| 2026-10-31T10:47:00+09:00 | outreach | YC reviewer asks x4 (@hanghuang_ @daleverett @daltonmeon @an_engineer_log) | x.com | 参謀 | sent | https://x.com/diceai0/status/2116345889870528927 | from @diceai0 |
+| 2026-11-01T16:50:48+09:00 | accelerator | Z Fellows ($10K + 1-week SF) | zfellows.com | unknown (no agent record; Dots and 参謀 transcripts and team files show no submission; probably the Google Form docs.google.com/forms/d/e/1FAIpQLSeKZ2LFKJFxACeeBN9WXA-lAaT6BelMCSjzD4lb5waJqNadyA, unconfirmed) | submitted | https://www.zfellows.com | Receipt in keiodaisuke@gmail.com, Gmail thread 1a19616f4c36a0c6 asks for a YES reply. YES not sent: no send rule covers it (2026-11-01 17:3x JST, Applications). Do not resubmit. |
+
+| 2026-11-10T23:08+09:00 | job | Primitive Labs — research collaboration / MTS Research | job:primitivelabs:research-intro-20261110 | 参謀(Grok Bot) | drafted_not_sent | https://primitivelabs.ai/insights/introducing-primitive-labs | Draft only to official research@primitivelabs.ai. Not sent. Template: team/playbooks/COLD-EMAIL.md (Seibel / short specific ask). Full text: team/research/COLD-EMAIL-SI-BEHAVIOR-2026-11-10.md |
+| 2026-11-10T23:08+09:00 | job | Artificial Societies — Member of Technical Staff / general | job:artificial-societies:careers-mts-20261110 | 参謀(Grok Bot) | drafted_not_sent | https://societies.ai/company | Draft only to official careers@societies.ai. Not sent. Prior product email from hello@societies.io (2026-01-29, Gmail 19c0b5be5c3e449b) is not a job application. |
+| 2026-11-10T23:08+09:00 | job | Expected Parrot — collaboration / joining | job:expectedparrot:founders-intro-20261110 | 参謀(Grok Bot) | drafted_not_sent | https://www.ycombinator.com/launches/Ol2-expected-parrot-simulate-your-customers-with-ai-agents | Draft only to official founders@expectedparrot.com. Not sent. |
+| 2026-11-10T23:08+09:00 | job | Electric Twin — general intro / open roles | job:electrictwin:hello-intro-20261110 | 参謀(Grok Bot) | drafted_not_sent | https://www.electrictwin.com/contact-us | Draft only to official hello@electrictwin.com. Not sent. Do not also mail sales@ or partnerships@. |
+| 2026-11-10T23:08+09:00 | job | CivAI — general interest / MTS Berkeley | job:civai:jobs-general-20261110 | 参謀(Grok Bot) | drafted_not_sent | https://civai.org/jobs | Draft only to official jobs@civai.org. Not sent. |
+| 2026-11-10T23:08+09:00 | job | 42AI — behavioral world model intro | job:42ai:contact-intro-20261110 | 参謀(Grok Bot) | drafted_not_sent | https://42ai.com/privacy-policy | Draft only to published contact@42ai.com. Not sent. Contact form also exists. |
+| 2026-11-10T23:08+09:00 | job | Reflection — Evaluations MTS or FDE | job:reflection:join-20261110 | 参謀(Grok Bot) | drafted_not_sent | https://www.reflectionhq.com/join | Draft only to official join@reflection.ai. Not sent. |
