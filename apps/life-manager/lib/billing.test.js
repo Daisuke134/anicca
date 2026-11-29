@@ -1247,3 +1247,54 @@ test("applyBilling patch failure → throws (handler 500s + unclaims)", async ()
     data: { object: { client_reference_id: "u1", customer: "cus", payment_status: "paid" } } },
     { supaUrl: "http://s", supaKey: "k", fetchImpl: failSupa.f }));
 });
+
+test("first paid invoice arriving before the subscription link verifies by readback and activates", async () => {
+  // Mirrors the observed live delivery order for an API-created subscription with immediate
+  // payment: invoice.paid arrives while the row still has NO stripe_subscription_id (the
+  // customer.subscription.created event has not been applied yet). There is no saved
+  // subscription ID to replace, so the invoice must not be thrown back to Stripe redelivery;
+  // the verified Stripe readback confirms the exact subscription before linking/activation.
+  const row = webBillingRow({ stripe_subscription_id: null, plan_status: null, paid: false,
+    web_subscription_latest_invoice_id: null, web_subscription_created_at: null, current_period_end: null });
+  const s = fakeSupa(row);
+  const firstDeps = { ...deps(s), retrieveSubscription: async (subscriptionId) => ({
+    id: subscriptionId, customer: "cus_web", created: 200, status: "active",
+    current_period_end: 900000, trial_end: 0, cancel_at: 0, cancel_at_period_end: false,
+    default_payment_method: "pm_visa", latest_invoice: "in_first_paid",
+    metadata: { lm_uid: WEB_UID, lm_product: "life_manager_web_travel" },
+  }) };
+  const invoice = { id: "evt_first_invoice", type: "invoice.paid", created: 201,
+    data: { object: { id: "in_first_paid", customer: "cus_web", status: "paid",
+      amount_paid: 2900, amount_due: 2900, billing_reason: "subscription_create",
+      parent: { subscription_details: { subscription: "sub_first",
+        metadata: { lm_uid: WEB_UID, lm_product: "life_manager_web_travel" } } } } } };
+  const result = await applyBilling(invoice, firstDeps);
+  assert.equal(result.action, "invoice-paid");
+  assert.equal(result.paid, true);
+  assert.equal(s.row().stripe_subscription_id, "sub_first");
+  assert.equal(s.row().paid, true);
+  assert.equal(s.row().plan_status, "active");
+  assert.equal(s.row().web_invoice_paid, true);
+  assert.equal(s.row().web_invoice_amount_paid, 2900);
+});
+
+test("first invoice whose readback names a different latest invoice stays unactivated", async () => {
+  const row = webBillingRow({ stripe_subscription_id: null, plan_status: null, paid: false,
+    web_subscription_latest_invoice_id: null, web_subscription_created_at: null, current_period_end: null });
+  const s = fakeSupa(row);
+  const otherDeps = { ...deps(s), retrieveSubscription: async (subscriptionId) => ({
+    id: subscriptionId, customer: "cus_web", created: 200, status: "active",
+    current_period_end: 900000, trial_end: 0, cancel_at: 0, cancel_at_period_end: false,
+    default_payment_method: "pm_visa", latest_invoice: "in_someone_else",
+    metadata: { lm_uid: WEB_UID, lm_product: "life_manager_web_travel" },
+  }) };
+  const invoice = { id: "evt_first_invoice_other", type: "invoice.paid", created: 201,
+    data: { object: { id: "in_first_paid", customer: "cus_web", status: "paid",
+      amount_paid: 2900, amount_due: 2900, billing_reason: "subscription_create",
+      parent: { subscription_details: { subscription: "sub_first",
+        metadata: { lm_uid: WEB_UID, lm_product: "life_manager_web_travel" } } } } } };
+  const result = await applyBilling(invoice, otherDeps);
+  assert.equal(result.action, "stale-invoice");
+  assert.equal(s.row().paid, false);
+  assert.equal(s.row().stripe_subscription_id, null);
+});

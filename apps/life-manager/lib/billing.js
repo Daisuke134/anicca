@@ -492,7 +492,10 @@ async function applyBilling(event, deps) {
       }
       // A new invoice cannot authorize replacing the saved subscription ID. Keep it retryable until
       // checkout.session.completed or customer.subscription.* links that exact new subscription.
-      throw new Error("web invoice is waiting for its subscription link");
+      // With no saved subscription ID there is nothing to replace: fall through instead of depending
+      // on Stripe redelivery (invoice.paid is routinely delivered before subscription.created), and
+      // let the verified Stripe readback below confirm this exact subscription before it is linked.
+      if (currentSubscriptionId) throw new Error("web invoice is waiting for its subscription link");
     }
     if (!web && p.subscriptionId !== currentSubscriptionId) {
       return { action: "stale-invoice-subscription", uid: row.uid };
