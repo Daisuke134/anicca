@@ -94,7 +94,13 @@ final class OnboardingWinnerE2ETests: XCTestCase {
         screenshot.lifetime = .keepAlways
         add(screenshot)
         // "Other plans" expands in place; no plan is hidden behind a sheet.
-        tap("paywall-other-plans")
+        // Tapped directly (not via the swiping `tap` helper) so the
+        // assertion does not nudge the page and disturb the home deck
+        // that the closing check reads back.
+        let otherPlans = app.buttons["paywall-other-plans"]
+        XCTAssertTrue(otherPlans.waitForExistence(timeout: 30))
+        XCTAssertTrue(otherPlans.isHittable)
+        otherPlans.tap()
         XCTAssertTrue(app.buttons["paywall-plan-weekly"].waitForExistence(timeout: 30))
         XCTAssertTrue(app.buttons["paywall-plan-lifetime"].waitForExistence(timeout: 30))
         XCTAssertFalse(app.buttons["paywall-plan-monthly"].exists)
