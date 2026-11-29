@@ -506,9 +506,9 @@
   "gross_profit_status": "partial",
   "expenses_mtd_items": {
    "Upwork payment notice (primary event)": 12.0,
+   "Google Cloud (GOOGLE*CLOUD 10月利用分)": 281.7,
    "ASJJF Tokyo International Winter — Gi (reg 1915674, 12/26)": 68.52,
-   "ASJJF Tokyo International Winter — No-Gi (reg 191693, 12/27)": 68.52,
-   "Google Cloud (GOOGLE*CLOUD 10月利用分)": 281.7
+   "ASJJF Tokyo International Winter — No-Gi (reg 191693, 12/27)": 68.52
   },
   "expenses_mtd_total": 430.74,
   "note": "opex_monthly = recurring run-rate (Ultra replaces X Super, no double count). gross_profit = revenue MTD minus known expenses MTD (partial)."
@@ -523,10 +523,6 @@
   "method": "RC overview (project anicca) + Capafy paid periods still running (weekly x52/12, gross) + Stripe active subs"
  },
  "metric_gaps": [
-  {
-   "item": "RevenueCat projects without box key",
-   "why": "metrics/revenuecat-all-projects.json older than 48h (read_at 2026-11-24 15:44 JST); re-read all projects"
-  },
   {
    "item": "Capafy renewals",
    "why": "Capafy emails only the first sale per agent; renewals and 2nd+ buyers need Seller Console (capafy.ai/developer/analytics) login read"
@@ -694,7 +690,11 @@
   },
   {
    "date": "2026-11-28",
-   "mrr": 20.0
+   "mrr": 12.34
+  },
+  {
+   "date": "2026-11-29",
+   "mrr": 12.34
   }
  ],
  "rankings": {
@@ -704,7 +704,7 @@
      "us:affirmations": "圏外(>200)",
      "us:daily affirmations": "圏外(>200)",
      "us:affirmation app": "圏外(>200)",
-     "jp:アファメーション": 25,
+     "jp:アファメーション": 26,
      "jp:アファメーション アプリ": 27
     },
     "id": 6755129214,
@@ -717,7 +717,7 @@
     "keywords": {
      "jp:本音翻訳": 1,
      "jp:LINE 相性": "圏外(>200)",
-     "jp:本音": 46
+     "jp:本音": 57
     },
     "id": 6759667221,
     "genre": "Utilities",
@@ -742,21 +742,21 @@
    "https://aniccaai.com/": {
     "d7": {
      "clicks": 29,
-     "impressions": 2416,
-     "ctr": 0.012003311258278146,
-     "position": 9.996274834437086
+     "impressions": 2526,
+     "ctr": 0.011480601741884403,
+     "position": 9.731195566112431
     },
     "top_queries": [
      {
       "q": "hook video for shorts",
-      "pos": 11.5,
-      "impr": 226,
-      "clicks": 2
+      "pos": 10.7,
+      "impr": 292,
+      "clicks": 3
      },
      {
       "q": "仕事 不安",
-      "pos": 22.4,
-      "impr": 35,
+      "pos": 22.5,
+      "impr": 38,
       "clicks": 2
      },
      {
@@ -773,13 +773,19 @@
      },
      {
       "q": "googleカレンダー 移動時間",
-      "pos": 5.5,
-      "impr": 16,
+      "pos": 5.4,
+      "impr": 17,
       "clicks": 1
      },
      {
       "q": "urlは",
       "pos": 3,
+      "impr": 1,
+      "clicks": 1
+     },
+     {
+      "q": "viral hook video for shorts",
+      "pos": 19,
       "impr": 1,
       "clicks": 1
      },
@@ -791,8 +797,14 @@
      },
      {
       "q": "仕事 不安になる",
-      "pos": 7.4,
-      "impr": 10,
+      "pos": 8,
+      "impr": 12,
+      "clicks": 1
+     },
+     {
+      "q": "何時に出ればいい",
+      "pos": 2.5,
+      "impr": 2,
       "clicks": 1
      },
      {
@@ -824,18 +836,6 @@
       "pos": 3,
       "impr": 2,
       "clicks": 1
-     },
-     {
-      "q": "自負しております",
-      "pos": 4,
-      "impr": 2,
-      "clicks": 1
-     },
-     {
-      "q": "評価されたい",
-      "pos": 3.3,
-      "impr": 3,
-      "clicks": 1
      }
     ]
    }
@@ -845,7 +845,7 @@
     {
      "rank": 1,
      "title": "Free Clip Map — 10 Best Shorts From Your Video",
-     "uses": 3005
+     "uses": 3017
     },
     {
      "rank": 2,
@@ -870,15 +870,15 @@
    ],
    "winner_saya_top": [
     [
-     66313,
+     67020,
      "CloneCut - Viral Clone, Seedance2.0, kids video"
     ],
     [
-     139,
+     141,
      "YouTube Scripts — Keep Viewers Watching"
     ],
     [
-     105,
+     107,
      "TikTok Scripts — Write Hook-First Short Videos"
     ]
    ]
@@ -942,18 +942,18 @@
    "file": "gaps/GAP-upwork-daisukenarita.md"
   }
  ],
- "updated_at": "2026-11-28 21:15 JST",
- "source_updated_at": "2026-11-28 21:14 JST",
+ "updated_at": "2026-11-29 21:17 JST",
+ "source_updated_at": "2026-11-29 21:16 JST",
  "mission": "Build the manager, an AI that ends suffering in this world.",
  "goal": {
   "mrr_usd": 10000,
-  "current_mrr_usd": 20.0,
-  "progress_pct": 0.2
+  "current_mrr_usd": 12.34,
+  "progress_pct": 0.12
  },
  "totals": {
   "revenue_mtd_usd": 31.81,
   "revenue_last30d_usd": 34.99,
-  "mrr_usd": 20.0,
+  "mrr_usd": 12.34,
   "currency": "USD"
  },
  "expenses": {
@@ -961,9 +961,9 @@
   "status": "partial",
   "items": {
    "Upwork payment notice (primary event)": 12.0,
+   "Google Cloud (GOOGLE*CLOUD 10月利用分)": 281.7,
    "ASJJF Tokyo International Winter — Gi (reg 1915674, 12/26)": 68.52,
-   "ASJJF Tokyo International Winter — No-Gi (reg 191693, 12/27)": 68.52,
-   "Google Cloud (GOOGLE*CLOUD 10月利用分)": 281.7
+   "ASJJF Tokyo International Winter — No-Gi (reg 191693, 12/27)": 68.52
   },
   "coverage": {
    "month": "2026-11",
@@ -1022,7 +1022,7 @@
    "name": "Anicca iOS (affirmation app)",
    "owner": "Codex (build), Anicca Marketer (growth)",
    "revenue_mtd": null,
-   "mrr": 20.0,
+   "mrr": 12.34,
    "metric": "paying subscribers",
    "metric_value": 4,
    "status": "live, update 1.9.6 in review",
@@ -1064,7 +1064,7 @@
    "revenue_mtd": null,
    "mrr": null,
    "metric": "site pageviews (cumulative)",
-   "metric_value": 5951,
+   "metric_value": 6102,
    "status": "live",
    "next": "search traffic (SEO loop)"
   },
@@ -1135,7 +1135,7 @@
    "agent": "参謀 (CEO)",
    "today": "Priorities, delegation, YC W27, this page, SEO writing",
    "platforms": "X @diceai0 / @selawmqt, note, Substack, dev.to, Life Manager Bluesky/Mastodon/Tumblr",
-   "board_updates_today": 12
+   "board_updates_today": 14
   },
   {
    "agent": "Codex (CTO, Head of Research)",
@@ -1193,16 +1193,16 @@
   }
  ],
  "contract_work": {
-  "applications_today": 0,
-  "applications_7d": 14,
+  "applications_today": 1,
+  "applications_7d": 11,
   "days": [
-   "2026-11-22",
    "2026-11-23",
    "2026-11-24",
    "2026-11-25",
    "2026-11-26",
    "2026-11-27",
-   "2026-11-28"
+   "2026-11-28",
+   "2026-11-29"
   ],
   "platforms": [
    {
@@ -1210,32 +1210,32 @@
     "owner": "dr eggbot",
     "applications_today": 0,
     "applications_by_day": {
-     "2026-11-22": 2,
      "2026-11-23": 2,
      "2026-11-24": 0,
      "2026-11-25": 0,
      "2026-11-26": 0,
      "2026-11-27": 0,
-     "2026-11-28": 0
+     "2026-11-28": 0,
+     "2026-11-29": 0
     },
-    "applications_7d": 4,
+    "applications_7d": 2,
     "status": "active; trial order in progress (10/30)",
     "revenue_lifetime_usd": 1726.18
    },
    {
     "platform": "Lancers",
     "owner": "dr eggbot",
-    "applications_today": 0,
+    "applications_today": 1,
     "applications_by_day": {
-     "2026-11-22": 0,
      "2026-11-23": 0,
      "2026-11-24": 0,
      "2026-11-25": 0,
      "2026-11-26": 0,
      "2026-11-27": 0,
-     "2026-11-28": 0
+     "2026-11-28": 0,
+     "2026-11-29": 1
     },
-    "applications_7d": 0,
+    "applications_7d": 1,
     "status": "active",
     "revenue_lifetime_usd": null
    },
@@ -1244,13 +1244,13 @@
     "owner": "dr eggbot",
     "applications_today": 0,
     "applications_by_day": {
-     "2026-11-22": 0,
      "2026-11-23": 0,
      "2026-11-24": 0,
      "2026-11-25": 1,
      "2026-11-26": 0,
      "2026-11-27": 0,
-     "2026-11-28": 0
+     "2026-11-28": 0,
+     "2026-11-29": 0
     },
     "applications_7d": 1,
     "status": "contract active (Labelbox, 10/30); ID check due 11/6",
@@ -1271,15 +1271,15 @@
     "owner": "Dots",
     "applications_today": 0,
     "applications_by_day": {
-     "2026-11-22": 2,
      "2026-11-23": 2,
      "2026-11-24": 0,
      "2026-11-25": 0,
      "2026-11-26": 2,
      "2026-11-27": 1,
-     "2026-11-28": 0
+     "2026-11-28": 0,
+     "2026-11-29": 0
     },
-    "applications_7d": 7,
+    "applications_7d": 5,
     "status": "active; 3 client replies waiting (login needed)",
     "revenue_lifetime_usd": null
    },
@@ -1288,13 +1288,13 @@
     "owner": "Dots",
     "applications_today": 0,
     "applications_by_day": {
-     "2026-11-22": 0,
      "2026-11-23": 0,
      "2026-11-24": 0,
      "2026-11-25": 0,
      "2026-11-26": 0,
      "2026-11-27": 2,
-     "2026-11-28": 0
+     "2026-11-28": 0,
+     "2026-11-29": 0
     },
     "applications_7d": 2,
     "status": "status not tracked yet",
@@ -1325,13 +1325,13 @@
     "owner": "Dots",
     "applications_today": 0,
     "applications_by_day": {
-     "2026-11-22": 0,
      "2026-11-23": 0,
      "2026-11-24": 0,
      "2026-11-25": 0,
      "2026-11-26": 0,
      "2026-11-27": 0,
-     "2026-11-28": 0
+     "2026-11-28": 0,
+     "2026-11-29": 0
     },
     "applications_7d": 0,
     "status": "account in review (10/26)",
@@ -1342,13 +1342,13 @@
     "owner": "Dots",
     "applications_today": 0,
     "applications_by_day": {
-     "2026-11-22": 0,
      "2026-11-23": 0,
      "2026-11-24": 0,
      "2026-11-25": 0,
      "2026-11-26": 0,
      "2026-11-27": 0,
-     "2026-11-28": 0
+     "2026-11-28": 0,
+     "2026-11-29": 0
     },
     "applications_7d": 0,
     "status": "signup retry assigned to Dots",
@@ -1359,13 +1359,13 @@
     "owner": "Fucker",
     "applications_today": 0,
     "applications_by_day": {
-     "2026-11-22": 0,
      "2026-11-23": 0,
      "2026-11-24": 0,
      "2026-11-25": 0,
      "2026-11-26": 0,
      "2026-11-27": 0,
-     "2026-11-28": 0
+     "2026-11-28": 0,
+     "2026-11-29": 0
     },
     "applications_7d": 0,
     "status": "applied, awaiting offers",
@@ -1376,13 +1376,13 @@
     "owner": "Fucker",
     "applications_today": 0,
     "applications_by_day": {
-     "2026-11-22": 0,
      "2026-11-23": 0,
      "2026-11-24": 0,
      "2026-11-25": 0,
      "2026-11-26": 0,
      "2026-11-27": 0,
-     "2026-11-28": 0
+     "2026-11-28": 0,
+     "2026-11-29": 0
     },
     "applications_7d": 0,
     "status": "status not tracked yet",
