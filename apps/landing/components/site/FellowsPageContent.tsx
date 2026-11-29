@@ -145,6 +145,9 @@ export default function FellowsPageContent({ locale }: { locale: 'en' | 'ja' }) 
 
           {en && (
             <div className="mx-auto mt-20 max-w-6xl border-t border-bone px-5 pt-14">
+              <p className="mb-6 font-mono-ui text-[11px] uppercase tracking-[0.18em] text-mist">
+                Last updated <time dateTime="2026-11-30">November 30, 2026</time>.
+              </p>
               <h2 className="font-display text-[32px] leading-tight text-ink sm:text-[40px]">
                 Questions about Fellow SAOs
               </h2>
