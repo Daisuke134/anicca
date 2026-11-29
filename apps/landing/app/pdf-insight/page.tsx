@@ -81,6 +81,15 @@ const faqLd = {
   })),
 };
 
+const webPageLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: TITLE,
+  description: DESCRIPTION,
+  url: 'https://aniccaai.com/pdf-insight',
+  dateModified: '2026-11-29',
+};
+
 const h2 = 'mb-8 text-2xl font-semibold text-[hsl(var(--text-primary))]';
 
 export default function PdfInsightLanding() {
@@ -88,6 +97,7 @@ export default function PdfInsightLanding() {
     <main className="min-h-screen bg-[hsl(var(--background))]">
       <JsonLd data={softwareLd} />
       <JsonLd data={faqLd} />
+      <JsonLd data={webPageLd} />
       <SplitHero
         eyebrow="Web app · PDF summarizer · by Anicca"
         headline={
@@ -214,6 +224,9 @@ export default function PdfInsightLanding() {
             <a href={APP_URL} className="underline hover:text-[hsl(var(--text-primary))]">
               clear-pdf-converter.com
             </a>
+          </p>
+          <p>
+            Last updated <time dateTime="2026-11-29">November 29, 2026</time>.
           </p>
           <p>© 2026 Anicca. All rights reserved.</p>
         </div>
