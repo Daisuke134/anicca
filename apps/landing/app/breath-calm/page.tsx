@@ -36,6 +36,13 @@ const FAQS = [
 const breathCalmLd = [
   {
     '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'BreathCalm - Reset Anxiety in 6 Minutes',
+    url: 'https://aniccaai.com/breath-calm',
+    dateModified: '2026-11-29',
+  },
+  {
+    '@context': 'https://schema.org',
     '@type': 'FAQPage',
     mainEntity: FAQS.map((f) => ({
       '@type': 'Question',
@@ -134,6 +141,10 @@ export default function BreathCalmLanding() {
           </div>
         </Reveal>
       </Section>
+
+      <p className="px-4 pb-4 text-sm text-[hsl(var(--text-secondary))]">
+        Last updated <time dateTime="2026-11-29">November 29, 2026</time>.
+      </p>
 
       <footer className="border-t border-[hsl(var(--border))] px-4 py-8 text-sm text-[hsl(var(--text-secondary))]">
         <div className="mx-auto max-w-[1400px] space-y-2">
