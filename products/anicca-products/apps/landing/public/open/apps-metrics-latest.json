@@ -1,0 +1,264 @@
+{
+  "measured_at": "2026-11-10T14:00:11Z",
+  "sources": {
+    "asc": "App Store Connect API analytics reports (ONGOING requests; DAILY instances deduped by latest processingDate per data date); refreshed by hidden_files/tools/apps-metrics/fetch_apps_metrics.py",
+    "revenuecat": "RevenueCat MCP get-overview-metrics + get-revenue-metric, 2026-11-10 evening JST; currency USD",
+    "asc_last7d": "Copied from published data.json app_store_analytics (period 2026-11-03..2026-11-09). 28d ASC figures remain the 2026-11-07 snapshot."
+  },
+  "periods": {
+    "asc_last7d": "2026-11-03..2026-11-09 (first-time downloads; discovery through that window; processing_date 2026-11-10)",
+    "asc_last28d": "2026-10-10..2026-11-06 (impressions through 2026-11-05)",
+    "revenuecat": "overview trailing 28d as of 2026-11-07; daily new customers 2026-10-29..2026-11-07 UTC cohorts"
+  },
+  "apps": [
+    {
+      "app": "Daily Affirmations - Anicca",
+      "app_id": "6755129214",
+      "impressions": 942,
+      "product_page_views": 83,
+      "units": 15,
+      "conversion_rate": 0.0159,
+      "conversion_pageviews_to_units": 0.1807,
+      "territories": {
+        "JP": 7,
+        "US": 4,
+        "IN": 2,
+        "KR": 1,
+        "CO": 1
+      },
+      "sources": {
+        "App Store search": 9,
+        "App referrer": 6
+      },
+      "asc_last7d": {
+        "impressions": 201,
+        "product_page_views": 13,
+        "units": 1,
+        "conversion_rate": 0.005
+      },
+      "asc_subscription_state_latest": {
+        "date": "2026-11-05",
+        "full_price": 4,
+        "preserved_price": 1,
+        "active_paid_total": 5,
+        "voluntary_churn": 35,
+        "involuntary_churn": 2
+      },
+      "asc_subscription_events_rows_in_window": 0,
+      "revenuecat": {
+        "project_id": "projbb7b9d1b",
+        "project_name": "Anicca",
+        "scope": "project_total; do not attribute to this App Store app alone",
+        "new_customers_28d": 188,
+        "active_users_28d": 208,
+        "active_subs": 5,
+        "active_trials": 0,
+        "mrr_usd": 20.0,
+        "revenue_28d_usd": 0,
+        "snapshot_at": "2026-11-10T14:00:11Z",
+        "source": "RevenueCat MCP get-overview-metrics + get-revenue-metric, 2026-11-10 evening JST"
+      },
+      "period": "ASC 28d remains 2026-10-10..2026-11-06 (measured 2026-11-07T11:20:33Z) / ASC 7d 2026-11-03..2026-11-09 (data.json 2026-11-10) / RC as of 2026-11-10 evening JST",
+      "measured_at": "2026-11-10T14:00:11Z",
+      "new_customers": 188,
+      "active_subs": 5,
+      "mrr": 20.0,
+      "revenue": 0,
+      "revenuecat_note": "RevenueCat project 'Anicca' (projbb7b9d1b) total. Earlier notes said this project can include other apps; do not attribute project totals to the Anicca App Store app alone.",
+      "revenuecat_snapshot_at": "2026-11-10T14:00:11Z"
+    },
+    {
+      "app": "Honne",
+      "app_id": "6759667221",
+      "impressions": 2925,
+      "product_page_views": 111,
+      "units": 16,
+      "conversion_rate": 0.0055,
+      "conversion_pageviews_to_units": 0.1441,
+      "territories": {
+        "JP": 15,
+        "DE": 1
+      },
+      "sources": {
+        "App Store search": 6,
+        "App Store browse": 5,
+        "Web referrer": 4,
+        "App referrer": 1
+      },
+      "asc_last7d": {
+        "impressions": 139,
+        "product_page_views": 1,
+        "units": null,
+        "conversion_rate": null
+      },
+      "asc_subscription_state_latest": {
+        "date": "2026-11-05",
+        "full_price": 2,
+        "active_paid_total": 2,
+        "voluntary_churn": 4
+      },
+      "asc_subscription_events_rows_in_window": 0,
+      "revenuecat": {
+        "project_id": "projcfa60dd8",
+        "project_name": "Honne",
+        "scope": "project_total for the separate Honne RevenueCat project (not a copy of the Anicca project)",
+        "new_customers_28d": 20,
+        "active_users_28d": 21,
+        "active_subs": 2,
+        "active_trials": 0,
+        "mrr_usd": 4.0,
+        "revenue_28d_usd": 0,
+        "snapshot_at": "2026-11-10T14:00:11Z",
+        "source": "RevenueCat MCP get-overview-metrics + get-revenue-metric, 2026-11-10 evening JST"
+      },
+      "period": "ASC 28d remains 2026-10-10..2026-11-06 (measured 2026-11-07T11:20:33Z) / ASC 7d 2026-11-03..2026-11-09 (data.json 2026-11-10) / RC as of 2026-11-10 evening JST",
+      "measured_at": "2026-11-10T14:00:11Z",
+      "new_customers": 20,
+      "active_subs": 2,
+      "mrr": 4.0,
+      "revenue": 0,
+      "revenuecat_note": "Corrected 2026-11-10: this row previously copied Anicca project totals. Tonight a separate RevenueCat project 'Honne' (projcfa60dd8) was measured: MRR $4, active subs 2, trials 0, new customers 20, revenue 28d $0.",
+      "revenuecat_snapshot_at": "2026-11-10T14:00:11Z"
+    },
+    {
+      "app": "Dhamma Quotes",
+      "app_id": "6757726663",
+      "impressions": 933,
+      "product_page_views": 59,
+      "units": 17,
+      "conversion_rate": 0.0182,
+      "conversion_pageviews_to_units": 0.2881,
+      "territories": {
+        "US": 10,
+        "ID": 3,
+        "CA": 1,
+        "NG": 1,
+        "FR": 1,
+        "IE": 1
+      },
+      "sources": {
+        "App Store search": 12,
+        "App Store browse": 2,
+        "App referrer": 2,
+        "Web referrer": 1
+      },
+      "asc_last7d": {
+        "impressions": 158,
+        "product_page_views": 6,
+        "units": 5,
+        "conversion_rate": 0.0316
+      },
+      "asc_subscription_state_latest": null,
+      "asc_subscription_events_rows_in_window": 0,
+      "revenuecat": {
+        "project_id": "proj86624956",
+        "project_name": "dhamma",
+        "new_customers_28d": 18,
+        "active_subs": 0,
+        "active_trials": 0,
+        "mrr_usd": 0,
+        "revenue_28d_usd": 0,
+        "snapshot_at": "2026-11-10T14:00:11Z",
+        "source": "RevenueCat MCP get-overview-metrics, 2026-11-10 evening JST; active_users_28d not re-measured tonight and was removed"
+      },
+      "period": "ASC 28d remains 2026-10-10..2026-11-06 (measured 2026-11-07T11:20:33Z) / ASC 7d 2026-11-03..2026-11-09 (data.json 2026-11-10) / RC as of 2026-11-10 evening JST",
+      "measured_at": "2026-11-10T14:00:11Z",
+      "new_customers": 18,
+      "active_subs": 0,
+      "mrr": 0,
+      "revenue": 0,
+      "revenuecat_note": "RevenueCat project 'dhamma' (Daily Dhamma). New customers 18 tonight; MRR $0, subs 0, trials 0, revenue 28d $0.",
+      "revenuecat_snapshot_at": "2026-11-10T14:00:11Z"
+    },
+    {
+      "app": "For Better Sleep - Sleep Reset",
+      "app_id": "6762143790",
+      "impressions": 305,
+      "product_page_views": 10,
+      "units": 4,
+      "conversion_rate": 0.0131,
+      "conversion_pageviews_to_units": 0.4,
+      "territories": {
+        "US": 3,
+        "CZ": 1
+      },
+      "sources": {
+        "App Store search": 3,
+        "App Store browse": 1
+      },
+      "asc_last7d": {
+        "impressions": 77,
+        "product_page_views": null,
+        "units": null,
+        "conversion_rate": null
+      },
+      "asc_subscription_state_latest": {
+        "date": "2026-11-05",
+        "active_paid_total": 0,
+        "voluntary_churn": 1
+      },
+      "asc_subscription_events_rows_in_window": 0,
+      "revenuecat": null,
+      "period": "ASC 28d remains 2026-10-10..2026-11-06 (measured 2026-11-07T11:20:33Z) / ASC 7d 2026-11-03..2026-11-09 (data.json 2026-11-10) / RC as of 2026-11-10 evening JST",
+      "measured_at": "2026-11-10T14:00:11Z",
+      "new_customers": null,
+      "active_subs": null,
+      "mrr": null,
+      "revenue": null,
+      "revenuecat_note": "Downloads for 2026-11-03..2026-11-09 unavailable in tonight's App Store Connect snapshot. RevenueCat still not attributed: mapping to a sleep project is not established, so no RC values are shown.",
+      "revenuecat_snapshot_at": "2026-11-07T10:40:00Z"
+    },
+    {
+      "app": "Thankful - Gratitude Journal",
+      "app_id": "6759514159",
+      "impressions": 324,
+      "product_page_views": 30,
+      "units": 2,
+      "conversion_rate": 0.0062,
+      "conversion_pageviews_to_units": 0.0667,
+      "territories": {
+        "JP": 1,
+        "US": 1
+      },
+      "sources": {
+        "App Store search": 2
+      },
+      "asc_last7d": {
+        "impressions": 92,
+        "product_page_views": 10,
+        "units": 1,
+        "conversion_rate": 0.0109
+      },
+      "asc_subscription_state_latest": null,
+      "asc_subscription_events_rows_in_window": 0,
+      "revenuecat": {
+        "project_id": "proj7aaf9429",
+        "project_name": "thankful",
+        "new_customers_28d": 12,
+        "active_subs": 0,
+        "active_trials": 0,
+        "mrr_usd": 0,
+        "revenue_28d_usd": 0,
+        "snapshot_at": "2026-11-10T14:00:11Z",
+        "source": "RevenueCat MCP get-overview-metrics, 2026-11-10 evening JST; active_users_28d not re-measured tonight and was removed"
+      },
+      "period": "ASC 28d remains 2026-10-10..2026-11-06 (measured 2026-11-07T11:20:33Z) / ASC 7d 2026-11-03..2026-11-09 (data.json 2026-11-10) / RC as of 2026-11-10 evening JST",
+      "measured_at": "2026-11-10T14:00:11Z",
+      "new_customers": 12,
+      "active_subs": 0,
+      "mrr": 0,
+      "revenue": 0,
+      "revenuecat_note": "RevenueCat project 'thankful'. New customers 12 tonight; MRR $0, subs 0, trials 0, revenue 28d $0.",
+      "revenuecat_snapshot_at": "2026-11-10T14:00:11Z"
+    }
+  ],
+  "revenuecat_snapshot": {
+    "snapshot_at": "2026-11-10T14:00:11Z",
+    "status": "verified_snapshot",
+    "fetch_route": "RevenueCat MCP get-overview-metrics and get-revenue-metric from this bot, 2026-11-10 evening JST"
+  },
+  "asc_measured_at": "2026-11-07T11:20:33Z",
+  "asc_last7d_source": "data.json app_store_analytics already published 2026-11-10 22:37 JST; period 2026-11-03..2026-11-09 (processing_date 2026-11-10). units are first-time downloads only, not auto-updates.",
+  "asc_last28d_source": "unchanged App Store Connect 28d window from the 2026-11-07T11:20:33Z snapshot; 28d impressions/units were not re-fetched tonight",
+  "asc_last7d_measured_at": "2026-11-10T13:19:39.551Z"
+}

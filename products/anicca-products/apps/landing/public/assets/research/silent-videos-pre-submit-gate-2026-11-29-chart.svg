@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="420" viewBox="0 0 880 420" font-family="sans-serif">
+<rect width="880" height="420" fill="#ffffff"/>
+<text x="40" y="36" font-size="20" font-weight="bold" fill="#111">Mean volume (dB) measured by the gate, 2026-11-29 run, n=4 test files</text>
+<line x1="80" y1="340" x2="840" y2="340" stroke="#333"/>
+<line x1="80" y1="80" x2="80" y2="340" stroke="#333"/>
+<text x="10" y="90" font-size="13" fill="#555">0 dB</text>
+<text x="10" y="215" font-size="13" fill="#555">-45</text>
+<text x="10" y="335" font-size="13" fill="#555">-91 (threshold)</text>
+<line x1="80" y1="330" x2="840" y2="330" stroke="#d33" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="160" y="52" width="110" height="278" fill="#2a7"/>
+<text x="150" y="365" font-size="14" fill="#111">tone.mp4</text>
+<text x="165" y="45" font-size="15" font-weight="bold" fill="#111">-27.1 PASS</text>
+<rect x="360" y="330" width="110" height="4" fill="#d33"/>
+<text x="345" y="365" font-size="14" fill="#111">silent.mp4</text>
+<text x="350" y="320" font-size="15" font-weight="bold" fill="#d33">-91.0 FAIL</text>
+<rect x="560" y="330" width="110" height="4" fill="#d33"/>
+<text x="535" y="365" font-size="14" fill="#111">noaudio.mp4</text>
+<text x="540" y="320" font-size="15" font-weight="bold" fill="#d33">no stream FAIL</text>
+<rect x="740" y="52" width="60" height="278" fill="#f90"/>
+<text x="700" y="365" font-size="14" fill="#111">tone+thin manifest</text>
+<text x="690" y="45" font-size="15" font-weight="bold" fill="#111">audio PASS, gate FAIL</text>
+</svg>

@@ -1,0 +1,100 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Anicca Landing Page Design System — taste-skill (off-white/off-black, brand gold preserved §11.C) */
+:root {
+  /* surfaces: neutral off-white (warm-cream 禁止族回避 §4.2), 非 pure #fff §9.A */
+  --background: 0 0% 98%;            /* #fafafa */
+  --background-alt: 240 5% 96%;     /* #f4f4f5 */
+  --foreground: 240 6% 10%;         /* #18181b off-black, 非 #000 §9.A */
+
+  /* text */
+  --text-primary: 240 6% 10%;       /* #18181b */
+  --text-secondary: 240 4% 34%;     /* #52525b WCAG AA */
+
+  /* brand accent (保持 §11.C, sat 59% < 80% §4.2) */
+  --gold: 43 59% 52%;               /* #c9a23f */
+
+  /* radius tokens (§4.4 shape lock: pill / 14 / 12) */
+  --radius-pill: 9999px;
+  --radius-card: 14px;
+  --radius-input: 12px;
+
+  /* shadcn semantic tokens (accent は neutral hover surface のまま維持。gold は --gold/--ring) */
+  --muted: 240 5% 96%;
+  --muted-foreground: 240 4% 34%;
+  --card: 0 0% 98%;
+  --card-foreground: 240 6% 10%;
+  --popover: 0 0% 98%;
+  --popover-foreground: 240 6% 10%;
+  --primary: 240 6% 10%;
+  --primary-foreground: 0 0% 98%;
+  --secondary: 240 5% 96%;
+  --secondary-foreground: 240 6% 10%;
+  --accent: 240 5% 96%;
+  --accent-foreground: 240 6% 10%;
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 240 6% 90%;
+  --input: 240 6% 90%;
+  --ring: 43 59% 52%;               /* gold focus ring */
+}
+
+/* §6.C / §8 dark mode (mandatory). 非 pure #000 §9.A, brand fidelity 維持 §8.B */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: 240 6% 5%;         /* #0b0b0c off-black */
+    --background-alt: 240 5% 9%;     /* #161617 */
+    --foreground: 240 5% 96%;        /* #f4f4f5 off-white */
+    --text-primary: 240 5% 96%;
+    --text-secondary: 240 5% 65%;    /* #a1a1aa */
+    --gold: 43 56% 55%;              /* #cdaa4a dark hierarchy parity §8.B */
+    --muted: 240 5% 9%;
+    --muted-foreground: 240 5% 65%;
+    --card: 240 6% 7%;
+    --card-foreground: 240 5% 96%;
+    --popover: 240 6% 7%;
+    --popover-foreground: 240 5% 96%;
+    --primary: 240 5% 96%;
+    --primary-foreground: 240 6% 5%;
+    --secondary: 240 5% 9%;
+    --secondary-foreground: 240 5% 96%;
+    --accent: 240 5% 12%;
+    --accent-foreground: 240 5% 96%;
+    --border: 240 5% 18%;
+    --input: 240 5% 18%;
+    --ring: 43 56% 55%;
+  }
+}
+
+@layer base {
+  html, body {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background: hsl(var(--background));
+    color: hsl(var(--foreground));
+  }
+
+  /* Text utilities */
+  h1, h2, h3, h4, h5, h6 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+lite-youtube.youtube-short {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  margin-inline: auto;
+}
+
+lite-youtube.youtube-short::after {
+  padding-bottom: 177.7778%;
+}
+

@@ -1,0 +1,30 @@
+{
+  "language": "ja",
+  "target": "@selawmqt",
+  "provider": "Postiz",
+  "post_id": "cmvjofwki18joot0ye8ugzfyl",
+  "state": "PUBLISHED",
+  "release_url": "https://twitter.com/selawmqt/status/2113286777054360059",
+  "content": "AI僧侶にも、研究者がいていい。\n\n「The Art of AI Monks」公開。誰が作り、何を語り、何を売るのか。出典・公開フォロワー数・未確認事項を検索できる無料データベースです。Yang Munから調査を広げます。\n\nhttps://aniccaai.com/ai-monk-database?utm_source=x&utm_medium=social&utm_campaign=ai_monk_index_launch_ja",
+  "observed_at": "2026-10-22T15:11:02.693619+00:00",
+  "verification": "Official Postiz readback; independent X timeline not asserted",
+  "analytics": {
+    "views": null,
+    "clicks": null,
+    "orders": null,
+    "revenue": null
+  },
+  "content_is_original_requested_copy": true,
+  "link_delivery": {
+    "original_post_destination_preserved": false,
+    "state": "delivered_by_native_reply",
+    "reply_url": "https://x.com/selawmqt/status/2113583436426625030",
+    "native_reply_id": "2113583436426625030",
+    "parent_id": "2113286777054360059",
+    "destination": "https://aniccaai.com/ai-monk-database?utm_source=x&utm_medium=social&utm_campaign=ai_monk_index_launch_ja",
+    "destination_preserved": true,
+    "native_writes": 1,
+    "resends": 0,
+    "observed_at": "2026-10-23T10:49:00.746649+00:00"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "manuscript_sha256": "bfcaeadc0857e5525bb71e88fd3ed367e2ac1c86889d7390f8959b981979b089",
+  "chapters": 10,
+  "pdf_pages": 60,
+  "epub_spine_items": 17,
+  "citation_link_pairs_checked": 95,
+  "files": [
+    {
+      "path": "apps/landing/private/ebooks/the-art-of-ai-monks-ja.pdf",
+      "bytes": 2863892,
+      "sha256": "ca18a14acea235d2c952bb9b650664dd1d39ecc2178ce79bdefe31f3c9415c01"
+    },
+    {
+      "path": "apps/landing/private/ebooks/the-art-of-ai-monks-ja.epub",
+      "bytes": 2970044,
+      "sha256": "b78c4196a097f5b7bfa059a692fdff3553d4f523fb18ad328c976c90a776fa51"
+    },
+    {
+      "path": "apps/landing/private/ebooks/the-art-of-ai-monks-ja.html",
+      "bytes": 108660,
+      "sha256": "1c04f4ab88d76c64f11f23b189bd0b727d795e852ddf367834f3d5b66d2a502e"
+    }
+  ],
+  "validation": "PDF metadata/text; EPUB title/language/identifier/cover/resources/spine; selected PDF pages visually checked",
+  "schema_version": "anicca.the-art-of-ai-monks.ja-format-evidence.v1",
+  "language": "ja",
+  "character_count": 37208,
+  "worksheets": 4,
+  "reference_definitions": 32,
+  "source_manifest_sha256": "71e502d2931a13c6e1fc06ff77e43a652e171b31c10f6081118c627557def810",
+  "publication_status": "artifacts_only_not_a_publication_or_sales_receipt",
+  "scope_revision_evidence": "docs/evidence/ai-monk-book-avatar-scope-20261023.json",
+  "visual_validation": {
+    "pages": [
+      1,
+      2,
+      10,
+      28,
+      44
+    ],
+    "status": "PASS",
+    "observations": "表紙・書名・対象定義・比較表・制作手順を目視。文字欠け・切れ・重なりなし。全ページの再校正とは扱わない。"
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "source": "CheckSubscriptionUsage",
+  "measured_at": "2026-11-10T22:57:55+09:00",
+  "timezone": "Asia/Tokyo",
+  "plan": "Ultra",
+  "weekly_usage_percent": 21.9,
+  "remaining_percent": 78.1,
+  "reset_at": "2026-11-12T20:30:00-08:00",
+  "week_window_start_at": "2026-11-05T20:30:00-08:00",
+  "additional_usage_credits": {
+    "present": true,
+    "remaining_amount_exposed": false,
+    "note": "Additional usage credits exist; remaining amount is not exposed by CheckSubscriptionUsage."
+  },
+  "freshness": {
+    "kind": "measured_snapshot",
+    "page_json_reload_minutes": 15,
+    "live_token_stream": "not monitored",
+    "note": "Not realtime. One measured snapshot from CheckSubscriptionUsage on 2026-11-10 22:57 JST. Values stay here until a newer usage-snapshot is published."
+  },
+  "token_detail_adapters": {
+    "admin_api": {
+      "docs": "https://cursor.com/docs/account/teams/admin-api",
+      "cadence": "hourly when eligible",
+      "eligibility": "Teams Admin API may expose exact token details with a supported Teams admin access",
+      "status": "UNAVAILABLE_NO_CREDENTIAL_IN_PUBLIC_PATH",
+      "public_tokens": "UNAVAILABLE"
+    },
+    "otel_export": {
+      "docs": "https://cursor.com/docs/enterprise/opentelemetry-export.md",
+      "eligibility": "Enterprise-only per-bot/per-turn export via conversation.id",
+      "status": "UNAVAILABLE_NOT_ENTERPRISE_PATH",
+      "public_tokens": "UNAVAILABLE"
+    }
+  },
+  "practice_sources": [
+    {
+      "name": "Michael Fenech",
+      "url": "https://x.com/Michael_Fenech_/status/2117324613000818878",
+      "claim": "One website test ~213K computer-use vs ~51K browser script (~76% on that test). External claim, not our result."
+    },
+    {
+      "name": "Solomon Rojie",
+      "url": "https://x.com/Solomonrojie/status/2112651652566020582",
+      "claim": "Self-reported 100,000 to 12,500 tokens per task via short-context files/code. Underlying log not obtained."
+    },
+    {
+      "name": "Marko",
+      "url": "https://x.com/Marko_Poly/status/2117536532189807014",
+      "claim": "One export reported ~75% tokens re-reading own chat; Marko warns it is one user export."
+    },
+    {
+      "name": "Kevin Logan",
+      "url": "https://x.com/Kevin_Logan/status/2115077015569048015",
+      "claim": "Script This Routine candidate. NOT imported or adopted by this team."
+    },
+    {
+      "name": "Brian Roemmele",
+      "url": "https://x.com/BrianRoemmele/status/2112249592133935133",
+      "claim": "External method: identify same context, reread, and no-change reporting in an actual trace, then verify with matched usage. Raw trace is not claimed here."
+    },
+    {
+      "name": "_ketsana",
+      "url": "https://x.com/_ketsana/status/2112729353926619607",
+      "claim": "External method: orchestrator offloads work to scripts/CLI plus webhook. Unobservable external CLI usage is not claimed as ours."
+    },
+    {
+      "name": "samijuhanii",
+      "url": "https://x.com/samijuhanii/status/2117296412983791782",
+      "claim": "External method: move repeat tasks to a Python script while keeping the same results. Not our measured saving."
+    }
+  ],
+  "projection_scenarios": [],
+  "bots": [
+    {
+      "owner": "Grok Bot 参謀",
+      "percent": 42
+    },
+    {
+      "owner": "X Operator",
+      "percent": 14
+    },
+    {
+      "owner": "Fucker",
+      "percent": 8
+    },
+    {
+      "owner": "dr eggbot",
+      "percent": 6
+    },
+    {
+      "owner": "Codex",
+      "percent": 6
+    },
+    {
+      "owner": "Other bots",
+      "percent": 24
+    }
+  ],
+  "notes": [
+    "Shared plan: Ultra. Official reading 2026-11-10T22:57:55+09:00: weekly 21.9% used, 78.1% remain. Reset 2026-11-12 20:30 PT / 2026-11-13 13:30 JST. Grok Bot portion 18.4 percentage points of the shared weekly limit. Of the 21.9% used, the rest is other apps on the same plan. Not realtime.",
+    "Previous published public snapshot, not this row: 2026-11-06T09:24:00-08:00 weekly 64.7%, Grok Bot 61.1 percentage points, in the same stated weekly window. Arithmetic difference 21.9 - 64.7 = -42.8 points. Cause of the decline is not established. Not a savings claim.",
+    "Within Grok Bot usage this week (Nov 6 – Nov 10, UTC), shares of Grok Bot usage only: 参謀 42%, X Operator 14%, Fucker 8%, dr eggbot 6%, Codex 6%, Other bots 24%. These are shares, not tokens or dollars.",
+    "Savings UNKNOWN. No matched before/after basis. Not exact tokens or dollars. No raw savings percentage. Never claim 30% saved.",
+    "Remaining 78.1% is 100 minus the measured weekly 21.9. It is not a second official reading. Not realtime."
+  ],
+  "relay_migration": {
+    "status": "APPLIED",
+    "savings": "UNVERIFIED",
+    "note": "Stand-in Grok Bot profiles for Codex/Muse/Dots are legacy contacts only: no group-chat relays, no polling loops, no duplicate pretend-relay work. Direct work uses each owner machine/Slack/Reason path. Migration status: APPLIED. Token/usage savings from this change: UNVERIFIED (not counted as savings; not routine-reduction evidence)."
+  },
+  "unit": "percent of the shared weekly plan limit",
+  "period": "weekly window through reset 2026-11-12 20:30 PT (Friday Nov 13 13:30 JST)",
+  "reduction_effect": "savings UNKNOWN",
+  "countermeasure": "As of 2026-11-06 09:30-09:33 PT: 45 regular enabled (4 paused); finished one-offs outside count. GUARDS ACTIVE that window. Savings UNKNOWN. Not re-verified on 2026-11-10.",
+  "bot_shares_omitted": "",
+  "prior_official_weekly_readings": [
+    {
+      "weekly_usage_percent": 54,
+      "observed_at": "2026-11-06T07:05:00-08:00",
+      "label": "earlier official weekly reading the same morning; not this row"
+    },
+    {
+      "weekly_usage_percent": 56.4,
+      "observed_at": "2026-11-06T07:54:00-08:00",
+      "label": "earlier official weekly reading the same morning; not this row"
+    },
+    {
+      "weekly_usage_percent": 56.8,
+      "grok_bot_share_percent": 55.1,
+      "observed_at": "2026-11-06T08:00:00-08:00",
+      "label": "earlier official row; not this Now reading"
+    },
+    {
+      "weekly_usage_percent": 57.5,
+      "observed_at": "2026-11-06T08:16:00-08:00",
+      "label": "previous official row; not this Now reading"
+    },
+    {
+      "weekly_usage_percent": 64.7,
+      "grok_bot_share_percent": 61.1,
+      "observed_at": "2026-11-06T09:24:00-08:00",
+      "label": "previous published public snapshot; same stated weekly window; not this row"
+    }
+  ],
+  "percentage_point_change": {
+    "from_percent": 64.7,
+    "to_percent": 21.9,
+    "from_measured_at": "2026-11-06T09:24:00-08:00",
+    "to_measured_at": "2026-11-10T22:57:55+09:00",
+    "arithmetic_difference_percentage_points": -42.8,
+    "formula": "21.9 - 64.7",
+    "meaning": "arithmetic difference of two official weekly readings in the same stated weekly window; cause of the decline is not established; not tokens or dollars; not a savings claim",
+    "outcome_floor": "absent",
+    "saving_claim": "not allowed",
+    "savings": "UNKNOWN"
+  },
+  "grok_bot_share_percent": 18.4,
+  "evidence": [
+    {
+      "observed_at": "2026-11-06T09:24:00-08:00",
+      "weekly_usage_percent": 64.7,
+      "remaining_percent": 35.3,
+      "grok_bot_share_percent": 61.1,
+      "reset_at": "2026-11-12T20:30:00-08:00",
+      "note": "Not realtime."
+    },
+    {
+      "observed_at": "2026-11-06T09:30:00-08:00",
+      "enabled": 45,
+      "paused": 4,
+      "finished_one_offs": "outside count",
+      "savings": "UNKNOWN",
+      "statuses": [
+        "Reason team coordinator hourly broad transcript scan paused",
+        "X distribution 15min duplicate paused; X Operator remains publisher/live url verification",
+        "hourly no-change status paused; real outcomes still delivered",
+        "LINE 4h known no-tab errors paused pending known owner direct API request request_id3adfa6bb-e297-4a52-af5f-89dae4753227"
+      ]
+    }
+  ]
+}

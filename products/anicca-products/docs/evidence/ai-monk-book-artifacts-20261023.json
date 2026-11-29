@@ -1,0 +1,21 @@
+{
+  "manuscript_sha256": "0e040dba9f84943b5b368eb89b38e89e9ee7e065259f1a79cf051fcfe9979f39",
+  "chapters": 10,
+  "pdf_pages": 71,
+  "epub_spine_items": 17,
+  "citation_link_pairs_checked": 145,
+  "files": [
+    {
+      "path": "apps/landing/private/ebooks/the-art-of-ai-monks-en.pdf",
+      "bytes": 2754859,
+      "sha256": "164fd6fa3c4797a8f3ae88e64fc02a5e4d72200e79dcd66aaeca02cb85e65290"
+    },
+    {
+      "path": "apps/landing/private/ebooks/the-art-of-ai-monks-en.epub",
+      "bytes": 2668459,
+      "sha256": "41a7486c337ea62e9b657bb1b699f90c4798da38a74a97303c8389521766e967"
+    }
+  ],
+  "validation": "PDF metadata; EPUB mimetype/container/manifest/spine; visual review follows",
+  "word_count": 14116
+}

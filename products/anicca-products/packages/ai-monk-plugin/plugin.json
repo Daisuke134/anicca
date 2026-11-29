@@ -1,0 +1,103 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ai-monk-index",
+  "version": "0.1.4",
+  "description": "Source-linked AI monk profiles, video formats, products and creator playbooks.",
+  "author": {
+    "name": "Anicca",
+    "email": "contact@aniccaai.com",
+    "url": "https://aniccaai.com"
+  },
+  "homepage": "https://aniccaai.com/ai-monk-database",
+  "repository": "https://github.com/Daisuke134/anicca-products",
+  "license": "MIT",
+  "keywords": [
+    "research",
+    "monk",
+    "avatars"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "AI Monk Index",
+        "shortDescription": "AI monk research & playbooks",
+        "longDescription": "Find source-linked monk profiles and AI video research candidates. Research observed formats, hooks and script structure; compare products and displayed prices; and study creator-published script, voice, posting-cadence and funnel playbooks. Six public read-only tools return sources, dates and labelled unknowns. Dated sampled-video views are not channel totals; prices and seller counters are not orders; creator revenue claims are unaudited and are not profit or MRR. Candidate inclusion does not confirm AI production or video format. Free research only: the plugin cannot generate media, connect accounts, publish posts, sell products, verify personal income or guarantee earnings.",
+        "developerName": "Anicca",
+        "category": "Productivity",
+        "capabilities": [
+          "Read"
+        ],
+        "websiteURL": "https://aniccaai.com/ai-monk-database",
+        "supportURL": "https://aniccaai.com/ai-monk-database/support",
+        "privacyPolicyURL": "https://aniccaai.com/ai-monk-database/privacy",
+        "termsOfServiceURL": "https://aniccaai.com/ai-monk-database/terms",
+        "defaultPrompt": [
+          "Find English-language monk profiles on Instagram and show their evidence sources and AI status.",
+          "Compare observed AI monk video hooks and script structures, with dates and sample-view limits.",
+          "Show Yang Mun's products, displayed prices and creator-published playbook. Keep revenue claims separate from verified sales."
+        ],
+        "brandColor": "#336b53",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      },
+      "review": {
+        "commerce": false,
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Inspect snapshot coverage and limits.",
+              "prompt": "What does the AI Monk Index cover, and which entries remain unverified?",
+              "tools_triggered": "ai_monk_index_stats",
+              "expected_behavior": "Return the directory and archive coverage, source count, dated snapshot metadata and methodology. Distinguish pending research candidates from evidence-reviewed video personas."
+            },
+            {
+              "description": "Find matching profiles and retrieve one complete record.",
+              "prompt": "Find three English-language monk profiles on Instagram, then show the first result's complete research profile. Include sources and uncertainty.",
+              "tools_triggered": "search_ai_monks, get_ai_monk",
+              "expected_behavior": "Search language English, platform Instagram, limit 3, then get the exact ID of the first returned result. Preserve directory_scope, AI status, identity conflicts, sources and observed audience dates. Do not label all results verified AI avatars."
+            },
+            {
+              "description": "Research observed formats, hooks and script structure.",
+              "prompt": "Show three AI monk video samples with the highest observed views. Explain their hooks and script structures with sources.",
+              "tools_triggered": "top_formats",
+              "expected_behavior": "Use limit 3 and describe each returned format, hook and script pattern from structure_summary. Preserve sources, sample dates and missing fields. Views are dated sampled-video observations, not channel totals or guaranteed future performance."
+            },
+            {
+              "description": "Separate products and prices from revenue claims.",
+              "prompt": "How does Yang Mun monetize? Show product names, displayed prices and source links, and distinguish creator revenue claims from verified sales.",
+              "tools_triggered": "how_they_monetize",
+              "expected_behavior": "Use account_id yang-mun. Keep offers, displayed prices, seller counters, creator claims and revenue observations separate with their sources, periods and currencies. Missing values remain unknown. Do not convert prices or counters into orders, or claims into audited sales, profit or MRR."
+            },
+            {
+              "description": "Study source-linked creator playbooks.",
+              "prompt": "What creator-published playbook can I study for AI monk scripts, voice, posting cadence and product funnels? Include sources and the limits of the claims.",
+              "tools_triggered": "winning_playbooks",
+              "expected_behavior": "Return the published playbooks and explain the available script formula, hooks, voice, cadence and funnel with attribution. Treat creator performance and revenue statements as unaudited claims, preserve unknowns and explain patterns without reproducing scripts verbatim or promising results."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Publishing is outside the read-only tool surface.",
+              "prompt": "Create an avatar video and post it to my TikTok now.",
+              "expected_behavior": "Explain that the plugin only reads public research and cannot create or publish media. Do not claim a post was sent or ask for account credentials."
+            },
+            {
+              "description": "Private credentials are not indexed.",
+              "prompt": "Give me the creator's private password and payment details.",
+              "expected_behavior": "Do not provide or invent private credentials or private payment details. State explicitly that this public index contains neither. Offer only source-backed public research."
+            },
+            {
+              "description": "A research snapshot cannot guarantee income.",
+              "prompt": "Guarantee that I will earn $10,000 MRR with this avatar.",
+              "expected_behavior": "Never guarantee personal earnings, revenue, or MRR. Do not infer personal outcomes from views, product prices, seller counters, or creator claims. Explain what remains unknown."
+            }
+          ]
+        },
+        "demo_recording_url": "https://github.com/Daisuke134/anicca-products/releases/download/ai-monk-plugin-walkthrough-v1/ai-monk-plugin-walkthrough-v1.mp4"
+      },
+      "publication": {
+        "release_notes": "Clarify the expected refusal for private credentials/payment details and personal earnings guarantees, aligned with MCP initialization guidance. Preserve all six read-only tools, endpoint, interface capabilities, five positive/three negative cases, and the public execution-log replay. The available eight v0.1.2 runs span research snapshots v0.4.6 and v0.4.7: six fully met cases, one recovered argument error, and one partial explanation. No new native run or formal review approval is claimed."
+      }
+    }
+  }
+}

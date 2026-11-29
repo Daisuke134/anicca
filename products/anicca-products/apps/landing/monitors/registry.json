@@ -1,0 +1,4 @@
+{
+  "stripe_lm_url": "https://buy.stripe.com/cNifZhgcC3h44yYeMK2880X",
+  "note": "SSOT known-good Life Manager $29/mo Stripe link; the server-side payment path's canonical Payment Link MUST equal this; money-path monitor asserts the registry URL remains reachable."
+}

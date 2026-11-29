@@ -1,0 +1,292 @@
+[build]
+  base = "apps/landing"
+  publish = "out"
+  command = "npm ci && npm run build"
+  functions = "netlify/functions"
+
+[build.environment]
+  GIT_LFS_ENABLED = "false"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Factory jobs advance in short steps; image generation uses the supported -background suffix.
+[functions.monk-factory-tick]
+  schedule = "* * * * *"
+
+# The old Telegram-first landing is no longer the Cloud entry point. Keep old links
+# and their query/UTM parameters, but send every visitor to the canonical Web flow.
+# RapidAPI Apple RSS proxy (function also declares config.path; this rewrite is a fallback).
+[[redirects]]
+  from = "/apple-rss/*"
+  to = "/.netlify/functions/rapidapi-apple-rss/:splat"
+  status = 200
+  force = true
+
+# Markdown content negotiation for the homepage: forced rewrites route "/",
+# "/en" and "/ja" to the markdown-home function (the /apple-rss/* pattern
+# below). The function returns Markdown for `Accept: text/markdown` and the
+# static homepage HTML otherwise. Keep this block identical in the other
+# netlify.toml (GHA deploys run from apps/landing; Netlify's own git builds
+# read the repository-root config).
+[[redirects]]
+  from = "/"
+  to = "/.netlify/functions/markdown-home"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/en"
+  to = "/.netlify/functions/markdown-home"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/ja"
+  to = "/.netlify/functions/markdown-home"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/life-manager"
+  to = "/lm"
+  status = 301
+  force = true
+
+# Single gate (2026-11-07): Maritime = Life Manager Cloud, so the standalone
+# /maritime marketing page is retired. /lm is the only gate; its Start CTAs
+# hand off directly to the manager consent route.
+[[redirects]]
+  from = "/maritime"
+  to = "/lm"
+  status = 301
+  force = true
+
+# /lm gate (2026-11-29, t4411u): the pinned Life Manager marketing overlay
+# (life-manager@02325f7) still rewrites out/lm.html and out/lm/ja.html with CTAs to
+# the retired Railway app, so money-path smoke failed on every deploy and the
+# rollback restored the same stale page. `npm run build` keeps the Next-built gate
+# pages under out/gate/ (apps/landing/scripts/preserve-clean-lm.mjs), which the
+# overlay never owns; serve /lm and /lm/ja from there. Keep this block identical in
+# apps/landing/netlify.toml.
+[[redirects]]
+  from = "/lm"
+  to = "/gate/lm.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/lm/ja"
+  to = "/gate/lm-ja.html"
+  status = 200
+  force = true
+
+# The preserved copies are not public URLs of their own.
+[[headers]]
+  for = "/gate/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+# ===== Anicca SAO install endpoint (issue #48) =====
+# Lets visitors run `curl -fsSL https://aniccaai.com/install.sh | bash`
+# without anyone needing to remember the github raw URL.
+[[redirects]]
+  from = "/install.sh"
+  to = "https://raw.githubusercontent.com/Daisuke134/anicca/main/install.sh"
+  status = 200
+  force = true
+
+# Same for the SHARE.md (so 'aniccaai.com/SHARE.md' resolves to the cross-
+# harness install matrix without users browsing github).
+[[redirects]]
+  from = "/SHARE.md"
+  to = "https://raw.githubusercontent.com/Daisuke134/anicca/main/SHARE.md"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/income/apply"
+  to = "/.netlify/functions/income-apply"
+  status = 200
+
+[[redirects]]
+  from = "/api/income/webhook"
+  to = "/.netlify/functions/income-webhook"
+  status = 200
+
+[[redirects]]
+  from = "/api/income/list"
+  to = "/.netlify/functions/income-list"
+  status = 200
+
+# Cookieless first-party site counters (pageviews + funnel events)
+[[redirects]]
+  from = "/api/hit"
+  to = "/.netlify/functions/hit"
+  status = 200
+
+[[redirects]]
+  from = "/api/stats"
+  to = "/.netlify/functions/stats"
+  status = 200
+
+# Life Manager newsletter onboarding (/lm/newsletter). The page is a static export,
+# so the form and any future posting link use this stable alias instead of the raw
+# function path.
+[[redirects]]
+  from = "/api/newsletter"
+  to = "/.netlify/functions/lm-newsletter-signup"
+  status = 200
+  force = true
+
+# Short, shareable entry for posts and bios.
+[[redirects]]
+  from = "/newsletter"
+  to = "/lm/newsletter"
+  status = 301
+  force = true
+
+# Life Manager Cloud retired 2026-11-28. Do not proxy to life-call-production.up.railway.app.
+[[redirects]]
+  from = "/money-printer"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/api/panel/money-printer"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/api/panel/money-printer/*"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/api/*"
+  to = "https://anicca-proxy-production.up.railway.app/api/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/billing/manage"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/support"
+  to = "/support/en"
+  status = 301
+
+[[redirects]]
+  from = "/privacy"
+  to = "/privacy/en"
+  status = 301
+
+[[redirects]]
+  from = "/app"
+  to = "https://apps.apple.com/us/app/daily-affirmations-anicca/id6755129214?pt=93486075&ct=anicca-ios_ig_anicca-en_en&mt=8"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/challenge"
+  to = "https://apps.apple.com/app/id6755129214"
+  status = 302
+
+[[redirects]]
+  from = "/revenue"
+  to = "/revenue.html"
+  status = 200
+
+[[redirects]]
+  from = "/account"
+  to = "/.netlify/functions/account"
+  status = 200
+
+[[redirects]]
+  from = "/account/*"
+  to = "/.netlify/functions/account"
+  status = 200
+
+[[redirects]]
+  from = "/admin/bank"
+  to = "/.netlify/functions/admin-bank"
+  status = 200
+
+[[redirects]]
+  from = "/admin/bank/*"
+  to = "/.netlify/functions/admin-bank"
+  status = 200
+
+# /books → locale-aware split: ja → /achan, default → /monk
+[[redirects]]
+  from = "/books"
+  to = "/achan"
+  status = 302
+  conditions = {Language = ["ja"]}
+
+[[redirects]]
+  from = "/books"
+  to = "/monk"
+  status = 302
+
+[[redirects]]
+  from = "/anicca-mobile"
+  to = "/affirmation-app"
+  status = 301
+
+[[redirects]]
+  from = "/anicca-mobile/*"
+  to = "/affirmation-app/:splat"
+  status = 301
+
+# Language-prefixed links put the locale before the route (/ja/affirmation-app,
+# /en/affirmation-app) and returned 404: the affirmation pages live at
+# /affirmation-app and its canonical JA twin /affirmation-app/ja (see the
+# `alternates.canonical` in app/affirmation-app/ja/page.tsx). Permanent redirects
+# send those links to the real page; Netlify carries the query string across the
+# hop, so ?ct= / ?pt= / utm_* attribution survives.
+[[redirects]]
+  from = "/ja/affirmation-app"
+  to = "/affirmation-app/ja"
+  status = 308
+  force = true
+
+[[redirects]]
+  from = "/en/affirmation-app"
+  to = "/affirmation-app"
+  status = 308
+  force = true
+
+# /cemetery locale split: Japanese browsers → /cemetery/ja, everyone else
+# stays on the English /cemetery (same pattern as /books → /achan|/monk).
+# force=true so the ja rule overrides the static English page for ja UAs.
+[[redirects]]
+  from = "/cemetery"
+  to = "/cemetery/ja"
+  status = 302
+  force = true
+  conditions = {Language = ["ja"]}
+
+# /tomb → /cemetery (renamed 2026-05-17). Blog article + QR codes + Stripe
+# success pages still point at /tomb, so keep these 301s permanently.
+[[redirects]]
+  from = "/tomb"
+  to = "/cemetery"
+  status = 301
+
+[[redirects]]
+  from = "/tomb/*"
+  to = "/cemetery/:splat"
+  status = 301
+
+[[headers]]
+  for = "/money-printer"
+  [headers.values]
+    Origin-Agent-Cluster = "?1"
+    Permissions-Policy = "tools=(self)"
+    Cache-Control = "no-store"
+    X-Robots-Tag = "noindex"
