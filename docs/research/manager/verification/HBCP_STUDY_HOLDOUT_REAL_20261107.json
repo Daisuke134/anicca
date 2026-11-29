@@ -1,0 +1,63 @@
+{
+  "scope": "real HBCP RCT-arm smoking cessation RATE prediction; NOT a causal effect nor a model of individuals",
+  "source": "https://raw.githubusercontent.com/HumanBehaviourChangeProject/semantic-prediction/main/data/hbcp_gen.csv",
+  "sha256": "eec4ba6ffc51961fda1308f690a97a60111d93858fa67ca19ffd4392fd49679b",
+  "license": "CC0 public dataset; attribution and file-level rights recorded by original authors",
+  "n_studies": 405,
+  "n_trial_arms": 971,
+  "n_numeric_features": 93,
+  "n_paper_features": 82,
+  "study_holdout": "5-fold non-overlapping study groups, fixed deterministic greedy balance; training-only median impute/scale",
+  "folds": [
+    {
+      "fold": 0,
+      "n_train_studies": 324,
+      "n_test_studies": 81,
+      "n_test_arms": 195
+    },
+    {
+      "fold": 1,
+      "n_train_studies": 324,
+      "n_test_studies": 81,
+      "n_test_arms": 194
+    },
+    {
+      "fold": 2,
+      "n_train_studies": 324,
+      "n_test_studies": 81,
+      "n_test_arms": 194
+    },
+    {
+      "fold": 3,
+      "n_train_studies": 324,
+      "n_test_studies": 81,
+      "n_test_arms": 194
+    },
+    {
+      "fold": 4,
+      "n_train_studies": 324,
+      "n_test_studies": 81,
+      "n_test_arms": 194
+    }
+  ],
+  "train_mean": {
+    "n": 971,
+    "mae": 9.98677813675426,
+    "rmse": 13.392746174542356
+  },
+  "ridge_alpha30": {
+    "n": 971,
+    "mae": 9.924668001628204,
+    "rmse": 13.298148614232657
+  },
+  "mae_improvement": 0.062110135126056676,
+  "study_cluster_bootstrap_95ci_mae_improvement": [
+    -0.46087866722271015,
+    0.510891571449389
+  ],
+  "bootstrap_reps": 1000,
+  "new_llm_or_bfm_executed": false,
+  "individual_human_welfare_improved": false,
+  "reference": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12603517/",
+  "caveat": "Not the author's RuleNN or identical original data preparation, and 93 numeric columns do not equal the published 82 ontology features."
+}

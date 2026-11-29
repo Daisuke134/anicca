@@ -41,3 +41,7 @@ Qwen3-4B GGUFの実CPU推論結果を、人間二択の直接投票ではなく�
 5. 製品：ユーザーが自ら選ぶ目標・STOP/NO_ACTION・使用権利・実際の便益/害/費用の独立検証を満たす。
 
 **判定:** Learning/partial empirical execution YES. Production-ready universal BFM, human welfare effect, full original-paper reproduction NO. 次の講義はP10-1、既存BFM-01/INT-02の実装ゲートは未完了。
+
+## 【新規：HBCP第三領域の実測】
+
+[禁煙介入Arm予測の実データ検証](HBCP_STUDY_HOLDOUT_REAL_20261107_JA.md)。405研究・971介入群の研究Holdout×5で訓練平均MAE9.98678、Ridge MAE9.92467。研究単位bootstrapの差の95%区間[-.46088,.51089]はゼロを跨ぐ。NatureとMaMe-Reを含む三領域の実データ評価だが、同じBFM重みで三領域を解いたという主張ではない。本件は非臨床の研究用、原著RuleNN再現ではない。
