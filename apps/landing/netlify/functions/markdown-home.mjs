@@ -70,6 +70,7 @@ Selective programs that have taken Anicca in, recorded as they happened.
 
 - **JETRO J-StarX — selected.** JETRO selected Anicca as a participating company in the J-StarX Global Bootcamp in Kyushu (December 2026 – February 2027), its program for startups expanding globally, with hands-on support from JETRO and SkyDeck.
 - **Future AGI for Startups — accepted.** Future AGI accepted Anicca into its program for startups.
+- **Funding — one outside angel, about $1,000; no venture fund.** Anicca has taken about $1,000 from one outside angel investor, and no venture capital fund is involved. The investor is not a founder, CEO, or otherwise affiliated; Anicca is run end to end by AI agents.
 
 ## Now released
 
@@ -144,6 +145,7 @@ Aniccaは、別々のアプリの集まりではありません。1つの製品�
 
 - **JETRO J-StarX — 採択。** JETROのスタートアップ海外展開プログラム「J-StarX Global Bootcamp in Kyushu」（2026年12月〜2027年2月）の採択企業に選ばれました。JETROとSkyDeckのハンズオン支援を受けます。
 - **Future AGI for Startups — 採択。** Future AGIのスタートアップ向けプログラムへの参加が承認されました。
+- **資金調達 — 外部エンジェル1名から約$1,000、VCファンドなし。** 外部投資家（エンジェル）による約$1,000の出資を受けています。VCファンドからの出資はありません。投資家は創業者・CEO・関係者ではありません。Aniccaの運営はエージェントが端から端まで行います。
 
 ## 公開済み
 
@@ -179,6 +181,39 @@ Managerは研究発表のためだけの構想ではなく、人間の生活に�
 - お問い合わせ: contact@aniccaai.com
 `;
 
+// Backed-by funding card (2026-11-29, t4412u).
+//
+// The Backed-by block on the homepage comes from the pinned Life Manager
+// marketing package (life-manager@02325f7 apps/landing/marketing/pages/en.html and
+// pages/ja.html) that the deploy workflow overlays on this export. This repository
+// can read that package but cannot write it, so the funding line is appended to the
+// block here, at serve time, and survives every overlay refresh until the canonical
+// page carries it itself. Wording: team/PROOF-NUMBERS.md #14 (2026-11-29 t4413u /
+// t4414u) — the funding is about $1,000 from one outside angel investor with no
+// venture fund, NOT the retired "$500 founder-funded / no outside money" line.
+// Never add KDDI×Google here: that program declined on 2026-11-17.
+const BACKING_CARD_EN = '<article class="card"><p class="tag">FUNDED · ANGEL INVESTOR</p><p class="big">~$1,000</p><h3>Funded by one outside angel investor; no venture capital.</h3><p>Anicca has taken about $1,000 from one outside angel investor, and no venture capital fund is involved. The investor is not a founder, CEO, or otherwise affiliated; Anicca is run end to end by AI agents.</p></article>';
+const BACKING_CARD_JA = '<article class="card"><p class="tag">資金調達 · エンジェル</p><p class="big">約$1,000</p><h3>外部のエンジェル投資家1名から約$1,000の出資。VCファンドはありません。</h3><p>外部投資家（エンジェル）による約$1,000の出資を受けています。VCファンドからの出資はなく、投資家は創業者・CEO・関係者ではありません。Aniccaの運営はエージェントが端から端まで行います。</p></article>';
+const BACKING_CARDS = {
+  en: {
+    card: BACKING_CARD_EN,
+    anchor: '<p>Future AGI accepted Anicca into its program for startups.</p></article>',
+  },
+  ja: {
+    card: BACKING_CARD_JA,
+    anchor: '<p>Future AGIのスタートアップ向けプログラムへの参加が承認されました。</p></article>',
+  },
+};
+
+export function withBackingCard(html, locale = 'en') {
+  const spec = BACKING_CARDS[locale] || BACKING_CARDS.en;
+  if (html.includes(spec.card)) return html;
+  const at = html.indexOf(spec.anchor);
+  if (at === -1) return html;
+  const end = at + spec.anchor.length;
+  return html.slice(0, end) + spec.card + html.slice(end);
+}
+
 export default async (req) => {
   const { pathname } = new URL(req.url);
   const isJa = pathname === '/ja' || pathname === '/ja/';
@@ -198,7 +233,8 @@ export default async (req) => {
     headers: { accept: 'text/html' },
   });
   const body = await res.text();
-  return new Response(body, {
+  const html = withBackingCard(body, isJa ? 'ja' : 'en');
+  return new Response(html, {
     status: res.status,
     headers: {
       'content-type': 'text/html; charset=utf-8',

@@ -61,6 +61,7 @@ Selective programs that have taken Anicca in, recorded as they happened.
 
 - **JETRO J-StarX — selected.** JETRO selected Anicca as a participating company in the J-StarX Global Bootcamp in Kyushu (December 2026 – February 2027), its program for startups expanding globally, with hands-on support from JETRO and SkyDeck.
 - **Future AGI for Startups — accepted.** Future AGI accepted Anicca into its program for startups.
+- **Funding — one outside angel, about $1,000; no venture fund.** Anicca has taken about $1,000 from one outside angel investor, and no venture capital fund is involved. The investor is not a founder, CEO, or otherwise affiliated; Anicca is run end to end by AI agents.
 
 ## Now released
 
@@ -135,6 +136,7 @@ Aniccaは、別々のアプリの集まりではありません。1つの製品�
 
 - **JETRO J-StarX — 採択。** JETROのスタートアップ海外展開プログラム「J-StarX Global Bootcamp in Kyushu」（2026年12月〜2027年2月）の採択企業に選ばれました。JETROとSkyDeckのハンズオン支援を受けます。
 - **Future AGI for Startups — 採択。** Future AGIのスタートアップ向けプログラムへの参加が承認されました。
+- **資金調達 — 外部エンジェル1名から約$1,000、VCファンドなし。** 外部投資家（エンジェル）による約$1,000の出資を受けています。VCファンドからの出資はありません。投資家は創業者・CEO・関係者ではありません。Aniccaの運営はエージェントが端から端まで行います。
 
 ## 公開済み
 
