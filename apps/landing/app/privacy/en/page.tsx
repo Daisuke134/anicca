@@ -36,9 +36,26 @@ export const metadata: Metadata = {
   },
 };
 
+// GEO (2026-11-30): G-DATES parity — the audit warned "Date only in
+// structured data" (page audit 83/100, google_ai 17/20). This page
+// already shows its real revision date ("Last Updated: October 25,
+// 2026") as plain text; the WebPage node below carries that same
+// real date (2026-10-25, the policy's own stated revision date —
+// not bumped, because the policy text did not change today), and
+// the visible line now carries it in a <time dateTime> element so
+// crawlers can read it and it matches the structured data.
+const PRIVACY_PAGE_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Privacy Policy | Anicca',
+  url: 'https://aniccaai.com/privacy/en',
+  dateModified: '2026-10-25',
+};
+
 export default function PrivacyEN() {
   return (
     <main className="container mx-auto max-w-3xl px-4 py-24">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(PRIVACY_PAGE_LD) }} />
       <h1 className="text-3xl font-bold text-foreground">Privacy Policy</h1>
       <p className="mt-6 text-muted-foreground">
         This policy describes how we handle user data, including personal information, in the Anicca iOS app (the &quot;Service&quot;).
@@ -144,7 +161,7 @@ export default function PrivacyEN() {
         <a href="/about" className="underline">About Anicca →</a>
       </p>
 
-      <p className="mt-12 text-right text-sm text-muted-foreground">Last Updated: October 25, 2026</p>
+      <p className="mt-12 text-right text-sm text-muted-foreground">Last Updated: <time dateTime="2026-10-25">October 25, 2026</time></p>
     </main>
   );
 }
