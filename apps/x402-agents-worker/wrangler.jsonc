@@ -1,0 +1,15 @@
+{
+  "name": "x402-agents",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": {
+    "X402_NETWORK": "eip155:8453",
+    "PUBLIC_ORIGIN": "https://x402-agents.anicca-ai.workers.dev"
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "x402-agents", "database_id": "3c8ecc69-0e5d-4f45-a16f-4cfcc7e15a89" }
+  ]
+}
