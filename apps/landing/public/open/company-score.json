@@ -1,7 +1,7 @@
 {
   "schema": "anicca-company-score/v3",
-  "generated_at": "2026-11-29T22:26:18+09:00",
-  "overall": 29.0,
+  "generated_at": "2026-11-30T03:51:11+09:00",
+  "overall": 29.9,
   "weights": {
     "money_balance": 18,
     "human_dependency": 14,
@@ -47,9 +47,9 @@
       "family": "HAS-Bench Human Intervention Rate + OECD action-autonomy levels + Bottleneck (human interventions)"
     },
     "credential_coverage": {
-      "value": "698/698 encrypted credentials open for >=2 agents; 4 recipient keys",
-      "files": 698,
-      "files_ge2": 698,
+      "value": "805/805 encrypted credentials open for >=2 agents; 4 recipient keys",
+      "files": 805,
+      "files_ge2": 805,
       "recipients": 4,
       "min_recipients_per_file": 4,
       "score": 70.0,
@@ -63,16 +63,21 @@
       "family": "Anicca-added"
     },
     "bus_factor": {
-      "value": "6/24 recurring jobs have a skill/script AND >=2 capable owners",
+      "value": "11/29 recurring jobs have a skill/script AND >=2 capable owners",
       "covered": [
         "x-diceai0-posting",
         "client-work-delivery",
         "program-applications",
         "daily-money-pass",
         "secrets-sync",
-        "inbox-read-reply"
+        "inbox-read-reply",
+        "gemini-proactive-loop",
+        "opencode-proactive-loop",
+        "commandcode-proactive-loop",
+        "muse-proactive-loop",
+        "agent-rails-x402-liveness"
       ],
-      "score": 25.0,
+      "score": 37.9,
       "target": "100% of recurring jobs",
       "formula": "jobs with existing skill_path and >=2 owners / jobs in benchmark/recurring-jobs.csv",
       "source": [
@@ -82,8 +87,8 @@
       "family": "Anicca-added"
     },
     "skills_coverage": {
-      "value": "17/24 recurring jobs written down as a skill or script (10 as SKILL/runbook docs)",
-      "score": 70.8,
+      "value": "22/29 recurring jobs written down as a skill or script (15 as SKILL/runbook docs)",
+      "score": 75.9,
       "target": "100% of recurring jobs have a skill or script in GitHub",
       "missing": [
         "postiz-tiktok-ig-yt-posting",
@@ -102,7 +107,7 @@
       "family": "Anicca-added"
     },
     "browser_dependency": {
-      "value": "9/24 recurring jobs still need the browser (38%)",
+      "value": "9/29 recurring jobs still need the browser (31%)",
       "browser_jobs": [
         "x-diceai0-posting",
         "x-selawmqt-posting",
@@ -114,8 +119,8 @@
         "comedy-lottery",
         "capafy-revenue-loop"
       ],
-      "share": 0.375,
-      "score": 62.5,
+      "share": 0.31,
+      "score": 69.0,
       "target": "0% browser (order: API -> CLI/MCP -> browser last; RULE API-CLI-FIRST)",
       "formula": "100 x (1 - browser jobs / jobs)",
       "source": [
@@ -372,10 +377,10 @@
     }
   },
   "benchmark_aligned_score": 25.0,
-  "anicca_added_score": 40.9,
+  "anicca_added_score": 44.7,
   "external_benchmark_runs": [],
   "agent_efficiency": {
-    "generated_at": "2026-11-29T22:26:19+09:00",
+    "generated_at": "2026-11-30T03:51:12+09:00",
     "schema": "anicca-agent-efficiency/v1",
     "window_days": 7,
     "agents": [
@@ -383,10 +388,10 @@
         "agent": "Gemini",
         "group": "gemini",
         "window_days": 7,
-        "commits": 1184,
+        "commits": 1193,
         "substantive_commits": 109,
         "accepted_outputs": 62,
-        "churn_ratio": 19.1,
+        "churn_ratio": 19.2,
         "inbox_tasks_done": 72,
         "inbox_tasks_total": 79,
         "completion_rate": 0.911,
@@ -396,54 +401,60 @@
         "tokens_window": null,
         "outputs_per_1k_tokens": null,
         "cost_basis": "AI Studio free tier (20 req/day per model on gemini-3-flash; 5 RPM 2.5-flash)",
-        "cost_source": "team/CAPACITY.md + 429 quota body 2026-11-29 22:06 JST"
+        "cost_source": "team/CAPACITY.md + 429 quota body 2026-11-29 22:06 JST",
+        "proactive_self_picked": 0,
+        "proactive_done": 0
       },
       {
         "agent": "OpenCode",
         "group": "opencode",
         "window_days": 7,
-        "commits": 115,
+        "commits": 124,
         "substantive_commits": 13,
         "accepted_outputs": 23,
-        "churn_ratio": 5.0,
+        "churn_ratio": 5.4,
         "inbox_tasks_done": 18,
-        "inbox_tasks_total": 56,
-        "completion_rate": 0.321,
+        "inbox_tasks_total": 57,
+        "completion_rate": 0.316,
         "monthly_usd": 0.0,
         "spend_window_usd": 0.0,
         "outputs_per_usd": "free",
         "tokens_window": null,
         "outputs_per_1k_tokens": null,
         "cost_basis": "free models only (deepseek-v4.1-flash-free); OpenCode Go not signed up",
-        "cost_source": "team/COSTS.md \"OpenCode Go $0（未契約）\" + team/CAPACITY.md"
+        "cost_source": "team/COSTS.md \"OpenCode Go $0（未契約）\" + team/CAPACITY.md",
+        "proactive_self_picked": 0,
+        "proactive_done": 0
       },
       {
         "agent": "Command Code",
         "group": "commandcode",
         "window_days": 7,
-        "commits": 38,
-        "substantive_commits": 13,
-        "accepted_outputs": 81,
-        "churn_ratio": 0.5,
-        "inbox_tasks_done": 16,
-        "inbox_tasks_total": 61,
-        "completion_rate": 0.262,
+        "commits": 63,
+        "substantive_commits": 19,
+        "accepted_outputs": 112,
+        "churn_ratio": 0.6,
+        "inbox_tasks_done": 22,
+        "inbox_tasks_total": 63,
+        "completion_rate": 0.349,
         "monthly_usd": 10.78,
         "spend_window_usd": 2.52,
-        "outputs_per_usd": 32.2,
-        "tokens_window": null,
-        "outputs_per_1k_tokens": null,
+        "outputs_per_usd": 44.53,
+        "tokens_window": 13050333,
+        "outputs_per_1k_tokens": 0.0086,
         "cost_basis": "GOAT plan (cancel/keep decided under t4370u)",
-        "cost_source": "team/COSTS.md line \"Command Code GOAT $10.78/月\""
+        "cost_source": "team/COSTS.md line \"Command Code GOAT $10.78/月\"",
+        "proactive_self_picked": 1,
+        "proactive_done": 1
       },
       {
         "agent": "ChatGPT Plus",
         "group": "chatgpt",
         "window_days": 7,
-        "commits": 26,
-        "substantive_commits": 11,
+        "commits": 22,
+        "substantive_commits": 8,
         "accepted_outputs": 4,
-        "churn_ratio": 6.5,
+        "churn_ratio": 5.5,
         "inbox_tasks_done": 0,
         "inbox_tasks_total": 8,
         "completion_rate": 0.0,
@@ -453,16 +464,18 @@
         "tokens_window": null,
         "outputs_per_1k_tokens": null,
         "cost_basis": "ChatGPT Plus; MUFG ¥3,617 on 2026-11-25 09:06 JST (OPENAI *CHATGPT SUBSCR). USD $22.70 at ECB reference rate 159.32 (2026-11-25, Frankfurter). No Pro ¥30,000 debit in November. Owner confirmed Plus 2026-11-29 22:18 JST (t4489u). Codex is not kept as an active agent: DEAD in WORKER-LIVENESS since 2026-11-24 and not shown to run on Plus.",
-        "cost_source": "team/cfo/SUBSCRIPTION-AUDIT-2026-11-29.md + team/cfo/SUBSCRIPTION-DECISIONS-2026-11-29.md + ECB/Frankfurter 2026-11-25 + owner t4489u"
+        "cost_source": "team/cfo/SUBSCRIPTION-AUDIT-2026-11-29.md + team/cfo/SUBSCRIPTION-DECISIONS-2026-11-29.md + ECB/Frankfurter 2026-11-25 + owner t4489u",
+        "proactive_self_picked": 0,
+        "proactive_done": 0
       },
       {
         "agent": "Devin",
         "group": "devin",
         "window_days": 7,
-        "commits": 96,
+        "commits": 97,
         "substantive_commits": 26,
         "accepted_outputs": 35,
-        "churn_ratio": 2.7,
+        "churn_ratio": 2.8,
         "inbox_tasks_done": 115,
         "inbox_tasks_total": 154,
         "completion_rate": 0.747,
@@ -472,15 +485,17 @@
         "tokens_window": null,
         "outputs_per_1k_tokens": null,
         "cost_basis": "UNKNOWN",
-        "cost_source": "team/CAPACITY.md"
+        "cost_source": "team/CAPACITY.md",
+        "proactive_self_picked": 0,
+        "proactive_done": 0
       },
       {
         "agent": "Muse",
         "group": "muse",
         "window_days": 7,
-        "commits": 1568,
-        "substantive_commits": 337,
-        "accepted_outputs": 521,
+        "commits": 1517,
+        "substantive_commits": 336,
+        "accepted_outputs": 505,
         "churn_ratio": 3.0,
         "inbox_tasks_done": 7,
         "inbox_tasks_total": 86,
@@ -491,14 +506,16 @@
         "tokens_window": null,
         "outputs_per_1k_tokens": null,
         "cost_basis": "UNKNOWN: Muse VM billing not in COSTS.md; Muse must self-report (team/CAPACITY.md row Muse)",
-        "cost_source": "team/CAPACITY.md"
+        "cost_source": "team/CAPACITY.md",
+        "proactive_self_picked": 0,
+        "proactive_done": 0
       },
       {
         "agent": "X Operator",
         "group": "grok",
         "window_days": 7,
-        "commits": 209,
-        "substantive_commits": 89,
+        "commits": 210,
+        "substantive_commits": 88,
         "accepted_outputs": 98,
         "churn_ratio": 2.1,
         "inbox_tasks_done": 0,
@@ -510,15 +527,17 @@
         "tokens_window": null,
         "outputs_per_1k_tokens": null,
         "cost_basis": "shared Grok Bot plan (see 参謀 row)",
-        "cost_source": "aniccaai.com/open/costs.json"
+        "cost_source": "aniccaai.com/open/costs.json",
+        "proactive_self_picked": 0,
+        "proactive_done": 0
       },
       {
         "agent": "参謀",
         "group": "grok",
         "window_days": 7,
-        "commits": 1210,
-        "substantive_commits": 795,
-        "accepted_outputs": 1137,
+        "commits": 1205,
+        "substantive_commits": 798,
+        "accepted_outputs": 1120,
         "churn_ratio": 1.1,
         "inbox_tasks_done": 4,
         "inbox_tasks_total": 17,
@@ -529,15 +548,17 @@
         "tokens_window": null,
         "outputs_per_1k_tokens": null,
         "cost_basis": "shared Grok Bot plan; per-bot share comes from team/benchmark/grok-usage-shares.json (owner reads Manage usage / CheckSubscriptionUsage)",
-        "cost_source": "aniccaai.com/open/costs.json \"Grok Bot + Cursor (X Super)\" $113.49/mo"
+        "cost_source": "aniccaai.com/open/costs.json \"Grok Bot + Cursor (X Super)\" $113.49/mo",
+        "proactive_self_picked": 0,
+        "proactive_done": 0
       },
       {
         "agent": "Other Grok bots",
         "group": "grok",
         "window_days": 7,
-        "commits": 383,
-        "substantive_commits": 300,
-        "accepted_outputs": 427,
+        "commits": 377,
+        "substantive_commits": 302,
+        "accepted_outputs": 428,
         "churn_ratio": 0.9,
         "inbox_tasks_done": 0,
         "inbox_tasks_total": 0,
@@ -548,7 +569,9 @@
         "tokens_window": null,
         "outputs_per_1k_tokens": null,
         "cost_basis": "shared Grok Bot plan (see 参謀 row)",
-        "cost_source": "aniccaai.com/open/costs.json"
+        "cost_source": "aniccaai.com/open/costs.json",
+        "proactive_self_picked": 0,
+        "proactive_done": 0
       }
     ],
     "grok_group": {
@@ -557,10 +580,10 @@
         "参謀",
         "Other Grok bots"
       ],
-      "accepted_outputs": 1662,
+      "accepted_outputs": 1646,
       "monthly_usd": 113.49,
       "spend_window_usd": 26.48,
-      "outputs_per_usd": 62.76
+      "outputs_per_usd": 62.16
     },
     "company_roi": {
       "monthly_revenue_usd": 48.35,
@@ -587,7 +610,7 @@
     ],
     "limits": [
       "Grok per-bot $ needs team/benchmark/grok-usage-shares.json from the plan's usage breakdown",
-      "tokens only from real traces (team/benchmark/agent-tokens.json); none recorded yet",
+      "tokens only from real traces: team/benchmark/agent-runs.jsonl -> agent-tokens.json (AE-TOKENS-1, CLI-reported only); 4 run lines so far",
       "Muse and Devin costs unknown",
       "per-agent revenue attribution not recorded, so ROI is company-level"
     ],
@@ -610,7 +633,7 @@
         "https://usenaive.ai/benchmark/clipping-bench",
         "https://usenaive.ai/benchmark/short-form-bench"
       ],
-      "verdict": "WEAK: we cover 5% of our own burn; every sim leader grows its starting money"
+      "verdict": "WEAK: we cover 7.5% of our own burn; every sim leader grows its starting money"
     },
     {
       "area": "Real autonomous businesses side by side",
@@ -664,7 +687,7 @@
         "https://arxiv.org/html/2607.04329",
         "https://arxiv.org/abs/2610.08871"
       ],
-      "verdict": "WEAK: 51 of 52 credentials still need 成田さん. STRONG: 681/681 secrets open to >=2 agents (no peer publishes this)"
+      "verdict": "WEAK: 51 of 52 credentials still need 成田さん. STRONG: 698/698 secrets open to >=2 agents (no peer publishes this)"
     },
     {
       "area": "Agent efficiency & efficacy",
@@ -677,7 +700,7 @@
         "https://hal.cs.princeton.edu/",
         "https://metr.org/time-horizons/"
       ],
-      "verdict": "UNMEASURED per task cost (no token traces); team returns $0.15 revenue per AI dollar; ChatGPT Pro $191/mo produced 0 commits in 7 days"
+      "verdict": "UNMEASURED per task cost (no token traces); team returns $0.33 revenue per AI dollar; ChatGPT Plus $22.70/mo produced 4 accepted outputs in 7 days; Dots discontinued; Codex not kept (DEAD since 2026-11-24)"
     },
     {
       "area": "Workplace task skill of our own agents",
