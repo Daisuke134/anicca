@@ -83,6 +83,21 @@ const FAQS = [
   },
 ];
 
+// G-DATES parity (audit 2026-11-30: /fellows scored 88/100 with
+// G-DATES warn 'Date only in structured data: show it on the page
+// too'). The visible 'Last updated' line in FellowsPageContent
+// carries the same real date: 2026-11-30, the day this page's
+// document actually changed (this fix). Never auto-bumped.
+const webPageLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Fellows · Anicca',
+  url: 'https://aniccaai.com/fellows',
+  dateModified: '2026-11-30',
+  author: { '@type': 'Organization', name: 'Anicca' },
+  publisher: { '@type': 'Organization', name: 'Anicca' },
+};
+
 const faqLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -98,6 +113,7 @@ export default function FellowsPage() {
     <>
       <JsonLd data={orgLd} />
       <JsonLd data={siteLd} />
+      <JsonLd data={webPageLd} />
       <JsonLd data={faqLd} />
       <FellowsPageContent locale="en" />
     </>
