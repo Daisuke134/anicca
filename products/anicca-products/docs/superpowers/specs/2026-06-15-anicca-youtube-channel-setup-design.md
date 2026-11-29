@@ -35,7 +35,7 @@ Existing `keiodaisuke@gmail.com` channel has Anicca iOS-app shorts on it
 | DOB | 1998-06-15 |
 | Gender | Rather not say |
 | Recovery email (post-signup) | `keiodaisuke@gmail.com` |
-| Phone (binding) | `+818046270314` (Dais's iPhone, 1-time QR scan only) |
+| Phone (binding) | `+819000000014` (Dais's iPhone, 1-time QR scan only) |
 
 ## 4. Anti-bot reality (2025-2026)
 

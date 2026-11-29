@@ -25,7 +25,7 @@ An independent audit (curl of live pages + origin/main source) found **only ~10-
 | /me (earn ledger + withdraw) | live | 🔴 page-only: shows "GATE-0 未達 (swap≠external revenue)"; withdraw/pause/daily-report buttons `disabled "opens at launch"` |
 | dashboard | live colony | 🔴 served HTML is just `Loading…` — no numbers/leaderboard server-side |
 | self-spawn | live | 🔴 no user surface; gated behind the dead Stripe flow |
-| life-call / life-ask / life-notify | live | 🔴 page cards say **"coming"**; life-call tasks #108-111 marked "completed" but NO real call ever connected (Twilio err 13225 fraud-block on +818046270314; Telnyx coded but **no TELNYX_API_KEY**) |
+| life-call / life-ask / life-notify | live | 🔴 page cards say **"coming"**; life-call tasks #108-111 marked "completed" but NO real call ever connected (Twilio err 13225 fraud-block on +819000000014; Telnyx coded but **no TELNYX_API_KEY**) |
 | earn GATE-0 | "MET" | 🔴 it's an ETH→USDC **swap** (asset liquidation, to=Uniswap), NOT external revenue → UNMET |
 | i18n EN/JA | done | 🔴 hardcoded `lang=en` over Japanese copy; `/en/install` & `/ja/install` = 404; no real locale routes |
 | internal-jargon leak | — | 🔴 live pages show `GATE-0`, `swap-eth-usdc`, `B-travel`, `B-call`, "spec27 §2", "HARD 0.24/0.31" to end users |
@@ -55,7 +55,7 @@ An independent audit (curl of live pages + origin/main source) found **only ~10-
 - Repo cruft removed (work//.ipa/.dSYM gitignored — was causing ENOSPC in worktrees).
 
 ## Genuine external blockers (small vs the fake-product problem)
-- **life-call**: needs working telephony — Twilio `+818046270314` is fraud-blocked (err 13225, needs a Support ticket) OR set up Telnyx (account + funding + `TELNYX_API_KEY`). Then place a REAL connected call (verify dur>0 + recording via the carrier API).
+- **life-call**: needs working telephony — Twilio `+819000000014` is fraud-blocked (err 13225, needs a Support ticket) OR set up Telnyx (account + funding + `TELNYX_API_KEY`). Then place a REAL connected call (verify dur>0 + recording via the carrier API).
 - **earn**: a swap is NOT earning. Needs seed capital (≈$5-10) or an accepted no-capital external-revenue path. Never mark GATE-0 met on a swap.
 
 ## How we work

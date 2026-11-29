@@ -2,7 +2,7 @@
 // life-call.mjs — runner that places the REAL B-call (spec27c). It:
 //   1. starts call-bridge.cjs locally
 //   2. opens a cloudflared quick tunnel to it
-//   3. POSTs a real Twilio outbound call to +818046270314 with <Connect><Stream wss://…/ws>
+//   3. POSTs a real Twilio outbound call to +819000000014 with <Connect><Stream wss://…/ws>
 //      + Record=true (RecordingTrack=both) so Charon + Dais are both captured
 //   4. polls the call until it ends, then fetches the recording
 //   5. prints the real CALL_SID / CALL_STATUS / RECORDING_URL + bridge frame counts
@@ -13,7 +13,7 @@
 //
 // Usage:
 //   node scripts/life-call.mjs --dry-run   build TwiML + call args only, ZERO side effects, exit 0
-//   node scripts/life-call.mjs             real run: dial +818046270314 (override with --to=+E164)
+//   node scripts/life-call.mjs             real run: dial +819000000014 (override with --to=+E164)
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
@@ -31,11 +31,11 @@ const DRY = args.includes("--dry-run");
 // --self-answer: the FULLY-real bidirectional proof that needs no second human. We point our
 // own Twilio number's voice webhook at the bridge's /twiml-answer (so the answering leg streams
 // to Gemini), then dial our own number. Both legs connect → Charon speaks → the call is recorded.
-// Used because dialing Dais's real +818046270314 is currently held by Twilio fraud-control
+// Used because dialing Dais's real +819000000014 is currently held by Twilio fraud-control
 // (error 21216 — a Twilio-side block on that one destination that the API cannot lift). The
 // bridge/transcode/Charon path is identical; only the To differs.
 const SELF_ANSWER = args.includes("--self-answer");
-let TO = process.env.LIFE_CALL_TO || "+818046270314"; // Dais's real number (spec27c)
+let TO = process.env.LIFE_CALL_TO || "+819000000014"; // Dais's real number (spec27c)
 for (const a of args) if (a.startsWith("--to=")) TO = a.slice("--to=".length);
 const PORT = Number(process.env.BRIDGE_PORT || 8787);
 // In self-answer mode the ANSWERING number (distinct from From) gets its voice webhook

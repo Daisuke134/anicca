@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// life-call-telnyx.mjs — places the REAL B-call to Dais (+818046270314) via Telnyx
+// life-call-telnyx.mjs — places the REAL B-call to Dais (+819000000014) via Telnyx
 // Call Control, bypassing the Twilio error-21216 fraud block on that one destination
 // (Twilio JP geo-permissions are fully enabled; the block is account+destination
 // fraud control that lifts only via an async Support ticket — see
@@ -21,7 +21,7 @@
 //
 // Usage:
 //   node scripts/life-call-telnyx.mjs --dry-run                build the dial body only, exit 0
-//   node scripts/life-call-telnyx.mjs                          real run → dial +818046270314
+//   node scripts/life-call-telnyx.mjs                          real run → dial +819000000014
 //   node scripts/life-call-telnyx.mjs --to=+E164               override destination
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -37,7 +37,7 @@ const { telnyxDialBody } = require(
 // ---- args
 const args = process.argv.slice(2);
 const DRY = args.includes("--dry-run");
-let TO = process.env.LIFE_CALL_TO || "+818046270314"; // Dais's real number (spec27 B-call)
+let TO = process.env.LIFE_CALL_TO || "+819000000014"; // Dais's real number (spec27 B-call)
 for (const a of args) if (a.startsWith("--to=")) TO = a.slice("--to=".length);
 const PORT = Number(process.env.BRIDGE_PORT || 8788); // distinct default from the Twilio runner
 

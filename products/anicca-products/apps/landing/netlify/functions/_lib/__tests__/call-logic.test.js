@@ -233,12 +233,12 @@ test("parseTelnyxStart: extracts stream_id and call_control_id from start frame"
 test("telnyxDialBody: outbound /v2/calls body with bidirectional rtp + PCMU", () => {
   const b = telnyxDialBody({
     connectionId: "2982013078364751402",
-    to: "+818046270314",
+    to: "+819000000014",
     from: "+14322234204",
     streamUrl: "wss://x.trycloudflare.com/ws",
   });
   assert.strictEqual(b.connection_id, "2982013078364751402");
-  assert.strictEqual(b.to, "+818046270314");
+  assert.strictEqual(b.to, "+819000000014");
   assert.strictEqual(b.from, "+14322234204");
   assert.strictEqual(b.stream_url, "wss://x.trycloudflare.com/ws");
   assert.strictEqual(b.stream_track, "inbound_track");

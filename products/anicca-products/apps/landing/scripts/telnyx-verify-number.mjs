@@ -4,7 +4,7 @@
 //
 // Telnyx places a real verification CALL (or SMS) to the number with a code; once the code
 // is submitted, the number is permanently verified and the B-call Charon runner
-// (life-call-telnyx.mjs) can dial it. For +818046270314 the callee is Dais, who hears/reads
+// (life-call-telnyx.mjs) can dial it. For +819000000014 the callee is Dais, who hears/reads
 // the code (he is the callee in the loop, exactly as the B-call spec intends).
 //
 // Usage:
@@ -12,10 +12,10 @@
 //   node scripts/telnyx-verify-number.mjs --request --method sms     send the verify code via SMS
 //   node scripts/telnyx-verify-number.mjs --submit --code 123456     submit the code → verified
 //   node scripts/telnyx-verify-number.mjs --status                   list verified numbers
-//   (override the target with --number=+E164; default = +818046270314)
+//   (override the target with --number=+E164; default = +819000000014)
 const API = process.env.TELNYX_API_KEY;
 const args = process.argv.slice(2);
-let NUMBER = process.env.LIFE_CALL_TO || "+818046270314";
+let NUMBER = process.env.LIFE_CALL_TO || "+819000000014";
 let METHOD = "call";
 let CODE = "";
 for (const a of args) {

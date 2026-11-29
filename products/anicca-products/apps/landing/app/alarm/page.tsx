@@ -9,7 +9,7 @@ import { motion } from "framer-motion";
 const PRICE = "$9.99";
 
 // Normalize a Japanese phone number to E.164 so users can type it the everyday way.
-// "090 1234 5678" / "08046270314" -> "+818046270314" (drop the domestic leading 0).
+// "090 1234 5678" / "09000000014" -> "+819000000014" (drop the domestic leading 0).
 // Already-international (+...) numbers pass through untouched.
 function normalizeJP(raw: string): string {
   const t = (raw || "").replace(/[\s\-()]/g, "");

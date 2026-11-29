@@ -161,7 +161,7 @@ cat > ~/.openclaw/skills/anicca-inbox/data/BRIEF.md <<'EOF'
 
 ## Contact (use in signatures)
 - email: contact@aniccaai.com
-- phone: +818046270314
+- phone: +819000000014
 - web: https://aniccaai.com
 
 ## Operator profile (Dais)
