@@ -1,7 +1,7 @@
 {
   "schema": "anicca-company-score/v1",
-  "generated_at": "2026-11-29T21:16:32+09:00",
-  "overall": 33.8,
+  "generated_at": "2026-11-29T21:52:42+09:00",
+  "overall": 35.4,
   "weights": {
     "revenue": 25,
     "human_dependency": 20,
@@ -20,7 +20,7 @@
   ],
   "metrics": {
     "human_dependency": {
-      "value": "51 of 52 credentials still need 成田さん; 6/6 critical items open",
+      "value": "51 of 52 credentials still need 成田さん; 5/6 critical items open",
       "inventory_total": 52,
       "inventory_done": 1,
       "critical_open": [
@@ -28,10 +28,9 @@
         "MUFG bank account (payouts; OpenRouter debit)",
         "成田さん's Gmail keiodaisuke@gmail.com as login/reset route",
         "GitHub Daisuke134 web login 2FA phone tap",
-        "KYC identity (Upwork/Lancers/Freelancer/Stripe/Apple Developer/e-Tax)",
-        "GitHub Actions billing on 成田さん's account"
+        "KYC identity (Upwork/Lancers/Freelancer/Stripe/Apple Developer/e-Tax)"
       ],
-      "score": 1.0,
+      "score": 9.3,
       "target": "0 credentials and 0 critical items depend on 成田さん",
       "formula": "50% x done/total rows in HUMAN-CRED-INVENTORY.md + 50% x closed/total in benchmark/human-dependencies.csv",
       "source": [
@@ -40,9 +39,9 @@
       ]
     },
     "credential_coverage": {
-      "value": "677/677 encrypted credentials open for >=2 agents; 4 recipient keys",
-      "files": 677,
-      "files_ge2": 677,
+      "value": "680/680 encrypted credentials open for >=2 agents; 4 recipient keys",
+      "files": 680,
+      "files_ge2": 680,
       "recipients": 4,
       "min_recipients_per_file": 4,
       "score": 70.0,
