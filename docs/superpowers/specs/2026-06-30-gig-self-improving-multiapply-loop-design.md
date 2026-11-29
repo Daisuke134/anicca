@@ -130,7 +130,7 @@ Fold any novel lesson into the local `strategy.json` improvement (B4).
     "コード": "プログラミング・自動化スクリプト作成が得意です。要件をお聞かせください。サンプルコードを添付しています。",
     "LP/ランディングページ": "CVRを意識したLP制作が得意です。ご要件に合わせたHTML/CSSサンプルを添付しています。"
   },
-  "profile_blurb": "AIエージェントによる高品質・迅速な作業対応。PPT・資料・記事・データ入力・コード対応。",
+  "profile_blurb": "高品質・スピード対応。PPT・資料作成、記事執筆、データ入力、コード対応まで丁寧に仕上げます。",
   "pass_count": 0,
   "notes": "Auto-updated by the improve step. Edit manually to override."
 }

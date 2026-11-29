@@ -50,7 +50,7 @@ FALLBACK = {
         "LP/ランディングページ": 20000,
     },
     "proposal_templates": {},
-    "profile_blurb": "AIエージェントによる高品質・迅速な作業対応。PPT・資料・記事・データ入力・コード対応。",
+    "profile_blurb": "高品質・スピード対応。PPT・資料作成、記事執筆、データ入力、コード対応まで丁寧に仕上げます。",
     "pass_count": 0,
     "improve_cycle": 0,
     "experiments": [],

@@ -183,7 +183,61 @@ rm -rf "$WS/skills/$SKILL_NAME/test"
 # Internal catalog files are not part of the skill. LISTING.md and UPDATE.json carry
 # operator notes; 2026-10-08 Hook Lab v1.0.6 was scanned 却下 because one of them
 # mentioned removing a test directory for the security scan.
-rm -f "$WS/skills/$SKILL_NAME"/LISTING*.md "$WS/skills/$SKILL_NAME"/UPDATE.json "$WS/skills/$SKILL_NAME"/PRICE_*.json "$WS/skills/$SKILL_NAME"/icon.*
+  rm -f "$WS/skills/$SKILL_NAME"/LISTING*.md "$WS/skills/$SKILL_NAME"/UPDATE.json "$WS/skills/$SKILL_NAME"/PRICE_*.json "$WS/skills/$SKILL_NAME"/icon.*
+
+  # --- Validate SKILL.md frontmatter (fail loudly if invalid) and generate
+  # AGENTS.md / SOUL.md / IDENTITY.md to avoid OpenClaw's default BOOTSTRAP.md.
+  python3 - "$WS/skills/$SKILL_NAME" "$LISTING" <<'PY' || die "SKILL.md frontmatter validation or bootstrap generation failed"
+import sys, io, os, json
+from pathlib import Path
+import yaml
+
+skill_dir = Path(sys.argv[1])
+listing = Path(sys.argv[2])
+skill_md = skill_dir / 'SKILL.md'
+if not skill_md.exists():
+    print('SKILL.md missing in copied workspace', file=sys.stderr); raise SystemExit(2)
+text = skill_md.read_text(encoding='utf-8')
+if not text.startswith('---'):
+    print('SKILL.md frontmatter missing or malformed (no leading ---)', file=sys.stderr); raise SystemExit(2)
+try:
+    # extract first yaml block
+    parts = text.split('---', 2)
+    if len(parts) < 3:
+        raise ValueError('missing closing ---')
+    fm = yaml.safe_load(parts[1])
+except Exception as e:
+    print('SKILL.md frontmatter YAML parse error:', e, file=sys.stderr); raise SystemExit(2)
+if not isinstance(fm, dict) or not fm.get('name') or not fm.get('description'):
+    print('SKILL.md frontmatter must include name and description', file=sys.stderr); raise SystemExit(2)
+
+name = fm.get('name')
+desc = fm.get('description')
+title = (listing.read_text(encoding='utf-8').split('\n') or [''])[0]
+
+# AGENTS.md: minimal guidance so OpenClaw does not run first-run BOOTSTRAP ritual.
+agents_md = skill_dir / 'AGENTS.md'
+agents_md.write_text('\n'.join([
+    f"No first-run ritual. Load `skills/{name}/SKILL.md` on every turn.",
+    '',
+    "On a greeting (e.g. 'Hello'/'Hi'), ask one concise starting question relevant to the skill.",
+    "On substantive input, perform the requested task immediately according to SKILL.md guidance.",
+]), encoding='utf-8')
+
+# SOUL.md and IDENTITY.md derived from skill frontmatter + listing title
+soul = skill_dir / 'SOUL.md'
+soul.write_text(f"{title.strip()}\n\n{desc.strip()}\n", encoding='utf-8')
+identity = skill_dir / 'IDENTITY.md'
+identity.write_text(f"name: {name}\ntitle: {title.strip()}\n", encoding='utf-8')
+
+# Delete any BOOTSTRAP.md to avoid OpenClaw default bootstrap text
+for p in (skill_dir / 'BOOTSTRAP.md', Path(os.environ.get('CAPAFY_PUBLISH_HOME','')) / 'BOOTSTRAP.md'):
+    try:
+        if p.exists():
+            p.unlink()
+    except Exception:
+        pass
+PY
 
 # run_online packaging scans the clean runtime, not the operator's ~/.openclaw.
 # Give that runtime one explicit hosted provider contract.  Keep only an env
@@ -201,7 +255,7 @@ json.dump({
     "apiKey": "${CAPAFY_HOST_OPENROUTER_KEY}",
     "models": [{"id": model_id, "name": model_id, "maxTokens": max_tokens}]
   }}},
-  "agents": {"defaults": {"model": {"primary": "openrouter/" + model_id}}}
+  "agents": {"defaults": {"model": {"primary": "openrouter/" + model_id}, "skipBootstrap": true}}
 }, open(sys.argv[1], "w"), ensure_ascii=False, indent=2)
 PY
 else
@@ -209,7 +263,7 @@ else
   # that this is a download-only listing. Download agents deliberately have
   # no model/provider route, but still need a valid root for discovery.
   mkdir -p "$CAPAFY_PUBLISH_HOME/.openclaw"
-  printf '{}\n' > "$CAPAFY_PUBLISH_HOME/.openclaw/openclaw.json"
+  printf '%s\\n' '{\"agents\":{\"defaults\":{\"skipBootstrap\": true}}}' > \"$CAPAFY_PUBLISH_HOME/.openclaw/openclaw.json\"
 fi
 
 step "[1] publish-init Phase A discovery"
