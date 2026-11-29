@@ -1,130 +1,125 @@
-# ANICCA iOS v8 onboarding + soft-paywall E2E
-# Flow: welcome → goal → pain points → frequency → nudge time → processing
-#       → plan reveal → comparison → notifications → paywall → feed
-# (App Store review prompt is post-value, not in onboarding.)
+# ANICCA iOS — onboarding (現行4画面フロー, build 820 / 1.9.8) + soft paywall E2E
+# Flow: goal → first affirmation → reminder schedule → notifications
+#       → paywall (plan selection) → feed
+#
+# 2026-11-07 更新: 旧 v7/v8 の10ステップ前提 (welcome → goal → pain points →
+# frequency → nudge time → processing → plan reveal → comparison →
+# notifications → paywall primer → plan selection) から、現行コードの
+# 4画面フローへ書き換えた。セレクタは全て build 820 のソース
+# (コミット 1555a020e) の accessibilityIdentifier で裏付け済み。
+# 根拠: hidden_files/ios-onboarding-e2e-2026-11-07.md
+#
+# 旧フローにあった welcome / pain points / frequency / processing /
+# plan reveal / comparison / paywall primer は、現在の旅程
+# (OnboardingStep.initialJourney) には含まれず、新規ユーザーは見ない。
 
 appId: ai.anicca.app.ios
-name: ANICCA v8 Onboarding and Soft Paywall
+name: ANICCA Onboarding 4-step and Soft Paywall
 tags:
   - onboarding
   - paywall
-  - v8
 
 ---
-# Preconditions: freshly erased dedicated simulator with the Staging app installed.
-# clearState reinstalls iOS apps; this avoids a second WebRTC app-bundle copy.
+# Preconditions: 新規インストール相当の状態で開始する。
+# clearState + clearKeychain で初回起動を再現する (兄弟フロー 01 / 03 と同じ型)。
+#
+# ★重要: このフローでは UITESTING 起動引数を渡さないこと。
+# UITESTING 時は SubscriptionManager.configure() が RevenueCat 初期化を
+# スキップし、offering が永遠に読み込まれないため、ペイウォールの
+# プラン (paywall-plan-cta) が表示されなくなる (兄弟フロー v1.8.0 の
+# paywall 系も UITESTING 無しで起動している)。
 - startRecording:
-    path: "anicca-onboarding-v8"
-- launchApp:
-    arguments:
-      UITESTING: "true"
+    path: "anicca-onboarding-4step"
+- clearState
+- clearKeychain
+- launchApp
 
-# === Step 1: Welcome ===
+# StoreKit sandbox の Apple Account サインインダイアログ
+# (clearKeychain 起因で出ることがある) を optional で閉じる
+# (兄弟フロー v1.8.0/_onboarding_to_paywall.yaml と同じ型)
+- tapOn:
+    text: "キャンセル|Cancel|Not Now"
+    optional: true
+
+# === Step 1: 目標の選択 (AffirmationGoalStepView) ===
+# 選択肢: onboarding-goal-self_love / -calm / -confidence / -letting_go
+# 初期選択は self_love。ここでは calm を選んで遷移を示す。
 - extendedWaitUntil:
     visible:
-      id: "onboarding-welcome-cta"
+      id: "onboarding-goal-continue"
     timeout: 60000
-- takeScreenshot: "v7-01-welcome"
+- takeScreenshot: "v9-01-goal"
 - tapOn:
-    id: "onboarding-welcome-cta"
+    id: "onboarding-goal-calm"
+- tapOn:
+    id: "onboarding-goal-continue"
 
-# === Step 2: Goal ===
+# === Step 2: 最初の言葉 (FirstAffirmationStepView) ===
+# 目標連動の実物のアファメーションが表示される (calm → q021)。
+# onboarding-first-affirmation は言葉のテキスト自体の ID。
 - extendedWaitUntil:
     visible:
-      text: "何を変えたいですか？"
+      id: "onboarding-first-affirmation"
     timeout: 15000
-- takeScreenshot: "v7-02-goal"
+- takeScreenshot: "v9-02-first-affirmation"
 - tapOn:
-    text: "悪い習慣を断ち切る"
+    id: "onboarding-first-save"
+- tapOn:
+    id: "onboarding-first-continue"
 
-# === Step 3: Pain points ===
+# === Step 3: リマインダー時刻の案内 (ReminderScheduleStepView) ===
+# 時刻を選ぶ画面ではなく案内のみ。進むボタンは1つだけ。
 - extendedWaitUntil:
     visible:
-      id: "onboarding-struggle-negative_thoughts"
+      id: "onboarding-reminder-continue"
     timeout: 15000
-- takeScreenshot: "v7-03-pain-points"
+- takeScreenshot: "v9-03-reminder-schedule"
 - tapOn:
-    id: "onboarding-struggle-putting_off"
-- tapOn:
-    id: "onboarding-struggles-next"
+    id: "onboarding-reminder-continue"
 
-# === Step 4: Frequency ===
-- extendedWaitUntil:
-    visible:
-      id: "onboarding-depth-daily"
-    timeout: 15000
-- takeScreenshot: "v7-04-frequency"
-- tapOn:
-    id: "onboarding-depth-daily"
-
-# === Step 5: Nudge times ===
-- extendedWaitUntil:
-    visible:
-      text: "いつ言葉を届けましょうか？"
-    timeout: 15000
-- takeScreenshot: "v7-05-nudge-times"
-- tapOn:
-    text: "朝 (9時)"
-- tapOn:
-    text: "続ける"
-
-# === Step 6: Processing ===
-- takeScreenshot: "v7-06-processing"
-
-# === Step 7: Personalized plan reveal ===
-- extendedWaitUntil:
-    visible:
-      id: "onboarding-insight-cta"
-    timeout: 30000
-- takeScreenshot: "v7-07-plan-reveal"
-- tapOn:
-    id: "onboarding-insight-cta"
-
-# === Step 8: Comparison ===
-- extendedWaitUntil:
-    visible:
-      text: "96%"
-    timeout: 15000
-- takeScreenshot: "v7-08-comparison"
-- tapOn:
-    text: "続ける"
-
-# === Step 9: Notifications (rating prompt removed from onboarding) ===
+# === Step 4: 通知の許可 (NotificationPermissionStepView) ===
 - extendedWaitUntil:
     visible:
       id: "onboarding-notifications-allow"
     timeout: 15000
-- takeScreenshot: "v8-09-notifications"
+- takeScreenshot: "v9-04-notifications"
 - tapOn:
     id: "onboarding-notifications-allow"
+# iOS のシステム許可ダイアログ。許可・拒否のどちらでも次へ進む仕様の
+# ため、拒否側を optional で押して閉じる (旧 04 と同じ型)。
 - tapOn:
     text: "許可しない|Don't Allow|Don’t Allow"
     optional: true
 
-# === Step 10: Soft paywall ===
+# === Step 5: ペイウォール (PaywallFlowContainer → PaywallVariantBView) ===
+# この経路では初期ステップが planSelection のため primer は表示されない。
+# 到達判定は、コンテナ側に常時表示される × (paywall-close-button) で行う
+# (プラン読み込み状態に依存しないため確実)。
 - extendedWaitUntil:
     visible:
-      id: "paywall-primer-cta"
+      id: "paywall-close-button"
     timeout: 30000
-- takeScreenshot: "v8-10-paywall-primer"
-- assertVisible:
-    id: "paywall-close-button"
-- tapOn:
-    id: "paywall-primer-cta"
+# プランが読み込まれるまで待つ。読み込まれない環境 (StoreKit の価格が
+# 引けない等) では optional でそのまま進む。必須の到達判定は上の × 。
 - extendedWaitUntil:
     visible:
-      text: "あなたが一番つらいとき、\nそっと届く言葉"
-    timeout: 15000
-- takeScreenshot: "v7-12-plan-selection"
-- assertVisible:
-    id: "paywall-close-button"
+      id: "paywall-plan-cta"
+    timeout: 20000
+    optional: true
+- takeScreenshot: "v9-05-paywall"
 - tapOn:
     id: "paywall-close-button"
 
-# === Verify: main feed ===
+# App Store レビューダイアログ (システム) が出た場合は optional で閉じる
+# (兄弟フロー 03-soft-paywall.yaml と同じ型)
+- tapOn:
+    text: "今はしない|Not Now"
+    optional: true
+
+# === Verify: 本編フィード到達 (FeedRootView) ===
 - extendedWaitUntil:
     visible:
       id: "feed-scroll"
     timeout: 15000
-- takeScreenshot: "v7-13-main-feed"
+- takeScreenshot: "v9-06-main-feed"
 - stopRecording
