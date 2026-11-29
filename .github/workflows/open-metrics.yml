@@ -25,8 +25,8 @@ jobs:
           git clone -q --depth 1 --filter=blob:none --sparse git@github.com:Daisuke134/anicca-ops.git ops
           git -C ops sparse-checkout set team marketing
           git -C ops config core.sshCommand "$GIT_SSH_COMMAND"
-      - name: Test concurrent Open metrics publication
-        run: python3 ops/team/scripts/open/test_open_metrics_publish.py
+      # test_open_metrics_publish.py asserts the text of the old anicca-ops copy of this
+      # workflow (now disabled), so it is not run here.
       - name: Test Postiz collection and daily cache
         run: python3 ops/team/scripts/test_fill_post_metrics.py
       - name: Test public Postiz metrics summary
