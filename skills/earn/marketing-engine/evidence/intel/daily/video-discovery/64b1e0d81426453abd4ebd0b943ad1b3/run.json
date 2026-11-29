@@ -1,0 +1,27 @@
+{
+  "new_observations": 0,
+  "observed_at": "2026-08-10T20:30:43.566656Z",
+  "run_id": "64b1e0d81426453abd4ebd0b943ad1b3",
+  "schema_version": "marketing.video-discovery-run.v1",
+  "sources": [
+    {
+      "cohort": null,
+      "evidence_path": null,
+      "items": 0,
+      "reason": "ERROR: [tiktok:user] itsyangmun: Unable to extract secondary user ID. If you are able to get the channel_id from a video posted by this user, try using \"tiktokuser:channel_id\" as the input URL (replacing `channel_id` with its actual value)",
+      "sha256": null,
+      "source_id": "video.tiktok.itsyangmun.en",
+      "status": "error"
+    },
+    {
+      "cohort": null,
+      "evidence_path": null,
+      "items": 0,
+      "reason": "ERROR: [tiktok:user] furutani_kodai: Unable to extract secondary user ID. If you are able to get the channel_id from a video posted by this user, try using \"tiktokuser:channel_id\" as the input URL (replacing `channel_id` with its actual value)",
+      "sha256": null,
+      "source_id": "video.tiktok.furutani-kodai.ja",
+      "status": "error"
+    }
+  ],
+  "status": "failed"
+}

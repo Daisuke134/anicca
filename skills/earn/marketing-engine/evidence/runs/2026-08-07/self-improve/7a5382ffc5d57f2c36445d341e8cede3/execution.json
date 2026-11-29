@@ -1,0 +1,12 @@
+{
+  "command_sha256": "5febc8ab9e171eaacee2ceba17d8015c63e10381524bf7a008d1d85a94b1ae65",
+  "dry_run": false,
+  "finished_at": "2026-08-07T04:10:43.407803Z",
+  "quarantine_reason": "verified_writeback_not_ready_until_gate_14",
+  "quarantined": true,
+  "returncode": 0,
+  "run_id": "7a5382ffc5d57f2c36445d341e8cede3",
+  "runner_id": "self-improve",
+  "schema_version": "marketing.execution.v1",
+  "started_at": "2026-08-07T04:10:43.407354Z"
+}

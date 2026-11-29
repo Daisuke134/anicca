@@ -1,0 +1,12 @@
+{
+  "command_sha256": "bae418af99a22b9b3224e16e0b6792f3a054fd61229cb985701b56a31527e3a5",
+  "dry_run": false,
+  "finished_at": "2026-08-25T09:07:38.261926Z",
+  "quarantine_reason": null,
+  "quarantined": false,
+  "returncode": 0,
+  "run_id": "fa3b31de68e03acbd1a30b9df0c7181a",
+  "runner_id": "metrics",
+  "schema_version": "marketing.execution.v1",
+  "started_at": "2026-08-25T09:06:27.154111Z"
+}

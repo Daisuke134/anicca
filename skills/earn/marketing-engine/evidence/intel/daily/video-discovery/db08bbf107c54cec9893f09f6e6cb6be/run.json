@@ -1,0 +1,33 @@
+{
+  "new_observations": 0,
+  "observed_at": "2026-08-19T20:30:45.341855Z",
+  "run_id": "db08bbf107c54cec9893f09f6e6cb6be",
+  "schema_version": "marketing.video-discovery-run.v1",
+  "sources": [
+    {
+      "cohort": {
+        "average_views": 33323.45,
+        "floor_views": 1171,
+        "meets_creator_consistency_floor": false,
+        "observed_posts": 20,
+        "posts_with_views": 20
+      },
+      "evidence_path": "/Users/anicca/anicca/skills/earn/marketing-engine/evidence/intel/daily/video-discovery/db08bbf107c54cec9893f09f6e6cb6be/video.tiktok.itsyangmun.en.json",
+      "items": 20,
+      "reason": null,
+      "sha256": "96ef40149b2cb8bbd2d330be203743635d5d9cb4bb282d7bb70a3c67f419d8ed",
+      "source_id": "video.tiktok.itsyangmun.en",
+      "status": "success"
+    },
+    {
+      "cohort": null,
+      "evidence_path": null,
+      "items": 0,
+      "reason": "ERROR: furutani_kodai: Unable to download JSON metadata: HTTP Error 429: Too Many Requests (caused by <HTTPError 429: Too Many Requests>)",
+      "sha256": null,
+      "source_id": "video.tiktok.furutani-kodai.ja",
+      "status": "error"
+    }
+  ],
+  "status": "partial"
+}

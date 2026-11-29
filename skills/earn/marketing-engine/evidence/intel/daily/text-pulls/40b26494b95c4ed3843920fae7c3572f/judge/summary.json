@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "started_at": "2026-08-17T20:30:28.639766+00:00",
+  "finished_at": "2026-08-17T20:32:50.306121+00:00",
+  "task_label": "marketing-intel-40b26494b95c4ed3843920fae7c3572f",
+  "loop": "marketing-intel",
+  "task_class": "marketing-agent",
+  "route": "luna-medium-decision",
+  "escalated": false,
+  "escalation_reason": null,
+  "status": "success",
+  "budget": {
+    "status": "disabled",
+    "reason": "budget_not_configured",
+    "scope_id": null
+  },
+  "selected_provider": "codex",
+  "selected_model": "gpt-5.6-luna",
+  "selected_effort": "medium",
+  "attempt_count": 1,
+  "attempts_path": "/Users/anicca/anicca/skills/earn/marketing-engine/evidence/intel/daily/text-pulls/40b26494b95c4ed3843920fae7c3572f/judge/attempts.jsonl",
+  "result_path": "/Users/anicca/anicca/skills/earn/marketing-engine/evidence/intel/daily/text-pulls/40b26494b95c4ed3843920fae7c3572f/judge/attempt-01.result.json"
+}

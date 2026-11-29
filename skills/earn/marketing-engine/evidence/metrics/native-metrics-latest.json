@@ -1,14 +1,16 @@
 {
   "collector_version": "native-metrics-v1",
-  "eligible": 85,
+  "eligible": 264,
   "excluded_ambiguous": 2,
-  "excluded_error": 20,
+  "excluded_error": 29,
   "excluded_missing_native_identity": 0,
   "excluded_not_published": 0,
-  "excluded_unresolved": 0,
-  "ledger_rows": 107,
-  "new_rows": 0,
-  "new_status_counts": {},
-  "observed_at": "2026-08-05T21:11:08Z",
+  "excluded_unresolved": 1,
+  "ledger_rows": 296,
+  "new_rows": 3,
+  "new_status_counts": {
+    "measured": 3
+  },
+  "observed_at": "2026-08-27T17:42:51Z",
   "schema_version": 1
 }

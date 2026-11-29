@@ -1,0 +1,447 @@
+{
+  "observed_at": "2026-08-25T09:06:45.262335Z",
+  "run_id": "bb643efb0e774695802add52e4ed57a4",
+  "schema_version": "marketing.intel-daily.v1",
+  "status": "failed",
+  "steps": {
+    "text_pull": {
+      "accepted": {
+        "ad-swipe": 0,
+        "creators": 0,
+        "playbook": 0
+      },
+      "enrichments_added": 0,
+      "judge": {
+        "detail": "agent_judge_failed",
+        "reason": "JudgmentError",
+        "status": "error"
+      },
+      "new_source_items": 6,
+      "observed_at": "2026-08-25T09:06:52.112205Z",
+      "pending_judgment": 40,
+      "run_id": "5ca1f13b57814aa5bb7d4d19dbcf2cce",
+      "schema_version": "marketing.intel-pull.v1",
+      "sources": [
+        {
+          "adapter": "x_articles",
+          "api_status": 200,
+          "bytes": 139374,
+          "canonical_url": "https://x.com/GeorgeLampro20",
+          "error_class": null,
+          "evidence_path": "/Users/anicca/anicca/skills/earn/marketing-engine/evidence/intel/daily/text-pulls/5ca1f13b57814aa5bb7d4d19dbcf2cce/x.george-lampro-articles.json",
+          "http_status": 200,
+          "item_ids": [
+            "x:2087200926129885308",
+            "x:2081979523873038368"
+          ],
+          "reason": null,
+          "sha256": "1e88e6564413a8a63991749b377e909423e300dba626615c137814fc2db9698b",
+          "source_id": "x.george-lampro-articles",
+          "status": "success"
+        },
+        {
+          "adapter": "x_articles",
+          "api_status": 200,
+          "bytes": 372170,
+          "canonical_url": "https://x.com/3Imzdo3",
+          "error_class": null,
+          "evidence_path": "/Users/anicca/anicca/skills/earn/marketing-engine/evidence/intel/daily/text-pulls/5ca1f13b57814aa5bb7d4d19dbcf2cce/x.3imzdo3-articles.json",
+          "http_status": 200,
+          "item_ids": [
+            "x:2090361829390479661",
+            "x:2090007242276045138",
+            "x:2089642713817960937",
+            "x:2089279284065992768",
+            "x:2088920047234523388"
+          ],
+          "reason": null,
+          "sha256": "22ee1e02aea5fb510459e21bac1555246cf6aa5b7a94c3e1a31d1d420fb09127",
+          "source_id": "x.3imzdo3-articles",
+          "status": "success"
+        },
+        {
+          "adapter": "x_articles",
+          "api_status": 200,
+          "bytes": 121688,
+          "canonical_url": "https://x.com/ErnestoSOFTWARE",
+          "error_class": null,
+          "evidence_path": "/Users/anicca/anicca/skills/earn/marketing-engine/evidence/intel/daily/text-pulls/5ca1f13b57814aa5bb7d4d19dbcf2cce/x.ernesto-software-articles.json",
+          "http_status": 200,
+          "item_ids": [
+            "x:2084395955110158447",
+            "x:2082527284301300023",
+            "x:2067994710841360596",
+            "x:2062582178236727320",
+            "x:2056740238890766383"
+          ],
+          "reason": null,
+          "sha256": "4e9ee434a370cd9618fe7c443e1f37fd32e216fe917c51afac3aa3c9235137b0",
+          "source_id": "x.ernesto-software-articles",
+          "status": "success"
+        },
+        {
+          "adapter": "x_articles",
+          "api_status": 200,
+          "bytes": 63934,
+          "canonical_url": "https://x.com/woody_research",
+          "error_class": null,
+          "evidence_path": "/Users/anicca/anicca/skills/earn/marketing-engine/evidence/intel/daily/text-pulls/5ca1f13b57814aa5bb7d4d19dbcf2cce/x.woody-research-articles.json",
+          "http_status": 200,
+          "item_ids": [
+            "x:2071981134896849206",
+            "x:2061700552422195234",
+            "x:2021358286705192975"
+          ],
+          "reason": null,
+          "sha256": "ddc88d845aff066901d25e40d79f43bb04c9a9ba9d0c6be98d2fe085be34a893",
+          "source_id": "x.woody-research-articles",
+          "status": "success"
+        },
+        {
+          "adapter": "rss",
+          "api_status": null,
+          "bytes": 576,
+          "canonical_url": "https://github.com/Eronred/aso-skills/commits/main.atom",
+          "error_class": null,
+          "evidence_path": "/Users/anicca/anicca/skills/earn/marketing-engine/evidence/intel/daily/text-pulls/5ca1f13b57814aa5bb7d4d19dbcf2cce/rss.aso-skills-commits.json",
+          "http_status": 304,
+          "item_ids": [],
+          "reason": "not_modified",
+          "sha256": "1ae53ccd571457b0fbca6664959d5e280ce6d4f1e76494ef3176cb5dcbe8a207",
+          "source_id": "rss.aso-skills-commits",
+          "status": "unchanged"
+        },
+        {
+          "adapter": "github_repo",
+          "api_status": null,
+          "bytes": 12330,
+          "canonical_url": "https://github.com/rorkai/App-Store-Connect-CLI",
+          "error_class": null,
+          "evidence_path": "/Users/anicca/anicca/skills/earn/marketing-engine/evidence/intel/daily/text-pulls/5ca1f13b57814aa5bb7d4d19dbcf2cce/github.asc-cli.json",
+          "http_status": 200,
+          "item_ids": [
+            "github:rorkai/App-Store-Connect-CLI@9888710e744d02b6ffa9ff5a2007ac39cc358511"
+          ],
+          "reason": null,
+          "sha256": "1d538a3d116b2ae39055ed8f535339031d6a383fd60dfe316b0fab8ea3f39c06",
+          "source_id": "github.asc-cli",
+          "status": "success"
+        },
+        {
+          "adapter": "github_repo",
+          "api_status": null,
+          "bytes": 9606,
+          "canonical_url": "https://github.com/Eronred/aso-skills",
+          "error_class": null,
+          "evidence_path": "/Users/anicca/anicca/skills/earn/marketing-engine/evidence/intel/daily/text-pulls/5ca1f13b57814aa5bb7d4d19dbcf2cce/github.aso-skills.json",
+          "http_status": 200,
+          "item_ids": [
+            "github:Eronred/aso-skills@4df730f456c21e42b9a2ea2be89fb32caf787728"
+          ],
+          "reason": null,
+          "sha256": "4a29f038e0fd73a0511e8f75acede9c53ea4f6f25c2e12f65c1a9734e91fefec",
+          "source_id": "github.aso-skills",
+          "status": "success"
+        },
+        {
+          "adapter": "github_repo",
+          "api_status": null,
+          "bytes": 10205,
+          "canonical_url": "https://github.com/semihcihan/App-Store-Optimization-CLI",
+          "error_class": null,
+          "evidence_path": "/Users/anicca/anicca/skills/earn/marketing-engine/evidence/intel/daily/text-pulls/5ca1f13b57814aa5bb7d4d19dbcf2cce/github.aso-cli.json",
+          "http_status": 200,
+          "item_ids": [
+            "github:semihcihan/App-Store-Optimization-CLI@0671de3553e26f96a7c1bbc7e9d65c0436664b96"
+          ],
+          "reason": null,
+          "sha256": "d24e8123780e9b160c19bd8bf3ecf75c2c85b54196888758a6eee63a2bf82c8a",
+          "source_id": "github.aso-cli",
+          "status": "success"
+        },
+        {
+          "adapter": "github_repo",
+          "api_status": null,
+          "bytes": 11539,
+          "canonical_url": "https://github.com/cameronehrlich/apple-search-ads-cli",
+          "error_class": null,
+          "evidence_path": "/Users/anicca/anicca/skills/earn/marketing-engine/evidence/intel/daily/text-pulls/5ca1f13b57814aa5bb7d4d19dbcf2cce/github.apple-search-ads-cli.json",
+          "http_status": 200,
+          "item_ids": [
+            "github:cameronehrlich/apple-search-ads-cli@ae67c07cd1cca532e4a42e386e59cf86d3e8e48f"
+          ],
+          "reason": null,
+          "sha256": "7b21676a6f8d79ad5bcc9f072f7ae05701fe0b1f23054fbc25032702236f4539",
+          "source_id": "github.apple-search-ads-cli",
+          "status": "success"
+        },
+        {
+          "adapter": "github_repo",
+          "api_status": null,
+          "bytes": 8561,
+          "canonical_url": "https://github.com/ekr0/auto-kdp",
+          "error_class": null,
+          "evidence_path": "/Users/anicca/anicca/skills/earn/marketing-engine/evidence/intel/daily/text-pulls/5ca1f13b57814aa5bb7d4d19dbcf2cce/github.auto-kdp.json",
+          "http_status": 200,
+          "item_ids": [
+            "github:ekr0/auto-kdp@a0e406a8165bfa3f0a55e14fc6e1a8b6e48dba4a"
+          ],
+          "reason": null,
+          "sha256": "26cba26c5c695a02e51fcf0ce9133fc923bf6cfad5858a375a6d8eafd4767910",
+          "source_id": "github.auto-kdp",
+          "status": "success"
+        },
+        {
+          "adapter": "github_repo",
+          "api_status": null,
+          "bytes": 12212,
+          "canonical_url": "https://github.com/rxpelle/kdp-scout",
+          "error_class": null,
+          "evidence_path": "/Users/anicca/anicca/skills/earn/marketing-engine/evidence/intel/daily/text-pulls/5ca1f13b57814aa5bb7d4d19dbcf2cce/github.kdp-scout.json",
+          "http_status": 200,
+          "item_ids": [
+            "github:rxpelle/kdp-scout@92131151378f83142ac214ed2eca7474c405efee"
+          ],
+          "reason": null,
+          "sha256": "82ffb88e8690d4d66a31185cfd3aafaf8b8ccac7ecd899d03cbf52f2692946ae",
+          "source_id": "github.kdp-scout",
+          "status": "success"
+        },
+        {
+          "adapter": "github_repo",
+          "api_status": null,
+          "bytes": 12450,
+          "canonical_url": "https://github.com/antiwork/gumroad-cli",
+          "error_class": null,
+          "evidence_path": "/Users/anicca/anicca/skills/earn/marketing-engine/evidence/intel/daily/text-pulls/5ca1f13b57814aa5bb7d4d19dbcf2cce/github.gumroad-cli.json",
+          "http_status": 200,
+          "item_ids": [
+            "github:antiwork/gumroad-cli@5f063f5dc14a9b190cae6cd755592ab3050638e2"
+          ],
+          "reason": null,
+          "sha256": "848cba8ae94456b4e918316deda0a77bbca91c04b580f550dd46eb542688db9f",
+          "source_id": "github.gumroad-cli",
+          "status": "success"
+        },
+        {
+          "adapter": "github_repo",
+          "api_status": null,
+          "bytes": 10260,
+          "canonical_url": "https://github.com/joeseesun/qiaomu-epub-book-generator",
+          "error_class": null,
+          "evidence_path": "/Users/anicca/anicca/skills/earn/marketing-engine/evidence/intel/daily/text-pulls/5ca1f13b57814aa5bb7d4d19dbcf2cce/github.epub-generator.json",
+          "http_status": 200,
+          "item_ids": [
+            "github:joeseesun/qiaomu-epub-book-generator@c558598bc41873f559ee61f0cfbd8473e89db856"
+          ],
+          "reason": null,
+          "sha256": "3e9007f1609ec35efe958766d0447a2dab85c365393a97ead7a08637908e3510",
+          "source_id": "github.epub-generator",
+          "status": "success"
+        },
+        {
+          "adapter": "github_repo",
+          "api_status": null,
+          "bytes": 10696,
+          "canonical_url": "https://github.com/Anil-matcha/AI-Youtube-Shorts-Generator",
+          "error_class": null,
+          "evidence_path": "/Users/anicca/anicca/skills/earn/marketing-engine/evidence/intel/daily/text-pulls/5ca1f13b57814aa5bb7d4d19dbcf2cce/github.hook-rubric.json",
+          "http_status": 200,
+          "item_ids": [
+            "github:Anil-matcha/AI-Youtube-Shorts-Generator@c30376e94326f8674793c960b482eb532ffbf1f6"
+          ],
+          "reason": null,
+          "sha256": "3ddeaaf8a15ccf109eff43f6be20c80cb94a31b510a59fd2e965ff98e13a2d3d",
+          "source_id": "github.hook-rubric",
+          "status": "success"
+        },
+        {
+          "adapter": "github_repo",
+          "api_status": null,
+          "bytes": 9810,
+          "canonical_url": "https://github.com/davidteather/TikTok-Api",
+          "error_class": null,
+          "evidence_path": "/Users/anicca/anicca/skills/earn/marketing-engine/evidence/intel/daily/text-pulls/5ca1f13b57814aa5bb7d4d19dbcf2cce/github.tiktok-api.json",
+          "http_status": 200,
+          "item_ids": [
+            "github:davidteather/TikTok-Api@99630590a2e24997f69822b0541f396424f44d40"
+          ],
+          "reason": null,
+          "sha256": "37b042fa77fbc92f62cd762a2ca6346d48490727c6d45b28024eed0dd5ebb2d5",
+          "source_id": "github.tiktok-api",
+          "status": "success"
+        },
+        {
+          "adapter": "github_repo",
+          "api_status": null,
+          "bytes": 9734,
+          "canonical_url": "https://github.com/leamsigc/ShortsGenerator",
+          "error_class": null,
+          "evidence_path": "/Users/anicca/anicca/skills/earn/marketing-engine/evidence/intel/daily/text-pulls/5ca1f13b57814aa5bb7d4d19dbcf2cce/github.shorts-generator.json",
+          "http_status": 200,
+          "item_ids": [
+            "github:leamsigc/ShortsGenerator@bcf741e6698c3f93aaf4f4131fb2e8c0b6cd0316"
+          ],
+          "reason": null,
+          "sha256": "f72999e8714b3a2c754bd7d1a6ad3073050c7475fe6134c06c53300c57e92ac7",
+          "source_id": "github.shorts-generator",
+          "status": "success"
+        },
+        {
+          "adapter": "github_search",
+          "api_status": null,
+          "bytes": 57344,
+          "canonical_url": "https://github.com/search",
+          "error_class": null,
+          "evidence_path": "/Users/anicca/anicca/skills/earn/marketing-engine/evidence/intel/daily/text-pulls/5ca1f13b57814aa5bb7d4d19dbcf2cce/github.discovery-marketing-tools.json",
+          "http_status": 200,
+          "item_ids": [
+            "github-search:prodocik/asohawk@2026-08-23T19:03:58Z",
+            "github-search:Eronred/aso-skills@2026-08-22T21:55:42Z",
+            "github-search:rafaecheve/Awesome-ASO@2026-08-05T19:18:01Z",
+            "github-search:semihcihan/App-Store-Optimization-CLI@2026-07-26T07:11:22Z",
+            "github-search:rshankras/claude-code-apple-skills@2026-07-24T11:01:45Z",
+            "github-search:furkancingoz/aso-skill@2026-07-19T10:48:19Z",
+            "github-search:kibotu/caliper@2026-06-08T11:34:02Z",
+            "github-search:Gingiris/gingiris-aso-growth@2026-05-07T03:02:03Z",
+            "github-search:ngo275/app-agent@2025-12-14T05:05:59Z",
+            "github-search:TimBroddin/astro-mcp-server@2025-09-12T14:40:36Z"
+          ],
+          "reason": null,
+          "sha256": "f4ca2e08bb57ca1617ad4bded63ae1a4adb605d343a63057d31b0a134002669b",
+          "source_id": "github.discovery-marketing-tools",
+          "status": "success"
+        },
+        {
+          "adapter": "apple_lookup",
+          "api_status": null,
+          "bytes": 18450,
+          "canonical_url": "https://itunes.apple.com/lookup",
+          "error_class": null,
+          "evidence_path": "/Users/anicca/anicca/skills/earn/marketing-engine/evidence/intel/daily/text-pulls/5ca1f13b57814aa5bb7d4d19dbcf2cce/apple.owned-apps-jp.json",
+          "http_status": 200,
+          "item_ids": [
+            "apple:6755129214@1.9.4:r47",
+            "apple:6759667221@1.0.3:r2"
+          ],
+          "reason": null,
+          "sha256": "eff75403eca321ef5ccf86bd1c01d3054db1fef44e42daf8117fada0e05b96fd",
+          "source_id": "apple.owned-apps-jp",
+          "status": "success"
+        },
+        {
+          "adapter": "apple_search",
+          "api_status": null,
+          "bytes": 100363,
+          "canonical_url": "https://itunes.apple.com/search",
+          "error_class": null,
+          "evidence_path": "/Users/anicca/anicca/skills/earn/marketing-engine/evidence/intel/daily/text-pulls/5ca1f13b57814aa5bb7d4d19dbcf2cce/apple.competitors-affirmation-us.json",
+          "http_status": 200,
+          "item_ids": [
+            "apple:874656917@6.50.0:r728564",
+            "apple:876080126@6.50.0:r1066677",
+            "apple:1202851636@5.9.5:r34122",
+            "apple:1372575227@5.7.8:r44923",
+            "apple:1585586331@3.3.5:r3054",
+            "apple:1591901241@6.3:r2005",
+            "apple:586028606@17.5.0:r66287",
+            "apple:1671846678@2.005:r854",
+            "apple:1455390863@11.0.5:r10666"
+          ],
+          "reason": null,
+          "sha256": "c01c5db11e133675ff6eb7ef39650e84752e45caf94f0d29365ea8b2a205f94a",
+          "source_id": "apple.competitors-affirmation-us",
+          "status": "success"
+        },
+        {
+          "adapter": "apple_search",
+          "api_status": null,
+          "bytes": 68381,
+          "canonical_url": "https://itunes.apple.com/search",
+          "error_class": null,
+          "evidence_path": "/Users/anicca/anicca/skills/earn/marketing-engine/evidence/intel/daily/text-pulls/5ca1f13b57814aa5bb7d4d19dbcf2cce/apple.competitors-relationship-jp.json",
+          "http_status": 200,
+          "item_ids": [
+            "apple:6784031888@1.1.10:r989",
+            "apple:1247701802@2.50.1:r1038",
+            "apple:1517761308@7.3:r1037",
+            "apple:6473902336@1.0.8:r136",
+            "apple:6467590967@6.1:r198",
+            "apple:1444983752@3.0.7:r225"
+          ],
+          "reason": null,
+          "sha256": "1f93db2dcc0df18529b5753a1a1504993f719225dd0be140a9953b7a977bb8af",
+          "source_id": "apple.competitors-relationship-jp",
+          "status": "success"
+        },
+        {
+          "adapter": "meta_ad_library",
+          "api_status": null,
+          "bytes": 523,
+          "canonical_url": "https://www.facebook.com/ads/library/",
+          "error_class": null,
+          "evidence_path": "/Users/anicca/anicca/skills/earn/marketing-engine/evidence/intel/daily/text-pulls/5ca1f13b57814aa5bb7d4d19dbcf2cce/meta.competitor-app-ads.json",
+          "http_status": null,
+          "item_ids": [],
+          "reason": "meta_ad_library_access_token_not_configured",
+          "sha256": "83b03bb4aab2f66a8bd2e5a91c998c8bed6c45b2971c5e72d3a90604b27ff3e6",
+          "source_id": "meta.competitor-app-ads",
+          "status": "unavailable"
+        }
+      ],
+      "status": "partial"
+    },
+    "video_discover": {
+      "new_observations": 0,
+      "observed_at": "2026-08-25T09:07:21.350081Z",
+      "run_id": "b7a8a596774e471fa34e25c41b7a4998",
+      "schema_version": "marketing.video-discovery-run.v1",
+      "sources": [
+        {
+          "cohort": null,
+          "evidence_path": null,
+          "items": 0,
+          "reason": "ERROR: [tiktok:user] itsyangmun: Unable to extract secondary user ID. If you are able to get the channel_id from a video posted by this user, try using \"tiktokuser:channel_id\" as the input URL (replacing `channel_id` with its actual value)",
+          "sha256": null,
+          "source_id": "video.tiktok.itsyangmun.en",
+          "status": "error"
+        },
+        {
+          "cohort": null,
+          "evidence_path": null,
+          "items": 0,
+          "reason": "ERROR: [tiktok:user] furutani_kodai: Unable to extract secondary user ID. If you are able to get the channel_id from a video posted by this user, try using \"tiktokuser:channel_id\" as the input URL (replacing `channel_id` with its actual value)",
+          "sha256": null,
+          "source_id": "video.tiktok.furutani-kodai.ja",
+          "status": "error"
+        }
+      ],
+      "status": "failed"
+    },
+    "video_ingest": {
+      "items": [
+        {
+          "media_bytes": null,
+          "native_id": "7467710446204652818",
+          "reason": "ERROR: [TikTok] 7467710446204652818: Unexpected response from webpage request; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U",
+          "status": "error",
+          "transcript_segments": null
+        }
+      ],
+      "new_transcripts": 0,
+      "observed_at": "2026-08-25T09:08:13.753604Z",
+      "run_id": "f9891765a0c64c56a9c18f0ac885a7d5",
+      "schema_version": "marketing.video-ingest-run.v1",
+      "selected": 1,
+      "status": "failed"
+    },
+    "video_judge": {
+      "accepted_hooks": 0,
+      "observed_at": "2026-08-25T09:08:30.661199Z",
+      "pending_transcripts": 0,
+      "run_id": "f7e46922bf9344289ce4ccd000613ba7",
+      "schema_version": "marketing.video-hook-judge-run.v1",
+      "status": "skipped"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "command_sha256": "65491f766547187a6105100f6e554d7f05eaf53e6219695804b3b31cab7450b2",
+  "dry_run": false,
+  "finished_at": "2026-08-06T10:10:40.789502Z",
+  "quarantine_reason": "publisher_quarantined_until_gate_12",
+  "quarantined": true,
+  "returncode": 0,
+  "run_id": "f843804e6bb0aae0a1dc85043f04e2a9",
+  "runner_id": "clip",
+  "schema_version": "marketing.execution.v1",
+  "started_at": "2026-08-06T10:10:40.787871Z"
+}

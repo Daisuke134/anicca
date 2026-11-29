@@ -1,0 +1,12 @@
+{
+  "command_sha256": "6b2b5762ec2055cf858b50c100f749f2e09185559b85afc9096ca97f0cf8208e",
+  "dry_run": false,
+  "finished_at": "2026-08-18T23:00:03.164884Z",
+  "quarantine_reason": "verified_writeback_not_ready_until_gate_14",
+  "quarantined": true,
+  "returncode": 0,
+  "run_id": "5467375a946712cdd77e623762cd5420",
+  "runner_id": "score",
+  "schema_version": "marketing.execution.v1",
+  "started_at": "2026-08-18T23:00:03.147581Z"
+}

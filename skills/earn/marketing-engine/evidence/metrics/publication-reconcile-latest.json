@@ -1,58 +1,46 @@
 {
-  "ambiguous_postiz_ids": [
-    "cms85cbv90bmjqn0yf8i8kl0r",
-    "cms8v1wvj0h9rqn0yd4fnpcfl"
-  ],
+  "ambiguous_postiz_ids": [],
   "binding": {
-    "already_bound": 0,
-    "bound": 48,
-    "rows": 107,
-    "unmapped": 59
+    "already_bound": 64,
+    "bound": 112,
+    "rows": 296,
+    "unmapped": 184
   },
   "error_postiz_ids": [
-    "cms59fwva08bdo40yj87hqgwb",
-    "cms5i0ld90a2do40ynsntq1fd",
-    "cms5ql4nq004mod0ywq5b9g50",
-    "cms5z65cj0205p50yptbhydyz",
-    "cms64rscf039vod0yhzi1muz8",
-    "cms6hzklg07iuod0ycyf95ceq",
-    "cms6ovsfd09gyod0y093lv0en",
-    "cms6xgg050ayvod0yyq3hgbih",
-    "cms7613gd00bmqn0y5tlun7dy",
-    "cms7eltk1025zqn0yu2nnfwky",
-    "cms7k7mkn04l5kz0y3epu8vuo",
-    "cms7xfhcj09cmqn0yyhwggekw",
-    "cms84blhj0bchqn0y19m53iqu",
-    "cms8cwali0d3zqn0y3agr351k",
-    "cms8lguj90ejpqn0y4jm6bq0g",
-    "cms8u1hqg0gxokz0y3v41z3va",
-    "cms8zncy60iidkz0yei03zsnh",
-    "cms9cv5jp0majqn0y83yboufm",
-    "cms9jrc110nywkz0yfz1rdqll"
+    "cmt2m558r00ptph0y4xs7jp91",
+    "cmt2m6zn600q3ph0yd18wzthh",
+    "cmt2snuzy0000qp0y8tjgf2i2",
+    "cmt41nl0809imqp0yx5rls3zp",
+    "cmt6ueqth0p2xqp0yzuww1rkv",
+    "cmt709qet0hf5qk0ye6drbrte",
+    "cmt9jd0jr02gzmp0ywmyhyhqf",
+    "cmt9v7h2101sjqs0ysxye1m56",
+    "cmta11g0p01q4lf0yncn4is4f"
   ],
   "identity_status_counts": {
-    "ambiguous": 2,
-    "error": 19,
-    "resolved": 84
+    "error": 9,
+    "resolved": 173,
+    "unresolved": 1
   },
-  "observed_at": "2026-08-05T21:09:58Z",
+  "observed_at": "2026-08-27T17:39:13Z",
   "passes_95_percent_gate": true,
   "platform_state_counts": {
-    "instagram-standalone|PUBLISHED": 42,
-    "tiktok|PUBLISHED": 32,
-    "x|PUBLISHED": 1,
-    "youtube|ERROR": 19,
-    "youtube|PUBLISHED": 11
+    "instagram-standalone|PUBLISHED": 33,
+    "tiktok|ERROR": 2,
+    "tiktok|PUBLISHED": 54,
+    "x|ERROR": 4,
+    "x|PUBLISHED": 87,
+    "youtube|ERROR": 3
   },
-  "published_denominator": 86,
-  "published_resolution_rate": 0.976744,
-  "published_resolved": 84,
+  "published_denominator": 174,
+  "published_resolution_rate": 0.994253,
+  "published_resolved": 173,
   "schema_version": 1,
   "state_counts": {
-    "ERROR": 19,
-    "PUBLISHED": 86
+    "ERROR": 9,
+    "PUBLISHED": 174
   },
-  "total_rows": 105,
-  "window_end": "2026-08-05T21:09:58Z",
-  "window_start": "2026-07-28T21:09:58Z"
+  "total_rows": 183,
+  "window_end": "2026-08-27T17:39:13Z",
+  "window_start": "2026-08-19T17:39:13Z"
 }

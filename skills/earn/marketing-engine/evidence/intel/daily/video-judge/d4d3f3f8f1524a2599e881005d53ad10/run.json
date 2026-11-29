@@ -1,0 +1,8 @@
+{
+  "schema_version": "marketing.video-hook-judge-run.v1",
+  "run_id": "d4d3f3f8f1524a2599e881005d53ad10",
+  "observed_at": "2026-08-09T20:32:08.549179Z",
+  "status": "skipped",
+  "pending_transcripts": 0,
+  "accepted_hooks": 0
+}

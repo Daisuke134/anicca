@@ -1291,3 +1291,54 @@ Failed to fetch supported kinds from facilitator: TypeError: fetch failed
 {"facilitator_init":"failed","error":"Failed to initialize: no supported payment kinds loaded from any facilitator."}
 Failed to fetch supported kinds from facilitator: TypeError: fetch failed
 {"facilitator_init":"failed","error":"Failed to initialize: no supported payment kinds loaded from any facilitator."}
+Failed to fetch supported kinds from facilitator: TypeError: fetch failed
+{"facilitator_init":"failed","error":"Failed to initialize: no supported payment kinds loaded from any facilitator."}
+Failed to fetch supported kinds from facilitator: TypeError: fetch failed
+{"facilitator_init":"failed","error":"Failed to initialize: no supported payment kinds loaded from any facilitator."}
+Failed to fetch supported kinds from facilitator: TypeError: fetch failed
+{"facilitator_init":"failed","error":"Failed to initialize: no supported payment kinds loaded from any facilitator."}
+Failed to fetch supported kinds from facilitator: TypeError: fetch failed
+{"facilitator_init":"failed","error":"Failed to initialize: no supported payment kinds loaded from any facilitator."}
+Failed to fetch supported kinds from facilitator: TypeError: fetch failed
+{"facilitator_init":"failed","error":"Failed to initialize: no supported payment kinds loaded from any facilitator."}
+Failed to fetch supported kinds from facilitator: TypeError: fetch failed
+{"facilitator_init":"failed","error":"Failed to initialize: no supported payment kinds loaded from any facilitator."}
+Failed to fetch supported kinds from facilitator: TypeError: fetch failed
+{"facilitator_init":"failed","error":"Failed to initialize: no supported payment kinds loaded from any facilitator."}
+Failed to fetch supported kinds from facilitator: TypeError: fetch failed
+{"facilitator_init":"failed","error":"Failed to initialize: no supported payment kinds loaded from any facilitator."}
+Failed to fetch supported kinds from facilitator: TypeError: fetch failed
+{"facilitator_init":"failed","error":"Failed to initialize: no supported payment kinds loaded from any facilitator."}
+Failed to fetch supported kinds from facilitator: TypeError: fetch failed
+{"facilitator_init":"failed","error":"Failed to initialize: no supported payment kinds loaded from any facilitator."}
+Failed to fetch supported kinds from facilitator: TypeError: fetch failed
+{"facilitator_init":"failed","error":"Failed to initialize: no supported payment kinds loaded from any facilitator."}
+Failed to fetch supported kinds from facilitator: TypeError: fetch failed
+{"facilitator_init":"failed","error":"Failed to initialize: no supported payment kinds loaded from any facilitator."}
+Failed to fetch supported kinds from facilitator: TypeError: fetch failed
+{"facilitator_init":"failed","error":"Failed to initialize: no supported payment kinds loaded from any facilitator."}
+Failed to fetch supported kinds from facilitator: TypeError: fetch failed
+{"facilitator_init":"failed","error":"Failed to initialize: no supported payment kinds loaded from any facilitator."}
+Failed to fetch supported kinds from facilitator: TypeError: fetch failed
+{"facilitator_init":"failed","error":"Failed to initialize: no supported payment kinds loaded from any facilitator."}
+Failed to fetch supported kinds from facilitator: TypeError: fetch failed
+{"facilitator_init":"failed","error":"Failed to initialize: no supported payment kinds loaded from any facilitator."}
+Error: ENOSPC: no space left on device, open '/Users/anicca/anicca/skills/earn/x402-sell/state/llm-resale-spend-0x810f6d61f7606deee2657d3083e150a222bc29c5.json'
+    at writeFileSync (node:fs:2397:20)
+    at writeState (file:///Users/anicca/anicca/skills/earn/x402-sell/llm-resale.mjs:54:3)
+    at file:///Users/anicca/anicca/skills/earn/x402-sell/llm-resale.mjs:191:7
+    at withWalletLock (file:///Users/anicca/anicca/skills/earn/x402-sell/llm-resale.mjs:97:22)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+Error: ENOSPC: no space left on device, open '/Users/anicca/anicca/skills/earn/x402-sell/state/resale-spend.json'
+    at writeFileSync (node:fs:2397:20)
+    at defaultWriteState (file:///Users/anicca/anicca/skills/earn/x402-sell/resale.mjs:77:3)
+    at resaleHandler (file:///Users/anicca/anicca/skills/earn/x402-sell/resale.mjs:180:5)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+Failed to fetch supported kinds from facilitator: TypeError: fetch failed
+{"facilitator_init":"failed","error":"Failed to initialize: no supported payment kinds loaded from any facilitator."}
+Failed to fetch supported kinds from facilitator: TypeError: fetch failed
+{"facilitator_init":"failed","error":"Failed to initialize: no supported payment kinds loaded from any facilitator."}
+Failed to fetch supported kinds from facilitator: TypeError: fetch failed
+{"facilitator_init":"failed","error":"Failed to initialize: no supported payment kinds loaded from any facilitator."}
+Failed to fetch supported kinds from facilitator: TypeError: fetch failed
+{"facilitator_init":"failed","error":"Failed to initialize: no supported payment kinds loaded from any facilitator."}

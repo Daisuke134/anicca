@@ -1,0 +1,17 @@
+{
+  "items": [
+    {
+      "media_bytes": null,
+      "native_id": "7467710446204652818",
+      "reason": "ERROR: [TikTok] 7467710446204652818: Unexpected response from webpage request; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U",
+      "status": "error",
+      "transcript_segments": null
+    }
+  ],
+  "new_transcripts": 0,
+  "observed_at": "2026-08-16T20:32:20.008252Z",
+  "run_id": "690d443b276e4e889e8aa0bd7ecff0b4",
+  "schema_version": "marketing.video-ingest-run.v1",
+  "selected": 1,
+  "status": "failed"
+}
