@@ -43,6 +43,7 @@ const manifestoLd = {
   '@type': 'Article',
   headline: 'Sabbe sankhārā aniccā',
   url: 'https://aniccaai.com/manifesto',
+  dateModified: '2026-11-29',
   author: { '@type': 'Organization', name: 'Anicca', url: 'https://aniccaai.com' },
   publisher: { '@type': 'Organization', name: 'Anicca', url: 'https://aniccaai.com' },
   description:
@@ -180,6 +181,11 @@ export default function ManifestoPage() {
           </div>
         </Reveal>
         <Reveal delay={0.24}>
+          <p className="mt-10 text-sm text-[hsl(var(--text-secondary))]">
+            Last updated <time dateTime="2026-11-29">November 29, 2026</time>.
+          </p>
+        </Reveal>
+        <Reveal delay={0.32}>
           <div className="mt-12 flex flex-wrap items-center gap-6 font-mono text-[11px] uppercase tracking-[0.2em] text-[hsl(var(--text-secondary))]">
             <Link
               href="/fellows"
