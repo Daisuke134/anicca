@@ -41,6 +41,15 @@ const factoryFaqLd = {
   })),
 };
 
+const factoryWebPageLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'AI Monk Factory — Your monk. Your next Reel.',
+  description: 'Create an original fictional AI monk, generate scripted videos, and connect Instagram for daily Reels. Research, creation, and publishing in one place.',
+  url: 'https://aniccaai.com/ai-monk-factory',
+  dateModified: '2026-11-29',
+};
+
 type Account = {
   subscription_status?: string; trial_end?: string; period_end?: string; period_paid?: boolean;
   cancel_at_period_end?: boolean; billing_paused?: boolean; auto_post?: boolean; auto_post_intent?: boolean; auto_post_paused?: boolean;
@@ -287,6 +296,7 @@ export default function Factory() {
 
   return <main className="mf-shell">
     <JsonLd data={factoryFaqLd} />
+    <JsonLd data={factoryWebPageLd} />
     <nav className="mf-nav" aria-label="Main navigation">
       <a className="mf-wordmark" href="/ai-monk-factory"><span aria-hidden="true" className="mf-mark">m.</span> Monk Factory</a>
       <div className="mf-nav-links"><a href="/ai-monk-database">The database <span aria-hidden="true">↗</span></a>{session ? <button className="mf-text-button" disabled={!!busy} onClick={() => void logout()}>Sign out</button> : <button className="mf-text-button" disabled={!authReady || !!busy} onClick={() => void login()}>Sign in</button>}</div>
@@ -341,6 +351,6 @@ export default function Factory() {
 
     <section className="mf-faq" aria-labelledby="mf-faq-title"><p className="mf-eyebrow">Questions</p><h2 id="mf-faq-title">Questions about AI Monk Factory</h2><div>{FAQS.map((f) => (<div key={f.question} className="mf-faq-item"><h3>{f.question}</h3><p>{f.answer}</p></div>))}</div></section>
 
-    <footer className="mf-footer"><a className="mf-wordmark" href="/ai-monk-factory">Monk Factory</a><p>A fictional voice. Something useful to say.</p><div><a href="/ai-monk-factory/terms">Terms</a><a href="/ai-monk-factory/privacy">Privacy</a><a href="mailto:keiodaisuke@gmail.com">Support ↗</a></div></footer>
+    <footer className="mf-footer"><a className="mf-wordmark" href="/ai-monk-factory">Monk Factory</a><p>A fictional voice. Something useful to say.</p><p>Last updated <time dateTime="2026-11-29">November 29, 2026</time>.</p><div><a href="/ai-monk-factory/terms">Terms</a><a href="/ai-monk-factory/privacy">Privacy</a><a href="mailto:keiodaisuke@gmail.com">Support ↗</a></div></footer>
   </main>;
 }
