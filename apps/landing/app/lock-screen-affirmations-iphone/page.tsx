@@ -144,6 +144,10 @@ export default async function LockScreenAffirmationsHowToPage() {
           How to show affirmations in iPhone StandBy mode →
         </Link>
         <br />
+        <Link href="/affirmation-notifications-iphone">
+          How to set up affirmation notifications on your iPhone →
+        </Link>
+        <br />
         <Link href="/about">About Anicca →</Link>
       </footer>
     </>

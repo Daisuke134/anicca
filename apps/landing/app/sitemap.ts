@@ -56,6 +56,7 @@ const STATIC_PATHS = [
   "/home-screen-affirmation-widget-iphone", // PK-SEO2 how-to (root route, canonical for this article)
   "/standby-affirmations-iphone", // PK-SEO3 how-to (root route, canonical for this article)
   "/lock-screen-affirmations-iphone", // PK-SEO4 how-to (root route, canonical for this article)
+  "/affirmation-notifications-iphone", // PK-SEO5 how-to (root route, canonical for this article)
   "/ai-monk-factory", // canonical has no trailing slash (the slash form 301s; GSC "Redirect error" 10/27–11/1)
   "/data", // Anicca Data Lab storefront (T1128-1310): free S1 sample, Lab Pro, Enterprise/Government
 ];

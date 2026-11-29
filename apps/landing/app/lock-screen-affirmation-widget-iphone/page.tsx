@@ -77,6 +77,10 @@ export default async function LockScreenAffirmationWidgetHowToPage() {
           Lock screen affirmations: the complete guide →
         </Link>
         <br />
+        <Link href="/affirmation-notifications-iphone">
+          How to set up affirmation notifications on your iPhone →
+        </Link>
+        <br />
         <Link href="/about">About Anicca →</Link>
       </footer>
     </>
