@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated_at": "2026-11-30T00:09:00+09:00",
+ "updated_at": "2026-11-30 00:37 JST",
  "month": "2026-11",
  "currency": "USD",
  "sources_line": "Stripe, RevenueCat, Capafy notices, Coconala, Base chain, receipts",
@@ -101,9 +101,9 @@
   },
   {
    "month": "2026-11 (to date)",
-   "revenue_usd": 31.81,
-   "cost_usd": 1651.41,
-   "gross_profit_usd": -1619.6,
+   "revenue_usd": 61.78,
+   "cost_usd": 1672.26,
+   "gross_profit_usd": -1610.48,
    "source": "Monthly series + audit 2026-11-05: revenue 31.81, costs incl. Relixir $40.00 (2 receipts), Skyliner $16.45, ZIPAIR $5.10, trifa $23.21, OpenRouter $7.43, CLIPPER $12.29, CLIPPER 2nd fare $2.96, CLIPPER 3rd fare $9.32, Caltrain $17.71 (MUFG debit 09:38 JST 11-07) and CLIPPER 4th fare $6.10 (MUFG debit 09:36 JST 11-07) = 434.27 and Grand Hyatt $10.49 (MUFG debit 14:36 JST 11-07) = 444.76 + Muse Power Plan $22.31 (Apple receipt 2026-11-07) + LinkedIn Premium Career $12.69 (Apple receipt 2026-11-07) + Maritime AI credits $20.00 (Stripe receipt #2640-8505, 2026-11-07) + Grand Hyatt 2nd $15.97 (MUFG debit 22:50 JST 2026-11-07, id 1a1b646be082a933) + OpenRouter credits $52.75 (Stripe receipt #1840-0406, paid 2026-11-07 15:05 UTC, Gmail id 1a1b68c6f403914e) Cost basis unified to observed payments (investigation 2026-11-07 S6 plan A): metered OpenRouter usage $7.43 removed (usage from prior credits, not a Nov payment); credits purchase $52.75 kept. + CLIPPER fare 5 $12.19 (MUFG debit 01:20 JST 11-08, id 1a1b6d032e35b163) + TST* MAINSTAY MARKETS $3.69 (MUFG debit 03:03 JST 11-08, id 1a1b72e868e50120) + Trip.com flight $558.20 (MUFG debit 21:03 JST 11-08, id 1a1bb0ab8b678680; 87,548 local units at team rate 156.84; SFO-Manila-Tokyo booking confirmed, observed-payment basis) + SUBWAY T1 $1.59 (MUFG debit 07:39 JST 11-10, id 1a1c2776096a7f38) + NARITA AIRPORT $4.07 (MUFG debit 14:36 JST 11-10, id 1a1c3f5c5870b923) + NARITAKUKOKEISEIKOSOKUB $22.95 (MUFG debit 16:46 JST 11-10, id 1a1c46c36aa5914d, 3,600 local units at team rate 156.84) + COMMANDCODE.AI $11.33 (MUFG debit 2026-11-20 19:53 JST, id 1a1f897a7b70d1f7; cost-ledger 2026-11-21 10:52)",
    "coverage_note": "Coverage incomplete; company revenue and profit are not established."
   }
@@ -8650,7 +8650,8 @@
   "Rankings latest complete batches: SEO latest (2026-11-29T11:57:24.376066+00:00): anicca in top 1/7; anicca diffs vs prior version: none; winner diffs: none. Bing latest complete (2026-11-29T11:54:11.863124+00:00): anicca 0/7, happierhuman hits [('daily affirmations', 5)]. ASO complete latest (2026-11-29T11:50:21.109473+00:00). Diffs vs prior version: ASO JP アファメーション 24->26 | ASO JP マインドフルネス out->177 | ASO JP winner ポジティブ 19->18 | ASO JP winner モチベーション 17->19 | ASO US winner self love 5->4 | ASO US winner gratitude 5->6. GEO standard-8 complete latest (2026-11-29T03:29:02.129062+00:00): anicca 0 mentioned, 0 cited; ThinkUp first 0/8 (); en01 I am first, en02 I am first, en03 Motion first, en04 I am first, en05 I am first, en06 I am first, jp01 I am first; jp02 no brands.",
   "TikTok (h) census 2026-11-29 19:16 JST (2026-11-29T10:16:37.004429+00:00, latest complete census, dynamically resolved): all 13 account rows re-applied; totals followers 4136, total likes 90137, videos 4006. Unmeasured rows stated in-row. LinkedIn (g) batch 2026-11-29 18:17 JST (2026-11-29T09:17:27.401790+00:00, latest with followers, latest batch (dynamic), followers 161; batch includes 2026-11-29 12:30 PUBLISHED as latest_post (3 PUBLISHED in batch), other 1 posts QUEUE; outbound 0; impressions unmeasured.",
   "Gmail 21:07 frame: gws binary is empty (0 bytes at /opt/hatch-image/bin/gws) in this environment, so gmail +triage cannot execute; recorded as unmeasured/tool-broken (not as no-mail). No new sales, refund or payment receipts are confirmed by any primary source this frame; costs are held (no new cost entries in cost-ledger after the 2026-11-21 10:52 COMMANDCODE.AI entry). Reason inbox check this frame via ~/.local/bin/reason network inbox: No messages (HOME differs note only, verified 21:07 Nov 29). No reply needed. GAP RECORDED: metrics-pipeline 07:22 flags Capafy 2026-11-20 revenue $9.99 (repeat 1, 22 orders after re-aggregation) as not reflected in MTD KPI; this frame holds audited MTD $31.81 pending attribution basis (precedent 2026-11-08: $9.99 not booked, attribution unconfirmed), gap owned by this lane and recorded in the frame log.",
-  "PUBLISH PATH NOTE 21:07: built from the current main blob (20:37 version) and published via GitHub API on top of current main, verified by git blob readback (byte-equal). Landing must be verified at next frame start."
+  "PUBLISH PATH NOTE 21:07: built from the current main blob (20:37 version) and published via GitHub API on top of current main, verified by git blob readback (byte-equal). Landing must be verified at next frame start.",
+  "00:37 Nov 30 frame: verified live landing of 00:07 correction (commit a5937681, updated_at 2026-11-30T00:09+09:00, KPIs $61.78/$1,672.26/-$1,610.48, MRR $12.34). Found and fixed monthly 2026-11 row still at old $31.81/$1,651.41/-$1,619.60 in the fix script's scope gap; now $61.78/$1,672.26/-$1,610.48 matching KPIs/trend/costs_month/wallet. RC CLI auth re-verified via RC_API_KEY env from vault (authenticated=true); metrics.json 2026-11-29 21:51 JST MRR total $12.34 == kpis == summary. Reason inbox: No messages. Gmail gws 0 bytes, triage unavailable."
  ],
  "app_store_analytics": {
   "source": "App Store Connect Analytics Reports",
