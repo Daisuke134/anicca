@@ -43,6 +43,7 @@ const researchLd = {
   '@type': 'WebPage',
   name: 'Anicca Research',
   url: 'https://aniccaai.com/research',
+  dateModified: '2026-11-29',
   description:
     'A daily long-form essay on Buddhism × AI. Mindfulness Bench, Oogiri Bench, AI Entity GDP, AI Responsibility Test.',
   publisher: { '@type': 'Organization', name: 'Anicca', url: 'https://aniccaai.com' },
@@ -172,6 +173,8 @@ export default function Page() {
           <Link href="/about" className="underline">
             About Anicca
           </Link>
+          {' · '}
+          Last updated <time dateTime="2026-11-29">November 29, 2026</time>.
         </footer>
       </Section>
     </main>
