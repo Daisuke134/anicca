@@ -62,6 +62,31 @@
   status = 301
   force = true
 
+# /lm gate (2026-11-29, t4411u): the pinned Life Manager marketing overlay
+# (life-manager@02325f7) still rewrites out/lm.html and out/lm/ja.html with CTAs to
+# the retired Railway app, so money-path smoke failed on every deploy and the
+# rollback restored the same stale page. `npm run build` keeps the Next-built gate
+# pages under out/gate/ (apps/landing/scripts/preserve-clean-lm.mjs), which the
+# overlay never owns; serve /lm and /lm/ja from there. Keep this block identical in
+# apps/landing/netlify.toml.
+[[redirects]]
+  from = "/lm"
+  to = "/gate/lm.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/lm/ja"
+  to = "/gate/lm-ja.html"
+  status = 200
+  force = true
+
+# The preserved copies are not public URLs of their own.
+[[headers]]
+  for = "/gate/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
 # ===== Anicca SAO install endpoint (issue #48) =====
 # Lets visitors run `curl -fsSL https://aniccaai.com/install.sh | bash`
 # without anyone needing to remember the github raw URL.

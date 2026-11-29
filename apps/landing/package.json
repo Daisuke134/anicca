@@ -7,6 +7,7 @@
     "dev": "next dev",
     "prebuild": "node ../../packages/ai-monk-index/scripts/build.mjs --netlify && node scripts/stage-ai-monk-factory.mjs && node scripts/check-no-google-font-imports.mjs && node scripts/gen-dashboard-snapshot.mjs && python3 scripts/open/write_company_todos.py ../.. --usage-record public/open/usage-snapshot.json",
     "build": "next build",
+    "postbuild": "node scripts/preserve-clean-lm.mjs",
     "start": "next start",
     "export": "next export",
     "preflight": "node scripts/preflight.mjs",
