@@ -56,7 +56,7 @@ jobs:
         run: |
           mkdir -p ~/.appstoreconnect/private_keys
           KEY=~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
-          printf '%s' "${{ secrets.CHERIE_ASC_PRIVATE_KEY_B64 }}" | base64 -d > "$KEY"
+          printf '%s\n' "${{ secrets.CHERIE_ASC_PRIVATE_KEY }}" > "$KEY"
           chmod 600 "$KEY"
           echo "key bytes: $(wc -c < "$KEY")"
           echo "key sha256: $(shasum -a 256 "$KEY" | cut -d' ' -f1)"
