@@ -89,11 +89,15 @@ jobs:
         working-directory: cherie/ios
         run: |
           set -o pipefail
+          KEY_PATH=~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
           xcodebuild -exportArchive \
             -archivePath "$PWD/build/STUDIOCHERIE.xcarchive" \
             -exportOptionsPlist "$PWD/ExportOptions.CI.plist" \
             -exportPath "$PWD/build/ipa" \
             -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             2>&1 | tee export.log | tail -40
           ls -la build/ipa
 
