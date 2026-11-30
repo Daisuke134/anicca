@@ -1,0 +1,5 @@
+# Every 5 minutes: pull, run one task per worker, push. Adjust paths.
+*/5 * * * * cd /srv/team-repo && git pull -q --rebase && agentos worker run --engine commandcode --once && git add -A team && git commit -qm "command-code: loop" && git push -q
+*/5 * * * * cd /srv/team-repo && git pull -q --rebase && agentos worker run --engine gemini --once && git add -A team && git commit -qm "gemini: loop" && git push -q
+# Hourly liveness check, written into the feed
+0 * * * * cd /srv/team-repo && agentos liveness >> team/TEAM-FEED.md
