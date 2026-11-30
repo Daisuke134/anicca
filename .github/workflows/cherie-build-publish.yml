@@ -1,0 +1,121 @@
+name: CHERIE Build & Publish (free macOS runner)
+
+# Builds STUDIO CHERIE from the private repo Daisuke134/rork-studio-cherie-closet
+# on GitHub's FREE public-repo macOS runner (no billing), then uploads the
+# signed IPA to App Store Connect / TestFlight with the ASC API key.
+# Source is pulled with a read-only deploy key, so nothing private is exposed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      marketing_version:
+        description: "MARKETING_VERSION to build and publish (e.g. 1.0.4)"
+        required: true
+      cherie_ref:
+        description: "Commit/branch of rork-studio-cherie-closet to build"
+        default: "c12601578b9ff6697f79d4fedde2795e59ceaade"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 90
+    env:
+      MARKETING_VERSION: ${{ inputs.marketing_version }}
+      CHERIE_REF: ${{ inputs.cherie_ref }}
+      ASC_KEY_ID: ${{ secrets.CHERIE_ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.CHERIE_ASC_ISSUER_ID }}
+    steps:
+      - name: Checkout (public placeholder)
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          ls /Applications | grep -i Xcode || true
+          XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$XCODE_APP" ]; then XCODE_APP=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1); fi
+          echo "Selecting $XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+
+      - name: Clone private source (read-only deploy key)
+        env:
+          CHERIE_DEPLOY_KEY: ${{ secrets.CHERIE_DEPLOY_KEY }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$CHERIE_DEPLOY_KEY" > ~/.ssh/cherie_deploy_key
+          chmod 600 ~/.ssh/cherie_deploy_key
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          GIT_SSH_COMMAND="ssh -i ~/.ssh/cherie_deploy_key -o IdentitiesOnly=yes" \
+            git clone --depth 50 git@github.com:Daisuke134/rork-studio-cherie-closet.git cherie
+          cd cherie && git checkout "$CHERIE_REF" && git log --oneline -1
+
+      - name: Install App Store Connect API key
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s' "${{ secrets.CHERIE_ASC_PRIVATE_KEY }}" > ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          chmod 600 ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          test -s ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8 && echo "key file present"
+
+      - name: Archive
+        working-directory: cherie/ios
+        run: |
+          set -o pipefail
+          BUILD_NUMBER=$(TZ=Asia/Tokyo date +%Y%m%d%H%M)
+          echo "BUILD_NUMBER=${BUILD_NUMBER}" >> "$GITHUB_ENV"
+          echo "Building $MARKETING_VERSION build ${BUILD_NUMBER}"
+          KEY_PATH=~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          xcodebuild archive \
+            -project STUDIOCHERIE.xcodeproj \
+            -scheme STUDIOCHERIE \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$PWD/build/STUDIOCHERIE.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM=S5U8UH3JLJ \
+            MARKETING_VERSION=${MARKETING_VERSION} \
+            CURRENT_PROJECT_VERSION=${BUILD_NUMBER} \
+            2>&1 | tee archive.log | tail -40
+
+      - name: Export IPA
+        working-directory: cherie/ios
+        run: |
+          set -o pipefail
+          KEY_PATH=~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          xcodebuild -exportArchive \
+            -archivePath "$PWD/build/STUDIOCHERIE.xcarchive" \
+            -exportOptionsPlist "$PWD/ExportOptions.CI.plist" \
+            -exportPath "$PWD/build/ipa" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            2>&1 | tee export.log | tail -40
+          ls -la build/ipa
+
+      - name: Upload to TestFlight
+        working-directory: cherie/ios
+        run: |
+          set -euo pipefail
+          IPA=$(ls build/ipa/*.ipa | head -1)
+          echo "Uploading $IPA"
+          xcrun altool --upload-app -f "$IPA" -t ios \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" || \
+          xcrun altool --upload-app -f "$IPA" -t ios \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" --verbose
+
+      - name: Upload IPA and logs (artifact)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cherie-${{ inputs.marketing_version }}-${{ env.BUILD_NUMBER || github.run_id }}
+          path: |
+            cherie/ios/build/ipa/*.ipa
+            cherie/ios/archive.log
+            cherie/ios/export.log
+          if-no-files-found: warn
