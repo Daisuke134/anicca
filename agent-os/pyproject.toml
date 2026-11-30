@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentos-files"
+version = "0.1.0"
+description = "GitHub-files-only coordination for a fleet of AI agents: inboxes, activity log, cron worker loop, liveness."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+dependencies = []
+classifiers = ["License :: OSI Approved :: MIT License", "Programming Language :: Python :: 3"]
+
+[project.urls]
+Homepage = "https://github.com/Daisuke134/anicca/tree/main/agent-os"
+
+[project.scripts]
+agentos = "agentos.cli:main"
+
+[tool.setuptools]
+packages = ["agentos"]
