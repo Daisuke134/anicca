@@ -104,11 +104,15 @@
     }
   ],
   "rejected_fixtures": 5,
-  "seconds": 0.6913892499869689,
+  "seconds": 0.7120690000010654,
   "normal_trace_sha256": "c3bd6fcd3d0d31a3dbd568033864133d65731fddf511ed153388d18b97c7cf86",
   "replay_matches": true,
   "code_blob": "af36fa7608df21e82ef07f7d77684c8d72a22276",
   "normal_seconds": 0.6913892499869689,
   "negative_tests_scope": "synthetic engineering fixtures only",
-  "isolation_scope": "policy receives state and RNG; scorer derives reward independently; same process, not sandbox/security isolation"
+  "isolation_scope": "policy receives state and RNG; scorer derives reward independently; same process, not sandbox/security isolation",
+  "replay_trace_sha256": "c3bd6fcd3d0d31a3dbd568033864133d65731fddf511ed153388d18b97c7cf86",
+  "replay_status": "normal and python -O stdout verified; identical six-arm results and trace digest",
+  "total_episodes": 6000,
+  "total_steps": 170596
 }
