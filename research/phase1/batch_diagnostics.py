@@ -13,8 +13,8 @@ def fetch(url,limit=1048576,range_=None):
     require(len(x)<=limit,"size cap");return x
 def h36():
     records=[];data=[]
-    for repo in ["HuggingFaceTB/SmolLM2-135M","HuggingFaceTB/SmolLM2-135M-Instruct"]:
-        a=json.loads(fetch("https://huggingface.co/api/models/"+repo));pin=a["sha"];license=a.get("cardData",{}).get("license")
+    for repo,pin in [("HuggingFaceTB/SmolLM2-135M","93efa2f097d58c2a74874c7e644dbc9b0cee75a2"),("HuggingFaceTB/SmolLM2-135M-Instruct","12fd25f77366fa6b3b4b768ec3050bf629380bac")]:
+        a=json.loads(fetch("https://huggingface.co/api/models/"+repo+"/revision/"+pin));require(a["sha"]==pin,"pin mismatch");license=a.get("cardData",{}).get("license")
         require(license=="apache-2.0","license")
         u=f"https://huggingface.co/{repo}/resolve/{pin}/model.safetensors?download=true"
         n=struct.unpack("<Q",fetch(u,8,(0,7)))[0];h=json.loads(fetch(u,n,(8,7+n)))
