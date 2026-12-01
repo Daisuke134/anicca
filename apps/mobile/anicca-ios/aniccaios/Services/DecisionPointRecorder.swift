@@ -293,6 +293,12 @@ final class DecisionPointRecorder {
     }
 
     func recordResponse(deliveryId: String, event: ManagerBenchEvent, at date: Date = Date(), messageId: String? = nil) {
+        // Stage D: the local store is not enough. Mirror the same delivery_id to the
+        // authenticated Manager journal so the sender's assignment joins in
+        // production. It is best-effort and idempotent server-side, so post it even
+        // when the local record is already closed or outside its window; otherwise
+        // a device-local dedup would silently drop the only production evidence.
+        Task { _ = await ManagerObservationService.shared.post(deliveryId: deliveryId, event: event, at: date) }
         guard DecisionPointStore.shared.recordResponse(personId: personId, deliveryId: deliveryId, event: event, at: date, messageId: messageId) else { return }
         let recordedMessageId = DecisionPointStore.shared.allCases().first { $0.personId == personId && $0.deliveryId == deliveryId }?.stimulus.messageId ?? messageId
         AppState.shared.recordSyntheticIntervention(messageId: recordedMessageId, deliveryId: deliveryId, event: event.rawValue, at: date)
@@ -314,6 +320,15 @@ final class DecisionPointRecorder {
     /// A sender may attach its complete assignment using the same snake_case
     /// schema under decision_point. Missing metadata remains pending evidence.
     /// The device never reconstructs the sender's assignment probability.
+    ///
+    /// Two valid assignment shapes are accepted:
+    /// - a catalog policy (`rule_v1` / `rule_v3_synthetic_user`) whose stimulus
+    ///   message is a known quote, or
+    /// - the Manager generator (`manager-generated-v1`), whose chosen stimulus
+    ///   is `generated:<delivery_id>:<candidate_id>`. A locally synthesized
+    ///   `SyntheticUser` is never treated as `manager-generated-v1`, so the
+    ///   probability is still the sender's, not a device guess. Its category is
+    ///   the generated candidate `kind`, not a catalog quote category.
     func recordNotificationAssignment(userInfo: [AnyHashable: Any], deliveryId: String) {
         guard var payload = userInfo["decision_point"] as? [String: Any] else { return }
         payload["person_id"] = personId
@@ -323,22 +338,53 @@ final class DecisionPointRecorder {
         payload["outcome_window_sec"] = outcomeWindowSec
         payload["response"] = [String: Any]()
         payload.removeValue(forKey: "observation_window_closed_at")
+        let catalogPolicies = ["rule_v1", PersonalizedNudgeSelector.policyVersion]
         guard JSONSerialization.isValidJSONObject(payload),
               let data = try? JSONSerialization.data(withJSONObject: payload),
               var row = try? ManagerBenchCase.decoder.decode(ManagerBenchCase.self, from: data),
               row.hasValidAssignment, row.stimulus.scheduledAt != nil,
               row.stimulus.treatmentAssigned == row.stimulus.messageId,
-              ["rule_v1", PersonalizedNudgeSelector.policyVersion].contains(row.stimulus.policyVersion),
-              let quote = QuoteProvider.shared.byId(row.stimulus.messageId, preferredLanguage: AppState.shared.effectiveLanguage),
-              Self.isEnumeratedSituation(row.situation) else { return }
-        let traits = AdaptiveAffirmationCatalog.traits(for: quote)
-        row.stimulus.category = quote.categoryID
-        row.stimulus.tags = Array(Set(traits.map { [$0.tone, $0.intensity] + $0.beliefThemes + $0.contexts + $0.methods + $0.timeBands } ?? [])).sorted()
-        // Delivery and human reactions come exclusively from OS/app callbacks.
-        row.stimulus.deliveredAt = nil
-        if DecisionPointStore.shared.append(row) {
-            AppState.shared.recordSyntheticIntervention(messageId: quote.id, deliveryId: deliveryId, event: "selected", at: row.decisionPointAt)
+              catalogPolicies.contains(row.stimulus.policyVersion) || row.stimulus.policyVersion == ManagerGeneratorPolicy.version else { return }
+        if row.stimulus.policyVersion == ManagerGeneratorPolicy.version {
+            // Manager-generated: the sender already supplied category/tags/text.
+            // Supply only the person's own conditioning; never a catalog lookup.
+            if !Self.isEnumeratedSituation(Self.completedSituation(row.situation, policyVersion: row.stimulus.policyVersion)) { return }
+            row.stimulus.deliveredAt = nil
+            if DecisionPointStore.shared.append(row) { recordSyntheticSelection(row) }
+        } else {
+            guard let quote = QuoteProvider.shared.byId(row.stimulus.messageId, preferredLanguage: AppState.shared.effectiveLanguage),
+                  Self.isEnumeratedSituation(Self.completedSituation(row.situation, policyVersion: row.stimulus.policyVersion)) else { return }
+            let traits = AdaptiveAffirmationCatalog.traits(for: quote)
+            row.stimulus.category = quote.categoryID
+            row.stimulus.tags = Array(Set(traits.map { [$0.tone, $0.intensity] + $0.beliefThemes + $0.contexts + $0.methods + $0.timeBands } ?? [])).sorted()
+            // Delivery and human reactions come exclusively from OS/app callbacks.
+            row.stimulus.deliveredAt = nil
+            if DecisionPointStore.shared.append(row) {
+                AppState.shared.recordSyntheticIntervention(messageId: quote.id, deliveryId: deliveryId, event: "selected", at: row.decisionPointAt)
+            }
         }
+    }
+
+    private func recordSyntheticSelection(_ row: ManagerBenchCase) {
+        AppState.shared.recordSyntheticIntervention(messageId: row.stimulus.messageId, deliveryId: row.deliveryId, event: "selected", at: row.decisionPointAt)
+    }
+
+    /// The sender sends enumerated axis ids but no local situation; the device
+    /// supplies the person's own synthetic-user snapshot and measured
+    /// notification permission so both pipelines share one conditioning shape.
+    static func completedSituation(_ situation: ManagerBenchCase.Situation, policyVersion: String) -> ManagerBenchCase.Situation {
+        guard policyVersion == ManagerGeneratorPolicy.version else { return situation }
+        let snapshot = AppState.shared.syntheticUser.answerSnapshot
+        var completed = situation
+        if completed.answerSnapshot.isEmpty { completed.answerSnapshot = snapshot.values }
+        completed.answerVersion = completed.answerVersion == 0 ? snapshot.version : completed.answerVersion
+        if !["morning", "day", "evening", "night", "unknown"].contains(completed.scheduledTimeBand) {
+            completed.scheduledTimeBand = "unknown"
+        }
+        if completed.notificationPermission == "unknown" {
+            completed.notificationPermission = NotificationScheduler.shared.observedAuthorizationStatus
+        }
+        return completed
     }
 
     static func isEnumeratedSituation(_ situation: ManagerBenchCase.Situation) -> Bool {

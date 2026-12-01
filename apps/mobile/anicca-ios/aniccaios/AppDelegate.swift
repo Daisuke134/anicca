@@ -143,6 +143,12 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         let stimulus = decision?["stimulus"] as? [String: Any]
         let messageId = userInfo["quoteId"] as? String ?? stimulus?["message_id"] as? String
         DecisionPointRecorder.shared.recordNotificationAssignment(userInfo: userInfo, deliveryId: deliveryId)
+        // Stage D: also write the sender's assignment row (with candidate ids and
+        // the assignment probability) to the joinable Manager journal, not only to
+        // the local store, so a consented export can see both arms. Best-effort and
+        // idempotent; a missing or rejected join must not affect the receipt.
+        Task { _ = await ManagerObservationService.shared.postAssignment(
+            deliveryPoint: decision, deliveryId: deliveryId, at: notification.date) }
         DecisionPointRecorder.shared.recordDelivery(
             deliveryId: deliveryId, messageId: messageId ?? "unavailable",
             source: "notification", userInfo: userInfo, at: notification.date

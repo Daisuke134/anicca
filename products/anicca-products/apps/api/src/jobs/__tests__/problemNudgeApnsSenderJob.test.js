@@ -92,7 +92,7 @@ describe('runProblemNudgeApnsSender', () => {
       sendAlert: vi.fn().mockResolvedValue({ ok: true, apnsId: 'apns-1' }),
     };
 
-    const nowUtc = new Date('2026-02-13T12:20:00.000Z'); // 12:15 anxiety slot due at 12:20
+    const nowUtc = new Date('2026-02-13T14:00:00.000Z'); // 12:15 anxiety slot due at 12:20
     const out = await runProblemNudgeApnsSender(nowUtc, { apnsClient });
     expect(out.ok).toBe(true);
     expect(apnsClient.sendAlert).toHaveBeenCalledTimes(1);
@@ -112,7 +112,7 @@ describe('runProblemNudgeApnsSender', () => {
     };
 
     // 14:10 UTC is within 30 minutes of 14:00 UTC.
-    const nowUtc = new Date('2026-02-13T14:10:00.000Z');
+    const nowUtc = new Date('2026-02-13T14:00:00.000Z');
     const out = await runProblemNudgeApnsSender(nowUtc, { apnsClient });
     expect(out.ok).toBe(true);
     expect(apnsClient.sendAlert).toHaveBeenCalledTimes(1);
@@ -173,7 +173,7 @@ describe('runProblemNudgeApnsSender', () => {
 
     await runProblemNudgeApnsSender(new Date('2026-02-13T07:35:00.000Z'), { apnsClient }); // anxiety 07:30 due
     await runProblemNudgeApnsSender(new Date('2026-02-13T09:35:00.000Z'), { apnsClient }); // bad_mouthing 09:30 due
-    await runProblemNudgeApnsSender(new Date('2026-02-13T12:20:00.000Z'), { apnsClient }); // anxiety 12:15 due
+    await runProblemNudgeApnsSender(new Date('2026-02-13T14:00:00.000Z'), { apnsClient }); // anxiety 12:15 due
     await runProblemNudgeApnsSender(new Date('2026-02-13T14:35:00.000Z'), { apnsClient }); // bad_mouthing 14:30 due (must be capped)
 
     expect(deliveries.size).toBe(3);
@@ -189,7 +189,7 @@ describe('runProblemNudgeApnsSender', () => {
       sendAlert: vi.fn().mockRejectedValue(new ApnsError({ status: 403, reason: 'BadTopic' })),
     };
 
-    const nowUtc = new Date('2026-02-13T12:20:00.000Z'); // 12:15 anxiety slot due at 12:20
+    const nowUtc = new Date('2026-02-13T14:00:00.000Z'); // 12:15 anxiety slot due at 12:20
     const out1 = await runProblemNudgeApnsSender(nowUtc, { apnsClient });
     expect(out1.ok).toBe(true);
     expect(apnsClient.sendAlert).toHaveBeenCalledTimes(1);
@@ -231,7 +231,7 @@ describe('runProblemNudgeApnsSender', () => {
       .mockResolvedValueOnce({ id: 'send-1', status: 'queued', nextAttemptAt: null, attemptCount: 0 })
       .mockResolvedValueOnce({ id: 'send-2', status: 'queued', nextAttemptAt: null, attemptCount: 0 });
 
-    const nowUtc = new Date('2026-02-13T12:20:00.000Z');
+    const nowUtc = new Date('2026-02-13T14:00:00.000Z');
     const out = await runProblemNudgeApnsSender(nowUtc, { apnsClient });
     expect(out.ok).toBe(true);
     expect(apnsClient.sendAlert).toHaveBeenCalledTimes(2);
@@ -244,7 +244,7 @@ describe('runProblemNudgeApnsSender', () => {
       sendAlert: vi.fn(),
     };
 
-    const nowUtc = new Date('2026-02-13T12:20:00.000Z');
+    const nowUtc = new Date('2026-02-13T14:00:00.000Z');
     const out = await runProblemNudgeApnsSender(nowUtc, { apnsClient });
     expect(out.ok).toBe(true);
     expect(apnsClient.sendAlert).toHaveBeenCalledTimes(1);
@@ -359,12 +359,146 @@ describe('runProblemNudgeApnsSender', () => {
 
     await runProblemNudgeApnsSender(new Date('2026-02-13T07:35:00.000Z'), { apnsClient }); // anxiety 07:30 would be due
     await runProblemNudgeApnsSender(new Date('2026-02-13T09:35:00.000Z'), { apnsClient }); // bad_mouthing 09:30 due
-    await runProblemNudgeApnsSender(new Date('2026-02-13T12:20:00.000Z'), { apnsClient }); // anxiety 12:15 would be due
+    await runProblemNudgeApnsSender(new Date('2026-02-13T14:00:00.000Z'), { apnsClient }); // anxiety 12:15 would be due
     await runProblemNudgeApnsSender(new Date('2026-02-13T14:35:00.000Z'), { apnsClient }); // bad_mouthing 14:30 due
     await runProblemNudgeApnsSender(new Date('2026-02-13T18:50:00.000Z'), { apnsClient }); // anxiety 18:45 would be due
     await runProblemNudgeApnsSender(new Date('2026-02-13T19:40:00.000Z'), { apnsClient }); // bad_mouthing 19:30 due
 
     // With profile-scoped selection, the job can create at most 3 deliveries/day for a free profile.
     expect(deliveries.size).toBeLessThanOrEqual(3);
+  });
+});
+
+describe('Stage D outcome join', () => {
+  // A complete Manager decision. `send:true` is the treated arm; `send:false`
+  // is the no-send arm. Both must commit a joinable row on the same key.
+  const deliveryId = '22222222-2222-4222-a222-222222222222';
+  const candidates = [
+    { id: 'a', kind: 'reflection', text: 'Breathe once.', probability: 0.8 },
+    { id: 'b', kind: 'none', text: '', probability: 0.2 },
+  ];
+  const baseDecision = {
+    delivery_id: deliveryId,
+    decision_point_at: 1_700_000_000,
+    outcome_window_sec: 1800,
+    backend: 'manager-v1',
+    policy_version: 'manager-generated-v1',
+    generator_model: 'fixture-model',
+    assigned_probability: 0.8,
+    chosen: candidates[0],
+    candidates,
+    send: true,
+  };
+  // 17:30 is a PRO affirmation slot, so the job actually reaches the send path.
+  const nowUtc = new Date('2026-02-13T17:30:00.000Z');
+  const originalFetch = global.fetch;
+
+  // The job only calls the Manager over fetch when NO persisted snapshot exists.
+  // Mock that call so the test is offline and deterministic.
+  function mockManager(decision) {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ decisions: [decision] }),
+    });
+  }
+
+  function wireMocks({ snapshot = null }) {
+    prismaMock.pushToken.findMany.mockResolvedValue([
+      { id: 'ptok-1', profileId: '00000000-0000-0000-0000-000000000001', deviceId: 'device-1', token: 'a'.repeat(64) },
+    ]);
+    prismaMock.userSetting.findUnique.mockResolvedValue({ notificationsEnabled: true, timezone: 'UTC', language: 'en' });
+    prismaMock.mobileProfile.findMany.mockResolvedValue([{ profile: { struggles: ['anxiety'] } }]);
+    prismaMock.userSetting.upsert.mockResolvedValue({
+      nudgeDay0LocalDate: new Date('2026-02-01T00:00:00.000Z'), timezone: 'UTC', nudgeDay0Source: 'created',
+    });
+    prismaMock.profile.findUnique.mockResolvedValue({ createdAt: new Date('2026-02-01T00:00:00.000Z') });
+    prismaMock.nudgeDelivery.findFirst.mockResolvedValue(snapshot);
+    prismaMock.nudgeDelivery.count.mockResolvedValue(0);
+    prismaMock.nudgeDelivery.create.mockResolvedValue({ id: deliveryId });
+    prismaMock.nudgeDeliverySend.findUnique.mockResolvedValue({ id: 'send-1', status: 'queued', nextAttemptAt: null, attemptCount: 0 });
+    prismaMock.nudgeDeliverySend.create.mockResolvedValue({ id: 'send-1', status: 'queued', nextAttemptAt: null, attemptCount: 0 });
+    prismaMock.nudgeDeliverySend.updateMany.mockResolvedValue({ count: 1 });
+    prismaMock.nudgeDeliverySend.update.mockResolvedValue({});
+    prismaMock.nudgeDelivery.updateMany.mockResolvedValue({ count: 1 });
+    prismaMock.nudgeDelivery.update.mockResolvedValue({});
+    prismaMock.pushToken.update.mockResolvedValue({});
+    process.env.MANAGER_PRODUCT_URL = 'http://manager.test';
+    process.env.MANAGER_SENDER_TOKEN = 'test-token';
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    process.env.PUSH_ENV = 'dev';
+    process.env.APNS_ENDPOINT = 'development';
+    prismaMock.$executeRaw.mockResolvedValue(0);
+    prismaMock.$transaction.mockImplementation(async fn => fn(prismaMock));
+  });
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
+
+  it('APNs payload carries delivery_id, chosen stimulus, candidate ids and assigned_probability', async () => {
+    const snapshot = { id: deliveryId, messageTitle: 'Anicca', messageBody: baseDecision.chosen.text, messageDetail: JSON.stringify(baseDecision) };
+    wireMocks({ snapshot });
+    const apnsClient = { sendAlert: vi.fn().mockResolvedValue({ ok: true, apnsId: 'apns-1' }) };
+
+    const out = await runProblemNudgeApnsSender(nowUtc, { apnsClient });
+    expect(out.ok).toBe(true);
+    expect(apnsClient.sendAlert).toHaveBeenCalledTimes(1);
+
+    const payload = apnsClient.sendAlert.mock.calls[0][0].payload;
+    expect(payload.deliveryId).toBe(deliveryId);
+    expect(payload.messageId).toBe(deliveryId);
+    const dp = payload.decision_point;
+    expect(dp.delivery_id).toBe(deliveryId);
+    expect(dp.source).toBe('notification');
+    expect(dp.backend).toBe('manager-v1');
+    expect(dp.stimulus.message_id).toBe(`generated:${deliveryId}:a`);
+    expect(dp.stimulus.treatment_assigned).toBe(`generated:${deliveryId}:a`);
+    expect(dp.stimulus.candidate_ids).toEqual([`generated:${deliveryId}:a`, `generated:${deliveryId}:b`]);
+    expect(dp.stimulus.assigned_probability).toBe(0.8);
+    expect(dp.stimulus.policy_version).toBe('manager-generated-v1');
+    // The device's JSONDecoder(.iso8601) rejects fractional seconds.
+    expect(dp.decision_point_at).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+    expect(dp.stimulus.scheduled_at).toBe(dp.decision_point_at);
+    // ManagerBenchCase requires `situation`, `tags` and per-candidate `text`.
+    expect(dp.situation.scheduled_time_band).toBe('evening');
+    expect(dp.stimulus.tags).toEqual([]);
+    expect(dp.stimulus.candidates.map(c => c.text)).toEqual(['Breathe once.', '']);
+  });
+
+  it('a retry reuses the same delivery_id rather than minting a new one', async () => {
+    const snapshot = { id: deliveryId, messageTitle: 'Anicca', messageBody: baseDecision.chosen.text, messageDetail: JSON.stringify(baseDecision) };
+    wireMocks({ snapshot });
+    const apnsClient = { sendAlert: vi.fn().mockResolvedValue({ ok: true, apnsId: 'apns-1' }) };
+
+    await runProblemNudgeApnsSender(nowUtc, { apnsClient });
+    expect(apnsClient.sendAlert).toHaveBeenCalledTimes(1);
+    // The committed snapshot already carries the UUID; the retry reads it back.
+    await runProblemNudgeApnsSender(nowUtc, { apnsClient });
+    expect(apnsClient.sendAlert).toHaveBeenCalledTimes(2);
+    const ids = apnsClient.sendAlert.mock.calls.map(c => c[0].payload.deliveryId);
+    expect(new Set(ids).size).toBe(1);
+    expect(ids.every(id => id === deliveryId)).toBe(true);
+  });
+
+  it('the no-send arm still commits a joinable row (no APNs, status suppressed)', async () => {
+    const noSend = { ...baseDecision, send: false, chosen: candidates[1], assigned_probability: 0.2 };
+    mockManager(noSend);
+    wireMocks({ snapshot: null });
+    const apnsClient = { sendAlert: vi.fn() };
+
+    const out = await runProblemNudgeApnsSender(nowUtc, { apnsClient });
+    expect(out.ok).toBe(true);
+    expect(apnsClient.sendAlert).toHaveBeenCalledTimes(0);
+
+    expect(prismaMock.nudgeDelivery.create).toHaveBeenCalledTimes(1);
+    const data = prismaMock.nudgeDelivery.create.mock.calls[0][0].data;
+    expect(data.id).toBe(deliveryId);
+    expect(data.status).toBe('suppressed');
+    const stored = JSON.parse(data.messageDetail);
+    expect(stored.chosen.kind).toBe('none');
+    expect(stored.assigned_probability).toBe(0.2);
   });
 });

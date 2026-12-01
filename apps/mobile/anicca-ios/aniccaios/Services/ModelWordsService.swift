@@ -1,6 +1,12 @@
 import Foundation
 import CryptoKit
 
+/// The one policy label for model-generated interventions. Kept in one place so
+/// the home service and the notification-assignment decoder cannot drift.
+enum ManagerGeneratorPolicy {
+    static let version = "manager-generated-v1"
+}
+
 /// The server chooses once and commits the assignment before returning it.
 struct ModelWordDecision: Decodable {
     struct Candidate: Decodable, Equatable {

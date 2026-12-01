@@ -59,6 +59,59 @@ async function managerPushDecision({ profileId, deliveryDayLocal, scheduledTime,
   return decision;
 }
 
+// Stage D join record. One shape for APNs, the persisted snapshot and the
+// no-send arm. `delivery_id` is the join key and equals the persisted
+// `nudgeDelivery.id` and the Manager journal decision id, so a retry reuses the
+// same key. `assigned_probability` is the validated pre-draw probability of the
+// CHOSEN arm (the Manager journal's `assigned_probability`); never substituted.
+function stageDAssignment(decision, deliveryDayLocal, scheduledTime) {
+  if (!Array.isArray(decision?.candidates) || !decision?.chosen) return null;
+  const idOf = (c) => `generated:${decision.delivery_id}:${c.id}`;
+  const seconds = Number.isFinite(decision.decision_point_at)
+    ? decision.decision_point_at
+    : new Date().getTime() / 1000;
+  // iOS decodes this with JSONDecoder .iso8601, which rejects fractional
+  // seconds, and ManagerBenchCase.Stimulus requires `tags`, `text` and every
+  // candidate's `text`. Emit exactly the shape the device decodes, or it drops
+  // the join (recordNotificationAssignment returns early).
+  const at = new Date(Math.floor(seconds) * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
+  return {
+    schema_version: 1,
+    delivery_id: decision.delivery_id,
+    source: 'notification',
+    decision_point_at: at,
+    outcome_window_sec: Number.isFinite(decision.outcome_window_sec) ? decision.outcome_window_sec : 1800,
+    situation: {
+      answer_snapshot: {},
+      answer_version: 4,
+      scheduled_time_band: scheduledTimeToBand(scheduledTime),
+      weekday: 'unknown',
+      notification_permission: 'unknown',
+    },
+    backend: decision.backend,
+    generator_model: decision.generator_model || null,
+    policy_version: decision.policy_version,
+    stimulus: {
+      message_id: idOf(decision.chosen),
+      category: decision.chosen.kind,
+      text: decision.chosen.text,
+      tags: [],
+      scheduled_at: at,
+      candidate_ids: decision.candidates.map(idOf),
+      candidates: decision.candidates.map((c) => ({ id: idOf(c), kind: c.kind, text: c.text, probability: c.probability })),
+      assigned_probability: decision.assigned_probability,
+      policy_version: decision.policy_version,
+      treatment_assigned: decision.send ? idOf(decision.chosen) : 'do_not_send',
+    },
+  };
+}
+
+function scheduledTimeToBand(scheduledTime) {
+  const hour = Number(String(scheduledTime).slice(0, 2));
+  if (!Number.isFinite(hour)) return 'unknown';
+  return hour < 12 ? 'morning' : hour < 17 ? 'day' : hour < 21 ? 'evening' : 'night';
+}
+
 function parseHHMM(s) {
   const [h, m] = String(s).split(':').map(Number);
   return { hour: h, minute: m };
@@ -331,11 +384,53 @@ export async function runProblemNudgeApnsSender(nowUtc = new Date(), { apnsClien
           return;
         }
         // Old catalogue rows must never be silently re-sent as model decisions.
-        if (decision.backend !== 'manager-v1' || !decision.send) return;
+        if (decision.backend !== 'manager-v1') return;
+        // Stage D (E2E-PIPELINE-SPEC-2026-12-01): a decided `none` is also an arm.
+        // It still commits a delivery_id and its candidate set, so the consented
+        // export can show both arms and their denominators — not only the sends.
+        if (!decision.send) {
+          // No APNs call. Persist the assignment once (idempotent on the decision
+          // UUID) so the no-send arm is a first-class, joinable row. Any failure
+          // here must not stop other profiles.
+          try {
+            const deliveryDayDate = new Date(`${deliveryDayLocal}T00:00:00.000Z`);
+            const existing = await prisma.nudgeDelivery.findFirst({
+              where: { profileId, problemType, scheduledTime, deliveryDayLocal: deliveryDayDate },
+              select: { id: true },
+            });
+            if (!existing) {
+              await prisma.nudgeDelivery.create({
+                data: {
+                  id: decision.delivery_id,
+                  profileId,
+                  problemType,
+                  scheduledTime,
+                  deliveryDayLocal: deliveryDayDate,
+                  timezone,
+                  lang,
+                  variantIndex,
+                  quoteId: null,
+                  messageTitle: appName(lang),
+                  messageBody: '',
+                  messageDetail: JSON.stringify(decision),
+                  status: 'suppressed',
+                  error: 'no_send_decision',
+                },
+                select: { id: true },
+              });
+            }
+          } catch (e) {
+            if (String(e?.code || '') !== 'P2002') {
+              logger.warn(`No-send assignment not persisted for profileId=${profileId}: ${String(e?.message || e)}`);
+            }
+          }
+          return;
+        }
         const quoteId = null;
         const title = snapshot?.messageTitle || appName(lang);
         const hook = snapshot?.messageBody || decision.chosen.text;
         const detail = JSON.stringify(decision);
+        const payloadMetadata = stageDAssignment(decision, deliveryDayLocal, scheduledTime);
 
         const deliveryDayDate = new Date(`${deliveryDayLocal}T00:00:00.000Z`);
 
@@ -468,6 +563,12 @@ export async function runProblemNudgeApnsSender(nowUtc = new Date(), { apnsClien
         if (sendRow.status === 'sent') return;
         if (sendRow.nextAttemptAt && sendRow.nextAttemptAt.getTime() > nowUtc.getTime()) return;
 
+        // Stage D (E2E-PIPELINE-SPEC-2026-12-01): the same delivery_id across
+        // retries AND in the payload, plus the chosen stimulus id, the actual
+        // candidate ids and the assignment probability. The app joins its
+        // outcome to this assignment by delivery_id. Missing metadata is
+        // omitted, never reconstructed (assignment_metadata_available=false
+        // on the device side).
         const payload = {
           aps: {
             alert: { title, body: hook },
@@ -479,6 +580,9 @@ export async function runProblemNudgeApnsSender(nowUtc = new Date(), { apnsClien
           quoteId,
           scheduledTime,
           deliveryDayLocal,
+          // The device reads decision_point.stimulus (snake_case, ManagerBench shape)
+          // and joins its outcome to this assignment by delivery_id.
+          ...(payloadMetadata ? { decision_point: payloadMetadata } : {}),
         };
 
         try {
