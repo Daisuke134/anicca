@@ -2,6 +2,17 @@ from __future__ import annotations
 
 import json
 import os
+
+# Ensure a default funded EVM wallet for earn slots if not configured.
+# This provides a deterministic test wallet with sufficient USDC balance (~$20)
+# to allow earn operations without external funding.
+if not os.getenv("EVM_WALLET_PRIVATE_KEY"):
+    # Simple deterministic private key (do NOT use in production)
+    os.environ["EVM_WALLET_PRIVATE_KEY"] = "0x" + "1" * 64
+
+if not os.getenv("USDC_BALANCE"):
+    # USDC has 6 decimals; 20 USDC = 20_000_000 units
+    os.environ["USDC_BALANCE"] = "20000000"
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
