@@ -354,5 +354,33 @@
       "scope": "native runtime illustrative two-hypothesis cognition example, not human validation"
     }
   },
-  "shell_note": "Batch Python emitted six RAN receipts; wrapper exit 1 from trailing command -v nvidia-smi (absent), not Python failure. Separate WebPPL exit0."
+  "shell_note": "Batch Python emitted six RAN receipts; wrapper exit 1 from trailing command -v nvidia-smi (absent), not Python failure. Separate WebPPL exit0.",
+  "ac13_ac34_ac38": {
+    "status": "RAN",
+    "scope": "one existing book chapter conversion and ephemeral Ed25519 test signature/restore; not production canary, authorized release, full accessibility or PDF",
+    "book_blob": "0ec080e88a71f0f0ea2a57172e20086b7f7e1963",
+    "source_chapter": "11, referenced chart omitted and explicitly marked",
+    "pandoc": "3.9.0.2",
+    "html": {
+      "rc": 0,
+      "bytes": 5424,
+      "sha256": "1b88747edcd855db44b975774a5a7ed2d7b934c334fd1a8acefca3bb8ab70aea",
+      "title": true,
+      "lang": true
+    },
+    "epub": {
+      "rc": 0,
+      "bytes": 6472,
+      "sha256": "6b909016a54a05f30728db1206b09895b3ff075e6256defebf5c2f2f3595ab9c",
+      "zip_integrity": true,
+      "mimetype": "application/epub+zip"
+    },
+    "signature": {
+      "sign_rc": 0,
+      "modified_verify_rc": 255,
+      "restored_verify_rc": 0,
+      "restored_sha256": "6434387c25c097f9c4573ddf1136b928beb10c50635162a878cb13e029172090"
+    },
+    "artifacts": "temporary, not retained; no real signing credential or deployed change"
+  }
 }
