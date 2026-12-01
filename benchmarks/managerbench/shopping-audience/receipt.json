@@ -1,0 +1,68 @@
+{
+  "status": "PARTIAL",
+  "dataset": "Sakar and Kastro, Online Shoppers Purchasing Intention Dataset, UCI 468, CC BY 4.0",
+  "source": "https://archive.ics.uci.edu/static/public/468/online+shoppers+purchasing+intention+dataset.zip",
+  "zip_sha256": "2972e6184d3ad7beaaa831d9fc2b059dc3ee29df69d1ec593c466a5cd8485d14",
+  "csv_sha256": "b3055ee355f59134d851d32641183cb4a8b45def7124d2f50442a042f358e0d9",
+  "code_sha256": "51f7d54685f9f722d44156fc9da56c264a4d70dfcf5e643e1235f852de91c967",
+  "stdout_sha256": "8e01ee02b6e3342495631f4ba48faa187c6f5b2c671c369d281af172cb37d8ff",
+  "execution": "Mac mini CPU stdlib Python, normal and -O byte-identical, exit0",
+  "metrics": {
+    "train_n": 7605,
+    "test_n": 4725,
+    "train_purchase_rate": 0.12255095332018409,
+    "observed": 0.20656084656084656,
+    "predicted": {
+      "global": 0.12255095332018132,
+      "visitor_weekend": 0.12789575651390755,
+      "visitor_weekend_traffic": 0.13869887458872476
+    },
+    "brier": {
+      "global": 0.1709511253912292,
+      "visitor_weekend": 0.16967500846775888,
+      "visitor_weekend_traffic": 0.16664172862922602
+    },
+    "segment_macro_abs_error_n_ge_50": {
+      "global": 0.10163973921007992,
+      "visitor_weekend": 0.0665997024661661,
+      "visitor_weekend_traffic": 0.05923638706219165
+    },
+    "population_abs_error": {
+      "global": 0.08400989324066524,
+      "visitor_weekend": 0.078665090046939,
+      "visitor_weekend_traffic": 0.06786197197212179
+    },
+    "brier_rich_minus_global_ci95": [
+      -0.005863136873721367,
+      -0.002852620773010748
+    ],
+    "synthetic_rich_population_interval95": [
+      0.1295238095238095,
+      0.14857142857142858
+    ],
+    "months": {
+      "Nov": {
+        "n": 2998,
+        "actual": 0.25350233488992663,
+        "rich": 0.13586917071658267
+      },
+      "Dec": {
+        "n": 1727,
+        "actual": 0.1250723798494499,
+        "rich": 0.14361112253816577
+      }
+    },
+    "duplicate_full_rows": 125,
+    "bootstrap_draws": 2000,
+    "synthetic_draws": 1000,
+    "seed": 98
+  },
+  "limitations": [
+    "month holdout not proven chronological; fixed observed test mixture, not prospective acquisition distribution",
+    "125 identical full rows retained, no person IDs; iid session bootstrap conditional on fit not cluster interval",
+    "only 3 context features; traffic type availability at scoring time requires validation",
+    "synthetic interval is conditional Monte Carlo variation not forecast confidence",
+    "not native TinyTroupe, EDSL or Manager inference, not actual survey or client product counterfactual",
+    "no intervention, causal effect, deployment or paid pilot"
+  ]
+}
