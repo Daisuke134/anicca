@@ -382,5 +382,360 @@
       "restored_sha256": "6434387c25c097f9c4573ddf1136b928beb10c50635162a878cb13e029172090"
     },
     "artifacts": "temporary, not retained; no real signing credential or deployed change"
+  },
+  "readback_replay": {
+    "mode": "python -O pinned source",
+    "code_blob": "b569619869500428f2341085929d4758e54c6d5a",
+    "matches_excluding_timing": {
+      "h36": true,
+      "h43": true,
+      "ac16": true,
+      "ac19": true,
+      "h46": true,
+      "h42": true
+    },
+    "results": {
+      "h36": {
+        "status": "RAN",
+        "result": {
+          "records": [
+            {
+              "repo": "HuggingFaceTB/SmolLM2-135M",
+              "pin": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+              "license": "apache-2.0",
+              "key": "model.layers.0.self_attn.q_proj.weight",
+              "shape": [
+                576,
+                576
+              ],
+              "dtype": "BF16",
+              "offset": 62849096,
+              "sha256": "021d2a9fb7b00b7dd79f6d0c2413f34b5486a674f091f1af67c3361135c72fe6"
+            },
+            {
+              "repo": "HuggingFaceTB/SmolLM2-135M-Instruct",
+              "pin": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+              "license": "apache-2.0",
+              "key": "model.layers.0.self_attn.q_proj.weight",
+              "shape": [
+                576,
+                576
+              ],
+              "dtype": "BF16",
+              "offset": 62849096,
+              "sha256": "2b098b8e0e23b1ba6ba31774aa5b104e66395ea235efd8e58669f66e8cf6aa0c"
+            }
+          ],
+          "bytes": 262144,
+          "delta_zlib_bytes": 174629,
+          "full_zlib_bytes": 211532,
+          "zero_delta_bytes": 111200,
+          "encode_s": 0.054105082992464304,
+          "decode_s": 0.009847790992353112,
+          "roundtrip": true,
+          "scope": "actual matched public tensor prefix, CPU XOR/zlib only"
+        },
+        "seconds": 4.107124499976635
+      },
+      "h43": {
+        "status": "RAN",
+        "result": {
+          "scope": "fictional 10x10 lattice, five features, no empirical human validation",
+          "arms": [
+            {
+              "q": 2,
+              "runs": [
+                {
+                  "seed": 0,
+                  "distinct": 2,
+                  "active_edges": 31,
+                  "steps": 50000,
+                  "changes": 13062
+                },
+                {
+                  "seed": 1,
+                  "distinct": 1,
+                  "active_edges": 0,
+                  "steps": 31000,
+                  "changes": 7811
+                },
+                {
+                  "seed": 2,
+                  "distinct": 1,
+                  "active_edges": 0,
+                  "steps": 28500,
+                  "changes": 8257
+                },
+                {
+                  "seed": 3,
+                  "distinct": 2,
+                  "active_edges": 30,
+                  "steps": 50000,
+                  "changes": 13082
+                },
+                {
+                  "seed": 4,
+                  "distinct": 3,
+                  "active_edges": 34,
+                  "steps": 50000,
+                  "changes": 14511
+                },
+                {
+                  "seed": 5,
+                  "distinct": 1,
+                  "active_edges": 0,
+                  "steps": 20000,
+                  "changes": 6091
+                },
+                {
+                  "seed": 6,
+                  "distinct": 2,
+                  "active_edges": 24,
+                  "steps": 50000,
+                  "changes": 12417
+                },
+                {
+                  "seed": 7,
+                  "distinct": 4,
+                  "active_edges": 50,
+                  "steps": 50000,
+                  "changes": 14649
+                },
+                {
+                  "seed": 8,
+                  "distinct": 1,
+                  "active_edges": 0,
+                  "steps": 24000,
+                  "changes": 6419
+                },
+                {
+                  "seed": 9,
+                  "distinct": 1,
+                  "active_edges": 0,
+                  "steps": 30000,
+                  "changes": 7038
+                }
+              ],
+              "mean_distinct": 1.8,
+              "absorbed": 5
+            },
+            {
+              "q": 5,
+              "runs": [
+                {
+                  "seed": 0,
+                  "distinct": 2,
+                  "active_edges": 12,
+                  "steps": 50000,
+                  "changes": 15719
+                },
+                {
+                  "seed": 1,
+                  "distinct": 9,
+                  "active_edges": 84,
+                  "steps": 50000,
+                  "changes": 18261
+                },
+                {
+                  "seed": 2,
+                  "distinct": 1,
+                  "active_edges": 0,
+                  "steps": 42000,
+                  "changes": 12811
+                },
+                {
+                  "seed": 3,
+                  "distinct": 4,
+                  "active_edges": 76,
+                  "steps": 50000,
+                  "changes": 16854
+                },
+                {
+                  "seed": 4,
+                  "distinct": 7,
+                  "active_edges": 67,
+                  "steps": 50000,
+                  "changes": 17269
+                },
+                {
+                  "seed": 5,
+                  "distinct": 8,
+                  "active_edges": 68,
+                  "steps": 50000,
+                  "changes": 18456
+                },
+                {
+                  "seed": 6,
+                  "distinct": 9,
+                  "active_edges": 54,
+                  "steps": 50000,
+                  "changes": 17671
+                },
+                {
+                  "seed": 7,
+                  "distinct": 1,
+                  "active_edges": 0,
+                  "steps": 43500,
+                  "changes": 13582
+                },
+                {
+                  "seed": 8,
+                  "distinct": 7,
+                  "active_edges": 69,
+                  "steps": 50000,
+                  "changes": 16817
+                },
+                {
+                  "seed": 9,
+                  "distinct": 2,
+                  "active_edges": 47,
+                  "steps": 50000,
+                  "changes": 15843
+                }
+              ],
+              "mean_distinct": 5,
+              "absorbed": 2
+            },
+            {
+              "q": 20,
+              "runs": [
+                {
+                  "seed": 0,
+                  "distinct": 59,
+                  "active_edges": 0,
+                  "steps": 26500,
+                  "changes": 501
+                },
+                {
+                  "seed": 1,
+                  "distinct": 63,
+                  "active_edges": 0,
+                  "steps": 29000,
+                  "changes": 371
+                },
+                {
+                  "seed": 2,
+                  "distinct": 49,
+                  "active_edges": 2,
+                  "steps": 50000,
+                  "changes": 1411
+                },
+                {
+                  "seed": 3,
+                  "distinct": 57,
+                  "active_edges": 0,
+                  "steps": 12000,
+                  "changes": 380
+                },
+                {
+                  "seed": 4,
+                  "distinct": 47,
+                  "active_edges": 11,
+                  "steps": 50000,
+                  "changes": 1725
+                },
+                {
+                  "seed": 5,
+                  "distinct": 40,
+                  "active_edges": 0,
+                  "steps": 18500,
+                  "changes": 849
+                },
+                {
+                  "seed": 6,
+                  "distinct": 56,
+                  "active_edges": 0,
+                  "steps": 17000,
+                  "changes": 506
+                },
+                {
+                  "seed": 7,
+                  "distinct": 51,
+                  "active_edges": 0,
+                  "steps": 12000,
+                  "changes": 534
+                },
+                {
+                  "seed": 8,
+                  "distinct": 28,
+                  "active_edges": 0,
+                  "steps": 33500,
+                  "changes": 2305
+                },
+                {
+                  "seed": 9,
+                  "distinct": 45,
+                  "active_edges": 0,
+                  "steps": 20000,
+                  "changes": 839
+                }
+              ],
+              "mean_distinct": 49.5,
+              "absorbed": 8
+            }
+          ]
+        },
+        "seconds": 0.5705862499889918
+      },
+      "ac16": {
+        "status": "RAN",
+        "result": {
+          "scope": "isolated SQLite native transaction fixture, not production orchestrator",
+          "exit_codes": [
+            9,
+            0,
+            0
+          ],
+          "committed_counts": [
+            0,
+            1,
+            1
+          ]
+        },
+        "seconds": 0.044652792043052614
+      },
+      "ac19": {
+        "status": "RAN",
+        "result": {
+          "scope": "synthetic fail-closed policy fixture; not OPA or production isolation",
+          "cases": 10,
+          "allowed": 1,
+          "denied": 9
+        },
+        "seconds": 0.000014958030078560114
+      },
+      "h46": {
+        "status": "RAN",
+        "result": {
+          "scope": "illustrative exact Bayesian cognition; no participant data",
+          "prior": [
+            0.5,
+            0.5
+          ],
+          "likelihood": [
+            0.8,
+            0.2
+          ],
+          "posterior": [
+            0.8,
+            0.2
+          ]
+        },
+        "seconds": 0.0000075830030255019665
+      },
+      "h42": {
+        "status": "RAN",
+        "result": {
+          "scope": "two-action analytic staleness illustration only",
+          "ratios": [
+            1.8,
+            0.2
+          ],
+          "kl": 0.3680642071684971,
+          "expected_ratio": 1
+        },
+        "seconds": 0.00000866700429469347
+      }
+    }
   }
 }
