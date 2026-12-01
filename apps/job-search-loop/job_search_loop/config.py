@@ -19,6 +19,7 @@ class Settings:
     daily_target: int
     auto_apply_threshold: int
     compensation_floor_jpy: int
+    wallet: dict | None = None  # Will be initialized at runtime
 
 
 def _required_string(value: dict[str, Any], key: str, where: str) -> str:
