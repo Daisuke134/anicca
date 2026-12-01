@@ -175,5 +175,17 @@
       "high_precision_sample_weights": 32768
     }
   },
-  "seconds": 12.438955583027564
+  "seconds": 12.438955583027564,
+  "readback_replay": {
+    "mode": "python -O from GitHub code blob fd0727543562742de71ee760cf9c095c1e142400",
+    "matches": true,
+    "seconds": 8.151008250017185
+  },
+  "independent_js_aggregation": {
+    "all_low": 0.008795631146481587,
+    "shared_bf16": 0.0062893150356794145,
+    "last15_bf16": 0.003495829853171254,
+    "both": 0.0030085497365199745,
+    "all_bf16": 0
+  }
 }
