@@ -441,6 +441,10 @@ export async function runProblemNudgeApnsSender(nowUtc = new Date(), { apnsClien
           }
         }
 
+        // The occurrence and the assignment must refer to the same journal row.
+        if (deliveryId !== decision.delivery_id) return;
+        const assignment = decision.managerbench_case?.stimulus;
+
         // Per-device send row (multi-device safe).
         let sendRow = await prisma.nudgeDeliverySend.findUnique({
           where: { deliveryId_pushTokenId: { deliveryId, pushTokenId: t.id } },
@@ -476,7 +480,9 @@ export async function runProblemNudgeApnsSender(nowUtc = new Date(), { apnsClien
           },
           messageId: deliveryId,
           deliveryId,
-          quoteId,
+          quoteId: assignment?.message_id ?? quoteId,
+          candidate_ids: assignment?.candidate_ids,
+          assigned_probability: assignment?.assigned_probability,
           scheduledTime,
           deliveryDayLocal,
         };
