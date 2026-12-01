@@ -132,5 +132,11 @@
   },
   "python": "3.12.13",
   "seconds": 0.296822958975099,
-  "initial_failed_run": "81-arm assumption rejected by explicit logged propensity check; official item_context confirms 80, all 10000 pscore .0125. Correction before outcome analysis."
+  "initial_failed_run": "81-arm assumption rejected by explicit logged propensity check; official item_context confirms 80, all 10000 pscore .0125. Correction before outcome analysis.",
+  "readback": {
+    "mode": "python -O",
+    "code_blob": "4431024bd8a33a34e58883c2fd11896fa090aaf8",
+    "identical_excluding_runtime_and_failure_history": true,
+    "seconds": 0.29503812501206994
+  }
 }
