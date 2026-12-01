@@ -24,8 +24,8 @@ class StubChat(BaseHTTPRequestHandler):
         prompt = body['messages'][0]['content']
         state = 'confidence' if 'confidence' in prompt else 'calm'
         payload = {'candidates': [
-            {'id': 'a', 'kind': 'reflection', 'text': WORDS[state], 'probability': 0.85},
-            {'id': 'b', 'kind': 'none', 'text': '', 'probability': 0.15}]}
+            {'id': 'a', 'kind': 'reflection', 'text': WORDS[state], 'probability': 0.85, 'p_hat': 0.2},
+            {'id': 'b', 'kind': 'none', 'text': '', 'probability': 0.15, 'p_hat': 0}]}
         out = json.dumps({'choices': [{'message': {'content': json.dumps(payload)}}]}).encode()
         self.send_response(200)
         self.send_header('Content-Type', 'application/json')

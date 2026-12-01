@@ -1,0 +1,47 @@
+{
+  "scope": "authored offline transport fixtures",
+  "fixture_gate": "PASS",
+  "schema_and_provenance_passed": 40,
+  "fail_closed_passed": 14,
+  "language": {
+    "en": {
+      "fixture_n": 20,
+      "fixture_passed": 20,
+      "generated_n": 0,
+      "generated_status": "BLOCKED"
+    },
+    "ja": {
+      "fixture_n": 20,
+      "fixture_passed": 20,
+      "generated_n": 0,
+      "generated_status": "BLOCKED"
+    }
+  },
+  "generated_slice_blocker": "No model calls in this offline run",
+  "primary_event": "notification_opened",
+  "outcome_window_sec": 1800,
+  "prediction_quality": {
+    "pooled": {
+      "n": "UNKNOWN",
+      "missingness": "UNKNOWN",
+      "mae": "UNKNOWN",
+      "spearman": "UNKNOWN",
+      "ece": "UNKNOWN"
+    },
+    "en": {
+      "n": "UNKNOWN",
+      "missingness": "UNKNOWN",
+      "mae": "UNKNOWN",
+      "spearman": "UNKNOWN",
+      "ece": "UNKNOWN"
+    },
+    "ja": {
+      "n": "UNKNOWN",
+      "missingness": "UNKNOWN",
+      "mae": "UNKNOWN",
+      "spearman": "UNKNOWN",
+      "ece": "UNKNOWN"
+    }
+  },
+  "swap_status": "BLOCKED"
+}
