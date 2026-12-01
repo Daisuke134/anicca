@@ -1,0 +1,114 @@
+{
+  "scope": "official environment evaluation, fixed non-learning policies",
+  "gym": "1.2.3",
+  "numpy": "2.2.6",
+  "python": "3.12.13",
+  "source_sha256": "994cb58dffeeb55cf07d97d673fa69ff03d1a52e2b5120decc287dfa9b58e294",
+  "trace_sha256": "c3bd6fcd3d0d31a3dbd568033864133d65731fddf511ed153388d18b97c7cf86",
+  "rows": [
+    {
+      "slippery": false,
+      "policy": "random",
+      "n": 1000,
+      "observed": {
+        "goal": 16,
+        "hole": 984,
+        "timeout": 0,
+        "steps": 7609
+      },
+      "exact": {
+        "goal": 0.013939795959171438,
+        "hole": 0.9860601976350108,
+        "timeout": 6.405817767499257e-9
+      }
+    },
+    {
+      "slippery": false,
+      "policy": "route",
+      "n": 1000,
+      "observed": {
+        "goal": 1000,
+        "hole": 0,
+        "timeout": 0,
+        "steps": 6000
+      },
+      "exact": {
+        "goal": 1,
+        "hole": 0,
+        "timeout": 0
+      }
+    },
+    {
+      "slippery": false,
+      "policy": "robust",
+      "n": 1000,
+      "observed": {
+        "goal": 0,
+        "hole": 0,
+        "timeout": 1000,
+        "steps": 100000
+      },
+      "exact": {
+        "goal": 0,
+        "hole": 0,
+        "timeout": 1
+      }
+    },
+    {
+      "slippery": true,
+      "policy": "random",
+      "n": 1000,
+      "observed": {
+        "goal": 20,
+        "hole": 980,
+        "timeout": 0,
+        "steps": 7782
+      },
+      "exact": {
+        "goal": 0.013939795959171428,
+        "hole": 0.9860601976350146,
+        "timeout": 6.405817767499299e-9
+      }
+    },
+    {
+      "slippery": true,
+      "policy": "route",
+      "n": 1000,
+      "observed": {
+        "goal": 48,
+        "hole": 952,
+        "timeout": 0,
+        "steps": 5163
+      },
+      "exact": {
+        "goal": 0.044791666661540566,
+        "hole": 0.9552083333250574,
+        "timeout": 1.3400952737770869e-11
+      }
+    },
+    {
+      "slippery": true,
+      "policy": "robust",
+      "n": 1000,
+      "observed": {
+        "goal": 755,
+        "hole": 147,
+        "timeout": 98,
+        "steps": 44042
+      },
+      "exact": {
+        "goal": 0.7401648977587044,
+        "hole": 0.15934341670816257,
+        "timeout": 0.10049168553313531
+      }
+    }
+  ],
+  "rejected_fixtures": 5,
+  "seconds": 0.6913892499869689,
+  "normal_trace_sha256": "c3bd6fcd3d0d31a3dbd568033864133d65731fddf511ed153388d18b97c7cf86",
+  "replay_matches": true,
+  "code_blob": "af36fa7608df21e82ef07f7d77684c8d72a22276",
+  "normal_seconds": 0.6913892499869689,
+  "negative_tests_scope": "synthetic engineering fixtures only",
+  "isolation_scope": "policy receives state and RNG; scorer derives reward independently; same process, not sandbox/security isolation"
+}
