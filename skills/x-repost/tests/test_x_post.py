@@ -17,8 +17,6 @@ SPEC = importlib.util.spec_from_file_location("x_post", SCRIPT)
 MODULE = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None
 SPEC.loader.exec_module(MODULE)
-# Provider-behaviour tests: stub the pre-post gate (it has its own tests in team/scripts/test_post_gate.py).
-MODULE._post_gate = lambda: type("G", (), {"guard_postiz": staticmethod(lambda *a, **k: None)})
 
 
 class Node:
