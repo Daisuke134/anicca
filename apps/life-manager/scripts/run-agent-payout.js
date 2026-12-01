@@ -130,7 +130,6 @@ function publicResult(result) {
 
 async function main(argv = process.argv.slice(2), env = process.env, deps = {}) {
   const { uid } = parseArgs(argv);
-  const walletAddress = env.AGENT_WALLET_ADDRESS || DEFAULT_AGENT_WALLET;
   const rpcUrl = env.BASE_RPC_URL || DEFAULT_RPC_URL;
   const walletPath = env.LM_AGENT_WALLET_PATH || DEFAULT_WALLET_PATH;
   const execute = deps.runPayout || runPayout;
@@ -150,6 +149,13 @@ async function main(argv = process.argv.slice(2), env = process.env, deps = {}) 
   });
   const fetchImpl = deps.fetchImpl || globalThis.fetch;
 
+  // Load the protected wallet (address + privateKey). This is the source of truth for the agent's
+  // on‑chain identity. If the caller supplies AGENT_WALLET_ADDRESS we honour it, otherwise we fall back
+  // to the address stored in the protected wallet. This prevents a mismatch between the signing key
+  // and the address used for payouts.
+  const protectedWallet = await protectedReader(walletPath);
+  const walletAddress = env.AGENT_WALLET_ADDRESS || protectedWallet.address;
+
   const result = await execute({
     uid,
     walletAddress,
@@ -164,7 +170,7 @@ async function main(argv = process.argv.slice(2), env = process.env, deps = {}) 
     fetchImpl,
     readBalance: (address) => balanceReader(address, { rpcUrl, fetchImpl }),
     readOperatingCostMinor: (uid) => operatingCostReader(uid),
-    readPrivateWallet: () => protectedReader(walletPath),
+    readPrivateWallet: () => protectedWallet,
     settle: deps.settle || (async (settlementRequest, settlementDeps) => {
       await (deps.ensureMainnetFacilitator || ensureMainnetFacilitator)({
         facilitatorUrl: settlementRequest.facilitatorUrl,
