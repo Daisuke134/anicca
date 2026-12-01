@@ -1,0 +1,179 @@
+{
+  "scope": "real weight prefix slices, ideal scale E2M1; no FP8 scales, activations, inference, training, native kernels or latency",
+  "repo": "ibm-granite/granite-4.0-h-tiny-base",
+  "pin": "f95c8e83b06c12f877486f18d2e2d109ab252bd0",
+  "config": {
+    "num_hidden_layers": 40,
+    "num_local_experts": 64,
+    "num_experts_per_tok": 6,
+    "shared_intermediate_size": 1024
+  },
+  "python": "3.12.13",
+  "rows": [
+    {
+      "layer": 0,
+      "kind": "routed",
+      "key": "model.layers.0.block_sparse_moe.input_linear.weight",
+      "shape": [
+        64,
+        1024,
+        1536
+      ],
+      "shard": "model-00001-of-00003.safetensors",
+      "offset": 308303568,
+      "n": 4096,
+      "sha256": "0fd303bcb255a3eca5e32913c87e795e780b3e5c6515fb12058ebb38c50b81e5",
+      "sse": 0.009518182292074196,
+      "energy": 1.0885111230362523,
+      "nmse": 0.008744221432964813
+    },
+    {
+      "layer": 0,
+      "kind": "shared",
+      "key": "model.layers.0.shared_mlp.input_linear.weight",
+      "shape": [
+        2048,
+        1536
+      ],
+      "shard": "model-00001-of-00003.safetensors",
+      "offset": 639781360,
+      "n": 4096,
+      "sha256": "56c042a773a622d7deebc1d42a1052236127a7c64acec876c4a8be95b14d70d0",
+      "sse": 0.0006173219611280515,
+      "energy": 0.0763977515668331,
+      "nmse": 0.008080368184501025
+    },
+    {
+      "layer": 20,
+      "kind": "routed",
+      "key": "model.layers.20.block_sparse_moe.input_linear.weight",
+      "shape": [
+        64,
+        1024,
+        1536
+      ],
+      "shard": "model-00002-of-00003.safetensors",
+      "offset": 2168401064,
+      "n": 4096,
+      "sha256": "252c21d7cb443592739fdd4c3ac2e8b19103bd6dc500bc62fa68f0eb7ff2204a",
+      "sse": 0.011673979126006392,
+      "energy": 1.3031331927578549,
+      "nmse": 0.008958392887913816
+    },
+    {
+      "layer": 20,
+      "kind": "shared",
+      "key": "model.layers.20.shared_mlp.input_linear.weight",
+      "shape": [
+        2048,
+        1536
+      ],
+      "shard": "model-00002-of-00003.safetensors",
+      "offset": 2499878856,
+      "n": 4096,
+      "sha256": "50e286c81b0696baf00c3995da63b3993d316c5dd2ed16124526cad32cb44598",
+      "sse": 0.002815068988751958,
+      "energy": 0.3411473518595529,
+      "nmse": 0.008251768549300932
+    },
+    {
+      "layer": 34,
+      "kind": "routed",
+      "key": "model.layers.34.block_sparse_moe.input_linear.weight",
+      "shape": [
+        64,
+        1024,
+        1536
+      ],
+      "shard": "model-00003-of-00003.safetensors",
+      "offset": 2045510328,
+      "n": 4096,
+      "sha256": "c5c6634934bc13c823c73cf423cd9d8e34c2788a8d7fd3ceb23043fa8525535a",
+      "sse": 0.01030767809230921,
+      "energy": 1.1882123201758878,
+      "nmse": 0.008674946318334245
+    },
+    {
+      "layer": 34,
+      "kind": "shared",
+      "key": "model.layers.34.shared_mlp.input_linear.weight",
+      "shape": [
+        2048,
+        1536
+      ],
+      "shard": "model-00003-of-00003.safetensors",
+      "offset": 2376988120,
+      "n": 4096,
+      "sha256": "ac4d249e9c8309920c52ed75073f690ac6dcd2a414d859ded59a4d8f1672c45d",
+      "sse": 0.009367344849979118,
+      "energy": 1.0513740485903789,
+      "nmse": 0.008909621521035553
+    },
+    {
+      "layer": 39,
+      "kind": "routed",
+      "key": "model.layers.39.block_sparse_moe.input_linear.weight",
+      "shape": [
+        64,
+        1024,
+        1536
+      ],
+      "shard": "model-00003-of-00003.safetensors",
+      "offset": 3733382968,
+      "n": 4096,
+      "sha256": "b78f0a23614f8fa81ca0e2ed200fc4e305e2768eaba5ac419b188cf0ae3c0274",
+      "sse": 0.012801964055420889,
+      "energy": 1.440351094338717,
+      "nmse": 0.008888085763074613
+    },
+    {
+      "layer": 39,
+      "kind": "shared",
+      "key": "model.layers.39.shared_mlp.input_linear.weight",
+      "shape": [
+        2048,
+        1536
+      ],
+      "shard": "model-00003-of-00003.safetensors",
+      "offset": 4064860760,
+      "n": 4096,
+      "sha256": "839aa0883f06473f7bf486721160b1f2e5b9b09904eab52ba584b398795a6a13",
+      "sse": 0.004854702463240182,
+      "energy": 0.5548522019604336,
+      "nmse": 0.008749541672696416
+    }
+  ],
+  "metrics": {
+    "all_low": {
+      "nmse": 0.008795631146481585,
+      "mse": 0.0000018907544503451538,
+      "payload_bits_per_sample_weight": 4,
+      "high_precision_sample_weights": 0
+    },
+    "shared_bf16": {
+      "nmse": 0.0062893150356794145,
+      "mse": 0.0000013519837513980313,
+      "payload_bits_per_sample_weight": 10,
+      "high_precision_sample_weights": 16384
+    },
+    "last15_bf16": {
+      "nmse": 0.0034958298531712535,
+      "mse": 7.514817006823913e-7,
+      "payload_bits_per_sample_weight": 10,
+      "high_precision_sample_weights": 16384
+    },
+    "both": {
+      "nmse": 0.0030085497365199745,
+      "mse": 6.467334417138851e-7,
+      "payload_bits_per_sample_weight": 13,
+      "high_precision_sample_weights": 24576
+    },
+    "all_bf16": {
+      "nmse": 0,
+      "mse": 0,
+      "payload_bits_per_sample_weight": 16,
+      "high_precision_sample_weights": 32768
+    }
+  },
+  "seconds": 12.438955583027564
+}
