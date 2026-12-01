@@ -262,3 +262,21 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+import os
+
+ANICCA_HOME = os.getenv("ANICCA_HOME")
+if not ANICCA_HOME:
+    raise EnvironmentError("ANICCA_HOME environment variable must be set to the path containing keystore.json")
+    
+KEYSTORE_PATH = os.path.join(ANICCA_HOME, "keystore.json")
+if not os.path.exists(KEYSTORE_PATH):
+    raise FileNotFoundError(f"Wallet keystore file not found at {KEYSTORE_PATH}. Please provision keystore.json at {ANICCA_HOME}")
+import os
+
+ANICCA_HOME = os.getenv("ANICCA_HOME")
+if not ANICCA_HOME:
+    raise EnvironmentError("ANICCA_HOME environment variable must be set to the path containing keystore.json")
+    
+KEYSTORE_PATH = os.path.join(ANICCA_HOME, "keystore.json")
+if not os.path.exists(KEYSTORE_PATH):
+    raise FileNotFoundError(f"Wallet keystore file not found at {KEYSTORE_PATH}. Please provision keystore.json at {ANICCA_HOME}")
