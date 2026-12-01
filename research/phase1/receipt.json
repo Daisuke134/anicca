@@ -339,5 +339,20 @@
       "expected_ratio": 1
     },
     "seconds": 0.00000508397351950407
-  }
+  },
+  "h47": {
+    "status": "RAN",
+    "result": {
+      "package": "webppl@0.9.15",
+      "node": "v25.6.1",
+      "method": "enumerate",
+      "posterior": [
+        0.7999999999999999,
+        0.2
+      ],
+      "exit_code": 0,
+      "scope": "native runtime illustrative two-hypothesis cognition example, not human validation"
+    }
+  },
+  "shell_note": "Batch Python emitted six RAN receipts; wrapper exit 1 from trailing command -v nvidia-smi (absent), not Python failure. Separate WebPPL exit0."
 }
