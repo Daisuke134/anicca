@@ -130,7 +130,21 @@ function publicResult(result) {
 
 async function main(argv = process.argv.slice(2), env = process.env, deps = {}) {
   const { uid } = parseArgs(argv);
-  const walletAddress = env.AGENT_WALLET_ADDRESS || DEFAULT_AGENT_WALLET;
+  // Resolve the wallet address to use:
+  // 1. Prefer an explicit AGENT_WALLET_ADDRESS env var if it is non‑empty.
+  // 2. Otherwise attempt to read a protected wallet file (via readProtectedWallet).
+  // 3. Fallback to the built‑in default address.
+  let walletAddress;
+  if (env.AGENT_WALLET_ADDRESS && String(env.AGENT_WALLET_ADDRESS).trim()) {
+    walletAddress = String(env.AGENT_WALLET_ADDRESS).trim();
+  } else {
+    try {
+      const protectedWallet = await protectedReader(walletPath);
+      walletAddress = protectedWallet.address;
+    } catch {
+      walletAddress = DEFAULT_AGENT_WALLET;
+    }
+  }
   const rpcUrl = env.BASE_RPC_URL || DEFAULT_RPC_URL;
   const walletPath = env.LM_AGENT_WALLET_PATH || DEFAULT_WALLET_PATH;
   const execute = deps.runPayout || runPayout;
