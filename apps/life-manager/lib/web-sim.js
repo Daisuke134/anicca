@@ -216,6 +216,8 @@ module.exports = {
   DEPLOYED_SIM_AGENT_ID,
   SIM_PATH,
   mapOnboardingToSim,
+  postSim,
+  readJson,
   chatBodyForSim,
   decisionFromChat,
   handleWebSimRequest,

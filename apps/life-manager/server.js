@@ -60,6 +60,7 @@ const { handleMaritimeManagerWake } = require("./lib/maritime-manager-wake.js");
 const { createMaritimeManagerDependencies } = require("./lib/maritime-manager-dependencies.js");
 const { handleWebCalendarRequest } = require("./lib/web-calendar.js");
 const { handleWebSimRequest } = require("./lib/web-sim.js");
+const { handleMobileSimRequest, MOBILE_SIM_PATH } = require("./lib/mobile-sim.js");
 const { handleWebTravelRequest, buildTodaySnapshot } = require("./lib/web-travel.js");
 const { handleWebBillingRequest, trialEndFor } = require("./lib/web-billing.js");
 const {
@@ -797,6 +798,14 @@ const server = http.createServer(async (req, res) => {
     }).catch(() => {
       if (!res.headersSent) res.writeHead(503, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
       res.end(JSON.stringify({ error: "message_link_unavailable" }));
+    });
+    return;
+  }
+  if (path === MOBILE_SIM_PATH) {
+    handleMobileSimRequest(req, res, {}).catch(() => {
+      if (res.headersSent) { res.end(); return; }
+      res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
+      res.end(JSON.stringify({ ok: false, error: "sim_unavailable" }));
     });
     return;
   }
