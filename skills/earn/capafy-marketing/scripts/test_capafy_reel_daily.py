@@ -74,8 +74,6 @@ def test_second_slot_uses_other_times_and_a_different_niche():
 
 
 def _video(tmp_path, m, monkeypatch):
-    # stub the pre-post gate here; it has its own tests in team/scripts/test_post_gate.py
-    monkeypatch.setattr(m, "_post_gate", lambda: type("G", (), {"guard_postiz": staticmethod(lambda *a, **k: None)}))
     monkeypatch.setattr(m, "BASE", tmp_path)
     (tmp_path / "s" / "renders-v2").mkdir(parents=True)
     (tmp_path / "s" / "renders-v2" / "video.mp4").write_bytes(b"x")
