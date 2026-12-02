@@ -180,8 +180,22 @@
 # Short, shareable entry for posts and bios.
 [[redirects]]
   from = "/newsletter"
-  to = "/lm/newsletter"
-  status = 301
+  to = "https://buttondown.com/anicca"
+  status = 302
+  force = true
+
+# 2026-12-02: the old LM gig-list signup page now sends people to the Buttondown
+# newsletter (one signup path). 302 so it can be reverted.
+[[redirects]]
+  from = "/lm/newsletter"
+  to = "https://buttondown.com/anicca"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/lm/newsletter/*"
+  to = "https://buttondown.com/anicca"
+  status = 302
   force = true
 
 # Private CFO behind basic auth (Dais only)
