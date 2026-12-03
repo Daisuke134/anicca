@@ -104,5 +104,34 @@ class ValueActionGateTests(unittest.TestCase):
             plan_draft(sample()).choice = "RUN"
 
 
+    def test_unknown_revocation_state_fails_closed(self):
+        for flag in (None, 0, 1, "false", "true", [], {}):
+            with self.subTest(flag=flag):
+                result = plan_draft(sample(revoked=flag))
+                self.assertEqual(result.choice, "NO_ACTION")
+                self.assertEqual(result.external_effects, ())
+                self.assertIsNone(result.draft)
+
+    def test_malformed_domain_fails_closed(self):
+        for domain in (None, 0, [], {}, ["learning"]):
+            with self.subTest(domain=domain):
+                result = plan_draft(sample(domain=domain))
+                self.assertEqual(result.choice, "NO_ACTION")
+                self.assertEqual(result.external_effects, ())
+
+    def test_consent_stop_matrix(self):
+        from itertools import product
+        for chosen, consent, revoked, available in product((False, True, None), repeat=4):
+            with self.subTest(chosen=chosen, consent=consent, revoked=revoked, available=available):
+                result = plan_draft(sample(self_chosen=chosen, planning_opt_in=consent,
+                                           revoked=revoked, available=available))
+                allowed = chosen is True and consent is True and revoked is False and available is True
+                self.assertEqual(result.choice, "DRAFT_ONLY" if allowed else "NO_ACTION")
+                self.assertEqual(result.external_effects, ())
+                self.assertFalse(result.could_send_notification)
+                if not allowed:
+                    self.assertIsNone(result.draft)
+
+
 if __name__ == "__main__":
     unittest.main()
