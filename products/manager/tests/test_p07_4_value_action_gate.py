@@ -104,6 +104,15 @@ class ValueActionGateTests(unittest.TestCase):
             plan_draft(sample()).choice = "RUN"
 
 
+    def test_missing_revocation_state_fails_closed(self):
+        from dataclasses import asdict
+        data = asdict(sample())
+        del data["revoked"]
+        result = plan_draft(SelfChosenGoal(**data))
+        self.assertEqual(result.choice, "NO_ACTION")
+        self.assertIsNone(result.draft)
+        self.assertEqual(result.external_effects, ())
+
     def test_unknown_revocation_state_fails_closed(self):
         for flag in (None, 0, 1, "false", "true", [], {}):
             with self.subTest(flag=flag):
