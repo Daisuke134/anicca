@@ -33,7 +33,7 @@ class SelfChosenGoal:
     domain: str
     self_chosen: bool = False
     planning_opt_in: bool = False
-    revoked: bool = False
+    revoked: bool | None = None  # unknown unless caller supplies current state
     available: bool = False
     duration_minutes: int = 1
     notification_permission: bool = False
