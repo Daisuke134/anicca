@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-22",
+  "updated": "2026-12-03",
   "name": "Daisuke Narita",
   "email": "contact@aniccaai.com",
   "en": {
@@ -84,6 +84,28 @@
                 "https://aniccaai.com/blog/manager-population-reconstruction-results-en"
               ]
             ]
+          },
+          {
+            "title": "Manager v0: a measured negative result",
+            "text": "The first Manager checkpoint (SmolLM2-135M, LoRA, 1,000 training rows) scored Qini 0.0041 (95% CI -0.0839 to 0.1045) on a preregistered uplift test and failed its own gate: no measurable uplift skill. It is published as a negative result.",
+            "links": [
+              [
+                "Model card",
+                "https://github.com/Daisuke134/anicca/blob/main/models/manager/v0/MODEL_CARD.md"
+              ],
+              [
+                "ManagerBench results",
+                "https://github.com/Daisuke134/anicca/blob/main/benchmarks/managerbench/RESULTS.md"
+              ]
+            ]
+          },
+          {
+            "title": "Manager v3: development result, not a validated one",
+            "text": "A Qwen3-8B QLoRA trained on 217 of our own posts reached Spearman rho 0.640 (MAE 0.575) on rerun, against 0.400 (MAE 0.589) for a ridge-regression baseline. That score is on a 93-post development split that was also used to choose the candidate, so it is not a clean holdout and is likely optimistic. An earlier 0.66 run was not reproduced and is not cited as a result. v3 is not released."
+          },
+          {
+            "title": "SimBench: below the uniform baseline",
+            "text": "On all 7,167 SimBench items, scored with a port of the official SimBench scorer, Manager v0 scored below a uniform-prediction baseline, though above its own base model. A Manager v2 run on a 2,006-item subsample also stayed below the uniform baseline. The port's protocol differs from published SimBench rows. These are not claims of human-behavior accuracy."
           },
           {
             "title": "Evidence boundaries",
@@ -218,6 +240,28 @@
                 "https://aniccaai.com/blog/manager-population-reconstruction-results-en"
               ]
             ]
+          },
+          {
+            "title": "Manager v0：測定された否定的結果",
+            "text": "最初のManagerチェックポイント（SmolLM2-135M、LoRA、学習1,000行）は、事前登録した効果予測テストでQini 0.0041（95%信頼区間 -0.0839〜0.1045）となり、基準を満たしませんでした。効果を予測する力は測定できず、否定的結果として公開しています。",
+            "links": [
+              [
+                "モデルカード（英語）",
+                "https://github.com/Daisuke134/anicca/blob/main/models/manager/v0/MODEL_CARD.md"
+              ],
+              [
+                "ManagerBench結果（英語）",
+                "https://github.com/Daisuke134/anicca/blob/main/benchmarks/managerbench/RESULTS.md"
+              ]
+            ]
+          },
+          {
+            "title": "Manager v3：開発段階の結果であり、検証済みではありません",
+            "text": "自社の投稿217件で学習したQwen3-8B QLoRAは、再実行でSpearman 0.640（MAE 0.575）でした。リッジ回帰の基準は0.400（MAE 0.589）です。この値は93件の開発用分割での結果で、候補選びにも使った分割のため、独立した評価ではなく、楽観的な値の可能性があります。以前の0.66の実行は再現できておらず、結果としては引用しません。v3は未公開です。"
+          },
+          {
+            "title": "SimBench：一様予測の基準を下回りました",
+            "text": "SimBench全7,167問を公式スコアラーの移植版で採点したところ、Manager v0は一様予測の基準を下回りました（元のモデルよりは上）。2,006問の部分集合で試したManager v2も基準を下回っています。移植版の採点条件は、公開されているSimBenchの数値とは異なります。人間の行動を正しく予測できるという主張ではありません。"
           },
           {
             "title": "確認できたことと、これからのこと",
