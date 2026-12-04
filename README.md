@@ -2,6 +2,8 @@
 <!-- startup-context-digest: a2a6f2be251c15beb045c04db613e32bab010a2cd9f138be3cceb1625b0906f8 -->
 # Anicca
 
+> **Where is the truth?** See [CANONICAL-SOURCES.md](CANONICAL-SOURCES.md). Two repos: this one (public) and `anicca-ops` (private).
+
 This repository is the public flagship of **Anicca**, an open company working to end suffering through behavior intervention. Everything we can open lives here — product code, research, and evaluations. Credentials, raw operations records, and customer data are never published in this repository; they stay in a separate private operations repository.
 
 - **Bible**: **One Bible** — https://github.com/Daisuke134/anicca-ops/blob/main/team/BIBLE.md
