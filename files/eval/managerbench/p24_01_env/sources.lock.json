@@ -1,0 +1,46 @@
+{
+  "sources": [
+    {
+      "repo": "LLM-Digital-Twin/Twin-2K-500",
+      "revision": "f883165a3026fde855dfd448e0cd16443ab257b6",
+      "license": "cc-by-4.0",
+      "files": [
+        "README.md",
+        "wave_split/chunks/wave_persona_chunk_001.parquet",
+        "wave_split/chunks/wave_persona_chunk_002.parquet",
+        "wave_split/chunks/wave_persona_chunk_003.parquet",
+        "wave_split/chunks/wave_persona_chunk_004.parquet",
+        "wave_split/chunks/wave_persona_chunk_005.parquet",
+        "wave_split/chunks/wave_persona_chunk_006.parquet",
+        "wave_split/chunks/wave_persona_chunk_007.parquet"
+      ]
+    },
+    {
+      "repo": "LLM-Digital-Twin/Twin-2K-500-Mega-Study",
+      "revision": "0401b715a341ac4b5f98b4424b4aecf9d29570d0",
+      "license": "apache-2.0",
+      "files": [
+        "README.md",
+        "data/accuracy_nudges-00000-of-00001.parquet",
+        "data/affective_priming-00000-of-00001.parquet",
+        "data/consumer_minimalism-00000-of-00001.parquet",
+        "data/context_effects-00000-of-00001.parquet",
+        "data/default_eric-00000-of-00001.parquet",
+        "data/digital_certification-00000-of-00001.parquet",
+        "data/hiring_algorithms-00000-of-00001.parquet",
+        "data/idea_evaluation-00000-of-00001.parquet",
+        "data/idea_generation-00000-of-00001.parquet",
+        "data/infotainment-00000-of-00001.parquet",
+        "data/junk_fees-00000-of-00001.parquet",
+        "data/obedient_twins-00000-of-00001.parquet",
+        "data/preference_redistribution-00000-of-00001.parquet",
+        "data/privacy-00000-of-00001.parquet",
+        "data/promiscuous_donors-00000-of-00001.parquet",
+        "data/quantitative_intuition-00000-of-00001.parquet",
+        "data/recommendation_algorithms-00000-of-00001.parquet",
+        "data/story_beliefs-00000-of-00001.parquet",
+        "data/targeting_fairness-00000-of-00001.parquet"
+      ]
+    }
+  ]
+}
