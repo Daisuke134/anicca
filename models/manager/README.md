@@ -47,3 +47,7 @@ Model weights derived from `HuggingFaceTB/SmolLM2-135M-Instruct`
 (Apache-2.0) are published under Apache-2.0. Training data terms are in
 `v0/DATA_CARD.md`. Be.FM weights are **not** redistributed or loaded
 commercially anywhere in this project (rights not yet clear).
+
+
+## Digital twin evaluation reference (P24.01 candidate)
+[ManagerBench Twin-2K-500 aggregate evidence](../../files/eval/managerbench/p24_01_twin2k_receipt.json) distinguishes held-person, held-question and same-domain support/query protocols. [Native smoke](../../files/eval/managerbench/p24_01_native_receipt.json): Manager v0 CPU 24 forwards, local Qwen 24 requests, 1/8 hard accuracy per mode; own NLL 1.6393 vs population .7908. Negative result retained, not latest Manager performance. Future model comparison requires same inputs, participant-disjoint evaluation, actual prices and full held questions, matched own/donor/no-history ablations, calibrated probabilities and external prospective evidence. No promotion, authorization or runtime change.
