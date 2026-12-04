@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "rows": 343611,
+  "kinds": {
+    "matrix": 35672,
+    "values": 16150,
+    "choice": 272104,
+    "number": 9570,
+    "multi_choice": 10115
+  },
+  "position_oracles": 343611,
+  "label_or_position_oracles": 343611,
+  "empty_zero_checks": 343611,
+  "data_changed": false,
+  "parser_sha256": "aabd5f419c97e48b0e3a13d6713fb6db31a684934d6230024c68658cf62845c6",
+  "parser": "public question and scoring schema only; no reference in normalization"
+}
