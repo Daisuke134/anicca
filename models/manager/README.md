@@ -47,3 +47,7 @@ Model weights derived from `HuggingFaceTB/SmolLM2-135M-Instruct`
 (Apache-2.0) are published under Apache-2.0. Training data terms are in
 `v0/DATA_CARD.md`. Be.FM weights are **not** redistributed or loaded
 commercially anywhere in this project (rights not yet clear).
+
+
+## Randomized causal reference, CF02.01 (2026-12-04, candidate)
+The existing [ManagerBench randomized ATE reference](../../files/eval/managerbench/cf02_01_receipt.json) provides a continuous math-test outcome comparator: Welch, ANCOVA, EconML LinearDML/LinearDRLearner and independent cross-fitted AIPW on the same 2200 released WSC randomized records. This is an evaluation reference, not Manager weight inference. Current binary Hillstrom API and serializer are unchanged; a future native Manager evaluation must use the correct outcome units, pre-treatment context, known assignment probabilities and a frozen separate test cohort. No action authorization or promotion change.
