@@ -9,6 +9,7 @@ import { appName } from '../modules/affirmations/affirmationsLoader.js';
 import ApnsClient, { ApnsError } from '../services/apns/apnsClient.js';
 import { getEntitlementState } from '../services/subscriptionStore.js';
 import { getRawPushEnv, parsePushEnv } from '../utils/pushEnv.js';
+import { consentAllows, consentScopeOf } from '../utils/consentScope.js';
 
 const logger = baseLogger.withContext('AffirmationApnsSenderJob');
 
@@ -286,6 +287,13 @@ export async function runProblemNudgeApnsSender(nowUtc = new Date(), { apnsClien
     });
     if (settings && settings.notificationsEnabled === false) continue;
 
+    // #1406/#1411: empty consent_scope means no recording and no sending.
+    const consentProfile = await prisma.profile.findUnique({
+      where: { id: profileId }, select: { metadata: true },
+    });
+    if (!consentAllows(consentProfile?.metadata)) continue;
+    const consentScope = consentScopeOf(consentProfile?.metadata);
+
     // Subscription policy is enforced server-side:
     // - free: 3 total problem nudges per day (picked deterministically) per profileId
     // - pro: all selected problem slots per profileId
@@ -332,6 +340,7 @@ export async function runProblemNudgeApnsSender(nowUtc = new Date(), { apnsClien
         }
         // Old catalogue rows must never be silently re-sent as model decisions.
         if (decision.backend !== 'manager-v1' || !decision.send) return;
+        const assignment = decision.managerbench_case?.stimulus;
         const quoteId = null;
         const title = snapshot?.messageTitle || appName(lang);
         const hook = snapshot?.messageBody || decision.chosen.text;
@@ -380,6 +389,11 @@ export async function runProblemNudgeApnsSender(nowUtc = new Date(), { apnsClien
                     lang,
                     variantIndex,
                     quoteId,
+                    candidateIds: assignment?.candidate_ids ?? null,
+                    chosenId: assignment?.message_id ?? null,
+                    assignedProbability: decision.assigned_probability ?? null,
+                    generator: decision.backend ?? null,
+                    consentScope,
                     messageTitle: title,
                     messageBody: hook,
                     messageDetail: detail,
@@ -416,6 +430,11 @@ export async function runProblemNudgeApnsSender(nowUtc = new Date(), { apnsClien
                   lang,
                   variantIndex,
                   quoteId,
+                  candidateIds: assignment?.candidate_ids ?? null,
+                  chosenId: assignment?.message_id ?? null,
+                  assignedProbability: decision.assigned_probability ?? null,
+                  generator: decision.backend ?? null,
+                  consentScope,
                   messageTitle: title,
                   messageBody: hook,
                   messageDetail: detail,
@@ -443,7 +462,6 @@ export async function runProblemNudgeApnsSender(nowUtc = new Date(), { apnsClien
 
         // The occurrence and the assignment must refer to the same journal row.
         if (deliveryId !== decision.delivery_id) return;
-        const assignment = decision.managerbench_case?.stimulus;
 
         // Per-device send row (multi-device safe).
         let sendRow = await prisma.nudgeDeliverySend.findUnique({
