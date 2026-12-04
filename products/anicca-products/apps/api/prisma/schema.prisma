@@ -161,6 +161,11 @@ model NudgeDelivery {
   lang            String
   variantIndex    Int      @map("variant_index")
   quoteId         String?  @map("quote_id")
+  candidateIds    Json?    @map("candidate_ids")
+  chosenId        String?  @map("chosen_id")
+  assignedProbability Float? @map("assigned_probability")
+  generator       String?
+  consentScope    String[] @default([]) @map("consent_scope")
   messageTitle    String   @map("message_title")
   messageBody     String   @map("message_body")
   messageDetail   String   @map("message_detail")
@@ -231,10 +236,12 @@ model NudgeEvent {
   actionTemplate String?  @map("action_template")
   channel        String
   sent           Boolean  @default(true)
+  deliveryId     String?  @db.Uuid @map("delivery_id")
   createdAt      DateTime @default(now()) @db.Timestamptz @map("created_at")
 
   outcomes NudgeOutcome[]
 
+  @@index([deliveryId])
   @@map("nudge_events")
 }
 
