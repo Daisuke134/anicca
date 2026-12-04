@@ -104,3 +104,20 @@ MIT (repository license). External benchmarks keep their own licenses
 (BehaviorBench data: CC BY-NC-ND 4.0). Training-data terms for the
 MG-06 frame are in
 [`models/manager/v0/DATA_CARD.md`](../../models/manager/v0/DATA_CARD.md).
+
+
+## CF02.01 randomized ATE reference (candidate, 2026-12-04)
+Offline continuous-outcome RCT reference in the existing ManagerBench: [script](../../files/eval/managerbench/cf02_01_randomized_ate.py), [receipt](../../files/eval/managerbench/cf02_01_receipt.json), [pinned dependencies](../../files/eval/managerbench/cf02_01_requirements.txt). WSCdata by Keller et al. (2025), source author package MIT declaration, no raw records redistributed. Math vs vocabulary assignment, 2200 released records, six pre-treatment learning covariates, known p=.5, five OOF folds. Welch ATE +.760345 points [95% CI .464054,1.056636]; ANCOVA HC2 +.853480 [.668610,1.038350]; native EconML DML +.833400 [.647722,1.019078]; DR +.839542 [.654133,1.024950]; cross-fitted AIPW +.841654 [.656664,1.026645]. Both Python normal and optimized mode exit 0 with identical parsed results; independent stdlib mean difference check. ANCOVA slightly narrower interval than DR, no true-error superiority claim. Exploratory released-sample comparison with active comparator, not independent cohort, not Manager inference or product intervention. Existing frozen benchmark and case counts unchanged. No promotion.
+
+Reproduce in an isolated environment from repository root:
+```sh
+python3.12 -m venv /tmp/managerbench-cf02-venv
+/tmp/managerbench-cf02-venv/bin/pip install -r files/eval/managerbench/cf02_01_requirements.txt
+# Copy the executable into a dedicated work directory and retrieve the exact author data there.
+mkdir -p /tmp/managerbench-cf02-data
+cp files/eval/managerbench/cf02_01_randomized_ate.py /tmp/managerbench-cf02-data/
+cd /tmp/managerbench-cf02-data
+curl -fsSL https://raw.githubusercontent.com/jzangela/WSCdata/6360a5247567c0ff632cd12aa2f6b3cfff92b2b6/data/WSCdata.rda -o WSCdata.rda
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 /tmp/managerbench-cf02-venv/bin/python cf02_01_randomized_ate.py
+```
+Source data hash is validated by the script. No upload or live intervention. Native Manager comparison requires the same continuous outcome, active comparator, pre-assignment context and frozen holdout. Do not apply binary Hillstrom serialization. Source: https://github.com/jzangela/WSCdata ; https://pmc.ncbi.nlm.nih.gov/articles/PMC12959902/ ; https://www.pywhy.org/EconML/spec/estimation/dr.html .
