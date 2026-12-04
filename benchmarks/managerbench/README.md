@@ -121,3 +121,7 @@ curl -fsSL https://raw.githubusercontent.com/jzangela/WSCdata/6360a5247567c0ff63
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 /tmp/managerbench-cf02-venv/bin/python cf02_01_randomized_ate.py
 ```
 Source data hash is validated by the script. No upload or live intervention. Native Manager comparison requires the same continuous outcome, active comparator, pre-assignment context and frozen holdout. Do not apply binary Hillstrom serialization. Source: https://github.com/jzangela/WSCdata ; https://pmc.ncbi.nlm.nih.gov/articles/PMC12959902/ ; https://www.pywhy.org/EconML/spec/estimation/dr.html .
+
+
+## CF02.02 held-out causal policy evaluation (candidate, 2026-12-04)
+[Protocol](../../files/eval/managerbench/cf02_02_protocol.md), [executable](../../files/eval/managerbench/cf02_02_heldout_policy.py), [receipt](../../files/eval/managerbench/cf02_02_receipt.json). Reuse CF02.01 pinned WSC data and dependencies; run from directory containing WSCdata.rda. Internal 1540/660 split fixed before scoring, previous aggregate already seen. Native EconML forest/DR/T/X, sklearn OOF R-learner, common DR evaluator and IPS sensitivity. All-math value 9.437884, R 9.471326 (largest point delta +.033442, paired Bonferroni 99% interval [-.081232,.148116]); 0/5 promotion. Literal NO_ACTION not identified (vocabulary active comparator). No changes to frozen binary Hillstrom benchmark, real cases or native Manager scores. Normal/-O exact equality; no external action. No winner selected or deployed.
