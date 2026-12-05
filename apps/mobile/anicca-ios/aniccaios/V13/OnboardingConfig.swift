@@ -169,7 +169,7 @@ enum OnboardingConfig {
 
         // ペイウォール(Issue未決: 価格・無料期間。showPaywall=falseで丸ごとスキップ可能)
         if showPaywall {
-            for i in 0..<4 {
+            for i in 0..<1 {  // 実課金は既存の RevenueCat ペイウォール(PaywallFlowContainer)を使う。偽の4枚は使わない
                 list.append(.init(kind: .paywall(index: i), title: "", subtitle: "",
                                   mascot: i == 1 ? "canonical" : (i == 2 ? "excited" : "happy"),  // モックv13.html準拠: pw2=canonical, pw3=excited
                                   source: "Finch s\(34 + i)"))

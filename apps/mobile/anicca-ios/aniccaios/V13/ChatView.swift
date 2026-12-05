@@ -98,18 +98,11 @@ struct ChatView: View {
         UserDefaults.standard.set(UserDefaults.standard.integer(forKey: k) + 1, forKey: k)
     }
     private var gateSheet: some View {
-        VStack(spacing: 16) {
-            Text(L10n.t("きょうの無料の会話は、ここまで", "That's today's free chat"))
-                .font(.title3.bold()).multilineTextAlignment(.center)
-            Text(L10n.t("Plusなら、アニッチャといくらでも話せるよ", "With Plus you can talk to Anicca without limits"))
-                .font(.subheadline).foregroundStyle(Theme.grey).multilineTextAlignment(.center)
-            PaywallBody(index: 3)
-            Button(L10n.t("あしたまた話そう", "Talk again tomorrow")) { showGate = false }
-                .font(.subheadline).foregroundStyle(Theme.grey)
-                .accessibilityIdentifier("v13-gate-dismiss")
-        }
-        .padding(24)
-        .accessibilityIdentifier("v13-gate")
+        // 実課金: 既存の RevenueCat ペイウォール。購入成功で枠が外れ、閉じれば明日また話せる。
+        PaywallFlowContainer(onPurchaseSuccess: { _ in showGate = false },
+                             onDismiss: { showGate = false },
+                             flowID: "v13-chat-gate")
+            .accessibilityIdentifier("v13-gate")
     }
 
     // MARK: header
