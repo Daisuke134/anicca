@@ -64,6 +64,18 @@ class TwinMemory:
             cls._shared = cls._build(base_dir)
         return cls._shared
 
+    @staticmethod
+    def _store_cfg(d, dims):
+        # Qdrant Cloud (free tier) when MANAGER_TWIN_QDRANT_URL is set: memories survive
+        # restarts of an ephemeral host. Otherwise local on-disk Qdrant under d.
+        url = os.environ.get('MANAGER_TWIN_QDRANT_URL')
+        cfg = {'embedding_model_dims': dims, 'collection_name': 'twin'}
+        if url:
+            cfg.update({'url': url, 'api_key': os.environ.get('MANAGER_TWIN_QDRANT_API_KEY')})
+        else:
+            cfg['path'] = d + '/qdrant'
+        return cfg
+
     @classmethod
     def _build(cls, base_dir=None):
         from mem0 import Memory
@@ -73,9 +85,7 @@ class TwinMemory:
                                'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2')
         dims = int(os.environ.get('MANAGER_TWIN_EMBED_DIMS', '384'))
         cfg = {'embedder': {'provider': 'fastembed', 'config': {'model': model}},
-               'vector_store': {'provider': 'qdrant', 'config': {
-                   'path': d + '/qdrant', 'embedding_model_dims': dims,
-                   'collection_name': 'twin'}},
+               'vector_store': {'provider': 'qdrant', 'config': cls._store_cfg(d, dims)},
                'history_db_path': d + '/history.db'}
         if os.environ.get('OPENAI_API_KEY') or os.environ.get('MANAGER_TWIN_LLM'):
             cfg['llm'] = {'provider': 'openai', 'config': {'model': os.environ.get(
