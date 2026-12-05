@@ -1,0 +1,126 @@
+# ライブアプリ v13 キャプチャ用フロー(Daisuke依頼 12/5)。購入はしない。ペイウォールは既存アプリの RevenueCat 実画面。
+appId: ai.anicca.app.ios
+---
+- launchApp:
+    clearState: true
+    # シミュレータ全体の言語設定が効かないため、アプリプロセスに直接 ja を渡す
+    arguments:
+      ANICCA_LANG: ja
+- extendedWaitUntil: { visible: { id: "v13-s00-continue" }, timeout: 60000 }
+- assertVisible: { text: "(?s)毎日30秒.*" } # 要素全体は「毎日30秒。\nあなたの分身が育つ」: maestro は全体一致のため正規表現で前方一致させる
+- takeScreenshot: 01-welcome
+- tapOn: { id: "v13-s00-continue" }
+- extendedWaitUntil: { visible: { id: "v13-s01-skip" }, timeout: 15000 }
+- takeScreenshot: 02-account
+- tapOn: { id: "v13-s01-skip" }
+- extendedWaitUntil: { visible: { id: "v13-s02-input" }, timeout: 15000 }
+- tapOn: { id: "v13-s02-input" }
+- inputText: "テスト"
+- takeScreenshot: 03-name
+- tapOn: { id: "v13-s02-continue" }
+- extendedWaitUntil: { visible: { id: "v13-choice-10" }, timeout: 15000 }
+- takeScreenshot: 04-daily-goal
+- tapOn: { id: "v13-choice-10" }
+- tapOn: { id: "v13-s03-continue" }
+- extendedWaitUntil: { visible: { id: "v13-choice-25-34" }, timeout: 15000 }
+- takeScreenshot: 05-age
+- tapOn: { id: "v13-choice-25-34" }
+- tapOn: { id: "v13-s04-continue" }
+- extendedWaitUntil: { visible: { id: "v13-choice-x" }, timeout: 15000 }
+- takeScreenshot: 06-gender
+- tapOn: { id: "v13-choice-x" }
+- tapOn: { id: "v13-s05-continue" }
+- extendedWaitUntil: { visible: { id: "v13-choice-57" }, timeout: 15000 }
+- takeScreenshot: 07-sleep
+- tapOn: { id: "v13-choice-57" }
+- tapOn: { id: "v13-s06-continue" }
+- extendedWaitUntil: { visible: { id: "v13-choice-m" }, timeout: 15000 }
+- takeScreenshot: 08-morning
+- tapOn: { id: "v13-choice-m" }
+- tapOn: { id: "v13-s07-continue" }
+- extendedWaitUntil: { visible: { id: "v13-choice-m1" }, timeout: 15000 }
+- takeScreenshot: 09-mood
+- tapOn: { id: "v13-choice-m1" }
+- tapOn: { id: "v13-s08-continue" }
+- extendedWaitUntil: { visible: { id: "v13-choice-sle" }, timeout: 15000 }
+- takeScreenshot: 10-mood-reason
+- tapOn: { id: "v13-choice-sle" }
+- tapOn: { id: "v13-s09-continue" }
+- extendedWaitUntil: { visible: { id: "v13-scale-b5_e1-3" }, timeout: 15000 }
+- takeScreenshot: 10-twin-bigfive-e1
+- tapOn: { id: "v13-scale-b5_e1-3" }
+- tapOn: { id: "v13-s10-continue" }
+- extendedWaitUntil: { visible: { id: "v13-scale-b5_e2-3" }, timeout: 15000 }
+- takeScreenshot: 11-twin-bigfive-e2
+- tapOn: { id: "v13-scale-b5_e2-3" }
+- tapOn: { id: "v13-s11-continue" }
+- extendedWaitUntil: { visible: { id: "v13-scale-b5_a1-3" }, timeout: 15000 }
+- takeScreenshot: 12-twin-bigfive-a1
+- tapOn: { id: "v13-scale-b5_a1-3" }
+- tapOn: { id: "v13-s12-continue" }
+- extendedWaitUntil: { visible: { id: "v13-scale-b5_a2-3" }, timeout: 15000 }
+- takeScreenshot: 13-twin-bigfive-a2
+- tapOn: { id: "v13-scale-b5_a2-3" }
+- tapOn: { id: "v13-s13-continue" }
+- extendedWaitUntil: { visible: { id: "v13-scale-b5_c1-3" }, timeout: 15000 }
+- takeScreenshot: 14-twin-bigfive-c1
+- tapOn: { id: "v13-scale-b5_c1-3" }
+- tapOn: { id: "v13-s14-continue" }
+- extendedWaitUntil: { visible: { id: "v13-scale-b5_c2-3" }, timeout: 15000 }
+- takeScreenshot: 15-twin-bigfive-c2
+- tapOn: { id: "v13-scale-b5_c2-3" }
+- tapOn: { id: "v13-s15-continue" }
+- extendedWaitUntil: { visible: { id: "v13-scale-b5_n1-3" }, timeout: 15000 }
+- takeScreenshot: 16-twin-bigfive-n1
+- tapOn: { id: "v13-scale-b5_n1-3" }
+- tapOn: { id: "v13-s16-continue" }
+- extendedWaitUntil: { visible: { id: "v13-scale-b5_n2-3" }, timeout: 15000 }
+- takeScreenshot: 17-twin-bigfive-n2
+- tapOn: { id: "v13-scale-b5_n2-3" }
+- tapOn: { id: "v13-s17-continue" }
+- extendedWaitUntil: { visible: { id: "v13-scale-b5_o1-3" }, timeout: 15000 }
+- takeScreenshot: 18-twin-bigfive-o1
+- tapOn: { id: "v13-scale-b5_o1-3" }
+- tapOn: { id: "v13-s18-continue" }
+- extendedWaitUntil: { visible: { id: "v13-scale-b5_o2-3" }, timeout: 15000 }
+- takeScreenshot: 19-twin-bigfive-o2
+- tapOn: { id: "v13-scale-b5_o2-3" }
+- tapOn: { id: "v13-s19-continue" }
+- extendedWaitUntil: { visible: { id: "v13-choice-sure" }, timeout: 15000 }
+- takeScreenshot: 20-twin-risk
+- tapOn: { id: "v13-choice-mid" }
+- tapOn: { id: "v13-s20-continue" }
+- extendedWaitUntil: { visible: { id: "v13-choice-maybe" }, timeout: 15000 }
+- takeScreenshot: 21-twin-loss
+- tapOn: { id: "v13-choice-maybe" }
+- tapOn: { id: "v13-s21-continue" }
+- extendedWaitUntil: { visible: { id: "v13-building-text" }, timeout: 15000 }
+- takeScreenshot: 22-twin-building
+- tapOn: { id: "v13-s22-continue" }
+- extendedWaitUntil: { visible: { id: "v13-s23-input" }, timeout: 15000 }
+- tapOn: { id: "v13-s23-input" }
+- inputText: "朝ちゃんと起きたい"
+- takeScreenshot: 11-goal
+- tapOn: { id: "v13-s23-continue" }
+- extendedWaitUntil: { visible: { id: "v13-s24-continue" }, timeout: 15000 }
+- takeScreenshot: 12-notification
+- tapOn: { id: "v13-s24-continue" }
+- tapOn: { text: "許可", optional: true }
+- tapOn: { text: "Allow", optional: true }
+- tapOn: { id: "v13-s24-skip", optional: true }
+- extendedWaitUntil: { visible: { id: "v13-paywall-real" }, timeout: 30000 }
+- takeScreenshot: 13-paywall-real
+- tapOn: { point: "91%,9%" }
+- takeScreenshot: 14-after-paywall-close
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 15000 }
+- takeScreenshot: 15-chat-landing
+- tapOn: { id: "v13-chat-input" }
+- inputText: "こんにちは"
+- pressKey: Enter
+- extendedWaitUntil: { visible: { id: "v13-chat-typing" }, timeout: 10000, optional: true }
+- takeScreenshot: 16-chat-typing-or-reply
+- waitForAnimationToEnd: { timeout: 8000 }
+- extendedWaitUntil: { notVisible: { id: "v13-chat-typing" }, timeout: 60000 }
+- takeScreenshot: 16b-chat-reply
+- tapOn: { id: "v13-chat-input", optional: true }
+- takeScreenshot: 17-chat-or-state
