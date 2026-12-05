@@ -59,12 +59,12 @@
     {
       "source": "assets/published-apps.json",
       "export_path": "assets/manager-site/published-apps.json",
-      "sha256": "12d911a4e77732283861ad8f02ca568ea32bebf800084986082eda6ddda0cdf3"
+      "sha256": "cfba1052ed0c9833bd1e8ae316828b230b727203916c4b357c99a62a8b1ac2f3"
     },
     {
       "source": "assets/apps/6755129214.webp",
       "export_path": "assets/manager-site/apps/6755129214.webp",
-      "sha256": "4dd295915eb5c59828b79b61dc12db43fb9886b4bd15db77eb66be63960983c4"
+      "sha256": "ea1b521f98dde284a28edb76e548ef3cbac966407fc00fcb8c97c6ff0e34cc68"
     },
     {
       "source": "assets/apps/6757726663.webp",
