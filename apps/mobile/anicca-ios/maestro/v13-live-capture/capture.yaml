@@ -46,17 +46,41 @@ appId: ai.anicca.app.ios
 - takeScreenshot: 10-mood-reason
 - tapOn: { id: "v13-choice-sle" }
 - tapOn: { id: "v13-s09-continue" }
-- extendedWaitUntil: { visible: { id: "v13-s10-input" }, timeout: 15000 }
-- tapOn: { id: "v13-s10-input" }
+- extendedWaitUntil: { visible: { id: "v13-scale-b5_e1-3" }, timeout: 15000 }
+- takeScreenshot: 10b-twin-bigfive-1
+- tapOn: { id: "v13-scale-b5_e1-3" }
+- tapOn: { id: "v13-scale-b5_e2-2" }
+- tapOn: { id: "v13-scale-b5_a1-4" }
+- tapOn: { id: "v13-scale-b5_a2-2" }
+- tapOn: { id: "v13-scale-b5_c1-3" }
+- tapOn: { id: "v13-s10-continue" }
+- extendedWaitUntil: { visible: { id: "v13-scale-b5_c2-3" }, timeout: 15000 }
+- takeScreenshot: 10c-twin-bigfive-2
+- tapOn: { id: "v13-scale-b5_c2-3" }
+- tapOn: { id: "v13-scale-b5_n1-2" }
+- tapOn: { id: "v13-scale-b5_n2-4" }
+- tapOn: { id: "v13-scale-b5_o1-4" }
+- tapOn: { id: "v13-scale-b5_o2-2" }
+- tapOn: { id: "v13-s11-continue" }
+- extendedWaitUntil: { visible: { id: "v13-choice-sure" }, timeout: 15000 }
+- takeScreenshot: 10d-twin-risk
+- tapOn: { id: "v13-choice-mid" }
+- tapOn: { id: "v13-s12-continue" }
+- extendedWaitUntil: { visible: { id: "v13-choice-maybe" }, timeout: 15000 }
+- takeScreenshot: 10e-twin-loss
+- tapOn: { id: "v13-choice-maybe" }
+- tapOn: { id: "v13-s13-continue" }
+- extendedWaitUntil: { visible: { id: "v13-s14-input" }, timeout: 15000 }
+- tapOn: { id: "v13-s14-input" }
 - inputText: "朝ちゃんと起きたい"
 - takeScreenshot: 11-goal
-- tapOn: { id: "v13-s10-continue" }
-- extendedWaitUntil: { visible: { id: "v13-s11-continue" }, timeout: 15000 }
+- tapOn: { id: "v13-s14-continue" }
+- extendedWaitUntil: { visible: { id: "v13-s15-continue" }, timeout: 15000 }
 - takeScreenshot: 12-notification
-- tapOn: { id: "v13-s11-continue" }
+- tapOn: { id: "v13-s15-continue" }
 - tapOn: { text: "許可", optional: true }
 - tapOn: { text: "Allow", optional: true }
-- tapOn: { id: "v13-s11-skip", optional: true }
+- tapOn: { id: "v13-s15-skip", optional: true }
 - extendedWaitUntil: { visible: { id: "v13-paywall-real" }, timeout: 30000 }
 - takeScreenshot: 13-paywall-real
 - swipe: { direction: DOWN, duration: 400 }
