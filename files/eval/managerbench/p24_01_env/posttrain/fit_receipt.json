@@ -1,0 +1,188 @@
+{
+  "base": "Manager v0",
+  "base_revision": "757102ac1e0f9d2eff7f42bb45c249e4aedee744",
+  "weights_sha256": "0bc1a2da6ee0f1009ea120cb4f0fc7e415b210dbe00e15dd01355b15f8c1d8c4",
+  "adapter_sha256": "b6bc43a69b5dcc97331bf5802b144e3b208d4632926202f8d0dfc78147697fdf",
+  "adapter_parameters": 2340,
+  "train_n": 64,
+  "val_n": 32,
+  "test_n": 48,
+  "forward_rows": 144,
+  "optimizer_steps": 40,
+  "best_step": 6,
+  "initial_validation_loss": 2.551069974899292,
+  "best_validation_loss": 1.549872875213623,
+  "train_prior_covered": 39,
+  "mean_test_digit_mass": 0.3831919499207288,
+  "scores": {
+    "individual:wave4": {
+      "base": {
+        "n": 12,
+        "cross_entropy": 2.3099497721220055,
+        "squared_distribution_error": 1.1811913480519332,
+        "accuracy": 0.3333333333333333
+      },
+      "adapter": {
+        "n": 12,
+        "cross_entropy": 1.075619488954544,
+        "squared_distribution_error": 0.6282356137052717,
+        "accuracy": 0.5
+      },
+      "uniform": {
+        "n": 12,
+        "cross_entropy": 0.873901655590739,
+        "squared_distribution_error": 0.5547619047619048,
+        "accuracy": 0.3333333333333333
+      },
+      "train_question_prior": {
+        "n": 12,
+        "cross_entropy": 0.6481656011599649,
+        "squared_distribution_error": 0.43568219740449815,
+        "accuracy": 0.5833333333333334
+      }
+    },
+    "individual:mega": {
+      "base": {
+        "n": 12,
+        "cross_entropy": 2.8321119882166386,
+        "squared_distribution_error": 1.3737444163028945,
+        "accuracy": 0.08333333333333333
+      },
+      "adapter": {
+        "n": 12,
+        "cross_entropy": 1.8148158987363179,
+        "squared_distribution_error": 0.8701326875153383,
+        "accuracy": 0.08333333333333333
+      },
+      "uniform": {
+        "n": 12,
+        "cross_entropy": 1.7201698689825928,
+        "squared_distribution_error": 0.815575396825397,
+        "accuracy": 0.08333333333333333
+      },
+      "train_question_prior": {
+        "n": 12,
+        "cross_entropy": 1.3423501763965335,
+        "squared_distribution_error": 0.6436461638154587,
+        "accuracy": 0.4166666666666667
+      }
+    },
+    "individual:all": {
+      "base": {
+        "n": 24,
+        "cross_entropy": 2.5710308801693222,
+        "squared_distribution_error": 1.2774678821774137,
+        "accuracy": 0.20833333333333334
+      },
+      "adapter": {
+        "n": 24,
+        "cross_entropy": 1.445217693845431,
+        "squared_distribution_error": 0.7491841506103051,
+        "accuracy": 0.2916666666666667
+      },
+      "uniform": {
+        "n": 24,
+        "cross_entropy": 1.297035762286666,
+        "squared_distribution_error": 0.6851686507936509,
+        "accuracy": 0.20833333333333334
+      },
+      "train_question_prior": {
+        "n": 24,
+        "cross_entropy": 0.9952578887782493,
+        "squared_distribution_error": 0.5396641806099783,
+        "accuracy": 0.5
+      }
+    },
+    "distribution:wave4": {
+      "base": {
+        "n": 12,
+        "cross_entropy": 2.736367739057656,
+        "squared_distribution_error": 0.5897936894654533,
+        "total_variation": 0.6486783197257636,
+        "kl": 1.4198315029544606
+      },
+      "adapter": {
+        "n": 12,
+        "cross_entropy": 1.830080140639023,
+        "squared_distribution_error": 0.1813539417555167,
+        "total_variation": 0.3563294352425927,
+        "kl": 0.5135439045358274
+      },
+      "uniform": {
+        "n": 12,
+        "cross_entropy": 1.5269406998286428,
+        "squared_distribution_error": 0.07362543033022935,
+        "total_variation": 0.24660587902949685,
+        "kl": 0.21040446372544738
+      },
+      "train_question_prior": {
+        "n": 12,
+        "cross_entropy": 1.3452010373257917,
+        "squared_distribution_error": 0.009790729056698531,
+        "total_variation": 0.08498627392027515,
+        "kl": 0.02866480122259621
+      }
+    },
+    "distribution:mega": {
+      "base": {
+        "n": 12,
+        "cross_entropy": 2.5157370025956194,
+        "squared_distribution_error": 0.6310954799919591,
+        "total_variation": 0.6221339002464908,
+        "kl": 1.4160900299306567
+      },
+      "adapter": {
+        "n": 12,
+        "cross_entropy": 1.872258403627379,
+        "squared_distribution_error": 0.3331587954264557,
+        "total_variation": 0.44489810639431987,
+        "kl": 0.7726114309624162
+      },
+      "uniform": {
+        "n": 12,
+        "cross_entropy": 1.6174912288748733,
+        "squared_distribution_error": 0.20748988152745687,
+        "total_variation": 0.36490508401275085,
+        "kl": 0.5178442562099108
+      },
+      "train_question_prior": {
+        "n": 12,
+        "cross_entropy": 1.2045472745639707,
+        "squared_distribution_error": 0.029833008972249622,
+        "total_variation": 0.13937444572533184,
+        "kl": 0.10490030189900788
+      }
+    },
+    "distribution:all": {
+      "base": {
+        "n": 24,
+        "cross_entropy": 2.626052370826638,
+        "squared_distribution_error": 0.6104445847287062,
+        "total_variation": 0.6354061099861273,
+        "kl": 1.4179607664425589
+      },
+      "adapter": {
+        "n": 24,
+        "cross_entropy": 1.851169272133201,
+        "squared_distribution_error": 0.25725636859098616,
+        "total_variation": 0.4006137708184563,
+        "kl": 0.6430776677491219
+      },
+      "uniform": {
+        "n": 24,
+        "cross_entropy": 1.5722159643517581,
+        "squared_distribution_error": 0.1405576559288431,
+        "total_variation": 0.30575548152112386,
+        "kl": 0.3641243599676791
+      },
+      "train_question_prior": {
+        "n": 24,
+        "cross_entropy": 1.2748741559448813,
+        "squared_distribution_error": 0.019811869014474074,
+        "total_variation": 0.1121803598228035,
+        "kl": 0.06678255156080205
+      }
+    }
+  },
+  "limits": "fixed tiny pilot, rank4 output residual only, not full SFT/LoRA backbone; same known questions permitted; unknown base pretraining; no independent prospective cohort or promotion"
+}
