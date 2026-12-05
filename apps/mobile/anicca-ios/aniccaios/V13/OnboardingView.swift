@@ -127,6 +127,8 @@ struct OnboardingView: View {
                     .padding(.horizontal, 40).padding(.top, 6)
             }
             .padding(.horizontal, 16)
+        case .building:
+            TwinBuildingView()
         case .notification:
             HStack(spacing: 10) {
                 Image("v13-happy").resizable().scaledToFit().frame(width: 36, height: 36)
@@ -183,6 +185,8 @@ struct OnboardingView: View {
         case .scale(let keys, _):
             nextButton(L10n.t("つぎへ", "Next"))
                 .disabled(keys.contains { (state.answers[$0] ?? []).isEmpty })
+        case .building:
+            nextButton(L10n.t("つづける", "Continue"))
         case .notification:
             VStack(spacing: 10) {
                 nextButton(L10n.t("通知をオンにする", "Turn on notifications")) {
@@ -281,5 +285,23 @@ struct V13FlowLayout: Layout {
             x += s.width + spacing
             rowH = max(rowH, s.height)
         }
+    }
+}
+
+
+/// ツイン生成中の演出。進行表示は時間で進む演出であり、実際のシミュレーション呼び出しとは連動しない。
+struct TwinBuildingView: View {
+    @State private var progress: Double = 0
+    private let lines = [L10n.t("あなたの話し方を読み取り中…", "Reading how you talk..."),
+                         L10n.t("ねむりと朝のクセを反映中…", "Adding your sleep and morning habits..."),
+                         L10n.t("ツインの最初のかたちができたよ", "Your twin has its first shape")]
+    var body: some View {
+        VStack(spacing: 12) {
+            ProgressView(value: progress).tint(Theme.green).padding(.horizontal, 40)
+            Text(lines[min(lines.count - 1, Int(progress * Double(lines.count)))])
+                .font(.subheadline).foregroundStyle(Theme.grey)
+                .accessibilityIdentifier("v13-building-text")
+        }
+        .onAppear { withAnimation(.linear(duration: 3.0)) { progress = 0.999 } }
     }
 }

@@ -65,11 +65,11 @@ appId: ai.anicca.app.ios
 - extendedWaitUntil: { visible: { id: "v13-scale-b5_c1-3" }, timeout: 15000 }
 - takeScreenshot: 14-twin-bigfive-c1
 - tapOn: { id: "v13-scale-b5_c1-3" }
-- tapOn: { id: "v13-s22-continue" }
+- tapOn: { id: "v13-s23-continue" }
 - extendedWaitUntil: { visible: { id: "v13-scale-b5_c2-3" }, timeout: 15000 }
 - takeScreenshot: 15-twin-bigfive-c2
 - tapOn: { id: "v13-scale-b5_c2-3" }
-- tapOn: { id: "v13-s23-continue" }
+- tapOn: { id: "v13-s24-continue" }
 - extendedWaitUntil: { visible: { id: "v13-scale-b5_n1-3" }, timeout: 15000 }
 - takeScreenshot: 16-twin-bigfive-n1
 - tapOn: { id: "v13-scale-b5_n1-3" }
@@ -94,17 +94,20 @@ appId: ai.anicca.app.ios
 - takeScreenshot: 21-twin-loss
 - tapOn: { id: "v13-choice-maybe" }
 - tapOn: { id: "v13-s21-continue" }
-- extendedWaitUntil: { visible: { id: "v13-s22-input" }, timeout: 15000 }
-- tapOn: { id: "v13-s22-input" }
+- extendedWaitUntil: { visible: { id: "v13-building-text" }, timeout: 15000 }
+- takeScreenshot: 22-twin-building
+- tapOn: { id: "v13-s22-continue" }
+- extendedWaitUntil: { visible: { id: "v13-s23-input" }, timeout: 15000 }
+- tapOn: { id: "v13-s23-input" }
 - inputText: "朝ちゃんと起きたい"
 - takeScreenshot: 11-goal
-- tapOn: { id: "v13-s22-continue" }
-- extendedWaitUntil: { visible: { id: "v13-s23-continue" }, timeout: 15000 }
-- takeScreenshot: 12-notification
 - tapOn: { id: "v13-s23-continue" }
+- extendedWaitUntil: { visible: { id: "v13-s24-continue" }, timeout: 15000 }
+- takeScreenshot: 12-notification
+- tapOn: { id: "v13-s24-continue" }
 - tapOn: { text: "許可", optional: true }
 - tapOn: { text: "Allow", optional: true }
-- tapOn: { id: "v13-s23-skip", optional: true }
+- tapOn: { id: "v13-s24-skip", optional: true }
 - extendedWaitUntil: { visible: { id: "v13-paywall-real" }, timeout: 30000 }
 - takeScreenshot: 13-paywall-real
 - swipe: { direction: DOWN, duration: 400 }

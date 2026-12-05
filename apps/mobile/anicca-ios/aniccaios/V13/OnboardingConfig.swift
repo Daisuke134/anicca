@@ -20,6 +20,7 @@ enum StepKind {
     case input(key: String, placeholder: String, optional: Bool) // 名前/目標
     case choice(key: String, multi: Bool, optional: Bool, options: [ChoiceOption])
     case scale(keys: [String], items: [String]) // 5段階の同意度(ツイン用: Mini-IPIP型)
+    case building           // ツイン生成中の演出(実際のシミュ呼び出しとは連動しない)
     case notification       // 通知プライミング(Finch s16型)
     case paywall(index: Int) // Finch s34-37型
 }
@@ -178,6 +179,10 @@ enum OnboardingConfig {
                       .init(id: "yes", title: L10n.t("やる", "Yes"))]),
                   title: L10n.t("コイン投げで、表なら+1万円、裏なら-5,000円。やる?", "Coin flip: heads +10,000 yen, tails -5,000 yen. Play?"),
                   subtitle: L10n.t("あなたの選び方のクセを知るために", "To learn how you decide"), mascot: "happy", source: "Twin-2K-500 loss aversion (Dean & Ortoleva)"),
+            .init(kind: .building,
+                  title: L10n.t("あなたのツインをつくっているよ", "Building your twin"),
+                  subtitle: L10n.t("答えてくれたことから、ツインが育ち始めます", "Your twin starts growing from your answers"),
+                  mascot: "happy", source: "演出のみ(承認18画面には無い追加。ツイン質問のあとに挿入)"),
             .init(kind: .input(key: "goal",
                                placeholder: L10n.t("たとえば: 朝、ちゃんと起きたい", "e.g. wake up on time"),
                                optional: true),
