@@ -79,6 +79,37 @@ struct ChatView: View {
             inputBar
         }
         .background(Theme.bg.ignoresSafeArea())
+        .sheet(isPresented: $showGate) { gateSheet }
+    }
+
+    // MARK: 1日の無料枠(ユーザーのメッセージ数)。課金済みなら無制限。
+    static let dailyFreeLimit = 5
+    static var isEntitled: () -> Bool = { AppState.shared.subscriptionInfo.isEntitled }   // 既存アプリのRevenueCat権利
+    @State private var showGate = false
+    private static func quotaKey() -> String {
+        let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; f.locale = Locale(identifier: "en_US_POSIX")
+        return "v13.chat.quota." + f.string(from: Date())
+    }
+    private func quotaReached() -> Bool {
+        !ChatView.isEntitled() && UserDefaults.standard.integer(forKey: ChatView.quotaKey()) >= ChatView.dailyFreeLimit
+    }
+    private func quotaCount() {
+        let k = ChatView.quotaKey()
+        UserDefaults.standard.set(UserDefaults.standard.integer(forKey: k) + 1, forKey: k)
+    }
+    private var gateSheet: some View {
+        VStack(spacing: 16) {
+            Text(L10n.t("きょうの無料の会話は、ここまで", "That's today's free chat"))
+                .font(.title3.bold()).multilineTextAlignment(.center)
+            Text(L10n.t("Plusなら、アニッチャといくらでも話せるよ", "With Plus you can talk to Anicca without limits"))
+                .font(.subheadline).foregroundStyle(Theme.grey).multilineTextAlignment(.center)
+            PaywallBody(index: 3)
+            Button(L10n.t("あしたまた話そう", "Talk again tomorrow")) { showGate = false }
+                .font(.subheadline).foregroundStyle(Theme.grey)
+                .accessibilityIdentifier("v13-gate-dismiss")
+        }
+        .padding(24)
+        .accessibilityIdentifier("v13-gate")
     }
 
     // MARK: header
@@ -175,6 +206,8 @@ struct ChatView: View {
     private func send() {
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !sending else { return }
+        if quotaReached() { showGate = true; return }
+        quotaCount()
         draft = ""
         failed = false
         messages.append(ChatMessage(fromUser: true, text: text))
