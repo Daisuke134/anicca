@@ -57,7 +57,14 @@ struct HTTPManagerClient: ManagerClient {
 
 enum ManagerConfig {
     /// 暫定: staging の中継に接続。本番URLが決まったら差し替える。
-    static var baseURL: URL? { AppConfig.proxyBaseURL }  // 既存アプリ設定(Info.plist ANICCA_PROXY_BASE_URL)。ホスト値はXcode Cloudのxcconfig由来
+    /// V13専用の中継URL。既存の proxyBaseURL(auth/apple, realtime)とは分ける。
+    /// 未設定(nil)のときはチャットは呼び出さず、画面は「つながらない」と正直に表示する。URL確定後にここへ設定する。
+    static var defaultURLString: String? = nil
+    static var baseURL: URL? {
+        if let e = ProcessInfo.processInfo.environment["V13_MANAGER_BASE_URL"], let u = URL(string: e) { return u }
+        if let s = defaultURLString, let u = URL(string: s) { return u }
+        return nil
+    }
     static func make() -> ManagerClient? {
         guard let u = baseURL else { return nil }
         return HTTPManagerClient(baseURL: u)
