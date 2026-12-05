@@ -1,0 +1,96 @@
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+
+def _app(tmp_path, companion):
+    from models.manager.product.http_api import router
+    from models.manager.product.interventions import InterventionStore
+    async def auth(request):
+        return 'fixture-subject'
+    candidates = [
+        {'id': 'a', 'kind': 'reflection', 'text': 'fixture', 'probability': 0.5},
+        {'id': 'b', 'kind': 'none', 'text': '', 'probability': 0.5},
+    ]
+    store = InterventionStore(str(tmp_path / 'fixture.db'), lambda _: candidates, draw=lambda: 0.1)
+    app = FastAPI()
+    app.include_router(router(store, auth, b'x' * 32, companion=companion))
+    return TestClient(app)
+
+
+def test_chat_returns_companion_reply(tmp_path):
+    class Companion:
+        model = 'fixture-chat'
+        def __call__(self, message, context):
+            assert message == 'きょうは疲れた'
+            assert context.get('mood') == 'tired'
+            assert 'name' not in context
+            return 'おつかれさま。今日はもう休んでいいよ'
+    client = _app(tmp_path, Companion())
+    response = client.post('/manager/chat', json={
+        'message': 'きょうは疲れた',
+        'context': {'mood': 'tired', 'goal_text': '布団から出る', 'name': 'secret'}})
+    assert response.status_code == 200
+    assert response.json() == {'reply': 'おつかれさま。今日はもう休んでいいよ',
+                               'backend': 'fixture-chat'}
+
+
+def test_chat_requires_message(tmp_path):
+    client = _app(tmp_path, lambda m, c: 'unused')
+    assert client.post('/manager/chat', json={}).status_code == 422
+    assert client.post('/manager/chat', json={'message': '  '}).status_code == 422
+
+
+def test_chat_fails_closed_when_companion_missing_or_broken(tmp_path):
+    client = _app(tmp_path, None)
+    assert client.post('/manager/chat', json={'message': 'hi'}).status_code == 503
+
+    def broken(message, context):
+        raise OSError('upstream down')
+    client = _app(tmp_path, broken)
+    assert client.post('/manager/chat', json={'message': 'hi'}).status_code == 503
+
+
+def test_chat_companion_parses_openai_response(monkeypatch):
+    import io, json
+    from models.manager.product.interventions import ChatCompanion
+    seen = {}
+
+    class FakeResp:
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+        def read(self):
+            return json.dumps({'choices': [{'message': {'content': ' がんばったね '}}]}).encode()
+
+    def fake_urlopen(request, timeout):
+        seen['body'] = json.loads(request.data)
+        return FakeResp()
+
+    monkeypatch.setattr('urllib.request.urlopen', fake_urlopen)
+    companion = ChatCompanion('https://llm.example/v1', 'm-1', api_key='k')
+    assert companion('元気ない', {'mood': 'low'}) == 'がんばったね'
+    msgs = seen['body']['messages']
+    assert msgs[0]['role'] == 'system' and msgs[1]['role'] == 'user'
+    assert '元気ない' in msgs[1]['content']
+
+
+def test_chat_companion_empty_content_raises(monkeypatch):
+    import json
+    from models.manager.product.interventions import ChatCompanion
+
+    class FakeResp:
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+        def read(self):
+            return json.dumps({'choices': [{'message': {'content': None}}]}).encode()
+
+    monkeypatch.setattr('urllib.request.urlopen', lambda request, timeout: FakeResp())
+    companion = ChatCompanion('https://llm.example/v1', 'm-1')
+    try:
+        companion('hi', {})
+        assert False, 'expected OSError'
+    except OSError:
+        pass

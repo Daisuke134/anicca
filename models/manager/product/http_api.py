@@ -9,7 +9,8 @@ from fastapi import APIRouter, HTTPException, Request
 from .interventions import InterventionStore
 
 
-def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authenticate_sender=None):
+def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authenticate_sender=None,
+           companion=None):
     if len(pseudonym_key) < 32:
         raise ValueError('server pseudonym key must contain at least 32 bytes')
     api = APIRouter(prefix='/manager')
@@ -61,6 +62,28 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
         except OSError:
             raise HTTPException(503, 'generation unavailable')
 
+    @api.post('/chat')
+    async def chat(request: Request):
+        await subject(request)
+        if companion is None:
+            raise HTTPException(503, 'chat generation unavailable')
+        try:
+            body = await request.json()
+            message = str(body['message'])[:2000]
+            if not message.strip():
+                raise ValueError('empty message')
+            context = body.get('context')
+            if not isinstance(context, dict):
+                context = {}
+            context.pop('name', None)  # contract: no PII reaches the generator
+            from starlette.concurrency import run_in_threadpool
+            reply = await run_in_threadpool(companion, message, context)
+            return {'reply': reply, 'backend': getattr(companion, 'model', 'manager-chat')}
+        except (ValueError, KeyError, TypeError):
+            raise HTTPException(422, 'invalid chat request')
+        except OSError:
+            raise HTTPException(503, 'chat generation unavailable')
+
     @api.post('/observations')
     async def observe(request: Request):
         owner = await subject(request)
@@ -92,7 +115,7 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
 
 
 def create_app(path, pseudonym_key, service_token, generator=None, sender_token=None,
-               selector=None, selector_daily_cap_usd=0.0):
+               selector=None, selector_daily_cap_usd=0.0, companion=None):
     """Private product service. Only the authenticated proxy supplies subjects.
 
     With a generator configured, decisions are generated per person at
@@ -127,7 +150,8 @@ def create_app(path, pseudonym_key, service_token, generator=None, sender_token=
                                                 selector=selector,
                                                 selector_daily_cap_usd=selector_daily_cap_usd),
                               authenticate, pseudonym_key,
-                              authenticate_sender=authenticate_sender if sender_token else None))
+                              authenticate_sender=authenticate_sender if sender_token else None,
+                              companion=companion))
 
     @app.get('/manager/health')
     async def health(request: Request):
@@ -170,10 +194,18 @@ def app_from_env():
                                               'https://openrouter.ai/api/alpha/decisions'),
                                os.environ.get('MANAGER_JEV_MODEL', 'typesafe/jev-1.13'),
                                api_key=jev_key)
+    # One-to-one chat replies (/manager/chat) reuse the same LLM endpoint and
+    # key. MANAGER_CHAT_MODEL overrides the model; defaults to the generator's.
+    companion = None
+    if key:
+        from .interventions import ChatCompanion
+        companion = ChatCompanion(base_url, os.environ.get('MANAGER_CHAT_MODEL', model),
+                                  api_key=key)
     return create_app(os.environ['MANAGER_STORE_PATH'],
                       os.environ['MANAGER_PSEUDONYM_KEY'].encode(),
                       os.environ['MANAGER_SERVICE_TOKEN'],
                       generator=generator,
                       sender_token=os.environ.get('MANAGER_SENDER_TOKEN'),
                       selector=selector,
-                      selector_daily_cap_usd=cap)
+                      selector_daily_cap_usd=cap,
+                      companion=companion)

@@ -7,6 +7,7 @@ import mobileRouter from './mobile/index.js';
 // Auth
 import appleAuthRouter from './auth/apple.js';
 import refreshAuthRouter from './auth/refresh.js';
+import guestAuthRouter from './auth/guest.js';
 
 // Billing
 import billingRouter from './billing/index.js';
@@ -40,6 +41,7 @@ router.use('/mobile', mobileRouter);
 
 router.use('/auth/apple', appleAuthRouter);
 router.use('/auth/refresh', refreshAuthRouter);
+router.use('/auth/guest', guestAuthRouter);
 
 router.use('/billing', billingRouter);
 
