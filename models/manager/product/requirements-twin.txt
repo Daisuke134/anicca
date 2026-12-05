@@ -1,0 +1,2 @@
+mem0ai>=2.2
+fastembed>=0.9

@@ -1,0 +1,121 @@
+"""Per-user digital twin on Mem0 OSS (Apache-2.0, https://github.com/mem0ai/mem0).
+
+One user, one twin: the twin is the set of Mem0 memories stored under that
+user's pseudonymous subject (never a name or email), plus one profile memory
+holding the Big Five scores computed from the onboarding answers. Nothing here
+simulates behaviour; it stores, recalls and deletes per-person facts. The
+simulation claim is gated on a measured agreement metric (see the twin2k runs).
+"""
+import json
+import os
+
+# Twin-2K-500 mini-IPIP style items used by the v13 app: (key, reversed?)
+FACTORS = {
+    'extraversion': (('b5_e1', False), ('b5_e2', True)),
+    'agreeableness': (('b5_a1', False), ('b5_a2', True)),
+    'conscientiousness': (('b5_c1', False), ('b5_c2', True)),
+    'neuroticism': (('b5_n1', False), ('b5_n2', True)),
+    'openness': (('b5_o1', False), ('b5_o2', True)),
+}
+PROFILE_KIND = 'twin_profile'
+
+
+def big_five(answers):
+    """Score 1-5 items; reversed items use 6-x. Missing/invalid items -> factor omitted."""
+    out = {}
+    for factor, items in FACTORS.items():
+        vals = []
+        for key, rev in items:
+            try:
+                v = int(answers[key])
+            except (KeyError, TypeError, ValueError):
+                break
+            if not 1 <= v <= 5:
+                break
+            vals.append(6 - v if rev else v)
+        else:
+            out[factor] = sum(vals) / len(vals)
+    return out
+
+
+def build_profile(answers):
+    prof = {'big_five': big_five(answers)}
+    for k in ('risk', 'loss', 'sleep', 'goal_text'):
+        v = answers.get(k)
+        if isinstance(v, (str, int, float)) and str(v).strip():
+            prof[k] = str(v)[:200]
+    return prof
+
+
+def profile_text(profile):
+    return 'Twin profile: ' + json.dumps(profile, sort_keys=True, ensure_ascii=False)
+
+
+class TwinMemory:
+    def __init__(self, memory):
+        self.m = memory
+
+    @classmethod
+    def from_env(cls, base_dir=None):
+        from mem0 import Memory
+        d = base_dir or os.environ.get('MANAGER_TWIN_DIR', '/tmp/manager-twin')
+        os.makedirs(d, exist_ok=True)
+        model = os.environ.get('MANAGER_TWIN_EMBED_MODEL',
+                               'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2')
+        dims = int(os.environ.get('MANAGER_TWIN_EMBED_DIMS', '384'))
+        cfg = {'embedder': {'provider': 'fastembed', 'config': {'model': model}},
+               'vector_store': {'provider': 'qdrant', 'config': {
+                   'path': d + '/qdrant', 'embedding_model_dims': dims,
+                   'collection_name': 'twin'}},
+               'history_db_path': d + '/history.db'}
+        if os.environ.get('OPENAI_API_KEY') or os.environ.get('MANAGER_TWIN_LLM'):
+            cfg['llm'] = {'provider': 'openai', 'config': {'model': os.environ.get(
+                'MANAGER_TWIN_LLM', 'gpt-5-mini')}}
+        else:  # no LLM key: facts are stored verbatim (infer=False), still per user
+            cfg['llm'] = {'provider': 'openai', 'config': {'model': 'gpt-5-mini', 'api_key': 'unused'}}
+        return cls(Memory.from_config(cfg))
+
+    @staticmethod
+    def _items(res):
+        return res.get('results', []) if isinstance(res, dict) else list(res or [])
+
+    def _all(self, subject):
+        return self._items(self.m.get_all(filters={'user_id': subject}, limit=1000))
+
+    def create(self, subject, answers):
+        """Idempotent: replaces this subject's profile memory, so exactly one profile exists."""
+        for it in self._all(subject):
+            if (it.get('metadata') or {}).get('kind') == PROFILE_KIND:
+                self.m.delete(it['id'])
+        profile = build_profile(answers)
+        self.m.add(profile_text(profile), user_id=subject, infer=False,
+                   metadata={'kind': PROFILE_KIND})
+        return profile
+
+    def profile(self, subject):
+        for it in self._all(subject):
+            if (it.get('metadata') or {}).get('kind') == PROFILE_KIND:
+                return json.loads(it['memory'].split('Twin profile: ', 1)[1])
+        return None
+
+    def recall(self, subject, query, limit=5):
+        res = self._items(self.m.search(query, filters={'user_id': subject}, limit=limit))
+        return [r['memory'] for r in res if (r.get('metadata') or {}).get('kind') != PROFILE_KIND]
+
+    def remember(self, subject, user_message, reply=None):
+        """Called only when the user consented to learning."""
+        if os.environ.get('OPENAI_API_KEY') or os.environ.get('MANAGER_TWIN_LLM'):
+            msgs = [{'role': 'user', 'content': user_message}]
+            if reply:
+                msgs.append({'role': 'assistant', 'content': reply})
+            self.m.add(msgs, user_id=subject)
+        else:
+            self.m.add(user_message[:500], user_id=subject, infer=False, metadata={'kind': 'user_said'})
+
+    def stats(self, subject):
+        items = self._all(subject)
+        return {'memories': len(items),
+                'profiles': sum(1 for i in items if (i.get('metadata') or {}).get('kind') == PROFILE_KIND)}
+
+    def delete(self, subject):
+        self.m.delete_all(user_id=subject)
