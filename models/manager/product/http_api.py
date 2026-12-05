@@ -4,6 +4,7 @@ authenticate(request) MUST validate the existing app token and return its stable
 account subject. No trusting a request-body person ID, no embedded app secret.
 """
 import hashlib
+import json
 import time
 import hmac
 from fastapi import APIRouter, HTTPException, Request
@@ -12,7 +13,7 @@ from .learning_store import LearningStore
 
 
 def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authenticate_sender=None,
-           companion=None, learning: LearningStore = None):
+           companion=None, learning: LearningStore = None, twin=None):
     if len(pseudonym_key) < 32:
         raise ValueError('server pseudonym key must contain at least 32 bytes')
     api = APIRouter(prefix='/manager')
@@ -78,6 +79,19 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
             if not isinstance(context, dict):
                 context = {}
             context.pop('name', None)  # contract: no PII reaches the generator
+            if twin is not None:  # per-user twin: recall this subject's own memories only
+                from starlette.concurrency import run_in_threadpool as _rt
+                try:
+                    prof = await _rt(twin.profile, owner)
+                    if prof:
+                        for k in [k for k in context if k.startswith('b5_') or k in ('risk', 'loss')]:
+                            context.pop(k)
+                        context['twin_profile'] = json.dumps(prof, ensure_ascii=False, sort_keys=True)
+                    mems = await _rt(twin.recall, owner, message, 5)
+                    if mems:
+                        context['twin_memories'] = ' | '.join(m[:200] for m in mems)
+                except Exception:
+                    pass  # twin recall never blocks the reply
             from starlette.concurrency import run_in_threadpool
             reply = await run_in_threadpool(companion, message, context)
             reply_to = body.get('reply_to_delivery_id')
@@ -85,6 +99,11 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
                 try:  # reaction label source; never records the message body, never blocks the reply
                     store.observe(owner, reply_to, 'responded', time.time())
                 except (LookupError, ValueError):
+                    pass
+            if twin is not None and body.get('learning_consent') is True:
+                try:
+                    await run_in_threadpool(twin.remember, owner, message, reply)
+                except Exception:
                     pass
             # Consent-gated learning store: only explicit learning_consent=true.
             # Masking failure stores nothing (fail closed); errors never block the reply.
@@ -99,6 +118,33 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
             raise HTTPException(422, 'invalid chat request')
         except OSError:
             raise HTTPException(503, 'chat generation unavailable')
+
+    @api.post('/twin')
+    async def twin_create(request: Request):
+        owner = await subject(request)
+        if twin is None:
+            raise HTTPException(503, 'twin memory unavailable')
+        try:
+            body = await request.json()
+            answers = body['answers']
+            if not isinstance(answers, dict) or len(answers) > 60:
+                raise ValueError('answers')
+            answers = {str(k)[:40]: v for k, v in answers.items()
+                       if isinstance(v, (str, int, float)) and k != 'name'}
+            from starlette.concurrency import run_in_threadpool
+            profile = await run_in_threadpool(twin.create, owner, answers)
+            return {'profile': profile, **await run_in_threadpool(twin.stats, owner)}
+        except (ValueError, KeyError, TypeError):
+            raise HTTPException(422, 'invalid twin answers')
+
+    @api.get('/twin')
+    async def twin_get(request: Request):
+        owner = await subject(request)
+        if twin is None:
+            raise HTTPException(503, 'twin memory unavailable')
+        from starlette.concurrency import run_in_threadpool
+        return {'profile': await run_in_threadpool(twin.profile, owner),
+                **await run_in_threadpool(twin.stats, owner)}
 
     @api.post('/observations')
     async def observe(request: Request):
@@ -128,6 +174,9 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
         if learning is not None:
             from starlette.concurrency import run_in_threadpool
             await run_in_threadpool(learning.delete, owner)
+        if twin is not None:
+            from starlette.concurrency import run_in_threadpool as _rt2
+            await _rt2(twin.delete, owner)
         return {'deleted': True}
 
     @api.delete('/evidence')
@@ -139,7 +188,7 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
 
 
 def create_app(path, pseudonym_key, service_token, generator=None, sender_token=None,
-               selector=None, selector_daily_cap_usd=0.0, companion=None):
+               selector=None, selector_daily_cap_usd=0.0, companion=None, twin=None):
     """Private product service. Only the authenticated proxy supplies subjects.
 
     With a generator configured, decisions are generated per person at
@@ -175,7 +224,7 @@ def create_app(path, pseudonym_key, service_token, generator=None, sender_token=
                                                 selector_daily_cap_usd=selector_daily_cap_usd),
                               authenticate, pseudonym_key,
                               authenticate_sender=authenticate_sender if sender_token else None,
-                              companion=companion,
+                              companion=companion, twin=twin,
                               learning=LearningStore(str(path) + '.learning.jsonl')))
 
     @app.get('/manager/health')
@@ -192,6 +241,14 @@ def create_app(path, pseudonym_key, service_token, generator=None, sender_token=
         return out
 
     return app
+
+
+def _twin_from_env():
+    import os
+    if os.environ.get('MANAGER_TWIN_ENABLED') != '1':
+        return None
+    from .twin_memory import TwinMemory
+    return TwinMemory.from_env()
 
 
 def app_from_env():
@@ -233,4 +290,5 @@ def app_from_env():
                       sender_token=os.environ.get('MANAGER_SENDER_TOKEN'),
                       selector=selector,
                       selector_daily_cap_usd=cap,
-                      companion=companion)
+                      companion=companion,
+                      twin=_twin_from_env())

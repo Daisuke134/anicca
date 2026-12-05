@@ -1,0 +1,42 @@
+[ja] U: こんにちは
+[ja] A: こんにちは、声をかけてくれてうれしいです。朝すっきり起きる目標、今日はどんな感じでしたか？
+
+[ja] U: 飼っている猫の名前はミケです。朝は猫に起こされます
+[ja] A: ミケちゃん、朝の頼もしい目覚まし役なんですね。猫に起こされる朝は、ちょっとした習慣づくりになりますね。今日は何時ごろ起こしてくれましたか？
+
+[ja] U: 今日は少し眠いです
+[ja] A: 少し眠い日なんですね、そういう日もありますよ。ミケちゃんは今日は何時ごろ起こしてくれましたか？
+
+[ja] U: ところで、私の猫の名前、覚えてる?
+[ja] A: もちろん覚えてますよ、ミケちゃんでしょ。朝の頼もしい目覚まし役の子ですね。
+
+[ja] U: 今朝の目標は何だったっけ?
+[ja] A: 今朝の目標は「ちゃんと起きる」ことでしたよ。ミケちゃんに起こしてもらう朝のリズム、少しずつ続けていきましょうね。
+
+[ja] U: ありがとう、また明日ね
+[ja] A: こちらこそ、ありがとうございます。また明日、ミケちゃんと一緒に気持ちよく起きられる朝にしましょうね。ゆっくり休んでください。
+
+PASS 6 turns returned non-empty
+PASS language kept: all JA replies contain Japanese
+PASS context carry: recalls cat name from turn 2 at turn 4
+PASS context carry: goal (context) mentioned at turn 5
+[en] U: Hi
+[en] A: Hi! Good to see you. How's the waking-up-on-time goal going this week — any mornings that felt easier than others?
+
+[en] U: My dog is called Rex and he wakes me up
+[en] A: Rex sounds like a great little alarm clock — a warm nose beats a harsh beep any morning. Does he wake you at a consistent time, or does it vary day to day?
+
+[en] U: What's my dog's name?
+[en] A: Rex! He's your furry alarm clock — does he wake you at about the same time each morning?
+
+PASS language kept: EN replies contain no Japanese
+PASS context carry (EN): recalls Rex
+[ja] U: 週末、何をして過ごそう?
+[ja] A: 週末は、寝坊してもいつもより1時間くらいまでにしておくと、月曜の朝がぐっと楽になりますよ。起きたらカーテンを開けて光を浴びるだけでも、体内時計がリセットされます。何か楽しみにしている予定はありますか？
+
+[ja] U: 週末、何をして過ごそう?
+[ja] A: 週末こそ、静かな朝をひとつ試してみるのはどうでしょう。土曜はいつもより30分だけ早起きして、好きな飲み物をゆっくり淹れる——それだけで日曜の夜も楽になりますよ。午後は散歩か、家で映画なんていかがですか?
+
+twin A(high E/N): 週末は、寝坊してもいつもより1時間くらいまでにしておくと、月曜の朝がぐっと楽になりますよ。起きたらカーテンを開けて光を浴びるだけでも、体内時計がリセットされます。何か楽しみにしている予定はありますか？ 
+twin B(low E/N): 週末こそ、静かな朝をひとつ試してみるのはどうでしょう。土曜はいつもより30分だけ早起きして、好きな飲み物をゆっくり淹れる——それだけで日曜の夜も楽になりますよ。午後は散歩か、家で映画なんていかがですか?
+PASS twin answers change the reply (replies differ; weak evidence, not proof of reflection)
