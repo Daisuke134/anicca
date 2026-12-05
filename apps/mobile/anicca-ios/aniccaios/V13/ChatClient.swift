@@ -21,7 +21,7 @@ struct ChatClient {
         if !refresh, let t = UserDefaults.standard.string(forKey: Self.tokenKey) { return t }
         var req = URLRequest(url: baseURL.appendingPathComponent("auth/guest"))
         req.httpMethod = "POST"
-        req.timeoutInterval = 8
+        req.timeoutInterval = 45   // 無料枠の中継は無通信後の初回が約20秒以上かかる
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.httpBody = try? JSONSerialization.data(withJSONObject: ["device_id": Self.deviceID])
         guard let (data, resp) = try? await session.data(for: req),
@@ -32,13 +32,22 @@ struct ChatClient {
         return t
     }
 
-    /// 失敗・遅延(15秒)・不正な応答は nil(呼び出し側は「つながらない」と正直に表示する)
+    /// チャットを開いたときに中継を起こしておく(無料枠のコールドスタート対策)。結果は使わない。
+    static func warmUp(baseURL: URL) async {
+        var u = URLComponents(url: baseURL, resolvingAgainstBaseURL: false)
+        u?.path = "/health"
+        guard let url = u?.url else { return }
+        var req = URLRequest(url: url); req.timeoutInterval = 60
+        _ = try? await URLSession.shared.data(for: req)
+    }
+
+    /// 失敗・遅延(60秒)・不正な応答は nil(呼び出し側は「つながらない」と正直に表示する)
     func reply(to message: String, context: [String: String], replyToDeliveryId: String? = nil) async -> String? {
         for attempt in 0..<2 {
             guard let t = await token(refresh: attempt == 1) else { return nil }
             var req = URLRequest(url: baseURL.appendingPathComponent("manager/chat"))
             req.httpMethod = "POST"
-            req.timeoutInterval = 15
+            req.timeoutInterval = 60
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.setValue("Bearer " + t, forHTTPHeaderField: "Authorization")
             var payload: [String: Any] = ["message": message, "context": context]

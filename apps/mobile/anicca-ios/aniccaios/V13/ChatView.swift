@@ -81,6 +81,7 @@ struct ChatView: View {
         }
         .background(Theme.bg.ignoresSafeArea())
         .sheet(isPresented: $showGate) { gateSheet }
+        .task { if let b = ManagerConfig.baseURL { await ChatClient.warmUp(baseURL: b) } }
         .onAppear {
             // 開くたびに7日分を張り直す(窓が尽きないように)。未許可ならシステムが捨てるので無害。
             ReminderPlanner.scheduleNextDays(name: state.name, goal: state.goal)

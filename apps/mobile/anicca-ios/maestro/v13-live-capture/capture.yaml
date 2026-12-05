@@ -120,5 +120,7 @@ appId: ai.anicca.app.ios
 - extendedWaitUntil: { visible: { id: "v13-chat-typing" }, timeout: 10000, optional: true }
 - takeScreenshot: 16-chat-typing-or-reply
 - waitForAnimationToEnd: { timeout: 8000 }
+- extendedWaitUntil: { notVisible: { id: "v13-chat-typing" }, timeout: 60000 }
+- takeScreenshot: 16b-chat-reply
 - tapOn: { id: "v13-chat-input", optional: true }
 - takeScreenshot: 17-chat-or-state

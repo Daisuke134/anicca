@@ -59,7 +59,7 @@ enum ManagerConfig {
     /// 暫定: staging の中継に接続。本番URLが決まったら差し替える。
     /// V13専用の中継URL。既存の proxyBaseURL(auth/apple, realtime)とは分ける。
     /// 未設定(nil)のときはチャットは呼び出さず、画面は「つながらない」と正直に表示する。URL確定後にここへ設定する。
-    static var defaultURLString: String? = nil
+    static var defaultURLString: String? = "https://anicca-relay.onrender.com/api"
     static var baseURL: URL? {
         if let e = ProcessInfo.processInfo.environment["V13_MANAGER_BASE_URL"], let u = URL(string: e) { return u }
         if let s = defaultURLString, let u = URL(string: s) { return u }
