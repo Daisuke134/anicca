@@ -84,13 +84,13 @@ struct ChatView: View {
 
     // MARK: 1日の無料枠(ユーザーのメッセージ数)。課金済みなら無制限。
     static let dailyFreeLimit = 5
-    static var isEntitled: () -> Bool = { AppState.shared.subscriptionInfo.isEntitled }   // 既存アプリのRevenueCat権利
+    @MainActor static var isEntitled: @MainActor () -> Bool = { AppState.shared.subscriptionInfo.isEntitled }   // 既存アプリのRevenueCat権利
     @State private var showGate = false
     private static func quotaKey() -> String {
         let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; f.locale = Locale(identifier: "en_US_POSIX")
         return "v13.chat.quota." + f.string(from: Date())
     }
-    private func quotaReached() -> Bool {
+    @MainActor private func quotaReached() -> Bool {
         !ChatView.isEntitled() && UserDefaults.standard.integer(forKey: ChatView.quotaKey()) >= ChatView.dailyFreeLimit
     }
     private func quotaCount() {
