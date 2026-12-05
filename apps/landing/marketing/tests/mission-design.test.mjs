@@ -15,16 +15,10 @@ for(const locale of ['en','ja']) {
   assert.match(html,/<meta name="robots" content="index,follow">/);
   assert.match(html,new RegExp(`rel="canonical" href="https://aniccaai.com/${locale}"`));
  });
- test(`${locale}: conceptual illustration has static fallback and accessible pause`,()=>{
+ test(`${locale}: hero shows an example card, no character illustration`,()=>{
   const html=read(`pages/${locale}.html`);
-  assert.match(html,/id="motion-pause" type="checkbox"/);
-  assert.match(html,/<label for="motion-pause">/);
-  assert.match(html,/aria-labelledby="scene-title scene-desc"/);
-  const people=[...html.matchAll(/<g class="scene-person"[^>]*transform="([^"]+)"/g)];
-  assert.equal(people.length,15);
-  assert.equal(new Set(people.map(p=>p[1])).size,15);
-  assert.doesNotMatch(html,/<animateMotion|<script[^>]+src=/);
-  assert.match(html,locale==='en'?/Concept illustration, not a prediction/:/予測結果ではありません/);
+  assert.doesNotMatch(html,/scene-person|id="world"/);
+  assert.match(html,locale==='en'?/Example, not a measured result/:/実測結果ではありません/);
  });
 }
 test('motion is bounded, pausable and honors reduced motion without JavaScript',()=>{
