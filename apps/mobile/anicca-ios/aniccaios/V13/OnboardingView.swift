@@ -111,6 +111,11 @@ struct OnboardingView: View {
                 }
             }
             .padding(.horizontal, 16)
+            .overlay(alignment: .bottom) {
+                Text(L10n.t("質問の出典: Twin-2K-500 (Toubia et al., CC BY 4.0)、Mini-IPIP", "Questions adapted from Twin-2K-500 (Toubia et al., CC BY 4.0), Mini-IPIP"))
+                    .font(.caption2).foregroundStyle(Theme.grey).multilineTextAlignment(.center)
+                    .padding(.horizontal, 24).offset(y: 36)
+            }
         case .notification:
             HStack(spacing: 10) {
                 Image("v13-happy").resizable().scaledToFit().frame(width: 36, height: 36)
