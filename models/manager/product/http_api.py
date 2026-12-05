@@ -4,6 +4,7 @@ authenticate(request) MUST validate the existing app token and return its stable
 account subject. No trusting a request-body person ID, no embedded app secret.
 """
 import hashlib
+import time
 import hmac
 from fastapi import APIRouter, HTTPException, Request
 from .interventions import InterventionStore
@@ -64,7 +65,7 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
 
     @api.post('/chat')
     async def chat(request: Request):
-        await subject(request)
+        owner = await subject(request)
         if companion is None:
             raise HTTPException(503, 'chat generation unavailable')
         try:
@@ -78,6 +79,12 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
             context.pop('name', None)  # contract: no PII reaches the generator
             from starlette.concurrency import run_in_threadpool
             reply = await run_in_threadpool(companion, message, context)
+            reply_to = body.get('reply_to_delivery_id')
+            if isinstance(reply_to, str) and reply_to:
+                try:  # reaction label source; never records the message body, never blocks the reply
+                    store.observe(owner, reply_to, 'responded', time.time())
+                except (LookupError, ValueError):
+                    pass
             return {'reply': reply, 'backend': getattr(companion, 'model', 'manager-chat')}
         except (ValueError, KeyError, TypeError):
             raise HTTPException(422, 'invalid chat request')
