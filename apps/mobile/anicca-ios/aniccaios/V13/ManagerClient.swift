@@ -57,7 +57,7 @@ struct HTTPManagerClient: ManagerClient {
 
 enum ManagerConfig {
     /// 暫定: staging の中継に接続。本番URLが決まったら差し替える。
-    static let baseURL: URL? = URL(string: "https://anicca-proxy-staging.up.railway.app/api")  // 暫定(staging)。本番の中継URL確定で差し替え
+    static var baseURL: URL? { AppConfig.proxyBaseURL }  // 既存アプリ設定(Info.plist ANICCA_PROXY_BASE_URL)。ホスト値はXcode Cloudのxcconfig由来
     static func make() -> ManagerClient? {
         guard let u = baseURL else { return nil }
         return HTTPManagerClient(baseURL: u)
