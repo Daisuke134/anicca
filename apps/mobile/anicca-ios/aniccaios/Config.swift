@@ -96,6 +96,11 @@ enum AppConfig {
         proxyBaseURL.appendingPathComponent("mobile/push/token")
     }
 
+    // 1.11.4: authenticated foreground activity stamp (stop 7-day-inactive nudges).
+    static var pushAppOpenURL: URL {
+        proxyBaseURL.appendingPathComponent("mobile/push/app-open")
+    }
+
     static func nudgeDeliveryURL(id: String) -> URL {
         proxyBaseURL.appendingPathComponent("mobile/nudge/delivery/\(id)")
     }
