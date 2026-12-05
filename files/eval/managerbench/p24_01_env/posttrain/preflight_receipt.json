@@ -1,0 +1,15 @@
+{
+  "training_file": "dist_train_sft.jsonl",
+  "training_sha256": "61dd66369810e152492407e45017d62631a58ec4ac317177bab19245fefb6677",
+  "train_groups": 877,
+  "distinct_train_contributors": 1646,
+  "validation_contributors": 0,
+  "test_contributors": 0,
+  "split_sha256": "7415fcbcbcaa602c2e3ad47a5c1dc5350854ba35aa2b738470ecaa576eb5c769",
+  "existing_job": "team/bench/colab/manager_simbench_job.py",
+  "job_env": "MGR_DIST_TRAIN=<verified artifact path>",
+  "private_lineage_sha256": "6d01909860e6ae04667d37020cfa8098685a1326606c710b958061abf50788c2",
+  "validation_file_rejected": true,
+  "test_file_rejected": true,
+  "missing_manifest_rejected": true
+}
