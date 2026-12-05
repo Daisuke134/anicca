@@ -6,7 +6,8 @@ struct ChatView: View {
     @Environment(OnboardingState.self) private var state
     @State private var draft = ""
     @State private var messages: [ChatMessage] = ChatView.loadMessages()
-    @State private var sending = false
+    // 非ターンバイターン(Muse式): 返答を待たずに次を送れる。pending=応答待ちの数。
+    @State private var pending = 0
     @State private var failed = false
     @State private var doneGoals: Set<Int> = []
     @FocusState private var focused: Bool
@@ -60,7 +61,7 @@ struct ChatView: View {
                         ForEach(messages) { m in
                             if m.fromUser { userBubble(m.text) } else { bubble(m.text) }
                         }
-                        if sending { typing }
+                        if pending > 0 { typing }
                         if failed {
                             Text(L10n.t("いま、アニッチャにつながらないみたい。少ししてからもう一度送ってね", "Can't reach Anicca right now. Please try again in a moment."))
                                 .font(.footnote).foregroundStyle(Theme.grey)
@@ -74,7 +75,7 @@ struct ChatView: View {
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .onChange(of: messages) { _, _ in persist(); withAnimation { proxy.scrollTo("bottom") } }
-                .onChange(of: sending) { _, _ in withAnimation { proxy.scrollTo("bottom") } }
+                .onChange(of: pending) { _, _ in withAnimation { proxy.scrollTo("bottom") } }
             }
             inputBar
         }
@@ -201,7 +202,6 @@ struct ChatView: View {
                     .frame(width: 44, height: 44)
                     .background(Theme.green).clipShape(Circle())
             }
-            .disabled(sending)
             .accessibilityIdentifier("v13-chat-send")
         }
         .padding(.horizontal, 14).padding(.vertical, 10)
@@ -227,7 +227,7 @@ struct ChatView: View {
 
     private func send() {
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, !sending else { return }
+        guard !text.isEmpty else { return }   // 返答待ちでも送れる
         if quotaReached() { showGate = true; return }
         quotaCount()
         markToday()
@@ -237,7 +237,7 @@ struct ChatView: View {
         // 刺激(直前のアニッチャの発話)に対する反応を記録。本文は送らず長さだけ。
         if let sid = stimulusId { recordEvent("replied", id: sid, value: "len:\(text.count)"); stimulusId = nil }
         guard let base = ManagerConfig.baseURL else { failed = true; return }
-        sending = true
+        pending += 1
         var ctx: [String: String] = ["lang": L10n.lang, "time_zone": TimeZone.current.identifier]
         if let s = state.sleepTitle { ctx["sleep"] = s }
         if !state.goal.isEmpty { ctx["goal_text"] = state.goal }
@@ -246,7 +246,7 @@ struct ChatView: View {
         Task {
             let reply = await ChatClient(baseURL: base).reply(to: text, context: ctx)
             await MainActor.run {
-                sending = false
+                pending = max(0, pending - 1)
                 if let reply {
                     messages.append(ChatMessage(fromUser: false, text: reply))
                     let sid = "chat-\(UUID().uuidString)"; stimulusId = sid
@@ -260,9 +260,15 @@ struct ChatView: View {
     private var typing: some View {
         HStack(spacing: 8) {
             avatar
-            Text("…").font(.body).padding(.horizontal, 14).padding(.vertical, 8)
-                .background(Theme.card).clipShape(RoundedRectangle(cornerRadius: 16))
+            HStack(spacing: 6) {
+                Text(L10n.t("アニッチャが考え中", "Anicca is thinking"))
+                    .font(.footnote).foregroundStyle(Theme.grey)
+                Text("…").font(.body)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 8)
+            .background(Theme.card).clipShape(RoundedRectangle(cornerRadius: 16))
         }
+        .accessibilityIdentifier("v13-chat-typing")
     }
 
     private var avatar: some View {
