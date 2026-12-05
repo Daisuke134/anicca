@@ -55,6 +55,10 @@ final class PoyoExpressionTests: XCTestCase {
         XCTAssertEqual(PoyoExpression.select(interventionType: "challenge", hour: 9, isReturningAfterAbsence: false), .excited)
     }
 
+    func test_select_humorIsLaughing() {
+        XCTAssertEqual(PoyoExpression.select(interventionType: "humor", hour: 12, isReturningAfterAbsence: false), .laughing)
+    }
+
     func test_select_comedyIsLaughing() {
         XCTAssertEqual(PoyoExpression.select(interventionType: "comedy", hour: 12, isReturningAfterAbsence: false), .laughing)
         XCTAssertEqual(PoyoExpression.select(interventionType: "celebration", hour: 12, isReturningAfterAbsence: false), .laughing)
