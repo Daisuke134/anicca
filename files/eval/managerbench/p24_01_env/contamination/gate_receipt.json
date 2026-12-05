@@ -1,0 +1,11 @@
+{
+  "train_count": 1646,
+  "validation_count": 206,
+  "train_test_overlap": 0,
+  "train_validation_overlap": 0,
+  "actual_test_contributor_rejected": true,
+  "actual_validation_contributor_rejected": true,
+  "test_as_training_split_rejected": true,
+  "missing_manifest_rejected": true,
+  "split_sha256": "7415fcbcbcaa602c2e3ad47a5c1dc5350854ba35aa2b738470ecaa576eb5c769"
+}

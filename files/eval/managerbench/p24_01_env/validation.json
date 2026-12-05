@@ -1,0 +1,48 @@
+{
+  "status": "passed",
+  "rows": 15874,
+  "participants": 2058,
+  "participant_split_counts": {
+    "validation": 206,
+    "train": 1646,
+    "test": 206
+  },
+  "studies": {
+    "wave4": 2058,
+    "accuracy_nudges": 1003,
+    "affective_priming": 1000,
+    "consumer_minimalism": 200,
+    "context_effects": 501,
+    "default_eric": 600,
+    "digital_certification": 600,
+    "hiring_algorithms": 999,
+    "idea_evaluation": 1174,
+    "idea_generation": 200,
+    "infotainment": 300,
+    "junk_fees": 400,
+    "obedient_twins": 1001,
+    "preference_redistribution": 1198,
+    "privacy": 1200,
+    "promiscuous_donors": 799,
+    "quantitative_intuition": 1435,
+    "recommendation_algorithms": 598,
+    "story_beliefs": 251,
+    "targeting_fairness": 357
+  },
+  "counts": {
+    "all/validation": 1592,
+    "rl/validation": 1571,
+    "all/train": 12711,
+    "rl/train": 12553,
+    "all/test": 1571,
+    "rl/test": 1550,
+    "reference_only/train": 158,
+    "reference_only/test": 21,
+    "reference_only/validation": 21
+  },
+  "oracle_cases": 15674,
+  "unique_prompts": 15874,
+  "parquet_files": 78,
+  "source_ground_truth": "human responses only",
+  "boundary": "data conversion and deterministic/v1 scoring; no real model rollout or RL training"
+}
