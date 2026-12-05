@@ -87,7 +87,7 @@ def managerbench_case(subject, decision):
             assigned_probability=decision['assigned_probability'], policy_version=decision['policy_version'],
             candidate_ids=['generated:' + decision['delivery_id'] + ':' + c['id'] for c in decision['candidates']],
             candidates=[dict(c, id='generated:' + decision['delivery_id'] + ':' + c['id']) for c in decision['candidates']],
-            selection_reason='model_generated_weighted_draw'), response={})
+            selection_reason='jev_choice' if decision.get('selection', {}).get('method') == 'jev' else 'model_generated_weighted_draw'), response={})
 
 
 def validate_context(context):
@@ -205,13 +205,69 @@ class ChatLLMGenerator:
         return json.loads(content.strip())['candidates']
 
 
+class JevSelector:
+    """Typed candidate selection via the OpenRouter Decisions API (TypeSafe Jev).
+
+    The generator (ChatLLMGenerator) still writes the candidates; Jev only
+    picks one, answering a typed `choice` question with calibrated
+    probabilities and a confidence value. It never generates text, so the
+    candidate contract (validate_candidates) is untouched. Cost is read from
+    the response usage; the store enforces the daily cap and falls back to
+    the weighted draw on any failure.
+    """
+
+    def __init__(self, base_url, model, api_key, timeout=10):
+        self.base_url = base_url.rstrip('/')
+        self.model = model
+        self.api_key = api_key
+        self.timeout = timeout
+
+    def __call__(self, context, candidates):
+        state = dict(context)
+        state['candidates'] = {c['id']: {'kind': c['kind'], 'text': c['text']} for c in candidates}
+        body = {
+            'model': self.model,
+            'state': state,
+            'questions': {
+                'pick': {
+                    'type': 'choice',
+                    'instructions': ('You are selecting at most one intervention to push to this user right now. '
+                                     'Pick the candidate id whose text is most helpful, personal and timely for this '
+                                     'user in this time band. Pick the none candidate if no candidate is worth '
+                                     'interrupting them.'),
+                    'criteria': {c['id']: (c['text'] or 'Send nothing this slot.') for c in candidates},
+                },
+            },
+        }
+        headers = {'Content-Type': 'application/json'}
+        if self.api_key:
+            headers['Authorization'] = 'Bearer ' + self.api_key
+        request = urllib.request.Request(self.base_url, data=json.dumps(body).encode(), headers=headers)
+        with urllib.request.urlopen(request, timeout=self.timeout) as response:
+            result = json.load(response)
+        answer = result['answers']['pick']
+        valid_ids = {c['id'] for c in candidates}
+        if answer['choice'] not in valid_ids:
+            raise ValueError('jev picked an unknown candidate')
+        usage = result.get('usage') or {}
+        return {'choice': answer['choice'], 'probabilities': answer.get('probabilities'),
+                'confidence': answer.get('confidence'), 'cost_usd': float(usage.get('cost') or 0.0),
+                'model': result.get('model', self.model)}
+
 class InterventionStore:
-    def __init__(self, path, generate, draw=None, clock=time.time):
+    def __init__(self, path, generate, draw=None, clock=time.time, selector=None, selector_daily_cap_usd=0.0):
         self.path, self.generate, self.clock = path, generate, clock
         self.draw = draw or secrets.SystemRandom().random
+        self.selector = selector
+        self.selector_daily_cap_usd = float(selector_daily_cap_usd)
         with self.connect() as db:
             db.execute('CREATE TABLE IF NOT EXISTS cases (subject TEXT, id TEXT, body TEXT, PRIMARY KEY(subject,id))')
             db.execute('CREATE TABLE IF NOT EXISTS deleted (subject TEXT PRIMARY KEY)')
+            db.execute('CREATE TABLE IF NOT EXISTS selector_spend (day TEXT, decision_id TEXT, cost_usd REAL, PRIMARY KEY(day, decision_id))')
+
+    def selector_spend_today(self, db, day):
+        row = db.execute('SELECT COALESCE(SUM(cost_usd),0) FROM selector_spend WHERE day=?', (day,)).fetchone()
+        return row[0]
 
     def connect(self):
         return sqlite3.connect(self.path, timeout=60)
@@ -247,19 +303,47 @@ class InterventionStore:
                 return result
             candidates = self.generate(conditioning)
             validate_candidates(candidates)
-            u, cumulative = self.draw(), 0
-            if not 0 <= u < 1:
-                raise ValueError('invalid random draw')
-            chosen = candidates[-1]
-            for candidate in candidates:
-                cumulative += candidate['probability']
-                if u < cumulative:
-                    chosen = candidate
-                    break
+            by_id = {c['id']: c for c in candidates}
+            selection = {'method': 'weighted_draw'}
+            chosen = None
+            if self.selector is not None:
+                day = datetime.fromtimestamp(self.clock(), timezone.utc).date().isoformat()
+                if self.selector_spend_today(db, day) >= self.selector_daily_cap_usd:
+                    selection = {'method': 'weighted_draw', 'fallback_reason': 'daily_cap_reached'}
+                else:
+                    try:
+                        pick = self.selector(conditioning, candidates)
+                        if pick['cost_usd'] > 0:
+                            db.execute('INSERT OR IGNORE INTO selector_spend VALUES (?,?,?)',
+                                       (day, decision_id, pick['cost_usd']))
+                        chosen = by_id[pick['choice']]
+                        selection = {'method': 'jev', 'jev_model': pick['model'],
+                                     'jev_probabilities': pick['probabilities'],
+                                     'jev_confidence': pick['confidence'],
+                                     'jev_cost_usd': pick['cost_usd']}
+                    except Exception as exc:
+                        # Jev unreachable, slow, over quota or off-contract:
+                        # fail over to the in-house weighted draw.
+                        selection = {'method': 'weighted_draw',
+                                     'fallback_reason': type(exc).__name__}
+            if chosen is None:
+                u, cumulative = self.draw(), 0
+                if not 0 <= u < 1:
+                    raise ValueError('invalid random draw')
+                chosen = candidates[-1]
+                for candidate in candidates:
+                    cumulative += candidate['probability']
+                    if u < cumulative:
+                        chosen = candidate
+                        break
             now = self.clock()
+            assigned = chosen['probability']
+            if selection['method'] == 'jev' and isinstance(selection.get('jev_probabilities'), dict):
+                assigned = float(selection['jev_probabilities'].get(chosen['id'], assigned))
             result = dict(delivery_id=decision_id, decision_point_at=now, context=context,
                 generation_context=conditioning,
-                candidates=candidates, chosen=chosen, assigned_probability=chosen['probability'],
+                candidates=candidates, chosen=chosen, assigned_probability=assigned,
+                selection=selection,
                 send=chosen['kind'] != 'none', backend='manager-v1', policy_version='manager-generated-v1',
                 generator_model=getattr(self.generate, 'model', 'manager-v1'),
                 outcome_window_sec=1800, outcome_window_end=now + 1800, observations=[])

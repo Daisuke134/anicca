@@ -91,7 +91,8 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
     return api
 
 
-def create_app(path, pseudonym_key, service_token, generator=None, sender_token=None):
+def create_app(path, pseudonym_key, service_token, generator=None, sender_token=None,
+               selector=None, selector_daily_cap_usd=0.0):
     """Private product service. Only the authenticated proxy supplies subjects.
 
     With a generator configured, decisions are generated per person at
@@ -122,7 +123,9 @@ def create_app(path, pseudonym_key, service_token, generator=None, sender_token=
         })
 
     app = FastAPI()
-    app.include_router(router(InterventionStore(path, generator or prior),
+    app.include_router(router(InterventionStore(path, generator or prior,
+                                                selector=selector,
+                                                selector_daily_cap_usd=selector_daily_cap_usd),
                               authenticate, pseudonym_key,
                               authenticate_sender=authenticate_sender if sender_token else None))
 
@@ -132,8 +135,12 @@ def create_app(path, pseudonym_key, service_token, generator=None, sender_token=
             raise HTTPException(401, 'authentication required')
         if generator is None:
             return {'status': 'ok', 'default_backend': 'prior', 'generation_available': False}
-        return {'status': 'ok', 'default_backend': 'manager-v1', 'generation_available': True,
-                'generator_model': getattr(generator, 'model', 'manager-v1')}
+        out = {'status': 'ok', 'default_backend': 'manager-v1', 'generation_available': True,
+               'generator_model': getattr(generator, 'model', 'manager-v1')}
+        if selector is not None:
+            out['selector_model'] = getattr(selector, 'model', 'jev')
+            out['selector_daily_cap_usd'] = selector_daily_cap_usd
+        return out
 
     return app
 
@@ -150,8 +157,23 @@ def app_from_env():
     if key or (os.environ.get('MANAGER_LLM_BASE_URL') and os.environ.get('MANAGER_LLM_MODEL')):
         from .interventions import ChatLLMGenerator
         generator = ChatLLMGenerator(base_url, model, api_key=key)
+    # Typed candidate selection (Jev via the OpenRouter Decisions API) sits on
+    # top of generation. It never replaces the generator and never runs
+    # without one; any failure or the daily cost cap falls back to the
+    # in-house weighted draw. MANAGER_JEV_ENABLED=0 disables it.
+    selector = None
+    cap = float(os.environ.get('MANAGER_JEV_DAILY_CAP_USD', '0.10'))
+    jev_key = os.environ.get('MANAGER_JEV_API_KEY') or os.environ.get('OPENROUTER_API_KEY')
+    if generator is not None and jev_key and os.environ.get('MANAGER_JEV_ENABLED', '1') != '0':
+        from .interventions import JevSelector
+        selector = JevSelector(os.environ.get('MANAGER_JEV_BASE_URL',
+                                              'https://openrouter.ai/api/alpha/decisions'),
+                               os.environ.get('MANAGER_JEV_MODEL', 'typesafe/jev-1.13'),
+                               api_key=jev_key)
     return create_app(os.environ['MANAGER_STORE_PATH'],
                       os.environ['MANAGER_PSEUDONYM_KEY'].encode(),
                       os.environ['MANAGER_SERVICE_TOKEN'],
                       generator=generator,
-                      sender_token=os.environ.get('MANAGER_SENDER_TOKEN'))
+                      sender_token=os.environ.get('MANAGER_SENDER_TOKEN'),
+                      selector=selector,
+                      selector_daily_cap_usd=cap)

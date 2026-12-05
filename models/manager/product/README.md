@@ -72,3 +72,26 @@ these candidates in DecisionPointStore and validates the home response against
 the journal before display. Older journals may omit this optional field; no
 candidate probabilities are invented for them. This is assignment evidence,
 not proof of delivery or display. Do not put these private texts in analytics.
+
+## Typed candidate selection with Jev (2026-12-05, branch manager-jev-selector)
+
+With a generator configured, selection of the final candidate now goes to
+TypeSafe Jev through the OpenRouter Decisions API
+(`https://openrouter.ai/api/alpha/decisions`, model `typesafe/jev-1.13`) when
+`MANAGER_JEV_API_KEY` (or the shared `OPENROUTER_API_KEY`) is present.
+Jev answers one typed `choice` question over the generated candidate set and
+returns calibrated probabilities plus a confidence value; it never generates
+text, so the candidate contract is unchanged and the generator stays the only
+writer. Each decision record carries `selection` (method `jev` or
+`weighted_draw`, Jev probabilities/confidence/cost, or the fallback reason)
+and the ManagerBench case's `selection_reason` follows it.
+
+Safety rails: per-decision spend is read from the response `usage.cost` and
+accumulated per UTC day in the store's `selector_spend` table; once the day
+reaches `MANAGER_JEV_DAILY_CAP_USD` (default $0.10) selection silently
+returns to the in-house weighted draw for the rest of the day, and the same
+fallback covers any Jev error, timeout or off-contract reply. The idempotent
+replay path never re-calls Jev. `MANAGER_JEV_ENABLED=0` disables selection
+entirely; `MANAGER_JEV_BASE_URL`/`MANAGER_JEV_MODEL` override the endpoint
+for fixtures. Owner-approved rollout: experiment 2026-12-05 ($0.000092 for 3
+cases), integration approved same day.
