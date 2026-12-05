@@ -45,6 +45,25 @@
 
 - `v13-main-experience-v2.mp4`: 体験動画(31.4秒、バッジなし最終版)
 
+## store/ 追記 — store2シリーズ(勝者背景踏襲・現実文言版)
+
+- `store2-1.png` 〜 `store2-7.png` + `store2-strip.png`: 勝者(Finch/Muse/Headspace/Calm)の背景作法を踏襲した版。App Store系統=現アプリが実際にできることのみ(架空の82%・Lv表示・「30日後は口癖まで再現」は除去、12/5 16:56-16:58)。`store2-compare.png` は勝者との比較
+
+## scenarios/ 追記
+
+- `v-01b〜v-10c` (20枚) + `scenes-var1〜4.png`: 10場面×2のバリエーション(計30本)
+- 会話例は全て「今日取れるデータ」(チャット回答・通知反応ログ・本人が教えた情報)で成立する文言に修正済み
+
+## concept/ 追記
+
+- `growth-sheet.png` / `growth-data.png` / `gr-1〜gr-5`: 成長ビジュアル(1日目→7日目→30日目→90日目→その先)。各段にデータ源を明記、数値は例
+- `intervention-menu.png`: 出荷版の介入メニュー8種(いつ/何を言う/使うデータ/反応の記録方法)+反応ログが学習データになるループ
+
+## sns/ — SNS書き出しセット(投稿は本人確定まで実行しない)
+
+- `anicca-experience-9x16.mp4` (31.4秒) / `anicca-scenarios-9x16.mp4` (21秒、今できる体験) / `anicca-future-9x16.mp4` (14.5秒、「これから」カード付き将来像)
+- `README.md` / `captions-en.md`: 仕様とプラットフォーム別キャプション案(英語ドラフト)
+
 ## メモ
 
 - マスコット名は「アニッチャ」(Anicca)。モック内の人名は「ダイス」のみ
