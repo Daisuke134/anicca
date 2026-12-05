@@ -82,6 +82,8 @@ struct ChatView: View {
         .background(Theme.bg.ignoresSafeArea())
         .sheet(isPresented: $showGate) { gateSheet }
         .onAppear {
+            // 開くたびに7日分を張り直す(窓が尽きないように)。未許可ならシステムが捨てるので無害。
+            ReminderPlanner.scheduleNextDays(name: state.name, goal: state.goal)
             ReminderPlanner.logDeliveredOnOpen { id, event in
                 DispatchQueue.main.async { recordEvent(event, id: id, value: nil) }
             }

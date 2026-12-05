@@ -54,7 +54,7 @@ final class OnboardingState {
 
     func requestNotificationPermission() {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
-            if granted { ReminderPlanner.scheduleNextDays() }
+            if granted { ReminderPlanner.scheduleNextDays(name: self.name, goal: self.goal) }
             DispatchQueue.main.async { self.advance() }
         }
     }
@@ -66,29 +66,45 @@ final class OnboardingState {
 enum ReminderPlanner {
     static let idPrefix = "anicca-d"
     static let logKey = "v13.reaction.log"
-    static var pool: [String] {
-        [L10n.t("今夜は、ちょっと話さない?", "How about a short chat tonight?"),
-         L10n.t("きょうの気分、聞かせて", "Tell me how today felt"),
-         L10n.t("布団に入る前に、ひとこと話そう", "Say a few words before bed"),
-         L10n.t("アニッチャだよ。きょうはどうだった?", "It's Anicca. How was today?")]
+    /// 夜(20:00)の文面プール。ゴールがあれば絡める(Duolingo型の事前作成プール+個人化)。
+    static func eveningPool(name: String, goal: String) -> [String] {
+        var p = [L10n.t("今夜は、ちょっと話さない?", "How about a short chat tonight?"),
+                 L10n.t("きょうの気分、聞かせて", "Tell me how today felt"),
+                 L10n.t("布団に入る前に、ひとこと話そう", "Say a few words before bed"),
+                 L10n.t("アニッチャだよ。きょうはどうだった?", "It's Anicca. How was today?")]
+        if !goal.isEmpty { p.append(L10n.t("「\(goal)」、きょうはどうだった?", "How did \"\(goal)\" go today?")) }
+        return p
+    }
+    /// 朝(08:00)の文面プール。
+    static func morningPool(name: String, goal: String) -> [String] {
+        var p = [L10n.t("おはよう。きょうも、ひとこと話そう", "Good morning. Let's talk a little today"),
+                 L10n.t("きょうの気分、はじめに聞かせて", "Tell me how you feel to start the day")]
+        if !goal.isEmpty { p.append(L10n.t("きょうの「\(goal)」、いっしょにやろう", "Let's do \"\(goal)\" together today")) }
+        return p
     }
 
-    static func scheduleNextDays(days: Int = 7) {
+    /// 朝(08:00)と夜(20:00)の1日2回。端末だけで動くローカル通知(無料)。名前・ゴールは端末内でのみ使う。
+    static func scheduleNextDays(days: Int = 7, name: String = "", goal: String = "") {
         let center = UNUserNotificationCenter.current()
         center.getPendingNotificationRequests { pending in
             center.removePendingNotificationRequests(withIdentifiers: pending.map(\.identifier).filter { $0.hasPrefix(idPrefix) })
+            let evening = eveningPool(name: name, goal: goal)
+            let morning = morningPool(name: name, goal: goal)
             for k in 0..<days {
                 guard let day = Calendar.current.date(byAdding: .day, value: k, to: Date()) else { continue }
-                var comps = Calendar.current.dateComponents([.year, .month, .day], from: day)
-                comps.hour = 20; comps.minute = 0
-                if let fire = Calendar.current.date(from: comps), fire <= Date() { continue }
-                let content = UNMutableNotificationContent()
-                content.title = L10n.t("アニッチャ", "Anicca")
-                content.body = pool[(k + Int.random(in: 0..<pool.count)) % pool.count]
-                content.sound = .default
-                let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
-                let id = "\(idPrefix)\(UUID().uuidString)"
-                center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+                let comps0 = Calendar.current.dateComponents([.year, .month, .day], from: day)
+                for (hour, pool, tag) in [(8, morning, "m"), (20, evening, "e")] {
+                    var comps = comps0
+                    comps.hour = hour; comps.minute = 0
+                    if let fire = Calendar.current.date(from: comps), fire <= Date() { continue }
+                    let content = UNMutableNotificationContent()
+                    content.title = L10n.t("アニッチャ", "Anicca")
+                    content.body = pool[(k + Int.random(in: 0..<pool.count)) % pool.count]
+                    content.sound = .default
+                    let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
+                    let id = "\(idPrefix)\(tag)\(UUID().uuidString)"
+                    center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+                }
             }
         }
     }
