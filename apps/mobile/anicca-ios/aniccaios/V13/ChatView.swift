@@ -147,12 +147,22 @@ struct ChatView: View {
         Task { await client.record(outcome) }
     }
 
+    @State private var stimulusId: String? = nil
+
+    private func recordEvent(_ event: String, id: String, value: String?) {
+        guard let client = ManagerConfig.make() else { return }
+        let o = ManagerOutcome(deliveryId: id, event: event, value: value, at: ISO8601DateFormatter().string(from: Date()))
+        Task { await client.record(o) }
+    }
+
     private func send() {
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !sending else { return }
         draft = ""
         failed = false
         messages.append(ChatMessage(fromUser: true, text: text))
+        // 刺激(直前のアニッチャの発話)に対する反応を記録。本文は送らず長さだけ。
+        if let sid = stimulusId { recordEvent("replied", id: sid, value: "len:\(text.count)"); stimulusId = nil }
         guard let base = ManagerConfig.baseURL else { failed = true; return }
         sending = true
         var ctx: [String: String] = ["lang": L10n.lang, "time_zone": TimeZone.current.identifier]
@@ -162,7 +172,11 @@ struct ChatView: View {
             let reply = await ChatClient(baseURL: base).reply(to: text, context: ctx)
             await MainActor.run {
                 sending = false
-                if let reply { messages.append(ChatMessage(fromUser: false, text: reply)) } else { failed = true }
+                if let reply {
+                    messages.append(ChatMessage(fromUser: false, text: reply))
+                    let sid = "chat-\(UUID().uuidString)"; stimulusId = sid
+                    recordEvent("delivered", id: sid, value: nil)
+                } else { failed = true }
             }
         }
     }
