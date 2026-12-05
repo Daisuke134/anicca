@@ -140,6 +140,7 @@ class ManagerGenerator:
                   '"text":"generated message","probability":0.5},{"id":"b","kind":"none",'
                   '"text":"","probability":0.5}]}. Choose your own kinds, texts and probabilities. '
                   'Include exactly one none action, 2..8 candidates, probabilities sum to 1. '
+                  'Mode selection: choose the kind that fits this person right now. Use humor only when the state allows lightness; never use humor for acute distress, grief or self-harm cues, choose reflection, breathing or none instead. When kind is humor the text must follow these conditions: at most 25 characters, one twist that flips a word of the notification or situation itself, and no explanation of the situation. '
                   'Kinds: reflection, humor, question, teaching, breathing, action, none. Context: '
                   + json.dumps(context, sort_keys=True))
         request = urllib.request.Request(self.base_url + '/v1/generate',
@@ -178,6 +179,7 @@ class ChatLLMGenerator:
                   'for them personally. Also choose the probability that each candidate '
                   'is the right one to send now; probabilities must sum to 1. Include '
                   'exactly one candidate with kind "none" and empty text (the option to '
+                  'Mode selection: choose the kind that fits this person right now. Use humor only when the state allows lightness; never use humor for acute distress, grief or self-harm cues, choose reflection, breathing or none instead. When kind is humor the text must follow these conditions: at most 25 characters, one twist that flips a word of the notification or situation itself, and no explanation of the situation. '
                   'send nothing). Kinds: reflection, humor, question, teaching, breathing, '
                   'action, none. Return JSON only: {"candidates":[{"id":"a","kind":"reflection",'
                   '"text":"...","probability":0.5},{"id":"b","kind":"none","text":"",'
