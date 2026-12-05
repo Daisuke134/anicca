@@ -54,7 +54,7 @@ enum PoyoExpression: String, CaseIterable, Codable {
     ///
     /// - Parameters:
     ///   - interventionType: free-form intervention/context tag from the caller
-    ///     (e.g. "bedtime", "wake_up", "rumination", "streak", "comedy").
+    ///     (e.g. "bedtime", "wake_up", "rumination", "streak", "humor"; "comedy" is the legacy alias).
     ///     Unknown or nil falls through to the time-of-day rules.
     ///   - hour: local hour 0–23.
     ///   - isReturningAfterAbsence: true when the user comes back after a long
@@ -66,7 +66,7 @@ enum PoyoExpression: String, CaseIterable, Codable {
         let type = (interventionType ?? "").lowercased()
 
         // Comedy / celebration with a punchline.
-        if type.contains("comedy") || type.contains("celebrat") || type.contains("laugh") {
+        if type.contains("humor") || type.contains("comedy") || type.contains("celebrat") || type.contains("laugh") {
             return .laughing
         }
         // Achievement, streaks, invitations to a new challenge.

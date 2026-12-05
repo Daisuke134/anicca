@@ -6,7 +6,7 @@ vi.mock('../../services/subscriptionStore.js', () => ({
 
 import { prismaMock } from '../../test/setup.js';
 
-import { isSlotDue, effectiveDeliveryDayLocal, ymdFromDateOnly, selectFreeDailySlots, runProblemNudgeApnsSender } from '../problemNudgeApnsSenderJob.js';
+import { isSlotDue, effectiveDeliveryDayLocal, ymdFromDateOnly, selectFreeDailySlots, runProblemNudgeApnsSender, poyoExpressionForKind } from '../problemNudgeApnsSenderJob.js';
 import { ApnsError } from '../../services/apns/apnsClient.js';
 import { getEntitlementState } from '../../services/subscriptionStore.js';
 
@@ -366,5 +366,13 @@ describe('runProblemNudgeApnsSender', () => {
 
     // With profile-scoped selection, the job can create at most 3 deliveries/day for a free profile.
     expect(deliveries.size).toBeLessThanOrEqual(3);
+  });
+});
+
+describe('poyoExpressionForKind', () => {
+  it('maps humor to laughing and leaves other kinds to the device', () => {
+    expect(poyoExpressionForKind('humor')).toBe('laughing');
+    expect(poyoExpressionForKind('reflection')).toBeUndefined();
+    expect(poyoExpressionForKind(undefined)).toBeUndefined();
   });
 });
