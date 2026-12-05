@@ -30,6 +30,18 @@ struct ChatView: View {
         }
     }
     /// 直近の往復をテキスト1本にして文脈に載せる(サーバーは単発メッセージ+文脈のみ受け取るため)
+    /// オンボ回答からサーバー側のツインを作る(サーバーが受理=200のときだけ済みにする。失敗なら次回また試す)。
+    private func syncTwinIfNeeded(base: URL) async {
+        let key = "anicca.twin.synced.v1"
+        if UserDefaults.standard.bool(forKey: key) { return }
+        var a: [String: String] = [:]
+        for (k, v) in state.answers where k.hasPrefix("b5_") || k == "risk" || k == "loss" { if let x = v.first { a[k] = x } }
+        guard a.keys.contains(where: { $0.hasPrefix("b5_") }) else { return }
+        if let s = state.sleepTitle { a["sleep"] = s }
+        if !state.goal.isEmpty { a["goal_text"] = state.goal }
+        if await ChatClient(baseURL: base).createTwin(answers: a) { UserDefaults.standard.set(true, forKey: key) }
+    }
+
     private func recentChat() -> String {
         let t = messages.dropLast().suffix(6).map { ($0.fromUser ? "U: " : "A: ") + $0.text }.joined(separator: " | ")
         return String(t.suffix(700))
@@ -51,8 +63,6 @@ struct ChatView: View {
                         bubble(L10n.t("はじめまして、\(state.name)! わたしがアニッチャだよ。ここがホーム。話したいときは、いつでもここに来てね",
                                       "Hi \(state.name)! I am Anicca. This is home. Come talk here anytime"))
                             .accessibilityIdentifier("v13-chat-first-message")
-
-                        wordOfDay
 
                         goalsCard
 
@@ -81,7 +91,11 @@ struct ChatView: View {
         }
         .background(Theme.bg.ignoresSafeArea())
         .sheet(isPresented: $showGate) { gateSheet }
-        .task { if let b = ManagerConfig.baseURL { await ChatClient.warmUp(baseURL: b) } }
+        .task {
+            guard let b = ManagerConfig.baseURL else { return }
+            await ChatClient.warmUp(baseURL: b)
+            await syncTwinIfNeeded(base: b)
+        }
         .onAppear {
             // 開くたびに7日分を張り直す(窓が尽きないように)。未許可ならシステムが捨てるので無害。
             ReminderPlanner.scheduleNextDays(name: state.name, goal: state.goal)
@@ -157,18 +171,6 @@ struct ChatView: View {
     }
 
     // MARK: cards
-    private var wordOfDay: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(L10n.t("今日のひとこと", "Word of the day")).font(.caption).opacity(0.8)
-            Text(L10n.t("はじめましての日。よく来てくれたね。", "Day one. So glad you came.")).font(.body)
-        }
-        .foregroundStyle(.white)
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(LinearGradient(colors: [Color(red: 0.20, green: 0.33, blue: 0.55), Color(red: 0.48, green: 0.63, blue: 0.82)], startPoint: .topLeading, endPoint: .bottomTrailing))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-    }
-
     private var goalsCard: some View {
         card(title: L10n.t("今日のゴール", "Today"), trailing: "\(doneGoals.count)/\(goals.count)") {
             ForEach(Array(goals.enumerated()), id: \.offset) { i, g in
@@ -183,7 +185,6 @@ struct ChatView: View {
         card(title: L10n.t("ツインが学んだこと", "What your twin learned"), trailing: nil) {
             Text("・\(L10n.t("目標", "Goal")): \(state.goal.isEmpty ? L10n.t("まだひみつ", "a secret for now") : state.goal)")
             Text("・\(L10n.t("ねむり", "Sleep")): \(state.sleepTitle ?? "--")")
-            Text(L10n.t("話してくれるほど、ここが増えるよ", "This grows as you talk to me")).font(.footnote).foregroundStyle(Theme.grey)
         }
     }
 

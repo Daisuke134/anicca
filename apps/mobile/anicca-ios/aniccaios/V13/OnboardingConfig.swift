@@ -16,11 +16,9 @@ enum L10n {
 
 enum StepKind {
     case welcome            // 1枚目(I Am ch2型)
-    case account            // アカウント(Headspace step4型)
     case input(key: String, placeholder: String, optional: Bool) // 名前/目標
     case choice(key: String, multi: Bool, optional: Bool, options: [ChoiceOption])
     case scale(keys: [String], items: [String]) // 5段階の同意度(ツイン用: Mini-IPIP型)
-    case building           // ツイン生成中の演出(実際のシミュ呼び出しとは連動しない)
     case notification       // 通知プライミング(Finch s16型)
     case paywall(index: Int) // Finch s34-37型
 }
@@ -56,10 +54,6 @@ enum OnboardingConfig {
                   title: L10n.t("毎日30秒。\nあなたの分身が育つ", "30 seconds a day.\nYour twin grows"),
                   subtitle: "", mascot: "canonical",
                   source: "I Am ch2 Welcome (screensdesign)"),
-            .init(kind: .account,
-                  title: L10n.t("アカウントを作ろう", "Create your account"),
-                  subtitle: L10n.t("ツインの育ちを保存するために使います", "So we can save your twin"),
-                  mascot: "happy", source: "Headspace onboarding step4 (uilane)"),
             .init(kind: .input(key: "name",
                                placeholder: L10n.t("名前", "Name"), optional: false),
                   title: L10n.t("あなたの名前は?", "What is your name?"),
@@ -179,10 +173,6 @@ enum OnboardingConfig {
                       .init(id: "yes", title: L10n.t("やる", "Yes"))]),
                   title: L10n.t("コイン投げで、表なら+1万円、裏なら-5,000円。やる?", "Coin flip: heads +10,000 yen, tails -5,000 yen. Play?"),
                   subtitle: L10n.t("あなたの選び方のクセを知るために", "To learn how you decide"), mascot: "happy", source: "Twin-2K-500 loss aversion (Dean & Ortoleva)"),
-            .init(kind: .building,
-                  title: L10n.t("あなたのツインをつくっているよ", "Building your twin"),
-                  subtitle: L10n.t("答えてくれたことから、ツインが育ち始めます", "Your twin starts growing from your answers"),
-                  mascot: "happy", source: "演出のみ(承認18画面には無い追加。ツイン質問のあとに挿入)"),
             .init(kind: .input(key: "goal",
                                placeholder: L10n.t("たとえば: 朝、ちゃんと起きたい", "e.g. wake up on time"),
                                optional: true),

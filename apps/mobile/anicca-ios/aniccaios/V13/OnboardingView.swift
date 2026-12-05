@@ -72,17 +72,7 @@ struct OnboardingView: View {
     private var content: some View {
         switch step.kind {
         case .welcome:
-            Text(L10n.t("★★★★★\n「朝が楽になった」— 利用者の声", "★★★★★\n\"Mornings got easier\" - a user"))
-                .font(.footnote)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(Theme.grey)
-        case .account:
-            VStack(spacing: 10) {
-                accountButton(L10n.t("Appleで続ける", "Continue with Apple"), primary: true).accessibilityIdentifier(axId("account-apple"))
-                accountButton(L10n.t("Googleで続ける", "Continue with Google"), primary: false).accessibilityIdentifier(axId("account-google"))
-                accountButton(L10n.t("メールで続ける", "Continue with email"), primary: false).accessibilityIdentifier(axId("account-email"))
-            }
-            .padding(.horizontal, 24)
+            EmptyView()
         case .input(let key, let placeholder, _):
             TextField(placeholder, text: Binding(
                 get: { state.texts[key] ?? "" },
@@ -127,8 +117,6 @@ struct OnboardingView: View {
                     .padding(.horizontal, 40).padding(.top, 6)
             }
             .padding(.horizontal, 16)
-        case .building:
-            TwinBuildingView()
         case .notification:
             HStack(spacing: 10) {
                 Image("v13-happy").resizable().scaledToFit().frame(width: 36, height: 36)
@@ -148,34 +136,13 @@ struct OnboardingView: View {
         }
     }
 
-    private func accountButton(_ title: String, primary: Bool) -> some View {
-        Button { state.advance() } label: {
-            Text(title)
-                .font(.body.bold())
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
-                .background(primary ? Theme.ink : Theme.card)
-                .foregroundStyle(primary ? .white : Theme.ink)
-                .clipShape(RoundedRectangle(cornerRadius: 26))
-                .overlay(RoundedRectangle(cornerRadius: 26).stroke(Theme.grey.opacity(0.4), lineWidth: primary ? 0 : 1))
-        }
-    }
-
     @ViewBuilder
     private var footer: some View {
         switch step.kind {
         case .welcome:
             VStack(spacing: 10) {
                 nextButton(L10n.t("はじめる", "Get started"))
-                Button(L10n.t("ログイン", "I already have an account")) { state.advance() }
-                    .font(.subheadline).foregroundStyle(Theme.grey)
-                    .accessibilityIdentifier(axId("skip"))
             }
-        case .account:
-            Button(L10n.t("あとで", "Skip for now")) { state.advance() }
-                .font(.subheadline).foregroundStyle(Theme.grey)
-                .accessibilityIdentifier(axId("skip"))
-                .padding(.bottom, 24)
         case .input(let key, _, let optional):
             nextButton(L10n.t("つぎへ", "Next"))
                 .disabled(!optional && (state.texts[key] ?? "").trimmingCharacters(in: .whitespaces).isEmpty)
@@ -185,8 +152,6 @@ struct OnboardingView: View {
         case .scale(let keys, _):
             nextButton(L10n.t("つぎへ", "Next"))
                 .disabled(keys.contains { (state.answers[$0] ?? []).isEmpty })
-        case .building:
-            nextButton(L10n.t("つづける", "Continue"))
         case .notification:
             VStack(spacing: 10) {
                 nextButton(L10n.t("通知をオンにする", "Turn on notifications")) {
@@ -285,23 +250,5 @@ struct V13FlowLayout: Layout {
             x += s.width + spacing
             rowH = max(rowH, s.height)
         }
-    }
-}
-
-
-/// ツイン生成中の演出。進行表示は時間で進む演出であり、実際のシミュレーション呼び出しとは連動しない。
-struct TwinBuildingView: View {
-    @State private var progress: Double = 0
-    private let lines = [L10n.t("あなたの話し方を読み取り中…", "Reading how you talk..."),
-                         L10n.t("ねむりと朝のクセを反映中…", "Adding your sleep and morning habits..."),
-                         L10n.t("ツインの最初のかたちができたよ", "Your twin has its first shape")]
-    var body: some View {
-        VStack(spacing: 12) {
-            ProgressView(value: progress).tint(Theme.green).padding(.horizontal, 40)
-            Text(lines[min(lines.count - 1, Int(progress * Double(lines.count)))])
-                .font(.subheadline).foregroundStyle(Theme.grey)
-                .accessibilityIdentifier("v13-building-text")
-        }
-        .onAppear { withAnimation(.linear(duration: 3.0)) { progress = 0.999 } }
     }
 }
