@@ -7,7 +7,7 @@ for(const locale of ['en','ja']) {
   const html=read(`pages/${locale}.html`),hero=html.match(/<section class="hero">[\s\S]*?<\/section>/)?.[0]||'';
   assert.match(html,/<body class="manager-mission">/);
   assert.equal((html.match(/<h1\b/g)||[]).length,1);
-  assert.match(hero,/class="btn" href="#research"/);
+  assert.match(hero,/class="btn" href="#app"/);assert.match(hero,/class="mission-story" href="#research"/);
   assert.doesNotMatch(hero,/apps\.apple\.com|phone|href="\/dais"/i);
   assert.match(html,/href="\/products\/"/);
   assert.match(html,new RegExp(`href="/dais${locale==='ja'?'/ja':''}"`));
