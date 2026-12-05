@@ -183,7 +183,6 @@ struct ChatView: View {
         card(title: L10n.t("ツインが学んだこと", "What your twin learned"), trailing: nil) {
             Text("・\(L10n.t("目標", "Goal")): \(state.goal.isEmpty ? L10n.t("まだひみつ", "a secret for now") : state.goal)")
             Text("・\(L10n.t("ねむり", "Sleep")): \(state.sleepTitle ?? "--")")
-            Text(L10n.t("話してくれるほど、ここが増えるよ", "This grows as you talk to me")).font(.footnote).foregroundStyle(Theme.grey)
         }
     }
 
