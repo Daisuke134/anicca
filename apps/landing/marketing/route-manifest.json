@@ -59,7 +59,7 @@
     {
       "source": "assets/published-apps.json",
       "export_path": "assets/manager-site/published-apps.json",
-      "sha256": "e6af777ac750743401f17a0537ce344a3bbb3adba1a9a15b2e88eecf70976ba1"
+      "sha256": "12d911a4e77732283861ad8f02ca568ea32bebf800084986082eda6ddda0cdf3"
     },
     {
       "source": "assets/apps/6755129214.webp",
