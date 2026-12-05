@@ -16,6 +16,8 @@ struct ChatClient {
     }
 
     private func token(refresh: Bool) async -> String? {
+        // 既存アプリのApple認証トークン(member JWT)があれば優先。無ければ匿名ゲスト。
+        if !refresh, let m = await AppState.shared.accessToken, !m.isEmpty { return m }
         if !refresh, let t = UserDefaults.standard.string(forKey: Self.tokenKey) { return t }
         var req = URLRequest(url: baseURL.appendingPathComponent("auth/guest"))
         req.httpMethod = "POST"
