@@ -8,31 +8,31 @@
       "source": "pages/en.html",
       "public_route": "/",
       "export_path": "index.html",
-      "sha256": "0be6f931dbfebf277cf0f4ed5ca535a13c5d565f0f89007871e456b1d0ec26a6"
+      "sha256": "ad5412673eff3867dc5d95a32fed47d0e4e89d990c535adce5c0f471c3531d5b"
     },
     {
       "source": "pages/en.html",
       "public_route": "/en",
       "export_path": "en.html",
-      "sha256": "0be6f931dbfebf277cf0f4ed5ca535a13c5d565f0f89007871e456b1d0ec26a6"
+      "sha256": "ad5412673eff3867dc5d95a32fed47d0e4e89d990c535adce5c0f471c3531d5b"
     },
     {
       "source": "pages/ja.html",
       "public_route": "/ja",
       "export_path": "ja.html",
-      "sha256": "6e10120a663ad4be2d10e2fb17d2f10f06104823804f69d5ae2155d140eff5c5"
+      "sha256": "6e7ae6a29a886ecc48db6ba8155b9a2731ad2905a6f9dba0111f74319a798063"
     },
     {
       "source": "pages/products-en.html",
       "public_route": "/dais",
       "export_path": "dais.html",
-      "sha256": "fdae182a5d4d4bfd5c3b17e3f65361739c3aac62237ed8ba3228e81435706b04"
+      "sha256": "62bc39bd68ae0e81d884247150d6ab9b931a1d739402db0079f9d6d1099bf1c5"
     },
     {
       "source": "pages/products.html",
       "public_route": "/dais/ja",
       "export_path": "dais/ja.html",
-      "sha256": "a195cc8dc9834b19a1c13215cdc85bf63dd0b8a64c795452105c85e223d53876"
+      "sha256": "4406e90b7743ab2645595d0192ea258640ab647953a4b28ea8b0a7a4c734812d"
     },
     {
       "source": "pages/life-manager-en.html",
