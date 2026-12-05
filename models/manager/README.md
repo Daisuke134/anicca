@@ -55,3 +55,7 @@ commercially anywhere in this project (rights not yet clear).
 
 ### P24.01 upstream evaluation environment (2026-12-05)
 [ManagerBench environment validation](../../files/eval/managerbench/p24_01_env/single_question_validation.json) verifies 343,611 questions, 2,058 participants split globally, 69 upstream tests. [Native regression](../../files/eval/managerbench/p24_01_env/native_scope_receipt.json): old Manager v0 27 CPU forwards, all identity modes 2/9 accuracy; own NLL worse than donor/none and uniform. Latest model and contamination audit pending, not a release or promotion. Reuse pinned upstream evaluator; no raw persona export or production action.
+
+
+### Contamination gate (P24.01 candidate)
+[Actual audit receipt](../../files/eval/managerbench/p24_01_env/contamination/audit_receipt.json) and [gate](../../files/eval/managerbench/p24_01_env/contamination/gate.py): split people before any aggregation or training, retain actual contributor lineage, separate held-person vs held-question. Current builder replay before additional filters: 192/192 train candidate groups contain test contributions; train-only filter 0/192. Not proof of actual historical checkpoint contamination. Latest weight and training lineage unavailable; no new Manager score, training, promotion or production change.
