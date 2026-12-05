@@ -26,7 +26,7 @@
       "source": "pages/products-en.html",
       "public_route": "/dais",
       "export_path": "dais.html",
-      "sha256": "62bc39bd68ae0e81d884247150d6ab9b931a1d739402db0079f9d6d1099bf1c5"
+      "sha256": "7b949bfc1c663e84cdd0a07fb53c419fdfbc02205f2cfcf70b963358811d309a"
     },
     {
       "source": "pages/products.html",
