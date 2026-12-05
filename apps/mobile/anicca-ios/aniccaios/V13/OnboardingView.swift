@@ -124,9 +124,10 @@ struct OnboardingView: View {
             }
             .padding(.horizontal, 16)
             .overlay(alignment: .bottom) {
-                Text(L10n.t("質問の出典: Twin-2K-500 (Toubia et al., CC BY 4.0)、Mini-IPIP", "Questions adapted from Twin-2K-500 (Toubia et al., CC BY 4.0), Mini-IPIP"))
+                Text(L10n.t("質問の出典: Twin-2K-500\n(Toubia et al., CC BY 4.0)", "Questions from Twin-2K-500\n(Toubia et al., CC BY 4.0)"))
                     .font(.caption2).foregroundStyle(Theme.grey).multilineTextAlignment(.center)
-                    .padding(.horizontal, 24).offset(y: 36)
+                    .fixedSize(horizontal: false, vertical: true).lineLimit(2)
+                    .padding(.horizontal, 40).offset(y: 44)
             }
         case .notification:
             HStack(spacing: 10) {
