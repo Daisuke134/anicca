@@ -5,16 +5,33 @@ import SwiftUI
 struct ChatView: View {
     @Environment(OnboardingState.self) private var state
     @State private var draft = ""
-    @State private var messages: [ChatMessage] = []
+    @State private var messages: [ChatMessage] = ChatView.loadMessages()
     @State private var sending = false
     @State private var failed = false
     @State private var doneGoals: Set<Int> = []
     @FocusState private var focused: Bool
 
-    private struct ChatMessage: Identifiable, Equatable {
-        let id = UUID()
+    private struct ChatMessage: Identifiable, Equatable, Codable {
+        var id = UUID()
         let fromUser: Bool
         let text: String
+    }
+
+    private static let storeKey = "v13.chat.messages"
+    private static func loadMessages() -> [ChatMessage] {
+        guard let d = UserDefaults.standard.data(forKey: storeKey),
+              let m = try? JSONDecoder().decode([ChatMessage].self, from: d) else { return [] }
+        return m
+    }
+    private func persist() {
+        if let d = try? JSONEncoder().encode(Array(messages.suffix(60))) {
+            UserDefaults.standard.set(d, forKey: Self.storeKey)
+        }
+    }
+    /// 直近の往復をテキスト1本にして文脈に載せる(サーバーは単発メッセージ+文脈のみ受け取るため)
+    private func recentChat() -> String {
+        let t = messages.dropLast().suffix(6).map { ($0.fromUser ? "U: " : "A: ") + $0.text }.joined(separator: " | ")
+        return String(t.suffix(700))
     }
 
     private var goals: [String] {
@@ -56,7 +73,7 @@ struct ChatView: View {
                     .padding(.top, 8)
                 }
                 .scrollDismissesKeyboard(.interactively)
-                .onChange(of: messages) { _, _ in withAnimation { proxy.scrollTo("bottom") } }
+                .onChange(of: messages) { _, _ in persist(); withAnimation { proxy.scrollTo("bottom") } }
                 .onChange(of: sending) { _, _ in withAnimation { proxy.scrollTo("bottom") } }
             }
             inputBar
@@ -168,6 +185,8 @@ struct ChatView: View {
         var ctx: [String: String] = ["lang": L10n.lang, "time_zone": TimeZone.current.identifier]
         if let s = state.sleepTitle { ctx["sleep"] = s }
         if !state.goal.isEmpty { ctx["goal_text"] = state.goal }
+        let rc = recentChat(); if !rc.isEmpty { ctx["recent_chat"] = rc }
+        for (k, v) in state.answers where k.hasPrefix("b5_") || k == "risk" || k == "loss" { if let a = v.first { ctx[k] = a } }
         Task {
             let reply = await ChatClient(baseURL: base).reply(to: text, context: ctx)
             await MainActor.run {

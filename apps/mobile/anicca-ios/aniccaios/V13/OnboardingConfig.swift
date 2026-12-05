@@ -19,6 +19,7 @@ enum StepKind {
     case account            // アカウント(Headspace step4型)
     case input(key: String, placeholder: String, optional: Bool) // 名前/目標
     case choice(key: String, multi: Bool, optional: Bool, options: [ChoiceOption])
+    case scale(keys: [String], items: [String]) // 5段階の同意度(ツイン用: Mini-IPIP型)
     case notification       // 通知プライミング(Finch s16型)
     case paywall(index: Int) // Finch s34-37型
 }
@@ -124,6 +125,37 @@ enum OnboardingConfig {
                   title: L10n.t("その気分の理由は?", "What is the reason for that mood?"),
                   subtitle: L10n.t("いくつでも", "Pick any"),
                   mascot: "happy", source: "I Am ch19"),
+            // ツイン用の質問(出典: Twin-2K-500 CC-BY-4.0 の測定項目に対応。Big Five=Mini-IPIP(IPIPはパブリックドメイン)、リスク/損失=Dean & Ortoleva 型)
+            .init(kind: .scale(keys: ["b5_e1", "b5_e2", "b5_a1", "b5_a2", "b5_c1"],
+                               items: [L10n.t("パーティーでは盛り上げ役だ", "I am the life of the party"),
+                                       L10n.t("あまり自分から話さない", "I don't talk a lot"),
+                                       L10n.t("人の気持ちに共感する", "I sympathize with others' feelings"),
+                                       L10n.t("他人の悩みにはあまり関心がない", "I am not interested in other people's problems"),
+                                       L10n.t("やるべき用事はすぐ片づける", "I get chores done right away")]),
+                  title: L10n.t("あなたに近いのは?", "How much does this fit you?"),
+                  subtitle: L10n.t("5段階で選んでね", "Pick 1 to 5"),
+                  mascot: "happy", source: "Twin-2K-500 Big Five / Mini-IPIP"),
+            .init(kind: .scale(keys: ["b5_c2", "b5_n1", "b5_n2", "b5_o1", "b5_o2"],
+                               items: [L10n.t("物を元の場所に戻し忘れがち", "I often forget to put things back"),
+                                       L10n.t("気分の波がよくある", "I have frequent mood swings"),
+                                       L10n.t("たいていリラックスしている", "I am relaxed most of the time"),
+                                       L10n.t("想像力が豊かだ", "I have a vivid imagination"),
+                                       L10n.t("抽象的な話は理解しにくい", "I have difficulty understanding abstract ideas")]),
+                  title: L10n.t("もう少し、聞かせて", "A few more"),
+                  subtitle: L10n.t("5段階で選んでね", "Pick 1 to 5"),
+                  mascot: "happy", source: "Twin-2K-500 Big Five / Mini-IPIP"),
+            .init(kind: .choice(key: "risk", multi: false, optional: false, options: [
+                      .init(id: "sure", title: L10n.t("確実に5,000円", "Sure 5,000 yen")),
+                      .init(id: "mid", title: L10n.t("どちらでもいい", "Either is fine")),
+                      .init(id: "gamble", title: L10n.t("コイン投げで1万円か0円", "Coin flip: 10,000 or 0"))]),
+                  title: L10n.t("どっちを選ぶ?", "Which would you take?"),
+                  subtitle: "", mascot: "happy", source: "Twin-2K-500 risk aversion (Dean & Ortoleva)"),
+            .init(kind: .choice(key: "loss", multi: false, optional: false, options: [
+                      .init(id: "no", title: L10n.t("やらない", "No")),
+                      .init(id: "maybe", title: L10n.t("迷う", "Unsure")),
+                      .init(id: "yes", title: L10n.t("やる", "Yes"))]),
+                  title: L10n.t("コイン投げで、表なら+1万円、裏なら-5,000円。やる?", "Coin flip: heads +10,000 yen, tails -5,000 yen. Play?"),
+                  subtitle: "", mascot: "happy", source: "Twin-2K-500 loss aversion (Dean & Ortoleva)"),
             .init(kind: .input(key: "goal",
                                placeholder: L10n.t("たとえば: 朝、ちゃんと起きたい", "e.g. wake up on time"),
                                optional: true),
