@@ -65,11 +65,11 @@ appId: ai.anicca.app.ios
 - extendedWaitUntil: { visible: { id: "v13-scale-b5_c1-3" }, timeout: 15000 }
 - takeScreenshot: 14-twin-bigfive-c1
 - tapOn: { id: "v13-scale-b5_c1-3" }
-- tapOn: { id: "v13-s23-continue" }
+- tapOn: { id: "v13-s14-continue" }
 - extendedWaitUntil: { visible: { id: "v13-scale-b5_c2-3" }, timeout: 15000 }
 - takeScreenshot: 15-twin-bigfive-c2
 - tapOn: { id: "v13-scale-b5_c2-3" }
-- tapOn: { id: "v13-s24-continue" }
+- tapOn: { id: "v13-s15-continue" }
 - extendedWaitUntil: { visible: { id: "v13-scale-b5_n1-3" }, timeout: 15000 }
 - takeScreenshot: 16-twin-bigfive-n1
 - tapOn: { id: "v13-scale-b5_n1-3" }
