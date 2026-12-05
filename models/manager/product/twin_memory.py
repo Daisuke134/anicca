@@ -55,8 +55,17 @@ class TwinMemory:
     def __init__(self, memory):
         self.m = memory
 
+    _shared = None
+
     @classmethod
     def from_env(cls, base_dir=None):
+        # Mem0 keeps a process-wide local Qdrant lock (entity store), so one instance per process.
+        if cls._shared is None:
+            cls._shared = cls._build(base_dir)
+        return cls._shared
+
+    @classmethod
+    def _build(cls, base_dir=None):
         from mem0 import Memory
         d = base_dir or os.environ.get('MANAGER_TWIN_DIR', '/tmp/manager-twin')
         os.makedirs(d, exist_ok=True)
