@@ -60,6 +60,12 @@ async function managerPushDecision({ profileId, deliveryDayLocal, scheduledTime,
   return decision;
 }
 
+// Kind names come from the Manager generator (models/manager/product/interventions.py).
+// "humor" is the canonical name for the laughing face; the app also accepts legacy "comedy".
+export function poyoExpressionForKind(kind) {
+  return kind === 'humor' ? 'laughing' : undefined;
+}
+
 function parseHHMM(s) {
   const [h, m] = String(s).split(':').map(Number);
   return { hour: h, minute: m };
@@ -498,6 +504,8 @@ export async function runProblemNudgeApnsSender(nowUtc = new Date(), { apnsClien
           },
           messageId: deliveryId,
           deliveryId,
+          kind: decision.chosen?.kind,
+          poyoExpression: poyoExpressionForKind(decision.chosen?.kind),
           quoteId: assignment?.message_id ?? quoteId,
           candidate_ids: assignment?.candidate_ids,
           assigned_probability: assignment?.assigned_probability,
