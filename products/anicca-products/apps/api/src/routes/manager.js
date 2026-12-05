@@ -30,14 +30,23 @@ export function managerRouter(authenticate = requireAuth) {
       const base = process.env.MANAGER_PRODUCT_URL;
       const token = process.env.MANAGER_SERVICE_TOKEN;
       if (!base || !token) return res.status(503).json({ error: 'Manager unavailable' });
-      const response = await fetch(new URL('/manager' + route[1], base), {
-        method: req.method,
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token,
-          'X-Manager-Subject': String(user.sub) },
-        body: req.method === 'POST' ? JSON.stringify(req.body) : undefined,
-        signal: AbortSignal.timeout(35000),
-        redirect: 'error',
-      });
+      // Free-tier upstream spins down; cold start can exceed 60s, so allow 75s and retry once.
+      let response;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          response = await fetch(new URL('/manager' + route[1], base), {
+            method: req.method,
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token,
+              'X-Manager-Subject': String(user.sub) },
+            body: req.method === 'POST' ? JSON.stringify(req.body) : undefined,
+            signal: AbortSignal.timeout(75000),
+            redirect: 'error',
+          });
+          break;
+        } catch (e) {
+          if (attempt === 1) throw e;
+        }
+      }
       const body = await response.json();
       return res.status(response.status).json(body);
     } catch {
