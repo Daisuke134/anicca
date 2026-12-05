@@ -52,8 +52,6 @@ struct ChatView: View {
                                       "Hi \(state.name)! I am Anicca. This is home. Come talk here anytime"))
                             .accessibilityIdentifier("v13-chat-first-message")
 
-                        wordOfDay
-
                         goalsCard
 
                         learnedCard
@@ -157,18 +155,6 @@ struct ChatView: View {
     }
 
     // MARK: cards
-    private var wordOfDay: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(L10n.t("今日のひとこと", "Word of the day")).font(.caption).opacity(0.8)
-            Text(L10n.t("はじめましての日。よく来てくれたね。", "Day one. So glad you came.")).font(.body)
-        }
-        .foregroundStyle(.white)
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(LinearGradient(colors: [Color(red: 0.20, green: 0.33, blue: 0.55), Color(red: 0.48, green: 0.63, blue: 0.82)], startPoint: .topLeading, endPoint: .bottomTrailing))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-    }
-
     private var goalsCard: some View {
         card(title: L10n.t("今日のゴール", "Today"), trailing: "\(doneGoals.count)/\(goals.count)") {
             ForEach(Array(goals.enumerated()), id: \.offset) { i, g in

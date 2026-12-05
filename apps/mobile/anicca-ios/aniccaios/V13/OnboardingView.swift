@@ -72,17 +72,7 @@ struct OnboardingView: View {
     private var content: some View {
         switch step.kind {
         case .welcome:
-            Text(L10n.t("★★★★★\n「朝が楽になった」— 利用者の声", "★★★★★\n\"Mornings got easier\" - a user"))
-                .font(.footnote)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(Theme.grey)
-        case .account:
-            VStack(spacing: 10) {
-                accountButton(L10n.t("Appleで続ける", "Continue with Apple"), primary: true).accessibilityIdentifier(axId("account-apple"))
-                accountButton(L10n.t("Googleで続ける", "Continue with Google"), primary: false).accessibilityIdentifier(axId("account-google"))
-                accountButton(L10n.t("メールで続ける", "Continue with email"), primary: false).accessibilityIdentifier(axId("account-email"))
-            }
-            .padding(.horizontal, 24)
+            EmptyView()
         case .input(let key, let placeholder, _):
             TextField(placeholder, text: Binding(
                 get: { state.texts[key] ?? "" },
@@ -146,34 +136,13 @@ struct OnboardingView: View {
         }
     }
 
-    private func accountButton(_ title: String, primary: Bool) -> some View {
-        Button { state.advance() } label: {
-            Text(title)
-                .font(.body.bold())
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
-                .background(primary ? Theme.ink : Theme.card)
-                .foregroundStyle(primary ? .white : Theme.ink)
-                .clipShape(RoundedRectangle(cornerRadius: 26))
-                .overlay(RoundedRectangle(cornerRadius: 26).stroke(Theme.grey.opacity(0.4), lineWidth: primary ? 0 : 1))
-        }
-    }
-
     @ViewBuilder
     private var footer: some View {
         switch step.kind {
         case .welcome:
             VStack(spacing: 10) {
                 nextButton(L10n.t("はじめる", "Get started"))
-                Button(L10n.t("ログイン", "I already have an account")) { state.advance() }
-                    .font(.subheadline).foregroundStyle(Theme.grey)
-                    .accessibilityIdentifier(axId("skip"))
             }
-        case .account:
-            Button(L10n.t("あとで", "Skip for now")) { state.advance() }
-                .font(.subheadline).foregroundStyle(Theme.grey)
-                .accessibilityIdentifier(axId("skip"))
-                .padding(.bottom, 24)
         case .input(let key, _, let optional):
             nextButton(L10n.t("つぎへ", "Next"))
                 .disabled(!optional && (state.texts[key] ?? "").trimmingCharacters(in: .whitespaces).isEmpty)
