@@ -15,7 +15,7 @@ struct aniccaiosApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentRouterView()
+            V13Root()
                 .environmentObject(appState)
                 // v3: OSロケールに追従（locale overrideを撤廃）
                 .tint(AppTheme.Colors.accent)

@@ -1,0 +1,237 @@
+import SwiftUI
+
+// チャット1画面(タブなし)= A案 ChatView v2。ゴール・ツインの学びはチャット内カード。
+// 返信は Manager(/manager/chat)だけが作る。つながらないときは正直に「つながらない」と出す。
+struct ChatView: View {
+    @Environment(OnboardingState.self) private var state
+    @State private var draft = ""
+    @State private var messages: [ChatMessage] = []
+    @State private var sending = false
+    @State private var failed = false
+    @State private var doneGoals: Set<Int> = []
+    @FocusState private var focused: Bool
+
+    private struct ChatMessage: Identifiable, Equatable {
+        let id = UUID()
+        let fromUser: Bool
+        let text: String
+    }
+
+    private var goals: [String] {
+        let custom = state.goal.trimmingCharacters(in: .whitespaces)
+        var g = [L10n.t("布団から出る", "Get out of bed"), L10n.t("水を飲む", "Drink water")]
+        if !custom.isEmpty { g.append(custom) }
+        return g
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 14) {
+                        bubble(L10n.t("はじめまして、\(state.name)! わたしがアニッチャだよ。ここがホーム。話したいときは、いつでもここに来てね",
+                                      "Hi \(state.name)! I am Anicca. This is home. Come talk here anytime"))
+                            .accessibilityIdentifier("v13-chat-first-message")
+
+                        wordOfDay
+
+                        goalsCard
+
+                        learnedCard
+
+                        ForEach(messages) { m in
+                            if m.fromUser { userBubble(m.text) } else { bubble(m.text) }
+                        }
+                        if sending { typing }
+                        if failed {
+                            Text(L10n.t("いま、アニッチャにつながらないみたい。少ししてからもう一度送ってね", "Can't reach Anicca right now. Please try again in a moment."))
+                                .font(.footnote).foregroundStyle(Theme.grey)
+                                .padding(.horizontal, 4)
+                                .accessibilityIdentifier("v13-chat-offline")
+                        }
+                        Color.clear.frame(height: 1).id("bottom")
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+                }
+                .scrollDismissesKeyboard(.interactively)
+                .onChange(of: messages) { _, _ in withAnimation { proxy.scrollTo("bottom") } }
+                .onChange(of: sending) { _, _ in withAnimation { proxy.scrollTo("bottom") } }
+            }
+            inputBar
+        }
+        .background(Theme.bg.ignoresSafeArea())
+    }
+
+    // MARK: header
+    private var header: some View {
+        HStack {
+            Image(systemName: "line.3.horizontal")
+                .foregroundStyle(Theme.ink)
+                .frame(width: 44, height: 44)
+                .background(Theme.card).clipShape(RoundedRectangle(cornerRadius: 14))
+            Spacer()
+            Label("1", systemImage: "flame.fill")
+                .font(.subheadline.bold())
+                .foregroundStyle(Theme.accent)
+                .padding(.horizontal, 14).padding(.vertical, 9)
+                .background(Theme.card).clipShape(Capsule())
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+    }
+
+    // MARK: cards
+    private var wordOfDay: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(L10n.t("今日のひとこと", "Word of the day")).font(.caption).opacity(0.8)
+            Text(L10n.t("はじめましての日。よく来てくれたね。", "Day one. So glad you came.")).font(.body)
+        }
+        .foregroundStyle(.white)
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(LinearGradient(colors: [Color(red: 0.20, green: 0.33, blue: 0.55), Color(red: 0.48, green: 0.63, blue: 0.82)], startPoint: .topLeading, endPoint: .bottomTrailing))
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+    }
+
+    private var goalsCard: some View {
+        card(title: L10n.t("今日のゴール", "Today"), trailing: "\(doneGoals.count)/\(goals.count)") {
+            ForEach(Array(goals.enumerated()), id: \.offset) { i, g in
+                Button { toggleGoal(i) } label: { goalRow(g, done: doneGoals.contains(i)) }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("v13-goal-\(i)")
+            }
+        }
+    }
+
+    private var learnedCard: some View {
+        card(title: L10n.t("ツインが学んだこと", "What your twin learned"), trailing: nil) {
+            Text("・\(L10n.t("目標", "Goal")): \(state.goal.isEmpty ? L10n.t("まだひみつ", "a secret for now") : state.goal)")
+            Text("・\(L10n.t("ねむり", "Sleep")): \(state.sleepTitle ?? "--")")
+            Text(L10n.t("話してくれるほど、ここが増えるよ", "This grows as you talk to me")).font(.footnote).foregroundStyle(Theme.grey)
+        }
+    }
+
+    // MARK: input
+    private var inputBar: some View {
+        HStack(spacing: 8) {
+            TextField(L10n.t("アニッチャに返事を書く", "Message Anicca"), text: $draft)
+                .focused($focused)
+                .submitLabel(.send)
+                .onSubmit { send() }
+                .padding(12)
+                .background(Theme.card)
+                .clipShape(RoundedRectangle(cornerRadius: 20))
+                .shadow(color: .black.opacity(0.06), radius: 4, y: 2)
+                .accessibilityIdentifier("v13-chat-input")
+            Button { send() } label: {
+                Image(systemName: "arrow.up")
+                    .font(.body.bold()).foregroundStyle(.white)
+                    .frame(width: 44, height: 44)
+                    .background(Theme.green).clipShape(Circle())
+            }
+            .disabled(sending)
+            .accessibilityIdentifier("v13-chat-send")
+        }
+        .padding(.horizontal, 14).padding(.vertical, 10)
+    }
+
+    // MARK: actions
+    private func toggleGoal(_ i: Int) {
+        let nowDone = !doneGoals.contains(i)
+        if nowDone { doneGoals.insert(i) } else { doneGoals.remove(i) }
+        guard nowDone, let client = ManagerConfig.make() else { return }
+        let outcome = ManagerOutcome(deliveryId: "goal-\(i)-\(UUID().uuidString)", event: "goal_done",
+                                     value: goals[i], at: ISO8601DateFormatter().string(from: Date()))
+        Task { await client.record(outcome) }
+    }
+
+    private func send() {
+        let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, !sending else { return }
+        draft = ""
+        failed = false
+        messages.append(ChatMessage(fromUser: true, text: text))
+        guard let base = ManagerConfig.baseURL else { failed = true; return }
+        sending = true
+        var ctx: [String: String] = ["lang": L10n.lang, "time_zone": TimeZone.current.identifier]
+        if let s = state.sleepTitle { ctx["sleep"] = s }
+        if !state.goal.isEmpty { ctx["goal_text"] = state.goal }
+        Task {
+            let reply = await ChatClient(baseURL: base).reply(to: text, context: ctx)
+            await MainActor.run {
+                sending = false
+                if let reply { messages.append(ChatMessage(fromUser: false, text: reply)) } else { failed = true }
+            }
+        }
+    }
+
+    // MARK: pieces
+    private var typing: some View {
+        HStack(spacing: 8) {
+            avatar
+            Text("…").font(.body).padding(.horizontal, 14).padding(.vertical, 8)
+                .background(Theme.card).clipShape(RoundedRectangle(cornerRadius: 16))
+        }
+    }
+
+    private var avatar: some View {
+        Image("v13-happy").resizable().scaledToFit().frame(width: 34, height: 34)
+            .background(Theme.green.opacity(0.2)).clipShape(Circle())
+    }
+
+    private func bubble(_ text: String) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            avatar
+            Text(text)
+                .font(.body)
+                .padding(12)
+                .background(Theme.card)
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .shadow(color: .black.opacity(0.05), radius: 3, y: 2)
+            Spacer(minLength: 24)
+        }
+    }
+
+    private func userBubble(_ text: String) -> some View {
+        HStack {
+            Spacer(minLength: 56)
+            Text(text)
+                .font(.body)
+                .padding(12)
+                .background(Color(red: 0.87, green: 0.93, blue: 0.89))
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+        }
+    }
+
+    private func card<Content: View>(title: String, trailing: String?, @ViewBuilder _ content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(title).font(.caption).foregroundStyle(Theme.grey)
+                Spacer()
+                if let trailing { Text(trailing).font(.caption.bold()).foregroundStyle(Theme.green) }
+            }
+            content().font(.subheadline)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.card)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .shadow(color: .black.opacity(0.05), radius: 3, y: 2)
+    }
+
+    private func goalRow(_ text: String, done: Bool) -> some View {
+        HStack(spacing: 10) {
+            ZStack {
+                Circle().stroke(Theme.green, lineWidth: 2)
+                if done { Circle().fill(Theme.green); Image(systemName: "checkmark").font(.caption.bold()).foregroundStyle(.white) }
+            }
+            .frame(width: 22, height: 22)
+            Text(text).strikethrough(done).foregroundStyle(done ? Theme.grey : Theme.ink)
+            Spacer()
+        }
+        .padding(10)
+        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.grey.opacity(0.25)))
+    }
+}

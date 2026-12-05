@@ -1,0 +1,54 @@
+import Foundation
+
+/// チャット返信の取得口。返信はManagerの /manager/chat だけが作る(アプリ側で文を作らない)。
+/// 認証は匿名ゲストトークン(/auth/guest、端末ごとのランダムUUIDのみ送る。個人情報なし)。
+struct ChatClient {
+    let baseURL: URL
+    var session: URLSession = .shared
+    private static let deviceKey = "anicca.device.v1"
+    private static let tokenKey = "anicca.guest.token.v1"
+
+    private static var deviceID: String {
+        if let v = UserDefaults.standard.string(forKey: deviceKey) { return v }
+        let v = UUID().uuidString
+        UserDefaults.standard.set(v, forKey: deviceKey)
+        return v
+    }
+
+    private func token(refresh: Bool) async -> String? {
+        if !refresh, let t = UserDefaults.standard.string(forKey: Self.tokenKey) { return t }
+        var req = URLRequest(url: baseURL.appendingPathComponent("auth/guest"))
+        req.httpMethod = "POST"
+        req.timeoutInterval = 8
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try? JSONSerialization.data(withJSONObject: ["device_id": Self.deviceID])
+        guard let (data, resp) = try? await session.data(for: req),
+              (resp as? HTTPURLResponse)?.statusCode == 200,
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let t = obj["token"] as? String else { return nil }
+        UserDefaults.standard.set(t, forKey: Self.tokenKey)
+        return t
+    }
+
+    /// 失敗・遅延(15秒)・不正な応答は nil(呼び出し側は「つながらない」と正直に表示する)
+    func reply(to message: String, context: [String: String]) async -> String? {
+        for attempt in 0..<2 {
+            guard let t = await token(refresh: attempt == 1) else { return nil }
+            var req = URLRequest(url: baseURL.appendingPathComponent("manager/chat"))
+            req.httpMethod = "POST"
+            req.timeoutInterval = 15
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            req.setValue("Bearer " + t, forHTTPHeaderField: "Authorization")
+            req.httpBody = try? JSONSerialization.data(withJSONObject: ["message": message, "context": context])
+            guard let (data, resp) = try? await session.data(for: req),
+                  let code = (resp as? HTTPURLResponse)?.statusCode else { return nil }
+            if code == 401 && attempt == 0 { continue }   // トークン期限切れ→再取得して1回だけ再試行
+            guard code == 200,
+                  let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let r = obj["reply"] as? String, !r.trimmingCharacters(in: .whitespaces).isEmpty
+            else { return nil }
+            return r
+        }
+        return nil
+    }
+}
