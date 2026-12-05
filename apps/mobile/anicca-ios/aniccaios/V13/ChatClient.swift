@@ -33,7 +33,7 @@ struct ChatClient {
     }
 
     /// 失敗・遅延(15秒)・不正な応答は nil(呼び出し側は「つながらない」と正直に表示する)
-    func reply(to message: String, context: [String: String]) async -> String? {
+    func reply(to message: String, context: [String: String], replyToDeliveryId: String? = nil) async -> String? {
         for attempt in 0..<2 {
             guard let t = await token(refresh: attempt == 1) else { return nil }
             var req = URLRequest(url: baseURL.appendingPathComponent("manager/chat"))
@@ -41,7 +41,9 @@ struct ChatClient {
             req.timeoutInterval = 15
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.setValue("Bearer " + t, forHTTPHeaderField: "Authorization")
-            req.httpBody = try? JSONSerialization.data(withJSONObject: ["message": message, "context": context])
+            var payload: [String: Any] = ["message": message, "context": context]
+            if let rid = replyToDeliveryId { payload["reply_to_delivery_id"] = rid }   // 刺激への返答であることをManagerに伝える(#1385。未知の項目は無視される)
+            req.httpBody = try? JSONSerialization.data(withJSONObject: payload)
             guard let (data, resp) = try? await session.data(for: req),
                   let code = (resp as? HTTPURLResponse)?.statusCode else { return nil }
             if code == 401 && attempt == 0 { continue }   // トークン期限切れ→再取得して1回だけ再試行

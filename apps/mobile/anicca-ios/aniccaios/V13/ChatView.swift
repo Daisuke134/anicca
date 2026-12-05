@@ -234,8 +234,8 @@ struct ChatView: View {
         draft = ""
         failed = false
         messages.append(ChatMessage(fromUser: true, text: text))
-        // 刺激(直前のアニッチャの発話)に対する反応を記録。本文は送らず長さだけ。
-        if let sid = stimulusId { recordEvent("replied", id: sid, value: "len:\(text.count)"); stimulusId = nil }
+        // 刺激(直前のアニッチャの発話)への返答は /manager/chat の reply_to_delivery_id に一本化(#1385)。本文は送らない。
+        let replyTo = stimulusId; stimulusId = nil
         guard let base = ManagerConfig.baseURL else { failed = true; return }
         pending += 1
         var ctx: [String: String] = ["lang": L10n.lang, "time_zone": TimeZone.current.identifier]
@@ -244,7 +244,7 @@ struct ChatView: View {
         let rc = recentChat(); if !rc.isEmpty { ctx["recent_chat"] = rc }
         for (k, v) in state.answers where k.hasPrefix("b5_") || k == "risk" || k == "loss" { if let a = v.first { ctx[k] = a } }
         Task {
-            let reply = await ChatClient(baseURL: base).reply(to: text, context: ctx)
+            let reply = await ChatClient(baseURL: base).reply(to: text, context: ctx, replyToDeliveryId: replyTo)
             await MainActor.run {
                 pending = max(0, pending - 1)
                 if let reply {
