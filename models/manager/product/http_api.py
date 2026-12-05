@@ -8,10 +8,11 @@ import time
 import hmac
 from fastapi import APIRouter, HTTPException, Request
 from .interventions import InterventionStore
+from .learning_store import LearningStore
 
 
 def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authenticate_sender=None,
-           companion=None):
+           companion=None, learning: LearningStore = None):
     if len(pseudonym_key) < 32:
         raise ValueError('server pseudonym key must contain at least 32 bytes')
     api = APIRouter(prefix='/manager')
@@ -85,6 +86,14 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
                     store.observe(owner, reply_to, 'responded', time.time())
                 except (LookupError, ValueError):
                     pass
+            # Consent-gated learning store: only explicit learning_consent=true.
+            # Masking failure stores nothing (fail closed); errors never block the reply.
+            if learning is not None and body.get('learning_consent') is True:
+                try:
+                    await run_in_threadpool(learning.append, owner, message, reply,
+                                            sorted(context.keys()), time.time())
+                except Exception:
+                    pass
             return {'reply': reply, 'backend': getattr(companion, 'model', 'manager-chat')}
         except (ValueError, KeyError, TypeError):
             raise HTTPException(422, 'invalid chat request')
@@ -112,6 +121,14 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
                 ingest, str(store.path) + '.decision-records.jsonl', owner, await request.json())
         except (ValueError, KeyError, TypeError):
             raise HTTPException(422, 'invalid decision record')
+
+    @api.post('/learning/delete')
+    async def learning_delete(request: Request):
+        owner = await subject(request)
+        if learning is not None:
+            from starlette.concurrency import run_in_threadpool
+            await run_in_threadpool(learning.delete, owner)
+        return {'deleted': True}
 
     @api.delete('/evidence')
     async def delete(request: Request):
@@ -158,7 +175,8 @@ def create_app(path, pseudonym_key, service_token, generator=None, sender_token=
                                                 selector_daily_cap_usd=selector_daily_cap_usd),
                               authenticate, pseudonym_key,
                               authenticate_sender=authenticate_sender if sender_token else None,
-                              companion=companion))
+                              companion=companion,
+                              learning=LearningStore(str(path) + '.learning.jsonl')))
 
     @app.get('/manager/health')
     async def health(request: Request):
