@@ -66,6 +66,9 @@ jobs:
           xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string ${{ (github.event.inputs.lang == 'en') && 'en_US' || 'ja_JP' }}
           xcrun simctl status_bar "$UDID" override --time '9:41' --batteryState charged --batteryLevel 100 || true
           xcrun simctl install "$UDID" "$APP"
+          if [ "${{ github.event.inputs.lang }}" = "en" ]; then
+            xcrun simctl spawn "$UDID" defaults write ai.anicca.app.ios ANICCA_LANG en
+          fi
           echo "UDID=$UDID" >> "$GITHUB_ENV"
       - name: Run capture flow
         continue-on-error: true
@@ -74,7 +77,7 @@ jobs:
           mkdir -p out
           FLOW=../maestro/v13-live-capture/capture.yaml
           if [ "${{ github.event.inputs.lang }}" = "en" ]; then
-            sed -e '/assertVisible/d' -e 's/テスト/Test/; s/朝ちゃんと起きたい/Wake up on time/; s/こんにちは/Hello/' ../maestro/v13-live-capture/capture.yaml > ../maestro/v13-live-capture/capture-en.yaml
+            sed -e '/assertVisible/d' -e 's/ANICCA_LANG: ja/ANICCA_LANG: en/' -e 's/ダイス/Daisuke/; s/朝ちゃんと起きたい/Wake up on time/; s/こんにちは/Hello/' maestro/v13-live-capture/capture.yaml > maestro/v13-live-capture/capture-en.yaml
             FLOW=../maestro/v13-live-capture/capture-en.yaml
           fi
           cp build.log config-source.txt out/ || true
