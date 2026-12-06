@@ -118,3 +118,15 @@ appId: ai.anicca.app.ios
 - takeScreenshot: 16b-chat-reply
 - tapOn: { id: "v13-chat-input", optional: true }
 - takeScreenshot: 17-chat-or-state
+- tapOn: { id: "v13-menu-button" }
+- extendedWaitUntil: { visible: { id: "v13-menu" }, timeout: 10000 }
+- takeScreenshot: 40-menu-open
+- tapOn: { id: "v13-menu-goal" }
+- eraseText: 40
+- inputText: "End suffering"
+- tapOn: { id: "v13-menu-goal-save" }
+- takeScreenshot: 41-menu-goal-saved
+- tapOn: { text: "Done", optional: true }
+- tapOn: { text: "閉じる", optional: true }
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 10000 }
+- takeScreenshot: 42-home-goal-updated

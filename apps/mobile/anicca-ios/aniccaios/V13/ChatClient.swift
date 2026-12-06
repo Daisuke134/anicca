@@ -53,9 +53,13 @@ struct ChatClient {
             var payload: [String: Any] = ["message": message, "context": context]
             if let rid = replyToDeliveryId { payload["reply_to_delivery_id"] = rid }   // 刺激への返答であることをManagerに伝える(#1385。未知の項目は無視される)
             req.httpBody = try? JSONSerialization.data(withJSONObject: payload)
+            req.timeoutInterval = 30   // 1回30秒。失敗は1回だけ再試行(合計で最大約60秒。「考え中」のまま長く固まらない)
             guard let (data, resp) = try? await session.data(for: req),
-                  let code = (resp as? HTTPURLResponse)?.statusCode else { return nil }
-            if code == 401 && attempt == 0 { continue }   // トークン期限切れ→再取得して1回だけ再試行
+                  let code = (resp as? HTTPURLResponse)?.statusCode else {
+                if attempt == 0 { continue }   // 通信失敗・タイムアウトは新しいトークンで1回だけ再試行
+                return nil
+            }
+            if (code == 401 || code >= 500) && attempt == 0 { continue }   // トークン期限切れ/サーバ一時エラー→再試行
             guard code == 200,
                   let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let r = obj["reply"] as? String, !r.trimmingCharacters(in: .whitespaces).isEmpty

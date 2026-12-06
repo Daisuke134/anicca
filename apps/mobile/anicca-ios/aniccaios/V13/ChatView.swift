@@ -91,6 +91,10 @@ struct ChatView: View {
         }
         .background(Theme.bg.ignoresSafeArea())
         .sheet(isPresented: $showGate) { gateSheet }
+        .sheet(isPresented: $showMenu) {
+            V13MenuSheet(streak: streak, onOpenPro: { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showGate = true } })
+                .environment(state)
+        }
         .task {
             guard let b = ManagerConfig.baseURL else { return }
             await ChatClient.warmUp(baseURL: b)
@@ -109,6 +113,7 @@ struct ChatView: View {
     static let dailyFreeLimit = 5
     @MainActor static var isEntitled: @MainActor () -> Bool = { AppState.shared.subscriptionInfo.isEntitled }   // 既存アプリのRevenueCat権利
     @State private var showGate = false
+    @State private var showMenu = false
     private static func quotaKey() -> String {
         let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; f.locale = Locale(identifier: "en_US_POSIX")
         return "v13.chat.quota." + f.string(from: Date())
@@ -155,16 +160,23 @@ struct ChatView: View {
     // MARK: header
     private var header: some View {
         HStack {
-            Image(systemName: "line.3.horizontal")
-                .foregroundStyle(Theme.ink)
-                .frame(width: 44, height: 44)
-                .background(Theme.card).clipShape(RoundedRectangle(cornerRadius: 14))
+            Button { showMenu = true } label: {
+                Image(systemName: "line.3.horizontal")
+                    .foregroundStyle(Theme.ink)
+                    .frame(width: 44, height: 44)
+                    .background(Theme.card).clipShape(RoundedRectangle(cornerRadius: 14))
+            }
+            .accessibilityLabel(L10n.t("メニュー", "Menu"))
+            .accessibilityIdentifier("v13-menu-button")
             Spacer()
-            Label("\(streak)", systemImage: "flame.fill")
-                .font(.subheadline.bold())
-                .foregroundStyle(Theme.accent)
-                .padding(.horizontal, 14).padding(.vertical, 9)
-                .background(Theme.card).clipShape(Capsule())
+            Button { showMenu = true } label: {
+                Label("\(streak)", systemImage: "flame.fill")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(Theme.accent)
+                    .padding(.horizontal, 14).padding(.vertical, 9)
+                    .background(Theme.card).clipShape(Capsule())
+            }
+            .accessibilityIdentifier("v13-streak-button")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
