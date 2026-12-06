@@ -38,6 +38,7 @@ struct ChatView: View {
         for (k, v) in state.answers where k.hasPrefix("b5_") || k == "risk" || k == "loss" { if let x = v.first { a[k] = x } }
         guard a.keys.contains(where: { $0.hasPrefix("b5_") }) else { return }
         if let s = state.sleepTitle { a["sleep"] = s }
+        for k in ["morning", "overwhelm", "support", "routine"] { if let x = state.answers[k]?.first { a[k] = x } }  // 名前・年齢・性別は送らない
         if !state.goal.isEmpty { a["goal_text"] = state.goal }
         if await ChatClient(baseURL: base).createTwin(answers: a) { UserDefaults.standard.set(true, forKey: key) }
     }
