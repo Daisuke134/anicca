@@ -1195,3 +1195,79 @@ products/anicca-products/mobile-apps/rork-thankful-gratitude-app/fastlane/Fastfi
 products/anicca-products/web-apps/daily-dhamma-app/eas.json:generic-api-key:24
 products/anicca-products/web-apps/daily-dhamma-app/eas.json:generic-api-key:37
 products/anicca-products/web-apps/daily-dhamma-app/eas.json:generic-api-key:48
+
+# ---------------------------------------------------------------------------
+# T1206-0945-PR9636-GATE (2026-12-06): historical false positives on non-main
+# refs, surfaced by `gitleaks git --all` in the Security Scan. Adjudicated as
+# NOT secrets (values inspected, masked):
+#   * skills/earn/marketing-engine/evidence/intel/daily/text-pulls/*/*.json are
+#     scraped PUBLIC X (Twitter) API captures; the flagged strings are X
+#     `entityKey` media IDs (36-char) and tweet fragment ids, not credentials.
+#   * benchmarks/managerbench/enterprise-api/receipt.json line 8 is a 40-char
+#     git source-commit hash under "source_blobs", not a key.
+# All 61 are exact commit:file:rule:line fingerprints present ONLY at commits
+# 2f81b923 (Mac-mini salvage) and 72f8d82 (enterprise-api receipt); neither
+# commit is reachable from main or any current branch head. This suppresses
+# history only: a NEW secret at a new path/commit/line is still reported.
+# ---------------------------------------------------------------------------
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/1b8a6b53d181405a89ae801ba5d36f85/x.3imzdo3-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/1b8a6b53d181405a89ae801ba5d36f85/x.ernesto-software-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/1b8a6b53d181405a89ae801ba5d36f85/x.woody-research-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/1bb210ab2006479a8c24e93d41637292/x.3imzdo3-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/1bb210ab2006479a8c24e93d41637292/x.ernesto-software-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/1bb210ab2006479a8c24e93d41637292/x.woody-research-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/31d79b6385b34bcd9a26bbc5b2c987ef/x.3imzdo3-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/31d79b6385b34bcd9a26bbc5b2c987ef/x.ernesto-software-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/31d79b6385b34bcd9a26bbc5b2c987ef/x.woody-research-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/357216f3435b4f3fa4d285bfbca18948/x.3imzdo3-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/357216f3435b4f3fa4d285bfbca18948/x.ernesto-software-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/357216f3435b4f3fa4d285bfbca18948/x.woody-research-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/3e4d6dad6cf54e43a2de8a2150c883c4/x.3imzdo3-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/3e4d6dad6cf54e43a2de8a2150c883c4/x.ernesto-software-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/3e4d6dad6cf54e43a2de8a2150c883c4/x.woody-research-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/40b26494b95c4ed3843920fae7c3572f/x.3imzdo3-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/40b26494b95c4ed3843920fae7c3572f/x.ernesto-software-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/40b26494b95c4ed3843920fae7c3572f/x.woody-research-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/477af660de704c75913f9158906a9839/x.3imzdo3-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/477af660de704c75913f9158906a9839/x.ernesto-software-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/477af660de704c75913f9158906a9839/x.woody-research-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/5ca1f13b57814aa5bb7d4d19dbcf2cce/x.3imzdo3-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/5ca1f13b57814aa5bb7d4d19dbcf2cce/x.ernesto-software-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/5ca1f13b57814aa5bb7d4d19dbcf2cce/x.woody-research-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/6d7cc4373c1d4f4ca59bbd1cc5471419/x.3imzdo3-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/6d7cc4373c1d4f4ca59bbd1cc5471419/x.ernesto-software-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/6d7cc4373c1d4f4ca59bbd1cc5471419/x.woody-research-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/710113959b0b416e88e4daf97a5e53a3/x.3imzdo3-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/710113959b0b416e88e4daf97a5e53a3/x.ernesto-software-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/710113959b0b416e88e4daf97a5e53a3/x.woody-research-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/785d01e64ac6425b81bf2d43e48b4909/x.3imzdo3-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/785d01e64ac6425b81bf2d43e48b4909/x.ernesto-software-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/785d01e64ac6425b81bf2d43e48b4909/x.woody-research-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/81dfb945883f46899a9311513fca929b/x.3imzdo3-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/81dfb945883f46899a9311513fca929b/x.ernesto-software-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/81dfb945883f46899a9311513fca929b/x.woody-research-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/9cca101898f147519c1a01d0595b5af6/x.3imzdo3-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/9cca101898f147519c1a01d0595b5af6/x.ernesto-software-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/9cca101898f147519c1a01d0595b5af6/x.woody-research-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/a22813661a5041e28ac22ab674ce4802/x.3imzdo3-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/a22813661a5041e28ac22ab674ce4802/x.ernesto-software-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/a22813661a5041e28ac22ab674ce4802/x.woody-research-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/b95545889b1d4d599644313c056d0766/x.3imzdo3-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/b95545889b1d4d599644313c056d0766/x.ernesto-software-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/b95545889b1d4d599644313c056d0766/x.woody-research-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/c552947338344c778d397917613a0f7e/x.3imzdo3-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/c552947338344c778d397917613a0f7e/x.ernesto-software-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/c552947338344c778d397917613a0f7e/x.woody-research-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/d2be021048c446caa65af4af8eb33f84/x.3imzdo3-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/d2be021048c446caa65af4af8eb33f84/x.ernesto-software-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/d2be021048c446caa65af4af8eb33f84/x.woody-research-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/d917e1c26dad4c698602ab4ce3894398/x.3imzdo3-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/d917e1c26dad4c698602ab4ce3894398/x.ernesto-software-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/d917e1c26dad4c698602ab4ce3894398/x.woody-research-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/e5b2e4c4314f4d2c91686be655d17d17/x.3imzdo3-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/e5b2e4c4314f4d2c91686be655d17d17/x.ernesto-software-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/e5b2e4c4314f4d2c91686be655d17d17/x.woody-research-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/f134be193dcf41528694c0586c6be509/x.3imzdo3-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/f134be193dcf41528694c0586c6be509/x.ernesto-software-articles.json:generic-api-key:1
+2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/f134be193dcf41528694c0586c6be509/x.woody-research-articles.json:generic-api-key:1
+72f8d82dbb3fe9b6d8aae3589a0a3d9f27c080c9:benchmarks/managerbench/enterprise-api/receipt.json:generic-api-key:8
