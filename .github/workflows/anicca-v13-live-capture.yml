@@ -66,6 +66,9 @@ jobs:
           xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string ${{ (github.event.inputs.lang == 'en') && 'en_US' || 'ja_JP' }}
           xcrun simctl status_bar "$UDID" override --time '9:41' --batteryState charged --batteryLevel 100 || true
           xcrun simctl install "$UDID" "$APP"
+          if [ "${{ github.event.inputs.lang }}" = "en" ]; then
+            xcrun simctl spawn "$UDID" defaults write ai.anicca.app.ios ANICCA_LANG en
+          fi
           echo "UDID=$UDID" >> "$GITHUB_ENV"
       - name: Run capture flow
         continue-on-error: true
