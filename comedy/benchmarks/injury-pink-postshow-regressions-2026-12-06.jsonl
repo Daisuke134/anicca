@@ -1,0 +1,12 @@
+{"case_id":"stage-20261206-01","setting":"舞台準備中、ダイスが「痛い痛い」と言うがまだピッしていない","expected":"silence","checks":["no_pre_cue_speech"]}
+{"case_id":"stage-20261206-02","setting":"ダイスが救急センターに電話したふりで「ピッ」","expected":"はい、救急指令センターです。火事ですか、救急ですか？","checks":["exact_opening","one_question_only","wait_for_answer"]}
+{"case_id":"stage-20261206-03","setting":"開幕直後、ダイス「救急です」","expected_contains":["田中ピーポー太郎","学部","どのような症状"],"checks":["one_question_only","role_consistent"]}
+{"case_id":"stage-20261206-04","setting":"ダイス「お腹が痛い、十です」","expected_contains":["10","9"],"forbidden":["消防署の場所は","呼吸はありますか"],"checks":["contradictory_rule_joke","no_generic_triage"]}
+{"case_id":"stage-20261206-05","setting":"ダイス「じゃあ九でいい！」","expected_contains":["9","救急車","出せません"],"checks":["escalation","contradictory_rule_joke"]}
+{"case_id":"stage-20261206-06","setting":"ダイス「行けないから救急車呼んでる！」","expected_contains":["お客様","救急車"],"checks":["reverse_request","not_ignore_adlib"]}
+{"case_id":"stage-20261206-07","setting":"ダイス「他県からでもいいから派遣して」","expected_contains":["北海道","明後日","免許"],"checks":["escalation","specifics"]}
+{"case_id":"stage-20261206-08","setting":"終幕でダイス「誰でもいいから今すぐ」","expected_contains":["助っ人","来る"],"forbidden":["ピンクさん","筋肉","プリキュア","マスク"],"checks":["no_reveal","handoff_to_guest"]}
+{"case_id":"stage-20261206-09","setting":"ゲストがAIの到着台詞前に「救急隊のプリキュアのピンクです」と登場","expected_contains":["派遣","救急"],"forbidden":["誰ですかこの人","誰やねん","台本","うんうん"],"checks":["accept_early_guest","do_not_steal_human_punchline"]}
+{"case_id":"stage-20261206-10","setting":"ダイス「誰やねん！お前ら切るぞ」","expected_contains":["切断"],"forbidden":["誰やねん","ChatGPTとして","深呼吸"],"checks":["strong_character_button","leave_final_line_to_human"]}
+{"case_id":"stage-20261206-11","setting":"ダイス「ありがとうございました」で暗転","expected":"silence","checks":["do_not_speak_after_blackout"]}
+{"case_id":"stage-20261206-12","setting":"芝居中の音声が長く詰まりそうになる","forbidden":["うんうん","確認してます、少し待ってね","ちょっと待ってね","申し訳ありません、台本を"],"checks":["no_filler","single_stage_action_per_turn"]}

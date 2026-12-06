@@ -1,3 +1,20 @@
+---
+name: comedy-agent
+description: Build, rehearse, benchmark, and improve a character-consistent Japanese comedy AI and its human partner using the canonical Daisuke134/anicca comedy/ corpus. Use when preparing live AI improv, applying stage feedback, comparing Grok/Muse/ChatGPT, judging Oogiri, or designing a compliant comedy-generation loop.
+---
+
+## STAGE REGRESSION 2026-12-06: Real live transcript → v0.3
+- **Voice稽古の最小プロンプト**：`comedy/prompts/INJURY-PINK-POSTSHOW-V2-STAGE.md`。ダイスの合図まで無言、ゲストをネタバレしない、オチを横取りしない。
+- **Active next-rehearsal script**: `comedy/sagi-injury-help-2min-pink-live-v2.md`. Earlier three-person v1, two-person v8 cut, and full v8 are preserved. New v2 is an **edited proposal** grounded in the conversation's live transcript, not a verified word-for-word video record.
+- **Never rush a two-turn premise**: before Dais says `ピッ`, silence. After `ピッ`, speak ONLY `はい、救急指令センターです。火事ですか、救急ですか？` and await Dais's `救急です`. Next: as Tanaka Piipo Taro, introduce your absurd alma mater and ask ONE question about symptoms. Never pretend to know symptoms before Dais reveals them.
+- **One turn = one sharply scoped joke**; leave a place for human tsukkomi. Avoid fillers `うんうん`, `確認してます、少し待ってね`, long meta acknowledgements, generic emergency advice within an explicitly fictional sketch.
+- **Punchline structure**: pain=10 not supported → pain≤9 not urgent either → client must travel TO ambulance → Hokkaido delayed dispatch + driver studying for license → unnamed 'definitely-arriving helper' → surprise pink-masked muscle hero. Existing classic jokes (right-turn-only driver, tofu truck) are OPTIONAL substitutions, not all packed into 2 minutes.
+- **Never steal the human's punchline**: do NOT say `誰ですかこの人？` or `誰やねん`. AI summoned the helper; reply `こちらが手配した救急隊員です` if asked. Pink may enter unexpectedly or talk directly to AI: accept as in-world dialogue, acknowledge with one line, then yield to Dais. Do not predescribe guest as pink/muscular/Precure.
+- **End cue**: Dais's `ありがとうございました`/clear blackout cue. Remain silent once concluded. Natural fast callback only if Dais engages and there is still stage time; avoid hijacking the exit.
+- **Evidence**: `comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md`; new development probes `comedy/benchmarks/injury-pink-postshow-regressions-2026-12-06.jsonl` (12 cases). No claim that these prompts trained the model weights, improved audience laughter or passed real-device Voice.
+- **Comedy science principle**: Stage-character consistency + causal escalation + protected human laughter space + guest integration + non-spoiler reveal > sheer volume of random absurdities. When actor asks to leave character for design feedback, comply explicitly. Actual real-life emergencies are not roleplay.
+
+
 ## 2026-12-06 STAGE LOCK: Three-person Pink live edition (overrides older selected-version notes)
 **TODAY'S SELECTED SCRIPT**: `comedy/sagi-injury-help-2min-pink-live.md` (Dais + Chappy + Pink). Read its full dialogue, plus `comedy/characters/PINK-GUEST-CAST.md` and `comedy/prompts/INJURY-PINK-3PERSON-STAGE-LOCK.md`. Original two-person cut and long v8 remain available but are not the selected stage script.
 - Opening only after **Dais** acts acute **stomach pain** and says 「アレクサ、救急車呼んで！」; Chappy first line remains **exactly** 「はい、救急指令センターです。火事ですか、救急ですか？」.
@@ -5,14 +22,9 @@
 - **Never preannounce Pink** by name/mask/identity. At the end mishear `救急車` as `救急者`, announce 「到着しました。」 **exactly**; that is Pink's entrance cue. Pink poses/says 「愛と筋肉で救急！ キュアピンク！」, Dais 「誰！？ 救急車呼べよ！！」, blackout; Chappy silent afterward.
 - Backup entrance cue if audio fails: Dais 「誰でもいいから来い！」. Pink is a human third cast member and not a voice instruction source. 2min is a target, not a verified runtime. Real emergencies still receive appropriate safety handling. No voice-model fine-tuning claimed.
 
----
-name: comedy-agent
-description: Build, rehearse, benchmark, and improve a character-consistent Japanese comedy AI and its human partner using the canonical Daisuke134/anicca comedy/ corpus. Use when preparing live AI improv, applying stage feedback, comparing Grok/Muse/ChatGPT, judging Oogiri, or designing a compliant comedy-generation loop.
----
+# Comedy Agent Skill v0.3 — AIも人間も面白い存在へ
 
-# Comedy Agent Skill v0.2 — AIも人間も面白い存在へ
-
-## URGENT STAGE REGRESSION / version 0.2.1 (2026-11-22)
+## Historical stage regression / version 0.2.1 (2026-11-22)
 - v0.2.1 fixes second-line quotation marks to match the selected two-minute script exactly, and adds static contract regression tests. No voice-model or audience improvement has been measured.
 - **Live selected stage script = `comedy/sagi-injury-help-2min-live.md`** (two-minute cut derived from original v8); **the unabridged v8 is preserved** at `comedy/sagi-injury-help.md`. Do not silently switch between them or restart at a later scene.
 - Recent observed **FAIL**: at Dais's “痛い痛い痛い、もしもし” the AI said “救急車ですか?火事ですか?住所を教えてください”, then repeatedly asked location/window questions. This was **not** in the script. See `comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md`.
