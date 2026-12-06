@@ -90,33 +90,35 @@ struct OnboardingView: View {
                             get: { state.answers[key] ?? [] },
                             set: { state.answers[key] = $0 }),
                         multi: multi)
-        case .scale(let keys, let items):
-            VStack(spacing: 14) {
-                ForEach(Array(zip(keys, items)), id: \.0) { key, text in
-                    VStack(spacing: 6) {
-                        Text(text).font(.subheadline).multilineTextAlignment(.center)
-                        HStack(spacing: 10) {
-                            ForEach(1...5, id: \.self) { n in
-                                let on = state.answers[key]?.first == String(n)
-                                Button { state.answers[key] = [String(n)] } label: {
-                                    Text("\(n)").font(.callout.bold())
-                                        .frame(width: 44, height: 44)
-                                        .background(on ? Theme.green : Theme.card)
-                                        .foregroundStyle(on ? Color.white : Color.primary)
-                                        .clipShape(Circle())
-                                        .shadow(color: .black.opacity(0.06), radius: 3, y: 1)
-                                }
-                                .accessibilityIdentifier("v13-scale-\(key)-\(n)")
-                            }
-                        }
+        case .scenario(let key, let options):
+            VStack(spacing: 12) {
+                ForEach(options, id: \.id) { opt in
+                    let on = state.answers[key]?.first == opt.id
+                    Button {
+                        state.answers[key] = [opt.id]
+                        for (k, v) in opt.values { state.answers[k] = [v] }
+                    } label: {
+                        Text(opt.title)
+                            .font(.body.weight(.semibold))
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 18).padding(.vertical, 15)
+                            .foregroundStyle(on ? Theme.blue : Theme.ink)
+                            .background(on ? Theme.blueSoft : Theme.card)
+                            .clipShape(RoundedRectangle(cornerRadius: 18))
+                            .overlay(RoundedRectangle(cornerRadius: 18).stroke(on ? Theme.blueEdge : Theme.edge, lineWidth: 2))
+                            .background(RoundedRectangle(cornerRadius: 18).fill(on ? Theme.blueEdge : Theme.edge).offset(y: 4))
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("v13-scn-\(key)-\(opt.id)")
                 }
-                Text(L10n.t("質問の出典: Twin-2K-500\n(Toubia et al., CC BY 4.0)", "Questions from Twin-2K-500\n(Toubia et al., CC BY 4.0)"))
-                    .font(.caption2).foregroundStyle(Theme.grey).multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true).lineLimit(2)
-                    .padding(.horizontal, 40).padding(.top, 6)
+                if key == "scn_o" {
+                    Text(L10n.t("質問の出典: Twin-2K-500 / Mini-IPIP をもとに言い換え\n(Toubia et al., CC BY 4.0)", "Adapted from Twin-2K-500 / Mini-IPIP\n(Toubia et al., CC BY 4.0)"))
+                        .font(.caption2).foregroundStyle(Theme.grey).multilineTextAlignment(.center)
+                        .padding(.top, 6)
+                }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 20)
         case .notification:
             HStack(spacing: 10) {
                 Image("v13-happy").resizable().scaledToFit().frame(width: 36, height: 36)
@@ -149,9 +151,9 @@ struct OnboardingView: View {
         case .choice(let key, _, let optional, _):
             nextButton(L10n.t("つぎへ", "Next"))
                 .disabled(!optional && (state.answers[key] ?? []).isEmpty)
-        case .scale(let keys, _):
+        case .scenario(let key, _):
             nextButton(L10n.t("つぎへ", "Next"))
-                .disabled(keys.contains { (state.answers[$0] ?? []).isEmpty })
+                .disabled((state.answers[key] ?? []).isEmpty)
         case .notification:
             VStack(spacing: 10) {
                 nextButton(L10n.t("通知をオンにする", "Turn on notifications")) {
@@ -185,10 +187,8 @@ struct OnboardingView: View {
                 .font(.body.bold())
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 16)
-                .background(Theme.ink)
-                .foregroundStyle(.white)
-                .clipShape(RoundedRectangle(cornerRadius: 28))
         }
+        .buttonStyle(ChunkyButtonStyle())
         .accessibilityIdentifier(axId("continue"))
         .padding(.horizontal, 20)
         .padding(.bottom, 24)
@@ -201,28 +201,41 @@ struct ChoiceChips: View {
     let multi: Bool
 
     var body: some View {
-        V13FlowLayout(spacing: 10) {
-            ForEach(options) { opt in
-                let on = selected.contains(opt.id)
-                Text(opt.title)
-                    .font(.body)
-                    .padding(.horizontal, 18).padding(.vertical, 10)
-                    .background(on ? Theme.green.opacity(0.15) : Theme.card)
-                    .foregroundStyle(on ? Theme.green : Theme.ink)
-                    .clipShape(Capsule())
-                    .overlay(Capsule().stroke(on ? Theme.green : Theme.grey.opacity(0.4), lineWidth: 1.5))
-                    .onTapGesture {
+        ScrollView {
+            VStack(spacing: 12) {
+                ForEach(options) { opt in
+                    let on = selected.contains(opt.id)
+                    Button {
                         if multi {
                             selected = on ? selected.filter { $0 != opt.id } : selected + [opt.id]
                         } else {
                             selected = [opt.id]
                         }
+                    } label: {
+                        HStack {
+                            Text(opt.title)
+                                .font(.body.weight(.semibold))
+                                .multilineTextAlignment(.leading)
+                            Spacer(minLength: 8)
+                            if multi {
+                                Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                                    .foregroundStyle(on ? Theme.blue : Theme.edge)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 18).padding(.vertical, 15)
+                        .foregroundStyle(on ? Theme.blue : Theme.ink)
+                        .background(on ? Theme.blueSoft : Theme.card)
+                        .clipShape(RoundedRectangle(cornerRadius: 18))
+                        .overlay(RoundedRectangle(cornerRadius: 18).stroke(on ? Theme.blueEdge : Theme.edge, lineWidth: 2))
+                        .background(RoundedRectangle(cornerRadius: 18).fill(on ? Theme.blueEdge : Theme.edge).offset(y: 4))
                     }
-                    .accessibilityAddTraits(.isButton)
+                    .buttonStyle(.plain)
                     .accessibilityIdentifier("v13-choice-\(opt.id)")
+                }
             }
+            .padding(.horizontal, 20).padding(.bottom, 8)
         }
-        .padding(.horizontal, 24)
     }
 }
 

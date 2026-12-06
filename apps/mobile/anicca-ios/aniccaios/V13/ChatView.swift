@@ -38,6 +38,7 @@ struct ChatView: View {
         for (k, v) in state.answers where k.hasPrefix("b5_") || k == "risk" || k == "loss" { if let x = v.first { a[k] = x } }
         guard a.keys.contains(where: { $0.hasPrefix("b5_") }) else { return }
         if let s = state.sleepTitle { a["sleep"] = s }
+        for k in ["morning", "overwhelm", "support", "routine"] { if let x = state.answers[k]?.first { a[k] = x } }  // 名前・年齢・性別は送らない
         if !state.goal.isEmpty { a["goal_text"] = state.goal }
         if await ChatClient(baseURL: base).createTwin(answers: a) { UserDefaults.standard.set(true, forKey: key) }
     }
@@ -91,6 +92,10 @@ struct ChatView: View {
         }
         .background(Theme.bg.ignoresSafeArea())
         .sheet(isPresented: $showGate) { gateSheet }
+        .sheet(isPresented: $showMenu) {
+            V13MenuSheet(streak: streak, onOpenPro: { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showGate = true } })
+                .environment(state)
+        }
         .task {
             guard let b = ManagerConfig.baseURL else { return }
             await ChatClient.warmUp(baseURL: b)
@@ -109,6 +114,7 @@ struct ChatView: View {
     static let dailyFreeLimit = 5
     @MainActor static var isEntitled: @MainActor () -> Bool = { AppState.shared.subscriptionInfo.isEntitled }   // 既存アプリのRevenueCat権利
     @State private var showGate = false
+    @State private var showMenu = false
     private static func quotaKey() -> String {
         let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; f.locale = Locale(identifier: "en_US_POSIX")
         return "v13.chat.quota." + f.string(from: Date())
@@ -155,16 +161,23 @@ struct ChatView: View {
     // MARK: header
     private var header: some View {
         HStack {
-            Image(systemName: "line.3.horizontal")
-                .foregroundStyle(Theme.ink)
-                .frame(width: 44, height: 44)
-                .background(Theme.card).clipShape(RoundedRectangle(cornerRadius: 14))
+            Button { showMenu = true } label: {
+                Image(systemName: "line.3.horizontal")
+                    .foregroundStyle(Theme.ink)
+                    .frame(width: 44, height: 44)
+                    .background(Theme.card).clipShape(RoundedRectangle(cornerRadius: 14))
+            }
+            .accessibilityLabel(L10n.t("メニュー", "Menu"))
+            .accessibilityIdentifier("v13-menu-button")
             Spacer()
-            Label("\(streak)", systemImage: "flame.fill")
-                .font(.subheadline.bold())
-                .foregroundStyle(Theme.accent)
-                .padding(.horizontal, 14).padding(.vertical, 9)
-                .background(Theme.card).clipShape(Capsule())
+            Button { showMenu = true } label: {
+                Label("\(streak)", systemImage: "flame.fill")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(Theme.accent)
+                    .padding(.horizontal, 14).padding(.vertical, 9)
+                    .background(Theme.card).clipShape(Capsule())
+            }
+            .accessibilityIdentifier("v13-streak-button")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
@@ -189,26 +202,60 @@ struct ChatView: View {
     }
 
     // MARK: input
+    private var canSend: Bool { !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    private var quickReplies: [String] {
+        [L10n.t("いまから行ってくる", "Doing it now"), L10n.t("あとでやる", "Later"), L10n.t("ちょっとつらい", "Feeling low")]
+    }
+
     private var inputBar: some View {
-        HStack(spacing: 8) {
-            TextField(L10n.t("アニッチャに返事を書く", "Message Anicca"), text: $draft)
-                .focused($focused)
-                .submitLabel(.send)
-                .onSubmit { send() }
-                .padding(12)
-                .background(Theme.card)
-                .clipShape(RoundedRectangle(cornerRadius: 20))
-                .shadow(color: .black.opacity(0.06), radius: 4, y: 2)
-                .accessibilityIdentifier("v13-chat-input")
-            Button { send() } label: {
-                Image(systemName: "arrow.up")
-                    .font(.body.bold()).foregroundStyle(.white)
-                    .frame(width: 44, height: 44)
-                    .background(Theme.green).clipShape(Circle())
+        VStack(spacing: 8) {
+            if draft.isEmpty && !focused {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(quickReplies, id: \.self) { q in
+                            Button { draft = q; send() } label: {
+                                Text(q).font(.footnote.weight(.semibold)).foregroundStyle(Theme.blue)
+                                    .padding(.horizontal, 12).padding(.vertical, 7)
+                                    .background(Theme.blueSoft)
+                                    .clipShape(Capsule())
+                                    .overlay(Capsule().stroke(Theme.blueEdge, lineWidth: 2))
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 14)
+                }
             }
-            .accessibilityIdentifier("v13-chat-send")
+            HStack(alignment: .bottom, spacing: 8) {
+                TextField(L10n.t("アニッチャに返事を書く", "Message Anicca"), text: $draft, axis: .vertical)
+                    .lineLimit(1...4)
+                    .focused($focused)
+                    .submitLabel(.send)
+                    .onSubmit { send() }
+                    .onChange(of: draft) { v in   // 複数行入力では改行キーが改行になるため、改行が入ったら送信する
+                        if v.contains("\n") {
+                            draft = v.replacingOccurrences(of: "\n", with: "")
+                            send()
+                        }
+                    }
+                    .padding(.horizontal, 16).padding(.vertical, 12)
+                    .background(Theme.card)
+                    .clipShape(RoundedRectangle(cornerRadius: 22))
+                    .overlay(RoundedRectangle(cornerRadius: 22).stroke(focused ? Theme.blueEdge : Theme.edge, lineWidth: 2))
+                    .accessibilityIdentifier("v13-chat-input")
+                Button { send() } label: {
+                    Image(systemName: "arrow.up")
+                        .font(.body.bold()).foregroundStyle(.white)
+                        .frame(width: 46, height: 46)
+                        .background(canSend ? Theme.greenBright : Theme.edge)
+                        .clipShape(Circle())
+                }
+                .disabled(!canSend)
+                .accessibilityIdentifier("v13-chat-send")
+            }
+            .padding(.horizontal, 14)
         }
-        .padding(.horizontal, 14).padding(.vertical, 10)
+        .padding(.vertical, 10)
     }
 
     // MARK: actions

@@ -40,7 +40,7 @@ def big_five(answers):
 
 def build_profile(answers):
     prof = {'big_five': big_five(answers)}
-    for k in ('risk', 'loss', 'sleep', 'goal_text'):
+    for k in ('risk', 'loss', 'sleep', 'goal_text', 'morning', 'overwhelm', 'support', 'routine'):
         v = answers.get(k)
         if isinstance(v, (str, int, float)) and str(v).strip():
             prof[k] = str(v)[:200]
