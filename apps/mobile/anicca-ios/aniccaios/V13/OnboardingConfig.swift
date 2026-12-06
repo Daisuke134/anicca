@@ -167,18 +167,6 @@ enum OnboardingConfig {
                          ("面白そうなら試す", "I try them if they look fun"),
                          ("実用的な話のほうがいい", "I prefer practical things"),
                          ("慣れたやり方がいちばん", "Familiar ways are best")]),
-            .init(kind: .choice(key: "risk", multi: false, optional: false, options: [
-                      .init(id: "sure", title: L10n.t("確実に5,000円分の商品券", "A sure 5,000 yen voucher")),
-                      .init(id: "mid", title: L10n.t("どっちでもいいかな", "Either is fine")),
-                      .init(id: "gamble", title: L10n.t("くじで1万円分(はずれは0円)", "A lottery: 10,000 yen or nothing"))]),
-                  title: L10n.t("商店街の福引!\nどっちにする?", "Neighborhood raffle!\nWhich would you take?"),
-                  subtitle: L10n.t("あなたの選び方を知るために", "To learn how you decide"), mascot: "excited", source: "Twin-2K-500 risk aversion (Dean & Ortoleva), reworded"),
-            .init(kind: .choice(key: "loss", multi: false, optional: false, options: [
-                      .init(id: "no", title: L10n.t("のらない", "No")),
-                      .init(id: "maybe", title: L10n.t("迷う", "Unsure")),
-                      .init(id: "yes", title: L10n.t("のる", "Yes"))]),
-                  title: L10n.t("友だちが「コイン勝負しよう」。\n勝てば+1万円、負ければ-5,000円。のる?", "A friend says \"coin flip?\"\nHeads +10,000 yen, tails -5,000 yen. In?"),
-                  subtitle: L10n.t("あなたの選び方を知るために", "To learn how you decide"), mascot: "excited", source: "Twin-2K-500 loss aversion (Dean & Ortoleva), reworded"),
             .init(kind: .input(key: "goal",
                                placeholder: L10n.t("たとえば: 朝、ちゃんと起きたい", "e.g. wake up on time"),
                                optional: true),
