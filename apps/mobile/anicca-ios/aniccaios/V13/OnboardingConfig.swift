@@ -77,6 +77,9 @@ enum OnboardingConfig {
                   title: L10n.t("あなたの名前は?", "What is your name?"),
                   subtitle: L10n.t("アニッチャがこう呼びます", "Anicca will call you this"),
                   mascot: "happy", source: "Finch s11 (Revyl Atlas)"),
+            .init(kind: .notification,
+                  title: L10n.t("アニッチャから\nリマインドを受け取ろう", "Get reminders\nfrom Anicca"),
+                  subtitle: "", mascot: "happy", source: "Finch s16"),
             .init(kind: .choice(key: "daily", multi: false, optional: false, options: [
                       .init(id: "5", title: L10n.t("1日5分 · カジュアル", "5 min / day · Casual")),
                       .init(id: "10", title: L10n.t("1日10分 · レギュラー", "10 min / day · Regular")),
@@ -90,14 +93,14 @@ enum OnboardingConfig {
         var ageOptions: [ChoiceOption] = []
         if includeUnder18Option { ageOptions.append(.init(id: "u18", title: L10n.t("18歳未満", "Under 18"))) }
         ageOptions += ["18-24", "25-34", "35-44", "45-54", "55+"].map { .init(id: $0, title: $0) }
-        list.append(.init(kind: .choice(key: "age", multi: false, optional: false, options: ageOptions),
+        list.append(.init(kind: .choice(key: "age", multi: false, optional: true, options: ageOptions),
                           title: L10n.t("何歳ですか?", "How old are you?"),
                           subtitle: L10n.t("あなたに合わせるために使います", "This helps us personalize"),
                           mascot: "happy", source: "Finch s18"))
 
         // 性別(Issue未決: includeGenderQuestion)
         if includeGenderQuestion {
-            list.append(.init(kind: .choice(key: "gender", multi: false, optional: false, options: [
+            list.append(.init(kind: .choice(key: "gender", multi: false, optional: true, options: [
                                   .init(id: "m", title: L10n.t("男性", "Male")),
                                   .init(id: "f", title: L10n.t("女性", "Female")),
                                   .init(id: "nb", title: L10n.t("ノンバイナリー", "Non-binary")),
@@ -120,24 +123,27 @@ enum OnboardingConfig {
                       .init(id: "h", title: L10n.t("つらい", "Hard struggle"))]),
                   title: L10n.t("布団から出るのは、どれくらい簡単?", "How easy is it for you to get out of bed?"),
                   subtitle: "", mascot: "sleepy", source: "Finch s22"),
-            .init(kind: .choice(key: "mood", multi: false, optional: false, options: [
-                      .init(id: "2", title: L10n.t("とても良い", "Very good")),
-                      .init(id: "1", title: L10n.t("良い", "Good")),
-                      .init(id: "0", title: L10n.t("ふつう", "Okay")),
-                      .init(id: "m1", title: L10n.t("悪い", "Bad")),
-                      .init(id: "m2", title: L10n.t("とても悪い", "Very bad"))]),
-                  title: L10n.t("いまの気分は?", "How is your mood right now?"),
-                  subtitle: "", mascot: "happy", source: "I Am ch18"),
-            .init(kind: .choice(key: "moodr", multi: true, optional: false, options: [
-                      .init(id: "sle", title: L10n.t("睡眠", "Sleep")),
-                      .init(id: "wor", title: L10n.t("仕事", "Work")),
-                      .init(id: "rel", title: L10n.t("人間関係", "Relationships")),
-                      .init(id: "bod", title: L10n.t("体調", "Health")),
-                      .init(id: "wea", title: L10n.t("天気", "Weather")),
-                      .init(id: "oth", title: L10n.t("ほか", "Other"))]),
-                  title: L10n.t("その気分の理由は?", "What is the reason for that mood?"),
-                  subtitle: L10n.t("いくつでも", "Pick any"),
-                  mascot: "happy", source: "I Am ch19"),
+            // Finch s24-s26 「How's Life」3問(Revyl Atlas で題材を確認)。選択肢の文言は言い換え。
+            .init(kind: .choice(key: "overwhelm", multi: false, optional: false, options: [
+                      .init(id: "ow1", title: L10n.t("ほとんどない", "Almost never")),
+                      .init(id: "ow2", title: L10n.t("ときどき", "Sometimes")),
+                      .init(id: "ow3", title: L10n.t("よくある", "Often")),
+                      .init(id: "ow4", title: L10n.t("ほとんどいつも", "Almost always"))]),
+                  title: L10n.t("圧倒されると感じることは、どれくらいある?", "How often do you feel overwhelmed?"),
+                  subtitle: "", mascot: "happy", source: "Finch s24 (Revyl Atlas)"),
+            .init(kind: .choice(key: "support", multi: false, optional: false, options: [
+                      .init(id: "sp1", title: L10n.t("たくさんいる", "A big circle")),
+                      .init(id: "sp2", title: L10n.t("数人いる", "A few people")),
+                      .init(id: "sp3", title: L10n.t("ひとりかふたり", "One or two")),
+                      .init(id: "sp4", title: L10n.t("ほとんどいない", "Hardly anyone"))]),
+                  title: L10n.t("頼れる人は、どれくらいいる?", "How big is your support network?"),
+                  subtitle: "", mascot: "happy", source: "Finch s25 (Revyl Atlas)"),
+            .init(kind: .choice(key: "routine", multi: false, optional: false, options: [
+                      .init(id: "rt1", title: L10n.t("満足している", "Happy with it")),
+                      .init(id: "rt2", title: L10n.t("まあまあ", "It's okay")),
+                      .init(id: "rt3", title: L10n.t("整えたい", "I want to improve it"))]),
+                  title: L10n.t("いまの毎日のリズムには、満足してる?", "How satisfied are you with your routine?"),
+                  subtitle: "", mascot: "happy", source: "Finch s26 (Revyl Atlas)"),
             // ツイン用の質問(自然な場面形式)。測る特性は従来と同じ。
             // Big Five は Mini-IPIP 型(IPIPはパブリックドメイン)の各特性2項目(正方向 x1 / 逆転 x2)。
             // 1つの選択肢が両方の値を入れる: 高い→(5,1) / やや高い→(4,2) / やや低い→(2,4) / 低い→(1,5)。
@@ -186,9 +192,6 @@ enum OnboardingConfig {
                   title: L10n.t("いま、いちばん叶えたいことは?", "What is your main goal right now?"),
                   subtitle: L10n.t("空のままでもOK", "Optional"),
                   mascot: "happy", source: "I Am ch23"),
-            .init(kind: .notification,
-                  title: L10n.t("アニッチャから\nリマインドを受け取ろう", "Get reminders\nfrom Anicca"),
-                  subtitle: "", mascot: "happy", source: "Finch s16"),
         ]
 
         // ペイウォール(Issue未決: 価格・無料期間。showPaywall=falseで丸ごとスキップ可能)
