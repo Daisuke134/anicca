@@ -15,73 +15,68 @@ appId: ai.anicca.app.ios
 - inputText: "テスト"
 - takeScreenshot: 03-name
 - tapOn: { id: "v13-s01-continue" }
-- extendedWaitUntil: { visible: { id: "v13-choice-10" }, timeout: 15000 }
-- takeScreenshot: 04-daily-goal
-- tapOn: { id: "v13-choice-10" }
-- tapOn: { id: "v13-s02-continue" }
-- extendedWaitUntil: { visible: { id: "v13-choice-25-34" }, timeout: 15000 }
 - takeScreenshot: 05-age
 - tapOn: { id: "v13-choice-25-34" }
-- tapOn: { id: "v13-s03-continue" }
+- tapOn: { id: "v13-s02-continue" }
 - extendedWaitUntil: { visible: { id: "v13-choice-x" }, timeout: 15000 }
 - takeScreenshot: 06-gender
 - tapOn: { id: "v13-choice-x" }
-- tapOn: { id: "v13-s04-continue" }
+- tapOn: { id: "v13-s03-continue" }
 - extendedWaitUntil: { visible: { id: "v13-choice-57" }, timeout: 15000 }
 - takeScreenshot: 07-sleep
 - tapOn: { id: "v13-choice-57" }
-- tapOn: { id: "v13-s05-continue" }
+- tapOn: { id: "v13-s04-continue" }
 - extendedWaitUntil: { visible: { id: "v13-choice-m" }, timeout: 15000 }
 - takeScreenshot: 08-morning
 - tapOn: { id: "v13-choice-m" }
-- tapOn: { id: "v13-s06-continue" }
+- tapOn: { id: "v13-s05-continue" }
 - extendedWaitUntil: { visible: { id: "v13-choice-m1" }, timeout: 15000 }
 - takeScreenshot: 09-mood
 - tapOn: { id: "v13-choice-m1" }
-- tapOn: { id: "v13-s07-continue" }
+- tapOn: { id: "v13-s06-continue" }
 - extendedWaitUntil: { visible: { id: "v13-choice-sle" }, timeout: 15000 }
 - takeScreenshot: 10-mood-reason
 - tapOn: { id: "v13-choice-sle" }
-- tapOn: { id: "v13-s08-continue" }
+- tapOn: { id: "v13-s07-continue" }
 - extendedWaitUntil: { visible: { id: "v13-scn-scn_e-e1" }, timeout: 15000 }
 - takeScreenshot: 10-scenario-e
 - tapOn: { id: "v13-scn-scn_e-e1" }
-- tapOn: { id: "v13-s09-continue" }
+- tapOn: { id: "v13-s08-continue" }
 - extendedWaitUntil: { visible: { id: "v13-scn-scn_a-a1" }, timeout: 15000 }
 - takeScreenshot: 11-scenario-a
 - tapOn: { id: "v13-scn-scn_a-a1" }
-- tapOn: { id: "v13-s10-continue" }
+- tapOn: { id: "v13-s09-continue" }
 - extendedWaitUntil: { visible: { id: "v13-scn-scn_c-c1" }, timeout: 15000 }
 - takeScreenshot: 12-scenario-c
 - tapOn: { id: "v13-scn-scn_c-c1" }
-- tapOn: { id: "v13-s11-continue" }
+- tapOn: { id: "v13-s10-continue" }
 - extendedWaitUntil: { visible: { id: "v13-scn-scn_n-n1" }, timeout: 15000 }
 - takeScreenshot: 13-scenario-n
 - tapOn: { id: "v13-scn-scn_n-n1" }
-- tapOn: { id: "v13-s12-continue" }
+- tapOn: { id: "v13-s11-continue" }
 - extendedWaitUntil: { visible: { id: "v13-scn-scn_o-o1" }, timeout: 15000 }
 - takeScreenshot: 14-scenario-o
 - tapOn: { id: "v13-scn-scn_o-o1" }
-- tapOn: { id: "v13-s13-continue" }
+- tapOn: { id: "v13-s12-continue" }
 - extendedWaitUntil: { visible: { id: "v13-choice-sure" }, timeout: 15000 }
 - takeScreenshot: 20-twin-risk
 - tapOn: { id: "v13-choice-mid" }
-- tapOn: { id: "v13-s14-continue" }
+- tapOn: { id: "v13-s13-continue" }
 - extendedWaitUntil: { visible: { id: "v13-choice-maybe" }, timeout: 15000 }
 - takeScreenshot: 21-twin-loss
 - tapOn: { id: "v13-choice-maybe" }
-- tapOn: { id: "v13-s15-continue" }
-- extendedWaitUntil: { visible: { id: "v13-s16-input" }, timeout: 15000 }
-- tapOn: { id: "v13-s16-input" }
+- tapOn: { id: "v13-s14-continue" }
+- extendedWaitUntil: { visible: { id: "v13-s15-input" }, timeout: 15000 }
+- tapOn: { id: "v13-s15-input" }
 - inputText: "朝ちゃんと起きたい"
 - takeScreenshot: 11-goal
-- tapOn: { id: "v13-s16-continue" }
-- extendedWaitUntil: { visible: { id: "v13-s17-continue" }, timeout: 15000 }
+- tapOn: { id: "v13-s15-continue" }
+- extendedWaitUntil: { visible: { id: "v13-s16-continue" }, timeout: 15000 }
 - takeScreenshot: 12-notification
-- tapOn: { id: "v13-s17-continue" }
+- tapOn: { id: "v13-s16-continue" }
 - tapOn: { text: "許可", optional: true }
 - tapOn: { text: "Allow", optional: true }
-- tapOn: { id: "v13-s17-skip", optional: true }
+- tapOn: { id: "v13-s16-skip", optional: true }
 - extendedWaitUntil: { visible: { id: "v13-paywall-real" }, timeout: 30000 }
 - takeScreenshot: 13-paywall-real
 - tapOn: { point: "91%,9%" }
