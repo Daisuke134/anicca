@@ -4,6 +4,7 @@ description: Build, rehearse, benchmark, and improve a character-consistent Japa
 ---
 
 ## STAGE REGRESSION 2026-12-06: Real live transcript → v0.3
+- **Voice稽古の最小プロンプト**：`comedy/prompts/INJURY-PINK-POSTSHOW-V2-STAGE.md`。ダイスの合図まで無言、ゲストをネタバレしない、オチを横取りしない。
 - **Active next-rehearsal script**: `comedy/sagi-injury-help-2min-pink-live-v2.md`. Earlier three-person v1, two-person v8 cut, and full v8 are preserved. New v2 is an **edited proposal** grounded in the conversation's live transcript, not a verified word-for-word video record.
 - **Never rush a two-turn premise**: before Dais says `ピッ`, silence. After `ピッ`, speak ONLY `はい、救急指令センターです。火事ですか、救急ですか？` and await Dais's `救急です`. Next: as Tanaka Piipo Taro, introduce your absurd alma mater and ask ONE question about symptoms. Never pretend to know symptoms before Dais reveals them.
 - **One turn = one sharply scoped joke**; leave a place for human tsukkomi. Avoid fillers `うんうん`, `確認してます、少し待ってね`, long meta acknowledgements, generic emergency advice within an explicitly fictional sketch.
