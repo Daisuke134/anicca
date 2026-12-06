@@ -1,0 +1,19 @@
+# App Store versions Apple has already approved for ai.anicca.app.ios (Apple ID 6755129214).
+#
+# Xcode Cloud stamps CFBundleVersion from the build's run number, but it never bumps
+# CFBundleShortVersionString ($(MARKETING_VERSION)). App Store Connect closes a train as
+# soon as its version is approved, so a build that reuses an approved version is rejected
+# at "Prepare build for App Store Connect" (ITMS-90186 / ITMS-90062).
+#
+# ci_scripts/ci_pre_xcodebuild.sh fails the build in seconds while MARKETING_VERSION is
+# still one of the versions below. Add a version here only after Apple approves it.
+# Format: <version> <approved-date UTC> <App Store Connect state>   (source: appStoreVersions)
+1.11.3   2026-11-29  READY_FOR_SALE
+1.11.2   2026-11-24  READY_FOR_SALE
+1.11.1   2026-11-23  READY_FOR_SALE
+1.11.0   2026-11-22  READY_FOR_SALE
+1.10.1   2026-11-20  READY_FOR_SALE
+1.10.0   2026-11-15  READY_FOR_SALE
+1.9.14   2026-11-13  READY_FOR_SALE
+1.9.12   2026-11-12  READY_FOR_SALE
+1.9.11   2026-11-11  READY_FOR_SALE
