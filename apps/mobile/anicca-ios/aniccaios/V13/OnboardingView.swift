@@ -201,28 +201,41 @@ struct ChoiceChips: View {
     let multi: Bool
 
     var body: some View {
-        V13FlowLayout(spacing: 10) {
-            ForEach(options) { opt in
-                let on = selected.contains(opt.id)
-                Text(opt.title)
-                    .font(.body)
-                    .padding(.horizontal, 18).padding(.vertical, 10)
-                    .background(on ? Theme.green.opacity(0.15) : Theme.card)
-                    .foregroundStyle(on ? Theme.green : Theme.ink)
-                    .clipShape(Capsule())
-                    .overlay(Capsule().stroke(on ? Theme.green : Theme.grey.opacity(0.4), lineWidth: 1.5))
-                    .onTapGesture {
+        ScrollView {
+            VStack(spacing: 12) {
+                ForEach(options) { opt in
+                    let on = selected.contains(opt.id)
+                    Button {
                         if multi {
                             selected = on ? selected.filter { $0 != opt.id } : selected + [opt.id]
                         } else {
                             selected = [opt.id]
                         }
+                    } label: {
+                        HStack {
+                            Text(opt.title)
+                                .font(.body.weight(.semibold))
+                                .multilineTextAlignment(.leading)
+                            Spacer(minLength: 8)
+                            if multi {
+                                Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                                    .foregroundStyle(on ? Theme.blue : Theme.edge)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 18).padding(.vertical, 15)
+                        .foregroundStyle(on ? Theme.blue : Theme.ink)
+                        .background(on ? Theme.blueSoft : Theme.card)
+                        .clipShape(RoundedRectangle(cornerRadius: 18))
+                        .overlay(RoundedRectangle(cornerRadius: 18).stroke(on ? Theme.blueEdge : Theme.edge, lineWidth: 2))
+                        .background(RoundedRectangle(cornerRadius: 18).fill(on ? Theme.blueEdge : Theme.edge).offset(y: 4))
                     }
-                    .accessibilityAddTraits(.isButton)
+                    .buttonStyle(.plain)
                     .accessibilityIdentifier("v13-choice-\(opt.id)")
+                }
             }
+            .padding(.horizontal, 20).padding(.bottom, 8)
         }
-        .padding(.horizontal, 24)
     }
 }
 
