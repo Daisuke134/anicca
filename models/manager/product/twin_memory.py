@@ -19,6 +19,19 @@ FACTORS = {
 }
 PROFILE_KIND = 'twin_profile'
 
+# App option ids -> plain meaning, so the profile text is readable by the model.
+SEMANTIC = {
+    'sleep': {'5': 'under 5 hours', '57': '5-7 hours', '79': '7-9 hours', '9': 'over 9 hours'},
+    'morning': {'e': 'getting out of bed is very easy', 'm': 'getting out of bed is sometimes easy',
+                'h': 'getting out of bed is a hard struggle'},
+    'overwhelm': {'ow1': 'almost never overwhelmed', 'ow2': 'sometimes overwhelmed',
+                  'ow3': 'often overwhelmed', 'ow4': 'almost always overwhelmed'},
+    'support': {'sp1': 'a big circle of support', 'sp2': 'a few people', 'sp3': 'one or two people',
+                'sp4': 'hardly anyone'},
+    'routine': {'rt1': 'happy with current routine', 'rt2': 'routine is okay',
+                'rt3': 'wants to improve routine'},
+}
+
 
 def big_five(answers):
     """Score 1-5 items; reversed items use 6-x. Missing/invalid items -> factor omitted."""
@@ -43,7 +56,7 @@ def build_profile(answers):
     for k in ('risk', 'loss', 'sleep', 'goal_text', 'morning', 'overwhelm', 'support', 'routine'):
         v = answers.get(k)
         if isinstance(v, (str, int, float)) and str(v).strip():
-            prof[k] = str(v)[:200]
+            prof[k] = SEMANTIC.get(k, {}).get(str(v).strip(), str(v))[:200]
     return prof
 
 
