@@ -4,6 +4,10 @@ name: Anicca v13 live-app capture
 # No purchase is made. Runs on workflow_dispatch, or on a push that touches this file / the flow.
 on:
   workflow_dispatch:
+    inputs:
+      lang:
+        description: 'Simulator language (ja or en)'
+        default: 'ja'
   push:
     branches: [feat/v13-into-live-app]
     paths:
@@ -58,8 +62,8 @@ jobs:
           UDID=$(xcrun simctl list devices available | grep -m1 "$SIM" | grep -oE '[0-9A-F-]{36}')
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array ja
-          xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string ja_JP
+          xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array ${{ github.event.inputs.lang || 'ja' }}
+          xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string ${{ (github.event.inputs.lang == 'en') && 'en_US' || 'ja_JP' }}
           xcrun simctl status_bar "$UDID" override --time '9:41' --batteryState charged --batteryLevel 100 || true
           xcrun simctl install "$UDID" "$APP"
           echo "UDID=$UDID" >> "$GITHUB_ENV"
@@ -68,8 +72,13 @@ jobs:
         run: |
           export PATH="$HOME/.maestro/bin:$PATH"
           mkdir -p out
+          FLOW=../maestro/v13-live-capture/capture.yaml
+          if [ "${{ github.event.inputs.lang }}" = "en" ]; then
+            sed -e '/assertVisible/d' -e 's/テスト/Test/; s/朝ちゃんと起きたい/Wake up on time/; s/こんにちは/Hello/' ../maestro/v13-live-capture/capture.yaml > ../maestro/v13-live-capture/capture-en.yaml
+            FLOW=../maestro/v13-live-capture/capture-en.yaml
+          fi
           cp build.log config-source.txt out/ || true
-          (cd out && MAESTRO_DRIVER_STARTUP_TIMEOUT=300000 maestro --device "$UDID" test ../maestro/v13-live-capture/capture.yaml --test-output-dir . 2>&1 | tee maestro.log)
+          (cd out && MAESTRO_DRIVER_STARTUP_TIMEOUT=300000 maestro --device "$UDID" test $FLOW --test-output-dir . 2>&1 | tee maestro.log)
           xcrun simctl io "$UDID" screenshot out/final.png
       - uses: actions/upload-artifact@v4
         if: always()

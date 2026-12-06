@@ -79,11 +79,12 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
             owner = hmac.new(pseudonym_key, body['subject'].encode(), hashlib.sha256).hexdigest()
             from starlette.concurrency import run_in_threadpool
             return await run_in_threadpool(store.observe, owner, body['delivery_id'],
-                                           body['event'], body['observed_at'])
-        except LookupError:
-            raise HTTPException(409, 'sender assignment missing')
+                                           body['event'],
+                                           body['observed_at'] if 'observed_at' in body else time.time())
         except (ValueError, KeyError, TypeError):
             raise HTTPException(422, 'invalid observation')
+        except LookupError:
+            raise HTTPException(409, 'sender assignment missing')
 
     @api.post('/chat')
     async def chat(request: Request):
@@ -171,11 +172,12 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
         owner = await subject(request)
         try:
             body = await request.json()
-            return store.observe(owner, body['delivery_id'], body['event'], body['observed_at'])
-        except LookupError:
-            raise HTTPException(409, 'sender assignment pending')
+            observed_at = body['observed_at'] if 'observed_at' in body else time.time()
+            return store.observe(owner, body['delivery_id'], body['event'], observed_at)
         except (ValueError, KeyError, TypeError):
             raise HTTPException(422, 'invalid observation')
+        except LookupError:
+            raise HTTPException(409, 'sender assignment pending')
 
     @api.post('/decision-records')
     async def decision_records(request: Request):

@@ -59,3 +59,11 @@ class OneUserOneTwin(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+def test_semantic_map_and_missing_optional_keys():
+    p = build_profile({'morning': 'h', 'sleep': '57', 'overwhelm': 'ow3', 'support': 'sp4', 'routine': 'rt3'})
+    assert p['morning'] == 'getting out of bed is a hard struggle'
+    assert p['sleep'] == '5-7 hours'
+    assert 'risk' not in p and 'loss' not in p
+    assert build_profile({})['big_five'] == {}
