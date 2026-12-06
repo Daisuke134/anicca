@@ -126,9 +126,9 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
             )
             if !isDismiss {
                 DecisionPointRecorder.shared.recordResponse(deliveryId: deliveryId, event: .appOpened)
-                AnalyticsManager.shared.track(.notificationOpened, properties: [
-                    "quote_id": quoteID ?? "unavailable", "notification_id": deliveryId, "delivery_id": deliveryId
-                ])
+                // Ported from anicca-products #1013: full notification_opened
+                // payload with the notification_sent key set (join on delivery_id).
+                NotificationOpenedTracker.capture(response)
                 QuoteNavigationCoordinator.shared.request(quoteID: quoteID, alertBody: alertBody, deliveryId: deliveryId)
             }
             completionHandler()
