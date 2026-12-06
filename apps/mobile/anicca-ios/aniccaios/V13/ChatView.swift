@@ -37,9 +37,13 @@ struct ChatView: View {
         var a: [String: String] = [:]
         for (k, v) in state.answers where k.hasPrefix("b5_") || k == "risk" || k == "loss" { if let x = v.first { a[k] = x } }
         guard a.keys.contains(where: { $0.hasPrefix("b5_") }) else { return }
-        if let s = state.sleepTitle { a["sleep"] = s }
-        for k in ["morning", "overwhelm", "support", "routine"] { if let x = state.answers[k]?.first { a[k] = x } }  // 名前・年齢・性別は送らない
-        if !state.goal.isEmpty { a["goal_text"] = state.goal }
+        // 選択肢ID("ow3")や日本語の表示文字列("5-7時間")ではなく、言語に依存しない意味値を送る。
+        for (k, v) in OnboardingSemantics.semanticAnswers(answers: state.answers) { a[k] = v }
+        if let band = OnboardingSemantics.sleepBand(state.answers["sleep"]?.first) {
+            a["sleep"] = band        // サーバーのプロフィールは "sleep" を読む
+            a["sleep_band"] = band   // 時間帯そのもの(将来のクライアント用)
+        }
+        // 名前・年齢・性別は送らない。目標文は同意の範囲内(同意画面に明記)でだけ送る。
         if await ChatClient(baseURL: base).createTwin(answers: a) { UserDefaults.standard.set(true, forKey: key) }
     }
 
@@ -263,8 +267,9 @@ struct ChatView: View {
         let nowDone = !doneGoals.contains(i)
         if nowDone { doneGoals.insert(i) } else { doneGoals.remove(i) }
         guard nowDone, let client = ManagerConfig.make() else { return }
+        // 目標文そのものは送らない(値は端末内の並び番号だけ)。
         let outcome = ManagerOutcome(deliveryId: "goal-\(i)-\(UUID().uuidString)", event: "goal_done",
-                                     value: goals[i], at: ISO8601DateFormatter().string(from: Date()))
+                                     value: "goal-\(i)", observedAt: ISO8601DateFormatter().string(from: Date()))
         Task { await client.record(outcome) }
     }
 
@@ -272,7 +277,7 @@ struct ChatView: View {
 
     private func recordEvent(_ event: String, id: String, value: String?) {
         guard let client = ManagerConfig.make() else { return }
-        let o = ManagerOutcome(deliveryId: id, event: event, value: value, at: ISO8601DateFormatter().string(from: Date()))
+        let o = ManagerOutcome(deliveryId: id, event: event, value: value, observedAt: ISO8601DateFormatter().string(from: Date()))
         Task { await client.record(o) }
     }
 
@@ -290,7 +295,7 @@ struct ChatView: View {
         guard let base = ManagerConfig.baseURL else { failed = true; return }
         pending += 1
         var ctx: [String: String] = ["lang": L10n.lang, "time_zone": TimeZone.current.identifier]
-        if let s = state.sleepTitle { ctx["sleep"] = s }
+        if let band = OnboardingSemantics.sleepBand(state.answers["sleep"]?.first) { ctx["sleep_band"] = band }
         if !state.goal.isEmpty { ctx["goal_text"] = state.goal }
         let rc = recentChat(); if !rc.isEmpty { ctx["recent_chat"] = rc }
         for (k, v) in state.answers where k.hasPrefix("b5_") || k == "risk" || k == "loss" { if let a = v.first { ctx[k] = a } }

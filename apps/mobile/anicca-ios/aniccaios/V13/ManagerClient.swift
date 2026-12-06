@@ -45,13 +45,22 @@ struct HTTPManagerClient: ManagerClient {
         return d
     }
 
+    /// 結果送信は中継の認証が要る(本番は無認証だと401)。チャットと同じ匿名ゲストトークンを使い、
+    /// 401のときだけトークンを更新して1回やり直す。送れないことは画面に出さない(no-sendのまま)。
     func record(_ outcome: ManagerOutcome) async {
-        var req = URLRequest(url: baseURL.appendingPathComponent("manager/outcomes"))
-        req.httpMethod = "POST"
-        req.timeoutInterval = 8
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.httpBody = try? JSONEncoder().encode(outcome)
-        _ = try? await session.data(for: req)
+        for attempt in 0..<2 {
+            guard let t = await ChatClient(baseURL: baseURL).token(refresh: attempt == 1) else { return }
+            var req = URLRequest(url: baseURL.appendingPathComponent("manager/outcomes"))
+            req.httpMethod = "POST"
+            req.timeoutInterval = 8
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            req.setValue("Bearer " + t, forHTTPHeaderField: "Authorization")
+            req.httpBody = try? JSONEncoder().encode(outcome)
+            guard let (_, resp) = try? await session.data(for: req),
+                  let code = (resp as? HTTPURLResponse)?.statusCode else { return }
+            if code == 401 && attempt == 0 { continue }
+            return
+        }
     }
 }
 

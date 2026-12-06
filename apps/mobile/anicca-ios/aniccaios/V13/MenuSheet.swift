@@ -45,6 +45,12 @@ struct V13MenuSheet: View {
                     }
                     .accessibilityIdentifier("v13-menu-pro")
                 }
+                Section(L10n.t("このアプリについて", "About")) {
+                    Text(L10n.t("ツインの性格尺度は Twin-2K-500（Big Five 44項目・BFI-44／John et al., 1999、CC BY 4.0）に基づきます。アプリの5つの場面質問は、その項目群を参考にした独自の言い回しで、BFI-44そのものではありません。",
+                                "The twin's personality scale follows Twin-2K-500, which uses the 44-item Big Five (BFI-44; John et al., 1999, CC BY 4.0). The app's five scenario questions are our own wording informed by those items; they are not the BFI-44 itself."))
+                        .font(.footnote).foregroundStyle(Theme.grey)
+                        .accessibilityIdentifier("v13-menu-sources")
+                }
                 Section {
                     Link(L10n.t("プライバシー", "Privacy"), destination: AppConfig.privacyURL)
                     Link(L10n.t("利用規約", "Terms"), destination: AppConfig.termsURL)

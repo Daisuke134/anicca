@@ -1423,7 +1423,7 @@
 "paywall_plan_privacy" = "プライバシー";
 
 // MARK: - Paywall Variant B (A/B Test)
-"paywall_b_title" = "あなたが一番つらいとき、\nそっと届く言葉";
+"paywall_b_title" = "あなたを覚えて、\n少しずつ育つツイン";
 "paywall_b_subtitle" = "あなたの悩みに寄り添うカードを毎日受け取ろう";
 "paywall_b_feature_nudges" = "最適なタイミングのリマインダー";
 "paywall_b_feature_personalized" = "あなたの悩みに合わせて適応";
@@ -2770,8 +2770,8 @@
 "growth_notification_settings" = "通知の許可設定を開く";
 
 /* Optional Premium after the free experience. */
-"soft_paywall_free_benefit" = "無料：言葉の閲覧・保存・共有";
-"soft_paywall_premium_benefit" = "Premium：全8背景と1日4回のリマインダー";
+"soft_paywall_free_benefit" = "無料：1日5通のチャット・今日のゴール・朝夕の声かけ";
+"soft_paywall_premium_benefit" = "Premium：チャット無制限・ツインが学び続ける";
 
 // Phase 1 personalization (2026-11-14)
 "growth_goal_focus" = "集中";

@@ -15,7 +15,8 @@ struct ChatClient {
         return v
     }
 
-    private func token(refresh: Bool) async -> String? {
+    /// 中継の認証トークン(匿名ゲスト)。送信系(record)からも同じトークンを使う。
+    func token(refresh: Bool) async -> String? {
         // 既存アプリのApple認証トークン(member JWT)があれば優先。無ければ匿名ゲスト。
         if !refresh, let m = await AppState.shared.authStatus.accessToken, !m.isEmpty { return m }
         if !refresh, let t = UserDefaults.standard.string(forKey: Self.tokenKey) { return t }

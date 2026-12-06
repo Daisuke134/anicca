@@ -1424,7 +1424,7 @@
 "paywall_plan_privacy" = "Privacy";
 
 // MARK: - Paywall Variant B (A/B Test)
-"paywall_b_title" = "Gentle words when you need them most";
+"paywall_b_title" = "A twin that learns how you feel";
 "paywall_b_subtitle" = "Daily cards to help you through your struggles";
 "paywall_b_feature_nudges" = "Reminders at the right moment";
 "paywall_b_feature_personalized" = "Adapts to your unique struggles";
@@ -2754,8 +2754,8 @@
 "growth_notification_settings" = "Manage notification permissions";
 
 /* Optional Premium after the free experience. */
-"soft_paywall_free_benefit" = "Free: read, save and share affirmations";
-"soft_paywall_premium_benefit" = "Premium: all 8 themes and 4 daily reminders";
+"soft_paywall_free_benefit" = "Free: 5 messages a day, your goals, morning and evening check-ins";
+"soft_paywall_premium_benefit" = "Premium: unlimited chat, and a twin that keeps learning";
 
 // Phase 1 personalization (2026-11-14)
 "growth_goal_focus" = "Focus";

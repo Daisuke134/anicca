@@ -24,8 +24,6 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>NSCameraUsageDescription</key>
-	<string>$(INFOPLIST_KEY_NSCameraUsageDescription)</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>NSSupportsLiveActivitiesFrequentUpdates</key>
@@ -114,8 +112,6 @@
 		<string>ai.anicca.app.ios.refresh</string>
 		<string>ai.anicca.app.ios.nudge-fetch</string>
 	</array>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Anicca may use the microphone for voice-based interactions in future updates.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

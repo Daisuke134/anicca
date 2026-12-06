@@ -9,7 +9,8 @@ simulation claim is gated on a measured agreement metric (see the twin2k runs).
 import json
 import os
 
-# Twin-2K-500 mini-IPIP style items used by the v13 app: (key, reversed?)
+# Twin-2K-500 personality scale: 44-item Big Five (BFI-44; John et al., 1999).
+# The app asks five original scenario questions that map onto these factors: (key, reversed?)
 FACTORS = {
     'extraversion': (('b5_e1', False), ('b5_e2', True)),
     'agreeableness': (('b5_a1', False), ('b5_a2', True)),
