@@ -47,3 +47,19 @@ Model weights derived from `HuggingFaceTB/SmolLM2-135M-Instruct`
 (Apache-2.0) are published under Apache-2.0. Training data terms are in
 `v0/DATA_CARD.md`. Be.FM weights are **not** redistributed or loaded
 commercially anywhere in this project (rights not yet clear).
+
+
+## Digital twin evaluation reference (P24.01 candidate)
+[ManagerBench Twin-2K-500 aggregate evidence](../../files/eval/managerbench/p24_01_twin2k_receipt.json) distinguishes held-person, held-question and same-domain support/query protocols. [Native smoke](../../files/eval/managerbench/p24_01_native_receipt.json): Manager v0 CPU 24 forwards, local Qwen 24 requests, 1/8 hard accuracy per mode; own NLL 1.6393 vs population .7908. Negative result retained, not latest Manager performance. Future model comparison requires same inputs, participant-disjoint evaluation, actual prices and full held questions, matched own/donor/no-history ablations, calibrated probabilities and external prospective evidence. No promotion, authorization or runtime change.
+
+
+### P24.01 upstream evaluation environment (2026-12-05)
+[ManagerBench environment validation](../../files/eval/managerbench/p24_01_env/single_question_validation.json) verifies 343,611 questions, 2,058 participants split globally, 69 upstream tests. [Native regression](../../files/eval/managerbench/p24_01_env/native_scope_receipt.json): old Manager v0 27 CPU forwards, all identity modes 2/9 accuracy; own NLL worse than donor/none and uniform. Latest model and contamination audit pending, not a release or promotion. Reuse pinned upstream evaluator; no raw persona export or production action.
+
+
+### Contamination gate (P24.01 candidate)
+[Actual audit receipt](../../files/eval/managerbench/p24_01_env/contamination/audit_receipt.json) and [gate](../../files/eval/managerbench/p24_01_env/contamination/gate.py): split people before any aggregation or training, retain actual contributor lineage, separate held-person vs held-question. Current builder replay before additional filters: 192/192 train candidate groups contain test contributions; train-only filter 0/192. Not proof of actual historical checkpoint contamination. Latest weight and training lineage unavailable; no new Manager score, training, promotion or production change.
+
+
+### P24.01 Contamination-aware post-training candidate (2026-12-06)
+[Protocol](../../files/eval/managerbench/p24_01_env/posttrain/protocol.md), [build receipt](../../files/eval/managerbench/p24_01_env/posttrain/build_receipt.json), [preflight](../../files/eval/managerbench/p24_01_env/posttrain/preflight_receipt.json), [native scores](../../files/eval/managerbench/p24_01_env/posttrain/fit_receipt.json). Actual 343611 scanned, individual train/val/test 115904/14438/14425; group targets 877/90/91, split before grouping, all 1058 pass existing trainer validator; verified training bridge uses MGR_DIST_TRAIN with 877 groups, no heldout contributors. Native frozen Manager v0 CPU 144 forwards, rank4 output adapter 2340 parameters, 40 steps, validation selects step6. Individual test NLL 2.571031→1.445218 (prior .995258); distribution CE 2.626052→1.851169 (prior 1.274874). Both lose to uniform and prior. No promotion, latest model or full SFT, no deployed change. Private training data, actual adapter bytes and lineage not published. Reproduce from pinned environment root using posttrain scripts and previous contamination/gate.py plus existing private upstream_builder.py (ops blob d015213b826d76e453a41eb6fa4d92f0b83d9ea3); current paths require adaptation. Person holdout only; base pretraining and question overlap unresolved. Preflight is a candidate, not enforced in deployed trainer.
