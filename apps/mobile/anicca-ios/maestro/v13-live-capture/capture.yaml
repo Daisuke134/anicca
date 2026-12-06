@@ -12,7 +12,7 @@ appId: ai.anicca.app.ios
 - tapOn: { id: "v13-s00-continue" }
 - extendedWaitUntil: { visible: { id: "v13-s01-input" }, timeout: 15000 }
 - tapOn: { id: "v13-s01-input" }
-- inputText: "テスト"
+- inputText: "ダイス"
 - takeScreenshot: 03-name
 - tapOn: { id: "v13-s01-continue" }
 - extendedWaitUntil: { visible: { id: "v13-s02-continue" }, timeout: 15000 }
