@@ -60,3 +60,11 @@ paths = [
   '''skills/anicca-earn-x402/workers/src/index\.ts''',
   '''skills/anicca-earn-x402/deploy/netlify/functions/x402\.js''',
 ]
+
+[[allowlists]]
+description = "Verified false positives (anicca-ops #1469): generic-api-key hits in two historical commits only. 2f81b923 = scraped X API article JSON (entityKey/object IDs, no issuer-prefixed keys); 72f8d82d = receipt.json blob-SHA fingerprint. Limited to the generic-api-key rule, so any other rule or any new commit is still scanned."
+targetRules = ["generic-api-key"]
+commits = [
+  "2f81b92375124783d193a3d1c567979a85a839fa",
+  "72f8d82dbb3fe9b6d8aae3589a0a3d9f27c080c9",
+]
