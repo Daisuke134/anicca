@@ -121,3 +121,39 @@ def test_idempotent_replay_makes_no_second_jev_call(tmp_path):
     again = store.decide('user-5', decision_id, CONTEXT)
     assert again == first
     assert len(CALLS) == before + 1
+
+
+def test_push_decisions_path_uses_jev(tmp_path):
+    # Production nudges go through /manager/push-decisions -> store.decide_push -> store.decide.
+    # Prove the same Jev selection (and cap fallback) applies on that path.
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from models.manager.product.http_api import router
+    StubDecisions.pick, StubDecisions.status = 'b', 200
+    store, _ = make_store(tmp_path, cap=0.00002)
+
+    async def app_auth(request):
+        return 'app-user'
+
+    async def sender_auth(request):
+        return request.headers.get('authorization') == 'Bearer test-only'
+
+    app = FastAPI()
+    app.include_router(router(store, app_auth, b'x' * 32, sender_auth))
+    client = TestClient(app)
+    ctx = dict(CONTEXT, source='notification')
+
+    def item(subject):
+        return dict(subject=subject, delivery_id=str(uuid.uuid4()), context=ctx,
+                    push_state=dict(profile={'goal': 'wake up'}, recent_reactions=[],
+                                    local_day='2026-12-06', slot='09:00'))
+    r = client.post('/manager/push-decisions', json={'decisions': [item('u1')]},
+                    headers={'authorization': 'Bearer test-only'})
+    assert r.status_code == 200, r.text
+    rec = r.json()['decisions'][0]
+    assert rec['selection']['method'] == 'jev'
+    assert rec['chosen']['id'] == 'b'
+    # second call exceeds the tiny daily cap: falls back to the weighted draw
+    r2 = client.post('/manager/push-decisions', json={'decisions': [item('u2')]},
+                     headers={'authorization': 'Bearer test-only'})
+    assert r2.json()['decisions'][0]['selection']['method'] == 'weighted_draw'
