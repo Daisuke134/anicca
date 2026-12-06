@@ -1,4 +1,5 @@
 ## 2026-12-06 本番後の改善版：次回は3人v2
+- **Voice稽古の最小プロンプト**：`comedy/prompts/INJURY-PINK-POSTSHOW-V2-STAGE.md`。ダイスの合図まで無言、ゲストをネタバレしない、オチを横取りしない。
 - [**改訂台本「痛い痛い！」v2**](./sagi-injury-help-2min-pink-live-v2.md)（旧3人版は保存）：一問一答の受付 → 痛み10/9以下とも拒否 → 救急車まで患者が行く制度 → 北海道・免許取得前 → 正体不明の助っ人 → ピンクさんが名乗る → **ダイスが『誰やねん』で回収**。
 - [**12月6日本番のチャット上の実録反省**](./feedback/POSTSHOW-2026-12-06-INJURY-PINK.md)：AIが冒頭を先走る／「確認してます」「うん」連打／ダイスのツッコミを奪う失敗。
 - [**本番反映の回帰ケース12問**](./benchmarks/injury-pink-postshow-regressions-2026-12-06.jsonl)：Voiceで未実測。**新しい3人v2を今後の反復稽古に選択**。初稿 `sagi-injury-help-2min-pink-live.md` と2人版と長尺v8は削除しない。
