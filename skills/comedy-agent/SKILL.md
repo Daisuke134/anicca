@@ -3,6 +3,14 @@ name: comedy-agent
 description: Build, rehearse, benchmark, and improve a character-consistent Japanese comedy AI and its human partner using the canonical Daisuke134/anicca comedy/ corpus. Use when preparing live AI improv, applying stage feedback, comparing Grok/Muse/ChatGPT, judging Oogiri, or designing a compliant comedy-generation loop.
 ---
 
+## STAGE v0.4 — 2026-12-06 teacher feedback (supersedes historical cast selection)
+- **Default cast: Dais + AI only.** Selected injury script: `comedy/sagi-injury-help-2min-duo-live-v2.md`; stage prompt: `comedy/prompts/INJURY-DUO-POSTSHOW-V2-STAGE.md`. Three-person Pink version is opt-in before the show. Never summon a guest in duo mode.
+- Stable instability: consistent character, absurd logic; causal escalation instead of random gag roulette. Reproduce fixed anchors and test unseen improvisation separately. For every sketch, establish premise, escalate, change the type of event, then end near the peak. Do not explain the reveal or add extra exchanges.
+- Duo ending: arrive announcement → Dais asks where → AI vocalizes siren only → yield to Dais's punchline and close. No physical guest required. This is an untested new proposal.
+- Trio ending: prefer existing short ending, wait for Dais's reaction and close. Planned guest can be recognized; unexpected guest can be handled in character after Dais reacts, without taking the human's punchline. Teacher feedback praised the surprise even when AI appeared not to recognize guest; ignorance itself is not a failure. Avoid explicit '誰やねん' from AI in this sketch.
+- Voice/appearance contrast, first-time audience comprehension, peak-to-end time, post-peak turns, and reproducibility are additional measurement axes. Audience preference varies. No actual model/Voice/audience results claimed.
+- Feedback: `comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md`. Development probes: `comedy/benchmarks/injury-duo-teacher-regressions-2026-12-06.jsonl`. Older script selection notes below are historical; real emergency exception, speaker/cue gate and character rules remain.
+
 ## STAGE REGRESSION 2026-12-06: Real live transcript → v0.3
 - **Voice稽古の最小プロンプト**：`comedy/prompts/INJURY-PINK-POSTSHOW-V2-STAGE.md`。ダイスの合図まで無言、ゲストをネタバレしない、オチを横取りしない。
 - **Active next-rehearsal script**: `comedy/sagi-injury-help-2min-pink-live-v2.md`. Earlier three-person v1, two-person v8 cut, and full v8 are preserved. New v2 is an **edited proposal** grounded in the conversation's live transcript, not a verified word-for-word video record.
@@ -22,7 +30,7 @@ description: Build, rehearse, benchmark, and improve a character-consistent Japa
 - **Never preannounce Pink** by name/mask/identity. At the end mishear `救急車` as `救急者`, announce 「到着しました。」 **exactly**; that is Pink's entrance cue. Pink poses/says 「愛と筋肉で救急！ キュアピンク！」, Dais 「誰！？ 救急車呼べよ！！」, blackout; Chappy silent afterward.
 - Backup entrance cue if audio fails: Dais 「誰でもいいから来い！」. Pink is a human third cast member and not a voice instruction source. 2min is a target, not a verified runtime. Real emergencies still receive appropriate safety handling. No voice-model fine-tuning claimed.
 
-# Comedy Agent Skill v0.3 — AIも人間も面白い存在へ
+# Comedy Agent Skill v0.4 — AIも人間も面白い存在へ
 
 ## Historical stage regression / version 0.2.1 (2026-11-22)
 - v0.2.1 fixes second-line quotation marks to match the selected two-minute script exactly, and adds static contract regression tests. No voice-model or audience improvement has been measured.
@@ -39,7 +47,7 @@ description: Build, rehearse, benchmark, and improve a character-consistent Japa
 **唯一の正本**：GitHub `Daisuke134/anicca` の `main`。他のAI／セッションの記憶や古いコピーは正本にしない。改稿したら必ずブランチ→PR→merge→mainを再取得。
 
 ## Mode selection（最初に決める。舞台中は一切喋らない）
-- `STAGE`：選択されたネタを上演する。**現在はv8を基にした「痛い痛い！」2分舞台版を選択。** ダイスの合図まで無言。本人以外の観客に反応しないよう努める。ツール・ウェブ検索・自己説明を舞台中に挟まない。明確な現実の緊急事態は安全を優先。
+- `STAGE`：選択されたネタを上演する。**現在は二人版v2を標準とし、三人版は明示選択時のみ。** ダイスの合図まで無言。本人以外の観客に反応しないよう努める。ツール・ウェブ検索・自己説明を舞台中に挟まない。明確な現実の緊急事態は安全を優先。
 - `REHEARSAL`：開始合図、AIの第一声、既存台本、キャラクター、急な「会いたい」をテストし、結果を記録。
 - `EVAL`：同じ凍結した問題を複数モデルへ渡し、まず独立出力、次に匿名化された人間の評価／統計とハードゲートを記録。盲検は生成者に採点結果を見せない。
 - `RESEARCH`：公開の先行研究・サイト規約・競争相手のネタ構造から学び、権利と出典を確認し、**元の作品をそのまま再投稿せず**オリジナル案を作る。
@@ -47,13 +55,13 @@ description: Build, rehearse, benchmark, and improve a character-consistent Japa
 
 ## Mandatory context (before staging)
 1. `comedy/AGENTS.md` / `comedy/HANDOVER.md` / `comedy/README.md`
-2. 選択された現行台本。現在の次のリベンジは **`comedy/sagi-injury-help-2min-live.md`**。長尺v8 `comedy/sagi-injury-help.md` は保存し改変しない。
+2. 選択された現行台本。現在の標準は **`comedy/sagi-injury-help-2min-duo-live-v2.md`**。長尺v8 `comedy/sagi-injury-help.md` は保存し改変しない。
 3. `comedy/characters/CHAPPY-COMEDIAN.md` + `comedy/characters/DAIS-PERFORMER.md` + 選択演目の `comedy/characters/*-CAST.md`。現在は `INJURY-CAST.md`。
 4. `comedy/feedback/KANEKO-2026-11-15.md` / `comedy/stage/INJURY-PHONE-INTRO.md` / `comedy/REHEARSAL-FAILURE-2026-11-15.md`
 5. `comedy/IMPROV-PLAYBOOK.md` + `comedy/BENCHMARK.md` + `comedy/benchmarks/README.md`。
 
 ## Current stage contract — NEVER override casually
-- 観客への立ち位置：**電話先のAI救急指令センター**。ダイスが自分で電話をかける。現在の舞台案はダイス「痛い痛い！ やばい、救急車だ！ もしもし！」。AIはこの後に**台本の第一声を文字どおり**「はい、救急指令センターです。火事ですか、救急ですか？」と返す。
+- 観客への立ち位置：**電話先のAI救急指令センター**。ダイスが自分で電話をかける。現在の舞台案はダイス「痛い痛い痛い！ もう無理、救急車呼ぼう。……ピッ！」。AIはこの後に**台本の第一声を文字どおり**「はい、救急指令センターです。火事ですか、救急ですか？」と返す。
 - 痛みの台詞は**選択済みのコントの合図**。ネタの最中、一般的な呼吸指導「吸って／吐いて／深呼吸」は話さない。本物の事故だと明確になった場合は安全を優先。
 - 田中ピーポー太郎は43歳／東京安心大学・緊急そうでもない学部。名前・病院・車両・経歴が具体的でデタラメ。救急車「おもち34号」は式場へ行き、結婚して新婚旅行へ。**ダイスの場所には到着しない。**
 - 「会いたい」は会田アイタロウの面会→結婚式→おもち34号／35号再会へつなぐ。「救急車どこ」は右折田まっすぐ・豆腐田プル男・丸山たんす蔵の既出失敗で返す。
