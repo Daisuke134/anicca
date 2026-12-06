@@ -80,13 +80,6 @@ enum OnboardingConfig {
             .init(kind: .notification,
                   title: L10n.t("アニッチャから\nリマインドを受け取ろう", "Get reminders\nfrom Anicca"),
                   subtitle: "", mascot: "happy", source: "Finch s16"),
-            .init(kind: .choice(key: "daily", multi: false, optional: false, options: [
-                      .init(id: "5", title: L10n.t("1日5分 · カジュアル", "5 min / day · Casual")),
-                      .init(id: "10", title: L10n.t("1日10分 · レギュラー", "10 min / day · Regular")),
-                      .init(id: "15", title: L10n.t("1日15分 · シリアス", "15 min / day · Serious")),
-                      .init(id: "20", title: L10n.t("1日20分 · インテンス", "20 min / day · Intense"))]),
-                  title: L10n.t("1日の目標は?", "What is your daily goal?"),
-                  subtitle: "", mascot: "happy", source: "Duolingo q7 (screenrove)"),
         ]
 
         // 年齢(Issue未決: includeUnder18Option)
