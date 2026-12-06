@@ -7,9 +7,39 @@ import hashlib
 import json
 import time
 import hmac
+from datetime import datetime, timezone
 from fastapi import APIRouter, HTTPException, Request
 from .interventions import InterventionStore
 from .learning_store import LearningStore
+
+
+def _observed_at(body):
+    """Epoch seconds for an observation.
+
+    The v13 iOS app (ManagerContract.swift) sends the key `at` as an ISO-8601
+    string; older senders send `observed_at` as epoch seconds. Accept both, and
+    default to now when neither is present. A missing key must never fall
+    through to the LookupError branch below (which means "no such case").
+    """
+    raw = body.get('observed_at', body.get('at'))
+    if raw is None:
+        return time.time()
+    if isinstance(raw, (int, float)):
+        return float(raw)
+    if isinstance(raw, str):
+        text = raw.strip()
+        try:
+            return float(text)
+        except ValueError:
+            pass
+        try:
+            dt = datetime.fromisoformat(text.replace('Z', '+00:00'))
+        except ValueError:
+            raise ValueError('invalid observed_at')
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.timestamp()
+    raise ValueError('invalid observed_at')
 
 
 def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authenticate_sender=None,
@@ -79,8 +109,7 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
             owner = hmac.new(pseudonym_key, body['subject'].encode(), hashlib.sha256).hexdigest()
             from starlette.concurrency import run_in_threadpool
             return await run_in_threadpool(store.observe, owner, body['delivery_id'],
-                                           body['event'],
-                                           body['observed_at'] if 'observed_at' in body else time.time())
+                                           body['event'], _observed_at(body))
         except (ValueError, KeyError, TypeError):
             raise HTTPException(422, 'invalid observation')
         except LookupError:
@@ -172,7 +201,7 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
         owner = await subject(request)
         try:
             body = await request.json()
-            observed_at = body['observed_at'] if 'observed_at' in body else time.time()
+            observed_at = _observed_at(body)
             return store.observe(owner, body['delivery_id'], body['event'], observed_at)
         except (ValueError, KeyError, TypeError):
             raise HTTPException(422, 'invalid observation')
