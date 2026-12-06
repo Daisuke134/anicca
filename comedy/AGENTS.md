@@ -1,3 +1,9 @@
+## 2026-12-06 講評後の現行選択（過去の選択メモより優先）
+- **通常は二人版**：`comedy/sagi-injury-help-2min-duo-live-v2.md`（ダイス＋AI）、Voice: `comedy/prompts/INJURY-DUO-POSTSHOW-V2-STAGE.md`。ゲストを呼ばない。最後はAIの声のサイレン→ダイスのツッコミ→暗転。
+- **三人版は事前に明示選択した特別回のみ**：`comedy/sagi-injury-help-2min-pink-live-v2.md` の短縮オチを標準にする。過去稿を残す。予定された助っ人と予想外の登場は区別し、ダイスのツッコミを先取りしない。
+- 講評の学び：安定した不安定、因果的な展開の裏切り、再現性、AI固有の表現、笑いのピーク直後の終幕。講評は `comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md`、回帰12題は `comedy/benchmarks/injury-duo-teacher-regressions-2026-12-06.jsonl`。台本・問題作成のみ、音声・笑い・モデル改善未実測。
+- 下記の歴史的な「最優先」「現在」「今日」の演目指定は今回の選択に従属する。合図・キャラ・実際の安全例外は維持。
+
 ## 2026-12-06 本番後の最優先・3人版v2（最新）
 - **Voice稽古の最小プロンプト**：`comedy/prompts/INJURY-PINK-POSTSHOW-V2-STAGE.md`。ダイスの合図まで無言、ゲストをネタバレしない、オチを横取りしない。
 - **次の稽古の選択正本は `comedy/sagi-injury-help-2min-pink-live-v2.md`**。12月6日の本番を直接見たわけではなく、チャット内の実演文字起こしを元にした**改訂案**。前版 `sagi-injury-help-2min-pink-live.md`、旧2人版・長尺v8は全て保管。
