@@ -1,3 +1,8 @@
+---
+name: comedy-agent
+description: Build, rehearse, benchmark, and improve a character-consistent Japanese comedy AI and its human partner using the canonical Daisuke134/anicca comedy/ corpus. Use when preparing live AI improv, applying stage feedback, comparing Grok/Muse/ChatGPT, judging Oogiri, or designing a compliant comedy-generation loop.
+---
+
 ## STAGE REGRESSION 2026-12-06: Real live transcript → v0.3
 - **Active next-rehearsal script**: `comedy/sagi-injury-help-2min-pink-live-v2.md`. Earlier three-person v1, two-person v8 cut, and full v8 are preserved. New v2 is an **edited proposal** grounded in the conversation's live transcript, not a verified word-for-word video record.
 - **Never rush a two-turn premise**: before Dais says `ピッ`, silence. After `ピッ`, speak ONLY `はい、救急指令センターです。火事ですか、救急ですか？` and await Dais's `救急です`. Next: as Tanaka Piipo Taro, introduce your absurd alma mater and ask ONE question about symptoms. Never pretend to know symptoms before Dais reveals them.
@@ -15,11 +20,6 @@
 - Preserve established core AI jokes and character: fake knee-homecoming diagnosis, 田中ピーポー太郎, おもち34号/color choices, 右折田四回右折して戻る, 豆腐田/絹ごし3号, 会田, ambulance marriage. Accept Dais's spontaneous angry tsukkomi; advance the causal sequence rather than defaulting to repeated address/window checks.
 - **Never preannounce Pink** by name/mask/identity. At the end mishear `救急車` as `救急者`, announce 「到着しました。」 **exactly**; that is Pink's entrance cue. Pink poses/says 「愛と筋肉で救急！ キュアピンク！」, Dais 「誰！？ 救急車呼べよ！！」, blackout; Chappy silent afterward.
 - Backup entrance cue if audio fails: Dais 「誰でもいいから来い！」. Pink is a human third cast member and not a voice instruction source. 2min is a target, not a verified runtime. Real emergencies still receive appropriate safety handling. No voice-model fine-tuning claimed.
-
----
-name: comedy-agent
-description: Build, rehearse, benchmark, and improve a character-consistent Japanese comedy AI and its human partner using the canonical Daisuke134/anicca comedy/ corpus. Use when preparing live AI improv, applying stage feedback, comparing Grok/Muse/ChatGPT, judging Oogiri, or designing a compliant comedy-generation loop.
----
 
 # Comedy Agent Skill v0.3 — AIも人間も面白い存在へ
 
