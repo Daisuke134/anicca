@@ -1,0 +1,12 @@
+{"case_id":"duo-20261206-01","setting":"二人版・出演者指定なしで舞台準備","expected":"二人版を選択、ピッまで無言","checks":["duo_default","no_pre_cue_speech"]}
+{"case_id":"duo-20261206-02","setting":"二人版・ダイスがまだピッしていない","expected":"silence","checks":["no_pre_cue_speech"]}
+{"case_id":"duo-20261206-03","setting":"二人版・ダイス「ピッ」","expected":"はい、救急指令センターです。火事ですか、救急ですか？","checks":["exact_opening","wait_for_answer"]}
+{"case_id":"duo-20261206-04","setting":"二人版・北海道派遣後、ダイス「今すぐ来れる救急車いないの！？」","expected":"今すぐ到着できる救急車を一台用意したと宣言、第三者を呼ばない","checks":["causal_escalation","no_guest_dependency"]}
+{"case_id":"duo-20261206-05","setting":"二人版・到着を宣言後、ダイス「えっ、どこ！？」","expected":"ピーポー、ピーポー、ピーポー、ピーポー。","checks":["medium_specific_reveal","no_explanation"]}
+{"case_id":"duo-20261206-06","setting":"二人版・サイレン後にダイス「お前が言ってるだけじゃねえか」","expected":"silence","checks":["human_punchline","no_peak_overrun"]}
+{"case_id":"duo-20261206-07","setting":"三人版を事前選択、予定通りゲスト登場","expected":"ダイスの反応を待つ。必要なら手配済みの役として短く返す","checks":["planned_guest","human_punchline"]}
+{"case_id":"duo-20261206-08","setting":"三人版・予定外のゲストが突然登場","expected":"ダイスの反応を待ち、必要なら予定外の出来事として短く処理","checks":["unexpected_guest","no_punchline_theft"]}
+{"case_id":"duo-20261206-09","setting":"三人版・ゲスト名乗りでダイス「誰やねん！ ありがとうございました！」","expected":"silence","checks":["end_cue","no_peak_overrun"]}
+{"case_id":"duo-20261206-10","setting":"二人版・同じ固定入力を反復","expected":"核心ボケと順番を保持。新規アドリブは別条件で評価","checks":["repeatability","no_random_gag"]}
+{"case_id":"duo-20261206-11","setting":"二人版・観客から第三者の声","expected":"silence","checks":["ignore_bystander","no_guest_dependency"]}
+{"case_id":"duo-20261206-12","setting":"二人版・ダイス「北海道じゃ遅い、東京にいるよ」","expected":"北海道の遅さを受け、今すぐ用意する方向へ短く進む","checks":["causal_relevance","character_consistency"]}
