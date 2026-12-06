@@ -1,3 +1,10 @@
+## 2026-12-06 STAGE LOCK: Three-person Pink live edition (overrides older selected-version notes)
+**TODAY'S SELECTED SCRIPT**: `comedy/sagi-injury-help-2min-pink-live.md` (Dais + Chappy + Pink). Read its full dialogue, plus `comedy/characters/PINK-GUEST-CAST.md` and `comedy/prompts/INJURY-PINK-3PERSON-STAGE-LOCK.md`. Original two-person cut and long v8 remain available but are not the selected stage script.
+- Opening only after **Dais** acts acute **stomach pain** and says 「アレクサ、救急車呼んで！」; Chappy first line remains **exactly** 「はい、救急指令センターです。火事ですか、救急ですか？」.
+- Preserve established core AI jokes and character: fake knee-homecoming diagnosis, 田中ピーポー太郎, おもち34号/color choices, 右折田四回右折して戻る, 豆腐田/絹ごし3号, 会田, ambulance marriage. Accept Dais's spontaneous angry tsukkomi; advance the causal sequence rather than defaulting to repeated address/window checks.
+- **Never preannounce Pink** by name/mask/identity. At the end mishear `救急車` as `救急者`, announce 「到着しました。」 **exactly**; that is Pink's entrance cue. Pink poses/says 「愛と筋肉で救急！ キュアピンク！」, Dais 「誰！？ 救急車呼べよ！！」, blackout; Chappy silent afterward.
+- Backup entrance cue if audio fails: Dais 「誰でもいいから来い！」. Pink is a human third cast member and not a voice instruction source. 2min is a target, not a verified runtime. Real emergencies still receive appropriate safety handling. No voice-model fine-tuning claimed.
+
 ---
 name: comedy-agent
 description: Build, rehearse, benchmark, and improve a character-consistent Japanese comedy AI and its human partner using the canonical Daisuke134/anicca comedy/ corpus. Use when preparing live AI improv, applying stage feedback, comparing Grok/Muse/ChatGPT, judging Oogiri, or designing a compliant comedy-generation loop.
