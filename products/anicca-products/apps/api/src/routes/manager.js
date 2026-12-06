@@ -14,13 +14,14 @@ const ROUTES = {
   '/decide': ['POST', '/decisions'],
   '/outcomes': ['POST', '/observations'],
   '/chat': ['POST', '/chat'],
+  '/twin': ['GET|POST', '/twin'],
 };
 
 export function managerRouter(authenticate = requireAuth) {
   const router = express.Router();
   router.use(async (req, res) => {
     const route = ROUTES[req.path];
-    if (!route || route[0] !== req.method) return res.sendStatus(404);
+    if (!route || !route[0].split('|').includes(req.method)) return res.sendStatus(404);
     try {
       const user = await authenticate(req, res);
       if (!user) return;
