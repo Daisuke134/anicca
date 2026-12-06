@@ -201,26 +201,54 @@ struct ChatView: View {
     }
 
     // MARK: input
+    private var canSend: Bool { !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    private var quickReplies: [String] {
+        [L10n.t("いまから行ってくる", "Doing it now"), L10n.t("あとでやる", "Later"), L10n.t("ちょっとつらい", "Feeling low")]
+    }
+
     private var inputBar: some View {
-        HStack(spacing: 8) {
-            TextField(L10n.t("アニッチャに返事を書く", "Message Anicca"), text: $draft)
-                .focused($focused)
-                .submitLabel(.send)
-                .onSubmit { send() }
-                .padding(12)
-                .background(Theme.card)
-                .clipShape(RoundedRectangle(cornerRadius: 20))
-                .shadow(color: .black.opacity(0.06), radius: 4, y: 2)
-                .accessibilityIdentifier("v13-chat-input")
-            Button { send() } label: {
-                Image(systemName: "arrow.up")
-                    .font(.body.bold()).foregroundStyle(.white)
-                    .frame(width: 44, height: 44)
-                    .background(Theme.green).clipShape(Circle())
+        VStack(spacing: 8) {
+            if draft.isEmpty && !focused {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(quickReplies, id: \.self) { q in
+                            Button { draft = q; send() } label: {
+                                Text(q).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.blue)
+                                    .padding(.horizontal, 14).padding(.vertical, 8)
+                                    .background(Theme.blueSoft)
+                                    .clipShape(Capsule())
+                                    .overlay(Capsule().stroke(Theme.blueEdge, lineWidth: 2))
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 14)
+                }
             }
-            .accessibilityIdentifier("v13-chat-send")
+            HStack(alignment: .bottom, spacing: 8) {
+                TextField(L10n.t("アニッチャに返事を書く", "Message Anicca"), text: $draft, axis: .vertical)
+                    .lineLimit(1...4)
+                    .focused($focused)
+                    .submitLabel(.send)
+                    .onSubmit { send() }
+                    .padding(.horizontal, 16).padding(.vertical, 12)
+                    .background(Theme.card)
+                    .clipShape(RoundedRectangle(cornerRadius: 22))
+                    .overlay(RoundedRectangle(cornerRadius: 22).stroke(focused ? Theme.blueEdge : Theme.edge, lineWidth: 2))
+                    .accessibilityIdentifier("v13-chat-input")
+                Button { send() } label: {
+                    Image(systemName: "arrow.up")
+                        .font(.body.bold()).foregroundStyle(.white)
+                        .frame(width: 46, height: 46)
+                        .background(canSend ? Theme.greenBright : Theme.edge)
+                        .clipShape(Circle())
+                }
+                .disabled(!canSend)
+                .accessibilityIdentifier("v13-chat-send")
+            }
+            .padding(.horizontal, 14)
         }
-        .padding(.horizontal, 14).padding(.vertical, 10)
+        .padding(.vertical, 10)
     }
 
     // MARK: actions
