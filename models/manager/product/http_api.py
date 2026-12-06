@@ -65,6 +65,26 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
         except OSError:
             raise HTTPException(503, 'generation unavailable')
 
+    @api.post('/push-observations')
+    async def push_observations(request: Request):
+        # Sender-side outcome (APNs accepted the push). Same trust as /push-decisions.
+        if authenticate_sender is None or not await authenticate_sender(request):
+            raise HTTPException(401, 'sender authentication required')
+        try:
+            body = await request.json()
+            if not isinstance(body['subject'], str) or not body['subject']:
+                raise ValueError('invalid subject')
+            if body['event'] != 'notification_delivered':
+                raise ValueError('sender may only report notification_delivered')
+            owner = hmac.new(pseudonym_key, body['subject'].encode(), hashlib.sha256).hexdigest()
+            from starlette.concurrency import run_in_threadpool
+            return await run_in_threadpool(store.observe, owner, body['delivery_id'],
+                                           body['event'], body['observed_at'])
+        except LookupError:
+            raise HTTPException(409, 'sender assignment missing')
+        except (ValueError, KeyError, TypeError):
+            raise HTTPException(422, 'invalid observation')
+
     @api.post('/chat')
     async def chat(request: Request):
         owner = await subject(request)

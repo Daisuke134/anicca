@@ -60,6 +60,26 @@ async function managerPushDecision({ profileId, deliveryDayLocal, scheduledTime,
   return decision;
 }
 
+// Record "APNs accepted the push" as notification_delivered in the Manager case, so
+// uplift learning gets a delivery row without an app change. Best effort: never
+// blocks or fails the send. (APNs acceptance is not proof the device displayed it.)
+async function reportPushDelivered({ profileId, deliveryId }) {
+  const url = process.env.MANAGER_PRODUCT_URL;
+  const token = process.env.MANAGER_SENDER_TOKEN;
+  if (!url || !token) return;
+  try {
+    const r = await fetch(`${url.replace(/\/$/, '')}/manager/push-observations`, {
+      method: 'POST', signal: AbortSignal.timeout(8000),
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ subject: profileId, delivery_id: deliveryId,
+        event: 'notification_delivered', observed_at: Date.now() / 1000 }),
+    });
+    if (!r.ok) logger.warn(`push observation not recorded: ${r.status}`);
+  } catch (e) {
+    logger.warn('push observation failed', e);
+  }
+}
+
 function parseHHMM(s) {
   const [h, m] = String(s).split(':').map(Number);
   return { hour: h, minute: m };
@@ -549,6 +569,7 @@ export async function runProblemNudgeApnsSender(nowUtc = new Date(), { apnsClien
             where: { id: deliveryId },
             data: { status: 'sent', sentAt: new Date(), apnsId: out.apnsId || null, error: null },
           });
+          await reportPushDelivered({ profileId, deliveryId });
         } catch (e) {
           failed += 1;
           let reason = null;

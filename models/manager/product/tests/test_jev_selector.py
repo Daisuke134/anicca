@@ -157,3 +157,36 @@ def test_push_decisions_path_uses_jev(tmp_path):
     r2 = client.post('/manager/push-decisions', json={'decisions': [item('u2')]},
                      headers={'authorization': 'Bearer test-only'})
     assert r2.json()['decisions'][0]['selection']['method'] == 'weighted_draw'
+
+
+def test_push_observations_records_delivered_for_sender_only(tmp_path):
+    import hashlib, hmac, sqlite3, time
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from models.manager.product.http_api import router
+    StubDecisions.pick, StubDecisions.status = 'b', 200
+    store, _ = make_store(tmp_path)
+
+    async def app_auth(request):
+        return 'app-user'
+
+    async def sender_auth(request):
+        return request.headers.get('authorization') == 'Bearer test-only'
+    app = FastAPI()
+    app.include_router(router(store, app_auth, b'x' * 32, sender_auth))
+    client = TestClient(app)
+    hdr = {'authorization': 'Bearer test-only'}
+    did = str(uuid.uuid4())
+    item = dict(subject='u1', delivery_id=did, context=dict(CONTEXT, source='notification'),
+                push_state=dict(profile={}, recent_reactions=[], local_day='2026-12-06', slot='09:00'))
+    assert client.post('/manager/push-decisions', json={'decisions': [item]}, headers=hdr).status_code == 200
+    ob = dict(subject='u1', delivery_id=did, event='notification_delivered', observed_at=time.time())
+    assert client.post('/manager/push-observations', json=ob).status_code == 401
+    assert client.post('/manager/push-observations', json=dict(ob, event='responded'), headers=hdr).status_code == 422
+    assert client.post('/manager/push-observations', json=dict(ob, delivery_id=str(uuid.uuid4())), headers=hdr).status_code == 409
+    assert client.post('/manager/push-observations', json=ob, headers=hdr).status_code == 200
+    assert client.post('/manager/push-observations', json=ob, headers=hdr).status_code == 200
+    owner = hmac.new(b'x' * 32, b'u1', hashlib.sha256).hexdigest()
+    body = json.loads(sqlite3.connect(str(tmp_path / 'cases.db')).execute(
+        'select body from cases where subject=? and id=?', (owner, did)).fetchone()[0])
+    assert [o['event'] for o in body['observations']] == ['notification_delivered']
