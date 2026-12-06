@@ -111,10 +111,36 @@ appId: ai.anicca.app.ios
 - tapOn: { id: "v13-chat-input" }
 - inputText: "こんにちは"
 - pressKey: Enter
-- extendedWaitUntil: { visible: { id: "v13-chat-typing" }, timeout: 10000, optional: true }
-- takeScreenshot: 16-chat-typing-or-reply
-- waitForAnimationToEnd: { timeout: 8000 }
+- waitForAnimationToEnd: { timeout: 5000 }
 - extendedWaitUntil: { notVisible: { id: "v13-chat-typing" }, timeout: 60000 }
-- takeScreenshot: 16b-chat-reply
-- tapOn: { id: "v13-chat-input", optional: true }
-- takeScreenshot: 17-chat-or-state
+- takeScreenshot: 31-turn1
+- tapOn: { id: "v13-chat-input" }
+- inputText: "今朝、布団から出られなかった。つらい"
+- pressKey: Enter
+- waitForAnimationToEnd: { timeout: 5000 }
+- extendedWaitUntil: { notVisible: { id: "v13-chat-typing" }, timeout: 60000 }
+- takeScreenshot: 32-turn2
+- tapOn: { id: "v13-chat-input" }
+- inputText: "水を飲むのはできたよ"
+- pressKey: Enter
+- waitForAnimationToEnd: { timeout: 5000 }
+- extendedWaitUntil: { notVisible: { id: "v13-chat-typing" }, timeout: 60000 }
+- takeScreenshot: 33-turn3
+- tapOn: { id: "v13-chat-input" }
+- inputText: "朝ちゃんと起きたい。どうしたらいい?"
+- pressKey: Enter
+- waitForAnimationToEnd: { timeout: 5000 }
+- extendedWaitUntil: { notVisible: { id: "v13-chat-typing" }, timeout: 60000 }
+- takeScreenshot: 34-turn4
+- tapOn: { id: "v13-chat-input" }
+- inputText: "明日の朝、最初にやることを決めたい"
+- pressKey: Enter
+- waitForAnimationToEnd: { timeout: 5000 }
+- extendedWaitUntil: { notVisible: { id: "v13-chat-typing" }, timeout: 60000 }
+- takeScreenshot: 35-turn5
+- tapOn: { id: "v13-chat-input" }
+- inputText: "ありがとう、がんばってみる"
+- pressKey: Enter
+- waitForAnimationToEnd: { timeout: 5000 }
+- extendedWaitUntil: { notVisible: { id: "v13-chat-typing" }, timeout: 60000 }
+- takeScreenshot: 36-turn6
