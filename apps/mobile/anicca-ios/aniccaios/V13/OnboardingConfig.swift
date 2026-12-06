@@ -18,9 +18,15 @@ enum StepKind {
     case welcome            // 1枚目(I Am ch2型)
     case input(key: String, placeholder: String, optional: Bool) // 名前/目標
     case choice(key: String, multi: Bool, optional: Bool, options: [ChoiceOption])
-    case scale(keys: [String], items: [String]) // 5段階の同意度(ツイン用: Mini-IPIP型)
+    case scenario(key: String, options: [ScenarioOption]) // 自然な場面の質問(ツイン用)。1つ選ぶと対応する複数キーの値が入る
     case notification       // 通知プライミング(Finch s16型)
     case paywall(index: Int) // Finch s34-37型
+}
+
+struct ScenarioOption {
+    let id: String
+    let title: String
+    let values: [String: String]   // answers にまとめてセットするキーと値(Big Five 2項目など)
 }
 
 struct ChoiceOption {
@@ -45,6 +51,18 @@ enum OnboardingConfig {
     static var priceYearlyList = 69.99          // Issue: 価格(定価表示)
     static var freeTrialDays = 7                // Issue: 無料期間
     static var showPaywall = true               // ソフトペイウォール(スキップ可)
+
+    /// Big Five 1特性ぶんの場面質問。key は b5_<trait>1(正方向)と b5_<trait>2(逆転項目)に同時に値を入れる。
+    private static func trait(_ t: String, ja: String, en: String, opts: [(String, String)]) -> V13OnboardingStep {
+        let levels: [(String, String)] = [("5", "1"), ("4", "2"), ("2", "4"), ("1", "5")]
+        let options = opts.enumerated().map { i, o in
+            ScenarioOption(id: "\(t)\(i)", title: L10n.t(o.0, o.1), values: ["b5_\(t)1": levels[i].0, "b5_\(t)2": levels[i].1])
+        }
+        return .init(kind: .scenario(key: "scn_\(t)", options: options),
+                     title: L10n.t(ja, en),
+                     subtitle: L10n.t("あなたに合う話し方をつくるために聞くよ", "So I can talk the way that fits you"),
+                     mascot: "happy", source: "Mini-IPIP style scenario (public domain items), reworded")
+    }
 
     static var mascotName: String { L10n.t("アニッチャ", "Anicca") }
 
@@ -120,59 +138,48 @@ enum OnboardingConfig {
                   title: L10n.t("その気分の理由は?", "What is the reason for that mood?"),
                   subtitle: L10n.t("いくつでも", "Pick any"),
                   mascot: "happy", source: "I Am ch19"),
-            // ツイン用の質問(出典: Twin-2K-500 CC-BY-4.0 の測定項目に対応。Big Five=Mini-IPIP(IPIPはパブリックドメイン)、リスク/損失=Dean & Ortoleva 型)
-            .init(kind: .scale(keys: ["b5_e1"], items: [L10n.t("パーティーでは盛り上げ役だ", "I am the life of the party")]),
-                  title: L10n.t("あなたに近いのは?", "How much does this fit you?"),
-                  subtitle: L10n.t("あなたに合う話し方をつくるために聞くよ。5段階で選んでね", "So I can talk the way that fits you. Pick 1 to 5"),
-                  mascot: "happy", source: "Twin-2K-500 Big Five / Mini-IPIP"),
-            .init(kind: .scale(keys: ["b5_e2"], items: [L10n.t("あまり自分から話さない", "I don't talk a lot")]),
-                  title: L10n.t("あなたに近いのは?", "How much does this fit you?"),
-                  subtitle: L10n.t("あなたに合う話し方をつくるために聞くよ。5段階で選んでね", "So I can talk the way that fits you. Pick 1 to 5"),
-                  mascot: "happy", source: "Twin-2K-500 Big Five / Mini-IPIP"),
-            .init(kind: .scale(keys: ["b5_a1"], items: [L10n.t("人の気持ちに共感する", "I sympathize with others' feelings")]),
-                  title: L10n.t("あなたに近いのは?", "How much does this fit you?"),
-                  subtitle: L10n.t("あなたに合う話し方をつくるために聞くよ。5段階で選んでね", "So I can talk the way that fits you. Pick 1 to 5"),
-                  mascot: "happy", source: "Twin-2K-500 Big Five / Mini-IPIP"),
-            .init(kind: .scale(keys: ["b5_a2"], items: [L10n.t("他人の悩みにはあまり関心がない", "I am not interested in other people's problems")]),
-                  title: L10n.t("あなたに近いのは?", "How much does this fit you?"),
-                  subtitle: L10n.t("あなたに合う話し方をつくるために聞くよ。5段階で選んでね", "So I can talk the way that fits you. Pick 1 to 5"),
-                  mascot: "happy", source: "Twin-2K-500 Big Five / Mini-IPIP"),
-            .init(kind: .scale(keys: ["b5_c1"], items: [L10n.t("やるべき用事はすぐ片づける", "I get chores done right away")]),
-                  title: L10n.t("あなたに近いのは?", "How much does this fit you?"),
-                  subtitle: L10n.t("あなたに合う話し方をつくるために聞くよ。5段階で選んでね", "So I can talk the way that fits you. Pick 1 to 5"),
-                  mascot: "happy", source: "Twin-2K-500 Big Five / Mini-IPIP"),
-            .init(kind: .scale(keys: ["b5_c2"], items: [L10n.t("物を元の場所に戻し忘れがち", "I often forget to put things back")]),
-                  title: L10n.t("あなたに近いのは?", "How much does this fit you?"),
-                  subtitle: L10n.t("あなたに合う話し方をつくるために聞くよ。5段階で選んでね", "So I can talk the way that fits you. Pick 1 to 5"),
-                  mascot: "happy", source: "Twin-2K-500 Big Five / Mini-IPIP"),
-            .init(kind: .scale(keys: ["b5_n1"], items: [L10n.t("気分の波がよくある", "I have frequent mood swings")]),
-                  title: L10n.t("あなたに近いのは?", "How much does this fit you?"),
-                  subtitle: L10n.t("あなたに合う話し方をつくるために聞くよ。5段階で選んでね", "So I can talk the way that fits you. Pick 1 to 5"),
-                  mascot: "happy", source: "Twin-2K-500 Big Five / Mini-IPIP"),
-            .init(kind: .scale(keys: ["b5_n2"], items: [L10n.t("たいていリラックスしている", "I am relaxed most of the time")]),
-                  title: L10n.t("あなたに近いのは?", "How much does this fit you?"),
-                  subtitle: L10n.t("あなたに合う話し方をつくるために聞くよ。5段階で選んでね", "So I can talk the way that fits you. Pick 1 to 5"),
-                  mascot: "happy", source: "Twin-2K-500 Big Five / Mini-IPIP"),
-            .init(kind: .scale(keys: ["b5_o1"], items: [L10n.t("想像力が豊かだ", "I have a vivid imagination")]),
-                  title: L10n.t("あなたに近いのは?", "How much does this fit you?"),
-                  subtitle: L10n.t("あなたに合う話し方をつくるために聞くよ。5段階で選んでね", "So I can talk the way that fits you. Pick 1 to 5"),
-                  mascot: "happy", source: "Twin-2K-500 Big Five / Mini-IPIP"),
-            .init(kind: .scale(keys: ["b5_o2"], items: [L10n.t("抽象的な話は理解しにくい", "I have difficulty understanding abstract ideas")]),
-                  title: L10n.t("あなたに近いのは?", "How much does this fit you?"),
-                  subtitle: L10n.t("あなたに合う話し方をつくるために聞くよ。5段階で選んでね", "So I can talk the way that fits you. Pick 1 to 5"),
-                  mascot: "happy", source: "Twin-2K-500 Big Five / Mini-IPIP"),
+            // ツイン用の質問(自然な場面形式)。測る特性は従来と同じ。
+            // Big Five は Mini-IPIP 型(IPIPはパブリックドメイン)の各特性2項目(正方向 x1 / 逆転 x2)。
+            // 1つの選択肢が両方の値を入れる: 高い→(5,1) / やや高い→(4,2) / やや低い→(2,4) / 低い→(1,5)。
+            // リスク/損失は Twin-2K-500(CC BY 4.0)の項目と同じ金額・同じ選択の意味で、言い回しだけ変えている。
+            trait("e", ja: "休みの日は、どうすごすのが好き?",
+                  en: "How do you like to spend a free day?",
+                  opts: [("友だちと大勢でわいわい", "Out with a big group of friends"),
+                         ("気の合う数人でゆっくり", "Relaxing with a few close friends"),
+                         ("家で静かに、ときどき人と", "Quiet at home, some company now and then"),
+                         ("ひとりの時間がいちばん", "Time alone is best")]),
+            trait("a", ja: "友だちが落ち込んで連絡してきたら?", en: "A friend reaches out feeling down. You...",
+                  opts: [("すぐ会って、とことん聞く", "Meet up and listen for as long as it takes"),
+                         ("時間を作って話を聞く", "Make time to listen"),
+                         ("励ましのメッセージを送る", "Send an encouraging message"),
+                         ("そっとしておく", "Give them space")]),
+            trait("c", ja: "やることがあるとき、どうする?", en: "When you have something to do, you...",
+                  opts: [("すぐ片づける", "Do it right away"),
+                         ("段取りを決めてから", "Plan first, then do it"),
+                         ("気分が乗ったら", "Wait until I feel like it"),
+                         ("ギリギリまで後回し", "Put it off until the last minute")]),
+            trait("n", ja: "予定が急に変わったら?", en: "Your plans suddenly change. You...",
+                  opts: [("ずっと気になる", "Keep thinking about it"),
+                         ("少しモヤモヤする", "Feel a bit uneasy"),
+                         ("わりと切り替えられる", "Switch gears fairly easily"),
+                         ("まったく気にしない", "Don't mind at all")]),
+            trait("o", ja: "新しいことや、むずかしい話は?", en: "New things and big abstract ideas?",
+                  opts: [("大好き、もっと知りたい", "Love them, I want to know more"),
+                         ("面白そうなら試す", "I try them if they look fun"),
+                         ("実用的な話のほうがいい", "I prefer practical things"),
+                         ("慣れたやり方がいちばん", "Familiar ways are best")]),
             .init(kind: .choice(key: "risk", multi: false, optional: false, options: [
-                      .init(id: "sure", title: L10n.t("確実に5,000円", "Sure 5,000 yen")),
-                      .init(id: "mid", title: L10n.t("どちらでもいい", "Either is fine")),
-                      .init(id: "gamble", title: L10n.t("コイン投げで1万円か0円", "Coin flip: 10,000 or 0"))]),
-                  title: L10n.t("どっちを選ぶ?", "Which would you take?"),
-                  subtitle: L10n.t("あなたの選び方のクセを知るために", "To learn how you decide"), mascot: "happy", source: "Twin-2K-500 risk aversion (Dean & Ortoleva)"),
+                      .init(id: "sure", title: L10n.t("確実に5,000円分の商品券", "A sure 5,000 yen voucher")),
+                      .init(id: "mid", title: L10n.t("どっちでもいいかな", "Either is fine")),
+                      .init(id: "gamble", title: L10n.t("くじで1万円分(はずれは0円)", "A lottery: 10,000 yen or nothing"))]),
+                  title: L10n.t("商店街の福引!\nどっちにする?", "Neighborhood raffle!\nWhich would you take?"),
+                  subtitle: L10n.t("あなたの選び方を知るために", "To learn how you decide"), mascot: "excited", source: "Twin-2K-500 risk aversion (Dean & Ortoleva), reworded"),
             .init(kind: .choice(key: "loss", multi: false, optional: false, options: [
-                      .init(id: "no", title: L10n.t("やらない", "No")),
+                      .init(id: "no", title: L10n.t("のらない", "No")),
                       .init(id: "maybe", title: L10n.t("迷う", "Unsure")),
-                      .init(id: "yes", title: L10n.t("やる", "Yes"))]),
-                  title: L10n.t("コイン投げで、表なら+1万円、裏なら-5,000円。やる?", "Coin flip: heads +10,000 yen, tails -5,000 yen. Play?"),
-                  subtitle: L10n.t("あなたの選び方のクセを知るために", "To learn how you decide"), mascot: "happy", source: "Twin-2K-500 loss aversion (Dean & Ortoleva)"),
+                      .init(id: "yes", title: L10n.t("のる", "Yes"))]),
+                  title: L10n.t("友だちが「コイン勝負しよう」。\n勝てば+1万円、負ければ-5,000円。のる?", "A friend says \"coin flip?\"\nHeads +10,000 yen, tails -5,000 yen. In?"),
+                  subtitle: L10n.t("あなたの選び方を知るために", "To learn how you decide"), mascot: "excited", source: "Twin-2K-500 loss aversion (Dean & Ortoleva), reworded"),
             .init(kind: .input(key: "goal",
                                placeholder: L10n.t("たとえば: 朝、ちゃんと起きたい", "e.g. wake up on time"),
                                optional: true),

@@ -43,65 +43,45 @@ appId: ai.anicca.app.ios
 - takeScreenshot: 10-mood-reason
 - tapOn: { id: "v13-choice-sle" }
 - tapOn: { id: "v13-s08-continue" }
-- extendedWaitUntil: { visible: { id: "v13-scale-b5_e1-3" }, timeout: 15000 }
-- takeScreenshot: 10-twin-bigfive-e1
-- tapOn: { id: "v13-scale-b5_e1-3" }
+- extendedWaitUntil: { visible: { id: "v13-scn-scn_e-e1" }, timeout: 15000 }
+- takeScreenshot: 10-scenario-e
+- tapOn: { id: "v13-scn-scn_e-e1" }
 - tapOn: { id: "v13-s09-continue" }
-- extendedWaitUntil: { visible: { id: "v13-scale-b5_e2-3" }, timeout: 15000 }
-- takeScreenshot: 11-twin-bigfive-e2
-- tapOn: { id: "v13-scale-b5_e2-3" }
+- extendedWaitUntil: { visible: { id: "v13-scn-scn_a-a1" }, timeout: 15000 }
+- takeScreenshot: 11-scenario-a
+- tapOn: { id: "v13-scn-scn_a-a1" }
 - tapOn: { id: "v13-s10-continue" }
-- extendedWaitUntil: { visible: { id: "v13-scale-b5_a1-3" }, timeout: 15000 }
-- takeScreenshot: 12-twin-bigfive-a1
-- tapOn: { id: "v13-scale-b5_a1-3" }
+- extendedWaitUntil: { visible: { id: "v13-scn-scn_c-c1" }, timeout: 15000 }
+- takeScreenshot: 12-scenario-c
+- tapOn: { id: "v13-scn-scn_c-c1" }
 - tapOn: { id: "v13-s11-continue" }
-- extendedWaitUntil: { visible: { id: "v13-scale-b5_a2-3" }, timeout: 15000 }
-- takeScreenshot: 13-twin-bigfive-a2
-- tapOn: { id: "v13-scale-b5_a2-3" }
+- extendedWaitUntil: { visible: { id: "v13-scn-scn_n-n1" }, timeout: 15000 }
+- takeScreenshot: 13-scenario-n
+- tapOn: { id: "v13-scn-scn_n-n1" }
 - tapOn: { id: "v13-s12-continue" }
-- extendedWaitUntil: { visible: { id: "v13-scale-b5_c1-3" }, timeout: 15000 }
-- takeScreenshot: 14-twin-bigfive-c1
-- tapOn: { id: "v13-scale-b5_c1-3" }
+- extendedWaitUntil: { visible: { id: "v13-scn-scn_o-o1" }, timeout: 15000 }
+- takeScreenshot: 14-scenario-o
+- tapOn: { id: "v13-scn-scn_o-o1" }
 - tapOn: { id: "v13-s13-continue" }
-- extendedWaitUntil: { visible: { id: "v13-scale-b5_c2-3" }, timeout: 15000 }
-- takeScreenshot: 15-twin-bigfive-c2
-- tapOn: { id: "v13-scale-b5_c2-3" }
-- tapOn: { id: "v13-s14-continue" }
-- extendedWaitUntil: { visible: { id: "v13-scale-b5_n1-3" }, timeout: 15000 }
-- takeScreenshot: 16-twin-bigfive-n1
-- tapOn: { id: "v13-scale-b5_n1-3" }
-- tapOn: { id: "v13-s15-continue" }
-- extendedWaitUntil: { visible: { id: "v13-scale-b5_n2-3" }, timeout: 15000 }
-- takeScreenshot: 17-twin-bigfive-n2
-- tapOn: { id: "v13-scale-b5_n2-3" }
-- tapOn: { id: "v13-s16-continue" }
-- extendedWaitUntil: { visible: { id: "v13-scale-b5_o1-3" }, timeout: 15000 }
-- takeScreenshot: 18-twin-bigfive-o1
-- tapOn: { id: "v13-scale-b5_o1-3" }
-- tapOn: { id: "v13-s17-continue" }
-- extendedWaitUntil: { visible: { id: "v13-scale-b5_o2-3" }, timeout: 15000 }
-- takeScreenshot: 19-twin-bigfive-o2
-- tapOn: { id: "v13-scale-b5_o2-3" }
-- tapOn: { id: "v13-s18-continue" }
 - extendedWaitUntil: { visible: { id: "v13-choice-sure" }, timeout: 15000 }
 - takeScreenshot: 20-twin-risk
 - tapOn: { id: "v13-choice-mid" }
-- tapOn: { id: "v13-s19-continue" }
+- tapOn: { id: "v13-s14-continue" }
 - extendedWaitUntil: { visible: { id: "v13-choice-maybe" }, timeout: 15000 }
 - takeScreenshot: 21-twin-loss
 - tapOn: { id: "v13-choice-maybe" }
-- tapOn: { id: "v13-s20-continue" }
-- extendedWaitUntil: { visible: { id: "v13-s21-input" }, timeout: 15000 }
-- tapOn: { id: "v13-s21-input" }
+- tapOn: { id: "v13-s15-continue" }
+- extendedWaitUntil: { visible: { id: "v13-s16-input" }, timeout: 15000 }
+- tapOn: { id: "v13-s16-input" }
 - inputText: "朝ちゃんと起きたい"
 - takeScreenshot: 11-goal
-- tapOn: { id: "v13-s21-continue" }
-- extendedWaitUntil: { visible: { id: "v13-s22-continue" }, timeout: 15000 }
+- tapOn: { id: "v13-s16-continue" }
+- extendedWaitUntil: { visible: { id: "v13-s17-continue" }, timeout: 15000 }
 - takeScreenshot: 12-notification
-- tapOn: { id: "v13-s22-continue" }
+- tapOn: { id: "v13-s17-continue" }
 - tapOn: { text: "許可", optional: true }
 - tapOn: { text: "Allow", optional: true }
-- tapOn: { id: "v13-s22-skip", optional: true }
+- tapOn: { id: "v13-s17-skip", optional: true }
 - extendedWaitUntil: { visible: { id: "v13-paywall-real" }, timeout: 30000 }
 - takeScreenshot: 13-paywall-real
 - tapOn: { point: "91%,9%" }
