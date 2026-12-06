@@ -78,6 +78,10 @@ appId: ai.anicca.app.ios
 - takeScreenshot: 13-paywall-real
 - tapOn: { point: "91%,9%" }
 - takeScreenshot: 14-after-paywall-close
+# v13 audit fix: AI送信の同意が最初のチャット前に入る(未同意ならチャットは開かない)
+- extendedWaitUntil: { visible: { id: "v13-consent" }, timeout: 15000 }
+- takeScreenshot: 15a-consent
+- tapOn: { id: "v13-consent-agree" }
 - extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 15000 }
 - takeScreenshot: 15-chat-landing
 - tapOn: { id: "v13-chat-input" }
