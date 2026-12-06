@@ -77,20 +77,27 @@ enum OnboardingConfig {
                   title: L10n.t("あなたの名前は?", "What is your name?"),
                   subtitle: L10n.t("アニッチャがこう呼びます", "Anicca will call you this"),
                   mascot: "happy", source: "Finch s11 (Revyl Atlas)"),
+            .init(kind: .choice(key: "daily", multi: false, optional: false, options: [
+                      .init(id: "5", title: L10n.t("1日5分 · カジュアル", "5 min / day · Casual")),
+                      .init(id: "10", title: L10n.t("1日10分 · レギュラー", "10 min / day · Regular")),
+                      .init(id: "15", title: L10n.t("1日15分 · シリアス", "15 min / day · Serious")),
+                      .init(id: "20", title: L10n.t("1日20分 · インテンス", "20 min / day · Intense"))]),
+                  title: L10n.t("1日の目標は?", "What is your daily goal?"),
+                  subtitle: "", mascot: "happy", source: "Duolingo q7 (screenrove)"),
         ]
 
         // 年齢(Issue未決: includeUnder18Option)
         var ageOptions: [ChoiceOption] = []
         if includeUnder18Option { ageOptions.append(.init(id: "u18", title: L10n.t("18歳未満", "Under 18"))) }
         ageOptions += ["18-24", "25-34", "35-44", "45-54", "55+"].map { .init(id: $0, title: $0) }
-        list.append(.init(kind: .choice(key: "age", multi: false, optional: true, options: ageOptions),
+        list.append(.init(kind: .choice(key: "age", multi: false, optional: false, options: ageOptions),
                           title: L10n.t("何歳ですか?", "How old are you?"),
                           subtitle: L10n.t("あなたに合わせるために使います", "This helps us personalize"),
                           mascot: "happy", source: "Finch s18"))
 
         // 性別(Issue未決: includeGenderQuestion)
         if includeGenderQuestion {
-            list.append(.init(kind: .choice(key: "gender", multi: false, optional: true, options: [
+            list.append(.init(kind: .choice(key: "gender", multi: false, optional: false, options: [
                                   .init(id: "m", title: L10n.t("男性", "Male")),
                                   .init(id: "f", title: L10n.t("女性", "Female")),
                                   .init(id: "nb", title: L10n.t("ノンバイナリー", "Non-binary")),
