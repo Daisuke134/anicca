@@ -215,8 +215,8 @@ struct ChatView: View {
                     HStack(spacing: 8) {
                         ForEach(quickReplies, id: \.self) { q in
                             Button { draft = q; send() } label: {
-                                Text(q).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.blue)
-                                    .padding(.horizontal, 14).padding(.vertical, 8)
+                                Text(q).font(.footnote.weight(.semibold)).foregroundStyle(Theme.blue)
+                                    .padding(.horizontal, 12).padding(.vertical, 7)
                                     .background(Theme.blueSoft)
                                     .clipShape(Capsule())
                                     .overlay(Capsule().stroke(Theme.blueEdge, lineWidth: 2))
@@ -232,6 +232,12 @@ struct ChatView: View {
                     .focused($focused)
                     .submitLabel(.send)
                     .onSubmit { send() }
+                    .onChange(of: draft) { v in   // 複数行入力では改行キーが改行になるため、改行が入ったら送信する
+                        if v.contains("\n") {
+                            draft = v.replacingOccurrences(of: "\n", with: "")
+                            send()
+                        }
+                    }
                     .padding(.horizontal, 16).padding(.vertical, 12)
                     .background(Theme.card)
                     .clipShape(RoundedRectangle(cornerRadius: 22))
