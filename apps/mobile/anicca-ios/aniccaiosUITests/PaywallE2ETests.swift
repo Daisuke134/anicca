@@ -3,7 +3,7 @@
 // `--screenshot-paywall` で paywall 直行 → スクショ → 購入 → 解錠検証。
 // Test action の StoreKitConfigurationFileReference (Anicca.storekit) により simulator でサインイン不要。
 
-import StoreKit
+import StoreKitTest
 import XCTest
 
 final class PaywallE2ETests: XCTestCase {
