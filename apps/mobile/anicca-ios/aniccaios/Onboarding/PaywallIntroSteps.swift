@@ -81,9 +81,9 @@ struct PaywallEntryStepView: View {
                     .background(RoundedRectangle(cornerRadius: 14).fill(.white))
                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.edge, lineWidth: 2))
             }.padding(.horizontal, 24)
-            option(.premium, title: "Premium", sub: L10n.t("ツインが学び続ける・チャット無制限", "A twin that keeps learning, unlimited chat"),
+            option(.premium, title: "Premium", sub: L10n.t("アニッチャと、1日5通を超えて話せる", "Keep talking with Anicca beyond 5 messages a day"),
                    badge: L10n.t("おすすめ", "BEST VALUE"), id: "paywall-entry-premium")
-            option(.free, title: L10n.t("無料で使う", "Use for free"), sub: L10n.t("1日5通のチャット・今日のゴール", "5 messages a day, your daily goal"),
+            option(.free, title: L10n.t("無料で使う", "Use for free"), sub: L10n.t("短い質問・1日5通のチャット・小さな毎日のゴール", "Short questions, 5 messages a day, small daily goals"),
                    badge: nil, id: "paywall-entry-free")
             Spacer()
             Button {
@@ -121,15 +121,14 @@ struct PaywallEntryStepView: View {
 struct PaywallCompareStepView: View {
     let next: () -> Void
     private let rows: [(String, String, String)] = [
-        (L10n.t("チャット", "Chat"), L10n.t("5通/日", "5/day"), "✓"),
-        (L10n.t("ツインの学習", "Twin keeps learning"), "–", "✓"),
-        (L10n.t("朝夕の声かけ", "Daily check-ins"), "–", "✓"),
-        (L10n.t("今日のゴール", "Daily goal"), "✓", "✓"),
+        (L10n.t("アニッチャとのチャット", "Chat with Anicca"), L10n.t("5通/日", "5/day"), L10n.t("無制限", "Unlimited")),
+        (L10n.t("短い質問", "Short questions"), "✓", "✓"),
+        (L10n.t("小さな毎日のゴール", "Small daily goals"), "✓", "✓"),
     ]
 
     var body: some View {
         IntroScaffold(mascot: "excited",
-                      title: L10n.t("Premiumで、ツインは\nあなたを覚えて育ちます", "With Premium, your twin\nremembers you and grows"),
+                      title: L10n.t("Premiumで、アニッチャと\nもっと話せます", "With Premium, keep talking\nwith Anicca"),
                       cta: L10n.t("続ける", "Continue"), ctaID: "paywall-compare-continue", action: next) {
             VStack(spacing: 0) {
                 HStack {
@@ -142,7 +141,7 @@ struct PaywallCompareStepView: View {
                         Text(r.0).font(.system(size: 14)).foregroundStyle(Theme.ink)
                         Spacer()
                         Text(r.1).font(.system(size: 14)).foregroundStyle(Theme.grey).frame(width: 70)
-                        Text(r.2).font(.system(size: 18, weight: .bold)).foregroundStyle(Theme.green).frame(width: 86)
+                        Text(r.2).font(.system(size: r.2 == "✓" ? 18 : 13, weight: .bold)).foregroundStyle(Theme.green).frame(width: 86).minimumScaleFactor(0.7).lineLimit(1)
                     }.padding(.vertical, 14)
                 }
             }.padding(.horizontal, 24)
