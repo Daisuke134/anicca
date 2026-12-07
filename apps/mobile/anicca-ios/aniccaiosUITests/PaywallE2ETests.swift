@@ -143,7 +143,8 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
         app.launchArguments = ["-resetOnLaunch", "--screenshot-paywall", "-screenshot-paywall", "UITESTING", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
         openPaywall(app)
-        let close = app.buttons["paywall-close-button"]
+        try Self.writeScreen(app, name: "load-failed-screen")
+        let close = app.descendants(matching: .any)["paywall-close-button"]
         XCTAssertTrue(close.waitForExistence(timeout: 20), "close button missing while plans load. \(Self.snapshot(app))")
         XCTAssertTrue(app.buttons["paywall-load-retry"].waitForExistence(timeout: 12), "retry never appeared. \(Self.snapshot(app))")
         XCTAssertTrue(app.staticTexts["paywall-load-failed"].exists)
@@ -155,7 +156,11 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
     /// walk the same v13 questions the live capture uses.
     @MainActor
     private func openPaywall(_ app: XCUIApplication) {
-        if app.buttons["paywall-close-button"].waitForExistence(timeout: 8) { return }
+        let close = app.descendants(matching: .any)["paywall-close-button"]
+        if close.waitForExistence(timeout: 20) { return }
+        let onPaywallStep = app.descendants(matching: .any)["v13-root-step-16"].exists
+            || app.descendants(matching: .any)["v13-paywall-real"].exists
+        if onPaywallStep { return }
         func tap(_ id: String) {
             let button = app.buttons[id]
             XCTAssertTrue(button.waitForExistence(timeout: 20), "missing \(id). \(Self.snapshot(app))")
@@ -198,10 +203,22 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
         XCTAssertTrue(app.buttons["paywall-close-button"].waitForExistence(timeout: 20), "paywall did not open. \(Self.snapshot(app))")
     }
 
+    @MainActor
+    private static func writeScreen(_ app: XCUIApplication, name: String) throws {
+        let shot = XCUIScreen.main.screenshot()
+        let dir = URL(fileURLWithPath: ProcessInfo.processInfo.environment["PAYWALL_PROOF_DIR"] ?? "/tmp/anicca-paywall-proof", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try shot.pngRepresentation.write(to: dir.appendingPathComponent("\(name).png"))
+    }
+
     private static func snapshot(_ app: XCUIApplication) -> String {
-        app.descendants(matching: .any).allElementsBoundByIndex.prefix(24).map { element in
-            element.identifier.isEmpty ? element.label : element.identifier
-        }.joined(separator: " | ")
+        let named = app.descendants(matching: .any).allElementsBoundByIndex.compactMap { element -> String? in
+            let identifier = element.identifier
+            if !identifier.isEmpty { return identifier }
+            let label = element.label
+            return label.isEmpty ? nil : label
+        }
+        return named.prefix(40).joined(separator: " | ")
     }
 
     @MainActor
@@ -210,6 +227,7 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
         app.launchArguments = ["-resetOnLaunch", "--screenshot-paywall", "-screenshot-paywall", "-AppleLanguages", "(\(lang))", "-AppleLocale", locale]
         app.launch()
         openPaywall(app)
+        try Self.writeScreen(app, name: "\(name)-arrived")
 
         let annual = app.buttons["paywall-plan-annual"]
         let annualShown = annual.waitForExistence(timeout: 120)
