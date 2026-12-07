@@ -88,4 +88,31 @@ struct ChatClient {
         }
         return false
     }
+
+    /// 実験機能「Society view」: 12人のシミュレーション上の人たちが下書きにどう反応するか。未検証。失敗は nil。
+    func society(message: String) async -> [SocietyPerson]? {
+        for attempt in 0..<2 {
+            guard let t = await token(refresh: attempt == 1) else { return nil }
+            var req = URLRequest(url: baseURL.appendingPathComponent("manager/society"))
+            req.httpMethod = "POST"
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            req.setValue("Bearer " + t, forHTTPHeaderField: "Authorization")
+            req.timeoutInterval = 45
+            req.httpBody = try? JSONSerialization.data(withJSONObject: ["message": String(message.prefix(500)), "context": ["lang": L10n.lang]])
+            guard let (data, resp) = try? await session.data(for: req),
+                  let code = (resp as? HTTPURLResponse)?.statusCode else { if attempt == 0 { continue }; return nil }
+            if (code == 401 || code >= 500) && attempt == 0 { continue }
+            guard code == 200,
+                  let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let arr = obj["people"] as? [[String: Any]], arr.count == 12 else { return nil }
+            let people = arr.compactMap { d -> SocietyPerson? in
+                guard let w = d["who"] as? String, let s = d["says"] as? String, !s.isEmpty else { return nil }
+                return SocietyPerson(who: w, says: s)
+            }
+            return people.count == 12 ? people : nil
+        }
+        return nil
+    }
 }
+
+struct SocietyPerson: Identifiable { let id = UUID(); let who: String; let says: String }

@@ -8,6 +8,7 @@ struct V13MenuSheet: View {
     let streak: Int
     let onOpenPro: () -> Void
     @State private var goalDraft = ""
+    @State private var showSociety = false
 
     private var version: String {
         let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "-"
@@ -39,6 +40,12 @@ struct V13MenuSheet: View {
                     }
                     .accessibilityIdentifier("v13-menu-reminders")
                     Button {
+                        showSociety = true
+                    } label: {
+                        Label(L10n.t("Society view(実験中)", "Society view (experimental)"), systemImage: "person.3")
+                    }
+                    .accessibilityIdentifier("v13-menu-society")
+                    Button {
                         dismiss(); onOpenPro()
                     } label: {
                         Label("Anicca Pro", systemImage: "sparkles")
@@ -62,6 +69,7 @@ struct V13MenuSheet: View {
                 }
             }
             .navigationTitle(L10n.t("メニュー", "Menu"))
+            .sheet(isPresented: $showSociety) { SocietyView() }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L10n.t("閉じる", "Done")) { saveGoal(); dismiss() } } }
             .onAppear { goalDraft = state.goal }
