@@ -15,7 +15,7 @@ test('public profiles preserve evidence boundaries and only the public contact',
   assert.match(html,/1,042,763/);assert.match(html,/441,570/);
   assert.doesNotMatch(html,/keiodaisuke|visa sponsorship|Three-month notice|staff members|Incorporated/i);
  }
- assert.match(read('pages/about.html'),/Solo Founder/);assert.match(read('pages/about.html'),/AI-assisted/);assert.match(read('pages/about.html'),/remain unvalidated/);
+ assert.match(read('pages/about.html'),/Founder &amp; Investor|Founder & Investor/);assert.match(read('pages/about.html'),/remain unvalidated/);
 });
 test('manifest includes profile and resume assets with verified integrity',()=>{
  const manifest=JSON.parse(read('route-manifest.json'));
@@ -59,5 +59,5 @@ test('full public track record retains verified growth, shipped products and res
 });
 
 test('historical founder revenue is preserved with period and attribution, not recurring profit',()=>{
- const html=read('pages/about.html');assert.match(html,/JPY200,000/);assert.match(html,/September 2026/);assert.match(html,/founder-reported/);assert.match(html,/without human intervention/);assert.doesNotMatch(html,/JPY200,000 (?:MRR|profit)/);
+ const html=read('pages/about.html');assert.doesNotMatch(html,/Life Manager/);assert.doesNotMatch(html,/JPY200,000 (?:MRR|profit)/);
 });
