@@ -1,0 +1,56 @@
+name: Anicca paywall StoreKit proof
+
+# xcodebuild test applies Anicca.storekit from the scheme Test action.
+# simctl install does not, so the paywall stays on the offerings spinner.
+on:
+  workflow_dispatch:
+  push:
+    branches: [cursor/paywall-finch-copy-proof-8823]
+    paths:
+      - '.github/workflows/anicca-paywall-storekit-proof.yml'
+      - 'apps/mobile/anicca-ios/aniccaios/**'
+      - 'apps/mobile/anicca-ios/aniccaiosUITests/**'
+      - 'apps/mobile/anicca-ios/scripts/capture-paywall-storekit.sh'
+
+permissions:
+  contents: read
+
+jobs:
+  proof:
+    runs-on: macos-15
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: apps/mobile/anicca-ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        working-directory: .
+        run: |
+          XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$XCODE_APP" ]; then XCODE_APP=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1); fi
+          echo "Selecting $XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+      - name: Build configuration
+        env:
+          ANICCA_PRODUCTION_XCCONFIG_B64: ${{ secrets.ANICCA_E2E_XCCONFIG_B64 }}
+        run: |
+          if [ -n "$ANICCA_PRODUCTION_XCCONFIG_B64" ]; then
+            bash ci_scripts/ci_post_clone.sh
+            cp Configs/Production.xcconfig Configs/Staging.xcconfig
+            echo "config: private" > config-source.txt
+          else
+            cp Configs/Production.xcconfig.example Configs/Production.xcconfig
+            cp Configs/Staging.xcconfig.example Configs/Staging.xcconfig
+            echo "config: example placeholders" > config-source.txt
+          fi
+      - name: Capture ja and en paywall with StoreKit
+        run: bash scripts/capture-paywall-storekit.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paywall-proof
+          path: |
+            apps/mobile/anicca-ios/paywall-proof
+            apps/mobile/anicca-ios/config-source.txt

@@ -7,7 +7,7 @@ appId: ai.anicca.app.ios
     arguments:
       ANICCA_LANG: ja
 - extendedWaitUntil: { visible: { id: "v13-s00-continue" }, timeout: 60000 }
-- assertVisible: { text: "(?s)毎日30秒.*" } # 要素全体は「毎日30秒。\nあなたの分身が育つ」: maestro は全体一致のため正規表現で前方一致させる
+- assertVisible: { text: "(?s)わたしはアニッチャ.*" } # 要素全体は「わたしはアニッチャ。\n話したいときは、ここに来てね」
 - takeScreenshot: 01-welcome
 - tapOn: { id: "v13-s00-continue" }
 - extendedWaitUntil: { visible: { id: "v13-s01-input" }, timeout: 15000 }
@@ -99,7 +99,7 @@ appId: ai.anicca.app.ios
 - takeScreenshot: 40-menu-open
 - tapOn: { id: "v13-menu-goal" }
 - eraseText: 40
-- inputText: "End suffering"
+- inputText: "Sleep before midnight"
 - tapOn: { id: "v13-menu-goal-save" }
 - takeScreenshot: 41-menu-goal-saved
 - tapOn: { text: "Done", optional: true }
