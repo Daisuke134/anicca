@@ -24,7 +24,7 @@ MC = 400
 CLIP = 10.0
 
 
-MIN_MARKET_N = 50          # labeled decisions needed before a language/market prior replaces the global one
+MIN_MARKET_N = 50          # labeled decisions needed before a language/market prior replaces the default
 MARKET_STRENGTH = 8.0
 
 
