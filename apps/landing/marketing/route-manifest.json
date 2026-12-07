@@ -8,31 +8,31 @@
       "source": "pages/en.html",
       "public_route": "/",
       "export_path": "index.html",
-      "sha256": "0927808cf1d8df5ec436eeea96f7366867e1c90aa2bd488eea94d32930d372fb"
+      "sha256": "5ff26828ac2ee270379105395947ba671afeecb2abfa2e1f5b94ce6b73024a03"
     },
     {
       "source": "pages/en.html",
       "public_route": "/en",
       "export_path": "en.html",
-      "sha256": "0927808cf1d8df5ec436eeea96f7366867e1c90aa2bd488eea94d32930d372fb"
+      "sha256": "5ff26828ac2ee270379105395947ba671afeecb2abfa2e1f5b94ce6b73024a03"
     },
     {
       "source": "pages/ja.html",
       "public_route": "/ja",
       "export_path": "ja.html",
-      "sha256": "a7842ec1264145db9304235ad4ae7280a61fe347d2eca77362ef579a6b54a03d"
+      "sha256": "d1ee6660762f83c101495b5ad19720847dcde5b159b04995d76bc328bb448d28"
     },
     {
       "source": "pages/products-en.html",
       "public_route": "/dais",
       "export_path": "dais.html",
-      "sha256": "eea5ad3221ee1f9269e7805e5b087a4a75f94424a717d51b362d427c439729f4"
+      "sha256": "78100f60a1a3a2a132a468db11e7055c0172ab519d0de2464a19c991493cd6b0"
     },
     {
       "source": "pages/products.html",
       "public_route": "/dais/ja",
       "export_path": "dais/ja.html",
-      "sha256": "3aa2baa24556e2b063b6b2eea75b069e25d89eec7d2012f372db06ea6eb30edd"
+      "sha256": "0a7e7e142329c6dac4e33df12964587937c916cb6a9244756b27282761b18880"
     },
     {
       "source": "pages/life-manager-en.html",
@@ -95,19 +95,19 @@
       "source": "pages/about.html",
       "public_route": "/about",
       "export_path": "about.html",
-      "sha256": "1ef1c559427f2faa2e5b7ebf0f0c9e9ecc9f30021b65063c958f8bcf1e1293c2"
+      "sha256": "04d4af1068c7c2aa7049810930d7358b75004e2a94822e7b52c669a452919b86"
     },
     {
       "source": "pages/about-ja.html",
       "public_route": "/about/ja",
       "export_path": "about/ja.html",
-      "sha256": "d00e651e3c4a5b2fdfcd4c9725061313b1f1747c0b8a8b82864a091eb3805ac8"
+      "sha256": "f6144d75d3c1948aeb2c9fbe03c732945eb6b42e7b67be10fe0be207a33e1e6b"
     },
     {
       "source": "assets/public-resume.pdf",
       "public_route": "/cv.pdf",
       "export_path": "cv.pdf",
-      "sha256": "c1cbed6f8276c4a92222a36e00012de946cfb6c99851c3075262eff937f503c6"
+      "sha256": "d550912d4416133b96d6c57ef40fa3298b1d0a0402bb8dea2e8ee89a4a34d146"
     }
   ]
 }
