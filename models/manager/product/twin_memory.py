@@ -145,6 +145,11 @@ class TwinMemory:
         else:
             self.m.add(user_message[:500], user_id=subject, infer=False, metadata={'kind': 'user_said'})
 
+    def remember_outcome(self, subject, kind, time_band, event):
+        """Outcome-based twin update from behavior, never from nudge or chat text. Consented callers only."""
+        text = f'Reacted ({event}) to a {kind} nudge in the {time_band}.'
+        self.m.add(text, user_id=subject, infer=False, metadata={'kind': 'nudge_outcome'})
+
     def stats(self, subject):
         items = self._all(subject)
         return {'memories': len(items),

@@ -211,7 +211,17 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
         try:
             body = await request.json()
             observed_at = _observed_at(body)
-            return store.observe(owner, body['delivery_id'], body['event'], observed_at)
+            result = store.observe(owner, body['delivery_id'], body['event'], observed_at)
+            # Outcome-based twin update: only with the user's twin-learning consent, positive events only.
+            if twin is not None and body.get('twin_learning_consent') is True and body['event'] in ('responded', 'notification_opened', 'saved', 'shared'):
+                try:
+                    from starlette.concurrency import run_in_threadpool as _rt3
+                    info = store.case_summary(owner, body['delivery_id'])
+                    if info and info['kind'] and info['time_band']:
+                        await _rt3(twin.remember_outcome, owner, info['kind'], info['time_band'], body['event'])
+                except Exception:
+                    pass  # never blocks the observation
+            return result
         except (ValueError, KeyError, TypeError):
             raise HTTPException(422, 'invalid observation')
         except LookupError:

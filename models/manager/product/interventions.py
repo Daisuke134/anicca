@@ -379,6 +379,15 @@ class InterventionStore:
                 db.execute('UPDATE cases SET body=? WHERE subject=? AND id=?', (json.dumps(case), subject, decision_id))
             return {'delivery_id': decision_id, 'accepted': True}
 
+    def case_summary(self, subject, decision_id):
+        """Kind and time band of a decision, never its text."""
+        with self.connect() as db:
+            row = db.execute('SELECT body FROM cases WHERE subject=? AND id=?', (subject, decision_id)).fetchone()
+        if not row:
+            return None
+        d = json.loads(row[0])
+        return {'kind': (d.get('chosen') or {}).get('kind'), 'time_band': (d.get('context') or {}).get('time_band')}
+
     def delete(self, subject):
         with self.connect() as db:
             db.execute('INSERT OR IGNORE INTO deleted VALUES (?)', (subject,))
