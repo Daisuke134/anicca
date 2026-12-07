@@ -23,6 +23,25 @@ final class PushTokenService {
         defaults.set(false, forKey: registeredKey)
     }
 
+    /// Stamps authenticated foreground activity so the backend stops sending
+    /// affirmation nudges to a profile that has not opened the app in 7 days
+    /// (ported from anicca-products #1004). No-op for a signed-out user.
+    func recordAppOpen() async {
+        var request = URLRequest(url: AppConfig.pushAppOpenURL)
+        request.httpMethod = "POST"
+        let network = NetworkSessionManager.shared
+        do {
+            try await network.setAuthHeaders(for: &request)
+            guard request.value(forHTTPHeaderField: "Authorization") != nil else { return }
+            let (_, response) = try await network.session.data(for: request)
+            if (response as? HTTPURLResponse)?.statusCode != 204 {
+                logger.debug("Foreground activity was not recorded")
+            }
+        } catch {
+            logger.debug("Foreground activity request unavailable")
+        }
+    }
+
     func register(deviceToken: Data) async {
         let hex = deviceToken.map { String(format: "%02x", $0) }.joined()
         guard hex.count == 64 else {
