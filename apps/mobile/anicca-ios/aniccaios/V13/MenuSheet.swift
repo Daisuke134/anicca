@@ -30,7 +30,7 @@ struct V13MenuSheet: View {
                     HStack {
                         Label(L10n.t("連続日数", "Streak"), systemImage: "flame.fill").foregroundStyle(Theme.accent)
                         Spacer()
-                        Text(L10n.t("\(streak)日", "\(streak) days")).foregroundStyle(Theme.grey)
+                        Text(L10n.t("\(streak)日", streak == 1 ? "1 day" : "\(streak) days")).foregroundStyle(Theme.grey)
                     }
                     Button {
                         if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
