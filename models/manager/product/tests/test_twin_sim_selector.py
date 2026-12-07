@@ -77,3 +77,30 @@ def test_only_twin_answers_sent(tmp_path):
     make(tmp_path).decide('u', str(uuid.uuid4()), CTX)
     sent = json.dumps(Stub.seen[0])
     assert 'gentle' in sent and 'desired_state' not in sent.split('Candidates')[0].split('Twin answers')[1][:0]
+
+
+def test_society_gate_drops_lowest_and_records(tmp_path):
+    from models.manager.product.interventions import SocietyGate
+    # Stub answers both calls with one body that serves as twin scores and gate rows.
+    Stub.status = 200
+    Stub.reply = json.dumps({'a': [9] * 12, 'b': [1] * 12})
+    server = HTTPServer(('127.0.0.1', 0), Stub)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f'http://127.0.0.1:{server.server_port}'
+    gate = SocietyGate(url, 'm', api_key='k')
+    out = gate(CTX, CANDS)
+    assert out['dropped'] == ['b'] and out['means']['a'] == 9
+
+
+def test_gate_never_drops_everything_and_fails_open(tmp_path):
+    from models.manager.product.interventions import SocietyGate
+    Stub.status, Stub.reply = 200, json.dumps({'a': [1] * 12, 'b': [1] * 12})
+    server = HTTPServer(('127.0.0.1', 0), Stub)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f'http://127.0.0.1:{server.server_port}'
+    assert SocietyGate(url, 'm', api_key='k')(CTX, CANDS)['dropped'] == []
+    # selector with a gate that gets an unusable reply still selects (fail open)
+    Stub.reply = '{"a": 2, "b": 8}'
+    sel = TwinSimSelector(url, 'm', api_key='k', gate=SocietyGate(url, 'm', api_key='k'))
+    pick = sel(CTX, CANDS)
+    assert pick['choice'] == 'b' and 'error' in pick['society_gate']

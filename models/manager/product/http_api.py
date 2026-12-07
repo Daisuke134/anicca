@@ -361,8 +361,12 @@ def app_from_env():
     # sending; Jev (if any) is the fallback. MANAGER_TWINSIM_ENABLED=0 disables.
     if generator is not None and key and os.environ.get('MANAGER_TWINSIM_ENABLED', '1') != '0':
         from .interventions import TwinSimSelector
+        from .interventions import SocietyGate
+        gate = None
+        if os.environ.get('MANAGER_SOCIETY_GATE_ENABLED', '1') != '0':
+            gate = SocietyGate(base_url, os.environ.get('MANAGER_CHAT_MODEL', model), api_key=key)
         selector = TwinSimSelector(base_url, os.environ.get('MANAGER_CHAT_MODEL', model),
-                                   api_key=key, inner=selector)
+                                   api_key=key, inner=selector, gate=gate)
     # One-to-one chat replies (/manager/chat) reuse the same LLM endpoint and
     # key. MANAGER_CHAT_MODEL overrides the model; defaults to the generator's.
     companion = None
