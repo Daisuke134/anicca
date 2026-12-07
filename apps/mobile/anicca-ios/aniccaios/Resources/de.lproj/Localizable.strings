@@ -1293,11 +1293,11 @@
 // MARK: - Paywall Variant B (1.8.5+ Free Trial)
 "paywall_b_cta_no_trial" = "Jetzt deine Reise beginnen";
 "paywall_b_cta_trial" = "Kostenlos starten";
-"paywall_b_trust_no_trial" = "Jederzeit kündbar · Zufriedenheit garantiert";
+"paywall_b_trust_no_trial" = "Jederzeit in den Einstellungen kündbar.";
 "paywall_b_trust_trial" = "3 Tage kostenlos, dann %@ · Jederzeit kündbar";
 "paywall_no_payment_now_cancel" = "Jetzt keine Zahlung. Jederzeit in den Einstellungen kündbar.";
 "paywall_cancel_anytime_settings" = "Jederzeit in den Einstellungen kündbar.";
-"paywall_trial_timeline_start" = "Kostenlose Testphase beginnt — alles freigeschaltet";
+"paywall_trial_timeline_start" = "Kostenlose Testphase beginnt";
 "paywall_trial_timeline_reminder" = "Wir erinnern dich, bevor deine Testphase endet";
 "paywall_trial_timeline_charge" = "Testphase endet — %@, sofern du nicht vorher kündigst";
 "paywall_trial_timeline_promise" = "Wir informieren dich immer, bevor etwas abgebucht wird.";
@@ -1308,10 +1308,10 @@
 "paywall_b_per_lifetime" = " · einmalig";
 "paywall_b_plan_lifetime" = "Lebenslang";
 "paywall_b_feature_cancel" = "Jederzeit kündbar, ohne Nachfragen";
-"paywall_b_feature_personalized" = "Passt sich deinen Herausforderungen an";
-"paywall_b_feature_nudges" = "Erinnerungen im richtigen Moment";
-"paywall_b_subtitle" = "Tägliche Karten, die dir durch schwere Momente helfen";
-"paywall_b_title" = "Sanfte Worte, wenn du sie am meisten brauchst";
+"paywall_b_feature_personalized" = "Anicca lernt dich aus kurzen Fragen kennen";
+"paywall_b_feature_nudges" = "Kleine Tagesziele";
+"paywall_b_subtitle" = "Kurze Fragen und kleine Tagesziele";
+"paywall_b_title" = "Sprich mit Anicca.\nAnicca lernt dich aus kurzen Fragen kennen";
 "paywall_plan_cta_trial" = "Kostenlos starten";
 "paywall_plan_cta_no_trial" = "Reise beginnen";
 "paywall_plan_trust_trial" = "3 Tage kostenlos, dann %@. Jederzeit kündbar.";
@@ -1387,9 +1387,8 @@
 "growth_notification_settings" = "Mitteilungserlaubnis verwalten";
 
 /* Optional Premium after the free experience. */
-"soft_paywall_free_benefit" = "Kostenlos: Affirmationen lesen, speichern und teilen";
-"soft_paywall_premium_benefit" = "Premium: alle 8 Designs und 4 Erinnerungen täglich";
-
+"soft_paywall_free_benefit" = "Kostenlos: kurze Fragen, mit Anicca sprechen und kleine Tagesziele";
+"soft_paywall_premium_benefit" = "Premium: nach 5 Nachrichten am Tag weiter mit Anicca sprechen";
 // Phase 1 personalization (2026-11-14)
 "growth_goal_focus" = "Fokus";
 "growth_name_title" = "Wie sollen wir dich nennen?";

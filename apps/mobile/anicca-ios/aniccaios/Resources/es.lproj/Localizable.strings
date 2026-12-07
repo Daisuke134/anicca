@@ -1297,10 +1297,10 @@
 "nudge_loneliness_detail_14" = "En vez de hablar, escucha. Eso es conexión. Pregúntale a alguien \"¿cómo te va?\" hoy.";
 
 // MARK: - Paywall
-"paywall_plan_title" = "Tu camino al cambio empieza aquí";
-"paywall_plan_subtitle" = "Comienza tu viaje hacia el cambio";
-"paywall_plan_feature_access" = "Acceso completo a todas las funciones";
-"paywall_plan_feature_nudges" = "Nudges personalizados";
+"paywall_plan_title" = "Habla con Anicca";
+"paywall_plan_subtitle" = "Preguntas cortas, habla con Anicca y metas pequeñas del día.";
+"paywall_plan_feature_access" = "Sigue hablando con Anicca después de 5 mensajes al día";
+"paywall_plan_feature_nudges" = "Metas pequeñas del día";
 "paywall_plan_feature_cancel" = "Cancela cuando quieras";
 "paywall_plan_yearly_badge" = "MEJOR VALOR";
 "paywall_plan_price_yearly" = "%@/año";
@@ -1313,31 +1313,31 @@
 "paywall_plan_trust" = "Sin compromiso. Cancela cuando quieras.";
 "paywall_plan_trust_trial" = "3 días gratis, luego %@. Cancela cuando quieras.";
 "paywall_plan_trial_badge" = "3 DÍAS GRATIS";
-"paywall_plan_review" = "\"Esta app me hizo detenerme y reflexionar.\" — Un usuario real";
+"paywall_plan_review" = "Preguntas cortas, habla con Anicca y metas pequeñas del día.";
 "paywall_plan_maybe_later" = "Quizás después";
 "paywall_plan_restore" = "Restaurar compras";
 "paywall_plan_terms" = "Términos";
 "paywall_plan_privacy" = "Privacidad";
 
 // MARK: - Paywall Variant B (A/B Test)
-"paywall_b_title" = "Palabras amables cuando más las necesitas";
-"paywall_b_subtitle" = "Tarjetas diarias para ayudarte en los momentos difíciles";
-"paywall_b_feature_nudges" = "Recordatorios en el momento justo";
-"paywall_b_feature_ai" = "8 fondos hechos a mano";
-"paywall_b_feature_personalized" = "Se adapta a tus propias dificultades";
-"paywall_b_feature_feedback" = "Sin anuncios. Nunca.";
+"paywall_b_title" = "Habla con Anicca,\nque te conoce con preguntas cortas";
+"paywall_b_subtitle" = "Preguntas cortas y metas pequeñas del día";
+"paywall_b_feature_nudges" = "Metas pequeñas del día";
+"paywall_b_feature_ai" = "Anicca te conoce con preguntas cortas";
+"paywall_b_feature_personalized" = "Anicca te conoce con preguntas cortas";
+"paywall_b_feature_feedback" = "Metas pequeñas para cada día";
 "paywall_b_feature_cancel" = "Cancela cuando quieras, sin preguntas";
 "paywall_b_per_year" = "/año";
 "paywall_b_per_month" = "/mes";
 "paywall_b_daily_price" = "Solo %@ por día";
 "paywall_b_cta_no_trial" = "Comienza tu camino ahora";
 "paywall_b_cta_trial" = "Comenzar gratis";
-"paywall_b_review" = "\"Anicca me ayudó a ser más amable conmigo.\"";
-"paywall_b_trust_no_trial" = "Cancela cuando quieras · Satisfacción garantizada";
+"paywall_b_review" = "Preguntas cortas, habla con Anicca y metas pequeñas del día.";
+"paywall_b_trust_no_trial" = "Cancela cuando quieras en Ajustes.";
 "paywall_b_trust_trial" = "3 días gratis, luego %@ · Cancela cuando quieras";
 "paywall_no_payment_now_cancel" = "Sin pago ahora. Cancela cuando quieras en Ajustes.";
 "paywall_cancel_anytime_settings" = "Cancela cuando quieras en Ajustes.";
-"paywall_trial_timeline_start" = "Comienza la prueba gratuita — todo desbloqueado";
+"paywall_trial_timeline_start" = "Empieza la prueba gratuita";
 "paywall_trial_timeline_reminder" = "Te recordaremos antes de que termine tu prueba";
 "paywall_trial_timeline_charge" = "La prueba termina — %@ si no cancelas antes";
 "paywall_trial_timeline_promise" = "Siempre te avisaremos antes de cobrarte.";
@@ -1348,10 +1348,10 @@
 "paywall_b_per_lifetime" = " · pago único";
 "paywall_b_plan_lifetime" = "De por vida";
 // MARK: - Paywall Primer (1.8.3)
-"paywall_primer_title" = "Tu plan personalizado\nestá listo";
-"paywall_primer_subtitle" = "Comienza tu viaje con palabras creadas para ti.";
-"paywall_primer_feature1" = "Acceso completo a todas las funciones";
-"paywall_primer_feature2" = "Recordatorios personalizados";
+"paywall_primer_title" = "Anicca ya puede hablar";
+"paywall_primer_subtitle" = "Preguntas cortas, habla con Anicca y metas pequeñas del día.";
+"paywall_primer_feature1" = "Anicca te conoce con preguntas cortas";
+"paywall_primer_feature2" = "Habla con Anicca y metas pequeñas del día";
 "paywall_primer_feature3" = "Cancela en cualquier momento";
 
 // MARK: - Onboarding New 3 Screens (1.8.3)
@@ -2671,9 +2671,8 @@
 "growth_notification_settings" = "Gestionar permisos de notificación";
 
 /* Optional Premium after the free experience. */
-"soft_paywall_free_benefit" = "Gratis: leer, guardar y compartir afirmaciones";
-"soft_paywall_premium_benefit" = "Premium: 8 temas y 4 recordatorios diarios";
-
+"soft_paywall_free_benefit" = "Gratis: preguntas cortas, habla con Anicca y metas pequeñas del día";
+"soft_paywall_premium_benefit" = "Premium: sigue hablando con Anicca después de 5 mensajes al día";
 // Phase 1 personalization (2026-11-14)
 "growth_goal_focus" = "Concentración";
 "growth_name_title" = "¿Cómo deberíamos llamarte?";
