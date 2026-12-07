@@ -119,6 +119,7 @@ struct PaywallVariantBView: View {
 
     private var paywallContent: some View {
         VStack(spacing: 12) {
+            Image("v13-happy").resizable().scaledToFit().frame(height: 96).accessibilityHidden(true)
             Text(String(localized: "paywall_b_title"))
                 .font(.system(.title2, design: .serif))
                 .foregroundStyle(AppTheme.Colors.label)

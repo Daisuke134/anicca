@@ -75,6 +75,16 @@ appId: ai.anicca.app.ios
 - takeScreenshot: 27-goal
 - tapOn: { id: "v13-s15-continue" }
 - extendedWaitUntil: { visible: { id: "v13-paywall-real" }, timeout: 30000 }
+- extendedWaitUntil: { visible: { id: "paywall-entry-continue" }, timeout: 15000 }
+- takeScreenshot: 13a-paywall-entry
+- tapOn: { id: "paywall-entry-continue" }
+- extendedWaitUntil: { visible: { id: "paywall-compare-continue" }, timeout: 10000 }
+- takeScreenshot: 13b-paywall-compare
+- tapOn: { id: "paywall-compare-continue" }
+- extendedWaitUntil: { visible: { id: "paywall-reminder-continue" }, timeout: 10000 }
+- takeScreenshot: 13c-paywall-reminder
+- tapOn: { id: "paywall-reminder-continue" }
+- waitForAnimationToEnd
 - takeScreenshot: 13-paywall-real
 - tapOn: { point: "91%,9%" }
 - takeScreenshot: 14-after-paywall-close
