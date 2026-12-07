@@ -24,18 +24,32 @@ MC = 400
 CLIP = 10.0
 
 
-def posterior(kind_stats, kind, m):
+MIN_MARKET_N = 50          # labeled decisions needed before a language/market prior replaces the global one
+MARKET_STRENGTH = 8.0
+
+
+def market_prior(successes, failures):
+    """Beta prior for one language/market from its own pooled outcomes; global default if too few."""
+    n = successes + failures
+    if n < MIN_MARKET_N:
+        return {'a0': A0, 'b0': B0, 'source': 'global_default', 'n': n}
+    p = min(max(successes / n, 0.02), 0.98)
+    return {'a0': MARKET_STRENGTH * p, 'b0': MARKET_STRENGTH * (1 - p), 'source': 'market_fit', 'n': n}
+
+
+def posterior(kind_stats, kind, m, prior=None):
     s, f = kind_stats.get(kind, (0, 0))
-    return A0 + PRIOR_STRENGTH * m + s, B0 + PRIOR_STRENGTH * (1.0 - m) + f
+    a0, b0 = (prior['a0'], prior['b0']) if prior else (A0, B0)
+    return a0 + PRIOR_STRENGTH * m + s, b0 + PRIOR_STRENGTH * (1.0 - m) + f
 
 
-def choose(eligible, twin_scores, kind_stats, recent_kinds, rng=None, explore=EXPLORE, mc=MC):
+def choose(eligible, twin_scores, kind_stats, recent_kinds, rng=None, explore=EXPLORE, mc=MC, prior=None):
     """eligible: list of candidate dicts (id, kind). Returns (choice_id, propensity, details)."""
     rng = rng or random.Random()
     n = len(eligible)
     if n == 0:
         raise ValueError('no eligible candidates')
-    params = {c['id']: posterior(kind_stats, c['kind'], twin_scores[c['id']] / 10.0) for c in eligible}
+    params = {c['id']: posterior(kind_stats, c['kind'], twin_scores[c['id']] / 10.0, prior) for c in eligible}
     penalty = {c['id']: (RECENCY_FACTOR if c['kind'] in recent_kinds else 1.0) for c in eligible}
 
     def draw():
@@ -48,5 +62,5 @@ def choose(eligible, twin_scores, kind_stats, recent_kinds, rng=None, explore=EX
     choice = rng.choice(eligible)['id'] if explored else draw()
     propensity = explore / n + (1.0 - explore) * p_ts[choice]
     return choice, max(propensity, 1e-3), {
-        'explored': explored, 'explore_rate': explore, 'posterior': {i: [round(a, 3), round(b, 3)] for i, (a, b) in params.items()},
+        'prior': (prior or {'source': 'global_default'}).get('source'), 'explored': explored, 'explore_rate': explore, 'posterior': {i: [round(a, 3), round(b, 3)] for i, (a, b) in params.items()},
         'recency_penalized': sorted(i for i, p in penalty.items() if p < 1.0), 'p_thompson': p_ts}

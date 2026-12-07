@@ -323,7 +323,9 @@ class InterventionStore:
                                 sel_ctx = dict(conditioning, twin_memories=mems)
                         if getattr(self.selector, 'uses_bandit', False):
                             try:
-                                sel_ctx = dict(sel_ctx, bandit_state=self.bandit_state(subject))
+                                st = self.bandit_state(subject)
+                                st['market_counts'] = self.market_counts(conditioning.get('language'))
+                                sel_ctx = dict(sel_ctx, bandit_state=st)
                             except Exception:
                                 pass
                         pick = self.selector(sel_ctx, candidates)
@@ -406,6 +408,29 @@ class InterventionStore:
             sf = stats.setdefault(kind, [0, 0])
             sf[0 if label > 0 else 1] += 1
         return {'kind_stats': {k: tuple(v) for k, v in stats.items()}, 'recent_kinds': sorted(recent)}
+
+    def market_counts(self, language, now=None):
+        """Pooled (successes, failures) of labeled decisions in one language, over the window. Aggregate only."""
+        from .export_cases import reaction_label
+        from .bandit import WINDOW_DAYS
+        now = self.clock() if now is None else now
+        s = f = 0
+        with self.connect() as db:
+            rows = db.execute('SELECT body FROM cases').fetchall()
+        for (body,) in rows:
+            d = json.loads(body)
+            if (d.get('context') or {}).get('language') != language or not d.get('send'):
+                continue
+            if now - (d.get('decision_point_at') or 0) > WINDOW_DAYS * 86400:
+                continue
+            label, _ = reaction_label(d, now)
+            if label is None:
+                continue
+            if label > 0:
+                s += 1
+            else:
+                f += 1
+        return s, f
 
     def case_summary(self, subject, decision_id):
         """Kind and time band of a decision, never its text."""
@@ -632,7 +657,8 @@ class TwinSimSelector:
         kw = {} if self.explore is None else {'explore': self.explore}
         choice, propensity, details = bandit.choose(
             eligible, scores, {k: tuple(v) for k, v in (state.get('kind_stats') or {}).items()},
-            set(state.get('recent_kinds') or []), rng=self.rng, **kw)
+            set(state.get('recent_kinds') or []), rng=self.rng,
+            prior=bandit.market_prior(*(state.get('market_counts') or (0, 0))), **kw)
         out.update(choice=choice, probabilities={choice: propensity}, propensity=propensity,
                    bandit=details, context_snapshot=self.snapshot(context, state, details))
         return out

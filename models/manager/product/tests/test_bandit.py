@@ -72,3 +72,25 @@ def test_replay_ips_clips_at_10_and_skips_rows_without_propensity(tmp_path):
     # greedy picks 'a' (w=1/0.5=2 and 1/0.05=20 -> clipped to 10): clip_rate 0.5
     assert r['greedy_twin']['clip_rate'] == 0.5
     assert r['greedy_twin']['ips'] == round((2 + 10) / 2, 4)
+
+
+def test_market_prior_needs_enough_own_data():
+    assert bandit.market_prior(10, 20)['source'] == 'global_default'
+    m = bandit.market_prior(40, 60)
+    assert m['source'] == 'market_fit' and abs(m['a0'] / (m['a0'] + m['b0']) - 0.4) < 1e-9
+    a_glob = bandit.posterior({}, 'action', 0.5)
+    a_mkt = bandit.posterior({}, 'action', 0.5, m)
+    assert a_glob != a_mkt
+
+
+def test_slices_by_language(tmp_path):
+    from models.manager.product.calibration import rows as crows, summarize
+    p = str(tmp_path / 'c.db')
+    ja, en = _case('a', 0.5, 1, {'a': 8, 'b': 2}), _case('a', 0.5, 0, {'a': 8, 'b': 2})
+    ja['context'] = {'language': 'ja'}
+    en['context'] = {'language': 'en'}
+    _db(p, [ja, en])
+    s = summarize(crows(p))
+    assert set(s['by_language']) == {'ja', 'en'} and s['by_language']['ja']['mean_actual'] == 1.0
+    r = report(logged(p))
+    assert set(r['by_language']) == {'ja', 'en'}

@@ -33,7 +33,8 @@ def rows(path, now=None):
             if score is None or label is None or not d.get('send'):
                 continue
             yield {'predicted': float(score) / 10.0, 'actual': label,
-                   'memories': int(sel.get('twin_memory_count') or 0)}
+                   'memories': int(sel.get('twin_memory_count') or 0),
+                   'language': (d.get('context') or {}).get('language') or 'unknown'}
 
 
 def summarize(items):
@@ -53,7 +54,9 @@ def summarize(items):
     return {'overall': block(items),
             'by_predicted_bin': {f'{b*2}-{b*2+2}': block(v) for b, v in sorted(bins.items())},
             'no_memories': block([x for x in items if x['memories'] == 0]),
-            'with_memories': block([x for x in items if x['memories'] > 0])}
+            'with_memories': block([x for x in items if x['memories'] > 0]),
+            'by_language': {lang: block([x for x in items if x['language'] == lang])
+                            for lang in sorted({x['language'] for x in items})}}
 
 
 if __name__ == '__main__':

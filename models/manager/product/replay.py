@@ -34,7 +34,8 @@ def logged(path, now=None):
                 continue
             elig = [c['id'] for c in d['candidates'] if (sel.get('eligibility') or {}).get(c['id'], c['kind'] != 'none')]
             yield {'chosen': d['chosen']['id'], 'b': float(b), 'y': 1.0 if label > 0 else 0.0,
-                   'eligible': elig, 'scores': scores}
+                   'eligible': elig, 'scores': scores,
+                   'language': (d.get('context') or {}).get('language') or 'unknown'}
 
 
 def greedy(row):
@@ -66,7 +67,10 @@ def ips(rows, policy, clip=CLIP):
 def report(rows):
     rows = list(rows)
     return {'logged_policy_mean_y': round(sum(r['y'] for r in rows) / len(rows), 4) if rows else None,
-            'greedy_twin': ips(rows, greedy), 'uniform': ips(rows, uniform)}
+            'greedy_twin': ips(rows, greedy), 'uniform': ips(rows, uniform),
+            'by_language': {lang: {'greedy_twin': ips([r for r in rows if r['language'] == lang], greedy),
+                                   'uniform': ips([r for r in rows if r['language'] == lang], uniform)}
+                            for lang in sorted({r['language'] for r in rows})}}
 
 
 if __name__ == '__main__':
