@@ -284,12 +284,11 @@ final class PaywallPackageSelectionTests {
         precondition(folded == ["weekly", "lifetime"])
         precondition(PaywallPlanDisplay.isVisible(planName: "annual"))
         precondition(PaywallPlanDisplay.isVisible(planName: "monthly"))
-        precondition(PaywallPlanDisplay.isVisible(planName: "weekly"))
-        precondition(PaywallPlanDisplay.isVisible(planName: "lifetime"))
+        precondition(!PaywallPlanDisplay.isVisible(planName: "weekly"))   // 1.12.1: hidden, not folded
+        precondition(!PaywallPlanDisplay.isVisible(planName: "lifetime"))
         precondition(!PaywallPlanDisplay.isVisible(planName: "six-month"))
         precondition(PaywallPlanDisplay.rank(planName: "annual") < PaywallPlanDisplay.rank(planName: "monthly"))
         precondition(PaywallPlanDisplay.rank(planName: "monthly") < PaywallPlanDisplay.rank(planName: "weekly"))
-        precondition(PaywallPlanDisplay.rank(planName: "weekly") < PaywallPlanDisplay.rank(planName: "lifetime"))
     }
 
     func testOrderedPrimaryPlansPutAnnualAboveMonthly() {
@@ -299,7 +298,7 @@ final class PaywallPackageSelectionTests {
         }
         let featured = PaywallPlanPresentation.featured(ordered) { PaywallPlanDisplay.isPrimary(planName: $0) }
         precondition(featured == ["annual", "monthly"])
-        precondition(PaywallPlanPresentation.folded(ordered) { PaywallPlanDisplay.isPrimary(planName: $0) } == ["weekly", "lifetime"])
+        precondition(PaywallPlanPresentation.folded(ordered) { PaywallPlanDisplay.isPrimary(planName: $0) }.isEmpty)   // weekly/lifetime are not shown
     }
 
     func testFoldedPlansKeepOfferingOrderBehindOtherPlans() {

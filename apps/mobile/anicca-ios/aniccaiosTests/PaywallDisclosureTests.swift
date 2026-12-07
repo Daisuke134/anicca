@@ -43,22 +43,20 @@ final class PaywallDisclosureTests: XCTestCase {
         XCTAssertEqual(PaywallVariantBView.planIdentifierName(for: .lifetime), "lifetime")
     }
 
-    // Finch: annual and monthly are on the first screen. Weekly and
-    // lifetime stay in the offering behind Other plans.
-    func testPaywallShowsAnnualAndMonthlyFirst() {
+    // 1.12.1 (owner 2026-12-07): annual and monthly only; weekly and lifetime stay in the
+    // offering but are not shown.
+    func testPaywallShowsAnnualAndMonthly() {
         XCTAssertTrue(PaywallPlanDisplay.isPrimary(planName: "annual"))
         XCTAssertTrue(PaywallPlanDisplay.isPrimary(planName: "monthly"))
         XCTAssertFalse(PaywallPlanDisplay.isPrimary(planName: "weekly"))
         XCTAssertFalse(PaywallPlanDisplay.isPrimary(planName: "lifetime"))
         XCTAssertTrue(PaywallPlanDisplay.isVisible(planName: "annual"))
         XCTAssertTrue(PaywallPlanDisplay.isVisible(planName: "monthly"))
-        XCTAssertTrue(PaywallPlanDisplay.isVisible(planName: "weekly"))
-        XCTAssertTrue(PaywallPlanDisplay.isVisible(planName: "lifetime"))
+        XCTAssertFalse(PaywallPlanDisplay.isVisible(planName: "weekly"))
+        XCTAssertFalse(PaywallPlanDisplay.isVisible(planName: "lifetime"))
         XCTAssertFalse(PaywallPlanDisplay.isVisible(planName: "six-month"))
         XCTAssertFalse(PaywallPlanDisplay.isVisible(planName: "custom"))
         XCTAssertLessThan(PaywallPlanDisplay.rank(planName: "annual"), PaywallPlanDisplay.rank(planName: "monthly"))
-        XCTAssertLessThan(PaywallPlanDisplay.rank(planName: "monthly"), PaywallPlanDisplay.rank(planName: "weekly"))
-        XCTAssertLessThan(PaywallPlanDisplay.rank(planName: "weekly"), PaywallPlanDisplay.rank(planName: "lifetime"))
     }
 
     func testFirstScreenFeaturesAnnualAndMonthlyAndFoldsTheOtherPlans() {

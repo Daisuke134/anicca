@@ -8,6 +8,9 @@ on:
       lang:
         description: 'Simulator language (ja or en)'
         default: 'ja'
+      paywall_mock:
+        description: 'yes = verification-only stand-in StoreKit products so the paywall layout renders (never shipped)'
+        default: 'no'
   push:
     branches: [feat/v13-into-live-app]
     paths:
@@ -47,6 +50,9 @@ jobs:
             cp Configs/Staging.xcconfig.example Configs/Staging.xcconfig
             echo "config: example placeholders" > config-source.txt
           fi
+      - name: Verification-only paywall mock (only when paywall_mock=yes)
+        if: ${{ github.event.inputs.paywall_mock == 'yes' }}
+        run: bash maestro/v13-live-capture/verify-mock/apply.sh
       - name: Build for simulator
         run: |
           set -o pipefail
