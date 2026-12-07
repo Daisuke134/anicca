@@ -29,10 +29,10 @@ MARKET_STRENGTH = 8.0
 
 
 def market_prior(successes, failures):
-    """Beta prior for one language/market from its own pooled outcomes; global default if too few."""
+    """Beta prior for one language/market from its own pooled outcomes; default if too few."""
     n = successes + failures
     if n < MIN_MARKET_N:
-        return {'a0': A0, 'b0': B0, 'source': 'global_default', 'n': n}
+        return {'a0': A0, 'b0': B0, 'source': 'default_prior', 'n': n}
     p = min(max(successes / n, 0.02), 0.98)
     return {'a0': MARKET_STRENGTH * p, 'b0': MARKET_STRENGTH * (1 - p), 'source': 'market_fit', 'n': n}
 
@@ -62,5 +62,5 @@ def choose(eligible, twin_scores, kind_stats, recent_kinds, rng=None, explore=EX
     choice = rng.choice(eligible)['id'] if explored else draw()
     propensity = explore / n + (1.0 - explore) * p_ts[choice]
     return choice, max(propensity, 1e-3), {
-        'prior': (prior or {'source': 'global_default'}).get('source'), 'explored': explored, 'explore_rate': explore, 'posterior': {i: [round(a, 3), round(b, 3)] for i, (a, b) in params.items()},
+        'prior': (prior or {'source': 'default_prior'}).get('source'), 'explored': explored, 'explore_rate': explore, 'posterior': {i: [round(a, 3), round(b, 3)] for i, (a, b) in params.items()},
         'recency_penalized': sorted(i for i, p in penalty.items() if p < 1.0), 'p_thompson': p_ts}

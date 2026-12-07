@@ -75,7 +75,7 @@ def test_replay_ips_clips_at_10_and_skips_rows_without_propensity(tmp_path):
 
 
 def test_market_prior_needs_enough_own_data():
-    assert bandit.market_prior(10, 20)['source'] == 'global_default'
+    assert bandit.market_prior(10, 20)['source'] == 'default_prior'
     m = bandit.market_prior(40, 60)
     assert m['source'] == 'market_fit' and abs(m['a0'] / (m['a0'] + m['b0']) - 0.4) < 1e-9
     a_glob = bandit.posterior({}, 'action', 0.5)
