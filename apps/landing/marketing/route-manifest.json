@@ -26,13 +26,13 @@
       "source": "pages/products-en.html",
       "public_route": "/dais",
       "export_path": "dais.html",
-      "sha256": "5580e85aa46464e4d11f9c94a37174522ea6a255d410660274480577c2e4c179"
+      "sha256": "78100f60a1a3a2a132a468db11e7055c0172ab519d0de2464a19c991493cd6b0"
     },
     {
       "source": "pages/products.html",
       "public_route": "/dais/ja",
       "export_path": "dais/ja.html",
-      "sha256": "de6db4c4eef23c4007d5ac8022ecfd705f7f1c6f418a93b08ce7c4a0924a3b8a"
+      "sha256": "0a7e7e142329c6dac4e33df12964587937c916cb6a9244756b27282761b18880"
     },
     {
       "source": "pages/life-manager-en.html",
