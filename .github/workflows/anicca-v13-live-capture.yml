@@ -87,7 +87,10 @@ jobs:
             FLOW=../maestro/v13-live-capture/capture-en.yaml
           fi
           cp build.log config-source.txt out/ || true
+          xcrun simctl io "$UDID" recordVideo --codec h264 out/capture.mp4 > out/record.log 2>&1 &
+          REC=$!
           (cd out && MAESTRO_DRIVER_STARTUP_TIMEOUT=300000 maestro --device "$UDID" test $FLOW --test-output-dir . 2>&1 | tee maestro.log)
+          kill -INT $REC || true; sleep 3
           xcrun simctl io "$UDID" screenshot out/final.png
       - uses: actions/upload-artifact@v4
         if: always()
