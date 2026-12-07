@@ -13,7 +13,7 @@
   "nonRenewingSubscriptions": [],
   "products": [
     {
-      "displayPrice": "89.99",
+      "displayPrice": "149.99",
       "familyShareable": false,
       "internalID": "ANB0004L",
       "localizations": [
@@ -78,7 +78,7 @@
         {
           "adHocOffers": [],
           "codeOffers": [],
-          "displayPrice": "9.99",
+          "displayPrice": "14.99",
           "familyShareable": false,
           "groupNumber": 1,
           "internalID": "ANB0002A",

@@ -120,45 +120,53 @@ enum PaywallOfferingSelection {
     }
 }
 
-/// Which plans the paywall sells (decided 2026-11-15 from primary
-/// sources: RevenueCat — two plans is the most common layout, one plan
-/// highlighted with a savings badge; Adapty — weekly plans drive 55.5%
-/// of subscription revenue and convert install→trial at 9.8% vs 1.8%
-/// for annual, try 2–3 plans and never show five; winner I am runs
-/// three tiers). Exactly three plans stay for sale: annual first
-/// (highlighted as best value, default selection, free trial), then
-/// weekly, then lifetime. Monthly is not sold — four choices made
-/// people deliberate instead of deciding. Issue #731 shows only the
-/// annual plan on the first screen; weekly and lifetime unfold behind
-/// "Other plans" (see PaywallPlanPresentation).
+/// Finch layout (the category winner): annual is highlighted and selected
+/// by default, with its free-trial line, and monthly sits on the same
+/// screen. Weekly and lifetime stay inside `anicca_variant_b` and unfold
+/// behind "Other plans". Packages from any other app are not shown.
 enum PaywallPlanDisplay {
     static func isVisible(planName: String) -> Bool {
-        planName == "annual" || planName == "weekly" || planName == "lifetime"
+        planName == "annual" || planName == "monthly" || planName == "weekly" || planName == "lifetime"
+    }
+
+    /// Plans on the first screen. Annual is rank 0 so it stays above monthly.
+    static func isPrimary(planName: String) -> Bool {
+        planName == "annual" || planName == "monthly"
     }
 
     static func rank(planName: String) -> Int {
         switch planName {
         case "annual": return 0
-        case "weekly": return 1
-        case "lifetime": return 2
-        default: return 3
+        case "monthly": return 1
+        case "weekly": return 2
+        case "lifetime": return 3
+        default: return 4
         }
     }
 }
 
-/// Issue #731: the first screen is a single annual card. Every other
-/// visible package stays purchasable and keeps its order, folded behind
-/// the "Other plans" disclosure. With no annual package, nothing is
-/// folded — the remaining plans stay on screen.
+/// First screen is the Finch pair (annual + monthly). Every other visible
+/// package stays purchasable and keeps its order behind "Other plans".
+/// With no primary package, nothing is folded.
 enum PaywallPlanPresentation {
-    static func featured<Candidate>(_ candidates: [Candidate], isAnnual: (Candidate) -> Bool) -> [Candidate] {
-        let annual = candidates.filter(isAnnual)
-        return annual.isEmpty ? candidates : annual
+    static func featured<Candidate>(_ candidates: [Candidate], isPrimary: (Candidate) -> Bool) -> [Candidate] {
+        let primary = candidates.filter(isPrimary)
+        return primary.isEmpty ? candidates : primary
     }
 
-    static func folded<Candidate>(_ candidates: [Candidate], isAnnual: (Candidate) -> Bool) -> [Candidate] {
-        guard candidates.contains(where: isAnnual) else { return [] }
-        return candidates.filter { !isAnnual($0) }
+    static func folded<Candidate>(_ candidates: [Candidate], isPrimary: (Candidate) -> Bool) -> [Candidate] {
+        guard candidates.contains(where: isPrimary) else { return [] }
+        return candidates.filter { !isPrimary($0) }
+    }
+}
+
+/// Empty offerings must not trap the user. After the wait, the paywall
+/// offers a retry; the close button stays available the whole time.
+enum PaywallLoadRecovery {
+    static let retryDelay: Double = 5
+
+    static func shouldOfferRetry(packagesEmpty: Bool, elapsed: Double) -> Bool {
+        packagesEmpty && elapsed >= retryDelay
     }
 }
 

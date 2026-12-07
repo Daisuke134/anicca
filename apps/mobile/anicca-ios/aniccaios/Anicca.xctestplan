@@ -9,6 +9,12 @@
     }
   ],
   "defaultOptions" : {
+    "environmentVariableEntries" : [
+      {
+        "key" : "PAYWALL_PROOF_DIR",
+        "value" : "/tmp/anicca-paywall-proof"
+      }
+    ],
     "storeKitConfigurationFileReference" : {
       "identifier" : "Anicca.storekit"
     }

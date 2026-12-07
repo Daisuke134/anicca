@@ -116,7 +116,10 @@ struct PaywallFlowContainer: View {
                 .transition(.opacity)
             }
 
-            Group {
+            if PaywallGateVariant.showsCloseButton(
+                flowID: flowID,
+                variant: PaywallGateVariant.resolve(offeringIdentifier: appState.cachedOffering?.identifier)
+            ) {
                 Button(action: onDismiss) {
                     Image(systemName: "xmark")
                         .font(.system(size: 17, weight: .semibold))

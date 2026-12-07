@@ -1395,15 +1395,15 @@
 "onboarding_notifications_evening" = "夜の振り返り";
 
 /* ========== Onboarding v2: 3-Step Paywall ========== */
-"paywall_primer_title" = "あなた専用プランの\n準備ができました";
-"paywall_primer_subtitle" = "あなたのための言葉で、旅を始めましょう。";
-"paywall_primer_feature1" = "全機能にアクセス";
-"paywall_primer_feature2" = "パーソナライズされたリマインダー";
+"paywall_primer_title" = "アニッチャと話す準備ができた";
+"paywall_primer_subtitle" = "短い質問、アニッチャと話す、小さな毎日のゴール。";
+"paywall_primer_feature1" = "短い質問で、アニッチャがあなたを知る";
+"paywall_primer_feature2" = "アニッチャと話す、小さな毎日のゴール";
 "paywall_primer_feature3" = "いつでもキャンセル可能";
-"paywall_plan_title" = "やさしい一言を、\n毎日のひとときに";
-"paywall_plan_subtitle" = "あなたにあった言葉を\n厳選してお届けします。";
-"paywall_plan_feature_access" = "全機能にアクセス";
-"paywall_plan_feature_nudges" = "パーソナライズされたリマインダー";
+"paywall_plan_title" = "アニッチャと話そう";
+"paywall_plan_subtitle" = "短い質問、アニッチャと話す、小さな毎日のゴール。";
+"paywall_plan_feature_access" = "1日5通を超えて、アニッチャと話す";
+"paywall_plan_feature_nudges" = "小さな毎日のゴール";
 "paywall_plan_feature_cancel" = "いつでもキャンセル";
 "paywall_plan_yearly_badge" = "おすすめ";
 "paywall_plan_price_yearly" = "%@/年";
@@ -1416,17 +1416,17 @@
 "paywall_plan_trust" = "いつでもキャンセル可能。";
 "paywall_plan_trust_trial" = "3日間無料、その後 %@。いつでもキャンセル可能。";
 "paywall_plan_trial_badge" = "3日間無料";
-"paywall_plan_review" = "「このアプリのおかげで立ち止まって考えるようになりました」— 実際のユーザー";
+"paywall_plan_review" = "短い質問、アニッチャと話す、小さな毎日のゴール。";
 "paywall_plan_maybe_later" = "あとで";
 "paywall_plan_restore" = "購入を復元";
 "paywall_plan_terms" = "利用規約";
 "paywall_plan_privacy" = "プライバシー";
 
 // MARK: - Paywall Variant B (A/B Test)
-"paywall_b_title" = "あなたが一番つらいとき、\nそっと届く言葉";
-"paywall_b_subtitle" = "あなたの悩みに寄り添うカードを毎日受け取ろう";
-"paywall_b_feature_nudges" = "最適なタイミングのリマインダー";
-"paywall_b_feature_personalized" = "あなたの悩みに合わせて適応";
+"paywall_b_title" = "アニッチャと話そう。\n短い質問であなたを知る";
+"paywall_b_subtitle" = "短い質問と、小さな毎日のゴール";
+"paywall_b_feature_nudges" = "小さな毎日のゴール";
+"paywall_b_feature_personalized" = "短い質問で、アニッチャがあなたを知る";
 "paywall_b_feature_cancel" = "いつでもキャンセル可能";
 "paywall_b_plan_yearly" = "年額プラン";
 "paywall_b_plan_monthly" = "月額プラン";
@@ -1439,12 +1439,12 @@
 "paywall_b_daily_price" = "1日あたりたった%@";
 "paywall_b_cta_no_trial" = "今すぐ旅を始める";
 "paywall_b_cta_trial" = "無料で始める";
-"paywall_b_review" = "「アニッチャのおかげで自分に優しくなれました」";
-"paywall_b_trust_no_trial" = "いつでもキャンセル · 満足保証";
+"paywall_b_review" = "短い質問、アニッチャと話す、小さな毎日のゴール。";
+"paywall_b_trust_no_trial" = "設定からいつでも解約できます。";
 "paywall_b_trust_trial" = "3日間無料、その後 %@ · いつでもキャンセル可能";
 "paywall_no_payment_now_cancel" = "今は支払いなし。設定からいつでも解約できます。";
 "paywall_cancel_anytime_settings" = "設定からいつでも解約できます。";
-"paywall_trial_timeline_start" = "無料トライアル開始 — 全機能が使えます";
+"paywall_trial_timeline_start" = "無料トライアル開始";
 "paywall_trial_timeline_reminder" = "トライアル終了前にリマインドします";
 "paywall_trial_timeline_charge" = "トライアル終了 — 解約しなければ %@";
 "paywall_trial_timeline_promise" = "課金前に必ずお知らせします";
@@ -2770,9 +2770,8 @@
 "growth_notification_settings" = "通知の許可設定を開く";
 
 /* Optional Premium after the free experience. */
-"soft_paywall_free_benefit" = "無料：言葉の閲覧・保存・共有";
-"soft_paywall_premium_benefit" = "Premium：全8背景と1日4回のリマインダー";
-
+"soft_paywall_free_benefit" = "無料：短い質問、アニッチャと話す、小さな毎日のゴール";
+"soft_paywall_premium_benefit" = "Premium：1日5通を超えて、アニッチャと話せる";
 // Phase 1 personalization (2026-11-14)
 "growth_goal_focus" = "集中";
 "growth_name_title" = "なんと呼べばいいですか？";

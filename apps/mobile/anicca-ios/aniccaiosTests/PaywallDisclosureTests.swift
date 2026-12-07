@@ -43,34 +43,48 @@ final class PaywallDisclosureTests: XCTestCase {
         XCTAssertEqual(PaywallVariantBView.planIdentifierName(for: .lifetime), "lifetime")
     }
 
-    // Decided 2026-11-15 from primary sources (RevenueCat, Adapty,
-    // winner I am's three tiers): the paywall sells exactly three
-    // plans — annual highlighted first, then weekly, then lifetime.
-    // Monthly is not sold on the paywall.
-    func testPaywallShowsExactlyThreePlans() {
+    // Finch: annual and monthly are on the first screen. Weekly and
+    // lifetime stay in the offering behind Other plans.
+    func testPaywallShowsAnnualAndMonthlyFirst() {
+        XCTAssertTrue(PaywallPlanDisplay.isPrimary(planName: "annual"))
+        XCTAssertTrue(PaywallPlanDisplay.isPrimary(planName: "monthly"))
+        XCTAssertFalse(PaywallPlanDisplay.isPrimary(planName: "weekly"))
+        XCTAssertFalse(PaywallPlanDisplay.isPrimary(planName: "lifetime"))
         XCTAssertTrue(PaywallPlanDisplay.isVisible(planName: "annual"))
+        XCTAssertTrue(PaywallPlanDisplay.isVisible(planName: "monthly"))
         XCTAssertTrue(PaywallPlanDisplay.isVisible(planName: "weekly"))
         XCTAssertTrue(PaywallPlanDisplay.isVisible(planName: "lifetime"))
-        XCTAssertFalse(PaywallPlanDisplay.isVisible(planName: "monthly"))
         XCTAssertFalse(PaywallPlanDisplay.isVisible(planName: "six-month"))
         XCTAssertFalse(PaywallPlanDisplay.isVisible(planName: "custom"))
-        XCTAssertLessThan(PaywallPlanDisplay.rank(planName: "annual"), PaywallPlanDisplay.rank(planName: "weekly"))
+        XCTAssertLessThan(PaywallPlanDisplay.rank(planName: "annual"), PaywallPlanDisplay.rank(planName: "monthly"))
+        XCTAssertLessThan(PaywallPlanDisplay.rank(planName: "monthly"), PaywallPlanDisplay.rank(planName: "weekly"))
         XCTAssertLessThan(PaywallPlanDisplay.rank(planName: "weekly"), PaywallPlanDisplay.rank(planName: "lifetime"))
     }
 
-    // Issue #731: the first screen is the annual card. Weekly and
-    // lifetime keep their order behind Other plans. With no annual
-    // package, those plans stay on the first screen. "No payment now"
-    // is only the eligible-trial line.
-    func testFirstScreenFeaturesAnnualAndFoldsTheOtherPlans() {
-        let plans = ["weekly", "lifetime", "annual"]
-        XCTAssertEqual(PaywallPlanPresentation.featured(plans) { $0 == "annual" }, ["annual"])
-        XCTAssertEqual(PaywallPlanPresentation.folded(plans) { $0 == "annual" }, ["weekly", "lifetime"])
-        let withoutAnnual = ["weekly", "lifetime"]
-        XCTAssertEqual(PaywallPlanPresentation.featured(withoutAnnual) { $0 == "annual" }, withoutAnnual)
-        XCTAssertTrue(PaywallPlanPresentation.folded(withoutAnnual) { $0 == "annual" }.isEmpty)
+    func testFirstScreenFeaturesAnnualAndMonthlyAndFoldsTheOtherPlans() {
+        let ordered = PaywallPlanOrdering.ordered(["weekly", "lifetime", "monthly", "annual"]) {
+            PaywallPlanDisplay.rank(planName: $0)
+        }
+        XCTAssertEqual(ordered, ["annual", "monthly", "weekly", "lifetime"])
+        XCTAssertEqual(
+            PaywallPlanPresentation.featured(ordered) { PaywallPlanDisplay.isPrimary(planName: $0) },
+            ["annual", "monthly"]
+        )
+        XCTAssertEqual(
+            PaywallPlanPresentation.folded(ordered) { PaywallPlanDisplay.isPrimary(planName: $0) },
+            ["weekly", "lifetime"]
+        )
+        let withoutPrimary = ["weekly", "lifetime"]
+        XCTAssertEqual(
+            PaywallPlanPresentation.featured(withoutPrimary) { PaywallPlanDisplay.isPrimary(planName: $0) },
+            withoutPrimary
+        )
+        XCTAssertTrue(PaywallPlanPresentation.folded(withoutPrimary) { PaywallPlanDisplay.isPrimary(planName: $0) }.isEmpty)
         XCTAssertEqual(PaywallTrustLine.localizationKey(trialEligible: true), "paywall_no_payment_now_cancel")
         XCTAssertEqual(PaywallTrustLine.localizationKey(trialEligible: false), "paywall_cancel_anytime_settings")
+        XCTAssertFalse(PaywallLoadRecovery.shouldOfferRetry(packagesEmpty: true, elapsed: 4))
+        XCTAssertTrue(PaywallLoadRecovery.shouldOfferRetry(packagesEmpty: true, elapsed: 5))
+        XCTAssertFalse(PaywallLoadRecovery.shouldOfferRetry(packagesEmpty: false, elapsed: 5))
     }
 
     // User rule (2026-11-15): a user who already pays never sees a

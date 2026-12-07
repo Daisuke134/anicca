@@ -3,6 +3,7 @@
 // `--screenshot-paywall` で paywall 直行 → スクショ → 購入 → 解錠検証。
 // Test action の StoreKitConfigurationFileReference (Anicca.storekit) により simulator でサインイン不要。
 
+import StoreKit
 import XCTest
 
 final class PaywallE2ETests: XCTestCase {
@@ -104,5 +105,81 @@ final class PaywallE2ETests: XCTestCase {
         app.launchArguments = ["-resetOnLaunch", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
         sleep(1500) // 25分: Dais が最初から英語で全画面を手動確認
+    }
+}
+
+/// Screenshots the live paywall with `Anicca.storekit` applied by the test
+/// action (xcodebuild test), not by a bare `simctl install`.
+final class PaywallStoreKitScreenshotTests: XCTestCase {
+    private var session: SKTestSession?
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        let storekit = try SKTestSession(configurationFileNamed: "Anicca")
+        storekit.disableDialogs = true
+        storekit.clearTransactions()
+        session = storekit
+    }
+
+    override func tearDownWithError() throws {
+        session = nil
+    }
+
+    @MainActor
+    func testPaywallStoreKitScreenshotJA() throws {
+        try capture(lang: "ja", locale: "ja_JP", name: "paywall-ja", annualName: "年額プラン", monthlyName: "月額プラン", trialMarker: "無料")
+    }
+
+    @MainActor
+    func testPaywallStoreKitScreenshotEN() throws {
+        try capture(lang: "en", locale: "en_US", name: "paywall-en", annualName: "Annual Plan", monthlyName: "Monthly Plan", trialMarker: "free")
+    }
+
+    /// Offerings never arrive, so the paywall must show retry and still close.
+    @MainActor
+    func testPaywallLoadFailureKeepsCloseAndRetry() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--screenshot-paywall", "UITESTING", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        let close = app.buttons["paywall-close-button"]
+        XCTAssertTrue(close.waitForExistence(timeout: 15), "close button missing while plans load")
+        XCTAssertTrue(app.buttons["paywall-load-retry"].waitForExistence(timeout: 12), "retry never appeared")
+        XCTAssertTrue(app.staticTexts["paywall-load-failed"].exists)
+        close.tap()
+        XCTAssertTrue(app.buttons["v13-chat-send"].waitForExistence(timeout: 8), "close did not leave the paywall")
+    }
+
+    @MainActor
+    private func capture(lang: String, locale: String, name: String, annualName: String, monthlyName: String, trialMarker: String) throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--screenshot-paywall", "-AppleLanguages", "(\(lang))", "-AppleLocale", locale]
+        app.launch()
+
+        let annual = app.buttons["paywall-plan-annual"]
+        XCTAssertTrue(annual.waitForExistence(timeout: 45), "annual plan did not leave the spinner (\(lang))")
+        let monthly = app.buttons["paywall-plan-monthly"]
+        XCTAssertTrue(monthly.waitForExistence(timeout: 5), "monthly plan missing (\(lang))")
+        XCTAssertTrue(app.buttons["paywall-close-button"].exists)
+        XCTAssertFalse(app.staticTexts["paywall-load-failed"].exists)
+        XCTAssertTrue(app.staticTexts[annualName].waitForExistence(timeout: 5), "annual name missing")
+        XCTAssertTrue(app.staticTexts[monthlyName].exists, "monthly name missing")
+        let disclosure = app.staticTexts["paywall-billing-disclosure"]
+        XCTAssertTrue(disclosure.waitForExistence(timeout: 10), "billing disclosure missing")
+        XCTAssertTrue(disclosure.label.contains("59.99"), "annual price missing from disclosure: \(disclosure.label)")
+        XCTAssertTrue(disclosure.label.localizedCaseInsensitiveContains(trialMarker), "trial line missing from disclosure: \(disclosure.label)")
+        let monthlyPrice = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "14.99")).firstMatch
+        XCTAssertTrue(monthlyPrice.waitForExistence(timeout: 5), "monthly price 14.99 not visible")
+        XCTAssertTrue(annual.isHittable, "annual price is off the first screen")
+        XCTAssertTrue(monthly.isHittable, "monthly price is off the first screen")
+
+        let shot = XCUIScreen.main.screenshot()
+        let attachment = XCTAttachment(screenshot: shot)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+
+        let dir = URL(fileURLWithPath: ProcessInfo.processInfo.environment["PAYWALL_PROOF_DIR"] ?? "/tmp/anicca-paywall-proof", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try shot.pngRepresentation.write(to: dir.appendingPathComponent("\(name).png"))
     }
 }

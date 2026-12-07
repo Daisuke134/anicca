@@ -19,12 +19,26 @@ final class OnboardingState {
     }
 
     init() {
-        guard let data = UserDefaults.standard.data(forKey: Self.storeKey),
-              let s = try? JSONDecoder().decode(Snapshot.self, from: data) else { return }
-        step = max(0, s.step)
-        points = s.points
-        answers = s.answers
-        texts = s.texts
+        if let data = UserDefaults.standard.data(forKey: Self.storeKey),
+           let s = try? JSONDecoder().decode(Snapshot.self, from: data) {
+            step = max(0, s.step)
+            points = s.points
+            answers = s.answers
+            texts = s.texts
+        }
+        jumpToPaywallForScreenshotIfNeeded()
+    }
+
+    /// `--screenshot-paywall` opens the real RevenueCat paywall without
+    /// tapping through every question. StoreKit prices still come from the
+    /// scheme configuration (`Anicca.storekit`) when the test launches the app.
+    private func jumpToPaywallForScreenshotIfNeeded() {
+        guard ProcessInfo.processInfo.arguments.contains("--screenshot-paywall") else { return }
+        guard let index = OnboardingConfig.steps.firstIndex(where: { step in
+            if case .paywall = step.kind { return true }
+            return false
+        }) else { return }
+        step = index
     }
 
     private func save() {
