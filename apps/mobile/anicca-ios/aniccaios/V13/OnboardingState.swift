@@ -81,25 +81,30 @@ final class OnboardingState {
 enum ReminderPlanner {
     static let idPrefix = "anicca-d"
     static let logKey = "v13.reaction.log"
-    /// 夜(20:00)の文面プール。ゴールがあれば絡める(Duolingo型の事前作成プール+個人化)。
+    /// 夜(20:00)の文面プール。勝者の型を一対一で写す(出典は各行)。ゴールなどユーザーが入力した自由文は通知に入れない
+    /// (Duolingo公式ブログ2020: 差し込みは学習言語とストリークだけ。Finchの取得文面にもユーザー入力文はない)。
+    /// 出典: Finch(https://github.com/Daisuke134/anicca-ops/issues/1532)のペットの気づかい文面。感情が先、頼みごとは後、罪悪感なし。
     static func eveningPool(name: String, goal: String) -> [String] {
-        var p = [L10n.t("今夜は、ちょっと話さない?", "How about a short chat tonight?"),
-                 L10n.t("きょうの気分、聞かせて", "Tell me how today felt"),
-                 L10n.t("布団に入る前に、ひとこと話そう", "Say a few words before bed"),
-                 L10n.t("アニッチャだよ。きょうはどうだった?", "It's Anicca. How was today?")]
-        if !goal.isEmpty { p.append(L10n.t("「\(goal)」、きょうはどうだった?", "How did \"\(goal)\" go today?")) }
-        return p
+        return [L10n.t("アニッチャはいい気分だよ。きょうはどんな一日だった?", "I'm feeling good! How did your day go?"),      // Finch "I'm feeling good! How did your day go?"
+                L10n.t("話したくなったら、ここにいるよ。", "I'm here if you need someone."),                                     // Finch "I'm here if you need someone."
+                L10n.t("きみのこと、考えてた。", "Thinking of you."),                                                            // Finch "Thinking of you."
+                L10n.t("きみは、アニッチャにとって大切だよ。", "You matter to me.")]                                              // Finch "You matter to me."
     }
-    /// 朝(08:00)の文面プール。
+    /// ストリークが途切れそうな夜(今夜まだ話していない・連続1日以上)に今夜の1本だけ差し替える。通知の数は増やさない。
+    /// 出典: Duolingo(https://github.com/Daisuke134/anicca-ops/issues/1531)ストリーク保護の文面、Lilyの
+    /// "Hey. It's Lily. It would be a bummer to lose that 2 day streak. Just saying."(一人称のキャラ、数字は連続日数)。
+    static func streakRiskText(streak: Int) -> String {
+        return L10n.t("ねえ、アニッチャだよ。\(streak)日つづいてるのに、途切れたら寂しいな。言ってみただけ。",
+                      "Hey. It's Anicca. It would be a bummer to lose that \(streak) day streak. Just saying.")
+    }
+    /// 朝(08:00)の文面プール。出典: Finch のペットのできごと "Baby Pancake just woke up. Pancake is waiting for you"(#1532)。
     static func morningPool(name: String, goal: String) -> [String] {
-        var p = [L10n.t("おはよう。きょうも、ひとこと話そう", "Good morning. Let's talk a little today"),
-                 L10n.t("きょうの気分、はじめに聞かせて", "Tell me how you feel to start the day")]
-        if !goal.isEmpty { p.append(L10n.t("きょうの「\(goal)」、いっしょにやろう", "Let's do \"\(goal)\" together today")) }
-        return p
+        return [L10n.t("アニッチャが起きたよ。きみを待ってる。", "Anicca just woke up. Anicca is waiting for you."),
+                L10n.t("アニッチャは、あったかい気分だよ。きみはどう?", "I'm feeling love. How are you feeling?")]   // Finch "I'm feeling love. How are you feeling?"
     }
 
     /// 朝(08:00)と夜(20:00)の1日2回。端末だけで動くローカル通知(無料)。名前・ゴールは端末内でのみ使う。
-    static func scheduleNextDays(days: Int = 7, name: String = "", goal: String = "") {
+    static func scheduleNextDays(days: Int = 7, name: String = "", goal: String = "", streak: Int = 0, talkedToday: Bool = true) {
         let center = UNUserNotificationCenter.current()
         center.getPendingNotificationRequests { pending in
             center.removePendingNotificationRequests(withIdentifiers: pending.map(\.identifier).filter { $0.hasPrefix(idPrefix) })
@@ -114,7 +119,7 @@ enum ReminderPlanner {
                     if let fire = Calendar.current.date(from: comps), fire <= Date() { continue }
                     let content = UNMutableNotificationContent()
                     content.title = L10n.t("アニッチャ", "Anicca")
-                    content.body = pool[(k + Int.random(in: 0..<pool.count)) % pool.count]
+                    content.body = (tag == "e" && k == 0 && streak >= 1 && !talkedToday) ? streakRiskText(streak: streak) : pool[(k + Int.random(in: 0..<pool.count)) % pool.count]
                     content.sound = .default
                     let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
                     let id = "\(idPrefix)\(tag)\(UUID().uuidString)"

@@ -107,7 +107,7 @@ struct ChatView: View {
         }
         .onAppear {
             // 開くたびに7日分を張り直す(窓が尽きないように)。未許可ならシステムが捨てるので無害。
-            ReminderPlanner.scheduleNextDays(name: state.name, goal: state.goal)
+            ReminderPlanner.scheduleNextDays(name: state.name, goal: state.goal, streak: streak, talkedToday: ChatView.talkedToday())
             ReminderPlanner.logDeliveredOnOpen { id, event in
                 DispatchQueue.main.async { recordEvent(event, id: id, value: nil) }
             }
@@ -160,6 +160,10 @@ struct ChatView: View {
         let t = ChatView.dayString(Date())
         if !days.contains(t) { days.append(t); UserDefaults.standard.set(Array(days.suffix(400)), forKey: ChatView.daysKey) }
         streak = ChatView.computeStreak()
+        ReminderPlanner.scheduleNextDays(name: state.name, goal: state.goal, streak: streak, talkedToday: true)   // 話した日の今夜は「途切れそう」通知を出さない
+    }
+    private static func talkedToday() -> Bool {
+        (UserDefaults.standard.stringArray(forKey: daysKey) ?? []).contains(dayString(Date()))
     }
 
     // MARK: header
