@@ -96,6 +96,8 @@ struct PaywallFlowContainer: View {
     let onDismiss: () -> Void
     var flowID: String = "onboarding"
     @State private var step: PaywallStep = .planSelection
+    /// 0 entry, 1 compare, 2 reminder, 3 = plan cards (existing view). Close at any point = stay free.
+    @State private var intro = 0
     @EnvironmentObject private var appState: AppState
 
     var body: some View {
@@ -106,6 +108,12 @@ struct PaywallFlowContainer: View {
             case .primer:
                 PaywallPrimerStepView(next: { step = .planSelection })
                     .transition(.opacity)
+            case .planSelection where intro == 0:
+                PaywallEntryStepView(onPremium: { intro = 1 }, onFree: onDismiss).transition(.opacity)
+            case .planSelection where intro == 1:
+                PaywallCompareStepView(next: { intro = 2 }).transition(.opacity)
+            case .planSelection where intro == 2:
+                PaywallReminderStepView(next: { intro = 3 }).transition(.opacity)
             case .planSelection:
                 PaywallVariantBView(
                     variant: "b",
@@ -139,6 +147,7 @@ struct PaywallFlowContainer: View {
         // Primer -> plan selection is on-screen movement: cross-fade with
         // the shared motion token instead of teleporting (AUDIT §8).
         .animation(AppMotion.move, value: step)
+        .animation(AppMotion.move, value: intro)
         .analyticsScreen(.paywall, flowID: flowID)
     }
 }

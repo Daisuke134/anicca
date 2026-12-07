@@ -18,7 +18,8 @@ struct V13Root: View {
         }
         .environment(state)
         .animation(.easeInOut(duration: 0.25), value: state.step)
-        .accessibilityIdentifier("v13-root-step-\(state.step)")
+        // ZStack直付けだと子要素のidが隠れる(Maestroが v13-s00-continue を見失う)ため、背景の透明ビューに付ける
+        .background(Color.clear.accessibilityIdentifier("v13-root-step-\(state.step)"))
         .onAppear { state.jumpToPaywallForScreenshotIfNeeded() }
     }
 }

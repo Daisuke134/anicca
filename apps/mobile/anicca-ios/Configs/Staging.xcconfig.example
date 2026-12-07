@@ -12,3 +12,7 @@ INFOPLIST_KEY_RESET_ON_LAUNCH = $(RESET_ON_LAUNCH)
 MIXPANEL_TOKEN = REPLACE_ME
 INFOPLIST_KEY_MIXPANEL_TOKEN = $(MIXPANEL_TOKEN)
 INFOPLIST_KEY_NSAlarmKitUsageDescription = Anicca uses alarms to remind you about routines.
+// PostHog project 327882 capture key (public client SDK key). Leave empty to
+// use the public default baked into AppConfig.postHogAPICaptureKey.
+POSTHOG_API_KEY =
+INFOPLIST_KEY_POSTHOG_API_KEY = $(POSTHOG_API_KEY)
