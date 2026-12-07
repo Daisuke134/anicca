@@ -1,0 +1,253 @@
+{
+  "selection_sha256": "c2556f3303a09209b4346004bceccdd9ac265d980ead3f510dbf69b79cca0627",
+  "validation_config_sha256": "0bdc5d509e8d8b4bcce3f03f0af68c246abe372bc7e3e6190cae3647b66815f6",
+  "base_revision": "757102ac1e0f9d2eff7f42bb45c249e4aedee744",
+  "base_sha256": "0bc1a2da6ee0f1009ea120cb4f0fc7e415b210dbe00e15dd01355b15f8c1d8c4",
+  "adapter_sha256": "b6bc43a69b5dcc97331bf5802b144e3b208d4632926202f8d0dfc78147697fdf",
+  "forward_rows": 48,
+  "config": {
+    "known": {
+      "T": 4,
+      "beta": 1,
+      "alpha": 0,
+      "validation_nll": 1.400216033859,
+      "n": 12
+    },
+    "held": {
+      "T": 4,
+      "beta": 0,
+      "alpha": 0.75,
+      "validation_nll": 1.257561533589,
+      "n": 12
+    }
+  },
+  "scores": {
+    "known": {
+      "uniform": {
+        "n": 12,
+        "nll": 1.637770083760851,
+        "accuracy": 0.16666666666666666,
+        "brier": 0.8017857142857144,
+        "ece5": 0.1267857142857143
+      },
+      "population": {
+        "n": 12,
+        "nll": 1.2639799364409032,
+        "accuracy": 0.6666666666666666,
+        "brier": 0.6243729661677655,
+        "ece5": 0.30260137880617416
+      },
+      "personal": {
+        "n": 12,
+        "nll": 1.1441501985056544,
+        "accuracy": 0.6666666666666666,
+        "brier": 0.5801302787267816,
+        "ece5": 0.26070659487127223
+      },
+      "manager_v0": {
+        "n": 12,
+        "nll": 2.6856007187301407,
+        "accuracy": 0.16666666666666666,
+        "brier": 1.3387551050437452,
+        "ece5": 0.6413086338322033
+      },
+      "manager_adapter": {
+        "n": 12,
+        "nll": 1.7345968954325672,
+        "accuracy": 0.25,
+        "brier": 0.8487793335721642,
+        "ece5": 0.2232922184517129
+      },
+      "calibrated_adapter": {
+        "n": 12,
+        "nll": 1.631758603278892,
+        "accuracy": 0.25,
+        "brier": 0.8002118992644899,
+        "ece5": 0.06448231859606747
+      },
+      "prior_conditioned": {
+        "n": 12,
+        "nll": 1.1441501985056544,
+        "accuracy": 0.6666666666666666,
+        "brier": 0.5801302787267816,
+        "ece5": 0.26070659487127223
+      }
+    },
+    "held": {
+      "uniform": {
+        "n": 12,
+        "nll": 1.6002866736001664,
+        "accuracy": 0.16666666666666666,
+        "brier": 0.7964285714285717,
+        "ece5": 0.03690476190476191
+      },
+      "population": {
+        "n": 12,
+        "nll": 1.6002866736001664,
+        "accuracy": 0.16666666666666666,
+        "brier": 0.7964285714285717,
+        "ece5": 0.03690476190476191
+      },
+      "personal": {
+        "n": 12,
+        "nll": 1.6002866736001664,
+        "accuracy": 0.16666666666666666,
+        "brier": 0.7964285714285717,
+        "ece5": 0.03690476190476191
+      },
+      "manager_v0": {
+        "n": 12,
+        "nll": 2.4422391175314546,
+        "accuracy": 0.16666666666666666,
+        "brier": 1.2555853226403482,
+        "ece5": 0.6036958509848057
+      },
+      "manager_adapter": {
+        "n": 12,
+        "nll": 1.617236250753434,
+        "accuracy": 0.25,
+        "brier": 0.8126910373034475,
+        "ece5": 0.10757213071421819
+      },
+      "calibrated_adapter": {
+        "n": 12,
+        "nll": 1.5828124065218525,
+        "accuracy": 0.25,
+        "brier": 0.7907683141935782,
+        "ece5": 0.04078952929594878
+      },
+      "prior_conditioned": {
+        "n": 12,
+        "nll": 1.5861552955868936,
+        "accuracy": 0.25,
+        "brier": 0.7916155559490988,
+        "ece5": 0.04815167078148535
+      }
+    },
+    "all": {
+      "uniform": {
+        "n": 24,
+        "nll": 1.6190283786805086,
+        "accuracy": 0.16666666666666666,
+        "brier": 0.7991071428571431,
+        "ece5": 0.06994047619047623
+      },
+      "population": {
+        "n": 24,
+        "nll": 1.4321333050205347,
+        "accuracy": 0.4166666666666667,
+        "brier": 0.7104007687981685,
+        "ece5": 0.14475307035546806
+      },
+      "personal": {
+        "n": 24,
+        "nll": 1.3722184360529104,
+        "accuracy": 0.4166666666666667,
+        "brier": 0.6882794250776766,
+        "ece5": 0.12380567838801702
+      },
+      "manager_v0": {
+        "n": 24,
+        "nll": 2.563919918130798,
+        "accuracy": 0.16666666666666666,
+        "brier": 1.2971702138420467,
+        "ece5": 0.6225022424085044
+      },
+      "manager_adapter": {
+        "n": 24,
+        "nll": 1.6759165730930008,
+        "accuracy": 0.25,
+        "brier": 0.8307351854378057,
+        "ece5": 0.1315348045138675
+      },
+      "calibrated_adapter": {
+        "n": 24,
+        "nll": 1.6072855049003725,
+        "accuracy": 0.25,
+        "brier": 0.795490106729034,
+        "ece5": 0.01184639465005933
+      },
+      "prior_conditioned": {
+        "n": 24,
+        "nll": 1.3651527470462739,
+        "accuracy": 0.4583333333333333,
+        "brier": 0.6858729173379401,
+        "ece5": 0.1544291328263788
+      }
+    }
+  },
+  "contrasts": {
+    "known": {
+      "population": {
+        "delta_nll": -0.11982973793524883,
+        "case_bootstrap95_descriptive": [
+          -0.24502740719771118,
+          -0.004524030004195708
+        ]
+      },
+      "personal": {
+        "delta_nll": 0.0,
+        "case_bootstrap95_descriptive": [
+          0.0,
+          0.0
+        ]
+      },
+      "manager_adapter": {
+        "delta_nll": -0.5904466969269132,
+        "case_bootstrap95_descriptive": [
+          -1.010763107588197,
+          -0.14276981025405483
+        ]
+      }
+    },
+    "held": {
+      "population": {
+        "delta_nll": -0.014131378013272541,
+        "case_bootstrap95_descriptive": [
+          -0.05929295466194977,
+          0.03211961323595427
+        ]
+      },
+      "personal": {
+        "delta_nll": -0.014131378013272541,
+        "case_bootstrap95_descriptive": [
+          -0.05929295466194977,
+          0.03211961323595427
+        ]
+      },
+      "manager_adapter": {
+        "delta_nll": -0.031080955166540154,
+        "case_bootstrap95_descriptive": [
+          -0.23006595986197548,
+          0.16380717233036912
+        ]
+      }
+    },
+    "all": {
+      "population": {
+        "delta_nll": -0.06698055797426067,
+        "case_bootstrap95_descriptive": [
+          -0.14007745862814247,
+          -0.005621726453397311
+        ]
+      },
+      "personal": {
+        "delta_nll": -0.0070656890066362705,
+        "case_bootstrap95_descriptive": [
+          -0.029968594028721606,
+          0.014866799545186665
+        ]
+      },
+      "manager_adapter": {
+        "delta_nll": -0.3107638260467267,
+        "case_bootstrap95_descriptive": [
+          -0.5700524594422878,
+          -0.06716894381216176
+        ]
+      }
+    }
+  },
+  "mean_test_digit_mass": 0.29685548165192205,
+  "promotion": false,
+  "limits": "48 native forward rows; 24 test people, held 3 question families; case bootstrap ignores question dependence; prior is train-only exact question, personal is history-pattern cohort shrinkage not individual repeated labels; no external cohort, no semantic or base pretraining certification, no new neural weight training"
+}
