@@ -1,15 +1,19 @@
 import SwiftUI
 
-/// v13 のルート(オンボーディング→チャット1画面)。
+/// v13 のルート(オンボーディング→AI同意→チャット1画面)。
 struct V13Root: View {
     @State private var state = OnboardingState()
+    // 同意するまでチャット(とツイン同期)を開かない。同意は端末に保存する。
+    @State private var consented = ConsentStore.agreed
     var body: some View {
         ZStack {
             Theme.bg.ignoresSafeArea()
             if state.step < OnboardingConfig.steps.count {
                 OnboardingView()
-            } else {
+            } else if consented {
                 ChatView()
+            } else {
+                AIConsentView { consented = true }
             }
         }
         .environment(state)

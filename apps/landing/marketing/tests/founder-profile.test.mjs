@@ -15,7 +15,7 @@ test('public profiles preserve evidence boundaries and only the public contact',
   assert.match(html,/1,042,763/);assert.match(html,/441,570/);
   assert.doesNotMatch(html,/keiodaisuke|visa sponsorship|Three-month notice|staff members|Incorporated/i);
  }
- assert.match(read('pages/about.html'),/Founder &amp; Investor|Founder & Investor/);assert.match(read('pages/about.html'),/remain unvalidated/);
+ assert.match(read('pages/about.html'),/>CEO</);assert.match(read('pages/about.html'),/remain unvalidated/);
 });
 test('manifest includes profile and resume assets with verified integrity',()=>{
  const manifest=JSON.parse(read('route-manifest.json'));

@@ -1277,3 +1277,6 @@ products/anicca-products/web-apps/daily-dhamma-app/eas.json:generic-api-key:48
 # (https://posthog.com/docs/api#authentication). The same public key is already
 # baselined for products/anicca-products/aniccaios/aniccaios/AppDelegate.swift.
 apps/mobile/anicca-ios/aniccaios/Config.swift:generic-api-key:65
+# PostHog public project key (phc_ prefix, client-side ingestion key, write-only; https://posthog.com/docs/privacy).
+# Historical commit only, no longer in the tree. Exact fingerprint; decision trail: anicca-ops #1516.
+33df36adca4126c55114f658695132b60aa81bbf:apps/mobile/anicca-ios/aniccaios/Config.swift:generic-api-key:65

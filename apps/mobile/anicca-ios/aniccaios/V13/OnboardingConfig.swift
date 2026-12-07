@@ -61,7 +61,7 @@ enum OnboardingConfig {
         return .init(kind: .scenario(key: "scn_\(t)", options: options),
                      title: L10n.t(ja, en),
                      subtitle: L10n.t("あなたに合う話し方をつくるために聞くよ", "So I can talk the way that fits you"),
-                     mascot: "happy", source: "Mini-IPIP style scenario (public domain items), reworded")
+                     mascot: "happy", source: "Big Five scenario (own wording; BFI-44 style)")
     }
 
     static var mascotName: String { L10n.t("アニッチャ", "Anicca") }
@@ -138,7 +138,7 @@ enum OnboardingConfig {
                   title: L10n.t("いまの毎日のリズムには、満足してる?", "How satisfied are you with your routine?"),
                   subtitle: "", mascot: "happy", source: "Finch s26 (Revyl Atlas)"),
             // ツイン用の質問(自然な場面形式)。測る特性は従来と同じ。
-            // Big Five は Mini-IPIP 型(IPIPはパブリックドメイン)の各特性2項目(正方向 x1 / 逆転 x2)。
+            // Big Five は各特性2項目(正方向 x1 / 逆転 x2)。出典は Twin-2K-500 の Big Five 44項目(BFI-44, John et al., 1999)。
             // 1つの選択肢が両方の値を入れる: 高い→(5,1) / やや高い→(4,2) / やや低い→(2,4) / 低い→(1,5)。
             // リスク/損失は Twin-2K-500(CC BY 4.0)の項目と同じ金額・同じ選択の意味で、言い回しだけ変えている。
             trait("e", ja: "休みの日は、どうすごすのが好き?",

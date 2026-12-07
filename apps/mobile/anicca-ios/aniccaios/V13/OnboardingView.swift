@@ -112,11 +112,6 @@ struct OnboardingView: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("v13-scn-\(key)-\(opt.id)")
                 }
-                if key == "scn_o" {
-                    Text(L10n.t("質問の出典: Twin-2K-500 / Mini-IPIP をもとに言い換え\n(Toubia et al., CC BY 4.0)", "Adapted from Twin-2K-500 / Mini-IPIP\n(Toubia et al., CC BY 4.0)"))
-                        .font(.caption2).foregroundStyle(Theme.grey).multilineTextAlignment(.center)
-                        .padding(.top, 6)
-                }
             }
             .padding(.horizontal, 20)
         case .notification:

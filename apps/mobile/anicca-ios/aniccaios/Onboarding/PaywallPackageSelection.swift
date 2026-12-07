@@ -126,10 +126,13 @@ enum PaywallOfferingSelection {
 /// behind "Other plans". Packages from any other app are not shown.
 enum PaywallPlanDisplay {
     static func isVisible(planName: String) -> Bool {
-        planName == "annual" || planName == "monthly" || planName == "weekly" || planName == "lifetime"
+        // 1.12.1 (owner 2026-12-07, "follow the winners", "remove lifetime"): two plans,
+        // annual (default, with free trial) and monthly. Weekly and lifetime stay in the
+        // offering but are not shown.
+        planName == "annual" || planName == "monthly"
     }
 
-    /// Plans on the first screen. Annual is rank 0 so it stays above monthly.
+    /// Plans on the first screen (same pair as the visible plans).
     static func isPrimary(planName: String) -> Bool {
         planName == "annual" || planName == "monthly"
     }
@@ -138,9 +141,7 @@ enum PaywallPlanDisplay {
         switch planName {
         case "annual": return 0
         case "monthly": return 1
-        case "weekly": return 2
-        case "lifetime": return 3
-        default: return 4
+        default: return 3
         }
     }
 }

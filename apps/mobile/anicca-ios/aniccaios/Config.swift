@@ -127,8 +127,8 @@ enum AppConfig {
     }
 
     // Legal
-    static let termsURL = URL(string: "https://anicca.app/terms")!
-    static let privacyURL = URL(string: "https://anicca.app/privacy")!
+    static let termsURL = URL(string: "https://aniccaai.com/terms")!
+    static let privacyURL = URL(string: "https://aniccaai.com/privacy")!
 
     // v1.6.0: App version for schedule map selection
     static var appVersion: String {
