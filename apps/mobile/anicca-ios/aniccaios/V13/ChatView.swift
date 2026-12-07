@@ -305,7 +305,7 @@ struct ChatView: View {
         let rc = recentChat(); if !rc.isEmpty { ctx["recent_chat"] = rc }
         for (k, v) in state.answers where k.hasPrefix("b5_") || k == "risk" || k == "loss" { if let a = v.first { ctx[k] = a } }
         Task {
-            let reply = await ChatClient(baseURL: base).reply(to: text, context: ctx, replyToDeliveryId: replyTo)
+            let reply = await ChatClient(baseURL: base).reply(to: text, context: ctx, replyToDeliveryId: replyTo, twinLearning: UserDefaults.standard.bool(forKey: "anicca.twin.learning.v1"))
             await MainActor.run {
                 pending = max(0, pending - 1)
                 if let reply {
