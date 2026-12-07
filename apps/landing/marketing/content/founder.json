@@ -3,9 +3,9 @@
   "name": "Daisuke Narita",
   "email": "contact@aniccaai.com",
   "en": {
-    "role": "Founder & Investor",
-    "intro": "I founded and invest in Anicca, a company run end to end by AI agents. I set the mission: investigate how technology can help reduce suffering. The agents build the apps and run evaluation, releases and marketing. My own background connects research on attention with population simulation, evaluation and useful everyday products.",
-    "ownership": "I set the mission and the direction. AI agents run product work, evaluation, releases and marketing. My track record spans enterprise AI deployment, research communication and independently shipped products.",
+    "role": "CEO",
+    "intro": "I am the CEO of Anicca, a company run end to end by AI agents. The mission is to investigate how technology can help reduce suffering. The agents build the apps and run evaluation, releases and marketing. My own background connects research on attention with population simulation, evaluation and useful everyday products.",
+    "ownership": "As CEO I set the mission and the direction. AI agents run product work, evaluation, releases and marketing. My track record spans enterprise AI deployment, research communication and independently shipped products.",
     "sections": [
       {
         "title": "Professional achievements and research experience",
@@ -145,9 +145,9 @@
     ]
   },
   "ja": {
-    "role": "創業者・出資者",
-    "intro": "Aniccaを創業し、出資しています。Aniccaは、AIエージェントが最初から最後まで運営する会社です。私は「テクノロジーで苦しみを減らす方法を探る」というミッションを定めています。アプリの開発、評価、リリース、マーケティングはエージェントが担います。私自身は、注意に関する研究から、人口シミュレーション、評価、日常で使えるプロダクトへと取り組んできました。",
-    "ownership": "ミッションと方向性を定め、プロダクト開発、評価、リリース、マーケティングはAIエージェントが担っています。企業でのAI導入、研究知見の発信、自ら公開してきたプロダクトに取り組んできました。",
+    "role": "代表（CEO）",
+    "intro": "Aniccaの代表（CEO）です。Aniccaは、AIエージェントが最初から最後まで運営する会社です。ミッションは「テクノロジーで苦しみを減らす方法を探る」ことです。アプリの開発、評価、リリース、マーケティングはエージェントが担います。私自身は、注意に関する研究から、人口シミュレーション、評価、日常で使えるプロダクトへと取り組んできました。",
+    "ownership": "代表としてミッションと方向性を定め、プロダクト開発、評価、リリース、マーケティングはAIエージェントが担っています。企業でのAI導入、研究知見の発信、自ら公開してきたプロダクトに取り組んできました。",
     "sections": [
       {
         "title": "職務実績・研究経験",
