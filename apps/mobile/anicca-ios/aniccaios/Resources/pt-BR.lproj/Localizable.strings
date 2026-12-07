@@ -1293,11 +1293,11 @@
 // MARK: - Paywall Variant B (1.8.5+ Free Trial)
 "paywall_b_cta_no_trial" = "Comece sua jornada agora";
 "paywall_b_cta_trial" = "Começar grátis";
-"paywall_b_trust_no_trial" = "Cancele quando quiser · Satisfação garantida";
+"paywall_b_trust_no_trial" = "Cancele quando quiser nos Ajustes.";
 "paywall_b_trust_trial" = "3 dias grátis, depois %@ · Cancele quando quiser";
 "paywall_no_payment_now_cancel" = "Sem pagamento agora. Cancele quando quiser em Ajustes.";
 "paywall_cancel_anytime_settings" = "Cancele quando quiser em Ajustes.";
-"paywall_trial_timeline_start" = "Início do teste gratuito — tudo liberado";
+"paywall_trial_timeline_start" = "Início do teste gratuito";
 "paywall_trial_timeline_reminder" = "Vamos te lembrar antes do fim do teste";
 "paywall_trial_timeline_charge" = "Fim do teste — %@ se você não cancelar antes";
 "paywall_trial_timeline_promise" = "Sempre avisaremos você antes de qualquer cobrança.";
@@ -1308,10 +1308,10 @@
 "paywall_b_per_lifetime" = " · pagamento único";
 "paywall_b_plan_lifetime" = "Vitalício";
 "paywall_b_feature_cancel" = "Cancele quando quiser, sem perguntas";
-"paywall_b_feature_personalized" = "Se adapta às suas dificuldades";
-"paywall_b_feature_nudges" = "Lembretes no momento certo";
-"paywall_b_subtitle" = "Cartões diários para te ajudar nos momentos difíceis";
-"paywall_b_title" = "Palavras gentis quando você mais precisa";
+"paywall_b_feature_personalized" = "A Anicca aprende você com perguntas curtas";
+"paywall_b_feature_nudges" = "Pequenas metas do dia";
+"paywall_b_subtitle" = "Perguntas curtas e pequenas metas do dia";
+"paywall_b_title" = "Fale com a Anicca,\nque aprende você com perguntas curtas";
 "paywall_plan_cta_trial" = "Começar grátis";
 "paywall_plan_cta_no_trial" = "Começar jornada";
 "paywall_plan_trust_trial" = "3 dias grátis, depois %@. Cancele quando quiser.";
@@ -1387,9 +1387,8 @@
 "growth_notification_settings" = "Gerenciar permissões de notificação";
 
 /* Optional Premium after the free experience. */
-"soft_paywall_free_benefit" = "Grátis: ler, salvar e compartilhar afirmações";
-"soft_paywall_premium_benefit" = "Premium: 8 temas e 4 lembretes diários";
-
+"soft_paywall_free_benefit" = "Grátis: perguntas curtas, fale com a Anicca e pequenas metas do dia";
+"soft_paywall_premium_benefit" = "Premium: continue falando com a Anicca depois de 5 mensagens por dia";
 // Phase 1 personalization (2026-11-14)
 "growth_goal_focus" = "Foco";
 "growth_name_title" = "Como devemos te chamar?";

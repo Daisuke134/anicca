@@ -3,9 +3,9 @@ import RevenueCat
 import StoreKit
 import UIKit
 
-/// The annual plan is the only card on the first screen (issue #731).
-/// Weekly, lifetime, and any other non-annual package stay purchasable
-/// and unfold in place behind "Other plans". There is no other-plans sheet.
+/// Finch layout: annual (highlighted, selected by default, free-trial line)
+/// and monthly are on the first screen. Weekly and lifetime stay in
+/// `anicca_variant_b` and unfold behind "Other plans".
 struct PaywallVariantBView: View {
     let variant: String
     let onPurchaseSuccess: (CustomerInfo) -> Void
@@ -156,8 +156,9 @@ struct PaywallVariantBView: View {
     private var loadingContent: some View {
         VStack(spacing: 12) {
             ProgressView()
-            if showReloadAfterTimeout {
+            if PaywallLoadRecovery.shouldOfferRetry(packagesEmpty: packages.isEmpty, elapsed: showReloadAfterTimeout ? PaywallLoadRecovery.retryDelay : 0) {
                 Text(String(localized: "paywall_b_load_failed"))
+                    .accessibilityIdentifier("paywall-load-failed")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -171,9 +172,11 @@ struct PaywallVariantBView: View {
                     Text(String(localized: "paywall_b_retry"))
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
+                        .accessibilityIdentifier("paywall-load-retry")
                 }
                 .buttonStyle(PressScaleButtonStyle())
                 .font(.headline)
+                .accessibilityIdentifier("paywall-load-retry")
             }
         }
         .padding(.vertical, 24)
@@ -341,8 +344,8 @@ struct PaywallVariantBView: View {
     }
 
     /// Plans still for sale, in display order: annual (highlighted,
-    /// default), weekly, lifetime. Monthly is filtered out here — see
-    /// PaywallPlanDisplay. The first screen shows only `featuredPackages`.
+    /// default, free trial), monthly, then weekly and lifetime.
+    /// The first screen shows `featuredPackages` (annual and monthly).
     private var orderedPackages: [Package] {
         let visible = packages.filter {
             PaywallPlanDisplay.isVisible(planName: Self.planIdentifierName(for: $0.packageType))
@@ -352,12 +355,16 @@ struct PaywallVariantBView: View {
         }
     }
 
+    private func isPrimaryPlan(_ package: Package) -> Bool {
+        PaywallPlanDisplay.isPrimary(planName: Self.planIdentifierName(for: package.packageType))
+    }
+
     private var featuredPackages: [Package] {
-        PaywallPlanPresentation.featured(orderedPackages) { $0.packageType == .annual }
+        PaywallPlanPresentation.featured(orderedPackages) { isPrimaryPlan($0) }
     }
 
     private var foldedPackages: [Package] {
-        PaywallPlanPresentation.folded(orderedPackages) { $0.packageType == .annual }
+        PaywallPlanPresentation.folded(orderedPackages) { isPrimaryPlan($0) }
     }
 
     private func offerCard(package: Package, isSelected: Bool, prominent: Bool) -> some View {
@@ -565,8 +572,11 @@ struct PaywallVariantBView: View {
     }
 
     private func scheduleReloadTimeout() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
-            if packages.isEmpty { showReloadAfterTimeout = true }
+        let delay = PaywallLoadRecovery.retryDelay
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+            if PaywallLoadRecovery.shouldOfferRetry(packagesEmpty: packages.isEmpty, elapsed: delay) {
+                showReloadAfterTimeout = true
+            }
             Task {
                 let loaded = await refreshStorefrontEligibility()
                 trackOfferingLoadResult(loaded)

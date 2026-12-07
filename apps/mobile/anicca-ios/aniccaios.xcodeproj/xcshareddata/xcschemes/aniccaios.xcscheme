@@ -46,6 +46,16 @@
             ReferencedContainer = "container:aniccaios.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
+      <StoreKitConfigurationFileReference
+         identifier = "../../aniccaios/Anicca.storekit">
+      </StoreKitConfigurationFileReference>
+      <EnvironmentVariables>
+         <EnvironmentVariable
+            key = "PAYWALL_PROOF_DIR"
+            value = "/tmp/anicca-paywall-proof"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+      </EnvironmentVariables>
    </TestAction>
    <LaunchAction
       buildConfiguration = "Release"

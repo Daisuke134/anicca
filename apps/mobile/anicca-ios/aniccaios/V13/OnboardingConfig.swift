@@ -69,7 +69,7 @@ enum OnboardingConfig {
     static var steps: [V13OnboardingStep] {
         var list: [V13OnboardingStep] = [
             .init(kind: .welcome,
-                  title: L10n.t("毎日30秒。\nあなたの分身が育つ", "30 seconds a day.\nYour twin grows"),
+                  title: L10n.t("わたしはアニッチャ。\n話したいときは、ここに来てね", "I'm Anicca.\nCome talk with me"),
                   subtitle: "", mascot: "canonical",
                   source: "I Am ch2 Welcome (screensdesign)"),
             .init(kind: .input(key: "name",

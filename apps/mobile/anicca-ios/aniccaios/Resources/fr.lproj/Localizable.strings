@@ -1293,11 +1293,11 @@
 // MARK: - Paywall Variant B (1.8.5+ Free Trial)
 "paywall_b_cta_no_trial" = "Commencez votre voyage maintenant";
 "paywall_b_cta_trial" = "Commencer gratuitement";
-"paywall_b_trust_no_trial" = "Annulable à tout moment · Satisfaction garantie";
+"paywall_b_trust_no_trial" = "Résiliation à tout moment dans Réglages.";
 "paywall_b_trust_trial" = "3 jours gratuits, puis %@ · Annulez à tout moment";
 "paywall_no_payment_now_cancel" = "Aucun paiement maintenant. Résiliation à tout moment dans Réglages.";
 "paywall_cancel_anytime_settings" = "Résiliation à tout moment dans Réglages.";
-"paywall_trial_timeline_start" = "Début de l'essai gratuit — tout est débloqué";
+"paywall_trial_timeline_start" = "Début de l'essai gratuit";
 "paywall_trial_timeline_reminder" = "Nous vous préviendrons avant la fin de votre essai";
 "paywall_trial_timeline_charge" = "Fin de l'essai — %@ sauf annulation avant";
 "paywall_trial_timeline_promise" = "Nous vous préviendrons toujours avant tout prélèvement.";
@@ -1308,10 +1308,10 @@
 "paywall_b_per_lifetime" = " · paiement unique";
 "paywall_b_plan_lifetime" = "À vie";
 "paywall_b_feature_cancel" = "Annulable à tout moment, sans condition";
-"paywall_b_feature_personalized" = "S'adapte à vos difficultés personnelles";
-"paywall_b_feature_nudges" = "Des rappels au bon moment";
-"paywall_b_subtitle" = "Des cartes quotidiennes pour vous accompagner dans les moments difficiles";
-"paywall_b_title" = "Des mots doux quand vous en avez le plus besoin";
+"paywall_b_feature_personalized" = "Anicca apprend à vous connaître par de courtes questions";
+"paywall_b_feature_nudges" = "Petits objectifs du jour";
+"paywall_b_subtitle" = "Questions courtes et petits objectifs du jour";
+"paywall_b_title" = "Parlez avec Anicca,\nqui apprend à vous connaître";
 "paywall_plan_cta_trial" = "Commencer gratuitement";
 "paywall_plan_cta_no_trial" = "Commencer le voyage";
 "paywall_plan_trust_trial" = "3 jours gratuits, puis %@. Annulez à tout moment.";
@@ -1387,9 +1387,8 @@
 "growth_notification_settings" = "Gérer les autorisations de notification";
 
 /* Optional Premium after the free experience. */
-"soft_paywall_free_benefit" = "Gratuit : lire, enregistrer et partager";
-"soft_paywall_premium_benefit" = "Premium : 8 thèmes et 4 rappels par jour";
-
+"soft_paywall_free_benefit" = "Gratuit : courtes questions, parler avec Anicca et petits objectifs du jour";
+"soft_paywall_premium_benefit" = "Premium : continuer à parler avec Anicca après 5 messages par jour";
 // Phase 1 personalization (2026-11-14)
 "growth_goal_focus" = "Concentration";
 "growth_name_title" = "Comment pouvons-nous t'appeler ?";
