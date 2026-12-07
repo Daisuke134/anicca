@@ -95,19 +95,19 @@
       "source": "pages/about.html",
       "public_route": "/about",
       "export_path": "about.html",
-      "sha256": "89282d693ec2a9bf71c64240faed751bf28711228208dee3ffa800cd7c793e6c"
+      "sha256": "04d4af1068c7c2aa7049810930d7358b75004e2a94822e7b52c669a452919b86"
     },
     {
       "source": "pages/about-ja.html",
       "public_route": "/about/ja",
       "export_path": "about/ja.html",
-      "sha256": "44d247d87b13fce842fc840d393061e64f911e96ee04aef2fc581059555a03cd"
+      "sha256": "f6144d75d3c1948aeb2c9fbe03c732945eb6b42e7b67be10fe0be207a33e1e6b"
     },
     {
       "source": "assets/public-resume.pdf",
       "public_route": "/cv.pdf",
       "export_path": "cv.pdf",
-      "sha256": "8f9fb6492fdfcde2f870648ab6793fec50d13a5835a67a01ebf6c03a851681e1"
+      "sha256": "d550912d4416133b96d6c57ef40fa3298b1d0a0402bb8dea2e8ee89a4a34d146"
     }
   ]
 }
