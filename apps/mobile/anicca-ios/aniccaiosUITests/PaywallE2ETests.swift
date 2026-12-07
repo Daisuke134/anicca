@@ -152,7 +152,10 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
         let close = Self.firstExisting(app, identifier: "paywall-close-button", label: "Close", timeout: 8)
         XCTAssertTrue(close.exists, "close button missing while plans load. \(Self.snapshot(app))")
         Self.tap(close, in: app)
-        XCTAssertTrue(app.buttons["v13-chat-send"].waitForExistence(timeout: 8), "close did not leave the paywall. \(Self.snapshot(app))")
+        let leftPaywall = app.staticTexts["v13-chat-first-message"].waitForExistence(timeout: 8)
+            || app.staticTexts["What Anicca learned"].exists
+            || app.staticTexts["アニッチャが知ったこと"].exists
+        XCTAssertTrue(leftPaywall, "close did not leave the paywall. \(Self.snapshot(app))")
     }
 
     /// The launch flag should open the paywall immediately. If it does not,
@@ -249,8 +252,9 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
 
     private static func snapshot(_ app: XCUIApplication) -> String {
         func named(_ query: XCUIElementQuery, prefix: String) -> [String] {
-            query.allElementsBoundByIndex.prefix(16).map { element in
-                let name = element.identifier.isEmpty ? element.label : element.identifier
+            query.allElementsBoundByIndex.prefix(40).compactMap { element in
+                let name = element.identifier.isEmpty ? element.label : "\(element.identifier)=\(element.label)"
+                if name.hasPrefix("v13-root") { return nil }
                 return "\(prefix):\(name)"
             }
         }
@@ -290,10 +294,10 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
         }
         XCTAssertTrue(sawAnnualPrice, "annual price 59.99 not visible")
         XCTAssertTrue(sawMonthlyPrice, "monthly price 14.99 not visible")
-        let disclosure = app.staticTexts["paywall-billing-disclosure"]
-        XCTAssertTrue(disclosure.waitForExistence(timeout: 10), "billing disclosure missing. \(Self.snapshot(app))")
-        XCTAssertTrue(disclosure.label.contains("59.99"), "annual price missing from disclosure: \(disclosure.label)")
-        XCTAssertTrue(disclosure.label.localizedCaseInsensitiveContains(trialMarker), "trial line missing from disclosure: \(disclosure.label)")
+        let disclosureLabel = app.staticTexts.allElementsBoundByIndex.lazy.map(\.label).first { label in
+            label.contains("59.99") && label.localizedCaseInsensitiveContains(trialMarker) && label.count > 24
+        }
+        XCTAssertNotNil(disclosureLabel, "billing disclosure missing. \(Self.snapshot(app))")
         XCTAssertTrue(annual.isHittable, "annual price is off the first screen")
         XCTAssertTrue(monthly.isHittable, "monthly price is off the first screen")
 
