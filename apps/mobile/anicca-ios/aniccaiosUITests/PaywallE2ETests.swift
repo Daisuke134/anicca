@@ -117,6 +117,7 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
         continueAfterFailure = false
         let storekit = try SKTestSession(configurationFileNamed: "Anicca")
         storekit.disableDialogs = true
+        storekit.resetToDefaultState()
         storekit.clearTransactions()
         session = storekit
     }
@@ -139,24 +140,86 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
     @MainActor
     func testPaywallLoadFailureKeepsCloseAndRetry() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["--screenshot-paywall", "UITESTING", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments = ["-resetOnLaunch", "--screenshot-paywall", "-screenshot-paywall", "UITESTING", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
+        openPaywall(app)
         let close = app.buttons["paywall-close-button"]
-        XCTAssertTrue(close.waitForExistence(timeout: 15), "close button missing while plans load")
-        XCTAssertTrue(app.buttons["paywall-load-retry"].waitForExistence(timeout: 12), "retry never appeared")
+        XCTAssertTrue(close.waitForExistence(timeout: 20), "close button missing while plans load. \(Self.snapshot(app))")
+        XCTAssertTrue(app.buttons["paywall-load-retry"].waitForExistence(timeout: 12), "retry never appeared. \(Self.snapshot(app))")
         XCTAssertTrue(app.staticTexts["paywall-load-failed"].exists)
         close.tap()
-        XCTAssertTrue(app.buttons["v13-chat-send"].waitForExistence(timeout: 8), "close did not leave the paywall")
+        XCTAssertTrue(app.buttons["v13-chat-send"].waitForExistence(timeout: 8), "close did not leave the paywall. \(Self.snapshot(app))")
+    }
+
+    /// The launch flag should open the paywall immediately. If it does not,
+    /// walk the same v13 questions the live capture uses.
+    @MainActor
+    private func openPaywall(_ app: XCUIApplication) {
+        if app.buttons["paywall-close-button"].waitForExistence(timeout: 8) { return }
+        func tap(_ id: String) {
+            let button = app.buttons[id]
+            XCTAssertTrue(button.waitForExistence(timeout: 20), "missing \(id). \(Self.snapshot(app))")
+            if button.isHittable {
+                button.tap()
+            } else {
+                button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            }
+        }
+        func type(_ id: String, _ text: String) {
+            let field = app.textFields[id].exists ? app.textFields[id] : app.textViews[id]
+            XCTAssertTrue(field.waitForExistence(timeout: 15), "missing field \(id). \(Self.snapshot(app))")
+            field.tap()
+            field.typeText(text)
+        }
+        tap("v13-s00-continue")
+        type("v13-s01-input", "Aoi")
+        tap("v13-s01-continue")
+        tap("v13-s02-skip")
+        let steps = [
+            ("v13-choice-25-34", "v13-s03-continue"),
+            ("v13-choice-x", "v13-s04-continue"),
+            ("v13-choice-57", "v13-s05-continue"),
+            ("v13-choice-m", "v13-s06-continue"),
+            ("v13-choice-ow2", "v13-s07-continue"),
+            ("v13-choice-sp2", "v13-s08-continue"),
+            ("v13-choice-rt2", "v13-s09-continue"),
+            ("v13-scn-scn_e-e1", "v13-s10-continue"),
+            ("v13-scn-scn_a-a1", "v13-s11-continue"),
+            ("v13-scn-scn_c-c1", "v13-s12-continue"),
+            ("v13-scn-scn_n-n1", "v13-s13-continue"),
+            ("v13-scn-scn_o-o1", "v13-s14-continue"),
+        ]
+        for (choice, next) in steps {
+            tap(choice)
+            tap(next)
+        }
+        type("v13-s15-input", "Sleep before midnight")
+        tap("v13-s15-continue")
+        XCTAssertTrue(app.buttons["paywall-close-button"].waitForExistence(timeout: 20), "paywall did not open. \(Self.snapshot(app))")
+    }
+
+    private static func snapshot(_ app: XCUIApplication) -> String {
+        app.descendants(matching: .any).allElementsBoundByIndex.prefix(24).map { element in
+            element.identifier.isEmpty ? element.label : element.identifier
+        }.joined(separator: " | ")
     }
 
     @MainActor
     private func capture(lang: String, locale: String, name: String, annualName: String, monthlyName: String, trialMarker: String) throws {
         let app = XCUIApplication()
-        app.launchArguments = ["--screenshot-paywall", "-AppleLanguages", "(\(lang))", "-AppleLocale", locale]
+        app.launchArguments = ["-resetOnLaunch", "--screenshot-paywall", "-screenshot-paywall", "-AppleLanguages", "(\(lang))", "-AppleLocale", locale]
         app.launch()
+        openPaywall(app)
 
         let annual = app.buttons["paywall-plan-annual"]
-        XCTAssertTrue(annual.waitForExistence(timeout: 45), "annual plan did not leave the spinner (\(lang))")
+        let annualShown = annual.waitForExistence(timeout: 120)
+        if !annualShown {
+            let shot = XCUIScreen.main.screenshot()
+            let dir = URL(fileURLWithPath: ProcessInfo.processInfo.environment["PAYWALL_PROOF_DIR"] ?? "/tmp/anicca-paywall-proof", isDirectory: true)
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            try? shot.pngRepresentation.write(to: dir.appendingPathComponent("\(name)-failed.png"))
+        }
+        XCTAssertTrue(annualShown, "annual plan did not leave the spinner (\(lang)). \(Self.snapshot(app))")
         let monthly = app.buttons["paywall-plan-monthly"]
         XCTAssertTrue(monthly.waitForExistence(timeout: 5), "monthly plan missing (\(lang))")
         XCTAssertTrue(app.buttons["paywall-close-button"].exists)

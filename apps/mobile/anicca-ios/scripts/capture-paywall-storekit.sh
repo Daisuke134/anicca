@@ -29,6 +29,6 @@ xcodebuild test \
   CODE_SIGNING_ALLOWED=NO
 status=$?
 set -e
-cp -f "$PROOF_DIR"/paywall-ja.png "$PROOF_DIR"/paywall-en.png paywall-proof/ 2>/dev/null || true
+cp -f "$PROOF_DIR"/*.png paywall-proof/ 2>/dev/null || true
 echo "xcodebuild status=$status"
 exit "$status"
