@@ -47,15 +47,14 @@ final class PaywallDisclosureTests: XCTestCase {
     // winner I am's three tiers): the paywall sells exactly three
     // plans — annual highlighted first, then weekly, then lifetime.
     // Monthly is not sold on the paywall.
-    func testPaywallShowsExactlyThreePlans() {
+    func testPaywallShowsAnnualAndMonthly() {
         XCTAssertTrue(PaywallPlanDisplay.isVisible(planName: "annual"))
-        XCTAssertTrue(PaywallPlanDisplay.isVisible(planName: "weekly"))
-        XCTAssertTrue(PaywallPlanDisplay.isVisible(planName: "lifetime"))
-        XCTAssertFalse(PaywallPlanDisplay.isVisible(planName: "monthly"))
+        XCTAssertTrue(PaywallPlanDisplay.isVisible(planName: "monthly"))
+        XCTAssertFalse(PaywallPlanDisplay.isVisible(planName: "weekly"))
+        XCTAssertFalse(PaywallPlanDisplay.isVisible(planName: "lifetime"))
         XCTAssertFalse(PaywallPlanDisplay.isVisible(planName: "six-month"))
         XCTAssertFalse(PaywallPlanDisplay.isVisible(planName: "custom"))
-        XCTAssertLessThan(PaywallPlanDisplay.rank(planName: "annual"), PaywallPlanDisplay.rank(planName: "weekly"))
-        XCTAssertLessThan(PaywallPlanDisplay.rank(planName: "weekly"), PaywallPlanDisplay.rank(planName: "lifetime"))
+        XCTAssertLessThan(PaywallPlanDisplay.rank(planName: "annual"), PaywallPlanDisplay.rank(planName: "monthly"))
     }
 
     // Issue #731: the first screen is the annual card. Weekly and

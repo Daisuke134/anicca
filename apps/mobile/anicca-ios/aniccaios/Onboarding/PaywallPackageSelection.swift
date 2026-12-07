@@ -133,14 +133,16 @@ enum PaywallOfferingSelection {
 /// "Other plans" (see PaywallPlanPresentation).
 enum PaywallPlanDisplay {
     static func isVisible(planName: String) -> Bool {
-        planName == "annual" || planName == "weekly" || planName == "lifetime"
+        // 1.12.1 (owner 2026-12-07, "follow the winners"): two plans, annual
+        // (default, with free trial) and monthly. Weekly and lifetime stay in
+        // the offering but are not shown.
+        planName == "annual" || planName == "monthly"
     }
 
     static func rank(planName: String) -> Int {
         switch planName {
         case "annual": return 0
-        case "weekly": return 1
-        case "lifetime": return 2
+        case "monthly": return 1
         default: return 3
         }
     }

@@ -353,11 +353,12 @@ struct PaywallVariantBView: View {
     }
 
     private var featuredPackages: [Package] {
-        PaywallPlanPresentation.featured(orderedPackages) { $0.packageType == .annual }
+        // 1.12.1: annual + monthly both sit on the first screen; nothing is folded.
+        orderedPackages
     }
 
     private var foldedPackages: [Package] {
-        PaywallPlanPresentation.folded(orderedPackages) { $0.packageType == .annual }
+        []
     }
 
     private func offerCard(package: Package, isSelected: Bool, prominent: Bool) -> some View {
