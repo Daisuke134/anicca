@@ -124,13 +124,18 @@ struct PaywallFlowContainer: View {
                 .transition(.opacity)
             }
 
-            Group {
+            if PaywallGateVariant.showsCloseButton(
+                flowID: flowID,
+                variant: PaywallGateVariant.resolve(offeringIdentifier: appState.cachedOffering?.identifier)
+            ) {
                 Button(action: onDismiss) {
                     Image(systemName: "xmark")
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(.secondary)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
+                        .accessibilityIdentifier("paywall-close-button")
+                        .accessibilityLabel(Text(String(localized: "common_close")))
                 }
                 .buttonStyle(PressScaleButtonStyle())
                 .accessibilityIdentifier("paywall-close-button")

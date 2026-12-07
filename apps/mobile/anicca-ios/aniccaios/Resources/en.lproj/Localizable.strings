@@ -1396,15 +1396,15 @@
 "onboarding_notifications_evening" = "Evening reflection";
 
 /* ========== Onboarding v2: 3-Step Paywall ========== */
-"paywall_primer_title" = "Your personalized plan\nis ready";
-"paywall_primer_subtitle" = "Start your journey with words crafted just for you.";
-"paywall_primer_feature1" = "Full access to all features";
-"paywall_primer_feature2" = "Personalized reminders";
+"paywall_primer_title" = "Anicca is ready to talk";
+"paywall_primer_subtitle" = "Short questions, talk with Anicca, and small daily goals.";
+"paywall_primer_feature1" = "Anicca learns you from short questions";
+"paywall_primer_feature2" = "Talk with Anicca, and small daily goals";
 "paywall_primer_feature3" = "Cancel anytime";
-"paywall_plan_title" = "Gentle words\nfor your daily moments";
-"paywall_plan_subtitle" = "Daily cards with words chosen just for you.";
-"paywall_plan_feature_access" = "Full access to all features";
-"paywall_plan_feature_nudges" = "Personalized reminders";
+"paywall_plan_title" = "Talk with Anicca";
+"paywall_plan_subtitle" = "Short questions, talk with Anicca, and small daily goals.";
+"paywall_plan_feature_access" = "Keep talking with Anicca after 5 messages a day";
+"paywall_plan_feature_nudges" = "Small daily goals";
 "paywall_plan_feature_cancel" = "Cancel anytime";
 "paywall_plan_yearly_badge" = "BEST VALUE";
 "paywall_plan_price_yearly" = "%@/yr";
@@ -1417,17 +1417,17 @@
 "paywall_plan_trust" = "No commitment. Cancel anytime.";
 "paywall_plan_trust_trial" = "3 days free, then %@. Cancel anytime.";
 "paywall_plan_trial_badge" = "3 DAYS FREE";
-"paywall_plan_review" = "\"This app actually made me stop and think.\" — A real user";
+"paywall_plan_review" = "Short questions, talk with Anicca, and small daily goals.";
 "paywall_plan_maybe_later" = "Maybe later";
 "paywall_plan_restore" = "Restore Purchases";
 "paywall_plan_terms" = "Terms";
 "paywall_plan_privacy" = "Privacy";
 
 // MARK: - Paywall Variant B (A/B Test)
-"paywall_b_title" = "A twin that learns how you feel";
-"paywall_b_subtitle" = "Daily cards to help you through your struggles";
-"paywall_b_feature_nudges" = "Reminders at the right moment";
-"paywall_b_feature_personalized" = "Adapts to your unique struggles";
+"paywall_b_title" = "Talk with Anicca,\nwho learns you";
+"paywall_b_subtitle" = "Short questions and small daily goals";
+"paywall_b_feature_nudges" = "Small daily goals";
+"paywall_b_feature_personalized" = "Anicca learns you from short questions";
 "paywall_b_feature_cancel" = "Cancel anytime, no questions asked";
 "paywall_b_per_year" = "/yr";
 "paywall_b_per_month" = "/mo";
@@ -1440,12 +1440,12 @@
 "paywall_b_daily_price" = "Just %@ per day";
 "paywall_b_cta_no_trial" = "Start Your Journey Now";
 "paywall_b_cta_trial" = "Start For Free";
-"paywall_b_review" = "\"Anicca helped me be kinder to myself.\"";
-"paywall_b_trust_no_trial" = "Cancel anytime · Satisfaction guaranteed";
+"paywall_b_review" = "Short questions, talk with Anicca, and small daily goals.";
+"paywall_b_trust_no_trial" = "Cancel anytime in Settings.";
 "paywall_b_trust_trial" = "3 days free, then %@ · Cancel anytime";
 "paywall_no_payment_now_cancel" = "No payment now. Cancel anytime in Settings.";
 "paywall_cancel_anytime_settings" = "Cancel anytime in Settings.";
-"paywall_trial_timeline_start" = "Free trial starts — everything unlocked";
+"paywall_trial_timeline_start" = "Free trial starts";
 "paywall_trial_timeline_reminder" = "We remind you before your trial ends";
 "paywall_trial_timeline_charge" = "Trial ends — %@ unless you cancel first";
 "paywall_trial_timeline_promise" = "We'll always let you know before you're charged.";
@@ -2754,9 +2754,8 @@
 "growth_notification_settings" = "Manage notification permissions";
 
 /* Optional Premium after the free experience. */
-"soft_paywall_free_benefit" = "Free: 5 messages a day, your goals, morning and evening check-ins";
-"soft_paywall_premium_benefit" = "Premium: unlimited chat, and a twin that keeps learning";
-
+"soft_paywall_free_benefit" = "Free: short questions, talk with Anicca, and small daily goals";
+"soft_paywall_premium_benefit" = "Premium: keep talking with Anicca after 5 messages a day";
 // Phase 1 personalization (2026-11-14)
 "growth_goal_focus" = "Focus";
 "growth_name_title" = "What should we call you?";

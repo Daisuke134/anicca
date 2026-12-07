@@ -274,23 +274,51 @@ final class PaywallPackageSelectionTests {
         }
     }
 
-    func testDefaultScreenFeaturesOnlyTheAnnualPlan() {
+    func testFirstScreenShowsAnnualThenMonthlyAndFoldsTheRest() {
         let plans = ["weekly", "lifetime", "monthly", "annual"]
-        let featured = PaywallPlanPresentation.featured(plans) { $0 == "annual" }
-        let folded = PaywallPlanPresentation.folded(plans) { $0 == "annual" }
-        precondition(featured == ["annual"])
-        precondition(folded == ["weekly", "lifetime", "monthly"])
+        let isPrimary = { PaywallPlanDisplay.isPrimary(planName: $0) }
+        let featured = PaywallPlanPresentation.featured(plans, isPrimary: isPrimary)
+        let folded = PaywallPlanPresentation.folded(plans, isPrimary: isPrimary)
+        // Offering order is preserved, so monthly stays ahead of annual until ranking.
+        precondition(featured == ["monthly", "annual"])
+        precondition(folded == ["weekly", "lifetime"])
+        precondition(PaywallPlanDisplay.isVisible(planName: "annual"))
+        precondition(PaywallPlanDisplay.isVisible(planName: "monthly"))
+        precondition(!PaywallPlanDisplay.isVisible(planName: "weekly"))   // 1.12.1: hidden, not folded
+        precondition(!PaywallPlanDisplay.isVisible(planName: "lifetime"))
+        precondition(!PaywallPlanDisplay.isVisible(planName: "six-month"))
+        precondition(PaywallPlanDisplay.rank(planName: "annual") < PaywallPlanDisplay.rank(planName: "monthly"))
+        precondition(PaywallPlanDisplay.rank(planName: "monthly") < PaywallPlanDisplay.rank(planName: "weekly"))
+    }
+
+    func testOrderedPrimaryPlansPutAnnualAboveMonthly() {
+        let plans = ["weekly", "lifetime", "monthly", "annual"]
+        let ordered = PaywallPlanOrdering.ordered(plans.filter { PaywallPlanDisplay.isVisible(planName: $0) }) {
+            PaywallPlanDisplay.rank(planName: $0)
+        }
+        let featured = PaywallPlanPresentation.featured(ordered) { PaywallPlanDisplay.isPrimary(planName: $0) }
+        precondition(featured == ["annual", "monthly"])
+        precondition(PaywallPlanPresentation.folded(ordered) { PaywallPlanDisplay.isPrimary(planName: $0) }.isEmpty)   // weekly/lifetime are not shown
     }
 
     func testFoldedPlansKeepOfferingOrderBehindOtherPlans() {
-        let plans = ["annual", "weekly", "lifetime"]
-        precondition(PaywallPlanPresentation.folded(plans) { $0 == "annual" } == ["weekly", "lifetime"])
+        let plans = ["annual", "monthly", "weekly", "lifetime"]
+        precondition(PaywallPlanPresentation.folded(plans) { PaywallPlanDisplay.isPrimary(planName: $0) } == ["weekly", "lifetime"])
     }
 
-    func testMissingAnnualKeepsEveryVisiblePlanOnTheFirstScreen() {
+    func testMissingPrimaryPlansKeepsEveryVisiblePlanOnTheFirstScreen() {
         let plans = ["weekly", "lifetime"]
-        precondition(PaywallPlanPresentation.featured(plans) { $0 == "annual" } == plans)
-        precondition(PaywallPlanPresentation.folded(plans) { $0 == "annual" }.isEmpty)
+        precondition(PaywallPlanPresentation.featured(plans) { PaywallPlanDisplay.isPrimary(planName: $0) } == plans)
+        precondition(PaywallPlanPresentation.folded(plans) { PaywallPlanDisplay.isPrimary(planName: $0) }.isEmpty)
+    }
+
+    func testLoadFailureOffersRetryOnlyAfterTheWaitAndOnlyWhileEmpty() {
+        precondition(!PaywallLoadRecovery.shouldOfferRetry(packagesEmpty: true, elapsed: 0))
+        precondition(!PaywallLoadRecovery.shouldOfferRetry(packagesEmpty: true, elapsed: PaywallLoadRecovery.retryDelay - 0.1))
+        precondition(PaywallLoadRecovery.shouldOfferRetry(packagesEmpty: true, elapsed: PaywallLoadRecovery.retryDelay))
+        precondition(!PaywallLoadRecovery.shouldOfferRetry(packagesEmpty: false, elapsed: PaywallLoadRecovery.retryDelay + 5))
+        precondition(PaywallGateVariant.showsCloseButton(flowID: "onboarding", variant: .soft))
+        precondition(PaywallGateVariant.showsCloseButton(flowID: "v13-onboarding", variant: .hard))
     }
 
     func testTrustLinePromisesNoPaymentOnlyWhenTrialIsEligible() {
@@ -308,9 +336,11 @@ final class PaywallPackageSelectionTests {
     }
 
     var allTests: [(String, () -> Void)] { [
-        ("testDefaultScreenFeaturesOnlyTheAnnualPlan", testDefaultScreenFeaturesOnlyTheAnnualPlan),
+        ("testFirstScreenShowsAnnualThenMonthlyAndFoldsTheRest", testFirstScreenShowsAnnualThenMonthlyAndFoldsTheRest),
+        ("testOrderedPrimaryPlansPutAnnualAboveMonthly", testOrderedPrimaryPlansPutAnnualAboveMonthly),
         ("testFoldedPlansKeepOfferingOrderBehindOtherPlans", testFoldedPlansKeepOfferingOrderBehindOtherPlans),
-        ("testMissingAnnualKeepsEveryVisiblePlanOnTheFirstScreen", testMissingAnnualKeepsEveryVisiblePlanOnTheFirstScreen),
+        ("testMissingPrimaryPlansKeepsEveryVisiblePlanOnTheFirstScreen", testMissingPrimaryPlansKeepsEveryVisiblePlanOnTheFirstScreen),
+        ("testLoadFailureOffersRetryOnlyAfterTheWaitAndOnlyWhileEmpty", testLoadFailureOffersRetryOnlyAfterTheWaitAndOnlyWhileEmpty),
         ("testTrustLinePromisesNoPaymentOnlyWhenTrialIsEligible", testTrustLinePromisesNoPaymentOnlyWhenTrialIsEligible),
         ("testTrialPresentationRequiresThisProductsFreeOfferAndEligibility", testTrialPresentationRequiresThisProductsFreeOfferAndEligibility),
         ("testEveryAssignedOfferingUsesSoftGateAndEverySurfaceCanClose", testEveryAssignedOfferingUsesSoftGateAndEverySurfaceCanClose),

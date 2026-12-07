@@ -18,5 +18,7 @@ struct V13Root: View {
         }
         .environment(state)
         .animation(.easeInOut(duration: 0.25), value: state.step)
+        .accessibilityIdentifier("v13-root-step-\(state.step)")
+        .onAppear { state.jumpToPaywallForScreenshotIfNeeded() }
     }
 }

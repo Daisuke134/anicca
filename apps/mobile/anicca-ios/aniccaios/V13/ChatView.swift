@@ -199,7 +199,7 @@ struct ChatView: View {
     }
 
     private var learnedCard: some View {
-        card(title: L10n.t("ツインが学んだこと", "What your twin learned"), trailing: nil) {
+        card(title: L10n.t("アニッチャが知ったこと", "What Anicca learned"), trailing: nil) {
             Text("・\(L10n.t("目標", "Goal")): \(state.goal.isEmpty ? L10n.t("まだひみつ", "a secret for now") : state.goal)")
             Text("・\(L10n.t("ねむり", "Sleep")): \(state.sleepTitle ?? "--")")
         }
