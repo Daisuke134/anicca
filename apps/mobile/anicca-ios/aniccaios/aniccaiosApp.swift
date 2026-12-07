@@ -12,6 +12,7 @@ import SwiftUI
 struct aniccaiosApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var appState = AppState.shared
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -23,6 +24,12 @@ struct aniccaiosApp: App {
                     #if DEBUG
                     ScreenshotDebugManager.shared.configure()
                     #endif
+                }
+                // 1.11.4: stamp authenticated foreground activity on each activation
+                // so the backend can stop nudges after 7 inactive days (#1004).
+                .task(id: scenePhase) {
+                    guard scenePhase == .active else { return }
+                    await PushTokenService.shared.recordAppOpen()
                 }
                 .onOpenURL { url in
                     guard url.scheme == "anicca" else { return }
