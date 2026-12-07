@@ -42,6 +42,8 @@
 	<string>$(INFOPLIST_KEY_REVENUECAT_ENTITLEMENT_ID)</string>
 	<key>MIXPANEL_TOKEN</key>
 	<string>$(INFOPLIST_KEY_MIXPANEL_TOKEN)</string>
+	<key>POSTHOG_API_KEY</key>
+	<string>$(INFOPLIST_KEY_POSTHOG_API_KEY)</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>

@@ -52,6 +52,27 @@ enum AppConfig {
         proxyBaseURL.appendingPathComponent("mobile/account")
     }
     
+    // MARK: - PostHog (notification engagement, T1207-0945)
+
+    /// PostHog project 327882 capture key. Unlike the keys above this one is
+    /// optional: a missing value only disables the two notification-engagement
+    /// events, it never crashes the app. The key is a *public* client SDK key
+    /// (PostHog's own docs: project API keys are shipped inside apps), and the
+    /// default is the one this product already publishes. A build overrides it
+    /// with the `POSTHOG_API_KEY` Info.plist entry (`POSTHOG_API_KEY` in
+    /// Configs/Production.xcconfig).
+    private static let postHogAPIKeyKey = "POSTHOG_API_KEY"
+    private static let postHogDefaultAPIKey = "phc_Mw4K3aByYDRuAlfe55u5OYJrTwTcwhPextZjOw8z2nw"
+
+    static var postHogAPICaptureKey: String? {
+        let override = (Bundle.main.infoDictionary?[postHogAPIKeyKey] as? String)?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        // An unsubstituted `$(INFOPLIST_KEY_POSTHOG_API_KEY)` (builds whose
+        // xcconfig leaves it blank) is not a key: fall back to the default.
+        if let override, !override.isEmpty, !override.hasPrefix("$(") { return override }
+        return postHogDefaultAPIKey
+    }
+
     static var revenueCatAPIKey: String { infoValue(for: revenueCatAPIKeyKey) }
     static var revenueCatEntitlementId: String { infoValue(for: revenueCatEntitlementKey) }
     static var revenueCatCustomerCenterId: String { infoValue(for: revenueCatCustomerCenterKey) }

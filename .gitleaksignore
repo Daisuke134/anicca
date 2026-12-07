@@ -1271,3 +1271,9 @@ products/anicca-products/web-apps/daily-dhamma-app/eas.json:generic-api-key:48
 2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/f134be193dcf41528694c0586c6be509/x.ernesto-software-articles.json:generic-api-key:1
 2f81b92375124783d193a3d1c567979a85a839fa:skills/earn/marketing-engine/evidence/intel/daily/text-pulls/f134be193dcf41528694c0586c6be509/x.woody-research-articles.json:generic-api-key:1
 72f8d82dbb3fe9b6d8aae3589a0a3d9f27c080c9:benchmarks/managerbench/enterprise-api/receipt.json:generic-api-key:8
+
+# PostHog public client SDK project key (phc_) for project 327882, not an
+# authorization secret: project API keys are designed to ship inside clients
+# (https://posthog.com/docs/api#authentication). The same public key is already
+# baselined for products/anicca-products/aniccaios/aniccaios/AppDelegate.swift.
+apps/mobile/anicca-ios/aniccaios/Config.swift:generic-api-key:65

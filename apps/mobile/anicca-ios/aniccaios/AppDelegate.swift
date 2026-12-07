@@ -90,14 +90,9 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-        let content = notification.request.content
-        let deliveryId = content.userInfo["delivery_id"] as? String ?? content.userInfo["messageId"] as? String ?? notification.request.identifier
-        AnalyticsManager.shared.track(.notificationReceived, properties: [
-            "notification_id": content.userInfo["messageId"] as? String ?? notification.request.identifier,
-            "quote_id": content.userInfo["quoteId"] as? String ?? "unavailable",
-            "app_state": "foreground",
-            "delivery_id": deliveryId,
-        ])
+        // T1207-0945: notification_received with the notification_sent key set
+        // (notification_id, category, slot …), to PostHog and Mixpanel.
+        NotificationEngagementTracker.captureReceived(notification, distinctId: postHogDistinctId)
         // Phase 1 decision-point record: foreground receipt = delivered.
         Task { @MainActor in
             recordDeliveredNotification(notification)
@@ -126,13 +121,30 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
             )
             if !isDismiss {
                 DecisionPointRecorder.shared.recordResponse(deliveryId: deliveryId, event: .appOpened)
-                AnalyticsManager.shared.track(.notificationOpened, properties: [
-                    "quote_id": quoteID ?? "unavailable", "notification_id": deliveryId, "delivery_id": deliveryId
-                ])
+                // Ported from anicca-products #1013: full notification_opened
+                // payload with the notification_sent key set (join on delivery_id).
+                NotificationEngagementTracker.captureOpened(
+                    response,
+                    dismissAllActionIdentifier: NotificationScheduler.Action.dismissAll.rawValue,
+                    distinctId: postHogDistinctId
+                )
                 QuoteNavigationCoordinator.shared.request(quoteID: quoteID, alertBody: alertBody, deliveryId: deliveryId)
             }
             completionHandler()
         }
+    }
+
+    /// PostHog person id for the two notification-engagement events. The
+    /// backend's `notification_sent` uses the profile id; the app knows the
+    /// RevenueCat app user id (the id it also sends to Mixpanel) and falls back
+    /// to the device id, so an event is never dropped for lack of an id. The
+    /// join with `notification_sent` is on `delivery_id`, not on the person.
+    @MainActor
+    private var postHogDistinctId: String {
+        let revenueCatID = SubscriptionManager.shared.isConfigured
+            ? Purchases.shared.appUserID.trimmingCharacters(in: .whitespacesAndNewlines)
+            : ""
+        return revenueCatID.isEmpty ? AppState.shared.resolveDeviceId() : revenueCatID
     }
 
     @MainActor
