@@ -126,6 +126,8 @@ struct PaywallFlowContainer: View {
                         .foregroundStyle(.secondary)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
+                        .accessibilityIdentifier("paywall-close-button")
+                        .accessibilityLabel(Text(String(localized: "common_close")))
                 }
                 .buttonStyle(PressScaleButtonStyle())
                 .accessibilityIdentifier("paywall-close-button")

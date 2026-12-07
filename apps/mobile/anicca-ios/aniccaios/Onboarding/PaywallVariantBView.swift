@@ -172,6 +172,7 @@ struct PaywallVariantBView: View {
                     Text(String(localized: "paywall_b_retry"))
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
+                        .accessibilityIdentifier("paywall-load-retry")
                 }
                 .buttonStyle(PressScaleButtonStyle())
                 .font(.headline)

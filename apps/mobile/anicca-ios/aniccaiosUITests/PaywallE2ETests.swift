@@ -144,11 +144,14 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
         app.launch()
         openPaywall(app)
         try Self.writeScreen(app, name: "load-failed-screen")
-        let close = app.descendants(matching: .any)["paywall-close-button"]
-        XCTAssertTrue(close.waitForExistence(timeout: 20), "close button missing while plans load. \(Self.snapshot(app))")
-        XCTAssertTrue(app.buttons["paywall-load-retry"].waitForExistence(timeout: 12), "retry never appeared. \(Self.snapshot(app))")
-        XCTAssertTrue(app.staticTexts["paywall-load-failed"].exists)
-        close.tap()
+        let failed = app.staticTexts["paywall-load-failed"]
+        let failedLabel = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Couldn't load plans")).firstMatch
+        XCTAssertTrue(failed.waitForExistence(timeout: 15) || failedLabel.waitForExistence(timeout: 2), "load failure missing. \(Self.snapshot(app))")
+        let retry = Self.firstExisting(app, identifier: "paywall-load-retry", label: "Reload plans", timeout: 8)
+        XCTAssertTrue(retry.exists, "retry never appeared. \(Self.snapshot(app))")
+        let close = Self.firstExisting(app, identifier: "paywall-close-button", label: "Close", timeout: 8)
+        XCTAssertTrue(close.exists, "close button missing while plans load. \(Self.snapshot(app))")
+        Self.tap(close, in: app)
         XCTAssertTrue(app.buttons["v13-chat-send"].waitForExistence(timeout: 8), "close did not leave the paywall. \(Self.snapshot(app))")
     }
 
@@ -156,11 +159,10 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
     /// walk the same v13 questions the live capture uses.
     @MainActor
     private func openPaywall(_ app: XCUIApplication) {
-        let close = app.descendants(matching: .any)["paywall-close-button"]
-        if close.waitForExistence(timeout: 20) { return }
-        let onPaywallStep = app.descendants(matching: .any)["v13-root-step-16"].exists
-            || app.descendants(matching: .any)["v13-paywall-real"].exists
-        if onPaywallStep { return }
+        if Self.firstExisting(app, identifier: "paywall-close-button", label: "Close", timeout: 4).exists { return }
+        if Self.firstExisting(app, identifier: "paywall-close-button", label: "閉じる", timeout: 2).exists { return }
+        if app.staticTexts["Annual Plan"].exists || app.staticTexts["年額プラン"].exists { return }
+        if app.otherElements["v13-root-step-16"].exists || app.otherElements["v13-paywall-real"].exists { return }
         func tap(_ id: String) {
             let button = app.buttons[id]
             XCTAssertTrue(button.waitForExistence(timeout: 20), "missing \(id). \(Self.snapshot(app))")
@@ -211,14 +213,48 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
         try shot.pngRepresentation.write(to: dir.appendingPathComponent("\(name).png"))
     }
 
-    private static func snapshot(_ app: XCUIApplication) -> String {
-        let named = app.descendants(matching: .any).allElementsBoundByIndex.compactMap { element -> String? in
-            let identifier = element.identifier
-            if !identifier.isEmpty { return identifier }
-            let label = element.label
-            return label.isEmpty ? nil : label
+    /// Plan cards publish their titles and price labels. On iOS 26 a
+    /// button identifier is dropped once its label has several
+    /// accessibility children, so accept the button, its label, or the
+    /// same identifier on an image or static text.
+    @MainActor
+    private static func firstExisting(_ app: XCUIApplication, identifier: String, label: String, timeout: TimeInterval) -> XCUIElement {
+        let candidates = [
+            app.buttons[identifier],
+            app.buttons[label],
+            app.images[identifier],
+            app.staticTexts[identifier],
+            app.staticTexts[label],
+            app.otherElements[identifier],
+        ]
+        let slice = max(0.5, timeout / Double(candidates.count))
+        for candidate in candidates {
+            if candidate.waitForExistence(timeout: slice) { return candidate }
         }
-        return named.prefix(40).joined(separator: " | ")
+        return candidates[0]
+    }
+
+    @MainActor
+    private static func tap(_ element: XCUIElement, in app: XCUIApplication) {
+        if element.exists && element.isHittable {
+            element.tap()
+            return
+        }
+        if element.exists {
+            element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            return
+        }
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.91, dy: 0.07)).tap()
+    }
+
+    private static func snapshot(_ app: XCUIApplication) -> String {
+        func named(_ query: XCUIElementQuery, prefix: String) -> [String] {
+            query.allElementsBoundByIndex.prefix(16).map { element in
+                let name = element.identifier.isEmpty ? element.label : element.identifier
+                return "\(prefix):\(name)"
+            }
+        }
+        return (named(app.buttons, prefix: "B") + named(app.staticTexts, prefix: "T")).joined(separator: " | ")
     }
 
     @MainActor
@@ -229,8 +265,8 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
         openPaywall(app)
         try Self.writeScreen(app, name: "\(name)-arrived")
 
-        let annual = app.buttons["paywall-plan-annual"]
-        let annualShown = annual.waitForExistence(timeout: 120)
+        let annual = app.staticTexts[annualName]
+        let annualShown = annual.waitForExistence(timeout: 90)
         if !annualShown {
             let shot = XCUIScreen.main.screenshot()
             let dir = URL(fileURLWithPath: ProcessInfo.processInfo.environment["PAYWALL_PROOF_DIR"] ?? "/tmp/anicca-paywall-proof", isDirectory: true)
@@ -238,18 +274,26 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
             try? shot.pngRepresentation.write(to: dir.appendingPathComponent("\(name)-failed.png"))
         }
         XCTAssertTrue(annualShown, "annual plan did not leave the spinner (\(lang)). \(Self.snapshot(app))")
-        let monthly = app.buttons["paywall-plan-monthly"]
+        let monthly = app.staticTexts[monthlyName]
         XCTAssertTrue(monthly.waitForExistence(timeout: 5), "monthly plan missing (\(lang))")
-        XCTAssertTrue(app.buttons["paywall-close-button"].exists)
+        let closeLabel = lang == "ja" ? "閉じる" : "Close"
+        XCTAssertTrue(Self.firstExisting(app, identifier: "paywall-close-button", label: closeLabel, timeout: 6).exists, "close missing. \(Self.snapshot(app))")
         XCTAssertFalse(app.staticTexts["paywall-load-failed"].exists)
-        XCTAssertTrue(app.staticTexts[annualName].waitForExistence(timeout: 5), "annual name missing")
-        XCTAssertTrue(app.staticTexts[monthlyName].exists, "monthly name missing")
+        let amounts = app.staticTexts.matching(identifier: "paywall-billed-amount")
+        XCTAssertTrue(amounts.firstMatch.waitForExistence(timeout: 5), "prices missing")
+        var sawAnnualPrice = false
+        var sawMonthlyPrice = false
+        for index in 0..<amounts.count {
+            let label = amounts.element(boundBy: index).label
+            if label.contains("59.99") { sawAnnualPrice = true }
+            if label.contains("14.99") { sawMonthlyPrice = true }
+        }
+        XCTAssertTrue(sawAnnualPrice, "annual price 59.99 not visible")
+        XCTAssertTrue(sawMonthlyPrice, "monthly price 14.99 not visible")
         let disclosure = app.staticTexts["paywall-billing-disclosure"]
-        XCTAssertTrue(disclosure.waitForExistence(timeout: 10), "billing disclosure missing")
+        XCTAssertTrue(disclosure.waitForExistence(timeout: 10), "billing disclosure missing. \(Self.snapshot(app))")
         XCTAssertTrue(disclosure.label.contains("59.99"), "annual price missing from disclosure: \(disclosure.label)")
         XCTAssertTrue(disclosure.label.localizedCaseInsensitiveContains(trialMarker), "trial line missing from disclosure: \(disclosure.label)")
-        let monthlyPrice = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "14.99")).firstMatch
-        XCTAssertTrue(monthlyPrice.waitForExistence(timeout: 5), "monthly price 14.99 not visible")
         XCTAssertTrue(annual.isHittable, "annual price is off the first screen")
         XCTAssertTrue(monthly.isHittable, "monthly price is off the first screen")
 
