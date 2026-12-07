@@ -237,14 +237,10 @@ struct PaywallVariantBView: View {
                     }
                 }
                 .font(.headline)
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: 56)
-                .padding(.vertical, 4)
-                .background(AppTheme.Colors.accent)
-                .clipShape(RoundedRectangle(cornerRadius: 18))
+                .frame(maxWidth: .infinity, minHeight: 52)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(PressScaleButtonStyle())
+            .buttonStyle(ChunkyButtonStyle())
             .disabled(selectedPackage == nil || isPurchasing)
             .accessibilityIdentifier("paywall-plan-cta")
             Text(NSLocalizedString(PaywallTrustLine.localizationKey(trialEligible: hasTrialEligibility), comment: ""))
