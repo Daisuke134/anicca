@@ -300,6 +300,7 @@ struct ChatView: View {
         guard let base = ManagerConfig.baseURL else { failed = true; return }
         pending += 1
         var ctx: [String: String] = ["lang": L10n.lang, "time_zone": TimeZone.current.identifier]
+        if let r = L10n.region { ctx["region"] = r }
         if let band = OnboardingSemantics.sleepBand(state.answers["sleep"]?.first) { ctx["sleep_band"] = band }
         if !state.goal.isEmpty { ctx["goal_text"] = state.goal }
         let rc = recentChat(); if !rc.isEmpty { ctx["recent_chat"] = rc }

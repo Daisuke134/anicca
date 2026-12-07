@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 
 VOCABULARY = {
     'time_band': {'morning', 'day', 'evening', 'night'},
-    'language': {'en', 'ja', 'de', 'es', 'fr', 'pt-BR'},
+    'language': {'en', 'ja', 'de', 'es', 'fr', 'pt', 'pt-BR'},
     'desired_state': {'calm', 'confidence', 'focus', 'self_love', 'letting_go', 'unknown'},
     'source': {'notification', 'daily_home', 'onboarding_first_intervention'},
 }
@@ -53,6 +53,8 @@ def validate_synthetic_user(user):
 def generation_context(context):
     """One conditioning shape for app and sender; discard unrelated profile metadata."""
     clean = {k: context[k] for k in VOCABULARY}
+    if valid_region(context.get('region')):
+        clean['region'] = context['region']
     user = context.get('synthetic_user')
     if user is None and 'push_state' in context:
         profile = context['push_state']['profile'].get('personalization', {})
@@ -90,9 +92,17 @@ def managerbench_case(subject, decision):
             selection_reason='jev_choice' if decision.get('selection', {}).get('method') == 'jev' else 'model_generated_weighted_draw'), response={})
 
 
+def valid_region(value):
+    return isinstance(value, str) and re.fullmatch(r'[A-Z]{2}', value) is not None
+
+
 def validate_context(context):
-    if set(context) != set(VOCABULARY) or any(context[k] not in values for k, values in VOCABULARY.items()):
+    # 'region' (ISO 3166 alpha-2 such as US, GB, MX, BR) is optional so older clients keep working.
+    core = {k: v for k, v in context.items() if k != 'region'}
+    if set(core) != set(VOCABULARY) or any(core[k] not in values for k, values in VOCABULARY.items()):
         raise ValueError('context must contain enumerated IDs only')
+    if 'region' in context and not valid_region(context['region']):
+        raise ValueError('invalid region')
 
 
 def validate_candidates(candidates):

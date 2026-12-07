@@ -35,7 +35,8 @@ def logged(path, now=None):
             elig = [c['id'] for c in d['candidates'] if (sel.get('eligibility') or {}).get(c['id'], c['kind'] != 'none')]
             yield {'chosen': d['chosen']['id'], 'b': float(b), 'y': 1.0 if label > 0 else 0.0,
                    'eligible': elig, 'scores': scores,
-                   'language': (d.get('context') or {}).get('language') or 'unknown'}
+                   'language': (d.get('context') or {}).get('language') or 'unknown',
+                   'region': (d.get('context') or {}).get('region') or 'unknown'}
 
 
 def greedy(row):
