@@ -43,7 +43,7 @@ struct ChatClient {
     }
 
     /// 失敗・遅延(60秒)・不正な応答は nil(呼び出し側は「つながらない」と正直に表示する)
-    func reply(to message: String, context: [String: String], replyToDeliveryId: String? = nil) async -> String? {
+    func reply(to message: String, context: [String: String], replyToDeliveryId: String? = nil, twinLearning: Bool = false) async -> String? {
         for attempt in 0..<2 {
             guard let t = await token(refresh: attempt == 1) else { return nil }
             var req = URLRequest(url: baseURL.appendingPathComponent("manager/chat"))
@@ -53,6 +53,7 @@ struct ChatClient {
             req.setValue("Bearer " + t, forHTTPHeaderField: "Authorization")
             var payload: [String: Any] = ["message": message, "context": context]
             if let rid = replyToDeliveryId { payload["reply_to_delivery_id"] = rid }   // 刺激への返答であることをManagerに伝える(#1385。未知の項目は無視される)
+            if twinLearning { payload["twin_learning_consent"] = true }   // ユーザーが明示的にONにした時だけ
             req.httpBody = try? JSONSerialization.data(withJSONObject: payload)
             req.timeoutInterval = 30   // 1回30秒。失敗は1回だけ再試行(合計で最大約60秒。「考え中」のまま長く固まらない)
             guard let (data, resp) = try? await session.data(for: req),
@@ -81,6 +82,24 @@ struct ChatClient {
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.setValue("Bearer " + t, forHTTPHeaderField: "Authorization")
             req.httpBody = try? JSONSerialization.data(withJSONObject: ["answers": answers])
+            guard let (_, resp) = try? await session.data(for: req),
+                  let code = (resp as? HTTPURLResponse)?.statusCode else { return false }
+            if code == 401 && attempt == 0 { continue }
+            return code == 200
+        }
+        return false
+    }
+
+    /// チャットから学んだ記憶だけを消す(回答から作ったプロフィールは残る)。成功で true。
+    func forgetTwinMemories() async -> Bool {
+        for attempt in 0..<2 {
+            guard let t = await token(refresh: attempt == 1) else { return false }
+            var req = URLRequest(url: baseURL.appendingPathComponent("manager/twin/forget"))
+            req.httpMethod = "POST"
+            req.timeoutInterval = 30
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            req.setValue("Bearer " + t, forHTTPHeaderField: "Authorization")
+            req.httpBody = Data("{}".utf8)
             guard let (_, resp) = try? await session.data(for: req),
                   let code = (resp as? HTTPURLResponse)?.statusCode else { return false }
             if code == 401 && attempt == 0 { continue }

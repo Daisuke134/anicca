@@ -42,3 +42,14 @@ def test_twin_http_one_twin_per_subject_and_chat_uses_own_memory(tmp_path):
     c.post('/manager/chat', json={'message': '猫の名前は?', 'context': {}}, headers=B)
     assert 'ミケ' not in seen[-1].get('twin_memories', '')
     assert 'twin_profile' not in seen[-1]
+
+
+def test_twin_forget_keeps_profile_and_new_consent_flag(tmp_path):
+    seen = []
+    c = _client(tmp_path, None, seen)
+    A = {'x-subj': 'A'}
+    c.post('/manager/twin', json={'answers': ANS}, headers=A)
+    c.post('/manager/chat', json={'message': '猫の名前はミケ', 'twin_learning_consent': True, 'context': {}}, headers=A)
+    assert c.get('/manager/twin', headers=A).json()['memories'] >= 2
+    r = c.post('/manager/twin/forget', json={}, headers=A).json()
+    assert r['forgotten'] >= 1 and r['profiles'] == 1 and r['memories'] == 1

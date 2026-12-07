@@ -150,5 +150,14 @@ class TwinMemory:
         return {'memories': len(items),
                 'profiles': sum(1 for i in items if (i.get('metadata') or {}).get('kind') == PROFILE_KIND)}
 
+    def forget_learned(self, subject):
+        """Delete everything learned from chat; keep the answers-based profile."""
+        n = 0
+        for it in self._all(subject):
+            if (it.get('metadata') or {}).get('kind') != PROFILE_KIND:
+                self.m.delete(it['id'])
+                n += 1
+        return n
+
     def delete(self, subject):
         self.m.delete_all(user_id=subject)
