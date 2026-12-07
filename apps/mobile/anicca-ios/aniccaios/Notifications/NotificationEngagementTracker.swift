@@ -188,7 +188,9 @@ enum NotificationEngagementTracker {
         for (key, value) in props {
             // `$`-prefixed keys are PostHog's reserved system properties.
             guard !key.hasPrefix("$") else { continue }
-            guard let value = value as? MixpanelType else { continue }
+            // MixpanelType is `Any`, so an NSNull would otherwise pass straight
+            // through and Mixpanel would store a null instead of dropping it.
+            if value is NSNull { continue }
             out[key] = value
         }
         return out
