@@ -7,6 +7,8 @@ struct ChatClient {
     var session: URLSession = .shared
     private static let deviceKey = "anicca.device.v1"
     private static let tokenKey = "anicca.guest.token.v1"
+    /// 直近の reply が失敗したときに受け取ったHTTPステータス(通信自体が失敗なら nil)。「混み合っている」と「つながらない」を分ける表示用。
+    static var lastFailureStatus: Int? = nil
 
     private static var deviceID: String {
         if let v = UserDefaults.standard.string(forKey: deviceKey) { return v }
@@ -44,6 +46,7 @@ struct ChatClient {
 
     /// 失敗・遅延(60秒)・不正な応答は nil(呼び出し側は「つながらない」と正直に表示する)
     func reply(to message: String, context: [String: String], replyToDeliveryId: String? = nil) async -> String? {
+        Self.lastFailureStatus = nil
         for attempt in 0..<2 {
             guard let t = await token(refresh: attempt == 1) else { return nil }
             var req = URLRequest(url: baseURL.appendingPathComponent("manager/chat"))
@@ -64,7 +67,7 @@ struct ChatClient {
             guard code == 200,
                   let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let r = obj["reply"] as? String, !r.trimmingCharacters(in: .whitespaces).isEmpty
-            else { return nil }
+            else { Self.lastFailureStatus = code; return nil }
             return r
         }
         return nil
