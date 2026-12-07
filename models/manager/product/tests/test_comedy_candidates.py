@@ -48,7 +48,7 @@ def test_comedy_candidates_pass_through_selector(tmp_path):
     r = store.decide('u', str(uuid.uuid4()), CTX)
     s = r['selection']
     assert s['method'] == 'twin_sim' and r['chosen']['id'] in ('c1', 'c2', 'c3')
-    assert set(s['twin_sim_scores']) == {'c1', 'c2', 'c3'} and 0 < s['propensity'] <= 1
+    assert set(s['twin_sim_scores']) == {'c1', 'c2', 'c3', 'none'} and s['twin_sim_scores']['none'] == 0.0 and 0 < s['propensity'] <= 1
     assert s['eligibility'] == {'c1': True, 'c2': True, 'c3': True, 'none': False}
     assert r['context']['region'] == 'JP'
     assert {c['kind'] for c in r['candidates']} >= {'humor', 'reflection'}
