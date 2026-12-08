@@ -1,11 +1,10 @@
 import SwiftUI
 import UIKit
 
-/// ホームの「≡」から開くメニュー。目標の変更(誤入力の訂正)、リマインド設定、連続日数、Pro、規約を実際に動かす。
+/// ホームの「≡」から開くメニュー。目標の変更(誤入力の訂正)、リマインド設定、Pro、規約を実際に動かす。
 struct V13MenuSheet: View {
     @Environment(OnboardingState.self) private var state
     @Environment(\.dismiss) private var dismiss
-    let streak: Int
     let onOpenPro: () -> Void
     @State private var goalDraft = ""
 
@@ -27,11 +26,6 @@ struct V13MenuSheet: View {
                         .accessibilityIdentifier("v13-menu-goal-save")
                 }
                 Section {
-                    HStack {
-                        Label(L10n.t("連続日数", "Streak"), systemImage: "flame.fill").foregroundStyle(Theme.accent)
-                        Spacer()
-                        Text(L10n.t("\(streak)日", streak == 1 ? "1 day" : "\(streak) days")).foregroundStyle(Theme.grey)
-                    }
                     Button {
                         if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
                     } label: {
