@@ -21,6 +21,7 @@ struct InterviewView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
+            mascot
             Spacer()
             if done {
                 Text("ありがとう!教えてくれたこと、ちゃんと覚えたよ")
@@ -44,6 +45,19 @@ struct InterviewView: View {
         .onAppear {
             questions = InterviewBank.nextSession(answers: state.answers)
         }
+    }
+
+    // 勝者の型 (#1615): マスコットが全ステップのトーンを運ぶ。緩やかな上下動つき。
+    @State private var mascotBobbing = false
+    private var mascot: some View {
+        Image(done ? "v13-laughing" : "v13-happy")
+            .resizable().scaledToFit()
+            .frame(height: 88)
+            .offset(y: mascotBobbing ? -5 : 0)
+            .animation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true), value: mascotBobbing)
+            .onAppear { mascotBobbing = true }
+            .padding(.top, 8)
+            .accessibilityIdentifier("v13-iv-mascot")
     }
 
     private var header: some View {
