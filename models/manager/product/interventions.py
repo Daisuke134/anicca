@@ -440,6 +440,13 @@ class InterventionStore:
                 outcome_window_sec=1800, outcome_window_end=now + 1800, observations=[])
             result['managerbench_case'] = managerbench_case(subject, result)
             db.execute('INSERT INTO cases VALUES (?,?,?)', (subject, decision_id, json.dumps(result)))
+            if conditioning.get('source') == 'notification':
+                # Temporary observability (2026-12-08): log the final notification text so the
+                # 12/7 typo report can be verified from Render logs without a cases-table dump.
+                # Remove once the text-quality gate (PR #9667) is confirmed in production.
+                print('notification_decision delivery_id=%s send=%s kind=%s selection=%s lang=%s text=%r' % (
+                    decision_id, result['send'], chosen['kind'], selection['method'],
+                    conditioning.get('language'), chosen['text']), flush=True)
             return result
 
     def observe(self, subject, decision_id, event, observed_at):
