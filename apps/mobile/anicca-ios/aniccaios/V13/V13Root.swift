@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// v13 のルート(オンボーディング→AI同意→チャット1画面)。
+/// v13 のルート(オンボーディング→AI同意→3タブ: ホーム/面談/グロース)。
 struct V13Root: View {
     @State private var state = OnboardingState()
     // 同意するまでチャット(とツイン同期)を開かない。同意は端末に保存する。
@@ -11,7 +11,7 @@ struct V13Root: View {
             if state.step < OnboardingConfig.steps.count {
                 OnboardingView()
             } else if consented {
-                ChatView()
+                MainTabsView()
             } else {
                 AIConsentView { consented = true }
             }
