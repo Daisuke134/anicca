@@ -1,0 +1,70 @@
+{
+  "source_sha256": "0573ec721003821fd2407385164846804e7d6d592fe0094c3e1995a52e1938c7",
+  "archive_sha256": "30c32b0a1d0c7c8c05598acbabc4e8c8d13c2e95843908f3ab6ce7cb6fef5dc9",
+  "raw_rows": 133200,
+  "raw_participant_ids": 540,
+  "raw_studies": 7,
+  "gamble_family_counts": {
+    "train": 8,
+    "validation": 4,
+    "test": 30
+  },
+  "gamble_split_intersections": [
+    0,
+    0,
+    0
+  ],
+  "experiment_id_intersections": 0,
+  "split": {
+    "train": {
+      "experiments": [
+        1,
+        2
+      ],
+      "groups": 16,
+      "people": 175,
+      "response_rows": 1400,
+      "min_group_n": 80,
+      "max_group_n": 95,
+      "group_id_digest": "fcf4c33dfe36f18a5a1c0b0290619a932652caf6c118dffdd8ec8b6ad41ab6a5",
+      "family_id_digest": "b1faa203a1ae3e5415178eb70aaabfc3c703d4bf8a42826b327f623120d2d341"
+    },
+    "validation": {
+      "experiments": [
+        3,
+        4
+      ],
+      "groups": 8,
+      "people": 171,
+      "response_rows": 684,
+      "min_group_n": 85,
+      "max_group_n": 86,
+      "group_id_digest": "2f0dae590948357b61fb76e693211c0905c283a487ffebccef886fb63e4f9aca",
+      "family_id_digest": "ea273d05e404b7999f5c619e09500de7a9fafb2352fec7beaf4d33b7d0a2e038"
+    },
+    "test": {
+      "experiments": [
+        5,
+        6,
+        7
+      ],
+      "groups": 42,
+      "people": 194,
+      "response_rows": 2508,
+      "min_group_n": 30,
+      "max_group_n": 84,
+      "group_id_digest": "8d2f350c4c8f954fa812d1fac63add6fa71b799ad5369b69281c90e9de90d727",
+      "family_id_digest": "85e03e63ad7bbc5b069b066376c15fa2f7d5515a58bb613b27078e63317b6dba"
+    }
+  },
+  "train_population_risky_probability": 0.39657631954350925,
+  "files_sha256": {
+    "test_inputs.jsonl": "11189588e5be95dbe5b4c6ced177b90d4f5a430b7633b8c722b038abfe6bbcfa",
+    "test_labels.jsonl": "f04e752b08ec18039a73144645d56aba11b9b9b2499884af7e6891346099ab41",
+    "validation_inputs.jsonl": "2313f8f775c64a7bc26c6db7aa9800634baf58001ba5feceb8010cb3b6d059f6",
+    "train_labels.jsonl": "f9569ef227e3d85e8027f6ec42baed4a435ffd6c591d6ef94b54bf025c9ba354",
+    "validation_labels.jsonl": "0acc635f6e235ffe0668290316ed16842e26793ab6482d9312f2ec2ed96267c2",
+    "train_inputs.jsonl": "0f761e996c81090ddf0cbe59a0907eff05fab44c49cffcc54a1a644dd26b105a"
+  },
+  "limitations": "EXPID is a submission identifier; no cross-dataset identity linkage. Distinct lottery tuples, not independent participants per question; 3 held experiments from one publication. No pretraining contamination claim."
+}
