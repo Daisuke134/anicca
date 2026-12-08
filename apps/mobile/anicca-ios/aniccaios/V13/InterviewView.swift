@@ -151,7 +151,7 @@ struct InterviewView: View {
             let t = freeText.trimmingCharacters(in: .whitespacesAndNewlines)
             if !t.isEmpty {
                 state.answers[q.twinKey] = [t]
-                if q.twinKey == "goal_text" { state.goal = t }
+                if q.twinKey == "goal_text" { state.texts["goal"] = t }
             }
         }
         selected = nil
