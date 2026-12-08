@@ -99,7 +99,7 @@ struct ChatView: View {
         .background(Theme.bg.ignoresSafeArea())
         .sheet(isPresented: $showGate) { gateSheet }
         .sheet(isPresented: $showMenu) {
-            V13MenuSheet(streak: streak, onOpenPro: { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showGate = true } })
+            V13MenuSheet(onOpenPro: { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showGate = true } })
                 .environment(state)
         }
         .sheet(isPresented: $showInterview) {
@@ -180,30 +180,6 @@ struct ChatView: View {
             .accessibilityIdentifier("v13-gate")
     }
 
-    // MARK: ストリーク(ユーザーが話しかけた日の連続日数)
-    private static let daysKey = "v13.chat.days"
-    @State private var streak = ChatView.computeStreak()
-    private static func dayString(_ d: Date) -> String {
-        let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; f.locale = Locale(identifier: "en_US_POSIX"); return f.string(from: d)
-    }
-    private static func computeStreak() -> Int {
-        let days = Set(UserDefaults.standard.stringArray(forKey: daysKey) ?? [])
-        var d = Date(); var n = 0
-        if !days.contains(dayString(d)), let y = Calendar.current.date(byAdding: .day, value: -1, to: d) { d = y }
-        while days.contains(dayString(d)) {
-            n += 1
-            guard let p = Calendar.current.date(byAdding: .day, value: -1, to: d) else { break }
-            d = p
-        }
-        return n
-    }
-    private func markToday() {
-        var days = UserDefaults.standard.stringArray(forKey: ChatView.daysKey) ?? []
-        let t = ChatView.dayString(Date())
-        if !days.contains(t) { days.append(t); UserDefaults.standard.set(Array(days.suffix(400)), forKey: ChatView.daysKey) }
-        streak = ChatView.computeStreak()
-    }
-
     // MARK: header
     private var header: some View {
         HStack {
@@ -216,14 +192,6 @@ struct ChatView: View {
             .accessibilityLabel(L10n.t("メニュー", "Menu"))
             .accessibilityIdentifier("v13-menu-button")
             Spacer()
-            Button { showMenu = true } label: {
-                Label("\(streak)", systemImage: "flame.fill")
-                    .font(.subheadline.bold())
-                    .foregroundStyle(Theme.accent)
-                    .padding(.horizontal, 14).padding(.vertical, 9)
-                    .background(Theme.card).clipShape(Capsule())
-            }
-            .accessibilityIdentifier("v13-streak-button")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
@@ -328,7 +296,6 @@ struct ChatView: View {
         guard !text.isEmpty else { return }   // 返答待ちでも送れる
         if quotaReached() { showGate = true; return }
         quotaCount()
-        markToday()
         draft = ""
         failed = false
         messages.append(ChatMessage(fromUser: true, text: text))
