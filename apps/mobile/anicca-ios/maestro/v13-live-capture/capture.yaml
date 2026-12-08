@@ -136,8 +136,9 @@ appId: ai.anicca.app.ios
 - extendedWaitUntil: { visible: { id: "v13-iv-close" }, timeout: 15000 }
 - takeScreenshot: 52-iv-done
 - tapOn: { id: "v13-iv-close" }
+- waitForAnimationToEnd
 - takeScreenshot: 53-after-iv
-- tapOn: { text: "面談" }
+- tapOn: { point: "50%,96%" }
 - extendedWaitUntil: { visible: { id: "v13-ivtab-start" }, timeout: 10000 }
 - takeScreenshot: 54-ivtab-landing
 - tapOn: { id: "v13-ivtab-start" }
@@ -147,5 +148,6 @@ appId: ai.anicca.app.ios
 - tapOn: { id: "v13-iv-next" }
 - extendedWaitUntil: { visible: { id: "v13-iv-close" }, timeout: 15000 }
 - tapOn: { id: "v13-iv-close" }
-- tapOn: { text: "グロース" }
+- waitForAnimationToEnd
+- tapOn: { point: "83%,96%" }
 - takeScreenshot: 56-growth
