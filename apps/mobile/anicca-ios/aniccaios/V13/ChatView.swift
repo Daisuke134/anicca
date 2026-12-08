@@ -62,6 +62,7 @@ struct ChatView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
+            mascotStage
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
@@ -198,6 +199,18 @@ struct ChatView: View {
         let t = ChatView.dayString(Date())
         if !days.contains(t) { days.append(t); UserDefaults.standard.set(Array(days.suffix(400)), forKey: ChatView.daysKey) }
         streak = ChatView.computeStreak()
+    }
+
+    // MARK: マスコット・ステージ (Finch の型: ホームにキャラクターがいる。緩やかな上下動で生きている感じに)
+    @State private var mascotBobbing = false
+    private var mascotStage: some View {
+        Image("v13-happy")
+            .resizable().scaledToFit()
+            .frame(height: 96)
+            .offset(y: mascotBobbing ? -5 : 0)
+            .animation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true), value: mascotBobbing)
+            .onAppear { mascotBobbing = true }
+            .accessibilityIdentifier("v13-mascot-stage")
     }
 
     // MARK: header
