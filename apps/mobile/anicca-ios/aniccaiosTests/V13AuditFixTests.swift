@@ -40,4 +40,17 @@ struct V13AuditFixTests {
         #expect(json["at"] == nil)
         #expect(json["delivery_id"] as? String == "goal-2")
     }
+
+    @Test("outcome carries twin-learning consent only when set")
+    func outcomeConsentFlag() throws {
+        var o = ManagerOutcome(deliveryId: "d1", event: "opened", value: nil,
+                               observedAt: "2026-12-08T00:00:00Z")
+        let offData = try JSONEncoder().encode(o)
+        let off = try #require(JSONSerialization.jsonObject(with: offData) as? [String: Any])
+        #expect(!off.keys.contains("twin_learning_consent"))
+        o.twinLearningConsent = true
+        let onData = try JSONEncoder().encode(o)
+        let on = try #require(JSONSerialization.jsonObject(with: onData) as? [String: Any])
+        #expect(on["twin_learning_consent"] as? Bool == true)
+    }
 }

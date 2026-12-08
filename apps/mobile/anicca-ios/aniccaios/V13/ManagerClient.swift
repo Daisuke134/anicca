@@ -48,6 +48,9 @@ struct HTTPManagerClient: ManagerClient {
     /// 結果送信は中継の認証が要る(本番は無認証だと401)。チャットと同じ匿名ゲストトークンを使い、
     /// 401のときだけトークンを更新して1回やり直す。送れないことは画面に出さない(no-sendのまま)。
     func record(_ outcome: ManagerOutcome) async {
+        var outcome = outcome
+        // ツイン学習の同意がオンの時だけフラグを載せる(メニューのトグルと同じキー)
+        if UserDefaults.standard.bool(forKey: "anicca.twin.learning.v1") { outcome.twinLearningConsent = true }
         for attempt in 0..<2 {
             guard let t = await ChatClient(baseURL: baseURL).token(refresh: attempt == 1) else { return }
             var req = URLRequest(url: baseURL.appendingPathComponent("manager/outcomes"))
