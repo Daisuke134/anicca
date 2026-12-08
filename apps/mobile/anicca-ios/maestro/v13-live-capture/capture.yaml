@@ -147,9 +147,10 @@ appId: ai.anicca.app.ios
 - takeScreenshot: 53b-relaunched
 - tapOn: { text: "面談" }
 - takeScreenshot: 53c-after-tab-tap
-- extendedWaitUntil: { visible: { id: "v13-ivtab-start" }, timeout: 10000 }
+# InterviewHomeView はコンテナの accessibilityIdentifier("v13-ivtab") が子要素のIDを上書きするため、id ではなく表示テキストで待つ/タップする (run 48070934829 の hierarchy で確認)
+- extendedWaitUntil: { visible: { text: "面談をはじめる" }, timeout: 10000 }
 - takeScreenshot: 54-ivtab-landing
-- tapOn: { id: "v13-ivtab-start" }
+- tapOn: { text: "面談をはじめる" }
 - extendedWaitUntil: { visible: { id: "v13-iv-progress" }, timeout: 10000 }
 - takeScreenshot: 55-ivtab-q
 - tapOn: { id: "v13-iv-B1-opt1" }
@@ -157,6 +158,6 @@ appId: ai.anicca.app.ios
 - extendedWaitUntil: { visible: { id: "v13-iv-close" }, timeout: 15000 }
 - tapOn: { id: "v13-iv-close" }
 - waitForAnimationToEnd
-- extendedWaitUntil: { visible: { id: "v13-ivtab-start" }, timeout: 10000 }
+- extendedWaitUntil: { visible: { text: "面談をはじめる" }, timeout: 10000 }
 - tapOn: { text: "グロース" }
 - takeScreenshot: 56-growth
