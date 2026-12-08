@@ -62,6 +62,7 @@ struct ChatView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
+            RoomStageView()
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
@@ -105,6 +106,9 @@ struct ChatView: View {
             InterviewView()
                 .environment(state)
         }
+        // キーボードが開いたまま面談に入ると、閉じた後もキーボードが残りタブバーを覆う不具合の修正 (12/8)
+        .onChange(of: showInterview) { _, shown in if shown { focused = false } }
+        .onDisappear { focused = false }   // 別タブに移るときもキーボードを閉じる
         .task {
             guard let b = ManagerConfig.baseURL else { return }
             await ChatClient.warmUp(baseURL: b)
@@ -138,7 +142,7 @@ struct ChatView: View {
     }
     // MARK: 面談(インタビュー)の入口。専用画面で深い質問を重ね、ツインの精度を上げる (理想UI、anicca-ops #1616)
     private var interviewBanner: some View {
-        Button { showInterview = true } label: {
+        Button { focused = false; showInterview = true } label: {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("5問だけ聞かせて!")

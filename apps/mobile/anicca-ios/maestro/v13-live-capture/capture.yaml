@@ -117,3 +117,47 @@ appId: ai.anicca.app.ios
 - tapOn: { text: "閉じる", optional: true }
 - extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 10000 }
 - takeScreenshot: 42-home-goal-updated
+# 面談(インタビュー)導線: バナー→質問フロー→完了
+- tapOn: { id: "v13-iv-open" }
+- extendedWaitUntil: { visible: { id: "v13-iv-progress" }, timeout: 10000 }
+- takeScreenshot: 50-iv-q1
+- tapOn: { id: "v13-iv-A1-opt4" }
+- takeScreenshot: 50b-iv-q1-selected
+- tapOn: { id: "v13-iv-next" }
+- takeScreenshot: 51-iv-q2
+- tapOn: { id: "v13-iv-A2-opt1" }
+- tapOn: { id: "v13-iv-next" }
+- tapOn: { id: "v13-iv-A3-opt4" }
+- tapOn: { id: "v13-iv-next" }
+- tapOn: { id: "v13-iv-A4-opt2" }
+- tapOn: { id: "v13-iv-next" }
+- tapOn: { id: "v13-iv-A5-opt3" }
+- tapOn: { id: "v13-iv-next" }
+- extendedWaitUntil: { visible: { id: "v13-iv-close" }, timeout: 15000 }
+- takeScreenshot: 52-iv-done
+- tapOn: { id: "v13-iv-close" }
+- waitForAnimationToEnd
+- takeScreenshot: 53-after-iv
+# タブ遷移: スワイプではキーボードが閉じない(run 48063903210の53a/53cで確認)ため、アプリを再起動してキーボード非表示の状態からタブをタップ
+- stopApp
+- launchApp:
+    arguments:
+      ANICCA_LANG: ja
+- waitForAnimationToEnd
+- takeScreenshot: 53b-relaunched
+- tapOn: { text: "面談" }
+- takeScreenshot: 53c-after-tab-tap
+# InterviewHomeView はコンテナの accessibilityIdentifier("v13-ivtab") が子要素のIDを上書きするため、id ではなく表示テキストで待つ/タップする (run 48070934829 の hierarchy で確認)
+- extendedWaitUntil: { visible: { text: "面談をはじめる" }, timeout: 10000 }
+- takeScreenshot: 54-ivtab-landing
+- tapOn: { text: "面談をはじめる" }
+- extendedWaitUntil: { visible: { id: "v13-iv-progress" }, timeout: 10000 }
+- takeScreenshot: 55-ivtab-q
+- tapOn: { id: "v13-iv-B1-opt1" }
+- tapOn: { id: "v13-iv-next" }
+- extendedWaitUntil: { visible: { id: "v13-iv-close" }, timeout: 15000 }
+- tapOn: { id: "v13-iv-close" }
+- waitForAnimationToEnd
+- extendedWaitUntil: { visible: { text: "面談をはじめる" }, timeout: 10000 }
+- tapOn: { text: "グロース" }
+- takeScreenshot: 56-growth
