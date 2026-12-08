@@ -117,34 +117,7 @@ appId: ai.anicca.app.ios
 - tapOn: { text: "閉じる", optional: true }
 - extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 10000 }
 - takeScreenshot: 42-home-goal-updated
-# タブ遷移: キーボード未表示の状態で先に撮る (面談タブ→グロース)。チャット一覧は scrollDismissesKeyboard(.interactively)
-- swipe: { start: "50%,45%", end: "50%,60%", duration: 400 }
-- waitForAnimationToEnd
-- tapOn: { text: "面談" }
-- extendedWaitUntil: { visible: { id: "v13-ivtab-start" }, timeout: 10000 }
-- takeScreenshot: 54-ivtab-landing
-- tapOn: { id: "v13-ivtab-start" }
-- extendedWaitUntil: { visible: { id: "v13-iv-progress" }, timeout: 10000 }
-- takeScreenshot: 55-ivtab-q
-- tapOn: { id: "v13-iv-A1-opt4" }
-- tapOn: { id: "v13-iv-next" }
-- tapOn: { id: "v13-iv-A2-opt1" }
-- tapOn: { id: "v13-iv-next" }
-- tapOn: { id: "v13-iv-A3-opt4" }
-- tapOn: { id: "v13-iv-next" }
-- tapOn: { id: "v13-iv-A4-opt2" }
-- tapOn: { id: "v13-iv-next" }
-- tapOn: { id: "v13-iv-A5-opt3" }
-- tapOn: { id: "v13-iv-next" }
-- extendedWaitUntil: { visible: { id: "v13-iv-close" }, timeout: 15000 }
-- tapOn: { id: "v13-iv-close" }
-- waitForAnimationToEnd
-- extendedWaitUntil: { visible: { id: "v13-ivtab-start" }, timeout: 10000 }
-- tapOn: { text: "グロース" }
-- takeScreenshot: 56-growth
-- tapOn: { text: "ホーム" }
-- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 10000 }
-# 面談(インタビュー)導線: バナー→質問フロー→完了 (キーボードが残っても後続ステップなし)
+# 面談(インタビュー)導線: バナー→質問フロー→完了
 - tapOn: { id: "v13-iv-open" }
 - extendedWaitUntil: { visible: { id: "v13-iv-progress" }, timeout: 10000 }
 - takeScreenshot: 50-iv-q1
@@ -165,3 +138,22 @@ appId: ai.anicca.app.ios
 - tapOn: { id: "v13-iv-close" }
 - waitForAnimationToEnd
 - takeScreenshot: 53-after-iv
+# タブ遷移: チャット一覧の下ドラッグでキーボードを閉じてからタブをタップ (scrollDismissesKeyboard(.interactively))
+- swipe: { start: "50%,50%", end: "50%,80%", duration: 300 }
+- waitForAnimationToEnd
+- takeScreenshot: 53a-keyboard-check
+- tapOn: { text: "面談" }
+- takeScreenshot: 53c-after-tab-tap
+- extendedWaitUntil: { visible: { id: "v13-ivtab-start" }, timeout: 10000 }
+- takeScreenshot: 54-ivtab-landing
+- tapOn: { id: "v13-ivtab-start" }
+- extendedWaitUntil: { visible: { id: "v13-iv-progress" }, timeout: 10000 }
+- takeScreenshot: 55-ivtab-q
+- tapOn: { id: "v13-iv-B1-opt1" }
+- tapOn: { id: "v13-iv-next" }
+- extendedWaitUntil: { visible: { id: "v13-iv-close" }, timeout: 15000 }
+- tapOn: { id: "v13-iv-close" }
+- waitForAnimationToEnd
+- extendedWaitUntil: { visible: { id: "v13-ivtab-start" }, timeout: 10000 }
+- tapOn: { text: "グロース" }
+- takeScreenshot: 56-growth
