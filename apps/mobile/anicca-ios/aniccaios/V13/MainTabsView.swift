@@ -1,20 +1,30 @@
 import SwiftUI
+import UIKit
 
 /// 理想UIの3タブ骨格 (オーナー 12/8 16:44「Tab design and all — follow Finch and Duolingo」)。
 /// 勝者の型に倣う: 下タブはアイコン+ラベル、選択色は Duolingo 系の明るい緑 (Theme.greenBright)、
 /// 各タブに空白・プレースホルダを置かない (#1615 UI-6)。
 /// ホーム=チャット (体験の中心)、面談=専用画面 (深い質問→ツイン)、グロース=紹介の導線。
 struct MainTabsView: View {
+    @State private var tab = 0
+
     var body: some View {
-        TabView {
+        TabView(selection: $tab) {
             ChatView()
                 .tabItem { Label("ホーム", systemImage: "message.fill") }
+                .tag(0)
             InterviewHomeView()
                 .tabItem { Label("面談", systemImage: "questionmark.bubble.fill") }
+                .tag(1)
             GrowthView()
                 .tabItem { Label("グロース", systemImage: "person.2.fill") }
+                .tag(2)
         }
         .tint(Theme.greenBright)
+        // タブ切替時にキーボードを必ず閉じる (開いたままだとタブバーを覆う不具合の修正、12/8)
+        .onChange(of: tab) { _, _ in
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        }
         .accessibilityIdentifier("v13-tabs")
     }
 }
