@@ -78,7 +78,7 @@ struct GrowthView: View {
     var body: some View {
         VStack(spacing: 0) {
             Spacer()
-            Text("Aniccaを友だちに紹介する")
+            Text("アニッチャを友だちに紹介する")
                 .font(.title2.bold())
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Theme.ink)

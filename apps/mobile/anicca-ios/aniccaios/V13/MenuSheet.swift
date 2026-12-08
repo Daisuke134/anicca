@@ -41,7 +41,7 @@ struct V13MenuSheet: View {
                     Button {
                         dismiss(); onOpenPro()
                     } label: {
-                        Label("Anicca Pro", systemImage: "sparkles")
+                        Label(L10n.t("アニッチャ Pro", "Anicca Pro"), systemImage: "sparkles")
                     }
                     .accessibilityIdentifier("v13-menu-pro")
                 }
