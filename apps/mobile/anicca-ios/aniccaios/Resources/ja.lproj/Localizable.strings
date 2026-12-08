@@ -2771,7 +2771,7 @@
 
 /* Optional Premium after the free experience. */
 "soft_paywall_free_benefit" = "無料：短い質問、アニッチャと話す、小さな毎日のゴール";
-"soft_paywall_premium_benefit" = "Premium：1日5通を超えて、アニッチャと話せる";
+"soft_paywall_premium_benefit" = "プレミアム：1日5通を超えて、アニッチャと話せる";
 // Phase 1 personalization (2026-11-14)
 "growth_goal_focus" = "集中";
 "growth_name_title" = "なんと呼べばいいですか？";
