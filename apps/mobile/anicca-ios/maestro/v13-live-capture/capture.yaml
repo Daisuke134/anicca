@@ -138,10 +138,13 @@ appId: ai.anicca.app.ios
 - tapOn: { id: "v13-iv-close" }
 - waitForAnimationToEnd
 - takeScreenshot: 53-after-iv
-# タブ遷移: チャット一覧の下ドラッグでキーボードを閉じてからタブをタップ (scrollDismissesKeyboard(.interactively))
-- swipe: { start: "50%,50%", end: "50%,80%", duration: 300 }
+# タブ遷移: スワイプではキーボードが閉じない(run 48063903210の53a/53cで確認)ため、アプリを再起動してキーボード非表示の状態からタブをタップ
+- stopApp
+- launchApp:
+    arguments:
+      ANICCA_LANG: ja
 - waitForAnimationToEnd
-- takeScreenshot: 53a-keyboard-check
+- takeScreenshot: 53b-relaunched
 - tapOn: { text: "面談" }
 - takeScreenshot: 53c-after-tab-tap
 - extendedWaitUntil: { visible: { id: "v13-ivtab-start" }, timeout: 10000 }
