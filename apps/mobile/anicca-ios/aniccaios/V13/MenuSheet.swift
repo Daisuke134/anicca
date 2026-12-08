@@ -48,15 +48,15 @@ struct V13MenuSheet: View {
                     }
                     .accessibilityIdentifier("v13-menu-pro")
                 }
-                Section(L10n.t("ツインの学習", "Twin learning")) {
-                    Toggle(L10n.t("チャットからツインに学ばせる", "Let my twin learn from my chats"), isOn: Binding(
+                Section(L10n.t("アニッチャの学習", "Anicca learning")) {
+                    Toggle(L10n.t("チャットからアニッチャに学ばせる", "Let Anicca learn from my chats"), isOn: Binding(
                         get: { twinLearning },
                         set: { on in if on { askLearning = true } else { twinLearning = false } }))
                         .accessibilityIdentifier("v13-menu-twin-learning")
-                    Text(L10n.t("初期設定はオフです。オンにすると、チャットで送ったメッセージの要点がこの端末の匿名IDに紐づいて保存され、ツインとチャット返信に使われます。名前や連絡先は送りません。いつでもオフにでき、保存済みの内容は下のボタンで消せます。",
-                                "Off by default. When on, the gist of messages you send in chat is saved under your anonymous ID and used for your twin and chat replies. Your name and contacts are not sent. Turn it off any time, and delete what was saved with the button below."))
+                    Text(L10n.t("初期設定はオフです。オンにすると、チャットで送ったメッセージの要点がこの端末の匿名IDに紐づいて保存され、アニッチャとチャット返信に使われます。名前や連絡先は送りません。いつでもオフにでき、保存済みの内容は下のボタンで消せます。",
+                                "Off by default. When on, the gist of messages you send in chat is saved under your anonymous ID and used for Anicca and chat replies. Your name and contacts are not sent. Turn it off any time, and delete what was saved with the button below."))
                         .font(.footnote).foregroundStyle(Theme.grey)
-                    Button(L10n.t("学んだ内容を消す", "Delete what my twin learned")) {
+                    Button(L10n.t("学んだ内容を消す", "Delete what Anicca learned")) {
                         Task {
                             guard let b = ManagerConfig.baseURL else { return }
                             let ok = await ChatClient(baseURL: b).forgetTwinMemories()
@@ -83,12 +83,12 @@ struct V13MenuSheet: View {
                 }
             }
             .navigationTitle(L10n.t("メニュー", "Menu"))
-            .alert(L10n.t("チャットからツインに学ばせますか?", "Let your twin learn from your chats?"), isPresented: $askLearning) {
+            .alert(L10n.t("チャットからアニッチャに学ばせますか?", "Let Anicca learn from your chats?"), isPresented: $askLearning) {
                 Button(L10n.t("オンにする", "Turn on")) { twinLearning = true }
                 Button(L10n.t("やめる", "Not now"), role: .cancel) { }
             } message: {
-                Text(L10n.t("チャットで送ったメッセージの要点を、匿名IDに紐づけて保存し、ツインと返信に使います。名前・連絡先は送りません。設定からいつでもオフにでき、保存済みの内容も消せます。",
-                            "The gist of messages you send in chat is saved under your anonymous ID and used for your twin and replies. Your name and contacts are not sent. You can turn this off any time in Settings and delete what was saved."))
+                Text(L10n.t("チャットで送ったメッセージの要点を、匿名IDに紐づけて保存し、アニッチャと返信に使います。名前・連絡先は送りません。設定からいつでもオフにでき、保存済みの内容も消せます。",
+                            "The gist of messages you send in chat is saved under your anonymous ID and used for Anicca and replies. Your name and contacts are not sent. You can turn this off any time in Settings and delete what was saved."))
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L10n.t("閉じる", "Done")) { saveGoal(); dismiss() } } }
