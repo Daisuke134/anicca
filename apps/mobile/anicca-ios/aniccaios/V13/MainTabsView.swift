@@ -28,7 +28,12 @@ struct InterviewHomeView: View {
     var body: some View {
         VStack(spacing: 0) {
             Spacer()
+            Image("v13-excited")
+                .resizable().scaledToFit()
+                .frame(height: 120)
+                .accessibilityIdentifier("v13-ivtab-mascot")
             Text("面談で、わたしはもっとあなたを知れる")
+                .padding(.top, 8)
                 .font(.title2.bold())
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Theme.ink)
