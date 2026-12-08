@@ -139,7 +139,10 @@ appId: ai.anicca.app.ios
 - waitForAnimationToEnd
 - takeScreenshot: 53-after-iv
 - hideKeyboard
-- tapOn: { point: "50%,96%" }
+- waitForAnimationToEnd
+- takeScreenshot: 53b-before-tab-tap
+- tapOn: { text: "面談" }
+- takeScreenshot: 53c-after-tab-tap
 - extendedWaitUntil: { visible: { id: "v13-ivtab-start" }, timeout: 10000 }
 - takeScreenshot: 54-ivtab-landing
 - tapOn: { id: "v13-ivtab-start" }
@@ -151,5 +154,6 @@ appId: ai.anicca.app.ios
 - tapOn: { id: "v13-iv-close" }
 - waitForAnimationToEnd
 - hideKeyboard
-- tapOn: { point: "83%,96%" }
+- waitForAnimationToEnd
+- tapOn: { text: "グロース" }
 - takeScreenshot: 56-growth
