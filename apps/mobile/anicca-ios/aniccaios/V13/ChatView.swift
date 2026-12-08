@@ -92,12 +92,17 @@ struct ChatView: View {
                 .onChange(of: messages) { _, _ in persist(); withAnimation { proxy.scrollTo("bottom") } }
                 .onChange(of: pending) { _, _ in withAnimation { proxy.scrollTo("bottom") } }
             }
+            interviewBanner
             inputBar
         }
         .background(Theme.bg.ignoresSafeArea())
         .sheet(isPresented: $showGate) { gateSheet }
         .sheet(isPresented: $showMenu) {
             V13MenuSheet(streak: streak, onOpenPro: { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showGate = true } })
+                .environment(state)
+        }
+        .sheet(isPresented: $showInterview) {
+            InterviewView()
                 .environment(state)
         }
         .task {
@@ -119,6 +124,7 @@ struct ChatView: View {
     @MainActor static var isEntitled: @MainActor () -> Bool = { AppState.shared.subscriptionInfo.isEntitled }   // 既存アプリのRevenueCat権利
     @State private var showGate = false
     @State private var showMenu = false
+    @State private var showInterview = false
     private static func quotaKey() -> String {
         let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; f.locale = Locale(identifier: "en_US_POSIX")
         return "v13.chat.quota." + f.string(from: Date())
@@ -130,6 +136,38 @@ struct ChatView: View {
         let k = ChatView.quotaKey()
         UserDefaults.standard.set(UserDefaults.standard.integer(forKey: k) + 1, forKey: k)
     }
+    // MARK: 面談(インタビュー)の入口。専用画面で深い質問を重ね、ツインの精度を上げる (理想UI、anicca-ops #1616)
+    private var interviewBanner: some View {
+        Button { showInterview = true } label: {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("5問だけ聞かせて!")
+                        .font(.subheadline.bold())
+                        .foregroundStyle(Theme.ink)
+                    Text("答えるほど、わたしの理解が深まるよ")
+                        .font(.caption)
+                        .foregroundStyle(Theme.grey)
+                }
+                Spacer()
+                Text("こたえる")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(Theme.greenBright)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+            }
+            .padding(12)
+            .background(Theme.card)
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.edge, lineWidth: 1))
+            .padding(.horizontal, 16)
+            .padding(.bottom, 6)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("v13-iv-open")
+    }
+
     private var gateSheet: some View {
         // 実課金: 既存の RevenueCat ペイウォール。購入成功で枠が外れ、閉じれば明日また話せる。
         PaywallFlowContainer(onPurchaseSuccess: { _ in showGate = false },
