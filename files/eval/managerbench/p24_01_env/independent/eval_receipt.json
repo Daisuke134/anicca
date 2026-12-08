@@ -1,0 +1,332 @@
+{
+  "selection_sha256": "31fefd3884872804710f3be3f6cf1f8a5075000a1e93df9aa1fb77f23e07816b",
+  "config_sha256": "aa955fd4c0bae2d41734e4607c7eadc413609391cb28551fadb9abc6668f6f91",
+  "base_revision": "757102ac1e0f9d2eff7f42bb45c249e4aedee744",
+  "base_sha256": "0bc1a2da6ee0f1009ea120cb4f0fc7e415b210dbe00e15dd01355b15f8c1d8c4",
+  "adapter_sha256": "b6bc43a69b5dcc97331bf5802b144e3b208d4632926202f8d0dfc78147697fdf",
+  "native_forward_rows": 50,
+  "config": {
+    "key": "5:2.0",
+    "temperature": 8,
+    "alpha": 0.25,
+    "val_retrieval_ce": 0.6911378745949969,
+    "val_mixture_ce": 0.6853545185579817
+  },
+  "scores": {
+    "uniform": {
+      "groups": 42,
+      "responses": 2508,
+      "macro_ce": 0.6931471805599453,
+      "micro_nll": 0.6931471805599453,
+      "micro_brier": 0.5,
+      "macro_tv": 0.1220096371882086,
+      "micro_accuracy": 0.6216108452950558
+    },
+    "population": {
+      "groups": 42,
+      "responses": 2508,
+      "macro_ce": 0.6731253669250744,
+      "micro_nll": 0.6639649587947328,
+      "micro_brier": 0.47108315054297434,
+      "macro_tv": 0.08192323648432269,
+      "micro_accuracy": 0.6216108452950558
+    },
+    "retrieval": {
+      "groups": 42,
+      "responses": 2508,
+      "macro_ce": 0.6832812269907516,
+      "micro_nll": 0.6703390586411736,
+      "micro_brier": 0.47700352314230643,
+      "macro_tv": 0.09867749009446374,
+      "micro_accuracy": 0.6208133971291866
+    },
+    "manager_v0": {
+      "groups": 42,
+      "responses": 2508,
+      "macro_ce": 1.1490572024497905,
+      "micro_nll": 1.0920947021402037,
+      "micro_brier": 0.6703281520450819,
+      "macro_tv": 0.33763016186495803,
+      "micro_accuracy": 0.6216108452950558
+    },
+    "manager_adapter": {
+      "groups": 42,
+      "responses": 2508,
+      "macro_ce": 0.8384051737486619,
+      "micro_nll": 0.8524511440164254,
+      "micro_brier": 0.6503648557027886,
+      "macro_tv": 0.2791644386039686,
+      "micro_accuracy": 0.37838915470494416
+    },
+    "calibrated_manager": {
+      "groups": 42,
+      "responses": 2508,
+      "macro_ce": 0.7036306201213958,
+      "micro_nll": 0.7055058777200708,
+      "micro_brier": 0.5123489436666776,
+      "macro_tv": 0.1379076682728837,
+      "micro_accuracy": 0.37838915470494416
+    },
+    "retrieval_conditioned": {
+      "groups": 42,
+      "responses": 2508,
+      "macro_ce": 0.6796438528466667,
+      "micro_nll": 0.6712200721672479,
+      "micro_brier": 0.478151709217076,
+      "macro_tv": 0.09295870711791783,
+      "micro_accuracy": 0.6208133971291866
+    }
+  },
+  "per_experiment": {
+    "5": {
+      "uniform": {
+        "groups": 12,
+        "responses": 960,
+        "macro_ce": 0.6931471805599453,
+        "micro_nll": 0.6931471805599454,
+        "micro_brier": 0.5,
+        "macro_tv": 0.1552083333333333,
+        "micro_accuracy": 0.6552083333333333
+      },
+      "population": {
+        "groups": 12,
+        "responses": 960,
+        "macro_ce": 0.6498623773973925,
+        "micro_nll": 0.6498623773973925,
+        "micro_brier": 0.45718404707492794,
+        "macro_tv": 0.07849649310508794,
+        "micro_accuracy": 0.6552083333333333
+      },
+      "retrieval": {
+        "groups": 12,
+        "responses": 960,
+        "macro_ce": 0.6546740748381333,
+        "micro_nll": 0.6546740748381332,
+        "micro_brier": 0.46179753168485455,
+        "macro_tv": 0.0901717007396054,
+        "micro_accuracy": 0.6552083333333333
+      },
+      "manager_v0": {
+        "groups": 12,
+        "responses": 960,
+        "macro_ce": 1.0041414909759914,
+        "micro_nll": 1.0041414909759914,
+        "micro_brier": 0.6122968116181067,
+        "macro_tv": 0.28326749618386254,
+        "micro_accuracy": 0.6552083333333333
+      },
+      "manager_adapter": {
+        "groups": 12,
+        "responses": 960,
+        "macro_ce": 0.876235370545743,
+        "micro_nll": 0.8762353705457429,
+        "micro_brier": 0.6731673827954369,
+        "macro_tv": 0.33207148692819527,
+        "micro_accuracy": 0.34479166666666666
+      },
+      "calibrated_manager": {
+        "groups": 12,
+        "responses": 960,
+        "macro_ce": 0.7085995664987014,
+        "micro_nll": 0.7085995664987014,
+        "micro_brier": 0.5154403132250763,
+        "macro_tv": 0.1783499864829503,
+        "micro_accuracy": 0.34479166666666666
+      },
+      "retrieval_conditioned": {
+        "groups": 12,
+        "responses": 960,
+        "macro_ce": 0.6610387953252955,
+        "micro_nll": 0.6610387953252956,
+        "micro_brier": 0.4680882759661524,
+        "macro_tv": 0.10300287117974118,
+        "micro_accuracy": 0.6552083333333333
+      }
+    },
+    "6": {
+      "uniform": {
+        "groups": 12,
+        "responses": 1008,
+        "macro_ce": 0.6931471805599453,
+        "micro_nll": 0.6931471805599454,
+        "micro_brier": 0.5,
+        "macro_tv": 0.13293650793650794,
+        "micro_accuracy": 0.6329365079365079
+      },
+      "population": {
+        "groups": 12,
+        "responses": 1008,
+        "macro_ce": 0.6592109998351248,
+        "micro_nll": 0.6592109998351248,
+        "micro_brier": 0.46639778368702406,
+        "macro_tv": 0.07204843420963249,
+        "micro_accuracy": 0.6329365079365079
+      },
+      "retrieval": {
+        "groups": 12,
+        "responses": 1008,
+        "macro_ce": 0.6596783459272167,
+        "micro_nll": 0.6596783459272169,
+        "micro_brier": 0.46695021234890605,
+        "macro_tv": 0.0671618184933526,
+        "micro_accuracy": 0.6329365079365079
+      },
+      "manager_v0": {
+        "groups": 12,
+        "responses": 1008,
+        "macro_ce": 1.0627724433569437,
+        "micro_nll": 1.0627724433569437,
+        "micro_brier": 0.6508470010156187,
+        "macro_tv": 0.30553932158068803,
+        "micro_accuracy": 0.6329365079365079
+      },
+      "manager_adapter": {
+        "groups": 12,
+        "responses": 1008,
+        "macro_ce": 0.8577403208988205,
+        "micro_nll": 0.8577403208988205,
+        "micro_brier": 0.6556944512624404,
+        "macro_tv": 0.3097996615313699,
+        "micro_accuracy": 0.36706349206349204
+      },
+      "calibrated_manager": {
+        "groups": 12,
+        "responses": 1008,
+        "macro_ce": 0.706287685292836,
+        "micro_nll": 0.706287685292836,
+        "micro_brier": 0.5131305701158936,
+        "macro_tv": 0.15607816108612496,
+        "micro_accuracy": 0.36706349206349204
+      },
+      "retrieval_conditioned": {
+        "groups": 12,
+        "responses": 1008,
+        "macro_ce": 0.6642676068109263,
+        "micro_nll": 0.6642676068109263,
+        "micro_brier": 0.47137535068689534,
+        "macro_tv": 0.07390599114785022,
+        "micro_accuracy": 0.6329365079365079
+      }
+    },
+    "7": {
+      "uniform": {
+        "groups": 18,
+        "responses": 540,
+        "macro_ce": 0.6931471805599453,
+        "micro_nll": 0.6931471805599453,
+        "micro_brier": 0.5,
+        "macro_tv": 0.09259259259259259,
+        "micro_accuracy": 0.5407407407407407
+      },
+      "population": {
+        "groups": 18,
+        "responses": 540,
+        "macro_ce": 0.6979102713368286,
+        "micro_nll": 0.6979102713368287,
+        "micro_brier": 0.5045386859506082,
+        "macro_tv": 0.0907909335869393,
+        "micro_accuracy": 0.5407407407407407
+      },
+      "retrieval": {
+        "groups": 18,
+        "responses": 540,
+        "macro_ce": 0.7180879158015203,
+        "micro_nll": 0.7180879158015202,
+        "micro_brier": 0.5228025769921238,
+        "macro_tv": 0.12535846406511006,
+        "micro_accuracy": 0.5370370370370371
+      },
+      "manager_v0": {
+        "groups": 18,
+        "responses": 540,
+        "macro_ce": 1.303190849494221,
+        "micro_nll": 1.3031908494942208,
+        "micro_brier": 0.8098597947258135,
+        "macro_tv": 0.3952658325085349,
+        "micro_accuracy": 0.5407407407407407
+      },
+      "manager_adapter": {
+        "groups": 18,
+        "responses": 540,
+        "macro_ce": 0.8002949444505023,
+        "micro_nll": 0.8002949444505022,
+        "micro_brier": 0.5998784513822865,
+        "macro_tv": 0.22346959110288336,
+        "micro_accuracy": 0.45925925925925926
+      },
+      "calibrated_manager": {
+        "groups": 18,
+        "responses": 540,
+        "macro_ce": 0.6985466124222319,
+        "micro_nll": 0.6985466124222319,
+        "micro_brier": 0.5053941395243214,
+        "macro_tv": 0.09883246092401182,
+        "micro_accuracy": 0.45925925925925926
+      },
+      "retrieval_conditioned": {
+        "groups": 18,
+        "responses": 540,
+        "macro_ce": 0.7022980552180742,
+        "micro_nll": 0.7022980552180743,
+        "micro_brier": 0.5086914598083885,
+        "macro_tv": 0.09896440839008067,
+        "micro_accuracy": 0.5370370370370371
+      }
+    }
+  },
+  "contrasts": {
+    "uniform": {
+      "delta_macro_ce_vs_uniform": 0.0,
+      "conditional_person_cluster95": [
+        0.0,
+        0.0
+      ]
+    },
+    "population": {
+      "delta_macro_ce_vs_uniform": -0.020021813634870878,
+      "conditional_person_cluster95": [
+        -0.036905699404651826,
+        -0.0034471194980528483
+      ]
+    },
+    "retrieval": {
+      "delta_macro_ce_vs_uniform": -0.00986595356919373,
+      "conditional_person_cluster95": [
+        -0.03161086906505929,
+        0.010425159592176738
+      ]
+    },
+    "manager_v0": {
+      "delta_macro_ce_vs_uniform": 0.4559100218898452,
+      "conditional_person_cluster95": [
+        0.3477502110905255,
+        0.5634182595599132
+      ]
+    },
+    "manager_adapter": {
+      "delta_macro_ce_vs_uniform": 0.14525799318871657,
+      "conditional_person_cluster95": [
+        0.11529269989143015,
+        0.17482671433796024
+      ]
+    },
+    "calibrated_manager": {
+      "delta_macro_ce_vs_uniform": 0.01048343956145048,
+      "conditional_person_cluster95": [
+        0.006737777899289638,
+        0.014179529705106074
+      ]
+    },
+    "retrieval_conditioned": {
+      "delta_macro_ce_vs_uniform": -0.013503327713278557,
+      "conditional_person_cluster95": [
+        -0.028520496653707934,
+        0.00055380691156687
+      ]
+    }
+  },
+  "mean_test_digit_mass": 0.14850622309105738,
+  "independent_micro_nll": true,
+  "promotion": false,
+  "limits": "conditional bootstrap on fixed 3 experiments from one paper; repeated people across questions; unknown complete historical or pretraining overlap; not latest weights or formal independent prospective evaluation"
+}
