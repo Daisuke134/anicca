@@ -113,3 +113,37 @@ final class PaywallDisclosureTests: XCTestCase {
         XCTAssertEqual(HomeDeckCard(quote: quote, origin: .notification, deliveryId: nil).selectionCaptionKey, "feed_chosen_from_answers")
     }
 }
+
+final class PaywallPriceHierarchyTests: XCTestCase {
+    func testOffByDefaultEveryoneGetsControl() {
+        XCTAssertFalse(PaywallPriceHierarchyExperiment.isEnabled)
+        XCTAssertEqual(PaywallPriceHierarchyExperiment.arm(appUserID: "u1", languageCode: "ja"), .control)
+    }
+
+    func testOnlyJapaneseUsersWithAnIDAreAssigned() {
+        XCTAssertEqual(PaywallPriceHierarchyExperiment.arm(appUserID: "u1", languageCode: "en", enabled: true), .control)
+        XCTAssertEqual(PaywallPriceHierarchyExperiment.arm(appUserID: nil, languageCode: "ja", enabled: true), .control)
+        XCTAssertEqual(PaywallPriceHierarchyExperiment.arm(appUserID: "", languageCode: "ja", enabled: true), .control)
+    }
+
+    func testAssignmentIsStableAndRoughlyEven() {
+        var counts: [PaywallPriceHierarchyArm: Int] = [:]
+        for i in 0..<1000 {
+            let id = "$RCAnonymousID:test-\(i)"
+            let a = PaywallPriceHierarchyExperiment.arm(appUserID: id, languageCode: "ja", enabled: true)
+            XCTAssertEqual(a, PaywallPriceHierarchyExperiment.arm(appUserID: id, languageCode: "ja", enabled: true))
+            counts[a, default: 0] += 1
+        }
+        XCTAssertGreaterThan(counts[.control] ?? 0, 400)
+        XCTAssertGreaterThan(counts[.monthlyFirst] ?? 0, 400)
+    }
+
+    func testArrangementOnlyChangesOrderAndProminence() {
+        let plans = ["annual", "monthly"]
+        XCTAssertEqual(PaywallPriceHierarchyExperiment.arranged(plans, arm: .control) { $0 == "monthly" }, ["annual", "monthly"])
+        XCTAssertEqual(PaywallPriceHierarchyExperiment.arranged(plans, arm: .monthlyFirst) { $0 == "monthly" }, ["monthly", "annual"])
+        XCTAssertTrue(PaywallPriceHierarchyExperiment.isProminent(isMonthly: true, isAnnual: false, arm: .monthlyFirst))
+        XCTAssertFalse(PaywallPriceHierarchyExperiment.isProminent(isMonthly: false, isAnnual: true, arm: .monthlyFirst))
+        XCTAssertTrue(PaywallPriceHierarchyExperiment.isProminent(isMonthly: false, isAnnual: true, arm: .control))
+    }
+}
