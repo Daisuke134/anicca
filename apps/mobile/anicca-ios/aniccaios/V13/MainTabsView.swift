@@ -67,7 +67,7 @@ struct InterviewHomeView: View {
             InterviewView()
                 .environment(state)
         }
-        .accessibilityIdentifier("v13-ivtab")
+        // コンテナへの accessibilityIdentifier は子要素のID(v13-ivtab-start 等)を上書きしてしまうため付けない
     }
 }
 
@@ -100,6 +100,6 @@ struct GrowthView: View {
             .accessibilityIdentifier("v13-growth-share")
         }
         .background(Theme.bg.ignoresSafeArea())
-        .accessibilityIdentifier("v13-growth")
+        // 同上: v13-growth-share を潰さないようコンテナには付けない
     }
 }
