@@ -1,0 +1,64 @@
+{
+  "source_sha256": "99ab8605fa1822cbd577a024a3dabffd9f7a59ca6d9da77a5361fc46f3b05485",
+  "R": "R version 4.6.0 (2026-04-24)",
+  "webr": "0.6.1",
+  "seed": 1208,
+  "simulations_per_condition": 6000,
+  "predictions": [
+    {
+      "p": 0,
+      "beast": 0
+    },
+    {
+      "p": 0.1,
+      "beast": 0.12249999999999878
+    },
+    {
+      "p": 0.2,
+      "beast": 0.19550000000000267
+    },
+    {
+      "p": 0.3,
+      "beast": 0.2523333333333388
+    },
+    {
+      "p": 0.4,
+      "beast": 0.3589999999999937
+    },
+    {
+      "p": 0.5,
+      "beast": 0.47716666666664737
+    },
+    {
+      "p": 0.6,
+      "beast": 0.5581666666666385
+    },
+    {
+      "p": 0.7,
+      "beast": 0.6679999999999597
+    },
+    {
+      "p": 0.8,
+      "beast": 0.7601666666666163
+    },
+    {
+      "p": 0.9,
+      "beast": 0.8359999999999412
+    },
+    {
+      "p": 1,
+      "beast": 0.9999999999999232
+    }
+  ],
+  "scores": {
+    "macro_ce": 0.6155493916659075,
+    "micro_nll": 0.618944225567037,
+    "macro_tv": 0.11650137291075194,
+    "micro_accuracy": 0.805199388307258
+  },
+  "run_script_sha256": "662a44c21013e83143804aa31b40703a755b2fdac35f75dfb2984aa96717c11e",
+  "npm_lock_sha256": "8be0d5e662eb49f2cf691b845dc5aacf6db5874723a453501895d24e51334797",
+  "primary_receipt_sha256": "e3672eb60c449b9899bba7dfe389928dd6a59fa583d0eab4fd8901a8014abd8c",
+  "status": "Supplemental post-primary, no refitting; exact author core functions, CRLF normalized; R WASM not host-native R; static single-trial/no feedback; 6000 simulations each; no full BEAST-GB; probability clipping only for NLL.",
+  "initial_failure": "R parse invalid CRLF token; corrected line endings only."
+}
