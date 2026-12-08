@@ -61,3 +61,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+
+## Twin-2K-500 (dataset) and BFI-44 (item source)
+
+Anicca iOS onboarding questions (apps/mobile/anicca-ios/aniccaios/V13/OnboardingConfig.swift) use our own wording informed by items in the Twin-2K-500 dataset (Toubia et al., 2025; Hugging Face LLM-Digital-Twin/Twin-2K-500; license CC BY 4.0) and the 44-item Big Five Inventory (BFI-44; John et al., 1999). The risk and loss items keep the dataset's amounts and choice meaning with changed phrasing. The app's own questions are not the original instruments. The in-app caption no longer names the dataset; legal review of attribution placement is tracked in anicca-ops #1548 (not reviewed by counsel).
