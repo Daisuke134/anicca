@@ -342,6 +342,32 @@ Status: **unmeasured** (0 real intervention cases); applies to the
 nudge-conversation evaluation in #1740 alongside the update-selection
 diagnostic (#1746).
 
+## 10. Question-type split for nudge-prediction reporting (standing, #1763)
+
+Method structure from the Macromill Embrain synthetic-survey pilot coverage
+(https://www.digitaltoday.co.kr/en/view/74853/can-ai-replace-consumer-surveys-macromill-embrain-to-release-synthetic-survey-pilot-results-june-30
+— idea only; the article carries no numbers and every vendor claim there
+is unverified; nothing is borrowed). Rule pre-registered on anicca-ops
+#1562 (issuecomment-7568645905) before any computation.
+
+**Rule.** Nudge-prediction evaluation (MG-04 line) is never reported as
+one merged score. Questions are split into behavior questions (did/will
+you do it — facts or intentions about action) and rating questions (is it
+good/important/satisfying — evaluations), and accuracy is reported per
+type in separate rows. Type assignment follows a mechanical rule on
+question wording and response scale, frozen before the run; unclassifiable
+questions go in an explicit "unclassified" row, never dropped.
+
+**Weak areas first.** When the per-type accuracies differ, the weaker
+type is stated on the row, not omitted. Any claim about nudge prediction
+is limited to question types where a small gap was actually measured;
+no generalization to unmeasured types.
+
+Status: **unmeasured** (0 real intervention cases). Existing measured
+nudge-prediction rows will be audited for whether stored raw predictions
+allow a type-split re-aggregation; any re-aggregation is pre-registered
+first (numbers frozen before computation).
+
 ## What is NOT measured yet
 
 - Real intervention cases from the Anicca app: **0** (logging gap,
@@ -356,7 +382,7 @@ diagnostic (#1746).
 - Distortion triple for suffering-measurement validation (accurate info / distorted report / correction-eliciting action) and Gatekeeper–Actor separation for twin conversation generation: designs pre-registered on anicca-ops #1752 (issuecomment-7563388938, method from arXiv 2612.00262, https://arxiv.org/abs/2612.00262); not executed — no numeric claims.
 - Nudge-acceptance scoring rules (no-response/instant-close scored as non-match, never vacuously correct; declining an unsuitable nudge is an explicit correct-refusal case): rule pre-registered on anicca-ops #1562 (issuecomment-7563914805, method from arXiv 2605.08334, https://arxiv.org/abs/2605.08334); applies to #1740/#1742 when data exists.
 - Environment-input ablation on twin accuracy (FULL / NO-HIST / NO-ATTR / NO-PERSONA on the pinned Twin-2K sample): pre-registered in the same comment with forecast and $20 cost cap; **executed 2026-12-10** (800/800 calls, $2.221 key-usage delta, receipts in benchmarks/twin2k500/twin2k500_ablation_results.json, harness twin2k500_ablation.py). MAD accuracy (common cells, n=200 people, 15,729 cells): FULL 0.595 / NO-HIST 0.538 / NO-ATTR 0.592 / NO-PERSONA 0.544. Contrasts (participant bootstrap 1,000): FULL-NO-HIST +0.057 [+0.040, +0.074]; FULL-NO-ATTR +0.003 [-0.007, +0.012]; FULL-NO-PERSONA +0.051 [+0.034, +0.067]. Reading: past answers carry the detectable signal; the profile block adds nothing detectable over past answers. Forecast check per the registered rule: no contrast's 95% CI lower bound exceeded 0.05 (max 0.040), so the registered miss criterion was not triggered; the point estimates for two contrasts did exceed the registered |delta| <= 0.03 expectation and that is reported as-is. Situation inputs (time/location) do not exist in Twin-2K — registered as a known gap. Note: MAD accuracy here is not the §6 exact-match metric; absolute values are not comparable to §6.
-- Counterfactual shared-context nudge evaluation (same situation, persona-only changes, scored on correct change) and preference-inference vs nudge-execution split scoring: designs pre-registered on anicca-ops #1754 (issuecomment-7564456946, method from arXiv 2612.01475, https://arxiv.org/abs/2612.01475); not executed — no numeric claims.
+- Counterfactual shared-context nudge evaluation (same situation, persona-only changes, scored on correct change) and preference-inference vs nudge-execution split scoring: designs pre-registered on anicca-ops #1754 (issuecomment-7564456946, method from arXiv 2612.01475, https://arxiv.org/abs/2612.01475); not executed — - Nudge-prediction evals split by question type (behavior vs rating, separate rows, weak type stated, claims limited to measured types; unclassified questions kept, never dropped): rule pre-registered on anicca-ops #1562 (issuecomment-7568645905, idea from the Macromill Embrain pilot coverage, https://www.digitaltoday.co.kr/en/view/74853/can-ai-replace-consumer-surveys-macromill-embrain-to-release-synthetic-survey-pilot-results-june-30); not measured — 0 real intervention cases, section 10 holds the standing rule, no numeric claims.
 - Stated vs revealed preference signals (stored separately in the twin record, never merged, neither privileged as truth) and their per-user agreement row (Spearman rho of stated importance ranks vs revealed weights, with exclusion counts and excluded-vs-kept attribute differences disclosed): design pre-registered on anicca-ops #1755 (issuecomment-7565136172, method from arXiv 2612.01609, https://arxiv.org/abs/2612.01609); not measurable yet — behavior logs have not arrived, no numeric claims.
 - Incremental-validity test (does adding stated preferences improve twin prediction: holdout contrast with participant-bootstrap CI, zero published as-is; Twin-2K version freezes the stated-importance column list before any run): design pre-registered in the same comment; not executed — no numeric claims.
 - Post-cutoff-data-only rule for social-simulation validation (evaluation real data restricted to surveys/logs collected after the model's training cutoff; pre-cutoff public data for development/tuning and a separate familiarity-contrast row only; dev/tune/test on separate datasets; rare cells evaluated in their own frame) and reference-noise handling for group-level evaluation (error against a single reference includes that reference's sampling noise; two independent reference halves with dot-product noise cancellation, split count and seed frozen before runs; single-reference cases downgrade conclusion strength; ESS-equivalent reporting unit registered as a term): rules pre-registered on anicca-ops #1562 (issuecomment-7565573738, method from arXiv 2612.13424, https://arxiv.org/abs/2612.13424); applies to #1736/#1737 — no numeric claims.
