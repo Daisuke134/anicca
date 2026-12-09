@@ -108,9 +108,14 @@
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>
+		<string>location</string>
 		<string>remote-notification</string>
 		<string>processing</string>
 	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>歩いている間の道案内のために、現在地と向きを使います。</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>画面を閉じていても道案内を続けるために、現在地と向きを継続して使います。位置はあなたの案内のためだけに送られます。</string>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>ai.anicca.app.ios.refresh</string>

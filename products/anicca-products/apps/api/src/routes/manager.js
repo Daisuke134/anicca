@@ -5,7 +5,60 @@ import requireAuth from '../middleware/requireAuth.js';
 // v13 iOS contract aliases (#1385): the app calls /manager/decide, /manager/outcomes
 // and /manager/chat; they map onto the same handlers as /manager/decisions,
 // /manager/observations and the new /manager/chat.
+// 位置のリアルタイム受け口 (オーナー指示 12/9 23:51, anicca-ops #1412)。
+// アプリが数秒おきに現在地+向きを POST し、エージェントが GET で最新を読む。
+// 最新1件+直近200件のリングをメモリに保持 (無料枠=1インスタンス。再起動で消えるのは仕様)。
+const locationStore = new Map(); // subject -> {latest, ring: []}
+const LOCATION_RING_MAX = 200;
+
+function handleLocation(req, res, user) {
+  const subject = String(user.sub);
+  if (req.method === 'POST') {
+    const b = req.body || {};
+    const lat = Number(b.lat), lon = Number(b.lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+      return res.status(422).json({ error: 'invalid location' });
+    }
+    const fix = {
+      lat, lon,
+      accuracy: Number.isFinite(Number(b.accuracy)) ? Number(b.accuracy) : null,
+      heading: Number.isFinite(Number(b.heading)) ? Number(b.heading) : null,
+      speed: Number.isFinite(Number(b.speed)) ? Number(b.speed) : null,
+      observed_at: typeof b.observed_at === 'string' ? b.observed_at : new Date().toISOString(),
+      received_at: new Date().toISOString(),
+    };
+    const entry = locationStore.get(subject) || { latest: null, ring: [] };
+    entry.latest = fix;
+    entry.ring.push(fix);
+    if (entry.ring.length > LOCATION_RING_MAX) entry.ring.shift();
+    locationStore.set(subject, entry);
+    return res.status(200).json({ ok: true, received_at: fix.received_at });
+  }
+  if (req.method === 'GET') {
+    const entry = locationStore.get(subject);
+    if (!entry || !entry.latest) return res.status(404).json({ error: 'no location yet' });
+    const tail = Math.min(Number(req.query.tail) || 1, LOCATION_RING_MAX);
+    return res.status(200).json({ latest: entry.latest, recent: entry.ring.slice(-tail) });
+  }
+  return res.sendStatus(404);
+}
+
+// エージェント読み取り用: サービストークンで ?subject= を指定して任意主体の最新位置を読む。
+function handleLocationService(req, res) {
+  const token = process.env.MANAGER_SERVICE_TOKEN;
+  const auth = req.headers.authorization || '';
+  if (!token || auth !== 'Bearer ' + token) return res.status(401).json({ error: 'unauthorized' });
+  const subject = String(req.query.subject || '');
+  if (!subject) return res.status(422).json({ error: 'subject required' });
+  const entry = locationStore.get(subject);
+  if (!entry || !entry.latest) return res.status(404).json({ error: 'no location yet' });
+  const tail = Math.min(Number(req.query.tail) || 1, LOCATION_RING_MAX);
+  return res.status(200).json({ subject, latest: entry.latest, recent: entry.ring.slice(-tail) });
+}
+
 const ROUTES = {
+  '/location': ['POST|GET', null],
+  '/location-latest': ['GET', null],
   '/health': ['GET', '/health'],
   '/decisions': ['POST', '/decisions'],
   '/observations': ['POST', '/observations'],
@@ -23,8 +76,10 @@ export function managerRouter(authenticate = requireAuth) {
     const route = ROUTES[req.path];
     if (!route || !route[0].split('|').includes(req.method)) return res.sendStatus(404);
     try {
+      if (req.path === '/location-latest') return handleLocationService(req, res);
       const user = await authenticate(req, res);
       if (!user) return;
+      if (req.path === '/location') return handleLocation(req, res, user);
       if (!Number.isFinite(user.raw?.exp) || user.raw.exp <= Date.now() / 1000) {
         return res.status(401).json({ error: 'Expired or missing token expiry' });
       }
