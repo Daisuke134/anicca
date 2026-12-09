@@ -138,8 +138,8 @@ struct InterviewHomeView: View {
 
     /// 面談エリア一覧 (Finch のセクション+密カード行)。状態は全て実データ。
     private var areaSection: some View {
-        let doneCount = InterviewQuestion.Area.allCases.filter {
-            InterviewBank.answeredCount(area: $0, answers: state.answers) == InterviewBank.questions.filter { q in q.area == $0 }.count
+        let doneCount = InterviewQuestion.Area.allCases.filter { area in
+            InterviewBank.answeredCount(area: area, answers: state.answers) == InterviewBank.questions.filter { q in q.area == area }.count
         }.count
         return VStack(alignment: .leading, spacing: 8) {
             Text(L10n.t("面談エリア \(doneCount)/7", "Interview areas \(doneCount)/7"))
