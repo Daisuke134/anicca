@@ -1,0 +1,60 @@
+name: daily-log-append
+# Ported from Daisuke134/anicca-products .github/workflows/daily-log-append.yml (cutover checklist item 1, anicca-ops #1365).
+# Append-only route for 日報 (anicca-ops team/DAILY-LOG/<JST date>.md).
+# Writes to anicca-ops via deploy key ANICCA_OPS_DEPLOY_KEY.
+# CUTOVER: schedule is DISARMED until anicca-products workflows are disabled (item 5);
+# remove the comment markers on the schedule line at cutover.
+on:
+  # schedule: [{cron: "*/30 * * * *"}]  # ARM AT CUTOVER
+  workflow_dispatch:
+    inputs:
+      line: {description: "one log line", required: false, default: ""}
+permissions: {contents: read}
+concurrency: {group: daily-log-append, cancel-in-progress: false}
+jobs:
+  append:
+    if: github.repository == 'Daisuke134/anicca'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch anicca-ops (deploy key; manual clone because actions/checkout trips on a stale gitlink in anicca-ops)
+        env: {OPS_KEY: "${{ secrets.ANICCA_OPS_DEPLOY_KEY }}"}
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$OPS_KEY" > ~/.ssh/anicca_ops && chmod 600 ~/.ssh/anicca_ops
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/anicca_ops -o IdentitiesOnly=yes"
+          git clone -q --depth 1 --filter=blob:none --sparse git@github.com:Daisuke134/anicca-ops.git ops
+          git -C ops sparse-checkout set team/DAILY-LOG team-outbox/daily-log
+          git -C ops config core.sshCommand "$GIT_SSH_COMMAND"
+      - name: Append
+        env: {LINE: "${{ github.event.inputs.line }}"}
+        working-directory: ops
+        run: |
+          python3 - <<'PY'
+          import os,glob,datetime,re
+          jst=datetime.datetime.utcnow()+datetime.timedelta(hours=9)
+          items=[]
+          if os.environ.get("LINE"): items.append((None,os.environ["LINE"]))
+          for p in sorted(glob.glob("team-outbox/daily-log/*")):
+              if os.path.basename(p).startswith("README"): continue
+              items.append((p,open(p,encoding="utf-8").read()))
+          n=0
+          for p,txt in items:
+              for l in [x.strip() for x in txt.replace("\r","").split("\n") if x.strip()]:
+                  m=re.match(r"^(\d{4}-\d{2}-\d{2}) (.*)$",l)
+                  day,l=(m.group(1),m.group(2)) if m else (jst.strftime("%F"),l)
+                  if not re.match(r"^\d{2}:\d{2} JST \| ",l) or len(l)>2000: print("skip bad line:",l[:80]); continue
+                  f=f"team/DAILY-LOG/{day}.md"; os.makedirs("team/DAILY-LOG",exist_ok=True)
+                  old=open(f,encoding="utf-8").read() if os.path.exists(f) else ""
+                  if l in old.splitlines(): continue
+                  with open(f,"a",encoding="utf-8") as fh: fh.write(("" if old.endswith("\n") or not old else "\n")+l+"\n")
+                  n+=1
+              if p: os.remove(p)
+          print("appended",n)
+          PY
+          git add -A team/DAILY-LOG team-outbox/daily-log
+          git diff --cached --quiet && { echo "nothing"; exit 0; }
+          git config user.name "daily-log-bot"; git config user.email "daily-log-bot@users.noreply.github.com"
+          git commit -m "日報: append-only via daily-log-append"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 3; done; exit 1

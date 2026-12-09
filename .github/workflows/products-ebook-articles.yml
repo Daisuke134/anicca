@@ -1,0 +1,83 @@
+name: ebook-articles
+# Ported from Daisuke134/anicca-products .github/workflows/ebook-articles.yml (cutover checklist item 1+2, anicca-ops #1365).
+# Free aniccaai.com articles selling The Anicca Reset. Slots 01:05/02:05/04:05/05:05 JST.
+# CUTOVER: schedule is DISARMED until anicca-products workflows are disabled (item 5);
+# remove the comment markers on the schedule lines at cutover.
+on:
+  # schedule:  # ARM AT CUTOVER
+  #   - cron: "5 16 * * *"  # 01:05 JST
+  #   - cron: "5 17 * * *"  # 02:05 JST
+  #   - cron: "5 19 * * *"  # 04:05 JST
+  #   - cron: "5 20 * * *"  # 05:05 JST
+  workflow_dispatch:
+    inputs:
+      hour:
+        description: "JST slot hour (blank = current hour)"
+        required: false
+      product:
+        description: "ebook-en or ebook-ja (blank = slot default)"
+        required: false
+permissions:
+  contents: write
+  actions: write
+  pull-requests: write
+concurrency:
+  group: ebook-articles
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'Daisuke134/anicca'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Resolve slot
+        id: slot
+        env:
+          SCHED: ${{ github.event.schedule }}
+          IN_HOUR: ${{ inputs.hour }}
+          IN_PRODUCT: ${{ inputs.product }}
+        run: |
+          case "$SCHED" in
+            "5 16 * * *") H=1;; "5 17 * * *") H=2;; "5 19 * * *") H=4;; "5 20 * * *") H=5;;
+            *) H="$IN_HOUR";;
+          esac
+          if [ -z "$H" ]; then H=$(TZ=Asia/Tokyo date +%-H); fi
+          P="$IN_PRODUCT"
+          if [ -z "$P" ]; then case "$H" in 1|4) P=ebook-en;; 2|5) P=ebook-ja;; *) if [ $((H%2)) -eq 1 ]; then P=ebook-en; else P=ebook-ja; fi;; esac; fi
+          echo "hour=$H" >> "$GITHUB_OUTPUT"; echo "product=$P" >> "$GITHUB_OUTPUT"
+      - name: Compose article
+        id: compose
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python3 products/anicca-products/scripts/ebook-articles/ebook_article_daily.py --hour "${{ steps.slot.outputs.hour }}" --product "${{ steps.slot.outputs.product }}"
+      - name: Commit and merge via bot branch + PR (main is protected)
+        if: steps.compose.outputs.path != ''
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          set -euo pipefail
+          git config user.name "Anicca Agent"
+          git config user.email "anicca@aniccaai.com"
+          git add "${{ steps.compose.outputs.path }}"
+          branch="bot/ebook-articles-${GITHUB_RUN_ID}"
+          git checkout -b "$branch"
+          git commit -m "feat(capafy-distribute): publish free article ${{ steps.compose.outputs.slug }}"
+          git push origin "HEAD:${branch}"
+          gh pr create --base main --head "$branch" --title "ebook: publish free article ${{ steps.compose.outputs.slug }}" --body "Automated article publication (products-ebook-articles.yml)."
+          gh pr merge --squash --delete-branch "$branch"
+      - name: Trigger Netlify deploy
+        # GITHUB_TOKEN merges do not fire push-triggered workflows; dispatch is allowed.
+        if: steps.compose.outputs.url != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run products-netlify-deploy.yml --ref main -R "$GITHUB_REPOSITORY"
+      - name: Verify live
+        if: steps.compose.outputs.url != ''
+        run: |
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "${{ steps.compose.outputs.url }}")
+            echo "attempt $i: $code"; [ "$code" = "200" ] && exit 0; sleep 15
+          done
+          echo "::warning::article not live after 15 min: ${{ steps.compose.outputs.url }}"
