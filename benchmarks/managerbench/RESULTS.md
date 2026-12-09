@@ -176,6 +176,26 @@ population-mode −11.4pt). Personalization lift: **+0.000**, consistent
 with the reference frame above. Small denominators are noted where
 they apply: n = 200 people, 16,316 scored cells per arm.
 
+### Frozen forecast outcomes (FC-1)
+
+The six forecasts frozen before any score was seen are in
+[`benchmarks/twin2k500/FORECAST.md`](../twin2k500/FORECAST.md). Outcomes
+below come from [`results.json`](../twin2k500/results.json) in the same
+folder (200 people, one run, no tuning). Misses are listed as misses.
+
+| # | Forecast (frozen) | Measured | Outcome |
+|---|---|---|---|
+| 1 | Twin beats population-mode by at least 3 pts | LONG - population-mode = -11.4 pts (95% CI [-12.7, -10.2]) | Falsified |
+| 2 | Twin does not reach the test-retest ceiling | LONG 0.4056 vs ceiling 0.7126 | Confirmed |
+| 3 | Panel MAE above 5 pts on at least half of the 20 questions | 4 of 20 questions above 5 pts (QID9_5 48.0, QID9_7 15.0, QID9_20 10.5, QID9_6 6.0). Mean MAE 5.675 pts is driven by QID9_5 | Falsified |
+| 4 | Variance ratio below 1 (collapse) | Mean ratio 0.950; 9 of 20 questions below 1; median 1.0009. One question collapsed (QID9_5, ratio 0.000); the other 19 lie between 0.861 and 1.085 | Confirmed on the mean, but it is a single-question collapse. We do not claim general shrinkage |
+| 5 | Long beats short by 0 to 4 pts (about 40% chance the interval excludes 0) | LONG - SHORT = +1.07 pts, 95% CI [-0.49, +2.64]; SHORT accuracy 0.3948 | Point forecast inside the range. Interval includes 0 and the mean is below +2, so the pass rule "depth helps" is **not shown** |
+| 6 | Long stays below the test-retest ceiling | LONG 0.4056 vs 0.7126 | Confirmed |
+
+Limit: one model (openai/gpt-4.1-nano), 200 people, wave-4 categorical
+targets only. Retrospective on public data, not evidence about future
+prediction.
+
 ## 7. Swap-control — signal attribution (pre-registered, Twin-2K protocol)
 
 Layer: **individual** (3-layer report, §8).
