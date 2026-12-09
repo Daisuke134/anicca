@@ -284,6 +284,44 @@ worst individual MAE). Current status: not computable — the population
 layer has 0 measurements (table above). This row activates with the
 first population-layer measurement.
 
+## 9. Unseen-condition splits and surface/behavior separation (standing, #1749)
+
+Method from teardown #1749 (RUSTLeD, arXiv 2612.02238,
+https://arxiv.org/abs/2612.02238 — reporting structure copied, no
+numbers borrowed). Two standing rules:
+
+**Rule 1 — unseen-condition split.** Every twin/persona score in this
+file states what was excluded from any training or adaptation, and a
+score counts only situations (contexts, counterpart strategies) absent
+from training. A policy shift between train and test is part of the
+design, not an accident. Per-section status today:
+
+| Section | Split / unseen-condition status |
+|---|---|
+| §1 MaMe-Re | Frozen context-disjoint split (160 train / 40 validation / 50 test context IDs, no overlap; 24 held-out contexts, seed 20261107 — per the receipt's holdout note) |
+| §4 MG-06 uplift | Frozen test subsample (n = 1,000, seed 0); split definition and training protocol in [`models/manager/v0/`](../../models/manager/v0/) |
+| §6 Twin-2K, §7 swap-control | Prompt-only arms (temperature 0, no fine-tuning on any benchmark data): every scored item is unseen by construction. Sample SHA-256 pinned in §6 |
+
+Forward rule: once a post-trained twin/manager arm is evaluated on
+nudge conversations or rollouts, scoring happens only on situations
+and counterpart strategies absent from its training (a counterfactual
+policy split, closed-loop), and the split is named next to the score.
+The paper's prompt-only simulators failed exactly here (their numbers,
+not verified by us: far from humans against unseen agents), so no
+claim about rollout behavior is made from seen-condition scores.
+
+**Rule 2 — surface match and behavior match are separate rows.**
+Nudge-conversation evaluation never reports one merged "similarity"
+number. Surface match (style, turn length, response distribution) and
+behavior match (outcome calibration — goal/engagement rates vs the
+human reference, deep-turn dynamics at t ≥ 3, repetition rate) are
+reported as separate rows: surface agreement does not imply behavior
+calibration (the paper's SFT baseline matched the surface while
+over-achieving goals 2.6× — their number, not verified by us).
+Status: **unmeasured** (0 real intervention cases); applies to the
+nudge-conversation evaluation in #1740 alongside the update-selection
+diagnostic (#1746).
+
 ## What is NOT measured yet
 
 - Real intervention cases from the Anicca app: **0** (logging gap,
@@ -293,6 +331,7 @@ first population-layer measurement.
 - Population-layer twin fidelity (marginal / covariance / structure divergence): **0** measurements (3-layer split, §8, #1745).
 - Placebo-rollout control (does contingent simulation beat non-contingent replay at matched compute): design pre-registered on anicca-ops #1746 (issuecomment-7560746869, method from arXiv 2612.12613, https://arxiv.org/abs/2612.12613); not executed — 0 real intervention cases.
 - Update-selection diagnostic for nudge-effect prediction (changers vs stable people reported separately): same pre-registration; applies to #1740 and #1742 when outcome data exists.
+- Nudge-conversation surface vs behavior match (style match vs outcome calibration, separate rows): **0** measurements; rule registered in §9 (#1749), applies to #1740.
 - Psych-101 / Psych-201 full-frame scores for Manager v0/v1 under the
   Centaur protocol: runs in progress; no numbers are claimed here until
   their receipts land in this repository.
