@@ -24,8 +24,6 @@ struct aniccaiosApp: App {
                     #if DEBUG
                     ScreenshotDebugManager.shared.configure()
                     #endif
-                    // 道案内用の現在地の継続レポート (#1412)。権限が未決定ならここで求める
-                    LocationReporter.shared.start()
                 }
                 // 1.11.4: stamp authenticated foreground activity on each activation
                 // so the backend can stop nudges after 7 inactive days (#1004).
