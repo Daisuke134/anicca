@@ -142,8 +142,25 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
                         context['twin_memories'] = ' | '.join(m[:200] for m in mems)
                 except Exception:
                     pass  # twin recall never blocks the reply
+            # Walking guidance (anicca-ops #1412, owner 12/10): when the proxy
+            # attached the caller's own latest location, a direction request is
+            # answered with a relative direction (straight/right/left/back),
+            # deterministically. Never blocks the reply; any failure falls back
+            # to the companion.
+            reply = None
+            _guided = False
+            loc = body.get('location')
+            if isinstance(loc, dict):
+                try:
+                    from .guidance import maybe_reply as _guidance_reply
+                    reply = _guidance_reply(owner, message, loc)
+                    _guided = reply is not None
+                except Exception:
+                    reply = None
+                    _guided = False
             from starlette.concurrency import run_in_threadpool
-            reply = await run_in_threadpool(companion, message, context)
+            if reply is None:
+                reply = await run_in_threadpool(companion, message, context)
             reply_to = body.get('reply_to_delivery_id')
             if isinstance(reply_to, str) and reply_to:
                 try:  # reaction label source; never records the message body, never blocks the reply
@@ -163,7 +180,7 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
                                             sorted(context.keys()), time.time())
                 except Exception:
                     pass
-            return {'reply': reply, 'backend': getattr(companion, 'model', 'manager-chat')}
+            return {'reply': reply, 'backend': 'manager-guidance' if _guided else getattr(companion, 'model', 'manager-chat')}
         except (ValueError, KeyError, TypeError):
             raise HTTPException(422, 'invalid chat request')
         except OSError:
