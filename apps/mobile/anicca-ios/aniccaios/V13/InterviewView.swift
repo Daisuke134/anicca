@@ -236,9 +236,12 @@ struct InterviewView: View {
         let ok = await client.createTwin(answers: a)
         guard ok else { return (false, nil) }
         // 保存検証: 実際に読み戻して件数を確認する
-        if let rb = await client.fetchTwin(), let stats = rb["stats"] as? [String: Any] {
-            let n = stats["memories"] ?? stats["count"] ?? stats["n"] ?? "?"
-            return (true, L10n.t("ツインを更新したよ (保存確認: \(n)件)", "Twin updated (saved, verified: \(n) memories)"))
+        // GET /twin は stats をトップレベルに展開する (backend http_api.py twin_get: {profile, **stats})
+        if let rb = await client.fetchTwin() {
+            let stats = (rb["stats"] as? [String: Any]) ?? rb
+            if let n = stats["memories"] ?? stats["count"] ?? stats["n"] {
+                return (true, L10n.t("ツインを更新したよ (保存確認: \(n)件)", "Twin updated (saved, verified: \(n) memories)"))
+            }
         }
         return (true, L10n.t("ツインを更新したよ (読み戻しは未確認)", "Twin updated (read-back unverified)"))
     }
