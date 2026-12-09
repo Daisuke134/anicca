@@ -81,6 +81,8 @@ by design).
 
 ## 6. Twin-2K-500 — digital-twin fidelity (external public benchmark)
 
+Layer: **individual** (3-layer report, §8).
+
 Dataset: LLM-Digital-Twin/Twin-2K-500 (Hugging Face, CC BY 4.0; 2,058
 people, 500+ questions each, 17 tasks; Toubia et al., "A Mega-Study of
 Digital Twins", arXiv 2509.19088). Pre-registration and cycle records:
@@ -124,6 +126,8 @@ with the reference frame above. Small denominators are noted where
 they apply: n = 200 people, 16,316 scored cells per arm.
 
 ## 7. Swap-control — signal attribution (pre-registered, Twin-2K protocol)
+
+Layer: **individual** (3-layer report, §8).
 
 Pre-registered on anicca-ops #1562 (2026-12-10, before any score was
 seen; method borrowed from arXiv 2611.28692, no numbers borrowed).
@@ -179,11 +183,37 @@ claim that evidence permits.
 | Measurement (scorer identity, independent reference) | Official json2csv + official column ranges; pinned sample hashes; pre-registered forecasts before scoring; PF-1 no-persona baseline rule on every twin score | Scoring is reproducible and inputs are pinned. Scorer validity itself is unverified (no independent second scorer) |
 | Sampling / coverage | §6 n = 200 people × 16,316 cells/arm; §7 n = 15 people × 1,416 cells; participant-bootstrap CIs on all contrasts | Statements hold for these subsets only. No generalization to other populations, questions, or models |
 
+## 8. 層別ツイン報告 (3-layer fidelity: individual / process / population)
+
+Layer method from teardown #1745 (MarketingSynth, arXiv 2612.05544,
+https://arxiv.org/abs/2612.05544 — reporting structure copied, no
+numbers borrowed). The paper separates twin fidelity into three layers
+that fail independently: **individual** (matched synthetic–human
+correspondence per respondent), **process** (intermediate constructs
+and construct–outcome relationships), and **population** (marginal
+distributions, covariance and structure at the aggregate level).
+Improving one layer implies nothing about the others, so we report
+them separately.
+
+| Layer | What it measures | Evidence we hold | Permitted claim |
+|---|---|---|---|
+| Individual | Per-respondent match: does the twin reproduce this person's own answers (accuracy / correlation vs human) | §6 Twin-2K-500 (n = 200 people, 16,316 cells/arm) and §7 swap-control (n = 15 people, 1,416 cells) | As in §6–§7: no personalization lift detected in either run; far below the human test–retest ceiling. This is the only layer we measure today |
+| Process | Intermediate reasoning: do construct–outcome relationships match the human ones | None. The twin harness elicits the final answer directly; no intermediate-construct elicitation exists | Unmeasured. No process-fidelity claim of any kind |
+| Population | Aggregate shape: marginal distributions, covariance, and construct–outcome structure vs the human population | Adjacent only. §6 uses the human population's per-question mode as a baseline — a baseline comparison, not a distribution or covariance divergence measurement | Unmeasured. No population-fidelity claim of any kind |
+
+Paper-reported reference points (the paper's numbers, not ours, not
+verified by us): behavioral persona grounding moved individual
+fidelity from r = .067 (demographics alone) to r = .489, and 25–200
+human respondents sufficed for population calibration of compression
+and distortion. We cite these as the source of the method only.
+
 ## What is NOT measured yet
 
 - Real intervention cases from the Anicca app: **0** (logging gap,
   README "Known gaps" #1).
 - ManagerBench v2 (expanded frozen set, ~200 cases): planned, unmeasured.
+- Process-layer twin fidelity (intermediate constructs → outcomes): **0** measurements (3-layer split, §8, #1745).
+- Population-layer twin fidelity (marginal / covariance / structure divergence): **0** measurements (3-layer split, §8, #1745).
 - Psych-101 / Psych-201 full-frame scores for Manager v0/v1 under the
   Centaur protocol: runs in progress; no numbers are claimed here until
   their receipts land in this repository.
