@@ -67,6 +67,19 @@ estimate is below the untrained base model. Training itself was healthy
 (loss 0.82 → 0.09); the model learned the outcome distribution, not the
 contrast between arms. That is the v0 result, and we do not dress it up.
 
+Effect-estimate reporting convention (standing, from teardown #1747,
+arXiv 2612.06451, https://arxiv.org/abs/2612.06451 — reporting
+structure copied, no numbers borrowed): every effect estimate in this
+file is reported as a 4-part set — **direction** (sign, and whether it
+matches the human/reference direction), **magnitude** (point estimate
+with CI), **significance** (CI / pre-registered gate verdict), and
+**saturation** (a floor/ceiling-saturated response can manufacture
+"agreement"; saturated agreement is not counted as success). When the
+human benchmark effect is itself non-significant, reproducing a zero
+effect is also a verification target, not a free pass. The §4 table
+above predates this convention: direction, magnitude and the CI gate
+are reported; saturation does not apply to uplift ranking metrics.
+
 ## 5. BehaviorBench (external, adopted as-is)
 
 UMich Foreseer BehaviorBench (arXiv 2606.24162; code MIT; data
@@ -218,6 +231,20 @@ verified by us): behavioral persona grounding moved individual
 fidelity from r = .067 (demographics alone) to r = .489, and 25–200
 human respondents sufficed for population calibration of compression
 and distortion. We cite these as the source of the method only.
+
+Cross-layer check — "population-best ≠ individual-best" (standing, from
+teardown #1747, arXiv 2612.06451, https://arxiv.org/abs/2612.06451 —
+reporting structure copied, no numbers borrowed): whenever two or more
+configurations are scored on both a population-layer metric and an
+individual-layer metric, we report the rank agreement between the two
+orderings (Kendall's tau, with the per-configuration ranks) next to
+the scores. A configuration that ranks best on one layer is never
+called "best" overall from that layer alone; the paper's central
+finding is that these orderings can diverge (their numbers, not
+verified by us: their best-distribution configuration had among the
+worst individual MAE). Current status: not computable — the population
+layer has 0 measurements (table above). This row activates with the
+first population-layer measurement.
 
 ## What is NOT measured yet
 
