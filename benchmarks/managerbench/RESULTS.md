@@ -18,6 +18,23 @@ Be.FM does **not** beat the prior. With n = 18, one case is worth
 0.0556 — read all three numbers as "indistinguishable at this size,"
 which is itself the finding that motivates the v2 expansion.
 
+Artifacts: Be.FM and prior rows —
+[`files/eval/managerbench/receipts/befm-actions-42773122099.json`](../../files/eval/managerbench/receipts/befm-actions-42773122099.json)
+(n = 24 cases, 18 non-tied; model and adapter SHA-256 pinned inside;
+source run: life-manager Actions 42773122099; identical prompts and
+scoring as BFM-02). Backbone-control row (Qwen3-4B, BFM-02): run
+contract
+[`docs/research/manager/verification/BFM02_20261107.md`](../../docs/research/manager/verification/BFM02_20261107.md)
+and workflow
+[`.github/workflows/manager-bfm02-qwen3-mame-cpu.yml`](../../.github/workflows/manager-bfm02-qwen3-mame-cpu.yml);
+its score JSON is a GitHub Actions artifact
+(`bfm02-real-qwen-human-meme-eval.json`), not committed to this
+repository. Frozen context split:
+[`products/manager/evals/data/mame_fixed_context_splits_v1.json`](../../products/manager/evals/data/mame_fixed_context_splits_v1.json).
+Offline aggregation of all arms with SHA-256 of every source pinned:
+[`files/eval/managerbench/baseline-2026-11-15.json`](../../files/eval/managerbench/baseline-2026-11-15.json)
+via [`files/eval/managerbench/run.py`](../../files/eval/managerbench/run.py).
+
 ## 2. First same-conditions run, 2026-11-17 — intervention prediction (Brier, lower is better)
 
 | Model | Brier |
@@ -28,6 +45,12 @@ which is itself the finding that motivates the v2 expansion.
 | Prior | 0.3869 |
 | Claude | 0.4631 |
 
+Artifacts: raw scores with per-case predictions —
+[`models/manager/api/bench/results-2026-11-17.json`](../../models/manager/api/bench/results-2026-11-17.json)
+(`intervention` key: 8 Hillstrom cases, per-arm Brier and prediction
+vectors); harness
+[`models/manager/api/bench/run_bench.py`](../../models/manager/api/bench/run_bench.py).
+
 ## 3. First same-conditions run, 2026-11-17 — comedy / Ōgiri generation (0–10, higher is better)
 
 | Model | Score |
@@ -36,6 +59,11 @@ which is itself the finding that motivates the v2 expansion.
 | Claude | 6.58 |
 | GPT | 5.17 |
 | Manager v1 | 1.92 |
+
+Artifacts: raw scores —
+[`models/manager/api/bench/results-2026-11-17.json`](../../models/manager/api/bench/results-2026-11-17.json)
+(`comedy` key: answers, scores, judge); harness
+[`models/manager/api/bench/run_bench.py`](../../models/manager/api/bench/run_bench.py).
 
 **Manager v1 is an honest negative result**: it does not beat the prior
 or the frontier models on either surface. The bottleneck is training
