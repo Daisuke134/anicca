@@ -60,6 +60,8 @@ jobs:
           xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string ja_JP
           xcrun simctl status_bar "$UDID" override --time '9:41' --batteryState charged --batteryLevel 100 || true
           xcrun simctl install "$UDID" "$APP"
+          # 1.12.4 デモ: 位置情報は「常に許可」を確定的に付与する (ダイアログは simulator では不安定)。
+          xcrun simctl privacy "$UDID" grant location-always ai.anicca.app.ios
           echo "UDID=$UDID" >> "$GITHUB_ENV"
       - name: Record walking-navigation demo
         continue-on-error: true

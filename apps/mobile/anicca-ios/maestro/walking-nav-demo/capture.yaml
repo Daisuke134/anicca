@@ -22,14 +22,11 @@ appId: ai.anicca.app.ios
           optional: true
       - waitForAnimationToEnd:
           timeout: 1500
-# 位置情報ダイアログ: アプリ起動の onAppear で LocationReporter.start() が呼ばれる。
-# 「Appの使用中は許可」を選ぶ (「常に」はバックグラウンド移行時のアップグレードダイアログで選ぶ)。
-# ja/en・OS バージョン差の文字列を順に optional タップ。どれか1つが当たればよい。
-- waitForAnimationToEnd: { timeout: 4000 }
-- tapOn: { text: "Appの使用中は許可", optional: true }
-- tapOn: { text: "Appの使用中のみ許可", optional: true }
-- tapOn: { text: "Allow While Using App", optional: true }
-- takeScreenshot: 00-launch-location-permission
+# 位置情報は workflow がインストール直後に `simctl privacy grant location-always` で
+# 「常に許可」済み (初回 run で Maestro のデフォルト権限付与によりダイアログが出ないことを確認)。
+# 常に許可の状態はデモ後半で app-settings: を開いて映す。
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: 00-launch
 # --- オンボーディング (v13-live-capture/capture.yaml より転用、スクショは要点のみ) ---
 - extendedWaitUntil: { visible: { id: "v13-s00-continue" }, timeout: 60000 }
 - tapOn: { id: "v13-s00-continue" }
@@ -99,9 +96,11 @@ appId: ai.anicca.app.ios
 # --- ここからデモ本編: チャットで道案内 ---
 - extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 15000 }
 - takeScreenshot: 01-chat-landing
-# 現在地を渋谷駅南側にセット (模擬位置)
+# 現在地を渋谷駅南側にセットし、少し進んで向き (course) を作ってから聞く
+- setLocation: { latitude: 35.6560, longitude: 139.6988 }
+- waitForAnimationToEnd: { timeout: 7000 }
 - setLocation: { latitude: 35.6566, longitude: 139.6990 }
-- waitForAnimationToEnd: { timeout: 6000 }
+- waitForAnimationToEnd: { timeout: 7000 }
 - tapOn: { id: "v13-chat-input" }
 - inputText: "宮下パークまで歩きで案内して"
 - pressKey: Enter
@@ -140,6 +139,11 @@ appId: ai.anicca.app.ios
 # ホーム画面で青いインジケータを数秒間映す
 - waitForAnimationToEnd: { timeout: 6000 }
 - takeScreenshot: 06-home-background-indicator
+# 「常に許可」の状態を Settings のアプリ欄で映す (2.5.4 の核心)
+- openLink: "app-settings:"
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: 06b-settings-location-always
+- pressKey: home
 # 画面ロック中も継続する様子
 - pressKey: lock
 - waitForAnimationToEnd: { timeout: 4000 }
