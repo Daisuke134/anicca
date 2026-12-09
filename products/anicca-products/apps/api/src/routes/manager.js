@@ -49,11 +49,19 @@ function handleLocationService(req, res) {
   const auth = req.headers.authorization || '';
   if (!token || auth !== 'Bearer ' + token) return res.status(401).json({ error: 'unauthorized' });
   const subject = String(req.query.subject || '');
-  if (!subject) return res.status(422).json({ error: 'subject required' });
-  const entry = locationStore.get(subject);
-  if (!entry || !entry.latest) return res.status(404).json({ error: 'no location yet' });
   const tail = Math.min(Number(req.query.tail) || 1, LOCATION_RING_MAX);
-  return res.status(200).json({ subject, latest: entry.latest, recent: entry.ring.slice(-tail) });
+  if (subject) {
+    const entry = locationStore.get(subject);
+    if (!entry || !entry.latest) return res.status(404).json({ error: 'no location yet' });
+    return res.status(200).json({ subject, latest: entry.latest, recent: entry.ring.slice(-tail) });
+  }
+  // subject 未指定: 全主体でいちばん新しい1件 (今夜の道案内は報告主体が本人1人のため)
+  let best = null;
+  for (const [sub, entry] of locationStore) {
+    if (entry.latest && (!best || entry.latest.received_at > best.entry.latest.received_at)) best = { sub, entry };
+  }
+  if (!best) return res.status(404).json({ error: 'no location yet' });
+  return res.status(200).json({ subject: best.sub, latest: best.entry.latest, recent: best.entry.ring.slice(-tail) });
 }
 
 const ROUTES = {
