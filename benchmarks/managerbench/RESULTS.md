@@ -28,6 +28,21 @@ which is itself the finding that motivates the v2 expansion.
 | Prior | 0.3869 |
 | Claude | 0.4631 |
 
+Floor and failure boundaries (added 2026-12-09, anicca-ops cycle37 FB-1):
+
+- **Floor**: the `Prior` row (0.3869) is the floor — one constant
+  population probability for every case, looking at no features.
+  Manager v1 (0.3827) beats this floor by only 0.0042 and trails both
+  frontier references (Grok 0.3547, GPT 0.3555). This surface shows no
+  personalization advantage.
+- **Where this does not work**: (a) this is one frozen same-conditions
+  EBA slice, not evidence about real Anicca interventions — real logged
+  intervention cases remain **0** (see "What is NOT measured yet");
+  (b) Brier scores probability calibration on a single outcome, not
+  uplift ranking — the related uplift gate (§4) is a FAIL;
+  (c) no confidence intervals were computed for this table, so treat
+  differences near the floor (±0.01) as unverified, not as wins.
+
 ## 3. First same-conditions run, 2026-11-17 — comedy / Ōgiri generation (0–10, higher is better)
 
 | Model | Score |
