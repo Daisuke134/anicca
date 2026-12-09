@@ -43,7 +43,7 @@ def _observed_at(body):
 
 
 def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authenticate_sender=None,
-           companion=None, learning: LearningStore = None, twin=None):
+           companion=None, learning: LearningStore = None, twin=None, society=None):
     if len(pseudonym_key) < 32:
         raise ValueError('server pseudonym key must contain at least 32 bytes')
     api = APIRouter(prefix='/manager')
@@ -169,6 +169,36 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
         except OSError:
             raise HTTPException(503, 'chat generation unavailable')
 
+    @api.post('/society')
+    async def society_view(request: Request):
+        """Experimental Society view: 12 simulated people react to a draft (unvalidated)."""
+        owner = await subject(request)
+        if society is None:
+            raise HTTPException(503, 'society generation unavailable')
+        try:
+            body = await request.json()
+            message = str(body['message'])[:500]
+            if not message.strip():
+                raise ValueError('empty message')
+            context = body.get('context')
+            context = {k: v for k, v in context.items() if k in ('lang',)} if isinstance(context, dict) else {}
+            if twin is not None:  # the sender's own twin profile only; never recalls or stores the draft
+                from starlette.concurrency import run_in_threadpool as _rt
+                try:
+                    prof = await _rt(twin.profile, owner)
+                    if prof:
+                        context['twin_profile'] = json.dumps(prof, ensure_ascii=False, sort_keys=True)
+                except Exception:
+                    pass
+            from starlette.concurrency import run_in_threadpool
+            people = await run_in_threadpool(society, message, context)
+            return {'people': people, 'experimental': True, 'validated': False,
+                    'backend': getattr(society, 'model', 'manager-society')}
+        except (ValueError, KeyError, TypeError):
+            raise HTTPException(422, 'invalid society request')
+        except OSError:
+            raise HTTPException(503, 'society generation unavailable')
+
     @api.post('/twin')
     async def twin_create(request: Request):
         owner = await subject(request)
@@ -239,7 +269,7 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
 
 
 def create_app(path, pseudonym_key, service_token, generator=None, sender_token=None,
-               selector=None, selector_daily_cap_usd=0.0, companion=None, twin=None):
+               selector=None, selector_daily_cap_usd=0.0, companion=None, twin=None, society=None):
     """Private product service. Only the authenticated proxy supplies subjects.
 
     With a generator configured, decisions are generated per person at
@@ -275,7 +305,7 @@ def create_app(path, pseudonym_key, service_token, generator=None, sender_token=
                                                 selector_daily_cap_usd=selector_daily_cap_usd),
                               authenticate, pseudonym_key,
                               authenticate_sender=authenticate_sender if sender_token else None,
-                              companion=companion, twin=twin,
+                              companion=companion, twin=twin, society=society,
                               learning=LearningStore(str(path) + '.learning.jsonl')))
 
     @app.get('/manager/health')
@@ -334,6 +364,10 @@ def app_from_env():
         from .interventions import ChatCompanion
         companion = ChatCompanion(base_url, os.environ.get('MANAGER_CHAT_MODEL', model),
                                   api_key=key)
+    society = None
+    if key and os.environ.get('MANAGER_SOCIETY_ENABLED', '1') != '0':
+        from .interventions import SocietySim
+        society = SocietySim(base_url, os.environ.get('MANAGER_CHAT_MODEL', model), api_key=key)
     return create_app(os.environ['MANAGER_STORE_PATH'],
                       os.environ['MANAGER_PSEUDONYM_KEY'].encode(),
                       os.environ['MANAGER_SERVICE_TOKEN'],
@@ -342,4 +376,5 @@ def app_from_env():
                       selector=selector,
                       selector_daily_cap_usd=cap,
                       companion=companion,
-                      twin=_twin_from_env())
+                      twin=_twin_from_env(),
+                      society=society)
