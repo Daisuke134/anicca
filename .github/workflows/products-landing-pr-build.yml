@@ -1,0 +1,121 @@
+# Ported from Daisuke134/anicca-products .github/workflows/landing-pr-build.yml
+# (cutover checklist item 1, anicca-ops #1365). Paths prefixed with products/anicca-products/.
+# pull_request trigger stays ARMED: it only fires on PRs in this repo, so no double-run
+# with anicca-products is possible.
+name: Landing PR build
+
+on:
+  pull_request:
+    paths:
+      - 'products/anicca-products/apps/landing/**'
+      - 'products/anicca-products/packages/ai-monk-index/**'
+      - 'products/anicca-products/scripts/test-ai-monk-factory-db.mjs'
+      - '.github/workflows/products-landing-pr-build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  landing:
+    if: github.repository == 'Daisuke134/anicca'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: products/anicca-products/apps/landing
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: products/anicca-products/apps/landing/package-lock.json
+      # Next.js incremental build cache: `next build` reuses compiled pages
+      # for unchanged source, cutting the build step (measured 154s cold on
+      # run 44010899199) on repeat PR builds. Keyed on lockfile + source so
+      # stale output is never reused for changed code.
+      - name: Cache Next.js build output
+        uses: actions/cache@v4
+        with:
+          path: products/anicca-products/apps/landing/.next/cache
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('products/anicca-products/apps/landing/package-lock.json') }}-${{ hashFiles('products/anicca-products/apps/landing/**.[jt]s', 'products/anicca-products/apps/landing/**.[jt]sx') }}
+          restore-keys: |
+            ${{ runner.os }}-nextjs-${{ hashFiles('products/anicca-products/apps/landing/package-lock.json') }}-
+            ${{ runner.os }}-nextjs-
+      - run: npm ci
+      - name: Stage canonical app registry and icons before build
+        working-directory: products/anicca-products/apps/landing
+        env:
+          MANAGER_MARKETING_REVISION: 60eb88842180ba4dc6344be100c314a2181b431c
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location "https://raw.githubusercontent.com/Daisuke134/life-manager/$MANAGER_MARKETING_REVISION/apps/landing/marketing/scripts/publish-overlay.mjs" -o /tmp/manager-publish-overlay.mjs
+          echo "ea2a20b9326138052409b18ef303d90f33575537f86807b8553f9c365e794a42  /tmp/manager-publish-overlay.mjs" | sha256sum --check
+          node /tmp/manager-publish-overlay.mjs --stage
+
+      - name: AI monk directory contracts
+        run: node --test lib/ai-monk-directory.test.mjs lib/monk-factory-client.test.mjs test/ai-monk-evidence-rendering.test.mjs test/ai-monk-factory-action-readiness.test.mjs scripts/stage-ai-monk-factory.test.mjs
+
+      - name: Product catalog overlay contracts
+        run: node --test scripts/apply-products-overlay.test.mjs
+
+      - name: AI monk factory atomic database contracts
+        working-directory: .
+        run: |
+          node products/anicca-products/packages/ai-monk-index/scripts/build.mjs --netlify
+          node products/anicca-products/scripts/test-ai-monk-factory-db.mjs
+
+      - name: Book checkout and delivery contracts
+        run: node --test netlify/functions/__tests__/ai-monk-book.test.js netlify/functions/__tests__/ebook-download.test.js netlify/functions/_lib/__tests__/ebook-checkout.test.js test/ai-monk-book-page.test.mjs
+
+      - name: Naive x402 receiving-wallet contract
+        working-directory: products/anicca-products/apps/landing
+        run: node --test netlify/functions/__tests__/x402-naive-reflect.test.js
+
+      - run: npm run test:telemetry
+      - name: Site hit attribution contracts
+        run: npm run test:site-hit
+      - run: npm run test:anicca-app-store-routing
+      - name: Open dashboard data and UI contracts
+        working-directory: products/anicca-products/apps/landing
+        env:
+          OPEN_DATA_FIXTURE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          # A PR merge ref can omit a snapshot that exists on the PR head when its base diverged.
+          if [ ! -f public/open/data.json ]; then
+            git fetch --no-tags --depth=1 origin "$OPEN_DATA_FIXTURE_SHA"
+            git show "FETCH_HEAD:products/anicca-products/apps/landing/public/open/data.json" > public/open/data.json
+          fi
+          node --test scripts/stage-open-data.test.mjs scripts/check-open-data.test.mjs scripts/open-team-activity.test.mjs scripts/open-mixpanel-analytics.test.mjs
+      - name: Stage reviewed canonical Manager articles before build
+        working-directory: products/anicca-products/apps/landing
+        env:
+          MANAGER_BLOG_REVISION: 357212f82ac46fc9a147eed36a29dc70c0c37700
+          # Reviewed content pin; installer and module revision remain independently pinned.
+          MANAGER_BLOG_CONTENT_REVISION: 70c259cb8fab42aad9b65ecf7be431b07c76bc80
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location "https://raw.githubusercontent.com/Daisuke134/life-manager/$MANAGER_BLOG_REVISION/apps/landing/manager-blog/scripts/install.mjs" -o /tmp/manager-blog-install.mjs
+          echo "8c27b26788f1a2cc3ff20c3540bb25558a9f0cfd9dcae87d3d98544d9e916dd3  /tmp/manager-blog-install.mjs" | sha256sum --check
+          node /tmp/manager-blog-install.mjs
+
+      - run: npm run build
+        env:
+          DASHBOARD_SNAPSHOT_URL: http://127.0.0.1:9
+
+      # Approved marketing source lives only in the canonical Life Manager repository.
+      - name: Apply canonical marketing overlay (immutable revision)
+        working-directory: products/anicca-products/apps/landing
+        env:
+          MANAGER_MARKETING_REVISION: 60eb88842180ba4dc6344be100c314a2181b431c
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location "https://raw.githubusercontent.com/Daisuke134/life-manager/$MANAGER_MARKETING_REVISION/apps/landing/marketing/scripts/publish-overlay.mjs" -o /tmp/manager-publish-overlay.mjs
+          echo "ea2a20b9326138052409b18ef303d90f33575537f86807b8553f9c365e794a42  /tmp/manager-publish-overlay.mjs" | sha256sum --check
+          node /tmp/manager-publish-overlay.mjs
+
+      - name: Apply canonical products catalog routes only
+        working-directory: products/anicca-products/apps/landing
+        env:
+          MANAGER_PRODUCTS_REVISION: 2569d5e5a28014ef4bfaa5c29df79095487a0e2e
+        run: node scripts/apply-products-overlay.mjs
