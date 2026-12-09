@@ -42,8 +42,13 @@ def _observed_at(body):
     raise ValueError('invalid observed_at')
 
 
+# ツインスコア (個別化スコア) の測定開始に必要な回答数の下限。
+# iOS 側 InterviewHomeView.scoreMinAnswers と必ず同期させる (#1708 A2: k < K_min の間はスコアを見せない)。
+INDIVIDUATION_MIN_ANSWERS = 10
+
+
 def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authenticate_sender=None,
-           companion=None, learning: LearningStore = None, twin=None):
+           companion=None, learning: LearningStore = None, twin=None, individuation_scorer=None):
     if len(pseudonym_key) < 32:
         raise ValueError('server pseudonym key must contain at least 32 bytes')
     api = APIRouter(prefix='/manager')
@@ -195,6 +200,38 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
         from starlette.concurrency import run_in_threadpool
         return {'profile': await run_in_threadpool(twin.profile, owner),
                 **await run_in_threadpool(twin.stats, owner)}
+
+    @api.post('/individuation')
+    async def individuation(request: Request):
+        """ツインスコア: このツインが本人をどれくらい再現できているかの個別化スコア (#1708)。
+
+        honesty gate: 実測が支えない限り点数を返さない。
+          - k < INDIVIDUATION_MIN_ANSWERS → {'status': 'learning'} (コールドスタート)
+          - scorer 未配線 → {'status': 'pending'} (測定系の実装待ち。フル版 12/14)
+          - scorer あり → ツインによる held-out 回答予測と本人の実回答の一致率。
+            採点ロジックは benchmarks/managerbench と同一コードパスにする。
+        """
+        owner = await subject(request)
+        try:
+            body = await request.json()
+            answers = body.get('answers') or {}
+            if not isinstance(answers, dict):
+                raise ValueError('answers must be an object')
+            answered = sum(1 for v in answers.values()
+                           if (isinstance(v, list) and v and str(v[0]).strip())
+                           or (isinstance(v, str) and v.strip()))
+            if answered < INDIVIDUATION_MIN_ANSWERS:
+                return {'status': 'learning', 'answered': answered,
+                        'min': INDIVIDUATION_MIN_ANSWERS}
+            if individuation_scorer is None:
+                return {'status': 'pending', 'answered': answered,
+                        'min': INDIVIDUATION_MIN_ANSWERS}
+            from starlette.concurrency import run_in_threadpool
+            result = await run_in_threadpool(individuation_scorer, owner, answers)
+            return {'status': 'measured', 'answered': answered,
+                    'min': INDIVIDUATION_MIN_ANSWERS, **result}
+        except (ValueError, KeyError, TypeError):
+            raise HTTPException(422, 'invalid individuation request')
 
     @api.post('/observations')
     async def observe(request: Request):
