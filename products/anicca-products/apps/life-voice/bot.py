@@ -65,7 +65,18 @@ async def run_bot(transport: BaseTransport, ctx: dict):
     is_ja = str(lang).startswith("ja")
 
     stt = GroqSTTService(api_key=GROQ_KEY, model="whisper-large-v3-turbo")
-    llm = GroqLLMService(api_key=GROQ_KEY, model="llama-3.1-8b-instant")
+    # llama-3.1-8b-instant went Enterprise-only on Groq (2026-08-16); default to the
+    # Groq-recommended replacement. Override with GROQ_LLM_MODEL (e.g. back to
+    # "llama-3.1-8b-instant" on an Enterprise key).
+    llm_model = os.getenv("GROQ_LLM_MODEL", "openai/gpt-oss-20b")
+    # gpt-oss is a reasoning model and Groq defaults reasoning_effort to "medium",
+    # which delays first audio on a phone call; "low" keeps turns fast.
+    # Non-reasoning models (llama-*) reject the parameter, so only send it for gpt-oss.
+    llm_extra = {"reasoning_effort": os.getenv("GROQ_REASONING_EFFORT", "low")} if "gpt-oss" in llm_model else {}
+    llm = GroqLLMService(
+        api_key=GROQ_KEY,
+        settings=GroqLLMService.Settings(model=llm_model, extra=llm_extra),
+    )
     # language MUST be set for JA (default is Language.EN) — jf_alpha voice + EN lang code garbles Japanese.
     tts = KokoroTTSService(
         voice_id=("jf_alpha" if is_ja else "af_heart"),
