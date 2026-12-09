@@ -4,7 +4,7 @@ import SwiftUI
 /// 1画面1問 (Duolingo 式)。回答はオンボ回答にマージして /manager/twin に送り、
 /// ツインのプロフィールを更新する (create は冪等な置換。anicca-ops #1616 実装計画 v1)。
 struct InterviewView: View {
-    @Environment(OnboardingState.self) private var state
+    @EnvironmentObject private var state: OnboardingState
     @Environment(\.dismiss) private var dismiss
 
     @State private var questions: [InterviewQuestion] = []

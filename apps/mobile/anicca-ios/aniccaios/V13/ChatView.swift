@@ -3,7 +3,7 @@ import SwiftUI
 // チャット1画面(タブなし)= A案 ChatView v2。ゴール・ツインの学びはチャット内カード。
 // 返信は Manager(/manager/chat)だけが作る。つながらないときは正直に「つながらない」と出す。
 struct ChatView: View {
-    @Environment(OnboardingState.self) private var state
+    @EnvironmentObject private var state: OnboardingState
     @State private var draft = ""
     @State private var messages: [ChatMessage] = ChatView.loadMessages()
     // 非ターンバイターン(Muse式): 返答を待たずに次を送れる。pending=応答待ちの数。
@@ -104,11 +104,11 @@ struct ChatView: View {
         .sheet(isPresented: $showGate) { gateSheet }
         .sheet(isPresented: $showMenu) {
             V13MenuSheet(onOpenPro: { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showGate = true } })
-                .environment(state)
+                .environmentObject(state)
         }
         .sheet(isPresented: $showInterview) {
             InterviewView()
-                .environment(state)
+                .environmentObject(state)
         }
         // キーボードが開いたまま面談に入ると、閉じた後もキーボードが残りタブバーを覆う不具合の修正 (12/8)
         .onChange(of: showInterview) { _, shown in if shown { focused = false } }

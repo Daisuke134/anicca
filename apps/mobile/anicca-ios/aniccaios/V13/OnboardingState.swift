@@ -1,15 +1,14 @@
 import Foundation
 import UserNotifications
 
-@Observable
-final class OnboardingState {
+final class OnboardingState: ObservableObject {
     // オンボーディングは一度きり。進行と回答を UserDefaults に保存し、再起動で最初に戻らないようにする
     private static let storeKey = "anicca.onboarding.v1"
 
-    var step = 0 { didSet { save() } }
-    var points = 0 { didSet { save() } }
-    var answers: [String: [String]] = [:] { didSet { save() } }   // choice(multi対応)
-    var texts: [String: String] = [:] { didSet { save() } }       // input
+    @Published var step = 0 { didSet { save() } }
+    @Published var points = 0 { didSet { save() } }
+    @Published var answers: [String: [String]] = [:] { didSet { save() } }   // choice(multi対応)
+    @Published var texts: [String: String] = [:] { didSet { save() } }       // input
 
     private struct Snapshot: Codable {
         var step: Int
