@@ -4,6 +4,16 @@ Every number below comes from a run whose inputs and scoring code are in
 this repository or in the cited public source. Where a denominator is
 small, we say so. Where we lost, we say so.
 
+This file is the canonical measured-results document. The internal
+Twin-2K battery companion lives in the private ops repo
+(team/bench/RESULTS.md; its master matrix is LEADERBOARD.md) — the same
+numbers are not grown separately in two places.
+
+Claims are validated per claim (teardown #1747): a number supports only
+the claim it was measured under, and synthetic participants are not
+claimed as a general-purpose replacement for humans. See the §4
+effect-reporting convention and the §8 cross-layer check.
+
 ## 1. Frozen MaMe-Re v1 — behavior prediction (strict accuracy, non-tied n = 18)
 
 Official frozen harness, same conditions for every arm.
