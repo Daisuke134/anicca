@@ -1,0 +1,45 @@
+{
+  "metric": "MAD accuracy (MC exact; Matrix 1-|d|/(K-1)); common cells only",
+  "n_people": 200,
+  "n_common_cells": 15729,
+  "parse_failures": {
+    "FULL": 188,
+    "NO-HIST": 37,
+    "NO-ATTR": 357,
+    "NO-PERSONA": 115
+  },
+  "pooled_acc": {
+    "FULL": 0.595581,
+    "NO-HIST": 0.538089,
+    "NO-ATTR": 0.592724,
+    "NO-PERSONA": 0.543442
+  },
+  "per_person_mean": {
+    "FULL": 0.594726,
+    "NO-HIST": 0.53812,
+    "NO-ATTR": 0.591538,
+    "NO-PERSONA": 0.543716
+  },
+  "contrasts": {
+    "FULL_minus_NO-HIST": [
+      0.056605778124502404,
+      0.0396371283184878,
+      0.07449883757345681
+    ],
+    "FULL_minus_NO-ATTR": [
+      0.0031878791495224485,
+      -0.006732559608903614,
+      0.012049278247676931
+    ],
+    "FULL_minus_NO-PERSONA": [
+      0.05101025884498797,
+      0.034346409526821726,
+      0.06744606262106233
+    ]
+  },
+  "bootstrap": {
+    "resamples": 1000,
+    "seed": 20261208,
+    "unit": "participant"
+  }
+}
