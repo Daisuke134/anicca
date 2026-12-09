@@ -35,7 +35,13 @@ struct V13MenuSheet: View {
                     Button {
                         dismiss(); onOpenPro()
                     } label: {
-                        Label(L10n.t("アニッチャ Pro", "Anicca Pro"), systemImage: "sparkles")
+                        VStack(alignment: .leading, spacing: 2) {
+                            Label(L10n.t("アニッチャ Pro", "Anicca Pro"), systemImage: "sparkles")
+                            // 実際のペイウォール価格 (¥1,500/月・¥6,000/年) と一致させる
+                            Text(L10n.t("月1,500円・年6,000円", "JPY 1,500/mo or 6,000/yr"))
+                                .font(.caption)
+                                .foregroundStyle(Theme.grey)
+                        }
                     }
                     .accessibilityIdentifier("v13-menu-pro")
                 }

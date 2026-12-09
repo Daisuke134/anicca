@@ -10,6 +10,9 @@ struct ChatView: View {
     @State private var pending = 0
     @State private var failed = false
     @State private var doneGoals: Set<Int> = []
+    // ゴール達成の報酬モーメント (既存 Rive living_home.riv の WordChanged トリガーを鳴らす合図)。
+    // チェック時だけ更新し、チェック解除では鳴らさない。
+    @State private var rewardToken: String? = nil
     @FocusState private var focused: Bool
 
     private struct ChatMessage: Identifiable, Equatable, Codable {
@@ -62,7 +65,8 @@ struct ChatView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            RoomStageView(done: doneGoals.count, total: goals.count)
+            RoomStageView(done: doneGoals.count, total: goals.count, rewardToken: rewardToken)
+            twinChip
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
@@ -113,6 +117,7 @@ struct ChatView: View {
             guard let b = ManagerConfig.baseURL else { return }
             await ChatClient.warmUp(baseURL: b)
             await syncTwinIfNeeded(base: b)
+            await loadTwinChip()
         }
         .onAppear {
             // 開くたびに7日分を張り直す(窓が尽きないように)。未許可ならシステムが捨てるので無害。
@@ -277,7 +282,7 @@ struct ChatView: View {
     // MARK: actions
     private func toggleGoal(_ i: Int) {
         let nowDone = !doneGoals.contains(i)
-        if nowDone { doneGoals.insert(i) } else { doneGoals.remove(i) }
+        if nowDone { doneGoals.insert(i); rewardToken = UUID().uuidString } else { doneGoals.remove(i) }
         guard nowDone, let client = ManagerConfig.make() else { return }
         // 目標文そのものは送らない(値は端末内の並び番号だけ)。
         let outcome = ManagerOutcome(deliveryId: "goal-\(i)-\(UUID().uuidString)", event: "goal_done",
@@ -341,6 +346,42 @@ struct ChatView: View {
     private var avatar: some View {
         Image("v13-happy").resizable().scaledToFit().frame(width: 34, height: 34)
             .background(Theme.green.opacity(0.2)).clipShape(Circle())
+    }
+
+    // Simile 要素 (ポジショニング方針 12/9 23:51): ツインの状態チップ。
+    // 正直な状態だけを表示する: サーバの GET /twin の stats (記憶件数) が読めたときだけ件数を出し、
+    // 読めないときは何も出さない (「シミュレーション中」など実際に起きていない状態は表示しない)。
+    @State private var twinMemoryCount: Int? = nil
+
+    @ViewBuilder private var twinChip: some View {
+        if let n = twinMemoryCount {
+            HStack(spacing: 6) {
+                Image(systemName: "circle.hexagongrid.fill")
+                    .foregroundStyle(Theme.blue)
+                Text(n > 0
+                     ? L10n.t("ツインの記憶: \(n)件", "Twin memories: \(n)")
+                     : L10n.t("ツインの記憶: まだ0件。面談で教えてね", "Twin memories: 0. Tell me in an interview"))
+                    .font(.caption)
+                    .foregroundStyle(Theme.ink)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(Theme.blueSoft)
+            .clipShape(Capsule())
+            .frame(maxWidth: .infinity)
+            .accessibilityIdentifier("v13-twin-chip")
+            .padding(.bottom, 6)
+        }
+    }
+
+    private func loadTwinChip() async {
+        guard let base = ManagerConfig.baseURL else { return }
+        let client = ChatClient(baseURL: base)
+        guard let rb = await client.fetchTwin() else { return }
+        let stats = (rb["stats"] as? [String: Any]) ?? rb
+        if let n = (stats["memories"] ?? stats["count"] ?? stats["n"]) as? Int {
+            await MainActor.run { twinMemoryCount = n }
+        }
     }
 
     private func bubble(_ text: String) -> some View {

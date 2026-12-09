@@ -7,12 +7,16 @@ import SwiftUI
 struct RoomStageView: View {
     var done: Int = 0
     var total: Int = 0
+    /// ゴール達成時に変わるトークン。変更で既存 Rive の WordChanged トリガーが鳴り、
+    /// マスコットが一瞬 excited になる (報酬モーメント。本人指示 12/9 23:25 の「既存Riveでアニメ」)。
+    var rewardToken: String? = nil
     @State private var bobbing = false
+    @State private var celebrating = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            LivingRiveBackground(wordID: nil)
+            LivingRiveBackground(wordID: rewardToken)
             // 進捗ピル (Duolingo の上部ステータス帯の型: 今日の達成を常時表示)
             if total > 0 {
                 VStack {
@@ -38,12 +42,19 @@ struct RoomStageView: View {
                     Spacer()
                 }
             }
-            Image("v13-happy")
+            Image(celebrating ? "v13-excited" : "v13-happy")
                 .resizable().scaledToFit()
                 .frame(height: 132)
+                .scaleEffect(celebrating && !reduceMotion ? 1.12 : 1.0)
                 .offset(y: bobbing && !reduceMotion ? -6 : 0)
                 .animation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true), value: bobbing)
+                .animation(.spring(duration: 0.35), value: celebrating)
                 .onAppear { bobbing = true }
+                .onChange(of: rewardToken) { _ in
+                    guard !reduceMotion else { return }
+                    celebrating = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { celebrating = false }
+                }
                 .padding(.bottom, 14)
         }
         .frame(height: 208)
