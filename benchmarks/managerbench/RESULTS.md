@@ -123,6 +123,62 @@ population-mode −11.4pt). Personalization lift: **+0.000**, consistent
 with the reference frame above. Small denominators are noted where
 they apply: n = 200 people, 16,316 scored cells per arm.
 
+## 7. Swap-control — signal attribution (pre-registered, Twin-2K protocol)
+
+Pre-registered on anicca-ops #1562 (2026-12-10, before any score was
+seen; method borrowed from arXiv 2611.28692, no numbers borrowed).
+Question: in persona-conditioned prediction, does the signal come from
+the person's own parts — (S1) profile/persona, (S2) past answers — or
+from the population mean?
+
+Run: 15 people × 5 conditions = 75 calls (openai/gpt-4.1-mini via
+OpenRouter, temperature 0, 0 failures). Official json2csv scoring,
+official column ranges; deciles from all 2,058 people (wave 1–3);
+1,416 cells valid in every condition. 95% CIs: participant bootstrap
+(1,000 resamples). Cost: ≤ $1.32 (key-usage delta, upper bound).
+
+| Condition | MAD accuracy | 95% CI |
+|---|---|---|
+| Human test–retest (ceiling) | 0.845 | [0.820, 0.868] |
+| Population mean (person excluded) | 0.743 | [0.723, 0.760] |
+| C0 own S1+S2 | 0.721 | [0.690, 0.752] |
+| C1 others' S1 + own S2 | 0.720 | [0.676, 0.762] |
+| C2 own S1 + others' S2 | 0.741 | [0.712, 0.768] |
+| C3 others' S1+S2 | 0.719 | [0.694, 0.747] |
+| C4 no persona | 0.706 | [0.681, 0.736] |
+| Random | 0.598 | - |
+
+Pre-specified primary contrast: **C0 − C3 = +0.001 [−0.019, +0.022]**
+— CI includes 0. Verdict (per the registered rule): "personalization
+signal not detected". On this set, the person's own persona is
+indistinguishable from a random other person's. No twin advantage is
+claimed. Secondary: C0 − population-mean = −0.022 [−0.044, −0.00002];
+component attribution (C0−C1 vs C0−C2) = "not separable" (CI of the
+difference of differences includes 0). Assignment-table hash recorded
+before scoring; negative result published as-is.
+
+Limits: retrospective holdout evaluation of existing data, not proof
+of future behavior prediction or intervention effect. **n = 15
+people, one model, one run** (temperature 0). Paper-wide reference
+values (0.817/0.722/0.591) come from different n and must not be
+mixed with this table; same-cell scoring means the baselines above do
+not match paper values.
+
+## 6–7. 軸別報告カード (5-axis report card, twin sections)
+
+Per the report-card method (teardown #1744, arXiv 2612.08240 — axis
+separation requires interventions; a single score cannot identify
+which stage fails). Each row: the evidence we hold, and the only
+claim that evidence permits.
+
+| Axis | Evidence (§6, §7) | Permitted claim |
+|---|---|---|
+| Representation (does z encode what matters) | §6 LONG vs DEMO ablation: +0.5pt paired, 95% CI [−0.9, +2.0] crosses 0. §7 C1/C2 swaps show no detectable drop from removing own S1 or S2 | The 44-item Big Five persona adds no detectable signal for behavior prediction in these runs. Nothing stronger |
+| Generalization (how the model fills unspecified z) | §6 LONG − population-mode = −11.4pt; §7 C0 − population-mean = −0.022 [−0.044, −0.00002] | Persona conditioning does not beat answering with the population average; no generalization advantage detected |
+| Realization (gap to the human distribution) | §6 twin 0.4056 vs test–retest 0.7126; §7 C0 0.721 vs retest 0.845 | Far below human test–retest consistency on both subsets |
+| Measurement (scorer identity, independent reference) | Official json2csv + official column ranges; pinned sample hashes; pre-registered forecasts before scoring; PF-1 no-persona baseline rule on every twin score | Scoring is reproducible and inputs are pinned. Scorer validity itself is unverified (no independent second scorer) |
+| Sampling / coverage | §6 n = 200 people × 16,316 cells/arm; §7 n = 15 people × 1,416 cells; participant-bootstrap CIs on all contrasts | Statements hold for these subsets only. No generalization to other populations, questions, or models |
+
 ## What is NOT measured yet
 
 - Real intervention cases from the Anicca app: **0** (logging gap,
