@@ -11,13 +11,13 @@ struct MainTabsView: View {
     var body: some View {
         TabView(selection: $tab) {
             ChatView()
-                .tabItem { Label("ホーム", systemImage: "message.fill") }
+                .tabItem { Label(L10n.t("ホーム", "Home"), systemImage: "message.fill") }
                 .tag(0)
             InterviewHomeView()
-                .tabItem { Label("面談", systemImage: "questionmark.bubble.fill") }
+                .tabItem { Label(L10n.t("面談", "Interview"), systemImage: "questionmark.bubble.fill") }
                 .tag(1)
             GrowthView()
-                .tabItem { Label("グロース", systemImage: "person.2.fill") }
+                .tabItem { Label(L10n.t("グロース", "Growth"), systemImage: "person.2.fill") }
                 .tag(2)
         }
         .tint(Theme.greenBright)
@@ -42,20 +42,20 @@ struct InterviewHomeView: View {
                 .resizable().scaledToFit()
                 .frame(height: 120)
                 .accessibilityIdentifier("v13-ivtab-mascot")
-            Text("面談で、わたしはもっとあなたを知れる")
+            Text(L10n.t("面談で、わたしはもっとあなたを知れる", "Interviews help me know you better"))
                 .padding(.top, 8)
                 .font(.title2.bold())
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Theme.ink)
                 .padding(.horizontal, 24)
-            Text("5問だけの短い面談。答えるほど、あなたのツインが正確になるよ")
+            Text(L10n.t("5問だけの短い面談。答えるほど、あなたのツインが正確になるよ", "A short 5-question interview. Every answer makes your twin more accurate"))
                 .font(.subheadline)
                 .foregroundStyle(Theme.grey)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
                 .padding(.top, 8)
             Spacer()
-            Button { showInterview = true } label: { Text("面談をはじめる") }
+            Button { showInterview = true } label: { Text(L10n.t("面談をはじめる", "Start interview")) }
                 .buttonStyle(ChunkyButtonStyle())
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .padding(.horizontal, 24)
@@ -78,12 +78,12 @@ struct GrowthView: View {
     var body: some View {
         VStack(spacing: 0) {
             Spacer()
-            Text("アニッチャを友だちに紹介する")
+            Text(L10n.t("アニッチャを友だちに紹介する", "Share Anicca with a friend"))
                 .font(.title2.bold())
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Theme.ink)
                 .padding(.horizontal, 24)
-            Text("朝が変わるきっかけを、大切な人にも")
+            Text(L10n.t("朝が変わるきっかけを、大切な人にも", "Better mornings, for someone you care about"))
                 .font(.subheadline)
                 .foregroundStyle(Theme.grey)
                 .multilineTextAlignment(.center)
@@ -91,7 +91,7 @@ struct GrowthView: View {
                 .padding(.top, 8)
             Spacer()
             ShareLink(item: storeURL) {
-                Text("紹介リンクを送る")
+                Text(L10n.t("紹介リンクを送る", "Send invite link"))
                     .frame(maxWidth: .infinity, minHeight: 52)
             }
             .buttonStyle(ChunkyButtonStyle())

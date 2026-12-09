@@ -145,15 +145,15 @@ struct ChatView: View {
         Button { focused = false; showInterview = true } label: {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("5問だけ聞かせて!")
+                    Text(L10n.t("5問だけ聞かせて!", "Just 5 questions!"))
                         .font(.subheadline.bold())
                         .foregroundStyle(Theme.ink)
-                    Text("答えるほど、わたしの理解が深まるよ")
+                    Text(L10n.t("答えるほど、わたしの理解が深まるよ", "Every answer makes me understand you better"))
                         .font(.caption)
                         .foregroundStyle(Theme.grey)
                 }
                 Spacer()
-                Text("こたえる")
+                Text(L10n.t("こたえる", "Answer"))
                     .font(.subheadline.bold())
                     .foregroundStyle(.white)
                     .padding(.horizontal, 14)

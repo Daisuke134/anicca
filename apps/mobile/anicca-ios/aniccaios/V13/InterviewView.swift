@@ -13,6 +13,11 @@ struct InterviewView: View {
     @State private var freeText = ""
     @State private var sending = false
     @State private var done = false
+    // 保存検証 (本人指示 12/9 23:27): 保存の成否と読み戻しの結果を画面に正直に出す
+    @State private var saveOK = false
+    @State private var verifiedStats: String? = nil
+    @State private var learnedCount = 0
+    private static let pendingSyncKey = "v13.iv.pendingSync"
 
     private var question: InterviewQuestion? {
         questions.indices.contains(index) ? questions[index] : nil
@@ -24,11 +29,29 @@ struct InterviewView: View {
             mascot
             Spacer()
             if done {
-                Text("ありがとう!教えてくれたこと、ちゃんと覚えたよ")
+                Text(L10n.t("ありがとう!教えてくれたこと、ちゃんと覚えたよ", "Thanks! I've remembered what you told me"))
                     .font(.title2.bold())
                     .multilineTextAlignment(.center)
                     .foregroundStyle(Theme.ink)
                     .padding(.horizontal, 24)
+                // ツインの学習の見える化 (本人指示 12/9 23:27): 今回覚えた項目数と、サーバー保存の読み戻し結果
+                if saveOK {
+                    Text(verifiedStats ?? L10n.t("ツインを更新したよ", "Your twin is updated"))
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.green)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 32)
+                        .padding(.top, 10)
+                        .accessibilityIdentifier("v13-iv-save-ok")
+                } else {
+                    Text(L10n.t("保存に失敗したから、あとで自動で送り直すよ", "Couldn't save - I'll retry automatically later"))
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.accent)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 32)
+                        .padding(.top, 10)
+                        .accessibilityIdentifier("v13-iv-save-fail")
+                }
             } else if let q = question {
                 Text(q.text)
                     .font(.title2.bold())
@@ -44,6 +67,13 @@ struct InterviewView: View {
         .background(Theme.bg.ignoresSafeArea())
         .onAppear {
             questions = InterviewBank.nextSession(answers: state.answers)
+            // 前回の保存失敗分があれば先に再送する (保存のエラー処理、本人指示 12/9 23:27)
+            if UserDefaults.standard.bool(forKey: Self.pendingSyncKey) {
+                Task {
+                    let (ok, _) = await syncTwin()
+                    if ok { UserDefaults.standard.set(false, forKey: Self.pendingSyncKey) }
+                }
+            }
         }
     }
 
@@ -64,7 +94,7 @@ struct InterviewView: View {
         HStack {
             ProgressView(value: Double(min(index, questions.count)), total: Double(max(questions.count, 1)))
                 .tint(Theme.green)
-            Text("面談")
+            Text(L10n.t("面談", "Interview"))
                 .font(.subheadline.bold())
                 .foregroundStyle(Theme.grey)
                 .padding(.leading, 8)
@@ -97,7 +127,7 @@ struct InterviewView: View {
             }
             .padding(.horizontal, 24)
         case .free:
-            TextField("ここに書いてね", text: $freeText, axis: .vertical)
+            TextField(L10n.t("ここに書いてね", "Write it here"), text: $freeText, axis: .vertical)
                 .lineLimit(3...6)
                 .padding(14)
                 .background(Theme.card)
@@ -111,20 +141,20 @@ struct InterviewView: View {
     private var footer: some View {
         VStack(spacing: 10) {
             if done {
-                Button("とじる") { dismiss() }
+                Button(L10n.t("とじる", "Close")) { dismiss() }
                     .buttonStyle(ChunkyButtonStyle())
                     .frame(maxWidth: .infinity, minHeight: 52)
                     .padding(.horizontal, 24)
                     .accessibilityIdentifier("v13-iv-close")
             } else if let q = question {
-                Button(index == questions.count - 1 ? "おわり" : "つぎへ") { advance(q) }
+                Button(L10n.t(index == questions.count - 1 ? "おわり" : "つぎへ", index == questions.count - 1 ? "Done" : "Next")) { advance(q) }
                     .buttonStyle(ChunkyButtonStyle())
                     .frame(maxWidth: .infinity, minHeight: 52)
                     .padding(.horizontal, 24)
                     .disabled(!canAdvance(q) || sending)
                     .accessibilityIdentifier("v13-iv-next")
                 if q.skippable {
-                    Button("あとで") { skip(q) }
+                    Button(L10n.t("あとで", "Later")) { skip(q) }
                         .font(.subheadline)
                         .foregroundStyle(Theme.grey)
                         .accessibilityIdentifier("v13-iv-skip")
@@ -144,14 +174,15 @@ struct InterviewView: View {
     private func record(_ q: InterviewQuestion) {
         switch q.kind {
         case .choice:
-            if let i = selected { state.answers[q.twinKey] = [q.options[i].id] }
+            if let i = selected { state.answers[q.twinKey] = [q.options[i].id]; learnedCount += 1 }
         case .scale:
-            if let i = selected { state.answers[q.twinKey] = [String(i + 1)] }
+            if let i = selected { state.answers[q.twinKey] = [String(i + 1)]; learnedCount += 1 }
         case .free:
             let t = freeText.trimmingCharacters(in: .whitespacesAndNewlines)
             if !t.isEmpty {
                 state.answers[q.twinKey] = [t]
                 if q.twinKey == "goal_text" { state.texts["goal"] = t }
+                learnedCount += 1
             }
         }
         selected = nil
@@ -178,23 +209,37 @@ struct InterviewView: View {
         InterviewBank.markAsked(area)
         sending = true
         Task {
-            // 既存回答とマージして /manager/twin に送る (create は冪等な置換)。
-            // オンボ同期 (ChatView.syncTwinIfNeeded) と同じ規約: b5_* と意味値、sleep バンド、goal_text。
-            var a: [String: String] = [:]
-            for (k, v) in state.answers where k.hasPrefix("b5_") || k == "risk" || k == "loss" {
-                if let x = v.first { a[k] = x }
-            }
-            for (k, v) in OnboardingSemantics.semanticAnswers(answers: state.answers) { a[k] = v }
-            if let band = OnboardingSemantics.sleepBand(state.answers["sleep"]?.first) {
-                a["sleep"] = band
-                a["sleep_band"] = band
-            }
-            if let g = state.answers["goal_text"]?.first, !g.isEmpty { a["goal_text"] = g }
-            if let base = ManagerConfig.baseURL {
-                _ = await ChatClient(baseURL: base).createTwin(answers: a)
-            }
+            let (ok, statsText) = await syncTwin()
+            UserDefaults.standard.set(!ok, forKey: Self.pendingSyncKey)
+            saveOK = ok
+            verifiedStats = statsText
             sending = false
             done = true
         }
+    }
+
+    /// 回答をサーバーのツインに保存し、読み戻して件数を検証する (本人指示 12/9 23:27)。
+    /// 戻り値: (保存成功か, 画面に出す検証メッセージ)。失敗は呼び出し側が pendingSyncKey に記録して次回再送。
+    private func syncTwin() async -> (Bool, String?) {
+        var a: [String: String] = [:]
+        for (k, v) in state.answers where k.hasPrefix("b5_") || k == "risk" || k == "loss" {
+            if let x = v.first { a[k] = x }
+        }
+        for (k, v) in OnboardingSemantics.semanticAnswers(answers: state.answers) { a[k] = v }
+        if let band = OnboardingSemantics.sleepBand(state.answers["sleep"]?.first) {
+            a["sleep"] = band
+            a["sleep_band"] = band
+        }
+        if let g = state.answers["goal_text"]?.first, !g.isEmpty { a["goal_text"] = g }
+        guard let base = ManagerConfig.baseURL else { return (false, nil) }
+        let client = ChatClient(baseURL: base)
+        let ok = await client.createTwin(answers: a)
+        guard ok else { return (false, nil) }
+        // 保存検証: 実際に読み戻して件数を確認する
+        if let rb = await client.fetchTwin(), let stats = rb["stats"] as? [String: Any] {
+            let n = stats["memories"] ?? stats["count"] ?? stats["n"] ?? "?"
+            return (true, L10n.t("ツインを更新したよ (保存確認: \(n)件)", "Twin updated (saved, verified: \(n) memories)"))
+        }
+        return (true, L10n.t("ツインを更新したよ (読み戻しは未確認)", "Twin updated (read-back unverified)"))
     }
 }
