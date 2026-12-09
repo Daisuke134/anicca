@@ -226,6 +226,8 @@ and distortion. We cite these as the source of the method only.
 - ManagerBench v2 (expanded frozen set, ~200 cases): planned, unmeasured.
 - Process-layer twin fidelity (intermediate constructs → outcomes): **0** measurements (3-layer split, §8, #1745).
 - Population-layer twin fidelity (marginal / covariance / structure divergence): **0** measurements (3-layer split, §8, #1745).
+- Placebo-rollout control (does contingent simulation beat non-contingent replay at matched compute): design pre-registered on anicca-ops #1746 (issuecomment-7560746869, method from arXiv 2612.12613, https://arxiv.org/abs/2612.12613); not executed — 0 real intervention cases.
+- Update-selection diagnostic for nudge-effect prediction (changers vs stable people reported separately): same pre-registration; applies to #1740 and #1742 when outcome data exists.
 - Psych-101 / Psych-201 full-frame scores for Manager v0/v1 under the
   Centaur protocol: runs in progress; no numbers are claimed here until
   their receipts land in this repository.
