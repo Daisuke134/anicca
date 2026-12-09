@@ -10,6 +10,9 @@ struct ChatView: View {
     @State private var pending = 0
     @State private var failed = false
     @State private var doneGoals: Set<Int> = []
+    // ゴール達成の報酬モーメント (既存 Rive living_home.riv の WordChanged トリガーを鳴らす合図)。
+    // チェック時だけ更新し、チェック解除では鳴らさない。
+    @State private var rewardToken: String? = nil
     @FocusState private var focused: Bool
 
     private struct ChatMessage: Identifiable, Equatable, Codable {
@@ -62,7 +65,7 @@ struct ChatView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            RoomStageView(done: doneGoals.count, total: goals.count)
+            RoomStageView(done: doneGoals.count, total: goals.count, rewardToken: rewardToken)
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
@@ -277,7 +280,7 @@ struct ChatView: View {
     // MARK: actions
     private func toggleGoal(_ i: Int) {
         let nowDone = !doneGoals.contains(i)
-        if nowDone { doneGoals.insert(i) } else { doneGoals.remove(i) }
+        if nowDone { doneGoals.insert(i); rewardToken = UUID().uuidString } else { doneGoals.remove(i) }
         guard nowDone, let client = ManagerConfig.make() else { return }
         // 目標文そのものは送らない(値は端末内の並び番号だけ)。
         let outcome = ManagerOutcome(deliveryId: "goal-\(i)-\(UUID().uuidString)", event: "goal_done",
