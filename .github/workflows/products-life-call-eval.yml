@@ -1,0 +1,27 @@
+# Ported from Daisuke134/anicca-products .github/workflows/life-call-eval.yml
+# (cutover checklist item 1, anicca-ops #1365). pull_request armed (this-repo only).
+name: Life Call calendar eval
+
+on:
+  pull_request:
+    paths:
+      - "products/anicca-products/apps/life-call/**"
+      - ".github/workflows/products-life-call-eval.yml"
+
+jobs:
+  calendar-eval:
+    if: github.repository == 'Daisuke134/anicca'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: products/anicca-products/apps/life-call
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: products/anicca-products/apps/life-call/package-lock.json
+      - run: npm ci --silent
+      - run: npm test
+      - run: npm run eval
