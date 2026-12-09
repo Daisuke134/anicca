@@ -89,6 +89,20 @@ struct GrowthView: View {
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
                 .padding(.top, 8)
+            // モック (12/10 01:48 本人提示) と同じ、マスコット2体 (本人+友だち)。
+            // 紹介カウンタは計測基盤が存在しないため置かない (実在しない数値は見せない)。
+            HStack(alignment: .bottom, spacing: -18) {
+                Image("v13-laughing")
+                    .resizable().scaledToFit()
+                    .frame(height: 92)
+                    .opacity(0.85)
+                Image("v13-laughing")
+                    .resizable().scaledToFit()
+                    .frame(height: 168)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, 20)
+            .accessibilityHidden(true)
             Spacer()
             ShareLink(item: storeURL) {
                 Text(L10n.t("紹介リンクを送る", "Send invite link"))
