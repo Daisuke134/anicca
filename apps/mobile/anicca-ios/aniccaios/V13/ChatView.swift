@@ -375,7 +375,9 @@ struct ChatView: View {
     }
 
     private func loadTwinChip() async {
-        guard let client = ManagerConfig.make(), let rb = await client.fetchTwin() else { return }
+        guard let base = ManagerConfig.baseURL else { return }
+        let client = ChatClient(baseURL: base)
+        guard let rb = await client.fetchTwin() else { return }
         let stats = (rb["stats"] as? [String: Any]) ?? rb
         if let n = (stats["memories"] ?? stats["count"] ?? stats["n"]) as? Int {
             await MainActor.run { twinMemoryCount = n }
