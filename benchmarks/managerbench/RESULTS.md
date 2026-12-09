@@ -334,6 +334,8 @@ diagnostic (#1746).
 - Nudge-conversation surface vs behavior match (style match vs outcome calibration, separate rows): **0** measurements; rule registered in §9 (#1749), applies to #1740.
 - Blinded comparison with negative controls for twin/nudge response evaluation: design pre-registered on anicca-ops #1751 (issuecomment-7562864089, method from arXiv 2612.07594, https://arxiv.org/abs/2612.07594); not executed — no numeric claims.
 - Distortion triple for suffering-measurement validation (accurate info / distorted report / correction-eliciting action) and Gatekeeper–Actor separation for twin conversation generation: designs pre-registered on anicca-ops #1752 (issuecomment-7563388938, method from arXiv 2612.00262, https://arxiv.org/abs/2612.00262); not executed — no numeric claims.
+- Nudge-acceptance scoring rules (no-response/instant-close scored as non-match, never vacuously correct; declining an unsuitable nudge is an explicit correct-refusal case): rule pre-registered on anicca-ops #1562 (issuecomment-7563914805, method from arXiv 2605.08334, https://arxiv.org/abs/2605.08334); applies to #1740/#1742 when data exists.
+- Environment-input ablation on twin accuracy (FULL / NO-HIST / NO-ATTR / NO-PERSONA on the pinned Twin-2K sample): pre-registered in the same comment with forecast and $20 cost cap; execution pending. Situation inputs (time/location) do not exist in Twin-2K — registered as a known gap.
 - Psych-101 / Psych-201 full-frame scores for Manager v0/v1 under the
   Centaur protocol: runs in progress; no numbers are claimed here until
   their receipts land in this repository.
