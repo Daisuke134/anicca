@@ -22,7 +22,9 @@ struct ChunkyButtonStyle: ButtonStyle {
         let fill = enabled ? Theme.greenBright : Color(red: 0.88, green: 0.88, blue: 0.88)
         let edge = enabled ? Theme.greenEdge : Color(red: 0.78, green: 0.78, blue: 0.78)
         configuration.label
+            .font(.headline)
             .foregroundStyle(enabled ? Color.white : Theme.grey)
+            .frame(maxWidth: .infinity, minHeight: 52)
             .background(fill)
             .clipShape(RoundedRectangle(cornerRadius: 18))
             .background(RoundedRectangle(cornerRadius: 18).fill(edge).offset(y: configuration.isPressed ? 0 : 4))
