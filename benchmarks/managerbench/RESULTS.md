@@ -79,6 +79,50 @@ receipts for the frozen replay are under
 10 incomplete arms, no pooled score — cross-family pooling is refused
 by design).
 
+## 6. Twin-2K-500 — digital-twin fidelity (external public benchmark)
+
+Dataset: LLM-Digital-Twin/Twin-2K-500 (Hugging Face, CC BY 4.0; 2,058
+people, 500+ questions each, 17 tasks; Toubia et al., "A Mega-Study of
+Digital Twins", arXiv 2509.19088). Pre-registration and cycle records:
+Anicca evaluation-loop cycles 25 and 31 (2026-12-09, PF-1 rule: every
+twin score is reported next to a no-persona population baseline).
+
+Reference frame on this benchmark:
+
+| Quantity | Value | Source |
+|---|---|---|
+| Published twin accuracy (GPT-4.1, full persona, holdout) | 0.722 | Twin-2K-500 paper |
+| Human test–retest ceiling | 0.817 | Twin-2K-500 paper |
+| Random guessing | 0.591 | Twin-2K-500 paper |
+| Population-mean baseline (no persona) | 0.722 | our recomputation on the public data |
+| Personalization uplift over the no-persona baseline | **+0.000** | 0.722 − 0.722 |
+
+Read this the way we do: the benchmark's published twin score equals
+the population-mean baseline, so measured personalization lift on this
+benchmark is zero (the paper documents the same shape as
+"insufficient individuation"). A twin that cannot beat "answer with
+the population average" is not personalized yet. We say so.
+
+Our own pre-registered frozen run on this dataset (200 people × 108
+wave-4 categorical targets; sample SHA-256
+`fad72023844ac11bf4de97f735dc129f1e3b7d9d5c93d71cc0840d71d4cf36dc`;
+model openai/gpt-4.1-nano, temperature 0, one run, no tuning; harness,
+forecast written before any score was seen, and full receipts in
+[`benchmarks/twin2k500/`](../twin2k500/)):
+
+| Arm | Accuracy |
+|---|---|
+| Twin, LONG (demographics + 44-item Big Five) | 0.4056 |
+| Demographics only (DEMO) | 0.4005 |
+| Population-mode baseline | 0.5205 |
+| Test–retest ceiling (same people) | 0.7126 |
+
+Our current model does not beat the population-mode baseline on this
+subset (paired LONG−DEMO +0.5pt, 95% CI [−0.9, +2.0]; LONG −
+population-mode −11.4pt). Personalization lift: **+0.000**, consistent
+with the reference frame above. Small denominators are noted where
+they apply: n = 200 people, 16,316 scored cells per arm.
+
 ## What is NOT measured yet
 
 - Real intervention cases from the Anicca app: **0** (logging gap,
