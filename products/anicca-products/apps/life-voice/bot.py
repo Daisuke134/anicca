@@ -65,7 +65,10 @@ async def run_bot(transport: BaseTransport, ctx: dict):
     is_ja = str(lang).startswith("ja")
 
     stt = GroqSTTService(api_key=GROQ_KEY, model="whisper-large-v3-turbo")
-    llm = GroqLLMService(api_key=GROQ_KEY, model="llama-3.1-8b-instant")
+    # llama-3.1-8b-instant went Enterprise-only on Groq (2026-08-16); default to the
+    # Groq-recommended replacement. Override with GROQ_LLM_MODEL (e.g. back to
+    # "llama-3.1-8b-instant" on an Enterprise key).
+    llm = GroqLLMService(api_key=GROQ_KEY, model=os.getenv("GROQ_LLM_MODEL", "openai/gpt-oss-20b"))
     # language MUST be set for JA (default is Language.EN) — jf_alpha voice + EN lang code garbles Japanese.
     tts = KokoroTTSService(
         voice_id=("jf_alpha" if is_ja else "af_heart"),
