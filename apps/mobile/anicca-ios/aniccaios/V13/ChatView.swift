@@ -62,7 +62,7 @@ struct ChatView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            RoomStageView()
+            RoomStageView(done: doneGoals.count, total: goals.count)
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
@@ -156,10 +156,11 @@ struct ChatView: View {
                 Text(L10n.t("こたえる", "Answer"))
                     .font(.subheadline.bold())
                     .foregroundStyle(.white)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 9)
                     .background(Theme.greenBright)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .background(RoundedRectangle(cornerRadius: 12).fill(Theme.greenEdge).offset(y: 3))
             }
             .padding(12)
             .background(Theme.card)
@@ -235,6 +236,7 @@ struct ChatView: View {
                                     .clipShape(Capsule())
                                     .overlay(Capsule().stroke(Theme.blueEdge, lineWidth: 2))
                             }
+                            .buttonStyle(PillButtonStyle())
                         }
                     }
                     .padding(.horizontal, 14)

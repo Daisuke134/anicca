@@ -16,6 +16,16 @@ enum Theme {
 }
 
 /// 立体(下に太い縁)の大きなボタン。押すと沈む。無効時はグレー。
+/// クイック返信ピル用: 押下で沈む (Duolingo 型の手応え)
+struct PillButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.95 : 1)
+            .opacity(configuration.isPressed ? 0.85 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
 struct ChunkyButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var enabled
     func makeBody(configuration: Configuration) -> some View {
