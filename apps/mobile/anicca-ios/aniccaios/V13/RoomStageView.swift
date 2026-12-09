@@ -10,6 +10,13 @@ struct RoomStageView: View {
     /// ゴール達成時に変わるトークン。変更で既存 Rive の WordChanged トリガーが鳴り、
     /// マスコットが一瞬 excited になる (報酬モーメント。本人指示 12/9 23:25 の「既存Riveでアニメ」)。
     var rewardToken: String? = nil
+    @State private var bobbing = false
+    @State private var celebrating = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            LivingRiveBackground(wordID: rewardToken)
             // 進捗ピル (Duolingo の上部ステータス帯の型: 今日の達成を常時表示)
             if total > 0 {
                 VStack {
