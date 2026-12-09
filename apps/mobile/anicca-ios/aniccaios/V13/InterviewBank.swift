@@ -47,7 +47,7 @@ enum InterviewBank {
         .init(id: "A7", area: .personality, kind: .scale, text: "ちょっとのことでソワソワしちゃうこと、ある?", textEn: "Do little things make you restless?", options: InterviewQuestion.scaleOptions(), twinKey: "b5_n1", skippable: false),
         .init(id: "A8", area: .personality, kind: .scale, text: "しめ切りが迫っても、案外おだやかでいられる?", textEn: "Can you stay calm even with a deadline approaching?", options: InterviewQuestion.scaleOptions(), twinKey: "b5_n2", skippable: false),
         .init(id: "A9", area: .personality, kind: .scale, text: "新しいことって、ワクワクする?", textEn: "Do new things excite you?", options: InterviewQuestion.scaleOptions(), twinKey: "b5_o1", skippable: false),
-        .init(id: "A10", area: .personality, kind: .scale, text: "「慣れたやり方があるなら、変えなくてよくない?」って思うほう?", textEn: "Do you think "if a familiar way works, why change it?"", options: InterviewQuestion.scaleOptions(), twinKey: "b5_o2", skippable: false),
+        .init(id: "A10", area: .personality, kind: .scale, text: "「慣れたやり方があるなら、変えなくてよくない?」って思うほう?", textEn: "Do you think 'if a familiar way works, why change it?'", options: InterviewQuestion.scaleOptions(), twinKey: "b5_o2", skippable: false),
         // B. 睡眠 (choice → sleep)
         .init(id: "B1", area: .sleep, kind: .choice, text: "平日、だいたい何時間くらい寝てる?", textEn: "On weekdays, how many hours do you usually sleep?", options: [
             .init(id: "5", label: "5時間未満", labelEn: "Under 5 hours"), .init(id: "57", label: "5〜7時間", labelEn: "5-7 hours"),
