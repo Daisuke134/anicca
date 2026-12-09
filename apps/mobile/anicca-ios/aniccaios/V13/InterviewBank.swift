@@ -128,6 +128,21 @@ enum InterviewBank {
         } ?? .personality
     }
 
+    /// 面談タブの予告・「つぎ」バッジ用: ローテーション順で、まだ未回答の質問が残っている最初のエリア。
+    /// 全エリア完了時は nil (完了状態をそのまま表示する)。
+    static func nextAreaWithWork(answers: [String: [String]], now: Date = Date()) -> InterviewQuestion.Area? {
+        let first = nextArea(now: now)
+        let all = InterviewQuestion.Area.allCases
+        guard let startIdx = all.firstIndex(of: first) else { return nil }
+        for offset in 0..<all.count {
+            let area = all[(startIdx + offset) % all.count]
+            if answeredCount(area: area, answers: answers) < questions.filter({ $0.area == area }).count {
+                return area
+            }
+        }
+        return nil
+    }
+
     /// 指定エリアのセッション (面談タブのエリア行タップから)。未回答を優先、全問回答済みなら先頭から。
     static func areaSession(_ area: InterviewQuestion.Area, answers: [String: [String]]) -> [InterviewQuestion] {
         let pool = questions.filter { $0.area == area }

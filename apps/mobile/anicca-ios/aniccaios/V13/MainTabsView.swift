@@ -43,7 +43,8 @@ struct InterviewHomeView: View {
 
     private var answered: Int { InterviewBank.answeredCount(answers: state.answers) }
     private var total: Int { InterviewBank.questions.count }
-    private var nextArea: InterviewQuestion.Area { InterviewBank.nextArea() }
+    /// 予告・「つぎ」バッジは未回答が残るエリアだけを指す (完了エリアを予告しない)。
+    private var nextArea: InterviewQuestion.Area? { InterviewBank.nextAreaWithWork(answers: state.answers) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -96,7 +97,10 @@ struct InterviewHomeView: View {
             return L10n.t("面談で、わたしはもっとあなたを知れる。5問だけ、聞かせて!",
                           "Interviews teach me about you. Just 5 questions!")
         }
-        let name = L10n.t(nextArea.nameJa, nextArea.nameEn)
+        guard let next = nextArea else {
+            return L10n.t("全部のエリアを聞けたよ。ありがとう!", "You answered every area. Thank you!")
+        }
+        let name = L10n.t(next.nameJa, next.nameEn)
         return L10n.t("つぎは『\(name)』のこと、聞かせて", "Next, let me ask about: \(name)")
     }
 
@@ -155,7 +159,7 @@ struct InterviewHomeView: View {
     private func areaRow(_ area: InterviewQuestion.Area) -> some View {
         let pool = InterviewBank.questions.filter { $0.area == area }
         let done = InterviewBank.answeredCount(area: area, answers: state.answers)
-        let isNext = area == nextArea && done < pool.count
+        let isNext = area == nextArea && done < pool.count  // nextArea は未完了エリアのみ
         return Button {
             selectedArea = area
             showInterview = true
