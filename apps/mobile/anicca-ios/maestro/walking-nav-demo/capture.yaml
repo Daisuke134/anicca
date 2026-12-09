@@ -1,0 +1,158 @@
+# 1.12.4 Guideline 2.5.4 差し戻し対応: 歩行道案内デモ動画の収録フロー (anicca-ops #1412、main 12/10 06:46 決定)。
+# 内容: 起動 → 位置情報の許可 (実ダイアログ) → チャットで道案内を依頼 → 模擬位置で移動しながら 3 ステップ →
+#       バックグラウンド/画面ロック中も位置情報の継続 (青いバックグラウンドインジケータ)。
+# シミュレーター撮影。実機ではない旨は返信文に明記する (main 06:46 の条件)。
+# オンボーディングのセレクタは実績のある maestro/v13-live-capture/capture.yaml からの転用。
+appId: ai.anicca.app.ios
+---
+# 位置情報は unset にしてアプリ側の requestAlwaysAuthorization の実ダイアログを出す。
+# (launchApp のデフォルトは全権限 allow で、ダイアログが出ない)
+- launchApp:
+    clearState: true
+    arguments:
+      ANICCA_LANG: ja
+    permissions:
+      location: unset
+# 初回起動時に出ることがある Apple アカウント sheet の払いのけ (gate subflow の実績パターン)
+- repeat:
+    times: 5
+    commands:
+      - tapOn:
+          text: "Cancel"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 1500
+# 位置情報ダイアログ: アプリ起動の onAppear で LocationReporter.start() が呼ばれる。
+# 「Appの使用中は許可」を選ぶ (「常に」はバックグラウンド移行時のアップグレードダイアログで選ぶ)。
+# ja/en・OS バージョン差の文字列を順に optional タップ。どれか1つが当たればよい。
+- waitForAnimationToEnd: { timeout: 4000 }
+- tapOn: { text: "Appの使用中は許可", optional: true }
+- tapOn: { text: "Appの使用中のみ許可", optional: true }
+- tapOn: { text: "Allow While Using App", optional: true }
+- takeScreenshot: 00-launch-location-permission
+# --- オンボーディング (v13-live-capture/capture.yaml より転用、スクショは要点のみ) ---
+- extendedWaitUntil: { visible: { id: "v13-s00-continue" }, timeout: 60000 }
+- tapOn: { id: "v13-s00-continue" }
+- extendedWaitUntil: { visible: { id: "v13-s01-input" }, timeout: 15000 }
+- tapOn: { id: "v13-s01-input" }
+- inputText: "ダイス"
+- tapOn: { id: "v13-s01-continue" }
+- extendedWaitUntil: { visible: { id: "v13-s02-continue" }, timeout: 15000 }
+- tapOn: { id: "v13-s02-continue" }
+- tapOn: { text: "許可", optional: true }
+- tapOn: { text: "Allow", optional: true }
+- tapOn: { id: "v13-s02-skip", optional: true }
+- extendedWaitUntil: { visible: { id: "v13-choice-25-34" }, timeout: 15000 }
+- tapOn: { id: "v13-choice-25-34" }
+- tapOn: { id: "v13-s03-continue" }
+- extendedWaitUntil: { visible: { id: "v13-choice-x" }, timeout: 15000 }
+- tapOn: { id: "v13-choice-x" }
+- tapOn: { id: "v13-s04-continue" }
+- extendedWaitUntil: { visible: { id: "v13-choice-57" }, timeout: 15000 }
+- tapOn: { id: "v13-choice-57" }
+- tapOn: { id: "v13-s05-continue" }
+- extendedWaitUntil: { visible: { id: "v13-choice-m" }, timeout: 15000 }
+- tapOn: { id: "v13-choice-m" }
+- tapOn: { id: "v13-s06-continue" }
+- extendedWaitUntil: { visible: { id: "v13-choice-ow2" }, timeout: 15000 }
+- tapOn: { id: "v13-choice-ow2" }
+- tapOn: { id: "v13-s07-continue" }
+- extendedWaitUntil: { visible: { id: "v13-choice-sp2" }, timeout: 15000 }
+- tapOn: { id: "v13-choice-sp2" }
+- tapOn: { id: "v13-s08-continue" }
+- extendedWaitUntil: { visible: { id: "v13-choice-rt2" }, timeout: 15000 }
+- tapOn: { id: "v13-choice-rt2" }
+- tapOn: { id: "v13-s09-continue" }
+- extendedWaitUntil: { visible: { id: "v13-scn-scn_e-e1" }, timeout: 15000 }
+- tapOn: { id: "v13-scn-scn_e-e1" }
+- tapOn: { id: "v13-s10-continue" }
+- extendedWaitUntil: { visible: { id: "v13-scn-scn_a-a1" }, timeout: 15000 }
+- tapOn: { id: "v13-scn-scn_a-a1" }
+- tapOn: { id: "v13-s11-continue" }
+- extendedWaitUntil: { visible: { id: "v13-scn-scn_c-c1" }, timeout: 15000 }
+- tapOn: { id: "v13-scn-scn_c-c1" }
+- tapOn: { id: "v13-s12-continue" }
+- extendedWaitUntil: { visible: { id: "v13-scn-scn_n-n1" }, timeout: 15000 }
+- tapOn: { id: "v13-scn-scn_n-n1" }
+- tapOn: { id: "v13-s13-continue" }
+- extendedWaitUntil: { visible: { id: "v13-scn-scn_o-o1" }, timeout: 15000 }
+- tapOn: { id: "v13-scn-scn_o-o1" }
+- tapOn: { id: "v13-s14-continue" }
+- extendedWaitUntil: { visible: { id: "v13-s15-input" }, timeout: 15000 }
+- tapOn: { id: "v13-s15-input" }
+- inputText: "朝ちゃんと起きたい"
+- tapOn: { id: "v13-s15-continue" }
+# ペイウォール (実画面、購入しない): 3ページ進めて閉じる
+- extendedWaitUntil: { visible: { id: "v13-paywall-real" }, timeout: 30000 }
+- waitForAnimationToEnd
+- tapOn: { point: "50%,90%" }
+- waitForAnimationToEnd
+- tapOn: { point: "50%,90%" }
+- waitForAnimationToEnd
+- tapOn: { point: "50%,90%" }
+- waitForAnimationToEnd
+- tapOn: { point: "91%,9%" }
+- waitForAnimationToEnd
+# AI 同意 (未同意ならチャットは開かない)
+- extendedWaitUntil: { visible: { id: "v13-consent" }, timeout: 15000 }
+- tapOn: { id: "v13-consent-agree" }
+# --- ここからデモ本編: チャットで道案内 ---
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 15000 }
+- takeScreenshot: 01-chat-landing
+# 現在地を渋谷駅南側にセット (模擬位置)
+- setLocation: { latitude: 35.6566, longitude: 139.6990 }
+- waitForAnimationToEnd: { timeout: 6000 }
+- tapOn: { id: "v13-chat-input" }
+- inputText: "宮下パークまで歩きで案内して"
+- pressKey: Enter
+- takeScreenshot: 02-chat-asked
+- extendedWaitUntil: { visible: { id: "v13-chat-typing" }, timeout: 10000, optional: true }
+- extendedWaitUntil: { notVisible: { id: "v13-chat-typing" }, timeout: 90000 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: 03-chat-step1
+# 1歩目を進んだ (位置を北へ更新) → 次の案内を聞く
+- setLocation: { latitude: 35.6586, longitude: 139.7004 }
+- waitForAnimationToEnd: { timeout: 8000 }
+- tapOn: { id: "v13-chat-input" }
+- inputText: "次はどう進めばいい?"
+- pressKey: Enter
+- extendedWaitUntil: { notVisible: { id: "v13-chat-typing" }, timeout: 90000 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: 04-chat-step2
+# さらに進んだ → 3ステップ目
+- setLocation: { latitude: 35.6606, longitude: 139.7018 }
+- waitForAnimationToEnd: { timeout: 8000 }
+- tapOn: { id: "v13-chat-input" }
+- inputText: "あとどのくらい?"
+- pressKey: Enter
+- extendedWaitUntil: { notVisible: { id: "v13-chat-typing" }, timeout: 90000 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: 05-chat-step3
+# --- 画面を閉じても位置情報が継続することの可視化 ---
+# ホームへ (バックグラウンド化)。showsBackgroundLocationIndicator=true なので
+# ステータスバーに青いバックグラウンド位置情報インジケータが出る。
+- pressKey: home
+- waitForAnimationToEnd: { timeout: 3000 }
+# バックグラウンド移行時に「常に許可」へのアップグレードダイアログが出たら許可する
+- tapOn: { text: "常に許可に変更", optional: true }
+- tapOn: { text: "Change to Always Allow", optional: true }
+- waitForAnimationToEnd: { timeout: 4000 }
+# ホーム画面で青いインジケータを数秒間映す
+- waitForAnimationToEnd: { timeout: 6000 }
+- takeScreenshot: 06-home-background-indicator
+# 画面ロック中も継続する様子
+- pressKey: lock
+- waitForAnimationToEnd: { timeout: 4000 }
+- pressKey: lock
+- waitForAnimationToEnd: { timeout: 2000 }
+# ロック画面からホームで解除 (シミュレータはパスコードなし)
+- pressKey: home
+- waitForAnimationToEnd: { timeout: 3000 }
+# アプリに戻る (状態は保持されている)
+- launchApp:
+    stopApp: false
+    arguments:
+      ANICCA_LANG: ja
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 15000 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: 07-back-in-app
