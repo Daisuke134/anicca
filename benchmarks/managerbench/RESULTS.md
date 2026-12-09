@@ -4,6 +4,16 @@ Every number below comes from a run whose inputs and scoring code are in
 this repository or in the cited public source. Where a denominator is
 small, we say so. Where we lost, we say so.
 
+This file is the canonical measured-results document. The internal
+Twin-2K battery companion lives in the private ops repo
+(team/bench/RESULTS.md; its master matrix is LEADERBOARD.md) — the same
+numbers are not grown separately in two places.
+
+Claims are validated per claim (teardown #1747): a number supports only
+the claim it was measured under, and synthetic participants are not
+claimed as a general-purpose replacement for humans. See the §4
+effect-reporting convention and the §8 cross-layer check.
+
 ## 1. Frozen MaMe-Re v1 — behavior prediction (strict accuracy, non-tied n = 18)
 
 Official frozen harness, same conditions for every arm.
@@ -18,6 +28,23 @@ Be.FM does **not** beat the prior. With n = 18, one case is worth
 0.0556 — read all three numbers as "indistinguishable at this size,"
 which is itself the finding that motivates the v2 expansion.
 
+Artifacts: Be.FM and prior rows —
+[`files/eval/managerbench/receipts/befm-actions-42773122099.json`](../../files/eval/managerbench/receipts/befm-actions-42773122099.json)
+(n = 24 cases, 18 non-tied; model and adapter SHA-256 pinned inside;
+source run: life-manager Actions 42773122099; identical prompts and
+scoring as BFM-02). Backbone-control row (Qwen3-4B, BFM-02): run
+contract
+[`docs/research/manager/verification/BFM02_20261107.md`](../../docs/research/manager/verification/BFM02_20261107.md)
+and workflow
+[`.github/workflows/manager-bfm02-qwen3-mame-cpu.yml`](../../.github/workflows/manager-bfm02-qwen3-mame-cpu.yml);
+its score JSON is a GitHub Actions artifact
+(`bfm02-real-qwen-human-meme-eval.json`), not committed to this
+repository. Frozen context split:
+[`products/manager/evals/data/mame_fixed_context_splits_v1.json`](../../products/manager/evals/data/mame_fixed_context_splits_v1.json).
+Offline aggregation of all arms with SHA-256 of every source pinned:
+[`files/eval/managerbench/baseline-2026-11-15.json`](../../files/eval/managerbench/baseline-2026-11-15.json)
+via [`files/eval/managerbench/run.py`](../../files/eval/managerbench/run.py).
+
 ## 2. First same-conditions run, 2026-11-17 — intervention prediction (Brier, lower is better)
 
 | Model | Brier |
@@ -28,6 +55,12 @@ which is itself the finding that motivates the v2 expansion.
 | Prior | 0.3869 |
 | Claude | 0.4631 |
 
+Artifacts: raw scores with per-case predictions —
+[`models/manager/api/bench/results-2026-11-17.json`](../../models/manager/api/bench/results-2026-11-17.json)
+(`intervention` key: 8 Hillstrom cases, per-arm Brier and prediction
+vectors); harness
+[`models/manager/api/bench/run_bench.py`](../../models/manager/api/bench/run_bench.py).
+
 ## 3. First same-conditions run, 2026-11-17 — comedy / Ōgiri generation (0–10, higher is better)
 
 | Model | Score |
@@ -36,6 +69,11 @@ which is itself the finding that motivates the v2 expansion.
 | Claude | 6.58 |
 | GPT | 5.17 |
 | Manager v1 | 1.92 |
+
+Artifacts: raw scores —
+[`models/manager/api/bench/results-2026-11-17.json`](../../models/manager/api/bench/results-2026-11-17.json)
+(`comedy` key: answers, scores, judge); harness
+[`models/manager/api/bench/run_bench.py`](../../models/manager/api/bench/run_bench.py).
 
 **Manager v1 is an honest negative result**: it does not beat the prior
 or the frontier models on either surface. The bottleneck is training
@@ -67,6 +105,19 @@ estimate is below the untrained base model. Training itself was healthy
 (loss 0.82 → 0.09); the model learned the outcome distribution, not the
 contrast between arms. That is the v0 result, and we do not dress it up.
 
+Effect-estimate reporting convention (standing, from teardown #1747,
+arXiv 2612.06451, https://arxiv.org/abs/2612.06451 — reporting
+structure copied, no numbers borrowed): every effect estimate in this
+file is reported as a 4-part set — **direction** (sign, and whether it
+matches the human/reference direction), **magnitude** (point estimate
+with CI), **significance** (CI / pre-registered gate verdict), and
+**saturation** (a floor/ceiling-saturated response can manufacture
+"agreement"; saturated agreement is not counted as success). When the
+human benchmark effect is itself non-significant, reproducing a zero
+effect is also a verification target, not a free pass. The §4 table
+above predates this convention: direction, magnitude and the CI gate
+are reported; saturation does not apply to uplift ranking metrics.
+
 ## 5. BehaviorBench (external, adopted as-is)
 
 UMich Foreseer BehaviorBench (arXiv 2606.24162; code MIT; data
@@ -79,11 +130,169 @@ receipts for the frozen replay are under
 10 incomplete arms, no pooled score — cross-family pooling is refused
 by design).
 
+## 6. Twin-2K-500 — digital-twin fidelity (external public benchmark)
+
+Layer: **individual** (3-layer report, §8).
+
+Dataset: LLM-Digital-Twin/Twin-2K-500 (Hugging Face, CC BY 4.0; 2,058
+people, 500+ questions each, 17 tasks; Toubia et al., "A Mega-Study of
+Digital Twins", arXiv 2509.19088). Pre-registration and cycle records:
+Anicca evaluation-loop cycles 25 and 31 (2026-12-09, PF-1 rule: every
+twin score is reported next to a no-persona population baseline).
+
+Reference frame on this benchmark:
+
+| Quantity | Value | Source |
+|---|---|---|
+| Published twin accuracy (GPT-4.1, full persona, holdout) | 0.722 | Twin-2K-500 paper |
+| Human test–retest ceiling | 0.817 | Twin-2K-500 paper |
+| Random guessing | 0.591 | Twin-2K-500 paper |
+| Population-mean baseline (no persona) | 0.722 | our recomputation on the public data |
+| Personalization uplift over the no-persona baseline | **+0.000** | 0.722 − 0.722 |
+
+Read this the way we do: the benchmark's published twin score equals
+the population-mean baseline, so measured personalization lift on this
+benchmark is zero (the paper documents the same shape as
+"insufficient individuation"). A twin that cannot beat "answer with
+the population average" is not personalized yet. We say so.
+
+Our own pre-registered frozen run on this dataset (200 people × 108
+wave-4 categorical targets; sample SHA-256
+`fad72023844ac11bf4de97f735dc129f1e3b7d9d5c93d71cc0840d71d4cf36dc`;
+model openai/gpt-4.1-nano, temperature 0, one run, no tuning; harness,
+forecast written before any score was seen, and full receipts in
+[`benchmarks/twin2k500/`](../twin2k500/)):
+
+| Arm | Accuracy |
+|---|---|
+| Twin, LONG (demographics + 44-item Big Five) | 0.4056 |
+| Demographics only (DEMO) | 0.4005 |
+| Population-mode baseline | 0.5205 |
+| Test–retest ceiling (same people) | 0.7126 |
+
+Our current model does not beat the population-mode baseline on this
+subset (paired LONG−DEMO +0.5pt, 95% CI [−0.9, +2.0]; LONG −
+population-mode −11.4pt). Personalization lift: **+0.000**, consistent
+with the reference frame above. Small denominators are noted where
+they apply: n = 200 people, 16,316 scored cells per arm.
+
+## 7. Swap-control — signal attribution (pre-registered, Twin-2K protocol)
+
+Layer: **individual** (3-layer report, §8).
+
+Pre-registered on anicca-ops #1562 (2026-12-10, before any score was
+seen; method borrowed from arXiv 2611.28692, no numbers borrowed).
+Question: in persona-conditioned prediction, does the signal come from
+the person's own parts — (S1) profile/persona, (S2) past answers — or
+from the population mean?
+
+Run: 15 people × 5 conditions = 75 calls (openai/gpt-4.1-mini via
+OpenRouter, temperature 0, 0 failures). Official json2csv scoring,
+official column ranges; deciles from all 2,058 people (wave 1–3);
+1,416 cells valid in every condition. 95% CIs: participant bootstrap
+(1,000 resamples). Cost: ≤ $1.32 (key-usage delta, upper bound).
+
+| Condition | MAD accuracy | 95% CI |
+|---|---|---|
+| Human test–retest (ceiling) | 0.845 | [0.820, 0.868] |
+| Population mean (person excluded) | 0.743 | [0.723, 0.760] |
+| C0 own S1+S2 | 0.721 | [0.690, 0.752] |
+| C1 others' S1 + own S2 | 0.720 | [0.676, 0.762] |
+| C2 own S1 + others' S2 | 0.741 | [0.712, 0.768] |
+| C3 others' S1+S2 | 0.719 | [0.694, 0.747] |
+| C4 no persona | 0.706 | [0.681, 0.736] |
+| Random | 0.598 | - |
+
+Pre-specified primary contrast: **C0 − C3 = +0.001 [−0.019, +0.022]**
+— CI includes 0. Verdict (per the registered rule): "personalization
+signal not detected". On this set, the person's own persona is
+indistinguishable from a random other person's. No twin advantage is
+claimed. Secondary: C0 − population-mean = −0.022 [−0.044, −0.00002];
+component attribution (C0−C1 vs C0−C2) = "not separable" (CI of the
+difference of differences includes 0). Assignment-table hash recorded
+before scoring; negative result published as-is.
+
+Limits: retrospective holdout evaluation of existing data, not proof
+of future behavior prediction or intervention effect. **n = 15
+people, one model, one run** (temperature 0). Paper-wide reference
+values (0.817/0.722/0.591) come from different n and must not be
+mixed with this table; same-cell scoring means the baselines above do
+not match paper values.
+
+Update (2026-12-10, anicca-ops #1731): the same swap question at
+n ≈ 2,058 people per configuration (SYN-DIGITS bundled twin outputs,
+13 configurations, same MAD-accuracy protocol, pre-registered before
+scoring) found T − S (own twin − other person's twin) positive in all
+13 configurations, +0.007 to +0.026, every 95% CI excluding 0, while
+T − P (own twin − population mean) is negative in 11 of 13
+configurations (max −0.043). The individual-level signal exists but is
+small and does not close the gap to the population mean. The "not
+detected" verdict above reflects the low power of n = 15, not absence
+of signal. Those twin outputs are the paper authors' artifacts, not
+regenerated by us; retrospective, not proof of future prediction.
+
+## 6–7. 軸別報告カード (5-axis report card, twin sections)
+
+Per the report-card method (teardown #1744, arXiv 2612.08240 — axis
+separation requires interventions; a single score cannot identify
+which stage fails). Each row: the evidence we hold, and the only
+claim that evidence permits.
+
+| Axis | Evidence (§6, §7) | Permitted claim |
+|---|---|---|
+| Representation (does z encode what matters) | §6 LONG vs DEMO ablation: +0.5pt paired, 95% CI [−0.9, +2.0] crosses 0. §7 C1/C2 swaps show no detectable drop from removing own S1 or S2 | The 44-item Big Five persona adds no detectable signal for behavior prediction in these runs. Nothing stronger |
+| Generalization (how the model fills unspecified z) | §6 LONG − population-mode = −11.4pt; §7 C0 − population-mean = −0.022 [−0.044, −0.00002] | Persona conditioning does not beat answering with the population average; no generalization advantage detected |
+| Realization (gap to the human distribution) | §6 twin 0.4056 vs test–retest 0.7126; §7 C0 0.721 vs retest 0.845 | Far below human test–retest consistency on both subsets |
+| Measurement (scorer identity, independent reference) | Official json2csv + official column ranges; pinned sample hashes; pre-registered forecasts before scoring; PF-1 no-persona baseline rule on every twin score | Scoring is reproducible and inputs are pinned. Scorer validity itself is unverified (no independent second scorer) |
+| Sampling / coverage | §6 n = 200 people × 16,316 cells/arm; §7 n = 15 people × 1,416 cells; participant-bootstrap CIs on all contrasts | Statements hold for these subsets only. No generalization to other populations, questions, or models |
+
+## 8. 層別ツイン報告 (3-layer fidelity: individual / process / population)
+
+Layer method from teardown #1745 (MarketingSynth, arXiv 2612.05544,
+https://arxiv.org/abs/2612.05544 — reporting structure copied, no
+numbers borrowed). The paper separates twin fidelity into three layers
+that fail independently: **individual** (matched synthetic–human
+correspondence per respondent), **process** (intermediate constructs
+and construct–outcome relationships), and **population** (marginal
+distributions, covariance and structure at the aggregate level).
+Improving one layer implies nothing about the others, so we report
+them separately.
+
+| Layer | What it measures | Evidence we hold | Permitted claim |
+|---|---|---|---|
+| Individual | Per-respondent match: does the twin reproduce this person's own answers (accuracy / correlation vs human) | §6 Twin-2K-500 (n = 200 people, 16,316 cells/arm), §7 swap-control (n = 15 people, 1,416 cells), and the #1731 swap on SYN-DIGITS bundled outputs (n ≈ 2,058 people per configuration, 13 configurations) | An individual-level signal exists but is small (#1731: own twin − other twin +0.007 to +0.026, all 13 CIs exclude 0) and does not beat the population mean (T − P negative in 11/13). §6/§7 runs showed no detectable lift at their smaller n. Far below the human test–retest ceiling. This is the only layer we measure today |
+| Process | Intermediate reasoning: do construct–outcome relationships match the human ones | None. The twin harness elicits the final answer directly; no intermediate-construct elicitation exists | Unmeasured. No process-fidelity claim of any kind |
+| Population | Aggregate shape: marginal distributions, covariance, and construct–outcome structure vs the human population | Adjacent only. §6 uses the human population's per-question mode as a baseline — a baseline comparison, not a distribution or covariance divergence measurement | Unmeasured. No population-fidelity claim of any kind |
+
+Paper-reported reference points (the paper's numbers, not ours, not
+verified by us): behavioral persona grounding moved individual
+fidelity from r = .067 (demographics alone) to r = .489, and 25–200
+human respondents sufficed for population calibration of compression
+and distortion. We cite these as the source of the method only.
+
+Cross-layer check — "population-best ≠ individual-best" (standing, from
+teardown #1747, arXiv 2612.06451, https://arxiv.org/abs/2612.06451 —
+reporting structure copied, no numbers borrowed): whenever two or more
+configurations are scored on both a population-layer metric and an
+individual-layer metric, we report the rank agreement between the two
+orderings (Kendall's tau, with the per-configuration ranks) next to
+the scores. A configuration that ranks best on one layer is never
+called "best" overall from that layer alone; the paper's central
+finding is that these orderings can diverge (their numbers, not
+verified by us: their best-distribution configuration had among the
+worst individual MAE). Current status: not computable — the population
+layer has 0 measurements (table above). This row activates with the
+first population-layer measurement.
+
 ## What is NOT measured yet
 
 - Real intervention cases from the Anicca app: **0** (logging gap,
   README "Known gaps" #1).
 - ManagerBench v2 (expanded frozen set, ~200 cases): planned, unmeasured.
+- Process-layer twin fidelity (intermediate constructs → outcomes): **0** measurements (3-layer split, §8, #1745).
+- Population-layer twin fidelity (marginal / covariance / structure divergence): **0** measurements (3-layer split, §8, #1745).
+- Placebo-rollout control (does contingent simulation beat non-contingent replay at matched compute): design pre-registered on anicca-ops #1746 (issuecomment-7560746869, method from arXiv 2612.12613, https://arxiv.org/abs/2612.12613); not executed — 0 real intervention cases.
+- Update-selection diagnostic for nudge-effect prediction (changers vs stable people reported separately): same pre-registration; applies to #1740 and #1742 when outcome data exists.
 - Psych-101 / Psych-201 full-frame scores for Manager v0/v1 under the
   Centaur protocol: runs in progress; no numbers are claimed here until
   their receipts land in this repository.
