@@ -53,7 +53,7 @@ struct InterviewView: View {
                         .accessibilityIdentifier("v13-iv-save-fail")
                 }
             } else if let q = question {
-                Text(q.text)
+                Text(q.displayText)
                     .font(.title2.bold())
                     .multilineTextAlignment(.center)
                     .foregroundStyle(Theme.ink)
@@ -113,7 +113,7 @@ struct InterviewView: View {
                     Button {
                         selected = i
                     } label: {
-                        Text(opt.label)
+                        Text(opt.displayLabel)
                             .font(.body.bold())
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
