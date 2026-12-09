@@ -14,7 +14,7 @@ struct StubManagerClient: ManagerClient {
         return ManagerDecision(
             deliveryId: id,
             candidates: [
-                ManagerCandidate(id: "c1", kind: "text", text: "今日もここにいるよ", imageTag: nil, pPred: nil),
+                ManagerCandidate(id: "c1", kind: "text", text: L10n.t("今日もここにいるよ", "I'm here today too"), imageTag: nil, pPred: nil),
                 ManagerCandidate(id: "c0", kind: "none", text: nil, imageTag: nil, pPred: nil)
             ],
             chosenId: "c1", assignedProbability: nil,

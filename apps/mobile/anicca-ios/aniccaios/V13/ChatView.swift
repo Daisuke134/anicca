@@ -62,7 +62,7 @@ struct ChatView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            RoomStageView()
+            RoomStageView(done: doneGoals.count, total: goals.count)
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
@@ -145,21 +145,22 @@ struct ChatView: View {
         Button { focused = false; showInterview = true } label: {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("5問だけ聞かせて!")
+                    Text(L10n.t("5問だけ聞かせて!", "Just 5 questions!"))
                         .font(.subheadline.bold())
                         .foregroundStyle(Theme.ink)
-                    Text("答えるほど、わたしの理解が深まるよ")
+                    Text(L10n.t("答えるほど、わたしの理解が深まるよ", "Every answer makes me understand you better"))
                         .font(.caption)
                         .foregroundStyle(Theme.grey)
                 }
                 Spacer()
-                Text("こたえる")
+                Text(L10n.t("こたえる", "Answer"))
                     .font(.subheadline.bold())
                     .foregroundStyle(.white)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 9)
                     .background(Theme.greenBright)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .background(RoundedRectangle(cornerRadius: 12).fill(Theme.greenEdge).offset(y: 3))
             }
             .padding(12)
             .background(Theme.card)
@@ -235,6 +236,7 @@ struct ChatView: View {
                                     .clipShape(Capsule())
                                     .overlay(Capsule().stroke(Theme.blueEdge, lineWidth: 2))
                             }
+                            .buttonStyle(PillButtonStyle())
                         }
                     }
                     .padding(.horizontal, 14)

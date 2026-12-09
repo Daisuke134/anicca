@@ -88,4 +88,18 @@ struct ChatClient {
         }
         return false
     }
+
+    /// 保存の読み戻し (保存検証用): サーバーに保存されたツインの profile と stats (記憶件数等) を返す。
+    /// 200以外・通信失敗は nil (呼び出し側は「確認できなかった」と正直に扱う)。
+    func fetchTwin() async -> [String: Any]? {
+        guard let t = await token(refresh: false) else { return nil }
+        var req = URLRequest(url: baseURL.appendingPathComponent("manager/twin"))
+        req.httpMethod = "GET"
+        req.timeoutInterval = 45
+        req.setValue("Bearer " + t, forHTTPHeaderField: "Authorization")
+        guard let (data, resp) = try? await session.data(for: req),
+              (resp as? HTTPURLResponse)?.statusCode == 200,
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        return obj
+    }
 }
