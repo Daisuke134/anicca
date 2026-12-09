@@ -88,14 +88,6 @@ export function managerRouter(authenticate = requireAuth) {
       const user = await authenticate(req, res);
       if (!user) return;
       if (req.path === '/location') return handleLocation(req, res, user);
-      // 道案内 (オーナー 12/10 決定): /chat には呼び出し本人の最新位置だけを同梱する。
-      // 他主体の位置は付けない。トレイル末尾10件は向き (course) 推定用。
-      if (req.path === '/chat' && req.method === 'POST') {
-        const entry = locationStore.get(String(user.sub));
-        if (entry && entry.latest) {
-          req.body = { ...(req.body || {}), location: { ...entry.latest, trail: entry.ring.slice(-10) } };
-        }
-      }
       if (!Number.isFinite(user.raw?.exp) || user.raw.exp <= Date.now() / 1000) {
         return res.status(401).json({ error: 'Expired or missing token expiry' });
       }
