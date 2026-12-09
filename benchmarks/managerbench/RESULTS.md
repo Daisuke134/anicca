@@ -332,6 +332,7 @@ diagnostic (#1746).
 - Placebo-rollout control (does contingent simulation beat non-contingent replay at matched compute): design pre-registered on anicca-ops #1746 (issuecomment-7560746869, method from arXiv 2612.12613, https://arxiv.org/abs/2612.12613); not executed — 0 real intervention cases.
 - Update-selection diagnostic for nudge-effect prediction (changers vs stable people reported separately): same pre-registration; applies to #1740 and #1742 when outcome data exists.
 - Nudge-conversation surface vs behavior match (style match vs outcome calibration, separate rows): **0** measurements; rule registered in §9 (#1749), applies to #1740.
+- Blinded comparison with negative controls for twin/nudge response evaluation: design pre-registered on anicca-ops #1751 (issuecomment-7562864089, method from arXiv 2612.07594, https://arxiv.org/abs/2612.07594); not executed — no numeric claims.
 - Psych-101 / Psych-201 full-frame scores for Manager v0/v1 under the
   Centaur protocol: runs in progress; no numbers are claimed here until
   their receipts land in this repository.
