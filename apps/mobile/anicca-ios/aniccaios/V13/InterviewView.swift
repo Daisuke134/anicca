@@ -7,6 +7,9 @@ struct InterviewView: View {
     @Environment(OnboardingState.self) private var state
     @Environment(\.dismiss) private var dismiss
 
+    /// 指定時はそのエリアのセッション (面談タブのエリア行から)。nil なら従来のローテーション。
+    var area: InterviewQuestion.Area? = nil
+
     @State private var questions: [InterviewQuestion] = []
     @State private var index = 0
     @State private var selected: Int? = nil
@@ -43,7 +46,8 @@ struct InterviewView: View {
         }
         .background(Theme.bg.ignoresSafeArea())
         .onAppear {
-            questions = InterviewBank.nextSession(answers: state.answers)
+            questions = area.map { InterviewBank.areaSession($0, answers: state.answers) }
+                ?? InterviewBank.nextSession(answers: state.answers)
         }
     }
 

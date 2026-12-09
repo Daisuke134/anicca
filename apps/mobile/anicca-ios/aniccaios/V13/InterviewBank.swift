@@ -9,6 +9,39 @@ struct InterviewQuestion {
     enum Area: String, CaseIterable {
         case personality, sleep, morning, mood, people, rhythm, goal
         var lastAskedKey: String { "anicca.iv.last.\(rawValue)" }
+        var emoji: String {
+            switch self {
+            case .personality: return "🧠"
+            case .sleep: return "😴"
+            case .morning: return "🌅"
+            case .mood: return "💭"
+            case .people: return "👥"
+            case .rhythm: return "🔄"
+            case .goal: return "🎯"
+            }
+        }
+        var nameJa: String {
+            switch self {
+            case .personality: return "性格"
+            case .sleep: return "ねむり"
+            case .morning: return "あさ"
+            case .mood: return "きもち"
+            case .people: return "まわりの人"
+            case .rhythm: return "生活リズム"
+            case .goal: return "目標"
+            }
+        }
+        var nameEn: String {
+            switch self {
+            case .personality: return "Personality"
+            case .sleep: return "Sleep"
+            case .morning: return "Mornings"
+            case .mood: return "Mood"
+            case .people: return "People"
+            case .rhythm: return "Routine"
+            case .goal: return "Goals"
+            }
+        }
     }
     struct Option {
         let id: String      // サーバーの SEMANTIC マップが読む選択肢 ID (オンボと同じ規約)
@@ -84,5 +117,31 @@ enum InterviewBank {
 
     static func markAsked(_ area: InterviewQuestion.Area, now: Date = Date()) {
         UserDefaults.standard.set(now, forKey: area.lastAskedKey)
+    }
+
+    /// ローテーションで次に選ばれるエリア (面談タブの予告表示と nextSession で共有するための単一の実装)。
+    static func nextArea(now: Date = Date()) -> InterviewQuestion.Area {
+        let defaults = UserDefaults.standard
+        return InterviewQuestion.Area.allCases.min { a, b in
+            defaults.object(forKey: a.lastAskedKey) as? Date ?? .distantPast <
+                defaults.object(forKey: b.lastAskedKey) as? Date ?? .distantPast
+        } ?? .personality
+    }
+
+    /// 指定エリアのセッション (面談タブのエリア行タップから)。未回答を優先、全問回答済みなら先頭から。
+    static func areaSession(_ area: InterviewQuestion.Area, answers: [String: [String]]) -> [InterviewQuestion] {
+        let pool = questions.filter { $0.area == area }
+        let unanswered = pool.filter { answers[$0.twinKey]?.first?.isEmpty != false }
+        return Array((unanswered.isEmpty ? pool : unanswered).prefix(sessionLength))
+    }
+
+    /// エリアごとの回答済み数 (実データのみ。面談タブの進捗表示用)。
+    static func answeredCount(area: InterviewQuestion.Area, answers: [String: [String]]) -> Int {
+        questions.filter { $0.area == area && answers[$0.twinKey]?.first?.isEmpty == false }.count
+    }
+
+    /// 全バンクの回答済み数 (ツインスコアカードのプログレス用)。
+    static func answeredCount(answers: [String: [String]]) -> Int {
+        questions.filter { answers[$0.twinKey]?.first?.isEmpty == false }.count
     }
 }
