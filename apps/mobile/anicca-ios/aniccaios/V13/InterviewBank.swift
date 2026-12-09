@@ -105,11 +105,9 @@ enum InterviewBank {
     /// ローテーション v1: 最も長く出題していないエリアを選び、その中で未回答の問を優先して最大 sessionLength 問。
     /// 全問回答済みのエリアなら先頭から再出題する (再出題間隔の制御は v2、anicca-ops #1616 R-3)。
     static func nextSession(answers: [String: [String]], now: Date = Date()) -> [InterviewQuestion] {
-        let defaults = UserDefaults.standard
-        let area = InterviewQuestion.Area.allCases.min { a, b in
-            defaults.object(forKey: a.lastAskedKey) as? Date ?? .distantPast <
-                defaults.object(forKey: b.lastAskedKey) as? Date ?? .distantPast
-        } ?? .personality
+        // 予告 (nextAreaWithWork) と同じエリアを選ぶ: 未回答が残る最初のエリア。
+        // 全エリア完了時だけローテーション先頭に戻り再質問する。
+        let area = nextAreaWithWork(answers: answers, now: now) ?? nextArea(now: now)
         let pool = questions.filter { $0.area == area }
         let unanswered = pool.filter { answers[$0.twinKey]?.first?.isEmpty != false }
         return Array((unanswered.isEmpty ? pool : unanswered).prefix(sessionLength))
