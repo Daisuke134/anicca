@@ -1,0 +1,801 @@
+{
+  "selection_sha256": "7ed6500421795133a0732c8ce911511bb246e869019f2a6d742ae9e90fe641df",
+  "beast_sha256": "d012d96728924a32bb9fe4c78368b27257cbe1dc16edbc2b8b67f6f9b096c44e",
+  "config_sha256": "2ec0351f0f0e7e352a5a6d0991b32e3abb9a88ab65a27d498c71c0512820fb0e",
+  "heads_sha256": "f9b3f36f2ab7cb798eb28a25953a833ab5f8967c9b101e2d5479963417be610d",
+  "base_sha256": "0bc1a2da6ee0f1009ea120cb4f0fc7e415b210dbe00e15dd01355b15f8c1d8c4",
+  "adapter_sha256": "b6bc43a69b5dcc97331bf5802b144e3b208d4632926202f8d0dfc78147697fdf",
+  "forward_rows": 90,
+  "parameters_per_head": 2308,
+  "gradient_steps": 300,
+  "intercept_steps": 300,
+  "train_loss_start_end": {
+    "ev": [
+      0.6552455425262451,
+      0.6443076133728027
+    ],
+    "cpt": [
+      0.6645780801773071,
+      0.6471141576766968
+    ],
+    "beast_lapse": [
+      0.6687198877334595,
+      0.6484302282333374
+    ]
+  },
+  "config": {
+    "theory": "ev",
+    "alpha": 0,
+    "val_theory_ce": {
+      "ev": 0.6606306145776781,
+      "cpt": 0.6782509652717474,
+      "beast_lapse": 0.6796741299734508
+    },
+    "val_residual_grid": {
+      "0": 0.6606306072686341,
+      "0.25": 0.6612525042951637,
+      "0.5": 0.6632386619660866,
+      "1": 0.6711365124870667
+    },
+    "val_intercept_ce": 0.6606311823525024,
+    "biases": {
+      "ev": -6.109292735345662e-05,
+      "cpt": 6.048332215868868e-05,
+      "beast_lapse": 0.17566683888435364
+    }
+  },
+  "scores": {
+    "uniform": {
+      "macro_ce": 0.6931471805599454,
+      "micro_nll": 0.6931471805599453,
+      "macro_tv": 0.17927532316570852,
+      "accuracy": 0.529138915318744
+    },
+    "population": {
+      "macro_ce": 0.7068575269556975,
+      "micro_nll": 0.7067069024338303,
+      "macro_tv": 0.18378930931858925,
+      "accuracy": 0.529138915318744
+    },
+    "ev": {
+      "macro_ce": 0.7307957284035882,
+      "micro_nll": 0.7300678244796452,
+      "macro_tv": 0.20527681832214054,
+      "accuracy": 0.615604186489058
+    },
+    "cpt": {
+      "macro_ce": 0.686155022205635,
+      "micro_nll": 0.6859331161552,
+      "macro_tv": 0.16519523762916188,
+      "accuracy": 0.529138915318744
+    },
+    "beast_lapse": {
+      "macro_ce": 0.6281957506316481,
+      "micro_nll": 0.6276664944393927,
+      "macro_tv": 0.08772766850193274,
+      "accuracy": 0.6506303520456708
+    },
+    "manager_v0": {
+      "macro_ce": 1.2655282256703557,
+      "micro_nll": 1.2649762369520037,
+      "macro_tv": 0.3967170158440226,
+      "accuracy": 0.529138915318744
+    },
+    "manager_adapter": {
+      "macro_ce": 0.8273747774921195,
+      "micro_nll": 0.8276435635622291,
+      "macro_tv": 0.2597712918324542,
+      "accuracy": 0.4708610846812559
+    },
+    "theory_selected": {
+      "macro_ce": 0.7307957284035882,
+      "micro_nll": 0.7300678244796452,
+      "macro_tv": 0.20527681832214054,
+      "accuracy": 0.615604186489058
+    },
+    "intercept_residual": {
+      "macro_ce": 0.7307831877670642,
+      "micro_nll": 0.7300553070599612,
+      "macro_tv": 0.20526617140247186,
+      "accuracy": 0.615604186489058
+    },
+    "neural_residual_full": {
+      "macro_ce": 0.635369864852188,
+      "micro_nll": 0.6348426250685946,
+      "macro_tv": 0.08619220737597814,
+      "accuracy": 0.6722764034253093
+    },
+    "neural_residual_selected": {
+      "macro_ce": 0.7307957228528602,
+      "micro_nll": 0.7300678190064539,
+      "macro_tv": 0.2052768207736956,
+      "accuracy": 0.615604186489058
+    }
+  },
+  "contrasts": {
+    "uniform": {
+      "delta_vs_theory": -0.0376485478436428,
+      "conditional_cluster95": [
+        -0.05419205488404837,
+        -0.021708024717581105
+      ]
+    },
+    "population": {
+      "delta_vs_theory": -0.023938201447890717,
+      "conditional_cluster95": [
+        -0.04557548669078083,
+        -0.002705796295520554
+      ]
+    },
+    "ev": {
+      "delta_vs_theory": 0.0,
+      "conditional_cluster95": [
+        0.0,
+        0.0
+      ]
+    },
+    "cpt": {
+      "delta_vs_theory": -0.04464070619795324,
+      "conditional_cluster95": [
+        -0.06520200943477901,
+        -0.0247112308490294
+      ]
+    },
+    "beast_lapse": {
+      "delta_vs_theory": -0.10259997777194008,
+      "conditional_cluster95": [
+        -0.11275963136107926,
+        -0.09252331298109219
+      ]
+    },
+    "manager_v0": {
+      "delta_vs_theory": 0.5347324972667675,
+      "conditional_cluster95": [
+        0.48983811672204536,
+        0.5804885251060878
+      ]
+    },
+    "manager_adapter": {
+      "delta_vs_theory": 0.09657904908853132,
+      "conditional_cluster95": [
+        0.08801140401890023,
+        0.10543067911019681
+      ]
+    },
+    "theory_selected": {
+      "delta_vs_theory": 0.0,
+      "conditional_cluster95": [
+        0.0,
+        0.0
+      ]
+    },
+    "intercept_residual": {
+      "delta_vs_theory": -1.25406365240055e-05,
+      "conditional_cluster95": [
+        -1.3268274377833956e-05,
+        -1.1800832994782185e-05
+      ]
+    },
+    "neural_residual_full": {
+      "delta_vs_theory": -0.09542586355140015,
+      "conditional_cluster95": [
+        -0.10318434990605677,
+        -0.08753765740800344
+      ]
+    },
+    "neural_residual_selected": {
+      "delta_vs_theory": -5.550727988357096e-09,
+      "conditional_cluster95": [
+        -7.78175026916461e-09,
+        -3.1928019561533467e-09
+      ]
+    }
+  },
+  "test_groups": 24,
+  "test_people": 2102,
+  "test_responses": 16816,
+  "curves": [
+    {
+      "lotteries": [
+        9.0,
+        9.0,
+        1.0,
+        27.0,
+        0.0,
+        0.3
+      ],
+      "n": 696,
+      "observed": 0.16091954022988506,
+      "predictions": {
+        "uniform": 0.5,
+        "population": 0.38491048593350385,
+        "ev": 0.311465100077092,
+        "cpt": 0.3869090939241474,
+        "beast_lapse": 0.26382,
+        "manager_v0": 0.08509904891252518,
+        "manager_adapter": 0.750480592250824,
+        "theory_selected": 0.311465100077092,
+        "intercept_residual": 0.31145199856922134,
+        "neural_residual_full": 0.19082073867321014,
+        "neural_residual_selected": 0.3114651143550873
+      }
+    },
+    {
+      "lotteries": [
+        9.0,
+        9.0,
+        1.0,
+        32.0,
+        0.0,
+        0.3
+      ],
+      "n": 737,
+      "observed": 0.25508819538670285,
+      "predictions": {
+        "uniform": 0.5,
+        "population": 0.38491048593350385,
+        "ev": 0.425776977265691,
+        "cpt": 0.39891023911677786,
+        "beast_lapse": 0.36182,
+        "manager_v0": 0.06754668802022934,
+        "manager_adapter": 0.7027077674865723,
+        "theory_selected": 0.425776977265691,
+        "intercept_residual": 0.4257620406660128,
+        "neural_residual_full": 0.27878236770629883,
+        "neural_residual_selected": 0.42577695846557617
+      }
+    },
+    {
+      "lotteries": [
+        9.0,
+        9.0,
+        1.0,
+        37.0,
+        0.0,
+        0.3
+      ],
+      "n": 694,
+      "observed": 0.3025936599423631,
+      "predictions": {
+        "uniform": 0.5,
+        "population": 0.38491048593350385,
+        "ev": 0.5153734344427039,
+        "cpt": 0.4079159171841882,
+        "beast_lapse": 0.3971,
+        "manager_v0": 0.06008664891123772,
+        "manager_adapter": 0.6763903498649597,
+        "theory_selected": 0.5153734344427039,
+        "intercept_residual": 0.5153581756353934,
+        "neural_residual_full": 0.3566591143608093,
+        "neural_residual_selected": 0.5153734683990479
+      }
+    },
+    {
+      "lotteries": [
+        9.0,
+        9.0,
+        1.0,
+        42.0,
+        0.0,
+        0.3
+      ],
+      "n": 724,
+      "observed": 0.3743093922651934,
+      "predictions": {
+        "uniform": 0.5,
+        "population": 0.38491048593350385,
+        "ev": 0.5832836058034647,
+        "cpt": 0.41493366903753603,
+        "beast_lapse": 0.42944,
+        "manager_v0": 0.06008664891123772,
+        "manager_adapter": 0.6772744059562683,
+        "theory_selected": 0.5832836058034647,
+        "intercept_residual": 0.5832687562463335,
+        "neural_residual_full": 0.4218606948852539,
+        "neural_residual_selected": 0.5832836031913757
+      }
+    },
+    {
+      "lotteries": [
+        9.0,
+        9.0,
+        1.0,
+        47.0,
+        0.0,
+        0.3
+      ],
+      "n": 682,
+      "observed": 0.41348973607038125,
+      "predictions": {
+        "uniform": 0.5,
+        "population": 0.38491048593350385,
+        "ev": 0.6347301977266769,
+        "cpt": 0.42056337546624156,
+        "beast_lapse": 0.45688,
+        "manager_v0": 0.06754668802022934,
+        "manager_adapter": 0.7012993097305298,
+        "theory_selected": 0.6347301977266769,
+        "intercept_residual": 0.6347160333508904,
+        "neural_residual_full": 0.4753091633319855,
+        "neural_residual_selected": 0.6347301602363586
+      }
+    },
+    {
+      "lotteries": [
+        9.0,
+        9.0,
+        1.0,
+        52.0,
+        0.0,
+        0.3
+      ],
+      "n": 671,
+      "observed": 0.488822652757079,
+      "predictions": {
+        "uniform": 0.5,
+        "population": 0.38491048593350385,
+        "ev": 0.6742046911583962,
+        "cpt": 0.4251846815405333,
+        "beast_lapse": 0.49313999999999997,
+        "manager_v0": 0.06754668802022934,
+        "manager_adapter": 0.7028568387031555,
+        "theory_selected": 0.6742046911583962,
+        "intercept_residual": 0.6741912717875757,
+        "neural_residual_full": 0.5189551711082458,
+        "neural_residual_selected": 0.6742047071456909
+      }
+    },
+    {
+      "lotteries": [
+        15.0,
+        15.0,
+        1.0,
+        28.0,
+        0.0,
+        0.5
+      ],
+      "n": 704,
+      "observed": 0.14630681818181818,
+      "predictions": {
+        "uniform": 0.5,
+        "population": 0.38491048593350385,
+        "ev": 0.3066411233476988,
+        "cpt": 0.365715691643931,
+        "beast_lapse": 0.30694,
+        "manager_v0": 0.07585818320512772,
+        "manager_adapter": 0.7237219214439392,
+        "theory_selected": 0.3066411233476988,
+        "intercept_residual": 0.30662813439060305,
+        "neural_residual_full": 0.1873568445444107,
+        "neural_residual_selected": 0.3066411018371582
+      }
+    },
+    {
+      "lotteries": [
+        15.0,
+        15.0,
+        1.0,
+        33.0,
+        0.0,
+        0.5
+      ],
+      "n": 699,
+      "observed": 0.3147353361945637,
+      "predictions": {
+        "uniform": 0.5,
+        "population": 0.38491048593350385,
+        "ev": 0.48857089247361146,
+        "cpt": 0.3830575587996917,
+        "beast_lapse": 0.40984,
+        "manager_v0": 0.07585818320512772,
+        "manager_adapter": 0.7236658334732056,
+        "theory_selected": 0.48857089247361146,
+        "intercept_residual": 0.4885556272326696,
+        "neural_residual_full": 0.33244845271110535,
+        "neural_residual_selected": 0.488570898771286
+      }
+    },
+    {
+      "lotteries": [
+        15.0,
+        15.0,
+        1.0,
+        38.0,
+        0.0,
+        0.5
+      ],
+      "n": 672,
+      "observed": 0.3913690476190476,
+      "predictions": {
+        "uniform": 0.5,
+        "population": 0.38491048593350385,
+        "ev": 0.6275571289095762,
+        "cpt": 0.3962740870862925,
+        "beast_lapse": 0.5039199999999999,
+        "manager_v0": 0.06754668802022934,
+        "manager_adapter": 0.6987684965133667,
+        "theory_selected": 0.6275571289095762,
+        "intercept_residual": 0.6275428495985595,
+        "neural_residual_full": 0.4676312506198883,
+        "neural_residual_selected": 0.6275571584701538
+      }
+    },
+    {
+      "lotteries": [
+        15.0,
+        15.0,
+        1.0,
+        43.0,
+        0.0,
+        0.5
+      ],
+      "n": 720,
+      "observed": 0.5263888888888889,
+      "predictions": {
+        "uniform": 0.5,
+        "population": 0.38491048593350385,
+        "ev": 0.722571966045575,
+        "cpt": 0.40668706255521897,
+        "beast_lapse": 0.5088199999999999,
+        "manager_v0": 0.07585818320512772,
+        "manager_adapter": 0.7249897122383118,
+        "theory_selected": 0.722571966045575,
+        "intercept_residual": 0.7225597190857571,
+        "neural_residual_full": 0.5758715271949768,
+        "neural_residual_selected": 0.7225719690322876
+      }
+    },
+    {
+      "lotteries": [
+        15.0,
+        15.0,
+        1.0,
+        48.0,
+        0.0,
+        0.5
+      ],
+      "n": 688,
+      "observed": 0.5799418604651163,
+      "predictions": {
+        "uniform": 0.5,
+        "population": 0.38491048593350385,
+        "ev": 0.7861763942535592,
+        "cpt": 0.4151088901091746,
+        "beast_lapse": 0.55684,
+        "manager_v0": 0.06754668802022934,
+        "manager_adapter": 0.7015665173530579,
+        "theory_selected": 0.7861763942535592,
+        "intercept_residual": 0.7861661241652796,
+        "neural_residual_full": 0.6571507453918457,
+        "neural_residual_selected": 0.7861763834953308
+      }
+    },
+    {
+      "lotteries": [
+        15.0,
+        15.0,
+        1.0,
+        53.0,
+        0.0,
+        0.5
+      ],
+      "n": 721,
+      "observed": 0.6213592233009708,
+      "predictions": {
+        "uniform": 0.5,
+        "population": 0.38491048593350385,
+        "ev": 0.8294525503260014,
+        "cpt": 0.42206564553481657,
+        "beast_lapse": 0.65484,
+        "manager_v0": 0.06008664891123772,
+        "manager_adapter": 0.6678415536880493,
+        "theory_selected": 0.8294525503260014,
+        "intercept_residual": 0.8294439078844157,
+        "neural_residual_full": 0.7171452641487122,
+        "neural_residual_selected": 0.8294525742530823
+      }
+    },
+    {
+      "lotteries": [
+        24.0,
+        24.0,
+        1.0,
+        29.0,
+        0.0,
+        0.8
+      ],
+      "n": 714,
+      "observed": 0.12605042016806722,
+      "predictions": {
+        "uniform": 0.5,
+        "population": 0.38491048593350385,
+        "ev": 0.3232777879087663,
+        "cpt": 0.34770133331199377,
+        "beast_lapse": 0.34908,
+        "manager_v0": 0.08509904891252518,
+        "manager_adapter": 0.7472893595695496,
+        "theory_selected": 0.3232777879087663,
+        "intercept_residual": 0.32326442279857326,
+        "neural_residual_full": 0.19938279688358307,
+        "neural_residual_selected": 0.3232778012752533
+      }
+    },
+    {
+      "lotteries": [
+        24.0,
+        24.0,
+        1.0,
+        34.0,
+        0.0,
+        0.8
+      ],
+      "n": 673,
+      "observed": 0.32689450222882616,
+      "predictions": {
+        "uniform": 0.5,
+        "population": 0.38491048593350385,
+        "ev": 0.6025257691946179,
+        "cpt": 0.3719628564613367,
+        "beast_lapse": 0.50098,
+        "manager_v0": 0.07585818320512772,
+        "manager_adapter": 0.7240741848945618,
+        "theory_selected": 0.6025257691946179,
+        "intercept_residual": 0.6025111380514836,
+        "neural_residual_full": 0.44141852855682373,
+        "neural_residual_selected": 0.6025257706642151
+      }
+    },
+    {
+      "lotteries": [
+        24.0,
+        24.0,
+        1.0,
+        39.0,
+        0.0,
+        0.8
+      ],
+      "n": 683,
+      "observed": 0.424597364568082,
+      "predictions": {
+        "uniform": 0.5,
+        "population": 0.38491048593350385,
+        "ev": 0.7815394206218192,
+        "cpt": 0.39077498532913696,
+        "beast_lapse": 0.6391600000000001,
+        "manager_v0": 0.08509904891252518,
+        "manager_adapter": 0.7467736005783081,
+        "theory_selected": 0.7815394206218192,
+        "intercept_residual": 0.781528989707574,
+        "neural_residual_full": 0.6509579420089722,
+        "neural_residual_selected": 0.7815394401550293
+      }
+    },
+    {
+      "lotteries": [
+        24.0,
+        24.0,
+        1.0,
+        44.0,
+        0.0,
+        0.8
+      ],
+      "n": 720,
+      "observed": 0.6472222222222223,
+      "predictions": {
+        "uniform": 0.5,
+        "population": 0.38491048593350385,
+        "ev": 0.8741509343388307,
+        "cpt": 0.4057729091610917,
+        "beast_lapse": 0.7136399999999999,
+        "manager_v0": 0.07585818320512772,
+        "manager_adapter": 0.7257614135742188,
+        "theory_selected": 0.8741509343388307,
+        "intercept_residual": 0.8741442132863865,
+        "neural_residual_full": 0.7835986614227295,
+        "neural_residual_selected": 0.8741509914398193
+      }
+    },
+    {
+      "lotteries": [
+        24.0,
+        24.0,
+        1.0,
+        49.0,
+        0.0,
+        0.8
+      ],
+      "n": 677,
+      "observed": 0.6646971935007385,
+      "predictions": {
+        "uniform": 0.5,
+        "population": 0.38491048593350385,
+        "ev": 0.9217430860856828,
+        "cpt": 0.41800591531375775,
+        "beast_lapse": 0.75578,
+        "manager_v0": 0.07585818320512772,
+        "manager_adapter": 0.7227476239204407,
+        "theory_selected": 0.9217430860856828,
+        "intercept_residual": 0.9217386791701007,
+        "neural_residual_full": 0.859948456287384,
+        "neural_residual_selected": 0.9217430949211121
+      }
+    },
+    {
+      "lotteries": [
+        24.0,
+        24.0,
+        1.0,
+        54.0,
+        0.0,
+        0.8
+      ],
+      "n": 737,
+      "observed": 0.7055630936227951,
+      "predictions": {
+        "uniform": 0.5,
+        "population": 0.38491048593350385,
+        "ev": 0.94767675441416,
+        "cpt": 0.4281741824459615,
+        "beast_lapse": 0.8028200000000001,
+        "manager_v0": 0.07585818320512772,
+        "manager_adapter": 0.7238736748695374,
+        "theory_selected": 0.94767675441416,
+        "intercept_residual": 0.9476737250065185,
+        "neural_residual_full": 0.9042326807975769,
+        "neural_residual_selected": 0.9476767182350159
+      }
+    },
+    {
+      "lotteries": [
+        27.0,
+        27.0,
+        1.0,
+        31.0,
+        0.0,
+        0.9
+      ],
+      "n": 728,
+      "observed": 0.28708791208791207,
+      "predictions": {
+        "uniform": 0.5,
+        "population": 0.38491048593350385,
+        "ev": 0.4497843198691547,
+        "cpt": 0.36195137336858363,
+        "beast_lapse": 0.4314,
+        "manager_v0": 0.07585818320512772,
+        "manager_adapter": 0.7237997055053711,
+        "theory_selected": 0.4497843198691547,
+        "intercept_residual": 0.44976920073651716,
+        "neural_residual_full": 0.2988145053386688,
+        "neural_residual_selected": 0.4497843086719513
+      }
+    },
+    {
+      "lotteries": [
+        27.0,
+        27.0,
+        1.0,
+        36.0,
+        0.0,
+        0.9
+      ],
+      "n": 693,
+      "observed": 0.4906204906204906,
+      "predictions": {
+        "uniform": 0.5,
+        "population": 0.38491048593350385,
+        "ev": 0.7203548945888114,
+        "cpt": 0.38630160325103335,
+        "beast_lapse": 0.5832999999999999,
+        "manager_v0": 0.08509904891252518,
+        "manager_adapter": 0.7499820590019226,
+        "theory_selected": 0.7203548945888114,
+        "intercept_residual": 0.7203425876365595,
+        "neural_residual_full": 0.5731745958328247,
+        "neural_residual_selected": 0.7203549146652222
+      }
+    },
+    {
+      "lotteries": [
+        27.0,
+        27.0,
+        1.0,
+        41.0,
+        0.0,
+        0.9
+      ],
+      "n": 685,
+      "observed": 0.6978102189781021,
+      "predictions": {
+        "uniform": 0.5,
+        "population": 0.38491048593350385,
+        "ev": 0.8598500249012954,
+        "cpt": 0.40542721746019783,
+        "beast_lapse": 0.696,
+        "manager_v0": 0.07585818320512772,
+        "manager_adapter": 0.7243552803993225,
+        "theory_selected": 0.8598500249012954,
+        "intercept_residual": 0.8598426625554217,
+        "neural_residual_full": 0.7618116140365601,
+        "neural_residual_selected": 0.8598499894142151
+      }
+    },
+    {
+      "lotteries": [
+        27.0,
+        27.0,
+        1.0,
+        46.0,
+        0.0,
+        0.9
+      ],
+      "n": 693,
+      "observed": 0.7676767676767676,
+      "predictions": {
+        "uniform": 0.5,
+        "population": 0.38491048593350385,
+        "ev": 0.9236644489046121,
+        "cpt": 0.4208277215189745,
+        "beast_lapse": 0.8038000000000001,
+        "manager_v0": 0.08509904891252518,
+        "manager_adapter": 0.7476584315299988,
+        "theory_selected": 0.9236644489046121,
+        "intercept_residual": 0.9236601412264371,
+        "neural_residual_full": 0.8631617426872253,
+        "neural_residual_selected": 0.9236644506454468
+      }
+    },
+    {
+      "lotteries": [
+        27.0,
+        27.0,
+        1.0,
+        51.0,
+        0.0,
+        0.9
+      ],
+      "n": 723,
+      "observed": 0.7883817427385892,
+      "predictions": {
+        "uniform": 0.5,
+        "population": 0.38491048593350385,
+        "ev": 0.9543142088172056,
+        "cpt": 0.43348837100286797,
+        "beast_lapse": 0.84398,
+        "manager_v0": 0.07585818320512772,
+        "manager_adapter": 0.7250456213951111,
+        "theory_selected": 0.9543142088172056,
+        "intercept_residual": 0.954311545177194,
+        "neural_residual_full": 0.9158920645713806,
+        "neural_residual_selected": 0.9543142318725586
+      }
+    },
+    {
+      "lotteries": [
+        27.0,
+        27.0,
+        1.0,
+        56.0,
+        0.0,
+        0.9
+      ],
+      "n": 682,
+      "observed": 0.8064516129032258,
+      "predictions": {
+        "uniform": 0.5,
+        "population": 0.38491048593350385,
+        "ev": 0.9703358208741995,
+        "cpt": 0.444079078946378,
+        "beast_lapse": 0.86554,
+        "manager_v0": 0.08509904891252518,
+        "manager_adapter": 0.7496474981307983,
+        "theory_selected": 0.9703358208741995,
+        "intercept_residual": 0.9703340623116763,
+        "neural_residual_full": 0.9446059465408325,
+        "neural_residual_selected": 0.9703357815742493
+      }
+    }
+  ],
+  "promotion": false,
+  "limits": "frozen v0 only; one external paper, no cross-source person or pretraining proof, no individual history; conditional participant bootstrap; full BEAST-GB not run"
+}
