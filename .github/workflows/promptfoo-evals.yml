@@ -6,6 +6,7 @@ on:
       - "evals/promptfoo/**"
       - "models/manager/**"
       - "skills/**"
+      - ".github/workflows/promptfoo-evals.yml"
   schedule:
     - cron: "0 18 * * *" # Daily 03:00 JST
   workflow_dispatch:
@@ -28,7 +29,18 @@ jobs:
       - name: Run Promptfoo CLI evaluation gate
         working-directory: evals/promptfoo
         run: |
-          npx --yes promptfoo@latest eval -c promptfooconfig.yaml --no-cache --fail-on-error -o results.json
+          npx --yes promptfoo@latest eval -c promptfooconfig.yaml --no-cache --no-write --no-progress-bar -o results.json
+          python3 - << 'EOF'
+          import json, sys
+          data = json.loads(open('results.json', encoding='utf-8').read())
+          stats = data.get('results', {}).get('stats', {})
+          successes = stats.get('successes', 0)
+          failures = stats.get('failures', 0)
+          errors = stats.get('errors', 0)
+          print(f'Promptfoo stats: successes={successes} failures={failures} errors={errors}')
+          if successes <= 0 or failures > 0 or errors > 0:
+              sys.exit(1)
+          EOF
       - name: Upload Promptfoo results artifact
         if: always()
         uses: actions/upload-artifact@v4

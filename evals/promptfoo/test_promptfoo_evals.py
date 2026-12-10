@@ -20,7 +20,8 @@ class Gate1PromptfooConfigValidityTest(unittest.TestCase):
         self.assertTrue(WORKFLOW_PATH.exists())
         wf_text = WORKFLOW_PATH.read_text(encoding='utf-8')
         self.assertIn('promptfoo@latest eval', wf_text)
-        self.assertIn('--fail-on-error', wf_text)
+        self.assertNotIn('--fail-on-error', wf_text)
+        self.assertIn('failures > 0 or errors > 0', wf_text)
 
 
 class Gate2FivePillarGraderTest(unittest.TestCase):
