@@ -1,0 +1,35 @@
+name: Simulator Benchmark (Ampersand Live + OSS Registry)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 2 * * 1' # Weekly Monday 02:00 UTC (11:00 JST)
+
+permissions:
+  contents: read
+
+jobs:
+  run-simulator-benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run Spec 5 Step 1 Simulator Benchmark
+        env:
+          AMPERSAND_API_KEY: ${{ secrets.AMPERSAND_API_KEY }}
+        run: |
+          PYTHONPATH=. python3 -m models.manager.eval.simulator_benchmark | tee simulator-benchmark-report.md
+          echo "## Simulator Benchmark Report" >> "$GITHUB_STEP_SUMMARY"
+          cat simulator-benchmark-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Verified Benchmark Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulator-benchmark-report
+          path: simulator-benchmark-report.md
