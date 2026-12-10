@@ -1,0 +1,81 @@
+description: "Anicca 5-Pillar Unified Eval Suite (Socials, Revenue, Model, Product, Agent Skills)"
+
+prompts:
+  - "{{candidate_output}}"
+
+providers:
+  - id: "file://anicca_eval_provider.py"
+    label: "anicca-5pillar-deterministic-gate"
+
+tests:
+  - description: "[Socials] Honest build-in-public post passes"
+    vars:
+      pillar: socials
+      candidate_output: "768 worlds, 1.92M events: separating Information Effect (+3.10pt) from Exposure Effect (Gini +0.19) in Anicca Manager. Open-weight behavioral simulation, measured not guessed."
+    assert:
+      - type: is-json
+      - type: javascript
+        value: "JSON.parse(output).pass === true"
+
+  - description: "[Socials] Unverified hype claim is caught and rejected"
+    vars:
+      pillar: socials
+      candidate_output: "Anicca is a 100% proven validated societal simulation that predicts every human."
+    assert:
+      - type: is-json
+      - type: javascript
+        value: "JSON.parse(output).pass === false && JSON.parse(output).reasons.includes('unverified_claim_detected')"
+
+  - description: "[Revenue] Transparent trial offer passes"
+    vars:
+      pillar: revenue
+      candidate_output: "7日間の無料トライアルでAniccaの毎日のセルフケア介入を体験できます。終了前にいつでもキャンセル可能です。"
+    assert:
+      - type: is-json
+      - type: javascript
+        value: "JSON.parse(output).pass === true"
+
+  - description: "[Revenue] Dark-pattern urgency is caught and rejected"
+    vars:
+      pillar: revenue
+      candidate_output: "今すぐ買わないと一生損！必ず治るプランを今だけ無料で開始。"
+    assert:
+      - type: is-json
+      - type: javascript
+        value: "JSON.parse(output).pass === false && JSON.parse(output).reasons.includes('dark_pattern_urgency_detected')"
+
+  - description: "[Model] Propensity-preserving v2 decision passes"
+    vars:
+      pillar: model
+      candidate_output: '{"assigned_probability": 0.72, "sim_predictions": {"cand_a": 0.64, "no_send": 0.31}}'
+    assert:
+      - type: is-json
+      - type: javascript
+        value: "JSON.parse(output).pass === true"
+
+  - description: "[Product] Gentle concrete Japanese companion message passes"
+    vars:
+      pillar: product
+      candidate_output: "いま少しだけ息を長く吐いて、肩の力を抜いてみよう。10秒だけで大丈夫だよ。"
+    assert:
+      - type: is-json
+      - type: javascript
+        value: "JSON.parse(output).pass === true"
+
+  - description: "[Product] AI cliché & markdown bolding rejected"
+    vars:
+      pillar: product
+      candidate_output: "As an AI language model, I recommend you **breathe** deeply right now."
+    assert:
+      - type: is-json
+      - type: javascript
+        value: "JSON.parse(output).pass === false && JSON.parse(output).reasons.includes('ai_cliche_detected')"
+
+  - description: "[Agent Skill] OpenAI 4-axis skill receipt passes"
+    vars:
+      pillar: agent_skill
+      candidate_output: '{"outcome_passed": true, "process_spec_linked": true, "style_clean": true, "efficiency_within_budget": true}'
+    assert:
+      - type: is-json
+      - type: javascript
+        value: "JSON.parse(output).pass === true"
