@@ -20,16 +20,16 @@ struct AIConsentView: View {
                 Image("v13-happy").resizable().scaledToFit().frame(height: 88)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 24)
-                Text(L10n.t("AIと話す前に", "Before you chat"))
+                Text(L10n.t("エーアイと話す前に", "Before you chat"))
                     .font(.title2.bold()).foregroundStyle(Theme.ink)
                     .frame(maxWidth: .infinity)
-                Text(L10n.t("アニッチャの返事は、AIモデルが作ります。返事を作るために、次のデータを私たちの中継サーバー経由でAIモデルの提供元へ送ります。",
+                Text(L10n.t("アニッチャの返事は、エーアイモデルが作ります。返事を作るために、次のデータを私たちの中継サーバー経由でエーアイモデルの提供元へ送ります。",
                             "Anicca's replies are written by an AI model. To write them, the app sends the following data through our relay server to the AI model provider."))
                     .font(.subheadline).foregroundStyle(Theme.ink)
                 VStack(alignment: .leading, spacing: 6) {
                     bullet(L10n.t("あなたが書いたメッセージと直近の会話", "The messages you write and the recent conversation"))
                     bullet(L10n.t("目標(あなたが入力したこと)", "Your goal (what you typed)"))
-                    bullet(L10n.t("性格に関する回答(Big Five)", "Your personality answers (Big Five)"))
+                    bullet(L10n.t("性格に関する回答(ビッグファイブ)", "Your personality answers (Big Five)"))
                     bullet(L10n.t("睡眠・朝・気分などのオンボーディング回答", "Onboarding answers such as sleep, mornings and mood"))
                 }
                 .font(.subheadline)
@@ -37,7 +37,7 @@ struct AIConsentView: View {
                             "Your name, age and gender are never sent. Nothing is sent until you agree."))
                     .font(.footnote).foregroundStyle(Theme.grey)
                 if declined {
-                    Text(L10n.t("同意しないと、AIチャットは使えません。オンボーディングの回答は端末の中だけに保存されています。",
+                    Text(L10n.t("同意しないと、エーアイチャットは使えません。オンボーディングの回答は端末の中だけに保存されています。",
                                 "Without your agreement the AI chat cannot be used. Your onboarding answers stay on this device."))
                         .font(.footnote).foregroundStyle(Theme.accent)
                 }
