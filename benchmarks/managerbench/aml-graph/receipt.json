@@ -1,0 +1,59 @@
+{
+  "status": "PARTIAL",
+  "source": "https://github.com/IBM/AMLSim",
+  "source_commit": "7338a4bcb1af9bcfea2201ad7daccfe2a4d569ca",
+  "source_license": "Apache-2.0 repository; bundled synthetic sample, no raw data redistribution; separate data rights not independently established",
+  "archive_sha256": "f187bc5784223cdee137ac603164f7183fd58f114090f39e2a12543b6bf48319",
+  "nodes_sha256": "c43ac5dccc8bd18f2a67f13d7aaa2291664291410b911c00f8577a071d2a2113",
+  "transactions_sha256": "5f650f8b4ce7cc328f1334c65e719496920c422191adbf9fe67f8ae7cfa99fd5",
+  "code_sha256": "87a83983ae19ba89c87a4cae75f5ca68c0a0763afb7e3039bdb6b38b16662def",
+  "stdout_sha256": "369e485fbd6d625024f99ff345af264975badc7729c86ce4eaa8a340769b9112",
+  "execution": "Mac mini Python 3.9.6 normal and -O byte-identical exit 0",
+  "native_simulator": {
+    "status": "BLOCKED",
+    "error": "Unable to locate a Java Runtime",
+    "jars": "README only, required dependencies not installed"
+  },
+  "metrics": {
+    "nodes": 20000,
+    "edges": 120558,
+    "positive_nodes": 1804,
+    "train_n": 16000,
+    "test_n": 4000,
+    "train_positive": 1451,
+    "test_positive": 353,
+    "test_prevalence": 0.08825,
+    "prefix_edge_count": 60213,
+    "time_steps": 149,
+    "brier": {
+      "prior": 0.08046787890625,
+      "graph": 0.07740243519460852
+    },
+    "brier_diff_iid_ci95": [
+      -0.004128805455158608,
+      -0.0019993657009941914
+    ],
+    "capacity": {
+      "prior": {
+        "expected_tp": 8.825,
+        "precision": 0.08825,
+        "recall": 0.025
+      },
+      "graph": {
+        "expected_tp": 30.95275590551181,
+        "precision": 0.3095275590551181,
+        "recall": 0.08768486092212978
+      }
+    },
+    "bootstrap_draws": 2000,
+    "seed": 99
+  },
+  "limitations": [
+    "synthetic static node labels, not adjudicated real crime",
+    "held nodes share one graph; historical edge prefix is not true temporal label/institution holdout",
+    "IID node bootstrap descriptive only; network dependence",
+    "tie-averaged expected top-100 metrics, no actual investigation",
+    "no production thresholds, identities, client data, costs, native GNN or Manager inference, deployment or revenue",
+    "Elliptic original terms unresolved; no mirror used"
+  ]
+}
