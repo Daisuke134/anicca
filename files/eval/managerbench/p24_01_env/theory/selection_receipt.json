@@ -1,0 +1,42 @@
+{
+  "dev_source_sha256": "0573ec721003821fd2407385164846804e7d6d592fe0094c3e1995a52e1938c7",
+  "dev_train_groups": 58,
+  "dev_validation_groups": 8,
+  "dev_train_responses": 3908,
+  "dev_validation_responses": 684,
+  "external_archive_sha256": "3a8d51b268ff9225808e02e8b106dda3775cf87e60ec755a35abac695123e146",
+  "cpt_source_sha256": "2ab7bc8beef3b94dc5c6bf5173c6b63e8aba3627aebf7e9c3f8f44e882c261d9",
+  "beast_archive_sha256": "f1757446c0f5ffeac1688fef4b6fcfa7f600b24fe9b0fcd7a2fe3cd6fef69b14",
+  "external_file_count": 287,
+  "excluded_duplicate_trial_files": 1,
+  "excluded_duplicate_file_rows": 120,
+  "external_raw_trials": 17280,
+  "missing_responses": 158,
+  "external_participant_ids": 286,
+  "external_participants_with_valid_choices": 286,
+  "external_scored_trials": 17002,
+  "external_probability_groups": 11,
+  "external_probability_distribution_contexts": 20,
+  "group_counts": {
+    "0.1": 851,
+    "1.0": 854,
+    "0.0": 1418,
+    "0.9": 1134,
+    "0.8": 1421,
+    "0.2": 847,
+    "0.3": 846,
+    "0.7": 3405,
+    "0.6": 1706,
+    "0.5": 3398,
+    "0.4": 1122
+  },
+  "files_sha256": {
+    "dev_train_labels.jsonl": "011ec965fac5d092b407139a27188341585cc1d75c0a5a1364210314aa2ba44e",
+    "dev_train_inputs.jsonl": "b975d0bd7857253f397e7c20fecead88ab38d0b0307e25f88f93ae1aca730ecb",
+    "external_inputs.jsonl": "a9319cccccd34b3d13189865c3079ac3ebe7df68bf91a00922e5e598f4178064",
+    "external_labels.jsonl": "826d69f076bab803b4229a928304d1c05ba0238269f6c16c32fb090fd02856b8",
+    "dev_validation_inputs.jsonl": "925ff5b4c8a5c6623073108428a6d6aaf1a75c606fe5284955603734936483b2",
+    "dev_validation_labels.jsonl": "0acc635f6e235ffe0668290316ed16842e26793ab6482d9312f2ec2ed96267c2"
+  },
+  "limits": "Different source study; no cross-source physical identity linkage. All test labels local, metadata only inspected prior to protocol."
+}

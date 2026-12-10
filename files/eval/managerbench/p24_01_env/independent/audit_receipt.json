@@ -1,0 +1,58 @@
+{
+  "groups_independently_reconstructed": 66,
+  "responses_independently_reconstructed": 4592,
+  "participant_intersections": [
+    0,
+    0,
+    0
+  ],
+  "gamble_family_intersections": [
+    0,
+    0,
+    0
+  ],
+  "experiment_intersections": [
+    0,
+    0,
+    0
+  ],
+  "population_prior_recomputed": 0.39657631954350925,
+  "retrieval_probability_values_checked": 792,
+  "source_name_checks": {
+    "psych_card": {
+      "sha256": "eca55b69e152bcf5e955df84b38c2ec1421b0a0620743644f758d5f84dd687a0",
+      "nasioulas_name_count": 0,
+      "zenodo_record_count": 0
+    },
+    "behavior_card": {
+      "sha256": "34023592868a16fd095a8eac28cac09f22d03a17623fa28cb174181359b6f51e",
+      "nasioulas_name_count": 0,
+      "zenodo_record_count": 0
+    },
+    "simbench_license": {
+      "sha256": "0572dcb48ff73c3cf628d92d1cea3c0a3d4ead2f8a1437848386ca5eeaa47243",
+      "nasioulas_name_count": 0,
+      "zenodo_record_count": 0
+    },
+    "psych_repo": {
+      "sha256": "f03c1dbbab4142c90a1afa140978edd79eee100c913fb773f97a6de8f3641ce4",
+      "nasioulas_name_count": 0,
+      "zenodo_record_count": 0
+    }
+  },
+  "source_metadata": {
+    "psych_info": {
+      "revision": "611565c66395e2787cd7e3305149bb75dc138024",
+      "license": "apache-2.0"
+    },
+    "behavior_info": {
+      "revision": "ec382c701589da2f24bf697dd1b3bb9f7bd62a35",
+      "license": "cc-by-nc-nd-4.0"
+    },
+    "simbench_info": {
+      "revision": "ec384dceff886e8c129eb610066ba62791aed3ea",
+      "license": null
+    }
+  },
+  "limits": "source name search is not full corpus or semantic audit. Repo code search plus v0 data card known Hillstrom; prior adapter known Twin/Mega. Full historical v4 and base pretraining provenance unknown. No cross-source physical person linking."
+}

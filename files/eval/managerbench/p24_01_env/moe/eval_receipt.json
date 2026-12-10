@@ -1,0 +1,387 @@
+{
+  "selection_sha256": "dcc45d69e7c9b1108d6431387460980a85c68b1b416b2d98b2f74824268a9f67",
+  "beast_sha256": "83e300e2d66fd85b5de3fea07b72aee6acd88c25f1a43ca77dfb4d4dfc042d85",
+  "validation_config_sha256": "d3bfcecbdc9ee11143877a9a6f05e6c6c6a367d3c48d47037cf660a0f368f12d",
+  "router_weights_sha256": "8c9c1b0d49cbb004824c73b5c79226b29db5bc1ce88b8ff381e025d825e89dab",
+  "base_sha256": "0bc1a2da6ee0f1009ea120cb4f0fc7e415b210dbe00e15dd01355b15f8c1d8c4",
+  "prior_heads_sha256": "f9b3f36f2ab7cb798eb28a25953a833ab5f8967c9b101e2d5479963417be610d",
+  "native_forward_rows": 124,
+  "config": {
+    "expert_keys": [
+      "population",
+      "ev",
+      "cpt",
+      "beast_lapse",
+      "ev_residual",
+      "cpt_residual",
+      "beast_residual"
+    ],
+    "selected": "static_stack",
+    "best_theory_validation": "beast_lapse",
+    "validation_study_balanced_ce": {
+      "population": 0.6812151755069495,
+      "ev": 0.6253653090375476,
+      "cpt": 0.6484333066677541,
+      "beast_lapse": 0.6222060700012475,
+      "ev_residual": 0.6738194764592087,
+      "cpt_residual": 0.6807368369467893,
+      "beast_residual": 0.6667745058293626,
+      "uniform": 0.6931471805599453,
+      "equal_mix": 0.6127168563496953,
+      "static_stack": 0.5921446184150685,
+      "context_router": 0.5978690091556127
+    },
+    "train_population": 0.41443687701973686,
+    "train_loss": {
+      "static": [
+        0.6283424996267937,
+        0.6070910012607181
+      ],
+      "context": [
+        0.6283424996267937,
+        0.6020012275665199
+      ]
+    },
+    "steps_per_router": 200,
+    "parameter_count": {
+      "static": 7,
+      "context": 70
+    }
+  },
+  "test_scores": {
+    "population": {
+      "macro_ce": 0.7360371149960128,
+      "micro_nll": 0.7360371149960127,
+      "macro_tv": 0.34529122732882483,
+      "accuracy": 0.4189095928226363
+    },
+    "ev": {
+      "macro_ce": 0.42978901844501793,
+      "micro_nll": 0.429789018445018,
+      "macro_tv": 0.055346762577532384,
+      "accuracy": 0.8143547273982056
+    },
+    "cpt": {
+      "macro_ce": 0.6779749524822923,
+      "micro_nll": 0.6779749524822922,
+      "macro_tv": 0.30923685009676716,
+      "accuracy": 0.567287784679089
+    },
+    "beast_lapse": {
+      "macro_ce": 0.44157014723365,
+      "micro_nll": 0.44157014723365007,
+      "macro_tv": 0.04309621118012419,
+      "accuracy": 0.8167701863354037
+    },
+    "ev_residual": {
+      "macro_ce": 0.4706924786542395,
+      "micro_nll": 0.47069247865423963,
+      "macro_tv": 0.10999182172110272,
+      "accuracy": 0.8143547273982056
+    },
+    "cpt_residual": {
+      "macro_ce": 0.740775148979869,
+      "micro_nll": 0.7407751489798687,
+      "macro_tv": 0.3345181462460349,
+      "accuracy": 0.4189095928226363
+    },
+    "beast_residual": {
+      "macro_ce": 0.47021818675934907,
+      "micro_nll": 0.47021818675934896,
+      "macro_tv": 0.0947053975607845,
+      "accuracy": 0.8143547273982056
+    },
+    "uniform": {
+      "macro_ce": 0.6931471805599453,
+      "micro_nll": 0.6931471805599453,
+      "macro_tv": 0.31677018633540377,
+      "accuracy": 0.4189095928226363
+    },
+    "equal_mix": {
+      "macro_ce": 0.4907114412844808,
+      "micro_nll": 0.4907114412844808,
+      "macro_tv": 0.14830289014710712,
+      "accuracy": 0.8143547273982056
+    },
+    "static_stack": {
+      "macro_ce": 0.4215862729039119,
+      "micro_nll": 0.4215862729039119,
+      "macro_tv": 0.04434855129043516,
+      "accuracy": 0.8143547273982056
+    },
+    "context_router": {
+      "macro_ce": 0.4286869418817744,
+      "micro_nll": 0.4286869418817743,
+      "macro_tv": 0.06508602721679664,
+      "accuracy": 0.8143547273982056
+    },
+    "selected_router": {
+      "macro_ce": 0.4215862729039119,
+      "micro_nll": 0.4215862729039119,
+      "macro_tv": 0.04434855129043516,
+      "accuracy": 0.8143547273982056
+    }
+  },
+  "best_external_theory": "ev",
+  "contrasts": {
+    "population": {
+      "delta_vs_best_external_theory": 0.30624809655099483,
+      "conditional_row_cluster95": [
+        0.278090580863312,
+        0.3337828479738793
+      ]
+    },
+    "ev": {
+      "delta_vs_best_external_theory": 0.0,
+      "conditional_row_cluster95": [
+        0.0,
+        0.0
+      ]
+    },
+    "cpt": {
+      "delta_vs_best_external_theory": 0.2481859340372744,
+      "conditional_row_cluster95": [
+        0.22200139225183788,
+        0.2739178943062107
+      ]
+    },
+    "beast_lapse": {
+      "delta_vs_best_external_theory": 0.011781128788632078,
+      "conditional_row_cluster95": [
+        0.007030992852532998,
+        0.016640151395556118
+      ]
+    },
+    "ev_residual": {
+      "delta_vs_best_external_theory": 0.04090346020922159,
+      "conditional_row_cluster95": [
+        0.034068342358442444,
+        0.047294861661621515
+      ]
+    },
+    "cpt_residual": {
+      "delta_vs_best_external_theory": 0.310986130534851,
+      "conditional_row_cluster95": [
+        0.2837213985267583,
+        0.33707107214942994
+      ]
+    },
+    "beast_residual": {
+      "delta_vs_best_external_theory": 0.04042916831433113,
+      "conditional_row_cluster95": [
+        0.03399877983844321,
+        0.046936853310571215
+      ]
+    },
+    "uniform": {
+      "delta_vs_best_external_theory": 0.26335816211492735,
+      "conditional_row_cluster95": [
+        0.23560067613785182,
+        0.2909810590179197
+      ]
+    },
+    "equal_mix": {
+      "delta_vs_best_external_theory": 0.060922422839462864,
+      "conditional_row_cluster95": [
+        0.04368640987851638,
+        0.07760366165140536
+      ]
+    },
+    "static_stack": {
+      "delta_vs_best_external_theory": -0.00820274554110606,
+      "conditional_row_cluster95": [
+        -0.01741743774400427,
+        0.0008767668869052041
+      ]
+    },
+    "context_router": {
+      "delta_vs_best_external_theory": -0.0011020765632435148,
+      "conditional_row_cluster95": [
+        -0.010616727561225473,
+        0.0076244706325973
+      ]
+    },
+    "selected_router": {
+      "delta_vs_best_external_theory": -0.00820274554110606,
+      "conditional_row_cluster95": [
+        -0.01741743774400427,
+        0.0008767668869052041
+      ]
+    }
+  },
+  "context_mean_weights": {
+    "population": 0.0644979583992224,
+    "ev": 0.40102273015470624,
+    "cpt": 0.0689932886555955,
+    "beast_lapse": 0.3869437904315487,
+    "ev_residual": 0.024387001664034916,
+    "cpt_residual": 0.02718535204020253,
+    "beast_residual": 0.0269698786546896
+  },
+  "curves": [
+    {
+      "p": 0.0,
+      "observed": 0.08488612836438923,
+      "predictions": {
+        "population": 0.41443687701973686,
+        "ev": 0.03477499791613228,
+        "cpt": 0.33156905007147425,
+        "beast_lapse": 0.01,
+        "ev_residual": 0.024803867144829517,
+        "cpt_residual": 0.2749592760126584,
+        "beast_residual": 0.005281117452928735,
+        "uniform": 0.5,
+        "equal_mix": 0.15654645508825143,
+        "static_stack": 0.06728297125377403,
+        "context_router": 0.14697629325302689,
+        "selected_router": 0.06728297125377403
+      },
+      "context_weights": {
+        "population": 0.02230699796836062,
+        "ev": 0.3124077742206558,
+        "cpt": 0.2952196691375268,
+        "beast_lapse": 0.15875850644723744,
+        "ev_residual": 0.04861771286444926,
+        "cpt_residual": 0.09392340853260402,
+        "beast_residual": 0.06876593082916618
+      }
+    },
+    {
+      "p": 0.2,
+      "observed": 0.2080745341614907,
+      "predictions": {
+        "population": 0.41443687701973686,
+        "ev": 0.14120078693778165,
+        "cpt": 0.375314578443751,
+        "beast_lapse": 0.23246,
+        "ev_residual": 0.07894563494709021,
+        "cpt_residual": 0.30341651229979355,
+        "beast_residual": 0.1373264946593643,
+        "uniform": 0.5,
+        "equal_mix": 0.2404429834725025,
+        "static_stack": 0.2368162582763596,
+        "context_router": 0.17747822827944687,
+        "selected_router": 0.2368162582763596
+      },
+      "context_weights": {
+        "population": 0.03092017018522236,
+        "ev": 0.7414869393335515,
+        "cpt": 0.07313088347873062,
+        "beast_lapse": 0.0764482822803538,
+        "ev_residual": 0.022593893770060217,
+        "cpt_residual": 0.03222755610014858,
+        "beast_residual": 0.023192274851933002
+      }
+    },
+    {
+      "p": 0.4,
+      "observed": 0.5072463768115942,
+      "predictions": {
+        "population": 0.41443687701973686,
+        "ev": 0.42867921856895674,
+        "cpt": 0.394317967459736,
+        "beast_lapse": 0.52156,
+        "ev_residual": 0.2811732574394767,
+        "cpt_residual": 0.33218558565572587,
+        "beast_residual": 0.3642629370352065,
+        "uniform": 0.5,
+        "equal_mix": 0.39094512045411983,
+        "static_stack": 0.48594733878646046,
+        "context_router": 0.4293251415911633,
+        "selected_router": 0.48594733878646046
+      },
+      "context_weights": {
+        "population": 0.013590025038332662,
+        "ev": 0.9315446432679121,
+        "cpt": 0.009568744310537503,
+        "beast_lapse": 0.02995837232956551,
+        "ev_residual": 0.005387620183659925,
+        "cpt_residual": 0.005567784876467164,
+        "beast_residual": 0.004382809993524855
+      }
+    },
+    {
+      "p": 0.6,
+      "observed": 0.8354037267080745,
+      "predictions": {
+        "population": 0.41443687701973686,
+        "ev": 0.7739705221123684,
+        "cpt": 0.4126791596655234,
+        "beast_lapse": 0.76068,
+        "ev_residual": 0.6409433736606649,
+        "cpt_residual": 0.34940151147343335,
+        "beast_residual": 0.6255583431709699,
+        "uniform": 0.5,
+        "equal_mix": 0.5682385410146711,
+        "static_stack": 0.7139578902259486,
+        "context_router": 0.6970311452284408,
+        "selected_router": 0.7139578902259486
+      },
+      "context_weights": {
+        "population": 0.12805644842346406,
+        "ev": 0.39243826532248316,
+        "cpt": 0.02505355983109996,
+        "beast_lapse": 0.37380387594821873,
+        "ev_residual": 0.03247140450565845,
+        "cpt_residual": 0.019588659311223843,
+        "beast_residual": 0.028587786657851742
+      }
+    },
+    {
+      "p": 0.8,
+      "observed": 0.9057971014492754,
+      "predictions": {
+        "population": 0.41443687701973686,
+        "ev": 0.9398556431038554,
+        "cpt": 0.43665717849818375,
+        "beast_lapse": 0.9311999999999999,
+        "ev_residual": 0.8906668988358734,
+        "cpt_residual": 0.348729584180934,
+        "beast_residual": 0.8767565539876238,
+        "uniform": 0.5,
+        "equal_mix": 0.6911861050894581,
+        "static_stack": 0.8615998504751629,
+        "context_router": 0.8418263433567834,
+        "selected_router": 0.8615998504751629
+      },
+      "context_weights": {
+        "population": 0.14845949107981285,
+        "ev": 0.022101409209078337,
+        "cpt": 0.009326602860750148,
+        "beast_lapse": 0.7555621830967855,
+        "ev_residual": 0.027694541346372312,
+        "cpt_residual": 0.00966818591418176,
+        "beast_residual": 0.02718758649301904
+      }
+    },
+    {
+      "p": 1.0,
+      "observed": 0.9451345755693582,
+      "predictions": {
+        "population": 0.41443687701973686,
+        "ev": 0.986171368869663,
+        "cpt": 0.5084293403236014,
+        "beast_lapse": 0.99,
+        "ev_residual": 0.9802106704290852,
+        "cpt_residual": 0.441571347538572,
+        "beast_residual": 0.9811445397453343,
+        "uniform": 0.5,
+        "equal_mix": 0.7574234491322847,
+        "static_stack": 0.9123302745336036,
+        "context_router": 0.9626996933069,
+        "selected_router": 0.9123302745336036
+      },
+      "context_weights": {
+        "population": 0.04365461770014185,
+        "ev": 0.006157349574556776,
+        "cpt": 0.001660272314928018,
+        "beast_lapse": 0.9271315224871313,
+        "ev_residual": 0.009556837314009341,
+        "cpt_residual": 0.002136517506589828,
+        "beast_residual": 0.009702883102642789
+      }
+    }
+  ],
+  "promotion": false,
+  "limits": "one new paper six conditions, row bootstrap not school/study generalization; CPC18 aggregates no raw counts; earlier expert fits not cross-fitted; old base provenance unknown; no full BEAST-GB or BEAST-Net"
+}

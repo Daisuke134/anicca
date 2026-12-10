@@ -1,0 +1,62 @@
+{
+  "source_revision": "cdcf9465217d2b80aea03bb67c44d941eec6344a",
+  "prior_pilot_sha256": "3a9e294e6389c35553dfe33134e0e9954f09cb8576ba1621f8dfdcd0a63c0adc",
+  "source_files_sha256": {
+    "train": "cad254db38766aa4bb503d98b37fff966d123795a038ce107f4dea3d027350d5",
+    "validation": "d78416c6a920ac21fee2dc0439014ecfa8f956643f404d91996fddf36923e791",
+    "test": "bb8c64f4e2cb73192de420edafc21d5fbb2173605291d397c8272a8ba410cc06"
+  },
+  "held_question_family_counts": {
+    "validation": 3,
+    "test": 3
+  },
+  "held_family_digest": "b4b7426927bf23188f425972199fda5922ffc0bc9c2c42f996100731bf7affde",
+  "excluded_prior_pilot_families": 34,
+  "train_mega_rows_before": 30312,
+  "train_mega_rows_after": 27872,
+  "train_held_family_or_text_overlap": 0,
+  "splits": {
+    "validation": {
+      "known": {
+        "n": 12,
+        "distinct_people": 12,
+        "question_families": 10,
+        "matched_personal_history": 12,
+        "mean_personal_support": 203.16666666666666
+      },
+      "held": {
+        "n": 12,
+        "distinct_people": 12,
+        "question_families": 3,
+        "matched_personal_history": 0,
+        "mean_personal_support": 0.0
+      }
+    },
+    "test": {
+      "known": {
+        "n": 12,
+        "distinct_people": 12,
+        "question_families": 9,
+        "matched_personal_history": 12,
+        "mean_personal_support": 198.33333333333334
+      },
+      "held": {
+        "n": 12,
+        "distinct_people": 12,
+        "question_families": 3,
+        "matched_personal_history": 0,
+        "mean_personal_support": 0.0
+      }
+    }
+  },
+  "validation_selection_sha256": "d1abb2446067016a3990483be5223cfebafdd53f5cd2836294cae8a8de9be37e",
+  "test_selection_sha256": "99866ffce3ee69a5e3892b0d3d15b1c44679cca6ea10d7f4c080f7077f7272c3",
+  "prior_pilot_case_overlap": 0,
+  "participant_overlap": 0,
+  "files_sha256": {
+    "test_inputs.jsonl": "35f910d4be48bd8a9ed2b4ad1ddc6c2c6e867d8d5cb6b10e279d7375d59ff43c",
+    "test_labels.jsonl": "6dda8ab1ccd462159ed251d37bab7a0f1e6692733507beaf1a44d03b3bcedd50",
+    "validation_inputs.jsonl": "fec56757582f1256d932ecdbb94d30f32cd5901b223d31bb140d593b502ebaa5",
+    "validation_labels.jsonl": "1461b08dc71ec62410ef6d43313b9de255500075255101a011d18f58f02eb18e"
+  }
+}

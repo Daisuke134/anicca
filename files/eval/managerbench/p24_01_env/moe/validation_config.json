@@ -1,0 +1,42 @@
+{
+  "expert_keys": [
+    "population",
+    "ev",
+    "cpt",
+    "beast_lapse",
+    "ev_residual",
+    "cpt_residual",
+    "beast_residual"
+  ],
+  "selected": "static_stack",
+  "best_theory_validation": "beast_lapse",
+  "validation_study_balanced_ce": {
+    "population": 0.6812151755069495,
+    "ev": 0.6253653090375476,
+    "cpt": 0.6484333066677541,
+    "beast_lapse": 0.6222060700012475,
+    "ev_residual": 0.6738194764592087,
+    "cpt_residual": 0.6807368369467893,
+    "beast_residual": 0.6667745058293626,
+    "uniform": 0.6931471805599453,
+    "equal_mix": 0.6127168563496953,
+    "static_stack": 0.5921446184150685,
+    "context_router": 0.5978690091556127
+  },
+  "train_population": 0.41443687701973686,
+  "train_loss": {
+    "static": [
+      0.6283424996267937,
+      0.6070910012607181
+    ],
+    "context": [
+      0.6283424996267937,
+      0.6020012275665199
+    ]
+  },
+  "steps_per_router": 200,
+  "parameter_count": {
+    "static": 7,
+    "context": 70
+  }
+}

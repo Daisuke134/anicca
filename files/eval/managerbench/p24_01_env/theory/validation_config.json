@@ -1,0 +1,7 @@
+{
+  "theory_expert": "ev",
+  "temperature": 8,
+  "alpha": 0,
+  "dev_validation_expert_ce": 0.6606306145776781,
+  "dev_validation_mixture_ce": 0.6606306145776781
+}

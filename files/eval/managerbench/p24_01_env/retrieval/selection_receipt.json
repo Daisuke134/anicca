@@ -1,0 +1,88 @@
+{
+  "source_revision": "cdcf9465217d2b80aea03bb67c44d941eec6344a",
+  "source_hashes": {
+    "train": "cad254db38766aa4bb503d98b37fff966d123795a038ce107f4dea3d027350d5",
+    "validation": "d78416c6a920ac21fee2dc0439014ecfa8f956643f404d91996fddf36923e791",
+    "test": "bb8c64f4e2cb73192de420edafc21d5fbb2173605291d397c8272a8ba410cc06"
+  },
+  "history_pilot_sha": "3a9e294e6389c35553dfe33134e0e9954f09cb8576ba1621f8dfdcd0a63c0adc",
+  "historical_prior_selection_sha": "c2556f3303a09209b4346004bceccdd9ac265d980ead3f510dbf69b79cca0627",
+  "historical_individual_people_excluded": 120,
+  "historical_target_families_excluded": 86,
+  "invalid_option_rows": {},
+  "eligibility": {
+    "validation": {
+      "eligible_families": 2,
+      "excluded": {
+        "historical_family_or_text": 3525,
+        "historical_person_or_case": 63
+      }
+    },
+    "test": {
+      "eligible_families": 2,
+      "excluded": {
+        "historical_family_or_text": 3518,
+        "historical_person_or_case": 70
+      }
+    }
+  },
+  "selection": {
+    "validation": {
+      "n": 4,
+      "families": 1,
+      "distinct_people": 4,
+      "hash": "11377b05417c2085db93f32ebe7606183a211d74557d9f2aa95cb620112e606a"
+    },
+    "test": {
+      "n": 4,
+      "families": 1,
+      "distinct_people": 4,
+      "hash": "1e9bd09b6889ae74d955bc39869457cdefb4eec145426f8507bc3b0073900144"
+    }
+  },
+  "held_family_digest": "b11b5cfe5989a68ebe00cbcdd4c45d0771a3036f64a2172ec7548122a35b1e95",
+  "train_rows": 114300,
+  "excluded_held_train_rows": 1604,
+  "index_groups": 874,
+  "index_groups_by_source": {
+    "wave4": 717,
+    "mega": 157
+  },
+  "train_people": 1646,
+  "participant_intersections": [
+    0,
+    0,
+    0
+  ],
+  "prior_individual_id_overlap": 0,
+  "known_prior_individual_person_overlap": 0,
+  "prior_aggregate_contribution_overlap": 0,
+  "held_train_family_text_overlap": 0,
+  "held_val_test_family_overlap": 0,
+  "held_val_test_text_overlap": 0,
+  "coverage": {
+    "validation": {
+      "covered": 4,
+      "n": 4,
+      "mean_top_similarity": 0.9708011675541226,
+      "top10_neighbor_source_counts": {
+        "mega": 40
+      }
+    },
+    "test": {
+      "covered": 4,
+      "n": 4,
+      "mean_top_similarity": 0.32742496807927446,
+      "top10_neighbor_source_counts": {
+        "mega": 16
+      }
+    }
+  },
+  "files_sha256": {
+    "test_inputs.jsonl": "648c9dc9faf1db924ab9c426023820744b534f96f801bce1600b83b0fb84eb14",
+    "test_labels.jsonl": "e17547cc2fc54882bf5afe6459b4523309b5f367bff75a10f8ae5c9810c629a9",
+    "validation_inputs.jsonl": "5ba6761e02f1c3001e7b7f0aa9073f3c23ae94f6012f3b2aa736f83866809670",
+    "validation_labels.jsonl": "c0e25620c1148b351a843bd6f9ff0f170dadf9a128a4b9c41e73509ab723ea7a"
+  },
+  "limits": "historical exposure audit limited to available local prior pilot and prior experiment plus conservative first32 exclusion; no proof globally unused persons, semantic duplicates, base training contamination; lexical option alignment only"
+}

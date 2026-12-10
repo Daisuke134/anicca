@@ -1,0 +1,50 @@
+{
+  "status": "passed",
+  "config": "single_question",
+  "rows": 343611,
+  "split_counts": {
+    "train": 275567,
+    "validation": 34225,
+    "test": 33819
+  },
+  "participants": 2058,
+  "participant_split_counts": {
+    "train": 1646,
+    "validation": 206,
+    "test": 206
+  },
+  "studies": {
+    "wave4": 129654,
+    "accuracy_nudges": 29585,
+    "affective_priming": 4000,
+    "consumer_minimalism": 1000,
+    "context_effects": 2004,
+    "default_eric": 1200,
+    "digital_certification": 4200,
+    "hiring_algorithms": 21978,
+    "idea_evaluation": 25435,
+    "infotainment": 7200,
+    "junk_fees": 19616,
+    "obedient_twins": 11011,
+    "preference_redistribution": 33544,
+    "privacy": 6000,
+    "promiscuous_donors": 14367,
+    "quantitative_intuition": 12915,
+    "recommendation_algorithms": 11658,
+    "story_beliefs": 7530,
+    "targeting_fairness": 714
+  },
+  "question_kinds": {
+    "matrix": 35672,
+    "values": 16150,
+    "choice": 272104,
+    "number": 9570,
+    "multi_choice": 10115
+  },
+  "oracle_and_empty_checked": 343611,
+  "partial_question_binary_zero_checked": 29245,
+  "parent_provenance_checked": 343611,
+  "model_calls": 0,
+  "training_runs": 0,
+  "manifest_sha256": "38ad3b77b129b5c2bf4ef95b684afdfe4e370e198008c2808fda640943c378ed"
+}

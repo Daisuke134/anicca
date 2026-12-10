@@ -1,0 +1,105 @@
+{
+  "selection_sha256": "c2556f3303a09209b4346004bceccdd9ac265d980ead3f510dbf69b79cca0627",
+  "validation_config_sha256": "0bdc5d509e8d8b4bcce3f03f0af68c246abe372bc7e3e6190cae3647b66815f6",
+  "base_revision": "757102ac1e0f9d2eff7f42bb45c249e4aedee744",
+  "base_sha256": "0bc1a2da6ee0f1009ea120cb4f0fc7e415b210dbe00e15dd01355b15f8c1d8c4",
+  "adapter_sha256": "b6bc43a69b5dcc97331bf5802b144e3b208d4632926202f8d0dfc78147697fdf",
+  "forward_rows": 7,
+  "config": {
+    "known": {
+      "T": 4,
+      "beta": 1,
+      "alpha": 0,
+      "validation_nll": 1.400216033859,
+      "n": 12
+    },
+    "held": {
+      "T": 4,
+      "beta": 0,
+      "alpha": 0.75,
+      "validation_nll": 1.257561533589,
+      "n": 12
+    }
+  },
+  "scores": {
+    "known": {
+      "uniform": {
+        "n": 7,
+        "nll": 1.6418175368075298,
+        "accuracy": 0.2857142857142857,
+        "brier": 0.8020408163265308,
+        "ece5": 0.11632653061224486
+      },
+      "population": {
+        "n": 7,
+        "nll": 1.3263382983901744,
+        "accuracy": 0.5714285714285714,
+        "brier": 0.6282083868541751,
+        "ece5": 0.21856239425956775
+      },
+      "personal": {
+        "n": 7,
+        "nll": 1.1690083793281203,
+        "accuracy": 0.7142857142857143,
+        "brier": 0.5745250856021441,
+        "ece5": 0.2840753351942265
+      },
+      "manager_v0": {
+        "n": 7,
+        "nll": 2.298774464924052,
+        "accuracy": 0.2857142857142857,
+        "brier": 1.1493901511908986,
+        "ece5": 0.5139660665029469
+      },
+      "manager_adapter": {
+        "n": 7,
+        "nll": 1.8960674111214433,
+        "accuracy": 0.14285714285714285,
+        "brier": 0.8960007229840843,
+        "ece5": 0.24947147691336788
+      },
+      "calibrated_adapter": {
+        "n": 7,
+        "nll": 1.6737969137007056,
+        "accuracy": 0.14285714285714285,
+        "brier": 0.8132019092242294,
+        "ece5": 0.09692899452777994
+      },
+      "prior_conditioned": {
+        "n": 7,
+        "nll": 1.1690083793281203,
+        "accuracy": 0.7142857142857143,
+        "brier": 0.5745250856021441,
+        "ece5": 0.2840753351942265
+      }
+    }
+  },
+  "contrasts": {
+    "known": {
+      "population": {
+        "delta_nll": -0.1573299190620541,
+        "case_bootstrap95_descriptive": [
+          -0.33664844488967155,
+          -0.026394422235501064
+        ]
+      },
+      "personal": {
+        "delta_nll": 0.0,
+        "case_bootstrap95_descriptive": [
+          0.0,
+          0.0
+        ]
+      },
+      "manager_adapter": {
+        "delta_nll": -0.7270590317933229,
+        "case_bootstrap95_descriptive": [
+          -1.3186139301979276,
+          -0.0014210148623339095
+        ]
+      }
+    }
+  },
+  "mean_test_digit_mass": 0.42891491310937063,
+  "promotion": false,
+  "limits": "Seven known individual test cases excluding earlier aggregate contributors; identical frozen config; no new tuning. Descriptive subset, not external cohort."
+}
