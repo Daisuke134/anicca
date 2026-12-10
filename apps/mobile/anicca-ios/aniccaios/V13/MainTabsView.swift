@@ -22,7 +22,7 @@ struct MainTabsView: View {
         }
         .tint(Theme.greenBright)
         // タブ切替時にキーボードを必ず閉じる (開いたままだとタブバーを覆う不具合の修正、12/8)
-        .onChange(of: tab) { _, _ in
+        .onChange(of: tab) { _ in
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         }
         .accessibilityIdentifier("v13-tabs")
