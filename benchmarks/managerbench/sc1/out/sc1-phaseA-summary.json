@@ -1,0 +1,60 @@
+{
+  "experiment": "SC-1 Phase A workload characterization",
+  "seed": 20261210,
+  "n_agents": 1000,
+  "n_steps": 200,
+  "source": "https://arxiv.org/abs/2601.21473 (author-reported; measurement practice copied, code not copied)",
+  "preregistration": "https://github.com/Daisuke134/anicca-ops/issues/1562#issuecomment-7571309436",
+  "results": [
+    {
+      "pattern": "independent",
+      "n_agents": 1000,
+      "n_steps": 200,
+      "active_fraction_median": 0.168,
+      "active_fraction_p90": 0.1842,
+      "active_fraction_max": 0.288,
+      "max_simultaneous_active": 288,
+      "invocation_distance_p50": 3,
+      "invocation_distance_p90": 11.0,
+      "schedule_sha256": "99fcb4a10e52004944bf62ae73e7bd176091dcf7e3d13ce285d4a6dc6509aa05"
+    },
+    {
+      "pattern": "interaction",
+      "n_agents": 1000,
+      "n_steps": 200,
+      "active_fraction_median": 0.1525,
+      "active_fraction_p90": 0.1702,
+      "active_fraction_max": 0.226,
+      "max_simultaneous_active": 226,
+      "invocation_distance_p50": 6.0,
+      "invocation_distance_p90": 18.0,
+      "schedule_sha256": "5168aac6689ee1f15822d13a16b08c827367c4751b8899ef28c58890010b4d6a"
+    },
+    {
+      "pattern": "diffusion",
+      "n_agents": 1000,
+      "n_steps": 200,
+      "active_fraction_median": 0.0,
+      "active_fraction_p90": 0.0147,
+      "active_fraction_max": 0.549,
+      "max_simultaneous_active": 549,
+      "diffusion_agents_reached": 1000,
+      "diffusion_max_hop": 6,
+      "invocation_distance_p50": 20,
+      "invocation_distance_p90": 36,
+      "schedule_sha256": "453c0810682ae7193fba9fa1d65caf474fb43954bea0c895a37748c968923e1e"
+    },
+    {
+      "pattern": "anicca-tick",
+      "n_agents": 1000,
+      "n_steps": 200,
+      "active_fraction_median": 0.105,
+      "active_fraction_p90": 0.2957,
+      "active_fraction_max": 0.367,
+      "max_simultaneous_active": 367,
+      "invocation_distance_p50": 7.0,
+      "invocation_distance_p90": 27.0,
+      "schedule_sha256": "c28e17721b84c9d33ea3fc623ad064d1238facc53f10f503e2e0b4bf7d8de9ed"
+    }
+  ]
+}
