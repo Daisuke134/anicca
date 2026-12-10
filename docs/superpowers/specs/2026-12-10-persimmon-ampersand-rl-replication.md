@@ -1,42 +1,73 @@
-# Spec 5: Mini-Persimmon × Mini-Ampersand RL Replication & Halo Post-Training Architecture
+# Spec 5: Chaos Map, OSS/API Hands-On Benchmarking & Mini-Persimmon × Mini-Ampersand RL Replication
 
 - **Date:** 2026-12-10
 - **Owner:** `@gemini` (Model / Eval / Simulation Flywheel)
 - **Status:** Draft (obra/superpowers Spec-First)
-- **Compute Base:** `Daisuke134/halo-manager-posttrain` (`Gemma-2-2B` / `Qwen3-4B/8B-Base`, SocSci210 + Anicca real closed-loop data)
+- **Compute Base:** `Daisuke134/halo-manager-posttrain` (`Gemma-2-2B` / `Qwen3-4B/8B-Base`, SocSci210 + Anicca real closed-loop data) + Colab Pro / Modal / Tinker
 - **Scope:** `models/manager/posttrain/` + `models/manager/simulation/` + `models/manager/eval/`
 
-## 1. Strategic Objective: Replicate → Calibrate → Surpass
+## 1. Industry Chaos Map (Behavioral Simulation → Intervention RL → Product)
 
-Replicate the two-model closed-loop RL architecture pioneered by **humans&** (`Persimmon` user simulator + `Ampersand` policy + `CORO` off-policy trajectory comparison) and open-source simulators (`UserLM-8b`, `MIMESIS-4B/9B`, `OSim-8B`) on Anicca's Halo/Colab/Modal compute, then **surpass** simulation-only systems by grounding both the simulator and the RL reward in **real causal human outcomes** (`RULE REAL-E2E-EVIDENCE`).
+| Category | Player / Model | Openness / Access | Core Capability & Scale | What Anicca Runs & Learns From It |
+| :--- | :--- | :--- | :--- | :--- |
+| **A. Open-Weight User Simulators (Run Directly on 4B–9B GPU)** | `cmu-lti/osim-8b` & `osim-8b-mid` | Open Weights (MIT), Code: `sunnweiwei/OdysSim` | `Qwen3-8B` trained on 62 behavioral datasets (21.4M interactions, 5 Soul axes); `τ-USI 75.6` | **Run & Benchmark First:** Midtraining recipe + 5 Soul axes (`CONV/SS/COG/ROLE/EVAL`) |
+| **A. Open-Weight User Simulators** | `phanviethoang1512/MIMESIS-4B` & `MIMESIS-9B` | Open Weights, HuggingFace (`transformers >= 5.2`) | `Qwen3.5-4B/9B` with `<think>` private intent + 13 difficult user patterns; `τ-USI 80.17`, `RealUserSim 94.0` | **Run as RL Gym Adversary:** Private `<think>` intention before user turn + difficult-user stress tests |
+| **A. Open-Weight User Simulators** | `microsoft/UserLM-8b` | Open Weights (MIT) | `Llama3-8b` trained on real WildChat user turns | **Baseline Comparator:** Measures polite-assistant drift vs. real human turns |
+| **A. Cognitive Choice Models** | `marcelbinz/Llama-3.1-Centaur-70B-adapter` | Open Weights (Llama 3.1 License) | `Llama-3.1-70B` QLoRA on Psych-101 (10M+ choices) with `<<choice>>` loss masking | **Training Recipe:** Adopt `<<choice>>` token loss masking on `Qwen3-8B-Base` / `Gemma` |
+| **B. Closed / API Intervention RL Labs** | **humans&** (`Persimmon` 550B + `Ampersand v0.1` 744B + `Boba`) | API Open (`ampersand.humansand.ai`, OpenAI-compatible) | Multi-week `Persimmon` rollout + **CORO** off-policy RL + explicit `send_message` vs `pass` | **Run via Paid API & Replicate:** Benchmark `Ampersand v0.1` on Anicca cases; replicate `pass`/`no_send` + CORO |
+| **C. Enterprise Survey / Market Simulators** | **Simile** (`simile.ai`), **Aaru** (`aaru.com`), **Artificial Societies** (`societies.ai`), **Vectorial AI** (`SAPIENS`) | Closed SaaS / Enterprise | Interview twins, network opinion assembly (`89.6%` survey overlap), pre-launch screening | **Differentiate:** They stop at *prediction/screening*; Anicca closes the loop into *daily intervention + real DR uplift* |
+| **D. Specialized Eval / RL Gym Platforms** | **Jean Technologies** (`jeantechnologies.com`) | Open Leaderboard + Hosted RL Gym | `awesome-foundation-models-of-human-behavior` + User Simulation Leaderboard | **Track & Benchmark:** Submit Anicca Manager checkpoints to open human-behavior leaderboards |
 
-| Component | Industry Reference | Anicca Open-Weight Implementation | Surpassing Edge |
-| :--- | :--- | :--- | :--- |
-| **World / User Simulator** | `Persimmon` (550B Base + Multi-turn Turing Judge), `OSim-8B`, `MIMESIS` | **Mini-Persimmon (`Qwen3-8B-Base` / `Gemma`):** SFT with **Centaur Choice-Token Loss Masking** on `SocSci210` + `Psych-101` + Anicca real logs + Ogiri votes | **Ontology + Temporal Personal Graph** conditioning + **Twin-2K-500** dispersion gate (`[0.85, 1.15]`) |
-| **RL Environment (Gym)** | Multi-week simulated group chats | **Anicca Intervention Gym:** Multi-day user trajectories `(State_t, Graph_t) -> do(a_t) -> (State_{t+1}, Outcome_t)` including `no_send` (`pass`) | Explicit **notification-fatigue & rumination-drift dynamics** + **Social Influence Graph** (Info vs. Exposure edges) |
-| **Intervention Policy** | `Ampersand` (`send_message` / `pass`) + **CORO** | **Mini-Ampersand:** Group/batch-contrastive RL (GRPO / CORO-style trajectory comparison + dual KL cap) | **Spec 3 Doubly-Robust Reward Calibration** against `real_cases >= 100` (`benefit_check`) |
+## 2. Step-by-Step End-to-End Execution Plan (Step 0 → Step 7)
 
-## 2. Two-Stage Post-Training & RL Pipeline
+### Step 0 — Environment & Existing Foundation (Done / Merging)
+- Merge Specs 1–4 (`#9746`, `#9747`, `#9750`, `#9751`) + run 24/7 hourly deterministic loop.
+- Maintain persistent loop state (`state/flywheel-loop-state.json`).
 
-### Stage 1 — Mini-Persimmon (Behavioral & Societal World Model)
-1. **Base Checkpoint Requirement:** Start strictly from Base checkpoints (never heavy RLHF chat models) to prevent mode collapse.
-2. **Choice-Token Loss Masking:** Compute NLL loss exclusively on observed human choice/reaction tokens (`<<choice>>`), ignoring cover-story/prompt tokens.
-3. **Multi-Turn Distribution & Turing Gate:** Evaluate generative rollouts on:
-   - Held-out `SocSci210` (`W1 < 0.151`), `SimBench` (`> 40.80`), `Twin-2K-500` variance ratio (`[0.85, 1.15]`).
-   - Multi-turn Real-vs-Simulated Discriminator pass rate (avoiding robotic/over-polite `49%` LLM phrasing).
+### Step 1 — Run All Runnable OSS Simulators & `Ampersand v0.1` API Side-by-Side (Next Immediate Benchmark)
+1. **Run `Ampersand v0.1` via API (`ampersand.humansand.ai`):**
+   - Replay Anicca chat / notification / group-support scenarios and measure:
+     - `pass` (`no_send`) precision when a user needs silence vs. intervention.
+     - Latency, hidden reasoning-token cost, and coaching/preachiness failure rate (`evals/promptfoo/`).
+2. **Run 4B–9B OSS Models on Halo / Colab Pro GPU:**
+   - Load `phanviethoang1512/MIMESIS-4B` (or `9B`), `cmu-lti/osim-8b`, `microsoft/UserLM-8b`, and `halo-manager-posttrain` (`Gemma-2-2B` baseline).
+   - Score all 4 on the exact same held-out Anicca benchmark (`SocSci210` valid + Anicca `ManagerBench` + `MaMe-Re` comedy + `Twin-2K-500` dispersion).
+   - Output verified comparison table into `team/bench/LEADERBOARD.md`.
 
-### Stage 2 — Mini-Ampersand (Long-Horizon Causal Intervention RL)
-1. **Action Space (Aligned with Spec 1):**
-   - `send(candidate_id)` with typed Ontology tag (`breath_reset`, `cognitive_reframe`, `future_self`, `social_reachout`, `comedy_spark`) vs. explicit `no_send` (`pass`).
-2. **Contrastive Batch RL (CORO / GRPO):**
-   - Sample $G$ rollouts per initial user/society graph state inside Mini-Persimmon over $T$ simulated days.
-   - Compute trajectory-level relative advantage within the batch (eliminating unstable critic/value networks over long horizons) with adaptive KL constraint against Stage-1 reference.
-3. **Anti-Simulator-Hacking Reality Anchor:**
-   - Every policy candidate must beat the incumbent on **Spec 3 Doubly-Robust ATE** over real consented `participant_benefit` logs once `real_cases >= 100` before promotion.
+### Step 2 — Ontology & Graph Engineering (Spec 6)
+1. **Ontology (`models/manager/ontology/taxonomy.py`):**
+   - Typed states (`rumination`, `social_comparison`, `isolation`, `overwhelm`, `sleep_drift`), interventions (`breath_reset`, `cognitive_reframe`, `future_self`, `social_reachout`, `comedy_spark`, `no_send`), and separated outcomes (`proximal_engagement` vs. `participant_benefit`).
+2. **Personal & Social Graphs (`models/manager/graph/`):**
+   - **Temporal Personal Graph:** `(State_t) -> [Intervention do(a)] -> (Outcome_t)` for individualized conditioning.
+   - **Social Influence Graph:** Directed **Information Edges** + **Exposure Edges** for rumor, viral, and social-proof dynamics.
+
+### Step 3 — Stimulus Arena (Show A/B/C → Simulate Reactions → Pick Best B)
+- Build unified **Stimulus Arena** (`models/manager/simulation/stimulus_arena.py`) connecting Spec 2 (`AdaptiveMultiFidelityEngine` + `CRN`) with `Mini-Persimmon` / `OSim-8B` / `MIMESIS`:
+  - **Input:** Candidate stimuli `A, B, C` (Oogiri answers, TikTok slideshow scripts/frames, X posts, push notifications, chat replies).
+  - **Simulation:** Present `A, B, C` to the exact same synthetic twin population under CRN (single-turn choice logprobs + multi-step social graph rollout for rumors/virality).
+  - **Selection + Gate:** Rank by simulated uplift (`benefit`, `laugh_prob`, `share_prob`), filter through **Promptfoo 5-pillar CI**, and emit the winning candidate `B` with logged propensity (`[0.05, 0.95]`).
+
+### Step 4 — Stage 1 Post-Training: Mini-Persimmon (World / User Simulator)
+- Start from **Base checkpoints** (`Qwen3-8B-Base` / `Gemma-2-2B` on Halo/Colab/Modal).
+- Train with **Centaur Choice-Token Loss Masking (`<<choice>>`)** on:
+  - License-clean `SocSci210`, `Psych-101`, `OdysSim` (`osim-mid-training`), `MaMe-Re` (comedy), and Anicca real logs (`is_synthetic=False`).
+- Enforce **Multi-Turn Turing Judge** + **Twin-2K-500 dispersion ratio `[0.85, 1.15]`** + Tier-0 CPU ratchet.
+
+### Step 5 — Stage 2 Post-Training: Anicca Intervention RL Gym + Mini-Ampersand (CORO/GRPO)
+- Build **Anicca Intervention Gym** simulating multi-day user episodes (`fatigue`, `trust`, `rumination_level`) where `MIMESIS` + `Mini-Persimmon` act as the dynamic user environment.
+- Train **Mini-Ampersand** (`send(action_id)` vs `no_send`) using **CORO/GRPO batch-contrastive trajectory advantage** + dual KL cap so the model learns *when to stay silent* and *which intervention maximizes multi-day suffering reduction*.
+
+### Step 6 — Reality Calibration & Anti-Simulator-Hacking (Spec 3 Gate)
+- Collect consented real outcomes (`apps/mobile/` 4 surfaces + X analytics + Ogiri human votes).
+- Once `real_cases >= 100`, run Spec 3 **Doubly-Robust (AIPW)** uplift evaluation on `participant_benefit` to recalibrate Mini-Persimmon and promote Mini-Ampersand policies only when `DR CI95 lower > 0`.
+
+### Step 7 — Ship Society View / Future Selves & Open-Weight Release
+- Ship `Society View` + `Future Selves` UX in `apps/mobile/` (`experimental` until Sealed Test M4 passes).
+- Publish open weights, dataset cards, reproducible `ManagerBench` + `Promptfoo` suites, and share benchmarks directly with `humans&`, `Jean Technologies`, and SF builders.
 
 ## 3. Hard Verification Gates (G1–G4)
 
-- **G1 (Halo Baseline Reproducibility):** `halo-manager-posttrain` baseline evaluation (`eval/run_eval.py`, `eval/verify_adapter.py`) runs cleanly and logs exact held-out loss/accuracy.
-- **G2 (RL Gym Determinism & `no_send` Dynamics):** Anicca Intervention Gym tracks multi-step notification fatigue and rumination state transitions deterministically under CRN seeds, rewarding `no_send` when fatigue is high.
-- **G3 (CORO/GRPO Batch Advantage):** Trajectory-level contrastive advantage computation has zero NaN/Inf, strictly sums to zero mean per group, and preserves `[0.05, 0.95]` exploration propensity.
+- **G1 (Halo & OSS Harness Reproducibility):** Standardized evaluation harness scores `osim-8b`, `MIMESIS-4B/9B`, `UserLM-8b`, `halo-manager-posttrain`, and `Ampersand v0.1` API on identical splits with zero data leakage.
+- **G2 (RL Gym Determinism & `no_send` Dynamics):** Anicca Intervention Gym tracks multi-step fatigue/rumination deterministically under CRN seeds, rewarding `no_send` when fatigue is high.
+- **G3 (CORO/GRPO Batch Advantage):** Trajectory-level contrastive advantage computation has zero NaN/Inf, zero-mean per group, and preserves `[0.05, 0.95]` exploration propensity.
 - **G4 (Reality Calibration Gate):** Policy promotion remains strictly gated on Spec 3 (`real_cases >= 100`, `is_synthetic=False`) and Spec 4 (`Promptfoo 5-pillar CI`).
