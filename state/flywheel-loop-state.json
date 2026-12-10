@@ -5,15 +5,21 @@
     "Spec-2",
     "Spec-3",
     "Spec-4",
-    "Spec-5-Step-1"
+    "Spec-5-Step-1",
+    "T-A2",
+    "T-B1",
+    "T-B2",
+    "T-B3",
+    "T-C0",
+    "T-C1",
+    "T-C2",
+    "T-C3",
+    "T-D2",
+    "T-D3b"
   ],
   "active_prs": [
-    9746,
-    9747,
-    9750,
-    9751,
-    9752
+    9761
   ],
-  "last_verified_commit": "682b968e",
+  "last_verified_commit": "d26af208",
   "consecutive_noop_cycles": 0
 }
