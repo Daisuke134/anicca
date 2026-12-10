@@ -10,7 +10,8 @@ struct RoomStageView: View {
     /// ゴール達成時に変わるトークン。変更で既存 Rive の WordChanged トリガーが鳴り、
     /// マスコットが一瞬 excited になる (報酬モーメント。本人指示 12/9 23:25 の「既存Riveでアニメ」)。
     var rewardToken: String? = nil
-    @State private var bobbing = false
+    /// マスコットの状態 (0=待機 1=喜ぶ 2=考える 3=励ます)。4=ゴール達成は rewardToken から自動で鳴る
+    var mascotState: Int = 0
     @State private var celebrating = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -42,14 +43,9 @@ struct RoomStageView: View {
                     Spacer()
                 }
             }
-            Image(celebrating ? "v13-excited" : "v13-happy")
-                .resizable().scaledToFit()
+            // Rive マスコット (状態別モーション。本人指示 12/10 12:18)。報酬モーメントは 4=ゴール達成、普段は mascotState
+            AniccaMascotRive(mascotState: celebrating ? 4 : mascotState)
                 .frame(height: 132)
-                .scaleEffect(celebrating && !reduceMotion ? 1.12 : 1.0)
-                .offset(y: bobbing && !reduceMotion ? -6 : 0)
-                .animation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true), value: bobbing)
-                .animation(.spring(duration: 0.35), value: celebrating)
-                .onAppear { bobbing = true }
                 .onChange(of: rewardToken) { _ in
                     guard !reduceMotion else { return }
                     celebrating = true
