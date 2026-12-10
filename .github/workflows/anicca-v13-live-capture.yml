@@ -82,17 +82,19 @@ jobs:
           fi
           echo "UDID=$UDID" >> "$GITHUB_ENV"
       - name: Slim the simulator with simslim (v0.16.0, MIT)
+        continue-on-error: true   # slimming saves memory; a slimming failure must not block the capture
         env:
           SIMSLIM_BOOT_TIMEOUT: 15m   # GitHub-hosted runners are slow (simslim README CI guidance)
           SIMSLIM_SPAWN_TIMEOUT: 5m
         run: |
           mkdir -p out
-          go install github.com/mobai-app/simslim/cmd/simslim@v0.16.0
-          export PATH="$HOME/go/bin:$PATH"
-          simslim measure "$UDID" --json > out/simslim-stock.json || true
-          simslim on "$UDID" --except store
-          simslim measure "$UDID" --json | tee out/simslim-slim.json || true
-          simslim doctor "$UDID" --requires storekit,push || true
+          # macos-15 ランナーに Go は入っていないため、ピン留めした公式リリースバイナリを使う
+          curl -sL https://github.com/MobAI-App/simslim/releases/download/v0.16.0/simslim-v0.16.0-macos-arm64.tar.gz | tar xz -C /tmp
+          SIMSLIM=/tmp/simslim
+          $SIMSLIM measure "$UDID" --json > out/simslim-stock.json || true
+          $SIMSLIM on "$UDID" --except store
+          $SIMSLIM measure "$UDID" --json | tee out/simslim-slim.json || true
+          $SIMSLIM doctor "$UDID" --requires storekit,push || true
       - name: Run capture flow
         continue-on-error: true
         run: |
