@@ -113,12 +113,23 @@ PY
   exit 1
 }
 
-run_capped 2700 xcodebuild build -project aniccaios.xcodeproj -scheme aniccaios \
+# Build cap (anicca-ops #1818): Release builds on macos-15-intel took
+# 25-27 min on main (runs 45937129791, 47714444285) and passed 45 min on
+# the v13 integration branch (run 48498561217, rc=124), so the cap is now
+# 75 min by default and can be set with E2E_BUILD_CAP_SECONDS.
+BUILD_CAP=${E2E_BUILD_CAP_SECONDS:-4500}
+echo "== xcodebuild (cap ${BUILD_CAP}s) started $(date -u +%Y-%m-%dT%H:%M:%SZ) =="
+run_capped "$BUILD_CAP" xcodebuild build -project aniccaios.xcodeproj -scheme aniccaios \
   -destination "platform=iOS Simulator,id=$UDID" \
   -derivedDataPath "$EVIDENCE/DerivedData" \
   CODE_SIGNING_ALLOWED=NO > "$EVIDENCE/logs/build.log" 2>&1
 BUILD_RC=$?
+echo "== xcodebuild finished rc=$BUILD_RC $(date -u +%Y-%m-%dT%H:%M:%SZ) =="
 if [[ $BUILD_RC != 0 ]]; then
+  # Put the end of build.log in the job log too, so the cause can be read
+  # without downloading the artifact.
+  echo "---- last 80 lines of logs/build.log ----" >&2
+  tail -n 80 "$EVIDENCE/logs/build.log" >&2 || true
   fail_manifest "xcodebuild failed (rc=$BUILD_RC); see logs/build.log"
 fi
 # The scheme builds Release, not Debug — never hardcode the
