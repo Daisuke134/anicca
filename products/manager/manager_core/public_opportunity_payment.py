@@ -9,7 +9,7 @@ from manager_core.models.source import Source
 
 SOURCE_ID = "jhipster-d011-aggregate-20261023"
 SNAPSHOT_URL = (
-    "https://raw.githubusercontent.com/Daisuke134/life-manager/"
+    "https://raw.githubusercontent.com/Daisuke134/anicca/"
     "64914b52904a4a4338fdfa3f2f688cd0843a472c/"
     "products/manager/docs/research/JHIPSTER_D011_SOURCE_20261023.json"
 )

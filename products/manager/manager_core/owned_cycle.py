@@ -227,7 +227,7 @@ def _observe_owned_delivery(state_store,host,record,now,*,writes=0,allow_rollbac
         if not valid:
             evidence=dict(status='UNKNOWN',effect_key=record.key,receipt_ref=record.receipt_ref,
                 candidate_sha256=packet['candidate_sha256'],observed_at=datetime.now(timezone.utc).isoformat(),
-                proof_ref='https://daisuke134.github.io/life-manager/manager-support/',
+                proof_ref='https://daisuke134.github.io/anicca/manager-support/',
                 proof_level='P0',reason='UNTYPED_OR_UNBOUND_DELIVERY',human_outcome='NOT_MEASURED')
         try:state_store.journal.save_delivery(record.key,evidence)
         except Exception:return _cycle_result('UNKNOWN',writes,reason='DELIVERY_EVIDENCE_UNSAVED',

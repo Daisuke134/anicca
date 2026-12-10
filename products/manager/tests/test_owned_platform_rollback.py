@@ -314,7 +314,7 @@ class OwnedPlatformRollbackTests(unittest.TestCase):
             verified={'status':'VERIFIED','effect_key':packet['effect_key'],
                 'receipt_ref':receipt,'candidate_sha256':packet['candidate_sha256'],
                 'observed_at':NOW.isoformat(),
-                'proof_ref':'https://daisuke134.github.io/life-manager/manager-support/',
+                'proof_ref':'https://daisuke134.github.io/anicca/manager-support/',
                 'proof_level':'P2','reason':'EXACT_DEPLOYED_CANDIDATE',
                 'human_outcome':'NOT_MEASURED'}
             store.journal.save_delivery(packet['effect_key'],verified)
@@ -520,7 +520,7 @@ class OwnedPlatformRollbackTests(unittest.TestCase):
                 packet=json.loads(row.packet_json)
                 return {'status':'VERIFIED','effect_key':key,'receipt_ref':row.receipt_ref,
                     'baseline_sha256':packet['baseline_sha256'],'observed_at':datetime.now(timezone.utc).isoformat(),
-                    'proof_ref':'https://daisuke134.github.io/life-manager/manager-support/',
+                    'proof_ref':'https://daisuke134.github.io/anicca/manager-support/',
                     'proof_level':'P2','reason':'EXACT_DEPLOYED_PARENT_BASELINE','human_outcome':'NOT_MEASURED'}
             with patch.dict('os.environ',github_environment(),clear=True), \
                  patch('scripts.phase06_kernel_release.source_checkout_commit',return_value='b'*40), \
@@ -595,7 +595,7 @@ class OwnedPlatformRollbackTests(unittest.TestCase):
                 return {'status':'VERIFIED','effect_key':key,'receipt_ref':row.receipt_ref,
                     'baseline_sha256':packet['baseline_sha256'],
                     'observed_at':datetime.now(timezone.utc).isoformat(),
-                    'proof_ref':'https://daisuke134.github.io/life-manager/manager-support/',
+                    'proof_ref':'https://daisuke134.github.io/anicca/manager-support/',
                     'proof_level':'P2','reason':'EXACT_DEPLOYED_PARENT_BASELINE',
                     'human_outcome':'NOT_MEASURED'}
 
@@ -705,7 +705,7 @@ class OwnedPlatformRollbackTests(unittest.TestCase):
                 observation={'status':status,'effect_key':packet['effect_key'],
                     'receipt_ref':receipt,'candidate_sha256':packet['candidate_sha256'],
                     'observed_at':NOW.isoformat(),
-                    'proof_ref':'https://daisuke134.github.io/life-manager/manager-support/',
+                    'proof_ref':'https://daisuke134.github.io/anicca/manager-support/',
                     'proof_level':'P2' if status=='REGRESSION' else 'P0',
                     'reason':reason,'human_outcome':'NOT_MEASURED'}
                 from scripts import phase06_kernel_release as release
@@ -765,7 +765,7 @@ class OwnedPlatformRollbackTests(unittest.TestCase):
                 saved=journal.rollback_record(key);packet=json.loads(saved.packet_json)
                 return {'status':'PENDING','effect_key':key,'receipt_ref':rollback_sha,
                     'baseline_sha256':packet['baseline_sha256'],'observed_at':datetime.now(timezone.utc).isoformat(),
-                    'proof_ref':'https://daisuke134.github.io/life-manager/manager-support/',
+                    'proof_ref':'https://daisuke134.github.io/anicca/manager-support/',
                     'proof_level':'P0','reason':'ROLLBACK_DEPLOYMENT_NOT_BOUND_SUCCESS',
                     'human_outcome':'NOT_MEASURED'}
             with patch.object(collector,'collect_owned_rollback',side_effect=rollback_proof), \

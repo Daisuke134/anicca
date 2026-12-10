@@ -18,7 +18,7 @@ HOSTS = frozenset({'www.mhlw.go.jp','www.fsa.go.jp','kennet.mhlw.go.jp'})
 DOMAINS = {'finance':'生活費・仕事・借入','mental':'こころの相談','physical':'健康づくり'}
 PUBLISH_PREFIX = 'manager-support/'
 PAGES = frozenset({'index.html','finance.html','mental.html','physical.html','control.html','proof.html'})
-SOURCE_REPO = 'https://github.com/Daisuke134/life-manager'
+SOURCE_REPO = 'https://github.com/Daisuke134/anicca'
 MAX_BODY = 2 * 1024 * 1024
 
 

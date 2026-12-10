@@ -21,7 +21,7 @@ class ReviewRegressions(unittest.TestCase):
         self.assertNotIn('uses: actions/deploy-pages@',workflow)
         self.assertNotIn('uses: actions/upload-pages-artifact@',workflow)
         self.assertIn('workflow_dispatch',workflow)
-        self.assertIn("if: github.repository == 'Daisuke134/life-manager' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')",workflow)
+        self.assertIn("if: github.repository == 'Daisuke134/anicca' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')",workflow)
         self.assertIn('group: manager-pages-prefix-writer',workflow)
         self.assertIn('actions: write',workflow)
         self.assertIn('GH_TOKEN: ${{ github.token }}',workflow)

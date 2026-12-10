@@ -9,7 +9,7 @@ from manager_core.models.source import Source
 
 SOURCE_ID = "givedirectly-d003-aggregate-20261023"
 SNAPSHOT_URL = (
-    "https://raw.githubusercontent.com/Daisuke134/life-manager/"
+    "https://raw.githubusercontent.com/Daisuke134/anicca/"
     "71c42c559ba416a85e60f10ba510298b4ceea44c/"
     "products/manager/docs/research/GIVEDIRECTLY_D003_SOURCE_20261023.json"
 )

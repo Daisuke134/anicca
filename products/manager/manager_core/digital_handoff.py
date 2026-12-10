@@ -20,7 +20,7 @@ REPOSITORY = 'Daisuke134/anicca'
 SOURCE_REF = 'refs/heads/research/manager-product-r006-20261020'
 MAIN_REF = 'refs/heads/main'
 WORKFLOW = '.github/workflows/manager-phase06-service.yml'
-PUBLIC_BASE = 'https://daisuke134.github.io/life-manager/manager-support/'
+PUBLIC_BASE = 'https://daisuke134.github.io/anicca/manager-support/'
 ALLOWED_PATHS = tuple(sorted(PUBLISH_PREFIX+n for n in PAGES | {'manifest.json'}))
 LEASE = timedelta(hours=6)
 

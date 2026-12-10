@@ -289,7 +289,7 @@ class OwnedCycleCLITests(unittest.TestCase):
                 subprocess.run(['git', '-C', str(path), 'commit', '-qm', 'fixture'], check=True)
                 subprocess.run(['git', '-C', str(path), 'branch', '-M', branch], check=True)
                 subprocess.run(['git', '-C', str(path), 'remote', 'add', 'origin',
-                                'https://github.com/Daisuke134/life-manager'], check=True)
+                                'https://github.com/Daisuke134/anicca'], check=True)
             initialize(source, 'main')
             initialize(pages, 'gh-pages')
             source_sha = subprocess.check_output(
@@ -321,9 +321,9 @@ class OwnedCycleCLITests(unittest.TestCase):
             self.assertEqual(preflight['status'], 'PREFLIGHT_READY')
 
             subprocess.run(['git', '-C', str(pages), 'remote', 'set-url', '--push', 'origin',
-                            'https://github.com/Daisuke134/life-manager'], check=True)
+                            'https://github.com/Daisuke134/anicca'], check=True)
             subprocess.run(['git', '-C', str(pages), 'remote', 'set-url', '--push', 'origin',
-                            'https://github.com/Daisuke134/life-manager-evil.git'], check=True)
+                            'https://github.com/Daisuke134/anicca-evil.git'], check=True)
             with patch.object(cli, 'SOURCE_ROOT', source), \
                  patch.object(release, 'ROOT', source / 'products' / 'manager'), \
                  patch.object(release, 'source_checkout_commit', return_value=source_sha), \
@@ -331,10 +331,10 @@ class OwnedCycleCLITests(unittest.TestCase):
                 with self.assertRaises(PermissionError):
                     cli._check_main_context(pages)
             subprocess.run(['git', '-C', str(pages), 'remote', 'set-url', '--push', 'origin',
-                            'https://github.com/Daisuke134/life-manager'], check=True)
+                            'https://github.com/Daisuke134/anicca'], check=True)
 
             subprocess.run(['git', '-C', str(source), 'remote', 'set-url', 'origin',
-                            'https://github.com/Daisuke134/life-manager/'], check=True)
+                            'https://github.com/Daisuke134/anicca/'], check=True)
             with patch.object(cli, 'SOURCE_ROOT', source), \
                  patch.object(release, 'ROOT', source / 'products' / 'manager'), \
                  patch.object(release, 'source_checkout_commit', return_value=source_sha), \
@@ -422,11 +422,11 @@ class OwnedCycleCLITests(unittest.TestCase):
             subprocess.run(['git', '-C', str(pages), 'add', '.'], check=True)
             subprocess.run(['git', '-C', str(pages), 'commit', '-qm', 'fixture baseline'], check=True)
             subprocess.run(['git', '-C', str(pages), 'branch', '-M', 'gh-pages'], check=True)
-            subprocess.run(['git', '-C', str(pages), 'remote', 'add', 'origin', 'https://github.com/Daisuke134/life-manager.git'], check=True)
+            subprocess.run(['git', '-C', str(pages), 'remote', 'add', 'origin', 'https://github.com/Daisuke134/anicca.git'], check=True)
             env = {
-                'GITHUB_REPOSITORY': 'Daisuke134/life-manager',
+                'GITHUB_REPOSITORY': 'Daisuke134/anicca',
                 'GITHUB_REF': 'refs/heads/main',
-                'GITHUB_WORKFLOW_REF': 'Daisuke134/life-manager/.github/workflows/manager-phase06-service.yml@refs/heads/main',
+                'GITHUB_WORKFLOW_REF': 'Daisuke134/anicca/.github/workflows/manager-phase06-service.yml@refs/heads/main',
                 'GITHUB_WORKFLOW': 'Manager Phase06 Digital Environment',
                 'GITHUB_EVENT_NAME': 'workflow_dispatch',
                 'GITHUB_SHA': source_sha,
@@ -1023,7 +1023,7 @@ class OwnedCycleCLITests(unittest.TestCase):
 
     def test_main_environment_claim_is_rejected_before_private_session(self):
         with tempfile.TemporaryDirectory() as tmp, \
-             patch.dict('os.environ', {'GITHUB_REPOSITORY': 'Daisuke134/life-manager',
+             patch.dict('os.environ', {'GITHUB_REPOSITORY': 'Daisuke134/anicca',
                                       'GITHUB_REF': 'refs/heads/main',
                                       'GITHUB_EVENT_NAME': 'workflow_dispatch'}, clear=True), \
              patch.object(cli, 'PrivateCheckpoint', side_effect=AssertionError('lease requested before context validation')):
