@@ -9,6 +9,7 @@ struct ChatView: View {
     // 非ターンバイターン(Muse式): 返答を待たずに次を送れる。pending=応答待ちの数。
     @State private var pending = 0
     @State private var failed = false
+    @State private var busy = false   // 中継は届いたがManagerが5xx/402などで返せない(混み合い)。通信失敗とは別の文面
     @State private var doneGoals: Set<Int> = []
     // ゴール達成の報酬モーメント (既存 Rive living_home.riv の WordChanged トリガーを鳴らす合図)。
     // チェック時だけ更新し、チェック解除では鳴らさない。
@@ -83,7 +84,7 @@ struct ChatView: View {
                         }
                         if pending > 0 { typing }
                         if failed {
-                            Text(L10n.t("いま、アニッチャにつながらないみたい。少ししてからもう一度送ってね", "Can't reach Anicca right now. Please try again in a moment."))
+                            Text(busy ? L10n.t("いま、アニッチャが混み合っているみたい。少ししてからもう一度送ってね", "Anicca is busy right now. Please try again in a moment.") : L10n.t("いま、アニッチャにつながらないみたい。少ししてからもう一度送ってね", "Can't reach Anicca right now. Please try again in a moment."))
                                 .font(.footnote).foregroundStyle(Theme.grey)
                                 .padding(.horizontal, 4)
                                 .accessibilityIdentifier("v13-chat-offline")
@@ -294,7 +295,7 @@ struct ChatView: View {
         if quotaReached() { showGate = true; return }
         quotaCount()
         draft = ""
-        failed = false
+        failed = false; busy = false
         messages.append(ChatMessage(fromUser: true, text: text))
         // 刺激(直前のアニッチャの発話)への返答は /manager/chat の reply_to_delivery_id に一本化(#1385)。本文は送らない。
         let replyTo = stimulusId; stimulusId = nil
@@ -313,7 +314,7 @@ struct ChatView: View {
                     messages.append(ChatMessage(fromUser: false, text: reply))
                     let sid = "chat-\(UUID().uuidString)"; stimulusId = sid
                     recordEvent("delivered", id: sid, value: nil)
-                } else { failed = true }
+                } else { failed = true; busy = (ChatClient.lastFailureStatus ?? 0) >= 500 || ChatClient.lastFailureStatus == 402 }
             }
         }
     }
