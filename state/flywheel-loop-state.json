@@ -1,0 +1,19 @@
+{
+  "schema_version": "v1",
+  "completed_tasks": [
+    "Spec-1",
+    "Spec-2",
+    "Spec-3",
+    "Spec-4",
+    "Spec-5-Step-1"
+  ],
+  "active_prs": [
+    9746,
+    9747,
+    9750,
+    9751,
+    9752
+  ],
+  "last_verified_commit": "682b968e",
+  "consecutive_noop_cycles": 0
+}
