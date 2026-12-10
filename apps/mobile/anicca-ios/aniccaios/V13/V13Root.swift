@@ -2,7 +2,7 @@ import SwiftUI
 
 /// v13 のルート(オンボーディング→AI同意→3タブ: ホーム/面談/グロース)。
 struct V13Root: View {
-    @State private var state = OnboardingState()
+    @StateObject private var state = OnboardingState()
     // 同意するまでチャット(とツイン同期)を開かない。同意は端末に保存する。
     @State private var consented = ConsentStore.agreed
     var body: some View {
@@ -16,7 +16,7 @@ struct V13Root: View {
                 AIConsentView { consented = true }
             }
         }
-        .environment(state)
+        .environmentObject(state)
         .animation(.easeInOut(duration: 0.25), value: state.step)
         // ZStack直付けだと子要素のidが隠れる(Maestroが v13-s00-continue を見失う)ため、背景の透明ビューに付ける
         .background(Color.clear.accessibilityIdentifier("v13-root-step-\(state.step)"))

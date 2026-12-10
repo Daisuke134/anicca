@@ -22,7 +22,7 @@ struct MainTabsView: View {
         }
         .tint(Theme.greenBright)
         // タブ切替時にキーボードを必ず閉じる (開いたままだとタブバーを覆う不具合の修正、12/8)
-        .onChange(of: tab) { _, _ in
+        .onChange(of: tab) { _ in
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         }
         .accessibilityIdentifier("v13-tabs")
@@ -32,7 +32,7 @@ struct MainTabsView: View {
 /// 面談タブのランディング。アニッチャが面談の意味を説明し、大きなボタンで面談を始める。
 /// 実際の質問フローは InterviewView (全画面カバー)。
 struct InterviewHomeView: View {
-    @Environment(OnboardingState.self) private var state
+    @EnvironmentObject private var state: OnboardingState
     @State private var showInterview = false
 
     var body: some View {
@@ -65,7 +65,7 @@ struct InterviewHomeView: View {
         .background(Theme.bg.ignoresSafeArea())
         .fullScreenCover(isPresented: $showInterview) {
             InterviewView()
-                .environment(state)
+                .environmentObject(state)
         }
         // コンテナへの accessibilityIdentifier は子要素のID(v13-ivtab-start 等)を上書きしてしまうため付けない
     }

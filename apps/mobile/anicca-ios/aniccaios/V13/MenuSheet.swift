@@ -3,7 +3,7 @@ import UIKit
 
 /// ホームの「≡」から開くメニュー。目標の変更(誤入力の訂正)、リマインド設定、Pro、規約を実際に動かす。
 struct V13MenuSheet: View {
-    @Environment(OnboardingState.self) private var state
+    @EnvironmentObject private var state: OnboardingState
     @Environment(\.dismiss) private var dismiss
     let onOpenPro: () -> Void
     @State private var goalDraft = ""

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct OnboardingView: View {
-    @Environment(OnboardingState.self) private var state
+    @EnvironmentObject private var state: OnboardingState
 
     private var step: V13OnboardingStep {
         // Clamp: after the last step state.step briefly equals steps.count before RootView swaps to ChatView.
