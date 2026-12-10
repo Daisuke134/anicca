@@ -94,8 +94,8 @@ struct ChatView: View {
                     .padding(.top, 8)
                 }
                 .scrollDismissesKeyboard(.interactively)
-                .onChange(of: messages) { _, _ in persist(); withAnimation { proxy.scrollTo("bottom") } }
-                .onChange(of: pending) { _, _ in withAnimation { proxy.scrollTo("bottom") } }
+                .onChange(of: messages) { _ in persist(); withAnimation { proxy.scrollTo("bottom") } }
+                .onChange(of: pending) { _ in withAnimation { proxy.scrollTo("bottom") } }
             }
             interviewBanner
             inputBar
@@ -111,7 +111,7 @@ struct ChatView: View {
                 .environmentObject(state)
         }
         // キーボードが開いたまま面談に入ると、閉じた後もキーボードが残りタブバーを覆う不具合の修正 (12/8)
-        .onChange(of: showInterview) { _, shown in if shown { focused = false } }
+        .onChange(of: showInterview) { shown in if shown { focused = false } }
         .onDisappear { focused = false }   // 別タブに移るときもキーボードを閉じる
         .task {
             guard let b = ManagerConfig.baseURL else { return }
