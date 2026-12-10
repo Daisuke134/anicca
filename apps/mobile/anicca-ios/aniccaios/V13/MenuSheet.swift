@@ -36,7 +36,7 @@ struct V13MenuSheet: View {
                         dismiss(); onOpenPro()
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Label(L10n.t("アニッチャ Pro", "Anicca Pro"), systemImage: "sparkles")
+                            Label(L10n.t("アニッチャ プロ", "Anicca Pro"), systemImage: "sparkles")
                             // 実際のペイウォール価格 (¥1,500/月・¥6,000/年) と一致させる
                             Text(L10n.t("月1,500円・年6,000円", "JPY 1,500/mo or 6,000/yr"))
                                 .font(.caption)
@@ -46,7 +46,7 @@ struct V13MenuSheet: View {
                     .accessibilityIdentifier("v13-menu-pro")
                 }
                 Section(L10n.t("このアプリについて", "About")) {
-                    Text(L10n.t("性格の質問は、Big Five 44項目(BFI-44／John et al., 1999)を参考にした独自の言い回しです。BFI-44そのものではありません。",
+                    Text(L10n.t("性格の質問は、ビッグファイブ 44項目(BFI-44／John et al., 1999)を参考にした独自の言い回しです。BFI-44そのものではありません。",
                                 "The personality questions use our own wording informed by the 44-item Big Five (BFI-44; John et al., 1999). They are not the BFI-44 itself."))
                         .font(.footnote).foregroundStyle(Theme.grey)
                         .accessibilityIdentifier("v13-menu-sources")

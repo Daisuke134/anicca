@@ -29,7 +29,7 @@ struct AIConsentView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     bullet(L10n.t("あなたが書いたメッセージと直近の会話", "The messages you write and the recent conversation"))
                     bullet(L10n.t("目標(あなたが入力したこと)", "Your goal (what you typed)"))
-                    bullet(L10n.t("性格に関する回答(Big Five)", "Your personality answers (Big Five)"))
+                    bullet(L10n.t("性格に関する回答(ビッグファイブ)", "Your personality answers (Big Five)"))
                     bullet(L10n.t("睡眠・朝・気分などのオンボーディング回答", "Onboarding answers such as sleep, mornings and mood"))
                 }
                 .font(.subheadline)

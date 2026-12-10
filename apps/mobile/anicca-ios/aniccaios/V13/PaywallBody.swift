@@ -15,7 +15,7 @@ struct PaywallBody: View {
         VStack(spacing: 14) {
             switch index {
             case 0:
-                paywallHead(L10n.t("Plusを\(OnboardingConfig.freeTrialDays)日間無料で試す",
+                paywallHead(L10n.t("プラスを\(OnboardingConfig.freeTrialDays)日間無料で試す",
                                    "Try Anicca Plus for \(OnboardingConfig.freeTrialDays) days free"),
                             L10n.t("アニッチャは無料で使えます", "Anicca is free to use"))
             case 1:
