@@ -140,6 +140,10 @@ struct ChatView: View {
         }
         .onAppear {
             V13Analytics.chatOpened()
+            // DEBUG ONLY (debug/iv-capture ブランチ、main に入れない): 収録用に面談を自動提示
+            if UserDefaults.standard.bool(forKey: "AUTO_INTERVIEW") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { showInterview = true }
+            }
             // 開くたびに7日分を張り直す(窓が尽きないように)。未許可ならシステムが捨てるので無害。
             ReminderPlanner.scheduleNextDays(name: state.name, goal: state.goal)
             ReminderPlanner.logDeliveredOnOpen { id, event in
