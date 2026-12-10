@@ -1,0 +1,37 @@
+name: Promptfoo 5-Pillar Evals
+
+on:
+  pull_request:
+    paths:
+      - "evals/promptfoo/**"
+      - "models/manager/**"
+      - "skills/**"
+  schedule:
+    - cron: "0 18 * * *" # Daily 03:00 JST
+  workflow_dispatch:
+
+jobs:
+  promptfoo-evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run deterministic 5-pillar unit gate
+        run: |
+          pip install pytest pyyaml
+          PYTHONPATH=. pytest evals/promptfoo/test_promptfoo_evals.py -v
+      - name: Run Promptfoo CLI evaluation gate
+        working-directory: evals/promptfoo
+        run: |
+          npx --yes promptfoo@latest eval -c promptfooconfig.yaml --no-cache --fail-on-error -o results.json
+      - name: Upload Promptfoo results artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: promptfoo-5pillar-results
+          path: evals/promptfoo/results.json
