@@ -108,7 +108,7 @@ class OwnedWorkflowContractTests(unittest.TestCase):
         self.assertIn('schedule:', workflow)
         self.assertIn('refs/heads/main', workflow)
         self.assertIn('group: manager-pages-prefix-writer', workflow)
-        self.assertIn("if: github.repository == 'Daisuke134/life-manager' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')", workflow)
+        self.assertIn("if: github.repository == 'Daisuke134/anicca' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')", workflow)
         self.assertEqual(workflow.count('python scripts/run_owned_digital_cycle.py "$MANAGER_OPERATION"'), 1)
         self.assertNotRegex(workflow, r'(?m)^\s+git push origin HEAD:gh-pages\s*$')
         self.assertIn('GH_TOKEN: ${{ github.token }}', workflow)

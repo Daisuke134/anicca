@@ -21,7 +21,7 @@ except ImportError:
     # Keep collection successful on RED so the assertion names the missing API.
     MAX_PACKET_BYTES = 32768
     SNAPSHOT_SHA256 = "0" * 64
-    SNAPSHOT_URL = "https://raw.githubusercontent.com/Daisuke134/life-manager/"
+    SNAPSHOT_URL = "https://raw.githubusercontent.com/Daisuke134/anicca/"
     SOURCE_ID = "jhipster-d011-aggregate-20261023"
     connect_published_opportunity = None
 

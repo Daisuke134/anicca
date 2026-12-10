@@ -25,7 +25,7 @@ PROTOCOL_ID = "manager-public-event-forecast.fomc-upper-below-4pct.v1"
 CUTOFF = "2026-10-26T23:59:59Z"
 DEADLINE = "2026-11-06T23:59:59Z"
 CANONICALIZATION = "manager.json-c14n.v1"
-REPO = "Daisuke134/life-manager"
+REPO = "Daisuke134/anicca"
 GITHUB_API = "https://api.github.com"
 MAX_GITHUB_BYTES = 1_000_000
 

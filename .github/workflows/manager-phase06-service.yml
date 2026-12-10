@@ -92,7 +92,7 @@ jobs:
     concurrency:
       group: manager-pages-prefix-writer
       cancel-in-progress: false
-    if: github.repository == 'Daisuke134/life-manager' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    if: github.repository == 'Daisuke134/anicca' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     needs: verify
     # Playwright 1.56.1 supports this image; ubuntu-latest moved to 26.04.
     runs-on: ubuntu-24.04

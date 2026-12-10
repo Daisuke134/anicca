@@ -267,12 +267,12 @@ class NativeObservationBridgeTests(unittest.TestCase):
             learner.record_native_technical_observation(NativeTechnicalObservation(
                 effect, candidate, receipt, now, 'owned.pages.served_bundle_bytes', 'byte',
                 'VERIFIED', 'P2', 123, None, 'NOT_MEASURED',
-                (f'https://github.com/Daisuke134/life-manager/commit/{receipt}',
-                 'https://daisuke134.github.io/life-manager/manager-support/')))
+                (f'https://github.com/Daisuke134/anicca/commit/{receipt}',
+                 'https://daisuke134.github.io/anicca/manager-support/')))
             learner.record_native_technical_observation(NativeTechnicalObservation(
                 effect, candidate, receipt, now, 'owned.pages.commit_occurrence',
                 'commit_occurrence', 'VERIFIED', 'P1', 1, None, 'NOT_MEASURED',
-                (f'https://github.com/Daisuke134/life-manager/commit/{receipt}',)))
+                (f'https://github.com/Daisuke134/anicca/commit/{receipt}',)))
             report = {
                 'status': 'VERIFIED_PUBLIC_ARTIFACT_ONLY',
                 'technical_proof': 'exact_public_artifact_bytes', 'human_outcome': 'NOT_MEASURED',
@@ -280,7 +280,7 @@ class NativeObservationBridgeTests(unittest.TestCase):
                 'parent_pages_commit': 'e' * 40, 'committed_at': now.isoformat(),
                 'observed_at': now.isoformat(), 'observation_decision': 'RELEASE',
                 'reconciled_existing_occurrence': False, 'changed_pages': ['finance.html'],
-                'receipt_url': f'https://github.com/Daisuke134/life-manager/commit/{receipt}',
+                'receipt_url': f'https://github.com/Daisuke134/anicca/commit/{receipt}',
                 'candidate_sha256': candidate, 'candidate': {'private_snapshot': 'secret'},
                 'served_bundle_bytes': 123,
             }

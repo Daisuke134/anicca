@@ -11,7 +11,7 @@ from manager_core.digital_environment import build_site,audit_sources,assess_out
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'output/service'
-PUBLIC_BASE='https://daisuke134.github.io/life-manager/manager-support/'
+PUBLIC_BASE='https://daisuke134.github.io/anicca/manager-support/'
 
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):

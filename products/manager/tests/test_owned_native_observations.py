@@ -13,8 +13,8 @@ NOW = datetime(2026, 10, 23, 1, 0, tzinfo=timezone.utc)
 EFFECT = "a" * 64
 CANDIDATE = "b" * 64
 RECEIPT = "c" * 40
-SOURCE_REF = "https://github.com/Daisuke134/life-manager/tree/" + "d" * 40
-SERVED_REF = "https://daisuke134.github.io/life-manager/manager-support/"
+SOURCE_REF = "https://github.com/Daisuke134/anicca/tree/" + "d" * 40
+SERVED_REF = "https://daisuke134.github.io/anicca/manager-support/"
 
 
 def observation(**changes):

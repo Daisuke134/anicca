@@ -306,7 +306,7 @@ class OwnedCheckpointOrderTests(unittest.TestCase):
                             receipt_ref=record.receipt_ref,
                             candidate_sha256=packet['candidate_sha256'],
                             observed_at=NOW.isoformat(),
-                            proof_ref='https://daisuke134.github.io/life-manager/manager-support/',
+                            proof_ref='https://daisuke134.github.io/anicca/manager-support/',
                             proof_level='P0', reason='PAGES_DEPLOYMENT_LAG',
                             human_outcome='NOT_MEASURED')
 
