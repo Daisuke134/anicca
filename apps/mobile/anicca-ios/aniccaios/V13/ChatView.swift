@@ -14,6 +14,7 @@ struct ChatView: View {
     // チェック時だけ更新し、チェック解除では鳴らさない。
     @State private var rewardToken: String? = nil
     @FocusState private var focused: Bool
+    @State private var didInitialScroll = false
 
     private struct ChatMessage: Identifiable, Equatable, Codable {
         var id = UUID()
@@ -65,8 +66,15 @@ struct ChatView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            RoomStageView(done: doneGoals.count, total: goals.count, rewardToken: rewardToken)
-            twinChip
+            // キーボード表示時はヒーロー(マスコット大+ステージ)を格納し、64pxのコンパクトヘッダーに切替
+            // (Finch 型。吹き出しがヒーロー境界で不自然に切れる見切れの解消。Figma 目標デザイン 12/10 ①)
+            if focused {
+                compactHeader
+                    .transition(.opacity)
+            } else {
+                RoomStageView(done: doneGoals.count, total: goals.count, rewardToken: rewardToken)
+                twinChip
+            }
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
@@ -94,16 +102,28 @@ struct ChatView: View {
                     .padding(.top, 16)
                 }
                 .scrollDismissesKeyboard(.interactively)
+                .onAppear {
+                    // 初回(会話履歴なし)だけ、面談バナー全体が見える位置に初期スクロールする
+                    if !didInitialScroll && messages.isEmpty {
+                        didInitialScroll = true
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                            proxy.scrollTo("ivBanner", anchor: .bottom)
+                        }
+                    }
+                }
                 .onChange(of: messages) { _ in persist(); withAnimation { proxy.scrollTo("bottom") } }
                 .onChange(of: pending) { _ in withAnimation { proxy.scrollTo("bottom") } }
             }
             inputBar
         }
         .background(Theme.bg.ignoresSafeArea())
+        .animation(.easeInOut(duration: 0.2), value: focused)
         .sheet(isPresented: $showGate) { gateSheet }
         .sheet(isPresented: $showMenu) {
             V13MenuSheet(onOpenPro: { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showGate = true } })
                 .environmentObject(state)
+                // ゴール編集でキーボードが出ても下部項目に届くよう全高デテントに固定 (Figma 目標デザイン 12/10 ③)
+                .presentationDetents([.large])
         }
         .sheet(isPresented: $showInterview) {
             InterviewView()
@@ -173,6 +193,9 @@ struct ChatView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("v13-iv-open")
+        // 初回表示でバナー全体+下端16px余白まで見えるようにする (半見切れ解消。Figma 目標デザイン 12/10 ②)
+        .padding(.bottom, 16)
+        .id("ivBanner")
     }
 
     private var gateSheet: some View {
@@ -198,6 +221,38 @@ struct ChatView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
+    }
+
+    // MARK: キーボード表示時のコンパクトヘッダー (Finch 型: マスコット小 + 名前 + ゴールピル)
+    private var compactHeader: some View {
+        HStack(spacing: 10) {
+            Image("v13-happy")
+                .resizable().scaledToFit()
+                .frame(height: 36)
+            Text(L10n.t("アニッチャ", "Anicca"))
+                .font(.subheadline.bold())
+                .foregroundStyle(Theme.ink)
+            Spacer()
+            if !goals.isEmpty {
+                HStack(spacing: 5) {
+                    Image(systemName: doneGoals.count >= goals.count ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(doneGoals.count >= goals.count ? Theme.greenBright : Theme.grey)
+                    Text("\(doneGoals.count)/\(goals.count)")
+                        .font(.footnote.bold())
+                        .foregroundStyle(Theme.ink)
+                    Text(L10n.t("今日", "Today"))
+                        .font(.footnote)
+                        .foregroundStyle(Theme.grey)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(.ultraThinMaterial)
+                .clipShape(Capsule())
+            }
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 64)
+        .accessibilityIdentifier("v13-compact-header")
     }
 
     // MARK: cards
