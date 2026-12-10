@@ -512,6 +512,7 @@
       },
       {
         "platform": "Ko-fi",
+        "type": "Digital marketplace",
         "this_month": null,
         "last_month": 0,
         "all_time": 0,
@@ -522,6 +523,7 @@
       },
       {
         "platform": "Twine",
+        "type": "Contract work",
         "this_month": null,
         "last_month": 0,
         "all_time": 0,
