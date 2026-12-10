@@ -71,3 +71,26 @@
 - **G2 (RL Gym Determinism & `no_send` Dynamics):** Anicca Intervention Gym tracks multi-step fatigue/rumination deterministically under CRN seeds, rewarding `no_send` when fatigue is high.
 - **G3 (CORO/GRPO Batch Advantage):** Trajectory-level contrastive advantage computation has zero NaN/Inf, zero-mean per group, and preserves `[0.05, 0.95]` exploration propensity.
 - **G4 (Reality Calibration Gate):** Policy promotion remains strictly gated on Spec 3 (`real_cases >= 100`, `is_synthetic=False`) and Spec 4 (`Promptfoo 5-pillar CI`).
+
+## 4. Deep Dive: Multimodal Intervention Simulation (Text / Image / Audio / Video)
+
+Anicca's ultimate goal is simulating **multimodal interventions** — not only text notifications/chat, but also Oogiri, TikTok slideshows, X posts, short videos, and comedy delivery (M-1 / R-1 / King of Conte timing, pause/ma, vocal prosody, and visual framing) — to predict both **cultural resonance (laughter, buzz, share)** and **suffering reduction**:
+1. **Multimodal Perception Layer (`Gemini 3 Flash` / `Qwen 3 Omni` + Audio/Frame Extraction):**
+   - Extract structured cues from candidate stimuli `A, B, C`: visual composition, text overlay pacing, vocal tempo/pauses (`間`), punchline timing, and emotional arc (following multimodal synthetic-participant research, e.g., arXiv:2606.07541).
+   - Calibrate against known MLLM mean-shift bias and subgroup flattening via real human ratings (Ogiri votes, TikTok/X watch-through & share rates, live comedy audience laughter curves).
+2. **Individual Twin Reaction (`Stage 1: Mini-Persimmon` + `T-B2 Personal Causal Graph`):**
+   - Condition each digital twin on demographic/psychographic traits + personal causal history `(fatigue, trust, rumination_level, humor_taste)` + MIMESIS-style private `<think>` reasoning to predict `laugh_prob`, `share_prob`, `watch_retention`, and `participant_benefit`.
+3. **Society & Viral Rollout (`T-B3 Social Influence Graph` + `Spec 2 CRN`):**
+   - Propagate candidate reactions through directed **Information Edges** (peer laughs, word-of-mouth, judge consensus) and **Exposure Edges** (algorithmic feed amplification) under identical CRN seeds so `A vs B vs C` differences are pure causal uplift, not Monte Carlo noise.
+
+## 5. Autonomous Research & Skill Self-Improvement Loop (AutoResearch × Inner/Outer Loop)
+
+To automate both **research** and **engineering/product skills** 24/7:
+1. **Inner Loop (Hourly Execution — Karpathy AutoResearch Pattern):**
+   - Immutable eval harness (`prepare.py` equivalent: `models/manager/` tests + `evals/promptfoo/` + `simulator_benchmark.py`) vs. mutable target (`train.py` / `SKILL.md` / prompts / policy code).
+   - Binary Yes/No eval assertions (`eval.json` / Promptfoo) + hard numerical metrics (`val_loss`, `MAE`, `DR CI95`).
+   - Strict **Ratchet**: keep only verified improvements (`Draft PR`); automatically discard regressions.
+2. **Outer Loop (Nightly / Weekly Meta-Improvement — Warp Inner/Outer Skill Loop):**
+   - Ingest zero-PII failure traces (`T-C1 trace_ingestor.py`) -> run `error-discovery` -> auto-propose edits to `SKILL.md`, prompts, and rubrics -> validate Judge TPR/TNR against human labels (`T-C2 validate_judge.py`) -> open improvement PRs.
+3. **Team Delegation via GitHub Issues (`#9757`, `#9758`, `#9759`):**
+   - Gemini orchestrates Specs, Evals, and Architecture; Codex / Instinct / GPU runners execute live API benchmarks, FastAPI/mobile wiring, and GPU QLoRA/RL runs asynchronously.
