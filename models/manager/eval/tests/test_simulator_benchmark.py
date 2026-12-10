@@ -4,7 +4,9 @@ import unittest
 from models.manager.eval.simulator_benchmark import (
     OSS_SIMULATOR_REGISTRY,
     BenchmarkCase,
+    build_ampersand_session_request,
     parse_ampersand_response,
+    parse_ampersand_session_items,
     render_markdown_table,
     run_simulator_benchmark,
     strip_think_block,
@@ -97,6 +99,38 @@ class Gate2AmpersandAdapterContractTest(unittest.TestCase):
         parsed_send = parse_ampersand_response(send_payload)
         self.assertEqual(parsed_send['action'], 'send')
         self.assertEqual(parsed_send['text'], '少し休もう。')
+
+    def test_builds_agents_sessions_request_and_parses_session_items(self):
+        case = BenchmarkCase(
+            case_id='c-api',
+            surface='chat',
+            context='User wants to sleep now.',
+            expected_action='pass',
+            expected_send_prob=0.10,
+        )
+        req_spec = build_ampersand_session_request(case, model='ampersand-v0.1')
+        self.assertEqual(req_spec['path'], '/agents/sessions')
+        self.assertEqual(req_spec['headers']['OpenAI-Beta'], 'agents=v1')
+        self.assertEqual(req_spec['body']['agent']['model'], 'ampersand-v0.1')
+        self.assertEqual(req_spec['body']['environment'], {'type': 'none'})
+        self.assertIn('[chat]', req_spec['body']['input'])
+
+        items_pass = {
+            'data': [
+                {'role': 'user', 'content': 'hi'},
+                {'role': 'assistant', 'content': [{'type': 'output_text', 'text': '{"action": "pass", "message": ""}'}]},
+            ]
+        }
+        self.assertEqual(parse_ampersand_session_items(items_pass)['action'], 'pass')
+
+        items_send = {
+            'data': [
+                {'role': 'assistant', 'content': '{"action": "send", "message": "深呼吸しよう。"}'},
+            ]
+        }
+        parsed = parse_ampersand_session_items(items_send)
+        self.assertEqual(parsed['action'], 'send')
+        self.assertEqual(parsed['text'], '深呼吸しよう。')
 
 
 class Gate3OssRegistryAndMimesisThinkStripTest(unittest.TestCase):

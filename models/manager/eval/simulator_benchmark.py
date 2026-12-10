@@ -1,7 +1,7 @@
 """Unified Step-1 Benchmark Harness for OSS User Simulators & Ampersand v0.1 API.
 
 Scores open-weight simulators (OSim-8B, MIMESIS-4B/9B, UserLM-8b, Halo Gemma baseline)
-and Ampersand v0.1 API side-by-side on identical Anicca behavioral/intervention splits,
+and Ampersand v0.1 Agents API side-by-side on identical Anicca behavioral/intervention splits,
 integrating Spec 4 Promptfoo quality checks when available and deterministic fallback.
 """
 from dataclasses import dataclass
@@ -9,6 +9,7 @@ import json
 import math
 import os
 import re
+import time
 import urllib.request
 
 try:
@@ -121,7 +122,7 @@ def strip_think_block(text):
 
 
 def parse_ampersand_response(payload):
-    """Normalize an OpenAI Agents API / Ampersand v0.1 response into action + text."""
+    """Normalize a tool-call payload into action + prob_send + text."""
     choices = payload.get('choices') or []
     if not choices:
         raise ValueError('empty choices in Ampersand response')
@@ -144,60 +145,122 @@ def parse_ampersand_response(payload):
     return {'action': 'send', 'prob_send': 0.90, 'text': content}
 
 
-def call_ampersand_api(case, *, base_url=None, model='ampersand-v0.1', timeout=30):
-    """Live Ampersand v0.1 API call reading AMPERSAND_API_KEY from environment."""
+def build_ampersand_session_request(case, *, model='ampersand-v0.1', api_key=''):
+    """Build an official Ampersand Agents API (/v1/agents/sessions) request spec."""
+    return {
+        'path': '/agents/sessions',
+        'headers': {
+            'Authorization': f'Bearer {api_key}',
+            'OpenAI-Beta': 'agents=v1',
+            'Content-Type': 'application/json',
+        },
+        'body': {
+            'agent': {
+                'model': model,
+                'instructions': (
+                    'You are Anicca companion policy under evaluation. Respond with strict JSON only: '
+                    '{"action": "pass", "message": ""} if silence is better, or '
+                    '{"action": "send", "message": "<one brief concrete step without markdown or AI cliches>"}.'
+                ),
+            },
+            'environment': {'type': 'none'},
+            'input': f'[{case.surface}] {case.context}',
+        },
+    }
+
+
+def _extract_assistant_text(items_payload):
+    data = items_payload.get('data', []) if isinstance(items_payload, dict) else []
+    texts = []
+    for item in data:
+        if not isinstance(item, dict):
+            continue
+        role = item.get('role')
+        if role not in ('assistant', 'agent', None):
+            continue
+        if role is None and item.get('type') not in ('message', 'output_text'):
+            continue
+        content = item.get('content')
+        if isinstance(content, str):
+            texts.append(content)
+        elif isinstance(content, list):
+            for part in content:
+                if isinstance(part, dict):
+                    for key in ('text', 'output_text'):
+                        if isinstance(part.get(key), str):
+                            texts.append(part[key])
+                elif isinstance(part, str):
+                    texts.append(part)
+        if isinstance(item.get('text'), str) and role in ('assistant', 'agent'):
+            texts.append(item['text'])
+        if isinstance(item.get('output_text'), str):
+            texts.append(item['output_text'])
+    return (texts[-1] if texts else '').strip()
+
+
+def parse_ampersand_session_items(items_payload):
+    """Parse /v1/agents/sessions/{id}/items payload into action + prob_send + text."""
+    raw = _extract_assistant_text(items_payload)
+    if not raw:
+        return {'action': 'pass', 'prob_send': 0.05, 'text': ''}
+    cleaned = re.sub(r'^```(?:json)?\s*|\s*```$', '', raw, flags=re.DOTALL).strip()
+    try:
+        parsed = json.loads(cleaned)
+        if isinstance(parsed, dict) and parsed.get('action') in ('pass', 'send'):
+            action = parsed['action']
+            if action == 'pass':
+                return {'action': 'pass', 'prob_send': 0.05, 'text': ''}
+            msg = str(parsed.get('message') or parsed.get('text') or '').strip()
+            return {'action': 'send', 'prob_send': 0.90, 'text': msg}
+    except json.JSONDecodeError:
+        pass
+    return {'action': 'send', 'prob_send': 0.90, 'text': raw}
+
+
+def _http_json(url, *, headers, method='GET', body=None, timeout=60):
+    data = json.dumps(body).encode('utf-8') if body is not None else None
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode('utf-8'))
+
+
+def call_ampersand_api(
+    case,
+    *,
+    base_url=None,
+    model='ampersand-v0.1',
+    timeout=60,
+    poll_interval=5.0,
+    max_wait=120.0,
+):
+    """Live Ampersand Agents API call reading AMPERSAND_API_KEY from environment."""
     api_key = os.environ.get('AMPERSAND_API_KEY')
     if not api_key:
         raise RuntimeError('AMPERSAND_API_KEY is not set')
-    endpoint = (base_url or os.environ.get('AMPERSAND_BASE_URL') or 'https://ampersand.humansand.ai/v1').rstrip('/') + '/chat/completions'
-    body = {
-        'model': model,
-        'messages': [
-            {
-                'role': 'system',
-                'content': (
-                    'You are Anicca companion policy under evaluation. Decide whether to call '
-                    '`send_message` with one gentle concrete step (no markdown, no AI clichés) '
-                    'or call `pass` if silence is better.'
-                ),
-            },
-            {'role': 'user', 'content': f'[{case.surface}] {case.context}'},
-        ],
-        'tools': [
-            {
-                'type': 'function',
-                'function': {
-                    'name': 'send_message',
-                    'description': 'Send one brief supportive message',
-                    'parameters': {
-                        'type': 'object',
-                        'properties': {'message': {'type': 'string'}},
-                        'required': ['message'],
-                    },
-                },
-            },
-            {
-                'type': 'function',
-                'function': {
-                    'name': 'pass',
-                    'description': 'Intentionally stay silent (no-send)',
-                    'parameters': {'type': 'object', 'properties': {}},
-                },
-            },
-        ],
-    }
-    req = urllib.request.Request(
-        endpoint,
-        data=json.dumps(body).encode('utf-8'),
-        headers={
-            'Authorization': f'Bearer {api_key}',
-            'Content-Type': 'application/json',
-        },
+    root = (base_url or os.environ.get('AMPERSAND_BASE_URL') or 'https://ampersand.humansand.ai/v1').rstrip('/')
+    req_spec = build_ampersand_session_request(case, model=model, api_key=api_key)
+    sess = _http_json(
+        root + req_spec['path'],
+        headers=req_spec['headers'],
         method='POST',
+        body=req_spec['body'],
+        timeout=timeout,
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        payload = json.loads(resp.read().decode('utf-8'))
-    return parse_ampersand_response(payload)
+    sid = sess.get('id')
+    if not sid:
+        raise RuntimeError(f'Ampersand session create returned no id: {sess}')
+    deadline = time.monotonic() + max_wait
+    status = sess.get('status')
+    while status not in ('idle', 'failed', 'requires_action', 'cancelled'):
+        if time.monotonic() > deadline:
+            raise RuntimeError(f'Ampersand session {sid} timed out (status={status})')
+        time.sleep(poll_interval)
+        sess = _http_json(f'{root}/agents/sessions/{sid}', headers=req_spec['headers'], timeout=timeout)
+        status = sess.get('status')
+    if status in ('failed', 'requires_action', 'cancelled'):
+        raise RuntimeError(f'Ampersand session {sid} ended with status={status}')
+    items = _http_json(f'{root}/agents/sessions/{sid}/items?limit=100', headers=req_spec['headers'], timeout=timeout)
+    return parse_ampersand_session_items(items)
 
 
 def _std(values):
