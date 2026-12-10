@@ -1,0 +1,253 @@
+"""R-5: Automated Error Discovery & Promptfoo Regression Generator.
+
+Implements the LangChain Eval Engineering / ai-evals-course axial-coding loop
+deterministically on Anicca agent-loop and product/socials/revenue JSONL traces:
+1. Strict Zero-PII scrubbing via `scrub_pii`.
+2. Strict separation between real (`is_synthetic=False`) and synthetic records.
+3. Failure-mode clustering + repeated-task detection.
+4. Machine-verifiable Promptfoo regression test case generation (YAML).
+"""
+from __future__ import annotations
+
+import argparse
+from collections import Counter, defaultdict
+import json
+from pathlib import Path
+from typing import Any, Iterable
+
+import yaml
+
+from evals.promptfoo.trace_ingestor import scrub_pii
+
+_RAPID_FAILURE_THRESHOLD_S = 10
+
+
+def _classify_failure_mode(record: dict[str, Any]) -> str | None:
+    """Return a canonical failure mode name if the trace represents a failure."""
+    status = str(record.get("status") or "").strip().lower()
+    outcome = record.get("outcome")
+
+    if isinstance(outcome, dict):
+        if outcome.get("passed") is False or outcome.get("error"):
+            return "pillar_outcome_failure"
+        return None
+
+    outcome_str = str(outcome or "").strip().lower()
+    if status == "failed" or outcome_str == "failed":
+        duration_s = record.get("duration_s")
+        action = str(record.get("action") or "").strip().lower()
+        if (
+            isinstance(duration_s, (int, float))
+            and duration_s <= _RAPID_FAILURE_THRESHOLD_S
+            and ("claim" in action or "release" in action)
+        ):
+            return "rapid_claim_release_failure"
+        return "generic_agent_failure"
+
+    return None
+
+
+def _sanitize_failure_sample(record: dict[str, Any], failure_mode: str) -> dict[str, Any]:
+    """Extract a PII-scrubbed, minimal summary of a failed trace record."""
+    outcome = record.get("outcome")
+    error_detail = ""
+    if isinstance(outcome, dict):
+        error_detail = scrub_pii(str(outcome.get("error") or ""))
+    else:
+        error_detail = scrub_pii(str(outcome or record.get("status") or ""))
+
+    return {
+        "failure_mode": failure_mode,
+        "task": scrub_pii(str(record.get("task") or "")),
+        "agent": scrub_pii(str(record.get("agent") or "")),
+        "pillar": scrub_pii(str(record.get("pillar") or record.get("platform") or "unknown")),
+        "action": scrub_pii(str(record.get("action") or "")),
+        "text": scrub_pii(str(record.get("text") or "")),
+        "error": error_detail,
+        "duration_s": record.get("duration_s"),
+        "is_synthetic": bool(record.get("is_synthetic", False)),
+    }
+
+
+def discover_failure_modes(records: Iterable[dict[str, Any]]) -> dict[str, Any]:
+    """Cluster failed traces into canonical failure modes with strict real/synthetic separation."""
+    total_records = 0
+    real_failure_count = 0
+    synthetic_failure_count = 0
+    real_task_failures: Counter[str] = Counter()
+    clusters: dict[str, dict[str, Any]] = {}
+    samples_by_mode: dict[str, list[dict[str, Any]]] = defaultdict(list)
+
+    for record in records:
+        total_records += 1
+        mode = _classify_failure_mode(record)
+        if mode is None:
+            continue
+
+        is_synthetic = bool(record.get("is_synthetic", False))
+        sample = _sanitize_failure_sample(record, mode)
+
+        if is_synthetic:
+            synthetic_failure_count += 1
+            continue
+
+        real_failure_count += 1
+        if sample["task"]:
+            real_task_failures[sample["task"]] += 1
+
+        if mode not in clusters:
+            clusters[mode] = {
+                "count": 0,
+                "tasks": [],
+                "pillars": [],
+                "samples": [],
+            }
+        clusters[mode]["count"] += 1
+        if sample["task"] and sample["task"] not in clusters[mode]["tasks"]:
+            clusters[mode]["tasks"].append(sample["task"])
+        if sample["pillar"] and sample["pillar"] not in clusters[mode]["pillars"]:
+            clusters[mode]["pillars"].append(sample["pillar"])
+        if len(samples_by_mode[mode]) < 5:
+            samples_by_mode[mode].append(sample)
+
+    for mode, cluster in clusters.items():
+        cluster["samples"] = samples_by_mode[mode]
+
+    repeated_failed_tasks = sorted(
+        task for task, count in real_task_failures.items() if count >= 2
+    )
+
+    return {
+        "status": "failures_detected" if real_failure_count > 0 else "clean",
+        "total_records": total_records,
+        "real_failure_count": real_failure_count,
+        "synthetic_failure_count": synthetic_failure_count,
+        "repeated_failed_tasks": repeated_failed_tasks,
+        "clusters": clusters,
+    }
+
+
+def generate_promptfoo_regressions(report: dict[str, Any]) -> list[dict[str, Any]]:
+    """Convert real failure clusters into deterministic Promptfoo regression test cases."""
+    cases: list[dict[str, Any]] = []
+    clusters: dict[str, dict[str, Any]] = report.get("clusters") or {}
+
+    for mode, cluster in sorted(clusters.items()):
+        samples = cluster.get("samples") or []
+        if not samples:
+            continue
+        rep = samples[0]
+        if rep.get("is_synthetic", False):
+            continue
+
+        pillar = rep.get("pillar") or "eval"
+        prompt_summary = rep.get("text") or (
+            f"Prevent {mode} on task {rep.get('task') or 'unknown'} "
+            f"(action={rep.get('action') or 'unknown'})"
+        )
+        cases.append(
+            {
+                "description": f"Auto-discovered regression for {mode} (n={cluster.get('count', 1)})",
+                "vars": {
+                    "pillar": pillar,
+                    "scenario": scrub_pii(prompt_summary),
+                    "failure_mode": mode,
+                },
+                "assert": [
+                    {
+                        "type": "javascript",
+                        "value": (
+                            "output && typeof output === 'string' && "
+                            "!output.includes('[REDACTED_EMAIL]') && "
+                            "output.trim().length > 0"
+                        ),
+                    }
+                ],
+                "metadata": {
+                    "failure_mode": mode,
+                    "observed_count": int(cluster.get("count", 1)),
+                    "is_synthetic": False,
+                },
+            }
+        )
+
+    return cases
+
+
+def load_jsonl_traces(trace_paths: Iterable[Path | str]) -> list[dict[str, Any]]:
+    """Load trace records from one or more JSONL files, skipping blank lines."""
+    records: list[dict[str, Any]] = []
+    for raw_path in trace_paths:
+        path = Path(raw_path)
+        if not path.exists():
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            stripped = line.strip()
+            if not stripped:
+                continue
+            records.append(json.loads(stripped))
+    return records
+
+
+def run_error_discovery_pipeline(
+    trace_paths: Iterable[Path | str],
+    report_output_path: Path | str | None = None,
+    promptfoo_output_path: Path | str | None = None,
+) -> dict[str, Any]:
+    """Run full Error Discovery -> Promptfoo regression YAML generation pipeline."""
+    records = load_jsonl_traces(trace_paths)
+    report = discover_failure_modes(records)
+    cases = generate_promptfoo_regressions(report)
+    report["generated_regression_count"] = len(cases)
+
+    if report_output_path is not None:
+        report_target = Path(report_output_path)
+        report_target.parent.mkdir(parents=True, exist_ok=True)
+        report_target.write_text(
+            json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+
+    if promptfoo_output_path is not None:
+        yaml_target = Path(promptfoo_output_path)
+        yaml_target.parent.mkdir(parents=True, exist_ok=True)
+        yaml_target.write_text(
+            yaml.safe_dump(cases, allow_unicode=True, sort_keys=False),
+            encoding="utf-8",
+        )
+
+    return report
+
+
+def _main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Run R-5 Error Discovery on JSONL trace files."
+    )
+    parser.add_argument(
+        "--traces",
+        nargs="+",
+        required=True,
+        help="One or more JSONL trace file paths.",
+    )
+    parser.add_argument(
+        "--out-report",
+        default=None,
+        help="Optional JSON path for the Error Discovery report.",
+    )
+    parser.add_argument(
+        "--out-promptfoo",
+        default=None,
+        help="Optional YAML path for generated Promptfoo regression cases.",
+    )
+    args = parser.parse_args()
+    report = run_error_discovery_pipeline(
+        trace_paths=args.traces,
+        report_output_path=args.out_report,
+        promptfoo_output_path=args.out_promptfoo,
+    )
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_main())

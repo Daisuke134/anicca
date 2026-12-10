@@ -1,0 +1,165 @@
+"""TDD tests for R-5 Error Discovery & Promptfoo Assertion Generator."""
+import json
+from pathlib import Path
+import yaml
+
+from evals.promptfoo.error_discovery import (
+    discover_failure_modes,
+    generate_promptfoo_regressions,
+    run_error_discovery_pipeline,
+)
+
+
+def test_detects_rapid_claim_release_and_repeated_task_failures():
+    records = [
+        {
+            "ts": "2026-12-11T00:26:29+09:00",
+            "agent": "@gemini (box loop)",
+            "task": "T1211-0023-TG-GH-PRESENCE",
+            "action": "release claim",
+            "status": "failed",
+            "outcome": "failed",
+            "duration_s": 3,
+        },
+        {
+            "ts": "2026-12-11T00:26:54+09:00",
+            "agent": "@gemini (box loop)",
+            "task": "T1211-0023-TG-GH-PRESENCE",
+            "action": "release claim",
+            "status": "failed",
+            "outcome": "failed",
+            "duration_s": 2,
+        },
+        {
+            "ts": "2026-12-11T00:57:58+09:00",
+            "agent": "@command-code (box loop)",
+            "task": "T1211-0023-TAKEOVER-ASO-ALL",
+            "action": "deliver",
+            "status": "done",
+            "outcome": "done",
+            "duration_s": 1814,
+        },
+    ]
+
+    report = discover_failure_modes(records)
+    assert report["status"] == "failures_detected"
+    assert report["total_records"] == 3
+    assert report["real_failure_count"] == 2
+    assert report["synthetic_failure_count"] == 0
+    assert report["clusters"]["rapid_claim_release_failure"]["count"] == 2
+    assert "T1211-0023-TG-GH-PRESENCE" in report["repeated_failed_tasks"]
+
+
+def test_separates_real_and_synthetic_failures_strictly():
+    records = [
+        {
+            "source": "companion_turn",
+            "pillar": "product",
+            "text": "User asked for sleep advice",
+            "outcome": {"passed": False, "error": "tone_mismatch"},
+            "is_synthetic": True,
+        },
+        {
+            "source": "x_post",
+            "pillar": "socials",
+            "text": "Real post failed hook check",
+            "outcome": {"passed": False, "error": "weak_hook"},
+            "is_synthetic": False,
+        },
+    ]
+
+    report = discover_failure_modes(records)
+    assert report["real_failure_count"] == 1
+    assert report["synthetic_failure_count"] == 1
+
+    cases = generate_promptfoo_regressions(report)
+    assert len(cases) == 1
+    assert cases[0]["metadata"]["is_synthetic"] is False
+    assert cases[0]["metadata"]["failure_mode"] == "pillar_outcome_failure"
+
+
+def test_scrubs_pii_from_reports_and_generated_promptfoo_cases():
+    records = [
+        {
+            "source": "companion_turn",
+            "pillar": "product",
+            "text": "Contact alice@example.com or 090-1234-5678 for help",
+            "outcome": {"passed": False, "error": "pii_leak_risk"},
+            "is_synthetic": False,
+        }
+    ]
+
+    report = discover_failure_modes(records)
+    serialized_report = json.dumps(report, ensure_ascii=False)
+    assert "alice@example.com" not in serialized_report
+    assert "090-1234-5678" not in serialized_report
+    assert "[REDACTED_EMAIL]" in serialized_report
+    assert "[REDACTED_PHONE]" in serialized_report
+
+    cases = generate_promptfoo_regressions(report)
+    dumped = yaml.safe_dump(cases, allow_unicode=True)
+    assert "alice@example.com" not in dumped
+    assert "090-1234-5678" not in dumped
+
+
+def test_clean_traces_produce_clean_report_and_zero_cases():
+    records = [
+        {
+            "task": "T1211-0000-OK",
+            "status": "done",
+            "outcome": "done",
+            "duration_s": 120,
+        }
+    ]
+    report = discover_failure_modes(records)
+    assert report["status"] == "clean"
+    assert report["real_failure_count"] == 0
+    assert report["clusters"] == {}
+    assert generate_promptfoo_regressions(report) == []
+
+
+def test_pipeline_reads_jsonl_and_writes_report_and_yaml(tmp_path: Path):
+    trace_file = tmp_path / "traces.jsonl"
+    trace_file.write_text(
+        "\n".join(
+            [
+                json.dumps(
+                    {
+                        "task": "T-FAIL-1",
+                        "action": "release claim",
+                        "status": "failed",
+                        "outcome": "failed",
+                        "duration_s": 4,
+                    }
+                ),
+                json.dumps(
+                    {
+                        "task": "T-OK-1",
+                        "action": "deliver",
+                        "status": "done",
+                        "outcome": "done",
+                        "duration_s": 40,
+                    }
+                ),
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    out_report = tmp_path / "report.json"
+    out_yaml = tmp_path / "regressions.yaml"
+
+    report = run_error_discovery_pipeline(
+        trace_paths=[trace_file],
+        report_output_path=out_report,
+        promptfoo_output_path=out_yaml,
+    )
+    assert report["real_failure_count"] == 1
+    assert out_report.exists()
+    assert out_yaml.exists()
+
+    loaded_yaml = yaml.safe_load(out_yaml.read_text(encoding="utf-8"))
+    assert isinstance(loaded_yaml, list)
+    assert len(loaded_yaml) == 1
+    assert loaded_yaml[0]["assert"][0]["type"] == "javascript"
