@@ -7,9 +7,9 @@ One page that says where the current truth lives. If another file disagrees with
 | Repo | Visibility | Holds |
 |------|-----------|-------|
 | `Daisuke134/anicca` (this repo) | Public | All code, products, research, evals, public docs |
-| `Daisuke134/anicca-ops` | Private | Team communication and operating state, archives. No new secrets are added (legacy `secrets/` stays as is until 1Password is ready; no purge, no deletion) |
+| `Daisuke134/anicca-secrets` | Private | Encrypted company credential fallback and private operating records as they move over |
 
-`Daisuke134/anicca-products` is being folded into `products/anicca-products/` here. It still deploys aniccaai.com until cutover (see anicca-ops `team/TWO-REPOS.md`). Do not start new work there unless it must deploy.
+`Daisuke134/anicca-products` still serves as a production deploy source during the move into `products/anicca-products/`. `Daisuke134/anicca-ops` still hosts live team operations and the current credential helper. The [private migration record](https://github.com/Daisuke134/anicca-secrets/blob/main/docs/superpowers/plans/2026-12-10-two-repo-credential-consolidation.md) tracks the cutover for both repositories.
 
 ## What to read for what
 
@@ -22,7 +22,7 @@ One page that says where the current truth lives. If another file disagrees with
 | Product code | `apps/`, `products/` in this repo |
 | Manager model / ManagerBench | `models/`, `benchmarks/managerbench/` in this repo |
 | Maritime simulation hosting | anicca-ops `files/maritime-simulation-hosting-2026-11-29.md` |
-| Credentials | Owner decision: 1Password when ready; no purge, no deletion, no new secrets in repos. Existing legacy entries stay as they are. Never copy values into any repo, issue or chat. |
+| Credentials | Follow the [private access guide](https://github.com/Daisuke134/anicca-secrets#readme). Agent runtimes use 1Password or decrypt items with their registered key. Actions uses only the secrets consumed by its jobs. |
 
 ## Direction (as of 2026-12-02)
 
