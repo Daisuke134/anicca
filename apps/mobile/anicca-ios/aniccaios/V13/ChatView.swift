@@ -76,7 +76,7 @@ struct ChatView: View {
 
                         goalsCard
 
-                        learnedCard
+                        interviewBanner
 
                         ForEach(messages) { m in
                             if m.fromUser { userBubble(m.text) } else { bubble(m.text) }
@@ -91,13 +91,12 @@ struct ChatView: View {
                         Color.clear.frame(height: 1).id("bottom")
                     }
                     .padding(.horizontal, 16)
-                    .padding(.top, 8)
+                    .padding(.top, 16)
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .onChange(of: messages) { _ in persist(); withAnimation { proxy.scrollTo("bottom") } }
                 .onChange(of: pending) { _ in withAnimation { proxy.scrollTo("bottom") } }
             }
-            interviewBanner
             inputBar
         }
         .background(Theme.bg.ignoresSafeArea())
@@ -171,8 +170,6 @@ struct ChatView: View {
             .background(Theme.card)
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.edge, lineWidth: 1))
-            .padding(.horizontal, 16)
-            .padding(.bottom, 6)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("v13-iv-open")
@@ -211,13 +208,6 @@ struct ChatView: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("v13-goal-\(i)")
             }
-        }
-    }
-
-    private var learnedCard: some View {
-        card(title: L10n.t("アニッチャが知ったこと", "What Anicca learned"), trailing: nil) {
-            Text("・\(L10n.t("目標", "Goal")): \(state.goal.isEmpty ? L10n.t("まだひみつ", "a secret for now") : state.goal)")
-            Text("・\(L10n.t("ねむり", "Sleep")): \(state.sleepTitle ?? "--")")
         }
     }
 
