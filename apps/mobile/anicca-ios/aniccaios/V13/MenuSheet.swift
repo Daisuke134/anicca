@@ -46,7 +46,7 @@ struct V13MenuSheet: View {
                     .accessibilityIdentifier("v13-menu-pro")
                 }
                 Section(L10n.t("このアプリについて", "About")) {
-                    Text(L10n.t("性格の質問は、ビッグファイブ 44項目(BFI-44／John et al., 1999)を参考にした独自の言い回しです。BFI-44そのものではありません。",
+                    Text(L10n.t("性格の質問は、ビッグファイブ44項目(ビーエフアイ44／ジョンら(1999))を参考にした独自の言い回しです。ビーエフアイ44そのものではありません。",
                                 "The personality questions use our own wording informed by the 44-item Big Five (BFI-44; John et al., 1999). They are not the BFI-44 itself."))
                         .font(.footnote).foregroundStyle(Theme.grey)
                         .accessibilityIdentifier("v13-menu-sources")
