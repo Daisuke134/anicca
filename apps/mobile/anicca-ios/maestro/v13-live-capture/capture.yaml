@@ -12,7 +12,7 @@ appId: ai.anicca.app.ios
 - tapOn: { id: "v13-s00-continue" }
 - extendedWaitUntil: { visible: { id: "v13-s01-input" }, timeout: 15000 }
 - tapOn: { id: "v13-s01-input" }
-- inputText: "ダイス"
+- inputText: "レン"
 - takeScreenshot: 03-name
 - tapOn: { id: "v13-s01-continue" }
 - extendedWaitUntil: { visible: { id: "v13-s02-continue" }, timeout: 15000 }
@@ -71,7 +71,7 @@ appId: ai.anicca.app.ios
 - tapOn: { id: "v13-s14-continue" }
 - extendedWaitUntil: { visible: { id: "v13-s15-input" }, timeout: 15000 }
 - tapOn: { id: "v13-s15-input" }
-- inputText: "朝ちゃんと起きたい"
+- inputText: "夜ふかししない"
 - takeScreenshot: 27-goal
 - tapOn: { id: "v13-s15-continue" }
 - extendedWaitUntil: { visible: { id: "v13-paywall-real" }, timeout: 30000 }
@@ -110,7 +110,7 @@ appId: ai.anicca.app.ios
 - takeScreenshot: 40-menu-open
 - tapOn: { id: "v13-menu-goal" }
 - eraseText: 40
-- inputText: "Sleep before midnight"
+- inputText: "23時に寝る"
 - tapOn: { id: "v13-menu-goal-save" }
 - takeScreenshot: 41-menu-goal-saved
 - tapOn: { text: "Done", optional: true }
