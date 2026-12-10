@@ -13,6 +13,9 @@ from pathlib import Path
 
 WINDOW_SEC = 1800
 ENGAGED = {'notification_opened', 'app_opened', 'saved', 'shared'}
+POSITIVE_EVENTS = {'responded', 'completed_step', 'thumbs_up'}
+NEGATIVE_EVENTS = {'skipped', 'dismissed', 'thumbs_down'}
+DELIVERY_EVENTS = {'notification_delivered', 'shown'}
 
 
 def reaction_label(decision, now):
@@ -53,6 +56,141 @@ def export_cases(path, now=None):
                     row['response'][key] = min(row['response'].get(key, stamp), stamp)
             row['label'], row['label_basis'] = reaction_label(decision, now)
             yield row
+
+
+def _v2_outcome(decision, events, now, window_sec):
+    decision_at = decision['decision_point_at']
+    in_window = [
+        e for e in events
+        if decision_at <= e['observed_at'] <= decision_at + window_sec
+    ]
+    in_window_names = {e['event'] for e in in_window}
+
+    benefit_events = [
+        e for e in in_window
+        if e['event'] == 'benefit_check' and e.get('benefit_score') is not None
+    ]
+    participant_benefit = None
+    if benefit_events:
+        latest_benefit = max(benefit_events, key=lambda e: e['observed_at'])
+        participant_benefit = float(latest_benefit['benefit_score'])
+
+    if not decision['treatment_assigned']:
+        if now < decision_at + window_sec:
+            return None, 'window_open', participant_benefit
+        if in_window_names & POSITIVE_EVENTS:
+            return 1.0, 'control_observed', participant_benefit
+        if in_window_names & ENGAGED:
+            return 0.5, 'control_observed', participant_benefit
+        return 0.0, 'control_observed', participant_benefit
+
+    delivered = any(e['event'] in DELIVERY_EVENTS for e in events)
+    if in_window_names & POSITIVE_EVENTS:
+        return 1.0, 'responded_in_window', participant_benefit
+    if in_window_names & ENGAGED:
+        return 0.5, 'engaged_in_window', participant_benefit
+    if (in_window_names & NEGATIVE_EVENTS) and delivered:
+        return 0.0, 'skipped_after_delivery', participant_benefit
+    if delivered:
+        if now >= decision_at + window_sec:
+            return 0.0, 'no_reaction_after_delivery', participant_benefit
+        return None, 'window_open', participant_benefit
+    return None, 'delivery_unconfirmed', participant_benefit
+
+
+def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WINDOW_SEC):
+    """Read-only v2 ManagerBench exporter from the JSONL decision/event journal.
+
+    Enforces consent gating, availability filtering, synthetic separation,
+    no-send control preservation, and proximal engagement vs. participant benefit separation.
+    """
+    now = time.time() if now is None else now
+    counts = {
+        'real_cases': 0,
+        'synthetic_cases': 0,
+        'excluded_synthetic': 0,
+        'excluded_no_consent': 0,
+        'excluded_unavailable': 0,
+    }
+    journal_path = Path(path)
+    if not journal_path.exists():
+        return {'cases': [], 'counts': counts}
+
+    decisions = {}
+    events_by_key = {}
+    with journal_path.open('r', encoding='utf-8') as journal:
+        for line in journal:
+            line = line.strip()
+            if not line:
+                continue
+            row = json.loads(line)
+            if row.get('schema_version') != 'v2':
+                continue
+            key = (row['person_id'], row['case_id'])
+            if 'event' in row:
+                events_by_key.setdefault(key, []).append(row)
+            elif 'treatment_assigned' in row:
+                decisions[key] = row
+
+    cases = []
+    ordered_keys = sorted(
+        decisions.keys(),
+        key=lambda k: (decisions[k]['decision_point_at'], k[0], k[1]),
+    )
+    for key in ordered_keys:
+        decision = decisions[key]
+        events = events_by_key.get(key, [])
+
+        has_consent = bool(decision.get('consent', {}).get('research_data', False))
+        revoked = any(e['event'] == 'consent_revoked' for e in events)
+        if not has_consent or revoked:
+            counts['excluded_no_consent'] += 1
+            continue
+
+        if not decision.get('available', False):
+            counts['excluded_unavailable'] += 1
+            continue
+
+        is_synthetic = bool(decision.get('is_synthetic', False))
+        if is_synthetic and not include_synthetic:
+            counts['excluded_synthetic'] += 1
+            continue
+
+        proximal_engagement, outcome_status, participant_benefit = _v2_outcome(
+            decision, events, now, window_sec,
+        )
+
+        if is_synthetic:
+            counts['synthetic_cases'] += 1
+        else:
+            counts['real_cases'] += 1
+
+        cases.append({
+            'schema_version': 'v2',
+            'case_id': decision['case_id'],
+            'person_id': decision['person_id'],
+            'delivery_id': decision.get('delivery_id'),
+            'surface': decision['surface'],
+            'decision_point_at': decision['decision_point_at'],
+            'personal_history': dict(decision['personal_history']),
+            'treatment_assigned': decision['treatment_assigned'],
+            'assigned_probability': decision['assigned_probability'],
+            'policy_mode': decision['policy_mode'],
+            'candidate_ids': list(decision['candidate_ids']),
+            'candidate_probabilities': dict(decision['candidate_probabilities']),
+            'chosen_action_id': decision['chosen_action_id'],
+            'intervention_type': decision['intervention_type'],
+            'sim_predictions': dict(decision['sim_predictions']) if decision.get('sim_predictions') is not None else None,
+            'policy_version': decision['policy_version'],
+            'backend': decision['backend'],
+            'fallback': decision['fallback'],
+            'proximal_engagement': proximal_engagement,
+            'participant_benefit': participant_benefit,
+            'outcome_status': outcome_status,
+            'is_synthetic': is_synthetic,
+        })
+
+    return {'cases': cases, 'counts': counts}
 
 
 if __name__ == '__main__':
