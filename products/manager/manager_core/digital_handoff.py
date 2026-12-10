@@ -16,7 +16,7 @@ import re
 from .digital_environment import PAGES, PUBLISH_PREFIX, _valid_manifest, verify_readback
 from .models.source import _aware
 
-REPOSITORY = 'Daisuke134/life-manager'
+REPOSITORY = 'Daisuke134/anicca'
 SOURCE_REF = 'refs/heads/research/manager-product-r006-20261020'
 MAIN_REF = 'refs/heads/main'
 WORKFLOW = '.github/workflows/manager-phase06-service.yml'
