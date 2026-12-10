@@ -368,7 +368,52 @@ nudge-prediction rows will be audited for whether stored raw predictions
 allow a type-split re-aggregation; any re-aggregation is pre-registered
 first (numbers frozen before computation).
 
+## 11. SC-1 Phase A — simulation-workload characterization (pre-registered, #1784)
+
+Measurement practice copied from ScaleSim (arXiv 2601.21473,
+author-reported and not independently reproduced here; their 1.74x
+serving speedup is **their** number, we claim nothing about it):
+observe sparse agent activation and invocation distance **before**
+claiming anything about scale. Pre-registration:
+anicca-ops #1562 (issuecomment-7571309436), frozen before any
+measurement. N = 1,000 agents x 200 steps, seed 20261210, deterministic
+generator (stdlib only).
+
+| Workload pattern | Active fraction (median) | Active fraction (p90) | Max simultaneous active | Invocation distance p50 | p90 |
+|---|---|---|---|---|---|
+| independent (AgentSociety-style) | 0.168 | 0.184 | 288 | 3 | 11 |
+| interaction (Generative-Agents-style) | 0.153 | 0.170 | 226 | 6 | 18 |
+| diffusion (BFS cascade, bursty) | 0.000 | 0.015 | 549 | 20 | 36 |
+| anicca-tick (our circadian society-sim shape) | 0.105 | 0.296 | 367 | 7 | 27 |
+
+Reading: all four patterns are sparsely activated on a per-step basis
+(the diffusion pattern is bursty: idle most steps, up to 54.9% during a
+cascade). Our planned tick-driven society sim sits in the same sparse
+regime (median 10.5%, evening-peak p90 29.6%) — the workload property
+the serving literature exploits exists in our shape. Invocation
+distance (oracle, computed on the frozen schedule) is short-tailed for
+independent/interaction and long-tailed for diffusion/tick.
+
+Frozen-prediction check (pre-registration prediction 1): anicca-tick
+median active fraction was predicted in 5-30%; measured 10.5% — hit.
+
+Caveats: schedules are synthetic and parameter-dependent (grid size,
+thresholds, durations are pinned in the generator, not learned from
+real usage); invocation distances are oracle values from the frozen
+schedule, not estimates from a running system.
+
+Artifacts: generator
+[`benchmarks/managerbench/sc1/workload_characterization.py`](sc1/workload_characterization.py)
+(parameters frozen in source), raw per-step schedules and summary with
+schedule SHA-256s
+[`benchmarks/managerbench/sc1/out/`](sc1/out/)
+(`sc1-phaseA-summary.json`). Reproduce:
+`python3 benchmarks/managerbench/sc1/workload_characterization.py --out-dir /tmp/sc1-out`.
+
 ## What is NOT measured yet
+
+- SC-1 Phase B (agent-count sweep vs GPU memory/throughput on SGLang + Qwen2.5-7B with vanilla-SGLang and HiCache off-the-shelf baselines): pre-registered on anicca-ops #1562 (issuecomment-7571309436, method from arXiv 2601.21473, https://arxiv.org/abs/2601.21473, author-reported); not executed — no GPU secured yet (rental capped at $30, credit applications pending) — no numeric claims.
+- Per-agent LoRA-adapter memory track (ScaleSim manages LoRA + prefix; SC-1 measures the prefix track only): not measured — no numeric claims.
 
 - Real intervention cases from the Anicca app: **0** (logging gap,
   README "Known gaps" #1).
