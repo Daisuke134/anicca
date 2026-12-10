@@ -42,6 +42,7 @@ struct AIConsentView: View {
                         .font(.footnote).foregroundStyle(Theme.accent)
                 }
                 Button {
+                    V13Analytics.consentAgreed()
                     ConsentStore.agree()
                     onAgree()
                 } label: {
@@ -70,6 +71,7 @@ struct AIConsentView: View {
         }
         .background(Theme.bg.ignoresSafeArea())
         .accessibilityIdentifier("v13-consent")
+        .onAppear { V13Analytics.consentViewed() }
     }
 
     private func bullet(_ text: String) -> some View {

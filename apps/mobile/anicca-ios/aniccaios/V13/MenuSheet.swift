@@ -64,7 +64,7 @@ struct V13MenuSheet: View {
             .navigationTitle(L10n.t("メニュー", "Menu"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L10n.t("閉じる", "Done")) { saveGoal(); dismiss() } } }
-            .onAppear { goalDraft = state.goal }
+            .onAppear { goalDraft = state.goal; V13Analytics.menuOpened() }
         }
         .accessibilityIdentifier("v13-menu")
     }

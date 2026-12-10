@@ -1,0 +1,75 @@
+import Foundation
+import Mixpanel
+
+/// v13 フローの計測配線 (本人指示 12/10 13:06: v13 も既存と同じイベント分類で計測する)。
+/// 既存の AnalyticsEvent 分類をそのまま使い、property の flow="v13" で旧フローと区別する。
+/// 回答内容・チャット本文は一切送らない (オンボーディング回答は端末に留める既存方針と同じ)。
+@MainActor
+enum V13Analytics {
+    static let flow = "v13"
+
+    private static func stepName(_ index: Int) -> String {
+        let steps = OnboardingConfig.steps
+        guard steps.indices.contains(index) else { return "done" }
+        switch steps[index].kind {
+        case .welcome: return "welcome"
+        case .input(let key, _, _): return "input.\(key)"
+        case .choice(let key, _, _, _): return "choice.\(key)"
+        case .scenario(let key, _): return "scenario.\(key)"
+        case .notification: return "notification"
+        case .paywall(let index): return "paywall.\(index)"
+        }
+    }
+
+    static func onboardingStarted() {
+        AnalyticsManager.shared.track(.onboardingStarted, properties: ["flow": flow])
+    }
+    static func onboardingStepViewed(_ index: Int) {
+        let p: [String: MixpanelType] = ["flow": flow, "step": stepName(index), "step_index": index]
+        AnalyticsManager.shared.track(.onboardingStepViewed, properties: p)
+    }
+    static func onboardingStepCompleted(_ index: Int) {
+        let p: [String: MixpanelType] = ["flow": flow, "step": stepName(index), "step_index": index]
+        AnalyticsManager.shared.track(.onboardingStepCompleted, properties: p)
+    }
+    static func onboardingPaywallArrived() {
+        AnalyticsManager.shared.track(.onboardingPaywallArrived, properties: ["flow": flow])
+    }
+    static func onboardingCompleted() {
+        AnalyticsManager.shared.track(.onboardingCompleted, properties: ["flow": flow])
+    }
+
+    static func consentViewed() {
+        AnalyticsManager.shared.track(.onboardingStepViewed, properties: ["flow": flow, "step": "ai_consent"])
+    }
+    static func consentAgreed() {
+        AnalyticsManager.shared.track(.onboardingStepCompleted, properties: ["flow": flow, "step": "ai_consent"])
+    }
+
+    static func chatOpened() {
+        AnalyticsManager.shared.track(.talkTabOpened, properties: ["flow": flow])
+        AnalyticsManager.shared.track(.sessionStarted, properties: ["flow": flow, "surface": "chat"])
+    }
+    static func chatClosed() {
+        AnalyticsManager.shared.track(.sessionCompleted, properties: ["flow": flow, "surface": "chat"])
+    }
+    /// チャットの返答が届いた = v13 の intervention 配信。既存の intervention_delivered 分類に載せる。
+    static func chatReplyDelivered(deliveryId: String) {
+        AnalyticsManager.shared.trackInterventionDelivered(
+            deliveryId: deliveryId, messageId: deliveryId,
+            candidateIDs: nil, assignedProbability: nil,
+            source: "v13_chat", at: Date()
+        )
+    }
+
+    static func interviewOpened() {
+        AnalyticsManager.shared.track(.sessionStarted, properties: ["flow": flow, "surface": "interview"])
+    }
+    static func interviewClosed() {
+        AnalyticsManager.shared.track(.sessionCompleted, properties: ["flow": flow, "surface": "interview"])
+    }
+
+    static func menuOpened() {
+        AnalyticsManager.shared.track(.settingsOpened, properties: ["flow": flow])
+    }
+}
