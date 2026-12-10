@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 import RiveRuntime
 
 /// マスコット (アニッチャ) の状態別モーション (本人指示 12/10 12:18: Rive で待機/喜ぶ/考える/励ます/ゴール達成)。
@@ -26,7 +27,7 @@ private final class AniccaMascotRiveModel: ObservableObject {
             try model.setStateMachine(Self.stateMachineName)
             viewModel = RiveViewModel(
                 model, stateMachineName: Self.stateMachineName,
-                fit: .fit, autoPlay: true
+                fit: .contain, autoPlay: true
             )
         } catch {
             // アセットが読めないときは静かなフォールバック (呼び出し側が静止画を出す)
