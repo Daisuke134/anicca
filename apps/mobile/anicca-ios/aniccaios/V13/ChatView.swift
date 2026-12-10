@@ -139,12 +139,14 @@ struct ChatView: View {
             await loadTwinChip()
         }
         .onAppear {
+            V13Analytics.chatOpened()
             // 開くたびに7日分を張り直す(窓が尽きないように)。未許可ならシステムが捨てるので無害。
             ReminderPlanner.scheduleNextDays(name: state.name, goal: state.goal)
             ReminderPlanner.logDeliveredOnOpen { id, event in
                 DispatchQueue.main.async { recordEvent(event, id: id, value: nil) }
             }
         }
+        .onDisappear { V13Analytics.chatClosed() }
     }
 
     // MARK: 1日の無料枠(ユーザーのメッセージ数)。課金済みなら無制限。
@@ -368,6 +370,7 @@ struct ChatView: View {
                     messages.append(ChatMessage(fromUser: false, text: reply))
                     let sid = "chat-\(UUID().uuidString)"; stimulusId = sid
                     recordEvent("delivered", id: sid, value: nil)
+                    V13Analytics.chatReplyDelivered(deliveryId: sid)
                 } else { failed = true }
             }
         }
