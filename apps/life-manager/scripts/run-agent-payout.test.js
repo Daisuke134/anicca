@@ -102,6 +102,36 @@ test("protected wallet reader requires a regular 0600 file whose key derives its
   await assert.rejects(() => readProtectedWallet(path), /derive|match/i);
 });
 
+test("ANICCA_HOME defaults and auto‑generates a signing key when missing", async () => {
+  const originalHome = process.env.ANICCA_HOME;
+  delete process.env.ANICCA_HOME;
+  const tmp = mkdtempSync(join(tmpdir(), "anicca-home-"));
+  // Mock homedir to point to our temporary directory.
+  const originalHomedir = os.homedir;
+  os.homedir = () => tmp;
+
+  // Ensure no wallet exists initially.
+  const walletPath = path.join(tmp, "wallet.json");
+  assert.equal(fs.existsSync(walletPath), false);
+
+  // Require the module to trigger the auto‑generation logic.
+  const { getOrCreateWalletPath } = require("./run-agent-payout.js");
+  const generatedPath = getOrCreateWalletPath();
+
+  assert.equal(generatedPath, walletPath);
+  assert.equal(fs.existsSync(walletPath), true);
+  const walletData = JSON.parse(fs.readFileSync(walletPath, "utf8"));
+  assert.ok(walletData.address.startsWith("0x"));
+  assert.ok(walletData.privateKey.startsWith("0x"));
+  const stats = fs.statSync(walletPath);
+  assert.equal(stats.mode & 0o777, 0o600);
+
+  // Cleanup and restore environment.
+  delete process.env.ANICCA_HOME;
+  os.homedir = originalHomedir;
+  if (originalHome !== undefined) process.env.ANICCA_HOME = originalHome;
+});
+
 test("Base balance reader performs one canonical USDC balanceOf call and returns exact atomic units", async () => {
   const calls = [];
   const fetchImpl = async (url, init) => {

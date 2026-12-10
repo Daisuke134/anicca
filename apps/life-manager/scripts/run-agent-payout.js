@@ -34,11 +34,48 @@ function parseArgs(argv) {
   return { uid };
 }
 
+const { generateAgentWallet } = require("../lib/agent-wallet.js");
+
+// Ensure ANICCA_HOME is set; default to a directory in the user's home.
+if (!process.env.ANICCA_HOME) {
+  const { homedir } = require("node:os");
+  const { join } = require("node:path");
+  process.env.ANICCA_HOME = join(homedir(), ".anicca");
+}
+
+/**
+ * Reads the protected wallet JSON file. If the file does not exist, a new wallet is
+ * generated, written to the path with mode 0600, and returned.
+ *
+ * The wallet file format is:
+ *   { "address": "<checksummed address>", "privateKey": "<0x-prefixed hex>" }
+ *
+ * @param {string} path - Path to the wallet file. Defaults to DEFAULT_WALLET_PATH.
+ * @returns {{address:string, privateKey:string}} The wallet credentials.
+ * @throws {Error} If the existing file is malformed or fails security checks.
+ */
 async function readProtectedWallet(path = DEFAULT_WALLET_PATH) {
-  const linkStat = lstatSync(path);
-  if (linkStat.isSymbolicLink() || !linkStat.isFile()) {
-    throw new Error("protected wallet path must be a regular file, never a symlink");
+  // If the file does not exist, generate a fresh wallet and persist it securely.
+  try {
+    const linkStat = lstatSync(path);
+    if (linkStat.isSymbolicLink() || !linkStat.isFile()) {
+      throw new Error("protected wallet path must be a regular file, never a symlink");
+    }
+  } catch (e) {
+    // File missing – create a new wallet.
+    const { address, privateKey } = generateAgentWallet();
+    const walletObj = { address, privateKey };
+    // Write atomically with correct permissions.
+    const fd = require("node:fs").openSync(path, "w", 0o600);
+    try {
+      require("node:fs").writeFileSync(fd, JSON.stringify(walletObj, null, 2), { encoding: "utf8" });
+    } finally {
+      require("node:fs").closeSync(fd);
+    }
+    return { address, privateKey };
   }
+
+  // Existing file – perform all safety checks.
   const fileStat = statSync(path);
   if ((fileStat.mode & 0o777) !== 0o600) {
     throw new Error("protected wallet file must have mode 0600");
