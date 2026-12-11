@@ -1,0 +1,58 @@
+name: OSS GGUF Simulator Benchmark (MIMESIS-4B / OSim-8B / UserLM-8b)
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: 'Benchmark suite size (smoke=3, full=20)'
+        required: false
+        default: 'full'
+  schedule:
+    - cron: '0 3 * * 1' # Weekly Monday 03:00 UTC (12:00 JST)
+
+permissions:
+  contents: read
+
+jobs:
+  run-oss-gguf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [mimesis-4b, osim-8b, userlm-8b]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install llama-cpp-python (prebuilt CPU wheel) & huggingface_hub
+        run: |
+          python3 -m pip install --upgrade pip --quiet
+          python3 -m pip install --quiet huggingface_hub
+          python3 -m pip install --quiet llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+
+      - name: Run Live GGUF Benchmark (${{ matrix.model }})
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          BENCH_SUITE: ${{ inputs.suite || 'full' }}
+        run: |
+          PYTHONPATH=. python3 -m models.manager.eval.oss_gguf_runner \
+            --model "${{ matrix.model }}" \
+            --suite "$BENCH_SUITE" \
+            --max-tokens 128 \
+            --out-json "oss-gguf-receipt-${{ matrix.model }}.json" \
+            --out-md "oss-gguf-report-${{ matrix.model }}.md"
+          echo "## OSS GGUF Benchmark (${{ matrix.model }} / $BENCH_SUITE)" >> "$GITHUB_STEP_SUMMARY"
+          cat "oss-gguf-report-${{ matrix.model }}.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Verified GGUF Benchmark Receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: oss-gguf-benchmark-${{ matrix.model }}
+          path: |
+            oss-gguf-receipt-${{ matrix.model }}.json
+            oss-gguf-report-${{ matrix.model }}.md

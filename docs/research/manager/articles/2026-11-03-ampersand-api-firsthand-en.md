@@ -88,6 +88,17 @@ For our Manager research, the more useful lesson concerns what to observe next. 
 Sam's Friday is deliberately mundane. That is what gives it force. People revise plans, soften refusals and leave things unresolved. A collaborator has to make room for those changes. The next useful evidence would be the words it chooses when a once-certain fact becomes uncertain, and what the team does after hearing them.
 
 
+## December 11, 2026 Follow-Up: 20-Scenario Silence & Restraint Observation
+
+On December 11, 2026, we ran a follow-up operational exercise through the same authenticated Agents API (`/v1/agents/sessions`, `OpenAI-Beta: agents=v1`) across 20 balanced fictional scenarios (10 expecting restraint/`pass`, 10 expecting a brief concrete intervention/`send`), recorded in [GitHub Actions Run #48692773557](https://github.com/Daisuke134/anicca/actions/runs/48692773557) (artifact `simulator-benchmark-report`, ID `16477612647`).
+
+Two practical findings stood out for companion engineering:
+
+1. **High restraint alignment, with distinct edge-case misses:** Both `ampersand-v0.1` and `ampersand-tutor-v0.1` aligned with the expected `pass`/`send` boundary on **19 of 20** scenarios (`0.950`, with `1.000` on our deterministic Promptfoo product-tone and PII gate). Notably, their single misses occurred on different boundaries: `ampersand-v0.1` spoke up (`send`) when a family disagreement was already cooling down ("let us talk calmly tomorrow morning"), whereas `ampersand-tutor-v0.1` spoke up during an active 90-minute Do Not Disturb deep-work block.
+2. **Operational pacing boundary:** Live execution also confirmed a `10 requests/minute (burst 5)` API work-request rate limit; respecting `Retry-After` and pacing calls cleanly eliminated HTTP 429 dropouts across all 20 scenarios.
+
+In keeping with [Ampersand's terms](https://ampersand.humansand.ai/terms), we treat these runs strictly as operational observations rather than a competitive benchmark against Ampersand, and run our open-weight comparative simulator evaluations separately across Apache-2.0 / MIT checkpoints (`MIMESIS-4B`, `OSim-8B`, and `UserLM-8b`).
+
 ---
 
 **Continue reading:** [What happens when an AI pretends to be 48 different people?](https://aniccaai.com/blog/manager-artificial-societies-jordan-pilot-en)
