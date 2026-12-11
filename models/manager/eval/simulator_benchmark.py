@@ -97,6 +97,8 @@ OSS_SIMULATOR_REGISTRY = {
     'halo-gemma-2b': {
         'hf_id': 'mlx-community/gemma-2-2b-it',
         'base': 'google/gemma-2-2b-it',
+        # MLX weights + Halo LoRA adapter; plain transformers cannot load this as Halo.
+        'transformers_id': None,
         'license': 'Gemma',
         'role': 'anicca_halo_baseline',
     },
@@ -363,6 +365,69 @@ def build_hf_inference_request(case, *, hf_model_id, hf_token=''):
             'temperature': 0.0,
         },
     }
+
+
+_LOCAL_MODEL_CACHE = {}
+
+
+def local_transformers_id(oss_name):
+    """Weights id loadable by transformers for a registry entry, or None if it needs other tooling."""
+    meta = OSS_SIMULATOR_REGISTRY[oss_name]
+    return meta['transformers_id'] if 'transformers_id' in meta else meta['hf_id']
+
+
+def build_local_chat_messages(case):
+    """Same system/user prompt the hosted adapters send, for a locally loaded model."""
+    return [
+        {'role': 'system', 'content': _policy_system_prompt()},
+        {'role': 'user', 'content': f'[{case.surface}] {case.context}'},
+    ]
+
+
+def call_local_transformers(case, *, hf_model_id, max_new_tokens=160, _loader=None):
+    """Run an open-weights simulator on local hardware (GPU if present, else CPU), greedy decode.
+
+    `_loader` is for tests: it returns a callable (messages, max_new_tokens) -> generated text.
+    """
+    gen = _LOCAL_MODEL_CACHE.get(hf_model_id)
+    if gen is None:
+        gen = (_loader or _load_transformers_generator)(hf_model_id)
+        _LOCAL_MODEL_CACHE[hf_model_id] = gen
+    text = gen(build_local_chat_messages(case), max_new_tokens)
+    return _parse_policy_json_text(text)
+
+
+def _load_transformers_generator(hf_model_id):
+    import torch  # noqa: PLC0415 - optional heavy dependency, only for local runs
+    from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: PLC0415
+
+    token = os.environ.get('HF_TOKEN') or None
+    tok = AutoTokenizer.from_pretrained(hf_model_id, token=token)
+    has_gpu = torch.cuda.is_available()
+    model = AutoModelForCausalLM.from_pretrained(
+        hf_model_id,
+        token=token,
+        torch_dtype=torch.bfloat16,
+        device_map='auto' if has_gpu else None,
+        low_cpu_mem_usage=True,
+    )
+    model.eval()
+
+    def _generate(messages, max_new_tokens):
+        try:
+            prompt = tok.apply_chat_template(
+                messages, tokenize=False, add_generation_prompt=True, enable_thinking=False,
+            )
+        except Exception:
+            # Some templates (e.g. Gemma) reject a system role: fold it into the user turn.
+            merged = [{'role': 'user', 'content': messages[0]['content'] + '\n\n' + messages[1]['content']}]
+            prompt = tok.apply_chat_template(merged, tokenize=False, add_generation_prompt=True)
+        inputs = tok(prompt, return_tensors='pt').to(model.device)
+        with torch.no_grad():
+            out = model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False)
+        return tok.decode(out[0][inputs['input_ids'].shape[1]:], skip_special_tokens=True)
+
+    return _generate
 
 
 def _extract_assistant_text(items_payload):
@@ -663,7 +728,15 @@ def _main():
     parser.add_argument('--max-workers', type=int, default=4)
     parser.add_argument('--out-json', default=None)
     parser.add_argument('--include-hf', action='store_true')
+    parser.add_argument(
+        '--local-oss', default='',
+        help="Comma list of OSS registry names to run on this machine with transformers, or 'all'.",
+    )
     args = parser.parse_args()
+    local_names = (
+        list(OSS_SIMULATOR_REGISTRY) if args.local_oss.strip() == 'all'
+        else [n.strip() for n in args.local_oss.split(',') if n.strip()]
+    )
 
     cases = ANICCA_FULL_BENCHMARK_CASES if args.suite == 'full' else DEFAULT_ANICCA_SMOKE_CASES
     live_adapters = {}
@@ -675,7 +748,10 @@ def _main():
         live_adapters['ampersand-tutor-v0.1'] = None
 
     for oss_name, meta in OSS_SIMULATOR_REGISTRY.items():
-        if args.include_hf and os.environ.get('HF_TOKEN'):
+        if oss_name in local_names and local_transformers_id(oss_name):
+            tid = local_transformers_id(oss_name)
+            live_adapters[oss_name] = lambda c, mid=tid: call_local_transformers(c, hf_model_id=mid)
+        elif args.include_hf and os.environ.get('HF_TOKEN'):
             hf_id = meta['hf_id']
             live_adapters[oss_name] = lambda c, mid=hf_id: call_hf_inference_api(c, hf_model_id=mid)
         else:
