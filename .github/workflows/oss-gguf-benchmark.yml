@@ -16,11 +16,11 @@ on:
         type: choice
         options: [smoke, full, l1_50, real_hillstrom_500]
       ablation:
-        description: 'Ablation arms (baseline, or all = baseline + thinking-off + thinking-off-grammar)'
+        description: 'Ablation arms (baseline, thinking-off-grammar, or all = baseline + thinking-off + thinking-off-grammar)'
         required: false
         default: 'all'
         type: choice
-        options: [baseline, all]
+        options: [baseline, thinking-off-grammar, all]
   schedule:
     - cron: '0 3 * * 1' # Weekly Monday 03:00 UTC (12:00 JST)
 
@@ -30,7 +30,7 @@ permissions:
 jobs:
   run-oss-gguf:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
@@ -77,14 +77,18 @@ jobs:
               echo
             } >> "$GITHUB_STEP_SUMMARY"
           }
-          run_arm baseline --max-tokens 128
-          if [ "$ABLATION" = "all" ]; then
-            run_arm thinking-off --enable-thinking off --max-tokens 512
+          if [ "$ABLATION" = "thinking-off-grammar" ]; then
             run_arm thinking-off-grammar --enable-thinking off --max-tokens 512 --json-grammar
+          else
+            run_arm baseline --max-tokens 128
+            if [ "$ABLATION" = "all" ]; then
+              run_arm thinking-off --enable-thinking off --max-tokens 512
+              run_arm thinking-off-grammar --enable-thinking off --max-tokens 512 --json-grammar
+            fi
           fi
 
       - name: Upload Verified GGUF Benchmark Receipts
-        if: ${{ github.event_name == 'schedule' || inputs.model == 'all' || inputs.model == matrix.model }}
+        if: ${{ always() && (github.event_name == 'schedule' || inputs.model == 'all' || inputs.model == matrix.model) }}
         uses: actions/upload-artifact@v4
         with:
           name: oss-gguf-benchmark-${{ matrix.model }}
