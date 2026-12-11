@@ -27,6 +27,7 @@ struct InterviewView: View {
         VStack(spacing: 0) {
             header
             mascot
+            similarityGauge
             Spacer()
             if done {
                 Text(L10n.t("ありがとう!教えてくれたこと、ちゃんと覚えたよ", "Thanks! I've remembered what you told me"))
@@ -84,6 +85,45 @@ struct InterviewView: View {
                    celebrateToken: done ? AnyHashable("done") : nil, celebrateExpression: "laughing")
             .padding(.top, 8)
             .accessibilityIdentifier("v13-iv-mascot")
+    }
+
+    /// リアルタイム・ツイン類似度ゲージ (回答ごとにアニメーションしながら上昇)
+    private var similarityPercent: Int {
+        let base = 25
+        let answeredKeys = state.answers.keys.filter { $0.hasPrefix("iv_") || $0 == "goal_text" }.count
+        let progress = max(answeredKeys, learnedCount)
+        return min(95, base + progress * 12)
+    }
+
+    private var similarityGauge: some View {
+        let pct = similarityPercent
+        return VStack(spacing: 6) {
+            HStack {
+                Text(L10n.t("ツイン類似度", "Twin similarity"))
+                    .font(.caption.bold())
+                    .foregroundStyle(Theme.grey)
+                Spacer()
+                Text("\(pct)%")
+                    .font(.caption.bold().monospacedDigit())
+                    .foregroundStyle(Theme.green)
+                    .contentTransition(.numericText())
+            }
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule()
+                        .fill(Theme.edge)
+                        .frame(height: 8)
+                    Capsule()
+                        .fill(Theme.greenBright)
+                        .frame(width: max(12, geo.size.width * CGFloat(pct) / 100.0), height: 8)
+                        .animation(.spring(response: 0.45, dampingFraction: 0.75), value: pct)
+                }
+            }
+            .frame(height: 8)
+        }
+        .padding(.horizontal, 28)
+        .padding(.top, 10)
+        .accessibilityIdentifier("v13-iv-similarity-gauge")
     }
 
     private var header: some View {

@@ -73,18 +73,28 @@ struct ChatClient {
     /// 回答からサーバー側にこの人のツイン(Big Fiveプロフィール)を作る。同じ人で何度呼んでも1件のまま(冪等)。
     /// 名前は送らない。200以外は false(呼び出し側は次回また試す)。
     func createTwin(answers: [String: String]) async -> Bool {
-        for attempt in 0..<2 {
-            guard let t = await token(refresh: attempt == 1) else { return false }
+        for attempt in 0..<3 {
+            guard let t = await token(refresh: attempt > 0) else { return false }
             var req = URLRequest(url: baseURL.appendingPathComponent("manager/twin"))
             req.httpMethod = "POST"
             req.timeoutInterval = 60
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.setValue("Bearer " + t, forHTTPHeaderField: "Authorization")
             req.httpBody = try? JSONSerialization.data(withJSONObject: ["answers": answers])
-            guard let (_, resp) = try? await session.data(for: req),
-                  let code = (resp as? HTTPURLResponse)?.statusCode else { return false }
-            if code == 401 && attempt == 0 { continue }
-            return code == 200
+            if let (_, resp) = try? await session.data(for: req),
+               let code = (resp as? HTTPURLResponse)?.statusCode {
+                if code == 200 { return true }
+                if (code == 401 || code >= 500) && attempt < 2 {
+                    try? await Task.sleep(nanoseconds: 800_000_000)
+                    continue
+                }
+                return false
+            }
+            if attempt < 2 {
+                await ChatClient.warmUp(baseURL: baseURL)
+                try? await Task.sleep(nanoseconds: 800_000_000)
+                continue
+            }
         }
         return false
     }
