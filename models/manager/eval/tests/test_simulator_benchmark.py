@@ -281,5 +281,20 @@ class Gate7LocalTransformersAdapterTest(unittest.TestCase):
         self.assertEqual(local_transformers_id('mimesis-4b'), 'phanviethoang1512/MIMESIS-4B')
 
 
+class Gate8LocalLoadSettingsTest(unittest.TestCase):
+    def test_t4_gets_fp16_and_4bit_stays_fp16_compute(self):
+        from models.manager.eval.simulator_benchmark import local_load_settings
+
+        self.assertEqual(local_load_settings(has_gpu=True, bf16_ok=False, load_4bit=False)['dtype'], 'float16')
+        self.assertEqual(local_load_settings(has_gpu=True, bf16_ok=True, load_4bit=False)['dtype'], 'bfloat16')
+        q = local_load_settings(has_gpu=True, bf16_ok=False, load_4bit=True)
+        self.assertTrue(q['load_4bit'])
+        self.assertFalse(local_load_settings(has_gpu=False, bf16_ok=False, load_4bit=True)['load_4bit'])
+        self.assertEqual(
+            local_load_settings(has_gpu=True, bf16_ok=False, load_4bit=False, dtype_override='float32')['dtype'],
+            'float32',
+        )
+
+
 if __name__ == '__main__':
     unittest.main()

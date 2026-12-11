@@ -397,6 +397,20 @@ def call_local_transformers(case, *, hf_model_id, max_new_tokens=160, _loader=No
     return _parse_policy_json_text(text)
 
 
+def local_load_settings(*, has_gpu, bf16_ok, load_4bit, dtype_override=None):
+    """dtype / quantization for a local run. T4-class GPUs lack bf16, so they get fp16.
+
+    dtype_override (e.g. 'float32') is for models that overflow in fp16, such as Gemma 2.
+    """
+    if dtype_override and not load_4bit:
+        return {'dtype': dtype_override, 'load_4bit': False}
+    if load_4bit and has_gpu:
+        return {'dtype': 'float16', 'load_4bit': True}
+    if has_gpu:
+        return {'dtype': 'bfloat16' if bf16_ok else 'float16', 'load_4bit': False}
+    return {'dtype': 'bfloat16', 'load_4bit': False}
+
+
 def _load_transformers_generator(hf_model_id):
     import torch  # noqa: PLC0415 - optional heavy dependency, only for local runs
     from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: PLC0415
@@ -404,13 +418,26 @@ def _load_transformers_generator(hf_model_id):
     token = os.environ.get('HF_TOKEN') or None
     tok = AutoTokenizer.from_pretrained(hf_model_id, token=token)
     has_gpu = torch.cuda.is_available()
-    model = AutoModelForCausalLM.from_pretrained(
-        hf_model_id,
-        token=token,
-        torch_dtype=torch.bfloat16,
-        device_map='auto' if has_gpu else None,
-        low_cpu_mem_usage=True,
+    settings = local_load_settings(
+        has_gpu=has_gpu,
+        bf16_ok=bool(has_gpu and torch.cuda.is_bf16_supported()),
+        load_4bit=os.environ.get('ANICCA_LOCAL_LOAD_4BIT') == '1',
+        dtype_override=os.environ.get('ANICCA_LOCAL_DTYPE') or None,
     )
+    kwargs = {
+        'token': token,
+        'torch_dtype': getattr(torch, settings['dtype']),
+        'device_map': 'auto' if has_gpu else None,
+        'low_cpu_mem_usage': True,
+    }
+    if settings['load_4bit']:
+        from transformers import BitsAndBytesConfig  # noqa: PLC0415
+
+        kwargs['quantization_config'] = BitsAndBytesConfig(
+            load_in_4bit=True, bnb_4bit_quant_type='nf4', bnb_4bit_compute_dtype=torch.float16,
+        )
+    print(f'[simulator_benchmark] loading {hf_model_id} with {settings}', file=sys.stderr)
+    model = AutoModelForCausalLM.from_pretrained(hf_model_id, **kwargs)
     model.eval()
 
     def _generate(messages, max_new_tokens):
@@ -732,7 +759,12 @@ def _main():
         '--local-oss', default='',
         help="Comma list of OSS registry names to run on this machine with transformers, or 'all'.",
     )
+    parser.add_argument(
+        '--local-weights', action='append', default=[],
+        help='NAME=PATH_OR_ID: weights to load for an OSS registry entry (e.g. a merged Halo checkpoint).',
+    )
     args = parser.parse_args()
+    weight_overrides = dict(item.split('=', 1) for item in args.local_weights)
     local_names = (
         list(OSS_SIMULATOR_REGISTRY) if args.local_oss.strip() == 'all'
         else [n.strip() for n in args.local_oss.split(',') if n.strip()]
@@ -748,8 +780,8 @@ def _main():
         live_adapters['ampersand-tutor-v0.1'] = None
 
     for oss_name, meta in OSS_SIMULATOR_REGISTRY.items():
-        if oss_name in local_names and local_transformers_id(oss_name):
-            tid = local_transformers_id(oss_name)
+        tid = weight_overrides.get(oss_name) or local_transformers_id(oss_name)
+        if oss_name in local_names and tid:
             live_adapters[oss_name] = lambda c, mid=tid: call_local_transformers(c, hf_model_id=mid)
         elif args.include_hf and os.environ.get('HF_TOKEN'):
             hf_id = meta['hf_id']
