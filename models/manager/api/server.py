@@ -32,6 +32,20 @@ Endpoints:
 - POST /v1/generate  {prompt, max_tokens?, backend?} -> {text, backend}
                      (manager-v1 only; prior is not a text generator and
                       says so with HTTP 400 instead of faking output)
+- GET  /v1/models           OpenAI-compatible model list
+- POST /v1/chat/completions OpenAI-compatible chat (R-18). Any OpenAI SDK
+                     can call Manager by pointing base_url here:
+                     * model "manager-prior": the last user message is a
+                       JSON decision request {personal_history,
+                       candidates, policy_mode?, seed?}; the reply content
+                       is the /v1/intervene result as JSON.
+                     * model "manager-v1": plain text generation.
+                     Shapes follow the OpenAI Chat Completions object, the
+                     same surface vLLM serves
+                     (https://docs.vllm.ai/en/latest/serving/online_serving/openai_compatible_server/):
+                     unknown model -> HTTP 404, stream=true -> HTTP 400
+                     (not implemented, said plainly), errors in the
+                     {"error": {...}} envelope.
 
 Run:
   MANAGER_WEIGHTS_DIR=/path/to/out/manager-v1 \
@@ -39,12 +53,16 @@ Run:
 Weights are loaded lazily on the first manager-v1 request.
 """
 
+import json
 import math
 import os
 import random
 import threading
+import time
+import uuid
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from models.manager.eval.selector import select_intervention
@@ -188,6 +206,10 @@ def score(inp: HistoryIn):
 
 @app.post("/v1/intervene")
 def intervene(inp: InterveneIn):
+    return _intervene(inp)
+
+
+def _intervene(inp: InterveneIn) -> dict:
     if not inp.candidates:
         raise HTTPException(400, "candidates must be non-empty")
     scores = []
@@ -259,18 +281,161 @@ def generate(inp: GenerateIn):
         )
     if inp.backend != "manager-v1":
         raise HTTPException(400, f"unknown backend: {inp.backend}")
+    text, _, _ = _v1_generate(inp.prompt, inp.max_tokens)
+    return {"text": text, "backend": inp.backend}
+
+
+def _v1_generate(prompt: str, max_tokens: int) -> tuple[str, int, int]:
+    """Generate with manager-v1. Returns (text, prompt_tokens, completion_tokens)."""
     import torch
 
     model, tok = _load_model()
-    ids = tok(inp.prompt, return_tensors="pt")
+    ids = tok(prompt, return_tensors="pt")
     with torch.no_grad():
         out = model.generate(
             **ids,
-            max_new_tokens=inp.max_tokens,
+            max_new_tokens=max_tokens,
             do_sample=True,
             temperature=0.8,
             top_p=0.95,
             pad_token_id=tok.eos_token_id,
         )
-    text = tok.decode(out[0][ids["input_ids"].shape[1]:], skip_special_tokens=True)
-    return {"text": text, "backend": inp.backend}
+    n_prompt = int(ids["input_ids"].shape[1])
+    new_ids = out[0][n_prompt:]
+    text = tok.decode(new_ids, skip_special_tokens=True)
+    return text, n_prompt, int(new_ids.shape[0])
+
+
+# --- OpenAI-compatible surface (R-18) ---------------------------------------
+
+OPENAI_MODELS = {
+    "manager-prior": "prior",
+    "manager-v1": "manager-v1",
+}
+_MODELS_CREATED = 1763337600  # 2026-11-17, the day this API first existed
+
+
+class ChatMessage(BaseModel):
+    role: str
+    content: str | None = None
+
+
+class ChatCompletionIn(BaseModel):
+    model: str
+    messages: list[ChatMessage]
+    stream: bool = False
+    max_tokens: int | None = None
+    max_completion_tokens: int | None = None
+    response_format: dict | None = None
+    n: int = 1
+
+
+def _openai_error(status: int, message: str, err_type: str, param: str | None = None):
+    return JSONResponse(
+        status_code=status,
+        content={
+            "error": {
+                "message": message,
+                "type": err_type,
+                "param": param,
+                "code": status,
+            }
+        },
+    )
+
+
+@app.get("/v1/models")
+def list_models():
+    return {
+        "object": "list",
+        "data": [
+            {
+                "id": model_id,
+                "object": "model",
+                "created": _MODELS_CREATED,
+                "owned_by": "anicca",
+            }
+            for model_id in OPENAI_MODELS
+        ],
+    }
+
+
+def _render_chat_prompt(messages: list[ChatMessage]) -> str:
+    lines = [f"{m.role}: {m.content or ''}" for m in messages]
+    lines.append("assistant:")
+    return "\n".join(lines)
+
+
+@app.post("/v1/chat/completions")
+def chat_completions(inp: ChatCompletionIn):
+    if inp.model not in OPENAI_MODELS:
+        return _openai_error(
+            404,
+            f"The model `{inp.model[:256]}` does not exist. "
+            f"Available: {sorted(OPENAI_MODELS)}",
+            "NotFoundError",
+            "model",
+        )
+    if inp.stream:
+        return _openai_error(
+            400, "stream=true is not implemented by the Manager API", "BadRequestError", "stream"
+        )
+    if inp.n != 1:
+        return _openai_error(400, "only n=1 is supported", "BadRequestError", "n")
+    if not inp.messages:
+        return _openai_error(400, "messages must be non-empty", "BadRequestError", "messages")
+
+    backend = OPENAI_MODELS[inp.model]
+    if backend == "prior":
+        user_msgs = [m for m in inp.messages if m.role == "user"]
+        if not user_msgs:
+            return _openai_error(
+                400, "manager-prior needs a user message", "BadRequestError", "messages"
+            )
+        try:
+            request = json.loads(user_msgs[-1].content or "")
+            decision_in = InterveneIn(**{**request, "backend": "prior"})
+        except (json.JSONDecodeError, TypeError, ValueError) as exc:
+            return _openai_error(
+                400,
+                "manager-prior is a decision model, not a text generator: the last "
+                "user message must be JSON {personal_history, candidates, "
+                f"policy_mode?, seed?}} ({type(exc).__name__})",
+                "BadRequestError",
+                "messages",
+            )
+        try:
+            decision = _intervene(decision_in)
+        except HTTPException as exc:
+            return _openai_error(exc.status_code, str(exc.detail), "BadRequestError", "messages")
+        content = json.dumps(decision, sort_keys=True)
+        # The prior reads no tokens and writes none from a tokenizer, so it
+        # reports zero usage rather than a made-up count.
+        prompt_tokens, completion_tokens = 0, 0
+        finish_reason = "stop"
+    else:
+        max_new = inp.max_completion_tokens or inp.max_tokens or 48
+        content, prompt_tokens, completion_tokens = _v1_generate(
+            _render_chat_prompt(inp.messages), max_new
+        )
+        finish_reason = "length" if completion_tokens >= max_new else "stop"
+
+    return {
+        "id": f"chatcmpl-{uuid.uuid4().hex}",
+        "object": "chat.completion",
+        "created": int(time.time()),
+        "model": inp.model,
+        "choices": [
+            {
+                "index": 0,
+                "message": {"role": "assistant", "content": content},
+                "finish_reason": finish_reason,
+                "logprobs": None,
+            }
+        ],
+        "usage": {
+            "prompt_tokens": prompt_tokens,
+            "completion_tokens": completion_tokens,
+            "total_tokens": prompt_tokens + completion_tokens,
+        },
+    }
