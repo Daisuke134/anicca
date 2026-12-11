@@ -3,10 +3,24 @@ name: OSS GGUF Simulator Benchmark (MIMESIS-4B / OSim-8B / UserLM-8b)
 on:
   workflow_dispatch:
     inputs:
+      model:
+        description: 'Model to run (all = full matrix)'
+        required: false
+        default: 'mimesis-4b'
+        type: choice
+        options: [all, mimesis-4b, osim-8b, userlm-8b]
       suite:
-        description: 'Benchmark suite size (smoke=3, full=20)'
+        description: 'Benchmark suite size (smoke=3, full=20, l1_50=50)'
         required: false
         default: 'full'
+        type: choice
+        options: [smoke, full, l1_50]
+      ablation:
+        description: 'Ablation arms (baseline, or all = baseline + thinking-off + thinking-off-grammar)'
+        required: false
+        default: 'all'
+        type: choice
+        options: [baseline, all]
   schedule:
     - cron: '0 3 * * 1' # Weekly Monday 03:00 UTC (12:00 JST)
 
@@ -16,7 +30,7 @@ permissions:
 jobs:
   run-oss-gguf:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -35,24 +49,45 @@ jobs:
           python3 -m pip install --quiet huggingface_hub
           python3 -m pip install --quiet llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
 
+      # P1-3 thinking-budget ablation (spec v2.5 §5):
+      #   baseline             -> untouched template, max_tokens=128
+      #   thinking-off         -> enable_thinking=False, max_tokens=512
+      #   thinking-off-grammar -> enable_thinking=False, max_tokens=512, JSON GBNF grammar
       - name: Run Live GGUF Benchmark (${{ matrix.model }})
+        if: ${{ github.event_name == 'schedule' || inputs.model == 'all' || inputs.model == matrix.model }}
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           BENCH_SUITE: ${{ inputs.suite || 'full' }}
+          ABLATION: ${{ inputs.ablation || 'baseline' }}
+          MODEL: ${{ matrix.model }}
         run: |
-          PYTHONPATH=. python3 -m models.manager.eval.oss_gguf_runner \
-            --model "${{ matrix.model }}" \
-            --suite "$BENCH_SUITE" \
-            --max-tokens 128 \
-            --out-json "oss-gguf-receipt-${{ matrix.model }}.json" \
-            --out-md "oss-gguf-report-${{ matrix.model }}.md"
-          echo "## OSS GGUF Benchmark (${{ matrix.model }} / $BENCH_SUITE)" >> "$GITHUB_STEP_SUMMARY"
-          cat "oss-gguf-report-${{ matrix.model }}.md" >> "$GITHUB_STEP_SUMMARY"
+          set -euo pipefail
+          run_arm () {
+            local arm="$1"; shift
+            PYTHONPATH=. python3 -m models.manager.eval.oss_gguf_runner \
+              --model "$MODEL" \
+              --suite "$BENCH_SUITE" \
+              "$@" \
+              --ablation-label "$arm" \
+              --out-json "oss-gguf-receipt-${MODEL}-${arm}.json" \
+              --out-md "oss-gguf-report-${MODEL}-${arm}.md"
+            {
+              echo "## OSS GGUF Benchmark (${MODEL} / ${BENCH_SUITE} / ${arm})"
+              cat "oss-gguf-report-${MODEL}-${arm}.md"
+              echo
+            } >> "$GITHUB_STEP_SUMMARY"
+          }
+          run_arm baseline --max-tokens 128
+          if [ "$ABLATION" = "all" ]; then
+            run_arm thinking-off --enable-thinking off --max-tokens 512
+            run_arm thinking-off-grammar --enable-thinking off --max-tokens 512 --json-grammar
+          fi
 
-      - name: Upload Verified GGUF Benchmark Receipt
+      - name: Upload Verified GGUF Benchmark Receipts
+        if: ${{ github.event_name == 'schedule' || inputs.model == 'all' || inputs.model == matrix.model }}
         uses: actions/upload-artifact@v4
         with:
           name: oss-gguf-benchmark-${{ matrix.model }}
           path: |
-            oss-gguf-receipt-${{ matrix.model }}.json
-            oss-gguf-report-${{ matrix.model }}.md
+            oss-gguf-receipt-${{ matrix.model }}-*.json
+            oss-gguf-report-${{ matrix.model }}-*.md
