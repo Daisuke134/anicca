@@ -1,6 +1,6 @@
-# Anicca Master Architecture Spec v2.2: Unified Manager, Universal Simulation, RL/RSI & All-Platform Roadmap
+# Anicca Master Architecture Spec v2.3: Unified Manager, Universal Simulation, RL/RSI & All-Platform Roadmap
 
-- **Date:** 2026-12-11 (Updated from v2.1 → v2.2: Universal Simulate-Before-Reality Across All Business/Creative Surfaces + Virtual-Env RL, Continual Learning & Regularized RSI Architecture)
+- **Date:** 2026-12-11 (Updated from v2.2 → v2.3: Direct & Indirect (Catalyst-Mediated) Intervention + Positive-Sum Ecosystem Chaos Map: Universal Simulate-Before-Reality Across All Business/Creative Surfaces + Virtual-Env RL, Continual Learning & Regularized RSI Architecture)
 - **Owner:** All Anicca Agents (Interchangeable Default — `@gemini`, `@codex`, `@claude`/`Duet`, `@opencode`, `@command-code`, `@cursor`, `@muse`)
 - **Methodology:** `obra/superpowers` × **P-Stack (`@poteto` / Lauren Tan)** × **SDD / TDD / EDD / VDD** (Spec-First → TDD Red → Root-Cause Fix → Verify Green → Eval Hillclimb → Verification Receipt → PR)
 - **Evidence Standard:** `RULE REAL-E2E-EVIDENCE` (strict real vs. synthetic separation; zero fabricated metrics; Ampersand API observations strictly separated from open-weight competitive benchmarks; `min_real_cases >= 100` before any policy promotion)
@@ -200,3 +200,19 @@ True continuous improvement requires **three nested self-improvement loops** ope
 | **Fast Loop (Minutes–Hours)** | **Skills, Prompts, Rubrics, Eval Cases** | `error_discovery.py` extracts real failure traces → auto-proposes new ManagerBench cases, Promptfoo assertions, and skill/prompt patches via PR | Deterministic pytest (`>= 150` tests) + L1 50-case CI gate; never relax an existing assertion |
 | **Medium Loop (Days–Weeks)** | **Model Weights (Manager QLoRA / CORO RL)** | Continual SFT/RL on newly collected real + simulated trajectories with experience replay buffer (mixing historical Psych-101 / BehaviorBench / ManagerBench slices) | Experience replay prevents catastrophic forgetting; L3 500-case paired CRN gate + human-calibrated Judge (`TPR/TNR >= 0.85`) |
 | **Slow Loop (Months)** | **Base Model, Simulator & Benchmark Standard** | Swap base weights as stronger open models land (`OSim-8B` → next-gen), recalibrate simulator distribution (`BehaviorBench` + `Twin-2K-500` Variance Ratio `[0.85, 1.15]`), publish open ManagerBench v2/v3 | M4 Sealed Release Gate (`n >= 1,000` held-out + real DR uplift + Red-Team `>= 99%` + LogProber contamination check) |
+
+---
+
+## 10. Direct & Indirect (Catalyst-Mediated) Intervention + Positive-Sum Ecosystem Strategy
+
+### 10.1 Direct vs. Indirect (Catalyst-Mediated) Intervention Graph
+Ending suffering does not require AI to always speak directly to the person who is suffering. Just as the Buddha ended suffering for his first five disciples through human-to-human Dharma teaching (説法), Manager models **both direct and multi-hop indirect interventions**:
+
+- **Direct Intervention (`AI → Target B`):** App nudge, chat reply, live stream joke, silence (`pass`).
+- **Indirect / Catalyst-Mediated Intervention (`AI → Catalyst C → Target B`):** Manager advises, equips, or coordinates a **catalyst** — another human (friend, family member, counselor, comedian, coworker, community lead), an animal/pet, a piece of media/art, or a physical/digital environment — to deliver the right stimulus to Target B, then measures downstream causal change in B via `SocialInfluenceGraph`.
+
+### 10.2 Positive-Sum Ecosystem Strategy (Never Reinvent the Wheel)
+Anicca adopts a strictly **positive-sum (0→1)** stance toward peer labs and open-source researchers in the **Intervention Simulation & Social Intelligence** cluster (closer than survey-only simulators like Simile/Aaru):
+
+- **Adopt & Build On Top First:** Be power users and fans of **humans&** (`Boba` + `Ampersand` API / Vercel AI Gateway), **OdysSim / `OSim-8B`** (CMU), **`UserLM-8b`** (Microsoft Research), **BehaviorBench / `Be.FM-1.5`** (UMich), **Pare-Bench** (UCSB/Apple), **Centaur / `Psych-101`** (Helmholtz Munich), and **SOTOPIA** (CMU).
+- **Contribute Back Openly:** Publish reproducible ManagerBench evaluations (including where Anicca loses), share real-world multi-surface causal findings (app, comedy, live streams), and run collaborative outreach & podcasts with researchers across this cluster.
