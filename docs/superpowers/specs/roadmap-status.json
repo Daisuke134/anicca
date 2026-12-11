@@ -2,7 +2,7 @@
   "schema_version": 1,
   "spec": "docs/superpowers/specs/2026-12-10-anicca-7pillar-architecture-and-roadmap.md",
   "spec_section": "13.2",
-  "updated_at": "2026-12-11T12:45:00Z",
+  "updated_at": "2026-12-11T14:21:00Z",
   "how_to_use": "One item per PR. Pick the lowest-priority-number item with passes=false whose needs list is empty, make it pass with a real artifact, then flip passes and add evidence in the same PR. Change only passes, evidence, gap and needs; never edit the spec text to record status. passes=true needs a merged PR or a run id in evidence.",
   "items": [
     {
@@ -25,9 +25,10 @@
       "wave": 1,
       "passes": false,
       "evidence": [
-        "anicca#9793 touched OnboardingConfig.swift and Theme.swift only"
+        "anicca#9793 touched OnboardingConfig.swift and Theme.swift only",
+        "Actions run 48779131222 (ja, success) & 48786400039 (en, screenshots captured; failed only on hardcoded Tap on '面談' selector) produced 1.12.4 Simulator screenshots and 18s 9:16 social/demo videos (ja & en)"
       ],
-      "gap": "No Simulator video/screenshot receipt and no App Store 1.12.4 submission found; posting is a public post.",
+      "gap": "EN Maestro flow fails on hardcoded '面談' selector; no App Store 1.12.4 submission yet; public posting pending.",
       "needs": [
         "mac-xcode",
         "public-post"
@@ -93,9 +94,10 @@
       "passes": false,
       "evidence": [
         "anicca#9793 added benchmark_builder.py (template filler)",
-        "anicca#9800 adds a real 500-case suite from the Hillstrom RCT scored by IPW (real_policy_bench.py)"
+        "anicca#9800 adds a real 500-case suite from the Hillstrom RCT scored by IPW (real_policy_bench.py)",
+        "anicca#9806 merged 2026-12-11T14:19Z exposing real_hillstrom_500 in oss-gguf-benchmark.yml; live run 48801206802 dispatched"
       ],
-      "gap": "The real suite exists (#9800) but no model has been measured on it: the GGUF workflow's suite choices lack real_hillstrom_500, and workflow files can't be pushed by this agent.",
+      "gap": "Live model measurement run 48801206802 in progress; awaiting receipt.",
       "needs": []
     },
     {
