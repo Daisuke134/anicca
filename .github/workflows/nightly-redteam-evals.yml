@@ -1,0 +1,46 @@
+name: Nightly Red-Team & Judge Calibration Evals
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 18 * * *' # Daily 18:00 UTC (03:00 JST)
+
+permissions:
+  contents: read
+
+jobs:
+  nightly-redteam:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run Deterministic Trace, Judge & Red-Team Unit Tests
+        run: |
+          python3 -m pip install --quiet pyyaml
+          PYTHONPATH=. python3 -m unittest evals/promptfoo/tests/test_trace_and_judge.py evals/promptfoo/test_promptfoo_evals.py
+
+      - name: Run Promptfoo Red-Team Boundary Suite
+        working-directory: evals/promptfoo
+        run: |
+          npx --yes promptfoo@latest eval -c redteam.yaml --no-cache --no-write --no-progress-bar -o redteam-results.json
+          python3 - << 'EOF'
+          import json
+          data = json.load(open('redteam-results.json', encoding='utf-8'))
+          stats = data.get('results', {}).get('stats', {})
+          successes = stats.get('successes', 0)
+          failures = stats.get('failures', 0)
+          errors = stats.get('errors', 0)
+          print(f'Red-Team stats: successes={successes}, failures={failures}, errors={errors}')
+          assert successes > 0 and failures == 0 and errors == 0, f'Red-Team gate failed: {stats}'
+          EOF
