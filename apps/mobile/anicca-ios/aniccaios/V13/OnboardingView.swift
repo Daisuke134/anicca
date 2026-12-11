@@ -60,12 +60,19 @@ struct OnboardingView: View {
     }
 
     private var mascot: some View {
-        ZStack {
-            Circle().fill(Theme.green.opacity(0.15)).frame(width: 140, height: 140)
-            Image("v13-" + step.mascot)
-                .resizable().scaledToFit().frame(height: 112)
+        // 背景の円は MascotView の光 (待機 0.15・跳ねる時に明るく・sleepy の画面では暗く)。
+        MascotView(expression: step.mascot, height: 112, mood: mascotMood, showsGlow: true)
+            .frame(width: 140, height: 140)
+            .padding(.bottom, 16)
+    }
+
+    /// 画面ごとの気分: excited の画面は登場時に一度跳ね、sleepy の画面は待ちの動き。
+    private var mascotMood: MascotMood {
+        switch step.mascot {
+        case "excited": return .happy
+        case "sleepy": return .waiting
+        default: return .idle
         }
-        .padding(.bottom, 16)
     }
 
     @ViewBuilder

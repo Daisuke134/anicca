@@ -3,16 +3,13 @@ import SwiftUI
 /// ホーム上部のマスコット・ステージ v2 (本人指示 12/9 23:27: 枠付き部屋イラストを廃止し、
 /// Duolingo/Finch の型 = フルブリードのキャラクター + 進捗に寄せる)。
 /// 背景は既存の Rive アンビエント (living_home.riv、実際に動く Rive ステートマシン) を全面に、
-/// 中央に大きなアニッチャ (緩やかな上下動)、右上に今日の進捗ピル (Duolingo のストリーク帯の型)。
+/// 中央に大きなアニッチャ (呼吸・まばたき・達成時のジャンプ)、右上に今日の進捗ピル (Duolingo のストリーク帯の型)。
 struct RoomStageView: View {
     var done: Int = 0
     var total: Int = 0
     /// ゴール達成時に変わるトークン。変更で既存 Rive の WordChanged トリガーが鳴り、
-    /// マスコットが一瞬 excited になる (報酬モーメント。本人指示 12/9 23:25 の「既存Riveでアニメ」)。
+    /// マスコットが excited の顔で一度跳ねる (報酬モーメント。本人指示 12/9 23:25 の「既存Riveでアニメ」)。
     var rewardToken: String? = nil
-    @State private var bobbing = false
-    @State private var celebrating = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -42,19 +39,9 @@ struct RoomStageView: View {
                     Spacer()
                 }
             }
-            Image(celebrating ? "v13-excited" : "v13-happy")
-                .resizable().scaledToFit()
-                .frame(height: 132)
-                .scaleEffect(celebrating && !reduceMotion ? 1.12 : 1.0)
-                .offset(y: bobbing && !reduceMotion ? -6 : 0)
-                .animation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true), value: bobbing)
-                .animation(.spring(duration: 0.35), value: celebrating)
-                .onAppear { bobbing = true }
-                .onChange(of: rewardToken) { _ in
-                    guard !reduceMotion else { return }
-                    celebrating = true
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { celebrating = false }
-                }
+            // 待機は呼吸とまばたきだけ。ゴール達成 (rewardToken の変化) で一度だけ跳ねて、
+            // 着地で潰れ、軽い触覚を返す (MascotView の出典参照)。
+            MascotView(expression: "happy", height: 132, celebrateToken: rewardToken)
                 .padding(.bottom, 14)
         }
         .frame(height: 208)

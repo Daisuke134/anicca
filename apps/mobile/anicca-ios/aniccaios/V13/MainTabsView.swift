@@ -38,9 +38,8 @@ struct InterviewHomeView: View {
     var body: some View {
         VStack(spacing: 0) {
             Spacer()
-            Image("v13-excited")
-                .resizable().scaledToFit()
-                .frame(height: 120)
+            // タブは何度も開く画面なので待機 (呼吸) だけ。大きな動きは達成の瞬間に取っておく。
+            MascotView(expression: "excited", height: 120)
                 .accessibilityIdentifier("v13-ivtab-mascot")
             Text(L10n.t("面談で、わたしはもっとあなたを知れる", "Interviews help me know you better"))
                 .padding(.top, 8)
