@@ -78,6 +78,13 @@ struct ChatView: View {
 
                         interviewBanner
 
+                        if showFeedbackInvite {
+                            FeedbackInviteCard {
+                                FeedbackInvite.close()
+                                withAnimation { showFeedbackInvite = false }
+                            }
+                        }
+
                         ForEach(messages) { m in
                             if m.fromUser { userBubble(m.text) } else { bubble(m.text) }
                         }
@@ -119,6 +126,8 @@ struct ChatView: View {
             await loadTwinChip()
         }
         .onAppear {
+            FeedbackInvite.recordActiveDay()
+            showFeedbackInvite = FeedbackInvite.shouldShowCard()
             // 開くたびに7日分を張り直す(窓が尽きないように)。未許可ならシステムが捨てるので無害。
             ReminderPlanner.scheduleNextDays(name: state.name, goal: state.goal)
             ReminderPlanner.logDeliveredOnOpen { id, event in
@@ -133,6 +142,8 @@ struct ChatView: View {
     @State private var showGate = false
     @State private var showMenu = false
     @State private var showInterview = false
+    // 使い始めて数日の人に一度だけ「感想を聞かせて」をお願いする (FeedbackInvite.swift)
+    @State private var showFeedbackInvite = false
     private static func quotaKey() -> String {
         let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; f.locale = Locale(identifier: "en_US_POSIX")
         return "v13.chat.quota." + f.string(from: Date())
