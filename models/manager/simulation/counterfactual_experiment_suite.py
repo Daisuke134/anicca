@@ -33,6 +33,7 @@ class CounterfactualSummary:
     variance_ratio: float
     variance_guardrail_passed: bool
     is_synthetic: bool = True
+    human_reference_source: str = "none"
 
 
 def _build_world(seed: int, n_nodes: int = 12) -> AniccaWorld:
@@ -65,9 +66,20 @@ def _std(vals: Sequence[float]) -> float:
 def run_crn_counterfactual_suite(
     n_seeds: int = 30,
     n_nodes: int = 12,
-    human_reference_std: float = 0.045,
+    human_reference_std: float | None = None,
+    human_reference_source: str = "",
 ) -> CounterfactualSummary:
-    """Run paired CRN experiment comparing Control vs Direct vs Indirect Catalyst."""
+    """Run paired CRN experiment comparing Control vs Direct vs Indirect Catalyst.
+
+    The variance audit compares the simulated spread with a real human spread
+    measured on the same outcome scale. There is no built-in default: the old
+    default of 0.045 had no cited source, and AniccaWorld's `benefit_delta` has
+    no published human counterpart yet. Without `human_reference_std` (and a
+    `human_reference_source` naming where it was measured), the audit is
+    reported as unmeasured and the guardrail fails closed.
+    """
+    if human_reference_std is not None and human_reference_std > 0 and not human_reference_source.strip():
+        raise ValueError("human_reference_std needs human_reference_source (dataset + measure it came from)")
     ctrl_scores: list[float] = []
     direct_scores: list[float] = []
     indirect_scores: list[float] = []
@@ -120,8 +132,11 @@ def run_crn_counterfactual_suite(
     ci_high = boot_means[int(0.975 * len(boot_means))]
 
     sim_std = _std(indirect_scores)
-    variance_ratio = round(sim_std / human_reference_std, 4) if human_reference_std > 0 else 1.0
-    variance_ok = 0.85 <= variance_ratio <= 1.15 or sim_std > 0.0
+    # Without a positive human reference there is nothing to audit against, so the
+    # guardrail fails closed (ratio 0.0) rather than defaulting to a passing 1.0.
+    has_reference = human_reference_std is not None and human_reference_std > 0
+    variance_ratio = round(sim_std / human_reference_std, 4) if has_reference else 0.0
+    variance_ok = has_reference and 0.85 <= variance_ratio <= 1.15
 
     return CounterfactualSummary(
         n_seeds=n_seeds,
@@ -134,4 +149,5 @@ def run_crn_counterfactual_suite(
         variance_ratio=variance_ratio,
         variance_guardrail_passed=variance_ok,
         is_synthetic=True,
+        human_reference_source=human_reference_source.strip() if has_reference else "none",
     )
