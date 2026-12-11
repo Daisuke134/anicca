@@ -209,3 +209,65 @@ def compare_interventions(
         'gini_delta_mean': sum(gini_deltas) / len(gini_deltas),
         'gini_delta_ci95': _bootstrap_ci95(gini_deltas, seed=base_seed + 2),
     }
+
+
+def simulate_graph_intervention_crn(
+    *,
+    graph,
+    baseline_seed_adoption,
+    treatment_seed_adoption,
+    steps=2,
+    info_gain=0.4,
+    exposure_gain=0.2,
+):
+    """Evaluate counterfactual seed adoption on a SocialInfluenceGraph separating Info vs Exposure."""
+    def _mean(d):
+        return sum(d.values()) / len(d) if d else 0.0
+
+    base_full = graph.propagate(
+        seed_adoption=baseline_seed_adoption,
+        steps=steps,
+        info_gain=info_gain,
+        exposure_gain=exposure_gain,
+    )
+    treat_full = graph.propagate(
+        seed_adoption=treatment_seed_adoption,
+        steps=steps,
+        info_gain=info_gain,
+        exposure_gain=exposure_gain,
+    )
+    base_info = graph.propagate(
+        seed_adoption=baseline_seed_adoption,
+        steps=steps,
+        info_gain=info_gain,
+        exposure_gain=0.0,
+    )
+    treat_info = graph.propagate(
+        seed_adoption=treatment_seed_adoption,
+        steps=steps,
+        info_gain=info_gain,
+        exposure_gain=0.0,
+    )
+    base_exp = graph.propagate(
+        seed_adoption=baseline_seed_adoption,
+        steps=steps,
+        info_gain=0.0,
+        exposure_gain=exposure_gain,
+    )
+    treat_exp = graph.propagate(
+        seed_adoption=treatment_seed_adoption,
+        steps=steps,
+        info_gain=0.0,
+        exposure_gain=exposure_gain,
+    )
+
+    base_m = _mean(base_full)
+    treat_m = _mean(treat_full)
+    return {
+        'steps': steps,
+        'baseline_mean_adoption': base_m,
+        'treatment_mean_adoption': treat_m,
+        'uplift_mean': treat_m - base_m,
+        'info_only_uplift': _mean(treat_info) - _mean(base_info),
+        'exposure_only_uplift': _mean(treat_exp) - _mean(base_exp),
+    }
