@@ -114,6 +114,12 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
 
         Task { @MainActor in
             recordDeliveredNotification(response.notification)
+            // V13 の朝夜リマインダー: 研究データへの同意があれば、判断+配信+開いた/閉じたを記録する (anicca#9758)。
+            if response.notification.request.identifier.hasPrefix(ReminderPlanner.idPrefix) {
+                DecisionRecorder.shared.pushReminder(caseId: response.notification.request.identifier,
+                                                     deliveredAt: response.notification.date,
+                                                     outcome: isDismiss ? "dismissed" : "notification_opened")
+            }
             DecisionPointRecorder.shared.recordNotificationOutcome(
                 deliveryId: deliveryId,
                 messageId: quoteID,

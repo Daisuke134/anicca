@@ -1,4 +1,59 @@
-# Intervention delivery measurement (MG-06)
+# Intervention delivery measurement
+
+Two pipelines exist. The **V13 research record** (below, first) is the one the
+current V13 app uses to send real, consented intervention data to Manager. The
+**MG-06 Mixpanel** section describes the older pre-V13 screens (feed, quote
+cards, APNs nudges) and is kept because those screens still ship.
+
+## V13 research decision records (anicca#9758, Spec 1 v2)
+
+Code: `aniccaios/V13/DecisionRecorder.swift`. Wire contract: Spec 1 v2
+(`docs/superpowers/specs/2026-12-10-micro-intervention-loop.md` §3), pinned on
+both sides by `aniccaiosTests/DecisionRecorderTests.swift` and
+`models/manager/product/tests/test_ios_decision_records_contract.py` (fixture
+`fixtures/ios_v13_decision_records.json`). Change both when the contract moves.
+
+Path: app → relay `POST /api/manager/decision-records` (guest token) → product
+`POST /manager/decision-records`, which replaces the owner with an HMAC
+pseudonym and appends to the journal. `export_journal_cases` turns the journal
+into real cases (decision + delivery + outcome in the window).
+
+| Surface | Decision point | Events sent |
+| --- | --- | --- |
+| `chat` (home tab) | Manager's reply is about to be shown | `shown`, then `responded` when the person writes next |
+| `push` (08:00 / 20:00 local reminders, `ReminderPlanner`) | notification delivered | `notification_delivered`; `notification_opened` / `dismissed` from the tap handler; `app_opened` when the app opens within 30 min |
+| goal checklist | not a decision | `completed_step` on the latest decision of the last 24 h |
+
+Rules:
+
+- **Consent.** Sent only when the optional research-data switch is on (consent
+  screen and menu, default off, key `anicca.research.consent.v1`, version
+  `research-v1-2026-12-11`). The app works fully with it off (App Review 5.1.2(i);
+  Apple, "User Privacy and Data Use"). Turning it off sends `consent_revoked`
+  for every known case, which `export_journal_cases` excludes.
+- **No personal data.** Only event type, times, random case IDs, a SHA-256 of
+  the choice IDs of onboarding answers, and the app version. Never message
+  text, goal text or names. The server's PII firewall rejects such keys too.
+- **Order and replay.** The decision is queued before its first event. The
+  queue survives relaunch (max 500); 200 and 422 leave the queue, anything else
+  is retried later. `record_id` is a hash of the case, event and time, so the
+  tap path and the next-launch sweep can both report one reminder without
+  duplicates.
+- **Not yet usable for off-policy evaluation.** Every V13 decision today always
+  sends (`policy_mode: deterministic`, `assigned_probability: 1.0`). OPE needs a
+  logged no-send arm with a nonzero probability (Logging Policy Design for OPE,
+  arXiv:2605.15108). Next step: a stochastic speak/wait decision on the push and
+  home surfaces, which is also the main lesson from humans& (decide whether to
+  speak before speaking). See `docs/superpowers/plans/ios-v13-real-decision-records.md`.
+- **Known gaps.** A reminder swiped away without opening is seen only if it is
+  still in Notification Center at the next launch. `poyo_tap` has no V13
+  decision point yet. Server-sent push needs a sender that writes the decision.
+
+Replaced: the V13 app used to post `delivered` and `goal_done` to
+`/manager/outcomes`. The server accepts neither name and those IDs were never
+decided, so every such outcome was rejected and no real V13 outcome was stored.
+
+## MG-06 Mixpanel delivery events (pre-V13 screens)
 
 The existing Mixpanel pipeline emits `intervention_delivered` when the onboarding
 words finish revealing, a home card is displayed, or iOS reports a delivered

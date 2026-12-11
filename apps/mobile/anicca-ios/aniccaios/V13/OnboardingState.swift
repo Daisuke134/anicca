@@ -42,6 +42,13 @@ final class OnboardingState: ObservableObject {
         step = index
     }
 
+    /// 保存済みのオンボーディング回答 (選択肢 ID だけ)。画面の外 (通知のタップなど) で判断の状態ハッシュを作るのに使う。
+    static func storedAnswers(_ defaults: UserDefaults = .standard) -> [String: [String]] {
+        guard let data = defaults.data(forKey: storeKey),
+              let s = try? JSONDecoder().decode(Snapshot.self, from: data) else { return [:] }
+        return s.answers
+    }
+
     private func save() {
         let s = Snapshot(step: step, points: points, answers: answers, texts: texts)
         if let data = try? JSONEncoder().encode(s) {
@@ -77,7 +84,8 @@ final class OnboardingState: ObservableObject {
 
 
 /// 通知許可後のローカル通知(7日分)。文面は事前作成のプールから日ごとに選ぶ(Duolingo型)。
-/// 反応記録: 配信(delivered)とアプリを開いた(app_opened、配信から30分以内)を端末のログに残し、Managerへも送る。
+/// 反応記録: 配信と、配信から30分以内にアプリを開いたかを端末のログに残し、研究データへの同意があれば
+/// DecisionRecorder (POST /manager/decision-records) に判断+結果として渡す (anicca#9758)。
 enum ReminderPlanner {
     static let idPrefix = "anicca-d"
     static let logKey = "v13.reaction.log"
@@ -124,8 +132,8 @@ enum ReminderPlanner {
         }
     }
 
-    /// アプリを開いたとき: 配信済みの通知を反応ログに記録する(delivered と、30分以内なら app_opened)。
-    static func logDeliveredOnOpen(record: @escaping (String, String) -> Void) {
+    /// アプリを開いたとき: 配信済みの通知を反応ログに記録する。record には (通知ID, 配信時刻, 30分以内に開いたか) を渡す。
+    static func logDeliveredOnOpen(record: @escaping (String, Date, Bool) -> Void) {
         let center = UNUserNotificationCenter.current()
         center.getDeliveredNotifications { delivered in
             let ours = delivered.filter { $0.request.identifier.hasPrefix(idPrefix) }
@@ -136,11 +144,9 @@ enum ReminderPlanner {
                 let id = n.request.identifier
                 if log.contains(where: { $0.contains(id) }) { continue }
                 log.append("\(iso.string(from: n.date)) delivered \(id)")
-                record(id, "notification_delivered")
-                if Date().timeIntervalSince(n.date) <= 1800 {
-                    log.append("\(iso.string(from: Date())) app_opened \(id)")
-                    record(id, "app_opened")
-                }
+                let opened = Date().timeIntervalSince(n.date) <= 1800
+                if opened { log.append("\(iso.string(from: Date())) app_opened \(id)") }
+                record(id, n.date, opened)
             }
             UserDefaults.standard.set(Array(log.suffix(200)), forKey: logKey)
             center.removeDeliveredNotifications(withIdentifiers: ours.map { $0.request.identifier })

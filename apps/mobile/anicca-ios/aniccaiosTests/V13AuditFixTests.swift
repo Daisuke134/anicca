@@ -3,7 +3,8 @@ import Foundation
 @testable import aniccaios
 
 /// v13 監査修正(2026-12-06)の回帰テスト。
-/// 送信ペイロードが「言語に依存しない意味値」と「observed_at」になっていることを固定する。
+/// 送信ペイロードが「言語に依存しない意味値」になっていることを固定する。
+/// (結果の記録 observed_at は DecisionRecorderTests が v2 スキーマで固定する。)
 struct V13AuditFixTests {
 
     @Test("sleep id becomes a language-independent band")
@@ -28,16 +29,5 @@ struct V13AuditFixTests {
         #expect(out["support"] == "hardly anyone")
         #expect(out["routine"] == "wants to improve routine")
         #expect(!out.values.contains("ow3"))
-    }
-
-    @Test("outcome encodes observed_at, not at")
-    func outcomeTimeKey() throws {
-        let o = ManagerOutcome(deliveryId: "goal-2", event: "goal_done", value: "goal-2",
-                               observedAt: "2026-12-07T00:00:00Z")
-        let data = try JSONEncoder().encode(o)
-        let json = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
-        #expect(json["observed_at"] as? String == "2026-12-07T00:00:00Z")
-        #expect(json["at"] == nil)
-        #expect(json["delivery_id"] as? String == "goal-2")
     }
 }

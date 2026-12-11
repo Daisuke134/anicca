@@ -1,0 +1,141 @@
+{
+  "_about": "Exact wire bodies the Anicca iOS app (V13/DecisionRecorder.swift) POSTs to /manager/decision-records. Contract fixture for anicca#9758 (P2-1). Synthetic values; is_synthetic=false because this is the shape of a real device row.",
+  "chat_decision": {
+    "record_id": "1111111111111111111111111111111111111111111111111111111111111111",
+    "record": {
+      "schema_version": "v2",
+      "case_id": "chat-6F1C2A4E-6B7D-4E0A-9C1F-2D3E4F5A6B7C",
+      "delivery_id": "chat-6F1C2A4E-6B7D-4E0A-9C1F-2D3E4F5A6B7C",
+      "surface": "chat",
+      "decision_point_at": 1765300000.0,
+      "available": true,
+      "consent": {
+        "simulation": true,
+        "research_data": true,
+        "consent_version": "research-v1-2026-12-11"
+      },
+      "personal_history": {
+        "persona_version": "v13",
+        "history_hash": "a3f1c0d2e4b5968778695a4b3c2d1e0f1a2b3c4d5e6f708192a3b4c5d6e7f809",
+        "prior_turns_count": 3
+      },
+      "treatment_assigned": true,
+      "assigned_probability": 1.0,
+      "policy_mode": "deterministic",
+      "candidate_ids": [
+        "chat_reply"
+      ],
+      "candidate_probabilities": {
+        "chat_reply": 1.0
+      },
+      "chosen_action_id": "chat_reply",
+      "intervention_type": "other",
+      "policy_version": "v13-chat-companion",
+      "backend": "companion",
+      "fallback": false,
+      "is_synthetic": false,
+      "app_version": "1.12.4"
+    }
+  },
+  "events": [
+    {
+      "record_id": "2222222222222222222222222222222222222222222222222222222222222222",
+      "record": {
+        "schema_version": "v2",
+        "case_id": "chat-6F1C2A4E-6B7D-4E0A-9C1F-2D3E4F5A6B7C",
+        "delivery_id": "chat-6F1C2A4E-6B7D-4E0A-9C1F-2D3E4F5A6B7C",
+        "event": "shown",
+        "observed_at": 1765300001.0
+      }
+    },
+    {
+      "record_id": "3333333333333333333333333333333333333333333333333333333333333333",
+      "record": {
+        "schema_version": "v2",
+        "case_id": "chat-6F1C2A4E-6B7D-4E0A-9C1F-2D3E4F5A6B7C",
+        "delivery_id": "chat-6F1C2A4E-6B7D-4E0A-9C1F-2D3E4F5A6B7C",
+        "event": "responded",
+        "observed_at": 1765300060.0
+      }
+    },
+    {
+      "record_id": "4444444444444444444444444444444444444444444444444444444444444444",
+      "record": {
+        "schema_version": "v2",
+        "case_id": "chat-6F1C2A4E-6B7D-4E0A-9C1F-2D3E4F5A6B7C",
+        "delivery_id": "chat-6F1C2A4E-6B7D-4E0A-9C1F-2D3E4F5A6B7C",
+        "event": "completed_step",
+        "observed_at": 1765300300.0
+      }
+    }
+  ],
+  "consent_revoked": {
+    "record_id": "5555555555555555555555555555555555555555555555555555555555555555",
+    "record": {
+      "schema_version": "v2",
+      "case_id": "chat-6F1C2A4E-6B7D-4E0A-9C1F-2D3E4F5A6B7C",
+      "delivery_id": "chat-6F1C2A4E-6B7D-4E0A-9C1F-2D3E4F5A6B7C",
+      "event": "consent_revoked",
+      "observed_at": 1765300400.0
+    }
+  },
+  "push_decision": {
+    "record_id": "6666666666666666666666666666666666666666666666666666666666666666",
+    "record": {
+      "schema_version": "v2",
+      "case_id": "anicca-dm6F1C2A4E-6B7D-4E0A-9C1F-2D3E4F5A6B7C",
+      "delivery_id": "anicca-dm6F1C2A4E-6B7D-4E0A-9C1F-2D3E4F5A6B7C",
+      "surface": "push",
+      "decision_point_at": 1765300000.0,
+      "available": true,
+      "consent": {
+        "simulation": true,
+        "research_data": true,
+        "consent_version": "research-v1-2026-12-11"
+      },
+      "personal_history": {
+        "persona_version": "v13",
+        "history_hash": "a3f1c0d2e4b5968778695a4b3c2d1e0f1a2b3c4d5e6f708192a3b4c5d6e7f809",
+        "prior_turns_count": 0
+      },
+      "treatment_assigned": true,
+      "assigned_probability": 1.0,
+      "policy_mode": "deterministic",
+      "candidate_ids": [
+        "local_reminder"
+      ],
+      "candidate_probabilities": {
+        "local_reminder": 1.0
+      },
+      "chosen_action_id": "local_reminder",
+      "intervention_type": "other",
+      "policy_version": "v13-local-reminder-0800-2000",
+      "backend": "device",
+      "fallback": false,
+      "is_synthetic": false,
+      "app_version": "1.12.4"
+    }
+  },
+  "push_events": [
+    {
+      "record_id": "7777777777777777777777777777777777777777777777777777777777777777",
+      "record": {
+        "schema_version": "v2",
+        "case_id": "anicca-dm6F1C2A4E-6B7D-4E0A-9C1F-2D3E4F5A6B7C",
+        "delivery_id": "anicca-dm6F1C2A4E-6B7D-4E0A-9C1F-2D3E4F5A6B7C",
+        "event": "notification_delivered",
+        "observed_at": 1765300000.0
+      }
+    },
+    {
+      "record_id": "8888888888888888888888888888888888888888888888888888888888888888",
+      "record": {
+        "schema_version": "v2",
+        "case_id": "anicca-dm6F1C2A4E-6B7D-4E0A-9C1F-2D3E4F5A6B7C",
+        "delivery_id": "anicca-dm6F1C2A4E-6B7D-4E0A-9C1F-2D3E4F5A6B7C",
+        "event": "notification_opened",
+        "observed_at": 1765300120.0
+      }
+    }
+  ]
+}

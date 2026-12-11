@@ -130,9 +130,14 @@ struct ChatView: View {
             showFeedbackInvite = FeedbackInvite.shouldShowCard()
             // 開くたびに7日分を張り直す(窓が尽きないように)。未許可ならシステムが捨てるので無害。
             ReminderPlanner.scheduleNextDays(name: state.name, goal: state.goal)
-            ReminderPlanner.logDeliveredOnOpen { id, event in
-                DispatchQueue.main.async { recordEvent(event, id: id, value: nil) }
+            // 配信済みの朝夜リマインダーを、研究データへの同意があるときだけ判断+結果として記録する (anicca#9758)。
+            ReminderPlanner.logDeliveredOnOpen { id, deliveredAt, openedWithin30m in
+                DispatchQueue.main.async {
+                    DecisionRecorder.shared.pushReminder(caseId: id, deliveredAt: deliveredAt,
+                                                         outcome: openedWithin30m ? "app_opened" : nil)
+                }
             }
+            DecisionRecorder.shared.flushSoon()
         }
     }
 
@@ -284,20 +289,16 @@ struct ChatView: View {
     private func toggleGoal(_ i: Int) {
         let nowDone = !doneGoals.contains(i)
         if nowDone { doneGoals.insert(i); rewardToken = UUID().uuidString } else { doneGoals.remove(i) }
-        guard nowDone, let client = ManagerConfig.make() else { return }
-        // 目標文そのものは送らない(値は端末内の並び番号だけ)。
-        let outcome = ManagerOutcome(deliveryId: "goal-\(i)-\(UUID().uuidString)", event: "goal_done",
-                                     value: "goal-\(i)", observedAt: ISO8601DateFormatter().string(from: Date()))
-        Task { await client.record(outcome) }
+        guard nowDone else { return }
+        // 目標達成は、24時間以内に最後に出した介入 (チャット返信か通知) の近い結果として記録する。
+        // 目標文・何番目の目標かは送らない (送るのは completed_step という種類と時刻だけ)。
+        if let c = DecisionRecorder.shared.latestCase(within: 24 * 3600) {
+            DecisionRecorder.shared.record("completed_step", caseId: c)
+        }
     }
 
+    /// 直前のアニッチャの返信 (= 判断 1 件) の ID。次にユーザーが送ったら、その判断への responded を記録する。
     @State private var stimulusId: String? = nil
-
-    private func recordEvent(_ event: String, id: String, value: String?) {
-        guard let client = ManagerConfig.make() else { return }
-        let o = ManagerOutcome(deliveryId: id, event: event, value: value, observedAt: ISO8601DateFormatter().string(from: Date()))
-        Task { await client.record(o) }
-    }
 
     private func send() {
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -309,6 +310,7 @@ struct ChatView: View {
         messages.append(ChatMessage(fromUser: true, text: text))
         // 刺激(直前のアニッチャの発話)への返答は /manager/chat の reply_to_delivery_id に一本化(#1385)。本文は送らない。
         let replyTo = stimulusId; stimulusId = nil
+        if let replyTo { DecisionRecorder.shared.record("responded", caseId: replyTo) }
         guard let base = ManagerConfig.baseURL else { failed = true; return }
         pending += 1
         var ctx: [String: String] = ["lang": L10n.lang, "time_zone": TimeZone.current.identifier]
@@ -321,9 +323,12 @@ struct ChatView: View {
             await MainActor.run {
                 pending = max(0, pending - 1)
                 if let reply {
-                    messages.append(ChatMessage(fromUser: false, text: reply))
+                    // 判断と「表示した」を表示より先に記録する (Spec 1 v2: 判断は結果より前)。本文は送らない。
                     let sid = "chat-\(UUID().uuidString)"; stimulusId = sid
-                    recordEvent("delivered", id: sid, value: nil)
+                    DecisionRecorder.shared.chatReplyShown(caseId: sid,
+                                                           priorTurns: messages.filter(\.fromUser).count,
+                                                           answers: state.answers)
+                    messages.append(ChatMessage(fromUser: false, text: reply))
                 } else { failed = true }
             }
         }
