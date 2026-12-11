@@ -42,7 +42,7 @@ jobs:
           fi
           PYTHONPATH=. python3 -m models.manager.eval.simulator_benchmark \
             --suite "$BENCH_SUITE" \
-            --max-workers 2 \
+            --max-workers 1 \
             --out-json simulator-benchmark-receipt.json \
             $HF_FLAG | tee simulator-benchmark-report.md
           echo "## Simulator Benchmark Report ($BENCH_SUITE)" >> "$GITHUB_STEP_SUMMARY"

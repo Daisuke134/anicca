@@ -400,7 +400,7 @@ def parse_ampersand_session_items(items_payload):
     return _parse_policy_json_text(raw)
 
 
-def _http_json(url, *, headers, method='GET', body=None, timeout=60, retries=3):
+def _http_json(url, *, headers, method='GET', body=None, timeout=60, retries=5):
     data = json.dumps(body).encode('utf-8') if body is not None else None
     last_exc = None
     for attempt in range(retries):
@@ -410,8 +410,15 @@ def _http_json(url, *, headers, method='GET', body=None, timeout=60, retries=3):
                 return json.loads(resp.read().decode('utf-8'))
         except urllib.error.HTTPError as exc:
             last_exc = exc
+            detail = ''
+            try:
+                detail = exc.read().decode('utf-8', errors='replace')[:240]
+            except Exception:
+                pass
             if exc.code in (429, 500, 502, 503, 504) and attempt + 1 < retries:
-                time.sleep(2.0 * (attempt + 1))
+                m_wait = re.search(r'retry after\s+([0-9.]+)\s+seconds', detail, re.IGNORECASE)
+                wait_s = float(m_wait.group(1)) + 1.0 if m_wait else 6.5 * (attempt + 1)
+                time.sleep(max(wait_s, 6.5))
                 continue
             detail = ''
             try:
@@ -464,6 +471,7 @@ def call_ampersand_api(
     if status in ('failed', 'requires_action', 'cancelled'):
         raise RuntimeError(f'Ampersand session {sid} ended with status={status}')
     items = _http_json(f'{root}/agents/sessions/{sid}/items?limit=100', headers=req_spec['headers'], timeout=timeout)
+    time.sleep(6.2)
     return parse_ampersand_session_items(items)
 
 
