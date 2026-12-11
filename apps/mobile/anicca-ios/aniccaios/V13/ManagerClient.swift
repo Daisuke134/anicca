@@ -4,8 +4,8 @@ import Foundation
 // 失敗・遅延・不正な出力のときは何も送らない(no-send)。固定文でごまかさない。
 protocol ManagerClient {
     func decide(_ scene: ManagerScene) async -> ManagerDecision?
-    func record(_ outcome: ManagerOutcome) async
 }
+// 介入の結果の記録は DecisionRecorder (POST /manager/decision-records、研究データへの同意制) に一本化した (anicca#9758)。
 
 /// 結線確認用のスタブ(モデル担当のスタブと同じ固定候補)。本番の判断ではない。
 struct StubManagerClient: ManagerClient {
@@ -21,7 +21,6 @@ struct StubManagerClient: ManagerClient {
             policyVersion: "stub-0", backend: "stub",
             generatedAt: ISO8601DateFormatter().string(from: Date()))
     }
-    func record(_ outcome: ManagerOutcome) async {}
 }
 
 /// HTTP 版。baseURL は ManagerConfig で設定(未設定なら呼ばない)。サービス認証のトークンはアプリに置かない:
@@ -43,24 +42,6 @@ struct HTTPManagerClient: ManagerClient {
               !d.deliveryId.isEmpty, d.candidates.contains(where: { $0.id == d.chosenId })
         else { return nil }   // 契約違反も no-send
         return d
-    }
-
-    /// 結果送信は中継の認証が要る(本番は無認証だと401)。チャットと同じ匿名ゲストトークンを使い、
-    /// 401のときだけトークンを更新して1回やり直す。送れないことは画面に出さない(no-sendのまま)。
-    func record(_ outcome: ManagerOutcome) async {
-        for attempt in 0..<2 {
-            guard let t = await ChatClient(baseURL: baseURL).token(refresh: attempt == 1) else { return }
-            var req = URLRequest(url: baseURL.appendingPathComponent("manager/outcomes"))
-            req.httpMethod = "POST"
-            req.timeoutInterval = 8
-            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            req.setValue("Bearer " + t, forHTTPHeaderField: "Authorization")
-            req.httpBody = try? JSONEncoder().encode(outcome)
-            guard let (_, resp) = try? await session.data(for: req),
-                  let code = (resp as? HTTPURLResponse)?.statusCode else { return }
-            if code == 401 && attempt == 0 { continue }
-            return
-        }
     }
 }
 

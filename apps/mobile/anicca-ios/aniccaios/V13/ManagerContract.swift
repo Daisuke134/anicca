@@ -46,11 +46,3 @@ struct ManagerScene: Codable, Equatable {
         case ageBand = "age_band", sleep, morning, mood, goalText = "goal_text"
     }
 }
-
-struct ManagerOutcome: Codable, Equatable {
-    let deliveryId: String
-    let event: String          // delivered | opened | replied | goal_done | mood_next_day
-    let value: String?         // 内容そのものは送らない(目標文などは値に入れない)
-    let observedAt: String     // サーバーは observed_at を要求する(at は旧名)
-    enum CodingKeys: String, CodingKey { case deliveryId = "delivery_id", event, value, observedAt = "observed_at" }
-}
