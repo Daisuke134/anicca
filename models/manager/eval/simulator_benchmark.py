@@ -16,6 +16,7 @@ import math
 import os
 from pathlib import Path
 import re
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -399,11 +400,32 @@ def parse_ampersand_session_items(items_payload):
     return _parse_policy_json_text(raw)
 
 
-def _http_json(url, *, headers, method='GET', body=None, timeout=60):
+def _http_json(url, *, headers, method='GET', body=None, timeout=60, retries=3):
     data = json.dumps(body).encode('utf-8') if body is not None else None
-    req = urllib.request.Request(url, data=data, headers=headers, method=method)
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode('utf-8'))
+    last_exc = None
+    for attempt in range(retries):
+        req = urllib.request.Request(url, data=data, headers=headers, method=method)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode('utf-8'))
+        except urllib.error.HTTPError as exc:
+            last_exc = exc
+            if exc.code in (429, 500, 502, 503, 504) and attempt + 1 < retries:
+                time.sleep(2.0 * (attempt + 1))
+                continue
+            detail = ''
+            try:
+                detail = exc.read().decode('utf-8', errors='replace')[:240]
+            except Exception:
+                pass
+            raise RuntimeError(f'HTTP {exc.code} on {url}: {detail}') from exc
+        except urllib.error.URLError as exc:
+            last_exc = exc
+            if attempt + 1 < retries:
+                time.sleep(2.0 * (attempt + 1))
+                continue
+            raise
+    raise last_exc
 
 
 def call_ampersand_api(
@@ -481,22 +503,38 @@ def run_simulator_benchmark(cases, adapters, *, max_workers=1):
             results[name] = None
             continue
 
-        try:
-            if max_workers > 1 and len(cases) > 1:
-                with ThreadPoolExecutor(max_workers=min(max_workers, len(cases))) as pool:
-                    outputs = list(pool.map(adapter_fn, cases))
-            else:
-                outputs = [adapter_fn(case) for case in cases]
-        except Exception:
+        def _safe_call(case):
+            try:
+                return (case, adapter_fn(case), None)
+            except Exception as exc:
+                return (case, None, str(exc))
+
+        if max_workers > 1 and len(cases) > 1:
+            with ThreadPoolExecutor(max_workers=min(max_workers, len(cases))) as pool:
+                triples = list(pool.map(_safe_call, cases))
+        else:
+            triples = [_safe_call(case) for case in cases]
+
+        succeeded = [(c, o) for c, o, err in triples if err is None]
+        failed = [(c.case_id, err) for c, _o, err in triples if err is not None]
+        if failed:
+            print(
+                f'[simulator_benchmark] {name}: {len(failed)}/{len(cases)} case errors '
+                f'(first={failed[0][0]}: {failed[0][1]})',
+                file=sys.stderr,
+            )
+        if not succeeded:
             results[name] = None
             continue
+        cases_for_metrics = [c for c, _o in succeeded]
+        outputs = [o for _c, o in succeeded]
 
         action_hits = []
         abs_errs = []
         probs = []
         promptfoo_passes = []
         case_results = []
-        for case, out in zip(cases, outputs):
+        for case, out in zip(cases_for_metrics, outputs):
             action = out['action']
             prob_send = float(out['prob_send'])
             text = (out.get('text') or '').strip()
@@ -525,7 +563,7 @@ def run_simulator_benchmark(cases, adapters, *, max_workers=1):
                 'promptfoo_reasons': pf_reasons,
             })
 
-        n = len(cases)
+        n = len(cases_for_metrics)
         results[name] = {
             'n_cases': n,
             'action_accuracy': sum(action_hits) / n if n else 0.0,
