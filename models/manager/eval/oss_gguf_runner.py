@@ -25,6 +25,11 @@ import time
 from pathlib import Path
 
 from models.manager.eval.l1_50_benchmark import ANICCA_L1_50_BENCHMARK_CASES
+from models.manager.eval.real_policy_bench import (
+    load_hillstrom_real_cases,
+    render_real_policy_markdown,
+    run_real_policy_benchmark,
+)
 from models.manager.eval.simulator_benchmark import (
     ANICCA_FULL_BENCHMARK_CASES,
     DEFAULT_ANICCA_SMOKE_CASES,
@@ -359,7 +364,10 @@ def download_and_load_gguf(model_key, *, n_ctx=2048, n_threads=None, cache_dir=N
 def build_arg_parser():
     parser = argparse.ArgumentParser(description='Run R-2b live OSS GGUF simulator benchmark.')
     parser.add_argument('--model', choices=tuple(OSS_GGUF_REGISTRY.keys()), required=True)
-    parser.add_argument('--suite', choices=('smoke', 'full', 'l1_50'), default='full')
+    parser.add_argument(
+        '--suite', choices=('smoke', 'full', 'l1_50', 'real_hillstrom_500'), default='full',
+        help="'real_hillstrom_500' scores send/pass on 500 real Hillstrom RCT rows by IPW (R-07).",
+    )
     parser.add_argument('--max-tokens', type=int, default=128)
     parser.add_argument('--n-ctx', type=int, default=2048)
     parser.add_argument(
@@ -376,8 +384,21 @@ def build_arg_parser():
     return parser
 
 
+def run_real_suite(model_name, adapter, *, stats, label, n_cases=500, n_boot=1000):
+    """R-07: score one GGUF arm on the real Hillstrom suite (IPW, no labels)."""
+    cases = load_hillstrom_real_cases(n_cases)
+    summary = run_real_policy_benchmark(cases, {model_name: adapter}, n_boot=n_boot)
+    arm = summary['arms'].get(model_name)
+    if arm is not None:
+        arm['latency'] = summarize_latency(stats)
+        arm['ablation'] = {**getattr(adapter, 'ablation_status', {}), 'label': label}
+    return summary
+
+
 def _main(argv=None):
     args = build_arg_parser().parse_args(argv)
+    if args.suite == 'real_hillstrom_500':
+        return _main_real(args)
 
     if args.suite == 'l1_50':
         cases = ANICCA_L1_50_BENCHMARK_CASES
@@ -406,6 +427,28 @@ def _main(argv=None):
         report += '\n\nUNMEASURED: no case produced a usable response for this arm.'
     statuses = {args.model: {**adapter.ablation_status, 'label': label}}
     report += '\n\n' + render_ablation_report(statuses, summary)
+    if args.out_md:
+        Path(args.out_md).write_text(report + '\n', encoding='utf-8')
+    print(report)
+    return 0
+
+
+def _main_real(args):
+    enable_thinking = {'default': None, 'on': True, 'off': False}[args.enable_thinking]
+    label = args.ablation_label or default_ablation_label(
+        enable_thinking, args.max_tokens, args.json_grammar)
+    llm = download_and_load_gguf(args.model, n_ctx=args.n_ctx)
+    stats = []
+    adapter = make_llama_adapter(
+        llm,
+        max_tokens=args.max_tokens,
+        enable_thinking=enable_thinking,
+        json_grammar=args.json_grammar,
+        stats=stats,
+    )
+    summary = run_real_suite(args.model, adapter, stats=stats, label=label)
+    Path(args.out_json).write_text(json.dumps(summary, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    report = render_real_policy_markdown(summary)
     if args.out_md:
         Path(args.out_md).write_text(report + '\n', encoding='utf-8')
     print(report)
