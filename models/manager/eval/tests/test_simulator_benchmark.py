@@ -290,6 +290,10 @@ class Gate8LocalLoadSettingsTest(unittest.TestCase):
         q = local_load_settings(has_gpu=True, bf16_ok=False, load_4bit=True)
         self.assertTrue(q['load_4bit'])
         self.assertFalse(local_load_settings(has_gpu=False, bf16_ok=False, load_4bit=True)['load_4bit'])
+        self.assertEqual(
+            local_load_settings(has_gpu=True, bf16_ok=False, load_4bit=False, dtype_override='float32')['dtype'],
+            'float32',
+        )
 
 
 if __name__ == '__main__':

@@ -397,8 +397,13 @@ def call_local_transformers(case, *, hf_model_id, max_new_tokens=160, _loader=No
     return _parse_policy_json_text(text)
 
 
-def local_load_settings(*, has_gpu, bf16_ok, load_4bit):
-    """dtype / quantization for a local run. T4-class GPUs lack bf16, so they get fp16."""
+def local_load_settings(*, has_gpu, bf16_ok, load_4bit, dtype_override=None):
+    """dtype / quantization for a local run. T4-class GPUs lack bf16, so they get fp16.
+
+    dtype_override (e.g. 'float32') is for models that overflow in fp16, such as Gemma 2.
+    """
+    if dtype_override and not load_4bit:
+        return {'dtype': dtype_override, 'load_4bit': False}
     if load_4bit and has_gpu:
         return {'dtype': 'float16', 'load_4bit': True}
     if has_gpu:
@@ -417,6 +422,7 @@ def _load_transformers_generator(hf_model_id):
         has_gpu=has_gpu,
         bf16_ok=bool(has_gpu and torch.cuda.is_bf16_supported()),
         load_4bit=os.environ.get('ANICCA_LOCAL_LOAD_4BIT') == '1',
+        dtype_override=os.environ.get('ANICCA_LOCAL_DTYPE') or None,
     )
     kwargs = {
         'token': token,
