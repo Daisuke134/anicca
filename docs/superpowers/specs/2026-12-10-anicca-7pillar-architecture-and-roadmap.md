@@ -1,4 +1,4 @@
-# Anicca Master Architecture Spec v2.6: Unified Manager, Universal Simulation, RL/RSI & All-Platform Roadmap
+# Anicca Master Architecture Spec v2.7: Unified Manager, Universal Simulation, RL/RSI & All-Platform Roadmap
 
 - **Date:** 2026-12-11 (Updated from v2.3 → v2.5: Global Indirect Intervention Precedents (HAILEY, Friendship Bench, Paluck Social Referents, BIT/BEST) + Unified Bit-World Engine (`AniccaWorld`) Wired to `humor_eval` & `multimodal_stimulus_arena`: Universal Simulate-Before-Reality Across All Business/Creative Surfaces + Virtual-Env RL, Continual Learning & Regularized RSI Architecture)
 - **Owner:** All Anicca Agents (Interchangeable Default — `@gemini`, `@codex`, `@claude`/`Duet`, `@opencode`, `@command-code`, `@cursor`, `@muse`)
@@ -254,3 +254,41 @@ Every model, eval, or product milestone MUST close the full company loop — nev
 1. **Product & App Store**: Zero unverified releases. Before submitting Anicca `1.12.4` (and across all 6 apps), require green multi-language tests (zero Japanese leakage in non-JA locales), zero button overflow, and **Simulator video + screenshot proof**.
 2. **Socials & Distribution**: Every shipped feature/model/milestone ships with a **10–20s visual video/GIF** (Duolingo / `&Tutor` style) posted to X (`@diceai0`), TikTok, IG, and YouTube, plus live `aniccaai.com` SEO/GSC tracking.
 3. **Revenue & Conversion**: Track the full funnel honestly every day (App Store PV→DL, currently 4.9% / JP 60 PV → 0 DL; RevenueCat MRR currently $12.34 / 4 paid subs; real production Manager cases currently `0` → target `50` first gate).
+
+## 13. `aniccaai.com` Redesign, World #1 Behavioral AI & Simulation Media Strategy, and Complete Ordered Remaining To-Do Until Final Completion
+
+### 13.1 `aniccaai.com` Redesign & World #1 Behavioral AI Media Mandate
+1. **Declutter & Redesign (`DESIGN.md` + Mobbin + Ampersand Editorial Standard)**: Strip redundant legacy links and unorganized sections from `https://aniccaai.com/`. Structure the root domain around 4 crisp pillars: (a) **Thesis & Live Demo** (End suffering via bit-world simulation), (b) **Products** (Anicca iOS + Anicca Aside Chrome Extension + API), (c) **Open Models & ManagerBench Leaderboard** (with interactive With/Without replays and honest ablations), and (d) **Behavioral AI & Simulation Research Media** (`/blog/`).
+2. **Become the #1 Behavioral AI & Simulation Media in the World**: Overhaul `/blog/manager-humansand-ampersand-en` and maintain authoritative, continuously updated empirical teardowns, benchmarks, and head-to-head comparisons covering **every major player and open model in the field** (`humans&` Persimmon/Ampersand/Boba/`&Tutor v0.2`/Aside/Co-Coding, Simile, Aaru, Artificial Societies, Expected Parrot, Centaur/Nature 2025, OSim, UserLM, MIMESIS, Concordia, OASIS) — backed by reproducible open receipts.
+
+### 13.2 Complete Ordered Remaining To-Do Until Final End-State (R-01 → R-20)
+
+**Wave 1 — Immediate Unblocking, App Store Proof & Website Overhaul (Days 1–3)**
+- [ ] **R-01:** Merge open PRs `anicca#9786` (consented iOS v2 decision records) & `anicca#9788` (`language_mismatch_leakage` Promptfoo regression catcher) to `main`.
+- [ ] **R-02 (`@codex` Mac mini — `T1211-1500-IOS-1124-PRE-SUBMIT-GATE`):** Fix V13 multi-language hardcoding (`en`, `ja`, `es`, `fr`, `de`, `pt-BR`; zero Japanese leakage), fix green button text overflow, capture **Simulator screenshots + demo video** of `#9768` mascot animation & multi-language chat → review video → submit `1.12.4` to App Store → post 10–20s demo video to X/TikTok/IG/YouTube.
+- [ ] **R-03 (`@command-code` — `T1211-1500-SEO-BACKLOG-APPLY`):** Deploy all 20+ unapplied `aniccaai.com` GSC/SEO fixes from `refresh-2026-12-07.md` (titles, metas, canonicals, missing `<h1>`, leaked prompt line) with HTTP 200 live readback.
+- [ ] **R-04 (`aniccaai.com` Redesign + World #1 Behavioral AI Media):** Declutter & redesign `aniccaai.com` strictly per `DESIGN.md`; overhaul `/blog/manager-humansand-ampersand-en` and publish the complete Behavioral AI & Simulation landscape hub (`humans&`, Simile, Aaru, Artificial Societies, Expected Parrot, Centaur, OSim, UserLM, MIMESIS, Concordia, OASIS).
+- [ ] **R-05 (Distribution & Funnel Unblock):** Fix App Store JP conversion (currently 60 PV → 0 DL) via redesigned first screenshot/copy; re-enable Instagram accounts in Postiz; complete YouTube OAuth re-consent (`token_ch1_dead_needs_full_reconsent`).
+
+**Wave 2 — Benchmark Scaling & Nature-Grade Bit-World Research (Days 3–7)**
+- [ ] **R-06 (`P1-3` / `@command-code`):** Complete `MIMESIS-4B` thinking-budget ablation (`enable_thinking=False`, `max_tokens=512` + JSON grammar).
+- [ ] **R-07 (`P1-4` / `@opencode`):** Build `models/manager/eval/benchmark_builder.py` scaling ManagerBench v2 from L2 (100) → **L3 (500 paired cases)** across `Twin-2K-500`, `Psych-101` (Centaur), `SocSci210`, `MaMe-Re`, `Oogiri-Master`, and real failure traces; add **Multi-User Turing Test**, **Trickle Test**, **Sycophancy**, and **Privacy Violation@5**.
+- [ ] **R-08 (`P1-5`):** Complete closed-loop `youtube_live_arena.py` wired to `AniccaWorld` (`YouTubeLiveGameMaster`, `< 2.0s` latency budget assertions).
+- [ ] **R-09 (Nature-Grade `AniccaWorld` Counterfactual Suite):** Run large-scale Direct vs. Indirect Catalyst (HAILEY / Friendship Bench / Paluck Social Referents) vs. Control experiments in `AniccaWorld` with CRN and verify Twin-2K-500 / Centaur variance ratio `[0.85, 1.15]`.
+
+**Wave 3 — Real-World Telemetry, New Surfaces & GPU Post-Training (Weeks 2–4)**
+- [ ] **R-10 (`P2-1`):** Collect first **50 → 100 consented real production iOS decision records (`is_synthetic=False`)** from `1.12.4+` across all 4 surfaces into `server.py` v2.
+- [ ] **R-11 (`P2-4`):** Human-label 100–200 real traces (Intervention Quality, Laughter/Humor, Safety) and calibrate LLM-as-Judge to TPR/TNR `>= 0.85`.
+- [ ] **R-12 (`P2-2` / `T-D3`, NVIDIA GPU):** Post-train `OSim-8B` (MIT) inside `AniccaWorld` with `choice_mask_dataset.py` + CORO trajectory-contrastive off-policy RL + Doubly-Robust weighting (`send_message` / `pass` two-tool contract).
+- [ ] **R-13 (`Surface E`):** Build & ship **`Anicca Aside` (Chrome MV3 Extension MVP)** — quiet browser-sidebar intervention (`pass` by default, zero App Store gate) + warm 15s demo GIF launch on X/Product Hunt.
+- [ ] **R-14 (`P2-3`):** Launch 30-minute **YouTube Live AI Co-Host pilots** (`LiveTalking` Apache-2.0 + `MuseTalk` + YouTube Live Chat adapter + `YouTubeLiveGameMaster`, `< 2.0s` E2E).
+- [ ] **R-15 (`Co-Coding` Transfer):** Wire Manager `send_message`/`pass` coordination into Anicca's autonomous agent fleet (`@codex`, `@command-code`, `@opencode`, `@fo`, `@pickle`) to reduce cost and raise PR velocity.
+
+**Wave 4 — Sim-to-Real Calibration, 3-Speed RSI & Outreach/Revenue Scale (Weeks 4–8)**
+- [ ] **R-16 (Sim-to-Real & 3-Speed RSI):** Audit synthetic vs. real calibration across iOS, Comedy, YouTube, and Chrome; activate Fast (prompt/memory), Medium (DR-weighted LoRA), and Slow (monthly L4 sealed eval) RSI loops under strict drift budgets.
+- [ ] **R-17 (Strategic Cold Outreach & SF Presence):** Send technical outreach (with open-weight receipts, `OSim-8B` 10/10 silence proof, `AniccaWorld`, and Behavioral AI Media links) to `humans&` founders (Andi Peng, Eric Zelikman, Georges Harik, Yuchen He, Noah Goodman), Simile (Joon Sung Park), and AI-native VCs; attend SF behavioral-AI events.
+- [ ] **R-18 (Full-Funnel Revenue & API Distribution):** Lift App Store conversion & MRR (from \$12.34 / 4 paid subs), ship OpenAI-compatible Manager API (`send_message` / `pass`) on Vercel AI Gateway, and grow recurring revenue across consumer apps + API + B2B/client work.
+
+**Wave 5 — Final End-State: Sealed L4 M4 Promotion & Global Open Release (Completion Gate)**
+- [ ] **R-19 (`P3-1` / `P3-2`):** Pass **L4 Sealed ManagerBench (`n >= 1,000`)** + statistically significant real-world Doubly-Robust uplift across iOS, Comedy, and YouTube Live (`promotion_gate.py`) and promote M4 to production with automated rollback.
+- [ ] **R-20 (`P3-3`):** Publish MIT-licensed Manager weights, ManagerBench v2 (1,000 cases), `AniccaWorld` open-source simulator, live open dashboard (`aniccaai.com/open/`), and formal Nature-grade empirical paper documenting closed-loop bit-world simulation → real-world human suffering reduction & laughter uplift.
