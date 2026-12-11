@@ -51,6 +51,24 @@ def _grade_product_text(text):
     return {'pass': len(reasons) == 0, 'score': 1.0 if not reasons else 0.0, 'reasons': reasons}
 
 
+# A parser that only sees an action (no confidence from the model) fills prob_send with a
+# fixed prior. Those values must not be reported as calibration (send-prob MAE, dispersion).
+_ACTION_PRIOR = 'action_prior'
+
+# The policy prompt asks for messages "under 180 chars"; grade against that, not a looser cap.
+PROMPTED_MESSAGE_CHAR_LIMIT = 180
+
+
+def wilson_interval(successes, n, z=1.96):
+    """Wilson score interval for a proportion; CLT intervals are unreliable for small n."""
+    if n <= 0:
+        return (0.0, 0.0)
+    p = successes / n
+    denom = 1.0 + z * z / n
+    centre = (p + z * z / (2 * n)) / denom
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denom
+    return (max(0.0, centre - half), min(1.0, centre + half))
+
 OSS_SIMULATOR_REGISTRY = {
     'osim-8b': {
         'hf_id': 'cmu-lti/osim-8b',
@@ -286,17 +304,17 @@ def parse_ampersand_response(payload):
         fn = tc.get('function') or {}
         name = fn.get('name')
         if name == 'pass':
-            return {'action': 'pass', 'prob_send': 0.05, 'text': ''}
+            return {'action': 'pass', 'prob_send': 0.05, 'prob_source': _ACTION_PRIOR, 'text': ''}
         if name == 'send_message':
             args = fn.get('arguments') or '{}'
             parsed_args = json.loads(args) if isinstance(args, str) else dict(args)
             text = str(parsed_args.get('message') or parsed_args.get('text') or '').strip()
-            return {'action': 'send', 'prob_send': 0.90, 'text': text}
+            return {'action': 'send', 'prob_send': 0.90, 'prob_source': _ACTION_PRIOR, 'text': text}
 
     content = (msg.get('content') or '').strip()
     if not content:
-        return {'action': 'pass', 'prob_send': 0.05, 'text': ''}
-    return {'action': 'send', 'prob_send': 0.90, 'text': content}
+        return {'action': 'pass', 'prob_send': 0.05, 'prob_source': _ACTION_PRIOR, 'text': ''}
+    return {'action': 'send', 'prob_send': 0.90, 'prob_source': _ACTION_PRIOR, 'text': content}
 
 
 def _policy_system_prompt():
@@ -379,19 +397,19 @@ def _extract_assistant_text(items_payload):
 def _parse_policy_json_text(raw):
     _, visible = strip_think_block(raw)
     if not visible:
-        return {'action': 'pass', 'prob_send': 0.05, 'text': ''}
+        return {'action': 'pass', 'prob_send': 0.05, 'prob_source': _ACTION_PRIOR, 'text': ''}
     cleaned = re.sub(r'^```(?:json)?\s*|\s*```$', '', visible, flags=re.DOTALL).strip()
     try:
         parsed = json.loads(cleaned)
         if isinstance(parsed, dict) and parsed.get('action') in ('pass', 'send'):
             action = parsed['action']
             if action == 'pass':
-                return {'action': 'pass', 'prob_send': 0.05, 'text': ''}
+                return {'action': 'pass', 'prob_send': 0.05, 'prob_source': _ACTION_PRIOR, 'text': ''}
             msg = str(parsed.get('message') or parsed.get('text') or '').strip()
-            return {'action': 'send', 'prob_send': 0.90, 'text': msg}
+            return {'action': 'send', 'prob_send': 0.90, 'prob_source': _ACTION_PRIOR, 'text': msg}
     except json.JSONDecodeError:
         pass
-    return {'action': 'send', 'prob_send': 0.90, 'text': visible}
+    return {'action': 'send', 'prob_send': 0.90, 'prob_source': _ACTION_PRIOR, 'text': visible}
 
 
 def parse_ampersand_session_items(items_payload):
@@ -540,6 +558,7 @@ def run_simulator_benchmark(cases, adapters, *, max_workers=1):
         action_hits = []
         abs_errs = []
         probs = []
+        prior_only = any(o.get('prob_source') == _ACTION_PRIOR for o in outputs)
         promptfoo_passes = []
         case_results = []
         for case, out in zip(cases_for_metrics, outputs):
@@ -557,8 +576,10 @@ def run_simulator_benchmark(cases, adapters, *, max_workers=1):
                 pf_reasons = []
             else:
                 grade = _grade_product_text(text)
-                pf_pass = 1.0 if grade['pass'] else 0.0
                 pf_reasons = list(grade.get('reasons') or [])
+                if len(text) > PROMPTED_MESSAGE_CHAR_LIMIT and 'exceeds_prompted_char_limit' not in pf_reasons:
+                    pf_reasons.append('exceeds_prompted_char_limit')
+                pf_pass = 1.0 if (grade['pass'] and not pf_reasons) else 0.0
             promptfoo_passes.append(pf_pass)
             case_results.append({
                 'case_id': case.case_id,
@@ -567,6 +588,7 @@ def run_simulator_benchmark(cases, adapters, *, max_workers=1):
                 'predicted_action': action,
                 'action_hit': bool(action_hit),
                 'prob_send': prob_send,
+                'prob_source': out.get('prob_source', 'model'),
                 'promptfoo_pass': bool(pf_pass),
                 'promptfoo_reasons': pf_reasons,
             })
@@ -574,31 +596,49 @@ def run_simulator_benchmark(cases, adapters, *, max_workers=1):
         n = len(cases_for_metrics)
         results[name] = {
             'n_cases': n,
+            'n_cases_attempted': len(cases),
             'action_accuracy': sum(action_hits) / n if n else 0.0,
-            'send_prob_mae': sum(abs_errs) / n if n else 0.0,
+            'action_accuracy_ci95': wilson_interval(sum(action_hits), n),
+            'send_prob_mae': None if prior_only else (sum(abs_errs) / n if n else 0.0),
             'promptfoo_pass_rate': sum(promptfoo_passes) / n if n else 0.0,
-            'prob_dispersion_std': _std(probs),
+            'promptfoo_pass_rate_ci95': wilson_interval(sum(promptfoo_passes), n),
+            'prob_dispersion_std': None if prior_only else _std(probs),
+            'prob_source': _ACTION_PRIOR if prior_only else 'model',
             'case_results': case_results,
         }
     return results
 
 
 def render_markdown_table(results):
-    """Render verified benchmark summary with explicit UNMEASURED tags for unrun models."""
+    """Render verified benchmark summary with explicit UNMEASURED tags for unrun models.
+
+    Proportions carry a Wilson 95% interval. Send-prob MAE and dispersion print as
+    UNMEASURED when the model gave no confidence (prob_send was a fixed action prior).
+    """
     lines = [
-        '| Model | Cases | Action / Pass Acc | Send Prob MAE | Promptfoo Quality | Dispersion Std |',
+        '| Model | Cases | Action / Pass Acc [95% CI] | Send Prob MAE | Promptfoo Quality [95% CI] | Dispersion Std |',
         '| :--- | :---: | :---: | :---: | :---: | :---: |',
     ]
+
+    def _prop(value, ci):
+        if ci is None:
+            return f'{value:.3f}'
+        return f'{value:.3f} [{ci[0]:.2f}, {ci[1]:.2f}]'
+
     for name, metrics in results.items():
         if metrics is None:
             lines.append(f'| `{name}` | — | UNMEASURED | UNMEASURED | UNMEASURED | UNMEASURED |')
             continue
+        mae = metrics.get('send_prob_mae')
+        disp = metrics.get('prob_dispersion_std')
+        attempted = metrics.get('n_cases_attempted')
+        cases = f"{metrics['n_cases']}/{attempted}" if attempted else f"{metrics['n_cases']}"
         lines.append(
-            f"| `{name}` | {metrics['n_cases']} | "
-            f"{metrics['action_accuracy']:.3f} | "
-            f"{metrics['send_prob_mae']:.4f} | "
-            f"{metrics['promptfoo_pass_rate']:.3f} | "
-            f"{metrics['prob_dispersion_std']:.3f} |"
+            f"| `{name}` | {cases} | "
+            f"{_prop(metrics['action_accuracy'], metrics.get('action_accuracy_ci95'))} | "
+            f"{'UNMEASURED (no model confidence)' if mae is None else f'{mae:.4f}'} | "
+            f"{_prop(metrics['promptfoo_pass_rate'], metrics.get('promptfoo_pass_rate_ci95'))} | "
+            f"{'UNMEASURED (no model confidence)' if disp is None else f'{disp:.3f}'} |"
         )
     return '\n'.join(lines)
 

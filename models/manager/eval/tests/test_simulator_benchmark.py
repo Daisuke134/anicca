@@ -208,5 +208,43 @@ class Gate5FullSuiteAndHfRouterReceiptTest(unittest.TestCase):
             self.assertEqual(len(loaded['results']['ok_sim']['case_results']), 1)
 
 
+class Gate6HonestMetricsTest(unittest.TestCase):
+    """Fixed action priors are not calibration; small-n proportions carry Wilson intervals."""
+
+    def test_action_prior_outputs_leave_probability_metrics_unmeasured(self):
+        res = run_simulator_benchmark(
+            ANICCA_FULL_BENCHMARK_CASES[:4],
+            {'prior_sim': lambda _c: parse_ampersand_session_items(
+                {'data': [{'type': 'message', 'role': 'assistant',
+                           'content': [{'type': 'output_text', 'text': '{"action": "pass", "message": ""}'}]}]}
+            )},
+        )
+        m = res['prior_sim']
+        self.assertIsNone(m['send_prob_mae'])
+        self.assertIsNone(m['prob_dispersion_std'])
+        self.assertEqual(m['prob_source'], 'action_prior')
+        table = render_markdown_table(res)
+        self.assertIn('UNMEASURED (no model confidence)', table)
+        self.assertIn('4/4', table)
+
+    def test_wilson_interval_matches_reference_values(self):
+        from models.manager.eval.simulator_benchmark import wilson_interval
+
+        lo, hi = wilson_interval(19, 20)
+        self.assertAlmostEqual(lo, 0.7639, places=3)
+        self.assertAlmostEqual(hi, 0.9911, places=3)
+        self.assertEqual(wilson_interval(0, 0), (0.0, 0.0))
+
+    def test_send_over_prompted_180_chars_fails_quality(self):
+        case = BenchmarkCase(
+            case_id='long', surface='chat', context='ctx',
+            expected_action='send', expected_send_prob=0.8,
+        )
+        long_text = 'あ' * 200
+        res = run_simulator_benchmark([case], {'long_sim': lambda _c: {'action': 'send', 'prob_send': 0.8, 'text': long_text}})
+        self.assertAlmostEqual(res['long_sim']['promptfoo_pass_rate'], 0.0)
+        self.assertIn('exceeds_prompted_char_limit', res['long_sim']['case_results'][0]['promptfoo_reasons'])
+
+
 if __name__ == '__main__':
     unittest.main()
