@@ -1,6 +1,6 @@
-# Anicca Master Architecture Spec v2.3: Unified Manager, Universal Simulation, RL/RSI & All-Platform Roadmap
+# Anicca Master Architecture Spec v2.5: Unified Manager, Universal Simulation, RL/RSI & All-Platform Roadmap
 
-- **Date:** 2026-12-11 (Updated from v2.2 → v2.3: Direct & Indirect (Catalyst-Mediated) Intervention + Positive-Sum Ecosystem Chaos Map: Universal Simulate-Before-Reality Across All Business/Creative Surfaces + Virtual-Env RL, Continual Learning & Regularized RSI Architecture)
+- **Date:** 2026-12-11 (Updated from v2.3 → v2.5: Global Indirect Intervention Precedents (HAILEY, Friendship Bench, Paluck Social Referents, BIT/BEST) + Unified Bit-World Engine (`AniccaWorld`) Wired to `humor_eval` & `multimodal_stimulus_arena`: Universal Simulate-Before-Reality Across All Business/Creative Surfaces + Virtual-Env RL, Continual Learning & Regularized RSI Architecture)
 - **Owner:** All Anicca Agents (Interchangeable Default — `@gemini`, `@codex`, `@claude`/`Duet`, `@opencode`, `@command-code`, `@cursor`, `@muse`)
 - **Methodology:** `obra/superpowers` × **P-Stack (`@poteto` / Lauren Tan)** × **SDD / TDD / EDD / VDD** (Spec-First → TDD Red → Root-Cause Fix → Verify Green → Eval Hillclimb → Verification Receipt → PR)
 - **Evidence Standard:** `RULE REAL-E2E-EVIDENCE` (strict real vs. synthetic separation; zero fabricated metrics; Ampersand API observations strictly separated from open-weight competitive benchmarks; `min_real_cases >= 100` before any policy promotion)
@@ -216,3 +216,23 @@ Anicca adopts a strictly **positive-sum (0→1)** stance toward peer labs and op
 
 - **Adopt & Build On Top First:** Be power users and fans of **humans&** (`Boba` + `Ampersand` API / Vercel AI Gateway), **OdysSim / `OSim-8B`** (CMU), **`UserLM-8b`** (Microsoft Research), **BehaviorBench / `Be.FM-1.5`** (UMich), **Pare-Bench** (UCSB/Apple), **Centaur / `Psych-101`** (Helmholtz Munich), and **SOTOPIA** (CMU).
 - **Contribute Back Openly:** Publish reproducible ManagerBench evaluations (including where Anicca loses), share real-world multi-surface causal findings (app, comedy, live streams), and run collaborative outreach & podcasts with researchers across this cluster.
+
+### 10.3 Global Empirical Precedents for Indirect (Catalyst-Mediated) Intervention (Never Reinvent the Wheel)
+1. **HAILEY (`Nature Machine Intelligence`, 2023 — UW / Stanford / TalkLife):** Real-time AI-in-the-loop coaching for human peer supporters (`AI → Human Peer → Support Seeker`) increased conversational empathy by **+19.6%** in an N=300 RCT (`github.com/behavioral-data/Human-AI-Collaboration-Empathy`).
+2. **Friendship Bench (Zimbabwe → NY / Canada / Kenya / Malawi, WHO / Lancet / REF 2021):** Trained trusted community grandmothers (lay health workers) in brief problem-solving therapy + weekly texts + support groups; reduced depression/suicidal ideation by 80% and improved QoL by 60% in Zimbabwe, scaled to 80,000+ people and replicated digitally (Inuka Coaching) and in New York City (60,000 visitors).
+3. **Social Referents Network Intervention (Paluck et al., `PNAS` 2016 — Princeton / Yale):** In a 56-school (24,191 students) RCT, intervening on just 20–32 high-attention "social referent" students reduced school-wide conflict disciplinary reports by **25–30%** over 1 year. Directly motivates `AniccaWorld.select_social_referent()`.
+4. **Public-Policy Environmental Nudging (UK Behavioural Insights Team / Japan Ministry of the Environment BEST, 2017–):** Demonstrates RCT-validated choice-architecture / environment-mediated indirect interventions at national scale.
+
+---
+
+## 11. Unified Bit-World Engine (`AniccaWorld` — Concordia ECS + Game Master + OASIS Time Engine)
+
+All Anicca surfaces execute on **one unified bit-world engine** (`models/manager/simulation/anicca_world.py`):
+1. **Unified Entities (`TwinEntity`):** Shared schema for app users, comedy audiences, YouTube Live viewers, buyers, investors, and catalysts.
+2. **Unified World Dynamics (`SocialInfluenceGraph` + Time Engine + `select_social_referent()`):** Direct (`AI → B`) and indirect (`AI → Catalyst C → Target B`) propagation.
+3. **Pluggable `GameMaster` Adapters Wired to Existing Core Modules:**
+   - `MobileAppGameMaster` (circadian silence & suffering delta)
+   - `ComedyRoomGameMaster` (wired directly to `models/manager/eval/humor_eval.py`)
+   - `YouTubeLiveGameMaster` (`< 2000ms` real-time latency budget)
+   - `SNSMultimodalGameMaster` (wired directly to `models/manager/simulation/multimodal_stimulus_arena.py`)
+   - `OutreachPitchGameMaster` (investor pitch & cold outreach simulation)
