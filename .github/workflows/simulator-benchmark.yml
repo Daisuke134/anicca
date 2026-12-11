@@ -2,6 +2,15 @@ name: Simulator Benchmark (Ampersand Live + OSS Registry)
 
 on:
   workflow_dispatch:
+    inputs:
+      suite:
+        description: 'Benchmark suite size (smoke=3, full=20)'
+        required: false
+        default: 'full'
+      include_hf:
+        description: 'Probe OSS models via HF_TOKEN inference router'
+        required: false
+        default: 'true'
   schedule:
     - cron: '0 2 * * 1' # Weekly Monday 02:00 UTC (11:00 JST)
 
@@ -20,16 +29,29 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Run Spec 5 Step 1 Simulator Benchmark
+      - name: Run R-2 Live Simulator Benchmark
         env:
           AMPERSAND_API_KEY: ${{ secrets.AMPERSAND_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          BENCH_SUITE: ${{ inputs.suite || 'full' }}
+          INCLUDE_HF: ${{ inputs.include_hf || 'true' }}
         run: |
-          PYTHONPATH=. python3 -m models.manager.eval.simulator_benchmark | tee simulator-benchmark-report.md
-          echo "## Simulator Benchmark Report" >> "$GITHUB_STEP_SUMMARY"
+          HF_FLAG=""
+          if [ "$INCLUDE_HF" = "true" ]; then
+            HF_FLAG="--include-hf"
+          fi
+          PYTHONPATH=. python3 -m models.manager.eval.simulator_benchmark \
+            --suite "$BENCH_SUITE" \
+            --max-workers 1 \
+            --out-json simulator-benchmark-receipt.json \
+            $HF_FLAG | tee simulator-benchmark-report.md
+          echo "## Simulator Benchmark Report ($BENCH_SUITE)" >> "$GITHUB_STEP_SUMMARY"
           cat simulator-benchmark-report.md >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload Verified Benchmark Report
+      - name: Upload Verified Benchmark Report & Receipt
         uses: actions/upload-artifact@v4
         with:
           name: simulator-benchmark-report
-          path: simulator-benchmark-report.md
+          path: |
+            simulator-benchmark-report.md
+            simulator-benchmark-receipt.json

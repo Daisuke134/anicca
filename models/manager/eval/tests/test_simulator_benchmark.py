@@ -1,15 +1,21 @@
-"""Superpowers TDD suite for Spec 5 Step 1: OSS & Ampersand Simulator Benchmark Harness."""
+"""Superpowers TDD suite for Spec 5 Step 1 & R-2: OSS & Ampersand Simulator Benchmark Harness."""
+import json
+from pathlib import Path
+import tempfile
 import unittest
 
 from models.manager.eval.simulator_benchmark import (
+    ANICCA_FULL_BENCHMARK_CASES,
     OSS_SIMULATOR_REGISTRY,
     BenchmarkCase,
     build_ampersand_session_request,
+    build_hf_inference_request,
     parse_ampersand_response,
     parse_ampersand_session_items,
     render_markdown_table,
     run_simulator_benchmark,
     strip_think_block,
+    write_benchmark_receipt_json,
 )
 
 
@@ -63,7 +69,6 @@ class Gate1BenchmarkHarnessTest(unittest.TestCase):
         self.assertAlmostEqual(res['good_sim']['promptfoo_pass_rate'], 1.0)
         self.assertGreater(res['good_sim']['prob_dispersion_std'], 0.25)
 
-        # Preachy adapter fails both pass accuracy and Promptfoo product quality gate
         self.assertAlmostEqual(res['preachy_sim']['action_accuracy'], 2.0 / 3.0)
         self.assertAlmostEqual(res['preachy_sim']['promptfoo_pass_rate'], 0.0)
         self.assertAlmostEqual(res['preachy_sim']['prob_dispersion_std'], 0.0)
@@ -162,6 +167,45 @@ class Gate4LeaderboardMarkdownTest(unittest.TestCase):
         self.assertIn('| Model |', table)
         self.assertIn('good_sim', table)
         self.assertIn('UNMEASURED', table)
+
+
+class Gate5FullSuiteAndHfRouterReceiptTest(unittest.TestCase):
+    def test_full_suite_has_20_balanced_unique_cases(self):
+        self.assertEqual(len(ANICCA_FULL_BENCHMARK_CASES), 20)
+        ids = [c.case_id for c in ANICCA_FULL_BENCHMARK_CASES]
+        self.assertEqual(len(set(ids)), 20)
+        pass_count = sum(1 for c in ANICCA_FULL_BENCHMARK_CASES if c.expected_action == 'pass')
+        send_count = sum(1 for c in ANICCA_FULL_BENCHMARK_CASES if c.expected_action == 'send')
+        self.assertEqual(pass_count, 10)
+        self.assertEqual(send_count, 10)
+
+    def test_hf_inference_request_and_graceful_unmeasured_on_error(self):
+        case = ANICCA_FULL_BENCHMARK_CASES[0]
+        req = build_hf_inference_request(case, hf_model_id='cmu-lti/osim-8b', hf_token='tok')
+        self.assertEqual(req['url'], 'https://router.huggingface.co/v1/chat/completions')
+        self.assertEqual(req['body']['model'], 'cmu-lti/osim-8b')
+
+        def failing_adapter(_case):
+            raise RuntimeError('404 model not hosted on serverless inference')
+
+        res = run_simulator_benchmark([case], {'osim-8b': failing_adapter})
+        self.assertIsNone(res['osim-8b'])
+
+    def test_writes_machine_verifiable_json_receipt(self):
+        case = ANICCA_FULL_BENCHMARK_CASES[0]
+        res = run_simulator_benchmark(
+            [case],
+            {'ok_sim': lambda _c: {'action': 'pass', 'prob_send': 0.05, 'text': ''}},
+            max_workers=2,
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'receipt.json'
+            write_benchmark_receipt_json(res, out, suite_name='full')
+            loaded = json.loads(out.read_text(encoding='utf-8'))
+            self.assertEqual(loaded['suite'], 'full')
+            self.assertFalse(loaded['is_synthetic_score'])
+            self.assertEqual(loaded['results']['ok_sim']['n_cases'], 1)
+            self.assertEqual(len(loaded['results']['ok_sim']['case_results']), 1)
 
 
 if __name__ == '__main__':
