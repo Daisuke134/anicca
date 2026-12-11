@@ -79,3 +79,36 @@ OPENROUTER_API_KEY=... MANAGER_API_URL=http://127.0.0.1:8791 \
 
 First-run results: `bench/results-2026-11-17.json` and the record in
 anicca-ops `files/manager-api-callable-2026-11-17.md`.
+
+## OpenAI-compatible surface (R-18, 2026-12-11)
+
+Any OpenAI SDK can call Manager by setting `base_url` to this server's
+`/v1`. Shapes follow the OpenAI Chat Completions object, the same surface
+vLLM serves
+(https://docs.vllm.ai/en/latest/serving/online_serving/openai_compatible_server/).
+
+| Endpoint | Behaviour |
+|---|---|
+| `GET /v1/models` | `manager-prior`, `manager-v1` |
+| `POST /v1/chat/completions`, model `manager-prior` | The last user message is a JSON decision request `{personal_history, candidates, policy_mode?, seed?}`. The reply content is the `/v1/intervene` result as JSON. Free text gets HTTP 400, because the prior is a decision model, not a text generator. Usage is reported as 0 tokens, because no tokenizer runs. |
+| `POST /v1/chat/completions`, model `manager-v1` | Text generation from `role: content` lines; usage from the tokenizer; `finish_reason` is `length` when `max_tokens` is reached. |
+
+Not implemented, said plainly: `stream=true` (HTTP 400), `n>1` (HTTP 400).
+Unknown models get HTTP 404 with `type: NotFoundError`, as vLLM does.
+Errors use the `{"error": {message, type, param, code}}` envelope.
+
+```python
+from openai import OpenAI
+client = OpenAI(api_key="unused", base_url="http://127.0.0.1:8791/v1")
+client.chat.completions.create(
+    model="manager-prior",
+    messages=[{"role": "user", "content": json.dumps({
+        "personal_history": {"recency": 2},
+        "candidates": [{"intervention_id": "breath_reset", "arm": "womens_email"},
+                       {"intervention_id": "no_send", "arm": "none"}],
+    })}],
+)
+```
+
+Still open for R-18: hosting behind Vercel AI Gateway (needs an account
+decision and is a deploy), and the revenue funnel.
