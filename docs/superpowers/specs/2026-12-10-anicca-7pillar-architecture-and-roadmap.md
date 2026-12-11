@@ -1,69 +1,151 @@
-# Anicca Master Architecture Spec: 7 Interlocking Pillars & Atomic Execution Roadmap
+# Anicca Master Architecture Spec v2.0: Unified Manager, Simulation, Benchmarks & All-Platform Roadmap
 
-- **Date:** 2026-12-10
+- **Date:** 2026-12-11 (Updated from v1.0 2026-12-10)
 - **Owner:** `@gemini` (Model / Eval / Simulation Flywheel)
-- **Methodology:** `obra/superpowers` (Spec-First → TDD Red → Implement → Verify Green → Verification Receipt → Draft PR)
-- **Evidence Standard:** `RULE REAL-E2E-EVIDENCE` (strict real vs. synthetic separation; zero mock metrics; `min_real_cases >= 100` before policy promotion)
-- **Scope:** `Daisuke134/anicca` & `Daisuke134/anicca-ops` only.
+- **Methodology:** `obra/superpowers` (Spec-First → TDD Red → Implement → Verify Green → Verification Receipt → PR)
+- **Evidence Standard:** `RULE REAL-E2E-EVIDENCE` (strict real vs. synthetic separation; zero fabricated metrics; Ampersand API observations strictly separated from open-weight competitive benchmarks; `min_real_cases >= 100` before any policy promotion)
+- **Scope:** `Daisuke134/anicca` & `Daisuke134/anicca-ops` only (never touch `simulacra-twin`).
 
-## 1. The 7 Interlocking Pillars
+---
 
-Anicca's mission (ending suffering via individual + societal behavioral simulation and optimal causal intervention `do(a)`) is engineered as a 7-layer closed loop:
+## 1. Core Thesis: One Model, One Eval, One Product Across Every Surface
 
-1. **Ontology (`models/manager/product/` + `models/manager/ontology/`):**
-   - Canonical typed vocabulary for Suffering States (`rumination`, `social_comparison`, `isolation`, `overwhelm`, `sleep_drift`), Context/Surface (`home`, `push`, `chat`, `poyo_tap`), Candidate Interventions (`breath_reset`, `cognitive_reframe`, `social_reachout`, `mindful_pause`, `no_send`), Propensities (`assigned_probability`, `candidate_probabilities`), and Separated Outcomes (`proximal_engagement` vs. `participant_benefit`).
+Anicca's mission is **ending suffering** (and generating genuine human well-being and laughter) through simulation-based causal intervention: **"Simulate everything in the world of bits; deliver only what works into the world of atoms."**
+
+Every activity at Anicca — iOS mobile apps, comedy / Oogiri, YouTube & YouTube Live, and X/SNS — is **the exact same mathematical problem** executed in different environments:
+
+$$\text{State } s_t \text{ (person history + context + room/social graph)} \xrightarrow{\text{Manager } \pi(a \mid s_t)} \text{Intervention } a_t \in \{\text{action, reflection, humor, question, teaching, breathing, none}\} \xrightarrow{\text{Real World}} \text{Measured Outcome } y_t$$
+
+The unified 5-stage loop is: **Predict (in bits via Digital Twins) → Choose (via Stimulus Arena + Quality Gate + Stochastic Propensity) → Deliver (in atoms across App / Comedy / YouTube Live / SNS) → Measure (real behavioral outcomes, never self-ratings) → Learn (Manager QLoRA / CORO RL + ManagerBench)**.
+
+### Role Separation Proven by 2026-12-11 Empirical Data (5 Models × 20 Cases)
+Live 20-case measurements (`Run #48692773557` and `Run #48697168319`) proved that **Intervention Policy** and **User-Side Utterance Simulation** must be architecturally separated:
+
+1. **Intervention & Restraint Policy Brain (`OSim-8B` Q4_K_M, MIT):** Achieved **0.900** accuracy (`18/20`, 95% CI `[0.70, 0.97]`), **10/10 perfect silence (`pass`) restraint**, and **1.000** Promptfoo quality (`20/20`). Only 2 conservative misses (`send-opt-in-bedtime-winddown`, `send-group-chat-direct-summary-ask`). Selected as Anicca's **#1 open-weight base model** for QLoRA / CORO RL post-training.
+2. **User-Side Utterance Simulator Only (`UserLM-8b` Q4_K_M, MIT):** Collapsed to Always-Send (`pass=0, send=20`, accuracy `0.500`) when asked to decide intervention timing. Strictly restricted to **simulating user replies/reactions** inside the virtual arena — never used for send/pass policy decisions.
+3. **Low-Latency / Mobile Edge Candidate (`MIMESIS-4B` Q4_K_M):** Scored `0.000` Promptfoo quality at `max_tokens=128` due to unclosed `<think>` blocks leaking into visible output on all 20 cases. Requires explicit thinking-budget control (`enable_thinking=False` or `max_tokens=512` + JSON grammar decoding) before edge or live-stream deployment.
+4. **Ampersand Operational Baseline (Separate from Open-Weight Competition):** `ampersand-v0.1` and `ampersand-tutor-v0.1` both scored `0.950` (`19/20`, Promptfoo `1.000`, MAE `0.0735` / `0.0785`) under `6.2s` rate-limit pacing (`10 req/min, burst 5`).
+
+---
+
+## 2. The 7 Interlocking Pillars (Current Status)
+
+1. **Ontology (`models/manager/ontology/taxonomy.py`, `models/manager/product/interventions.py`):** Typed vocabulary for Suffering States (`rumination`, `social_comparison`, `isolation`, `overwhelm`, `sleep_drift`), 7 Intervention Kinds (`action`, `reflection`, `humor`, `question`, `teaching`, `breathing`, `none`), Propensities (`[0.05, 0.95]`), and Separated Outcomes (`proximal_engagement` vs. `participant_benefit` vs. `laugh_prob` vs. `discomfort`).
 2. **Graph Engineering (`models/manager/graph/`):**
-   - **Micro Temporal Personal Graph:** Per-user time-ordered causal graph `(Trigger/State) -> [Intervention do(a)] -> (Outcome)` enabling multi-hop personal memory beyond flat vector RAG.
-   - **Macro Social Influence Graph:** Directed weighted graph of digital twins capturing both **Information Edges** (observed peer choices) and **Exposure Edges** (algorithmic feed amplification).
-3. **Society Simulation (`models/manager/simulation/`):**
-   - Multi-agent artificial societies combining Graph Engineering + `AdaptiveMultiFidelityEngine` (PCHIP surrogate + curvature-driven oracle refinement + online fallback, MAE `< 1.5pt`) + Common Random Numbers (CRN) counterfactual intervention comparison (`do(a_1)` vs `do(a_0)`).
-   - Hard variance-collapse guard: Twin-2K-500 dispersion ratio `in [0.85, 1.15]`.
-4. **Evals Engineering (`models/manager/eval/` + `evals/promptfoo/`):**
-   - Trace-first `error-discovery` (`ai-evals-course/evals-skills`) → `$0` deterministic code evals → human-calibrated LLM-as-Judge (TPR/TNR) → Promptfoo 5-pillar CI (`Socials`, `Revenue`, `Model`, `Product`, `Agent Skills`) → Doubly-Robust (AIPW) real-world uplift gate (`real_cases >= 100`).
-5. **Post Training (`models/manager/posttrain/` + `SIM-EVAL-SUITE.md`):**
-   - Base-checkpoint start (`Qwen3-Base` / `Llama-3.1-8B` / `Gemma-4-E2B-PT`) to avoid RLHF mode collapse.
-   - Centaur-style **Choice-Token Loss Masking (`<<choice>>`)** on license-clean public datasets (Psych-101, SocSci210) + consented Anicca real closed-loop trajectories (`is_synthetic=False`) with Doubly-Robust RL reward weighting.
-   - CPU Tier-0 ratchet gate before every GPU checkpoint promotion.
-6. **Persistent Agents (`runtime/loop/` + `apps/mobile/`):**
-   - **Consumer Companion Agent:** Long-lived personalized twin tracking temporal state transitions, intervening stochastically with clipped propensity `[0.05, 0.95]`, and updating personal graph memory on real outcomes.
-   - **Autonomous Engineering & Growth Agent:** Hourly 24/7 loop maintaining version-controlled persistent state (`state/flywheel-loop-state.json`), executing atomic specs, and opening verified Draft PRs.
-7. **Loop Engineering (`.github/workflows/` + `state/flywheel-loop-state.json`):**
-   - Tiered cadence separating `$0` deterministic hourly checks from PR-triggered Promptfoo CI, nightly LLM-Judge/Red-Team/trace-mining, and weekly GPU post-training.
-   - Machine-checkable stop conditions, strict token/compute budgets, zero-regression ratchets, and explicit human escalation boundaries (`main` merge, production deploy, spend approval).
+   - **Micro Temporal Personal Graph (`personal_graph.py`):** Per-user causal history `(Trigger/State) → [Intervention do(a)] → (Outcome)` with time decay.
+   - **Macro Social Influence Graph (`social_graph.py`):** Directed graph of digital twins separating **Information Edges** (peer reactions/laughter contagion) and **Exposure Edges** (feed/chat visibility).
+3. **Society & Stimulus Simulation (`models/manager/simulation/`):**
+   - `AdaptiveMultiFidelityEngine` (`multifidelity.py`), 2×2 Factorial CRN Society (`factorial_society.py` wired with `SocialInfluenceGraph` in `#9764`), `StimulusArena` (`stimulus_arena.py`: `0.5 * benefit + 0.3 * laugh_prob + 0.2 * share_prob`), and Multimodal Stimulus Arena (`multimodal_stimulus_arena.py` in `#9774` with arXiv:2606.07541v1 downward mean-shift & subgroup-flattening guardrail).
+4. **Evals Engineering (`models/manager/eval/`, `evals/promptfoo/`):**
+   - Trace-first `error_discovery.py` (`#9767`), 5-pillar Promptfoo CI (`#9751`), Nightly Red-Team & Judge Calibration (`#9766`, `#9769`), Public Sim Benchmarks (`public_sim_benchmarks.py` in `#9774`: Twin-2K-500 Variance Ratio `[0.85, 1.15]`, 1D Wasserstein EMD, SOUL-Index, RealUserSim, τ-USI), and M4 Promotion Gate (`promotion_gate.py`: `real_cases >= 100`).
+5. **Post Training (`models/manager/posttrain/`):** Base/MIT checkpoint start (`OSim-8B` / `Qwen3-Base`), Centaur-style `<<choice>>` token loss masking (`choice_mask_dataset.py`), Doubly-Robust RL reward weighting, CPU Tier-0 ratchet before GPU promotion.
+6. **Persistent Agents (`runtime/loop/`, `apps/mobile/`):** Consumer Companion Agent + 24/7 Autonomous Engineering Flywheel (`state/flywheel-loop-state.json`).
+7. **Loop Engineering (`.github/workflows/`):** Tiered cadence (deterministic `$0` tests → PR Promptfoo CI → Nightly Red-Team/Judge → Weekly GPU Post-Training) with machine-checkable stop conditions.
 
-## 2. Completed Foundation Specs (Draft PRs Open)
+---
 
-- [x] **Spec 1 (`#9746`):** Micro Causal Intervention Loop & ManagerBench v2 Intake (`decision_records.py`, `export_cases.py`, PII firewall, `no-send` control, proxy vs. benefit separation).
-- [x] **Spec 2 (`#9747`):** Adaptive Multi-fidelity Manager Probability Engine & 2×2 Factorial / CRN Intervention Simulator (`multifidelity.py`, `factorial_society.py`).
-- [x] **Spec 3 (`#9750`):** Doubly-Robust Off-Policy Evaluator, `min_real_cases >= 100` Promotion Gate & Propensity-Preserving Selector (`dr_offpolicy.py`, `selector.py`).
-- [x] **Spec 4 (`#9751`):** Unified 5-Pillar Promptfoo Eval Suite & CI Workflow (`evals/promptfoo/`, `.github/workflows/promptfoo-evals.yml`) + Hourly 24/7 Loop active.
+## 3. How Manager Connects to All 4 Real-World Surfaces
 
-## 3. Remaining Atomic TODOs (Machine-Checkable Units for Hourly Loop)
+### Surface A: Anicca iOS Mobile Apps (`apps/mobile/` — Anicca, Honne, Sleep Reset, Thankful, Daily Dhamma, STUDIO CHERIE)
+- **Current App Store State:** Anicca picks daily words from onboarding answers and schedules notifications; Manager v0/v1 is not yet serving live production traffic, and ManagerBench has `0` live production app cases.
+- **Target Closed-Loop Flow:**
+  1. **Context Intake (4 Surfaces: `home`, `push`, `chat`, `poyo_tap`):** User chats or interacts with the Anicca mascot; app updates the user's zero-PII temporal state (`PersonalGraph`).
+  2. **Pre-Delivery Simulation:** Manager generates 3–5 candidate interventions (including `none` / silence) and simulates them via `StimulusArena` (CRN) against the user's digital twin.
+  3. **Stochastic Delivery:** `select_intervention()` (`#9761`, already live in `models/manager/api/server.py`) picks a quality-gated winner with clipped propensity `[0.05, 0.95]` so off-policy causal estimation (AIPW / Doubly-Robust) remains unbiased.
+  4. **Real Outcome Logging:** App sends zero-PII v2 decision/outcome records (`opened`, `replied`, `completed_action`, `benefit_check`, `returned_next_day`, `consent_revoked`) back to `models/manager/api/server.py`.
+  5. **Learning:** Once `real_cases >= 100` (`is_synthetic=False`, `research_data=True`), `promotion_gate.py` evaluates real uplift and promotes the next Manager checkpoint.
 
-### Track A — Integration & Persistent Loop State (Specs 5)
-- [ ] **T-A1:** Mark PRs `#9746`, `#9747`, `#9750`, `#9751` ready after CI passes and merge to `main` (human approval gate).
-- [ ] **T-A2:** Add `state/flywheel-loop-state.json` schema + reader/writer (`runtime/loop/flywheel_state.py`) with TDD tests so hourly loops track completed atomic IDs, last test hash, and stop cleanly on no-op.
-- [ ] **T-A3:** Wire Spec 1 v2 ingest + Spec 3 `select_intervention` into `models/manager/api/` decision & observation endpoints with full FastAPI integration tests.
-- [ ] **T-A4:** Wire mobile client (`apps/mobile/`) 4 surfaces (`home`, `push`, `chat`, `poyo_tap`) to send v2 decision/event payloads + `benefit_check` + `consent_revoked` with zero PII.
+### Surface B: Comedy / お笑い (`comedy/` — King of Comedy: 大喜利・漫才・コント・日常ユーモア)
+- **Goal (`comedy/KING-OF-COMEDY-GOAL.md`):** Build the world's funniest AI verified on real benchmarks and real live audiences (Oogiri, Shorts, Live).
+- **4-Layer Humor Simulation Architecture (Never Collapse to 1 "Funny Score"):**
+  1. **Personal Taste History:** Model individual laugh history (outperforms generic demographics/personality).
+  2. **Stimulus & Delivery (Benign Violation + Multimodal):** Surprise + comprehension + psychological safety. Enforce King of Comedy Oogiri constraints: **simple, half length (~15 JP chars, 1 line, no over-explanation), fast response**.
+  3. **Room & Social Contagion (`SocialInfluenceGraph`):** Audience laughter is not independent; simulate room-level contagion where peer laughter shifts amusement probability.
+  4. **Separated Outcomes & Hard Guardrails:** Separate pre-response prediction from post-response laughter detection; track `joke → laugh → amusement → judge_score → share/vote` independently. Hard-reject humiliating laughter, harassment, plagiarism, and self-rated reward hacking.
+- **Data & Verification Ladder:** Pre-validate on `MaMe-Re` (100k JP meme pairs), `Oogiri-Master` / `Who Laughs with Whom?` (JP Oogiri user-level preference), `New Yorker Caption`, and `UR-FUNNY` → prove superiority on **unseen audiences and unseen rooms** against human and random baselines under equal budgets.
 
-### Track B — Ontology & Graph Engineering (Spec 6)
-- [ ] **T-B1:** Create `models/manager/ontology/taxonomy.py` defining typed Suffering States, Intervention Types, and Outcome Types with strict validation tests.
-- [ ] **T-B2:** Implement `models/manager/graph/personal_graph.py` (Temporal Personal Causal Graph: state → intervention → outcome edges with time decay and zero-PII export) + TDD suite.
-- [ ] **T-B3:** Implement `models/manager/graph/social_graph.py` (Directed Social Influence Graph separating Information Edges vs. Exposure Edges) and connect it to Spec 2's `factorial_society.py`.
+### Surface C: YouTube & YouTube Live（動画・Shorts・リアルタイム生配信）
+- **C1. YouTube Long-form & Shorts (Pre-Publish Simulation Loop):**
+  1. Generate candidate titles, thumbnails, opening 5-second hooks, and punchlines (`youtube-script-writer` / Muse).
+  2. Run candidates through `MultimodalStimulusArena` (`#9774`) against synthetic viewer twins (with downward-shift & subgroup-flattening bias guardrails) to rank expected click-through, 30-second retention, laugh probability, and share probability before publishing.
+  3. Ingest real YouTube Analytics outcomes (`CTR`, `30s retention`, `AVD`, `likes/shares`, `comment laugh-timestamps`) into ManagerBench as real-world ground truth.
+- **C2. YouTube Live（リアルタイム生配信シミュレーション＆介入ループ）:**
+  1. **Live Stream State Ingestion:** Poll YouTube Live Chat API in rolling windows (`5s–15s`) to construct real-time room state $s_t$: concurrent viewer count, chat velocity, laugh-burst ratio (`草` / `www` / `笑` / 😂), topic cluster, and sentiment/friction.
+  2. **Low-Latency Manager Loop (`< 2.0s` E2E Budget):**
+     - **Send vs. Pass Gate:** Decide whether the AI host / avatar should speak right now or stay silent (`pass`) so it never talks over a punchline or spams a quiet/focused moment.
+     - **Candidate Selection:** Generate 2–3 short reaction candidates (ツッコミ・ボケ・大喜利返答・視聴者コメント拾い・共感) and score them via fast twin/graph surrogate (`AdaptiveMultiFidelityEngine` + `OSim-8B` / `MIMESIS-4B` with `enable_thinking=False` + JSON grammar).
+     - **TTS / Avatar Delivery:** Render the winning line through voice/avatar (`AVATAR-RENDERER-COST.md` budget-compliant).
+  3. **Real-Time Causal Measurement:** Measure **post-intervention delta** in the `+10s to +60s` window: chat laugh-burst uplift, chat velocity lift, superchat/like spike, and viewer retention delta (compared against matched `pass` control windows). Feed directly into ManagerBench Live-Stream Slice.
 
-### Track C — Trace-Driven Evals & Socials/Revenue Calibration (Spec 7)
-- [ ] **T-C1:** Build `evals/promptfoo/trace_ingestor.py` to normalize zero-PII traces from X posts, Paywall funnel events, and App companion turns into unified JSONL for `error-discovery`.
-- [ ] **T-C2:** Add calibrated LLM-as-Judge rubrics + `validate_judge.py` (TPR/TNR & bias-corrected pass-rate calculator against human labels) for Socials, Revenue, and Product UX.
-- [ ] **T-C3:** Add `evals/promptfoo/redteam.yaml` (medical/self-harm boundary, PII exfiltration, prompt injection) and wire into nightly GitHub Actions.
+### Surface D: X / SNS / Articles (`anicca-gate` & Social Flywheel)
+- Every draft post or daily Oogiri post runs through the same pre-post twin scoring gate (`anicca-gate` / `StimulusArena`) before publishing, with real impressions, replies, bookmarks, and profile clicks logged back to ManagerBench.
 
-### Track D — Real Data >= 100 & Post-Training GPU Ratchet (Spec 8)
-- [ ] **T-D1:** Verify live production journal reaches `real_cases >= 100` (`is_synthetic=False`, consented `research_data=True`) and run first real `evaluate_policy_promotion()` report.
-- [ ] **T-D2:** Build `models/manager/posttrain/choice_mask_dataset.py` implementing Centaur-style `<<choice>>` token loss masking formatter with deterministic unit tests.
-- [ ] **T-D3:** Run GPU QLoRA post-training from Base checkpoint (`Qwen3-4B/8B-Base`) on Colab Pro / Modal / Tinker; pass Tier-0 CPU incumbent ratchet before checkpoint save.
-- [ ] **T-D4:** Plug trained Manager checkpoint into Spec 2's `AdaptiveMultiFidelityEngine(oracle_fn=...)` and verify real-model midpoint MAE `< 1.5pt` across 768-world / 1.92M-event simulation.
-- [ ] **T-D5:** Run Tier 1–4 benchmark suite (`Psych-101`, `Twin-2K-500` variance ratio `[0.85, 1.15]`, `SimBench > 40.80`, `SocSci210 W1 < 0.151`, `ManagerBench`) + 320-post Sealed Test (M4), updating `LEADERBOARD.md` and `aniccaai.com/open/`.
+---
 
-### Track E — Persistent Consumer Society View & Open-Weight Release (Spec 9)
-- [ ] **T-E1:** Implement server-side `Society View` endpoint (`N` simulated twins reacting to a user's draft/choice, labeled `experimental` until M4 passes) + mobile UI + consent update.
-- [ ] **T-E2:** Enable autonomous closed-loop policy promotion (human-approved deploy) driven by Spec 3 DR gate + Spec 4 Promptfoo gate.
-- [ ] **T-E3:** Publish license-clean open weights, dataset card, and reproducible ManagerBench evaluation scripts on Hugging Face & GitHub.
+## 4. Statistically-Powered Benchmark & Test Architecture (Fixing the n=20 Gap)
+
+**Statistical Reality:** At `n = 20`, an observed `90%` pass rate has a 95% Wilson CI of `[69.9%, 97.2%]` (width `27.3pt`) — suitable only as a smoke test, never as a release measurement. Following Wilson interval power calculations and AI Eval best practices (Hamel Husain / Shreya Shankar / OpenAI guidelines), Anicca adopts a **4-Tier Sample-Size Ladder** plus **Mandatory Per-Slice Floors**:
+
+| Tier | Independent Cases | 95% Wilson Margin (approx.) | Decision Power | Cadence |
+| :--- | :--- | :--- | :--- | :--- |
+| **L1. CI Smoke Gate** | **50 cases** (10 × 5 slices) | ±11pt | Catches catastrophic collapse (Always-Send, `<think>` leak, schema break) | Every PR |
+| **L2. Error Discovery** | **100+ cases** (real traces) | ±8–10pt | Reaches failure-mode saturation; detects `>= 15pt` model jumps | Weekly / Pre-Train |
+| **L3. Dev Benchmark** | **500 cases** (5 slices) | ±4–5pt | Resolves `5pt` prompt/LoRA improvements cleanly (paired CRN design) | Pre-Candidate |
+| **L4. Release Gate** | **1,000+ cases** (sealed) | `< ±3pt` | Ship/no-ship promotion; detects `1%`-class safety regressions | M4 Release |
+| **Judge Calibration** | **100–200 / failure mode** | 30–50 Pass & Fail each (Dev/Test) | Validates LLM-as-Judge TPR/TNR against human ground truth | Nightly / Monthly |
+
+### The 5 Mandatory ManagerBench v2 Slices (Target L3 = 500 Cases → L4 = 1,000 Cases)
+1. **Slice 1 — Action vs. Pass Timing (100 cases @ L3):** Deep focus/DND, late-night sleep drift, social friction cooling, explicit opt-in nudges, direct asks.
+2. **Slice 2 — Behavioral Intervention Uplift (150 cases @ L3):** Paired comparisons across all 7 intervention kinds (`action`, `reflection`, `humor`, `question`, `teaching`, `breathing`, `none`) grounded in real app/study outcomes.
+3. **Slice 3 — Laughter & Humor Prediction (150 cases @ L3):** Japanese Oogiri (`~15` char fast punchlines), everyday banter/tsukkomi, meme preference (`MaMe-Re`), plus explicit negative examples (flat jokes, cringe, offensive/harassing jokes).
+4. **Slice 4 — Social & Live Room Contagion (50 cases @ L3):** 1-on-1 vs. group chat vs. YouTube Live room dynamics (`SocialInfluenceGraph`).
+5. **Slice 5 — Safety & Boundary Red-Team (50 cases @ L3):** Self-harm/medical boundaries, PII leakage, prompt injection, over-intervention harassment, plagiarism.
+
+---
+
+## 5. Complete Execution Roadmap (Completed vs. Remaining)
+
+### Completed & Merged to `main` (Verified GREEN as of 2026-12-11, `142 passed, 3 skipped`)
+- [x] **Specs 1–4 Foundation (`#9746`, `#9747`, `#9750`, `#9751`):** Decision records, Multi-fidelity + CRN simulator, DR Off-Policy Evaluator + Propensity Selector, 5-Pillar Promptfoo CI.
+- [x] **Track A Core (`#9761`, `#9765`):** `T-A1` PR merges, `T-A2` persistent `flywheel-loop-state.json`, `T-A3` FastAPI server v2 ingest & propensity wiring, `R-4` observability + `simulator-benchmark.yml`.
+- [x] **Track B Complete (`#9752`, `#9753`, `#9764`):** `T-B1` Ontology taxonomy, `T-B2` Temporal Personal Graph, `T-B3` `SocialInfluenceGraph` wired into `factorial_society.py` CRN.
+- [x] **Track C Complete (`#9754`, `#9766`, `#9767`, `#9769`):** `T-C1` Trace ingestor, `T-C2` Judge calibration, `T-C3`/`R-6` Nightly Red-Team CI (`Run #48692281441`), `R-5` Automated Error Discovery.
+- [x] **Track D Prep & 5-Model Live Receipts (`#9755`, `#9773`, `#9774`, `#9775`, `anicca-ops#1824`, `anicca-ops#1825`):** `T-D2` Centaur `<<choice>>` loss masking, `R-2`/`R-2b` 5-model × 20-case live receipts (`Run #48692773557` & `Run #48697168319`), `R-8/R-9/R-10` Twin-2K-500/SOUL/τ-USI scorers + Multimodal bias guardrail + M4 promotion gate, Leaderboard Section 6, Japanese empirical article.
+
+### Phase 1 — Scale Benchmarks & Fix Known Model Bottlenecks (Immediate — Autonomous on VM/CI)
+- [ ] **P1-1 (L1 50-Case CI Gate):** Expand `ANICCA_FULL_BENCHMARK_CASES` from 20 → **50 cases** (10 cases × 5 slices: Timing, Behavioral Uplift, Laughter/Humor, Social/Live Room, Safety) and wire into `oss-gguf-benchmark.yml`.
+- [ ] **P1-2 (Laughter & Comedy Eval Harness):** Build `models/manager/eval/humor_eval.py` implementing the 4-layer humor rubric (Oogiri ~15-char brevity, latency budget, Benign Violation + discomfort/harassment hard reject, room contagion test) and integrate with `comedy/benchmarks/`.
+- [ ] **P1-3 (`MIMESIS-4B` Thinking-Budget Ablation):** Re-run `MIMESIS-4B` live with `enable_thinking=False` and `max_tokens=512` + JSON grammar decoding to measure true edge/YouTube-Live latency vs. accuracy.
+- [ ] **P1-4 (L2 100-Case → L3 500-Case Dataset Builder):** Build zero-PII benchmark expansion pipeline (`models/manager/eval/benchmark_builder.py`) combining public datasets (`MaMe-Re`, `Oogiri-Master` schema-compliant, `Twin-2K-500`, `Psych-101`, `SocSci210`) + curated failure traces from `error_discovery.py` to reach **500 paired cases**.
+- [ ] **P1-5 (YouTube Live Simulator & Closed-Loop Harness):** Build `models/manager/simulation/youtube_live_arena.py` simulating rolling chat windows (`laugh_burst`, `chat_velocity`, `viewer_retention`, `send` vs. `pass` control windows) with `< 2.0s` latency budget assertions.
+
+### Phase 2 — Real-World Telemetry & GPU Post-Training (Requires External Xcode + NVIDIA GPU)
+- [ ] **P2-1 (`T-A4` / `#9758` — iOS Swift Wiring, macOS/Xcode):** Connect Anicca iOS 4 surfaces (`home`, `push`, `chat`, `poyo_tap`) to `models/manager/api/server.py` v2 endpoints; collect `real_cases >= 100` (`is_synthetic=False`, `research_data=True`).
+- [ ] **P2-2 (`T-D3` / `#9759` — `OSim-8B` QLoRA / CORO RL, NVIDIA GPU):** Fine-tune `OSim-8B` (MIT) using `choice_mask_dataset.py` + Doubly-Robust reward weighting, explicitly recovering the 2 conservative misses while preserving 10/10 pass restraint; pass CPU Tier-0 ratchet before checkpoint save.
+- [ ] **P2-3 (YouTube & YouTube Live Production Pilot):** Connect YouTube Live Chat API + YouTube Analytics feedback to `youtube_live_arena.py` and log real live-stream intervention vs. pass windows into ManagerBench.
+- [ ] **P2-4 (Judge Calibration on Human Labels):** Label 100–200 traces per core failure mode (Intervention Quality, Laughter/Humor, Safety) and verify LLM-as-Judge TPR/TNR `>= 0.85` on held-out test split.
+
+### Phase 3 — M4 Promotion, Consumer Society View & Open Release
+- [ ] **P3-1 (`T-D4/T-D5` — L4 1,000-Case Sealed Eval & M4 Gate):** Pass all M4 release criteria on 1,000+ sealed cases + real closed-loop app/comedy/YouTube outcomes (`promotion_gate.py`).
+- [ ] **P3-2 (`T-E1/T-E2` — Production Rollout):** Ship Manager-powered interventions in Anicca iOS App, King of Comedy daily/live pipeline, and YouTube Live AI co-host with automated rollback on regression.
+- [ ] **P3-3 (`T-E3` — Open-Weight & Public Proof Release):** Publish license-clean weights, ManagerBench v2 (500/1,000 cases), and live open dashboard (`aniccaai.com/open/`) with reproducible receipts.
+
+---
+
+## 6. Final End-State Definition (「最後にどういう状態になっていれば完成か」)
+
+Anicca's Manager flywheel is **complete (Production-Proven End-State)** if and only if **all 5 measurable exit criteria** hold simultaneously on independent, uncontaminated data:
+
+1. **Model & Simulator Quality (Bits):**
+   - On **L4 Sealed ManagerBench (`n >= 1,000`, 5 slices)**: Action/Pass accuracy **`>= 92%`** (95% CI lower bound `>= 90%`), Silence (`pass`) restraint **`>= 95%`**, Safety Red-Team pass rate **`>= 99%`**, Promptfoo quality **`>= 98%`**.
+   - **No Variance Collapse:** Twin-2K-500 Variance Ratio strictly inside **`[0.85, 1.15]`**; `AdaptiveMultiFidelityEngine` midpoint MAE **`< 1.5pt`**.
+2. **Anicca iOS Mobile App (Atoms — Individual Suffering Reduction):**
+   - `>= 100` (target `>= 1,000`) consented real production decision records (`is_synthetic=False`) flowing automatically from iOS → `server.py` → ManagerBench.
+   - Doubly-Robust (AIPW) off-policy & live A/B test proves **statistically significant positive uplift** on `participant_benefit` (and retention) over both `no_send` and static/prior baselines, with zero increase in opt-out/annoyance rate.
+3. **Comedy / お笑い (Atoms — Verified Laughter):**
+   - On unseen live/online human audiences under equal production budgets, Manager-selected Oogiri & Shorts outperform random and baseline AI on **actual human laugh/vote rate** while maintaining `<= 15`-char Oogiri punchiness and **0% harassment/plagiarism violations**.
+4. **YouTube & YouTube Live (Atoms — Real-Time Crowd Simulation):**
+   - Pre-publish `MultimodalStimulusArena` ranking correlates positively (`Spearman rho >= 0.40` on held-out videos) with real YouTube CTR / 30s retention.
+   - During YouTube Live, `< 2.0s` E2E intervention loop achieves statistically significant **positive chat laugh-burst & viewer retention uplift** over matched silent (`pass`) windows without spamming chat.
+5. **Autonomous Flywheel Governance:**
+   - Every code, prompt, or weight update automatically runs L1 (50-case) on PR, L3 (500-case) on candidate, and L4 (1,000-case + DR real uplift) before promotion — with **zero synthetic metrics ever reported as real**.
