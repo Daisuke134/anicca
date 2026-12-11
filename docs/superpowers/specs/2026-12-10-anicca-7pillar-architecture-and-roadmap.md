@@ -1,4 +1,4 @@
-# Anicca Master Architecture Spec v2.5: Unified Manager, Universal Simulation, RL/RSI & All-Platform Roadmap
+# Anicca Master Architecture Spec v2.6: Unified Manager, Universal Simulation, RL/RSI & All-Platform Roadmap
 
 - **Date:** 2026-12-11 (Updated from v2.3 → v2.5: Global Indirect Intervention Precedents (HAILEY, Friendship Bench, Paluck Social Referents, BIT/BEST) + Unified Bit-World Engine (`AniccaWorld`) Wired to `humor_eval` & `multimodal_stimulus_arena`: Universal Simulate-Before-Reality Across All Business/Creative Surfaces + Virtual-Env RL, Continual Learning & Regularized RSI Architecture)
 - **Owner:** All Anicca Agents (Interchangeable Default — `@gemini`, `@codex`, `@claude`/`Duet`, `@opencode`, `@command-code`, `@cursor`, `@muse`)
@@ -236,3 +236,21 @@ All Anicca surfaces execute on **one unified bit-world engine** (`models/manager
    - `YouTubeLiveGameMaster` (`< 2000ms` real-time latency budget)
    - `SNSMultimodalGameMaster` (wired directly to `models/manager/simulation/multimodal_stimulus_arena.py`)
    - `OutreachPitchGameMaster` (investor pitch & cold outreach simulation)
+
+## 12. Full `humans&` Teardown (Persimmon · Ampersand · Boba · &Tutor v0.2 / Aside · Co-Coding) & Anicca Adoption Plan
+
+Based on full review of `humans&` public releases (`ampersand.humansand.ai/blog/`, `persimmon.humansand.ai/blog/`, `boba.humansand.ai/blog/`, `&Tutor v0.2 + Aside` Chrome extension, and `Co-Coding` multi-agent results — verified 2026-12-11):
+
+| `humans&` Pillar | What They Proved | What Anicca Adopts Directly |
+|---|---|---|
+| **Persimmon** (550B Nemotron 3 Ultra user model) | Dedicated user simulator trained via mid-training + adversarial RL; evaluated on **Multi-User Turing Test** (18.6–21.1% base, 35.0% Pro, 41.8% Ultra vs. 0% for OSim-8B/GPT-6) and **Trickle Test** (long-horizon contextual cues). | Keep User Simulator (`UserLM-8b` / `AniccaWorld` twins) strictly separate from Policy Manager (`OSim-8B` base); add **Multi-User Turing Test**, **Trickle Test**, **Multi-Turn Sycophancy**, and **Privacy Violation@5** to ManagerBench v2 (§4). |
+| **Ampersand** (744B GLM-5.3 MoE + CORO RLSF) | Two-tool contract (`send_message` vs. no-arg `pass`, `allow_silent_completion: False`) + **CORO** (Contrastive Off-policy Reward Optimization) with dual-ascent drift budget on Miles (Apache-2.0). | Enforce strict `send_message` / `pass` tool contract across all Anicca Manager endpoints and OpenAI-compatible API; train our 8B open-weight Manager with CORO-style trajectory-contrastive RL inside `AniccaWorld`. |
+| **Boba** (Personal & Group Social Intelligence) | 1M+ early messages, 70% "love it" (n=290): daily goal decomposition, persistent memory, proactive reminders, and strict group-chat silence. | In Anicca iOS V13, pair suffering/attachment state detection with 1 concrete micro-action + persistent memory + strict silence budget (`pass` by default). |
+| **&Tutor v0.2 + Aside** (Chrome Extension Surface) | Embedding a specialist intervention model directly in a **browser sidebar extension** meets users at the exact moment of friction (zero App Store review bottleneck), marketed with warm illustrated GIFs. | Add **Surface E: Browser Extension (`Anicca Aside` — Chrome MV3)** to sit quietly in Chrome (`pass` by default), detecting doomscrolling/overwhelm/learning friction in real time and delivering micro-interventions or humor in-context. |
+| **Co-Coding** (Multi-Agent Transfer) | Training for human collaboration + timing transferred *with zero extra coding training* to **92.2% SWE-bench Pro v2 HARD-51** ($3.98 vs. $13.41, 70% cheaper) and **77.9% DeepSWE v1.1**. | Use Anicca's own autonomous agent fleet (`@codex`, `@command-code`, `@opencode`, `@fo`, `@pickle`) as a live multi-agent coordination benchmark and training loop for Manager's speak-vs-pass timing. |
+
+### Company-Wide Ownership Gate (Non-Myopic Growth Rule)
+Every model, eval, or product milestone MUST close the full company loop — never stop at code or tests alone:
+1. **Product & App Store**: Zero unverified releases. Before submitting Anicca `1.12.4` (and across all 6 apps), require green multi-language tests (zero Japanese leakage in non-JA locales), zero button overflow, and **Simulator video + screenshot proof**.
+2. **Socials & Distribution**: Every shipped feature/model/milestone ships with a **10–20s visual video/GIF** (Duolingo / `&Tutor` style) posted to X (`@diceai0`), TikTok, IG, and YouTube, plus live `aniccaai.com` SEO/GSC tracking.
+3. **Revenue & Conversion**: Track the full funnel honestly every day (App Store PV→DL, currently 4.9% / JP 60 PV → 0 DL; RevenueCat MRR currently $12.34 / 4 paid subs; real production Manager cases currently `0` → target `50` first gate).
