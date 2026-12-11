@@ -159,7 +159,8 @@ def test_youtube_live_and_sns_multimodal_bias_audit_share_same_world():
             MultimodalStimulusSample("s2", "video", "day", 0.40, 0.42),
         ]
     )
-    assert audit["downward_mean_shift"] is False
+    assert audit["downward_mean_shift_detected"] is False
+    assert audit["passed_multimodal_guardrail"] is True
 
 
 def test_outreach_pitch_gm_runs_on_same_engine_and_logs_real_vs_synthetic():
