@@ -21,6 +21,7 @@ Snapshot format (JSON list), one object per open PR:
 from __future__ import annotations
 
 import argparse
+import datetime as _dt
 import json
 import os
 import urllib.request
@@ -70,9 +71,23 @@ def overlap_events(snapshot: Sequence[Mapping]) -> list[FleetTaskEvent]:
     return events
 
 
-def check_path(snapshot: Sequence[Mapping], path: str, *, task_id: str = "new-task") -> CoordinationDecision:
-    """Before starting work on `path`: pass if an open PR with green CI already touches it."""
+def check_path(
+    snapshot: Sequence[Mapping],
+    path: str,
+    *,
+    task_id: str = "new-task",
+    active_since: str | None = None,
+) -> CoordinationDecision:
+    """Before starting work on `path`: pass if an open PR with green CI already touches it.
+
+    PRs created before `active_since` (YYYY-MM-DD) are not active work: DORA's
+    trunk-based development has branches live hours and merge at least daily,
+    so a PR left open for a week no longer owns the file and must not block new
+    work forever. They are reported as stale, not counted as owners.
+    """
     touching = [pr for pr in snapshot if path in pr.get("files", ())]
+    if active_since:
+        touching = [pr for pr in touching if str(pr.get("created_at", "")) >= active_since]
     green_owners = tuple(f"#{pr['number']}" for pr in touching if not pr.get("ci_failing"))
     event = FleetTaskEvent(
         task_id=task_id,
@@ -86,6 +101,14 @@ def check_path(snapshot: Sequence[Mapping], path: str, *, task_id: str = "new-ta
         reason = f"already_owned_and_green by {', '.join(green_owners)}"
         return CoordinationDecision(decision.task_id, decision.tool, reason, decision.cost_saved_usd)
     return decision
+
+
+def stale_owners(snapshot: Sequence[Mapping], path: str, *, active_since: str) -> list[int]:
+    return sorted(
+        int(pr["number"])
+        for pr in snapshot
+        if path in pr.get("files", ()) and str(pr.get("created_at", "")) < active_since
+    )
 
 
 def fleet_overlap_summary(snapshot: Sequence[Mapping], *, stale_before: str, top_n: int = 10) -> dict:
@@ -153,7 +176,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--save-snapshot", type=Path)
     parser.add_argument("--check", action="append", default=[], help="File path you are about to change.")
     parser.add_argument("--stale-before", default="2026-12-01")
+    parser.add_argument(
+        "--active-days",
+        type=int,
+        default=7,
+        help="--check counts only PRs opened in the last N days as owners (default 7).",
+    )
+    parser.add_argument("--active-since", help="YYYY-MM-DD; overrides --active-days.")
     args = parser.parse_args(argv)
+    active_since = args.active_since or (
+        _dt.datetime.now(_dt.timezone.utc).date() - _dt.timedelta(days=args.active_days)
+    ).isoformat()
 
     snapshot = json.loads(args.snapshot.read_text()) if args.snapshot else fetch_snapshot(args.repo)
     if args.save_snapshot:
@@ -161,9 +194,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.check:
         busy = False
         for path in args.check:
-            d = check_path(snapshot, path)
+            d = check_path(snapshot, path, active_since=active_since)
             busy = busy or d.tool == "pass"
-            print(f"{d.tool}\t{path}\t{d.reason}")
+            stale = stale_owners(snapshot, path, active_since=active_since)
+            note = f"\tstale (ignored): {', '.join(f'#{n}' for n in stale)}" if stale else ""
+            print(f"{d.tool}\t{path}\t{d.reason}{note}")
         return 3 if busy else 0
     print(json.dumps(fleet_overlap_summary(snapshot, stale_before=args.stale_before), indent=2))
     return 0

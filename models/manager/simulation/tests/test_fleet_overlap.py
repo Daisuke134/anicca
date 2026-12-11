@@ -61,6 +61,27 @@ def test_cli_check_exits_3_when_someone_already_owns_the_file(tmp_path, capsys):
     import json
     p = tmp_path / "snap.json"
     p.write_text(json.dumps(SNAP))
-    assert main(["--snapshot", str(p), "--check", "z.py"]) == 3
+    args = ["--snapshot", str(p), "--active-since", "2026-12-04"]
+    assert main(args + ["--check", "z.py"]) == 3
     assert capsys.readouterr().out.startswith("pass\tz.py")
-    assert main(["--snapshot", str(p), "--check", "new.py"]) == 0
+    assert main(args + ["--check", "new.py"]) == 0
+
+
+def test_check_ignores_prs_older_than_the_active_window():
+    # #1 (2026-11-01) is abandoned work: it must not block a new task forever.
+    d = check_path(SNAP, "x.py", active_since="2026-12-01")
+    assert d.tool == "send_message"  # only #2 is active, and its CI is red
+    assert d.reason == "ci_recovery"
+    stale_only = check_path(SNAP, "BOARD.md", active_since="2026-12-11")
+    assert stale_only.tool == "send_message" and stale_only.reason != "ci_recovery"
+    assert check_path(SNAP, "BOARD.md", active_since="2026-12-01").tool == "pass"  # #3 is recent and green
+
+
+def test_cli_reports_stale_owners_without_blocking(tmp_path, capsys):
+    import json
+    p = tmp_path / "snap.json"
+    p.write_text(json.dumps(SNAP))
+    assert main(["--snapshot", str(p), "--active-since", "2026-12-11", "--check", "BOARD.md"]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("send_message\tBOARD.md")
+    assert "stale (ignored): #1, #3" in out
