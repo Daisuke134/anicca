@@ -92,9 +92,10 @@
       "wave": 2,
       "passes": false,
       "evidence": [
-        "anicca#9793 added benchmark_builder.py"
+        "anicca#9793 added benchmark_builder.py (template filler)",
+        "anicca#9800 adds a real 500-case suite from the Hillstrom RCT scored by IPW (real_policy_bench.py)"
       ],
-      "gap": "Builder fills cases with template sentences labeled with public dataset names (no dataset is loaded) and no runner uses it.",
+      "gap": "The real suite exists (#9800) but no model has been measured on it: the GGUF workflow's suite choices lack real_hillstrom_500, and workflow files can't be pushed by this agent.",
       "needs": []
     },
     {
@@ -104,9 +105,10 @@
       "wave": 2,
       "passes": false,
       "evidence": [
-        "anicca#9792 added youtube_live_arena.py"
+        "anicca#9792 added youtube_live_arena.py",
+        "anicca#9797 added youtube_live_runner.py (chat windows, guardrail, TTS chunker)"
       ],
-      "gap": "Policy reads the oracle label should_intervene and latency is an input, not measured from a model call; outcomes are a hand-set formula.",
+      "gap": "Latency is still passed in, not measured from a model call, and the runner is only exercised on fixture chat, not a live stream; the arena policy still reads the oracle label.",
       "needs": []
     },
     {
