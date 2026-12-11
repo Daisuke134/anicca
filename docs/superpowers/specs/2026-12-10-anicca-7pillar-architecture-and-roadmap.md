@@ -1,6 +1,6 @@
-# Anicca Master Architecture Spec v2.1: Unified Manager, Simulation, Benchmarks & All-Platform Roadmap
+# Anicca Master Architecture Spec v2.2: Unified Manager, Universal Simulation, RL/RSI & All-Platform Roadmap
 
-- **Date:** 2026-12-11 (Updated from v2.0 → v2.1: Team-Wide Superpowers × P-Stack × SDD/TDD/EDD/VDD Default + P1-1 Verified)
+- **Date:** 2026-12-11 (Updated from v2.1 → v2.2: Universal Simulate-Before-Reality Across All Business/Creative Surfaces + Virtual-Env RL, Continual Learning & Regularized RSI Architecture)
 - **Owner:** All Anicca Agents (Interchangeable Default — `@gemini`, `@codex`, `@claude`/`Duet`, `@opencode`, `@command-code`, `@cursor`, `@muse`)
 - **Methodology:** `obra/superpowers` × **P-Stack (`@poteto` / Lauren Tan)** × **SDD / TDD / EDD / VDD** (Spec-First → TDD Red → Root-Cause Fix → Verify Green → Eval Hillclimb → Verification Receipt → PR)
 - **Evidence Standard:** `RULE REAL-E2E-EVIDENCE` (strict real vs. synthetic separation; zero fabricated metrics; Ampersand API observations strictly separated from open-weight competitive benchmarks; `min_real_cases >= 100` before any policy promotion)
@@ -163,3 +163,40 @@ Because Anicca is an AI-native company operated by a multi-agent team (with 1 hu
 | **3. Eval-Driven (EDD)** | P-Stack `hillclimb` + ManagerBench | Target **1 measurable metric** per change; record before/after on L1 (50-case PR), L3 (500-case candidate), or L4 (1,000-case + DR real uplift); 1 commit per accepted win. |
 | **4. Verification-Driven (VDD)** | P-Stack `principle-prove-it-works` + `RULE REAL-E2E-EVIDENCE` | Verify the **real artifact** (exact pytest output, CI Run ID, live HTTP/GitHub readback). Never claim DONE from a plan or self-report; never mix synthetic with real metrics. |
 | **5. Autonomous & Interchangeable** | P-Stack `principle-never-block-on-the-human` + `RULE NO-LOCAL` | Never push to `main`; never block on routine human approval; push every spec, pitch, Q&A, code, and receipt to GitHub via PR so any other agent can immediately take over. |
+
+---
+
+## 8. Universal "Simulate-Before-Reality" Architecture (Every Activity Is an Intervention)
+
+Anicca's thesis is not limited to mobile notifications. **Every external action the company takes is an intervention $a_t$ intended to shift a human or group from state $s_t$ to a better outcome $y_t$**, and therefore **every surface must be simulated in bits before execution in atoms**:
+
+| Surface / Business Activity | Candidate Intervention $a_t$ | Simulated Twin / Environment | Real-World Ground-Truth Outcome $y_t$ | Current Wiring Status |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Anicca iOS Mobile Apps (6 apps)** | Daily nudge, reflection, breathing, humor, or silence (`pass`) | Personal Temporal Graph + `OSim-8B` / `UserLM-8b` twins | App open, action completion, suffering-state delta, next-day retention | `server.py` v2 live; iOS Swift wiring = **P2-1 (`T-A4`)** |
+| **2. Comedy / お笑い (Oogiri, Manzai, Conte)** | Punchline, tsukkomi, pacing, silence timing (~15 JP chars for Oogiri) | Room & Social Contagion Graph + `humor_eval.py` (Benign Violation) | Live/online human laugh rate, vote/ranking (human Oogiri bench: 5th/13, dev 53.4) | Currently ChatGPT voice without sim; wiring = **P1-2** |
+| **3. YouTube Live / Twitch (Sync Voice + Chat)** | Live spoken line, comment pickup, joke, or stay silent (`< 2.0s` E2E) | `youtube_live_arena.py` rolling chat window (`5s–15s`) | `+10s–60s` laugh-burst lift (`草`/`www`), chat velocity, viewer retention vs `pass` window | Simulator = **P1-5**; Live API pilot = **P2-3** |
+| **4. SNS & Video Marketing (X / Shorts / Reels)** | Post copy, thumbnail, 5-sec hook, targeted reply | `MultimodalStimulusArena` (bias-guarded viewer twins) | CTR, 30s retention, bookmarks, profile clicks, app/product conversion | Guardrailed arena live (`#9774`); analytics feedback loop next |
+| **5. Client Work & Sales (受託・商談)** | Proposal framing, discovery message, deliverable refinement | Buyer/client persona twin simulating objection & acceptance | Contract win rate, acceptance/delivery completion, paid revenue (`$1,678` to date) | Not yet wired into Manager; target = unified Manager call |
+| **6. Marketplaces (Capafy / PromptBase)** | New agent concept, title, pricing tier, description | Buyer twin comparing competing listings on the platform | Paid purchases, conversion rate, retention | Listings live (~50 Capafy); pre-launch twin scoring next |
+| **7. Pitch & Cold Outreach (投資家・J-StarX・メール)** | 60s pitch framing, email hook, audience-specific Ask | Investor/partner persona twins (VC, Accelerator, Researcher, Customer) | Reply rate, meeting conversion, intro rate, program selection | `COMPANY-PITCH.md` v5.1 canonical; pre-send simulation next |
+
+---
+
+## 9. Virtual-Environment RL, Continual Learning & Regularized Recursive Self-Improvement (RSI)
+
+### 9.1 Virtual-Environment RL: Learning from `humans&` (`Persimmon` × `Ampersand` × `CORO`) and Building Anicca's Open Counterpart
+- **How `humans&` Trains `Ampersand` (744B GLM 5.3):** Uses a dedicated large-scale user simulator (**Persimmon**) whose simulated people hold evolving implicit goals, reject unhelpful or sycophantic replies, and interact over **multi-week simulated episodes** (`millions of simulated days × thousands of simulated people`). Optimization uses **CORO (Contrastive Off-policy Reward Optimization)** with asynchronous samplers/trainers and a **meta-optimizer that dynamically adjusts reward weights mid-run to counter reward hacking**.
+- **The Fundamental Risk of Pure Simulation RL:** A policy trained solely against simulated users can only be as good as the simulator — and can overfit simulator quirks (e.g., unwanted coaching or prompt-injection vulnerability).
+- **Anicca's Dual-Loop Open Architecture (`Sim-RL + Real-DR-RL`):**
+  1. **Role Separation (Proven 2026-12-11):** Keep the **User/Audience Simulator** (`UserLM-8b` + `OdysSim`/`OSim-8B` + `SocialInfluenceGraph`) strictly separate from the **Intervention Policy** (`OSim-8B` base → QLoRA/CORO fine-tune).
+  2. **Multi-Turn Virtual Rollouts (`verl` / `OdysSim` recipe):** Roll out multi-day/multi-turn episodes across digital twins (personal history + room contagion) using contrastive off-policy reward optimization (`CORO`) + Centaur-style `<<choice>>` token loss masking.
+  3. **Real-World Anchor (Closing the Sim-to-Real Gap):** Continuously ingest **synchronous** (YouTube Live / Twitch voice+chat, live comedy) and **asynchronous** (iOS app, X, email, client work) real human trajectories into a zero-PII causal ledger. Re-weight RL updates with **Doubly-Robust (AIPW) real-world rewards** so the policy can never drift away from real human outcomes.
+
+### 9.2 Continual Learning & Regularized Recursive Self-Improvement (RSI) Across 3 Time-Scales
+True continuous improvement requires **three nested self-improvement loops** operating at different speeds — strictly regularized (`RRSI`, `arXiv:2609.24972`; `SkillLearnBench`, `arXiv:2604.20087`) so cumulative self-edits never induce silent reward hacking (`arXiv:2609.26457v1`):
+
+| Loop Speed | What Self-Improves | Mechanism | Anti-Forgetting & Anti-Reward-Hacking Guardrail |
+| :--- | :--- | :--- | :--- |
+| **Fast Loop (Minutes–Hours)** | **Skills, Prompts, Rubrics, Eval Cases** | `error_discovery.py` extracts real failure traces → auto-proposes new ManagerBench cases, Promptfoo assertions, and skill/prompt patches via PR | Deterministic pytest (`>= 150` tests) + L1 50-case CI gate; never relax an existing assertion |
+| **Medium Loop (Days–Weeks)** | **Model Weights (Manager QLoRA / CORO RL)** | Continual SFT/RL on newly collected real + simulated trajectories with experience replay buffer (mixing historical Psych-101 / BehaviorBench / ManagerBench slices) | Experience replay prevents catastrophic forgetting; L3 500-case paired CRN gate + human-calibrated Judge (`TPR/TNR >= 0.85`) |
+| **Slow Loop (Months)** | **Base Model, Simulator & Benchmark Standard** | Swap base weights as stronger open models land (`OSim-8B` → next-gen), recalibrate simulator distribution (`BehaviorBench` + `Twin-2K-500` Variance Ratio `[0.85, 1.15]`), publish open ManagerBench v2/v3 | M4 Sealed Release Gate (`n >= 1,000` held-out + real DR uplift + Red-Team `>= 99%` + LogProber contamination check) |
