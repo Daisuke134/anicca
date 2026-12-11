@@ -118,9 +118,10 @@
       "wave": 2,
       "passes": false,
       "evidence": [
-        "anicca#9792 added counterfactual_experiment_suite.py"
+        "anicca#9792 added counterfactual_experiment_suite.py",
+        "anicca#9799 makes the variance audit fail closed and drops the unsourced 0.045 reference"
       ],
-      "gap": "Variance guardrail passes whenever sim_std > 0, so it never fails; no large-scale run receipt.",
+      "gap": "No real human outcome on the same scale as AniccaWorld benefit_delta, so the variance audit is unmeasured; no large-scale run receipt.",
       "needs": []
     },
     {
@@ -193,9 +194,10 @@
       "wave": 3,
       "passes": false,
       "evidence": [
-        "anicca#9793 added agent_fleet_coordinator.py"
+        "anicca#9793 added agent_fleet_coordinator.py",
+        "anicca#9802 feeds it real open-PR snapshots and adds a --check preflight (253 open PRs, 63% overlap on 2026-12-11)"
       ],
-      "gap": "Function only; no agent loop calls it and no cost/velocity measurement.",
+      "gap": "Agents do not run the preflight yet, and no before/after PR velocity measurement exists.",
       "needs": []
     },
     {
