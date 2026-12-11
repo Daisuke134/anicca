@@ -117,7 +117,16 @@ appId: ai.anicca.app.ios
 - tapOn: { text: "閉じる", optional: true }
 - extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 10000 }
 - takeScreenshot: 42-home-goal-updated
-# 面談(インタビュー)導線: バナー→質問フロー→完了
+# メニューを閉じてもチャットへフォーカスが戻る。入力欄に覆われない状態で面談を開く。
+- stopApp
+- launchApp:
+    arguments:
+      ANICCA_LANG: ja
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 15000 }
+- scrollUntilVisible:
+    element: { id: "v13-iv-open" }
+    direction: DOWN
+    timeout: 15000
 - tapOn: { id: "v13-iv-open" }
 - extendedWaitUntil: { visible: { id: "v13-iv-progress" }, timeout: 10000 }
 - takeScreenshot: 50-iv-q1
