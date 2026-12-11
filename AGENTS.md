@@ -12,6 +12,14 @@
 
 Canonical rules: https://github.com/Daisuke134/anicca-ops/blob/main/team/RULES.md
 
+- **RULE PSTACK-ALL (Lauren Tan / `@poteto` P-Stack):** Read `anicca-ops/team/vendor/pstack/VENDOR.md` at the start of non-trivial work. Mandatory principles: **`hillclimb`** (1 metric · hypothesis → before/after measurement → 1 commit per accepted win), **`principle-prove-it-works`** (verify the real artifact, not a self-report), **`principle-fix-root-causes`**, and **`principle-never-block-on-the-human`**. Entry point/router: `poteto-mode`.
+- **RULE AI-DRIVEN-DEV-DEFAULT (Superpowers × P-Stack × SDD/TDD/EDD/VDD — 全エージェント共通デフォルト, 成田さん 2026-12-11, HARD):** Every agent working on `Daisuke134/anicca` (Gemini, Codex, Claude/Duet, OpenCode, Command Code, Cursor, Muse, and any future worker) is **interchangeable** and MUST follow the same 5-part AI-driven engineering workflow by default:
+  1. **Spec-Driven (SDD / Superpowers):** Read or update the canonical spec (`docs/superpowers/specs/`) BEFORE writing code.
+  2. **Test-Driven (TDD / Superpowers):** Write failing test first (Red) → minimal root-cause fix (`principle-fix-root-causes`) → run full deterministic suite (Green).
+  3. **Eval-Driven (EDD / P-Stack `hillclimb`):** Optimize 1 metric at a time with before/after measurement on ManagerBench (L1 50-case on PR, L3 500-case on candidate, L4 1,000-case + DR real uplift before promotion).
+  4. **Verification-Driven (VDD / P-Stack `principle-prove-it-works`):** Attach exact command outputs, pytest counts, or live run IDs as verification receipts; never fabricate metrics or mix synthetic with real data (`RULE REAL-E2E-EVIDENCE`).
+  5. **Autonomous & Branch-Clean (`principle-never-block-on-the-human`):** Branch from `origin/main` → verify → PR → merge → sync; never push directly to `main` or block on routine human approval.
+
 ## Comedy Stage v8 two-minute cut — 2026-11-22 follow-up
 After the second failed voice performance, the **next rehearsal's primary script** is `comedy/sagi-injury-help-2min-live.md`. The previous `comedy/sagi-injury-help.md` v8 is preserved, not overwritten. Read the latest `comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md` and `comedy/prompts/INJURY-STAGE-LOCK-2MIN.md`. The AI's first two lines must match v8 exactly; **do not fall into repeated location/window questions**. The stage dialogue must progress from fictional diagnosis to concrete dispatch errors and human reactions. This is not a guarantee of live Voice compliance; test the actual device before stage. Follow `skills/comedy-agent/SKILL.md` v0.2.
 
