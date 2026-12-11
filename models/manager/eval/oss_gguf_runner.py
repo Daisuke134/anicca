@@ -10,6 +10,7 @@ import argparse
 import os
 from pathlib import Path
 
+from models.manager.eval.l1_50_benchmark import ANICCA_L1_50_BENCHMARK_CASES
 from models.manager.eval.simulator_benchmark import (
     ANICCA_FULL_BENCHMARK_CASES,
     DEFAULT_ANICCA_SMOKE_CASES,
@@ -88,14 +89,14 @@ def download_and_load_gguf(model_key, *, n_ctx=2048, n_threads=None, cache_dir=N
 def _main():
     parser = argparse.ArgumentParser(description='Run R-2b live OSS GGUF simulator benchmark.')
     parser.add_argument('--model', choices=tuple(OSS_GGUF_REGISTRY.keys()), required=True)
-    parser.add_argument('--suite', choices=('smoke', 'full'), default='full')
+    parser.add_argument('--suite', choices=('smoke', 'full', 'l1_50'), default='full')
     parser.add_argument('--max-tokens', type=int, default=128)
     parser.add_argument('--n-ctx', type=int, default=2048)
     parser.add_argument('--out-json', required=True)
     parser.add_argument('--out-md', default=None)
     args = parser.parse_args()
 
-    cases = ANICCA_FULL_BENCHMARK_CASES if args.suite == 'full' else DEFAULT_ANICCA_SMOKE_CASES
+    cases = ANICCA_L1_50_BENCHMARK_CASES if args.suite == 'l1_50' else (ANICCA_FULL_BENCHMARK_CASES if args.suite == 'full' else DEFAULT_ANICCA_SMOKE_CASES)
     llm = download_and_load_gguf(args.model, n_ctx=args.n_ctx)
     adapter = make_llama_adapter(llm, max_tokens=args.max_tokens)
     summary = run_simulator_benchmark(cases, {args.model: adapter}, max_workers=1)
