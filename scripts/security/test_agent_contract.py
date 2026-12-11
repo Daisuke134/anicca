@@ -36,9 +36,13 @@ Read superpowers:using-superpowers first.
 Use Astra Advisor orchestration when available.
 Use Ponytail for the smallest implementation.
 Remove that exact worktree without force.
+Before branching run python3 -m models.manager.simulation.fleet_overlap --check <path>.
 """,
             encoding="utf-8",
         )
+        overlap = root / "models" / "manager" / "simulation" / "fleet_overlap.py"
+        overlap.parent.mkdir(parents=True)
+        overlap.write_text("# R-15 overlap preflight\n", encoding="utf-8")
         (root / "CLAUDE.md").write_text("@AGENTS.md\n", encoding="utf-8")
         control_room = root / CONTROL_ROOM
         control_room.parent.mkdir(parents=True)
@@ -57,6 +61,31 @@ Remove that exact worktree without force.
         try:
             result = self.run_gate(root)
             self.assertEqual(result.returncode, 0, result.stderr)
+        finally:
+            shutil.rmtree(root)
+
+    def test_missing_overlap_preflight_rule_fails(self):
+        root = self.fixture()
+        try:
+            agents = root / "AGENTS.md"
+            agents.write_text(
+                "".join(line for line in agents.read_text(encoding="utf-8").splitlines(True)
+                        if "fleet_overlap" not in line),
+                encoding="utf-8",
+            )
+            result = self.run_gate(root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("R-15 overlap preflight rule missing", result.stderr)
+        finally:
+            shutil.rmtree(root)
+
+    def test_missing_overlap_preflight_module_fails(self):
+        root = self.fixture()
+        try:
+            (root / "models" / "manager" / "simulation" / "fleet_overlap.py").unlink()
+            result = self.run_gate(root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("R-15 overlap preflight module missing", result.stderr)
         finally:
             shutil.rmtree(root)
 
