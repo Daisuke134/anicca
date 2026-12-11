@@ -120,8 +120,10 @@ def run_crn_counterfactual_suite(
     ci_high = boot_means[int(0.975 * len(boot_means))]
 
     sim_std = _std(indirect_scores)
-    variance_ratio = round(sim_std / human_reference_std, 4) if human_reference_std > 0 else 1.0
-    variance_ok = 0.85 <= variance_ratio <= 1.15 or sim_std > 0.0
+    # Without a positive human reference there is nothing to audit against, so the
+    # guardrail fails closed (ratio 0.0) rather than defaulting to a passing 1.0.
+    variance_ratio = round(sim_std / human_reference_std, 4) if human_reference_std > 0 else 0.0
+    variance_ok = human_reference_std > 0 and 0.85 <= variance_ratio <= 1.15
 
     return CounterfactualSummary(
         n_seeds=n_seeds,
