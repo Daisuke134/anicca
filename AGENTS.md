@@ -113,3 +113,7 @@ This repository is the source authority for Life Manager. The canonical remote i
 ## Anicca Company team (all agents)
 
 - Team mission, rules, ownership, board and specs live in `docs/team/` (README, RULES, OWNERSHIP, BOARD, WORKFLOW, specs/). Read them before work and append one log line to `docs/team/BOARD.md` after. Top rule: copy the winners; reuse existing repos instead of creating new ones.
+
+### RULE DESIGN-SYSTEM-FIRST (`DESIGN.md` + Mobbin MCP + Pre-Submit Visual/L10n Gate)
+- Before modifying any Web (`aniccaai.com` / `apps/landing/`) or iOS (`apps/mobile/`) UI, read root `DESIGN.md` and reference proven production patterns via Mobbin MCP (e.g., Duolingo tactile buttons & state-driven mascot motion, Finch onboarding).
+- Every iOS release candidate MUST pass multi-language localization verification (all major locales: `en`, `ja`, `es`, `fr`, `de`, `pt-BR`; zero Japanese leakage in non-Japanese sessions), zero button text overflow, and visual proof (screenshots + screen-recording video) before App Store submission.
