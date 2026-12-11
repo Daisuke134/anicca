@@ -77,8 +77,8 @@ jobs:
           fi
           echo "UDID=$UDID" >> "$GITHUB_ENV"
       - name: Run capture flow
-        continue-on-error: true
         run: |
+          set -o pipefail
           export PATH="$HOME/.maestro/bin:$PATH"
           mkdir -p out
           FLOW=../maestro/v13-live-capture/capture.yaml
@@ -89,9 +89,22 @@ jobs:
           cp build.log config-source.txt out/ || true
           xcrun simctl io "$UDID" recordVideo --codec h264 out/capture.mp4 > out/record.log 2>&1 &
           REC=$!
-          (cd out && MAESTRO_DRIVER_STARTUP_TIMEOUT=300000 maestro --device "$UDID" test $FLOW --test-output-dir . 2>&1 | tee maestro.log)
-          kill -INT $REC || true; sleep 3
-          xcrun simctl io "$UDID" screenshot out/final.png
+          finish_recording() {
+            kill -INT "$REC" 2>/dev/null || true
+            wait "$REC" || true
+          }
+          trap finish_recording EXIT
+          capture_status=0
+          (cd out && MAESTRO_DRIVER_STARTUP_TIMEOUT=300000 maestro --device "$UDID" test "$FLOW" --test-output-dir . 2>&1 | tee maestro.log) || capture_status=$?
+          finish_recording
+          trap - EXIT
+          xcrun simctl io "$UDID" screenshot out/final.png || {
+            screenshot_status=$?
+            if [ "$capture_status" -eq 0 ]; then
+              capture_status=$screenshot_status
+            fi
+          }
+          exit "$capture_status"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
