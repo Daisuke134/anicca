@@ -246,5 +246,40 @@ class Gate6HonestMetricsTest(unittest.TestCase):
         self.assertIn('exceeds_prompted_char_limit', res['long_sim']['case_results'][0]['promptfoo_reasons'])
 
 
+class Gate7LocalTransformersAdapterTest(unittest.TestCase):
+    """Open-weights simulators run on local hardware through the same prompt and parser."""
+
+    def test_local_adapter_parses_think_wrapped_json_and_caches_the_model(self):
+        from models.manager.eval import simulator_benchmark as sb
+
+        loads = {'n': 0}
+        seen = {}
+
+        def fake_loader(_mid):
+            loads['n'] += 1
+
+            def _gen(messages, max_new_tokens):
+                seen['messages'] = messages
+                return '<think>tired user</think>{"action": "pass", "message": ""}'
+
+            return _gen
+
+        sb._LOCAL_MODEL_CACHE.clear()
+        case = ANICCA_FULL_BENCHMARK_CASES[0]
+        out1 = sb.call_local_transformers(case, hf_model_id='x/y', _loader=fake_loader)
+        out2 = sb.call_local_transformers(case, hf_model_id='x/y', _loader=fake_loader)
+        sb._LOCAL_MODEL_CACHE.clear()
+        self.assertEqual(out1['action'], 'pass')
+        self.assertEqual(out2['action'], 'pass')
+        self.assertEqual(loads['n'], 1)
+        self.assertEqual(seen['messages'][0]['role'], 'system')
+
+    def test_halo_needs_its_adapter_so_it_has_no_plain_transformers_id(self):
+        from models.manager.eval.simulator_benchmark import local_transformers_id
+
+        self.assertIsNone(local_transformers_id('halo-gemma-2b'))
+        self.assertEqual(local_transformers_id('mimesis-4b'), 'phanviethoang1512/MIMESIS-4B')
+
+
 if __name__ == '__main__':
     unittest.main()
