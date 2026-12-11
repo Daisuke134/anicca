@@ -7,7 +7,7 @@ viewer retention delta, and strict `< 2000ms` latency budgets.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Sequence
+from typing import Callable, Sequence
 
 from models.manager.simulation.anicca_world import (
     AniccaWorld,
@@ -99,14 +99,29 @@ class YouTubeLiveArena:
             is_synthetic=True,
         )
 
-    def run_paired_ab(self, windows: Sequence[LiveChatWindow]) -> dict[str, object]:
-        """Run matched `send` vs. `pass` evaluation across rolling chat windows."""
+    def run_paired_ab(
+        self,
+        windows: Sequence[LiveChatWindow],
+        policy: Callable[[LiveChatWindow], bool] | None = None,
+        policy_name: str | None = None,
+    ) -> dict[str, object]:
+        """Run matched `send` vs. `pass` evaluation across rolling chat windows.
+
+        Without `policy`, the arena sends exactly when the window's oracle label
+        `should_intervene` is true: that is an upper bound, not a model, and the
+        result says so in `policy`. Pass a callable to score a real policy.
+        """
+        if policy is None:
+            policy = lambda w: w.should_intervene  # noqa: E731 - oracle upper bound
+            policy_name = "oracle_should_intervene"
+        elif policy_name is None:
+            policy_name = getattr(policy, "__name__", "custom_policy")
         policy_uplifts: list[float] = []
         always_pass_uplifts: list[float] = []
         latency_violations = 0
 
         for w in windows:
-            policy_send = w.should_intervene and w.latency_ms <= self.latency_budget_ms
+            policy_send = bool(policy(w)) and w.latency_ms <= self.latency_budget_ms
             pol = self.evaluate_window(w, send=policy_send)
             ctrl = self.evaluate_window(w, send=False)
             policy_uplifts.append(pol.net_uplift)
@@ -119,6 +134,7 @@ class YouTubeLiveArena:
         mean_ctrl = sum(always_pass_uplifts) / n if n else 0.0
         return {
             "n_windows": n,
+            "policy": policy_name,
             "is_synthetic": True,
             "latency_budget_ms": self.latency_budget_ms,
             "latency_violations": latency_violations,
