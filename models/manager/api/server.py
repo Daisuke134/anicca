@@ -25,10 +25,10 @@ Endpoints:
 - GET  /health
 - POST /v1/score     {personal_history, backend?} ->
                      {p_visit_treated, p_visit_control, uplift, backend}
-- POST /v1/intervene {personal_history, candidates[], backend?} ->
+- POST /v1/intervene {personal_history, candidates[], backend?, policy_mode?, seed?} ->
                      {chosen_intervention_id, scores, assigned_probability,
-                      backend}   (the decision record shape the app wiring
-                      in PR #9368 is built to log)
+                      policy_mode, treatment_assigned, candidate_probabilities, backend}
+- POST /v1/decisions {owner, record_id, record} -> Spec-1 v2 PII-firewalled ingest
 - POST /v1/generate  {prompt, max_tokens?, backend?} -> {text, backend}
                      (manager-v1 only; prior is not a text generator and
                       says so with HTTP 400 instead of faking output)
@@ -41,10 +41,14 @@ Weights are loaded lazily on the first manager-v1 request.
 
 import math
 import os
+import random
 import threading
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+
+from models.manager.eval.selector import select_intervention
+from models.manager.product.decision_records import ingest as ingest_decision_record
 
 # --- Canonical serialization (copied from models/manager/v0/serialize.py,
 # --- which is validated 2000/2000 against the shipped training file).
@@ -79,7 +83,9 @@ WEIGHTS_DIR = os.environ.get(
     ),
 )
 
-app = FastAPI(title="Manager API", version="0.1.0")
+DEFAULT_DECISION_JOURNAL = os.path.expanduser("~/.anicca/manager_decisions.jsonl")
+
+app = FastAPI(title="Manager API", version="0.2.0")
 
 _model = None
 _tokenizer = None
@@ -131,6 +137,14 @@ class InterveneIn(BaseModel):
     personal_history: dict
     candidates: list[Candidate]
     backend: str = "prior"
+    policy_mode: str = "stochastic"
+    seed: int | None = None
+
+
+class DecisionIngestIn(BaseModel):
+    owner: str
+    record_id: str
+    record: dict
 
 
 class GenerateIn(BaseModel):
@@ -174,7 +188,11 @@ def score(inp: HistoryIn):
 
 @app.post("/v1/intervene")
 def intervene(inp: InterveneIn):
+    if not inp.candidates:
+        raise HTTPException(400, "candidates must be non-empty")
     scores = []
+    sim_predictions = {}
+    candidate_ids = []
     for cand in inp.candidates:
         treated = cand.arm != "none"
         if inp.backend == "prior":
@@ -184,15 +202,51 @@ def intervene(inp: InterveneIn):
         else:
             raise HTTPException(400, f"unknown backend: {inp.backend}")
         scores.append({"intervention_id": cand.intervention_id, "p_visit": round(p, 6)})
-    best = max(scores, key=lambda s: s["p_visit"])
-    # assigned_probability: epsilon-greedy record shape for later logging
-    # (exploration policy is a product decision; 1.0 = pure argmax today).
+        if not treated:
+            sim_predictions["no_send"] = p
+        else:
+            sim_predictions[cand.intervention_id] = p
+            candidate_ids.append(cand.intervention_id)
+
+    if inp.policy_mode == "argmax" or not candidate_ids:
+        best = max(scores, key=lambda s: s["p_visit"])
+        return {
+            "chosen_intervention_id": best["intervention_id"],
+            "scores": scores,
+            "assigned_probability": 1.0,
+            "policy_mode": "argmax",
+            "treatment_assigned": best["intervention_id"] != "no_send",
+            "candidate_probabilities": {best["intervention_id"]: 1.0},
+            "backend": inp.backend,
+        }
+
+    if inp.policy_mode != "stochastic":
+        raise HTTPException(400, f"unknown policy_mode: {inp.policy_mode}")
+
+    rng = random.Random(inp.seed) if inp.seed is not None else None
+    sel = select_intervention(sim_predictions, candidate_ids, rng=rng)
     return {
-        "chosen_intervention_id": best["intervention_id"],
+        "chosen_intervention_id": sel["chosen_action_id"],
         "scores": scores,
-        "assigned_probability": 1.0,
+        "assigned_probability": round(sel["assigned_probability"], 6),
+        "policy_mode": sel["policy_mode"],
+        "treatment_assigned": sel["treatment_assigned"],
+        "candidate_probabilities": sel["candidate_probabilities"],
         "backend": inp.backend,
     }
+
+
+@app.post("/v1/decisions")
+def ingest_decision(inp: DecisionIngestIn):
+    journal_path = os.environ.get("MANAGER_DECISION_JOURNAL", DEFAULT_DECISION_JOURNAL)
+    try:
+        return ingest_decision_record(
+            journal_path,
+            inp.owner,
+            {"record_id": inp.record_id, "record": inp.record},
+        )
+    except (ValueError, KeyError) as exc:
+        raise HTTPException(400, str(exc)) from exc
 
 
 @app.post("/v1/generate")
