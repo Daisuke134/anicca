@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "spec": "docs/superpowers/specs/2026-12-10-anicca-7pillar-architecture-and-roadmap.md",
+  "spec_section": "13.2",
+  "updated_at": "2026-12-11T12:45:00Z",
+  "how_to_use": "One item per PR. Pick the lowest-priority-number item with passes=false whose needs list is empty, make it pass with a real artifact, then flip passes and add evidence in the same PR. Change only passes, evidence, gap and needs; never edit the spec text to record status. passes=true needs a merged PR or a run id in evidence.",
+  "items": [
+    {
+      "id": "R-01",
+      "priority": 1,
+      "title": "Merge #9786 (consented iOS v2 decision records) and #9788 (language_mismatch_leakage catcher)",
+      "wave": 1,
+      "passes": true,
+      "evidence": [
+        "anicca#9786 merged 2026-12-11T10:16Z",
+        "anicca#9788 merged 2026-12-11T07:33Z"
+      ],
+      "gap": "",
+      "needs": []
+    },
+    {
+      "id": "R-02",
+      "priority": 2,
+      "title": "iOS V13 6-locale + button overflow fix, Simulator screenshots/video, submit 1.12.4, post demo video",
+      "wave": 1,
+      "passes": false,
+      "evidence": [
+        "anicca#9793 touched OnboardingConfig.swift and Theme.swift only"
+      ],
+      "gap": "No Simulator video/screenshot receipt and no App Store 1.12.4 submission found; posting is a public post.",
+      "needs": [
+        "mac-xcode",
+        "public-post"
+      ]
+    },
+    {
+      "id": "R-03",
+      "priority": 3,
+      "title": "Deploy 20+ aniccaai.com GSC/SEO fixes with HTTP 200 live readback",
+      "wave": 1,
+      "passes": false,
+      "evidence": [],
+      "gap": "No live readback receipt found in anicca.",
+      "needs": [
+        "site-deploy"
+      ]
+    },
+    {
+      "id": "R-04",
+      "priority": 4,
+      "title": "Declutter and redesign aniccaai.com per DESIGN.md; landscape hub",
+      "wave": 1,
+      "passes": false,
+      "evidence": [
+        "anicca#9792 added products/marketing/pages/aniccaai-redesign-v2.html (static page, not deployed)"
+      ],
+      "gap": "Static page only; not live on aniccaai.com.",
+      "needs": [
+        "site-deploy"
+      ]
+    },
+    {
+      "id": "R-05",
+      "priority": 5,
+      "title": "Distribution unblock: App Store JP conversion, Instagram in Postiz, YouTube OAuth re-consent",
+      "wave": 1,
+      "passes": false,
+      "evidence": [],
+      "gap": "No evidence of any of the three.",
+      "needs": [
+        "public-post",
+        "account-access"
+      ]
+    },
+    {
+      "id": "R-06",
+      "priority": 6,
+      "title": "MIMESIS-4B thinking-budget ablation (P1-3)",
+      "wave": 2,
+      "passes": true,
+      "evidence": [
+        "anicca#9794 merged 2026-12-11T10:16Z",
+        "Actions run 48762212263 (n=20): thinking-off 18/20, baseline 10/20; receipt PR anicca#9796"
+      ],
+      "gap": "",
+      "needs": []
+    },
+    {
+      "id": "R-07",
+      "priority": 7,
+      "title": "ManagerBench v2 L3: 500 paired cases from real public data + real failure traces",
+      "wave": 2,
+      "passes": false,
+      "evidence": [
+        "anicca#9793 added benchmark_builder.py (template filler)",
+        "anicca#9800 adds a real 500-case suite from the Hillstrom RCT scored by IPW (real_policy_bench.py)"
+      ],
+      "gap": "The real suite exists (#9800) but no model has been measured on it: the GGUF workflow's suite choices lack real_hillstrom_500, and workflow files can't be pushed by this agent.",
+      "needs": []
+    },
+    {
+      "id": "R-08",
+      "priority": 8,
+      "title": "Closed-loop youtube_live_arena.py wired to AniccaWorld with <2.0s latency assertions",
+      "wave": 2,
+      "passes": false,
+      "evidence": [
+        "anicca#9792 added youtube_live_arena.py",
+        "anicca#9797 added youtube_live_runner.py (chat windows, guardrail, TTS chunker)"
+      ],
+      "gap": "Latency is still passed in, not measured from a model call, and the runner is only exercised on fixture chat, not a live stream; the arena policy still reads the oracle label.",
+      "needs": []
+    },
+    {
+      "id": "R-09",
+      "priority": 9,
+      "title": "AniccaWorld counterfactual suite (direct vs indirect vs control) with variance ratio in [0.85, 1.15]",
+      "wave": 2,
+      "passes": false,
+      "evidence": [
+        "anicca#9792 added counterfactual_experiment_suite.py",
+        "anicca#9799 makes the variance audit fail closed and drops the unsourced 0.045 reference"
+      ],
+      "gap": "No real human outcome on the same scale as AniccaWorld benefit_delta, so the variance audit is unmeasured; no large-scale run receipt.",
+      "needs": []
+    },
+    {
+      "id": "R-10",
+      "priority": 10,
+      "title": "First 50 -> 100 consented real iOS decision records (is_synthetic=False)",
+      "wave": 3,
+      "passes": false,
+      "evidence": [
+        "anicca#9786 sends consented v2 records from V13"
+      ],
+      "gap": "Real production cases = 0; needs 1.12.4+ in users' hands.",
+      "needs": [
+        "app-release"
+      ]
+    },
+    {
+      "id": "R-11",
+      "priority": 11,
+      "title": "Human-label 100-200 real traces; LLM judge TPR/TNR >= 0.85",
+      "wave": 3,
+      "passes": false,
+      "evidence": [],
+      "gap": "Not started; needs real traces.",
+      "needs": []
+    },
+    {
+      "id": "R-12",
+      "priority": 12,
+      "title": "Post-train OSim-8B (QLoRA/CORO + DR weighting) on GPU",
+      "wave": 3,
+      "passes": false,
+      "evidence": [],
+      "gap": "Not started; needs GPU compute.",
+      "needs": [
+        "gpu"
+      ]
+    },
+    {
+      "id": "R-13",
+      "priority": 13,
+      "title": "Anicca Aside Chrome MV3 extension MVP shipped + demo GIF",
+      "wave": 3,
+      "passes": false,
+      "evidence": [
+        "anicca#9792 added apps/anicca-aside (code only)"
+      ],
+      "gap": "Not published to the Chrome Web Store; launch is a public post.",
+      "needs": [
+        "store-publish",
+        "public-post"
+      ]
+    },
+    {
+      "id": "R-14",
+      "priority": 14,
+      "title": "30-minute YouTube Live AI co-host pilots",
+      "wave": 3,
+      "passes": false,
+      "evidence": [],
+      "gap": "Not started.",
+      "needs": [
+        "public-post"
+      ]
+    },
+    {
+      "id": "R-15",
+      "priority": 15,
+      "title": "Wire send_message/pass coordination into the agent fleet",
+      "wave": 3,
+      "passes": false,
+      "evidence": [
+        "anicca#9793 added agent_fleet_coordinator.py",
+        "anicca#9802 feeds it real open-PR snapshots and adds a --check preflight (253 open PRs, 63% overlap on 2026-12-11)"
+      ],
+      "gap": "Agents do not run the preflight yet, and no before/after PR velocity measurement exists.",
+      "needs": []
+    },
+    {
+      "id": "R-16",
+      "priority": 16,
+      "title": "Sim-to-real calibration audit + 3-speed RSI loops",
+      "wave": 4,
+      "passes": false,
+      "evidence": [
+        "anicca#9793 added sim_to_real_rsi.py"
+      ],
+      "gap": "No real data to calibrate against; loops not active.",
+      "needs": []
+    },
+    {
+      "id": "R-17",
+      "priority": 17,
+      "title": "Technical outreach to humans&, Simile and AI-native VCs; SF events",
+      "wave": 4,
+      "passes": false,
+      "evidence": [],
+      "gap": "Not started.",
+      "needs": [
+        "outreach"
+      ]
+    },
+    {
+      "id": "R-18",
+      "priority": 18,
+      "title": "Full-funnel revenue + OpenAI-compatible Manager API on Vercel AI Gateway",
+      "wave": 4,
+      "passes": false,
+      "evidence": [
+        "anicca#9803 added OpenAI-compatible /v1/models and /v1/chat/completions to the Manager API, tested with the openai SDK"
+      ],
+      "gap": "Not hosted behind Vercel AI Gateway (deploy plus an account decision), and no revenue funnel exists.",
+      "needs": []
+    },
+    {
+      "id": "R-19",
+      "priority": 19,
+      "title": "L4 sealed ManagerBench (n>=1000) + real DR uplift; promote M4",
+      "wave": 5,
+      "passes": false,
+      "evidence": [],
+      "gap": "Depends on R-07, R-10, R-12.",
+      "needs": []
+    },
+    {
+      "id": "R-20",
+      "priority": 20,
+      "title": "Publish MIT weights, ManagerBench v2, AniccaWorld OSS, open dashboard, paper",
+      "wave": 5,
+      "passes": false,
+      "evidence": [],
+      "gap": "Depends on R-19; release is a public post.",
+      "needs": [
+        "public-post"
+      ]
+    }
+  ]
+}

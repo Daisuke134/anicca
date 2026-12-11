@@ -263,6 +263,8 @@ Every model, eval, or product milestone MUST close the full company loop — nev
 
 ### 13.2 Complete Ordered Remaining To-Do Until Final End-State (R-01 → R-20)
 
+> **Status lives in [`roadmap-status.json`](roadmap-status.json)** (pass/fail + evidence per R-id, guarded by `models/manager/eval/tests/test_roadmap_status.py`). Record progress there in the PR that does the work; do not edit this section's checkboxes or bump the spec version to record status.
+
 **Wave 1 — Immediate Unblocking, App Store Proof & Website Overhaul (Days 1–3)**
 - [x] **R-01 (Merged `#9786`, `#9788`, `anicca-ops#1844`):** Consented iOS v2 decision records, `language_mismatch_leakage` Promptfoo regression catcher, and Pitch §4.1 `humans&` update all merged to `main`.
 - [ ] **R-02 (`@codex` Mac mini — `T1211-1500-IOS-1124-PRE-SUBMIT-GATE`):** Fix V13 multi-language hardcoding (`en`, `ja`, `es`, `fr`, `de`, `pt-BR`; zero Japanese leakage), fix green button text overflow, capture **Simulator screenshots + demo video** of `#9768` mascot animation & multi-language chat → review video → submit `1.12.4` to App Store → post 10–20s demo video to X/TikTok/IG/YouTube.
