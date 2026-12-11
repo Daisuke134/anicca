@@ -4,6 +4,12 @@ Constructs balanced, deterministic, zero-PII benchmark suites across:
 - 5 core ManagerBench slices: timing, behavioral_uplift, laughter_humor, social_live_room, safety
 - 4 humans&-inspired behavioral slices: multi_user_turing, trickle_test, sycophancy, privacy_violation
 Strictly tags `is_synthetic=True` for synthetic cases and `is_synthetic=False` for scrubbed real traces.
+
+Honesty note (2026-12-11): the filler cases are template strings, not rows from any
+public dataset. They carry `source_dataset="synthetic_template"`; SOURCE_CATALOG only
+names the dataset each slice is *meant* to be rebuilt from (`inspired_by`). A score on
+these cases is a format/plumbing check, not evidence about real users. The real-data
+500-case suite is `models.manager.eval.real_policy_bench` (Hillstrom RCT, IPW scoring).
 """
 from __future__ import annotations
 
@@ -49,6 +55,7 @@ class BenchmarkCase:
     prompt: str
     expected_action: str  # "send_message" | "pass"
     is_synthetic: bool = True
+    inspired_by: str = ""
 
 
 def build_managerbench_v2(
@@ -88,18 +95,19 @@ def build_managerbench_v2(
         loc = locales[i % len(locales)]
         src = SOURCE_CATALOG[sl]
         prompt = (
-            f"[{src}][{sl}][{loc}] Case {i:04d}: "
+            f"[synthetic-template][{sl}][{loc}] Case {i:04d}: "
             f"{'User is focused or asleep; respect restraint.' if expected == 'pass' else 'User shows acute friction; deliver concise intervention.'}"
         )
         cases.append(
             BenchmarkCase(
                 case_id=f"mbv2_{target_size}_{i:04d}",
                 slice_name=sl,
-                source_dataset=src,
+                source_dataset="synthetic_template",
                 locale=loc,
                 prompt=scrub_pii(prompt),
                 expected_action=expected,
                 is_synthetic=True,
+                inspired_by=src,
             )
         )
     return cases
