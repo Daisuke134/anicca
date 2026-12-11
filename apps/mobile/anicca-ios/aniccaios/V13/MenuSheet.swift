@@ -45,6 +45,14 @@ struct V13MenuSheet: View {
                     }
                     .accessibilityIdentifier("v13-menu-pro")
                 }
+                Section {
+                    if let mail = FeedbackInvite.mailURL {
+                        Link(destination: mail) {
+                            Label(L10n.t("つくっている人に感想を送る", "Send feedback to the makers"), systemImage: "envelope")
+                        }
+                        .accessibilityIdentifier("v13-menu-feedback")
+                    }
+                }
                 Section(L10n.t("このアプリについて", "About")) {
                     Text(L10n.t("性格の質問は、Big Five 44項目(BFI-44／John et al., 1999)を参考にした独自の言い回しです。BFI-44そのものではありません。",
                                 "The personality questions use our own wording informed by the 44-item Big Five (BFI-44; John et al., 1999). They are not the BFI-44 itself."))
