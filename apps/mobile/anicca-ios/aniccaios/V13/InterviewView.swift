@@ -77,15 +77,11 @@ struct InterviewView: View {
         }
     }
 
-    // 勝者の型 (#1615): マスコットが全ステップのトーンを運ぶ。緩やかな上下動つき。
-    @State private var mascotBobbing = false
+    // 勝者の型 (#1615): マスコットが全ステップのトーンを運ぶ。
+    // 待機は呼吸とまばたき、面談を終えた瞬間に一度だけ跳ねる (MascotView)。
     private var mascot: some View {
-        Image(done ? "v13-laughing" : "v13-happy")
-            .resizable().scaledToFit()
-            .frame(height: 88)
-            .offset(y: mascotBobbing ? -5 : 0)
-            .animation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true), value: mascotBobbing)
-            .onAppear { mascotBobbing = true }
+        MascotView(expression: done ? "laughing" : "happy", height: 88,
+                   celebrateToken: done ? AnyHashable("done") : nil, celebrateExpression: "laughing")
             .padding(.top, 8)
             .accessibilityIdentifier("v13-iv-mascot")
     }
