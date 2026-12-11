@@ -106,9 +106,10 @@
       "passes": false,
       "evidence": [
         "anicca#9792 added youtube_live_arena.py",
-        "anicca#9797 added youtube_live_runner.py (chat windows, guardrail, TTS chunker)"
+        "anicca#9797 added youtube_live_runner.py (chat windows, guardrail, TTS chunker)",
+        "anicca#9801 times the model call itself (decide_with_model) and lets the arena take a real policy instead of the oracle label"
       ],
-      "gap": "Latency is still passed in, not measured from a model call, and the runner is only exercised on fixture chat, not a live stream; the arena policy still reads the oracle label.",
+      "gap": "No receipt yet of a real model deciding under 2.0s, and the runner is only exercised on fixture chat, not a live stream (a live stream is a public post).",
       "needs": []
     },
     {
