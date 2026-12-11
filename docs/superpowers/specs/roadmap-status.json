@@ -230,8 +230,10 @@
       "title": "Full-funnel revenue + OpenAI-compatible Manager API on Vercel AI Gateway",
       "wave": 4,
       "passes": false,
-      "evidence": [],
-      "gap": "Not started.",
+      "evidence": [
+        "anicca#9803 added OpenAI-compatible /v1/models and /v1/chat/completions to the Manager API, tested with the openai SDK"
+      ],
+      "gap": "Not hosted behind Vercel AI Gateway (deploy plus an account decision), and no revenue funnel exists.",
       "needs": []
     },
     {
