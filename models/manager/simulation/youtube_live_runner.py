@@ -14,7 +14,8 @@ from dataclasses import asdict, dataclass
 import json
 from pathlib import Path
 import re
-from typing import Iterable, Sequence
+import time
+from typing import Callable, Iterable, Sequence
 
 from models.manager.simulation.youtube_live_arena import (
     LiveChatWindow,
@@ -78,6 +79,9 @@ class LiveDecisionReceipt:
     chat_velocity_per_min: float
     laugh_burst_ratio: float
     is_synthetic: bool
+    # "measured_model_call" when decide_with_model timed the model itself;
+    # "caller_supplied" when the latency was handed in from outside.
+    latency_source: str = "caller_supplied"
 
 
 @dataclass(frozen=True)
@@ -240,9 +244,13 @@ class YouTubeLiveProductionRunner:
         latency_ms: float,
         baseline_retention: float = 0.8,
         should_intervene_hint: bool | None = None,
+        force_pass_reason: str | None = None,
+        latency_source: str = "caller_supplied",
     ) -> LiveDecisionReceipt:
         metrics = self.aggregator.summarize(window_id=window_id, now_sec=now_sec)
         guard = self.guardrail.check(candidate_text)
+        if force_pass_reason is not None:
+            guard = GuardrailResult(allowed=False, reason=force_pass_reason)
         latency_ok = latency_ms <= self.latency_budget_ms
 
         inferred_should_intervene = (
@@ -287,9 +295,75 @@ class YouTubeLiveProductionRunner:
             chat_velocity_per_min=metrics.chat_velocity_per_min,
             laugh_burst_ratio=metrics.laugh_burst_ratio,
             is_synthetic=self.is_synthetic,
+            latency_source=latency_source,
         )
         self.decisions.append(receipt)
         return receipt
+
+    def build_model_prompt(self, *, window_id: str, now_sec: float) -> str:
+        """Policy prompt built from window metrics only (no chat text, no author ids)."""
+        m = self.aggregator.summarize(window_id=window_id, now_sec=now_sec)
+        return (
+            "You are the co-host policy for a YouTube Live stream. Respond with strict JSON only: "
+            '{"action": "pass", "message": ""} if silence is better, or '
+            '{"action": "send", "message": "<one short spoken line under 120 characters>"}.\n'
+            f"window_sec={self.aggregator.window_sec}; message_count={m.message_count}; "
+            f"chat_velocity_per_min={m.chat_velocity_per_min}; laugh_burst_ratio={m.laugh_burst_ratio}; "
+            f"sentiment_tension={m.sentiment_tension}"
+        )
+
+    def decide_with_model(
+        self,
+        *,
+        window_id: str,
+        now_sec: float,
+        generate: Callable[[str], str],
+        clock: Callable[[], float] = time.perf_counter,
+        baseline_retention: float = 0.8,
+    ) -> LiveDecisionReceipt:
+        """Call the model, time that call, and decide.
+
+        The latency budget is checked against the measured wall time of
+        `generate`, so a slow model is forced to pass. Only a valid JSON
+        `send` with a non-empty message can speak; a `pass`, unparseable output
+        or a raised error is a pass.
+        """
+        prompt = self.build_model_prompt(window_id=window_id, now_sec=now_sec)
+        started = clock()
+        error = None
+        raw = ""
+        try:
+            raw = generate(prompt)
+        except Exception as exc:  # noqa: BLE001 - a failed call must still produce a receipt
+            error = exc
+        latency_ms = round((clock() - started) * 1000.0, 2)
+
+        action, message = "pass", ""
+        if error is None:
+            try:
+                parsed = json.loads(str(raw).strip())
+            except (json.JSONDecodeError, TypeError):
+                parsed = None
+            if isinstance(parsed, dict) and parsed.get("action") == "send":
+                message = str(parsed.get("message") or "").strip()
+                if message:
+                    action = "send"
+
+        force_reason = None
+        if error is not None:
+            force_reason = "model_error"
+        elif action == "pass":
+            force_reason = "model_pass"
+        return self.evaluate_and_act(
+            window_id=window_id,
+            now_sec=now_sec,
+            candidate_text=message,
+            latency_ms=latency_ms,
+            baseline_retention=baseline_retention,
+            should_intervene_hint=action == "send",
+            force_pass_reason=force_reason,
+            latency_source="measured_model_call",
+        )
 
     def record_followup_outcome(
         self,
