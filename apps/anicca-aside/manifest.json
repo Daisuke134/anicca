@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Anicca Aside — Quiet Behavioral Intervention",
+  "version": "0.1.0",
+  "description": "Quiet browser-sidebar companion that passes by default and intervenes only when you are stuck, doomscrolling, or overwhelmed.",
+  "permissions": ["sidePanel", "activeTab", "storage"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "Open Anicca Aside"
+  }
+}
