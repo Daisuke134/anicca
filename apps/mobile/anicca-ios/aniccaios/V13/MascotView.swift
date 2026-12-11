@@ -126,8 +126,13 @@ struct MascotView: View {
             guard token != nil else { return }
             Task { await hop(withHaptic: true) }
         }
+        // Reduce Motion can change while the screen stays open: stop or
+        // restart the breathing and the look-around with it.
+        .onChange(of: reduceMotion) { reduced in
+            breathing = !reduced
+        }
         .task(id: canBlink) { await blinkLoop() }
-        .task(id: mood) { await lookAroundLoop() }
+        .task(id: LookKey(mood: mood, reduceMotion: reduceMotion)) { await lookAroundLoop() }
     }
 
     // MARK: Happy: one hop with squash and stretch
@@ -154,6 +159,11 @@ struct MascotView: View {
     }
 
     private enum Curve { case easeIn, easeOut }
+
+    private struct LookKey: Equatable {
+        let mood: MascotMood
+        let reduceMotion: Bool
+    }
 
     private func step(_ seconds: Double, _ curve: Curve, _ change: () -> Void) async {
         let animation: Animation = curve == .easeIn ? .easeIn(duration: seconds) : .easeOut(duration: seconds)
