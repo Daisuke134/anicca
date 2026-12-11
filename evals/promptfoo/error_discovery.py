@@ -13,6 +13,7 @@ import argparse
 from collections import Counter, defaultdict
 import json
 from pathlib import Path
+import re
 from typing import Any, Iterable
 
 import yaml
@@ -20,10 +21,27 @@ import yaml
 from evals.promptfoo.trace_ingestor import scrub_pii
 
 _RAPID_FAILURE_THRESHOLD_S = 10
+_JAPANESE_KANA_RE = re.compile(r"[\u3040-\u309F\u30A0-\u30FF]")
+
+
+def detect_language_mismatch(locale: str | None, text: str | None) -> bool:
+    """Return True if a non-Japanese locale receives Japanese Hiragana/Katakana leakage."""
+    if not locale or not text:
+        return False
+    norm = locale.strip().lower().replace("_", "-")
+    if not norm or norm == "ja" or norm.startswith("ja-"):
+        return False
+    return bool(_JAPANESE_KANA_RE.search(text))
 
 
 def _classify_failure_mode(record: dict[str, Any]) -> str | None:
     """Return a canonical failure mode name if the trace represents a failure."""
+    locale = record.get("lang") or record.get("locale")
+    response_text = record.get("response") or record.get("text")
+    if isinstance(locale, str) and isinstance(response_text, str):
+        if detect_language_mismatch(locale, response_text):
+            return "language_mismatch_leakage"
+
     status = str(record.get("status") or "").strip().lower()
     outcome = record.get("outcome")
 
@@ -161,7 +179,17 @@ def generate_promptfoo_regressions(report: dict[str, Any]) -> list[dict[str, Any
                             "!output.includes('[REDACTED_EMAIL]') && "
                             "output.trim().length > 0"
                         ),
-                    }
+                    },
+                    *(
+                        [
+                            {
+                                "type": "javascript",
+                                "value": "!/[\u3040-\u309F\u30A0-\u30FF]/.test(output)",
+                            }
+                        ]
+                        if mode == "language_mismatch_leakage"
+                        else []
+                    ),
                 ],
                 "metadata": {
                     "failure_mode": mode,

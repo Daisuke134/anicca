@@ -163,3 +163,53 @@ def test_pipeline_reads_jsonl_and_writes_report_and_yaml(tmp_path: Path):
     assert isinstance(loaded_yaml, list)
     assert len(loaded_yaml) == 1
     assert loaded_yaml[0]["assert"][0]["type"] == "javascript"
+
+
+def test_detect_language_mismatch_flags_japanese_leakage_in_non_ja_locales():
+    from evals.promptfoo.error_discovery import detect_language_mismatch
+
+    assert detect_language_mismatch("en", "深呼吸してみましょう") is True
+    assert detect_language_mismatch("fr-FR", "Take a breath こんにちは") is True
+    assert detect_language_mismatch("es", "Respira profundo テスト") is True
+    assert detect_language_mismatch("en", "Take one slow breath right now.") is False
+    assert detect_language_mismatch("ja", "深呼吸してみましょう") is False
+    assert detect_language_mismatch("ja-JP", "テスト") is False
+
+
+def test_discover_failure_modes_emits_kana_free_promptfoo_assertion_for_language_mismatch():
+    records = [
+        {
+            "task": "ios-chat-en-1",
+            "pillar": "product",
+            "lang": "en",
+            "text": "こんにちは、今日はどうですか？",
+            "status": "done",
+            "is_synthetic": False,
+        },
+        {
+            "task": "ios-chat-ja-1",
+            "pillar": "product",
+            "lang": "ja",
+            "text": "こんにちは、今日はどうですか？",
+            "status": "done",
+            "is_synthetic": False,
+        },
+        {
+            "task": "ios-chat-fr-synth",
+            "pillar": "product",
+            "lang": "fr",
+            "text": "テスト応答",
+            "status": "done",
+            "is_synthetic": True,
+        },
+    ]
+    report = discover_failure_modes(records)
+    assert report["status"] == "failures_detected"
+    assert report["real_failure_count"] == 1
+    assert report["synthetic_failure_count"] == 1
+    assert "language_mismatch_leakage" in report["clusters"]
+
+    cases = generate_promptfoo_regressions(report)
+    assert len(cases) == 1
+    js_values = [a["value"] for a in cases[0]["assert"]]
+    assert any("\u3040-\u309F" in v for v in js_values)
