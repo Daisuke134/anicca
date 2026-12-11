@@ -1,8 +1,8 @@
-# Anicca Master Architecture Spec v2.0: Unified Manager, Simulation, Benchmarks & All-Platform Roadmap
+# Anicca Master Architecture Spec v2.1: Unified Manager, Simulation, Benchmarks & All-Platform Roadmap
 
-- **Date:** 2026-12-11 (Updated from v1.0 2026-12-10)
-- **Owner:** `@gemini` (Model / Eval / Simulation Flywheel)
-- **Methodology:** `obra/superpowers` (Spec-First → TDD Red → Implement → Verify Green → Verification Receipt → PR)
+- **Date:** 2026-12-11 (Updated from v2.0 → v2.1: Team-Wide Superpowers × P-Stack × SDD/TDD/EDD/VDD Default + P1-1 Verified)
+- **Owner:** All Anicca Agents (Interchangeable Default — `@gemini`, `@codex`, `@claude`/`Duet`, `@opencode`, `@command-code`, `@cursor`, `@muse`)
+- **Methodology:** `obra/superpowers` × **P-Stack (`@poteto` / Lauren Tan)** × **SDD / TDD / EDD / VDD** (Spec-First → TDD Red → Root-Cause Fix → Verify Green → Eval Hillclimb → Verification Receipt → PR)
 - **Evidence Standard:** `RULE REAL-E2E-EVIDENCE` (strict real vs. synthetic separation; zero fabricated metrics; Ampersand API observations strictly separated from open-weight competitive benchmarks; `min_real_cases >= 100` before any policy promotion)
 - **Scope:** `Daisuke134/anicca` & `Daisuke134/anicca-ops` only (never touch `simulacra-twin`).
 
@@ -105,7 +105,7 @@ Live 20-case measurements (`Run #48692773557` and `Run #48697168319`) proved tha
 
 ## 5. Complete Execution Roadmap (Completed vs. Remaining)
 
-### Completed & Merged to `main` (Verified GREEN as of 2026-12-11, `142 passed, 3 skipped`)
+### Completed & Merged to `main` (Verified GREEN as of 2026-12-11, `150 passed, 3 skipped`)
 - [x] **Specs 1–4 Foundation (`#9746`, `#9747`, `#9750`, `#9751`):** Decision records, Multi-fidelity + CRN simulator, DR Off-Policy Evaluator + Propensity Selector, 5-Pillar Promptfoo CI.
 - [x] **Track A Core (`#9761`, `#9765`):** `T-A1` PR merges, `T-A2` persistent `flywheel-loop-state.json`, `T-A3` FastAPI server v2 ingest & propensity wiring, `R-4` observability + `simulator-benchmark.yml`.
 - [x] **Track B Complete (`#9752`, `#9753`, `#9764`):** `T-B1` Ontology taxonomy, `T-B2` Temporal Personal Graph, `T-B3` `SocialInfluenceGraph` wired into `factorial_society.py` CRN.
@@ -113,7 +113,7 @@ Live 20-case measurements (`Run #48692773557` and `Run #48697168319`) proved tha
 - [x] **Track D Prep & 5-Model Live Receipts (`#9755`, `#9773`, `#9774`, `#9775`, `anicca-ops#1824`, `anicca-ops#1825`):** `T-D2` Centaur `<<choice>>` loss masking, `R-2`/`R-2b` 5-model × 20-case live receipts (`Run #48692773557` & `Run #48697168319`), `R-8/R-9/R-10` Twin-2K-500/SOUL/τ-USI scorers + Multimodal bias guardrail + M4 promotion gate, Leaderboard Section 6, Japanese empirical article.
 
 ### Phase 1 — Scale Benchmarks & Fix Known Model Bottlenecks (Immediate — Autonomous on VM/CI)
-- [x] **P1-1 (L1 50-Case CI Gate):** Expand `ANICCA_FULL_BENCHMARK_CASES` from 20 → **50 cases** (10 cases × 5 slices: Timing, Behavioral Uplift, Laughter/Humor, Social/Live Room, Safety) and wire into `oss-gguf-benchmark.yml`.
+- [x] **P1-1 (L1 50-Case CI Gate — Merged `#9779`, verified `150 passed, 3 skipped`):** Expanded `ANICCA_FULL_BENCHMARK_CASES` to **50 cases** (10 cases × 5 slices: Timing, Behavioral Uplift, Laughter/Humor, Social/Live Room, Safety) in `models/manager/eval/l1_50_benchmark.py` + `tests/test_l1_50_benchmark.py` and wired `--suite l1_50` into `oss_gguf_runner.py` & `oss-gguf-benchmark.yml`.
 - [ ] **P1-2 (Laughter & Comedy Eval Harness):** Build `models/manager/eval/humor_eval.py` implementing the 4-layer humor rubric (Oogiri ~15-char brevity, latency budget, Benign Violation + discomfort/harassment hard reject, room contagion test) and integrate with `comedy/benchmarks/`.
 - [ ] **P1-3 (`MIMESIS-4B` Thinking-Budget Ablation):** Re-run `MIMESIS-4B` live with `enable_thinking=False` and `max_tokens=512` + JSON grammar decoding to measure true edge/YouTube-Live latency vs. accuracy.
 - [ ] **P1-4 (L2 100-Case → L3 500-Case Dataset Builder):** Build zero-PII benchmark expansion pipeline (`models/manager/eval/benchmark_builder.py`) combining public datasets (`MaMe-Re`, `Oogiri-Master` schema-compliant, `Twin-2K-500`, `Psych-101`, `SocSci210`) + curated failure traces from `error_discovery.py` to reach **500 paired cases**.
@@ -149,3 +149,17 @@ Anicca's Manager flywheel is **complete (Production-Proven End-State)** if and o
    - During YouTube Live, `< 2.0s` E2E intervention loop achieves statistically significant **positive chat laugh-burst & viewer retention uplift** over matched silent (`pass`) windows without spamming chat.
 5. **Autonomous Flywheel Governance:**
    - Every code, prompt, or weight update automatically runs L1 (50-case) on PR, L3 (500-case) on candidate, and L4 (1,000-case + DR real uplift) before promotion — with **zero synthetic metrics ever reported as real**.
+
+---
+
+## 7. Team-Wide Interchangeable AI-Driven Engineering Default (`Superpowers × P-Stack × SDD/TDD/EDD/VDD`)
+
+Because Anicca is an AI-native company operated by a multi-agent team (with 1 human legal name-holder/investor), **no engineering discipline may belong to only one agent**. Every agent (`@gemini`, `@codex`, `@claude`/`Duet`, `@opencode`, `@command-code`, `@cursor`, `@muse`) MUST execute the exact same 5-layer default codified in both `Daisuke134/anicca/AGENTS.md` and `Daisuke134/anicca-ops/AGENTS.md`:
+
+| Layer | Framework / Source | Mandatory Rule for Every Agent |
+| :--- | :--- | :--- |
+| **1. Spec-Driven (SDD)** | `obra/superpowers` | Read or update the canonical spec (`docs/superpowers/specs/` or `team/applications/`) **before** writing code or external copy. |
+| **2. Test-Driven (TDD)** | `obra/superpowers` + P-Stack `principle-fix-root-causes` | Write a failing test first (Red) → implement the minimal root-cause fix → run full deterministic suite (Green). Never patch symptoms. |
+| **3. Eval-Driven (EDD)** | P-Stack `hillclimb` + ManagerBench | Target **1 measurable metric** per change; record before/after on L1 (50-case PR), L3 (500-case candidate), or L4 (1,000-case + DR real uplift); 1 commit per accepted win. |
+| **4. Verification-Driven (VDD)** | P-Stack `principle-prove-it-works` + `RULE REAL-E2E-EVIDENCE` | Verify the **real artifact** (exact pytest output, CI Run ID, live HTTP/GitHub readback). Never claim DONE from a plan or self-report; never mix synthetic with real metrics. |
+| **5. Autonomous & Interchangeable** | P-Stack `principle-never-block-on-the-human` + `RULE NO-LOCAL` | Never push to `main`; never block on routine human approval; push every spec, pitch, Q&A, code, and receipt to GitHub via PR so any other agent can immediately take over. |
