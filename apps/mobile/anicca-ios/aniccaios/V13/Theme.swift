@@ -33,7 +33,11 @@ struct ChunkyButtonStyle: ButtonStyle {
         let edge = enabled ? Theme.greenEdge : Color(red: 0.78, green: 0.78, blue: 0.78)
         configuration.label
             .foregroundStyle(enabled ? Color.white : Theme.grey)
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .minimumScaleFactor(0.82)
             .padding(.vertical, 14)
+            .padding(.horizontal, 20)
             .frame(maxWidth: .infinity)
             .background(fill)
             .clipShape(RoundedRectangle(cornerRadius: 18))
