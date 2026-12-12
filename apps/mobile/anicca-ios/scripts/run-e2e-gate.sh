@@ -119,10 +119,13 @@ PY
 # 75 min by default and can be set with E2E_BUILD_CAP_SECONDS.
 BUILD_CAP=${E2E_BUILD_CAP_SECONDS:-4500}
 echo "== xcodebuild (cap ${BUILD_CAP}s) started $(date -u +%Y-%m-%dT%H:%M:%SZ) =="
+VERSION_ARGS=()
+[[ -n "${E2E_BUILD_NUMBER:-}" ]] && VERSION_ARGS+=("CURRENT_PROJECT_VERSION=$E2E_BUILD_NUMBER")
+[[ -n "${E2E_MARKETING_VERSION:-}" ]] && VERSION_ARGS+=("MARKETING_VERSION=$E2E_MARKETING_VERSION")
 run_capped "$BUILD_CAP" xcodebuild build -project aniccaios.xcodeproj -scheme aniccaios \
   -destination "platform=iOS Simulator,id=$UDID" \
   -derivedDataPath "$EVIDENCE/DerivedData" \
-  CODE_SIGNING_ALLOWED=NO > "$EVIDENCE/logs/build.log" 2>&1
+  CODE_SIGNING_ALLOWED=NO ${VERSION_ARGS[@]+"${VERSION_ARGS[@]}"} > "$EVIDENCE/logs/build.log" 2>&1
 BUILD_RC=$?
 echo "== xcodebuild finished rc=$BUILD_RC $(date -u +%Y-%m-%dT%H:%M:%SZ) =="
 if [[ $BUILD_RC != 0 ]]; then

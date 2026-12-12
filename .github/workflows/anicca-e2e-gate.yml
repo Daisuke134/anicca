@@ -68,6 +68,9 @@ jobs:
           bash ci_scripts/ci_post_clone.sh
           cp Configs/Production.xcconfig Configs/Staging.xcconfig
       - name: Build, run the gate suite, write gate-result.json
+        env:
+          E2E_MARKETING_VERSION: ${{ inputs.version }}
+          E2E_BUILD_NUMBER: ${{ inputs.build }}
         run: bash scripts/run-e2e-gate.sh "$RUNNER_TEMP/e2e-gate-evidence"
       - name: Verify the run certified the requested build
         run: |
