@@ -86,3 +86,57 @@ def test_arena_reports_which_policy_produced_the_uplift() -> None:
     never = YouTubeLiveArena().run_paired_ab(windows, policy=lambda w: False, policy_name="never_send")
     assert never["policy"] == "never_send"
     assert never["paired_gain_over_pass"] == 0.0
+
+
+def test_budget_is_exclusive_in_runner_and_arena() -> None:
+    r = _runner()
+    receipt = r.decide_with_model(
+        window_id="w", now_sec=105.0, clock=FakeClock(2000.0),
+        generate=lambda _: '{"action":"send","message":"Hi!"}',
+    )
+    assert receipt.decision == "pass" and not receipt.latency_ok
+    window = LiveChatWindow("w", 30.0, 0.8, 0.5, "Hi!", 2000.0, True)
+    assert not r.arena.evaluate_window(window, send=True).latency_ok
+    assert r.arena.run_paired_ab([window])["paired_gain_over_pass"] == 0
+
+
+def test_only_valid_model_json_counts_as_a_decision() -> None:
+    r = _runner()
+    for raw in ("", "{}", '{"action":"send","message":123}', '{"action":"pass","message":"hi"}'):
+        receipt = r.decide_with_model(
+            window_id="w", now_sec=105.0, generate=lambda _, raw=raw: raw,
+        )
+        assert receipt.decision == "pass"
+        assert receipt.guardrail_reason == "invalid_model_output"
+
+
+def test_latency_probe_measures_through_chunking_and_keeps_fixture_label() -> None:
+    from models.manager.simulation.youtube_live_benchmark import measure_windows
+
+    result = measure_windows(
+        lambda _: '{"action":"send","message":"private line"}', clock=FakeClock(2000.0),
+    )
+    assert result["is_synthetic"] is True
+    assert result["errors"] == 0
+    assert result["within_budget"] == 0
+    assert "private line" not in str(result)
+    for row in result["windows"]:
+        assert row["decision"] == "send"
+        assert row["chunk_count"] > 0
+        assert row["model_ms"] < row["decision_ms"] == 2000.0
+
+
+def test_latency_probe_does_not_count_fast_failures_as_pass_decisions() -> None:
+    from models.manager.simulation.youtube_live_benchmark import measure_windows
+
+    def broken(_):
+        raise RuntimeError("model unavailable")
+
+    for generate in (broken, lambda _: "invalid"):
+        result = measure_windows(generate)
+        assert result["errors"] == len(result["windows"]) > 0
+        assert result["within_budget"] == 0
+    valid = measure_windows(lambda _: '{"action":"pass","message":""}')
+    assert valid["errors"] == 0
+    assert valid["within_budget"] == len(valid["windows"]) > 0
+    assert all(row["chunk_count"] == 0 for row in valid["windows"])
