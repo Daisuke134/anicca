@@ -1280,3 +1280,8 @@ apps/mobile/anicca-ios/aniccaios/Config.swift:generic-api-key:65
 # PostHog public project key (phc_ prefix, client-side ingestion key, write-only; https://posthog.com/docs/privacy).
 # Historical commit only, no longer in the tree. Exact fingerprint; decision trail: anicca-ops #1516.
 33df36adca4126c55114f658695132b60aa81bbf:apps/mobile/anicca-ios/aniccaios/Config.swift:generic-api-key:65
+
+# Reviewed false positive from #9849: the local App Group UserDefaults key
+# is used to store JSON notification novelty history, not authenticate a service.
+# Full-history finding only; no exception for later commits.
+d93b8427e22cfd2c1f4db68d79769bc1c863a0d7:apps/mobile/anicca-ios/aniccaios/Notifications/NotificationNovelty.swift:generic-api-key:162

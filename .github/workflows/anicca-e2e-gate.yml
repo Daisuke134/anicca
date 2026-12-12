@@ -36,19 +36,25 @@ concurrency:
 jobs:
   e2e-gate:
     name: Maestro gate suite
-    runs-on: macos-15-intel
+    runs-on: macos-15
     # Outer backstop (the runner also caps each long command itself:
     # build 45m, flows 15m each with one driver-timeout retry, plus a
     # simulator reboot between flows — worst case ~245m of capped
     # work, so the backstop sits above that).
     timeout-minutes: 300
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
     defaults:
       run:
         working-directory: apps/mobile/anicca-ios
     steps:
       - uses: actions/checkout@v4
+      - name: Select Xcode 26.x (ARM image layout differs from macos-15-intel)
+        run: |
+          XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$XCODE_APP" ]; then XCODE_APP=$(ls -d /Applications/Xcode*.app | sort -V | tail -1); fi
+          echo "Selecting $XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP"
+          echo "DEVELOPER_DIR=$XCODE_APP/Contents/Developer" >> "$GITHUB_ENV"
+          xcodebuild -version
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
