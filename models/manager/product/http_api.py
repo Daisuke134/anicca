@@ -333,6 +333,12 @@ def app_from_env():
                                               'https://openrouter.ai/api/alpha/decisions'),
                                os.environ.get('MANAGER_JEV_MODEL', 'typesafe/jev-1.13'),
                                api_key=jev_key)
+    # Twin-simulated selection: score each candidate on the user's twin before
+    # sending; Jev (if any) is the fallback. MANAGER_TWINSIM_ENABLED=0 disables.
+    if generator is not None and key and os.environ.get('MANAGER_TWINSIM_ENABLED', '1') != '0':
+        from .interventions import TwinSimSelector
+        selector = TwinSimSelector(base_url, os.environ.get('MANAGER_CHAT_MODEL', model),
+                                   api_key=key, inner=selector)
     # One-to-one chat replies (/manager/chat) reuse the same LLM endpoint and
     # key. MANAGER_CHAT_MODEL overrides the model; defaults to the generator's.
     companion = None
