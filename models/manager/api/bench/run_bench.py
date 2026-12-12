@@ -39,6 +39,8 @@ import sys
 import urllib.request
 from datetime import date
 
+from cost_telemetry import TaskCost
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 CASES_PATH = os.path.join(REPO_ROOT, "models", "manager", "v0", "data", "cases_test.jsonl")
@@ -60,7 +62,7 @@ CONTROL_TEXT = "send no e-mail."
 import httpx
 
 
-def http_json(url, payload, headers=None):
+def http_json(url, payload, headers=None, on_attempt=None):
     # Local Manager API: direct, no proxy (the VM proxy env breaks httpx's
     # URL parser and is not needed for 127.0.0.1).
     if url.startswith("http://127.0.0.1"):
@@ -86,13 +88,19 @@ def http_json(url, payload, headers=None):
                  *headers_args, "-d", json.dumps(payload)],
                 capture_output=True, text=True, timeout=150,
             )
-            return json.loads(p.stdout)
+            response = json.loads(p.stdout)
         except Exception as e:
+            if on_attempt is not None:
+                on_attempt()
             last = e
+        else:
+            if on_attempt is not None:
+                on_attempt(response)
+            return response
     raise last
 
 
-def or_chat(model, prompt, max_tokens=200):
+def or_chat(model, prompt, max_tokens=200, *, task):
     out = http_json(
         OR_URL,
         {
@@ -102,6 +110,7 @@ def or_chat(model, prompt, max_tokens=200):
             "temperature": 0.7,
         },
         {"Authorization": f"Bearer {OR_KEY}"},
+        on_attempt=lambda response=None: task.record(model, response),
     )
     return out["choices"][0]["message"]["content"]
 
@@ -144,13 +153,19 @@ def run_intervention(cases):
             "within two weeks. Reply with only a number between 0 and 1."
         )
         for name, model in COMPETITORS.items():
-            txt = or_chat(model, prompt, max_tokens=300) or ""
-            m = re.search(r"[01](?:\.\d+)?|\.\d+", txt)
-            if not m:  # one retry, then mark missing instead of inventing a value
-                txt = or_chat(model, prompt, max_tokens=300) or ""
+            task = TaskCost("managerbench", "hillstrom-direct-v1")
+            parsed = False
+            try:
+                txt = or_chat(model, prompt, max_tokens=300, task=task) or ""
                 m = re.search(r"[01](?:\.\d+)?|\.\d+", txt)
-            preds[name].append(float(m.group(0)) if m else None)
-            raws.setdefault(name, []).append(txt[:200])
+                if not m:
+                    txt = or_chat(model, prompt, max_tokens=300, task=task) or ""
+                    m = re.search(r"[01](?:\.\d+)?|\.\d+", txt)
+                preds[name].append(float(m.group(0)) if m else None)
+                raws.setdefault(name, []).append(txt[:200])
+                parsed = m is not None
+            finally:
+                task.finish(parsed)
     results = {}
     for name, ps in preds.items():
         scored = [(p, r) for p, r in zip(ps, cases) if p is not None]
@@ -183,7 +198,13 @@ def run_comedy():
                 out = manager("/v1/generate", {"prompt": prompt, "backend": "manager-v1"})
                 answers[topic][name] = out["text"].strip()
             else:
-                answers[topic][name] = (or_chat(systems[name], prompt, max_tokens=80) or "").strip()
+                task = TaskCost("comedy", "oogiri-generation-v1")
+                completed = False
+                try:
+                    answers[topic][name] = (or_chat(systems[name], prompt, max_tokens=80, task=task) or "").strip()
+                    completed = bool(answers[topic][name])
+                finally:
+                    task.finish(completed)
     # rubric judge, blind labels per topic
     scores = {name: [] for name in systems}
     for topic, per in answers.items():
@@ -195,12 +216,18 @@ def run_comedy():
             f"お題: {topic}\n{labelled}\n"
             'JSONのみで答えてください。形式: {"A": {"意外性":0,"具体性":0,"お題との接続":0,"短さとキレ":0}, ...}'
         )
-        raw = or_chat(JUDGE, judge_prompt, max_tokens=400)
-        m = re.search(r"\{.*\}", raw, re.S)
-        parsed = json.loads(m.group(0))
-        for i, n in enumerate(names):
-            cell = parsed[chr(65 + i)]
-            scores[n].append(sum(cell.values()) / 4.0)
+        task = TaskCost("comedy", "oogiri-blind-eval-v1", "oogiri-four-axis-v1")
+        completed = False
+        try:
+            raw = or_chat(JUDGE, judge_prompt, max_tokens=400, task=task)
+            m = re.search(r"\{.*\}", raw, re.S)
+            parsed = json.loads(m.group(0))
+            for i, n in enumerate(names):
+                cell = parsed[chr(65 + i)]
+                scores[n].append(sum(cell.values()) / 4.0)
+            completed = True
+        finally:
+            task.finish(completed)
     summary = {n: {"mean_rubric_0_10": round(sum(v) / len(v), 2), "per_topic": [round(x, 2) for x in v]}
                for n, v in scores.items()}
     summary["manager-prior"] = "N/A — the prior is a constant scorer, not a text generator"
