@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 from uuid import uuid4
 
-SURFACES = {'managerbench', 'comedy', 'agent-loop'}
+SURFACES = {'managerbench', 'comedy', 'agent-loop', 'society'}
 
 
 def _decimal(value):
