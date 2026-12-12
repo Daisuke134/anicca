@@ -17,3 +17,14 @@ test("sends localized message with zero Japanese leakage for non-JA locales", ()
   assert.equal(ja.tool, "send_message");
   assert.equal(ja.locale, "ja");
 });
+
+test("messages describe tab activity without inferring scrolling or mental state", () => {
+  for (const locale of ["en", "ja", "es", "fr"]) {
+    const dwell = decideAsideAction({ dwellSeconds: 900, locale });
+    assert.equal(dwell.trigger, "long_dwell");
+    assert.match(dwell.content, /15/);
+    const switches = decideAsideAction({ tabSwitchesPerMin: 12, locale });
+    assert.equal(switches.trigger, "frequent_switches");
+    assert.match(switches.content, /switch|切り替|cambiad|changé/i);
+  }
+});

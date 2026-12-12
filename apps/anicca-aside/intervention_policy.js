@@ -4,22 +4,24 @@
  */
 const JAPANESE_KANA_RE = /[\u3040-\u309F\u30A0-\u30FF]/;
 
+export const SWITCH_THRESHOLD = 12;
+
 const MESSAGES = {
   en: {
-    doomscroll: "You have been scrolling for a while. Close this tab and take one slow breath?",
-    overwhelm: "Too many open threads. Pick just one tiny next step and ignore the rest for 10 minutes.",
+    long_dwell: "This tab has been active for at least 15 minutes. Take a breath?",
+    frequent_switches: "You’ve switched tabs often in the last minute. Want to pick one small task?",
   },
   ja: {
-    doomscroll: "少しスクロールが続いています。タブを閉じて1回だけ深呼吸しませんか？",
-    overwhelm: "情報が増えすぎています。10分だけ「いまやる1つ」に絞ってみましょう。",
+    long_dwell: "このタブを開いたまま15分以上経ちました。一息つきませんか？",
+    frequent_switches: "この1分間に何度もタブを切り替えました。やることを1つに絞ってみませんか？",
   },
   es: {
-    doomscroll: "Llevas un rato desplazándote. ¿Cerramos esta pestaña y respiramos profundo?",
-    overwhelm: "Demasiadas pestañas abiertas. Elige solo un paso pequeño para los próximos 10 minutos.",
+    long_dwell: "Esta pestaña lleva al menos 15 minutos activa. ¿Hacemos una pausa?",
+    frequent_switches: "Has cambiado de pestaña muchas veces en el último minuto. ¿Elegimos una sola tarea?",
   },
   fr: {
-    doomscroll: "Tu fais défiler depuis un moment. On ferme cet onglet pour une respiration lente ?",
-    overwhelm: "Trop de choses ouvertes. Choisis une seule petite action pour les 10 prochaines minutes.",
+    long_dwell: "Cet onglet est actif depuis au moins 15 minutes. Une petite pause ?",
+    frequent_switches: "Tu as souvent changé d’onglet ces 60 dernières secondes. On choisit une seule tâche ?",
   },
 };
 
@@ -38,9 +40,9 @@ export function decideAsideAction({ dwellSeconds = 0, tabSwitchesPerMin = 0, foc
   }
   let trigger = null;
   if (dwellSeconds >= 900) {
-    trigger = "doomscroll";
-  } else if (tabSwitchesPerMin >= 12) {
-    trigger = "overwhelm";
+    trigger = "long_dwell";
+  } else if (tabSwitchesPerMin >= SWITCH_THRESHOLD) {
+    trigger = "frequent_switches";
   }
   if (!trigger) {
     return { tool: "pass", reason: "no_friction_detected", locale: lang };
