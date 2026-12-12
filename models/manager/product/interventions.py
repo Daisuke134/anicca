@@ -489,7 +489,7 @@ class ChatCompanion:
         'If the message suggests self-harm or crisis, respond with care and urge '
         'them to contact local professional help or a crisis line.')
 
-    def __init__(self, base_url, model, api_key=None, timeout=30, total_budget=40):
+    def __init__(self, base_url, model, api_key=None, timeout=30, total_budget=30):
         self.base_url = base_url.rstrip('/')
         self.model = model
         self.api_key = api_key
