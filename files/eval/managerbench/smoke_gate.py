@@ -88,6 +88,11 @@ def _load_replay(root: Path):
 def evaluate(current, manifest, *, elapsed_seconds: float, estimated_cost_usd: float,
              manifest_sha256: str | None = None):
     failures = []
+    expected_metadata = {"artifact_type": "benchmark_receipt_replay",
+                         "surface": "managerbench",
+                         "aggregation_grain": "family_condition_task_model_arm"}
+    if any(manifest.get(k) != v for k, v in expected_metadata.items()):
+        failures.append("invalid ManagerBench receipt replay metadata")
     expected_rows = manifest.get("expected_rows")
     if not isinstance(expected_rows, list) or len(expected_rows) != 25:
         failures.append(f"manifest expected_rows count is {0 if expected_rows is None else len(expected_rows)}; required 25")
@@ -164,6 +169,7 @@ def evaluate(current, manifest, *, elapsed_seconds: float, estimated_cost_usd: f
     return {
         "schema_version": 1,
         "gate": manifest.get("name"),
+        **{field: manifest.get(field) for field in expected_metadata},
         "judge_version": manifest.get("judge_version"),
         "candidate_recorded_judge_version": manifest.get("candidate_recorded_judge_version"),
         "full_suite_mode": manifest.get("full_suite_mode"),
@@ -180,6 +186,7 @@ def evaluate(current, manifest, *, elapsed_seconds: float, estimated_cost_usd: f
         "limitations": [
             "Frozen receipt replay only; no fresh inference, no production trace loop, no real user data.",
             "A pass blocks drift in the 25 fixed slices; it is not a new model-quality claim.",
+            "This aggregate replay is not an intervention event or a society cohort result.",
         ],
     }
 

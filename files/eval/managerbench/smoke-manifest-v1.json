@@ -694,5 +694,8 @@
     "files/eval/mamere_mg04/mamere_mg04_compare_v21_results_2026-11-12.json": "0f58bd1835b13ef6a5aa561abe4a500d68f205633f9a90a8f64261db5d9a987c",
     "files/eval/mamere_mg04/mamere_mg04_compare_v22_results_2026-11-12.json": "364e4f30328fcf70d38a21614a31b04e9319a80aa827764294cc8b4996333344",
     "files/eval/managerbench/receipts/befm-actions-42773122099.json": "e630928d79465fae9b8db4b9e5f5cde50187e446ab14c39cbbade796b3712e5b"
-  }
+  },
+  "artifact_type": "benchmark_receipt_replay",
+  "surface": "managerbench",
+  "aggregation_grain": "family_condition_task_model_arm"
 }
