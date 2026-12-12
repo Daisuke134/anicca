@@ -97,13 +97,18 @@ struct InterviewView: View {
 
     private var similarityGauge: some View {
         let pct = similarityPercent
+        let milestone = TwinLevelMilestone.current(for: pct)
         return VStack(spacing: 6) {
-            HStack {
-                Text(L10n.t("ツイン類似度", "Twin similarity"))
+            HStack(spacing: 6) {
+                Image(systemName: milestone.badgeSymbol)
                     .font(.caption.bold())
-                    .foregroundStyle(Theme.grey)
+                    .foregroundStyle(Theme.green)
+                Text(milestone.title)
+                    .font(.caption.bold())
+                    .foregroundStyle(Theme.ink)
+                    .animation(.spring(response: 0.4, dampingFraction: 0.75), value: milestone.level)
                 Spacer()
-                Text("\(pct)%")
+                Text("\(L10n.t("ツイン類似度", "Twin similarity")) \(pct)%")
                     .font(.caption.bold().monospacedDigit())
                     .foregroundStyle(Theme.green)
                     .contentTransition(.numericText())
