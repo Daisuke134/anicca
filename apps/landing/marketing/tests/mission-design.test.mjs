@@ -2,23 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-for(const locale of ['en','ja']) {
- test(`${locale}: mission leads, research precedes separate product destination`,()=>{
-  const html=read(`pages/${locale}.html`),hero=html.match(/<section class="hero">[\s\S]*?<\/section>/)?.[0]||'';
-  assert.match(html,/<body class="manager-mission">/);
+for (const locale of ['en','ja']) {
+ test(`${locale}: app-first home keeps navigation, brand and reduced motion`,()=>{
+  const html=read(`pages/${locale}.html`),hero=html.match(/<section class="hero"[^>]*>[\s\S]*?<\/section>/)?.[0]||'';
   assert.equal((html.match(/<h1\b/g)||[]).length,1);
-  assert.match(hero,/class="btn" href="#app"/);assert.match(hero,/class="mission-story" href="#research"/);
-  assert.doesNotMatch(hero,/apps\.apple\.com|phone|href="\/dais"/i);
-  assert.match(html,/href="\/products\/"/);
-  assert.match(html,new RegExp(`href="/dais${locale==='ja'?'/ja':''}"`));
-  assert.ok(html.indexOf('id="research"')<html.indexOf('class="product-entry"'));
+  assert.match(hero,/class="mascot"/);
+  assert.match(hero,/class="store" href="https:\/\/apps\.apple\.com\//);
+  assert.match(html,/prefers-reduced-motion:reduce/);assert.match(html,/a:focus-visible/);
   assert.match(html,/<meta name="robots" content="index,follow">/);
   assert.match(html,new RegExp(`rel="canonical" href="https://aniccaai.com/${locale}"`));
- });
- test(`${locale}: hero shows an example card, no character illustration`,()=>{
-  const html=read(`pages/${locale}.html`);
-  assert.doesNotMatch(html,/scene-person|id="world"/);
-  assert.match(html,locale==='en'?/Example, not a measured result/:/実測結果ではありません/);
+  assert.match(html,/href="\/blog\/manager"/);
  });
 }
 test('motion is bounded, pausable and honors reduced motion without JavaScript',()=>{
