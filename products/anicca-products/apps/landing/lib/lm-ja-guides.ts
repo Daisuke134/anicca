@@ -129,7 +129,7 @@ export const LM_JA_GUIDES: LmJaGuide[] = [
   },
   {
     slug: 'travel-time-calculator-app',
-    title: '予定の移動時間を計算してくれるアプリ・サービスの選び方',
+    title: '移動時間を計算してくれるアプリの選び方｜Googleカレンダー連携も',
     description:
       '予定ごとに「何時に出ればいいか」を計算してくれるアプリやサービスを探している人向けに、選ぶときのチェックポイントと、Googleカレンダーと連携する方法を紹介します。',
     keywords: ['予定 移動時間 計算 アプリ', '移動時間 計算 アプリ', '出発時刻 計算'],
@@ -237,7 +237,7 @@ export const LM_JA_GUIDES: LmJaGuide[] = [
   },
   {
     slug: 'google-calendar-departure-reminder',
-    title: 'Googleカレンダーで「出発時刻」を通知する方法',
+    title: 'Googleカレンダーで出発時刻を通知する方法｜手動設定と自動化',
     description:
       'Googleカレンダーの通知を、予定の開始ではなく出発のタイミングで受け取る方法を解説します。手動の設定方法と、移動時間に合わせて自動で通知する方法を紹介します。',
     keywords: ['Googleカレンダー 出発時刻 通知', 'Googleカレンダー 通知 設定 時間', '出発 リマインダー'],

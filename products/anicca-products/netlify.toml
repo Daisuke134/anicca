@@ -10,6 +10,12 @@
 [functions]
   node_bundler = "esbuild"
 
+[[redirects]]
+  from = "/blog/elevenlabs-subtitle-translator-for-creators-experiment-93c7dae9cd00"
+  to = "/blog/elevenlabs-subtitle-translator-for-creators"
+  status = 301
+  force = true
+
 # Factory jobs advance in short steps; image generation uses the supported -background suffix.
 [functions.monk-factory-tick]
   schedule = "* * * * *"

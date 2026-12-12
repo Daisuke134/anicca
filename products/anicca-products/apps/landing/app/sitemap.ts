@@ -138,16 +138,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...enAffirmationEntries,
 
     ...lmGuideEntries,
-    ...blogEntries,
     ...businessHubEntries,
     ...["/affirmation-app-faq/","/thankful-faq/","/honne-faq/","/guides/","/guides/best-free-affirmation-app-iphone/","/guides/affirmation-reminder-app/","/guides/simple-gratitude-journal-app/","/guides/gratitude-journal-prompts/","/guides/what-does-this-text-mean-app/","/guides/ai-reply-suggestions-text/","/guides/compare/affirmation-apps/","/guides/compare/gratitude-journal-apps/","/guides/compare/text-message-interpreter-apps/","/es/best-affirmation-apps","/compare/anicca-vs-i-am/","/compare/anicca-vs-thinkup/","/faq","/ai-monk-database","/open/","/open/faq/","/capafy"].map((p)=>({url:`${BASE_URL}${p}`, lastModified: "2026-11-29"})),
   ];
 
   // Deduplicate by URL (defensive).
   const seen = new Set<string>();
-  return all.filter((entry) => {
+  const unique = (entry: MetadataRoute.Sitemap[number]) => {
     if (seen.has(entry.url)) return false;
     seen.add(entry.url);
     return true;
-  });
+  };
+  const primary = all.filter(unique);
+  // Keep the crawl budget under 200 as the guide and product catalogs grow.
+  // Reserve all fixed routes first, then use remaining slots for recent articles.
+  const slots = Math.max(0, 199 - primary.length);
+  const articles = blogEntries.filter(entry => !/-experiment-[a-f0-9]{12}$/.test(entry.url)).filter(unique);
+  return [...primary, ...articles.slice(0, slots)];
 }

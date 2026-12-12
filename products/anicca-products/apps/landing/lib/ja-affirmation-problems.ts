@@ -106,7 +106,7 @@ export const JA_AFFIRMATION_PROBLEMS: JaAffirmationProblem[] = [
   },
   {
     slug: 'self-esteem',
-    title: '自己肯定感をやさしく整えるアファメーション',
+    title: '自己肯定感のアファメーション20選｜無料の心のクセ診断つき',
     shortTitle: '自己肯定感',
     metaDescription:
       '自己肯定感が揺れたときに読める短い日本語アファメーション。アニッチャは、あなたに合う一行を届ける iOS アプリです。',
@@ -555,7 +555,7 @@ export const JA_AFFIRMATION_PROBLEMS: JaAffirmationProblem[] = [
     slug: 'social-anxiety-at-work',
     enSlug: 'affirmations-for-social-anxiety-at-work',
     esSlug: 'afirmaciones-para-la-ansiedad-social-en-el-trabajo',
-    title: '職場での対人不安(会議・雑談・チャット)のためのアファメーション',
+    title: '仕事で不安になるときのアファメーション｜会議・雑談前の2分の整え方',
     shortTitle: '職場での対人不安',
     metaDescription:
       '会議や雑談の前に読める、職場の対人不安のための短いアファメーションと2分の整え方。アニッチャは連続記録なし・ダウンロード無料の iPhone アファメーションアプリです。',

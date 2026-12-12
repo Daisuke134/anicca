@@ -201,6 +201,10 @@ export default function ResearchPostPage({ params }: { params: { slug: string } 
           {post.n_papers_cited > 0 && ` · ${post.n_papers_cited} ${post.n_papers_cited === 1 ? "citation" : "citations"}`}
         </p>
 
+        {!/<h1(?:\s|>)/i.test(html) && (
+          <h1 className="mt-6 font-display text-4xl leading-tight text-ink">{post.title}</h1>
+        )}
+
         <div
           className="mt-6"
           dangerouslySetInnerHTML={{ __html: html }}
