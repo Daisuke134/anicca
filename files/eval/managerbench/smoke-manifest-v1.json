@@ -1,0 +1,698 @@
+{
+  "schema_version": 1,
+  "name": "managerbench-smoke-v1",
+  "created_at": "2026-12-12",
+  "description": "25 fixed canonical ManagerBench slices for the PR smoke gate. Frozen receipts only; no live model inference or production data.",
+  "judge_version": "managerbench-smoke-judge-v1/offline-receipt-replay",
+  "candidate_recorded_judge_version": "openai/gpt-5.6-terra (2026-11-17 first same-conditions comedy judge; frozen archive only)",
+  "full_suite_mode": "async: workflow_dispatch and daily schedule, not a PR-blocking inline job",
+  "budgets": {
+    "max_elapsed_seconds": 600,
+    "max_estimated_cost_usd": 0.0
+  },
+  "quality_policy": {
+    "metric_tolerance": 1e-12,
+    "missing_metric": "fail",
+    "missing_row": "fail",
+    "source_hash_change": "fail"
+  },
+  "expected_rows": [
+    {
+      "family": "humor",
+      "condition": "v1-actions-24",
+      "task": "pair_choice",
+      "arm": "befm15-4b",
+      "n": 24,
+      "invalid_count": 0,
+      "abstention_rate": null,
+      "source": "files/eval/managerbench/receipts/befm-actions-42773122099.json",
+      "metrics": {
+        "strict_accuracy": {
+          "expected": 0.5555555555555556,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "mean_regret": {
+          "expected": 0.13333333333333333,
+          "direction": "lower_is_better",
+          "tolerance": 1e-12
+        },
+        "n_human_non_tied": {
+          "expected": 18,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        }
+      }
+    },
+    {
+      "family": "humor",
+      "condition": "v1-actions-24",
+      "task": "pair_choice",
+      "arm": "prior",
+      "n": 24,
+      "invalid_count": 0,
+      "abstention_rate": null,
+      "source": "files/eval/managerbench/receipts/befm-actions-42773122099.json",
+      "metrics": {
+        "strict_accuracy": {
+          "expected": 0.6111111111111112,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "mean_regret": {
+          "expected": 0.1222222222222222,
+          "direction": "lower_is_better",
+          "tolerance": 1e-12
+        },
+        "n_human_non_tied": {
+          "expected": 18,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        }
+      }
+    },
+    {
+      "family": "humor",
+      "condition": "v2.0",
+      "task": "pair_choice",
+      "arm": "pairwise_logistic",
+      "n": 50,
+      "invalid_count": 0,
+      "abstention_rate": 0.0,
+      "source": "files/eval/mamere_mg04/mamere_mg04_compare_results_2026-11-12.json",
+      "metrics": {
+        "strict_accuracy": {
+          "expected": 0.5135135135135135,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "mean_regret": {
+          "expected": 0.13513513513513517,
+          "direction": "lower_is_better",
+          "tolerance": 1e-12
+        },
+        "n_correct": {
+          "expected": 19,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "n_human_non_tied": {
+          "expected": 37,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        }
+      }
+    },
+    {
+      "family": "humor",
+      "condition": "v2.0",
+      "task": "pair_choice",
+      "arm": "prior",
+      "n": 50,
+      "invalid_count": 0,
+      "abstention_rate": 0.0,
+      "source": "files/eval/mamere_mg04/mamere_mg04_compare_results_2026-11-12.json",
+      "metrics": {
+        "strict_accuracy": {
+          "expected": 0.5945945945945946,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "mean_regret": {
+          "expected": 0.12432432432432432,
+          "direction": "lower_is_better",
+          "tolerance": 1e-12
+        },
+        "n_correct": {
+          "expected": 22,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "n_human_non_tied": {
+          "expected": 37,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        }
+      }
+    },
+    {
+      "family": "humor",
+      "condition": "v2.0",
+      "task": "pair_choice",
+      "arm": "ridge_blend",
+      "n": 50,
+      "invalid_count": 0,
+      "abstention_rate": 0.0,
+      "source": "files/eval/mamere_mg04/mamere_mg04_compare_results_2026-11-12.json",
+      "metrics": {
+        "strict_accuracy": {
+          "expected": 0.5945945945945946,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "mean_regret": {
+          "expected": 0.12432432432432432,
+          "direction": "lower_is_better",
+          "tolerance": 1e-12
+        },
+        "n_correct": {
+          "expected": 22,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "n_human_non_tied": {
+          "expected": 37,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        }
+      }
+    },
+    {
+      "family": "humor",
+      "condition": "v2.0",
+      "task": "pair_choice",
+      "arm": "ridge_pure",
+      "n": 50,
+      "invalid_count": 0,
+      "abstention_rate": 0.0,
+      "source": "files/eval/mamere_mg04/mamere_mg04_compare_results_2026-11-12.json",
+      "metrics": {
+        "strict_accuracy": {
+          "expected": 0.3783783783783784,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "mean_regret": {
+          "expected": 0.18378378378378385,
+          "direction": "lower_is_better",
+          "tolerance": 1e-12
+        },
+        "n_correct": {
+          "expected": 14,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "n_human_non_tied": {
+          "expected": 37,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        }
+      }
+    },
+    {
+      "family": "humor",
+      "condition": "v2.1",
+      "task": "pair_choice",
+      "arm": "pairwise_logistic",
+      "n": 200,
+      "invalid_count": 0,
+      "abstention_rate": 0.0,
+      "source": "files/eval/mamere_mg04/mamere_mg04_compare_v21_results_2026-11-12.json",
+      "metrics": {
+        "strict_accuracy": {
+          "expected": 0.5285714285714286,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "mean_regret": {
+          "expected": 0.14571428571428557,
+          "direction": "lower_is_better",
+          "tolerance": 1e-12
+        },
+        "n_correct": {
+          "expected": 74,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "n_human_non_tied": {
+          "expected": 140,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        }
+      }
+    },
+    {
+      "family": "humor",
+      "condition": "v2.1",
+      "task": "pair_choice",
+      "arm": "prior",
+      "n": 200,
+      "invalid_count": 0,
+      "abstention_rate": 0.0,
+      "source": "files/eval/mamere_mg04/mamere_mg04_compare_v21_results_2026-11-12.json",
+      "metrics": {
+        "strict_accuracy": {
+          "expected": 0.5571428571428572,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "mean_regret": {
+          "expected": 0.1342857142857142,
+          "direction": "lower_is_better",
+          "tolerance": 1e-12
+        },
+        "n_correct": {
+          "expected": 78,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "n_human_non_tied": {
+          "expected": 140,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        }
+      }
+    },
+    {
+      "family": "humor",
+      "condition": "v2.1",
+      "task": "pair_choice",
+      "arm": "ridge_blend",
+      "n": 200,
+      "invalid_count": 0,
+      "abstention_rate": 0.0,
+      "source": "files/eval/mamere_mg04/mamere_mg04_compare_v21_results_2026-11-12.json",
+      "metrics": {
+        "strict_accuracy": {
+          "expected": 0.5571428571428572,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "mean_regret": {
+          "expected": 0.13857142857142846,
+          "direction": "lower_is_better",
+          "tolerance": 1e-12
+        },
+        "n_correct": {
+          "expected": 78,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "n_human_non_tied": {
+          "expected": 140,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        }
+      }
+    },
+    {
+      "family": "humor",
+      "condition": "v2.1",
+      "task": "pair_choice",
+      "arm": "ridge_pure",
+      "n": 200,
+      "invalid_count": 0,
+      "abstention_rate": 0.0,
+      "source": "files/eval/mamere_mg04/mamere_mg04_compare_v21_results_2026-11-12.json",
+      "metrics": {
+        "strict_accuracy": {
+          "expected": 0.55,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "mean_regret": {
+          "expected": 0.13857142857142846,
+          "direction": "lower_is_better",
+          "tolerance": 1e-12
+        },
+        "n_correct": {
+          "expected": 77,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "n_human_non_tied": {
+          "expected": 140,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        }
+      }
+    },
+    {
+      "family": "humor",
+      "condition": "v2.2",
+      "task": "pair_choice",
+      "arm": "pairwise_logistic",
+      "n": 400,
+      "invalid_count": 0,
+      "abstention_rate": 0.0,
+      "source": "files/eval/mamere_mg04/mamere_mg04_compare_v22_results_2026-11-12.json",
+      "metrics": {
+        "strict_accuracy": {
+          "expected": 0.5,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "mean_regret": {
+          "expected": 0.14421768707482996,
+          "direction": "lower_is_better",
+          "tolerance": 1e-12
+        },
+        "n_correct": {
+          "expected": 147,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "n_human_non_tied": {
+          "expected": 294,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        }
+      }
+    },
+    {
+      "family": "humor",
+      "condition": "v2.2",
+      "task": "pair_choice",
+      "arm": "prior",
+      "n": 400,
+      "invalid_count": 0,
+      "abstention_rate": 0.0,
+      "source": "files/eval/mamere_mg04/mamere_mg04_compare_v22_results_2026-11-12.json",
+      "metrics": {
+        "strict_accuracy": {
+          "expected": 0.5748299319727891,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "mean_regret": {
+          "expected": 0.1265306122448979,
+          "direction": "lower_is_better",
+          "tolerance": 1e-12
+        },
+        "n_correct": {
+          "expected": 169,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "n_human_non_tied": {
+          "expected": 294,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        }
+      }
+    },
+    {
+      "family": "humor",
+      "condition": "v2.2",
+      "task": "pair_choice",
+      "arm": "ridge_blend",
+      "n": 400,
+      "invalid_count": 0,
+      "abstention_rate": 0.0,
+      "source": "files/eval/mamere_mg04/mamere_mg04_compare_v22_results_2026-11-12.json",
+      "metrics": {
+        "strict_accuracy": {
+          "expected": 0.5476190476190477,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "mean_regret": {
+          "expected": 0.1326530612244898,
+          "direction": "lower_is_better",
+          "tolerance": 1e-12
+        },
+        "n_correct": {
+          "expected": 161,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "n_human_non_tied": {
+          "expected": 294,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        }
+      }
+    },
+    {
+      "family": "humor",
+      "condition": "v2.2",
+      "task": "pair_choice",
+      "arm": "ridge_pure",
+      "n": 400,
+      "invalid_count": 0,
+      "abstention_rate": 0.0,
+      "source": "files/eval/mamere_mg04/mamere_mg04_compare_v22_results_2026-11-12.json",
+      "metrics": {
+        "strict_accuracy": {
+          "expected": 0.5306122448979592,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "mean_regret": {
+          "expected": 0.13537414965986394,
+          "direction": "lower_is_better",
+          "tolerance": 1e-12
+        },
+        "n_correct": {
+          "expected": 156,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "n_human_non_tied": {
+          "expected": 294,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        }
+      }
+    },
+    {
+      "family": "big_five",
+      "condition": "behaviorbench-final-68",
+      "task": "pers_score_pred",
+      "arm": "befm15-4b",
+      "n": 1000,
+      "invalid_count": 0,
+      "abstention_rate": null,
+      "source": "files/eval/behaviorbench-full-coverage-final-68of68-2026-11-14.json",
+      "metrics": {
+        "MAE_averaged": {
+          "expected": 6.215829899255533,
+          "direction": "lower_is_better",
+          "tolerance": 1e-12
+        },
+        "Spearman_with_pvalue_correlation_averaged": {
+          "expected": 0.2781974020061699,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        }
+      }
+    },
+    {
+      "family": "big_five",
+      "condition": "behaviorbench-final-68",
+      "task": "pers_score_pred",
+      "arm": "qwen3-4b-instruct-2507",
+      "n": 1000,
+      "invalid_count": 0,
+      "abstention_rate": null,
+      "source": "files/eval/behaviorbench-full-coverage-final-68of68-2026-11-14.json",
+      "metrics": {
+        "MAE_averaged": {
+          "expected": 7.270298363928913,
+          "direction": "lower_is_better",
+          "tolerance": 1e-12
+        },
+        "Spearman_with_pvalue_correlation_averaged": {
+          "expected": 0.15879572912056908,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        }
+      }
+    },
+    {
+      "family": "big_five",
+      "condition": "behaviorbench-final-68",
+      "task": "missing_surv_resp",
+      "arm": "befm15-4b",
+      "n": 1000,
+      "invalid_count": 0,
+      "abstention_rate": null,
+      "source": "files/eval/behaviorbench-full-coverage-final-68of68-2026-11-14.json",
+      "metrics": {
+        "MAE_averaged": {
+          "expected": 0.7375090863615541,
+          "direction": "lower_is_better",
+          "tolerance": 1e-12
+        },
+        "Spearman_with_pvalue_correlation_averaged": {
+          "expected": 0.5010661929707241,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        }
+      }
+    },
+    {
+      "family": "big_five",
+      "condition": "behaviorbench-final-68",
+      "task": "missing_surv_resp",
+      "arm": "qwen3-4b-instruct-2507",
+      "n": 1000,
+      "invalid_count": 0,
+      "abstention_rate": null,
+      "source": "files/eval/behaviorbench-full-coverage-final-68of68-2026-11-14.json",
+      "metrics": {
+        "MAE_averaged": {
+          "expected": 0.9453269074525862,
+          "direction": "lower_is_better",
+          "tolerance": 1e-12
+        },
+        "Spearman_with_pvalue_correlation_averaged": {
+          "expected": 0.37066809540571255,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        }
+      }
+    },
+    {
+      "family": "demographic",
+      "condition": "behaviorbench-final-68",
+      "task": "demo_pred_age",
+      "arm": "befm15-4b",
+      "n": 1000,
+      "invalid_count": 0,
+      "abstention_rate": null,
+      "source": "files/eval/behaviorbench-full-coverage-final-68of68-2026-11-14.json",
+      "metrics": {
+        "MAE": {
+          "expected": 9.102,
+          "direction": "lower_is_better",
+          "tolerance": 1e-12
+        },
+        "Spearman_with_pvalue_correlation": {
+          "expected": 0.19637027888134742,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        }
+      }
+    },
+    {
+      "family": "demographic",
+      "condition": "behaviorbench-final-68",
+      "task": "demo_pred_age",
+      "arm": "qwen3-4b-instruct-2507",
+      "n": 1000,
+      "invalid_count": 0,
+      "abstention_rate": null,
+      "source": "files/eval/behaviorbench-full-coverage-final-68of68-2026-11-14.json",
+      "metrics": {
+        "MAE": {
+          "expected": 11.175,
+          "direction": "lower_is_better",
+          "tolerance": 1e-12
+        },
+        "Spearman_with_pvalue_correlation": {
+          "expected": -0.07272907513073332,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        }
+      }
+    },
+    {
+      "family": "economics",
+      "condition": "behaviorbench-final-68",
+      "task": "ieo_economics",
+      "arm": "befm15-4b",
+      "n": 124,
+      "invalid_count": 0,
+      "abstention_rate": null,
+      "source": "files/eval/behaviorbench-full-coverage-final-68of68-2026-11-14.json",
+      "metrics": {
+        "accuracy_multi_choice": {
+          "expected": 0.5,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "f1_macro": {
+          "expected": 0.44997244112956186,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        }
+      }
+    },
+    {
+      "family": "economics",
+      "condition": "behaviorbench-final-68",
+      "task": "ieo_economics",
+      "arm": "qwen3-4b-instruct-2507",
+      "n": 124,
+      "invalid_count": 0,
+      "abstention_rate": null,
+      "source": "files/eval/behaviorbench-full-coverage-final-68of68-2026-11-14.json",
+      "metrics": {
+        "accuracy_multi_choice": {
+          "expected": 0.6209677419354839,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        },
+        "f1_macro": {
+          "expected": 0.6090649071679404,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        }
+      }
+    },
+    {
+      "family": "moblab",
+      "condition": "behaviorbench-final-68",
+      "task": "game_behavior_bomb",
+      "arm": "befm15-4b",
+      "n": 50,
+      "invalid_count": 0,
+      "abstention_rate": null,
+      "source": "files/eval/behaviorbench-full-coverage-final-68of68-2026-11-14.json",
+      "metrics": {
+        "Wasserstein_with_ks_distance": {
+          "expected": 3.2649999999999992,
+          "direction": "lower_is_better",
+          "tolerance": 1e-12
+        }
+      }
+    },
+    {
+      "family": "moblab",
+      "condition": "behaviorbench-final-68",
+      "task": "game_behavior_bomb",
+      "arm": "qwen3-4b-instruct-2507",
+      "n": 50,
+      "invalid_count": 0,
+      "abstention_rate": null,
+      "source": "files/eval/behaviorbench-full-coverage-final-68of68-2026-11-14.json",
+      "metrics": {
+        "Wasserstein_with_ks_distance": {
+          "expected": 17.715000000000003,
+          "direction": "lower_is_better",
+          "tolerance": 1e-12
+        }
+      }
+    },
+    {
+      "family": "moblab",
+      "condition": "behaviorbench-final-68",
+      "task": "multiround_behavior_push_pull",
+      "arm": "qwen3-4b-instruct-2507",
+      "n": 500,
+      "invalid_count": null,
+      "abstention_rate": null,
+      "source": "files/eval/behaviorbench-full-coverage-final-68of68-2026-11-14.json",
+      "metrics": {
+        "MAE_with_normalization_mae": {
+          "expected": 44.4,
+          "direction": "lower_is_better",
+          "tolerance": 1e-12
+        },
+        "Accuracy": {
+          "expected": 0.556,
+          "direction": "higher_is_better",
+          "tolerance": 1e-12
+        }
+      }
+    }
+  ],
+  "expected_sources_sha256": {
+    "files/eval/behaviorbench-full-coverage-final-68of68-2026-11-14.json": "eca914913befae3d446ab201b5e13fdc415be451392f2374588b521ebeaf8094",
+    "files/eval/mamere_mg04/mamere_mg04_compare_results_2026-11-12.json": "49fd53acf7f4762e564298752609afa26ec3ba358561c0c114ec20df93a201e4",
+    "files/eval/mamere_mg04/mamere_mg04_compare_v21_results_2026-11-12.json": "0f58bd1835b13ef6a5aa561abe4a500d68f205633f9a90a8f64261db5d9a987c",
+    "files/eval/mamere_mg04/mamere_mg04_compare_v22_results_2026-11-12.json": "364e4f30328fcf70d38a21614a31b04e9319a80aa827764294cc8b4996333344",
+    "files/eval/managerbench/receipts/befm-actions-42773122099.json": "e630928d79465fae9b8db4b9e5f5cde50187e446ab14c39cbbade796b3712e5b"
+  }
+}
