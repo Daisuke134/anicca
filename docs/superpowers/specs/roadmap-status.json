@@ -163,9 +163,10 @@
       "wave": 3,
       "passes": false,
       "evidence": [
-        "anicca PR (this): models/manager/posttrain/training_sources.py data-rights lanes (osim-8b-mid MIT, Psych-101 Apache-2.0 read from publisher pages 2026-12-12; SocSci210, OdysSim corpus, MaMe-Re unknown -> research lane only) + osim_posttrain_plan.py QLoRA plan, <<choice>> prompt/completion pairs, DR-weighted CORO targets, preflight; 15 unit tests pass"
+        "anicca PR (this): models/manager/posttrain/training_sources.py data-rights lanes (osim-8b-mid MIT, Psych-101 Apache-2.0 read from publisher pages 2026-12-12; SocSci210, OdysSim corpus, MaMe-Re unknown -> research lane only) + osim_posttrain_plan.py QLoRA plan, <<choice>> prompt/completion pairs, DR-weighted CORO targets, preflight; 15 unit tests pass",
+        "anicca-ops#1882 (merged 41e9aa6): Colab stage-1 job osim_stage1_job.py, QLoRA on Psych-101 choices with a base vs adapter held-out choice NLL receipt; run queued to @command-code T1212-1230-R12-OSIM-STAGE1-COLAB."
       ],
-      "gap": "Pre-GPU work done. preflight('commercial') blocks on exactly two items: no GPU allocated, and 0 of 100 consented real cases for Stage 2 (R-10). Unknown-license sources need publisher licenses before commercial use.",
+      "gap": "Stage-1 job is merged and queued on the box that holds the Colab OAuth (T4, no paid compute). Waiting for its receipt.json and private adapter. Stage 2 still needs 100 consented real records (R-10 = 0 today).",
       "needs": [
         "gpu"
       ]
