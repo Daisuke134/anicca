@@ -92,10 +92,20 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         // T1207-0945: notification_received with the notification_sent key set
         // (notification_id, category, slot …), to PostHog and Mixpanel.
-        NotificationEngagementTracker.captureReceived(notification, distinctId: postHogDistinctId)
+        // T1212-0945: state the app build and the stable template_id, and record
+        // the template in this person's 7-day novelty window.
+        NotificationEngagementTracker.captureReceived(
+            notification,
+            distinctId: postHogDistinctId,
+            appVersion: AppConfig.appVersion,
+            appBuild: AppConfig.appBuild
+        )
         // Phase 1 decision-point record: foreground receipt = delivered.
         Task { @MainActor in
             recordDeliveredNotification(notification)
+            NotificationScheduler.shared.recordDeliveredTemplate(
+                NotificationScheduler.shared.templateId(for: notification.request.content)
+            )
         }
         if #available(iOS 14.0, *) {
             completionHandler([.banner, .list, .sound])
@@ -114,6 +124,9 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
 
         Task { @MainActor in
             recordDeliveredNotification(response.notification)
+            NotificationScheduler.shared.recordDeliveredTemplate(
+                NotificationScheduler.shared.templateId(for: content)
+            )
             // V13 の朝夜リマインダー: 研究データへの同意があれば、判断+配信+開いた/閉じたを記録する (anicca#9758)。
             if response.notification.request.identifier.hasPrefix(ReminderPlanner.idPrefix) {
                 DecisionRecorder.shared.pushReminder(caseId: response.notification.request.identifier,
@@ -132,7 +145,9 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
                 NotificationEngagementTracker.captureOpened(
                     response,
                     dismissAllActionIdentifier: NotificationScheduler.Action.dismissAll.rawValue,
-                    distinctId: postHogDistinctId
+                    distinctId: postHogDistinctId,
+                    appVersion: AppConfig.appVersion,
+                    appBuild: AppConfig.appBuild
                 )
                 QuoteNavigationCoordinator.shared.request(quoteID: quoteID, alertBody: alertBody, deliveryId: deliveryId)
             }
