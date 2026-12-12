@@ -226,6 +226,11 @@ export default function PdfInsightLanding() {
             </a>
           </p>
           <p>
+            <a href="/about" className="underline hover:text-[hsl(var(--text-primary))]">
+              About Anicca
+            </a>
+          </p>
+          <p>
             Last updated <time dateTime="2026-11-29">November 29, 2026</time>.
           </p>
           <p>© 2026 Anicca. All rights reserved.</p>

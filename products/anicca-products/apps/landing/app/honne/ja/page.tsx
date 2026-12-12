@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import JsonLd from '@/components/JsonLd';
 import { SplitHero, Section, Reveal, CTA } from '@/components/site/taste';
 
 export const metadata = {
@@ -12,6 +13,7 @@ export const metadata = {
       en: 'https://aniccaai.com/honne',
       ja: 'https://aniccaai.com/honne/ja',
     },
+    types: { 'application/rss+xml': 'https://aniccaai.com/feed.xml' },
   },
 };
 
@@ -26,6 +28,66 @@ const FEATURES = [
   '無料：1日3回まで · プレミアム：無制限分析 + 全履歴 + 優先高速分析 + 詳細な心理分析',
 ];
 
+const APP_STORE_DOWNLOAD = 'https://apps.apple.com/app/id6759667221';
+
+const honneSoftwareLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: '本音翻訳',
+  alternateName: 'Honne',
+  operatingSystem: 'iOS',
+  applicationCategory: 'UtilitiesApplication',
+  url: 'https://aniccaai.com/honne/ja',
+  description:
+    'LINEや会話文を貼るだけで、隠れた感情をAIが分析し、関係を壊さない返答を提案。無料は1日3回まで。',
+  offers: { '@type': 'Offer', description: 'ダウンロード無料。アプリ内課金あり。' },
+  downloadUrl: APP_STORE_DOWNLOAD,
+  sameAs: [APP_STORE_DOWNLOAD],
+  publisher: { '@type': 'Organization', name: 'Anicca', url: 'https://aniccaai.com' },
+};
+
+const FAQS = [
+  {
+    title: '本音翻訳は何をするアプリですか？',
+    body: 'LINEや会話文を貼るだけで、隠れた感情をAIが分析し、関係を壊さない返答を提案します。怒り・不安・寂しさ・期待など、言葉の裏にある感情を読み解きます。',
+  },
+  {
+    title: 'どんな関係の相手に使えますか？',
+    body: '対応する関係性は、恋人・カップル、友人、家族、同僚・上司です。',
+  },
+  {
+    title: '相手の本当の気持ちが分かりますか？',
+    body: 'AIの分析は、相手の気持ちについての可能性の一つです。相手の意図を断定するものではありません。大切な意味は、本人に確認してください。',
+  },
+  {
+    title: '無料で使えますか？',
+    body: '無料は1日3回まで使えます。プレミアムでは、無制限分析、全履歴、優先高速分析、詳細な心理分析が使えます。',
+  },
+  {
+    title: '対応するデバイスを教えてください。',
+    body: 'iOS 18以降が必要です。ダウンロードは無料で、アプリ内課金があります。',
+  },
+];
+
+const honneFaqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((item) => ({
+    '@type': 'Question',
+    name: item.title,
+    acceptedAnswer: { '@type': 'Answer', text: item.body },
+  })),
+};
+
+const honneWebPageLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: '本音翻訳 — AIがチャットの本音を読み解く',
+  url: 'https://aniccaai.com/honne/ja',
+  description:
+    'LINEや会話文を貼るだけで、隠れた感情をAIが分析し、関係を壊さない返答を提案。無料は1日3回まで。',
+};
+
 const SCREENSHOTS = [
   { src: '/honne/screenshot-1.jpg', alt: '本音翻訳のオンボーディング画面' },
   { src: '/honne/screenshot-2.jpg', alt: '本音翻訳の分析画面' },
@@ -36,6 +98,9 @@ const SCREENSHOTS = [
 export default function HonneLandingJa() {
   return (
     <main className="min-h-screen bg-[hsl(var(--background))]">
+      <JsonLd data={honneSoftwareLd} />
+      <JsonLd data={honneFaqLd} />
+      <JsonLd data={honneWebPageLd} />
       <SplitHero
         eyebrow="iOS · ユーティリティ · Anicca"
         headline={
@@ -105,6 +170,26 @@ export default function HonneLandingJa() {
 
       <Section>
         <Reveal>
+          <h2 className="mb-8 text-2xl font-semibold text-[hsl(var(--text-primary))]">
+            よくある質問
+          </h2>
+        </Reveal>
+        <div className="space-y-6">
+          {FAQS.map((item) => (
+            <Reveal key={item.title}>
+              <div>
+                <h3 className="mb-2 text-lg font-semibold text-[hsl(var(--text-primary))]">
+                  {item.title}
+                </h3>
+                <p className="text-lg text-[hsl(var(--text-primary))]">{item.body}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </Section>
+
+      <Section>
+        <Reveal>
           <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="max-w-2xl text-lg text-[hsl(var(--text-secondary))]">
               iOS 18 以降が必要です。ダウンロード無料。アプリ内課金あり。
@@ -134,6 +219,10 @@ export default function HonneLandingJa() {
             {' · '}
             <a href="/honne" className="underline hover:text-[hsl(var(--text-primary))]">
               English
+            </a>
+            {' · '}
+            <a href="/about/ja" className="underline hover:text-[hsl(var(--text-primary))]">
+              Aniccaについて
             </a>
           </p>
           <p>© 2026 Anicca. All rights reserved.</p>

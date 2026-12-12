@@ -35,6 +35,8 @@ async function liveOk(base, registry) {
     for (const p of ["/", "/life-manager", "/lm"]) {
       if ((await fetch(base + p)).status !== 200) return { ok: false, reason: `${p} not 200` };
     }
+    const lmProbe = await fetch(`${base}/lm`, { redirect: "manual" });
+    if ([301, 302, 303, 307, 308].includes(lmProbe.status)) return { ok: true }; // /lm retired 2026-12-07: redirects to the top page
     const html = await (await fetch(`${base}/lm?cb=${Date.now()}`)).text();
     const chunkPath = (html.match(/\/_next\/static\/chunks\/app\/lm\/page-[A-Za-z0-9]+\.js/) || [])[0];
     if (!chunkPath) return { ok: false, reason: "no /lm chunk" };

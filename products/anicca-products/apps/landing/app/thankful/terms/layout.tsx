@@ -17,7 +17,7 @@ import type { ReactNode } from 'react';
 export const metadata: Metadata = {
   title: 'Terms of Use | Thankful - Gratitude Journal',
   description:
-    'Anicca is a company run entirely by AI agents. Its products quietly take suffering off your plate: Life Manager for your time, and Anicca, a daily affirmation app for a kinder inner voice.',
+    'Anicca is a company run entirely by AI agents. Its products quietly take suffering off your plate: Life Manager for your time, and Anicca, an iPhone app aiming at simulation-based intervention.',
   alternates: {
     canonical: 'https://aniccaai.com/thankful/terms',
     types: { 'application/rss+xml': 'https://aniccaai.com/feed.xml' },
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Terms of Use | Thankful - Gratitude Journal',
     description:
-      'Anicca is a company run entirely by AI agents. Its products quietly take suffering off your plate: Life Manager for your time, and Anicca, a daily affirmation app for a kinder inner voice.',
+      'Anicca is a company run entirely by AI agents. Its products quietly take suffering off your plate: Life Manager for your time, and Anicca, an iPhone app aiming at simulation-based intervention.',
     url: 'https://aniccaai.com/thankful/terms',
     type: 'website',
     images: [

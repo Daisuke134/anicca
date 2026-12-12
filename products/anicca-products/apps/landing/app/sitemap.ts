@@ -16,9 +16,12 @@ const BASE_URL = "https://aniccaai.com";
 // Static top-level pages. Paths must exist (no 404s). No trailing-slash
 // duplicates of redirect-only aliases.
 const STATIC_PATHS = [
+  "/products/",
   "/blog",
   "/affirmation-app",
   "/best-affirmation-apps",
+  "/best-affirmation-apps-for-morning-anxiety",
+  "/ja/best-affirmation-apps-for-morning-anxiety",
   "/ja/best-affirmation-apps",
   "/affirmation-app/ja",
   "/affirmation-app/ja/shindan",
@@ -57,7 +60,15 @@ const STATIC_PATHS = [
   "/standby-affirmations-iphone", // PK-SEO3 how-to (root route, canonical for this article)
   "/lock-screen-affirmations-iphone", // PK-SEO4 how-to (root route, canonical for this article)
   "/affirmation-notifications-iphone", // PK-SEO5 how-to (root route, canonical for this article)
+  "/affirmation-wallpaper-iphone", // PK-SEO6 how-to (root route, canonical for this article)
+  "/affirmation-practice-iphone", // PK-SEO7 how-to (root route, canonical for this article)
   "/ai-monk-factory", // canonical has no trailing slash (the slash form 301s; GSC "Redirect error" 10/27–11/1)
+  "/comedy", // AI comedian page (EN)
+  "/comedy/ja", // AI comedian page (JA)
+  "/research/model-comparison", // benchmark article scaffold, results pending
+  "/research/model-comparison/ja",
+  "/about", // founder profile
+  "/about/ja",
   "/data", // Anicca Data Lab storefront (T1128-1310): free S1 sample, Lab Pro, Enterprise/Government
 ];
 
@@ -139,7 +150,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
     ...lmGuideEntries,
     ...businessHubEntries,
-    ...["/affirmation-app-faq/","/thankful-faq/","/honne-faq/","/guides/","/guides/best-free-affirmation-app-iphone/","/guides/affirmation-reminder-app/","/guides/simple-gratitude-journal-app/","/guides/gratitude-journal-prompts/","/guides/what-does-this-text-mean-app/","/guides/ai-reply-suggestions-text/","/guides/compare/affirmation-apps/","/guides/compare/gratitude-journal-apps/","/guides/compare/text-message-interpreter-apps/","/es/best-affirmation-apps","/compare/anicca-vs-i-am/","/compare/anicca-vs-thinkup/","/faq","/ai-monk-database","/open/","/open/faq/","/capafy"].map((p)=>({url:`${BASE_URL}${p}`, lastModified: "2026-11-29"})),
+    ...["/affirmation-app-faq/","/thankful-faq/","/honne-faq/","/guides/","/guides/best-free-affirmation-app-iphone/","/guides/affirmation-reminder-app/","/guides/simple-gratitude-journal-app/","/guides/gratitude-journal-prompts/","/guides/what-does-this-text-mean-app/","/guides/ai-reply-suggestions-text/","/guides/compare/affirmation-apps/","/guides/compare/gratitude-journal-apps/","/guides/compare/text-message-interpreter-apps/","/es/best-affirmation-apps","/compare/anicca-vs-i-am/","/compare/anicca-vs-thinkup/","/compare/anicca-vs-innertune/","/ja/compare/anicca-vs-i-am/","/ja/compare/anicca-vs-thinkup/","/ja/compare/anicca-vs-innertune/","/best-affirmation-apps-for-morning-anxiety/","/faq","/ai-monk-database","/open/","/open/faq/","/capafy"].map((p)=>({url:`${BASE_URL}${p}`, lastModified: "2026-11-29"})),
   ];
 
   // Deduplicate by URL (defensive).

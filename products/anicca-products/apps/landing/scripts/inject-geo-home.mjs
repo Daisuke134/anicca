@@ -251,6 +251,59 @@ export function normalizeJaBrandTitle(html) {
   return out;
 }
 
+
+// VideoObject parity (2026-12-13, hourly GEO audit): the homepage serves
+// four real product demo videos (same-origin MP4s hosted 2026-12-12,
+// anicca-products 4140134a1) with visible captions but no VideoObject
+// schema, so AI engines cannot cite them (audit recommendation). Names
+// and descriptions below are the pages' own visible captions, verbatim
+// per language; a VideoObject is emitted only when both the video src
+// and its caption name are present in the document, so it can never
+// describe a video the page does not show. uploadDate is the real date
+// the MP4s were first hosted same-origin.
+export const VIDEO_OBJECTS = [
+  { src: "/videos/sns-ux-01-onboarding-ja.mp4", poster: "/videos/sns-ux-01-onboarding-ja.jpg",
+    en: { name: "3-Minute Check-In", description: "Learns your sleep, stress triggers, and personal goals." },
+    ja: { name: "3分のチェックイン", description: "睡眠・ストレスの引き金・目標を最初に理解します。" } },
+  { src: "/videos/sns-ux-02-twin-levelup-ja.mp4", poster: "/videos/sns-ux-02-twin-levelup-ja.jpg",
+    en: { name: "Personal Pattern Level-Up", description: "Adapts to how you think and what calms you down." },
+    ja: { name: "あなた専用の学習レベルアップ", description: "何が落ち着くかを学び、Lv.1からLv.4へ成長します。" } },
+  { src: "/videos/sns-ux-03-home-chat-ja.mp4", poster: "/videos/sns-ux-03-home-chat-ja.jpg",
+    en: { name: "Calm Support & Restraint", description: "Tests replies first — and stays quiet when silence helps more." },
+    ja: { name: "話す前にテスト＆あえて黙る判断", description: "余計な通知で追い立てず、本当に役立つときだけ声をかけます。" } },
+  { src: "/videos/sns-ux-04-interview-growth-ja.mp4", poster: "/videos/sns-ux-04-interview-growth-ja.jpg",
+    en: { name: "Personal Interview & Growth", description: "Deepens understanding through quick check-ins over time." },
+    ja: { name: "30日先の予測と成長タブ", description: "毎日の小さな選択が30日後の自分をどう変えるかを見せます。" } },
+];
+
+function ensureVideoObjects(html) {
+  if (!/<\/head>/i.test(html)) return html;
+  if (html.includes('"VideoObject"')) return html;
+  const lang = /<html[^>]+lang="ja"/i.test(html) ? "ja" : "en";
+  const nodes = VIDEO_OBJECTS.map((v) => ({
+    ...v,
+    langSrc: lang === "en" ? v.src.replace(/-ja\.mp4$/, "-en.mp4") : v.src,
+    langPoster: lang === "en" ? v.poster.replace(/-ja\.jpg$/, "-en.jpg") : v.poster,
+  })).filter(
+    (v) =>
+      html.includes(v.langSrc) &&
+      (html.includes(v[lang].name) ||
+        html.includes(v[lang].name.replace(/&/g, "&amp;"))),
+  ).map((v) => ({
+    "@type": "VideoObject",
+    name: v[lang].name,
+    description: v[lang].description,
+    thumbnailUrl: `https://aniccaai.com${v.langPoster}`,
+    contentUrl: `https://aniccaai.com${v.langSrc}`,
+    uploadDate: "2026-12-12",
+    inLanguage: lang,
+  }));
+  if (!nodes.length) return html;
+  const graph = { "@context": "https://schema.org", "@graph": nodes };
+  const script = `<script type="application/ld+json">${JSON.stringify(graph)}</script>`;
+  return html.replace(/<\/head>/i, `${script}</head>`);
+}
+
 export function injectGeoHomeIntoHtml(html) {
   let out = normalizeJaBrandTitle(html);
   if (/<\/head>/i.test(out)) {
@@ -265,6 +318,7 @@ export function injectGeoHomeIntoHtml(html) {
   }
   out = addHomepageFactsToLdJson(out);
   out = ensureEntityGraph(out);
+  out = ensureVideoObjects(out);
   return out;
 }
 

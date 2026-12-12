@@ -1,0 +1,25 @@
+{
+  "note": "Only confirmed live nights go here (user-confirmed 2026-12-07). The page shows entries dated today or later and hides the rest.",
+  "shows": [
+    {
+      "date": "2026-12-18",
+      "time": "開場 18:45 / 開演 19:00 / 終演予定 21:00",
+      "venue": "Lリーグ 12月第4戦 vs タイタンの学校 @ タイタンの学校",
+      "city": "新宿区新宿5-2-3 M・R・CビルB1"
+    },
+    {
+      "date": "2027-01-10",
+      "time": "15:00-17:00",
+      "venue": "初単独ライブ「シミュレーション」(会場は未確認)",
+      "city": ""
+    },
+    {
+      "date": "2027-03-22",
+      "time": "時刻未定",
+      "venue": "卒業ライブ候補【仮予定】(会場未定)",
+      "city": ""
+    }
+  ],
+  "schema": "comedy-shows/v1",
+  "updated_at": "2026-12-07T18:00:00+09:00"
+}

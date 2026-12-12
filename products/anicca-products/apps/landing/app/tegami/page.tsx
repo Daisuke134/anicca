@@ -223,7 +223,7 @@ export default function TegamiPage() {
       </Section>
 
       <footer className="text-center text-xs text-[hsl(var(--text-secondary))] py-8">
-        © Anicca · 教育・啓発目的のみ
+        © Anicca · 教育・啓発目的のみ · <a href="/about" className="underline">About Anicca</a>
       </footer>
     </main>
   );

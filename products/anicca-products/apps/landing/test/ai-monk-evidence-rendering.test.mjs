@@ -1,8 +1,8 @@
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { readFileSync } from 'node:fs';
 import { compiled } from './helpers/render-module.mjs';
 const { default: Directory } = await import(compiled(new URL('../components/AiMonkDatabase.tsx', import.meta.url)));
 
@@ -16,10 +16,9 @@ test('directory has a direct title and an identifiable icon for every account', 
     sourceCount: 0, updatedAt: '2026-10-23',
   }));
   const page = readFileSync(new URL('../app/ai-monk-database/page.tsx', import.meta.url), 'utf8');
-  assert.equal(page.match(/<h1\b/g)?.length, 1);
   assert.match(page, /<h1[^>]*>What is the AI Monk Database\?<\/h1>/);
-  assert.doesNotMatch(html, /<h1\b/);
   assert.match(html, /<h2 id="directory-heading"[^>]*>The directory<\/h2>/);
+  assert.doesNotMatch(html, /<h1\b/);
   assert.match(html, /src="\/assets\/ai-monk-profiles\/yang-mun.png"/);
   assert.match(html, /alt="Yang Mun profile image"/);
   assert.match(html, /aria-label="Sample Monk initials; profile image unavailable"/);

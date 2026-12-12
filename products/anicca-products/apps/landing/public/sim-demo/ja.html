@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>アニッチャ シミュレーションラボ</title>
+<style>
+:root{--bg:#0e1116;--card:#171b22;--line:#262c36;--tx:#e8ebf0;--mu:#8b94a3;--ac:#7cc4a0;--wa:#e0b45a;--bad:#d9776f;--c1:#7cc4a0;--c2:#6fa8dc;--c3:#e0b45a;--c4:#c88fd0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Inter","Hiragino Sans",sans-serif}
+header{padding:22px 28px 6px}h1{font-size:22px;margin:0;font-weight:650}.sub{color:var(--mu);margin-top:4px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:14px 28px}.tab{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:99px;padding:7px 14px;cursor:pointer;font-size:13px}.tab.on{border-color:var(--ac);color:var(--ac)}
+main{display:grid;grid-template-columns:340px 1fr;gap:16px;padding:6px 28px 28px;align-items:start}@media(max-width:1000px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin:0 0 10px;font-weight:600}
+label{display:block;font-size:12px;color:var(--mu);margin:12px 0 4px}
+textarea,input[type=number]{width:100%;background:#0e1116;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}textarea{min-height:64px;resize:vertical}
+button.go{width:100%;margin-top:16px;background:var(--ac);color:#0b1a12;border:0;border-radius:8px;padding:12px;font-weight:650;font-size:15px;cursor:pointer}button:disabled{opacity:.5;cursor:wait}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.ag{border:1px solid var(--line);border-radius:8px;padding:10px;background:#12161c;min-height:100px}.ag b{font-size:13px}.ag .m{color:var(--mu);font-size:11px}
+.chip{display:inline-block;font-size:11px;border-radius:99px;padding:1px 9px;margin-top:6px;border:1px solid var(--line);color:var(--mu)}
+.th{font-size:12px;font-style:italic;margin-top:6px;color:#c4cad4}
+.opt{margin:8px 0}.opt .top{display:flex;justify-content:space-between;font-size:13px}.opt .tr{height:14px;background:#0e1116;border-radius:4px;margin-top:3px;overflow:hidden}.opt .tr i{display:block;height:100%;transition:width .4s}
+.big{font-size:30px;font-weight:650}.row{display:flex;gap:24px;flex-wrap:wrap}.note{font-size:11px;color:var(--mu);margin-top:8px}.tag{color:var(--wa)}
+table{border-collapse:collapse;width:100%;font-size:12px}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{color:var(--mu);font-weight:500}
+.q{border-left:2px solid var(--line);padding-left:10px;margin:8px 0;font-size:13px}.q small{color:var(--mu)}
+.log{font:11px/1.45 ui-monospace,Menlo,monospace;color:#aab2bf;max-height:180px;overflow:auto;white-space:pre-wrap}
+.ag{animation:pop .35s ease-out}@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.chip.think{animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.35}}.hm td.c{text-align:center;font-weight:600}.banner{background:#1d2418;border:1px solid #3a4a2a;border-radius:8px;padding:8px 12px;font-size:12px;color:#c9d6b3;margin:0 28px 4px}
+@media(max-width:600px){header{padding:16px 14px 4px}.tabs{padding:10px 14px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.tab{white-space:nowrap;flex:0 0 auto}main{padding:6px 14px 20px}.banner{margin:0 14px 4px}.roster{grid-template-columns:1fr}table{display:block;overflow-x:auto}.big{font-size:24px}.row{gap:14px}}
+</style></head><body>
+<header><h1>アニッチャ シミュレーションラボ <a href="./" style="font-size:12px;color:var(--ac);text-decoration:none;margin-left:8px">English</a></h1><div class="sub">予算をかける前に、人々の反応をシミュレーション。広告・商品・価格・アプリの体験・キャンペーンを、公開前に試せます。</div></header>
+<div class="banner">ここに出てくる回答者は、すべて<b>AIが演じる架空のペルソナ(シミュレーション)</b>です。結果は方向性の目安で、実在の人々の行動を測ったものではありません。</div>
+<div class="tabs" id="tabs"></div>
+<main>
+<section>
+<div class="card">
+<h2>1 · 対象(1行=1つのターゲット。複数行でグループを比較)</h2><textarea id="aud"></textarea>
+<h2 style="margin-top:16px">2 · 質問</h2><textarea id="q" style="min-height:48px"></textarea>
+<h2 style="margin-top:16px">3 · 試したい案(1行に1案、最大4案)</h2><textarea id="opts" style="min-height:130px"></textarea>
+<label>シミュレーションする人数(2〜12)</label><input id="n" type="number" min="2" max="12" value="10">
+<button class="go" id="go">シミュレーションを実行</button>
+<div class="note">上の内容は自由に書き換えられます。実行のたびに新しいパネルを作ります。</div>
+</div>
+<div class="card"><h2>実行ログ</h2><div class="log" id="log">—</div></div>
+</section>
+<section>
+<div class="card"><h2>結果</h2>
+<div class="row"><div><div class="note">シミュレーションした人数</div><div class="big" id="kn">–</div></div><div><div class="note">平均の関心度(1〜5)</div><div class="big" id="ki">–</div></div><div><div class="note">どれかの案に「はい」と答えた割合</div><div class="big" id="ky">–</div></div></div>
+<div id="bars" style="margin-top:12px"></div>
+<div id="seg"></div><div id="quotes"></div>
+<div class="note" id="caveat">「シミュレーションを実行」を押してください。人数が少ないと結果はぶれます。割合は予測ではなく、方向性として読んでください。</div></div>
+<div class="card"><h2>シミュレーションのパネル</h2><div class="roster" id="roster"><div class="note">まだ実行していません。</div></div></div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id),COL=['var(--c1)','var(--c2)','var(--c3)','var(--c4)'];
+const SC=[
+{k:'ad',t:'広告クリエイティブの事前テスト',a:'東京・大阪在住の20〜39歳。フルタイムで働き、インスタグラムとユーチューブを毎日見て、スキンケアを月1回以上ネットで買う男女。',q:'どの広告の見出しなら、スクロールの手を止めてタップしますか?',o:['7日間で肌の感じが変わる。無料サンプルあり。','皮膚科医がひそかに使うスキンケア。初月1,980円。','もう無駄遣いはやめよう。全額返金の保証つき。','いまの自分に合う1本を、30秒の診断で。']},
+{k:'game',t:'スマホゲームの新イベント',a:'日本在住の16〜34歳。スマホゲームを週3回以上遊び、月に数百円から数千円を課金したことがある人。',q:'どのイベント施策なら、いま遊んでいるゲームに戻りたくなりますか?',o:['人気キャラの新ストーリー、7日間のログインで限定報酬','期間限定のランキング戦、上位に限定称号','友達と協力して挑むボス戦、全員に報酬','人気アニメとのコラボ、限定衣装']},
+{k:'video',t:'動画配信の新タイトルの訴求',a:'日本在住の18〜44歳。動画配信サービスを週に複数回見て、話題の番組をSNSで追っている人。',q:'どの訴求なら、この新番組を見たくなりますか?',o:['第1話を無料で全編公開','人気の出演者の撮りおろし予告を、SNSで先行公開','見た人の感想を集めた「みんなの名場面」動画','放送と同時にコメントで盛り上がる、リアルタイム視聴イベント']},
+{k:'price',t:'料金プラン',a:'日本在住の20〜49歳。すでに月額の動画配信か音楽配信を1つ以上契約している人。',q:'新しい動画配信サービスなら、どのプランを選びますか?',o:['無料、広告つき、新作は見られない','月額580円、広告なし、見放題','月額980円、広告なし、見放題とライブ配信つき','年額9,800円、広告なし、見放題とライブ配信つき']},
+{k:'camp',t:'キャンペーン案(タレント・クリエイター起用)',a:'大学生と入社3年目までの19〜26歳。音楽とショート動画をよく見る日本の若者。',q:'どのキャンペーンなら、参加したりシェアしたくなりますか?',o:['新曲を使った10秒の動画を投稿、上位10本にライブのチケット','毎週のライブ配信で、次の商品をファンの投票で決める','人気クリエイターとのコラボ、数量限定の商品','参加者全員に、その場で当たるデジタルくじ']},
+{k:'multi',t:'複数の施策 × 複数のターゲット',a:'東京の25〜34歳の女性、会社員\n東京の25〜39歳の男性、ガジェットとスキンケアに関心\n大阪の40〜54歳の女性、主婦とパート勤務',q:'この新しい美容液を買いたくなるのは、どのキャンペーンですか?',o:['インスタグラムでの開封動画、2,980円','皮膚科医が推薦するテレビCM、3,980円','7日間の無料サンプルを郵送、そのあと2,980円','コンビニ限定のミニサイズ、1,980円']},
+{k:'custom',t:'自由に入力',a:'ここに、試したい人たちの特徴を書いてください。',q:'試したいことを自由に質問してください。',o:['案A','案B']}];
+let cur=SC[0];
+$('tabs').innerHTML=SC.map((s,i)=>`<button class="tab ${i?'':'on'}" data-i="${i}">${s.t}</button>`).join('')+'<a class="tab" href="nudge-ja.html" style="text-decoration:none">アプリ通知のタイミング(実際の方針)</a>';
+function load(s){cur=s;$('aud').value=s.a;$('q').value=s.q;$('opts').value=s.o.join('\n')}
+load(SC[0]);
+$('tabs').onclick=e=>{const b=e.target.closest('button.tab');if(!b)return;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');load(SC[+b.dataset.i])};
+const log=m=>{const l=$('log');l.textContent=(l.textContent==='—'?'':l.textContent)+new Date().toLocaleTimeString()+'  '+m+'\n';l.scrollTop=l.scrollHeight};
+const hpal=v=>`rgba(124,196,160,${(0.08+v*0.8).toFixed(2)})`;
+const esc=s=>String(s).replace(/[<>&]/g,'');
+async function post(b){const r=await fetch('/.netlify/functions/sim-panel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({lang:'ja'},b))});return r.json()}
+async function runSingle(){
+ const btn=$('go');btn.disabled=true;$('log').textContent='—';
+ const options=$('opts').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,4),audience=$('aud').value.trim(),question=$('q').value.trim(),n=Math.max(2,Math.min(12,+$('n').value||10));
+ if(options.length<2||!audience||!question){log('対象、質問、2案以上を入力してください。');btn.disabled=false;return}
+ log(`対象に合わせて架空の${n}人を作っています…`);$('roster').innerHTML='<div class="note">パネルを作成中…</div>';
+ const pr=await post({mode:'personas',audience,n});
+ if(!pr.ok){log('パネルの作成に失敗: '+pr.error);btn.disabled=false;return}
+ const ps=pr.personas;log(`パネル完成: ${ps.length}人`);
+ $('roster').innerHTML=ps.map((p,i)=>`<div class="ag" id="a${i}"><b>${esc(p.name)}, ${p.age||'?'}</b><div class="m">${esc(p.job)} · ${esc(p.segment)}<br>${esc(p.bio)}</div><span class="chip">考え中…</span><div class="th"></div></div>`).join('');
+ const res=[];
+ await Promise.all(ps.map(async(p,i)=>{
+  const el=$('a'+i),chip=el.querySelector('.chip');
+  try{const r=await post({mode:'respond',persona:p,question,options});
+   if(!r.ok){chip.textContent='回答なし('+r.error+')';log(`${p.name}: ${r.error}`);return}
+   chip.textContent=r.choice?`シミュレーション: ${String.fromCharCode(64+r.choice)}を選ぶ · 関心${r.interest}/5`:`シミュレーション: どれも響かない · 関心${r.interest}/5`;
+   if(r.choice)chip.style.color=COL[r.choice-1];el.querySelector('.th').textContent='“'+r.reason+'”';
+   log(`${p.name}(${p.segment}) → ${r.choice?String.fromCharCode(64+r.choice):'なし'}、関心${r.interest}`);res.push({p,r});
+  }catch(e){chip.textContent='エラー';log(p.name+': '+e)}}));
+ const N=res.length||1,cnt=options.map((_,i)=>res.filter(z=>z.r.choice===i+1).length),none=res.filter(z=>!z.r.choice).length;
+ $('kn').textContent=res.length;$('ki').textContent=(res.reduce((s,z)=>s+z.r.interest,0)/N).toFixed(1);$('ky').textContent=Math.round((N-none)/N*100)+'%';
+ const top=Math.max(...cnt);
+ $('bars').innerHTML=options.map((o,i)=>`<div class="opt"><div class="top"><span><b>${String.fromCharCode(65+i)}</b> ${esc(o)}${cnt[i]===top&&top>0?' ★':''}</span><span>${Math.round(cnt[i]/N*100)}% (${cnt[i]})</span></div><div class="tr"><i style="width:${cnt[i]/N*100}%;background:${COL[i]}"></i></div></div>`).join('')+`<div class="note">どの案も響かない: ${Math.round(none/N*100)}% (${none})</div>`;
+ const segs={};res.forEach(z=>{(segs[z.p.segment]=segs[z.p.segment]||[]).push(z.r.choice)});
+ $('seg').innerHTML='<h2 style="margin-top:16px">セグメント別</h2><table><tr><th>セグメント</th><th>人数</th>'+options.map((_,i)=>`<th>${String.fromCharCode(65+i)}</th>`).join('')+'<th>なし</th></tr>'+Object.entries(segs).map(([s,a])=>`<tr><td>${esc(s)}</td><td>${a.length}</td>${options.map((_,i)=>`<td>${a.filter(c=>c===i+1).length}</td>`).join('')}<td>${a.filter(c=>!c).length}</td></tr>`).join('')+'</table>';
+ $('quotes').innerHTML='<h2 style="margin-top:16px">本人の言葉(シミュレーション)</h2>'+res.slice(0,5).map(z=>`<div class="q">“${esc(z.r.reason)}”<br><small>${esc(z.p.name)}, ${z.p.age||'?'} · ${esc(z.p.segment)}</small></div>`).join('');
+ $('caveat').innerHTML=`シミュレーションの人数: ${res.length}人。<span class="tag">方向性の目安のみ</span>: 実在の人々の行動を測ったものではありません。予算を広げる前に、勝った案を小さな実地テストで確かめてください。`;
+ log('完了');btn.disabled=false}
+
+async function runMulti(lines){
+ const btn=$('go');btn.disabled=true;$('log').textContent='—';
+ const options=$('opts').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,4),question=$('q').value.trim(),segs=lines.slice(0,4),PER=4;
+ if(options.length<2){log('2案以上を入力してください。');btn.disabled=false;return}
+ log(`${segs.length}つのターゲット × ${PER}人 × ${options.length}案`);$('roster').innerHTML='';$('bars').innerHTML='';$('seg').innerHTML='';$('quotes').innerHTML='';
+ const all=[];
+ await Promise.all(segs.map(async(sg,si)=>{
+  const pr=await post({mode:'personas',audience:sg,n:PER});
+  if(!pr.ok){log(`グループ${si+1}: パネル作成に失敗(${pr.error})`);return}
+  await Promise.all(pr.personas.map(async p=>{
+   const id='m'+si+'_'+Math.random().toString(36).slice(2,7);
+   $('roster').insertAdjacentHTML('beforeend',`<div class="ag" id="${id}"><b>${esc(p.name)}, ${p.age||'?'}</b><div class="m">グループ${si+1} · ${esc(p.job)}<br>${esc(p.bio)}</div><span class="chip think">考え中…</span><div class="th"></div></div>`);
+   const el=$(id),chip=el.querySelector('.chip');
+   try{const r=await post({mode:'respond',persona:p,question,options});
+    chip.classList.remove('think');
+    if(!r.ok){chip.textContent='回答なし';return}
+    chip.textContent=r.choice?`シミュレーション: ${String.fromCharCode(64+r.choice)}を選ぶ · 関心${r.interest}/5`:`シミュレーション: どれも響かない · ${r.interest}/5`;
+    if(r.choice)chip.style.color=COL[r.choice-1];el.querySelector('.th').textContent='“'+r.reason+'”';
+    log(`G${si+1} ${p.name} → ${r.choice?String.fromCharCode(64+r.choice):'なし'}(${r.interest}/5)`);all.push({si,p,r});
+    render();
+   }catch(e){chip.textContent='エラー'}}));
+ }));
+ function render(){
+  const N=all.length||1;
+  $('kn').textContent=all.length;$('ki').textContent=(all.reduce((s,z)=>s+z.r.interest,0)/N).toFixed(1);$('ky').textContent=Math.round(all.filter(z=>z.r.choice).length/N*100)+'%';
+  const tot=options.map((_,i)=>all.filter(z=>z.r.choice===i+1).length),top=Math.max(...tot);
+  $('bars').innerHTML='<h2>全体でどの施策が勝つか</h2>'+options.map((o,i)=>`<div class="opt"><div class="top"><span><b>${String.fromCharCode(65+i)}</b> ${esc(o)}${tot[i]===top&&top>0?' ★':''}</span><span>${Math.round(tot[i]/N*100)}% (${tot[i]})</span></div><div class="tr"><i style="width:${tot[i]/N*100}%;background:${COL[i]}"></i></div></div>`).join('');
+  let h='<h2 style="margin-top:16px">施策 × ターゲット(各案を選んだ人数、シミュレーション)</h2><table class="hm"><tr><th>ターゲット</th>'+options.map((_,i)=>`<th>${String.fromCharCode(65+i)}</th>`).join('')+'<th>最良</th></tr>';
+  segs.forEach((sg,si)=>{const g=all.filter(z=>z.si===si),n=g.length||1,c=options.map((_,i)=>g.filter(z=>z.r.choice===i+1).length),m=Math.max(...c);
+   h+=`<tr><td>${si+1}. ${esc(sg.slice(0,48))}</td>${c.map(v=>`<td class="c" style="background:${hpal(v/n)}">${v}</td>`).join('')}<td>${m>0?String.fromCharCode(65+c.indexOf(m)):'–'}</td></tr>`});
+  $('seg').innerHTML=h+'</table>';
+  $('quotes').innerHTML='<h2 style="margin-top:16px">本人の言葉(シミュレーション)</h2>'+all.slice(-4).map(z=>`<div class="q">“${esc(z.r.reason)}”<br><small>${esc(z.p.name)} · グループ${z.si+1}</small></div>`).join('');
+  $('caveat').innerHTML=`シミュレーションの人数: ${all.length}人(1グループ${PER}人)。<span class="tag">例示・方向性の目安のみ</span>: 概念を示すデモで、実在の人々の行動を測ったものではありません。`;
+ }
+ log('完了');btn.disabled=false}
+$('go').onclick=()=>{const lines=$('aud').value.split('\n').map(x=>x.trim()).filter(Boolean);lines.length>1?runMulti(lines):runSingle()};
+</script></body></html>

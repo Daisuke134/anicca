@@ -46,3 +46,18 @@ test('existing question headings keep the old in-body behaviour', () => {
 test('paid articles: nothing', () => {
   assert.deepEqual(articleFaq({ ...en, access_model: 'both' }), { pairs: [], visible: false });
 });
+
+// 2026-11-30: /affirmation-wallpaper-iphone and /affirmation-practice-iphone render
+// app/<slug>/page.tsx on top of ResearchPostPage and author their own curated FAQ.
+// Their markdown has no question headings, so the section fallback produced a second,
+// weaker FAQ (visible block + a second FAQPage block). no_derived_faq switches it off
+// so each route ships exactly one authored FAQ + one FAQPage.
+test('no_derived_faq: a root how-to that authors its own FAQ derives none', () => {
+  const post = { ...en, no_derived_faq: true };
+  assert.deepEqual(articleFaq(post), { pairs: [], visible: false });
+  assert.equal(buildArticleJsonLd(post).filter((x) => x['@type'] === 'FAQPage').length, 0);
+});
+
+test('no_derived_faq does not touch articles that omit it', () => {
+  assert.equal(articleFaq(en).pairs.length, 3);
+});

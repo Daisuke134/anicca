@@ -1,6 +1,8 @@
 import LaunchFrame from '@/components/site/LaunchFrame';
 import JsonLd from '@/components/JsonLd';
 import NewsletterBody from './NewsletterBody';
+import Link from 'next/link';
+import { COPY } from './content';
 
 // /lm/newsletter — the Life Manager daily gig newsletter landing page and onboarding.
 // It sits beside the existing /lm product page (which is untouched) and shares the
@@ -47,7 +49,21 @@ export default function Page() {
           publisher: { '@type': 'Organization', name: 'Anicca', url: 'https://aniccaai.com' },
         }}
       />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: COPY.en.faq.map((f) => ({
+            '@type': 'Question',
+            name: f.q,
+            acceptedAnswer: { '@type': 'Answer', text: f.a },
+          })),
+        }}
+      />
       <NewsletterBody />
+      <footer style={{ textAlign: 'center', padding: '0 1rem 2.5rem' }}>
+        <Link href="/about">About Anicca</Link>
+      </footer>
     </LaunchFrame>
   );
 }

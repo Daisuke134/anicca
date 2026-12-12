@@ -318,7 +318,7 @@ export const COPY: Record<Lang, Copy> = {
     howTitle: '登録から受取まで、3ステップ。',
     how: [
       { index: '01', title: '2分でオンボーディング', body: '言語・興味・使う端末・メールアドレス。それだけで、次の配信からあなた向けに絞られます。' },
-      { index: '02', title: '毎朝、受信箱に1通', body: '10件以上の実在案件を、締切が近い順に。報酬額・所要時間・スマホ可否・手順・直リンク付き。' },
+      { index: '02', title: '毎朝、受信箱に1通', body: '実在案件5件を、送る前に1件ずつ再確認。締切が近い順に。報酬額・所要時間・スマホ可否・手順・直リンク付き。' },
       { index: '03', title: 'タップして応募、USDで受取', body: '応募はあなたのアカウントで。報酬はプラットフォームから直接あなたへ支払われます。' },
     ],
     issueEyebrow: 'サンプル号 #000',
@@ -373,7 +373,7 @@ export const COPY: Record<Lang, Copy> = {
         name: 'Pro',
         price: '価格は確定後に案内',
         tag: '先行登録受付中',
-        lines: ['毎日1通・全件（10件以上）', '締切アラート', '言語別の最適化', 'スマホ完結フィルタ'],
+        lines: ['毎日1通・全件', '締切アラート', '言語別の最適化', 'スマホ完結フィルタ'],
       },
     ],
     planNote:
@@ -419,7 +419,7 @@ export const COPY: Record<Lang, Copy> = {
     howTitle: 'From signup to payout, three steps.',
     how: [
       { index: '01', title: 'Two-minute onboarding', body: 'Language, interests, the device you use, your email. From the next issue, it is filtered for you.' },
-      { index: '02', title: 'One email, every morning', body: 'Ten or more real listings, nearest deadline first, with pay, time, phone-OK status, steps and a direct link.' },
+      { index: '02', title: 'One email, every morning', body: 'Five real listings, each re-checked before it is sent. Nearest deadline first, with pay, time, phone-OK status, steps and a direct link.' },
       { index: '03', title: 'Tap, apply, get paid in USD', body: 'You apply with your own account. Platforms pay you directly — we never hold your money.' },
     ],
     issueEyebrow: 'Sample issue #000',
@@ -474,7 +474,7 @@ export const COPY: Record<Lang, Copy> = {
         name: 'Pro',
         price: 'Price announced after it is final',
         tag: 'Early list open',
-        lines: ['Daily, every listing (10+)', 'Deadline alerts', 'Language-tuned picks', 'Phone-only filter'],
+        lines: ['Daily, every listing', 'Deadline alerts', 'Language-tuned picks', 'Phone-only filter'],
       },
     ],
     planNote:
@@ -520,7 +520,7 @@ export const COPY: Record<Lang, Copy> = {
     howTitle: 'De la suscripción al pago, tres pasos.',
     how: [
       { index: '01', title: 'Dos minutos de alta', body: 'Idioma, intereses, dispositivo y correo. Desde el siguiente número llega filtrado para ti.' },
-      { index: '02', title: 'Un correo cada mañana', body: 'Diez o más ofertas reales, primero la fecha límite más cercana, con pago, tiempo, si sirve el móvil, pasos y enlace.' },
+      { index: '02', title: 'Un correo cada mañana', body: 'Cinco ofertas reales, cada una revisada de nuevo antes de enviarla. Primero la fecha límite más cercana, con pago, tiempo, si sirve el móvil, pasos y enlace.' },
       { index: '03', title: 'Toca, postúlate, cobra en USD', body: 'Te postulas con tu cuenta. La plataforma te paga directamente: nunca retenemos tu dinero.' },
     ],
     issueEyebrow: 'Número de muestra #000',
@@ -575,7 +575,7 @@ export const COPY: Record<Lang, Copy> = {
         name: 'Pro',
         price: 'Precio cuando esté cerrado',
         tag: 'Lista anticipada abierta',
-        lines: ['Diario, todas las ofertas (10+)', 'Avisos de plazo', 'Selección por idioma', 'Filtro solo móvil'],
+        lines: ['Diario, todas las ofertas', 'Avisos de plazo', 'Selección por idioma', 'Filtro solo móvil'],
       },
     ],
     planNote:

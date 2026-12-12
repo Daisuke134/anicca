@@ -162,7 +162,7 @@ export default function ResearchPostPage({ params }: { params: { slug: string } 
     .sort((a, b) => Number(b.lang === ownLang) - Number(a.lang === ownLang))
     .slice(0, 6);
   const attribution = resolveArticleAttribution(post.attribution);
-  const readingLength = post.lang === "ja"
+  const readingLength = ownLang === "ja"
     ? `${(post.character_count ?? post.word_count).toLocaleString()} 文字`
     : `${post.word_count.toLocaleString()} words`;
 
@@ -189,7 +189,7 @@ export default function ResearchPostPage({ params }: { params: { slug: string } 
           dangerouslySetInnerHTML={{ __html: post.writer_manifest }}
         />
       )}
-      <article lang={post.lang === "ja" ? "ja" : "en"} className="mx-auto max-w-3xl px-5 pt-32 pb-20">
+      <article lang={ownLang === "ja" ? "ja" : "en"} className="mx-auto max-w-3xl px-5 pt-32 pb-20">
         <nav className="font-mono-ui text-[11px] uppercase tracking-[0.22em] text-mist">
           <Link href="/blog" className="transition-colors hover:text-ink">Articles</Link>
           {" / "}
@@ -230,7 +230,7 @@ export default function ResearchPostPage({ params }: { params: { slug: string } 
             runId={post.run_id}
             artifactId={post.artifact_id}
             // WriterUnlock serves the private writer contract, which is ja/en only.
-            lang={post.lang === "ja" ? "ja" : "en"}
+            lang={ownLang === "ja" ? "ja" : "en"}
             accessModel={post.access_model}
             paidSha256={post.paid_sha256}
           />
@@ -276,6 +276,41 @@ export default function ResearchPostPage({ params }: { params: { slug: string } 
             </div>
           </section>
         )}
+
+        {/* Free-entry cross-sell: every article ends with a free next step
+            (app / Capafy agents) plus the product shelf, instead of a dead end. */}
+        <section className="mt-20 border-t border-bone pt-10">
+          <p className="font-mono-ui text-[10px] uppercase tracking-[0.28em] text-mist">
+            {faqJa ? "無料ではじめる" : "Start free"}
+          </p>
+          <div className="mt-4 grid grid-cols-1 gap-px border border-ink/15 bg-ink/15 sm:grid-cols-3">
+            <a
+              href="https://apps.apple.com/app/id6755129214?pt=93486075&ct=blog&mt=8"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex flex-col bg-cream px-5 py-5 transition-colors hover:bg-bone/40"
+            >
+              <p className="font-mono-ui text-[10px] uppercase tracking-[0.22em] text-mist">{faqJa ? "アプリ · 無料" : "App · Free"}</p>
+              <p className="mt-2 font-display text-[19px] text-ink">{faqJa ? "アニッチャをiPhoneで ↗" : "Anicca for iPhone ↗"}</p>
+            </a>
+            <a
+              href="https://capafy.ai/publisher/Anicca"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex flex-col bg-cream px-5 py-5 transition-colors hover:bg-bone/40"
+            >
+              <p className="font-mono-ui text-[10px] uppercase tracking-[0.22em] text-mist">{faqJa ? "AIエージェント · 無料あり" : "AI agents · Free to start"}</p>
+              <p className="mt-2 font-display text-[19px] text-ink">{faqJa ? "Capafyで使う ↗" : "Browse agents on Capafy ↗"}</p>
+            </a>
+            <Link
+              href="/products/"
+              className="flex flex-col bg-cream px-5 py-5 transition-colors hover:bg-bone/40"
+            >
+              <p className="font-mono-ui text-[10px] uppercase tracking-[0.22em] text-mist">{faqJa ? "書籍・デジタル商品" : "Books & digital products"}</p>
+              <p className="mt-2 font-display text-[19px] text-ink">{faqJa ? "プロダクト一覧" : "All products"}</p>
+            </Link>
+          </div>
+        </section>
 
         {/* Subscribe footer */}
         <section className="mt-20 border-t border-bone pt-10">

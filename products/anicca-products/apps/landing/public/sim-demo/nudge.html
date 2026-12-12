@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Anicca Simulation Lab · demo</title>
+<style>
+:root{--bg:#0e1116;--card:#171b22;--line:#262c36;--tx:#e8ebf0;--mu:#8b94a3;--ac:#7cc4a0;--wa:#e0b45a;--bad:#d9776f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Inter","Hiragino Sans",sans-serif}
+header{padding:20px 28px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+h1{font-size:18px;margin:0;font-weight:600}header span{color:var(--mu);font-size:12px}
+main{display:grid;grid-template-columns:300px 1fr 340px;gap:16px;padding:16px 28px;align-items:start}
+@media(max-width:1100px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin:0 0 10px;font-weight:600}
+label{display:block;font-size:12px;color:var(--mu);margin:12px 0 4px}
+select,input[type=number]{width:100%;background:#0e1116;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:8px}
+button{width:100%;margin-top:16px;background:var(--ac);color:#0b1a12;border:0;border-radius:8px;padding:11px;font-weight:600;font-size:14px;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+.q{font-size:15px;margin:0 0 12px}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.ag{border:1px solid var(--line);border-radius:8px;padding:10px;background:#12161c;min-height:112px}
+.ag b{font-size:13px}.ag .m{color:var(--mu);font-size:11px}
+.chip{display:inline-block;font-size:11px;border-radius:99px;padding:1px 8px;margin-top:6px;border:1px solid var(--line);color:var(--mu)}
+.chip.ok{color:var(--ac);border-color:var(--ac)}.chip.wa{color:var(--wa);border-color:var(--wa)}.chip.bad{color:var(--bad);border-color:var(--bad)}
+.th{font-size:12px;font-style:italic;margin-top:6px;color:#c4cad4}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px}.bar i{display:block;height:10px;background:var(--ac);border-radius:3px;min-width:2px}
+.bar span:first-child{width:62px;color:var(--mu)}
+.big{font-size:28px;font-weight:600}.gap{display:flex;gap:16px}.gap div{flex:1}
+.log{font:11px/1.45 ui-monospace,Menlo,monospace;color:#aab2bf;max-height:260px;overflow:auto;white-space:pre-wrap}
+.note{font-size:11px;color:var(--mu);margin-top:8px}.tag{color:var(--wa)}
+@media(max-width:600px){header{padding:16px 14px 4px}.tabs{padding:10px 14px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.tab{white-space:nowrap;flex:0 0 auto}main{padding:6px 14px 20px}.banner{margin:0 14px 4px}.roster{grid-template-columns:1fr}table{display:block;overflow-x:auto}.big{font-size:24px}.row{gap:14px}}
+</style></head><body>
+<header><h1>Anicca Simulation Lab · app notification timing <a href="./" style="font-size:12px;color:var(--ac)">← all scenarios</a> <a href="nudge-ja.html" style="font-size:12px;color:var(--ac);margin-left:8px">日本語</a></h1><span>Live demo · decisions from the production policy endpoint · reactions are modelled, not real users</span></header>
+<main>
+<section class="card">
+<h2>1 · Define the population</h2>
+<label>Population</label>
+<select id="pop"><option value="mixed">Mixed first-time app users</option><option value="night">Anxious night owls</option><option value="pro">Stressed professionals</option><option value="focus">Students who struggle to focus</option></select>
+<label>Agents (N, max 12)</label><input id="n" type="number" min="2" max="12" value="8">
+<h2 style="margin-top:20px">2 · Change the conditions</h2>
+<label>What is happening that week?</label>
+<select id="cond"><option value="normal">Ordinary week</option><option value="deadline">Heavy deadline week</option><option value="travel">Travelling across time zones</option><option value="quiet">Calm, low-pressure week</option></select>
+<button id="go">Run simulation</button>
+<div class="note">Each agent is a synthetic persona. Its nudge plan comes from the same live policy the iOS app calls (<code>POST /api/mobile/sim</code>, Claude plus exploration). Its reaction is played by an LLM and is labelled <span class="tag">simulated</span>. Runs are logged to our decision log as test traffic.</div>
+</section>
+<section class="card">
+<h2>3 · Watch the agents</h2>
+<div class="q" id="question">Which delivery window and message makes this population open and act on a nudge?</div>
+<div class="roster" id="roster"><div class="note">Press "Run simulation".</div></div>
+<h2 style="margin-top:18px">Request log</h2><div class="log" id="log">—</div>
+</section>
+<section class="card">
+<h2>4 · Results</h2>
+<div class="gap"><div><div class="note">Policy predicted (mean)</div><div class="big" id="pred">–</div></div><div><div class="note">Simulated opened / acted</div><div class="big" id="sim">–</div></div></div>
+<div class="note" id="gaptxt">Predicted vs simulated, the say/do gap, appears after a run.</div>
+<h2 style="margin-top:18px">Delivery window chosen</h2><div id="win">–</div>
+<h2 style="margin-top:18px">Policy source</h2><div id="src" class="note">–</div>
+<div class="note" style="margin-top:14px">Not real users. No real person's data is used here. Small N means noisy results; treat percentages as illustrative until we validate against real outcomes.</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const NAMES=['Aiko','Ben','Chloe','Daichi','Elena','Farid','Grace','Haru','Imani','Jun','Kaito','Lena'];
+const BIO={stress:'overloaded and tense',anxiety:'a mind that races at night',sleep:'poor, irregular sleep',self_doubt:'harsh self-criticism'};
+const POPS={
+ mixed:{d:['calm','focus','confidence','energy'],p:['stress','anxiety','sleep','self_doubt'],f:['rarely','weekly','daily','many_times_daily'],tz:['Asia/Tokyo','America/New_York','Europe/London','America/Los_Angeles','Asia/Kolkata'],age:[19,52]},
+ night:{d:['calm'],p:['anxiety','sleep'],f:['daily','many_times_daily'],tz:['Asia/Tokyo','America/New_York','Europe/London'],age:[20,40]},
+ pro:{d:['calm','confidence','energy'],p:['stress','self_doubt'],f:['weekly','daily','many_times_daily'],tz:['Asia/Tokyo','America/New_York','Europe/London'],age:[28,55]},
+ focus:{d:['focus','energy'],p:['stress','self_doubt','sleep'],f:['weekly','daily'],tz:['Asia/Tokyo','America/Los_Angeles','Asia/Kolkata'],age:[17,26]}};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+const log=m=>{const l=$('log');l.textContent=(l.textContent==='—'?'':l.textContent)+new Date().toLocaleTimeString()+'  '+m+'\n';l.scrollTop=l.scrollHeight};
+async function post(url,b){const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});return r.json()}
+$('go').onclick=async()=>{
+ const btn=$('go');btn.disabled=true;$('log').textContent='—';
+ const N=Math.max(2,Math.min(12,+$('n').value||8)),pop=POPS[$('pop').value],cond=$('cond').value;
+ const r=rng(Date.now()%1e9),run='test_demo_'+Math.random().toString(36).slice(2,8);
+ const ags=Array.from({length:N},(_,i)=>{const p=pick(r,pop.p);return{i,uid:run+'_'+i,name:NAMES[i%12],age:pop.age[0]+Math.floor(r()*(pop.age[1]-pop.age[0])),desired_state:pick(r,pop.d),pain_point:p,struggle_frequency:pick(r,pop.f),timezone:pick(r,pop.tz),bio:'Struggles with '+BIO[p]}});
+ $('roster').innerHTML=ags.map(a=>`<div class="ag" id="a${a.i}"><b>${a.name}, ${a.age}</b><div class="m">wants ${a.desired_state} · ${a.pain_point} · ${a.struggle_frequency}<br>${a.timezone}</div><span class="chip">queued</span><div class="th"></div></div>`).join('');
+ log(`run ${run} · ${N} synthetic agents · condition=${cond}`);
+ const res=[];
+ await Promise.all(ags.map(async a=>{
+  const el=$('a'+a.i),chip=el.querySelector('.chip'),th=el.querySelector('.th');
+  try{
+   chip.textContent='deciding…';
+   const d=await post('/api/mobile/sim',{uid:a.uid,desired_state:a.desired_state,pain_point_ids:[a.pain_point],struggle_frequency:a.struggle_frequency,timezone:a.timezone});
+   if(!d.ok){chip.textContent='policy error: '+(d.error||'?');chip.className='chip bad';log(`${a.name}: /api/mobile/sim -> ${JSON.stringify(d)}`);return}
+   const x=d.decision;
+   log(`${a.name}: policy(${d.source}, arm=${d.arm}, p_assign=${d.assignment_probability}) -> ${x.nudges_per_day}/day ${x.delivery_window} ${x.delivery_at_local}, predicted ${x.predicted_daily_response_probability} · logged=${d.logged}`);
+   chip.textContent=`${x.delivery_window} ${x.delivery_at_local} ×${x.nudges_per_day}`;
+   th.textContent='“'+x.first_line+'”';
+   const rc=await post('/.netlify/functions/sim-react',{persona:a,decision:x,condition:cond});
+   let state='no reaction';
+   if(rc.ok){
+    state=rc.acted?'acted':rc.opened?'opened':'ignored';
+    el.querySelector('.m').insertAdjacentHTML('afterend',`<span class="chip ${rc.acted?'ok':rc.opened?'wa':'bad'}">simulated: ${state}</span>`);
+    th.insertAdjacentHTML('afterend',`<div class="th" style="color:var(--mu)">${rc.thought.replace(/[<>&]/g,'')}</div>`);
+    if(rc.opened) post('/api/mobile/sim/outcome',{uid:a.uid,decision_id:d.decision_id,event:rc.acted?'acted':'opened',value:{simulated:true,condition:cond}}).then(o=>log(`${a.name}: outcome ${state} logged=${o.logged}`));
+    else log(`${a.name}: simulated ignored`);
+   } else log(`${a.name}: reaction unavailable (${rc.error})`);
+   res.push({a,d,x,rc,state});
+  }catch(e){chip.textContent='error';chip.className='chip bad';log(`${a.name}: ${e}`)}
+ }));
+ const ok=res.filter(z=>z.rc&&z.rc.ok),n=ok.length||1;
+ const pred=res.reduce((s,z)=>s+z.x.predicted_daily_response_probability,0)/(res.length||1);
+ const op=ok.filter(z=>z.rc.opened).length,ac=ok.filter(z=>z.rc.acted).length;
+ $('pred').textContent=Math.round(pred*100)+'%';
+ $('sim').textContent=Math.round(op/n*100)+'% / '+Math.round(ac/n*100)+'%';
+ const diff=Math.round((pred-ac/n)*100);
+ $('gaptxt').textContent=`Policy predicted ${Math.round(pred*100)}% daily response; simulated agents acted ${Math.round(ac/n*100)}% (${diff>=0?'+':''}${diff} pt gap, N=${ok.length}).`;
+ const wc={};res.forEach(z=>wc[z.x.delivery_window]=(wc[z.x.delivery_window]||0)+1);
+ $('win').innerHTML=['morning','midday','evening','late'].map(w=>`<div class="bar"><span>${w}</span><i style="width:${(wc[w]||0)/(res.length||1)*180}px"></i><span>${wc[w]||0}</span></div>`).join('');
+ const src={};res.forEach(z=>{const k=z.d.source+' / '+z.d.arm;src[k]=(src[k]||0)+1});
+ $('src').textContent=Object.entries(src).map(([k,v])=>`${k}: ${v}`).join(' · ')+' (arm "explore" = 20% uniform exploration)';
+ log('done');btn.disabled=false;
+};
+</script></body></html>

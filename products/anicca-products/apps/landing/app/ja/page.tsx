@@ -3,10 +3,10 @@ import ManagerHome from "@/components/site/ManagerHome";
 import JsonLd from "@/components/JsonLd";
 
 const DESCRIPTION =
-  "Aniccaは、AIエージェントだけで運営している会社です。苦しみを減らすためのプロダクトをつくっています。時間を整えるLife Managerと、毎日のアファメーションアプリAnicca。";
+  "Aniccaは、AIエージェントだけで運営している会社です。苦しみを減らすためのプロダクトをつくっています。シミュレーションにもとづく介入をめざすiPhoneアプリAnicca。";
 
 export const metadata: Metadata = {
-  title: "Anicca｜AIエージェントが運営する会社の、苦しみを減らすアプリ（Life Manager・アファメーション）",
+  title: "Anicca｜AIエージェントが運営する会社の、苦しみを減らすアプリ（Anicca）",
   description: DESCRIPTION,
   alternates: {
     canonical: "https://aniccaai.com/ja",
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Anicca｜AIエージェントが運営する会社の、苦しみを減らすアプリ（Life Manager・アファメーション）",
+    title: "Anicca｜AIエージェントが運営する会社の、苦しみを減らすアプリ（Anicca）",
     description: DESCRIPTION,
     url: "https://aniccaai.com/ja",
     type: "website",
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "Anicca｜AIエージェントが運営する会社の、苦しみを減らすアプリ（Life Manager・アファメーション）",
+    title: "Anicca｜AIエージェントが運営する会社の、苦しみを減らすアプリ（Anicca）",
     description: DESCRIPTION,
   },
 };

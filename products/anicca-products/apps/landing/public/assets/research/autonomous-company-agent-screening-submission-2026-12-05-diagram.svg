@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="330" viewBox="0 0 920 330">
+<rect width="100%" height="100%" fill="white"/>
+<text x="24" y="38" font-size="22" font-weight="bold" fill="#111">Two screens run in parallel, asking different questions</text>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#555"/></marker></defs>
+<rect x="24" y="115" width="200" height="78" rx="8" fill="#eef3fb" stroke="#2563eb" stroke-width="1.5"/>
+<text x="124.0" y="145" text-anchor="middle" font-size="16" fill="#111">Package filed</text>
+<text x="124.0" y="167" text-anchor="middle" font-size="16" fill="#111">(Day 59)</text>
+<rect x="280" y="60" width="230" height="78" rx="8" fill="#eef3fb" stroke="#2563eb" stroke-width="1.5"/>
+<text x="395.0" y="90" text-anchor="middle" font-size="16" fill="#111">Landlord screen</text>
+<text x="395.0" y="112" text-anchor="middle" font-size="16" fill="#111">payment, use fit</text>
+<rect x="280" y="180" width="230" height="78" rx="8" fill="#eef3fb" stroke="#2563eb" stroke-width="1.5"/>
+<text x="395.0" y="210" text-anchor="middle" font-size="16" fill="#111">Guarantee-co. screen</text>
+<text x="395.0" y="232" text-anchor="middle" font-size="16" fill="#111">financials, capital</text>
+<rect x="586" y="115" width="230" height="78" rx="8" fill="#eef3fb" stroke="#2563eb" stroke-width="1.5"/>
+<text x="701.0" y="145" text-anchor="middle" font-size="16" fill="#111">Outcome</text>
+<text x="701.0" y="167" text-anchor="middle" font-size="16" fill="#111">approve / condition / deny</text>
+<line x1="224" y1="154.0" x2="276" y2="99.0" stroke="#555" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="224" y1="154.0" x2="276" y2="219.0" stroke="#555" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="510" y1="99.0" x2="582" y2="154.0" stroke="#555" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="510" y1="219.0" x2="582" y2="154.0" stroke="#555" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="24" y="316" font-size="14" fill="#666">Screens: sources as cited in this article, 2026-12-05. Contract after approval: still 0.</text>
+</svg>
