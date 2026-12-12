@@ -24,6 +24,10 @@ grep -Fqi 'Ponytail' "$AGENTS" || fail "Ponytail requirement missing"
 grep -Fqi 'remove that exact worktree without force' "$AGENTS" \
   || fail "worktree cleanup contract missing"
 grep -Fxq '@AGENTS.md' "$CLAUDE" || fail "CLAUDE.md must import @AGENTS.md"
+grep -Fq 'python3 -m models.manager.simulation.fleet_overlap --check' "$AGENTS" \
+  || fail "R-15 overlap preflight rule missing"
+test -f "$ROOT/models/manager/simulation/fleet_overlap.py" \
+  || fail "R-15 overlap preflight module missing"
 
 if grep -Eiq '(^|[/~])anicca-project|Felix' "$AGENTS" "$CLAUDE"; then
   fail "stale checkout or Felix reference"
