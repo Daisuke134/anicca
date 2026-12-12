@@ -38,7 +38,7 @@
       "source": "pages/life-manager-en.html",
       "public_route": "/lm",
       "export_path": "lm.html",
-      "sha256": "8954b464ac650f862498ae1f2dc1e51570e4913b2f52759d8e6478063e77a294"
+      "sha256": "ac9375a78418256b53bf40c3a6f1892561519b6c3bc4efb13706007907254be3"
     },
     {
       "source": "pages/life-manager.html",

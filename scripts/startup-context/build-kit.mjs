@@ -112,9 +112,9 @@ export async function buildApplicationKit({ context, outputDirectory }) {
     context_version: context.context_version,
     context_digest: digest,
     assets: [
-      { type: "product", status: "verified", url: context.links.product.url },
-      { type: "repository", status: "verified", url: context.links.repository.url },
-      { type: "telegram", status: "verified", url: context.links.telegram.url },
+      { type: "product", status: context.links.product.status, url: context.links.product.url },
+      { type: "repository", status: context.links.repository.status, url: context.links.repository.url },
+      { type: "telegram", status: context.links.telegram.status, url: context.links.telegram.url },
     ],
     excluded: [
       { type: "dashboard", status: context.links.dashboard.status, reason: context.links.dashboard.evidence },
