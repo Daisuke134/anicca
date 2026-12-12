@@ -294,3 +294,19 @@ Every model, eval, or product milestone MUST close the full company loop — nev
 **Wave 5 — Final End-State: Sealed L4 M4 Promotion & Global Open Release (Completion Gate)**
 - [ ] **R-19 (`P3-1` / `P3-2`):** Pass **L4 Sealed ManagerBench (`n >= 1,000`)** + statistically significant real-world Doubly-Robust uplift across iOS, Comedy, and YouTube Live (`promotion_gate.py`) and promote M4 to production with automated rollback.
 - [ ] **R-20 (`P3-3`):** Publish MIT-licensed Manager weights, ManagerBench v2 (1,000 cases), `AniccaWorld` open-source simulator, live open dashboard (`aniccaai.com/open/`), and formal Nature-grade empirical paper documenting closed-loop bit-world simulation → real-world human suffering reduction & laughter uplift.
+
+---
+
+## 14. Macro-Scale Expansion: Prediction Markets (Polymarket), Elections, Economics, Equities & Enterprise / Government (US & Japan)
+
+Anicca's core engine (`AniccaWorld` + `SocialInfluenceGraph` + `OASIS`-style feed dynamics + `CORO` / Doubly-Robust Off-Policy RL) is not limited to 1-on-1 wellbeing nudges. Every human system—from a single user deciding whether to sleep, to an audience laughing, to voters, investors, and citizens reacting to policy or market shocks—is governed by **the same behavioral simulation & intervention loop**:
+
+1. **Unified Progression Across 3 Scales (Micro → Meso → Macro)**
+   - **Micro (Now — iOS Apps, Client Work):** Individual state $s_t$ → `send_message`/`pass` → measurable real outcome $y_t$ (app retention, contract win/revenue).
+   - **Meso (Now — Comedy, YouTube Live, TikTok/IG/X Distribution):** Synthetic population / room contagion → pre-publish ranking via `MultimodalStimulusArena` + `OASIS` diffusion → viral distribution, live `草`/retention lift, and app acquisition.
+   - **Macro (Next — Polymarket, Elections, Economics, Equities, Enterprise & Government):** Calibrated synthetic populations (hundreds of thousands of diverse personas with real demographic/behavioral priors) + second/third-order opinion & capital-flow propagation → calibrated probability forecasts (Brier score / log-loss) and policy/market counterfactuals.
+
+2. **Why Viral Distribution + Prediction Markets Unlock Enterprise & US/Japan Government**
+   - **Public Proof of Calibration:** Prediction markets (Polymarket), election dynamics, and macro/equity event reactions provide **objective, tamper-proof public ground truth** (strict temporal cutoff backtests and live Brier scores).
+   - **Distribution Pull:** Combining (a) visible viral hit rate on SNS/Comedy/Live with (b) top-tier calibrated forecasting on public markets creates inbound credibility for **Enterprise** (product launch, pricing, crisis comms, market expansion) and **US / Japan Government** contracts (public-policy impact simulation, economic/behavioral response modeling, disaster/crisis communication stress-testing).
+   - **Strict Discipline:** Do not deploy real capital or pitch government contracts ahead of calibration receipts. First complete **Off-Policy RL (`R-12`) + Real Telemetry (`R-10`/`R-11`) + Distribution Proof (`R-02`..`R-05`)**, then unlock **Public Forecasting Calibration (Polymarket / Macro)**, and convert those audited receipts into **Enterprise & Government (US / Japan)** deals.
