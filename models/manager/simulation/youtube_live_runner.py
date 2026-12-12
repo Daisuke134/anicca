@@ -251,7 +251,7 @@ class YouTubeLiveProductionRunner:
         guard = self.guardrail.check(candidate_text)
         if force_pass_reason is not None:
             guard = GuardrailResult(allowed=False, reason=force_pass_reason)
-        latency_ok = latency_ms <= self.latency_budget_ms
+        latency_ok = latency_ms < self.latency_budget_ms
 
         inferred_should_intervene = (
             should_intervene_hint
@@ -336,31 +336,28 @@ class YouTubeLiveProductionRunner:
             raw = generate(prompt)
         except Exception as exc:  # noqa: BLE001 - a failed call must still produce a receipt
             error = exc
-        latency_ms = round((clock() - started) * 1000.0, 2)
+        latency_ms = (clock() - started) * 1000.0
 
-        action, message = "pass", ""
+        message = ""
+        force_reason = "model_error" if error is not None else "invalid_model_output"
         if error is None:
             try:
-                parsed = json.loads(str(raw).strip())
+                parsed = json.loads(raw)
             except (json.JSONDecodeError, TypeError):
                 parsed = None
-            if isinstance(parsed, dict) and parsed.get("action") == "send":
-                message = str(parsed.get("message") or "").strip()
-                if message:
-                    action = "send"
-
-        force_reason = None
-        if error is not None:
-            force_reason = "model_error"
-        elif action == "pass":
-            force_reason = "model_pass"
+            if isinstance(parsed, dict) and isinstance(parsed.get("message"), str):
+                message = parsed["message"].strip()
+                if parsed.get("action") == "send" and message:
+                    force_reason = None
+                elif parsed.get("action") == "pass" and not message:
+                    force_reason = "model_pass"
         return self.evaluate_and_act(
             window_id=window_id,
             now_sec=now_sec,
             candidate_text=message,
             latency_ms=latency_ms,
             baseline_retention=baseline_retention,
-            should_intervene_hint=action == "send",
+            should_intervene_hint=force_reason is None,
             force_pass_reason=force_reason,
             latency_source="measured_model_call",
         )

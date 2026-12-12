@@ -1,0 +1,42 @@
+{
+  "mof_version": "1.0",
+  "framework": "Model Openness Framework (arXiv 2403.13784)",
+  "release": "manager-r20-open-release",
+  "target_class": "III",
+  "note": "Plan of the R-20 public release. A path that does not exist yet is a real blocker, not a placeholder to fill with mock files. Publishing is a separate, confirmed public step after R-19.",
+  "components": [
+    {"name": "model_architecture", "category": "code", "license": "MIT", "path": "models/manager/eval/simulator_benchmark.py",
+     "note": "Manager wraps the OSim-8B architecture (Qwen3-8B family); registry entry cmu-lti/osim-8b."},
+    {"name": "model_parameters_final", "category": "weights", "license": "MIT", "format": "safetensors",
+     "path": "models/manager/release/artifacts/manager-m4/model.safetensors",
+     "note": "Produced by R-12 post-training (needs GPU budget); promoted only after R-19.",
+     "upstream": [
+       {"name": "OSim-8B", "license": "MIT", "source": "https://huggingface.co/cmu-lti/osim-8b"},
+       {"name": "Qwen3-8B", "license": "Apache-2.0", "source": "https://huggingface.co/Qwen/Qwen3-8B"},
+       {"name": "Twin-2K-500", "license": "CC-BY-4.0", "source": "https://huggingface.co/datasets/LLM-Digital-Twin/Twin-2K-500"},
+       {"name": "Psych-101", "license": "Apache-2.0", "source": "https://huggingface.co/datasets/marcelbinz/Psych-101"}
+     ]},
+    {"name": "technical_report", "category": "docs", "license": "CC-BY-4.0",
+     "path": "docs/research/manager/paper/manager-closed-loop-report.md"},
+    {"name": "evaluation_results", "category": "docs", "license": "CC-BY-4.0",
+     "path": "models/manager/release/eval_results/managerbench-l4.json",
+     "note": "Written from the sealed L4 run (R-19), never from synthetic receipts."},
+    {"name": "model_card", "category": "docs", "license": "CC-BY-4.0", "path": "models/manager/release/MODEL_CARD.md"},
+    {"name": "data_card", "category": "docs", "license": "CC-BY-4.0", "path": "models/manager/release/DATA_CARD.md"},
+    {"name": "training_code", "category": "code", "license": "MIT", "path": "models/manager/posttrain/choice_mask_dataset.py"},
+    {"name": "inference_code", "category": "code", "license": "MIT", "path": "models/manager/api/server.py"},
+    {"name": "evaluation_code", "category": "code", "license": "MIT", "path": "models/manager/eval/benchmark_builder.py"},
+    {"name": "evaluation_data", "category": "eval_data", "license": "CC-BY-4.0",
+     "path": "benchmarks/managerbench/v2/cases.jsonl",
+     "note": "ManagerBench v2 public split (1,000 cases target); sealed L4 holdout stays private by design.",
+     "upstream": [
+       {"name": "Twin-2K-500", "license": "CC-BY-4.0", "source": "https://huggingface.co/datasets/LLM-Digital-Twin/Twin-2K-500"},
+       {"name": "Psych-101", "license": "Apache-2.0", "source": "https://huggingface.co/datasets/marcelbinz/Psych-101"},
+       {"name": "MaMe-Re (scores/context/descriptions only)", "license": "CC-BY-4.0", "source": "https://github.com/CyberAgentAILab/mame-re"}
+     ]},
+    {"name": "supporting_libraries", "category": "code", "license": "MIT", "path": "models/manager/api/requirements.txt"},
+    {"name": "aniccaworld_simulator", "category": "code", "license": "MIT", "path": "models/manager/simulation/anicca_world.py"},
+    {"name": "open_dashboard", "category": "docs", "license": "CC-BY-4.0", "path": "https://aniccaai.com/open/",
+     "note": "Live page is part of the public post; not checked by this gate."}
+  ]
+}
