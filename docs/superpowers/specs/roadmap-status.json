@@ -2,7 +2,7 @@
   "schema_version": 1,
   "spec": "docs/superpowers/specs/2026-12-10-anicca-7pillar-architecture-and-roadmap.md",
   "spec_section": "13.2",
-  "updated_at": "2026-12-11T14:21:00Z",
+  "updated_at": "2026-12-12T03:10:00Z",
   "how_to_use": "One item per PR. Pick the lowest-priority-number item with passes=false whose needs list is empty, make it pass with a real artifact, then flip passes and add evidence in the same PR. Change only passes, evidence, gap and needs; never edit the spec text to record status. passes=true needs a merged PR or a run id in evidence.",
   "items": [
     {
@@ -147,8 +147,10 @@
       "title": "Human-label 100-200 real traces; LLM judge TPR/TNR >= 0.85",
       "wave": 3,
       "passes": false,
-      "evidence": [],
-      "gap": "Not started; needs real traces.",
+      "evidence": [
+        "R-11 PR adds evals/promptfoo/judge_calibration_gate.py: id-only human label format, 20/40/40 hash split, held-out test TPR/TNR >= 0.85 with >= 30 Pass and 30 Fail per failure mode, Wilson 95% intervals; 0 human labels today, so it reports insufficient (exit 2)"
+      ],
+      "gap": "No human labels yet: needs 100-200 consented real traces per failure mode (after R-10) labelled by a person, then the judge scored once on the test split. The nightly workflow does not run the new tests yet (workflow edit needs workflow permission).",
       "needs": []
     },
     {
