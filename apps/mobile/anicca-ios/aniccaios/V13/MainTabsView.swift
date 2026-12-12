@@ -11,14 +11,37 @@ struct MainTabsView: View {
     var body: some View {
         TabView(selection: $tab) {
             ChatView()
-                .tabItem { Label(L10n.t("ホーム", "Home"), systemImage: "message.fill") }
+                .tabItem {
+                    Label(
+                        L10n.t6(ja: "ホーム", en: "Home", es: "Inicio", fr: "Accueil", de: "Start", ptBR: "Início"),
+                        systemImage: "message.fill"
+                    )
+                }
                 .tag(0)
             InterviewHomeView()
-                .tabItem { Label(L10n.t("面談", "Interview"), systemImage: "questionmark.bubble.fill") }
+                .tabItem {
+                    Label(
+                        L10n.t6(ja: "面談", en: "Interview", es: "Entrevista", fr: "Entretien", de: "Gespräch", ptBR: "Entrevista"),
+                        systemImage: "questionmark.bubble.fill"
+                    )
+                }
                 .tag(1)
-            GrowthView()
-                .tabItem { Label(L10n.t("グロース", "Growth"), systemImage: "person.2.fill") }
+            FutureSimulationView(onApplyInHome: { tab = 0 })
+                .tabItem {
+                    Label(
+                        L10n.t6(ja: "これから", en: "Future", es: "Futuro", fr: "Futur", de: "Zukunft", ptBR: "Futuro"),
+                        systemImage: "sparkles"
+                    )
+                }
                 .tag(2)
+            GrowthView()
+                .tabItem {
+                    Label(
+                        L10n.t6(ja: "グロース", en: "Growth", es: "Crecimiento", fr: "Partage", de: "Wachstum", ptBR: "Indicar"),
+                        systemImage: "person.2.fill"
+                    )
+                }
+                .tag(3)
         }
         .tint(Theme.greenBright)
         // タブ切替時にキーボードを必ず閉じる (開いたままだとタブバーを覆う不具合の修正、12/8)

@@ -28,6 +28,17 @@ enum L10n {
     }()
 
     static func t(_ ja: String, _ en: String) -> String { lang == "ja" ? ja : en }
+
+    static func t6(ja: String, en: String, es: String, fr: String, de: String, ptBR: String) -> String {
+        switch lang {
+        case "ja": return ja
+        case "es": return es
+        case "fr": return fr
+        case "de": return de
+        case "pt-BR": return ptBR
+        default: return en
+        }
+    }
 }
 
 enum StepKind {
