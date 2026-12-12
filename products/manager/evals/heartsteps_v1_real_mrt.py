@@ -231,6 +231,7 @@ def variability_ratio_by_randomization(rows: list[dict[str, str]], *, field: str
         "participants": len(people),
         "sd_suggestion": _sd(arms[1]),
         "sd_none": _sd(arms[0]),
+        "glass_d_mean_diff_over_sd_none": (sum(arms[1]) / len(arms[1]) - sum(arms[0]) / len(arms[0])) / _sd(arms[0]),
         "ln_vr": ln_vr,
         "vr": math.exp(ln_vr),
         "vr_bootstrap_95ci_cluster_participant": [math.exp(lo), math.exp(hi)],

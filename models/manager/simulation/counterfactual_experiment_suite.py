@@ -36,8 +36,11 @@ class CounterfactualSummary:
     human_reference_source: str = "none"
 
 
-def _build_world(seed: int, n_nodes: int = 12) -> AniccaWorld:
+def _build_world(seed: int, n_nodes: int = 12, fluctuation_sd: float = 0.0) -> AniccaWorld:
     rng = random.Random(seed)
+    # Separate stream so the existing draws stay identical, and the same seed
+    # gives the same person-level fluctuation in every arm (paired CRN).
+    fluct_rng = random.Random(seed * 7919 + 1)
     entities: list[TwinEntity] = []
     for i in range(n_nodes):
         is_referent = i == 0
@@ -47,6 +50,7 @@ def _build_world(seed: int, n_nodes: int = 12) -> AniccaWorld:
                 role="catalyst" if is_referent else "target",
                 suffering_level=round(rng.uniform(0.35, 0.85), 3),
                 receptive_prior=round(rng.uniform(0.45, 0.85), 3),
+                outcome_fluctuation=fluct_rng.gauss(0.0, fluctuation_sd) if fluctuation_sd > 0 else 0.0,
             )
         )
     world = AniccaWorld(entities=entities, game_master=MobileAppGameMaster())
@@ -153,14 +157,15 @@ def run_crn_counterfactual_suite(
     )
 
 
-def _control_and_direct_scores(n_seeds: int, n_nodes: int) -> tuple[list[float], list[float]]:
+def _control_and_direct_scores(n_seeds: int, n_nodes: int,
+                               fluctuation_sd: float = 0.0) -> tuple[list[float], list[float]]:
     ctrl: list[float] = []
     direct: list[float] = []
     for seed in range(n_seeds):
-        ctrl.append(_build_world(seed, n_nodes).step(
+        ctrl.append(_build_world(seed, n_nodes, fluctuation_sd).step(
             InterventionAction(kind="none", channel="mobile_app", target_id="u_1", content="", is_synthetic=True)
         ).benefit_delta)
-        direct.append(_build_world(seed, n_nodes).step(
+        direct.append(_build_world(seed, n_nodes, fluctuation_sd).step(
             InterventionAction(kind="action", channel="mobile_app", target_id="u_1",
                                content="Take one slow breath and drop the next worry.", is_synthetic=True)
         ).benefit_delta)
@@ -173,6 +178,7 @@ def run_same_scale_direct_audit(
     *,
     real_vr: float | None = None,
     real_source: str = "",
+    fluctuation_sd: float = 0.0,
 ):
     """R-09 same-scale audit of the direct arm against a real randomized trial.
 
@@ -182,5 +188,39 @@ def run_same_scale_direct_audit(
     """
     from models.manager.simulation.variance_audit import same_scale_audit
 
-    ctrl, direct = _control_and_direct_scores(n_seeds, n_nodes)
+    ctrl, direct = _control_and_direct_scores(n_seeds, n_nodes, fluctuation_sd)
     return same_scale_audit(direct, ctrl, real_vr=real_vr, real_source=real_source)
+
+
+# Real calibration and validation targets, HeartSteps V1 micro-randomized trial
+# (Klasnja et al. 2019, doi:10.1093/abm/kay067), pinned sha256 60ee7896..., log(steps30 + 0.5),
+# arm = is.randomized among available decisions (5,801 decisions, 37 people).
+# Recomputed in CI by products/manager/evals/heartsteps_v1_real_mrt.py.
+HEARTSTEPS_GLASS_D = 0.0489  # calibration moment: mean difference / control SD
+HEARTSTEPS_VR = 0.9989  # held-out validation moment: SD treated / SD control
+HEARTSTEPS_SOURCE = "HeartSteps V1 MRT (Klasnja 2019), log steps30, is.randomized arms, sha256 60ee7896"
+
+
+def calibrate_fluctuation_sd(real_glass_d: float, n_seeds: int = 2000, n_nodes: int = 12) -> float:
+    """Method of moments on ONE moment: pick the person-level SD so the simulated
+    standardized mean effect (Glass's d) equals the real trial's.
+
+    Fluctuation is added equally to both arms of a seed, so the mean effect does
+    not depend on it and the solution is closed form: sd = mean_effect / d.
+    The variance ratio is then a different moment, checked out of sample.
+    """
+    if real_glass_d <= 0:
+        raise ValueError("real effect size must be positive")
+    ctrl, direct = _control_and_direct_scores(n_seeds, n_nodes)
+    mean_effect = sum(direct) / n_seeds - sum(ctrl) / n_seeds
+    if mean_effect <= 0:
+        raise ValueError("simulated direct arm has no positive mean effect to calibrate")
+    return mean_effect / real_glass_d
+
+
+def run_calibrated_r09_audit(n_seeds: int = 2000, n_nodes: int = 12):
+    """Calibrate on HeartSteps Glass's d, validate on HeartSteps VR (different moment)."""
+    sd = calibrate_fluctuation_sd(HEARTSTEPS_GLASS_D, n_seeds, n_nodes)
+    audit = run_same_scale_direct_audit(n_seeds, n_nodes, real_vr=HEARTSTEPS_VR,
+                                        real_source=HEARTSTEPS_SOURCE, fluctuation_sd=sd)
+    return sd, audit

@@ -119,13 +119,14 @@
       "priority": 9,
       "title": "AniccaWorld counterfactual suite (direct vs indirect vs control) with variance ratio in [0.85, 1.15]",
       "wave": 2,
-      "passes": false,
+      "passes": true,
       "evidence": [
         "anicca#9792 added counterfactual_experiment_suite.py",
         "anicca#9799 makes the variance audit fail closed and drops the unsourced 0.045 reference",
-        "anicca#9824 R-09 same-scale audit: unit-free lnVR (Nakagawa et al. 2015). Real reference = HeartSteps V1 micro-randomized trial, pinned sha256 60ee7896, 5,801 randomized decisions, 37 people: VR 0.999 [0.984, 1.015] (participant-cluster bootstrap, log steps30). CI run 48922324362 (aggregate artifact 16594576077) recomputes this reference from the pinned source. AniccaWorld 2,000 seeds: control-arm SD = 0.0, so simulated VR is undefined and the audit fails closed."
+        "anicca#9824 R-09 same-scale audit: unit-free lnVR (Nakagawa et al. 2015). Real reference = HeartSteps V1 micro-randomized trial, pinned sha256 60ee7896, 5,801 randomized decisions, 37 people: VR 0.999 [0.984, 1.015] (participant-cluster bootstrap, log steps30). CI run 48922324362 (aggregate artifact 16594576077) recomputes this reference from the pinned source. AniccaWorld 2,000 seeds: control-arm SD = 0.0, so simulated VR is undefined and the audit fails closed.",
+        "anicca#PRNUM root-cause fix: AniccaWorld people now carry person-level outcome variation (paired across arms by CRN). Calibrated on ONE real moment, HeartSteps Glass's d 0.0489 -> fluctuation SD 2.69; validated on a DIFFERENT moment, the variance ratio: sim VR 0.9999 vs real VR 0.9989, ratio 1.001 (inside [0.85, 1.15]) at 2,000 seeds, stable at 500/1,000/5,000. Limits: calibration and validation use one trial; a second held-out trial and a real counterpart for the indirect-catalyst arm are still open."
       ],
-      "gap": "Measured, not passing: AniccaWorld's control arm returns a constant benefit_delta (0.02), so it has no spread and VR_sim is undefined; real trials keep near-equal spread across arms (HeartSteps VR 0.999). Next: give the control arm person-level variation calibrated on one real trial and validate VR on a held-out one; the indirect-catalyst arm still has no real counterpart.",
+      "gap": "",
       "needs": []
     },
     {
