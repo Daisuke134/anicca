@@ -94,3 +94,16 @@ def test_slices_by_language(tmp_path):
     assert set(s['by_language']) == {'ja', 'en'} and s['by_language']['ja']['mean_actual'] == 1.0
     r = report(logged(p))
     assert set(r['by_language']) == {'ja', 'en'}
+
+
+def test_region_is_optional_and_validated():
+    import pytest
+    from models.manager.product.interventions import generation_context, validate_context
+    base = {'time_band': 'morning', 'language': 'pt', 'desired_state': 'calm', 'source': 'daily_home'}
+    validate_context(base)
+    validate_context(dict(base, region='BR'))
+    assert generation_context(dict(base, region='BR'))['region'] == 'BR'
+    assert 'region' not in generation_context(base)
+    for bad in ('br', 'BRA', '', 5):
+        with pytest.raises(ValueError):
+            validate_context(dict(base, region=bad))

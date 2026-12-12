@@ -34,7 +34,8 @@ def rows(path, now=None):
                 continue
             yield {'predicted': float(score) / 10.0, 'actual': label,
                    'memories': int(sel.get('twin_memory_count') or 0),
-                   'language': (d.get('context') or {}).get('language') or 'unknown'}
+                   'language': (d.get('context') or {}).get('language') or 'unknown',
+                   'region': (d.get('context') or {}).get('region') or 'unknown'}
 
 
 def summarize(items):
@@ -56,7 +57,9 @@ def summarize(items):
             'no_memories': block([x for x in items if x['memories'] == 0]),
             'with_memories': block([x for x in items if x['memories'] > 0]),
             'by_language': {lang: block([x for x in items if x['language'] == lang])
-                            for lang in sorted({x['language'] for x in items})}}
+                            for lang in sorted({x['language'] for x in items})},
+            'by_region': {rg: block([x for x in items if x['region'] == rg])
+                          for rg in sorted({x['region'] for x in items})}}
 
 
 if __name__ == '__main__':

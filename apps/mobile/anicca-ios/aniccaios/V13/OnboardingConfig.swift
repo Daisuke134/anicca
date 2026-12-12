@@ -4,14 +4,28 @@ import Foundation
 // 出所: files/design/onboarding-v13/screens.md(デザイン承認済み 2026-12-04)
 
 enum L10n {
-    // テスト用の上書き(起動引数 -ANICCA_LANG ja / en)。未指定なら端末の言語に従う
+    // テスト用の上書き(起動引数 -ANICCA_LANG ja / en / es / pt / de / fr)。未指定なら端末の言語に従う。
+    // ja と en 以外(es / pt / de / fr)は機械翻訳(未検証)。表にない文言は英語のまま。
     static var lang: String = {
         if let forced = UserDefaults.standard.string(forKey: "ANICCA_LANG"), !forced.isEmpty {
             return forced
         }
-        return Locale.current.language.languageCode?.identifier == "ja" ? "ja" : "en"
+        switch Locale.current.language.languageCode?.identifier {
+        case "ja": return "ja"
+        case "es": return "es"
+        case "pt": return "pt"
+        case "de": return "de"
+        case "fr": return "fr"
+        default: return "en"
+        }
     }()
-    static func t(_ ja: String, _ en: String) -> String { lang == "ja" ? ja : en }
+    /// サーバーに送る端末の地域(例 US, GB, MX, BR)。なければ nil。国・地域コードのみで個人情報ではない。
+    static var region: String? { Locale.current.region?.identifier }
+    static func t(_ ja: String, _ en: String) -> String {
+        if lang == "ja" { return ja }
+        if lang == "en" { return en }
+        return L10nExtra.table[en]?[lang] ?? en
+    }
 }
 
 enum StepKind {
