@@ -2,7 +2,7 @@
   "schema_version": 1,
   "spec": "docs/superpowers/specs/2026-12-10-anicca-7pillar-architecture-and-roadmap.md",
   "spec_section": "13.2",
-  "updated_at": "2026-12-12T04:47:42Z",
+  "updated_at": "2026-12-12T18:44:21Z",
   "how_to_use": "One item per PR. Pick the lowest-priority-number item with passes=false whose needs list is empty, make it pass with a real artifact, then flip passes and add evidence in the same PR. Change only passes, evidence, gap and needs; never edit the spec text to record status. passes=true needs a merged PR or a run id in evidence.",
   "items": [
     {
@@ -52,14 +52,15 @@
       "priority": 4,
       "title": "Declutter and redesign aniccaai.com per DESIGN.md; landscape hub",
       "wave": 1,
-      "passes": false,
+      "passes": true,
       "evidence": [
-        "anicca#9792 added products/marketing/pages/aniccaai-redesign-v2.html (static page, not deployed)"
+        "anicca#9878 merged 2026-12-12T18:27Z (9e7de7f)",
+        "anicca-products#1088 merged 2026-12-12T18:37Z pin marketing revision",
+        "deploy run 49011055312 success",
+        "live readback 2026-12-12T18:44Z: / /en 78827B brand-dot=0 eyebrow=0; /ja 79236B brand-dot=0 eyebrow=0"
       ],
-      "gap": "Static page only; not live on aniccaai.com.",
-      "needs": [
-        "site-deploy"
-      ]
+      "gap": "",
+      "needs": []
     },
     {
       "id": "R-05",
