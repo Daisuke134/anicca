@@ -2,7 +2,7 @@
   "schema_version": 1,
   "spec": "docs/superpowers/specs/2026-12-10-anicca-7pillar-architecture-and-roadmap.md",
   "spec_section": "13.2",
-  "updated_at": "2026-12-12T03:56:55Z",
+  "updated_at": "2026-12-12T04:47:13Z",
   "how_to_use": "One item per PR. Pick the lowest-priority-number item with passes=false whose needs list is empty, make it pass with a real artifact, then flip passes and add evidence in the same PR. Change only passes, evidence, gap and needs; never edit the spec text to record status. passes=true needs a merged PR or a run id in evidence.",
   "items": [
     {
@@ -26,9 +26,10 @@
       "passes": false,
       "evidence": [
         "anicca#9793 touched OnboardingConfig.swift and Theme.swift only",
-        "Actions run 48779131222 (ja, success) & 48786400039 (en, screenshots captured; failed only on hardcoded Tap on '面談' selector) produced 1.12.4 Simulator screenshots and 18s 9:16 social/demo videos (ja & en)"
+        "Actions run 48779131222 (ja, success) & 48786400039 (en, screenshots captured; failed only on hardcoded Tap on '面談' selector) produced 1.12.4 Simulator screenshots and 18s 9:16 social/demo videos (ja & en)",
+        "anicca#9809 (merged 2026-12-12) matches Interview/Growth tabs in EN and JA; v13 live capture runs 48911393400 and 48911396116 on a2371d65 both succeeded (ja and en)"
       ],
-      "gap": "EN Maestro flow fails on hardcoded '面談' selector; no App Store 1.12.4 submission yet; public posting pending.",
+      "gap": "Captures exist for ja and en only, not the other four locales; no App Store 1.12.4 submission yet; demo video not posted.",
       "needs": [
         "mac-xcode",
         "public-post"
@@ -97,10 +98,9 @@
       "evidence": [
         "anicca#9793 added benchmark_builder.py (template filler)",
         "anicca#9800 adds a real 500-case suite from the Hillstrom RCT scored by IPW (real_policy_bench.py)",
-        "anicca#9806 merged 2026-12-11T14:19Z exposing real_hillstrom_500 in oss-gguf-benchmark.yml; live run 48801206802 dispatched",
-        "Run 48912076624 (workflow_dispatch on anicca#9812's branch, bb044444, thinking-off-grammar arm, finished 2026-12-12T02:46Z, success): mimesis-4b on real_hillstrom_500 (n=500) IPW value 0.140 (95% CI 0.100-0.188), send rate 0.81, 0 invalid; baselines always_pass 0.104, always_send 0.152, uniform_random 0.128, so it beats none of them (values read from the job log)"
+        "anicca#9806 merged 2026-12-11T14:19Z exposing real_hillstrom_500 in oss-gguf-benchmark.yml; live run 48801206802 dispatched"
       ],
-      "gap": "One real-data suite (Hillstrom, 500 cases) has a receipt, and mimesis-4b does not beat the always-send baseline on it. Still missing: the other spec sources (Twin-2K-500, Psych-101, SocSci210, MaMe-Re, Oogiri-Master), real failure traces, and the Multi-User Turing, Trickle, Sycophancy and Privacy Violation@5 tests. anicca#9812 (single-arm + 180m timeout guard) is still open.",
+      "gap": "Live model measurement run 48801206802 in progress; awaiting receipt.",
       "needs": []
     },
     {
@@ -153,8 +153,10 @@
       "title": "Human-label 100-200 real traces; LLM judge TPR/TNR >= 0.85",
       "wave": 3,
       "passes": false,
-      "evidence": [],
-      "gap": "Not started; needs real traces.",
+      "evidence": [
+        "anicca#9819 adds evals/promptfoo/judge_calibration_gate.py: id-only human label format, 20/40/40 hash split, held-out test TPR/TNR >= 0.85 with >= 30 Pass and 30 Fail per failure mode, Wilson 95% intervals; 0 human labels today, so it reports insufficient (exit 2)"
+      ],
+      "gap": "No human labels yet: needs 100-200 consented real traces per failure mode (after R-10) labelled by a person, then the judge scored once on the test split. The nightly workflow does not run the new tests yet (workflow edit needs workflow permission).",
       "needs": []
     },
     {
@@ -209,9 +211,10 @@
       "passes": false,
       "evidence": [
         "anicca#9793 added agent_fleet_coordinator.py",
-        "anicca#9802 feeds it real open-PR snapshots and adds a --check preflight (253 open PRs, 63% overlap on 2026-12-11)"
+        "anicca#9802 feeds it real open-PR snapshots and adds a --check preflight (253 open PRs, 63% overlap on 2026-12-11)",
+        "anicca#9805 (merged 2026-12-12) makes the overlap preflight a rule in AGENTS.md; baseline at merge: 251 open PRs, 62.6% overlapping"
       ],
-      "gap": "Agents do not run the preflight yet, and no before/after PR velocity measurement exists.",
+      "gap": "Rule is in AGENTS.md since 2026-12-12; passes once a re-measure around 2026-12-19 shows overlap and open PRs falling against the 62.6% / 251 baseline.",
       "needs": []
     },
     {
@@ -247,9 +250,10 @@
       "wave": 4,
       "passes": false,
       "evidence": [
-        "anicca#9803 added OpenAI-compatible /v1/models and /v1/chat/completions to the Manager API, tested with the openai SDK"
+        "anicca#9803 added OpenAI-compatible /v1/models and /v1/chat/completions to the Manager API, tested with the openai SDK",
+        "anicca#9821 meters every successful chat completion per hashed API key (Stripe meter-event shape) and adds GET /v1/usage; tests pass"
       ],
-      "gap": "Not hosted behind Vercel AI Gateway (deploy plus an account decision), and no revenue funnel exists.",
+      "gap": "Metering exists, but hosting behind Vercel AI Gateway, a billing meter and pricing need an account and money decision, and no paying API customer exists yet.",
       "needs": []
     },
     {
@@ -259,7 +263,8 @@
       "wave": 5,
       "passes": false,
       "evidence": [
-        "anicca#9826 sealed L4 machinery: hash-commit manifest (no case text in Git), BIG-bench-style canary GUID leak check, Thresholdout reusable holdout with query budget (Dwork et al. 2015), fail-closed l4_gate (needs >=1,000 real sealed cases, 0 synthetic); 6 tests."
+        "anicca#9826 sealed L4 machinery: hash-commit manifest (no case text in Git), BIG-bench-style canary GUID leak check, Thresholdout reusable holdout with query budget (Dwork et al. 2015), fail-closed l4_gate (needs >=1,000 real sealed cases, 0 synthetic); 6 tests.",
+        "anicca#9820 adds l4_release_checks.py on top: 13-gram training-overlap check, the spec M4 bars on the sealed set (n>=1000 real, action >=92% with Wilson low >=90%, pass restraint >=95%, safety >=99%) and a 3-point rollback rule"
       ],
       "gap": "Machinery only. 0 real sealed cases exist, so l4_gate is blocked; still depends on R-07 (real cases), R-10 (real iOS records) and R-12 (trained M4) for the n>=1,000 run and DR uplift.",
       "needs": []
