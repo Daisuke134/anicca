@@ -2,7 +2,7 @@
   "schema_version": 1,
   "spec": "docs/superpowers/specs/2026-12-10-anicca-7pillar-architecture-and-roadmap.md",
   "spec_section": "13.2",
-  "updated_at": "2026-12-12T03:13:00Z",
+  "updated_at": "2026-12-12T04:47:42Z",
   "how_to_use": "One item per PR. Pick the lowest-priority-number item with passes=false whose needs list is empty, make it pass with a real artifact, then flip passes and add evidence in the same PR. Change only passes, evidence, gap and needs; never edit the spec text to record status. passes=true needs a merged PR or a run id in evidence.",
   "items": [
     {
@@ -98,9 +98,10 @@
       "evidence": [
         "anicca#9793 added benchmark_builder.py (template filler)",
         "anicca#9800 adds a real 500-case suite from the Hillstrom RCT scored by IPW (real_policy_bench.py)",
-        "anicca#9806 merged 2026-12-11T14:19Z exposing real_hillstrom_500 in oss-gguf-benchmark.yml; live run 48801206802 dispatched"
+        "anicca#9806 merged 2026-12-11T14:19Z exposing real_hillstrom_500 in oss-gguf-benchmark.yml; live run 48801206802 dispatched",
+        "Run 48912076624 (workflow_dispatch on anicca#9812's branch, bb044444, thinking-off-grammar arm, finished 2026-12-12T02:46Z, success): mimesis-4b on real_hillstrom_500 (n=500) IPW value 0.140 (95% CI 0.100-0.188), send rate 0.81, 0 invalid; baselines always_pass 0.104, always_send 0.152, uniform_random 0.128, so it beats none of them (values read from the job log)"
       ],
-      "gap": "Live model measurement run 48801206802 in progress; awaiting receipt.",
+      "gap": "One real-data suite (Hillstrom, 500 cases) has a receipt, and mimesis-4b does not beat the always-send baseline on it. Still missing: the other spec sources (Twin-2K-500, Psych-101, SocSci210, MaMe-Re, Oogiri-Master), real failure traces, and the Multi-User Turing, Trickle, Sycophancy and Privacy Violation@5 tests. anicca#9812 (single-arm + 180m timeout guard) is still open.",
       "needs": []
     },
     {
