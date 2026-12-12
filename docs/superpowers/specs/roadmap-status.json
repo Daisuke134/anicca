@@ -262,7 +262,8 @@
       "wave": 5,
       "passes": false,
       "evidence": [
-        "anicca#9826 sealed L4 machinery: hash-commit manifest (no case text in Git), BIG-bench-style canary GUID leak check, Thresholdout reusable holdout with query budget (Dwork et al. 2015), fail-closed l4_gate (needs >=1,000 real sealed cases, 0 synthetic); 6 tests."
+        "anicca#9826 sealed L4 machinery: hash-commit manifest (no case text in Git), BIG-bench-style canary GUID leak check, Thresholdout reusable holdout with query budget (Dwork et al. 2015), fail-closed l4_gate (needs >=1,000 real sealed cases, 0 synthetic); 6 tests.",
+        "anicca#9820 adds l4_release_checks.py on top: 13-gram training-overlap check, the spec M4 bars on the sealed set (n>=1000 real, action >=92% with Wilson low >=90%, pass restraint >=95%, safety >=99%) and a 3-point rollback rule"
       ],
       "gap": "Machinery only. 0 real sealed cases exist, so l4_gate is blocked; still depends on R-07 (real cases), R-10 (real iOS records) and R-12 (trained M4) for the n>=1,000 run and DR uplift.",
       "needs": []
