@@ -34,6 +34,10 @@ class TwinEntity:
     active_hours: tuple[int, ...] = tuple(range(8, 23))
     subgroup: str = "general"
     memory: list[str] = field(default_factory=list)
+    # Person-level outcome variation the intervention does not explain (R-09).
+    # Real people differ from day to day whether or not they get an
+    # intervention; 0.0 keeps the old deterministic behaviour.
+    outcome_fluctuation: float = 0.0
 
     def is_active_at(self, hour_of_day: int) -> bool:
         return int(hour_of_day) % 24 in self.active_hours
@@ -102,7 +106,7 @@ class MobileAppGameMaster(GameMaster):
         active = target.is_active_at(world.hour_of_day)
 
         if action.kind == "none":
-            benefit = 0.08 if not active else 0.02
+            benefit = (0.08 if not active else 0.02) + target.outcome_fluctuation
             return WorldStepOutcome(
                 surface=self.surface_name,
                 target_id=action.target_id,
@@ -127,6 +131,7 @@ class MobileAppGameMaster(GameMaster):
             discomfort = 0.05 * (1.0 - effective)
 
         target.suffering_level = _clamp01(target.suffering_level - max(0.0, benefit))
+        benefit += target.outcome_fluctuation  # reported outcome only, not the state update
         target.memory.append(f"{action.channel}:{action.kind}:{action.content[:40]}")
         return WorldStepOutcome(
             surface=self.surface_name,
