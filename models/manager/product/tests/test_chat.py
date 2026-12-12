@@ -117,3 +117,28 @@ def test_chat_companion_retries_once_after_empty_content(monkeypatch):
     reply = ChatCompanion('https://example.invalid/v1', 'm', api_key='k')('Feeling low', {'lang': 'en'})
     assert reply == 'I am here with you.'
     assert len(calls) == 2 and calls[0] >= 1500
+
+
+def test_chat_companion_strips_think_tags_and_retries_if_only_think(monkeypatch):
+    import io, json as _json
+    from models.manager.product.interventions import ChatCompanion
+    calls = []
+
+    class FakeResp(io.BytesIO):
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+
+    def fake_urlopen(request, timeout):
+        calls.append(1)
+        if len(calls) == 1:
+            content = '<think>internal reasoning only</think>'
+        else:
+            content = '<think>short thought</think> Deep breath — one tiny step is enough.'
+        return FakeResp(_json.dumps({'choices': [{'message': {'content': content}}]}).encode())
+
+    monkeypatch.setattr('urllib.request.urlopen', fake_urlopen)
+    reply = ChatCompanion('https://example.invalid/v1', 'm', api_key='k')('Stuck', {'lang': 'en'})
+    assert reply == 'Deep breath — one tiny step is enough.'
+    assert len(calls) == 2
