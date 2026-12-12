@@ -148,7 +148,7 @@
       "wave": 3,
       "passes": false,
       "evidence": [
-        "R-11 PR adds evals/promptfoo/judge_calibration_gate.py: id-only human label format, 20/40/40 hash split, held-out test TPR/TNR >= 0.85 with >= 30 Pass and 30 Fail per failure mode, Wilson 95% intervals; 0 human labels today, so it reports insufficient (exit 2)"
+        "anicca#9819 adds evals/promptfoo/judge_calibration_gate.py: id-only human label format, 20/40/40 hash split, held-out test TPR/TNR >= 0.85 with >= 30 Pass and 30 Fail per failure mode, Wilson 95% intervals; 0 human labels today, so it reports insufficient (exit 2)"
       ],
       "gap": "No human labels yet: needs 100-200 consented real traces per failure mode (after R-10) labelled by a person, then the judge scored once on the test split. The nightly workflow does not run the new tests yet (workflow edit needs workflow permission).",
       "needs": []
