@@ -16,6 +16,8 @@ struct MainTabsView: View {
                         L10n.t6(ja: "ホーム", en: "Home", es: "Inicio", fr: "Accueil", de: "Start", ptBR: "Início"),
                         systemImage: "message.fill"
                     )
+                    // R-02: locale 非依存でタブを叩けるよう accessibility id を付ける (JA ラベル依存をなくす)
+                    .accessibilityIdentifier("v13-tab-home")
                 }
                 .tag(0)
             InterviewHomeView()
@@ -24,6 +26,7 @@ struct MainTabsView: View {
                         L10n.t6(ja: "面談", en: "Interview", es: "Entrevista", fr: "Entretien", de: "Gespräch", ptBR: "Entrevista"),
                         systemImage: "questionmark.bubble.fill"
                     )
+                    .accessibilityIdentifier("v13-tab-interview")
                 }
                 .tag(1)
             FutureSimulationView(onApplyInHome: { tab = 0 })
@@ -32,6 +35,7 @@ struct MainTabsView: View {
                         L10n.t6(ja: "これから", en: "Future", es: "Futuro", fr: "Futur", de: "Zukunft", ptBR: "Futuro"),
                         systemImage: "sparkles"
                     )
+                    .accessibilityIdentifier("v13-tab-future")
                 }
                 .tag(2)
             GrowthView()
@@ -40,6 +44,7 @@ struct MainTabsView: View {
                         L10n.t6(ja: "グロース", en: "Growth", es: "Crecimiento", fr: "Partage", de: "Wachstum", ptBR: "Indicar"),
                         systemImage: "person.2.fill"
                     )
+                    .accessibilityIdentifier("v13-tab-growth")
                 }
                 .tag(3)
         }

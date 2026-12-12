@@ -1,4 +1,7 @@
 # ライブアプリ v13 キャプチャ用フロー(Daisuke依頼 12/5)。購入はしない。ペイウォールは既存アプリの RevenueCat 実画面。
+# R-02 多言語対応: タブのタップは画面の accessibility id を第一に使い、表示テキストは全6言語のどれにも
+# 当たる正規表現をフォールバックにする(JA ラベル単独依存をなくす。en run 48786400039 は "面談" 単独
+# セレクタで element not found になった)。入力文字列と言語引数は workflow が locale ごとに sed で差し替える。
 appId: ai.anicca.app.ios
 ---
 - launchApp:
@@ -7,7 +10,7 @@ appId: ai.anicca.app.ios
     arguments:
       ANICCA_LANG: ja
 - extendedWaitUntil: { visible: { id: "v13-s00-continue" }, timeout: 60000 }
-- assertVisible: { text: "(?s)わたしはアニッチャ.*" } # 要素全体は「わたしはアニッチャ。\n話したいときは、ここに来てね」
+- assertVisible: { text: "(?s)(わたしはアニッチャ|I'm Anicca).*" } # 要素全体は「わたしはアニッチャ。\n話したいときは、ここに来てね」
 - takeScreenshot: 01-welcome
 - tapOn: { id: "v13-s00-continue" }
 - extendedWaitUntil: { visible: { id: "v13-s01-input" }, timeout: 15000 }
@@ -151,12 +154,14 @@ appId: ai.anicca.app.ios
       ANICCA_LANG: ja
 - waitForAnimationToEnd
 - takeScreenshot: 53b-relaunched
-- tapOn: { text: "面談|Interview" }
+# 面談タブ: 表示テキスト(JAラベル)単独ではなくタブの accessibility id を第一に使い、全6言語のラベルに当たる正規表現をフォールバックにする
+- tapOn: { id: "v13-tab-interview", optional: true }
+- tapOn: { text: "面談|Interview|Entrevista|Entretien|Gespräch" }
 - takeScreenshot: 53c-after-tab-tap
-# InterviewHomeView はコンテナの accessibilityIdentifier("v13-ivtab") が子要素のIDを上書きするため、id ではなく表示テキストで待つ/タップする (run 48070934829 の hierarchy で確認)
-- extendedWaitUntil: { visible: { text: "面談をはじめる|Start interview" }, timeout: 10000 }
+# InterviewHomeView のCTAは accessibilityIdentifier("v13-ivtab-start") で安定して待つ/タップする
+- extendedWaitUntil: { visible: { id: "v13-ivtab-start" }, timeout: 10000 }
 - takeScreenshot: 54-ivtab-landing
-- tapOn: { text: "面談をはじめる|Start interview" }
+- tapOn: { id: "v13-ivtab-start" }
 - extendedWaitUntil: { visible: { id: "v13-iv-progress" }, timeout: 10000 }
 - takeScreenshot: 55-ivtab-q
 - tapOn: { id: "v13-iv-B1-opt1" }
@@ -164,12 +169,14 @@ appId: ai.anicca.app.ios
 - extendedWaitUntil: { visible: { id: "v13-iv-close" }, timeout: 15000 }
 - tapOn: { id: "v13-iv-close" }
 - waitForAnimationToEnd
-- extendedWaitUntil: { visible: { text: "面談をはじめる|Start interview" }, timeout: 10000 }
-- tapOn: { text: "これから|Future" }
+- extendedWaitUntil: { visible: { id: "v13-ivtab-start" }, timeout: 10000 }
+- tapOn: { id: "v13-tab-future", optional: true }
+- tapOn: { text: "これから|Future|Futuro|Futur|Zukunft" }
 - extendedWaitUntil: { visible: { id: "v13-future-chart" }, timeout: 10000 }
 - takeScreenshot: 57-future-sim
 - tapOn: { id: "v13-future-arm-mindful_silence" }
 - waitForAnimationToEnd
 - takeScreenshot: 58-future-sim-silence
-- tapOn: { text: "グロース|Growth" }
+- tapOn: { id: "v13-tab-growth", optional: true }
+- tapOn: { text: "グロース|Growth|Crecimiento|Partage|Wachstum|Indicar" }
 - takeScreenshot: 56-growth

@@ -2,17 +2,19 @@ name: Anicca v13 live-app capture
 
 # Screenshots of the live app's v13 flow (onboarding -> real RevenueCat paywall -> chat).
 # No purchase is made. Runs on workflow_dispatch, or on a push that touches this file / the flow.
+# R-02: dispatch any of the 6 supported locales (ja/en/es/fr/de/pt-BR). Tab navigation in the
+# maestro flow uses accessibility ids (with an all-locale text regex fallback), not the JA label.
 on:
   workflow_dispatch:
     inputs:
       lang:
-        description: 'Simulator language (ja or en)'
+        description: 'Simulator language: ja, en, es, fr, de, pt-BR'
         default: 'ja'
       paywall_mock:
         description: 'yes = verification-only stand-in StoreKit products so the paywall layout renders (never shipped)'
         default: 'no'
   push:
-    branches: [feat/v13-into-live-app]
+    branches: [feat/v13-into-live-app, feat/r02-6locale-capture]
     paths:
       - '.github/workflows/anicca-v13-live-capture.yml'
       - 'apps/mobile/anicca-ios/maestro/v13-live-capture/**'
@@ -61,31 +63,50 @@ jobs:
             CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || { grep -E "error:" build.log | head -30; exit 1; }
           APP=$(find build/Build/Products -maxdepth 2 -name '*.app' | grep -i iphonesimulator | head -1)
           echo "APP=$APP" >> "$GITHUB_ENV"
-      - name: Boot Japanese simulator and install
+      - name: Boot simulator and install (locale from input)
         run: |
           export PATH="$HOME/.maestro/bin:$PATH"
+          LANG_IN="${{ github.event.inputs.lang || 'ja' }}"
+          case "$LANG_IN" in
+            ja) LOC="ja_JP" ;;
+            en) LOC="en_US" ;;
+            es) LOC="es_ES" ;;
+            fr) LOC="fr_FR" ;;
+            de) LOC="de_DE" ;;
+            pt-BR|pt_BR|pt) LANG_IN="pt-BR"; LOC="pt_BR" ;;
+            *) LANG_IN="ja"; LOC="ja_JP" ;;
+          esac
           SIM=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone [0-9A-Za-z ]+' | sed 's/ *$//')
           UDID=$(xcrun simctl list devices available | grep -m1 "$SIM" | grep -oE '[0-9A-F-]{36}')
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array ${{ github.event.inputs.lang || 'ja' }}
-          xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string ${{ (github.event.inputs.lang == 'en') && 'en_US' || 'ja_JP' }}
+          xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array "$LANG_IN"
+          xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string "$LOC"
           xcrun simctl status_bar "$UDID" override --time '9:41' --batteryState charged --batteryLevel 100 || true
           xcrun simctl install "$UDID" "$APP"
-          if [ "${{ github.event.inputs.lang }}" = "en" ]; then
-            xcrun simctl spawn "$UDID" defaults write ai.anicca.app.ios ANICCA_LANG en
-          fi
+          xcrun simctl spawn "$UDID" defaults write ai.anicca.app.ios ANICCA_LANG "$LANG_IN"
           echo "UDID=$UDID" >> "$GITHUB_ENV"
+          echo "LANG_IN=$LANG_IN" >> "$GITHUB_ENV"
       - name: Run capture flow
         run: |
           set -o pipefail
           export PATH="$HOME/.maestro/bin:$PATH"
+          LANG_IN="${{ github.event.inputs.lang || 'ja' }}"
+          case "$LANG_IN" in pt-BR|pt_BR|pt) LANG_IN="pt-BR";; esac
           mkdir -p out
-          FLOW=../maestro/v13-live-capture/capture.yaml
-          if [ "${{ github.event.inputs.lang }}" = "en" ]; then
-            sed -e '/assertVisible/d' -e 's/ANICCA_LANG: ja/ANICCA_LANG: en/' -e 's/ダイス/Daisuke/; s/朝ちゃんと起きたい/Wake up on time/; s/こんにちは/Hello/' maestro/v13-live-capture/capture.yaml > maestro/v13-live-capture/capture-en.yaml
-            FLOW=../maestro/v13-live-capture/capture-en.yaml
+          SRC=maestro/v13-live-capture/capture.yaml
+          GEN=maestro/v13-live-capture/capture-${LANG_IN}.yaml
+          FLOW="../maestro/v13-live-capture/capture-${LANG_IN}.yaml"
+          if [ "$LANG_IN" = "ja" ]; then
+            cp "$SRC" "$GEN"
+          else
+            sed -e "s/ANICCA_LANG: ja/ANICCA_LANG: ${LANG_IN}/g" \
+                -e 's/ダイス/Daisuke/g' \
+                -e 's/朝ちゃんと起きたい/Wake up on time/g' \
+                -e 's/こんにちは/Hello/g' \
+                "$SRC" > "$GEN"
           fi
+          echo "flow: $LANG_IN locale" > out/locale.txt
           cp build.log config-source.txt out/ || true
           xcrun simctl io "$UDID" recordVideo --codec h264 out/capture.mp4 > out/record.log 2>&1 &
           REC=$!
@@ -108,5 +129,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v13-live-capture
+          name: v13-live-capture-${{ github.event.inputs.lang || 'ja' }}
           path: apps/mobile/anicca-ios/out
