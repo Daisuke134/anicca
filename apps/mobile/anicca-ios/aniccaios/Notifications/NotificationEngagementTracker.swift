@@ -75,6 +75,8 @@ enum NotificationEngagementTracker {
     static func captureReceived(
         _ notification: UNNotification,
         distinctId: String,
+        appVersion: String? = nil,
+        appBuild: String? = nil,
         transport: PostHogCapturing = PostHogCaptureTransport.shared,
         mixpanel: @escaping @MainActor (AnalyticsEvent, [String: MixpanelType]) -> Void = NotificationEngagementTracker.reportToMixpanel
     ) -> Bool {
@@ -85,12 +87,14 @@ enum NotificationEngagementTracker {
             category: request.content.categoryIdentifier,
             requestIdentifier: request.identifier,
             appState: "foreground",
+            appVersion: appVersion,
+            appBuild: appBuild,
             distinctId: distinctId,
             transport: transport,
-            mixpanel: mixpanel
+            mixpanel: mixpanel,
+            body: request.content.body
         )
     }
-
     /// Open: `userNotificationCenter(_:didReceive:)`. Dismissals are skipped.
     @MainActor
     @discardableResult
@@ -98,6 +102,8 @@ enum NotificationEngagementTracker {
         _ response: UNNotificationResponse,
         dismissAllActionIdentifier: String? = nil,
         distinctId: String,
+        appVersion: String? = nil,
+        appBuild: String? = nil,
         transport: PostHogCapturing = PostHogCaptureTransport.shared,
         mixpanel: @escaping @MainActor (AnalyticsEvent, [String: MixpanelType]) -> Void = NotificationEngagementTracker.reportToMixpanel
     ) -> Bool {
@@ -116,9 +122,12 @@ enum NotificationEngagementTracker {
             category: request.content.categoryIdentifier,
             requestIdentifier: request.identifier,
             actionIdentifier: actionIdentifier,
+            appVersion: appVersion,
+            appBuild: appBuild,
             distinctId: distinctId,
             transport: transport,
-            mixpanel: mixpanel
+            mixpanel: mixpanel,
+            body: request.content.body
         )
     }
 
@@ -151,7 +160,8 @@ enum NotificationEngagementTracker {
         appBuild: String? = nil,
         distinctId: String,
         transport: PostHogCapturing = PostHogCaptureTransport.shared,
-        mixpanel: @escaping @MainActor (AnalyticsEvent, [String: MixpanelType]) -> Void = NotificationEngagementTracker.reportToMixpanel
+        mixpanel: @escaping @MainActor (AnalyticsEvent, [String: MixpanelType]) -> Void = NotificationEngagementTracker.reportToMixpanel,
+        body: String = ""
     ) -> Bool {
         let personId = distinctId.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !personId.isEmpty else {
@@ -168,7 +178,8 @@ enum NotificationEngagementTracker {
             appState: appState,
             lang: lang,
             appVersion: appVersion,
-            appBuild: appBuild
+            appBuild: appBuild,
+            body: body
         )
         mixpanel(event.mixpanelEvent, mixpanelProperties(props))
         transport.capture(event: event.rawValue, distinctId: personId, properties: props)
@@ -208,7 +219,8 @@ enum NotificationEngagementTracker {
         appState: String? = nil,
         lang: String? = nil,
         appVersion: String? = nil,
-        appBuild: String? = nil
+        appBuild: String? = nil,
+        body: String = ""
     ) -> [String: Any] {
         let deliveryId = nonEmpty(userInfo["delivery_id"])
             ?? nonEmpty(userInfo["deliveryId"])
@@ -217,6 +229,7 @@ enum NotificationEngagementTracker {
         let quoteId = nonEmpty(userInfo["quoteId"])
         let variant = nonEmpty(userInfo["variant"])
         let deliveryDayLocal = nonEmpty(userInfo["deliveryDayLocal"])
+        let templateId = NotificationTemplateIdentity.templateId(quoteId: quoteId, body: body)
 
         var props: [String: Any] = [
             // Required by T1207-0945: identity, category and slot on every event.
@@ -231,6 +244,10 @@ enum NotificationEngagementTracker {
             // Manager-selected variant / probability are not shipped in the payload.
             "variant": orNull(variant),
             "quote_id": orNull(quoteId),
+            // T1212-0945: stable template identity for the per-person 7-day
+            // repeat rate (quote id when the payload carries one, else body hash).
+            // `quote_id` is null on every send today and `nudge_id` is per-send.
+            "template_id": orNull(templateId),
             "local_hour": orNull(localHour(from: slot)),
             "lang": orNull(lang.flatMap { nonEmpty($0) }),
             "decision_source": decisionSource,

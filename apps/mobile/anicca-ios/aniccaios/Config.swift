@@ -134,4 +134,10 @@ enum AppConfig {
     static var appVersion: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
     }
+
+    /// Build number, sent as `$app_build` on notification events so a PostHog read
+    /// can separate two builds of the same marketing version (T1212-0945).
+    static var appBuild: String {
+        Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "0"
+    }
 }
