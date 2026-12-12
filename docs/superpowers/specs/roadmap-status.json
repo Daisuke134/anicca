@@ -2,7 +2,7 @@
   "schema_version": 1,
   "spec": "docs/superpowers/specs/2026-12-10-anicca-7pillar-architecture-and-roadmap.md",
   "spec_section": "13.2",
-  "updated_at": "2026-12-12T03:53:24Z",
+  "updated_at": "2026-12-12T04:47:53Z",
   "how_to_use": "One item per PR. Pick the lowest-priority-number item with passes=false whose needs list is empty, make it pass with a real artifact, then flip passes and add evidence in the same PR. Change only passes, evidence, gap and needs; never edit the spec text to record status. passes=true needs a merged PR or a run id in evidence.",
   "items": [
     {
