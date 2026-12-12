@@ -22,7 +22,7 @@ struct ChatClient {
         if !refresh, let t = UserDefaults.standard.string(forKey: Self.tokenKey) { return t }
         var req = URLRequest(url: baseURL.appendingPathComponent("auth/guest"))
         req.httpMethod = "POST"
-        req.timeoutInterval = 45   // 無料枠の中継は無通信後の初回が約20秒以上かかる
+        req.timeoutInterval = 20   // コールドスタート時も長く固まらないよう20秒で打ち切り再試行
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.httpBody = try? JSONSerialization.data(withJSONObject: ["device_id": Self.deviceID])
         guard let (data, resp) = try? await session.data(for: req),
@@ -42,29 +42,51 @@ struct ChatClient {
         _ = try? await URLSession.shared.data(for: req)
     }
 
-    /// 失敗・遅延(60秒)・不正な応答は nil(呼び出し側は「つながらない」と正直に表示する)
+    /// 失敗・遅延・不正な応答は nil(呼び出し側は再試行ボタン付きで正直に表示する)
+    /// Apple JWT が中継と不一致(401)でもゲストトークンへ即切替し、最大3回(各20秒)で確実に復帰する。
     func reply(to message: String, context: [String: String], replyToDeliveryId: String? = nil) async -> String? {
-        for attempt in 0..<2 {
-            guard let t = await token(refresh: attempt == 1) else { return nil }
+        var forceGuestRefresh = false
+        for attempt in 0..<3 {
+            guard let t = await token(refresh: forceGuestRefresh || attempt > 0) else {
+                if attempt < 2 {
+                    await ChatClient.warmUp(baseURL: baseURL)
+                    try? await Task.sleep(nanoseconds: 500_000_000)
+                    continue
+                }
+                return nil
+            }
             var req = URLRequest(url: baseURL.appendingPathComponent("manager/chat"))
             req.httpMethod = "POST"
-            req.timeoutInterval = 60
+            req.timeoutInterval = 20
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.setValue("Bearer " + t, forHTTPHeaderField: "Authorization")
             var payload: [String: Any] = ["message": message, "context": context]
             if let rid = replyToDeliveryId { payload["reply_to_delivery_id"] = rid }   // 刺激への返答であることをManagerに伝える(#1385。未知の項目は無視される)
             req.httpBody = try? JSONSerialization.data(withJSONObject: payload)
-            req.timeoutInterval = 30   // 1回30秒。失敗は1回だけ再試行(合計で最大約60秒。「考え中」のまま長く固まらない)
             guard let (data, resp) = try? await session.data(for: req),
                   let code = (resp as? HTTPURLResponse)?.statusCode else {
-                if attempt == 0 { continue }   // 通信失敗・タイムアウトは新しいトークンで1回だけ再試行
+                if attempt < 2 {
+                    await ChatClient.warmUp(baseURL: baseURL)
+                    try? await Task.sleep(nanoseconds: 500_000_000)
+                    continue
+                }
                 return nil
             }
-            if (code == 401 || code >= 500) && attempt == 0 { continue }   // トークン期限切れ/サーバ一時エラー→再試行
+            if code == 401 && attempt < 2 {
+                forceGuestRefresh = true
+                continue
+            }
+            if code >= 500 && attempt < 2 {
+                try? await Task.sleep(nanoseconds: 600_000_000)
+                continue
+            }
             guard code == 200,
                   let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let r = obj["reply"] as? String, !r.trimmingCharacters(in: .whitespaces).isEmpty
-            else { return nil }
+                  let r = obj["reply"] as? String, !r.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            else {
+                if attempt < 2 { continue }
+                return nil
+            }
             return r
         }
         return nil

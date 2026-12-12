@@ -525,8 +525,9 @@ class ChatCompanion:
             except (OSError, ValueError) as exc:
                 last_error = OSError('upstream error: %s' % type(exc).__name__)
                 continue
-            reply = (((payload.get('choices') or [{}])[0].get('message') or {})
-                     .get('content') or '').strip()
+            raw_reply = (((payload.get('choices') or [{}])[0].get('message') or {})
+                         .get('content') or '')
+            reply = re.sub(r'<think>.*?</think>', '', raw_reply, flags=re.DOTALL).strip()
             if reply:
                 return reply
             last_error = OSError('empty generation')
