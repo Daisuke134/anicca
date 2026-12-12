@@ -38,6 +38,18 @@ class SmokeGateTest(unittest.TestCase):
         self.assertEqual(report["judge_version"], "managerbench-smoke-judge-v1/offline-receipt-replay")
         self.assertEqual(report["budgets"]["estimated_cost_usd"]["actual"], 0.0)
 
+    def test_receipt_replay_metadata_stays_separate_from_event_data(self):
+        report = self.evaluate()
+        self.assertEqual(report["surface"], "managerbench")
+        self.assertEqual(report["artifact_type"], "benchmark_receipt_replay")
+        forbidden = {"case_id", "delivery_id", "subject_id", "record_kind",
+                     "observed_outcome", "outcome_observed"}
+        for row in [report, *report["measured"]]:
+            self.assertFalse(forbidden.intersection(row))
+        changed = {**self.manifest, "artifact_type": "event_record"}
+        self.assertFalse(gate.evaluate(self.current, changed, elapsed_seconds=0.01,
+                                       estimated_cost_usd=0.0)["passed"])
+
     def test_missing_row_fails(self):
         changed = copy.deepcopy(self.current)
         expected_key = tuple(self.manifest["expected_rows"][0][field] for field in gate.ROW_FIELDS)
