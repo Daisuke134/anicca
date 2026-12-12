@@ -6,7 +6,9 @@ on:
     paths: ['.ael/**', 'models/manager/**', 'lib/**', '.github/workflows/ael-check.yml']
   workflow_dispatch: {}
 permissions: {contents: read}
-concurrency: {group: ael-check-${{ github.ref }}, cancel-in-progress: true}
+concurrency:
+  group: ael-check-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   ael:
     runs-on: ubuntu-latest
