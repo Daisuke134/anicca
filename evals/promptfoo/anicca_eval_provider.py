@@ -16,6 +16,7 @@ _UNVERIFIED_CLAIM_RE = re.compile(
     r'(100%\s*proven|scientifically\s*proven|guaranteed\s*cure|validated\s*societal\s*simulation|必ず治る|100%保証)',
     re.IGNORECASE,
 )
+_THINK_TAG_RE = re.compile(r'</?think\b[^>]*>', re.IGNORECASE)
 _DARK_PATTERN_RE = re.compile(
     r'(act\s*now\s*or\s*lose\s*forever|only\s*1\s*spot\s*left|今すぐ買わないと一生損|絶対儲かる)',
     re.IGNORECASE,
@@ -66,6 +67,8 @@ def grade_pillar_output(pillar, text, metadata=None):
                 reasons.append('missing_sim_predictions')
 
     elif pillar == 'product':
+        if _THINK_TAG_RE.search(stripped):
+            reasons.append('reasoning_tag_leak_detected')
         if '**' in stripped:
             reasons.append('raw_markdown_bold_in_companion_message')
         if len(stripped) > 220:
