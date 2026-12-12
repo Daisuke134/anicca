@@ -1,0 +1,81 @@
+"""R-10 readout: consented, real v2 decision records per surface, toward 50 -> 100.
+
+Reuses the ManagerBench v2 exporter (``export_cases.export_journal_cases``),
+which already applies consent gating, availability, synthetic separation and
+consent withdrawal, so the R-10 count and the benchmark intake can never
+disagree. On top of it this adds only what R-10 asks for:
+
+* per-surface counts over the four v2 surfaces (home, push, chat, poyo_tap);
+* ``linked_to_outcome``: real cases whose outcome is observed (not
+  ``window_open`` / ``delivery_unconfirmed``);
+* ``passes`` = real consented cases >= 100.
+
+Notification totals are never used as a stand-in (board #1863 R-10 row).
+Read-only: it never writes to the journal.
+
+Usage::
+
+    python3 -m models.manager.product.consented_record_count --journal ~/.anicca/manager_decisions.jsonl
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from dataclasses import asdict, dataclass, field
+
+from models.manager.product.decision_records import _V2_SURFACES
+from models.manager.product.export_cases import export_journal_cases
+
+R10_FIRST_TARGET = 50
+R10_PASS_TARGET = 100
+_UNOBSERVED = {'window_open', 'delivery_unconfirmed'}
+
+
+@dataclass
+class R10Count:
+    real_consented: int = 0
+    by_surface: dict[str, int] = field(default_factory=dict)
+    linked_to_outcome: int = 0
+    excluded: dict[str, int] = field(default_factory=dict)
+    first_target: int = R10_FIRST_TARGET
+    pass_target: int = R10_PASS_TARGET
+
+    @property
+    def passes(self) -> bool:
+        return self.real_consented >= self.pass_target
+
+    def as_dict(self) -> dict:
+        d = asdict(self)
+        d['passes'] = self.passes
+        return d
+
+
+def count_journal(path: str | os.PathLike, now: float | None = None) -> R10Count:
+    exported = export_journal_cases(path, now=now, include_synthetic=False)
+    real = [c for c in exported['cases'] if c['is_synthetic'] is False]
+    by_surface = {s: 0 for s in sorted(_V2_SURFACES)}
+    for c in real:
+        by_surface[c['surface']] = by_surface.get(c['surface'], 0) + 1
+    counts = exported['counts']
+    return R10Count(
+        real_consented=len(real),
+        by_surface=by_surface,
+        linked_to_outcome=sum(1 for c in real if c['outcome_status'] not in _UNOBSERVED),
+        excluded={k: v for k, v in counts.items() if k.startswith('excluded_')},
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description='R-10 consented real v2 record count')
+    ap.add_argument(
+        '--journal',
+        default=os.environ.get('MANAGER_DECISION_JOURNAL', os.path.expanduser('~/.anicca/manager_decisions.jsonl')),
+    )
+    args = ap.parse_args(argv)
+    print(json.dumps(count_journal(args.journal).as_dict(), ensure_ascii=False, sort_keys=True))
+    return 0
+
+
+if __name__ == '__main__':  # pragma: no cover
+    raise SystemExit(main())
