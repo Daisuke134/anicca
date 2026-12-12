@@ -209,9 +209,10 @@
       "passes": false,
       "evidence": [
         "anicca#9793 added agent_fleet_coordinator.py",
-        "anicca#9802 feeds it real open-PR snapshots and adds a --check preflight (253 open PRs, 63% overlap on 2026-12-11)"
+        "anicca#9802 feeds it real open-PR snapshots and adds a --check preflight (253 open PRs, 63% overlap on 2026-12-11)",
+        "anicca#9805 (merged 2026-12-12) makes the overlap preflight a rule in AGENTS.md; baseline at merge: 251 open PRs, 62.6% overlapping"
       ],
-      "gap": "Agents do not run the preflight yet, and no before/after PR velocity measurement exists.",
+      "gap": "Rule is in AGENTS.md since 2026-12-12; passes once a re-measure around 2026-12-19 shows overlap and open PRs falling against the 62.6% / 251 baseline.",
       "needs": []
     },
     {
