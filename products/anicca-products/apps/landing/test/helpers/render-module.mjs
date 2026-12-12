@@ -20,7 +20,11 @@ export function compiled(file){
   let target;
   if(name.startsWith('.')||name.startsWith('@/')){target=name.startsWith('@/')?resolve(root,name.slice(2)):resolve(dirname(path),name);if(!extname(target))target=['.ts','.tsx','.mjs','.js'].map(e=>target+e).find(existsSync);if(!target)throw new Error('Missing '+name);}
   else target=require.resolve(name);
-  replacements.push([specifier.getStart(parsed),specifier.end,JSON.stringify(/\.tsx?$/.test(target)?compiled(target):pathToFileURL(target).href)]);
+  // Embed fixture JSON as an ESM default export; Node 20 and 22 differ on JSON import syntax.
+  const url=target.endsWith('.json')
+   ? 'data:text/javascript;base64,'+Buffer.from('export default '+JSON.stringify(JSON.parse(readFileSync(target,'utf8')))).toString('base64')
+   : /\.tsx?$/.test(target)?compiled(target):pathToFileURL(target).href;
+  replacements.push([specifier.getStart(parsed),specifier.end,JSON.stringify(url)]);
  }
  for(const [start,end,value] of replacements.reverse())outputText=outputText.slice(0,start)+value+outputText.slice(end);
  const url='data:text/javascript;base64,'+Buffer.from(outputText).toString('base64');cache.set(path,url);return url;

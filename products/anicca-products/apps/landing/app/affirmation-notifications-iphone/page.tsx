@@ -122,6 +122,9 @@ export default async function AffirmationNotificationsHowToPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}
       />
+      <p style={{ maxWidth: "42rem", margin: "0 auto", padding: "0 1rem", textAlign: "center" }}>
+        Published <time dateTime="2026-11-29">November 29, 2026</time>.
+      </p>
       <section
         style={{ maxWidth: "42rem", margin: "0 auto", padding: "2rem 1rem" }}
       >
@@ -148,6 +151,14 @@ export default async function AffirmationNotificationsHowToPage() {
         <br />
         <Link href="/lock-screen-affirmations-iphone">
           Lock screen affirmations: the complete guide →
+        </Link>
+        <br />
+        <Link href="/affirmation-wallpaper-iphone">
+          How to set an affirmation as your iPhone wallpaper →
+        </Link>
+        <br />
+        <Link href="/affirmation-practice-iphone">
+          How to practice affirmations on your iPhone →
         </Link>
         <br />
         <Link href="/about">About Anicca →</Link>

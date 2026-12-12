@@ -62,7 +62,12 @@ test('four app detail and blog CTAs preserve their destinations with eight disti
    assert.ok(hrefs.length>0,`${entry.slug} ${surface} CTA missing`);
    for(const href of hrefs)assert.equal(href,url.href,`${entry.slug} ${surface} CTA`);
   }
-  if(entry.slug==='thankful')assert.equal(JSON.parse(detail.match(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)[1]).downloadUrl,app.store);
+  if(entry.slug==='thankful'){
+   const json=JSON.parse(detail.match(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)[1]);
+   const listing=(Array.isArray(json)?json:[json]).find(item=>item['@type']==='SoftwareApplication');
+   assert.equal(listing?.downloadUrl,'https://apps.apple.com/us/app/thankful-gratitude-journal/id6759514159');
+   assert.equal(listing.downloadUrl,app.store);
+  }
  }
  assert.equal(tokens.size,8);assert.deepEqual(apps.map(app=>app.store),stores);
  for(const id of ['6755129214','6759667221']){

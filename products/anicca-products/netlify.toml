@@ -55,8 +55,8 @@
 
 [[redirects]]
   from = "/life-manager"
-  to = "/lm"
-  status = 301
+  to = "/"
+  status = 302
   force = true
 
 # Single gate (2026-11-07): Maritime = Life Manager Cloud, so the standalone
@@ -64,32 +64,62 @@
 # hand off directly to the manager consent route.
 [[redirects]]
   from = "/maritime"
-  to = "/lm"
-  status = 301
+  to = "/"
+  status = 302
   force = true
 
-# /lm gate (2026-11-29, t4411u): the pinned Life Manager marketing overlay
-# (life-manager@02325f7) still rewrites out/lm.html and out/lm/ja.html with CTAs to
-# the retired Railway app, so money-path smoke failed on every deploy and the
-# rollback restored the same stale page. `npm run build` keeps the Next-built gate
-# pages under out/gate/ (apps/landing/scripts/preserve-clean-lm.mjs), which the
-# overlay never owns; serve /lm and /lm/ja from there. Keep this block identical in
-# apps/landing/netlify.toml.
+# Life Manager is retired. Serve only the English noindex status evidence.
+# Keep both Netlify configuration copies in sync.
 [[redirects]]
   from = "/lm"
-  to = "/gate/lm.html"
+  to = "/lm.html"
   status = 200
   force = true
 
 [[redirects]]
   from = "/lm/ja"
-  to = "/gate/lm-ja.html"
+  to = "/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/lm/ja.html"
+  to = "/"
+  status = 302
+  force = true
+
+# /simulate (2026-12-07, user via Main): the simulation product runs on Render
+# (anicca-gate.onrender.com) and is served from this domain through a Netlify proxy
+# rewrite (status 200 keeps aniccaai.com/simulate in the address bar). The app keeps its
+# own Basic auth; the Authorization header passes through the proxy. Keep this block
+# identical in apps/landing/netlify.toml.
+[[redirects]]
+  from = "/simulate"
+  to = "https://anicca-gate.onrender.com/"
   status = 200
   force = true
+
+[[redirects]]
+  from = "/simulate/*"
+  to = "https://anicca-gate.onrender.com/:splat"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/simulate/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
 
 # The preserved copies are not public URLs of their own.
 [[headers]]
   for = "/gate/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+# 2026-12-07: Life Manager is retired; /lm is a status page and the Japanese routes redirect.
+[[headers]]
+  for = "/lm/*"
   [headers.values]
     X-Robots-Tag = "noindex"
 
@@ -126,6 +156,19 @@
   status = 200
 
 # Cookieless first-party site counters (pageviews + funnel events)
+# Anicca iOS onboarding -> Maritime per-user simulation (server-side, no app release needed).
+[[redirects]]
+  from = "/api/mobile/sim/outcome"
+  to = "/.netlify/functions/mobile-sim?kind=outcome"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/mobile/sim"
+  to = "/.netlify/functions/mobile-sim"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/api/hit"
   to = "/.netlify/functions/hit"
@@ -148,22 +191,8 @@
 # Short, shareable entry for posts and bios.
 [[redirects]]
   from = "/newsletter"
-  to = "https://buttondown.com/anicca"
-  status = 302
-  force = true
-
-# 2026-12-02: the old LM gig-list signup page now sends people to the Buttondown
-# newsletter (one signup path). 302 so it can be reverted.
-[[redirects]]
-  from = "/lm/newsletter"
-  to = "https://buttondown.com/anicca"
-  status = 302
-  force = true
-
-[[redirects]]
-  from = "/lm/newsletter/*"
-  to = "https://buttondown.com/anicca"
-  status = 302
+  to = "/lm/newsletter"
+  status = 301
   force = true
 
 # Life Manager Cloud retired 2026-11-28. Do not proxy to life-call-production.up.railway.app.
@@ -310,3 +339,16 @@
     Permissions-Policy = "tools=(self)"
     Cache-Control = "no-store"
     X-Robots-Tag = "noindex"
+
+# Same-origin landing walkthrough MP4s (guarantees video/mp4 MIME + immutable edge cache)
+[[headers]]
+  for = "/videos/*.mp4"
+  [headers.values]
+    Content-Type = "video/mp4"
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/videos/*.jpg"
+  [headers.values]
+    Content-Type = "image/jpeg"
+    Cache-Control = "public, max-age=31536000, immutable"

@@ -51,6 +51,8 @@ h1{font-family:var(--serif);font-size:37px;font-weight:560;letter-spacing:-.01em
 .delta.up{background:none;color:var(--pos)}
 .delta.down{background:none;color:var(--neg)}
 .delta.flat{background:none;color:var(--mut)}
+.age{font-size:12px;font-weight:650;white-space:nowrap}
+.age.fresh{color:var(--pos)}.age.stale{color:var(--warn)}.age.old{color:var(--neg)}
 .capafy-overview.first{margin-top:0;padding-top:0;border-top:0}
 @media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.mc .v{font-size:26px}}
 .g{display:grid;grid-template-columns:1.25fr 1fr;gap:16px 44px}
@@ -198,7 +200,7 @@ a.idx .go{color:var(--accent-deep);font-size:12.5px;font-weight:600;margin-top:3
 .ofl{color:var(--mut);font-size:12px}.ofv{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
 .ofn{font-size:11px;color:var(--faint);line-height:1.45;padding-bottom:3px}
 </style></head><body><div class="w">
-<h1>Anicca Open Dashboard</h1><div class="sub">An AI-run company. Every number we can measure, in one place. Tier 1 is company totals only; Tier 2 groups each platform and business at its own granularity. Each metric has one canonical value. Company totals are unknown where coverage is incomplete. USD unless labelled. <span id="upd"></span></div>
+<h1>Anicca Open Dashboard</h1><div class="sub">An AI-run company. Every number we can measure, in one place. Tier 1 is company totals only; Tier 2 groups each platform and business at its own granularity. Each metric has one canonical value. Company totals are unknown where coverage is incomplete. USD unless labelled. <span id="upd"></span><span id="upd-age" class="age"></span></div>
 <div class="c" id="status"></div>
 <div class="tier"><b>TIER 1 · COMPANY</b><span>Whole-company totals only — platform detail lives in Tier 2</span></div>
 <section class="hero" id="road10k"><div class="m">Loading…</div></section>
@@ -223,6 +225,7 @@ a.idx .go{color:var(--accent-deep);font-size:12.5px;font-weight:600;margin-top:3
 </div>
 <div class="tier t2"><b>TIER 2 · DRILL-DOWN</b><span>Grouped by platform / business — one granularity per group</span></div>
 <div class="idxgrid" id="drill-index"><a class="idx" href="platforms/"><div class="t">Platforms &amp; products</div><div class="s">Revenue by platform &amp; product · costs detail</div><div class="n" id="idx-stat-platforms">Detail dashboard</div><div class="go">Open →</div></a><a class="idx" href="capafy/"><div class="t">Capafy</div><div class="s">Marketplace funnel &amp; sales</div><div class="n" id="idx-stat-capafy">Detail dashboard</div><div class="go">Open →</div></a><a class="idx" href="apps/"><div class="t">Apps</div><div class="s">App Store + RevenueCat, per app</div><div class="n" id="idx-stat-apps">Detail dashboard</div><div class="go">Open →</div></a><a class="idx" href="social/"><div class="t">Social &amp; distribution</div><div class="s">Post metrics · accounts · self vs winner</div><div class="n" id="idx-stat-social">Detail dashboard</div><div class="go">Open →</div></a><a class="idx" href="rankings/"><div class="t">Search &amp; rankings</div><div class="s">SEO · ASO · GEO</div><div class="n" id="idx-stat-rankings">Detail dashboard</div><div class="go">Open →</div></a><a class="idx" href="payments/"><div class="t">Payments · Stripe</div><div class="s">Account metrics</div><div class="n" id="idx-stat-payments">Detail dashboard</div><div class="go">Open →</div></a><a class="idx" href="client-work/"><div class="t">Client work listings</div><div class="s">Every listing per platform · views · sales · changes</div><div class="n" id="idx-stat-client-work">Detail dashboard</div><div class="go">Open →</div></a><a class="idx" href="oogiri/"><div class="t">Oogiri evaluation</div><div class="s">Per-post votes, rank and iteration · measured only</div><div class="n" id="idx-stat-oogiri">Detail dashboard</div><div class="go">Open →</div></a><a class="idx" href="team/"><div class="t">Team &amp; operations</div><div class="s">Agents · loops · targets · usage</div><div class="n" id="idx-stat-team">Detail dashboard</div><div class="go">Open →</div></a></div>
+<div class="c" id="card-aso-daily" style="display:none;margin-top:26px"><h2>ASO keyword ranks, daily <span class="scope">SEARCH · ASO DAILY</span></h2><div class="m" id="aso-daily-meta"></div><div style="overflow-x:auto"><table id="aso-daily"></table></div></div>
 <section class="grpwrap" id="grp-platforms">
 <div class="grp">Platforms &amp; products <small>revenue by source</small></div>
 <div class="g"><div class="c"><h2>Revenue by platform <span class="scope">ALL PLATFORMS</span></h2><table id="plat"></table><div class="zero" id="zero"></div></div>
@@ -438,6 +441,9 @@ const spark=(vals,color)=>{const vs=vals.filter(v=>v!=null);if(vs.length<2)retur
 const chip=(txt,dir)=>`<span class="delta ${dir}">${txt}</span>`;
 const provChip=(p,label)=>{if(p==null||!isFinite(p))return '';const dir=p>0.05?'up':p<-0.05?'down':'flat';return chip(`${p>0.05?'▲':p<-0.05?'▼':'■'} ${Math.abs(p).toFixed(1)}% ${label}`,dir)};
 const usdChip=(delta,label)=>{if(delta==null||!isFinite(delta))return '';const dir=delta>0.005?'up':delta<-0.005?'down':'flat';return chip(`${delta>0.005?'▲':delta<-0.005?'▼':'■'} ${U(Math.abs(delta))} ${label}`,dir)};
+const parseTs=s=>{if(!s)return null;const t=Date.parse(String(s).replace(' JST','+09:00').replace(' ','T'));return isFinite(t)?t:null};
+const ageStr=t=>{const h=(Date.now()-t)/36e5;if(!isFinite(h)||h<0)return '';if(h<1)return Math.max(1,Math.round(h*60))+'m ago';if(h<26)return Math.round(h)+'h ago';return Math.round(h/24)+'d ago'};
+const ageCls=t=>{const h=(Date.now()-t)/36e5;return h<26?'fresh':h<168?'stale':'old'};
 const mc=(id,label,value,extra,note)=>{const el=$(id);if(el)el.innerHTML=`<h3>${label}</h3><div class="v">${value}</div>${extra||''}<div class="n">${note||''}</div>`};
 const renderPostMetrics=feed=>{
  if(!feed||!Array.isArray(feed.platforms))return '<div class="m">Postiz post metrics have not been collected.</div>';
@@ -545,14 +551,15 @@ const loadData=()=>fetch('data.json?v='+Date.now()).then(r=>r.json()).then(d=>{
  renderOneFlesh(d.one_flesh);
  const S=d.summary,K=Object.fromEntries(d.kpis.map(k=>[k.key,k])),mon=new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(d.month+'-01T12:00:00Z'));
  $('upd').textContent='Ledger snapshot '+d.updated_at+'.';
+ const upt=parseTs(d.updated_at),ua=$('upd-age');if(ua){if(upt){ua.textContent=' \u00b7 '+ageStr(upt);ua.className='age '+ageCls(upt)}else{ua.textContent=''}}
  const ats=S.platforms.reduce((a,p)=>a+(p.all_time||0),0),lm=S.trend.length>1?S.trend[S.trend.length-2]:null;
  const card=(t,v,n)=>`<div class="c"><h3>${t}</h3><div class="v">${v}</div><div class="n">${n}</div></div>`;
  const B=S.bank,coverageIncomplete=d.reconciliation_complete!==true;
  const MON=Array.isArray(d.monthly)?d.monthly:[],mlab=m=>{const month=/^(\d{4}-(?:0[1-9]|1[0-2]))(?:\b|$)/.exec(String(m.month||''))?.[1];return month?new Date(month+'-01T12:00:00Z').toLocaleString('en-US',{month:'short',timeZone:'UTC'}):String(m.month||'unknown')};
  mc('slot-mrr','MRR',U(K.mrr&&K.mrr.usd),'',`App Store $${S.mrr_split.revenuecat} + Capafy $${S.mrr_split.capafy}${S.mrr_split.stripe==null?'':' + Stripe $'+S.mrr_split.stripe}`);
- mc('slot-rev','Revenue, '+mon+' to date',K.revm.usd==null?'<span class="m">unknown (source error)</span>':U(K.revm.usd),spark(MON.map(m=>m.revenue_usd),'#c93a1e'),`30 days ${K.rev30.usd==null?'no data':U(K.rev30.usd)} · 7 days ${K.rev7.usd==null?'no data':U(K.rev7.usd)} · ${coverageIncomplete?'Observed subtotal · incomplete coverage':'Paid + buyer-accepted, ECB FX'}`);
- mc('slot-cost','Costs, '+mon+' to date',U(K.cost.usd)+Y(K.cost.jpy),spark(MON.map(m=>m.cost_usd),'#c08a00'),(coverageIncomplete?'Observed payment notices · incomplete coverage':'Observed payment notices')+(MON.length?` · Monthly: ${MON.map(m=>mlab(m)+' '+U(m.cost_usd)).join(' · ')}`:''));
- mc('slot-gp','Gross profit, '+mon+' to date',`<span class="${K.gp.usd<0?'neg':'pos'}">${U(K.gp.usd)}</span>`,usdChip(K.gp.usd!=null&&K.gpl.usd!=null?K.gp.usd-K.gpl.usd:null,'vs last month')+spark(MON.map(m=>m.gross_profit_usd),'#1e7b45'),coverageIncomplete?'Observed difference only · full-company profit unknown':'Revenue less observed payment notices');
+ mc('slot-rev','Revenue, '+mon+' to date',K.revm.usd==null?'<span class="m">unknown (source error)</span>':U(K.revm.usd),spark(MON.map(m=>m.revenue_usd),K.revm.usd==null?'#a8a29e':'#c93a1e'),`30 days ${K.rev30.usd==null?'no data':U(K.rev30.usd)} · 7 days ${K.rev7.usd==null?'no data':U(K.rev7.usd)} · ${coverageIncomplete?'Observed subtotal · incomplete coverage':'Paid + buyer-accepted, ECB FX'}`);
+ mc('slot-cost','Costs, '+mon+' to date',U(K.cost.usd)+Y(K.cost.jpy),spark(MON.map(m=>m.cost_usd),K.cost.usd==null?'#a8a29e':'#c08a00'),(coverageIncomplete?'Observed payment notices · incomplete coverage':'Observed payment notices')+(MON.length?` · Monthly: ${MON.map(m=>mlab(m)+' '+U(m.cost_usd)).join(' · ')}`:''));
+ mc('slot-gp','Gross profit, '+mon+' to date',`<span class="${K.gp.usd<0?'neg':'pos'}">${U(K.gp.usd)}</span>`,usdChip(K.gp.usd!=null&&K.gpl.usd!=null?K.gp.usd-K.gpl.usd:null,'vs last month')+spark(MON.map(m=>m.gross_profit_usd),K.gp.usd==null?'#a8a29e':'#1e7b45'),coverageIncomplete?'Observed difference only · full-company profit unknown':'Revenue less observed payment notices');
  mc('slot-alltime','All-time revenue',S.all_time_usd==null?'<span class="m">unknown (source error)</span>':U(S.all_time_usd),'',S.all_time_confirmed==null?'':`Booked ${U(S.all_time_confirmed)} + App Store lifetime ${U(S.all_time_usd-S.all_time_confirmed)}`);
  mc('slot-bank','Bank balance',B&&B.usd!=null?U(B.usd)+Y(B.jpy):'<span class="m">unknown (source error)</span>','',B&&B.usd!=null?`Total only · as of ${esc(B.as_of)} · MUFG via Moneytree · no debt on record, so net worth equals the bank total`:'');
  const A2=d.app_store_analytics;let instVal=null,instSeries=[],instNote='App Store Connect analytics not collected yet';
@@ -561,7 +568,7 @@ const loadData=()=>fetch('data.json?v='+Date.now()).then(r=>r.json()).then(d=>{
  const sa=Array.isArray(d.social_accounts)?d.social_accounts:[],sumF=f=>{const vs=sa.map(a=>a[f]).filter(v=>v!=null);return{sum:vs.reduce((a,b)=>a+b,0),n:vs.length}},lk=sumF('likes'),cm=sumF('comments'),fw=sumF('followers');
  mc('slot-social','Social likes, '+sa.length+' accounts',NN(lk.sum),'',`Measured ${lk.n}/${sa.length} accounts · comments ${NN(cm.sum)} (${cm.n} measured) · followers ${NN(fw.sum)} (${fw.n} measured) · per-account detail below`);
  const R=d.rankings;let rankVal='<span class="m">no data</span>',rankNote='';
- if(R){let bestJp=null,bestKw='';((R.aso&&R.aso.jp)||[]).forEach(r=>{if(typeof r.anicca==='number'&&(bestJp==null||r.anicca<bestJp)){bestJp=r.anicca;bestKw=r.keyword}});rankVal=R.seo?`${R.seo.anicca_in_top}/${R.seo.queries_total}`:'—';rankNote=`SEO queries in top results · ASO JP best ${bestJp==null?'out':'#'+bestJp+(bestKw?' ('+esc(bestKw)+')':'')} · ASO US all out of top 200 · GEO recommended ${R.geo?R.geo.recommended:0}/${R.geo?R.geo.recommended_of:0}, cited ${R.geo?R.geo.cited:0}/${R.geo?R.geo.cited_of:0} · measured ${esc(R.seo?R.seo.measured_at:'')}`}
+ if(R){let bestJp=null,bestKw='';((R.aso&&R.aso.jp)||[]).forEach(r=>{if(typeof r.anicca==='number'&&(bestJp==null||r.anicca<bestJp)){bestJp=r.anicca;bestKw=r.keyword}});rankVal=R.seo?`${R.seo.anicca_in_top}/${R.seo.queries_total}`:'—';rankNote=`SEO queries in top results · ASO JP best ${bestJp==null?'out':'#'+bestJp+(bestKw?' ('+esc(bestKw)+')':'')} · ASO US all out of top 200 · GEO recommended ${R.geo?R.geo.recommended:0}/${R.geo?R.geo.recommended_of:0}, cited ${R.geo?R.geo.cited:0}/${R.geo?R.geo.cited_of:0} · measured ${esc(R.seo?R.seo.measured_at:'')}${(()=>{const t=parseTs(R.seo&&R.seo.measured_at);return t?' ('+ageStr(t)+')':''})()}`}
  mc('slot-rank','Search & AI visibility',rankVal,'',rankNote);
  const act=S.platforms.filter(p=>p.all_time||p.pending||p.this_month!=null||p.status==='stage reconciliation'||p.type.startsWith('API')),zero=S.platforms.filter(p=>!act.includes(p));
  $('plat').innerHTML='<tr><th>#</th><th>Platform</th><th class="hm">Type</th><th class="r">This month</th><th class="r hm">Last month</th><th class="r">All-time</th><th>Status</th></tr>'+act.map((p,i)=>`<tr><td class="m">${i+1}</td><td><b>${esc(p.platform)}</b>${p.note||p.observed_accepted_gross_usd!=null?`<details class="pnote"><summary>Source details</summary><div class="m" style="font-size:11px">${p.note?esc(p.note):''}${p.observed_accepted_gross_usd!=null?' · Accepted gross '+U(p.observed_accepted_gross_usd):''}</div></details>`:''}</td><td class="hm">${esc(p.type)}</td><td class="r" data-label="This month"><span class="mlabel">This month</span>${U(p.this_month)}</td><td class="r hm">${U(p.last_month)}</td><td class="r" data-label="All-time"><span class="mlabel">All-time</span><b>${U(p.all_time)}</b></td><td data-label="Status"><span class="mlabel">Status</span>${p.status==='pending payout'?`<span class="pill p">${U(p.pending)} pending payout</span>`:p.status==='paid'?'<span class="pill">paid</span>':'<span class="m">'+esc(p.status==='stage reconciliation'?'net / payout unknown':'coverage unknown')+'</span>'}</td></tr>`).join('');
@@ -761,6 +768,8 @@ var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){re
 var money=function(v){if(v==null||!isFinite(v))return null;var a=Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});return (v<0?"\u2212$":"$")+a};
 var num=function(v){return (v==null||!isFinite(v))?"\u2014":Number(v).toLocaleString("en-US")};
 var pctf=function(v){if(v==null||!isFinite(v))return "\u2014";return ((v<=1?v*100:v)).toFixed(2)+"%"};
+var ago=function(t){var ms=Date.now()-Date.parse(t);if(!isFinite(ms)||ms<0)return "";var h=ms/36e5;if(h<26)return Math.round(h)+"h ago";return Math.round(h/24)+"d ago"};
+var sgn=function(v){return v>0?"+"+num(v):v<0?"\u2212"+num(-v):"\u00b10"};
 function getJSON(u){return fetch(u+"?v="+Date.now()).then(function(r){if(!r.ok)throw new Error(u);return r.json()})}
 
 /* ---------- Road to $10K MRR hero ---------- */
@@ -855,6 +864,7 @@ function renderAppsMetrics(m){
   +'<p class="zero">RevenueCat values are per-project totals; one project can cover several apps, so each project is counted once \u2014 never summed across app rows.'
   +(noRc?" No RevenueCat values attributed for: "+noRc+" (mapping unverified).":"")+"</p>";
  host.innerHTML=head+t1+t2+t3;
+ var tU=0,tI=0;m.apps.forEach(function(a){tU+=a.units||0;tI+=a.impressions||0});setStat("idx-stat-apps",num(tI)+" impressions \u00b7 "+num(tU)+" installs \u00b7 28 days");
 }
 
 /* ---------- Charts from apps-metrics ---------- */
@@ -868,7 +878,8 @@ function appsCharts(m){
   var totals=dates.map(function(d){return projs.reduce(function(s,p){return s+((p.rc.new_customers_daily_utc||{})[d]||0)},0)});
   var cum=[],run=0; totals.forEach(function(v){run+=v;cum.push(run)});
   var bestI=0; totals.forEach(function(v,i){if(v>totals[bestI])bestI=i});
-  setStat("stat-rc-daily",num(run)+" RevenueCat new customers (not installs) in "+dates.length+" days \u00b7 best day "+dates[bestI].slice(5)+": "+num(totals[bestI]));
+  var c7=0,p7=0;totals.slice(-7).forEach(function(v){c7+=v});totals.slice(-14,-7).forEach(function(v){p7+=v});
+  setStat("stat-rc-daily",num(run)+" RevenueCat new customers (not installs) in "+dates.length+" days \u00b7 best day "+dates[bestI].slice(5)+": "+num(totals[bestI])+" \u00b7 7d vs prior 7d: "+sgn(c7-p7));
   var o=baseOpt(); o.xAxis.data=dates.map(function(d){return d.slice(5)});
   o.yAxis=[{type:"value",splitLine:{lineStyle:{color:"#edeae3"}},axisLabel:{color:MUT,fontSize:11}},
            {type:"value",splitLine:{show:false},axisLabel:{color:MUT,fontSize:11}}];
@@ -908,7 +919,8 @@ function dataCharts(d){
    {name:"Gross profit",type:"line",data:mo.map(function(x){return x.gross_profit_usd}),smooth:0.3,symbol:"circle",symbolSize:6,lineStyle:{width:2.5,color:RED},itemStyle:{color:RED}}];
   mkChart("chart-pnl",o);
   var last=mo[mo.length-1];
-  setStat("stat-pnl",last.month+": revenue "+money(last.revenue_usd)+" \u00b7 costs "+money(last.cost_usd)+" \u00b7 gross profit "+money(last.gross_profit_usd));
+  var comp=mo.filter(function(x){return !/\(to date\)/.test(String(x.month))&&typeof x.revenue_usd==="number"});var mom="";if(comp.length>1){var pa=comp[comp.length-2],pb=comp[comp.length-1];if(pa.revenue_usd){var dpc=(pb.revenue_usd-pa.revenue_usd)/pa.revenue_usd*100;mom=" \u00b7 "+pb.month+" vs "+pa.month+": revenue "+(dpc>=0?"+":"\u2212")+Math.abs(dpc).toFixed(1)+"%"}}
+  setStat("stat-pnl",last.month+": revenue "+money(last.revenue_usd)+" \u00b7 costs "+money(last.cost_usd)+" \u00b7 gross profit "+money(last.gross_profit_usd)+mom);
  }
  var plats=(d.summary&&d.summary.platforms)||[];
  /* All-time revenue by platform (top 10) */
@@ -957,7 +969,8 @@ function capChart(c){
   o.series=[bar("Units sold / day",daily.map(function(x){return x.units||0})),rl];
   mkChart("chart-cap-sales",o);
   var tu=daily.reduce(function(s,x){return s+(x.units||0)},0);
-  setStat("stat-cap-sales",num(tu)+" units \u00b7 "+money(parseFloat(w.sales_usd)||0)+" sales \u00b7 last 30 days");
+  var dsrt=daily.slice().sort(function(a,b){return String(a.date)<String(b.date)?-1:1}),cu=0,pu=0;dsrt.slice(-7).forEach(function(x){cu+=x.units||0});dsrt.slice(-14,-7).forEach(function(x){pu+=x.units||0});
+  setStat("stat-cap-sales",num(tu)+" units \u00b7 "+money(parseFloat(w.sales_usd)||0)+" sales \u00b7 last 30 days \u00b7 7d vs prior 7d: "+sgn(cu-pu)+" units");
  }
  var w7=(c.windows||{}).last_7d||{};
  if(typeof w7.detail_views==="number")setStat("idx-stat-capafy",num(w7.detail_views)+" detail views \u00b7 last 7 days");
@@ -977,11 +990,27 @@ function installsChart(j){
  mkChart("chart-installs",o);
  var an=apps.filter(function(a){return a.app_id==="6755129214"})[0]||{totals:{}};
  var sum=function(k){return apps.reduce(function(s,a){return s+(a.totals[k]||0)},0)};
- setStat("stat-installs","All apps: "+num(sum("first_time_7d"))+" in 7d \u00b7 "+num(sum("first_time_28d"))+" in 28d \u00b7 "+num(sum("first_time_all_time"))+" all-time \u00b7 Anicca: "+num(an.totals.first_time_7d)+" / "+num(an.totals.first_time_28d)+" / "+num(an.totals.first_time_all_time)+" \u00b7 through "+j.latest_report_date+" (measured "+String(j.measured_at||"").slice(0,16).replace("T"," ")+" UTC)");
+ var daySum=function(off){var s=0;for(var i=off;i<off+7;i++){var key=new Date(L.getTime()-i*864e5).toISOString().slice(0,10);apps.forEach(function(a){s+=(a.daily[key]||{}).first_time||0})}return s};
+ var d7=daySum(0)-daySum(7);
+ setStat("stat-installs","All apps: "+num(sum("first_time_7d"))+" in 7d \u00b7 "+num(sum("first_time_28d"))+" in 28d \u00b7 "+num(sum("first_time_all_time"))+" all-time \u00b7 Anicca: "+num(an.totals.first_time_7d)+" / "+num(an.totals.first_time_28d)+" / "+num(an.totals.first_time_all_time)+" \u00b7 7d vs prior 7d: "+sgn(d7)+" \u00b7 through "+j.latest_report_date+" (measured "+String(j.measured_at||"").slice(0,16).replace("T"," ")+" UTC"+(ago(j.measured_at)?" \u00b7 "+ago(j.measured_at):"")+")");
 }
 getJSON("asc-installs-daily.json").then(installsChart).catch(function(){setStat("stat-installs","App Store installs data unavailable")});
 
 getJSON("capafy.json").then(capChart).catch(function(){});
+getJSON("client-work.json").then(function(cw){var nL=Array.isArray(cw.listings)?cw.listings.length:0,nP=Array.isArray(cw.platforms)?cw.platforms.length:0;if(nL)setStat("idx-stat-client-work",num(nL)+" listings \u00b7 "+num(nP)+" platforms")}).catch(function(){});
+getJSON("oogiri.json").then(function(og){var ss=Array.isArray(og.sites)?og.sites:[];var posts=ss.reduce(function(s,x){return s+(x.answers_total||0)},0);if(posts)setStat("idx-stat-oogiri",num(posts)+" answers measured \u00b7 "+ss.length+" sites")}).catch(function(){});
+/* ASO daily keyword ranks (company-default daily pipeline, anicca-ops #1802). Renders only when the staged JSON matches the documented shape; stays hidden otherwise. */
+function renderAsoDaily(a){
+ var card=$("card-aso-daily"); if(!card)return;
+ var kw=a&&Array.isArray(a.keywords)?a.keywords:null;
+ if(!kw||!kw.length||typeof kw[0]!=="object"||kw[0]==null||!("keyword" in kw[0]))return;
+ $("aso-daily-meta").textContent="Public iTunes Search API \u00b7 measured "+(a.measured_at||a.date||"")+(a.measured_at&&ago(a.measured_at)?" \u00b7 "+ago(a.measured_at):"");
+ $("aso-daily").innerHTML='<tr><th>Keyword</th><th>Store</th><th class="r">Today</th><th class="r">Previous</th><th class="r">Delta</th></tr>'+kw.map(function(k){
+  var r=(typeof k.rank==="number")?k.rank:null,p=(typeof k.prev_rank==="number")?k.prev_rank:null,df=(r!=null&&p!=null)?p-r:null;
+  return "<tr><td>"+esc(k.keyword)+"</td><td>"+esc(k.store||"JP")+'</td><td class="r">'+(r==null?'<span class="m">out</span>':"#"+r)+'</td><td class="r">'+(p==null?'<span class="m">\u2014</span>':"#"+p)+'</td><td class="r">'+(df==null?'<span class="m">\u2014</span>':df>0?'<span class="status-green">\u25b2'+df+"</span>":df<0?'<span class="status-red">\u25bc'+(-df)+"</span>":'<span class="m">\u00b10</span>')+"</td></tr>"}).join("");
+ card.style.display="";
+}
+getJSON("aso/LATEST.json").then(renderAsoDaily).catch(function(){});
 })();
 </script>
 

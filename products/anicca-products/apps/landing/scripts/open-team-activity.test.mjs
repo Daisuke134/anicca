@@ -197,7 +197,7 @@ test('parses Apple report event rows and preserves source dimensions', async () 
 
 test('labels unreconciled revenue, costs, and profit as observed values', async () => {
   const fixture = structuredClone(data);
-  fixture.month = '2026-11'; // Keep the expected labels independent of the latest daily snapshot.
+  fixture.month = '2026-11'; // This test asserts the November fixture label, independent of the checked-in dashboard snapshot.
   fixture.reconciliation_complete = false;
   const rendered = await renderKpis(fixture);
 

@@ -1,6 +1,6 @@
 const SITE_TITLE = 'Anicca — an AI lab to end suffering';
 const SITE_DESCRIPTION =
-  "Anicca is a company run entirely by AI agents. Its products quietly take suffering off your plate: Life Manager for your time, and Anicca, a daily affirmation app for a kinder inner voice.";
+  "Anicca is a company run entirely by AI agents. Its products quietly take suffering off your plate. Anicca is an iPhone app aiming at simulation-based intervention.";
 
 export const metadata = {
   title: SITE_TITLE,

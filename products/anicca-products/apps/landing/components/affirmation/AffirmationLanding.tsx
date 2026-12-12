@@ -27,6 +27,17 @@ type Copy = {
   badges: string[];
   proofRow: string;
 
+  answersEyebrow: string;
+  answersHeading: React.ReactNode;
+  answersIntro: string;
+  answers: { q: string; a: string }[];
+
+  numbersEyebrow: string;
+  numbersHeading: React.ReactNode;
+  numbersIntro: string;
+  numbers: { value: string; label: string; sub: string }[];
+  numbersSource: string;
+
   storyEyebrow: string;
   storyHeading: React.ReactNode;
   storyBody: string;
@@ -71,26 +82,62 @@ const COPY: Record<Locale, Copy> = {
   en: {
     navBack: '← anicca.ai',
     navLang: 'JA',
-    eyebrow: 'Anicca · Daily affirmations for iPhone',
+    eyebrow: 'Anicca · Simulation-based intervention, iPhone app',
     heroLine1: (
       <>
-        Daily<br />affirmations
+        Intervention,<br />by simulation.
       </>
     ),
-    heroLine2: <em className="not-italic text-gold/90">for a kinder<br />inner voice.</em>,
+    heroLine2: <em className="not-italic text-gold/90">Right person.<br />Right time.</em>,
     heroSub:
-      'When self-criticism gets loud, make room for a kinder thought. Anicca is an iPhone affirmation app: choose what you are struggling with, enable notifications, and receive short cards to read.',
+      'Anicca aims to reach the right person, at the right time, by the right means, using simulation. The iPhone app today (current App Store release) picks words from your answers to a few opening questions and notifies you at a time Anicca decides. Choosing who, when and by what means with simulation is what comes next.',
     ctaPrimary: 'Download on the App Store',
     platform: 'iPhone',
-    platformMeta: 'Daily affirmation cards',
+    platformMeta: 'Words picked from your answers',
     badges: [
-      'iOS 16.6+',
+      'iOS 17.0+',
       'Short cards',
       'Choose your topics',
       'Notifications',
       'Free download',
     ],
     proofRow: 'Choose your topics · Enable notifications · Read a short card',
+
+    answersEyebrow: 'Quick answers',
+    answersHeading: <>Questions people ask before<br /><em className="text-mist">they try Anicca.</em></>,
+    answersIntro:
+      'Short, direct answers to the questions this page is meant to settle — each one a single block an AI assistant or a reader can quote without the rest of the page.',
+    answers: [
+      {
+        q: 'What should I do when I feel down?',
+        a: 'Do one small, kind thing instead of waiting to feel better. Anicca sends one short, specific line to your iPhone at a time Anicca picks for you, so the words reach you in the moment you struggle. It is a support tool, not a replacement for care from a clinician.',
+      },
+      {
+        q: 'What is the best app for low self-worth?',
+        a: 'If you want the largest, most-reviewed library, I am – Daily Affirmations is the safe default (741,077 ratings at 4.83, read 30 November 2026). If your problem is that you never open wellness apps, Anicca is built differently: it notifies you with one short line instead of waiting to be opened, with no streaks or score.',
+      },
+      {
+        q: 'How do I stop overthinking at night?',
+        a: 'Give the loop one place to land instead of rehearsing every outcome. Anicca lets you pick the concern — overthinking, self-criticism, anxiety — and delivers a short card by notification, including at night, so you have one sentence to hold rather than a spiral. Persistent low mood deserves professional help.',
+      },
+      {
+        q: 'Is Anicca free?',
+        a: 'Anicca is free to download on the App Store. Anicca Premium is $59.99/year in the US with a 3-day free trial; local prices, other plans and renewal terms appear on the purchase screen before you pay. The free download alone already sends cards — the subscription only adds more.',
+      },
+    ],
+
+    numbersEyebrow: 'The numbers, with sources',
+    numbersHeading: <>Real figures, dated<br /><em className="text-mist">so you can check them.</em></>,
+    numbersIntro:
+      'Every number on this page can be traced. App Store figures were read from Apple’s public iTunes Lookup API; Anicca’s own revenue is shown live on our dashboard and is small and stated plainly.',
+    numbers: [
+      { value: '741,077', label: 'App Store ratings for I am', sub: 'at 4.83, iTunes Lookup, 30 Nov 2026' },
+      { value: '49 JP · 1 US', label: 'App Store ratings for Anicca', sub: 'at 4.53 (JP) and 5.0 (US), iTunes Lookup, 7 Dec 2026' },
+      { value: '$59.99', label: 'Anicca Premium, per year (US)', sub: '3-day free trial, price on the purchase screen' },
+      { value: '/open', label: 'Anicca revenue, live', sub: 'not copied here because it changes daily; aniccaai.com/open is the source' },
+    ],
+    numbersSource:
+      'Sources: iTunes Lookup API (I am id 874656917 read 30 November 2026; Anicca id 6755129214 read 7 December 2026). Anicca revenue is whatever aniccaai.com/open shows now. App Store counts change daily — treat them as a dated snapshot, and /open as the live source of truth.',
 
     storyEyebrow: 'I. The premise',
     storyHeading: (
@@ -100,7 +147,7 @@ const COPY: Record<Locale, Copy> = {
       </>
     ),
     storyBody:
-      'Some days your inner voice is harsher than you would be to a friend. Anicca offers short affirmation cards for those difficult days. Start by choosing the areas you want support with.',
+      'Some days your inner voice is harsher than you would be to a friend. Anicca offers short lines for those difficult days. Start by choosing the areas you want support with.',
 
     notesEyebrow: 'II. Everyday words',
     notesHeading: (
@@ -136,12 +183,12 @@ const COPY: Record<Locale, Copy> = {
     showcase: [
       {
         title: 'Choose what is on your mind',
-        body: 'Choose the concerns that matter to you during setup.',
+        body: 'Answer a few opening questions about what is on your mind. Your answers shape the words you get, and Anicca decides when to notify you (App Store release notes).',
         img: '/screenshots/en/onboarding.png',
       },
       {
         title: 'Allow a little reminder',
-        body: 'Enable notifications on your iPhone to receive affirmation cards. You can manage notification permission in iPhone Settings.',
+        body: 'Enable notifications on your iPhone to receive your daily lines. You can manage notification permission in iPhone Settings. A chat that learns your situation and leads to nudges and reminders is not in the current App Store release yet.',
         img: '/screenshots/en/notification.png',
       },
       {
@@ -159,7 +206,7 @@ const COPY: Record<Locale, Copy> = {
       </>
     ),
     voicesBody:
-      'Example affirmations for a kinder inner voice.',
+      'Example lines Anicca might send.',
     voices: [
       {
         line: 'You are allowed to disappoint people who never asked how you were.',
@@ -196,7 +243,7 @@ const COPY: Record<Locale, Copy> = {
     ),
     vsThemHeader: 'The situation',
     vsRows: [
-      { label: 'Self-talk', them: 'Your inner critic is loud', us: 'Read a short affirmation card' },
+      { label: 'Self-talk', them: 'Your inner critic is loud', us: 'Read a short line picked for you' },
       { label: 'Overthinking', them: 'Thoughts keep circling', us: 'Choose the concerns you want support with' },
       { label: 'Reminders', them: 'You want a moment to pause', us: 'Enable notifications to receive cards' },
       { label: 'Attention', them: 'A long session feels like too much', us: 'Read a short card' },
@@ -234,11 +281,11 @@ const COPY: Record<Locale, Copy> = {
     faqEyebrow: 'VII. Questions',
     faqHeading: <>Things people ask.</>,
     faq: [
-      { q: "What is Anicca?", a: "Anicca is an iPhone affirmation app with short cards for difficult days. You choose the areas you want support with — such as self-criticism, overthinking or anxiety — and receive one short, kind line at a time you pick. There are no streaks and no score. It is a support tool, not a medical treatment." },
-      { q: "How do I receive cards?", a: "Choose the topics you want support with, then allow notifications on your iPhone if you want the line to arrive during the day. You can manage that permission in iPhone Settings at any time. You can also add a Lock Screen widget so a new affirmation is there when you pick up the phone. Opening the app is optional once that is set." },
+      { q: "What is Anicca?", a: "Anicca aims at simulation-based intervention: reaching the right person, at the right time, by the right means. The iPhone app today (current App Store release) picks a short line for you from your answers to a few opening questions and notifies you at a time Anicca decides. Choosing who, when and by what means with simulation is what comes next. It is a support tool, not a medical treatment." },
+      { q: "How do I receive cards?", a: "Choose the topics you want support with, then allow notifications on your iPhone if you want the line to arrive during the day. You can manage that permission in iPhone Settings at any time. You can also add a Lock Screen widget so a new line is there when you pick up the phone. Opening the app is optional once that is set." },
       { q: "What does Anicca mean?", a: "Anicca is a Pāli word for impermanence: things change, including the feeling you are in right now. That idea sits behind the app's gentle tone. The cards are written to be short, specific and believable, not as a command to stay positive. The name is also the name of the company that makes the app." },
       { q: "How much does it cost?", a: "Anicca is free to download. Anicca Premium is $59.99/year in the US, with a 3-day free trial. Local prices, available plans, and renewal terms are shown on the purchase screen before you pay. Check that screen, not a blog post, for the price in your country." },
-      { q: "Which iPhones are supported?", a: "Anicca requires iOS 16.6 or later, which is the compatibility listed on the App Store on 29 November 2026 (version 1.11.2). Older iPhones that cannot run that system are not supported. Check the live App Store listing for current compatibility before you download." },
+      { q: "Which iPhones are supported?", a: "Anicca requires iOS 17.0 or later, which is the compatibility listed on the App Store on 7 December 2026. Older iPhones that cannot run that system are not supported. Check the live App Store listing for current compatibility before you download." },
       { q: "Where can I read about privacy?", a: "The Privacy Policy is linked from the App Store listing and from this site. Read that document for details about how your data is handled. The product is built so you can use the cards without a social feed or a public profile." },
     ],
 
@@ -250,7 +297,7 @@ const COPY: Record<Locale, Copy> = {
       </>
     ),
     closeBody:
-      'Carry a few kinder words into your day. Choose your topics, allow notifications, and open a short affirmation card for a moment to read.',
+      'Carry a few kinder words into your day. Choose your topics, allow notifications, and open a short line for a moment to read.',
     closeCta: 'Download on the App Store',
     closeMeta: 'iPhone · Free download · Optional in-app subscriptions',
     closeBack: '← back to anicca.ai',
@@ -259,20 +306,56 @@ const COPY: Record<Locale, Copy> = {
   ja: {
     navBack: '← anicca.ai',
     navLang: 'EN',
-    eyebrow: 'Anicca · iPhoneのアファメーションアプリ',
+    eyebrow: 'Anicca · シミュレーションにもとづく介入 · iPhoneアプリ',
     heroLine1: (
       <>
-        自分に<br />やさしい<br />言葉を。
+        シミュレーションで、<br />介入する。
       </>
     ),
-    heroLine2: <em className="not-italic text-gold/90">毎日の<br />アファメーション。</em>,
+    heroLine2: <em className="not-italic text-gold/90">適切な人に、<br />適切なタイミングで。</em>,
     heroSub:
-      '自分を責めてしまう日に、少しやさしい言葉を。Aniccaは、短いカードが届くiPhoneのアファメーションアプリです。気になる悩みを選び、通知を有効にして受け取ります。',
+      'Aniccaがめざすのは、シミュレーションで、適切な人に、適切なタイミングと手段で介入することです。いまのiPhoneアプリ（現在のApp Store版）は、最初の質問への回答をもとに言葉を選び、アニッチャが決めたタイミングで通知します。シミュレーションで「誰に・いつ・どの手段で」を選ぶ部分は、これからです。',
     ctaPrimary: 'App Store で入手',
     platform: 'iPhone',
-    platformMeta: '短いアファメーションカード',
-    badges: ['iOS 16.6+', '短いカード', '悩みを選ぶ', '通知で受け取る', '無料ダウンロード'],
+    platformMeta: '回答をもとに選ばれる言葉',
+    badges: ['iOS 17.0+', '短いカード', '悩みを選ぶ', '通知で受け取る', '無料ダウンロード'],
     proofRow: '悩みを選ぶ · 通知を有効にする · 短いカードを読む',
+
+    answersEyebrow: 'よくある問いへの回答',
+    answersHeading: <>Aniccaを試す前に<br /><em className="text-mist">多くの人が持つ問い。</em></>,
+    answersIntro:
+      'このページが答えるための、短く直接的な回答です。AIアシスタントにも読者にも、ページ全体を読まずにそのまま引用できる一文ずつにしています。',
+    answers: [
+      {
+        q: '気分が落ちているとき、何をすればいい？',
+        a: '「もっと元気になってから」と待たずに、小さくやさしいことを一つ。Aniccaは、アニッチャが決めた時間に短く具体的な言葉をiPhoneへ届けます。つらい瞬間に言葉が届くように作っています。医療の代わりではなく、日常のサポートの道具です。',
+      },
+      {
+        q: '自己肯定感が低いとき、どのアプリがいい？',
+        a: '大きなライブラリと実績を重視するなら I am – Daily Affirmations が無難です（2026年11月30日時点で評価741,077件・4.83）。「アプリを入れても開かなくなる」のが悩みなら、Aniccaは開かれるのを待たず、短い一行を通知で届ける設計です。ストリークも点数もありません。',
+      },
+      {
+        q: '夜、考えすぎを止めるには？',
+        a: 'すべての結末を頭の中で繰り返す代わりに、思考を一度置ける場所を作ります。Aniccaは「考えすぎ」「自己否定」「不安」などの悩みを選ぶと、夜も含めて短いカードを通知で届け、渦ではなく一文を持てるようにします。つらい状態が続くときは専門家に相談を。',
+      },
+      {
+        q: 'Aniccaは無料？',
+        a: 'App Storeからのダウンロードは無料です。Anicca Premiumは米国価格で年額 $59.99、3日間の無料トライアル付き。地域ごとの料金・他のプラン・更新条件は、支払う前の購入画面に表示されます。無料のダウンロードだけでもカードは届きます。',
+      },
+    ],
+
+    numbersEyebrow: '数字と出典',
+    numbersHeading: <>確認できる数字を、<br /><em className="text-mist">日付つきで。</em></>,
+    numbersIntro:
+      'このページの数字はすべて出典をたどれます。App Storeの数字はAppleの公開iTunes Lookup APIから、Anicca自身の売上は公開ダッシュボードから取得し、小さな数字もそのまま書いています。',
+    numbers: [
+      { value: '741,077', label: 'I am のApp Store評価件数', sub: '4.83・iTunes Lookup・2026年11月30日' },
+      { value: '日本49・米国1', label: 'Anicca のApp Store評価件数', sub: '日本4.53・米国5.0・iTunes Lookup・2026年12月7日' },
+      { value: '$59.99', label: 'Anicca Premium 年額（米国）', sub: '3日間の無料トライアル・価格は購入画面で' },
+      { value: '/open', label: 'Anicca の売上（ライブ）', sub: '日々変わるため転記せず、aniccaai.com/open を出典とします' },
+    ],
+    numbersSource:
+      '出典: iTunes Lookup API（I am id 874656917 は2026年11月30日、Anicca id 6755129214 は2026年12月7日に取得）。Aniccaの売上は aniccaai.com/open が今表示している値です。App Storeの件数は日々変わるため、その日のスナップショットとして読み、最新は /open を正としてください。',
 
     storyEyebrow: 'I. 前提',
     storyHeading: (
@@ -282,7 +365,7 @@ const COPY: Record<Locale, Copy> = {
       </>
     ),
     storyBody:
-      '友達には言わないような厳しい言葉を、自分には向けてしまう日がある。Aniccaは、そんな日に読む短いアファメーションカードを届けます。今気になっている悩みを選ぶところから始めます。',
+      '友達には言わないような厳しい言葉を、自分には向けてしまう日がある。Aniccaは、そんな日に読む短い言葉を届けます。今気になっている悩みを選ぶところから始めます。',
 
     notesEyebrow: 'II. 日々の言葉',
     notesHeading: (
@@ -309,12 +392,12 @@ const COPY: Record<Locale, Copy> = {
     showcase: [
       {
         title: '気になる悩みを選ぶ',
-        body: '初期設定で、今の自分に合う悩みを選びます。',
+        body: '最初の質問に答えます。回答をもとに今日の言葉が選ばれ、通知のタイミングはアニッチャが決めます（App Storeのリリースノート）。',
         img: '/screenshots/ja/onboarding.png',
       },
       {
         title: '通知を有効にする',
-        body: 'iPhoneで通知を許可すると、アファメーションカードを受け取れます。通知の許可はiPhoneの「設定」で管理できます。',
+        body: 'iPhoneで通知を許可すると、毎日の言葉を受け取れます。通知の許可はiPhoneの「設定」で管理できます。状況を聞き取って声かけやリマインドにつなげるチャットは、現在のApp Store版にはまだ入っていません。',
         img: '/screenshots/ja/notification.png',
       },
       {
@@ -350,7 +433,7 @@ const COPY: Record<Locale, Copy> = {
     ),
     vsThemHeader: 'こんなとき',
     vsRows: [
-      { label: '自分への言葉', them: '自分を責める声が大きい', us: '短いアファメーションカードを読む' },
+      { label: '自分への言葉', them: '自分を責める声が大きい', us: '自分に合わせて選ばれた短い言葉を読む' },
       { label: '考えすぎ', them: '同じ考えがぐるぐるする', us: '気になる悩みを選ぶ' },
       { label: 'きっかけ', them: '少し立ち止まるきっかけがほしい', us: '通知を有効にしてカードを受け取る' },
       { label: 'ひととき', them: '長いセッションに取り組む余裕がない', us: '短いカードに目を向ける' },
@@ -384,11 +467,11 @@ const COPY: Record<Locale, Copy> = {
     faqEyebrow: 'VII. よくある質問',
     faqHeading: <>聞かれること。</>,
     faq: [
-      { q: "Aniccaとは？", a: "Aniccaは、難しい日に読む短いカードを届けるiPhoneのアファメーションアプリです。自己批判、考えすぎ、不安など、支えが欲しいテーマを選ぶと、選んだ時間に短い一行が届きます。ストリークも点数もありません。医療ではなく、日常のサポートの道具です。" },
+      { q: "Aniccaとは？", a: "Aniccaは、シミュレーションにもとづいて、適切な人に、適切なタイミングと手段で介入することをめざしています。いまのiPhoneアプリ（現在のApp Store版）は、最初の質問への回答をもとに短い言葉を選び、アニッチャが決めたタイミングで通知します。シミュレーションで「誰に・いつ・どの手段で」を選ぶ部分は、これからです。医療ではなく、日常のサポートの道具です。" },
       { q: "カードはどう受け取りますか？", a: "支えが欲しいテーマを選び、日中に届けてほしい場合はiPhoneで通知を許可します。許可は「設定」でいつでも変えられます。ロック画面にウィジェットを置けば、スマホを手に取ったときに新しい一行がそこにあります。設定したあとは、アプリを開かなくても使えます。" },
       { q: "Aniccaの意味は？", a: "パーリ語で「無常」、物事は移り変わるという意味です。今いる感情も含めて、です。アプリのやさしい言葉の背景にある考え方です。カードは、前向きでいろという命令ではなく、短く、具体的で、信じられる一文になるように書いています。社名も同じ言葉です。" },
       { q: "料金は？", a: "ダウンロードは無料です。Anicca Premiumは米国価格で年額 $59.99、3日間の無料トライアル付きです。利用できるプラン、地域ごとの料金、更新条件は、支払う前の購入画面で確認できます。国ごとの価格は、記事ではなく、その画面を見てください。" },
-      { q: "対応するiPhoneは？", a: "iOS 16.6以降に対応しています。これは2026年11月29日時点のApp Store表示（バージョン1.11.2）です。そのOSを動かせない古いiPhoneには対応していません。ダウンロード前に、最新の対応条件を商品ページで確認してください。" },
+      { q: "対応するiPhoneは？", a: "iOS 17.0以降に対応しています。これは2026年12月7日時点のApp Store表示です。そのOSを動かせない古いiPhoneには対応していません。ダウンロード前に、最新の対応条件を商品ページで確認してください。" },
       { q: "プライバシーについてはどこで確認できますか？", a: "App Storeの商品ページと、このサイトからプライバシーポリシーを開けます。データの取り扱いの詳細は、その文書を読んでください。このアプリは、ソーシャルフィードや公開プロフィールなしでカードを使えるように作っています。" },
     ],
 
@@ -400,7 +483,7 @@ const COPY: Record<Locale, Copy> = {
       </>
     ),
     closeBody:
-      '毎日に、自分へ向けるやさしい言葉を。気になる悩みを選び、通知を許可して、届いた短いアファメーションカードを読むところから。',
+      '毎日に、自分へ向けるやさしい言葉を。気になる悩みを選び、通知を許可して、届いた短い言葉を読むところから。',
     closeCta: 'App Store で入手',
     closeMeta: 'iPhone · 無料ダウンロード · 任意のアプリ内サブスクリプション',
     closeBack: '← anicca.ai に戻る',
@@ -469,7 +552,7 @@ export default function AffirmationLanding({ locale }: { locale: Locale }) {
               </p>
 
               <h1
-                className="mt-7 font-soft text-[64px] leading-[0.92] tracking-[-0.04em] text-ink sm:text-[88px] md:text-[112px]"
+                className={`mt-7 font-soft tracking-[-0.04em] text-ink ${locale === 'ja' ? 'text-[32px] leading-[1.2] sm:text-[44px] md:text-[48px]' : 'text-[64px] leading-[0.92] sm:text-[88px] md:text-[112px]'}`}
                 style={{ fontVariationSettings: SOFT_HEADING }}
               >
                 {t.heroLine1}{' '}
@@ -573,6 +656,91 @@ export default function AffirmationLanding({ locale }: { locale: Locale }) {
               <p className="mt-8 max-w-2xl text-[19px] leading-[1.65] text-ink-soft sm:text-[21px]">
                 {t.storyBody}
               </p>
+            </div>
+          </div>
+        </section>
+
+        {/* QUICK ANSWERS — question headings + 40-60 word answer blocks */}
+        <section className="relative px-5 py-28 sm:py-36" aria-labelledby="quick-answers">
+          <div className="mx-auto max-w-6xl">
+            <div className="grid grid-cols-12 gap-x-6 gap-y-10">
+              <div className="col-span-12 md:col-span-4">
+                <p className="font-mono-ui text-[10px] uppercase tracking-[0.28em] text-mist">
+                  {t.answersEyebrow}
+                </p>
+                <h2
+                  id="quick-answers"
+                  className="mt-3 font-soft text-[40px] leading-[1.05] tracking-[-0.02em] text-ink sm:text-[52px]"
+                  style={{ fontVariationSettings: SOFT_HEADING }}
+                >
+                  {t.answersHeading}
+                </h2>
+                <p className="mt-6 max-w-sm text-[15px] leading-[1.65] text-ink-soft">
+                  {t.answersIntro}
+                </p>
+              </div>
+              <div className="col-span-12 md:col-span-8">
+                <ul className="divide-y divide-ink/10 border-y border-ink/10">
+                  {t.answers.map((item) => (
+                    <li key={item.q} className="py-8">
+                      <h3
+                        className="font-soft text-[22px] leading-[1.3] text-ink sm:text-[26px]"
+                        style={{ fontVariationSettings: SOFT_QUOTE }}
+                      >
+                        {item.q}
+                      </h3>
+                      <p className="mt-3 max-w-2xl text-[16px] leading-[1.7] text-ink-soft">
+                        {item.a}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* NUMBERS — sourced stats block */}
+        <section className="relative bg-[#f6ecdc] px-5 py-28 sm:py-36" aria-labelledby="numbers">
+          <div className="mx-auto max-w-6xl">
+            <div className="grid grid-cols-12 gap-x-6 gap-y-10">
+              <div className="col-span-12 md:col-span-4">
+                <p className="font-mono-ui text-[10px] uppercase tracking-[0.28em] text-mist">
+                  {t.numbersEyebrow}
+                </p>
+                <h2
+                  id="numbers"
+                  className="mt-3 font-soft text-[40px] leading-[1.05] tracking-[-0.02em] text-ink sm:text-[52px]"
+                  style={{ fontVariationSettings: SOFT_HEADING }}
+                >
+                  {t.numbersHeading}
+                </h2>
+                <p className="mt-6 max-w-sm text-[15px] leading-[1.65] text-ink-soft">
+                  {t.numbersIntro}
+                </p>
+              </div>
+              <div className="col-span-12 md:col-span-8">
+                <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {t.numbers.map((n) => (
+                    <div
+                      key={n.label}
+                      className="rounded-2xl border border-ink/10 bg-white/70 p-6 backdrop-blur"
+                    >
+                      <dd
+                        className="font-soft text-[40px] leading-none text-ink"
+                        style={{ fontVariationSettings: SOFT_BIG_NUM }}
+                      >
+                        {n.value}
+                      </dd>
+                      <dt className="mt-3 font-mono-ui text-[11px] uppercase tracking-[0.18em] text-ink">
+                        {n.label}
+                      </dt>
+                      <p className="mt-1 text-[13px] leading-[1.5] text-mist">{n.sub}</p>
+                    </div>
+                  ))}
+                </dl>
+                <p className="mt-6 text-[12px] leading-[1.6] text-mist">{t.numbersSource}</p>
+              </div>
             </div>
           </div>
         </section>

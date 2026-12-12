@@ -351,6 +351,6 @@ export default function Factory() {
 
     <section className="mf-faq" aria-labelledby="mf-faq-title"><p className="mf-eyebrow">Questions</p><h2 id="mf-faq-title">Questions about AI Monk Factory</h2><div>{FAQS.map((f) => (<div key={f.question} className="mf-faq-item"><h3>{f.question}</h3><p>{f.answer}</p></div>))}</div></section>
 
-    <footer className="mf-footer"><a className="mf-wordmark" href="/ai-monk-factory">Monk Factory</a><p>A fictional voice. Something useful to say.</p><p>Last updated <time dateTime="2026-11-29">November 29, 2026</time>.</p><div><a href="/ai-monk-factory/terms">Terms</a><a href="/ai-monk-factory/privacy">Privacy</a><a href="mailto:keiodaisuke@gmail.com">Support ↗</a></div></footer>
+    <footer className="mf-footer"><a className="mf-wordmark" href="/ai-monk-factory">Monk Factory</a><p>A fictional voice. Something useful to say.</p><p>Last updated <time dateTime="2026-11-29">November 29, 2026</time>.</p><div><a href="/about">About Anicca</a><a href="/ai-monk-factory/terms">Terms</a><a href="/ai-monk-factory/privacy">Privacy</a><a href="mailto:keiodaisuke@gmail.com">Support ↗</a></div></footer>
   </main>;
 }

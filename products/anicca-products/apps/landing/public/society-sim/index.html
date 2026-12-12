@@ -86,7 +86,7 @@
   footer{color:var(--faint);font-size:12.5px;line-height:1.7;margin-top:26px;border-top:1px solid var(--line);padding-top:16px}
   .hidden{display:none}
 </style>
-</head>
+<meta name="author" content="Anicca"><link rel="alternate" type="application/rss+xml" title="Anicca" href="https://aniccaai.com/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Society Simulation \u2014 Jev Decision Stream | Anicca", "url": "https://aniccaai.com/society-sim/", "dateModified": "2026-12-12", "author": {"@type": "Organization", "name": "Anicca", "url": "https://aniccaai.com/about"}}</script></head>
 <body>
 <div class="wrap">
   <header class="top">
@@ -459,5 +459,5 @@ const dataUrl = new URLSearchParams(location.search).get("data") || "run.json";
 fetch(dataUrl).then(r => { if (!r.ok) throw new Error("HTTP " + r.status + " for " + dataUrl); return r.json(); })
   .then(loadRun).catch(showErr);
 </script>
-</body>
+<p style="font-size:13px;opacity:.75">Last updated: <time datetime="2026-12-12">2026-12-12</time> · About <a href="https://aniccaai.com/about">Anicca</a></p></body>
 </html>

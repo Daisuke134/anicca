@@ -59,7 +59,7 @@ footer{font-size:11.5px;color:var(--faint);margin-top:36px;padding-top:14px;bord
 <div class="cards" id="site-cards"></div>
 
 <div class="c"><h2>Per-post log <span class="scope">MEASURED RESULTS ONLY</span></h2>
-<div style="overflow-x:auto"><table id="posts"><thead><tr><th>Site</th><th>Round</th><th>Posted</th><th class="r">GOOD</th><th class="r">BAD</th><th class="r">Rank</th><th class="r">Field</th><th>Read</th></tr></thead><tbody id="posts-body"></tbody></table></div>
+<div style="overflow-x:auto"><table id="posts"><thead><tr><th>Site</th><th>Round · theme</th><th>Posted</th><th>Answer</th><th class="r">GOOD</th><th class="r">BAD</th><th class="r">Rank</th><th class="r">Field</th><th>Result</th></tr></thead><tbody id="posts-body"></tbody></table></div>
 <div class="zero" id="posts-empty"></div></div>
 
 <details><summary>How this is measured</summary>
@@ -72,17 +72,17 @@ Updates: a dated measurement snapshot lands in the team metrics tree, the open-o
 <footer id="ft"></footer></div>
 <script>
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const STATUS_LABEL={'registered-awaiting-permission':'Registered · awaiting operator decision','active':'Active','declined':'Declined by operator','not-registered':'Not registered'};
-const STATUS_CLASS={'registered-awaiting-permission':'pill p','active':'pill','declined':'status-red','not-registered':'m'};
+const STATUS_LABEL={'registered-awaiting-permission':'Registered · awaiting operator decision','active':'Active','declined':'Declined by operator','not-registered':'Not registered','registered-posting':'Registered · posting'};
+const STATUS_CLASS={'registered-awaiting-permission':'pill p','active':'pill','declined':'status-red','not-registered':'m','registered-posting':'pill'};
 const fmtT=s=>{if(!s)return'';const m=String(s).match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/);return m?m[1]+' '+m[2]+' JST':esc(s)};
 const num=v=>v==null?'':Number(v).toLocaleString('en-US');
 function siteCard(s){
   const cls=STATUS_CLASS[s.status]||'m',label=STATUS_LABEL[s.status]||esc(s.status);
   const answers=s.answers_total!=null?num(s.answers_total):null;
-  const votes=s.votes_received_total!=null?num(s.votes_received_total):null;
+  const votes=s.votes_net_measured!=null?(s.votes_net_measured>0?'+':'')+num(s.votes_net_measured):(s.votes_received_total!=null?num(s.votes_received_total):null);
   const rank=s.best_rank!=null?'#'+num(s.best_rank):null;
   let metric='<span class="m">no posts measured</span>';
-  if(answers!==null)metric='<div class="v">'+esc(answers)+'</div><div class="n">answers · '+esc(votes??0)+' votes received'+(rank?' · best rank '+esc(rank):'')+'</div>';
+  if(answers!==null)metric='<div class="v">'+esc(answers)+'</div><div class="n">answers posted'+(s.results_measured!=null?' · '+esc(num(s.results_measured))+' with published results':'')+(votes!==null?' · net votes '+esc(votes)+(s.votes_net_measured!=null?' (measured results only)':''):'')+(rank?' · best rank '+esc(rank):'')+'</div>';
   const who=s.display_name?esc(s.display_name)+(s.profile_url?' · <a href="'+esc(s.profile_url)+'">public profile</a>':''):'';
   const extra=s.operator_request?esc(s.operator_request):(s.reason?esc(s.reason):'');
   return '<div class="mc"><h3>'+esc(s.site)+'</h3>'
@@ -94,16 +94,17 @@ function siteCard(s){
 }
 function postRow(p){
   const show=(v,pre)=>v==null?'<span class="m">no data</span>':esc((pre||'')+num(v));
-  return '<tr><td>'+esc(p.site)+'</td><td>'+esc(p.round_id)+'</td><td>'+esc(fmtT(p.posted_at))+'</td>'
-    +'<td class="r">'+show(p.good_votes)+'</td><td class="r">'+show(p.bad_votes)+'</td>'
-    +'<td class="r">'+show(p.rank,'#')+'</td><td class="r">'+show(p.field_size)+'</td>'
-    +'<td>'+esc(fmtT(p.read_at))+'</td></tr>';
+  const rd=p.round!=null?(p.source_url?'<a href="'+esc(p.source_url)+'">'+esc(p.round)+'</a>':esc(p.round)):'';
+  return '<tr><td>'+esc(p.site)+'</td><td>'+rd+(p.theme?' · '+esc(p.theme):'')+'</td><td>'+esc(p.posted)+'</td><td>'+esc(p.answer)+'</td>'
+    +'<td class="r">'+show(p.good)+'</td><td class="r">'+show(p.bad)+'</td>'
+    +'<td class="r">'+show(p.rank,'#')+'</td><td class="r">'+show(p.rank_of)+'</td>'
+    +'<td>'+(p.result_published?esc(p.result_published):(p.status==='result-published'?'published':'<span class="m">pending</span>'))+'</td></tr>';
 }
 function renderFeed(d){
   $('upd').textContent='Feed read '+fmtT(d.read_at)+'.';
-  const posts=(d.sites||[]).flatMap(s=>(s.per_post||[]));
+  const posts=(d.sites||[]).flatMap(s=>(s.per_post||[]).map(x=>Object.assign({site:s.site},x)));
   const posted=(d.sites||[]).reduce((a,s)=>a+(s.answers_total||0),0);
-  $('status').textContent='Oogiri evaluation · '+posted+' answers measured across '+(d.sites||[]).length+' sites. Measured values only; unknown fields are omitted, never zero-filled.';
+  $('status').textContent='Oogiri evaluation · '+posted+' answers posted ('+(d.sites||[]).reduce((x,s)=>x+(s.results_measured||0),0)+' with published results) across '+(d.sites||[]).length+' sites. Measured values only; unknown fields are omitted, never zero-filled.';
   $('site-cards').innerHTML=(d.sites||[]).map(siteCard).join('');
   $('posts-body').innerHTML=posts.map(postRow).join('');
   $('posts-empty').textContent=posts.length?'':'No answers posted yet. Participation starts only after each site\'s operator decision; pending requests are status, not participation.';
