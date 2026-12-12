@@ -14,6 +14,7 @@ struct ChatView: View {
     // チェック時だけ更新し、チェック解除では鳴らさない。
     @State private var rewardToken: String? = nil
     @FocusState private var focused: Bool
+    @State private var didInitialScroll = false
 
     private struct ChatMessage: Identifiable, Equatable, Codable {
         var id = UUID()
@@ -100,6 +101,14 @@ struct ChatView: View {
                     .padding(.top, 16)
                 }
                 .scrollDismissesKeyboard(.interactively)
+                .onAppear {
+                    if !didInitialScroll && messages.isEmpty {
+                        didInitialScroll = true
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                            proxy.scrollTo("ivBanner", anchor: .bottom)
+                        }
+                    }
+                }
                 .onChange(of: messages) { _ in persist(); withAnimation { proxy.scrollTo("bottom") } }
                 .onChange(of: pending) { _ in withAnimation { proxy.scrollTo("bottom") } }
             }
@@ -110,6 +119,7 @@ struct ChatView: View {
         .sheet(isPresented: $showMenu) {
             V13MenuSheet(onOpenPro: { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showGate = true } })
                 .environmentObject(state)
+                .presentationDetents([.large])
         }
         .sheet(isPresented: $showInterview) {
             InterviewView()
@@ -188,6 +198,8 @@ struct ChatView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("v13-iv-open")
+        .padding(.bottom, 16)
+        .id("ivBanner")
     }
 
     private var gateSheet: some View {
