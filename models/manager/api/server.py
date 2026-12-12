@@ -33,6 +33,7 @@ Endpoints:
                      (manager-v1 only; prior is not a text generator and
                       says so with HTTP 400 instead of faking output)
 - GET  /v1/models           OpenAI-compatible model list
+- GET  /v1/usage            caller's own metered usage per model (R-18)
 - POST /v1/chat/completions OpenAI-compatible chat (R-18). Any OpenAI SDK
                      can call Manager by pointing base_url here:
                      * model "manager-prior": the last user message is a
@@ -61,12 +62,13 @@ import threading
 import time
 import uuid
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from models.manager.eval.selector import select_intervention
 from models.manager.product.decision_records import ingest as ingest_decision_record
+from models.manager.api.usage import UsageLedger, customer_id_for
 
 # --- Canonical serialization (copied from models/manager/v0/serialize.py,
 # --- which is validated 2000/2000 against the shipped training file).
@@ -344,6 +346,16 @@ def _openai_error(status: int, message: str, err_type: str, param: str | None = 
     )
 
 
+# R-18 usage metering: one event per successful chat completion, keyed by a
+# hash of the bearer key (never the key). MANAGER_USAGE_LEDGER = JSONL path.
+USAGE = UsageLedger(os.environ.get("MANAGER_USAGE_LEDGER") or None)
+
+
+@app.get("/v1/usage")
+def usage(authorization: str | None = Header(default=None), since: int = 0):
+    return USAGE.summary(customer_id_for(authorization), since=since)
+
+
 @app.get("/v1/models")
 def list_models():
     return {
@@ -367,7 +379,7 @@ def _render_chat_prompt(messages: list[ChatMessage]) -> str:
 
 
 @app.post("/v1/chat/completions")
-def chat_completions(inp: ChatCompletionIn):
+def chat_completions(inp: ChatCompletionIn, authorization: str | None = Header(default=None)):
     if inp.model not in OPENAI_MODELS:
         return _openai_error(
             404,
@@ -420,8 +432,16 @@ def chat_completions(inp: ChatCompletionIn):
         )
         finish_reason = "length" if completion_tokens >= max_new else "stop"
 
+    completion_id = f"chatcmpl-{uuid.uuid4().hex}"
+    USAGE.record(
+        identifier=completion_id,
+        customer=customer_id_for(authorization),
+        model=inp.model,
+        prompt_tokens=prompt_tokens,
+        completion_tokens=completion_tokens,
+    )
     return {
-        "id": f"chatcmpl-{uuid.uuid4().hex}",
+        "id": completion_id,
         "object": "chat.completion",
         "created": int(time.time()),
         "model": inp.model,
