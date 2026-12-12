@@ -12,14 +12,31 @@ struct OnboardingView: View {
     private func axId(_ role: String) -> String { String(format: "v13-s%02d-%@", state.step, role) }
 
     var body: some View {
-        if case .paywall = step.kind {
-            // 既存アプリの RevenueCat ペイウォール(購入・復元・価格はオファリング由来)
-            PaywallFlowContainer(onPurchaseSuccess: { _ in state.advance() },
-                                 onDismiss: { state.advance() },
-                                 flowID: "v13-onboarding")
-                .accessibilityIdentifier("v13-paywall-real")
-        } else {
-            onboardingBody
+        Group {
+            if case .paywall = step.kind {
+                // 既存アプリの RevenueCat ペイウォール(購入・復元・価格はオファリング由来)
+                PaywallFlowContainer(onPurchaseSuccess: { _ in state.advance() },
+                                     onDismiss: { state.advance() },
+                                     flowID: "v13-onboarding")
+                    .accessibilityIdentifier("v13-paywall-real")
+            } else {
+                onboardingBody
+            }
+        }
+        .onAppear {
+            if state.step == 0 { V13Analytics.onboardingStarted() }
+            V13Analytics.onboardingStepViewed(state.step)
+        }
+        .onChange(of: state.step) { newStep in
+            if newStep > 0 { V13Analytics.onboardingStepCompleted(newStep - 1) }
+            if newStep >= OnboardingConfig.steps.count {
+                V13Analytics.onboardingCompleted()
+            } else {
+                V13Analytics.onboardingStepViewed(newStep)
+                if case .paywall = OnboardingConfig.steps[newStep].kind {
+                    V13Analytics.onboardingPaywallArrived()
+                }
+            }
         }
     }
 

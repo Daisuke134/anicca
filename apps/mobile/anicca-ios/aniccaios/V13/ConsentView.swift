@@ -44,6 +44,7 @@ struct AIConsentView: View {
                 }
                 Button {
                     ConsentStore.agree()
+                    V13Analytics.consentAgreed()
                     onAgree()
                 } label: {
                     Text(L10n.t("同意して始める", "Agree and start"))
@@ -71,6 +72,7 @@ struct AIConsentView: View {
         }
         .background(Theme.bg.ignoresSafeArea())
         .accessibilityIdentifier("v13-consent")
+        .onAppear { V13Analytics.consentViewed() }
     }
 
     private func bullet(_ text: String) -> some View {
