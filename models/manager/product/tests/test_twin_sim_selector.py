@@ -77,3 +77,24 @@ def test_only_twin_answers_sent(tmp_path):
     make(tmp_path).decide('u', str(uuid.uuid4()), CTX)
     sent = json.dumps(Stub.seen[0])
     assert 'gentle' in sent and 'desired_state' not in sent.split('Candidates')[0].split('Twin answers')[1][:0]
+
+
+def test_consented_memories_reach_twin_sim_only(tmp_path):
+    from models.manager.product.interventions import TwinSimSelector as T
+    Stub.reply, Stub.status, Stub.seen = '{"a": 2, "b": 8}', 200, []
+    server = HTTPServer(('127.0.0.1', 0), Stub)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    sel = T(f'http://127.0.0.1:{server.server_port}', 'm', api_key='k')
+    store = InterventionStore(str(tmp_path / 'm.db'), lambda c: list(CANDS), draw=lambda: 0.0,
+                              selector=sel, selector_daily_cap_usd=1.0,
+                              memory_recall=lambda subj: ['my cat is Mike'])
+    r = store.decide('u', str(uuid.uuid4()), CTX)
+    assert 'my cat is Mike' in json.dumps(Stub.seen[0])
+    assert r['selection']['twin_memory_count'] == 1
+
+
+def test_no_memories_when_none_consented(tmp_path):
+    Stub.reply, Stub.status, Stub.seen = '{"a": 2, "b": 8}', 200, []
+    r = make(tmp_path).decide('u', str(uuid.uuid4()), CTX)
+    assert r['selection']['twin_memory_count'] == 0
+    assert 'Things this person said' not in json.dumps(Stub.seen[0])

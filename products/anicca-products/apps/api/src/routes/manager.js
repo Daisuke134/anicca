@@ -15,6 +15,7 @@ const ROUTES = {
   '/outcomes': ['POST', '/observations'],
   '/chat': ['POST', '/chat'],
   '/twin': ['GET|POST', '/twin'],
+  '/twin/forget': ['POST', '/twin/forget'],
 };
 
 export function managerRouter(authenticate = requireAuth) {

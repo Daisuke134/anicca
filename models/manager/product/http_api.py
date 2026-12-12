@@ -150,7 +150,7 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
                     store.observe(owner, reply_to, 'responded', time.time())
                 except (LookupError, ValueError):
                     pass
-            if twin is not None and body.get('learning_consent') is True:
+            if twin is not None and (body.get('twin_learning_consent') is True or body.get('learning_consent') is True):
                 try:
                     await run_in_threadpool(twin.remember, owner, message, reply)
                 except Exception:
@@ -186,6 +186,15 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
             return {'profile': profile, **await run_in_threadpool(twin.stats, owner)}
         except (ValueError, KeyError, TypeError):
             raise HTTPException(422, 'invalid twin answers')
+
+    @api.post('/twin/forget')
+    async def twin_forget(request: Request):
+        owner = await subject(request)
+        if twin is None:
+            raise HTTPException(503, 'twin memory unavailable')
+        from starlette.concurrency import run_in_threadpool
+        removed = await run_in_threadpool(twin.forget_learned, owner)
+        return {'forgotten': removed, **await run_in_threadpool(twin.stats, owner)}
 
     @api.get('/twin')
     async def twin_get(request: Request):
@@ -272,7 +281,8 @@ def create_app(path, pseudonym_key, service_token, generator=None, sender_token=
     app = FastAPI()
     app.include_router(router(InterventionStore(path, generator or prior,
                                                 selector=selector,
-                                                selector_daily_cap_usd=selector_daily_cap_usd),
+                                                selector_daily_cap_usd=selector_daily_cap_usd,
+                                                memory_recall=(lambda subj: twin.recall(subj, 'what helps this person', 5)) if twin is not None else None),
                               authenticate, pseudonym_key,
                               authenticate_sender=authenticate_sender if sender_token else None,
                               companion=companion, twin=twin,

@@ -32,8 +32,6 @@ struct ChatView: View {
     /// 直近の往復をテキスト1本にして文脈に載せる(サーバーは単発メッセージ+文脈のみ受け取るため)
     /// オンボ回答からサーバー側のツインを作る(サーバーが受理=200のときだけ済みにする。失敗なら次回また試す)。
     private func syncTwinIfNeeded(base: URL) async {
-        let key = "anicca.twin.synced.v1"
-        if UserDefaults.standard.bool(forKey: key) { return }
         var a: [String: String] = [:]
         for (k, v) in state.answers where k.hasPrefix("b5_") || k == "risk" || k == "loss" { if let x = v.first { a[k] = x } }
         guard a.keys.contains(where: { $0.hasPrefix("b5_") }) else { return }
@@ -44,7 +42,14 @@ struct ChatView: View {
             a["sleep_band"] = band   // 時間帯そのもの(将来のクライアント用)
         }
         // 名前・年齢・性別は送らない。目標文は同意の範囲内(同意画面に明記)でだけ送る。
-        if await ChatClient(baseURL: base).createTwin(answers: a) { UserDefaults.standard.set(true, forKey: key) }
+        // 回答が変わったら再送する(内容のハッシュを保存。値そのものは保存しない)。同じなら送らない。
+        let joined = a.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: "&")
+        var h: UInt64 = 5381   // 決まった値になる単純なハッシュ(Swiftのhashは起動ごとに変わるため使わない)
+        for b in joined.utf8 { h = (h &* 33) &+ UInt64(b) }
+        let sig = String(h)
+        let key = "anicca.twin.synced.sig.v2"
+        if UserDefaults.standard.string(forKey: key) == sig { return }
+        if await ChatClient(baseURL: base).createTwin(answers: a) { UserDefaults.standard.set(sig, forKey: key) }
     }
 
     private func recentChat() -> String {
@@ -300,7 +305,7 @@ struct ChatView: View {
         let rc = recentChat(); if !rc.isEmpty { ctx["recent_chat"] = rc }
         for (k, v) in state.answers where k.hasPrefix("b5_") || k == "risk" || k == "loss" { if let a = v.first { ctx[k] = a } }
         Task {
-            let reply = await ChatClient(baseURL: base).reply(to: text, context: ctx, replyToDeliveryId: replyTo)
+            let reply = await ChatClient(baseURL: base).reply(to: text, context: ctx, replyToDeliveryId: replyTo, twinLearning: UserDefaults.standard.bool(forKey: "anicca.twin.learning.v1"))
             await MainActor.run {
                 pending = max(0, pending - 1)
                 if let reply {
