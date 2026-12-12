@@ -187,8 +187,10 @@
       "title": "30-minute YouTube Live AI co-host pilots",
       "wave": 3,
       "passes": false,
-      "evidence": [],
-      "gap": "Not started.",
+      "evidence": [
+        "Read-only YouTube Live Chat adapter: liveChatMessages.list responses become runner LiveChatMessages (text events only, owner skipped, tombstones reported, hashed authors), poller follows nextPageToken, waits pollingIntervalMillis and stops at offlineAt (models/manager/simulation/youtube_live_chat_adapter.py, 5 tests); no broadcast, no API key"
+      ],
+      "gap": "Pilot not run: it is a public broadcast, needs the LiveTalking/MuseTalk avatar pipeline and R-08's <2.0s receipt; chat ingestion adapter is in place.",
       "needs": [
         "public-post"
       ]
