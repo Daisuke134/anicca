@@ -151,3 +151,36 @@ def run_crn_counterfactual_suite(
         is_synthetic=True,
         human_reference_source=human_reference_source.strip() if has_reference else "none",
     )
+
+
+def _control_and_direct_scores(n_seeds: int, n_nodes: int) -> tuple[list[float], list[float]]:
+    ctrl: list[float] = []
+    direct: list[float] = []
+    for seed in range(n_seeds):
+        ctrl.append(_build_world(seed, n_nodes).step(
+            InterventionAction(kind="none", channel="mobile_app", target_id="u_1", content="", is_synthetic=True)
+        ).benefit_delta)
+        direct.append(_build_world(seed, n_nodes).step(
+            InterventionAction(kind="action", channel="mobile_app", target_id="u_1",
+                               content="Take one slow breath and drop the next worry.", is_synthetic=True)
+        ).benefit_delta)
+    return ctrl, direct
+
+
+def run_same_scale_direct_audit(
+    n_seeds: int = 1000,
+    n_nodes: int = 12,
+    *,
+    real_vr: float | None = None,
+    real_source: str = "",
+):
+    """R-09 same-scale audit of the direct arm against a real randomized trial.
+
+    Uses the unit-free variability ratio (SD treated / SD control, lnVR of
+    Nakagawa et al. 2015) so AniccaWorld's `benefit_delta` and a real outcome
+    such as step counts can be compared. Fails closed when unmeasured.
+    """
+    from models.manager.simulation.variance_audit import same_scale_audit
+
+    ctrl, direct = _control_and_direct_scores(n_seeds, n_nodes)
+    return same_scale_audit(direct, ctrl, real_vr=real_vr, real_source=real_source)
