@@ -266,7 +266,21 @@ jobs:
         working-directory: products/anicca-products/apps/landing
         run: node scripts/inject-geo-home.mjs out
 
+      - name: Check Netlify deploy credentials
+        id: netlify_creds
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          if [ -n "$NETLIFY_AUTH_TOKEN" ] && [ -n "$NETLIFY_SITE_ID" ]; then
+            echo "has_creds=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::NETLIFY_AUTH_TOKEN / NETLIFY_SITE_ID are not configured on Daisuke134/anicca; build and contract verification passed. Production deploy runs via Daisuke134/anicca-products/.github/workflows/netlify-deploy.yml."
+            echo "has_creds=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy to Netlify
+        if: steps.netlify_creds.outputs.has_creds == 'true'
         working-directory: products/anicca-products/apps/landing
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
@@ -286,7 +300,7 @@ jobs:
       # equals the known-good $29/mo registry link. On FAIL, restore the previous good deploy and fail the
       # job — this is the permanent guard against the 2026-07-03 ¥700k-wrong-link + site-404-outage class.
       - name: Post-deploy money-path smoke + rollback (prod only)
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.netlify_creds.outputs.has_creds == 'true'
         working-directory: products/anicca-products/apps/landing
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
