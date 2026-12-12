@@ -1,16 +1,8 @@
-Version 1.9.6 - response to Guideline 2.1(b): current purchase products
+Version 1.12.4 - App Review Notes
 
-No demo account, app sign-in, or paid entitlement is required to locate the purchases.
+No demo account, sign-in, or paid entitlement is required to test the full app or locate in-app purchases.
 
-1. On a fresh install, tap Get Started on the welcome screen and complete the brief onboarding questions. After the notification permission step, the purchase screen opens automatically.
-2. On an existing install (or after closing the purchase screen), open the affirmation feed, tap the sliders/settings icon at the top right, and tap Subscribe in the Subscription section. This opens the same purchase screen without repeating onboarding.
-3. Monthly Plan, Annual Plan, and Lifetime are displayed using products returned by StoreKit. Scroll within the plan list to see Lifetime if necessary. Tap Lifetime, then the purchase button to open Apple's purchase flow. Restore Purchases is below the purchase button. The X button returns to the app without purchasing.
-
-Lifetime product: ai.anicca.app.ios.lifetime (non-consumable, one-time purchase). Monthly: ai.anicca.app.ios.monthly.b. Annual: ai.anicca.app.ios.yearly.b.
-
-There is no Japanese-language or Japan-only eligibility restriction. Products and localized prices depend on the current App Store storefront and the available StoreKit offering. The old language/Japan-only instructions and references to build 812 are superseded by these instructions. Please review build 816 attached to this submission.
-
-Clarification for the November 2 review of build 816:
-The Weekly Premium product ai.anicca.app.ios.weekly.c ($6.99/week), and the Annual Premium product ai.anicca.app.ios.yearly.c, are not offered in this version. Their separate pending product reviews should be deferred. They are not alternatives hidden by language, storefront, onboarding answers, or device settings. The current app submission contains the app version and Lifetime; its purchase screen offers the Monthly B, Annual B, and Lifetime products listed above. The review screenshot Screenshot-1102-150420.png already shows these three plans.
-
-Please evaluate the three currently offered products using the steps above. No completed paid sandbox purchase or paid-entitlement restoration is claimed by our cancellation/empty-restore UI tests.
+1. Fresh install flow: Tap Get Started on the welcome screen and complete the brief onboarding check-in (goal, preferences, notification permission). Before any AI request is sent, the app presents an explicit AI data-sharing consent screen.
+2. In-App Purchases (Anicca Pro): At the end of onboarding, the subscription screen opens automatically. You can also open it anytime from Home by tapping the top-left menu icon (≡) -> "Anicca Pro". Plans are loaded dynamically from StoreKit with localized pricing and include a Restore Purchases action and a close button to continue free.
+3. Non-medical positioning: Anicca is a general wellness and personal productivity companion, not a medical device or clinical therapy service.
+4. In-app feedback: Users can submit optional 1-tap feedback from the menu ("Send feedback to the makers"). No free-text note content or PII is sent to analytics.

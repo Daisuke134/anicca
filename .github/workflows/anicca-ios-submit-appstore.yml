@@ -1,0 +1,56 @@
+name: Anicca iOS Submit to App Store Review (Zero Human)
+
+on:
+  workflow_dispatch:
+    inputs:
+      marketing_version:
+        description: "App Store version to submit (e.g. 1.12.4)"
+        required: true
+        default: "1.12.4"
+      build_number:
+        description: "Optional specific TestFlight build number (leave blank to auto-pick latest)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  submit_app_store:
+    runs-on: macos-15
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/mobile/anicca-ios
+    env:
+      APP_STORE_CONNECT_KEY_ID: ${{ secrets.CHERIE_ASC_KEY_ID }}
+      APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.CHERIE_ASC_ISSUER_ID }}
+      MARKETING_VERSION: ${{ inputs.marketing_version }}
+      BUILD_NUMBER: ${{ inputs.build_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install App Store Connect API key
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          KEY="$HOME/.appstoreconnect/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8"
+          printf '%s\n' "${{ secrets.CHERIE_ASC_PRIVATE_KEY }}" > "$KEY"
+          chmod 600 "$KEY"
+          openssl pkey -in "$KEY" -noout && echo "ASC key parses OK"
+          echo "APP_STORE_CONNECT_KEY_FILE=${KEY}" >> "$GITHUB_ENV"
+
+      - name: Ensure fastlane is available
+        run: |
+          if ! command -v fastlane >/dev/null 2>&1; then
+            brew install fastlane
+          fi
+          fastlane --version
+
+      - name: Submit latest TestFlight build for App Store Review
+        run: |
+          set -euo pipefail
+          if [ -n "${BUILD_NUMBER}" ]; then
+            fastlane ios submit_review version:"${MARKETING_VERSION}" build_number:"${BUILD_NUMBER}"
+          else
+            fastlane ios submit_review version:"${MARKETING_VERSION}"
+          fi
