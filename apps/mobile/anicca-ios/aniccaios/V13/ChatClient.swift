@@ -22,7 +22,7 @@ struct ChatClient {
         if !refresh, let t = UserDefaults.standard.string(forKey: Self.tokenKey) { return t }
         var req = URLRequest(url: baseURL.appendingPathComponent("auth/guest"))
         req.httpMethod = "POST"
-        req.timeoutInterval = 20   // コールドスタート時も長く固まらないよう20秒で打ち切り再試行
+        req.timeoutInterval = 38   // < 45s reply deadline, > server total_budget(30s)   // コールドスタート時も長く固まらないよう20秒で打ち切り再試行
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.httpBody = try? JSONSerialization.data(withJSONObject: ["device_id": Self.deviceID])
         guard let (data, resp) = try? await session.data(for: req),
@@ -34,11 +34,11 @@ struct ChatClient {
     }
 
     /// チャットを開いたときに中継を起こしておく(無料枠のコールドスタート対策)。結果は使わない。
-    static func warmUp(baseURL: URL) async {
+    static func warmUp(baseURL: URL, timeout: TimeInterval = 60) async {
         var u = URLComponents(url: baseURL, resolvingAgainstBaseURL: false)
         u?.path = "/health"
         guard let url = u?.url else { return }
-        var req = URLRequest(url: url); req.timeoutInterval = 60
+        var req = URLRequest(url: url); req.timeoutInterval = timeout
         _ = try? await URLSession.shared.data(for: req)
     }
 
@@ -60,7 +60,7 @@ struct ChatClient {
             if Task.isCancelled { return nil }   // 期限切れ: 以降の再試行・起こしをしない
             guard let t = await token(refresh: forceGuestRefresh || attempt > 0) else {
                 if attempt < 2 {
-                    await ChatClient.warmUp(baseURL: baseURL)
+                    await ChatClient.warmUp(baseURL: baseURL, timeout: 5)
                     try? await Task.sleep(nanoseconds: 500_000_000)
                     continue
                 }
@@ -77,7 +77,7 @@ struct ChatClient {
             guard let (data, resp) = try? await session.data(for: req),
                   let code = (resp as? HTTPURLResponse)?.statusCode else {
                 if attempt < 2 {
-                    await ChatClient.warmUp(baseURL: baseURL)
+                    await ChatClient.warmUp(baseURL: baseURL, timeout: 5)
                     try? await Task.sleep(nanoseconds: 500_000_000)
                     continue
                 }
