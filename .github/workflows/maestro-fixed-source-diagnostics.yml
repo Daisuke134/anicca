@@ -77,8 +77,13 @@ jobs:
         env:
           ANICCA_PRODUCTION_XCCONFIG_B64: ${{ secrets.ANICCA_E2E_XCCONFIG_B64 }}
         run: |
-          bash "$GITHUB_WORKSPACE/harness/apps/mobile/anicca-ios/ci_scripts/ci_post_clone.sh"
-          cp Configs/Production.xcconfig Configs/Staging.xcconfig
+          set -eu
+          umask 077
+          harness_app="$GITHUB_WORKSPACE/harness/apps/mobile/anicca-ios"
+          bash "$harness_app/ci_scripts/ci_post_clone.sh"
+          install -m 600 "$harness_app/Configs/Production.xcconfig" Configs/Production.xcconfig
+          install -m 600 Configs/Production.xcconfig Configs/Staging.xcconfig
+          rm -f "$harness_app/Configs/Production.xcconfig"
       - name: Run fixed-source diagnostic and label the evidence
         env:
           E2E_MARKETING_VERSION: ${{ matrix.version }}
@@ -101,7 +106,10 @@ jobs:
             java -version
           } > "$evidence/environment.txt" 2>&1
           rc=0
-          bash scripts/run-e2e-gate.sh "$evidence" || rc=$?
+          # Do not send raw build output to job logs or the diagnostic artifact.
+          umask 077
+          bash scripts/run-e2e-gate.sh "$evidence" > "$evidence/gate-runner-private.log" 2>&1 || rc=$?
+          printf 'Diagnostic runner exit status: %s\n' "$rc"
           python3 - "$evidence" "$rc" <<'PY'
           import json, os, pathlib, sys
           root = pathlib.Path(sys.argv[1])
