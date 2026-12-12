@@ -24,6 +24,14 @@ struct PaywallVariantBView: View {
     @State private var eligibility: [String: IntroEligibility] = [:]
     @State private var otherPlansExpanded = false
 
+    /// Price-hierarchy test arm. `control` unless the experiment is switched on (it is off).
+    private var hierarchyArm: PaywallPriceHierarchyArm {
+        PaywallPriceHierarchyExperiment.arm(
+            appUserID: Purchases.isConfigured ? Purchases.shared.appUserID : nil,
+            languageCode: Locale.current.language.languageCode?.identifier
+        )
+    }
+
     private var offering: Offering? { appState.cachedOffering }
     private var packages: [Package] {
         let available = offering?.availablePackages ?? []
@@ -258,8 +266,11 @@ struct PaywallVariantBView: View {
     /// Annual is one large card. Other visible plans unfold under it.
     private var planCards: some View {
         VStack(spacing: 10) {
-            ForEach(featuredPackages, id: \.identifier) { package in
-                planButton(package, prominent: package.packageType == .annual)
+            ForEach(PaywallPriceHierarchyExperiment.arranged(featuredPackages, arm: hierarchyArm, isMonthly: { $0.packageType == .monthly }), id: \.identifier) { package in
+                planButton(package, prominent: PaywallPriceHierarchyExperiment.isProminent(
+                    isMonthly: package.packageType == .monthly,
+                    isAnnual: package.packageType == .annual,
+                    arm: hierarchyArm))
             }
             if !foldedPackages.isEmpty {
                 Button {
