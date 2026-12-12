@@ -39,6 +39,13 @@ regexes = [
 ]
 
 [[allowlists]]
+description = "notification-novelty UserDefaults key name, not a credential (NotificationNovelty.swift, T1212-0945)"
+regexTarget = "match"
+regexes = [
+  '''anicca\.notification\.novelty\.v1''',
+]
+
+[[allowlists]]
 description = "public on-chain contract addresses (NOT secrets — anyone can look them up on basescan.org / etherscan.io)"
 regexTarget = "match"
 regexes = [
