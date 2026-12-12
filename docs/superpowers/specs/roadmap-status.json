@@ -245,8 +245,10 @@
       "title": "L4 sealed ManagerBench (n>=1000) + real DR uplift; promote M4",
       "wave": 5,
       "passes": false,
-      "evidence": [],
-      "gap": "Depends on R-07, R-10, R-12.",
+      "evidence": [
+        "anicca#PRNUM sealed L4 machinery: hash-commit manifest (no case text in Git), BIG-bench-style canary GUID leak check, Thresholdout reusable holdout with query budget (Dwork et al. 2015), fail-closed l4_gate (needs >=1,000 real sealed cases, 0 synthetic); 6 tests."
+      ],
+      "gap": "Machinery only. 0 real sealed cases exist, so l4_gate is blocked; still depends on R-07 (real cases), R-10 (real iOS records) and R-12 (trained M4) for the n>=1,000 run and DR uplift.",
       "needs": []
     },
     {
