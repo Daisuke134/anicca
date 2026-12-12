@@ -43,12 +43,23 @@ python3 files/eval/managerbench/run.py --root . \
 python3 files/eval/managerbench/run.py --root . \
   --check files/eval/managerbench/baseline-2026-11-15.json
 
-# 3. Run the integrity test suite (150 tests)
+# 3. Run the fixed 25-slice PR smoke gate (offline, no API keys)
+python3 files/eval/managerbench/smoke_gate.py \
+  --output /tmp/managerbench-smoke-gate.json
+
+# 4. Run the async integrity test suite (150 tests)
 python3 -m unittest discover -s files/eval/managerbench -t files/eval/managerbench
 
-# 4. Validate intervention cases against the v1 contract
+# 5. Validate intervention cases against the v1 contract
 python3 files/eval/managerbench/check_intervention_cases.py <cases.json>
 ```
+
+The PR smoke gate is fixed to 25 canonical family/task/condition slices in
+[`files/eval/managerbench/smoke-manifest-v1.json`](../../files/eval/managerbench/smoke-manifest-v1.json).
+It checks Boolean invariants (row identity, denominator, provenance and source
+SHA-256) plus scalar budgets for quality, elapsed time and estimated cost. The
+judge version is recorded in every report. It is a frozen-receipt replay, not a
+fresh inference run; the full suite stays async on schedule/manual dispatch.
 
 The MG-06 uplift evaluation (prior / random / T-learner / base model /
 Manager v0, Qini AUC with bootstrap CIs, scoring dtype pinned to fp32)

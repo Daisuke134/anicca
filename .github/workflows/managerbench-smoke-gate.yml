@@ -1,0 +1,59 @@
+name: ManagerBench smoke gate
+
+on:
+  pull_request:
+    paths:
+      - "models/manager/**"
+      - "products/manager/**"
+      - "files/eval/managerbench/**"
+      - "evals/promptfoo/**"
+      - ".github/workflows/managerbench-smoke-gate.yml"
+  schedule:
+    - cron: "0 19 * * *" # Daily 04:00 JST; full suite only
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run fixed 25-slice smoke gate
+        run: |
+          python3 files/eval/managerbench/smoke_gate.py \
+            --output managerbench-smoke-gate.json
+      - name: Upload smoke gate report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: managerbench-smoke-gate
+          path: managerbench-smoke-gate.json
+
+  full-suite:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run async frozen full suite
+        run: |
+          python3 files/eval/managerbench/run.py \
+            --check files/eval/managerbench/baseline-2026-11-15.json \
+            --output managerbench-full-suite.json
+          python3 -m unittest discover -s files/eval/managerbench -t files/eval/managerbench
+      - name: Upload full suite report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: managerbench-full-suite
+          path: managerbench-full-suite.json
