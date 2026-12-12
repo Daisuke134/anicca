@@ -66,8 +66,10 @@
       "title": "Distribution unblock: App Store JP conversion, Instagram in Postiz, YouTube OAuth re-consent",
       "wave": 1,
       "passes": false,
-      "evidence": [],
-      "gap": "No evidence of any of the three.",
+      "evidence": [
+        "anicca-ops#1880 team/research/r05-appstore-jp-funnel-2026-12-12.md: JP 0/60 PV is borderline (p=0.049 vs 4.9% avg, 95% upper 6.0%); PPO needs ~445-1,991 PV/arm and allows one test at a time (EN lock-screen test running)."
+      ],
+      "gap": "Analysis only. App Store JP change needs the 1.12.4 submission and fresh ASC numbers; Instagram and YouTube need account re-auth and public posts.",
       "needs": [
         "public-post",
         "account-access"
@@ -227,8 +229,10 @@
       "title": "Technical outreach to humans&, Simile and AI-native VCs; SF events",
       "wave": 4,
       "passes": false,
-      "evidence": [],
-      "gap": "Not started.",
+      "evidence": [
+        "anicca-ops#1878: humans& and Simile drafts with evidence re-check (article live, runs 48692773557/48697168319 succeeded, 19/20 per LEADERBOARD 6)."
+      ],
+      "gap": "Drafts ready and evidence re-checked; nothing sent. Sending is an external message that waits for an OK.",
       "needs": [
         "outreach"
       ]
