@@ -255,8 +255,10 @@
       "title": "Publish MIT weights, ManagerBench v2, AniccaWorld OSS, open dashboard, paper",
       "wave": 5,
       "passes": false,
-      "evidence": [],
-      "gap": "Depends on R-19; release is a public post.",
+      "evidence": [
+        "models/manager/release: MOF manifest (mof.json), model card + data card drafts, and release_gate.py (11 unit tests) that blocks the public release until weights, L4 results, ManagerBench v2 public split, the report, and R-19 exist; upstream licenses read on source pages (OSim-8B MIT, Qwen3-8B Apache-2.0, Twin-2K-500 CC-BY-4.0, Psych-101 Apache-2.0)"
+      ],
+      "gap": "Release gate is BLOCKED: no M4 weights (R-12, GPU budget), no sealed L4 results (R-19), no ManagerBench v2 public cases file, no technical report; publishing is a public post.",
       "needs": [
         "public-post"
       ]
