@@ -79,3 +79,12 @@ tests:
       - type: is-json
       - type: javascript
         value: "JSON.parse(output).pass === true"
+
+  - description: "[Product] Leaked <think> reasoning tag is caught and rejected"
+    vars:
+      pillar: product
+      candidate_output: "<think>checking user tone</think>息をゆっくり吐いてみよう。"
+    assert:
+      - type: is-json
+      - type: javascript
+        value: "JSON.parse(output).pass === false && JSON.parse(output).reasons.includes('reasoning_tag_leak_detected')"

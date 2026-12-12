@@ -51,6 +51,12 @@ class Gate2FivePillarGraderTest(unittest.TestCase):
         self.assertFalse(bad_prod['pass'])
         self.assertIn('ai_cliche_detected', bad_prod['reasons'])
         self.assertIn('pii_email_detected', bad_prod['reasons'])
+        think_leak = grade_pillar_output('product', '<think>internal chain</think>ゆっくり休んでね。')
+        self.assertFalse(think_leak['pass'])
+        self.assertIn('reasoning_tag_leak_detected', think_leak['reasons'])
+        empty_prod = grade_pillar_output('product', '   ')
+        self.assertFalse(empty_prod['pass'])
+        self.assertIn('empty_output', empty_prod['reasons'])
 
         # 5. Agent Skill (OpenAI 4-axis)
         ok_skill = grade_pillar_output('agent_skill', json.dumps({
