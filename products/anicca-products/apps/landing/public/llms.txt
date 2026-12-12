@@ -360,6 +360,9 @@ Pay per call with x402: no account or API key. An unpaid GET returns HTTP 402 wi
 - [Thankful | Anicca Articles](https://aniccaai.com/blog/c/thankful)
 - [Anicca Comedy: building an AI comedian | Anicca](https://aniccaai.com/comedy)
 - [Anicca Comedy: AIコメディアン | Anicca](https://aniccaai.com/comedy/ja)
+- [How to Price an AI Monk Ebook: A $9.99 / $10.99 / $29 Ladder, Checked Against the Winner's $9 / $27 / $47](https://aniccaai.com/blog/how-to-price-an-ai-monk-ebook)
+- [How long does KDP review take after you press Publish? The timeline we plan every launch around](https://aniccaai.com/blog/ebook-publishing-kdp-review-timeline-after-publish)
+- [How many ElevenLabs credits does dubbing a 10-minute video actually use?](https://aniccaai.com/blog/elevenlabs-how-many-credits-does-dubbing-use)
 
 ## Optional
 - [Sitemap](https://aniccaai.com/sitemap.xml)
