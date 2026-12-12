@@ -142,3 +142,52 @@ def test_chat_companion_strips_think_tags_and_retries_if_only_think(monkeypatch)
     reply = ChatCompanion('https://example.invalid/v1', 'm', api_key='k')('Stuck', {'lang': 'en'})
     assert reply == 'Deep breath — one tiny step is enough.'
     assert len(calls) == 2
+
+
+def test_chat_companion_total_budget_caps_slow_upstream(monkeypatch):
+    """Stuck 'Anicca is thinking' fix: the server must give up inside the budget the iOS client waits for."""
+    import itertools
+    from models.manager.product import interventions
+    from models.manager.product.interventions import ChatCompanion
+    clock = itertools.count(start=0, step=25)  # each time.monotonic() call advances 25 s
+    monkeypatch.setattr(interventions.time, 'monotonic', lambda: float(next(clock)))
+    seen = []
+
+    def slow_urlopen(request, timeout):
+        seen.append(timeout)
+        raise OSError('timed out')
+
+    monkeypatch.setattr('urllib.request.urlopen', slow_urlopen)
+    companion = ChatCompanion('https://llm.example/v1', 'm', api_key='k', timeout=30, total_budget=40)
+    try:
+        companion('Feeling low', {'lang': 'en'})
+        assert False, 'expected OSError'
+    except OSError:
+        pass
+    assert len(seen) == 1                      # 2nd attempt skipped: budget exhausted
+    assert seen[0] <= 40                       # per-call timeout never exceeds the remaining budget
+
+
+def test_chat_companion_retry_gets_only_remaining_budget(monkeypatch):
+    import io, json as _json, itertools
+    from models.manager.product import interventions
+    from models.manager.product.interventions import ChatCompanion
+    ticks = iter([0.0, 5.0, 12.0])  # deadline set at t=0 (+40); attempt1 at t=5; attempt2 at t=12
+    monkeypatch.setattr(interventions.time, 'monotonic', lambda: next(ticks))
+    seen = []
+
+    class FakeResp(io.BytesIO):
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+
+    def fake_urlopen(request, timeout):
+        seen.append(timeout)
+        content = '' if len(seen) == 1 else 'I am here.'
+        return FakeResp(_json.dumps({'choices': [{'message': {'content': content}}]}).encode())
+
+    monkeypatch.setattr('urllib.request.urlopen', fake_urlopen)
+    reply = ChatCompanion('https://llm.example/v1', 'm', api_key='k', timeout=30, total_budget=40)('hi', {})
+    assert reply == 'I am here.'
+    assert seen == [30, 28]

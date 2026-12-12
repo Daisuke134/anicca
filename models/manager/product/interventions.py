@@ -489,11 +489,12 @@ class ChatCompanion:
         'If the message suggests self-harm or crisis, respond with care and urge '
         'them to contact local professional help or a crisis line.')
 
-    def __init__(self, base_url, model, api_key=None, timeout=30):
+    def __init__(self, base_url, model, api_key=None, timeout=30, total_budget=40):
         self.base_url = base_url.rstrip('/')
         self.model = model
         self.api_key = api_key
         self.timeout = timeout
+        self.total_budget = total_budget
 
     def __call__(self, message, context):
         user = (message or '')[:2000]
@@ -516,11 +517,18 @@ class ChatCompanion:
                            # (~13% of live /manager/chat calls on 2026-12-12).
                            'max_tokens': 1500, 'temperature': 0.7}).encode()
         last_error = None
+        # Total budget: the iOS client gives up after 45 s (ChatClient.replyDeadlineSeconds),
+        # so never keep generating past it; a retry gets only the time that is left.
+        deadline = time.monotonic() + self.total_budget
         for _attempt in range(2):  # one retry on empty content or transient upstream error
+            remaining = deadline - time.monotonic()
+            if remaining < 3:
+                last_error = last_error or OSError('chat budget exhausted')
+                break
             request = urllib.request.Request(self.base_url + '/chat/completions',
                                              data=body, headers=headers)
             try:
-                with urllib.request.urlopen(request, timeout=self.timeout) as resp:
+                with urllib.request.urlopen(request, timeout=min(self.timeout, remaining)) as resp:
                     payload = json.loads(resp.read())
             except (OSError, ValueError) as exc:
                 last_error = OSError('upstream error: %s' % type(exc).__name__)

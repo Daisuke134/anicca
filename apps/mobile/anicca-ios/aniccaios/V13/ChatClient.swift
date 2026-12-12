@@ -42,11 +42,22 @@ struct ChatClient {
         _ = try? await URLSession.shared.data(for: req)
     }
 
+    /// 1通あたりの総待ち時間の上限(秒)。これを超えたら nil を返し、画面は「考え中」を外して再試行ボタンを出す。
+    /// (以前は 3回 x (20秒 + 起こし60秒) まで続き、通信が不安定だと「Anicca is thinking ...」が数分出たままだった)
+    static let replyDeadlineSeconds: Double = 45
+
     /// 失敗・遅延・不正な応答は nil(呼び出し側は再試行ボタン付きで正直に表示する)
-    /// Apple JWT が中継と不一致(401)でもゲストトークンへ即切替し、最大3回(各20秒)で確実に復帰する。
+    /// Apple JWT が中継と不一致(401)でもゲストトークンへ即切替し、最大3回で復帰する。ただし全体で replyDeadlineSeconds 秒まで。
     func reply(to message: String, context: [String: String], replyToDeliveryId: String? = nil) async -> String? {
+        await ChatDeadline.run(seconds: Self.replyDeadlineSeconds) {
+            await self.replyAttempts(to: message, context: context, replyToDeliveryId: replyToDeliveryId)
+        }
+    }
+
+    private func replyAttempts(to message: String, context: [String: String], replyToDeliveryId: String?) async -> String? {
         var forceGuestRefresh = false
         for attempt in 0..<3 {
+            if Task.isCancelled { return nil }   // 期限切れ: 以降の再試行・起こしをしない
             guard let t = await token(refresh: forceGuestRefresh || attempt > 0) else {
                 if attempt < 2 {
                     await ChatClient.warmUp(baseURL: baseURL)
@@ -133,5 +144,22 @@ struct ChatClient {
               (resp as? HTTPURLResponse)?.statusCode == 200,
               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
         return obj
+    }
+}
+
+/// 非同期処理に総時間の上限を付ける。期限までに終わらなければ operation をキャンセルして nil を返す。
+/// 返答待ちが無限に続いて「考え中」が出たままになるのを防ぐ(テスト可能なように ChatClient から分離)。
+enum ChatDeadline {
+    static func run<T: Sendable>(seconds: Double, _ operation: @escaping @Sendable () async -> T?) async -> T? {
+        await withTaskGroup(of: T?.self) { group in
+            group.addTask { await operation() }
+            group.addTask {
+                try? await Task.sleep(nanoseconds: UInt64(max(0, seconds) * 1_000_000_000))
+                return nil
+            }
+            let first = await group.next() ?? nil
+            group.cancelAll()
+            return first
+        }
     }
 }
