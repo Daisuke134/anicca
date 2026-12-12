@@ -187,7 +187,7 @@
       "evidence": [
         "Read-only YouTube Live Chat adapter: liveChatMessages.list responses become runner LiveChatMessages (text events only, owner skipped, tombstones reported, hashed authors), poller follows nextPageToken, waits pollingIntervalMillis and stops at offlineAt (models/manager/simulation/youtube_live_chat_adapter.py, 5 tests); no broadcast, no API key"
       ],
-      "gap": "Not started.",
+      "gap": "Pilot not run: it is a public broadcast, needs the LiveTalking/MuseTalk avatar pipeline and R-08's <2.0s receipt; chat ingestion adapter is in place.",
       "needs": [
         "public-post"
       ]
