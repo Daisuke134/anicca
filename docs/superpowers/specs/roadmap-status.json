@@ -2,7 +2,7 @@
   "schema_version": 1,
   "spec": "docs/superpowers/specs/2026-12-10-anicca-7pillar-architecture-and-roadmap.md",
   "spec_section": "13.2",
-  "updated_at": "2026-12-12T03:20:00Z",
+  "updated_at": "2026-12-12T03:53:24Z",
   "how_to_use": "One item per PR. Pick the lowest-priority-number item with passes=false whose needs list is empty, make it pass with a real artifact, then flip passes and add evidence in the same PR. Change only passes, evidence, gap and needs; never edit the spec text to record status. passes=true needs a merged PR or a run id in evidence.",
   "items": [
     {
@@ -111,9 +111,10 @@
       "evidence": [
         "anicca#9792 added youtube_live_arena.py",
         "anicca#9797 added youtube_live_runner.py (chat windows, guardrail, TTS chunker)",
-        "anicca#9801 times the model call itself (decide_with_model) and lets the arena take a real policy instead of the oracle label"
+        "anicca#9801 times the model call itself (decide_with_model) and lets the arena take a real policy instead of the oracle label",
+        "anicca#9816 (merged) measures real CPU inference through decide_with_model, guardrail and both arena actions: SmolLM2-360M-Instruct Q4_0 made 12/12 valid decisions under 2.0s (median 791 ms, max 1836 ms, 5 sends); Q4_K_M 11/12 and Qwen2.5-0.5B 9/12 missed; the runner now enforces the strict 2,000 ms boundary and rejects malformed outputs separately from passes"
       ],
-      "gap": "No receipt yet of a real model deciding under 2.0s, and the runner is only exercised on fixture chat, not a live stream (a live stream is a public post).",
+      "gap": "Only small open-weight probes on a shared CPU with fixture chat were measured; the production Manager/MIMESIS checkpoint is untested under the 2.0s bar, and no live stream ran (a live stream is a public post that waits for the owner).",
       "needs": []
     },
     {
