@@ -11,7 +11,7 @@
       --forest: #1B3B2B;
       --green: #58CC02;
       --green-edge: #58A700;
-      --muted: #8C8F99;
+      --muted: #606370;
     }
     body { margin: 0; padding: 20px; background: var(--bg); color: var(--ink); font-family: Inter, -apple-system, sans-serif; }
     h1 { font-family: Georgia, serif; color: var(--forest); font-size: 24px; margin: 0 0 8px; }
@@ -19,16 +19,16 @@
     .card { background: #fff; border: 1px solid #E6E6E6; border-radius: 16px; padding: 16px; margin-top: 16px; }
     .btn {
       width: 100%; border: 0; border-radius: 12px; padding: 12px 16px;
-      background: var(--green); color: #fff; font-weight: 700; font-size: 15px;
+      background: var(--green); color: var(--ink); font-weight: 700; font-size: 15px;
       box-shadow: 0 3px 0 var(--green-edge); cursor: pointer; margin-top: 12px;
     }
   </style>
 </head>
 <body>
   <h1>Anicca Aside.</h1>
-  <p>Quiet by default (<code>pass</code>). Steps in only when friction rises.</p>
-  <div class="card" id="status-card">Status: Listening quietly (pass)</div>
-  <button class="btn" id="check-btn">Check Current Friction</button>
+  <p>While this panel is visible and this window has focus, Aside counts tab switches and time on the current tab. Nothing is saved or sent.</p>
+  <div class="card" id="status-card" role="status">Quiet for now.</div>
+  <button class="btn" id="check-btn">Check now</button>
   <script type="module" src="sidepanel.js"></script>
 </body>
 </html>
