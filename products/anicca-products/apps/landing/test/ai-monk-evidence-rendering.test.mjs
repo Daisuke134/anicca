@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
@@ -14,7 +15,11 @@ test('directory has a direct title and an identifiable icon for every account', 
     profileImages: { 'yang-mun': '/assets/ai-monk-profiles/yang-mun.png' },
     sourceCount: 0, updatedAt: '2026-10-23',
   }));
-  assert.match(html, /<h1[^>]*>AI Monk Database<\/h1>/);
+  const page = readFileSync(new URL('../app/ai-monk-database/page.tsx', import.meta.url), 'utf8');
+  assert.equal(page.match(/<h1\b/g)?.length, 1);
+  assert.match(page, /<h1[^>]*>What is the AI Monk Database\?<\/h1>/);
+  assert.doesNotMatch(html, /<h1\b/);
+  assert.match(html, /<h2 id="directory-heading"[^>]*>The directory<\/h2>/);
   assert.match(html, /src="\/assets\/ai-monk-profiles\/yang-mun.png"/);
   assert.match(html, /alt="Yang Mun profile image"/);
   assert.match(html, /aria-label="Sample Monk initials; profile image unavailable"/);
