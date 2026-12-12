@@ -30,3 +30,12 @@ test("locale video parity and Muse rebus motion contract on /en and /ja", () => 
     assert.doesNotMatch(html, /github\.com\/Daisuke134\/anicca\/releases\/download\/.*\.mp4/i, `${locale}: must serve same-origin MP4s, not GitHub Release downloads`);
   }
 });
+
+test('awesome-design-md monochrome palette (zero legacy green washes or neon borders)', () => {
+  for (const name of ['en.html', 'ja.html']) {
+    const html = fs.readFileSync(path.join(pagesDir, name), 'utf8');
+    assert.doesNotMatch(html, /#1F9D58|#6EE7A0|#86EFAC|#DDF2E4|#F4FCF6/i, `${name} must not contain legacy green hex tokens`);
+    assert.match(html, /--stage:#111112/, `${name} must use Muse obsidian stage #111112`);
+    assert.match(html, /--accent:#0064E0/, `${name} must use Meta/Muse interactive blue #0064E0`);
+  }
+});
