@@ -1,6 +1,6 @@
 """Only synthetic structural software tests. No fabricated human efficacy."""
 import unittest
-from heartsteps_v1_real_mrt import summarize, truth, measure
+from heartsteps_v1_real_mrt import summarize, truth, measure, variability_ratio_by_randomization
 
 
 class StudyContractTests(unittest.TestCase):
@@ -53,6 +53,26 @@ class StudyContractTests(unittest.TestCase):
         self.assertEqual(result["identification_status"], "NOT_CAUSAL")
         self.assertIn("not an ITT", result["causal_claim"])
         self.assertIn("corrected notification delivery-status", result["causal_claim"])
+
+
+    def test_variability_ratio_by_randomization(self):
+        rows=[]
+        for u in range(1,6):
+            for k,steps in enumerate([10,20,40,80,160,320]):
+                rows.append({"user.index":str(u),"avail":"TRUE",
+                    "is.randomized":"TRUE" if k%2 else "FALSE","send":"FALSE",
+                    "jbsteps30":str(steps*u)})
+        rows.append({"user.index":"9","avail":"FALSE","is.randomized":"TRUE","send":"TRUE","jbsteps30":"5"})
+        r=variability_ratio_by_randomization(rows,reps=150)
+        self.assertEqual(r["n_randomized_suggestion"]+r["n_randomized_none"],30)
+        self.assertGreater(r["vr"],0)
+        lo,hi=r["vr_bootstrap_95ci_cluster_participant"]
+        self.assertLessEqual(lo,hi)
+        self.assertIn("Nakagawa",r["method"])
+
+    def test_variability_ratio_rejects_missing_fields(self):
+        with self.assertRaises(ValueError):
+            variability_ratio_by_randomization([{"user.index":"1"}],reps=150)
 
 
 if __name__=="__main__":

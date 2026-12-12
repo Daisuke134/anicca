@@ -166,6 +166,80 @@ def summarize(rows: list[dict[str, str]], *, field: str = "jbsteps30",
     }
 
 
+def _sd(vals: list[float]) -> float:
+    n = len(vals)
+    m = sum(vals) / n
+    return math.sqrt(sum((x - m) ** 2 for x in vals) / (n - 1))
+
+
+def _ln_vr(treated: list[float], control: list[float]) -> float:
+    """Bias-corrected log variability ratio (Nakagawa et al. 2015, MEE 6:143)."""
+    nt, nc = len(treated), len(control)
+    return (math.log(_sd(treated) / _sd(control))
+            + 1.0 / (2 * (nt - 1)) - 1.0 / (2 * (nc - 1)))
+
+
+def variability_ratio_by_randomization(rows: list[dict[str, str]], *, field: str = "jbsteps30",
+                                       reps: int = 2000, seed: int = SEED) -> dict:
+    """R-09 unit-free spread reference: VR = SD(randomized to suggestion) / SD(not).
+
+    Outcome is log(steps + 0.5) as in the INT-02 re-analysis. Arm is the public
+    'is.randomized' flag among available decision points (the randomization
+    record, not post-assignment delivery). Participant-cluster bootstrap CI.
+    Aggregate only; no rows are written out.
+    """
+    if reps < 100 or not rows:
+        raise ValueError("nonempty real rows and >=100 bootstrap replicates required")
+    keys = {"user.index", "avail", "is.randomized", field}
+    if not keys.issubset(rows[0]):
+        raise ValueError("required original study fields absent")
+    by_id: dict[str, list[tuple[int, float]]] = defaultdict(list)
+    arms: list[list[float]] = [[], []]
+    for row in rows:
+        if truth(row.get("avail")) is not True:
+            continue
+        r = truth(row.get("is.randomized"))
+        y = measure(row.get(field, ""))
+        if r is None or y is None:
+            continue
+        v = math.log(y + 0.5)
+        arms[int(r)].append(v)
+        by_id[row["user.index"]].append((int(r), v))
+    if min(len(a) for a in arms) < 3:
+        raise ValueError("both randomized arms need >=3 observed outcomes")
+    ln_vr = _ln_vr(arms[1], arms[0])
+    people = sorted(by_id)
+    rng = random.Random(seed)
+    boots: list[float] = []
+    for _ in range(reps):
+        b: list[list[float]] = [[], []]
+        for _k in range(len(people)):
+            for arm, v in by_id[people[rng.randrange(len(people))]]:
+                b[arm].append(v)
+        if min(len(a) for a in b) >= 3 and _sd(b[0]) > 0 and _sd(b[1]) > 0:
+            boots.append(_ln_vr(b[1], b[0]))
+    boots.sort()
+    if len(boots) < 0.95 * reps:
+        raise ValueError("cluster bootstrap failed to cover both arms")
+    lo = boots[int(0.025 * (len(boots) - 1))]
+    hi = boots[int(0.975 * (len(boots) - 1))]
+    return {
+        "outcome": f"log({field} + 0.5)",
+        "arm_field": "is.randomized (among avail)",
+        "n_randomized_suggestion": len(arms[1]),
+        "n_randomized_none": len(arms[0]),
+        "participants": len(people),
+        "sd_suggestion": _sd(arms[1]),
+        "sd_none": _sd(arms[0]),
+        "ln_vr": ln_vr,
+        "vr": math.exp(ln_vr),
+        "vr_bootstrap_95ci_cluster_participant": [math.exp(lo), math.exp(hi)],
+        "bootstrap_repetitions": reps,
+        "method": "lnVR, Nakagawa et al. 2015 Methods Ecol Evol 6:143-152",
+        "use": "R-09 same-scale variance audit reference (unit-free)",
+    }
+
+
 def main() -> None:
     rows, sha = load_pinned_source()
     if len(rows) != 8274:
@@ -181,6 +255,7 @@ def main() -> None:
         "original_author_results_not_reproduced_exactly": True,
         "jawbone_30min": summarize(rows, field="jbsteps30"),
         "googlefit_30min_sensitivity": summarize(rows, field="gfsteps30"),
+        "r09_variability_ratio_jawbone_30min": variability_ratio_by_randomization(rows, field="jbsteps30"),
     }
     print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
 
