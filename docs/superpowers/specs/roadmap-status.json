@@ -123,7 +123,7 @@
       "evidence": [
         "anicca#9792 added counterfactual_experiment_suite.py",
         "anicca#9799 makes the variance audit fail closed and drops the unsourced 0.045 reference",
-        "anicca#9824 R-09 same-scale audit: unit-free lnVR (Nakagawa et al. 2015). Real reference = HeartSteps V1 micro-randomized trial, pinned sha256 60ee7896, 5,801 randomized decisions, 37 people: VR 0.999 [0.984, 1.015] (participant-cluster bootstrap, log steps30). AniccaWorld 2,000 seeds: control-arm SD = 0.0, so simulated VR is undefined and the audit fails closed."
+        "anicca#9824 R-09 same-scale audit: unit-free lnVR (Nakagawa et al. 2015). Real reference = HeartSteps V1 micro-randomized trial, pinned sha256 60ee7896, 5,801 randomized decisions, 37 people: VR 0.999 [0.984, 1.015] (participant-cluster bootstrap, log steps30). CI run 48922324362 (aggregate artifact 16594576077) recomputes this reference from the pinned source. AniccaWorld 2,000 seeds: control-arm SD = 0.0, so simulated VR is undefined and the audit fails closed."
       ],
       "gap": "Measured, not passing: AniccaWorld's control arm returns a constant benefit_delta (0.02), so it has no spread and VR_sim is undefined; real trials keep near-equal spread across arms (HeartSteps VR 0.999). Next: give the control arm person-level variation calibrated on one real trial and validate VR on a held-out one; the indirect-catalyst arm still has no real counterpart.",
       "needs": []
