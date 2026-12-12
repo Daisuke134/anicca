@@ -1,0 +1,136 @@
+name: Maestro fixed-source diagnostics (non-certifying)
+
+# This workflow does not certify App Store builds and emits no submission receipt.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: maestro-fixed-source-diagnostics
+  cancel-in-progress: false
+
+jobs:
+  diagnose:
+    if: github.ref == 'refs/heads/main'
+    name: Diagnostic ${{ matrix.case }}
+    runs-on: macos-15
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - case: prior-green-control
+            app_sha: '405e1fd89b0c3cc409c4fc932200114ae4df2505'
+            version: '1.11.2'
+            build: '846'
+          - case: submitted-source-recheck
+            app_sha: '11c90bc037a237b3e7cc4ce5bac1e4caf98bd20e'
+            version: '1.12.4'
+            build: '202612121503'
+    defaults:
+      run:
+        working-directory: app/apps/mobile/anicca-ios
+    steps:
+      - name: Check out the fixed application source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.app_sha }}
+          path: app
+          persist-credentials: false
+      - name: Check out the fixed test definition
+        uses: actions/checkout@v4
+        with:
+          ref: '430d6bfeee3f3acc8f6ac1eea11837184a4f61be'
+          path: harness
+          persist-credentials: false
+      - name: Verify fixed checkouts and overlay only test files
+        env:
+          APP_SHA: ${{ matrix.app_sha }}
+          TOOLING_SHA: '430d6bfeee3f3acc8f6ac1eea11837184a4f61be'
+        run: |
+          set -eu
+          harness="$GITHUB_WORKSPACE/harness"
+          test "$(git rev-parse HEAD)" = "$APP_SHA"
+          test "$(git -C "$harness" rev-parse HEAD)" = "$TOOLING_SHA"
+          h="$harness/apps/mobile/anicca-ios"
+          rm -r maestro/gate
+          cp -R "$h/maestro/gate" maestro/gate
+          cp "$h/scripts/run-e2e-gate.sh" "$h/scripts/e2e_gate_quote_check.py" scripts/
+          test "$(git rev-parse HEAD)" = "$APP_SHA"
+      - name: Select Xcode 26.2
+        run: |
+          set -eu
+          xcode=/Applications/Xcode_26.2.app/Contents/Developer
+          test -d "$xcode"
+          sudo xcode-select -s "$xcode"
+          echo "DEVELOPER_DIR=$xcode" >> "$GITHUB_ENV"
+          xcodebuild -version
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Maestro
+        run: brew install mobile-dev-inc/tap/maestro
+      - name: Materialize the same gate configuration used by Maestro CI
+        env:
+          ANICCA_PRODUCTION_XCCONFIG_B64: ${{ secrets.ANICCA_E2E_XCCONFIG_B64 }}
+        run: |
+          bash "$GITHUB_WORKSPACE/harness/apps/mobile/anicca-ios/ci_scripts/ci_post_clone.sh"
+          cp Configs/Production.xcconfig Configs/Staging.xcconfig
+      - name: Run fixed-source diagnostic and label the evidence
+        env:
+          E2E_MARKETING_VERSION: ${{ matrix.version }}
+          E2E_BUILD_NUMBER: ${{ matrix.build }}
+          DIAG_CASE: ${{ matrix.case }}
+          APP_SHA: ${{ matrix.app_sha }}
+          TOOLING_SHA: '430d6bfeee3f3acc8f6ac1eea11837184a4f61be'
+        run: |
+          set -eu
+          evidence="$RUNNER_TEMP/maestro-diagnostic"
+          mkdir -p "$evidence"
+          {
+            printf 'case=%s\napp_sha=%s\ntooling_sha=%s\nworkflow_sha=%s\n' "$DIAG_CASE" "$APP_SHA" "$TOOLING_SHA" "$GITHUB_WORKFLOW_SHA"
+            printf 'runner_image=%s %s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}"
+            uname -m
+            sw_vers
+            xcodebuild -version
+            xcrun simctl list runtimes available
+            maestro --version
+            java -version
+          } > "$evidence/environment.txt" 2>&1
+          rc=0
+          bash scripts/run-e2e-gate.sh "$evidence" || rc=$?
+          python3 - "$evidence" "$rc" <<'PY'
+          import json, os, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          original = root / "gate-result.json"
+          data = json.loads(original.read_text()) if original.is_file() else {}
+          if original.is_file():
+              original.unlink()
+          data.update(evidence_kind="simulator_source_diagnostic", release_eligible=False,
+                      diagnostic_case=os.environ["DIAG_CASE"],
+                      requested_application_sha=os.environ["APP_SHA"],
+                      tooling_sha=os.environ["TOOLING_SHA"],
+                      workflow_sha=os.environ["GITHUB_WORKFLOW_SHA"], runner_exit=int(sys.argv[2]))
+          (root / "diagnostic-result.json").write_text(json.dumps(data, indent=2) + "\n")
+          if (data.get("version"), data.get("build"), data.get("source_commit")) != (
+              os.environ["E2E_MARKETING_VERSION"], os.environ["E2E_BUILD_NUMBER"], os.environ["APP_SHA"]
+          ):
+              print("Diagnostic did not produce the expected checked-out SHA and build labels.")
+              sys.exit(1)
+          PY
+          exit "$rc"
+      - name: Preserve diagnostics (not an App Store gate receipt)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-diagnostic-${{ matrix.case }}-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/maestro-diagnostic/environment.txt
+            ${{ runner.temp }}/maestro-diagnostic/diagnostic-result.json
+            ${{ runner.temp }}/maestro-diagnostic/junit
+            ${{ runner.temp }}/maestro-diagnostic/hierarchy-t*.txt
+          if-no-files-found: warn
+          retention-days: 7
