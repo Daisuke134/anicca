@@ -178,6 +178,17 @@ jobs:
             > "$RUNNER_TEMP/test-output.log" 2>&1
           TEST_EXIT=$?
           set -e
+          # Validation branch only: record exact fixture passes without publishing raw logs.
+          if [ "$TEST_EXIT" -eq 0 ]; then
+            for test in testRoundTripReadBack testFixtureFilePersistsAcrossStoreInstancesAndCanBeRemoved testControlDeliveryKeepsNullIntervention testUnobservedStaysUnobserved testOutcomeJoinsOneToOneByDeliveryId; do
+              if grep -Eq "(Test Case .*SelfLogStoreTests[ .]${test}\]?' passed|Test case '(SelfLogStoreTests\.)?${test}\(\)' passed)" "$RUNNER_TEMP/test-output.log"; then
+                printf 'SelfLogStoreTests/%s: passed\n' "$test"
+              else
+                printf 'SelfLogStoreTests/%s: no passing receipt\n' "$test"
+                TEST_EXIT=1
+              fi
+            done
+          fi
           echo "----- failing tests / errors -----"
           grep -E "Test Case .* failed|error:|\*\* TEST (FAILED|SUCCEEDED)" "$RUNNER_TEMP/test-output.log" | head -80 || true
           echo "----- test summary -----"

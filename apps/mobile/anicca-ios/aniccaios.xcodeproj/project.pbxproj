@@ -39,6 +39,7 @@
 		95CE51F76BE712E891E85F2A /* ProblemNotificationSchedulerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D79CF80F4A02460444C7B3A5 /* ProblemNotificationSchedulerTests.swift */; };
 		A0714DDC2FC1D35400D7F9C7 /* Singular in Frameworks */ = {isa = PBXBuildFile; productRef = EF17B89AF1FF1936EB1AE58E /* Singular */; };
 		A2A557539B41673D5F86B4DD /* BetaDistributionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D65F6D43EDB935AF0AB2C0DD /* BetaDistributionTests.swift */; };
+		720C01C64D7E61FF6093B3E9 /* SelfLogStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 710C01C64D7E61FF6093B3E9 /* SelfLogStoreTests.swift */; };
 		BE2E7C57C0FFEE0000000002 /* PaywallE2ETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE2E7C57C0FFEE0000000001 /* PaywallE2ETests.swift */; };
 		E81BA10340AD7BEFF6488EB4 /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A9BCCF09BD4516FCF9B831 /* ScreenshotTests.swift */; };
 		F29A0962172B02EC2AF48600 /* NotificationHotfixTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76CE63902F0DC6A555FFB103 /* NotificationHotfixTests.swift */; };
@@ -121,6 +122,7 @@
 		8EB5063EEB22012F0836EE85 /* aniccaiosTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = aniccaiosTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		AE2E7C57C0FFEE0000000001 /* PaywallE2ETests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PaywallE2ETests.swift; sourceTree = "<group>"; };
 		D65F6D43EDB935AF0AB2C0DD /* BetaDistributionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BetaDistributionTests.swift; sourceTree = "<group>"; };
+		710C01C64D7E61FF6093B3E9 /* SelfLogStoreTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SelfLogStoreTests.swift; sourceTree = "<group>"; };
 		D79CF80F4A02460444C7B3A5 /* ProblemNotificationSchedulerTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ProblemNotificationSchedulerTests.swift; sourceTree = "<group>"; };
 		E100A45D16E51442C5F2FDCD /* PushTokenServiceTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PushTokenServiceTests.swift; sourceTree = "<group>"; };
 		E074536A7E39DB9F93036849 /* NudgeLocalizationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NudgeLocalizationTests.swift; sourceTree = "<group>"; };
@@ -302,6 +304,7 @@
 			isa = PBXGroup;
 			children = (
 				D65F6D43EDB935AF0AB2C0DD /* BetaDistributionTests.swift */,
+				710C01C64D7E61FF6093B3E9 /* SelfLogStoreTests.swift */,
 				88497BECBC635C3BB2A4F5F9 /* NudgeStatsManagerTests.swift */,
 				134D591FFF1E0B40CA405490 /* Info.plist */,
 				D79CF80F4A02460444C7B3A5 /* ProblemNotificationSchedulerTests.swift */,
@@ -593,6 +596,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A2A557539B41673D5F86B4DD /* BetaDistributionTests.swift in Sources */,
+				720C01C64D7E61FF6093B3E9 /* SelfLogStoreTests.swift in Sources */,
 				2FE5F42A07D6CA9CCE447F06 /* NudgeStatsManagerTests.swift in Sources */,
 				95CE51F76BE712E891E85F2A /* ProblemNotificationSchedulerTests.swift in Sources */,
 				45F4B36D3BD1661C39BFB1A8 /* PushTokenServiceTests.swift in Sources */,
