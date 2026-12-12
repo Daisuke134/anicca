@@ -102,7 +102,6 @@ export default function HonneLandingJa() {
       <JsonLd data={honneFaqLd} />
       <JsonLd data={honneWebPageLd} />
       <SplitHero
-        eyebrow="iOS · ユーティリティ · Anicca"
         headline={
           <>
             チャットの本音を、

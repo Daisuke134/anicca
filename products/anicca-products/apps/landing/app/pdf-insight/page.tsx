@@ -99,7 +99,6 @@ export default function PdfInsightLanding() {
       <JsonLd data={faqLd} />
       <JsonLd data={webPageLd} />
       <SplitHero
-        eyebrow="Web app · PDF summarizer · by Anicca"
         headline={
           <>
             PDF Insight:

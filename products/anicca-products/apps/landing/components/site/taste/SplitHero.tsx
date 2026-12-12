@@ -3,7 +3,6 @@ import { motion, useReducedMotion } from 'framer-motion';
 import React from 'react';
 
 type SplitHeroProps = {
-  eyebrow?: string;           // §4.7: hero text 要素 max4 のうち任意1
   headline: React.ReactNode;  // ≤2行
   subtext: string;            // ≤20語 ≤4行
   primary: React.ReactNode;   // CTA primary
@@ -13,7 +12,7 @@ type SplitHeroProps = {
 
 // §4.3 ANTI-CENTER (VARIANCE>4): 左テキスト / 右アセット。
 // §4.7: pt-24上限, min-h-[100dvh], headline≤2行, subtext≤20語, CTA viewport内。
-export function SplitHero({ eyebrow, headline, subtext, primary, secondary, asset }: SplitHeroProps) {
+export function SplitHero({ headline, subtext, primary, secondary, asset }: SplitHeroProps) {
   const reduce = useReducedMotion();
   const enter = (delay: number) => ({
     initial: reduce ? false : { opacity: 0, y: 24 },
@@ -26,11 +25,6 @@ export function SplitHero({ eyebrow, headline, subtext, primary, secondary, asse
     <section className="w-full px-4 pt-24 pb-16 md:min-h-[100dvh]">
       <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-10 md:min-h-[calc(100dvh-10rem)] md:grid-cols-[1.1fr_0.9fr]">
         <div className="max-w-[34rem]">
-          {eyebrow ? (
-            <motion.p {...enter(0)} className="mb-4 text-[11px] uppercase tracking-[0.18em] text-[hsl(var(--text-secondary))]">
-              {eyebrow}
-            </motion.p>
-          ) : null}
           <motion.h1 {...enter(0.06)} className="font-display text-4xl font-semibold leading-[1.05] tracking-tight text-[hsl(var(--text-primary))] md:text-6xl">
             {headline}
           </motion.h1>
