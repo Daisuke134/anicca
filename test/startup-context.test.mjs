@@ -132,7 +132,7 @@ test("context digest is stable and changes with the facts", async () => {
 test("audit detects stale facts and reports unverified optional media", async () => {
   const context = clone(await loadStartupContext(contextPath));
   const result = await auditStartupContext(context, {
-    now: new Date("2026-12-01T00:00:00+09:00"),
+    now: new Date("2027-01-31T00:00:00+09:00"),
     maxAgeDays: 30,
     checkLinks: false,
   });
@@ -340,4 +340,23 @@ test("published /lm marketing page carries the current context version and diges
   );
   assert.ok(page.includes(context.context_version));
   assert.ok(page.includes(contextDigest(context)));
+});
+
+test("retired product link skips freshness but keeps evidence readback", async () => {
+  const context = await loadStartupContext(contextPath);
+  assert.equal(context.links.product.status, "retired");
+  const requested = [];
+  const result = await auditStartupContext(context, {
+    now: new Date("2027-01-31T00:00:00+09:00"),
+    fetchImpl: async (url) => {
+      requested.push(url);
+      return new Response(
+        `Life Manager ${context.context_version} ${contextDigest(context)}`,
+        { status: 200 },
+      );
+    },
+  });
+  assert.ok(requested.includes(context.links.product.url));
+  assert.ok(!result.errors.some((error) => /links\.product.*stale/.test(error)));
+  assert.match(result.warnings.join("\n"), /links\.product.*retired/i);
 });

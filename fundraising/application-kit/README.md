@@ -1,6 +1,7 @@
 <!-- generated from .agents/startup-context.json; do not edit -->
 context-version: 2026-10-20.1
-context-digest: a2a6f2be251c15beb045c04db613e32bab010a2cd9f138be3cceb1625b0906f8
+context-digest: cbcf7c4e74781a0f459aa6811e755b0e56959a34e3a610b6b277d15384a0564a
+
 # Life Manager fundraising application kit
 
 This directory is generated from the repository-owned startup context. Adapt semantic answers to each program's official questions, but never change product facts, links, evidence, or claims without updating and validating the source context.

@@ -1,5 +1,5 @@
 <!-- startup-context-version: 2026-10-20.1 -->
-<!-- startup-context-digest: a2a6f2be251c15beb045c04db613e32bab010a2cd9f138be3cceb1625b0906f8 -->
+<!-- startup-context-digest: cbcf7c4e74781a0f459aa6811e755b0e56959a34e3a610b6b277d15384a0564a -->
 # Anicca
 
 このリポジトリは、苦しみを終わらせるための行動介入に取り組む、オープンな会社 **Anicca** の公開旗艦です。開けるものは全てここに置きます（製品のコード、研究、評価）。資格情報、運用の生記録、顧客の情報はこのリポジトリには置かず、別の非公開の運用リポに置きます。

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "context_version": "2026-10-20.1",
-  "updated_at": "2026-10-20T20:00:00+09:00",
+  "updated_at": "2026-12-12T14:42:09+09:00",
   "product": {
     "name": "Life Manager",
     "usage": "Use as the product name in every public product and fundraising field.",
@@ -60,24 +60,24 @@
   "links": {
     "product": {
       "url": "https://aniccaai.com/lm",
-      "status": "verified",
+      "status": "retired",
       "expected_text": "Life Manager",
-      "verified_at": "2026-10-20T20:00:00+09:00",
-      "evidence": "Public page readback shows Google Calendar connection, eligible-event Travel blocks, departure reminders, Google identity and Calendar permission requirements, no Gmail access, a seven-day card-required trial, and USD 29/month after the trial."
+      "retired_at": "2026-12-07T00:00:00+09:00",
+      "evidence": "Life Manager was publicly retired on 2026-12-07; no new signups, trials, or paid subscriptions are offered. The /lm page remains only as a public evidence record carrying the canonical startup context version and digest. Earlier readback notes about a seven-day trial and a USD 29/month paid offering are historical and no longer verified."
     },
     "repository": {
       "url": "https://github.com/Daisuke134/life-manager",
       "status": "verified",
       "expected_text": "Life Manager",
-      "verified_at": "2026-11-01T19:34:07+09:00",
-      "evidence": "Public repository returned HTTP 200 at https://github.com/Daisuke134/life-manager (no redirect) with Life Manager identity/context on 2026-11-01 JST."
+      "verified_at": "2026-12-12T14:42:09+09:00",
+      "evidence": "Public repository returned HTTP 200 at https://github.com/Daisuke134/life-manager (redirected to the canonical Anicca repository) with Life Manager identity/context on 2026-12-12 JST."
     },
     "telegram": {
       "url": "https://t.me/LifeManagerBotbot?start=lp",
       "status": "verified",
       "expected_text": "Life Manager",
-      "verified_at": "2026-11-01T19:34:07+09:00",
-      "evidence": "Telegram start page returned HTTP 200 (title: Telegram: Launch @LifeManagerBotbot) with Life Manager identity/context on 2026-11-01 JST."
+      "verified_at": "2026-12-12T14:42:09+09:00",
+      "evidence": "Telegram start page returned HTTP 200 (title: Telegram: Launch @LifeManagerBotbot) with Life Manager identity/context on 2026-12-12 JST."
     },
     "dashboard": {
       "url": "https://aniccaai.com/dashboard",
@@ -199,7 +199,7 @@
   "claim_guards": [
     {
       "id": "achieved-agi",
-      "pattern": "\\b(?:(?:is|became|becomes|achieved|has achieved)\\s+(?:an?\\s+)?AGI|(?:world(?:'s|\u2019s) first|the first)\\s+AGI)\\b"
+      "pattern": "\\b(?:(?:is|became|becomes|achieved|has achieved)\\s+(?:an?\\s+)?AGI|(?:world(?:'s|’s) first|the first)\\s+AGI)\\b"
     },
     {
       "id": "numeric-users",

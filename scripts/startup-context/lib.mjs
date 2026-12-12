@@ -85,9 +85,16 @@ export function validateStartupContext(context) {
       continue;
     }
     if (!isNonEmptyString(link.url)) errors.push(`links.${key}.url is required`);
-    if (link.status !== "verified") errors.push(`links.${key}.status must be verified`);
+    if (link.status !== "verified" && link.status !== "retired") {
+      errors.push(`links.${key}.status must be verified or retired`);
+    }
     if (!isNonEmptyString(link.expected_text)) errors.push(`links.${key}.expected_text is required`);
-    if (!isNonEmptyString(link.verified_at)) errors.push(`links.${key}.verified_at is required`);
+    if (link.status === "verified" && !isNonEmptyString(link.verified_at)) {
+      errors.push(`links.${key}.verified_at is required`);
+    }
+    if (link.status === "retired" && !isNonEmptyString(link.retired_at)) {
+      errors.push(`links.${key}.retired_at is required`);
+    }
     if (!isNonEmptyString(link.evidence)) errors.push(`links.${key}.evidence is required`);
   }
 
@@ -225,6 +232,10 @@ export async function auditStartupContext(
 
   for (const key of REQUIRED_LINKS) {
     const link = context?.links?.[key];
+    if (link?.status === "retired") {
+      warnings.push(`links.${key} is retired and cannot be attached`);
+      continue;
+    }
     if (link && ageInDays(link.verified_at, now) > maxAgeDays) {
       errors.push(`links.${key} is stale: verified_at exceeds ${maxAgeDays} days`);
     }
