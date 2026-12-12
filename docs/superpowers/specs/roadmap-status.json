@@ -250,9 +250,10 @@
       "wave": 4,
       "passes": false,
       "evidence": [
-        "anicca#9803 added OpenAI-compatible /v1/models and /v1/chat/completions to the Manager API, tested with the openai SDK"
+        "anicca#9803 added OpenAI-compatible /v1/models and /v1/chat/completions to the Manager API, tested with the openai SDK",
+        "anicca#9821 meters every successful chat completion per hashed API key (Stripe meter-event shape) and adds GET /v1/usage; tests pass"
       ],
-      "gap": "Not hosted behind Vercel AI Gateway (deploy plus an account decision), and no revenue funnel exists.",
+      "gap": "Metering exists, but hosting behind Vercel AI Gateway, a billing meter and pricing need an account and money decision, and no paying API customer exists yet.",
       "needs": []
     },
     {
