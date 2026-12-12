@@ -122,9 +122,10 @@
       "passes": false,
       "evidence": [
         "anicca#9792 added counterfactual_experiment_suite.py",
-        "anicca#9799 makes the variance audit fail closed and drops the unsourced 0.045 reference"
+        "anicca#9799 makes the variance audit fail closed and drops the unsourced 0.045 reference",
+        "anicca#9824 R-09 same-scale audit: unit-free lnVR (Nakagawa et al. 2015). Real reference = HeartSteps V1 micro-randomized trial, pinned sha256 60ee7896, 5,801 randomized decisions, 37 people: VR 0.999 [0.984, 1.015] (participant-cluster bootstrap, log steps30). CI run 48922324362 (aggregate artifact 16594576077) recomputes this reference from the pinned source. AniccaWorld 2,000 seeds: control-arm SD = 0.0, so simulated VR is undefined and the audit fails closed."
       ],
-      "gap": "No real human outcome on the same scale as AniccaWorld benefit_delta, so the variance audit is unmeasured; no large-scale run receipt.",
+      "gap": "Measured, not passing: AniccaWorld's control arm returns a constant benefit_delta (0.02), so it has no spread and VR_sim is undefined; real trials keep near-equal spread across arms (HeartSteps VR 0.999). Next: give the control arm person-level variation calibrated on one real trial and validate VR on a held-out one; the indirect-catalyst arm still has no real counterpart.",
       "needs": []
     },
     {
@@ -157,8 +158,10 @@
       "title": "Post-train OSim-8B (QLoRA/CORO + DR weighting) on GPU",
       "wave": 3,
       "passes": false,
-      "evidence": [],
-      "gap": "Not started; needs GPU compute.",
+      "evidence": [
+        "anicca PR (this): models/manager/posttrain/training_sources.py data-rights lanes (osim-8b-mid MIT, Psych-101 Apache-2.0 read from publisher pages 2026-12-12; SocSci210, OdysSim corpus, MaMe-Re unknown -> research lane only) + osim_posttrain_plan.py QLoRA plan, <<choice>> prompt/completion pairs, DR-weighted CORO targets, preflight; 15 unit tests pass"
+      ],
+      "gap": "Pre-GPU work done. preflight('commercial') blocks on exactly two items: no GPU allocated, and 0 of 100 consented real cases for Stage 2 (R-10). Unknown-license sources need publisher licenses before commercial use.",
       "needs": [
         "gpu"
       ]
@@ -184,8 +187,10 @@
       "title": "30-minute YouTube Live AI co-host pilots",
       "wave": 3,
       "passes": false,
-      "evidence": [],
-      "gap": "Not started.",
+      "evidence": [
+        "Read-only YouTube Live Chat adapter: liveChatMessages.list responses become runner LiveChatMessages (text events only, owner skipped, tombstones reported, hashed authors), poller follows nextPageToken, waits pollingIntervalMillis and stops at offlineAt (models/manager/simulation/youtube_live_chat_adapter.py, 5 tests); no broadcast, no API key"
+      ],
+      "gap": "Pilot not run: it is a public broadcast, needs the LiveTalking/MuseTalk avatar pipeline and R-08's <2.0s receipt; chat ingestion adapter is in place.",
       "needs": [
         "public-post"
       ]
@@ -246,8 +251,10 @@
       "title": "L4 sealed ManagerBench (n>=1000) + real DR uplift; promote M4",
       "wave": 5,
       "passes": false,
-      "evidence": [],
-      "gap": "Depends on R-07, R-10, R-12.",
+      "evidence": [
+        "anicca#9826 sealed L4 machinery: hash-commit manifest (no case text in Git), BIG-bench-style canary GUID leak check, Thresholdout reusable holdout with query budget (Dwork et al. 2015), fail-closed l4_gate (needs >=1,000 real sealed cases, 0 synthetic); 6 tests."
+      ],
+      "gap": "Machinery only. 0 real sealed cases exist, so l4_gate is blocked; still depends on R-07 (real cases), R-10 (real iOS records) and R-12 (trained M4) for the n>=1,000 run and DR uplift.",
       "needs": []
     },
     {
@@ -256,8 +263,10 @@
       "title": "Publish MIT weights, ManagerBench v2, AniccaWorld OSS, open dashboard, paper",
       "wave": 5,
       "passes": false,
-      "evidence": [],
-      "gap": "Depends on R-19; release is a public post.",
+      "evidence": [
+        "models/manager/release: MOF manifest (mof.json), model card + data card drafts, and release_gate.py (11 unit tests) that blocks the public release until weights, L4 results, ManagerBench v2 public split, the report, and R-19 exist; upstream licenses read on source pages (OSim-8B MIT, Qwen3-8B Apache-2.0, Twin-2K-500 CC-BY-4.0, Psych-101 Apache-2.0)"
+      ],
+      "gap": "Release gate is BLOCKED: no M4 weights (R-12, GPU budget), no sealed L4 results (R-19), no ManagerBench v2 public cases file, no technical report; publishing is a public post.",
       "needs": [
         "public-post"
       ]

@@ -2,8 +2,9 @@
   "manifest_version": 3,
   "name": "Anicca Aside — Quiet Behavioral Intervention",
   "version": "0.1.0",
-  "description": "Quiet browser-sidebar companion that passes by default and intervenes only when you are stuck, doomscrolling, or overwhelmed.",
-  "permissions": ["sidePanel", "activeTab", "storage"],
+  "description": "Check for a gentle break suggestion based on time on a tab and recent tab switches while the side panel is open.",
+  "permissions": ["sidePanel"],
+  "incognito": "not_allowed",
   "background": {
     "service_worker": "background.js",
     "type": "module"
