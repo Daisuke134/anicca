@@ -35,8 +35,13 @@ jobs:
       - name: verifiers bound in .ael/system.k (AEL resolves tests, never runs them)
         run: |
           python3 -m pip install -q pytest fastapi httpx
+          # Exactly the eight `verified_by` tests bound in .ael/system.k, not whole files.
           python3 -m pytest -q \
-            models/manager/ontology/tests/test_taxonomy.py \
-            models/manager/api/tests/test_openai_compat.py \
-            models/manager/simulation/tests/test_variance_audit.py \
-            runtime/loop/tests/test_ceo_unit_economics.py
+            "models/manager/ontology/tests/test_taxonomy.py::BehavioralOntologyTest::test_validates_known_ontology_and_rejects_unknown_or_conflated" \
+            "models/manager/api/tests/test_openai_compat.py::OpenAICompatTest::test_prior_chat_returns_the_same_decision_as_intervene" \
+            "models/manager/api/tests/test_openai_compat.py::OpenAICompatTest::test_prior_refuses_free_text_instead_of_faking_an_answer" \
+            "models/manager/simulation/tests/test_variance_audit.py::test_missing_real_source_fails_closed" \
+            "models/manager/simulation/tests/test_variance_audit.py::test_zero_control_spread_fails_closed" \
+            "runtime/loop/tests/test_ceo_unit_economics.py::CEOUnitEconomicsTests::test_unavailable_usage_is_not_zero_and_blocks_eligibility" \
+            "runtime/loop/tests/test_ceo_unit_economics.py::CEOUnitEconomicsTests::test_missing_provider_cost_keeps_profitability_unknown" \
+            "runtime/loop/tests/test_ceo_unit_economics.py::CEOUnitEconomicsTests::test_missing_settled_revenue_keeps_profitability_unknown"
