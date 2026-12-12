@@ -1,170 +1,184 @@
 import XCTest
 
-/// Release gate: one normal coordinate tap per action, including blank label padding.
+/// Release gate for the onboarding that ships: aniccaiosApp shows V13Root
+/// (anicca#9618), so this drives V13 from a fresh install to the chat home.
+/// One normal coordinate tap per action, including blank label padding.
 /// Each case requires a fresh simulator and live RevenueCat configuration plus local StoreKit test products; no route or entitlement bypass.
+/// Screen ids come from V13/OnboardingView.swift (v13-sNN-<role>, NN = step index in OnboardingConfig.steps),
+/// the same ids the Maestro flow maestro/v13-live-capture/capture.yaml uses.
 final class OnboardingTapE2ETests: XCTestCase {
+    private struct Answers {
+        let age: String
+        let gender: String
+        let sleepHours: String
+        let morning: String
+        let overwhelm: String
+        let support: String
+        let routine: String
+        /// Big Five scenario option per trait (e, a, c, n, o): option index 0...3.
+        let scenario: Int
+        let goal: String
+    }
+
     override func setUpWithError() throws {
         continueAfterFailure = false
     }
 
     @MainActor
     func testFullOnboardingCenterTaps() {
-        completeOnboarding(tapX: 0.5, pains: ["stress", "anxiety"], triedBefore: false)
+        completeOnboarding(tapX: 0.5, answers: Answers(age: "25-34", gender: "x", sleepHours: "57", morning: "m",
+                                                       overwhelm: "ow2", support: "sp2", routine: "rt2",
+                                                       scenario: 0, goal: "Wake up on time"))
     }
 
     @MainActor
     func testFullOnboardingLeadingPaddingTaps() {
-        completeOnboarding(tapX: 0.12, pains: ["self_doubt", "procrastination"], triedBefore: true)
+        completeOnboarding(tapX: 0.12, answers: Answers(age: "u18", gender: "f", sleepHours: "5", morning: "h",
+                                                        overwhelm: "ow4", support: "sp4", routine: "rt3",
+                                                        scenario: 3, goal: ""))
     }
 
     @MainActor
     func testFullOnboardingTrailingPaddingTaps() {
-        completeOnboarding(tapX: 0.88, pains: ["sleep", "stress"], triedBefore: true)
+        completeOnboarding(tapX: 0.88, answers: Answers(age: "55+", gender: "m", sleepHours: "9", morning: "e",
+                                                        overwhelm: "ow1", support: "sp1", routine: "rt1",
+                                                        scenario: 1, goal: "Sleep before midnight"))
     }
 
     @MainActor
-    private func completeOnboarding(tapX: CGFloat, pains: [String], triedBefore: Bool) {
+    private func completeOnboarding(tapX: CGFloat, answers: Answers) {
         let app = XCUIApplication()
         // Lowercase -uiTesting suppresses the nondeterministic StoreKit rating prompt.
         // Uppercase UITESTING would disable RevenueCat and is deliberately not used.
-        app.launchArguments = ["-uiTesting", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        // -ANICCA_LANG pins V13's own strings (L10n) to English, as the Maestro flow pins ja.
+        app.launchArguments = ["-uiTesting", "-ANICCA_LANG", "en", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
 
-        tap(app.buttons["onboarding-welcome-cta"], x: tapX)
-        XCTAssertTrue(app.buttons["onboarding-goal-calm"].waitForExistence(timeout: 30),
-                      "A single normal welcome tap must advance to goal selection")
-        select(app.buttons["onboarding-goal-calm"], in: app, x: tapX)
-        tap(app.buttons["onboarding-goal-continue"], x: tapX)
-        answer("focus_categories", "anxiety", in: app, x: tapX)
-        tap(app.buttons["onboarding-name-continue"], x: tapX) // Name is optional.
-        answer("birth_context", "aries", in: app, x: tapX)
-        answer("mood_baseline", "neutral", in: app, x: tapX)
-        let next = app.buttons["onboarding-struggles-next"]
-        XCTAssertTrue(next.waitForExistence(timeout: 10))
-        XCTAssertFalse(next.isEnabled, "Pain points must require a selection")
-        for pain in pains {
-            select(app.buttons["onboarding-struggle-\(pain)"], in: app, x: tapX)
-        }
-        tap(next, x: tapX)
-        // The three cases cover all five deep-dive modules, including sleep's three screens.
-        for pain in pains {
-            switch pain {
-            case "stress": answer("stress_trigger", "work", in: app, x: tapX)
-            case "anxiety": answer("anxiety_target", "future", in: app, x: tapX)
-            case "self_doubt": answer("self_criticism", "work", in: app, x: tapX)
-            case "procrastination": answer("avoidance_task", "work", in: app, x: tapX)
-            case "sleep":
-                answer("sleep_reason", "racing_mind", in: app, x: tapX)
-                answer("bedtime", "before_22", in: app, x: tapX)
-                answer("wake_time", "before_6", in: app, x: tapX)
-            default: XCTFail("Uncovered pain branch: \(pain)")
-            }
-        }
-        select(app.buttons["onboarding-depth-daily"], in: app, x: tapX)
-        tap(app.buttons["onboarding-depth-continue"], x: tapX)
-        answer("belief_themes", "self_trust", in: app, x: tapX)
-        XCTAssertTrue(app.staticTexts["onboarding-micro-preview"].waitForExistence(timeout: 10))
-        tap(app.buttons["onboarding-micro-save"], x: tapX)
-        answer("tone", "gentle", in: app, x: tapX)
-        answer("life_context", "work", in: app, x: tapX)
-        answer("routine_anchors", "waking", in: app, x: tapX)
-        answer("prior_attempts", triedBefore ? "meditation" : "first_time", in: app, x: tapX)
-        if triedBefore { answer("prior_helpfulness", "meditation", in: app, x: tapX) }
-        answer("start_reason", "overwhelmed", in: app, x: tapX)
-        answer("quiet_hours", "none", in: app, x: tapX)
-        select(app.buttons["theme-sandWave"], in: app, x: tapX)
-        tap(app.buttons["onboarding-theme-continue"], x: tapX)
-        // Keep the primary icon: changing it presents a separate OS confirmation.
-        tap(app.buttons["onboarding-icon-AppIcon"], x: tapX)
-        tap(app.buttons["onboarding-icon-continue"], x: tapX)
-        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "onboarding-widget-preview").firstMatch.waitForExistence(timeout: 10))
-        tap(app.buttons["onboarding-widget-interested"], x: tapX)
-        tap(app.buttons["onboarding-first-continue"], x: tapX)
-        // Timing is the model's decision (founder rule 2026-11-22): the
-        // reminder step no longer asks for slots or frequency.
-        tap(app.buttons["onboarding-reminder-continue"], x: tapX)
-        tap(app.buttons["onboarding-notifications-allow"], x: tapX)
+        // s00 welcome
+        tap(app.buttons["v13-s00-continue"], x: tapX)
+        // s01 name is required: Next stays disabled until something is typed.
+        let nameNext = app.buttons["v13-s01-continue"]
+        XCTAssertTrue(nameNext.waitForExistence(timeout: 30), "A single normal welcome tap must advance to the name step")
+        XCTAssertFalse(nameNext.isEnabled, "Name must be required")
+        enter("Dais", into: app.textFields["v13-s01-input"])
+        tap(nameNext, x: tapX)
 
+        // s02 notification priming asks the OS once on a fresh install.
+        tap(app.buttons["v13-s02-continue"], x: tapX)
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let deny = springboard.buttons.matching(NSPredicate(format: "label IN %@", ["Don't Allow", "Don’t Allow"])).firstMatch
         XCTAssertTrue(deny.waitForExistence(timeout: 10), "Fresh install must request notification permission")
         tap(deny, x: 0.5)
 
-        let purchase = app.buttons["paywall-plan-cta"]
+        // s03-s04 are optional; s05-s09 must require a selection.
+        choose(answers.age, step: 3, required: false, in: app, x: tapX)
+        choose(answers.gender, step: 4, required: false, in: app, x: tapX)
+        choose(answers.sleepHours, step: 5, required: true, in: app, x: tapX)
+        choose(answers.morning, step: 6, required: true, in: app, x: tapX)
+        choose(answers.overwhelm, step: 7, required: true, in: app, x: tapX)
+        choose(answers.support, step: 8, required: true, in: app, x: tapX)
+        choose(answers.routine, step: 9, required: true, in: app, x: tapX)
+
+        // s10-s14 Big Five scenarios, ids v13-scn-scn_<trait>-<trait><index>.
+        for (offset, trait) in ["e", "a", "c", "n", "o"].enumerated() {
+            let element = app.buttons["v13-scn-scn_\(trait)-\(trait)\(answers.scenario)"]
+            let next = app.buttons[String(format: "v13-s%02d-continue", 10 + offset)]
+            XCTAssertTrue(next.waitForExistence(timeout: 30))
+            XCTAssertFalse(next.isEnabled, "Scenario \(trait) must require a selection")
+            expose(element, in: app)
+            tap(element, x: tapX)
+            tap(next, x: tapX)
+        }
+
+        // s15 goal is optional: an empty goal must still continue.
+        let goalNext = app.buttons["v13-s15-continue"]
+        XCTAssertTrue(goalNext.waitForExistence(timeout: 30))
+        if !answers.goal.isEmpty { enter(answers.goal, into: app.textFields["v13-s15-input"]) }
+        tap(goalNext, x: tapX)
+
+        // s16 is the real RevenueCat paywall (PaywallFlowContainer). Its container id
+        // v13-paywall-real can replace the children's ids, so match id or English label.
+        tap(button(in: app, id: "paywall-entry-continue", label: "Continue"), x: tapX)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == %@", "Unlimited")).firstMatch.waitForExistence(timeout: 15),
+                      "A single normal tap must advance to the Free vs Premium comparison")
+        tap(button(in: app, id: "paywall-compare-continue", label: "Continue"), x: tapX)
+        tap(button(in: app, id: "paywall-reminder-continue", label: "Start my 3 free days"), x: tapX)
+        let purchase = app.buttons.matching(NSPredicate(format: "identifier == %@ OR label IN %@", "paywall-plan-cta",
+                                                        ["Start For Free", "Subscribe", "Unlock lifetime"])).firstMatch
         XCTAssertTrue(purchase.waitForExistence(timeout: 60), "Configured paywall products must load")
         XCTAssertTrue(purchase.isEnabled, "An unloaded product is not a passing gate")
-        tap(app.buttons["paywall-close-button"], x: 0.5)
-        // The home deck is a UIPageViewController; do not assume its AX element type.
-        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "feed-today").firstMatch.waitForExistence(timeout: 20),
-                      "Paywall close must finish onboarding without a purchase")
-        // 1.11.0 shipped a home with no words at all (the Manager engine
-        // rejected every request and nothing fell back). The ship gate now
-        // asserts words are actually rendered, not just that the screen
-        // exists: with the engine normal, empty, or unreachable, the home
-        // must show a non-empty quote.
-        let quoteText = app.staticTexts["quote-text"]
-        XCTAssertTrue(quoteText.waitForExistence(timeout: 30),
-                      "Home must show words after onboarding — never a blank living home")
-        XCTAssertFalse(quoteText.label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                       "Home words must not be empty")
+        tap(button(in: app, id: "paywall-close-button", label: "Close"), x: 0.5)
+
+        // Closing the paywall finishes onboarding without a purchase; AI consent comes before the first chat.
+        let agree = button(in: app, id: "v13-consent-agree", label: "Agree and start")
+        expose(agree, in: app)
+        tap(agree, x: tapX)
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "v13-chat-input").firstMatch.waitForExistence(timeout: 20),
+                      "Consent must open the chat home")
         XCTAssertFalse(app.buttons["paywall-close-button"].exists)
-        XCTAssertFalse(app.buttons["onboarding-welcome-cta"].exists)
+        XCTAssertFalse(app.buttons["v13-s00-continue"].exists)
+        XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "v13-consent").firstMatch.exists)
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "completed-onboarding-tap-x-\(tapX)"
         screenshot.lifetime = .keepAlways
         add(screenshot)
 
         app.terminate()
-        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments = ["-ANICCA_LANG", "en", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
-        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "feed-today").firstMatch.waitForExistence(timeout: 20),
-                      "Completion must persist across a normal relaunch")
-        // Same blank-home regression guard on the relaunch path (this is
-        // the state returning users — and the 1.11.0 reporter — live in).
-        let relaunchedQuote = app.staticTexts["quote-text"]
-        XCTAssertTrue(relaunchedQuote.waitForExistence(timeout: 30),
-                      "Home must show words after relaunch — never a blank living home")
-        XCTAssertFalse(relaunchedQuote.label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                       "Home words must not be empty after relaunch")
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "v13-chat-input").firstMatch.waitForExistence(timeout: 20),
+                      "Completion and consent must persist across a normal relaunch")
         XCTAssertFalse(app.buttons["paywall-close-button"].exists)
-        XCTAssertFalse(app.buttons["onboarding-welcome-cta"].exists)
+        XCTAssertFalse(app.buttons["v13-s00-continue"].exists)
+        XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "v13-consent").firstMatch.exists)
     }
 
     @MainActor
-    private func answer(_ question: String, _ option: String, in app: XCUIApplication, x: CGFloat) {
-        select(app.buttons["onboarding-\(question)-\(option)"], in: app, x: x)
-        tap(app.buttons["onboarding-\(question)-continue"], x: x)
+    private func choose(_ option: String, step: Int, required: Bool, in app: XCUIApplication, x: CGFloat) {
+        let next = app.buttons[String(format: "v13-s%02d-continue", step)]
+        XCTAssertTrue(next.waitForExistence(timeout: 30), "Missing step \(step)")
+        if required { XCTAssertFalse(next.isEnabled, "Step \(step) must require a selection") }
+        let element = app.buttons["v13-choice-\(option)"]
+        expose(element, in: app)
+        tap(element, x: x)
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: next)
+        XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 5), .completed,
+                       "A single normal tap must select \(option) and enable Next")
+        tap(next, x: x)
+    }
+
+    /// The button by its own id, or by its English label where a container's id
+    /// (v13-paywall-real, v13-consent) has replaced the button's own id.
+    @MainActor
+    private func button(in app: XCUIApplication, id: String, label: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "identifier == %@ OR label == %@", id, label)).firstMatch
     }
 
     @MainActor
-    private func select(_ element: XCUIElement, in app: XCUIApplication, x: CGFloat) {
-        XCTAssertTrue(element.waitForExistence(timeout: 30))
-        // Require the entire row inside the actual viewport, not an extra margin:
-        // ThemePickerView has 16pt padding and its single free-theme row cannot
-        // scroll far enough to satisfy the old artificial 20pt inset.
-        let scroll = app.scrollViews.firstMatch
-        XCTAssertTrue(scroll.waitForExistence(timeout: 10))
+    private func enter(_ text: String, into field: XCUIElement) {
+        XCTAssertTrue(field.waitForExistence(timeout: 30), "Missing \(field)")
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        field.typeText(text)
+    }
+
+    @MainActor
+    private func expose(_ element: XCUIElement, in app: XCUIApplication) {
+        XCTAssertTrue(element.waitForExistence(timeout: 30), "Missing \(element.identifier)")
+        // Require the entire row inside the viewport; scroll only to expose it, never to repeat a tap.
         for scrollAttempt in 0...8 {
-            let visible = scroll.frame.intersection(app.frame)
             let row = element.frame
-            if !visible.isEmpty && !row.isEmpty && visible.contains(row) && element.isHittable { break }
-            // Check again after the eighth swipe before reporting failure.
+            if !row.isEmpty && app.frame.contains(row) && element.isHittable { return }
             guard scrollAttempt < 8 else {
                 let screenshot = XCTAttachment(screenshot: app.screenshot())
                 screenshot.name = "unexposed-\(element.identifier)"
                 screenshot.lifetime = .keepAlways
                 add(screenshot)
-                XCTFail("Could not expose the complete row: \(element.identifier); row=\(row), viewport=\(visible), hittable=\(element.isHittable)")
+                XCTFail("Could not expose the complete row: \(element.identifier); row=\(row), hittable=\(element.isHittable)")
                 return
             }
-            // Scroll only to expose a row; never repeat its tap to mask a missed touch.
-            if row.midY < visible.midY { scroll.swipeDown() }
-            else { scroll.swipeUp() }
+            let scroll = app.scrollViews.firstMatch
+            if row.midY < app.frame.midY { scroll.swipeDown() } else { scroll.swipeUp() }
         }
-        tap(element, x: x)
-        let selected = XCTNSPredicateExpectation(predicate: NSPredicate(format: "selected == true"), object: element)
-        XCTAssertEqual(XCTWaiter.wait(for: [selected], timeout: 5), .completed,
-                       "A single normal tap must select the row")
     }
 
     @MainActor
