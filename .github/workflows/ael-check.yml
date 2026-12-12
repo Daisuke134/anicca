@@ -1,0 +1,40 @@
+name: ael-check
+# Spec-to-code gate for the AEL pilot (docs/architecture/AEL-ANICCA-ADOPTION.md).
+# Not a required check yet; make it required once a CODEOWNERS entry for /.ael/ exists.
+on:
+  pull_request:
+    paths: ['.ael/**', 'models/manager/**', 'lib/**', '.github/workflows/ael-check.yml']
+  workflow_dispatch: {}
+permissions: {contents: read}
+concurrency: {group: ael-check-${{ github.ref }}, cancel-in-progress: true}
+jobs:
+  ael:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: npm i -g @0xff-ai/ael && ael --version
+      - name: ael check against merge base
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
+            git fetch origin "${GITHUB_BASE_REF}"
+            TARGET="$(git merge-base "origin/${GITHUB_BASE_REF}" HEAD)"
+            ael check --yes --strict --base "$TARGET"
+            ael diff --base "$TARGET" HEAD >> "$GITHUB_STEP_SUMMARY" || true
+          else
+            ael check --strict
+          fi
+      - name: verifiers bound in .ael/system.k (AEL resolves tests, never runs them)
+        run: |
+          python3 -m pip install -q pytest fastapi httpx
+          python3 -m pytest -q \
+            models/manager/ontology/tests/test_taxonomy.py \
+            models/manager/api/tests/test_openai_compat.py \
+            models/manager/simulation/tests/test_variance_audit.py \
+            runtime/loop/tests/test_ceo_unit_economics.py
