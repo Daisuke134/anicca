@@ -81,7 +81,7 @@ struct PaywallEntryStepView: View {
                     .background(RoundedRectangle(cornerRadius: 14).fill(.white))
                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.edge, lineWidth: 2))
             }.padding(.horizontal, 24)
-            option(.premium, title: "Premium", sub: L10n.t("アニッチャと、1日5通を超えて話せる", "Keep talking with Anicca beyond 5 messages a day"),
+            option(.premium, title: L10n.t("プレミアム", "Premium"), sub: L10n.t("アニッチャと、1日5通を超えて話せる", "Keep talking with Anicca beyond 5 messages a day"),
                    badge: L10n.t("おすすめ", "BEST VALUE"), id: "paywall-entry-premium")
             option(.free, title: L10n.t("無料で使う", "Use for free"), sub: L10n.t("短い質問・1日5通のチャット・小さな毎日のゴール", "Short questions, 5 messages a day, small daily goals"),
                    badge: nil, id: "paywall-entry-free")
@@ -128,13 +128,13 @@ struct PaywallCompareStepView: View {
 
     var body: some View {
         IntroScaffold(mascot: "excited",
-                      title: L10n.t("Premiumで、アニッチャと\nもっと話せます", "With Premium, keep talking\nwith Anicca"),
+                      title: L10n.t("プレミアムで、アニッチャと\nもっと話せます", "With Premium, keep talking\nwith Anicca"),
                       cta: L10n.t("続ける", "Continue"), ctaID: "paywall-compare-continue", action: next) {
             VStack(spacing: 0) {
                 HStack {
                     Spacer()
                     Text(L10n.t("無料", "FREE")).font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.grey).frame(width: 70)
-                    Text("Premium").font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.green).frame(width: 86)
+                    Text(L10n.t("プレミアム", "Premium")).font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.green).frame(width: 86)
                 }.padding(.vertical, 10)
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, r in
                     HStack {

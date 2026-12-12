@@ -187,7 +187,7 @@ enum OnboardingConfig {
                                placeholder: L10n.t("たとえば: 朝、ちゃんと起きたい", "e.g. wake up on time"),
                                optional: true),
                   title: L10n.t("いま、いちばん叶えたいことは?", "What is your main goal right now?"),
-                  subtitle: L10n.t("空のままでもOK", "Optional"),
+                  subtitle: L10n.t("空のままでもオーケー", "Optional"),
                   mascot: "happy", source: "I Am ch23"),
         ]
 

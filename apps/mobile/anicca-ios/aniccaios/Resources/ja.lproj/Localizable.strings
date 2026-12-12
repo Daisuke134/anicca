@@ -68,13 +68,13 @@
 "onboarding_profile_placeholder" = "太郎";
 
 "onboarding_source_title" = "どこでアニッチャを知りましたか？";
-"source_instagram" = "Instagram";
-"source_tiktok" = "TikTok";
-"source_youtube" = "YouTube";
-"source_twitter" = "Twitter / X";
-"source_facebook" = "Facebook";
+"source_instagram" = "インスタグラム";
+"source_tiktok" = "ティックトック";
+"source_youtube" = "ユーチューブ";
+"source_twitter" = "ツイッター / エックス";
+"source_facebook" = "フェイスブック";
 "source_friends" = "友人から";
-"source_app_store" = "App Storeで検索";
+"source_app_store" = "アップストアで検索";
 "source_other" = "その他";
 
 "onboarding_gender_title" = "あなたの性別は？";
@@ -104,7 +104,7 @@
 "followup_times_unit" = "回";
 "settings_alarmkit_section_title" = "アラーム表示";
 "settings_alarmkit_toggle" = "フルスクリーンアラームを使用";
-"settings_alarmkit_description" = "ONにすると、iPhoneがロック中でも全画面アラームが表示されます（iOS 26以上）";
+"settings_alarmkit_description" = "オンにすると、アイフォンがロック中でも全画面アラームが表示されます（アイオーエス26以上）";
 
 "onboarding_completion_title" = "準備が整いました！";
 "onboarding_completion_ready" = "習慣の準備が完了しました。";
@@ -138,8 +138,8 @@
 "session_button_connecting" = "接続中…";
 "session_wake_silent_notice" = "起床アラームを確実に鳴らすために、寝る前に端末左側のサイレントスイッチを上げてマナーモードを解除してください。";
 "wake_silent_modal_title" = "起床アラームとサイレントモード";
-"wake_silent_modal_message" = "アニッチャはあなたの習慣に合わせて、ちょうど良いタイミングでやさしく起床を促します。\n\nアラームを確実に聞くために、寝る前にサイレントモードをOFFにし、起きられる音量に設定してください。";
-"wake_silent_modal_ok" = "OK、わかりました";
+"wake_silent_modal_message" = "アニッチャはあなたの習慣に合わせて、ちょうど良いタイミングでやさしく起床を促します。\n\nアラームを確実に聞くために、寝る前にサイレントモードをオフにし、起きられる音量に設定してください。";
+"wake_silent_modal_ok" = "オーケー、わかりました";
 
 "settings_title" = "設定";
 "settings_subscription_title" = "プラン";
@@ -157,9 +157,9 @@
 "settings_subscription_usage" = "利用量";
 "settings_subscription_no_plans" = "利用可能なプランがありません";
 "settings_subscription_restore" = "購入を復元";
-"settings_subscription_manage_app_store" = "App Storeで管理";
+"settings_subscription_manage_app_store" = "アップストアで管理";
 "settings_subscription_cancel" = "サブスクリプションをキャンセル";
-"settings_subscription_account_missing" = "アカウント設定が不足しています。App Storeでサインインしてください。";
+"settings_subscription_account_missing" = "アカウント設定が不足しています。アップストアでサインインしてください。";
 "subscription_plan_monthly" = "月額プラン";
 "subscription_plan_annual" = "年額プラン";
 "settings_personalization_title" = "パーソナライズ";
@@ -167,7 +167,7 @@
 "settings_name_placeholder" = "名前を入力";
 "settings_alarm_title" = "アラーム設定";
 "settings_sticky_mode_title" = "スティッキーモード";
-"settings_sticky_mode_description" = "ONにすると、5回応答するまでアニッチャが話し続けます";
+"settings_sticky_mode_description" = "オンにすると、5回応答するまでアニッチャが話し続けます";
 "settings_problems_title" = "今抱えている問題";
 "settings_sleep_location_label" = "寝る場所";
 "settings_sleep_location_placeholder" = "3階ベッドルーム";
@@ -260,7 +260,7 @@
 "notification_training_main_6" = "%@一緒にトレーニングしよう。";
 "notification_training_main_7" = "%@身体を動かす時間。気持ちよくなるよ。";
 "notification_training_main_8" = "%@トレーニング開始の時間だよ。";
-"notification_training_main_9" = "%@今日も身体を鍛えよう。準備OK？";
+"notification_training_main_9" = "%@今日も身体を鍛えよう。準備オーケー？";
 "notification_training_main_10" = "%@運動の時間。まずウォームアップから。";
 
 /* 就寝 - 本番通知 */
@@ -310,7 +310,7 @@
 "notification_training_followup_2" = "%@運動しよう。待ってるよ。";
 "notification_training_followup_3" = "%@身体を動かす時間だよ。さあ。";
 "notification_training_followup_4" = "%@今からでも間に合う。動いてみて。";
-"notification_training_followup_5" = "%@トレーニング1セットだけでもOK。";
+"notification_training_followup_5" = "%@トレーニング1セットだけでもオーケー。";
 "notification_training_followup_6" = "%@運動すると気持ちいいよ。始めよう。";
 "notification_training_followup_7" = "%@一緒にトレーニングしよう。";
 "notification_training_followup_8" = "%@身体が運動を待ってる。動こう。";
@@ -353,7 +353,7 @@
 "common_sleep_location_fallback" = "ベッド";
 "common_list_separator" = "、";
 "language_preference_ja" = "日本語";
-"language_preference_en" = "English";
+"language_preference_en" = "えいご";
 "language_preference_de" = "ドイツ語";
 "language_preference_fr" = "フランス語";
 "language_preference_es" = "スペイン語";
@@ -363,7 +363,7 @@
 "quota_exceeded_title_free" = "月間利用上限に達しました";
 "quota_exceeded_title_pro" = "月間利用上限に達しました";
 "quota_exceeded_title_grace" = "月間利用上限に達しました";
-"quota_exceeded_message_free" = "今月の30分を使い切りました。Proにアップグレードすると300分使えます。";
+"quota_exceeded_message_free" = "今月の30分を使い切りました。プロにアップグレードすると300分使えます。";
 "quota_exceeded_message_pro" = "今月の300分を使い切りました。来月リセットされます。";
 "quota_exceeded_message_grace" = "お支払いの更新をご確認ください。";
 "quota_exceeded_close" = "戻る";
@@ -456,7 +456,7 @@
 "comparison_header_anicca" = "アニッチャ";
 "comparison_row_1" = "何を変えるべきか明確になる";
 "comparison_row_2" = "最適なタイミングでナッジ";
-"comparison_row_3" = "あなたを理解するAI";
+"comparison_row_3" = "あなたを理解するエーアイ";
 "comparison_row_4" = "記録され積み上がる成長";
 "onboarding_rating_title" = "アニッチャは\n気に入りましたか？";
 "rating_cta" = "アニッチャを評価";
@@ -525,9 +525,9 @@
 "profile_nudge_normal" = "標準";
 "profile_nudge_active" = "積極的";
 "profile_section_sticky_mode" = "スティッキーモード";
-"profile_sticky_description" = "ONにすると、5回応答するまでアニッチャが話し続けます。";
+"profile_sticky_description" = "オンにすると、5回応答するまでアニッチャが話し続けます。";
 "profile_section_data_integration" = "データ連携";
-"profile_data_integration_hint" = "任意。データを連携すると、アニッチャがより適切に促せます。すべてOFFでも主要機能は利用できます。";
+"profile_data_integration_hint" = "任意。データを連携すると、アニッチャがより適切に促せます。すべてオフでも主要機能は利用できます。";
 "profile_toggle_sleep" = "就寝";
 "profile_toggle_steps" = "歩数";
 "profile_toggle_movement" = "移動";
@@ -564,7 +564,7 @@
 "problem_work_life_balance" = "ワークライフバランス";
 "settings_personalization" = "パーソナライズ";
 "settings_data_optional_title" = "データ連携（任意）";
-"settings_data_optional_description" = "睡眠・歩数・スクリーンタイム・動作データの連携は任意です。未許可でもTalkはいつでも使えます。";
+"settings_data_optional_description" = "睡眠・歩数・スクリーンタイム・動作データの連携は任意です。未許可でもトークはいつでも使えます。";
 "habit_add_custom" = "習慣を追加";
 "habit_add_routine" = "ルーティンを追加";
 "habit_routine_placeholder" = "ルーティン";
@@ -637,15 +637,15 @@
 "paywall_purchase_failed_title" = "購入に失敗しました";
 "paywall_retry" = "再試行";
 "legal_privacy_policy" = "プライバシーポリシー";
-"legal_terms_of_use" = "利用規約 (EULA)";
+"legal_terms_of_use" = "利用規約 (イーユーエルエー)";
 "settings_delete_account" = "アカウント削除";
 "settings_delete_account_confirm" = "削除";
-"settings_delete_account_message" = "アニッチャのアカウントとアプリデータが完全に削除されます。この操作は取り消せません。App Storeの有効なサブスクリプションは別に管理されるため、解約されません。";
+"settings_delete_account_message" = "アニッチャのアカウントとアプリデータが完全に削除されます。この操作は取り消せません。アップストアの有効なサブスクリプションは別に管理されるため、解約されません。";
 "settings_delete_account_progress" = "アカウントを削除中…";
 "settings_delete_account_error_title" = "アカウントを削除できませんでした";
 "settings_delete_account_error_message" = "アカウントを削除できませんでした。接続を確認して、もう一度お試しください。";
 "common_error" = "エラー";
-"common_ok" = "OK";
+"common_ok" = "オーケー";
 
 /* v3: AlarmKit Permission */
 "onboarding_alarmkit_granted" = "アラームが許可されました";
@@ -699,13 +699,13 @@
 "add_problem_all_selected" = "すべての問題が選択されています";
 "deep_dive_delete_problem" = "この問題を削除";
 "deep_dive_delete_alert_title" = "問題を削除しますか？";
-"deep_dive_delete_alert_message" = "この問題は My Path から削除されます";
+"deep_dive_delete_alert_message" = "この問題はマイパスから削除されます";
 "deep_dive_tell_anicca_title" = "アニッチャに伝える";
 "deep_dive_tell_anicca_subtitle" = "この問題について、アニッチャに知っておいてほしいことを書いてください";
 "mypath_deepdive_save" = "保存";
 "mypath_deepdive_delete" = "この課題を削除";
 "mypath_deepdive_delete_confirm_title" = "この課題を削除しますか？";
-"mypath_deepdive_delete_confirm_message" = "この課題はMy Pathから削除されます。";
+"mypath_deepdive_delete_confirm_message" = "この課題はマイパスから削除されます。";
 
 /* ProblemType Button Texts */
 "problem_staying_up_late_positive_button" = "明日を守る 💪";
@@ -753,7 +753,7 @@
 "nudge_staying_up_late_notification_1" = "スクロールより、呼吸。";
 "nudge_staying_up_late_notification_2" = "その「あと5分だけ」で、何年失ってきた？";
 "nudge_staying_up_late_notification_3" = "明日の自分、泣くよ。";
-"nudge_staying_up_late_detail_1" = "スマホを顔から30cm離して、画面の明るさを最低にする。そして5回深呼吸。脳が「寝る準備」モードに切り替わる。";
+"nudge_staying_up_late_detail_1" = "スマホを顔から30センチ離して、画面の明るさを最低にする。そして5回深呼吸。脳が「寝る準備」モードに切り替わる。";
 "nudge_staying_up_late_detail_2" = "睡眠不足の脳は血中アルコール0.1%と同じ判断力。17時間起きてると酔っ払いと同じ。明日の大事な判断を守るために、今夜は休もう。";
 "nudge_staying_up_late_detail_3" = "今見てるコンテンツ、明日の昼に思い出せる？でも睡眠不足は確実に集中力・判断力・免疫力を下げる。どっちが大事？";
 
@@ -782,7 +782,7 @@
 "nudge_staying_up_late_notification_14" = "5分だけ、が2時間になる。";
 "nudge_staying_up_late_notification_15" = "睡眠は努力じゃない。諦めろ。";
 "nudge_staying_up_late_notification_16" = "明日やりたいこと、今夜で潰すな。";
-"nudge_staying_up_late_notification_17" = "目が重いのは体のSOS。";
+"nudge_staying_up_late_notification_17" = "目が重いのは体のエスオーエス。";
 "nudge_staying_up_late_notification_18" = "ベッドは戦場じゃない。";
 "nudge_staying_up_late_notification_19" = "1日の終わりを自分で決めろ。";
 "nudge_staying_up_late_notification_20" = "お前の体は休みたがってる。";
@@ -860,7 +860,7 @@
 "nudge_self_loathing_detail_10" = "落ち込んでる暇があったら1つやれ。机の上を片付けろ。今すぐ。";
 "nudge_self_loathing_detail_11" = "100点を目指すな。今日できた1つのことを紙に書き出せ。それで十分。";
 "nudge_self_loathing_detail_12" = "失敗したってことは、やったってこと。胸に手を当てて「よくやった」と言え。";
-"nudge_self_loathing_detail_13" = "SNSのハイライトと自分の裏側を比べても無意味。アプリを閉じろ。";
+"nudge_self_loathing_detail_13" = "エスエヌエスのハイライトと自分の裏側を比べても無意味。アプリを閉じろ。";
 "nudge_self_loathing_detail_14" = "当たり前にやってることも、実は頑張り。鏡を見て「お疲れさま」と言え。";
 
 /* NudgeContent - rumination */
@@ -922,7 +922,7 @@
 "nudge_procrastination_notification_14" = "「後で」は「やらない」の別名。";
 "nudge_procrastination_detail_9" = "2分ルール。それ以下なら先延ばしする価値もない。タイマーをセット。";
 "nudge_procrastination_detail_10" = "完璧な準備なんてない。やりながら整えよう。まず1行だけ書け。";
-"nudge_procrastination_detail_11" = "やる気は行動の後に来る。5秒数えて動き出せ。5, 4, 3, 2, 1, GO。";
+"nudge_procrastination_detail_11" = "やる気は行動の後に来る。5秒数えて動き出せ。5, 4, 3, 2, 1, ゴー。";
 "nudge_procrastination_detail_12" = "利息付きで返すことになる。今返せ。タスクを1つ選んで始めろ。";
 "nudge_procrastination_detail_13" = "1分だけ。それで終わってもいい。でも大抵続く。騙されたと思ってやれ。";
 "nudge_procrastination_detail_14" = "後でやる？本当に？今やれ。スマホを置いて、今すぐ始めろ。";
@@ -1050,7 +1050,7 @@
 "nudge_porn_addiction_notification_14" = "勝利を数えろ。";
 "nudge_porn_addiction_detail_9" = "物理的な距離がバリアになる。取りに行く間に我に返れる。今すぐ置け。";
 "nudge_porn_addiction_detail_10" = "今の選択を明日後悔しないか？未来の自分のために、今選べ。";
-"nudge_porn_addiction_detail_11" = "孤独が衝動を強める。今すぐ誰かにLINEしろ。「元気？」だけでいい。";
+"nudge_porn_addiction_detail_11" = "孤独が衝動を強める。今すぐ誰かにラインしろ。「元気？」だけでいい。";
 "nudge_porn_addiction_detail_12" = "毎日の小さな勝利が積み重なる。今日も勝てば、明日はもっと楽。";
 "nudge_porn_addiction_detail_13" = "衝動は30秒で弱まり始める。タイマーをセットして30秒数えろ。";
 "nudge_porn_addiction_detail_14" = "今日まで何日勝ってきた？紙に数字を書け。その数字を増やせ。";
@@ -1176,7 +1176,7 @@
 "nudge_loneliness_notification_12" = "一人じゃない。そう感じるだけ。";
 "nudge_loneliness_notification_13" = "外に出ろ。人がいる場所へ。";
 "nudge_loneliness_notification_14" = "誰かの話を聞け。";
-"nudge_loneliness_detail_9" = "LINEでいい。「元気？」だけでいい。今すぐ送れ。";
+"nudge_loneliness_detail_9" = "ラインでいい。「元気？」だけでいい。今すぐ送れ。";
 "nudge_loneliness_detail_10" = "孤独を感じたら動け。靴を履いて外に出ろ。今すぐ。";
 "nudge_loneliness_detail_11" = "いきなり深い関係じゃなくていい。店員に「ありがとう」と言うことから。";
 "nudge_loneliness_detail_12" = "孤独は感情。事実じゃない。今日1人に「元気？」と送れ。";
@@ -1192,8 +1192,8 @@
 
 /* Deep Dive Questions - staying_up_late */
 "deepdive_staying_up_late_q1" = "夜更かしして何をしてることが多い？";
-"deepdive_staying_up_late_q1_opt1" = "SNS";
-"deepdive_staying_up_late_q1_opt2" = "YouTube";
+"deepdive_staying_up_late_q1_opt1" = "エスエヌエス";
+"deepdive_staying_up_late_q1_opt2" = "ユーチューブ";
 "deepdive_staying_up_late_q1_opt3" = "ゲーム";
 "deepdive_staying_up_late_q1_opt4" = "仕事";
 "deepdive_staying_up_late_q1_opt5" = "その他";
@@ -1290,7 +1290,7 @@
 "deepdive_bad_mouthing_q2_opt1" = "家族";
 "deepdive_bad_mouthing_q2_opt2" = "友人";
 "deepdive_bad_mouthing_q2_opt3" = "職場の人";
-"deepdive_bad_mouthing_q2_opt4" = "SNSで";
+"deepdive_bad_mouthing_q2_opt4" = "エスエヌエスで";
 "deepdive_bad_mouthing_q3" = "なぜ悪口を言ってしまう？";
 "deepdive_bad_mouthing_q3_opt1" = "ストレス発散";
 "deepdive_bad_mouthing_q3_opt2" = "相手にイライラ";
@@ -1350,7 +1350,7 @@
 "deepdive_loneliness_q1_opt1" = "一人でいる時";
 "deepdive_loneliness_q1_opt2" = "人といても";
 "deepdive_loneliness_q1_opt3" = "夜";
-"deepdive_loneliness_q1_opt4" = "SNSを見てる時";
+"deepdive_loneliness_q1_opt4" = "エスエヌエスを見てる時";
 "deepdive_loneliness_q2" = "なぜ孤独を感じる？";
 "deepdive_loneliness_q2_opt1" = "友人が少ない";
 "deepdive_loneliness_q2_opt2" = "理解されてない";
@@ -1360,7 +1360,7 @@
 /* ========== AlarmKit: cantWakeUp Wake Alarm ========== */
 "profile_section_wake_alarm" = "起床アラーム";
 "profile_wake_alarm_toggle" = "フルスクリーンアラーム";
-"profile_wake_alarm_description" = "ONにすると、毎朝6:00と6:05にフルスクリーンアラームで起こします（iOS 26以上）";
+"profile_wake_alarm_description" = "オンにすると、毎朝6:00と6:05にフルスクリーンアラームで起こします（アイオーエス26以上）";
 "alarmkit_permission_needed_title" = "アラームの許可が必要です";
 "alarmkit_permission_needed_message" = "設定アプリでアニッチャのアラームを許可してください。";
 "problem_cant_wake_up_alarm_title" = "起床";
@@ -1503,25 +1503,25 @@
 "nudge_staying_up_late_notification_59" = "勝者は寝る。敗者はスクロールする。";
 "nudge_staying_up_late_notification_60" = "最後のチャンス。置け。";
 "nudge_staying_up_late_detail_22" = "今読んでるもの、見てるもの、明日には意味がない。でも今夜失う睡眠は集中力、気分、健康に確実に影響する。スマホを片付けろ。";
-"nudge_staying_up_late_detail_23" = "枕はジャッジしない。Wi-Fiも要らない。ベッドに行って横になれ。明日は今夜目を閉じた時に始まる。";
+"nudge_staying_up_late_detail_23" = "枕はジャッジしない。ワイファイも要らない。ベッドに行って横になれ。明日は今夜目を閉じた時に始まる。";
 "nudge_staying_up_late_detail_24" = "未来の自分がこの瞬間を見ている。寝た自分に感謝するか、寝なかった自分に怒るか。画面オフ、目を閉じろ。";
 "nudge_staying_up_late_detail_25" = "読むのをやめろ。スマホを裏返せ。鼻からゆっくり3回深呼吸。緊張がほどけるのを感じろ。体が「ありがとう」と言っている。";
 "nudge_staying_up_late_detail_26" = "脳は睡眠中に記憶を整理し、神経を修復し、毒素を排出する。スクロールはその全てを妨害する。脳に必要なものを与えろ。";
 "nudge_staying_up_late_detail_27" = "次の動画のドーパミンは3秒。良い睡眠は16時間の活力。計算は明白。賢く選べ。";
-"nudge_staying_up_late_detail_28" = "睡眠不足の人は300kcal余分に食べ、感情制御が40%低下し、判断力が20%悪化する。明日そうなりたいか？";
+"nudge_staying_up_late_detail_28" = "睡眠不足の人は300キロカロリー余分に食べ、感情制御が40%低下し、判断力が20%悪化する。明日そうなりたいか？";
 "nudge_staying_up_late_detail_29" = "夜更かしの後悔は複利で膨らむ。今夜の1時間が明日の悪い選択の連鎖を作る。今すぐスマホを充電器に置け。";
 "nudge_staying_up_late_detail_30" = "アラームはお前が何時に寝たかなんて気にしない。6時は来る。変えられるのは鳴った時の気分だけ。賢く選べ。";
 "nudge_staying_up_late_detail_31" = "8時間の睡眠は16時間の最高パフォーマンスを返す。サプリもアプリもこれには敵わない。自分に投資しろ。寝ろ。";
 "nudge_staying_up_late_detail_32" = "今日起きたことはもう終わった。振り返っても変わらない。でも一晩寝ると脳が処理してくれる。手放せ。";
 "nudge_staying_up_late_detail_33" = "睡眠負債は現実だ。体が返済できない小切手を書いている。就寝時間を過ぎた1分ごとに明日のツケが倍になる。出血を止めろ。";
-"nudge_staying_up_late_detail_34" = "SNSはスクロールし続けるように設計されている。アルゴリズムはお前が睡眠を失うと勝つ。制御を取り戻せ。アプリを閉じて目を閉じろ。";
+"nudge_staying_up_late_detail_34" = "エスエヌエスはスクロールし続けるように設計されている。アルゴリズムはお前が睡眠を失うと勝つ。制御を取り戻せ。アプリを閉じて目を閉じろ。";
 "nudge_staying_up_late_detail_35" = "目が乾いて重くて疲れている。それは疲労じゃない。ダメージの蓄積だ。8時間の回復を与えろ。今すぐ画面オフ。";
 "nudge_staying_up_late_detail_36" = "自問しろ：あと30分起きて何を得る？次に問え：何を失う？答えはいつも同じ。睡眠が勝つ。";
 "nudge_staying_up_late_detail_37" = "休息は無駄な時間じゃない。筋肉が再建され、免疫が強化され、創造力が充電される。睡眠は何かをしている。やれ。";
 "nudge_staying_up_late_detail_38" = "全てのアプリを閉じろ。アラームをセット。スマホを部屋の向こうに。布団に入れ。3回深呼吸。自由だ。";
 "nudge_staying_up_late_detail_39" = "夜更かしのたびにコルチゾールが上がる。体はスコアをつけている。ストレス増、免疫低下、老化加速。代償を払うのをやめろ。今寝ろ。";
 "nudge_staying_up_late_detail_40" = "寝るべきだと知るためにこの通知は要らなかった。もう知ってる。難しいのは知っていることを実行すること。今実行しろ。";
-"nudge_staying_up_late_detail_41" = "トップパフォーマーは睡眠を守る。アスリート、CEO、外科医。全員が睡眠が基盤だと知っている。堅い地盤の上に明日を築け。";
+"nudge_staying_up_late_detail_41" = "トップパフォーマーは睡眠を守る。アスリート、シーイーオー、外科医。全員が睡眠が基盤だと知っている。堅い地盤の上に明日を築け。";
 "nudge_staying_up_late_detail_42" = "スマホは注意を抽出するように設計されている。ベッドはお前を回復させるために設計されている。本当にお前のことを考えている方を選べ。";
 "nudge_staying_up_late_detail_43" = "鼻から6秒ずつ3回深呼吸。心拍数が下がるのを感じろ。副交感神経が「寝ていい」と言っている。";
 "nudge_staying_up_late_detail_44" = "深夜の判断は信頼できない。深夜のおやつは後悔する。深夜のスクロールは無意味。深夜のスマホは全て損失。";
@@ -1530,7 +1530,7 @@
 "nudge_staying_up_late_detail_47" = "頑張ってる。大変な日を乗り越えてる。睡眠だけが提供できる回復を受ける権利がある。稼いだものを否定するな。";
 "nudge_staying_up_late_detail_48" = "ニュースも投稿もメッセージも朝7時にはまだそこにある。起きてて無くなるのはエネルギーだけだ。";
 "nudge_staying_up_late_detail_49" = "深い睡眠中、脳はその日の出来事を再生し有用な接続を強化する。睡眠を飛ばすと学習を飛ばす。脳にはこれが必要。";
-"nudge_staying_up_late_detail_50" = "FOMOは嘘。何も見逃していない。今本当に見逃しているのは体が必死に求めている睡眠だけ。";
+"nudge_staying_up_late_detail_50" = "フォモは嘘。何も見逃していない。今本当に見逃しているのは体が必死に求めている睡眠だけ。";
 "nudge_staying_up_late_detail_51" = "明日の気分は今決まる。睡眠＝穏やか、集中、回復力。不眠＝イライラ、ぼんやり、反応的。明日を選べ。";
 "nudge_staying_up_late_detail_52" = "意志力は1日を通して消耗する。今はゼロ。意志力に頼るな。ルーティンに頼れ。自動的にスマホを置け。";
 "nudge_staying_up_late_detail_53" = "スマホを部屋の向こうのコンセントに。充電中にお前も充電。両方100%で起きる。シンプル、効果的、完了。";
@@ -1687,7 +1687,7 @@
 "nudge_self_loathing_detail_16" = "親友が同じミスをしたら「価値がない」と言うか？言わない。同じ恩赦を自分にも。声に出して自分に優しい言葉を。今すぐ。";
 "nudge_self_loathing_detail_17" = "恥は「お前は悪い」と言う。罪悪感は「悪いことをした」と言う。一方は嘘、一方は成長。「ひどい人間だ」を「ミスしたけど学べる」に置き換えろ。";
 "nudge_self_loathing_detail_18" = "今日起きて、1日に向き合い、ここまで来た。自分が認めている以上の強さが必要だった。その努力を認めろ。";
-"nudge_self_loathing_detail_19" = "SNSはハイライトリールを見せる。お前の舞台裏と他人のベストを比べている。公平な比較じゃない。やめろ。";
+"nudge_self_loathing_detail_19" = "エスエヌエスはハイライトリールを見せる。お前の舞台裏と他人のベストを比べている。公平な比較じゃない。やめろ。";
 "nudge_self_loathing_detail_20" = "全部わかってる必要はない。誰もわかってない。途中にいるということは前に進んでいるということ。それで十分以上。";
 "nudge_self_loathing_detail_21" = "今週うまくいったこと3つ書け。大きくなくていい。小さいことで。ベッドメイキング？水を飲んだ？出勤した？それは勝利だ。";
 "nudge_self_loathing_detail_22" = "自己批判は脅威システムを活性化してコルチゾールを溢れさせる。自己慈悲はケアシステムを活性化する。実際に助けになる方を選べ。";
@@ -1996,7 +1996,7 @@
 "nudge_anxiety_detail_43" = "これは過ぎ去る。いつもそうだったし、いつもそうなる。耐えて。呼吸して。感覚は強烈だけど一時的。あなたが定数。不安じゃない。";
 "nudge_anxiety_detail_44" = "外に出て、60秒でいい。自然、新鮮な空気、景色の変化——全てがコルチゾールを下げる。遠くに行く必要はない。ただ出て。";
 "nudge_anxiety_detail_45" = "80歳まで早送り。これは大事？多分違う。心配することの大半は数週間で忘れられる。ズームアウトして全体像を見て。";
-"nudge_anxiety_detail_46" = "ボックス呼吸：4秒吸う。4秒止める。4秒吐く。4秒止める。Navy SEALsが極度のストレス下で使う。効く。4ラウンドやって。";
+"nudge_anxiety_detail_46" = "ボックス呼吸：4秒吸う。4秒止める。4秒吐く。4秒止める。ネイビーシールズが極度のストレス下で使う。効く。4ラウンドやって。";
 "nudge_anxiety_detail_47" = "不安は好みを緊急事態に偽装する。「今すぐ返信しなきゃ」「今日決めなきゃ」。その緊急性を疑って。本物？それとも不安の声？";
 "nudge_anxiety_detail_48" = "今この瞬間、悪いことは何も起きてない。あなたは身体的に安全。不安はここにない危険を投影する。今いる場所に戻って。";
 "nudge_anxiety_detail_49" = "手を10秒間激しく振って、水を弾くように。このシンプルな動きが神経系に溜まった緊張を解放する。";
@@ -2185,7 +2185,7 @@
 "nudge_bad_mouthing_detail_42" = "悪口を言われたら痛かったはず。その痛みを次に渡すな。連鎖を断て。ネガティブには沈黙か優しさで応えろ。";
 "nudge_bad_mouthing_detail_43" = "内なる批判者と内なる応援者がいる。鍛える方が強くなる。今日、応援者を鍛えて。誰かについて良いことを一つ見つけて。";
 "nudge_bad_mouthing_detail_44" = "判断は人との間に壁を作る。共感は橋を架ける。同意する必要はない、理解すればいい。まず理解を求めて。";
-"nudge_bad_mouthing_detail_45" = "今日、心から誰かを褒めて。お世辞じゃなく——本物の認識。「あなたのXが上手だと気づいた」。その日がどう変わるか見て。";
+"nudge_bad_mouthing_detail_45" = "今日、心から誰かを褒めて。お世辞じゃなく——本物の認識。「あなたのエックスが上手だと気づいた」。その日がどう変わるか見て。";
 "nudge_bad_mouthing_detail_46" = "全ての言葉は種——他人の心にも自分の心にも。励まし、感謝、優しさの言葉を蒔け。美しいものに育つ。";
 "nudge_bad_mouthing_detail_47" = "二度考えルール：言いたいことを考える。もう一度考える。二回考えても言う必要があるなら、優しく言え。";
 "nudge_bad_mouthing_detail_48" = "誰かを批判したい衝動を感じたら聞け：助けようとしてる？それとも優越感を感じたい？正直な答えは大抵不安を示す。";
@@ -2259,7 +2259,7 @@
 "nudge_porn_addiction_detail_19" = "自問して：本当に興奮してる？それとも退屈、孤独、ストレス、疲れ？衝動は本当のニーズを隠してることが多い。本当のニーズに対処して。";
 "nudge_porn_addiction_detail_20" = "身体運動が渇望と競合するエンドルフィンで脳を満たす。ジャンピングジャック30回、腕立て、早歩き。体が味方。";
 "nudge_porn_addiction_detail_21" = "衝動と交渉するな。「ちょっとだけ」は依存症の声であり理性じゃない。ちょっとだけなんてない。完全にシャットダウンしろ。";
-"nudge_porn_addiction_detail_22" = "先を見て：3秒の快楽 vs その後何時間もの恥と後悔。計算は合わない。瞬間より未来を選べ。";
+"nudge_porn_addiction_detail_22" = "先を見て：3秒の快楽 対 その後何時間もの恥と後悔。計算は合わない。瞬間より未来を選べ。";
 "nudge_porn_addiction_detail_23" = "失敗しても進歩が消えるわけじゃない。全てを失ったんじゃない——一つの戦いに負けただけ。すぐ起き上がれ。記録は完璧さじゃなく方向性。";
 "nudge_porn_addiction_detail_24" = "全てのブラウザタブを閉じろ。ブラウザを閉じろ。スマホをロックしてしまえ。各ステップがあなたと行動の間の距離を増やす。";
 "nudge_porn_addiction_detail_25" = "退屈は最大のトリガーの一つ。脳は刺激を求める。リストを用意しておけ：本、ポッドキャスト、運動、友人への電話。今使え。";
@@ -2357,14 +2357,14 @@
 "nudge_alcohol_dependency_detail_20" = "肝臓は1時間に標準1杯を処理する。3杯は3時間の毒素処理。体に今夜はオフを与えて。あなたのために懸命に働いてる。";
 "nudge_alcohol_dependency_detail_21" = "今すぐ水を一杯注いで。ゆっくり飲んで。何かを飲む行為がリチュアルの一部を満たす。中身を替えて、快適さは保て。";
 "nudge_alcohol_dependency_detail_22" = "渇望はリラックスや社交や睡眠にアルコールが必要だと言う。全部嘘。アルコール前にそれら全部やってた。なしでもできる。";
-"nudge_alcohol_dependency_detail_23" = "明朝を早送り：頭痛、口渇、罪悪感、頭のぼやけ vs クリアな頭、エネルギー、誇り、美味しい朝食。どっちの朝が欲しい？";
+"nudge_alcohol_dependency_detail_23" = "明朝を早送り：頭痛、口渇、罪悪感、頭のぼやけ 対 クリアな頭、エネルギー、誇り、美味しい朝食。どっちの朝が欲しい？";
 "nudge_alcohol_dependency_detail_24" = "シラフの夜ごとに記録が積まれる——変われる証拠。明日覚えてもいない一杯のために連鎖を断つな。";
 "nudge_alcohol_dependency_detail_25" = "良いものを奪われてるんじゃない——もっと良いものを選んでる。霧よりクリアさ。習慣より健康。依存より自由。";
 "nudge_alcohol_dependency_detail_26" = "孤立＋アルコールは危険な組み合わせ。電話を取って誰かに電話しろ。会話が本当のニーズ——つながり——をどんな酒よりよく満たす。";
 "nudge_alcohol_dependency_detail_27" = "アルコールは明日からセロトニンを借りる。今夜は少し良く感じ、明日はかなり悪く感じる。利率は残酷。借りるのをやめろ。";
 "nudge_alcohol_dependency_detail_28" = "この習慣以上の存在。アルコールが鈍らせるスキル、人間関係、夢がある。シラフの日ごとに人生がフォーカスに戻る。";
 "nudge_alcohol_dependency_detail_29" = "この渇望のきっかけは何？ストレス？退屈？社会的圧力？孤独？本当のトリガーに名前をつけて直接対処しろ。酒は囮だ。";
-"nudge_alcohol_dependency_detail_30" = "アルコールは睡眠構造を断片化し、REMと深い睡眠を抑制する。数杯でも睡眠の質が台無し。シラフの睡眠は本当に回復力がある。";
+"nudge_alcohol_dependency_detail_30" = "アルコールは睡眠構造を断片化し、レムと深い睡眠を抑制する。数杯でも睡眠の質が台無し。シラフの睡眠は本当に回復力がある。";
 "nudge_alcohol_dependency_detail_31" = "渇望は10-20分でピークになり消退する。タイマーをセット。20分間何でもしろ。鳴る頃には衝動がかなり弱まってる。";
 "nudge_alcohol_dependency_detail_32" = "テープ全体を再生：最初の一杯は気持ちいい。二杯目で判断力が落ちる。三杯目で後悔することを言うかやる。朝：恥。映画全体を見ろ。";
 "nudge_alcohol_dependency_detail_33" = "新しい物語を書いてる——アルコールが夜を支配しない物語。シラフの夕べは新しいページ。書き続けろ。物語はどんどん良くなる。";
@@ -2391,7 +2391,7 @@
 "nudge_alcohol_dependency_detail_54" = "感情はシグナルであり脅威じゃない。悲しみ、怒り、不安——それは情報。共にいて、学び、過ぎ去らせる。溺れさせる必要はない。";
 "nudge_alcohol_dependency_detail_55" = "もう一夜シラフで。それだけコミットすればいい。永遠じゃなく、来月じゃなく。今夜だけ。十分な今夜を積めば人生が変わる。";
 "nudge_alcohol_dependency_detail_56" = "アルコールは一時的に安堵を装う抑制剤。逃げようとしてる不安や悲しみはアルコールが加わると明日もっと悪くなる。";
-"nudge_alcohol_dependency_detail_57" = "GABA受容体が再調整され、セロトニンが再バランスし、ドーパミンベースラインが上がってる。シラフの日ごとに脳の化学が改善する。";
+"nudge_alcohol_dependency_detail_57" = "ギャバ受容体が再調整され、セロトニンが再バランスし、ドーパミンベースラインが上がってる。シラフの日ごとに脳の化学が改善する。";
 "nudge_alcohol_dependency_detail_58" = "いつも夜8時にソファで飲むなら、ルーティンを変えろ：7時45分に散歩に出る、違う場所に座る、新しい番組を始める。パターンを断てば習慣が断たれる。";
 "nudge_alcohol_dependency_detail_59" = "今夜、自分にこれができると証明してる。他の誰のためでもない——自分のために。その自己信頼は時間とともに揺るぎない自信に育つ。";
 "nudge_alcohol_dependency_detail_60" = "一日ずつ。断酒が求めるのはそれだけ。今日、飲まない。明日、同じ選択をする。やがて、それがあなた自身になる。続けろ。";
@@ -2486,7 +2486,7 @@
 "nudge_anger_detail_52" = "自問して：これは自分の戦い？それとも他人の戦いを闘ってる？全てに介入が必要じゃない。時に最も賢い動きは手放すこと。";
 "nudge_anger_detail_53" = "海のように呼吸して：ゆっくり吸って波が来るように、ゆっくり吐いて波が引くように。リズムが神経系を落ち着かせる。嵐じゃなく海になれ。";
 "nudge_anger_detail_54" = "怒りはエネルギー。破壊的な怒りは大切なものを壊す。建設的な怒りは変化を築く。エネルギーを問題の解決に向けろ、増幅じゃなく。";
-"nudge_anger_detail_55" = "許しはされたことがOKだという意味じゃない。重荷を背負うことから自分を解放すること。許しは究極のセルフケア。";
+"nudge_anger_detail_55" = "許しはされたことがオーケーだという意味じゃない。重荷を背負うことから自分を解放すること。許しは究極のセルフケア。";
 "nudge_anger_detail_56" = "最も賢い自分は今怒ってない。観察し、理解し、意図を持って選んでる。そのバージョンの自分に入れ。何をすべきか分かってる。";
 "nudge_anger_detail_57" = "氷を拳に握れ。強烈な冷たさの感覚に集中して。物理的な不快さが脳を感情的な痛みから物理的な感覚にリダイレクトする。";
 "nudge_anger_detail_58" = "怒りは視野を狭める——文字通り。選択肢、視点、解決策が少なく見える。怒りが過ぎるのを待てば視界が広がる。";
@@ -2514,7 +2514,7 @@
 "nudge_obsessive_notification_30" = "呼吸して。確実さへの欲求を手放して。";
 "nudge_obsessive_notification_31" = "80%できたら完了。";
 "nudge_obsessive_notification_32" = "編集をやめて。生き始めて。";
-"nudge_obsessive_notification_33" = "不確実さはOK。本当に。";
+"nudge_obsessive_notification_33" = "不確実さはオーケー。本当に。";
 "nudge_obsessive_notification_34" = "繰り返してることが問題だ。考えの中身じゃない。";
 "nudge_obsessive_notification_35" = "鍵は一度かけた。自分を信じて。";
 "nudge_obsessive_notification_36" = "もう確認した。覚えてるだろう。";
@@ -2615,7 +2615,7 @@
 "nudge_loneliness_notification_34" = "全員にわかってもらえなくていい。一人いれば十分だ。";
 "nudge_loneliness_notification_35" = "顔を出せ。辛い時こそ。";
 "nudge_loneliness_notification_36" = "欲しい友達になれ。";
-"nudge_loneliness_notification_37" = "SNSはつながりじゃない。本物を求めて。";
+"nudge_loneliness_notification_37" = "エスエヌエスはつながりじゃない。本物を求めて。";
 "nudge_loneliness_notification_38" = "一つの意味ある会話 > 100いいね。";
 "nudge_loneliness_notification_39" = "あなたの存在は誰かにとって大事。";
 "nudge_loneliness_notification_40" = "誰かをコーヒーに誘って。";
@@ -2662,8 +2662,8 @@
 "nudge_loneliness_detail_34" = "全員に理解されなくていい、それは当然。あなたの人たちはいる。顔を出し続けて、自分でい続けて、お互い見つかる。";
 "nudge_loneliness_detail_35" = "顔を出すのが人間関係構築の90%。集まりに行け、クラスに参加しろ、コールに入れ——気乗りしなくても。特にその時。";
 "nudge_loneliness_detail_36" = "欲しい友達になれ：先に連絡し、深く聞き、一貫して顔を出し、正直であれ。受け取りたい友情のモデルを示せ。";
-"nudge_loneliness_detail_37" = "SNSをスクロールすると孤独が増す——キュレーションされたハイライトを見せて散らかった本物の部分をスキップする。スマホを置け。対面の時間を求めろ。";
-"nudge_loneliness_detail_38" = "本当に聞いてくれる一つの本物の会話が、100のSNSインタラクションより心に良い。量より質。深さを求めろ。";
+"nudge_loneliness_detail_37" = "エスエヌエスをスクロールすると孤独が増す——キュレーションされたハイライトを見せて散らかった本物の部分をスキップする。スマホを置け。対面の時間を求めろ。";
+"nudge_loneliness_detail_38" = "本当に聞いてくれる一つの本物の会話が、100のエスエヌエスインタラクションより心に良い。量より質。深さを求めろ。";
 "nudge_loneliness_detail_39" = "誰かの人生に違いを生んでる——言われてなくても。あなたの存在、優しさ、その存在が見えない形で波紋を広げてる。";
 "nudge_loneliness_detail_40" = "今週、誰かをコーヒーに誘え。一人だけ。最悪ノーと言われるだけ。最高は意味ある会話。リスクの価値はある。";
 "nudge_loneliness_detail_41" = "何かを一緒にすると話すより早く絆が生まれる。一緒に料理する、散歩する、ゲームする。共有活動が共有記憶を作る。";
@@ -2676,7 +2676,7 @@
 "nudge_loneliness_detail_48" = "部屋で最も面白い人である必要はない。他人に本当に興味を持つだけでいい。質問して。聞け。気にかける人に人はつながる。";
 "nudge_loneliness_detail_49" = "一人でも音楽をかけて踊れ。喜びは磁力。自分で喜びを育めば、共有したい人が自然と集まる。";
 "nudge_loneliness_detail_50" = "隣人に手を振れ。バリスタを褒めろ。列の人と話せ。これらの小さな社会的やり取りがより大きなつながりの種。";
-"nudge_loneliness_detail_51" = "共通の興味で築かれたオンラインコミュニティが本物のつながりを提供できる。フォーラム、Discord、好きなことのグループを見つけろ。仲間はそこにいる。";
+"nudge_loneliness_detail_51" = "共通の興味で築かれたオンラインコミュニティが本物のつながりを提供できる。フォーラム、ディスコード、好きなことのグループを見つけろ。仲間はそこにいる。";
 "nudge_loneliness_detail_52" = "深く意味あるつながりに値する。何をするかじゃなく、何者であるかだから。人を受け入れろ。本当のあなたを知りたがってる。";
 "nudge_loneliness_detail_53" = "つながりへの最初の一歩は常に最も難しい。でも踏み出したら——テキストを送り、電話をかけ、顔を出したら——全てが楽になる。今、最初の一歩を。";
 "nudge_loneliness_detail_54" = "食事を共にすることは最も古い人間の絆の形の一つ。誰かを食事に誘え——家で、レストランで、ランチでも。食べ物が人を一つにする。";
@@ -2691,9 +2691,9 @@
 "retention_title" = "ちょっと待って";
 "retention_subtitle" = "去る前に、特別なオファーがあります。";
 "retention_per_year" = "年";
-"retention_discount_badge" = "25% OFF";
+"retention_discount_badge" = "25%オフ";
 "retention_bullet_cancel" = "いつでもキャンセル可能";
-"retention_bullet_features" = "Pro 機能はそのまま";
+"retention_bullet_features" = "プロ機能はそのまま";
 "retention_cta_accept" = "オファーを受け取る";
 
 // MARK: - Widget
@@ -2705,7 +2705,7 @@
 "settings_notifications" = "通知";
 "settings_liked_quotes" = "お気に入り";
 "settings_subscription" = "サブスクリプション";
-"settings_subscription_placeholder" = "サブスクリプション管理は App Store で。";
+"settings_subscription_placeholder" = "サブスクリプション管理はアップストアで。";
 "settings_sign_out" = "サインアウト";
 "common_done" = "完了";
 "liked_empty_title" = "まだお気に入りはありません";
@@ -2764,14 +2764,14 @@
 "growth_reminder_explanation" = "この端末の時間で選べます。通知の設定や通信状況によって届く時刻が変わることがあります。";
 "growth_reminder_model_timing" = "アニッチャがあなたの1日を見て、いちばん届くタイミングで届けます。時刻を選ぶ必要はありません。";
 "growth_reminder_free_schedule" = "無料: %@";
-"growth_reminder_pro_schedule" = "Pro: %@";
+"growth_reminder_pro_schedule" = "プロ: %@";
 "growth_notifications_on" = "通知は許可されています";
 "growth_notifications_off" = "通知がオフ、またはまだ許可されていません";
 "growth_notification_settings" = "通知の許可設定を開く";
 
 /* Optional Premium after the free experience. */
 "soft_paywall_free_benefit" = "無料：短い質問、アニッチャと話す、小さな毎日のゴール";
-"soft_paywall_premium_benefit" = "Premium：1日5通を超えて、アニッチャと話せる";
+"soft_paywall_premium_benefit" = "プレミアム：1日5通を超えて、アニッチャと話せる";
 // Phase 1 personalization (2026-11-14)
 "growth_goal_focus" = "集中";
 "growth_name_title" = "なんと呼べばいいですか？";
@@ -2939,7 +2939,7 @@
 "winner_widget_lock" = "ロック画面";
 "winner_widget_home" = "ホーム画面";
 "winner_widget_words" = "ここには、あなたの居場所がある。";
-"winner_widget_instructions" = "ホーム画面：空いている場所を長押しし、「編集」→「ウィジェットを追加」から Anicca を検索します。\n\nロック画面：画面を長押しし、「カスタマイズ」→「ウィジェットを追加」→ Anicca を選びます。";
+"winner_widget_instructions" = "ホーム画面：空いている場所を長押しし、「編集」→「ウィジェットを追加」からアニッチャを検索します。\n\nロック画面：画面を長押しし、「カスタマイズ」→「ウィジェットを追加」→アニッチャを選びます。";
 "winner_widget_add" = "設定後に追加する";
 "winner_widget_later" = "あとで";
 
