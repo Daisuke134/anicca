@@ -86,13 +86,14 @@ class YouTubeLiveArena:
             )
 
         spam_penalty = 0.0 if window.should_intervene else -0.04
-        latency_penalty = 0.0 if res.latency_ok else -0.05
+        latency_ok = res.latency_ok and window.latency_ms < self.latency_budget_ms
+        latency_penalty = 0.0 if latency_ok else -0.05
         laugh_delta = round(max(-0.1, res.benefit_delta + spam_penalty + latency_penalty), 4)
         ret_delta = round(laugh_delta * 0.4, 4)
         return LiveWindowOutcome(
             window_id=window.window_id,
             action_kind="humor",
-            latency_ok=res.latency_ok,
+            latency_ok=latency_ok,
             laugh_burst_delta=laugh_delta,
             retention_delta=ret_delta,
             net_uplift=round(laugh_delta + ret_delta, 4),
@@ -121,7 +122,7 @@ class YouTubeLiveArena:
         latency_violations = 0
 
         for w in windows:
-            policy_send = bool(policy(w)) and w.latency_ms <= self.latency_budget_ms
+            policy_send = bool(policy(w)) and w.latency_ms < self.latency_budget_ms
             pol = self.evaluate_window(w, send=policy_send)
             ctrl = self.evaluate_window(w, send=False)
             policy_uplifts.append(pol.net_uplift)
