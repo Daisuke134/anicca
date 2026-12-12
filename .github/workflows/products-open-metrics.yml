@@ -3,10 +3,9 @@ name: open-metrics
 # Rebuilds aniccaai.com/open metrics.json from anicca-ops team files (read via deploy key secret
 # ANICCA_OPS_DEPLOY_KEY) + read-only RevenueCat / Postiz / Stripe.
 # Secrets are used only on schedule / workflow_dispatch (never pull_request).
-# CUTOVER: schedule is DISARMED until anicca-products workflows are disabled (item 5);
-# remove the comment markers on the schedule lines at cutover.
+# CUTOVER DONE 2026-12-13 (R-03, anicca-ops#1866): anicca-products workflows disabled, schedule armed.
 on:
-  # schedule: [{cron: "10 */3 * * *"}]  # ARM AT CUTOVER
+  schedule: [{cron: "10 */3 * * *"}]
   workflow_dispatch: {}
 permissions: {contents: write, actions: write, pull-requests: write}
 concurrency: {group: open-metrics, cancel-in-progress: false}
