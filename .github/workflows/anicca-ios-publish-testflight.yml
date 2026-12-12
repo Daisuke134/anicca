@@ -1,0 +1,130 @@
+name: Anicca iOS Build & Publish to TestFlight (Zero Human)
+
+on:
+  workflow_dispatch:
+    inputs:
+      marketing_version:
+        description: "MARKETING_VERSION to build and upload to TestFlight (e.g. 1.12.4)"
+        required: true
+        default: "1.12.4"
+
+permissions:
+  contents: read
+
+jobs:
+  publish_testflight:
+    runs-on: macos-15
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: apps/mobile/anicca-ios
+    env:
+      MARKETING_VERSION: ${{ inputs.marketing_version }}
+      ASC_KEY_ID: ${{ secrets.CHERIE_ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.CHERIE_ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$XCODE_APP" ]; then XCODE_APP=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1); fi
+          echo "Selecting $XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+
+      - name: Inject production SDK configuration
+        env:
+          ANICCA_PRODUCTION_XCCONFIG_B64: ${{ secrets.ANICCA_E2E_XCCONFIG_B64 }}
+        run: |
+          bash ci_scripts/ci_post_clone.sh
+
+      - name: Install App Store Connect API key
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          KEY=~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          printf '%s\n' "${{ secrets.CHERIE_ASC_PRIVATE_KEY }}" > "$KEY"
+          chmod 600 "$KEY"
+          openssl pkey -in "$KEY" -noout && echo "ASC key parses OK"
+
+      - name: Resolve Swift Package dependencies
+        run: |
+          xcodebuild -resolvePackageDependencies \
+            -project aniccaios.xcodeproj \
+            -scheme aniccaios \
+            -clonedSourcePackagesDirPath .spm-cache
+
+      - name: Archive Release IPA
+        run: |
+          set -o pipefail
+          BUILD_NUMBER=$(TZ=Asia/Tokyo date +%Y%m%d%H%M)
+          echo "BUILD_NUMBER=${BUILD_NUMBER}" >> "$GITHUB_ENV"
+          echo "Archiving Anicca ${MARKETING_VERSION} (build ${BUILD_NUMBER})"
+          KEY_PATH=~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          xcodebuild archive \
+            -project aniccaios.xcodeproj \
+            -scheme aniccaios \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -clonedSourcePackagesDirPath .spm-cache \
+            -archivePath "$PWD/build/aniccaios.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM=S5U8UH3JLJ \
+            MARKETING_VERSION="${MARKETING_VERSION}" \
+            CURRENT_PROJECT_VERSION="${BUILD_NUMBER}" \
+            2>&1 | tee archive.log | tail -60
+
+      - name: Export IPA for App Store Connect
+        run: |
+          set -o pipefail
+          cat << 'PLIST' > "$PWD/build/ExportOptions.CI.plist"
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>teamID</key>
+            <string>S5U8UH3JLJ</string>
+            <key>signingStyle</key>
+            <string>automatic</string>
+            <key>uploadSymbols</key>
+            <true/>
+          </dict>
+          </plist>
+          PLIST
+          KEY_PATH=~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          xcodebuild -exportArchive \
+            -archivePath "$PWD/build/aniccaios.xcarchive" \
+            -exportOptionsPlist "$PWD/build/ExportOptions.CI.plist" \
+            -exportPath "$PWD/build/ipa" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            2>&1 | tee export.log | tail -60
+          ls -la build/ipa
+
+      - name: Upload to TestFlight
+        run: |
+          set -euo pipefail
+          IPA=$(ls build/ipa/*.ipa | head -1)
+          echo "Uploading $IPA to TestFlight..."
+          xcrun altool --upload-app -f "$IPA" -t ios \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" || \
+          xcrun altool --upload-app -f "$IPA" -t ios \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" --verbose
+
+      - name: Upload IPA and logs artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anicca-${{ inputs.marketing_version }}-${{ env.BUILD_NUMBER || github.run_id }}
+          path: |
+            apps/mobile/anicca-ios/build/ipa/*.ipa
+            apps/mobile/anicca-ios/archive.log
+            apps/mobile/anicca-ios/export.log
+          if-no-files-found: warn
