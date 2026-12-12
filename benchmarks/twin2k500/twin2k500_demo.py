@@ -97,6 +97,16 @@ def question_text(col, entry):
         for i, rid in enumerate(rids):
             if str(rid) == suffix and i < len(rows):
                 label = rows[i]; break
+        if label is None and rows:
+            csv_cols = entry.get("csv_columns") or []
+            if col in csv_cols:
+                idx = csv_cols.index(col)
+                if idx < len(rows):
+                    label = rows[idx]
+            if label is None and suffix.isdigit():
+                idx = int(suffix) - 1
+                if 0 <= idx < len(rows):
+                    label = rows[idx]
         if label:
             t = f"{t} - {label}" if t else label
     return " ".join(t.split())
