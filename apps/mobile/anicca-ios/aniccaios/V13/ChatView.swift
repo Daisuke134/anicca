@@ -127,7 +127,7 @@ struct ChatView: View {
         }
         // キーボードが開いたまま面談に入ると、閉じた後もキーボードが残りタブバーを覆う不具合の修正 (12/8)
         .onChange(of: showInterview) { shown in if shown { focused = false } }
-        .onDisappear { focused = false }   // 別タブに移るときもキーボードを閉じる
+        .onDisappear { focused = false; V13Analytics.chatClosed() }   // 別タブに移るときもキーボードを閉じる
         .task {
             guard let b = ManagerConfig.baseURL else { return }
             await ChatClient.warmUp(baseURL: b)
@@ -136,6 +136,7 @@ struct ChatView: View {
         }
         .onAppear {
             FeedbackInvite.recordActiveDay()
+            V13Analytics.chatOpened()
             showFeedbackInvite = FeedbackInvite.shouldShowCard()
             // 開くたびに7日分を張り直す(窓が尽きないように)。未許可ならシステムが捨てるので無害。
             ReminderPlanner.scheduleNextDays(name: state.name, goal: state.goal)
@@ -380,6 +381,7 @@ struct ChatView: View {
                 if let reply {
                     // 判断と「表示した」を表示より先に記録する (Spec 1 v2: 判断は結果より前)。本文は送らない。
                     let sid = "chat-\(UUID().uuidString)"; stimulusId = sid
+                    V13Analytics.chatReplyDelivered(deliveryId: sid)
                     DecisionRecorder.shared.chatReplyShown(caseId: sid,
                                                            priorTurns: messages.filter(\.fromUser).count,
                                                            answers: state.answers)

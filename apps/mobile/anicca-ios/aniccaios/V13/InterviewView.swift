@@ -68,6 +68,7 @@ struct InterviewView: View {
         .background(Theme.bg.ignoresSafeArea())
         .onAppear {
             questions = InterviewBank.nextSession(answers: state.answers)
+            V13Analytics.interviewOpened()
             // 前回の保存失敗分があれば先に再送する (保存のエラー処理、本人指示 12/9 23:27)
             if UserDefaults.standard.bool(forKey: Self.pendingSyncKey) {
                 Task {
@@ -76,6 +77,7 @@ struct InterviewView: View {
                 }
             }
         }
+        .onDisappear { V13Analytics.interviewClosed() }
     }
 
     // 勝者の型 (#1615): マスコットが全ステップのトーンを運ぶ。
