@@ -3,7 +3,7 @@ import JsonLd from '@/components/JsonLd';
 import DepartureCalculator from '@/components/tools/DepartureCalculator';
 
 const CANONICAL = 'https://aniccaai.com/lm/ja/departure-calculator';
-const TITLE = '出発時刻計算機｜何時に家を出ればいい？移動時間と余裕から逆算（無料）｜Life Manager';
+const TITLE = '出発時刻計算機（無料）｜何時に家を出る？予定から逆算｜Life Manager';
 const DESCRIPTION =
   '予定の開始時刻から移動時間と余裕を引いて、出発時刻を逆算。日付またぎにも対応。.icsでカレンダーに追加できます。登録不要・入力は送信されません。';
 

@@ -2,6 +2,12 @@
 [functions.writer-content]
   included_files = ["private/writer-articles/**"]
 
+[[redirects]]
+  from = "/blog/elevenlabs-subtitle-translator-for-creators-experiment-93c7dae9cd00"
+  to = "/blog/elevenlabs-subtitle-translator-for-creators"
+  status = 301
+  force = true
+
 # The GitHub deploy workflow runs from apps/landing, so keep the Web-first
 # redirect in this deploy-root config as well as the repository-root config.
 # Markdown content negotiation for the homepage: forced rewrites route "/",
