@@ -3,7 +3,7 @@ import Mixpanel
 
 /// v13 フローの計測配線 (本人指示 12/10 13:06: v13 も既存と同じイベント分類で計測する)。
 /// 既存の AnalyticsEvent 分類をそのまま使い、property の flow="v13" で旧フローと区別する。
-/// 回答内容・チャット本文は一切送らない (オンボーディング回答は端末に留める既存方針と同じ)。
+/// 回答内容・チャット本文・自由記述フィードバック本文は一切送らない (プライバシー保護方針と同じ)。
 @MainActor
 enum V13Analytics {
     static let flow = "v13"
@@ -71,5 +71,22 @@ enum V13Analytics {
 
     static func menuOpened() {
         AnalyticsManager.shared.track(.settingsOpened, properties: ["flow": flow])
+    }
+
+    /// 1タップ・アプリ内フィードバック送信 (自由記述テキストは送らず、構造化タグと有無のみ計測)。
+    static func feedbackSubmitted(sentiment: String, topic: String, hasNote: Bool, surface: String) {
+        let p: [String: MixpanelType] = [
+            "flow": flow,
+            "sentiment": sentiment,
+            "topic": topic,
+            "has_note": hasNote,
+            "surface": surface,
+        ]
+        AnalyticsManager.shared.track(.feedbackFormSubmitted, properties: p)
+    }
+
+    static func feedbackSkipped(surface: String) {
+        let p: [String: MixpanelType] = ["flow": flow, "surface": surface]
+        AnalyticsManager.shared.track(.feedbackFormSkipped, properties: p)
     }
 }

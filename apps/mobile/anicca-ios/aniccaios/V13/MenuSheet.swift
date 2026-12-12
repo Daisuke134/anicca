@@ -7,6 +7,7 @@ struct V13MenuSheet: View {
     @Environment(\.dismiss) private var dismiss
     let onOpenPro: () -> Void
     @State private var goalDraft = ""
+    @State private var showFeedbackSheet = false
 
     private var version: String {
         let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "-"
@@ -46,12 +47,12 @@ struct V13MenuSheet: View {
                     .accessibilityIdentifier("v13-menu-pro")
                 }
                 Section {
-                    if let mail = FeedbackInvite.mailURL {
-                        Link(destination: mail) {
-                            Label(L10n.t("つくっている人に感想を送る", "Send feedback to the makers"), systemImage: "envelope")
-                        }
-                        .accessibilityIdentifier("v13-menu-feedback")
+                    Button {
+                        showFeedbackSheet = true
+                    } label: {
+                        Label(L10n.t("つくっている人に感想を送る", "Send feedback to the makers"), systemImage: "bubble.left.and.text.bubble.right")
                     }
+                    .accessibilityIdentifier("v13-menu-feedback")
                 }
                 Section(L10n.t("データ", "Data")) {
                     ResearchConsentToggle()
@@ -77,6 +78,9 @@ struct V13MenuSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L10n.t("閉じる", "Done")) { saveGoal(); dismiss() } } }
             .onAppear { goalDraft = state.goal; V13Analytics.menuOpened() }
+            .sheet(isPresented: $showFeedbackSheet) {
+                V13FeedbackSheet(surface: "menu")
+            }
         }
         .accessibilityIdentifier("v13-menu")
     }
