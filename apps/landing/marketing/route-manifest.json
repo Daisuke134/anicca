@@ -26,13 +26,13 @@
       "source": "pages/products-en.html",
       "public_route": "/dais",
       "export_path": "dais.html",
-      "sha256": "78100f60a1a3a2a132a468db11e7055c0172ab519d0de2464a19c991493cd6b0"
+      "sha256": "5d9bbe6983c0cce6fd4f97d4426eab4437d74f925ec18dbcaa3eca4486b2d251"
     },
     {
       "source": "pages/products.html",
       "public_route": "/dais/ja",
       "export_path": "dais/ja.html",
-      "sha256": "0a7e7e142329c6dac4e33df12964587937c916cb6a9244756b27282761b18880"
+      "sha256": "9ce32b70be7b3c28d155bee70f84e539b076ef27ffc99d3095954144f3357833"
     },
     {
       "source": "pages/life-manager-en.html",
@@ -44,12 +44,12 @@
       "source": "pages/life-manager.html",
       "public_route": "/lm/ja",
       "export_path": "lm/ja.html",
-      "sha256": "7596a96f433b6826dc0371717217fcd31f080f90abeb27e21975a1e5f57ef690"
+      "sha256": "a5359467af77f8cf66ae18cd5ab062fc8703ac7feb3aef7661215f141473d4b0"
     },
     {
       "source": "assets/styles.css",
       "export_path": "assets/manager-site/styles.css",
-      "sha256": "e7fe8d0755f34bdbae18546dfa92787a52a4656c89d1ca6a6a46cbf1cb0d7eb0"
+      "sha256": "5f1fd6a12b7d700fbd3bdc1349a63749e435c8654a987ce90f9fba8e2f1547a0"
     },
     {
       "source": "assets/writer-cta-url.js",
@@ -95,13 +95,13 @@
       "source": "pages/about.html",
       "public_route": "/about",
       "export_path": "about.html",
-      "sha256": "04d4af1068c7c2aa7049810930d7358b75004e2a94822e7b52c669a452919b86"
+      "sha256": "13340b15409421eb33357daf1867336a6c51ce6d80a1fba8c2d4dc05201be95a"
     },
     {
       "source": "pages/about-ja.html",
       "public_route": "/about/ja",
       "export_path": "about/ja.html",
-      "sha256": "f6144d75d3c1948aeb2c9fbe03c732945eb6b42e7b67be10fe0be207a33e1e6b"
+      "sha256": "04ca62b6d67dadf83600051d9673812b1f12be7ade9edcc88aa9054f8bafc0dd"
     },
     {
       "source": "assets/public-resume.pdf",
