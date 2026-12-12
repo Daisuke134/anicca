@@ -8,13 +8,13 @@
       "source": "pages/en.html",
       "public_route": "/",
       "export_path": "index.html",
-      "sha256": "1755b950bcc4eb2614fd6b6efb20232cc394dceea1f610aef723912d35b1b913"
+      "sha256": "cf484fb2000c915b63743bfff5418a64c0e97118d6e8764a3fc13508b8312973"
     },
     {
       "source": "pages/en.html",
       "public_route": "/en",
       "export_path": "en.html",
-      "sha256": "1755b950bcc4eb2614fd6b6efb20232cc394dceea1f610aef723912d35b1b913"
+      "sha256": "cf484fb2000c915b63743bfff5418a64c0e97118d6e8764a3fc13508b8312973"
     },
     {
       "source": "pages/ja.html",
