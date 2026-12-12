@@ -4,18 +4,15 @@
 name: Netlify Deploy (Landing)
 
 on:
-  # CUTOVER: push + schedule DISARMED until anicca-products workflows are disabled
-  # (anicca-ops #1365 item 5). Uncomment the block below at cutover.
-  # push:
-  #   branches:
-  #     - dev
-  #     - main
-  #   paths:
-  #     - 'products/anicca-products/apps/landing/**'
-  #     # Open snapshots are public dashboard data, so JSON-only pushes deploy too.
-  #     - 'products/anicca-products/packages/ai-monk-index/**'
-  #     - 'products/anicca-products/netlify.toml'
-  #     - '.github/workflows/products-netlify-deploy.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/landing/marketing/**'
+      - 'products/anicca-products/apps/landing/**'
+      - 'products/anicca-products/packages/ai-monk-index/**'
+      - 'products/anicca-products/netlify.toml'
+      - '.github/workflows/products-netlify-deploy.yml'
   workflow_dispatch:
   # schedule:
   #   # Snapshot pushes cluster near :12-:20 and :48-:50 UTC; collect between those observed bursts.
@@ -61,12 +58,10 @@ jobs:
       - name: Stage canonical app registry and icons before build
         working-directory: products/anicca-products/apps/landing
         env:
-          MANAGER_MARKETING_REVISION: 02325f75ad3abb1d4b7c7162cb68fac1fb8e45fa
+          MANAGER_MARKETING_REVISION: ${{ github.sha }}
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --location "https://raw.githubusercontent.com/Daisuke134/life-manager/$MANAGER_MARKETING_REVISION/apps/landing/marketing/scripts/publish-overlay.mjs" -o /tmp/manager-publish-overlay.mjs
-          echo "ea2a20b9326138052409b18ef303d90f33575537f86807b8553f9c365e794a42  /tmp/manager-publish-overlay.mjs" | sha256sum --check
-          node /tmp/manager-publish-overlay.mjs --stage
+          node "$GITHUB_WORKSPACE/apps/landing/marketing/scripts/publish-overlay.mjs" --stage
 
       - name: Stage reviewed canonical Manager articles before build
         working-directory: products/anicca-products/apps/landing
@@ -103,15 +98,13 @@ jobs:
           NEXT_PUBLIC_WORLDCOIN_ENV: ${{ secrets.NEXT_PUBLIC_WORLDCOIN_ENV }}
 
       # Approved marketing source lives only in the canonical Life Manager repository.
-      - name: Apply canonical marketing overlay (immutable revision)
+      - name: Apply canonical marketing overlay (current main SHA)
         working-directory: products/anicca-products/apps/landing
         env:
-          MANAGER_MARKETING_REVISION: 02325f75ad3abb1d4b7c7162cb68fac1fb8e45fa
+          MANAGER_MARKETING_REVISION: ${{ github.sha }}
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --location "https://raw.githubusercontent.com/Daisuke134/life-manager/$MANAGER_MARKETING_REVISION/apps/landing/marketing/scripts/publish-overlay.mjs" -o /tmp/manager-publish-overlay.mjs
-          echo "ea2a20b9326138052409b18ef303d90f33575537f86807b8553f9c365e794a42  /tmp/manager-publish-overlay.mjs" | sha256sum --check
-          node /tmp/manager-publish-overlay.mjs
+          node "$GITHUB_WORKSPACE/apps/landing/marketing/scripts/publish-overlay.mjs"
 
       - name: Apply canonical products catalog routes only
         working-directory: products/anicca-products/apps/landing
