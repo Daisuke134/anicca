@@ -316,7 +316,7 @@ struct ChatView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(quickReplies, id: \.self) { q in
-                            Button { draft = q; send() } label: {
+                            Button { guard pending == 0 else { return }; draft = q; send() } label: {   // 返答待ち中の連打で同じ文が何通も飛ぶのを防ぐ
                                 Text(q).font(.footnote.weight(.semibold)).foregroundStyle(Theme.blue)
                                     .padding(.horizontal, 12).padding(.vertical, 7)
                                     .background(Theme.blueSoft)
@@ -324,6 +324,9 @@ struct ChatView: View {
                                     .overlay(Capsule().stroke(Theme.blueEdge, lineWidth: 2))
                             }
                             .buttonStyle(PillButtonStyle())
+                            .disabled(pending > 0)
+                            .opacity(pending > 0 ? 0.5 : 1)
+                            .accessibilityIdentifier("v13-quick-reply")
                         }
                     }
                     .padding(.horizontal, 14)
