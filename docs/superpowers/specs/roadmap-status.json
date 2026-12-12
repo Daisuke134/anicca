@@ -2,7 +2,7 @@
   "schema_version": 1,
   "spec": "docs/superpowers/specs/2026-12-10-anicca-7pillar-architecture-and-roadmap.md",
   "spec_section": "13.2",
-  "updated_at": "2026-12-11T14:21:00Z",
+  "updated_at": "2026-12-12T02:53:00Z",
   "how_to_use": "One item per PR. Pick the lowest-priority-number item with passes=false whose needs list is empty, make it pass with a real artifact, then flip passes and add evidence in the same PR. Change only passes, evidence, gap and needs; never edit the spec text to record status. passes=true needs a merged PR or a run id in evidence.",
   "items": [
     {
@@ -234,9 +234,10 @@
       "wave": 4,
       "passes": false,
       "evidence": [
-        "anicca#9803 added OpenAI-compatible /v1/models and /v1/chat/completions to the Manager API, tested with the openai SDK"
+        "anicca#9803 added OpenAI-compatible /v1/models and /v1/chat/completions to the Manager API, tested with the openai SDK",
+        "anicca#R18PR meters every successful chat completion per hashed API key (Stripe meter-event shape) and adds GET /v1/usage; tests pass"
       ],
-      "gap": "Not hosted behind Vercel AI Gateway (deploy plus an account decision), and no revenue funnel exists.",
+      "gap": "Metering exists, but hosting behind Vercel AI Gateway, a billing meter and pricing need an account and money decision, and no paying API customer exists yet.",
       "needs": []
     },
     {

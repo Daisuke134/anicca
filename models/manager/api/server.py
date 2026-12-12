@@ -60,11 +60,13 @@ import random
 import threading
 import time
 import uuid
+from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from models.manager.api import usage_meter
 from models.manager.eval.selector import select_intervention
 from models.manager.product.decision_records import ingest as ingest_decision_record
 
@@ -366,8 +368,17 @@ def _render_chat_prompt(messages: list[ChatMessage]) -> str:
     return "\n".join(lines)
 
 
+@app.get("/v1/usage")
+def usage(authorization: str | None = Header(default=None)):
+    log = os.environ.get("MANAGER_USAGE_LOG")
+    if not log:
+        return _openai_error(404, "usage metering is off on this server", "NotFoundError")
+    return usage_meter.summarize(Path(log), customer=usage_meter.customer_id(authorization))
+
+
 @app.post("/v1/chat/completions")
-def chat_completions(inp: ChatCompletionIn):
+def chat_completions(inp: ChatCompletionIn, authorization: str | None = Header(default=None)):
+    started = time.monotonic()
     if inp.model not in OPENAI_MODELS:
         return _openai_error(
             404,
@@ -420,8 +431,20 @@ def chat_completions(inp: ChatCompletionIn):
         )
         finish_reason = "length" if completion_tokens >= max_new else "stop"
 
+    completion_id = f"chatcmpl-{uuid.uuid4().hex}"
+    log = os.environ.get("MANAGER_USAGE_LOG")
+    if log:
+        usage_meter.record(
+            Path(log),
+            customer=usage_meter.customer_id(authorization),
+            model=inp.model,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            request_id=completion_id,
+            latency_ms=int((time.monotonic() - started) * 1000),
+        )
     return {
-        "id": f"chatcmpl-{uuid.uuid4().hex}",
+        "id": completion_id,
         "object": "chat.completion",
         "created": int(time.time()),
         "model": inp.model,
