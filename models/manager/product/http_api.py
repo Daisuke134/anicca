@@ -296,10 +296,16 @@ def create_app(path, pseudonym_key, service_token, generator=None, sender_token=
 
 def _twin_from_env():
     import os
-    if os.environ.get('MANAGER_TWIN_ENABLED') != '1':
+    mode = os.environ.get('MANAGER_TWIN_ENABLED', '1')
+    if mode == '0':
         return None
-    from .twin_memory import TwinMemory
-    return TwinMemory.from_env()
+    from .twin_memory import LocalTwinMemory, TwinMemory
+    if mode == '1':
+        try:
+            return TwinMemory.from_env()
+        except Exception:
+            pass
+    return LocalTwinMemory.from_env()
 
 
 def app_from_env():

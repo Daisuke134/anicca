@@ -152,3 +152,113 @@ class TwinMemory:
 
     def delete(self, subject):
         self.m.delete_all(user_id=subject)
+
+
+class LocalTwinMemory:
+    """Zero-dependency SQLite-backed twin memory used when mem0/qdrant is unavailable."""
+
+    _shared = {}
+
+    def __init__(self, db_path: str):
+        import sqlite3
+        import threading
+        self.db_path = db_path
+        os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
+        self._lock = threading.Lock()
+        self._conn = sqlite3.connect(db_path, check_same_thread=False)
+        with self._lock:
+            self._conn.execute(
+                "CREATE TABLE IF NOT EXISTS twin_items ("
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                "subject TEXT NOT NULL, "
+                "kind TEXT NOT NULL, "
+                "memory TEXT NOT NULL, "
+                "created_at REAL NOT NULL)"
+            )
+            self._conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_twin_subject_kind "
+                "ON twin_items(subject, kind)"
+            )
+            self._conn.commit()
+
+    @classmethod
+    def from_env(cls, base_dir=None):
+        d = base_dir or os.environ.get('MANAGER_TWIN_DIR', '/tmp/manager-twin')
+        os.makedirs(d, exist_ok=True)
+        db_path = os.path.join(d, 'twin.sqlite')
+        if db_path not in cls._shared:
+            cls._shared[db_path] = cls(db_path)
+        return cls._shared[db_path]
+
+    def create(self, subject, answers):
+        """Idempotent: replaces this subject's profile memory, so exactly one profile exists."""
+        import time
+        profile = build_profile(answers)
+        text = profile_text(profile)
+        with self._lock:
+            self._conn.execute(
+                "DELETE FROM twin_items WHERE subject = ? AND kind = ?",
+                (subject, PROFILE_KIND),
+            )
+            self._conn.execute(
+                "INSERT INTO twin_items(subject, kind, memory, created_at) VALUES (?, ?, ?, ?)",
+                (subject, PROFILE_KIND, text, time.time()),
+            )
+            self._conn.commit()
+        return profile
+
+    def profile(self, subject):
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT memory FROM twin_items WHERE subject = ? AND kind = ? ORDER BY id DESC LIMIT 1",
+                (subject, PROFILE_KIND),
+            ).fetchone()
+        if not row:
+            return None
+        return json.loads(row[0].split('Twin profile: ', 1)[1])
+
+    def recall(self, subject, query, limit=5):
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT memory FROM twin_items WHERE subject = ? AND kind != ? ORDER BY id DESC LIMIT 200",
+                (subject, PROFILE_KIND),
+            ).fetchall()
+        memories = [r[0] for r in rows]
+        if not query or not memories:
+            return memories[:limit]
+        q_tokens = [t for t in str(query).lower().split() if t]
+        scored = []
+        for idx, mem in enumerate(memories):
+            ml = mem.lower()
+            hits = sum(1 for t in q_tokens if t in ml)
+            scored.append((hits, -idx, mem))
+        scored.sort(reverse=True)
+        return [m for _, _, m in scored[:limit]]
+
+    def remember(self, subject, user_message, reply=None):
+        """Called only when the user consented to learning."""
+        import time
+        text = str(user_message)[:500]
+        with self._lock:
+            self._conn.execute(
+                "INSERT INTO twin_items(subject, kind, memory, created_at) VALUES (?, ?, ?, ?)",
+                (subject, 'user_said', text, time.time()),
+            )
+            self._conn.commit()
+
+    def stats(self, subject):
+        with self._lock:
+            total = self._conn.execute(
+                "SELECT COUNT(*) FROM twin_items WHERE subject = ?",
+                (subject,),
+            ).fetchone()[0]
+            profiles = self._conn.execute(
+                "SELECT COUNT(*) FROM twin_items WHERE subject = ? AND kind = ?",
+                (subject, PROFILE_KIND),
+            ).fetchone()[0]
+        return {'memories': int(total), 'profiles': int(profiles)}
+
+    def delete(self, subject):
+        with self._lock:
+            self._conn.execute("DELETE FROM twin_items WHERE subject = ?", (subject,))
+            self._conn.commit()
