@@ -134,9 +134,10 @@
       "wave": 3,
       "passes": false,
       "evidence": [
-        "anicca#9786 sends consented v2 records from V13"
+        "anicca#9786 sends consented v2 records from V13",
+        "anicca#9827: models/manager/product/consented_record_count.py counts real (is_synthetic=False), research-consented v2 decisions per surface via the ManagerBench exporter; exporter now drops every case of a person who revoked consent and treats a missing is_synthetic as synthetic; 5 tests (2 red before the exporter fix)"
       ],
-      "gap": "Real production cases = 0; needs 1.12.4+ in users' hands.",
+      "gap": "Counter is ready; real production cases = 0 until 1.12.4+ is in users' hands. Run python3 -m models.manager.product.consented_record_count on the server journal to read the count.",
       "needs": [
         "app-release"
       ]

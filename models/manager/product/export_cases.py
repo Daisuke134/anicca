@@ -132,6 +132,13 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
             elif 'treatment_assigned' in row:
                 decisions[key] = row
 
+    # Consent withdrawal applies to the person, not just the case it was sent
+    # with (R-10: opt-out excluded from every count).
+    revoked_people = {
+        person for (person, _case), evs in events_by_key.items()
+        if any(e.get('event') == 'consent_revoked' for e in evs)
+    }
+
     cases = []
     ordered_keys = sorted(
         decisions.keys(),
@@ -142,7 +149,7 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
         events = events_by_key.get(key, [])
 
         has_consent = bool(decision.get('consent', {}).get('research_data', False))
-        revoked = any(e['event'] == 'consent_revoked' for e in events)
+        revoked = key[0] in revoked_people
         if not has_consent or revoked:
             counts['excluded_no_consent'] += 1
             continue
@@ -151,7 +158,8 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
             counts['excluded_unavailable'] += 1
             continue
 
-        is_synthetic = bool(decision.get('is_synthetic', False))
+        # Fail closed: a decision that does not say is_synthetic=False is not real.
+        is_synthetic = decision.get('is_synthetic') is not False
         if is_synthetic and not include_synthetic:
             counts['excluded_synthetic'] += 1
             continue
