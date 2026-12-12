@@ -341,6 +341,26 @@ Pay per call with x402: no account or API key. An unpaid GET returns HTTP 402 wi
 - [AIは人間の生活を改善できるか：行動科学を製品と事業に変える](https://aniccaai.com/blog/manager-product-commercialization-masterclass-ja)
 - [What can our AI Monk Database not prove yet? The limits we publish on every profile](https://aniccaai.com/blog/ai-monk-avatar-what-the-database-cannot-prove-yet)
 - [Placement Beats Volume: How a Behavior-Change App Tips a Society](https://aniccaai.com/blog/society-simulation-macro-intervention-run1)
+## Blog index, categories and comedy
+
+- [Short-Video Hooks, Scripts & AI Agent Research: Free Guides (2026) | Anicca](https://aniccaai.com/blog)
+- [Capafy Agents | Anicca Articles](https://aniccaai.com/blog/c/ai-creator-tools)
+- [AI Monk Avatars | Anicca Articles](https://aniccaai.com/blog/c/ai-monk-avatars)
+- [Labs · Voice & Audio | Anicca Articles](https://aniccaai.com/blog/c/ai-voice-tools)
+- [Anicca iOS | Anicca Articles](https://aniccaai.com/blog/c/anicca)
+- [Daily Dhamma | Anicca Articles](https://aniccaai.com/blog/c/daily-dhamma)
+- [The Anicca Reset (eBook) | Anicca Articles](https://aniccaai.com/blog/c/ebook)
+- [eBook Publishing | Anicca Articles](https://aniccaai.com/blog/c/ebook-publishing)
+- [Honne | Anicca Articles](https://aniccaai.com/blog/c/honne)
+- [LINE Stickers | Anicca Articles](https://aniccaai.com/blog/c/line-stickers)
+- [Build Notes | Anicca Articles](https://aniccaai.com/blog/c/notes)
+- [Research | Anicca Articles](https://aniccaai.com/blog/c/research)
+- [Sleep Reset | Anicca Articles](https://aniccaai.com/blog/c/sleep-reset)
+- [STUDIO CHERIE | Anicca Articles](https://aniccaai.com/blog/c/studio-cherie)
+- [Thankful | Anicca Articles](https://aniccaai.com/blog/c/thankful)
+- [Anicca Comedy: building an AI comedian | Anicca](https://aniccaai.com/comedy)
+- [Anicca Comedy: AIコメディアン | Anicca](https://aniccaai.com/comedy/ja)
+
 ## Optional
 - [Sitemap](https://aniccaai.com/sitemap.xml)
 
