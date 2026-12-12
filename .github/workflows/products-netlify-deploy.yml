@@ -109,7 +109,7 @@ jobs:
       - name: Apply canonical products catalog routes only
         working-directory: products/anicca-products/apps/landing
         env:
-          MANAGER_PRODUCTS_REVISION: b9162393963b6ef1ed37652895dba97976652835
+          MANAGER_PRODUCTS_REVISION: ${{ github.sha }}
         run: node scripts/apply-products-overlay.mjs
 
       - uses: actions/setup-node@v4

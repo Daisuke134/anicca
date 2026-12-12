@@ -20,7 +20,7 @@
  --bg:#fafaf8; --card:#fff; --ink:#1c1917; --ink2:#44403c; --mut:#78716c; --faint:#a8a29e;
  --line:#e3ded4; --line2:#edeae3;
  --accent:#c93a1e; --accent-deep:#a52e15; --accent-soft:#f7e8e2;
- --pos:#1e7b45; --pos-bg:#e9f4ec; --neg:#b3261e; --neg-bg:#faecea; --warn:#9a6206; --warn-bg:#f7efdb;
+ --pos:#111112; --pos-bg:#e9f4ec; --neg:#b3261e; --neg-bg:#faecea; --warn:#9a6206; --warn-bg:#f7efdb;
  --serif:"Newsreader","Hiragino Mincho ProN","Hiragino Mincho Pro","YuMincho","Yu Mincho","Noto Serif JP",Georgia,serif;
  --sans:"Instrument Sans","Hiragino Kaku Gothic ProN","Hiragino Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
  --shadow:none; --shadow-lg:none;
@@ -261,7 +261,7 @@ a.idx .go{color:var(--accent-deep);font-size:12.5px;font-weight:600;margin-top:3
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const U=v=>v==null?'<span class="m">no data</span>':(v<0?'−':'')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:Math.abs(v)>0&&Math.abs(v)<0.01?3:2});
 const Y=v=>v==null?'':' <span class="m">(¥'+(v<0?'−':'')+Math.abs(v).toLocaleString('en-US')+')</span>';
-const COL=['#c93a1e','#2f5d8a','#1e7b45','#c08a00','#b3261e','#57534a'];
+const COL=['#c93a1e','#2f5d8a','#111112','#c08a00','#b3261e','#57534a'];
 const REFRESH_MS=15*60*1000;
 const loopStatusClass=status=>{
  const value=String(status??'').trim();
@@ -454,7 +454,7 @@ const loadData=()=>fetch('data.json?v='+Date.now()).then(r=>r.json()).then(d=>{
  mc('slot-mrr','MRR',U(K.mrr&&K.mrr.usd),'',`App Store $${S.mrr_split.revenuecat} + Capafy $${S.mrr_split.capafy} + Stripe $${S.mrr_split.stripe}`);
  mc('slot-rev','Revenue, '+mon+' to date',K.revm.usd==null?'<span class="m">unknown (source error)</span>':U(K.revm.usd),spark(MON.map(m=>m.revenue_usd),'#c93a1e'),`30 days ${K.rev30.usd==null?'no data':U(K.rev30.usd)} · 7 days ${K.rev7.usd==null?'no data':U(K.rev7.usd)} · ${coverageIncomplete?'Observed subtotal · incomplete coverage':'Paid + buyer-accepted, ECB FX'}`);
  mc('slot-cost','Costs, '+mon+' to date',U(K.cost.usd)+Y(K.cost.jpy),spark(MON.map(m=>m.cost_usd),'#c08a00'),(coverageIncomplete?'Observed payment notices · incomplete coverage':'Observed payment notices')+(MON.length?` · Monthly: ${MON.map(m=>mlab(m)+' '+U(m.cost_usd)).join(' · ')}`:''));
- mc('slot-gp','Gross profit, '+mon+' to date',`<span class="${K.gp.usd<0?'neg':'pos'}">${U(K.gp.usd)}</span>`,usdChip(K.gp.usd!=null&&K.gpl.usd!=null?K.gp.usd-K.gpl.usd:null,'vs last month')+spark(MON.map(m=>m.gross_profit_usd),'#1e7b45'),coverageIncomplete?'Observed difference only · full-company profit unknown':'Revenue less observed payment notices');
+ mc('slot-gp','Gross profit, '+mon+' to date',`<span class="${K.gp.usd<0?'neg':'pos'}">${U(K.gp.usd)}</span>`,usdChip(K.gp.usd!=null&&K.gpl.usd!=null?K.gp.usd-K.gpl.usd:null,'vs last month')+spark(MON.map(m=>m.gross_profit_usd),'#111112'),coverageIncomplete?'Observed difference only · full-company profit unknown':'Revenue less observed payment notices');
  mc('slot-alltime','All-time revenue',S.all_time_usd==null?'<span class="m">unknown (source error)</span>':U(S.all_time_usd),'',S.all_time_confirmed==null?'':`Booked ${U(S.all_time_confirmed)} + App Store lifetime ${U(S.all_time_usd-S.all_time_confirmed)}`);
  mc('slot-bank','Bank balance',B&&B.usd!=null?U(B.usd)+Y(B.jpy):'<span class="m">unknown (source error)</span>','',B&&B.usd!=null?`Total only · as of ${esc(B.as_of)} · MUFG via Moneytree · no debt on record, so net worth equals the bank total`:'');
  const A2=d.app_store_analytics;let instVal=null,instSeries=[],instNote='App Store Connect analytics not collected yet';
@@ -526,7 +526,7 @@ const loadCapafy=()=>fetch('capafy.json?v='+Date.now()).then(r=>{if(!r.ok)throw 
  const w7o=(overview.windows||{}).last_7d||null,tw7=(d.windows||{}).last_7d||null;
  if(w7o){mc('slot-cap-impr','Capafy impressions, 7 days',n(w7o.exposure.total_count),provChip(w7o.exposure.total_count_change_percent,'vs prior 7 days')+spark((w7o.daily||[]).map(x=>x.exposure_count),'#c08a00'),`Unique devices ${n(w7o.exposure.total_unique_device_count)} · Developer Overview · ${esc(w7o.start_date)} – ${esc(w7o.end_date)}`);mc('slot-cap-detail','Capafy detail views, 7 days',n(w7o.detail_views.total_count),provChip(w7o.detail_views.total_count_change_percent,'vs prior 7 days')+spark((w7o.daily||[]).map(x=>x.detail_view_count),'#57534a'),`Unique devices ${n(w7o.detail_views.total_unique_device_count)} · Developer Overview`)}
  else if(tw7){mc('slot-cap-impr','Capafy impressions, 7 days','<span class="m">no data</span>','','Developer Overview feed missing from this snapshot; the traffic-source feed does not carry impressions');mc('slot-cap-detail','Capafy detail views, 7 days',n(tw7.detail_views),'',`Traffic-source feed · ${esc((tw7.start_utc||'').slice(0,10))} – ${esc((tw7.end_utc||'').slice(0,10))}`)}
- if(tw7){mc('slot-cap-sales','Capafy revenue, 7 days',U(tw7.platform_revenue_usd==null?null:Number(tw7.platform_revenue_usd)),spark((tw7.daily||[]).map(x=>Number(x.revenue_usd)||0),'#1e7b45'),`Platform-reported · traffic-source feed · orders ${n(tw7.platform_orders)} · units ${n(tw7.unit_sales)} · refunds ${U(tw7.refunds_usd==null?null:Number(tw7.refunds_usd))}`)}
+ if(tw7){mc('slot-cap-sales','Capafy revenue, 7 days',U(tw7.platform_revenue_usd==null?null:Number(tw7.platform_revenue_usd)),spark((tw7.daily||[]).map(x=>Number(x.revenue_usd)||0),'#111112'),`Platform-reported · traffic-source feed · orders ${n(tw7.platform_orders)} · units ${n(tw7.unit_sales)} · refunds ${U(tw7.refunds_usd==null?null:Number(tw7.refunds_usd))}`)}
  $('capafy-activity').innerHTML=`<section class="capafy-overview first"><h3>Capafy Developer Overview</h3><div class="m">Last checked ${esc(overview.observed_at||'—')} · ${esc(overview.source||'Capafy Developer Overview API')}</div>${overviewHtml}<div class="m" style="margin-top:8px">Traffic source and Developer Overview are separate Capafy feeds; their values are shown separately.</div></section>`+`<div class="m" style="margin-top:14px">Traffic source feed · ${status} · Last checked ${esc(d.observed_at)} · ${esc(d.source)}</div>`+rows.map(([key,w])=>`<div style="margin-top:8px"><b>${key==='last_7d'?'Last 7 days':key==='last_30d'?'Last 30 days':esc(key)}</b> <span class="m">${esc(w.start_utc?.slice(0,10))} – ${esc(w.end_utc?.slice(0,10))}</span><div>Page views ${n(w.page_views)} · Detail views ${n(w.detail_views)} · Source-attributed visitors ${n(w.attributed_unique_visitors)}</div><div>Traffic-attributed paid orders ${n(w.paid_orders)} · Trial orders ${n(w.trial_orders)} · Attributed sales ${U(w.sales_usd==null?null:Number(w.sales_usd))}</div><div>Platform net orders ${n(w.platform_orders)} · Platform-reported revenue ${U(w.platform_revenue_usd==null?null:Number(w.platform_revenue_usd))} · Refunds reported ${U(w.refunds_usd==null?null:Number(w.refunds_usd))} · Net units ${n(w.unit_sales)} (trials ${n(w.trial_units)})</div><div class="m">Impressions by source: ${(w.impressions||[]).map(i=>esc(i.name)+' '+n(i.count)).join(' · ')}${w.omitted_impression_sources?` · ${n(w.omitted_impression_sources)} other source rows omitted`:''}</div><details style="margin-top:5px"><summary>Daily net orders, revenue, refunds and net units</summary><table><tr><th>Date</th><th class="r">Net orders</th><th class="r">Reported revenue</th><th class="r">Refunds</th><th class="r">Net units</th></tr>${(w.daily||[]).map(x=>`<tr><td>${esc(x.date)}</td><td class="r">${n(x.orders)}</td><td class="r">${U(Number(x.revenue_usd))}</td><td class="r">${U(Number(x.refunds_usd))}</td><td class="r">${n(x.units)}</td></tr>`).join('')}</table></details></div>`).join('')+`<div class="m">Negative daily values are returned by Capafy and included in period net totals; this traffic feed does not document their transaction meaning. Revenue basis is not established by this feed; refunds are reported separately.</div>`;
  $('card-capafy').style.display='block';
 }).catch(()=>{$('capafy-activity').textContent='Capafy data unavailable'});
@@ -653,7 +653,7 @@ function renderRoad(d){
  var mrr=(mrrKpi&&typeof mrrKpi.usd==="number")?mrrKpi.usd:(typeof split.total==="number"?split.total:null);
  if(mrr==null||!isFinite(mrr)){el.innerHTML='<h2>Road to $10K MRR</h2><p class="m">MRR not measured in the current snapshot.</p>';return}
  var pct=mrr/GOAL*100, left=GOAL-mrr;
- var parts=[["App subscriptions (RevenueCat)",split.revenuecat,"#c93a1e"],["Capafy",split.capafy,"#2f5d8a"],["Stripe subscriptions",split.stripe,"#1e7b45"]].filter(function(p){return typeof p[1]==="number"&&p[1]>0});
+ var parts=[["App subscriptions (RevenueCat)",split.revenuecat,"#c93a1e"],["Capafy",split.capafy,"#2f5d8a"],["Stripe subscriptions",split.stripe,"#111112"]].filter(function(p){return typeof p[1]==="number"&&p[1]>0});
  var tot=parts.reduce(function(a,p){return a+p[1]},0), splitHtml="";
  if(tot>0){
   splitHtml='<div class="split">'+parts.map(function(p){return '<div style="width:'+(p[1]/tot*100).toFixed(2)+'%;background:'+p[2]+'"></div>'}).join("")+'</div>'
@@ -669,7 +669,7 @@ function loadRoad(){getJSON("data.json").then(renderRoad).catch(function(){})}
 loadRoad(); setInterval(loadRoad,15*60*1000);
 
 /* ---------- ECharts, RevenueCat chart style ---------- */
-var VIOLET="#c93a1e", BLUE="#2f5d8a", GREEN="#1e7b45", RED="#b3261e", GRAY="#d8d2c6", MUT="#78716c", INK="#1c1917";
+var VIOLET="#c93a1e", BLUE="#2f5d8a", GREEN="#111112", RED="#b3261e", GRAY="#d8d2c6", MUT="#78716c", INK="#1c1917";
 var charts=[];
 function baseOpt(){
  return {textStyle:{fontFamily:"inherit",color:MUT},

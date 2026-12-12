@@ -232,7 +232,7 @@ export default function ComedyBody({ lang }: { lang: Lang }) {
   const card = 'w-[272px] shrink-0 md:w-[272px]';
   const yt = (id: string) => `https://www.youtube.com/watch?v=${id}`;
   const Mascot = ({ k }: { k: 'laughing' | 'excited' }) => (
-    <div className="flex aspect-[16/9] items-center justify-center rounded-lg bg-[#3da35d]">
+    <div className="flex aspect-[16/9] items-center justify-center rounded-lg bg-[#111112]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={`/comedy/mascot-${k}.png`} alt="Anicca mascot" className="h-[88%] w-auto" loading="lazy" />
     </div>
@@ -288,7 +288,7 @@ export default function ComedyBody({ lang }: { lang: Lang }) {
 
       {/* hero: Nateland split (photo left, name / dates + LIVE / red band right) */}
       <section className="grid grid-cols-1 md:grid-cols-[1fr_2fr]">
-        <div className="flex min-h-[320px] items-end justify-center bg-[#3da35d] md:min-h-[540px]">
+        <div className="flex min-h-[320px] items-end justify-center bg-[#111112] md:min-h-[540px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/comedy/mascot-laughing.png" alt="Anicca mascot" className="h-auto w-[85%] max-w-[440px]" />
         </div>
@@ -363,7 +363,7 @@ export default function ComedyBody({ lang }: { lang: Lang }) {
         <ul className="flex gap-4 overflow-x-auto pb-6">
           {n.row3items.map(([a, b], i) => (
             <li key={a} className={card}>
-              <div className={`flex aspect-[16/9] items-center justify-center rounded-lg ${i === 0 ? 'bg-[#3da35d]' : 'bg-[#0b1226]'}`}>
+              <div className={`flex aspect-[16/9] items-center justify-center rounded-lg ${i === 0 ? 'bg-[#111112]' : 'bg-[#0b1226]'}`}>
                 {i === 0 ? (/* eslint-disable-next-line @next/next/no-img-element */ <img src="/comedy/mascot-excited.png" alt="Anicca mascot" className="h-[88%] w-auto" />) : <span className="px-4 text-center text-[28px] font-black text-[#ff9b3d]" style={F}>{a}</span>}
               </div>
               <p className="mt-3 text-[18px] font-black uppercase leading-tight" style={F}>{a}</p>

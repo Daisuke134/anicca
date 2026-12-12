@@ -253,7 +253,6 @@ type Copy = {
   metaTitle: string;
   metaDescription: string;
   navBack: string;
-  eyebrow: string;
   h1: string;
   sub: string;
   cta: string;
@@ -309,7 +308,6 @@ export const COPY: Record<Lang, Copy> = {
     metaDescription:
       'XやDiscordを毎日漁るのは終わり。スマホ5〜20分で終わる実在のドル案件を、報酬額（USD）・所要時間・スマホ可否・直リンク付きで毎日1通。日本語・English・Español、締切が近い順。無料で登録できます。',
     navBack: 'Life Manager に戻る',
-    eyebrow: 'Life Manager · デイリーニュースレター',
     h1: '毎朝、スマホで稼げる案件だけを。締切が近い順に。',
     sub: 'XとDiscordを1時間スクロールして、結局なにも応募しない——その往復をなくします。スマホ5〜20分で終わる実在の案件を、報酬額（USD）・所要時間・スマホ可否・必要手順・直リンク付きで、毎日1通だけ。',
     cta: '明日の号を受け取る（無料）',
@@ -410,7 +408,6 @@ export const COPY: Record<Lang, Copy> = {
     metaDescription:
       'Stop doomscrolling X and Discord. One email a day with real gigs you can finish on your phone in 5–20 minutes, each with USD pay, time needed, phone-OK status and a direct link. Japanese, English, Spanish — nearest deadline first. Free to join.',
     navBack: 'Back to Life Manager',
-    eyebrow: 'Life Manager · daily newsletter',
     h1: 'Each morning: only the gigs you can do on your phone. Nearest deadline first.',
     sub: 'An hour of scrolling X and Discord, and nothing gets applied to. We send one email a day with real gigs that take 5–20 minutes on your phone, each with USD pay, time needed, phone-OK status, the exact steps and a direct link.',
     cta: "Get tomorrow's issue (free)",
@@ -511,7 +508,6 @@ export const COPY: Record<Lang, Copy> = {
     metaDescription:
       'Deja de perder tiempo en X y Discord. Un correo al día con trabajos reales que terminas en el móvil en 5–20 minutos: pago en USD, tiempo, si sirve el móvil y enlace directo. Japonés, inglés y español, por fecha límite.',
     navBack: 'Volver a Life Manager',
-    eyebrow: 'Life Manager · boletín diario',
     h1: 'Cada mañana, solo los trabajos que puedes hacer desde el móvil. Por fecha límite.',
     sub: 'Una hora de scroll en X y Discord y no te postulas a nada. Nosotros enviamos un correo al día con trabajos reales de 5–20 minutos en el móvil: pago en USD, tiempo, si basta el móvil, los pasos y un enlace directo.',
     cta: 'Recibe el número de mañana (gratis)',

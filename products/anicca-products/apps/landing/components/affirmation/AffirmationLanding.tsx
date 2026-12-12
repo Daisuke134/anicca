@@ -17,7 +17,6 @@ const APP_STORE_URL_JP =
 type Copy = {
   navBack: string;
   navLang: string;
-  eyebrow: string;
   heroLine1: React.ReactNode;
   heroLine2: React.ReactNode;
   heroSub: string;
@@ -82,7 +81,6 @@ const COPY: Record<Locale, Copy> = {
   en: {
     navBack: '← anicca.ai',
     navLang: 'JA',
-    eyebrow: 'Anicca · Simulation-based intervention, iPhone app',
     heroLine1: (
       <>
         Intervention,<br />by simulation.
@@ -306,7 +304,6 @@ const COPY: Record<Locale, Copy> = {
   ja: {
     navBack: '← anicca.ai',
     navLang: 'EN',
-    eyebrow: 'Anicca · シミュレーションにもとづく介入 · iPhoneアプリ',
     heroLine1: (
       <>
         シミュレーションで、<br />介入する。
@@ -547,9 +544,6 @@ export default function AffirmationLanding({ locale }: { locale: Locale }) {
 
           <div className="relative mx-auto grid min-h-[88dvh] max-w-6xl grid-cols-12 items-center gap-x-6 gap-y-12 px-5 py-16 md:py-24">
             <div className="col-span-12 md:col-span-7">
-              <p className="font-mono-ui text-[10px] uppercase tracking-[0.3em] text-mist">
-                {t.eyebrow}
-              </p>
 
               <h1
                 className={`mt-7 font-soft tracking-[-0.04em] text-ink ${locale === 'ja' ? 'text-[32px] leading-[1.2] sm:text-[44px] md:text-[48px]' : 'text-[64px] leading-[0.92] sm:text-[88px] md:text-[112px]'}`}
