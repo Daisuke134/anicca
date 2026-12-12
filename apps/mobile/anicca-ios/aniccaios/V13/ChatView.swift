@@ -65,7 +65,6 @@ struct ChatView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            RoomStageView(done: doneGoals.count, total: goals.count, rewardToken: rewardToken)
             twinChip
             ScrollViewReader { proxy in
                 ScrollView {
@@ -199,21 +198,65 @@ struct ChatView: View {
             .accessibilityIdentifier("v13-gate")
     }
 
-    // MARK: header
+    // MARK: header (Muse-style floating circular mascot; zero chat clipping)
     private var header: some View {
-        HStack {
+        HStack(alignment: .center) {
             Button { showMenu = true } label: {
                 Image(systemName: "line.3.horizontal")
                     .foregroundStyle(Theme.ink)
                     .frame(width: 44, height: 44)
-                    .background(Theme.card).clipShape(RoundedRectangle(cornerRadius: 14))
+                    .background(Theme.card)
+                    .clipShape(Circle())
+                    .shadow(color: .black.opacity(0.06), radius: 6, y: 2)
             }
             .accessibilityLabel(L10n.t("メニュー", "Menu"))
             .accessibilityIdentifier("v13-menu-button")
+
             Spacer()
+
+            VStack(spacing: 3) {
+                MascotView(
+                    expression: pending > 0 ? "thinking" : "happy",
+                    height: 44,
+                    celebrateToken: rewardToken.map { AnyHashable($0) },
+                    celebrateExpression: "laughing"
+                )
+                .frame(width: 52, height: 52)
+                .background(Theme.card)
+                .clipShape(Circle())
+                .overlay(Circle().stroke(Theme.edge, lineWidth: 1))
+                .shadow(color: .black.opacity(0.08), radius: 8, y: 3)
+
+                Text(L10n.t("アニッチャ", "Anicca"))
+                    .font(.caption2.bold())
+                    .foregroundStyle(Theme.ink)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 3)
+                    .background(Theme.card)
+                    .clipShape(Capsule())
+                    .shadow(color: .black.opacity(0.05), radius: 4, y: 1)
+            }
+            .accessibilityIdentifier("v13-muse-header")
+
+            Spacer()
+
+            HStack(spacing: 4) {
+                Image(systemName: doneGoals.count == goals.count && !goals.isEmpty ? "checkmark.circle.fill" : "circle")
+                    .font(.caption)
+                    .foregroundStyle(doneGoals.count == goals.count && !goals.isEmpty ? Theme.green : Theme.grey)
+                Text("\(doneGoals.count)/\(goals.count)")
+                    .font(.caption.bold())
+                    .foregroundStyle(Theme.ink)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(Theme.card)
+            .clipShape(Capsule())
+            .shadow(color: .black.opacity(0.06), radius: 6, y: 2)
+            .accessibilityIdentifier("v13-header-goals-pill")
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 8)
+        .padding(.vertical, 6)
     }
 
     // MARK: cards
