@@ -54,3 +54,21 @@ test("the extension asks only for sidePanel and no page access", () => {
   assert.deepEqual(manifest.host_permissions ?? [], []);
   assert.equal(manifest.content_scripts, undefined);
 });
+
+test("listing short descriptions fit the Chrome Web Store 132-character field", () => {
+  const lines = readFileSync(join(ROOT, "store", "LISTING.md"), "utf8").split("\n");
+  const section = (heading) => {
+    const start = lines.findIndex((line) => line.startsWith(heading));
+    assert.ok(start >= 0, `${heading} missing`);
+    const body = [];
+    for (const line of lines.slice(start + 1)) {
+      if (line.startsWith("#")) break;
+      if (line.trim()) body.push(line.trim());
+    }
+    return body.join(" ");
+  };
+  const en = section("## Short description");
+  const ja = section("### 短い説明");
+  assert.ok(en.length > 0 && [...en].length <= 132, `EN short description is ${[...en].length} chars`);
+  assert.ok([...ja].length > 0 && [...ja].length <= 132, `JA short description is ${[...ja].length} chars`);
+});

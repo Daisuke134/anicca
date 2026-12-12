@@ -25,7 +25,7 @@ Anicca Aside — Quiet Behavioral Intervention
 
 ## Short description (max 132)
 
-A quiet side-panel check-in: notice a long session on one tab or rapid tab switching, and offer one gentle break suggestion. Nothing is saved or sent.
+A quiet side panel: one gentle break suggestion when a tab sits too long or you switch tabs often. Nothing saved or sent.
 
 ## Detailed description
 
