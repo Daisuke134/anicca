@@ -507,16 +507,27 @@ class ChatCompanion:
         headers = {'Content-Type': 'application/json'}
         if self.api_key:
             headers['Authorization'] = 'Bearer ' + self.api_key
-        request = urllib.request.Request(self.base_url + '/chat/completions',
-            data=json.dumps({'model': self.model,
-                             'messages': [{'role': 'system', 'content': self.SYSTEM},
-                                          {'role': 'user', 'content': prompt}],
-                             'max_tokens': 400, 'temperature': 0.7}).encode(),
-            headers=headers)
-        with urllib.request.urlopen(request, timeout=self.timeout) as resp:
-            payload = json.loads(resp.read())
-        reply = (((payload.get('choices') or [{}])[0].get('message') or {})
-                 .get('content') or '').strip()
-        if not reply:
-            raise OSError('empty generation')
-        return reply
+        body = json.dumps({'model': self.model,
+                           'messages': [{'role': 'system', 'content': self.SYSTEM},
+                                        {'role': 'user', 'content': prompt}],
+                           # Reasoning models (DeepSeek V4.1 Flash) spend completion
+                           # tokens on reasoning before content; at 400 the budget was
+                           # sometimes used up and content came back empty -> 503
+                           # (~13% of live /manager/chat calls on 2026-12-12).
+                           'max_tokens': 1500, 'temperature': 0.7}).encode()
+        last_error = None
+        for _attempt in range(2):  # one retry on empty content or transient upstream error
+            request = urllib.request.Request(self.base_url + '/chat/completions',
+                                             data=body, headers=headers)
+            try:
+                with urllib.request.urlopen(request, timeout=self.timeout) as resp:
+                    payload = json.loads(resp.read())
+            except (OSError, ValueError) as exc:
+                last_error = OSError('upstream error: %s' % type(exc).__name__)
+                continue
+            reply = (((payload.get('choices') or [{}])[0].get('message') or {})
+                     .get('content') or '').strip()
+            if reply:
+                return reply
+            last_error = OSError('empty generation')
+        raise last_error
