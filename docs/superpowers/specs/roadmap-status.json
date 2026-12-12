@@ -2,7 +2,7 @@
   "schema_version": 1,
   "spec": "docs/superpowers/specs/2026-12-10-anicca-7pillar-architecture-and-roadmap.md",
   "spec_section": "13.2",
-  "updated_at": "2026-12-11T14:21:00Z",
+  "updated_at": "2026-12-12T03:20:00Z",
   "how_to_use": "One item per PR. Pick the lowest-priority-number item with passes=false whose needs list is empty, make it pass with a real artifact, then flip passes and add evidence in the same PR. Change only passes, evidence, gap and needs; never edit the spec text to record status. passes=true needs a merged PR or a run id in evidence.",
   "items": [
     {
@@ -157,8 +157,10 @@
       "title": "Post-train OSim-8B (QLoRA/CORO + DR weighting) on GPU",
       "wave": 3,
       "passes": false,
-      "evidence": [],
-      "gap": "Not started; needs GPU compute.",
+      "evidence": [
+        "anicca PR (this): models/manager/posttrain/training_sources.py data-rights lanes (osim-8b-mid MIT, Psych-101 Apache-2.0 read from publisher pages 2026-12-12; SocSci210, OdysSim corpus, MaMe-Re unknown -> research lane only) + osim_posttrain_plan.py QLoRA plan, <<choice>> prompt/completion pairs, DR-weighted CORO targets, preflight; 15 unit tests pass"
+      ],
+      "gap": "Pre-GPU work done. preflight('commercial') blocks on exactly two items: no GPU allocated, and 0 of 100 consented real cases for Stage 2 (R-10). Unknown-license sources need publisher licenses before commercial use.",
       "needs": [
         "gpu"
       ]
