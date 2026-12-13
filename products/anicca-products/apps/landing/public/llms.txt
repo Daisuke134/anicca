@@ -371,3 +371,5 @@ Pay per call with x402: no account or API key. An unpaid GET returns HTTP 402 wi
 
 ## App FAQs
 - https://aniccaai.com/llms-apps.txt
+- [AI discovery files](https://aniccaai.com/.well-known/ai.txt): https://aniccaai.com/ai/summary.json, https://aniccaai.com/ai/faq.json, https://aniccaai.com/ai/service.json
+- [Full-text companion](https://aniccaai.com/llms-full.txt)
