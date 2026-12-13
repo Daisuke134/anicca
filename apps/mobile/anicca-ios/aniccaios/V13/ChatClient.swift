@@ -103,28 +103,50 @@ struct ChatClient {
         return nil
     }
 
+    /// ツイン保存の総待ち時間の上限(秒)。コールドスタートや障害時に面談完了画面が固まり続けないよう打ち切る。
+    static let twinDeadlineSeconds: Double = 45
+
     /// 回答からサーバー側にこの人のツイン(Big Fiveプロフィール)を作る。同じ人で何度呼んでも1件のまま(冪等)。
     /// 名前は送らない。200以外は false(呼び出し側は次回また試す)。
     func createTwin(answers: [String: String]) async -> Bool {
+        await ChatDeadline.run(seconds: Self.twinDeadlineSeconds) {
+            await self.createTwinAttempts(answers: answers)
+        } ?? false
+    }
+
+    private func createTwinAttempts(answers: [String: String]) async -> Bool {
+        var forceGuestRefresh = false
         for attempt in 0..<3 {
-            guard let t = await token(refresh: attempt > 0) else { return false }
+            if Task.isCancelled { return false }
+            guard let t = await token(refresh: forceGuestRefresh || attempt > 0) else {
+                if attempt < 2 {
+                    await ChatClient.warmUp(baseURL: baseURL, timeout: 5)
+                    try? await Task.sleep(nanoseconds: 800_000_000)
+                    continue
+                }
+                return false
+            }
             var req = URLRequest(url: baseURL.appendingPathComponent("manager/twin"))
             req.httpMethod = "POST"
-            req.timeoutInterval = 60
+            req.timeoutInterval = 20
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.setValue("Bearer " + t, forHTTPHeaderField: "Authorization")
             req.httpBody = try? JSONSerialization.data(withJSONObject: ["answers": answers])
             if let (_, resp) = try? await session.data(for: req),
                let code = (resp as? HTTPURLResponse)?.statusCode {
                 if code == 200 { return true }
-                if (code == 401 || code >= 500) && attempt < 2 {
+                if code == 401 && attempt < 2 {
+                    forceGuestRefresh = true
+                    continue
+                }
+                if code >= 500 && attempt < 2 {
                     try? await Task.sleep(nanoseconds: 800_000_000)
                     continue
                 }
                 return false
             }
             if attempt < 2 {
-                await ChatClient.warmUp(baseURL: baseURL)
+                await ChatClient.warmUp(baseURL: baseURL, timeout: 5)
                 try? await Task.sleep(nanoseconds: 800_000_000)
                 continue
             }
@@ -133,17 +155,22 @@ struct ChatClient {
     }
 
     /// 保存の読み戻し (保存検証用): サーバーに保存されたツインの profile と stats (記憶件数等) を返す。
-    /// 200以外・通信失敗は nil (呼び出し側は「確認できなかった」と正直に扱う)。
+    /// Apple JWT が 401 でもゲストトークンへ切り替えて1回だけ再試行する。200以外・通信失敗は nil。
     func fetchTwin() async -> [String: Any]? {
-        guard let t = await token(refresh: false) else { return nil }
-        var req = URLRequest(url: baseURL.appendingPathComponent("manager/twin"))
-        req.httpMethod = "GET"
-        req.timeoutInterval = 45
-        req.setValue("Bearer " + t, forHTTPHeaderField: "Authorization")
-        guard let (data, resp) = try? await session.data(for: req),
-              (resp as? HTTPURLResponse)?.statusCode == 200,
-              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
-        return obj
+        for attempt in 0..<2 {
+            guard let t = await token(refresh: attempt > 0) else { return nil }
+            var req = URLRequest(url: baseURL.appendingPathComponent("manager/twin"))
+            req.httpMethod = "GET"
+            req.timeoutInterval = 20
+            req.setValue("Bearer " + t, forHTTPHeaderField: "Authorization")
+            guard let (data, resp) = try? await session.data(for: req),
+                  let code = (resp as? HTTPURLResponse)?.statusCode else { return nil }
+            if code == 401 && attempt == 0 { continue }
+            guard code == 200,
+                  let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+            return obj
+        }
+        return nil
     }
 }
 
