@@ -538,6 +538,7 @@ struct ChatView: View {
             Spacer()
         }
         .padding(10)
+        .contentShape(Rectangle())
         .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.grey.opacity(0.25)))
     }
 }
