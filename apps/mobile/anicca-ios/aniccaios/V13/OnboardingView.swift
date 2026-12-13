@@ -18,7 +18,7 @@ struct OnboardingView: View {
                 PaywallFlowContainer(onPurchaseSuccess: { _ in state.advance() },
                                      onDismiss: { state.advance() },
                                      flowID: "v13-onboarding")
-                    .accessibilityIdentifier("v13-paywall-real")
+                    .background(Color.clear.accessibilityIdentifier("v13-paywall-real"))
             } else {
                 onboardingBody
             }
