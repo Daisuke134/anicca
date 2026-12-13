@@ -1,6 +1,11 @@
 import XCTest
 @testable import aniccaios
 
+/// Records PostHog captures without a network request.
+private struct NoopPostHogTransport: PostHogCapturing {
+    func capture(event: String, distinctId: String, properties: [String: Any]) {}
+}
+
 @MainActor
 final class PushTokenServiceTests: XCTestCase {
     override func setUp() {
@@ -105,5 +110,34 @@ final class PushTokenServiceTests: XCTestCase {
         await PushTokenService.shared.register(deviceToken: tokenBytes)
 
         XCTAssertFalse(UserDefaults.standard.bool(forKey: "com.anicca.apnsTokenRegistered"))
+    }
+
+    /// T1213-0945: the server returns the profiles.id UUID the sender uses as the
+    /// `notification_sent` distinct_id; registration must persist it so PostHog
+    /// opens join sends. (The `$identify` merge itself is covered in
+    /// NotificationEngagementTrackerTests.)
+    func testRegister_persistsServerProfileIdForPostHogJoin() async {
+        let profileId = "11111111-2222-3333-4444-555555555555"
+        UserDefaults.standard.removeObject(forKey: PostHogIdentity.serverProfileIdKey)
+        UserDefaults.standard.removeObject(forKey: PostHogIdentity.mergedFromKey)
+        PostHogIdentity.transport = NoopPostHogTransport()
+        defer {
+            UserDefaults.standard.removeObject(forKey: PostHogIdentity.serverProfileIdKey)
+            UserDefaults.standard.removeObject(forKey: PostHogIdentity.mergedFromKey)
+            PostHogIdentity.transport = PostHogCaptureTransport.shared
+        }
+
+        let tokenBytes = Data((0..<32).map { UInt8($0) })
+        let exp = expectation(description: "request captured")
+        TestURLProtocol.requestHandler = { request in
+            exp.fulfill()
+            let resp = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
+            let body = Data("{\"ok\":true,\"remoteDeliveryEnabled\":true,\"remoteProblemNudgesEnabled\":true,\"profileId\":\"\(profileId)\"}".utf8)
+            return (resp, body)
+        }
+
+        await PushTokenService.shared.register(deviceToken: tokenBytes)
+        await fulfillment(of: [exp], timeout: 2.0)
+        XCTAssertEqual(PostHogIdentity.serverProfileId, profileId)
     }
 }
