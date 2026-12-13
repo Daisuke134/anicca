@@ -40,14 +40,46 @@ def test_chat_requires_message(tmp_path):
     assert client.post('/manager/chat', json={'message': '  '}).status_code == 422
 
 
-def test_chat_fails_closed_when_companion_missing_or_broken(tmp_path):
+def test_chat_missing_companion_is_503(tmp_path):
     client = _app(tmp_path, None)
     assert client.post('/manager/chat', json={'message': 'hi'}).status_code == 503
 
+
+def test_chat_broken_upstream_returns_fallback_200(tmp_path):
+    """A failed upstream must answer with a safe 200 fallback, not a silent 503."""
     def broken(message, context):
         raise OSError('upstream down')
     client = _app(tmp_path, broken)
-    assert client.post('/manager/chat', json={'message': 'hi'}).status_code == 503
+    response = client.post('/manager/chat', json={'message': 'hi'})
+    assert response.status_code == 200
+    body = response.json()
+    assert body['reply'] and body['degraded'] is True
+
+
+def test_chat_hung_upstream_returns_200_fallback_within_budget(tmp_path, monkeypatch):
+    """A hung upstream stub must return 200 + fallback inside the 15 s budget,
+    never the 503 that leaves the installed 1.12.3 mascot waiting."""
+    from models.manager.product.interventions import ChatCompanion
+    sent_timeouts = []
+
+    def hung_urlopen(request, timeout):
+        sent_timeouts.append(timeout)
+        raise TimeoutError('upstream never answered')
+
+    monkeypatch.setattr('urllib.request.urlopen', hung_urlopen)
+    companion = ChatCompanion('https://llm.example/v1', 'm', api_key='k')  # defaults: 10 s/attempt, 15 s total
+    client = _app(tmp_path, companion)
+    response = client.post('/manager/chat', json={'message': 'I feel stuck today'})
+    assert response.status_code == 200
+    body = response.json()
+    assert body['reply'] == "I'm here with you. Tell me a little more?"
+    assert body['degraded'] is True and body['backend'] == 'm'
+    # Every per-attempt timeout respected the total budget; defaults are under it.
+    assert companion.timeout <= 10 and companion.total_budget <= 15
+    assert sent_timeouts and all(t <= companion.total_budget for t in sent_timeouts)
+    # A Japanese message gets the Japanese fallback.
+    ja = _app(tmp_path, companion).post('/manager/chat', json={'message': 'つかれた'}).json()
+    assert ja['reply'] == 'ここにいるよ。もう少しだけ話してくれる？'
 
 
 def test_chat_companion_parses_openai_response(monkeypatch):
@@ -180,6 +212,15 @@ def test_chat_companion_default_budget_below_client_deadline():
     companion = ChatCompanion('https://llm.example/v1', 'm')
     assert companion.total_budget <= 15
     assert companion.total_budget < 20
+
+
+def test_chat_companion_default_per_attempt_timeout():
+    """Each upstream attempt must time out around 10 s so one retry still fits
+    inside the 15 s total budget and the answer lands before the client gives up."""
+    from models.manager.product.interventions import ChatCompanion
+    companion = ChatCompanion('https://llm.example/v1', 'm')
+    assert companion.timeout <= 10
+    assert companion.timeout <= companion.total_budget
 
 
 def test_chat_companion_retry_gets_only_remaining_budget(monkeypatch):

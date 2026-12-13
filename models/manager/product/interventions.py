@@ -475,9 +475,10 @@ class ChatCompanion:
     """One-to-one chat replies from any OpenAI-compatible chat endpoint.
 
     Used by /manager/chat: the person writes to Anicca, this writes back a
-    short supportive reply in the person's language. Reply text only -- on any
-    failure it raises OSError so the route fails closed (503) and the app shows
-    its fixed fallback text instead of a broken or invented answer.
+    short supportive reply in the person's language. reply() reports how each
+    call went instead of raising on upstream failure, so the route can send a
+    safe fallback with HTTP 200 and the mascot is never silent. __call__ keeps
+    the old contract: the reply string, or OSError on failure.
     """
 
     SYSTEM = (
@@ -489,14 +490,24 @@ class ChatCompanion:
         'If the message suggests self-harm or crisis, respond with care and urge '
         'them to contact local professional help or a crisis line.')
 
-    def __init__(self, base_url, model, api_key=None, timeout=30, total_budget=15):
+    def __init__(self, base_url, model, api_key=None, timeout=10, total_budget=15):
         self.base_url = base_url.rstrip('/')
         self.model = model
         self.api_key = api_key
+        # Per-attempt upstream timeout. The default 10 s leaves room for one retry
+        # inside the 15 s total budget, so a slow generator degrades to a fallback
+        # reply instead of running past the budget.
         self.timeout = timeout
         self.total_budget = total_budget
 
-    def __call__(self, message, context):
+    def reply(self, message, context):
+        """Return a dict describing one chat call, without raising on upstream failure.
+
+        Keys: 'reply' (str or None), 'attempts' (int), 'error' (str or None). The
+        route logs this and, when reply is None, sends a safe fallback with HTTP
+        200 so the mascot never stays silent. An empty message is a caller bug and
+        still raises ValueError (mapped to 422).
+        """
         user = (message or '')[:2000]
         if not user.strip():
             raise ValueError('empty message')
@@ -517,6 +528,7 @@ class ChatCompanion:
                            # (~13% of live /manager/chat calls on 2026-12-12).
                            'max_tokens': 1500, 'temperature': 0.7}).encode()
         last_error = None
+        attempts = 0
         # Total budget: the iOS client gives up after 20 s (ChatClient.replyDeadlineSeconds),
         # so finish below it (default 15 s) instead of generating into a hung-up request;
         # a retry gets only the time that is left.
@@ -524,20 +536,29 @@ class ChatCompanion:
         for _attempt in range(2):  # one retry on empty content or transient upstream error
             remaining = deadline - time.monotonic()
             if remaining < 3:
-                last_error = last_error or OSError('chat budget exhausted')
+                last_error = last_error or 'chat budget exhausted'
                 break
+            attempts += 1
             request = urllib.request.Request(self.base_url + '/chat/completions',
                                              data=body, headers=headers)
             try:
                 with urllib.request.urlopen(request, timeout=min(self.timeout, remaining)) as resp:
                     payload = json.loads(resp.read())
             except (OSError, ValueError) as exc:
-                last_error = OSError('upstream error: %s' % type(exc).__name__)
+                last_error = 'upstream error: %s' % type(exc).__name__
                 continue
             raw_reply = (((payload.get('choices') or [{}])[0].get('message') or {})
                          .get('content') or '')
             reply = re.sub(r'<think>.*?</think>', '', raw_reply, flags=re.DOTALL).strip()
             if reply:
-                return reply
-            last_error = OSError('empty generation')
-        raise last_error
+                return {'reply': reply, 'attempts': attempts, 'error': None}
+            last_error = 'empty generation'
+        return {'reply': None, 'attempts': attempts,
+                'error': last_error or 'chat completion unavailable'}
+
+    def __call__(self, message, context):
+        """Reply string, or OSError on failure (kept for existing callers)."""
+        result = self.reply(message, context)
+        if result['reply'] is not None:
+            return result['reply']
+        raise OSError(result['error'] or 'chat completion unavailable')
