@@ -286,6 +286,8 @@ struct ChatView: View {
             .background(Theme.card)
             .clipShape(Capsule())
             .shadow(color: .black.opacity(0.06), radius: 6, y: 2)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(L10n.t("今日のゴール \(doneGoals.count) / \(goals.count)", "Today's goals \(doneGoals.count) of \(goals.count)"))
             .accessibilityIdentifier("v13-header-goals-pill")
         }
         .padding(.horizontal, 16)
