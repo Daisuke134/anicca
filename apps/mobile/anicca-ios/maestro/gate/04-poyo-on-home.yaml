@@ -1,4 +1,4 @@
-# E2E GATE 04 — Anicca mascot stage (Poyo/Anicca) is resident on the V13 home.
+# E2E GATE 04 — Anicca mascot header (Poyo/Anicca) is resident on the V13 home.
 appId: ai.anicca.app.ios
 name: Gate 04 Poyo present on home
 tags: [e2e-gate]
@@ -19,14 +19,15 @@ tags: [e2e-gate]
     text: "許可しない|Don't Allow|Don’t Allow"
     optional: true
     retryTapIfNoChange: false
+- runFlow: _gate_ensure_home.yaml
 - extendedWaitUntil:
     visible:
       id: "v13-chat-input"
     timeout: 30000
 - extendedWaitUntil:
     visible:
-      id: "v13-mascot-stage"
+      id: "v13-muse-header"
     timeout: 20000
 - assertVisible:
-    id: "v13-mascot-stage"
+    id: "v13-muse-header"
 - takeScreenshot: "gate-04-poyo-home"
