@@ -22,7 +22,7 @@ import json
 import re
 import sys
 
-QUOTE_IDS = ("quote-text", "v13-mascot-stage")
+QUOTE_IDS = ("v13-header-goals-pill", "quote-text", "v13-mascot-stage")
 # Attribute names Maestro / XCTest hierarchies use for visible text,
 # in the order we trust them.
 TEXT_ATTRS = ("accessibilityText", "text", "value", "label")
