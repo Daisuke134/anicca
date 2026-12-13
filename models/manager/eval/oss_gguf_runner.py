@@ -52,6 +52,11 @@ OSS_GGUF_REGISTRY = {
         'filename': 'OSim-8B.Q4_K_M.gguf',
         'upstream_model': 'cmu-lti/osim-8b',
     },
+    'mimesis-9b': {
+        'hf_repo': 'mradermacher/MIMESIS-9B-GGUF',
+        'filename': 'MIMESIS-9B.Q4_K_M.gguf',
+        'upstream_model': 'phanviethoang1512/MIMESIS-9B',
+    },
     'userlm-8b': {
         'hf_repo': 'DevQuasar/microsoft.UserLM-8b-GGUF',
         'filename': 'microsoft.UserLM-8b.Q4_K_M.gguf',
