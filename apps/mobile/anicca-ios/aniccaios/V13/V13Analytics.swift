@@ -61,6 +61,15 @@ enum V13Analytics {
             source: "v13_chat", at: Date()
         )
     }
+    /// 返答が届いた = 成功。実測レイテンシ(ms)を残し、固まりの実態を計測で可視化する。
+    static func chatReplyLatency(latencyMs: Int) {
+        AnalyticsManager.shared.track(.chatReplyLatency, properties: ["flow": flow, "latency_ms": latencyMs])
+    }
+    /// 返答が失敗/期限切れ。理由(timeout / http_<code> / decode / no_token)と実測レイテンシを残す。
+    /// サイレントな失敗を PostHog/Mixpanel で見えるようにし、オーナーに聞かなくても分かるようにする。
+    static func chatReplyFailed(reason: String, latencyMs: Int) {
+        AnalyticsManager.shared.track(.chatReplyFailed, properties: ["flow": flow, "reason": reason, "latency_ms": latencyMs])
+    }
 
     static func interviewOpened() {
         AnalyticsManager.shared.track(.sessionStarted, properties: ["flow": flow, "surface": "interview"])
