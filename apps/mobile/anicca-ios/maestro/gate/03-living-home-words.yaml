@@ -1,4 +1,4 @@
-# E2E GATE 03 (part A) — V13 living home shows mascot stage and initial
+# E2E GATE 03 (part A) — V13 living home shows mascot header and initial
 # intervention words (snapshot T0).
 appId: ai.anicca.app.ios
 name: Gate 03 living home shows words (T0)
@@ -23,7 +23,7 @@ tags: [e2e-gate]
 - runFlow: _gate_ensure_home.yaml
 - extendedWaitUntil:
     visible:
-      id: "v13-mascot-stage"
+      id: "v13-muse-header"
     timeout: 30000
 - extendedWaitUntil:
     visible:
