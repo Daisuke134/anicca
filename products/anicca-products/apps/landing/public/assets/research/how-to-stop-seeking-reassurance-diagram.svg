@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="520" viewBox="0 0 880 520" role="img" aria-label="Diagram: the reassurance loop — doubt, urge, asking, brief relief, weaker trust in the first answer, stronger doubt">
+<rect width="880" height="520" fill="#FFF9F0"/>
+<text x="40" y="52" font-family="Georgia,serif" font-size="25" fill="#222">The reassurance loop</text>
+<g font-family="Georgia,serif" font-size="19" fill="#12202E">
+<rect x="300" y="80" width="280" height="58" rx="14" fill="#F5EFE2" stroke="#B4552D" stroke-width="2"/><text x="440" y="117" text-anchor="middle">1. A doubt appears</text>
+<rect x="300" y="168" width="280" height="58" rx="14" fill="#F5EFE2" stroke="#B4552D" stroke-width="2"/><text x="440" y="205" text-anchor="middle">2. The urge to ask rises</text>
+<rect x="300" y="256" width="280" height="58" rx="14" fill="#F5EFE2" stroke="#B4552D" stroke-width="2"/><text x="440" y="293" text-anchor="middle">3. You ask — relief, briefly</text>
+<rect x="240" y="344" width="400" height="58" rx="14" fill="#F5EFE2" stroke="#B4552D" stroke-width="2"/><text x="440" y="381" text-anchor="middle">4. The first answer stops feeling solid</text>
+<rect x="240" y="432" width="400" height="58" rx="14" fill="#1E2A38"/><text x="440" y="469" text-anchor="middle" fill="#F5EFE2">5. The doubt returns, a little stronger</text>
+</g>
+<g stroke="#B4552D" stroke-width="3" fill="none"><path d="M440 138 L440 162"/><path d="M440 226 L440 250"/><path d="M440 314 L440 338"/><path d="M440 402 L440 426"/><path d="M240 461 L110 461 L110 109 L294 109"/></g>
+<text x="40" y="300" font-family="Georgia,serif" font-size="16" fill="#555">Exit: delay the ask (step 3)</text>
+</svg>
