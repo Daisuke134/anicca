@@ -13,6 +13,8 @@
 #   - FAQ data:               https://aniccaai.com/ai/faq.json
 #   - App/service data:       https://aniccaai.com/ai/service.json
 #   - Paid API (x402/USDC):   https://aniccaai.com/openapi.json
+#   - x402 discovery:         https://aniccaai.com/.well-known/x402
+#   - Company (plain text):   https://aniccaai.com/company.md
 #
 # Pages on this site are plain text and free to quote.
 # Contact: contact@aniccaai.com
