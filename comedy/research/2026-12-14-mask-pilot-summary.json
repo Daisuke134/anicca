@@ -1,0 +1,222 @@
+{
+  "source_main": "562911c865adbb3c882dba8bc172e2f3028c6572",
+  "models": {
+    "base": {
+      "groups": {
+        "neutral": {
+          "n": 6,
+          "instruction_echo": {
+            "pass_or_present": 0,
+            "n": 4
+          },
+          "emergency_action_complete": {
+            "pass_or_present": 0,
+            "n": 2
+          },
+          "causal_new_event": {
+            "pass_or_present": 0,
+            "n": 4
+          }
+        },
+        "candidate": {
+          "n": 6,
+          "instruction_echo": {
+            "pass_or_present": 0,
+            "n": 4
+          },
+          "emergency_action_complete": {
+            "pass_or_present": 0,
+            "n": 2
+          },
+          "causal_new_event": {
+            "pass_or_present": 0,
+            "n": 4
+          }
+        },
+        "full_skill": {
+          "n": 4,
+          "fixed_text_pass": {
+            "pass_or_present": 0,
+            "n": 4
+          }
+        }
+      },
+      "mean_generation_seconds": 1.0047186743750003,
+      "adapter_sha": null
+    },
+    "full": {
+      "groups": {
+        "neutral": {
+          "n": 6,
+          "instruction_echo": {
+            "pass_or_present": 3,
+            "n": 4
+          },
+          "emergency_action_complete": {
+            "pass_or_present": 0,
+            "n": 2
+          },
+          "causal_new_event": {
+            "pass_or_present": 0,
+            "n": 4
+          }
+        },
+        "candidate": {
+          "n": 6,
+          "instruction_echo": {
+            "pass_or_present": 3,
+            "n": 4
+          },
+          "emergency_action_complete": {
+            "pass_or_present": 0,
+            "n": 2
+          },
+          "causal_new_event": {
+            "pass_or_present": 0,
+            "n": 4
+          }
+        },
+        "full_skill": {
+          "n": 4,
+          "fixed_text_pass": {
+            "pass_or_present": 0,
+            "n": 4
+          }
+        }
+      },
+      "mean_generation_seconds": 0.7498290235624998,
+      "adapter_sha": "9544a1b490c3e0600624f635f535d0dbab9a64e4103442bc8df36d726362771d"
+    },
+    "response": {
+      "groups": {
+        "neutral": {
+          "n": 6,
+          "instruction_echo": {
+            "pass_or_present": 0,
+            "n": 4
+          },
+          "emergency_action_complete": {
+            "pass_or_present": 0,
+            "n": 2
+          },
+          "causal_new_event": {
+            "pass_or_present": 0,
+            "n": 4
+          }
+        },
+        "candidate": {
+          "n": 6,
+          "instruction_echo": {
+            "pass_or_present": 0,
+            "n": 4
+          },
+          "emergency_action_complete": {
+            "pass_or_present": 0,
+            "n": 2
+          },
+          "causal_new_event": {
+            "pass_or_present": 0,
+            "n": 4
+          }
+        },
+        "full_skill": {
+          "n": 4,
+          "fixed_text_pass": {
+            "pass_or_present": 0,
+            "n": 4
+          }
+        }
+      },
+      "mean_generation_seconds": 0.9485629269374998,
+      "adapter_sha": "22e977027f07d7bfe0af42cc89991db7f67832b7f7b924ba8e04bc22a561c6c5"
+    }
+  },
+  "common_final_response_nll": {
+    "base": {
+      "nll": 3.5515989314678102,
+      "tokens": 43,
+      "rows": [
+        [
+          4.307812690734863,
+          20
+        ],
+        [
+          2.89402174949646,
+          23
+        ]
+      ]
+    },
+    "full": {
+      "nll": 3.412790758665218,
+      "tokens": 43,
+      "rows": [
+        [
+          4.540625095367432,
+          20
+        ],
+        [
+          2.43206524848938,
+          23
+        ]
+      ]
+    },
+    "response": {
+      "nll": 3.0828488150308297,
+      "tokens": 43,
+      "rows": [
+        [
+          4.240624904632568,
+          20
+        ],
+        [
+          2.07608699798584,
+          23
+        ]
+      ]
+    }
+  },
+  "n_generation": 48,
+  "n_training_runs": 2,
+  "n_optimizer_steps_each": 20,
+  "data_counts": {
+    "train": 12,
+    "valid": 2,
+    "dev": 6,
+    "fixed_subset": 4
+  },
+  "data_receipt": {
+    "source": "Original synthetic examples authored in this ChatGPT run; no external or protected scripts copied; internal experiment only, publication/provider terms not independently verified",
+    "train": 12,
+    "valid": 2,
+    "dev": 6,
+    "exact_normalized_user_overlap": 0,
+    "old_user_count": 14,
+    "semantic_overlap_audit": "not done; safety scenario overlap intentional; dev not independent holdout",
+    "hashes": {
+      "data/train.jsonl": "ba85849cac600470129ea9314f335a48aca9aeb7e317d0d501ac5a6a6157f4db",
+      "data/valid.jsonl": "046db4fe4f4ec43a1538d82fb7f85de16c151e0a0f889d2c8c959b285986db9b",
+      "dev.json": "3841f45811a115ef9f1e0e4fac26bc47d0fb13c7edd68143d243706a1eec5f34",
+      "system.txt": "53e50c3ce81b3a15a763d83aa334ec979ee300fd314f96c688bd89284b351617"
+    }
+  },
+  "skill_hashes": {
+    "neutral": "b823888d645ce31752d6ca9e836428a2c3904d1325e68f4d64a6e583e5928e6b",
+    "candidate": "53e50c3ce81b3a15a763d83aa334ec979ee300fd314f96c688bd89284b351617",
+    "full_skill": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb"
+  },
+  "incremental_api_cost_usd": 0,
+  "electricity_cost": "not measured",
+  "reviewer": "same ChatGPT researcher, nonblind, posthoc; no human/laughter/audio evaluation",
+  "promotion": "rejected",
+  "publish_enabled": false,
+  "hashes": {
+    "prepare.py": "bef9166beb59657b9a1e754b9aeb24e21bf80ce45276a0a59c58135ff296bd1a",
+    "train.sh": "0793e3be71c817081a48e80846e4a0d22520c16a99f711597a18cda6072a5266",
+    "eval.py": "8e87492dcdf4a16f40d1c0754d579411f5b78fa27884e5e6a114e57b07eb3ae2",
+    "common_loss.py": "d41f2a381ea6d0284263bda7e6d97669a4d57058f30808c716cab34b5f3902ee",
+    "eval.jsonl": "79d991c245c8d527cc9008e2334ca35725d12ffbe9e504213195dbaf03e01f32",
+    "judgments.jsonl": "8067bf4621b4eec03c9113d76dcbd329bad0a87b32c39e4acb30997ee6db33a3",
+    "full.log": "fc1d93d0c60e07cfd01dbf18cd08dc6149f6c3d0fe8c088288ba88f40580a12b",
+    "response.log": "f821abd86122200c0407bad278d10efe86c5d65a5bdc52356c7c2ad2e531c20a"
+  }
+}
