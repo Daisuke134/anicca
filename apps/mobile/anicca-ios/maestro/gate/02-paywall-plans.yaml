@@ -50,13 +50,29 @@ tags: [e2e-gate]
     retryTapIfNoChange: false
 - waitForAnimationToEnd:
     timeout: 1500
-- extendedWaitUntil:
-    visible:
-      id: "paywall-trial-timeline"
-    timeout: 60000
+# The trial timeline renders only when RevenueCat reports the selected
+# package intro-eligible (PaywallVariantBView.trialEndDate); in the CI
+# simulator eligibility is unknown/ineligible, so the timeline is
+# legitimately absent (run 49085192303). The always-rendered contract
+# surface is the billing disclosure + CTA; assert those instead and
+# treat the timeline as optional evidence when eligibility resolves.
+- scrollUntilVisible:
+    element:
+      id: "paywall-billing-disclosure"
+    direction: DOWN
+    timeout: 30000
+    optional: true
 - assertVisible:
-    id: "paywall-trial-timeline"
+    id: "paywall-billing-disclosure"
+- assertVisible:
+    id: "paywall-plan-cta"
 - takeScreenshot: "gate-02-paywall"
+- scrollUntilVisible:
+    element:
+      id: "paywall-close-button"
+    direction: UP
+    timeout: 30000
+    optional: true
 - tapOn:
     id: "paywall-close-button"
     retryTapIfNoChange: false
