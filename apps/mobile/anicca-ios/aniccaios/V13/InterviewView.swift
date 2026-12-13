@@ -45,7 +45,7 @@ struct InterviewView: View {
                         .padding(.top, 10)
                         .accessibilityIdentifier("v13-iv-save-ok")
                 } else {
-                    Text(L10n.t("保存に失敗したから、あとで自動で送り直すよ", "Couldn't save - I'll retry automatically later"))
+                    Text(L10n.t("この端末には保存したよ。サーバーへの同期に失敗したから、あとで自動で送り直すよ", "Saved on this device. Server sync failed - I'll retry automatically later"))
                         .font(.subheadline)
                         .foregroundStyle(Theme.accent)
                         .multilineTextAlignment(.center)
@@ -184,6 +184,14 @@ struct InterviewView: View {
     private var footer: some View {
         VStack(spacing: 10) {
             if done {
+                if !saveOK {
+                    Button(L10n.t(sending ? "同期中..." : "もういちど同期する", sending ? "Syncing..." : "Retry sync")) { retrySync() }
+                        .buttonStyle(ChunkyButtonStyle())
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .padding(.horizontal, 24)
+                        .disabled(sending)
+                        .accessibilityIdentifier("v13-iv-retry")
+                }
                 Button(L10n.t("とじる", "Close")) { dismiss() }
                     .buttonStyle(ChunkyButtonStyle())
                     .frame(maxWidth: .infinity, minHeight: 52)
@@ -261,19 +269,37 @@ struct InterviewView: View {
         }
     }
 
-    /// 回答をサーバーのツインに保存し、読み戻して件数を検証する (本人指示 12/9 23:27)。
-    /// 戻り値: (保存成功か, 画面に出す検証メッセージ)。失敗は呼び出し側が pendingSyncKey に記録して次回再送。
-    private func syncTwin() async -> (Bool, String?) {
+    private func retrySync() {
+        guard !sending else { return }
+        sending = true
+        Task {
+            let (ok, statsText) = await syncTwin()
+            UserDefaults.standard.set(!ok, forKey: Self.pendingSyncKey)
+            saveOK = ok
+            verifiedStats = statsText
+            sending = false
+        }
+    }
+
+    /// サーバー /manager/twin に送る回答ペイロードを組み立てる(名前や個人情報は含めない)。
+    static func syncPayload(from answers: [String: [String]]) -> [String: String] {
         var a: [String: String] = [:]
-        for (k, v) in state.answers where k.hasPrefix("b5_") || k == "risk" || k == "loss" {
+        for (k, v) in answers where k.hasPrefix("b5_") || k == "risk" || k == "loss" {
             if let x = v.first { a[k] = x }
         }
-        for (k, v) in OnboardingSemantics.semanticAnswers(answers: state.answers) { a[k] = v }
-        if let band = OnboardingSemantics.sleepBand(state.answers["sleep"]?.first) {
+        for (k, v) in OnboardingSemantics.semanticAnswers(answers: answers) { a[k] = v }
+        if let band = OnboardingSemantics.sleepBand(answers["sleep"]?.first) {
             a["sleep"] = band
             a["sleep_band"] = band
         }
-        if let g = state.answers["goal_text"]?.first, !g.isEmpty { a["goal_text"] = g }
+        if let g = answers["goal_text"]?.first, !g.isEmpty { a["goal_text"] = g }
+        return a
+    }
+
+    /// 回答をサーバーのツインに保存し、読み戻して件数を検証する (本人指示 12/9 23:27)。
+    /// 戻り値: (保存成功か, 画面に出す検証メッセージ)。失敗は呼び出し側が pendingSyncKey に記録して次回再送。
+    private func syncTwin() async -> (Bool, String?) {
+        let a = Self.syncPayload(from: state.answers)
         guard let base = ManagerConfig.baseURL else { return (false, nil) }
         let client = ChatClient(baseURL: base)
         let ok = await client.createTwin(answers: a)

@@ -108,3 +108,26 @@ def test_twin_from_env_defaults_to_available_and_respects_disable(tmp_path, monk
 
     monkeypatch.setenv('MANAGER_TWIN_ENABLED', '0')
     assert _twin_from_env() is None
+
+
+def test_manager_health_reports_twin_availability(tmp_path):
+    from models.manager.product.http_api import create_app
+    from models.manager.product.twin_memory import LocalTwinMemory
+
+    headers = {'Authorization': 'Bearer svc-tok', 'X-Manager-Subject': 'health-check'}
+    app_on = create_app(
+        str(tmp_path / 'on.db'),
+        b'k' * 32,
+        'svc-tok',
+        twin=LocalTwinMemory.from_env(str(tmp_path / 'twin_on')),
+    )
+    h_on = TestClient(app_on).get('/manager/health', headers=headers)
+    assert h_on.status_code == 200
+    assert h_on.json()['twin_available'] is True
+    assert h_on.json()['twin_backend'] == 'LocalTwinMemory'
+
+    app_off = create_app(str(tmp_path / 'off.db'), b'k' * 32, 'svc-tok', twin=None)
+    h_off = TestClient(app_off).get('/manager/health', headers=headers)
+    assert h_off.status_code == 200
+    assert h_off.json()['twin_available'] is False
+    assert h_off.json()['twin_backend'] is None

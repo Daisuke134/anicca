@@ -282,10 +282,14 @@ def create_app(path, pseudonym_key, service_token, generator=None, sender_token=
     async def health(request: Request):
         if not await authenticate(request):
             raise HTTPException(401, 'authentication required')
+        twin_meta = {
+            'twin_available': twin is not None,
+            'twin_backend': type(twin).__name__ if twin is not None else None,
+        }
         if generator is None:
-            return {'status': 'ok', 'default_backend': 'prior', 'generation_available': False}
+            return {'status': 'ok', 'default_backend': 'prior', 'generation_available': False, **twin_meta}
         out = {'status': 'ok', 'default_backend': 'manager-v1', 'generation_available': True,
-               'generator_model': getattr(generator, 'model', 'manager-v1')}
+               'generator_model': getattr(generator, 'model', 'manager-v1'), **twin_meta}
         if selector is not None:
             out['selector_model'] = getattr(selector, 'model', 'jev')
             out['selector_daily_cap_usd'] = selector_daily_cap_usd
