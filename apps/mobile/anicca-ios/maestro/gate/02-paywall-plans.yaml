@@ -1,9 +1,10 @@
 # E2E GATE 02 — the V13 soft paywall after onboarding advances through the
-# 3 intro steps to the real RevenueCat plan screen, shows Annual with Best
-# Value and free-trial timeline, keeps Weekly/Lifetime under Other plans,
-# excludes Monthly, and dismisses cleanly to the V13 home.
+# 3 intro steps to the real RevenueCat plan screen and enforces the 1.12.1+
+# PaywallPlanDisplay contract: Annual (default, Best Value badge, 3-day free
+# trial timeline) and Monthly are visible; Weekly and Lifetime are hidden.
+# The paywall is dismissible without a purchase and lands on the V13 home.
 appId: ai.anicca.app.ios
-name: Gate 02 paywall plans weekly annual lifetime, no monthly
+name: Gate 02 paywall plans annual and monthly, no weekly or lifetime
 tags: [e2e-gate]
 ---
 - clearState
@@ -34,12 +35,16 @@ tags: [e2e-gate]
     visible:
       id: "paywall-plan-cta"
     timeout: 60000
-- assertNotVisible:
-    id: "paywall-plan-weekly"
 - assertVisible:
     id: "paywall-plan-annual"
 - assertVisible:
     id: "paywall-plan-badge-best-value"
+- assertVisible:
+    id: "paywall-plan-monthly"
+- assertNotVisible:
+    id: "paywall-plan-weekly"
+- assertNotVisible:
+    id: "paywall-plan-lifetime"
 - tapOn:
     id: "paywall-plan-annual"
     retryTapIfNoChange: false
@@ -51,19 +56,6 @@ tags: [e2e-gate]
     timeout: 60000
 - assertVisible:
     id: "paywall-trial-timeline"
-- tapOn:
-    id: "paywall-other-plans"
-    retryTapIfNoChange: false
-- extendedWaitUntil:
-    visible:
-      id: "paywall-plan-lifetime"
-    timeout: 15000
-- assertVisible:
-    id: "paywall-plan-weekly"
-- assertVisible:
-    id: "paywall-plan-lifetime"
-- assertNotVisible:
-    id: "paywall-plan-monthly"
 - takeScreenshot: "gate-02-paywall"
 - tapOn:
     id: "paywall-close-button"
