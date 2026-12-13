@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="460" viewBox="0 0 880 460" role="img" aria-label="Bar chart: treatment effects on intolerance of uncertainty, Hedges g 0.89 across 28 randomised trials, and g 1.35 between groups in a meta-analysis of 26 studies with 1199 adults with generalised anxiety disorder">
+<rect width="880" height="460" fill="#FFF9F0"/>
+<text x="40" y="52" font-family="Georgia,serif" font-size="25" fill="#222">Treatment can move intolerance of uncertainty itself</text>
+<text x="40" y="82" font-family="Georgia,serif" font-size="16" fill="#555">Effect on intolerance of uncertainty (Hedges g, versus control) — two separate meta-analyses, 2023</text>
+<line x1="90" y1="360" x2="820" y2="360" stroke="#999" stroke-width="1.5"/>
+<rect x="190" y="169" width="150" height="191" fill="#B4552D"/>
+<rect x="520" y="70" width="150" height="290" fill="#D9903F"/>
+<text x="265" y="152" text-anchor="middle" font-family="Georgia,serif" font-size="22" fill="#222">g = 0.89</text>
+<text x="595" y="53" text-anchor="middle" font-family="Georgia,serif" font-size="22" fill="#222">g = 1.35</text>
+<text x="265" y="392" text-anchor="middle" font-family="Georgia,serif" font-size="16" fill="#333">28 RCTs, anxiety disorders</text>
+<text x="595" y="392" text-anchor="middle" font-family="Georgia,serif" font-size="16" fill="#333">26 studies, 1,199 adults with GAD</text>
+<text x="40" y="432" font-family="Georgia,serif" font-size="14" fill="#777">Different study pools, so the two bars are not a head-to-head comparison. Both are therapist-delivered treatment, not an app.</text>
+</svg>
