@@ -219,6 +219,14 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
         except (ValueError, KeyError, TypeError):
             raise HTTPException(422, 'invalid decision record')
 
+    @api.get('/decision-records/summary')
+    async def decision_records_summary(request: Request):
+        await subject(request)
+        from .decision_records import summarize
+        from starlette.concurrency import run_in_threadpool
+        return await run_in_threadpool(
+            summarize, str(store.path) + '.decision-records.jsonl')
+
     @api.post('/learning/delete')
     async def learning_delete(request: Request):
         owner = await subject(request)
