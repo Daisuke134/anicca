@@ -168,6 +168,20 @@ def test_chat_companion_total_budget_caps_slow_upstream(monkeypatch):
     assert seen[0] <= 40                       # per-call timeout never exceeds the remaining budget
 
 
+def test_chat_companion_default_budget_below_client_deadline():
+    """The server default must finish below the client's 20 s reply deadline.
+
+    Otherwise a slow reply keeps generating for ~10 s after the iOS client has
+    already given up (ChatClient.replyDeadlineSeconds == 20): a wasted upstream
+    call and an invisible "Anicca is thinking" hang. Pin the default so it can't
+    drift back above the client budget.
+    """
+    from models.manager.product.interventions import ChatCompanion
+    companion = ChatCompanion('https://llm.example/v1', 'm')
+    assert companion.total_budget <= 15
+    assert companion.total_budget < 20
+
+
 def test_chat_companion_retry_gets_only_remaining_budget(monkeypatch):
     import io, json as _json, itertools
     from models.manager.product import interventions
