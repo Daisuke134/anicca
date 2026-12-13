@@ -150,7 +150,7 @@ struct ChatView: View {
         .onDisappear { focused = false; V13Analytics.chatClosed() }   // 別タブに移るときもキーボードを閉じる
         .task {
             guard let b = ManagerConfig.baseURL else { return }
-            await ChatClient.warmUp(baseURL: b)
+            await ChatClient(baseURL: b).warmUp()
             await syncTwinIfNeeded(base: b)
             await loadTwinChip()
         }
@@ -316,7 +316,7 @@ struct ChatView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(quickReplies, id: \.self) { q in
-                            Button { guard pending == 0 else { return }; draft = q; send() } label: {   // 返答待ち中の連打で同じ文が何通も飛ぶのを防ぐ
+                            Button { guard V13ChatSendGate.quickReplyAllowed(pending: pending) else { return }; draft = q; send() } label: {   // 返答待ち中の連打で同じ文が何通も飛ぶのを防ぐ
                                 Text(q).font(.footnote.weight(.semibold)).foregroundStyle(Theme.blue)
                                     .padding(.horizontal, 12).padding(.vertical, 7)
                                     .background(Theme.blueSoft)
@@ -324,7 +324,7 @@ struct ChatView: View {
                                     .overlay(Capsule().stroke(Theme.blueEdge, lineWidth: 2))
                             }
                             .buttonStyle(PillButtonStyle())
-                            .disabled(pending > 0)
+                            .disabled(!V13ChatSendGate.quickReplyAllowed(pending: pending))
                             .opacity(pending > 0 ? 0.5 : 1)
                             .accessibilityIdentifier("v13-quick-reply")
                         }
@@ -405,10 +405,12 @@ struct ChatView: View {
         let rc = recentChat(); if !rc.isEmpty { ctx["recent_chat"] = rc }
         for (k, v) in state.answers where k.hasPrefix("b5_") || k == "risk" || k == "loss" { if let a = v.first { ctx[k] = a } }
         Task {
-            let reply = await ChatClient(baseURL: base).reply(to: text, context: ctx, replyToDeliveryId: replyTo)
+            let outcome = await ChatClient(baseURL: base).reply(to: text, context: ctx, replyToDeliveryId: replyTo)
             await MainActor.run {
                 pending = max(0, pending - 1)
-                if let reply {
+                switch outcome {
+                case .success(let reply, let latencyMs):
+                    V13Analytics.chatReplyLatency(latencyMs: latencyMs)
                     lastFailedText = nil
                     // 判断と「表示した」を表示より先に記録する (Spec 1 v2: 判断は結果より前)。本文は送らない。
                     let sid = "chat-\(UUID().uuidString)"; stimulusId = sid
@@ -417,7 +419,9 @@ struct ChatView: View {
                                                            priorTurns: messages.filter(\.fromUser).count,
                                                            answers: state.answers)
                     messages.append(ChatMessage(fromUser: false, text: reply))
-                } else {
+                case .failure(let reason, let latencyMs):
+                    // 期限切れ・失敗は黙って待たせず、即「もう一度送る」を出す。理由と実測時間を計測に残す。
+                    V13Analytics.chatReplyFailed(reason: reason, latencyMs: latencyMs)
                     failed = true
                     lastFailedText = text
                 }

@@ -3,8 +3,14 @@ import Foundation
 @testable import aniccaios
 
 /// 「Anicca is thinking ...」が出たまま返答が来ない不具合の再発防止:
-/// 返答待ちには必ず総時間の上限があり、超えたら nil (= 画面は再試行ボタンを出す) になること。
+/// 返答待ちには必ず総時間の上限(20秒)があり、超えたら失敗(timeout)になって画面は即「もう一度送る」を出す。
+/// 503 は一度だけ再試行し、クイック返信チップの連打は1リクエストに抑える。
+@MainActor
+@Suite(.serialized)
 struct ChatDeadlineTests {
+
+    // MARK: - ChatDeadline primitive
+
     @Test func returnsResultWhenOperationFinishesBeforeDeadline() async {
         let r = await ChatDeadline.run(seconds: 5) { "reply" }
         #expect(r == "reply")
@@ -21,9 +27,134 @@ struct ChatDeadlineTests {
         #expect(Date().timeIntervalSince(start) < 5)
     }
 
-    @Test func replyDeadlineIsShorterThanOldWorstCase() {
-        // 旧: 3回 x (20秒 + 起こし60秒) まで待った。新: 45秒で打ち切る。
-        #expect(ChatClient.replyDeadlineSeconds <= 60)
-        #expect(ChatClient.replyDeadlineSeconds > 20)
+    @Test func replyDeadlineIsTwentySeconds() {
+        // 45秒はユーザーには固まりに見える。総待ちは20秒で打ち切る。
+        #expect(ChatClient.replyDeadlineSeconds == 20)
+        #expect(ChatClient.replyDeadlineSeconds <= 20)
     }
+
+    // MARK: - Hung URLProtocol: the deadline must fire and report timeout
+
+    @Test func deadlineCancelsHungRequestAndReportsTimeout() async {
+        StubChatURLProtocol.reset()
+        StubChatURLProtocol.hangSuffixes = ["/manager/chat"]   // /auth/guest は即200、/manager/chat は宙吊り
+        StubChatURLProtocol.handler = { req in
+            if req.url?.path.hasSuffix("/auth/guest") == true { return (200, Data(#"{"token":"t"}"#.utf8)) }
+            return (200, Data())   // 宙吊りのためここには来ない
+        }
+        let client = ChatClient(baseURL: URL(string: "https://test.local/api")!,
+                                session: StubChatURLProtocol.session(),
+                                chatSession: StubChatURLProtocol.session(),
+                                deadlineOverride: 0.4)
+        let start = Date()
+        let outcome = await client.reply(to: "hi", context: [:])
+        let elapsed = Date().timeIntervalSince(start)
+        if case .failure(let reason, _) = outcome {
+            #expect(reason == "timeout")
+        } else {
+            Issue.record("expected timeout failure, got \(outcome)")
+        }
+        #expect(elapsed < 3)                                                       // 期限(0.4s)で必ず打ち切る
+        #expect(StubChatURLProtocol.requestCount(suffix: "/manager/chat") >= 1)     // 実際に叩いている
+    }
+
+    // MARK: - 503 retried exactly once, then nil
+
+    @Test func serverErrorRetriesOnceThenFails() async {
+        StubChatURLProtocol.reset()
+        StubChatURLProtocol.handler = { req in
+            if req.url?.path.hasSuffix("/auth/guest") == true { return (200, Data(#"{"token":"t"}"#.utf8)) }
+            return (503, Data())   // /manager/chat は常に503
+        }
+        let client = ChatClient(baseURL: URL(string: "https://test.local/api")!,
+                                session: StubChatURLProtocol.session(),
+                                chatSession: StubChatURLProtocol.session())
+        let outcome = await client.reply(to: "hi", context: [:])
+        if case .failure(let reason, _) = outcome {
+            #expect(reason == "http_503")
+        } else {
+            Issue.record("expected http_503 failure, got \(outcome)")
+        }
+        // 初回 + 一度だけ再試行 = 2回。3回以上叩いたら回帰。
+        #expect(StubChatURLProtocol.requestCount(suffix: "/manager/chat") == 2)
+    }
+
+    // MARK: - Quick-reply chip double-tap starts one request
+
+    @Test func chipDoubleTapStartsOneRequest() async {
+        StubChatURLProtocol.reset()
+        StubChatURLProtocol.handler = { req in
+            if req.url?.path.hasSuffix("/auth/guest") == true { return (200, Data(#"{"token":"t"}"#.utf8)) }
+            return (200, Data(#"{"reply":"ok"}"#.utf8))
+        }
+        let client = ChatClient(baseURL: URL(string: "https://test.local/api")!,
+                                session: StubChatURLProtocol.session(),
+                                chatSession: StubChatURLProtocol.session())
+        let model = HungaryDoubleTap(client: client)
+        // 同じチップを返答待ちの間に2回叩く。ChatView と同じ V13ChatSendGate で判定する。
+        async let a: Void = model.tap()
+        async let b: Void = model.tap()
+        _ = await (a, b)
+        #expect(StubChatURLProtocol.requestCount(suffix: "/manager/chat") == 1)
+    }
+}
+
+/// ChatView のクイック返信チップと同じゲートを持つ小さなモデル。
+/// pending>0 の間のタップを落とし、1タップ=1リクエストを保証する。
+@MainActor
+private final class HungaryDoubleTap {
+    private let client: ChatClient
+    private var pending = 0
+    init(client: ChatClient) { self.client = client }
+    func tap() async {
+        guard V13ChatSendGate.quickReplyAllowed(pending: pending) else { return }
+        pending += 1
+        _ = await client.reply(to: "hi", context: [:])
+        pending = max(0, pending - 1)
+    }
+}
+
+/// /manager/chat と /auth/guest を差し替えるテスト用 URLProtocol。
+/// hangSuffixes に入れたパスは応答を返さず宙吊りにし、総待ちの期限が効くことを確かめる。
+final class StubChatURLProtocol: URLProtocol {
+    static var handler: ((URLRequest) -> (Int, Data))?
+    static var hangSuffixes: [String] = []
+    static var observed: [String] = []
+
+    static func reset() {
+        handler = nil
+        hangSuffixes = []
+        observed = []
+    }
+    static func requestCount(suffix: String) -> Int {
+        observed.filter { $0.hasSuffix(suffix) }.count
+    }
+    static func session() -> URLSession {
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubChatURLProtocol.self]
+        config.timeoutIntervalForRequest = 12
+        config.timeoutIntervalForResource = 20
+        return URLSession(configuration: config)
+    }
+
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        let path = request.url?.path ?? ""
+        Self.observed.append(path)
+        if Self.hangSuffixes.contains(where: { path.hasSuffix($0) }) {
+            return   // 応答しない -> URLSession の総待ち(resource)か ChatDeadline の期限で打ち切られる
+        }
+        guard let handler = Self.handler else {
+            client?.urlProtocol(self, didFailWithError: URLError(.badServerResponse))
+            return
+        }
+        let (code, data) = handler(request)
+        let resp = HTTPURLResponse(url: request.url!, statusCode: code, httpVersion: nil, headerFields: nil)!
+        client?.urlProtocol(self, didReceive: resp, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: data)
+        client?.urlProtocolDidFinishLoading(self)
+    }
+    override func stopLoading() {}
 }
