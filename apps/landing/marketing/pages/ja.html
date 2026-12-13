@@ -307,6 +307,18 @@ footer a:hover { color: #111112; }
 <div class="dots" id="onto-dots"></div><div class="legend" id="onto-legend"></div>
 <ul class="platforms" id="onto-platforms"></ul>
 <p class="note">誰・瞬間・執着・介入・反応を1つのグラフで結ぶ。完全接続0面も、そのまま表示する。 <a href="/open">実数ダッシュボード</a></p></div></section>
+
+<section id="rankings"><h2>世界で何位か。</h2><p class="section-lead">測れない・比較できない・評価できないものは改善できない。だから世界一が誰か、私たちがどこにいるかを公開する。実測か、正直に未計測か、そのどちらかだけ。</p>
+<div id="rankings-body"><p>世界順位を読み込み中…</p></div>
+<p><a href="/open">順位表と出典の全文はオープンダッシュボードへ</a></p></section>
+<script>
+(function(){function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function render(d){var el=document.getElementById('rankings-body');if(!el)return;
+el.innerHTML=d.domains.map(function(dom){return '<h3>'+esc(dom.title_ja)+'</h3><p><b>世界一:</b> '+esc(dom.world_best)+'</p><p><b>アニッチャ:</b> '+esc(dom.anicca_rank)+'</p><p>'+esc(dom.anicca_measured)+'</p>';}).join('')
++'<p>更新 '+esc(d.updated_at)+' · 毎時更新</p>';}
+function load(){fetch('/open/world-rankings.json',{cache:'no-store'}).then(function(r){return r.json();}).then(render).catch(function(){});}
+load();setInterval(load,15*60*1000);})();
+</script>
 <section id="how"><h2>まずシミュレーション。介入は1回。</h2><ol class="steps"><li><span class="step-n">1</span><div><h3>オントロジー</h3><p>状況・刺激・実測反応を1つのグラフで結ぶ。</p></div></li><li><span class="step-n">2</span><div><h3>予測</h3><p>統一人口ツインが各案の着地を予測する。</p></div></li><li><span class="step-n">3</span><div><h3>選択</h3><p>最良の介入が勝つ。沈黙を選ぶことも含めて。</p></div></li><li><span class="step-n">4</span><div><h3>実行</h3><p>瞬間が起きる面へ届ける。</p></div></li><li><span class="step-n">5</span><div><h3>実測</h3><p>現実の反応を予測と比べる。</p></div></li><li><span class="step-n">6</span><div><h3>学習</h3><p>diffがツインへ戻り、ループが閉じる。</p></div></li></ol></section>
 <section id="surfaces"><h2>1つの知性、全ての面へ。</h2><div class="cards"><article><div class="card-head"><h3>アプリ</h3><span class="state">公開中</span></div><p>iOSアプリが最初の入口。前面にマスコット、裏にManager。</p></article><article><div class="card-head"><h3>SNS</h3><span class="state">公開中</span></div><p>毎日の介入投稿。投稿前にシミュレーション、面ごとに実測。</p></article><article><div class="card-head"><h3>ライブ配信</h3><span class="state">配信中</span></div><p>マスコットがYouTube Liveで喋る。チャットが介入データになる。</p></article><article><div class="card-head"><h3>エンタープライズ</h3><span class="state">開発中</span></div><p>組織向けの行動シミュレーションと介入。</p></article></div></section>
 <section id="values" class="values"><h2>One flesh.</h2><p>一部が学んだことは全身が知る。一部が苦しめば全身が感じる。人間をループに入れず、単一の機械にも依存しない。苦しみの終わりに向かう、1つの生きている身体。</p></section>

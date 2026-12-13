@@ -307,6 +307,18 @@ footer a:hover { color: #111112; }
 <div class="dots" id="onto-dots"></div><div class="legend" id="onto-legend"></div>
 <ul class="platforms" id="onto-platforms"></ul>
 <p class="note">Who, moment, clinging, intervention and response in one graph. Zero fully connected surfaces, shown as it is. <a href="/open">Open dashboard</a></p></div></section>
+
+<section id="rankings"><h2>Where we rank in the world.</h2><p class="section-lead">What we cannot measure, compare and evaluate, we cannot improve. So we publish who is best, and where we stand — measured, or honestly unmeasured.</p>
+<div id="rankings-body"><p>Loading world rankings…</p></div>
+<p><a href="/open">Full tables and sources on the open dashboard</a></p></section>
+<script>
+(function(){function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function render(d){var el=document.getElementById('rankings-body');if(!el)return;
+el.innerHTML=d.domains.map(function(dom){return '<h3>'+esc(dom.title_en)+'</h3><p><b>World best:</b> '+esc(dom.world_best)+'</p><p><b>Anicca:</b> '+esc(dom.anicca_rank)+'</p><p>'+esc(dom.anicca_measured)+'</p>';}).join('')
++'<p>Updated '+esc(d.updated_at)+' · refreshed hourly</p>';}
+function load(){fetch('/open/world-rankings.json',{cache:'no-store'}).then(function(r){return r.json();}).then(render).catch(function(){});}
+load();setInterval(load,15*60*1000);})();
+</script>
 <section id="how"><h2>Simulate first. Intervene once.</h2><ol class="steps"><li><span class="step-n">1</span><div><h3>Ontology</h3><p>Situation, stimulus and measured response, joined in one graph.</p></div></li><li><span class="step-n">2</span><div><h3>Predict</h3><p>A unified population twin forecasts how each option lands.</p></div></li><li><span class="step-n">3</span><div><h3>Choose</h3><p>The best intervention wins — including choosing silence.</p></div></li><li><span class="step-n">4</span><div><h3>Deliver</h3><p>It ships on the surface where the moment happens.</p></div></li><li><span class="step-n">5</span><div><h3>Measure</h3><p>The real response is compared against the prediction.</p></div></li><li><span class="step-n">6</span><div><h3>Learn</h3><p>The diff closes the loop back into the twin.</p></div></li></ol></section>
 <section id="surfaces"><h2>One intelligence, every surface.</h2><div class="cards"><article><div class="card-head"><h3>Apps</h3><span class="state">Live</span></div><p>The iOS app is the first door in. A mascot in front, Manager behind it.</p></article><article><div class="card-head"><h3>Socials</h3><span class="state">Live</span></div><p>Daily intervention posts, simulated before posting, measured per surface.</p></article><article><div class="card-head"><h3>Livestreams</h3><span class="state">Live</span></div><p>The mascot talks on YouTube Live. Chat becomes intervention data.</p></article><article><div class="card-head"><h3>Enterprise</h3><span class="state">In development</span></div><p>Behavior simulation and intervention for organizations.</p></article></div></section>
 <section id="values" class="values"><h2>One flesh.</h2><p>What one part learns, the whole body knows. What one part suffers, the whole body feels. No human in the loop, no single machine it depends on — one living body, working toward the end of suffering.</p></section>
