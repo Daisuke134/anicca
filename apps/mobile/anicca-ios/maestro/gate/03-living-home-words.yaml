@@ -20,6 +20,7 @@ tags: [e2e-gate]
     text: "許可しない|Don't Allow|Don’t Allow"
     optional: true
     retryTapIfNoChange: false
+- runFlow: _gate_ensure_home.yaml
 - extendedWaitUntil:
     visible:
       id: "v13-mascot-stage"
