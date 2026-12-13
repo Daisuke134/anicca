@@ -1,350 +1,159 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="index,follow"><title>Anicca — End suffering</title>
-<meta name="description" content="End suffering. Anicca simulates how people respond before acting, then delivers the one intervention that helps. Everything simulated, everything on one ontology.">
+<meta name="description" content="End suffering. Anicca simulates how people respond before acting, then delivers the one intervention that helps.">
 <link rel="canonical" href="https://aniccaai.com/en">
 <link rel="alternate" hreflang="en" href="https://aniccaai.com/en">
 <link rel="alternate" hreflang="ja" href="https://aniccaai.com/ja">
 <link rel="alternate" hreflang="x-default" href="https://aniccaai.com/en">
-<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="icon" type="image/webp" href="/assets/manager-site/apps/6755129214.webp">
 <meta property="og:title" content="Anicca — End suffering">
-<meta property="og:description" content="End suffering. Anicca simulates how people respond before acting, then delivers the one intervention that helps. Everything simulated, everything on one ontology.">
-<meta property="og:image" content="https://aniccaai.com/anicca-app-icon.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Anicca", "url": "https://aniccaai.com/en", "description": "End suffering. Anicca simulates how people respond before acting, then delivers the one intervention that helps. Everything simulated, everything on one ontology.", "inLanguage": "en", "publisher": {"@type": "Organization", "name": "Anicca", "url": "https://aniccaai.com", "logo": "https://aniccaai.com/anicca-app-icon.png"}}</script>
-<style>/* Muse design language, measured 2026-12-14: #fcfcfc canvas, #111112 ink,
-   secondary rgba(0,4,9,.59), one action blue #0088ff, flat white cards
-   (radius 24, no border, no shadow), pill actions, hierarchy by type. */
-body{margin:0;background:#fcfcfc;color:#111112;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased}
-* { box-sizing: border-box; }
-a { color: inherit; text-decoration: none; }
-a:focus-visible, .cta:focus-visible {
-  outline: 2px solid #0088ff;
-  outline-offset: 3px;
-}
-
-.nav {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.brand img { border-radius: 8px; display: block; }
-.nav nav { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
-.nav nav a {
-  font-size: 14px;
-  font-weight: 500;
-  color: rgba(0,4,9,.59);
-  padding: 8px 14px;
-  border-radius: 999px;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-.nav nav a:hover { background: rgba(0,0,0,.05); color: #111112; }
-
-main { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
-
-.hero {
-  text-align: center;
-  padding: clamp(96px, 18vh, 200px) 0 clamp(72px, 12vh, 128px);
-  animation: enter 0.7s ease both;
-}
-@keyframes enter {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero { animation: none; }
-  .pulse { animation: none; }
-}
-.hero h1 {
-  font-size: clamp(44px, 7vw, 72px);
-  font-weight: 500;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  margin: 0 0 24px;
-}
-.lead {
-  font-size: clamp(17px, 2.2vw, 20px);
-  line-height: 1.55;
-  color: rgba(0,4,9,.59);
-  max-width: 680px;
-  margin: 0 auto 36px;
-}
-.actions {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-.cta {
-  display: inline-flex;
-  align-items: center;
-  height: 52px;
-  padding: 0 32px;
-  border-radius: 999px;
-  background: #0088ff;
-  color: #fff;
-  font-size: 16px;
-  font-weight: 600;
-  transition: transform 0.15s ease, background 0.15s ease;
-}
-.cta:hover { background: #0077e0; transform: translateY(-1px); }
-.cta:active { transform: translateY(0); }
-.ghost {
-  display: inline-flex;
-  align-items: center;
-  height: 52px;
-  padding: 0 32px;
-  border-radius: 999px;
-  background: rgba(0,0,0,.05);
-  font-size: 16px;
-  font-weight: 600;
-  transition: background 0.15s ease;
-}
-.ghost:hover { background: rgba(0, 0, 0, 0.09); }
-.sub { font-size: 13px; color: rgba(0,7,17,.37); margin: 18px 0 0; }
-
-section { padding: clamp(56px, 10vh, 96px) 0 0; }
-section h2, .final h2 {
-  font-size: clamp(30px, 4.5vw, 44px);
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  line-height: 1.15;
-  margin: 0 0 14px;
-  text-align: center;
-}
-.section-lead {
-  text-align: center;
-  color: rgba(0,4,9,.59);
-  font-size: 17px;
-  line-height: 1.55;
-  max-width: 640px;
-  margin: 0 auto 36px;
-}
-
-/* Ontology live card */
-.onto {
-  background: #fff;
-  border-radius: 24px;
-  padding: clamp(24px, 4vw, 40px);
-  max-width: 880px;
-  margin: 0 auto;
-}
-.onto-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 13px;
-  color: rgba(0,7,17,.37);
-  margin-bottom: 28px;
-}
-.live { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: rgba(0,4,9,.59); }
-.pulse {
-  width: 8px; height: 8px; border-radius: 50%;
-  background: #25b159;
-  animation: onto-pulse 2s ease infinite;
-}
-@keyframes onto-pulse { 50% { opacity: 0.35; } }
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
-  margin-bottom: 28px;
-}
-.stats strong {
-  display: block;
-  font-size: clamp(26px, 4vw, 38px);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-.stats span { font-size: 13px; color: rgba(0,4,9,.59); }
-.dots { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 14px; }
-.dot { width: 9px; height: 9px; border-radius: 50%; }
-.legend {
-  display: flex; flex-wrap: wrap; gap: 18px;
-  font-size: 13px; color: rgba(0,4,9,.59);
-  padding-bottom: 20px;
-  border-bottom: 1px solid rgba(0,0,0,.08);
-}
-.legend i, .pname i {
-  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-  margin-right: 6px;
-}
-.platforms { list-style: none; margin: 20px 0 0; padding: 0; }
-.platforms li {
-  display: grid;
-  grid-template-columns: 150px 1fr 48px;
-  align-items: center;
-  gap: 14px;
-  padding: 7px 0;
-  font-size: 14px;
-}
-.bar { height: 6px; border-radius: 999px; background: rgba(0,0,0,.05); overflow: hidden; }
-.bar span { display: block; height: 100%; border-radius: 999px; background: #25b159; }
-.prate { text-align: right; color: rgba(0,4,9,.59); font-variant-numeric: tabular-nums; }
-.note { font-size: 14px; line-height: 1.6; color: rgba(0,4,9,.59); margin: 22px 0 0; }
-.note a { color: #0088ff; font-weight: 500; }
-
-/* Steps */
-.steps {
-  list-style: none;
-  margin: 36px auto 0;
-  padding: 0;
-  max-width: 880px;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0 48px;
-}
-.steps li {
-  display: flex;
-  gap: 18px;
-  padding: 22px 0;
-  border-top: 1px solid rgba(0,0,0,.08);
-}
-.step-n {
-  flex: none;
-  width: 32px; height: 32px;
-  border-radius: 50%;
-  background: rgba(0,0,0,.05);
-  display: grid; place-items: center;
-  font-size: 14px; font-weight: 600;
-}
-.steps h3 { font-size: 17px; font-weight: 600; margin: 4px 0 6px; }
-.steps p { font-size: 15px; line-height: 1.6; color: rgba(0,4,9,.59); margin: 0; }
-
-/* Surfaces */
-.cards {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-  max-width: 880px;
-  margin: 36px auto 0;
-}
-.cards article {
-  background: #fff;
-  border-radius: 24px;
-  padding: 28px;
-  transition: transform 0.15s ease;
-}
-.cards article:hover { transform: translateY(-2px); }
-.card-head {
-  display: flex; justify-content: space-between; align-items: center;
-  margin-bottom: 10px;
-}
-.cards h3 { font-size: 19px; font-weight: 600; margin: 0; }
-.state {
-  font-size: 12px; font-weight: 600;
-  color: rgba(0,4,9,.59);
-  background: rgba(0,0,0,.05);
-  padding: 4px 12px;
-  border-radius: 999px;
-}
-.cards p { font-size: 15px; line-height: 1.6; color: rgba(0,4,9,.59); margin: 0; }
-
-.values { text-align: center; }
-.values p {
-  font-size: clamp(17px, 2.4vw, 21px);
-  line-height: 1.65;
-  color: rgba(0,4,9,.59);
-  max-width: 680px;
-  margin: 0 auto;
-}
-
-.final {
-  text-align: center;
-  padding: clamp(80px, 14vh, 140px) 0 clamp(72px, 12vh, 120px);
-}
-.final p {
-  font-size: 17px; line-height: 1.55; color: rgba(0,4,9,.59);
-  max-width: 560px; margin: 0 auto 32px;
-}
-
-footer {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 28px 24px 40px;
-  border-top: 1px solid rgba(0,0,0,.08);
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  font-size: 13px;
-  color: rgba(0,7,17,.37);
-}
-footer a:hover { color: #111112; }
-
-@media (max-width: 720px) {
-  .nav nav a:not(:last-child) { display: none; }
-  .stats { grid-template-columns: repeat(2, 1fr); }
-  .steps, .cards { grid-template-columns: 1fr; }
-  .platforms li { grid-template-columns: 110px 1fr 44px; }
-  .actions .cta, .actions .ghost { width: 100%; justify-content: center; }
-}
+<meta property="og:description" content="End suffering. Anicca simulates how people respond before acting, then delivers the one intervention that helps.">
+<meta property="og:image" content="https://aniccaai.com/assets/manager-site/apps/6755129214.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Anicca","url":"https://aniccaai.com/en","description":"End suffering. Anicca simulates how people respond before acting, then delivers the one intervention that helps.","inLanguage":"en","publisher":{"@type":"Organization","name":"Anicca","url":"https://aniccaai.com","logo":"https://aniccaai.com/assets/manager-site/apps/6755129214.webp"}}</script>
+<style>
+:root{--ink:#111112;--sub:rgba(0,4,9,.59);--faint:rgba(0,7,17,.37);--blue:#0088ff;--green:#25b159;--card:#fff;--wash:rgba(0,0,0,.05)}
+*{box-sizing:border-box}body{margin:0;background:#fcfcfc;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}a:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.nav{max-width:1200px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;position:sticky;top:0;background:rgba(252,252,252,.86);backdrop-filter:blur(14px);z-index:9}
+.brand{display:inline-flex;align-items:center;gap:10px;font-size:18px;font-weight:600}.brand img{border-radius:9px;display:block}
+.nav nav{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.nav nav a{font-size:14px;font-weight:500;color:var(--sub);padding:8px 13px;border-radius:999px}.nav nav a:hover{background:var(--wash);color:var(--ink)}
+.nav .pill{background:var(--blue);color:#fff;font-weight:600}.nav .pill:hover{background:#0077e0;color:#fff}
+main{max-width:1200px;margin:0 auto;padding:0 24px}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding:clamp(56px,10vh,110px) 0 clamp(48px,8vh,80px)}
+.mascot-wrap{display:flex;align-items:flex-end;gap:14px;margin-bottom:26px}
+.mascot{width:104px;height:104px;border-radius:28px;animation:float 3.6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1.5deg)}}
+.bubble{background:var(--card);border-radius:20px 20px 20px 6px;padding:13px 17px;font-size:15px;font-weight:500;max-width:300px;box-shadow:0 10px 34px rgba(0,0,0,.06);min-height:48px}
+.bubble span{display:block;animation:swap 9s ease infinite}
+@keyframes swap{0%,28%{opacity:1}33%,61%{opacity:.25}66%,94%{opacity:1}100%{opacity:1}}
+h1{font-size:clamp(52px,7.4vw,84px);font-weight:500;line-height:1.04;letter-spacing:-.025em;margin:0 0 22px}
+.lead{font-size:clamp(17px,2.2vw,20px);line-height:1.58;color:var(--sub);max-width:560px;margin:0 0 32px}
+.actions{display:flex;gap:12px;flex-wrap:wrap}.cta{display:inline-flex;align-items:center;height:52px;padding:0 30px;border-radius:999px;background:var(--blue);color:#fff;font-size:16px;font-weight:600;transition:transform .15s,background .15s}.cta:hover{background:#0077e0;transform:translateY(-1px)}
+.ghost{display:inline-flex;align-items:center;height:52px;padding:0 30px;border-radius:999px;background:var(--wash);font-size:16px;font-weight:600}.ghost:hover{background:rgba(0,0,0,.09)}
+.sub{font-size:13px;color:var(--faint);margin:16px 0 0}
+.phone{width:min(340px,86vw);margin:0 auto;background:#111112;border-radius:48px;padding:11px;box-shadow:0 34px 80px rgba(0,0,0,.18);animation:enter .8s ease both}
+@keyframes enter{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.screen{background:#eef7ee;border-radius:38px;overflow:hidden;aspect-ratio:9/19.2;display:flex;flex-direction:column}
+.screen video{width:100%;height:100%;object-fit:cover;display:block}
+.phone-cap{text-align:center;font-size:13px;color:var(--faint);margin-top:16px}
+section{padding:clamp(56px,10vh,96px) 0 0}
+section h2,.final h2{font-size:clamp(30px,4.5vw,46px);font-weight:500;letter-spacing:-.018em;line-height:1.14;margin:0 0 14px;text-align:center}
+.section-lead{text-align:center;color:var(--sub);font-size:17px;line-height:1.58;max-width:660px;margin:0 auto 38px}
+.films{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:980px;margin:0 auto}
+.film{background:var(--card);border-radius:28px;padding:22px;text-align:center}
+.film video{width:100%;border-radius:20px;display:block;background:#0b2e1d}
+.film .portrait{width:min(250px,70%);margin:0 auto;aspect-ratio:9/16;object-fit:cover}
+.film h3{font-size:18px;margin:18px 0 6px}.film p{color:var(--sub);font-size:15px;line-height:1.6;margin:0}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1080px;margin:0 auto}
+.cards article{background:var(--card);border-radius:24px;padding:24px;transition:transform .15s}.cards article:hover{transform:translateY(-3px)}
+.cards .ico{font-size:26px;display:block;margin-bottom:14px}.cards h3{font-size:17px;margin:0 0 7px}.cards p{font-size:14px;line-height:1.6;color:var(--sub);margin:0}
+.state{display:inline-block;font-size:11px;font-weight:700;color:var(--sub);background:var(--wash);padding:3px 10px;border-radius:999px;margin-bottom:12px}
+.flow{display:flex;align-items:stretch;justify-content:center;gap:0;max-width:980px;margin:0 auto;flex-wrap:wrap}
+.step{flex:1;min-width:180px;background:var(--card);border-radius:24px;padding:26px 22px;text-align:center}
+.step b{display:block;font-size:19px;margin-bottom:8px}.step p{color:var(--sub);font-size:14px;line-height:1.6;margin:0}
+.arrow{align-self:center;font-size:22px;color:var(--blue);padding:0 10px;animation:nudge 1.8s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(5px)}}
+.bench{max-width:880px;margin:0 auto;background:var(--card);border-radius:28px;padding:clamp(24px,4vw,40px)}
+.brow{padding:20px 0;border-top:1px solid rgba(0,0,0,.08)}.brow:first-child{border-top:0;padding-top:4px}
+.bhead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.bhead h3{margin:0;font-size:18px}.rank{font-weight:700;color:var(--blue)}
+.bars{display:grid;gap:8px}.bar-row{display:grid;grid-template-columns:150px 1fr 64px;gap:12px;align-items:center;font-size:13px;color:var(--sub)}
+.bar{height:10px;background:var(--wash);border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;border-radius:999px;background:#c9c9cc;animation:grow 1.2s ease both;transform-origin:left}
+.bar i.us{background:var(--blue)}@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.bnote{font-size:14px;color:var(--sub);line-height:1.6;margin:12px 0 0}.bnote a{color:var(--blue);font-weight:600}
+.model{max-width:880px;margin:0 auto;background:#111112;color:#fff;border-radius:28px;padding:clamp(28px,4vw,44px);display:flex;gap:28px;align-items:center}
+.model img{width:92px;height:92px;border-radius:24px;animation:float 3.6s ease-in-out infinite}
+.model h3{font-size:26px;margin:0 0 10px;font-weight:500}.model p{color:rgba(255,255,255,.72);line-height:1.65;margin:0 0 14px}.model a{color:#6db9ff;font-weight:600}
+.values{text-align:center}.values p{font-size:clamp(17px,2.4vw,21px);line-height:1.65;color:var(--sub);max-width:680px;margin:0 auto}
+.final{text-align:center;padding:clamp(80px,14vh,130px) 0 clamp(72px,12vh,110px)}
+.final img{width:110px;height:110px;border-radius:30px;animation:float 3.6s ease-in-out infinite;margin-bottom:24px}
+.final p{font-size:17px;color:var(--sub);max-width:560px;margin:0 auto 30px;line-height:1.58}
+footer{max-width:1200px;margin:0 auto;padding:28px 24px 42px;border-top:1px solid rgba(0,0,0,.08);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--faint)}
+@media(max-width:860px){.hero{grid-template-columns:1fr;text-align:center}.lead{margin-inline:auto}.actions,.mascot-wrap{justify-content:center}.cards{grid-template-columns:repeat(2,1fr)}.films{grid-template-columns:1fr}.model{flex-direction:column;text-align:center}.arrow{transform:rotate(90deg)}}
+@media(max-width:560px){.cards{grid-template-columns:1fr}.nav nav a:not(.pill):not(:last-child){display:none}.bar-row{grid-template-columns:104px 1fr 52px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<header class="nav"><a class="brand" href="#"><img src="/anicca-app-icon.png" alt="" width="28" height="28">Anicca</a>
-<nav><a href="#ontology">Ontology</a><a href="#how">How it works</a><a href="#surfaces">Surfaces</a><a href="#values">Values</a><a href="/open">Open dashboard</a><a href="/ja">日本語</a></nav></header>
+<header class="nav"><a class="brand" href="#"><img src="/assets/manager-site/apps/6755129214.webp" alt="" width="32" height="32">Anicca</a>
+<nav><a href="#app">App</a><a href="#surfaces">Interventions</a><a href="#benchmarks">Benchmarks</a><a href="#model">Model</a><a href="/open">Open dashboard</a><a href="/ja">日本語</a><a class="pill" href="https://apps.apple.com/app/id6755129214?pt=93486075&ct=home_en&mt=8">Get the app</a></nav></header>
 <main>
-<div class="hero"><h1>End suffering.</h1><p class="lead">Anicca simulates how people respond before acting, then delivers the one intervention that helps — a word, a joke, or silence. Everything simulated. Everything on one ontology.</p>
-<div class="actions"><a class="cta" href="https://apps.apple.com/app/id6755129214?pt=93486075&ct=home_en&mt=8">Try Anicca on iOS</a><a class="ghost" href="#ontology">See it live below</a></div>
+<div class="hero"><div>
+<div class="mascot-wrap"><img class="mascot" src="/assets/manager-site/apps/6755129214.webp" alt="Anicca mascot"><div class="bubble"><span id="bubble">Hey — let's do today's quest together.</span></div></div>
+<h1>End suffering.</h1><p class="lead">Anicca is the mascot who talks with you. Behind it, Manager simulates how people respond before acting — then delivers the one intervention that helps: a word, a joke, or silence.</p>
+<div class="actions"><a class="cta" href="https://apps.apple.com/app/id6755129214?pt=93486075&ct=home_en&mt=8">Try Anicca on iOS</a><a class="ghost" href="#app">Watch it work</a></div>
 <p class="sub">Free to download · iOS 17 or later · 6 languages</p></div>
-<section id="ontology"><h2>The whole ontology, live.</h2><p class="section-lead">Every person, surface, intervention and measured response we operate — connected, stale or disconnected, on this page.</p>
-<div class="onto"><div class="onto-head"><span class="live"><span class="pulse"></span><span id="onto-live">Latest snapshot</span></span><span id="onto-updated">2026-12-14 00:14 JST</span></div>
-<div class="stats">
-<div><strong id="st-objects">1,039</strong><span>objects</span></div>
-<div><strong id="st-links">2,160</strong><span>links</span></div>
-<div><strong id="st-fresh">135/240</strong><span>observations fresh</span></div>
-<div><strong id="st-full">0</strong><span>fully connected surfaces</span></div></div>
-<div class="dots" id="onto-dots"></div><div class="legend" id="onto-legend"></div>
-<ul class="platforms" id="onto-platforms"></ul>
-<p class="note">Who, moment, clinging, intervention and response in one graph. Zero fully connected surfaces, shown as it is. <a href="/open">Open dashboard</a></p></div></section>
+<div><div class="phone"><div class="screen"><video src="/home/app-quest.mp4" poster="/home/app-quest.jpg" autoplay muted loop playsinline></video></div></div>
+<p class="phone-cap">The real app experience — intervention quests</p></div></div>
 
-<section id="rankings"><h2>Where we rank in the world.</h2><p class="section-lead">What we cannot measure, compare and evaluate, we cannot improve. So we publish who is best, and where we stand — measured, or honestly unmeasured.</p>
-<div id="rankings-body"><p>Loading world rankings…</p></div>
-<p><a href="/open">Full tables and sources on the open dashboard</a></p></section>
-<script>
-(function(){function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function render(d){var el=document.getElementById('rankings-body');if(!el)return;
-el.innerHTML=d.domains.map(function(dom){return '<h3>'+esc(dom.title_en)+'</h3><p><b>World best:</b> '+esc(dom.world_best)+'</p><p><b>Anicca:</b> '+esc(dom.anicca_rank)+'</p><p>'+esc(dom.anicca_measured)+'</p>';}).join('')
-+'<p>Updated '+esc(d.updated_at)+' · refreshed hourly</p>';}
-function load(){fetch('/open/world-rankings.json',{cache:'no-store'}).then(function(r){return r.json();}).then(render).catch(function(){});}
-load();setInterval(load,15*60*1000);})();
-</script>
-<section id="how"><h2>Simulate first. Intervene once.</h2><ol class="steps"><li><span class="step-n">1</span><div><h3>Ontology</h3><p>Situation, stimulus and measured response, joined in one graph.</p></div></li><li><span class="step-n">2</span><div><h3>Predict</h3><p>A unified population twin forecasts how each option lands.</p></div></li><li><span class="step-n">3</span><div><h3>Choose</h3><p>The best intervention wins — including choosing silence.</p></div></li><li><span class="step-n">4</span><div><h3>Deliver</h3><p>It ships on the surface where the moment happens.</p></div></li><li><span class="step-n">5</span><div><h3>Measure</h3><p>The real response is compared against the prediction.</p></div></li><li><span class="step-n">6</span><div><h3>Learn</h3><p>The diff closes the loop back into the twin.</p></div></li></ol></section>
-<section id="surfaces"><h2>One intelligence, every surface.</h2><div class="cards"><article><div class="card-head"><h3>Apps</h3><span class="state">Live</span></div><p>The iOS app is the first door in. A mascot in front, Manager behind it.</p></article><article><div class="card-head"><h3>Socials</h3><span class="state">Live</span></div><p>Daily intervention posts, simulated before posting, measured per surface.</p></article><article><div class="card-head"><h3>Livestreams</h3><span class="state">Live</span></div><p>The mascot talks on YouTube Live. Chat becomes intervention data.</p></article><article><div class="card-head"><h3>Enterprise</h3><span class="state">In development</span></div><p>Behavior simulation and intervention for organizations.</p></article></div></section>
-<section id="values" class="values"><h2>One flesh.</h2><p>What one part learns, the whole body knows. What one part suffers, the whole body feels. No human in the loop, no single machine it depends on — one living body, working toward the end of suffering.</p></section>
-<div class="final"><h2>Start where suffering is.</h2><p>A three-minute check-in builds your twin. Then Anicca intervenes only when it helps.</p>
+<section id="app"><h2>Talk. It helps. It sticks.</h2>
+<p class="section-lead">Three-minute quests that name the rumination, streaks and XP, a mascot that reacts. The intervention itself, gamified.</p>
+<div class="films">
+<div class="film"><video class="portrait" src="/home/app-quest.mp4" poster="/home/app-quest.jpg" autoplay muted loop playsinline></video>
+<h3>Intervention quests</h3><p>The twin-chosen next move appears on your path. Finish it, earn XP, grow the streak.</p></div>
+<div class="film"><video src="/home/mascot-live.mp4" poster="/home/mascot-live.jpg" autoplay muted loop playsinline></video>
+<h3>The mascot, live</h3><p>Idle motion, blinking, expressions, a voice. The avatar actually streaming on YouTube Live.</p></div>
+</div></section>
+
+<section id="surfaces"><h2>One intelligence, every surface.</h2>
+<p class="section-lead">Intervention is not iOS-only. The same Manager delivers wherever suffering happens.</p>
+<div class="cards"><article><span class="ico">📱</span><span class="state">Live</span><h3>iOS</h3><p>Talk with the mascot. A three-minute check-in builds your twin.</p></article><article><span class="ico">💻</span><span class="state">Live</span><h3>macOS</h3><p>One timely word while you work — nothing more.</p></article><article><span class="ico">🌐</span><span class="state">In development</span><h3>Chrome</h3><p>Intervene in the browser, where the moment happens.</p></article><article><span class="ico">🤖</span><span class="state">In development</span><h3>Android</h3><p>The same mascot and Manager, coming to Android.</p></article><article><span class="ico">💬</span><span class="state">Live</span><h3>Socials</h3><p>Daily intervention posts, simulated before posting.</p></article><article><span class="ico">🎙️</span><span class="state">Live</span><h3>Livestreams</h3><p>The mascot talks on YouTube Live. Chat becomes intervention data.</p></article><article><span class="ico">🧑‍💻</span><span class="state">Live</span><h3>Client work</h3><p>Intervention creative and client delivery, tested before it ships.</p></article><article><span class="ico">🏢</span><span class="state">In development</span><h3>Enterprise</h3><p>Behavior simulation and intervention for organizations.</p></article></div></section>
+
+<section id="how"><h2>Simulate first. Intervene once.</h2>
+<p class="section-lead">Every post, video and intervention is compared on the unified population twin and preregistered before it ships. The diff makes the twin smarter.</p>
+<div class="flow">
+<div class="step"><b>Simulate</b><p>Sample similar people from a 270-person roster and 5,000-person population; compare candidates.</p></div><span class="arrow">→</span>
+<div class="step"><b>Intervene</b><p>Only the best move ships — including silence, when silence wins.</p></div><span class="arrow">→</span>
+<div class="step"><b>Measure & learn</b><p>Publish prediction vs reality, and update the model and twin from the diff.</p></div>
+</div></section>
+
+<section id="benchmarks"><h2>Where we rank in the world.</h2>
+<p class="section-lead">What we cannot measure, we cannot improve. Winner numbers next to ours — unmeasured shown as unmeasured.</p>
+<div class="bench" id="bench">
+<div class="brow"><div class="bhead"><h3>Human behavior simulation</h3><span class="rank">Unranked — calibrating</span></div>
+<div class="bars">
+<div class="bar-row"><span>Grok</span><span class="bar"><i style="width:71%"></i></span><span>0.355</span></div>
+<div class="bar-row"><span>GPT</span><span class="bar"><i style="width:71%"></i></span><span>0.356</span></div>
+<div class="bar-row"><span>Manager v1</span><span class="bar"><i class="us" style="width:77%"></i></span><span>0.383</span></div></div>
+<p class="bnote">Intervention-prediction Brier (lower is better). Still behind the winners.</p></div>
+<div class="brow"><div class="bhead"><h3>Intervention simulation</h3><span class="rank">Unranked — awaiting outcomes</span></div>
+<div class="bars">
+<div class="bar-row"><span>Preregistered</span><span class="bar"><i class="us" style="width:100%"></i></span><span>14</span></div>
+<div class="bar-row"><span>Resolved</span><span class="bar"><i class="us" style="width:2%"></i></span><span>0</span></div></div>
+<p class="bnote">Predictions preregistered; outcome resolution is the biggest gap.</p></div>
+<div class="brow"><div class="bhead"><h3>Society simulation</h3><span class="rank">Unranked — connecting</span></div>
+<div class="bars">
+<div class="bar-row"><span>Fully connected</span><span class="bar"><i class="us" style="width:2%"></i></span><span>0/30</span></div>
+<div class="bar-row"><span>Twin population</span><span class="bar"><i class="us" style="width:60%"></i></span><span>5,000</span></div></div>
+<p class="bnote"><a href="/open">Full tables and sources on the open dashboard</a></p></div>
+</div></section>
+
+<section id="model"><h2>The model is Manager.</h2>
+<p class="section-lead">A behavioral foundation model. The mascot is the face; Manager is the mind.</p>
+<div class="model"><img src="/assets/manager-site/apps/6755129214.webp" alt="">
+<div><h3>Manager + ManagerBench</h3>
+<p>The model that predicts response and chooses the intervention — and the benchmark that judges it. Both open, both judged by numbers.</p>
+<a href="/open">See it on the open dashboard</a></div></div></section>
+
+<section class="values"><h2>One flesh.</h2>
+<p>What one part learns, the whole body knows. What one part suffers, the whole body feels. No human in the loop, no single machine it depends on — one living body, working toward the end of suffering.</p></section>
+
+<div class="final"><img src="/assets/manager-site/apps/6755129214.webp" alt="">
+<h2>Start where suffering is.</h2>
+<p>A three-minute check-in builds your twin. Then Anicca intervenes only when it helps.</p>
 <a class="cta" href="https://apps.apple.com/app/id6755129214?pt=93486075&ct=home_en&mt=8">Try Anicca on iOS</a><p class="sub">Free to download · iOS 17 or later · 6 languages</p></div>
 </main>
-<footer><span>Anicca — the Simulation and Intervention Company.</span><span><a href="/open">Open dashboard</a> · <a href="/blog">Blog</a> · <a href="/ja">日本語</a></span></footer>
-<script>window.__liveLabel="Live";const DOT={connected:'#25b159',live:'#25b159',stale:'#e8a13a',disconnected:'#d64545',hub:'#0088ff',unknown:'#c9c9cc'};
-async function load(){try{const r=await fetch('/open/ontology-graph.json',{cache:'no-store'});if(!r.ok)return;
-const g=await r.json();if(!g.totals)return;
-document.getElementById('onto-live').textContent=window.__liveLabel;
-document.getElementById('onto-updated').textContent=g.updated_at||'';
-document.getElementById('st-objects').textContent=g.totals.objects.toLocaleString();
-document.getElementById('st-links').textContent=g.totals.links.toLocaleString();
-const f=g.totals.observations_by_freshness;
-document.getElementById('st-fresh').textContent=f.fresh+'/'+(f.fresh+f.stale+f.disconnected);
-document.getElementById('st-full').textContent=g.totals.fully_connected_surfaces;
-const counts={};const dots=document.getElementById('onto-dots');dots.innerHTML='';
-for(const n of g.nodes){counts[n.status]=(counts[n.status]||0)+1;
-const s=document.createElement('span');s.className='dot';s.style.background=DOT[n.status]||DOT.unknown;
-s.title=n.type+' · '+n.name+' · '+n.status;dots.appendChild(s);}
-document.getElementById('onto-legend').innerHTML=['connected','stale','disconnected','unknown']
-.map(s=>'<span><i style="background:'+DOT[s]+'"></i>'+s+' '+(counts[s]||0)+'</span>').join('');
-const ps=g.platforms.filter(p=>p.observations>0).sort((a,b)=>(b.fresh_rate||0)-(a.fresh_rate||0)).slice(0,8);
-document.getElementById('onto-platforms').innerHTML=ps.map(p=>'<li><span class="pname"><i style="background:'+(DOT[p.connection_status]||DOT.unknown)+'"></i>'+p.name+'</span><span class="bar"><span style="width:'+Math.round((p.fresh_rate||0)*100)+'%"></span></span><span class="prate">'+Math.round((p.fresh_rate||0)*100)+'%</span></li>').join('');
-}catch(e){}}
-load();setInterval(load,15*60*1000);
+<footer><span>Anicca — the Simulation and Intervention Company.</span>
+<span><a href="/open">Open dashboard</a> · <a href="/blog">Blog</a> · <a href="/ja">日本語</a></span></footer>
+<script>
+var lines=["Hey — let's do today's quest together.", 'Is the meeting in your head starting again?', 'I only speak up when it helps.'];
+var i=0,el=document.getElementById('bubble');
+setInterval(function(){i=(i+1)%lines.length;el.textContent=lines[i];},3000);
+fetch('/open/world-rankings.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+ if(!d||!d.updated_at)return;
+ var n=document.createElement('p');n.className='bnote';
+ n.textContent=('順位表更新: ' if ja else 'Rankings updated: ')+d.updated_at;
+ document.getElementById('bench').appendChild(n);
+}).catch(function(){});
 </script>
 </body></html>
