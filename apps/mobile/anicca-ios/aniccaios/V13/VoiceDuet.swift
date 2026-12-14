@@ -7,6 +7,7 @@ struct VoiceDuet: View {
     @State private var style = DuetStyle.auto
     @State private var draft = ""
     @State private var privateCall = false
+    @State private var manual = false
     @AppStorage(ConsentStore.key) private var consent = false
     @State private var gate = DuetPolicy()
     @State private var task: Task<Void, Never>?
@@ -72,8 +73,8 @@ struct VoiceDuet: View {
         .accessibilityIdentifier("v13-duet-style")
         .onChange(of: style) { _ in reset(keepDraft: true) }
         if !gate.pending {
-            Text(L10n.t("ライブ中はあなたから話してください。約1秒の間で区切り、文字と直近2往復をAIに自動送信します。返信は声で流れます。1回30秒まで、送信ごとに利用枠を使います。他の人の声も入るため、出演者の同意を得て専用マイクを使ってください。録画・投稿はしません。",
-                        "You speak first. After a short pause, the transcript and up to two prior exchanges go to the AI automatically. Replies play aloud. Each turn uses quota, with up to 30 seconds of speech. Other voices may be picked up. Get everyone’s consent and use a dedicated mic. No video recording or posting."))
+            Text(L10n.t("先に話しかけてね。ひと息ついたら、声で返すよ。",
+                        "You go first. I’ll answer out loud when you pause."))
                 .font(.footnote).foregroundStyle(Theme.grey)
             Button { startLive() } label: {
                 Label(L10n.t("ライブ会話を始める", "Start live conversation"), systemImage: "waveform")
@@ -82,8 +83,20 @@ struct VoiceDuet: View {
             .buttonStyle(.borderedProminent)
             .disabled(audio.busy || audio.listening)
             .accessibilityIdentifier("v13-duet-live-start")
+            Text(L10n.t("発話を端末で文字に変換し、直近2往復と一緒にAIに自動送信します。1回30秒まで、送信ごとに利用枠を使います。周囲の声も入ります。全員の同意を得てください。",
+                        "Each turn uses quota. Up to 30 seconds of on-device dictation and two recent exchanges are sent as text automatically. Get consent from everyone nearby."))
+                .font(.footnote).foregroundStyle(Theme.grey)
             Divider()
         }
+        DisclosureGroup(L10n.t("文字で入力・手動再生", "Type and play manually"), isExpanded: $manual) {
+            manualControls
+        }
+        .onChange(of: manual) { expanded in
+            if !expanded { reset(keepDraft: true) }
+        }
+    }
+
+    @ViewBuilder private var manualControls: some View {
         Toggle(isOn: Binding(
             get: { privateCall },
             set: { enabled in

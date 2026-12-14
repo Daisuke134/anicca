@@ -72,6 +72,7 @@ struct ChatClient {
         let latencyMs = Int(elapsed.seconds * 1000 + elapsed.attoseconds / 1_000_000_000_000_000)
         guard let attempt else { return .failure(reason: "timeout", latencyMs: latencyMs) }   // 総待ちの期限でキャンセルされた
         switch attempt {
+        case .silence: return .silence
         case .reply(let r): return .success(reply: r, latencyMs: latencyMs)
         case .failure(let reason): return .failure(reason: reason, latencyMs: latencyMs)
         }
@@ -79,6 +80,7 @@ struct ChatClient {
 
     private enum ChatSendResult: Sendable {
         case reply(String)
+        case silence
         case http(Int)
         case decode
         case transport
@@ -97,6 +99,7 @@ struct ChatClient {
             let result = await sendChat(t, message: message, context: context, replyToDeliveryId: replyToDeliveryId)
             if Task.isCancelled { return nil }
             switch result {
+            case .silence: return .silence
             case .reply(let r):
                 return .reply(r)
             case .http(let code):
@@ -150,11 +153,16 @@ struct ChatClient {
         }
         guard let code = (resp as? HTTPURLResponse)?.statusCode else { return .transport }
         if code != 200 { return .http(code) }
-        guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let r = obj["reply"] as? String, !r.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+        guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return .decode }
+        if obj["degraded"] as? Bool == true { return .degraded }
+        if context["intervention_channel"] == "chat" {
+            guard obj["simulated"] as? Bool == true, let choice = obj["choice"] as? String else { return .decode }
+            if choice == "pass" { return .silence }
+            guard ["comic", "listen", "encourage"].contains(choice) else { return .decode }
+        }
+        guard let r = obj["reply"] as? String, !r.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return .decode
         }
-        if obj["degraded"] as? Bool == true { return .degraded }
         return .reply(r)
     }
 
@@ -231,6 +239,7 @@ struct ChatClient {
 
 /// 返答の結果。成功は返信本文と実測レイテンシ(ms)、失敗は理由と実測レイテンシ。
 enum ChatReplyOutcome: Sendable, Equatable {
+    case silence
     case success(reply: String, latencyMs: Int)
     case failure(reason: String, latencyMs: Int)
 }
@@ -238,6 +247,7 @@ enum ChatReplyOutcome: Sendable, Equatable {
 /// replyAttempts の中間結果。nil(戻り値)はキャンセル(期限切れ)だけを表す。
 enum ChatAttempt: Sendable, Equatable {
     case reply(String)
+    case silence
     case failure(String)
 }
 
