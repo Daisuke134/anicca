@@ -213,7 +213,8 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
                 attempts = budget.attempts if budget is not None else 1
             model = getattr(companion, 'model', 'manager-chat')
             if duet is not None:
-                decision = delivery(reply, duet['duet_style'], typed, model, duet['duet_scene'])
+                decision = delivery(reply, duet['duet_style'], typed, model, duet['duet_scene'],
+                                    message=message, history=duet.get('duet_history', ''))
                 if decision:
                     _log_chat(200, started, model, attempts, 'ok')
                     return decision

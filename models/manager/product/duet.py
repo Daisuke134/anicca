@@ -82,7 +82,7 @@ def prepare(body, context, style):
     return message, style, typed
 
 
-def select(raw, style, scene=None):
+def select(raw, style, scene=None, *, previous_reply=None):
     """Strict forecast contract. Return only the selected line, never the raw plan."""
     if not isinstance(raw, str) or len(raw) > 8192:
         return None
@@ -149,11 +149,27 @@ def select(raw, style, scene=None):
         return max([*safe, silence], key=lambda row: row[0])[2:4]
     if not compact and 'listen' not in actions:
         return None
-    return max(valid, key=lambda row: row[:2])[2:4]
+    winner = max(valid, key=lambda row: row[:2])
+    if (scene == 'chat' and style == 'auto' and state == 'support'
+            and winner[2] == 'listen' and winner[3] == previous_reply):
+        # History can only break a tie between already valid listening options.
+        # Never override a pass, increase intrusion or trigger another model call.
+        for score, _, kind, line, risk in valid:
+            if (kind == 'listen' and score == winner[0] and risk <= winner[4]
+                    and line != previous_reply):
+                return kind, line
+    return winner[2:4]
 
 
-def delivery(raw, mode, typed, model, scene=None):
-    selected = select(raw, mode, scene)
+def delivery(raw, mode, typed, model, scene=None, *, message=None, history=''):
+    previous = None
+    if (typed and scene == 'chat' and message in ('Feeling low', 'ちょっとつらい')
+            and isinstance(history, str)):
+        # iOS recentChat serializes the last turns as "U: ... | A: ...".
+        pair = history.rsplit(' | ', 2)[-2:]
+        if len(pair) == 2 and pair[0] == 'U: ' + message and pair[1].startswith('A: '):
+            previous = pair[1][3:]
+    selected = select(raw, mode, scene, previous_reply=previous)
     if not selected:
         return None
     choice, line = selected
