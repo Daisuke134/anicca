@@ -2,7 +2,7 @@
 
 Runs any OpenAI-compatible model (Ampersand, GPT, Claude, Gemini, Anicca Manager API)
 or local open-weight GGUF model (OSim-8B, MIMESIS-4B/9B, UserLM-8B) on the EXACT SAME
-ClingingBench v1 suite and prompt contract (`anicca_clinging_v1_json_r3`), writing
+ClingingBench v1 or v2 suite and shared prompt contract (`anicca_clinging_v1_json_r3`), writing
 machine-verifiable `ModelArenaReceipt` JSON files and aggregating them into a
 fail-closed BenchLM-style `behaviorbench_leaderboard.json`.
 """
@@ -282,9 +282,9 @@ def _decode_settings(raw):
     return {key: value for key, value in cfg.items() if key != "label"}
 
 
-def _check_v1(raw, r):
-    if (r.suite_id != SUITE_ID_V1 or r.prompt_contract != PROMPT_CONTRACT_V1
-            or r.n_cases != len(CLINGING_BENCH_V1_CASES)):
+def _check_suite(raw, r):
+    cases = {SUITE_ID_V1: CLINGING_BENCH_V1_CASES, SUITE_ID_V2: CLINGING_BENCH_V2_CASES}.get(r.suite_id)
+    if cases is None or r.prompt_contract != PROMPT_CONTRACT_V1 or r.n_cases != len(cases):
         raise ValueError("Receipts are NOT same-arena comparable with current ClingingBench.")
     if type(raw["n_cases"]) is not int or not r.model_id.strip():
         raise ValueError("Missing model or invalid sample size.")
@@ -298,7 +298,7 @@ def _check_v1(raw, r):
         raise ValueError("Incomplete sub-benchmark results.")
     total = 0
     for key, value in r.per_sub_benchmark_acc.items():
-        n = sum(case.sub_benchmark == key for case in CLINGING_BENCH_V1_CASES)
+        n = sum(case.sub_benchmark == key for case in cases)
         hits = round(value * n)
         if not 0 <= value <= 1 or round(hits / n, 4) != round(value, 4):
             raise ValueError(f"Impossible rate for {key}.")
@@ -324,7 +324,7 @@ def aggregate_receipts(receipt_paths: Sequence[Path]) -> dict[str, Any]:
             raise ValueError("Decoding settings differ across runs.")
         config = settings
         r = receipt_from_dict(raw)
-        _check_v1(raw, r)
+        _check_suite(raw, r)
         receipts.append(r)
     if not assert_same_arena_comparable(receipts):
         raise ValueError("Receipts are NOT same-arena comparable (check counts and provenance).")
@@ -352,13 +352,13 @@ def aggregate_receipts(receipt_paths: Sequence[Path]) -> dict[str, Any]:
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Run or aggregate BehaviorBench (ClingingBench v1) same-arena evaluations."
+        description="Run or aggregate BehaviorBench (ClingingBench v1 or v2) same-arena evaluations."
     )
     parser.add_argument(
         "--provider",
         choices=("openai-compatible", "gguf"),
         default=None,
-        help="Model backend to evaluate on ClingingBench v1.",
+        help="Model backend to evaluate on the selected ClingingBench suite.",
     )
     parser.add_argument("--model", default=None, help="Model ID / registry name.")
     parser.add_argument("--suite", choices=("clinging_v1", "clinging_v2"), default="clinging_v1", help="ClingingBench suite version (v1=18 cases, v2=60 cases).")
