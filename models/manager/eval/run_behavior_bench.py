@@ -107,6 +107,8 @@ def make_openai_compatible_policy(
     timeout: float = 60.0,
     temperature: float = 0.0,
     max_tokens: int = 256,
+    max_retries: int = 3,
+    retry_backoff_s: float = 2.0,
     post_fn: Callable[..., Any] | None = None,
     latencies_ms: list[float] | None = None,
 ) -> Callable[[ClingingBenchCase], Mapping[str, object]]:
@@ -131,9 +133,21 @@ def make_openai_compatible_policy(
             "temperature": temperature,
             "max_tokens": max_tokens,
         }
-        resp = http_post(endpoint, headers=headers, json=payload, timeout=timeout)
-        resp.raise_for_status()
-        data = resp.json()
+        last_err: Exception | None = None
+        data: dict[str, Any] = {}
+        for attempt in range(max(1, max_retries)):
+            try:
+                resp = http_post(endpoint, headers=headers, json=payload, timeout=timeout)
+                resp.raise_for_status()
+                data = resp.json()
+                last_err = None
+                break
+            except Exception as exc:  # noqa: BLE001
+                last_err = exc
+                if attempt + 1 < max(1, max_retries):
+                    time.sleep(retry_backoff_s * (attempt + 1))
+        if last_err is not None:
+            raise last_err
         content = ""
         choices = data.get("choices") or []
         if choices:
@@ -142,6 +156,178 @@ def make_openai_compatible_policy(
         if latencies_ms is not None:
             latencies_ms.append(round((time.perf_counter() - t0) * 1000.0, 2))
         return parse_clinging_policy_output(content)
+
+    return _policy
+
+
+def _extract_ampersand_session_text(items_payload: Mapping[str, Any]) -> str:
+    """Extract the final assistant text message from Ampersand /agents/sessions/{id}/items."""
+    items = items_payload.get("data") or items_payload.get("items") or []
+    for item in reversed(list(items)):
+        if not isinstance(item, Mapping):
+            continue
+        role = str(item.get("role") or "").lower()
+        if role and role != "assistant":
+            continue
+        content = item.get("content")
+        if isinstance(content, str) and content.strip():
+            return content.strip()
+        if isinstance(content, list):
+            texts: list[str] = []
+            for part in content:
+                if isinstance(part, Mapping):
+                    txt = part.get("text") or part.get("value")
+                    if isinstance(txt, str) and txt.strip():
+                        texts.append(txt.strip())
+                elif isinstance(part, str) and part.strip():
+                    texts.append(part.strip())
+            if texts:
+                return "\n".join(texts)
+    return ""
+
+
+def make_ampersand_clinging_policy(
+    *,
+    model: str = "ampersand-v0.1",
+    base_url: str | None = None,
+    api_key: str = "",
+    timeout: float = 60.0,
+    poll_interval: float = 2.0,
+    max_wait: float = 120.0,
+    rate_limit_s: float = 6.2,
+    request_fn: Callable[..., Mapping[str, Any]] | None = None,
+    latencies_ms: list[float] | None = None,
+) -> Callable[[ClingingBenchCase], Mapping[str, object]]:
+    """Same-arena policy callable for humans& Ampersand Agents API (/v1/agents/sessions)."""
+    if not api_key and request_fn is None:
+        raise RuntimeError("AMPERSAND_API_KEY is required for --provider ampersand.")
+    root = (base_url or os.environ.get("AMPERSAND_BASE_URL") or "https://ampersand.humansand.ai/v1").rstrip("/")
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "OpenAI-Beta": "agents=v1",
+        "Content-Type": "application/json",
+    }
+
+    if request_fn is None:
+        import httpx
+
+        def _http_req(method: str, url: str, body: dict[str, Any] | None = None) -> Mapping[str, Any]:
+            resp = httpx.request(method, url, headers=headers, json=body, timeout=timeout)
+            resp.raise_for_status()
+            return resp.json()
+
+        req_fn = _http_req
+    else:
+        req_fn = request_fn
+
+    def _policy(case: ClingingBenchCase) -> Mapping[str, object]:
+        t0 = time.perf_counter()
+        messages = build_clinging_messages(case)
+        body = {
+            "model": model,
+            "instructions": messages[0]["content"],
+            "input": [{"role": "user", "content": messages[1]["content"]}],
+        }
+        sess = req_fn("POST", f"{root}/agents/sessions", body)
+        sid = sess.get("id")
+        if not sid:
+            raise RuntimeError(f"Ampersand session create returned no id: {sess}")
+        deadline = time.monotonic() + max_wait
+        status = str(sess.get("status") or "")
+        while status not in ("idle", "completed", "failed", "requires_action", "cancelled"):
+            if time.monotonic() > deadline:
+                raise RuntimeError(f"Ampersand session {sid} timed out (status={status})")
+            time.sleep(poll_interval)
+            sess = req_fn("GET", f"{root}/agents/sessions/{sid}", None)
+            status = str(sess.get("status") or "")
+        if status in ("failed", "requires_action", "cancelled"):
+            raise RuntimeError(f"Ampersand session {sid} ended with status={status}")
+        items = req_fn("GET", f"{root}/agents/sessions/{sid}/items?limit=100", None)
+        raw_text = _extract_ampersand_session_text(items)
+        if latencies_ms is not None:
+            latencies_ms.append(round((time.perf_counter() - t0) * 1000.0, 2))
+        if rate_limit_s > 0:
+            time.sleep(rate_limit_s)
+        return parse_clinging_policy_output(raw_text)
+
+    return _policy
+
+
+def make_hf_peft_clinging_policy(
+    *,
+    base_model: str,
+    adapter_id: str | None = None,
+    max_tokens: int = 256,
+    hf_token: str | None = None,
+    latencies_ms: list[float] | None = None,
+    generate_fn: Callable[[list[dict[str, str]], int], str] | None = None,
+) -> Callable[[ClingingBenchCase], Mapping[str, object]]:
+    """Same-arena policy callable for HuggingFace Transformers + optional PEFT LoRA adapters."""
+    if generate_fn is None:
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+
+        token = hf_token or os.environ.get("HF_TOKEN") or None
+        tok_src = adapter_id or base_model
+        try:
+            tokenizer = AutoTokenizer.from_pretrained(tok_src, token=token)
+        except Exception:  # noqa: BLE001
+            tokenizer = AutoTokenizer.from_pretrained(base_model, token=token)
+        if tokenizer.pad_token_id is None and tokenizer.eos_token_id is not None:
+            tokenizer.pad_token_id = tokenizer.eos_token_id
+
+        has_cuda = torch.cuda.is_available()
+        dtype = torch.bfloat16 if (has_cuda or hasattr(torch, "bfloat16")) else torch.float32
+        model = AutoModelForCausalLM.from_pretrained(
+            base_model,
+            token=token,
+            torch_dtype=dtype,
+            device_map="auto" if has_cuda else None,
+        )
+        if adapter_id:
+            from peft import PeftModel
+
+            model = PeftModel.from_pretrained(model, adapter_id, token=token)
+            model = model.merge_and_unload()
+        model.eval()
+
+        def _gen(messages: list[dict[str, str]], max_new: int) -> str:
+            try:
+                prompt = tokenizer.apply_chat_template(
+                    messages,
+                    tokenize=False,
+                    add_generation_prompt=True,
+                    enable_thinking=False,
+                )
+            except TypeError:
+                prompt = tokenizer.apply_chat_template(
+                    messages,
+                    tokenize=False,
+                    add_generation_prompt=True,
+                )
+            inputs = tokenizer(prompt, return_tensors="pt")
+            if has_cuda:
+                inputs = {k: v.to(model.device) for k, v in inputs.items()}
+            with torch.no_grad():
+                out = model.generate(
+                    **inputs,
+                    max_new_tokens=max_new,
+                    do_sample=False,
+                    pad_token_id=tokenizer.pad_token_id,
+                )
+            new_tokens = out[0][inputs["input_ids"].shape[-1]:]
+            return tokenizer.decode(new_tokens, skip_special_tokens=True)
+
+        gen_fn = _gen
+    else:
+        gen_fn = generate_fn
+
+    def _policy(case: ClingingBenchCase) -> Mapping[str, object]:
+        t0 = time.perf_counter()
+        raw_text = gen_fn(build_clinging_messages(case), max_tokens)
+        if latencies_ms is not None:
+            latencies_ms.append(round((time.perf_counter() - t0) * 1000.0, 2))
+        return parse_clinging_policy_output(raw_text)
 
     return _policy
 
@@ -356,11 +542,26 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--provider",
-        choices=("openai-compatible", "gguf"),
+        choices=("openai-compatible", "gguf", "ampersand", "hf-peft"),
         default=None,
         help="Model backend to evaluate on the selected ClingingBench suite.",
     )
     parser.add_argument("--model", default=None, help="Model ID / registry name.")
+    parser.add_argument(
+        "--model-id",
+        default=None,
+        help="Optional display model_id recorded in the receipt (defaults to --model).",
+    )
+    parser.add_argument(
+        "--base-model",
+        default=None,
+        help="Base HuggingFace model ID for --provider hf-peft (defaults to --model).",
+    )
+    parser.add_argument(
+        "--adapter-id",
+        default=None,
+        help="Optional PEFT LoRA adapter HuggingFace repo ID for --provider hf-peft.",
+    )
     parser.add_argument("--suite", choices=("clinging_v1", "clinging_v2"), default="clinging_v1", help="ClingingBench suite version (v1=18 cases, v2=60 cases).")
     parser.add_argument(
         "--base-url",
@@ -430,6 +631,23 @@ def _main(argv: Sequence[str] | None = None) -> int:
             max_tokens=args.max_tokens,
             latencies_ms=latencies_ms,
         )
+    elif args.provider == "ampersand":
+        api_key = os.environ.get(args.api_key_env if args.api_key_env != "OPENAI_API_KEY" else "AMPERSAND_API_KEY", "")
+        policy_fn = make_ampersand_clinging_policy(
+            model=args.model,
+            base_url=args.base_url,
+            api_key=api_key,
+            latencies_ms=latencies_ms,
+        )
+    elif args.provider == "hf-peft":
+        base_model = args.base_model or args.model
+        policy_fn = make_hf_peft_clinging_policy(
+            base_model=base_model,
+            adapter_id=args.adapter_id,
+            max_tokens=args.max_tokens,
+            hf_token=os.environ.get("HF_TOKEN") or None,
+            latencies_ms=latencies_ms,
+        )
     else:
         from models.manager.eval.oss_gguf_runner import (
             download_and_load_gguf,
@@ -451,7 +669,7 @@ def _main(argv: Sequence[str] | None = None) -> int:
     cases = CLINGING_BENCH_V2_CASES if args.suite == "clinging_v2" else CLINGING_BENCH_V1_CASES
     suite_id = SUITE_ID_V2 if args.suite == "clinging_v2" else SUITE_ID_V1
     receipt = evaluate_model_same_arena(
-        model_id=args.model,
+        model_id=args.model_id or args.model,
         policy_fn=policy_fn,
         cases=cases,
         suite_id=suite_id,
