@@ -8,6 +8,36 @@ import Foundation
 @MainActor
 @Suite(.serialized)
 struct ChatDeadlineTests {
+    @Test func anotherSuccessCannotEraseFailedTurn() {
+        let first = ChatTurn(text: "first", context: ["lang":"ja"], replyTo: "d1")
+        let second = ChatTurn(text: "second", context: [:], replyTo: nil)
+        var box = ChatOutbox()
+        #expect(box.begin(first))
+        #expect(box.begin(second))
+        #expect(box.pending == 2)
+        box.finish(first, failed: true)
+        box.finish(second, failed: false)
+        #expect(box.pending == 0)
+        #expect(box.failed[first.id] == first)
+        #expect(box.begin(first))
+        #expect(!box.begin(first))
+        #expect(box.pending == 1)
+        box.finish(first, failed: false)
+        #expect(box.failed.isEmpty)
+        #expect(box.pending == 0)
+    }
+
+    @Test func comedyOnlySendsChosenFormatAndLanguage() {
+        for style in ComedyFormat.allCases {
+            let ja = style.turn(lang: "ja")
+            #expect(ja.context == ["lang":"ja", "comedy_format":style.rawValue])
+            #expect(ja.replyTo == nil)
+            #expect(ja.text != style.turn(lang: "en").text)
+            #expect(ja.comedy == style)
+        }
+        #expect(ChatTurn(text: "Feeling low", context: [:], replyTo: nil).comedy == nil)
+    }
+
     @Test func timeoutDoesNotRepost() async {
         StubChatURLProtocol.reset()
         StubChatURLProtocol.timeoutSuffixes = ["/manager/chat"]
