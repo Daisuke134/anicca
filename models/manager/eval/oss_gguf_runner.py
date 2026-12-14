@@ -370,7 +370,7 @@ def build_arg_parser():
     parser = argparse.ArgumentParser(description='Run R-2b live OSS GGUF simulator benchmark.')
     parser.add_argument('--model', choices=tuple(OSS_GGUF_REGISTRY.keys()), required=True)
     parser.add_argument(
-        '--suite', choices=('smoke', 'full', 'l1_50', 'real_hillstrom_500'), default='full',
+        '--suite', choices=('smoke', 'full', 'l1_50', 'real_hillstrom_500', 'clinging_v1'), default='full',
         help="'real_hillstrom_500' scores send/pass on 500 real Hillstrom RCT rows by IPW (R-07).",
     )
     parser.add_argument('--max-tokens', type=int, default=128)
@@ -404,6 +404,8 @@ def _main(argv=None):
     args = build_arg_parser().parse_args(argv)
     if args.suite == 'real_hillstrom_500':
         return _main_real(args)
+    if args.suite == 'clinging_v1':
+        return _main_clinging(args)
 
     if args.suite == 'l1_50':
         cases = ANICCA_L1_50_BENCHMARK_CASES
@@ -459,6 +461,50 @@ def _main_real(args):
     print(report)
     return 0
 
+
+
+def _main_clinging(args):
+    from models.manager.eval.behavior_bench import (
+        CLINGING_BENCH_V1_CASES,
+        evaluate_model_same_arena,
+    )
+    from models.manager.eval.run_behavior_bench import (
+        PROMPT_CONTRACT_V1,
+        SUITE_ID_V1,
+        make_gguf_clinging_policy,
+        render_clinging_markdown,
+    )
+
+    enable_thinking = {'default': None, 'on': True, 'off': False}[args.enable_thinking]
+    label = args.ablation_label or default_ablation_label(
+        enable_thinking, args.max_tokens, args.json_grammar)
+    llm = download_and_load_gguf(args.model, n_ctx=args.n_ctx)
+    stats = []
+    adapter = make_llama_adapter(
+        llm,
+        max_tokens=args.max_tokens,
+        enable_thinking=enable_thinking,
+        json_grammar=args.json_grammar,
+        stats=stats,
+    )
+    policy_fn = make_gguf_clinging_policy(adapter)
+    receipt = evaluate_model_same_arena(
+        model_id=f'{args.model}:{label}',
+        policy_fn=policy_fn,
+        cases=CLINGING_BENCH_V1_CASES,
+        suite_id=SUITE_ID_V1,
+        prompt_contract=PROMPT_CONTRACT_V1,
+        is_synthetic_score=False,
+    )
+    payload = receipt.to_dict()
+    payload['latency'] = summarize_latency(stats)
+    payload['ablation'] = {**getattr(adapter, 'ablation_status', {}), 'label': label}
+    Path(args.out_json).write_text(json.dumps(payload, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    report = render_clinging_markdown(receipt)
+    if args.out_md:
+        Path(args.out_md).write_text(report, encoding='utf-8')
+    print(report)
+    return 0
 
 if __name__ == '__main__':
     raise SystemExit(_main())
