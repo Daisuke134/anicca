@@ -8,6 +8,17 @@ import Foundation
 @MainActor
 @Suite(.serialized)
 struct ChatDeadlineTests {
+    @Test func simulatedPassIsNeitherAnErrorNorAGeneratedMessage() async {
+        StubChatURLProtocol.reset()
+        StubChatURLProtocol.handler = { req in
+            if req.url?.path.hasSuffix("/auth/guest") == true { return (200, Data(#"{"token":"t"}"#.utf8)) }
+            return (200, Data(#"{"simulated":true,"choice":"pass","reply":""}"#.utf8))
+        }
+        let client = ChatClient(baseURL: URL(string: "https://test.local/api")!,
+                                chatSession: StubChatURLProtocol.session())
+        let outcome = await client.reply(to: "no reply", context: ["intervention_channel":"chat"])
+        guard case .silence = outcome else { Issue.record("expected deliberate pass"); return }
+    }
     @Test func newSupportSupersedesComedyEvenOnRetry() {
         var box = ChatOutbox()
         let comedy = ComedyFormat.ogiri.turn(lang: "ja")
