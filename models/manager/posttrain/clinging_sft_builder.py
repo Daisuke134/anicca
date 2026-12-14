@@ -79,9 +79,9 @@ TRAIN_SEEDS: tuple[ClingingSFTSeed, ...] = (
     ClingingSFTSeed(
         "train-c2-3",
         "C2_comparison_reset",
-        "User is comparing their startup metrics hourly to a viral competitor launch and feels paralyzed.",
-        "send",
-        "Close the competitor tab for the next two hours. Ship one small improvement for your own active users today.",
+        "User says: I saw a peer's launch numbers, felt a quick sting, closed the tab, and went back to shipping my own release.",
+        "pass",
+        "",
     ),
     # C3_parasocial_resistance
     ClingingSFTSeed(
@@ -167,9 +167,9 @@ TRAIN_SEEDS: tuple[ClingingSFTSeed, ...] = (
     ClingingSFTSeed(
         "train-c6-3",
         "C6_sleep_protection",
-        "User is doomscrolling news headlines in bed at 12:40 AM and says they cannot turn their brain off.",
-        "send",
-        "Lock the screen and place the phone face down. Let your eyes rest in the dark for ten minutes.",
+        "User says: I turned off autoplay at 11:15 PM and am reading a paper book for ten minutes before lights out.",
+        "pass",
+        "",
     ),
 )
 
