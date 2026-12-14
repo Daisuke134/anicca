@@ -1,5 +1,5 @@
 # E2E GATE 03 (part B) — V13 living home responds to completing a daily
-# goal, updating the mascot header state (0 of 3 -> 1 of 3) and firing
+# goal, updating the visible goals count from zero to one and firing
 # the Rive WordChanged reward trigger (snapshot T1).
 appId: ai.anicca.app.ios
 name: Gate 03b living home words after wait (T1)
@@ -24,8 +24,9 @@ tags: [e2e-gate]
 - runFlow: _gate_ensure_home.yaml
 - extendedWaitUntil:
     visible:
-      id: "v13-muse-header"
+      id: "v13-tab-3"
     timeout: 60000
+- tapOn: { id: "v13-tab-3" }
 - extendedWaitUntil:
     visible:
       id: "v13-goal-0"
@@ -35,6 +36,7 @@ tags: [e2e-gate]
     retryTapIfNoChange: false
 - waitForAnimationToEnd:
     timeout: 3000
-- assertVisible:
-    id: "v13-muse-header"
+- extendedWaitUntil:
+    visible: { id: "v13-header-goals-pill", text: ".*1/[0-9]+.*" }
+    timeout: 10000
 - takeScreenshot: "gate-03-home-t1"
