@@ -1,0 +1,97 @@
+{
+  "base_license": "Gemma terms; no weight redistribution in this report",
+  "base_sha256": "a2692112b3ca3521ecc90ceb97af325f78ac69a77c3fbc0f77260cbae8928c36",
+  "device": "Device(gpu, 0)",
+  "eval_cases": 8,
+  "eval_forwards": 64,
+  "full_resume_max_prob_delta": 0.0,
+  "full_resume_max_weight_delta": 0.0,
+  "full_step": 4,
+  "independent_audit": {
+    "checkpoint_sha256_verified": 5,
+    "independent_forwards": 48,
+    "max_metric_error": 3.474097187705638e-08,
+    "note": "separate process and scalar score; shared tokenizer/model/runtime; not independent gradient replay",
+    "resume_probability_delta": 0.0,
+    "schedule_rows": 8,
+    "tamper": {
+      "adam": true,
+      "cursor": true,
+      "i": true,
+      "mask": true,
+      "schedule": true,
+      "token": true,
+      "weights": true
+    }
+  },
+  "limitations": "Fixed prior development data; not independent or Manager champion; single rank, dropout zero, fixed schedule, Adam constant LR; no stochastic RNG, mid-update resume, packed training, or general distributed proof.",
+  "microbatches_total": 20,
+  "mid_boundary_rejected": true,
+  "mlx": "0.32.4",
+  "mlx_lm": "0.32.2",
+  "optimizer_updates_total": 10,
+  "packing_aggregate": {
+    "isolated_max_abs_gap": 0.00011485815048217773,
+    "isolated_mean_abs_gap": 5.321204662322998e-05,
+    "naive_max_abs_gap": 0.8667314350605011,
+    "naive_mean_abs_gap": 0.3197236582636833,
+    "native_forwards": 12,
+    "pairs": 4
+  },
+  "packing_gate": true,
+  "packing_training": false,
+  "peak_memory_gb": 6.918274946,
+  "prior_script_sha256": "6e087c250aaba7f00b41abe842cac0eeffe717df9f98be2be60d64864225b681",
+  "protocol_sha256": "03c9632398905f955e444337883648fac4030abd744a69d2206d4b7c68bcff0a",
+  "resume_gate": true,
+  "resumed_step": 4,
+  "schedule_exact": true,
+  "scores": {
+    "base": {
+      "brier": 0.2586166020728854,
+      "nll": 0.7105193538180095
+    },
+    "full": {
+      "brier": 0.25881821528030846,
+      "nll": 0.7109345789523187
+    },
+    "personal": {
+      "brier": 0.29465755092191537,
+      "nll": 0.7914854613785748
+    },
+    "population": {
+      "brier": 0.2547897723796133,
+      "nll": 0.702819682225357
+    },
+    "reset_adam": {
+      "brier": 0.25868922193643695,
+      "nll": 0.7106704525461938
+    },
+    "resumed": {
+      "brier": 0.25881821528030846,
+      "nll": 0.7109345789523187
+    },
+    "uniform": {
+      "brier": 0.25,
+      "nll": 0.6931471805599453
+    }
+  },
+  "script_sha256": "9f83b00d7d5f89e4ad75c96fd1ec0c326f634289bea453f33c75462df7efdce2",
+  "seconds": 128.9423760829959,
+  "source_data_license": "CC BY 4.0; https://huggingface.co/datasets/LLM-Digital-Twin/Twin-2K-500",
+  "source_revision": "ae844ad12168c18d604fad0f68e1de8041cc23bf",
+  "status": "PARTIAL_DEVELOPMENT_NO_PROMOTION",
+  "strict_targets_per_arm": 24,
+  "trainable_parameters": 15360,
+  "trainer_source_sha256": "0b6027fdb11803e951ceee52c83a81f82daa922ea8c6b7ca6888953461064e8e",
+  "weights_only_max_prob_delta": 0.00195997953414917,
+  "weights_only_max_weight_delta": 0.0012723440304398537,
+  "weights_only_step": 2,
+  "weights_sha256": {
+    "adam_mid": "8b42213cb0ae52611d510838d3fd879302b62211e8cb273545612c44d06c854e",
+    "full": "d6bdf5f7623810f7f411523a3d4b9ad47ff1918dd931d7c8bab868c7a8a4448c",
+    "mid": "69b7951d3a904440861b22e62b111e4f11d512d84ad4b1993acb40e5b7f7daf4",
+    "reset_adam": "d1f45cfdfb7c78cc8fcaac9a106f9febd38a30f867784983e5b1c6a2566f5342",
+    "resumed": "d6bdf5f7623810f7f411523a3d4b9ad47ff1918dd931d7c8bab868c7a8a4448c"
+  }
+}

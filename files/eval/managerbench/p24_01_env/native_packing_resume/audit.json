@@ -1,0 +1,1 @@
+{"checkpoint_sha256_verified":5,"independent_forwards":48,"max_metric_error":3.474097187705638e-08,"note":"separate process and scalar score; shared tokenizer/model/runtime; not independent gradient replay","resume_probability_delta":0.0,"schedule_rows":8,"tamper":{"adam":true,"cursor":true,"i":true,"mask":true,"schedule":true,"token":true,"weights":true}}
