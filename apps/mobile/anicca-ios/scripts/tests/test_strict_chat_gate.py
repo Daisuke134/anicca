@@ -112,3 +112,19 @@ echo "$OVERALL ${FLOW_STATUS[*]}"
                     self.assertEqual(Path(tmp, "calls").read_text(), "call\n")
                 expected = "0 06-chat-reply=passed" if passed else "1 06-chat-reply=failed"
                 self.assertEqual(result.stdout.splitlines()[-1], expected)
+
+    def test_simulator_account_prompt_49351270523_never_receives_chat(self):
+        source = (GATE / f"{CHAT}.yaml").read_text()
+        gate, rest = source.split('- extendedWaitUntil: { visible: { id: "v13-chat-input"')
+        self.assertIn('when:', gate)
+        title = re.search(r"visible: '([^']+)'", gate).group(1)
+        for sep in (" ", "\u00a0"):
+            self.assertRegex("Sign in to Apple" + sep + "Account", title)
+        for other in ("Delete account", "Cancel", "Apple Account", "Sign in to another account"):
+            self.assertNotRegex(other, title)
+        self.assertIn('text: "Cancel"', gate)
+        self.assertNotIn("optional: true", gate)
+        self.assertNotIn("inputText:", gate)
+        self.assertNotIn('text: "OK"', source)
+        self.assertEqual(source.count("- inputText:"), 1)
+        self.assertIn("- assertNotVisible: '" + title + "'", rest.split("- inputText:")[0])

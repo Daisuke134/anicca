@@ -7,6 +7,22 @@ tags: [e2e-gate]
     arguments:
       uiTesting: "true"
       ANICCA_LANG: en
+# A simulator restart may put the Apple sign-in alert over the composer.
+# Dismiss only that alert, before touching the input. Never retry a send.
+- waitForAnimationToEnd:
+    timeout: 3000
+- repeat:
+    times: 5
+    commands:
+      - runFlow:
+          when:
+            visible: '^Sign in to Apple[ \u00a0]Account$'
+          commands:
+            - tapOn:
+                text: "Cancel"
+                retryTapIfNoChange: false
+            - waitForAnimationToEnd:
+                timeout: 1500
 - extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 30000 }
 - assertVisible: { id: "v13-chat-first-message" }
 - assertNotVisible: { id: "v13-chat-reply" }
@@ -14,6 +30,7 @@ tags: [e2e-gate]
 - assertNotVisible: { id: "v13-chat-offline" }
 - assertNotVisible: { id: "v13-chat-retry" }
 - tapOn: { id: "v13-chat-input" }
+- assertNotVisible: '^Sign in to Apple[ \u00a0]Account$'
 - inputText: "What would you name a sleepy alarm clock?"
 - tapOn: { id: "v13-chat-send", retryTapIfNoChange: false }
 # Keep inline: CI renders standalone captures and removes assertVisible lines.
