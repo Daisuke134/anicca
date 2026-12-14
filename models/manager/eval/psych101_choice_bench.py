@@ -142,6 +142,8 @@ def fetch_sample_rows(
     ranges = []
 
     def _fetch(off):
+        if type(range_bytes) is not int or range_bytes <= 0 or type(off) is not int or off < 0:
+            raise ValueError('Invalid requested range')
         req = urllib.request.Request(
             url,
             headers={
@@ -150,7 +152,16 @@ def fetch_sample_rows(
             },
         )
         with urllib.request.urlopen(req, timeout=180) as resp:
-            return resp.read()
+            expected = f"bytes {off}-{off + range_bytes - 1}/"
+            span = resp.headers.get("Content-Range", "")
+            if (resp.status != 206 or not span.startswith(expected)
+                    or not span[len(expected):].isascii() or not span[len(expected):].isdigit()
+                    or int(span[len(expected):]) < off + range_bytes):
+                raise ValueError("Unexpected Psych-101 byte range")
+            data = resp.read(range_bytes + 1)
+            if len(data) != range_bytes:
+                raise ValueError("Wrong Psych-101 range length")
+            return data
 
     # Parallel range reads (order preserved) so the 40 MB sample does not
     # serialize on per-request latency.
