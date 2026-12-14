@@ -427,4 +427,53 @@ struct DecisionRecorderTests {
         r.account = { "member-A" }
         #expect(r.pending == original)
     }
+
+    @Test("guest upload awaiting ACK cannot swallow a restarted member withdrawal flush")
+    func pendingMemberWithdrawalAfterGuestSwitch() async throws {
+        let (old, defaults) = freshRecorder()
+        old.setConsent(true)
+        old.chatReplyShown(caseId: "member-case", priorTurns: 0, answers: [:])
+        old.setConsent(false)
+        let withdrawal = try #require(old.pending.first)
+        #expect(old.pending.count == 1)
+        let (r, _) = freshRecorder()
+        r.defaults = defaults
+        r.account = { "guest:device-A" }
+        r.setConsent(true)
+        r.chatReplyShown(caseId: "guest-case", priorTurns: 0, answers: [:])
+        let before = r.pending
+        let guestDecision = try #require(before.first)
+        let guest = token("guest:device-A")
+        let member = token("member-A")
+        let guestConfirmation = ack(guestDecision)
+        let memberConfirmation = ack(withdrawal)
+        connect(r)
+        r.credential = { _, _ in guest }
+        var attempts: [String] = []
+        r.upload = { [weak r] req in
+            guard let r else { return nil }
+            if req.httpBody == guestDecision {
+                #expect(req.value(forHTTPHeaderField: "Authorization") == "Bearer " + guest)
+                attempts.append("guest")
+                guard attempts.count == 1 else { return nil }
+                // Chat opens for the member while guest's network request is outstanding.
+                r.account = { "member-A" }
+                r.credential = { _, _ in member }
+                #expect(r.pending == [withdrawal])
+                await r.flush()
+                return guestConfirmation
+            }
+            #expect(req.httpBody == withdrawal)
+            #expect(req.value(forHTTPHeaderField: "Authorization") == "Bearer " + member)
+            attempts.append("withdrawal")
+            // A simultaneous second trigger for the same owner must not re-post.
+            if attempts.count == 2 { await r.flush() }
+            return memberConfirmation
+        }
+        await r.flush()
+        #expect(attempts == ["guest", "withdrawal"])
+        #expect(r.pending.isEmpty && !r.hasConsent)
+        r.account = { "guest:device-A" }
+        #expect(r.pending == before)
+    }
 }

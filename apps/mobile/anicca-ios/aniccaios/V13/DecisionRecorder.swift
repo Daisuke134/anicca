@@ -129,7 +129,9 @@ enum DecisionRecordBuilder {
 
     private let maxQueue = 500
     private let maxCases = 200
-    private var flushing = false
+    // A suspended upload must not consume a newly signed-in user's flush.
+    // Keep at most one drain per local identity, without persisting the lock.
+    private var flushingScopes: Set<String> = []
     var defaults: UserDefaults = .standard
     var baseURL: () -> URL? = { ManagerConfig.baseURL }
 
@@ -367,9 +369,9 @@ enum DecisionRecordBuilder {
 
     func flush() async {
         retireLegacyQueue()
-        guard !flushing, let base = baseURL(), let owner = account(), let key = scope else { return }
-        flushing = true
-        defer { flushing = false }
+        guard let base = baseURL(), let owner = account(), let key = scope,
+              flushingScopes.insert(key).inserted else { return }
+        defer { flushingScopes.remove(key) }
         var refreshGuest = false
         while account() == owner, let value = state(key), let head = value.queue.first,
               head.withdrawal || value.consent {
