@@ -16,10 +16,18 @@ struct VoiceDuet: View {
 
     private func title(_ mode: DuetStyle) -> String {
         switch mode {
-        case .auto: return L10n.t("おまかせ", "Anicca picks")
-        case .comic: return L10n.t("漫才・コント", "Comedy duo")
-        case .encourage: return L10n.t("背中を押す", "Encourage")
-        case .listen: return L10n.t("話を聴く", "Listen")
+        case .auto: return L10n.t6(ja: "おまかせ", en: "Anicca picks",
+            es: "Anicca elige", fr: "Anicca choisit",
+            de: "Anicca wählt", ptBR: "A Anicca escolhe")
+        case .comic: return L10n.t6(ja: "漫才・コント", en: "Comedy duo",
+            es: "Dúo cómico", fr: "Duo comique",
+            de: "Comedyduo", ptBR: "Dupla de comédia")
+        case .encourage: return L10n.t6(ja: "背中を押す", en: "Encourage",
+            es: "Animarme", fr: "M’encourager",
+            de: "Mut machen", ptBR: "Me incentivar")
+        case .listen: return L10n.t6(ja: "話を聴く", en: "Listen",
+            es: "Escucharme", fr: "M’écouter",
+            de: "Zuhören", ptBR: "Me ouvir")
         }
     }
 
@@ -53,7 +61,9 @@ struct VoiceDuet: View {
             }
         }
         .background(Theme.bg.ignoresSafeArea())
-        .navigationTitle(L10n.t("声で掛け合う", "Talk with Anicca"))
+        .navigationTitle(L10n.t6(ja: "声で掛け合う", en: "Talk with Anicca",
+            es: "Hablar con Anicca", fr: "Parler avec Anicca",
+            de: "Mit Anicca sprechen", ptBR: "Falar com a Anicca"))
         .navigationBarTitleDisplayMode(.inline)
         .onDisappear { reset() }
         .onChange(of: consent) { agreed in
@@ -71,9 +81,13 @@ struct VoiceDuet: View {
     }
 
     @ViewBuilder private var composer: some View {
-        Text(L10n.t("今日はどんなふうに話そうか？", "How can I be here for you?"))
+        Text(L10n.t6(ja: "今日はどんなふうに話そうか？", en: "How can I be here for you?",
+            es: "¿Cómo puedo acompañarte hoy?", fr: "Comment puis-je t’aider aujourd’hui ?",
+            de: "Wie kann ich heute für dich da sein?", ptBR: "Como posso te apoiar hoje?"))
             .font(.headline).foregroundStyle(Theme.ink)
-        Picker(L10n.t("返し方", "Response style"), selection: $style) {
+        Picker(L10n.t6(ja: "返し方", en: "Response style",
+            es: "Estilo de respuesta", fr: "Style de réponse",
+            de: "Antwortstil", ptBR: "Estilo de resposta"), selection: $style) {
             ForEach(DuetStyle.allCases, id: \.rawValue) { item in
                 Text(title(item)).tag(item)
             }
@@ -82,22 +96,36 @@ struct VoiceDuet: View {
         .accessibilityIdentifier("v13-duet-style")
         .onChange(of: style) { _ in reset(keepDraft: true) }
         if !gate.pending {
-            Text(L10n.t("先に話しかけてね。ひと息ついたら、声で返すよ。",
-                        "You go first. I’ll answer out loud when you pause."))
+            Text(L10n.t6(
+                ja: "先に話しかけてね。ひと息ついたら、声で返すよ。",
+                en: "You go first. I’ll answer out loud when you pause.",
+                es: "Empieza tú. Cuando hagas una pausa, te responderé en voz alta.",
+                fr: "À toi de commencer. Quand tu feras une pause, je te répondrai à voix haute.",
+                de: "Fang du an. Wenn du eine Pause machst, antworte ich laut.",
+                ptBR: "Você começa. Quando fizer uma pausa, vou responder em voz alta."))
                 .font(.footnote).foregroundStyle(Theme.grey)
             Button { startLive() } label: {
-                Label(L10n.t("ライブ会話を始める", "Start live conversation"), systemImage: "waveform")
+                Label(L10n.t6(ja: "ライブ会話を始める", en: "Start live conversation",
+                    es: "Iniciar conversación", fr: "Lancer la conversation",
+                    de: "Gespräch starten", ptBR: "Iniciar conversa"), systemImage: "waveform")
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.borderedProminent)
             .disabled(audio.busy || audio.listening)
             .accessibilityIdentifier("v13-duet-live-start")
-            Text(L10n.t("発話を端末で文字に変換し、直近2往復と一緒にAIに自動送信します。1回30秒まで、送信ごとに利用枠を使います。周囲の声も入ります。全員の同意を得てください。",
-                        "Each turn uses quota. Up to 30 seconds of on-device dictation and two recent exchanges are sent as text automatically. Get consent from everyone nearby."))
+            Text(L10n.t6(
+                ja: "発話を端末で文字に変換し、直近2往復と一緒にAIに自動送信します。1回30秒まで、送信ごとに利用枠を使います。周囲の声も入ります。全員の同意を得てください。",
+                en: "Each turn uses quota. Up to 30 seconds of on-device dictation and two recent exchanges are sent as text automatically. Get consent from everyone nearby.",
+                es: "El dispositivo transcribe hasta 30 segundos de voz por turno y envía el texto a la IA automáticamente junto con los dos últimos intercambios. Cada envío cuenta para tu límite. El micrófono puede captar otras voces. Pide permiso a todos.",
+                fr: "L’appareil transcrit ta voix pendant 30 secondes maximum par tour et envoie automatiquement le texte à l’IA avec les deux derniers échanges. Chaque envoi compte dans ton quota. Le micro peut capter d’autres voix. Demande l’accord de tout le monde.",
+                de: "Dein Gerät schreibt pro Beitrag bis zu 30 Sekunden mit und sendet den Text mit den letzten zwei Gesprächsrunden automatisch an die KI. Jede Nachricht zählt für dein Limit. Das Mikrofon kann andere Stimmen erfassen. Hol vorher die Zustimmung aller ein.",
+                ptBR: "O aparelho transcreve até 30 segundos de fala por vez e envia o texto à IA automaticamente com as duas últimas trocas de mensagens. Cada envio conta para o limite. O microfone pode captar outras vozes. Peça a permissão de todos."))
                 .font(.footnote).foregroundStyle(Theme.grey)
             Divider()
         }
-        DisclosureGroup(L10n.t("文字で入力・手動再生", "Type and play manually"), isExpanded: $manual) {
+        DisclosureGroup(L10n.t6(ja: "文字で入力・手動再生", en: "Type and play manually",
+            es: "Texto y reproducción manual", fr: "Saisie et lecture manuelles",
+            de: "Manuell tippen und abspielen", ptBR: "Digitar e reproduzir manualmente"), isExpanded: $manual) {
             manualControls
         }
         .onChange(of: manual) { expanded in
@@ -113,16 +141,30 @@ struct VoiceDuet: View {
                 privateCall = enabled
             }
         )) {
-            Text(L10n.t("手動送信後に返信を読む", "Speak replies after manual Send"))
+            Text(L10n.t6(ja: "手動送信後に返信を読む", en: "Speak replies after manual Send",
+                es: "Leer en voz alta tras el envío manual", fr: "Lire à voix haute après l’envoi manuel",
+                de: "Nach manuellem Senden vorlesen", ptBR: "Ler em voz alta após o envio manual"))
         }
         .accessibilityIdentifier("v13-duet-private-call")
         Text(privateCall
-            ? L10n.t("送ると、選ばれた返信が端末から流れます。周りに聞こえないか確認してください。",
-                     "After Send, the selected reply plays aloud. Check who can hear you.")
-            : L10n.t("手動モード。返信を確認し、再生するか自分で選べます。",
-                     "Manual mode. Review each reply and choose whether to play it."))
+            ? L10n.t6(
+                ja: "送ると、選ばれた返信が端末から流れます。周りに聞こえないか確認してください。",
+                en: "After Send, the selected reply plays aloud. Check who can hear you.",
+                es: "Tras el envío, se oirá la respuesta elegida. Comprueba quién puede oírla.",
+                fr: "Après l’envoi, la réponse choisie sera lue à voix haute. Vérifie qui peut l’entendre.",
+                de: "Nach dem Senden wird die gewählte Antwort vorgelesen. Achte darauf, wer mithören kann.",
+                ptBR: "Após o envio, a resposta escolhida será lida em voz alta. Veja quem pode ouvir.")
+            : L10n.t6(
+                ja: "手動モード。返信を確認し、再生するか自分で選べます。",
+                en: "Manual mode. Review each reply and choose whether to play it.",
+                es: "Modo manual. Lee la respuesta y decide si quieres escucharla.",
+                fr: "Mode manuel. Lis la réponse et choisis si tu veux l’écouter.",
+                de: "Manueller Modus. Lies die Antwort und entscheide, ob du sie hören möchtest.",
+                ptBR: "Modo manual. Leia a resposta e decida se quer ouvir."))
             .font(.footnote).foregroundStyle(Theme.grey)
-        TextField(L10n.t("話したいことや、お笑いのお題", "Your thought or comedy setup"),
+        TextField(L10n.t6(ja: "話したいことや、お笑いのお題", en: "Your thought or comedy setup",
+            es: "Una idea o el inicio de un chiste", fr: "Une idée ou le début d’une blague",
+            de: "Ein Gedanke oder der Anfang eines Witzes", ptBR: "Uma ideia ou o começo de uma piada"),
                   text: $draft, axis: .vertical)
             .lineLimit(2...6).focused($typing)
             .disabled(gate.pending || audio.busy || audio.listening)
@@ -132,12 +174,22 @@ struct VoiceDuet: View {
                 notice = nil
             }
         if gate.failed {
-            Text(L10n.t("返信を受け取れませんでした。同じ内容ならもう一度送れます。",
-                        "No reply received. Retry the same message without using another turn."))
+            Text(L10n.t6(
+                ja: "返信を受け取れませんでした。同じ内容ならもう一度送れます。",
+                en: "No reply received. Retry the same message without using another turn.",
+                es: "Sin respuesta. Puedes reenviar el mismo mensaje sin gastar otro turno.",
+                fr: "Pas de réponse. Tu peux renvoyer le même message sans utiliser un tour de plus.",
+                de: "Keine Antwort. Wenn du dieselbe Nachricht erneut sendest, zählt sie nicht doppelt.",
+                ptBR: "Sem resposta. Você pode reenviar a mesma mensagem sem gastar outra tentativa."))
                 .font(.footnote).foregroundStyle(Theme.ink)
         }
-        Text(L10n.t("音声は端末内で文字にします（最長30秒）。確認して送ると、この一言・言語・返し方をAIに送ります。YouTubeには送信しません。",
-                    "Dictation stays on device for up to 30 seconds. Review before sending this line, language and style to the AI. Nothing goes to YouTube."))
+        Text(L10n.t6(
+            ja: "音声は端末内で文字にします（最長30秒）。確認して送ると、この一言・言語・返し方をAIに送ります。YouTubeには送信しません。",
+            en: "Dictation stays on device for up to 30 seconds. Review before sending this line, language and style to the AI. Nothing goes to YouTube.",
+            es: "El dispositivo transcribe tu voz durante un máximo de 30 segundos. Tras revisar y enviar, se comparten el texto, el idioma y el estilo con la IA. No se envía nada a YouTube.",
+            fr: "Ton appareil transcrit ta voix pendant 30 secondes au maximum. Si tu envoies le message après relecture, l’IA reçoit le texte, la langue et le style. Rien n’est envoyé à YouTube.",
+            de: "Dein Gerät wandelt bis zu 30 Sekunden Sprache in Text um. Prüfe ihn vor dem Senden. Die KI erhält den Text, die Sprache und den Antwortstil. An YouTube wird nichts gesendet.",
+            ptBR: "O aparelho transcreve até 30 segundos de fala. Revise antes de enviar. A IA recebe o texto, o idioma e o estilo da resposta. Nada é enviado ao YouTube."))
             .font(.footnote).foregroundStyle(Theme.grey)
     }
 
@@ -145,18 +197,26 @@ struct VoiceDuet: View {
         VStack(spacing: 16) {
             Text(title(style)).font(.caption.bold()).foregroundStyle(Theme.grey)
             Button(role: .destructive) { reset() } label: {
-                Label(L10n.t("ライブ会話を止める", "Stop live conversation"), systemImage: "stop.fill")
+                Label(L10n.t6(ja: "ライブ会話を止める", en: "Stop live conversation",
+                    es: "Terminar conversación", fr: "Terminer la conversation",
+                    de: "Gespräch beenden", ptBR: "Encerrar conversa"), systemImage: "stop.fill")
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.borderedProminent)
             .accessibilityIdentifier("v13-duet-live-stop")
             switch gate.live {
             case .listening:
-                Text(audio.listening ? L10n.t("聞いています。どうぞ", "Listening. Your turn.")
-                                     : L10n.t("マイクを準備中", "Getting the mic ready"))
+                Text(audio.listening ? L10n.t6(ja: "聞いています。どうぞ", en: "Listening. Your turn.",
+                    es: "Te escucho. Adelante.", fr: "Je t’écoute. À toi.",
+                    de: "Ich höre zu. Du bist dran.", ptBR: "Estou ouvindo. Pode falar.")
+                                     : L10n.t6(ja: "マイクを準備中", en: "Getting the mic ready",
+                                         es: "Preparando el micrófono", fr: "Préparation du micro",
+                                         de: "Mikrofon wird vorbereitet", ptBR: "Preparando o microfone"))
                 Text(draft)
             case .waiting:
-                ProgressView(L10n.t("返し方を考え中", "Considering a reply"))
+                ProgressView(L10n.t6(ja: "返し方を考え中", en: "Considering a reply",
+                    es: "Pensando", fr: "Je réfléchis",
+                    de: "Ich überlege", ptBR: "Pensando"))
             case .speaking:
                 if case .line(_, let line) = gate.reply { Text(line).font(.title3) }
             case .off:
@@ -170,9 +230,13 @@ struct VoiceDuet: View {
         if gate.pending {
             HStack {
                 ProgressView()
-                Text(L10n.t("返し方を考え中", "Considering a reply"))
+                Text(L10n.t6(ja: "返し方を考え中", en: "Considering a reply",
+                    es: "Pensando", fr: "Je réfléchis",
+                    de: "Ich überlege", ptBR: "Pensando"))
                 Spacer()
-                Button(L10n.t("中止", "Cancel")) { reset() }
+                Button(L10n.t6(ja: "中止", en: "Cancel",
+                    es: "Cancelar", fr: "Annuler",
+                    de: "Abbrechen", ptBR: "Cancelar")) { reset() }
             }
         } else {
             HStack(spacing: 12) {
@@ -187,14 +251,22 @@ struct VoiceDuet: View {
                         }
                     }
                 } label: {
-                    Label(audio.busy || audio.listening ? L10n.t("止める", "Stop") : L10n.t("話す", "Speak"),
+                    Label(audio.busy || audio.listening ? L10n.t6(ja: "止める", en: "Stop",
+                        es: "Parar", fr: "Arrêter",
+                        de: "Stopp", ptBR: "Parar") : L10n.t6(ja: "話す", en: "Speak",
+                        es: "Hablar", fr: "Parler",
+                        de: "Sprechen", ptBR: "Falar"),
                           systemImage: audio.busy || audio.listening ? "stop.fill" : "mic.fill")
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .accessibilityIdentifier("v13-duet-mic")
                 .buttonStyle(.bordered)
                 Button { send() } label: {
-                    Label(gate.failed ? L10n.t("再送", "Retry") : L10n.t("送る", "Send"), systemImage: "arrow.up")
+                    Label(gate.failed ? L10n.t6(ja: "再送", en: "Retry",
+                        es: "Reintentar", fr: "Réessayer",
+                        de: "Erneut senden", ptBR: "Reenviar") : L10n.t6(ja: "送る", en: "Send",
+                        es: "Enviar", fr: "Envoyer",
+                        de: "Senden", ptBR: "Enviar"), systemImage: "arrow.up")
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
@@ -209,7 +281,9 @@ struct VoiceDuet: View {
             VStack(spacing: 12) {
                 switch reply {
                 case .silence:
-                    Text(L10n.t("ここは静かに見守るね。", "I'll give you some space."))
+                    Text(L10n.t6(ja: "ここは静かに見守るね。", en: "I'll give you some space.",
+                        es: "Te dejo un momento.", fr: "Je te laisse un peu de temps.",
+                        de: "Ich lasse dir etwas Zeit.", ptBR: "Vou te dar um tempo."))
                 case .line(let selected, let line):
                     Text(title(selected)).font(.caption.bold()).foregroundStyle(Theme.grey)
                     Text(line).font(.title3).foregroundStyle(Theme.ink).accessibilityIdentifier("v13-duet-line")
@@ -221,14 +295,20 @@ struct VoiceDuet: View {
                             audio.speak(line, lang: L10n.lang)
                         }
                     } label: {
-                        Label(audio.speaking ? L10n.t("読み上げを止める", "Stop speaking") : L10n.t("声に出す", "Play voice"),
+                        Label(audio.speaking ? L10n.t6(ja: "読み上げを止める", en: "Stop speaking",
+                            es: "Detener lectura", fr: "Arrêter la lecture",
+                            de: "Vorlesen stoppen", ptBR: "Parar leitura") : L10n.t6(ja: "声に出す", en: "Play voice",
+                            es: "Escuchar", fr: "Écouter",
+                            de: "Vorlesen", ptBR: "Ouvir"),
                               systemImage: audio.speaking ? "stop.fill" : "speaker.wave.2.fill")
                             .frame(minHeight: 44)
                     }
                     .disabled(audio.busy || audio.listening)
                     .accessibilityIdentifier("v13-duet-play")
                 }
-                Button(L10n.t("次の一言へ", "Next turn")) { reset(endCall: false) }
+                Button(L10n.t6(ja: "次の一言へ", en: "Next turn",
+                    es: "Siguiente turno", fr: "Tour suivant",
+                    de: "Nächste Runde", ptBR: "Próxima fala")) { reset(endCall: false) }
             }
             .padding(18).frame(maxWidth: .infinity)
             .background(Theme.card, in: RoundedRectangle(cornerRadius: 20))
@@ -267,11 +347,19 @@ struct VoiceDuet: View {
 
     private func startLive() {
         guard canContinue, !gate.pending else {
-            notice = L10n.t("AIへの送信には同意が必要です。", "Consent is required before sharing with AI.")
+            notice = L10n.t6(
+                ja: "AIへの送信には同意が必要です。",
+                en: "Consent is required before sharing with AI.",
+                es: "Necesitamos tu permiso para enviar datos a la IA.",
+                fr: "Ton accord est nécessaire pour envoyer des données à l’IA.",
+                de: "Für den Versand an die KI ist deine Zustimmung nötig.",
+                ptBR: "Precisamos da sua permissão para enviar dados à IA.")
             return
         }
         guard !quota.atLimit else {
-            notice = L10n.t("今日の無料枠を使い切りました。", "You've reached today's free limit.")
+            notice = L10n.t6(ja: "今日の無料枠を使い切りました。", en: "You've reached today's free limit.",
+                es: "Has alcanzado el límite gratuito de hoy.", fr: "Tu as atteint la limite gratuite du jour.",
+                de: "Du hast dein kostenloses Tageslimit erreicht.", ptBR: "Você atingiu o limite gratuito de hoje.")
             return
         }
         reset()
@@ -281,15 +369,22 @@ struct VoiceDuet: View {
     private func listenLive() {
         guard gate.live == .listening, canContinue else { reset(); return }
         guard !quota.atLimit else {
-            halt(L10n.t("今日の無料枠を使い切りました。", "You've reached today's free limit."))
+            halt(L10n.t6(ja: "今日の無料枠を使い切りました。", en: "You've reached today's free limit.",
+                es: "Has alcanzado el límite gratuito de hoy.", fr: "Tu as atteint la limite gratuite du jour.",
+                de: "Du hast dein kostenloses Tageslimit erreicht.", ptBR: "Você atingiu o limite gratuito de hoje."))
             return
         }
         draft = ""
         audio.listen(lang: L10n.lang, onEnd: { line in
             guard gate.live == .listening else { return }
             guard canContinue, let line, !line.isEmpty else {
-                halt(audio.errorMessage ?? L10n.t("声を認識できず、ライブ会話を止めました。",
-                                                "No clear speech detected. Live conversation stopped."))
+                halt(audio.errorMessage ?? L10n.t6(
+                    ja: "声を認識できず、ライブ会話を止めました。",
+                    en: "No clear speech detected. Live conversation stopped.",
+                    es: "La conversación terminó porque no se entendió la voz.",
+                    fr: "La conversation s’est arrêtée, car la voix n’était pas assez claire.",
+                    de: "Das Gespräch wurde beendet, weil keine klare Sprache erkannt wurde.",
+                    ptBR: "A conversa terminou porque não foi possível entender a fala."))
                 return
             }
             send(liveText: line)
@@ -304,20 +399,30 @@ struct VoiceDuet: View {
         typing = false
         audio.stopAll()
         guard canContinue else {
-            halt(L10n.t("AIへの送信には同意が必要です。", "Consent is required before sharing with AI."))
+            halt(L10n.t6(
+                ja: "AIへの送信には同意が必要です。",
+                en: "Consent is required before sharing with AI.",
+                es: "Necesitamos tu permiso para enviar datos a la IA.",
+                fr: "Ton accord est nécessaire pour envoyer des données à l’IA.",
+                de: "Für den Versand an die KI ist deine Zustimmung nötig.",
+                ptBR: "Precisamos da sua permissão para enviar dados à IA."))
             return
         }
         let input = DuetInput(text: liveText ?? text, style: style, lang: L10n.lang)
         guard input.text.unicodeScalars.count <= 1000 else {
             if live { reset() }
-            notice = L10n.t("1,000文字以内にしてください。", "Keep your message under 1,000 characters.")
+            notice = L10n.t6(ja: "1,000文字以内にしてください。", en: "Keep your message under 1,000 characters.",
+                es: "Usa un máximo de 1000 caracteres.", fr: "Limite ton message à 1 000 caractères.",
+                de: "Verwende höchstens 1.000 Zeichen.", ptBR: "Use no máximo 1.000 caracteres.")
             return
         }
         let (key, count, atLimit) = quota
         guard let request = gate.begin(input, consent: ConsentStore.agreed, quotaReached: atLimit,
                                        privateCall: privateCall) else {
             if live { reset() }
-            if atLimit { notice = L10n.t("今日の無料枠を使い切りました。", "You've reached today's free limit.") }
+            if atLimit { notice = L10n.t6(ja: "今日の無料枠を使い切りました。", en: "You've reached today's free limit.",
+                es: "Has alcanzado el límite gratuito de hoy.", fr: "Tu as atteint la limite gratuite du jour.",
+                de: "Du hast dein kostenloses Tageslimit erreicht.", ptBR: "Você atingiu o limite gratuito de hoje.") }
             return
         }
         if live { draft = "" }
@@ -333,8 +438,9 @@ struct VoiceDuet: View {
             let autoplay = gate.finish(request.id, reply: result, canPlay: live || privateCall)
             if live {
                 guard let result else {
-                    halt(L10n.t("返信を受け取れず、ライブ会話を止めました。",
-                                "No reply received. Live conversation stopped."))
+                    halt(L10n.t6(ja: "返信を受け取れず、ライブ会話を止めました。", en: "No reply received. Live conversation stopped.",
+                        es: "No llegó ninguna respuesta. La conversación terminó.", fr: "Pas de réponse. La conversation s’est arrêtée.",
+                        de: "Keine Antwort erhalten. Das Gespräch wurde beendet.", ptBR: "Sem resposta. A conversa foi encerrada."))
                     return
                 }
                 if result == .silence { listenLive(); return }
@@ -342,7 +448,9 @@ struct VoiceDuet: View {
                 audio.speak(autoplay, lang: input.lang) { played in
                     guard gate.live == .speaking else { return }
                     guard played, canContinue else {
-                        halt(L10n.t("読み上げが中断されました。", "Playback interrupted."))
+                        halt(L10n.t6(ja: "読み上げが中断されました。", en: "Playback interrupted.",
+                            es: "Se interrumpió la reproducción.", fr: "Lecture interrompue.",
+                            de: "Wiedergabe unterbrochen.", ptBR: "Reprodução interrompida."))
                         return
                     }
                     // Leave a short gap for the speaker's acoustic tail before opening the mic.

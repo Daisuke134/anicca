@@ -78,8 +78,13 @@ struct ChatView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 5) {
-                        bubble(L10n.t("はじめまして、\(state.name)! わたしがアニッチャだよ。ここがホーム。話したいときは、いつでもここに来てね",
-                                      "Hi \(state.name)! I am Anicca. This is home. Come talk here anytime"))
+                        bubble(L10n.t6(
+                            ja: "はじめまして、\(state.name)! わたしがアニッチャだよ。ここがホーム。話したいときは、いつでもここに来てね",
+                            en: "Hi \(state.name)! I am Anicca. This is home. Come talk here anytime",
+                            es: "¡Hola, \(state.name)! Soy Anicca. Aquí puedes hablar conmigo cuando quieras.",
+                            fr: "Salut \(state.name) ! Je suis Anicca. Tu peux venir me parler ici quand tu veux.",
+                            de: "Hallo \(state.name)! Ich bin Anicca. Hier kannst du jederzeit mit mir reden.",
+                            ptBR: "Oi, \(state.name)! Sou a Anicca. Pode falar comigo aqui quando quiser."))
                             .accessibilityIdentifier("v13-chat-first-message")
 
                         if messages.isEmpty { interviewBanner.padding(.top, 8) }
@@ -94,7 +99,9 @@ struct ChatView: View {
                             if m.fromUser {
                                 userBubble(m.text)
                                 if quietTurns.contains(m.id) {
-                                    Text(L10n.t("既読・いまは見守ります", "Read · giving you space"))
+                                    Text(L10n.t6(ja: "既読・いまは見守ります", en: "Read · giving you space",
+                                        es: "Leído · Te doy tu espacio", fr: "Lu · Je te laisse un peu de temps",
+                                        de: "Gelesen · Ich lasse dir Zeit", ptBR: "Lido · Vou te dar um tempo"))
                                         .font(.footnote).foregroundStyle(Theme.grey)
                                         .frame(maxWidth: .infinity, alignment: .trailing)
                                 }
@@ -137,7 +144,9 @@ struct ChatView: View {
             ToolbarItemGroup(placement: .keyboard) {
                 if focused {
                     Spacer()
-                    Button(L10n.t("閉じる", "Done")) { focused = false }
+                    Button(L10n.t6(ja: "閉じる", en: "Done",
+                        es: "Listo", fr: "OK",
+                        de: "Fertig", ptBR: "OK")) { focused = false }
                         .accessibilityIdentifier("v13-chat-hide-keyboard")
                 }
             }
@@ -148,7 +157,9 @@ struct ChatView: View {
                 VoiceDuet()
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button(L10n.t("閉じる", "Close")) { showVoice = false }
+                            Button(L10n.t6(ja: "閉じる", en: "Close",
+                                es: "Cerrar", fr: "Fermer",
+                                de: "Schließen", ptBR: "Fechar")) { showVoice = false }
                         }
                     }
             }
@@ -229,7 +240,9 @@ struct ChatView: View {
 
     private var interviewBanner: some View {
         Button { dictation.stopAll(); focused = false; showInterview = true } label: {
-            Label(L10n.t("5問の面談をはじめる", "Start a five-question interview"), systemImage: "newspaper")
+            Label(L10n.t6(ja: "5問の面談をはじめる", en: "Start a five-question interview",
+                es: "Iniciar entrevista de 5 preguntas", fr: "Entretien en 5 questions",
+                de: "Gespräch mit 5 Fragen starten", ptBR: "Iniciar entrevista de 5 perguntas"), systemImage: "newspaper")
                 .font(.subheadline.weight(.medium))
                 .padding(.horizontal, 16).frame(minHeight: 44)
                 .background(.thinMaterial, in: Capsule())
@@ -263,7 +276,9 @@ struct ChatView: View {
                     .background(.regularMaterial, in: Circle())
                     .overlay(Circle().stroke(.primary.opacity(0.14), lineWidth: 0.7))
                 }
-                .accessibilityLabel(L10n.t("メニュー", "Menu"))
+                .accessibilityLabel(L10n.t6(ja: "メニュー", en: "Menu",
+                    es: "Menú", fr: "Menu",
+                    de: "Menü", ptBR: "Menu"))
                 .accessibilityIdentifier("v13-menu-button")
                 Spacer()
                 HStack(spacing: 4) {
@@ -274,7 +289,9 @@ struct ChatView: View {
                     } label: {
                         Image(systemName: "phone").frame(width: 46, height: 44)
                     }
-                    .accessibilityLabel(L10n.t("声で話す", "Talk to Anicca"))
+                    .accessibilityLabel(L10n.t6(ja: "声で話す", en: "Talk to Anicca",
+                        es: "Hablar con Anicca", fr: "Parler à Anicca",
+                        de: "Mit Anicca sprechen", ptBR: "Falar com a Anicca"))
                     .accessibilityIdentifier("v13-voice-call")
                     .disabled(pending > 0)
                     Button {
@@ -284,7 +301,9 @@ struct ChatView: View {
                     } label: {
                         Image(systemName: "gift").frame(width: 46, height: 44)
                     }
-                    .accessibilityLabel(L10n.t("友達に紹介", "Invite a friend"))
+                    .accessibilityLabel(L10n.t6(ja: "友達に紹介", en: "Invite a friend",
+                        es: "Invitar a un amigo", fr: "Inviter un ami",
+                        de: "Freunde einladen", ptBR: "Convidar alguém"))
                     .accessibilityIdentifier("v13-gift")
                 }
                 .font(.system(size: 21))
@@ -352,7 +371,9 @@ struct ChatView: View {
             }
             HStack(alignment: .bottom, spacing: 0) {
                 addMenu
-                TextField(L10n.t("メッセージ", "Message"), text: composerText, axis: .vertical)
+                TextField(L10n.t6(ja: "メッセージ", en: "Message",
+                    es: "Mensaje", fr: "Message",
+                    de: "Nachricht", ptBR: "Mensagem"), text: composerText, axis: .vertical)
                     .lineLimit(1...4).focused($focused)
                     .font(.body)
                     .submitLabel(.send)
@@ -365,7 +386,9 @@ struct ChatView: View {
                         Image(systemName: "arrow.up.circle.fill").font(.system(size: 29))
                             .frame(width: 44, height: 44)
                     }
-                    .accessibilityLabel(L10n.t("送信", "Send"))
+                    .accessibilityLabel(L10n.t6(ja: "送信", en: "Send",
+                        es: "Enviar", fr: "Envoyer",
+                        de: "Senden", ptBR: "Enviar"))
                     .accessibilityIdentifier("v13-chat-send")
                 } else {
                     Button {
@@ -381,8 +404,12 @@ struct ChatView: View {
                             .font(.system(size: 19))
                             .frame(width: 44, height: 44)
                     }
-                    .accessibilityLabel(dictating ? L10n.t("音声入力を止める", "Stop dictation")
-                                                 : L10n.t("音声入力", "Dictate message"))
+                    .accessibilityLabel(dictating ? L10n.t6(ja: "音声入力を止める", en: "Stop dictation",
+                        es: "Detener dictado", fr: "Arrêter la dictée",
+                        de: "Diktat beenden", ptBR: "Parar ditado")
+                                                 : L10n.t6(ja: "音声入力", en: "Dictate message",
+                                                     es: "Dictar mensaje", fr: "Dicter un message",
+                                                     de: "Nachricht diktieren", ptBR: "Ditar mensagem"))
                     .accessibilityIdentifier("v13-chat-dictate")
                 }
             }
@@ -425,7 +452,9 @@ struct ChatView: View {
                 .frame(width: 44, height: 44)
         }
         .disabled(dictating)
-        .accessibilityLabel(L10n.t("会話のメニュー", "Chat options"))
+        .accessibilityLabel(L10n.t6(ja: "会話のメニュー", en: "Chat options",
+            es: "Opciones de chat", fr: "Options de discussion",
+            de: "Chatoptionen", ptBR: "Opções da conversa"))
         .accessibilityIdentifier("v13-chat-add")
         .confirmationDialog(L10n.t("アニッチャとひと笑い", "A laugh with Anicca"),
                             isPresented: $showComedy, titleVisibility: .visible) {
@@ -508,10 +537,14 @@ struct ChatView: View {
 
     private func retryCard(_ turn: ChatTurn) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(L10n.t("いまは返事を受け取れませんでした。", "Couldn't get a reply just now."))
+            Text(L10n.t6(ja: "いまは返事を受け取れませんでした。", en: "Couldn't get a reply just now.",
+                es: "No se pudo obtener una respuesta.", fr: "Pas de réponse pour le moment.",
+                de: "Gerade kam keine Antwort an.", ptBR: "Não foi possível obter uma resposta."))
                 .font(.footnote).foregroundStyle(Theme.grey)
             Button { deliver(turn) } label: {
-                Label(L10n.t("もう一度送る", "Retry"), systemImage: "arrow.clockwise")
+                Label(L10n.t6(ja: "もう一度送る", en: "Retry",
+                    es: "Reintentar", fr: "Réessayer",
+                    de: "Erneut senden", ptBR: "Reenviar"), systemImage: "arrow.clockwise")
                     .font(.footnote.bold()).foregroundStyle(Theme.blue)
                     .frame(minHeight: 44)
             }
@@ -554,7 +587,9 @@ struct ChatView: View {
     // MARK: pieces
     private var typing: some View {
         HStack(spacing: 6) {
-            Text(L10n.t("アニッチャが考え中", "Anicca is thinking"))
+            Text(L10n.t6(ja: "アニッチャが考え中", en: "Anicca is thinking",
+                es: "Anicca está pensando", fr: "Anicca réfléchit",
+                de: "Anicca denkt nach", ptBR: "A Anicca está pensando"))
             Text("…")
         }
         .font(.footnote).foregroundStyle(.secondary)
