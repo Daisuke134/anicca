@@ -229,3 +229,12 @@ Evidence: 2026-12-14 router pilot, 40 actual model calls and 24 deterministic by
 - Failure/counterexample: positional votes, one-sided shortness/length bias, repeated treatment with no new outcome, self-invented fictional danger. Intentional one-liners, fixed scripts, actual danger and peak closure outside this free-improv gate.
 - Evidence: [order-swapped pilot](research/2026-12-15-order-swapped-judge-pilot.md); 16 generation calls, 28 judge calls, shared known Router 10/10. Strict T2 0/4 each; cap 2/8 vs 1/8; mean chars 101.625 vs 79. Judge displayed B 27/28, stable humor 0/10 and stable structure 1/4 (old). No preference labels admitted, no promotion or training.
 - Evaluation: counterbalance order sequence as well as presentation order, use more independent judges and consented human ratings, measure abstention/position bias and human agreement separately; freeze holdout by mechanism and scenario. Record authorized rehearsal/chat lessons immediately in GitHub candidate evidence, without public protected scripts or raw recordings.
+
+
+## S2/S3/S5 act-first and cross-model evidence gate (2026-12-15; CANDIDATE)
+
+- Trigger: authenticated fictional active duo free improv; S0 trusted routing, S1 stable belief, S2 enacted action, S3 result, S4 actual history, S5 partner ownership and closure. Preserve phone role, protected fixed cues, actual/uncertain danger exception.
+- Recipe: act on partner request, then use the consequence of the actual prior action to create a concrete new difficulty; one role-owned spoken line, yield. Offline: anonymize and swap pair order, separate structural controls from humor; compare independent judges, abstain on unstable/tie/invalid votes; do not use stable votes as human labels.
+- Failure/counterexample: endless clarification, invented history, mere stage narration, repeating treatment, positional bias. Intentional repetition, one-liners, fixed script and closure outside this gate.
+- Evidence: [cross-model judge pilot](research/2026-12-15-cross-model-judge-pilot.md): 16 generation calls, 40 judge calls, known Router 10/10; strict T2 0/4 vs 0/4; cross-judge stable humor agreement 0/8. No DPO labels, independent holdout, human/voice/audience validation or promotion.
+- Evaluate: rights-cleared independently authored mechanism/setting splits; compare full Skill and base/SFT under same budget; independent human preferences with consent, actual audio and safety separate. Record authorized chat/rehearsal evidence immediately, keep protected material private.
