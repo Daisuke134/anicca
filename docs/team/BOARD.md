@@ -10,6 +10,7 @@
 - 成田さんへの報告は日本語。承認は不要（全部承認済み）。
 - 数字は docs/team/SCOREBOARD.md が正本。
 ## タスク
+- [Codex] 2026-12-14 Manager v2.8 苦しみ・執着の測定、RL、4市場の検証仕様（文書のみ）。
 - [Codex / Phase 1 UIUX 監査修正] claim: `claude/phase1-personalized-onboarding` / PR #9352、Muse の委任。所有: iOS UI/導線・テスト・Maestro・FIX-NOTES。差分作成済み、MuseのCI/再撮影待ち。提出/commit/push なし。
 - [Codex / soft-paywall 1.9.14] claim: codex/anicca-soft-paywall-1914。所有: Anicca onboarding/paywall/theme/test/maestro、限定CI、実動画と提出証拠。1.9.13通知lane・価格・RC実験設定は保持。ops progress参照。
 - [ChatGPT / Manager P09+BFM+INT02 evidence] claim: research/manager-p09-bfm01-bfm02-int02-20261107 (isolated .worktrees/manager-model-eval-20261107). Own only new pinned empirical HeartSteps assignment evaluator, open-license Qwen heldout evaluation, scoped tests/workflow, source-backed verification docs/slides. No production, credentials, marketing, current SSOT cursor or other agents' owned scripts. Existing P09 PR #9292 preserved.
