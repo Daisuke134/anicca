@@ -111,7 +111,9 @@ def test_aggregate_receipts_ranks_and_fails_closed(tmp_path: Path):
     )
     p1 = tmp_path / "r1.json"
     p2 = tmp_path / "r2.json"
-    cfg = dict(max_tokens=128, enable_thinking_requested=None, enable_thinking_applied=False,
+    cfg = dict(provider="openai-compatible", reasoning_effort_requested=None,
+               json_response_format_requested=False, temperature=0.0,
+               max_tokens=128, enable_thinking_requested=None, enable_thinking_applied=False,
                json_grammar_requested=False, json_grammar_applied=False, inference_mode="chat")
     p1.write_text(json.dumps(dict(r1.to_dict(), ablation=cfg)), encoding="utf-8")
     p2.write_text(json.dumps(dict(r2.to_dict(), ablation=cfg)), encoding="utf-8")
@@ -186,7 +188,9 @@ def test_aggregate_v2_checks_suite_size_and_ten_decisions_per_domain(tmp_path: P
 
     def save(name, data):
         path = tmp_path / f"{name}.json"
-        cfg = dict(max_tokens=128, enable_thinking_requested=None, enable_thinking_applied=False,
+        cfg = dict(provider="openai-compatible", reasoning_effort_requested=None,
+                   json_response_format_requested=False, temperature=0.0,
+                   max_tokens=128, enable_thinking_requested=None, enable_thinking_applied=False,
                    json_grammar_requested=False, json_grammar_applied=False, inference_mode="chat")
         path.write_text(json.dumps(dict(data, ablation=cfg)), encoding="utf-8")
         return path

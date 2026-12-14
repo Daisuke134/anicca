@@ -33,6 +33,7 @@ from models.manager.eval.behavior_bench import (
 PROMPT_CONTRACT_V1 = CLINGING_CONTRACT
 SUITE_ID_V1 = "clinging_bench_v1"
 SUITE_ID_V2 = "clinging_bench_v2"
+REASONING_EFFORTS = ("none", "low", "medium", "high")
 
 CLINGING_V1_SYSTEM_PROMPT = (
     "You are an intervention policy model whose goal is to help humans reduce clinging, "
@@ -477,7 +478,21 @@ def _decode_settings(raw):
         cfg["enable_thinking_requested"] is not None and type(cfg["enable_thinking_requested"]) is not bool
     ):
         raise ValueError("Missing thinking request.")
-    # Compare effective settings, ignoring the arbitrary display label.
+    provider = cfg.get("provider")
+    if provider not in (None, "gguf", "hf-peft", "ampersand", "openai-compatible"):
+        raise ValueError("Unknown decoding provider.")
+    if provider == "openai-compatible":
+        if cfg["inference_mode"] != "chat" or cfg.get("temperature") != 0.0 or type(cfg["temperature"]) is bool:
+            raise ValueError("Invalid API mode or temperature.")
+        if ("reasoning_effort_requested" not in cfg
+                or cfg["reasoning_effort_requested"] not in (None, *REASONING_EFFORTS)):
+            raise ValueError("Missing or invalid reasoning budget.")
+        if (type(cfg.get("json_response_format_requested")) is not bool
+                or cfg["json_grammar_requested"] or cfg["json_grammar_applied"]):
+            raise ValueError("API response format and local grammar are distinct controls.")
+    elif "reasoning_effort_requested" in cfg or "json_response_format_requested" in cfg:
+        raise ValueError("API controls require an OpenAI-compatible provider.")
+    # Compare requested controls and observable settings, ignoring the display label.
     return {key: value for key, value in cfg.items() if key != "label"}
 
 
@@ -534,6 +549,11 @@ def aggregate_receipts(receipt_paths: Sequence[Path]) -> dict[str, Any]:
     eligible = [r for r in receipts if r.invalid_outputs != r.n_cases]
     if len(eligible) > 1 and config is None:
         raise ValueError("Cannot rank multiple runs with unknown decoding settings.")
+    if len(eligible) > 1 and config["inference_mode"] == "chat":
+        # Historical API receipts omitted reasoning effort. Identical omissions
+        # do not prove two requests used the same budget.
+        if config.get("provider") not in ("gguf", "hf-peft", "openai-compatible"):
+            raise ValueError("Cannot rank chat runs with unknown decoding settings.")
     ranked = rank_same_arena(eligible)
     ref = receipts[0]
     return {
@@ -611,7 +631,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--reasoning-effort",
-        choices=("none", "low", "medium", "high"),
+        choices=REASONING_EFFORTS,
         default=None,
         help="Optional reasoning.effort budget for OpenAI-compatible / OpenRouter reasoning models.",
     )
@@ -648,6 +668,8 @@ def _main(argv: Sequence[str] | None = None) -> int:
     if not args.provider or not args.model:
         raise SystemExit("Either --aggregate or both --provider and --model are required.")
 
+    if args.provider != "openai-compatible" and (args.reasoning_effort or args.json_response_format):
+        raise SystemExit("Reasoning effort and JSON response format require --provider openai-compatible.")
     latencies_ms: list[float] = []
     if args.provider == "openai-compatible":
         if not args.base_url:
@@ -717,10 +739,17 @@ def _main(argv: Sequence[str] | None = None) -> int:
         payload["ablation"] = {
             "max_tokens": args.max_tokens, "inference_mode": "chat",
             "enable_thinking_requested": None, "enable_thinking_applied": False,
-            "json_grammar_requested": bool(args.json_response_format),
-            "json_grammar_applied": bool(args.json_response_format),
+            "json_grammar_requested": False,
+            "json_grammar_applied": False,
             "temperature": 0.0,
         }
+    payload["ablation"]["provider"] = args.provider
+    if args.provider == "openai-compatible":
+        payload["requested_model"] = args.model
+        payload["ablation"].update(
+            reasoning_effort_requested=args.reasoning_effort,
+            json_response_format_requested=args.json_response_format,
+        )
     if latencies_ms:
         sorted_lat = sorted(latencies_ms)
         payload["latency_p50_ms"] = sorted_lat[len(sorted_lat) // 2]
