@@ -204,7 +204,10 @@ jobs:
             echo "No receipts collected."
             exit 1
           fi
-          PYTHONPATH=. python3 -m models.manager.eval.run_behavior_bench             --aggregate "${FILES[@]}"             --out-leaderboard behaviorbench_all_models_leaderboard.json             --out-md behaviorbench_all_models_leaderboard.md
+          PYTHONPATH=. python3 -m models.manager.eval.run_behavior_bench \
+            --group-by-settings --aggregate "${FILES[@]}" \
+            --out-leaderboard behaviorbench_all_models_leaderboard.json \
+            --out-md behaviorbench_all_models_leaderboard.md
           echo "## BehaviorBench All-Models Same-Arena Leaderboard" >> "$GITHUB_STEP_SUMMARY"
           cat behaviorbench_all_models_leaderboard.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4

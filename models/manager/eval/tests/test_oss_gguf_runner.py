@@ -252,6 +252,25 @@ class ReceiptTest(unittest.TestCase):
 
 
 class CliAndWorkflowTest(unittest.TestCase):
+    def test_clinging_chat_receipts_compare_across_both_gguf_clis(self):
+        from unittest.mock import patch
+        from models.manager.eval import oss_gguf_runner, run_behavior_bench
+
+        with tempfile.TemporaryDirectory() as temp, patch.object(
+            oss_gguf_runner, 'download_and_load_gguf', return_value=_FakeLlama()
+        ):
+            oss = Path(temp) / 'oss.json'
+            arena = Path(temp) / 'arena.json'
+            flags = ['--suite', 'clinging_v2', '--max-tokens', '128', '--enable-thinking', 'default']
+            oss_gguf_runner._main([*flags, '--model', 'osim-8b', '--out-json', str(oss)])
+            run_behavior_bench._main([
+                *flags, '--provider', 'gguf', '--model', 'mimesis-4b', '--out-json', str(arena),
+            ])
+            board = run_behavior_bench.aggregate_receipts([oss, arena])
+            self.assertEqual(board['ablation']['provider'], 'gguf')
+            self.assertEqual(board['ablation']['inference_mode'], 'chat')
+            self.assertEqual(len(board['entries']), 2)
+
     def test_arg_parser_exposes_ablation_flags(self):
         parser = build_arg_parser()
         args = parser.parse_args([

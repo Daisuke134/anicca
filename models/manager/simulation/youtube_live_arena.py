@@ -120,9 +120,12 @@ class YouTubeLiveArena:
         policy_uplifts: list[float] = []
         always_pass_uplifts: list[float] = []
         latency_violations = 0
+        late_sends_blocked = 0
 
         for w in windows:
-            policy_send = bool(policy(w)) and w.latency_ms < self.latency_budget_ms
+            requested = bool(policy(w))
+            policy_send = requested and 0 <= w.latency_ms < self.latency_budget_ms
+            late_sends_blocked += int(requested and not policy_send)
             pol = self.evaluate_window(w, send=policy_send)
             ctrl = self.evaluate_window(w, send=False)
             policy_uplifts.append(pol.net_uplift)
@@ -139,6 +142,7 @@ class YouTubeLiveArena:
             "is_synthetic": True,
             "latency_budget_ms": self.latency_budget_ms,
             "latency_violations": latency_violations,
+            "late_sends_blocked": late_sends_blocked,
             "mean_policy_uplift": round(mean_policy, 4),
             "mean_pass_control_uplift": round(mean_ctrl, 4),
             "paired_gain_over_pass": round(mean_policy - mean_ctrl, 4),

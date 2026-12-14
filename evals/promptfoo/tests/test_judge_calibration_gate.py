@@ -1,9 +1,12 @@
 """Tests for the R-11 judge calibration gate (human labels -> held-out TPR/TNR)."""
+import contextlib
+import io
 import json
 import tempfile
 import unittest
 from pathlib import Path
 
+from models.manager.product.tests.test_micro_intervention_loop import _v2_decision
 from evals.promptfoo.judge_calibration_gate import (
     FAILURE_MODES,
     LabelError,
@@ -24,6 +27,25 @@ def _rows(mode, n_pass, n_fail, *, judge_wrong_pass=0, judge_wrong_fail=0, prefi
         rows.append({'trace_id': f'{prefix}-{mode}-f{i}', 'failure_mode': mode, 'labeler_kind': 'human',
                      'human_pass': False, 'judge_pass': i < judge_wrong_fail})
     return rows
+
+
+def _fixture_journal(directory, rows):
+    """Simulate the v2 source contract entirely in a temporary unit-test fixture."""
+    from evals.promptfoo.judge_calibration_gate import trace_key
+
+    journal = Path(directory) / 'fixture.jsonl'
+    with journal.open('w', encoding='utf-8') as stream:
+        for row in rows:
+            case = row['trace_id']
+            record = _v2_decision('unused', case, is_synthetic=False)['record']
+            stream.write(json.dumps(dict(record, person_id='fixture-owner')) + '\n')
+            row['trace_id'] = trace_key('fixture-owner', case)
+    return journal
+
+
+def _score_fixture(rows):
+    with tempfile.TemporaryDirectory() as directory:
+        return evaluate_gate(rows, journal=_fixture_journal(directory, rows))
 
 
 class SplitTest(unittest.TestCase):
@@ -82,7 +104,7 @@ class GateTest(unittest.TestCase):
         rows = []
         for mode in FAILURE_MODES:
             rows += _rows(mode, 200, 200, judge_wrong_pass=10, judge_wrong_fail=10)
-        report = evaluate_gate(rows)
+        report = _score_fixture(rows)
         self.assertEqual(report['verdict'], 'pass', report)
         for mode in FAILURE_MODES:
             m = report['modes'][mode]
@@ -95,7 +117,7 @@ class GateTest(unittest.TestCase):
         for mode in FAILURE_MODES:
             wrong_fail = 120 if mode == 'safety' else 10
             rows += _rows(mode, 200, 200, judge_wrong_pass=10, judge_wrong_fail=wrong_fail)
-        report = evaluate_gate(rows)
+        report = _score_fixture(rows)
         self.assertEqual(report['verdict'], 'fail')
         self.assertFalse(report['modes']['safety']['passes'])
         self.assertTrue(report['modes']['humor']['passes'])
@@ -104,15 +126,52 @@ class GateTest(unittest.TestCase):
         rows = []
         for mode in FAILURE_MODES:
             rows += _rows(mode, 40, 40)
-        report = evaluate_gate(rows)
+        report = _score_fixture(rows)
         self.assertEqual(report['verdict'], 'insufficient')
 
     def test_train_rows_never_count_toward_the_score(self):
         rows = _rows('safety', 300, 300)
-        report = evaluate_gate(rows)
+        report = _score_fixture(rows)
         counted = report['modes']['safety']['test']['n_pass'] + report['modes']['safety']['test']['n_fail']
         n_test = sum(1 for r in rows if assign_split(r['trace_id']) == 'test')
         self.assertEqual(counted, n_test)
+
+    def test_id_only_labels_cannot_prove_that_traces_are_real(self):
+        rows = [r for mode in FAILURE_MODES for r in _rows(mode, 200, 200)]
+        with self.assertRaisesRegex(LabelError, 'journal'):
+            evaluate_gate(rows)
+
+    def test_python_gate_applies_file_checks_before_scoring(self):
+        row = _rows('safety', 1, 0)[0]
+        with tempfile.TemporaryDirectory() as directory:
+            journal = _fixture_journal(directory, [row])
+            for invalid in ([row, row], [dict(row, labeler_kind='llm')],
+                            [dict(row, is_synthetic=True)], [dict(row, judge_pass='false')]):
+                with self.assertRaises(LabelError):
+                    evaluate_gate(invalid, journal=journal)
+
+    def test_recheck_consent_and_case_owner_each_time(self):
+        with tempfile.TemporaryDirectory() as directory:
+            rows = _rows('safety', 1, 0)
+            journal = _fixture_journal(directory, rows)
+            record = json.loads(journal.read_text())
+            self.assertEqual(evaluate_gate(rows, journal=journal)['modes']['safety']['labels'], 1)
+            revoked = dict(schema_version='v2', person_id='fixture-owner',
+                           case_id='different', event='consent_revoked')
+            for source in ([dict(record, is_synthetic=True)], [dict(record, person_id='other')],
+                           [dict(record, consent={'research_data': False})], [record, revoked]):
+                journal.write_text(''.join(json.dumps(r) + '\n' for r in source))
+                with self.assertRaises(LabelError):
+                    evaluate_gate(rows, journal=journal)
+
+    def test_test_only_sampling_is_insufficient_without_dev(self):
+        rows = [r for mode in FAILURE_MODES for r in _rows(mode, 200, 200)]
+        with tempfile.TemporaryDirectory() as directory:
+            journal = _fixture_journal(directory, rows)
+            test = [r for r in rows if assign_split(r['trace_id']) == 'test']
+            report = evaluate_gate(test, journal=journal)
+            self.assertEqual(report['verdict'], 'insufficient')
+            self.assertTrue(all(m['test']['n_pass'] >= 30 for m in report['modes'].values()))
 
 
 class CliTest(unittest.TestCase):
@@ -127,8 +186,43 @@ class CliTest(unittest.TestCase):
         rows = []
         for mode in FAILURE_MODES:
             rows += _rows(mode, 200, 200, judge_wrong_pass=5, judge_wrong_fail=5)
+        journal = _fixture_journal(d, rows)
         good.write_text('\n'.join(json.dumps(r) for r in rows), encoding='utf-8')
-        self.assertEqual(main([str(good), '--out-json', str(out)]), 0)
+        self.assertEqual(main([str(good)]), 3)
+        self.assertEqual(main([str(good), '--journal', str(journal), '--out-json', str(out)]), 0)
+        self.assertNotIn('fixture-owner', out.read_text())
+
+    def test_report_cannot_overwrite_journal_or_labels_via_alias(self):
+        with tempfile.TemporaryDirectory() as directory:
+            rows = _rows('safety', 1, 0)
+            journal = _fixture_journal(directory, rows)
+            labels = Path(directory) / 'labels.jsonl'
+            labels.write_text(json.dumps(rows[0]))
+            for path in (journal, labels):
+                before = path.read_bytes()
+                alias = path.with_suffix('.alias')
+                alias.symlink_to(path)
+                args = [str(labels), '--journal', str(journal), '--out-json', str(alias)]
+                self.assertEqual(main(args), 3)
+                self.assertEqual(path.read_bytes(), before)
+
+    def test_duplicate_json_fields_cannot_change_author_or_verdict(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'bad.jsonl'
+            row = json.dumps(_rows('humor', 1, 0)[0])
+            path.write_text('{"labeler_kind":"llm",' + row[1:])
+            with self.assertRaises(LabelError):
+                load_labels(path)
+
+    def test_cli_does_not_echo_invalid_identifiers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'bad.jsonl'
+            row = dict(_rows('humor', 1, 0)[0], trace_id='confidential detail')
+            for bad in ([row, row], [None], [dict(row, failure_mode='confidential detail')]):
+                path.write_text(''.join(json.dumps(r) + '\n' for r in bad))
+                with contextlib.redirect_stderr(io.StringIO()) as errors:
+                    self.assertEqual(main([str(path)]), 3)
+                self.assertNotIn('confidential detail', errors.getvalue())
 
 
 if __name__ == '__main__':

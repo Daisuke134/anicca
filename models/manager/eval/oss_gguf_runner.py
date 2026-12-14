@@ -511,7 +511,7 @@ def _main_clinging(args):
     )
     payload = receipt.to_dict()
     payload['latency'] = summarize_latency(stats)
-    payload['ablation'] = {**getattr(adapter, 'ablation_status', {}), 'label': label}
+    payload['ablation'] = {**getattr(adapter, 'ablation_status', {}), 'label': label, 'provider': 'gguf'}
     Path(args.out_json).write_text(json.dumps(payload, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     report = render_clinging_markdown(receipt)
     if args.out_md:
