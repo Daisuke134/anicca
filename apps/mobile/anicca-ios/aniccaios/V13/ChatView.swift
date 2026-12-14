@@ -84,6 +84,11 @@ struct ChatView: View {
                                 FeedbackInvite.close()
                                 withAnimation { showFeedbackInvite = false }
                             }
+                        } else if showClingingSurvey {
+                            ClingingSurveyCard {
+                                ClingingSurvey.close()
+                                withAnimation { showClingingSurvey = false }
+                            }
                         }
 
                         ForEach(messages) { m in
@@ -156,8 +161,10 @@ struct ChatView: View {
         }
         .onAppear {
             FeedbackInvite.recordActiveDay()
+            ClingingSurvey.recordActiveDay()
             V13Analytics.chatOpened()
             showFeedbackInvite = FeedbackInvite.shouldShowCard()
+            showClingingSurvey = ClingingSurvey.shouldShowCard()
             // 開くたびに7日分を張り直す(窓が尽きないように)。未許可ならシステムが捨てるので無害。
             ReminderPlanner.scheduleNextDays(name: state.name, goal: state.goal)
             // 配信済みの朝夜リマインダーを、研究データへの同意があるときだけ判断+結果として記録する (anicca#9758)。
@@ -179,6 +186,8 @@ struct ChatView: View {
     @State private var showInterview = false
     // 使い始めて数日の人に一度だけ「感想を聞かせて」をお願いする (FeedbackInvite.swift)
     @State private var showFeedbackInvite = false
+    // 7日間利用後に一度だけBoba式3問執着軽減サーベイを尋ねる (ClingingSurvey.swift)
+    @State private var showClingingSurvey = false
     private static func quotaKey() -> String {
         let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; f.locale = Locale(identifier: "en_US_POSIX")
         return "v13.chat.quota." + f.string(from: Date())

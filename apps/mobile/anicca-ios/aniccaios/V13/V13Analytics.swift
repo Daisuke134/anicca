@@ -98,4 +98,31 @@ enum V13Analytics {
         let p: [String: MixpanelType] = ["flow": flow, "surface": surface]
         AnalyticsManager.shared.track(.feedbackFormSkipped, properties: p)
     }
+
+    /// Order 3: Boba-style 3-question Clinging Reduction Survey (structured tags only, zero PII).
+    static func clingingSurveySubmitted(
+        overall: String,
+        clingingRelief: String,
+        silenceAwareness: String,
+        surface: String
+    ) {
+        let p: [String: MixpanelType] = [
+            "flow": flow,
+            "survey_kind": "clinging_v1",
+            "overall": overall,
+            "clinging_relief": clingingRelief,
+            "silence_awareness": silenceAwareness,
+            "surface": surface,
+        ]
+        AnalyticsManager.shared.track(.feedbackFormSubmitted, properties: p)
+    }
+
+    static func clingingSurveySkipped(surface: String) {
+        let p: [String: MixpanelType] = [
+            "flow": flow,
+            "survey_kind": "clinging_v1",
+            "surface": surface,
+        ]
+        AnalyticsManager.shared.track(.feedbackFormSkipped, properties: p)
+    }
 }
