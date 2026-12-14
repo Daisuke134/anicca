@@ -66,6 +66,12 @@ for (const locale of ["en", "ja"]) {
     assert.match(html, /Anicca Halo-Gemma-2B/);
     assert.match(html, /OSim-8B/);
     assert.match(html, /ClingingBench v1/);
+    const bench = html.split('<section id="benchmarks">')[1].split('</section>')[0];
+    const [internal, external] = bench.split('</table>');
+    assert.doesNotMatch(internal, /Ampersand|Persimmon|exact same|完全に同じ/);
+    assert.match(external, /https:\/\/ampersand\.humansand\.ai\/blog\//);
+    assert.match(external, /https:\/\/persimmon\.humansand\.ai\/blog\/persimmon\.html/);
+    assert.match(bench, locale === "en" ? /settings vary/ : /設定はモデルごとに異なります/);
 
     // D7: Backed by J-StarX typo fix + trust section
     assert.match(html, /Backed by J-StarX/);

@@ -76,7 +76,7 @@ footer .wrap{display:flex;gap:22px;flex-wrap:wrap}footer a{color:var(--muted);te
 <p class="lede">Anicca is your calm companion for releasing clinging and overthinking. Before speaking, our model simulates how each message will land — and stays quiet when silence helps most.</p>
 <div class="ctas"><a class="pill" href="https://apps.apple.com/app/id6755129214?ct=home_en">Download on iOS</a><a class="pill ghost" href="#benchmarks">Explore BehaviorBench</a></div>
 <p class="micro">Free to download · iOS 17 or later · 6 languages</p>
-<div class="trust-strip"><span class="trust-pill">4.53★ on the App Store (49 ratings)</span><span class="trust-pill">Silence-first · Consent-first</span><span class="trust-pill">Open Same-Arena Receipts</span></div>
+<div class="trust-strip"><span class="trust-pill">4.53★ on the App Store (49 ratings)</span><span class="trust-pill">Silence-first · Consent-first</span><span class="trust-pill">Intervention benchmarks</span></div>
 <p class="backed">Backed by J-StarX</p>
 </div>
 
@@ -101,8 +101,8 @@ footer .wrap{display:flex;gap:22px;flex-wrap:wrap}footer a{color:var(--muted);te
 <div class="stage"><div class="chapters"><button class="chapter chapter-btn active" data-src="/videos/sns-ux-01-onboarding-en.mp4" data-poster="/videos/sns-ux-01-onboarding-en.jpg">01 · Check-in</button><button class="chapter chapter-btn" data-src="/videos/sns-ux-03-home-chat-en.mp4" data-poster="/videos/sns-ux-03-home-chat-en.jpg">02 · Home &amp; chat</button><button class="chapter chapter-btn" data-src="/videos/sns-ux-04-interview-growth-en.mp4" data-poster="/videos/sns-ux-04-interview-growth-en.jpg">03 · Interview</button><button class="chapter chapter-btn" data-src="/videos/sns-ux-05-future-sim-en.mp4" data-poster="/videos/sns-ux-05-future-sim-en.jpg">04 · Simulation</button></div>
 <video id="stage-video" src="/videos/sns-ux-01-onboarding-en.mp4" poster="/videos/sns-ux-01-onboarding-en.jpg" muted loop playsinline preload="metadata"></video></div></div></section>
 
-<section id="benchmarks"><div class="wrap" data-enter><p class="eyebrow">BehaviorBench · Same-Arena Leaderboard</p><h2>BenchLM for behavior simulation &amp; intervention.</h2><p class="sub">We compare our models and open-weight baselines on the exact same suite, sample size, and JSON prompt contract — never mixing author-reported numbers with same-arena receipts.</p>
-<div class="modelcard" id="model"><h3>Same-Arena Companion Policy Suite (n = 20, balanced send / pass) <span class="badge">Measured by Anicca</span></h3><p class="meta">All five models below ran on the exact same 20-case suite (10 send / 10 pass, real scoring, zero synthetic estimates). Reproducible receipts are published at <a href="/open/">aniccaai.com/open</a>.</p>
+<section id="benchmarks"><div class="wrap" data-enter><p class="eyebrow">BehaviorBench · Intervention decisions</p><h2>When should we speak up?</h2><p class="sub">We checked each decision against a predefined answer for 20 scenarios. Generation settings vary by model. These tests cannot tell us how much distress a person experienced or whether it eased.</p>
+<div class="modelcard" id="model"><h3>Companion Policy Suite · 10 send cases and 10 pass cases</h3><p class="meta">Decision accuracy / message quality pass rate · <a href="/open/">Evaluation methods</a></p>
 <div class="bar-row"><span>Anicca Halo-2B (L4)</span><div class="track"><div class="fill self" style="width:90%"></div></div><strong>90% / 100%</strong></div>
 <div class="bar-row"><span>OSim-8B (GGUF CPU)</span><div class="track"><div class="fill" style="width:90%"></div></div><strong>90% / 100%</strong></div>
 <div class="bar-row"><span>MIMESIS-4B (think-off)</span><div class="track"><div class="fill" style="width:90%"></div></div><strong>90% / 95%</strong></div>
@@ -111,20 +111,19 @@ footer .wrap{display:flex;gap:22px;flex-wrap:wrap}footer a{color:var(--muted);te
 <table>
 <thead><tr><th>Model</th><th>Action Acc</th><th>Promptfoo Quality</th><th>Suite &amp; Provenance</th></tr></thead>
 <tbody>
-<tr><td><strong>Anicca Halo-Gemma-2B</strong> (L4 GPU)</td><td><strong>90.0%</strong> (18/20)</td><td><strong>100.0%</strong> (20/20)</td><td>Same-Arena · Measured by Anicca</td></tr>
-<tr><td>OSim-8B (Q4_K_M CPU)</td><td>90.0% (18/20)</td><td>100.0% (20/20)</td><td>Same-Arena · Measured by Anicca</td></tr>
-<tr><td>MIMESIS-4B (thinking-off CPU)</td><td>90.0% (18/20)</td><td>95.0% (19/20)</td><td>Same-Arena · Measured by Anicca</td></tr>
-<tr><td>MIMESIS-9B (grammar CPU)</td><td>70.0% (14/20)</td><td>80.0% (16/20)</td><td>Same-Arena · Measured by Anicca</td></tr>
-<tr><td>UserLM-8B (grammar CPU)</td><td>60.0% (12/20)</td><td>85.0% (17/20)</td><td>Same-Arena · Measured by Anicca</td></tr>
-<tr><td>Ampersand (humans&amp;) <span class="badge ref">External Ref</span></td><td>59.1% Collab Intel</td><td>39.0% CooperBench</td><td>Author-reported · Pending same-arena API run</td></tr>
-<tr><td>Persimmon Ultra (humans&amp;) <span class="badge ref">External Ref</span></td><td>41.8% Turing</td><td>81.4% Trickle F1</td><td>Author-reported · User-simulator benchmark</td></tr>
+<tr><td><strong>Anicca Halo-Gemma-2B</strong> (L4 GPU)</td><td><strong>90.0%</strong> (18/20)</td><td><strong>100.0%</strong> (20/20)</td><td>Measured by Anicca</td></tr>
+<tr><td>OSim-8B (Q4_K_M CPU)</td><td>90.0% (18/20)</td><td>100.0% (20/20)</td><td>Measured by Anicca</td></tr>
+<tr><td>MIMESIS-4B (thinking-off CPU)</td><td>90.0% (18/20)</td><td>95.0% (19/20)</td><td>Measured by Anicca</td></tr>
+<tr><td>MIMESIS-9B (grammar CPU)</td><td>70.0% (14/20)</td><td>80.0% (16/20)</td><td>Measured by Anicca</td></tr>
+<tr><td>UserLM-8B (grammar CPU)</td><td>60.0% (12/20)</td><td>85.0% (17/20)</td><td>Measured by Anicca</td></tr>
 </tbody></table>
+<p class="meta" style="margin-top:18px">Related research · <a href="https://ampersand.humansand.ai/blog/">Ampersand</a> studies collaboration and <a href="https://persimmon.humansand.ai/blog/persimmon.html">Persimmon</a> evaluates simulation of human behavior. Their tasks and metrics differ from the ones above.</p>
 <p class="meta" style="margin-top:18px">Next live suite rolling out: <strong>ClingingBench v1</strong> — 6 effect-specific sub-benchmarks (C1 Rumination Release, C2 Comparison Reset, C3 Parasocial Resistance, C4 Social Silence, C5 Action Initiation, C6 Sleep Protection) evaluated across specialized user-simulation and intervention models.</p>
 </div></div></section>
 
 <section id="trust"><div class="wrap" data-enter><p class="eyebrow">Trust &amp; Control</p><h2>Built to reduce dependency, never maximize screen time.</h2>
 <div class="grid">
-<article class="card"><span class="status">Control</span><h3>Silence is a first-class action</h3><p>Every decision evaluates staying quiet alongside speaking, so Anicca never interrupts deep work or sleep.</p></article>
+<article class="card"><span class="status">Control</span><h3>Silence is a first-class action</h3><p>We test when staying quiet can protect focus and sleep.</p></article>
 <article class="card"><span class="status">Privacy</span><h3>Consent-first &amp; transparent</h3><p>Your reflections belong to you. Evaluation receipts and methodology are published openly at <a href="/open/">/open</a>.</p></article>
 <article class="card"><span class="status">Research</span><h3>Honest science, open benchmarks</h3><p>We separate real measurements from external claims and publish confidence intervals as sample sizes scale.</p></article>
 </div></div></section>

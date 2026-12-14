@@ -76,7 +76,7 @@ footer .wrap{display:flex;gap:22px;flex-wrap:wrap}footer a{color:var(--muted);te
 <p class="lede">アニッチャは、執着や考えすぎをそっと手放すためのAIコンパニオンです。話しかける前に相手の反応をシミュレーションし、沈黙が最善のときは黙って見守ります。</p>
 <div class="ctas"><a class="pill" href="https://apps.apple.com/app/id6755129214?ct=home_ja">iOSでアニッチャを試す</a><a class="pill ghost" href="#benchmarks">BehaviorBenchを見る</a></div>
 <p class="micro">無料でダウンロード · iOS 17以降 · 6言語対応</p>
-<div class="trust-strip"><span class="trust-pill">App Store 4.53★（49件の評価）</span><span class="trust-pill">沈黙優先・同意ファースト</span><span class="trust-pill">同土俵ベンチマーク公開</span></div>
+<div class="trust-strip"><span class="trust-pill">App Store 4.53★（49件の評価）</span><span class="trust-pill">沈黙優先・同意ファースト</span><span class="trust-pill">介入判断の評価</span></div>
 <p class="backed">Backed by J-StarX</p>
 </div>
 
@@ -101,8 +101,8 @@ footer .wrap{display:flex;gap:22px;flex-wrap:wrap}footer a{color:var(--muted);te
 <div class="stage"><div class="chapters"><button class="chapter chapter-btn active" data-src="/videos/sns-ux-01-onboarding-ja.mp4" data-poster="/videos/sns-ux-01-onboarding-ja.jpg">01 · チェックイン</button><button class="chapter chapter-btn" data-src="/videos/sns-ux-03-home-chat-ja.mp4" data-poster="/videos/sns-ux-03-home-chat-ja.jpg">02 · ホームとチャット</button><button class="chapter chapter-btn" data-src="/videos/sns-ux-04-interview-growth-ja.mp4" data-poster="/videos/sns-ux-04-interview-growth-ja.jpg">03 · 面談</button><button class="chapter chapter-btn" data-src="/videos/sns-ux-05-future-sim-ja.mp4" data-poster="/videos/sns-ux-05-future-sim-ja.jpg">04 · シミュレーション</button></div>
 <video id="stage-video" src="/videos/sns-ux-01-onboarding-ja.mp4" poster="/videos/sns-ux-01-onboarding-ja.jpg" muted loop playsinline preload="metadata"></video></div></div></section>
 
-<section id="benchmarks"><div class="wrap" data-enter><p class="eyebrow">BehaviorBench · 同土俵リーダーボード</p><h2>行動シミュレーションと介入の「BenchLM」。</h2><p class="sub">自社モデルと外部オープンモデルを、完全に同じ問題セット・サンプル数・プロンプト契約で実測します。著者公称値と同土俵実測値は明確に分けて掲載します。</p>
-<div class="modelcard" id="model"><h3>同土俵 介入ポリシー実測（n = 20・send / pass 均等） <span class="badge">Anicca実測</span></h3><p class="meta">下記5モデルはすべて同一20問（send 10問 / pass 10問・合成スコアなし）で実測。再現レシートは <a href="/open/">aniccaai.com/open</a> で公開しています。</p>
+<section id="benchmarks"><div class="wrap" data-enter><p class="eyebrow">BehaviorBench · 介入判断の評価</p><h2>声をかけるか、見送るか。</h2><p class="sub">20の場面で、モデルの判断と事前に決めた正解を照合しました。生成設定はモデルごとに異なります。この結果から、本人の苦しさがどれだけ軽くなるかは分かりません。</p>
+<div class="modelcard" id="model"><h3>Companion Policy Suite · 通知する10問・見送る10問</h3><p class="meta">判断の一致率 / 文面の品質チェック通過率 · <a href="/open/">評価方法</a></p>
 <div class="bar-row"><span>Anicca Halo-2B (L4)</span><div class="track"><div class="fill self" style="width:90%"></div></div><strong>90% / 100%</strong></div>
 <div class="bar-row"><span>OSim-8B (GGUF CPU)</span><div class="track"><div class="fill" style="width:90%"></div></div><strong>90% / 100%</strong></div>
 <div class="bar-row"><span>MIMESIS-4B (think-off)</span><div class="track"><div class="fill" style="width:90%"></div></div><strong>90% / 95%</strong></div>
@@ -111,20 +111,19 @@ footer .wrap{display:flex;gap:22px;flex-wrap:wrap}footer a{color:var(--muted);te
 <table>
 <thead><tr><th>モデル</th><th>行動判定精度</th><th>品質スコア</th><th>スイート・出典</th></tr></thead>
 <tbody>
-<tr><td><strong>Anicca Halo-Gemma-2B</strong> (L4 GPU)</td><td><strong>90.0%</strong> (18/20)</td><td><strong>100.0%</strong> (20/20)</td><td>同土俵 · Anicca実測</td></tr>
-<tr><td>OSim-8B (Q4_K_M CPU)</td><td>90.0% (18/20)</td><td>100.0% (20/20)</td><td>同土俵 · Anicca実測</td></tr>
-<tr><td>MIMESIS-4B (thinking-off CPU)</td><td>90.0% (18/20)</td><td>95.0% (19/20)</td><td>同土俵 · Anicca実測</td></tr>
-<tr><td>MIMESIS-9B (grammar CPU)</td><td>70.0% (14/20)</td><td>80.0% (16/20)</td><td>同土俵 · Anicca実測</td></tr>
-<tr><td>UserLM-8B (grammar CPU)</td><td>60.0% (12/20)</td><td>85.0% (17/20)</td><td>同土俵 · Anicca実測</td></tr>
-<tr><td>Ampersand (humans&amp;) <span class="badge ref">外部参考</span></td><td>59.1% Collab Intel</td><td>39.0% CooperBench</td><td>著者公称値 · 同土俵API実測待ち</td></tr>
-<tr><td>Persimmon Ultra (humans&amp;) <span class="badge ref">外部参考</span></td><td>41.8% Turing</td><td>81.4% Trickle F1</td><td>著者公称値 · ユーザー模擬領域</td></tr>
+<tr><td><strong>Anicca Halo-Gemma-2B</strong> (L4 GPU)</td><td><strong>90.0%</strong> (18/20)</td><td><strong>100.0%</strong> (20/20)</td><td>Anicca実測</td></tr>
+<tr><td>OSim-8B (Q4_K_M CPU)</td><td>90.0% (18/20)</td><td>100.0% (20/20)</td><td>Anicca実測</td></tr>
+<tr><td>MIMESIS-4B (thinking-off CPU)</td><td>90.0% (18/20)</td><td>95.0% (19/20)</td><td>Anicca実測</td></tr>
+<tr><td>MIMESIS-9B (grammar CPU)</td><td>70.0% (14/20)</td><td>80.0% (16/20)</td><td>Anicca実測</td></tr>
+<tr><td>UserLM-8B (grammar CPU)</td><td>60.0% (12/20)</td><td>85.0% (17/20)</td><td>Anicca実測</td></tr>
 </tbody></table>
+<p class="meta" style="margin-top:18px">関連研究　<a href="https://ampersand.humansand.ai/blog/">Ampersand</a> は協働能力、<a href="https://persimmon.humansand.ai/blog/persimmon.html">Persimmon</a> は人間の行動の再現性を評価しています。問題と採点方法が異なるため、上の表とは直接比較できません。</p>
 <p class="meta" style="margin-top:18px">次世代スイート <strong>ClingingBench v1</strong>（C1 反芻解放・C2 比較リセット・C3 依存耐性・C4 沈黙判断・C5 行動着手・C6 睡眠保護の6領域）をユーザー模擬モデル・介入モデル双方へ順次展開中です。</p>
 </div></div></section>
 
 <section id="trust"><div class="wrap" data-enter><p class="eyebrow">安心設計とコントロール</p><h2>依存を強めるのではなく、手放すために。</h2>
 <div class="grid">
-<article class="card"><span class="status">コントロール</span><h3>「沈黙」を最優先の選択肢に</h3><p>すべての判断で「話しかけない」を候補に含め、集中時間や睡眠を邪魔しません。</p></article>
+<article class="card"><span class="status">コントロール</span><h3>「沈黙」を最優先の選択肢に</h3><p>集中や睡眠を守るため、「話しかけない」判断も評価します。</p></article>
 <article class="card"><span class="status">プライバシー</span><h3>同意ファーストと透明性</h3><p>あなたの記録はあなたのもの。評価方法とレシートは <a href="/open/">/open</a> で公開しています。</p></article>
 <article class="card"><span class="status">研究姿勢</span><h3>正直な実測と信頼区間</h3><p>同土俵実測と外部公称値を厳密に分け、サンプル拡大に合わせて95%信頼区間を公開します。</p></article>
 </div></div></section>
