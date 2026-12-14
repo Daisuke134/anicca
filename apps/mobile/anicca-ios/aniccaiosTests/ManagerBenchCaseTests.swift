@@ -217,3 +217,43 @@ final class ManagerBenchCaseTests: XCTestCase {
     }
 
 }
+
+
+final class DuetPolicyTests: XCTestCase {
+    func testFourStylesHaveNoPersonalContext() {
+        XCTAssertEqual(Set(DuetStyle.allCases.map(\.rawValue)), ["auto","comic","encourage","listen"])
+        for style in DuetStyle.allCases {
+            let input = DuetInput(text: "A", style: style, lang: "ja")
+            XCTAssertEqual(input.context, ["lang":"ja","duet_style":style.rawValue])
+        }
+    }
+
+    func testDeclineLimitRetryAndCancel() throws {
+        var gate = DuetPolicy()
+        let input = DuetInput(text:"A", style:.comic, lang:"en")
+        XCTAssertNil(gate.begin(input, consent:false, quotaReached:false))
+        XCTAssertNil(gate.begin(input, consent:true, quotaReached:true))
+        let first = try XCTUnwrap(gate.begin(input, consent:true, quotaReached:false))
+        XCTAssertTrue(first.charge)
+        XCTAssertNil(gate.begin(input, consent:true, quotaReached:false))
+        gate.finish(first.id, reply:nil)
+        let retry = try XCTUnwrap(gate.begin(input, consent:true, quotaReached:true))
+        XCTAssertFalse(retry.charge)
+        gate.cancel()
+        gate.finish(retry.id, reply:.line(.comic,"late joke"))
+        XCTAssertNil(gate.reply)
+        XCTAssertFalse(gate.pending)
+        XCTAssertNil(gate.begin(input, consent:true, quotaReached:true))
+    }
+
+    func testOldServerAndFallbackCannotBeReadAloud() {
+        for raw in [#"{"reply":"legacy"}"#, #"{"duet":true,"reply":"   "}"#,
+                    #"{"duet":true,"degraded":true,"reply":"fallback"}"#, #"{"duet":1,"reply":"wrong"}"#] {
+            XCTAssertNil(DuetPolicy.decode(Data(raw.utf8)))
+        }
+        XCTAssertNil(DuetPolicy.decode(Data(#"{"duet":true,"reply":"hi"}"#.utf8)))
+        XCTAssertEqual(DuetPolicy.decode(Data(#"{"duet":true,"simulated":true,"choice":"listen","reply":"hi"}"#.utf8)), .line(.listen, "hi"))
+        XCTAssertEqual(DuetPolicy.decode(Data(#"{"duet":true,"simulated":true,"choice":"pass"}"#.utf8)), .silence)
+        XCTAssertNil(DuetPolicy.decode(Data(#"{"duet":true,"simulated":true,"choice":"comic","reply":"hi","degraded":true}"#.utf8)))
+    }
+}
