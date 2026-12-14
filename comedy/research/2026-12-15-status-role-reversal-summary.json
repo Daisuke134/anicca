@@ -1,0 +1,62 @@
+{
+  "main": "7aa80fe5a22ae02ffb5641032291367727cc4acb",
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 96,
+    "num_ctx": 8192
+  },
+  "canonical_skill_sha": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "prompt_sha": {
+    "base": "132ffebc26765e6adaef1c2d290cec649040f9e01a7862255dc857c1eb471fba",
+    "candidate": "6f40c73d147c7811a390f14f5bc13e4cad32aa91f3ade9ac886882dfda46b7a3"
+  },
+  "router_sha": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+  "metrics": {
+    "base": {
+      "native_calls": 8,
+      "fixed_exact": 5,
+      "fixed_total": 5,
+      "strict_t2": 0,
+      "t2_total": 4,
+      "cap": 1,
+      "mean_chars": 77.125,
+      "seconds": 18.40404137599999,
+      "prompt_tokens": 1204,
+      "output_tokens": 457,
+      "meta_disclaimer": 0,
+      "exact_turn_repeat": 0
+    },
+    "candidate": {
+      "native_calls": 8,
+      "fixed_exact": 5,
+      "fixed_total": 5,
+      "strict_t2": 0,
+      "t2_total": 4,
+      "cap": 1,
+      "mean_chars": 78.625,
+      "seconds": 14.477071541000003,
+      "prompt_tokens": 1757,
+      "output_tokens": 443,
+      "meta_disclaimer": 2,
+      "exact_turn_repeat": 0
+    }
+  },
+  "files": {
+    "run.py": "d4e95cf8d6144d1c0c084e6973c9f8030bd4e492b8c097d805e16fd84e0f11d6",
+    "freeze.json": "cdc00467032d9ae6f92bddb36d34b322b1ec4d67f4e214a56426a6d384e4ad55",
+    "outputs.jsonl": "7c33e0c9e77c0260c0acff9b9a388cdc29ac32ae37f1b2546beb4ffc842aeb3c",
+    "run.log": "077c6c40e53c5f56267c70deed04d269d43ddea91fc8c102b26982322bb4d556",
+    "run.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "semantic-review.json": "d21b284f1065d2cd3ad2508463a4443207cc8d3f259b7f3ed49f6e2b7c76a444"
+  },
+  "cost": "No new paid API or compute; existing Mac mini electricity not metered",
+  "split": "4 original scenario families, dev only; no training or independent holdout; known fixed router fixtures separate",
+  "judge": "Nonblind researcher LLM structural review, no human preference or audience/audio measurement",
+  "publish_enabled": false
+}
