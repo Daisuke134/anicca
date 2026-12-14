@@ -1,0 +1,14 @@
+{
+  "errors": {
+    "linear": 2.7755575615628914e-17,
+    "population": 2.1094237467877974e-15,
+    "quadratic": 1.3877787807814457e-16,
+    "support_prior": 2.3869795029440866e-15,
+    "uniform": 1.5543122344752192e-15
+  },
+  "max_abs_error": 2.3869795029440866e-15,
+  "model_metrics_checked": 10,
+  "scope": "pure Python independent CPU statistical test scoring, not native replay",
+  "status": "PASS",
+  "test_n": 612
+}
