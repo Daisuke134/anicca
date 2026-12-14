@@ -117,6 +117,24 @@ class MeterDurability(unittest.TestCase):
 
     def test_torn_ledger_does_not_return_success_with_unreadable_usage(self):
         self.child(crash, 37)
+        self.check_unavailable()
+
+    def test_busy_ledger_releases_requests_and_recovers(self):
+        from threading import Timer
+        with self.path.open("rb") as holder:
+            fcntl.flock(holder, fcntl.LOCK_EX)
+            # Release even if a regression makes the server wait indefinitely.
+            rescue = Timer(5, fcntl.flock, args=(holder, fcntl.LOCK_UN))
+            rescue.start()
+            try:
+                self.check_unavailable()
+            finally:
+                rescue.cancel()
+                rescue.join()
+        append(self.path, "after-release")
+        self.assertEqual(meter.summarize(self.path, customer="demo")["requests"], 2)
+
+    def check_unavailable(self):
         damaged = self.path.read_bytes()
         config = dict(MANAGER_USAGE_LOG=str(self.path),
                       MANAGER_KEY_SHA256=hashlib.sha256(b"demo").hexdigest())

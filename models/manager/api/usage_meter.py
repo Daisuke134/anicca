@@ -22,6 +22,19 @@ from pathlib import Path
 EVENT_NAME = "manager_api_requests"
 
 
+def _lock(stream, mode: int) -> None:
+    deadline = time.monotonic() + 1.0
+    while True:
+        try:
+            fcntl.flock(stream, mode | fcntl.LOCK_NB)
+            return
+        except BlockingIOError:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("Usage ledger busy") from None
+            time.sleep(min(0.01, remaining))
+
+
 def customer_id(authorization: str | None) -> str:
     if not authorization:
         return "anonymous"
@@ -50,7 +63,7 @@ def record(path: Path, *, customer: str, model: str, prompt_tokens: int, complet
     # Cooperating POSIX workers, one local filesystem. Do not append after
     # a torn record or silently repair data from a different request.
     with path.open("a+b", buffering=0) as f:
-        fcntl.flock(f, fcntl.LOCK_EX)
+        _lock(f, fcntl.LOCK_EX)
         fd = f.fileno()
         start = os.fstat(fd).st_size
         if start and os.pread(fd, 1, start - 1) != b"\n":
@@ -84,7 +97,7 @@ def summarize(path: Path, *, customer: str) -> dict:
     except FileNotFoundError:
         return out
     with reader:
-        fcntl.flock(reader, fcntl.LOCK_SH)
+        _lock(reader, fcntl.LOCK_SH)
         raw = reader.read()
     if raw and not raw.endswith(b"\n"):
         raise OSError("Incomplete usage ledger; reconcile before resuming")
