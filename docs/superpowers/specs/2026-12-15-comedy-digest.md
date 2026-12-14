@@ -1,0 +1,9 @@
+# Verify the December 15 comedy research artifact finding
+
+Job 152037964069 failed on one entry from #9924 even though the iOS change
+itself scanned cleanly. Inspect the exact commit, document scope and confirm
+that only the immutable artifact digest is adjudicated. Require the pinned
+historical diff to fail before and pass after. Both a directory scan and
+another commit containing the same bytes must still raise a finding. Keep
+the detector, configuration, checkout and full-history job unchanged.
+Do not print matches or include report content from the research packet.

@@ -309,3 +309,21 @@ Only this immutable commit, path, rule and line are adjudicated. Gitleaks
 8.30.1 still flags the same four matches in a current-tree control.
 
 `9a75c51c590c72a83ef2fca50e63069ef3db2a74:files/eval/managerbench/p24_01_env/native_token_provenance/receipt.json:generic-api-key:1`
+
+## Addendum 2026-12-15 — blind review packet checksum
+
+The all-refs scan in job 152037964069 matched a research summary from
+#9924. In the pinned JSON, line 167 is the value for blind-key.json
+under artifact_sha256. All 11 entries are 64-character lowercase hex
+digests named for output files of the same pilot, including review.json
+and blind-pairs.json. The packet's key is an answer mapping for blinded
+review. The summary records PACKET_ONLY_NOT_RUN. The entry here is its
+file checksum. The packet itself is absent, so its contents and checksum
+were not independently reproduced. SHA-256 of the inspected summary:
+ebe40524ac5bb68f51c0474ab9ececba44a53beaf6ff735da803c18d2d61bb18.
+
+The exception covers one finding in this immutable revision. Neither
+the detector nor any path is excluded. Gitleaks 8.30.1 scope controls
+use identical summary bytes in a different commit and in a current tree.
+
+`5c53e3ac6f40b1690c2c48f861f39f4625b47124:comedy/research/2026-12-15-mechanism-conditioned-summary.json:generic-api-key:167`

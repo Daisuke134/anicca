@@ -1291,3 +1291,6 @@ d93b8427e22cfd2c1f4db68d79769bc1c863a0d7:apps/mobile/anicca-ios/aniccaios/Notifi
 
 # P24.01 historical tokenizer file digests, adjudicated in the 2026-12-14 baseline addendum.
 9a75c51c590c72a83ef2fca50e63069ef3db2a74:files/eval/managerbench/p24_01_env/native_token_provenance/receipt.json:generic-api-key:1
+
+# Blind review packet SHA-256, one historical finding. See 2026-12-15 security baseline addendum.
+5c53e3ac6f40b1690c2c48f861f39f4625b47124:comedy/research/2026-12-15-mechanism-conditioned-summary.json:generic-api-key:167
