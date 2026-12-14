@@ -81,7 +81,7 @@ struct ChatClient {
     private enum ChatSendResult: Sendable {
         case reply(String)
         case silence
-        case http(Int)
+        case http(Int, retryable: Bool?)
         case decode
         case transport
         case timeout
@@ -93,7 +93,7 @@ struct ChatClient {
         guard var t = await token(refresh: false) else { return .failure("no_token") }
         var refreshedToken = false
         var retriedServer = false
-        var retriedTransport = false
+        let started = ContinuousClock.now
         while true {
             if Task.isCancelled { return nil }
             let result = await sendChat(t, message: message, context: context, replyToDeliveryId: replyToDeliveryId)
@@ -102,15 +102,16 @@ struct ChatClient {
             case .silence: return .silence
             case .reply(let r):
                 return .reply(r)
-            case .http(let code):
+            case .http(let code, let retryable):
                 if code == 401 && !refreshedToken {
                     guard let fresh = await token(refresh: true) else { return .failure("no_token") }
                     t = fresh
                     refreshedToken = true
                     continue
                 }
-                if code >= 500 && !retriedServer {
-                    retriedServer = true                  // 5xx は一度だけ再試行し、それでも失敗なら http_<code>
+                if !retriedServer && Self.canRetryChat(status: code, retryable: retryable,
+                                                        elapsed: started.duration(to: .now)) {
+                    retriedServer = true
                     try? await Task.sleep(nanoseconds: 600_000_000)
                     continue
                 }
@@ -122,15 +123,16 @@ struct ChatClient {
             case .degraded:
                 return .failure("degraded")
             case .transport:
-                if !retriedTransport {
-                    retriedTransport = true               // 通信失敗は起こし直して一度だけ再試行
-                    await warmUp(timeout: 5)
-                    try? await Task.sleep(nanoseconds: 500_000_000)
-                    continue
-                }
-                return .failure("timeout")                // 再試行しても通信できなければ timeout 扱い
+                // 切断時は、上流が発言を処理済みか判断できない。
+                return .failure("transport")
             }
         }
+    }
+
+    // 旧中継の短い503だけ互換動作を残す。上流で処理済みか不明な場合は手動再送に戻す。
+    static func canRetryChat(status: Int, retryable: Bool?, elapsed: Duration) -> Bool {
+        guard (500...599).contains(status), elapsed < .seconds(5) else { return false }
+        return retryable ?? (status == 503)
     }
 
     /// /manager/chat を chatSession(request=18s / resource=20s)で1回だけ呼ぶ。
@@ -152,7 +154,10 @@ struct ChatClient {
             return .transport
         }
         guard let code = (resp as? HTTPURLResponse)?.statusCode else { return .transport }
-        if code != 200 { return .http(code) }
+        if code != 200 {
+            let errorBody = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+            return .http(code, retryable: errorBody?["retryable"] as? Bool)
+        }
         guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return .decode }
         if obj["degraded"] as? Bool == true { return .degraded }
         if context["intervention_channel"] == "chat" {
