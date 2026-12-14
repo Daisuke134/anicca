@@ -10,11 +10,11 @@ on:
         type: choice
         options: [all, mimesis-4b, osim-8b, userlm-8b, mimesis-9b]
       suite:
-        description: 'Benchmark suite size (smoke=3, full=20, l1_50=50, real_hillstrom_500=500 real RCT rows)'
+        description: 'Benchmark suite size (smoke=3, full=20, l1_50=50, real_hillstrom_500=500 real RCT rows, clinging_v1=18 BehaviorBench C1-C6)'
         required: false
         default: 'full'
         type: choice
-        options: [smoke, full, l1_50, real_hillstrom_500]
+        options: [smoke, full, l1_50, real_hillstrom_500, clinging_v1]
       ablation:
         description: 'Ablation arms (baseline, or all = baseline + thinking-off + thinking-off-grammar)'
         required: false
