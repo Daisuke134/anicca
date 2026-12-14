@@ -11,3 +11,21 @@ Swiftの入力処理を両順で再生し、同じチャットのMaestro収録�
 Run 49351207457 は1つの送信と返信を表示した後、入力欄の送信矢印が残って失敗。250ミリ秒以内の1回の書き戻しだけを除外する案を棄却する。通知の順番と時刻は画像からは特定できない。
 
 送信を受け付けた時点でエディタの識別子を更新する。前のエディタから届く編集・再送信は回数や時刻にかかわらず無効。次の入力欄からの同文の貼り付けは即時でも許可する。上限到達時は識別子と下書きを維持。既存のMaestro試験の合格条件は変更しない。
+
+## Chat header and settings, 2026-12-15
+
+In simulator run 49378947542 (202612150457), Gate 05 dispatched one touch at
+(36, 86) inside the reported menu button bounds [14,64]–[59,109]. After the
+wait the hierarchy still showed chat, with no menu sheet or goal editor.
+Gate 06 had no JUnit report because the preceding failure blocked submission.
+Run 49358522938 opened settings after focusing the composer on an earlier build.
+The trace does not prove a specific SwiftUI cause.
+
+Make the entire 44 × 44 menu label interactive, including the gap between the
+two decorative lines of the plain button. Keep the shape inside the label.
+Respect the existing action and accessibility identifier. Keep the icon,
+visual dimensions, translation, gate selector and timeout unchanged. One tap
+from the unfocused home must open settings. Saving the goal and dismissing the
+sheet must restore the chat input and first message before the fresh-reply test.
+A source test verifies the hit region declaration only. The seven-flow run
+on the changed binary and a signed phone check remain necessary.
