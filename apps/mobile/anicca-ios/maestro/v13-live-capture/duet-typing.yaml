@@ -1,0 +1,16 @@
+appId: ai.anicca.app.ios
+---
+# Japanese chat, AI consent already granted, one free turn available. Keep software keyboard open.
+- tapOn: { id: "v13-voice-call" }
+- extendedWaitUntil: { visible: { id: "v13-duet-live-start" }, timeout: 8000 }
+- takeScreenshot: 17-live-ready
+# On the hosted simulator do not record or synthesize a human's voice.
+- tapOn: { text: ".*文字で入力.*" }
+- extendedWaitUntil: { visible: { id: "v13-duet-input" }, timeout: 8000 }
+- tapOn: { id: "v13-duet-input" }
+- inputText: "もしもし、絶対に起こさない目覚まし時計の会社ですか？"
+- takeScreenshot: 17b-keyboard
+- tapOn: { id: "v13-duet-send" }
+- extendedWaitUntil: { visible: { id: "v13-duet-line" }, timeout: 25000 }
+- assertVisible: { id: "v13-duet-play" }
+- takeScreenshot: 18-duet-selected

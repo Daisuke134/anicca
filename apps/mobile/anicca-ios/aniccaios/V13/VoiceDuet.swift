@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Manual by default. Live audio and its short context exist only until the session stops.
+/// Start once for live turns. Typing and manual playback are optional.
 struct VoiceDuet: View {
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var audio = DuetAudio()
@@ -43,6 +43,15 @@ struct VoiceDuet: View {
             .padding(20)
         }
         .scrollDismissesKeyboard(.interactively)
+        // Keep Send above the software keyboard, even with a multiline draft.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if manual && gate.live == .off && gate.reply == nil {
+                controls
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 8)
+                    .background(Theme.bg)
+            }
+        }
         .background(Theme.bg.ignoresSafeArea())
         .navigationTitle(L10n.t("声で掛け合う", "Talk with Anicca"))
         .navigationBarTitleDisplayMode(.inline)
@@ -122,7 +131,6 @@ struct VoiceDuet: View {
             .onChange(of: draft) { _ in
                 notice = nil
             }
-        controls
         if gate.failed {
             Text(L10n.t("返信を受け取れませんでした。同じ内容ならもう一度送れます。",
                         "No reply received. Retry the same message without using another turn."))
