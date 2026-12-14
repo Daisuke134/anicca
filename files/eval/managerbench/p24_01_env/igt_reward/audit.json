@@ -1,0 +1,8 @@
+{
+  "trials": 4130,
+  "predictions": 53690,
+  "metrics": 52,
+  "max_abs_error": 5.6621374255882984e-14,
+  "status": "PASS",
+  "weights_sha": "ad1ae22d78580b254d1468712c1ce1e08dd7d1c77f35db23de569d1d74633f04"
+}
