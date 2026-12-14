@@ -155,6 +155,8 @@ appId: ai.anicca.app.ios
     visible: { id: "v13-chat-reply", text: '(?s).*\S.*' }
     timeout: 1500
 - takeScreenshot: 16b-chat-reply
+- assertNotVisible: { id: "v13-chat-send" }
+- extendedWaitUntil: { visible: { id: "v13-chat-dictate" }, timeout: 3000 }
 - tapOn: { id: "v13-chat-input", optional: true }
 - takeScreenshot: 17-chat-or-state
 - tapOn: { id: "v13-menu-button" }

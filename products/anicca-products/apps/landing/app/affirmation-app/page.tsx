@@ -2,7 +2,7 @@ import AffirmationLanding from '@/components/affirmation/AffirmationLanding';
 import JsonLd from '@/components/JsonLd';
 
 export const metadata = {
-  title: "Anicca: Simulation-Based Intervention, Starting as a Free iPhone App",
+  title: "Anicca Daily Affirmations for iPhone — Short Cards, Free Download",
   description:
     "Anicca aims to reach the right person at the right time by the right means, using simulation. The free iPhone app today (current App Store release) picks words from your answers and notifies you at a time Anicca decides. Simulation-driven choice is still to come.",
   alternates: {
