@@ -4,6 +4,19 @@ import Foundation
 import Speech
 import UIKit
 
+enum DuetLocale {
+    static func identifier(_ lang: String) -> String {
+        switch L10n.resolveLocale(lang) {
+        case "ja": return "ja-JP"
+        case "es": return "es-ES"
+        case "fr": return "fr-FR"
+        case "de": return "de-DE"
+        case "pt-BR": return "pt-BR"
+        default: return "en-US"
+        }
+    }
+}
+
 /// One explicit turn. No file, automatic send or network recognition.
 @MainActor
 final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
@@ -104,7 +117,7 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
             fr: "La dictée sur cet appareil est indisponible. Saisis ton message.",
             de: "Die Spracherkennung auf diesem Gerät ist nicht verfügbar. Tippe deine Nachricht.",
             ptBR: "O ditado neste aparelho está indisponível. Digite sua mensagem.")
-        let locale = Locale(identifier: lang == "ja" ? "ja-JP" : "en-US")
+        let locale = Locale(identifier: DuetLocale.identifier(lang))
         guard let recognizer = SFSpeechRecognizer(locale: locale),
               recognizer.supportsOnDeviceRecognition, recognizer.isAvailable else {
             errorMessage = unavailable
@@ -222,11 +235,15 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
             return
         }
         do {
+            guard let voice = AVSpeechSynthesisVoice(language: DuetLocale.identifier(lang)),
+                  L10n.resolveLocale(voice.language) == L10n.resolveLocale(lang) else {
+                throw CocoaError(.featureUnsupported)
+            }
             try session.setCategory(.playback, mode: .spokenAudio)
             try session.setActive(true)
             active = true
             let line = AVSpeechUtterance(string: text)
-            line.voice = AVSpeechSynthesisVoice(language: lang == "ja" ? "ja-JP" : "en-US")
+            line.voice = voice
             utterance = line
             onPlaybackEnd = onEnd
             speaking = true
