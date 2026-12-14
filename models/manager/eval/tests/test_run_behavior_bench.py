@@ -115,8 +115,8 @@ def test_aggregate_receipts_ranks_and_fails_closed(tmp_path: Path):
                json_response_format_requested=False, temperature=0.0,
                max_tokens=128, enable_thinking_requested=None, enable_thinking_applied=False,
                json_grammar_requested=False, json_grammar_applied=False, inference_mode="chat")
-    p1.write_text(json.dumps(dict(r1.to_dict(), ablation=cfg)), encoding="utf-8")
-    p2.write_text(json.dumps(dict(r2.to_dict(), ablation=cfg)), encoding="utf-8")
+    p1.write_text(json.dumps(dict(r1.to_dict(), ablation=cfg, requested_model=r1.model_id)), encoding="utf-8")
+    p2.write_text(json.dumps(dict(r2.to_dict(), ablation=cfg, requested_model=r2.model_id)), encoding="utf-8")
 
     out_board = tmp_path / "leaderboard.json"
     out_md = tmp_path / "leaderboard.md"
@@ -138,7 +138,7 @@ def test_aggregate_receipts_ranks_and_fails_closed(tmp_path: Path):
         aggregate_receipts([p1, p_syn])
 
     # Fail closed on mismatched suite_id
-    bad_suite = dict(r2.to_dict(), ablation=cfg)
+    bad_suite = dict(r2.to_dict(), ablation=cfg, requested_model=r2.model_id)
     bad_suite["suite_id"] = "other_suite"
     p_suite = tmp_path / "other.json"
     p_suite.write_text(json.dumps(bad_suite), encoding="utf-8")
@@ -192,7 +192,7 @@ def test_aggregate_v2_checks_suite_size_and_ten_decisions_per_domain(tmp_path: P
                    json_response_format_requested=False, temperature=0.0,
                    max_tokens=128, enable_thinking_requested=None, enable_thinking_applied=False,
                    json_grammar_requested=False, json_grammar_applied=False, inference_mode="chat")
-        path.write_text(json.dumps(dict(data, ablation=cfg)), encoding="utf-8")
+        path.write_text(json.dumps(dict(data, ablation=cfg, requested_model=name)), encoding="utf-8")
         return path
 
     def silent(case):

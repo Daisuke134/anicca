@@ -39,7 +39,7 @@ def test_same_scores_share_rank_and_partial_failures_keep_denominator(tmp_path):
                json_response_format_requested=False, temperature=0.0,
                max_tokens=128, enable_thinking_requested=None, enable_thinking_applied=False,
                json_grammar_requested=False, json_grammar_applied=False, inference_mode="chat")
-    rows = [dict(r.to_dict(), ablation=cfg) for r in (receipt("a"), receipt("b"), partial)]
+    rows = [dict(r.to_dict(), ablation=cfg, requested_model=r.model_id) for r in (receipt("a"), receipt("b"), partial)]
     result = board(tmp_path, *rows)
     assert [i["rank"] for i in result["entries"]] == [1, 1, 3]
     assert result["entries"][2]["safety_pass_rate"] == round(17 / 18, 4)
@@ -157,3 +157,45 @@ def test_chat_gguf_receipts_still_support_matching_local_grammar(tmp_path):
                provider="gguf")
     models = [dict(receipt(m).to_dict(), ablation=cfg) for m in ("a", "b")]
     assert len(board(tmp_path, *models)["entries"]) == 2
+
+
+def test_api_identity_cannot_be_duplicated_or_missing(tmp_path, monkeypatch):
+    a = api_record(tmp_path, monkeypatch, 'a')
+    b = api_record(tmp_path, monkeypatch, 'b')
+    for bad in [a['requested_model'], ' ', None]:
+        with pytest.raises(ValueError, match='requested model'):
+            board(tmp_path, a, dict(b, requested_model=bad))
+    assert {r['requested_model'] for r in board(tmp_path, a, b)['entries']} == {'vendor/a', 'vendor/b'}
+
+
+def test_all_models_dispatch_separates_controls(tmp_path, monkeypatch):
+    import models.manager.eval.run_behavior_bench as cli
+    a, b = (api_record(tmp_path, monkeypatch, name) for name in ('a', 'b'))
+    def fake(**kwargs):
+        return lambda _: {'action':'pass','message':''}
+    monkeypatch.setattr(cli, 'make_ampersand_clinging_policy', fake)
+    monkeypatch.setattr(cli, 'make_hf_peft_clinging_policy', fake)
+    files = []
+    for name in ['ampersand','hf-peft']:
+        path = str(tmp_path / (name + '.json'))
+        cli._main(['--provider',name,'--model',name,'--out-json',path])
+        files.append(path)
+    for row in [a,b]:
+        path = tmp_path / (row['model_id'] + '.json')
+        path.write_text(json.dumps(row))
+        files.append(str(path))
+    out = tmp_path / 'out.json'
+    def run(paths):
+        cli._main(['--group-by-settings','--aggregate',*paths,'--out-leaderboard',str(out)])
+        return json.loads(out.read_text())
+    assert run(files[2:]) == aggregate_receipts(files[2:])
+    result = run(files)
+    assert 'entries' not in result and len(result['groups']) == 3
+    assert sorted(len(g['entries']) for g in result['groups']) == [1,1,2]
+    for g in result['groups']:
+        if len(g['entries']) == 1:
+            assert g['entries'][0]['rank'] is None
+    assert 'max_tokens' not in (json.loads(open(files[0]).read()).get('ablation') or {})
+    assert json.loads(open(files[1]).read())['ablation']['do_sample'] is False
+    with pytest.raises(ValueError):
+        aggregate_receipts(files)

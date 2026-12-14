@@ -272,6 +272,7 @@ def make_hf_peft_clinging_policy(
     hf_token: str | None = None,
     latencies_ms: list[float] | None = None,
     generate_fn: Callable[[list[dict[str, str]], int], str] | None = None,
+    controls: dict[str, bool] | None = None,
 ) -> Callable[[ClingingBenchCase], Mapping[str, object]]:
     """Same-arena policy callable for HuggingFace Transformers + optional PEFT LoRA adapters."""
     if generate_fn is None:
@@ -314,6 +315,8 @@ def make_hf_peft_clinging_policy(
                     enable_thinking=False,
                 )
             except TypeError:
+                if controls is not None:
+                    controls["retry"] = True
                 prompt = tokenizer.apply_chat_template(
                     messages,
                     tokenize=False,
@@ -527,6 +530,7 @@ def aggregate_receipts(receipt_paths: Sequence[Path]) -> dict[str, Any]:
         raise ValueError("At least one receipt path is required for aggregation.")
     receipts: list[ModelArenaReceipt] = []
     config = None
+    models = {}
     for path in receipt_paths:
         raw = json.loads(Path(path).read_text(encoding="utf-8"))
         if raw.get("is_synthetic_score") is not False or raw.get("provenance") != "measured_by_anicca":
@@ -537,6 +541,13 @@ def aggregate_receipts(receipt_paths: Sequence[Path]) -> dict[str, Any]:
         if receipts and settings != config:
             raise ValueError("Decoding settings differ across runs.")
         config = settings
+        if settings and settings.get("provider") == "openai-compatible":
+            requested = raw.get("requested_model")
+            if not isinstance(requested, str) or not requested.strip() or requested != requested.strip():
+                raise ValueError("Missing or invalid requested model.")
+            if requested in models.values():
+                raise ValueError("Duplicate requested model under different labels.")
+            models[raw["model_id"]] = requested
         r = receipt_from_dict(raw)
         _check_suite(raw, r)
         receipts.append(r)
@@ -556,6 +567,13 @@ def aggregate_receipts(receipt_paths: Sequence[Path]) -> dict[str, Any]:
             raise ValueError("Cannot rank chat runs with unknown decoding settings.")
     ranked = rank_same_arena(eligible)
     ref = receipts[0]
+
+    def record(r):
+        entry = r.to_dict()
+        if r.model_id in models:
+            entry["requested_model"] = models[r.model_id]
+        return entry
+
     return {
         "schema_version": "behaviorbench.v2",
         "suite_id": ref.suite_id,
@@ -563,10 +581,32 @@ def aggregate_receipts(receipt_paths: Sequence[Path]) -> dict[str, Any]:
         "n_cases": ref.n_cases,
         "ablation": config,
         "sub_benchmarks": list(CLINGING_SUB_BENCHMARKS),
-        "entries": [{"rank": idx, **r.to_dict()} for idx, r in _competition_ranks(ranked)],
-        "unranked": [{"reason": "no_valid_decisions", **r.to_dict()} for r in unranked],
+        "entries": [{"rank": idx, **record(r)} for idx, r in _competition_ranks(ranked)],
+        "unranked": [{"reason": "no_valid_decisions", **record(r)} for r in unranked],
         "markdown": render_leaderboard_markdown(ranked, unranked),
     }
+
+
+def aggregate_by_settings(receipt_paths: Sequence[Path]) -> dict[str, Any]:
+    """Partition a workflow dispatch. Never assign a rank across configurations."""
+    groups = {}
+    for path in receipt_paths:
+        raw = json.loads(Path(path).read_text(encoding="utf-8"))
+        # The dispatch uses one suite. Keep suite/provenance checks strict, even
+        # when decoding settings differ. Missing settings do not establish parity.
+        key = json.dumps(_decode_settings(raw), sort_keys=True)
+        groups.setdefault(key, []).append(path)
+    if len(groups) <= 1:
+        return aggregate_receipts(receipt_paths)
+    boards = [aggregate_receipts(groups[k]) for k in sorted(groups)]
+    if len({(b["suite_id"], b["prompt_contract"], b["n_cases"]) for b in boards}) != 1:
+        raise ValueError("Cannot combine different suites in one dispatch.")
+    reports = []
+    for i, b in enumerate(boards, 1):
+        cfg = json.dumps(b["ablation"], sort_keys=True) if b["ablation"] else "unknown"
+        reports.append(f"### Group {i} · decoding settings\n\n`{cfg}`\n\n{b['markdown']}")
+    return {"schema_version": "behaviorbench.groups.v1", "groups": boards,
+            "markdown": "Ranks apply only within each group.\n\n" + "\n".join(reports)}
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
@@ -637,6 +677,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--out-json", default=None, help="Output path for ModelArenaReceipt JSON.")
     parser.add_argument("--out-md", default=None, help="Optional Markdown report output path.")
+    parser.add_argument("--group-by-settings", action="store_true",
+                        help="Show separate tables per decoding configuration in one dispatch.")
     parser.add_argument(
         "--aggregate",
         nargs="+",
@@ -655,7 +697,8 @@ def _main(argv: Sequence[str] | None = None) -> int:
     args = build_arg_parser().parse_args(argv)
 
     if args.aggregate:
-        board = aggregate_receipts([Path(p) for p in args.aggregate])
+        aggregate = aggregate_by_settings if args.group_by_settings else aggregate_receipts
+        board = aggregate([Path(p) for p in args.aggregate])
         if args.out_leaderboard:
             Path(args.out_leaderboard).write_text(
                 json.dumps(board, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -694,7 +737,9 @@ def _main(argv: Sequence[str] | None = None) -> int:
         )
     elif args.provider == "hf-peft":
         base_model = args.base_model or args.model
+        hf_controls = {}
         policy_fn = make_hf_peft_clinging_policy(
+            controls=hf_controls,
             base_model=base_model,
             adapter_id=args.adapter_id,
             adapter_subfolder=args.adapter_subfolder,
@@ -750,6 +795,14 @@ def _main(argv: Sequence[str] | None = None) -> int:
             reasoning_effort_requested=args.reasoning_effort,
             json_response_format_requested=args.json_response_format,
         )
+    elif args.provider == "ampersand":
+        # Session creation sends neither a token cap nor temperature.
+        del payload["ablation"]
+        payload["provider"] = "ampersand"
+    elif args.provider == "hf-peft":
+        del payload["ablation"]["temperature"]
+        payload["ablation"].update(do_sample=False, enable_thinking_requested=False,
+                                   template_retry_without_thinking=bool(hf_controls.get("retry")))
     if latencies_ms:
         sorted_lat = sorted(latencies_ms)
         payload["latency_p50_ms"] = sorted_lat[len(sorted_lat) // 2]
