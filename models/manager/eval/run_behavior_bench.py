@@ -17,7 +17,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
-import httpx
 
 from models.manager.eval.behavior_bench import (
     CLINGING_BENCH_V1_CASES,
@@ -111,7 +110,11 @@ def make_openai_compatible_policy(
     endpoint = base_url.rstrip("/")
     if not endpoint.endswith("/chat/completions"):
         endpoint = f"{endpoint}/chat/completions"
-    http_post = post_fn or httpx.post
+    if post_fn is None:
+        import httpx
+        http_post = httpx.post
+    else:
+        http_post = post_fn
 
     def _policy(case: ClingingBenchCase) -> Mapping[str, object]:
         t0 = time.perf_counter()
