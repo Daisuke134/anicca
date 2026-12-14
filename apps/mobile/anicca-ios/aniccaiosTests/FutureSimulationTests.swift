@@ -38,7 +38,7 @@ final class FutureSimulationTests: XCTestCase {
         XCTAssertNotEqual(scene.week, scene.month)
         XCTAssertNil(LifePreview.parse(Data(#"{"reply":"Hi","simulated":true}"#.utf8)))
         for (find, replace) in [("true", "false"), ("true", "true,\"degraded\":true"),
-                                ("quieter week", "81%"), ("Open the curtains", "  "),
+                                ("quieter week", "81%"), ("A quieter week", "A slower morning"), ("Open the curtains", "  "),
                                 ("morning", "unknown"), ("morning", "unknown%")] {
             let data = Data(sample.replacingOccurrences(of: find, with: replace).utf8)
             XCTAssertNil(LifePreview.parse(data))

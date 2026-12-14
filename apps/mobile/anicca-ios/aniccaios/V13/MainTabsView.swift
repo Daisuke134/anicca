@@ -13,7 +13,7 @@ struct MainTabsView: View {
             TabView(selection: $tab) {
                 ChatView(onGift: { tab = 4 }).tag(0).toolbar(.hidden, for: .tabBar)
                 InterviewHomeView().tag(1).toolbar(.hidden, for: .tabBar)
-                FutureSimulationView(onApplyInHome: { tab = 0 }).tag(2).toolbar(.hidden, for: .tabBar)
+                FutureSimulationView().tag(2).toolbar(.hidden, for: .tabBar)
                 DailyGoalsView().tag(3).toolbar(.hidden, for: .tabBar)
                 GrowthView().tag(4).toolbar(.hidden, for: .tabBar)
             }

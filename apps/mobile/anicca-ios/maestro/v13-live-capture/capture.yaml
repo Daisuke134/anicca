@@ -179,11 +179,14 @@ appId: ai.anicca.app.ios
 - waitForAnimationToEnd
 - extendedWaitUntil: { visible: { text: "面談をはじめる|Start interview" }, timeout: 10000 }
 - tapOn: { id: "v13-tab-2" }
-- extendedWaitUntil: { visible: { id: "v13-future-chart" }, timeout: 10000 }
-- takeScreenshot: 57-future-sim
-- tapOn: { id: "v13-future-arm-mindful_silence" }
-- waitForAnimationToEnd
-- takeScreenshot: 58-future-sim-silence
+- extendedWaitUntil: { visible: { id: "v13-future-title" }, timeout: 10000 }
+- assertVisible: { id: "v13-future-routine" }
+- assertNotVisible: { id: "v13-future-arm-mindful_silence" }
+- takeScreenshot: 57-future-routine
+- scrollUntilVisible:
+    element: { id: "v13-future-preview" }
+    direction: DOWN
+- takeScreenshot: 58-future-preview-entry
 - tapOn: { id: "v13-tab-4" }
 - extendedWaitUntil: { visible: { id: "v13-growth-share" }, timeout: 10000 }
 - takeScreenshot: 56-growth
