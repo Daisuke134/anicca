@@ -76,6 +76,7 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
         onTranscript = onText
         capture = Task { [weak self] in
             guard !Task.isCancelled else { return }
+            let micPrompt = AVAudioSession.sharedInstance().recordPermission == .undetermined
             let mic = await withCheckedContinuation { continuation in
                 AVAudioSession.sharedInstance().requestRecordPermission { @Sendable granted in
                     continuation.resume(returning: granted)
@@ -83,6 +84,9 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
             }
             guard !Task.isCancelled else { return }
             guard mic else { self?.permissionDenied(lang); return }
+            guard await self?.readyAfterPermission(id: id, prompted: micPrompt) == true,
+                  !Task.isCancelled, self?.turn == id else { return }
+            let speechPrompt = SFSpeechRecognizer.authorizationStatus() == .notDetermined
             let speech = await withCheckedContinuation { continuation in
                 SFSpeechRecognizer.requestAuthorization { @Sendable status in
                     continuation.resume(returning: status == .authorized)
@@ -90,6 +94,8 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
             }
             guard !Task.isCancelled, self?.turn == id else { return }
             guard speech else { self?.permissionDenied(lang); return }
+            guard await self?.readyAfterPermission(id: id, prompted: speechPrompt) == true,
+                  !Task.isCancelled, self?.turn == id else { return }
             guard UIApplication.shared.applicationState == .active else {
                 self?.endCapture(nil)
                 return
@@ -98,6 +104,22 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
             do { try await Task.sleep(nanoseconds: 30_000_000_000) } catch { return }
             if self?.turn == id { self?.endCapture(nil) }
         }
+    }
+
+    /// A permission callback can beat the dismissal of its system sheet.
+    /// Never resume an existing call after an unrelated app interruption.
+    private func readyAfterPermission(id: UUID, prompted: Bool) async -> Bool {
+        let deadline = ContinuousClock.now + .seconds(2)
+        while !Task.isCancelled, turn == id {
+            let state = UIApplication.shared.applicationState
+            if state == .active, ContinuousClock.now < deadline { return true }
+            guard prompted, state == .inactive, ContinuousClock.now < deadline else {
+                endCapture(nil)
+                return false
+            }
+            do { try await Task.sleep(for: .milliseconds(40)) } catch { return false }
+        }
+        return false
     }
 
     private func permissionDenied(_ lang: String) {
