@@ -1,21 +1,30 @@
-"""R-16: Sim-to-Real Calibration Audit & 3-Speed Regularized RSI Gate.
-
-Enforces strict separation between synthetic and real production records (requiring
-`min_real_cases >= 50` before authorizing Medium/Slow RSI promotion) and bounds
-trainer-sampler KL drift across Fast (prompt), Medium (LoRA), and Slow (L4) loops.
-"""
+"""Offline R-16 calibration diagnostics. No training or production promotion."""
 from __future__ import annotations
 
+import json
+import math
+from collections import Counter
 from dataclasses import dataclass
 from typing import Sequence
 
 
 @dataclass(frozen=True)
 class SimRealPair:
+    """Low-level input for already consent-filtered, target-matched observations."""
     case_id: str
     sim_pred: float
     real_outcome: float
-    is_synthetic: bool = False
+    is_synthetic: bool | None = None
+    withdrawn: bool = False
+    mature: bool = True
+
+
+def _identifier(value):
+    return isinstance(value, str) and bool(value) and value.strip() == value
+
+
+def _score(value):
+    return type(value) in (float, int) and 0 <= value <= 1
 
 
 def audit_sim_to_real_and_rsi(
@@ -26,23 +35,82 @@ def audit_sim_to_real_and_rsi(
     min_real_cases: int = 50,
     max_mae: float = 0.15,
 ) -> dict[str, object]:
-    real_pairs = [p for p in pairs if not p.is_synthetic]
-    synthetic_pairs = [p for p in pairs if p.is_synthetic]
-    n_real = len(real_pairs)
-    mae = (
-        sum(abs(p.sim_pred - p.real_outcome) for p in real_pairs) / n_real
-        if n_real > 0
-        else None
-    )
-    drift_ok = 0.0 <= kl_drift <= max_kl_drift
-    real_gate_ready = n_real >= min_real_cases and mae is not None and mae <= max_mae
+    for metric in (kl_drift, max_kl_drift, max_mae):
+        if type(metric) not in (float, int) or not 0 <= metric < math.inf:
+            raise ValueError("Expected non-negative finite drift and error thresholds")
+    if type(min_real_cases) is not int or min_real_cases < 1:
+        raise ValueError("Invalid case count")
+    min_real_cases = max(min_real_cases, 50)
+    max_mae = min(max_mae, 0.15)
+    max_kl_drift = min(max_kl_drift, 0.08)
+
+    # Discard every occurrence of conflicting keys, including withdrawn copies.
+    counts = Counter(p.case_id for p in pairs if _identifier(p.case_id))
+    errors = [
+        abs(p.sim_pred - p.real_outcome) for p in pairs
+        if _identifier(p.case_id) and counts[p.case_id] == 1
+        and p.is_synthetic is False and p.withdrawn is False and p.mature is True
+        and _score(p.sim_pred) and _score(p.real_outcome)
+    ]
+    n = len(errors)
+    mae = math.fsum(errors) / n if n else None
+    drift_ok = kl_drift <= max_kl_drift
+    if n < min_real_cases:
+        blocker = f"need_at_least_{min_real_cases}_real_cases_have_{n}"
+    elif mae > max_mae:
+        blocker = "mae_exceeded"
+    elif not drift_ok:
+        blocker = "drift_exceeded"
+    else:
+        blocker = None
     return {
-        "real_cases": n_real,
-        "synthetic_excluded": len(synthetic_pairs),
+        "real_cases": n,
+        "synthetic_excluded": sum(p.is_synthetic is True for p in pairs),
+        "excluded_total": len(pairs) - n,
         "real_mae": round(mae, 4) if mae is not None else None,
         "kl_drift": round(kl_drift, 4),
         "drift_budget_ok": drift_ok,
         "fast_rsi_allowed": drift_ok,
-        "medium_slow_rsi_allowed": bool(drift_ok and real_gate_ready),
-        "blocker": None if real_gate_ready else f"need_at_least_{min_real_cases}_real_cases_have_{n_real}",
+        "medium_slow_rsi_allowed": blocker is None,
+        "blocker": blocker,
+    }
+
+
+def audit_journal(path, *, surface, policy_version, prediction_target, kl_drift):
+    """Caller must verify which outcome the policy predicted before this audit."""
+    from models.manager.product.export_cases import export_journal_cases
+
+    if not _identifier(surface) or not _identifier(policy_version):
+        raise ValueError("One surface and policy version required")
+    if prediction_target not in ("participant_benefit", "proximal_engagement"):
+        raise ValueError("Declare the original prediction target")
+    rows = export_journal_cases(path, include_synthetic=False)["cases"]
+    pairs = []
+    for row in rows:
+        if (row.get("schema_version") != "v2" or row.get("surface") != surface
+                or row.get("policy_version") != policy_version):
+            continue
+        person, case = row.get("person_id"), row.get("case_id")
+        if not _identifier(person) or not _identifier(case):
+            continue
+        chosen = row.get("chosen_action_id")
+        arm = row.get("treatment_assigned")
+        status = row.get("outcome_status")
+        mature = (
+            arm is False and chosen == "no_send" and status == "control_observed"
+        ) or (
+            arm is True and _identifier(chosen) and chosen != "no_send" and status in (
+                "responded_in_window", "engaged_in_window", "skipped_after_delivery",
+                "no_reaction_after_delivery",
+            )
+        )
+        preds = row.get("sim_predictions")
+        prediction = preds.get(chosen) if isinstance(preds, dict) and mature else None
+        pairs.append(SimRealPair(
+            json.dumps([person, case]), prediction, row.get(prediction_target),
+            row.get("is_synthetic"), mature=mature,
+        ))
+    return {
+        "prediction_target": prediction_target,
+        **audit_sim_to_real_and_rsi(pairs, kl_drift=kl_drift),
     }

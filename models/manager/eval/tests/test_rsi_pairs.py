@@ -1,0 +1,77 @@
+import pytest
+
+from models.manager.eval import sim_to_real_rsi as rsi
+
+
+def pairs(n=50):
+    return [rsi.SimRealPair(str(i), .5, .5, False) for i in range(n)]
+
+
+def test_duplicate_id_cannot_fill_minimum_or_hide_withdrawal():
+    p = pairs()
+    report = rsi.audit_sim_to_real_and_rsi([p[0]] * 50, kl_drift=0)
+    assert report["real_cases"] == 0
+    assert not report["medium_slow_rsi_allowed"]
+    assert rsi.audit_sim_to_real_and_rsi(p+[rsi.SimRealPair("1", .5, .5, False, withdrawn=True)], kl_drift=0)["real_cases"] == 49
+
+
+def test_unverified_or_ineligible_pairs_excluded():
+    p = [rsi.SimRealPair("x", .5, .5), rsi.SimRealPair("y", .5, .5, 0),
+         rsi.SimRealPair("z", .5, .5, False, mature=False), rsi.SimRealPair("a", .5, .5, False, withdrawn=True)]
+    result = rsi.audit_sim_to_real_and_rsi(p, kl_drift=0)
+    assert result["real_cases"] == 0 and result["real_mae"] is None
+
+
+@pytest.mark.parametrize("value", [True, -1, 10, float("nan"), float("inf"), None])
+def test_wrong_scale(value):
+    r = rsi.audit_sim_to_real_and_rsi(pairs(49)+[rsi.SimRealPair('x',value,value,False)], kl_drift=0)
+    assert r["real_cases"] == 49 and not r["medium_slow_rsi_allowed"]
+
+
+def test_thresholds_only_tighten_and_report_the_right_gate():
+    r = rsi.audit_sim_to_real_and_rsi(pairs(1), kl_drift=0, min_real_cases=1)
+    assert not r["medium_slow_rsi_allowed"]
+    p = [rsi.SimRealPair(str(i), 1, .5, False) for i in range(50)]
+    assert rsi.audit_sim_to_real_and_rsi(p, kl_drift=0, max_mae=1)["blocker"] == 'mae_exceeded'
+    assert rsi.audit_sim_to_real_and_rsi(pairs(), kl_drift=.1, max_kl_drift=1)["blocker"] == 'drift_exceeded'
+    assert rsi.audit_sim_to_real_and_rsi(pairs(), kl_drift=.08)["medium_slow_rsi_allowed"]
+    with pytest.raises(ValueError):
+        rsi.audit_sim_to_real_and_rsi(pairs(), kl_drift=float('nan'))
+
+
+def test_journal_uses_mature_executed_action_and_named_target_only(monkeypatch):
+    from models.manager.product import export_cases
+    good = dict(surface="chat", policy_version="v1", schema_version="v2", person_id="hidden",
+                treatment_assigned=False, chosen_action_id="no_send", outcome_status="control_observed",
+                sim_predictions={"no_send": .5, "joke": .1}, is_synthetic=False,
+                proximal_engagement=0, participant_benefit=.5)
+    rows = [good, dict(good, outcome_status="window_open"), dict(good, participant_benefit=None),
+            dict(good, policy_version='v2'), dict(good, surface='live'), dict(good, is_synthetic=True),
+            dict(good, outcome_status="delivery_unconfirmed"),
+            dict(good, treatment_assigned=True, chosen_action_id='joke', outcome_status='responded_in_window')]
+    def export(path, **kw):
+        assert kw.get('include_synthetic', False) is False
+        return {"cases":[dict(x,case_id=str(i)) for i,x in enumerate(rows)]}
+    monkeypatch.setattr(export_cases, "export_journal_cases", export)
+    report = rsi.audit_journal('test',surface='chat',policy_version='v1',prediction_target='participant_benefit',kl_drift=.01)
+    assert report['real_cases']==2 and report['real_mae']==.2
+    assert 'hidden' not in str(report)
+
+
+def test_integrated_v2_linkage_and_revocation(tmp_path):
+    from models.manager.product.tests.test_micro_intervention_loop import (
+        T0, _v2_decision, _v2_event, ingest,
+    )
+    journal = tmp_path / "fixture.jsonl"
+    kwargs = dict(surface="chat", policy_version="manager-v3-dev",
+                  prediction_target="participant_benefit", kl_drift=.01)
+    for user, synthetic in (("fixture-a", False), ("fixture-b", True)):
+        ingest(journal, user, _v2_decision("a"*64, "sent", is_synthetic=synthetic))
+        ingest(journal, user, _v2_event("b"*64, "sent", "notification_delivered",
+                                        T0 + 5, is_synthetic=synthetic))
+        ingest(journal, user, _v2_event("c"*64, "sent", "benefit_check",
+                                        T0 + 300, benefit_score=.8, is_synthetic=synthetic))
+    report = rsi.audit_journal(journal, **kwargs)
+    assert report["real_cases"] == 1 and report["real_mae"] == .18
+    ingest(journal, "fixture-a", _v2_event("d"*64, "sent", "consent_revoked", T0 + 400))
+    assert rsi.audit_journal(journal, **kwargs)["real_cases"] == 0
