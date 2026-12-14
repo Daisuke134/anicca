@@ -35,6 +35,8 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     private var recognition: SFSpeechRecognitionTask?
     private var capture: Task<Void, Never>?
     private var quietTimer: Task<Void, Never>?
+    private var speechStarted = false
+    private var speechStartTimer: Task<Void, Never>?
     private var speechTimer: Task<Void, Never>?
     private var onCaptureEnd: ((String?) -> Void)?
     private var onPlaybackEnd: ((Bool) -> Void)?
@@ -248,6 +250,12 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
             onPlaybackEnd = onEnd
             speaking = true
             speaker.speak(line)
+            // Enqueued speech can stall without a start or cancellation callback.
+            speechStartTimer = Task { [weak self] in
+                do { try await Task.sleep(nanoseconds: 5_000_000_000) } catch { return }
+                guard let self, self.utterance === line, !self.speechStarted else { return }
+                self.endPlayback(line, success: false)
+            }
             speechTimer = Task { [weak self] in
                 do { try await Task.sleep(nanoseconds: 90_000_000_000) } catch { return }
                 self?.endPlayback(line, success: false)
@@ -262,6 +270,9 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     }
 
     func stopAll() {
+        speechStartTimer?.cancel()
+        speechStartTimer = nil
+        speechStarted = false
         speechTimer?.cancel()
         speechTimer = nil
         onPlaybackEnd = nil
@@ -281,8 +292,27 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     private func endPlayback(_ line: AVSpeechUtterance, success: Bool) {
         guard utterance === line else { return }
         let done = onPlaybackEnd
+        let completed = speechStarted && success
         stopAll()
-        done?(success)
+        if !completed {
+            errorMessage = L10n.t6(
+                ja: "読み上げが完了しませんでした。もう一度お試しください。",
+                en: "Playback did not finish. Try again.",
+                es: "La reproducción no terminó. Vuelve a intentarlo.",
+                fr: "La lecture ne s’est pas terminée. Réessaie.",
+                de: "Die Wiedergabe wurde unterbrochen. Versuche es erneut.",
+                ptBR: "A reprodução não terminou. Tente de novo.")
+        }
+        done?(completed)
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart line: AVSpeechUtterance) {
+        Task { @MainActor [weak self] in
+            guard let self, self.utterance === line else { return }
+            self.speechStarted = true
+            self.speechStartTimer?.cancel()
+            self.speechStartTimer = nil
+        }
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish line: AVSpeechUtterance) {
