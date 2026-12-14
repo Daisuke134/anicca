@@ -2,7 +2,7 @@
   "schema_version": 1,
   "spec": "docs/superpowers/specs/2026-12-10-anicca-7pillar-architecture-and-roadmap.md",
   "spec_section": "13.2",
-  "updated_at": "2026-12-12T20:43:38Z",
+  "updated_at": "2026-12-14T02:28:00Z",
   "how_to_use": "One item per PR. Pick the lowest-priority-number item with passes=false whose needs list is empty, make it pass with a real artifact, then flip passes and add evidence in the same PR. Change only passes, evidence, gap and needs; never edit the spec text to record status. passes=true needs a merged PR or a run id in evidence.",
   "items": [
     {
@@ -30,7 +30,8 @@
         "anicca#9809 (merged 2026-12-12) matches Interview/Growth tabs in EN and JA; v13 live capture runs 48911393400 and 48911396116 on a2371d65 both succeeded (ja and en)",
         "2026-12-13 JST support: anicca#9874 patch applied in 3 commits, CI run 49014901921 success, 244 tests 0 failures; E2E gate root cause = flows assume pre-V13 UI, all 6 flows failing, repair spec recorded in anicca-ops follow-up commit 20133ce8; gate NOT certified, so no submission/demo post on that gate",
         "ASC readback 2026-12-13 JST: live 1.12.3; 1.12.4 WAITING_FOR_REVIEW build 202612121503 (correction: not build 900); 1.12.5 version not created yet, build 202612122153 on TestFlight",
-        "JA demo 404 resolved: public release https://github.com/Daisuke134/anicca/releases/tag/media-sns-1.12.4, JA 4 assets HTTP 200; remaining 5 locales need workflow generalization"
+        "JA demo 404 resolved: public release https://github.com/Daisuke134/anicca/releases/tag/media-sns-1.12.4, JA 4 assets HTTP 200; remaining 5 locales need workflow generalization",
+        "anicca#9740 merged 2026-12-14 (1bd98460): v13 mascot state-machine Rive assets (AniccaMascotRive.swift, RoomStageView.swift, anicca_mascot.riv)"
       ],
       "gap": "E2E gate not certified (flows assume pre-V13 UI, all 6 flows failing; repair spec in anicca-ops commit 20133ce8) so submission/demo post must not proceed on that gate. 1.12.4 is WAITING_FOR_REVIEW (build 202612121503, not build 900), live is 1.12.3, 1.12.5 version not created (build 202612122153 TestFlight only). JA demo assets are public (media-sns-1.12.4, JA 4x HTTP 200); remaining 5 locales need workflow generalization.",
       "needs": [
@@ -62,7 +63,8 @@
         "anicca#9878 merged 2026-12-12T18:27Z (9e7de7f)",
         "anicca-products#1088 merged 2026-12-12T18:37Z pin marketing revision",
         "deploy run 49011055312 success",
-        "live readback 2026-12-12T18:44Z: / /en 78827B brand-dot=0 eyebrow=0; /ja 79236B brand-dot=0 eyebrow=0"
+        "live readback 2026-12-12T18:44Z: / /en 78827B brand-dot=0 eyebrow=0; /ja 79236B brand-dot=0 eyebrow=0",
+        "anicca#9929/#9932 merged 2026-12-14 (33ba28a6): Intervention Everywhere hero restored with real iOS screens only (quest mock removed); anicca-ops#2016 added NO-MOCK-REAL-UI-ONLY hard rule"
       ],
       "gap": "",
       "needs": []
@@ -106,7 +108,10 @@
         "anicca#9800 adds a real 500-case suite from the Hillstrom RCT scored by IPW (real_policy_bench.py)",
         "anicca#9806 merged 2026-12-11T14:19Z exposing real_hillstrom_500 in oss-gguf-benchmark.yml; live run 48801206802 dispatched",
         "Run 48912076624 (workflow_dispatch on anicca#9812's branch, bb044444, thinking-off-grammar arm, finished 2026-12-12T02:46Z, success): mimesis-4b on real_hillstrom_500 (n=500) IPW value 0.140 (95% CI 0.100-0.188), send rate 0.81, 0 invalid; baselines always_pass 0.104, always_send 0.152, uniform_random 0.128, so it beats none of them (values read from the job log)",
-        "anicca#9881 merged 8d6a7005 (2026-12-13 JST): model arm n=500 last_choice_repeat 0.474, 95% CI [0.430, 0.518]; CI lower bound > 0.420 gate PASS"
+        "anicca#9881 merged 8d6a7005 (2026-12-13 JST): model arm n=500 last_choice_repeat 0.474, 95% CI [0.430, 0.518]; CI lower bound > 0.420 gate PASS",
+        "anicca#9869 merged 2026-12-14 (878c98f3): learned uplift baseline on real Hillstrom data with budget-matched scoring",
+        "anicca#9927/#9931 merged 2026-12-14 (6c0db42e) + Actions Run 49195853367 (GGUF 4 models x 3 arms, suite=full n=20, is_synthetic_score=False): osim-8b 90%/100% (all 3 arms), mimesis-4b 90%/95% (thinking-off & thinking-off-grammar), mimesis-9b 70%/80% (thinking-off-grammar), userlm-8b 60%/85% (thinking-off-grammar)",
+        "anicca-ops#2023 (DRAFT, 2026-12-14 Colab L4 real GPU receipt, suite=full n=20, is_synthetic_score=False): halo-gemma-2b (fp32-merged 112 Halo LoRA pairs) 90% action / 100% promptfoo (21.6s), mimesis-4b bf16 85%/85%, osim-8b bf16 85%/50%, mimesis-9b nf4-4bit 70%/80%, userlm-8b bf16 50%/85%"
       ],
       "gap": "The 0.474 arm is a trivial heuristic (last_choice_repeat), so this is NOT an LLM win and NOT an overall L3 declaration. Next gate: CI lower bound > 0.474. Still missing the other spec sources, real failure traces, and the Multi-User Turing / Trickle / Sycophancy / Privacy Violation@5 tests.",
       "needs": []
@@ -191,12 +196,12 @@
       "passes": false,
       "evidence": [
         "anicca#9792 added apps/anicca-aside (code only)",
-        "2026-12-13 JST: Chrome Web Store submission package landed in anicca-ops (see files/roadmap-status-2026-12-13.md); $5 developer fee unpaid and real screenshots still missing"
+        "2026-12-13 JST: Chrome Web Store submission package landed in anicca-ops (see files/roadmap-status-2026-12-13.md); $5 developer fee unpaid and real screenshots still missing",
+        "Founder directive 2026-12-13/14: DROP Chrome Web Store / Anicca Aside; 100% focus on Manager, Model, Animations"
       ],
-      "gap": "Submission package landed, but the $5 Chrome Web Store developer fee is unpaid and real screenshots are still missing; not published, no demo GIF receipt.",
+      "gap": "DEPRIORITIZED / DROPPED per founder directive 2026-12-13/14 (100% focus on Manager, Model, Animations; do not pay $5 fee or publish Chrome extension).",
       "needs": [
-        "store-publish",
-        "public-post"
+        "dropped-by-founder"
       ]
     },
     {
@@ -247,7 +252,8 @@
       "wave": 4,
       "passes": false,
       "evidence": [
-        "anicca-ops#1878: humans& and Simile drafts with evidence re-check (article live, runs 48692773557/48697168319 succeeded, 19/20 per LEADERBOARD 6)."
+        "anicca-ops#1878: humans& and Simile drafts with evidence re-check (article live, runs 48692773557/48697168319 succeeded, 19/20 per LEADERBOARD 6).",
+        "anicca-ops#2017 merged 2026-12-14 (06013bfc2): dispatched AAAI-27 (Dec 15 early reg), ICLR 2027 SF (Dec 23 reg / Agents in the Wild workshop), Inspicado UI reference, and humans&/Simile outreach to team/inbox/all.md & applications.md"
       ],
       "gap": "Drafts ready and evidence re-checked; nothing sent. Sending is an external message that waits for an OK.",
       "needs": [
