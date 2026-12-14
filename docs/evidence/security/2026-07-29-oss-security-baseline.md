@@ -282,3 +282,17 @@ Only this exact commit/path/rule/line fingerprint is recorded in
 
 The current-tree scan and full-history scan remain enabled. A finding at any
 other commit, path, rule, or line remains reportable.
+
+## Addendum 2026-12-14 — historical iOS survey dismissal preference
+
+The current-tree scan on #9951 passed. The all-refs history scan in job
+151434128946 identified one match on a separate iOS branch, #9952.
+Inspection of ClingingSurvey.swift at that revision shows a constant naming
+a local Boolean preference (declaration at line 34, read via UserDefaults
+at line 103, set to true at line 113). It cannot authorize any service.
+Reproduced with Gitleaks 8.30.1 on the single original commit. Recorded
+only the observed historical fingerprint. The scanner configuration and
+the current-tree scan are unchanged. The iOS branch must address its own
+current-tree finding before integration.
+
+`2612d146da4bdc953e027220c6ba7ececec10b33:apps/mobile/anicca-ios/aniccaios/V13/ClingingSurvey.swift:generic-api-key:34`

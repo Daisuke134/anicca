@@ -1285,3 +1285,6 @@ apps/mobile/anicca-ios/aniccaios/Config.swift:generic-api-key:65
 # is used to store JSON notification novelty history, not authenticate a service.
 # Full-history finding only; no exception for later commits.
 d93b8427e22cfd2c1f4db68d79769bc1c863a0d7:apps/mobile/anicca-ios/aniccaios/Notifications/NotificationNovelty.swift:generic-api-key:162
+
+# Historical local UserDefaults boolean key. See 2026-12-14 security baseline addendum.
+2612d146da4bdc953e027220c6ba7ececec10b33:apps/mobile/anicca-ios/aniccaios/V13/ClingingSurvey.swift:generic-api-key:34
