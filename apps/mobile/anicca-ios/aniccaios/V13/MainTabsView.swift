@@ -1,54 +1,143 @@
 import SwiftUI
 import UIKit
 
-/// 理想UIの3タブ骨格 (オーナー 12/8 16:44「Tab design and all — follow Finch and Duolingo」)。
-/// 勝者の型に倣う: 下タブはアイコン+ラベル、選択色は Duolingo 系の明るい緑 (Theme.greenBright)、
-/// 各タブに空白・プレースホルダを置かない (#1615 UI-6)。
-/// ホーム=チャット (体験の中心)、面談=専用画面 (深い質問→ツイン)、グロース=紹介の導線。
+/// One dock across all five destinations. Keep TabView's independent tab state.
 struct MainTabsView: View {
     @State private var tab = 0
+    @State private var keyboardVisible = false
 
     var body: some View {
         TabView(selection: $tab) {
-            ChatView()
-                .tabItem {
-                    Label(
-                        L10n.t6(ja: "ホーム", en: "Home", es: "Inicio", fr: "Accueil", de: "Start", ptBR: "Início"),
-                        systemImage: "message.fill"
-                    )
-                }
-                .tag(0)
-            InterviewHomeView()
-                .tabItem {
-                    Label(
-                        L10n.t6(ja: "面談", en: "Interview", es: "Entrevista", fr: "Entretien", de: "Gespräch", ptBR: "Entrevista"),
-                        systemImage: "questionmark.bubble.fill"
-                    )
-                }
-                .tag(1)
-            FutureSimulationView(onApplyInHome: { tab = 0 })
-                .tabItem {
-                    Label(
-                        L10n.t6(ja: "これから", en: "Future", es: "Futuro", fr: "Futur", de: "Zukunft", ptBR: "Futuro"),
-                        systemImage: "sparkles"
-                    )
-                }
-                .tag(2)
-            GrowthView()
-                .tabItem {
-                    Label(
-                        L10n.t6(ja: "グロース", en: "Growth", es: "Crecimiento", fr: "Partage", de: "Wachstum", ptBR: "Indicar"),
-                        systemImage: "person.2.fill"
-                    )
-                }
-                .tag(3)
+            ChatView(onGift: { tab = 4 }).tag(0).toolbar(.hidden, for: .tabBar)
+            InterviewHomeView().tag(1).toolbar(.hidden, for: .tabBar)
+            FutureSimulationView(onApplyInHome: { tab = 0 }).tag(2).toolbar(.hidden, for: .tabBar)
+            DailyGoalsView().tag(3).toolbar(.hidden, for: .tabBar)
+            GrowthView().tag(4).toolbar(.hidden, for: .tabBar)
         }
-        .tint(Theme.greenBright)
-        // タブ切替時にキーボードを必ず閉じる (開いたままだとタブバーを覆う不具合の修正、12/8)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !keyboardVisible { dock }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            keyboardVisible = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            keyboardVisible = false
+        }
         .onChange(of: tab) { _ in
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         }
-        .accessibilityIdentifier("v13-tabs")
+    }
+
+    private var dock: some View {
+        HStack(spacing: 0) {
+            item(0, "bubble.left", L10n.t6(ja: "ホーム", en: "Home", es: "Inicio", fr: "Accueil", de: "Start", ptBR: "Início"))
+            item(1, "newspaper", L10n.t6(ja: "面談", en: "Interview", es: "Entrevista", fr: "Entretien", de: "Gespräch", ptBR: "Entrevista"))
+            item(2, "lightbulb", L10n.t6(ja: "これから", en: "Future", es: "Futuro", fr: "Futur", de: "Zukunft", ptBR: "Futuro"))
+            item(3, "checkmark.square", L10n.t("今日のゴール", "Today's goals"))
+            item(4, "square.grid.2x2", L10n.t6(ja: "紹介", en: "Share", es: "Invitar", fr: "Partage", de: "Teilen", ptBR: "Indicar"))
+        }
+        .padding(4)
+        .background(.ultraThinMaterial, in: Capsule())
+        .overlay(Capsule().stroke(.primary.opacity(0.10), lineWidth: 0.7))
+        .shadow(color: .black.opacity(0.06), radius: 7, y: 3)
+        .padding(.horizontal, 20)
+        .padding(.bottom, 1)
+        .background(Color(uiColor: .systemBackground))
+        .accessibilityElement(children: .contain)
+
+    }
+
+    private func item(_ index: Int, _ icon: String, _ label: String) -> some View {
+        Button { tab = index } label: {
+            Image(systemName: icon)
+                .font(.system(size: 21, weight: .medium))
+                .foregroundStyle(Color.primary)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .background(Color.primary.opacity(tab == index ? 0.075 : 0), in: Capsule())
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(tab == index ? .isSelected : [])
+        .accessibilityIdentifier("v13-tab-\(index)")
+    }
+}
+
+private struct DailyGoalsView: View {
+    @EnvironmentObject private var state: OnboardingState
+    @State private var doneGoals: Set<Int> = []
+    // ゴール達成の報酬モーメント (既存 Rive living_home.riv の WordChanged トリガーを鳴らす合図)。
+    // チェック時だけ更新し、チェック解除では鳴らさない。
+    @State private var rewardToken: String? = nil
+
+    var body: some View {
+        ScrollView {
+            MascotView(expression: "happy", height: 116,
+                       celebrateToken: rewardToken.map { AnyHashable($0) }, celebrateExpression: "laughing")
+                .padding(.top, 32)
+                .accessibilityIdentifier("v13-goal-mascot")
+            goalsCard.padding(20)
+        }
+        .background(Theme.bg.ignoresSafeArea())
+    }
+
+    private var goals: [String] {
+        let custom = state.goal.trimmingCharacters(in: .whitespaces)
+        var g = [L10n.t("布団から出る", "Get out of bed"), L10n.t("水を飲む", "Drink water")]
+        if !custom.isEmpty { g.append(custom) }
+        return g
+    }
+
+    private var goalsCard: some View {
+        card(title: L10n.t("今日のゴール", "Today"), trailing: "\(doneGoals.count)/\(goals.count)") {
+            ForEach(Array(goals.enumerated()), id: \.offset) { i, g in
+                Button { toggleGoal(i) } label: { goalRow(g, done: doneGoals.contains(i)) }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("v13-goal-\(i)")
+            }
+        }
+    }
+
+    private func toggleGoal(_ i: Int) {
+        let nowDone = !doneGoals.contains(i)
+        if nowDone { doneGoals.insert(i); rewardToken = UUID().uuidString } else { doneGoals.remove(i) }
+        guard nowDone else { return }
+        // 目標達成は、24時間以内に最後に出した介入 (チャット返信か通知) の近い結果として記録する。
+        // 目標文・何番目の目標かは送らない (送るのは completed_step という種類と時刻だけ)。
+        if let c = DecisionRecorder.shared.latestCase(within: 24 * 3600) {
+            DecisionRecorder.shared.record("completed_step", caseId: c)
+        }
+    }
+
+    private func card<Content: View>(title: String, trailing: String?, @ViewBuilder _ content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(title).font(.caption).foregroundStyle(Theme.grey)
+                Spacer()
+                if let trailing { Text(trailing).font(.caption.bold()).foregroundStyle(Theme.green) }
+            }
+            content().font(.subheadline)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.card)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .shadow(color: .black.opacity(0.05), radius: 3, y: 2)
+    }
+
+    private func goalRow(_ text: String, done: Bool) -> some View {
+        HStack(spacing: 10) {
+            ZStack {
+                Circle().stroke(Theme.green, lineWidth: 2)
+                if done { Circle().fill(Theme.green); Image(systemName: "checkmark").font(.caption.bold()).foregroundStyle(.white) }
+            }
+            .frame(width: 22, height: 22)
+            Text(text).strikethrough(done).foregroundStyle(done ? Theme.grey : Theme.ink)
+            Spacer()
+        }
+        .padding(10)
+        .contentShape(Rectangle())
+        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.grey.opacity(0.25)))
     }
 }
 
