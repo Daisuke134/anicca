@@ -306,17 +306,30 @@ struct ChatTurn: Identifiable, Equatable {
 /// In-memory only. Retrying preserves the original context and does not consume a new turn.
 struct ChatOutbox {
     private var waiting: Set<UUID> = []
+    private var activeComedy: UUID?
     private(set) var failed: [UUID: ChatTurn] = [:]
     var pending: Int { waiting.count }
 
     mutating func begin(_ turn: ChatTurn) -> Bool {
+        if turn.comedy != nil {
+            guard waiting.isEmpty else { return false }
+            activeComedy = turn.id
+        } else {
+            // If the person moves on to a conversation, never interrupt it with a late joke.
+            if let activeComedy { waiting.remove(activeComedy) }
+            activeComedy = nil
+            failed = failed.filter { $0.value.comedy == nil }
+        }
         guard waiting.insert(turn.id).inserted else { return false }
         failed.removeValue(forKey: turn.id)
         return true
     }
 
-    mutating func finish(_ turn: ChatTurn, failed didFail: Bool) {
-        guard waiting.remove(turn.id) != nil else { return }
+    @discardableResult
+    mutating func finish(_ turn: ChatTurn, failed didFail: Bool) -> Bool {
+        guard waiting.remove(turn.id) != nil else { return false }
+        if activeComedy == turn.id { activeComedy = nil }
         if didFail { failed[turn.id] = turn }
+        return true
     }
 }

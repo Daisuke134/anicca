@@ -400,14 +400,14 @@ struct ChatView: View {
     }
 
     private func submit(_ turn: ChatTurn) {
-        comedyCheckIn = nil
-        checkInReply = nil
         messages.append(ChatMessage(id: turn.id, fromUser: true, text: turn.text, isComedy: turn.comedy != nil))
         deliver(turn)
     }
 
     private func deliver(_ turn: ChatTurn) {
         guard outbox.begin(turn) else { return }
+        comedyCheckIn = nil
+        checkInReply = nil
         guard let base = ManagerConfig.baseURL else {
             outbox.finish(turn, failed: true)
             return
@@ -417,7 +417,7 @@ struct ChatView: View {
                 to: turn.text, context: turn.context, replyToDeliveryId: turn.replyTo)
             switch outcome {
             case .success(let reply, let latencyMs):
-                outbox.finish(turn, failed: false)
+                guard outbox.finish(turn, failed: false) else { return }
                 V13Analytics.chatReplyLatency(latencyMs: latencyMs)
                 let message = ChatMessage(fromUser: false, text: reply, isComedy: turn.comedy != nil)
                 if turn.comedy != nil {
@@ -434,7 +434,7 @@ struct ChatView: View {
                 }
                 messages.append(message)
             case .failure(let reason, let latencyMs):
-                outbox.finish(turn, failed: true)
+                guard outbox.finish(turn, failed: true) else { return }
                 V13Analytics.chatReplyFailed(reason: reason, latencyMs: latencyMs)
             }
         }

@@ -8,6 +8,23 @@ import Foundation
 @MainActor
 @Suite(.serialized)
 struct ChatDeadlineTests {
+    @Test func newSupportSupersedesComedyEvenOnRetry() {
+        var box = ChatOutbox()
+        let comedy = ComedyFormat.ogiri.turn(lang: "ja")
+        let support = ChatTurn(text: "talk", context: [:], replyTo: nil)
+        _ = box.begin(comedy)
+        _ = box.finish(comedy, failed: true)
+        _ = box.begin(comedy)
+        _ = box.begin(support)
+        #expect(box.pending == 1)
+        let delivered = box.finish(support, failed: false)
+        let stale = box.finish(comedy, failed: false)
+        #expect(delivered)
+        #expect(!stale)
+        #expect(box.pending == 0)
+        #expect(box.failed.isEmpty)
+    }
+
     @Test func anotherSuccessCannotEraseFailedTurn() {
         let first = ChatTurn(text: "first", context: ["lang":"ja"], replyTo: "d1")
         let second = ChatTurn(text: "second", context: [:], replyTo: nil)
