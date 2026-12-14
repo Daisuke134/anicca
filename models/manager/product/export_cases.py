@@ -62,9 +62,8 @@ def _v2_outcome(decision, events, now, window_sec):
     decision_at = decision['decision_point_at']
     in_window = [
         e for e in events
-        if decision_at <= e['observed_at'] <= decision_at + window_sec
+        if decision_at <= e['observed_at'] <= min(now, decision_at + window_sec)
     ]
-    in_window_names = {e['event'] for e in in_window}
 
     benefit_events = [
         e for e in in_window
@@ -78,24 +77,32 @@ def _v2_outcome(decision, events, now, window_sec):
     if not decision['treatment_assigned']:
         if now < decision_at + window_sec:
             return None, 'window_open', participant_benefit
+        in_window_names = {e['event'] for e in in_window}
         if in_window_names & POSITIVE_EVENTS:
             return 1.0, 'control_observed', participant_benefit
         if in_window_names & ENGAGED:
             return 0.5, 'control_observed', participant_benefit
         return 0.0, 'control_observed', participant_benefit
 
-    delivered = any(e['event'] in DELIVERY_EVENTS for e in events)
-    if in_window_names & POSITIVE_EVENTS:
-        return 1.0, 'responded_in_window', participant_benefit
-    if in_window_names & ENGAGED:
-        return 0.5, 'engaged_in_window', participant_benefit
-    if (in_window_names & NEGATIVE_EVENTS) and delivered:
-        return 0.0, 'skipped_after_delivery', participant_benefit
-    if delivered:
-        if now >= decision_at + window_sec:
-            return 0.0, 'no_reaction_after_delivery', participant_benefit
+    # The journal is in callback arrival order, not necessarily event order.
+    # Equal timestamps are possible when the client records whole seconds.
+    delivered_at = min(
+        (e['observed_at'] for e in in_window if e['event'] in DELIVERY_EVENTS),
+        default=None,
+    )
+    if delivered_at is None:
+        return None, 'delivery_unconfirmed', participant_benefit
+    if now < decision_at + window_sec:
         return None, 'window_open', participant_benefit
-    return None, 'delivery_unconfirmed', participant_benefit
+
+    reactions = {e['event'] for e in in_window if e['observed_at'] >= delivered_at}
+    if reactions & POSITIVE_EVENTS:
+        return 1.0, 'responded_in_window', participant_benefit
+    if reactions & ENGAGED:
+        return 0.5, 'engaged_in_window', participant_benefit
+    if reactions & NEGATIVE_EVENTS:
+        return 0.0, 'skipped_after_delivery', participant_benefit
+    return 0.0, 'no_reaction_after_delivery', participant_benefit
 
 
 def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WINDOW_SEC):
@@ -111,6 +118,7 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
         'excluded_synthetic': 0,
         'excluded_no_consent': 0,
         'excluded_unavailable': 0,
+        'mismatched_delivery_events': 0,
     }
     journal_path = Path(path)
     if not journal_path.exists():
@@ -164,8 +172,15 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
             counts['excluded_synthetic'] += 1
             continue
 
+        # A v2 event can be case-only. An explicit conflicting delivery ID
+        # must never attach to this decision. Check *after* person-wide opt-out.
+        linked = [
+            event for event in events
+            if event.get('delivery_id') is None or event['delivery_id'] == decision.get('delivery_id')
+        ]
+        counts['mismatched_delivery_events'] += len(events) - len(linked)
         proximal_engagement, outcome_status, participant_benefit = _v2_outcome(
-            decision, events, now, window_sec,
+            decision, linked, now, window_sec,
         )
 
         if is_synthetic:
