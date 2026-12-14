@@ -67,11 +67,14 @@ def test_benchmark_gate_and_failure_traces():
     cases = cases_from_rows(rows, n=20, seed=0)
     summary = run_psych101_benchmark(
         cases,
-        {"oracle": lambda c: c.gold_choice, "broken": lambda c: (_ for _ in ()).throw(RuntimeError())},
+        {"visible": lambda c: "A" if "<<A>>" in c.context else "B",
+         "oracle": lambda c: c.gold_choice, "broken": lambda c: (_ for _ in ()).throw(RuntimeError())},
         n_boot=100,
     )
     assert summary["baselines"]["population_mode"]["accuracy"] == 1.0
-    assert summary["arms"]["oracle"]["accuracy"] == 1.0
+    assert summary["arms"]["visible"]["accuracy"] == 1.0
+    assert summary["arms"]["oracle"]["invalid_outputs"] == 20
+    assert summary["arms"]["oracle"]["accuracy"] == 0.0
     assert summary["arms"]["broken"]["invalid_outputs"] == 20
     assert summary["arms"]["broken"]["accuracy"] == 0.0
     traces = failure_traces(cases, ["zzz"] * 20, limit=5)

@@ -22,11 +22,11 @@ did next. There is no hand-written label: the label is the observed choice.
 Baselines (the always-send analogue is population_mode)
 -------------------------------------------------------
 - population_mode: the most frequent last-choice among OTHER participants in
-  the same experiment within the sampled pool (leave-one-out). This is the
-  strong "send to everyone / predict the crowd" baseline an arm must beat.
+  the same experiment within the sampled pool (leave-one-out). This is a
+  retrospective reference using peer outcomes, unavailable during prediction.
 - first_choice_repeat: repeat the participant's own first recorded choice
   (self-history baseline).
-- uniform_random over the experiment's observed last-choice set (seeded).
+- uniform_random over the participant's distinct visible prior choices (seeded).
 
 Failure traces
 --------------
@@ -52,7 +52,7 @@ import json
 import random
 import re
 import urllib.request
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 PSYCH101_URL = (
     "https://huggingface.co/datasets/marcelbinz/Psych-101"
@@ -76,6 +76,13 @@ class ChoiceCase:
     n_choices: int
     source: str = "psych101"
     is_synthetic: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class ChoiceInput:
+    """Only the transcript visible at prediction time. No scorer metadata."""
+
+    context: str
 
 
 def parse_transcript(text: str) -> tuple[str, str, str, int] | None:
@@ -210,10 +217,15 @@ def baseline_predictions(cases: list[ChoiceCase], *, seed: int = 0) -> dict[str,
         counter[_norm(c.gold_choice)] -= 1
         if counter[_norm(c.gold_choice)] <= 0:
             del counter[_norm(c.gold_choice)]
-        pop.append(counter.most_common(1)[0][0] if counter else _norm(c.first_choice))
+        # Counter.most_common breaks ties by insertion order, which can
+        # still encode this participant's answer after subtracting its vote.
+        pop.append(min(counter, key=lambda k: (-counter[k], k)) if counter else _norm(c.first_choice))
         first.append(_norm(c.first_choice))
-        options = sorted(gold_by_exp[c.experiment])
-        rand.append(rng.choice(options) if options else "")
+        # Draw from the distinct prior choices, never the target vocabulary.
+        options = list(dict.fromkeys(_norm(v) for v in CHOICE_RE.findall(c.context)))
+        if not options or not all(options):
+            raise ValueError("expected nonempty visible choices")
+        rand.append(rng.choice(options))
     return {"population_mode": pop, "first_choice_repeat": first, "uniform_random": rand}
 
 
@@ -255,25 +267,51 @@ def failure_traces(cases: list[ChoiceCase], predictions: list[str], *, limit: in
     return traces
 
 
-def run_psych101_benchmark(cases: list[ChoiceCase], arms: dict, *, n_boot: int = 1000, seed: int = 0) -> dict:
-    """Score adapters (case -> predicted choice string) against the baselines.
+def _paired_results(cases, predictions, references):
+    # Local imports allow the masked scorer to import the transcript parser.
+    from models.manager.eval.psych101_blind_sequence import _paired_interval
+    from models.manager.eval.psych101_study_holdout import family
 
-    An arm beats a baseline only when its CI lower bound is above the
-    baseline point accuracy, mirroring real_policy_bench's gate.
+    groups = collections.defaultdict(collections.Counter)
+    for i, case in enumerate(cases):
+        gold = _norm(case.gold_choice)
+        group = groups[family(case)]
+        group["n"] += 1
+        group["candidate"] += _norm(predictions[i]) == gold
+        for key, preds in references.items():
+            group[key] += _norm(preds[i]) == gold
+    return {
+        key: {
+            "families": len(groups),
+            "delta": sum(g["candidate"] - g[key] for g in groups.values()) / len(cases) if cases else None,
+            "ci95": _paired_interval(groups, "candidate", key) if len(groups) >= 2 else None,
+        }
+        for key in references
+    }
+
+
+def run_psych101_benchmark(cases: list[ChoiceCase], arms: dict, *, n_boot: int = 1000, seed: int = 0) -> dict:
+    """Score adapters (ChoiceInput -> predicted choice string) against the baselines.
+
+    Compare each fixed pair on the same study families and rows.
     """
+    # Snapshot the scored rows before invoking callbacks. Keep the adapter
+    # view separate even when two arms receive the same transcript.
+    cases = [replace(case) for case in cases]
+    references = baseline_predictions(cases, seed=seed)
     baselines = {
         name: score_predictions(cases, preds, n_boot=n_boot, seed=seed)
-        for name, preds in baseline_predictions(cases, seed=seed).items()
+        for name, preds in references.items()
     }
     arm_results = {}
-    for name, adapter in arms.items():
+    for name, adapter in tuple(arms.items()):
         if adapter is None:
             arm_results[name] = None
             continue
         preds, invalid = [], 0
         for case in cases:
             try:
-                pred = adapter(case)
+                pred = adapter(ChoiceInput(context=case.context))
             except Exception:  # noqa: BLE001 - a crashing case is scored, not hidden
                 pred = None
             if not isinstance(pred, str) or not pred.strip():
@@ -282,11 +320,21 @@ def run_psych101_benchmark(cases: list[ChoiceCase], arms: dict, *, n_boot: int =
             preds.append(pred)
         scored = score_predictions(cases, preds, n_boot=n_boot, seed=seed)
         scored["invalid_outputs"] = invalid
-        scored["beats"] = {b: scored["ci95"][0] > s["accuracy"] for b, s in baselines.items()}
+        scored["paired"] = _paired_results(cases, preds, references)
+        scored["beats"] = {
+            key: invalid == 0 and pair["ci95"] is not None and pair["ci95"][0] > 0
+            for key, pair in scored["paired"].items()
+        }
         scored["failure_traces"] = failure_traces(cases, preds)
         arm_results[name] = scored
     return {
         "suite": "real_psych101_500",
+        "comparison_protocol": "paired family bootstrap, 20000 draws, seed 101500, fixed references",
+        "baseline_protocol": {
+            "uniform_random": "visible_distinct_prior_choices_v2",
+            "population_mode": "retrospective_peer_outcomes_loo_lexical_ties_v2",
+            "first_choice_repeat": "first_visible_choice_v1",
+        },
         "scoring": "exact-match accuracy on the participant's observed final choice, percentile bootstrap 95% CI",
         "n_cases": len(cases),
         "n_experiments": len({c.experiment for c in cases}),
@@ -307,11 +355,10 @@ def build_receipt(n: int = 500, *, seed: int = 0) -> dict:
     strongest = max(summary["baselines"].items(), key=lambda kv: kv[1]["accuracy"])
     summary["strongest_baseline"] = {"name": strongest[0], "accuracy": strongest[1]["accuracy"]}
     summary["gate"] = (
-        "An arm passes L3 on this suite only if its accuracy CI lower bound "
-        "exceeds the strongest baseline accuracy on the same rows, "
-        "mirroring real_policy_bench's beats gate. Note: Psych-101 randomizes "
-        "category labels per participant, so population_mode is weak here and "
-        "first_choice_repeat (self-history) is the baseline to beat."
+        "This diagnostic requires zero invalid outputs and a positive lower bound for the paired accuracy "
+        f"difference against the strongest reference ({strongest[0]}). "
+        "One family is insufficient. A within-suite comparison does not establish "
+        "completion of all five L3 slices."
     )
     return summary
 
