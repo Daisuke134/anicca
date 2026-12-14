@@ -52,6 +52,15 @@ struct DuetPolicy: Sendable {
         return true
     }
 
+    /// Playback failed while the caller was still present. Keep only the
+    /// received line for local replay, never the live conversation history.
+    mutating func keepReplyForReplay() {
+        guard live == .speaking, case .line = reply else { return }
+        let received = reply
+        cancel()
+        reply = received
+    }
+
     mutating func playbackEnded() {
         guard live == .speaking else { return }
         reply = nil
