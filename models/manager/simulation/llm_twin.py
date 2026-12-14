@@ -173,3 +173,83 @@ class LLMDigitalTwin:
         if not self.prediction_errors:
             return None
         return round(sum(self.prediction_errors) / len(self.prediction_errors), 4)
+
+
+def parse_twin_rollout_json(raw_text: str) -> dict[str, object]:
+    """Parse strict JSON rollout returned by a real user-simulator LLM."""
+    import json
+    import re
+
+    cleaned = re.sub(r"<think>.*?</think>", "", raw_text or "", flags=re.DOTALL | re.IGNORECASE).strip()
+    fence = re.search(r"```(?:json)?\s*(.*?)\s*```", cleaned, flags=re.DOTALL | re.IGNORECASE)
+    if fence:
+        cleaned = fence.group(1).strip()
+
+    obj = None
+    try:
+        obj = json.loads(cleaned)
+    except json.JSONDecodeError:
+        s, e = cleaned.find("{"), cleaned.rfind("}")
+        if s != -1 and e > s:
+            try:
+                obj = json.loads(cleaned[s : e + 1])
+            except json.JSONDecodeError:
+                obj = None
+
+    if not isinstance(obj, dict) or "response_text" not in obj:
+        raise ValueError("User-simulator LLM output must be JSON containing 'response_text'.")
+    return {
+        "response_text": str(obj["response_text"]),
+        "clinging_after": _clamp01(obj.get("clinging_after", 0.5)),
+        "intrusiveness": _clamp01(obj.get("intrusiveness", 0.0)),
+    }
+
+
+def make_openai_compatible_twin_responder(
+    *,
+    base_url: str,
+    model: str,
+    api_key: str,
+    timeout: float = 60.0,
+    temperature: float = 0.7,
+    max_tokens: int = 256,
+    post_fn: Callable[..., object] | None = None,
+) -> LLMResponder:
+    """Create a real LLM user-simulator responder (Persimmon / OSim / MIMESIS / OpenAI-compatible)."""
+    import httpx
+
+    endpoint = base_url.rstrip("/")
+    if not endpoint.endswith("/chat/completions"):
+        endpoint = f"{endpoint}/chat/completions"
+    http_post = post_fn or httpx.post
+
+    system_prompt = (
+        "You are a realistic human user simulator for behavioral intervention testing. "
+        "Stay in character with the user's episodic memory and current clinging level. "
+        "Respond ONLY with a JSON object: "
+        '{"response_text": "<realistic user reaction>", "clinging_after": <0.0-1.0>, "intrusiveness": <0.0-1.0>}.'
+    )
+
+    def _responder(prompt: str, meta: Mapping[str, object]) -> Mapping[str, object]:
+        headers = {"Content-Type": "application/json"}
+        if api_key:
+            headers["Authorization"] = f"Bearer {api_key}"
+        payload = {
+            "model": model,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": prompt},
+            ],
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+        }
+        resp = http_post(endpoint, headers=headers, json=payload, timeout=timeout)
+        resp.raise_for_status()
+        data = resp.json()
+        choices = data.get("choices") or []
+        content = ""
+        if choices:
+            content = str((choices[0].get("message") or {}).get("content") or "")
+        return parse_twin_rollout_json(content)
+
+    return _responder

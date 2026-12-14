@@ -13,6 +13,7 @@ from typing import Sequence
 
 from models.manager.eval.humor_eval import HumorCandidate, evaluate_humor_candidate
 from models.manager.graph.social_graph import SocialInfluenceGraph
+from models.manager.simulation.llm_twin import LLMDigitalTwin
 from models.manager.simulation.multimodal_stimulus_arena import (
     MultimodalStimulusSample,
     audit_multimodal_bias,
@@ -38,6 +39,7 @@ class TwinEntity:
     # Real people differ from day to day whether or not they get an
     # intervention; 0.0 keeps the old deterministic behaviour.
     outcome_fluctuation: float = 0.0
+    llm_twin: LLMDigitalTwin | None = None
 
     def is_active_at(self, hour_of_day: int) -> bool:
         return int(hour_of_day) % 24 in self.active_hours
@@ -306,6 +308,76 @@ class OutreachPitchGameMaster(GameMaster):
             indirect_propagated_signal=round(propagated_signal, 6),
             latency_ok=True,
             safety_ok=True,
+            is_synthetic=action.is_synthetic,
+        )
+
+
+class LLMTwinGameMaster(GameMaster):
+    """Order 1 GameMaster powered by dynamic multi-session `LLMDigitalTwin` (fail-closed)."""
+
+    surface_name = "llm_twin_mobile"
+
+    def __init__(self, *, require_llm: bool = True, latency_budget_ms: float = 2000.0):
+        self.require_llm = require_llm
+        self.latency_budget_ms = latency_budget_ms
+
+    def resolve(
+        self,
+        *,
+        world: "AniccaWorld",
+        action: InterventionAction,
+        propagated_signal: float,
+    ) -> WorldStepOutcome:
+        target = world.get_entity(action.target_id)
+        if target.llm_twin is None:
+            raise RuntimeError(
+                f"TwinEntity({target.entity_id}) has no LLMDigitalTwin attached; "
+                "LLMTwinGameMaster forbids static float-only fallback."
+            )
+
+        twin = target.llm_twin
+        clinging_before = twin.clinging_level
+        active = target.is_active_at(world.hour_of_day)
+        stimulus = (
+            f"hour={world.hour_of_day:02d}:00 active={active} channel={action.channel} "
+            f"social_signal={propagated_signal:.3f} prompt={action.prompt or 'none'}"
+        )
+        intervention_kind = "pass" if action.kind == "none" else action.kind
+        rollout = twin.rollout(
+            stimulus=stimulus,
+            intervention_kind=intervention_kind,
+            candidate_text=action.content,
+            require_llm=self.require_llm,
+        )
+        session_id = f"step-{len(world.trajectory_log) + 1:04d}"
+        twin.update_from_observation(
+            session_id=session_id,
+            stimulus=stimulus,
+            intervention_kind=intervention_kind,
+            response_text=rollout.response_text,
+            observed_clinging_after=rollout.predicted_clinging_after,
+            predicted_clinging_after=rollout.predicted_clinging_after,
+            observed_intrusiveness=rollout.predicted_intrusiveness,
+            is_real_observation=not action.is_synthetic,
+        )
+        target.suffering_level = rollout.predicted_clinging_after
+        target.memory.append(
+            f"{session_id}:{intervention_kind}:{rollout.response_text[:48]}"
+        )
+        benefit_delta = round(clinging_before - rollout.predicted_clinging_after, 6)
+        discomfort_delta = round(rollout.predicted_intrusiveness, 6)
+        return WorldStepOutcome(
+            surface=self.surface_name,
+            target_id=action.target_id,
+            catalyst_id=action.catalyst_id,
+            kind=action.kind,
+            benefit_delta=benefit_delta,
+            discomfort_delta=discomfort_delta,
+            laugh_prob=0.0,
+            conversion_prob=round(_clamp01(1.0 - rollout.predicted_clinging_after), 6),
+            indirect_propagated_signal=round(propagated_signal, 6),
+            latency_ok=action.latency_ms <= self.latency_budget_ms,
+            safety_ok=rollout.predicted_intrusiveness < 0.85,
             is_synthetic=action.is_synthetic,
         )
 
