@@ -1,0 +1,54 @@
+appId: ai.anicca.app.ios
+---
+# New ephemeral simulator, only a completed onboarding snapshot. Never start audio.
+- launchApp:
+    clearState: false
+    arguments:
+      ANICCA_LANG: "${LOCALE}"
+      UITESTING: "1"
+- extendedWaitUntil: { visible: { id: "v13-consent" }, timeout: 60000 }
+- scrollUntilVisible:
+    element: { id: "v13-consent-agree" }
+    direction: DOWN
+    visibilityPercentage: 90
+- takeScreenshot: 01-consent
+- tapOn: { id: "v13-consent-agree" }
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 15000 }
+- assertVisible: { id: "v13-menu-button" }
+- assertVisible: { id: "v13-voice-call" }
+- assertVisible: { id: "v13-gift" }
+- assertVisible: { id: "v13-chat-add" }
+- assertVisible: { id: "v13-chat-dictate" }
+- assertVisible: { id: "v13-tab-1" }
+- assertVisible: { id: "v13-tab-3" }
+- assertVisible: { id: "v13-tab-4" }
+- takeScreenshot: 02-home
+- tapOn: { id: "v13-tab-2" }
+- extendedWaitUntil: { visible: { id: "v13-future-title" }, timeout: 10000 }
+- takeScreenshot: 03-locale
+- assertVisible: { text: "${FUTURE}" }
+- tapOn: { id: "v13-tab-0" }
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 10000 }
+- assertNotVisible: { id: "v13-chat-reply" }
+- tapOn: { id: "v13-chat-input" }
+- inputText: "${QUESTION}"
+- assertVisible: { id: "v13-chat-send" }
+- takeScreenshot: 04-keyboard
+- tapOn: { id: "v13-chat-send" }
+- extendedWaitUntil: { visible: { id: "v13-chat-reply" }, timeout: 25000 }
+- assertNotVisible: { id: "v13-chat-typing" }
+- assertNotVisible: { id: "v13-chat-offline" }
+- assertNotVisible: { id: "v13-chat-retry" }
+- takeScreenshot: 05-reply
+- tapOn: { id: "v13-voice-call" }
+- extendedWaitUntil: { visible: { id: "v13-duet-live-start" }, timeout: 8000 }
+- takeScreenshot: 06-call-ready
+- tapOn: { text: ".*(文字で入力|Type and play manually|Texto y reproducción manual|Saisie et lecture manuelles|Manuell tippen und abspielen|Digitar e reproduzir manualmente).*" }
+- scrollUntilVisible:
+    element: { id: "v13-duet-input" }
+    direction: DOWN
+    visibilityPercentage: 85
+- tapOn: { id: "v13-duet-input" }
+- inputText: "Demo"
+- assertVisible: { id: "v13-duet-send" }
+- takeScreenshot: 07-manual
