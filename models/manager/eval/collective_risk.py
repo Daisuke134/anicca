@@ -125,7 +125,7 @@ def compare(examples, first, second):
     return dict(delta=statistics.fmean(diffs), ci95=[q[0], q[-1]])
 
 
-def run(examples, base, adapter):
+def infer(prompts, base, adapter, *, threads=4):
     from llama_cpp import Llama, LlamaGrammar, __version__
     if __version__ != '0.3.38':
         raise ValueError("unexpected runtime")
@@ -135,17 +135,22 @@ def run(examples, base, adapter):
                 if hashlib.file_digest(f, "sha256").hexdigest() != expected:
                     raise ValueError("weight mismatch")
     model = Llama(model_path=str(base), lora_path=str(adapter) if adapter else None,
-                  n_ctx=512, n_threads=4, n_threads_batch=4, n_gpu_layers=0, seed=42, verbose=False)
+                  n_ctx=512, n_threads=threads, n_threads_batch=threads, n_gpu_layers=0, seed=42, verbose=False)
     grammar = LlamaGrammar.from_string('root ::= [024] (" " [024]){5}', verbose=False)
     forecasts = []
-    for past, _ in examples:
+    for text in prompts:
         response = model.create_chat_completion(
-            messages=[{"role": "user", "content": prompt(past)}],
+            messages=[{"role": "user", "content": text}],
             grammar=grammar, temperature=0, seed=42, max_tokens=24)["choices"][0]
         if response["finish_reason"] != "stop":
             raise ValueError("truncated response")
         forecasts.append([int(x) for x in response["message"]["content"].split()])
-    return dict(source=SHA256, base=BASE, adapter=ADAPTER if adapter else None, runtime=__version__,
+    return forecasts, __version__
+
+
+def run(examples, base, adapter):
+    forecasts, version = infer([prompt(past) for past, _ in examples], base, adapter)
+    return dict(source=SHA256, base=BASE, adapter=ADAPTER if adapter else None, runtime=version,
                 forecasts=forecasts, metrics=evaluate(examples, forecasts, 'manager' if adapter else 'base'))
 
 
