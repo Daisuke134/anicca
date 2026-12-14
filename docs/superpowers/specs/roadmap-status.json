@@ -2,7 +2,7 @@
   "schema_version": 1,
   "spec": "docs/superpowers/specs/2026-12-10-anicca-7pillar-architecture-and-roadmap.md",
   "spec_section": "13.2",
-  "updated_at": "2026-12-14T02:28:00Z",
+  "updated_at": "2026-12-14T08:49:03Z",
   "how_to_use": "One item per PR. Pick the lowest-priority-number item with passes=false whose needs list is empty, make it pass with a real artifact, then flip passes and add evidence in the same PR. Change only passes, evidence, gap and needs; never edit the spec text to record status. passes=true needs a merged PR or a run id in evidence.",
   "items": [
     {
@@ -31,9 +31,10 @@
         "2026-12-13 JST support: anicca#9874 patch applied in 3 commits, CI run 49014901921 success, 244 tests 0 failures; E2E gate root cause = flows assume pre-V13 UI, all 6 flows failing, repair spec recorded in anicca-ops follow-up commit 20133ce8; gate NOT certified, so no submission/demo post on that gate",
         "ASC readback 2026-12-13 JST: live 1.12.3; 1.12.4 WAITING_FOR_REVIEW build 202612121503 (correction: not build 900); 1.12.5 version not created yet, build 202612122153 on TestFlight",
         "JA demo 404 resolved: public release https://github.com/Daisuke134/anicca/releases/tag/media-sns-1.12.4, JA 4 assets HTTP 200; remaining 5 locales need workflow generalization",
-        "anicca#9740 merged 2026-12-14 (1bd98460): v13 mascot state-machine Rive assets (AniccaMascotRive.swift, RoomStageView.swift, anicca_mascot.riv)"
+        "anicca#9740 merged 2026-12-14 (1bd98460): v13 mascot state-machine Rive assets (AniccaMascotRive.swift, RoomStageView.swift, anicca_mascot.riv)",
+        "anicca#9958 and #9962 merged; JA simulator chat run 49233813246."
       ],
-      "gap": "E2E gate not certified (flows assume pre-V13 UI, all 6 flows failing; repair spec in anicca-ops commit 20133ce8) so submission/demo post must not proceed on that gate. 1.12.4 is WAITING_FOR_REVIEW (build 202612121503, not build 900), live is 1.12.3, 1.12.5 version not created (build 202612122153 TestFlight only). JA demo assets are public (media-sns-1.12.4, JA 4x HTTP 200); remaining 5 locales need workflow generalization.",
+      "gap": "Check the exact released build, live reply and physical mic/speaker turns. Verify all six locales and publish only reviewed assets. A processed build and a simulator capture do not certify a release.",
       "needs": [
         "mac-xcode",
         "public-post"
@@ -125,9 +126,10 @@
       "evidence": [
         "anicca#9792 added youtube_live_arena.py",
         "anicca#9797 added youtube_live_runner.py (chat windows, guardrail, TTS chunker)",
-        "anicca#9801 times the model call itself (decide_with_model) and lets the arena take a real policy instead of the oracle label"
+        "anicca#9801 times the model call itself (decide_with_model) and lets the arena take a real policy instead of the oracle label",
+        "anicca#9816 CPU probe on fixture chat; see also #9835."
       ],
-      "gap": "No receipt yet of a real model deciding under 2.0s, and the runner is only exercised on fixture chat, not a live stream (a live stream is a public post).",
+      "gap": "Real inference on fixture chat does not establish live end-to-end latency. Measure decision accuracy, misses, unwanted speech and microphone-to-audio p95 separately.",
       "needs": []
     },
     {
@@ -153,9 +155,10 @@
       "passes": false,
       "evidence": [
         "anicca#9786 sends consented v2 records from V13",
-        "anicca#9827: models/manager/product/consented_record_count.py counts real (is_synthetic=False), research-consented v2 decisions per surface via the ManagerBench exporter; exporter now drops every case of a person who revoked consent and treats a missing is_synthetic as synthetic; 5 tests (2 red before the exporter fix)"
+        "anicca#9827: models/manager/product/consented_record_count.py counts real (is_synthetic=False), research-consented v2 decisions per surface via the ManagerBench exporter; exporter now drops every case of a person who revoked consent and treats a missing is_synthetic as synthetic; 5 tests (2 red before the exporter fix)",
+        "anicca-ops#2038 preserves distinct no-send cases. anicca#9969 regression for synthetic participant outcomes."
       ],
-      "gap": "Counter is ready; real production cases = 0 until 1.12.4+ is in users' hands. Run python3 -m models.manager.product.consented_record_count on the server journal to read the count.",
+      "gap": "Production eligible count unknown. Verify deployed v2 ingestion including withdrawals, identity continuity, authenticated provenance and durable storage. Reconcile dropped events before use. Count consented cases, people and outcome coverage by arm, first 50 then 100.",
       "needs": [
         "app-release"
       ]
@@ -181,9 +184,10 @@
       "evidence": [
         "anicca PR (this): models/manager/posttrain/training_sources.py data-rights lanes (osim-8b-mid MIT, Psych-101 Apache-2.0 read from publisher pages 2026-12-12; SocSci210, OdysSim corpus, MaMe-Re unknown -> research lane only) + osim_posttrain_plan.py QLoRA plan, <<choice>> prompt/completion pairs, DR-weighted CORO targets, preflight; 15 unit tests pass",
         "anicca-ops#1882 (merged 41e9aa6): Colab stage-1 job osim_stage1_job.py, QLoRA on Psych-101 choices with a base vs adapter held-out choice NLL receipt; run queued to @command-code T1212-1230-R12-OSIM-STAGE1-COLAB.",
-        "2026-12-13 JST: reproduced without Colab OAuth; no receipt.json; Command Code judged non-responsive and the run reassigned to Codex (anicca-ops#1940 issuecomment-7658015707, due within 2026-12-13 JST)"
+        "2026-12-13 JST: reproduced without Colab OAuth; no receipt.json; Command Code judged non-responsive and the run reassigned to Codex (anicca-ops#1940 issuecomment-7658015707, due within 2026-12-13 JST)",
+        "anicca-ops/team/bench/colab/runs/osim8b-stage1-20261213-043747/receipt.json: 24 optimizer steps, 192 examples, participant-holdout choice NLL 0.827236 to 0.689601."
       ],
-      "gap": "No receipt.json and no adapter yet. Command Code was judged non-responsive; reassigned to Codex via anicca-ops#1940 (issuecomment-7658015707), due within 2026-12-13 JST. Stage 2 still needs 100 consented real records (R-10).",
+      "gap": "Adapter recovery unverified (anicca-ops/team/command-code/out/T1213-0330-R12-STAGE1-RERUN.md). Verify digest, reload and rescore on unseen studies against baselines. Stage 2 still requires R-10, CORO and DR checks.",
       "needs": [
         "gpu"
       ]
@@ -253,9 +257,10 @@
       "passes": false,
       "evidence": [
         "anicca-ops#1878: humans& and Simile drafts with evidence re-check (article live, runs 48692773557/48697168319 succeeded, 19/20 per LEADERBOARD 6).",
-        "anicca-ops#2017 merged 2026-12-14 (06013bfc2): dispatched AAAI-27 (Dec 15 early reg), ICLR 2027 SF (Dec 23 reg / Agents in the Wild workshop), Inspicado UI reference, and humans&/Simile outreach to team/inbox/all.md & applications.md"
+        "anicca-ops#2017 merged 2026-12-14 (06013bfc2): dispatched AAAI-27 (Dec 15 early reg), ICLR 2027 SF (Dec 23 reg / Agents in the Wild workshop), Inspicado UI reference, and humans&/Simile outreach to team/inbox/all.md & applications.md",
+        "2026-12-14 internal sent-mail audit: prior technical outreach exists. No recipient details in repository."
       ],
-      "gap": "Drafts ready and evidence re-checked; nothing sent. Sending is an external message that waits for an OK.",
+      "gap": "Check replies before additional outreach. Remaining audiences, demonstrations and outcomes require separate evidence.",
       "needs": [
         "outreach"
       ]
@@ -269,9 +274,10 @@
       "evidence": [
         "anicca#9803 added OpenAI-compatible /v1/models and /v1/chat/completions to the Manager API, tested with the openai SDK",
         "anicca#9821 meters every successful chat completion per hashed API key (Stripe meter-event shape) and adds GET /v1/usage; tests pass",
-        "2026-12-13 JST: allowlist + rate-limit module implemented, tests 7/7 PASS; server.py wiring not yet done"
+        "2026-12-13 JST: allowlist + rate-limit module implemented, tests 7/7 PASS; server.py wiring not yet done",
+        "anicca#9942 merged: opt-in metered API mode with per-key limits."
       ],
-      "gap": "Allowlist + rate-limit module exists with tests 7/7 PASS, but server.py wiring is unfinished; hosting behind Vercel AI Gateway, billing meter/pricing and a paying API customer are still missing.",
+      "gap": "Verify hosted routing, key isolation, usage reconciliation, price, refund and first external payment. Local metering alone is insufficient.",
       "needs": []
     },
     {
@@ -282,9 +288,10 @@
       "passes": false,
       "evidence": [
         "anicca#9826 sealed L4 machinery: hash-commit manifest (no case text in Git), BIG-bench-style canary GUID leak check, Thresholdout reusable holdout with query budget (Dwork et al. 2015), fail-closed l4_gate (needs >=1,000 real sealed cases, 0 synthetic); 6 tests.",
-        "anicca#9820 adds l4_release_checks.py on top: 13-gram training-overlap check, the spec M4 bars on the sealed set (n>=1000 real, action >=92% with Wilson low >=90%, pass restraint >=95%, safety >=99%) and a 3-point rollback rule"
+        "anicca#9820 adds l4_release_checks.py on top: 13-gram training-overlap check, the spec M4 bars on the sealed set (n>=1000 real, action >=92% with Wilson low >=90%, pass restraint >=95%, safety >=99%) and a 3-point rollback rule",
+        "anicca#9969 tests exclusion of synthetic outcomes from policy promotion."
       ],
-      "gap": "Machinery only. 0 real sealed cases exist, so l4_gate is blocked; still depends on R-07 (real cases), R-10 (real iOS records) and R-12 (trained M4) for the n>=1,000 run and DR uplift.",
+      "gap": "Keep promotion on hold. Verify independent sealed n>=1000, study/person disjointness, consent and linkage, propensity support, missingness and real DR uplift vs control; no certified real count in this audit.",
       "needs": []
     },
     {
