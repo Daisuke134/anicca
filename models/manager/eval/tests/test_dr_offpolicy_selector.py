@@ -147,7 +147,7 @@ class Gate2PromotionGateAndMetricSeparationTest(unittest.TestCase):
             decision.pop('proximal_engagement')
             decision.pop('outcome_status')
             journal.extend([decision, dict(schema_version='v2', event='benefit_check',
-                                          observed_at=110, benefit_score=benefit,
+                                          observed_at=110, benefit_score=benefit, is_synthetic=False,
                                           person_id=c['person_id'], case_id=c['case_id'])])
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'fixture.jsonl'
