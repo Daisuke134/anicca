@@ -4,6 +4,7 @@ import SwiftUI
 struct ChatView: View {
     @EnvironmentObject private var state: OnboardingState
     @State private var draft = ""
+    @State private var inviteAfter: UUID?
     @State private var messages: [ChatMessage] = ChatView.loadMessages()
     // 非ターンバイターン(Muse式): 返答を待たずに次を送れる。pending=応答待ちの数。
     @State private var outbox = ChatOutbox()
@@ -83,18 +84,7 @@ struct ChatView: View {
 
                         if messages.isEmpty { interviewBanner.padding(.top, 8) }
 
-                        if showFeedbackInvite {
-                            FeedbackInviteCard {
-                                FeedbackInvite.close()
-                                withAnimation { showFeedbackInvite = false }
-                            }
-                        } else if showClingingSurvey {
-                            ClingingSurveyCard {
-                                ClingingSurvey.close()
-                                withAnimation { showClingingSurvey = false }
-                            }
-                        }
-
+                        if inviteAfter == nil { invitations }
                         ForEach(messages) { m in
                             if let date = m.sentAt, startsGroup(m) {
                                 Text(date, style: .time)
@@ -113,6 +103,7 @@ struct ChatView: View {
                                 bubble(m.text).accessibilityIdentifier("v13-chat-reply")
                                 if comedyCheckIn == m.id { comedyFeedback }
                             }
+                            if inviteAfter == m.id { invitations }
                         }
                         if pending > 0 { typing }
                         Color.clear.frame(height: 1).id("bottom")
@@ -122,6 +113,12 @@ struct ChatView: View {
                     .padding(.bottom, 8)
                 }
                 .scrollDismissesKeyboard(.interactively)
+                .contentShape(Rectangle())
+                .simultaneousGesture(TapGesture().onEnded { focused = false })
+                .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
+                    if focused { proxy.scrollTo("bottom", anchor: .bottom) }
+                }
+                .onChange(of: inviteAfter) { _ in proxy.scrollTo("bottom", anchor: .bottom) }
                 .onAppear { if !messages.isEmpty { proxy.scrollTo("bottom", anchor: .bottom) } }
                 .onChange(of: messages) { _ in persist(); withAnimation { proxy.scrollTo("bottom", anchor: .bottom) } }
                 .onChange(of: pending) { _ in withAnimation { proxy.scrollTo("bottom", anchor: .bottom) } }
@@ -135,6 +132,15 @@ struct ChatView: View {
         .background(Color(uiColor: .systemBackground).ignoresSafeArea())
         .onChange(of: scenePhase) { phase in
             if phase == .background || (phase == .inactive && !dictation.busy) { dictation.stopAll() }
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                if focused {
+                    Spacer()
+                    Button(L10n.t("閉じる", "Done")) { focused = false }
+                        .accessibilityIdentifier("v13-chat-hide-keyboard")
+                }
+            }
         }
         .sheet(isPresented: $showGate) { gateSheet }
         .sheet(isPresented: $showVoice) {
@@ -169,6 +175,8 @@ struct ChatView: View {
             FeedbackInvite.recordActiveDay()
             ClingingSurvey.recordActiveDay()
             V13Analytics.chatOpened()
+            // Keep invitations below existing history, but above messages sent after opening.
+            inviteAfter = messages.last?.id
             showFeedbackInvite = FeedbackInvite.shouldShowCard()
             showClingingSurvey = ClingingSurvey.shouldShowCard()
             // 開くたびに7日分を張り直す(窓が尽きないように)。未許可ならシステムが捨てるので無害。
@@ -205,6 +213,20 @@ struct ChatView: View {
         let k = ChatView.quotaKey()
         UserDefaults.standard.set(UserDefaults.standard.integer(forKey: k) + 1, forKey: k)
     }
+    @ViewBuilder private var invitations: some View {
+        if showFeedbackInvite {
+            FeedbackInviteCard {
+                FeedbackInvite.close()
+                withAnimation { showFeedbackInvite = false }
+            }
+        } else if showClingingSurvey {
+            ClingingSurveyCard {
+                ClingingSurvey.close()
+                withAnimation { showClingingSurvey = false }
+            }
+        }
+    }
+
     private var interviewBanner: some View {
         Button { dictation.stopAll(); focused = false; showInterview = true } label: {
             Label(L10n.t("5問の面談をはじめる", "Start a five-question interview"), systemImage: "newspaper")
@@ -311,6 +333,18 @@ struct ChatView: View {
 
     private var dictating: Bool { dictation.busy || dictation.listening }
 
+    // The vertical field inserts a newline for Return. A pasted block can contain
+    // any number of newlines and must remain editable without spending a turn.
+    private var composerText: Binding<String> {
+        Binding(get: { draft }, set: { edited in
+            if focused, !dictating, edited == draft + "\n" {
+                send()
+            } else {
+                draft = edited
+            }
+        })
+    }
+
     private var inputBar: some View {
         VStack(spacing: 3) {
             if let error = dictation.errorMessage {
@@ -318,16 +352,11 @@ struct ChatView: View {
             }
             HStack(alignment: .bottom, spacing: 0) {
                 addMenu
-                TextField(L10n.t("メッセージ", "Message"), text: $draft, axis: .vertical)
+                TextField(L10n.t("メッセージ", "Message"), text: composerText, axis: .vertical)
                     .lineLimit(1...4).focused($focused)
                     .font(.body)
                     .submitLabel(.send)
                     .onSubmit { send() }
-                    .onChange(of: draft) { value in
-                        guard !dictating, value.contains("\n") else { return }
-                        draft = value.replacingOccurrences(of: "\n", with: "")
-                        send()
-                    }
                     .disabled(dictating)
                     .frame(minHeight: 44)
                     .accessibilityIdentifier("v13-chat-input")

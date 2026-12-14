@@ -75,7 +75,6 @@ private struct DailyGoalsView: View {
             MascotView(expression: "happy", height: 116,
                        celebrateToken: rewardToken.map { AnyHashable($0) }, celebrateExpression: "laughing")
                 .padding(.top, 32)
-                .accessibilityIdentifier("v13-goal-mascot")
             goalsCard.padding(20)
         }
         .background(Theme.bg.ignoresSafeArea())
@@ -93,6 +92,7 @@ private struct DailyGoalsView: View {
             ForEach(Array(goals.enumerated()), id: \.offset) { i, g in
                 Button { toggleGoal(i) } label: { goalRow(g, done: doneGoals.contains(i)) }
                     .buttonStyle(.plain)
+                    .accessibilityValue(doneGoals.contains(i) ? L10n.t("達成", "Completed") : L10n.t("未達成", "Not completed"))
                     .accessibilityIdentifier("v13-goal-\(i)")
             }
         }
@@ -114,7 +114,11 @@ private struct DailyGoalsView: View {
             HStack {
                 Text(title).font(.caption).foregroundStyle(Theme.grey)
                 Spacer()
-                if let trailing { Text(trailing).font(.caption.bold()).foregroundStyle(Theme.green) }
+                if let trailing {
+                    Text(trailing).font(.caption.bold()).foregroundStyle(Theme.green)
+                        .accessibilityLabel(L10n.t("今日のゴール \(trailing)", "Today's goals \(trailing)"))
+                        .accessibilityIdentifier("v13-header-goals-pill")
+                }
             }
             content().font(.subheadline)
         }
@@ -136,6 +140,7 @@ private struct DailyGoalsView: View {
             Spacer()
         }
         .padding(10)
+        .frame(minHeight: 44)
         .contentShape(Rectangle())
         .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.grey.opacity(0.25)))
     }
