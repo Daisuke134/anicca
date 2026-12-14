@@ -1,21 +1,15 @@
 name: Anicca v13 live-app capture
 
-# Screenshots of the live app's v13 flow (onboarding -> real RevenueCat paywall -> chat).
-# No purchase is made. Runs on workflow_dispatch, or on a push that touches this file / the flow.
+# Temporary verification branch. No shipping, signing, PR or main changes.
 on:
   workflow_dispatch:
     inputs:
       lang:
-        description: 'Simulator language (ja, en, es, fr, de, pt-BR)'
-        default: 'ja'
+        description: 'Fixed six-locale proof (ja, en, es, fr, de, pt-BR)'
+        default: 'all'
       paywall_mock:
-        description: 'yes = verification-only stand-in StoreKit products so the paywall layout renders (never shipped)'
+        description: 'Unused. No paywall interaction or replacement products.'
         default: 'no'
-  push:
-    branches: [feat/v13-into-live-app]
-    paths:
-      - '.github/workflows/anicca-v13-live-capture.yml'
-      - 'apps/mobile/anicca-ios/maestro/v13-live-capture/**'
 
 permissions:
   contents: read
@@ -29,99 +23,42 @@ jobs:
         working-directory: apps/mobile/anicca-ios
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
       - name: Install Maestro
         run: |
-          curl -Ls "https://get.maestro.mobile.dev" | bash
+          set -eo pipefail
+          curl -fsSL --retry 3 https://get.maestro.mobile.dev | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
-      - name: Build configuration (private values if the secret exists, else example placeholders)
-        env:
-          ANICCA_PRODUCTION_XCCONFIG_B64: ${{ secrets.ANICCA_E2E_XCCONFIG_B64 }}
+      - name: Build the unmodified app once for all six simulator sessions
         run: |
-          if [ -n "$ANICCA_PRODUCTION_XCCONFIG_B64" ]; then
-            bash ci_scripts/ci_post_clone.sh
-            cp Configs/Production.xcconfig Configs/Staging.xcconfig
-            echo "config: private" > config-source.txt
-          else
-            cp Configs/Production.xcconfig.example Configs/Production.xcconfig
-            cp Configs/Staging.xcconfig.example Configs/Staging.xcconfig
-            echo "config: example placeholders" > config-source.txt
-          fi
-      - name: Verification-only paywall mock (only when paywall_mock=yes)
-        if: ${{ github.event.inputs.paywall_mock == 'yes' }}
-        run: bash maestro/v13-live-capture/verify-mock/apply.sh
-      - name: Build for simulator
-        run: |
-          set -o pipefail
+          set -eu
+          # Production.example has RESET_ON_LAUNCH=NO. V13 uses its own built-in relay.
+          cp Configs/Production.xcconfig.example Configs/Production.xcconfig
+          cp Configs/Production.xcconfig.example Configs/Staging.xcconfig
           xcodebuild build -project aniccaios.xcodeproj -scheme aniccaios \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || { grep -E "error:" build.log | head -30; exit 1; }
-          APP=$(find build/Build/Products -maxdepth 2 -name '*.app' | grep -i iphonesimulator | head -1)
-          echo "APP=$APP" >> "$GITHUB_ENV"
-      - name: Boot Japanese simulator and install
-        run: |
-          export PATH="$HOME/.maestro/bin:$PATH"
-          SIM=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone [0-9A-Za-z ]+' | sed 's/ *$//')
-          UDID=$(xcrun simctl list devices available | grep -m1 "$SIM" | grep -oE '[0-9A-F-]{36}')
-          xcrun simctl boot "$UDID" || true
-          xcrun simctl bootstatus "$UDID" -b
-          LANG_CODE="${{ github.event.inputs.lang || 'ja' }}"
-          case "$LANG_CODE" in
-            en) LOCALE_CODE="en_US" ;;
-            es) LOCALE_CODE="es_ES" ;;
-            fr) LOCALE_CODE="fr_FR" ;;
-            de) LOCALE_CODE="de_DE" ;;
-            pt|pt-BR|pt_BR) LANG_CODE="pt-BR"; LOCALE_CODE="pt_BR" ;;
-            *) LANG_CODE="ja"; LOCALE_CODE="ja_JP" ;;
-          esac
-          xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array "$LANG_CODE"
-          xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string "$LOCALE_CODE"
-          xcrun simctl status_bar "$UDID" override --time '9:41' --batteryState charged --batteryLevel 100 || true
-          xcrun simctl install "$UDID" "$APP"
-          xcrun simctl spawn "$UDID" defaults write ai.anicca.app.ios ANICCA_LANG "$LANG_CODE" 
-          echo "UDID=$UDID" >> "$GITHUB_ENV"
-      - name: Run capture flow
-        run: |
-          set -o pipefail
-          export PATH="$HOME/.maestro/bin:$PATH"
-          mkdir -p out
-          LANG_CODE="${{ github.event.inputs.lang || 'ja' }}"
-          FLOW=../maestro/v13-live-capture/capture.yaml
-          if [ "$LANG_CODE" != "ja" ]; then
-            case "$LANG_CODE" in
-              es) GOAL_TXT="Despertar a tiempo"; HI_TXT="Hola" ;;
-              fr) GOAL_TXT="Me lever a l heure"; HI_TXT="Bonjour" ;;
-              de) GOAL_TXT="Puenktlich aufstehen"; HI_TXT="Hallo" ;;
-              pt|pt-BR|pt_BR) LANG_CODE="pt-BR"; GOAL_TXT="Acordar no horario"; HI_TXT="Ola" ;;
-              *) LANG_CODE="en"; GOAL_TXT="Wake up on time"; HI_TXT="Hello" ;;
-            esac
-            sed -e '/assertVisible/d'                 -e "s/ANICCA_LANG: ja/ANICCA_LANG: ${LANG_CODE}/g"                 -e "s/ダイス/Daisuke/g"                 -e "s/朝ちゃんと起きたい/${GOAL_TXT}/g"                 -e "s/こんにちは/${HI_TXT}/g"                 maestro/v13-live-capture/capture.yaml > "maestro/v13-live-capture/capture-${LANG_CODE}.yaml"
-            FLOW="../maestro/v13-live-capture/capture-${LANG_CODE}.yaml"
-          fi
-          cp build.log config-source.txt out/ || true
-          xcrun simctl io "$UDID" recordVideo --codec h264 out/capture.mp4 > out/record.log 2>&1 &
-          REC=$!
-          finish_recording() {
-            kill -INT "$REC" 2>/dev/null || true
-            wait "$REC" || true
-          }
-          trap finish_recording EXIT
-          capture_status=0
-          (cd out && MAESTRO_DRIVER_STARTUP_TIMEOUT=300000 maestro --device "$UDID" test "$FLOW" --test-output-dir . 2>&1 | tee maestro.log) || capture_status=$?
-          finish_recording
-          trap - EXIT
-          xcrun simctl io "$UDID" screenshot out/final.png || {
-            screenshot_status=$?
-            if [ "$capture_status" -eq 0 ]; then
-              capture_status=$screenshot_status
-            fi
-          }
-          exit "$capture_status"
+            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/build.log" 2>&1 || {
+              echo "::error::Simulator build failed"
+              exit 1
+            }
+      - name: Check new reply and cleared waiting state on six fresh devices
+        env:
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: '300000'
+          MAESTRO_CLI_NO_ANALYTICS: '1'
+        run: python3 -u maestro/v13-live-capture/phone_six.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v13-live-capture-${{ github.event.inputs.lang || 'ja' }}
-          path: apps/mobile/anicca-ios/out
+          name: phone-six-${{ github.run_id }}
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: error
+          path: |
+            apps/mobile/anicca-ios/out/*/*.png
+            apps/mobile/anicca-ios/out/*/*.mp4
+            apps/mobile/anicca-ios/out/*/*.json
