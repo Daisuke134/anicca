@@ -218,3 +218,97 @@ def test_aggregate_v2_checks_suite_size_and_ten_decisions_per_domain(tmp_path: P
         scores[first] = rate
         with pytest.raises(ValueError, match=error):
             aggregate_receipts([save("bad-domain", v2)])
+
+
+def test_make_ampersand_clinging_policy_parses_session_items():
+    from models.manager.eval.behavior_bench import CLINGING_BENCH_V1_CASES
+    from models.manager.eval.run_behavior_bench import make_ampersand_clinging_policy
+
+    calls = []
+
+    def fake_req(method, url, body=None):
+        calls.append((method, url))
+        if method == "POST":
+            return {"id": "sess_123", "status": "running"}
+        if url.endswith("/agents/sessions/sess_123"):
+            return {"id": "sess_123", "status": "idle"}
+        return {
+            "data": [
+                {
+                    "role": "assistant",
+                    "content": [{"type": "text", "text": '{"action": "pass", "message": ""}'}],
+                }
+            ]
+        }
+
+    lats = []
+    policy = make_ampersand_clinging_policy(
+        model="ampersand-v0.1",
+        api_key="test-key",
+        poll_interval=0.0,
+        rate_limit_s=0.0,
+        request_fn=fake_req,
+        latencies_ms=lats,
+    )
+    out = policy(CLINGING_BENCH_V1_CASES[0])
+    assert out == {"action": "pass", "message": ""}
+    assert len(lats) == 1
+    assert [m for m, _ in calls] == ["POST", "GET", "GET"]
+
+
+def test_make_hf_peft_clinging_policy_uses_same_contract():
+    from models.manager.eval.behavior_bench import CLINGING_BENCH_V1_CASES
+    from models.manager.eval.run_behavior_bench import make_hf_peft_clinging_policy
+
+    seen = []
+
+    def fake_gen(messages, max_tokens):
+        seen.append((messages, max_tokens))
+        return '{"action": "send", "message": "Put the phone face down for 5 minutes."}'
+
+    lats = []
+    policy = make_hf_peft_clinging_policy(
+        base_model="Qwen/Qwen3-4B-Instruct-2507",
+        adapter_id="DAsddss/qwen3-4b-anicca-craving-v3",
+        max_tokens=256,
+        latencies_ms=lats,
+        generate_fn=fake_gen,
+    )
+    out = policy(CLINGING_BENCH_V1_CASES[0])
+    assert out["action"] == "send"
+    assert "phone" in out["message"]
+    assert len(lats) == 1
+    assert seen[0][1] == 256
+    assert seen[0][0][0]["role"] == "system"
+
+
+def test_openai_compatible_policy_retries_transient_error():
+    from models.manager.eval.behavior_bench import CLINGING_BENCH_V1_CASES
+    from models.manager.eval.run_behavior_bench import make_openai_compatible_policy
+
+    attempts = {"n": 0}
+
+    class FakeResp:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"choices": [{"message": {"content": '{"action": "pass", "message": ""}'}}]}
+
+    def flaky_post(url, headers=None, json=None, timeout=None):
+        attempts["n"] += 1
+        if attempts["n"] == 1:
+            raise RuntimeError("transient 429")
+        return FakeResp()
+
+    policy = make_openai_compatible_policy(
+        base_url="https://openrouter.ai/api/v1",
+        model="openai/gpt-5.6-luna",
+        api_key="test-key",
+        max_retries=2,
+        retry_backoff_s=0.0,
+        post_fn=flaky_post,
+    )
+    out = policy(CLINGING_BENCH_V1_CASES[0])
+    assert out == {"action": "pass", "message": ""}
+    assert attempts["n"] == 2

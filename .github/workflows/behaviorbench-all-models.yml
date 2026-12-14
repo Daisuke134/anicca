@@ -1,0 +1,173 @@
+name: BehaviorBench All-Models Same-Arena (Manager + Frontier + Ampersand)
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: 'ClingingBench suite (clinging_v1=18, clinging_v2=60)'
+        required: false
+        default: 'clinging_v2'
+        type: choice
+        options: [clinging_v1, clinging_v2]
+      run_openrouter:
+        description: 'Run frontier + Anicca prod LLM via OpenRouter'
+        required: false
+        default: true
+        type: boolean
+      run_ampersand:
+        description: 'Run humans& Ampersand v0.1 live API'
+        required: false
+        default: true
+        type: boolean
+      run_manager_hf:
+        description: 'Run Anicca Manager HF/PEFT checkpoints (manager-v0, craving-v3, qwen3-4b control)'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  openrouter-api:
+    if: ${{ inputs.run_openrouter != false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - slug: anicca-prod-deepseek-v4.1-flash
+            model: deepseek/deepseek-v4.1-flash-1017
+          - slug: openai-gpt-5.6-luna
+            model: openai/gpt-5.6-luna
+          - slug: anthropic-claude-sonnet-5.5
+            model: anthropic/claude-sonnet-5.5
+          - slug: google-gemini-3.8-flash
+            model: google/gemini-3.8-flash
+          - slug: xai-grok-4.7
+            model: x-ai/grok-4.7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install httpx
+        run: python3 -m pip install --quiet httpx
+      - name: Run BehaviorBench (${{ matrix.slug }})
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          SUITE: ${{ inputs.suite || 'clinging_v2' }}
+        run: |
+          PYTHONPATH=. python3 -m models.manager.eval.run_behavior_bench             --provider openai-compatible             --base-url https://openrouter.ai/api/v1             --api-key-env OPENROUTER_API_KEY             --model "${{ matrix.model }}"             --model-id "${{ matrix.slug }}"             --suite "$SUITE"             --max-tokens 256             --out-json "receipt-${{ matrix.slug }}.json"             --out-md "report-${{ matrix.slug }}.md"
+          cat "report-${{ matrix.slug }}.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: behaviorbench-receipt-${{ matrix.slug }}
+          path: |
+            receipt-${{ matrix.slug }}.json
+            report-${{ matrix.slug }}.md
+
+  ampersand-live:
+    if: ${{ inputs.run_ampersand != false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install httpx
+        run: python3 -m pip install --quiet httpx
+      - name: Run BehaviorBench (ampersand-v0.1)
+        env:
+          AMPERSAND_API_KEY: ${{ secrets.AMPERSAND_API_KEY }}
+          SUITE: ${{ inputs.suite || 'clinging_v2' }}
+        run: |
+          PYTHONPATH=. python3 -m models.manager.eval.run_behavior_bench             --provider ampersand             --model ampersand-v0.1             --model-id ampersand-v0.1             --api-key-env AMPERSAND_API_KEY             --suite "$SUITE"             --max-tokens 256             --out-json "receipt-ampersand-v0.1.json"             --out-md "report-ampersand-v0.1.md"
+          cat "report-ampersand-v0.1.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: behaviorbench-receipt-ampersand-v0.1
+          path: |
+            receipt-ampersand-v0.1.json
+            report-ampersand-v0.1.md
+
+  anicca-manager-hf:
+    if: ${{ inputs.run_manager_hf != false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - slug: anicca-manager-v0
+            base_model: HuggingFaceTB/SmolLM2-135M-Instruct
+            adapter_id: anicca-agent/manager-v0
+          - slug: anicca-manager-craving-v3
+            base_model: Qwen/Qwen3-4B-Instruct-2507
+            adapter_id: DAsddss/qwen3-4b-anicca-craving-v3
+          - slug: qwen3-4b-instruct-2507
+            base_model: Qwen/Qwen3-4B-Instruct-2507
+            adapter_id: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install CPU torch, transformers, peft, accelerate
+        run: |
+          python3 -m pip install --upgrade pip --quiet
+          python3 -m pip install --quiet --index-url https://download.pytorch.org/whl/cpu torch
+          python3 -m pip install --quiet transformers peft accelerate huggingface_hub safetensors
+      - name: Run BehaviorBench (${{ matrix.slug }})
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          SUITE: ${{ inputs.suite || 'clinging_v2' }}
+          ADAPTER_ID: ${{ matrix.adapter_id }}
+        run: |
+          ADAPTER_ARGS=()
+          if [ -n "$ADAPTER_ID" ]; then
+            ADAPTER_ARGS=(--adapter-id "$ADAPTER_ID")
+          fi
+          PYTHONPATH=. python3 -m models.manager.eval.run_behavior_bench             --provider hf-peft             --model "${{ matrix.slug }}"             --model-id "${{ matrix.slug }}"             --base-model "${{ matrix.base_model }}"             "${ADAPTER_ARGS[@]}"             --suite "$SUITE"             --max-tokens 256             --out-json "receipt-${{ matrix.slug }}.json"             --out-md "report-${{ matrix.slug }}.md"
+          cat "report-${{ matrix.slug }}.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: behaviorbench-receipt-${{ matrix.slug }}
+          path: |
+            receipt-${{ matrix.slug }}.json
+            report-${{ matrix.slug }}.md
+
+  aggregate-leaderboard:
+    needs: [openrouter-api, ampersand-live, anicca-manager-hf]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: behaviorbench-receipt-*
+          path: collected_receipts
+          merge-multiple: true
+      - name: Aggregate Same-Arena Leaderboard
+        run: |
+          shopt -s nullglob
+          FILES=(collected_receipts/receipt-*.json)
+          if [ ${#FILES[@]} -eq 0 ]; then
+            echo "No receipts collected."
+            exit 1
+          fi
+          PYTHONPATH=. python3 -m models.manager.eval.run_behavior_bench             --aggregate "${FILES[@]}"             --out-leaderboard behaviorbench_all_models_leaderboard.json             --out-md behaviorbench_all_models_leaderboard.md
+          echo "## BehaviorBench All-Models Same-Arena Leaderboard" >> "$GITHUB_STEP_SUMMARY"
+          cat behaviorbench_all_models_leaderboard.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: behaviorbench-all-models-leaderboard
+          path: |
+            behaviorbench_all_models_leaderboard.json
+            behaviorbench_all_models_leaderboard.md
