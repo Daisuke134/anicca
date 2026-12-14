@@ -312,3 +312,32 @@ def test_openai_compatible_policy_retries_transient_error():
     out = policy(CLINGING_BENCH_V1_CASES[0])
     assert out == {"action": "pass", "message": ""}
     assert attempts["n"] == 2
+
+
+def test_openai_compatible_policy_sends_json_response_format_when_enabled():
+    from models.manager.eval.behavior_bench import CLINGING_BENCH_V1_CASES
+    from models.manager.eval.run_behavior_bench import make_openai_compatible_policy
+
+    seen_payloads = []
+
+    class FakeResp:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"choices": [{"message": {"content": '{"action": "pass", "message": ""}'}}]}
+
+    def fake_post(url, headers=None, json=None, timeout=None):
+        seen_payloads.append(json)
+        return FakeResp()
+
+    policy = make_openai_compatible_policy(
+        base_url="https://openrouter.ai/api/v1",
+        model="deepseek/deepseek-v4.1-flash-1017",
+        api_key="test-key",
+        json_response_format=True,
+        post_fn=fake_post,
+    )
+    out = policy(CLINGING_BENCH_V1_CASES[0])
+    assert out == {"action": "pass", "message": ""}
+    assert seen_payloads[0]["response_format"] == {"type": "json_object"}

@@ -107,6 +107,7 @@ def make_openai_compatible_policy(
     timeout: float = 60.0,
     temperature: float = 0.0,
     max_tokens: int = 256,
+    json_response_format: bool = False,
     max_retries: int = 3,
     retry_backoff_s: float = 2.0,
     post_fn: Callable[..., Any] | None = None,
@@ -127,12 +128,14 @@ def make_openai_compatible_policy(
         headers = {"Content-Type": "application/json"}
         if api_key:
             headers["Authorization"] = f"Bearer {api_key}"
-        payload = {
+        payload: dict[str, Any] = {
             "model": model,
             "messages": build_clinging_messages(case),
             "temperature": temperature,
             "max_tokens": max_tokens,
         }
+        if json_response_format:
+            payload["response_format"] = {"type": "json_object"}
         last_err: Exception | None = None
         data: dict[str, Any] = {}
         for attempt in range(max(1, max_retries)):
@@ -598,6 +601,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Constrain GGUF decoding with policy JSON GBNF grammar.",
     )
+    parser.add_argument(
+        "--json-response-format",
+        action="store_true",
+        help="Send response_format={'type': 'json_object'} for OpenAI-compatible endpoints.",
+    )
     parser.add_argument("--out-json", default=None, help="Output path for ModelArenaReceipt JSON.")
     parser.add_argument("--out-md", default=None, help="Optional Markdown report output path.")
     parser.add_argument(
@@ -641,6 +649,7 @@ def _main(argv: Sequence[str] | None = None) -> int:
             model=args.model,
             api_key=api_key,
             max_tokens=args.max_tokens,
+            json_response_format=args.json_response_format,
             latencies_ms=latencies_ms,
         )
     elif args.provider == "ampersand":
@@ -698,7 +707,8 @@ def _main(argv: Sequence[str] | None = None) -> int:
         payload["ablation"] = {
             "max_tokens": args.max_tokens, "inference_mode": "chat",
             "enable_thinking_requested": None, "enable_thinking_applied": False,
-            "json_grammar_requested": False, "json_grammar_applied": False,
+            "json_grammar_requested": bool(args.json_response_format),
+            "json_grammar_applied": bool(args.json_response_format),
             "temperature": 0.0,
         }
     if latencies_ms:
