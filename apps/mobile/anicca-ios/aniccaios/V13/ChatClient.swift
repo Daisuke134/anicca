@@ -274,3 +274,49 @@ enum ChatDeadline {
         return Task.isCancelled ? nil : (value ?? nil)
     }
 }
+
+/// A one-shot request. Never infer it from the person's mood or ordinary chat.
+enum ComedyFormat: String, CaseIterable {
+    case oneLiner = "one_liner"
+    case ogiri
+
+    func turn(lang: String) -> ChatTurn {
+        let ja = lang == "ja"
+        let text: String
+        switch self {
+        case .oneLiner:
+            text = ja ? "日用品を主役に、やさしい一発ネタをひとつ！" :
+                        "Give me one gentle one-liner about an everyday object!"
+        case .ogiri:
+            text = ja ? "大喜利！「この目覚まし時計、妙にやさしい。なぜ？」一言でどうぞ。" :
+                        "One-line comedy challenge! Why is this alarm clock unusually kind?"
+        }
+        return ChatTurn(text: text, context: ["lang": lang, "comedy_format": rawValue], replyTo: nil)
+    }
+}
+
+struct ChatTurn: Identifiable, Equatable {
+    let id = UUID()
+    let text: String
+    let context: [String: String]
+    let replyTo: String?
+    var comedy: ComedyFormat? { context["comedy_format"].flatMap(ComedyFormat.init(rawValue:)) }
+}
+
+/// In-memory only. Retrying preserves the original context and does not consume a new turn.
+struct ChatOutbox {
+    private var waiting: Set<UUID> = []
+    private(set) var failed: [UUID: ChatTurn] = [:]
+    var pending: Int { waiting.count }
+
+    mutating func begin(_ turn: ChatTurn) -> Bool {
+        guard waiting.insert(turn.id).inserted else { return false }
+        failed.removeValue(forKey: turn.id)
+        return true
+    }
+
+    mutating func finish(_ turn: ChatTurn, failed didFail: Bool) {
+        guard waiting.remove(turn.id) != nil else { return }
+        if didFail { failed[turn.id] = turn }
+    }
+}

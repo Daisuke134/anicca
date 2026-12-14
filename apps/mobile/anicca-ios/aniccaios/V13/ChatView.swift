@@ -7,9 +7,11 @@ struct ChatView: View {
     @State private var draft = ""
     @State private var messages: [ChatMessage] = ChatView.loadMessages()
     // 非ターンバイターン(Muse式): 返答を待たずに次を送れる。pending=応答待ちの数。
-    @State private var pending = 0
-    @State private var failed = false
-    @State private var lastFailedText: String? = nil
+    @State private var outbox = ChatOutbox()
+    private var pending: Int { outbox.pending }
+    @State private var showComedy = false
+    @State private var comedyCheckIn: UUID?
+    @State private var checkInReply: String?
     @State private var doneGoals: Set<Int> = []
     // ゴール達成の報酬モーメント (既存 Rive living_home.riv の WordChanged トリガーを鳴らす合図)。
     // チェック時だけ更新し、チェック解除では鳴らさない。
@@ -21,6 +23,7 @@ struct ChatView: View {
         var id = UUID()
         let fromUser: Bool
         let text: String
+        var isComedy: Bool? = nil  // optional for existing histories
     }
 
     private static let storeKey = "v13.chat.messages"
@@ -53,7 +56,7 @@ struct ChatView: View {
     }
 
     private func recentChat() -> String {
-        let t = messages.dropLast().suffix(6).map { ($0.fromUser ? "U: " : "A: ") + $0.text }.joined(separator: " | ")
+        let t = messages.filter { $0.isComedy != true }.suffix(6).map { ($0.fromUser ? "U: " : "A: ") + $0.text }.joined(separator: " | ")
         return String(t.suffix(700))
     }
 
@@ -92,33 +95,15 @@ struct ChatView: View {
                         }
 
                         ForEach(messages) { m in
-                            if m.fromUser { userBubble(m.text) } else { bubble(m.text) }
+                            if m.fromUser {
+                                userBubble(m.text)
+                                if let turn = outbox.failed[m.id] { retryCard(turn) }
+                            } else {
+                                bubble(m.text).accessibilityIdentifier("v13-chat-reply")
+                                if comedyCheckIn == m.id { comedyFeedback }
+                            }
                         }
                         if pending > 0 { typing }
-                        if failed {
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text(L10n.t("いま、アニッチャにつながらないみたい。少ししてからもう一度送ってね", "Can't reach Anicca right now. Please try again in a moment."))
-                                    .font(.footnote).foregroundStyle(Theme.grey)
-                                if let retryText = lastFailedText {
-                                    Button {
-                                        lastFailedText = nil
-                                        failed = false
-                                        sendText(retryText, appendUserBubble: false)
-                                    } label: {
-                                        Text(L10n.t("もう一度送る", "Retry"))
-                                            .font(.footnote.bold())
-                                            .foregroundStyle(.white)
-                                            .padding(.horizontal, 14).padding(.vertical, 7)
-                                            .background(Theme.greenBright)
-                                            .clipShape(Capsule())
-                                    }
-                                    .buttonStyle(PillButtonStyle())
-                                    .accessibilityIdentifier("v13-chat-retry")
-                                }
-                            }
-                            .padding(.horizontal, 4)
-                            .accessibilityIdentifier("v13-chat-offline")
-                        }
                         Color.clear.frame(height: 1).id("bottom")
                     }
                     .padding(.horizontal, 16)
@@ -135,7 +120,6 @@ struct ChatView: View {
                 }
                 .onChange(of: messages) { _ in persist(); withAnimation { proxy.scrollTo("bottom") } }
                 .onChange(of: pending) { _ in withAnimation { proxy.scrollTo("bottom") } }
-                .onChange(of: failed) { isFailed in if isFailed { withAnimation { proxy.scrollTo("bottom") } } }
             }
             inputBar
         }
@@ -281,6 +265,7 @@ struct ChatView: View {
             .accessibilityIdentifier("v13-muse-header")
 
             Spacer()
+            comedyButton
 
             HStack(spacing: 4) {
                 Image(systemName: doneGoals.count == goals.count && !goals.isEmpty ? "checkmark.circle.fill" : "circle")
@@ -396,47 +381,126 @@ struct ChatView: View {
         if quotaReached() { showGate = true; return }
         quotaCount()
         draft = ""
-        sendText(text, appendUserBubble: true)
-    }
-
-    private func sendText(_ text: String, appendUserBubble: Bool) {
-        failed = false
-        lastFailedText = nil
-        if appendUserBubble {
-            messages.append(ChatMessage(fromUser: true, text: text))
-        }
-        // 刺激(直前のアニッチャの発話)への返答は /manager/chat の reply_to_delivery_id に一本化(#1385)。本文は送らない。
-        let replyTo = stimulusId; stimulusId = nil
+        let replyTo = stimulusId
+        stimulusId = nil
         if let replyTo { DecisionRecorder.shared.record("responded", caseId: replyTo) }
-        guard let base = ManagerConfig.baseURL else { failed = true; lastFailedText = text; return }
-        pending += 1
         var ctx: [String: String] = ["lang": L10n.lang, "time_zone": TimeZone.current.identifier]
         if let band = OnboardingSemantics.sleepBand(state.answers["sleep"]?.first) { ctx["sleep_band"] = band }
         if !state.goal.isEmpty { ctx["goal_text"] = state.goal }
         let rc = recentChat(); if !rc.isEmpty { ctx["recent_chat"] = rc }
         for (k, v) in state.answers where k.hasPrefix("b5_") || k == "risk" || k == "loss" { if let a = v.first { ctx[k] = a } }
-        Task {
-            let outcome = await ChatClient(baseURL: base).reply(to: text, context: ctx, replyToDeliveryId: replyTo)
-            await MainActor.run {
-                pending = max(0, pending - 1)
-                switch outcome {
-                case .success(let reply, let latencyMs):
-                    V13Analytics.chatReplyLatency(latencyMs: latencyMs)
-                    lastFailedText = nil
-                    // 判断と「表示した」を表示より先に記録する (Spec 1 v2: 判断は結果より前)。本文は送らない。
-                    let sid = "chat-\(UUID().uuidString)"; stimulusId = sid
+        submit(ChatTurn(text: text, context: ctx, replyTo: replyTo))
+    }
+
+    private func requestComedy(_ style: ComedyFormat) {
+        guard pending == 0 else { return }
+        if quotaReached() { showGate = true; return }
+        quotaCount()
+        submit(style.turn(lang: L10n.lang))
+    }
+
+    private func submit(_ turn: ChatTurn) {
+        comedyCheckIn = nil
+        checkInReply = nil
+        messages.append(ChatMessage(id: turn.id, fromUser: true, text: turn.text, isComedy: turn.comedy != nil))
+        deliver(turn)
+    }
+
+    private func deliver(_ turn: ChatTurn) {
+        guard outbox.begin(turn) else { return }
+        guard let base = ManagerConfig.baseURL else {
+            outbox.finish(turn, failed: true)
+            return
+        }
+        Task { @MainActor in
+            let outcome = await ChatClient(baseURL: base).reply(
+                to: turn.text, context: turn.context, replyToDeliveryId: turn.replyTo)
+            switch outcome {
+            case .success(let reply, let latencyMs):
+                outbox.finish(turn, failed: false)
+                V13Analytics.chatReplyLatency(latencyMs: latencyMs)
+                let message = ChatMessage(fromUser: false, text: reply, isComedy: turn.comedy != nil)
+                if turn.comedy != nil {
+                    comedyCheckIn = message.id
+                    checkInReply = nil
+                    stimulusId = nil
+                } else {
+                    let sid = "chat-\(UUID().uuidString)"
+                    stimulusId = sid
                     V13Analytics.chatReplyDelivered(deliveryId: sid)
                     DecisionRecorder.shared.chatReplyShown(caseId: sid,
-                                                           priorTurns: messages.filter(\.fromUser).count,
+                                                           priorTurns: messages.filter { $0.fromUser && $0.isComedy != true }.count,
                                                            answers: state.answers)
-                    messages.append(ChatMessage(fromUser: false, text: reply))
-                case .failure(let reason, let latencyMs):
-                    // 期限切れ・失敗は黙って待たせず、即「もう一度送る」を出す。理由と実測時間を計測に残す。
-                    V13Analytics.chatReplyFailed(reason: reason, latencyMs: latencyMs)
-                    failed = true
-                    lastFailedText = text
+                }
+                messages.append(message)
+            case .failure(let reason, let latencyMs):
+                outbox.finish(turn, failed: true)
+                V13Analytics.chatReplyFailed(reason: reason, latencyMs: latencyMs)
+            }
+        }
+    }
+
+    private func retryCard(_ turn: ChatTurn) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(L10n.t("いまは返事を受け取れませんでした。", "Couldn't get a reply just now."))
+                .font(.footnote).foregroundStyle(Theme.grey)
+            Button { deliver(turn) } label: {
+                Label(L10n.t("もう一度送る", "Retry"), systemImage: "arrow.clockwise")
+                    .font(.footnote.bold()).foregroundStyle(Theme.blue)
+                    .frame(minHeight: 44)
+            }
+            .disabled(turn.comedy != nil && pending > 0)
+            .accessibilityIdentifier("v13-chat-retry")
+        }
+        .padding(.horizontal, 4)
+        .accessibilityIdentifier("v13-chat-offline")
+    }
+
+    private var comedyButton: some View {
+        Button { showComedy = true } label: {
+            Image(systemName: "theatermasks.fill")
+                .foregroundStyle(Theme.ink).frame(width: 44, height: 44)
+                .background(Theme.card, in: Circle())
+        }
+        .disabled(pending > 0)
+        .accessibilityIdentifier("v13-comedy")
+        .accessibilityLabel(L10n.t("AI芸人とひと笑い", "AI comedian"))
+        .confirmationDialog(L10n.t("アニッチャとひと笑い", "A laugh with Anicca"),
+                            isPresented: $showComedy, titleVisibility: .visible) {
+            Button(L10n.t("日用品の一発ネタ", "Everyday one-liner")) { requestComedy(.oneLiner) }
+            Button(L10n.t("大喜利「やさしい目覚まし」", "Comedy challenge: A kind alarm clock")) { requestComedy(.ogiri) }
+            Button(L10n.t("やめる", "Cancel"), role: .cancel) {}
+        } message: {
+            Text(L10n.t("選ぶと1通送信します。", "Your choice sends one message."))
+        }
+    }
+
+    @ViewBuilder private var comedyFeedback: some View {
+        if let checkInReply {
+            Text(checkInReply).font(.footnote).foregroundStyle(Theme.ink)
+        } else {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(L10n.t("いまの気分は？（任意・送信しません）", "How do you feel? Optional, stays here."))
+                    .font(.footnote).foregroundStyle(Theme.grey)
+                ViewThatFits(in: .horizontal) {
+                    HStack { checkInOptions }
+                    VStack(alignment: .leading) { checkInOptions }
                 }
             }
+            .padding(.leading, 42)
+            .accessibilityIdentifier("v13-comedy-check-in")
+        }
+    }
+
+    @ViewBuilder private var checkInOptions: some View {
+        Button(L10n.t("少し楽", "Lighter")) {
+            checkInReply = L10n.t("ここでひと息つこう。", "Let's take a breather.")
+        }
+        Button(L10n.t("同じ", "Same")) {
+            checkInReply = L10n.t("無理に笑わなくて大丈夫。", "No need to force a laugh.")
+        }
+        Button(L10n.t("つらくなった", "Worse")) {
+            checkInReply = L10n.t("ここで笑いはおしまい。話したいことがあれば聞くよ。", "Let's stop the jokes. I'm here to listen.")
         }
     }
 
