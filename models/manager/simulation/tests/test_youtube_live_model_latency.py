@@ -29,7 +29,11 @@ def test_latency_is_measured_around_the_model_call_not_passed_in() -> None:
         return '{"action": "send", "message": "まず一呼吸。次の一手いこう！"}'
 
     r = _runner()
-    receipt = r.decide_with_model(window_id="w1", now_sec=105.0, generate=generate, clock=FakeClock(700.0))
+    receipt = r.decide_with_model(
+        window_id="w1", now_sec=105.0, generate=generate,
+        clock=iter((0.0, 0.01, 0.71, 0.72)).__next__,
+    )
+    assert receipt.decision_ms == 720.0
     assert receipt.latency_ms == 700.0
     assert receipt.latency_source == "measured_model_call"
     assert receipt.latency_ok is True
@@ -209,3 +213,86 @@ def test_live_probe_cli_requires_correct_on_time_decisions(tmp_path, monkeypatch
     assert report["passed"] and report["correct_within_budget"] == 12
     assert [r["expected_decision"] for r in report["windows"]] == ["send", "pass", "pass", "send"] * 3
     assert all(r["correct"] and r["within_budget"] for r in report["windows"])
+
+
+def test_deadline_covers_prompt_and_chunking_before_storing_a_send():
+    runner = _runner()
+    for timings in ((0.0, 1.5, 1.75, 2.0), (0.0, 0.5, 0.75, 2.1)):
+        receipt = runner.decide_with_model(
+            window_id="late", now_sec=105, clock=iter(timings).__next__,
+            generate=lambda _: '{"action":"send","message":"Hi!"}',
+        )
+        assert receipt.decision == "pass" and not receipt.tts_chunks
+        assert not receipt.latency_ok
+        assert receipt.latency_ms == 250
+        assert receipt.decision_ms == timings[-1] * 1000
+        assert runner.decisions[-1] is receipt
+    assert len(runner.decisions) == 2
+
+
+def test_paired_ab_reports_late_attempts_separately_from_late_sends():
+    arena = YouTubeLiveArena()
+    window = LiveChatWindow("w", 30.0, 0.8, 0.5, "Hi!", 2000.0, True)
+    summary = arena.run_paired_ab([window])
+    assert summary["late_sends_blocked"] == 1
+    assert summary["latency_violations"] == 0
+    assert arena.run_paired_ab([window], policy=lambda _: False)["late_sends_blocked"] == 0
+
+
+def test_probe_records_actual_paired_world_steps():
+    from models.manager.simulation.youtube_live_benchmark import measure_windows
+
+    report = measure_windows(lambda _: '{"action":"send","message":"Hi!"}')
+    assert report["paired_windows"] == len(report["windows"]) == 12
+    assert report["world_surface"] == "youtube_live"
+
+
+def test_compact_cpu_policy_requires_an_explicit_model_choice():
+    import json
+    from models.manager.simulation.youtube_live_benchmark import decode_compact
+
+    assert json.loads(decode_compact("NO")) == {"action": "pass", "message": ""}
+    assert json.loads(decode_compact("YES")) == {
+        "action": "send", "message": "Let's take it one step at a time.",
+    }
+    for raw in ("NO No", "YES ok", "SEND ", "", "no"):
+        assert decode_compact(raw) == ""
+
+
+def test_compact_policy_sees_synthetic_texts_only_and_no_expected_actions():
+    import json
+    from models.manager.simulation.youtube_live_benchmark import measure_windows
+
+    observed = []
+
+    def local(prompt):
+        observed.append(json.loads(prompt))
+        return '{"action":"pass","message":""}'
+
+    report = measure_windows(local, compact=True)
+    assert observed[:4] == [["help?"], ["草", "笑", "www"], [], ["help?", "迷", "hi", "hi", "hi"]]
+    assert report["correct_within_budget"] == 6
+    assert report["policy"] == "local_fixture_choice_fixed_line"
+    assert not report["passed"]
+
+
+def test_probe_rejects_correct_decisions_without_paired_world_steps(monkeypatch):
+    from models.manager.simulation.anicca_world import AniccaWorld
+    from models.manager.simulation.youtube_live_benchmark import measure_windows
+
+    original = AniccaWorld.step
+
+    def missing_control(self, action):
+        outcome = original(self, action)
+        if action.kind == "none":
+            self.trajectory_log.pop()
+        return outcome
+
+    monkeypatch.setattr(AniccaWorld, "step", missing_control)
+    speech = '{"action":"send","message":"Hi!"}'
+    silence = '{"action":"pass","message":""}'
+    answers = iter([speech, silence, silence, speech] * 3)
+    report = measure_windows(lambda _: next(answers))
+    assert report["correct_within_budget"] == 12
+    assert report["paired_windows"] == 0
+    assert not report["passed"]

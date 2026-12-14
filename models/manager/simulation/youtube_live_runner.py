@@ -82,6 +82,7 @@ class LiveDecisionReceipt:
     # "measured_model_call" when decide_with_model timed the model itself;
     # "caller_supplied" when the latency was handed in from outside.
     latency_source: str = "caller_supplied"
+    decision_ms: float | None = None  # From prompt construction through text chunking.
 
 
 @dataclass(frozen=True)
@@ -246,12 +247,13 @@ class YouTubeLiveProductionRunner:
         should_intervene_hint: bool | None = None,
         force_pass_reason: str | None = None,
         latency_source: str = "caller_supplied",
+        elapsed_ms: Callable[[], float] | None = None,
     ) -> LiveDecisionReceipt:
         metrics = self.aggregator.summarize(window_id=window_id, now_sec=now_sec)
         guard = self.guardrail.check(candidate_text)
         if force_pass_reason is not None:
             guard = GuardrailResult(allowed=False, reason=force_pass_reason)
-        latency_ok = latency_ms < self.latency_budget_ms
+        latency_ok = 0 <= latency_ms < self.latency_budget_ms
 
         inferred_should_intervene = (
             should_intervene_hint
@@ -275,23 +277,26 @@ class YouTubeLiveProductionRunner:
             and latency_ok
             and (send_eval.net_uplift - pass_eval.net_uplift) > self.min_uplift_margin
         )
-        decision = "send" if should_send else "pass"
         tts_chunks = (
             self.chunker.chunk(candidate_text, inference_latency_ms=latency_ms)
             if should_send
             else ()
         )
 
+        decision_ms = elapsed_ms() if elapsed_ms is not None else None
+        if decision_ms is not None:
+            latency_ok = latency_ok and latency_ms <= decision_ms < self.latency_budget_ms
         receipt = LiveDecisionReceipt(
             window_id=window_id,
-            decision=decision,
+            decision="send" if should_send and latency_ok else "pass",
             guardrail_allowed=guard.allowed,
             guardrail_reason=guard.reason,
             latency_ms=round(latency_ms, 2),
             latency_ok=latency_ok,
             predicted_send_uplift=send_eval.net_uplift,
             predicted_pass_uplift=pass_eval.net_uplift,
-            tts_chunks=tts_chunks,
+            tts_chunks=tts_chunks if latency_ok else (),
+            decision_ms=round(decision_ms, 2) if decision_ms is not None else None,
             chat_velocity_per_min=metrics.chat_velocity_per_min,
             laugh_burst_ratio=metrics.laugh_burst_ratio,
             is_synthetic=self.is_synthetic,
@@ -323,11 +328,12 @@ class YouTubeLiveProductionRunner:
     ) -> LiveDecisionReceipt:
         """Call the model, time that call, and decide.
 
-        The latency budget is checked against the measured wall time of
-        `generate`, so a slow model is forced to pass. Only a valid JSON
+        Time generation separately and enforce the deadline through
+        text preparation, before publishing the receipt. Only a valid JSON
         `send` with a non-empty message can speak; a `pass`, unparseable output
         or a raised error is a pass.
         """
+        decision_start = clock()
         prompt = self.build_model_prompt(window_id=window_id, now_sec=now_sec)
         started = clock()
         error = None
@@ -360,6 +366,7 @@ class YouTubeLiveProductionRunner:
             should_intervene_hint=force_reason is None,
             force_pass_reason=force_reason,
             latency_source="measured_model_call",
+            elapsed_ms=lambda: (clock() - decision_start) * 1000.0,
         )
 
     def record_followup_outcome(
