@@ -86,16 +86,24 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     }
 
     private func permissionDenied(_ lang: String) {
-        errorMessage = lang == "ja"
-            ? "マイクと音声認識の許可が必要です。文字でも入力できます。"
-            : "Allow microphone and speech recognition access, or type your message."
+        errorMessage = L10n.t6(
+            ja: "マイクと音声認識の許可が必要です。文字でも入力できます。",
+            en: "Allow microphone and speech recognition access, or type your message.",
+            es: "Permite el acceso al micrófono y al reconocimiento de voz o escribe tu mensaje.",
+            fr: "Autorise l’accès au micro et à la reconnaissance vocale ou saisis ton message.",
+            de: "Erlaube den Zugriff auf Mikrofon und Spracherkennung oder tippe deine Nachricht.",
+            ptBR: "Permita o acesso ao microfone e ao reconhecimento de fala ou digite sua mensagem.")
         endCapture(nil)
     }
 
     private func startCapture(id: UUID, lang: String) {
-        let unavailable = lang == "ja"
-            ? "端末内の音声認識が使えません。文字で入力してください。"
-            : "On-device dictation is unavailable. Please type your message."
+        let unavailable = L10n.t6(
+            ja: "端末内の音声認識が使えません。文字で入力してください。",
+            en: "On-device dictation is unavailable. Please type your message.",
+            es: "El dictado no está disponible en este dispositivo. Escribe tu mensaje.",
+            fr: "La dictée sur cet appareil est indisponible. Saisis ton message.",
+            de: "Die Spracherkennung auf diesem Gerät ist nicht verfügbar. Tippe deine Nachricht.",
+            ptBR: "O ditado neste aparelho está indisponível. Digite sua mensagem.")
         let locale = Locale(identifier: lang == "ja" ? "ja-JP" : "en-US")
         guard let recognizer = SFSpeechRecognizer(locale: locale),
               recognizer.supportsOnDeviceRecognition, recognizer.isAvailable else {
@@ -228,7 +236,10 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
                 self?.endPlayback(line, success: false)
             }
         } catch {
-            errorMessage = lang == "ja" ? "読み上げを開始できません。" : "Could not start playback."
+            errorMessage = L10n.t6(
+                ja: "読み上げを開始できません。", en: "Could not start playback.",
+                es: "No se pudo iniciar la reproducción.", fr: "La lecture n’a pas pu démarrer.",
+                de: "Die Wiedergabe konnte nicht gestartet werden.", ptBR: "Não foi possível iniciar a reprodução.")
             onEnd?(false)
         }
     }
