@@ -111,7 +111,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     title: `${post.title} | Anicca Articles`,
     description,
     alternates: { canonical: `https://aniccaai.com/blog/${post.slug}` },
-    robots: { index: true, follow: true },
+    // Keep experiment links usable while search indexes the original article.
+    robots: { index: !/^elevenlabs-.*-experiment-[0-9a-f]{12}$/.test(post.slug), follow: true },
     ...buildLineStickerShareMetadata({
       slug: post.slug,
       title: post.title,
