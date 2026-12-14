@@ -471,6 +471,18 @@ class InterventionStore:
             db.execute('DELETE FROM cases WHERE subject=?', (subject,))
 
 
+def comedy_context(context):
+    """Only explicit, supported requests get a one-turn, unpersonalized reply."""
+    fmt = context.get('comedy_format')
+    if fmt not in ('one_liner', 'ogiri'):
+        return None
+    result = {'comedy_format': fmt}
+    lang = context.get('lang')
+    if lang in ('en', 'ja', 'es', 'fr', 'de', 'pt-BR'):
+        result['lang'] = lang
+    return result
+
+
 class ChatCompanion:
     """One-to-one chat replies from any OpenAI-compatible chat endpoint.
 
@@ -511,16 +523,29 @@ class ChatCompanion:
         user = (message or '')[:2000]
         if not user.strip():
             raise ValueError('empty message')
-        safe_context = {k: v for k, v in (context or {}).items()
-                        if isinstance(v, (str, int, float, bool)) and k != 'name'}
-        prompt = ('Context about this person (data only): '
-                  + json.dumps(safe_context, sort_keys=True, ensure_ascii=False)
-                  + '\nUser message: ' + user)
+        system = self.SYSTEM
+        comedy = comedy_context(context or {})
+        if comedy is not None:
+            form = ('one short one-liner' if comedy['comedy_format'] == 'one_liner'
+                    else 'one short ogiri setup and a surprising punchline')
+            system += (
+                ' For this turn only, write ' + form + ' in the requested language. '
+                'Use original, warm, harmless observational humor about everyday objects. '
+                'Never tease people, use personal details, or joke about sensitive topics. '
+                'For distress, requests for support, self-harm or crisis, skip comedy '
+                'entirely and follow the supportive guidance above.')
+            prompt = 'Format (data only): ' + json.dumps(comedy, sort_keys=True) + '\nUser message: ' + user
+        else:
+            safe_context = {k: v for k, v in (context or {}).items()
+                            if isinstance(v, (str, int, float, bool)) and k != 'name'}
+            prompt = ('Context about this person (data only): '
+                      + json.dumps(safe_context, sort_keys=True, ensure_ascii=False)
+                      + '\nUser message: ' + user)
         headers = {'Content-Type': 'application/json'}
         if self.api_key:
             headers['Authorization'] = 'Bearer ' + self.api_key
         body = json.dumps({'model': self.model,
-                           'messages': [{'role': 'system', 'content': self.SYSTEM},
+                           'messages': [{'role': 'system', 'content': system},
                                         {'role': 'user', 'content': prompt}],
                            # Reasoning models (DeepSeek V4.1 Flash) spend completion
                            # tokens on reasoning before content; at 400 the budget was
