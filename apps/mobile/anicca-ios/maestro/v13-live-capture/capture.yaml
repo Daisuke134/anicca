@@ -1,5 +1,7 @@
 # ライブアプリ v13 キャプチャ用フロー(Daisuke依頼 12/5)。購入はしない。ペイウォールは既存アプリの RevenueCat 実画面。
 appId: ai.anicca.app.ios
+env:
+  ANICCA_LANG: ja
 ---
 - launchApp:
     clearState: true
@@ -95,112 +97,11 @@ appId: ai.anicca.app.ios
 - tapOn: { id: "v13-consent-agree" }
 - extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 15000 }
 - takeScreenshot: 15-chat-landing
-# 初回ホームでは面談バナーがスクロール領域の下端にある。固定のマスコット領域を避けて手前へ出す。
-- swipe:
-    start: "50%,70%"
-    end: "50%,55%"
-    duration: 700
-- waitForAnimationToEnd
-- takeScreenshot: 49-iv-banner
-- tapOn: { id: "v13-iv-open", point: "86%,50%" }
-- extendedWaitUntil: { visible: { id: "v13-iv-progress" }, timeout: 10000 }
-- takeScreenshot: 50-iv-q1
-- tapOn: { id: "v13-iv-A1-opt4" }
-- takeScreenshot: 50b-iv-q1-selected
-- tapOn: { id: "v13-iv-next" }
-- takeScreenshot: 51-iv-q2
-- tapOn: { id: "v13-iv-A2-opt1" }
-- tapOn: { id: "v13-iv-next" }
-- tapOn: { id: "v13-iv-A3-opt4" }
-- tapOn: { id: "v13-iv-next" }
-- tapOn: { id: "v13-iv-A4-opt2" }
-- tapOn: { id: "v13-iv-next" }
-- tapOn: { id: "v13-iv-A5-opt3" }
-- tapOn: { id: "v13-iv-next" }
-- extendedWaitUntil: { visible: { id: "v13-iv-close" }, timeout: 15000 }
-- takeScreenshot: 52-iv-done
-- tapOn: { id: "v13-iv-close" }
-- waitForAnimationToEnd
-- takeScreenshot: 53-after-iv
-- tapOn: { id: "v13-chat-input" }
-- waitForAnimationToEnd
+
+# Verification branch only. Keep every assertion in the nested flow.
 - runFlow:
-    when:
-      notVisible: { id: "v13-tab-0" }
-    commands:
-      - tapOn: { id: "v13-chat-hide-keyboard", optional: true }
-      - runFlow:
-          when:
-            notVisible: { id: "v13-tab-0" }
-          commands:
-            - tapOn: { id: "v13-chat-first-message" }
-- extendedWaitUntil: { visible: { id: "v13-tab-0" }, timeout: 8000 }
-- assertNotVisible: { id: "v13-chat-reply" }
-- assertNotVisible: { id: "v13-chat-typing" }
-- assertNotVisible: { id: "v13-chat-offline" }
-- assertNotVisible: { id: "v13-chat-retry" }
-- tapOn: { id: "v13-chat-input" }
-- inputText: "こんにちは"
-- pressKey: Enter
-- takeScreenshot: 16-chat-typing-or-reply
-# Keep inline: CI renders standalone captures and removes assertVisible lines.
-- extendedWaitUntil:
-    visible: { id: "v13-chat-reply", text: '(?s).*\S.*' }
-    timeout: 25000
-- assertNotVisible: { id: "v13-chat-typing" }
-- assertNotVisible: { id: "v13-chat-offline" }
-- assertNotVisible: { id: "v13-chat-retry" }
-- assertNotVisible: { id: "v13-chat-reply", index: 1 }
-- extendedWaitUntil:
-    visible: { id: "v13-chat-reply", text: '(?s).*\S.*' }
-    timeout: 1500
-- takeScreenshot: 16b-chat-reply
-- assertNotVisible: { id: "v13-chat-send" }
-- extendedWaitUntil: { visible: { id: "v13-chat-dictate" }, timeout: 3000 }
-- tapOn: { id: "v13-chat-input", optional: true }
-- takeScreenshot: 17-chat-or-state
-- tapOn: { id: "v13-menu-button" }
-- extendedWaitUntil: { visible: { id: "v13-menu" }, timeout: 10000 }
-- takeScreenshot: 40-menu-open
-- tapOn: { id: "v13-menu-goal" }
-- eraseText: 40
-- inputText: "Sleep before midnight"
-- tapOn: { id: "v13-menu-goal-save" }
-- takeScreenshot: 41-menu-goal-saved
-- tapOn: { text: "Done", optional: true }
-- tapOn: { text: "閉じる", optional: true }
-- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 10000 }
-- takeScreenshot: 42-home-goal-updated
-# タブ遷移: スワイプではキーボードが閉じない(run 48063903210の53a/53cで確認)ため、アプリを再起動してキーボード非表示の状態からタブをタップ
-- stopApp
-- launchApp:
-    arguments:
-      ANICCA_LANG: ja
-- waitForAnimationToEnd
-- takeScreenshot: 53b-relaunched
-- tapOn: { id: "v13-tab-1" }
-- takeScreenshot: 53c-after-tab-tap
-# InterviewHomeView はコンテナの accessibilityIdentifier("v13-ivtab") が子要素のIDを上書きするため、id ではなく表示テキストで待つ/タップする (run 48070934829 の hierarchy で確認)
-- extendedWaitUntil: { visible: { text: "面談をはじめる|Start interview" }, timeout: 10000 }
-- takeScreenshot: 54-ivtab-landing
-- tapOn: { text: "面談をはじめる|Start interview" }
-- extendedWaitUntil: { visible: { id: "v13-iv-progress" }, timeout: 10000 }
-- takeScreenshot: 55-ivtab-q
-- tapOn: { id: "v13-iv-B1-opt1" }
-- tapOn: { id: "v13-iv-next" }
-- extendedWaitUntil: { visible: { id: "v13-iv-close" }, timeout: 15000 }
-- tapOn: { id: "v13-iv-close" }
-- waitForAnimationToEnd
-- extendedWaitUntil: { visible: { text: "面談をはじめる|Start interview" }, timeout: 10000 }
-- tapOn: { id: "v13-tab-2" }
-- extendedWaitUntil: { visible: { id: "v13-future-title" }, timeout: 10000 }
-- assertVisible: { id: "v13-future-routine" }
-- assertNotVisible: { id: "v13-future-arm-mindful_silence" }
-- takeScreenshot: 57-future-routine
-- scrollUntilVisible:
-    element: { id: "v13-future-preview" }
-    direction: DOWN
-- takeScreenshot: 58-future-preview-entry
-- tapOn: { id: "v13-tab-4" }
-- extendedWaitUntil: { visible: { id: "v13-growth-share" }, timeout: 10000 }
-- takeScreenshot: 56-growth
+    file: ../manual/quick-sequence.yaml
+    env:
+      CONFIRM_THREE_TURNS: "yes"
+      LATER: "${ANICCA_LANG == 'ja' ? 'あとでやる' : 'Later'}"
+      LOW: "${ANICCA_LANG == 'ja' ? 'ちょっとつらい' : 'Feeling low'}"
