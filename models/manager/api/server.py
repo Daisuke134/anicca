@@ -373,7 +373,10 @@ def usage(authorization: str | None = Header(default=None)):
     log = os.environ.get("MANAGER_USAGE_LOG")
     if not log:
         return _openai_error(404, "usage metering is off on this server", "NotFoundError")
-    return usage_meter.summarize(Path(log), customer=usage_meter.customer_id(authorization))
+    try:
+        return usage_meter.summarize(Path(log), customer=usage_meter.customer_id(authorization))
+    except (OSError, ValueError):
+        return _openai_error(503, "Usage ledger unavailable", "UsageUnavailable")
 
 
 @app.post("/v1/chat/completions")
@@ -434,15 +437,18 @@ def chat_completions(inp: ChatCompletionIn, authorization: str | None = Header(d
     completion_id = f"chatcmpl-{uuid.uuid4().hex}"
     log = os.environ.get("MANAGER_USAGE_LOG")
     if log:
-        usage_meter.record(
-            Path(log),
-            customer=usage_meter.customer_id(authorization),
-            model=inp.model,
-            prompt_tokens=prompt_tokens,
-            completion_tokens=completion_tokens,
-            request_id=completion_id,
-            latency_ms=int((time.monotonic() - started) * 1000),
-        )
+        try:
+            usage_meter.record(
+                Path(log),
+                customer=usage_meter.customer_id(authorization),
+                model=inp.model,
+                prompt_tokens=prompt_tokens,
+                completion_tokens=completion_tokens,
+                request_id=completion_id,
+                latency_ms=int((time.monotonic() - started) * 1000),
+            )
+        except OSError:
+            return _openai_error(503, "Usage ledger unavailable", "UsageUnavailable")
     return {
         "id": completion_id,
         "object": "chat.completion",
