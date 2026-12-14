@@ -52,3 +52,13 @@ def test_export_jsonl_writes_valid_lines(tmp_path: Path):
     assert len(lines) == 18
     first = json.loads(lines[0])
     assert len(first["messages"]) == 3
+
+
+def test_train_clinging_sft_dry_run_exports_dataset_and_plan(tmp_path: Path):
+    from models.manager.posttrain.train_clinging_sft import _main
+
+    ds_path = tmp_path / "train.jsonl"
+    rc = _main(["--dry-run", "--dataset-jsonl", str(ds_path), "--output-dir", str(tmp_path / "out")])
+    assert rc == 0
+    assert ds_path.exists()
+    assert len(ds_path.read_text(encoding="utf-8").strip().splitlines()) == 18
