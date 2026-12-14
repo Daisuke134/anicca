@@ -61,7 +61,9 @@ struct DuetPolicy: Sendable {
              "encerrar a chamada", "encerrar conversa", "desligar a chamada":
             return true
         default:
-            switch words.replacingOccurrences(of: " ", with: "") {
+            switch words.replacingOccurrences(of: " ", with: "")
+                .replacingOccurrences(of: "、", with: "")
+                .replacingOccurrences(of: ",", with: "") {
             case "通話終了", "通話を終了", "通話を終了して", "通話を終えて", "会話を終えて",
                  "会話を終了して", "電話を切って", "ライブ会話を止めて":
                 return true
