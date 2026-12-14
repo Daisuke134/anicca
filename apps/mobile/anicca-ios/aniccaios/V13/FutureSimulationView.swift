@@ -134,76 +134,19 @@ private extension LifePreview {
 /// A different view of the neighbourhood for each Manager-selected setting.
 private struct LifeScene: View {
     let setting: LifePreview.Scene
-    private var night: Bool { setting == .night }
-    private var outside: Bool { setting == .outdoors }
-    private var sky: [Color] {
+    private var asset: String {
         switch setting {
-        case .night: return [Color(red: 0.13, green: 0.18, blue: 0.38), Color(red: 0.56, green: 0.53, blue: 0.72)]
-        case .morning: return [Color(red: 0.65, green: 0.85, blue: 0.97), Color(red: 1, green: 0.83, blue: 0.63)]
-        case .desk: return [Color(red: 0.99, green: 0.84, blue: 0.74), Color(red: 0.98, green: 0.94, blue: 0.79)]
-        default: return [Color(red: 0.64, green: 0.87, blue: 0.91), Color(red: 0.96, green: 0.96, blue: 0.79)]
+        case .night: return "v13-future-night"
+        case .outdoors: return "v13-future-outdoors"
+        case .home, .desk, .morning: return "v13-future-morning"
         }
     }
 
     var body: some View {
-        ZStack {
-            LinearGradient(colors: sky, startPoint: .top, endPoint: .bottom)
-            Canvas { ctx, size in
-                let w = size.width, h = size.height
-                func box(_ x: CGFloat, _ y: CGFloat, _ a: CGFloat, _ b: CGFloat, _ tint: Color, _ radius: CGFloat = 0) {
-                    let rect = CGRect(x: x*w, y: y*h, width: a*w, height: b*h)
-                    ctx.fill(Path(roundedRect: rect, cornerRadius: radius), with: .color(tint))
-                }
-                let pale = Color(red: 1, green: 0.94, blue: 0.75)
-                let far = night ? Color.indigo : Color.teal
-                let sun = CGRect(x: 0.68*w, y: (setting == .morning ? 0.33 : 0.16)*h, width: h*0.22, height: h*0.22)
-                ctx.fill(Path(ellipseIn: sun.insetBy(dx: -10, dy: -10)), with: .color(pale.opacity(0.22)))
-                ctx.fill(Path(ellipseIn: sun), with: .color(pale))
-                for i in 0..<15 {
-                    let x = CGFloat(i) / 14
-                    let y = 0.46 + CGFloat(i*7 % 6)*0.036
-                    if night {
-                        box(x, CGFloat(i*3 % 7)*0.045+0.05, 0.006, 0.011, pale, 1)
-                    }
-                    box(x, y, 0.075, 0.38, far.opacity(0.33), 3)
-                    box(x+0.014, y+0.036, 0.012, 0.03, pale.opacity(0.7), 1)
-                    box(x+0.04, y+0.036, 0.012, 0.03, pale.opacity(0.5), 1)
-                }
-                for i in 0..<9 {
-                    let x = CGFloat(i)*w/8
-                    let y = h*(0.59+CGFloat(i%3)*0.034)
-                    ctx.fill(Path(ellipseIn: CGRect(x: x-w*0.16, y: y, width: w*0.32, height: h*0.28)),
-                             with: .color((night ? Color.indigo : Color(red: 0.29, green: 0.63, blue: 0.49)).opacity(0.84)))
-                }
-                if !outside {
-                    box(0.29, 0, 0.016, 0.8, .white.opacity(0.8))
-                    box(0, 0.75, 1, 0.035, .white.opacity(0.82))
-                }
-                box(0, 0.785, 1, 0.22, outside ? Color(red: 0.77, green: 0.86, blue: 0.52) : Color(red: 0.93, green: 0.82, blue: 0.68))
-                ctx.fill(Path(ellipseIn: CGRect(x: w*0.37, y: h*0.81, width: w*0.26, height: h*0.045)), with: .color(.brown.opacity(0.2)))
-            }
-            Image("v13-laughing").resizable().scaledToFit().frame(height: 98).offset(y: 20)
-            HStack {
-                Image(systemName: outside ? "tree.fill" : "leaf.fill")
-                    .foregroundStyle(Color(red: 0.17, green: 0.43, blue: 0.34)).font(.system(size: outside ? 56 : 34))
-                Spacer()
-                Image(systemName: object)
-                    .font(.system(size: 31)).foregroundStyle(night ? Color.indigo : Color.brown)
-            }.padding(.horizontal, 34).offset(y: 48)
-        }
-        .frame(height: 196)
-        .clipShape(RoundedRectangle(cornerRadius: 26))
-        .accessibilityHidden(true)
-    }
-
-    private var object: String {
-        switch setting {
-        case .morning: return "cup.and.saucer.fill"
-        case .desk: return "books.vertical.fill"
-        case .night: return "lamp.desk.fill"
-        case .outdoors: return "figure.walk"
-        case .home: return "sofa.fill"
-        }
+        Image(asset)
+            .resizable().scaledToFit()
+            .clipShape(RoundedRectangle(cornerRadius: 22))
+            .accessibilityHidden(true)
     }
 }
 
