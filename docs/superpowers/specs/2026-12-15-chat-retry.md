@@ -10,3 +10,7 @@
 ### JSON flags at the relay boundary
 
 A generated turn in chat requires a literal JSON boolean true for simulated. If provided, degraded and retryable must also be JSON booleans. A malformed degraded field fails decoding. A malformed retryable field must never permit a second POST, even on a fast 503. An empty legacy 503 response keeps its compatibility path. A nonempty malformed error payload is ambiguous and must wait for explicit retry.
+
+## 認証の再試行
+
+会員のメッセージ・面談内容を401や一時障害のあとにゲストとして送らない。チャット、面談保存・読戻しの開始時にアカウント種別と識別子を固定する。認証中や別の主体へ移行した場合、保留中の再送を中止し、遅れて届いた返答を使用しない。会員の401は既存の会員用更新処理で一度だけ更新し、新しいトークンを取得できなければ失敗を表示する。端末ゲストだけ従来の匿名更新を使う。更新中にアカウントまたは保存済みの更新資格が変わったら資格を上書きしない。チャットの待ち時間上限は維持する。
