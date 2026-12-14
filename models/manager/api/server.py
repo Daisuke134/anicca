@@ -462,3 +462,41 @@ def chat_completions(inp: ChatCompletionIn, authorization: str | None = Header(d
             "total_tokens": prompt_tokens + completion_tokens,
         },
     }
+
+
+def create_metered_app() -> FastAPI:
+    """Run the isolated OpenAI-compatible surface with mandatory keyed usage."""
+    from models.manager.api.access import Access
+
+    access = Access()
+    metered = FastAPI(title="Manager metered API", openapi_url=None, redirect_slashes=False)
+
+    @metered.get("/health")
+    def readiness():
+        return {"status": "ok"}
+
+    metered.get("/v1/models")(list_models)
+    metered.get("/v1/usage")(usage)
+    metered.post("/v1/chat/completions")(chat_completions)
+
+    @metered.middleware("http")
+    async def admit(request, call_next):
+        path = request.scope["path"].removeprefix(request.scope.get("root_path", ""))
+        if path == "/health":
+            return await call_next(request)
+        digest = access.authorized(request.headers.getlist("authorization"))
+        if digest is None:
+            denied = _openai_error(401, "Missing or invalid API key", "AuthenticationError")
+            denied.headers["WWW-Authenticate"] = "Bearer"
+            return denied
+        if os.getenv("MANAGER_USAGE_LOG") != access.ledger:
+            return _openai_error(503, "Usage ledger configuration changed", "ServiceUnavailableError")
+        if path == "/v1/chat/completions" and request.method == "POST":
+            wait = access.retry_after(digest)
+            if wait:
+                limited = _openai_error(429, "Request limit reached", "RateLimitError")
+                limited.headers["Retry-After"] = str(wait)
+                return limited
+        return await call_next(request)
+
+    return metered

@@ -112,3 +112,32 @@ client.chat.completions.create(
 
 Still open for R-18: hosting behind Vercel AI Gateway (needs an account
 decision and is a deploy), and the revenue funnel.
+
+## R-18 metered pilot
+
+The local research app above accepts unauthenticated requests. For a single-process
+pilot start the separate factory below from the repository root. Supply
+`MANAGER_KEY_SHA256` as comma-separated full lowercase SHA-256 hex digests
+of independently generated high-entropy bearer tokens through your private
+configuration. Clients use the original tokens. Missing or malformed digests,
+missing ledger configuration or an invalid quota stop startup.
+
+```sh
+MANAGER_USAGE_LOG=/private/writable/manager-usage.jsonl \
+MANAGER_REQUESTS_PER_MINUTE=60 \
+python -m uvicorn models.manager.api.server:create_metered_app --factory \
+  --workers 1 --host 127.0.0.1 --port 8792
+```
+
+- Only `GET /health` is public. The keyed routes are `GET /v1/models`,
+  `GET /v1/usage` and `POST /v1/chat/completions`. The factory omits the
+  unmetered inference and research data routes.
+- Each admitted chat attempt consumes one slot per key in a rolling 60-second
+  window (default 60). A rejected request returns 401 or 429. A 429 includes
+  `Retry-After`. Only successful completions write usage events. Usage reads
+  return the caller's totals. Treat the ledger as private.
+- Restart to rotate keys. Restarting also clears the in-memory window.
+  Use shared quota and durable billing storage before scaling beyond one process.
+  Keep the origin private and enforce TLS, body size limits and read-route
+  throttling at the gateway before external access. The ledger does not
+  forward charges or establish payment.
