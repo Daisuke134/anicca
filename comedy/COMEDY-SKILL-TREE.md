@@ -179,3 +179,14 @@ Evidence: 2026-12-14 router pilot, 40 actual model calls and 24 deterministic by
 - Evidence: [status-role reversal pilot](research/2026-12-15-status-role-reversal-pilot.md), 16 native Qwen3 4B calls, 4 dev families x 2 own-history turns x 2 arms; strict T2 0/4 each (nonblind researcher LLM), same known router fixtures 5/5 each via deterministic bypass, cap 1/8 each, meta marker 0/8 vs 2/8. No independent holdout, human, safety, audio or audience evidence; no active promotion.
 - Evaluation: separate concrete role change from causal grounding, goal uptake, and humor; use disjoint scenario families and blind independent human judgments, retain separate stage and safety gates. Record authorized rehearsal/chat lessons immediately in GitHub research, not merely chat; no protected script changes.
 
+## S3/S5 trajectory demonstration transfer (2026-12-15; CANDIDATE)
+
+- Scope: fictional two-person free improv, after verified stage routing; never replace fixed cues, real-danger handoff or partner ownership. Applicable across roles and settings.
+- Procedure: use a short worked two-turn example from a different setting, showing a concrete first action, partner correction, and a second action that uses the first action as causal antecedent. Do not copy nouns or punchlines. Yield after one consequence; do not narrate partner speech.
+- Failure examples: repeating the same bureaucratic procedure after correction; replaying the partner's request verbatim; assigning a new role without a tangible consequence; reading stage directions.
+- Counterexamples: fixed script, meaningful repetition, no new consequence needed, peak/end cue, uncertain or real emergency. Use routing before content generation.
+- Dependencies: S0, S1, S2, S3, S4, S5. Extract fresh rehearsal lessons immediately into evidence-linked candidate recipes rather than waiting for scheduled research; keep protected recordings and scripts private.
+- Evidence: 4 original two-turn demonstration families, 4 separate exploratory dev families, Qwen3-4B-Instruct-2507, 8 calls per arm. Length-cap events 4/8 to 0/8, strict causal second-turn progress 0/4 to 0/4, known fixed Router cases 5/5 per arm (identical Router). Nonblind structural review, not funniness. See [pilot](research/2026-12-15-trajectory-demo-pilot.md).
+- Gate: no promotion. Independently validate trajectory examples, vary example ordering and seed, test frozen unseen settings and actual partner/voice performance. Do not train on these examples unless provenance and provider terms permit it. No independent holdout or audience evidence.
+
+
