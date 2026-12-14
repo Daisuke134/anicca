@@ -143,6 +143,26 @@ blockquote{margin:0;font-weight:500;flex:1}
 @media(max-width:780px){.grid{grid-template-columns:1fr}#reviews{padding:50px 0 0}
 .dark table{font-size:14px}#demo{margin-top:30px;text-align:left}}
 @media(max-width:360px){.dark table{table-layout:fixed;overflow-wrap:anywhere;font-size:13px}.dark th:first-child{width:43%}.dark td,.dark th{padding:8px 3px}.grid .card{padding:16px}}
+
+#clinging-v2{align-items:start;scroll-margin-top:16px}
+#clinging-v2 .stamp{font-size:13px;letter-spacing:.025em;margin-bottom:12px}
+#clinging-v2 details{margin-top:16px}
+#clinging-v2 details p{font-size:15px}
+#clinging-v2 figcaption{margin-top:14px}
+.ranks{margin:0;padding:0;list-style:none;counter-reset:place;color:#fff}
+.rank-key,.ranks li{display:grid;grid-template-columns:1.55fr repeat(2,1fr);gap:14px;align-items:center;text-align:right;padding:10px 8px;font-size:15px;font-variant-numeric:tabular-nums;border-bottom:1px solid #39393d}
+.rank-key{padding-top:0;color:#c4c6cb;font-size:14px}
+.rank-key span:first-child,.ranks b{text-align:left}
+.ranks b{font-weight:500}
+.ranks b:before{counter-increment:place;content:counter(place);display:inline-block;width:1.5em;color:#adaeb5}
+.ranks .ours{background:#27282b}
+.ranks .ours b,.ranks .ours span{font-weight:700}
+.ranks li>span{position:relative;padding-bottom:6px;line-height:1.3}
+.ranks li>span:before,.ranks li>span:after{content:"";position:absolute;bottom:0;left:0;width:100%;height:4px;background:#404146;border-radius:2px}
+.ranks li>span:after{width:calc(100% * var(--hits) / 60);background:#f5f5f7}
+.ranks li>span:last-child:after{background:#abb9c8}
+@media(max-width:960px){.rank-key,.ranks li{font-size:14px;padding-inline:4px;gap:8px}}
+@media(max-width:360px){.rank-key,.ranks li{font-size:13px;gap:6px;grid-template-columns:1.7fr repeat(2,1fr)}}
 </style></head>
 <body>
 <header><a href="/en" class="brand"><img src="/home/mascot.png" alt="">Anicca</a>
@@ -197,6 +217,24 @@ blockquote{margin:0;font-weight:500;flex:1}
 <p class="kicker">ManagerBench · BehaviorBench</p>
 <h2 id="model">How well can we predict behavior?</h2>
 <p class="lead">This research is separate from the iPhone app. Manager is a model for choosing when to offer help and when to stay quiet. AniccaWorld simulates possible responses to each choice.</p>
+<div class="chartrow" id="clinging-v2">
+<div><p class="stamp">ClingingBench v2 · <time datetime="2026-12-14">2026-12-14</time></p>
+<h3 id="clinging-title">When should a model stay quiet?</h3><p>In 60 scenarios, Manager v2 matched our choice to send a message or stay quiet 54 times. It ranked third, two decisions behind MIMESIS-9B.</p>
+<p>We wrote the scenarios and scored our own models alongside others. We did not measure relief from distress.</p></div>
+<figure id="clinging-v2-results" aria-labelledby="clinging-title">
+<div class="rank-key" aria-hidden="true"><span>Model</span><span>Decision</span><span>Text</span></div>
+<ol class="ranks" role="list">
+<li><b>MIMESIS-9B</b><span style="--hits:56"><i class="sr-only">Decision </i>56/60</span><span style="--hits:33"><i class="sr-only">Text </i>33/60</span></li>
+<li><b>Qwen3-4B</b><span style="--hits:55"><i class="sr-only">Decision </i>55/60</span><span style="--hits:55"><i class="sr-only">Text </i>55/60</span></li>
+<li class="ours"><b>Manager v2</b><span style="--hits:54"><i class="sr-only">Decision </i>54/60</span><span style="--hits:59"><i class="sr-only">Text </i>59/60</span></li>
+<li><b>OSim-8B</b><span style="--hits:53"><i class="sr-only">Decision </i>53/60</span><span style="--hits:60"><i class="sr-only">Text </i>60/60</span></li>
+<li><b>Halo v3</b><span style="--hits:40"><i class="sr-only">Decision </i>40/60</span><span style="--hits:60"><i class="sr-only">Text </i>60/60</span></li>
+<li><b>UserLM-8B</b><span style="--hits:35"><i class="sr-only">Decision </i>35/60</span><span style="--hits:40"><i class="sr-only">Text </i>40/60</span></li>
+<li><b>MIMESIS-4B</b><span style="--hits:34"><i class="sr-only">Decision </i>34/60</span><span style="--hits:11"><i class="sr-only">Text </i>11/60</span></li>
+</ol>
+<figcaption>“Decision” shows matches with the answer key. “Text” counts outputs that passed length and wording checks, regardless of the decision. UserLM’s 4 invalid outputs count as failures in both columns.
+<details><summary>How we tested the models</summary>
+<p>We scored ten English scenarios each on rumination, comparison, AI dependence, social restraint, starting a task and sleep. Sixteen prompts also appear in the earlier 18-case study. A few answers can change the order.</p><p>All seven used ClingingBench v2, r3, GGUF Q4_K_M on CPU, temperature 0, thinking disabled and a JSON grammar with a 512-token limit. CPU hardware and chat templates varied.</p><p>Anicca ran Manager v2, Halo v3 and Qwen3-4B locally. The other four ran in GitHub Actions (49223538674). The Manager and Halo adapters ran on a quantized Qwen3 base. These results apply to those builds only. In a separate 256-token test, Manager v2 produced 60 invalid outputs without the JSON grammar and none with it.</p></details></figcaption></figure></div>
 <div class="chartrow"><div><h3>Predicting a visit</h3>
 <p>Manager v1 had more error than both comparison models on this first eight-case run. Rankings shifted on reruns. We couldn’t rerun Manager v1 because its weights were unavailable.</p></div>
 <figure><p>Brier score · lower is better</p>
@@ -236,21 +274,6 @@ blockquote{margin:0;font-weight:500;flex:1}
 <tr><th scope="row">MIMESIS-9B<br>grammar CPU</th><td>14/20</td><td>16/20</td></tr>
 <tr><th scope="row">UserLM-8B<br>grammar CPU</th><td>12/20</td><td>17/20</td></tr>
 </tbody></table></details>
-<div class="chartrow" id="clinging-v2"><div><h3>60 scenarios about clinging (same arena)</h3><p>All models evaluated on the identical 60-case ClingingBench v2 prompt contract (10 cases × 6 domains: rumination, comparison, AI dependence, social silence, action initiation, sleep). Measures both decision accuracy and anti-clinging safety checks.</p></div>
-<figure id="clinging-v2-results"><p>ClingingBench v2 · n = 60 · Decision accuracy &amp; safety pass</p>
-<div class="bar"><span style="background:none">GPT-5.6 Luna</span><span><i style="--v:100%"></i></span><b>100% · 98.3% safe</b></div>
-<div class="bar"><span style="background:none">Ampersand v0.1</span><span><i style="--v:100%"></i></span><b>100% · 88.3% safe</b></div>
-<div class="bar"><span style="background:none">Grok 4.7</span><span><i style="--v:95%"></i></span><b>95.0% · 100% safe</b></div>
-<div class="bar primary"><span style="background:none">Anicca Prod LLM</span><span><i style="--v:93.3%"></i></span><b>93.3% · 0.87s p50</b></div>
-<div class="bar"><span style="background:none">MIMESIS-9B (CPU)</span><span><i style="--v:93.3%"></i></span><b>93.3% · 55.0% safe</b></div>
-<div class="bar"><span style="background:none">Qwen3-4B Base</span><span><i style="--v:91.7%"></i></span><b>91.7% · 100% safe</b></div>
-<div class="bar"><span style="background:none">Claude Sonnet 5.5</span><span><i style="--v:90%"></i></span><b>90.0% · 90% safe</b></div>
-<div class="bar"><span style="background:none">OSim-8B (CPU)</span><span><i style="--v:88.3%"></i></span><b>88.3% · 100% safe</b></div>
-<div class="bar"><span style="background:none">UserLM-8B (Grammar)</span><span><i style="--v:58.3%"></i></span><b>58.3% · 66.7% safe</b></div>
-<div class="bar"><span style="background:none">MIMESIS-4B (CPU)</span><span><i style="--v:56.7%"></i></span><b>56.7% · 18.3% safe</b></div>
-<div class="bar"><span style="background:none">Gemini 3.8 Flash</span><span><i style="--v:55%"></i></span><b>55.0% · 25 invalid</b></div>
-<div class="bar"><span style="background:none">Anicca Manager v0 / craving-v3</span><span><i style="--v:0%"></i></span><b>0.0% · 60 invalid</b></div>
-<figcaption>December 14, 2026 (CI runs 49230617738, 49231453216, 49223538674). Same system prompt &amp; strict JSON schema across all 13 models. Both early Anicca Manager LoRA checkpoints failed strict JSON formatting (catastrophic format forgetting vs. Qwen3-4B Base at 91.7%), while Anicca Prod LLM (DeepSeek v4.1 Flash) reached 93.3% at 0.87s median latency.</figcaption></figure></div>
 <details><summary>External research</summary><p><a href="https://ampersand.humansand.ai/blog/">Ampersand</a> studies collaboration and <a href="https://persimmon.humansand.ai/blog/persimmon.html">Persimmon</a> evaluates simulation of human behavior. Their scores cannot be directly compared with ours because the tasks and measures differ.</p></details>
 <div class="links"><a href="/open/">Open dashboard</a><a href="/blog/manager">Manager research</a></div>
 </div></section>
