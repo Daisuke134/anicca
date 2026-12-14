@@ -140,3 +140,72 @@ def test_latency_probe_does_not_count_fast_failures_as_pass_decisions() -> None:
     assert valid["errors"] == 0
     assert valid["within_budget"] == len(valid["windows"]) > 0
     assert all(row["chunk_count"] == 0 for row in valid["windows"])
+
+
+def test_live_probe_scores_actions_separately_from_speed():
+    from models.manager.simulation.youtube_live_benchmark import measure_windows
+
+    silent = '{"action":"pass","message":""}'
+    speech = '{"action":"send","message":"Hi!"}'
+    for answer, false, missed in ((silent, 0, 6), (speech, 6, 0)):
+        report = measure_windows(lambda _: answer, clock=FakeClock(500))
+        assert report["distinct_inputs"] == 4
+        assert report["within_budget"] == 12
+        assert report["false_sends"] == false and report["missed_sends"] == missed
+        assert report["decision_accuracy"] == 0.5
+        assert report["correct_within_budget"] == 6
+        assert not report["passed"]
+
+    answers = iter([speech, silent, silent, speech] * 3)
+    late = measure_windows(lambda _: next(answers), clock=FakeClock(2000))
+    assert late["correct_decisions"] == 12
+    assert late["correct_within_budget"] == 0
+    assert not late["passed"]
+
+
+def test_live_probe_never_credits_forced_silence(monkeypatch):
+    from models.manager.simulation.youtube_live_benchmark import measure_windows
+
+    invalid = measure_windows(lambda _: "not JSON")
+    assert invalid["errors"] == 12 and invalid["missed_sends"] == 6
+    assert invalid["correct_decisions"] == 0
+    original = YouTubeLiveProductionRunner.decide_with_model
+
+    def slow(self, **kwargs):
+        return original(self, clock=FakeClock(2200), **kwargs)
+
+    monkeypatch.setattr(YouTubeLiveProductionRunner, "decide_with_model", slow)
+    late = measure_windows(lambda _: '{"action":"send","message":"Hi!"}')
+    assert all(row["decision"] == "pass" for row in late["windows"])
+    assert late["correct_decisions"] == 0
+    assert late["correct_within_budget"] == 0
+
+
+def test_live_probe_cli_requires_correct_on_time_decisions(tmp_path, monkeypatch, capsys):
+    import json
+    import sys
+    from types import SimpleNamespace
+    from models.manager.simulation.youtube_live_benchmark import main
+
+    model = tmp_path / "stub.gguf"
+    model.write_bytes(b"stub")
+    monkeypatch.setattr(sys, "argv", ["probe", str(model)])
+    silent = '{"action":"pass","message":""}'
+    speech = '{"action":"send","message":"Hi!"}'
+    answers = iter([silent] * 12 + [speech, silent, silent, speech] * 3)
+
+    def generate(**kwargs):
+        return {"choices": [{"message": {"content": next(answers)}}]}
+
+    monkeypatch.setitem(sys.modules, "llama_cpp", SimpleNamespace(
+        Llama=lambda **kwargs: SimpleNamespace(create_chat_completion=generate),
+        LlamaGrammar=SimpleNamespace(from_string=lambda *args, **kwargs: None),
+        __version__="stub",
+    ))
+    assert main() == 1
+    capsys.readouterr()
+    assert main() == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["passed"] and report["correct_within_budget"] == 12
+    assert [r["expected_decision"] for r in report["windows"]] == ["send", "pass", "pass", "send"] * 3
+    assert all(r["correct"] and r["within_budget"] for r in report["windows"])

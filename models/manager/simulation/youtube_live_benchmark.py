@@ -1,7 +1,8 @@
 """R-08 CPU probe. Run python -m models.manager.simulation.youtube_live_benchmark MODEL.gguf.
 
 Times fixture ingestion through the decision and text chunk preparation on a
-loaded model. No YouTube request, speech synthesis, playback or audience data.
+loaded model. Exits successfully only if every fixture decision is correct
+and under budget. No YouTube request, speech synthesis, playback or audience data.
 """
 from __future__ import annotations
 
@@ -20,14 +21,18 @@ _GRAMMAR = r'''root ::= "{\"action\":\"" (pass | send) "}"
 pass ::= "pass\",\"message\":\"\""
 send ::= "send\",\"message\":\"" [^"\\\x00-\x1F]{1,120} "\""
 '''
-_WINDOWS = (("help?",), ("草", "笑", "www"), (), ("help?", "迷", "hi", "hi", "hi")) * 3
+_WINDOWS = (
+    (("help?",), "send"),
+    (("草", "笑", "www"), "pass"),
+    ((), "pass"),
+    (("help?", "迷", "hi", "hi", "hi"), "send"),
+) * 3
 
 
 def measure_windows(generate: Callable[[str], str], *, clock=time.perf_counter) -> dict:
     runner = YouTubeLiveProductionRunner(dry_run=True)
     rows = []
-    errors = within_budget = 0
-    for i, texts in enumerate(_WINDOWS):
+    for i, (texts, expected) in enumerate(_WINDOWS):
         now = 11.0 * i
         started = clock()
         for j, text in enumerate(texts):
@@ -35,22 +40,37 @@ def measure_windows(generate: Callable[[str], str], *, clock=time.perf_counter) 
         receipt = runner.decide_with_model(window_id=f"w{i}", now_sec=now + 1, generate=generate)
         elapsed = (clock() - started) * 1000
         valid = receipt.guardrail_reason in ("ok", "model_pass")
-        errors += not valid
-        within_budget += valid and receipt.latency_ok and elapsed < runner.latency_budget_ms
+        # A guardrail or timeout may turn a requested send into silence.
+        intentional = receipt.guardrail_reason == ("ok" if receipt.decision == "send" else "model_pass")
+        correct = intentional and receipt.decision == expected
+        within_budget = valid and receipt.latency_ok and elapsed < runner.latency_budget_ms
         rows.append({
             "window_id": receipt.window_id,
             "model_ms": receipt.latency_ms,
             "decision_ms": round(elapsed, 2),
             "decision": receipt.decision,
+            "expected_decision": expected,
+            "correct": correct,
+            "within_budget": within_budget,
+            "valid": valid,
             "reason": receipt.guardrail_reason,
             "chunk_count": len(receipt.tts_chunks),
         })
+    correct_count = sum(row["correct"] for row in rows)
+    timely_hits = sum(row["correct"] and row["within_budget"] for row in rows)
     return {
         "is_synthetic": runner.is_synthetic,
         "scope": "fixture ingestion through decision and text chunking, no audio or broadcast",
         "budget_ms_exclusive": runner.latency_budget_ms,
-        "within_budget": within_budget,
-        "errors": errors,
+        "distinct_inputs": len({texts for texts, _ in _WINDOWS}),
+        "within_budget": sum(row["within_budget"] for row in rows),
+        "errors": sum(not row["valid"] for row in rows),
+        "correct_decisions": correct_count,
+        "decision_accuracy": correct_count / len(rows),
+        "false_sends": sum(row["decision"] == "send" and row["expected_decision"] == "pass" for row in rows),
+        "missed_sends": sum(row["decision"] == "pass" and row["expected_decision"] == "send" for row in rows),
+        "correct_within_budget": timely_hits,
+        "passed": timely_hits == len(_WINDOWS),
         "median_decision_ms": statistics.median(row["decision_ms"] for row in rows),
         "windows": rows,
     }
@@ -85,7 +105,7 @@ def main() -> int:
     report = measure_windows(generate)
     report.update(model=args.model.name, sha256=digest, llama_cpp=llama_cpp.__version__, device="cpu")
     print(json.dumps(report, indent=2))
-    return int(report["within_budget"] != len(_WINDOWS))
+    return int(not report["passed"])
 
 
 if __name__ == "__main__":
