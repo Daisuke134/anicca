@@ -31,6 +31,7 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     private let speaker = AVSpeechSynthesizer()
     private var utterance: AVSpeechUtterance?
     private var engine: AVAudioEngine?
+    private var audioRequest: SFSpeechAudioBufferRecognitionRequest?
     private var recognizer: SFSpeechRecognizer?
     private var recognition: SFSpeechRecognitionTask?
     private var capture: Task<Void, Never>?
@@ -167,6 +168,7 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
                 guard let self, self.turn == id, !self.partial.isEmpty else { return }
                 self.armQuietTimer(id)
             }
+            self.audioRequest = request
             self.engine = engine
             self.recognizer = recognizer
             recognition = recognizer.recognitionTask(with: request) { @Sendable [weak self] result, error in
@@ -216,12 +218,21 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     }
 
     private func armQuietTimer(_ id: UUID) {
-        guard onCaptureEnd != nil, turn == id else { return }
+        guard onCaptureEnd != nil, turn == id, audioRequest != nil else { return }
         quietTimer?.cancel()
         quietTimer = Task { [weak self] in
             do { try await Task.sleep(nanoseconds: 1_100_000_000) } catch { return }
             guard let self, self.turn == id, !self.partial.isEmpty else { return }
-            self.endCapture(self.partial)
+            // Silence ends the audio stream, not the transcript. The final text
+            // can still change a command into quoted dialogue (or vice versa).
+            guard let request = self.audioRequest else { return }
+            self.audioRequest = nil
+            self.stopMicrophone()
+            request.endAudio()
+            // Keep the original turn and its 30-second deadline. Late partials
+            // may update the draft but must not restart either timer.
+            do { try await Task.sleep(for: .milliseconds(1500)) } catch { return }
+            if self.turn == id { self.endCapture(nil) }
         }
     }
 
@@ -239,16 +250,21 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
         partial = ""
         capture?.cancel()
         capture = nil
-        engine?.stop()
-        engine?.inputNode.removeTap(onBus: 0)
-        engine = nil
+        audioRequest = nil
+        stopMicrophone()
         recognition?.cancel()
         recognition = nil
         recognizer = nil
         onTranscript = nil
-        listening = false
         busy = false
         if !speaking { deactivate() }
+    }
+
+    private func stopMicrophone() {
+        engine?.stop()
+        engine?.inputNode.removeTap(onBus: 0)
+        engine = nil
+        listening = false
     }
 
     func speak(_ text: String, lang: String, onEnd: ((Bool) -> Void)? = nil) {
