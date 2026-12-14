@@ -1,0 +1,11 @@
+{
+  "python": "3.14.7",
+  "numpy": "2.5.5",
+  "mlx": "0.32.4",
+  "device": "Device(gpu, 0)",
+  "gpu_probe": 4.0,
+  "hmmlearn_available": false,
+  "base_sha": "d2f10eba235892e7b4bd693ef9cb9ee27ca1abb9d353ed3c9a71b52aafcce88c",
+  "base_revision": "cbfb3012531c2426e3f28efa11bca937c3c056d1",
+  "base_path": "files/eval/managerbench/p24_01_env/bandit_trajectory_calibration/rollout_candidate.py"
+}
