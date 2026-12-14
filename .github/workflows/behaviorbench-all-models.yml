@@ -29,6 +29,16 @@ on:
         required: false
         default: false
         type: boolean
+      max_tokens:
+        description: 'Max output tokens per case (e.g. 256 or 1024 for reasoning models)'
+        required: false
+        default: '256'
+        type: string
+      reasoning_effort:
+        description: 'Optional OpenRouter reasoning.effort (empty, none, low, medium, high)'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -64,10 +74,15 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           SUITE: ${{ inputs.suite || 'clinging_v2' }}
           JSON_MODE: ${{ inputs.json_response_format }}
+          MAX_TOKENS: ${{ inputs.max_tokens || '256' }}
+          REASONING_EFFORT: ${{ inputs.reasoning_effort }}
         run: |
           EXTRA_ARGS=()
           if [ "$JSON_MODE" = "true" ]; then
             EXTRA_ARGS+=(--json-response-format)
+          fi
+          if [ -n "$REASONING_EFFORT" ]; then
+            EXTRA_ARGS+=(--reasoning-effort "$REASONING_EFFORT")
           fi
           PYTHONPATH=. python3 -m models.manager.eval.run_behavior_bench \
             --provider openai-compatible \
@@ -76,7 +91,7 @@ jobs:
             --model "${{ matrix.model }}" \
             --model-id "${{ matrix.slug }}" \
             --suite "$SUITE" \
-            --max-tokens 256 \
+            --max-tokens "$MAX_TOKENS" \
             "${EXTRA_ARGS[@]}" \
             --out-json "receipt-${{ matrix.slug }}.json" \
             --out-md "report-${{ matrix.slug }}.md"

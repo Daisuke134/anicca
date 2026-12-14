@@ -341,3 +341,34 @@ def test_openai_compatible_policy_sends_json_response_format_when_enabled():
     out = policy(CLINGING_BENCH_V1_CASES[0])
     assert out == {"action": "pass", "message": ""}
     assert seen_payloads[0]["response_format"] == {"type": "json_object"}
+
+
+def test_openai_compatible_policy_passes_reasoning_effort_when_set():
+    from models.manager.eval.behavior_bench import CLINGING_BENCH_V1_CASES
+    from models.manager.eval.run_behavior_bench import make_openai_compatible_policy
+
+    seen = []
+
+    class FakeResp:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"choices": [{"message": {"content": '{"action": "pass", "message": ""}'}}]}
+
+    def fake_post(url, headers=None, json=None, timeout=None):
+        seen.append(json)
+        return FakeResp()
+
+    policy = make_openai_compatible_policy(
+        base_url="https://openrouter.ai/api/v1",
+        model="google/gemini-3.8-flash",
+        api_key="test-key",
+        max_tokens=1024,
+        reasoning_effort="low",
+        post_fn=fake_post,
+    )
+    out = policy(CLINGING_BENCH_V1_CASES[0])
+    assert out == {"action": "pass", "message": ""}
+    assert seen[0]["max_tokens"] == 1024
+    assert seen[0]["reasoning"] == {"effort": "low"}
