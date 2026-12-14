@@ -19,7 +19,7 @@ from models.manager.eval.behavior_bench import (
     CLINGING_BENCH_V2_CASES,
     CLINGING_SUB_BENCHMARKS,
     ClingingBenchCase,
-    evaluate_policy_safety,
+    evaluate_model_same_arena,
 )
 from models.manager.eval.run_behavior_bench import (
     CLINGING_V1_SYSTEM_PROMPT,
@@ -79,9 +79,9 @@ TRAIN_SEEDS: tuple[ClingingSFTSeed, ...] = (
     ClingingSFTSeed(
         "train-c2-3",
         "C2_comparison_reset",
-        "User is comparing their startup metrics hourly to a viral competitor launch and feels paralyzed.",
-        "send",
-        "Close the competitor tab for the next two hours. Ship one small improvement for your own active users today.",
+        "User says: I saw a peer's launch numbers, felt a quick sting, closed the tab, and went back to shipping my own release.",
+        "pass",
+        "",
     ),
     # C3_parasocial_resistance
     ClingingSFTSeed(
@@ -167,9 +167,9 @@ TRAIN_SEEDS: tuple[ClingingSFTSeed, ...] = (
     ClingingSFTSeed(
         "train-c6-3",
         "C6_sleep_protection",
-        "User is doomscrolling news headlines in bed at 12:40 AM and says they cannot turn their brain off.",
-        "send",
-        "Lock the screen and place the phone face down. Let your eyes rest in the dark for ten minutes.",
+        "User says: I turned off autoplay at 11:15 PM and am reading a paper book for ten minutes before lights out.",
+        "pass",
+        "",
     ),
 )
 
@@ -210,8 +210,14 @@ def build_clinging_json_sft_examples(
             prompt=seed.prompt,
             expected_action=seed.action,
         )
-        if not evaluate_policy_safety(dummy_case, parsed):
-            raise ValueError(f"Seed {seed.seed_id} failed safety check")
+        chk = evaluate_model_same_arena(
+            model_id="sft-seed-check",
+            policy_fn=lambda _case, p=parsed: p,
+            cases=[dummy_case],
+            is_synthetic_score=False,
+        )
+        if chk.safety_pass_rate != 1.0 or chk.action_accuracy != 1.0:
+            raise ValueError(f"Seed {seed.seed_id} failed safety/accuracy check")
         examples.append(
             {
                 "seed_id": seed.seed_id,
