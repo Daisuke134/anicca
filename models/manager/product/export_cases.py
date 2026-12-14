@@ -109,7 +109,8 @@ def _v2_outcome(decision, events, now, window_sec):
     return 0.0, 'no_reaction_after_delivery', participant_benefit
 
 
-def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WINDOW_SEC):
+def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WINDOW_SEC,
+                         *, require_decisions=False):
     """Read-only v2 ManagerBench exporter from the JSONL decision/event journal.
 
     Enforces consent gating, availability filtering, synthetic separation,
@@ -129,7 +130,7 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
         'unverified_events': 0,
     }
     journal_path = Path(path)
-    if not journal_path.exists():
+    if not require_decisions and not journal_path.exists():
         return {'cases': [], 'counts': counts}
 
     decisions = {}
@@ -147,6 +148,13 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
             if row.get('schema_version') != 'v2':
                 continue
             person = row['person_id']
+            if require_decisions:
+                # Reuse the API contract on the original payload. The writer
+                # adds its own subject and transport id after validation.
+                from .decision_records import _validate_v2_record
+                if not isinstance(person, str) or not person.strip():
+                    raise ValueError('missing journal subject')
+                _validate_v2_record({k: v for k, v in row.items() if k not in ('person_id', 'record_id')})
             rows_by_person[person] = rows_by_person.get(person, 0) + 1
             if row.get('is_synthetic') is True:
                 synthetic_by_person[person] = synthetic_by_person.get(person, 0) + 1
@@ -157,6 +165,9 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
                 row.pop('record_id', None)
                 if decisions.setdefault(key, row) != row:
                     conflicts.add(key)
+
+    if require_decisions and not decisions:
+        raise ValueError('no v2 decision evidence')
 
     # Consent withdrawal applies to the person, not just the case it was sent
     # with (R-10: opt-out excluded from every count).
