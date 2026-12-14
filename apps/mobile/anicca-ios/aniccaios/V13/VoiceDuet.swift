@@ -213,6 +213,15 @@ struct VoiceDuet: View {
                                          es: "Preparando el micrófono", fr: "Préparation du micro",
                                          de: "Mikrofon wird vorbereitet", ptBR: "Preparando o microfone"))
                 Text(draft)
+                Text(L10n.t6(
+                    ja: "「通話を終了して」と言うと、通話を止められます。",
+                    en: "Say “end the call” to stop.",
+                    es: "Di «terminar la llamada» para colgar.",
+                    fr: "Dis « raccroche » pour terminer l’appel.",
+                    de: "Sag „Anruf beenden“, um aufzulegen.",
+                    ptBR: "Diga “encerrar a chamada” para desligar."))
+                    .font(.footnote).foregroundStyle(Theme.grey)
+                    .accessibilityIdentifier("v13-duet-end-command")
             case .waiting:
                 ProgressView(L10n.t6(ja: "返し方を考え中", en: "Considering a reply",
                     es: "Pensando", fr: "Je réfléchis",
@@ -401,6 +410,13 @@ struct VoiceDuet: View {
                     fr: "La conversation s’est arrêtée, car la voix n’était pas assez claire.",
                     de: "Das Gespräch wurde beendet, weil keine klare Sprache erkannt wurde.",
                     ptBR: "A conversa terminou porque não foi possível entender a fala."))
+                return
+            }
+            if DuetPolicy.endsLiveCall(line) {
+                halt(L10n.t6(
+                    ja: "通話を終了しました。", en: "Call ended.",
+                    es: "Llamada finalizada.", fr: "Appel terminé.",
+                    de: "Anruf beendet.", ptBR: "Chamada encerrada."))
                 return
             }
             send(liveText: line)

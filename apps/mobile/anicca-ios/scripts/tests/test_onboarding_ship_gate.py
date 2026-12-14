@@ -106,7 +106,7 @@ class OnboardingShipGateContracts(unittest.TestCase):
     def test_versions_are_consistent_across_targets(self):
         project = (APP / 'aniccaios.xcodeproj/project.pbxproj').read_text()
         self.assertEqual(set(re.findall(r'MARKETING_VERSION = ([^;]+);', project)), {'1.12.5'})
-        self.assertEqual(set(re.findall(r'CURRENT_PROJECT_VERSION = ([^;]+);', project)), {'202612150527'})
+        self.assertEqual(set(re.findall(r'CURRENT_PROJECT_VERSION = ([^;]+);', project)), {'202612150542'})
 
     def test_result_gate_rejects_missing_skipped_failed_or_empty_runs(self):
         verifier = APP / 'scripts/verify-onboarding-result.py'

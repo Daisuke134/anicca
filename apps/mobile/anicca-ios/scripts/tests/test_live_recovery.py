@@ -30,10 +30,10 @@ enum Scene { case active, inactive, background }
     }
 }
 @MainActor enum DuetTransport {
-    static var calls = 0
+    static var calls = 0, quiet = false
     static func reply(_ x:DuetInput) async ->DuetAnswer? {
         calls += 1
-        return .line(.listen,"reply")
+        return quiet ? .silence : .line(.listen,"reply")
     }
 }
 @MainActor enum UserDefaults {
@@ -55,6 +55,22 @@ MAIN = """
 }
 @main struct Check {
     @MainActor static func main() async throws {
+        for (index,line) in ["通話を終了して。","通話 終了","会話を終えて","End the call!",
+                             "HANG UP","Terminar la llamada.","Raccroche.",
+                             "Anruf beenden","Encerrar a chamada"].enumerated() {
+            let call = Call()
+            let before = UserDefaults.charges, calls = DuetTransport.calls
+            call.start()
+            let callback = call.audio.end
+            callback?(line)
+            await call.task?.value
+            callback?("stale")
+            print("command",index,call.gate.live == .off && call.notice != nil
+                && call.audio.starts == 1 && call.audio.line == nil && call.draft.isEmpty
+                && UserDefaults.charges == before && DuetTransport.calls == calls)
+        }
+        DuetTransport.calls = 0
+        UserDefaults.charges = 0
         let a = Call()
         a.start()
         a.audio.partial?("unfinished")
@@ -71,6 +87,19 @@ MAIN = """
         ConsentStore.agreed = false
         c.audio.end?(nil)
         print("revokePartial",c.draft.isEmpty && c.gate.live == .off && DuetTransport.calls == 0)
+        ConsentStore.agreed = true
+        DuetTransport.quiet = true
+        for (index,line) in ["Please don't end the call.", "通話を終了してと言われた", "まだ切らないで。",
+                             "拍手", "That was the end of the call scene."].enumerated() {
+            let call = Call()
+            let calls = DuetTransport.calls
+            call.start()
+            call.audio.end?(line)
+            await call.task?.value
+            print("continue",index,call.gate.live == .listening && call.audio.starts == 2
+                && call.audio.line == nil && DuetTransport.calls == calls+1)
+        }
+        DuetTransport.quiet = false
         for scenario in ["fail","stop","revoke","inactive","interrupt","success"] {
             ConsentStore.agreed = true
             UIApplication.shared.applicationState = .active
@@ -115,5 +144,5 @@ class LiveRecovery(unittest.TestCase):
             exe = Path(d) / "replay"
             subprocess.run(["swiftc", "-parse-as-library", str(path), "-o", str(exe)], check=True, timeout=90)
             out = subprocess.check_output([str(exe)], text=True, timeout=12)
-        self.assertEqual(len(out.splitlines()), 9)
+        self.assertEqual(len(out.splitlines()), 23)
         self.assertNotIn("false", out)
