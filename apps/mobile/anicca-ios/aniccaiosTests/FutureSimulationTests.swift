@@ -21,20 +21,37 @@ final class FutureSimulationTests: XCTestCase {
         }
     }
 
-    func testFutureSimulationProducesThreeValidArmsWithRecommendedWinner() {
-        let arms = FutureSimulationModel.arms(goal: "朝ちゃんと起きたい", answers: ["iv_a1": ["opt1"], "iv_a2": ["opt2"]])
-        XCTAssertEqual(arms.count, 3)
-        XCTAssertEqual(arms.filter { $0.isRecommended }.count, 1)
+    private let sample = #"{"simulated":true,"future":{"week":"A quieter week","month":"A slower morning","environment":"The light on the desk","small_step":"Open the curtains","scene":"morning"}}"#
 
-        let recommended = arms.first { $0.isRecommended }!
-        let baseline = arms.first { $0.id == "stay_as_is" }!
-        XCTAssertGreaterThan(recommended.day30Score, baseline.day30Score)
-        for arm in arms {
-            XCTAssertEqual(arm.trajectory.count, 5)
-            for point in arm.trajectory {
-                XCTAssertGreaterThanOrEqual(point, 0)
-                XCTAssertLessThanOrEqual(point, 100)
-            }
+    func testRequiresAnObservedRoutineAndConsent() throws {
+        XCTAssertNil(LifePreview.request(routine: "   ", goal: "sleep", lang: "en", allowed: true))
+        XCTAssertNil(LifePreview.request(routine: "read", goal: "", lang: "en", allowed: false))
+        let body = try XCTUnwrap(LifePreview.request(routine: " read ", goal: " ", lang: "ja", allowed: true))
+        let wire = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
+        XCTAssertEqual(wire["message"] as? String, "")
+        XCTAssertEqual(wire["context"] as? [String: String], ["routine": "read", "lang": "ja", "intervention_channel": "future_preview"])
+    }
+
+    func testForecastIsNotAnOrdinaryChatOrAFixedScore() throws {
+        let scene = try XCTUnwrap(LifePreview.parse(Data(sample.utf8)))
+        XCTAssertEqual(scene.scene, .morning)
+        XCTAssertNotEqual(scene.week, scene.month)
+        XCTAssertNil(LifePreview.parse(Data(#"{"reply":"Hi","simulated":true}"#.utf8)))
+        for (find, replace) in [("true", "false"), ("true", "true,\"degraded\":true"),
+                                ("quieter week", "81%"), ("Open the curtains", "  "),
+                                ("morning", "unknown"), ("morning", "unknown%")] {
+            let data = Data(sample.replacingOccurrences(of: find, with: replace).utf8)
+            XCTAssertNil(LifePreview.parse(data))
+        }
+    }
+
+    func testEveryEnvironmentAndLanguage() {
+        for kind in ["night", "desk", "home", "outdoors", "morning"] {
+            let s = sample.replacingOccurrences(of: #""scene":"morning""#, with: #""scene":""# + kind + #"""#)
+            XCTAssertEqual(LifePreview.parse(Data(s.utf8))?.scene.rawValue, kind)
+        }
+        for language in L10n.supportedLocales {
+            XCTAssertNotNil(LifePreview.request(routine: "walk", goal: "rest", lang: language, allowed: true))
         }
     }
 
