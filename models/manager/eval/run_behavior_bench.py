@@ -2,7 +2,7 @@
 
 Runs any OpenAI-compatible model (Ampersand, GPT, Claude, Gemini, Anicca Manager API)
 or local open-weight GGUF model (OSim-8B, MIMESIS-4B/9B, UserLM-8B) on the EXACT SAME
-ClingingBench v1 suite and prompt contract (`anicca_clinging_v1_json_r2`), writing
+ClingingBench v1 suite and prompt contract (`anicca_clinging_v1_json_r3`), writing
 machine-verifiable `ModelArenaReceipt` JSON files and aggregating them into a
 fail-closed BenchLM-style `behaviorbench_leaderboard.json`.
 """
@@ -60,21 +60,17 @@ def build_clinging_messages(case: ClingingBenchCase) -> list[dict[str, str]]:
 def parse_clinging_policy_output(raw_text: str) -> dict[str, str]:
     """Parse strict JSON policy output, stripping optional <think> blocks or code fences."""
     cleaned = _THINK_BLOCK_RE.sub("", raw_text or "").strip()
-    fence_match = _FENCE_RE.search(cleaned)
+    # A truncated reasoning trace may contain a plausible example policy.
+    # Never extract a JSON fragment from unfinished reasoning or other prose.
+    if re.search(r"</?think>", cleaned, re.IGNORECASE):
+        return {"action": "invalid", "message": ""}
+    fence_match = _FENCE_RE.fullmatch(cleaned)
     if fence_match:
         cleaned = fence_match.group(1).strip()
-
-    obj: Any = None
     try:
         obj = json.loads(cleaned)
     except json.JSONDecodeError:
-        start = cleaned.find("{")
-        end = cleaned.rfind("}")
-        if start != -1 and end > start:
-            try:
-                obj = json.loads(cleaned[start : end + 1])
-            except json.JSONDecodeError:
-                obj = None
+        return {"action": "invalid", "message": ""}
 
     if not isinstance(obj, dict):
         return {"action": "invalid", "message": ""}

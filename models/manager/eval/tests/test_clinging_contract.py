@@ -34,6 +34,10 @@ def test_clinging_prompt_and_message_survive_llama_round_trip():
 
 
 @pytest.mark.parametrize("content", [
+    '<think>consider {"action":"send","message":"Try."}',
+    'answer: {"action":"send","message":"Try."}',
+    'text before ```json\n{"action":"pass","message":""}\n```',
+    '{"action":"send","message":"Try."} extra',
     "", "invalid", "<think>unfinished", '{"action":"unknown"}',
     '{"action":"send","message":"   "}',
 ])

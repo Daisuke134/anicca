@@ -133,7 +133,7 @@ PolicyCallable = Callable[[ClingingBenchCase], Mapping[str, object]]
 
 
 # Do not pool earlier GGUF runs that used the generic prompt and lenient parser.
-CLINGING_CONTRACT = "anicca_clinging_v1_json_r2"
+CLINGING_CONTRACT = "anicca_clinging_v1_json_r3"
 
 
 def evaluate_model_same_arena(
