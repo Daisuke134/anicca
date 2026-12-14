@@ -7,15 +7,20 @@ struct MainTabsView: View {
     @State private var keyboardVisible = false
 
     var body: some View {
-        TabView(selection: $tab) {
-            ChatView(onGift: { tab = 4 }).tag(0).toolbar(.hidden, for: .tabBar)
-            InterviewHomeView().tag(1).toolbar(.hidden, for: .tabBar)
-            FutureSimulationView(onApplyInHome: { tab = 0 }).tag(2).toolbar(.hidden, for: .tabBar)
-            DailyGoalsView().tag(3).toolbar(.hidden, for: .tabBar)
-            GrowthView().tag(4).toolbar(.hidden, for: .tabBar)
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !keyboardVisible { dock }
+        // TabView may ignore a parent's safeAreaInset, placing the text field
+        // under the dock. Reserve distinct layout space for both hit targets.
+        VStack(spacing: 0) {
+            TabView(selection: $tab) {
+                ChatView(onGift: { tab = 4 }).tag(0).toolbar(.hidden, for: .tabBar)
+                InterviewHomeView().tag(1).toolbar(.hidden, for: .tabBar)
+                FutureSimulationView(onApplyInHome: { tab = 0 }).tag(2).toolbar(.hidden, for: .tabBar)
+                DailyGoalsView().tag(3).toolbar(.hidden, for: .tabBar)
+                GrowthView().tag(4).toolbar(.hidden, for: .tabBar)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if !keyboardVisible {
+                dock.fixedSize(horizontal: false, vertical: true)
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
             keyboardVisible = true

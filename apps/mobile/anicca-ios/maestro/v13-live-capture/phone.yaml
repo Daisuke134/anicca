@@ -15,7 +15,9 @@ appId: ai.anicca.app.ios
 - tapOn: { id: "v13-tab-0" }
 - tapOn: { id: "v13-chat-input" }
 - inputText: "もしもし、絶対に起こさない目覚まし時計の会社ですか？"
-- pressKey: Enter
+- assertVisible: { id: "v13-chat-send" }
+- takeScreenshot: 15b-phone-typing
+- tapOn: { id: "v13-chat-send" }
 - extendedWaitUntil: { visible: { id: "v13-chat-reply" }, timeout: 25000 }
 - assertNotVisible: { id: "v13-chat-typing" }
 - takeScreenshot: 16-phone-reply
