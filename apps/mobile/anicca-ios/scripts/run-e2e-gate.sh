@@ -159,6 +159,7 @@ FLOWS=(
   "03b-living-home-words-changed"
   "04-poyo-on-home"
   "05-settings-round-trip"
+  "06-chat-reply"
 )
 declare -a FLOW_STATUS
 OVERALL=0
@@ -190,6 +191,13 @@ reboot_sim() {
 run_flow() {
   local name=$1
   local attempt rc
+  # A failed prerequisite leaves the session in an unknown state. Do not send.
+  if [[ $name == 06-chat-reply && ( $OVERALL != 0 || -e "$EVIDENCE/junit/$name.xml" ) ]]; then
+    FLOW_STATUS+=("$name=failed")
+    OVERALL=1
+    echo "   -> chat blocked by a failed prerequisite or stale report"
+    return
+  fi
   for attempt in 1 2; do
     echo "== maestro: $name (attempt $attempt) =="
     run_capped 1500 maestro test --device "$UDID" "maestro/gate/$name.yaml" \
@@ -197,7 +205,30 @@ run_flow() {
       --test-output-dir "$EVIDENCE/maestro-tests" \
       > "$EVIDENCE/logs/$name.log" 2>&1
     rc=$?
+    if [[ $name == 06-chat-reply && $rc == 0 ]]; then
+      # A filtered-out or skipped flow can exit zero. Require a new JUnit case.
+      python3 - "$EVIDENCE/junit/$name.xml" <<'PY' || rc=1
+import sys
+import xml.etree.ElementTree as ET
+
+try:
+    root = ET.parse(sys.argv[1]).getroot()
+except (OSError, ET.ParseError):
+    sys.exit("Missing or unreadable chat report")
+if root.tag not in ("testsuite", "testsuites") or len(list(root.iter("testcase"))) != 1:
+    sys.exit("Expected exactly one chat case")
+for node in root.iter():
+    if node.tag in ("failure", "error", "skipped") or node.get("status", "").lower() in (
+        "failed", "error", "skipped", "notrun", "disabled"):
+        sys.exit("Chat did not pass")
+    if any(node.get(k, "0") != "0" for k in ("failures", "errors", "skipped", "disabled")):
+        sys.exit("Chat report contains failures or skipped cases")
+PY
+    fi
     if [[ $rc == 0 ]]; then FLOW_STATUS+=("$name=passed"); echo "   -> rc=0"; return; fi
+    # Never repeat a potentially submitted chat turn, even after a driver
+    # failure. A timeout with a partial log is not sufficient proof here.
+    if [[ $name == 06-chat-reply ]]; then break; fi
     # Maestro's own verdict line is authoritative for the flow's steps:
     # in run 45841118170 flow 03 printed "[Passed] ... (14m 48s)" and
     # then the process wedged in driver teardown until the cap killed
@@ -262,6 +293,8 @@ reboot_sim
 run_flow "04-poyo-on-home"
 reboot_sim
 run_flow "05-settings-round-trip"
+reboot_sim
+run_flow "06-chat-reply"
 
 # --- 4. Verdict ------------------------------------------------------
 FINISHED_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")

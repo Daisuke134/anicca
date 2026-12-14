@@ -8,6 +8,43 @@ import Foundation
 @MainActor
 @Suite(.serialized)
 struct ChatDeadlineTests {
+    @Test func malformedSuccessFlagsCannotCountAsGeneratedReplies() async {
+        for body in [
+            #"{"simulated":1,"choice":"listen","reply":"hi"}"#,
+            #"{"simulated":true,"degraded":"true","choice":"listen","reply":"hi"}"#,
+            #"{"simulated":true,"degraded":null,"choice":"listen","reply":"hi"}"#,
+            #"{"simulated":true,"degraded":0,"choice":"listen","reply":"hi"}"#
+        ] {
+            StubChatURLProtocol.reset()
+            StubChatURLProtocol.handler = { req in
+                if req.url?.path.hasSuffix("/auth/guest") == true { return (200, Data(#"{"token":"t"}"#.utf8)) }
+                return (200, Data(body.utf8))
+            }
+            let client = ChatClient(baseURL: URL(string: "https://test.local/api")!,
+                                    chatSession: StubChatURLProtocol.session())
+            let outcome = await client.reply(to: "test", context: ["intervention_channel": "chat"])
+            guard case .failure("decode", _) = outcome else {
+                Issue.record("invalid simulation flags accepted")
+                continue
+            }
+        }
+    }
+
+    @Test func malformedRetryFlagCannotReplayAPost() async {
+        for body in [#"{"retryable":1}"#, #"{"retryable":"false"}"#, #"{"retryable":null}"#, "bad gateway"] {
+            StubChatURLProtocol.reset()
+            StubChatURLProtocol.handler = { req in
+                if req.url?.path.hasSuffix("/auth/guest") == true { return (200, Data(#"{"token":"t"}"#.utf8)) }
+                return (503, Data(body.utf8))
+            }
+            let client = ChatClient(baseURL: URL(string: "https://test.local/api")!,
+                                    chatSession: StubChatURLProtocol.session())
+            let outcome = await client.reply(to: "test", context: ["intervention_channel": "chat"])
+            guard case .failure("http_503", _) = outcome else { Issue.record("expected 503"); return }
+            #expect(StubChatURLProtocol.requestCount(suffix: "/manager/chat") == 1)
+        }
+    }
+
     @Test func simulatedPassIsNeitherAnErrorNorAGeneratedMessage() async {
         StubChatURLProtocol.reset()
         StubChatURLProtocol.handler = { req in

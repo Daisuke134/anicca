@@ -1,0 +1,114 @@
+"""Offline release checks. Never launch the app, a simulator or a network call."""
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+
+APP = Path(__file__).resolve().parents[2]
+GATE = APP / "maestro/gate"
+CAPTURE = APP / "maestro/v13-live-capture"
+RUNNER = (APP / "scripts/run-e2e-gate.sh").read_text()
+CHAT = "06-chat-reply"
+
+
+class ChatGateTests(unittest.TestCase):
+    def test_chat_is_a_distinct_required_flow(self):
+        self.assertIn(f'"{CHAT}"', RUNNER.split("FLOWS=(")[1].split(")")[0])
+        launched = re.findall(r'^run_flow "([^"]+)"', RUNNER, re.MULTILINE)
+        self.assertEqual(launched[-2:], ["05-settings-round-trip", CHAT])
+        self.assertEqual(launched.count(CHAT), 1)
+        self.assertTrue((GATE / f"{CHAT}.yaml").is_file())
+
+    def test_manifest_records_every_flow_including_failed_chat(self):
+        names = re.findall(r'^run_flow "([^"]+)"', RUNNER, re.MULTILINE)
+        writer = RUNNER.split("# --- 4. Verdict", 1)[1].split("<<'PY'\n", 1)[1].split("\nPY\n", 1)[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            for status in ("passed", "failed"):
+                results = ",".join(name + "=" + (status if name == CHAT else "passed") for name in names)
+                args = [tmp, "start", "end", "1.0", "123", "commit", "cli", "runtime",
+                        "device", results, '{"status":"passed"}']
+                subprocess.run([sys.executable, "-", *args], input=writer, text=True,
+                               env={}, capture_output=True, check=True)
+                manifest = json.loads(Path(tmp, "gate-result.json").read_text())
+                self.assertEqual([row["name"] for row in manifest["flows"]], names)
+                self.assertEqual(manifest["flows"][-1], {"name": CHAT, "status": status})
+
+    def test_gate_and_capture_check_freshness_before_sending(self):
+        for flow, send, shot in [
+            (CAPTURE / "capture.yaml", "- pressKey: Enter", "16b-chat-reply"),
+            (CAPTURE / "phone.yaml", '- tapOn: { id: "v13-chat-send", retryTapIfNoChange: false }', "16-phone-reply"),
+            (GATE / f"{CHAT}.yaml", '- tapOn: { id: "v13-chat-send", retryTapIfNoChange: false }', "gate-06-chat-reply"),
+        ]:
+            with self.subTest(flow=flow.name):
+                self.assertTrue(flow.is_file())
+                # The capture workflow removes every assertVisible line outside Japanese.
+                source = "\n".join(line for line in flow.read_text().splitlines()
+                                   if "assertVisible" not in line)
+                self.assertEqual(source.count(send), 1)
+                before, after = source.split(send)
+                before = before.rsplit("- inputText:", 1)[0]
+                for state in ("reply", "typing", "retry", "offline"):
+                    self.assertIn('- assertNotVisible: { id: "v13-chat-' + state + '" }', before)
+                hook = after.split(shot)[0]
+                self.assertIn(shot, after)
+                # A standalone copy must not depend on its path relative to gate/.
+                self.assertNotIn("runFlow:", hook)
+                self.assertNotIn("optional:", hook)
+                self.assertIn(r"""visible: { id: "v13-chat-reply", text: '(?s).*\S.*' }""", hook)
+                self.assertIn("timeout: 25000", hook)
+                for state in ("typing", "retry", "offline"):
+                    self.assertIn('- assertNotVisible: { id: "v13-chat-' + state + '" }', hook)
+                self.assertIn('- assertNotVisible: { id: "v13-chat-reply", index: 1 }', hook)
+
+    def test_no_second_send_on_runner_timeout_or_driver_failure(self):
+        # Exercise the shell function with a stub instead of starting Maestro.
+        function = RUNNER[RUNNER.index("run_flow() {"):].split("\n}", 1)[0] + "\n}"
+        ok = '<testsuite tests="1"><testcase name="chat"/></testsuite>'
+        cases = [
+            (0, ok, 0, True), (1, ok, 0, False), (124, ok, 0, False),
+            (0, "", 0, False), (0, "<testsuite/>", 0, False),
+            (0, "<testsuite", 0, False),
+            (0, "<testsuite><testcase><skipped/></testcase></testsuite>", 0, False),
+            (0, "<testsuite><testcase><failure/></testcase></testsuite>", 0, False),
+            (0, ok, 1, False), (0, "stale", 0, False),
+            (0, '<testsuite skipped="1"><testcase/></testsuite>', 0, False),
+            (0, '<testsuite><testcase status="notrun"/></testsuite>', 0, False),
+            (0, '<testsuite><testcase/><testcase/></testsuite>', 0, False),
+            (0, '<testsuites>' + ok + '</testsuites>', 0, True),
+        ]
+        for rc, report, earlier_failure, passed in cases:
+            with self.subTest(rc=rc, report=report, earlier_failure=earlier_failure), tempfile.TemporaryDirectory() as tmp:
+                Path(tmp, "logs").mkdir()
+                Path(tmp, "junit").mkdir()
+                if report == "stale":
+                    Path(tmp, "junit/06-chat-reply.xml").write_text(ok)
+                script = """
+set -uo pipefail
+EVIDENCE=$1
+UDID=dummy
+OVERALL=$EARLIER
+FLOW_STATUS=()
+run_capped() {
+  echo call >> "$EVIDENCE/calls"
+  echo '[Passed] teardown IOSDriverTimeoutException'
+  if [[ -n "$REPORT" ]]; then echo "$REPORT" > "$EVIDENCE/junit/06-chat-reply.xml"; fi
+  return "$CODE"
+}
+reboot_sim() { exit 99; }
+""" + function + """
+run_flow "06-chat-reply"
+echo "$OVERALL ${FLOW_STATUS[*]}"
+"""
+                result = subprocess.run(["bash", "-c", script, "_", tmp],
+                                        env={"CODE": str(rc), "PATH": "/bin:/usr/bin",
+                                             "REPORT": report, "EARLIER": str(earlier_failure)},
+                                        capture_output=True, text=True, check=True)
+                if earlier_failure or report == "stale":
+                    self.assertFalse(Path(tmp, "calls").exists())
+                else:
+                    self.assertEqual(Path(tmp, "calls").read_text(), "call\n")
+                expected = "0 06-chat-reply=passed" if passed else "1 06-chat-reply=failed"
+                self.assertEqual(result.stdout.splitlines()[-1], expected)
