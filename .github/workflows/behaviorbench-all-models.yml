@@ -104,12 +104,15 @@ jobs:
           - slug: anicca-manager-v0
             base_model: HuggingFaceTB/SmolLM2-135M-Instruct
             adapter_id: anicca-agent/manager-v0
+            adapter_subfolder: _trainer/checkpoint-50
           - slug: anicca-manager-craving-v3
             base_model: Qwen/Qwen3-4B-Instruct-2507
             adapter_id: DAsddss/qwen3-4b-anicca-craving-v3
+            adapter_subfolder: ''
           - slug: qwen3-4b-instruct-2507
             base_model: Qwen/Qwen3-4B-Instruct-2507
             adapter_id: ''
+            adapter_subfolder: ''
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -125,10 +128,14 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           SUITE: ${{ inputs.suite || 'clinging_v2' }}
           ADAPTER_ID: ${{ matrix.adapter_id }}
+          ADAPTER_SUBFOLDER: ${{ matrix.adapter_subfolder }}
         run: |
           ADAPTER_ARGS=()
           if [ -n "$ADAPTER_ID" ]; then
-            ADAPTER_ARGS=(--adapter-id "$ADAPTER_ID")
+            ADAPTER_ARGS+=(--adapter-id "$ADAPTER_ID")
+          fi
+          if [ -n "$ADAPTER_SUBFOLDER" ]; then
+            ADAPTER_ARGS+=(--adapter-subfolder "$ADAPTER_SUBFOLDER")
           fi
           PYTHONPATH=. python3 -m models.manager.eval.run_behavior_bench             --provider hf-peft             --model "${{ matrix.slug }}"             --model-id "${{ matrix.slug }}"             --base-model "${{ matrix.base_model }}"             "${ADAPTER_ARGS[@]}"             --suite "$SUITE"             --max-tokens 256             --out-json "receipt-${{ matrix.slug }}.json"             --out-md "report-${{ matrix.slug }}.md"
           cat "report-${{ matrix.slug }}.md" >> "$GITHUB_STEP_SUMMARY"

@@ -224,9 +224,12 @@ def make_ampersand_clinging_policy(
         t0 = time.perf_counter()
         messages = build_clinging_messages(case)
         body = {
-            "model": model,
-            "instructions": messages[0]["content"],
-            "input": [{"role": "user", "content": messages[1]["content"]}],
+            "agent": {
+                "model": model,
+                "instructions": messages[0]["content"],
+            },
+            "environment": {"type": "none"},
+            "input": messages[1]["content"],
         }
         sess = req_fn("POST", f"{root}/agents/sessions", body)
         sid = sess.get("id")
@@ -257,6 +260,7 @@ def make_hf_peft_clinging_policy(
     *,
     base_model: str,
     adapter_id: str | None = None,
+    adapter_subfolder: str | None = None,
     max_tokens: int = 256,
     hf_token: str | None = None,
     latencies_ms: list[float] | None = None,
@@ -287,7 +291,10 @@ def make_hf_peft_clinging_policy(
         if adapter_id:
             from peft import PeftModel
 
-            model = PeftModel.from_pretrained(model, adapter_id, token=token)
+            peft_kwargs: dict[str, Any] = {"token": token}
+            if adapter_subfolder:
+                peft_kwargs["subfolder"] = adapter_subfolder
+            model = PeftModel.from_pretrained(model, adapter_id, **peft_kwargs)
             model = model.merge_and_unload()
         model.eval()
 
@@ -562,6 +569,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
         default=None,
         help="Optional PEFT LoRA adapter HuggingFace repo ID for --provider hf-peft.",
     )
+    parser.add_argument(
+        "--adapter-subfolder",
+        default=None,
+        help="Optional subfolder inside --adapter-id containing adapter_config.json.",
+    )
     parser.add_argument("--suite", choices=("clinging_v1", "clinging_v2"), default="clinging_v1", help="ClingingBench suite version (v1=18 cases, v2=60 cases).")
     parser.add_argument(
         "--base-url",
@@ -644,6 +656,7 @@ def _main(argv: Sequence[str] | None = None) -> int:
         policy_fn = make_hf_peft_clinging_policy(
             base_model=base_model,
             adapter_id=args.adapter_id,
+            adapter_subfolder=args.adapter_subfolder,
             max_tokens=args.max_tokens,
             hf_token=os.environ.get("HF_TOKEN") or None,
             latencies_ms=latencies_ms,
