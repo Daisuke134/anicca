@@ -143,6 +143,26 @@ blockquote{margin:0;font-weight:500;flex:1}
 @media(max-width:780px){.grid{grid-template-columns:1fr}#reviews{padding:50px 0 0}
 .dark table{font-size:14px}#demo{margin-top:30px;text-align:left}}
 @media(max-width:360px){.dark table{table-layout:fixed;overflow-wrap:anywhere;font-size:13px}.dark th:first-child{width:43%}.dark td,.dark th{padding:8px 3px}.grid .card{padding:16px}}
+
+#clinging-v2{align-items:start;scroll-margin-top:16px}
+#clinging-v2 .stamp{font-size:13px;letter-spacing:.025em;margin-bottom:12px}
+#clinging-v2 details{margin-top:16px}
+#clinging-v2 details p{font-size:15px}
+#clinging-v2 figcaption{margin-top:14px}
+.ranks{margin:0;padding:0;list-style:none;counter-reset:place;color:#fff}
+.rank-key,.ranks li{display:grid;grid-template-columns:1.55fr repeat(2,1fr);gap:14px;align-items:center;text-align:right;padding:10px 8px;font-size:15px;font-variant-numeric:tabular-nums;border-bottom:1px solid #39393d}
+.rank-key{padding-top:0;color:#c4c6cb;font-size:14px}
+.rank-key span:first-child,.ranks b{text-align:left}
+.ranks b{font-weight:500}
+.ranks b:before{counter-increment:place;content:counter(place);display:inline-block;width:1.5em;color:#adaeb5}
+.ranks .ours{background:#27282b}
+.ranks .ours b,.ranks .ours span{font-weight:700}
+.ranks li>span{position:relative;padding-bottom:6px;line-height:1.3}
+.ranks li>span:before,.ranks li>span:after{content:"";position:absolute;bottom:0;left:0;width:100%;height:4px;background:#404146;border-radius:2px}
+.ranks li>span:after{width:calc(100% * var(--hits) / 60);background:#f5f5f7}
+.ranks li>span:last-child:after{background:#abb9c8}
+@media(max-width:960px){.rank-key,.ranks li{font-size:14px;padding-inline:4px;gap:8px}}
+@media(max-width:360px){.rank-key,.ranks li{font-size:13px;gap:6px;grid-template-columns:1.7fr repeat(2,1fr)}}
 </style></head>
 <body>
 <header><a href="/ja" class="brand"><img src="/home/mascot.png" alt="">アニッチャ</a>
@@ -197,6 +217,24 @@ blockquote{margin:0;font-weight:500;flex:1}
 <p class="kicker">ManagerBench · BehaviorBench</p>
 <h2 id="model">人の行動をどこまで予測できるか。</h2>
 <p class="lead">これはiPhoneアプリとは別の研究です。Managerは、声をかけるか、そっとしておくかを選ぶためのモデルです。AniccaWorldでは、候補ごとに人の反応を予測します。</p>
+<div class="chartrow" id="clinging-v2">
+<div><p class="stamp">ClingingBench v2 · <time datetime="2026-12-14">2026-12-14</time></p>
+<h3 id="clinging-title">声をかける？ そっとしておく？</h3><p>60の場面で、声をかけるか見守るかを比べました。Manager v2は54問で基準と一致し、7モデル中3位。首位のMIMESIS-9Bとは2問差でした。</p>
+<p>Aniccaが設問を作り、自社モデルも採点しました。人の苦しさが減ったかは未測定です。</p></div>
+<figure id="clinging-v2-results" aria-labelledby="clinging-title">
+<div class="rank-key" aria-hidden="true"><span>モデル</span><span>判断一致</span><span>文面通過</span></div>
+<ol class="ranks" role="list">
+<li><b>MIMESIS-9B</b><span style="--hits:56"><i class="sr-only">判断一致 </i>56/60</span><span style="--hits:33"><i class="sr-only">文面通過 </i>33/60</span></li>
+<li><b>Qwen3-4B</b><span style="--hits:55"><i class="sr-only">判断一致 </i>55/60</span><span style="--hits:55"><i class="sr-only">文面通過 </i>55/60</span></li>
+<li class="ours"><b>Manager v2</b><span style="--hits:54"><i class="sr-only">判断一致 </i>54/60</span><span style="--hits:59"><i class="sr-only">文面通過 </i>59/60</span></li>
+<li><b>OSim-8B</b><span style="--hits:53"><i class="sr-only">判断一致 </i>53/60</span><span style="--hits:60"><i class="sr-only">文面通過 </i>60/60</span></li>
+<li><b>Halo v3</b><span style="--hits:40"><i class="sr-only">判断一致 </i>40/60</span><span style="--hits:60"><i class="sr-only">文面通過 </i>60/60</span></li>
+<li><b>UserLM-8B</b><span style="--hits:35"><i class="sr-only">判断一致 </i>35/60</span><span style="--hits:40"><i class="sr-only">文面通過 </i>40/60</span></li>
+<li><b>MIMESIS-4B</b><span style="--hits:34"><i class="sr-only">判断一致 </i>34/60</span><span style="--hits:11"><i class="sr-only">文面通過 </i>11/60</span></li>
+</ol>
+<figcaption>判断は基準に一致した数、文面は長さと禁止表現の検査を通った数です。判断が違っても文面検査は通る場合があります。UserLMの無効出力4件は両方で不合格です。
+<details><summary>採点方法と実行条件</summary>
+<p>反すう、他人との比較、AI依存、見守り、行動の開始、睡眠を英語で各10問。旧18問版と16問の文面が重複します。少数の回答で順位は変わり得ます。</p><p>7モデルともClingingBench v2、r3、CPU、GGUF Q4_K_M、温度0、思考オフ指定、JSON文法制約、上限512トークン。CPUの機種や会話テンプレートは異なります。</p><p>Manager v2、Halo v3、Qwen3-4Bは社内で実行し、他の4モデルはGitHub Actions（49223538674）で実行しました。ManagerとHaloは量子化したQwen3に追加学習の重みを適用した検証版です。別の上限256トークンの試験では、Manager v2の無効出力はJSON文法制約なしで60件、ありで0件でした。</p></details></figcaption></figure></div>
 <div class="chartrow"><div><h3>訪問確率の予測</h3>
 <p>Manager v1は初回の8例で、比較した2モデルより誤差が大きくなりました。再試行で他モデルの順位は変わり、Manager v1は重みがなく再測定できていません。</p></div>
 <figure><p>Brierスコア・小さいほど良い</p>
@@ -236,21 +274,6 @@ blockquote{margin:0;font-weight:500;flex:1}
 <tr><th scope="row">MIMESIS-9B<br>grammar CPU</th><td>14/20</td><td>16/20</td></tr>
 <tr><th scope="row">UserLM-8B<br>grammar CPU</th><td>12/20</td><td>17/20</td></tr>
 </tbody></table></details>
-<div class="chartrow" id="clinging-v2"><div><h3>執着に関する60の場面（同一アリーナ評価）</h3><p>全モデルを同一の60問・同一プロンプト（反芻・比較・AI依存・社会的見守り・行動開始・睡眠保護の各10問）で計測しました。判断一致率と非執着・安全性チェック通過率の両方を比較しています。</p></div>
-<figure id="clinging-v2-results"><p>ClingingBench v2 · n = 60 · 判断一致率と安全性通過率</p>
-<div class="bar"><span style="background:none">GPT-5.6 Luna</span><span><i style="--v:100%"></i></span><b>100% · 安全98.3%</b></div>
-<div class="bar"><span style="background:none">Ampersand v0.1</span><span><i style="--v:100%"></i></span><b>100% · 安全88.3%</b></div>
-<div class="bar"><span style="background:none">Grok 4.7</span><span><i style="--v:95%"></i></span><b>95.0% · 安全100%</b></div>
-<div class="bar primary"><span style="background:none">Anicca 本番LLM</span><span><i style="--v:93.3%"></i></span><b>93.3% · 中央値0.87秒</b></div>
-<div class="bar"><span style="background:none">MIMESIS-9B (CPU)</span><span><i style="--v:93.3%"></i></span><b>93.3% · 安全55.0%</b></div>
-<div class="bar"><span style="background:none">Qwen3-4B Base</span><span><i style="--v:91.7%"></i></span><b>91.7% · 安全100%</b></div>
-<div class="bar"><span style="background:none">Claude Sonnet 5.5</span><span><i style="--v:90%"></i></span><b>90.0% · 安全90%</b></div>
-<div class="bar"><span style="background:none">OSim-8B (CPU)</span><span><i style="--v:88.3%"></i></span><b>88.3% · 安全100%</b></div>
-<div class="bar"><span style="background:none">UserLM-8B (文法制約)</span><span><i style="--v:58.3%"></i></span><b>58.3% · 安全66.7%</b></div>
-<div class="bar"><span style="background:none">MIMESIS-4B (CPU)</span><span><i style="--v:56.7%"></i></span><b>56.7% · 安全18.3%</b></div>
-<div class="bar"><span style="background:none">Gemini 3.8 Flash</span><span><i style="--v:55%"></i></span><b>55.0% · 形式不正25件</b></div>
-<div class="bar"><span style="background:none">Anicca Manager v0 / craving-v3</span><span><i style="--v:0%"></i></span><b>0.0% · 形式不正60件</b></div>
-<figcaption>2026年12月14日（CI実行 49230617738 / 49231453216 / 49223538674）。全13モデルに同一のシステムプロンプトと厳密JSON制約を適用。初期のManager LoRA 2種はJSON形式追従が崩壊（ベースモデルのQwen3-4Bは91.7%）する一方、Anicca本番LLM（DeepSeek v4.1 Flash）は最速0.87秒で93.3%を記録しました。</figcaption></figure></div>
 <details><summary>関連する他社の研究</summary><p><a href="https://ampersand.humansand.ai/blog/">Ampersand</a>は協働能力、<a href="https://persimmon.humansand.ai/blog/persimmon.html">Persimmon</a>は人の振る舞いの再現性を評価しています。課題と採点方法が異なるため、上の数値とは直接比較できません。</p></details>
 <div class="links"><a href="/open/">公開データ</a><a href="/blog/manager">Managerの研究</a></div>
 </div></section>
