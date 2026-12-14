@@ -127,11 +127,62 @@ struct DecisionRecorderTests {
         }
     }
 
+    @Test("opening chat cannot enroll reminders delivered before this person's opt-in")
+    func deliveryBeforeConsent() {
+        let (r, defaults) = freshRecorder()
+        let t = Date(timeIntervalSince1970: 1_765_300_000)
+        r.setConsent(true, at: t)
+        r.pushReminder(caseId: "before", deliveredAt: t-1, outcome: "notification_opened", outcomeAt: t+1)
+        #expect(r.pending.isEmpty)
+        #expect(r.latestCase(within: 100, now: t+1) == nil)
+        let restarted = DecisionRecorder()
+        restarted.defaults = defaults
+        restarted.account = { "member-A" }
+        restarted.baseURL = { nil }
+        restarted.setConsent(true, at: t+5)
+        restarted.pushReminder(caseId: "at", deliveredAt: t)
+        #expect(restarted.pending.count == 2)
+        restarted.setConsent(false, at: t+6)
+        restarted.setConsent(true, at: t+8)
+        restarted.pushReminder(caseId: "between", deliveredAt: t+7)
+        #expect(restarted.pending.count == 1)
+        #expect(restarted.latestCase(within: 100, now: t+9) == nil)
+        restarted.pushReminder(caseId: "after", deliveredAt: t+9)
+        #expect(restarted.pending.count == 3)
+    }
+
+    @Test("unknown opt-in time on upgrade never backfills earlier reminders")
+    func consentWithoutStart() throws {
+        let (r, defaults) = freshRecorder()
+        let key = "anicca.decisionrecords.v2." + DecisionRecordBuilder.sha256Hex("member-A")
+        let legacy: [String: Any] = ["consent": true, "cases": [], "queue": []]
+        defaults.set(try PropertyListSerialization.data(fromPropertyList: legacy, format: .binary, options: 0), forKey: key)
+        #expect(r.hasConsent)
+        r.pushReminder(caseId: "legacy", deliveredAt: Date()-600)
+        #expect(r.pending.isEmpty)
+        r.pushReminder(caseId: "new", deliveredAt: Date()+1)
+        #expect(r.pending.count == 2)
+    }
+
+    @Test("an outcome cannot belong to a later decision")
+    func observationBeforeDecision() {
+        let (r, _) = freshRecorder()
+        let t = Date(timeIntervalSince1970: 1_765_300_000)
+        r.setConsent(true, at: t)
+        r.pushReminder(caseId: "push", deliveredAt: t+5, outcome: "notification_opened", outcomeAt: t+4)
+        r.record("completed_step", caseId: "push", at: t+4)
+        #expect(r.pending.count == 2)
+        r.chatReplyShown(caseId: "chat", priorTurns: 0, answers: [:], at: t+2)
+        #expect(r.latestCase(within: 100, now: t+3) == "chat")
+        #expect(r.latestCase(within: 100, now: t+1) == nil)
+    }
+
     @Test("a reminder recorded twice gives the same record ids")
     func pushIdempotent() throws {
         let (r, _) = freshRecorder()
         let at = Date(timeIntervalSince1970: 1_765_300_000)
-        try withConsent(r, true) {
+        r.setConsent(true, at: at-1)
+        do {
             r.pushReminder(caseId: "anicca-de-1", deliveredAt: at)
             r.pushReminder(caseId: "anicca-de-1", deliveredAt: at)
             #expect(r.pending.count == 4)
