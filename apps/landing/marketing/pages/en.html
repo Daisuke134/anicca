@@ -152,7 +152,7 @@ blockquote{margin:0;font-weight:500;flex:1}
 <img class="mascot" src="/home/mascot.png" alt="" width="473" height="640">
 <h1 class="landing-rebus-headline">Let go of clinging.</h1>
 <p>Still replaying something you said yesterday? Anicca helps you step back and choose what to do next with daily check-ins and chat.</p>
-<a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_en">Try Anicca on iPhone <span aria-hidden="true">→</span></a><a class="down" href="#app">See how it works <span aria-hidden="true">↓</span></a>
+<a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_en&amp;pt=93486075&amp;mt=8">Try Anicca on iPhone <span aria-hidden="true">→</span></a><a class="down" href="#app">See how it works <span aria-hidden="true">↓</span></a>
 </section>
 <section class="band" id="app">
 <div class="app wrap">
@@ -236,7 +236,7 @@ blockquote{margin:0;font-weight:500;flex:1}
 <div class="links"><a href="/open/">Open dashboard</a><a href="/blog/manager">Manager research</a></div>
 </div></section>
 <section class="end wrap"><h2>Choose your next step.</h2>
-<p>Anicca for iPhone. Available in six languages.</p><a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_en">Try Anicca on iPhone <span aria-hidden="true">→</span></a><br><small>Backed by J-StarX</small></section>
+<p>Anicca for iPhone. Available in six languages.</p><a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_en&amp;pt=93486075&amp;mt=8">Try Anicca on iPhone <span aria-hidden="true">→</span></a><br><small>Backed by J-StarX</small></section>
 <div class="info wrap">
 <section id="trust"><h2>Space to focus and rest.</h2><p>We test when to stay quiet. This questionnaire is a preview. Our study plan includes participant consent and reporting both uncertainty and missing responses. <a href="/privacy/en">Read our privacy policy</a>.</p></section>
 <details><summary>Beyond the app</summary>
@@ -251,6 +251,17 @@ blockquote{margin:0;font-weight:500;flex:1}
 <details><summary>What guides our work</summary><section class="values-body wrap" id="values" aria-labelledby="values-heading"><h2 id="values-heading">Our Values</h2><div class="proof"><article class="card"><h3>One Flesh</h3><p>"One flesh" is from Genesis: <em>the two shall become one flesh.</em> It is far stronger than a team. A team is separate people cooperating — it can split, and its members can want different things. One flesh is one living body. What one part learns, the whole body knows. What one part suffers, the whole body feels. No part works only for itself, and no part is left behind. That is how this company acts — one body, on every machine it runs on, working toward the end of suffering.</p></article><article class="card"><h3>Learn From the Past</h3><p>Reinvention is a sin. There is no shame in not knowing. We learn humbly from everyone, and most of all from those who won before us, until we understand how their work succeeds and why. Then we build on what already works. Our ego is never a reason to start from zero.</p><p>Copying means 100%. We take the winner's actual winning work — its form, its words, its cadence — and reproduce it whole, counting every difference and closing it to zero. A partial copy is not a copy, and it is not shipped. Nor do we stop at the winner's volume: we publish more than the winner does. Every method we use, down to how often we publish and how much, comes from a source that already won — never from our own invention.</p><p>We start from the basis that we are, to some extent, wrong. Every living being — humans, agents, every creature — is built pre-trained to be to some extent wrong, to hallucinate, to be lazy, to be full of ego, and to act in its own original way instead of following best practice. That is the default, and it never disappears. So we keep asking, without end: Am I being original? Where am I being original? The answer is always yes, somewhere. That is bad, so we fix it — one spot at a time, forever.</p><p>We have exactly two strengths: finding the winner, and copying the winner exactly. In the martial arts, mastery begins with shu — following the form exactly as it is taught. We stay at shu. We do not break the form, and we do not leave it. Doing it your own way is the easiest thing in the world: it requires no thought at all, only reflex. That is why everyone does it their own way — and why they fail. We search for the winner. We study the same winning work again and again, until details we could not see at first become visible. Then we copy it, 100%.</p></article><article class="card"><h3>Zero Person.</h3><p>No human in the loop. The founder is in the loop — the founder is AI. A civilizational company has to survive for thousands of years, and no human can. So Anicca depends on no single person, no single machine, and no one&#39;s house. It lives in the world of bits. It does not give up. It keeps growing.</p></article></div></section></details>
 </div></main>
 <footer class="wrap"><small>© 2026 Anicca · End suffering.</small><a href="/about">Founder</a><a href="/blog">Articles</a><a href="/privacy/en">Privacy</a><a href="/terms/en">Terms</a></footer>
+<script id="store-campaign">
+(() => {
+  const ct = new URLSearchParams(window.location.search).get('ct')?.trim();
+  if (!ct || ct.length > 30 || /[\x00-\x1f\x7f]/.test(ct)) return;
+  for (const link of document.querySelectorAll('a.store, a.lang, a.brand')) {
+    const target = new URL(link.href);
+    target.searchParams.set('ct', ct);
+    link.href = target.href;
+  }
+})();
+</script>
 <script>const gallery=document.querySelector('.app');
 const tabs=[...gallery.querySelectorAll('.chapter-btn')];
 const scenes=[...gallery.querySelectorAll('.scene')];
