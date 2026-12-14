@@ -4,11 +4,15 @@ Usage: python -m models.manager.product.export_cases /private/cases.db > /privat
 Never writes to the source DB or invents negative outcomes for missing callbacks.
 """
 import fcntl
+import hashlib
 import json
 import math
+import os
 import sqlite3
+import stat
 import sys
 import time
+from contextlib import ExitStack, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -109,6 +113,62 @@ def _v2_outcome(decision, events, now, window_sec):
     return 0.0, 'no_reaction_after_delivery', participant_benefit
 
 
+def _unique_fields(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError('duplicate journal field')
+    return obj
+
+
+def _present(path):
+    # A dangling symlink must not be mistaken for an absent signal.
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return False
+    return True
+
+
+def _shared_reader(path):
+    def safe_open(name, flags):
+        fd = os.open(name, flags | os.O_NOFOLLOW | os.O_NONBLOCK)
+        try:
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                raise OSError('unsafe journal path')
+            fcntl.flock(fd, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        except BaseException:
+            os.close(fd)
+            raise
+        return fd
+
+    return open(path, 'r', encoding='utf-8', opener=safe_open)
+
+
+@contextmanager
+def _journal_snapshot(path):
+    # The service atomically replaces the journal under a stable sibling
+    # lock. Legacy writers lock the journal itself. Never create either.
+    sibling = Path(str(path) + '.lock')
+    pending = Path(str(path) + '.repair-pending')
+    with ExitStack() as stack:
+        lock = stack.enter_context(_shared_reader(sibling)) if _present(sibling) else None
+        if _present(pending):
+            raise OSError('journal repair pending')
+        journal = stack.enter_context(_shared_reader(path))
+        yield journal
+        for name, stream in ((path, journal), (sibling, lock)):
+            if stream is None:
+                if _present(name):
+                    raise OSError('journal lock appeared')
+            else:
+                info = name.lstat()
+                if info.st_nlink != 1 or not os.path.samestat(info, os.fstat(stream.fileno())):
+                    raise OSError('journal changed')
+        if _present(pending):
+            raise OSError('journal repair pending')
+
+
 def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WINDOW_SEC,
                          *, require_decisions=False):
     """Read-only v2 ManagerBench exporter from the JSONL decision/event journal.
@@ -138,23 +198,29 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
     conflicts = set()
     rows_by_person = {}
     synthetic_by_person = {}
-    with journal_path.open('r', encoding='utf-8') as journal:
-        fcntl.flock(journal, fcntl.LOCK_SH)
+    with _journal_snapshot(journal_path) as journal:
         for line in journal:
-            line = line.strip()
-            if not line:
-                continue
-            row = json.loads(line)
+            if not line.endswith('\n'):
+                raise ValueError('incomplete journal record')
+            try:
+                row = json.loads(line, object_pairs_hook=_unique_fields)
+            except RecursionError as error:
+                raise ValueError('invalid journal record') from error
             if row.get('schema_version') != 'v2':
                 continue
             person = row['person_id']
+            if not isinstance(person, str) or not person or person.strip() != person:
+                raise ValueError('invalid journal subject')
             if require_decisions:
                 # Reuse the API contract on the original payload. The writer
                 # adds its own subject and transport id after validation.
                 from .decision_records import _validate_v2_record
-                if not isinstance(person, str) or not person.strip():
-                    raise ValueError('missing journal subject')
                 _validate_v2_record({k: v for k, v in row.items() if k not in ('person_id', 'record_id')})
+            if person not in rows_by_person:
+                # Older interrupted erasures can lack a repair signal.
+                digest = hashlib.sha256(b'decision-erasure\0' + person.encode()).hexdigest()
+                if _present(Path(str(journal_path) + '.erased-' + digest)):
+                    raise OSError('erased journal subject still present')
             rows_by_person[person] = rows_by_person.get(person, 0) + 1
             if row.get('is_synthetic') is True:
                 synthetic_by_person[person] = synthetic_by_person.get(person, 0) + 1
