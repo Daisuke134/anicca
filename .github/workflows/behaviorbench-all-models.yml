@@ -24,6 +24,11 @@ on:
         required: false
         default: true
         type: boolean
+      json_response_format:
+        description: 'Send response_format=json_object for OpenRouter API models'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -58,8 +63,23 @@ jobs:
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           SUITE: ${{ inputs.suite || 'clinging_v2' }}
+          JSON_MODE: ${{ inputs.json_response_format }}
         run: |
-          PYTHONPATH=. python3 -m models.manager.eval.run_behavior_bench             --provider openai-compatible             --base-url https://openrouter.ai/api/v1             --api-key-env OPENROUTER_API_KEY             --model "${{ matrix.model }}"             --model-id "${{ matrix.slug }}"             --suite "$SUITE"             --max-tokens 256             --out-json "receipt-${{ matrix.slug }}.json"             --out-md "report-${{ matrix.slug }}.md"
+          EXTRA_ARGS=()
+          if [ "$JSON_MODE" = "true" ]; then
+            EXTRA_ARGS+=(--json-response-format)
+          fi
+          PYTHONPATH=. python3 -m models.manager.eval.run_behavior_bench \
+            --provider openai-compatible \
+            --base-url https://openrouter.ai/api/v1 \
+            --api-key-env OPENROUTER_API_KEY \
+            --model "${{ matrix.model }}" \
+            --model-id "${{ matrix.slug }}" \
+            --suite "$SUITE" \
+            --max-tokens 256 \
+            "${EXTRA_ARGS[@]}" \
+            --out-json "receipt-${{ matrix.slug }}.json" \
+            --out-md "report-${{ matrix.slug }}.md"
           cat "report-${{ matrix.slug }}.md" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
