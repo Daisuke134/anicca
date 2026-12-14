@@ -7,3 +7,5 @@
 /* Notification permission description */
 "NSUserNotificationsUsageDescription" = "Anicca uses notifications to gently nudge you for waking up and routines.";
 
+"NSMicrophoneUsageDescription" = "Tap the microphone to dictate a message for up to 30 seconds. Audio stays on this device.";
+"NSSpeechRecognitionUsageDescription" = "Anicca transcribes your voice on this device. Review and edit the text before sending it to the AI.";
