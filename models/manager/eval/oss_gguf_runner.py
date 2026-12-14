@@ -195,7 +195,14 @@ def make_llama_adapter(
     extra = {'grammar': grammar_obj} if grammar_obj is not None else {}
 
     def _adapter(case):
-        messages = build_gguf_messages(case)
+        # A suite may supply its own wire contract. Preserve generic policy
+        # fallbacks only for suites that did not supply one.
+        messages = getattr(case, "policy_messages", None)
+        if messages is None:
+            messages = build_gguf_messages(case)
+            parse_policy = _parse_policy_json_text
+        else:
+            parse_policy = case.parse_policy
         started = clock()
         if use_prompt:
             prompt = renderer(messages)
@@ -231,7 +238,7 @@ def make_llama_adapter(
                 'thinking_chars': len(thinking),
                 'structured_json': _is_structured_policy(visible),
             })
-        return _parse_policy_json_text(content)
+        return parse_policy(content)
 
     _adapter.ablation_status = status
     return _adapter
