@@ -18,14 +18,13 @@ struct DecisionRecorderTests {
         let d = UserDefaults(suiteName: suite)!
         let r = DecisionRecorder()
         r.defaults = d
+        r.account = { "member-A" }
         r.baseURL = { nil }   // ネットワークには出さない
         return (r, d)
     }
 
-    private func withConsent(_ on: Bool, _ body: () throws -> Void) rethrows {
-        let prev = UserDefaults.standard.object(forKey: ResearchConsent.key)
-        UserDefaults.standard.set(on, forKey: ResearchConsent.key)
-        defer { UserDefaults.standard.set(prev, forKey: ResearchConsent.key) }
+    private func withConsent(_ recorder: DecisionRecorder, _ on: Bool, _ body: () throws -> Void) rethrows {
+        recorder.setConsent(on)
         try body()
     }
 
@@ -105,7 +104,7 @@ struct DecisionRecorderTests {
     @Test("nothing is queued without research consent")
     func noConsentNoRecords() {
         let (r, _) = freshRecorder()
-        withConsent(false) {
+        withConsent(r, false) {
             r.chatReplyShown(caseId: "chat-1", priorTurns: 0, answers: [:])
             r.record("responded", caseId: "chat-1")
             r.pushReminder(caseId: "anicca-dm-1", deliveredAt: Date(), outcome: "notification_opened")
@@ -117,7 +116,7 @@ struct DecisionRecorderTests {
     @Test("a shown chat reply queues the decision before the shown event")
     func chatReplyQueued() throws {
         let (r, _) = freshRecorder()
-        try withConsent(true) {
+        try withConsent(r, true) {
             r.chatReplyShown(caseId: "chat-2", priorTurns: 1, answers: ["sleep": ["57"]])
             #expect(r.pending.count == 2)
             let first = try decode(r.pending[0])
@@ -132,7 +131,7 @@ struct DecisionRecorderTests {
     func pushIdempotent() throws {
         let (r, _) = freshRecorder()
         let at = Date(timeIntervalSince1970: 1_765_300_000)
-        try withConsent(true) {
+        try withConsent(r, true) {
             r.pushReminder(caseId: "anicca-de-1", deliveredAt: at)
             r.pushReminder(caseId: "anicca-de-1", deliveredAt: at)
             #expect(r.pending.count == 4)
@@ -145,17 +144,236 @@ struct DecisionRecorderTests {
     @Test("turning consent off sends consent_revoked for every known case")
     func revoke() throws {
         let (r, _) = freshRecorder()
-        try withConsent(true) {
+        withConsent(r, true) {
             r.chatReplyShown(caseId: "chat-3", priorTurns: 0, answers: [:])
             r.pushReminder(caseId: "anicca-dm-3", deliveredAt: Date())
         }
-        let before = r.pending.count
-        try withConsent(false) {
-            r.consentRevoked()
-            let added = try r.pending.dropFirst(before).map { try decode($0) }
+        try withConsent(r, false) {
+            #expect(r.pending.count == 2)
+            let added = try r.pending.map { try decode($0) }
             let events = added.compactMap { ($0["record"] as? [String: Any])?["event"] as? String }
             #expect(events == ["consent_revoked", "consent_revoked"])
             #expect(r.latestCase(within: 3600) == nil)
         }
+    }
+
+    private func token(_ subject: String) -> String {
+        let payload = Data("{\"sub\":\"\(subject)\"}".utf8).base64EncodedString()
+            .replacingOccurrences(of: "=", with: "")
+        return "header.\(payload).fixture"
+    }
+
+    private func connect(_ r: DecisionRecorder) {
+        r.baseURL = { URL(string: "https://fixture.invalid/api") }
+        let credential = token("member-A")
+        r.credential = { _, _ in credential }
+        r.upload = { _ in Issue.record("unexpected upload"); return nil }
+    }
+
+    private func ack(_ data: Data) -> (Int, Data) {
+        let row = try! JSONSerialization.jsonObject(with: data) as! [String: Any]
+        return (200, try! JSONSerialization.data(withJSONObject: ["accepted": true, "record_id": row["record_id"]!]))
+    }
+
+    @Test("withdrawal survives 422, transient errors, mismatched ACK and restart")
+    func withdrawalRetry() async throws {
+        let (r, d) = freshRecorder()
+        r.setConsent(true)
+        r.chatReplyShown(caseId: "case", priorTurns: 1, answers: [:])
+        r.setConsent(false)
+        let queued = try #require(r.pending.first)
+        connect(r)
+        for code in [422, 503, 200] {
+            r.upload = { _ in (code, Data(#"{"accepted":true,"record_id":"other"}"#.utf8)) }
+            await r.flush()
+            #expect(r.pending == [queued])
+        }
+        let (again, _) = freshRecorder()
+        again.defaults = d
+        connect(again)
+        let accepted = ack(queued)
+        again.upload = { _ in accepted }
+        await again.flush()
+        #expect(again.pending.isEmpty)
+        #expect(!again.hasConsent)
+    }
+
+    @Test("withdrawal during token retrieval blocks sending a superseded body")
+    func revokeBeforePost() async {
+        let (r, _) = freshRecorder()
+        r.setConsent(true)
+        r.chatReplyShown(caseId: "case", priorTurns: 1, answers: [:])
+        connect(r)
+        let credential = token("member-A")
+        r.credential = { _, _ in
+            if r.hasConsent {
+                r.baseURL = { nil }
+                r.setConsent(false)
+            }
+            return credential
+        }
+        var posted: [Data] = []
+        r.upload = { request in
+            if let data = request.httpBody { posted.append(data) }
+            return nil
+        }
+        await r.flush()
+        #expect(!r.hasConsent)
+        #expect(r.pending.count == 1)
+        #expect(posted == r.pending)
+    }
+
+    @Test("an old response cannot pop a newly queued withdrawal")
+    func revokeDuringPost() async throws {
+        let (r, _) = freshRecorder()
+        r.setConsent(true)
+        r.chatReplyShown(caseId: "case", priorTurns: 0, answers: [:])
+        let accepted = ack(try #require(r.pending.first))
+        connect(r)
+        var requests = 0
+        r.upload = { _ in
+            requests += 1
+            guard requests == 1 else { return nil }
+            r.baseURL = { nil }
+            r.setConsent(false)
+            return accepted
+        }
+        await r.flush()
+        let data = try #require(r.pending.first)
+        #expect((try decode(data)["record"] as? [String: Any])?["event"] as? String == "consent_revoked")
+        #expect(r.pending.count == 1)
+    }
+
+    @Test("no guest fallback on member 401, ambiguous subject or account change")
+    func accountContinuity() async {
+        let (r, _) = freshRecorder()
+        r.setConsent(true)
+        r.chatReplyShown(caseId: "case", priorTurns: 0, answers: [:])
+        let initial = r.pending
+        connect(r)
+        r.account = { "member-B" }
+        #expect(!r.hasConsent && r.pending.isEmpty)
+        await r.flush()
+        r.account = { nil }
+        await r.flush()
+        r.account = { "member-A" }
+        for invalid in ["invalid", token("guest:fixture"), token("member-B")] {
+            r.credential = { _, _ in invalid }
+            await r.flush()
+        }
+        let credential = token("member-A")
+        var attempts = 0
+        r.credential = { _, refresh in
+            #expect(!refresh)
+            return credential
+        }
+        r.upload = { _ in attempts += 1; return (401, Data()) }
+        await r.flush()
+        #expect(attempts == 1 && r.pending == initial)
+    }
+
+    @Test("legacy unbound data cannot adopt the current identity")
+    func unboundQueue() async throws {
+        let (r, d) = freshRecorder()
+        let event = try #require(DecisionRecordBuilder.event("shown", caseId: "old", at: Date()))
+        let revoked = try #require(DecisionRecordBuilder.event("consent_revoked", caseId: "old", at: Date()))
+        let retained = try #require(DecisionRecordBuilder.encode(revoked))
+        d.set([try #require(DecisionRecordBuilder.encode(event)), retained], forKey: "anicca.decisionrecords.queue.v1")
+        d.set(true, forKey: "anicca.research.consent.v1")
+        connect(r)
+        await r.flush()
+        #expect(!r.hasConsent && r.pending.isEmpty)
+        #expect(d.object(forKey: "anicca.decisionrecords.queue.v1") == nil)
+        #expect(d.array(forKey: "anicca.decisionrecords.unbound-withdrawals") as? [Data] == [retained])
+    }
+
+    @Test("turning off during sign-in suspends and withdraws the previously active consent")
+    func revokeDuringSignIn() async {
+        let (r, _) = freshRecorder()
+        r.setConsent(true)
+        r.chatReplyShown(caseId: "case", priorTurns: 0, answers: [:])
+        r.account = { nil }
+        r.setConsent(false)
+        connect(r)
+        await r.flush()
+        r.account = { "member-A" }
+        #expect(!r.hasConsent)
+        #expect(r.pending.count == 1)
+    }
+
+    @Test("a refreshed guest token must match the original device subject")
+    func guestRefresh() async throws {
+        let (r, _) = freshRecorder()
+        r.account = { "guest:device-A" }
+        r.setConsent(true)
+        r.chatReplyShown(caseId: "case", priorTurns: 0, answers: [:])
+        r.setConsent(false)
+        let initial = r.pending
+        let receipt = ack(try #require(initial.first))
+        let guest = token("guest:device-A")
+        let other = token("guest:device-B")
+        connect(r)
+        var refreshes: [Bool] = []
+        var attempts = 0
+        r.credential = { _, refresh in refreshes.append(refresh); return refresh ? other : guest }
+        r.upload = { _ in attempts += 1; return attempts == 1 ? (401, Data()) : receipt }
+        await r.flush()
+        #expect(refreshes == [false, true])
+        #expect(attempts == 1 && r.pending == initial)
+        r.credential = { _, _ in guest }
+        await r.flush()
+        #expect(attempts == 2 && r.pending.isEmpty)
+    }
+
+    @Test("renewed consent does not drop withdrawals or let new uploads bypass them")
+    func renewedConsent() async throws {
+        let (r, _) = freshRecorder()
+        r.setConsent(true)
+        r.chatReplyShown(caseId: "old", priorTurns: 0, answers: [:])
+        r.setConsent(false)
+        let withdrawal = try #require(r.pending.first)
+        r.setConsent(true)
+        r.chatReplyShown(caseId: "new", priorTurns: 0, answers: [:])
+        connect(r)
+        var requests = 0
+        r.upload = { request in
+            requests += 1
+            #expect(request.httpBody == withdrawal)
+            return (422, Data())
+        }
+        await r.flush()
+        #expect(requests == 1 && r.pending.count == 3)
+    }
+
+    @Test("events from a different identity cannot enter a fresh account")
+    func foreignCase() {
+        let (r, _) = freshRecorder()
+        r.setConsent(true)
+        r.chatReplyShown(caseId: "case-A", priorTurns: 0, answers: [:])
+        r.account = { "member-B" }
+        r.setConsent(true)
+        r.record("responded", caseId: "case-A")
+        #expect(r.pending.isEmpty)
+        r.account = { "member-A" }
+        r.record("responded", caseId: "case-A")
+        #expect(r.pending.count == 3)
+    }
+
+    @Test("changing the signed-in account while awaiting credentials cancels a send")
+    func accountSwitchDuringAuth() async {
+        let (r, _) = freshRecorder()
+        r.setConsent(true)
+        r.chatReplyShown(caseId: "case-A", priorTurns: 0, answers: [:])
+        let original = r.pending
+        connect(r)
+        let oldToken = token("member-A")
+        r.credential = { _, _ in
+            r.account = { "member-B" }
+            return oldToken
+        }
+        await r.flush()
+        #expect(!r.hasConsent && r.pending.isEmpty)
+        r.account = { "member-A" }
+        #expect(r.pending == original)
     }
 }

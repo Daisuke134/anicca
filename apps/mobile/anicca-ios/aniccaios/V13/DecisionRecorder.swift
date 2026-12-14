@@ -9,22 +9,22 @@ import CryptoKit
 // - 本文・目標文・名前など個人情報は送らない。送るのは種類・時刻・ランダムID・ハッシュだけ。
 // - 判断は表示より前に記録する。確率は実際の割り当て確率をそのまま書く (チャット返信・リマインダー通知は毎回出すので 1.0 / deterministic)。
 // - 面: chat (ホームのチャット返信) と push (朝夜の端末内リマインダー)。ぽよタップは V13 に判断点がまだないので対象外。
-// - 端末に保存した送信待ちの列から送り、成功または不正 (422) で列から外す。record_id で再送しても重複しない。
+// - 端末に保存した送信待ちの列から送り、撤回は一致する受領確認があるまで残す。record_id で再送しても重複しない。
 //
 // 旧経路の /manager/outcomes は "delivered"/"goal_done" を送っていたが、サーバーはこの名前を受け付けず、
 // 判断も記録されていないため全件はじかれていた (2026-12-11 確認)。この記録に置き換える。
 
 /// 研究データ (介入と結果の記録) への任意の同意。チャットを使うための同意とは別で、断ってもアプリは全部使える。
 enum ResearchConsent {
-    static let key = "anicca.research.consent.v1"
     static let version = "research-v1-2026-12-11"
-    static var agreed: Bool { UserDefaults.standard.bool(forKey: key) }
-
-    /// オン→オフにしたときは、それまでの記録すべてに consent_revoked を送り、以後は何も送らない。
+    @MainActor static var agreed: Bool { DecisionRecorder.shared.hasConsent }
     @MainActor static func set(_ on: Bool) {
-        let was = agreed
-        UserDefaults.standard.set(on, forKey: key)
-        if was && !on { DecisionRecorder.shared.consentRevoked() }
+        // 同意の表示だけではゲスト識別子を作らない。ChatClient と同じ端末 UUID を使う。
+        if on, case .signedOut = AppState.shared.authStatus,
+           UserDefaults.standard.object(forKey: DecisionRecorder.deviceKey) == nil {
+            UserDefaults.standard.set(UUID().uuidString, forKey: DecisionRecorder.deviceKey)
+        }
+        DecisionRecorder.shared.setConsent(on)
     }
 }
 
@@ -125,38 +125,142 @@ enum DecisionRecordBuilder {
 /// 送信待ちの列 (端末に保存) と送信。失敗しても画面には何も出さない。
 @MainActor final class DecisionRecorder {
     static let shared = DecisionRecorder()
+    fileprivate static let deviceKey = "anicca.device.v1"
 
-    private let queueKey = "anicca.decisionrecords.queue.v1"
-    private let casesKey = "anicca.decisionrecords.cases.v1"
     private let maxQueue = 500
     private let maxCases = 200
     private var flushing = false
     var defaults: UserDefaults = .standard
     var baseURL: () -> URL? = { ManagerConfig.baseURL }
 
-    private struct KnownCase: Codable { let id: String; let at: Double }
-
-    // MARK: queue
-    var pending: [Data] { (defaults.array(forKey: queueKey) as? [Data]) ?? [] }
-
-    private func enqueue(_ body: [String: Any], bypassConsent: Bool = false) {
-        guard bypassConsent || ResearchConsent.agreed, let data = DecisionRecordBuilder.encode(body) else { return }
-        var q = pending
-        q.append(data)
-        if q.count > maxQueue { q.removeFirst(q.count - maxQueue) }
-        defaults.set(q, forKey: queueKey)
+    // Apple 会員はサーバー発行の userId。ゲストは auth/guest と同じ端末 UUID 由来の sub。
+    var account: @MainActor () -> String? = {
+        switch AppState.shared.authStatus {
+        case .signingIn: return nil
+        case .signedIn(let member):
+            guard !member.userId.isEmpty, !member.userId.hasPrefix("guest:") else { return nil }
+            return member.userId
+        case .signedOut:
+            guard let device = UserDefaults.standard.string(forKey: DecisionRecorder.deviceKey),
+                  UUID(uuidString: device) != nil else { return nil }
+            return "guest:" + DecisionRecordBuilder.sha256Hex(device).prefix(32)
+        }
     }
 
-    private var knownCases: [KnownCase] {
-        guard let d = defaults.data(forKey: casesKey) else { return [] }
-        return (try? JSONDecoder().decode([KnownCase].self, from: d)) ?? []
+    var credential: @MainActor (URL, Bool) async -> String? = { base, refresh in
+        switch AppState.shared.authStatus {
+        case .signingIn: return nil
+        case .signedOut:
+            return await ChatClient(baseURL: base).token(refresh: refresh)
+        case .signedIn:
+            // 会員の期限切れは既存の会員用更新処理だけを使う。ゲストへ切り替えない。
+            var req = URLRequest(url: base)
+            do { try await NetworkSessionManager.shared.setAuthHeaders(for: &req) }
+            catch { return nil }
+            guard let value = req.value(forHTTPHeaderField: "Authorization"),
+                  value.hasPrefix("Bearer ") else { return nil }
+            return String(value.dropFirst(7))
+        }
+    }
+
+    var upload: @MainActor (URLRequest) async -> (Int, Data)? = { request in
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              let http = response as? HTTPURLResponse else { return nil }
+        return (http.statusCode, data)
+    }
+
+    private struct KnownCase: Codable { let id: String; let at: Double }
+    private struct Entry: Codable {
+        let id: UUID
+        let data: Data
+        let withdrawal: Bool
+    }
+    private struct State: Codable {
+        var consent = false
+        var cases: [KnownCase] = []
+        var queue: [Entry] = []
+    }
+
+    // 旧版は送信者を保存していない。本人を推測して同意や撤回を転送しない。
+    private func retireLegacyQueue() {
+        let key = "anicca.decisionrecords.queue.v1"
+        if let old = defaults.array(forKey: key) as? [Data] {
+            let isolated = old.filter {
+                guard let payload = try? JSONSerialization.jsonObject(with: $0) as? [String: Any],
+                      let record = payload["record"] as? [String: Any] else { return false }
+                return record["event"] as? String == "consent_revoked"
+            }
+            if !isolated.isEmpty {
+                let quarantine = "anicca.decisionrecords.unbound-withdrawals"
+                let prior = defaults.array(forKey: quarantine) as? [Data] ?? []
+                defaults.set(prior + isolated.filter { !prior.contains($0) }, forKey: quarantine)
+            }
+            defaults.removeObject(forKey: key)
+        }
+        defaults.removeObject(forKey: "anicca.research.consent.v1")
+        defaults.removeObject(forKey: "anicca.decisionrecords.cases.v1")
+    }
+
+    private var lastIdentifiedScope: String?
+    private var scope: String? {
+        guard let subject = account(), !subject.isEmpty else { return nil }
+        let key = "anicca.decisionrecords.v2." + DecisionRecordBuilder.sha256Hex(subject)
+        lastIdentifiedScope = key
+        return key
+    }
+
+    private func state(_ key: String) -> State? {
+        guard let data = defaults.data(forKey: key) else { return State() }
+        return try? PropertyListDecoder().decode(State.self, from: data)
+    }
+
+    private func save(_ value: State, _ key: String) {
+        guard let data = try? PropertyListEncoder().encode(value) else { return }
+        defaults.set(data, forKey: key)
+    }
+
+    private var current: State? { scope.flatMap { state($0) } }
+    var hasConsent: Bool { current?.consent == true }
+    var pending: [Data] { current?.queue.map(\.data) ?? [] }
+    private var knownCases: [KnownCase] { current?.cases ?? [] }
+
+    func setConsent(_ on: Bool, at: Date = Date()) {
+        retireLegacyQueue()
+        // 認証切替中は直前の同意の停止だけを許す。本人が確定するまで送信しない。
+        guard let key = scope ?? (on ? nil : lastIdentifiedScope), var value = state(key) else { return }
+        value.consent = on
+        if !on {
+            value.queue.removeAll { !$0.withdrawal }
+            for c in value.cases {
+                if let event = DecisionRecordBuilder.event("consent_revoked", caseId: c.id, at: at),
+                   let data = DecisionRecordBuilder.encode(event) {
+                    value.queue.append(Entry(id: UUID(), data: data, withdrawal: true))
+                }
+            }
+            value.cases.removeAll()
+        }
+        // 同意状態と送信待ちを一括で更新する。上限や再同意で撤回を追い出さない。
+        save(value, key)
+        flushSoon()
+    }
+
+    private func enqueue(_ body: [String: Any]) {
+        guard let key = scope, var value = state(key), value.consent,
+              let data = DecisionRecordBuilder.encode(body) else { return }
+        if value.queue.count >= maxQueue {
+            guard let index = value.queue.firstIndex(where: { !$0.withdrawal }) else { return }
+            value.queue.remove(at: index)
+        }
+        value.queue.append(Entry(id: UUID(), data: data, withdrawal: false))
+        save(value, key)
     }
 
     private func remember(_ caseId: String, at: Date) {
-        var c = knownCases.filter { $0.id != caseId }
-        c.append(KnownCase(id: caseId, at: at.timeIntervalSince1970))
-        if c.count > maxCases { c.removeFirst(c.count - maxCases) }
-        defaults.set(try? JSONEncoder().encode(c), forKey: casesKey)
+        guard let key = scope, var value = state(key), value.consent else { return }
+        value.cases.removeAll { $0.id == caseId }
+        value.cases.append(KnownCase(id: caseId, at: at.timeIntervalSince1970))
+        if value.cases.count > maxCases { value.cases.removeFirst(value.cases.count - maxCases) }
+        save(value, key)
     }
 
     /// 直近の (within 秒以内の) 介入の判断 (チャット・通知のどちらでも)。目標達成を、最後に出した介入の
@@ -168,7 +272,7 @@ enum DecisionRecordBuilder {
     // MARK: API used by the screens
     /// チャット返信を表示する直前に呼ぶ。判断と「表示した」を記録する。
     func chatReplyShown(caseId: String, priorTurns: Int, answers: [String: [String]], at: Date = Date()) {
-        guard ResearchConsent.agreed else { return }
+        guard hasConsent else { return }
         let hash = DecisionRecordBuilder.historyHash(answers: answers, priorTurns: priorTurns)
         enqueue(DecisionRecordBuilder.chatDecision(caseId: caseId, at: at, priorTurns: priorTurns, historyHash: hash,
                                                    aiConsent: ConsentStore.agreed, appVersion: Self.appVersion))
@@ -181,7 +285,7 @@ enum DecisionRecordBuilder {
     /// record_id は配信時刻から決まるので、タップ時と次の起動時の両方から呼んでも重複しない。
     /// 状態ハッシュは保存済みのオンボーディング回答から作るので、どちらの経路から呼んでも同じ内容になる。
     func pushReminder(caseId: String, deliveredAt: Date, outcome: String? = nil, outcomeAt: Date = Date()) {
-        guard ResearchConsent.agreed else { return }
+        guard hasConsent else { return }
         let hash = DecisionRecordBuilder.historyHash(answers: OnboardingState.storedAnswers(defaults), priorTurns: 0)
         enqueue(DecisionRecordBuilder.pushDecision(caseId: caseId, at: deliveredAt, historyHash: hash,
                                                    aiConsent: ConsentStore.agreed, appVersion: Self.appVersion))
@@ -192,17 +296,9 @@ enum DecisionRecordBuilder {
     }
 
     func record(_ event: String, caseId: String, at: Date = Date()) {
-        guard ResearchConsent.agreed, let e = DecisionRecordBuilder.event(event, caseId: caseId, at: at) else { return }
+        guard hasConsent, event != "consent_revoked", knownCases.contains(where: { $0.id == caseId }),
+              let e = DecisionRecordBuilder.event(event, caseId: caseId, at: at) else { return }
         enqueue(e)
-        flushSoon()
-    }
-
-    /// 同意を取り消したとき: 記録済みの判断すべてに consent_revoked を送り、端末の記録を消す。
-    func consentRevoked(at: Date = Date()) {
-        for c in knownCases {
-            if let e = DecisionRecordBuilder.event("consent_revoked", caseId: c.id, at: at) { enqueue(e, bypassConsent: true) }
-        }
-        defaults.removeObject(forKey: casesKey)
         flushSoon()
     }
 
@@ -211,36 +307,61 @@ enum DecisionRecordBuilder {
     }
 
     // MARK: sending
-    func flushSoon() { Task { await flush() } }
-
-    /// 先頭から順に送る。200 と 422 (不正なので再送しても通らない) は列から外す。通信失敗や 5xx は残して次回。
-    func flush() async {
-        guard !flushing, let base = baseURL(), !pending.isEmpty else { return }
-        flushing = true
-        defer { flushing = false }
-        while let head = pending.first {
-            let code = await post(head, base: base)
-            guard let code, code == 200 || code == 422 else { return }
-            var q = pending
-            if !q.isEmpty { q.removeFirst() }
-            defaults.set(q, forKey: queueKey)
-        }
+    func flushSoon() {
+        guard baseURL() != nil else { return }
+        Task { await flush() }
     }
 
-    private func post(_ body: Data, base: URL) async -> Int? {
-        for attempt in 0..<2 {
-            guard let t = await ChatClient(baseURL: base).token(refresh: attempt == 1) else { return nil }
-            var req = URLRequest(url: base.appendingPathComponent("manager/decision-records"))
-            req.httpMethod = "POST"
-            req.timeoutInterval = 20
-            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            req.setValue("Bearer " + t, forHTTPHeaderField: "Authorization")
-            req.httpBody = body
-            guard let (_, resp) = try? await URLSession.shared.data(for: req),
-                  let code = (resp as? HTTPURLResponse)?.statusCode else { return nil }
-            if code == 401 && attempt == 0 { continue }
-            return code
+    // sub は送信先の照合だけに使う。署名・期限の検証は引き続き中継が行う。
+    private static func subject(_ token: String) -> String? {
+        let parts = token.split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count == 3, parts.allSatisfy({ !$0.isEmpty }) else { return nil }
+        var text = parts[1].replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        text += String(repeating: "=", count: (4 - text.count % 4) % 4)
+        guard let bytes = Data(base64Encoded: text),
+              let payload = try? JSONSerialization.jsonObject(with: bytes) as? [String: Any] else { return nil }
+        return payload["sub"] as? String
+    }
+
+    private struct Receipt: Decodable { let accepted: Bool; let record_id: String }
+    private struct Envelope: Decodable { let record_id: String }
+
+    func flush() async {
+        retireLegacyQueue()
+        guard !flushing, let base = baseURL(), let owner = account(), let key = scope else { return }
+        flushing = true
+        defer { flushing = false }
+        var refreshGuest = false
+        while account() == owner, let value = state(key), let head = value.queue.first,
+              head.withdrawal || value.consent {
+            guard let token = await credential(base, refreshGuest), account() == owner,
+                  Self.subject(token) == owner else { return }
+            // 認証の待機中に撤回されていたら、古い本文を送らない。
+            guard state(key)?.queue.first?.id == head.id else { continue }
+            var request = URLRequest(url: base.appendingPathComponent("manager/decision-records"))
+            request.httpMethod = "POST"
+            request.timeoutInterval = 20
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+            request.httpBody = head.data
+            let result = await upload(request)
+            guard account() == owner, var latest = state(key) else { return }
+            guard latest.queue.first?.id == head.id else { continue }
+            guard let (code, data) = result else { return }
+            if code == 401 && owner.hasPrefix("guest:") && !refreshGuest {
+                refreshGuest = true
+                continue
+            }
+            if code == 200 {
+                guard let receipt = try? JSONDecoder().decode(Receipt.self, from: data), receipt.accepted,
+                      let sent = try? JSONDecoder().decode(Envelope.self, from: head.data),
+                      receipt.record_id == sent.record_id else { return }
+            } else if code != 422 || head.withdrawal {
+                return
+            }
+            latest.queue.removeFirst()
+            save(latest, key)
+            refreshGuest = false
         }
-        return nil
     }
 }
