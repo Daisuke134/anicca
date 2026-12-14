@@ -6,3 +6,7 @@
 * 送信前のDNS失敗など明示的に安全な5xx、または旧中継の素早い5xxは、残り時間を確保して最大1回だけ自動再試行する。5秒以上待った5xxには二度目の待機を足さない。
 * 401のトークン更新、意図した沈黙、代替応答を通常返信と数えない契約を維持。クイック返信を連打しても二重に送らない。
 * URLProtocolで回数・結果・再送後の状態を検証。両中継、署名した配布版、実機の確認は別に行う。
+
+### JSON flags at the relay boundary
+
+A generated turn in chat requires a literal JSON boolean true for simulated. If provided, degraded and retryable must also be JSON booleans. A malformed degraded field fails decoding. A malformed retryable field must never permit a second POST, even on a fast 503. An empty legacy 503 response keeps its compatibility path. A nonempty malformed error payload is ambiguous and must wait for explicit retry.

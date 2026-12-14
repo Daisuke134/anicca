@@ -1,4 +1,5 @@
 import Foundation
+import CoreFoundation
 
 /// チャット返信の取得口。返信はManagerの /manager/chat だけが作る(アプリ側で文を作らない)。
 /// 認証は匿名ゲストトークン(/auth/guest、端末ごとのランダムUUIDのみ送る。個人情報なし)。
@@ -135,6 +136,13 @@ struct ChatClient {
         return retryable ?? (status == 503)
     }
 
+    // JSONSerialization bridges 0 and 1 to Bool via NSNumber. Only true/false
+    // may authorize a repeated POST or attest to a simulated reply.
+    private static func jsonBool(_ value: Any?) -> Bool? {
+        guard let n = value as? NSNumber, CFGetTypeID(n) == CFBooleanGetTypeID() else { return nil }
+        return n.boolValue
+    }
+
     /// /manager/chat を chatSession(request=18s / resource=20s)で1回だけ呼ぶ。
     private func sendChat(_ token: String, message: String, context: [String: String], replyToDeliveryId: String?) async -> ChatSendResult {
         var req = URLRequest(url: baseURL.appendingPathComponent("manager/chat"))
@@ -155,13 +163,20 @@ struct ChatClient {
         }
         guard let code = (resp as? HTTPURLResponse)?.statusCode else { return .transport }
         if code != 200 {
-            let errorBody = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
-            return .http(code, retryable: errorBody?["retryable"] as? Bool)
+            if data.isEmpty { return .http(code, retryable: nil) }
+            guard let errorBody = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                return .http(code, retryable: false)
+            }
+            guard let flag = errorBody["retryable"] else { return .http(code, retryable: nil) }
+            return .http(code, retryable: Self.jsonBool(flag) ?? false)
         }
         guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return .decode }
-        if obj["degraded"] as? Bool == true { return .degraded }
+        if let flag = obj["degraded"] {
+            guard let degraded = Self.jsonBool(flag) else { return .decode }
+            if degraded { return .degraded }
+        }
         if context["intervention_channel"] == "chat" {
-            guard obj["simulated"] as? Bool == true, let choice = obj["choice"] as? String else { return .decode }
+            guard Self.jsonBool(obj["simulated"]) == true, let choice = obj["choice"] as? String else { return .decode }
             if choice == "pass" { return .silence }
             guard ["comic", "listen", "encourage"].contains(choice) else { return .decode }
         }
