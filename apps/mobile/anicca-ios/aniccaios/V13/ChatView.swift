@@ -9,6 +9,8 @@ struct ChatView: View {
     // 非ターンバイターン(Muse式): 返答を待たずに次を送れる。pending=応答待ちの数。
     @State private var outbox = ChatOutbox()
     private var pending: Int { outbox.pending }
+    @State private var showVoice = false
+    @State private var quietTurns: Set<UUID> = []
     @State private var showComedy = false
     @State private var comedyCheckIn: UUID?
     @State private var checkInReply: String?
@@ -97,6 +99,11 @@ struct ChatView: View {
                         ForEach(messages) { m in
                             if m.fromUser {
                                 userBubble(m.text)
+                                if quietTurns.contains(m.id) {
+                                    Text(L10n.t("既読・いまは見守ります", "Read · giving you space"))
+                                        .font(.footnote).foregroundStyle(Theme.grey)
+                                        .frame(maxWidth: .infinity, alignment: .trailing)
+                                }
                                 if let turn = outbox.failed[m.id] { retryCard(turn) }
                             } else {
                                 bubble(m.text).accessibilityIdentifier("v13-chat-reply")
@@ -125,6 +132,16 @@ struct ChatView: View {
         }
         .background(Theme.bg.ignoresSafeArea())
         .sheet(isPresented: $showGate) { gateSheet }
+        .sheet(isPresented: $showVoice) {
+            NavigationStack {
+                VoiceDuet()
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(L10n.t("閉じる", "Close")) { showVoice = false }
+                        }
+                    }
+            }
+        }
         .sheet(isPresented: $showMenu) {
             V13MenuSheet(onOpenPro: { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showGate = true } })
                 .environmentObject(state)
@@ -345,6 +362,17 @@ struct ChatView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 22))
                     .overlay(RoundedRectangle(cornerRadius: 22).stroke(focused ? Theme.blueEdge : Theme.edge, lineWidth: 2))
                     .accessibilityIdentifier("v13-chat-input")
+                if draft.isEmpty {
+                    Button { focused = false; showVoice = true } label: {
+                        Image(systemName: "waveform")
+                            .font(.headline).foregroundStyle(Theme.ink)
+                            .frame(width: 46, height: 46)
+                            .background(Theme.card, in: Circle())
+                    }
+                    .accessibilityLabel(L10n.t("声で話す", "Talk to Anicca"))
+                    .accessibilityIdentifier("v13-voice-call")
+                    .disabled(pending > 0)
+                }
                 Button { send() } label: {
                     Image(systemName: "arrow.up")
                         .font(.body.bold()).foregroundStyle(.white)
@@ -384,11 +412,9 @@ struct ChatView: View {
         let replyTo = stimulusId
         stimulusId = nil
         if let replyTo { DecisionRecorder.shared.record("responded", caseId: replyTo) }
-        var ctx: [String: String] = ["lang": L10n.lang, "time_zone": TimeZone.current.identifier]
-        if let band = OnboardingSemantics.sleepBand(state.answers["sleep"]?.first) { ctx["sleep_band"] = band }
-        if !state.goal.isEmpty { ctx["goal_text"] = state.goal }
-        let rc = recentChat(); if !rc.isEmpty { ctx["recent_chat"] = rc }
-        for (k, v) in state.answers where k.hasPrefix("b5_") || k == "risk" || k == "loss" { if let a = v.first { ctx[k] = a } }
+        var ctx = ["lang": L10n.lang, "intervention_channel": "chat"]
+        let recent = String(recentChat().unicodeScalars.suffix(700))
+        if !recent.isEmpty { ctx["recent_chat"] = recent }
         submit(ChatTurn(text: text, context: ctx, replyTo: replyTo))
     }
 
@@ -416,6 +442,9 @@ struct ChatView: View {
             let outcome = await ChatClient(baseURL: base).reply(
                 to: turn.text, context: turn.context, replyToDeliveryId: turn.replyTo)
             switch outcome {
+            case .silence:
+                guard outbox.finish(turn, failed: false) else { return }
+                quietTurns.insert(turn.id)
             case .success(let reply, let latencyMs):
                 guard outbox.finish(turn, failed: false) else { return }
                 V13Analytics.chatReplyLatency(latencyMs: latencyMs)
