@@ -377,7 +377,7 @@ def build_arg_parser():
     parser = argparse.ArgumentParser(description='Run R-2b live OSS GGUF simulator benchmark.')
     parser.add_argument('--model', choices=tuple(OSS_GGUF_REGISTRY.keys()), required=True)
     parser.add_argument(
-        '--suite', choices=('smoke', 'full', 'l1_50', 'real_hillstrom_500', 'clinging_v1', 'clinging_v2'), default='full',
+        '--suite', choices=('smoke', 'full', 'l1_50', 'real_hillstrom_500', 'clinging_v1', 'clinging_v2', 'clinging_v3'), default='full',
         help="'real_hillstrom_500' scores send/pass on 500 real Hillstrom RCT rows by IPW (R-07).",
     )
     parser.add_argument('--max-tokens', type=int, default=128)
@@ -411,7 +411,7 @@ def _main(argv=None):
     args = build_arg_parser().parse_args(argv)
     if args.suite == 'real_hillstrom_500':
         return _main_real(args)
-    if args.suite in ('clinging_v1', 'clinging_v2'):
+    if args.suite in ('clinging_v1', 'clinging_v2', 'clinging_v3'):
         return _main_clinging(args)
 
     if args.suite == 'l1_50':
@@ -474,12 +474,14 @@ def _main_clinging(args):
     from models.manager.eval.behavior_bench import (
         CLINGING_BENCH_V1_CASES,
         CLINGING_BENCH_V2_CASES,
+        CLINGING_BENCH_V3_CASES,
         evaluate_model_same_arena,
     )
     from models.manager.eval.run_behavior_bench import (
         PROMPT_CONTRACT_V1,
         SUITE_ID_V1,
         SUITE_ID_V2,
+        SUITE_ID_V3,
         make_gguf_clinging_policy,
         render_clinging_markdown,
     )
@@ -497,8 +499,8 @@ def _main_clinging(args):
         stats=stats,
     )
     policy_fn = make_gguf_clinging_policy(adapter)
-    cases = CLINGING_BENCH_V2_CASES if args.suite == 'clinging_v2' else CLINGING_BENCH_V1_CASES
-    suite_id = SUITE_ID_V2 if args.suite == 'clinging_v2' else SUITE_ID_V1
+    suite_map = {'clinging_v1': (CLINGING_BENCH_V1_CASES, SUITE_ID_V1), 'clinging_v2': (CLINGING_BENCH_V2_CASES, SUITE_ID_V2), 'clinging_v3': (CLINGING_BENCH_V3_CASES, SUITE_ID_V3)}
+    cases, suite_id = suite_map[args.suite]
     receipt = evaluate_model_same_arena(
         model_id=f'{args.model}:{label}',
         policy_fn=policy_fn,

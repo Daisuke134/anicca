@@ -21,6 +21,7 @@ from typing import Any, Callable, Mapping, Sequence
 from models.manager.eval.behavior_bench import (
     CLINGING_BENCH_V1_CASES,
     CLINGING_BENCH_V2_CASES,
+    CLINGING_BENCH_V3_CASES,
     CLINGING_CONTRACT,
     CLINGING_SUB_BENCHMARKS,
     ClingingBenchCase,
@@ -33,6 +34,7 @@ from models.manager.eval.behavior_bench import (
 PROMPT_CONTRACT_V1 = CLINGING_CONTRACT
 SUITE_ID_V1 = "clinging_bench_v1"
 SUITE_ID_V2 = "clinging_bench_v2"
+SUITE_ID_V3 = "clinging_bench_v3_hard"
 REASONING_EFFORTS = ("none", "low", "medium", "high")
 
 CLINGING_V1_SYSTEM_PROMPT = (
@@ -500,7 +502,7 @@ def _decode_settings(raw):
 
 
 def _check_suite(raw, r):
-    cases = {SUITE_ID_V1: CLINGING_BENCH_V1_CASES, SUITE_ID_V2: CLINGING_BENCH_V2_CASES}.get(r.suite_id)
+    cases = {SUITE_ID_V1: CLINGING_BENCH_V1_CASES, SUITE_ID_V2: CLINGING_BENCH_V2_CASES, SUITE_ID_V3: CLINGING_BENCH_V3_CASES}.get(r.suite_id)
     if cases is None or r.prompt_contract != PROMPT_CONTRACT_V1 or r.n_cases != len(cases):
         raise ValueError("Receipts are NOT same-arena comparable with current ClingingBench.")
     if type(raw["n_cases"]) is not int or not r.model_id.strip():
@@ -640,7 +642,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         default=None,
         help="Optional subfolder inside --adapter-id containing adapter_config.json.",
     )
-    parser.add_argument("--suite", choices=("clinging_v1", "clinging_v2"), default="clinging_v1", help="ClingingBench suite version (v1=18 cases, v2=60 cases).")
+    parser.add_argument("--suite", choices=("clinging_v1", "clinging_v2", "clinging_v3"), default="clinging_v1", help="ClingingBench suite version (v1=18, v2=60, v3=36 hard borderline cases).")
     parser.add_argument(
         "--base-url",
         default=None,
@@ -765,8 +767,8 @@ def _main(argv: Sequence[str] | None = None) -> int:
         )
         policy_fn = make_gguf_clinging_policy(adapter)
 
-    cases = CLINGING_BENCH_V2_CASES if args.suite == "clinging_v2" else CLINGING_BENCH_V1_CASES
-    suite_id = SUITE_ID_V2 if args.suite == "clinging_v2" else SUITE_ID_V1
+    suite_map = {"clinging_v1": (CLINGING_BENCH_V1_CASES, SUITE_ID_V1), "clinging_v2": (CLINGING_BENCH_V2_CASES, SUITE_ID_V2), "clinging_v3": (CLINGING_BENCH_V3_CASES, SUITE_ID_V3)}
+    cases, suite_id = suite_map[args.suite]
     receipt = evaluate_model_same_arena(
         model_id=args.model_id or args.model,
         policy_fn=policy_fn,

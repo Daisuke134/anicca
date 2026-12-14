@@ -18,5 +18,5 @@ def test_workflow_exposes_real_hillstrom_500_suite():
         "oss-gguf-benchmark.yml inputs.suite.options must include real_hillstrom_500"
     )
     options = [opt.strip() for opt in match.group(1).split(",")]
-    for expected in ("smoke", "full", "l1_50", "real_hillstrom_500", "clinging_v1", "clinging_v2"):
+    for expected in ("smoke", "full", "l1_50", "real_hillstrom_500", "clinging_v1", "clinging_v2", "clinging_v3"):
         assert expected in options, f"Missing suite option: {expected}"

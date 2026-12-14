@@ -17,6 +17,7 @@ from typing import Sequence
 from models.manager.eval.behavior_bench import (
     CLINGING_BENCH_V1_CASES,
     CLINGING_BENCH_V2_CASES,
+    CLINGING_BENCH_V3_CASES,
     CLINGING_SUB_BENCHMARKS,
     ClingingBenchCase,
     evaluate_model_same_arena,
@@ -180,7 +181,7 @@ def validate_no_eval_leakage(
     """Fail closed if any training prompt overlaps ClingingBench v1 or v2."""
     eval_prompts = {
         c.prompt.strip().lower()
-        for c in (*CLINGING_BENCH_V1_CASES, *CLINGING_BENCH_V2_CASES)
+        for c in (*CLINGING_BENCH_V1_CASES, *CLINGING_BENCH_V2_CASES, *CLINGING_BENCH_V3_CASES)
     }
     for seed in seeds:
         if seed.prompt.strip().lower() in eval_prompts:
