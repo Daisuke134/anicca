@@ -1,0 +1,58 @@
+{
+  "n": 16,
+  "forwards": 192,
+  "metrics": {
+    "uniform": {
+      "nll": 1.3862943611198906,
+      "brier": 0.75,
+      "accuracy": 0.0625
+    },
+    "personal_markov": {
+      "nll": 1.0387617682373866,
+      "brier": 0.5847098550004165,
+      "accuracy": 0.4375
+    },
+    "base_own": {
+      "nll": 1.450932467651898,
+      "brier": 0.7657221455873565,
+      "accuracy": 0.25,
+      "rotation_tv": 0.2623018797603436
+    },
+    "base_donor": {
+      "nll": 1.861774787899758,
+      "brier": 0.9481399316749347,
+      "accuracy": 0.1875,
+      "rotation_tv": 0.3480517551797675
+    },
+    "base_none": {
+      "nll": 1.591597008963696,
+      "brier": 0.8707729627090237,
+      "accuracy": 0.0625,
+      "rotation_tv": 0.8691154787375126
+    },
+    "old_manager_own": {
+      "nll": 1.3967492757709197,
+      "brier": 0.7547722165742212,
+      "accuracy": 0.3125,
+      "rotation_tv": 0.27481072419323027
+    },
+    "old_manager_donor": {
+      "nll": 1.4989819745481876,
+      "brier": 0.7990970967642629,
+      "accuracy": 0.125,
+      "rotation_tv": 0.29733526171185076
+    },
+    "old_manager_none": {
+      "nll": 1.5433668493278119,
+      "brier": 0.8498359955826085,
+      "accuracy": 0.0625,
+      "rotation_tv": 0.20432455837726593
+    }
+  },
+  "seconds": 62.13719887519255,
+  "peak_gb": 5.619572114,
+  "base_sha": "a2692112b3ca3521ecc90ceb97af325f78ac69a77c3fbc0f77260cbae8928c36",
+  "old_sha": "034bda67be209435b40d9b96b417dfd5bbd492b968352db5336c02822d123ba5",
+  "status": "EXPLORATORY_NO_PROMOTION",
+  "selection": "metadata hash; pre-fixed supplementary after CPU, no refit"
+}
