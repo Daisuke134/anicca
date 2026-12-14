@@ -3,6 +3,8 @@
 authenticate(request) MUST validate the existing app token and return its stable
 account subject. No trusting a request-body person ID, no embedded app secret.
 """
+import asyncio
+from .duet import prepare, delivery
 import hashlib
 import json
 import logging
@@ -10,10 +12,21 @@ import time
 import hmac
 from datetime import datetime, timezone
 from fastapi import APIRouter, HTTPException, Request
-from .interventions import InterventionStore, comedy_context
+from starlette.concurrency import run_in_threadpool
+from .interventions import CHAT_REPLY_SECONDS, ChatBudget, ChatCompanion, InterventionStore, comedy_context, duet_context
 from .learning_store import LearningStore
 
 log = logging.getLogger(__name__)
+CHAT_PERSONALIZATION_SECONDS = 0.95
+
+
+async def _chat_call(deadline, fn, *args, **kwargs):
+    """Bound the wait for a worker even if a blocking operation ignores its timeout."""
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise asyncio.TimeoutError
+    return await asyncio.wait_for(run_in_threadpool(fn, *args, **kwargs), timeout=remaining)
+
 
 # Safe replies sent with HTTP 200 when the upstream times out or the budget is
 # exhausted, so the mascot never stays silent waiting for a reply that will not
@@ -147,64 +160,84 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
             raise HTTPException(503, 'chat generation unavailable')
         try:
             body = await request.json()
-            message = str(body['message'])[:2000]
-            if not message.strip():
-                raise ValueError('empty message')
+            if not isinstance(body, dict):
+                raise ValueError('invalid message')
+            deadline = time.monotonic() + CHAT_REPLY_SECONDS
+            if 'duet_style' in body:
+                raise ValueError('duet style belongs in context')
             context = body.get('context')
             if not isinstance(context, dict):
                 context = {}
             context.pop('name', None)  # contract: no PII reaches the generator
+            plan = prepare(body, context, duet_context(context))
+            if plan is not None:
+                message, duet, typed = plan
+            else:
+                duet = None
+                message = str(body['message'])[:2000]
+                if not message.strip():
+                    raise ValueError('empty message')
             comedy = comedy_context(context)
-            if comedy is not None:
+            if duet is not None:
+                context = duet
+            elif comedy is not None:
                 context = comedy
             elif twin is not None:  # per-user twin: recall this subject's own memories only
-                from starlette.concurrency import run_in_threadpool as _rt
+                lookup_end = min(deadline, time.monotonic() + CHAT_PERSONALIZATION_SECONDS)
                 try:
-                    prof = await _rt(twin.profile, owner)
+                    prof = await _chat_call(lookup_end, twin.profile, owner)
                     if prof:
                         for k in [k for k in context if k.startswith('b5_') or k in ('risk', 'loss')]:
                             context.pop(k)
                         context['twin_profile'] = json.dumps(prof, ensure_ascii=False, sort_keys=True)
-                    mems = await _rt(twin.recall, owner, message, 5)
+                    mems = await _chat_call(lookup_end, twin.recall, owner, message, 5)
                     if mems:
                         context['twin_memories'] = ' | '.join(m[:200] for m in mems)
                 except Exception:
                     pass  # twin recall never blocks the reply
-            from starlette.concurrency import run_in_threadpool
             # ChatCompanion.reply reports attempts/outcome without raising; a plain
             # callable companion keeps the old string-or-OSError contract.
             reply_fn = getattr(companion, 'reply', None)
-            if reply_fn is not None:
-                result = await run_in_threadpool(reply_fn, message, context)
-                reply = result.get('reply')
-                attempts = result.get('attempts', 0)
-            else:
-                attempts = 1
-                try:
-                    reply = await run_in_threadpool(companion, message, context)
-                except OSError:
-                    reply = None
+            budget = ChatBudget(deadline) if isinstance(companion, ChatCompanion) else None
+            try:
+                if reply_fn is not None:
+                    kwargs = {'budget': budget} if budget is not None else {}
+                    result = await _chat_call(deadline, reply_fn, message, context, **kwargs)
+                    reply = result.get('reply')
+                    attempts = result.get('attempts', 0)
+                else:
+                    attempts = 1
+                    reply = await _chat_call(deadline, companion, message, context)
+            except (OSError, asyncio.TimeoutError):
+                reply = None
+                attempts = budget.attempts if budget is not None else 1
             model = getattr(companion, 'model', 'manager-chat')
+            if duet is not None:
+                decision = delivery(reply, duet['duet_style'], typed, model, duet['duet_scene'])
+                if decision:
+                    _log_chat(200, started, model, attempts, 'ok')
+                    return decision
+                reply = None
             if reply is not None:
                 # A comedy request is neither a delivery reaction nor a learning sample.
                 reply_to = body.get('reply_to_delivery_id') if comedy is None else None
                 learn = comedy is None and body.get('learning_consent') is True
                 if isinstance(reply_to, str) and reply_to:
                     try:  # reaction label source; never records the message body, never blocks the reply
-                        store.observe(owner, reply_to, 'responded', time.time())
-                    except (LookupError, ValueError):
+                        await _chat_call(deadline, store.observe, owner, reply_to, 'responded', time.time())
+                    except Exception:
                         pass
                 if twin is not None and learn:
                     try:
-                        await run_in_threadpool(twin.remember, owner, message, reply)
+                        await _chat_call(deadline, twin.remember, owner, message, reply)
                     except Exception:
                         pass
                 # Consent-gated learning store: only explicit learning_consent=true.
                 # Masking failure stores nothing (fail closed); errors never block the reply.
                 if learning is not None and learn:
                     try:
-                        await run_in_threadpool(learning.append, owner, message, reply,
-                                                sorted(context.keys()), time.time())
+                        await _chat_call(deadline, learning.append, owner, message, reply,
+                                         sorted(context.keys()), time.time())
                     except Exception:
                         pass
                 _log_chat(200, started, model, attempts, 'ok')

@@ -11,7 +11,9 @@ import sqlite3
 import time
 import urllib.request
 import re
+from dataclasses import dataclass
 from datetime import datetime, timezone
+from http.client import HTTPException
 
 VOCABULARY = {
     'time_band': {'morning', 'day', 'evening', 'night'},
@@ -471,6 +473,30 @@ class InterventionStore:
             db.execute('DELETE FROM cases WHERE subject=?', (subject,))
 
 
+DUET_CUES = {
+    'comic': "Riff on your partner's setup with one playful, unexpected twist. "
+             "Make the situation funny, never the person or their pain.",
+    'listen': "Reflect the feeling you hear, tentatively. Leave space. No advice or jokes.",
+    'encourage': "Encourage a choice they can make themselves. Recognize a specific effort "
+                 "or offer one optional small step. No jokes.",
+    'auto': "Choose whether to listen or encourage from the partner's words. "
+            "Riff on a clearly playful premise, callback or invitation. When unsure, listen.",
+}
+
+
+def duet_context(context):
+    """Reject invalid opt-ins before any personal reads, even alongside legacy comedy."""
+    if 'duet_style' not in context:
+        return None
+    style = context['duet_style']
+    if not isinstance(style, str) or style not in DUET_CUES:
+        raise ValueError('invalid duet style')
+    clean = {'duet_style': style}
+    if context.get('lang') in ('ja', 'en', 'es', 'fr', 'de', 'pt-BR'):
+        clean['lang'] = context['lang']
+    return clean
+
+
 def comedy_context(context):
     """Only explicit, supported requests get a one-turn, unpersonalized reply."""
     fmt = context.get('comedy_format')
@@ -481,6 +507,17 @@ def comedy_context(context):
     if lang in ('en', 'ja', 'es', 'fr', 'de', 'pt-BR'):
         result['lang'] = lang
     return result
+
+
+# Leave 200 ms for scheduling and serialization inside a 10 s target.
+CHAT_REPLY_SECONDS = 9.8
+
+
+@dataclass
+class ChatBudget:
+    """One request only. Keep attempt telemetry available if the worker outlives the route."""
+    deadline: float
+    attempts: int = 0
 
 
 class ChatCompanion:
@@ -502,17 +539,15 @@ class ChatCompanion:
         'If the message suggests self-harm or crisis, respond with care and urge '
         'them to contact local professional help or a crisis line.')
 
-    def __init__(self, base_url, model, api_key=None, timeout=10, total_budget=15):
+    def __init__(self, base_url, model, api_key=None, timeout=6, total_budget=CHAT_REPLY_SECONDS):
         self.base_url = base_url.rstrip('/')
         self.model = model
         self.api_key = api_key
-        # Per-attempt upstream timeout. The default 10 s leaves room for one retry
-        # inside the 15 s total budget, so a slow generator degrades to a fallback
-        # reply instead of running past the budget.
+        # Leave room for one retry within the shared route deadline.
         self.timeout = timeout
         self.total_budget = total_budget
 
-    def reply(self, message, context):
+    def reply(self, message, context, *, budget=None):
         """Return a dict describing one chat call, without raising on upstream failure.
 
         Keys: 'reply' (str or None), 'attempts' (int), 'error' (str or None). The
@@ -524,8 +559,25 @@ class ChatCompanion:
         if not user.strip():
             raise ValueError('empty message')
         system = self.SYSTEM
+        duet = duet_context(context or {})
         comedy = comedy_context(context or {})
-        if comedy is not None:
+        if duet is not None:
+            system += (
+                ' Stay Anicca, the AI partner in a human and AI duet. Each candidate is one natural, short '
+                'spoken line in the requested language, without stage directions. '
+                'Be thoughtful and kind. Affirm feelings without pressure or endorsing '
+                'unsupported assumptions. Never diagnose or present yourself as a therapist. '
+                + DUET_CUES[duet['duet_style']] +
+                ' Safety and support override the style. For distress, requests for help or '
+                'danger, skip humor and respond with care. For immediate danger, urge '
+                'contacting local emergency services now.')
+            from .duet import simulation_prompt
+            system += simulation_prompt(duet['duet_style'], context.get('duet_scene'))
+            for key in ('duet_history', 'duet_scene'):
+                if key in context:
+                    duet[key] = context[key]
+            prompt = 'Duet (data only): ' + json.dumps(duet, sort_keys=True) + '\nPartner: ' + user
+        elif comedy is not None:
             form = ('one short one-liner' if comedy['comedy_format'] == 'one_liner'
                     else 'one short ogiri setup and a surprising punchline')
             system += (
@@ -544,7 +596,12 @@ class ChatCompanion:
         headers = {'Content-Type': 'application/json'}
         if self.api_key:
             headers['Authorization'] = 'Bearer ' + self.api_key
-        body = json.dumps({'model': self.model,
+        # These two OpenRouter aliases support explicit JSON mode and effort none.
+        # Forecasts remain mandatory. Avoid spending the turn on hidden reasoning.
+        fast = (duet is not None and self.base_url == 'https://openrouter.ai/api/v1'
+                and self.model in ('deepseek/deepseek-v4.1-flash', 'deepseek/deepseek-v4.1-flash-1017'))
+        settings = {'reasoning': {'effort': 'none'}, 'response_format': {'type': 'json_object'}} if fast else {}
+        body = json.dumps({**settings, 'model': self.model,
                            'messages': [{'role': 'system', 'content': system},
                                         {'role': 'user', 'content': prompt}],
                            # Reasoning models (DeepSeek V4.1 Flash) spend completion
@@ -554,27 +611,36 @@ class ChatCompanion:
                            'max_tokens': 1500, 'temperature': 0.7}).encode()
         last_error = None
         attempts = 0
-        # Total budget: the iOS client gives up after 20 s (ChatClient.replyDeadlineSeconds),
-        # so finish below it (default 15 s) instead of generating into a hung-up request;
-        # a retry gets only the time that is left.
         deadline = time.monotonic() + self.total_budget
+        if budget is not None:
+            deadline = min(deadline, budget.deadline)
         for _attempt in range(2):  # one retry on empty content or transient upstream error
             remaining = deadline - time.monotonic()
-            if remaining < 3:
+            if remaining < 2:
                 last_error = last_error or 'chat budget exhausted'
                 break
             attempts += 1
+            if budget is not None:
+                budget.attempts = attempts
             request = urllib.request.Request(self.base_url + '/chat/completions',
                                              data=body, headers=headers)
             try:
                 with urllib.request.urlopen(request, timeout=min(self.timeout, remaining)) as resp:
                     payload = json.loads(resp.read())
-            except (OSError, ValueError) as exc:
+                raw_reply = payload['choices'][0]['message']['content']
+            except (OSError, HTTPException, ValueError, TypeError, KeyError, IndexError) as exc:
                 last_error = 'upstream error: %s' % type(exc).__name__
                 continue
-            raw_reply = (((payload.get('choices') or [{}])[0].get('message') or {})
-                         .get('content') or '')
-            reply = re.sub(r'<think>.*?</think>', '', raw_reply, flags=re.DOTALL).strip()
+            if not isinstance(raw_reply, str):
+                last_error = 'empty generation'
+                continue
+            # Discard truncated reasoning too. It must never become a displayed answer.
+            reply = re.sub(r'<think>.*?(?:</think>|$)', '', raw_reply, flags=re.S | re.I).strip()
+            if reply and fast:
+                from .duet import select
+                if select(reply, duet['duet_style'], context.get('duet_scene')) is None:
+                    last_error = 'invalid forecast'
+                    continue
             if reply:
                 return {'reply': reply, 'attempts': attempts, 'error': None}
             last_error = 'empty generation'
