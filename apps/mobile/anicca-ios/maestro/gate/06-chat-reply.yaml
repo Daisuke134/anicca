@@ -1,6 +1,6 @@
 # Last gate on the same fresh simulator. Gate 05 has already reached chat.
 appId: ai.anicca.app.ios
-name: Gate 06 a new chat reply clears the waiting state
+name: Gate 06 Feeling low sends once and clears the waiting state
 tags: [e2e-gate]
 ---
 - launchApp:
@@ -29,10 +29,13 @@ tags: [e2e-gate]
 - assertNotVisible: { id: "v13-chat-typing" }
 - assertNotVisible: { id: "v13-chat-offline" }
 - assertNotVisible: { id: "v13-chat-retry" }
-- tapOn: { id: "v13-chat-input" }
+- assertNotVisible: { text: "^Feeling low$" }
+- assertNotVisible: { id: "v13-chat-send" }
 - assertNotVisible: '^Sign in to Apple[ \u00a0]Account$'
-- inputText: "What would you name a sleepy alarm clock?"
-- tapOn: { id: "v13-chat-send", retryTapIfNoChange: false }
+# Quick replies submit immediately. Never type this text or tap Send.
+- tapOn: { id: "v13-chat-add", retryTapIfNoChange: false }
+- assertVisible: { text: "^Doing it now$" }
+- tapOn: { text: "^Feeling low$", retryTapIfNoChange: false }
 # Keep inline: CI renders standalone captures and removes assertVisible lines.
 - extendedWaitUntil:
     visible: { id: "v13-chat-reply", text: '(?s).*\S.*' }
@@ -44,4 +47,10 @@ tags: [e2e-gate]
 - extendedWaitUntil:
     visible: { id: "v13-chat-reply", text: '(?s).*\S.*' }
     timeout: 1500
+# The menu itself also says Feeling low. Only count the conversation.
+- assertNotVisible: { text: "^Doing it now$" }
+- assertVisible: { text: "^Feeling low$" }
+- assertNotVisible: { text: "^Feeling low$", index: 1 }
+- assertNotVisible: { id: "v13-chat-send" }
+- assertVisible: { id: "v13-chat-dictate" }
 - takeScreenshot: gate-06-chat-reply

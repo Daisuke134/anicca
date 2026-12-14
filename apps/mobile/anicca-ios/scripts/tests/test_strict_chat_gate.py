@@ -12,6 +12,9 @@ GATE = APP / "maestro/gate"
 CAPTURE = APP / "maestro/v13-live-capture"
 RUNNER = (APP / "scripts/run-e2e-gate.sh").read_text()
 CHAT = "06-chat-reply"
+CHOOSE_LOW = '- tapOn: { text: "^Feeling low$", retryTapIfNoChange: false }'
+OPEN_MENU = '- tapOn: { id: "v13-chat-add", retryTapIfNoChange: false }'
+
 
 
 class ChatGateTests(unittest.TestCase):
@@ -40,7 +43,7 @@ class ChatGateTests(unittest.TestCase):
         for flow, send, shot in [
             (CAPTURE / "capture.yaml", "- pressKey: Enter", "16b-chat-reply"),
             (CAPTURE / "phone.yaml", '- tapOn: { id: "v13-chat-send", retryTapIfNoChange: false }', "16-phone-reply"),
-            (GATE / f"{CHAT}.yaml", '- tapOn: { id: "v13-chat-send", retryTapIfNoChange: false }', "gate-06-chat-reply"),
+            (GATE / f"{CHAT}.yaml", CHOOSE_LOW, "gate-06-chat-reply"),
         ]:
             with self.subTest(flow=flow.name):
                 self.assertTrue(flow.is_file())
@@ -126,5 +129,28 @@ echo "$OVERALL ${FLOW_STATUS[*]}"
         self.assertNotIn("optional: true", gate)
         self.assertNotIn("inputText:", gate)
         self.assertNotIn('text: "OK"', source)
-        self.assertEqual(source.count("- inputText:"), 1)
-        self.assertIn("- assertNotVisible: '" + title + "'", rest.split("- inputText:")[0])
+        self.assertNotIn("- inputText:", source)
+        self.assertIn("- assertNotVisible: '" + title + "'", rest.split(OPEN_MENU)[0])
+
+    def test_feeling_low_uses_a_fresh_menu_and_only_one_tap(self):
+        source = (GATE / f"{CHAT}.yaml").read_text()
+        self.assertIn("ANICCA_LANG: en", source)
+        self.assertEqual(source.count(OPEN_MENU), 1)
+        self.assertEqual(source.count(CHOOSE_LOW), 1)
+        before, choice = source.split(OPEN_MENU)
+        self.assertIn('- assertNotVisible: { text: "^Feeling low$" }', before)
+        self.assertIn('- assertNotVisible: { id: "v13-chat-send" }', before)
+        self.assertNotIn('pressKey:', source)
+        self.assertNotIn('inputText:', source)
+        self.assertNotIn('optional:', choice)
+        self.assertNotIn('repeat:', choice)
+        self.assertEqual(choice.count('tapOn:'), 1)
+        opened, sent = choice.split(CHOOSE_LOW)
+        self.assertIn('- assertVisible: { text: "^Doing it now$" }', opened)
+        proof = sent.split("- takeScreenshot: gate-06-chat-reply")[0]
+        self.assertIn('- assertNotVisible: { text: "^Doing it now$" }', proof)
+        self.assertIn('- assertNotVisible: { text: "^Feeling low$", index: 1 }', proof)
+        self.assertLess(proof.index('- assertNotVisible: { text: "^Doing it now$" }'),
+                        proof.index('- assertVisible: { text: "^Feeling low$" }'))
+        self.assertIn('- assertNotVisible: { id: "v13-chat-send" }', proof)
+        self.assertIn('- assertVisible: { id: "v13-chat-dictate" }', proof)
