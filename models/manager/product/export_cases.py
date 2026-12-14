@@ -64,7 +64,6 @@ def _v2_outcome(decision, events, now, window_sec):
         e for e in events
         if decision_at <= e['observed_at'] <= min(now, decision_at + window_sec)
     ]
-    in_window_names = {e['event'] for e in in_window}
 
     benefit_events = [
         e for e in in_window
@@ -78,23 +77,32 @@ def _v2_outcome(decision, events, now, window_sec):
     if not decision['treatment_assigned']:
         if now < decision_at + window_sec:
             return None, 'window_open', participant_benefit
+        in_window_names = {e['event'] for e in in_window}
         if in_window_names & POSITIVE_EVENTS:
             return 1.0, 'control_observed', participant_benefit
         if in_window_names & ENGAGED:
             return 0.5, 'control_observed', participant_benefit
         return 0.0, 'control_observed', participant_benefit
 
-    if not in_window_names & DELIVERY_EVENTS:
+    # The journal is in callback arrival order, not necessarily event order.
+    # Equal timestamps are possible when the client records whole seconds.
+    delivered_at = min(
+        (e['observed_at'] for e in in_window if e['event'] in DELIVERY_EVENTS),
+        default=None,
+    )
+    if delivered_at is None:
         return None, 'delivery_unconfirmed', participant_benefit
-    if in_window_names & POSITIVE_EVENTS:
+    if now < decision_at + window_sec:
+        return None, 'window_open', participant_benefit
+
+    reactions = {e['event'] for e in in_window if e['observed_at'] >= delivered_at}
+    if reactions & POSITIVE_EVENTS:
         return 1.0, 'responded_in_window', participant_benefit
-    if in_window_names & ENGAGED:
+    if reactions & ENGAGED:
         return 0.5, 'engaged_in_window', participant_benefit
-    if in_window_names & NEGATIVE_EVENTS:
+    if reactions & NEGATIVE_EVENTS:
         return 0.0, 'skipped_after_delivery', participant_benefit
-    if now >= decision_at + window_sec:
-        return 0.0, 'no_reaction_after_delivery', participant_benefit
-    return None, 'window_open', participant_benefit
+    return 0.0, 'no_reaction_after_delivery', participant_benefit
 
 
 def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WINDOW_SEC):

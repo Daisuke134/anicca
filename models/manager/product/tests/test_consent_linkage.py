@@ -80,6 +80,38 @@ class ConsentLinkageTest(unittest.TestCase):
         self.assertEqual(late.followup_by_arm['send'].benefit_observed, 1)
         self.assertEqual(late.mismatched_delivery_events, 0)
 
+    def test_early_actions_do_not_attach_to_a_later_delivery(self):
+        for event in ('responded', 'app_opened', 'skipped'):
+            self.append('person', _v2_decision, event, is_synthetic=False)
+            self.append('person', _v2_event, event, 'shown', T0 + 1, delivery_id='different')
+            self.append('person', _v2_event, event, event, T0 + 3)
+            self.append('person', _v2_event, event, 'benefit_check', T0 + 4,
+                        delivery_id=None, benefit_score=0.7)
+            self.append('person', _v2_event, event, 'shown', T0 + 45)
+        rows = export_journal_cases(self.path, now=T0 + WINDOW_SEC)['cases']
+        self.assertEqual(len(rows), 3)
+        for row in rows:
+            with self.subTest(case=row['case_id']):
+                self.assertEqual(row['outcome_status'], 'no_reaction_after_delivery')
+                self.assertEqual(row['proximal_engagement'], 0.0)
+                self.assertEqual(row['participant_benefit'], 0.7)
+
+    def test_first_delivery_time_even_when_callbacks_arrive_out_of_order(self):
+        for event in ('responded', 'app_opened', 'skipped'):
+            self.append('person', _v2_decision, event, is_synthetic=False)
+            self.append('person', _v2_event, event, 'shown', T0 + 45)
+            self.append('person', _v2_event, event, event, T0 + 3)
+            self.append('person', _v2_event, event, 'notification_delivered', T0 + 3)
+        mid = export_journal_cases(self.path, now=T0 + WINDOW_SEC - 1)['cases']
+        for row in mid:
+            self.assertEqual(row['outcome_status'], 'window_open')
+            self.assertIsNone(row['proximal_engagement'])
+        closed = export_journal_cases(self.path, now=T0 + WINDOW_SEC)['cases']
+        self.assertEqual({row['case_id']: row['outcome_status'] for row in closed}, {
+            'app_opened': 'engaged_in_window', 'responded': 'responded_in_window',
+            'skipped': 'skipped_after_delivery',
+        })
+
     def test_revoke_even_with_conflicting_delivery_and_exclude_synthetic(self):
         self.append('person', _v2_decision, 'case', is_synthetic=False)
         self.append('person', _v2_event, 'case', 'shown', T0 + 1, delivery_id='conflict')
