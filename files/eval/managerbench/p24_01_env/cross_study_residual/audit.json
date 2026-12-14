@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "label_rows": 395,
+  "scalar_checks": 475,
+  "max_abs_error": 2.42861286636753e-16,
+  "source_archive_sha": "82ae9d66437b9808df42e8c89d2bb179c46e9cfbcf06f38abc1d20b3b747e177",
+  "weights_sha": "28207f9f20fa940215213fbdcb851288f20260eca66638aabb8817875e0dafb7",
+  "limitations": "Independent Python scoring and offset arithmetic; shared stored predictions, no independent native forward or source training replay."
+}
