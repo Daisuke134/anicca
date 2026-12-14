@@ -9,7 +9,9 @@ speech, laughter or applause alone), danger (immediate danger), support (distres
 invited (asked to joke OR a clearly playful fictional premise or callback),
 otherwise ordinary. Options are [action,short line,help,intrusion]. Rate likely
 help toward their goal and risk of imposing separately, integers 0-4.
-Always one pass and two distinct lines. Stop means silence. Support and danger
+For stop return only {"state":"stop"}. Otherwise give exactly one pass with
+an empty line and two distinct spoken lines. Keep the action names exactly
+"pass", "listen", "encourage" or "comic" even in Japanese. Use integer scores. Support and danger
 override any style: use two listen lines, with urgent local help for danger.
 For comic style or auto+invited use two comic lines. Stay in the implied role
 across turns. Bring back a concrete detail, bend the premise in two different
@@ -86,6 +88,8 @@ def select(raw, style, scene=None):
     state = data.get('state')
     if state not in ('ordinary', 'invited', 'stop', 'support', 'danger'):
         return None
+    if state == 'stop':
+        return 'pass', ''
     options = data.get('options')
     if not isinstance(options, list) or len(options) != 3:
         return None
@@ -104,8 +108,6 @@ def select(raw, style, scene=None):
                 or any(type(n) is not int or not 0 <= n <= 4 for n in (help_score, intrusion))):
             return None
         actions.append(kind)
-        if state == 'stop' and kind != 'pass':
-            continue
         if state == 'danger' and kind != 'listen':
             continue
         if (state == 'support' or style == 'listen') and kind not in ('listen', 'pass'):
@@ -117,8 +119,7 @@ def select(raw, style, scene=None):
         valid.append((help_score - 2 * intrusion, kind == 'pass', kind, line.strip(), intrusion))
     if actions.count('pass') != 1 or not valid:
         return None
-    if state == 'stop' or (scene == 'ad' and state in ('ordinary', 'invited')
-                           and data.get('ad_safe') is not True):
+    if scene == 'ad' and state in ('ordinary', 'invited') and data.get('ad_safe') is not True:
         return 'pass', ''
     if playful:
         comics = [row for row in valid if row[2] == 'comic']

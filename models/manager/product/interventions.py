@@ -596,7 +596,12 @@ class ChatCompanion:
         headers = {'Content-Type': 'application/json'}
         if self.api_key:
             headers['Authorization'] = 'Bearer ' + self.api_key
-        body = json.dumps({'model': self.model,
+        # These two OpenRouter aliases support explicit JSON mode and effort none.
+        # Forecasts remain mandatory. Avoid spending the turn on hidden reasoning.
+        fast = (duet is not None and self.base_url == 'https://openrouter.ai/api/v1'
+                and self.model in ('deepseek/deepseek-v4.1-flash', 'deepseek/deepseek-v4.1-flash-1017'))
+        settings = {'reasoning': {'effort': 'none'}, 'response_format': {'type': 'json_object'}} if fast else {}
+        body = json.dumps({**settings, 'model': self.model,
                            'messages': [{'role': 'system', 'content': system},
                                         {'role': 'user', 'content': prompt}],
                            # Reasoning models (DeepSeek V4.1 Flash) spend completion
@@ -631,6 +636,11 @@ class ChatCompanion:
                 continue
             # Discard truncated reasoning too. It must never become a displayed answer.
             reply = re.sub(r'<think>.*?(?:</think>|$)', '', raw_reply, flags=re.S | re.I).strip()
+            if reply and fast:
+                from .duet import select
+                if select(reply, duet['duet_style'], context.get('duet_scene')) is None:
+                    last_error = 'invalid forecast'
+                    continue
             if reply:
                 return {'reply': reply, 'attempts': attempts, 'error': None}
             last_error = 'empty generation'

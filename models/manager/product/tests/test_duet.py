@@ -201,3 +201,31 @@ def test_humor_invitation_does_not_force_a_worse_intervention():
     plan['options'][2][2] = 2
     assert select(json.dumps(plan), 'auto') == ('pass', '')
     assert select(json.dumps(plan), 'comic', 'duo') == ('pass', '')
+
+
+@pytest.mark.parametrize('url,model,sim,fast', [
+    ('https://openrouter.ai/api/v1', 'deepseek/deepseek-v4.1-flash', True, True),
+    ('https://openrouter.ai/api/v1', 'deepseek/deepseek-v4.1-flash-1017', True, True),
+    ('https://openrouter.ai/api/v1', 'deepseek/deepseek-v4.1-flash', False, False),
+    ('https://fixture.invalid', 'deepseek/deepseek-v4.1-flash', True, False),
+    ('https://openrouter.ai/api/v1', 'another-model', True, False),
+])
+def test_interactive_forecasts_only_on_supported_route(monkeypatch, url, model, sim, fast):
+    calls = []
+    def generate(request, timeout):
+        calls.append(json.loads(request.data))
+        content = json.dumps(_plan()) if len(calls) == 2 or not fast else 'bad plan'
+        return io.BytesIO(json.dumps({'choices':[{'message':{'content':content}}]}).encode())
+    monkeypatch.setattr('urllib.request.urlopen', generate)
+    ChatCompanion(url, model)('hello', {'duet_style':'auto'} if sim else {})
+    assert len(calls) == (2 if fast else 1)
+    for call in calls:
+        assert call.get('reasoning') == ({'effort':'none'} if fast else None)
+        assert call.get('response_format') == ({'type':'json_object'} if fast else None)
+
+
+def test_compact_stop_never_needs_a_spoken_candidate():
+    from models.manager.product.duet import select
+    assert select('{"state":"stop"}', 'comic') == ('pass', '')
+    assert select('{"state":"stop","ad_safe":false}', 'auto', 'ad') == ('pass', '')
+    assert select('{"state":"ordinary"}', 'auto') is None
