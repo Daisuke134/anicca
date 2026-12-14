@@ -1,4 +1,6 @@
 """R-15: coordination events come from real open-PR snapshots, not hand-made events."""
+import pytest
+
 from models.manager.simulation.fleet_overlap import (
     check_path,
     fetch_snapshot,
@@ -8,10 +10,10 @@ from models.manager.simulation.fleet_overlap import (
 )
 
 SNAP = [
-    {"number": 1, "head_ref": "a", "draft": False, "created_at": "2026-11-01", "files": ["x.py", "BOARD.md"], "ci_failing": False},
+    {"number": 1, "head_ref": "a", "draft": False, "created_at": "2026-11-01", "files": ["x.py", "BOARD.md"], "ci_failing": False, "rollup": "SUCCESS"},
     {"number": 2, "head_ref": "b", "draft": True, "created_at": "2026-12-05", "files": ["x.py"], "ci_failing": True},
-    {"number": 3, "head_ref": "c", "draft": False, "created_at": "2026-12-10", "files": ["BOARD.md", "y.py"], "ci_failing": False},
-    {"number": 4, "head_ref": "d", "draft": False, "created_at": "2026-12-11", "files": ["z.py"], "ci_failing": False},
+    {"number": 3, "head_ref": "c", "draft": False, "created_at": "2026-12-10", "files": ["BOARD.md", "y.py"], "ci_failing": False, "rollup": "SUCCESS"},
+    {"number": 4, "head_ref": "d", "draft": False, "created_at": "2026-12-11", "files": ["z.py"], "ci_failing": False, "rollup": "SUCCESS"},
 ]
 
 
@@ -54,7 +56,7 @@ def test_fetch_snapshot_pages_and_reads_ci_with_a_fake_api():
         return {"check_runs": [{"conclusion": "success"}, {"conclusion": "failure"}]}
 
     snap = fetch_snapshot("o/r", get_json=fake)
-    assert snap == [{"number": 7, "head_ref": "r", "draft": False, "created_at": "2026-12-11", "files": ["a.py"], "ci_failing": True}]
+    assert snap == [{"number": 7, "head_ref": "r", "draft": False, "created_at": "2026-12-11", "files": ["a.py"], "ci_failing": True, "rollup": "FAILURE"}]
 
 
 def test_cli_check_exits_3_when_someone_already_owns_the_file(tmp_path, capsys):
@@ -85,3 +87,46 @@ def test_cli_reports_stale_owners_without_blocking(tmp_path, capsys):
     out = capsys.readouterr().out
     assert out.startswith("send_message\tBOARD.md")
     assert "stale (ignored): #1, #3" in out
+
+
+@pytest.mark.parametrize(("response", "expected"), [
+    ({"check_runs": [{"conclusion": "success"}, {"conclusion": "skipped"}]}, "SUCCESS"),
+    ({"check_runs": [{"conclusion": "success"}, {"status": "queued", "conclusion": None}]}, "PENDING"),
+    ({"check_runs": [{"status": "in_progress"}, {"conclusion": "cancelled"}]}, "FAILURE"),
+    ({"check_runs": []}, "UNKNOWN"),
+    ({"check_runs": [{"conclusion": "skipped"}]}, "UNKNOWN"),
+    ({"check_runs": [{"conclusion": "success"}], "total_count": 101}, "UNKNOWN"),
+])
+def test_fetch_snapshot_preserves_ci_evidence(response, expected):
+    def fake(url):
+        if "/pulls?" in url:
+            return [{"number": 7, "head": {"ref": "b", "sha": "abc"}}]
+        return [] if "/files?" in url else response
+
+    pr, = fetch_snapshot("o/r", get_json=fake)
+    assert pr["rollup"] == expected
+    assert pr["ci_failing"] == (expected == "FAILURE")
+
+
+@pytest.mark.parametrize(("fields", "reason"), [
+    ({"rollup": "PENDING"}, "already_owned_ci_pending"),
+    ({"rollup": None}, "already_owned_ci_unknown"),
+    ({"ci_failing": False}, "already_owned_ci_unknown"),
+    ({"rollup": "SUCCESS"}, "already_owned_and_green"),
+])
+def test_preflight_describes_observed_ci_without_duplicating_work(tmp_path, capsys, fields, reason):
+    import json
+    p = tmp_path / "snapshot.json"
+    p.write_text(json.dumps([{"number": 7, "created_at": "2026-12-13", "files": ["a"], **fields}]))
+    assert main(["--snapshot", str(p), "--active-since", "2026-12-07", "--check", "a"]) == 3
+    assert capsys.readouterr().out == f"pass\ta\t{reason} by #7\n"
+
+
+def test_preflight_does_not_list_pending_owners_as_green():
+    pending = {"number": 7, "files": ["a"], "rollup": "PENDING"}
+    green = {"number": 8, "files": ["a"], "rollup": "SUCCESS"}
+    failed = {"number": 9, "files": ["a"], "rollup": "FAILURE"}
+    assert check_path([pending, green, failed], "a").reason == "already_owned_and_green by #8"
+    assert check_path([failed], "a").reason == "ci_recovery"
+    assert check_path([dict(green, ci_failing=True)], "a").reason == "ci_recovery"
+    assert fleet_overlap_summary([failed], stale_before="2026-12-01")["ci_failing"] == 1
