@@ -78,7 +78,7 @@ class MeteredAccessTest(unittest.TestCase):
         self.assertEqual(len(self.path.read_text().splitlines()), 2)
 
     def test_window_reopens_after_sixty_seconds(self):
-        with patch("models.manager.api.access.monotonic", side_effect=[0, 59.9, 60.0]):
+        with patch("models.manager.api.access.time_ns", side_effect=[0, 59_900_000_000, 60_000_000_000]):
             self.assertEqual(self.chat().status_code, 200)
             self.assertEqual(self.chat().status_code, 429)
             self.assertEqual(self.chat().status_code, 200)

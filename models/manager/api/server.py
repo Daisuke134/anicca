@@ -466,6 +466,8 @@ def chat_completions(inp: ChatCompletionIn, authorization: str | None = Header(d
 
 def create_metered_app() -> FastAPI:
     """Run the isolated OpenAI-compatible surface with mandatory keyed usage."""
+    import sqlite3
+    from fastapi.concurrency import run_in_threadpool
     from models.manager.api.access import Access
 
     access = Access()
@@ -492,7 +494,10 @@ def create_metered_app() -> FastAPI:
         if os.getenv("MANAGER_USAGE_LOG") != access.ledger:
             return _openai_error(503, "Usage ledger configuration changed", "ServiceUnavailableError")
         if path == "/v1/chat/completions" and request.method == "POST":
-            wait = access.retry_after(digest)
+            try:
+                wait = await run_in_threadpool(access.retry_after, digest)
+            except sqlite3.Error:
+                return _openai_error(503, "Request quota unavailable", "ServiceUnavailableError")
             if wait:
                 limited = _openai_error(429, "Request limit reached", "RateLimitError")
                 limited.headers["Retry-After"] = str(wait)
