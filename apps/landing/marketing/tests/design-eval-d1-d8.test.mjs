@@ -28,8 +28,28 @@ for (const locale of ["en", "ja"]) {
     // D2: Real App Store proof + Boba-style survey slot
     assert.match(html, /4\.53★/);
     assert.match(html, /49/);
-    assert.match(html, /vivi3792/);
-    assert.match(html, /v1\.12\.5/);
+    // App Store Connect run 49086751476 (2026-12-13), JPN originals.
+    // Pin complete text and date rather than inferring authenticity from a username.
+    const expected = [
+      [
+            "2026-11-23",
+            "こういうアプリがほしかった！優しく寄り添ってくれるので、とても落ち着きます。"
+      ],
+      [
+            "2026-11-15",
+            "Great for changing your behaviors"
+      ],
+      [
+            "2025-12-01",
+            "ただ通知してくれるだけじゃなくて、やれるように誘導してくれるのがめっちゃいい！"
+      ]
+];
+    const section = html.split('<section id="reviews">')[1].split('</section>')[0];
+    const quotes = [...section.matchAll(/<blockquote lang="(?:en|ja)">(.*?)<\/blockquote><div class="quote-author">App Store · JPN · (\d{4}-\d{2}-\d{2}) · 5★<\/div>/gu)];
+    assert.deepEqual(quotes.map(([, text, date]) => [date, text]), expected);
+    assert.equal((section.match(/class="quote-author"/g) || []).length, expected.length);
+    assert.doesNotMatch(section, /vivi3792|agk925|ttdd\*su|Collecting in|実測収集中/);
+    assert.match(section, locale === "en" ? /Planned for v1\.12\.5/ : /v1\.12\.5向けの計画/);
 
     // D3: Clinging-reduction outcome-first hero
     assert.match(html, /landing-rebus-headline/);
