@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "test_cases": 1618,
+  "metrics": 12,
+  "max_abs_error": 2.220446049250313e-16,
+  "reload_weights": true,
+  "grouped_exact_signatures": 2
+}
