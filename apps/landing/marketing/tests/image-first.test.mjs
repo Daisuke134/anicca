@@ -20,7 +20,7 @@ for(const lang of ['en','ja']){
     for(const v of ['0.383','0.356','0.355','2026-11-17','Hillstrom','Brier','Manager v1','AniccaWorld','0.8272','0.6896','644','24','49134278726','18 / 20','12 / 20']) assert.ok(html.includes(v),v);
     assert.match(html,lang==='ja'?/執着/:/clinging/i);
     assert.match(html,lang==='ja'?/未測定/:/Not measured/i);
-    assert.match(html,lang==='ja'?/送信も保存もしません/:/nothing is sent or saved/i);
+    assert.doesNotMatch(html,/questionnaire|#survey|質問票|アンケート/i);
     assert.match(html,/49210275962/);
     assert.match(html,/49217595864/);
     const trial=html.split('<figure id="clinging-results">')[1].split('</figure>')[0];
@@ -31,7 +31,7 @@ for(const lang of ['en','ja']){
     for(const term of ['18/18','5/18','10/18','15/18','3.95','17.51','22.43','6.69','512']) assert.ok(trial.includes(term),term);
     assert.match(html,/14 \/ 18/);
     assert.match(html,/18 \/ 18/);
-    assert.equal((html.match(/class="question"/g)||[]).length,3);
+    assert.equal((html.match(/class="question"/g)||[]).length,0);
     assert.doesNotMatch(html,/<form|<input|<textarea|fetch\(|localStorage|sendBeacon|一番効く|the best intervention/i);
     // Japanese originals are permitted only in the date-and-text pinned App Store review quotes.
     const copy=html.replace(/<section id="reviews">[\s\S]*?<\/section>/u,section=>{

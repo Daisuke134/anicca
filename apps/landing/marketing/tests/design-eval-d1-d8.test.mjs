@@ -25,7 +25,7 @@ for (const locale of ["en", "ja"]) {
   });
 
   test(`${locale}: D2/D3/D4/D5/D7 muse.ai parity, real App Store reviews, BehaviorBench, zero jargon, J-StarX`, () => {
-    // D2: Real App Store proof + Boba-style survey slot
+    // D2: Real App Store proof only, without future release promises
     assert.match(html, /4\.53★/);
     assert.match(html, /49/);
     // App Store Connect run 49086751476 (2026-12-13), JPN originals.
@@ -49,7 +49,7 @@ for (const locale of ["en", "ja"]) {
     assert.deepEqual(quotes.map(([, text, date]) => [date, text]), expected);
     assert.equal((section.match(/class="quote-author"/g) || []).length, expected.length);
     assert.doesNotMatch(section, /vivi3792|agk925|ttdd\*su|Collecting in|実測収集中/);
-    assert.match(section, locale === "en" ? /Planned for v1\.12\.5/ : /v1\.12\.5向けの計画/);
+    assert.doesNotMatch(section, /v1\.12\.5|survey|質問票/i);
 
     // D3: Clinging-reduction outcome-first hero
     assert.match(html, /landing-rebus-headline/);

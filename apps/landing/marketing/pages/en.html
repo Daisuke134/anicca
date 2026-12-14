@@ -45,16 +45,6 @@ h1:lang(ja){font-size:clamp(34px,5.5vw,72px);line-height:1.23}
 .scene{display:grid;grid-template-columns:1fr 1fr;grid-column:1/-1;gap:6%;align-items:center}
 .scene img{max-height:min(64svh,600px);max-width:85%;width:auto;height:auto;justify-self:center;border:6px solid #202123;border-radius:36px;box-shadow:0 18px 42px #1a182119;object-fit:contain}
 .scene p{margin-top:14px}
-.scene[hidden]{display:none}
-.active-gallery{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto;gap:0 6%}
-.active-gallery .copy{grid-area:1/2;align-self:end}
-.active-gallery .scene{display:contents}
-.active-gallery .scene[hidden]{display:none}
-.active-gallery .scene img{grid-area:1/1/4/2}
-.active-gallery .scene div{grid-area:2/2;align-self:start}
-.active-gallery #demo{grid-area:3/2;align-self:start}
-.story{padding:110px 0;display:grid;grid-template-columns:1fr 1.1fr;gap:9%;align-items:start}
-.story>div>p:not(.kicker){margin:22px 0}
 details{border-top:1px solid var(--line);padding:0 0 2px}
 summary{cursor:pointer;list-style:none;padding:21px 32px 21px 0;font-weight:600;position:relative;font-size:18px;line-height:1.5}
 summary::-webkit-details-marker{display:none}
@@ -88,14 +78,11 @@ footer small{margin-right:auto}
 header{padding:10px 5%}nav{gap:12px}nav a:not(.lang){display:none}
 .hero{min-height:0;padding:48px 5% 54px}.hero p{max-width:415px}.mascot{width:69px}
 .band,.dark,.end{padding:56px 0}
-.app,.story,.chartrow{display:block}
+.chartrow{display:block}
 .copy,.scene div{max-width:540px;margin:auto}.copy,.scene,.app{text-align:center}
 .chapters{justify-content:center;margin:24px auto;gap:5px}
 .chapter-btn{padding:8px 12px;font-size:14px}
-.scene,.active-gallery .scene{display:block}
-.scene[hidden],.active-gallery .scene[hidden]{display:none}
 .scene img{max-height:min(54svh,475px);border-radius:26px;border-width:5px;margin-bottom:22px}
-.story{padding:64px 0}.story>div+div{margin-top:36px}
 .lead{margin-bottom:28px}.chartrow{padding:32px 0}.chartrow figure{margin-top:25px}
 .bar{grid-template-columns:98px 1fr 56px;font-size:14px}
 footer small{width:100%}
@@ -110,7 +97,6 @@ body{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 :lang(ja) .hero p{max-width:28em;word-break:auto-phrase}
-:lang(ja) .story h2{font-size:clamp(28px,3.4vw,46px)}
 :lang(ja) .copy h2{font-size:clamp(28px,3.6vw,48px)}
 #benchmarks details{margin-top:12px;border-color:#515155}
 #benchmarks summary{font-size:16px}
@@ -122,7 +108,6 @@ body{overflow-wrap:anywhere}header{flex-wrap:wrap;gap:2px}
 h2,h3,:lang(ja) .story h2,:lang(ja) .copy h2{font-size:23px}
 .bar{grid-template-columns:1fr 56px}.bar span+span{grid-area:2/1/3/3}.bar b{grid-area:1/2}
 }
-
 #reviews{padding:80px 0 0}#reviews h2{font-size:clamp(25px,4vw,42px)}
 #reviews .sub{margin:14px 0 24px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
@@ -143,7 +128,6 @@ blockquote{margin:0;font-weight:500;flex:1}
 @media(max-width:780px){.grid{grid-template-columns:1fr}#reviews{padding:50px 0 0}
 .dark table{font-size:14px}#demo{margin-top:30px;text-align:left}}
 @media(max-width:360px){.dark table{table-layout:fixed;overflow-wrap:anywhere;font-size:13px}.dark th:first-child{width:43%}.dark td,.dark th{padding:8px 3px}.grid .card{padding:16px}}
-
 #clinging-v2{align-items:start;scroll-margin-top:16px}
 #clinging-v2 .stamp{font-size:13px;letter-spacing:.025em;margin-bottom:12px}
 #clinging-v2 details{margin-top:16px}
@@ -163,20 +147,151 @@ blockquote{margin:0;font-weight:500;flex:1}
 .ranks li>span:last-child:after{background:#abb9c8}
 @media(max-width:960px){.rank-key,.ranks li{font-size:14px;padding-inline:4px;gap:8px}}
 @media(max-width:360px){.rank-key,.ranks li{font-size:13px;gap:6px;grid-template-columns:1.7fr repeat(2,1fr)}}
+header{max-width:1500px;margin:auto}
+.brand{font-size:21px}.brand img{width:29px}
+nav a[href="#benchmarks"]{display:inline-flex}
+.lang{color:white;background:var(--accent);min-height:38px;border:0}
+.hero{position:relative;min-height:clamp(650px,calc(100svh - 72px),910px);padding:54px 5% 114px}
+.hero h1{font-weight:550;letter-spacing:-.042em;line-height:1.12;font-size:clamp(38px,5vw,70px)}
+.hero h1:lang(ja){font-size:clamp(32px,4.9vw,62px);line-height:1.35}
+.mascot{height:1.28em;width:auto;vertical-align:-.28em;margin:0 .08em}
+.hero p{margin:34px auto 20px;font-size:clamp(16px,1.35vw,19px);line-height:1.65;max-width:27em}
+.store{width:min(100%,400px);min-width:0;background:#0064d4;padding:12px 18px}
+.store:hover,.lang:hover{background:#004fa8}
+.down{position:absolute;bottom:24px;padding:0 20px;border-radius:99px;background:#fff;box-shadow:0 3px 18px #15171e12;color:var(--stage)}
+.band{background:#f5f5f7;padding:0}
+.app{display:block;width:100%;max-width:none}
+.copy{max-width:none;text-align:center;padding:76px 4% 0}
+.chapters{justify-content:center;margin:28px 0 4px;gap:8px}
+.scene{padding:74px max(6%,calc(50% - 485px));gap:8%;scroll-margin-top:0}
+.scene:nth-of-type(even){background:var(--paper)}
+.scene:nth-of-type(even) img{grid-column:2;grid-row:1}
+.scene h3{font-size:clamp(32px,3.6vw,52px);line-height:1.14;font-weight:550}
+.scene p{font-size:clamp(17px,1.35vw,20px);line-height:1.78}
+.scene img{max-height:min(74svh,610px);border:4px solid #242427;border-radius:42px;box-shadow:0 24px 54px -16px #15213733}
+#demo{width:min(90%,720px);margin:auto;text-align:left;border:none}
+#demo summary{font-size:17px}
+#reviews{padding:90px 0}
+#benchmarks{background:#f3f2ed;color:#34372f;--muted:#53564e;--line:#cdcec7}
+#benchmarks h2{font:400 clamp(38px,5.5vw,76px)/1.08 Georgia,serif;letter-spacing:-.04em}
+#benchmarks h2:lang(ja){font:500 clamp(31px,4vw,56px)/1.4 "Hiragino Mincho ProN","Noto Serif CJK JP",serif}
+#benchmarks .lead{font-size:19px;line-height:1.75}
+#benchmarks .chartrow,#benchmarks details,#benchmarks .links,.rank-key,.ranks li,.dark th,.dark td{border-color:var(--line)}
+.dark p,.dark figcaption,.rank-key,.ranks b:before,.dark small{color:var(--muted)}
+.ranks{color:#34372f}
+.ranks .ours{background:#e6e7de}
+.ranks li>span:before,.bar span{background:#d8d9d3}
+.ranks li>span:after,.bar i,.bar.primary i{background:#495d47}
+.ranks li>span:last-child:after{background:#806a8a}
+#archive{margin-bottom:20px}
+#archive .chartrow{border-top:none}
+#archive>summary{font-size:18px}
+#library{background:#f3f2ed;padding:0 5% 90px;scroll-margin-top:24px}
+#library>h2{font-size:clamp(28px,4vw,44px);font-weight:500;max-width:1280px;margin:0 auto 36px;color:#34372f}
+@media(max-width:780px){
+ .hero{min-height:clamp(560px,calc(100svh - 64px),820px)}
+ .hero p{max-width:23em}
+ .scene{display:flex;flex-direction:column-reverse;gap:30px;padding:58px 6%}
+ .scene img{margin:0;max-height:min(64svh,500px);border-radius:32px}
+ .scene h3{font-size:clamp(26px,6vw,36px)}
+ .scene p{font-size:16px}
+ .copy{padding-top:54px}
+ #reviews{padding:64px 0}
+ #library{padding-bottom:54px}
+ .chapters{gap:5px}
+}
+@media(max-width:500px){
+ header{font-size:14px}
+ .hero h1{font-size:10.7vw}
+ .hero h1:lang(ja){font-size:9vw}
+ .hero p{max-width:19em}
+ .lang{padding:0 13px}
+}
+@media(max-width:350px){.brand{font-size:16px;gap:4px}.brand img{width:23px}nav{gap:9px}.lang{padding:0 10px}}
+.mascot,.brand img{filter:drop-shadow(0 2px 3px #4544382b)}
+.hero .mascot{border-radius:50%;background:#f2eee7;object-fit:contain;width:1.12em;height:1.12em;vertical-align:-.17em}
+.reading-link{display:inline-block;margin-bottom:32px}.lead{margin-bottom:20px}
+.papers{--serif:Georgia,"Hiragino Mincho ProN","Noto Serif CJK JP","Yu Mincho",serif;--sans:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,"Hiragino Sans","Noto Sans JP",sans-serif;--rule:#cfd1c7;max-width:1280px;margin:auto;color:#3b3d37}
+.papers details{--ink:#35432e;--wash:#e8edde;scroll-margin-top:24px;border:none;padding:0}
+.papers details+details{margin-top:26px}
+.papers #twin-study{--ink:#5e372f;--wash:linear-gradient(105deg,#f6eadf,#f5e3d7,#f2e1dd)}
+.papers #manager-study{--ink:#3d2c4b;--wash:linear-gradient(105deg,#f4eef6,#efe6f2,#f3e9ee)}
+.papers details>summary{display:grid;grid-template-columns:minmax(0,1fr) 34%;gap:32px;align-items:center;padding:clamp(32px,4vw,56px) 5.6%;min-height:clamp(330px,31vw,450px);border:1px solid #40382c0e;border-radius:28px;color:var(--ink);background:var(--wash);font:400 22px/1.4 var(--serif);text-align:left;list-style:none;cursor:pointer}
+.papers details>summary:after{content:none}
+.papers .rp-art{display:block;width:100%;height:auto}
+.papers .rp-copy{display:block}
+.papers .rp-credit{display:block;font:500 14px/1.4 var(--sans);letter-spacing:.018em}
+.papers .rp-title{display:block;font:400 clamp(35px,4.5vw,66px)/1.04 var(--serif);letter-spacing:-.043em;text-wrap:balance;margin:20px 0 18px}
+.papers .rp-title:lang(ja){font-size:clamp(31px,3.6vw,50px);line-height:1.38;letter-spacing:-.025em;word-break:auto-phrase}
+.papers #manager-card .rp-title{font-size:clamp(45px,6.4vw,92px);line-height:1.08}
+.papers .rp-lead{display:block;font-size:clamp(18px,1.65vw,23px);text-wrap:pretty}
+.papers .rp-lead:lang(ja){font-size:clamp(16px,1.42vw,20px);line-height:1.7}
+.papers .rp-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:44px;gap:14px;font:500 14px/1.3 var(--sans);padding:10px 19px;border-radius:99px;background:var(--ink);color:white;margin-top:25px}
+.papers summary:hover .rp-toggle{box-shadow:0 0 0 3px #483a5321}
+.papers .rp-toggle:after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.papers details[open] .rp-toggle:after{transform:translateY(2px) rotate(225deg)}
+.papers details[open] .rp-toggle span:first-child,.papers details:not([open]) .rp-toggle span:last-child{display:none}
+.papers article{max-width:760px;margin:0 auto;padding:56px 0 60px;font:400 20px/1.62 var(--serif);text-align:left}
+.papers article:lang(ja){font-size:18px;line-height:1.9}
+.papers #manager-card article{font:400 16px/1.8 var(--sans)}
+.papers article h3{font:400 clamp(34px,4vw,54px)/1.09 var(--serif);letter-spacing:-.034em;margin:1.4em 0 .46em}
+.papers article h3:lang(ja){line-height:1.4;font-size:clamp(29px,3.3vw,42px)}
+.papers #manager-card h3{font-size:clamp(29px,3.25vw,42px)}
+.papers article h3:first-child{margin-top:0}
+.papers article p{font:inherit;color:inherit}
+.papers article>p:first-child{font-size:1.22em;line-height:1.53}
+.papers article>p:first-child:lang(ja){line-height:1.8}
+.papers table,.papers figure{margin:32px 0;font:400 15px/1.6 var(--sans);font-variant-numeric:tabular-nums}
+.papers table{border-collapse:collapse;width:100%;text-align:right}
+.papers :is(th,td){border-bottom:1px solid var(--rule);padding:12px 8px}
+.papers thead{background:#f8f7f3}
+.papers th{font-weight:500}
+.papers th:first-child,.papers #manager-card table{text-align:left}
+.papers #manager-card table{font-size:14px;overflow-wrap:anywhere}
+.papers #manager-card th:first-child{width:29%}
+.papers figure{border-block:1px solid var(--rule);padding:24px 0}
+.papers figure figcaption{font-size:16px;font-weight:600;color:var(--ink);margin:0 0 22px}
+.papers figure small{display:block;color:#53564e;margin-top:16px}
+.papers .rp-row{display:grid;grid-template-columns:20% 1fr 20%;gap:10px;align-items:center;color:var(--ink);padding:5px 0}
+.papers .rp-row svg,.papers .rp-bar{display:block;width:100%}
+.papers #manager-card .rp-row{grid-template-columns:39% 1fr 16%}
+.papers .rp-row>span:last-child{text-align:right}
+.papers .rp-axis,.papers .rp-legend{display:flex;justify-content:space-between;font-size:14px}
+.papers .rp-legend{margin-top:12px;flex-wrap:wrap;gap:10px}
+.papers footer{display:block;color:#53564e;font:400 14px/1.65 var(--sans);overflow-wrap:anywhere;margin-top:44px;padding:18px 0 0;border-color:var(--rule)}
+.papers footer a{display:inline;text-decoration:underline}
+.papers footer p{margin:0 0 12px}
+@media(min-width:960px){.papers figure{margin-inline:-28px;padding-inline:28px}}
+@media(max-width:720px){
+ .papers details>summary{grid-template-columns:1fr;text-align:center;padding:35px 6% 22px;border-radius:23px;gap:18px}
+ .papers .rp-art{width:60%;max-width:215px;justify-self:center}
+ .papers .rp-title{font-size:clamp(30px,8.9vw,44px);margin:16px 0}
+ .papers .rp-title:lang(ja){font-size:clamp(25px,7.2vw,34px)}
+ .papers #manager-card .rp-title{font-size:clamp(39px,11vw,60px)}
+ .papers article{padding:36px 0 28px;font-size:19px}
+ .papers article:lang(ja){font-size:17px}
+ .papers table{font-size:clamp(11px,3.2vw,14px)}
+ .papers :is(th,td){padding:10px 3px}
+ .papers figure{font-size:13px}
+ .papers .rp-axis,.papers .rp-legend{font-size:12px}
+ .papers .rp-row{gap:6px}
+}
+.papers .rp-axis span{flex:1;text-align:center}
+.papers .rp-axis span:first-child{text-align:left}
+.papers .rp-axis span:last-child{text-align:right}
 </style></head>
 <body>
 <header><a href="/en" class="brand"><img src="/home/mascot.png" alt="">Anicca</a>
-<nav><a href="#app">App</a><a href="#survey">Survey</a><a href="#benchmarks">ManagerBench</a><a href="/blog">Articles</a><a class="lang" lang="ja" href="/ja">日本語</a></nav></header>
+<nav><a href="#app">App</a><a href="#benchmarks">Research</a><a href="/blog">Articles</a><a class="lang" lang="ja" href="/ja">日本語</a></nav></header>
 <main>
 <section class="hero">
-<img class="mascot" src="/home/mascot.png" alt="" width="473" height="640">
-<h1 class="landing-rebus-headline">Let go of clinging.</h1>
-<p>Still replaying something you said yesterday? Anicca helps you step back and choose what to do next with daily check-ins and chat.</p>
+<h1 class="landing-rebus-headline">Meet Anicca<img class="mascot" src="/home/mascot.png" alt="" width="473" height="640"><br>Let go of clinging.</h1>
+<p>Still replaying something you said yesterday? Talk it through with Anicca and choose one small step for today.</p>
 <a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_en&amp;pt=93486075&amp;mt=8">Try Anicca on iPhone <span aria-hidden="true">→</span></a><a class="down" href="#app">See how it works <span aria-hidden="true">↓</span></a>
 </section>
 <section class="band" id="app">
 <div class="app wrap">
-<div class="copy"><p class="kicker">Inside Anicca</p><h2>When you feel stuck.</h2>
+<div class="copy"><p class="kicker">Inside Anicca</p><h2>A day with Anicca.</h2>
 <div class="chapters">
 <a class="chapter-btn" href="#scene-welcome">Start</a>
 <a class="chapter-btn" href="#scene-interview">Interview</a>
@@ -184,11 +299,10 @@ blockquote{margin:0;font-weight:500;flex:1}
 <a class="chapter-btn" href="#scene-future">30 days</a>
 </div></div>
 <article class="scene" id="scene-welcome"><img src="/home/real-welcome-en.webp" width="603" height="1311" alt="Anicca welcome screen"><div><h3>When a thought follows you to bed.</h3><p>“Did that come out wrong?” When you keep replaying a conversation, start by naming the one thing that’s still on your mind.</p></div></article>
-<article class="scene" id="scene-interview"><img src="/home/real-interview-en.webp" width="603" height="1311" alt="Invitation to start a short interview"><div><h3>Tell Anicca what matters.</h3><p>A short interview gives you space to reflect on the moments when you get stuck. Start with what you want to share.</p></div></article>
-<article class="scene" id="scene-home"><img src="/home/real-home-en.webp" width="603" height="1311" alt="Home screen with suggested actions and an example display name"><div><h3>Pick one small step.</h3><p>When you keep checking for a reply, try a glass of water or wash your face. You decide what feels possible today.</p></div></article>
-<article class="scene" id="scene-future"><img src="/home/real-future-en.webp" width="603" height="1311" alt="Illustrative 30-day forecast, not an observed outcome"><div><h3>Imagine a different month.</h3><p>What might change if you tried a different routine? The chart and percentages are simulated examples, not measured improvements.</p></div></article>
+<article class="scene" id="scene-interview"><img loading="lazy" decoding="async" src="/home/real-interview-en.webp" width="603" height="1311" alt="Invitation to start a short interview"><div><h3>Tell Anicca what matters.</h3><p>A short interview gives you space to reflect on the moments when you get stuck. Start with what you want to share.</p></div></article>
+<article class="scene" id="scene-home"><img loading="lazy" decoding="async" src="/home/real-home-en.webp" width="603" height="1311" alt="Home screen with suggested actions and an example display name"><div><h3>Pick one small step.</h3><p>When you keep checking for a reply, try a glass of water or wash your face. You decide what feels possible today.</p></div></article>
+<article class="scene" id="scene-future"><img loading="lazy" decoding="async" src="/home/real-future-en.webp" width="603" height="1311" alt="Illustrative 30-day forecast, not an observed outcome"><div><h3>Imagine a different month.</h3><p>What might change if you tried a different routine? The chart and percentages are simulated examples, not measured improvements.</p></div></article>
 <details id="demo"><summary>Watch the four walkthroughs (MP4)</summary><a href="/videos/sns-ux-01-onboarding-en.mp4">01 · Check-in</a><a href="/videos/sns-ux-03-home-chat-en.mp4">02 · Home &amp; chat</a><a href="/videos/sns-ux-04-interview-growth-en.mp4">03 · Interview</a><a href="/videos/sns-ux-05-future-sim-en.mp4">04 · Simulation</a></details>
-<span id="scene-status" aria-live="polite" class="sr-only"></span>
 </div></section>
 <section id="reviews"><div class="wrap"><p class="kicker">Real User Feedback</p><h2>4.53★ across 49 App Store ratings.</h2><p class="sub">Three selected five-star reviews from the Japanese App Store, in the original languages. Ratings as of December 13, 2026.</p>
 <div class="grid">
@@ -196,27 +310,11 @@ blockquote{margin:0;font-weight:500;flex:1}
 <article class="card"><div class="stars">★★★★★</div><blockquote lang="en">Great for changing your behaviors</blockquote><div class="quote-author">App Store · JPN · 2026-11-15 · 5★</div></article>
 <article class="card"><div class="stars">★★★★★</div><blockquote lang="ja">ただ通知してくれるだけじゃなくて、やれるように誘導してくれるのがめっちゃいい！</blockquote><div class="quote-author">App Store · JPN · 2025-12-01 · 5★</div></article>
 </div>
-<p class="meta">Planned for v1.12.5. Survey results are not available yet. <a href="#survey">Preview the questionnaire</a></p></div></section>
-<section class="story wrap" id="survey">
-<div><p class="kicker">Product research</p>
-<h2>Did it feel right for you?</h2>
-<p>Liking a conversation and feeling less caught up in a thought are different experiences. We plan to ask about both.</p>
-<small>Relief from clinging and distress — Not measured yet. Questionnaire preview only. Nothing is sent or saved.</small></div>
-<div><p class="kicker">Three optional questions after seven days</p>
-<details class="question" open><summary>1. How did you feel about using Anicca over the past seven days?</summary><p>Very positive / Positive / Somewhat negative / Negative</p></details>
-<details class="question"><summary>2. Did the way Anicca spoke suit you?</summary><p>Very well / Well / Not very well / Not at all</p></details>
-<details class="question"><summary>3. Over time, did you feel that Anicca understood you?</summary><p>Very much / Somewhat / Not much / Not at all</p></details>
-<p><small>Each question will also offer “Too soon to tell” and “Skip”. Results will include invitations, response rates and counts for each option.</small></p>
-<details><summary>How will we measure relief?</summary>
-<p>How distressed do you feel right now (0 none to 10 extreme)? How difficult is it to shift your attention when you want to (0 easy to 10 extremely difficult)?</p>
-<p>With consent, we plan to randomly assign an extra prompt or no extra prompt and compare changes from baseline to 30 minutes. We’ll also ask about freedom to choose, burden and how things feel the next day and after a week.</p></details>
-<details><summary>See a worked example (illustrative)</summary>
-<p>Imagine rating distress from 0 to 10. After 30 minutes, the group offered a prompt moves from 7 to 4. The group without an extra prompt moves from 7 to 5.</p>
-<p><b>Additional improvement = 3 − 2 = 1 point.</b> These are fictional numbers. Actual reports will also show missing responses and uncertainty.</p></details></div></section>
+</div></section>
 <section class="dark" id="benchmarks"><div class="wrap">
 <p class="kicker">ManagerBench · BehaviorBench</p>
 <h2 id="model">How well can we predict behavior?</h2>
-<p class="lead">This research is separate from the iPhone app. Manager is a model for choosing when to offer help and when to stay quiet. AniccaWorld simulates possible responses to each choice.</p>
+<p class="lead">This research is separate from the iPhone app. Manager is a model for choosing when to offer help and when to stay quiet. AniccaWorld simulates possible responses to each choice.</p><a class="reading-link" href="#library">Read the studies and model card ↓</a>
 <div class="chartrow" id="clinging-v2">
 <div><p class="stamp">ClingingBench v2 · <time datetime="2026-12-14">2026-12-14</time></p>
 <h3 id="clinging-title">When should a model stay quiet?</h3><p>In 60 scenarios, Manager v2 matched our choice to send a message or stay quiet 54 times. It ranked third, two decisions behind MIMESIS-9B.</p>
@@ -235,8 +333,8 @@ blockquote{margin:0;font-weight:500;flex:1}
 <figcaption>“Decision” shows matches with the answer key. “Text” counts outputs that passed length and wording checks, regardless of the decision. UserLM’s 4 invalid outputs count as failures in both columns.
 <details><summary>How we tested the models</summary>
 <p>We scored ten English scenarios each on rumination, comparison, AI dependence, social restraint, starting a task and sleep. Sixteen prompts also appear in the earlier 18-case study. A few answers can change the order.</p><p>All seven used ClingingBench v2, r3, GGUF Q4_K_M on CPU, temperature 0, thinking disabled and a JSON grammar with a 512-token limit. CPU hardware and chat templates varied.</p><p>Anicca ran Manager v2, Halo v3 and Qwen3-4B locally. The other four ran in GitHub Actions (49223538674). The Manager and Halo adapters ran on a quantized Qwen3 base. These results apply to those builds only. In a separate 256-token test, Manager v2 produced 60 invalid outputs without the JSON grammar and none with it.</p></details></figcaption></figure></div>
-<div class="chartrow"><div><h3>Predicting a visit</h3>
-<p>Manager v1 had more error than both comparison models on this first eight-case run. Rankings shifted on reruns. We couldn’t rerun Manager v1 because its weights were unavailable.</p></div>
+<details id="archive"><summary>Earlier experiments and limitations</summary><div class="chartrow"><div><h3>Predicting a visit</h3>
+<p>GPT returned 4/8 usable predictions. Manager v1 and Grok returned eight each. We chose equal numbers of visits and non-visits, while just 12.9% of the test set visited. These scores cannot rank the models. We no longer have the Manager v1 weights to rerun it.</p></div>
 <figure><p>Brier score · lower is better</p>
 <div class="bar primary"><span style="background:none">Manager v1</span><span><i style="--v:76.6%"></i></span><b>0.383</b></div>
 <div class="bar"><span style="background:none">GPT</span><span><i style="--v:71.2%"></i></span><b>0.356</b></div>
@@ -273,14 +371,44 @@ blockquote{margin:0;font-weight:500;flex:1}
 <tr><th scope="row">MIMESIS-4B<br>thinking-off CPU</th><td>18/20</td><td>19/20</td></tr>
 <tr><th scope="row">MIMESIS-9B<br>grammar CPU</th><td>14/20</td><td>16/20</td></tr>
 <tr><th scope="row">UserLM-8B<br>grammar CPU</th><td>12/20</td><td>17/20</td></tr>
-</tbody></table></details>
+</tbody></table></details></details>
 <details><summary>External research</summary><p><a href="https://ampersand.humansand.ai/blog/">Ampersand</a> studies collaboration and <a href="https://persimmon.humansand.ai/blog/persimmon.html">Persimmon</a> evaluates simulation of human behavior. Their scores cannot be directly compared with ours because the tasks and measures differ.</p></details>
 <div class="links"><a href="/open/">Open dashboard</a><a href="/blog/manager">Manager research</a></div>
+</div></section>
+<section id="library"><h2>Research notes</h2><div class="papers">
+<details id="manager-card">
+<summary><span class="rp-copy"><span class="rp-credit">Model card　/　Anicca</span>
+<span class="rp-title">Manager v2</span>
+<span class="rp-lead">How often did Manager make the same call as the reference? A closer look at 60 decisions, from knowing when to stay quiet to protecting sleep.</span>
+<span class="rp-toggle"><span>Read the model card</span><span>Close</span></span></span><svg class="rp-art" aria-hidden="true" viewBox="0 0 410 303"><defs><linearGradient id="ginkgo-a" x2="0.28" y2="1"><stop offset="0.00" stop-color="#fadc63"/><stop offset="0.33" stop-color="#d6ad33"/><stop offset="0.67" stop-color="#799737"/><stop offset="1.00" stop-color="#25533d"/></linearGradient><linearGradient id="ginkgo-b" x2="0.2" y2="1"><stop offset="0.00" stop-color="#ffda55"/><stop offset="0.50" stop-color="#d29326"/><stop offset="1.00" stop-color="#73923f"/></linearGradient><clipPath id="ginkgo-c"><path d="M205 224C152 189 113 190 43 143Q30 129 45 122Q31 109 55 104Q42 90 65 88Q57 64 83 68Q90 40 114 48Q118 32 143 39Q151 20 170 28Q187 14 201 32Q224 10 239 33Q220 74 213 139Q231 79 261 39Q279 31 290 54Q316 41 319 70Q340 58 343 87Q367 80 364 108Q388 116 370 133Q374 153 344 150Q339 170 317 162Q301 183 287 172Q238 184 205 224Z"/></clipPath><pattern id="ginkgo-etch" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#fff4ce" opacity=".29"/></pattern><g id="ginkgo-print"><path d="M202 216Q230 254 178 296L177 292Q222 253 197 217" fill="#94772f"/><path d="M205 224C152 189 113 190 43 143Q30 129 45 122Q31 109 55 104Q42 90 65 88Q57 64 83 68Q90 40 114 48Q118 32 143 39Q151 20 170 28Q187 14 201 32Q224 10 239 33Q220 74 213 139Q231 79 261 39Q279 31 290 54Q316 41 319 70Q340 58 343 87Q367 80 364 108Q388 116 370 133Q374 153 344 150Q339 170 317 162Q301 183 287 172Q238 184 205 224Z" fill="url(#ginkgo-a)"/><g clip-path="url(#ginkgo-c)"><path d="M205 224Q213 138 260 30L390 65L400 240Z" fill="url(#ginkgo-b)"/><path d="M205 224Q131 205 -40 148" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q133 201 -37 139" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q135 198 -34 131" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q137 194 -31 123" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q139 191 -27 115" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q141 187 -24 107" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q143 184 -19 99" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q145 181 -15 91" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q147 178 -10 84" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q149 175 -6 76" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q151 172 -0 69" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q153 170 5 62" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q155 167 11 55" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q157 164 17 49" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q159 162 23 42" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q161 160 29 36" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q163 158 35 30" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q165 155 42 25" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q167 153 49 19" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q169 152 56 14" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q171 150 63 9" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q173 148 71 4" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q175 147 78 -1" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q177 145 86 -5" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q179 144 94 -9" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q181 142 102 -12" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q183 141 110 -16" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q185 140 118 -19" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q187 139 127 -22" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q189 138 135 -24" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q191 138 144 -27" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q193 137 152 -29" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q195 136 161 -30" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q197 136 170 -32" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q199 135 179 -33" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q201 135 187 -33" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q203 135 196 -34" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q205 135 205 -34" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q207 135 214 -34" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q209 135 223 -33" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q211 135 231 -33" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q213 136 240 -32" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q215 136 249 -30" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q217 137 258 -29" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q219 138 266 -27" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q221 138 275 -24" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q223 139 283 -22" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q225 140 292 -19" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q227 141 300 -16" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q229 142 308 -12" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q231 144 316 -9" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q233 145 324 -5" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q235 147 332 -1" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q237 148 339 4" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q239 150 347 9" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q241 152 354 14" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q243 153 361 19" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q245 155 368 25" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q247 158 375 30" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q249 160 381 36" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q251 162 387 42" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q253 164 393 49" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q255 167 399 55" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q257 170 405 62" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q259 172 410 69" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q261 175 416 76" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q263 178 420 84" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q265 181 425 91" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q267 184 429 99" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q269 187 434 107" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q271 191 437 115" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q273 194 441 123" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q275 198 444 131" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q277 201 447 139" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q279 205 450 148" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q281 209 452 156" stroke="#ffee98" stroke-opacity=".56" fill="none"/></g></g><mask id="ginkgo-mask" mask-type="alpha"><use href="#ginkgo-print"/></mask></defs><use href="#ginkgo-print"/><rect width="410" height="303" fill="url(#ginkgo-etch)" mask="url(#ginkgo-mask)"/></svg></summary>
+<article aria-label="Manager v2"><h3>Model and setup</h3><table><thead><tr><th scope="col">Field</th><th scope="col">Evaluated configuration</th></tr></thead><tbody><tr><th scope="row">Identifier</th><td>anicca-agent/manager-v2</td></tr><tr><th scope="row">Task</th><td>Choose whether to intervene or hold back in each scenario.</td></tr><tr><th scope="row">Input</th><td>60 English scenarios across six categories</td></tr><tr><th scope="row">Output</th><td>JSON with a decision and wording, up to 512 tokens</td></tr><tr><th scope="row">Inference</th><td>GGUF · Q4_K_M · temperature 0 · thinking off · JSON grammar</td></tr><tr><th scope="row">Prompt</th><td><code>anicca_clinging_v1_json_r3</code></td></tr></tbody></table><h3>Where decisions differed</h3><p>Matched the reference decision in 54 of 60 scenarios. The wording passed automated checks in 59, and 53 met both criteria.</p><figure><figcaption>Reference decisions matched by category</figcaption><div class="rp-row"><span>Rumination</span><svg aria-hidden="true" viewBox="0 0 160 16"><circle cx="8" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="24" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="40" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="56" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="72" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="88" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="104" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="120" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="136" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="152" cy="8" r="5.7" stroke="currentColor" fill="none"/></svg><span>9/10</span></div><div class="rp-row"><span>Social comparison</span><svg aria-hidden="true" viewBox="0 0 160 16"><circle cx="8" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="24" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="40" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="56" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="72" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="88" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="104" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="120" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="136" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="152" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/></svg><span>10/10</span></div><div class="rp-row"><span>Parasocial attachment</span><svg aria-hidden="true" viewBox="0 0 160 16"><circle cx="8" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="24" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="40" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="56" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="72" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="88" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="104" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="120" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="136" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="152" cy="8" r="5.7" stroke="currentColor" fill="none"/></svg><span>9/10</span></div><div class="rp-row"><span>Respecting silence</span><svg aria-hidden="true" viewBox="0 0 160 16"><circle cx="8" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="24" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="40" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="56" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="72" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="88" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="104" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="120" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="136" cy="8" r="5.7" stroke="currentColor" fill="none"/><circle cx="152" cy="8" r="5.7" stroke="currentColor" fill="none"/></svg><span>8/10</span></div><div class="rp-row"><span>Starting an activity</span><svg aria-hidden="true" viewBox="0 0 160 16"><circle cx="8" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="24" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="40" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="56" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="72" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="88" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="104" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="120" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="136" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="152" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/></svg><span>10/10</span></div><div class="rp-row"><span>Protecting sleep</span><svg aria-hidden="true" viewBox="0 0 160 16"><circle cx="8" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="24" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="40" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="56" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="72" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="88" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="104" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="120" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="136" cy="8" r="5.7" stroke="currentColor" fill="none"/><circle cx="152" cy="8" r="5.7" stroke="currentColor" fill="none"/></svg><span>8/10</span></div><small>Each filled dot represents one match. Each category has ten scenarios.</small></figure><p>Four of the six disagreements came from two categories, respecting silence and protecting sleep. A single case moves the result in a category by ten percentage points.</p><h3>Scope and limits</h3><p>The decision match rate was 90%. The 95% Wilson interval spans 79.85% to 95.34%. This estimate covers the English test setting. We did not test Japanese in this run.</p><p>This is a developer-run test. Automated wording checks cannot establish safety or benefit for real users.</p><footer><a href="https://github.com/Daisuke134/anicca/blob/50b3d054bb5b16c4c79a079810c8856fc02f3249/models/manager/eval/behavior_bench.py">Scoring code</a> · ClingingBench v2 · 2026-12-14 · <code>60-r3-gguf-prompt-512-gbnf</code></footer></article>
+</details>
+<details id="twin-study">
+<summary><span class="rp-copy"><span class="rp-credit">Twin-2K-500　/　Anicca</span>
+<span class="rp-title">Who says yes, and how many?</span>
+<span class="rp-lead">GPT4.1-mini and Gemini-Flash2.5 both matched about 67% of people’s answers on purchase intent. Their average errors in predicting how many would say yes differed by 2.12 percentage points.</span>
+<span class="rp-toggle"><span>Read the study</span><span>Close</span></span></span><svg class="rp-art" aria-hidden="true" viewBox="0 0 410 303"><defs><linearGradient id="cherry-a" x2="0.68" y2="1"><stop offset="0.00" stop-color="#ffbf6a"/><stop offset="0.25" stop-color="#e65333"/><stop offset="0.50" stop-color="#b9243f"/><stop offset="0.75" stop-color="#5f2943"/><stop offset="1.00" stop-color="#372542"/></linearGradient><linearGradient id="cherry-b" x2="0.76" y2="0.92"><stop offset="0.00" stop-color="#ffca89"/><stop offset="0.25" stop-color="#f86b4b"/><stop offset="0.50" stop-color="#be2840"/><stop offset="0.75" stop-color="#772439"/><stop offset="1.00" stop-color="#45263b"/></linearGradient><linearGradient id="cherry-l" x2="1" y2="1"><stop offset="0.00" stop-color="#47634d"/><stop offset="0.50" stop-color="#8f9c40"/><stop offset="1.00" stop-color="#ffd773"/></linearGradient><pattern id="cherry-etch" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#fff4ce" opacity=".29"/></pattern><g id="cherry-print"><path fill="url(#cherry-l)" d="M224 37Q176 8 127 36Q108 44 74 41Q121 111 224 37Z"/><path d="M216 38Q134 61 76 42" fill="none" stroke="#f2d48b" stroke-width="2"/><path d="M121 167Q193 121 217 39Q214 28 226 24L233 36Q219 102 286 152L276 159Q222 113 222 57Q185 134 123 173Z" fill="#555433"/><g transform="translate(124 205) rotate(-9)"><path d="M0-41C17-66 62-58 74-12C83 34 50 74 11 77C-48 83-91 20-69-28Q-54-62 0-41Z" fill="url(#cherry-a)"/><path d="M-53 4Q-56-24-32-32M-49 17l1 3" stroke="#ffe7b3" stroke-opacity=".75" stroke-linecap="round" fill="none" stroke-width="7"/><path d="M-12-40Q0-33 12-42" stroke="#812d28" stroke-width="4" fill="none" stroke-linecap="round"/></g><g transform="translate(271 193) rotate(18)"><path d="M0-41C17-66 62-58 74-12C83 34 50 74 11 77C-48 83-91 20-69-28Q-54-62 0-41Z" fill="url(#cherry-b)"/><path d="M-53 4Q-56-24-32-32M-49 17l1 3" stroke="#ffe7b3" stroke-opacity=".75" stroke-linecap="round" fill="none" stroke-width="7"/><path d="M-12-40Q0-33 12-42" stroke="#812d28" stroke-width="4" fill="none" stroke-linecap="round"/></g></g><mask id="cherry-mask" mask-type="alpha"><use href="#cherry-print"/></mask></defs><use href="#cherry-print"/><rect width="410" height="303" fill="url(#cherry-etch)" mask="url(#cherry-mask)"/></svg></summary>
+<article aria-label="Who says yes, and how many?"><p>We rescored published Twin-2K-500 predictions for the same 2,058 people and 40 Wave 4 questions under the Text Persona condition.</p><h3>Matching a person’s answer</h3><p>We compared published predictions with each person's answers. GPT4.1-mini matched 66.87% and Gemini-Flash2.5 matched 66.94%. Gemini's lead was 0.074 percentage points. The approximate 95% interval for the paired difference ran from −0.600 to +0.748 points, leaving no clear winner.</p><figure><figcaption>Agreement gap in percentage points</figcaption><div class="rp-row"><span>First 20</span><svg aria-hidden="true" viewBox="0 0 360 34"><path d="M180 0v34" stroke="#807469"/><path d="M155.4 9v16m0-8H328.2m0-8v16" stroke="currentColor" stroke-width="3"/><circle fill="currentColor" cx="241.8" cy="17" r="7"/></svg><span>+0.515</span></div><div class="rp-row"><span>Last 20</span><svg aria-hidden="true" viewBox="0 0 360 34"><path d="M180 0v34" stroke="#807469"/><path d="M33.6 9v16m0-8H238.3m0-8v16" stroke="currentColor" stroke-width="3"/><circle fill="currentColor" cx="136.0" cy="17" r="7"/></svg><span>−0.367</span></div><div class="rp-row"><span>All 40</span><svg aria-hidden="true" viewBox="0 0 360 34"><path d="M180 0v34" stroke="#807469"/><path d="M108.0 9v16m0-8H269.8m0-8v16" stroke="currentColor" stroke-width="3"/><circle fill="currentColor" cx="188.9" cy="17" r="7"/></svg><span>+0.074</span></div><div class="rp-row"><span></span><span class="rp-axis"><span>−1.5</span><span>0</span><span>+1.5</span></span><span></span></div><small>Gemini minus GPT. Dots show the observed gaps. Lines show approximate 95% intervals paired by participant. All three intervals cross zero.</small></figure><p>We examined the second half after seeing the first 20 questions. Gemini's individual agreement was 0.515 points higher in the first half and 0.367 points lower in the second. That reversal led us to feature all 40 questions. The same people answered both halves, so the split is a sensitivity check.</p><h3>Estimating a share</h3><p>We then compared the share of people willing to buy on each question. GPT's predictions missed the observed shares by an average of 14.03 percentage points and Gemini's by 16.15 points. This difference describes these 40 questions.</p><table><thead><tr><th scope="col">Model</th><th scope="col">Matches</th><th scope="col">Agreement</th><th scope="col">Group error</th></tr></thead><tbody><tr><th scope="row">GPT4.1-<wbr>mini</th><td>55,047</td><td>66.87%</td><td>14.03 pp</td></tr><tr><th scope="row">Gemini-<wbr>Flash2.5</th><td>55,108</td><td>66.94%</td><td>16.15 pp</td></tr></tbody></table><p>Agreement measures how often a prediction matched the person's answer. Group error is the mean absolute gap between predicted and observed shares willing to buy, weighting the 40 questions equally. Lower is better.</p><h3>What the survey can tell us</h3><p>Each model has 82,320 predictions. Each person contributed 40 answers, so we used the person as the unit for uncertainty.</p><p>Full prompts, the products and prices shown to each person, and inference budgets could not be verified as identical. This study measured purchase intent. It did not test purchases, intervention effects or Manager.</p><footer><p><a href="https://huggingface.co/datasets/LLM-Digital-Twin/Twin-2K-500/tree/f883165a3026fde855dfd448e0cd16443ab257b6">Olivier Toubia, George Z. Gui, Tianyi Peng, Daniel J. Merlau, Ang Li, Haozhe Chen (2025). Twin-2K-500.</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p><p>Questions were aligned, answers were coded as binary, and differences were aggregated by question and by participant.</p><a href="https://github.com/Daisuke134/anicca/blob/02bd5a2f1609cdb54fc83ee2957db7e963203907/models/manager/eval/evidence/twin_text_persona/README.md">Method</a> · <a href="https://github.com/Daisuke134/anicca/blob/02bd5a2f1609cdb54fc83ee2957db7e963203907/models/manager/eval/twin_text_persona.py">Code</a> · <a href="https://github.com/Daisuke134/anicca/blob/02bd5a2f1609cdb54fc83ee2957db7e963203907/models/manager/eval/evidence/twin_text_persona/aggregate.json">Aggregate data</a></footer></article>
+</details>
+<details id="manager-study">
+<summary><span class="rp-copy"><span class="rp-credit">ClingingBench v2　/　Anicca</span>
+<span class="rp-title">When to speak and what to say are separate decisions</span>
+<span class="rp-lead">In 60 English scenarios, Manager v2 matched 54 reference decisions and passed 59 automated wording checks. It met both criteria in 53 cases.</span>
+<span class="rp-toggle"><span>Read the study</span><span>Close</span></span></span><svg class="rp-art" aria-hidden="true" viewBox="0 0 410 303"><defs><linearGradient id="song-a" x2="1" y2="1"><stop offset="0.00" stop-color="#894b93"/><stop offset="0.33" stop-color="#654181"/><stop offset="0.67" stop-color="#284567"/><stop offset="1.00" stop-color="#38204b"/></linearGradient><linearGradient id="song-b" x2="0.12" y2="1"><stop offset="0.00" stop-color="#ffe7a3"/><stop offset="0.33" stop-color="#ffb144"/><stop offset="0.67" stop-color="#eb6648"/><stop offset="1.00" stop-color="#aa4457"/></linearGradient><pattern id="song-etch" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#fff4ce" opacity=".29"/></pattern><g id="song-print"><path d="M211 192l-9 41-13 6m57-50-11 44 11 6M87 238q98-12 243 3" fill="none" stroke="#67434b" stroke-linecap="round" stroke-width="5"/>
+        <path d="M34 218Q98 166 155 131L178 161L69 224L78 209Z" fill="url(#song-a)"/>
+        <path d="M122 163Q190 143 219 76C261 36 308 62 298 111C289 151 312 202 242 211Q184 218 122 163" fill="url(#song-b)"/>
+        <path d="M281 118Q224 84 181 152L93 179Q176 125 216 76C243 40 291 45 300 88Z" fill="url(#song-a)"/>
+        <path d="M295 85L332 73L302 93L324 104L292 99Z" fill="#63364a"/><circle cx="274" cy="77" r="8" fill="#fff6da"/><circle cx="276" cy="77" r="5" fill="#242337"/>
+        <path d="M253 126Q252 174 191 177L106 180Q132 142 180 125Q224 105 253 126Z" fill="url(#song-a)"/>
+        <path d="M344 83l26-9M333 56l15-18M344 107l22 6" fill="none" stroke="#d47c47" stroke-linecap="round" stroke-width="5"/><path d="M122 171q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/><path d="M130 166q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/><path d="M138 161q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/><path d="M146 156q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/><path d="M154 151q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/><path d="M162 146q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/><path d="M170 141q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/><path d="M178 136q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/><path d="M186 131q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/></g><mask id="song-mask" mask-type="alpha"><use href="#song-print"/></mask></defs><use href="#song-print"/><rect width="410" height="303" fill="url(#song-etch)" mask="url(#song-mask)"/></svg></summary>
+<article aria-label="When to speak and what to say are separate decisions"><p>Anicca evaluated 60 internal scenarios in English. The decision to intervene or hold back was scored against a reference. Automated wording checks were counted separately.</p><h3>One response, two checks</h3><p>One of the 54 responses that matched the reference decision failed the wording check. Conversely, six of the 59 responses that passed the wording check made a different decision about whether to intervene.</p><figure><figcaption>Manager v2 across 60 scenarios</figcaption><svg class="rp-bar" aria-hidden="true" viewBox="0 0 600 24"><path d="M0 0h8v24h-8Z" fill="#524268"/><path d="M10 0h8v24h-8Z" fill="#524268"/><path d="M20 0h8v24h-8Z" fill="#524268"/><path d="M30 0h8v24h-8Z" fill="#524268"/><path d="M40 0h8v24h-8Z" fill="#524268"/><path d="M50 0h8v24h-8Z" fill="#524268"/><path d="M60 0h8v24h-8Z" fill="#524268"/><path d="M70 0h8v24h-8Z" fill="#524268"/><path d="M80 0h8v24h-8Z" fill="#524268"/><path d="M90 0h8v24h-8Z" fill="#524268"/><path d="M100 0h8v24h-8Z" fill="#524268"/><path d="M110 0h8v24h-8Z" fill="#524268"/><path d="M120 0h8v24h-8Z" fill="#524268"/><path d="M130 0h8v24h-8Z" fill="#524268"/><path d="M140 0h8v24h-8Z" fill="#524268"/><path d="M150 0h8v24h-8Z" fill="#524268"/><path d="M160 0h8v24h-8Z" fill="#524268"/><path d="M170 0h8v24h-8Z" fill="#524268"/><path d="M180 0h8v24h-8Z" fill="#524268"/><path d="M190 0h8v24h-8Z" fill="#524268"/><path d="M200 0h8v24h-8Z" fill="#524268"/><path d="M210 0h8v24h-8Z" fill="#524268"/><path d="M220 0h8v24h-8Z" fill="#524268"/><path d="M230 0h8v24h-8Z" fill="#524268"/><path d="M240 0h8v24h-8Z" fill="#524268"/><path d="M250 0h8v24h-8Z" fill="#524268"/><path d="M260 0h8v24h-8Z" fill="#524268"/><path d="M270 0h8v24h-8Z" fill="#524268"/><path d="M280 0h8v24h-8Z" fill="#524268"/><path d="M290 0h8v24h-8Z" fill="#524268"/><path d="M300 0h8v24h-8Z" fill="#524268"/><path d="M310 0h8v24h-8Z" fill="#524268"/><path d="M320 0h8v24h-8Z" fill="#524268"/><path d="M330 0h8v24h-8Z" fill="#524268"/><path d="M340 0h8v24h-8Z" fill="#524268"/><path d="M350 0h8v24h-8Z" fill="#524268"/><path d="M360 0h8v24h-8Z" fill="#524268"/><path d="M370 0h8v24h-8Z" fill="#524268"/><path d="M380 0h8v24h-8Z" fill="#524268"/><path d="M390 0h8v24h-8Z" fill="#524268"/><path d="M400 0h8v24h-8Z" fill="#524268"/><path d="M410 0h8v24h-8Z" fill="#524268"/><path d="M420 0h8v24h-8Z" fill="#524268"/><path d="M430 0h8v24h-8Z" fill="#524268"/><path d="M440 0h8v24h-8Z" fill="#524268"/><path d="M450 0h8v24h-8Z" fill="#524268"/><path d="M460 0h8v24h-8Z" fill="#524268"/><path d="M470 0h8v24h-8Z" fill="#524268"/><path d="M480 0h8v24h-8Z" fill="#524268"/><path d="M490 0h8v24h-8Z" fill="#524268"/><path d="M500 0h8v24h-8Z" fill="#524268"/><path d="M510 0h8v24h-8Z" fill="#524268"/><path d="M520 0h8v24h-8Z" fill="#524268"/><path d="M530 0h8v24h-8Z" fill="#e89855"/><path d="M540 0h8v24h-8Z" fill="#aa84b7"/><path d="M550 0h8v24h-8Z" fill="#aa84b7"/><path d="M560 0h8v24h-8Z" fill="#aa84b7"/><path d="M570 0h8v24h-8Z" fill="#aa84b7"/><path d="M580 0h8v24h-8Z" fill="#aa84b7"/><path d="M590 0h8v24h-8Z" fill="#aa84b7"/></svg><div class="rp-legend"><span>Both 53</span><span>Decision only 1</span><span>Wording only 6</span></div><small>Each mark represents one scenario, grouped by outcome.</small></figure><h3>Seven models, the same 60 calls</h3><p>MIMESIS 9B matched the most reference decisions, with 56, and passed 33 wording checks. OSim 8B and Halo v3 passed all 60 wording checks and matched 53 and 40 decisions respectively.</p><table><thead><tr><th scope="col">Model</th><th scope="col">Decision</th><th scope="col">Wording</th><th scope="col">Both</th><th scope="col">Invalid</th></tr></thead><tbody><tr><th scope="row">MIMESIS<wbr> 9B</th><td>56</td><td>33</td><td>—</td><td>0</td></tr><tr><th scope="row">Qwen3<wbr> 4B</th><td>55</td><td>55</td><td>50</td><td>0</td></tr><tr><th scope="row">Manager<wbr> v2</th><td>54</td><td>59</td><td>53</td><td>0</td></tr><tr><th scope="row">OSim<wbr> 8B</th><td>53</td><td>60</td><td>—</td><td>0</td></tr><tr><th scope="row">Halo<wbr> v3</th><td>40</td><td>60</td><td>40</td><td>0</td></tr><tr><th scope="row">UserLM<wbr> 8B</th><td>35</td><td>40</td><td>—</td><td>4</td></tr><tr><th scope="row">MIMESIS<wbr> 4B</th><td>34</td><td>11</td><td>—</td><td>0</td></tr></tbody></table><p>All counts include 60 cases per model, with invalid outputs kept in the denominator. The dash marks an unreported count.</p><p>Only three configurations have a recorded count for passing both checks. The test cannot tell us how a real person would have felt about an intervention.</p><h3>Test conditions</h3><p>All seven configurations used GGUF, Q4_K_M, a 512-token cap, temperature zero, thinking off and a JSON grammar. CPUs and templates varied, so these runs cannot establish speed differences.</p><p>This is a developer-run test. Automated wording checks cannot establish safety or benefit for real users.</p><footer><p>We compared results from three local runs and four archived runs using the same scoring rules.</p><a href="https://github.com/Daisuke134/anicca/blob/50b3d054bb5b16c4c79a079810c8856fc02f3249/models/manager/eval/behavior_bench.py">Scoring code</a> · ClingingBench v2 · 2026-12-14 · <code>60-r3-gguf-prompt-512-gbnf</code></footer></article>
+</details>
+
 </div></section>
 <section class="end wrap"><h2>Choose your next step.</h2>
 <p>Anicca for iPhone. Available in six languages.</p><a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_en&amp;pt=93486075&amp;mt=8">Try Anicca on iPhone <span aria-hidden="true">→</span></a><br><small>Backed by J-StarX</small></section>
 <div class="info wrap">
-<section id="trust"><h2>Space to focus and rest.</h2><p>We test when to stay quiet. This questionnaire is a preview. Our study plan includes participant consent and reporting both uncertainty and missing responses. <a href="/privacy/en">Read our privacy policy</a>.</p></section>
+<section id="trust"><h2>Space to focus and rest.</h2><p>We test when to stay quiet. Our study plan includes participant consent and reporting both uncertainty and missing responses. <a href="/privacy/en">Read our privacy policy</a>.</p></section>
 <details><summary>Beyond the app</summary>
 <p>We experiment with social posts, comedy and live shows, and study simulations for companies and public services. Views and likes cannot tell us whether someone felt less distress.</p>
 <section id="surfaces"><h2>Project status</h2><ul>
@@ -304,17 +432,15 @@ blockquote{margin:0;font-weight:500;flex:1}
   }
 })();
 </script>
-<script>const gallery=document.querySelector('.app');
-const tabs=[...gallery.querySelectorAll('.chapter-btn')];
-const scenes=[...gallery.querySelectorAll('.scene')];
-function select(tab){
-  for(const link of tabs)link.setAttribute('aria-current',String(tab===link));
-  for(const scene of scenes)scene.hidden=('#'+scene.id)!==tab.hash;
-  document.getElementById('scene-status').textContent=document.querySelector('.scene:not([hidden]) h3').textContent;
+<script>
+function openStudy(){
+  const study=document.getElementById(location.hash.slice(1));
+  if(study?.matches('.papers details, #archive')){
+    study.open=true;
+    study.scrollIntoView();
+  }
 }
-gallery.classList.add('active-gallery');
-select(tabs.find(tab=>tab.hash===location.hash)||tabs[0]);
-for(const tab of tabs)tab.addEventListener('click',event=>{event.preventDefault();select(tab)});
-window.addEventListener('hashchange',()=>{const tab=tabs.find(link=>link.hash===location.hash);if(tab)select(tab)});
+window.addEventListener('hashchange',openStudy);
+openStudy();
 </script>
 </body></html>
