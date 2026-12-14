@@ -476,4 +476,88 @@ struct DecisionRecorderTests {
         r.account = { "guest:device-A" }
         #expect(r.pending == before)
     }
+
+    @Test("Optional benefit stays with a specific shown reply and is recorded once")
+    func immediateBenefit() async throws {
+        let (r, _) = freshRecorder()
+        let t = Date()
+        let id = "chat-" + UUID().uuidString
+        #expect(r.benefitInvitation(caseId: id, at: t) == nil)
+        r.setConsent(true, at: t)
+        #expect(r.benefitInvitation(caseId: id, at: t) == nil)
+        r.chatReplyShown(caseId: id, priorTurns: 0, answers: [:], at: t)
+        let invite = try #require(r.benefitInvitation(caseId: id, at: t))
+        #expect(!r.recordBenefit(.same, for: invite, production: true, at: t + 1))
+        connect(r)
+        let accepted = r.pending.map(ack)
+        var index = 0
+        r.upload = { _ in defer { index += 1 }; return accepted[index] }
+        await r.flush()
+        r.baseURL = { nil }
+        #expect(r.pending.isEmpty)
+        r.chatReplyShown(caseId: "chat-" + UUID().uuidString, priorTurns: 1, answers: [:], at: t + 2)
+        #expect(!r.recordBenefit(.worse, for: invite, production: false, at: t + 20))
+        #expect(!r.recordBenefit(.worse, for: invite, production: true, at: t - 1))
+        #expect(!r.recordBenefit(.worse, for: invite, production: true, at: t + 1801))
+        #expect(r.recordBenefit(.worse, for: invite, production: true, at: t + 1800))
+        #expect(!r.recordBenefit(.lighter, for: invite, production: true, at: t + 1800))
+        #expect(r.pending.count == 3)
+        let body = try decode(#require(r.pending.last))
+        let row = try #require(body["record"] as? [String: Any])
+        #expect(row["case_id"] as? String == id)
+        #expect(row["delivery_id"] as? String == id)
+        #expect(row["event"] as? String == "benefit_check")
+        #expect(row["benefit_score"] as? Double == 0)
+        #expect(row["is_synthetic"] as? Bool == false)
+        #expect(allKeys(body).isDisjoint(with: Self.forbidden))
+        r.setConsent(false)
+        #expect(r.pending.count == 2)
+        for data in r.pending {
+            let retained = try decode(data)
+            #expect((retained["record"] as? [String: Any])?["event"] as? String == "consent_revoked")
+        }
+    }
+
+    @Test("A benefit invitation cannot cross accounts or a consent reset")
+    func staleBenefit() throws {
+        let (r, _) = freshRecorder()
+        let t = Date()
+        let id = "chat-" + UUID().uuidString
+        r.setConsent(true, at: t)
+        r.chatReplyShown(caseId: id, priorTurns: 0, answers: [:], at: t)
+        let old = try #require(r.benefitInvitation(caseId: id, at: t))
+        r.account = { "member-B" }
+        r.setConsent(true, at: t)
+        r.chatReplyShown(caseId: id, priorTurns: 0, answers: [:], at: t)
+        #expect(!r.recordBenefit(.same, for: old, production: true, at: t + 1))
+        r.account = { "member-A" }
+        r.setConsent(false)
+        r.setConsent(true)
+        r.chatReplyShown(caseId: id, priorTurns: 0, answers: [:], at: t)
+        #expect(!r.recordBenefit(.lighter, for: old, production: true, at: t + 1))
+        #expect(DecisionRecordBuilder.event("benefit_check", caseId: id, at: t) == nil)
+    }
+
+    @Test("No rating without both receipts, including after server-side withdrawal")
+    func missingBenefitReceipts() async throws {
+        for rejected in [0, 1] {
+            let (r, _) = freshRecorder()
+            let t = Date()
+            let id = "chat-" + UUID().uuidString
+            r.setConsent(true, at: t)
+            r.chatReplyShown(caseId: id, priorTurns: 0, answers: [:], at: t)
+            let invitation = try #require(r.benefitInvitation(caseId: id, at: t))
+            connect(r)
+            let receipts = r.pending.map(ack)
+            var index = 0
+            r.upload = { _ in
+                defer { index += 1 }
+                return index == rejected ? (422, Data()) : receipts[index]
+            }
+            await r.flush()
+            r.baseURL = { nil }
+            #expect(r.pending.isEmpty)
+            #expect(!r.recordBenefit(.lighter, for: invitation, production: true, at: t + 1))
+        }
+    }
 }

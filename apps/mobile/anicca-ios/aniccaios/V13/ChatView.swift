@@ -1,4 +1,6 @@
 import SwiftUI
+import StoreKit
+import Combine
 
 /// The conversation stays readable while controls float above it.
 struct ChatView: View {
@@ -13,6 +15,11 @@ struct ChatView: View {
     @State private var quietTurns: Set<UUID> = []
     @State private var showComedy = false
     @State private var comedyCheckIn: UUID?
+    // Research IDs never leave the decision-record path. Do not persist invitations in chat history.
+    @State private var researchReplyID: String?
+    @State private var benefit: (id: UUID, invitation: ReplyBenefit)?
+    @State private var verifiedReply: UUID?
+    @State private var sessionEpoch = UUID()
     @State private var checkInReply: String?
     private let onGift: () -> Void
 
@@ -102,6 +109,9 @@ struct ChatView: View {
                             } else {
                                 bubble(m.text).accessibilityIdentifier("v13-chat-reply")
                                 if comedyCheckIn == m.id { comedyFeedback }
+                                if let benefit, benefit.id == m.id {
+                                    ratingControl(for: benefit.id, invitation: benefit.invitation)
+                                }
                             }
                             if inviteAfter == m.id { invitations }
                         }
@@ -130,6 +140,13 @@ struct ChatView: View {
             inputBar
         }
         .background(Color(uiColor: .systemBackground).ignoresSafeArea())
+        .onReceive(AppState.shared.$authStatus.removeDuplicates().dropFirst()) { _ in
+            sessionEpoch = UUID()
+            benefit = nil
+            verifiedReply = nil
+            researchReplyID = nil
+            stimulusId = nil
+        }
         .onChange(of: scenePhase) { phase in
             if phase == .background || (phase == .inactive && !dictation.busy) { dictation.stopAll() }
         }
@@ -448,7 +465,8 @@ struct ChatView: View {
         draft = ""
         let replyTo = stimulusId
         stimulusId = nil
-        if let replyTo { DecisionRecorder.shared.record("responded", caseId: replyTo) }
+        if let researchReplyID { DecisionRecorder.shared.record("responded", caseId: researchReplyID) }
+        researchReplyID = nil
         var ctx = ["lang": L10n.lang, "intervention_channel": "chat"]
         let recent = String(recentChat().unicodeScalars.suffix(700))
         if !recent.isEmpty { ctx["recent_chat"] = recent }
@@ -471,6 +489,9 @@ struct ChatView: View {
         guard outbox.begin(turn) else { return }
         comedyCheckIn = nil
         checkInReply = nil
+        benefit = nil
+        let requestEpoch = sessionEpoch
+        let requestPermission = DecisionRecorder.shared.surveyPermission
         guard let base = ManagerConfig.baseURL else {
             outbox.finish(turn, failed: true)
             return
@@ -486,6 +507,8 @@ struct ChatView: View {
                 guard outbox.finish(turn, failed: false) else { return }
                 V13Analytics.chatReplyLatency(latencyMs: latencyMs)
                 let message = ChatMessage(fromUser: false, text: reply, isComedy: turn.comedy != nil)
+                benefit = nil
+                researchReplyID = nil
                 if turn.comedy != nil {
                     comedyCheckIn = message.id
                     checkInReply = nil
@@ -494,9 +517,19 @@ struct ChatView: View {
                     let sid = "chat-\(UUID().uuidString)"
                     stimulusId = sid
                     V13Analytics.chatReplyDelivered(deliveryId: sid)
-                    DecisionRecorder.shared.chatReplyShown(caseId: sid,
-                                                           priorTurns: messages.filter { $0.fromUser && $0.isComedy != true }.count,
-                                                           answers: state.answers)
+                    let recorder = DecisionRecorder.shared
+                    if requestEpoch == sessionEpoch, let requestPermission,
+                       requestPermission == recorder.surveyPermission {
+                        let researchID = "chat-\(UUID().uuidString)"
+                        let shown = Date()
+                        researchReplyID = researchID
+                        recorder.chatReplyShown(caseId: researchID,
+                            priorTurns: messages.filter { $0.fromUser && $0.isComedy != true }.count,
+                            answers: state.answers, at: shown)
+                        if let invitation = recorder.benefitInvitation(caseId: researchID, at: shown) {
+                            benefit = (message.id, invitation)
+                        }
+                    }
                 }
                 messages.append(message)
             case .failure(let reason, let latencyMs):
@@ -520,6 +553,45 @@ struct ChatView: View {
         }
         .padding(.horizontal, 4)
         .accessibilityIdentifier("v13-chat-offline")
+    }
+
+    private func ratingControl(for id: UUID, invitation: ReplyBenefit) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if verifiedReply == id && invitation.isCurrent(DecisionRecorder.shared.surveyPermission) {
+                ReplyBenefitView(submit: { rating in
+                    guard benefit?.id == id, verifiedReply == id else { return }
+                    benefit = nil
+                    DecisionRecorder.shared.recordBenefit(rating, for: invitation, production: true)
+                }, dismiss: {
+                    if benefit?.id == id { benefit = nil }
+                })
+            }
+        }
+        .id(id)
+        .task {
+            #if !DEBUG && !targetEnvironment(simulator)
+            guard #available(iOS 16.0, *),
+                  let result = try? await AppTransaction.shared,
+                  case .verified(let transaction) = result,
+                  transaction.environment == .production,
+                  !Task.isCancelled, benefit?.id == id,
+                  invitation.isCurrent(DecisionRecorder.shared.surveyPermission) else { return }
+            // No polling the network. Wait only for a matched receipt in the existing local queue.
+            for _ in 0..<30 {
+                if DecisionRecorder.shared.canRate(invitation) { break }
+                guard !Task.isCancelled, benefit?.id == id,
+                      invitation.isCurrent(DecisionRecorder.shared.surveyPermission) else { return }
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+            }
+            guard !Task.isCancelled, benefit?.id == id,
+                  DecisionRecorder.shared.canRate(invitation) else { return }
+            let age = Date().timeIntervalSince(invitation.shownAt)
+            guard (0..<1800).contains(age) else { return }
+            verifiedReply = id
+            try? await Task.sleep(nanoseconds: UInt64((1800 - age) * 1_000_000_000))
+            if !Task.isCancelled, benefit?.id == id { benefit = nil }
+            #endif
+        }
     }
 
     @ViewBuilder private var comedyFeedback: some View {
@@ -598,5 +670,123 @@ struct ChatView: View {
                 .padding(.horizontal, 15).padding(.vertical, 11)
                 .background(Color(uiColor: .label), in: RoundedRectangle(cornerRadius: 21, style: .continuous))
         }
+    }
+}
+
+/// A one-off, optional research rating for the reply hosting this view.
+struct ReplyBenefitView: View {
+    let submit: (ReplyBenefit.Rating) -> Void
+    let dismiss: () -> Void
+    @State private var presented = false
+    @State private var selection: ReplyBenefit.Rating?
+    @State private var submitted = false
+
+    var body: some View {
+        Button { presented = true } label: {
+            Text(L10n.t6(
+                ja: "返信の感想を伝える（任意）", en: "Rate this reply (optional)",
+                es: "Valorar la respuesta (opcional)", fr: "Évaluer la réponse (facultatif)",
+                de: "Antwort bewerten (freiwillig)", ptBR: "Avaliar a resposta (opcional)"))
+                .font(.footnote)
+                .foregroundStyle(Theme.ink.opacity(0.72))
+                .padding(.horizontal, 8)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(submitted)
+        .accessibilityIdentifier("v13-reply-benefit-open")
+        .sheet(isPresented: $presented, onDismiss: {
+            selection = nil
+            if !submitted { dismiss() }
+        }) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text(L10n.t6(
+                        ja: "この返信を読んで、気持ちはどう変わりましたか？",
+                        en: "How did you feel after reading this reply?",
+                        es: "¿Cómo te sentiste al leer esta respuesta?",
+                        fr: "Comment vous êtes-vous senti après cette réponse ?",
+                        de: "Wie ging es dir nach dieser Antwort?",
+                        ptBR: "Como você se sentiu ao ler esta resposta?"))
+                        .font(.title2.bold())
+                        .accessibilityAddTraits(.isHeader)
+                    option(.lighter, "lighter", L10n.t6(
+                        ja: "少し楽になった", en: "A little lighter", es: "Un poco mejor",
+                        fr: "Un peu mieux", de: "Etwas besser", ptBR: "Um pouco melhor"))
+                    option(.same, "same", L10n.t6(
+                        ja: "変わらない", en: "The same", es: "Igual",
+                        fr: "Pareil", de: "Unverändert", ptBR: "Igual"))
+                    option(.worse, "worse", L10n.t6(
+                        ja: "つらくなった", en: "Worse", es: "Peor",
+                        fr: "Moins bien", de: "Schlechter", ptBR: "Pior"))
+                    disclosure
+                    sendButton
+                    Button { presented = false } label: {
+                        Text(L10n.t6(
+                            ja: "送らずに閉じる", en: "Close without sending",
+                            es: "Cerrar sin enviar", fr: "Fermer sans envoyer",
+                            de: "Ohne Senden schließen", ptBR: "Fechar sem enviar"))
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityIdentifier("v13-reply-benefit-close")
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Theme.ink)
+                .padding(24)
+            }
+            .background(Theme.bg.ignoresSafeArea())
+            .presentationDragIndicator(.visible)
+        }
+    }
+
+    private func option(_ rating: ReplyBenefit.Rating, _ id: String, _ title: String) -> some View {
+        let selected = selection == rating
+        return Button { selection = rating } label: {
+            HStack {
+                Text(title).multilineTextAlignment(.leading)
+                Spacer()
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .frame(minHeight: 44)
+            .background(selected ? Theme.blueSoft : Theme.card, in: RoundedRectangle(cornerRadius: 14))
+        }
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier("v13-reply-benefit-\(id)")
+    }
+
+    private var disclosure: some View {
+        Text(L10n.t6(
+            ja: "回答は任意です。送信すると、研究のために今回の評価、回答時刻、仮名化した返信IDを Anicca に送ります。会話の本文は一緒に送りません。",
+            en: "This is optional. Sending shares your rating, the time you answered and a pseudonymous reply ID with Anicca for research. No chat text is included.",
+            es: "Es opcional. Si envías tu valoración, Anicca recibirá la valoración, la hora y el ID seudónimo de la respuesta para investigación. No se incluye el texto del chat.",
+            fr: "Cet avis est facultatif. Si vous l’envoyez, Anicca recevra votre avis, l’heure et l’identifiant pseudonyme de la réponse pour la recherche. Le texte du chat est exclu.",
+            de: "Die Teilnahme ist freiwillig. Beim Senden erhält Anicca deine Bewertung, die Uhrzeit und die pseudonyme ID der Antwort für die Forschung. Der Chattext wird nicht mitgesendet.",
+            ptBR: "É opcional. Ao enviar, você compartilha sua avaliação, o horário e o ID pseudônimo da resposta com a Anicca para pesquisa. O texto da conversa não é incluído."))
+            .font(.subheadline)
+    }
+
+    private var sendButton: some View {
+        Button {
+            guard let selection, !submitted else { return }
+            submitted = true
+            presented = false
+            submit(selection)
+        } label: {
+            Text(L10n.t6(
+                ja: "この評価を研究用に送る", en: "Send this rating for research",
+                es: "Enviar valoración para investigación", fr: "Envoyer cet avis pour la recherche",
+                de: "Bewertung für die Forschung senden", ptBR: "Enviar avaliação para pesquisa"))
+                .font(.headline)
+                .padding(12)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(selection == nil ? Theme.edge : Theme.greenBright, in: RoundedRectangle(cornerRadius: 14))
+        }
+        .disabled(selection == nil || submitted)
+        .accessibilityIdentifier("v13-reply-benefit-send")
     }
 }

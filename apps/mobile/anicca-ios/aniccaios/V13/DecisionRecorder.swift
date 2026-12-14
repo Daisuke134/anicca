@@ -6,7 +6,7 @@ import CryptoKit
 //
 // 守ること (docs/superpowers/specs/2026-12-10-micro-intervention-loop.md §3):
 // - 研究データへの任意の同意 (ResearchConsent) がオンのときだけ送る。既定はオフ。チャットの同意とは別。
-// - 本文・目標文・名前など個人情報は送らない。送るのは種類・時刻・ランダムID・ハッシュだけ。
+// - 本文・目標文・名前など個人情報は送らない。送るのは種類・時刻・ランダムID・ハッシュだけ。研究用の返信評価は明示的に送った場合だけ数値を含む。
 // - 判断は表示より前に記録する。確率は実際の割り当て確率をそのまま書く (チャット返信・リマインダー通知は毎回出すので 1.0 / deterministic)。
 // - 面: chat (ホームのチャット返信) と push (朝夜の端末内リマインダー)。ぽよタップは V13 に判断点がまだないので対象外。
 // - 端末に保存した送信待ちの列から送り、撤回は一致する受領確認があるまで残す。record_id で再送しても重複しない。
@@ -171,7 +171,13 @@ enum DecisionRecordBuilder {
         return (http.statusCode, data)
     }
 
-    private struct KnownCase: Codable { let id: String; let at: Double }
+    private struct KnownCase: Codable {
+        let id: String
+        let at: Double
+        var rated: Bool?
+        var decisionAcknowledged: Bool?
+        var shownAcknowledged: Bool?
+    }
     private struct Entry: Codable {
         let id: UUID
         let data: Data
@@ -334,6 +340,41 @@ enum DecisionRecordBuilder {
         flushSoon()
     }
 
+    func benefitInvitation(caseId: String, at: Date) -> ReplyBenefit? {
+        guard knownCases.contains(where: {
+            $0.id == caseId && $0.at == at.timeIntervalSince1970 && $0.rated != true
+        }) else { return nil }
+        return ReplyBenefit(caseId: caseId, shownAt: at, permission: surveyPermission)
+    }
+
+    func canRate(_ invitation: ReplyBenefit) -> Bool {
+        invitation.isCurrent(surveyPermission) && knownCases.contains {
+            $0.id == invitation.caseId && $0.at == invitation.shownAt.timeIntervalSince1970
+                && $0.decisionAcknowledged == true && $0.shownAcknowledged == true && $0.rated != true
+        }
+    }
+
+    // Persist the single-use marker and serialized response together. Never
+    // displace a withdrawal or its associated decision to make room for a rating.
+    @discardableResult
+    func recordBenefit(_ rating: ReplyBenefit.Rating, for invitation: ReplyBenefit,
+                       production: Bool, at: Date = Date()) -> Bool {
+        var invitation = invitation
+        guard canRate(invitation), let key = scope, var value = state(key), value.consent,
+              value.queue.count < maxQueue,
+              let i = value.cases.firstIndex(where: {
+                  $0.id == invitation.caseId && $0.at == invitation.shownAt.timeIntervalSince1970
+              }), value.cases[i].rated != true,
+              let event = invitation.consume(rating, at: at, permission: surveyPermission,
+                                             synthetic: !production),
+              let data = DecisionRecordBuilder.encode(event) else { return false }
+        value.cases[i].rated = true
+        value.queue.append(Entry(id: UUID(), data: data, withdrawal: false))
+        save(value, key)
+        flushSoon()
+        return true
+    }
+
     func record(_ event: String, caseId: String, at: Date = Date()) {
         guard hasConsent, event != "consent_revoked", knownCases.contains(where: {
             $0.id == caseId && $0.at <= at.timeIntervalSince1970
@@ -365,7 +406,15 @@ enum DecisionRecordBuilder {
     }
 
     private struct Receipt: Decodable { let accepted: Bool; let record_id: String }
-    private struct Envelope: Decodable { let record_id: String }
+    private struct Envelope: Decodable {
+        let record_id: String
+        let record: Payload?
+        struct Payload: Decodable {
+            let case_id: String?
+            let event: String?
+            let surface: String?
+        }
+    }
 
     func flush() async {
         retireLegacyQueue()
@@ -397,6 +446,14 @@ enum DecisionRecordBuilder {
                 guard let receipt = try? JSONDecoder().decode(Receipt.self, from: data), receipt.accepted,
                       let sent = try? JSONDecoder().decode(Envelope.self, from: head.data),
                       receipt.record_id == sent.record_id else { return }
+                if let record = sent.record, let id = record.case_id,
+                   let index = latest.cases.firstIndex(where: { $0.id == id }) {
+                    if record.event == nil && record.surface == "chat" {
+                        latest.cases[index].decisionAcknowledged = true
+                    } else if record.event == "shown" {
+                        latest.cases[index].shownAcknowledged = true
+                    }
+                }
             } else if code != 422 || head.withdrawal {
                 return
             }
@@ -404,5 +461,55 @@ enum DecisionRecordBuilder {
             save(latest, key)
             refreshGuest = false
         }
+    }
+}
+
+/// In-memory invitation bound to the specific reply and consent epoch at display.
+/// Retain the encoded event for retries. Never persist this permission.
+struct ReplyBenefit {
+    enum Rating: Double {
+        case lighter = 1
+        case same = 0.5
+        case worse = 0
+    }
+
+    let caseId: String
+    let shownAt: Date
+    private var permission: DecisionRecorder.SurveyPermission?
+
+    init?(caseId: String, shownAt: Date, permission: DecisionRecorder.SurveyPermission?) {
+        guard let permission, !permission.owner.isEmpty,
+              DecisionRecordBuilder.epoch(shownAt).isFinite,
+              caseId.hasPrefix("chat-"), caseId.utf8.count == 41,
+              let id = UUID(uuidString: String(caseId.dropFirst(5))),
+              id.uuid.6 >> 4 == 4, id.uuid.8 >> 6 == 2 else { return nil }
+        self.caseId = caseId
+        self.shownAt = shownAt
+        self.permission = permission
+    }
+
+    func isCurrent(_ current: DecisionRecorder.SurveyPermission?) -> Bool {
+        permission != nil && permission == current
+    }
+
+    mutating func consume(_ rating: Rating, at: Date, permission: DecisionRecorder.SurveyPermission?,
+                          synthetic: Bool) -> [String: Any]? {
+        let observed = DecisionRecordBuilder.epoch(at)
+        guard self.permission?.allows(current: permission, synthetic: synthetic) == true,
+              (0...1800).contains(at.timeIntervalSince(shownAt)),
+              observed.isFinite, observed <= DecisionRecordBuilder.epoch(shownAt) + 1800 else { return nil }
+
+        self.permission = nil
+        let name = "benefit_check"
+        let record: [String: Any] = [
+            "schema_version": DecisionRecordBuilder.schemaVersion,
+            "case_id": caseId,
+            "delivery_id": caseId,
+            "event": name,
+            "observed_at": observed,
+            "benefit_score": rating.rawValue,
+            "is_synthetic": false
+        ]
+        return ["record_id": DecisionRecordBuilder.recordId(["event", caseId, name]), "record": record]
     }
 }
