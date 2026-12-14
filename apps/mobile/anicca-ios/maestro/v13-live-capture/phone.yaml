@@ -1,0 +1,24 @@
+appId: ai.anicca.app.ios
+---
+# Start after consent. Use actual chat and check that the five destinations are reachable.
+- assertVisible: { id: "v13-menu-button" }
+- assertVisible: { id: "v13-voice-call" }
+- assertVisible: { id: "v13-gift" }
+- assertVisible: { id: "v13-chat-add" }
+- assertVisible: { id: "v13-chat-dictate" }
+- assertVisible: { id: "v13-tab-1" }
+- assertVisible: { id: "v13-tab-2" }
+- assertVisible: { id: "v13-tab-4" }
+- takeScreenshot: 15-phone
+- tapOn: { id: "v13-tab-3" }
+- extendedWaitUntil: { visible: { id: "v13-goal-0" }, timeout: 8000 }
+- tapOn: { id: "v13-tab-0" }
+- tapOn: { id: "v13-chat-input" }
+- inputText: "もしもし、絶対に起こさない目覚まし時計の会社ですか？"
+- pressKey: Enter
+- extendedWaitUntil: { visible: { id: "v13-chat-reply" }, timeout: 25000 }
+- assertNotVisible: { id: "v13-chat-typing" }
+- takeScreenshot: 16-phone-reply
+- tapOn: { id: "v13-voice-call" }
+- extendedWaitUntil: { visible: { id: "v13-duet-live-start" }, timeout: 8000 }
+- takeScreenshot: 17-phone-call
