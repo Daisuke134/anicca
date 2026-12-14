@@ -2,11 +2,10 @@
 # Anicca E2E release gate runner (Maestro).
 #
 # Builds the app from THIS checkout for a fresh iOS simulator, installs
-# it, runs the gate flows in maestro/gate/ in filename order, proves the
-# living-home words change on their own (hierarchy quote-text diff over
-# a 35s foreground wait), and writes a machine-readable verdict to
+# it, runs the gate flows in maestro/gate/ in filename order, verifies the
+# V13 goal counter after a tap (two hierarchy snapshots), and writes a machine-readable verdict to
 #   $EVIDENCE/gate-result.json
-# Exit code is 0 only if every gate flow passed AND the words-changed
+# Exit code is 0 only if every gate flow passed AND the goal-counter
 # check passed. The e2e-gate checker (tools/e2e-gate) certifies App
 # Store submissions against the record this run produces — a build
 # with no fresh passing gate-result.json cannot be submitted.
@@ -272,23 +271,22 @@ reboot_sim
 run_flow "02-paywall-plans"
 reboot_sim
 run_flow "03-living-home-words"
-# Words-change proof: dump hierarchy now (T0), wait with the app in the
-# foreground, then 03b + T1 dump. The deck dwell is ~20s; 35s of wait
-# guarantees at least one autonomous advance if the home is alive.
+# Compare the same goals counter before and after the 03b goal tap.
+# The foreground wait is not evidence of automatic text rotation.
 # The dump cap must exceed MAESTRO_DRIVER_STARTUP_TIMEOUT (300s):
 # `maestro hierarchy` cold-starts the XCTest driver, and in run
 # 45841118170 both dumps came back 0 bytes at the old 120s cap, which
-# made the words-changed check unpassable regardless of the flows.
+# made the goal-counter check unpassable regardless of the flows.
 run_capped 600 maestro --device "$UDID" hierarchy > "$EVIDENCE/hierarchy-t0.txt" 2>/dev/null \
   || run_capped 600 maestro hierarchy > "$EVIDENCE/hierarchy-t0.txt" 2>/dev/null || true
-echo "== waiting 35s in foreground for autonomous word change =="
+echo "== waiting 35s before the goal tap =="
 sleep 35
 run_flow "03b-living-home-words-changed"
 run_capped 600 maestro --device "$UDID" hierarchy > "$EVIDENCE/hierarchy-t1.txt" 2>/dev/null \
   || run_capped 600 maestro hierarchy > "$EVIDENCE/hierarchy-t1.txt" 2>/dev/null || true
-WORDS_JSON=$(python3 scripts/e2e_gate_quote_check.py "$EVIDENCE/hierarchy-t0.txt" "$EVIDENCE/hierarchy-t1.txt" 2>/dev/null || echo '{"status":"failed","t0":null,"t1":null,"detail":"quote check crashed"}')
-echo "words-change: $WORDS_JSON"
-echo "$WORDS_JSON" | python3 -c "import json,sys; sys.exit(0 if json.load(sys.stdin)['status']=='passed' else 1)" || OVERALL=1
+GOALS_JSON=$(python3 scripts/e2e_gate_quote_check.py --goals "$EVIDENCE/hierarchy-t0.txt" "$EVIDENCE/hierarchy-t1.txt" 2>/dev/null || echo '{"status":"failed","t0":null,"t1":null,"detail":"goal check crashed"}')
+echo "goal-counter: $GOALS_JSON"
+echo "$GOALS_JSON" | python3 -c "import json,sys; sys.exit(0 if json.load(sys.stdin)['status']=='passed' else 1)" || OVERALL=1
 reboot_sim
 run_flow "04-poyo-on-home"
 reboot_sim
@@ -300,10 +298,10 @@ run_flow "06-chat-reply"
 FINISHED_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 FLOW_STATUS_CSV=$(IFS=,; echo "${FLOW_STATUS[*]}")
 python3 - "$EVIDENCE" "$STARTED_AT" "$FINISHED_AT" "$VERSION" "$BUILD_NUM" \
-  "$SOURCE_COMMIT" "$MAESTRO_VERSION" "$RUNTIME" "$DEVICE_TYPE" "$FLOW_STATUS_CSV" "$WORDS_JSON" <<'PY'
+  "$SOURCE_COMMIT" "$MAESTRO_VERSION" "$RUNTIME" "$DEVICE_TYPE" "$FLOW_STATUS_CSV" "$GOALS_JSON" <<'PY'
 import json, os, sys
 (ev, started, finished, version, build, commit, maestro_v,
- runtime, device_type, flows_csv, words_json) = sys.argv[1:12]
+ runtime, device_type, flows_csv, goals_json) = sys.argv[1:12]
 flows = []
 for pair in flows_csv.split(","):
     if not pair:
@@ -311,9 +309,9 @@ for pair in flows_csv.split(","):
     name, status = pair.rsplit("=", 1)
     flows.append({"name": name, "status": status})
 try:
-    words = json.loads(words_json)
+    goals = json.loads(goals_json)
 except Exception:
-    words = {"status": "failed", "detail": "unparseable quote-check output"}
+    goals = {"status": "failed", "detail": "unparseable goal-check output"}
 run_url = None
 if os.environ.get("GITHUB_RUN_ID"):
     run_url = "{}/{}/actions/runs/{}".format(
@@ -332,11 +330,11 @@ manifest = {
     "ci_run_url": run_url,
     "flows": flows,
     "extra_checks": [{
-        "name": "living-home-words-changed",
-        "status": words.get("status", "failed"),
-        "detail": words.get("detail", ""),
-        "t0_quote": words.get("t0"),
-        "t1_quote": words.get("t1"),
+        "name": "v13-goal-completed",
+        "status": goals.get("status", "failed"),
+        "detail": goals.get("detail", ""),
+        "t0_goals": goals.get("t0"),
+        "t1_goals": goals.get("t1"),
     }],
 }
 with open(f"{ev}/gate-result.json", "w") as f:
