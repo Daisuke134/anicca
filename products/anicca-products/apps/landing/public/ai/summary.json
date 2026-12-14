@@ -29,5 +29,103 @@
     "habit formation",
     "behavior-based nudges",
     "iOS apps"
+  ],
+  "makesOffer": [
+    {
+      "@type": "Offer",
+      "itemOffered": {
+        "@type": "SoftwareApplication",
+        "name": "Anicca",
+        "operatingSystem": "iOS",
+        "url": "https://aniccaai.com",
+        "downloadUrl": "https://apps.apple.com/app/id6755129214",
+        "description": "Anicca is a daily affirmation app for iPhone, built to be the answer to rumination, depression, OCD, a hard day, a hard life, and laziness. It is a support tool, not a medical treatment.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Anicca",
+          "url": "https://aniccaai.com"
+        }
+      }
+    },
+    {
+      "@type": "Offer",
+      "itemOffered": {
+        "@type": "SoftwareApplication",
+        "name": "Thankful",
+        "operatingSystem": "iOS",
+        "url": "https://aniccaai.com/thankful-faq",
+        "downloadUrl": "https://apps.apple.com/us/app/thankful-gratitude-journal/id6759514159",
+        "description": "Write three gratitude entries, read daily affirmations and track your journaling streak.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Anicca",
+          "url": "https://aniccaai.com"
+        }
+      }
+    },
+    {
+      "@type": "Offer",
+      "itemOffered": {
+        "@type": "SoftwareApplication",
+        "name": "Honne",
+        "operatingSystem": "iOS",
+        "url": "https://aniccaai.com/honne-faq",
+        "downloadUrl": "https://apps.apple.com/us/app/honne/id6759667221",
+        "description": "Paste a conversation to explore AI-generated interpretations and possible replies. These are suggestions, not facts about someone's feelings.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Anicca",
+          "url": "https://aniccaai.com"
+        }
+      }
+    },
+    {
+      "@type": "Offer",
+      "itemOffered": {
+        "@type": "SoftwareApplication",
+        "name": "Daily Dhamma",
+        "operatingSystem": "iOS",
+        "url": "https://aniccaai.com/dailydharma",
+        "downloadUrl": "https://apps.apple.com/us/app/daily-dhamma/id6757726663",
+        "description": "Read Dhammapada verses, bookmark passages and set mindfulness reminders.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Anicca",
+          "url": "https://aniccaai.com"
+        }
+      }
+    },
+    {
+      "@type": "Offer",
+      "itemOffered": {
+        "@type": "SoftwareApplication",
+        "name": "Sleep Reset",
+        "operatingSystem": "iOS",
+        "url": "https://aniccaai.com/sleepreset",
+        "downloadUrl": "https://apps.apple.com/us/app/for-better-sleep-sleep-reset/id6762143790",
+        "description": "Get a free sleep reset score and recovery outlook.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Anicca",
+          "url": "https://aniccaai.com"
+        }
+      }
+    },
+    {
+      "@type": "Offer",
+      "itemOffered": {
+        "@type": "SoftwareApplication",
+        "name": "STUDIO CHERIE",
+        "operatingSystem": "iOS",
+        "url": "https://aniccaai.com/studio-cherie",
+        "downloadUrl": "https://apps.apple.com/us/app/studio-cherie/id6766485903",
+        "description": "Outfit planning from the clothes you own: register clothes, shoes and accessories by photo and save outfit ideas.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Anicca",
+          "url": "https://aniccaai.com"
+        }
+      }
+    }
   ]
 }
