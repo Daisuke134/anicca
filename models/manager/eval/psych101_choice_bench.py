@@ -40,7 +40,7 @@ Data access
 -----------
 prompts_training.jsonl is 859 MB; we never download it whole. The builder
 reads deterministic byte ranges spread across the file (HTTP Range), parses
-complete JSONL rows, and keeps rows with at least two <<choice>> markers.
+complete JSONL rows, and requires at least two markers with no blank choices.
 The receipt pins the source URL, byte ranges, row counts and a SHA-256 of
 the sampled raw bytes, so the suite is reproducible and auditable.
 """
@@ -79,10 +79,11 @@ class ChoiceCase:
 
 
 def parse_transcript(text: str) -> tuple[str, str, str, int] | None:
-    """Return (context, gold, first, n_choices) or None if <2 choices."""
+    """Return (context, gold, first, n_choices) for complete choice histories."""
     matches = list(CHOICE_RE.finditer(text))
-    choices = [m.group(1).strip() for m in matches if m.group(1).strip()]
-    if len(choices) < 2 or len(matches) < 2:
+    # Filtering out a blank final choice would leave the target in the context.
+    choices = [m.group(1).strip() for m in matches]
+    if len(choices) < 2 or not all(choices):
         return None
     last = matches[-1]
     context = text[: last.start()].rstrip()
