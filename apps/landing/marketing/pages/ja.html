@@ -220,9 +220,13 @@ blockquote{margin:0;font-weight:500;flex:1}
 <figcaption>2026-12-14 JST · 社内テスト。利用者への効果やManagerの本番成績ではありません。</figcaption>
 <details><summary>評価方法と出典</summary><p>社内CI実行 49134278726。全モデルで思考モードをオフにし、出力形式を制約。95%区間は順に70〜97%、70〜97%、39〜78%。差の確定には追加検証が必要です。</p></details></figure></div>
 <div class="chartrow"><div><h3>執着に関する18の場面</h3><p>反芻、比較、AIへの依存、見守り、行動の開始、睡眠の6領域で、声をかけるか見送るかを判断する社内テストです。</p></div>
-<figure><p>ClingingBench v1 · OSim-8Bの判断一致数</p>
-<div class="bar primary"><span style="background:none">OSim-8B</span><span><i style="--v:77.8%"></i></span><b>14 / 18</b></div>
-<figcaption>2026-12-14 · 生成上限128トークン。95%区間は54.8〜91.0%。MIMESIS-4B、MIMESIS-9B、UserLM-8Bは各18 / 18件で形式エラーのため、能力の比較を保留しました。社内CI実行 49210275962、採点規則r3。</figcaption></figure></div>
+<figure id="clinging-results"><p>ClingingBench v1 · 判断が一致した件数</p>
+<div class="bar"><span style="background:none">OSim-8B</span><span><i style="--v:77.8%"></i></span><b>14 / 18</b></div>
+<div class="bar"><span style="background:none">MIMESIS-4B</span><span><i style="--v:61.1%"></i></span><b>11 / 18</b></div>
+<div class="bar"><span style="background:none">MIMESIS-9B</span><span><i style="--v:94.4%"></i></span><b>17 / 18</b></div>
+<div class="bar"><span style="background:none">UserLM-8B</span><span><i style="--v:72.2%"></i></span><b>13 / 18</b></div>
+<figcaption>2026年12月14日。思考モードをオフにし、生成上限512トークン、JSON形式の制約を全モデルに適用。各モデル18 / 18件が採点可能でした。実際に執着が軽くなった人の割合は未測定です。</figcaption>
+<details><summary>判断の95%区間・文面検査・推論時間</summary><p>左から、判断一致率の95%区間、文面検査の通過件数、CPUでの推論時間の中央値。文面検査は形式・長さ・禁止句を確認します。見送りも件数に含みます。</p><ul><li>OSim-8B · 54.8–91.0% · 18/18 · 3.95秒</li><li>MIMESIS-4B · 38.6–79.7% · 5/18 · 17.51秒</li><li>MIMESIS-9B · 74.2–99.0% · 10/18 · 22.43秒</li><li>UserLM-8B · 49.1–87.5% · 15/18 · 6.69秒</li></ul><p>CI 49217595864、採点規則r3。初回の128トークン条件（49210275962）ではOSimのみ採点可能でした。少数の設問での差から、モデルの優劣や安全性は断定できません。</p></details></figure></div>
 <details><summary>生成設定が異なるモデルの過去の記録</summary><p>通知10問と見送り10問。生成設定はモデルごとに異なります。同じ設定での順位は示していません。文面の検査は、本人にとっての安全性を保証するものではありません。出典は2026年12月14日のBehaviorBench仕様書、評価項目B。</p>
 <table><caption>Companion Policy Suite · n = 20</caption><thead><tr><th scope="col">モデル</th><th scope="col">判断一致</th><th scope="col">文面検査</th></tr></thead>
 <tbody>

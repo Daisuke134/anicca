@@ -8,19 +8,19 @@
       "source": "pages/en.html",
       "public_route": "/",
       "export_path": "index.html",
-      "sha256": "e73d113fa4ac154fe77d978edcd78024214ebfb806cd333c7a2e5b74926bc1cd"
+      "sha256": "65293a788c966beda41a40bfd521c21a7cd5e16592a22521ccf3ef71b1951171"
     },
     {
       "source": "pages/en.html",
       "public_route": "/en",
       "export_path": "en.html",
-      "sha256": "e73d113fa4ac154fe77d978edcd78024214ebfb806cd333c7a2e5b74926bc1cd"
+      "sha256": "65293a788c966beda41a40bfd521c21a7cd5e16592a22521ccf3ef71b1951171"
     },
     {
       "source": "pages/ja.html",
       "public_route": "/ja",
       "export_path": "ja.html",
-      "sha256": "2945a970c443756d3d196274081a4a71c36aff0abaf16b1f028dfe7410bac37c"
+      "sha256": "cde1e6507d7cbffb47b4eb45e44b5b543096e8039688338460cbb04c19cbf1a5"
     },
     {
       "source": "pages/products-en.html",

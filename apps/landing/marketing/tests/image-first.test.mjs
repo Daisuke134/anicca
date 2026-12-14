@@ -22,6 +22,13 @@ for(const lang of ['en','ja']){
     assert.match(html,lang==='ja'?/未測定/:/Not measured/i);
     assert.match(html,lang==='ja'?/送信も保存もしません/:/nothing is sent or saved/i);
     assert.match(html,/49210275962/);
+    assert.match(html,/49217595864/);
+    const trial=html.split('<figure id="clinging-results">')[1].split('</figure>')[0];
+    const rows=[...trial.matchAll(/<span style="background:none">([^<]+)<.*?<b>([0-9]+) \/ 18<\/b>/g)];
+    assert.deepEqual(rows.map(m=>[m[1],m[2]]),[
+      ['OSim-8B','14'],['MIMESIS-4B','11'],['MIMESIS-9B','17'],['UserLM-8B','13']
+    ]);
+    for(const term of ['18/18','5/18','10/18','15/18','3.95','17.51','22.43','6.69','512']) assert.ok(trial.includes(term),term);
     assert.match(html,/14 \/ 18/);
     assert.match(html,/18 \/ 18/);
     assert.equal((html.match(/class="question"/g)||[]).length,3);
