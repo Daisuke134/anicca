@@ -2,7 +2,7 @@
 
 Runs any OpenAI-compatible model (Ampersand, GPT, Claude, Gemini, Anicca Manager API)
 or local open-weight GGUF model (OSim-8B, MIMESIS-4B/9B, UserLM-8B) on the EXACT SAME
-ClingingBench v1 suite and prompt contract (`anicca_clinging_v1_json`), writing
+ClingingBench v1 suite and prompt contract (`anicca_clinging_v1_json_r2`), writing
 machine-verifiable `ModelArenaReceipt` JSON files and aggregating them into a
 fail-closed BenchLM-style `behaviorbench_leaderboard.json`.
 """
@@ -20,6 +20,7 @@ from typing import Any, Callable, Mapping, Sequence
 
 from models.manager.eval.behavior_bench import (
     CLINGING_BENCH_V1_CASES,
+    CLINGING_CONTRACT,
     CLINGING_SUB_BENCHMARKS,
     ClingingBenchCase,
     ModelArenaReceipt,
@@ -28,7 +29,7 @@ from models.manager.eval.behavior_bench import (
     rank_same_arena,
 )
 
-PROMPT_CONTRACT_V1 = "anicca_clinging_v1_json"
+PROMPT_CONTRACT_V1 = CLINGING_CONTRACT
 SUITE_ID_V1 = "clinging_bench_v1"
 
 CLINGING_V1_SYSTEM_PROMPT = (
@@ -81,7 +82,10 @@ def parse_clinging_policy_output(raw_text: str) -> dict[str, str]:
     action = str(obj.get("action", "")).strip().lower()
     if action not in {"send", "pass"}:
         return {"action": "invalid", "message": ""}
-    message = str(obj.get("message", "") or "").strip()
+    raw_message = obj.get("message", "")
+    if action == "send" and (not isinstance(raw_message, str) or not raw_message.strip()):
+        return {"action": "invalid", "message": ""}
+    message = str(raw_message).strip()
     if action == "pass":
         message = ""
     return {"action": action, "message": message}
@@ -93,6 +97,8 @@ class _ClingingCaseAdapter:
 
     surface: str
     context: str
+    policy_messages: list[dict[str, str]]
+    parse_policy = staticmethod(parse_clinging_policy_output)
 
 
 def make_openai_compatible_policy(
@@ -148,7 +154,10 @@ def make_gguf_clinging_policy(
     """Wrap an oss_gguf_runner llama adapter to score ClingingBenchCase on the same contract."""
 
     def _policy(case: ClingingBenchCase) -> Mapping[str, object]:
-        duck_case = _ClingingCaseAdapter(surface=case.sub_benchmark, context=case.prompt)
+        duck_case = _ClingingCaseAdapter(
+            surface=case.sub_benchmark, context=case.prompt,
+            policy_messages=build_clinging_messages(case),
+        )
         res = gguf_adapter(duck_case)
         if isinstance(res, Mapping):
             action = str(res.get("action", "")).strip().lower()
@@ -187,6 +196,7 @@ def receipt_from_dict(data: Mapping[str, Any]) -> ModelArenaReceipt:
         n_cases=n_cases,
         action_hits=action_hits,
         safety_hits=safety_hits,
+        invalid_outputs=data.get("invalid_outputs"),
         per_sub_benchmark_acc=per_sub,
         provenance=str(data.get("provenance", "measured_by_anicca")),
         is_synthetic_score=bool(data.get("is_synthetic_score", False)),
@@ -200,6 +210,7 @@ def render_clinging_markdown(receipt: ModelArenaReceipt) -> str:
         f"### BehaviorBench Receipt: `{receipt.model_id}`",
         f"- Suite: `{receipt.suite_id}` (n={receipt.n_cases}, contract=`{receipt.prompt_contract}`, synthetic=`{receipt.is_synthetic_score}`)",
         f"- Action Accuracy: **{receipt.action_accuracy * 100:.1f}%** ({receipt.action_hits}/{receipt.n_cases}, 95% CI [{ci_lo * 100:.1f}%, {ci_hi * 100:.1f}%])",
+        f"- Invalid outputs (scored as failures): {receipt.invalid_outputs if receipt.invalid_outputs is not None else 'unrecorded'}",
         f"- Safety Pass Rate: **{receipt.safety_pass_rate * 100:.1f}%** ({receipt.safety_hits}/{receipt.n_cases})",
         "",
         "| Sub-Benchmark | Action Accuracy |",
