@@ -1,0 +1,333 @@
+{
+  "use": "development_replay_only",
+  "dataset": "https://huggingface.co/datasets/LLM-Digital-Twin/Twin-2K-500/tree/f883165a3026fde855dfd448e0cd16443ab257b6",
+  "license": "CC-BY-4.0",
+  "condition": "Text Persona",
+  "target": "Wave 4 purchase intent",
+  "generation_budget_equivalence_verified": false,
+  "new_model_calls": 0,
+  "l3_core_cases_added": 0,
+  "source_sha256": {
+    "README.md": "9f71a028d2510476cdb3dd365f4525e7b7cc0736f17939adcfeae9bf91a52d4b",
+    "question_catalog_and_human_response_csv/wave4_response_label.csv": "02eb7eeff000406ff70c954565dada7a4a8d997c2f8152aec8d32a1e719e3681",
+    "LLM_simulation_results/llm_simulations_all_specifications/Text Persona - GPT4.1-mini/csv_comparison/csv_formatted_label/responses_wave4_label_formatted.csv": "e725ed6c878d87acce2d3f5c795e065603575808c7beaa0fba8f7f4a2d89482e",
+    "LLM_simulation_results/llm_simulations_all_specifications/Text Persona - GPT4.1-mini/csv_comparison/csv_formatted_label/responses_llm_imputed_label_formatted.csv": "77a2aebddd26efb1b749f688faeafec4ecca0046ab12539ccd461fcb6f0cfe90",
+    "LLM_simulation_results/wave4_formatted_to_catalog_mapping.json": "345f7f6645f80dc23bcb423a9bb7c5ae77dbbd17fe572472fdfeb252bdcfc2c7",
+    "LLM_simulation_results/llm_simulations_all_specifications/Text Persona - GPT4.1-mini/csv_comparison/csv_formatted_label/responses_wave1_3_label_formatted.csv": "ca0f87657541328df644b127d5af3c01fed9ee2663e526cfc1b69315ff594c4c",
+    "LLM_simulation_results/llm_simulations_all_specifications/Text Persona - Gemini-Flash2.5/csv_comparison/csv_formatted_label/responses_llm_imputed_label_formatted.csv": "70701d7ffe21c8b615e4398223ba53d231ab9f05679dde9f8ff0279e9c827bdd",
+    "LLM_simulation_results/llm_simulations_all_specifications/Text Persona - Gemini-Flash2.5/csv_comparison/csv_formatted_label/responses_wave1_3_label_formatted.csv": "ca0f87657541328df644b127d5af3c01fed9ee2663e526cfc1b69315ff594c4c",
+    "LLM_simulation_results/llm_simulations_all_specifications/Text Persona - Gemini-Flash2.5/csv_comparison/csv_formatted_label/responses_wave4_label_formatted.csv": "e725ed6c878d87acce2d3f5c795e065603575808c7beaa0fba8f7f4a2d89482e"
+  },
+  "scorer_sha256": "575ab7cb685891dd46132cf2001ddedbc3197b1329405e9ffc5276f4f18a2b94",
+  "models": {
+    "GPT4.1-mini": {
+      "participants": 2058,
+      "paired_responses": 41160,
+      "catalog_reference_mismatches": 0,
+      "items_in_variance_band": 17,
+      "mean_agreement": 0.6747813411078717,
+      "mean_variance_ratio": 0.8885924717277603,
+      "mean_w1": 0.11613216715257532,
+      "items": [
+        {
+          "item": 1,
+          "agreement": 0.6967930029154519,
+          "variance_ratio": 0.8790684771639157,
+          "w1": 0.12536443148688048,
+          "in_band": true
+        },
+        {
+          "item": 2,
+          "agreement": 0.6666666666666666,
+          "variance_ratio": 0.9703134315931313,
+          "w1": 0.045675413022351785,
+          "in_band": true
+        },
+        {
+          "item": 3,
+          "agreement": 0.6637512147716229,
+          "variance_ratio": 0.9627297986526092,
+          "w1": 0.06219630709426627,
+          "in_band": true
+        },
+        {
+          "item": 4,
+          "agreement": 0.6647230320699709,
+          "variance_ratio": 0.9584571708458358,
+          "w1": 0.06802721088435382,
+          "in_band": true
+        },
+        {
+          "item": 5,
+          "agreement": 0.6705539358600583,
+          "variance_ratio": 0.8975120739826625,
+          "w1": 0.12050534499514098,
+          "in_band": true
+        },
+        {
+          "item": 6,
+          "agreement": 0.6778425655976676,
+          "variance_ratio": 0.8954290212542639,
+          "w1": 0.11807580174927113,
+          "in_band": true
+        },
+        {
+          "item": 7,
+          "agreement": 0.6827016520894071,
+          "variance_ratio": 0.9162070529581715,
+          "w1": 0.10447035957240036,
+          "in_band": true
+        },
+        {
+          "item": 8,
+          "agreement": 0.67444120505345,
+          "variance_ratio": 0.8630942264241893,
+          "w1": 0.13022351797861997,
+          "in_band": true
+        },
+        {
+          "item": 9,
+          "agreement": 0.6627793974732751,
+          "variance_ratio": 0.8563869992441422,
+          "w1": 0.12925170068027214,
+          "in_band": true
+        },
+        {
+          "item": 10,
+          "agreement": 0.6593780369290574,
+          "variance_ratio": 0.8797138937169696,
+          "w1": 0.13070942662779395,
+          "in_band": true
+        },
+        {
+          "item": 11,
+          "agreement": 0.685617103984451,
+          "variance_ratio": 0.8588630011103878,
+          "w1": 0.13751214771622944,
+          "in_band": true
+        },
+        {
+          "item": 12,
+          "agreement": 0.6690962099125365,
+          "variance_ratio": 0.8645267862367465,
+          "w1": 0.13070942662779395,
+          "in_band": true
+        },
+        {
+          "item": 13,
+          "agreement": 0.6895043731778425,
+          "variance_ratio": 0.9063804412641623,
+          "w1": 0.1005830903790087,
+          "in_band": true
+        },
+        {
+          "item": 14,
+          "agreement": 0.672983479105928,
+          "variance_ratio": 0.847846380419321,
+          "w1": 0.1316812439261419,
+          "in_band": false
+        },
+        {
+          "item": 15,
+          "agreement": 0.67444120505345,
+          "variance_ratio": 0.867376766296433,
+          "w1": 0.13605442176870752,
+          "in_band": true
+        },
+        {
+          "item": 16,
+          "agreement": 0.6861030126336248,
+          "variance_ratio": 0.8982416760194539,
+          "w1": 0.11564625850340138,
+          "in_band": true
+        },
+        {
+          "item": 17,
+          "agreement": 0.6861030126336248,
+          "variance_ratio": 0.9149274619720248,
+          "w1": 0.10009718172983484,
+          "in_band": true
+        },
+        {
+          "item": 18,
+          "agreement": 0.6603498542274052,
+          "variance_ratio": 0.8394031230737621,
+          "w1": 0.16180758017492713,
+          "in_band": false
+        },
+        {
+          "item": 19,
+          "agreement": 0.6763848396501457,
+          "variance_ratio": 0.9105923116256706,
+          "w1": 0.10689990281827011,
+          "in_band": true
+        },
+        {
+          "item": 20,
+          "agreement": 0.6754130223517979,
+          "variance_ratio": 0.7847793407013556,
+          "w1": 0.1671525753158406,
+          "in_band": false
+        }
+      ]
+    },
+    "Gemini-Flash2.5": {
+      "participants": 2058,
+      "paired_responses": 41160,
+      "catalog_reference_mismatches": 0,
+      "items_in_variance_band": 20,
+      "mean_agreement": 0.6799319727891157,
+      "mean_variance_ratio": 0.9819080658846591,
+      "mean_w1": 0.14164237123420798,
+      "items": [
+        {
+          "item": 1,
+          "agreement": 0.6836734693877551,
+          "variance_ratio": 0.9892929399216556,
+          "w1": 0.13265306122448983,
+          "in_band": true
+        },
+        {
+          "item": 2,
+          "agreement": 0.6861030126336248,
+          "variance_ratio": 0.9971519268994573,
+          "w1": 0.12050534499514098,
+          "in_band": true
+        },
+        {
+          "item": 3,
+          "agreement": 0.685617103984451,
+          "variance_ratio": 0.9843803524530889,
+          "w1": 0.11904761904761907,
+          "in_band": true
+        },
+        {
+          "item": 4,
+          "agreement": 0.6788143828960156,
+          "variance_ratio": 0.9744836867358729,
+          "w1": 0.13168124392614183,
+          "in_band": true
+        },
+        {
+          "item": 5,
+          "agreement": 0.6827016520894071,
+          "variance_ratio": 0.9819966253789786,
+          "w1": 0.1258503401360544,
+          "in_band": true
+        },
+        {
+          "item": 6,
+          "agreement": 0.6948493683187561,
+          "variance_ratio": 0.982744686434007,
+          "w1": 0.1331389698736638,
+          "in_band": true
+        },
+        {
+          "item": 7,
+          "agreement": 0.6724975704567542,
+          "variance_ratio": 0.9811021581198208,
+          "w1": 0.13022351797862003,
+          "in_band": true
+        },
+        {
+          "item": 8,
+          "agreement": 0.6603498542274052,
+          "variance_ratio": 0.9948368424944092,
+          "w1": 0.13751214771622938,
+          "in_band": true
+        },
+        {
+          "item": 9,
+          "agreement": 0.6924198250728864,
+          "variance_ratio": 1.0064836025112995,
+          "w1": 0.13070942662779395,
+          "in_band": true
+        },
+        {
+          "item": 10,
+          "agreement": 0.685617103984451,
+          "variance_ratio": 0.974019894340515,
+          "w1": 0.14237123420796888,
+          "in_band": true
+        },
+        {
+          "item": 11,
+          "agreement": 0.6793002915451894,
+          "variance_ratio": 0.9881226787150132,
+          "w1": 0.13702623906705536,
+          "in_band": true
+        },
+        {
+          "item": 12,
+          "agreement": 0.6831875607385811,
+          "variance_ratio": 0.9846362967489305,
+          "w1": 0.14965986394557823,
+          "in_band": true
+        },
+        {
+          "item": 13,
+          "agreement": 0.685131195335277,
+          "variance_ratio": 0.9876591221383941,
+          "w1": 0.1486880466472304,
+          "in_band": true
+        },
+        {
+          "item": 14,
+          "agreement": 0.6724975704567542,
+          "variance_ratio": 1.0040045766590389,
+          "w1": 0.14382896015549074,
+          "in_band": true
+        },
+        {
+          "item": 15,
+          "agreement": 0.6749271137026239,
+          "variance_ratio": 0.9710068116469326,
+          "w1": 0.15208940719144798,
+          "in_band": true
+        },
+        {
+          "item": 16,
+          "agreement": 0.6836734693877551,
+          "variance_ratio": 0.9789094650205763,
+          "w1": 0.1394557823129251,
+          "in_band": true
+        },
+        {
+          "item": 17,
+          "agreement": 0.6642371234207969,
+          "variance_ratio": 0.9633801497411265,
+          "w1": 0.1647230320699708,
+          "in_band": true
+        },
+        {
+          "item": 18,
+          "agreement": 0.6899902818270165,
+          "variance_ratio": 0.9482227244709266,
+          "w1": 0.16326530612244894,
+          "in_band": true
+        },
+        {
+          "item": 19,
+          "agreement": 0.6671525753158406,
+          "variance_ratio": 0.9680500118294423,
+          "w1": 0.15208940719144803,
+          "in_band": true
+        },
+        {
+          "item": 20,
+          "agreement": 0.6758989310009719,
+          "variance_ratio": 0.977676765433696,
+          "w1": 0.17832847424684162,
+          "in_band": true
+        }
+      ]
+    }
+  },
+  "Gemini_minus_GPT": {
+    "agreement_difference": 0.005150631681243926,
+    "approx_person_ci95": [
+      -0.0020524917804119244,
+      0.012353755142899776
+    ]
+  }
+}
