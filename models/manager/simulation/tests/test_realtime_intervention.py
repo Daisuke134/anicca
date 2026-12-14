@@ -73,3 +73,27 @@ def test_no_external_audio_if_stopped_malformed_or_no_video_consent():
         assert relay.feed(stop)["event_type"] == "conversation.interrupt"
         assert not relay.feed(chunk())
         assert not relay.feed(chunk())
+
+
+@pytest.mark.parametrize("ms", [True, False, None, "10", 10**500])
+def test_bad_clock_is_not_permission(ms):
+    assert simulate(TwinEntity("p"), make(ms=ms)).action == "none"
+
+
+def test_timeout_cannot_be_promoted_to_a_voice_plan():
+    from dataclasses import replace
+    result = simulate(TwinEntity("p"), make(ms=2200))
+    assert not result.branches[1].latency_ok
+    assert not speech_request(replace(result, action="reflection"), "ignored")
+
+
+def test_cancel_both_paths_once():
+    relay = stream()
+    assert relay.interrupt()["event_type"] == "conversation.interrupt"
+    assert relay.take_cancel() == {"type": "response.cancel", "response_id": "resp"}
+    assert relay.take_cancel() is None
+    relay = stream()
+    relay.feed(chunk())
+    relay.feed(dict(type="response.done", response=dict(id="resp", status="completed")))
+    assert relay.interrupt()["event_type"] == "conversation.interrupt"
+    assert relay.take_cancel() is None
