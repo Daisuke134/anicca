@@ -58,14 +58,25 @@ for (const locale of ["en", "ja"]) {
     // D4: Zero internal jargon, zero Unmeasured placeholders, zero broken glyphs
     assert.doesNotMatch(
       html,
-      /served as native MP4|ネイティブMP4|Ontology|オントロジー|One flesh|ワンフレッシュ|ManagerBench rank|Unmeasured|未計測|\uFFFD/i
+      /served as native MP4|ネイティブMP4|Ontology|オントロジー|ManagerBench rank|Unmeasured|未計測|\uFFFD/i
     );
 
-    // D5: BehaviorBench same-arena leaderboard + ClingingBench v1
+    // values.test.mjs requires verbatim company principles. Keep them only
+    // inside their closed disclosure and out of all ordinary marketing copy.
+    const values = /<details><summary>[^<]+<\/summary><section class="values-body wrap" id="values"[^>]*>[\s\S]*?<\/section><\/details>/;
+    assert.match(html, values);
+    assert.doesNotMatch(html.replace(values, ""), /One flesh|ワンフレッシュ/i);
+    // D5: historical evaluation, distinct from outside studies and ClingingBench v1
     assert.match(html, /BehaviorBench/);
     assert.match(html, /Anicca Halo-Gemma-2B/);
     assert.match(html, /OSim-8B/);
     assert.match(html, /ClingingBench v1/);
+    const bench = html.split('id="benchmarks">')[1].split('</section>')[0];
+    const [internal, external] = bench.split('</table>');
+    assert.doesNotMatch(internal, /Ampersand|Persimmon|exact same|完全に同じ/);
+    assert.match(external, /https:\/\/ampersand\.humansand\.ai\/blog\//);
+    assert.match(external, /https:\/\/persimmon\.humansand\.ai\/blog\/persimmon\.html/);
+    assert.match(bench, locale === "en" ? /settings vary/ : /設定はモデルごとに異なります/);
 
     // D7: Backed by J-StarX typo fix + trust section
     assert.match(html, /Backed by J-StarX/);
