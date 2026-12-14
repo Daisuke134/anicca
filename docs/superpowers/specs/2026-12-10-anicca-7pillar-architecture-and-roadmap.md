@@ -1,6 +1,7 @@
-# Anicca Master Architecture Spec v2.7: Unified Manager, Universal Simulation, RL/RSI & All-Platform Roadmap
+# Anicca Master Architecture Spec v2.8: Unified Manager, Universal Simulation, RL/RSI & All-Platform Roadmap
 
-- **Date:** 2026-12-11 (Updated from v2.3 → v2.5: Global Indirect Intervention Precedents (HAILEY, Friendship Bench, Paluck Social Referents, BIT/BEST) + Unified Bit-World Engine (`AniccaWorld`) Wired to `humor_eval` & `multimodal_stimulus_arena`: Universal Simulate-Before-Reality Across All Business/Creative Surfaces + Virtual-Env RL, Continual Learning & Regularized RSI Architecture)
+- **Revision:** 2026-12-14 · [§15 — Outcome measurement, Tinker/Inkling RL, loop engineering and four markets](2026-12-14-manager-intervention-learning.md)
+- **Previous date:** 2026-12-11 (Updated from v2.3 → v2.5: Global Indirect Intervention Precedents (HAILEY, Friendship Bench, Paluck Social Referents, BIT/BEST) + Unified Bit-World Engine (`AniccaWorld`) Wired to `humor_eval` & `multimodal_stimulus_arena`: Universal Simulate-Before-Reality Across All Business/Creative Surfaces + Virtual-Env RL, Continual Learning & Regularized RSI Architecture)
 - **Owner:** All Anicca Agents (Interchangeable Default — `@gemini`, `@codex`, `@claude`/`Duet`, `@opencode`, `@command-code`, `@cursor`, `@muse`)
 - **Methodology:** `obra/superpowers` × **P-Stack (`@poteto` / Lauren Tan)** × **SDD / TDD / EDD / VDD** (Spec-First → TDD Red → Root-Cause Fix → Verify Green → Eval Hillclimb → Verification Receipt → PR)
 - **Evidence Standard:** `RULE REAL-E2E-EVIDENCE` (strict real vs. synthetic separation; zero fabricated metrics; Ampersand API observations strictly separated from open-weight competitive benchmarks; `min_real_cases >= 100` before any policy promotion)
@@ -310,3 +311,12 @@ Anicca's core engine (`AniccaWorld` + `SocialInfluenceGraph` + `OASIS`-style fee
    - **Public Proof of Calibration:** Prediction markets (Polymarket), election dynamics, and macro/equity event reactions provide **objective, tamper-proof public ground truth** (strict temporal cutoff backtests and live Brier scores).
    - **Distribution Pull:** Combining (a) visible viral hit rate on SNS/Comedy/Live with (b) top-tier calibrated forecasting on public markets creates inbound credibility for **Enterprise** (product launch, pricing, crisis comms, market expansion) and **US / Japan Government** contracts (public-policy impact simulation, economic/behavioral response modeling, disaster/crisis communication stress-testing).
    - **Strict Discipline:** Do not deploy real capital or pitch government contracts ahead of calibration receipts. First complete **Off-Policy RL (`R-12`) + Real Telemetry (`R-10`/`R-11`) + Distribution Proof (`R-02`..`R-05`)**, then unlock **Public Forecasting Calibration (Polymarket / Macro)**, and convert those audited receipts into **Enterprise & Government (US / Japan)** deals.
+
+## 15. Measuring relief, learning interventions and testing four markets
+
+The [v2.8 implementation contract](2026-12-14-manager-intervention-learning.md) governs measurement and promotion wherever earlier examples in §§8–14 differ. This revision specifies requirements only. Existing status and evidence gates remain in force.
+
+- Measure remaining self-reported suffering and incremental relief separately. Track clinging, agency, burden and persistence. Engagement, humor ratings and simulated rewards cannot establish relief.
+- Use the ontology to join consent, opportunity, preregistered alternatives, randomized assignment including pass, mature outcomes and independent evaluation. Preserve missingness and keep synthetic branches separate.
+- Compare Tinker/Inkling against existing baselines. Separate simulator, policy and evaluator. Accelerate observation and replay while respecting outcome windows. Internal 30/50-case checks never waive the 100-real-case floor or the sealed R-19 requirements.
+- Start demo preparation and discovery in parallel for Enterprise, Government, Agents and Consumers. Retain §14 calibration and procurement requirements for government contract pitches. External claims require verified evidence.
