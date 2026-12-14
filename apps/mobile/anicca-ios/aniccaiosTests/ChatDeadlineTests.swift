@@ -4,7 +4,7 @@ import Foundation
 
 /// 「Anicca is thinking ...」が出たまま返答が来ない不具合の再発防止:
 /// 返答待ちには必ず総時間の上限(20秒)があり、超えたら失敗(timeout)になって画面は即「もう一度送る」を出す。
-/// 503 は一度だけ再試行し、クイック返信チップの連打は1リクエストに抑える。
+/// 再送可能な503だけ一度再試行し、クイック返信チップの連打は1リクエストに抑える。
 @MainActor
 @Suite(.serialized)
 struct ChatDeadlineTests {
@@ -172,7 +172,55 @@ struct ChatDeadlineTests {
         #expect(StubChatURLProtocol.requestCount(suffix: "/manager/chat") >= 1)     // 実際に叩いている
     }
 
-    // MARK: - 503 retried exactly once, then nil
+    @Test func ambiguousServerFailureNeedsManualRetry() async {
+        StubChatURLProtocol.reset()
+        StubChatURLProtocol.handler = { req in
+            if req.url?.path.hasSuffix("/auth/guest") == true { return (200, Data(#"{"token":"t"}"#.utf8)) }
+            return (503, Data(#"{"error":"Manager unavailable","retryable":false}"#.utf8))
+        }
+        let client = ChatClient(baseURL: URL(string: "https://test.local/api")!,
+                                chatSession: StubChatURLProtocol.session())
+        var box = ChatOutbox()
+        let turn = ChatTurn(text: "おはよう", context: ["intervention_channel":"chat"], replyTo: nil)
+        #expect(box.begin(turn) == true)
+        let first = await client.reply(to: turn.text, context: turn.context)
+        guard case .failure("http_503", _) = first else { Issue.record("Expected 503"); return }
+        #expect(StubChatURLProtocol.requestCount(suffix: "/manager/chat") == 1)
+        box.finish(turn, failed: true)
+        #expect(box.pending == 0)
+        #expect(box.failed[turn.id] == turn)
+        StubChatURLProtocol.handler = { _ in
+            (200, Data(#"{"simulated":true,"choice":"listen","reply":"おはよう！"}"#.utf8))
+        }
+        #expect(box.begin(turn) == true)
+        let second = await client.reply(to: turn.text, context: turn.context)
+        guard case .success("おはよう！", _) = second else { Issue.record("Expected recovery"); return }
+        box.finish(turn, failed: false)
+        #expect(box.pending == 0)
+        #expect(box.failed.isEmpty)
+        #expect(StubChatURLProtocol.requestCount(suffix: "/manager/chat") == 2)
+    }
+
+    @Test func lostResponseIsNotReposted() async {
+        StubChatURLProtocol.reset()
+        UserDefaults.standard.set("t", forKey: "anicca.guest.token.v1")
+        defer { UserDefaults.standard.removeObject(forKey: "anicca.guest.token.v1") }
+        let client = ChatClient(baseURL: URL(string: "https://test.local/api")!,
+                                session: StubChatURLProtocol.session(), chatSession: StubChatURLProtocol.session())
+        let result = await client.reply(to: "hi", context: [:])
+        guard case .failure = result else { Issue.record("Expected a transport failure"); return }
+        #expect(StubChatURLProtocol.requestCount(suffix: "/manager/chat") == 1)
+    }
+
+    @Test func shortPreSendFailureCanRetryButSlowOrAmbiguousFailureCannot() {
+        #expect(ChatClient.canRetryChat(status: 503, retryable: true, elapsed: .milliseconds(800)))
+        #expect(!ChatClient.canRetryChat(status: 503, retryable: true, elapsed: .seconds(5)))
+        #expect(!ChatClient.canRetryChat(status: 503, retryable: false, elapsed: .seconds(1)))
+        #expect(!ChatClient.canRetryChat(status: 504, retryable: nil, elapsed: .seconds(1)))
+        #expect(!ChatClient.canRetryChat(status: 429, retryable: true, elapsed: .seconds(1)))
+    }
+
+    // MARK: - Fast legacy 503 retried exactly once
 
     @Test func serverErrorRetriesOnceThenFails() async {
         StubChatURLProtocol.reset()
