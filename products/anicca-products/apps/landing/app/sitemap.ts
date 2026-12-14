@@ -20,7 +20,6 @@ const STATIC_PATHS = [
   "/blog",
   "/affirmation-app",
   "/best-affirmation-apps",
-  "/best-affirmation-apps-for-morning-anxiety",
   "/ja/best-affirmation-apps-for-morning-anxiety",
   "/ja/best-affirmation-apps",
   "/affirmation-app/ja",
