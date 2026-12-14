@@ -23,6 +23,25 @@ LOCALES = {
 
 
 class ConsentLocaleTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("swift"), "Swift runtime is unavailable")
+    def test_listen_and_speak_use_the_same_six_locales(self):
+        audio = (V13 / "DuetAudio.swift").read_text()
+        self.assertIn("Locale(identifier: DuetLocale.identifier(lang))", audio)
+        self.assertIn("guard let voice = AVSpeechSynthesisVoice(language: DuetLocale.identifier(lang))", audio)
+        self.assertIn("line.voice = voice", audio)
+        self.assertIn("request.requiresOnDeviceRecognition = true", audio)
+        definitions = (V13 / "OnboardingConfig.swift").read_text().split("enum StepKind")[0]
+        locale = audio[audio.index("enum DuetLocale {"):].split("\n}", 1)[0] + "\n}"
+        fixture = definitions + "\n" + locale + """
+for name in CommandLine.arguments.dropFirst() { print(DuetLocale.identifier(name)) }
+"""
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "main.swift"
+            path.write_text(fixture)
+            out = subprocess.check_output(["swift", str(path), *LOCALES, "es-MX", "pt-BR", "xx"], text=True)
+        expected = [key.replace("_", "-") for key in LOCALES]
+        self.assertEqual(out.splitlines(), expected + ["es-ES", "pt-BR", "en-US"])
+
     def test_visible_consent_and_audio_errors_are_localized(self):
         consent = (V13 / "ConsentView.swift").read_text()
         audio = (V13 / "DuetAudio.swift").read_text()
