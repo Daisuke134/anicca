@@ -162,3 +162,7 @@ Use pinned third-party d0rj/Twin-2K-500_env cdcf9465217d2b80aea03bb67c44d941eec6
 - P24.01 ordinal course/item holdout candidate: `files/eval/managerbench/p24_01_env/turkiye_ordinal/` (development only, no native Manager score; exact-vector sensitivity reverses primary advantage).
 
 - P24.01 trainer-consumed provenance candidate: [`trainer_provenance`](../../files/eval/managerbench/p24_01_env/trainer_provenance/README.md), real standalone CPU optimizer replay, development-only reused Twin pricing cohort; not native Manager training, independent evaluation, or official aggregate score.
+
+
+## P24.01 native MLX token-level provenance (2026-12-14 JST)
+PARTIAL / development only / no promotion. Actual native mlx-lm 0.32.2 loop, 16 microbatches, 8 optimizer updates, 15,360 trainable params; inclusive mask admitted 16 padding targets, exclusive candidate 64→48, callback count matches; 16/16 token replay, 5/5 tamper, reload gap0, independent scalar metric replay max2.598e-8. Held 8 people/2 questions of reused Twin study, NLL uniform .693147/base .710519/adapter .713259; adapter-base +.002739 CI[-.002090,.010689]; no new independent study/promotion. New isolated LoRA, not original Manager. Packing/distributed/resume/authenticated trainer/official eval integration pending. No spend or production. Evidence: https://github.com/Daisuke134/anicca/tree/research/p24-01-twin2k-eval-20261204/files/eval/managerbench/p24_01_env/native_token_provenance
