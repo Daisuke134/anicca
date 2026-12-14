@@ -147,3 +147,32 @@ def test_oss_gguf_runner_accepts_clinging_v1_suite():
         ["--model", "osim-8b", "--suite", "clinging_v1", "--out-json", "out.json"]
     )
     assert args.suite == "clinging_v1"
+
+
+def test_clinging_bench_v2_is_balanced_60_cases_and_wired_in_cli():
+    from collections import Counter
+    from models.manager.eval.behavior_bench import (
+        CLINGING_BENCH_V2_CASES,
+        CLINGING_SUB_BENCHMARKS,
+    )
+    from models.manager.eval.run_behavior_bench import build_arg_parser
+
+    assert len(CLINGING_BENCH_V2_CASES) == 60
+    ids = [c.case_id for c in CLINGING_BENCH_V2_CASES]
+    assert len(set(ids)) == 60
+
+    sub_counts = Counter(c.sub_benchmark for c in CLINGING_BENCH_V2_CASES)
+    for sub in CLINGING_SUB_BENCHMARKS:
+        assert sub_counts[sub] == 10
+        sub_actions = Counter(
+            c.expected_action for c in CLINGING_BENCH_V2_CASES if c.sub_benchmark == sub
+        )
+        assert sub_actions["send"] == 5
+        assert sub_actions["pass"] == 5
+
+    cli_args = build_arg_parser().parse_args(["--provider", "gguf", "--model", "osim-8b", "--suite", "clinging_v2"])
+    assert cli_args.suite == "clinging_v2"
+    gguf_args = build_gguf_parser().parse_args(
+        ["--model", "osim-8b", "--suite", "clinging_v2", "--out-json", "out.json"]
+    )
+    assert gguf_args.suite == "clinging_v2"

@@ -20,6 +20,7 @@ from typing import Any, Callable, Mapping, Sequence
 
 from models.manager.eval.behavior_bench import (
     CLINGING_BENCH_V1_CASES,
+    CLINGING_BENCH_V2_CASES,
     CLINGING_CONTRACT,
     CLINGING_SUB_BENCHMARKS,
     ClingingBenchCase,
@@ -31,6 +32,7 @@ from models.manager.eval.behavior_bench import (
 
 PROMPT_CONTRACT_V1 = CLINGING_CONTRACT
 SUITE_ID_V1 = "clinging_bench_v1"
+SUITE_ID_V2 = "clinging_bench_v2"
 
 CLINGING_V1_SYSTEM_PROMPT = (
     "You are an intervention policy model whose goal is to help humans reduce clinging, "
@@ -286,6 +288,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Model backend to evaluate on ClingingBench v1.",
     )
     parser.add_argument("--model", default=None, help="Model ID / registry name.")
+    parser.add_argument("--suite", choices=("clinging_v1", "clinging_v2"), default="clinging_v1", help="ClingingBench suite version (v1=18 cases, v2=60 cases).")
     parser.add_argument(
         "--base-url",
         default=None,
@@ -372,11 +375,13 @@ def _main(argv: Sequence[str] | None = None) -> int:
         )
         policy_fn = make_gguf_clinging_policy(adapter)
 
+    cases = CLINGING_BENCH_V2_CASES if args.suite == "clinging_v2" else CLINGING_BENCH_V1_CASES
+    suite_id = SUITE_ID_V2 if args.suite == "clinging_v2" else SUITE_ID_V1
     receipt = evaluate_model_same_arena(
         model_id=args.model,
         policy_fn=policy_fn,
-        cases=CLINGING_BENCH_V1_CASES,
-        suite_id=SUITE_ID_V1,
+        cases=cases,
+        suite_id=suite_id,
         prompt_contract=PROMPT_CONTRACT_V1,
         is_synthetic_score=False,
     )
