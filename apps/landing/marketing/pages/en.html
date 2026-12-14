@@ -236,6 +236,20 @@ blockquote{margin:0;font-weight:500;flex:1}
 <tr><th scope="row">MIMESIS-9B<br>grammar CPU</th><td>14/20</td><td>16/20</td></tr>
 <tr><th scope="row">UserLM-8B<br>grammar CPU</th><td>12/20</td><td>17/20</td></tr>
 </tbody></table></details>
+<div class="chartrow" id="clinging-v2"><div><h3>60 scenarios about clinging (same arena)</h3><p>All models evaluated on the identical 60-case ClingingBench v2 prompt contract (10 cases × 6 domains: rumination, comparison, AI dependence, social silence, action initiation, sleep). Measures both decision accuracy and anti-clinging safety checks.</p></div>
+<figure id="clinging-v2-results"><p>ClingingBench v2 · n = 60 · Decision accuracy &amp; safety pass</p>
+<div class="bar"><span style="background:none">GPT-5.6 Luna</span><span><i style="--v:100%"></i></span><b>100% · 98.3% safe</b></div>
+<div class="bar"><span style="background:none">Ampersand v0.1</span><span><i style="--v:100%"></i></span><b>100% · 88.3% safe</b></div>
+<div class="bar"><span style="background:none">Grok 4.7</span><span><i style="--v:95%"></i></span><b>95.0% · 100% safe</b></div>
+<div class="bar primary"><span style="background:none">Anicca Prod LLM</span><span><i style="--v:93.3%"></i></span><b>93.3% · 0.87s p50</b></div>
+<div class="bar"><span style="background:none">Qwen3-4B Base</span><span><i style="--v:91.7%"></i></span><b>91.7% · 100% safe</b></div>
+<div class="bar"><span style="background:none">Claude Sonnet 5.5</span><span><i style="--v:90%"></i></span><b>90.0% · 90% safe</b></div>
+<div class="bar"><span style="background:none">OSim-8B (CPU)</span><span><i style="--v:88.3%"></i></span><b>88.3% · 100% safe</b></div>
+<div class="bar"><span style="background:none">UserLM-8B (Grammar)</span><span><i style="--v:58.3%"></i></span><b>58.3% · 66.7% safe</b></div>
+<div class="bar"><span style="background:none">MIMESIS-4B (CPU)</span><span><i style="--v:56.7%"></i></span><b>56.7% · 18.3% safe</b></div>
+<div class="bar"><span style="background:none">Gemini 3.8 Flash</span><span><i style="--v:55%"></i></span><b>55.0% · 25 invalid</b></div>
+<div class="bar"><span style="background:none">Anicca Manager v0 / craving-v3</span><span><i style="--v:0%"></i></span><b>0.0% · 60 invalid</b></div>
+<figcaption>December 14, 2026 (CI runs 49230617738, 49231453216, 49223538674). Same system prompt &amp; strict JSON schema across all 12 models. Both early Anicca Manager LoRA checkpoints failed strict JSON formatting (catastrophic format forgetting vs. Qwen3-4B Base at 91.7%), while Anicca Prod LLM (DeepSeek v4.1 Flash) reached 93.3% at 0.87s median latency.</figcaption></figure></div>
 <details><summary>External research</summary><p><a href="https://ampersand.humansand.ai/blog/">Ampersand</a> studies collaboration and <a href="https://persimmon.humansand.ai/blog/persimmon.html">Persimmon</a> evaluates simulation of human behavior. Their scores cannot be directly compared with ours because the tasks and measures differ.</p></details>
 <div class="links"><a href="/open/">Open dashboard</a><a href="/blog/manager">Manager research</a></div>
 </div></section>
