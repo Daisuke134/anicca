@@ -292,6 +292,7 @@ struct VoiceDuet: View {
                             privateCall = false
                             audio.stopAll()
                         } else if gate.reply == reply, scenePhase == .active, ConsentStore.agreed {
+                            notice = nil
                             audio.speak(line, lang: L10n.lang)
                         }
                     } label: {
@@ -377,7 +378,22 @@ struct VoiceDuet: View {
         draft = ""
         audio.listen(lang: L10n.lang, onEnd: { line in
             guard gate.live == .listening else { return }
-            guard canContinue, let line, !line.isEmpty else {
+            guard canContinue else { reset(); return }
+            guard let line, !line.isEmpty else {
+                // A partial transcript is never a final live turn. Let its
+                // owner edit it locally, without a second recording or send.
+                if !text.isEmpty {
+                    reset(keepDraft: true)
+                    manual = true
+                    notice = L10n.t6(
+                        ja: "途中まで聞き取りました。下書きはまだ送信していません。",
+                        en: "I caught part of that. Your draft hasn't been sent.",
+                        es: "Oí una parte. El borrador no se ha enviado.",
+                        fr: "Je n’ai entendu qu’une partie. Le brouillon n’a pas été envoyé.",
+                        de: "Ich habe nur einen Teil gehört. Dein Entwurf wurde nicht gesendet.",
+                        ptBR: "Ouvi só uma parte. Seu rascunho não foi enviado.")
+                    return
+                }
                 halt(audio.errorMessage ?? L10n.t6(
                     ja: "声を認識できず、ライブ会話を止めました。",
                     en: "No clear speech detected. Live conversation stopped.",
@@ -447,10 +463,17 @@ struct VoiceDuet: View {
                 guard let autoplay else { reset(); return }
                 audio.speak(autoplay, lang: input.lang) { played in
                     guard gate.live == .speaking else { return }
-                    guard played, canContinue else {
-                        halt(L10n.t6(ja: "読み上げが中断されました。", en: "Playback interrupted.",
-                            es: "Se interrumpió la reproducción.", fr: "Lecture interrompue.",
-                            de: "Wiedergabe unterbrochen.", ptBR: "Reprodução interrompida."))
+                    guard canContinue, interruption == audio.interruption else { reset(); return }
+                    guard played else {
+                        gate.keepReplyForReplay()
+                        privateCall = false
+                        notice = L10n.t6(
+                            ja: "読み上げが止まりました。もう一度再生できます。",
+                            en: "Playback stopped. You can play this reply again.",
+                            es: "La reproducción se detuvo. Puedes volver a escuchar la respuesta.",
+                            fr: "La lecture s’est arrêtée. Tu peux réécouter cette réponse.",
+                            de: "Die Wiedergabe wurde angehalten. Du kannst die Antwort erneut abspielen.",
+                            ptBR: "A reprodução parou. Você pode ouvir a resposta de novo.")
                         return
                     }
                     // Leave a short gap for the speaker's acoustic tail before opening the mic.
