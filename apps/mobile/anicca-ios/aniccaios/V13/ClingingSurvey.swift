@@ -30,9 +30,9 @@ enum ClingingSurvey {
     /// Ask opted-in users after 7 distinct active days (matches public disclosure on aniccaai.com).
     static let activeDaysBeforeAsking = 7
 
-    private static let daysKey = "v13.clingingSurvey.activeDays"
-    private static let closedKey = "v13.clingingSurvey.closed"
-    private static let responseKey = "v13.clingingSurvey.response"
+    private static let daysStorage = "v13.clingingSurvey.activeDays"
+    private static let closedStorage = "v13.clingingSurvey.closed"
+    private static let responseStorage = "v13.clingingSurvey.response"
 
     enum OverallRating: String, CaseIterable, Identifiable, Sendable {
         case love
@@ -91,16 +91,16 @@ enum ClingingSurvey {
     /// Record one distinct active calendar day (idempotent per day, keeps last 30 days).
     static func recordActiveDay(_ date: Date = Date(), defaults: UserDefaults = .standard) {
         let day = dayString(date)
-        var days = defaults.stringArray(forKey: daysKey) ?? []
+        var days = defaults.stringArray(forKey: daysStorage) ?? []
         guard !days.contains(day) else { return }
         days.append(day)
-        defaults.set(Array(days.suffix(30)), forKey: daysKey)
+        defaults.set(Array(days.suffix(30)), forKey: daysStorage)
     }
 
     static func shouldShowCard(defaults: UserDefaults = .standard) -> Bool {
         shouldShow(
-            activeDays: (defaults.stringArray(forKey: daysKey) ?? []).count,
-            closed: defaults.bool(forKey: closedKey)
+            activeDays: (defaults.stringArray(forKey: daysStorage) ?? []).count,
+            closed: defaults.bool(forKey: closedStorage)
         )
     }
 
@@ -110,18 +110,18 @@ enum ClingingSurvey {
     }
 
     static func close(defaults: UserDefaults = .standard) {
-        defaults.set(true, forKey: closedKey)
+        defaults.set(true, forKey: closedStorage)
     }
 
     static func saveResponse(_ response: ClingingSurveyResponse, defaults: UserDefaults = .standard) {
         if let data = try? JSONEncoder().encode(response) {
-            defaults.set(data, forKey: responseKey)
+            defaults.set(data, forKey: responseStorage)
         }
         close(defaults: defaults)
     }
 
     static func loadSavedResponse(defaults: UserDefaults = .standard) -> ClingingSurveyResponse? {
-        guard let data = defaults.data(forKey: responseKey) else { return nil }
+        guard let data = defaults.data(forKey: responseStorage) else { return nil }
         return try? JSONDecoder().decode(ClingingSurveyResponse.self, from: data)
     }
 
