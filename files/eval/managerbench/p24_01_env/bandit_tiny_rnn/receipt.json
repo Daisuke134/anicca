@@ -1,0 +1,118 @@
+{
+  "checkpoint_hashes": {
+    "constant_direct.safetensors": "1651a626e5fccdc74167efb6d84440f5f3fd7dc871e5d48424914225511b04dc",
+    "constant_residual.safetensors": "a81b1459ae83d92adca58ebd8e54b0498275b134a748c9f478a9b927ca4ed7aa",
+    "heads.json": "0b4a3e6cc3f1486b23dfd6e61611962435017707c80682c297b806377d6f9ec3",
+    "reward_direct.safetensors": "8b57c84986f461aa5dd89e03832b6d78c55daa649ff1b421a5462a1baaa3abb2",
+    "reward_residual.safetensors": "363112a174fdfb67a0d3a6a139b22627f3892e54b2c2abe092cf9023de1ec34e"
+  },
+  "chosen_reward_mismatch": 0,
+  "constant_error": 0.0,
+  "contrasts": {
+    "reward_direct minus constant_direct": [
+      -0.00823187674327414,
+      -0.01612067408206973,
+      -0.00019169638048187026
+    ],
+    "reward_residual minus constant_residual": [
+      -0.02686113545752798,
+      -0.02990672135656877,
+      -0.02392747806257132
+    ],
+    "reward_residual minus frozen_reward_linear": [
+      -0.005123519057092407,
+      -0.00848337674538247,
+      -0.002062143820262347
+    ],
+    "reward_residual minus markov": [
+      -0.0420828131805943,
+      -0.047587013542142426,
+      -0.036720647373893495
+    ],
+    "reward_residual minus refit_reward": [
+      -0.0033911704698215087,
+      -0.00604450403307889,
+      -0.000932829015690981
+    ]
+  },
+  "eval_sha": "1ac750a9361ce019e64566b837bf263ab21cf8b4c26d9ac0d7594b1791fdfbdb",
+  "external_sha": "ad5acb1d3206d5302e2233f9d7aa3cb2eb1d7eb59fdc2c9090710944daec1f0d",
+  "future_error": 0.0,
+  "layer_permutation_error": 1.9630167324979908e-08,
+  "n": 172,
+  "peak_gb": 0.011831656,
+  "reload_error": 0.0,
+  "rows": 144750,
+  "scalar_count": 40,
+  "scalar_max_error": 2.4003021792395884e-13,
+  "schedule_alignment": "pass",
+  "schedule_groups": 3,
+  "scores": {
+    "constant_direct": {
+      "accuracy": 0.6519933554817275,
+      "brier": 0.4793604652240667,
+      "ece": 0.05343366139119991,
+      "nll": 0.936878877398657
+    },
+    "constant_residual": {
+      "accuracy": 0.6582225913621262,
+      "brier": 0.47840630385619987,
+      "ece": 0.04930788477715657,
+      "nll": 0.9348259838552171
+    },
+    "frozen_constant_linear": {
+      "accuracy": 0.6462624584717608,
+      "brier": 0.48628206553716513,
+      "ece": 0.023171805138570752,
+      "nll": 0.9371950750900855
+    },
+    "frozen_reward_linear": {
+      "accuracy": 0.656063122923588,
+      "brier": 0.47515559397050466,
+      "ece": 0.020777027949815195,
+      "nll": 0.9130883674547818
+    },
+    "markov": {
+      "accuracy": 0.6381229235880399,
+      "brier": 0.49179595626845435,
+      "ece": 0.013261328519160459,
+      "nll": 0.9500476615782836
+    },
+    "refit_constant": {
+      "accuracy": 0.6479235880398672,
+      "brier": 0.4849519350254622,
+      "ece": 0.030323731113728238,
+      "nll": 0.9365895872356329
+    },
+    "refit_reward": {
+      "accuracy": 0.6597176079734219,
+      "brier": 0.4728819142580244,
+      "ece": 0.027970031327381753,
+      "nll": 0.9113560188675108
+    },
+    "reward_direct": {
+      "accuracy": 0.6557308970099668,
+      "brier": 0.4750415562715198,
+      "ece": 0.055305638613412214,
+      "nll": 0.9286470006553829
+    },
+    "reward_residual": {
+      "accuracy": 0.667109634551495,
+      "brier": 0.467324412499247,
+      "ece": 0.041543829026949704,
+      "nll": 0.9079648483976893
+    },
+    "uniform": {
+      "accuracy": 0.1733388704318937,
+      "brier": 0.75,
+      "ece": 0.0766611295681063,
+      "nll": 1.3862943611198906
+    }
+  },
+  "seconds": 1.2959128329530358,
+  "selected": "reward_residual",
+  "status": "PARTIAL_NO_PROMOTION",
+  "total_people": 965,
+  "training_sha": "dae59bb7395cc236bd7ba996b31f3f53856a322080767555d09ceea9d618d93d",
+  "trials": 12040
+}

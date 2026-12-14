@@ -1,0 +1,75 @@
+{
+  "device": "Device(gpu, 0)",
+  "hashes": {
+    "constant_direct.safetensors": "1651a626e5fccdc74167efb6d84440f5f3fd7dc871e5d48424914225511b04dc",
+    "constant_residual.safetensors": "a81b1459ae83d92adca58ebd8e54b0498275b134a748c9f478a9b927ca4ed7aa",
+    "heads.json": "0b4a3e6cc3f1486b23dfd6e61611962435017707c80682c297b806377d6f9ec3",
+    "reward_direct.safetensors": "8b57c84986f461aa5dd89e03832b6d78c55daa649ff1b421a5462a1baaa3abb2",
+    "reward_residual.safetensors": "363112a174fdfb67a0d3a6a139b22627f3892e54b2c2abe092cf9023de1ec34e"
+  },
+  "linear_updates": 300,
+  "protocol_sha": "b9d2a56bd1f675d34868ba0327797380bd5060f5c397c7238559873c7dc15833",
+  "scores": {
+    "constant_direct": {
+      "accuracy": 0.7581632653061224,
+      "brier": 0.3481596198790312,
+      "ece": 0.06562778653005238,
+      "nll": 0.7030873626680404
+    },
+    "constant_residual": {
+      "accuracy": 0.7690816326530612,
+      "brier": 0.3343580239556917,
+      "ece": 0.02139191715743793,
+      "nll": 0.6584850121827648
+    },
+    "frozen_constant_linear": {
+      "accuracy": 0.768265306122449,
+      "brier": 0.34287685764210657,
+      "ece": 0.026405008515519614,
+      "nll": 0.6705383040323454
+    },
+    "frozen_reward_linear": {
+      "accuracy": 0.7719387755102041,
+      "brier": 0.33273542817265833,
+      "ece": 0.022332834735264526,
+      "nll": 0.6490852739178777
+    },
+    "markov": {
+      "accuracy": 0.7665306122448979,
+      "brier": 0.34789508865681623,
+      "ece": 0.03856854168732409,
+      "nll": 0.6897208851861208
+    },
+    "refit_constant": {
+      "accuracy": 0.7684693877551021,
+      "brier": 0.34155066076558055,
+      "ece": 0.02194493980311658,
+      "nll": 0.6681301902111568
+    },
+    "refit_reward": {
+      "accuracy": 0.773673469387755,
+      "brier": 0.33006041109147566,
+      "ece": 0.01390804364963906,
+      "nll": 0.6440931383543365
+    },
+    "reward_direct": {
+      "accuracy": 0.7625510204081632,
+      "brier": 0.35507479470148606,
+      "ece": 0.09519299134579616,
+      "nll": 0.7233101877310689
+    },
+    "reward_residual": {
+      "accuracy": 0.7746938775510204,
+      "brier": 0.3250827708797183,
+      "ece": 0.02001059245216897,
+      "nll": 0.6368793525856392
+    }
+  },
+  "seconds": 4.795065333833918,
+  "selected": "reward_residual",
+  "source_sha": "996f06f3275dcab2973d01f9d2a036244d9cb0618f90bcb3277b820ceb78b7c8",
+  "split_sha": "69a58a0280d385ead8e5245c6a30edd95f9a1dfc36e3a9a42492b90cb017310c",
+  "train": 558,
+  "updates": 60,
+  "validation": 140
+}
