@@ -225,3 +225,119 @@ final class NotificationHotfixTests: XCTestCase {
     }
 
 }
+
+// MARK: - V13 ReminderPlanner
+@MainActor
+final class ReminderPlannerTests: XCTestCase {
+    private var calendar: Calendar {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "America/Los_Angeles")!
+        return cal
+    }
+
+    private func when(_ day: Int, _ hour: Int) -> Date {
+        calendar.date(from: DateComponents(year: 2026, month: 3, day: day, hour: hour))!
+    }
+
+    private func withDefaults(_ run: (UserDefaults) -> Void) {
+        let suite = "reminders.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        run(defaults)
+    }
+
+    func testPermissionAndOpenedScreenAloneDoNotEarnReminders() async {
+        withDefaults { defaults in
+            defaults.set(7, forKey: "v13.chat.quota.2026-03-07") // future
+            defaults.set(0, forKey: "v13.chat.quota.2026-03-06")
+            defaults.set(["opened"], forKey: ReminderPlanner.logKey)
+            let now = when(6, 7)
+            XCTAssertTrue(ReminderPlanner.fireDates(now: now, calendar: calendar,
+                defaults: defaults, authorized: true).isEmpty)
+            defaults.set(1, forKey: "v13.chat.quota.2026-03-06")
+            XCTAssertTrue(ReminderPlanner.fireDates(now: now, calendar: calendar,
+                defaults: defaults, authorized: false).isEmpty)
+            XCTAssertTrue(ReminderPlanner.fireDates(now: now, calendar: calendar,
+                defaults: defaults, authorized: true, days: -1).isEmpty)
+        }
+    }
+
+    func testFiveLocalDaysAcrossDSTNeverGrowOnReopen() async {
+        withDefaults { defaults in
+            defaults.set(1, forKey: "v13.chat.quota.2026-03-06")
+            @MainActor func fires(_ now: Date) -> [Date] {
+                ReminderPlanner.fireDates(now: now, calendar: calendar, defaults: defaults,
+                                          authorized: true, days: 99)
+            }
+            let expected = (6...10).flatMap { [when($0, 8), when($0, 20)] }
+            XCTAssertEqual(fires(when(6, 7)), expected)
+            XCTAssertEqual(fires(when(6, 8)), Array(expected.dropFirst()))
+            XCTAssertEqual(fires(when(10, 9)), [when(10, 20)])
+            XCTAssertTrue(fires(when(10, 20)).isEmpty)
+            XCTAssertTrue(fires(when(11, 7)).isEmpty)
+            defaults.set(1, forKey: "v13.chat.quota.2026-03-11")
+            XCTAssertEqual(fires(when(11, 7)), (11...15).flatMap { [when($0, 8), when($0, 20)] })
+        }
+    }
+
+    func testAllSixLocalesOfferOptionalCheckIns() async {
+        let previous = L10n.lang
+        defer { L10n.lang = previous }
+        var mornings = Set<String>()
+        var evenings = Set<String>()
+        for lang in ["en", "ja", "es", "fr", "de", "pt-BR"] {
+            L10n.lang = lang
+            let morning = ReminderPlanner.morningPool(name: "", goal: "").joined()
+            let evening = ReminderPlanner.eveningPool(name: "", goal: "").joined()
+            mornings.insert(morning)
+            evenings.insert(evening)
+            if lang == "ja" {
+                XCTAssertEqual(morning, "おはよう。ひと息ついてみる？")
+                XCTAssertEqual(evening, "今夜、話したくなったらここにいるよ。")
+            } else {
+                XCTAssertNil((morning + evening).range(of: "[ぁ-んァ-ヶ一-龠]", options: .regularExpression))
+            }
+        }
+        XCTAssertEqual(mornings.count, 6)
+        XCTAssertEqual(evenings.count, 6)
+    }
+
+    func testNoPrivateFreeTextOnLockScreen() async {
+        let name = "SECRET_NAME", goal = "SECRET_GOAL"
+        let morning = ReminderPlanner.morningPool(name: name, goal: goal)
+        let evening = ReminderPlanner.eveningPool(name: name, goal: goal)
+        XCTAssertEqual(morning, ReminderPlanner.morningPool(name: "", goal: ""))
+        XCTAssertEqual(evening, ReminderPlanner.eveningPool(name: "", goal: ""))
+        for body in morning + evening {
+            XCTAssertFalse(body.isEmpty || body.contains(name) || body.contains(goal))
+        }
+    }
+}
+
+#if canImport(UserNotifications)
+import UserNotifications
+
+@MainActor
+final class ReminderRequestTests: XCTestCase {
+    func testOwnPendingRequestsOnlyAndUniqueDeliveryIDs() async {
+        let unrelated = ["daily-other", "trial-expiring"]
+        XCTAssertEqual(ReminderPlanner.pendingIDs(in: unrelated + ["anicca-dmold", "anicca-deold"]),
+                       ["anicca-dmold", "anicca-deold"])
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Asia/Tokyo")!
+        for hour in [8, 20] {
+            let fire = cal.date(from: DateComponents(year: 2027, month: 1, day: 1, hour: hour))!
+            let request = ReminderPlanner.request(for: fire, calendar: cal)
+            let other = ReminderPlanner.request(for: fire, calendar: cal)
+            XCTAssertNotEqual(request.identifier, other.identifier)
+            XCTAssertTrue(request.identifier.hasPrefix(hour == 8 ? "anicca-dm" : "anicca-de"))
+            XCTAssertTrue(request.content.userInfo.isEmpty)
+            let trigger = request.trigger as? UNCalendarNotificationTrigger
+            XCTAssertEqual(trigger?.repeats, false)
+            XCTAssertEqual(trigger?.dateComponents.hour, hour)
+            XCTAssertEqual(trigger?.dateComponents.timeZone, cal.timeZone)
+            XCTAssertEqual(trigger?.dateComponents.day, 1)
+        }
+    }
+}
+#endif
