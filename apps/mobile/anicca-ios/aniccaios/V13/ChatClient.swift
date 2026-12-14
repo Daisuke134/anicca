@@ -5,7 +5,7 @@ import Foundation
 struct ChatClient {
     let baseURL: URL
     var session: URLSession = .shared
-    /// /manager/chat と /auth/guest 専用のセッション。1リクエスト12秒・総待ち(resource)20秒。
+    /// /manager/chat と /auth/guest 専用のセッション。1リクエスト18秒・総待ち(resource)20秒。
     /// 共有セッションを汚さず、返答の総待ちを確実に20秒で打ち切るためのもの。
     var chatSession: URLSession = ChatClient.defaultChatSession
     /// テスト用: 返答の総待ち時間を上書きする(本番は nil で replyDeadlineSeconds=20 を使う)。
@@ -13,10 +13,10 @@ struct ChatClient {
     private static let deviceKey = "anicca.device.v1"
     private static let tokenKey = "anicca.guest.token.v1"
 
-    /// /manager/chat + /auth/guest 用の専用セッション。request=12s / resource=20s。
+    /// /manager/chat + /auth/guest 用の専用セッション。request=18s / resource=20s。
     static let defaultChatSession: URLSession = {
         let c = URLSessionConfiguration.ephemeral
-        c.timeoutIntervalForRequest = 12
+        c.timeoutIntervalForRequest = 18
         c.timeoutIntervalForResource = 20
         c.waitsForConnectivity = false
         return URLSession(configuration: c)
@@ -38,11 +38,12 @@ struct ChatClient {
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.httpBody = try? JSONSerialization.data(withJSONObject: ["device_id": Self.deviceID])
-        // chatSession: request=12s / resource=20s。コールドスタートや回線不良でも総待ちを超えない。
+        // chatSession: request=18s / resource=20s。コールドスタートや回線不良でも総待ちを超えない。
         guard let (data, resp) = try? await chatSession.data(for: req),
               (resp as? HTTPURLResponse)?.statusCode == 200,
               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let t = obj["token"] as? String else { return nil }
+        guard !Task.isCancelled else { return nil }
         UserDefaults.standard.set(t, forKey: Self.tokenKey)
         return t
     }
@@ -60,14 +61,15 @@ struct ChatClient {
     /// 45秒はユーザーには固まったままに見えるため20秒に短縮した (成田さん t5284u "Mascot is not talking back on real app")。
     static let replyDeadlineSeconds: Double = 20
 
-    /// 返答の取得。成功は reply と実測レイテンシ、失敗は理由(timeout / http_<code> / decode / no_token)と
+    /// 返答の取得。成功は reply と実測レイテンシ、失敗は理由(timeout / http_<code> / decode / no_token / degraded)と
     /// 実測レイテンシを返す。呼び出し側は失敗で即「もう一度送る」を出し、V13Analytics に記録する。
     func reply(to message: String, context: [String: String], replyToDeliveryId: String? = nil) async -> ChatReplyOutcome {
-        let started = Date()
+        let started = ContinuousClock.now
         let attempt = await ChatDeadline.run(seconds: deadlineOverride ?? Self.replyDeadlineSeconds) {
             await self.replyAttempts(to: message, context: context, replyToDeliveryId: replyToDeliveryId)
         }
-        let latencyMs = Int((Date().timeIntervalSince(started) * 1000).rounded())
+        let elapsed = started.duration(to: .now).components
+        let latencyMs = Int(elapsed.seconds * 1000 + elapsed.attoseconds / 1_000_000_000_000_000)
         guard let attempt else { return .failure(reason: "timeout", latencyMs: latencyMs) }   // 総待ちの期限でキャンセルされた
         switch attempt {
         case .reply(let r): return .success(reply: r, latencyMs: latencyMs)
@@ -80,16 +82,18 @@ struct ChatClient {
         case http(Int)
         case decode
         case transport
+        case timeout
+        case degraded
     }
 
-    /// 返り値 nil はキャンセル(期限切れ)のみ。理由は timeout / http_<code> / decode / no_token の4種だけ。
+    /// 返り値 nil はキャンセル(期限切れ)のみ。代替案内(degraded)と生成成功は区別する。
     private func replyAttempts(to message: String, context: [String: String], replyToDeliveryId: String?) async -> ChatAttempt? {
+        guard var t = await token(refresh: false) else { return .failure("no_token") }
         var refreshedToken = false
         var retriedServer = false
         var retriedTransport = false
         while true {
             if Task.isCancelled { return nil }
-            guard let t = await token(refresh: refreshedToken) else { return .failure("no_token") }
             let result = await sendChat(t, message: message, context: context, replyToDeliveryId: replyToDeliveryId)
             if Task.isCancelled { return nil }
             switch result {
@@ -97,7 +101,9 @@ struct ChatClient {
                 return .reply(r)
             case .http(let code):
                 if code == 401 && !refreshedToken {
-                    refreshedToken = true                 // Apple JWT 不一致ならゲストトークンへ一度だけ切替
+                    guard let fresh = await token(refresh: true) else { return .failure("no_token") }
+                    t = fresh
+                    refreshedToken = true
                     continue
                 }
                 if code >= 500 && !retriedServer {
@@ -108,6 +114,10 @@ struct ChatClient {
                 return .failure("http_\(code)")
             case .decode:
                 return .failure("decode")                 // 200 だが reply が無い/空
+            case .timeout:
+                return .failure("timeout") // 応答だけ遅い可能性。自動で同じ POST を重ねない。
+            case .degraded:
+                return .failure("degraded")
             case .transport:
                 if !retriedTransport {
                     retriedTransport = true               // 通信失敗は起こし直して一度だけ再試行
@@ -120,7 +130,7 @@ struct ChatClient {
         }
     }
 
-    /// /manager/chat を chatSession(request=12s / resource=20s)で1回だけ呼ぶ。
+    /// /manager/chat を chatSession(request=18s / resource=20s)で1回だけ呼ぶ。
     private func sendChat(_ token: String, message: String, context: [String: String], replyToDeliveryId: String?) async -> ChatSendResult {
         var req = URLRequest(url: baseURL.appendingPathComponent("manager/chat"))
         req.httpMethod = "POST"
@@ -129,15 +139,22 @@ struct ChatClient {
         var payload: [String: Any] = ["message": message, "context": context]
         if let rid = replyToDeliveryId { payload["reply_to_delivery_id"] = rid }   // 刺激への返答であることをManagerに伝える(#1385。未知の項目は無視される)
         req.httpBody = try? JSONSerialization.data(withJSONObject: payload)
-        guard let (data, resp) = try? await chatSession.data(for: req),
-              let code = (resp as? HTTPURLResponse)?.statusCode else {
+        let data: Data
+        let resp: URLResponse
+        do {
+            (data, resp) = try await chatSession.data(for: req)
+        } catch let error as URLError where error.code == .timedOut {
+            return .timeout
+        } catch {
             return .transport
         }
+        guard let code = (resp as? HTTPURLResponse)?.statusCode else { return .transport }
         if code != 200 { return .http(code) }
         guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let r = obj["reply"] as? String, !r.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return .decode
         }
+        if obj["degraded"] as? Bool == true { return .degraded }
         return .reply(r)
     }
 
@@ -233,15 +250,86 @@ enum V13ChatSendGate {
 /// 返答待ちが無限に続いて「考え中」が出たままになるのを防ぐ(テスト可能なように ChatClient から分離)。
 enum ChatDeadline {
     static func run<T: Sendable>(seconds: Double, _ operation: @escaping @Sendable () async -> T?) async -> T? {
-        await withTaskGroup(of: T?.self) { group in
-            group.addTask { await operation() }
-            group.addTask {
-                try? await Task.sleep(nanoseconds: UInt64(max(0, seconds) * 1_000_000_000))
-                return nil
+        guard seconds > 0, !Task.isCancelled else { return nil }
+        // A task group waits for all its children on scope exit, even after cancelAll.
+        // One reader takes the first terminal event. Finishing the stream drops late
+        // results; cancelling a slow URLSession does not block the UI on its cleanup.
+        let stream = AsyncStream<T?>(bufferingPolicy: .bufferingOldest(1)) { continuation in
+            let worker = Task {
+                guard !Task.isCancelled else { return }
+                continuation.yield(await operation())
+                continuation.finish()
             }
-            let first = await group.next() ?? nil
-            group.cancelAll()
-            return first
+            let timer = Task {
+                do { try await Task.sleep(for: .seconds(seconds)) } catch { return }
+                continuation.finish()
+            }
+            continuation.onTermination = { _ in
+                timer.cancel()
+                worker.cancel()
+            }
         }
+        var iterator = stream.makeAsyncIterator()
+        let value = await iterator.next()
+        return Task.isCancelled ? nil : (value ?? nil)
+    }
+}
+
+/// A one-shot request. Never infer it from the person's mood or ordinary chat.
+enum ComedyFormat: String, CaseIterable {
+    case oneLiner = "one_liner"
+    case ogiri
+
+    func turn(lang: String) -> ChatTurn {
+        let ja = lang == "ja"
+        let text: String
+        switch self {
+        case .oneLiner:
+            text = ja ? "日用品を主役に、やさしい一発ネタをひとつ！" :
+                        "Give me one gentle one-liner about an everyday object!"
+        case .ogiri:
+            text = ja ? "大喜利！「この目覚まし時計、妙にやさしい。なぜ？」一言でどうぞ。" :
+                        "One-line comedy challenge! Why is this alarm clock unusually kind?"
+        }
+        return ChatTurn(text: text, context: ["lang": lang, "comedy_format": rawValue], replyTo: nil)
+    }
+}
+
+struct ChatTurn: Identifiable, Equatable {
+    let id = UUID()
+    let text: String
+    let context: [String: String]
+    let replyTo: String?
+    var comedy: ComedyFormat? { context["comedy_format"].flatMap(ComedyFormat.init(rawValue:)) }
+}
+
+/// In-memory only. Retrying preserves the original context and does not consume a new turn.
+struct ChatOutbox {
+    private var waiting: Set<UUID> = []
+    private var activeComedy: UUID?
+    private(set) var failed: [UUID: ChatTurn] = [:]
+    var pending: Int { waiting.count }
+
+    mutating func begin(_ turn: ChatTurn) -> Bool {
+        if turn.comedy != nil {
+            guard waiting.isEmpty else { return false }
+            activeComedy = turn.id
+        } else {
+            // If the person moves on to a conversation, never interrupt it with a late joke.
+            if let activeComedy { waiting.remove(activeComedy) }
+            activeComedy = nil
+            failed = failed.filter { $0.value.comedy == nil }
+        }
+        guard waiting.insert(turn.id).inserted else { return false }
+        failed.removeValue(forKey: turn.id)
+        return true
+    }
+
+    @discardableResult
+    mutating func finish(_ turn: ChatTurn, failed didFail: Bool) -> Bool {
+        guard waiting.remove(turn.id) != nil else { return false }
+        if activeComedy == turn.id { activeComedy = nil }
+        if didFail { failed[turn.id] = turn }
+        return true
     }
 }

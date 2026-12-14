@@ -8,6 +8,109 @@ import Foundation
 @MainActor
 @Suite(.serialized)
 struct ChatDeadlineTests {
+    @Test func newSupportSupersedesComedyEvenOnRetry() {
+        var box = ChatOutbox()
+        let comedy = ComedyFormat.ogiri.turn(lang: "ja")
+        let support = ChatTurn(text: "talk", context: [:], replyTo: nil)
+        _ = box.begin(comedy)
+        _ = box.finish(comedy, failed: true)
+        _ = box.begin(comedy)
+        _ = box.begin(support)
+        #expect(box.pending == 1)
+        let delivered = box.finish(support, failed: false)
+        let stale = box.finish(comedy, failed: false)
+        #expect(delivered)
+        #expect(!stale)
+        #expect(box.pending == 0)
+        #expect(box.failed.isEmpty)
+    }
+
+    @Test func anotherSuccessCannotEraseFailedTurn() {
+        let first = ChatTurn(text: "first", context: ["lang":"ja"], replyTo: "d1")
+        let second = ChatTurn(text: "second", context: [:], replyTo: nil)
+        var box = ChatOutbox()
+        #expect(box.begin(first) == true)
+        #expect(box.begin(second) == true)
+        #expect(box.pending == 2)
+        box.finish(first, failed: true)
+        box.finish(second, failed: false)
+        #expect(box.pending == 0)
+        #expect(box.failed[first.id] == first)
+        #expect(box.begin(first) == true)
+        #expect(!box.begin(first) == true)
+        #expect(box.pending == 1)
+        box.finish(first, failed: false)
+        #expect(box.failed.isEmpty)
+        #expect(box.pending == 0)
+    }
+
+    @Test func comedyOnlySendsChosenFormatAndLanguage() {
+        for style in ComedyFormat.allCases {
+            let ja = style.turn(lang: "ja")
+            #expect(ja.context == ["lang":"ja", "comedy_format":style.rawValue])
+            #expect(ja.replyTo == nil)
+            #expect(ja.text != style.turn(lang: "en").text)
+            #expect(ja.comedy == style)
+        }
+        #expect(ChatTurn(text: "Feeling low", context: [:], replyTo: nil).comedy == nil)
+    }
+
+    @Test func timeoutDoesNotRepost() async {
+        StubChatURLProtocol.reset()
+        StubChatURLProtocol.timeoutSuffixes = ["/manager/chat"]
+        StubChatURLProtocol.handler = { _ in (200, Data(#"{"token":"t"}"#.utf8)) }
+        let client = ChatClient(baseURL: URL(string: "https://test.local/api")!,
+                                session: StubChatURLProtocol.session(),
+                                chatSession: StubChatURLProtocol.session())
+        let outcome = await client.reply(to: "hi", context: [:])
+        guard case .failure("timeout", _) = outcome else { Issue.record("timeout required"); return }
+        #expect(StubChatURLProtocol.requestCount(suffix: "/manager/chat") == 1)
+    }
+
+    @Test func cancellingTheCallerStopsWaiting() async {
+        let task = Task {
+            await ChatDeadline.run(seconds: 10) {
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
+                return "ignored"
+            }
+        }
+        task.cancel()
+        let result = await task.value
+        #expect(result == nil)
+    }
+
+    @Test func deadlineDoesNotJoinAnUncooperativeChild() async {
+        let start = ContinuousClock.now
+        let result: String? = await ChatDeadline.run(seconds: 0.05) {
+            await withCheckedContinuation { continuation in
+                DispatchQueue.global().asyncAfter(deadline: .now() + 1.5) {
+                    continuation.resume(returning: "stale")
+                }
+            }
+        }
+        #expect(result == nil)
+        #expect(start.duration(to: .now) < .seconds(1))
+    }
+
+    @Test func requestCoversGenerationBudget() {
+        let config = ChatClient.defaultChatSession.configuration
+        #expect(config.timeoutIntervalForRequest > 15)
+        #expect(config.timeoutIntervalForRequest < ChatClient.replyDeadlineSeconds)
+    }
+
+    @Test func degradedResponseIsNotAModelSuccess() async {
+        StubChatURLProtocol.reset()
+        StubChatURLProtocol.handler = { req in
+            if req.url?.path.hasSuffix("/auth/guest") == true { return (200, Data(#"{"token":"t"}"#.utf8)) }
+            return (200, Data(#"{"reply":"temporary notice","degraded":true}"#.utf8))
+        }
+        let client = ChatClient(baseURL: URL(string: "https://test.local/api")!,
+                                chatSession: StubChatURLProtocol.session())
+        let outcome = await client.reply(to: "hi", context: [:])
+        if case .success = outcome { Issue.record("counted a fallback as a generation") }
+        #expect(StubChatURLProtocol.requestCount(suffix: "/manager/chat") == 1)
+    }
+
 
     // MARK: - ChatDeadline primitive
 
@@ -119,11 +222,13 @@ private final class HungaryDoubleTap {
 final class StubChatURLProtocol: URLProtocol {
     static var handler: ((URLRequest) -> (Int, Data))?
     static var hangSuffixes: [String] = []
+    static var timeoutSuffixes: [String] = []
     static var observed: [String] = []
 
     static func reset() {
         handler = nil
         hangSuffixes = []
+        timeoutSuffixes = []
         observed = []
     }
     static func requestCount(suffix: String) -> Int {
@@ -143,6 +248,10 @@ final class StubChatURLProtocol: URLProtocol {
     override func startLoading() {
         let path = request.url?.path ?? ""
         Self.observed.append(path)
+        if Self.timeoutSuffixes.contains(where: { path.hasSuffix($0) }) {
+            client?.urlProtocol(self, didFailWithError: URLError(.timedOut))
+            return
+        }
         if Self.hangSuffixes.contains(where: { path.hasSuffix($0) }) {
             return   // 応答しない -> URLSession の総待ち(resource)か ChatDeadline の期限で打ち切られる
         }
