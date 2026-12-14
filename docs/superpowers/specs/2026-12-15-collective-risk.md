@@ -30,3 +30,7 @@ Keep this adaptation separate from human evaluations, social spillovers, uplift,
 personalization, live chat and L3 promotion. No official Persimmon equivalence.
 Human scores are references, models generate counterfactuals offline. Public inputs
 may overlap pretraining and earlier uses. No cross-study rank or product claims.
+
+## Existing failure replay
+
+Use the pinned human control CSV and original prediction files. Confirm identical model digests, ordering and scores with the existing replay before labeling any example as observed. Reject duplicate five-round inputs. A model sees one group per input, so an incorrect six-action prediction contributes one failed input regardless of the number of wrong seats. Provide a matched error breakdown at both levels. Keep correct group totals with wrong individual actions visible. Feed only pass/fail and task labels to error discovery. Do not export histories, targets, IDs or individual predictions. Do not increment L3, infer population representativeness or claim intervention effects.

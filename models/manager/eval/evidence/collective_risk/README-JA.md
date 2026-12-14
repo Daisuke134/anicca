@@ -32,3 +32,14 @@ diff -u "$R/report.json" /tmp/observed.json
 python3 -m models.manager.eval.collective_risk /tmp/cr-control.csv base.gguf
 python3 -m models.manager.eval.collective_risk /tmp/cr-control.csv base.gguf --adapter manager-v2.gguf
 ```
+
+## どの判断が同時に外れたか
+
+[同じ入力単位での失敗集計](failures.json)。Manager v2 が6人全員を当てたのは12組中1組。両モデルが外したのは10組で、Managerだけが外したのは1組だった。席ごとに見ると両方が外したのは24席、Managerだけが外したのは9席、Qwenだけが外したのは3席。合計金額が一致して個別行動は外れた組がManagerで1組、Qwenで2組あった。
+
+観測済みの12入力を再採点したもの。失敗検出には「6人全員の選択が当たったか」を1組1件で渡す。席別の33誤答やアプリ障害を重ねて数えない。追試のために出力を固定し、新規推論・L3の追加件数は0とした。
+
+```sh
+dir=models/manager/eval/evidence/collective_risk
+python3 -B -m models.manager.eval.collective_risk_failures /tmp/cr-control.csv "$dir" | cmp - "$dir/failures.json"
+```
