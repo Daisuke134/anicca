@@ -343,3 +343,19 @@ A new commit and a current-tree scan using the same bytes still trigger
 the rule. The scope is restricted to this one historical finding.
 
 `2265ad034a50e82f36d44e99a34bdeca8a4dbb47:comedy/research/2026-12-15-order-swapped-judge-summary.json:generic-api-key:167`
+
+### 2026-12-15 follow-up, cross-model judge
+
+Full-history job 152103139951 reported three findings. The third
+is a digest for the blind pair mapping file, one of nine hexadecimal
+file digests in the hashes table of the new research summary. We checked
+the summary structure and its SHA-256
+02f3b11b3d0a1e2cad67753315f711273d0ee31f0f953239d2f8c6e13918fbbe.
+The summary reports matching sources. The underlying mapping file was
+unavailable for independent verification.
+
+Gitleaks 8.30.1 detected this entry in the pinned history. The same
+bytes in the current tree and in a new commit must continue to trigger
+the detector. This entry covers only the reported historical location.
+
+`a4dece111423dd2be38ef3cce420c32d73963771:comedy/research/2026-12-15-cross-model-judge-summary.json:generic-api-key:158`

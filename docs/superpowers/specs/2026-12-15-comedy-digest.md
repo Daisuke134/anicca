@@ -11,3 +11,8 @@ Do not print matches or include report content from the research packet.
 The subsequent order-swapped summary in the same research branch produced
 a second finding in job 152058346475. Independently repeat both controls for
 that file. The tests must detect the same content elsewhere for both files.
+
+Job 152103139951 finds a third artifact in the cross-model study on
+the same branch. Require the pinned summary digest, the nine file
+entries, the source check and both positive controls again. Preserve
+detection for all other revisions, including future research summaries.
