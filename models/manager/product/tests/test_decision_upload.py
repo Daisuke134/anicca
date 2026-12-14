@@ -120,7 +120,7 @@ class SummaryTest(unittest.TestCase):
                 'event': 'thumbs_up', 'observed_at': 1797120060.0, 'is_synthetic': True,
             }})
 
-            # 2) Real consented user A: 1 reduced (thumbs_up), 1 reduced (benefit_score=0.8), 1 not reduced (benefit_score=0.2)
+            # 2) Real consented user A: 1 engagement only (thumbs_up), 1 reduced (benefit_score=0.8), 1 not reduced (benefit_score=0.2)
             ingest(journal, 'real-a', {'record_id': '3' * 64, 'record': self._v2_decision('d-a1', is_synthetic=False)})
             ingest(journal, 'real-a', {'record_id': '4' * 64, 'record': {
                 'schema_version': 'v2', 'case_id': 'case-d-a1', 'delivery_id': 'd-a1',
@@ -129,12 +129,12 @@ class SummaryTest(unittest.TestCase):
             ingest(journal, 'real-a', {'record_id': '5' * 64, 'record': self._v2_decision('d-a2', is_synthetic=False)})
             ingest(journal, 'real-a', {'record_id': '6' * 64, 'record': {
                 'schema_version': 'v2', 'case_id': 'case-d-a2', 'delivery_id': 'd-a2',
-                'event': 'benefit_check', 'benefit_score': 0.8, 'observed_at': 1797120200.0,
+                'event': 'benefit_check', 'is_synthetic': False, 'benefit_score': 0.8, 'observed_at': 1797120200.0,
             }})
             ingest(journal, 'real-a', {'record_id': '7' * 64, 'record': self._v2_decision('d-a3', is_synthetic=False)})
             ingest(journal, 'real-a', {'record_id': '8' * 64, 'record': {
                 'schema_version': 'v2', 'case_id': 'case-d-a3', 'delivery_id': 'd-a3',
-                'event': 'benefit_check', 'benefit_score': 0.2, 'observed_at': 1797120300.0,
+                'event': 'benefit_check', 'is_synthetic': False, 'benefit_score': 0.2, 'observed_at': 1797120300.0,
             }})
 
             # 3) Real user B who later revokes consent -> must be excluded
@@ -158,9 +158,9 @@ class SummaryTest(unittest.TestCase):
                 data = resp.json()
 
             self.assertEqual(data['real_decisions_total'], 3)
-            self.assertEqual(data['real_outcomes_measured'], 3)
-            self.assertEqual(data['real_suffering_reduced_count'], 2)
-            self.assertAlmostEqual(data['real_suffering_reduced_rate'], 0.6667, places=4)
+            self.assertEqual(data['real_outcomes_measured'], 2)
+            self.assertEqual(data['real_suffering_reduced_count'], 1)
+            self.assertAlmostEqual(data['real_suffering_reduced_rate'], 0.5, places=4)
             self.assertEqual(data['real_unique_people_measured'], 1)
             self.assertEqual(data['real_unique_people_reduced'], 1)
             self.assertEqual(data['synthetic_excluded_count'], 2)

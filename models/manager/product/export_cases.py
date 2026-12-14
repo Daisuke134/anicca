@@ -3,7 +3,9 @@
 Usage: python -m models.manager.product.export_cases /private/cases.db > /private/cases.jsonl
 Never writes to the source DB or invents negative outcomes for missing callbacks.
 """
+import fcntl
 import json
+import math
 import sqlite3
 import sys
 import time
@@ -67,7 +69,9 @@ def _v2_outcome(decision, events, now, window_sec):
 
     benefit_events = [
         e for e in in_window
-        if e['event'] == 'benefit_check' and e.get('benefit_score') is not None
+        if e['event'] == 'benefit_check'
+        and type(e.get('benefit_score')) in (int, float)
+        and 0 <= e['benefit_score'] <= 1 and math.isfinite(e['benefit_score'])
     ]
     participant_benefit = None
     if benefit_events:
@@ -119,6 +123,10 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
         'excluded_no_consent': 0,
         'excluded_unavailable': 0,
         'mismatched_delivery_events': 0,
+        'conflicting_decisions': 0,
+        'synthetic_rows_excluded': 0,
+        'revoked_rows_excluded': 0,
+        'unverified_events': 0,
     }
     journal_path = Path(path)
     if not journal_path.exists():
@@ -126,7 +134,11 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
 
     decisions = {}
     events_by_key = {}
+    conflicts = set()
+    rows_by_person = {}
+    synthetic_by_person = {}
     with journal_path.open('r', encoding='utf-8') as journal:
+        fcntl.flock(journal, fcntl.LOCK_SH)
         for line in journal:
             line = line.strip()
             if not line:
@@ -134,11 +146,17 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
             row = json.loads(line)
             if row.get('schema_version') != 'v2':
                 continue
-            key = (row['person_id'], row['case_id'])
+            person = row['person_id']
+            rows_by_person[person] = rows_by_person.get(person, 0) + 1
+            if row.get('is_synthetic') is True:
+                synthetic_by_person[person] = synthetic_by_person.get(person, 0) + 1
+            key = (person, row['case_id'])
             if 'event' in row:
                 events_by_key.setdefault(key, []).append(row)
             elif 'treatment_assigned' in row:
-                decisions[key] = row
+                row.pop('record_id', None)
+                if decisions.setdefault(key, row) != row:
+                    conflicts.add(key)
 
     # Consent withdrawal applies to the person, not just the case it was sent
     # with (R-10: opt-out excluded from every count).
@@ -147,6 +165,10 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
         if any(e.get('event') == 'consent_revoked' for e in evs)
     }
 
+    counts['revoked_rows_excluded'] = sum(rows_by_person[p] for p in revoked_people)
+    if not include_synthetic:
+        counts['synthetic_rows_excluded'] = sum(
+            n for person, n in synthetic_by_person.items() if person not in revoked_people)
     cases = []
     ordered_keys = sorted(
         decisions.keys(),
@@ -156,13 +178,17 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
         decision = decisions[key]
         events = events_by_key.get(key, [])
 
-        has_consent = bool(decision.get('consent', {}).get('research_data', False))
+        has_consent = decision.get('consent', {}).get('research_data') is True
         revoked = key[0] in revoked_people
         if not has_consent or revoked:
             counts['excluded_no_consent'] += 1
             continue
 
-        if not decision.get('available', False):
+        if key in conflicts:
+            counts['conflicting_decisions'] += 1
+            continue
+
+        if decision.get('available') is not True:
             counts['excluded_unavailable'] += 1
             continue
 
@@ -179,8 +205,13 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
             if event.get('delivery_id') is None or event['delivery_id'] == decision.get('delivery_id')
         ]
         counts['mismatched_delivery_events'] += len(events) - len(linked)
+        # Earlier iOS delivery/engagement events lack this flag. Keep those
+        # diagnostics but require explicit, matching provenance for benefit.
+        verified = [e for e in linked if e.get('is_synthetic') is is_synthetic
+                    or ('is_synthetic' not in e and e['event'] != 'benefit_check')]
+        counts['unverified_events'] += len(linked) - len(verified)
         proximal_engagement, outcome_status, participant_benefit = _v2_outcome(
-            decision, linked, now, window_sec,
+            decision, verified, now, window_sec,
         )
 
         if is_synthetic:

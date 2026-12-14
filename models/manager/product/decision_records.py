@@ -58,6 +58,8 @@ def _validate_v2_record(record):
         delivery_id = record.get('delivery_id')
         if delivery_id is not None and (not isinstance(delivery_id, str) or not delivery_id):
             raise ValueError('invalid delivery_id')
+        if record['event'] == 'benefit_check' and type(record.get('is_synthetic')) is not bool:
+            raise ValueError('benefit_check requires boolean is_synthetic')
         if 'benefit_score' in record and record['benefit_score'] is not None:
             score = record['benefit_score']
             if not _is_finite_number(score) or not 0.0 <= score <= 1.0:
@@ -203,128 +205,38 @@ def ingest(path, owner, body):
                 if existing != row:
                     raise ValueError('conflicting replay')
                 return {'accepted': True, 'record_id': record_id}
+            # A new transport ID cannot replace an assignment after observing its outcome.
+            if (record.get('schema_version') == existing.get('schema_version') == 'v2'
+                    and 'event' not in record and 'event' not in existing
+                    and existing['person_id'] == owner and existing.get('case_id') == record['case_id']):
+                if {k: v for k, v in existing.items() if k != 'record_id'} != record:
+                    raise ValueError('conflicting case assignment')
+                return {'accepted': True, 'record_id': record_id}
         journal.write(json.dumps(row, sort_keys=True, allow_nan=False) + '\n')
         journal.flush()
         os.fsync(journal.fileno())
     return {'accepted': True, 'record_id': record_id}
 
 
-_OUTCOME_EVENTS = {
-    'benefit_check', 'thumbs_up', 'thumbs_down',
-    'responded', 'completed_step', 'dismissed', 'skipped',
-}
-
-
 def summarize(path):
-    """Aggregate real, consented suffering-reduction outcomes.
+    """One linked in-window participant rating per treated case.
 
-    Strictly excludes synthetic records (is_synthetic=True), legacy non-v2
-    records without explicit synthetic/consent flags, and any subject who
-    logged a consent_revoked event.
+    Preserve the historical response keys. A rating above the legacy threshold
+    is a descriptive proxy only, not a measured causal reduction in suffering.
     """
-    journal_path = Path(path)
-    empty = {
-        'real_decisions_total': 0,
-        'real_outcomes_measured': 0,
-        'real_suffering_reduced_count': 0,
-        'real_suffering_reduced_rate': None,
-        'real_unique_people_measured': 0,
-        'real_unique_people_reduced': 0,
-        'synthetic_excluded_count': 0,
-        'revoked_excluded_count': 0,
-    }
-    if not journal_path.exists():
-        return empty
-
-    rows = []
-    with journal_path.open('r', encoding='utf-8') as journal:
-        fcntl.flock(journal, fcntl.LOCK_SH)
-        for line in journal:
-            line = line.strip()
-            if not line:
-                continue
-            rows.append(json.loads(line))
-
-    revoked_subjects = {
-        r.get('person_id')
-        for r in rows
-        if r.get('event') == 'consent_revoked' and r.get('person_id')
-    }
-
-    # First pass: index real consented treatment decisions by (person_id, delivery_id)
-    real_deliveries = set()
-    real_decisions_total = 0
-    synthetic_excluded_count = 0
-    revoked_excluded_count = 0
-
-    for r in rows:
-        owner = r.get('person_id')
-        if owner in revoked_subjects:
-            revoked_excluded_count += 1
-            continue
-        if 'event' in r:
-            continue
-        if r.get('schema_version') != 'v2' or r.get('is_synthetic') is not False:
-            synthetic_excluded_count += 1
-            continue
-        consent = r.get('consent') or {}
-        if not consent.get('research_data', False):
-            continue
-        if r.get('treatment_assigned') is True:
-            real_decisions_total += 1
-            did = r.get('delivery_id')
-            if did:
-                real_deliveries.add((owner, did))
-
-    # Second pass: count real consented outcomes
-    real_outcomes_measured = 0
-    real_suffering_reduced_count = 0
-    people_measured = set()
-    people_reduced = set()
-
-    for r in rows:
-        owner = r.get('person_id')
-        if owner in revoked_subjects:
-            continue
-        event = r.get('event')
-        if event not in _OUTCOME_EVENTS:
-            continue
-        if r.get('schema_version') != 'v2' or r.get('is_synthetic') is True:
-            synthetic_excluded_count += 1
-            continue
-        did = r.get('delivery_id')
-        linked_real = (owner, did) in real_deliveries if did else False
-        explicit_real = r.get('is_synthetic') is False
-        if not (linked_real or explicit_real):
-            synthetic_excluded_count += 1
-            continue
-
-        real_outcomes_measured += 1
-        if owner:
-            people_measured.add(owner)
-
-        benefit = r.get('benefit_score')
-        reduced = (
-            event == 'thumbs_up'
-            or (event == 'benefit_check' and _is_finite_number(benefit) and float(benefit) >= 0.6)
-        )
-        if reduced:
-            real_suffering_reduced_count += 1
-            if owner:
-                people_reduced.add(owner)
-
-    rate = (
-        round(real_suffering_reduced_count / real_outcomes_measured, 4)
-        if real_outcomes_measured > 0
-        else None
-    )
+    from .export_cases import export_journal_cases
+    result = export_journal_cases(path)
+    treated = [c for c in result['cases'] if c['treatment_assigned']]
+    rated = [c for c in treated if c['participant_benefit'] is not None]
+    positive = [c for c in rated if c['participant_benefit'] >= 0.6]
     return {
-        'real_decisions_total': real_decisions_total,
-        'real_outcomes_measured': real_outcomes_measured,
-        'real_suffering_reduced_count': real_suffering_reduced_count,
-        'real_suffering_reduced_rate': rate,
-        'real_unique_people_measured': len(people_measured),
-        'real_unique_people_reduced': len(people_reduced),
-        'synthetic_excluded_count': synthetic_excluded_count,
-        'revoked_excluded_count': revoked_excluded_count,
+        'real_decisions_total': len(treated),
+        'real_outcomes_measured': len(rated),
+        'real_suffering_reduced_count': len(positive),
+        'real_suffering_reduced_rate': round(len(positive)/len(rated), 4) if rated else None,
+        'real_unique_people_measured': len({c['person_id'] for c in rated}),
+        'real_unique_people_reduced': len({c['person_id'] for c in positive}),
+        'synthetic_excluded_count': result['counts']['synthetic_rows_excluded'],
+        'revoked_excluded_count': result['counts']['revoked_rows_excluded'],
+        'measure': 'participant_benefit_at_least_0.6',
     }
