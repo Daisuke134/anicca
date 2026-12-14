@@ -60,23 +60,41 @@ class TestLineup(unittest.TestCase):
 
     def test_reject_wrong_or_duplicate_mapping(self):
         rows = [{'formatted_column': f'{i}_Q295', 'catalog_csv_column': f'QID9_{i}'}
-                for i in range(1, 21)]
+                for i in range(1, 41)]
         validate_mapping(rows)
         for bad in [rows[:-1], [*rows, rows[0]], [*rows[:-1], dict(rows[-1], catalog_csv_column='QID9_1')]]:
             with self.assertRaises(ValueError):
                 validate_mapping(bad)
 
     def test_reject_mismatched_description(self):
-        header = [f'q{i}' for i in range(20)]
+        header = [f'q{i}' for i in range(40)]
         validate_headers([header] * 3)
         with self.assertRaises(ValueError):
             validate_headers([header, header, header[::-1]])
 
     def test_reject_blank_question_or_extra_column(self):
-        for row in [[''] + [str(i) for i in range(19)], [str(i) for i in range(20)] + ["0"]]:
+        for row in [[''] + [str(i) for i in range(39)], [str(i) for i in range(40)] + ["0"]]:
             with self.assertRaises(ValueError):
                 validate_headers([row] * 3)
 
     def test_reject_duplicate_csv_header(self):
         with self.assertRaisesRegex(ValueError, 'duplicate'):
             formatted(b'TWIN_ID,1_Q295,1_Q295\nTWIN_ID,a,b\n')
+
+    def test_shuffle_preserves_marginals_and_removes_identity(self):
+        from models.manager.eval.public_sim_benchmarks import score_twin_2k_500
+        truth = {'a': (0,), 'b': (0,), 'c': (1,)}
+        result = compare(truth, truth, truth, score_twin_2k_500)
+        self.assertEqual(result["mean_agreement"], 1)
+        self.assertAlmostEqual(result["mean_shuffle_expectation"], 5 / 9)
+
+    def test_paired_interval_uses_same_people_within_both_halves(self):
+        from models.manager.eval.twin_text_persona import panels
+        truth = {'a': (1,)*40, 'b': (0,)*40}
+        pred = {'a': (1,)*20+(0,)*20, 'b': (0,)*20+(1,)*20}
+        flipped = {person: answers[::-1] for person, answers in pred.items()}
+        result = panels(truth, pred, flipped)
+        for key, expected in [('all', 0), ('first_20', -1), ('last_20', 1)]:
+            self.assertEqual(result[key]['agreement_difference'], expected)
+        with self.assertRaises(ValueError):
+            panels(truth, pred, {'a': (0,)*39, 'b': (1,)*39})

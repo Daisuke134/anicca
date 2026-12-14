@@ -61,7 +61,13 @@ def compare(catalog, reference, predicted, scorer):
         if len(set(human)) < 2:
             raise ValueError("constant reference")
         stats = scorer(human, model)
+        n, h, m = len(human), sum(human), sum(model)
+        # Moving each person's entire prediction vector together, each pair
+        # occurs equally often over all permutations (fixed points included).
+        expected = (h * m + (n - h) * (n - m)) / (n * n)
         items.append({
+            "human_yes": h, "predicted_yes": m,
+            "shuffle_expectation": expected,
             "item": j + 1,
             "agreement": fmean(a == b for a, b in zip(human, model)),
             "variance_ratio": stats["variance_ratio"],
@@ -73,7 +79,7 @@ def compare(catalog, reference, predicted, scorer):
         "paired_responses": len(catalog) * len(items),
         "catalog_reference_mismatches": 0,
         "items_in_variance_band": sum(r["in_band"] for r in items),
-        **{f"mean_{k}": fmean(r[k] for r in items) for k in ("agreement", "variance_ratio", "w1")},
+        **{f"mean_{k}": fmean(r[k] for r in items) for k in ("agreement", "variance_ratio", "w1", "shuffle_expectation")},
         "items": items,
     }
 
@@ -89,8 +95,8 @@ HASHES = {
 }
 for source in (HISTORY, REFERENCE):
     HASHES[source.replace(GPT, GEM)] = HASHES[source]
-COLUMNS = [f"{i}_Q295" for i in range(1, 21)]
-CATALOG_COLUMNS = [f"QID9_{i}" for i in range(1, 21)]
+COLUMNS = [f"{i}_Q295" for i in range(1, 41)]
+CATALOG_COLUMNS = [f"QID9_{i}" for i in range(1, 41)]
 
 
 def public_file(name):
@@ -132,6 +138,20 @@ def paired(truth, gpt, gem):
     return {"agreement_difference": delta, "approx_person_ci95": [delta - margin, delta + margin]}
 
 
+def panels(truth, gpt, gem):
+    """Retain the original 20-item slice as well as the complementary slice."""
+    tables = (truth, gpt, gem)
+    if any(len(row) != 40 for table in tables for row in table.values()):
+        raise ValueError("expected all 40 purchase-intent items")
+    result = {"all": paired(*tables)}
+    for label, start in (("first_20", 0), ("last_20", 20)):
+        result[label] = paired(*(
+            {pid: row[start:start + 20] for pid, row in table.items()}
+            for table in tables
+        ))
+    return result
+
+
 def formatted(raw):
     rows = csv.DictReader(StringIO(raw.decode("utf-8-sig")))
     if not rows.fieldnames or len(set(rows.fieldnames)) != len(rows.fieldnames):
@@ -168,7 +188,7 @@ def run():
         "generation_budget_equivalence_verified": False,
         "new_model_calls": 0, "l3_core_cases_added": 0,
         "source_sha256": HASHES, "scorer_sha256": SCORER_HASH,
-        "models": reports, "Gemini_minus_GPT": paired(human, gpt, gem),
+        "models": reports, "Gemini_minus_GPT": panels(human, gpt, gem),
     }
 
 
