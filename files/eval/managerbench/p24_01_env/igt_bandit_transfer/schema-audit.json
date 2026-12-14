@@ -1,0 +1,12 @@
+{
+  "total_ids": 862,
+  "eligible": 698,
+  "no_full_prefix": 0,
+  "invalid_prefix": 164,
+  "valid_rows_in_all_first90_blocks": 372229,
+  "raw_reward_min": 1.0,
+  "raw_reward_max": 100.0,
+  "raw_reward_le_1": 91,
+  "parse_fail": 1991,
+  "sha256": "996f06f3275dcab2973d01f9d2a036244d9cb0618f90bcb3277b820ceb78b7c8"
+}
