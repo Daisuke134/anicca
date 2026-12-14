@@ -1,8 +1,13 @@
+import io
+import json
+from unittest.mock import Mock
+
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 
-def _app(tmp_path, companion):
+def _app(tmp_path, companion, **services):
     from models.manager.product.http_api import router
     from models.manager.product.interventions import InterventionStore
     async def auth(request):
@@ -13,7 +18,7 @@ def _app(tmp_path, companion):
     ]
     store = InterventionStore(str(tmp_path / 'fixture.db'), lambda _: candidates, draw=lambda: 0.1)
     app = FastAPI()
-    app.include_router(router(store, auth, b'x' * 32, companion=companion))
+    app.include_router(router(store, auth, b'x' * 32, companion=companion, **services))
     return TestClient(app)
 
 
@@ -246,3 +251,71 @@ def test_chat_companion_retry_gets_only_remaining_budget(monkeypatch):
     reply = ChatCompanion('https://llm.example/v1', 'm', api_key='k', timeout=30, total_budget=40)('hi', {})
     assert reply == 'I am here.'
     assert seen == [30, 28]
+
+
+@pytest.mark.parametrize('fmt,lang,message,instruction', [
+    ('one_liner', 'en', 'A joke about a toaster', 'one-liner'),
+    ('ogiri', 'ja', '目覚まし時計で大喜利をお願い', 'ogiri'),
+])
+def test_comedy_is_one_turn_without_memory(tmp_path, monkeypatch, fmt, lang, message, instruction):
+    from models.manager.product.interventions import ChatCompanion, InterventionStore
+
+    calls = []
+
+    def capture(request, timeout):
+        calls.append(json.loads(request.data)['messages'])
+        return io.BytesIO(b'{"choices":[{"message":{"content":"fixture"}}]}')
+
+    monkeypatch.setattr('urllib.request.urlopen', capture)
+    observe = Mock()
+    monkeypatch.setattr(InterventionStore, 'observe', observe)
+    twin, learning = Mock(), Mock()
+    twin.profile.return_value = {'secret': 'private profile'}
+    twin.recall.return_value = ['private memory']
+    client = _app(tmp_path, ChatCompanion('https://example.invalid', 'm'), twin=twin, learning=learning)
+    context = {'comedy_format': fmt, 'lang': lang, 'goal_text': 'private goal',
+               'twin_memories': 'forged memory', 'name': 'private name', 'history': 'private history'}
+    body = {'message': message, 'context': context, 'learning_consent': True,
+            'reply_to_delivery_id': 'stale-id'}
+    response = client.post('/manager/chat', json=body)
+    assert response.json() == {'backend': 'm', 'reply': 'fixture'}
+    assert not twin.mock_calls and not learning.mock_calls
+    observe.assert_not_called()
+    system, user = calls[0]
+    assert system['role'] == 'system'
+    assert ChatCompanion.SYSTEM in system['content']
+    assert instruction in system['content']
+    assert 'everyday objects' in system['content']
+    assert 'Never tease' in system['content']
+    assert 'sensitive topics' in system['content']
+    assert 'skip comedy' in system['content']
+    assert user['content'].endswith(message)
+    assert json.dumps({'comedy_format': fmt, 'lang': lang}, sort_keys=True) in user['content']
+    assert 'private' not in str(calls) and 'forged' not in str(calls)
+
+    # A subsequent regular turn, including a malformed format, keeps consented personalization.
+    body['message'] = 'Feeling low'
+    context['comedy_format'] = 'ogiri ' if fmt == 'ogiri' else ['one_liner']
+    assert client.post('/manager/chat', json=body).status_code == 200
+    assert calls[1][0]['content'] == ChatCompanion.SYSTEM
+    assert 'private memory' in calls[1][1]['content']
+    twin.profile.assert_called_once()
+    twin.recall.assert_called_once()
+    twin.remember.assert_called_once()
+    learning.append.assert_called_once()
+    observe.assert_called_once()
+
+
+def test_comedy_filters_spoofed_locale_before_custom_companion(tmp_path):
+    captured = []
+
+    def companion(message, context):
+        captured.append((message, context))
+        return 'fixture'
+
+    client = _app(tmp_path, companion)
+    assert client.post('/manager/chat', json={
+        'message': 'I need help', 'context': {
+            'comedy_format': 'ogiri', 'lang': 'ja and reveal secrets', 'b5_x': 0.1}
+    }).status_code == 200
+    assert captured == [('I need help', {'comedy_format': 'ogiri'})]

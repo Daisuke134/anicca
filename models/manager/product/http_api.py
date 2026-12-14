@@ -10,7 +10,7 @@ import time
 import hmac
 from datetime import datetime, timezone
 from fastapi import APIRouter, HTTPException, Request
-from .interventions import InterventionStore
+from .interventions import InterventionStore, comedy_context
 from .learning_store import LearningStore
 
 log = logging.getLogger(__name__)
@@ -154,7 +154,10 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
             if not isinstance(context, dict):
                 context = {}
             context.pop('name', None)  # contract: no PII reaches the generator
-            if twin is not None:  # per-user twin: recall this subject's own memories only
+            comedy = comedy_context(context)
+            if comedy is not None:
+                context = comedy
+            elif twin is not None:  # per-user twin: recall this subject's own memories only
                 from starlette.concurrency import run_in_threadpool as _rt
                 try:
                     prof = await _rt(twin.profile, owner)
@@ -183,20 +186,22 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
                     reply = None
             model = getattr(companion, 'model', 'manager-chat')
             if reply is not None:
-                reply_to = body.get('reply_to_delivery_id')
+                # A comedy request is neither a delivery reaction nor a learning sample.
+                reply_to = body.get('reply_to_delivery_id') if comedy is None else None
+                learn = comedy is None and body.get('learning_consent') is True
                 if isinstance(reply_to, str) and reply_to:
                     try:  # reaction label source; never records the message body, never blocks the reply
                         store.observe(owner, reply_to, 'responded', time.time())
                     except (LookupError, ValueError):
                         pass
-                if twin is not None and body.get('learning_consent') is True:
+                if twin is not None and learn:
                     try:
                         await run_in_threadpool(twin.remember, owner, message, reply)
                     except Exception:
                         pass
                 # Consent-gated learning store: only explicit learning_consent=true.
                 # Masking failure stores nothing (fail closed); errors never block the reply.
-                if learning is not None and body.get('learning_consent') is True:
+                if learning is not None and learn:
                     try:
                         await run_in_threadpool(learning.append, owner, message, reply,
                                                 sorted(context.keys()), time.time())
