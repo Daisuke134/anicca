@@ -1,22 +1,33 @@
 import Foundation
 
-enum DuetStyle: String, CaseIterable {
+enum DuetStyle: String, CaseIterable, Sendable {
     case auto, comic, encourage, listen
 }
 
-struct DuetInput: Equatable {
+struct DuetInput: Equatable, Sendable {
     let text: String
     let style: DuetStyle
     let lang: String
+    var liveHistory: String? = nil
     var context: [String: String] { ["lang":lang, "duet_style":style.rawValue] }
+
+    // A legacy /chat server must reject the empty message before looking up personal data.
+    func body() throws -> Data {
+        var payload: [String: Any] = ["message": "", "duet_text": text, "context": context]
+        if let liveHistory {
+            payload["duet_scene"] = style == .comic ? "duo" : "conversation"
+            if !liveHistory.isEmpty { payload["duet_history"] = liveHistory }
+        }
+        return try JSONSerialization.data(withJSONObject: payload)
+    }
 }
 
-enum DuetAnswer: Equatable {
+enum DuetAnswer: Equatable, Sendable {
     case line(DuetStyle, String)
     case silence
 }
 
-struct DuetPolicy {
+struct DuetPolicy: Sendable {
     private struct Response: Decodable {
         let duet: Bool
         let simulated: Bool
@@ -24,21 +35,46 @@ struct DuetPolicy {
         let choice: String
         let reply: String?
     }
-    struct Request {
+    struct Request: Sendable {
         let id = UUID()
         let input: DuetInput
         let charge: Bool
+        let privateCall: Bool
     }
+    enum LivePhase: Sendable { case off, listening, waiting, speaking }
+    private(set) var live = LivePhase.off
+    private var exchanges: [String] = []
+
+    mutating func startLive(consent: Bool, quotaReached: Bool) -> Bool {
+        guard consent, !quotaReached, live == .off, !pending else { return false }
+        cancel()
+        live = .listening
+        return true
+    }
+
+    mutating func playbackEnded() {
+        guard live == .speaking else { return }
+        reply = nil
+        live = .listening
+    }
+
     private var active: Request?
     private var retry: DuetInput?
     private(set) var reply: DuetAnswer?
     var pending: Bool { active != nil }
     var failed: Bool { retry != nil }
 
-    mutating func begin(_ input: DuetInput, consent: Bool, quotaReached: Bool) -> Request? {
-        guard consent, !pending, !input.text.isEmpty, input.text.unicodeScalars.count <= 1000,
-              !quotaReached || input == retry else { return nil }
-        let request = Request(input: input, charge: input != retry)
+    mutating func begin(_ input: DuetInput, consent: Bool, quotaReached: Bool,
+                        privateCall: Bool = false) -> Request? {
+        guard consent, !pending, live == .off || live == .listening,
+              !input.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              input.text.unicodeScalars.count <= 1000, !quotaReached || input == retry else { return nil }
+        var input = input
+        if live == .listening {
+            input.liveHistory = exchanges.joined(separator: "\n")
+            live = .waiting
+        }
+        let request = Request(input: input, charge: input != retry, privateCall: privateCall || live == .waiting)
         active = request
         reply = nil
         retry = nil
@@ -47,11 +83,28 @@ struct DuetPolicy {
 
     mutating func cancel() { self = DuetPolicy() }
 
-    mutating func finish(_ id: UUID, reply: DuetAnswer?) {
-        guard let request = active, request.id == id else { return }
+    @discardableResult
+    mutating func finish(_ id: UUID, reply: DuetAnswer?, canPlay: Bool = false) -> String? {
+        guard let request = active, request.id == id else { return nil }
         active = nil
+        if live == .waiting {
+            guard canPlay, let reply else { cancel(); return nil }
+            guard case .line(_, let line) = reply else {
+                live = .listening
+                return nil
+            }
+            // Four role-labelled snippets, including separators, fit in 800 Unicode scalars.
+            func snippet(_ text: String) -> String {
+                String(text.unicodeScalars.prefix(190)).split(whereSeparator: { $0.isNewline }).joined(separator: " ")
+            }
+            exchanges.append("Human: \(snippet(request.input.text))\nAnicca: \(snippet(line))")
+            exchanges = Array(exchanges.suffix(2))
+            live = .speaking
+        }
         retry = reply == nil ? request.input : nil
         self.reply = reply
+        guard request.privateCall, canPlay, case .line(_, let line) = reply else { return nil }
+        return line
     }
 
     static func decode(_ data: Data) -> DuetAnswer? {

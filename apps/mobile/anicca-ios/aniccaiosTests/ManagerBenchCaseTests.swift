@@ -220,7 +220,8 @@ final class ManagerBenchCaseTests: XCTestCase {
 
 
 final class DuetPolicyTests: XCTestCase {
-    func testFourStylesHaveNoPersonalContext() {
+    @MainActor
+    func testFourStylesHaveNoPersonalContext() async {
         XCTAssertEqual(Set(DuetStyle.allCases.map(\.rawValue)), ["auto","comic","encourage","listen"])
         for style in DuetStyle.allCases {
             let input = DuetInput(text: "A", style: style, lang: "ja")
@@ -228,7 +229,8 @@ final class DuetPolicyTests: XCTestCase {
         }
     }
 
-    func testDeclineLimitRetryAndCancel() throws {
+    @MainActor
+    func testDeclineLimitRetryAndCancel() async throws {
         var gate = DuetPolicy()
         let input = DuetInput(text:"A", style:.comic, lang:"en")
         XCTAssertNil(gate.begin(input, consent:false, quotaReached:false))
@@ -246,7 +248,8 @@ final class DuetPolicyTests: XCTestCase {
         XCTAssertNil(gate.begin(input, consent:true, quotaReached:true))
     }
 
-    func testOldServerAndFallbackCannotBeReadAloud() {
+    @MainActor
+    func testOldServerAndFallbackCannotBeReadAloud() async {
         for raw in [#"{"reply":"legacy"}"#, #"{"duet":true,"reply":"   "}"#,
                     #"{"duet":true,"degraded":true,"reply":"fallback"}"#, #"{"duet":1,"reply":"wrong"}"#] {
             XCTAssertNil(DuetPolicy.decode(Data(raw.utf8)))
@@ -255,5 +258,94 @@ final class DuetPolicyTests: XCTestCase {
         XCTAssertEqual(DuetPolicy.decode(Data(#"{"duet":true,"simulated":true,"choice":"listen","reply":"hi"}"#.utf8)), .line(.listen, "hi"))
         XCTAssertEqual(DuetPolicy.decode(Data(#"{"duet":true,"simulated":true,"choice":"pass"}"#.utf8)), .silence)
         XCTAssertNil(DuetPolicy.decode(Data(#"{"duet":true,"simulated":true,"choice":"comic","reply":"hi","degraded":true}"#.utf8)))
+    }
+
+    @MainActor
+    func testDuetPayloadRejectsLegacyRouting() async throws {
+        let input = DuetInput(text: "確認済み", style: .listen, lang: "ja")
+        let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: input.body()) as? [String: Any])
+        XCTAssertEqual(Set(payload.keys), ["message", "duet_text", "context"])
+        XCTAssertEqual(payload["message"] as? String, "")
+        XCTAssertEqual(payload["duet_text"] as? String, input.text)
+        XCTAssertEqual(payload["context"] as? [String: String], input.context)
+    }
+
+    @MainActor
+    func testPrivateCallOnlyPlaysOneCurrentLine() async throws {
+        let input = DuetInput(text: "Hi", style: .auto, lang: "en")
+        let answer = DuetAnswer.line(.listen, "Hello")
+        var gate = DuetPolicy()
+        let manual = try XCTUnwrap(gate.begin(input, consent: true, quotaReached: false))
+        XCTAssertNil(gate.finish(manual.id, reply: answer, canPlay: true))
+        XCTAssertEqual(gate.reply, answer)
+        for result in [nil, DuetAnswer.silence, answer] {
+            let request = try XCTUnwrap(gate.begin(input, consent: true, quotaReached: false, privateCall: true))
+            let line = gate.finish(request.id, reply: result, canPlay: true)
+            XCTAssertEqual(line, result == answer ? "Hello" : nil)
+            XCTAssertNil(gate.finish(request.id, reply: answer, canPlay: true))
+        }
+        let old = try XCTUnwrap(gate.begin(input, consent: true, quotaReached: false, privateCall: true))
+        gate.cancel()
+        let current = try XCTUnwrap(gate.begin(input, consent: true, quotaReached: false, privateCall: true))
+        XCTAssertNil(gate.finish(old.id, reply: answer, canPlay: true))
+        XCTAssertTrue(gate.pending)
+        XCTAssertNil(gate.finish(current.id, reply: answer, canPlay: false))
+    }
+
+    @MainActor
+    func testLiveHostFirstExclusiveMicAndCancellation() async throws {
+        var gate = DuetPolicy()
+        let human = DuetInput(text: "host first", style: .comic, lang: "en")
+        XCTAssertFalse(gate.startLive(consent: false, quotaReached: false))
+        XCTAssertFalse(gate.startLive(consent: true, quotaReached: true))
+        XCTAssertTrue(gate.startLive(consent: true, quotaReached: false))
+        XCTAssertEqual(gate.live, .listening)
+        XCTAssertNil(gate.begin(.init(text: "  ", style: .comic, lang: "ja"), consent: true, quotaReached: false))
+        let first = try XCTUnwrap(gate.begin(human, consent: true, quotaReached: false))
+        let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: first.input.body()) as? [String: Any])
+        XCTAssertEqual(payload["duet_scene"] as? String, "duo")
+        XCTAssertNil(payload["duet_history"])
+        XCTAssertEqual(gate.live, .waiting)
+        XCTAssertNil(gate.begin(human, consent: true, quotaReached: false))
+        XCTAssertEqual(gate.finish(first.id, reply: .line(.comic, "reply"), canPlay: true), "reply")
+        XCTAssertEqual(gate.live, .speaking)
+        XCTAssertNil(gate.begin(human, consent: true, quotaReached: false))
+        gate.playbackEnded()
+        XCTAssertEqual(gate.live, .listening)
+        let second = try XCTUnwrap(gate.begin(human, consent: true, quotaReached: false))
+        XCTAssertEqual(second.input.liveHistory, "Human: host first\nAnicca: reply")
+        XCTAssertNil(gate.finish(second.id, reply: .silence, canPlay: true))
+        XCTAssertEqual(gate.live, .listening)
+        let third = try XCTUnwrap(gate.begin(human, consent: true, quotaReached: false))
+        gate.cancel()
+        XCTAssertNil(gate.finish(third.id, reply: .line(.comic, "late"), canPlay: true))
+        gate.playbackEnded()
+        XCTAssertEqual(gate.live, .off)
+    }
+
+    @MainActor
+    func testLiveHistoryIsBoundedAndClearedAfterFailure() async throws {
+        var gate = DuetPolicy()
+        XCTAssertTrue(gate.startLive(consent: true, quotaReached: false))
+        let long = String(repeating: "あ", count: 300)
+        for i in 0..<3 {
+            let input = DuetInput(text: "h\(i)" + long, style: .auto, lang: "ja")
+            let request = try XCTUnwrap(gate.begin(input, consent: true, quotaReached: false))
+            let reply = DuetAnswer.line(.listen, "a\(i)" + long)
+            XCTAssertNotNil(gate.finish(request.id, reply: reply, canPlay: true))
+            gate.playbackEnded()
+        }
+        let input = DuetInput(text: "いま", style: .auto, lang: "ja")
+        let request = try XCTUnwrap(gate.begin(input, consent: true, quotaReached: false))
+        let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: request.input.body()) as? [String: Any])
+        XCTAssertEqual(payload["duet_scene"] as? String, "conversation")
+        let history = try XCTUnwrap(payload["duet_history"] as? String)
+        XCTAssertLessThanOrEqual(history.unicodeScalars.count, 800)
+        XCTAssertFalse(history.contains("h0"))
+        XCTAssertTrue(history.contains("h1") && history.contains("a2"))
+        XCTAssertNil(gate.finish(request.id, reply: nil, canPlay: true))
+        XCTAssertEqual(gate.live, .off)
+        XCTAssertTrue(gate.startLive(consent: true, quotaReached: false))
+        XCTAssertEqual(gate.begin(input, consent: true, quotaReached: false)?.input.liveHistory, "")
     }
 }

@@ -2,14 +2,17 @@ import AVFoundation
 import Combine
 import Foundation
 import Speech
+import UIKit
 
-/// One explicit turn. No file, automatic send, automatic playback or network recognition.
+/// One explicit turn. No file, automatic send or network recognition.
 @MainActor
 final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     @Published private(set) var listening = false
     @Published private(set) var speaking = false
     @Published private(set) var busy = false
     @Published private(set) var errorMessage: String?
+
+    @Published private(set) var interruption = UUID()
 
     private let session = AVAudioSession.sharedInstance()
     private let speaker = AVSpeechSynthesizer()
@@ -18,6 +21,11 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     private var recognizer: SFSpeechRecognizer?
     private var recognition: SFSpeechRecognitionTask?
     private var capture: Task<Void, Never>?
+    private var quietTimer: Task<Void, Never>?
+    private var speechTimer: Task<Void, Never>?
+    private var onCaptureEnd: ((String?) -> Void)?
+    private var onPlaybackEnd: ((Bool) -> Void)?
+    private var partial = ""
     private var onTranscript: ((String) -> Void)?
     private var turn = UUID()
     private var active = false
@@ -25,7 +33,8 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     override init() {
         super.init()
         speaker.delegate = self
-        for name in [AVAudioSession.interruptionNotification, AVAudioSession.mediaServicesWereLostNotification] {
+        for name in [AVAudioSession.interruptionNotification, AVAudioSession.mediaServicesWereLostNotification,
+                     AVAudioSession.routeChangeNotification] {
             NotificationCenter.default.addObserver(self, selector: #selector(interrupted(_:)),
                                                    name: name, object: nil)
         }
@@ -34,11 +43,19 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     @objc private nonisolated func interrupted(_ note: Notification) {
         if let type = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
            type == AVAudioSession.InterruptionType.ended.rawValue { return }
-        Task { @MainActor [weak self] in self?.stopAll() }
+        if note.name == AVAudioSession.routeChangeNotification {
+            guard let reason = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+                  reason == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue else { return }
+        }
+        Task { @MainActor [weak self] in
+            self?.stopAll()
+            self?.interruption = UUID()
+        }
     }
 
-    func listen(lang: String, onText: @escaping (String) -> Void) {
+    func listen(lang: String, onEnd: ((String?) -> Void)? = nil, onText: @escaping (String) -> Void) {
         stopAll()
+        onCaptureEnd = onEnd
         let id = turn
         busy = true
         onTranscript = onText
@@ -58,17 +75,21 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
             }
             guard !Task.isCancelled, self?.turn == id else { return }
             guard speech else { self?.permissionDenied(lang); return }
+            guard UIApplication.shared.applicationState == .active else {
+                self?.endCapture(nil)
+                return
+            }
             self?.startCapture(id: id, lang: lang)
             do { try await Task.sleep(nanoseconds: 30_000_000_000) } catch { return }
-            if self?.turn == id { self?.stopListening() }
+            if self?.turn == id { self?.endCapture(nil) }
         }
     }
 
     private func permissionDenied(_ lang: String) {
-        stopListening()
         errorMessage = lang == "ja"
             ? "マイクと音声認識の許可が必要です。文字でも入力できます。"
             : "Allow microphone and speech recognition access, or type your message."
+        endCapture(nil)
     }
 
     private func startCapture(id: UUID, lang: String) {
@@ -78,8 +99,8 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
         let locale = Locale(identifier: lang == "ja" ? "ja-JP" : "en-US")
         guard let recognizer = SFSpeechRecognizer(locale: locale),
               recognizer.supportsOnDeviceRecognition, recognizer.isAvailable else {
-            stopListening()
             errorMessage = unavailable
+            endCapture(nil)
             return
         }
         do {
@@ -90,14 +111,17 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
             let input = engine.inputNode
             let format = input.outputFormat(forBus: 0)
             guard format.sampleRate > 0, format.channelCount > 0 else {
-                stopListening()
                 errorMessage = unavailable
+                endCapture(nil)
                 return
             }
             let request = SFSpeechAudioBufferRecognitionRequest()
             request.requiresOnDeviceRecognition = true
             request.shouldReportPartialResults = true
-            Self.installTap(input, request: request)
+            Self.installTap(input, request: request) { [weak self] in
+                guard let self, self.turn == id, !self.partial.isEmpty else { return }
+                self.armQuietTimer(id)
+            }
             self.engine = engine
             self.recognizer = recognizer
             recognition = recognizer.recognitionTask(with: request) { @Sendable [weak self] result, error in
@@ -106,10 +130,18 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
                 let failed = error != nil
                 Task { @MainActor [weak self] in
                     guard let self, self.turn == id else { return }
-                    if let text, !text.isEmpty { self.onTranscript?(text) }
-                    guard self.turn == id, final || failed else { return }
-                    self.stopListening()
-                    if failed && !final { self.errorMessage = unavailable }
+                    if failed && !final {
+                        self.errorMessage = unavailable
+                        self.endCapture(nil)
+                        return
+                    }
+                    let line = text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                    if !line.isEmpty, line != self.partial {
+                        self.partial = line
+                        self.onTranscript?(line)
+                        self.armQuietTimer(id)
+                    }
+                    if final, self.turn == id { self.endCapture(line.isEmpty ? nil : line) }
                 }
             }
             engine.prepare()
@@ -117,21 +149,49 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
             busy = false
             listening = true
         } catch {
-            stopListening()
             errorMessage = unavailable
+            endCapture(nil)
         }
     }
 
     // AVAudioEngine invokes this on the audio thread. Never inherit MainActor here.
     private nonisolated static func installTap(_ input: AVAudioInputNode,
-                                              request: SFSpeechAudioBufferRecognitionRequest) {
+                                              request: SFSpeechAudioBufferRecognitionRequest,
+                                              voiced: @escaping @MainActor @Sendable () -> Void) {
         input.installTap(onBus: 0, bufferSize: 1024, format: nil) { buffer, _ in
             request.append(buffer)
+            // A partial transcript can lag behind the speaker. Also defer the boundary
+            // while the microphone still has voice-level energy (roughly -40 dBFS).
+            guard let samples = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return }
+            let count = Int(buffer.frameLength)
+            var power: Float = 0
+            for i in 0..<count { power += samples[i] * samples[i] }
+            if power > 0.0001 * Float(count) { Task { @MainActor in voiced() } }
         }
+    }
+
+    private func armQuietTimer(_ id: UUID) {
+        guard onCaptureEnd != nil, turn == id else { return }
+        quietTimer?.cancel()
+        quietTimer = Task { [weak self] in
+            do { try await Task.sleep(nanoseconds: 1_100_000_000) } catch { return }
+            guard let self, self.turn == id, !self.partial.isEmpty else { return }
+            self.endCapture(self.partial)
+        }
+    }
+
+    private func endCapture(_ text: String?) {
+        let done = onCaptureEnd
+        stopListening()
+        done?(text)
     }
 
     func stopListening() {
         turn = UUID()
+        quietTimer?.cancel()
+        quietTimer = nil
+        onCaptureEnd = nil
+        partial = ""
         capture?.cancel()
         capture = nil
         engine?.stop()
@@ -146,9 +206,13 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
         if !speaking { deactivate() }
     }
 
-    func speak(_ text: String, lang: String) {
+    func speak(_ text: String, lang: String, onEnd: ((Bool) -> Void)? = nil) {
         stopAll()
-        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        guard UIApplication.shared.applicationState == .active,
+              !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            onEnd?(false)
+            return
+        }
         do {
             try session.setCategory(.playback, mode: .spokenAudio)
             try session.setActive(true)
@@ -156,14 +220,23 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
             let line = AVSpeechUtterance(string: text)
             line.voice = AVSpeechSynthesisVoice(language: lang == "ja" ? "ja-JP" : "en-US")
             utterance = line
+            onPlaybackEnd = onEnd
             speaking = true
             speaker.speak(line)
+            speechTimer = Task { [weak self] in
+                do { try await Task.sleep(nanoseconds: 90_000_000_000) } catch { return }
+                self?.endPlayback(line, success: false)
+            }
         } catch {
             errorMessage = lang == "ja" ? "読み上げを開始できません。" : "Could not start playback."
+            onEnd?(false)
         }
     }
 
     func stopAll() {
+        speechTimer?.cancel()
+        speechTimer = nil
+        onPlaybackEnd = nil
         utterance = nil
         speaker.stopSpeaking(at: .immediate)
         speaking = false
@@ -177,16 +250,18 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
         active = false
     }
 
+    private func endPlayback(_ line: AVSpeechUtterance, success: Bool) {
+        guard utterance === line else { return }
+        let done = onPlaybackEnd
+        stopAll()
+        done?(success)
+    }
+
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish line: AVSpeechUtterance) {
-        Task { @MainActor [weak self] in
-            guard let self, self.utterance === line else { return }
-            self.utterance = nil
-            self.speaking = false
-            self.deactivate()
-        }
+        Task { @MainActor [weak self] in self?.endPlayback(line, success: true) }
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel line: AVSpeechUtterance) {
-        speechSynthesizer(synthesizer, didFinish: line)
+        Task { @MainActor [weak self] in self?.endPlayback(line, success: false) }
     }
 }
