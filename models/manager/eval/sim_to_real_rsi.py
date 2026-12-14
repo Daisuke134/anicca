@@ -5,6 +5,7 @@ import json
 import math
 from collections import Counter
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import Sequence
 
 
@@ -76,9 +77,35 @@ def audit_sim_to_real_and_rsi(
     }
 
 
+@dataclass(frozen=True)
+class ForecastDefinition:
+    target: str
+    scale: str
+    origin: str
+    window_sec: int
+
+
+# Add an entry only after verifying the producer records its prediction before
+# the action. Current iOS v13 stores allocation probabilities, not forecasts.
+# Keyed by (surface, policy_version, backend). A target change needs a new version.
+REVIEWED_FORECASTS = MappingProxyType({})
+
+
+def _verified_backend(surface, policy_version, target, window_sec):
+    scale = "engagement_0_half_1" if target == "proximal_engagement" else "unit_rating"
+    required = ForecastDefinition(target, scale, "decision", 1800)
+    matches = [
+        backend for (s, version, backend), definition in REVIEWED_FORECASTS.items()
+        if (s, version) == (surface, policy_version) and _identifier(backend)
+        and definition == required and type(definition.window_sec) is int
+        and definition.window_sec == window_sec
+    ]
+    return matches[0] if len(matches) == 1 else None
+
+
 def audit_journal(path, *, surface, policy_version, prediction_target, kl_drift):
-    """Caller must verify which outcome the policy predicted before this audit."""
-    from models.manager.product.export_cases import export_journal_cases
+    """Audit one pre-registered forecast and its matching outcome."""
+    from models.manager.product.export_cases import WINDOW_SEC, export_journal_cases
 
     if not _identifier(surface) or not _identifier(policy_version):
         raise ValueError("One surface and policy version required")
@@ -89,6 +116,8 @@ def audit_journal(path, *, surface, policy_version, prediction_target, kl_drift)
     }
     if not isinstance(prediction_target, str) or prediction_target not in windows:
         raise ValueError("Declare the original prediction target")
+    backend = _verified_backend(surface, policy_version, prediction_target, WINDOW_SEC)
+    unverified = 0
     rows = export_journal_cases(path, include_synthetic=False)["cases"]
     pairs = []
     for row in rows:
@@ -98,6 +127,9 @@ def audit_journal(path, *, surface, policy_version, prediction_target, kl_drift)
         person, case = row.get("person_id"), row.get("case_id")
         if not _identifier(person) or not _identifier(case):
             continue
+        verified = (backend is not None and row.get("backend") == backend
+                    and row.get("fallback") is False)
+        unverified += int(not verified)
         chosen = row.get("chosen_action_id")
         arm = row.get("treatment_assigned")
         status = row.get("outcome_status")
@@ -111,14 +143,20 @@ def audit_journal(path, *, surface, policy_version, prediction_target, kl_drift)
         )
         if prediction_target == "post_exposure_benefit":
             mature = mature and arm is True and row.get("delivery_confirmed") is True
+        # Retain invalid entries as ineligible pairs to reject both copies
+        # of a duplicate decision, including a conflicting producer.
+        mature = mature and verified
         preds = row.get("sim_predictions")
         prediction = preds.get(chosen) if isinstance(preds, dict) and mature else None
         pairs.append(SimRealPair(
             json.dumps([person, case]), prediction, row.get(prediction_target),
             row.get("is_synthetic"), mature=mature,
         ))
+    metrics = audit_sim_to_real_and_rsi(pairs, kl_drift=kl_drift)
     return {
+        **metrics,
         "prediction_target": prediction_target,
         "benefit_window": windows[prediction_target],
-        **audit_sim_to_real_and_rsi(pairs, kl_drift=kl_drift),
+        "unverified_definition": unverified,
+        "fast_rsi_allowed": metrics["drift_budget_ok"] and metrics["real_cases"] > 0,
     }

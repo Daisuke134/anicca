@@ -39,9 +39,15 @@ def test_thresholds_only_tighten_and_report_the_right_gate():
         rsi.audit_sim_to_real_and_rsi(pairs(), kl_drift=float('nan'))
 
 
+def register_fixture(monkeypatch, policy, target):
+    definition = rsi.ForecastDefinition(target, "unit_rating", "decision", 1800)
+    monkeypatch.setattr(rsi, "REVIEWED_FORECASTS", {("chat", policy, "manager-v3"): definition})
+
+
 def test_journal_uses_mature_executed_action_and_named_target_only(monkeypatch):
     from models.manager.product import export_cases
-    good = dict(surface="chat", policy_version="v1", schema_version="v2", person_id="hidden",
+    register_fixture(monkeypatch, "v1", "participant_benefit")
+    good = dict(backend="manager-v3", fallback=False, surface="chat", policy_version="v1", schema_version="v2", person_id="hidden",
                 treatment_assigned=False, chosen_action_id="no_send", outcome_status="control_observed",
                 sim_predictions={"no_send": .5, "joke": .1}, is_synthetic=False,
                 proximal_engagement=0, participant_benefit=.5)
@@ -58,7 +64,8 @@ def test_journal_uses_mature_executed_action_and_named_target_only(monkeypatch):
     assert 'hidden' not in str(report)
 
 
-def test_integrated_v2_linkage_and_revocation(tmp_path):
+def test_integrated_v2_linkage_and_revocation(tmp_path, monkeypatch):
+    register_fixture(monkeypatch, "manager-v3-dev", "participant_benefit")
     from models.manager.product.tests.test_micro_intervention_loop import (
         T0, _v2_decision, _v2_event, ingest,
     )
@@ -79,7 +86,7 @@ def test_integrated_v2_linkage_and_revocation(tmp_path):
 
 def test_exposure_audit_cannot_reuse_an_assignment_rating(monkeypatch):
     from models.manager.product import export_cases
-    send = dict(surface="chat", policy_version="v1", schema_version="v2", person_id="a",
+    send = dict(backend="manager-v3", fallback=False, surface="chat", policy_version="v1", schema_version="v2", person_id="a",
                 treatment_assigned=True, chosen_action_id="joke", outcome_status="responded_in_window",
                 sim_predictions={"no_send": .5, "joke": .1}, is_synthetic=False,
                 participant_benefit=.1)
@@ -92,6 +99,7 @@ def test_exposure_audit_cannot_reuse_an_assignment_rating(monkeypatch):
         return {"cases": [dict(row, case_id=str(i)) for i, row in enumerate(rows)]}
     monkeypatch.setattr(export_cases, "export_journal_cases", export)
     def check(target):
+        register_fixture(monkeypatch, "v1", target)
         return rsi.audit_journal("test", surface="chat", policy_version="v1",
                                  prediction_target=target, kl_drift=.01)
     assert check("participant_benefit")["benefit_window"] == "assignment"
@@ -101,3 +109,46 @@ def test_exposure_audit_cannot_reuse_an_assignment_rating(monkeypatch):
     actual = check("post_exposure_benefit")
     assert actual["benefit_window"] == "confirmed_sends_after_delivery"
     assert actual["real_cases"] == 1 and actual["real_mae"] == .6
+
+
+def test_caller_cannot_relabel_unregistered_predictions(monkeypatch):
+    from models.manager.product import export_cases
+    row = dict(surface="chat", policy_version="v13-chat-companion", schema_version="v2",
+               person_id="private", treatment_assigned=True, chosen_action_id="chat_reply",
+               outcome_status="responded_in_window", sim_predictions={"chat_reply": .8},
+               is_synthetic=False, participant_benefit=.8, backend="fixture", fallback=False)
+    monkeypatch.setattr(export_cases, "export_journal_cases",
+                        lambda *_, **kw: {"cases": [dict(row, case_id=str(i)) for i in range(50)]})
+    r = rsi.audit_journal("x", surface="chat", policy_version=row["policy_version"],
+                          prediction_target="participant_benefit", kl_drift=.01)
+    assert r["real_cases"] == 0 and not r["medium_slow_rsi_allowed"]
+    assert not r["fast_rsi_allowed"]
+    assert r["unverified_definition"] == 50 and "private" not in str(r)
+
+
+@pytest.mark.parametrize("mismatch", [
+    {"target": "proximal_engagement"}, {"window_sec": 1209600}, {"window_sec": 1800.0},
+    {"scale": "visit_probability"}, {"origin": "delivery"}, {"origin": "after_outcome"},
+])
+def test_forecast_contract_must_match_observation(monkeypatch, mismatch):
+    from dataclasses import replace
+    from models.manager.product import export_cases
+    row = dict(surface="chat", policy_version="v1", schema_version="v2", person_id="a",
+               treatment_assigned=True, chosen_action_id="joke", outcome_status="responded_in_window",
+               sim_predictions={"joke": .1}, is_synthetic=False, participant_benefit=.1,
+               backend="test", fallback=False)
+    key = ("chat", "v1", "test")
+    valid = rsi.ForecastDefinition("participant_benefit", "unit_rating", "decision", 1800)
+    registry = {key: replace(valid, **mismatch)}
+    monkeypatch.setattr(rsi, "REVIEWED_FORECASTS", registry)
+    rows = [row, dict(row, backend="other"), dict(row, fallback=True), dict(row, fallback=None)]
+    monkeypatch.setattr(export_cases, "export_journal_cases",
+                        lambda *_, **kw: {"cases": [dict(x, case_id=str(i)) for i, x in enumerate(rows)]})
+    def audit():
+        return rsi.audit_journal("x", surface="chat", policy_version="v1",
+                                 prediction_target="participant_benefit", kl_drift=.01)
+    assert audit()["unverified_definition"] == 4
+    registry[key] = valid
+    assert audit()["real_cases"] == 1 and audit()["unverified_definition"] == 3
+    registry["chat", "v1", "other"] = valid
+    assert audit()["real_cases"] == 0
