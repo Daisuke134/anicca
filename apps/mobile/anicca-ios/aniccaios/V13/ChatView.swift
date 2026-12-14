@@ -4,6 +4,7 @@ import SwiftUI
 struct ChatView: View {
     @EnvironmentObject private var state: OnboardingState
     @State private var draft = ""
+    @State private var returnEcho: (edit: String, until: ContinuousClock.Instant)?
     @State private var inviteAfter: UUID?
     @State private var messages: [ChatMessage] = ChatView.loadMessages()
     // 非ターンバイターン(Muse式): 返答を待たずに次を送れる。pending=応答待ちの数。
@@ -337,6 +338,13 @@ struct ChatView: View {
     // any number of newlines and must remain editable without spending a turn.
     private var composerText: Binding<String> {
         Binding(get: { draft }, set: { edited in
+            // Return can submit before the vertical field writes its trailing
+            // newline. Consume only that exact echo, never the next real edit.
+            if draft.isEmpty, let echo = returnEcho, edited == echo.edit, ContinuousClock.now <= echo.until {
+                returnEcho = nil
+                return
+            }
+            returnEcho = nil
             if focused, !dictating, edited == draft + "\n" {
                 send()
             } else {
@@ -356,7 +364,7 @@ struct ChatView: View {
                     .lineLimit(1...4).focused($focused)
                     .font(.body)
                     .submitLabel(.send)
-                    .onSubmit { send() }
+                    .onSubmit { send(fromReturn: true) }
                     .disabled(dictating)
                     .frame(minHeight: 44)
                     .accessibilityIdentifier("v13-chat-input")
@@ -440,11 +448,12 @@ struct ChatView: View {
     /// 直前のアニッチャの返信 (= 判断 1 件) の ID。次にユーザーが送ったら、その判断への responded を記録する。
     @State private var stimulusId: String? = nil
 
-    private func send() {
+    private func send(fromReturn: Bool = false) {
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !dictating, !text.isEmpty else { return }   // 返答待ちでも送れる
         if quotaReached() { showGate = true; return }
         quotaCount()
+        returnEcho = fromReturn ? (draft + "\n", .now.advanced(by: .milliseconds(250))) : nil
         draft = ""
         let replyTo = stimulusId
         stimulusId = nil
