@@ -21,11 +21,12 @@ class ChatReturn(unittest.TestCase):
     def test_return_event_orders(self):
         binding = VIEW[VIEW.index("private var composerText:"):VIEW.index("private var inputBar:")]
         binding = binding.replace("get: { draft }", "get: { [self] in draft }").replace("set: { edited in", "set: { [self] edited in")
-        submit = re.search(r'\.onSubmit \{ (send\(.*?\)) \}', VIEW).group(1)
+        self.assertIn('.id(composerID)', VIEW)
+        submit = re.search(r'\.onSubmit \{ \[editor = composerID\] in (send\(.*?\)) \}', VIEW).group(1)
         start = VIEW.index('private func send(')
         send = VIEW[start:VIEW.index('let replyTo = stimulusId', start)]
         marker = '\n'.join(line.replace('@State ', '') for line in VIEW.splitlines()
-                           if '@State private var returnEcho' in line)
+                           if '@State private var composerID' in line)
         test = r'''
 import Foundation
 struct Binding<T> { let get: () -> T; let set: (T) -> Void }
@@ -36,16 +37,28 @@ final class Probe {
     func quotaCount() { count += 1 }
 ''' + marker + '\n' + binding + '\n' + send + '''
     }
-    func enter() { ''' + submit + ''' }
+    func field() -> Binding<String> { composerText }
+    func enter() { submitter()() }
+    func submitter() -> () -> Void { { [self, editor = composerID] in ''' + submit + ''' } }
     func edit(_ text: String) { composerText.set(text) }
 }
 ''' + r'''
+let repeated = Probe()
+let oldField = repeated.field()
+oldField.set("こんにちは\n")
+oldField.set("こんにちは\n")
+if repeated.count != 1 || !repeated.draft.isEmpty { print("old field restored a submitted message"); exit(1) }
 for keyFirst in [true,false] {
     let p = Probe()
-    if keyFirst { p.enter() }
-    p.edit("こんにちは\n")
-    if !keyFirst { p.enter() }
+    let old = p.field(), enter = p.submitter()
+    if keyFirst { enter() }
+    old.set("こんにちは\n")
+    if !keyFirst { enter() }
     if p.count != 1 || !p.draft.isEmpty { print("stale input or duplicate send"); exit(1) }
+    p.edit("次の下書き")
+    old.set("こんにちは")
+    enter()
+    precondition(p.count == 1 && p.draft == "次の下書き")
     p.edit("こんにちは")
     p.enter()
     precondition(p.count == 2 && p.draft.isEmpty)
@@ -54,7 +67,6 @@ for keyFirst in [true,false] {
 }
 let paste = Probe()
 paste.enter()
-Thread.sleep(forTimeInterval: 0.3)
 paste.edit("こんにちは\n")
 precondition(paste.draft == "こんにちは\n" && paste.count == 1)
 let p = Probe()
