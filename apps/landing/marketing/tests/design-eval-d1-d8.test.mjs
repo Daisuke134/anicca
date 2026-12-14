@@ -1,0 +1,65 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const read = (rel) => readFileSync(path.join(root, rel), "utf8");
+const manifest = JSON.parse(read("route-manifest.json")).files;
+
+for (const locale of ["en", "ja"]) {
+  const html = read(`pages/${locale}.html`);
+
+  test(`${locale}: D1 image-first ratio >= 4:1 and gallery precedes optional video stage`, () => {
+    const imgs = (html.match(/<img\b/gi) || []).length;
+    const videos = (html.match(/<video\b/gi) || []).length;
+    assert.ok(imgs >= 4, `${locale}: expected >= 4 <img> tags, got ${imgs}`);
+    assert.ok(videos <= 1, `${locale}: expected <= 1 <video> tag, got ${videos}`);
+    if (videos > 0) {
+      assert.ok(imgs / videos >= 4, `${locale}: image:video ratio must be >= 4:1 (got ${imgs}:${videos})`);
+    }
+    const appIdx = html.indexOf('id="app"');
+    const demoIdx = html.indexOf('id="demo"');
+    assert.ok(appIdx !== -1 && demoIdx !== -1 && appIdx < demoIdx, `${locale}: #app image gallery must appear before #demo video stage`);
+  });
+
+  test(`${locale}: D2/D3/D4/D5/D7 muse.ai parity, real App Store reviews, BehaviorBench, zero jargon, J-StarX`, () => {
+    // D2: Real App Store proof + Boba-style survey slot
+    assert.match(html, /4\.53★/);
+    assert.match(html, /49/);
+    assert.match(html, /vivi3792/);
+    assert.match(html, /v1\.12\.5/);
+
+    // D3: Clinging-reduction outcome-first hero
+    assert.match(html, /landing-rebus-headline/);
+    assert.match(html, locale === "en" ? /Let go of clinging/i : /執着を手放す/);
+
+    // D4: Zero internal jargon, zero Unmeasured placeholders, zero broken glyphs
+    assert.doesNotMatch(
+      html,
+      /served as native MP4|ネイティブMP4|Ontology|オントロジー|One flesh|ワンフレッシュ|ManagerBench rank|Unmeasured|未計測|\uFFFD/i
+    );
+
+    // D5: BehaviorBench same-arena leaderboard + ClingingBench v1
+    assert.match(html, /BehaviorBench/);
+    assert.match(html, /Anicca Halo-Gemma-2B/);
+    assert.match(html, /OSim-8B/);
+    assert.match(html, /ClingingBench v1/);
+
+    // D7: Backed by J-StarX typo fix + trust section
+    assert.match(html, /Backed by J-StarX/);
+    assert.doesNotMatch(html, /Backed by J-Star</);
+    assert.match(html, /id="trust"/);
+  });
+
+  test(`${locale}: route-manifest.json sha256 matches shipped bytes`, () => {
+    const hash = createHash("sha256").update(html).digest("hex");
+    const routes = locale === "en" ? ["/", "/en"] : ["/ja"];
+    for (const route of routes) {
+      const entry = manifest.find((m) => m.public_route === route);
+      assert.ok(entry, `Missing route-manifest entry for ${route}`);
+      assert.equal(entry.sha256, hash, `route-manifest sha256 mismatch for ${route}`);
+    }
+  });
+}
