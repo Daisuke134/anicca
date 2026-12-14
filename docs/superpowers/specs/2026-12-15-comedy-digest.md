@@ -7,3 +7,7 @@ historical diff to fail before and pass after. Both a directory scan and
 another commit containing the same bytes must still raise a finding. Keep
 the detector, configuration, checkout and full-history job unchanged.
 Do not print matches or include report content from the research packet.
+
+The subsequent order-swapped summary in the same research branch produced
+a second finding in job 152058346475. Independently repeat both controls for
+that file. The tests must detect the same content elsewhere for both files.

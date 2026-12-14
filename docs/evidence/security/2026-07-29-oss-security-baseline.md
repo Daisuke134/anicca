@@ -327,3 +327,19 @@ the detector nor any path is excluded. Gitleaks 8.30.1 scope controls
 use identical summary bytes in a different commit and in a current tree.
 
 `5c53e3ac6f40b1690c2c48f861f39f4625b47124:comedy/research/2026-12-15-mechanism-conditioned-summary.json:generic-api-key:167`
+
+### 2026-12-15 follow-up, order-swapped judge
+
+The next research commit added a separate summary. Full-history job
+152058346475 reports a second finding at the same line number in this
+different file. The value is one of eight 64-character hexadecimal file
+digests in the hashes table. The summary reports source_hashes_match true.
+We verified the structure and SHA-256 of the summary only. No underlying
+packet was available for independent verification. The summary digest is
+d6653886e1759e0d134f534691de72b982bd258fae7c68709ae5748192b0c3fb.
+
+Gitleaks 8.30.1 detected this historical entry before the addition below.
+A new commit and a current-tree scan using the same bytes still trigger
+the rule. The scope is restricted to this one historical finding.
+
+`2265ad034a50e82f36d44e99a34bdeca8a4dbb47:comedy/research/2026-12-15-order-swapped-judge-summary.json:generic-api-key:167`
