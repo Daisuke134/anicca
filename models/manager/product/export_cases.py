@@ -65,52 +65,62 @@ def export_cases(path, now=None):
 
 
 def _v2_outcome(decision, events, now, window_sec):
-    decision_at = decision['decision_point_at']
-    in_window = [
-        e for e in events
-        if decision_at <= e['observed_at'] <= min(now, decision_at + window_sec)
-    ]
+    decision_at = decision.get('decision_point_at')
+    times = [decision_at, now, window_sec, *(e.get('observed_at') for e in events)]
+    if any(type(t) not in (int, float) or not math.isfinite(t) for t in times) or window_sec < 0:
+        raise ValueError('invalid observation time')
+    end = decision_at + window_sec
+    cutoff = min(now, end)
+    in_window = [e for e in events if decision_at <= e['observed_at'] <= cutoff]
 
-    benefit_events = [
-        e for e in in_window
-        if e['event'] == 'benefit_check'
-        and type(e.get('benefit_score')) in (int, float)
-        and 0 <= e['benefit_score'] <= 1 and math.isfinite(e['benefit_score'])
-    ]
-    participant_benefit = None
-    if benefit_events:
-        latest_benefit = max(benefit_events, key=lambda e: e['observed_at'])
-        participant_benefit = float(latest_benefit['benefit_score'])
-
-    if not decision['treatment_assigned']:
-        if now < decision_at + window_sec:
-            return None, 'window_open', participant_benefit
-        in_window_names = {e['event'] for e in in_window}
-        if in_window_names & POSITIVE_EVENTS:
-            return 1.0, 'control_observed', participant_benefit
-        if in_window_names & ENGAGED:
-            return 0.5, 'control_observed', participant_benefit
-        return 0.0, 'control_observed', participant_benefit
-
-    # The journal is in callback arrival order, not necessarily event order.
-    # Equal timestamps are possible when the client records whole seconds.
+    # Journal order is callback order. Use the earliest linked receipt in event
+    # time, including a rating in the same whole second as that receipt.
+    treated = decision['treatment_assigned']
     delivered_at = min(
         (e['observed_at'] for e in in_window if e['event'] in DELIVERY_EVENTS),
         default=None,
+    ) if treated else None
+
+    # Preserve the assignment-based endpoint for both arms, even if delivery
+    # failed. If the latest score predates delivery, all earlier ones do too.
+    latest = max(
+        (e for e in in_window if e['event'] == 'benefit_check'
+         and type(e.get('benefit_score')) in (int, float) and 0 <= e['benefit_score'] <= 1),
+        key=lambda e: e['observed_at'], default=None,
     )
-    if delivered_at is None:
-        return None, 'delivery_unconfirmed', participant_benefit
-    if now < decision_at + window_sec:
-        return None, 'window_open', participant_benefit
+    score = float(latest['benefit_score']) if latest else None
+    exposed = delivered_at is not None and latest is not None and latest['observed_at'] >= delivered_at
+    engagement, status = _v2_engagement(in_window, treated, delivered_at, now < end)
+    return {
+        'proximal_engagement': engagement,
+        'outcome_status': status,
+        'participant_benefit': score,
+        'delivery_confirmed': delivered_at is not None,
+        'post_exposure_benefit': score if exposed else None,
+    }
+
+
+def _v2_engagement(in_window, treated, delivered_at, window_open):
+    if treated and delivered_at is None:
+        return None, 'delivery_unconfirmed'
+    if window_open:
+        return None, 'window_open'
+    if not treated:
+        in_window_names = {e['event'] for e in in_window}
+        if in_window_names & POSITIVE_EVENTS:
+            return 1.0, 'control_observed'
+        if in_window_names & ENGAGED:
+            return 0.5, 'control_observed'
+        return 0.0, 'control_observed'
 
     reactions = {e['event'] for e in in_window if e['observed_at'] >= delivered_at}
     if reactions & POSITIVE_EVENTS:
-        return 1.0, 'responded_in_window', participant_benefit
+        return 1.0, 'responded_in_window'
     if reactions & ENGAGED:
-        return 0.5, 'engaged_in_window', participant_benefit
+        return 0.5, 'engaged_in_window'
     if reactions & NEGATIVE_EVENTS:
-        return 0.0, 'skipped_after_delivery', participant_benefit
-    return 0.0, 'no_reaction_after_delivery', participant_benefit
+        return 0.0, 'skipped_after_delivery'
+    return 0.0, 'no_reaction_after_delivery'
 
 
 def _unique_fields(pairs):
@@ -287,9 +297,6 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
         verified = [e for e in linked if e.get('is_synthetic') is is_synthetic
                     or ('is_synthetic' not in e and e['event'] != 'benefit_check')]
         counts['unverified_events'] += len(linked) - len(verified)
-        proximal_engagement, outcome_status, participant_benefit = _v2_outcome(
-            decision, verified, now, window_sec,
-        )
 
         if is_synthetic:
             counts['synthetic_cases'] += 1
@@ -315,9 +322,7 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
             'policy_version': decision['policy_version'],
             'backend': decision['backend'],
             'fallback': decision['fallback'],
-            'proximal_engagement': proximal_engagement,
-            'participant_benefit': participant_benefit,
-            'outcome_status': outcome_status,
+            **_v2_outcome(decision, verified, now, window_sec),
             'is_synthetic': is_synthetic,
         })
 

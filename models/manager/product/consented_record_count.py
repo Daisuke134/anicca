@@ -49,6 +49,8 @@ class ArmFollowup:
     benefit_observed: int = 0
     benefit_pending: int = 0
     benefit_missing: int = 0
+    delivery_confirmed: int = 0
+    post_exposure_benefit_observed: int = 0
 
 
 @dataclass
@@ -98,6 +100,10 @@ def count_journal(path: str | os.PathLike, now: float | None = None,
         arm.decisions += 1
         if c['outcome_status'] == 'delivery_unconfirmed':
             arm.delivery_unconfirmed += 1
+        if c['delivery_confirmed']:
+            arm.delivery_confirmed += 1
+        if c['post_exposure_benefit'] is not None:
+            arm.post_exposure_benefit_observed += 1
         if c['participant_benefit'] is not None:
             arm.benefit_observed += 1
         elif now < c['decision_point_at'] + WINDOW_SEC:

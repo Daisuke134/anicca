@@ -221,15 +221,20 @@ def ingest(path, owner, body):
 def summarize(path):
     """One linked in-window participant rating per treated case.
 
-    Preserve the historical response keys. A rating above the legacy threshold
-    is a descriptive proxy only, not a measured causal reduction in suffering.
+    Preserve historical real_* totals by assignment, including failed sends.
+    Report confirmed exposure separately. Neither measures causal relief.
     """
     from .export_cases import export_journal_cases
     result = export_journal_cases(path)
     treated = [c for c in result['cases'] if c['treatment_assigned']]
     rated = [c for c in treated if c['participant_benefit'] is not None]
     positive = [c for c in rated if c['participant_benefit'] >= 0.6]
+    after_delivery = [c['post_exposure_benefit'] for c in treated if c['post_exposure_benefit'] is not None]
     return {
+        'measurement_basis': 'send_assignment',
+        'delivery_confirmed': sum(c['delivery_confirmed'] for c in treated),
+        'post_exposure_benefit_observed': len(after_delivery),
+        'post_exposure_benefit_at_least_0_6': sum(score >= 0.6 for score in after_delivery),
         'real_decisions_total': len(treated),
         'real_outcomes_measured': len(rated),
         'real_suffering_reduced_count': len(positive),
