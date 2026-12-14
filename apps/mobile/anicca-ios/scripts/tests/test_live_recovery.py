@@ -55,7 +55,7 @@ MAIN = """
 }
 @main struct Check {
     @MainActor static func main() async throws {
-        for (index,line) in ["通話を終了して。","通話 終了","会話を終えて","End the call!",
+        for (index,line) in ["通話を終了して。","通話 終了","通話を、終了して。","会話を終えて","End the call!",
                              "HANG UP","Terminar la llamada.","Raccroche.",
                              "Anruf beenden","Encerrar a chamada"].enumerated() {
             let call = Call()
@@ -144,5 +144,5 @@ class LiveRecovery(unittest.TestCase):
             exe = Path(d) / "replay"
             subprocess.run(["swiftc", "-parse-as-library", str(path), "-o", str(exe)], check=True, timeout=90)
             out = subprocess.check_output([str(exe)], text=True, timeout=12)
-        self.assertEqual(len(out.splitlines()), 23)
+        self.assertEqual(len(out.splitlines()), 24)
         self.assertNotIn("false", out)
