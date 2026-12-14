@@ -224,7 +224,25 @@ enum DecisionRecordBuilder {
     var pending: [Data] { current?.queue.map(\.data) ?? [] }
     private var knownCases: [KnownCase] { current?.cases ?? [] }
 
+    // A survey invitation is valid only for the same participant and consent epoch.
+    // Never persist this capability or send it to analytics.
+    struct SurveyPermission: Equatable {
+        let owner: String
+        let revision: UUID
+
+        func allows(current: SurveyPermission?, synthetic: Bool) -> Bool {
+            !synthetic && self == current
+        }
+    }
+
+    private var consentRevision = UUID()
+    var surveyPermission: SurveyPermission? {
+        guard let key = scope, state(key)?.consent == true else { return nil }
+        return SurveyPermission(owner: key, revision: consentRevision)
+    }
+
     func setConsent(_ on: Bool, at: Date = Date()) {
+        consentRevision = UUID()
         retireLegacyQueue()
         // 認証切替中は直前の同意の停止だけを許す。本人が確定するまで送信しない。
         guard let key = scope ?? (on ? nil : lastIdentifiedScope), var value = state(key) else { return }

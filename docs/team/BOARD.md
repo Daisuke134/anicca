@@ -394,3 +394,4 @@
 - 2026-11-26 / Muse / muse/e2e-gate-certify-846: gate run 45722754240 の失敗を実証で切り分け（02の Apple Account シート dismiss 競合が根本原因、03-05は cascade）。subflow の dismiss を repeat 化し、CURRENT_PROJECT_VERSION を認定対象の ASC build 846 に合わせて stamp。あわせて #9420 の Swift コンパイル不能（guard 内 trailing closure）を修正し product tests 19 PASS。
 - 2026-11-26 / Muse / gate run 45736956155: 全フロー失敗。原因は自PRの repeat.commands インデント誤り（parse error、01/02）＋ cascade（03-05）。sibling の実証形に合わせて修正し再dispatchする。
 - 2026-11-27 / Cursor / T1127-1915-MARITIME-SIM-WIRE: Railway /lm のサインイン後にオンボーディング回答を集め、サーバ側で Maritime /chat の sim payload へ写像する。iOS の self_love / letting_go / procrastination は sim enum に無く、改名せず fail closed。モデルは未変更。ローカルのデプロイ済み server /chat は focus+stress+weekly+hour 9 で 200。api.maritime.sh は認証なしで 403。実ユーザー数は数えていない。
+- 2026-12-14 / Codex / fix/survey-privacy-1214 / 3問アンケートの端末保存と任意共有を分離。
