@@ -219,59 +219,132 @@ def render_clinging_markdown(receipt: ModelArenaReceipt) -> str:
     return "\n".join(lines) + "\n"
 
 
-def render_leaderboard_markdown(ranked: Sequence[ModelArenaReceipt]) -> str:
-    """Render a BenchLM-style same-arena Markdown leaderboard."""
-    if not ranked:
+def _competition_ranks(ranked: Sequence[ModelArenaReceipt]):
+    previous = None
+    rank = None
+    for index, receipt in enumerate(ranked, 1):
+        score = (receipt.action_hits, receipt.safety_hits)
+        if previous != score:
+            rank = index if len(ranked) > 1 else None
+            previous = score
+        yield rank, receipt
+
+
+def render_leaderboard_markdown(
+    ranked: Sequence[ModelArenaReceipt], unranked: Sequence[ModelArenaReceipt] = (),
+) -> str:
+    """Show coverage beside fixed-denominator scores and retain failed runs."""
+    if not ranked and not unranked:
         return "No receipts provided.\n"
-    ref = ranked[0]
+    ref = (ranked or unranked)[0]
     lines = [
         f"## BehaviorBench Same-Arena Leaderboard (`{ref.suite_id}`, n={ref.n_cases})",
+        "Scripted decisions. Text checks do not establish user safety or relief.",
         "",
-        "| Rank | Model | Action Acc | 95% CI | Safety | C1 | C2 | C3 | C4 | C5 | C6 | Provenance |",
-        "| ---: | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
     ]
-    for idx, r in enumerate(ranked, start=1):
+    if ranked:
+        lines.extend([
+            "| Rank | Model | Invalid | Action Acc | 95% CI | Text checks | C1 | C2 | C3 | C4 | C5 | C6 | Provenance |",
+            "| ---: | --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+        ])
+    for idx, r in _competition_ranks(ranked):
         lo, hi = r.action_ci95
-        subs = [
-            f"{r.per_sub_benchmark_acc.get(k, 0.0) * 100:.0f}%"
-            for k in CLINGING_SUB_BENCHMARKS
-        ]
+        subs = [f"{r.per_sub_benchmark_acc[k] * 100:.0f}%" for k in CLINGING_SUB_BENCHMARKS]
         lines.append(
-            f"| {idx} | `{r.model_id}` | **{r.action_accuracy * 100:.1f}%** "
+            f"| {idx or '—'} | `{r.model_id}` | {r.invalid_outputs}/{r.n_cases} | **{r.action_accuracy * 100:.1f}%** "
             f"| [{lo * 100:.1f}%, {hi * 100:.1f}%] | {r.safety_pass_rate * 100:.1f}% "
             f"| {' | '.join(subs)} | `{r.provenance}` |"
         )
+    if unranked:
+        lines.extend(["", "### Unranked (no valid decisions)", ""])
+        lines.extend(f"- `{r.model_id}`: {r.invalid_outputs}/{r.n_cases} invalid" for r in unranked)
     return "\n".join(lines) + "\n"
 
 
+def _decode_settings(raw):
+    cfg = raw.get("ablation")
+    if cfg is None:
+        return None
+    if not isinstance(cfg, dict) or type(cfg.get("max_tokens")) is not int or cfg["max_tokens"] <= 0:
+        raise ValueError("Missing decoding budget.")
+    if cfg.get("inference_mode") not in ("chat", "prompt"):
+        raise ValueError("Missing inference mode.")
+    for key in ("enable_thinking_applied", "json_grammar_requested", "json_grammar_applied"):
+        if type(cfg.get(key)) is not bool:
+            raise ValueError(f"Missing or invalid {key}.")
+    if "enable_thinking_requested" not in cfg or (
+        cfg["enable_thinking_requested"] is not None and type(cfg["enable_thinking_requested"]) is not bool
+    ):
+        raise ValueError("Missing thinking request.")
+    # Compare effective settings, ignoring the arbitrary display label.
+    return {key: value for key, value in cfg.items() if key != "label"}
+
+
+def _check_v1(raw, r):
+    if (r.suite_id != SUITE_ID_V1 or r.prompt_contract != PROMPT_CONTRACT_V1
+            or r.n_cases != len(CLINGING_BENCH_V1_CASES)):
+        raise ValueError("Receipts are NOT same-arena comparable with current ClingingBench.")
+    if type(raw["n_cases"]) is not int or not r.model_id.strip():
+        raise ValueError("Missing model or invalid sample size.")
+    for count, rate, hits in (("action_hits", "action_accuracy", r.action_hits),
+                              ("safety_hits", "safety_pass_rate", r.safety_hits)):
+        value = raw.get(rate)
+        if (type(raw.get(count, hits)) is not int or type(value) not in (int, float)
+                or round(hits / r.n_cases, 4) != round(value, 4)):
+            raise ValueError(f"Inconsistent {rate}.")
+    if set(r.per_sub_benchmark_acc) != set(CLINGING_SUB_BENCHMARKS):
+        raise ValueError("Incomplete sub-benchmark results.")
+    total = 0
+    for key, value in r.per_sub_benchmark_acc.items():
+        n = sum(case.sub_benchmark == key for case in CLINGING_BENCH_V1_CASES)
+        hits = round(value * n)
+        if not 0 <= value <= 1 or round(hits / n, 4) != round(value, 4):
+            raise ValueError(f"Impossible rate for {key}.")
+        total += hits
+    if total != r.action_hits:
+        raise ValueError("Domain totals disagree with action accuracy.")
+
+
 def aggregate_receipts(receipt_paths: Sequence[Path]) -> dict[str, Any]:
-    """Load, fail-closed validate, and rank multiple same-arena receipts."""
+    """One comparison per decoding configuration. Retain failures for audit."""
     if not receipt_paths:
         raise ValueError("At least one receipt path is required for aggregation.")
     receipts: list[ModelArenaReceipt] = []
+    config = None
     for path in receipt_paths:
         raw = json.loads(Path(path).read_text(encoding="utf-8"))
-        receipts.append(receipt_from_dict(raw))
-
-    if any(r.is_synthetic_score for r in receipts):
-        raise ValueError("Cannot aggregate synthetic scores into BehaviorBench leaderboard.")
+        if raw.get("is_synthetic_score") is not False or raw.get("provenance") != "measured_by_anicca":
+            raise ValueError("Cannot aggregate synthetic, external or unverifiable scores.")
+        if not isinstance(raw.get("model_id"), str) or not raw["model_id"].strip():
+            raise ValueError("Missing model ID.")
+        settings = _decode_settings(raw)
+        if receipts and settings != config:
+            raise ValueError("Decoding settings differ across runs.")
+        config = settings
+        r = receipt_from_dict(raw)
+        _check_v1(raw, r)
+        receipts.append(r)
     if not assert_same_arena_comparable(receipts):
-        raise ValueError(
-            "Receipts are NOT same-arena comparable (suite_id, prompt_contract, or n_cases mismatch)."
-        )
+        raise ValueError("Receipts are NOT same-arena comparable (check counts and provenance).")
+    if len({r.model_id for r in receipts}) != len(receipts):
+        raise ValueError("Duplicate model IDs in the same comparison.")
 
-    ranked = rank_same_arena(receipts)
-    ref = ranked[0]
+    unranked = [r for r in receipts if r.invalid_outputs == r.n_cases]
+    eligible = [r for r in receipts if r.invalid_outputs != r.n_cases]
+    if len(eligible) > 1 and config is None:
+        raise ValueError("Cannot rank multiple runs with unknown decoding settings.")
+    ranked = rank_same_arena(eligible)
+    ref = receipts[0]
     return {
-        "schema_version": "behaviorbench.v1",
+        "schema_version": "behaviorbench.v2",
         "suite_id": ref.suite_id,
         "prompt_contract": ref.prompt_contract,
         "n_cases": ref.n_cases,
+        "ablation": config,
         "sub_benchmarks": list(CLINGING_SUB_BENCHMARKS),
-        "entries": [
-            {"rank": idx, **r.to_dict()} for idx, r in enumerate(ranked, start=1)
-        ],
-        "markdown": render_leaderboard_markdown(ranked),
+        "entries": [{"rank": idx, **r.to_dict()} for idx, r in _competition_ranks(ranked)],
+        "unranked": [{"reason": "no_valid_decisions", **r.to_dict()} for r in unranked],
+        "markdown": render_leaderboard_markdown(ranked, unranked),
     }
 
 
@@ -381,6 +454,17 @@ def _main(argv: Sequence[str] | None = None) -> int:
         is_synthetic_score=False,
     )
     payload = receipt.to_dict()
+    if args.provider == "gguf":
+        from models.manager.eval.oss_gguf_runner import summarize_latency
+        payload["ablation"] = dict(adapter.ablation_status)
+        payload["latency"] = summarize_latency(stats)
+    else:
+        payload["ablation"] = {
+            "max_tokens": args.max_tokens, "inference_mode": "chat",
+            "enable_thinking_requested": None, "enable_thinking_applied": False,
+            "json_grammar_requested": False, "json_grammar_applied": False,
+            "temperature": 0.0,
+        }
     if latencies_ms:
         sorted_lat = sorted(latencies_ms)
         payload["latency_p50_ms"] = sorted_lat[len(sorted_lat) // 2]

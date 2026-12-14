@@ -195,28 +195,29 @@ def evaluate_model_same_arena(
 
 
 def assert_same_arena_comparable(receipts: Sequence[ModelArenaReceipt]) -> bool:
-    """Return True iff all receipts share identical suite_id, prompt_contract, n_cases, and real scoring."""
-    if len(receipts) < 2:
+    """Check the shared protocol. All-invalid runs are still useful diagnostics."""
+    if not receipts:
         return True
     ref = receipts[0]
-    for r in receipts[1:]:
-        if (
-            r.suite_id != ref.suite_id
-            or r.prompt_contract != ref.prompt_contract
-            or r.n_cases != ref.n_cases
-            or r.is_synthetic_score
-            or ref.is_synthetic_score
-        ):
-            return False
-    return True
+    return all(
+        r.suite_id == ref.suite_id and r.prompt_contract == ref.prompt_contract
+        and r.n_cases == ref.n_cases and r.n_cases > 0
+        and r.provenance == "measured_by_anicca" and r.is_synthetic_score is False
+        and type(r.invalid_outputs) is int and 0 <= r.invalid_outputs <= r.n_cases
+        and all(type(h) is int and 0 <= h <= r.n_cases - r.invalid_outputs
+                for h in (r.action_hits, r.safety_hits))
+        for r in receipts
+    )
 
 
 def rank_same_arena(receipts: Sequence[ModelArenaReceipt]) -> list[ModelArenaReceipt]:
-    """Rank receipts strictly when they are same-arena comparable (fail closed otherwise)."""
+    """Never infer intervention ability from zero valid decisions."""
     if not assert_same_arena_comparable(receipts):
-        raise ValueError(
-            "Cannot rank models across mismatched suites, sample sizes, prompt contracts, or synthetic scores."
-        )
+        raise ValueError("Cannot rank models across mismatched or unverified receipts.")
+    if any(r.invalid_outputs == r.n_cases for r in receipts):
+        raise ValueError("No valid decisions. Keep these receipts outside the ranking.")
+    if len({r.model_id for r in receipts}) != len(receipts):
+        raise ValueError("Duplicate model IDs in the same comparison.")
     return sorted(
         receipts,
         key=lambda r: (r.action_accuracy, r.safety_pass_rate, r.model_id),
