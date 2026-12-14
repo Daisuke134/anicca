@@ -1288,3 +1288,6 @@ d93b8427e22cfd2c1f4db68d79769bc1c863a0d7:apps/mobile/anicca-ios/aniccaios/Notifi
 
 # Historical local UserDefaults boolean key. See 2026-12-14 security baseline addendum.
 2612d146da4bdc953e027220c6ba7ececec10b33:apps/mobile/anicca-ios/aniccaios/V13/ClingingSurvey.swift:generic-api-key:34
+
+# P24.01 historical tokenizer file digests, adjudicated in the 2026-12-14 baseline addendum.
+9a75c51c590c72a83ef2fca50e63069ef3db2a74:files/eval/managerbench/p24_01_env/native_token_provenance/receipt.json:generic-api-key:1

@@ -296,3 +296,16 @@ the current-tree scan are unchanged. The iOS branch must address its own
 current-tree finding before integration.
 
 `2612d146da4bdc953e027220c6ba7ececec10b33:apps/mobile/anicca-ios/aniccaios/V13/ClingingSurvey.swift:generic-api-key:34`
+
+## Addendum 2026-12-14 — P24.01 tokenizer file digests
+
+The all-refs scan for #9962 (job 151469451800) reported four matches
+with one historical fingerprint. In the same revision, native.py:14,19–24,
+61 and 159 hash the Gemma 2 2B IT MLX snapshot files into base_files.
+The generator SHA-256 matches the receipt's script_sha256. The four matched
+ranges are the SHA-256 entries for special_tokens_map.json, tokenizer.json,
+tokenizer.model and tokenizer_config.json. These are file checksums.
+Only this immutable commit, path, rule and line are adjudicated. Gitleaks
+8.30.1 still flags the same four matches in a current-tree control.
+
+`9a75c51c590c72a83ef2fca50e63069ef3db2a74:files/eval/managerbench/p24_01_env/native_token_provenance/receipt.json:generic-api-key:1`
