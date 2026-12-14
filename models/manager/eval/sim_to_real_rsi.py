@@ -82,7 +82,12 @@ def audit_journal(path, *, surface, policy_version, prediction_target, kl_drift)
 
     if not _identifier(surface) or not _identifier(policy_version):
         raise ValueError("One surface and policy version required")
-    if prediction_target not in ("participant_benefit", "proximal_engagement"):
+    windows = {
+        "participant_benefit": "assignment",
+        "post_exposure_benefit": "confirmed_sends_after_delivery",
+        "proximal_engagement": None,
+    }
+    if not isinstance(prediction_target, str) or prediction_target not in windows:
         raise ValueError("Declare the original prediction target")
     rows = export_journal_cases(path, include_synthetic=False)["cases"]
     pairs = []
@@ -104,6 +109,8 @@ def audit_journal(path, *, surface, policy_version, prediction_target, kl_drift)
                 "no_reaction_after_delivery",
             )
         )
+        if prediction_target == "post_exposure_benefit":
+            mature = mature and arm is True and row.get("delivery_confirmed") is True
         preds = row.get("sim_predictions")
         prediction = preds.get(chosen) if isinstance(preds, dict) and mature else None
         pairs.append(SimRealPair(
@@ -112,5 +119,6 @@ def audit_journal(path, *, surface, policy_version, prediction_target, kl_drift)
         ))
     return {
         "prediction_target": prediction_target,
+        "benefit_window": windows[prediction_target],
         **audit_sim_to_real_and_rsi(pairs, kl_drift=kl_drift),
     }

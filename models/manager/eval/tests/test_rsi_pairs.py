@@ -75,3 +75,29 @@ def test_integrated_v2_linkage_and_revocation(tmp_path):
     assert report["real_cases"] == 1 and report["real_mae"] == .18
     ingest(journal, "fixture-a", _v2_event("d"*64, "sent", "consent_revoked", T0 + 400))
     assert rsi.audit_journal(journal, **kwargs)["real_cases"] == 0
+
+
+def test_exposure_audit_cannot_reuse_an_assignment_rating(monkeypatch):
+    from models.manager.product import export_cases
+    send = dict(surface="chat", policy_version="v1", schema_version="v2", person_id="a",
+                treatment_assigned=True, chosen_action_id="joke", outcome_status="responded_in_window",
+                sim_predictions={"no_send": .5, "joke": .1}, is_synthetic=False,
+                participant_benefit=.1)
+    rows = [dict(send, delivery_confirmed=True, post_exposure_benefit=None) for _ in range(50)]
+    rows.extend([send, dict(send, post_exposure_benefit=.1),
+                 dict(send, delivery_confirmed=1, post_exposure_benefit=.1),
+                 dict(send, delivery_confirmed=True, post_exposure_benefit=.5,
+                      treatment_assigned=False, chosen_action_id="no_send", outcome_status="control_observed")])
+    def export(*args, **kw):
+        return {"cases": [dict(row, case_id=str(i)) for i, row in enumerate(rows)]}
+    monkeypatch.setattr(export_cases, "export_journal_cases", export)
+    def check(target):
+        return rsi.audit_journal("test", surface="chat", policy_version="v1",
+                                 prediction_target=target, kl_drift=.01)
+    assert check("participant_benefit")["benefit_window"] == "assignment"
+    missing = check("post_exposure_benefit")
+    assert missing["real_cases"] == 0 and not missing["medium_slow_rsi_allowed"]
+    rows.append(dict(send, delivery_confirmed=True, post_exposure_benefit=.7))
+    actual = check("post_exposure_benefit")
+    assert actual["benefit_window"] == "confirmed_sends_after_delivery"
+    assert actual["real_cases"] == 1 and actual["real_mae"] == .6
