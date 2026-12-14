@@ -263,6 +263,7 @@ struct ChatView: View {
                     .frame(width: 44, height: 44)
                     .background(.regularMaterial, in: Circle())
                     .overlay(Circle().stroke(.primary.opacity(0.14), lineWidth: 0.7))
+                    .contentShape(Rectangle())
                 }
                 .accessibilityLabel(L10n.t("メニュー", "Menu"))
                 .accessibilityIdentifier("v13-menu-button")
