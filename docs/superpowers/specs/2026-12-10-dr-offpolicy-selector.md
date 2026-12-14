@@ -20,7 +20,15 @@
 - **Autonomous Promotion Gate (`evaluate_policy_promotion`):**
   - Enforces `RULE REAL-E2E-EVIDENCE` and `#9562`: filters strictly to `is_synthetic == False` and requires `n_real_used >= min_real_cases` (default `100`).
   - Returns `'HOLD'` (`reason='insufficient_real_cases'`) whenever real observed outcomes are below threshold, regardless of synthetic uplift.
-  - When `n_real_used >= min_real_cases`: returns `'PROMOTE'` iff `dr_ci95[0] > min_uplift`, `'REJECT'` iff `dr_ci95[1] < 0.0`, else `'HOLD'`.
+  - Once the checks below pass, returns `'PROMOTE'` iff `dr_ci95[0] > min_uplift`, `'REJECT'` iff `dr_ci95[1] < 0.0`, else `'HOLD'`.
+
+#### G2 evidence contract (2026-12-14)
+
+- Input is a complete, prespecified cohort from the consent-filtered v2 journal export after follow-up. The gate cannot authenticate the journal, detect rows removed before export, or verify the randomizer. Exclude explicitly synthetic rows. Hold the comparison on unspecified provenance, invalid real rows, duplicate `(person_id, case_id)`, a non-stochastic mode, or assignment outside the supported interval (at most [0.05, 0.95]). Never manufacture overlap by clipping at the gate.
+- A benefit decision needs ≥100 observed real assignments and two or more distinct participants in **each** arm. This minimal support check does not establish statistical power. Require a prespecified sample size and independent release review. Record both arm counts, including missing outcomes. An explicitly open follow-up window blocks promotion. An incomplete benefit cohort stays on hold pending a prespecified missingness analysis. Keep undelivered assignments in the assigned arm. Engagement is diagnostic only.
+- Use the same pre-assignment candidate mixture for the send prediction in both arms. Use at least 1,000 bootstrap draws. Resample people with replacement, retaining all their decisions and recomputing the decision-weighted mean. The resulting percentile interval accounts for repeated observations, but can be unreliable with few people. Case-level Kish ESS is not the number of people.
+- For benefit on [0, 1], a contrast outside [−1, 1] by more than 1e-9 signals instability. Hold for review and report the original estimate and interval without clipping.
+- This contrast is send versus no-send at an eligible decision. It cannot establish new-versus-incumbent policy superiority, relief of suffering, or full M4 release eligibility by itself.
 
 ### 1.2 Propensity-Preserving Causal Intervention Selector (`models/manager/eval/selector.py`)
 - `select_intervention(sim_predictions, candidate_ids, *, epsilon=0.10, p_send_bounds=(0.05, 0.95), temperature=0.25, rng=None)`:
