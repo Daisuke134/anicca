@@ -2,7 +2,7 @@ import Foundation
 import CoreFoundation
 
 /// チャット返信の取得口。返信はManagerの /manager/chat だけが作る(アプリ側で文を作らない)。
-/// 認証は匿名ゲストトークン(/auth/guest、端末ごとのランダムUUIDのみ送る。個人情報なし)。
+/// 会員と匿名ゲストの認証を分け、処理開始時の本人に固定する。
 struct ChatClient {
     let baseURL: URL
     var session: URLSession = .shared
@@ -30,21 +30,56 @@ struct ChatClient {
         return v
     }
 
-    /// 中継の認証トークン(匿名ゲスト)。送信系(record)からも同じトークンを使う。
+    enum Owner: Equatable, Sendable {
+        case guest(String)
+        case member(String)
+    }
+
+    var identity: @MainActor @Sendable () -> Owner? = {
+        switch AppState.shared.authStatus {
+        case .signedOut: return .guest(ChatClient.deviceID)
+        case .signingIn: return nil
+        case .signedIn(let c):
+            guard !c.userId.isEmpty, !c.userId.hasPrefix("guest:") else { return nil }
+            return .member(c.userId)
+        }
+    }
+
+    var memberToken: @MainActor @Sendable (String, URL, Bool) async -> String? = { owner, url, refresh in
+        guard case let .signedIn(c) = AppState.shared.authStatus, c.userId == owner else { return nil }
+        var request = URLRequest(url: url)
+        do { try await NetworkSessionManager.shared.setAuthHeaders(for: &request, forceRefresh: refresh) }
+        catch { return nil }
+        guard let header = request.value(forHTTPHeaderField: "Authorization"),
+              header.hasPrefix("Bearer ") else { return nil }
+        return String(header.dropFirst(7))
+    }
+
     func token(refresh: Bool) async -> String? {
-        // 既存アプリのApple認証トークン(member JWT)があれば優先。無ければ匿名ゲスト。
-        if !refresh, let m = await AppState.shared.authStatus.accessToken, !m.isEmpty { return m }
+        guard let owner = await identity() else { return nil }
+        return await credential(for: owner, refresh: refresh)
+    }
+
+    @MainActor
+    private func credential(for owner: Owner, refresh: Bool) async -> String? {
+        guard !Task.isCancelled, identity() == owner else { return nil }
+        if case let .member(id) = owner {
+            guard let value = await memberToken(id, baseURL, refresh), !value.isEmpty,
+                  !Task.isCancelled, identity() == owner else { return nil }
+            return value
+        }
+        guard case let .guest(device) = owner else { return nil }
         if !refresh, let t = UserDefaults.standard.string(forKey: Self.tokenKey) { return t }
         var req = URLRequest(url: baseURL.appendingPathComponent("auth/guest"))
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.httpBody = try? JSONSerialization.data(withJSONObject: ["device_id": Self.deviceID])
+        req.httpBody = try? JSONSerialization.data(withJSONObject: ["device_id": device])
         // chatSession: request=18s / resource=20s。コールドスタートや回線不良でも総待ちを超えない。
         guard let (data, resp) = try? await chatSession.data(for: req),
               (resp as? HTTPURLResponse)?.statusCode == 200,
               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let t = obj["token"] as? String else { return nil }
-        guard !Task.isCancelled else { return nil }
+        guard !Task.isCancelled, identity() == owner, !t.isEmpty else { return nil }
         UserDefaults.standard.set(t, forKey: Self.tokenKey)
         return t
     }
@@ -91,21 +126,24 @@ struct ChatClient {
 
     /// 返り値 nil はキャンセル(期限切れ)のみ。代替案内(degraded)と生成成功は区別する。
     private func replyAttempts(to message: String, context: [String: String], replyToDeliveryId: String?) async -> ChatAttempt? {
-        guard var t = await token(refresh: false) else { return .failure("no_token") }
+        guard let owner = await identity(), var t = await credential(for: owner, refresh: false) else { return .failure("no_token") }
         var refreshedToken = false
         var retriedServer = false
         let started = ContinuousClock.now
         while true {
             if Task.isCancelled { return nil }
+            guard await identity() == owner else { return .failure("no_token") }
             let result = await sendChat(t, message: message, context: context, replyToDeliveryId: replyToDeliveryId)
             if Task.isCancelled { return nil }
+            guard await identity() == owner else { return .failure("no_token") }
             switch result {
             case .silence: return .silence
             case .reply(let r):
                 return .reply(r)
             case .http(let code, let retryable):
                 if code == 401 && !refreshedToken {
-                    guard let fresh = await token(refresh: true) else { return .failure("no_token") }
+                    guard let fresh = await credential(for: owner, refresh: true) else { return .failure("no_token") }
+                    if case .member = owner, fresh == t { return .failure("no_token") }
                     t = fresh
                     refreshedToken = true
                     continue
@@ -198,10 +236,14 @@ struct ChatClient {
     }
 
     private func createTwinAttempts(answers: [String: String]) async -> Bool {
-        var forceGuestRefresh = false
+        guard let owner = await identity() else { return false }
+        var rejected: String?
+        var renewed = false
         for attempt in 0..<3 {
             if Task.isCancelled { return false }
-            guard let t = await token(refresh: forceGuestRefresh || attempt > 0) else {
+            guard await identity() == owner else { return false }
+            guard let t = await credential(for: owner, refresh: rejected != nil) else {
+                if case .member = owner { return false }
                 if attempt < 2 {
                     await warmUp(timeout: 5)
                     try? await Task.sleep(nanoseconds: 800_000_000)
@@ -209,6 +251,8 @@ struct ChatClient {
                 }
                 return false
             }
+            if case .member = owner, t == rejected { return false }
+            rejected = nil
             var req = URLRequest(url: baseURL.appendingPathComponent("manager/twin"))
             req.httpMethod = "POST"
             req.timeoutInterval = 20
@@ -217,9 +261,11 @@ struct ChatClient {
             req.httpBody = try? JSONSerialization.data(withJSONObject: ["answers": answers])
             if let (_, resp) = try? await session.data(for: req),
                let code = (resp as? HTTPURLResponse)?.statusCode {
+                guard await identity() == owner else { return false }
                 if code == 200 { return true }
-                if code == 401 && attempt < 2 {
-                    forceGuestRefresh = true
+                if code == 401 && !renewed && attempt < 2 {
+                    rejected = t
+                    renewed = true
                     continue
                 }
                 if code >= 500 && attempt < 2 {
@@ -238,17 +284,21 @@ struct ChatClient {
     }
 
     /// 保存の読み戻し (保存検証用): サーバーに保存されたツインの profile と stats (記憶件数等) を返す。
-    /// Apple JWT が 401 でもゲストトークンへ切り替えて1回だけ再試行する。200以外・通信失敗は nil。
+    /// 401 は同じ本人として1回だけ再試行する。200以外・通信失敗は nil。
     func fetchTwin() async -> [String: Any]? {
+        guard let owner = await identity() else { return nil }
+        var rejected: String?
         for attempt in 0..<2 {
-            guard let t = await token(refresh: attempt > 0) else { return nil }
+            guard let t = await credential(for: owner, refresh: attempt > 0) else { return nil }
+            if case .member = owner, t == rejected { return nil }
             var req = URLRequest(url: baseURL.appendingPathComponent("manager/twin"))
             req.httpMethod = "GET"
             req.timeoutInterval = 20
             req.setValue("Bearer " + t, forHTTPHeaderField: "Authorization")
             guard let (data, resp) = try? await session.data(for: req),
                   let code = (resp as? HTTPURLResponse)?.statusCode else { return nil }
-            if code == 401 && attempt == 0 { continue }
+            guard await identity() == owner else { return nil }
+            if code == 401 && attempt == 0 { rejected = t; continue }
             guard code == 200,
                   let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
             return obj

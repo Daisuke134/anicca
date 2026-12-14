@@ -363,3 +363,77 @@ final class StubChatURLProtocol: URLProtocol {
     }
     override func stopLoading() {}
 }
+
+extension ChatDeadlineTests {
+    private func signedInClient() -> ChatClient {
+        let session = StubChatURLProtocol.session()
+        var c = ChatClient(baseURL: URL(string: "https://test.local/api")!,
+                           session: session, chatSession: session)
+        c.identity = { .member("test-a") }
+        c.memberToken = { _, _, _ in "original" }
+        return c
+    }
+
+    @Test func aRejectedMemberCannotRetryAsGuest() async {
+        StubChatURLProtocol.reset()
+        StubChatURLProtocol.handler = { _ in (401, Data()) }
+        let c = signedInClient()
+        let chat = await c.reply(to: "test", context: [:])
+        if case .success = chat { Issue.record("unexpected reply") }
+        let saved = await c.createTwin(answers: ["fixture": "test"])
+        let fetched = await c.fetchTwin()
+        #expect(!saved && fetched == nil)
+        #expect(StubChatURLProtocol.requestCount(suffix: "/auth/guest") == 0)
+        #expect(StubChatURLProtocol.requestCount(suffix: "/manager/chat") == 1)
+        #expect(StubChatURLProtocol.requestCount(suffix: "/manager/twin") == 2)
+    }
+
+    @Test func refreshedMemberCanGetReplyWithoutUsingGuest() async {
+        StubChatURLProtocol.reset()
+        StubChatURLProtocol.handler = { request in
+            guard request.value(forHTTPHeaderField: "Authorization") == "Bearer updated" else {
+                return (401, Data())
+            }
+            return (200, Data(#"{"reply":"hello"}"#.utf8))
+        }
+        var c = signedInClient()
+        c.memberToken = { id, _, force in
+            guard id == "test-a" else { return nil }
+            return force ? "updated" : "original"
+        }
+        let chat = await c.reply(to: "test", context: [:])
+        guard case .success("hello", _) = chat else {
+            Issue.record("valid member refresh did not recover")
+            return
+        }
+        #expect(StubChatURLProtocol.requestCount(suffix: "/auth/guest") == 0)
+        #expect(StubChatURLProtocol.requestCount(suffix: "/manager/chat") == 2)
+    }
+
+    @Test func switchingAccountsDuringRefreshSuppressesReplay() async {
+        @MainActor final class Account { var id = "test-a" }
+        let current = Account()
+        StubChatURLProtocol.reset()
+        StubChatURLProtocol.handler = { _ in (401, Data()) }
+        var c = signedInClient()
+        c.identity = { .member(current.id) }
+        c.memberToken = { _, _, force in
+            if force { current.id = "test-b" }
+            return current.id
+        }
+        _ = await c.reply(to: "test", context: [:])
+        #expect(StubChatURLProtocol.requestCount(suffix: "/manager/chat") == 1)
+        #expect(StubChatURLProtocol.requestCount(suffix: "/auth/guest") == 0)
+    }
+
+    @Test func noRequestsWhileSigningIn() async {
+        StubChatURLProtocol.reset()
+        StubChatURLProtocol.handler = { _ in (401, Data()) }
+        var c = signedInClient()
+        c.identity = { nil }
+        _ = await c.reply(to: "test", context: [:])
+        _ = await c.createTwin(answers: [:])
+        _ = await c.fetchTwin()
+        #expect(StubChatURLProtocol.observed.isEmpty)
+    }
+}
