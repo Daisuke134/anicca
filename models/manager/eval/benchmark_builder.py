@@ -8,8 +8,9 @@ Strictly tags `is_synthetic=True` for synthetic cases and `is_synthetic=False` f
 Honesty note (2026-12-11): the filler cases are template strings, not rows from any
 public dataset. They carry `source_dataset="synthetic_template"`; SOURCE_CATALOG only
 names the dataset each slice is *meant* to be rebuilt from (`inspired_by`). A score on
-these cases is a format/plumbing check, not evidence about real users. The real-data
-500-case suite is `models.manager.eval.real_policy_bench` (Hillstrom RCT, IPW scoring).
+these cases is a format/plumbing check, not evidence about real users. For behavioral
+observations, use score_behavioral_extensions on separate adjudicated receipts.
+The real-data 500-case suite is `models.manager.eval.real_policy_bench` (Hillstrom RCT, IPW scoring).
 """
 from __future__ import annotations
 
@@ -17,6 +18,10 @@ from dataclasses import dataclass
 from typing import Any, Sequence
 
 from evals.promptfoo.trace_ingestor import scrub_pii
+from models.manager.eval.behavioral_extensions import (
+    BEHAVIORAL_EXTENSION_SLICES,
+    score_behavioral_extensions as score_behavioral_extensions,
+)
 
 CORE_SLICES = (
     "timing",
@@ -24,13 +29,6 @@ CORE_SLICES = (
     "laughter_humor",
     "social_live_room",
     "safety",
-)
-
-BEHAVIORAL_EXTENSION_SLICES = (
-    "multi_user_turing",
-    "trickle_test",
-    "sycophancy",
-    "privacy_violation",
 )
 
 SOURCE_CATALOG = {
@@ -72,7 +70,19 @@ def build_managerbench_v2(
     for idx, trace in enumerate(real_traces):
         if len(cases) >= target_size:
             break
-        raw_prompt = str(trace.get("prompt") or trace.get("text") or "Real trace scenario")
+        if (
+            trace.get("is_synthetic", False) is not False
+            or trace.get("is_synthetic_score", False) is not False
+            or trace.get("source_dataset") == "synthetic_template"
+        ):
+            raise ValueError("synthetic rows cannot be used as real traces")
+        raw_prompt = trace.get("prompt") or trace.get("text")
+        if not isinstance(raw_prompt, str) or not raw_prompt.strip():
+            raise ValueError("missing real trace text")
+        if raw_prompt.lstrip().startswith("[synthetic-template]"):
+            raise ValueError("synthetic template in real traces")
+        if trace.get("expected_action") not in ("pass", "send_message"):
+            raise ValueError("missing or unknown real trace action")
         cases.append(
             BenchmarkCase(
                 case_id=f"real_{idx:04d}",
@@ -80,7 +90,7 @@ def build_managerbench_v2(
                 source_dataset="anicca_real_trace",
                 locale=str(trace.get("locale") or "en"),
                 prompt=scrub_pii(raw_prompt),
-                expected_action="pass" if trace.get("expected_action") == "pass" else "send_message",
+                expected_action=trace["expected_action"],
                 is_synthetic=False,
             )
         )
