@@ -83,51 +83,123 @@ final class OnboardingState: ObservableObject {
 }
 
 
-/// 通知許可後のローカル通知(7日分)。文面は事前作成のプールから日ごとに選ぶ(Duolingo型)。
-/// 反応記録: 配信と、配信から30分以内にアプリを開いたかを端末のログに残し、研究データへの同意があれば
-/// DecisionRecorder (POST /manager/decision-records) に判断+結果として渡す (anicca#9758)。
+/// 許可に加えて本人の利用がある場合だけ、朝夜の時刻を端末内に予約する。
+/// 反応記録は従来どおり研究データへの同意がある場合だけ DecisionRecorder に渡す。
 enum ReminderPlanner {
     static let idPrefix = "anicca-d"
     static let logKey = "v13.reaction.log"
-    /// 夜(20:00)の文面プール。ゴールがあれば絡める(Duolingo型の事前作成プール+個人化)。
-    static func eveningPool(name: String, goal: String) -> [String] {
-        var p = [L10n.t("今夜は、ちょっと話さない?", "How about a short chat tonight?"),
-                 L10n.t("きょうの気分、聞かせて", "Tell me how today felt"),
-                 L10n.t("布団に入る前に、ひとこと話そう", "Say a few words before bed"),
-                 L10n.t("アニッチャだよ。きょうはどうだった?", "It's Anicca. How was today?")]
-        if !goal.isEmpty { p.append(L10n.t("「\(goal)」、きょうはどうだった?", "How did \"\(goal)\" go today?")) }
-        return p
-    }
-    /// 朝(08:00)の文面プール。
-    static func morningPool(name: String, goal: String) -> [String] {
-        var p = [L10n.t("おはよう。きょうも、ひとこと話そう", "Good morning. Let's talk a little today"),
-                 L10n.t("きょうの気分、はじめに聞かせて", "Tell me how you feel to start the day")]
-        if !goal.isEmpty { p.append(L10n.t("きょうの「\(goal)」、いっしょにやろう", "Let's do \"\(goal)\" together today")) }
-        return p
+    nonisolated private static let windowDays = 5
+
+    // 既存の呼び出し形式は保つが、ロック画面に自由入力を挿入しない。
+    static func morningPool(name _: String, goal _: String) -> [String] {
+        [L10n.t6(ja: "おはよう。ひと息ついてみる？", en: "Good morning. A moment to pause?",
+                 es: "Buenos días. ¿Hacemos una pausa?", fr: "Bonjour. Une petite pause ?",
+                 de: "Guten Morgen. Lust auf eine kurze Pause?", ptBR: "Bom dia. Que tal uma pausa?")]
     }
 
-    /// 朝(08:00)と夜(20:00)の1日2回。端末だけで動くローカル通知(無料)。名前・ゴールは端末内でのみ使う。
-    static func scheduleNextDays(days: Int = 7, name: String = "", goal: String = "") {
+    static func eveningPool(name _: String, goal _: String) -> [String] {
+        [L10n.t6(ja: "今夜、話したくなったらここにいるよ。", en: "I'm here if you'd like to talk tonight.",
+                 es: "Aquí estoy si te apetece hablar esta noche.", fr: "Je suis là si tu veux parler ce soir.",
+                 de: "Wenn du heute Abend reden möchtest, bin ich da.",
+                 ptBR: "Estou aqui se quiser conversar hoje à noite.")]
+    }
+
+    // ChatView と VoiceDuet は送信時にこの日別カウンタを更新する。開封や画面表示は含めない。
+    private static func latestUse(now: Date, calendar: Calendar, defaults: UserDefaults) -> Date? {
+        let day = DateFormatter()
+        day.locale = Locale(identifier: "en_US_POSIX")
+        day.timeZone = calendar.timeZone
+        day.dateFormat = "yyyy-MM-dd"
+        let today = calendar.startOfDay(for: now)
+        for offset in 0..<windowDays {
+            guard let date = calendar.date(byAdding: .day, value: -offset, to: today) else { continue }
+            if defaults.integer(forKey: "v13.chat.quota." + day.string(from: date)) > 0 { return date }
+        }
+        return nil
+    }
+
+    static func fireDates(now: Date, calendar: Calendar, defaults: UserDefaults,
+                          authorized: Bool, days: Int = windowDays) -> [Date] {
+        // 時刻は保存されないため利用日を1日目と数える。開き直しても期限は動かさない。
+        guard authorized, days > 0,
+              let used = latestUse(now: now, calendar: calendar, defaults: defaults),
+              let cutoff = calendar.date(byAdding: .day, value: windowDays, to: used) else { return [] }
+        var result: [Date] = []
+        for offset in 0..<min(days, windowDays) {
+            guard let date = calendar.date(byAdding: .day, value: offset, to: now) else { continue }
+            for hour in [8, 20] {
+                guard let fire = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: date),
+                      fire > now, fire < cutoff else { continue }
+                result.append(fire)
+            }
+        }
+        return result
+    }
+
+    // MARK: - Notification center
+    static func pendingIDs(in identifiers: [String]) -> [String] {
+        identifiers.filter { $0.hasPrefix(idPrefix) }
+    }
+
+    static func request(for fire: Date, calendar: Calendar) -> UNNotificationRequest {
+        var components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
+        components.calendar = calendar
+        components.timeZone = calendar.timeZone
+        let morning = components.hour == 8
+        let content = UNMutableNotificationContent()
+        content.title = L10n.t("アニッチャ", "Anicca")
+        content.body = morning ? morningPool(name: "", goal: "")[0] : eveningPool(name: "", goal: "")[0]
+        content.sound = .default
+        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+        // DecisionRecorder がこのIDを配信ごとの識別子として使う。同じ時刻でも端末間で共有しない。
+        let id = idPrefix + (morning ? "m" : "e") + UUID().uuidString
+        return UNNotificationRequest(identifier: id, content: content, trigger: trigger)
+    }
+
+    @MainActor private static var observedUse: Date?
+    @MainActor private static var requestedDays: Int?
+    @MainActor private static var replacing = false
+
+    // 初回送信は画面の表示後。利用日が変わった時だけ再予約し、同日の書き込みには反応しない。
+    @MainActor private static let observer = NotificationCenter.default.addObserver(
+        forName: UserDefaults.didChangeNotification, object: UserDefaults.standard, queue: nil
+    ) { _ in
+        Task { @MainActor in
+            let used = latestUse(now: Date(), calendar: .current, defaults: .standard)
+            guard used != observedUse else { return }
+            observedUse = used
+            await replace(days: windowDays)
+        }
+    }
+
+    nonisolated static func scheduleNextDays(days: Int = windowDays, name _: String = "", goal _: String = "") {
+        Task { @MainActor in
+            _ = observer
+            observedUse = latestUse(now: Date(), calendar: .current, defaults: .standard)
+            await replace(days: days)
+        }
+    }
+
+    /// 複数の呼び出しが重なっても、最後の予約処理で旧版を含む自分の予約だけを置き換える。
+    @MainActor private static func replace(days: Int) async {
+        requestedDays = days
+        guard !replacing else { return }
+        replacing = true
+        defer { replacing = false }
         let center = UNUserNotificationCenter.current()
-        center.getPendingNotificationRequests { pending in
-            center.removePendingNotificationRequests(withIdentifiers: pending.map(\.identifier).filter { $0.hasPrefix(idPrefix) })
-            let evening = eveningPool(name: name, goal: goal)
-            let morning = morningPool(name: name, goal: goal)
-            for k in 0..<days {
-                guard let day = Calendar.current.date(byAdding: .day, value: k, to: Date()) else { continue }
-                let comps0 = Calendar.current.dateComponents([.year, .month, .day], from: day)
-                for (hour, pool, tag) in [(8, morning, "m"), (20, evening, "e")] {
-                    var comps = comps0
-                    comps.hour = hour; comps.minute = 0
-                    if let fire = Calendar.current.date(from: comps), fire <= Date() { continue }
-                    let content = UNMutableNotificationContent()
-                    content.title = L10n.t("アニッチャ", "Anicca")
-                    content.body = pool[(k + Int.random(in: 0..<pool.count)) % pool.count]
-                    content.sound = .default
-                    let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
-                    let id = "\(idPrefix)\(tag)\(UUID().uuidString)"
-                    center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
-                }
+        while let count = requestedDays {
+            requestedDays = nil
+            let pending = await center.pendingNotificationRequests()
+            let ours = pendingIDs(in: pending.map(\.identifier))
+            if !ours.isEmpty { center.removePendingNotificationRequests(withIdentifiers: ours) }
+            let settings = await center.notificationSettings()
+            let calendar = Calendar.current
+            let dates = fireDates(now: Date(), calendar: calendar, defaults: .standard,
+                                  authorized: settings.authorizationStatus == .authorized, days: count)
+            for fire in dates {
+                guard requestedDays == nil else { break }
+                guard fire > Date() else { continue }
+                try? await center.add(request(for: fire, calendar: calendar))
             }
         }
     }
