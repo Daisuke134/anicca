@@ -1,0 +1,174 @@
+{
+  "audit": {
+    "checked_checkpoints": 2,
+    "max_metric_delta": 2.771659413092209e-08,
+    "max_prob_delta": 7.452299055632494e-08,
+    "native_forwards": 48,
+    "scope": "independent scalar probability/score, same MLX runtime and prior tokenizer; no independent neural optimizer replay",
+    "status": "PASS",
+    "verified_events": 16
+  },
+  "base_license": "Gemma terms; no weight redistribution",
+  "base_sha256": "a2692112b3ca3521ecc90ceb97af325f78ac69a77c3fbc0f77260cbae8928c36",
+  "contrasts": {
+    "invariant-base": {
+      "gap_ci": [
+        -0.03250919282436371,
+        -0.005310073494911194
+      ],
+      "gap_delta": -0.016019359230995178,
+      "nll_ci": [
+        -0.004953187298858491,
+        0.031273874133139326
+      ],
+      "nll_delta": 0.00851750303979279
+    },
+    "invariant-ce_only": {
+      "gap_ci": [
+        -0.02004929631948471,
+        -0.0033365653827786444
+      ],
+      "gap_delta": -0.00985870510339737,
+      "nll_ci": [
+        -0.002953352184944233,
+        0.019689032036227943
+      ],
+      "nll_delta": 0.0054332512346817186
+    }
+  },
+  "device": "Device(gpu, 0)",
+  "diagnostic": {
+    "equal": {
+      "max_abs": 0.1925804764032364,
+      "relative_l2": 0.4349083628397879
+    },
+    "equal_loss": 8.926214694976807,
+    "gate": true,
+    "joint_loss": 9.285216331481934,
+    "target_counts": [
+      1,
+      3
+    ],
+    "weighted": {
+      "max_abs": 0.0005308836698532104,
+      "relative_l2": 0.0008432095060691352
+    },
+    "weighted_loss": 9.283263206481934
+  },
+  "eval_cases": 8,
+  "eval_forwards": 48,
+  "limitations": "Previously used development cohort and questions; artificial variable supervision mask, fixed rank2/seed/order, no packed/distributed training, no historical or latest Manager proof, base pretraining unknown; custom MLX autodiff rather than stock T.train; no new independent data.",
+  "mlx": "0.32.4",
+  "mlx_lm": "0.32.2",
+  "peak_memory_gb": 9.167012528,
+  "prior_script_sha256": "6e087c250aaba7f00b41abe842cac0eeffe717df9f98be2be60d64864225b681",
+  "protocol_sha256": "e901fe45e97b9deaa4464c1124b4ca174e42b2853a6be23aa61589fcc68c5c71",
+  "scores": {
+    "base": {
+      "brier": 0.2586166020728854,
+      "mean_gap": 0.9769597128033638,
+      "nll": 0.7105193538180095
+    },
+    "ce_only": {
+      "brier": 0.26010979787016986,
+      "mean_gap": 0.970799058675766,
+      "nll": 0.7136036056231205
+    },
+    "invariant": {
+      "brier": 0.26270262548745993,
+      "mean_gap": 0.9609403535723686,
+      "nll": 0.7190368568578023
+    },
+    "personal": {
+      "brier": 0.29465755092191537,
+      "nll": 0.7914854613785748
+    },
+    "population": {
+      "brier": 0.2547897723796133,
+      "nll": 0.702819682225357
+    },
+    "uniform": {
+      "brier": 0.25,
+      "nll": 0.6931471805599453
+    }
+  },
+  "script_sha256": "cd299fe30b12ca192129801946652ddac32c2b626985b25e719624c8d666fe57",
+  "seconds": 118.22205462493002,
+  "source_hashes": {
+    "question_catalog.json": "e72e305f0c7c83bb990e97de4c0cf2c718ead18cc197239b7feeb354c9ac1bef",
+    "wave1_3_response_label.csv": "4d735be9e5f00d072d17be25029cef524de9ec383911a4acc44f0b64a9c5818c",
+    "wave4_response_label.csv": "02eb7eeff000406ff70c954565dada7a4a8d997c2f8152aec8d32a1e719e3681"
+  },
+  "source_license": "CC BY 4.0, https://huggingface.co/datasets/LLM-Digital-Twin/Twin-2K-500",
+  "source_revision": "ae844ad12168c18d604fad0f68e1de8041cc23bf",
+  "status": "PARTIAL_DEVELOPMENT_NO_PROMOTION",
+  "trainable_parameters": 15360,
+  "training": {
+    "ce_only": {
+      "max_weight_delta": 0.0017861949745565653,
+      "pairs": 8,
+      "reports": [
+        {
+          "gradient_norm": 3.838908612307498,
+          "loss": 8.283000946044922,
+          "step": 1,
+          "targets": 8
+        },
+        {
+          "gradient_norm": 3.8071561594417305,
+          "loss": 7.814882457256317,
+          "step": 2,
+          "targets": 8
+        },
+        {
+          "gradient_norm": 6.074641801140316,
+          "loss": 7.634317934513092,
+          "step": 3,
+          "targets": 8
+        },
+        {
+          "gradient_norm": 8.517982702480863,
+          "loss": 7.2298264503479,
+          "step": 4,
+          "targets": 8
+        }
+      ],
+      "targets": 32,
+      "updates": 4,
+      "weights_sha256": "757afab3325cd0d2aca0ddaefeec8ea0643647bbacc5b49288ec1d7a6e0e6127"
+    },
+    "invariant": {
+      "max_weight_delta": 0.0017862333916127682,
+      "pairs": 8,
+      "reports": [
+        {
+          "gradient_norm": 7.340241068693398,
+          "loss": 14.48897933959961,
+          "step": 1,
+          "targets": 8
+        },
+        {
+          "gradient_norm": 7.995272014158324,
+          "loss": 14.203398704528809,
+          "step": 2,
+          "targets": 8
+        },
+        {
+          "gradient_norm": 12.988582879486321,
+          "loss": 13.743999719619751,
+          "step": 3,
+          "targets": 8
+        },
+        {
+          "gradient_norm": 13.29515084228793,
+          "loss": 11.13185977935791,
+          "step": 4,
+          "targets": 8
+        }
+      ],
+      "targets": 32,
+      "updates": 4,
+      "weights_sha256": "e4ec518d27277617ed73b732603f5ab4e6561cfb039162786f6bed2b096ec3b4"
+    }
+  }
+}

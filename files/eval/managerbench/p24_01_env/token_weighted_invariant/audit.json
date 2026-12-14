@@ -1,0 +1,1 @@
+{"checked_checkpoints":2,"max_metric_delta":2.771659413092209e-08,"max_prob_delta":7.452299055632494e-08,"native_forwards":48,"scope":"independent scalar probability/score, same MLX runtime and prior tokenizer; no independent neural optimizer replay","status":"PASS","verified_events":16}
