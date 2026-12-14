@@ -1,0 +1,40 @@
+# E2E GATE subflow (not a gate flow itself — never run directly).
+# Self-healing entry to the V13 living home: whichever state the app was
+# left in by the previous gate flow (fresh onboarding, soft paywall,
+# AI consent, or already home), drive it to the home. Gate flows must
+# not cascade-fail because an earlier flow stopped mid-onboarding
+# (run 49085192303: flow 02 failed at the paywall and 03/03b/04/05 then
+# all failed waiting for a home that was never reached).
+appId: ai.anicca.app.ios
+---
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      visible:
+        id: "v13-s00-continue"
+    file: _gate_onboarding_to_paywall.yaml
+- runFlow:
+    when:
+      visible:
+        id: "paywall-close-button"
+    commands:
+      - tapOn:
+          id: "paywall-close-button"
+          retryTapIfNoChange: false
+      - tapOn:
+          text: "許可しない|Don't Allow|Don’t Allow"
+          optional: true
+          retryTapIfNoChange: false
+- runFlow:
+    when:
+      visible:
+        id: "v13-consent-agree"
+    commands:
+      - tapOn:
+          id: "v13-consent-agree"
+          retryTapIfNoChange: false
+- tapOn:
+    text: "許可しない|Don't Allow|Don’t Allow"
+    optional: true
+    retryTapIfNoChange: false

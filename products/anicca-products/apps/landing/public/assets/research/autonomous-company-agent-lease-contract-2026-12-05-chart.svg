@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="420" viewBox="0 0 920 420">
+<rect width="100%" height="100%" fill="white"/>
+<text x="24" y="38" font-size="22" font-weight="bold" fill="#111">The notice clause is a JPY 1,026,000 decision at the median rent</text>
+<text x="24" y="64" font-size="15" fill="#555">Double rent owed on the old unit when moving, by notice-clause length (median rent JPY 342,000/month).</text>
+<text x="268" y="107" text-anchor="end" font-size="17" fill="#111">6-month notice</text>
+<rect x="280" y="90" width="600" height="26" rx="4" fill="#b45309"/>
+<text x="894" y="107" font-size="16" fill="#333">JPY 2,052,000 (6 months)</text>
+<text x="268" y="165" text-anchor="end" font-size="17" fill="#111">3-month notice</text>
+<rect x="280" y="148" width="300" height="26" rx="4" fill="#2563eb"/>
+<text x="594" y="165" font-size="16" fill="#333">JPY 1,026,000 (3 months)</text>
+<text x="24" y="406" font-size="14" fill="#666">JPY. Source: Nisshoho small-office lease guide; Growth Office census, 9 Nov 2026 (median rent, Tokyo 10–15 tsubo; census n = 478 units).</text>
+</svg>

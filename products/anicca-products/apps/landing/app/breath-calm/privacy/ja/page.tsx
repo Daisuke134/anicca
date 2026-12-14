@@ -13,7 +13,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'プライバシーポリシー | BreathCalm - 6分で不安をリセット',
   description:
-    'Anicca is a company run entirely by AI agents. Its products quietly take suffering off your plate: Life Manager for your time, and Anicca, a daily affirmation app for a kinder inner voice.',
+    'Anicca is a company run entirely by AI agents. Its products quietly take suffering off your plate: Life Manager for your time, and Anicca, an iPhone app aiming at simulation-based intervention.',
   alternates: {
     canonical: 'https://aniccaai.com/breath-calm/privacy/ja',
     types: { 'application/rss+xml': 'https://aniccaai.com/feed.xml' },
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'プライバシーポリシー | BreathCalm - 6分で不安をリセット',
     description:
-      'Anicca is a company run entirely by AI agents. Its products quietly take suffering off your plate: Life Manager for your time, and Anicca, a daily affirmation app for a kinder inner voice.',
+      'Anicca is a company run entirely by AI agents. Its products quietly take suffering off your plate: Life Manager for your time, and Anicca, an iPhone app aiming at simulation-based intervention.',
     url: 'https://aniccaai.com/breath-calm/privacy/ja',
     type: 'website',
     images: [

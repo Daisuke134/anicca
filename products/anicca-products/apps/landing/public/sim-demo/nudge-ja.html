@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Anicca Simulation Lab · demo</title>
+<style>
+:root{--bg:#0e1116;--card:#171b22;--line:#262c36;--tx:#e8ebf0;--mu:#8b94a3;--ac:#7cc4a0;--wa:#e0b45a;--bad:#d9776f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Inter","Hiragino Sans",sans-serif}
+header{padding:20px 28px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+h1{font-size:18px;margin:0;font-weight:600}header span{color:var(--mu);font-size:12px}
+main{display:grid;grid-template-columns:300px 1fr 340px;gap:16px;padding:16px 28px;align-items:start}
+@media(max-width:1100px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin:0 0 10px;font-weight:600}
+label{display:block;font-size:12px;color:var(--mu);margin:12px 0 4px}
+select,input[type=number]{width:100%;background:#0e1116;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:8px}
+button{width:100%;margin-top:16px;background:var(--ac);color:#0b1a12;border:0;border-radius:8px;padding:11px;font-weight:600;font-size:14px;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+.q{font-size:15px;margin:0 0 12px}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.ag{border:1px solid var(--line);border-radius:8px;padding:10px;background:#12161c;min-height:112px}
+.ag b{font-size:13px}.ag .m{color:var(--mu);font-size:11px}
+.chip{display:inline-block;font-size:11px;border-radius:99px;padding:1px 8px;margin-top:6px;border:1px solid var(--line);color:var(--mu)}
+.chip.ok{color:var(--ac);border-color:var(--ac)}.chip.wa{color:var(--wa);border-color:var(--wa)}.chip.bad{color:var(--bad);border-color:var(--bad)}
+.th{font-size:12px;font-style:italic;margin-top:6px;color:#c4cad4}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px}.bar i{display:block;height:10px;background:var(--ac);border-radius:3px;min-width:2px}
+.bar span:first-child{width:62px;color:var(--mu)}
+.big{font-size:28px;font-weight:600}.gap{display:flex;gap:16px}.gap div{flex:1}
+.log{font:11px/1.45 ui-monospace,Menlo,monospace;color:#aab2bf;max-height:260px;overflow:auto;white-space:pre-wrap}
+.note{font-size:11px;color:var(--mu);margin-top:8px}.tag{color:var(--wa)}
+@media(max-width:600px){header{padding:16px 14px 4px}.tabs{padding:10px 14px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.tab{white-space:nowrap;flex:0 0 auto}main{padding:6px 14px 20px}.banner{margin:0 14px 4px}.roster{grid-template-columns:1fr}table{display:block;overflow-x:auto}.big{font-size:24px}.row{gap:14px}}
+</style></head><body>
+<header><h1>アニッチャ シミュレーションラボ · アプリ通知のタイミング <a href="ja.html" style="font-size:12px;color:var(--ac)">← すべてのシナリオ</a> <a href="nudge.html" style="font-size:12px;color:var(--ac);margin-left:8px">English</a></h1><span>実際に動くデモ · 判断は本番の方針エンドポイントの出力 · 反応はAIによるモデルで、実在のユーザーではありません</span></header>
+<main>
+<section class="card">
+<h2>1 · 対象の人たちを決める</h2>
+<label>人たち</label>
+<select id="pop"><option value="mixed">はじめてアプリを使う、いろいろな人</option><option value="night">不安で夜ふかしをする人</option><option value="pro">ストレスの多い社会人</option><option value="focus">集中が苦手な学生</option></select>
+<label>人数(2〜12)</label><input id="n" type="number" min="2" max="12" value="8">
+<h2 style="margin-top:20px">2 · 状況を変える</h2>
+<label>その週はどんな状況ですか?</label>
+<select id="cond"><option value="normal">ふつうの週</option><option value="deadline">締め切りが重い週</option><option value="travel">時差のある旅行中</option><option value="quiet">穏やかで余裕のある週</option></select>
+<button id="go">シミュレーションを実行</button>
+<div class="note">それぞれの人は架空のペルソナです。通知の計画は、アイフォンのアプリが呼ぶ本番の方針(<code>POST /api/mobile/sim</code>、AIと探索)から出ます。反応はAIが演じ、<span class="tag">シミュレーション</span>と表示します。実行内容は、テスト用の通信として判断ログに記録されます。通知の文面は本番の方針が出すもので、英語のままです。</div>
+</section>
+<section class="card">
+<h2>3 · 人たちの様子を見る</h2>
+<div class="q" id="question">どの配信時間帯と文面なら、この人たちは通知を開いて行動するでしょうか?</div>
+<div class="roster" id="roster"><div class="note">「シミュレーションを実行」を押してください。</div></div>
+<h2 style="margin-top:18px">リクエストログ</h2><div class="log" id="log">—</div>
+</section>
+<section class="card">
+<h2>4 · 結果</h2>
+<div class="gap"><div><div class="note">方針の予測(平均)</div><div class="big" id="pred">–</div></div><div><div class="note">シミュレーションで開いた / 行動した</div><div class="big" id="sim">–</div></div></div>
+<div class="note" id="gaptxt">予測とシミュレーションの差(言うことと行動の差)は、実行後に表示されます。</div>
+<h2 style="margin-top:18px">選ばれた配信時間帯</h2><div id="win">–</div>
+<h2 style="margin-top:18px">方針の出どころ</h2><div id="src" class="note">–</div>
+<div class="note" style="margin-top:14px">実在のユーザーではありません。実在の人のデータは使っていません。人数が少ないと結果はぶれます。実際の結果で確かめるまで、割合は例示として見てください。</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const NAMES=['愛子','健','千夏','大地','絵梨奈','ファリード','恵','春','イマニ','純','海斗','レナ'];
+const BIO={stress:'余裕がなく張りつめている',anxiety:'夜に頭が止まらない',sleep:'睡眠が浅く不規則',self_doubt:'自分に厳しすぎる'};
+const JD={calm:'落ち着き',focus:'集中',confidence:'自信',energy:'活力'},JP={stress:'ストレス',anxiety:'不安',sleep:'睡眠',self_doubt:'自己否定'},JF={rarely:'まれに',weekly:'週に数回',daily:'毎日',many_times_daily:'1日に何度も'},JW={morning:'朝',midday:'昼',evening:'夕方',late:'夜'};
+const POPS={
+ mixed:{d:['calm','focus','confidence','energy'],p:['stress','anxiety','sleep','self_doubt'],f:['rarely','weekly','daily','many_times_daily'],tz:['Asia/Tokyo','America/New_York','Europe/London','America/Los_Angeles','Asia/Kolkata'],age:[19,52]},
+ night:{d:['calm'],p:['anxiety','sleep'],f:['daily','many_times_daily'],tz:['Asia/Tokyo','America/New_York','Europe/London'],age:[20,40]},
+ pro:{d:['calm','confidence','energy'],p:['stress','self_doubt'],f:['weekly','daily','many_times_daily'],tz:['Asia/Tokyo','America/New_York','Europe/London'],age:[28,55]},
+ focus:{d:['focus','energy'],p:['stress','self_doubt','sleep'],f:['weekly','daily'],tz:['Asia/Tokyo','America/Los_Angeles','Asia/Kolkata'],age:[17,26]}};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+const log=m=>{const l=$('log');l.textContent=(l.textContent==='—'?'':l.textContent)+new Date().toLocaleTimeString()+'  '+m+'\n';l.scrollTop=l.scrollHeight};
+async function post(url,b){const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});return r.json()}
+$('go').onclick=async()=>{
+ const btn=$('go');btn.disabled=true;$('log').textContent='—';
+ const N=Math.max(2,Math.min(12,+$('n').value||8)),pop=POPS[$('pop').value],cond=$('cond').value;
+ const r=rng(Date.now()%1e9),run='test_demo_'+Math.random().toString(36).slice(2,8);
+ const ags=Array.from({length:N},(_,i)=>{const p=pick(r,pop.p);return{i,uid:run+'_'+i,name:NAMES[i%12],age:pop.age[0]+Math.floor(r()*(pop.age[1]-pop.age[0])),desired_state:pick(r,pop.d),pain_point:p,struggle_frequency:pick(r,pop.f),timezone:pick(r,pop.tz),bio:'悩み: '+BIO[p]}});
+ $('roster').innerHTML=ags.map(a=>`<div class="ag" id="a${a.i}"><b>${a.name}, ${a.age}</b><div class="m">望むこと: ${JD[a.desired_state]} · ${JP[a.pain_point]} · ${JF[a.struggle_frequency]}<br>${a.timezone}</div><span class="chip">待機中</span><div class="th"></div></div>`).join('');
+ log(`実行 ${run} · 架空の${N}人 · 状況=${cond}`);
+ const res=[];
+ await Promise.all(ags.map(async a=>{
+  const el=$('a'+a.i),chip=el.querySelector('.chip'),th=el.querySelector('.th');
+  try{
+   chip.textContent='判断中…';
+   const d=await post('/api/mobile/sim',{uid:a.uid,desired_state:a.desired_state,pain_point_ids:[a.pain_point],struggle_frequency:a.struggle_frequency,timezone:a.timezone});
+   if(!d.ok){chip.textContent='方針エラー: '+(d.error||'?');chip.className='chip bad';log(`${a.name}: /api/mobile/sim -> ${JSON.stringify(d)}`);return}
+   const x=d.decision;
+   log(`${a.name}: policy(${d.source}, arm=${d.arm}, p_assign=${d.assignment_probability}) -> ${x.nudges_per_day}/day ${x.delivery_window} ${x.delivery_at_local}, predicted ${x.predicted_daily_response_probability} · logged=${d.logged}`);
+   chip.textContent=`${JW[x.delivery_window]||x.delivery_window} ${x.delivery_at_local} ×${x.nudges_per_day}`;
+   th.textContent='“'+x.first_line+'”';
+   const rc=await post('/.netlify/functions/sim-react',{persona:a,decision:x,condition:cond,lang:'ja'});
+   let state='反応なし';
+   if(rc.ok){
+    state=rc.acted?'行動した':rc.opened?'開いた':'無視した';
+    el.querySelector('.m').insertAdjacentHTML('afterend',`<span class="chip ${rc.acted?'ok':rc.opened?'wa':'bad'}">シミュレーション: ${state}</span>`);
+    th.insertAdjacentHTML('afterend',`<div class="th" style="color:var(--mu)">${rc.thought.replace(/[<>&]/g,'')}</div>`);
+    if(rc.opened) post('/api/mobile/sim/outcome',{uid:a.uid,decision_id:d.decision_id,event:rc.acted?'acted':'opened',value:{simulated:true,condition:cond}}).then(o=>log(`${a.name}: outcome ${state} logged=${o.logged}`));
+    else log(`${a.name}: シミュレーションでは無視`);
+   } else log(`${a.name}: 反応を取得できません(${rc.error})`);
+   res.push({a,d,x,rc,state});
+  }catch(e){chip.textContent='エラー';chip.className='chip bad';log(`${a.name}: ${e}`)}
+ }));
+ const ok=res.filter(z=>z.rc&&z.rc.ok),n=ok.length||1;
+ const pred=res.reduce((s,z)=>s+z.x.predicted_daily_response_probability,0)/(res.length||1);
+ const op=ok.filter(z=>z.rc.opened).length,ac=ok.filter(z=>z.rc.acted).length;
+ $('pred').textContent=Math.round(pred*100)+'%';
+ $('sim').textContent=Math.round(op/n*100)+'% / '+Math.round(ac/n*100)+'%';
+ const diff=Math.round((pred-ac/n)*100);
+ $('gaptxt').textContent=`方針の予測は1日の反応率${Math.round(pred*100)}%、シミュレーションで行動したのは${Math.round(ac/n*100)}%(差${diff>=0?'+':''}${diff}ポイント、${ok.length}人)。`;
+ const wc={};res.forEach(z=>wc[z.x.delivery_window]=(wc[z.x.delivery_window]||0)+1);
+ $('win').innerHTML=['morning','midday','evening','late'].map(w=>`<div class="bar"><span>${JW[w]}</span><i style="width:${(wc[w]||0)/(res.length||1)*180}px"></i><span>${wc[w]||0}</span></div>`).join('');
+ const src={};res.forEach(z=>{const k=z.d.source+' / '+z.d.arm;src[k]=(src[k]||0)+1});
+ $('src').textContent=Object.entries(src).map(([k,v])=>`${k}: ${v}`).join(' · ')+'(arm "explore" = 20%を一様に試す探索)';
+ log('完了');btn.disabled=false;
+};
+</script></body></html>

@@ -32,9 +32,27 @@ class _FakeLlama:
 
 class OssGgufRunnerTest(unittest.TestCase):
     def test_registry_contains_verified_q4_k_m_gguf_models(self):
-        self.assertEqual(set(OSS_GGUF_REGISTRY.keys()), {'mimesis-4b', 'osim-8b', 'userlm-8b'})
+        expected = {'mimesis-4b', 'mimesis-9b', 'osim-8b', 'userlm-8b'}
+        self.assertEqual(set(OSS_GGUF_REGISTRY.keys()), expected)
         for spec in OSS_GGUF_REGISTRY.values():
             self.assertTrue(spec['filename'].endswith('.Q4_K_M.gguf'))
+            self.assertTrue(spec['hf_repo'])
+            self.assertTrue(spec['upstream_model'])
+
+    def test_workflow_matrix_matches_registry(self):
+        import yaml
+
+        wf_path = Path(__file__).resolve().parents[4] / '.github' / 'workflows' / 'oss-gguf-benchmark.yml'
+        wf = yaml.safe_load(wf_path.read_text())
+        on_cfg = wf.get('on', wf.get(True, {}))
+        options = set(on_cfg['workflow_dispatch']['inputs']['model']['options']) - {'all'}
+        self.assertEqual(options, set(OSS_GGUF_REGISTRY.keys()))
+        matrix_models = {
+            m
+            for job in wf['jobs'].values()
+            for m in job.get('strategy', {}).get('matrix', {}).get('model', [])
+        }
+        self.assertEqual(matrix_models, set(OSS_GGUF_REGISTRY.keys()))
 
     def test_builds_messages_and_runs_benchmark_with_think_block_stripping(self):
         msgs = build_gguf_messages(DEFAULT_ANICCA_SMOKE_CASES[0])

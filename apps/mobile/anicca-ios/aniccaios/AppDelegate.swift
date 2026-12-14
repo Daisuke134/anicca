@@ -155,17 +155,16 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         }
     }
 
-    /// PostHog person id for the two notification-engagement events. The
-    /// backend's `notification_sent` uses the profile id; the app knows the
-    /// RevenueCat app user id (the id it also sends to Mixpanel) and falls back
-    /// to the device id, so an event is never dropped for lack of an id. The
-    /// join with `notification_sent` is on `delivery_id`, not on the person.
+    /// PostHog person id for the two notification-engagement events.
+    ///
+    /// T1213-0945: the backend's `notification_sent` is captured under the server
+    /// profile UUID (`profiles.id`). Once the push registration returns it,
+    /// `PostHogIdentity` uses that same id as the distinct_id (and merges the prior
+    /// anonymous id into it), so opens join sends per person. Until then it falls
+    /// back to the RevenueCat app user id / device id, so an event is never dropped.
     @MainActor
     private var postHogDistinctId: String {
-        let revenueCatID = SubscriptionManager.shared.isConfigured
-            ? Purchases.shared.appUserID.trimmingCharacters(in: .whitespacesAndNewlines)
-            : ""
-        return revenueCatID.isEmpty ? AppState.shared.resolveDeviceId() : revenueCatID
+        PostHogIdentity.distinctId
     }
 
     @MainActor

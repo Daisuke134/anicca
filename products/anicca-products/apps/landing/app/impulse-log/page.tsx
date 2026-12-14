@@ -96,7 +96,6 @@ export default function ImpulseLogLanding() {
     <main className="min-h-screen bg-[hsl(var(--background))]">
       <JsonLd data={impulseLogLd} />
       <SplitHero
-        eyebrow="Available on iOS"
         headline={
           <>
             Emotional Explosion?<br />Log it in 30 seconds.

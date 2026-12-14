@@ -44,12 +44,69 @@ const RUNS_ON = {
   },
 } as const;
 
+
+const FAQ = {
+  en: {
+    heading: 'Frequently asked questions',
+    about: 'About Anicca',
+    items: [
+      {
+        q: 'Is Life Manager Cloud still available?',
+        a: 'No. Life Manager Cloud ended on 2026-11-28. The $29/mo cloud plan and seven-day trial are closed, and there are no new sign-ups.',
+      },
+      {
+        q: 'Can I still use Life Manager?',
+        a: 'Yes, as an open-source project you run yourself. The Life Manager repository is on GitHub, with agent instructions (AGENTS.md), and it runs on the agent you already use. The local Mac install is the supported path.',
+      },
+      {
+        q: 'What does Life Manager do?',
+        a: 'Life Manager works with your Google Calendar: eligible in-person events get a travel block based on the available route, a Calendar reminder helps you leave at the right time, and after setup it checks upcoming events and adds travel time where it can.',
+      },
+      {
+        q: 'Does Life Manager read my Gmail?',
+        a: 'No. Life Manager does not read your Gmail inbox. You choose your Google account and grant Calendar permission on Google’s consent screen, and you can disconnect Calendar whenever you like.',
+      },
+      {
+        q: 'What happens to events with missing location details?',
+        a: 'Events with missing location details are left unchanged rather than guessed. Travel blocks and departure reminders appear only where Life Manager can work them out.',
+      },
+    ],
+  },
+  ja: {
+    heading: 'よくある質問',
+    about: 'アニッチャについて',
+    items: [
+      {
+        q: 'Life Manager Cloudはまだ使えますか？',
+        a: 'いいえ。Life Manager Cloudは2026年11月28日に終了しました。月$29のクラウドプランと7日間無料トライアルは終了し、新規受付はありません。',
+      },
+      {
+        q: 'Life Managerは今も使えますか？',
+        a: 'はい。オープンソース版を自分で動かす形で使えます。GitHubリポジトリにはエージェント向けの指示（AGENTS.md）があり、いま使っているエージェントで動きます。正式にサポートしているのはローカルのMacへのインストールです。',
+      },
+      {
+        q: 'Life Managerは何をしますか？',
+        a: 'Googleカレンダーと連携し、経路がわかる対面予定の前に必要な移動時間を追加し、出発時刻のカレンダー通知で出発のタイミングを確認できるようにします。接続後は対象の予定を確認して移動時間を管理します。',
+      },
+      {
+        q: 'Life ManagerはGmailを読みますか？',
+        a: 'いいえ。Gmailの受信箱は読みません。Googleの同意画面でアカウントとカレンダー権限を確認して接続し、接続はいつでも解除できます。',
+      },
+      {
+        q: '場所の情報が足りない予定はどうなりますか？',
+        a: '情報が足りない予定には、誤った時間を作らず変更しません。移動時間と出発通知は、計算できる予定にだけ追加されます。',
+      },
+    ],
+  },
+} as const;
+
 // Life Manager Cloud ended 2026-11-28. The primary CTA goes to the live Anicca site.
 // Writer query identity still routes through the click-receipt redirect.
 export default function LmBody() {
   const { locale } = useLaunchLocale();
   const t = launchStrings[locale].lm;
   const r = locale === 'ja' ? RUNS_ON.ja : RUNS_ON.en;
+  const f = locale === 'ja' ? FAQ.ja : FAQ.en;
   const [startHref, setStartHref] = useState(ANICCA_HOME_URL);
   useEffect(() => {
     setStartHref(lifeManagerCtaHref(window.location.search));
@@ -208,6 +265,39 @@ export default function LmBody() {
             <a href={REPOSITORY_URL} className="mt-6 inline-block text-sm text-[hsl(var(--text-primary))] underline underline-offset-4 hover:text-[hsl(var(--gold))]">
               {r.repo} →
             </a>
+          </section>
+        </Reveal>
+
+        <Reveal>
+          <section className="mt-16 border-t border-[hsl(var(--border))] py-16 md:py-20">
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{
+                __html: JSON.stringify({
+                  '@context': 'https://schema.org',
+                  '@type': 'FAQPage',
+                  mainEntity: f.items.map((item) => ({
+                    '@type': 'Question',
+                    name: item.q,
+                    acceptedAnswer: { '@type': 'Answer', text: item.a },
+                  })),
+                }),
+              }}
+            />
+            <h2 className="max-w-3xl font-display text-3xl tracking-[-0.02em] text-[hsl(var(--text-primary))] md:text-4xl">
+              {f.heading}
+            </h2>
+            <div className="mt-10 space-y-8">
+              {f.items.map((item) => (
+                <article key={item.q}>
+                  <h3 className="font-display text-xl text-[hsl(var(--text-primary))]">{item.q}</h3>
+                  <p className="mt-3 max-w-3xl text-sm leading-7 text-[hsl(var(--text-secondary))]">{item.a}</p>
+                </article>
+              ))}
+            </div>
+            <Link href="/about" className="mt-10 inline-block text-sm text-[hsl(var(--text-primary))] underline underline-offset-4 hover:text-[hsl(var(--gold))]">
+              {f.about} →
+            </Link>
           </section>
         </Reveal>
       </div>

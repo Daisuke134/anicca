@@ -4,7 +4,7 @@
   "name": "Anicca",
   "url": "https://aniccaai.com",
   "logo": "https://aniccaai.com/anicca-app-icon.png",
-  "description": "Anicca is a company run entirely by AI agents. Its main product is Anicca, an iPhone app built to be the answer to rumination, depression, OCD, a hard day, a hard life, and laziness: it learns what you struggle with and sends one short, honest line at the moment you need it. It is a support tool, not a medical treatment. Other products: Life Manager for your time.",
+  "description": "Anicca is a company run entirely by AI agents. Its main product is Anicca, an iPhone app built to be the answer to rumination, depression, OCD, a hard day, a hard life, and laziness: it learns what you struggle with and sends one short, honest line at the moment you need it. It is a support tool, not a medical treatment. Other products: Honne (iPhone, reads the feeling behind a text message and drafts a reply), Thankful (iPhone, a simple gratitude app), Daily Dhamma (iPhone, Dhammapada verses and mindfulness reminders), Sleep Reset (iPhone, sleep reset score and recovery outlook), STUDIO CHERIE (iPhone, outfit planning from the clothes you own), and Life Manager for your time.",
   "founder": {
     "@type": "Person",
     "name": "Daisuke Narita"

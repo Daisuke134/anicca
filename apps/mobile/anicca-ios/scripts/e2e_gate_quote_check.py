@@ -22,7 +22,7 @@ import json
 import re
 import sys
 
-QUOTE_ID = "quote-text"
+QUOTE_IDS = ("v13-header-goals-pill", "quote-text", "v13-mascot-stage")
 # Attribute names Maestro / XCTest hierarchies use for visible text,
 # in the order we trust them.
 TEXT_ATTRS = ("accessibilityText", "text", "value", "label")
@@ -42,7 +42,7 @@ def _find_quote_text(node):
     if not isinstance(node, dict):
         return None
     attrs = node.get("attributes") or {}
-    if attrs.get("resource-id") == QUOTE_ID:
+    if attrs.get("resource-id") in QUOTE_IDS:
         text = _node_text(node)
         if text:
             return text
@@ -79,7 +79,7 @@ def extract_quote_text(hierarchy: str):
         return _find_quote_text(tree)
     for span in hierarchy.split("<") if "<" in hierarchy \
             else hierarchy.splitlines():
-        if QUOTE_ID not in span:
+        if not any(qid in span for qid in QUOTE_IDS):
             continue
         for attr in TEXT_ATTRS:
             m = re.search(attr + r'="([^"]*)"', span)

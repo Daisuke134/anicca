@@ -174,6 +174,10 @@ router.post('/token', pushTokenLimiterByIp, pushTokenLimiterByDevice, async (req
   // We keep this flag purely as a safety gate: if APNs is misconfigured, iOS must not disable local delivery.
   const remoteProblemNudgesEnabled = remoteDeliveryEnabled;
 
+  // T1213-0945: the APNs sender groups `notification_sent` by the push token's
+  // profile UUID. Return that same id so the app can identify PostHog with it and
+  // the open→send join stops being 0. Resolved inside the transaction below.
+  let resolvedProfileId = null;
   try {
     await prisma.$transaction(async (tx) => {
       // Update SSOT settings if headers provided.
@@ -269,6 +273,7 @@ router.post('/token', pushTokenLimiterByIp, pushTokenLimiterByDevice, async (req
       });
 
       const targetProfileId = hasAuth ? profileId : (existing?.profileId || profileId);
+      resolvedProfileId = targetProfileId;
 
       await tx.pushToken.upsert({
         where: { deviceId_env: { deviceId, env } },
@@ -290,7 +295,14 @@ router.post('/token', pushTokenLimiterByIp, pushTokenLimiterByDevice, async (req
       });
     });
 
-    return res.json({ ok: true, remoteDeliveryEnabled, remoteProblemNudgesEnabled });
+    return res.json({
+      ok: true,
+      remoteDeliveryEnabled,
+      remoteProblemNudgesEnabled,
+      // T1213-0945: profiles.id UUID the sender uses as the `notification_sent`
+      // distinct_id; the app persists it and uses it as its PostHog distinct_id.
+      profileId: resolvedProfileId || profileId,
+    });
   } catch (e) {
     logger.error('Failed to upsert push token', e);
     return res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Failed to save token' } });

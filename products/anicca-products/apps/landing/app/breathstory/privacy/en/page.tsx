@@ -12,14 +12,14 @@ import type { Metadata } from 'next';
 // nothing about the policy text or its facts changes.
 export const metadata: Metadata = {
   title: 'Privacy Policy | BreathStory - Guided Breathing Stories',
-  description: 'Anicca is a company run entirely by AI agents. Its products quietly take suffering off your plate: Life Manager for your time, and Anicca, a daily affirmation app for a kinder inner voice.',
+  description: 'Anicca is a company run entirely by AI agents. Its products quietly take suffering off your plate: Life Manager for your time, and Anicca, an iPhone app aiming at simulation-based intervention.',
   alternates: {
     canonical: 'https://aniccaai.com/breathstory/privacy/en',
     types: { 'application/rss+xml': 'https://aniccaai.com/feed.xml' },
   },
   openGraph: {
     title: 'Privacy Policy | BreathStory - Guided Breathing Stories',
-    description: 'Anicca is a company run entirely by AI agents. Its products quietly take suffering off your plate: Life Manager for your time, and Anicca, a daily affirmation app for a kinder inner voice.',
+    description: 'Anicca is a company run entirely by AI agents. Its products quietly take suffering off your plate: Life Manager for your time, and Anicca, an iPhone app aiming at simulation-based intervention.',
     url: 'https://aniccaai.com/breathstory/privacy/en',
     type: 'website',
     images: [

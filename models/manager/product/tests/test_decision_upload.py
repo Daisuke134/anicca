@@ -67,5 +67,105 @@ class StoreTest(unittest.TestCase):
             self.assertEqual(len(path.read_text().splitlines()), 7)
 
 
+
+
+class SummaryTest(unittest.TestCase):
+    def _v2_decision(self, delivery_id, *, is_synthetic=False, research_data=True):
+        return {
+            'schema_version': 'v2',
+            'case_id': f'case-{delivery_id}',
+            'surface': 'push',
+            'decision_point_at': 1797120000.0,
+            'available': True,
+            'consent': {
+                'simulation': True,
+                'research_data': research_data,
+                'consent_version': '2026-12',
+            },
+            'personal_history': {
+                'persona_version': 'v1',
+                'history_hash': 'h' * 16,
+                'prior_turns_count': 2,
+            },
+            'treatment_assigned': True,
+            'delivery_id': delivery_id,
+            'policy_mode': 'stochastic',
+            'assigned_probability': 0.5,
+            'candidate_ids': ['nudge-1', 'no_send'],
+            'candidate_probabilities': {'nudge-1': 0.5, 'no_send': 0.5},
+            'chosen_action_id': 'nudge-1',
+            'intervention_type': 'micro_nudge',
+            'policy_version': 'manager-v1',
+            'backend': 'manager-v1',
+            'fallback': False,
+            'is_synthetic': is_synthetic,
+        }
+
+    def test_summary_separates_real_and_synthetic_and_honors_revocation(self):
+        from models.manager.product.decision_records import ingest, summarize
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'store'
+            journal = Path(str(path) + '.decision-records.jsonl')
+
+            # Empty journal returns clean zeros
+            empty = summarize(journal)
+            self.assertEqual(empty['real_decisions_total'], 0)
+            self.assertEqual(empty['real_outcomes_measured'], 0)
+            self.assertIsNone(empty['real_suffering_reduced_rate'])
+
+            # 1) Synthetic v2 decision + outcome -> must be excluded
+            ingest(journal, 'syn-user', {'record_id': '1' * 64, 'record': self._v2_decision('d-syn', is_synthetic=True)})
+            ingest(journal, 'syn-user', {'record_id': '2' * 64, 'record': {
+                'schema_version': 'v2', 'case_id': 'case-d-syn', 'delivery_id': 'd-syn',
+                'event': 'thumbs_up', 'observed_at': 1797120060.0, 'is_synthetic': True,
+            }})
+
+            # 2) Real consented user A: 1 reduced (thumbs_up), 1 reduced (benefit_score=0.8), 1 not reduced (benefit_score=0.2)
+            ingest(journal, 'real-a', {'record_id': '3' * 64, 'record': self._v2_decision('d-a1', is_synthetic=False)})
+            ingest(journal, 'real-a', {'record_id': '4' * 64, 'record': {
+                'schema_version': 'v2', 'case_id': 'case-d-a1', 'delivery_id': 'd-a1',
+                'event': 'thumbs_up', 'observed_at': 1797120100.0,
+            }})
+            ingest(journal, 'real-a', {'record_id': '5' * 64, 'record': self._v2_decision('d-a2', is_synthetic=False)})
+            ingest(journal, 'real-a', {'record_id': '6' * 64, 'record': {
+                'schema_version': 'v2', 'case_id': 'case-d-a2', 'delivery_id': 'd-a2',
+                'event': 'benefit_check', 'benefit_score': 0.8, 'observed_at': 1797120200.0,
+            }})
+            ingest(journal, 'real-a', {'record_id': '7' * 64, 'record': self._v2_decision('d-a3', is_synthetic=False)})
+            ingest(journal, 'real-a', {'record_id': '8' * 64, 'record': {
+                'schema_version': 'v2', 'case_id': 'case-d-a3', 'delivery_id': 'd-a3',
+                'event': 'benefit_check', 'benefit_score': 0.2, 'observed_at': 1797120300.0,
+            }})
+
+            # 3) Real user B who later revokes consent -> must be excluded
+            ingest(journal, 'real-b', {'record_id': '9' * 64, 'record': self._v2_decision('d-b1', is_synthetic=False)})
+            ingest(journal, 'real-b', {'record_id': 'a' * 64, 'record': {
+                'schema_version': 'v2', 'case_id': 'case-d-b1', 'delivery_id': 'd-b1',
+                'event': 'thumbs_up', 'observed_at': 1797120400.0,
+            }})
+            ingest(journal, 'real-b', {'record_id': 'b' * 64, 'record': {
+                'schema_version': 'v2', 'case_id': 'case-d-b1',
+                'event': 'consent_revoked', 'observed_at': 1797120500.0,
+            }})
+
+            async def authenticate(request):
+                return 'summary-reader'
+            app = FastAPI()
+            app.include_router(router(SimpleNamespace(path=path), authenticate, bytes(32)))
+            with TestClient(app) as client:
+                resp = client.get('/manager/decision-records/summary')
+                self.assertEqual(resp.status_code, 200)
+                data = resp.json()
+
+            self.assertEqual(data['real_decisions_total'], 3)
+            self.assertEqual(data['real_outcomes_measured'], 3)
+            self.assertEqual(data['real_suffering_reduced_count'], 2)
+            self.assertAlmostEqual(data['real_suffering_reduced_rate'], 0.6667, places=4)
+            self.assertEqual(data['real_unique_people_measured'], 1)
+            self.assertEqual(data['real_unique_people_reduced'], 1)
+            self.assertEqual(data['synthetic_excluded_count'], 2)
+            self.assertEqual(data['revoked_excluded_count'], 3)
+
+
 if __name__ == '__main__':
     unittest.main()

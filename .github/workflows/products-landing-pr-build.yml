@@ -7,6 +7,7 @@ name: Landing PR build
 on:
   pull_request:
     paths:
+      - 'apps/landing/marketing/**'
       - 'products/anicca-products/apps/landing/**'
       - 'products/anicca-products/packages/ai-monk-index/**'
       - 'products/anicca-products/scripts/test-ai-monk-factory-db.mjs'
@@ -45,7 +46,7 @@ jobs:
       - name: Stage canonical app registry and icons before build
         working-directory: products/anicca-products/apps/landing
         env:
-          MANAGER_MARKETING_REVISION: 60eb88842180ba4dc6344be100c314a2181b431c
+          MANAGER_MARKETING_REVISION: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --location "https://raw.githubusercontent.com/Daisuke134/life-manager/$MANAGER_MARKETING_REVISION/apps/landing/marketing/scripts/publish-overlay.mjs" -o /tmp/manager-publish-overlay.mjs
@@ -107,7 +108,7 @@ jobs:
       - name: Apply canonical marketing overlay (immutable revision)
         working-directory: products/anicca-products/apps/landing
         env:
-          MANAGER_MARKETING_REVISION: 60eb88842180ba4dc6344be100c314a2181b431c
+          MANAGER_MARKETING_REVISION: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --location "https://raw.githubusercontent.com/Daisuke134/life-manager/$MANAGER_MARKETING_REVISION/apps/landing/marketing/scripts/publish-overlay.mjs" -o /tmp/manager-publish-overlay.mjs
@@ -117,5 +118,5 @@ jobs:
       - name: Apply canonical products catalog routes only
         working-directory: products/anicca-products/apps/landing
         env:
-          MANAGER_PRODUCTS_REVISION: 2569d5e5a28014ef4bfaa5c29df79095487a0e2e
+          MANAGER_PRODUCTS_REVISION: ${{ github.event.pull_request.head.sha }}
         run: node scripts/apply-products-overlay.mjs

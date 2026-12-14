@@ -9,6 +9,7 @@ struct ChatView: View {
     // 非ターンバイターン(Muse式): 返答を待たずに次を送れる。pending=応答待ちの数。
     @State private var pending = 0
     @State private var failed = false
+    @State private var lastFailedText: String? = nil
     @State private var doneGoals: Set<Int> = []
     // ゴール達成の報酬モーメント (既存 Rive living_home.riv の WordChanged トリガーを鳴らす合図)。
     // チェック時だけ更新し、チェック解除では鳴らさない。
@@ -90,10 +91,28 @@ struct ChatView: View {
                         }
                         if pending > 0 { typing }
                         if failed {
-                            Text(L10n.t("いま、アニッチャにつながらないみたい。少ししてからもう一度送ってね", "Can't reach Anicca right now. Please try again in a moment."))
-                                .font(.footnote).foregroundStyle(Theme.grey)
-                                .padding(.horizontal, 4)
-                                .accessibilityIdentifier("v13-chat-offline")
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text(L10n.t("いま、アニッチャにつながらないみたい。少ししてからもう一度送ってね", "Can't reach Anicca right now. Please try again in a moment."))
+                                    .font(.footnote).foregroundStyle(Theme.grey)
+                                if let retryText = lastFailedText {
+                                    Button {
+                                        lastFailedText = nil
+                                        failed = false
+                                        sendText(retryText, appendUserBubble: false)
+                                    } label: {
+                                        Text(L10n.t("もう一度送る", "Retry"))
+                                            .font(.footnote.bold())
+                                            .foregroundStyle(.white)
+                                            .padding(.horizontal, 14).padding(.vertical, 7)
+                                            .background(Theme.greenBright)
+                                            .clipShape(Capsule())
+                                    }
+                                    .buttonStyle(PillButtonStyle())
+                                    .accessibilityIdentifier("v13-chat-retry")
+                                }
+                            }
+                            .padding(.horizontal, 4)
+                            .accessibilityIdentifier("v13-chat-offline")
                         }
                         Color.clear.frame(height: 1).id("bottom")
                     }
@@ -111,6 +130,7 @@ struct ChatView: View {
                 }
                 .onChange(of: messages) { _ in persist(); withAnimation { proxy.scrollTo("bottom") } }
                 .onChange(of: pending) { _ in withAnimation { proxy.scrollTo("bottom") } }
+                .onChange(of: failed) { isFailed in if isFailed { withAnimation { proxy.scrollTo("bottom") } } }
             }
             inputBar
         }
@@ -130,7 +150,7 @@ struct ChatView: View {
         .onDisappear { focused = false; V13Analytics.chatClosed() }   // 別タブに移るときもキーボードを閉じる
         .task {
             guard let b = ManagerConfig.baseURL else { return }
-            await ChatClient.warmUp(baseURL: b)
+            await ChatClient(baseURL: b).warmUp()
             await syncTwinIfNeeded(base: b)
             await loadTwinChip()
         }
@@ -266,6 +286,8 @@ struct ChatView: View {
             .background(Theme.card)
             .clipShape(Capsule())
             .shadow(color: .black.opacity(0.06), radius: 6, y: 2)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(L10n.t("今日のゴール \(doneGoals.count) / \(goals.count)", "Today's goals \(doneGoals.count) of \(goals.count)"))
             .accessibilityIdentifier("v13-header-goals-pill")
         }
         .padding(.horizontal, 16)
@@ -296,7 +318,7 @@ struct ChatView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(quickReplies, id: \.self) { q in
-                            Button { draft = q; send() } label: {
+                            Button { guard V13ChatSendGate.quickReplyAllowed(pending: pending) else { return }; draft = q; send() } label: {   // 返答待ち中の連打で同じ文が何通も飛ぶのを防ぐ
                                 Text(q).font(.footnote.weight(.semibold)).foregroundStyle(Theme.blue)
                                     .padding(.horizontal, 12).padding(.vertical, 7)
                                     .background(Theme.blueSoft)
@@ -304,6 +326,9 @@ struct ChatView: View {
                                     .overlay(Capsule().stroke(Theme.blueEdge, lineWidth: 2))
                             }
                             .buttonStyle(PillButtonStyle())
+                            .disabled(!V13ChatSendGate.quickReplyAllowed(pending: pending))
+                            .opacity(pending > 0 ? 0.5 : 1)
+                            .accessibilityIdentifier("v13-quick-reply")
                         }
                     }
                     .padding(.horizontal, 14)
@@ -362,12 +387,19 @@ struct ChatView: View {
         if quotaReached() { showGate = true; return }
         quotaCount()
         draft = ""
+        sendText(text, appendUserBubble: true)
+    }
+
+    private func sendText(_ text: String, appendUserBubble: Bool) {
         failed = false
-        messages.append(ChatMessage(fromUser: true, text: text))
+        lastFailedText = nil
+        if appendUserBubble {
+            messages.append(ChatMessage(fromUser: true, text: text))
+        }
         // 刺激(直前のアニッチャの発話)への返答は /manager/chat の reply_to_delivery_id に一本化(#1385)。本文は送らない。
         let replyTo = stimulusId; stimulusId = nil
         if let replyTo { DecisionRecorder.shared.record("responded", caseId: replyTo) }
-        guard let base = ManagerConfig.baseURL else { failed = true; return }
+        guard let base = ManagerConfig.baseURL else { failed = true; lastFailedText = text; return }
         pending += 1
         var ctx: [String: String] = ["lang": L10n.lang, "time_zone": TimeZone.current.identifier]
         if let band = OnboardingSemantics.sleepBand(state.answers["sleep"]?.first) { ctx["sleep_band"] = band }
@@ -375,10 +407,13 @@ struct ChatView: View {
         let rc = recentChat(); if !rc.isEmpty { ctx["recent_chat"] = rc }
         for (k, v) in state.answers where k.hasPrefix("b5_") || k == "risk" || k == "loss" { if let a = v.first { ctx[k] = a } }
         Task {
-            let reply = await ChatClient(baseURL: base).reply(to: text, context: ctx, replyToDeliveryId: replyTo)
+            let outcome = await ChatClient(baseURL: base).reply(to: text, context: ctx, replyToDeliveryId: replyTo)
             await MainActor.run {
                 pending = max(0, pending - 1)
-                if let reply {
+                switch outcome {
+                case .success(let reply, let latencyMs):
+                    V13Analytics.chatReplyLatency(latencyMs: latencyMs)
+                    lastFailedText = nil
                     // 判断と「表示した」を表示より先に記録する (Spec 1 v2: 判断は結果より前)。本文は送らない。
                     let sid = "chat-\(UUID().uuidString)"; stimulusId = sid
                     V13Analytics.chatReplyDelivered(deliveryId: sid)
@@ -386,7 +421,12 @@ struct ChatView: View {
                                                            priorTurns: messages.filter(\.fromUser).count,
                                                            answers: state.answers)
                     messages.append(ChatMessage(fromUser: false, text: reply))
-                } else { failed = true }
+                case .failure(let reason, let latencyMs):
+                    // 期限切れ・失敗は黙って待たせず、即「もう一度送る」を出す。理由と実測時間を計測に残す。
+                    V13Analytics.chatReplyFailed(reason: reason, latencyMs: latencyMs)
+                    failed = true
+                    lastFailedText = text
+                }
             }
         }
     }
@@ -498,6 +538,7 @@ struct ChatView: View {
             Spacer()
         }
         .padding(10)
+        .contentShape(Rectangle())
         .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.grey.opacity(0.25)))
     }
 }

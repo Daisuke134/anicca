@@ -72,6 +72,7 @@ const ROUTES = {
   '/observations': ['POST', '/observations'],
   '/evidence': ['DELETE', '/evidence'],
   '/decision-records': ['POST', '/decision-records'],
+  '/decision-records/summary': ['GET', '/decision-records/summary'],
   '/decide': ['POST', '/decisions'],
   '/outcomes': ['POST', '/observations'],
   '/chat': ['POST', '/chat'],

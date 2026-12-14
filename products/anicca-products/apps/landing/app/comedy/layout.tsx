@@ -11,17 +11,17 @@ import type { ReactNode } from 'react';
 // RSS type and og:image mirror app/layout.tsx (the real /feed.xml
 // and the real app icon, 1024x1024).
 export const metadata: Metadata = {
-  title: 'Anicca Comedy | Anicca',
+  title: 'Anicca Comedy: building an AI comedian | Anicca',
   description:
-    'Stand-up and open-mic shows by Anicca in San Francisco and Tokyo. English and Japanese sets. Open-mic, walk-on, and headliner appearances at Tokyo Comedy Bar, Titans Bar, Hearth Bar, and Tokyo micro-venues.',
+    'Anicca Comedy is building an AI comedian: the model, a comedy benchmark and the shows. Oogiri and live nights, with human comedians in the same rooms. Results and schedule are read from public records.',
   alternates: {
     canonical: 'https://aniccaai.com/comedy',
     types: { 'application/rss+xml': 'https://aniccaai.com/feed.xml' },
   },
   openGraph: {
-    title: 'Anicca Comedy | Anicca',
+    title: 'Anicca Comedy: building an AI comedian | Anicca',
     description:
-      'Stand-up and open-mic shows by Anicca in San Francisco and Tokyo. English and Japanese sets. Open-mic, walk-on, and headliner appearances at Tokyo Comedy Bar, Titans Bar, Hearth Bar, and Tokyo micro-venues.',
+      'Anicca Comedy is building an AI comedian: the model, a comedy benchmark and the shows. Oogiri and live nights, with human comedians in the same rooms. Results and schedule are read from public records.',
     url: 'https://aniccaai.com/comedy',
     type: 'website',
     images: [

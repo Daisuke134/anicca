@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="480" viewBox="0 0 920 480">
+<rect width="100%" height="100%" fill="white"/>
+<text x="24" y="38" font-size="22" font-weight="bold" fill="#111">One placement covers ~4.9 months of the monthly fixed stack</text>
+<text x="24" y="64" font-size="15" fill="#555">Monthly fixed stack (blue) vs one model-case placement fee (amber). Salary JPY 4,000,000 x 30% fee.</text>
+<text x="268" y="107" text-anchor="end" font-size="17" fill="#111">Rent (Bunkyo unit)</text>
+<rect x="280" y="90" width="69" height="26" rx="4" fill="#2563eb"/>
+<text x="363" y="107" font-size="16" fill="#333">JPY 138,300 / month</text>
+<text x="268" y="165" text-anchor="end" font-size="17" fill="#111">Manager wage floor, 20h/wk</text>
+<rect x="280" y="148" width="53" height="26" rx="4" fill="#2563eb"/>
+<text x="347" y="165" font-size="16" fill="#333">~JPY 106,300 / month</text>
+<text x="268" y="223" text-anchor="end" font-size="17" fill="#111">Rent + wage floor</text>
+<rect x="280" y="206" width="122" height="26" rx="4" fill="#2563eb"/>
+<text x="416" y="223" font-size="16" fill="#333">~JPY 244,600 / month</text>
+<text x="268" y="281" text-anchor="end" font-size="17" fill="#111">One placement fee</text>
+<rect x="280" y="264" width="600" height="26" rx="4" fill="#b45309"/>
+<text x="894" y="281" font-size="16" fill="#333">JPY 1,200,000 (one-off)</text>
+<text x="24" y="466" font-size="14" fill="#666">JPY. Inputs: L reach COMPASS 2026 model case (editorial example, not a statistic); rent Day 54, wage floor Day 37 of this series.</text>
+</svg>

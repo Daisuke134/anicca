@@ -224,7 +224,6 @@ export default function Page() {
 
       {/* ── HERO ── SplitHero: left text / right mango bottle §4.3 */}
       <SplitHero
-        eyebrow={live ? 'now ordering · tokyo' : 'launching june 1, 2026'}
         headline={
           <>
             One drink.<br />

@@ -1,0 +1,68 @@
+name: Anicca App Store Reviews Pull (Read-Only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_id:
+        description: "App Store Connect App ID"
+        required: true
+        default: "6755129214"
+
+permissions:
+  contents: read
+
+jobs:
+  pull_reviews:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Install PyJWT & cryptography
+        run: pip install --quiet pyjwt cryptography
+
+      - name: Fetch verified App Store reviews
+        env:
+          ASC_KEY_ID: ${{ secrets.CHERIE_ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.CHERIE_ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.CHERIE_ASC_PRIVATE_KEY }}
+          APP_ID: ${{ inputs.app_id }}
+        run: |
+          python3 - << 'EOF'
+          import base64, json, os, time, urllib.request, jwt
+
+          k = os.environ["ASC_PRIVATE_KEY"].strip()
+          if "BEGIN" not in k:
+              k = base64.b64decode(k).decode()
+          k = k.replace("\\n", "\n")
+          now = int(time.time())
+          tok = jwt.encode(
+              {"iss": os.environ["ASC_ISSUER_ID"], "iat": now, "exp": now + 1100, "aud": "appstoreconnect-v1"},
+              k, algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"], "typ": "JWT"},
+          )
+          app_id = os.environ["APP_ID"]
+          items = []
+          url = f"https://api.appstoreconnect.apple.com/v1/apps/{app_id}/customerReviews?limit=200&sort=-createdDate"
+          while url and len(items) < 500:
+              req = urllib.request.Request(url, headers={"Authorization": "Bearer " + tok})
+              res = json.loads(urllib.request.urlopen(req, timeout=30).read())
+              for row in res.get("data", []):
+                  at = row.get("attributes", {})
+                  items.append({
+                      "id": row.get("id"),
+                      "rating": at.get("rating"),
+                      "title": at.get("title"),
+                      "body": at.get("body"),
+                      "reviewerNickname": at.get("reviewerNickname"),
+                      "territory": at.get("territory"),
+                      "createdDate": at.get("createdDate"),
+                  })
+              url = (res.get("links") or {}).get("next")
+          out = {"app_id": app_id, "fetched_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "count": len(items), "reviews": items}
+          with open("asc-reviews.json", "w", encoding="utf-8") as f:
+              json.dump(out, f, ensure_ascii=False, indent=2)
+          print(f"Fetched {len(items)} verified App Store reviews for app {app_id}")
+          EOF
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: asc-reviews
+          path: asc-reviews.json

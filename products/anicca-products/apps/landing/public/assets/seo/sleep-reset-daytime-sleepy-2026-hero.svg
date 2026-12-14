@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img">
+<rect width="1200" height="520" fill="#FFFFFF"/><rect width="1200" height="8" fill="#3E5C50"/>
+<text x="80" y="90" fill="#2E2E2C" font-family="Georgia, serif" font-size="40">Sleepy all day, wide awake at bedtime?</text>
+<text x="80" y="140" fill="#7A756E" font-size="20">How Sleep Reset starts with a free score, then a plan, bedtime timing and breathwork.</text>
+<circle cx="300" cy="300" r="90" fill="#F2C94C"/><text x="252" y="292" font-size="22" fill="#2E2E2C">Daytime</text><text x="258" y="322" font-size="22" fill="#2E2E2C">sleepy</text>
+<circle cx="880" cy="300" r="90" fill="#2E4057"/><text x="824" y="292" font-size="22" fill="#FFFFFF">Bedtime</text><text x="830" y="322" font-size="22" fill="#FFFFFF">awake</text>
+<line x1="420" y1="300" x2="760" y2="300" stroke="#3E5C50" stroke-width="4"/><polygon points="760,300 736,288 736,312" fill="#3E5C50"/>
+<text x="505" y="285" font-size="20" fill="#3E5C50">reset the rhythm</text>
+</svg>

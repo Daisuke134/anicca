@@ -1,14 +1,71 @@
-# Anicca consumer homepage
+---
+version: 2026-12-14
+name: Anicca-Muse-design-analysis
+reference_catalog: https://github.com/VoltAgent/awesome-design-md
+reference_systems:
+  - meta (VoltAgent/awesome-design-md/design-md/meta/DESIGN.md)
+  - apple (VoltAgent/awesome-design-md/design-md/apple/DESIGN.md)
+  - muse.ai (live CSS audit 2026-12-12)
+description: >
+  Anicca's public marketing design system follows the VoltAgent/awesome-design-md
+  specification, fusing Meta's Optimistic monochrome product clarity (muse.ai) with
+  Apple's gallery-first restraint. A stark #FCFCFC canvas alternates with a
+  #111112 evidence section. UI chrome is strictly monochrome (#000000
+  primary pill CTAs, #F5F5F7 neutral cards, #E9EAEB borders) with a single
+  interactive blue (#0064E0 light / #4B93FF dark) reserved for links and focus
+  rings. Zero decorative green gradients, zero neon badges, zero chrome clutter.
 
-Scope: `/` and `/en` show the English homepage, `/ja` the Japanese homepage. The homepage answers what the iPhone app does and offers one primary action: download directly from the App Store. Keep marketing language useful and modest; copy only claims supported by the published store listing. Do not represent research, betas or unreleased features as product behavior. Do not show unpublished screens as proof of delivery.
+colors:
+  canvas: "#fcfcfc"
+  surface: "#ffffff"
+  surface-soft: "#f5f5f7"
+  surface-hover: "#e9eaeb"
+  stage: "#111112"
+  stage-card: "#1a1a1d"
+  stage-hairline: "rgba(255, 255, 255, 0.12)"
+  ink: "#111112"
+  ink-button: "#000000"
+  on-ink-button: "#ffffff"
+  ink-secondary: "#444950"
+  ink-muted: "#5d6c7b"
+  hairline: "rgba(0, 0, 0, 0.09)"
+  hairline-strong: "rgba(0, 0, 0, 0.18)"
+  interactive: "#0064e0"
+  interactive-on-dark: "#4b93ff"
 
-| Reference | Pattern applied | Left out |
-| --- | --- | --- |
-| [Meta Muse](https://muse.ai/) | One short promise, then a plain description and a direct action | All reference assets, rotating claims and motion unrelated to the task |
-| [Duolingo](https://www.duolingo.com/) | Mascot-led hierarchy and a large button with a visible pressed state | Its brand, characters, language and color palette |
+typography:
+  hero-display:
+    fontFamily: "-apple-system, BlinkMacSystemFont, SF Pro Display, Inter, Hiragino Sans, Noto Sans JP, system-ui, sans-serif"
+    fontSize: "clamp(38px, 6.1vw, 76px)"
+    fontWeight: 700
+    lineHeight: 1.08
+    letterSpacing: "-0.045em"
+  section-heading:
+    fontSize: "clamp(28px, 4vw, 44px)"
+    fontWeight: 700
+    lineHeight: 1.12
+    letterSpacing: "-0.04em"
+  body:
+    fontSize: "17px"
+    fontWeight: 400
+    lineHeight: 1.60
 
-Use Anicca's own mascot on pale green, with forest green as the primary action color. A 54px press target, 20–24px side padding and 10px icon gap keep the label readable. Keep keyboard focus visible. The short button feedback respects reduced motion. Desktop places the copy and mascot side by side; mobile places the mascot above the copy, leaving space for the complete store button within 320×568.
+motion:
+  ease-expo: "cubic-bezier(0.22, 1, 0.36, 1)"
+  ease-spring: "cubic-bezier(0.34, 1.56, 0.64, 1)"
+  gpu-properties-only: ["transform", "opacity"]
+  reduced-motion: "prefers-reduced-motion: reduce disables all animations and transitions"
+---
 
-Retain one compact research link to `/blog/manager` and the existing `#research` anchor. Research articles, benchmark documentation and the dashboard are unchanged. Do not put research process, population, cloud execution, history or tooling cards on these homepages. Keep `/affirmation-app` and its redirects in place for external inbound traffic; it is not an intermediate stop for a homepage install. Preserve `/ja`, canonical, hreflang, the app campaign defaults and incoming campaign override. Do not edit terms or privacy text.
+# Anicca Marketing Design System (`DESIGN.md`)
 
-Release checks: both locales and English root render; no horizontal overflow or missing icon; direct Apple app ID `6755129214` on both primary buttons; retained research and legal links; production workflow build and publish pin the same reviewed source SHA. Compare deployed mobile screenshots and read the public route manifest after successful deploy. A local build or a source merge alone is not a release.
+## Image-first home, EN and JA
+
+Reference inspection on 2026-12-14 covered the Muse homepage, Boba's user survey, Ampersand's collaboration evaluation and Persimmon's behavioral tests. [Daily checklist](../../../docs/superpowers/specs/2026-12-14-home-design-evals.md) and [evidence contract](../../../docs/superpowers/specs/2026-12-14-product-evidence.md) apply together.
+
+- Keep one clear promise about loosening fixation, a concrete everyday example, the original mascot and one primary App Store action in the hero. No simulated testimonial or unsupported efficacy claim.
+- Use a light, spacious walkthrough with four localized, full-aspect product stills. Chapter links work without scripts. No autoplay or video request on page load. The optional MP4 link follows the stills.
+- Keep survey questions in readable disclosures and clearly separate the preview from actual data collection. Show simulated figures as simulations.
+- Reserve the dark stage for measurement. Use labeled bars with a shared zero, comparable scales within each chart, sample size, date, source and a plain-language limitation. Never equate a prediction error with relief.
+- Check 320–1440px and 200% zoom, keyboard, no JavaScript, focus and reduced motion. Update all three route hashes and inspect images after the next production deployment cycle.
+- Run node --test apps/landing/marketing/tests/*.test.mjs from repository root. Report pre-existing failures separately. Do not change a historical test to make a new design pass.

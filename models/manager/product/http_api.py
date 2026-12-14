@@ -5,12 +5,35 @@ account subject. No trusting a request-body person ID, no embedded app secret.
 """
 import hashlib
 import json
+import logging
 import time
 import hmac
 from datetime import datetime, timezone
 from fastapi import APIRouter, HTTPException, Request
 from .interventions import InterventionStore
 from .learning_store import LearningStore
+
+log = logging.getLogger(__name__)
+
+# Safe replies sent with HTTP 200 when the upstream times out or the budget is
+# exhausted, so the mascot never stays silent waiting for a reply that will not
+# come. Chosen by the script used in the incoming message.
+_FALLBACK_JA = 'ここにいるよ。もう少しだけ話してくれる？'
+_FALLBACK_EN = "I'm here with you. Tell me a little more?"
+
+
+def _fallback_reply(message):
+    text = message or ''
+    if any('\u3040' <= ch <= '\u30ff' or '\u4e00' <= ch <= '\u9fff' for ch in text):
+        return _FALLBACK_JA
+    return _FALLBACK_EN
+
+
+def _log_chat(status, started, model, attempts, outcome):
+    """One latency/outcome line per /manager/chat request (status, ms, model, attempt)."""
+    ms = int((time.monotonic() - started) * 1000)
+    log.info('manager_chat status=%s ms=%s model=%s attempt=%s outcome=%s',
+             status, ms, model or '-', attempts, outcome)
 
 
 def _observed_at(body):
@@ -117,8 +140,10 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
 
     @api.post('/chat')
     async def chat(request: Request):
+        started = time.monotonic()
         owner = await subject(request)
         if companion is None:
+            _log_chat(503, started, None, 0, 'no_companion')
             raise HTTPException(503, 'chat generation unavailable')
         try:
             body = await request.json()
@@ -143,31 +168,49 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
                 except Exception:
                     pass  # twin recall never blocks the reply
             from starlette.concurrency import run_in_threadpool
-            reply = await run_in_threadpool(companion, message, context)
-            reply_to = body.get('reply_to_delivery_id')
-            if isinstance(reply_to, str) and reply_to:
-                try:  # reaction label source; never records the message body, never blocks the reply
-                    store.observe(owner, reply_to, 'responded', time.time())
-                except (LookupError, ValueError):
-                    pass
-            if twin is not None and body.get('learning_consent') is True:
+            # ChatCompanion.reply reports attempts/outcome without raising; a plain
+            # callable companion keeps the old string-or-OSError contract.
+            reply_fn = getattr(companion, 'reply', None)
+            if reply_fn is not None:
+                result = await run_in_threadpool(reply_fn, message, context)
+                reply = result.get('reply')
+                attempts = result.get('attempts', 0)
+            else:
+                attempts = 1
                 try:
-                    await run_in_threadpool(twin.remember, owner, message, reply)
-                except Exception:
-                    pass
-            # Consent-gated learning store: only explicit learning_consent=true.
-            # Masking failure stores nothing (fail closed); errors never block the reply.
-            if learning is not None and body.get('learning_consent') is True:
-                try:
-                    await run_in_threadpool(learning.append, owner, message, reply,
-                                            sorted(context.keys()), time.time())
-                except Exception:
-                    pass
-            return {'reply': reply, 'backend': getattr(companion, 'model', 'manager-chat')}
+                    reply = await run_in_threadpool(companion, message, context)
+                except OSError:
+                    reply = None
+            model = getattr(companion, 'model', 'manager-chat')
+            if reply is not None:
+                reply_to = body.get('reply_to_delivery_id')
+                if isinstance(reply_to, str) and reply_to:
+                    try:  # reaction label source; never records the message body, never blocks the reply
+                        store.observe(owner, reply_to, 'responded', time.time())
+                    except (LookupError, ValueError):
+                        pass
+                if twin is not None and body.get('learning_consent') is True:
+                    try:
+                        await run_in_threadpool(twin.remember, owner, message, reply)
+                    except Exception:
+                        pass
+                # Consent-gated learning store: only explicit learning_consent=true.
+                # Masking failure stores nothing (fail closed); errors never block the reply.
+                if learning is not None and body.get('learning_consent') is True:
+                    try:
+                        await run_in_threadpool(learning.append, owner, message, reply,
+                                                sorted(context.keys()), time.time())
+                    except Exception:
+                        pass
+                _log_chat(200, started, model, attempts, 'ok')
+                return {'reply': reply, 'backend': model}
+            # Upstream failed or the budget ran out: answer now with a safe fallback
+            # and HTTP 200 instead of a 503, so the mascot never stays silent.
+            _log_chat(200, started, model, attempts, 'fallback')
+            return {'reply': _fallback_reply(message), 'backend': model, 'degraded': True}
         except (ValueError, KeyError, TypeError):
+            _log_chat(422, started, getattr(companion, 'model', None), 0, 'invalid')
             raise HTTPException(422, 'invalid chat request')
-        except OSError:
-            raise HTTPException(503, 'chat generation unavailable')
 
     @api.post('/twin')
     async def twin_create(request: Request):
@@ -218,6 +261,14 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
                 ingest, str(store.path) + '.decision-records.jsonl', owner, await request.json())
         except (ValueError, KeyError, TypeError):
             raise HTTPException(422, 'invalid decision record')
+
+    @api.get('/decision-records/summary')
+    async def decision_records_summary(request: Request):
+        await subject(request)
+        from .decision_records import summarize
+        from starlette.concurrency import run_in_threadpool
+        return await run_in_threadpool(
+            summarize, str(store.path) + '.decision-records.jsonl')
 
     @api.post('/learning/delete')
     async def learning_delete(request: Request):
@@ -282,10 +333,14 @@ def create_app(path, pseudonym_key, service_token, generator=None, sender_token=
     async def health(request: Request):
         if not await authenticate(request):
             raise HTTPException(401, 'authentication required')
+        twin_meta = {
+            'twin_available': twin is not None,
+            'twin_backend': type(twin).__name__ if twin is not None else None,
+        }
         if generator is None:
-            return {'status': 'ok', 'default_backend': 'prior', 'generation_available': False}
+            return {'status': 'ok', 'default_backend': 'prior', 'generation_available': False, **twin_meta}
         out = {'status': 'ok', 'default_backend': 'manager-v1', 'generation_available': True,
-               'generator_model': getattr(generator, 'model', 'manager-v1')}
+               'generator_model': getattr(generator, 'model', 'manager-v1'), **twin_meta}
         if selector is not None:
             out['selector_model'] = getattr(selector, 'model', 'jev')
             out['selector_daily_cap_usd'] = selector_daily_cap_usd

@@ -253,7 +253,6 @@ type Copy = {
   metaTitle: string;
   metaDescription: string;
   navBack: string;
-  eyebrow: string;
   h1: string;
   sub: string;
   cta: string;
@@ -309,7 +308,6 @@ export const COPY: Record<Lang, Copy> = {
     metaDescription:
       'XやDiscordを毎日漁るのは終わり。スマホ5〜20分で終わる実在のドル案件を、報酬額（USD）・所要時間・スマホ可否・直リンク付きで毎日1通。日本語・English・Español、締切が近い順。無料で登録できます。',
     navBack: 'Life Manager に戻る',
-    eyebrow: 'Life Manager · デイリーニュースレター',
     h1: '毎朝、スマホで稼げる案件だけを。締切が近い順に。',
     sub: 'XとDiscordを1時間スクロールして、結局なにも応募しない——その往復をなくします。スマホ5〜20分で終わる実在の案件を、報酬額（USD）・所要時間・スマホ可否・必要手順・直リンク付きで、毎日1通だけ。',
     cta: '明日の号を受け取る（無料）',
@@ -318,7 +316,7 @@ export const COPY: Record<Lang, Copy> = {
     howTitle: '登録から受取まで、3ステップ。',
     how: [
       { index: '01', title: '2分でオンボーディング', body: '言語・興味・使う端末・メールアドレス。それだけで、次の配信からあなた向けに絞られます。' },
-      { index: '02', title: '毎朝、受信箱に1通', body: '10件以上の実在案件を、締切が近い順に。報酬額・所要時間・スマホ可否・手順・直リンク付き。' },
+      { index: '02', title: '毎朝、受信箱に1通', body: '実在案件5件を、送る前に1件ずつ再確認。締切が近い順に。報酬額・所要時間・スマホ可否・手順・直リンク付き。' },
       { index: '03', title: 'タップして応募、USDで受取', body: '応募はあなたのアカウントで。報酬はプラットフォームから直接あなたへ支払われます。' },
     ],
     issueEyebrow: 'サンプル号 #000',
@@ -373,7 +371,7 @@ export const COPY: Record<Lang, Copy> = {
         name: 'Pro',
         price: '価格は確定後に案内',
         tag: '先行登録受付中',
-        lines: ['毎日1通・全件（10件以上）', '締切アラート', '言語別の最適化', 'スマホ完結フィルタ'],
+        lines: ['毎日1通・全件', '締切アラート', '言語別の最適化', 'スマホ完結フィルタ'],
       },
     ],
     planNote:
@@ -410,7 +408,6 @@ export const COPY: Record<Lang, Copy> = {
     metaDescription:
       'Stop doomscrolling X and Discord. One email a day with real gigs you can finish on your phone in 5–20 minutes, each with USD pay, time needed, phone-OK status and a direct link. Japanese, English, Spanish — nearest deadline first. Free to join.',
     navBack: 'Back to Life Manager',
-    eyebrow: 'Life Manager · daily newsletter',
     h1: 'Each morning: only the gigs you can do on your phone. Nearest deadline first.',
     sub: 'An hour of scrolling X and Discord, and nothing gets applied to. We send one email a day with real gigs that take 5–20 minutes on your phone, each with USD pay, time needed, phone-OK status, the exact steps and a direct link.',
     cta: "Get tomorrow's issue (free)",
@@ -419,7 +416,7 @@ export const COPY: Record<Lang, Copy> = {
     howTitle: 'From signup to payout, three steps.',
     how: [
       { index: '01', title: 'Two-minute onboarding', body: 'Language, interests, the device you use, your email. From the next issue, it is filtered for you.' },
-      { index: '02', title: 'One email, every morning', body: 'Ten or more real listings, nearest deadline first, with pay, time, phone-OK status, steps and a direct link.' },
+      { index: '02', title: 'One email, every morning', body: 'Five real listings, each re-checked before it is sent. Nearest deadline first, with pay, time, phone-OK status, steps and a direct link.' },
       { index: '03', title: 'Tap, apply, get paid in USD', body: 'You apply with your own account. Platforms pay you directly — we never hold your money.' },
     ],
     issueEyebrow: 'Sample issue #000',
@@ -474,7 +471,7 @@ export const COPY: Record<Lang, Copy> = {
         name: 'Pro',
         price: 'Price announced after it is final',
         tag: 'Early list open',
-        lines: ['Daily, every listing (10+)', 'Deadline alerts', 'Language-tuned picks', 'Phone-only filter'],
+        lines: ['Daily, every listing', 'Deadline alerts', 'Language-tuned picks', 'Phone-only filter'],
       },
     ],
     planNote:
@@ -511,7 +508,6 @@ export const COPY: Record<Lang, Copy> = {
     metaDescription:
       'Deja de perder tiempo en X y Discord. Un correo al día con trabajos reales que terminas en el móvil en 5–20 minutos: pago en USD, tiempo, si sirve el móvil y enlace directo. Japonés, inglés y español, por fecha límite.',
     navBack: 'Volver a Life Manager',
-    eyebrow: 'Life Manager · boletín diario',
     h1: 'Cada mañana, solo los trabajos que puedes hacer desde el móvil. Por fecha límite.',
     sub: 'Una hora de scroll en X y Discord y no te postulas a nada. Nosotros enviamos un correo al día con trabajos reales de 5–20 minutos en el móvil: pago en USD, tiempo, si basta el móvil, los pasos y un enlace directo.',
     cta: 'Recibe el número de mañana (gratis)',
@@ -520,7 +516,7 @@ export const COPY: Record<Lang, Copy> = {
     howTitle: 'De la suscripción al pago, tres pasos.',
     how: [
       { index: '01', title: 'Dos minutos de alta', body: 'Idioma, intereses, dispositivo y correo. Desde el siguiente número llega filtrado para ti.' },
-      { index: '02', title: 'Un correo cada mañana', body: 'Diez o más ofertas reales, primero la fecha límite más cercana, con pago, tiempo, si sirve el móvil, pasos y enlace.' },
+      { index: '02', title: 'Un correo cada mañana', body: 'Cinco ofertas reales, cada una revisada de nuevo antes de enviarla. Primero la fecha límite más cercana, con pago, tiempo, si sirve el móvil, pasos y enlace.' },
       { index: '03', title: 'Toca, postúlate, cobra en USD', body: 'Te postulas con tu cuenta. La plataforma te paga directamente: nunca retenemos tu dinero.' },
     ],
     issueEyebrow: 'Número de muestra #000',
@@ -575,7 +571,7 @@ export const COPY: Record<Lang, Copy> = {
         name: 'Pro',
         price: 'Precio cuando esté cerrado',
         tag: 'Lista anticipada abierta',
-        lines: ['Diario, todas las ofertas (10+)', 'Avisos de plazo', 'Selección por idioma', 'Filtro solo móvil'],
+        lines: ['Diario, todas las ofertas', 'Avisos de plazo', 'Selección por idioma', 'Filtro solo móvil'],
       },
     ],
     planNote:
