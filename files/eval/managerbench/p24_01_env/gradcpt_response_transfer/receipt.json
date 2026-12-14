@@ -1,0 +1,169 @@
+{
+  "actual_late_rate": 0.1767857142857143,
+  "actual_rate": 0.1903061224489796,
+  "ci": {
+    "age3-beta": [
+      0.06544104444317467,
+      0.042207585746237945,
+      0.09031855477509085
+    ],
+    "beta-age3": [
+      -0.06544104444317467,
+      -0.09031855477509086,
+      -0.04220758574623795
+    ],
+    "constant-age3": [
+      0.20040489462202574,
+      0.009196081565657996,
+      0.42551863214776664
+    ],
+    "constant-beta": [
+      0.26584593906520043,
+      0.07822082315028148,
+      0.4937091835130192
+    ],
+    "hmm-age3": [
+      0.03268662342768408,
+      0.010629596214872729,
+      0.05821692592779048
+    ],
+    "hmm-beta": [
+      0.09812766787085872,
+      0.06577897278877111,
+      0.1302209863527805
+    ],
+    "markov-age3": [
+      -0.04715054686752994,
+      -0.07175757311416844,
+      -0.023799895540324863
+    ],
+    "markov-beta": [
+      0.01829049757564471,
+      0.01015583985501258,
+      0.02779123685826987
+    ]
+  },
+  "code_sha": "67437a54cc2e9c492219f04b759be34024019d8c957dd83becd4cedaf97ebeec",
+  "data_commit": "70db5b19189043462a46772e814d70d252e8844d",
+  "duplicate_press_rows": 1309,
+  "eval_trials": 1960,
+  "filter_error": 3.3306690738754696e-16,
+  "generated_trials": 313600,
+  "git_blob_verified": 28,
+  "label_warning": "Raw trial-aligned button press proxy only; paper reports ~5% omission errors under its analysis, not reproduced. Raw GRADOFF full-go no-press rate 1001/4620=21.67%; first 90 go support/query slice 373/1960=19.03%. Official response alignment/scoring unverified. Cross-task time compressed.",
+  "metrics": {
+    "age3": {
+      "ap": 0.5177609283685595,
+      "brier": 0.1266316516501973,
+      "ece": 0.07217108132794593,
+      "expected_omissions": 251.88663711342915,
+      "nll": 0.4511074392278607
+    },
+    "beta": {
+      "ap": 0.5558984791277143,
+      "brier": 0.11695957528180026,
+      "ece": 0.04133459180708226,
+      "expected_omissions": 339.23445625089795,
+      "nll": 0.385666394784686
+    },
+    "constant": {
+      "ap": 0.1903061224489796,
+      "brier": 0.1771257406256417,
+      "ece": 0.1517762775213178,
+      "expected_omissions": 75.51849605821707,
+      "nll": 0.6515123338498864
+    },
+    "hmm": {
+      "ap": 0.49600088933746,
+      "brier": 0.13748807409487604,
+      "ece": 0.0927246375361535,
+      "expected_omissions": 191.25971042913915,
+      "nll": 0.48379406265554475
+    },
+    "markov": {
+      "ap": 0.5140976559547864,
+      "brier": 0.1230054493136455,
+      "ece": 0.02546857524253432,
+      "expected_omissions": 326.294934587639,
+      "nll": 0.4039568923603307
+    }
+  },
+  "omissions": 373,
+  "optimized_replay_equal": true,
+  "optimized_seconds": 9.292853709077463,
+  "people": 28,
+  "prefix_error": 0.0,
+  "protocol_sha": "093d692d23eaefa24f4132a295bdc8f166fb8a2090c3311fc69aded0bd6383b3",
+  "raw_full_go_omissions": 1001,
+  "raw_go_opportunities": 4620,
+  "raw_unique_trials": 6300,
+  "roadmap_counts": {
+    "BLOCKED": 15,
+    "DONE": 1,
+    "PARTIAL": 74,
+    "PRIOR-PARTIAL": 17,
+    "PRIOR-SCOPED": 7,
+    "RECHECK": 155,
+    "RECURRING": 2,
+    "TODO": 94
+  },
+  "roadmap_rows": 365,
+  "roadmap_sha": "5606dd42f317862bfc003db6a51b3e7bf47833a1",
+  "seconds": 9.3986911252141,
+  "simulation": {
+    "columns": [
+      "count_w1",
+      "run_tv",
+      "omission_rate",
+      "late_rate",
+      "single_rollout_person_mae"
+    ],
+    "models": {
+      "age3": [
+        8.197544642857142,
+        0.11345571822958431,
+        0.07396364795918367,
+        0.042857142857142844,
+        10.672991071428571
+      ],
+      "beta": [
+        4.256696428571429,
+        0.06948981036907803,
+        0.157047193877551,
+        0.15878906250000002,
+        7.299107142857142
+      ],
+      "constant": [
+        10.679687499999998,
+        0.2053410081873501,
+        0.037739158163265306,
+        0.03939732142857143,
+        11.248883928571427
+      ],
+      "hmm": [
+        11.01339285714286,
+        0.09417179269904102,
+        0.032971938775510204,
+        0.022739955357142856,
+        11.482142857142854
+      ],
+      "markov": [
+        5.238839285714286,
+        0.08479813325335352,
+        0.12436224489795922,
+        0.12625558035714285,
+        9.22544642857143
+      ]
+    }
+  },
+  "source_latent_code_sha": "72543292d7673a9f84cac7eb13c5fb8eabfe423fd15650195b11fd7b8fa0e375",
+  "source_license": "CC0, pinned dataset_description.json",
+  "source_prior": 0.9614701550723382,
+  "status": "PARTIAL_CROSS_TASK_FROZEN_NO_PROMOTION",
+  "target_train_updates": 0,
+  "transition": [
+    0.7426136363636363,
+    0.9750575157741281
+  ],
+  "weights_sha": "796bfd1f2ee54fefc938d2f5bfaef42c2ac40254a587d6f6b312aff5730481d9"
+}
