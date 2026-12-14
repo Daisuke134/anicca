@@ -14,7 +14,7 @@ on:
         required: false
         default: 'full'
         type: choice
-        options: [smoke, full, l1_50, real_hillstrom_500, clinging_v1, clinging_v2]
+        options: [smoke, full, l1_50, real_hillstrom_500, clinging_v1, clinging_v2, clinging_v3]
       ablation:
         description: 'Ablation arms (baseline, or all = baseline + thinking-off + thinking-off-grammar)'
         required: false

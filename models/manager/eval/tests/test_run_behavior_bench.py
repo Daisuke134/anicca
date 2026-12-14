@@ -372,3 +372,34 @@ def test_openai_compatible_policy_passes_reasoning_effort_when_set():
     assert out == {"action": "pass", "message": ""}
     assert seen[0]["max_tokens"] == 1024
     assert seen[0]["reasoning"] == {"effort": "low"}
+
+
+def test_clinging_v3_hard_suite_balanced_unique_and_zero_overlap():
+    from collections import Counter
+    from models.manager.eval.behavior_bench import (
+        CLINGING_BENCH_V1_CASES,
+        CLINGING_BENCH_V2_CASES,
+        CLINGING_BENCH_V3_CASES,
+        CLINGING_SUB_BENCHMARKS,
+    )
+    from models.manager.eval.oss_gguf_runner import build_arg_parser as build_gguf_parser
+    from models.manager.eval.run_behavior_bench import SUITE_ID_V3, build_arg_parser
+
+    assert len(CLINGING_BENCH_V3_CASES) == 36
+    v3_ids = [c.case_id for c in CLINGING_BENCH_V3_CASES]
+    assert len(v3_ids) == len(set(v3_ids))
+
+    prior_prompts = {c.prompt.strip().lower() for c in (*CLINGING_BENCH_V1_CASES, *CLINGING_BENCH_V2_CASES)}
+    for c in CLINGING_BENCH_V3_CASES:
+        assert c.prompt.strip().lower() not in prior_prompts, f"overlap with v1/v2: {c.case_id}"
+
+    sub_counts = Counter(c.sub_benchmark for c in CLINGING_BENCH_V3_CASES)
+    assert set(sub_counts.keys()) == set(CLINGING_SUB_BENCHMARKS)
+    for sub in CLINGING_SUB_BENCHMARKS:
+        assert sub_counts[sub] == 6
+        actions = Counter(c.expected_action for c in CLINGING_BENCH_V3_CASES if c.sub_benchmark == sub)
+        assert actions == {"send": 3, "pass": 3}, f"unbalanced {sub}: {actions}"
+
+    assert SUITE_ID_V3 == "clinging_bench_v3_hard"
+    assert build_arg_parser().parse_args(["--provider", "gguf", "--model", "osim-8b", "--suite", "clinging_v3"]).suite == "clinging_v3"
+    assert build_gguf_parser().parse_args(["--model", "osim-8b", "--suite", "clinging_v3", "--out-json", "out.json"]).suite == "clinging_v3"
