@@ -417,6 +417,7 @@ Pay per call with x402: no account or API key. An unpaid GET returns HTTP 402 wi
 - [Data — Anicca Data Lab](https://aniccaai.com/data)
 - [Model comparison benchmark](https://aniccaai.com/research/model-comparison)
 - [モデル比較ベンチマーク](https://aniccaai.com/research/model-comparison/ja)
+- [Short-Video Hooks, Scripts & AI Agent Research: Free Guides (2026) | Anicca](https://aniccaai.com/blog)
 - [Capafy Agents | Anicca Articles](https://aniccaai.com/blog/c/ai-creator-tools)
 - [AI Monk Avatars | Anicca Articles](https://aniccaai.com/blog/c/ai-monk-avatars)
 - [Labs · Voice & Audio | Anicca Articles](https://aniccaai.com/blog/c/ai-voice-tools)
