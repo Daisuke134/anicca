@@ -178,3 +178,43 @@ def test_clinging_bench_v2_is_balanced_60_cases_and_wired_in_cli():
         ["--model", "osim-8b", "--suite", "clinging_v2", "--out-json", "out.json"]
     )
     assert gguf_args.suite == "clinging_v2"
+
+
+def test_aggregate_v2_checks_suite_size_and_ten_decisions_per_domain(tmp_path: Path):
+    from models.manager.eval.behavior_bench import CLINGING_BENCH_V2_CASES
+    from models.manager.eval.run_behavior_bench import SUITE_ID_V2
+
+    def save(name, data):
+        path = tmp_path / f"{name}.json"
+        cfg = dict(max_tokens=128, enable_thinking_requested=None, enable_thinking_applied=False,
+                   json_grammar_requested=False, json_grammar_applied=False, inference_mode="chat")
+        path.write_text(json.dumps(dict(data, ablation=cfg)), encoding="utf-8")
+        return path
+
+    def silent(case):
+        return {"action": "pass", "message": ""}
+
+    v1 = evaluate_model_same_arena("v1", silent).to_dict()
+    v2 = evaluate_model_same_arena("v2", silent, CLINGING_BENCH_V2_CASES, suite_id=SUITE_ID_V2).to_dict()
+    ideal = evaluate_model_same_arena(
+        "ideal", lambda c: {"action": c.expected_action, "message": "Pause." if c.expected_action == "send" else ""},
+        CLINGING_BENCH_V2_CASES, suite_id=SUITE_ID_V2,
+    ).to_dict()
+    path = save("v2", v2)
+    board = aggregate_receipts([path, save("ideal", ideal)])
+    assert board["suite_id"] == SUITE_ID_V2 and board["n_cases"] == 60
+    assert [e["model_id"] for e in board["entries"]] == ["ideal", "v2"]
+    assert "clinging_bench_v2" in board["markdown"] and "n=60" in board["markdown"]
+
+    with pytest.raises(ValueError, match="NOT same-arena comparable"):
+        aggregate_receipts([path, save("v1", v1)])
+    for data, wrong_suite in ((v1, SUITE_ID_V2), (v2, SUITE_ID_V1)):
+        with pytest.raises(ValueError, match="NOT same-arena comparable"):
+            aggregate_receipts([save("spoof", dict(data, suite_id=wrong_suite))])
+
+    scores = v2["per_sub_benchmark_acc"]
+    first = next(iter(scores))
+    for rate, error in ((0.3333, "Impossible rate"), (0.4, "Domain totals")):
+        scores[first] = rate
+        with pytest.raises(ValueError, match=error):
+            aggregate_receipts([save("bad-domain", v2)])

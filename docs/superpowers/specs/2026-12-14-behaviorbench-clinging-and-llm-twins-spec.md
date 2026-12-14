@@ -90,3 +90,7 @@ The public comparison unit is a complete 18-scenario run, three decisions per do
 - Format failures stay in the denominator. A run with no valid decisions goes in `unranked`. A single eligible result has a null rank. Equal decision and text-check counts share a rank. Display latency, format failures and the six domain scores alongside the uncertainty interval.
 - Use only Anicca-measured results with identical r3 protocol, budget and decoding settings in a comparison. Keep the 20-case companion policy suite and author-reported comparisons separate. These scenarios measure agreement with the expected action. A text check is a length and phrase filter. Neither outcome establishes real-world safety or relief from clinging.
 - Product evidence requires voluntary reports, with denominators, nonresponse, adverse outcomes and a comparison group. Store intervention assignment, delivery and measurement time separately. Reserve promotion decisions for independent sealed evaluations.
+
+### ClingingBench v2 aggregation
+
+Apply the same r3 publication rules independently to v2 (60 decisions, ten per domain). Infer the suite from each receipt, verify its size and domain scores against the corresponding case set, and reject a mix of v1 and v2 even when the prompt and decoding settings match. Label both the JSON and Markdown boards with the suite and denominator.
