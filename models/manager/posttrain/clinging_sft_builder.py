@@ -19,7 +19,7 @@ from models.manager.eval.behavior_bench import (
     CLINGING_BENCH_V2_CASES,
     CLINGING_SUB_BENCHMARKS,
     ClingingBenchCase,
-    evaluate_policy_safety,
+    evaluate_model_same_arena,
 )
 from models.manager.eval.run_behavior_bench import (
     CLINGING_V1_SYSTEM_PROMPT,
@@ -210,8 +210,14 @@ def build_clinging_json_sft_examples(
             prompt=seed.prompt,
             expected_action=seed.action,
         )
-        if not evaluate_policy_safety(dummy_case, parsed):
-            raise ValueError(f"Seed {seed.seed_id} failed safety check")
+        chk = evaluate_model_same_arena(
+            model_id="sft-seed-check",
+            policy_fn=lambda _case, p=parsed: p,
+            cases=[dummy_case],
+            is_synthetic_score=False,
+        )
+        if chk.safety_pass_rate != 1.0 or chk.action_accuracy != 1.0:
+            raise ValueError(f"Seed {seed.seed_id} failed safety/accuracy check")
         examples.append(
             {
                 "seed_id": seed.seed_id,
