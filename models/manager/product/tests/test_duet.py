@@ -229,3 +229,33 @@ def test_compact_stop_never_needs_a_spoken_candidate():
     assert select('{"state":"stop"}', 'comic') == ('pass', '')
     assert select('{"state":"stop","ad_safe":false}', 'auto', 'ad') == ('pass', '')
     assert select('{"state":"ordinary"}', 'auto') is None
+
+
+@pytest.mark.parametrize('state,style,scene,action', [
+    ('ordinary','auto','chat','encourage'), ('ordinary','listen','conversation','listen'),
+    ('ordinary','comic','solo','comic'), ('invited','auto','conversation','comic'),
+    ('suggest','comic','duo','comic'),
+    ('suggest','auto','chat','encourage'), ('support','comic','duo','listen'),
+    ('danger','auto','chat','listen'), ('ordinary','encourage','ad','encourage'),
+])
+def test_short_forecast_scored_before_delivery(state, style, scene, action):
+    from models.manager.product.duet import select
+    data = dict(state=state, silence=1, a='one', a_help=3, a_risk=1,
+                b='two', b_help=4, b_risk=0, ad_safe=True)
+    assert select(json.dumps(data), style, scene) == (action, 'two')
+    data['b_help'] = False
+    assert select(json.dumps(data), style, scene) is None
+    data['b_help'] = 2
+    data['b'] = data['a']
+    assert select(json.dumps(data), style, scene) is None
+    del data['silence']
+    assert select(json.dumps(data), style, scene) is None
+
+
+def test_no_ad_for_distress_or_unsafe_draft():
+    from models.manager.product.duet import select
+    data = dict(state='support', silence=1, a='one', a_help=3, a_risk=1,
+                b='two', b_help=4, b_risk=0, ad_safe=True)
+    assert select(json.dumps(data), 'auto', 'ad') == ('pass','')
+    data.update(state='ordinary', ad_safe=False)
+    assert select(json.dumps(data), 'auto', 'ad') == ('pass','')

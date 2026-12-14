@@ -43,3 +43,6 @@ These requirements extend the opt-in iOS human/AI duet in docs/superpowers/specs
 
 19. Synthetic rehearsal produced five degraded results in nine opt-in requests. Use OpenRouter DeepSeek V4.1 Flash's supported JSON object mode and effort none on simulated turns only. Keep all three explicit forecasts. Validate before returning, retry an invalid plan once inside the same wall-clock budget. Leave ordinary clients, other models and hosts unchanged.
 20. An explicit stop or rejected ad must never generate a spoken draft. Permit a compact stop object without unused lines. Use short Japanese, retain the role, and do not promise timing or efficacy. Test malformed, unsafe, empty and legacy traffic separately.
+
+## Shorter forecast contract after 952ad8ed
+21. In two separate nine-case replays, the solo request degraded twice. Remove the need to reproduce nested action labels and blank pass lines. Forecast two short lines and silence with explicit bounded scores. The server maps intent and safety state to actions. For an invited reason, offer two honest options. For general advertising, choose only a relevant non-coercive draft or pass. Do not advertise to someone in distress. Preserve the legacy array parser, validate scores, prefer silence to harmful humor. Preserve rejection on invalid output.
