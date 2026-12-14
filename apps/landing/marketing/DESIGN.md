@@ -75,3 +75,12 @@ Reference inspection on 2026-12-14 covered the Muse homepage, Boba's user survey
 A visitor can see four real screens by scrolling, go directly to a chapter, open the App Store or choose a walkthrough. Keep the hero centered with one blue action, open spacing and real Anicca artwork. No questionnaire, seven-day prompts, study recruitment or future release placeholders belong on the public home. Preserve dated reviews separately. Never infer relief from ratings or scenario accuracy.
 
 Use a warm reading surface for research. Lead with a comparable decision task. Offer a shareable Manager model card and two illustrated studies with methods, denominators, limitations and source links. Keep the historical visit experiment collapsed and explicitly report missing GPT responses. Use original figures and Anicca assets. Check 320, 390, 768 and 1440 px widths in both languages, reduced motion, keyboard navigation, links, tracking and hashes before publishing.
+
+### Matched GPU comparison, December 15 JST
+
+Keep the existing CPU ranking intact. Directly after it, show Manager v4 and its
+unadapted Qwen3-4B base on a separate scale with the same 60 English v2 scenarios.
+Show decisions and median inference in each language, no claim about relief or
+end-to-end calls. Expand to inspect six categories. NVIDIA L4 denotes the hardware.
+An independent 1,000-case evaluation is still outstanding. Reconcile the two
+receipts with the summary before publishing. Check phone and desktop widths.

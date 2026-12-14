@@ -279,6 +279,17 @@ nav a[href="#benchmarks"]{display:inline-flex}
 .papers .rp-axis span{flex:1;text-align:center}
 .papers .rp-axis span:first-child{text-align:left}
 .papers .rp-axis span:last-child{text-align:right}
+
+#gpu-v4{scroll-margin-top:20px;align-items:start}
+#gpu-v4 .stamp{font-size:13px;letter-spacing:.025em;margin-bottom:12px}
+#gpu-v4 summary{line-height:1.55}
+#gpu-v4 th,#gpu-v4 td{padding:9px 3px;font-size:14px;line-height:1.5}
+#gpu-v4 th:first-child{text-align:left;width:48%}
+#gpu-v4 .timing{font-size:13px;margin:0 0 10px}
+#gpu-v4 .rank-key,#gpu-v4 .ranks li{grid-template-columns:1.1fr .78fr 1.15fr;gap:6px;padding-inline:1px}
+#gpu-v4 .ranks li>span:last-child:after{width:var(--runtime)}
+#gpu-v4 figcaption{margin-top:14px}
+@media(max-width:420px){#gpu-v4 th,#gpu-v4 td,#gpu-v4 .rank-key,#gpu-v4 .ranks li{font-size:12px}#gpu-v4 th:first-child{width:40%}}
 </style></head>
 <body>
 <header><a href="/en" class="brand"><img src="/home/mascot.png" alt="">Anicca</a>
@@ -333,6 +344,17 @@ nav a[href="#benchmarks"]{display:inline-flex}
 <figcaption>“Decision” shows matches with the answer key. “Text” counts outputs that passed length and wording checks, regardless of the decision. UserLM’s 4 invalid outputs count as failures in both columns.
 <details><summary>How we tested the models</summary>
 <p>We scored ten English scenarios each on rumination, comparison, AI dependence, social restraint, starting a task and sleep. Sixteen prompts also appear in the earlier 18-case study. A few answers can change the order.</p><p>All seven used ClingingBench v2, r3, GGUF Q4_K_M on CPU, temperature 0, thinking disabled and a JSON grammar with a 512-token limit. CPU hardware and chat templates varied.</p><p>Anicca ran Manager v2, Halo v3 and Qwen3-4B locally. The other four ran in GitHub Actions (49223538674). The Manager and Halo adapters ran on a quantized Qwen3 base. These results apply to those builds only. In a separate 256-token test, Manager v2 produced 60 invalid outputs without the JSON grammar and none with it.</p></details></figcaption></figure></div>
+<div id="gpu-v4" class="chartrow">
+<div><p class="stamp">ClingingBench v2 · GPU · <time datetime="2026-12-15">2026-12-15</time></p>
+<h3 id="gpu-title">Did fine-tuning help?</h3><p>On the same 60 scenarios, Qwen3 matched our reference in 55 cases and Manager v4 in 54. The one-point gap in the totals came from helping someone get started.</p><p>Manager v4 also took longer to respond. We did not measure relief from distress with either model.</p></div>
+<figure aria-labelledby="gpu-title"><div class="rank-key" aria-hidden="true"><span>Model</span><span>Match</span><span>Median time</span></div>
+<ol class="ranks" role="list"><li><b>Qwen3-4B</b><span style="--hits:55"><i class="sr-only">Match </i>55/60</span><span style="--runtime:40.552%"><i class="sr-only">Median inference </i>405.52 ms</span></li>
+<li><b>Manager v4</b><span style="--hits:54"><i class="sr-only">Match </i>54/60</span><span style="--runtime:73.509%"><i class="sr-only">Median inference </i>735.09 ms</span></li>
+</ol>
+<figcaption>The first bar shows matching decisions out of 60. The second shows median inference time on a 0–1,000 ms scale. Shorter is faster. Call latency was not measured.</figcaption>
+<details><summary>Six categories and test settings</summary>
+<table><thead><tr><th scope="col">Scenario</th><th scope="col">Qwen3</th><th scope="col">Manager v4</th></tr></thead><tbody><tr><th scope="row">Rumination</th><td>9/10</td><td>9/10</td></tr><tr><th scope="row">Comparison</th><td>10/10</td><td>10/10</td></tr><tr><th scope="row">Attachment to AI</th><td>9/10</td><td>9/10</td></tr><tr><th scope="row">Staying quiet</th><td>8/10</td><td>8/10</td></tr><tr><th scope="row">Getting started</th><td>10/10</td><td>9/10</td></tr><tr><th scope="row">Protecting sleep</th><td>9/10</td><td>9/10</td></tr></tbody></table>
+<p>We ran ten English scenarios per category on an NVIDIA L4 GPU. Both models used r3, BF16, greedy decoding, a 256-token limit and no forced JSON grammar. Both had zero invalid outputs. Settings differ from the CPU comparison above, so we keep these results separate.</p></details></figure></div>
 <details id="archive"><summary>Earlier experiments and limitations</summary><div class="chartrow"><div><h3>Predicting a visit</h3>
 <p>GPT returned 4/8 usable predictions. Manager v1 and Grok returned eight each. We chose equal numbers of visits and non-visits, while just 12.9% of the test set visited. These scores cannot rank the models. We no longer have the Manager v1 weights to rerun it.</p></div>
 <figure><p>Brier score · lower is better</p>
@@ -372,7 +394,7 @@ nav a[href="#benchmarks"]{display:inline-flex}
 <tr><th scope="row">MIMESIS-9B<br>grammar CPU</th><td>14/20</td><td>16/20</td></tr>
 <tr><th scope="row">UserLM-8B<br>grammar CPU</th><td>12/20</td><td>17/20</td></tr>
 </tbody></table></details></details>
-<details><summary>External research</summary><p><a href="https://ampersand.humansand.ai/blog/">Ampersand</a> studies collaboration and <a href="https://persimmon.humansand.ai/blog/persimmon.html">Persimmon</a> evaluates simulation of human behavior. Their scores cannot be directly compared with ours because the tasks and measures differ.</p></details>
+<details id="external-research"><summary>External research</summary><p><a href="https://ampersand.humansand.ai/blog/">Ampersand</a> studies collaboration and <a href="https://persimmon.humansand.ai/blog/persimmon.html">Persimmon</a> evaluates simulation of human behavior. Their scores cannot be directly compared with ours because the tasks and measures differ.</p></details>
 <div class="links"><a href="/open/">Open dashboard</a><a href="/blog/manager">Manager research</a></div>
 </div></section>
 <section id="library"><h2>Research notes</h2><div class="papers">

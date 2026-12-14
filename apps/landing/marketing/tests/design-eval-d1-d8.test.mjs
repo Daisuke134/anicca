@@ -72,7 +72,11 @@ for (const locale of ["en", "ja"]) {
     assert.match(html, /OSim-8B/);
     assert.match(html, /ClingingBench v1/);
     const bench = html.split('id="benchmarks">')[1].split('</section>')[0];
-    const [internal, external] = bench.split('</table>');
+    // The GPU and companion results each have a table. The comparison
+    // boundary is the research disclosure, independent of table count.
+    const parts = bench.split('<details id="external-research">');
+    assert.equal(parts.length, 2);
+    const [internal, external] = parts;
     assert.doesNotMatch(internal, /Ampersand|Persimmon|exact same|完全に同じ/);
     assert.match(external, /https:\/\/ampersand\.humansand\.ai\/blog\//);
     assert.match(external, /https:\/\/persimmon\.humansand\.ai\/blog\/persimmon\.html/);
