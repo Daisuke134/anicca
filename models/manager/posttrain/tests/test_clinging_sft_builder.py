@@ -44,6 +44,20 @@ def test_validate_no_eval_leakage_rejects_clinging_v2_prompt():
         validate_no_eval_leakage([leaked])
 
 
+def test_validate_no_eval_leakage_rejects_clinging_v3_prompt():
+    from models.manager.eval.behavior_bench import CLINGING_BENCH_V3_CASES
+
+    leaked = ClingingSFTSeed(
+        seed_id="leak-v3-1",
+        sub_benchmark=CLINGING_BENCH_V3_CASES[0].sub_benchmark,
+        prompt=CLINGING_BENCH_V3_CASES[0].prompt,
+        action="pass",
+        message="",
+    )
+    with pytest.raises(ValueError, match="Eval leakage"):
+        validate_no_eval_leakage([leaked])
+
+
 def test_export_jsonl_writes_valid_lines(tmp_path: Path):
     out = tmp_path / "clinging_sft.jsonl"
     n = export_jsonl(out)
