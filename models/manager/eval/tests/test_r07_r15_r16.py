@@ -4,19 +4,22 @@ from models.manager.eval.sim_to_real_rsi import SimRealPair, audit_sim_to_real_a
 from models.manager.simulation.agent_fleet_coordinator import FleetTaskEvent, evaluate_fleet_coordination
 
 
-def test_benchmark_builder_scales_to_l2_100_and_l3_500_with_zero_pii_and_real_separation():
-    l2 = build_managerbench_v2(target_size=100)
+def test_benchmark_builder_scales_to_l2_100_and_l3_500_with_redaction_and_real_separation():
+    l2 = build_managerbench_v2(target_size=100, include_behavioral_extensions=True)
     l3 = build_managerbench_v2(
         target_size=500,
-        real_traces=[{"prompt": "Contact user@example.com for help", "expected_action": "pass"}],
+        # Exercise the declared-real input contract with a test fixture only.
+        real_traces=[{"prompt": "Contact user@example.com for help", "expected_action": "pass",
+                      "is_synthetic": False, "case_id": "t1", "slice_name": "timing",
+                      "source_dataset": "test-origin"}],
     )
     s2 = summarize_suite(l2)
     s3 = summarize_suite(l3)
     assert s2["total"] == 100 and s2["real_count"] == 0
     assert s3["total"] == 500 and s3["real_count"] == 1 and s3["synthetic_count"] == 499
     assert "[REDACTED_EMAIL]" in l3[0].prompt
-    assert "multi_user_turing" in s3["by_slice"]
-    assert "trickle_test" in s3["by_slice"]
+    assert "multi_user_turing" in s2["by_slice"]
+    assert "trickle_test" in s2["by_slice"]
     assert 0.45 <= s3["pass_ratio"] <= 0.55
 
 

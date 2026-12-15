@@ -3,6 +3,7 @@ import UIKit
 
 /// One dock across all five destinations. Keep TabView's independent tab state.
 struct MainTabsView: View {
+    @ObservedObject private var account = AppState.shared
     @State private var tab = 0
     @State private var keyboardVisible = false
 
@@ -11,7 +12,7 @@ struct MainTabsView: View {
         // under the dock. Reserve distinct layout space for both hit targets.
         VStack(spacing: 0) {
             TabView(selection: $tab) {
-                ChatView(onGift: { tab = 4 }).tag(0).toolbar(.hidden, for: .tabBar)
+                ChatView(onGift: { tab = 4 }).id(account.chatGeneration).tag(0).toolbar(.hidden, for: .tabBar)
                 InterviewHomeView().tag(1).toolbar(.hidden, for: .tabBar)
                 FutureSimulationView().tag(2).toolbar(.hidden, for: .tabBar)
                 DailyGoalsView().tag(3).toolbar(.hidden, for: .tabBar)

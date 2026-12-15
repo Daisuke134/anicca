@@ -1,0 +1,69 @@
+appId: ai.anicca.app.ios
+name: Three consecutive live quick replies in the same fresh chat
+---
+- assertTrue: ${CONFIRM_THREE_TURNS === 'yes'}
+# Manual opt-in only. Do not launch, dismiss account alerts, type or retry.
+- assertVisible: { id: "v13-chat-input" }
+- assertVisible: { id: "v13-chat-first-message" }
+- assertVisible: { id: "v13-chat-dictate" }
+- assertNotVisible: { id: "v13-chat-reply" }
+- assertNotVisible: { id: "v13-chat-typing" }
+- assertNotVisible: { id: "v13-chat-offline" }
+- assertNotVisible: { id: "v13-chat-retry" }
+- assertNotVisible: { id: "v13-chat-send" }
+- assertNotVisible: { text: "^${LATER}$" }
+- assertNotVisible: { text: "^${LOW}$" }
+
+# Turn 1. Match the menu item, never an older bubble with the same label.
+- assertNotVisible: { id: "v13-chat-reply", index: 0 }
+- tapOn: { id: "v13-chat-add", retryTapIfNoChange: false }
+- tapOn: { id: "v13-quick-reply", text: "^${LATER}$", retryTapIfNoChange: false }
+- extendedWaitUntil:
+    visible: { id: "v13-chat-reply", text: '(?s).*\S.*', index: 0 }
+    timeout: 25000
+- assertNotVisible: { id: "v13-quick-reply" }
+- assertVisible: { text: "^${LATER}$", index: 0 }
+- assertNotVisible: { text: "^${LATER}$", index: 1 }
+- assertNotVisible: { id: "v13-chat-reply", index: 1 }
+- assertNotVisible: { id: "v13-chat-typing" }
+- assertNotVisible: { id: "v13-chat-offline" }
+- assertNotVisible: { id: "v13-chat-retry" }
+- assertNotVisible: { id: "v13-chat-send" }
+- assertVisible: { id: "v13-chat-dictate" }
+- takeScreenshot: turn-1
+
+# Turn 2. Match the menu item, never an older bubble with the same label.
+- assertNotVisible: { id: "v13-chat-reply", index: 1 }
+- tapOn: { id: "v13-chat-add", retryTapIfNoChange: false }
+- tapOn: { id: "v13-quick-reply", text: "^${LOW}$", retryTapIfNoChange: false }
+- extendedWaitUntil:
+    visible: { id: "v13-chat-reply", text: '(?s).*\S.*', index: 1 }
+    timeout: 25000
+- assertNotVisible: { id: "v13-quick-reply" }
+- assertVisible: { text: "^${LOW}$", index: 0 }
+- assertNotVisible: { text: "^${LOW}$", index: 1 }
+- assertNotVisible: { id: "v13-chat-reply", index: 2 }
+- assertNotVisible: { id: "v13-chat-typing" }
+- assertNotVisible: { id: "v13-chat-offline" }
+- assertNotVisible: { id: "v13-chat-retry" }
+- assertNotVisible: { id: "v13-chat-send" }
+- assertVisible: { id: "v13-chat-dictate" }
+- takeScreenshot: turn-2
+
+# Turn 3. Match the menu item, never an older bubble with the same label.
+- assertNotVisible: { id: "v13-chat-reply", index: 2 }
+- tapOn: { id: "v13-chat-add", retryTapIfNoChange: false }
+- tapOn: { id: "v13-quick-reply", text: "^${LOW}$", retryTapIfNoChange: false }
+- extendedWaitUntil:
+    visible: { id: "v13-chat-reply", text: '(?s).*\S.*', index: 2 }
+    timeout: 25000
+- assertNotVisible: { id: "v13-quick-reply" }
+- assertVisible: { text: "^${LOW}$", index: 1 }
+- assertNotVisible: { text: "^${LOW}$", index: 2 }
+- assertNotVisible: { id: "v13-chat-reply", index: 3 }
+- assertNotVisible: { id: "v13-chat-typing" }
+- assertNotVisible: { id: "v13-chat-offline" }
+- assertNotVisible: { id: "v13-chat-retry" }
+- assertNotVisible: { id: "v13-chat-send" }
+- assertVisible: { id: "v13-chat-dictate" }
+- takeScreenshot: turn-3

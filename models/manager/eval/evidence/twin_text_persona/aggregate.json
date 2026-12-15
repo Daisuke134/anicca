@@ -1,0 +1,871 @@
+{
+  "use": "development_replay_only",
+  "dataset": "https://huggingface.co/datasets/LLM-Digital-Twin/Twin-2K-500/tree/f883165a3026fde855dfd448e0cd16443ab257b6",
+  "license": "CC-BY-4.0",
+  "condition": "Text Persona",
+  "target": "Wave 4 purchase intent",
+  "generation_budget_equivalence_verified": false,
+  "new_model_calls": 0,
+  "l3_core_cases_added": 0,
+  "source_sha256": {
+    "README.md": "9f71a028d2510476cdb3dd365f4525e7b7cc0736f17939adcfeae9bf91a52d4b",
+    "question_catalog_and_human_response_csv/wave4_response_label.csv": "02eb7eeff000406ff70c954565dada7a4a8d997c2f8152aec8d32a1e719e3681",
+    "LLM_simulation_results/llm_simulations_all_specifications/Text Persona - GPT4.1-mini/csv_comparison/csv_formatted_label/responses_wave4_label_formatted.csv": "e725ed6c878d87acce2d3f5c795e065603575808c7beaa0fba8f7f4a2d89482e",
+    "LLM_simulation_results/llm_simulations_all_specifications/Text Persona - GPT4.1-mini/csv_comparison/csv_formatted_label/responses_llm_imputed_label_formatted.csv": "77a2aebddd26efb1b749f688faeafec4ecca0046ab12539ccd461fcb6f0cfe90",
+    "LLM_simulation_results/wave4_formatted_to_catalog_mapping.json": "345f7f6645f80dc23bcb423a9bb7c5ae77dbbd17fe572472fdfeb252bdcfc2c7",
+    "LLM_simulation_results/llm_simulations_all_specifications/Text Persona - GPT4.1-mini/csv_comparison/csv_formatted_label/responses_wave1_3_label_formatted.csv": "ca0f87657541328df644b127d5af3c01fed9ee2663e526cfc1b69315ff594c4c",
+    "LLM_simulation_results/llm_simulations_all_specifications/Text Persona - Gemini-Flash2.5/csv_comparison/csv_formatted_label/responses_llm_imputed_label_formatted.csv": "70701d7ffe21c8b615e4398223ba53d231ab9f05679dde9f8ff0279e9c827bdd",
+    "LLM_simulation_results/llm_simulations_all_specifications/Text Persona - Gemini-Flash2.5/csv_comparison/csv_formatted_label/responses_wave1_3_label_formatted.csv": "ca0f87657541328df644b127d5af3c01fed9ee2663e526cfc1b69315ff594c4c",
+    "LLM_simulation_results/llm_simulations_all_specifications/Text Persona - Gemini-Flash2.5/csv_comparison/csv_formatted_label/responses_wave4_label_formatted.csv": "e725ed6c878d87acce2d3f5c795e065603575808c7beaa0fba8f7f4a2d89482e"
+  },
+  "scorer_sha256": "575ab7cb685891dd46132cf2001ddedbc3197b1329405e9ffc5276f4f18a2b94",
+  "models": {
+    "GPT4.1-mini": {
+      "participants": 2058,
+      "paired_responses": 82320,
+      "catalog_reference_mismatches": 0,
+      "items_in_variance_band": 23,
+      "mean_agreement": 0.6686953352769679,
+      "mean_variance_ratio": 0.8455206027119637,
+      "mean_w1": 0.14031827016520895,
+      "mean_shuffle_expectation": 0.5240210286530272,
+      "items": [
+        {
+          "human_yes": 913,
+          "predicted_yes": 655,
+          "shuffle_expectation": 0.5204865508607996,
+          "item": 1,
+          "agreement": 0.6967930029154519,
+          "variance_ratio": 0.8790684771639157,
+          "w1": 0.12536443148688048,
+          "in_band": true
+        },
+        {
+          "human_yes": 911,
+          "predicted_yes": 817,
+          "shuffle_expectation": 0.5118129161979939,
+          "item": 2,
+          "agreement": 0.6666666666666666,
+          "variance_ratio": 0.9703134315931313,
+          "w1": 0.045675413022351785,
+          "in_band": true
+        },
+        {
+          "human_yes": 940,
+          "predicted_yes": 812,
+          "shuffle_expectation": 0.5091198772998023,
+          "item": 3,
+          "agreement": 0.6637512147716229,
+          "variance_ratio": 0.9627297986526092,
+          "w1": 0.06219630709426627,
+          "in_band": true
+        },
+        {
+          "human_yes": 943,
+          "predicted_yes": 803,
+          "shuffle_expectation": 0.5091779596747765,
+          "item": 4,
+          "agreement": 0.6647230320699709,
+          "variance_ratio": 0.9584571708458358,
+          "w1": 0.06802721088435382,
+          "in_band": true
+        },
+        {
+          "human_yes": 936,
+          "predicted_yes": 688,
+          "shuffle_expectation": 0.5149753362402854,
+          "item": 5,
+          "agreement": 0.6705539358600583,
+          "variance_ratio": 0.8975120739826625,
+          "w1": 0.12050534499514098,
+          "in_band": true
+        },
+        {
+          "human_yes": 925,
+          "predicted_yes": 682,
+          "shuffle_expectation": 0.5170412743745284,
+          "item": 6,
+          "agreement": 0.6778425655976676,
+          "variance_ratio": 0.8954290212542639,
+          "w1": 0.11807580174927113,
+          "in_band": true
+        },
+        {
+          "human_yes": 932,
+          "predicted_yes": 717,
+          "shuffle_expectation": 0.5142910975302241,
+          "item": 7,
+          "agreement": 0.6827016520894071,
+          "variance_ratio": 0.9162070529581715,
+          "w1": 0.10447035957240036,
+          "in_band": true
+        },
+        {
+          "human_yes": 897,
+          "predicted_yes": 629,
+          "shuffle_expectation": 0.5249329219401213,
+          "item": 8,
+          "agreement": 0.67444120505345,
+          "variance_ratio": 0.8630942264241893,
+          "w1": 0.13022351797861997,
+          "in_band": true
+        },
+        {
+          "human_yes": 882,
+          "predicted_yes": 616,
+          "shuffle_expectation": 0.5286686103012633,
+          "item": 9,
+          "agreement": 0.6627793974732751,
+          "variance_ratio": 0.8563869992441422,
+          "w1": 0.12925170068027214,
+          "in_band": true
+        },
+        {
+          "human_yes": 929,
+          "predicted_yes": 660,
+          "shuffle_expectation": 0.5174247124922439,
+          "item": 10,
+          "agreement": 0.6593780369290574,
+          "variance_ratio": 0.8797138937169696,
+          "w1": 0.13070942662779395,
+          "in_band": true
+        },
+        {
+          "human_yes": 910,
+          "predicted_yes": 627,
+          "shuffle_expectation": 0.5225897939350668,
+          "item": 11,
+          "agreement": 0.685617103984451,
+          "variance_ratio": 0.8588630011103878,
+          "w1": 0.13751214771622944,
+          "in_band": true
+        },
+        {
+          "human_yes": 901,
+          "predicted_yes": 632,
+          "shuffle_expectation": 0.523996048509644,
+          "item": 12,
+          "agreement": 0.6690962099125365,
+          "variance_ratio": 0.8645267862367465,
+          "w1": 0.13070942662779395,
+          "in_band": true
+        },
+        {
+          "human_yes": 897,
+          "predicted_yes": 690,
+          "shuffle_expectation": 0.5211306513442528,
+          "item": 13,
+          "agreement": 0.6895043731778425,
+          "variance_ratio": 0.9063804412641623,
+          "w1": 0.1005830903790087,
+          "in_band": true
+        },
+        {
+          "human_yes": 874,
+          "predicted_yes": 603,
+          "shuffle_expectation": 0.5311803188580722,
+          "item": 14,
+          "agreement": 0.672983479105928,
+          "variance_ratio": 0.847846380419321,
+          "w1": 0.1316812439261419,
+          "in_band": false
+        },
+        {
+          "human_yes": 921,
+          "predicted_yes": 641,
+          "shuffle_expectation": 0.5197876735033872,
+          "item": 15,
+          "agreement": 0.67444120505345,
+          "variance_ratio": 0.867376766296433,
+          "w1": 0.13605442176870752,
+          "in_band": true
+        },
+        {
+          "human_yes": 924,
+          "predicted_yes": 686,
+          "shuffle_expectation": 0.5170068027210885,
+          "item": 16,
+          "agreement": 0.6861030126336248,
+          "variance_ratio": 0.8982416760194539,
+          "w1": 0.11564625850340138,
+          "in_band": true
+        },
+        {
+          "human_yes": 916,
+          "predicted_yes": 710,
+          "shuffle_expectation": 0.5170219135828703,
+          "item": 17,
+          "agreement": 0.6861030126336248,
+          "variance_ratio": 0.9149274619720248,
+          "w1": 0.10009718172983484,
+          "in_band": true
+        },
+        {
+          "human_yes": 942,
+          "predicted_yes": 609,
+          "shuffle_expectation": 0.5172547152971976,
+          "item": 18,
+          "agreement": 0.6603498542274052,
+          "variance_ratio": 0.8394031230737621,
+          "w1": 0.16180758017492713,
+          "in_band": false
+        },
+        {
+          "human_yes": 926,
+          "predicted_yes": 706,
+          "shuffle_expectation": 0.5157101018944299,
+          "item": 19,
+          "agreement": 0.6763848396501457,
+          "variance_ratio": 0.9105923116256706,
+          "w1": 0.10689990281827011,
+          "in_band": true
+        },
+        {
+          "human_yes": 877,
+          "predicted_yes": 533,
+          "shuffle_expectation": 0.5356011903581369,
+          "item": 20,
+          "agreement": 0.6754130223517979,
+          "variance_ratio": 0.7847793407013556,
+          "w1": 0.1671525753158406,
+          "in_band": false
+        },
+        {
+          "human_yes": 938,
+          "predicted_yes": 622,
+          "shuffle_expectation": 0.5174894058692476,
+          "item": 21,
+          "agreement": 0.6559766763848397,
+          "variance_ratio": 0.8502056046299118,
+          "w1": 0.15354713313896984,
+          "in_band": true
+        },
+        {
+          "human_yes": 928,
+          "predicted_yes": 605,
+          "shuffle_expectation": 0.5202221107796166,
+          "item": 22,
+          "agreement": 0.6642371234207969,
+          "variance_ratio": 0.838290547757095,
+          "w1": 0.15694849368318753,
+          "in_band": false
+        },
+        {
+          "human_yes": 854,
+          "predicted_yes": 627,
+          "shuffle_expectation": 0.5332202851986275,
+          "item": 23,
+          "agreement": 0.684645286686103,
+          "variance_ratio": 0.8726152870603062,
+          "w1": 0.11030126336248791,
+          "in_band": true
+        },
+        {
+          "human_yes": 924,
+          "predicted_yes": 584,
+          "shuffle_expectation": 0.5220642192737153,
+          "item": 24,
+          "agreement": 0.6676384839650146,
+          "variance_ratio": 0.8215335516922819,
+          "w1": 0.16520894071914483,
+          "in_band": false
+        },
+        {
+          "human_yes": 910,
+          "predicted_yes": 644,
+          "shuffle_expectation": 0.5216345041417928,
+          "item": 25,
+          "agreement": 0.6618075801749271,
+          "variance_ratio": 0.8716697936210132,
+          "w1": 0.12925170068027214,
+          "in_band": true
+        },
+        {
+          "human_yes": 911,
+          "predicted_yes": 625,
+          "shuffle_expectation": 0.5225114063395732,
+          "item": 26,
+          "agreement": 0.6754130223517979,
+          "variance_ratio": 0.8571254941780065,
+          "w1": 0.13896987366375113,
+          "in_band": true
+        },
+        {
+          "human_yes": 891,
+          "predicted_yes": 677,
+          "shuffle_expectation": 0.5229382881849116,
+          "item": 27,
+          "agreement": 0.6783284742468416,
+          "variance_ratio": 0.8991533924410244,
+          "w1": 0.10398445092322639,
+          "in_band": true
+        },
+        {
+          "human_yes": 880,
+          "predicted_yes": 482,
+          "shuffle_expectation": 0.5384868927440475,
+          "item": 28,
+          "agreement": 0.6491739552964043,
+          "variance_ratio": 0.7327828368575398,
+          "w1": 0.19339164237123418,
+          "in_band": false
+        },
+        {
+          "human_yes": 905,
+          "predicted_yes": 521,
+          "shuffle_expectation": 0.5297457314176538,
+          "item": 29,
+          "agreement": 0.6540330417881438,
+          "variance_ratio": 0.7674210443091046,
+          "w1": 0.1865889212827988,
+          "in_band": false
+        },
+        {
+          "human_yes": 920,
+          "predicted_yes": 514,
+          "shuffle_expectation": 0.5265077570664528,
+          "item": 30,
+          "agreement": 0.6530612244897959,
+          "variance_ratio": 0.7580194085733933,
+          "w1": 0.19727891156462585,
+          "in_band": false
+        },
+        {
+          "human_yes": 888,
+          "predicted_yes": 538,
+          "shuffle_expectation": 0.532691877250692,
+          "item": 31,
+          "agreement": 0.6715257531584062,
+          "variance_ratio": 0.7870947870947871,
+          "w1": 0.17006802721088432,
+          "in_band": false
+        },
+        {
+          "human_yes": 922,
+          "predicted_yes": 598,
+          "shuffle_expectation": 0.5217771128998594,
+          "item": 32,
+          "agreement": 0.6579203109815355,
+          "variance_ratio": 0.8335752039351073,
+          "w1": 0.1574344023323615,
+          "in_band": false
+        },
+        {
+          "human_yes": 878,
+          "predicted_yes": 535,
+          "shuffle_expectation": 0.5352243632424509,
+          "item": 33,
+          "agreement": 0.6584062196307094,
+          "variance_ratio": 0.7864609474537663,
+          "w1": 0.16666666666666663,
+          "in_band": false
+        },
+        {
+          "human_yes": 882,
+          "predicted_yes": 489,
+          "shuffle_expectation": 0.5374843815077052,
+          "item": 34,
+          "agreement": 0.6584062196307094,
+          "variance_ratio": 0.7397004720255449,
+          "w1": 0.19096209912536444,
+          "in_band": false
+        },
+        {
+          "human_yes": 905,
+          "predicted_yes": 532,
+          "shuffle_expectation": 0.5291016309342007,
+          "item": 35,
+          "agreement": 0.6574344023323615,
+          "variance_ratio": 0.7780155539476645,
+          "w1": 0.18124392614188534,
+          "in_band": false
+        },
+        {
+          "human_yes": 877,
+          "predicted_yes": 532,
+          "shuffle_expectation": 0.5356729669516008,
+          "item": 36,
+          "agreement": 0.672983479105928,
+          "variance_ratio": 0.7838206031067732,
+          "w1": 0.16763848396501457,
+          "in_band": false
+        },
+        {
+          "human_yes": 910,
+          "predicted_yes": 678,
+          "shuffle_expectation": 0.5197239245552449,
+          "item": 37,
+          "agreement": 0.6579203109815355,
+          "variance_ratio": 0.8956235402228435,
+          "w1": 0.11273080660835766,
+          "in_band": true
+        },
+        {
+          "human_yes": 901,
+          "predicted_yes": 457,
+          "shuffle_expectation": 0.5345736517569682,
+          "item": 38,
+          "agreement": 0.652089407191448,
+          "variance_ratio": 0.7018582061418361,
+          "w1": 0.21574344023323622,
+          "in_band": false
+        },
+        {
+          "human_yes": 861,
+          "predicted_yes": 488,
+          "shuffle_expectation": 0.542918625176018,
+          "item": 39,
+          "agreement": 0.672983479105928,
+          "variance_ratio": 0.7433993423357077,
+          "w1": 0.18124392614188534,
+          "in_band": false
+        },
+        {
+          "human_yes": 921,
+          "predicted_yes": 487,
+          "shuffle_expectation": 0.5276415439145254,
+          "item": 40,
+          "agreement": 0.6482021379980564,
+          "variance_ratio": 0.7306090565396298,
+          "w1": 0.2108843537414966,
+          "in_band": false
+        }
+      ]
+    },
+    "Gemini-Flash2.5": {
+      "participants": 2058,
+      "paired_responses": 82320,
+      "catalog_reference_mismatches": 0,
+      "items_in_variance_band": 40,
+      "mean_agreement": 0.6694363459669582,
+      "mean_variance_ratio": 0.9701043821458673,
+      "mean_w1": 0.16151603498542272,
+      "mean_shuffle_expectation": 0.4878891873284091,
+      "items": [
+        {
+          "human_yes": 913,
+          "predicted_yes": 1186,
+          "shuffle_expectation": 0.4914000307883809,
+          "item": 1,
+          "agreement": 0.6836734693877551,
+          "variance_ratio": 0.9892929399216556,
+          "w1": 0.13265306122448983,
+          "in_band": true
+        },
+        {
+          "human_yes": 911,
+          "predicted_yes": 1159,
+          "shuffle_expectation": 0.49275623063330565,
+          "item": 2,
+          "agreement": 0.6861030126336248,
+          "variance_ratio": 0.9971519268994573,
+          "w1": 0.12050534499514098,
+          "in_band": true
+        },
+        {
+          "human_yes": 940,
+          "predicted_yes": 1185,
+          "shuffle_expectation": 0.49344377484438173,
+          "item": 3,
+          "agreement": 0.685617103984451,
+          "variance_ratio": 0.9843803524530889,
+          "w1": 0.11904761904761907,
+          "in_band": true
+        },
+        {
+          "human_yes": 943,
+          "predicted_yes": 1214,
+          "shuffle_expectation": 0.4924870684078157,
+          "item": 4,
+          "agreement": 0.6788143828960156,
+          "variance_ratio": 0.9744836867358729,
+          "w1": 0.13168124392614183,
+          "in_band": true
+        },
+        {
+          "human_yes": 936,
+          "predicted_yes": 1195,
+          "shuffle_expectation": 0.49270995361909864,
+          "item": 5,
+          "agreement": 0.6827016520894071,
+          "variance_ratio": 0.9819966253789786,
+          "w1": 0.1258503401360544,
+          "in_band": true
+        },
+        {
+          "human_yes": 925,
+          "predicted_yes": 1199,
+          "shuffle_expectation": 0.4916512488655048,
+          "item": 6,
+          "agreement": 0.6948493683187561,
+          "variance_ratio": 0.982744686434007,
+          "w1": 0.1331389698736638,
+          "in_band": true
+        },
+        {
+          "human_yes": 932,
+          "predicted_yes": 1200,
+          "shuffle_expectation": 0.49216737923824255,
+          "item": 7,
+          "agreement": 0.6724975704567542,
+          "variance_ratio": 0.9811021581198208,
+          "w1": 0.13022351797862003,
+          "in_band": true
+        },
+        {
+          "human_yes": 897,
+          "predicted_yes": 1180,
+          "shuffle_expectation": 0.4905878219676042,
+          "item": 8,
+          "agreement": 0.6603498542274052,
+          "variance_ratio": 0.9948368424944092,
+          "w1": 0.13751214771622938,
+          "in_band": true
+        },
+        {
+          "human_yes": 882,
+          "predicted_yes": 1151,
+          "shuffle_expectation": 0.49153130640011106,
+          "item": 9,
+          "agreement": 0.6924198250728864,
+          "variance_ratio": 1.0064836025112995,
+          "w1": 0.13070942662779395,
+          "in_band": true
+        },
+        {
+          "human_yes": 929,
+          "predicted_yes": 1222,
+          "shuffle_expectation": 0.49088626148779657,
+          "item": 10,
+          "agreement": 0.685617103984451,
+          "variance_ratio": 0.974019894340515,
+          "w1": 0.14237123420796888,
+          "in_band": true
+        },
+        {
+          "human_yes": 910,
+          "predicted_yes": 1192,
+          "shuffle_expectation": 0.4908404566880202,
+          "item": 11,
+          "agreement": 0.6793002915451894,
+          "variance_ratio": 0.9881226787150132,
+          "w1": 0.13702623906705536,
+          "in_band": true
+        },
+        {
+          "human_yes": 901,
+          "predicted_yes": 1209,
+          "shuffle_expectation": 0.48912017951703796,
+          "item": 12,
+          "agreement": 0.6831875607385811,
+          "variance_ratio": 0.9846362967489305,
+          "w1": 0.14965986394557823,
+          "in_band": true
+        },
+        {
+          "human_yes": 897,
+          "predicted_yes": 1203,
+          "shuffle_expectation": 0.48915417895604724,
+          "item": 13,
+          "agreement": 0.685131195335277,
+          "variance_ratio": 0.9876591221383941,
+          "w1": 0.1486880466472304,
+          "in_band": true
+        },
+        {
+          "human_yes": 874,
+          "predicted_yes": 1170,
+          "shuffle_expectation": 0.4896797536173986,
+          "item": 14,
+          "agreement": 0.6724975704567542,
+          "variance_ratio": 1.0040045766590389,
+          "w1": 0.14382896015549074,
+          "in_band": true
+        },
+        {
+          "human_yes": 921,
+          "predicted_yes": 1234,
+          "shuffle_expectation": 0.4895451725046537,
+          "item": 15,
+          "agreement": 0.6749271137026239,
+          "variance_ratio": 0.9710068116469326,
+          "w1": 0.15208940719144798,
+          "in_band": true
+        },
+        {
+          "human_yes": 924,
+          "predicted_yes": 1211,
+          "shuffle_expectation": 0.4909759822296265,
+          "item": 16,
+          "agreement": 0.6836734693877551,
+          "variance_ratio": 0.9789094650205763,
+          "w1": 0.1394557823129251,
+          "in_band": true
+        },
+        {
+          "human_yes": 916,
+          "predicted_yes": 1255,
+          "shuffle_expectation": 0.48794058786918904,
+          "item": 17,
+          "agreement": 0.6642371234207969,
+          "variance_ratio": 0.9633801497411265,
+          "w1": 0.1647230320699708,
+          "in_band": true
+        },
+        {
+          "human_yes": 942,
+          "predicted_yes": 1278,
+          "shuffle_expectation": 0.48977041878809,
+          "item": 18,
+          "agreement": 0.6899902818270165,
+          "variance_ratio": 0.9482227244709266,
+          "w1": 0.16326530612244894,
+          "in_band": true
+        },
+        {
+          "human_yes": 926,
+          "predicted_yes": 1239,
+          "shuffle_expectation": 0.48978600186430254,
+          "item": 19,
+          "agreement": 0.6671525753158406,
+          "variance_ratio": 0.9680500118294423,
+          "w1": 0.15208940719144803,
+          "in_band": true
+        },
+        {
+          "human_yes": 877,
+          "predicted_yes": 1244,
+          "shuffle_expectation": 0.4845680324052431,
+          "item": 20,
+          "agreement": 0.6758989310009719,
+          "variance_ratio": 0.977676765433696,
+          "w1": 0.17832847424684162,
+          "in_band": true
+        },
+        {
+          "human_yes": 938,
+          "predicted_yes": 1245,
+          "shuffle_expectation": 0.490718153150473,
+          "item": 21,
+          "agreement": 0.6778425655976676,
+          "variance_ratio": 0.9634718626256473,
+          "w1": 0.14917395529640431,
+          "in_band": true
+        },
+        {
+          "human_yes": 928,
+          "predicted_yes": 1268,
+          "shuffle_expectation": 0.4886012158577161,
+          "item": 22,
+          "agreement": 0.6754130223517979,
+          "variance_ratio": 0.9552563320109857,
+          "w1": 0.16520894071914477,
+          "in_band": true
+        },
+        {
+          "human_yes": 854,
+          "predicted_yes": 1215,
+          "shuffle_expectation": 0.484629420281232,
+          "item": 23,
+          "agreement": 0.6671525753158406,
+          "variance_ratio": 0.9961379710099824,
+          "w1": 0.17541302235179784,
+          "in_band": true
+        },
+        {
+          "human_yes": 924,
+          "predicted_yes": 1296,
+          "shuffle_expectation": 0.4867614684357708,
+          "item": 24,
+          "agreement": 0.6763848396501457,
+          "variance_ratio": 0.9424860853432283,
+          "w1": 0.1807580174927113,
+          "in_band": true
+        },
+        {
+          "human_yes": 910,
+          "predicted_yes": 1306,
+          "shuffle_expectation": 0.4844343957213595,
+          "item": 25,
+          "agreement": 0.6326530612244898,
+          "variance_ratio": 0.9401079756480454,
+          "w1": 0.19241982507288624,
+          "in_band": true
+        },
+        {
+          "human_yes": 911,
+          "predicted_yes": 1259,
+          "shuffle_expectation": 0.4871841003512331,
+          "item": 26,
+          "agreement": 0.6618075801749271,
+          "variance_ratio": 0.9626994297154703,
+          "w1": 0.1690962099125365,
+          "in_band": true
+        },
+        {
+          "human_yes": 891,
+          "predicted_yes": 1280,
+          "shuffle_expectation": 0.4836434365499636,
+          "item": 27,
+          "agreement": 0.6574344023323615,
+          "variance_ratio": 0.9577254021698466,
+          "w1": 0.18901846452866866,
+          "in_band": true
+        },
+        {
+          "human_yes": 880,
+          "predicted_yes": 1241,
+          "shuffle_expectation": 0.48508369056355016,
+          "item": 28,
+          "agreement": 0.6496598639455783,
+          "variance_ratio": 0.9780608504398828,
+          "w1": 0.17541302235179784,
+          "in_band": true
+        },
+        {
+          "human_yes": 905,
+          "predicted_yes": 1262,
+          "shuffle_expectation": 0.48635678066867455,
+          "item": 29,
+          "agreement": 0.6554907677356657,
+          "variance_ratio": 0.962707901079576,
+          "w1": 0.17346938775510207,
+          "in_band": true
+        },
+        {
+          "human_yes": 920,
+          "predicted_yes": 1305,
+          "shuffle_expectation": 0.4857939010672991,
+          "item": 30,
+          "agreement": 0.6564625850340136,
+          "variance_ratio": 0.9385888668143958,
+          "w1": 0.18707482993197277,
+          "in_band": true
+        },
+        {
+          "human_yes": 888,
+          "predicted_yes": 1250,
+          "shuffle_expectation": 0.4852853261254523,
+          "item": 31,
+          "agreement": 0.6627793974732751,
+          "variance_ratio": 0.9721259721259722,
+          "w1": 0.17589893100097181,
+          "in_band": true
+        },
+        {
+          "human_yes": 922,
+          "predicted_yes": 1323,
+          "shuffle_expectation": 0.4851450784395391,
+          "item": 32,
+          "agreement": 0.6690962099125365,
+          "variance_ratio": 0.9284059836240872,
+          "w1": 0.19484936831875604,
+          "in_band": true
+        },
+        {
+          "human_yes": 878,
+          "predicted_yes": 1297,
+          "shuffle_expectation": 0.4808904264190752,
+          "item": 33,
+          "agreement": 0.6574344023323615,
+          "variance_ratio": 0.9526823288676113,
+          "w1": 0.2035957240038873,
+          "in_band": true
+        },
+        {
+          "human_yes": 882,
+          "predicted_yes": 1318,
+          "shuffle_expectation": 0.4799389143412467,
+          "item": 34,
+          "agreement": 0.6588921282798834,
+          "variance_ratio": 0.9403103645086154,
+          "w1": 0.2118561710398445,
+          "in_band": true
+        },
+        {
+          "human_yes": 905,
+          "predicted_yes": 1251,
+          "shuffle_expectation": 0.48700088115212764,
+          "item": 35,
+          "agreement": 0.6627793974732751,
+          "variance_ratio": 0.9675044203686753,
+          "w1": 0.16812439261418854,
+          "in_band": true
+        },
+        {
+          "human_yes": 877,
+          "predicted_yes": 1267,
+          "shuffle_expectation": 0.48291717075557145,
+          "item": 36,
+          "agreement": 0.6443148688046647,
+          "variance_ratio": 0.9676172619110835,
+          "w1": 0.18950437317784263,
+          "in_band": true
+        },
+        {
+          "human_yes": 910,
+          "predicted_yes": 1272,
+          "shuffle_expectation": 0.48634497530790743,
+          "item": 37,
+          "agreement": 0.6540330417881438,
+          "variance_ratio": 0.9570318183558603,
+          "w1": 0.17589893100097176,
+          "in_band": true
+        },
+        {
+          "human_yes": 901,
+          "predicted_yes": 1261,
+          "shuffle_expectation": 0.4859771202664045,
+          "item": 38,
+          "agreement": 0.6550048590864918,
+          "variance_ratio": 0.9640848495429547,
+          "w1": 0.17492711370262387,
+          "in_band": true
+        },
+        {
+          "human_yes": 861,
+          "predicted_yes": 1267,
+          "shuffle_expectation": 0.4811189782035263,
+          "item": 39,
+          "agreement": 0.6491739552964043,
+          "variance_ratio": 0.9724242856463653,
+          "w1": 0.19727891156462585,
+          "in_band": true
+        },
+        {
+          "human_yes": 921,
+          "predicted_yes": 1289,
+          "shuffle_expectation": 0.48674021878639,
+          "item": 40,
+          "agreement": 0.6550048590864918,
+          "variance_ratio": 0.9465840063332177,
+          "w1": 0.17881438289601553,
+          "in_band": true
+        }
+      ]
+    }
+  },
+  "Gemini_minus_GPT": {
+    "all": {
+      "agreement_difference": 0.0007410106899902816,
+      "approx_person_ci95": [
+        -0.005997383688662076,
+        0.007479405068642639
+      ]
+    },
+    "first_20": {
+      "agreement_difference": 0.005150631681243926,
+      "approx_person_ci95": [
+        -0.0020524917804119244,
+        0.012353755142899776
+      ]
+    },
+    "last_20": {
+      "agreement_difference": -0.0036686103012633624,
+      "approx_person_ci95": [
+        -0.012199402242335846,
+        0.004862181639809121
+      ]
+    }
+  }
+}

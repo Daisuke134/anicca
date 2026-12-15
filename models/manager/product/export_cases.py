@@ -4,11 +4,16 @@ Usage: python -m models.manager.product.export_cases /private/cases.db > /privat
 Never writes to the source DB or invents negative outcomes for missing callbacks.
 """
 import fcntl
+import hashlib
 import json
 import math
+import os
 import sqlite3
+import stat
+import subprocess
 import sys
 import time
+from contextlib import ExitStack, closing, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -61,55 +66,167 @@ def export_cases(path, now=None):
 
 
 def _v2_outcome(decision, events, now, window_sec):
-    decision_at = decision['decision_point_at']
-    in_window = [
-        e for e in events
-        if decision_at <= e['observed_at'] <= min(now, decision_at + window_sec)
-    ]
+    decision_at = decision.get('decision_point_at')
+    times = [decision_at, now, window_sec, *(e.get('observed_at') for e in events)]
+    if any(type(t) not in (int, float) or not math.isfinite(t) for t in times) or window_sec < 0:
+        raise ValueError('invalid observation time')
+    end = decision_at + window_sec
+    cutoff = min(now, end)
+    in_window = [e for e in events if decision_at <= e['observed_at'] <= cutoff]
 
-    benefit_events = [
-        e for e in in_window
-        if e['event'] == 'benefit_check'
-        and type(e.get('benefit_score')) in (int, float)
-        and 0 <= e['benefit_score'] <= 1 and math.isfinite(e['benefit_score'])
-    ]
-    participant_benefit = None
-    if benefit_events:
-        latest_benefit = max(benefit_events, key=lambda e: e['observed_at'])
-        participant_benefit = float(latest_benefit['benefit_score'])
-
-    if not decision['treatment_assigned']:
-        if now < decision_at + window_sec:
-            return None, 'window_open', participant_benefit
-        in_window_names = {e['event'] for e in in_window}
-        if in_window_names & POSITIVE_EVENTS:
-            return 1.0, 'control_observed', participant_benefit
-        if in_window_names & ENGAGED:
-            return 0.5, 'control_observed', participant_benefit
-        return 0.0, 'control_observed', participant_benefit
-
-    # The journal is in callback arrival order, not necessarily event order.
-    # Equal timestamps are possible when the client records whole seconds.
+    # Journal order is callback order. Use the earliest linked receipt in event
+    # time, including a rating in the same whole second as that receipt.
+    treated = decision['treatment_assigned']
     delivered_at = min(
         (e['observed_at'] for e in in_window if e['event'] in DELIVERY_EVENTS),
         default=None,
+    ) if treated else None
+
+    # Preserve the assignment-based endpoint for both arms, even if delivery
+    # failed. If the latest score predates delivery, all earlier ones do too.
+    latest = max(
+        (e for e in in_window if e['event'] == 'benefit_check'
+         and type(e.get('benefit_score')) in (int, float) and 0 <= e['benefit_score'] <= 1),
+        key=lambda e: e['observed_at'], default=None,
     )
-    if delivered_at is None:
-        return None, 'delivery_unconfirmed', participant_benefit
-    if now < decision_at + window_sec:
-        return None, 'window_open', participant_benefit
+    score = float(latest['benefit_score']) if latest else None
+    exposed = delivered_at is not None and latest is not None and latest['observed_at'] >= delivered_at
+    engagement, status = _v2_engagement(in_window, treated, delivered_at, now < end)
+    return {
+        'proximal_engagement': engagement,
+        'outcome_status': status,
+        'participant_benefit': score,
+        'delivery_confirmed': delivered_at is not None,
+        'post_exposure_benefit': score if exposed else None,
+    }
+
+
+def _v2_engagement(in_window, treated, delivered_at, window_open):
+    if treated and delivered_at is None:
+        return None, 'delivery_unconfirmed'
+    if window_open:
+        return None, 'window_open'
+    if not treated:
+        in_window_names = {e['event'] for e in in_window}
+        if in_window_names & POSITIVE_EVENTS:
+            return 1.0, 'control_observed'
+        if in_window_names & ENGAGED:
+            return 0.5, 'control_observed'
+        return 0.0, 'control_observed'
 
     reactions = {e['event'] for e in in_window if e['observed_at'] >= delivered_at}
     if reactions & POSITIVE_EVENTS:
-        return 1.0, 'responded_in_window', participant_benefit
+        return 1.0, 'responded_in_window'
     if reactions & ENGAGED:
-        return 0.5, 'engaged_in_window', participant_benefit
+        return 0.5, 'engaged_in_window'
     if reactions & NEGATIVE_EVENTS:
-        return 0.0, 'skipped_after_delivery', participant_benefit
-    return 0.0, 'no_reaction_after_delivery', participant_benefit
+        return 0.0, 'skipped_after_delivery'
+    return 0.0, 'no_reaction_after_delivery'
 
 
-def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WINDOW_SEC):
+def _unique_fields(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError('duplicate journal field')
+    return obj
+
+
+def _present(path):
+    # A dangling symlink must not be mistaken for an absent signal.
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return False
+    return True
+
+
+def _shared_reader(path):
+    def safe_open(name, flags):
+        fd = os.open(name, flags | os.O_NOFOLLOW | os.O_NONBLOCK)
+        try:
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                raise OSError('unsafe journal path')
+            fcntl.flock(fd, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        except BaseException:
+            os.close(fd)
+            raise
+        return fd
+
+    return open(path, 'r', encoding='utf-8', opener=safe_open)
+
+
+@contextmanager
+def _journal_snapshot(path):
+    # The service atomically replaces the journal under a stable sibling
+    # lock. Legacy writers lock the journal itself. Never create either.
+    sibling = Path(str(path) + '.lock')
+    pending = Path(str(path) + '.repair-pending')
+    with ExitStack() as stack:
+        lock = stack.enter_context(_shared_reader(sibling)) if _present(sibling) else None
+        if _present(pending):
+            raise OSError('journal repair pending')
+        journal = stack.enter_context(_shared_reader(path))
+        yield journal
+        for name, stream in ((path, journal), (sibling, lock)):
+            if stream is None:
+                if _present(name):
+                    raise OSError('journal lock appeared')
+            else:
+                info = name.lstat()
+                if info.st_nlink != 1 or not os.path.samestat(info, os.fstat(stream.fileno())):
+                    raise OSError('journal changed')
+        if _present(pending):
+            raise OSError('journal repair pending')
+
+
+def _check_account_deletions(journal, people):
+    # Account deletion may commit before any journal marker is durable.
+    # Check after reading the journal, while still holding its shared lock.
+    suffix = '.decision-records.jsonl'
+    if not journal.name.endswith(suffix):
+        return
+    path = Path(str(journal).removesuffix(suffix))
+    if not _present(path):  # legacy stand-alone journal
+        return
+    before = path.lstat()
+    if before.st_nlink != 1 or not stat.S_ISREG(before.st_mode):
+        raise OSError('invalid account store')
+    # Opening a WAL database even mode=ro may create sidecars. Check the
+    # rollback-journal header first. A raw open/close in this process would
+    # drop POSIX locks held by other SQLite connections in this worker.
+    probe = """
+import os, sys
+fd = os.open(sys.stdin.buffer.read(), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+sys.exit(0 if os.read(fd, 20)[18:20] == bytes((1, 1)) else 1)
+"""
+    try:
+        result = subprocess.run([sys.executable, '-I', '-S', '-c', probe],
+                                input=os.fsencode(path), timeout=2,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired as error:
+        raise OSError('account check timed out') from error
+    if result.returncode or not os.path.samestat(before, path.lstat()):
+        raise OSError('unsupported or changed account store')
+    url = path.absolute().as_uri() + '?mode=ro'
+    try:
+        with closing(sqlite3.connect(url, uri=True, timeout=0)) as db:
+            db.execute('BEGIN')
+            if db.execute("SELECT 1 FROM sqlite_master WHERE name='decision_repair' COLLATE NOCASE").fetchone():
+                if db.execute('SELECT 1 FROM decision_repair LIMIT 1').fetchone():
+                    raise OSError('account deletion pending')
+            for (subject,) in db.execute('SELECT subject FROM deleted'):
+                if not isinstance(subject, str) or not subject or subject.strip() != subject or subject in people:
+                    raise OSError('unresolved account deletion')
+    except sqlite3.Error as error:
+        raise OSError('account state unavailable') from error
+    info = path.lstat()
+    if info.st_nlink != 1 or not os.path.samestat(info, before):
+        raise OSError('account store changed')
+
+
+def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WINDOW_SEC,
+                         *, require_decisions=False):
     """Read-only v2 ManagerBench exporter from the JSONL decision/event journal.
 
     Enforces consent gating, availability filtering, synthetic separation,
@@ -127,9 +244,11 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
         'synthetic_rows_excluded': 0,
         'revoked_rows_excluded': 0,
         'unverified_events': 0,
+        'unmatched_events': 0,
+        'unmatched_cases': 0,
     }
     journal_path = Path(path)
-    if not journal_path.exists():
+    if not require_decisions and not journal_path.exists():
         return {'cases': [], 'counts': counts}
 
     decisions = {}
@@ -137,16 +256,29 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
     conflicts = set()
     rows_by_person = {}
     synthetic_by_person = {}
-    with journal_path.open('r', encoding='utf-8') as journal:
-        fcntl.flock(journal, fcntl.LOCK_SH)
+    with _journal_snapshot(journal_path) as journal:
         for line in journal:
-            line = line.strip()
-            if not line:
-                continue
-            row = json.loads(line)
+            if not line.endswith('\n'):
+                raise ValueError('incomplete journal record')
+            try:
+                row = json.loads(line, object_pairs_hook=_unique_fields)
+            except RecursionError as error:
+                raise ValueError('invalid journal record') from error
             if row.get('schema_version') != 'v2':
                 continue
             person = row['person_id']
+            if not isinstance(person, str) or not person or person.strip() != person:
+                raise ValueError('invalid journal subject')
+            if require_decisions:
+                # Reuse the API contract on the original payload. The writer
+                # adds its own subject and transport id after validation.
+                from .decision_records import _validate_v2_record
+                _validate_v2_record({k: v for k, v in row.items() if k not in ('person_id', 'record_id')})
+            if person not in rows_by_person:
+                # Older interrupted erasures can lack a repair signal.
+                digest = hashlib.sha256(b'decision-erasure\0' + person.encode()).hexdigest()
+                if _present(Path(str(journal_path) + '.erased-' + digest)):
+                    raise OSError('erased journal subject still present')
             rows_by_person[person] = rows_by_person.get(person, 0) + 1
             if row.get('is_synthetic') is True:
                 synthetic_by_person[person] = synthetic_by_person.get(person, 0) + 1
@@ -158,12 +290,29 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
                 if decisions.setdefault(key, row) != row:
                     conflicts.add(key)
 
+        _check_account_deletions(journal_path, rows_by_person)
+
+    if require_decisions and not decisions:
+        raise ValueError('no v2 decision evidence')
+
     # Consent withdrawal applies to the person, not just the case it was sent
     # with (R-10: opt-out excluded from every count).
     revoked_people = {
         person for (person, _case), evs in events_by_key.items()
         if any(e.get('event') == 'consent_revoked' for e in evs)
     }
+
+    # Count missing assignments only after reading the entire snapshot. These
+    # callbacks have no decision proving consent, so never create a case or
+    # infer an outcome. Legacy iOS engagement events omit is_synthetic.
+    for key, events in events_by_key.items():
+        if key in decisions or key[0] in revoked_people:
+            continue
+        n = sum(1 for event in events if include_synthetic
+                or event.get('is_synthetic', False) is False)
+        if n:
+            counts['unmatched_cases'] += 1
+            counts['unmatched_events'] += n
 
     counts['revoked_rows_excluded'] = sum(rows_by_person[p] for p in revoked_people)
     if not include_synthetic:
@@ -210,9 +359,6 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
         verified = [e for e in linked if e.get('is_synthetic') is is_synthetic
                     or ('is_synthetic' not in e and e['event'] != 'benefit_check')]
         counts['unverified_events'] += len(linked) - len(verified)
-        proximal_engagement, outcome_status, participant_benefit = _v2_outcome(
-            decision, verified, now, window_sec,
-        )
 
         if is_synthetic:
             counts['synthetic_cases'] += 1
@@ -238,9 +384,7 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
             'policy_version': decision['policy_version'],
             'backend': decision['backend'],
             'fallback': decision['fallback'],
-            'proximal_engagement': proximal_engagement,
-            'participant_benefit': participant_benefit,
-            'outcome_status': outcome_status,
+            **_v2_outcome(decision, verified, now, window_sec),
             'is_synthetic': is_synthetic,
         })
 

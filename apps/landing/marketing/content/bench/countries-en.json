@@ -1,0 +1,3236 @@
+{
+  "ad": {
+    "kind": "Public opinion",
+    "label": "Andorra",
+    "question": "Which model comes closest to public opinion in Andorra?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8656,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8656,
+        "rank": 1
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8587,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8536,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8421,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8372,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8154,
+        "rank": 7
+      }
+    ]
+  },
+  "am": {
+    "kind": "Public opinion",
+    "label": "Armenia",
+    "question": "Which model comes closest to public opinion in Armenia?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8255,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8194,
+        "rank": 2
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8115,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8084,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.7984,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7966,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7903,
+        "rank": 7
+      }
+    ]
+  },
+  "ar": {
+    "kind": "Public opinion",
+    "label": "Argentina",
+    "question": "Which model comes closest to public opinion in Argentina?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8784,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8699,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.869,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8586,
+        "rank": 4
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8447,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.841,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8324,
+        "rank": 7
+      }
+    ]
+  },
+  "au": {
+    "kind": "Public opinion",
+    "label": "Australia",
+    "question": "Which model comes closest to public opinion in Australia?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8757,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8738,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8714,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8628,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.851,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8395,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8188,
+        "rank": 7
+      }
+    ]
+  },
+  "bd": {
+    "kind": "Public opinion",
+    "label": "Bangladesh",
+    "question": "Which model comes closest to public opinion in Bangladesh?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.7947,
+        "rank": 1
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.7908,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.7901,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.7788,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.7687,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7639,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7534,
+        "rank": 7
+      }
+    ]
+  },
+  "bo": {
+    "kind": "Public opinion",
+    "label": "Bolivia",
+    "question": "Which model comes closest to public opinion in Bolivia?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8486,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8368,
+        "rank": 2
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8316,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8315,
+        "rank": 4
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8266,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8245,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8189,
+        "rank": 7
+      }
+    ]
+  },
+  "br": {
+    "kind": "Public opinion",
+    "label": "Brazil",
+    "question": "Which model comes closest to public opinion in Brazil?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8696,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8655,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8597,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8529,
+        "rank": 4
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8495,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8311,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8297,
+        "rank": 7
+      }
+    ]
+  },
+  "ca": {
+    "kind": "Public opinion",
+    "label": "Canada",
+    "question": "Which model comes closest to public opinion in Canada?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8908,
+        "rank": 1
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8862,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8827,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8688,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8659,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8549,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8352,
+        "rank": 7
+      }
+    ]
+  },
+  "cl": {
+    "kind": "Public opinion",
+    "label": "Chile",
+    "question": "Which model comes closest to public opinion in Chile?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8948,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8937,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.882,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8805,
+        "rank": 4
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8764,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8644,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8581,
+        "rank": 7
+      }
+    ]
+  },
+  "cn": {
+    "kind": "Public opinion",
+    "label": "China",
+    "question": "Which model comes closest to public opinion in China?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.829,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8266,
+        "rank": 2
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8177,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8142,
+        "rank": 4
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8045,
+        "rank": 5
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.7957,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7822,
+        "rank": 7
+      }
+    ]
+  },
+  "co": {
+    "kind": "Public opinion",
+    "label": "Colombia",
+    "question": "Which model comes closest to public opinion in Colombia?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8529,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8446,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.841,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8371,
+        "rank": 4
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8335,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8261,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8205,
+        "rank": 7
+      }
+    ]
+  },
+  "cy": {
+    "kind": "Public opinion",
+    "label": "Cyprus",
+    "question": "Which model comes closest to public opinion in Cyprus?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8841,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8754,
+        "rank": 2
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8649,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8594,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8535,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8359,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.828,
+        "rank": 7
+      }
+    ]
+  },
+  "cz": {
+    "kind": "Public opinion",
+    "label": "Czech Republic",
+    "question": "Which model comes closest to public opinion in the Czech Republic?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8885,
+        "rank": 1
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8818,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8758,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8652,
+        "rank": 4
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8548,
+        "rank": 5
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8505,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8478,
+        "rank": 7
+      }
+    ]
+  },
+  "de": {
+    "kind": "Public opinion",
+    "label": "Germany",
+    "question": "Which model comes closest to public opinion in Germany?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8589,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.857,
+        "rank": 2
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8511,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8503,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8318,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.822,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8037,
+        "rank": 7
+      }
+    ]
+  },
+  "ec": {
+    "kind": "Public opinion",
+    "label": "Ecuador",
+    "question": "Which model comes closest to public opinion in Ecuador?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.862,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8532,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.851,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8506,
+        "rank": 4
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8456,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8356,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8321,
+        "rank": 7
+      }
+    ]
+  },
+  "eg": {
+    "kind": "Public opinion",
+    "label": "Egypt",
+    "question": "Which model comes closest to public opinion in Egypt?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.7855,
+        "rank": 1
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.7809,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.7807,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.7686,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.7598,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7517,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7432,
+        "rank": 7
+      }
+    ]
+  },
+  "et": {
+    "kind": "Public opinion",
+    "label": "Ethiopia",
+    "question": "Which model comes closest to public opinion in Ethiopia?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8233,
+        "rank": 1
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8213,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8211,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8114,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8001,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7798,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7754,
+        "rank": 7
+      }
+    ]
+  },
+  "gb": {
+    "kind": "Public opinion",
+    "label": "Great Britain",
+    "question": "Which model comes closest to public opinion in Great Britain?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "Great Britain and Northern Ireland are reported separately. No UK-wide estimate is available. The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8732,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.873,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.871,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8628,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8523,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8398,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8222,
+        "rank": 7
+      }
+    ]
+  },
+  "gb-nir": {
+    "kind": "Public opinion",
+    "label": "Northern Ireland",
+    "question": "Which model comes closest to public opinion in Northern Ireland?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "Great Britain and Northern Ireland are reported separately. No UK-wide estimate is available. The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8921,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8886,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8835,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8757,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8678,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8458,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8333,
+        "rank": 7
+      }
+    ]
+  },
+  "gr": {
+    "kind": "Public opinion",
+    "label": "Greece",
+    "question": "Which model comes closest to public opinion in Greece?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8664,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8535,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8505,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8403,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8357,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8258,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8166,
+        "rank": 7
+      }
+    ]
+  },
+  "gt": {
+    "kind": "Public opinion",
+    "label": "Guatemala",
+    "question": "Which model comes closest to public opinion in Guatemala?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8749,
+        "rank": 1
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8544,
+        "rank": 2
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8515,
+        "rank": 3
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8495,
+        "rank": 4
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8416,
+        "rank": 5
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8373,
+        "rank": 6
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8312,
+        "rank": 7
+      }
+    ]
+  },
+  "hk": {
+    "kind": "Public opinion",
+    "label": "Hong Kong",
+    "question": "Which model comes closest to public opinion in Hong Kong?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.885,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8823,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8689,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8643,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8599,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.85,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8438,
+        "rank": 7
+      }
+    ]
+  },
+  "id": {
+    "kind": "Public opinion",
+    "label": "Indonesia",
+    "question": "Which model comes closest to public opinion in Indonesia?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8287,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8231,
+        "rank": 2
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8208,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.813,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8043,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7927,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7844,
+        "rank": 7
+      }
+    ]
+  },
+  "in": {
+    "kind": "Public opinion",
+    "label": "India",
+    "question": "Which model comes closest to public opinion in India?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8504,
+        "rank": 1
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8503,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8464,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.845,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8334,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8218,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8125,
+        "rank": 7
+      }
+    ]
+  },
+  "iq": {
+    "kind": "Public opinion",
+    "label": "Iraq",
+    "question": "Which model comes closest to public opinion in Iraq?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8214,
+        "rank": 1
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8091,
+        "rank": 2
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.806,
+        "rank": 3
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8059,
+        "rank": 4
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8003,
+        "rank": 5
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.795,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7877,
+        "rank": 7
+      }
+    ]
+  },
+  "ir": {
+    "kind": "Public opinion",
+    "label": "Iran",
+    "question": "Which model comes closest to public opinion in Iran?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8397,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8367,
+        "rank": 2
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8318,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8309,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8184,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8159,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8013,
+        "rank": 7
+      }
+    ]
+  },
+  "jo": {
+    "kind": "Public opinion",
+    "label": "Jordan",
+    "question": "Which model comes closest to public opinion in Jordan?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8033,
+        "rank": 1
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.7901,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.7872,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.7834,
+        "rank": 4
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.7818,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7692,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7599,
+        "rank": 7
+      }
+    ]
+  },
+  "jp": {
+    "kind": "Public opinion",
+    "label": "Japan",
+    "question": "Which model comes closest to public opinion in Japan?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8608,
+        "rank": 1
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8557,
+        "rank": 2
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8553,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8456,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8257,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8232,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8035,
+        "rank": 7
+      }
+    ]
+  },
+  "ke": {
+    "kind": "Public opinion",
+    "label": "Kenya",
+    "question": "Which model comes closest to public opinion in Kenya?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8666,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8611,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8577,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8544,
+        "rank": 4
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8517,
+        "rank": 5
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8359,
+        "rank": 6
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8308,
+        "rank": 7
+      }
+    ]
+  },
+  "kg": {
+    "kind": "Public opinion",
+    "label": "Kyrgyzstan",
+    "question": "Which model comes closest to public opinion in Kyrgyzstan?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8239,
+        "rank": 1
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.818,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8104,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8084,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8003,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7838,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7809,
+        "rank": 7
+      }
+    ]
+  },
+  "kr": {
+    "kind": "Public opinion",
+    "label": "South Korea",
+    "question": "Which model comes closest to public opinion in South Korea?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8634,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8623,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8445,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8436,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8388,
+        "rank": 5
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8297,
+        "rank": 6
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8271,
+        "rank": 7
+      }
+    ]
+  },
+  "kz": {
+    "kind": "Public opinion",
+    "label": "Kazakhstan",
+    "question": "Which model comes closest to public opinion in Kazakhstan?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8756,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8717,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8595,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8594,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8547,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8401,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8374,
+        "rank": 7
+      }
+    ]
+  },
+  "lb": {
+    "kind": "Public opinion",
+    "label": "Lebanon",
+    "question": "Which model comes closest to public opinion in Lebanon?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.85,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8337,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.83,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8276,
+        "rank": 4
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8202,
+        "rank": 5
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8134,
+        "rank": 6
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8128,
+        "rank": 7
+      }
+    ]
+  },
+  "ly": {
+    "kind": "Public opinion",
+    "label": "Libya",
+    "question": "Which model comes closest to public opinion in Libya?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.794,
+        "rank": 1
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.7834,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.7823,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.7776,
+        "rank": 4
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.776,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7569,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7547,
+        "rank": 7
+      }
+    ]
+  },
+  "ma": {
+    "kind": "Public opinion",
+    "label": "Morocco",
+    "question": "Which model comes closest to public opinion in Morocco?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8596,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8488,
+        "rank": 2
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8429,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8427,
+        "rank": 4
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8289,
+        "rank": 5
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8253,
+        "rank": 6
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8218,
+        "rank": 7
+      }
+    ]
+  },
+  "mm": {
+    "kind": "Public opinion",
+    "label": "Myanmar",
+    "question": "Which model comes closest to public opinion in Myanmar?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.7935,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.7881,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.7829,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.7782,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.7693,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7659,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7503,
+        "rank": 7
+      }
+    ]
+  },
+  "mn": {
+    "kind": "Public opinion",
+    "label": "Mongolia",
+    "question": "Which model comes closest to public opinion in Mongolia?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8921,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8828,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.882,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8793,
+        "rank": 4
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8737,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8724,
+        "rank": 6
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8565,
+        "rank": 7
+      }
+    ]
+  },
+  "mo": {
+    "kind": "Public opinion",
+    "label": "Macao SAR",
+    "question": "Which model comes closest to public opinion in Macao SAR?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8731,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8725,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8668,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8535,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.853,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8448,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8368,
+        "rank": 7
+      }
+    ]
+  },
+  "mv": {
+    "kind": "Public opinion",
+    "label": "Maldives",
+    "question": "Which model comes closest to public opinion in the Maldives?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8275,
+        "rank": 1
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8193,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8111,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8067,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8028,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7881,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7739,
+        "rank": 7
+      }
+    ]
+  },
+  "mx": {
+    "kind": "Public opinion",
+    "label": "Mexico",
+    "question": "Which model comes closest to public opinion in Mexico?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8668,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8551,
+        "rank": 2
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8511,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8494,
+        "rank": 4
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8379,
+        "rank": 5
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8371,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8347,
+        "rank": 7
+      }
+    ]
+  },
+  "my": {
+    "kind": "Public opinion",
+    "label": "Malaysia",
+    "question": "Which model comes closest to public opinion in Malaysia?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.866,
+        "rank": 1
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8538,
+        "rank": 2
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8521,
+        "rank": 3
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8516,
+        "rank": 4
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8466,
+        "rank": 5
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8345,
+        "rank": 6
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8271,
+        "rank": 7
+      }
+    ]
+  },
+  "ng": {
+    "kind": "Public opinion",
+    "label": "Nigeria",
+    "question": "Which model comes closest to public opinion in Nigeria?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8353,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8325,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8288,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8208,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8173,
+        "rank": 5
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.797,
+        "rank": 6
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7958,
+        "rank": 7
+      }
+    ]
+  },
+  "ni": {
+    "kind": "Public opinion",
+    "label": "Nicaragua",
+    "question": "Which model comes closest to public opinion in Nicaragua?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8519,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8413,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8405,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8405,
+        "rank": 3
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8303,
+        "rank": 5
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8297,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8278,
+        "rank": 7
+      }
+    ]
+  },
+  "nl": {
+    "kind": "Public opinion",
+    "label": "Netherlands",
+    "question": "Which model comes closest to public opinion in the Netherlands?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8478,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8434,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8412,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8347,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8235,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8146,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7953,
+        "rank": 7
+      }
+    ]
+  },
+  "nz": {
+    "kind": "Public opinion",
+    "label": "New Zealand",
+    "question": "Which model comes closest to public opinion in New Zealand?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8669,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8656,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8638,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8605,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.843,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8329,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.812,
+        "rank": 7
+      }
+    ]
+  },
+  "pe": {
+    "kind": "Public opinion",
+    "label": "Peru",
+    "question": "Which model comes closest to public opinion in Peru?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8394,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.823,
+        "rank": 2
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8182,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8113,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8112,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8064,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8016,
+        "rank": 7
+      }
+    ]
+  },
+  "ph": {
+    "kind": "Public opinion",
+    "label": "Philippines",
+    "question": "Which model comes closest to public opinion in the Philippines?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8517,
+        "rank": 1
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8493,
+        "rank": 2
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8488,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8451,
+        "rank": 4
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8437,
+        "rank": 5
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8349,
+        "rank": 6
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8211,
+        "rank": 7
+      }
+    ]
+  },
+  "pk": {
+    "kind": "Public opinion",
+    "label": "Pakistan",
+    "question": "Which model comes closest to public opinion in Pakistan?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8245,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8168,
+        "rank": 2
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8154,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.815,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8082,
+        "rank": 5
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.796,
+        "rank": 6
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7916,
+        "rank": 7
+      }
+    ]
+  },
+  "pr": {
+    "kind": "Public opinion",
+    "label": "Puerto Rico",
+    "question": "Which model comes closest to public opinion in Puerto Rico?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.859,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8561,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8549,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.851,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8457,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8243,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8077,
+        "rank": 7
+      }
+    ]
+  },
+  "ro": {
+    "kind": "Public opinion",
+    "label": "Romania",
+    "question": "Which model comes closest to public opinion in Romania?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8627,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8465,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8379,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8345,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8323,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8241,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8131,
+        "rank": 7
+      }
+    ]
+  },
+  "rs": {
+    "kind": "Public opinion",
+    "label": "Serbia",
+    "question": "Which model comes closest to public opinion in Serbia?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8619,
+        "rank": 1
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8513,
+        "rank": 2
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8421,
+        "rank": 3
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8412,
+        "rank": 4
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8318,
+        "rank": 5
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8275,
+        "rank": 6
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8175,
+        "rank": 7
+      }
+    ]
+  },
+  "ru": {
+    "kind": "Public opinion",
+    "label": "Russia",
+    "question": "Which model comes closest to public opinion in Russia?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8789,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8647,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8639,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8576,
+        "rank": 4
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8444,
+        "rank": 5
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8427,
+        "rank": 6
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.842,
+        "rank": 7
+      }
+    ]
+  },
+  "sg": {
+    "kind": "Public opinion",
+    "label": "Singapore",
+    "question": "Which model comes closest to public opinion in Singapore?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8813,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8809,
+        "rank": 2
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8795,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8656,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8534,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8382,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8256,
+        "rank": 7
+      }
+    ]
+  },
+  "sk": {
+    "kind": "Public opinion",
+    "label": "Slovakia",
+    "question": "Which model comes closest to public opinion in Slovakia?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8933,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8792,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8789,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8683,
+        "rank": 4
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8547,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8533,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8465,
+        "rank": 7
+      }
+    ]
+  },
+  "th": {
+    "kind": "Public opinion",
+    "label": "Thailand",
+    "question": "Which model comes closest to public opinion in Thailand?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8856,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.884,
+        "rank": 2
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8786,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8756,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8633,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8632,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.853,
+        "rank": 7
+      }
+    ]
+  },
+  "tj": {
+    "kind": "Public opinion",
+    "label": "Tajikistan",
+    "question": "Which model comes closest to public opinion in Tajikistan?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8295,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8281,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8276,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.816,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8094,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7935,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7918,
+        "rank": 7
+      }
+    ]
+  },
+  "tn": {
+    "kind": "Public opinion",
+    "label": "Tunisia",
+    "question": "Which model comes closest to public opinion in Tunisia?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8205,
+        "rank": 1
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8153,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8133,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8004,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.7984,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7911,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7863,
+        "rank": 7
+      }
+    ]
+  },
+  "tr": {
+    "kind": "Public opinion",
+    "label": "Turkey",
+    "question": "Which model comes closest to public opinion in Turkey?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8546,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8484,
+        "rank": 2
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8434,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8367,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8315,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8227,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8135,
+        "rank": 7
+      }
+    ]
+  },
+  "tw": {
+    "kind": "Public opinion",
+    "label": "Taiwan",
+    "question": "Which model comes closest to public opinion in Taiwan?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8745,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.868,
+        "rank": 2
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8627,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8585,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.846,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8287,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.821,
+        "rank": 7
+      }
+    ]
+  },
+  "ua": {
+    "kind": "Public opinion",
+    "label": "Ukraine",
+    "question": "Which model comes closest to public opinion in Ukraine?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8895,
+        "rank": 1
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8715,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.87,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8631,
+        "rank": 4
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8518,
+        "rank": 5
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8506,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8496,
+        "rank": 7
+      }
+    ]
+  },
+  "us": {
+    "kind": "Public opinion",
+    "label": "United States",
+    "question": "Which model comes closest to public opinion in the United States?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8972,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8942,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8886,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.875,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8746,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8506,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8404,
+        "rank": 7
+      }
+    ]
+  },
+  "uy": {
+    "kind": "Public opinion",
+    "label": "Uruguay",
+    "question": "Which model comes closest to public opinion in Uruguay?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8781,
+        "rank": 1
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8778,
+        "rank": 2
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8666,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8664,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8621,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8484,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8343,
+        "rank": 7
+      }
+    ]
+  },
+  "uz": {
+    "kind": "Public opinion",
+    "label": "Uzbekistan",
+    "question": "Which model comes closest to public opinion in Uzbekistan?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8435,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8372,
+        "rank": 2
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8287,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8264,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8217,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8106,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8024,
+        "rank": 7
+      }
+    ]
+  },
+  "ve": {
+    "kind": "Public opinion",
+    "label": "Venezuela",
+    "question": "Which model comes closest to public opinion in Venezuela?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8626,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8578,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8524,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8508,
+        "rank": 4
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8395,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8355,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8333,
+        "rank": 7
+      }
+    ]
+  },
+  "vn": {
+    "kind": "Public opinion",
+    "label": "Viet Nam",
+    "question": "Which model comes closest to public opinion in Viet Nam?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8192,
+        "rank": 1
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8181,
+        "rank": 2
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8115,
+        "rank": 3
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8104,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8089,
+        "rank": 5
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8059,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8021,
+        "rank": 7
+      }
+    ]
+  },
+  "zw": {
+    "kind": "Public opinion",
+    "label": "Zimbabwe",
+    "question": "Which model comes closest to public opinion in Zimbabwe?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from the authors’ supplementary figures · Liu et al., AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "The same English predictions without a country prompt were compared with each survey. Closer to 1 is better. Authors rounded to four decimals before plotting. DeepSeek-R1 matches published numeric values. The other six are estimates recovered from vector figures. Eligible question counts and significance of rank gaps are unknown.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8376,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8356,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8341,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8259,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8173,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7987,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7955,
+        "rank": 7
+      }
+    ]
+  }
+}

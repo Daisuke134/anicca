@@ -44,8 +44,17 @@ def _check_no_pii(obj):
             raise ValueError('pii detected in record value')
 
 
+_IOS_CASE = re.compile(
+    r'(?:chat-|anicca-d[me])[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}',
+    re.I | re.ASCII,
+)
+
+
 def _validate_v2_record(record):
-    _check_no_pii(record)
+    # Valid V13 UUIDs can contain digit-only groups resembling a phone number.
+    _check_no_pii({k: v for k, v in record.items() if not (
+        k in ('case_id', 'delivery_id') and isinstance(v, str) and _IOS_CASE.fullmatch(v)
+    )})
     case_id = record.get('case_id')
     if not isinstance(case_id, str) or not case_id:
         raise ValueError('missing case_id')
@@ -221,15 +230,20 @@ def ingest(path, owner, body):
 def summarize(path):
     """One linked in-window participant rating per treated case.
 
-    Preserve the historical response keys. A rating above the legacy threshold
-    is a descriptive proxy only, not a measured causal reduction in suffering.
+    Preserve historical real_* totals by assignment, including failed sends.
+    Report confirmed exposure separately. Neither measures causal relief.
     """
     from .export_cases import export_journal_cases
     result = export_journal_cases(path)
     treated = [c for c in result['cases'] if c['treatment_assigned']]
     rated = [c for c in treated if c['participant_benefit'] is not None]
     positive = [c for c in rated if c['participant_benefit'] >= 0.6]
+    after_delivery = [c['post_exposure_benefit'] for c in treated if c['post_exposure_benefit'] is not None]
     return {
+        'measurement_basis': 'send_assignment',
+        'delivery_confirmed': sum(c['delivery_confirmed'] for c in treated),
+        'post_exposure_benefit_observed': len(after_delivery),
+        'post_exposure_benefit_at_least_0_6': sum(score >= 0.6 for score in after_delivery),
         'real_decisions_total': len(treated),
         'real_outcomes_measured': len(rated),
         'real_suffering_reduced_count': len(positive),
