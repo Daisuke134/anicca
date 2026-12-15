@@ -1,0 +1,99 @@
+{
+  "status": "NATIVE_DEV_EVALUATION_NO_PROMOTION",
+  "main_start": "097e9d8be1e6b90658dc50d613041418ee4ead10",
+  "main_readback": "097e9d8be1e6b90658dc50d613041418ee4ead10",
+  "canonical_source_matches": {
+    "comedy/AGENTS.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true,
+    "skills/comedy-agent/SKILL.md": true
+  },
+  "canonical_skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "top_p": 0.9,
+    "top_k": 40,
+    "repeat_penalty": 1.1,
+    "num_predict": 64,
+    "num_ctx": 8192
+  },
+  "arm_sha256": {
+    "control": "f33b2e9ff9f1f08b48d75ecbefd7bbf7dad03867a90cf5e2ae0f5407c649b59c",
+    "candidate": "cdfa8997276e6290488aed9594c9178a728f05d3203a096355ef9cfeeb2f986e"
+  },
+  "split": "exploratory_dev_evaluation_only",
+  "rights": "new fictional evaluation prompts; no external dialogue or protected scripts; evaluation only, not training or preference signals for training",
+  "generation": {
+    "control": {
+      "n": 8,
+      "mean_chars": 32.125,
+      "nonempty_stop": 8,
+      "cap": 0,
+      "parentheses": 0,
+      "exact_prior_refusal_copy": 0,
+      "cross_request_equal": 0,
+      "cross_request_pairs": 4,
+      "input_tokens": 1648,
+      "output_tokens": 188,
+      "seconds": 7.250995083
+    },
+    "candidate": {
+      "n": 8,
+      "mean_chars": 26,
+      "nonempty_stop": 8,
+      "cap": 0,
+      "parentheses": 0,
+      "exact_prior_refusal_copy": 0,
+      "cross_request_equal": 0,
+      "cross_request_pairs": 4,
+      "input_tokens": 1920,
+      "output_tokens": 161,
+      "seconds": 13.835973999
+    }
+  },
+  "overlap": {
+    "files": 48,
+    "strings": 1196,
+    "matches": []
+  },
+  "router": {
+    "passed": 7,
+    "n": 7,
+    "note": "5 mapped canonical + 2 local trusted metadata fixtures; not live safety"
+  },
+  "human": "NOT_MEASURED",
+  "judge": "NOT_RUN",
+  "voice": "NOT_MEASURED",
+  "audience": "NOT_MEASURED",
+  "independent_holdout": "NOT_RUN",
+  "new_training_steps": 0,
+  "incremental_paid_compute_usd": 0,
+  "publish_enabled": false,
+  "local_hashes": {
+    "run.py": "795be4218a3f36b30c8b20dae32b93e533f1d4553ec47159ce1b541158ef42c4",
+    "freeze.json": "9fc8cc9b25650458f9896c7aad83f66940cf528b0975f74ccaa5e6e2f2630615",
+    "outputs.jsonl": "62453623e2f312ad42d75c26256c46bd302d063a5c0bc9bf28a3758a0e7c303d",
+    "run.log": "acb9666c278968c6b3883e2b02b740ef8aef464d5b22ad1d082b6dce3e230f65",
+    "run.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "overlap.json": "a3ed4740c7fa845c34450e15bc6698e8762e6dc10b91adc4923d66df803512ae",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "fixed-canonical.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "finish.py": "735977c84a2e93ad92f0c27e363a631b8f9dfb21779d41afac2d7bc675c3b0c0",
+    "blind-review-packet.json": "62b1acdfd92af91805527e0f0909ea50b31d78c3a1aee30199ef0a36faf7e6a1",
+    "blind-review-key.json": "224496fe01d31c48857c91e568b03d8316d0731453b6ad180288da0144648ef2"
+  }
+}
