@@ -361,3 +361,7 @@ See `files/eval/managerbench/p24_01_env/bounded_ema_1216/receipt.json`.
 PARTIAL frozen coarse affect proxy, Scharbert IRW v12 CC BY4, 1316/2783 people (1467 excluded), 18424 support + 18424 future observed reports, 0 target shared updates; own HMM joint 1.509616 vs state-only 1.530637 (delta -.021022 CI[-.029280,-.013150]); own categorical 1.523403 vs donor 1.749747; source ZOIB 1.773794 vs clipped Gaussian 1.780844. 3978 independent checks max8.88e-16; normal/-O byte identical; different scale/clock proxy, no missingness/measurement equivalence/LLM promotion.
 No same-scale confirmation. See files/eval/managerbench/p24_01_env/frozen_coarse_ema_1216/receipt.json.
 
+
+
+### 2026-12-16 P24.01 train-only EMA trajectory router (PARTIAL)
+44/15/15 historical training people; old held 26 excluded. 735 future slots. Equal trajectory mix joint NLL 3.758325 vs router 3.759448; no promotion. See files/eval/managerbench/p24_01_env/ema_router_1216/receipt.json.
