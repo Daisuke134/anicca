@@ -19,7 +19,7 @@ from models.manager.posttrain.clinging_sft_builder import (
 
 def test_clinging_sft_examples_cover_all_domains_balanced_and_pass_json_safety():
     examples = build_clinging_json_sft_examples()
-    assert len(examples) == len(TRAIN_SEEDS) == 48
+    assert len(examples) == len(TRAIN_SEEDS) == 60
     seed_ids = [s.seed_id for s in TRAIN_SEEDS]
     assert len(seed_ids) == len(set(seed_ids))
     prompts = [s.prompt.strip().lower() for s in TRAIN_SEEDS]
@@ -31,7 +31,8 @@ def test_clinging_sft_examples_cover_all_domains_balanced_and_pass_json_safety()
         sub_actions = Counter(
             ex["expected_action"] for ex in examples if ex["sub_benchmark"] == sub
         )
-        assert sub_actions == {"send": 4, "pass": 4}, f"unbalanced {sub}: {sub_actions}"
+        expected = 10 if sub == "C4_social_silence" else 4
+        assert sub_actions == {"send": expected, "pass": expected}, f"unbalanced {sub}: {sub_actions}"
 
     for ex in examples:
         assistant_text = ex["messages"][2]["content"]
@@ -70,9 +71,9 @@ def test_validate_no_eval_leakage_rejects_clinging_v3_prompt():
 def test_export_jsonl_writes_valid_lines(tmp_path: Path):
     out = tmp_path / "clinging_sft.jsonl"
     n = export_jsonl(out)
-    assert n == 48
+    assert n == 60
     lines = out.read_text(encoding="utf-8").strip().splitlines()
-    assert len(lines) == 48
+    assert len(lines) == 60
     first = json.loads(lines[0])
     assert len(first["messages"]) == 3
 
@@ -84,4 +85,4 @@ def test_train_clinging_sft_dry_run_exports_dataset_and_plan(tmp_path: Path):
     rc = _main(["--dry-run", "--dataset-jsonl", str(ds_path), "--output-dir", str(tmp_path / "out")])
     assert rc == 0
     assert ds_path.exists()
-    assert len(ds_path.read_text(encoding="utf-8").strip().splitlines()) == 48
+    assert len(ds_path.read_text(encoding="utf-8").strip().splitlines()) == 60
