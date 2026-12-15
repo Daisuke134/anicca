@@ -301,3 +301,7 @@ P24.01 2026-12-15 PARTIAL native LocalTwinMemory retrieval replay (main 8cff7970
 
 ### Native TwinMemory Stroop held-person development
 P24.01 2026-12-15 PARTIAL new ds004636 Stroop held-person development: 60 verified blobs/5760 scheduled, fixed 40/20 allocation, 1 train excluded before metrics after eligibility failure, 39 train/20 held, 3505 train valid/1443 held query/384 support; own native NLL -.000941 vs pop .156481 and 10 wrong donors .413400; own-pop paired CI [-.262054,-.064957], 18.35% Log-MAE improvement; native/direct parity0, 20 reopen/delete, normal/-O exact. CC0 and published open-data consent; full historical overlap, condition-aware strong baseline, absolute clocks, formal CI and native LLM unverified. Within-cohort fitting, not frozen cross-study; no promotion/spend/deploy. [Protocol](../../files/eval/managerbench/p24_01_env/ds004636_stroop_memory/protocol.md).
+
+
+### 2026-12-15: stimulus-conditioned Stroop memory (P24.01, PARTIAL)
+83 blobs; 40 train / 43 previously unscored evaluation persons; prior 20 untouched. NLL pooled memory .04288729, condition intercept .01014518, covariance .00844513; covariance minus intercept CI [-.00455220,+.00129398] crosses zero. Native memory parity 1.11e-16. Same study development only; no promotion. See Issue #1092 and research receipt. SU02/03: brief online intervention pilot has limited nonattachment evidence (doi:10.1080/00050067.2026.2751654).

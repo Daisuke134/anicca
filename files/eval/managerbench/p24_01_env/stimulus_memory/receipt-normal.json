@@ -1,0 +1,108 @@
+{
+  "bootstrap": {
+    "condition_covariance minus condition_intercept": [
+      -0.0017000519164707276,
+      -0.004552202310811414,
+      0.001293976409893662
+    ],
+    "condition_covariance minus condition_pop": [
+      -0.0770010480540684,
+      -0.11659308195972666,
+      -0.03626042688523689
+    ],
+    "condition_covariance minus wrong": [
+      -0.20334666328028894,
+      -0.2555980196308539,
+      -0.15726222802355508
+    ],
+    "condition_intercept minus pooled_memory": [
+      -0.03274211570180034,
+      -0.04827222843082218,
+      -0.017454469683108664
+    ]
+  },
+  "deletions": 43,
+  "elapsed_seconds": 3.781086083035916,
+  "eligible_file_people": 103,
+  "excluded_test": 0,
+  "excluded_train": 0,
+  "files_verified": 83,
+  "numpy": "2.4.4",
+  "params": {
+    "C": [
+      [
+        0.02268810156877486,
+        0.025614497852072874
+      ],
+      [
+        0.025614497852072874,
+        0.03282510094133451
+      ]
+    ],
+    "b": 0.025457894428301386,
+    "b0": 0.026096602434823694,
+    "mu": [
+      -0.48384511218578163,
+      -0.35934774378557777
+    ],
+    "mu0": -0.4234883706844891,
+    "w": [
+      0.045894997349304856,
+      0.07014594780333225
+    ],
+    "w0": 0.06276390539631448
+  },
+  "params_sha256": "95a113fa8a46cb57032f9b343518611ad070cbd9f56800f671d50642466352db",
+  "parity": 1.1102230246251565e-16,
+  "prior_test_untouched": 20,
+  "protocol_sha256": "6d430b04eae3b02cc4901ca631af2da174b4377a1707b10fda1ee93f96e65188",
+  "python": "3.14.7",
+  "results": {
+    "condition_covariance": {
+      "N": 2995,
+      "coverage90": 0.9095158597662771,
+      "log_mae": 0.18606547461184286,
+      "nll": 0.00844512599594325
+    },
+    "condition_intercept": {
+      "N": 2995,
+      "coverage90": 0.9078464106844741,
+      "log_mae": 0.18649366653977337,
+      "nll": 0.010145177912413969
+    },
+    "condition_pop": {
+      "N": 2995,
+      "coverage90": 0.9335559265442404,
+      "log_mae": 0.2038908914694269,
+      "nll": 0.08544617405001163
+    },
+    "pooled_memory": {
+      "N": 2995,
+      "coverage90": 0.9078464106844741,
+      "log_mae": 0.1933219598045475,
+      "nll": 0.04288729361421432
+    },
+    "pooled_pop": {
+      "N": 2995,
+      "coverage90": 0.932220367278798,
+      "log_mae": 0.21029265888623452,
+      "nll": 0.11422950669916296
+    },
+    "wrong": {
+      "N": 2995,
+      "coverage90": 0.8453422370617695,
+      "log_mae": 0.22779609499066317,
+      "nll": 0.2117917892762322
+    }
+  },
+  "revision": "769186fe1b185fae16437f380bfebd56edf7acd7",
+  "scheduled": 7964,
+  "source_model_revision": "8cff7970f65e70c794bfb8a96e31c9026ee25585",
+  "source_model_sha256": "1169653c0e6784d539300d3042979633b671ac935f4eca48de99925dbd397a6c",
+  "status": "PARTIAL development same study previously untouched people; no promotion",
+  "test_people": 43,
+  "test_query_valid": 2995,
+  "test_support_valid": 822,
+  "train_people": 40,
+  "train_valid": 3574
+}
