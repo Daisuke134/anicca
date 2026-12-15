@@ -101,6 +101,8 @@ def test_fetch_snapshot_preserves_ci_evidence(response, expected):
     def fake(url):
         if "/pulls?" in url:
             return [{"number": 7, "head": {"ref": "b", "sha": "abc"}}]
+        if "/status?" in url:
+            return {"state": "pending", "total_count": 0, "statuses": []}
         return [] if "/files?" in url else response
 
     pr, = fetch_snapshot("o/r", get_json=fake)
@@ -130,3 +132,44 @@ def test_preflight_does_not_list_pending_owners_as_green():
     assert check_path([failed], "a").reason == "ci_recovery"
     assert check_path([dict(green, ci_failing=True)], "a").reason == "ci_recovery"
     assert fleet_overlap_summary([failed], stale_before="2026-12-01")["ci_failing"] == 1
+
+
+@pytest.mark.parametrize(("check", "context", "expected"), [
+    ("success", "pending", "PENDING"),
+    ("success", "error", "FAILURE"),
+    (None, "failure", "FAILURE"),
+    (None, "success", "PENDING"),
+    ("failure", "pending", "FAILURE"),
+    ("success", "success", "SUCCESS"),
+    ("no_runs", "success", "SUCCESS"),
+    ("no_runs", "failure", "FAILURE"),
+    ("neutral", "success", "SUCCESS"),
+    ("skipped", "success", "SUCCESS"),
+    ("unrecognized", "success", "UNKNOWN"),
+])
+def test_snapshot_respects_commit_status_contexts(check, context, expected):
+    def fake(url):
+        if "/pulls?" in url:
+            return [{"number": 1, "head": {"ref": "branch", "sha": "abc"}}]
+        if "/files?" in url:
+            return [{"filename": "x"}]
+        if "/status?" in url:
+            return {"state": context, "total_count": 1, "statuses": [{"state": context}]}
+        if check == "no_runs":
+            return {"total_count": 0, "check_runs": []}
+        return {"total_count": 1, "check_runs": [{"conclusion": check}]}
+
+    pr, = fetch_snapshot("o/r", get_json=fake)
+    assert pr["rollup"] == expected
+    assert check_path([pr], "x").tool == ("send_message" if expected == "FAILURE" else "pass")
+
+
+def test_would_pass_reflects_other_owners_not_the_task_itself():
+    prs = [{"number": n, "files": ["a"], "rollup": s}
+           for n, s in enumerate(("SUCCESS", "FAILURE", "ERROR"), start=1)]
+    events = overlap_events(prs)
+    for i, event in enumerate(events):
+        others = prs[:i] + prs[i+1:]
+        assert event.ci_failing == (check_path(others, "a").reason == "ci_recovery")
+    summary = fleet_overlap_summary(prs, stale_before="2026-12-01")
+    assert summary["would_pass"] == 2 and summary["overlapping_prs"] == 3

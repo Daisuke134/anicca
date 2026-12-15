@@ -40,7 +40,7 @@ from models.manager.simulation.agent_fleet_coordinator import (
 FAILING_CONCLUSIONS = ("failure", "timed_out", "cancelled", "action_required")
 
 
-def _check_rollup(response: Mapping) -> str:
+def _check_rollup(response: Mapping, *, context_success: bool = False) -> str:
     """Summarize REST check runs without inferring success from silence."""
     runs = response.get("check_runs", [])
     conclusions = {run.get("conclusion") for run in runs}
@@ -54,9 +54,29 @@ def _check_rollup(response: Mapping) -> str:
         return "PENDING"
     if len(runs) < response.get("total_count", 0):
         return "UNKNOWN"
-    if "success" in conclusions and conclusions <= {"success", "neutral", "skipped"}:
+    if (context_success or "success" in conclusions) and conclusions <= {"success", "neutral", "skipped"}:
         return "SUCCESS"
     return "UNKNOWN"
+
+
+def _head_rollup(commit_url: str, get_json: Callable[[str], object]) -> str:
+    checks = get_json(f"{commit_url}/check-runs?per_page=100")
+    rollup = _check_rollup(checks)
+    if rollup == "FAILURE":
+        return rollup
+    # GitHub reports commit status contexts separately from check runs.
+    # A commit with no contexts has a synthetic "pending" combined state.
+    combined = get_json(f"{commit_url}/status?per_page=1")
+    if combined.get("total_count") == 0:
+        return rollup
+    state = combined.get("state")
+    if state in ("failure", "error"):
+        return "FAILURE"
+    if state == "pending" or rollup == "PENDING":
+        return "PENDING"
+    if state != "success":
+        return "UNKNOWN"
+    return _check_rollup(checks, context_success=True)
 
 
 def _ci_state(pr: Mapping) -> str:
@@ -80,6 +100,7 @@ def _owners_by_file(snapshot: Sequence[Mapping]) -> dict[str, list[int]]:
 def overlap_events(snapshot: Sequence[Mapping]) -> list[FleetTaskEvent]:
     """One event per open PR; owners are the other open PRs sharing any file."""
     owners = _owners_by_file(snapshot)
+    failing = {int(pr["number"]) for pr in snapshot if _ci_state(pr) == "FAILURE"}
     events = []
     for pr in snapshot:
         num = int(pr["number"])
@@ -95,7 +116,7 @@ def overlap_events(snapshot: Sequence[Mapping]) -> list[FleetTaskEvent]:
                 task_id=f"#{num}",
                 target_path=hottest,
                 active_owners=tuple(f"#{n}" for n in sorted(others)),
-                ci_failing=_ci_state(pr) == "FAILURE",
+                ci_failing=bool(others) and others <= failing,
                 estimated_cost_usd=0.0,
             )
         )
@@ -193,8 +214,7 @@ def fetch_snapshot(repo: str, *, get_json: Callable[[str], object] = _github_get
             files.extend(f["filename"] for f in batch)
             if len(batch) < 100:
                 break
-        checks = get_json(f"{api}/commits/{pr['head']['sha']}/check-runs?per_page=100")
-        rollup = _check_rollup(checks)
+        rollup = _head_rollup(f"{api}/commits/{pr['head']['sha']}", get_json)
         snapshot.append({
             "number": pr["number"],
             "head_ref": pr["head"]["ref"],
