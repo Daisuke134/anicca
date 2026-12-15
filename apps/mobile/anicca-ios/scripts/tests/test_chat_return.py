@@ -31,7 +31,7 @@ class ChatReturn(unittest.TestCase):
 import Foundation
 struct Binding<T> { let get: () -> T; let set: (T) -> Void }
 final class Probe {
-    var focused = true, dictating = false, showGate = false, limited = false
+    var active = true, focused = true, dictating = false, showGate = false, limited = false
     var count = 0, draft = "こんにちは"
     func quotaReached() -> Bool { limited }
     func quotaCount() { count += 1 }
@@ -43,6 +43,10 @@ final class Probe {
     func edit(_ text: String) { composerText.set(text) }
 }
 ''' + r'''
+let inactive = Probe()
+inactive.active = false
+inactive.enter()
+precondition(inactive.count == 0 && inactive.draft == "こんにちは")
 let repeated = Probe()
 let oldField = repeated.field()
 oldField.set("こんにちは\n")
