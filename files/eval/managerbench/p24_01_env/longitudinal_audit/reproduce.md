@@ -1,0 +1,3 @@
+# Reproduction
+Use Python 3.14.7 with NumPy 2.4.4. Copy the pinned previous dynamic_stroop/fetch_dynamic.py and dynamic.py into this isolated directory, run python fetch_dev.py then python verified.py. No protected participant files or subsequent sessions are acquired. The prior fb function is reused without executing the original full script. Rerun with -O and compare receipt.json and params.json bytes. Do not publish baseline_dev, tree or per-person outputs. Parameters stored privately. All findings development-only. No actual original trial configuration, full longitudinal coverage, formal CI or native Manager release.
+
