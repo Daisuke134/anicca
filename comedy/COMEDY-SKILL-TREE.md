@@ -417,3 +417,10 @@ Evidence: 2026-12-14 router pilot, 40 actual model calls and 24 deterministic by
 - Failure modes: generic assistant disclaimer, irrelevant question, incoherent action, repeated answer, reference-likelihood gains without usable performance. Counterexamples: intentional callbacks, fixed anchors, opening/closing, real danger.
 - Evidence: [report](research/2026-12-16-adapter-transfer-0655-pilot.md) / [manifest](research/2026-12-16-adapter-transfer-0655-summary.json). 32 actual generations; no new training. No independent quality evidence, no promotion.
 - Evaluate: unseen families, independent preference and action coherence, live latency and speaker/peak-end gates. Record authorized chat/feedback lessons immediately. Keep evaluation-only material out of training, publication OFF.
+
+## S2/S3 in-context event demonstration evaluation (2026-12-16; CANDIDATE / no promotion)
+- Trigger: confirmed fictional active duo in free improvisation, never during opening/closing anchors or actual/uncertain danger. Dependencies S0–S5.
+- Product runtime hypothesis: compare one short unrelated demonstration of a concrete event against an otherwise identical format demonstration and no demonstration. This is an inference-only experimental candidate, not a training recipe.
+- Failure modes: refusal persists, copying example surface domain, merely describing an existing state, role drift, taking partner's punchline. Counterexamples: intentional repetition, fixed anchors, peak ending and safety handoff.
+- Evidence: [report](research/2026-12-16-incontext-event-0755-pilot.md) / [manifest](research/2026-12-16-incontext-event-0755-summary.json). 24 local native generations. No independent quality evidence; no promotion, no production change.
+- Evaluation-only records cannot be used for model training, preference/reward or training-data selection. Record authorized chat/feedback lessons immediately for product research, keep publication OFF.
