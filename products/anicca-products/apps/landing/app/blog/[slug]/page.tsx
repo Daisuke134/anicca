@@ -103,6 +103,10 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   if (!post) return { title: "Not found" };
   // Affiliate pages ship a merchant-free description (ElevenLabs affiliate terms: no Marks in meta tags).
   const description = post.description || post.markdown.slice(0, 200).replace(/[#*`]/g, "");
+  // Keep experiment links usable while search indexes the original article.
+  const indexing = /^elevenlabs-.*-experiment-[0-9a-f]{12}$/.test(post.slug)
+    ? { robots: { index: false, follow: true } }
+    : { robots: { index: true, follow: true } };
   // NOTE: reciprocal hreflang for -en/-ja pairs is injected into the line
   // below at build time by the canonical Manager blog adapter (life-manager
   // apps/landing/manager-blog, pinned in netlify-deploy.yml). That adapter
@@ -111,7 +115,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     title: `${post.title} | Anicca Articles`,
     description,
     alternates: { canonical: `https://aniccaai.com/blog/${post.slug}` },
-    robots: { index: true, follow: true },
+    ...indexing,
     ...buildLineStickerShareMetadata({
       slug: post.slug,
       title: post.title,
