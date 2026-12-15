@@ -1,0 +1,67 @@
+{
+  "bootstrap": {
+    "native minus population": [
+      -0.15742195770298834,
+      -0.2620541549322664,
+      -0.06495744133232377
+    ],
+    "native minus wrong": [
+      -0.4143405109811431,
+      -0.5466103401886231,
+      -0.3137929308832335
+    ]
+  },
+  "deletions": 20,
+  "elapsed_seconds": 0.6144371251575649,
+  "eligible_file_people": 103,
+  "excluded_test": 0,
+  "excluded_train": 1,
+  "files_verified": 60,
+  "numpy": "2.4.4",
+  "params": {
+    "between": 0.02670275011542905,
+    "mu": -0.42504293296657736,
+    "within": 0.06322702390454074
+  },
+  "params_sha256": "3907716b048f3cac81997cb93546d2bbd32d788760c41f7d9c168b4ce363b4c7",
+  "parity": 0.0,
+  "protocol_sha256": "ff933b6969caaf9cfc4cab60758f726320a7a5aa0d35aad4c2981c48ee43b08b",
+  "python": "3.14.7",
+  "readbacks": 20,
+  "results": {
+    "direct": {
+      "N": 1443,
+      "coverage90": 0.9168399168399168,
+      "log_mae": 0.18380143080454286,
+      "nll": -0.0009407635239165117
+    },
+    "native": {
+      "N": 1443,
+      "coverage90": 0.9168399168399168,
+      "log_mae": 0.18380143080454286,
+      "nll": -0.0009407635239165117
+    },
+    "population": {
+      "N": 1443,
+      "coverage90": 0.918918918918919,
+      "log_mae": 0.22512202617641408,
+      "nll": 0.15648119417907183
+    },
+    "wrong": {
+      "N": 1443,
+      "coverage90": 0.7896742896742897,
+      "log_mae": 0.26921705321293393,
+      "nll": 0.4133997474572265
+    }
+  },
+  "revision": "769186fe1b185fae16437f380bfebd56edf7acd7",
+  "scheduled": 5760,
+  "source_model_revision": "8cff7970f65e70c794bfb8a96e31c9026ee25585",
+  "source_model_sha256": "1169653c0e6784d539300d3042979633b671ac935f4eca48de99925dbd397a6c",
+  "status": "PARTIAL held-person new study development; no promotion",
+  "test_people": 20,
+  "test_query_valid": 1443,
+  "test_support_valid": 384,
+  "train_people": 39,
+  "train_valid": 3505
+}

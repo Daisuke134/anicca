@@ -297,3 +297,7 @@ Verified all seven original base file digests and all four scanner findings; los
 
 ### Native TwinMemory replay (development)
 P24.01 2026-12-15 PARTIAL native LocalTwinMemory retrieval replay (main 8cff7970): 200 verified blobs, 50 former development people only; 992 support records, 100 retrieval and deletion checks, direct/native parity 0.0, 3481 query responses, normal/-O equal. Native10 NLL -.032542/-.112934 vs population .080694/.099986; native5 difference +.015349/+.012347 both CIs include zero. No LLM or independent cohort; ACDC rights/chronology blocked; prior scan repair has 0 checks. No promotion/spend/deploy. [Protocol](../../files/eval/managerbench/p24_01_env/native_memory_replay/protocol.md).
+
+
+### Native TwinMemory Stroop held-person development
+P24.01 2026-12-15 PARTIAL new ds004636 Stroop held-person development: 60 verified blobs/5760 scheduled, fixed 40/20 allocation, 1 train excluded before metrics after eligibility failure, 39 train/20 held, 3505 train valid/1443 held query/384 support; own native NLL -.000941 vs pop .156481 and 10 wrong donors .413400; own-pop paired CI [-.262054,-.064957], 18.35% Log-MAE improvement; native/direct parity0, 20 reopen/delete, normal/-O exact. CC0 and published open-data consent; full historical overlap, condition-aware strong baseline, absolute clocks, formal CI and native LLM unverified. Within-cohort fitting, not frozen cross-study; no promotion/spend/deploy. [Protocol](../../files/eval/managerbench/p24_01_env/ds004636_stroop_memory/protocol.md).
