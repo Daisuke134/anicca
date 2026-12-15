@@ -12,14 +12,27 @@ The customer is a sha256 of the bearer key; the raw key is never written.
 """
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import json
-import threading
+import os
 import time
 from pathlib import Path
 
 EVENT_NAME = "manager_api_requests"
-_LOCK = threading.Lock()
+
+
+def _lock(stream, mode: int) -> None:
+    deadline = time.monotonic() + 1.0
+    while True:
+        try:
+            fcntl.flock(stream, mode | fcntl.LOCK_NB)
+            return
+        except BlockingIOError:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("Usage ledger busy") from None
+            time.sleep(min(0.01, remaining))
 
 
 def customer_id(authorization: str | None) -> str:
@@ -45,10 +58,33 @@ def record(path: Path, *, customer: str, model: str, prompt_tokens: int, complet
         },
     }
     path = Path(path)
-    with _LOCK:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("a", encoding="utf-8") as f:
-            f.write(json.dumps(event, sort_keys=True) + "\n")
+    data = (json.dumps(event, sort_keys=True) + "\n").encode("utf-8")
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    # Cooperating POSIX workers, one local filesystem. Do not append after
+    # a torn record or silently repair data from a different request.
+    with path.open("a+b", buffering=0) as f:
+        _lock(f, fcntl.LOCK_EX)
+        fd = f.fileno()
+        start = os.fstat(fd).st_size
+        if start and os.pread(fd, 1, start - 1) != b"\n":
+            raise OSError("Incomplete usage ledger; reconcile before resuming")
+        try:
+            remaining = memoryview(data)
+            while remaining:
+                written = f.write(remaining)
+                if not written:
+                    raise OSError("Short usage ledger write")
+                remaining = remaining[written:]
+            os.fsync(fd)
+            parent = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                os.fsync(parent)
+            finally:
+                os.close(parent)
+        except OSError:
+            os.ftruncate(fd, start)
+            os.fsync(fd)
+            raise
     return event
 
 
@@ -56,9 +92,16 @@ def summarize(path: Path, *, customer: str) -> dict:
     out = {"object": "usage", "customer": customer, "requests": 0, "prompt_tokens": 0,
            "completion_tokens": 0, "total_tokens": 0, "by_model": {}}
     path = Path(path)
-    if not path.exists():
+    try:
+        reader = path.open("rb")
+    except FileNotFoundError:
         return out
-    for line in path.read_text(encoding="utf-8").splitlines():
+    with reader:
+        _lock(reader, fcntl.LOCK_SH)
+        raw = reader.read()
+    if raw and not raw.endswith(b"\n"):
+        raise OSError("Incomplete usage ledger; reconcile before resuming")
+    for line in raw.decode("utf-8").splitlines():
         if not line.strip():
             continue
         ev = json.loads(line)

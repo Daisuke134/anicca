@@ -115,7 +115,7 @@ decision and is a deploy), and the revenue funnel.
 
 ## R-18 metered pilot
 
-The local research app above accepts unauthenticated requests. For a single-process
+The local research app above accepts unauthenticated requests. For a single-host
 pilot start the separate factory below from the repository root. Supply
 `MANAGER_KEY_SHA256` as comma-separated full lowercase SHA-256 hex digests
 of independently generated high-entropy bearer tokens through your private
@@ -136,8 +136,14 @@ python -m uvicorn models.manager.api.server:create_metered_app --factory \
   window (default 60). A rejected request returns 401 or 429. A 429 includes
   `Retry-After`. Only successful completions write usage events. Usage reads
   return the caller's totals. Treat the ledger as private.
-- Restart to rotate keys. Restarting also clears the in-memory window.
-  Use shared quota and durable billing storage before scaling beyond one process.
+- Restart to rotate keys. Each key's rolling window survives a process restart.
+  Workers on one host must share the same persistent local ledger path, clock
+  and limit. SQLite reserves each slot in `<ledger>.quota.sqlite3`. Keep the
+  database private, alongside the ledger. If it cannot be accessed, startup
+  fails or chat returns 503 before inference. When migrating from the previous
+  release, stop all old workers and allow their 60-second windows to expire.
+  Multiple hosts and network filesystems require a different quota store.
+  Reconcile successful responses before billing.
   Keep the origin private and enforce TLS, body size limits and read-route
   throttling at the gateway before external access. The ledger does not
   forward charges or establish payment.
