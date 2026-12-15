@@ -50,3 +50,15 @@ class TestFutureCapture(unittest.TestCase):
             self.assertLess(proof, tail.index('- swipe:'))
         self.assertLess(tail.index('- swipe:'), tail.index('takeScreenshot: future-01-input'))
         self.assertIn('id: "v13-future-preview", text: "30日後の暮らしを比べる"', tail)
+
+    def test_edit_control_stays_above_scroll_content_and_preserves_draft(self):
+        # Run 49551354267: Edit was tappable at (67,787) inside Home's bounds.
+        swift = (IOS/'aniccaios/V13/FutureSimulationView.swift').read_text()
+        screen = swift.split('private struct FutureRoutineEditor: View')[1]
+        self.assertLess(screen.index('"v13-future-edit"'), screen.index('ScrollView {'))
+        self.assertEqual(screen.count('"v13-future-edit"'), 1)
+        tail = (FLOWS/'future-comparison.yaml').read_text().split('- tapOn: { id: "v13-future-edit" }')[1]
+        for field, phrase in [('routine','夜は寝る前にスマホで動画を見る'),
+                              ('alternative','夜はスマホを机に置いて本を読む')]:
+            self.assertIn(f'assertVisible: {{ id: "v13-future-{field}", text: "{phrase}" }}',tail)
+        self.assertNotIn('inputText:',tail)
