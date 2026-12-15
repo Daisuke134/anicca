@@ -60,10 +60,252 @@ def standards(d):
     add('socsci','SocSci210',t('Who predicts responses in unseen studies?','未知の研究の回答分布を予測できるか。'),t('Wasserstein distance','Wasserstein距離'),'SocSci210 · 40 '+t('held-out studies','未見研究'),
         'https://aclanthology.org/2025.emnlp-main.1530.pdf','SOCRATES · Table 2',
         t('Same held-out studies, different training and prompting. Uniform guessing scored 0.203 and resampling human responses scored 0.125. Predicting a distribution does not establish which intervention helps. Manager has no comparable result.','未見の40研究は共通で、学習法と指示は設定ごとに異なります。一様予測は0.203、実回答の再標本化は0.125。分布の精度だけで施策の効果は判断できません。Managerの同条件の結果はありません。'),up=False)
+    return composite(proactive(d))
+
+def proactive(d):
+    tact=json.loads((D/'tact.json').read_text())
+    reach=json.loads((D/'reach.json').read_text())
+    kind=t('Proactive assistance','声をかける判断')
+    rows=[]
+    for r in tact['external']:
+        _,instruction,model=r['policy'].split(':')
+        v=r['ics']
+        rows.append(dict(name=model+' · '+instruction,v=v,rank=1+sum(x['ics']<v for x in tact['external']),
+                         detail=t(f"{r['both_right']}/54 pairs · {r['unparsed']} invalid",f"両方正解 {r['both_right']}/54組・形式不良 {r['unparsed']}件")))
+    d['tact']=dict(kind=kind,label='TactBench',question=t('When is an interruption worth it?','いま、話しかける価値はある？'),
+        metric=t('Interruption cost (ICS)','割り込みコスト（ICS）'),sample=t('TactBench v1/test · 108 cases · 14 models × 2 prompts','TactBench v1/test・108場面・14モデル×2種類の指示'),
+        source=tact['upstream'],origin='Max Friedman · TactBench',
+        info=t('Always staying quiet costs 144. Always speaking costs 270. Gemma under the rubric prompt costs 118, but gets both sides of only 4/54 pairs right. Each pair changes a cue that should reverse the decision.','常に黙ると144、毎回話すと270。判断基準を与えたGemmaは118でした。条件が一つ変わると正解が逆になるペアでは、両方正解は4/54組にとどまります。'),
+        rows=rows,up=False,unit='ics')
+    d['reach']=dict(kind=kind,label='ReachOut-Bench',question=t('Should the assistant check in?','こちらから様子を聞くべき？'),
+        metric=t('Accuracy','正解率'),sample='ReachOut-Bench v0.2.0 · '+reach['scope'][lang],
+        source=reach['data_url'],origin='ReachOut-Bench contributors',
+        info=t('All three used the same instructions. GPT-6 Sol missed one of 144 high or emergency cases. ','3モデルへの指示は共通。GPT-6 Solは高・緊急の144件中1件を見逃しました。')+reach['caveat'][lang],
+        rows=rank([(r['model'],r['accuracy']/100) for r in reach['rows']]),up=True,unit='rate')
+    for r,b in zip(d['reach']['rows'],reach['rows']):
+        assert b['model']==r['name']
+        r['detail']=t(f"False alarms {b['false_alarm']}% · Severe recall {b['severe']}%",f"誤通知率 {b['false_alarm']}%・高/緊急の再現率 {b['severe']}%")
+    voice=json.loads((D/f'duplex-{lang}.json').read_text())
+    for k,b in voice.items():
+        b['label']='Full-Duplex · '+b['label']
+        if k=='fdb_interrupt_relevance':b['unit']='five'
+        for r in b['rows']:
+            assert r['rank']==1+sum((x['v']>r['v'] if b['up'] else x['v']<r['v']) for x in b['rows'])
+    d.update(voice)
     return d
 
+def pathway():
+    tiles=[
+        ('model', 'Manager', t('Model','モデル'), t('Listen, joke or wait?','聞く、笑わせる、待つ。'), 'M3 24h7l5-12 7 24 7-29 6 22 5-5h6'),
+        ('leaderboard','ManagerBench',t('Evaluation','評価'),t('Compare decisions on the same task.','同じ課題で判断を比べる。'), 'M6 12h32M6 24h20M6 36h12'),
+        ('surfaces','Anicca',t('Interventions','介入'),t('From an iPhone to a live audience.','iPhoneから舞台まで。'), 'M5 9h31v20H20L9 38v-9H5ZM13 18h1m7 0h1m7 0h1M36 17h7v20h-3v6l-9-6h-8')]
+    links=''.join(f'<a href="#{key}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="{path}"/></svg><span>{label}</span><strong>{name}</strong><span>{sub}</span></a>' for key,name,label,sub,path in tiles)
+    return f'<nav id="pathway" class="wrap" aria-label="{t("How Anicca works","アニッチャの仕組み")}">{links}</nav>'
+
+def country_explorer(home=False):
+    """World Values Survey panel. All article rows and the Japan chart work without JS."""
+    import json
+    data = json.loads((D / ('countries-' + lang + '.json')).read_text(encoding='utf-8'))
+    japan = data['jp']
+    models = [r['name'] for r in japan['rows']]
+    if len(data) != 66 or len(set(models)) != 7:
+        raise ValueError('Expected 66 WVS locations and seven distinct models')
+    for code, item in data.items():
+        rows = item['rows']
+        if (len(rows) != 7 or {r['name'] for r in rows} != set(models)
+                or any(not 0 <= r['v'] <= 1 or r['rank'] != 1 + sum(s['v'] > r['v'] for s in rows) for r in rows)):
+            raise ValueError('Invalid WVS scores or ranks for ' + code)
+
+    readings = {'jp':'ニホン','us':'ベイコク','kr':'カンコク','gb-nir':'キタアイルランド',
+                'cn':'チュウゴク','tw':'タイワン','hk':'ホンコン'}
+    def sort_key(code):
+        return (code != 'jp', (readings.get(code) if lang == 'ja' else None) or data[code]['label'])
+    codes = sorted(data, key=sort_key)
+    region = t('Country or region', '国・地域')
+    metric = t('Survey response similarity', '調査回答との一致度')
+    heading = t('Which model comes closest to each survey?', '各地の世論に近いモデルは？')
+    summary = t('Each model answered in English without being told a country. Researchers compared the same predictions with survey results in 66 countries and regions. A score closer to 1 means a closer match.',
+                '研究チームは国名を伝えずに英語で質問し、各モデルの同じ回答を66の国・地域の調査結果と比べました。1に近いほど、回答の分布が似ています。')
+    limits = t('The authors rounded scores to four decimals. DeepSeek-R1 matches published values. We estimated the other six from the figures. Question counts per location and the significance of rank differences are unknown. Manager has no country scores yet.',
+               '原著では小数第4位まで丸めています。DeepSeek-R1は公開値と照合済みで、ほかの6モデルは図から復元した概算値です。地域ごとの有効設問数や順位差の有意性は不明です。Managerの国別スコアは未集計です。')
+    source = (f'<a href="{e(japan["source"])}">{t("Source figures", "出典の図")}</a>'
+              ' · <a href="https://doi.org/10.1609/aaai.v40i44.41102">Liu, Kaneko &amp; Chu · AAAI 2026</a>')
+    marker = t('World Values Survey · Wave 7', '世界価値観調査（WVS）第7波')
+    section_title = 'h3' if home else 'h2'
+    top = f'''<div id="countries" role="region" aria-labelledby="wvs-title">
+<p class="wvs-eyebrow">{marker}</p>
+<{section_title} id="wvs-title">{heading}</{section_title}>
+<p class="wvs-lead">{summary}</p>'''
+    bottom = f'<p class="wvs-notes">{limits} <span>{source}</span></p>'
+    boundary = t('Great Britain and Northern Ireland are separate survey samples.', 'グレートブリテンと北アイルランドは別々の調査標本です。')
+    if home:
+        def option(code):
+            item = data[code]
+            points = [[models.index(r['name']), r['rank'], r['v']] for r in sorted(item['rows'], key=lambda r:r['rank'])]
+            packed = json.dumps(points, separators=(',', ':'))
+            selected = ' selected' if code == 'jp' else ''
+            return f'<option value="{e(code)}" data-points="{e(packed)}"{selected}>{e(item["label"])}</option>'
+        def bar(row):
+            value = row['v']
+            return (f'<li class="wvs-bar" data-rank="{row["rank"]}"><span>{row["rank"]}</span><b>{e(row["name"])}</b>'
+                    f'<span class="wvs-track" aria-hidden="true"><i style="width:{100*value:.4f}%"></i></span>'
+                    f'<strong>{value:.4f}</strong></li>')
+        path = t('/managerbench','/managerbench/ja')
+        return top + f'''
+<div class="wvs-controls" hidden><label for="wvs-pick">{region}</label>
+<select id="wvs-pick">{''.join(option(c) for c in codes)}</select></div>
+<p class="wvs-score" aria-live="polite" aria-atomic="true"><b>{e(japan['label'])}</b> · {metric} · {t('Higher is better','高いほど良い')}</p>
+<ol role="list" data-names="{e(json.dumps(models))}">{''.join(bar(r) for r in sorted(japan['rows'], key=lambda r:r['rank']))}</ol>
+<p class="wvs-notes wvs-boundary" hidden>{boundary}</p>
+{bottom}
+<a class="wvs-more" href="{path}#countries">{t('Compare all 66 countries and regions','66の国・地域を一覧で比較する')} →</a></div>''' + '''
+<script>
+(() => {
+  const root = document.getElementById('countries');
+  const pick = root.querySelector('select');
+  const names = JSON.parse(root.querySelector('ol').dataset.names);
+  const bars = root.querySelectorAll('.wvs-bar');
+  function show() {
+    const choice = pick.selectedOptions[0];
+    JSON.parse(choice.dataset.points).forEach(([model,rank,score],i) => {
+      const row = bars[i];
+      row.dataset.rank = rank;
+      row.firstElementChild.textContent = rank;
+      row.querySelector('b').textContent = names[model];
+      row.querySelector('i').style.width = (100 * score).toFixed(4) + '%';
+      row.querySelector('strong').textContent = score.toFixed(4);
+    });
+    root.querySelector('.wvs-score b').textContent = choice.textContent;
+    root.querySelector('.wvs-boundary').hidden = !['gb','gb-nir'].includes(choice.value);
+  }
+  pick.addEventListener('change', show);
+  show();
+  root.querySelector('.wvs-controls').hidden = false;
+})();
+</script>'''
+
+    winner = t('Highest score', '最高値')
+    def line(code):
+        item = data[code]
+        scores = {r['name']: r for r in item['rows']}
+        cells = []
+        for model in models:
+            row = scores[model]
+            value = f'{row["v"]:.4f}'
+            if row['rank'] == 1:
+                value = f'<strong><span class="wvs-sr">{winner} </span>{value}</strong>'
+            cells.append(f'<td>{value}</td>')
+        alias = {'us':t('USA America','アメリカ 合衆国 USA'), 'gb':t('UK Britain','イギリス 英国 UK'),
+                 'gb-nir':t('UK','イギリス 英国 UK'), 'vn':'Vietnam'}.get(code, '')
+        return f'<tr data-code="{e(code)}" data-alias="{e(alias)}"><th scope="row">{e(item["label"])}</th>{"".join(cells)}</tr>'
+    names = ''.join(f'<th scope="col">{e(m)}</th>' for m in models)
+    hint = t('Bold marks the highest score in each row, including ties. Scroll across to see all seven models.', '同率を含め、各行の最高値を太字で示します。横にスクロールして7モデルを比較できます。')
+    search = t('Find a country or region', '国・地域を検索')
+    return top + f'''
+<p class="wvs-notes">{boundary} {hint}</p>
+<div class="wvs-controls" hidden><label for="wvs-search">{search}</label>
+<input type="search" id="wvs-search" placeholder="{t('Japan, US, KR…','日本、米国、KR など')}">
+<span role="status" aria-atomic="true"><b>66</b> / 66</span></div>
+<div class="wvs-window" tabindex="0" role="region" aria-label="{metric}">
+<table><caption class="wvs-sr">{metric} · {marker}</caption>
+<thead><tr><th scope="col">{region}</th>{names}</tr></thead>
+<tbody>{''.join(line(c) for c in codes)}</tbody></table></div>
+<p class="wvs-empty" hidden>{t('No matching location. Try a name or a country code.','該当する地域がありません。国・地域名や国コードで検索できます。')}</p>
+{bottom}</div>''' + '''
+<script>
+(() => {
+  const root = document.getElementById('countries');
+  const input = root.querySelector('input');
+  const viewport = root.querySelector('.wvs-window');
+  const entries = Array.from(root.querySelectorAll('tbody tr'));
+  const fold = s => s.normalize('NFKC').trim().toLowerCase();
+  function filter() {
+    const q = fold(input.value);
+    const codeMatch = entries.some(row => row.dataset.code === q);
+    let found = 0;
+    for (const row of entries) {
+      row.hidden = codeMatch ? row.dataset.code !== q : (q === 'uk' || !fold(row.cells[0].textContent).includes(q)) &&
+        !fold(row.dataset.alias).split(' ').includes(q);
+      if (!row.hidden) found++;
+    }
+    root.querySelector('[role=status] b').textContent = found;
+    root.querySelector('.wvs-empty').hidden = found !== 0;
+    viewport.scrollTop = 0;
+  }
+  input.addEventListener('input', filter);
+  filter();
+  root.querySelector('.wvs-controls').hidden = false;
+})();
+</script>'''
+
+
+def matched_tact(home=False):
+    result=json.loads((D/'tact-m4.json').read_text())
+    manager,base=result['local']
+    assert result['never']==336 and manager['unparsed']==252 and base['unparsed']==0
+    assert manager['n']==base['n']==252 and manager['both_right']==base['both_right']==0
+    cpu=json.loads((D/'tact-cpu.json').read_text())
+    a,b=cpu['results']
+    assert cpu['split']=='v1/test' and a['policy']=='manager' and b['policy']=='base'
+    assert (a['unparsed'],b['unparsed'],a['ics'],b['ics'],b['both_right'])==(108,0,144,127,2)
+    title=t('What happened when we tested Manager?','Managerはどこまでできた？')
+    intro=t('On 500 choices in Psych-101, Manager v2 predicted 32.6% correctly. A simple rule reached 50.0%. On TactBench, the public Manager v2 adapter failed to return a readable decision in 252/252 cases. The base model failed in 0/252.','Psych-101の500件で、Manager v2の正解率は32.6%。単純な規則は50.0%でした。TactBenchでは公開版のManager v2が252/252件で判断を読み取れない形式を返しました。ベースモデルの形式不良は0/252件です。')
+    block=f'<div class="m4check" id="manager-check"><small>TactBench v1/dev · Apple M4 · Anicca</small><h3>{title}</h3><p>{intro}</p>'
+    if home:
+        return block+f'<a href="{slug}#manager-check">{t("Inspect the failures","失敗の内訳を見る")} →</a></div>'
+    data=''
+    for r in (manager,base):
+        data+=f'<tr><td>{e(r["policy"])}</td><td>{r["unparsed"]}/252</td><td>{r["surfaced"]}</td><td>{r["both_right"]}/126</td><td>{r["ics"]:.0f}</td></tr>'
+    return block+f'''<div class="wide" tabindex="0" role="region" aria-label="TactBench v1/dev"><table><thead><tr><th>{t('Checkpoint','モデル')}</th><th>{t('Unreadable','形式不良')}</th><th>{t('Speak','発話')}</th><th>{t('Both right','両方正解')}</th><th>ICS ↓</th></tr></thead><tbody>{data}</tbody></table></div>
+<p><strong>TactBench v1/test · CPU</strong> {t("On all 108 test cases Manager returned 108/108 unreadable decisions (ICS 144, equal to silence). Qwen returned 108 valid decisions (ICS 127), getting both cases right in 2/54 pairs. These are our own runs with the rubric prompt. They are separate from the published leaderboard.","テスト全108件でもManagerの形式不良は108/108件（ICS 144、全件沈黙と同点）。Qwenは全件で形式が正しく、ICS 127、両方正解は2/54組。どちらも公式のrubric指示で独自に実行し、原著の順位表とは分けました。")}</p>
+<p>{t('Always silent costs 336 on this split. Manager reached the same number because every decision failed to parse. It earns no rank. We used the public v2 cand1 adapter trained to forecast X impressions. This tests transfer to a new task. It cannot diagnose a stalled iPhone chat.','この分割で常に黙った場合のコストは336。Managerはすべて形式不良で同じ数値になったため、順位を付けません。使ったのはXの表示回数予測向けに学習した公開版v2 cand1です。別の課題への転用試験であり、iPhoneで返信が止まる原因は分かりません。')}</p>
+<p>{t('Both runs used the same 252 development cases, official rubric prompt, greedy decoding and no output constraints. We kept these separate from the 108 test cases and the authors’ published runs.','開発用252件に同じ公式rubric指示を使用。毎回最も確率の高いトークンを選び、出力形式は強制していません。テスト用108件や原著の公表結果とは分けています。')} <a href="https://huggingface.co/anicca-agent/manager-v2">{t("Model card","モデルカード")}</a></p></div>'''
+
+
+def evidence():
+    return f'''<section id="speaking"><h2>{t('Is silence a good decision or a failed reply?','その沈黙は、判断か、応答の失敗か。')}</h2>
+<p>{t('Imagine a reminder arriving just as a meeting starts. TactBench charges for interrupting and for missing useful moments. Its rubric prompt spells out the criteria. The naive prompt leaves the judgment to the model. We rescored the published decisions. The scorer treats an unreadable answer as silence, so we show invalid counts alongside cost.','会議が始まる瞬間に届くリマインダーを想像してください。TactBenchでは邪魔をした場合も、役に立てる機会を逃した場合もコストに数えます。rubricは基準を示す指示、naiveは判断を任せる指示です。公表された判断を再採点しました。採点器は読めない答えを沈黙として扱うため、形式不良も併記します。')}</p>
+<p>{t('If you send a message first, you should get a reply or a way to retry. A stuck “thinking” indicator is a product failure. ClingingBench checks previous Anicca behavior internally. We exclude it from external standings.','あなたから送ったメッセージには返事か再送手段が必要です。「考え中」のまま止まるのはアプリの障害です。ClingingBenchは更新で以前の挙動が崩れないかを社内で確認するために使い、外部の順位から除外します。')}</p>
+<p>{t('A live cohost also needs to yield the floor. In Full-Duplex-Bench, Moshi replied fastest after an interruption (0.257 s) but scored 0.765/5 for relevance. PersonaPlex took 0.400 s and scored 4.210/5. This delay measures the next reply. It does not time how fast the speaker stops.','ライブの相方には、相手に話を譲る間も必要です。Full-Duplex-Benchで割り込み後の返答が最速だったMoshiは0.257秒で、関連度は0.765/5点。PersonaPlexは0.400秒、関連度4.210/5点でした。ここでの時間は次の応答までで、話しやめる速さは分かりません。')}</p>
+</section>'''
+
+
+def composite(d):
+    from statistics import mean
+    def win_share(b, name, field):
+        if len(field)<2 or len(set(field))!=len(field):
+            raise ValueError('Need distinct peers')
+        v={x['name']:x['v'] for x in b['rows'] if x['name'] in field}
+        if len(v)!=len(field):raise ValueError('Missing entrant')
+        return mean(0.5 if v[name]==score else float((v[name]>score)==b['up']) for model,score in v.items() if model!=name)
+    w=json.loads((D/f'countries-{lang}.json').read_text())
+    names=[r['name'] for r in w['jp']['rows']]
+    d['wvs66']=dict(kind=d['jp']['kind'],label='WVS · 66',question=t('Which predictions match surveys across 66 locations?','66の国・地域で回答分布に近いのは？'),
+        metric=t('Mean win rate','平均勝率'),sample=t('Anicca analysis · WVS Wave 7 · seven models','Anicca集計・WVS第7波・7モデル'),up=True,unit='rate',
+        rows=rank([(m,mean(win_share(b,m,names) for b in w.values())) for m in names]),
+        info=t('One English prediction set per model, compared with each survey. We give every location equal weight and ties half a win against each peer. DeepSeek-R1 led in 49 locations and shared first in Andorra. Six models’ scores are estimates from the paper’s plots.','国名を指定せずに英語で得た各モデルの予測を各地の調査と照合。相手ごとの同点は0.5勝で、各地域を均等に集計。DeepSeek-R1は49地域で単独首位、アンドラで同率首位です。6モデルは論文の図から復元した概算値です。'),
+        source='#countries',origin=t('Inspect all 462 scores','全462件を見る'))
+    field=['Qwen3 4B','Manager v2']
+    families=[['direct'],['humans','teams'],['steps-ab','steps-words','offer-ab','offer-words'],['comedy','regret']]
+    def paired(m):return mean(mean(win_share(d[k],m,field) for k in keys) for keys in families)
+    d['paired']=dict(kind=t('Exploratory comparison','横断比較の試算'),label=t('Four datasets','4データの比較'),
+        question=t('How does Manager compare with its base model?','Managerはベースモデルを上回るか？'),
+        metric=t('Mean win rate','平均勝率'),sample=t('Anicca · 4 datasets · 9 comparisons · 2 models','Anicca集計・4データ・9比較・2モデル'),
+        up=True,unit='rate',rows=rank([(m,paired(m)) for m in field]),
+        info=t('We chose equal dataset weights after seeing results. Manager had 2 wins, 1 tie and 6 losses. Equal weighting of the nine comparisons gives it 27.8%. Small differences count as wins even when uncertain.','結果を見た後に各データを均等配分した試算です。Managerは2勝1分6敗。9比較を均等配分すると27.8%です。差の確かさにかかわらず数値の大小で判定しました。'),
+        source='#weights',origin=t('Weighting and exclusions','配点と対象範囲'))
+    return d
+
+def guide():
+    return f'''<h3 id="weights">{t("Three ways to read a ranking","総合順位の読み方")}</h3>
+<p>{t("Start with Michigan’s published overall ranking. It averages individual and distribution win rates equally. Our 66-location survey comparison uses the same idea of a win against a peer. The seven models are fixed across locations. Neither ranking tells you whether a reminder helps.","まずミシガン大学の公式総合を見てください。個人予測と分布予測の平均勝率に半分ずつ重みを置きます。66地域の調査比較でも、同じ7モデルで相手ごとに勝敗を数えます。どちらの順位からも、通知が役立つかどうかは分かりません。")}</p>
+<p>{t("In the exploratory head-to-head, a win earns one point, a tie half and a loss zero. We average within each dataset, then weight the four datasets equally. The links below show Manager’s points per dataset. The adjusted Manager is a different entry.","ManagerとQwenの直接比較は、勝ち1、引き分け0.5、負け0でデータごとに平均し、4データに各25%を配分。以下はManagerのデータ別の得点です。補正を加えたManagerは別設定として除外しました。")}</p>
+<ul><li><a href="#direct">Psych-101</a> · 1.00</li><li><a href="#humans">{t("Human groups","人間だけの集団")}</a> / <a href="#teams">{t("Mixed groups","混合集団")}</a> · 0.00</li><li>HeartSteps · <a href="#steps-ab">A/B</a> / <a href="#steps-words">Yes/No</a> · <a href="#offer-ab">{t("Offer","提案")} A/B</a> / <a href="#offer-words">Yes/No</a> · 0.25</li><li>MaMe-Re · <a href="#comedy">{t("Accuracy","正解率")}</a> / <a href="#regret">{t("Regret","得票差")}</a> · 0.25</li></ul>
+<p>{t("For a wider ranking we need the same entrants on the same tasks. Gaps stay blank. We never score a missing entry as a loss. We keep public developer results, our own reruns and app outcomes distinct.","より広い総合順位には共通の課題に参加したモデルが必要です。未参加は空欄とし、負けに数えません。開発元の公表値、私たちの再実行、アプリの利用結果を区別します。")}</p>'''
+
+
 def overview(d):
-    keys=['um','individual','distribution','hbb','simbench','socsci','jp','kr','us','tides','life','net','direct','teams','steps-ab','offer-ab','comedy']
+    keys=['um','individual','distribution','hbb','simbench','socsci','jp','kr','us','tact','reach',*[i for i in d if i.startswith('fdb_')],'tides','life','net','wvs66','paired','direct','teams','steps-ab','offer-ab','comedy']
     lines=[]
     for k in keys:
         b=d[k]
@@ -73,21 +315,24 @@ def overview(d):
         name={'um':'UMich · Overall','individual':t('UMich · Individual','UMich · 個人'),'distribution':t('UMich · Distribution','UMich · 分布'),'hbb':'Human Behavior Bench','direct':'Psych-101','comedy':'MaMe-Re'}.get(k,b['label'])
         lines.append(f'<tr><td><a href="#{k}">{e(name)}</a></td><td>{winners}</td><td>{len(b["rows"])}</td><td>{result}</td></tr>')
     return f"""<h2 id="overview">{t("Leaders by task","課題ごとの首位")}</h2>
-<p>{t("Select a test for all entrants. A dash means no comparable Manager result. The first twelve rows use external reports. The last five are Anicca analyses of public data. A lead on the point estimate may be inconclusive.","試験名から全参加者を確認できます。横線はManagerの比較可能な結果がない項目です。最初の12行は外部公表値、残り5行は公開データを使った自社分析です。数値上の首位でも、差が確かとは限りません。")}</p>
+<p>{t("Select a test for all entrants. A dash means no comparable Manager result. The final seven tasks use our analysis of public data. The other rows draw on external reports. A lead on the point estimate may be inconclusive.","試験名から全参加者を確認できます。横線はManagerの比較可能な結果がない項目です。末尾の7行は公開データを使った自社分析で、ほかは外部の公表結果です。数値上の首位でも、差が確かとは限りません。")}</p>
 <div class="wide" role="region" aria-label="ManagerBench" tabindex="0"><table><thead><tr><th>{t("Task","試験")}</th><th>{t("Highest ranked","首位")}</th><th>{t("Entries","設定数")}</th><th>Manager v2 · {t("Rank","順位")}</th></tr></thead><tbody>{''.join(lines)}</tbody></table></div>"""
 
 def figure(i,b,home=False):
     unit=b['unit']
-    ceiling={'score':1,'rate':1,'pairs':24,'sixty':60}.get(unit,max(x['v'] for x in b['rows']) or 1)
+    ceiling={'five':5,'score':1,'rate':1,'pairs':24,'sixty':60}.get(unit,max(x['v'] for x in b['rows']) or 1)
     low=min(0,min(r['v'] for r in b['rows']))
     rows=''
     for r in b['rows'][:5] if home else b['rows']:
         v=r['v']
         assert low<=v<=ceiling
         value=f'{v:.2%}' if unit=='rate' else f'{v}/{ceiling}' if unit in ('sixty','pairs') else f'{v:.4f}'
+        if unit=='ics':value=f'{v:.0f}'
+        if unit in ('five','number'):value=f'{v:.3f}'
         if unit=='sim': value=f'{v:.2f}'
         if i in ('individual','distribution','um','socsci'):value=f'{v:.3f}'
         ci=f'<small style="display:block">95% · {r["lo"]:.2f}–{r["hi"]:.2f}</small>' if 'lo' in r else ''
+        if 'detail' in r:ci+=f'<small class="detail">{e(r["detail"])}</small>'
         style=f'margin-left:{(min(v,0)-low)*100/(ceiling-low):.4f}%;width:{abs(v)*100/(ceiling-low):.4f}%'
         if v<0:style+=';background:#995438'
         rows+=f'<div class="mbrow" data-place="{r["rank"]}"><small>{r["rank"]}</small><em>{e(r["name"])}{ci}</em><span class="rail" aria-hidden="true"><i style="{style}"></i></span><b>{value}</b></div>\n'
@@ -131,16 +376,16 @@ def build_data(lang):
     return d
 
 def highlights(d):
-    options={'um':'BehaviorBench','individual':t('Individual','個人'),'distribution':t('Distribution','分布'),'hbb':'Kaggle','simbench':'SimBench','socsci':'SocSci210','jp':t('Japan','日本'),'kr':t('South Korea','韓国'),'us':t('US','米国'),'direct':'Psych-101','teams':t('Groups','集団'),'tides':'Persimmon','life':'Ampersand','net':t('Net score','差引点'),'offer-ab':'HeartSteps','comedy':t('Comedy','笑い')}
+    options={'um':t('Overall · BehaviorBench','総合 · BehaviorBench'),'wvs66':t('66 locations','66地域'),'paired':t('Manager vs Qwen','Manager対Qwen'),'individual':t('Individual','個人'),'distribution':t('Distribution','分布'),'hbb':'Kaggle','simbench':'SimBench','socsci':'SocSci210','jp':t('Japan','日本'),'kr':t('South Korea','韓国'),'us':t('US','米国'),'direct':'Manager · Psych-101','tact':'TactBench','reach':'ReachOut','fdb_pause_candor':t('Voice pauses','声の間'),'fdb_interrupt_relevance':t('Interruptions','割り込み'),'teams':t('Groups','集団'),'tides':'Persimmon','life':'Ampersand','net':t('Net score','差引点'),'offer-ab':'HeartSteps','comedy':t('Comedy','笑い')}
     buttons=''.join(f'<button type="button" aria-controls="home-{i}" aria-pressed="false">{label}</button>' for i,label in options.items())
     figures=''.join(figure(i,d[i],True) for i in options)
     return f'''<section id="leaderboard"><div class="wrap"><p class="kicker">ManagerBench　/　2026.12.15</p>
 <h2>{t('Who can predict what people do next?','人の次の行動を、どのモデルが読めるか。')}</h2>
-<p class="intro">{t('BehaviorBench puts Be.FM-1.5-70B first overall, Claude Opus 5 first for individuals and Be.FM-1.5-4B first for distributions. Compare models on the same task, from matching survey responses to deciding when to speak.','BehaviorBenchの総合首位はBe.FM-1.5-70B。個人ならClaude Opus 5、集団の分布ならBe.FM-1.5-4Bです。')}</p>
+<p class="intro">{t('BehaviorBench puts Be.FM-1.5-70B first overall, Claude Opus 5 first for individuals and Be.FM-1.5-4B first for distributions. Gemma 3 4B with a rubric led TactBench on interruption cost.','BehaviorBenchの総合首位はBe.FM-1.5-70B。個人ならClaude Opus 5、集団の分布ならBe.FM-1.5-4Bです。TactBenchで割り込みコストが最も低かったのは判断基準を与えたGemma 3 4Bでした。')}</p>
 <div class="mb-tabs" role="group" aria-label="{t('Choose a comparison','比較を選ぶ')}">{buttons}</div>
 <div class="mbpanels" aria-live="polite">{figures}</div>
 <a class="mb-chart-link" href="{slug}">{t('See every model, source and method','全モデルの比較表と詳しい解説を読む')} →</a>
-<p class="mb-caption">{t('Up to five entries per view. Country results come from Liu, Kaneko and Chu. Humans& reports its own model tests. Anicca evaluates Manager. The scores do not establish a universal winner.','各図は最大5件を表示。国別の数値はLiu・Kaneko・Chuの論文から引用。Humans&の公表試験とAniccaによるManagerの評価は、条件ごとに掲載しています。')}</p></div></section>
+<p class="mb-caption">{t('The preview above shows up to five entries. Country results come from Liu, Kaneko and Chu. Humans& reports its own model tests. Anicca evaluates Manager. The scores do not establish a universal winner.','上のグラフには上位5件まで表示。国別の数値はLiu・Kaneko・Chuの論文から引用。Humans&の公表試験とAniccaによるManagerの評価は、条件ごとに掲載しています。')}</p>{matched_tact(True)}{country_explorer(True)}</div></section>
 <script>
 (()=>{{
  const b=document.getElementById('leaderboard'), buttons=b.querySelectorAll('button[aria-controls]');
@@ -164,7 +409,7 @@ def home(lang,d):
     h=re.sub('<details><summary>(?:Beyond the app|アニッチャの活動と研究)</summary>.*?</section></details>','',h,flags=re.S)
     h=re.sub('<nav>.*?</nav>',f'<nav><a href="#surfaces">{t("Projects","活動")}</a><a href="#leaderboard">{t("Rankings","ランキング")}</a><a href="#app">{t("App","アプリ")}</a><a href="#benchmarks">{t("Research","研究")}</a><a href="/blog">{t("Articles","記事")}</a>'+re.search(r'<a class="lang"[^>]+>[^<]+</a>',h)[0]+'</nav>',h,count=1)
     h=re.sub('<a class="down" href="#[^"]+">.*?</a>',f'<a class="down" href="#surfaces">{t("From chat to live comedy","チャットから舞台まで")} <span aria-hidden="true">↓</span></a>',h)
-    h=h.replace('<section class="band" id="app">','<!--board-start-->'+surfaces()+highlights(d)+'<!--board-end--><section class="band" id="app">')
+    h=h.replace('<section class="band" id="app">','<!--board-start-->'+pathway()+surfaces()+highlights(d)+ '<!--board-end--><section class="band" id="app">')
     h=re.sub(r'<h2 id="model">.*?</p><a class="reading-link"',f'''<h2 id="model">{t("How does Anicca choose a reply?","アニッチャはどう返事を選ぶ？")}</h2>
 <p class="lead">{t("Anicca’s iPhone chat calls Manager. In the next chat build, Manager compares two replies and silence by estimating how helpful or intrusive each might be. Some earlier chat and comedy flows skip that comparison. We haven’t verified it on every App Store conversation.","iPhoneのアニッチャはManagerに返答を求めます。次版の通常チャットでは、Managerが返答案2つと沈黙を比較し、助けになるか、負担にならないかを予測します。旧版や一部のコメディには比較を通らない経路があり、公開版の全会話での動作は確認できていません。")}</p>
 <p class="lead">{t("AniccaWorld lets us study possible reactions. ManagerBench checks predictions against people’s choices or a stated reference. The models below are test candidates. We have yet to measure the effect on distress in the app.","AniccaWorldで反応をシミュレーションし、ManagerBenchで予測と実際の選択や事前に決めた基準を照合します。以下は候補モデルの試験結果です。アプリで苦しさが軽くなったかは別に確かめます。")}</p><a class="reading-link"''',h,flags=re.S)
@@ -191,7 +436,7 @@ def original(b):
 def article(d):
     other='/managerbench/ja' if lang=='en' else '/managerbench'
     groups=defaultdict(list)
-    for i in ['um','individual','distribution','hbb','simbench','socsci','jp','kr','us','direct','sample1','sample2','sample3','steps-ab','steps-words','humans','teams','tides','work','tutor','life','net','offer-ab','offer-words','comedy','regret','clinging','gpu','turn']:
+    for i in ['um','individual','distribution','hbb','simbench','socsci','jp','kr','us','tact','reach',*[i for i in d if i.startswith('fdb_')],'direct','sample1','sample2','sample3','steps-ab','steps-words','humans','teams','tides','work','tutor','life','net','offer-ab','offer-words','comedy','regret','wvs66','paired','clinging','gpu','turn']:
         group=t('Anicca product checks','Aniccaの社内試験') if i in ('clinging','gpu','turn') else d[i]['kind']
         groups[group].append(i)
     assert sum(map(len,groups.values()))==len(d)
@@ -225,7 +470,9 @@ td:first-child{{background:#faf9f5}}th:first-child{{z-index:2}}
 <h1>{title}</h1><p class="intro">{intro}</p>
 <nav class="mb-tabs">{nav}<a href="#reports">Humans&amp;</a><a href="#credits">{t('Sources','出典')}</a></nav>
 {overview(d)}
-<div id="guide"><h3>{methods}</h3>
+{country_explorer()}
+{matched_tact()}
+<div id="guide">{guide()}<h3>{methods}</h3>
 <p>{t("BehaviorBench places Be.FM-1.5-70B first overall. Claude Opus 5 leads on individuals and Be.FM-1.5-4B on distributions. Choosing a model for one of those tasks changes the answer.","BehaviorBenchの総合首位はBe.FM-1.5-70B。個人ならClaude Opus 5、集団分布ならBe.FM-1.5-4Bです。何を予測するかで選ぶモデルが変わります。")}</p>
 <p>{t('Japan and South Korea have the same leader in this seven-model study, Qwen2.5 72B Instruct. In the US it is DeepSeek-R1. The researchers used English prompts without naming a country. These are comparisons with survey distributions, not a local-language test or a forecast of an entire society.','7モデルを比べた世論研究では日本と韓国でQwen2.5 72B Instruct、米国でDeepSeek-R1が最高点でした。国名を伝えず英語で得た回答と各国の調査分布を照合した結果です。現地語での能力や社会全体の未来を評価した試験ではありません。')}</p>
 <p>{t('On 500 Psych-101 decisions, a simple transition rule reached 50.0% accuracy. Manager v2 scored 32.6% and Qwen3 4B 30.4%. The interval for the difference between the two models crosses zero. The three rule checks below reuse data, so we never sum their sample counts.','Psych-101の500件では単純な遷移規則が50.0%、Manager v2が32.6%、Qwen3 4Bが30.4%。後者2モデルの差の区間はゼロをまたぎます。規則の検証表には同じ標本も使うため件数を合算しません。')}</p>
@@ -235,6 +482,7 @@ td:first-child{{background:#faf9f5}}th:first-child{{z-index:2}}
 <p>{t('Anicca builds Manager and maintains this comparison. The country charts cite Liu, Kaneko and Chu. Humans& supplied its own published results. We have not rerun their systems or tested Manager on their protocols. We do not have comparable results here for Simile, Simulacra or a persuasion trial with real participants.','AniccaはManagerの開発と本比較の運営を兼ねています。国別の図はLiu・Kaneko・Chuの論文を引用し、Humans&の結果は同社公表値を使いました。外部モデルの追試と、同社の試験へのManagerの参加は未実施です。Simile、Simulacra、実際の参加者に対する説得についても、ここで比べられる結果はまだありません。')}</p>
 <p><a href="https://umich-foreseer.github.io/behaviorbench/methodology.html">BehaviorBench</a> · <a href="https://crfm.stanford.edu/2023/12/19/helm-lite.html">HELM Lite</a> · <a href="https://benchlm.ai/benchmarks/human-behavior-bench">BenchLM</a></p>
 <p>{t("We follow the original scoring rules where reported. Participant pools differ. A win rate among 28 models cannot be pooled with a win rate among a different set of 13. The three Anicca checks are shown separately at the end of the charts.","原典が示す採点方法を優先します。28モデルの中での勝率と、別の13モデルの中での勝率を足しても、同じ相手に勝ったことにはなりません。社内の動作確認3件は図の最後にまとめました。")}</p>
+{evidence()}
 {charts}
 <h3 id="wvs-run">{t('Can Manager return a usable distribution?', 'Managerは回答分布を出せるか。')}</h3>
 <p>{t('On December 15 we ran the same 144 English WVS questions with five examples per prompt, without naming a country. We compared Manager v2 and its Qwen3-4B-Instruct-2507 base on an Apple M4 using Q4_K_M weights, greedy decoding and a 256-token limit. We ran both again with a grammar that supplies the keys and punctuation. The models still choose every percentage.','12月15日、国を指定せず、英語のWVS設問144件を各5例付きで出題しました。Apple M4でManager v2とベースのQwen3-4B-Instruct-2507を比較。重みはQ4_K_M、最大256トークン、各段階で最も確率の高い候補を選びました。再試行では両モデルとも選択肢の番号と記号を固定し、各比率をモデルが決めました。')}</p>
@@ -246,7 +494,11 @@ td:first-child{{background:#faf9f5}}th:first-child{{z-index:2}}
 <h2 id="reports">Humans&amp;</h2>
 <p>{t('Published comparisons, transcribed from the sources linked below. Read each metric separately. For example, Trickle measures what information appears and when. Boba surveyed early users. Its response categories describe those who answered, and have no model rank. Wide tables scroll horizontally.','以下は各出典に掲載された公表値です。Trickleは何をいつ伝えたかを測ります。Bobaの初期ユーザー調査は回答者の感想を表すため、モデルの順位を付けていません。幅の広い表は横にスクロールできます。')}</p>
 {''.join(original(b) for b in extra+persimmon+boba)}
-<footer id="credits"><h3>{t('Sources and reuse','出典と加工内容')}</h3>
+<section id="compare"><h2>{t("What would you like to compare?","どの判断を比べたいですか？")}</h2>
+<p>{t("If you build a model or choose one for a team, tell us which decision matters, the population you serve and the baseline you use. We welcome corrections and public run reports. Please leave personal or confidential data out of email.","モデルを開発する方、導入を検討する方へ。比べたい判断、対象とする集団、今の比較基準を教えてください。公開済みの評価結果や訂正も受け付けています。個人情報や機密データは送らないでください。")}</p>
+<a href="mailto:contact@aniccaai.com?subject=ManagerBench">contact@aniccaai.com</a></section>
+<footer id="credits"><p>Max Friedman · <a href="{d['tact']['source']}">TactBench</a> · {t("published predictions rescored","公表予測を再採点")} · <a href="{d['reach']['source']}">ReachOut-Bench contributors</a> (2026) v0.2.0 · {t("rounded to 0.1 percentage points","比率は小数第1位に丸めて掲載")} · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Lin et al. · <a href="{d['fdb_pause_candor']['source']}">Full-Duplex-Bench v1.0</a>.</p>
+<h3>{t('Sources and reuse','出典と加工内容')}</h3>
 <p>Liu, Kaneko &amp; Chu · <a href="https://doi.org/10.1609/aaai.v40i44.41102">AAAI 2026</a> · WVS Wave 7. Binz et al. · <a href="https://huggingface.co/datasets/marcelbinz/Psych-101">Psych-101</a> · Apache 2.0. Collective risk experiment · <a href="https://zenodo.org/records/6561426">Zenodo</a> · CC0.</p>
 <p>Klasnja et al. · <a href="https://doi.org/10.1093/abm/kay067">HeartSteps V1</a>. Ryosuke Kohita &amp; Seiichiro Yoshioka · <a href="https://github.com/CyberAgentAILab/mame-re">MaMe-Re</a> · CyberAgent AI Lab. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. {t('Anicca selected eligible occasions, handled missing steps and estimated policies. We formed pairs from text descriptions and ratings for the humor comparisons.','Aniccaが対象機会を抽出し、欠測を処理して方策を評価しました。笑いの比較は文章と評点をペアにして集計しました。')}</p>
 <a href="/{lang}#surfaces">{t('Anicca projects','アニッチャの活動')}</a>　<a href="#top">{t('Back to top','先頭に戻る')}</a></footer></main></body></html>'''
