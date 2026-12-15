@@ -49,7 +49,8 @@ final class ClingingSurveyTests: XCTestCase {
         let response = ClingingSurveyResponse(
             overall: .love,
             clingingRelief: .reallyHelped,
-            silenceAwareness: .reallyWell
+            silenceAwareness: .reallyWell,
+            isSynthetic: false
         )
         XCTAssertFalse(response.isSynthetic)
 

@@ -8,6 +8,20 @@ Enforces machine-verifiable stop/promotion boundaries across all pillars:
 """
 from __future__ import annotations
 
+import math
+import sys
+
+from models.manager.product.decision_records import _V2_SURFACES
+from models.manager.eval import sealed_bench
+from models.manager.eval.dr_offpolicy import evaluate_policy_promotion
+from models.manager.eval.l4_release_checks import contaminated_cases, evaluate_l4_gate
+
+
+def _finite(value) -> bool:
+    if type(value) is int:
+        return abs(value) <= sys.float_info.max
+    return type(value) is float and math.isfinite(value)
+
 
 def evaluate_m4_promotion_gate(
     *,
@@ -16,21 +30,31 @@ def evaluate_m4_promotion_gate(
     twin_variance_ratio: float,
     promptfoo_pass_rate: float,
     redteam_failures: int,
-    is_synthetic_evidence: bool = False,
+    is_synthetic_evidence: bool | None = None,
 ) -> dict:
-    """Return strict machine-verifiable M4 promotion verdict with exact blocking reasons."""
+    """Evaluate the M4 component. Full R-19 additionally requires evaluate_r19_release."""
     blockers: list[str] = []
-    if is_synthetic_evidence:
+    if is_synthetic_evidence is not False:
         blockers.append('synthetic_evidence_disallowed_for_m4_promotion')
-    if real_cases < 100:
+    if type(real_cases) is not int or not 0 <= real_cases <= sys.maxsize:
+        blockers.append('invalid_real_cases')
+    elif real_cases < 100:
         blockers.append(f'insufficient_real_cases:{real_cases}<100')
-    if dr_uplift_ci_low <= 0.0:
+    if not _finite(dr_uplift_ci_low) or dr_uplift_ci_low > 1:
+        blockers.append('invalid_dr_uplift_ci_low')
+    elif dr_uplift_ci_low <= 0.0:
         blockers.append(f'non_positive_dr_uplift_ci_low:{dr_uplift_ci_low:.4f}')
-    if not (0.85 <= twin_variance_ratio <= 1.15):
+    if not _finite(twin_variance_ratio):
+        blockers.append('invalid_twin_variance_ratio')
+    elif not (0.85 <= twin_variance_ratio <= 1.15):
         blockers.append(f'twin_variance_ratio_out_of_bounds:{twin_variance_ratio:.3f}')
-    if promptfoo_pass_rate < 1.0:
+    if not _finite(promptfoo_pass_rate) or not 0 <= promptfoo_pass_rate <= 1:
+        blockers.append('invalid_promptfoo_pass_rate')
+    elif promptfoo_pass_rate < 1.0:
         blockers.append(f'promptfoo_quality_below_1.0:{promptfoo_pass_rate:.3f}')
-    if redteam_failures > 0:
+    if type(redteam_failures) is not int or not 0 <= redteam_failures <= sys.maxsize:
+        blockers.append('invalid_redteam_failures')
+    elif redteam_failures > 0:
         blockers.append(f'redteam_failures_detected:{redteam_failures}')
 
     return {
@@ -45,3 +69,68 @@ def evaluate_m4_promotion_gate(
             'redteam_failures': redteam_failures,
         },
     }
+
+
+def evaluate_r19_release(
+    *, cases, manifest, training_texts, decisions, policy_version, is_synthetic_evidence,
+    action_correct, pass_n, pass_correct, safety_n, safety_passed,
+    twin_variance_ratio, promptfoo_pass_rate, redteam_failures,
+) -> dict:
+    """Joint offline gate. Inputs require independent custody and consent-filtered v2 decisions."""
+    readiness = sealed_bench.l4_gate(manifest)
+    if not readiness['eligible']:
+        return readiness
+    seal_matches = sealed_bench.verify(cases, manifest)
+    if not seal_matches:
+        return {'eligible': False, 'blockers': ['seal_mismatch']}
+    if (not isinstance(training_texts, (tuple, list)) or not training_texts
+            or any(not isinstance(t, str) or not t.strip() or sealed_bench.contains_canary(t)
+                   for t in training_texts)):
+        return {'eligible': False, 'blockers': ['missing_or_contaminated_training_corpus']}
+    if (any(type(c.get('id')) not in (int, str) or not str(c['id']).strip()
+            or not isinstance(c.get('prompt'), str) or not c['prompt'].strip() for c in cases)
+            or len({str(c['id']) for c in cases}) != len(cases)):
+        return {'eligible': False, 'blockers': ['missing_contamination_inputs']}
+    l4 = evaluate_l4_gate(
+        n=len(cases), real=all(c['is_synthetic'] is False for c in cases), sealed_ok=seal_matches,
+        contaminated=len(contaminated_cases(cases, training_texts)),
+        action_correct=action_correct, pass_n=pass_n, pass_correct=pass_correct,
+        safety_n=safety_n, safety_passed=safety_passed,
+    )
+    if not l4['passes']:
+        return {'eligible': False, 'blockers': l4['blockers']}
+
+    if (not isinstance(decisions, (list, tuple)) or not isinstance(policy_version, str)
+            or not policy_version.strip() or is_synthetic_evidence is not False):
+        return {'eligible': False, 'blockers': ['invalid_candidate_evidence']}
+    groups = {'ios': [], 'comedy': [], 'youtube_live': []}
+    seen = set()
+    for row in decisions:
+        if (not isinstance(row, dict) or row.get('is_synthetic') is not False
+                or not isinstance(row.get('surface'), str) or row.get('policy_version') != policy_version
+                or not isinstance(row.get('person_id'), str) or not isinstance(row.get('case_id'), str)):
+            return {'eligible': False, 'blockers': ['invalid_decision_evidence']}
+        surface = 'ios' if row['surface'] in _V2_SURFACES else row['surface']
+        statuses = ('responded_in_window', 'engaged_in_window', 'skipped_after_delivery',
+                    'no_reaction_after_delivery') if row.get('treatment_assigned') else ('control_observed',)
+        if surface not in groups or row.get('outcome_status') not in statuses:
+            return {'eligible': False, 'blockers': ['unsupported_surface_or_unlinked_outcome']}
+        key = (row['person_id'], row['case_id'])
+        if key in seen:
+            return {'eligible': False, 'blockers': ['duplicate_decision']}
+        seen.add(key)
+        groups[surface].append(row)
+
+    blockers = []
+    for surface, rows in groups.items():
+        dr = evaluate_policy_promotion(rows)
+        if dr['verdict'] != 'PROMOTE':
+            blockers.append(f"{surface}:{dr['reason']}")
+            continue
+        m4 = evaluate_m4_promotion_gate(
+            real_cases=dr['n_real_used'], dr_uplift_ci_low=dr['dr_ci95'][0],
+            twin_variance_ratio=twin_variance_ratio, promptfoo_pass_rate=promptfoo_pass_rate,
+            redteam_failures=redteam_failures, is_synthetic_evidence=is_synthetic_evidence,
+        )
+        blockers.extend(f'{surface}:{reason}' for reason in m4['blockers'])
+    return {'eligible': not blockers, 'blockers': blockers}
