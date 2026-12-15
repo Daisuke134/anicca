@@ -24,7 +24,7 @@ class Access:
             raise ValueError("MANAGER_USAGE_LOG is required for metered access")
         # Do not store the allowlist itself, bearer keys, or a truncated billing ID.
         self._buckets = {key: sha256(("quota:" + key).encode()).digest() for key in digests}
-        ledger = Path(self.ledger).resolve()
+        ledger = self.ledger_path = Path(self.ledger).resolve()
         ledger.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         database = ledger.with_name(ledger.name + ".quota.sqlite3")
         try:
