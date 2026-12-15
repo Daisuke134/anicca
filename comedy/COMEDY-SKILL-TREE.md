@@ -382,3 +382,10 @@ Evidence: 2026-12-14 router pilot, 40 actual model calls and 24 deterministic by
 - Failures: repeated refusal, irrelevant action, explanatory monologue, denying every request. Counterexamples: intended callback or repeated identical request, fixed script, peak closure, real/uncertain danger.
 - Evidence: [report](research/2026-12-16-refusal-recovery-0155-pilot.md) / [manifest](research/2026-12-16-refusal-recovery-0155-summary.json). 16 actual generations, four exploratory scenes, two independent requests per fixed history. No verified humor improvement; no promotion. 
 - Evaluation: compare response relevance and distinct causal actions under swapped requests; check stage regression separately; blind human judgments of usability, surprise, ownership and conditional funniness, later voice/laughter separately. Record authorized chat/rehearsal lessons immediately, not only on periodic runs.
+
+## S2/S3/S4 cross-model recovery robustness (2026-12-16; CANDIDATE / no promotion)
+- Trigger: fictional duo improv after a refusal, changed partner goal. Preserve phone role, stage start/end, partner punchline, and actual/uncertain danger handoff. Dependencies S0–S5.
+- Candidate recipe: identify changed goal, reuse established institution, execute a concrete alternate action, report result and yield. Avoid generic assistant refusal, unrelated event or merely rewording previous refusal.
+- Counterexamples: intended callback, repeated identical request, fixed script, peak closure, real/uncertain danger.
+- Evidence: [report](research/2026-12-16-cross-model-recovery-0255-pilot.md) / [manifest](research/2026-12-16-cross-model-recovery-0255-summary.json). 32 native calls across 2 models, 2 prompt arms, 3 novel dev settings plus one prior dev replay; no independent humor evidence and no promotion.
+- Evaluation: compare the same history and options across model/Skill conditions, separate replay from novel families, blind human evaluation of concrete action, relevance, surprise, partner ownership and conditional humor; separately test stage/voice/laughter. No proxy-only promotion. Record authorized chat/rehearsal lessons immediately with provenance.
