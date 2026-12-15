@@ -341,3 +341,6 @@ New held-person two-wave Stroop mean-log-RT diagnostic, 94/55 people; own affine
 
 ### P24.01 Bell six-session trait-state (2026-12-16, PARTIAL)
 CC BY 4.0 Bell 2019; 20 train / 9 held people, 16,704 main trials, 18 future session aggregates. OU marginal NLL -1.370776 vs static -1.261368; delta -.109408 CI[-.241027,.007512]; joint two-session NLL favors static. OU timescale hits 1000h upper bound; no identified decay, no native Manager or promotion. Nominal times and author labels only.
+
+### P24.01 Bell covariance profile (development only)
+[Receipt](../../files/eval/managerbench/p24_01_env/bell_covariance_profile/profile.json): train-only, 39/39 fits, no new held-person score or promotion.
