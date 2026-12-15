@@ -113,13 +113,13 @@
       "source": "pages/managerbench.html",
       "public_route": "/managerbench",
       "export_path": "managerbench.html",
-      "sha256": "38df6db3ac2e03ced8cdc79dde830ed6083129d8b21fd3174c814c2a0b7714f3"
+      "sha256": "f35b2f81a92d647c8ee0fc71261bd5d5e5c63c6ee7ee62727be5a72696494384"
     },
     {
       "source": "pages/managerbench-ja.html",
       "public_route": "/managerbench/ja",
       "export_path": "managerbench/ja.html",
-      "sha256": "5154a39631e67af7fe215d22694cc2d84c1bc0e1bb02829f85eb766b45ee2397"
+      "sha256": "3be05b1772ea5961d7f95399b4b100fbbb101e92588eb4dd782e762b5fad0774"
     }
   ]
 }
