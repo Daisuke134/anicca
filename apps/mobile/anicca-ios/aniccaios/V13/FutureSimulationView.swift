@@ -158,27 +158,55 @@ struct LifePaths: Sendable {
     }
 }
 
+/// Shared only by the requests in one submission. A 401 refresh never resends the other story.
+actor PreviewAccess {
+    private var renewal: Task<String?, Never>?
+
+    func post(token: String, active: @Sendable () async -> Bool = { true },
+              refresh: @escaping @Sendable () async -> String?,
+              send: @Sendable (String) async -> (Int, Data)?) async -> Data? {
+        var credential = token
+        for attempt in 0...1 {
+            guard !Task.isCancelled, await active(), let (code, data) = await send(credential),
+                  !Task.isCancelled, await active() else { return nil }
+            if code == 200 { return data }
+            guard code == 401, attempt == 0 else { return nil }
+            if renewal == nil { renewal = Task { await refresh() } }
+            guard let next = await renewal?.value, !next.isEmpty, next != token else { return nil }
+            credential = next
+        }
+        return nil
+    }
+}
+
 // MARK: - View
 private extension LifePaths {
-    func generate(base: URL) async -> Stories? {
+    func generate(base: URL, generation: UUID) async -> Stories? {
         await ChatDeadline.run(seconds: 20) {
-            let api = ChatClient(baseURL: base)
-            guard ConsentStore.agreed, let owner = await api.identity(),
-                  let token = await api.token(refresh: false), await api.identity() == owner else { return nil }
-            let session = api.chatSession
-            let stories = await generate { body in
-                guard !Task.isCancelled, ConsentStore.agreed else { return nil }
-                var request = URLRequest(url: base.appendingPathComponent("manager/chat"))
-                request.httpMethod = "POST"
-                request.timeoutInterval = 18
-                request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
-                request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-                request.httpBody = body
-                guard let (data, response) = try? await session.data(for: request),
-                      (response as? HTTPURLResponse)?.statusCode == 200, !Task.isCancelled else { return nil }
-                return LifePreview.parse(data)
+            var client = ChatClient(baseURL: base)
+            client.identity = {
+                guard ConsentStore.agreed, AppState.shared.chatGeneration == generation else { return nil }
+                return ChatClient.currentOwner()
             }
-            guard await api.identity() == owner, ConsentStore.agreed else { return nil }
+            let api = client
+            guard let owner = await api.identity(), let token = await api.token(refresh: false) else { return nil }
+            let access = PreviewAccess()
+            let stories = await generate { body in
+                let data = await access.post(token: token, active: { await api.identity() == owner },
+                                             refresh: { await api.token(refresh: true) }) { value in
+                    var request = URLRequest(url: base.appendingPathComponent("manager/chat"))
+                    request.httpMethod = "POST"
+                    request.timeoutInterval = 18
+                    request.setValue("Bearer " + value, forHTTPHeaderField: "Authorization")
+                    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                    request.httpBody = body
+                    guard let (data, response) = try? await api.chatSession.data(for: request),
+                          let code = (response as? HTTPURLResponse)?.statusCode else { return nil }
+                    return (code, data)
+                }
+                return data.flatMap(LifePreview.parse)
+            }
+            guard await api.identity() == owner else { return nil }
             return stories
         }
     }
@@ -196,6 +224,18 @@ private struct LifeScene: View {
 }
 
 struct FutureSimulationView: View {
+    @ObservedObject private var account = AppState.shared
+    @State private var initialGeneration = AppState.shared.chatGeneration
+
+    var body: some View {
+        FutureRoutineEditor(generation: account.chatGeneration, canSeed: initialGeneration == account.chatGeneration)
+            .id(account.chatGeneration)
+    }
+}
+
+private struct FutureRoutineEditor: View {
+    let generation: UUID
+    let canSeed: Bool
     @EnvironmentObject private var state: OnboardingState
     @State private var routine = ""
     @State private var goal = ""
@@ -231,7 +271,7 @@ struct FutureSimulationView: View {
         .scrollDismissesKeyboard(.interactively)
         .background(Color(uiColor: .systemBackground))
         .onAppear {
-            guard !seeded else { return }
+            guard canSeed, !seeded else { return }
             seeded = true
             if ["ja", "en"].contains(L10n.lang), let sleep = state.sleepTitle {
                 routine = t("いつもの睡眠時間は" + sleep, "My usual sleep duration is " + sleep,
@@ -249,7 +289,7 @@ struct FutureSimulationView: View {
             guard let id = loading else { return }
             let result = await generate()
             guard !Task.isCancelled, id == loading else { return }
-            guard ConsentStore.agreed else { loading = nil; return }
+            guard ConsentStore.agreed, AppState.shared.chatGeneration == generation else { loading = nil; return }
             preview = result
             failed = result == nil
             loading = nil
@@ -320,7 +360,7 @@ struct FutureSimulationView: View {
 
     private func generate() async -> LifePaths.Stories? {
         guard let plan, let base = ManagerConfig.baseURL else { return nil }
-        return await plan.generate(base: base)
+        return await plan.generate(base: base, generation: generation)
     }
 
     private func story(_ stories: LifePaths.Stories) -> some View {

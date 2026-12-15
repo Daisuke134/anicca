@@ -137,4 +137,66 @@ final class FutureSimulationTests: XCTestCase {
         }
         XCTAssertFalse(LifePaths.Stories(current: current, alternative: nil).sharesArtwork)
     }
+
+    func testCredentialsRefreshOnceAndOnlyRetryUnauthorizedPaths() async {
+        let gate = PreviewAccess()
+        let counter = RefreshCounter()
+        let renew: @Sendable () async -> String? = { await counter.next() }
+        async let a = gate.post(token: "old", refresh: renew) { token in
+            (token == "old" ? 401 : 200, Data([1]))
+        }
+        async let b = gate.post(token: "old", refresh: renew) { token in
+            (token == "old" ? 401 : 200, Data([2]))
+        }
+        let responses = await [a, b]
+        XCTAssertEqual(responses, [Data([1]), Data([2])])
+        let count = await counter.calls
+        XCTAssertEqual(count, 1)
+        let noRetry = await gate.post(token: "old", refresh: renew) { token in
+            (token == "old" ? 500 : 200, Data())
+        }
+        XCTAssertNil(noRetry)
+        let rejected = await gate.post(token: "old", refresh: renew) { _ in (401, Data()) }
+        XCTAssertNil(rejected)
+    }
+
+    func testInactiveGenerationBlocksPostAndLateResponse() async {
+        let gen = UUID()
+        let gate = PreviewAccess()
+        let noRefresh: @Sendable () async -> String? = { XCTFail("unexpected refresh"); return nil }
+        let expired = await gate.post(token: "t", active: { gen == UUID() }, refresh: noRefresh) { _ in
+            XCTFail("wrong generation"); return nil
+        }
+        XCTAssertNil(expired)
+        let state = RefreshCounter()
+        let late = await gate.post(token: "t", active: { await state.calls == 0 }, refresh: noRefresh) { _ in
+            _ = await state.next()
+            return (200, Data())
+        }
+        XCTAssertNil(late)
+    }
+
+    private actor RefreshCounter {
+        var calls = 0
+        func next() -> String { calls += 1; return "new" }
+    }
+
+    func testCancelBothAfterRequestsStart() async throws {
+        let plan = try XCTUnwrap(LifePaths(routine: "read", alternative: "walk", goal: "", lang: "ja", allowed: true))
+        let first = try XCTUnwrap(LifePreview.parse(Data(sample.utf8)))
+        let other = try XCTUnwrap(LifePreview.parse(Data(sample.replacingOccurrences(of: "slower", with: "sunny").utf8)))
+        let started = expectation(description: "Both paths started")
+        started.expectedFulfillmentCount = 2
+        let work = Task {
+            await plan.generate { data in
+                started.fulfill()
+                try? await Task.sleep(nanoseconds: 3_000_000_000)
+                return String(decoding: data, as: UTF8.self).contains("read") ? first : other
+            }
+        }
+        await fulfillment(of: [started], timeout: 2)
+        work.cancel()
+        let result = await work.value
+        XCTAssertNil(result)
+    }
 }
