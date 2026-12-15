@@ -24,7 +24,7 @@ for (const locale of ["en", "ja"]) {
     assert.ok(appIdx !== -1 && demoIdx !== -1 && appIdx < demoIdx, `${locale}: #app image gallery must appear before #demo video stage`);
   });
 
-  test(`${locale}: D2/D3/D4/D5/D7 muse.ai parity, real App Store reviews, BehaviorBench, zero jargon, J-StarX`, () => {
+  test(`${locale}: D2/D4/D5/D7 muse.ai parity, real App Store reviews, BehaviorBench, zero jargon, J-StarX`, () => {
     // D2: Real App Store proof only, without future release promises
     assert.match(html, /4\.53★/);
     assert.match(html, /49/);
@@ -54,10 +54,6 @@ for (const locale of ["en", "ja"]) {
     assert.equal((section.match(/class="quote-author"/g) || []).length, expected.length);
     assert.doesNotMatch(section, /vivi3792|agk925|ttdd\*su|Collecting in|実測収集中/);
     assert.doesNotMatch(section, /v1\.12\.5|survey|質問票/i);
-
-    // D3: Clinging-reduction outcome-first hero
-    assert.match(html, /landing-rebus-headline/);
-    assert.match(html, locale === "en" ? /Let go of clinging/i : /執着を手放す/);
 
     // D4: Zero internal jargon, zero Unmeasured placeholders, zero broken glyphs
     assert.doesNotMatch(
@@ -90,6 +86,21 @@ for (const locale of ["en", "ja"]) {
     assert.match(html, /Backed by J-StarX/);
     assert.doesNotMatch(html, /Backed by J-Star</);
     assert.match(html, /id="trust"/);
+  });
+
+  test(`${locale}: D3 hero leads with the app and links to the intervention dashboard`, () => {
+    const hero = html.match(/<section class="hero">([\s\S]*?)<\/section>/)[1];
+    const headline = locale === "en" ? "Let go of obsessions." : "執着を手放す。";
+    const title = (locale === "en" ? "Anicca | " : "アニッチャ｜") + headline;
+    const label = locale === "en" ? "See the intervention dashboard" : "介入の状況を見る";
+    assert.ok(html.includes(`<title>${title}</title>`));
+    assert.ok(html.includes(`<meta property="og:title" content="${title}">`));
+    assert.ok(hero.includes('class="landing-rebus-headline"') && hero.includes(`${headline}</h1>`));
+    const links = [...hero.matchAll(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/g)];
+    assert.match(links[0][1], /^https:\/\/apps\.apple\.com\//);
+    assert.equal(links[1][1], "/open/");
+    assert.equal(links[1][2], `${label} <span aria-hidden="true">→</span>`);
+    assert.equal(links[2][1], "#surfaces");
   });
 
   test(`${locale}: route-manifest.json sha256 matches shipped bytes`, () => {

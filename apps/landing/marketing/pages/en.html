@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Anicca | Let go of clinging</title><meta name="description" content="Still replaying something you said yesterday? Anicca helps you step back and choose what to do next with daily check-ins and chat.">
+<title>Anicca | Let go of obsessions.</title><meta name="description" content="Still replaying something you said yesterday? Anicca helps you step back and choose what to do next with daily check-ins and chat.">
 <meta name="robots" content="index,follow"><link rel="canonical" href="https://aniccaai.com/en">
 <link rel="alternate" hreflang="en" href="https://aniccaai.com/en"><link rel="alternate" hreflang="ja" href="https://aniccaai.com/ja">
-<meta property="og:title" content="Anicca | Let go of clinging"><meta property="og:description" content="Still replaying something you said yesterday? Anicca helps you step back and choose what to do next with daily check-ins and chat."><meta property="og:image" content="https://aniccaai.com/home/real-welcome-en.webp">
+<meta property="og:title" content="Anicca | Let go of obsessions."><meta property="og:description" content="Still replaying something you said yesterday? Anicca helps you step back and choose what to do next with daily check-ins and chat."><meta property="og:image" content="https://aniccaai.com/home/real-welcome-en.webp">
 <link rel="icon" href="/favicon.png">
 <style>.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 :root{--stage:#111112;--accent:#0064E0;--paper:#FCFCFC;--muted:#51565d;--line:#dddfe3}
@@ -156,7 +156,9 @@ nav a[href="#benchmarks"]{display:inline-flex}
 .hero h1:lang(ja){font-size:clamp(32px,4.9vw,62px);line-height:1.35}
 .mascot{height:1.28em;width:auto;vertical-align:-.28em;margin:0 .08em}
 .hero p{margin:34px auto 20px;font-size:clamp(16px,1.35vw,19px);line-height:1.65;max-width:27em}
-.store{width:min(100%,400px);min-width:0;background:#0064d4;padding:12px 18px}
+.store,.hero .dashboard{width:min(100%,400px)}
+.hero .dashboard{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:6px;font-size:15px;color:var(--accent)}
+.store{min-width:0;background:#0064d4;padding:12px 18px}
 .store:hover,.lang:hover{background:#004fa8}
 .down{position:absolute;bottom:24px;padding:0 20px;border-radius:99px;background:#fff;box-shadow:0 3px 18px #15171e12;color:var(--stage)}
 .band{background:#f5f5f7;padding:0}
@@ -202,7 +204,7 @@ nav a[href="#benchmarks"]{display:inline-flex}
 }
 @media(max-width:500px){
  header{font-size:14px}
- .hero h1{font-size:10.7vw}
+ .hero h1{font-size:9vw}
  .hero h1:lang(ja){font-size:9vw}
  .hero p{max-width:19em}
  .lang{padding:0 13px}
@@ -417,9 +419,11 @@ header nav a[href="#leaderboard"]{display:inline-flex}
 <nav><a href="#surfaces">Projects</a><a href="#leaderboard">Rankings</a><a href="#app">App</a><a href="#benchmarks">Research</a><a href="/blog">Articles</a><a class="lang" lang="ja" href="/ja">日本語</a></nav></header>
 <main>
 <section class="hero">
-<h1 class="landing-rebus-headline">Meet Anicca<img class="mascot" src="/home/mascot.png" alt="" width="473" height="640"><br>Let go of clinging.</h1>
+<h1 class="landing-rebus-headline">Meet Anicca<img class="mascot" src="/home/mascot.png" alt="" width="473" height="640"><br>Let go of obsessions.</h1>
 <p>Still replaying something you said yesterday? Talk it through with Anicca and choose one small step for today.</p>
-<a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_en&amp;pt=93486075&amp;mt=8">Try Anicca on iPhone <span aria-hidden="true">→</span></a><a class="down" href="#surfaces">From chat to live comedy <span aria-hidden="true">↓</span></a>
+<a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_en&amp;pt=93486075&amp;mt=8">Try Anicca on iPhone <span aria-hidden="true">→</span></a>
+<a class="dashboard" href="/open/">See the intervention dashboard <span aria-hidden="true">→</span></a>
+<a class="down" href="#surfaces">From chat to live comedy <span aria-hidden="true">↓</span></a>
 </section>
 <!--board-start--><nav id="pathway" class="wrap" aria-label="How Anicca works"><a href="#model"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M3 24h7l5-12 7 24 7-29 6 22 5-5h6"/></svg><span>Model</span><strong>Manager</strong><span>Listen, joke or wait?</span></a><a href="#leaderboard"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12h32M6 24h20M6 36h12"/></svg><span>Evaluation</span><strong>ManagerBench</strong><span>Compare decisions on the same task.</span></a><a href="#surfaces"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 9h31v20H20L9 38v-9H5ZM13 18h1m7 0h1m7 0h1M36 17h7v20h-3v6l-9-6h-8"/></svg><span>Interventions</span><strong>Anicca</strong><span>From an iPhone to a live audience.</span></a></nav><section id="surfaces" class="wrap"><p class="kicker">Where you’ll meet Anicca</p>
 <h2>A quiet chat. A live show.<br>One reason for both.</h2>
