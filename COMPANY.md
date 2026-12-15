@@ -16,7 +16,7 @@
 
 ## 1. What Anicca Is & What We Solve
 
-- **One-Line Hook**: **We simulate human behavior to end obsession.**
+- **One-Line Mission / Hook**: **We simulate behavior to end suffering.** (Long-term mission: simulate the behavior of every living being to end suffering. Product focus today: suffering is obsession — we break obsessive loops in real time.)
 - **Core Philosophy**:
   > Suffering is obsession. People hold on to things that change. Everything changes. Holding on is the pain. Anicca means everything changes. We are a Buddhist company. Our work is to help people let go.
 - **Website / Open Ledger / App Store / Model**:
@@ -31,11 +31,11 @@
 - **Founder & CEO**: **Daisuke Narita** (`keiodaisuke@gmail.com`)
 - **Origin (Age 14)**: High-school entrance exam stress triggered severe OCD — repetitive compulsions (walking back and forth 4 times) and hair-pulling (trichotillomania).
 - **Turning Point**: Discovered Buddhism's core insight — **suffering is obsession** (holding on to what inevitably changes, *Anicca*).
-- **Engineering & Research Pedigree**: NAIST Master's (built a **mind-wandering detection system using pupil data + 1-channel EEG**) → MUFG Production AI Engineer (shipped Salesforce Agentforce to production & built evals) → shipped **6 live iOS apps solo** running with 24/7 AI agents.
+- **Engineering & Research Pedigree**: NAIST Master's (built a **mind-wandering detection system using eye-pupil and 1-channel brainwave sensors**) → MUFG Production AI Engineer (shipped Salesforce Agentforce to production & built quality evaluations) → shipped **6 live iOS apps solo** running with 24/7 AI agents.
 - **10-Year Hands-On Exploration — 3 Core Proof Pillars (Matches Slide 11; Respectful Framing Only)**:
-  1. **Neurofeedback & NAIST Master's Research** — built a mind-wandering detection system using **pupil data and 1-channel EEG** at NAIST, alongside daily self-testing with **Mendi fNIRS & Muse EEG** (`mendi_fnirs_headband.jpg`, `muse_eeg_headband.jpg`), plus foundational practice in Vipassana meditation and peer habit communities (e.g., Minchalle).
-  2. **Self-Tested Clinical MRI-Guided tFUS (Unified Effort)** — personally underwent **MRI-guided transcranial focused ultrasound (tFUS)** at **ISC Santa Monica**, using MRI neuronavigation to target the `0.7 mm` left caudate (`tfus_isc_santa_monica_front.png` + `mri_neuronavigation_l_caud_0_7mm.png`).
-  3. **tFUS Transducer Hardware Prototype** — built an **ultrasonic phased-array transducer prototype** at **EverFocus Lab** (`everfocus_ultrasonic_levitation_prototype.mp4`).
+  1. **Brain Sensors & NAIST Master's Research** — built a mind-wandering detection system using **eye-pupil data and a 1-channel brainwave sensor** at NAIST, alongside daily self-testing with **Mendi & Muse brain-activity headbands** (`mendi_fnirs_headband.jpg`, `muse_eeg_headband.jpg`), plus Vipassana meditation and peer habit communities (e.g., Minchalle).
+  2. **Self-Tested Brain Ultrasound (Unified Effort)** — personally underwent **MRI-guided focused brain ultrasound** at **ISC Santa Monica**, using MRI imaging to target deep brain tissue at `0.7 mm` precision (`tfus_isc_santa_monica_front.png` + `mri_neuronavigation_l_caud_0_7mm.png`).
+  3. **Ultrasound Hardware Prototype** — built a **custom focused-ultrasound hardware prototype** at **EverFocus Lab** (`everfocus_ultrasonic_levitation_prototype.mp4`).
   - **Why Anicca Now**: Bringing a decade of firsthand obsession-relief work into an open-weight behavioral simulation model (`Manager`) and multi-channel intervention platform accessible to anyone at 3 a.m. on the devices they already carry.
 
 ## 3. Three Core Product Pillars
@@ -63,7 +63,7 @@
 
 ## 5. Standard Application Q&A (Canonical Answers)
 
-- **What does your company do? (50 chars)**: We simulate human behavior to end obsession.
+- **What does your company do? (50 chars)**: We simulate behavior to end suffering.
 - **Describe your product in 2 sentences**: Anicca builds Manager, an open-weight behavioral simulation model that simulates how a specific person will respond to candidate interventions before acting, helping them let go of obsessive loops in real time. We pair Manager with BehaviorBench (an open Sim-to-Real intervention benchmark) and multi-channel consumer & API interventions.
 - **Current stage / funding**: Pre-incorporation / solo-founder self-funded (~$1K personal spend; no external institutional funding raised yet; target US Delaware C-Corp / SF relocation).
 - **Business model**: Consumer iOS subscription live today + open-weight Manager / BehaviorBench ecosystem → paid B2B/lab behavioral evaluation suites, 4-week community pilots, and API/enterprise contracts.
@@ -79,7 +79,7 @@
   - **In Development**: Chrome (`Anicca Aside`), Android, Enterprise (behavior simulation & intervention).
 - **Unified Population Twin & Open Benchmarks**:
   - **270-person roster / 5,000-person population** for pre-intervention simulation & preregistration.
-  - **Human Behavior Simulation (Brier, lower is better)**: Grok `0.355`, GPT `0.356`, `Manager v1` `0.383` (calibrating — radically honest).
+  - **Behavior Prediction Error (lower is better; 0.00 = perfect, 0.50 = coin flip)**: Grok `0.355`, GPT `0.356`, `Manager v1` `0.383` (calibrating — radically honest).
   - **Intervention Simulation**: `Preregistered 14`, `Resolved 0` (closing outcome resolution is #1 engineering priority).
   - **Society Simulation**: `Fully connected 0/30`, `Twin population 5,000`.
 - **Scope Guardrail**: **Physical AI Cemetery is NOT part of the core Anicca pitch or product pillars** — exclude from all decks and accelerator applications.
