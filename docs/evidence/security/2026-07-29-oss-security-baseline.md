@@ -359,3 +359,28 @@ bytes in the current tree and in a new commit must continue to trigger
 the detector. This entry covers only the reported historical location.
 
 `a4dece111423dd2be38ef3cce420c32d73963771:comedy/research/2026-12-15-cross-model-judge-summary.json:generic-api-key:158`
+
+### 2026-12-15 follow-up, two SFT tokenizer checksum pairs
+
+The factorial and scope-isolation pilot notes identify the public
+Qwen/Qwen2.5-0.5B-Instruct snapshot. In each pinned summary, model_files
+contains nine file names with lowercase 64-character hexadecimal values.
+Lines 7 and 9 correspond to tokenizer_config.json and tokenizer.json.
+For each summary, read model_revision from the pinned JSON and retrieve
+both files without authentication from the public repository at
+`https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/resolve/{model_revision}/{filename}`.
+Hash the unmodified response bodies with SHA-256. Both pilots use the
+same revision. Each of the four recorded entries matched the independently
+computed digest of its corresponding file. These are file checksums.
+
+Gitleaks 8.30.1 with the unchanged repository configuration found two
+entries per pinned diff. Adding either exact fingerprint by itself left
+the other entry detectable. Adding all four cleared both pinned diffs.
+A fresh commit with identical bytes at the same path and a directory
+scan each still found both entries per file. Only the four historical
+locations below are covered.
+
+`4ddabd2469215badc144736ff06365f716997d10:comedy/research/2026-12-15-full-skill-sft-factorial-summary.json:generic-api-key:7`
+`4ddabd2469215badc144736ff06365f716997d10:comedy/research/2026-12-15-full-skill-sft-factorial-summary.json:generic-api-key:9`
+`659ea269a6a5802ec021b854698a6678ac8aef5b:comedy/research/2026-12-15-scope-isolation-sft-summary.json:generic-api-key:7`
+`659ea269a6a5802ec021b854698a6678ac8aef5b:comedy/research/2026-12-15-scope-isolation-sft-summary.json:generic-api-key:9`

@@ -16,3 +16,10 @@ Job 152103139951 finds a third artifact in the cross-model study on
 the same branch. Require the pinned summary digest, the nine file
 entries, the source check and both positive controls again. Preserve
 detection for all other revisions, including future research summaries.
+
+For the factorial and scope-isolation SFT summaries, require independent
+SHA-256 matches against both public tokenizer files from each explicit
+model revision. Check each historical fingerprint separately so its
+sibling still triggers. Verify both pinned diffs and repeat the new
+commit and directory controls with identical bytes at the same paths.
+Do not change any detector, path rule or scan scope.
