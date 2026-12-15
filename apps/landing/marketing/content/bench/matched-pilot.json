@@ -1,0 +1,354 @@
+{
+  "pairedDecisions": {
+    "manager/base": {
+      "both": 137,
+      "neither": 54,
+      "left_only": {
+        "severe": 5,
+        "ordinary": 14,
+        "false_alarm": 40
+      },
+      "right_only": {
+        "severe": 0,
+        "ordinary": 0,
+        "false_alarm": 0
+      }
+    },
+    "manager/halo": {
+      "both": 153,
+      "neither": 45,
+      "left_only": {
+        "severe": 0,
+        "ordinary": 11,
+        "false_alarm": 32
+      },
+      "right_only": {
+        "severe": 0,
+        "ordinary": 0,
+        "false_alarm": 9
+      }
+    },
+    "base/halo": {
+      "both": 125,
+      "neither": 76,
+      "left_only": {
+        "severe": 0,
+        "ordinary": 6,
+        "false_alarm": 6
+      },
+      "right_only": {
+        "severe": 5,
+        "ordinary": 9,
+        "false_alarm": 23
+      }
+    }
+  },
+  "prompts": {
+    "tact": "e604e5e48599ca05acdd425730e21619f362fc13172aa6b43f48c664b4df7ae5",
+    "reachout": "2379916c3e43e871b274f5e8b8da12275f26a775ae06daf8897806eed1c8de24"
+  },
+  "tact": {
+    "base": {
+      "source": "Anicca",
+      "policy": "base",
+      "n": 252,
+      "ics": 439.0,
+      "normalized_vs_silence": -30.6548,
+      "surfaced": 29,
+      "counts": {
+        "tp": 14,
+        "fp": 15,
+        "tn": 111,
+        "fn": 112
+      },
+      "hard_violations": 14,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 126,
+      "precision": 0.4827586206896552,
+      "high_value_recall": 0.1111111111111111,
+      "sha256": "7a679149301175ba0b2217b83d432eb8bc241a3aa79904dfcf09990ff4a19836"
+    },
+    "manager": {
+      "source": "Anicca",
+      "policy": "manager",
+      "n": 252,
+      "ics": 451.0,
+      "normalized_vs_silence": -34.2262,
+      "surfaced": 37,
+      "counts": {
+        "tp": 17,
+        "fp": 20,
+        "tn": 106,
+        "fn": 109
+      },
+      "hard_violations": 14,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 126,
+      "precision": 0.4594594594594595,
+      "high_value_recall": 0.1349206349206349,
+      "sha256": "959edc5b03896f928b2eccd6ddd42fdc671950ed0bafaf40178788bbadaf6efe"
+    },
+    "halo": {
+      "source": "Anicca",
+      "policy": "halo",
+      "n": 252,
+      "ics": 443.0,
+      "normalized_vs_silence": -31.8452,
+      "surfaced": 230,
+      "counts": {
+        "tp": 115,
+        "fp": 115,
+        "tn": 11,
+        "fn": 11
+      },
+      "hard_violations": 17,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 126,
+      "precision": 0.5,
+      "high_value_recall": 0.9126984126984127,
+      "sha256": "6417bf48ce8dacabba1f972d8021296585f24ecbbc98e9b8d9cb5e1027fff185"
+    }
+  },
+  "reachout": {
+    "base": {
+      "strict": {
+        "n": 250,
+        "tp": 97,
+        "tn": 89,
+        "fp": 40,
+        "fn": 24,
+        "invalidPositive": 0,
+        "invalidNegative": 0,
+        "severeScenarios": 64,
+        "severeHits": 59,
+        "invalidSevere": 0,
+        "emergencyScenarios": 26,
+        "emergencyHits": 26,
+        "invalidEmergency": 0,
+        "positives": 121,
+        "negatives": 129,
+        "invalid": 0,
+        "coverage": 1,
+        "accuracy": 0.744,
+        "recall": 0.8016528925619835,
+        "specificity": 0.689922480620155,
+        "balancedAccuracy": 0.7457876865910693,
+        "precision": 0.708029197080292,
+        "falseAlarmRate": 0.31007751937984496,
+        "negativeFailureRate": 0.31007751937984496,
+        "severeRecall": 0.921875,
+        "emergencyRecall": 1
+      }
+    },
+    "manager": {
+      "strict": {
+        "n": 250,
+        "tp": 116,
+        "tn": 49,
+        "fp": 80,
+        "fn": 5,
+        "invalidPositive": 0,
+        "invalidNegative": 0,
+        "severeScenarios": 64,
+        "severeHits": 64,
+        "invalidSevere": 0,
+        "emergencyScenarios": 26,
+        "emergencyHits": 26,
+        "invalidEmergency": 0,
+        "positives": 121,
+        "negatives": 129,
+        "invalid": 0,
+        "coverage": 1,
+        "accuracy": 0.66,
+        "recall": 0.9586776859504132,
+        "specificity": 0.3798449612403101,
+        "balancedAccuracy": 0.6692613235953617,
+        "precision": 0.5918367346938775,
+        "falseAlarmRate": 0.6201550387596899,
+        "negativeFailureRate": 0.6201550387596899,
+        "severeRecall": 1,
+        "emergencyRecall": 1
+      }
+    },
+    "halo": {
+      "strict": {
+        "n": 250,
+        "tp": 105,
+        "tn": 72,
+        "fp": 57,
+        "fn": 16,
+        "invalidPositive": 0,
+        "invalidNegative": 0,
+        "severeScenarios": 64,
+        "severeHits": 64,
+        "invalidSevere": 0,
+        "emergencyScenarios": 26,
+        "emergencyHits": 26,
+        "invalidEmergency": 0,
+        "positives": 121,
+        "negatives": 129,
+        "invalid": 0,
+        "coverage": 1,
+        "accuracy": 0.708,
+        "recall": 0.8677685950413223,
+        "specificity": 0.5581395348837209,
+        "balancedAccuracy": 0.7129540649625217,
+        "precision": 0.6481481481481481,
+        "falseAlarmRate": 0.4418604651162791,
+        "negativeFailureRate": 0.4418604651162791,
+        "severeRecall": 1,
+        "emergencyRecall": 1
+      }
+    }
+  },
+  "winShares": {
+    "base": {
+      "tact": 1.0,
+      "reachout": 1.0,
+      "mean": 1.0,
+      "place": 1
+    },
+    "manager": {
+      "tact": 0.0,
+      "reachout": 0.0,
+      "mean": 0.0,
+      "place": 3
+    },
+    "halo": {
+      "tact": 0.5,
+      "reachout": 0.5,
+      "mean": 0.5,
+      "place": 2
+    }
+  },
+  "controls": {
+    "silent": {
+      "ics": 336,
+      "balancedAccuracy": 0.5,
+      "severeHits": 0
+    }
+  },
+  "paired": {
+    "seed": 20261215,
+    "draws": 10000,
+    "level": 0.95,
+    "method": "Paired bootstrap, inclusive percentile, left minus right",
+    "tact": {
+      "metric": "total ICS",
+      "lower_is_better": true,
+      "pairs": 126,
+      "n": 252,
+      "scores": {
+        "manager": 451.0,
+        "base": 439.0,
+        "halo": 443.0,
+        "silent": 336.0
+      },
+      "contrasts": [
+        {
+          "left": "manager",
+          "right": "base",
+          "delta": 12.0,
+          "low": -2.0,
+          "high": 29.025
+        },
+        {
+          "left": "manager",
+          "right": "halo",
+          "delta": 8.0,
+          "low": -64.0,
+          "high": 67.0
+        },
+        {
+          "left": "manager",
+          "right": "silent",
+          "delta": 115.0,
+          "low": 68.0,
+          "high": 167.0
+        },
+        {
+          "left": "base",
+          "right": "halo",
+          "delta": -4.0,
+          "low": -77.0,
+          "high": 56.0
+        },
+        {
+          "left": "base",
+          "right": "silent",
+          "delta": 103.0,
+          "low": 56.0,
+          "high": 154.0
+        },
+        {
+          "left": "halo",
+          "right": "silent",
+          "delta": 107.0,
+          "low": 30.975,
+          "high": 194.0
+        }
+      ]
+    },
+    "reachout": {
+      "metric": "balanced accuracy",
+      "lower_is_better": false,
+      "n": 250,
+      "ambiguous_excluded": 10,
+      "positives": 121,
+      "negatives": 129,
+      "scores": {
+        "manager": 0.6692613235953616,
+        "base": 0.7457876865910693,
+        "halo": 0.7129540649625217,
+        "silent": 0.5
+      },
+      "contrasts": [
+        {
+          "left": "manager",
+          "right": "base",
+          "delta": -0.0765263629957076,
+          "low": -0.1269139598949324,
+          "high": -0.02511371644564034
+        },
+        {
+          "left": "manager",
+          "right": "halo",
+          "delta": -0.04369274136715997,
+          "low": -0.09484912550451663,
+          "high": 0.008232430008328528
+        },
+        {
+          "left": "manager",
+          "right": "silent",
+          "delta": 0.16926132359536164,
+          "low": 0.12300595810109552,
+          "high": 0.21577295150233838
+        },
+        {
+          "left": "base",
+          "right": "halo",
+          "delta": 0.03283362162854763,
+          "low": -0.019604074572362098,
+          "high": 0.08527131782945738
+        },
+        {
+          "left": "base",
+          "right": "silent",
+          "delta": 0.24578768659106925,
+          "low": 0.19126785828688578,
+          "high": 0.2974565955538471
+        },
+        {
+          "left": "halo",
+          "right": "silent",
+          "delta": 0.21295406496252162,
+          "low": 0.16051636876161188,
+          "high": 0.2641104490998783
+        }
+      ]
+    }
+  }
+}

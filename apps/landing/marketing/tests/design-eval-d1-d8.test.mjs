@@ -25,12 +25,12 @@ for (const locale of ["en", "ja"]) {
   });
 
   test(`${locale}: D2/D3/D4/D5/D7 muse.ai parity, real App Store reviews, BehaviorBench, zero jargon, J-StarX`, () => {
-    // D2: Real App Store proof + Boba-style survey slot
+    // D2: Real App Store proof only, without future release promises
     assert.match(html, /4\.53★/);
     assert.match(html, /49/);
     // App Store Connect run 49086751476 (2026-12-13), JPN originals.
     // Pin complete text and date rather than inferring authenticity from a username.
-    const expected = [
+    const originals = [
       [
             "2026-11-23",
             "こういうアプリがほしかった！優しく寄り添ってくれるので、とても落ち着きます。"
@@ -44,12 +44,16 @@ for (const locale of ["en", "ja"]) {
             "ただ通知してくれるだけじゃなくて、やれるように誘導してくれるのがめっちゃいい！"
       ]
 ];
+    const expected = originals.map(([date,text],i)=>[date,locale==="en"
+      ? ["This is just the app I wanted! It’s so gentle and supportive that I feel much calmer.", text, "I love that it does more than send reminders. It helps me actually follow through!"][i]
+      : i===1?"行動を変えるのにぴったりです":text]);
     const section = html.split('<section id="reviews">')[1].split('</section>')[0];
     const quotes = [...section.matchAll(/<blockquote lang="(?:en|ja)">(.*?)<\/blockquote><div class="quote-author">App Store · JPN · (\d{4}-\d{2}-\d{2}) · 5★<\/div>/gu)];
+    assert.equal((section.match(locale==="en"?/Translated from Japanese/g:/英語から翻訳/g)||[]).length,locale==="en"?2:1);
     assert.deepEqual(quotes.map(([, text, date]) => [date, text]), expected);
     assert.equal((section.match(/class="quote-author"/g) || []).length, expected.length);
     assert.doesNotMatch(section, /vivi3792|agk925|ttdd\*su|Collecting in|実測収集中/);
-    assert.match(section, locale === "en" ? /Planned for v1\.12\.5/ : /v1\.12\.5向けの計画/);
+    assert.doesNotMatch(section, /v1\.12\.5|survey|質問票/i);
 
     // D3: Clinging-reduction outcome-first hero
     assert.match(html, /landing-rebus-headline/);
@@ -72,7 +76,11 @@ for (const locale of ["en", "ja"]) {
     assert.match(html, /OSim-8B/);
     assert.match(html, /ClingingBench v1/);
     const bench = html.split('id="benchmarks">')[1].split('</section>')[0];
-    const [internal, external] = bench.split('</table>');
+    // The GPU and companion results each have a table. The comparison
+    // boundary is the research disclosure, independent of table count.
+    const parts = bench.split('<details id="external-research">');
+    assert.equal(parts.length, 2);
+    const [internal, external] = parts;
     assert.doesNotMatch(internal, /Ampersand|Persimmon|exact same|完全に同じ/);
     assert.match(external, /https:\/\/ampersand\.humansand\.ai\/blog\//);
     assert.match(external, /https:\/\/persimmon\.humansand\.ai\/blog\/persimmon\.html/);

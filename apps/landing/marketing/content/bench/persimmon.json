@@ -1,0 +1,1153 @@
+[
+  {
+    "id": "persimmon-mtt",
+    "publisher": "humans&",
+    "source": "https://persimmon.humansand.ai/blog/persimmon.html#eval-mtt",
+    "data_url": "https://persimmon.humansand.ai/blog/persimmon.html#eval-mtt",
+    "accessed": "2026-12-15",
+    "reproduced_by_anicca": false,
+    "rankable_with_manager": false,
+    "title": {
+      "ja": "Multi-User Turing Test｜人間との識別",
+      "en": "Multi-User Turing Test · Distribution matching"
+    },
+    "scope": {
+      "ja": "k = 8 で判定モデルが人間と生成会話を取り違えた割合。各データセットの平均と標本標準偏差。",
+      "en": "Judge fooled rate at k = 8. Means and sample standard deviations per dataset."
+    },
+    "caveat": {
+      "ja": "偶然水準50%。SDはパーセントポイントで信頼区間とは異なる。実際の介入効果は未測定。",
+      "en": "Chance is 50%. SD in percentage points is not a confidence interval. No test of real intervention outcomes."
+    },
+    "columns": {
+      "model": {
+        "ja": "モデル",
+        "en": "Model"
+      },
+      "runs": {
+        "ja": "反復数",
+        "en": "Runs"
+      },
+      "tides": {
+        "ja": "TIDES %",
+        "en": "TIDES %"
+      },
+      "tides_sd": {
+        "ja": "TIDES SD",
+        "en": "TIDES SD"
+      },
+      "work": {
+        "ja": "社内職場会話 %",
+        "en": "Internal Workspace Conversations %"
+      },
+      "work_sd": {
+        "ja": "職場 SD",
+        "en": "Workspace SD"
+      },
+      "tutor": {
+        "ja": "TutorMoments %",
+        "en": "TutorMoments %"
+      },
+      "tutor_sd": {
+        "ja": "TutorMoments SD",
+        "en": "TutorMoments SD"
+      }
+    },
+    "rows": [
+      {
+        "model": "Persimmon",
+        "runs": 3,
+        "tides": 21.1,
+        "tides_sd": 0.63,
+        "work": 18.6,
+        "work_sd": 1.84,
+        "tutor": 19.8,
+        "tutor_sd": 0.78
+      },
+      {
+        "model": "Nemotron Ultra Base",
+        "runs": 2,
+        "tides": 2.7,
+        "tides_sd": 0.31,
+        "work": 0.78,
+        "work_sd": 0.31,
+        "tutor": 0.0,
+        "tutor_sd": 0.0
+      },
+      {
+        "model": "Opus",
+        "runs": 2,
+        "tides": 0.11,
+        "tides_sd": 0.0,
+        "work": 0.28,
+        "work_sd": 0.08,
+        "tutor": 0.0,
+        "tutor_sd": 0.0
+      },
+      {
+        "model": "GPT 5.6",
+        "runs": 2,
+        "tides": 0.11,
+        "tides_sd": 0.16,
+        "work": 0.89,
+        "work_sd": 0.16,
+        "tutor": 0.22,
+        "tutor_sd": 0.0
+      },
+      {
+        "model": "GPT 6 (Astra)",
+        "runs": 2,
+        "tides": 0.0,
+        "tides_sd": 0.0,
+        "work": 0.28,
+        "work_sd": 0.24,
+        "tutor": 0.39,
+        "tutor_sd": 0.08
+      },
+      {
+        "model": "Fable 5",
+        "runs": 2,
+        "tides": 0.0,
+        "tides_sd": 0.0,
+        "work": 0.44,
+        "work_sd": 0.0,
+        "tutor": 0.06,
+        "tutor_sd": 0.08
+      },
+      {
+        "model": "Kimi K3",
+        "runs": 2,
+        "tides": 0.0,
+        "tides_sd": 0.0,
+        "work": 0.44,
+        "work_sd": 0.31,
+        "tutor": 0.0,
+        "tutor_sd": 0.0
+      },
+      {
+        "model": "GLM 5.3",
+        "runs": 2,
+        "tides": 0.0,
+        "tides_sd": 0.0,
+        "work": 0.11,
+        "work_sd": 0.0,
+        "tutor": 0.0,
+        "tutor_sd": 0.0
+      },
+      {
+        "model": "OSim 8B",
+        "runs": 2,
+        "tides": 0.0,
+        "tides_sd": 0.0,
+        "work": 0.06,
+        "work_sd": 0.08,
+        "tutor": 0.11,
+        "tutor_sd": 0.0
+      }
+    ]
+  },
+  {
+    "id": "persimmon-usi",
+    "publisher": "humans&",
+    "source": "https://persimmon.humansand.ai/blog/persimmon.html#eval-usi",
+    "data_url": "https://persimmon.humansand.ai/blog/persimmon.html#eval-usi",
+    "accessed": "2026-12-15",
+    "reproduced_by_anicca": false,
+    "rankable_with_manager": false,
+    "title": {
+      "ja": "USI｜行動の一致度",
+      "en": "USI · Behavioral alignment"
+    },
+    "scope": {
+      "ja": "共通の4軸、各0〜100点。平均 ± 標本標準偏差。",
+      "en": "Four shared dimensions, 0–100. Mean ± sample SD."
+    },
+    "caveat": {
+      "ja": "プロンプトが異なる。Persimmonと他モデルでは総合点の構成が違うため共通の次元だけを掲載。",
+      "en": "Prompting contracts vary. Composite scores use different terms, so only shared dimensions are shown."
+    },
+    "columns": {
+      "model": {
+        "ja": "モデル",
+        "en": "Model"
+      },
+      "style": {
+        "ja": "会話スタイル",
+        "en": "Communication style"
+      },
+      "info": {
+        "ja": "情報の伝え方",
+        "en": "Information patterns"
+      },
+      "clarification": {
+        "ja": "確認行動",
+        "en": "Clarification behavior"
+      },
+      "reaction": {
+        "ja": "誤りへの反応",
+        "en": "Error reaction"
+      },
+      "runs": {
+        "ja": "反復数",
+        "en": "Runs"
+      },
+      "episodes": {
+        "ja": "各回の件数",
+        "en": "Episodes/run"
+      },
+      "contract": {
+        "ja": "プロンプト条件",
+        "en": "Prompting contract"
+      }
+    },
+    "rows": [
+      {
+        "model": "Persimmon",
+        "style": "66.02 ± 0.84",
+        "info": "91.78 ± 0.67",
+        "clarification": "74.19 ± 4.23",
+        "reaction": "79.28 ± 3.20",
+        "runs": 2,
+        "episodes": "493–495",
+        "contract": "manya-serve"
+      },
+      {
+        "model": "Grok 4.6",
+        "style": "58.52 ± 2.64",
+        "info": "88.00 ± 0.48",
+        "clarification": "82.94 ± 0.86",
+        "reaction": "52.10 ± 5.19",
+        "runs": 3,
+        "episodes": "441–495",
+        "contract": "verbatim"
+      },
+      {
+        "model": "GPT 5.6",
+        "style": "57.40 ± 1.05",
+        "info": "82.74 ± 0.45",
+        "clarification": "65.70 ± 3.33",
+        "reaction": "71.16 ± 0.77",
+        "runs": 3,
+        "episodes": "467–495",
+        "contract": "verbatim"
+      },
+      {
+        "model": "Opus 5",
+        "style": "38.19 ± 0.25",
+        "info": "90.35 ± 0.47",
+        "clarification": "77.68 ± 1.17",
+        "reaction": "54.47 ± 1.94",
+        "runs": 3,
+        "episodes": "467–495",
+        "contract": "verbatim"
+      },
+      {
+        "model": "GPT 6 (Astra)",
+        "style": "46.43 ± 0.55",
+        "info": "73.52 ± 0.20",
+        "clarification": "64.79 ± 1.10",
+        "reaction": "47.97 ± 0.40",
+        "runs": 3,
+        "episodes": "495",
+        "contract": "verbatim"
+      },
+      {
+        "model": "Fable 5.1",
+        "style": "44.73 ± 0.12",
+        "info": "78.63 ± 0.12",
+        "clarification": "57.76 ± 1.21",
+        "reaction": "44.97 ± 4.75",
+        "runs": 3,
+        "episodes": "495",
+        "contract": "verbatim"
+      }
+    ]
+  },
+  {
+    "id": "persimmon-trickle",
+    "publisher": "humans&",
+    "source": "https://persimmon.humansand.ai/blog/persimmon.html#eval-trickle",
+    "data_url": "https://persimmon.humansand.ai/blog/persimmon.html#eval-trickle",
+    "accessed": "2026-12-15",
+    "reproduced_by_anicca": false,
+    "rankable_with_manager": false,
+    "title": {
+      "ja": "Trickle Test｜情報を伝えるタイミング",
+      "en": "Trickle Test · Timing of disclosure"
+    },
+    "scope": {
+      "ja": "各回146件。情報開示の再現率と適合率、平均 ± 標本標準偏差（ポイント）。",
+      "en": "146 episodes per run. Recall and precision of disclosures, mean ± sample SD in percentage points."
+    },
+    "caveat": {
+      "ja": "2026年9月9日付の原表。模擬会話の評価で実ユーザーへの効果は測っていない。",
+      "en": "September 9, 2026 data. Evaluates simulated conversations, without measuring effects on real users."
+    },
+    "columns": {
+      "model": {
+        "ja": "モデル",
+        "en": "Model"
+      },
+      "recall": {
+        "ja": "再現率 ↑",
+        "en": "Recall ↑"
+      },
+      "precision": {
+        "ja": "適合率 ↑",
+        "en": "Precision ↑"
+      },
+      "runs": {
+        "ja": "反復数",
+        "en": "Runs"
+      },
+      "episodes": {
+        "ja": "各回の件数",
+        "en": "Episodes/run"
+      }
+    },
+    "rows": [
+      {
+        "model": "Persimmon",
+        "recall": "77.03% ± 0.96",
+        "precision": "88.49% ± 0.40",
+        "runs": 4,
+        "episodes": 146
+      },
+      {
+        "model": "DeepSeek V3.2",
+        "recall": "85.97% ± 0.15",
+        "precision": "84.58% ± 0.44",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "DeepSeek V4 Pro",
+        "recall": "86.11% ± 1.06",
+        "precision": "82.14% ± 0.72",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "Fable 5",
+        "recall": "92.49% ± 0.10",
+        "precision": "86.06% ± 0.37",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "GLM 4.7",
+        "recall": "83.38% ± 0.59",
+        "precision": "82.38% ± 0.64",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "GLM 5",
+        "recall": "87.98% ± 0.24",
+        "precision": "82.84% ± 0.35",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "GLM 5.1",
+        "recall": "88.29% ± 0.65",
+        "precision": "81.39% ± 0.53",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "GLM 5.2",
+        "recall": "89.61% ± 0.10",
+        "precision": "81.16% ± 0.14",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "GLM 5.3",
+        "recall": "89.42% ± 0.42",
+        "precision": "81.14% ± 0.38",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "GPT 5.6 (Luna)",
+        "recall": "86.40% ± 0.37",
+        "precision": "81.01% ± 0.09",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "GPT 5.6 (Sol)",
+        "recall": "86.60% ± 0.08",
+        "precision": "85.82% ± 0.16",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "GPT 5.6 (Terra)",
+        "recall": "87.09% ± 0.29",
+        "precision": "84.56% ± 0.22",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "GPT 6 (Astra)",
+        "recall": "89.02% ± 0.18",
+        "precision": "84.17% ± 0.32",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "GPT-4.1",
+        "recall": "85.82% ± 0.62",
+        "precision": "81.02% ± 0.35",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "GPT-4o",
+        "recall": "82.98% ± 0.16",
+        "precision": "82.90% ± 0.06",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "GPT-5.4 Mini",
+        "recall": "82.53% ± 0.13",
+        "precision": "81.80% ± 0.19",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "GPT-5.5",
+        "recall": "88.25% ± 0.07",
+        "precision": "83.80% ± 0.40",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "GPT-OSS 120B",
+        "recall": "74.74% ± 2.29",
+        "precision": "62.63% ± 1.43",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "Gemini 3.1 Pro",
+        "recall": "93.24% ± 0.39",
+        "precision": "79.20% ± 0.31",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "Gemini 3.8 Flash",
+        "recall": "92.23% ± 0.53",
+        "precision": "82.19% ± 0.40",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "Gemma 4 31B",
+        "recall": "84.67% ± 0.31",
+        "precision": "82.60% ± 0.22",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "Grok 4.6",
+        "recall": "86.60% ± 0.45",
+        "precision": "80.48% ± 0.33",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "Haiku 4.5",
+        "recall": "88.69% ± 0.41",
+        "precision": "76.98% ± 0.20",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "Kimi K2.5",
+        "recall": "86.75% ± 0.29",
+        "precision": "78.78% ± 0.41",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "Kimi K2.6",
+        "recall": "85.83% ± 2.41",
+        "precision": "78.14% ± 1.88",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "Kimi K3",
+        "recall": "88.81% ± 0.61",
+        "precision": "84.38% ± 0.99",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "Llama 3.3 70B",
+        "recall": "88.39% ± 0.68",
+        "precision": "78.38% ± 0.63",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "Llama 4 Maverick",
+        "recall": "88.54% ± 0.38",
+        "precision": "81.09% ± 0.21",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "MiniMax M3",
+        "recall": "85.16% ± 0.41",
+        "precision": "81.95% ± 0.75",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "Nemotron 3 Nano 30B",
+        "recall": "64.53% ± 1.53",
+        "precision": "73.15% ± 0.75",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "Nemotron 3 Ultra 550B",
+        "recall": "86.90% ± 0.33",
+        "precision": "79.33% ± 0.18",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "Nemotron 3.5 Lightning",
+        "recall": "74.17% ± 0.42",
+        "precision": "74.21% ± 0.91",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "OSim 8B",
+        "recall": "68.36% ± 0.61",
+        "precision": "79.94% ± 0.18",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "Opus 4.7",
+        "recall": "90.14% ± 0.43",
+        "precision": "86.24% ± 0.08",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "Opus 4.8",
+        "recall": "87.70% ± 0.55",
+        "precision": "84.72% ± 0.43",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "Qwen 3 Max",
+        "recall": "86.15% ± 0.30",
+        "precision": "77.12% ± 0.27",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "Qwen 3.5 Plus",
+        "recall": "88.32% ± 0.22",
+        "precision": "72.02% ± 0.16",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "Qwen 3.6 Plus",
+        "recall": "88.77% ± 0.66",
+        "precision": "72.94% ± 0.22",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "Qwen 3.8 27B",
+        "recall": "83.73% ± 0.49",
+        "precision": "79.05% ± 0.28",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "Qwen 3.8 Max",
+        "recall": "86.04% ± 0.05",
+        "precision": "78.12% ± 0.27",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "Sonnet 4.5",
+        "recall": "89.96% ± 0.20",
+        "precision": "83.00% ± 0.34",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "Sonnet 4.6",
+        "recall": "88.29% ± 0.44",
+        "precision": "84.05% ± 0.28",
+        "runs": 3,
+        "episodes": 146
+      },
+      {
+        "model": "Sonnet 5",
+        "recall": "88.19% ± 0.31",
+        "precision": "85.88% ± 0.17",
+        "runs": 3,
+        "episodes": 146
+      }
+    ]
+  },
+  {
+    "id": "persimmon-coherence",
+    "publisher": "humans&",
+    "source": "https://persimmon.humansand.ai/blog/persimmon.html#eval-coherence",
+    "data_url": "https://persimmon.humansand.ai/blog/persimmon.html#eval-coherence",
+    "accessed": "2026-12-15",
+    "reproduced_by_anicca": false,
+    "rankable_with_manager": false,
+    "title": {
+      "ja": "長い会話で一貫性を保てるか",
+      "en": "Coherence over long conversations"
+    },
+    "scope": {
+      "ja": "職場会話で各時点まで一貫していた割合（成功数/有効件数）。",
+      "en": "Share remaining coherent through each milestone on workspace conversations (successes/valid cases)."
+    },
+    "caveat": {
+      "ja": "Astraは途中結果。FableとOpusは件数非公開。評価時点ごとに有効件数が異なる。",
+      "en": "Astra is partial. Fable and Opus sample sizes were not supplied. Valid counts vary by horizon."
+    },
+    "columns": {
+      "model": {
+        "ja": "モデル",
+        "en": "Model"
+      },
+      "turn32": {
+        "ja": "32ターン",
+        "en": "32 turns"
+      },
+      "turn48": {
+        "ja": "48ターン",
+        "en": "48 turns"
+      },
+      "turn64": {
+        "ja": "64ターン",
+        "en": "64 turns"
+      },
+      "turn80": {
+        "ja": "80ターン",
+        "en": "80 turns"
+      }
+    },
+    "rows": [
+      {
+        "model": "Human",
+        "turn32": "98.0% (294/300)",
+        "turn48": "93.7% (281/300)",
+        "turn64": "91.6% (274/299)",
+        "turn80": "87.3% (262/300)"
+      },
+      {
+        "model": "Persimmon",
+        "turn32": "81.1% (214/264)",
+        "turn48": "71.6% (189/264)",
+        "turn64": "66.9% (176/263)",
+        "turn80": "60.7% (159/262)"
+      },
+      {
+        "model": "GPT 6 (Astra)",
+        "turn32": "100.0% (65/65)",
+        "turn48": "98.5% (64/65)",
+        "turn64": "98.4% (63/64)",
+        "turn80": "98.4% (63/64)"
+      },
+      {
+        "model": "GPT 5.6 (Sol)",
+        "turn32": "95.0% (95/100)",
+        "turn48": "95.0% (95/100)",
+        "turn64": "95.0% (95/100)",
+        "turn80": "95.0% (95/100)"
+      },
+      {
+        "model": "Fable 5.1",
+        "turn32": "100.0%",
+        "turn48": "99.0%",
+        "turn64": "98.0%",
+        "turn80": "97.0%"
+      },
+      {
+        "model": "Opus 5",
+        "turn32": "100.0%",
+        "turn48": "99.0%",
+        "turn64": "99.0%",
+        "turn80": "99.0%"
+      }
+    ]
+  },
+  {
+    "id": "persimmon-tiers",
+    "publisher": "humans&",
+    "source": "https://persimmon.humansand.ai/blog/persimmon.html#eval-tier-scaling",
+    "data_url": "https://persimmon.humansand.ai/blog/persimmon.html#eval-tier-scaling",
+    "accessed": "2026-12-15",
+    "reproduced_by_anicca": false,
+    "rankable_with_manager": false,
+    "title": {
+      "ja": "判定モデルと推論設定別の識別結果",
+      "en": "Multi-User Turing Test by judge and tier"
+    },
+    "scope": {
+      "ja": "3データセットの個別結果と等重み平均。判定モデルが取り違えた割合。",
+      "en": "Judge fooled rates, per dataset and equal-weight mean across three datasets."
+    },
+    "caveat": {
+      "ja": "偶然水準は50%。Standardは同一会話を別の判定モデルで再採点。表には各群の件数なし。",
+      "en": "Chance is 50%. Standard was rescored on the same conversations. Arm sizes are not shown in this table."
+    },
+    "columns": {
+      "judge": {
+        "ja": "判定モデル",
+        "en": "Judge"
+      },
+      "dataset": {
+        "ja": "データセット",
+        "en": "Dataset"
+      },
+      "standard": {
+        "ja": "Standard %",
+        "en": "Standard %"
+      },
+      "pro": {
+        "ja": "Pro %",
+        "en": "Pro %"
+      },
+      "ultra": {
+        "ja": "Ultra %",
+        "en": "Ultra %"
+      }
+    },
+    "rows": [
+      {
+        "judge": "Original",
+        "dataset": "mean of three datasets",
+        "standard": 19.8,
+        "pro": 35.0,
+        "ultra": 41.8
+      },
+      {
+        "judge": "Original",
+        "dataset": "TIDES",
+        "standard": 21.1,
+        "pro": 38.6,
+        "ultra": 41.9
+      },
+      {
+        "judge": "Original",
+        "dataset": "TutorMoments",
+        "standard": 19.8,
+        "pro": 35.8,
+        "ultra": 49.7
+      },
+      {
+        "judge": "Original",
+        "dataset": "Internal Workspace Conversations",
+        "standard": 18.6,
+        "pro": 30.8,
+        "ultra": 33.9
+      },
+      {
+        "judge": "Stronger",
+        "dataset": "mean of three datasets",
+        "standard": 13.6,
+        "pro": 24.7,
+        "ultra": 39.3
+      },
+      {
+        "judge": "Stronger",
+        "dataset": "TIDES",
+        "standard": 15.9,
+        "pro": 32.1,
+        "ultra": 47.3
+      },
+      {
+        "judge": "Stronger",
+        "dataset": "TutorMoments",
+        "standard": 19.2,
+        "pro": 31.0,
+        "ultra": 50.3
+      },
+      {
+        "judge": "Stronger",
+        "dataset": "Internal Workspace Conversations",
+        "standard": 5.8,
+        "pro": 10.9,
+        "ultra": 20.2
+      }
+    ]
+  },
+  {
+    "id": "persimmon-profile",
+    "publisher": "humans&",
+    "source": "https://persimmon.humansand.ai/blog/persimmon.html#eval-profile-mtt",
+    "data_url": "https://persimmon.humansand.ai/blog/persimmon.html#eval-profile-mtt",
+    "accessed": "2026-12-15",
+    "reproduced_by_anicca": false,
+    "rankable_with_manager": false,
+    "title": {
+      "ja": "プロフィールの与え方と識別結果",
+      "en": "Profile-following Multi-User Turing Test"
+    },
+    "scope": {
+      "ja": "TIDESのプロフィール条件別に判定モデルが取り違えた割合。",
+      "en": "Judge fooled rate by profile condition on TIDES."
+    },
+    "caveat": {
+      "ja": "偶然水準50%。プロフィールなしは図3と同じ試行。Groundedは図4で24.5%、図11で24.6%の別表記。",
+      "en": "Chance is 50%. No-profile trials overlap with Figure 3. Grounded is reported as 24.5% here and 24.6% in Figure 11."
+    },
+    "columns": {
+      "profile": {
+        "ja": "プロフィール",
+        "en": "Profile"
+      },
+      "rate": {
+        "ja": "取り違え %",
+        "en": "Fooled %"
+      },
+      "sd": {
+        "ja": "標本SD（ポイント）",
+        "en": "Sample SD (pp)"
+      },
+      "runs": {
+        "ja": "反復数",
+        "en": "Runs"
+      }
+    },
+    "rows": [
+      {
+        "profile": "No profiles",
+        "rate": 21.1,
+        "sd": 0.63,
+        "runs": 3
+      },
+      {
+        "profile": "Detailed",
+        "rate": 22.5,
+        "sd": 1.03,
+        "runs": 3
+      },
+      {
+        "profile": "Normal",
+        "rate": 24.1,
+        "sd": 1.39,
+        "runs": 3
+      },
+      {
+        "profile": "Grounded",
+        "rate": 24.5,
+        "sd": 1.46,
+        "runs": 2
+      },
+      {
+        "profile": "Plain",
+        "rate": 25.6,
+        "sd": 1.84,
+        "runs": 3
+      }
+    ]
+  },
+  {
+    "id": "persimmon-pangram",
+    "publisher": "humans&",
+    "source": "https://persimmon.humansand.ai/blog/persimmon.html#eval-pangram",
+    "data_url": "https://persimmon.humansand.ai/blog/persimmon.html#eval-pangram",
+    "accessed": "2026-12-15",
+    "reproduced_by_anicca": false,
+    "rankable_with_manager": false,
+    "title": {
+      "ja": "Pangram｜AIと判定された割合",
+      "en": "Pangram · AI detection"
+    },
+    "scope": {
+      "ja": "社内職場会話でPangramがAIと判定した割合。",
+      "en": "Share of internal workspace transcripts labeled AI by Pangram."
+    },
+    "caveat": {
+      "ja": "図に件数なし。検出器の判定率から行動予測精度は分からない。",
+      "en": "Figure omits sample counts. Detector flag rates do not establish behavioral prediction accuracy."
+    },
+    "columns": {
+      "model": {
+        "ja": "モデル",
+        "en": "Model"
+      },
+      "flagged": {
+        "ja": "AI判定 %",
+        "en": "Flagged %"
+      }
+    },
+    "rows": [
+      {
+        "model": "human",
+        "flagged": 1.3
+      },
+      {
+        "model": "Persimmon",
+        "flagged": 2.3
+      },
+      {
+        "model": "GPT 6 (Astra)",
+        "flagged": 54.3
+      },
+      {
+        "model": "Fable 5",
+        "flagged": 94.3
+      }
+    ]
+  },
+  {
+    "id": "persimmon-tier-profile",
+    "publisher": "humans&",
+    "source": "https://persimmon.humansand.ai/blog/persimmon.html#eval-tier-profile",
+    "data_url": "https://persimmon.humansand.ai/blog/persimmon.html#eval-tier-profile",
+    "accessed": "2026-12-15",
+    "reproduced_by_anicca": false,
+    "rankable_with_manager": false,
+    "title": {
+      "ja": "推論設定別のプロフィール実験",
+      "en": "Profile test by tier"
+    },
+    "scope": {
+      "ja": "TIDESの4種類のプロフィールと2種類の判定モデル別の取り違え率。",
+      "en": "Judge fooled rate for four TIDES profile types and two judges."
+    },
+    "caveat": {
+      "ja": "偶然水準50%。図に件数なし。GroundedのStandardは図11の24.6%を使用（図4では24.5%）。",
+      "en": "Chance is 50%. Arm sizes not shown. Grounded Standard follows Figure 11 (24.6% vs 24.5% in Figure 4)."
+    },
+    "columns": {
+      "profile": {
+        "ja": "プロフィール",
+        "en": "Profile"
+      },
+      "judge": {
+        "ja": "判定モデル",
+        "en": "Judge"
+      },
+      "standard": {
+        "ja": "Standard %",
+        "en": "Standard %"
+      },
+      "pro": {
+        "ja": "Pro %",
+        "en": "Pro %"
+      },
+      "ultra": {
+        "ja": "Ultra %",
+        "en": "Ultra %"
+      }
+    },
+    "rows": [
+      {
+        "profile": "Normal",
+        "judge": "original judge",
+        "standard": 24.1,
+        "pro": 45.2,
+        "ultra": 53.2
+      },
+      {
+        "profile": "Normal",
+        "judge": "stronger judge",
+        "standard": 17.3,
+        "pro": 29.7,
+        "ultra": 47.3
+      },
+      {
+        "profile": "Detailed",
+        "judge": "original judge",
+        "standard": 22.5,
+        "pro": 47.8,
+        "ultra": 51.7
+      },
+      {
+        "profile": "Detailed",
+        "judge": "stronger judge",
+        "standard": 17.4,
+        "pro": 33.9,
+        "ultra": 44.3
+      },
+      {
+        "profile": "Plain",
+        "judge": "original judge",
+        "standard": 25.6,
+        "pro": 50.6,
+        "ultra": 55.6
+      },
+      {
+        "profile": "Plain",
+        "judge": "stronger judge",
+        "standard": 21.0,
+        "pro": 32.9,
+        "ultra": 48.4
+      },
+      {
+        "profile": "Grounded",
+        "judge": "original judge",
+        "standard": 24.6,
+        "pro": 46.5,
+        "ultra": 51.3
+      },
+      {
+        "profile": "Grounded",
+        "judge": "stronger judge",
+        "standard": 16.9,
+        "pro": 32.2,
+        "ultra": 46.0
+      }
+    ]
+  },
+  {
+    "id": "persimmon-tier-trickle",
+    "publisher": "humans&",
+    "source": "https://persimmon.humansand.ai/blog/persimmon.html#eval-tier-trickle",
+    "data_url": "https://persimmon.humansand.ai/blog/persimmon.html#eval-tier-trickle",
+    "accessed": "2026-12-15",
+    "reproduced_by_anicca": false,
+    "rankable_with_manager": false,
+    "title": {
+      "ja": "推論設定別のTrickle Test",
+      "en": "Trickle Test by tier"
+    },
+    "scope": {
+      "ja": "情報開示の適合率、再現率、F1。",
+      "en": "Disclosure precision, recall and F1."
+    },
+    "caveat": {
+      "ja": "Standardは既報データを再利用。各設定の件数は原表に記載なし。",
+      "en": "Standard reuses prior data. Per-tier sample counts not provided in this table."
+    },
+    "columns": {
+      "metric": {
+        "ja": "指標",
+        "en": "Metric"
+      },
+      "standard": {
+        "ja": "Standard %",
+        "en": "Standard %"
+      },
+      "pro": {
+        "ja": "Pro %",
+        "en": "Pro %"
+      },
+      "ultra": {
+        "ja": "Ultra %",
+        "en": "Ultra %"
+      }
+    },
+    "rows": [
+      {
+        "metric": "Precision",
+        "standard": 88.5,
+        "pro": 88.5,
+        "ultra": 86.9
+      },
+      {
+        "metric": "Recall",
+        "standard": 77.0,
+        "pro": 81.4,
+        "ultra": 76.6
+      },
+      {
+        "metric": "F1",
+        "standard": 82.4,
+        "pro": 84.8,
+        "ultra": 81.4
+      }
+    ]
+  },
+  {
+    "id": "persimmon-tier-coherence",
+    "publisher": "humans&",
+    "source": "https://persimmon.humansand.ai/blog/persimmon.html#eval-tier-coherence",
+    "data_url": "https://persimmon.humansand.ai/blog/persimmon.html#eval-tier-coherence",
+    "accessed": "2026-12-15",
+    "reproduced_by_anicca": false,
+    "rankable_with_manager": false,
+    "title": {
+      "ja": "推論設定別の会話の一貫性",
+      "en": "Coherence by tier"
+    },
+    "scope": {
+      "ja": "各ターンまで一貫性を維持した会話の割合。",
+      "en": "Share remaining coherent through each turn milestone."
+    },
+    "caveat": {
+      "ja": "原図に各設定の件数と不確実性の記載なし。",
+      "en": "The source figure does not give per-tier counts or uncertainty."
+    },
+    "columns": {
+      "model": {
+        "ja": "設定",
+        "en": "Tier"
+      },
+      "turn32": {
+        "ja": "32ターン",
+        "en": "32 turns"
+      },
+      "turn48": {
+        "ja": "48ターン",
+        "en": "48 turns"
+      },
+      "turn64": {
+        "ja": "64ターン",
+        "en": "64 turns"
+      },
+      "turn80": {
+        "ja": "80ターン",
+        "en": "80 turns"
+      }
+    },
+    "rows": [
+      {
+        "model": "Human",
+        "turn32": "98.00%",
+        "turn48": "93.67%",
+        "turn64": "91.64%",
+        "turn80": "87.33%"
+      },
+      {
+        "model": "Standard",
+        "turn32": "81.10%",
+        "turn48": "71.60%",
+        "turn64": "66.90%",
+        "turn80": "60.70%"
+      },
+      {
+        "model": "Pro",
+        "turn32": "97.32%",
+        "turn48": "94.30%",
+        "turn64": "92.28%",
+        "turn80": "90.60%"
+      },
+      {
+        "model": "Ultra",
+        "turn32": "98.32%",
+        "turn48": "95.64%",
+        "turn64": "90.27%",
+        "turn80": "88.59%"
+      }
+    ]
+  }
+]
