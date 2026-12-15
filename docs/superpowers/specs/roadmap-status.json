@@ -45,14 +45,14 @@
       "priority": 3,
       "title": "Deploy 20+ aniccaai.com GSC/SEO fixes with HTTP 200 live readback",
       "wave": 1,
-      "passes": false,
+      "passes": true,
       "evidence": [
-        "2026-12-13 JST: R-03 cutover landed and manual pin removed; Part A residual live readback of 258 URLs: eyebrow/brand-dot/green/unnatural-comma residuals all 0 (anicca#9884, anicca#9887, anicca-products#1091 merged)"
+        "2026-12-13 JST: R-03 cutover landed and manual pin removed; Part A residual live readback of 258 URLs: eyebrow/brand-dot/green/unnatural-comma residuals all 0 (anicca#9884, anicca#9887, anicca-products#1091 merged)",
+        "anicca-products#1118 merged 9a41d3d5. Production run 49307368601 succeeded including smoke. 2026-12-14T14:25:14Z–14:25:18Z GET on aniccaai.com confirmed 22 distinct active backlog pages at HTTP 200, 29/29 adopted fields matched (23 proposals through Dec 7, excluding the superseded /en copy and the withdrawn Ampersand proposal).",
+        "docs/superpowers/specs/evidence/2026-12-14-r03-live.json documents original wording differences. Including Dec 14 and preservation checks, 37/37 fields and 33/33 technical checks passed on 58 URLs (57 HTTP 200, 1 intentional 301 to its verified 200 canonical). This verifies deployment only. No search lift inferred."
       ],
-      "gap": "Cutover landed, manual pin removed, and Part A residual is 0 across 258 live URLs (anicca#9884/#9887, anicca-products#1091). Still no receipt in this file that all 20+ GSC/SEO fixes are live with HTTP 200 readback, so R-03 stays passes=false.",
-      "needs": [
-        "site-deploy"
-      ]
+      "gap": "",
+      "needs": []
     },
     {
       "id": "R-04",
