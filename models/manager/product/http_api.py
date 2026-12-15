@@ -5,6 +5,7 @@ account subject. No trusting a request-body person ID, no embedded app secret.
 """
 import asyncio
 from .duet import prepare, delivery
+from . import legacy_forecast
 import hashlib
 import json
 import logging
@@ -178,6 +179,8 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
                 if not message.strip():
                     raise ValueError('empty message')
             comedy = comedy_context(context)
+            legacy_style = (legacy_forecast.style_for(context, comedy)
+                            if duet is None and isinstance(companion, ChatCompanion) else None)
             if duet is not None:
                 context = duet
             elif comedy is not None:
@@ -202,6 +205,8 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
             try:
                 if reply_fn is not None:
                     kwargs = {'budget': budget} if budget is not None else {}
+                    if legacy_style is not None:
+                        kwargs['legacy_style'] = legacy_style
                     result = await _chat_call(deadline, reply_fn, message, context, **kwargs)
                     reply = result.get('reply')
                     attempts = result.get('attempts', 0)
@@ -218,6 +223,11 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
                     _log_chat(200, started, model, attempts, 'ok')
                     return decision
                 reply = None
+            if legacy_style is not None:
+                reply, receipt = legacy_forecast.resolve(reply, legacy_style, context['lang'])
+                if receipt:
+                    _log_chat(200, started, model, attempts, 'legacy_pass_receipt')
+                    return {'reply': reply, 'backend': model}
             if reply is not None:
                 # A comedy request is neither a delivery reaction nor a learning sample.
                 reply_to = body.get('reply_to_delivery_id') if comedy is None else None
