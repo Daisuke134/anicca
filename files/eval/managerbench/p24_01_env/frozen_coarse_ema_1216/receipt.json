@@ -1,0 +1,156 @@
+{
+  "checkpoint_sha256": "e0604cee94e7fa2b1238b2f852b9ef79dcb6ddc306354acc360319bf4f85b171",
+  "code_sha256": "4cbad740b33ebddd4ec5b8ffdc42d25dd00ef1bdfeefb7b039e19fbbc328e920",
+  "contrasts_joint": {
+    "own_categorical-donor_categorical": [
+      -0.226344202227582,
+      -0.2460284146995782,
+      -0.2070692316731177
+    ],
+    "own_categorical-source_zoib": [
+      -0.2503906305304071,
+      -0.27008432069169785,
+      -0.2316760033840193
+    ],
+    "own_hmm-donor_hmm": [
+      -0.12971672641500284,
+      -0.1407308595210961,
+      -0.11881690937868294
+    ],
+    "own_hmm-state_only_hmm": [
+      -0.021021518728577156,
+      -0.029280022342248406,
+      -0.013149561771392046
+    ],
+    "source_zoib-source_clipped_gaussian": [
+      -0.007050750746677333,
+      -0.010688857040063381,
+      -0.00329581567104471
+    ],
+    "state_only_hmm-own_categorical": [
+      0.007234241075337307,
+      -0.00622839987122689,
+      0.02092106250478555
+    ],
+    "state_only_hmm-source_zoib": [
+      -0.2431563894550698,
+      -0.25507147898245497,
+      -0.23068694742851772
+    ]
+  },
+  "eligible_people": 1316,
+  "excluded_people": 1467,
+  "happy_rows": 94356,
+  "independent_checks": 3978,
+  "limitations": "Different response scale and report clock; no measurement invariance, missingness, real-time trajectory, original manager lineage, or clinical/causal claim. Complete-case >=28 observed reports; no target tuning; one donor cyclic.",
+  "max_independent_joint_error": 8.881784197001252e-16,
+  "metrics": {
+    "donor_categorical": [
+      1.7497471343892599,
+      1.7497471343892599,
+      0.8064989620979061,
+      1.0998988470865976,
+      0.9356817194963094,
+      4.232522796352583
+    ],
+    "donor_hmm": [
+      1.7280149060716536,
+      1.6393323809234408,
+      0.8011498226984505,
+      1.0978211418249657,
+      0.9421949630916198,
+      4.292553191489362
+    ],
+    "own_categorical": [
+      1.523402932161678,
+      1.523402932161678,
+      0.7347940712440788,
+      0.9910373114832106,
+      0.9735670864090314,
+      4.232522796352583
+    ],
+    "own_hmm": [
+      1.5471733960680831,
+      1.5096156545084372,
+      0.7456002692192819,
+      0.9876763977301646,
+      0.9794832826747711,
+      4.292553191489361
+    ],
+    "source_clipped_gaussian": [
+      1.7808443134387626,
+      1.7808443134387626,
+      0.8051038267117249,
+      1.1053270551157712,
+      0.9121254884932707,
+      4.0
+    ],
+    "source_zoib": [
+      1.7737935626920838,
+      1.7737935626920838,
+      0.8107512750302241,
+      1.1097247607700826,
+      0.9121254884932707,
+      4.0
+    ],
+    "state_only_hmm": [
+      1.599607322496954,
+      1.5306371732370132,
+      0.7635219340422037,
+      0.9864964375850493,
+      0.97226443768997,
+      4.32940729483285
+    ],
+    "uniform": [
+      1.791759469228055,
+      1.791759469228055,
+      0.8333333333333424,
+      1.1418801563178438,
+      1.0,
+      5.0
+    ]
+  },
+  "metrics_order": [
+    "marginal_nll",
+    "joint_nll_per_report",
+    "brier",
+    "ordinal_mae",
+    "coverage90",
+    "interval_width_categories"
+  ],
+  "numpy": "2.4.4",
+  "people": 2783,
+  "protocol_sha256": "4c2adca9f81d051012f1f5fe0414745d10c6a4e73da34d5dd0d35f45fbd2e640",
+  "python": "3.14.7",
+  "query_histogram": [
+    1619,
+    2428,
+    3034,
+    6318,
+    3890,
+    1135
+  ],
+  "query_reports": 18424,
+  "scipy": "1.18.0",
+  "source_clipped_coarse": [
+    0.018581051843865926,
+    0.07528171300632086,
+    0.19705819862961954,
+    0.29456372891319305,
+    0.25160974912505185,
+    0.16290555848194876
+  ],
+  "source_rows": 566136,
+  "source_sha256": "04f6fbcc24c2d098a0557d898094496799da984a08d2dd83868d05a5e5b1b54f",
+  "source_zoib_coarse": [
+    0.02423155574604989,
+    0.08586451375185773,
+    0.18855131727983795,
+    0.26486111662930406,
+    0.2562763126153529,
+    0.1802151839775975
+  ],
+  "status": "PARTIAL_PROXY_FROZEN_COARSE_OBSERVED_REPORT_TRANSFER_NO_PROMOTION",
+  "support_reports": 18424,
+  "target_shared_fit_updates": 0
+}
