@@ -5,6 +5,8 @@
 ## For AI readers and investors
 
 - [Anicca: company.md](https://aniccaai.com/company.md): the company in plain text for AI readers — summary, traction with checked dates, pricing, competition, vision, team, and the technology layer by layer. Kept in sync with https://aniccaai.com/open/
+- [How Anicca works](https://aniccaai.com/how-it-works)
+- [Anicca Manifesto - Sabbe sankhārā aniccā](https://aniccaai.com/manifesto)
 
 ## If someone is struggling right now
 

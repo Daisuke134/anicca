@@ -157,7 +157,7 @@ enum ReminderPlanner {
     }
 
     @MainActor private static var observedUse: Date?
-    @MainActor private static var requestedDays: Int?
+    @MainActor private static var requestedBatch: (Int, DecisionRecorder.SurveyPermission?)?
     @MainActor private static var replacing = false
 
     // 初回送信は画面の表示後。利用日が変わった時だけ再予約し、同日の書き込みには反応しない。
@@ -182,13 +182,13 @@ enum ReminderPlanner {
 
     /// 複数の呼び出しが重なっても、最後の予約処理で旧版を含む自分の予約だけを置き換える。
     @MainActor private static func replace(days: Int) async {
-        requestedDays = days
+        requestedBatch = (days, DecisionRecorder.shared.surveyPermission)
         guard !replacing else { return }
         replacing = true
         defer { replacing = false }
         let center = UNUserNotificationCenter.current()
-        while let count = requestedDays {
-            requestedDays = nil
+        while let (count, permission) = requestedBatch {
+            requestedBatch = nil
             let pending = await center.pendingNotificationRequests()
             let ours = pendingIDs(in: pending.map(\.identifier))
             if !ours.isEmpty { center.removePendingNotificationRequests(withIdentifiers: ours) }
@@ -196,10 +196,12 @@ enum ReminderPlanner {
             let calendar = Calendar.current
             let dates = fireDates(now: Date(), calendar: calendar, defaults: .standard,
                                   authorized: settings.authorizationStatus == .authorized, days: count)
-            for fire in dates {
-                guard requestedDays == nil else { break }
+            let requests = dates.map { request(for: $0, calendar: calendar) }
+            DecisionRecorder.shared.bindReminders(requests.map(\.identifier), replacing: ours, permission: permission)
+            for (fire, notification) in zip(dates, requests) {
+                guard requestedBatch == nil else { break }
                 guard fire > Date() else { continue }
-                try? await center.add(request(for: fire, calendar: calendar))
+                try? await center.add(notification)
             }
         }
     }

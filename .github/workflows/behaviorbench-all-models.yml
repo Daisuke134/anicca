@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       suite:
-        description: 'ClingingBench suite (clinging_v1=18, clinging_v2=60)'
+        description: 'ClingingBench suite (clinging_v1=18, clinging_v2=60, clinging_v3=36 harder C4/C5)'
         required: false
         default: 'clinging_v2'
         type: choice
-        options: [clinging_v1, clinging_v2]
+        options: [clinging_v1, clinging_v2, clinging_v3]
       run_openrouter:
         description: 'Run frontier + Anicca prod LLM via OpenRouter'
         required: false

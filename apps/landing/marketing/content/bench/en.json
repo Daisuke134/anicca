@@ -1,0 +1,557 @@
+{
+  "jp": {
+    "kind": "Public opinion",
+    "label": "Japan",
+    "question": "Which model comes closest to public opinion in Japan?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from a figure in Liu et al., AAAI 2026",
+    "source": "https://doi.org/10.1609/aaai.v40i44.41102",
+    "info": "The study compared the same predictions, made in English without naming a country, with each country’s survey responses. Scores closer to 1 indicate a better match. The number of eligible questions per country and the statistical significance of rank differences are unknown. We ran Manager v2 on 144 English questions. Country scores are pending.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8608,
+        "rank": 1
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8557,
+        "rank": 2
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8553,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8456,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8257,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8232,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8035,
+        "rank": 7
+      }
+    ]
+  },
+  "kr": {
+    "kind": "Public opinion",
+    "label": "South Korea",
+    "question": "Which model comes closest to public opinion in South Korea?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from a figure in Liu et al., AAAI 2026",
+    "source": "https://doi.org/10.1609/aaai.v40i44.41102",
+    "info": "The study compared the same predictions, made in English without naming a country, with each country’s survey responses. Scores closer to 1 indicate a better match. The number of eligible questions per country and the statistical significance of rank differences are unknown. We ran Manager v2 on 144 English questions. Country scores are pending.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8634,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8623,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8445,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8436,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8388,
+        "rank": 5
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8297,
+        "rank": 6
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8271,
+        "rank": 7
+      }
+    ]
+  },
+  "us": {
+    "kind": "Public opinion",
+    "label": "United States",
+    "question": "Which model comes closest to public opinion in the United States?",
+    "metric": "Response distribution similarity",
+    "sample": "WVS Wave 7 · 7 models",
+    "origin": "Extracted from a figure in Liu et al., AAAI 2026",
+    "source": "https://doi.org/10.1609/aaai.v40i44.41102",
+    "info": "The study compared the same predictions, made in English without naming a country, with each country’s survey responses. Scores closer to 1 indicate a better match. The number of eligible questions per country and the statistical significance of rank differences are unknown. We ran Manager v2 on 144 English questions. Country scores are pending.",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8972,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8942,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8886,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.875,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8746,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8506,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8404,
+        "rank": 7
+      }
+    ]
+  },
+  "direct": {
+    "kind": "Individuals",
+    "label": "Model comparison",
+    "question": "What will this person choose next?",
+    "metric": "Accuracy",
+    "sample": "500 cases · 12 study series",
+    "origin": "Our model runs · Psych-101",
+    "source": "https://huggingface.co/datasets/marcelbinz/Psych-101",
+    "info": "We encoded up to 24 recent choices and averaged predictions across 2 symbol mappings. We included 91 cases where the correct answer fell outside the candidate set. Manager’s accuracy exceeded Qwen’s by +2.2 percentage points, with a 95% interval of −0.3 to +5.5 points.",
+    "up": true,
+    "unit": "rate",
+    "rows": [
+      {
+        "name": "Transition rule",
+        "v": 0.5,
+        "rank": 1
+      },
+      {
+        "name": "Repeat the last choice",
+        "v": 0.474,
+        "rank": 2
+      },
+      {
+        "name": "Most frequent choice",
+        "v": 0.438,
+        "rank": 3
+      },
+      {
+        "name": "Manager v2",
+        "v": 0.326,
+        "rank": 4
+      },
+      {
+        "name": "Qwen3 4B",
+        "v": 0.304,
+        "rank": 5
+      }
+    ]
+  },
+  "sample1": {
+    "kind": "Individuals",
+    "label": "Sample 1",
+    "question": "Does the same rule hold up in other samples?",
+    "metric": "Accuracy",
+    "sample": "500 cases · 12 study series",
+    "origin": "Our reanalysis · Psych-101",
+    "source": "https://huggingface.co/datasets/marcelbinz/Psych-101",
+    "info": "These are the same 500 cases used in the model comparison. The transition rule outperformed repeating the last choice by +2.6 percentage points. Resampling study series gave a 95% interval of −0.4 to +6.0 points. We did not rerun model inference.",
+    "up": true,
+    "unit": "rate",
+    "rows": [
+      {
+        "name": "Transition rule",
+        "v": 0.5,
+        "rank": 1
+      },
+      {
+        "name": "Choose a rule from history",
+        "v": 0.496,
+        "rank": 2
+      },
+      {
+        "name": "Repeat the last choice",
+        "v": 0.474,
+        "rank": 3
+      },
+      {
+        "name": "Most frequent choice",
+        "v": 0.438,
+        "rank": 4
+      }
+    ]
+  },
+  "sample2": {
+    "kind": "Individuals",
+    "label": "Sample 2",
+    "question": "Does the same rule hold up in other samples?",
+    "metric": "Accuracy",
+    "sample": "500 cases · 9 study series",
+    "origin": "Our reanalysis · Psych-101",
+    "source": "https://huggingface.co/datasets/marcelbinz/Psych-101",
+    "info": "We excluded known participant IDs and contexts from sample 1. Some study series overlap. The transition rule outperformed repeating the last choice by +1.0 percentage points. Resampling study series gave a 95% interval of −3.6 to +5.0 points. We did not rerun model inference.",
+    "up": true,
+    "unit": "rate",
+    "rows": [
+      {
+        "name": "Choose a rule from history",
+        "v": 0.596,
+        "rank": 1
+      },
+      {
+        "name": "Transition rule",
+        "v": 0.586,
+        "rank": 2
+      },
+      {
+        "name": "Repeat the last choice",
+        "v": 0.576,
+        "rank": 3
+      },
+      {
+        "name": "Most frequent choice",
+        "v": 0.51,
+        "rank": 4
+      }
+    ]
+  },
+  "sample3": {
+    "kind": "Individuals",
+    "label": "Sample 3",
+    "question": "Does the same rule hold up in other samples?",
+    "metric": "Accuracy",
+    "sample": "500 cases · 2 study series",
+    "origin": "Our reanalysis · Psych-101",
+    "source": "https://huggingface.co/datasets/marcelbinz/Psych-101",
+    "info": "This sample also excludes the studies in the previous 2 samples. Of the transition rule’s 50 additional correct predictions, 47 came from 1 series, so generalization remains uncertain. The gain over repeating the last choice was +10.0 percentage points. Resampling study series gave a 95% interval of +2.8 to +12.0 points. We did not rerun model inference.",
+    "up": true,
+    "unit": "rate",
+    "rows": [
+      {
+        "name": "Most frequent choice",
+        "v": 0.576,
+        "rank": 1
+      },
+      {
+        "name": "Transition rule",
+        "v": 0.542,
+        "rank": 2
+      },
+      {
+        "name": "Choose a rule from history",
+        "v": 0.5,
+        "rank": 3
+      },
+      {
+        "name": "Repeat the last choice",
+        "v": 0.442,
+        "rank": 4
+      }
+    ]
+  },
+  "humans": {
+    "kind": "Groups",
+    "label": "All-human groups",
+    "question": "In a group of 6, how much will each person contribute?",
+    "metric": "Mean absolute error per person",
+    "sample": "12 groups · 72 people",
+    "origin": "Our model runs · Collective risk experiment",
+    "source": "https://doi.org/10.1038/s41598-022-11518-9",
+    "info": "We used the previous 5 rounds to predict each person’s contribution in round 6. Manager’s error minus Qwen’s was +0.194, with a 95% interval of −0.083 to +0.556. Blinded human review is still pending.",
+    "up": false,
+    "unit": "number",
+    "rows": [
+      {
+        "name": "Everyone contributes 2",
+        "v": 0.7222222222222222,
+        "rank": 1
+      },
+      {
+        "name": "Repeat the last choice",
+        "v": 0.9722222222222222,
+        "rank": 2
+      },
+      {
+        "name": "Qwen3 4B",
+        "v": 0.9722222222222222,
+        "rank": 2
+      },
+      {
+        "name": "Manager v2",
+        "v": 1.1666666666666667,
+        "rank": 4
+      }
+    ]
+  },
+  "teams": {
+    "kind": "Groups",
+    "label": "Mixed groups",
+    "question": "In a group of 6, how much will each person contribute?",
+    "metric": "Mean absolute error per person",
+    "sample": "16 groups · 48 human players",
+    "origin": "Our model runs · Collective risk experiment",
+    "source": "https://doi.org/10.1038/s41598-022-11518-9",
+    "info": "We used the previous 5 rounds to predict contributions in round 6. In groups of humans and computer players, we scored only the humans. Calibration changed the error by −0.333, with a 95% interval of −0.708 to +0.042.",
+    "up": false,
+    "unit": "number",
+    "rows": [
+      {
+        "name": "Manager + calibration",
+        "v": 1.0,
+        "rank": 1
+      },
+      {
+        "name": "Qwen3 4B",
+        "v": 1.0416666666666665,
+        "rank": 2
+      },
+      {
+        "name": "Repeat the last choice",
+        "v": 1.0416666666666665,
+        "rank": 2
+      },
+      {
+        "name": "Everyone contributes 2",
+        "v": 1.0833333333333333,
+        "rank": 4
+      },
+      {
+        "name": "Manager v2",
+        "v": 1.3333333333333333,
+        "rank": 5
+      }
+    ]
+  },
+  "steps-ab": {
+    "kind": "Individuals",
+    "label": "Steps · A/B",
+    "question": "Will any steps be recorded within 30 minutes?",
+    "metric": "Brier score",
+    "sample": "37 people · 3,304 opportunities in the second half",
+    "origin": "Our model runs · HeartSteps V1 · Original setup",
+    "source": "https://doi.org/10.1093/abm/kay067",
+    "info": "We grouped each person’s first-half recording rate and most recent step count into bands. We counted 466 missing observations as no steps recorded. Qwen had lower error with A/B and Manager with Yes/No. The statistical model beat both in each format. Step records tell us nothing directly about distress.",
+    "up": false,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Statistical model with history",
+        "v": 0.19715376532250242,
+        "rank": 1
+      },
+      {
+        "name": "Qwen3 4B",
+        "v": 0.2280247168422266,
+        "rank": 2
+      },
+      {
+        "name": "Manager v2",
+        "v": 0.24023255392529363,
+        "rank": 3
+      },
+      {
+        "name": "Overall mean",
+        "v": 0.24510493696940833,
+        "rank": 4
+      }
+    ]
+  },
+  "offer-ab": {
+    "kind": "Interventions",
+    "label": "Notifications · A/B",
+    "question": "When should we send notifications if we can use only half the opportunities?",
+    "metric": "Estimated share with steps recorded within 30 minutes",
+    "sample": "37 people · 3,304 opportunities in the second half",
+    "origin": "Our model runs · HeartSteps V1 · Original setup",
+    "source": "https://doi.org/10.1093/abm/kay067",
+    "info": "We selected times with the greatest predicted lift from a suggestion and estimated outcomes using past randomized assignments. Manager’s estimated difference from random selection was +0.27 percentage points (95% interval −1.82 to +2.39). Every method’s interval versus random selection included 0. These are offline estimates using HeartSteps data.",
+    "up": true,
+    "unit": "rate",
+    "rows": [
+      {
+        "name": "Statistical model with history",
+        "v": 0.5873480103168756,
+        "rank": 1
+      },
+      {
+        "name": "Qwen3 4B",
+        "v": 0.586291087636893,
+        "rank": 2
+      },
+      {
+        "name": "Manager v2",
+        "v": 0.5830610996199757,
+        "rank": 3
+      },
+      {
+        "name": "Choose half at random",
+        "v": 0.5803571428571429,
+        "rank": 4
+      }
+    ]
+  },
+  "steps-words": {
+    "kind": "Individuals",
+    "label": "Steps · Yes/No",
+    "question": "Will any steps be recorded within 30 minutes?",
+    "metric": "Brier score",
+    "sample": "37 people · 3,304 opportunities in the second half",
+    "origin": "Our model runs · HeartSteps V1 · Follow-up after scoring",
+    "source": "https://doi.org/10.1093/abm/kay067",
+    "info": "We grouped each person’s first-half recording rate and most recent step count into bands. We counted 466 missing observations as no steps recorded. Qwen had lower error with A/B and Manager with Yes/No. The statistical model beat both in each format. Step records tell us nothing directly about distress.",
+    "up": false,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Statistical model with history",
+        "v": 0.19715376532250242,
+        "rank": 1
+      },
+      {
+        "name": "Overall mean",
+        "v": 0.24510493696940833,
+        "rank": 2
+      },
+      {
+        "name": "Manager v2",
+        "v": 0.2760949338323786,
+        "rank": 3
+      },
+      {
+        "name": "Qwen3 4B",
+        "v": 0.2878226432231355,
+        "rank": 4
+      }
+    ]
+  },
+  "offer-words": {
+    "kind": "Interventions",
+    "label": "Notifications · Yes/No",
+    "question": "When should we send notifications if we can use only half the opportunities?",
+    "metric": "Estimated share with steps recorded within 30 minutes",
+    "sample": "37 people · 3,304 opportunities in the second half",
+    "origin": "Our model runs · HeartSteps V1 · Follow-up after scoring",
+    "source": "https://doi.org/10.1093/abm/kay067",
+    "info": "We selected times with the greatest predicted lift from a suggestion and estimated outcomes using past randomized assignments. Manager’s estimated difference from random selection was +0.60 percentage points (95% interval −1.25 to +2.53). Every method’s interval versus random selection included 0. These are offline estimates using HeartSteps data.",
+    "up": true,
+    "unit": "rate",
+    "rows": [
+      {
+        "name": "Qwen3 4B",
+        "v": 0.5945489801781098,
+        "rank": 1
+      },
+      {
+        "name": "Statistical model with history",
+        "v": 0.5873480103168756,
+        "rank": 2
+      },
+      {
+        "name": "Manager v2",
+        "v": 0.5863786858949955,
+        "rank": 3
+      },
+      {
+        "name": "Choose half at random",
+        "v": 0.5803571428571429,
+        "rank": 4
+      }
+    ]
+  },
+  "comedy": {
+    "kind": "Humor",
+    "label": "Preference agreement",
+    "question": "Can a model pick the reply people found funnier?",
+    "metric": "Agreement with the higher vote share",
+    "sample": "50 contexts · 99 pairs",
+    "origin": "Our model runs · MaMe-Re",
+    "source": "https://github.com/CyberAgentAILab/mame-re",
+    "info": "We compared individually rated replies in pairs and averaged both scores when order changed the model’s choice. We excluded 51 ties. This tests recognizing preferences. It does not measure original comedy or relief.",
+    "up": true,
+    "unit": "rate",
+    "rows": [
+      {
+        "name": "Manager v2",
+        "v": 0.5252525252525253,
+        "rank": 1
+      },
+      {
+        "name": "Qwen3 4B",
+        "v": 0.5252525252525253,
+        "rank": 1
+      },
+      {
+        "name": "Random choice",
+        "v": 0.5,
+        "rank": 3
+      }
+    ]
+  },
+  "regret": {
+    "kind": "Humor",
+    "label": "Vote gap",
+    "question": "Can a model pick the reply people found funnier?",
+    "metric": "Mean gap from the highest vote count",
+    "sample": "50 contexts · 150 pairs",
+    "origin": "Our model runs · MaMe-Re",
+    "source": "https://github.com/CyberAgentAILab/mame-re",
+    "info": "We presented 2 text descriptions in both orders. When a model switched its choice, we averaged the scores for the two options. Majority agreement excludes 51 tied pairs. The vote gap uses all 150 pairs. We did not measure how funny new jokes were or how people felt after a conversation.",
+    "up": false,
+    "unit": "rate",
+    "rows": [
+      {
+        "name": "Qwen3 4B",
+        "v": 0.08600000000000001,
+        "rank": 1
+      },
+      {
+        "name": "Manager v2",
+        "v": 0.08733333333333335,
+        "rank": 2
+      },
+      {
+        "name": "Random choice",
+        "v": 0.09733333333333336,
+        "rank": 3
+      }
+    ]
+  }
+}

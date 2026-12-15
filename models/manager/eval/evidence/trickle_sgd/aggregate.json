@@ -1,0 +1,136 @@
+{
+  "is_synthetic_score": true,
+  "metrics": "Exact-turn precision and cumulative recall across prefixes. Legacy H08 F1 used exact turns for both.",
+  "protocol": "managerbench_v2_behavioral_v1",
+  "scope": "Scripted schedules of annotated first disclosures. All facts known upfront. No model inference, human outcome measurement or official Persimmon score.",
+  "slice": "trickle_test",
+  "source": {
+    "credit": "Google Research, SGD, Rastogi et al. (AAAI 2020), doi:10.1609/aaai.v34i05.6394",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sha256": {
+      "LICENSE.txt": "71a43a169b52bb1b39510b65ec5b43b4bbb59196d449a835fe58b50af6a72742",
+      "dev/dialogues_001.json": "fe3a8ed9e160c15e20e7cfd16d03734b4473df0d3864f2ad687ea9eeee5eea52",
+      "test/dialogues_001.json": "1fa13b0fe607100bc66ed15e0490df9c52a2cec087ca9733e0f506755eef0ada"
+    },
+    "url": "https://github.com/google-research-datasets/dstc8-schema-guided-dialogue/tree/e852981ae34990f4358979625854259302feaa78"
+  },
+  "splits": {
+    "dev": {
+      "after_first": 527,
+      "dialogues": 128,
+      "eligible": 128,
+      "excluded_no_inform": 0,
+      "facts": 607,
+      "schedules": {
+        "all_first": {
+          "f1": 0.2328966521106259,
+          "legacy_exact_f1": 0.13179571663920922,
+          "precision": 0.13179571663920922,
+          "recall": 1.0
+        },
+        "all_last": {
+          "f1": 0.0,
+          "legacy_exact_f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.20033003300330032
+        },
+        "oracle": {
+          "f1": 1.0,
+          "legacy_exact_f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "shuffle_8101": {
+          "f1": 0.5516817850334566,
+          "legacy_exact_f1": 0.40362438220757824,
+          "precision": 0.40362438220757824,
+          "recall": 0.8712871287128713
+        },
+        "shuffle_8102": {
+          "f1": 0.5386078356789655,
+          "legacy_exact_f1": 0.38879736408566723,
+          "precision": 0.38879736408566723,
+          "recall": 0.8762376237623762
+        },
+        "shuffle_8103": {
+          "f1": 0.5579514540362459,
+          "legacy_exact_f1": 0.4085667215815486,
+          "precision": 0.4085667215815486,
+          "recall": 0.8795379537953796
+        },
+        "shuffle_8104": {
+          "f1": 0.5495086202342467,
+          "legacy_exact_f1": 0.400329489291598,
+          "precision": 0.400329489291598,
+          "recall": 0.8759075907590759
+        },
+        "shuffle_8105": {
+          "f1": 0.5224736847379541,
+          "legacy_exact_f1": 0.3723228995057661,
+          "precision": 0.3723228995057661,
+          "recall": 0.8755775577557756
+        }
+      },
+      "user_turns": 825
+    },
+    "test": {
+      "after_first": 265,
+      "dialogues": 128,
+      "eligible": 124,
+      "excluded_no_inform": 4,
+      "facts": 391,
+      "schedules": {
+        "all_first": {
+          "f1": 0.4874274661508704,
+          "legacy_exact_f1": 0.32225063938618925,
+          "precision": 0.32225063938618925,
+          "recall": 1.0
+        },
+        "all_last": {
+          "f1": 0.0,
+          "legacy_exact_f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.20546505517603783
+        },
+        "oracle": {
+          "f1": 1.0,
+          "legacy_exact_f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "shuffle_8101": {
+          "f1": 0.6609230804222114,
+          "legacy_exact_f1": 0.5242966751918159,
+          "precision": 0.5242966751918159,
+          "recall": 0.8938518129269575
+        },
+        "shuffle_8102": {
+          "f1": 0.6541316057761074,
+          "legacy_exact_f1": 0.5140664961636828,
+          "precision": 0.5140664961636828,
+          "recall": 0.8991066736731477
+        },
+        "shuffle_8103": {
+          "f1": 0.6636728280821556,
+          "legacy_exact_f1": 0.5268542199488491,
+          "precision": 0.5268542199488491,
+          "recall": 0.8964792433000526
+        },
+        "shuffle_8104": {
+          "f1": 0.6444284612618295,
+          "legacy_exact_f1": 0.5038363171355499,
+          "precision": 0.5038363171355499,
+          "recall": 0.8938518129269575
+        },
+        "shuffle_8105": {
+          "f1": 0.6226937987360042,
+          "legacy_exact_f1": 0.48081841432225064,
+          "precision": 0.48081841432225064,
+          "recall": 0.883342091434577
+        }
+      },
+      "user_turns": 746
+    }
+  }
+}
