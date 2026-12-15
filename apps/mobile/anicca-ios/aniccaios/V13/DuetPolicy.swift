@@ -45,11 +45,48 @@ struct DuetPolicy: Sendable {
     private(set) var live = LivePhase.off
     private var exchanges: [String] = []
 
+    /// Only a complete microphone turn is a command. Quotes and negations
+    /// inside a longer line are conversation, including during a skit.
+    static func endsLiveCall(_ transcript: String) -> Bool {
+        let words = transcript.folding(options: [.widthInsensitive], locale: nil)
+            .lowercased()
+            .trimmingCharacters(in: .punctuationCharacters.union(.whitespacesAndNewlines))
+            .split(whereSeparator: { $0.isWhitespace })
+            .joined(separator: " ")
+        switch words {
+        case "end the call", "end call", "hang up", "stop live conversation",
+             "terminar la llamada", "terminar conversación", "cuelga",
+             "raccroche", "terminer la conversation", "terminer l’appel", "terminer l'appel",
+             "anruf beenden", "gespräch beenden", "auflegen",
+             "encerrar a chamada", "encerrar conversa", "desligar a chamada":
+            return true
+        default:
+            switch words.replacingOccurrences(of: " ", with: "")
+                .replacingOccurrences(of: "、", with: "")
+                .replacingOccurrences(of: ",", with: "") {
+            case "通話終了", "通話を終了", "通話を終了して", "通話を終えて", "会話を終えて",
+                 "会話を終了して", "電話を切って", "ライブ会話を止めて":
+                return true
+            default:
+                return false
+            }
+        }
+    }
+
     mutating func startLive(consent: Bool, quotaReached: Bool) -> Bool {
         guard consent, !quotaReached, live == .off, !pending else { return false }
         cancel()
         live = .listening
         return true
+    }
+
+    /// Playback failed while the caller was still present. Keep only the
+    /// received line for local replay, never the live conversation history.
+    mutating func keepReplyForReplay() {
+        guard live == .speaking, case .line = reply else { return }
+        let received = reply
+        cancel()
+        reply = received
     }
 
     mutating func playbackEnded() {

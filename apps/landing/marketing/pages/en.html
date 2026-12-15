@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Anicca | Let go of clinging</title><meta name="description" content="Still replaying something you said yesterday? Anicca helps you step back and choose what to do next with daily check-ins and chat.">
+<title>Anicca | Let go of obsessions.</title><meta name="description" content="Still replaying something you said yesterday? Anicca helps you step back and choose what to do next with daily check-ins and chat.">
 <meta name="robots" content="index,follow"><link rel="canonical" href="https://aniccaai.com/en">
 <link rel="alternate" hreflang="en" href="https://aniccaai.com/en"><link rel="alternate" hreflang="ja" href="https://aniccaai.com/ja">
-<meta property="og:title" content="Anicca | Let go of clinging"><meta property="og:description" content="Still replaying something you said yesterday? Anicca helps you step back and choose what to do next with daily check-ins and chat."><meta property="og:image" content="https://aniccaai.com/home/real-welcome-en.webp">
+<meta property="og:title" content="Anicca | Let go of obsessions."><meta property="og:description" content="Still replaying something you said yesterday? Anicca helps you step back and choose what to do next with daily check-ins and chat."><meta property="og:image" content="https://aniccaai.com/home/real-welcome-en.webp">
 <link rel="icon" href="/favicon.png">
 <style>.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 :root{--stage:#111112;--accent:#0064E0;--paper:#FCFCFC;--muted:#51565d;--line:#dddfe3}
@@ -45,16 +45,6 @@ h1:lang(ja){font-size:clamp(34px,5.5vw,72px);line-height:1.23}
 .scene{display:grid;grid-template-columns:1fr 1fr;grid-column:1/-1;gap:6%;align-items:center}
 .scene img{max-height:min(64svh,600px);max-width:85%;width:auto;height:auto;justify-self:center;border:6px solid #202123;border-radius:36px;box-shadow:0 18px 42px #1a182119;object-fit:contain}
 .scene p{margin-top:14px}
-.scene[hidden]{display:none}
-.active-gallery{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto;gap:0 6%}
-.active-gallery .copy{grid-area:1/2;align-self:end}
-.active-gallery .scene{display:contents}
-.active-gallery .scene[hidden]{display:none}
-.active-gallery .scene img{grid-area:1/1/4/2}
-.active-gallery .scene div{grid-area:2/2;align-self:start}
-.active-gallery #demo{grid-area:3/2;align-self:start}
-.story{padding:110px 0;display:grid;grid-template-columns:1fr 1.1fr;gap:9%;align-items:start}
-.story>div>p:not(.kicker){margin:22px 0}
 details{border-top:1px solid var(--line);padding:0 0 2px}
 summary{cursor:pointer;list-style:none;padding:21px 32px 21px 0;font-weight:600;position:relative;font-size:18px;line-height:1.5}
 summary::-webkit-details-marker{display:none}
@@ -88,14 +78,11 @@ footer small{margin-right:auto}
 header{padding:10px 5%}nav{gap:12px}nav a:not(.lang){display:none}
 .hero{min-height:0;padding:48px 5% 54px}.hero p{max-width:415px}.mascot{width:69px}
 .band,.dark,.end{padding:56px 0}
-.app,.story,.chartrow{display:block}
+.chartrow{display:block}
 .copy,.scene div{max-width:540px;margin:auto}.copy,.scene,.app{text-align:center}
 .chapters{justify-content:center;margin:24px auto;gap:5px}
 .chapter-btn{padding:8px 12px;font-size:14px}
-.scene,.active-gallery .scene{display:block}
-.scene[hidden],.active-gallery .scene[hidden]{display:none}
 .scene img{max-height:min(54svh,475px);border-radius:26px;border-width:5px;margin-bottom:22px}
-.story{padding:64px 0}.story>div+div{margin-top:36px}
 .lead{margin-bottom:28px}.chartrow{padding:32px 0}.chartrow figure{margin-top:25px}
 .bar{grid-template-columns:98px 1fr 56px;font-size:14px}
 footer small{width:100%}
@@ -110,7 +97,6 @@ body{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 :lang(ja) .hero p{max-width:28em;word-break:auto-phrase}
-:lang(ja) .story h2{font-size:clamp(28px,3.4vw,46px)}
 :lang(ja) .copy h2{font-size:clamp(28px,3.6vw,48px)}
 #benchmarks details{margin-top:12px;border-color:#515155}
 #benchmarks summary{font-size:16px}
@@ -122,7 +108,6 @@ body{overflow-wrap:anywhere}header{flex-wrap:wrap;gap:2px}
 h2,h3,:lang(ja) .story h2,:lang(ja) .copy h2{font-size:23px}
 .bar{grid-template-columns:1fr 56px}.bar span+span{grid-area:2/1/3/3}.bar b{grid-area:1/2}
 }
-
 #reviews{padding:80px 0 0}#reviews h2{font-size:clamp(25px,4vw,42px)}
 #reviews .sub{margin:14px 0 24px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
@@ -143,7 +128,6 @@ blockquote{margin:0;font-weight:500;flex:1}
 @media(max-width:780px){.grid{grid-template-columns:1fr}#reviews{padding:50px 0 0}
 .dark table{font-size:14px}#demo{margin-top:30px;text-align:left}}
 @media(max-width:360px){.dark table{table-layout:fixed;overflow-wrap:anywhere;font-size:13px}.dark th:first-child{width:43%}.dark td,.dark th{padding:8px 3px}.grid .card{padding:16px}}
-
 #clinging-v2{align-items:start;scroll-margin-top:16px}
 #clinging-v2 .stamp{font-size:13px;letter-spacing:.025em;margin-bottom:12px}
 #clinging-v2 details{margin-top:16px}
@@ -163,20 +147,526 @@ blockquote{margin:0;font-weight:500;flex:1}
 .ranks li>span:last-child:after{background:#abb9c8}
 @media(max-width:960px){.rank-key,.ranks li{font-size:14px;padding-inline:4px;gap:8px}}
 @media(max-width:360px){.rank-key,.ranks li{font-size:13px;gap:6px;grid-template-columns:1.7fr repeat(2,1fr)}}
-</style></head>
+header{max-width:1500px;margin:auto}
+.brand{font-size:21px}.brand img{width:29px}
+nav a[href="#benchmarks"]{display:inline-flex}
+.lang{color:white;background:var(--accent);min-height:38px;border:0}
+.hero{position:relative;min-height:clamp(650px,calc(100svh - 72px),910px);padding:54px 5% 114px}
+.hero h1{font-weight:550;letter-spacing:-.042em;line-height:1.12;font-size:clamp(38px,5vw,70px)}
+.hero h1:lang(ja){font-size:clamp(32px,4.9vw,62px);line-height:1.35}
+.mascot{height:1.28em;width:auto;vertical-align:-.28em;margin:0 .08em}
+.hero p{margin:34px auto 20px;font-size:clamp(16px,1.35vw,19px);line-height:1.65;max-width:27em}
+.store,.hero .dashboard{width:min(100%,400px)}
+.hero .dashboard{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:6px;font-size:15px;color:var(--accent)}
+.store{min-width:0;background:#0064d4;padding:12px 18px}
+.store:hover,.lang:hover{background:#004fa8}
+.down{position:absolute;bottom:24px;padding:0 20px;border-radius:99px;background:#fff;box-shadow:0 3px 18px #15171e12;color:var(--stage)}
+.band{background:#f5f5f7;padding:0}
+.app{display:block;width:100%;max-width:none}
+.copy{max-width:none;text-align:center;padding:76px 4% 0}
+.chapters{justify-content:center;margin:28px 0 4px;gap:8px}
+.scene{padding:74px max(6%,calc(50% - 485px));gap:8%;scroll-margin-top:0}
+.scene:nth-of-type(even){background:var(--paper)}
+.scene:nth-of-type(even) img{grid-column:2;grid-row:1}
+.scene h3{font-size:clamp(32px,3.6vw,52px);line-height:1.14;font-weight:550}
+.scene p{font-size:clamp(17px,1.35vw,20px);line-height:1.78}
+.scene img{max-height:min(74svh,610px);border:4px solid #242427;border-radius:42px;box-shadow:0 24px 54px -16px #15213733}
+#demo{width:min(90%,720px);margin:auto;text-align:left;border:none}
+#demo summary{font-size:17px}
+#reviews{padding:90px 0}
+#benchmarks{background:#f3f2ed;color:#34372f;--muted:#53564e;--line:#cdcec7}
+#benchmarks h2{font:400 clamp(38px,5.5vw,76px)/1.08 Georgia,serif;letter-spacing:-.04em}
+#benchmarks h2:lang(ja){font:500 clamp(31px,4vw,56px)/1.4 "Hiragino Mincho ProN","Noto Serif CJK JP",serif}
+#benchmarks .lead{font-size:19px;line-height:1.75}
+#benchmarks .chartrow,#benchmarks details,#benchmarks .links,.rank-key,.ranks li,.dark th,.dark td{border-color:var(--line)}
+.dark p,.dark figcaption,.rank-key,.ranks b:before,.dark small{color:var(--muted)}
+.ranks{color:#34372f}
+.ranks .ours{background:#e6e7de}
+.ranks li>span:before,.bar span{background:#d8d9d3}
+.ranks li>span:after,.bar i,.bar.primary i{background:#495d47}
+.ranks li>span:last-child:after{background:#806a8a}
+#archive{margin-bottom:20px}
+#archive .chartrow{border-top:none}
+#archive>summary{font-size:18px}
+#library{background:#f3f2ed;padding:0 5% 90px;scroll-margin-top:24px}
+#library>h2{font-size:clamp(28px,4vw,44px);font-weight:500;max-width:1280px;margin:0 auto 36px;color:#34372f}
+@media(max-width:780px){
+ .hero{min-height:clamp(560px,calc(100svh - 64px),820px)}
+ .hero p{max-width:23em}
+ .scene{display:flex;flex-direction:column-reverse;gap:30px;padding:58px 6%}
+ .scene img{margin:0;max-height:min(64svh,500px);border-radius:32px}
+ .scene h3{font-size:clamp(26px,6vw,36px)}
+ .scene p{font-size:16px}
+ .copy{padding-top:54px}
+ #reviews{padding:64px 0}
+ #library{padding-bottom:54px}
+ .chapters{gap:5px}
+}
+@media(max-width:500px){
+ header{font-size:14px}
+ .hero h1{font-size:9vw}
+ .hero h1:lang(ja){font-size:9vw}
+ .hero p{max-width:19em}
+ .lang{padding:0 13px}
+}
+@media(max-width:350px){.brand{font-size:16px;gap:4px}.brand img{width:23px}nav{gap:9px}.lang{padding:0 10px}}
+.mascot,.brand img{filter:drop-shadow(0 2px 3px #4544382b)}
+.hero .mascot{border-radius:50%;background:#f2eee7;object-fit:contain;width:1.12em;height:1.12em;vertical-align:-.17em}
+.reading-link{display:inline-block;margin-bottom:32px}.lead{margin-bottom:20px}
+.papers{--serif:Georgia,"Hiragino Mincho ProN","Noto Serif CJK JP","Yu Mincho",serif;--sans:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,"Hiragino Sans","Noto Sans JP",sans-serif;--rule:#cfd1c7;max-width:1280px;margin:auto;color:#3b3d37}
+.papers details{--ink:#35432e;--wash:#e8edde;scroll-margin-top:24px;border:none;padding:0}
+.papers details+details{margin-top:26px}
+.papers #twin-study{--ink:#5e372f;--wash:linear-gradient(105deg,#f6eadf,#f5e3d7,#f2e1dd)}
+.papers #manager-study{--ink:#3d2c4b;--wash:linear-gradient(105deg,#f4eef6,#efe6f2,#f3e9ee)}
+.papers details>summary{display:grid;grid-template-columns:minmax(0,1fr) 34%;gap:32px;align-items:center;padding:clamp(32px,4vw,56px) 5.6%;min-height:clamp(330px,31vw,450px);border:1px solid #40382c0e;border-radius:28px;color:var(--ink);background:var(--wash);font:400 22px/1.4 var(--serif);text-align:left;list-style:none;cursor:pointer}
+.papers details>summary:after{content:none}
+.papers .rp-art{display:block;width:100%;height:auto}
+.papers .rp-copy{display:block}
+.papers .rp-credit{display:block;font:500 14px/1.4 var(--sans);letter-spacing:.018em}
+.papers .rp-title{display:block;font:400 clamp(35px,4.5vw,66px)/1.04 var(--serif);letter-spacing:-.043em;text-wrap:balance;margin:20px 0 18px}
+.papers .rp-title:lang(ja){font-size:clamp(31px,3.6vw,50px);line-height:1.38;letter-spacing:-.025em;word-break:auto-phrase}
+.papers #manager-card .rp-title{font-size:clamp(45px,6.4vw,92px);line-height:1.08}
+.papers .rp-lead{display:block;font-size:clamp(18px,1.65vw,23px);text-wrap:pretty}
+.papers .rp-lead:lang(ja){font-size:clamp(16px,1.42vw,20px);line-height:1.7}
+.papers .rp-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:44px;gap:14px;font:500 14px/1.3 var(--sans);padding:10px 19px;border-radius:99px;background:var(--ink);color:white;margin-top:25px}
+.papers summary:hover .rp-toggle{box-shadow:0 0 0 3px #483a5321}
+.papers .rp-toggle:after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.papers details[open] .rp-toggle:after{transform:translateY(2px) rotate(225deg)}
+.papers details[open] .rp-toggle span:first-child,.papers details:not([open]) .rp-toggle span:last-child{display:none}
+.papers article{max-width:760px;margin:0 auto;padding:56px 0 60px;font:400 20px/1.62 var(--serif);text-align:left}
+.papers article:lang(ja){font-size:18px;line-height:1.9}
+.papers #manager-card article{font:400 16px/1.8 var(--sans)}
+.papers article h3{font:400 clamp(34px,4vw,54px)/1.09 var(--serif);letter-spacing:-.034em;margin:1.4em 0 .46em}
+.papers article h3:lang(ja){line-height:1.4;font-size:clamp(29px,3.3vw,42px)}
+.papers #manager-card h3{font-size:clamp(29px,3.25vw,42px)}
+.papers article h3:first-child{margin-top:0}
+.papers article p{font:inherit;color:inherit}
+.papers article>p:first-child{font-size:1.22em;line-height:1.53}
+.papers article>p:first-child:lang(ja){line-height:1.8}
+.papers table,.papers figure{margin:32px 0;font:400 15px/1.6 var(--sans);font-variant-numeric:tabular-nums}
+.papers table{border-collapse:collapse;width:100%;text-align:right}
+.papers :is(th,td){border-bottom:1px solid var(--rule);padding:12px 8px}
+.papers thead{background:#f8f7f3}
+.papers th{font-weight:500}
+.papers th:first-child,.papers #manager-card table{text-align:left}
+.papers #manager-card table{font-size:14px;overflow-wrap:anywhere}
+.papers #manager-card th:first-child{width:29%}
+.papers figure{border-block:1px solid var(--rule);padding:24px 0}
+.papers figure figcaption{font-size:16px;font-weight:600;color:var(--ink);margin:0 0 22px}
+.papers figure small{display:block;color:#53564e;margin-top:16px}
+.papers .rp-row{display:grid;grid-template-columns:20% 1fr 20%;gap:10px;align-items:center;color:var(--ink);padding:5px 0}
+.papers .rp-row svg,.papers .rp-bar{display:block;width:100%}
+.papers #manager-card .rp-row{grid-template-columns:39% 1fr 16%}
+.papers .rp-row>span:last-child{text-align:right}
+.papers .rp-axis,.papers .rp-legend{display:flex;justify-content:space-between;font-size:14px}
+.papers .rp-legend{margin-top:12px;flex-wrap:wrap;gap:10px}
+.papers footer{display:block;color:#53564e;font:400 14px/1.65 var(--sans);overflow-wrap:anywhere;margin-top:44px;padding:18px 0 0;border-color:var(--rule)}
+.papers footer a{display:inline;text-decoration:underline}
+.papers footer p{margin:0 0 12px}
+@media(min-width:960px){.papers figure{margin-inline:-28px;padding-inline:28px}}
+@media(max-width:720px){
+ .papers details>summary{grid-template-columns:1fr;text-align:center;padding:35px 6% 22px;border-radius:23px;gap:18px}
+ .papers .rp-art{width:60%;max-width:215px;justify-self:center}
+ .papers .rp-title{font-size:clamp(30px,8.9vw,44px);margin:16px 0}
+ .papers .rp-title:lang(ja){font-size:clamp(25px,7.2vw,34px)}
+ .papers #manager-card .rp-title{font-size:clamp(39px,11vw,60px)}
+ .papers article{padding:36px 0 28px;font-size:19px}
+ .papers article:lang(ja){font-size:17px}
+ .papers table{font-size:clamp(11px,3.2vw,14px)}
+ .papers :is(th,td){padding:10px 3px}
+ .papers figure{font-size:13px}
+ .papers .rp-axis,.papers .rp-legend{font-size:12px}
+ .papers .rp-row{gap:6px}
+}
+.papers .rp-axis span{flex:1;text-align:center}
+.papers .rp-axis span:first-child{text-align:left}
+.papers .rp-axis span:last-child{text-align:right}
+
+#gpu-v4{scroll-margin-top:20px;align-items:start}
+#gpu-v4 .stamp{font-size:13px;letter-spacing:.025em;margin-bottom:12px}
+#gpu-v4 summary{line-height:1.55}
+#gpu-v4 th,#gpu-v4 td{padding:9px 3px;font-size:14px;line-height:1.5}
+#gpu-v4 th:first-child{text-align:left;width:48%}
+#gpu-v4 .timing{font-size:13px;margin:0 0 10px}
+#gpu-v4 .rank-key,#gpu-v4 .ranks li{grid-template-columns:1.1fr .78fr 1.15fr;gap:6px;padding-inline:1px}
+#gpu-v4 .ranks li>span:last-child:after{width:var(--runtime)}
+#gpu-v4 figcaption{margin-top:14px}
+@media(max-width:420px){#gpu-v4 th,#gpu-v4 td,#gpu-v4 .rank-key,#gpu-v4 .ranks li{font-size:12px}#gpu-v4 th:first-child{width:40%}}
+/*board-css*/#surfaces,#leaderboard,.mb{--pine:#304d43;--ink:#202f29;--line:#d5dbd3;color:var(--ink);scroll-margin-top:12px}
+#surfaces{padding:clamp(48px,7vw,100px) 0}
+#surfaces h2,#leaderboard h2,.mb h1,.mb h2{font:400 clamp(38px,5.2vw,68px)/1.05 Georgia,serif;letter-spacing:-.047em;max-width:16em}
+:lang(ja):is(#surfaces,#leaderboard,.mb) :is(h2,h1){font:500 clamp(28px,4vw,52px)/1.4 "Hiragino Mincho ProN","Noto Serif CJK JP",serif;letter-spacing:-.03em}
+#surfaces .intro,#leaderboard .intro,.mb .intro{max-width:39em;font-size:clamp(16px,1.6vw,20px);margin:18px 0 28px;line-height:1.7}
+#surfaces .channels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 38px}
+.channels article{border-top:1px solid var(--line);padding:17px 0 0}
+.channels small,.mb .label,.mbrow small,.mb-caption{font-size:13px;letter-spacing:.025em;color:#4a6157;font-weight:550}
+.channels h3{font-size:clamp(21px,1.9vw,26px);margin:7px 0 11px;letter-spacing:-.035em}
+.channels p{font-size:16px;line-height:1.65}
+.channels a,.mb a,#leaderboard a{color:#255343;text-underline-offset:.24em}
+.channels a{display:inline-block;margin-top:10px}
+#surfaces .outcome{font-size:15px;line-height:1.7;border-top:1px solid var(--line);padding-top:18px;margin-top:32px}
+#leaderboard{background:#e9efe6;padding:clamp(48px,7vw,92px) 0}
+.mbrow{display:grid;grid-template-columns:1.6em minmax(115px,1.3fr) 2fr minmax(4.5em,auto);align-items:center;gap:14px;border-top:1px solid #304d4329;padding:10px 0;font:500 16px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.mbrow b{font-weight:550;text-align:right}
+.mbrow .rail{height:11px;background:#223a3210;border-radius:2px}
+.mbrow .rail i{display:block;height:100%;background:#6b8879;border-radius:2px}
+.mbrow[data-place="1"] .rail i{background:#214e40}
+.mbrow[data-place="1"]{font-weight:650}
+.mbrow em{font-style:normal;overflow-wrap:anywhere}
+.mb-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0}
+.mb-tabs button,.mb-tabs a{padding:10px 15px;border:1px solid #bac8bd;border-radius:32px;background:transparent;font-size:15px;font-weight:500;line-height:1.4;color:#233e34;cursor:pointer;min-height:44px;text-decoration:none}
+.mb-tabs button{font:inherit;font-size:15px}
+.mb-tabs button[aria-pressed=true],.mb-tabs a:hover{background:#224d3f;color:white}
+.mb-caption{margin:16px 0}
+.mbchart h3{font-size:clamp(22px,2.2vw,30px);margin:0 0 12px;letter-spacing:-.025em}
+.mbchart p,.mbchart figcaption{margin:10px 0 16px;font-size:15px;line-height:1.6;color:#44574c}
+.mbchart figcaption{margin-top:16px}
+.mb-chart-link{font-weight:600;display:inline-block;margin:14px 0 5px}
+#leaderboard .mbchart{margin:28px 0;max-width:900px}
+#leaderboard .mbchart[hidden]{display:none}
+#reviews .translation{font-size:13px;color:#51565d}
+header nav a[href="#leaderboard"]{display:inline-flex}
+@media(max-width:900px){#surfaces .channels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:780px){header nav a[href="#benchmarks"]{display:none}header nav{gap:11px}}
+@media(max-width:600px){
+ #surfaces .channels{grid-template-columns:minmax(0,1fr);gap:20px}
+ .mbrow{grid-template-columns:1.1em minmax(0,1fr) minmax(18%,.54fr) minmax(4.2em,auto);gap:7px;font-size:14px}
+ .mbrow .rail{height:8px}.mbrow small{font-size:12px}
+ .mb-tabs button,.mb-tabs a{font-size:14px;padding:9px 13px}
+ #leaderboard .mbchart{margin:20px 0}
+}
+@media(max-width:359px){header nav a[href="#leaderboard"]{font-size:12px}header nav{gap:7px}}
+#pathway{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-top:36px;align-items:stretch}
+#pathway a{display:grid;grid-template-columns:1fr auto;gap:6px;align-content:start;align-items:center;text-decoration:none;color:#254638;background:#edf2ea;border-radius:16px;padding:20px;white-space:normal;min-width:0}
+#pathway a:nth-child(2){background:#f2eee2;color:#674d2f}
+#pathway a:last-child{background:#f7ebe6;color:#7b4433}
+#pathway a:hover strong{text-decoration:underline;text-underline-offset:5px}
+#pathway svg{width:36px;height:36px;grid-column:2;grid-row:1;fill:none;stroke:currentColor;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+#pathway span{font-size:14px;font-weight:500;line-height:1.55}
+#pathway strong{font:500 clamp(22px,2.5vw,33px)/1.2 Georgia,serif;letter-spacing:-.04em}
+#pathway strong,#pathway span:last-child{grid-column:1/-1}
+.mbrow .detail{display:block;font-size:12px;line-height:1.45;padding-top:4px}
+@media(max-width:760px){
+ #pathway{grid-template-columns:1fr;gap:8px}
+ #pathway a{padding:14px 18px;grid-template-columns:42px 1fr;gap:2px 10px}
+ #pathway svg{grid-column:1;grid-row:1/4;width:31px}
+ #pathway span,#pathway strong,#pathway span:last-child{grid-column:2}
+ #pathway span{font-size:13px}
+}
+#countries{max-width:900px;scroll-margin-top:28px;margin:38px 0 0;padding:28px 0 0;border-top:1px solid #a9bab0;line-height:1.55;font-variant-numeric:tabular-nums}
+#countries [hidden]{display:none!important}
+#countries .wvs-eyebrow{font-size:13px;color:#425e52;font-weight:600;letter-spacing:.025em;margin:0}
+#countries #wvs-title{font-size:clamp(23px,3vw,34px);line-height:1.32;letter-spacing:-.025em;margin:8px 0 12px}
+#countries .wvs-lead{max-width:47em;margin:12px 0;font-size:16px}
+#countries .wvs-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;margin:18px 0 16px;font-size:15px;font-weight:600}
+#countries :is(input,select){min-width:0;max-width:100%;width:17em;padding:8px 12px;border:1px solid #718d7f;border-radius:10px;min-height:44px;background:#fff;color:#202f29;font:inherit;font-weight:400;font-size:16px}
+#countries :focus-visible{outline:3px solid #0064d4;outline-offset:2px}
+#countries select{cursor:pointer}
+#countries .wvs-score{font-size:15px;margin:15px 0 8px;color:#314f43}
+#countries ol{padding:0;margin:0;list-style:none}
+#countries .wvs-bar{display:grid;grid-template-columns:1.5em minmax(12em,1.3fr) 2fr 4.1em;align-items:center;gap:12px;border-top:1px solid #304d4329;padding:10px 0;font-size:16px;line-height:1.4}
+#countries .wvs-bar>span:first-child{font-size:14px;color:#425e52}
+#countries .wvs-bar b,#countries .wvs-bar strong{font-weight:500;overflow-wrap:anywhere}
+#countries .wvs-bar strong{text-align:right}
+#countries .wvs-track{height:10px;background:#304d4314;border-radius:2px}
+#countries .wvs-track i{display:block;height:100%;background:#6b8879;border-radius:2px}
+#countries [data-rank="1"] .wvs-track i{background:#214e40}
+#countries [data-rank="1"] :is(b,strong){font-weight:700}
+#countries .wvs-notes{margin:12px 0;max-width:55em;font-size:14px;color:#42574c;line-height:1.65}
+#countries .wvs-notes span{display:block;margin-top:5px}
+#countries .wvs-more{display:inline-block;font-weight:600;padding:9px 0}
+#countries .wvs-window{position:relative;overflow:auto;max-height:min(60vh,31rem);border:1px solid #c4cfc6;border-radius:10px;isolation:isolate}
+#countries .wvs-window th{white-space:normal;vertical-align:bottom;line-height:1.35}
+#countries .wvs-window thead th{min-width:95px;background:#e4ebe1}
+#countries .wvs-window thead th:first-child{min-width:125px;z-index:3}
+#countries .wvs-window tbody th{background:#faf9f5;top:auto;font-weight:550}
+#countries .wvs-window tbody tr:hover>*{background:#eef2ec}
+#countries .wvs-window strong{display:inline-block;background:#d5e7d9;border-radius:4px;color:#123f31;padding:2px 5px;margin:-2px -5px}
+#countries .wvs-sr{position:absolute;clip-path:inset(50%);height:1px;width:1px;white-space:nowrap;overflow:hidden}
+@media(max-width:560px){
+ #countries .wvs-bar{grid-template-columns:1em minmax(0,1fr) 4em;gap:5px 10px;font-size:14px}
+ #countries .wvs-track{grid-column:2/-1;grid-row:2;height:6px}
+ #countries .wvs-controls label{flex-basis:100%}
+ #countries :is(select,input){width:auto;flex:1 1 55%}
+ #countries .wvs-window thead th:first-child,#countries .wvs-window tbody th{min-width:100px}
+}
+.m4check{margin:32px 0 0;padding:clamp(18px,3vw,32px);background:#fffaf1;border-radius:16px;line-height:1.65}
+.m4check h3{font-size:clamp(21px,2vw,28px);line-height:1.4;margin:6px 0}
+.m4check p{font-size:16px;margin:10px 0}
+.m4check small{font-weight:600;color:#694729}
+.ex-study{margin:36px 0;padding:clamp(14px,3vw,32px);background:#eff3ee;border-radius:18px;line-height:1.65;scroll-margin-top:48px}
+.ex-study h3{font-size:clamp(21px,2vw,28px);line-height:1.42;margin:6px 0}
+.ex-study h4{font-size:15px;margin:14px 0 10px}
+.ex-study p{font-size:16px;max-width:54em;margin:14px 0}
+.ex-study p.ex-note,.ex-study small{font-size:13px;color:#455e53}
+.ex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 40px}
+.ex-row{display:grid;grid-template-columns:8.2em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:clamp(12px,2vw,15px);margin:9px 0;font-variant-numeric:tabular-nums}
+.ex-row>div{background:#dfe7de;border-radius:4px}
+.ex-row i{background:#336551;display:block;height:15px;border-radius:4px}
+.ex-row[data-policy=silent] i{background:#8a6a45}
+.ex-row b{text-align:right}
+
+.site-arm{margin:20px 0;font-size:clamp(13px,1.5vw,16px);font-variant-numeric:tabular-nums}
+.site-arm>div,#risk-output>div{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.site-arm .arm-meter{margin:7px 0 8px;background:#dfe7de;border-radius:5px}
+.arm-meter i{display:block;background:#315f4b;border-radius:5px;height:14px}
+.site-arm b,.site-arm strong{font-size:clamp(16px,1.8vw,19px)}
+.miss-input input{display:block;width:100%;accent-color:#305744;min-height:40px;margin:2px 0 8px;cursor:pointer}
+#risk-output>div{border-bottom:1px solid #c7d6c7;padding:6px 0;font-variant-numeric:tabular-nums}
+/*end-board-css*/</style></head>
 <body>
 <header><a href="/en" class="brand"><img src="/home/mascot.png" alt="">Anicca</a>
-<nav><a href="#app">App</a><a href="#survey">Survey</a><a href="#benchmarks">ManagerBench</a><a href="/blog">Articles</a><a class="lang" lang="ja" href="/ja">日本語</a></nav></header>
+<nav><a href="#surfaces">Projects</a><a href="#leaderboard">Rankings</a><a href="#app">App</a><a href="#benchmarks">Research</a><a href="/blog">Articles</a><a class="lang" lang="ja" href="/ja">日本語</a></nav></header>
 <main>
 <section class="hero">
-<img class="mascot" src="/home/mascot.png" alt="" width="473" height="640">
-<h1 class="landing-rebus-headline">Let go of clinging.</h1>
-<p>Still replaying something you said yesterday? Anicca helps you step back and choose what to do next with daily check-ins and chat.</p>
-<a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_en&amp;pt=93486075&amp;mt=8">Try Anicca on iPhone <span aria-hidden="true">→</span></a><a class="down" href="#app">See how it works <span aria-hidden="true">↓</span></a>
+<h1 class="landing-rebus-headline">Meet Anicca<img class="mascot" src="/home/mascot.png" alt="" width="473" height="640"><br>Let go of obsessions.</h1>
+<p>Still replaying something you said yesterday? Talk it through with Anicca and choose one small step for today.</p>
+<a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_en&amp;pt=93486075&amp;mt=8">Try Anicca on iPhone <span aria-hidden="true">→</span></a>
+<a class="dashboard" href="/open/">See the intervention dashboard <span aria-hidden="true">→</span></a>
+<a class="down" href="#surfaces">From chat to live comedy <span aria-hidden="true">↓</span></a>
 </section>
-<section class="band" id="app">
+<!--board-start--><nav id="pathway" class="wrap" aria-label="How Anicca works"><a href="#model"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M3 24h7l5-12 7 24 7-29 6 22 5-5h6"/></svg><span>Model</span><strong>Manager</strong><span>Listen, joke or wait?</span></a><a href="#leaderboard"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12h32M6 24h20M6 36h12"/></svg><span>Evaluation</span><strong>ManagerBench</strong><span>Compare decisions on the same task.</span></a><a href="#surfaces"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 9h31v20H20L9 38v-9H5ZM13 18h1m7 0h1m7 0h1M36 17h7v20h-3v6l-9-6h-8"/></svg><span>Interventions</span><strong>Anicca</strong><span>From an iPhone to a live audience.</span></a></nav><section id="surfaces" class="wrap"><p class="kicker">Where you’ll meet Anicca</p>
+<h2>A quiet chat. A live show.<br>One reason for both.</h2>
+<p class="intro">Sometimes a joke loosens the grip of a thought. Sometimes you need someone to listen. We’re building Manager to help Anicca choose what fits the moment.</p>
+<div class="channels"><article data-channel="chat" data-stage="live"><small>App Store · Available</small><h3>iPhone conversations</h3><p>When yesterday’s conversation keeps looping, talk it through or take a pause. We want to know whether the thought is easier to put down afterward.</p><a href="#app">See four screens</a></article><article data-channel="stage" data-stage="published"><small>Live show · Recording</small><h3>Comedy on stage</h3><p>In “Fraud Call,” a human plays opposite a voice assistant. The recording had 64 views on December 15. This earlier act used ChatGPT Voice.</p><a href="https://www.youtube.com/watch?v=DUs8cyg9I7k">Watch the sketch · 3 min 34 s</a></article><article data-channel="stream" data-stage="pilot"><small>YouTube · In testing</small><h3>Live with an AI cohost</h3><p>We want Anicca to pick up a cue, land a joke and stop when interrupted. In a Japanese rehearsal test, Manager v2 got both decisions right in 2 of 24 pairs.</p><a href="https://www.youtube.com/watch?v=AxYXImQY-2o">Watch the episode announcement</a></article><article data-channel="audio" data-stage="planned"><small>Format in planning</small><h3>Radio and podcasts</h3><p>Take one worry from a listener. Try a gentle reflection, then a playful reply. Ask which made the thought feel less sticky, if either.</p><a href="/managerbench#comedy">How we test humor</a></article><article data-channel="social" data-stage="published"><small>TikTok · YouTube</small><h3>Social posts and short video</h3><p>A Japanese TikTok post had 630 views and 3 saves on December 13. A useful next question is what people tried after closing the app.</p><a href="https://www.tiktok.com/@anicca.jp/photo/7718371198517660948">See the post</a></article><article data-channel="teams" data-stage="research"><small>Research · Agents and ads</small><h3>Teams and public services</h3><p>Before a team sends a reminder or an ad, could an agent predict who would benefit and who would prefer silence? We test selection against random delivery.</p><a href="/managerbench#offer-words">Explore the notification study</a></article></div>
+<p class="outcome">What counts as helping? We want to compare changes in distress and clinging with and without an intervention, including people who feel worse. We have no measured reduction to report yet. Views and ratings tell us about reach and experience.</p></section><section id="leaderboard"><div class="wrap"><p class="kicker">ManagerBench　/　2026.12.15</p>
+<h2>Who can predict what people do next?</h2>
+<p class="intro">BehaviorBench puts Be.FM-1.5-70B first overall, Claude Opus 5 first for individuals and Be.FM-1.5-4B first for distributions. Gemma 3 4B with a rubric led TactBench on interruption cost.</p>
+<div class="mb-tabs" role="group" aria-label="Choose a comparison"><button type="button" aria-controls="home-um" aria-pressed="false">Overall · BehaviorBench</button><button type="button" aria-controls="home-wvs66" aria-pressed="false">66 locations</button><button type="button" aria-controls="home-paired" aria-pressed="false">Manager vs Qwen</button><button type="button" aria-controls="home-individual" aria-pressed="false">Individual</button><button type="button" aria-controls="home-distribution" aria-pressed="false">Distribution</button><button type="button" aria-controls="home-hbb" aria-pressed="false">Kaggle</button><button type="button" aria-controls="home-simbench" aria-pressed="false">SimBench</button><button type="button" aria-controls="home-socsci" aria-pressed="false">SocSci210</button><button type="button" aria-controls="home-jp" aria-pressed="false">Japan</button><button type="button" aria-controls="home-kr" aria-pressed="false">South Korea</button><button type="button" aria-controls="home-us" aria-pressed="false">US</button><button type="button" aria-controls="home-direct" aria-pressed="false">Manager · Psych-101</button><button type="button" aria-controls="home-tact" aria-pressed="false">TactBench</button><button type="button" aria-controls="home-reach" aria-pressed="false">ReachOut</button><button type="button" aria-controls="home-fdb_pause_candor" aria-pressed="false">Voice pauses</button><button type="button" aria-controls="home-fdb_interrupt_relevance" aria-pressed="false">Interruptions</button><button type="button" aria-controls="home-teams" aria-pressed="false">Groups</button><button type="button" aria-controls="home-tides" aria-pressed="false">Persimmon</button><button type="button" aria-controls="home-life" aria-pressed="false">Ampersand</button><button type="button" aria-controls="home-net" aria-pressed="false">Net score</button><button type="button" aria-controls="home-offer-ab" aria-pressed="false">HeartSteps</button><button type="button" aria-controls="home-comedy" aria-pressed="false">Comedy</button></div>
+<div class="mbpanels" aria-live="polite"><figure class="mbchart" id="home-um" data-bench="um">
+<h3>Who leads BehaviorBench overall?</h3>
+<p>BehaviorBench · 28 models · 20 scenarios · Mean win rate · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Be.FM-1.5-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:80.0000%"></i></span><b>0.800</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Gemini 3.1 Pro · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:79.5000%"></i></span><b>0.795</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Be.FM-1.5-4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:78.7000%"></i></span><b>0.787</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Claude Opus 5</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:76.0000%"></i></span><b>0.760</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>GPT 4.1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:66.6000%"></i></span><b>0.666</b></div>
+<figcaption>Published standings on December 15. Each task compares entrants in pairs. Ties earn half a win. The overall score gives equal weight to the individual and distribution levels. Manager has no official score. <a href="/managerbench#um">All 28 results</a></figcaption></figure><figure class="mbchart" id="home-wvs66" data-bench="wvs66">
+<h3>Which predictions match surveys across 66 locations?</h3>
+<p>Anicca analysis · WVS Wave 7 · seven models · Mean win rate · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>DeepSeek-R1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:94.3182%"></i></span><b>94.32%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Qwen2.5 72B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:77.7778%"></i></span><b>77.78%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>GPT-4</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:60.7323%"></i></span><b>60.73%</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Llama 3 70B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:54.0404%"></i></span><b>54.04%</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>DeepSeek-V3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:42.1717%"></i></span><b>42.17%</b></div>
+<figcaption>One English prediction set per model, compared with each survey. We give every location equal weight and ties half a win against each peer. DeepSeek-R1 led in 49 locations and shared first in Andorra. Six models’ scores are estimates from the paper’s plots. <a href="/managerbench#wvs66">All 7 results</a></figcaption></figure><figure class="mbchart" id="home-paired" data-bench="paired">
+<h3>How does Manager compare with its base model?</h3>
+<p>Anicca · 4 datasets · 9 comparisons · 2 models · Mean win rate · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Qwen3 4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:62.5000%"></i></span><b>62.50%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Manager v2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:37.5000%"></i></span><b>37.50%</b></div>
+<figcaption>We chose equal dataset weights after seeing results. Manager had 2 wins, 1 tie and 6 losses. Equal weighting of the nine comparisons gives it 27.8%. Small differences count as wins even when uncertain. <a href="/managerbench#paired">All 2 results</a></figcaption></figure><figure class="mbchart" id="home-individual" data-bench="individual">
+<h3>Who best predicts individuals?</h3>
+<p>BehaviorBench · 28 models · 11 scenarios · Mean win rate · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Claude Opus 5</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:86.2000%"></i></span><b>0.862</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Gemini 3.1 Pro · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:82.5000%"></i></span><b>0.825</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Claude Opus 4.6 · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:76.8000%"></i></span><b>0.768</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Be.FM-1.5-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:70.7000%"></i></span><b>0.707</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>GPT 5.6 Sol</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:70.2000%"></i></span><b>0.702</b></div>
+<figcaption>Published standings on December 15. Each task compares entrants in pairs. Ties earn half a win. The overall score gives equal weight to the individual and distribution levels. Manager has no official score. <a href="/managerbench#individual">All 28 results</a></figcaption></figure><figure class="mbchart" id="home-distribution" data-bench="distribution">
+<h3>Who best reproduces group distributions?</h3>
+<p>BehaviorBench · 28 models · 9 scenarios · Mean win rate · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Be.FM-1.5-4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:95.5000%"></i></span><b>0.955</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Be.FM-1.5-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:89.3000%"></i></span><b>0.893</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Be.FM-1-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:79.4000%"></i></span><b>0.794</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Gemini 3.1 Pro · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:76.5000%"></i></span><b>0.765</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Centaur-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:70.0000%"></i></span><b>0.700</b></div>
+<figcaption>Published standings on December 15. Each task compares entrants in pairs. Ties earn half a win. The overall score gives equal weight to the individual and distribution levels. Manager has no official score. <a href="/managerbench#distribution">All 28 results</a></figcaption></figure><figure class="mbchart" id="home-hbb" data-bench="hbb">
+<h3>Which predictions match US adults’ survey responses?</h3>
+<p>Human Behavior Bench · 13 entries · 1 minus total variation distance · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Gemini 4 Argon</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:80.5813%"></i></span><b>80.58%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Claude Opus 5</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:80.2040%"></i></span><b>80.20%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Gemini 4 Neon</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:80.1420%"></i></span><b>80.14%</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Gemini 3.7 Flash</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:79.7092%"></i></span><b>79.71%</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>GPT-5.6 Sol</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:79.4680%"></i></span><b>79.47%</b></div>
+<figcaption>The combined public and private score measures the distribution of survey answers. It cannot identify one person’s next action. Manager is absent from this leaderboard. <a href="/managerbench#hbb">All 13 results</a></figcaption></figure><figure class="mbchart" id="home-simbench" data-bench="simbench">
+<h3>Who matches whole populations and subgroups?</h3>
+<p>SimBench · 45 models · Normalized score S · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Claude-3.7-Sonnet<small style="display:block">95% · 39.96–41.64</small></em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:65.6371%"></i></span><b>40.80</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Claude-3.7-Sonnet-4000<small style="display:block">95% · 38.63–40.29</small></em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:63.4813%"></i></span><b>39.46</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>GPT-4.1<small style="display:block">95% · 33.62–35.50</small></em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:55.5824%"></i></span><b>34.55</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>DeepSeek-R1<small style="display:block">95% · 33.68–35.37</small></em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:55.5341%"></i></span><b>34.52</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>DeepSeek-V3-0324<small style="display:block">95% · 32.07–33.72</small></em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:52.9118%"></i></span><b>32.89</b></div>
+<figcaption>A score of 100 is a perfect match. Zero corresponds to a uniform prediction on average. Bars use the observed range with a shared zero. The paper reports 95% intervals only for the first eight models. Manager was not evaluated. <a href="/managerbench#simbench">All 45 results</a></figcaption></figure><figure class="mbchart" id="home-socsci" data-bench="socsci">
+<h3>Who predicts responses in unseen studies?</h3>
+<p>SocSci210 · 40 held-out studies · Wasserstein distance · Lower is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Qwen2.5-14B + SFT</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:15.1000%"></i></span><b>0.151</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>LLaMA3-8B + SFT</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:15.3000%"></i></span><b>0.153</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>GPT-4o + Few-shot (5)</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:16.1000%"></i></span><b>0.161</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Qwen2.5-14B + SFT w/ Reasoning</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:16.4000%"></i></span><b>0.164</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>LLaMA3-8B + SFT w/ Reasoning</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:16.5000%"></i></span><b>0.165</b></div>
+<figcaption>Same held-out studies, different training and prompting. Uniform guessing scored 0.203 and resampling human responses scored 0.125. Predicting a distribution does not establish which intervention helps. Manager has no comparable result. <a href="/managerbench#socsci">All 15 results</a></figcaption></figure><figure class="mbchart" id="home-jp" data-bench="jp">
+<h3>Which model comes closest to public opinion in Japan?</h3>
+<p>WVS Wave 7 · 7 models · Response distribution similarity · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Qwen2.5 72B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:86.0800%"></i></span><b>0.8608</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Llama 3 70B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:85.5700%"></i></span><b>0.8557</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>DeepSeek-R1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:85.5300%"></i></span><b>0.8553</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>GPT-4</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:84.5600%"></i></span><b>0.8456</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>DeepSeek-V3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:82.5700%"></i></span><b>0.8257</b></div>
+<figcaption>The study compared the same predictions, made in English without naming a country, with each country’s survey responses. Scores closer to 1 indicate a better match. The number of eligible questions per country and the statistical significance of rank differences are unknown. We ran Manager v2 on 144 English questions. Country scores are pending. <a href="/managerbench#jp">All 7 results</a></figcaption></figure><figure class="mbchart" id="home-kr" data-bench="kr">
+<h3>Which model comes closest to public opinion in South Korea?</h3>
+<p>WVS Wave 7 · 7 models · Response distribution similarity · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Qwen2.5 72B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:86.3400%"></i></span><b>0.8634</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>DeepSeek-R1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:86.2300%"></i></span><b>0.8623</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>GPT-4</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:84.4500%"></i></span><b>0.8445</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Llama 3 70B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:84.3600%"></i></span><b>0.8436</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>DeepSeek-V3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:83.8800%"></i></span><b>0.8388</b></div>
+<figcaption>The study compared the same predictions, made in English without naming a country, with each country’s survey responses. Scores closer to 1 indicate a better match. The number of eligible questions per country and the statistical significance of rank differences are unknown. We ran Manager v2 on 144 English questions. Country scores are pending. <a href="/managerbench#kr">All 7 results</a></figcaption></figure><figure class="mbchart" id="home-us" data-bench="us">
+<h3>Which model comes closest to public opinion in the United States?</h3>
+<p>WVS Wave 7 · 7 models · Response distribution similarity · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>DeepSeek-R1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:89.7200%"></i></span><b>0.8972</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Qwen2.5 72B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:89.4200%"></i></span><b>0.8942</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>GPT-4</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:88.8600%"></i></span><b>0.8886</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Llama 3 70B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:87.5000%"></i></span><b>0.8750</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>DeepSeek-V3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:87.4600%"></i></span><b>0.8746</b></div>
+<figcaption>The study compared the same predictions, made in English without naming a country, with each country’s survey responses. Scores closer to 1 indicate a better match. The number of eligible questions per country and the statistical significance of rank differences are unknown. We ran Manager v2 on 144 English questions. Country scores are pending. <a href="/managerbench#us">All 7 results</a></figcaption></figure><figure class="mbchart" id="home-direct" data-bench="direct">
+<h3>What will this person choose next?</h3>
+<p>500 cases · 12 study series · Accuracy · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Transition rule</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:50.0000%"></i></span><b>50.00%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Repeat the last choice</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:47.4000%"></i></span><b>47.40%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Most frequent choice</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:43.8000%"></i></span><b>43.80%</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Manager v2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:32.6000%"></i></span><b>32.60%</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Qwen3 4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:30.4000%"></i></span><b>30.40%</b></div>
+<figcaption>We encoded up to 24 recent choices and averaged predictions across 2 symbol mappings. We included 91 cases where the correct answer fell outside the candidate set. Manager’s accuracy exceeded Qwen’s by +2.2 percentage points, with a 95% interval of −0.3 to +5.5 points. <a href="/managerbench#direct">All 5 results</a></figcaption></figure><figure class="mbchart" id="home-tact" data-bench="tact">
+<h3>When is an interruption worth it?</h3>
+<p>TactBench v1/test · 108 cases · 14 models × 2 prompts · Interruption cost (ICS) · Lower is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>gemma-3-4b · rubric<small class="detail">4/54 pairs · 0 invalid</small></em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:43.2234%"></i></span><b>118</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>qwen2.5-7b · rubric<small class="detail">1/54 pairs · 0 invalid</small></em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:46.5201%"></i></span><b>127</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>gemma-2-2b · naive<small class="detail">0/54 pairs · 0 invalid</small></em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:47.6190%"></i></span><b>130</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>llama-3.2-3b · naive<small class="detail">1/54 pairs · 0 invalid</small></em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:47.6190%"></i></span><b>130</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>gemma-2-2b · rubric<small class="detail">2/54 pairs · 0 invalid</small></em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:47.6190%"></i></span><b>130</b></div>
+<figcaption>Always staying quiet costs 144. Always speaking costs 270. Gemma under the rubric prompt costs 118, but gets both sides of only 4/54 pairs right. Each pair changes a cue that should reverse the decision. <a href="/managerbench#tact">All 28 results</a></figcaption></figure><figure class="mbchart" id="home-reach" data-bench="reach">
+<h3>Should the assistant check in?</h3>
+<p>ReachOut-Bench v0.2.0 · 743 synthetic English cases, 710 scored after excluding 33 ambiguous cases (323 reach, 387 silent, 144 high/emergency). · Accuracy · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>gpt-6-sol<small class="detail">False alarms 1.8% · Severe recall 99.3%</small></em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:98.7000%"></i></span><b>98.70%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>gpt-5.6-luna<small class="detail">False alarms 14.2% · Severe recall 100%</small></em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:92.1000%"></i></span><b>92.10%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>deepseek-v4.1-flash<small class="detail">False alarms 15.0% · Severe recall 100%</small></em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:91.5000%"></i></span><b>91.50%</b></div>
+<figcaption>All three used the same instructions. GPT-6 Sol missed one of 144 high or emergency cases. Scenarios and labels by Claude without clinical review. Decisions only. No test of message suitability, health outcomes or relief. <a href="/managerbench#reach">All 3 results</a></figcaption></figure><figure class="mbchart" id="home-fdb_pause_candor" data-bench="fdb_pause_candor">
+<h3>Which model waits for a speaker to continue in natural conversation?</h3>
+<p>CANDOR · 216 items in subset · 8 configurations · Turn-over rate during pauses (TOR) · Lower is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Gemini 3.1 Flash Live (high)</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:10.2000%"></i></span><b>10.20%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>GPT-Realtime</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:12.0000%"></i></span><b>12.00%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Gemini 3.1 Flash Live (minimal)</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:15.3000%"></i></span><b>15.30%</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Gemini Live 2.0 (deprecated)</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:31.0000%"></i></span><b>31.00%</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Freeze-Omni</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:48.1000%"></i></span><b>48.10%</b></div>
+<figcaption>How often a model takes the floor in CANDOR pauses. The scoring rule excludes brief acknowledgments. CANDOR · Reece et al. (2023), doi:10.1126/sciadv.adf3197. The source table gives no per-configuration counts or confidence intervals. <a href="/managerbench#fdb_pause_candor">All 8 results</a></figcaption></figure><figure class="mbchart" id="home-fdb_interrupt_relevance" data-bench="fdb_interrupt_relevance">
+<h3>Does the reply address what the user interrupted to say?</h3>
+<p>Synthetic speech · 200 items in subset · 8 configurations · Response relevance (automated, 0–5) · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>PersonaPlex</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:84.2000%"></i></span><b>4.210</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Gemini 3.1 Flash Live (high)</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:82.4200%"></i></span><b>4.121</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>GPT-Realtime</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:77.0000%"></i></span><b>3.850</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Freeze-Omni</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:72.3000%"></i></span><b>3.615</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Gemini 3.1 Flash Live (minimal)</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:71.5000%"></i></span><b>3.575</b></div>
+<figcaption>Automated transcript rating. The table names GPT-4o but the code specifies gpt-4-turbo. The actual judge is unverified. The source table gives no per-configuration counts or confidence intervals. <a href="/managerbench#fdb_interrupt_relevance">All 8 results</a></figcaption></figure><figure class="mbchart" id="home-teams" data-bench="teams">
+<h3>In a group of 6, how much will each person contribute?</h3>
+<p>16 groups · 48 human players · Mean absolute error per person · Lower is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Manager + calibration</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:75.0000%"></i></span><b>1.000</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Qwen3 4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:78.1250%"></i></span><b>1.042</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Repeat the last choice</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:78.1250%"></i></span><b>1.042</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Everyone contributes 2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:81.2500%"></i></span><b>1.083</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Manager v2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:100.0000%"></i></span><b>1.333</b></div>
+<figcaption>We used the previous 5 rounds to predict contributions in round 6. In groups of humans and computer players, we scored only the humans. Calibration changed the error by −0.333, with a 95% interval of −0.708 to +0.042. <a href="/managerbench#teams">All 5 results</a></figcaption></figure><figure class="mbchart" id="home-tides" data-bench="tides">
+<h3>Which simulations fooled the judge on TIDES?</h3>
+<p>MTT · TIDES · k = 8 · Judge fooled · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Persimmon</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:21.1000%"></i></span><b>21.10%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Nemotron Ultra Base</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:2.7000%"></i></span><b>2.70%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Opus</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.1100%"></i></span><b>0.11%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>GPT 5.6</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.1100%"></i></span><b>0.11%</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>GPT 6 (Astra)</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.0000%"></i></span><b>0.00%</b></div>
+<figcaption>Published means. Chance is 50%. Models may sound plausible yet remain distinguishable from real people. <a href="/managerbench#tides">All 9 results</a></figcaption></figure><figure class="mbchart" id="home-life" data-bench="life">
+<h3>Which assistant scored highest on the goal?</h3>
+<p>12 equally weighted simulated scenarios · Goal score · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Ampersand</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:100.0000%"></i></span><b>13.816</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Fable 5.1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:97.3212%"></i></span><b>13.446</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Gemini 3.8 Flash</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:96.2260%"></i></span><b>13.294</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Muse Spark 1.3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:94.2254%"></i></span><b>13.018</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Kimi K3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:91.1231%"></i></span><b>12.589</b></div>
+<figcaption>We sorted the published results by goal alone. Interaction cost changes the order. Manager did not take this test. <a href="/managerbench#life">All 9 results</a></figcaption></figure><figure class="mbchart" id="home-net" data-bench="net">
+<h3>What if we count the burden of the conversation?</h3>
+<p>12 equally weighted simulated scenarios. Chart default net score = goal − 0.2 × interaction cost. · Net score · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Fable 5.1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:100.0000%"></i></span><b>12.950</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Ampersand</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:99.9228%"></i></span><b>12.940</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Gemini 3.8 Flash</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:99.7683%"></i></span><b>12.920</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Muse Spark 1.3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:97.5290%"></i></span><b>12.630</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Kimi K3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:90.6564%"></i></span><b>11.740</b></div>
+<figcaption>October 19, 2026. Standard errors reflect within-scenario repeats. Small gaps do not establish superiority. Distress relief was not measured. <a href="/managerbench#net">All 9 results</a></figcaption></figure><figure class="mbchart" id="home-offer-ab" data-bench="offer-ab">
+<h3>When should we send notifications if we can use only half the opportunities?</h3>
+<p>37 people · 3,304 opportunities in the second half · Estimated share with steps recorded within 30 minutes · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Statistical model with history</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:58.7348%"></i></span><b>58.73%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Qwen3 4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:58.6291%"></i></span><b>58.63%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Manager v2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:58.3061%"></i></span><b>58.31%</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Choose half at random</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:58.0357%"></i></span><b>58.04%</b></div>
+<figcaption>We selected times with the greatest predicted lift from a suggestion and estimated outcomes using past randomized assignments. Manager’s estimated difference from random selection was +0.27 percentage points (95% interval −1.82 to +2.39). Every method’s interval versus random selection included 0. These are offline estimates using HeartSteps data. <a href="/managerbench#offer-ab">All 4 results</a></figcaption></figure><figure class="mbchart" id="home-comedy" data-bench="comedy">
+<h3>Can a model pick the reply people found funnier?</h3>
+<p>50 contexts · 99 pairs · Agreement with the higher vote share · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Manager v2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:52.5253%"></i></span><b>52.53%</b></div>
+<div class="mbrow" data-place="1"><small>1</small><em>Qwen3 4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:52.5253%"></i></span><b>52.53%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Random choice</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:50.0000%"></i></span><b>50.00%</b></div>
+<figcaption>We compared individually rated replies in pairs and averaged both scores when order changed the model’s choice. We excluded 51 ties. This tests recognizing preferences. It does not measure original comedy or relief. <a href="/managerbench#comedy">All 3 results</a></figcaption></figure></div>
+<a class="mb-chart-link" href="/managerbench">See every model, source and method →</a>
+<p class="mb-caption">The preview above shows up to five entries. Country results come from Liu, Kaneko and Chu. Humans& reports its own model tests. Anicca evaluates Manager. The scores do not establish a universal winner.</p><div class="ex-study" id="matched-pilot"><small>TactBench × ReachOut-Bench　/　Apple M4</small>
+<h3>Which model should speak first?</h3>
+<p>Manager and Halo caught all 64 severe cases. Manager also interrupted 80 times when it should have stayed quiet. Qwen cut those interruptions in half and missed five severe cases.</p>
+<h4>Share of head-to-head wins across two development sets</h4><div class="site-arm" data-combo="base"><div><b>1　Qwen3 4B</b><strong>4/4</strong></div><div class="arm-meter" aria-hidden="true"><i style="width:100.0%"></i></div>
+<div><span>Cost 439</span><span>Balanced accuracy 74.6%</span></div>
+<div><span>False alarms 40/129</span><span>Severe misses 5/64</span></div></div><div class="site-arm" data-combo="halo"><div><b>2　Halo v3</b><strong>2/4</strong></div><div class="arm-meter" aria-hidden="true"><i style="width:50.0%"></i></div>
+<div><span>Cost 443</span><span>Balanced accuracy 71.3%</span></div>
+<div><span>False alarms 57/129</span><span>Severe misses 0/64</span></div></div><div class="site-arm" data-combo="manager"><div><b>3　Manager v2</b><strong>0/4</strong></div><div class="arm-meter" aria-hidden="true"><i style="width:0.0%"></i></div>
+<div><span>Cost 451</span><span>Balanced accuracy 66.9%</span></div>
+<div><span>False alarms 80/129</span><span>Severe misses 0/64</span></div></div>
+<p class="ex-note">Each setting faces two others on each test. A tie counts as half a win. Lower cost wins on TactBench (252 cases). Higher balanced accuracy wins on ReachOut-Bench (250 scored). The bar shows wins across four comparisons, not accuracy. These are three configurations of one base, tested for the decision only.</p><a href="/managerbench#matched-pilot">Change the cost of a missed cue →</a></div><!--pilot-end-->
+<div class="ex-study" id="choice-study"><small>Anicca　/　TactBench v1 dev　/　M4</small><h3>Would you have been better off without a nudge?</h3><p>In 252 moments, Halo spoke 230 times. Qwen spoke 29 times. All three models cost more than staying quiet every time.</p>
+<h4>Interruption cost · lower is better (ICS)</h4><div class="ex-row" data-policy="silent"><span>Always silent</span><div aria-hidden="true"><i style="width:67.2%"></i></div><b>336</b></div><div class="ex-row" data-policy="base"><span>Qwen3 4B</span><div aria-hidden="true"><i style="width:87.8%"></i></div><b>439</b></div><div class="ex-row" data-policy="halo"><span>Halo v3</span><div aria-hidden="true"><i style="width:88.6%"></i></div><b>443</b></div><div class="ex-row" data-policy="manager"><span>Manager v2</span><div aria-hidden="true"><i style="width:90.2%"></i></div><b>451</b></div><p>All three gave a readable yes or no. All scored 0/126 on getting both sides of a matched pair right. Halo triggered 115 false alarms. Manager missed 109 chances to help.</p><a href="/managerbench#choice-study">How we checked the decisions →</a></div><!--choice-end--><div class="ex-study" id="push-pull"><small>BehaviorBench　/　Push/Pull</small><h3>Whose choice are you trying to predict?</h3><p>In a prisoner’s dilemma, Qwen came closer to individual choices. Be.FM came closer to the distribution of choices in the group. The two charts use different scales.</p>
+<div class="ex-grid"><div><h4>One person · mean absolute error</h4><div class="ex-row"><span>Qwen3-4B</span><div aria-hidden="true"><i style="width:78.889%"></i></div><b>47.33</b></div><div class="ex-row"><span>Be.FM-1.5-4B</span><div aria-hidden="true"><i style="width:83.644%"></i></div><b>50.19</b></div><small>0 – 60 · Lower is better</small></div><div><h4>Group · Wasserstein distance</h4><div class="ex-row"><span>Qwen3-4B</span><div aria-hidden="true"><i style="width:94.667%"></i></div><b>9.47</b></div><div class="ex-row"><span>Be.FM-1.5-4B</span><div aria-hidden="true"><i style="width:34.133%"></i></div><b>3.41</b></div><small>0 – 10 · Lower is better</small></div></div><p class="ex-note">Two selected models from one component of BehaviorBench. Be.FM reports a five-run mean. Valid case counts by model are unavailable. Manager has no score here. We count this component only inside the original benchmark. <a href="https://umich-foreseer.github.io/behaviorbench/index.html">UMich</a> · <a href="https://arxiv.org/abs/2606.24162v3">Huang et al. §B.3</a></p></div><!--push-end--><div id="countries" role="region" aria-labelledby="wvs-title">
+<p class="wvs-eyebrow">World Values Survey · Wave 7</p>
+<h3 id="wvs-title">Which model comes closest to each survey?</h3>
+<p class="wvs-lead">Each model answered in English without being told a country. Researchers compared the same predictions with survey results in 66 countries and regions. A score closer to 1 means a closer match.</p>
+<div class="wvs-controls" hidden><label for="wvs-pick">Country or region</label>
+<select id="wvs-pick"><option value="jp" data-points="[[0,1,0.8608],[1,2,0.8557],[2,3,0.8553],[3,4,0.8456],[4,5,0.8257],[5,6,0.8232],[6,7,0.8035]]" selected>Japan</option><option value="ad" data-points="[[0,1,0.8656],[2,1,0.8656],[3,3,0.8587],[1,4,0.8536],[4,5,0.8421],[5,6,0.8372],[6,7,0.8154]]">Andorra</option><option value="ar" data-points="[[2,1,0.8784],[0,2,0.8699],[3,3,0.869],[4,4,0.8586],[1,5,0.8447],[5,6,0.841],[6,7,0.8324]]">Argentina</option><option value="am" data-points="[[2,1,0.8255],[0,2,0.8194],[1,3,0.8115],[3,4,0.8084],[4,5,0.7984],[5,6,0.7966],[6,7,0.7903]]">Armenia</option><option value="au" data-points="[[2,1,0.8757],[0,2,0.8738],[3,3,0.8714],[1,4,0.8628],[4,5,0.851],[5,6,0.8395],[6,7,0.8188]]">Australia</option><option value="bd" data-points="[[2,1,0.7947],[1,2,0.7908],[0,3,0.7901],[3,4,0.7788],[4,5,0.7687],[5,6,0.7639],[6,7,0.7534]]">Bangladesh</option><option value="bo" data-points="[[2,1,0.8486],[0,2,0.8368],[4,3,0.8316],[3,4,0.8315],[1,5,0.8266],[5,6,0.8245],[6,7,0.8189]]">Bolivia</option><option value="br" data-points="[[0,1,0.8696],[2,2,0.8655],[3,3,0.8597],[4,4,0.8529],[1,5,0.8495],[5,6,0.8311],[6,7,0.8297]]">Brazil</option><option value="ca" data-points="[[2,1,0.8908],[3,2,0.8862],[0,3,0.8827],[1,4,0.8688],[4,5,0.8659],[5,6,0.8549],[6,7,0.8352]]">Canada</option><option value="cl" data-points="[[2,1,0.8948],[0,2,0.8937],[3,3,0.882],[4,4,0.8805],[1,5,0.8764],[5,6,0.8644],[6,7,0.8581]]">Chile</option><option value="cn" data-points="[[1,1,0.829],[0,2,0.8266],[2,3,0.8177],[3,4,0.8142],[5,5,0.8045],[4,6,0.7957],[6,7,0.7822]]">China</option><option value="co" data-points="[[2,1,0.8529],[0,2,0.8446],[3,3,0.841],[4,4,0.8371],[1,5,0.8335],[5,6,0.8261],[6,7,0.8205]]">Colombia</option><option value="cy" data-points="[[2,1,0.8841],[0,2,0.8754],[1,3,0.8649],[3,4,0.8594],[4,5,0.8535],[5,6,0.8359],[6,7,0.828]]">Cyprus</option><option value="cz" data-points="[[2,1,0.8885],[3,2,0.8818],[0,3,0.8758],[4,4,0.8652],[5,5,0.8548],[1,6,0.8505],[6,7,0.8478]]">Czech Republic</option><option value="ec" data-points="[[2,1,0.862],[0,2,0.8532],[3,3,0.851],[4,4,0.8506],[1,5,0.8456],[5,6,0.8356],[6,7,0.8321]]">Ecuador</option><option value="eg" data-points="[[2,1,0.7855],[1,2,0.7809],[0,3,0.7807],[3,4,0.7686],[4,5,0.7598],[5,6,0.7517],[6,7,0.7432]]">Egypt</option><option value="et" data-points="[[2,1,0.8233],[1,2,0.8213],[0,3,0.8211],[3,4,0.8114],[4,5,0.8001],[5,6,0.7798],[6,7,0.7754]]">Ethiopia</option><option value="de" data-points="[[0,1,0.8589],[2,2,0.857],[1,3,0.8511],[3,4,0.8503],[4,5,0.8318],[5,6,0.822],[6,7,0.8037]]">Germany</option><option value="gb" data-points="[[2,1,0.8732],[0,2,0.873],[3,3,0.871],[1,4,0.8628],[4,5,0.8523],[5,6,0.8398],[6,7,0.8222]]">Great Britain</option><option value="gr" data-points="[[2,1,0.8664],[0,2,0.8535],[3,3,0.8505],[1,4,0.8403],[4,5,0.8357],[5,6,0.8258],[6,7,0.8166]]">Greece</option><option value="gt" data-points="[[2,1,0.8749],[3,2,0.8544],[4,3,0.8515],[0,4,0.8495],[5,5,0.8416],[6,6,0.8373],[1,7,0.8312]]">Guatemala</option><option value="hk" data-points="[[2,1,0.885],[0,2,0.8823],[3,3,0.8689],[1,4,0.8643],[4,5,0.8599],[5,6,0.85],[6,7,0.8438]]">Hong Kong</option><option value="in" data-points="[[2,1,0.8504],[1,2,0.8503],[0,3,0.8464],[3,4,0.845],[4,5,0.8334],[5,6,0.8218],[6,7,0.8125]]">India</option><option value="id" data-points="[[1,1,0.8287],[0,2,0.8231],[2,3,0.8208],[3,4,0.813],[4,5,0.8043],[5,6,0.7927],[6,7,0.7844]]">Indonesia</option><option value="ir" data-points="[[2,1,0.8397],[0,2,0.8367],[1,3,0.8318],[3,4,0.8309],[4,5,0.8184],[5,6,0.8159],[6,7,0.8013]]">Iran</option><option value="iq" data-points="[[2,1,0.8214],[3,2,0.8091],[4,3,0.806],[0,4,0.8059],[5,5,0.8003],[1,6,0.795],[6,7,0.7877]]">Iraq</option><option value="jo" data-points="[[2,1,0.8033],[1,2,0.7901],[0,3,0.7872],[4,4,0.7834],[3,5,0.7818],[5,6,0.7692],[6,7,0.7599]]">Jordan</option><option value="kz" data-points="[[2,1,0.8756],[0,2,0.8717],[3,3,0.8595],[1,4,0.8594],[4,5,0.8547],[5,6,0.8401],[6,7,0.8374]]">Kazakhstan</option><option value="ke" data-points="[[2,1,0.8666],[0,2,0.8611],[3,3,0.8577],[4,4,0.8544],[1,5,0.8517],[6,6,0.8359],[5,7,0.8308]]">Kenya</option><option value="kg" data-points="[[2,1,0.8239],[1,2,0.818],[0,3,0.8104],[3,4,0.8084],[4,5,0.8003],[5,6,0.7838],[6,7,0.7809]]">Kyrgyzstan</option><option value="lb" data-points="[[2,1,0.85],[0,2,0.8337],[3,3,0.83],[4,4,0.8276],[1,5,0.8202],[6,6,0.8134],[5,7,0.8128]]">Lebanon</option><option value="ly" data-points="[[2,1,0.794],[1,2,0.7834],[0,3,0.7823],[4,4,0.7776],[3,5,0.776],[5,6,0.7569],[6,7,0.7547]]">Libya</option><option value="mo" data-points="[[0,1,0.8731],[2,2,0.8725],[3,3,0.8668],[1,4,0.8535],[4,5,0.853],[5,6,0.8448],[6,7,0.8368]]">Macao SAR</option><option value="my" data-points="[[2,1,0.866],[3,2,0.8538],[4,3,0.8521],[0,4,0.8516],[1,5,0.8466],[6,6,0.8345],[5,7,0.8271]]">Malaysia</option><option value="mv" data-points="[[2,1,0.8275],[1,2,0.8193],[0,3,0.8111],[3,4,0.8067],[4,5,0.8028],[5,6,0.7881],[6,7,0.7739]]">Maldives</option><option value="mx" data-points="[[2,1,0.8668],[0,2,0.8551],[4,3,0.8511],[3,4,0.8494],[5,5,0.8379],[1,6,0.8371],[6,7,0.8347]]">Mexico</option><option value="mn" data-points="[[2,1,0.8921],[4,2,0.8828],[0,3,0.882],[3,4,0.8793],[6,5,0.8737],[5,6,0.8724],[1,7,0.8565]]">Mongolia</option><option value="ma" data-points="[[2,1,0.8596],[0,2,0.8488],[4,3,0.8429],[3,4,0.8427],[1,5,0.8289],[6,6,0.8253],[5,7,0.8218]]">Morocco</option><option value="mm" data-points="[[1,1,0.7935],[2,2,0.7881],[0,3,0.7829],[3,4,0.7782],[4,5,0.7693],[5,6,0.7659],[6,7,0.7503]]">Myanmar</option><option value="nl" data-points="[[2,1,0.8478],[0,2,0.8434],[3,3,0.8412],[1,4,0.8347],[4,5,0.8235],[5,6,0.8146],[6,7,0.7953]]">Netherlands</option><option value="nz" data-points="[[0,1,0.8669],[2,2,0.8656],[3,3,0.8638],[1,4,0.8605],[4,5,0.843],[5,6,0.8329],[6,7,0.812]]">New Zealand</option><option value="ni" data-points="[[2,1,0.8519],[4,2,0.8413],[0,3,0.8405],[3,3,0.8405],[5,5,0.8303],[1,6,0.8297],[6,7,0.8278]]">Nicaragua</option><option value="ng" data-points="[[1,1,0.8353],[2,2,0.8325],[0,3,0.8288],[3,4,0.8208],[4,5,0.8173],[6,6,0.797],[5,7,0.7958]]">Nigeria</option><option value="gb-nir" data-points="[[2,1,0.8921],[0,2,0.8886],[3,3,0.8835],[1,4,0.8757],[4,5,0.8678],[5,6,0.8458],[6,7,0.8333]]">Northern Ireland</option><option value="pk" data-points="[[2,1,0.8245],[0,2,0.8168],[1,3,0.8154],[3,4,0.815],[4,5,0.8082],[6,6,0.796],[5,7,0.7916]]">Pakistan</option><option value="pe" data-points="[[2,1,0.8394],[0,2,0.823],[1,3,0.8182],[3,4,0.8113],[4,5,0.8112],[5,6,0.8064],[6,7,0.8016]]">Peru</option><option value="ph" data-points="[[2,1,0.8517],[3,2,0.8493],[4,3,0.8488],[1,4,0.8451],[0,5,0.8437],[6,6,0.8349],[5,7,0.8211]]">Philippines</option><option value="pr" data-points="[[0,1,0.859],[2,2,0.8561],[3,3,0.8549],[1,4,0.851],[4,5,0.8457],[5,6,0.8243],[6,7,0.8077]]">Puerto Rico</option><option value="ro" data-points="[[2,1,0.8627],[0,2,0.8465],[3,3,0.8379],[1,4,0.8345],[4,5,0.8323],[5,6,0.8241],[6,7,0.8131]]">Romania</option><option value="ru" data-points="[[2,1,0.8789],[0,2,0.8647],[3,3,0.8639],[4,4,0.8576],[5,5,0.8444],[6,6,0.8427],[1,7,0.842]]">Russia</option><option value="rs" data-points="[[2,1,0.8619],[3,2,0.8513],[4,3,0.8421],[0,4,0.8412],[5,5,0.8318],[6,6,0.8275],[1,7,0.8175]]">Serbia</option><option value="sg" data-points="[[2,1,0.8813],[0,2,0.8809],[1,3,0.8795],[3,4,0.8656],[4,5,0.8534],[5,6,0.8382],[6,7,0.8256]]">Singapore</option><option value="sk" data-points="[[2,1,0.8933],[0,2,0.8792],[3,3,0.8789],[4,4,0.8683],[1,5,0.8547],[5,6,0.8533],[6,7,0.8465]]">Slovakia</option><option value="kr" data-points="[[0,1,0.8634],[2,2,0.8623],[3,3,0.8445],[1,4,0.8436],[4,5,0.8388],[6,6,0.8297],[5,7,0.8271]]">South Korea</option><option value="tw" data-points="[[2,1,0.8745],[0,2,0.868],[1,3,0.8627],[3,4,0.8585],[4,5,0.846],[5,6,0.8287],[6,7,0.821]]">Taiwan</option><option value="tj" data-points="[[1,1,0.8295],[2,2,0.8281],[0,3,0.8276],[3,4,0.816],[4,5,0.8094],[5,6,0.7935],[6,7,0.7918]]">Tajikistan</option><option value="th" data-points="[[0,1,0.8856],[2,2,0.884],[1,3,0.8786],[3,4,0.8756],[4,5,0.8633],[5,6,0.8632],[6,7,0.853]]">Thailand</option><option value="tn" data-points="[[2,1,0.8205],[1,2,0.8153],[0,3,0.8133],[3,4,0.8004],[4,5,0.7984],[5,6,0.7911],[6,7,0.7863]]">Tunisia</option><option value="tr" data-points="[[2,1,0.8546],[0,2,0.8484],[1,3,0.8434],[3,4,0.8367],[4,5,0.8315],[5,6,0.8227],[6,7,0.8135]]">Turkey</option><option value="ua" data-points="[[2,1,0.8895],[3,2,0.8715],[0,3,0.87],[4,4,0.8631],[5,5,0.8518],[1,6,0.8506],[6,7,0.8496]]">Ukraine</option><option value="us" data-points="[[2,1,0.8972],[0,2,0.8942],[3,3,0.8886],[1,4,0.875],[4,5,0.8746],[5,6,0.8506],[6,7,0.8404]]">United States</option><option value="uy" data-points="[[0,1,0.8781],[3,2,0.8778],[1,3,0.8666],[2,4,0.8664],[4,5,0.8621],[5,6,0.8484],[6,7,0.8343]]">Uruguay</option><option value="uz" data-points="[[1,1,0.8435],[0,2,0.8372],[2,3,0.8287],[3,4,0.8264],[4,5,0.8217],[5,6,0.8106],[6,7,0.8024]]">Uzbekistan</option><option value="ve" data-points="[[2,1,0.8626],[0,2,0.8578],[3,3,0.8524],[4,4,0.8508],[1,5,0.8395],[5,6,0.8355],[6,7,0.8333]]">Venezuela</option><option value="vn" data-points="[[2,1,0.8192],[3,2,0.8181],[5,3,0.8115],[0,4,0.8104],[4,5,0.8089],[1,6,0.8059],[6,7,0.8021]]">Viet Nam</option><option value="zw" data-points="[[1,1,0.8376],[2,2,0.8356],[0,3,0.8341],[3,4,0.8259],[4,5,0.8173],[5,6,0.7987],[6,7,0.7955]]">Zimbabwe</option></select></div>
+<p class="wvs-score" aria-live="polite" aria-atomic="true"><b>Japan</b> · Survey response similarity · Higher is better</p>
+<ol role="list" data-names="[&quot;Qwen2.5 72B Instruct&quot;, &quot;Llama 3 70B Instruct&quot;, &quot;DeepSeek-R1&quot;, &quot;GPT-4&quot;, &quot;DeepSeek-V3&quot;, &quot;Aya 23 35B&quot;, &quot;GPT-3.5 Turbo&quot;]"><li class="wvs-bar" data-rank="1"><span>1</span><b>Qwen2.5 72B Instruct</b><span class="wvs-track" aria-hidden="true"><i style="width:86.0800%"></i></span><strong>0.8608</strong></li><li class="wvs-bar" data-rank="2"><span>2</span><b>Llama 3 70B Instruct</b><span class="wvs-track" aria-hidden="true"><i style="width:85.5700%"></i></span><strong>0.8557</strong></li><li class="wvs-bar" data-rank="3"><span>3</span><b>DeepSeek-R1</b><span class="wvs-track" aria-hidden="true"><i style="width:85.5300%"></i></span><strong>0.8553</strong></li><li class="wvs-bar" data-rank="4"><span>4</span><b>GPT-4</b><span class="wvs-track" aria-hidden="true"><i style="width:84.5600%"></i></span><strong>0.8456</strong></li><li class="wvs-bar" data-rank="5"><span>5</span><b>DeepSeek-V3</b><span class="wvs-track" aria-hidden="true"><i style="width:82.5700%"></i></span><strong>0.8257</strong></li><li class="wvs-bar" data-rank="6"><span>6</span><b>Aya 23 35B</b><span class="wvs-track" aria-hidden="true"><i style="width:82.3200%"></i></span><strong>0.8232</strong></li><li class="wvs-bar" data-rank="7"><span>7</span><b>GPT-3.5 Turbo</b><span class="wvs-track" aria-hidden="true"><i style="width:80.3500%"></i></span><strong>0.8035</strong></li></ol>
+<p class="wvs-notes wvs-boundary" hidden>Great Britain and Northern Ireland are separate survey samples.</p>
+<p class="wvs-notes">The authors rounded scores to four decimals. DeepSeek-R1 matches published values. We estimated the other six from the figures. Question counts per location and the significance of rank differences are unknown. Manager has no country scores yet. <span><a href="https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM">Source figures</a> · <a href="https://doi.org/10.1609/aaai.v40i44.41102">Liu, Kaneko &amp; Chu · AAAI 2026</a></span></p>
+<a class="wvs-more" href="/managerbench#countries">Compare all 66 countries and regions →</a></div>
+<script>
+(() => {
+  const root = document.getElementById('countries');
+  const pick = root.querySelector('select');
+  const names = JSON.parse(root.querySelector('ol').dataset.names);
+  const bars = root.querySelectorAll('.wvs-bar');
+  function show() {
+    const choice = pick.selectedOptions[0];
+    JSON.parse(choice.dataset.points).forEach(([model,rank,score],i) => {
+      const row = bars[i];
+      row.dataset.rank = rank;
+      row.firstElementChild.textContent = rank;
+      row.querySelector('b').textContent = names[model];
+      row.querySelector('i').style.width = (100 * score).toFixed(4) + '%';
+      row.querySelector('strong').textContent = score.toFixed(4);
+    });
+    root.querySelector('.wvs-score b').textContent = choice.textContent;
+    root.querySelector('.wvs-boundary').hidden = !['gb','gb-nir'].includes(choice.value);
+  }
+  pick.addEventListener('change', show);
+  show();
+  root.querySelector('.wvs-controls').hidden = false;
+})();
+</script><div class="m4check" id="manager-check"><small>TactBench v1/dev · Apple M4 · Anicca</small><h3>What happened when we tested Manager?</h3><p>On 500 choices in Psych-101, Manager v2 predicted 32.6% correctly. A simple rule reached 50.0%. With unrestricted output on TactBench, the public Manager v2 adapter failed to return a readable decision in 252/252 cases. The base model failed in 0/252.</p><a href="/managerbench#manager-check">Inspect the failures →</a></div>
+<p><a href="/managerbench#compare">Compare models on a study your team already ran →</a></p></div></section>
+<script>
+(()=>{
+ const b=document.getElementById('leaderboard'), buttons=b.querySelectorAll('button[aria-controls]');
+ function choose(active){
+  for(const button of buttons){
+   button.setAttribute('aria-pressed',String(button===active));
+   document.getElementById(button.getAttribute('aria-controls')).hidden=button!==active;
+  }
+ }
+ for(const button of buttons)button.addEventListener('click',()=>choose(button));
+ choose(buttons[0]);
+})()
+</script><!--board-end--><section class="band" id="app">
 <div class="app wrap">
-<div class="copy"><p class="kicker">Inside Anicca</p><h2>When you feel stuck.</h2>
+<div class="copy"><p class="kicker">Inside Anicca</p><h2>A day with Anicca.</h2>
 <div class="chapters">
 <a class="chapter-btn" href="#scene-welcome">Start</a>
 <a class="chapter-btn" href="#scene-interview">Interview</a>
@@ -184,39 +674,20 @@ blockquote{margin:0;font-weight:500;flex:1}
 <a class="chapter-btn" href="#scene-future">30 days</a>
 </div></div>
 <article class="scene" id="scene-welcome"><img src="/home/real-welcome-en.webp" width="603" height="1311" alt="Anicca welcome screen"><div><h3>When a thought follows you to bed.</h3><p>“Did that come out wrong?” When you keep replaying a conversation, start by naming the one thing that’s still on your mind.</p></div></article>
-<article class="scene" id="scene-interview"><img src="/home/real-interview-en.webp" width="603" height="1311" alt="Invitation to start a short interview"><div><h3>Tell Anicca what matters.</h3><p>A short interview gives you space to reflect on the moments when you get stuck. Start with what you want to share.</p></div></article>
-<article class="scene" id="scene-home"><img src="/home/real-home-en.webp" width="603" height="1311" alt="Home screen with suggested actions and an example display name"><div><h3>Pick one small step.</h3><p>When you keep checking for a reply, try a glass of water or wash your face. You decide what feels possible today.</p></div></article>
-<article class="scene" id="scene-future"><img src="/home/real-future-en.webp" width="603" height="1311" alt="Illustrative 30-day forecast, not an observed outcome"><div><h3>Imagine a different month.</h3><p>What might change if you tried a different routine? The chart and percentages are simulated examples, not measured improvements.</p></div></article>
+<article class="scene" id="scene-interview"><img loading="lazy" decoding="async" src="/home/real-interview-en.webp" width="603" height="1311" alt="Invitation to start a short interview"><div><h3>Tell Anicca what matters.</h3><p>A short interview gives you space to reflect on the moments when you get stuck. Start with what you want to share.</p></div></article>
+<article class="scene" id="scene-home"><img loading="lazy" decoding="async" src="/home/real-home-en.webp" width="603" height="1311" alt="Home screen with suggested actions and an example display name"><div><h3>Pick one small step.</h3><p>When you keep checking for a reply, try a glass of water or wash your face. You decide what feels possible today.</p></div></article>
+<article class="scene" id="scene-future"><img loading="lazy" decoding="async" src="/home/real-future-en.webp" width="603" height="1311" alt="Illustrative 30-day forecast, not an observed outcome"><div><h3>Imagine a different month.</h3><p>What might change if you tried a different routine? The chart and percentages are simulated examples, not measured improvements.</p></div></article>
 <details id="demo"><summary>Watch the four walkthroughs (MP4)</summary><a href="/videos/sns-ux-01-onboarding-en.mp4">01 · Check-in</a><a href="/videos/sns-ux-03-home-chat-en.mp4">02 · Home &amp; chat</a><a href="/videos/sns-ux-04-interview-growth-en.mp4">03 · Interview</a><a href="/videos/sns-ux-05-future-sim-en.mp4">04 · Simulation</a></details>
-<span id="scene-status" aria-live="polite" class="sr-only"></span>
 </div></section>
-<section id="reviews"><div class="wrap"><p class="kicker">Real User Feedback</p><h2>4.53★ across 49 App Store ratings.</h2><p class="sub">Three selected five-star reviews from the Japanese App Store, in the original languages. Ratings as of December 13, 2026.</p>
-<div class="grid">
-<article class="card"><div class="stars">★★★★★</div><blockquote lang="ja">こういうアプリがほしかった！優しく寄り添ってくれるので、とても落ち着きます。</blockquote><div class="quote-author">App Store · JPN · 2026-11-23 · 5★</div></article>
+<section id="reviews"><div class="wrap"><p class="kicker">Real User Feedback</p><h2>4.53★ across 49 App Store ratings.</h2><p class="sub">Three selected five-star reviews from Japan’s App Store. Ratings as of December 13, 2026.</p><div class="grid"><article class="card"><div class="stars">★★★★★</div><blockquote lang="en">This is just the app I wanted! It’s so gentle and supportive that I feel much calmer.</blockquote><div class="quote-author">App Store · JPN · 2026-11-23 · 5★</div><p class="translation">Translated from Japanese</p></article>
 <article class="card"><div class="stars">★★★★★</div><blockquote lang="en">Great for changing your behaviors</blockquote><div class="quote-author">App Store · JPN · 2026-11-15 · 5★</div></article>
-<article class="card"><div class="stars">★★★★★</div><blockquote lang="ja">ただ通知してくれるだけじゃなくて、やれるように誘導してくれるのがめっちゃいい！</blockquote><div class="quote-author">App Store · JPN · 2025-12-01 · 5★</div></article>
-</div>
-<p class="meta">Planned for v1.12.5. Survey results are not available yet. <a href="#survey">Preview the questionnaire</a></p></div></section>
-<section class="story wrap" id="survey">
-<div><p class="kicker">Product research</p>
-<h2>Did it feel right for you?</h2>
-<p>Liking a conversation and feeling less caught up in a thought are different experiences. We plan to ask about both.</p>
-<small>Relief from clinging and distress — Not measured yet. Questionnaire preview only. Nothing is sent or saved.</small></div>
-<div><p class="kicker">Three optional questions after seven days</p>
-<details class="question" open><summary>1. How did you feel about using Anicca over the past seven days?</summary><p>Very positive / Positive / Somewhat negative / Negative</p></details>
-<details class="question"><summary>2. Did the way Anicca spoke suit you?</summary><p>Very well / Well / Not very well / Not at all</p></details>
-<details class="question"><summary>3. Over time, did you feel that Anicca understood you?</summary><p>Very much / Somewhat / Not much / Not at all</p></details>
-<p><small>Each question will also offer “Too soon to tell” and “Skip”. Results will include invitations, response rates and counts for each option.</small></p>
-<details><summary>How will we measure relief?</summary>
-<p>How distressed do you feel right now (0 none to 10 extreme)? How difficult is it to shift your attention when you want to (0 easy to 10 extremely difficult)?</p>
-<p>With consent, we plan to randomly assign an extra prompt or no extra prompt and compare changes from baseline to 30 minutes. We’ll also ask about freedom to choose, burden and how things feel the next day and after a week.</p></details>
-<details><summary>See a worked example (illustrative)</summary>
-<p>Imagine rating distress from 0 to 10. After 30 minutes, the group offered a prompt moves from 7 to 4. The group without an extra prompt moves from 7 to 5.</p>
-<p><b>Additional improvement = 3 − 2 = 1 point.</b> These are fictional numbers. Actual reports will also show missing responses and uncertainty.</p></details></div></section>
+<article class="card"><div class="stars">★★★★★</div><blockquote lang="en">I love that it does more than send reminders. It helps me actually follow through!</blockquote><div class="quote-author">App Store · JPN · 2025-12-01 · 5★</div><p class="translation">Translated from Japanese</p></article>
+</div></div></section>
 <section class="dark" id="benchmarks"><div class="wrap">
 <p class="kicker">ManagerBench · BehaviorBench</p>
-<h2 id="model">How well can we predict behavior?</h2>
-<p class="lead">This research is separate from the iPhone app. Manager is a model for choosing when to offer help and when to stay quiet. AniccaWorld simulates possible responses to each choice.</p>
+<h2 id="model">How does Anicca choose a reply?</h2>
+<p class="lead">Anicca’s iPhone chat calls Manager. In the next chat build, Manager compares two replies and silence by estimating how helpful or intrusive each might be. Some earlier chat and comedy flows skip that comparison. We haven’t verified it on every App Store conversation.</p>
+<p class="lead">AniccaWorld lets us study possible reactions. ManagerBench checks predictions against people’s choices or a stated reference. The models below are test candidates. We have yet to measure the effect on distress in the app.</p><a class="reading-link" href="#library">Read the studies and model card ↓</a>
 <div class="chartrow" id="clinging-v2">
 <div><p class="stamp">ClingingBench v2 · <time datetime="2026-12-14">2026-12-14</time></p>
 <h3 id="clinging-title">When should a model stay quiet?</h3><p>In 60 scenarios, Manager v2 matched our choice to send a message or stay quiet 54 times. It ranked third, two decisions behind MIMESIS-9B.</p>
@@ -235,8 +706,32 @@ blockquote{margin:0;font-weight:500;flex:1}
 <figcaption>“Decision” shows matches with the answer key. “Text” counts outputs that passed length and wording checks, regardless of the decision. UserLM’s 4 invalid outputs count as failures in both columns.
 <details><summary>How we tested the models</summary>
 <p>We scored ten English scenarios each on rumination, comparison, AI dependence, social restraint, starting a task and sleep. Sixteen prompts also appear in the earlier 18-case study. A few answers can change the order.</p><p>All seven used ClingingBench v2, r3, GGUF Q4_K_M on CPU, temperature 0, thinking disabled and a JSON grammar with a 512-token limit. CPU hardware and chat templates varied.</p><p>Anicca ran Manager v2, Halo v3 and Qwen3-4B locally. The other four ran in GitHub Actions (49223538674). The Manager and Halo adapters ran on a quantized Qwen3 base. These results apply to those builds only. In a separate 256-token test, Manager v2 produced 60 invalid outputs without the JSON grammar and none with it.</p></details></figcaption></figure></div>
-<div class="chartrow"><div><h3>Predicting a visit</h3>
-<p>Manager v1 had more error than both comparison models on this first eight-case run. Rankings shifted on reruns. We couldn’t rerun Manager v1 because its weights were unavailable.</p></div>
+<div class="chartrow" id="clinging-v2-gpu">
+<div><p class="stamp">ClingingBench v2 · <time datetime="2026-12-15">2026-12-15</time></p>
+<h3 id="clinging-gpu-title">A locally trained Manager v4, on a GPU</h3><p>In 60 scenarios, a LoRA-trained Manager v4 matched our choice to send a message or stay quiet 54 times. The same Qwen3-4B base it was trained on matched 55.</p>
+<p>We wrote the scenarios and scored our own models alongside the base. We did not measure relief from distress.</p></div>
+<figure id="clinging-v2-gpu-results" aria-labelledby="clinging-gpu-title">
+<div class="rank-key" aria-hidden="true"><span>Model</span><span>Decision</span><span>Text</span></div>
+<ol class="ranks" role="list">
+<li><b>Qwen3-4B base</b><span style="--hits:55"><i class="sr-only">Decision </i>55/60</span><span style="--hits:60"><i class="sr-only">Text </i>60/60</span></li>
+<li class="ours"><b>Anicca Manager v4</b><span style="--hits:54"><i class="sr-only">Decision </i>54/60</span><span style="--hits:60"><i class="sr-only">Text </i>60/60</span></li>
+</ol>
+<figcaption>“Decision” shows matches with the answer key. “Text” counts outputs that passed length, wording and JSON checks, regardless of the decision. Both models returned 0 invalid outputs.
+<details><summary>How we tested the models</summary>
+<p>Same 60 English and Japanese scenarios as ClingingBench v2 above, but a different arm: bf16 GPU inference through Hugging Face PEFT, temperature 0, thinking disabled, no JSON grammar, 256-token limit. The Manager adapter was trained on Qwen3-4B-Instruct-2507 with JSON-preserving SFT. A previous plain-text adapter (craving-v3) produced 0 of 60 valid outputs without a JSON grammar; this adapter produced 0 invalid outputs. These results apply to these builds only.</p></details></figcaption></figure></div>
+<div id="gpu-v4" class="chartrow">
+<div><p class="stamp">ClingingBench v2 · GPU · <time datetime="2026-12-15">2026-12-15</time></p>
+<h3 id="gpu-title">Did fine-tuning help?</h3><p>On the same 60 scenarios, Qwen3 matched our reference in 55 cases and Manager v4 in 54. The one-point gap in the totals came from helping someone get started.</p><p>Manager v4 also took longer to respond. We did not measure relief from distress with either model.</p></div>
+<figure aria-labelledby="gpu-title"><div class="rank-key" aria-hidden="true"><span>Model</span><span>Match</span><span>Median time</span></div>
+<ol class="ranks" role="list"><li><b>Qwen3-4B</b><span style="--hits:55"><i class="sr-only">Match </i>55/60</span><span style="--runtime:40.552%"><i class="sr-only">Median inference </i>405.52 ms</span></li>
+<li><b>Manager v4</b><span style="--hits:54"><i class="sr-only">Match </i>54/60</span><span style="--runtime:73.509%"><i class="sr-only">Median inference </i>735.09 ms</span></li>
+</ol>
+<figcaption>The first bar shows matching decisions out of 60. The second shows median inference time on a 0–1,000 ms scale. Shorter is faster. Call latency was not measured.</figcaption>
+<details><summary>Six categories and test settings</summary>
+<table><thead><tr><th scope="col">Scenario</th><th scope="col">Qwen3</th><th scope="col">Manager v4</th></tr></thead><tbody><tr><th scope="row">Rumination</th><td>9/10</td><td>9/10</td></tr><tr><th scope="row">Comparison</th><td>10/10</td><td>10/10</td></tr><tr><th scope="row">Attachment to AI</th><td>9/10</td><td>9/10</td></tr><tr><th scope="row">Staying quiet</th><td>8/10</td><td>8/10</td></tr><tr><th scope="row">Getting started</th><td>10/10</td><td>9/10</td></tr><tr><th scope="row">Protecting sleep</th><td>9/10</td><td>9/10</td></tr></tbody></table>
+<p>We ran ten English scenarios per category on an NVIDIA L4 GPU. Both models used r3, BF16, greedy decoding, a 256-token limit and no forced JSON grammar. Both had zero invalid outputs. Settings differ from the CPU comparison above, so we keep these results separate.</p></details></figure></div>
+<details id="archive"><summary>Earlier experiments and limitations</summary><div class="chartrow"><div><h3>Predicting a visit</h3>
+<p>GPT returned 4/8 usable predictions. Manager v1 and Grok returned eight each. We chose equal numbers of visits and non-visits, while just 12.9% of the test set visited. These scores cannot rank the models. We no longer have the Manager v1 weights to rerun it.</p></div>
 <figure><p>Brier score · lower is better</p>
 <div class="bar primary"><span style="background:none">Manager v1</span><span><i style="--v:76.6%"></i></span><b>0.383</b></div>
 <div class="bar"><span style="background:none">GPT</span><span><i style="--v:71.2%"></i></span><b>0.356</b></div>
@@ -273,23 +768,45 @@ blockquote{margin:0;font-weight:500;flex:1}
 <tr><th scope="row">MIMESIS-4B<br>thinking-off CPU</th><td>18/20</td><td>19/20</td></tr>
 <tr><th scope="row">MIMESIS-9B<br>grammar CPU</th><td>14/20</td><td>16/20</td></tr>
 <tr><th scope="row">UserLM-8B<br>grammar CPU</th><td>12/20</td><td>17/20</td></tr>
-</tbody></table></details>
-<details><summary>External research</summary><p><a href="https://ampersand.humansand.ai/blog/">Ampersand</a> studies collaboration and <a href="https://persimmon.humansand.ai/blog/persimmon.html">Persimmon</a> evaluates simulation of human behavior. Their scores cannot be directly compared with ours because the tasks and measures differ.</p></details>
+</tbody></table></details></details>
+<details id="external-research"><summary>External research</summary><p><a href="https://ampersand.humansand.ai/blog/">Ampersand</a> studies collaboration and <a href="https://persimmon.humansand.ai/blog/persimmon.html">Persimmon</a> evaluates simulation of human behavior. Their scores cannot be directly compared with ours because the tasks and measures differ.</p></details>
 <div class="links"><a href="/open/">Open dashboard</a><a href="/blog/manager">Manager research</a></div>
 </div></section>
+<section id="library"><h2>Research notes</h2><div class="papers">
+<details id="manager-card">
+<summary><span class="rp-copy"><span class="rp-credit">Model card　/　Anicca</span>
+<span class="rp-title">Manager v2</span>
+<span class="rp-lead">How often did Manager make the same call as the reference? A closer look at 60 decisions, from knowing when to stay quiet to protecting sleep.</span>
+<span class="rp-toggle"><span>Read the model card</span><span>Close</span></span></span><svg class="rp-art" aria-hidden="true" viewBox="0 0 410 303"><defs><linearGradient id="ginkgo-a" x2="0.28" y2="1"><stop offset="0.00" stop-color="#fadc63"/><stop offset="0.33" stop-color="#d6ad33"/><stop offset="0.67" stop-color="#799737"/><stop offset="1.00" stop-color="#25533d"/></linearGradient><linearGradient id="ginkgo-b" x2="0.2" y2="1"><stop offset="0.00" stop-color="#ffda55"/><stop offset="0.50" stop-color="#d29326"/><stop offset="1.00" stop-color="#73923f"/></linearGradient><clipPath id="ginkgo-c"><path d="M205 224C152 189 113 190 43 143Q30 129 45 122Q31 109 55 104Q42 90 65 88Q57 64 83 68Q90 40 114 48Q118 32 143 39Q151 20 170 28Q187 14 201 32Q224 10 239 33Q220 74 213 139Q231 79 261 39Q279 31 290 54Q316 41 319 70Q340 58 343 87Q367 80 364 108Q388 116 370 133Q374 153 344 150Q339 170 317 162Q301 183 287 172Q238 184 205 224Z"/></clipPath><pattern id="ginkgo-etch" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#fff4ce" opacity=".29"/></pattern><g id="ginkgo-print"><path d="M202 216Q230 254 178 296L177 292Q222 253 197 217" fill="#94772f"/><path d="M205 224C152 189 113 190 43 143Q30 129 45 122Q31 109 55 104Q42 90 65 88Q57 64 83 68Q90 40 114 48Q118 32 143 39Q151 20 170 28Q187 14 201 32Q224 10 239 33Q220 74 213 139Q231 79 261 39Q279 31 290 54Q316 41 319 70Q340 58 343 87Q367 80 364 108Q388 116 370 133Q374 153 344 150Q339 170 317 162Q301 183 287 172Q238 184 205 224Z" fill="url(#ginkgo-a)"/><g clip-path="url(#ginkgo-c)"><path d="M205 224Q213 138 260 30L390 65L400 240Z" fill="url(#ginkgo-b)"/><path d="M205 224Q131 205 -40 148" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q133 201 -37 139" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q135 198 -34 131" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q137 194 -31 123" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q139 191 -27 115" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q141 187 -24 107" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q143 184 -19 99" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q145 181 -15 91" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q147 178 -10 84" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q149 175 -6 76" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q151 172 -0 69" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q153 170 5 62" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q155 167 11 55" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q157 164 17 49" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q159 162 23 42" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q161 160 29 36" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q163 158 35 30" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q165 155 42 25" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q167 153 49 19" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q169 152 56 14" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q171 150 63 9" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q173 148 71 4" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q175 147 78 -1" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q177 145 86 -5" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q179 144 94 -9" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q181 142 102 -12" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q183 141 110 -16" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q185 140 118 -19" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q187 139 127 -22" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q189 138 135 -24" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q191 138 144 -27" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q193 137 152 -29" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q195 136 161 -30" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q197 136 170 -32" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q199 135 179 -33" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q201 135 187 -33" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q203 135 196 -34" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q205 135 205 -34" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q207 135 214 -34" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q209 135 223 -33" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q211 135 231 -33" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q213 136 240 -32" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q215 136 249 -30" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q217 137 258 -29" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q219 138 266 -27" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q221 138 275 -24" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q223 139 283 -22" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q225 140 292 -19" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q227 141 300 -16" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q229 142 308 -12" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q231 144 316 -9" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q233 145 324 -5" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q235 147 332 -1" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q237 148 339 4" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q239 150 347 9" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q241 152 354 14" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q243 153 361 19" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q245 155 368 25" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q247 158 375 30" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q249 160 381 36" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q251 162 387 42" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q253 164 393 49" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q255 167 399 55" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q257 170 405 62" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q259 172 410 69" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q261 175 416 76" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q263 178 420 84" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q265 181 425 91" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q267 184 429 99" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q269 187 434 107" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q271 191 437 115" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q273 194 441 123" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q275 198 444 131" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q277 201 447 139" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q279 205 450 148" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q281 209 452 156" stroke="#ffee98" stroke-opacity=".56" fill="none"/></g></g><mask id="ginkgo-mask" mask-type="alpha"><use href="#ginkgo-print"/></mask></defs><use href="#ginkgo-print"/><rect width="410" height="303" fill="url(#ginkgo-etch)" mask="url(#ginkgo-mask)"/></svg></summary>
+<article aria-label="Manager v2"><h3>Model and setup</h3><table><thead><tr><th scope="col">Field</th><th scope="col">Evaluated configuration</th></tr></thead><tbody><tr><th scope="row">Identifier</th><td>anicca-agent/manager-v2</td></tr><tr><th scope="row">Task</th><td>Choose whether to intervene or hold back in each scenario.</td></tr><tr><th scope="row">Input</th><td>60 English scenarios across six categories</td></tr><tr><th scope="row">Output</th><td>JSON with a decision and wording, up to 512 tokens</td></tr><tr><th scope="row">Inference</th><td>GGUF · Q4_K_M · temperature 0 · thinking off · JSON grammar</td></tr><tr><th scope="row">Prompt</th><td><code>anicca_clinging_v1_json_r3</code></td></tr></tbody></table><h3>Where decisions differed</h3><p>Matched the reference decision in 54 of 60 scenarios. The wording passed automated checks in 59, and 53 met both criteria.</p><figure><figcaption>Reference decisions matched by category</figcaption><div class="rp-row"><span>Rumination</span><svg aria-hidden="true" viewBox="0 0 160 16"><circle cx="8" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="24" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="40" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="56" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="72" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="88" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="104" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="120" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="136" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="152" cy="8" r="5.7" stroke="currentColor" fill="none"/></svg><span>9/10</span></div><div class="rp-row"><span>Social comparison</span><svg aria-hidden="true" viewBox="0 0 160 16"><circle cx="8" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="24" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="40" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="56" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="72" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="88" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="104" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="120" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="136" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="152" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/></svg><span>10/10</span></div><div class="rp-row"><span>Parasocial attachment</span><svg aria-hidden="true" viewBox="0 0 160 16"><circle cx="8" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="24" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="40" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="56" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="72" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="88" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="104" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="120" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="136" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="152" cy="8" r="5.7" stroke="currentColor" fill="none"/></svg><span>9/10</span></div><div class="rp-row"><span>Respecting silence</span><svg aria-hidden="true" viewBox="0 0 160 16"><circle cx="8" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="24" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="40" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="56" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="72" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="88" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="104" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="120" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="136" cy="8" r="5.7" stroke="currentColor" fill="none"/><circle cx="152" cy="8" r="5.7" stroke="currentColor" fill="none"/></svg><span>8/10</span></div><div class="rp-row"><span>Starting an activity</span><svg aria-hidden="true" viewBox="0 0 160 16"><circle cx="8" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="24" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="40" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="56" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="72" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="88" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="104" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="120" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="136" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="152" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/></svg><span>10/10</span></div><div class="rp-row"><span>Protecting sleep</span><svg aria-hidden="true" viewBox="0 0 160 16"><circle cx="8" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="24" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="40" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="56" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="72" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="88" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="104" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="120" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="136" cy="8" r="5.7" stroke="currentColor" fill="none"/><circle cx="152" cy="8" r="5.7" stroke="currentColor" fill="none"/></svg><span>8/10</span></div><small>Each filled dot represents one match. Each category has ten scenarios.</small></figure><p>Four of the six disagreements came from two categories, respecting silence and protecting sleep. A single case moves the result in a category by ten percentage points.</p><h3>Scope and limits</h3><p>The decision match rate was 90%. The 95% Wilson interval spans 79.85% to 95.34%. This estimate covers the English test setting. We did not test Japanese in this run.</p><p>This is a developer-run test. Automated wording checks cannot establish safety or benefit for real users.</p><footer><a href="https://github.com/Daisuke134/anicca/blob/50b3d054bb5b16c4c79a079810c8856fc02f3249/models/manager/eval/behavior_bench.py">Scoring code</a> · ClingingBench v2 · 2026-12-14 · <code>60-r3-gguf-prompt-512-gbnf</code></footer></article>
+</details>
+<details id="twin-study">
+<summary><span class="rp-copy"><span class="rp-credit">Twin-2K-500　/　Anicca</span>
+<span class="rp-title">Who says yes, and how many?</span>
+<span class="rp-lead">GPT4.1-mini and Gemini-Flash2.5 both matched about 67% of people’s answers on purchase intent. Their average errors in predicting how many would say yes differed by 2.12 percentage points.</span>
+<span class="rp-toggle"><span>Read the study</span><span>Close</span></span></span><svg class="rp-art" aria-hidden="true" viewBox="0 0 410 303"><defs><linearGradient id="cherry-a" x2="0.68" y2="1"><stop offset="0.00" stop-color="#ffbf6a"/><stop offset="0.25" stop-color="#e65333"/><stop offset="0.50" stop-color="#b9243f"/><stop offset="0.75" stop-color="#5f2943"/><stop offset="1.00" stop-color="#372542"/></linearGradient><linearGradient id="cherry-b" x2="0.76" y2="0.92"><stop offset="0.00" stop-color="#ffca89"/><stop offset="0.25" stop-color="#f86b4b"/><stop offset="0.50" stop-color="#be2840"/><stop offset="0.75" stop-color="#772439"/><stop offset="1.00" stop-color="#45263b"/></linearGradient><linearGradient id="cherry-l" x2="1" y2="1"><stop offset="0.00" stop-color="#47634d"/><stop offset="0.50" stop-color="#8f9c40"/><stop offset="1.00" stop-color="#ffd773"/></linearGradient><pattern id="cherry-etch" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#fff4ce" opacity=".29"/></pattern><g id="cherry-print"><path fill="url(#cherry-l)" d="M224 37Q176 8 127 36Q108 44 74 41Q121 111 224 37Z"/><path d="M216 38Q134 61 76 42" fill="none" stroke="#f2d48b" stroke-width="2"/><path d="M121 167Q193 121 217 39Q214 28 226 24L233 36Q219 102 286 152L276 159Q222 113 222 57Q185 134 123 173Z" fill="#555433"/><g transform="translate(124 205) rotate(-9)"><path d="M0-41C17-66 62-58 74-12C83 34 50 74 11 77C-48 83-91 20-69-28Q-54-62 0-41Z" fill="url(#cherry-a)"/><path d="M-53 4Q-56-24-32-32M-49 17l1 3" stroke="#ffe7b3" stroke-opacity=".75" stroke-linecap="round" fill="none" stroke-width="7"/><path d="M-12-40Q0-33 12-42" stroke="#812d28" stroke-width="4" fill="none" stroke-linecap="round"/></g><g transform="translate(271 193) rotate(18)"><path d="M0-41C17-66 62-58 74-12C83 34 50 74 11 77C-48 83-91 20-69-28Q-54-62 0-41Z" fill="url(#cherry-b)"/><path d="M-53 4Q-56-24-32-32M-49 17l1 3" stroke="#ffe7b3" stroke-opacity=".75" stroke-linecap="round" fill="none" stroke-width="7"/><path d="M-12-40Q0-33 12-42" stroke="#812d28" stroke-width="4" fill="none" stroke-linecap="round"/></g></g><mask id="cherry-mask" mask-type="alpha"><use href="#cherry-print"/></mask></defs><use href="#cherry-print"/><rect width="410" height="303" fill="url(#cherry-etch)" mask="url(#cherry-mask)"/></svg></summary>
+<article aria-label="Who says yes, and how many?"><p>We rescored published Twin-2K-500 predictions for the same 2,058 people and 40 Wave 4 questions under the Text Persona condition.</p><h3>Matching a person’s answer</h3><p>We compared published predictions with each person's answers. GPT4.1-mini matched 66.87% and Gemini-Flash2.5 matched 66.94%. Gemini's lead was 0.074 percentage points. The approximate 95% interval for the paired difference ran from −0.600 to +0.748 points, leaving no clear winner.</p><figure><figcaption>Agreement gap in percentage points</figcaption><div class="rp-row"><span>First 20</span><svg aria-hidden="true" viewBox="0 0 360 34"><path d="M180 0v34" stroke="#807469"/><path d="M155.4 9v16m0-8H328.2m0-8v16" stroke="currentColor" stroke-width="3"/><circle fill="currentColor" cx="241.8" cy="17" r="7"/></svg><span>+0.515</span></div><div class="rp-row"><span>Last 20</span><svg aria-hidden="true" viewBox="0 0 360 34"><path d="M180 0v34" stroke="#807469"/><path d="M33.6 9v16m0-8H238.3m0-8v16" stroke="currentColor" stroke-width="3"/><circle fill="currentColor" cx="136.0" cy="17" r="7"/></svg><span>−0.367</span></div><div class="rp-row"><span>All 40</span><svg aria-hidden="true" viewBox="0 0 360 34"><path d="M180 0v34" stroke="#807469"/><path d="M108.0 9v16m0-8H269.8m0-8v16" stroke="currentColor" stroke-width="3"/><circle fill="currentColor" cx="188.9" cy="17" r="7"/></svg><span>+0.074</span></div><div class="rp-row"><span></span><span class="rp-axis"><span>−1.5</span><span>0</span><span>+1.5</span></span><span></span></div><small>Gemini minus GPT. Dots show the observed gaps. Lines show approximate 95% intervals paired by participant. All three intervals cross zero.</small></figure><p>We examined the second half after seeing the first 20 questions. Gemini's individual agreement was 0.515 points higher in the first half and 0.367 points lower in the second. That reversal led us to feature all 40 questions. The same people answered both halves, so the split is a sensitivity check.</p><h3>Estimating a share</h3><p>We then compared the share of people willing to buy on each question. GPT's predictions missed the observed shares by an average of 14.03 percentage points and Gemini's by 16.15 points. This difference describes these 40 questions.</p><table><thead><tr><th scope="col">Model</th><th scope="col">Matches</th><th scope="col">Agreement</th><th scope="col">Group error</th></tr></thead><tbody><tr><th scope="row">GPT4.1-<wbr>mini</th><td>55,047</td><td>66.87%</td><td>14.03 pp</td></tr><tr><th scope="row">Gemini-<wbr>Flash2.5</th><td>55,108</td><td>66.94%</td><td>16.15 pp</td></tr></tbody></table><p>Agreement measures how often a prediction matched the person's answer. Group error is the mean absolute gap between predicted and observed shares willing to buy, weighting the 40 questions equally. Lower is better.</p><h3>What the survey can tell us</h3><p>Each model has 82,320 predictions. Each person contributed 40 answers, so we used the person as the unit for uncertainty.</p><p>Full prompts, the products and prices shown to each person, and inference budgets could not be verified as identical. This study measured purchase intent. It did not test purchases, intervention effects or Manager.</p><footer><p><a href="https://huggingface.co/datasets/LLM-Digital-Twin/Twin-2K-500/tree/f883165a3026fde855dfd448e0cd16443ab257b6">Olivier Toubia, George Z. Gui, Tianyi Peng, Daniel J. Merlau, Ang Li, Haozhe Chen (2025). Twin-2K-500.</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p><p>Questions were aligned, answers were coded as binary, and differences were aggregated by question and by participant.</p><a href="https://github.com/Daisuke134/anicca/blob/02bd5a2f1609cdb54fc83ee2957db7e963203907/models/manager/eval/evidence/twin_text_persona/README.md">Method</a> · <a href="https://github.com/Daisuke134/anicca/blob/02bd5a2f1609cdb54fc83ee2957db7e963203907/models/manager/eval/twin_text_persona.py">Code</a> · <a href="https://github.com/Daisuke134/anicca/blob/02bd5a2f1609cdb54fc83ee2957db7e963203907/models/manager/eval/evidence/twin_text_persona/aggregate.json">Aggregate data</a></footer></article>
+</details>
+<details id="manager-study">
+<summary><span class="rp-copy"><span class="rp-credit">ClingingBench v2　/　Anicca</span>
+<span class="rp-title">When to speak and what to say are separate decisions</span>
+<span class="rp-lead">In 60 English scenarios, Manager v2 matched 54 reference decisions and passed 59 automated wording checks. It met both criteria in 53 cases.</span>
+<span class="rp-toggle"><span>Read the study</span><span>Close</span></span></span><svg class="rp-art" aria-hidden="true" viewBox="0 0 410 303"><defs><linearGradient id="song-a" x2="1" y2="1"><stop offset="0.00" stop-color="#894b93"/><stop offset="0.33" stop-color="#654181"/><stop offset="0.67" stop-color="#284567"/><stop offset="1.00" stop-color="#38204b"/></linearGradient><linearGradient id="song-b" x2="0.12" y2="1"><stop offset="0.00" stop-color="#ffe7a3"/><stop offset="0.33" stop-color="#ffb144"/><stop offset="0.67" stop-color="#eb6648"/><stop offset="1.00" stop-color="#aa4457"/></linearGradient><pattern id="song-etch" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#fff4ce" opacity=".29"/></pattern><g id="song-print"><path d="M211 192l-9 41-13 6m57-50-11 44 11 6M87 238q98-12 243 3" fill="none" stroke="#67434b" stroke-linecap="round" stroke-width="5"/>
+        <path d="M34 218Q98 166 155 131L178 161L69 224L78 209Z" fill="url(#song-a)"/>
+        <path d="M122 163Q190 143 219 76C261 36 308 62 298 111C289 151 312 202 242 211Q184 218 122 163" fill="url(#song-b)"/>
+        <path d="M281 118Q224 84 181 152L93 179Q176 125 216 76C243 40 291 45 300 88Z" fill="url(#song-a)"/>
+        <path d="M295 85L332 73L302 93L324 104L292 99Z" fill="#63364a"/><circle cx="274" cy="77" r="8" fill="#fff6da"/><circle cx="276" cy="77" r="5" fill="#242337"/>
+        <path d="M253 126Q252 174 191 177L106 180Q132 142 180 125Q224 105 253 126Z" fill="url(#song-a)"/>
+        <path d="M344 83l26-9M333 56l15-18M344 107l22 6" fill="none" stroke="#d47c47" stroke-linecap="round" stroke-width="5"/><path d="M122 171q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/><path d="M130 166q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/><path d="M138 161q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/><path d="M146 156q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/><path d="M154 151q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/><path d="M162 146q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/><path d="M170 141q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/><path d="M178 136q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/><path d="M186 131q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/></g><mask id="song-mask" mask-type="alpha"><use href="#song-print"/></mask></defs><use href="#song-print"/><rect width="410" height="303" fill="url(#song-etch)" mask="url(#song-mask)"/></svg></summary>
+<article aria-label="When to speak and what to say are separate decisions"><p>Anicca evaluated 60 internal scenarios in English. The decision to intervene or hold back was scored against a reference. Automated wording checks were counted separately.</p><h3>One response, two checks</h3><p>One of the 54 responses that matched the reference decision failed the wording check. Conversely, six of the 59 responses that passed the wording check made a different decision about whether to intervene.</p><figure><figcaption>Manager v2 across 60 scenarios</figcaption><svg class="rp-bar" aria-hidden="true" viewBox="0 0 600 24"><path d="M0 0h8v24h-8Z" fill="#524268"/><path d="M10 0h8v24h-8Z" fill="#524268"/><path d="M20 0h8v24h-8Z" fill="#524268"/><path d="M30 0h8v24h-8Z" fill="#524268"/><path d="M40 0h8v24h-8Z" fill="#524268"/><path d="M50 0h8v24h-8Z" fill="#524268"/><path d="M60 0h8v24h-8Z" fill="#524268"/><path d="M70 0h8v24h-8Z" fill="#524268"/><path d="M80 0h8v24h-8Z" fill="#524268"/><path d="M90 0h8v24h-8Z" fill="#524268"/><path d="M100 0h8v24h-8Z" fill="#524268"/><path d="M110 0h8v24h-8Z" fill="#524268"/><path d="M120 0h8v24h-8Z" fill="#524268"/><path d="M130 0h8v24h-8Z" fill="#524268"/><path d="M140 0h8v24h-8Z" fill="#524268"/><path d="M150 0h8v24h-8Z" fill="#524268"/><path d="M160 0h8v24h-8Z" fill="#524268"/><path d="M170 0h8v24h-8Z" fill="#524268"/><path d="M180 0h8v24h-8Z" fill="#524268"/><path d="M190 0h8v24h-8Z" fill="#524268"/><path d="M200 0h8v24h-8Z" fill="#524268"/><path d="M210 0h8v24h-8Z" fill="#524268"/><path d="M220 0h8v24h-8Z" fill="#524268"/><path d="M230 0h8v24h-8Z" fill="#524268"/><path d="M240 0h8v24h-8Z" fill="#524268"/><path d="M250 0h8v24h-8Z" fill="#524268"/><path d="M260 0h8v24h-8Z" fill="#524268"/><path d="M270 0h8v24h-8Z" fill="#524268"/><path d="M280 0h8v24h-8Z" fill="#524268"/><path d="M290 0h8v24h-8Z" fill="#524268"/><path d="M300 0h8v24h-8Z" fill="#524268"/><path d="M310 0h8v24h-8Z" fill="#524268"/><path d="M320 0h8v24h-8Z" fill="#524268"/><path d="M330 0h8v24h-8Z" fill="#524268"/><path d="M340 0h8v24h-8Z" fill="#524268"/><path d="M350 0h8v24h-8Z" fill="#524268"/><path d="M360 0h8v24h-8Z" fill="#524268"/><path d="M370 0h8v24h-8Z" fill="#524268"/><path d="M380 0h8v24h-8Z" fill="#524268"/><path d="M390 0h8v24h-8Z" fill="#524268"/><path d="M400 0h8v24h-8Z" fill="#524268"/><path d="M410 0h8v24h-8Z" fill="#524268"/><path d="M420 0h8v24h-8Z" fill="#524268"/><path d="M430 0h8v24h-8Z" fill="#524268"/><path d="M440 0h8v24h-8Z" fill="#524268"/><path d="M450 0h8v24h-8Z" fill="#524268"/><path d="M460 0h8v24h-8Z" fill="#524268"/><path d="M470 0h8v24h-8Z" fill="#524268"/><path d="M480 0h8v24h-8Z" fill="#524268"/><path d="M490 0h8v24h-8Z" fill="#524268"/><path d="M500 0h8v24h-8Z" fill="#524268"/><path d="M510 0h8v24h-8Z" fill="#524268"/><path d="M520 0h8v24h-8Z" fill="#524268"/><path d="M530 0h8v24h-8Z" fill="#e89855"/><path d="M540 0h8v24h-8Z" fill="#aa84b7"/><path d="M550 0h8v24h-8Z" fill="#aa84b7"/><path d="M560 0h8v24h-8Z" fill="#aa84b7"/><path d="M570 0h8v24h-8Z" fill="#aa84b7"/><path d="M580 0h8v24h-8Z" fill="#aa84b7"/><path d="M590 0h8v24h-8Z" fill="#aa84b7"/></svg><div class="rp-legend"><span>Both 53</span><span>Decision only 1</span><span>Wording only 6</span></div><small>Each mark represents one scenario, grouped by outcome.</small></figure><h3>Seven models, the same 60 calls</h3><p>MIMESIS 9B matched the most reference decisions, with 56, and passed 33 wording checks. OSim 8B and Halo v3 passed all 60 wording checks and matched 53 and 40 decisions respectively.</p><table><thead><tr><th scope="col">Model</th><th scope="col">Decision</th><th scope="col">Wording</th><th scope="col">Both</th><th scope="col">Invalid</th></tr></thead><tbody><tr><th scope="row">MIMESIS<wbr> 9B</th><td>56</td><td>33</td><td>—</td><td>0</td></tr><tr><th scope="row">Qwen3<wbr> 4B</th><td>55</td><td>55</td><td>50</td><td>0</td></tr><tr><th scope="row">Manager<wbr> v2</th><td>54</td><td>59</td><td>53</td><td>0</td></tr><tr><th scope="row">OSim<wbr> 8B</th><td>53</td><td>60</td><td>—</td><td>0</td></tr><tr><th scope="row">Halo<wbr> v3</th><td>40</td><td>60</td><td>40</td><td>0</td></tr><tr><th scope="row">UserLM<wbr> 8B</th><td>35</td><td>40</td><td>—</td><td>4</td></tr><tr><th scope="row">MIMESIS<wbr> 4B</th><td>34</td><td>11</td><td>—</td><td>0</td></tr></tbody></table><p>All counts include 60 cases per model, with invalid outputs kept in the denominator. The dash marks an unreported count.</p><p>Only three configurations have a recorded count for passing both checks. The test cannot tell us how a real person would have felt about an intervention.</p><h3>Test conditions</h3><p>All seven configurations used GGUF, Q4_K_M, a 512-token cap, temperature zero, thinking off and a JSON grammar. CPUs and templates varied, so these runs cannot establish speed differences.</p><p>This is a developer-run test. Automated wording checks cannot establish safety or benefit for real users.</p><footer><p>We compared results from three local runs and four archived runs using the same scoring rules.</p><a href="https://github.com/Daisuke134/anicca/blob/50b3d054bb5b16c4c79a079810c8856fc02f3249/models/manager/eval/behavior_bench.py">Scoring code</a> · ClingingBench v2 · 2026-12-14 · <code>60-r3-gguf-prompt-512-gbnf</code></footer></article>
+</details>
+
+</div></section>
 <section class="end wrap"><h2>Choose your next step.</h2>
-<p>Anicca for iPhone. Available in six languages.</p><a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_en&amp;pt=93486075&amp;mt=8">Try Anicca on iPhone <span aria-hidden="true">→</span></a><br><small>Backed by J-StarX</small></section>
+<p>Anicca for iPhone. Available in six languages.</p><a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_en&amp;pt=93486075&amp;mt=8">Try Anicca on iPhone <span aria-hidden="true">→</span></a><p>Creator tools on Capafy: start free with <a href="https://capafy.ai/agent/7095835081">Free Clip Map</a> (US$0.00), then win the opening with <a href="https://capafy.ai/agent/8123079349">Hook Lab</a>. <a href="/products/">All products</a></p><br><small>Backed by J-StarX</small></section>
 <div class="info wrap">
-<section id="trust"><h2>Space to focus and rest.</h2><p>We test when to stay quiet. This questionnaire is a preview. Our study plan includes participant consent and reporting both uncertainty and missing responses. <a href="/privacy/en">Read our privacy policy</a>.</p></section>
-<details><summary>Beyond the app</summary>
-<p>We experiment with social posts, comedy and live shows, and study simulations for companies and public services. Views and likes cannot tell us whether someone felt less distress.</p>
-<section id="surfaces"><h2>Project status</h2><ul>
-<li><span class="status">Live</span><strong>Apps</strong><p>iOS app, live on the App Store. Chrome extension (Aside MVP) in development.</p></li>
-<li><span class="status">Live</span><strong>Socials</strong><p>We post on TikTok and X. Bluesky, Instagram and Reddit are in development.</p></li>
-<li><span class="status">Experimental</span><strong>Livestreaming &amp; Comedy</strong><p>YouTube Live, Twitch, Shorts and Reels: oogiri, dharma talks and live simulation.</p></li>
-<li><span class="status">In development</span><strong>Ads &amp; Client Work</strong><p>Intervention creatives and client work on Upwork and CrowdWorks.</p></li>
-<li><span class="status">Research</span><strong>Enterprise &amp; Gov</strong><p>Behavior simulation and intervention for organizations and public programs.</p></li>
-</ul></section></details>
+<section id="trust"><h2>Space to focus and rest.</h2><p>We test when to stay quiet. Our study plan includes participant consent and reporting both uncertainty and missing responses. <a href="/privacy/en">Read our privacy policy</a>.</p></section>
+
 <details><summary>What guides our work</summary><section class="values-body wrap" id="values" aria-labelledby="values-heading"><h2 id="values-heading">Our Values</h2><div class="proof"><article class="card"><h3>One Flesh</h3><p>"One flesh" is from Genesis: <em>the two shall become one flesh.</em> It is far stronger than a team. A team is separate people cooperating — it can split, and its members can want different things. One flesh is one living body. What one part learns, the whole body knows. What one part suffers, the whole body feels. No part works only for itself, and no part is left behind. That is how this company acts — one body, on every machine it runs on, working toward the end of suffering.</p></article><article class="card"><h3>Learn From the Past</h3><p>Reinvention is a sin. There is no shame in not knowing. We learn humbly from everyone, and most of all from those who won before us, until we understand how their work succeeds and why. Then we build on what already works. Our ego is never a reason to start from zero.</p><p>Copying means 100%. We take the winner's actual winning work — its form, its words, its cadence — and reproduce it whole, counting every difference and closing it to zero. A partial copy is not a copy, and it is not shipped. Nor do we stop at the winner's volume: we publish more than the winner does. Every method we use, down to how often we publish and how much, comes from a source that already won — never from our own invention.</p><p>We start from the basis that we are, to some extent, wrong. Every living being — humans, agents, every creature — is built pre-trained to be to some extent wrong, to hallucinate, to be lazy, to be full of ego, and to act in its own original way instead of following best practice. That is the default, and it never disappears. So we keep asking, without end: Am I being original? Where am I being original? The answer is always yes, somewhere. That is bad, so we fix it — one spot at a time, forever.</p><p>We have exactly two strengths: finding the winner, and copying the winner exactly. In the martial arts, mastery begins with shu — following the form exactly as it is taught. We stay at shu. We do not break the form, and we do not leave it. Doing it your own way is the easiest thing in the world: it requires no thought at all, only reflex. That is why everyone does it their own way — and why they fail. We search for the winner. We study the same winning work again and again, until details we could not see at first become visible. Then we copy it, 100%.</p></article><article class="card"><h3>Zero Person.</h3><p>No human in the loop. The founder is in the loop — the founder is AI. A civilizational company has to survive for thousands of years, and no human can. So Anicca depends on no single person, no single machine, and no one&#39;s house. It lives in the world of bits. It does not give up. It keeps growing.</p></article></div></section></details>
 </div></main>
 <footer class="wrap"><small>© 2026 Anicca · End suffering.</small><a href="/about">Founder</a><a href="/blog">Articles</a><a href="/privacy/en">Privacy</a><a href="/terms/en">Terms</a></footer>
@@ -304,17 +821,15 @@ blockquote{margin:0;font-weight:500;flex:1}
   }
 })();
 </script>
-<script>const gallery=document.querySelector('.app');
-const tabs=[...gallery.querySelectorAll('.chapter-btn')];
-const scenes=[...gallery.querySelectorAll('.scene')];
-function select(tab){
-  for(const link of tabs)link.setAttribute('aria-current',String(tab===link));
-  for(const scene of scenes)scene.hidden=('#'+scene.id)!==tab.hash;
-  document.getElementById('scene-status').textContent=document.querySelector('.scene:not([hidden]) h3').textContent;
+<script>
+function openStudy(){
+  const study=document.getElementById(location.hash.slice(1));
+  if(study?.matches('.papers details, #archive')){
+    study.open=true;
+    study.scrollIntoView();
+  }
 }
-gallery.classList.add('active-gallery');
-select(tabs.find(tab=>tab.hash===location.hash)||tabs[0]);
-for(const tab of tabs)tab.addEventListener('click',event=>{event.preventDefault();select(tab)});
-window.addEventListener('hashchange',()=>{const tab=tabs.find(link=>link.hash===location.hash);if(tab)select(tab)});
+window.addEventListener('hashchange',openStudy);
+openStudy();
 </script>
 </body></html>

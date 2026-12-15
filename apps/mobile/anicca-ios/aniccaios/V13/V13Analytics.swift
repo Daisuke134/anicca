@@ -3,7 +3,7 @@ import Mixpanel
 
 /// v13 フローの計測配線 (本人指示 12/10 13:06: v13 も既存と同じイベント分類で計測する)。
 /// 既存の AnalyticsEvent 分類をそのまま使い、property の flow="v13" で旧フローと区別する。
-/// 回答内容・チャット本文・自由記述フィードバック本文は一切送らない (プライバシー保護方針と同じ)。
+/// チャット本文・自由記述は送らない。3問の選択回答は本人が今回の共有を選んだ場合のみ。
 @MainActor
 enum V13Analytics {
     static let flow = "v13"
@@ -99,30 +99,21 @@ enum V13Analytics {
         AnalyticsManager.shared.track(.feedbackFormSkipped, properties: p)
     }
 
-    /// Order 3: Boba-style 3-question Clinging Reduction Survey (structured tags only, zero PII).
     static func clingingSurveySubmitted(
-        overall: String,
-        clingingRelief: String,
-        silenceAwareness: String,
+        _ response: ClingingSurveyResponse,
+        permission: DecisionRecorder.SurveyPermission,
         surface: String
     ) {
+        guard permission.allows(current: DecisionRecorder.shared.surveyPermission,
+                                synthetic: response.isSynthetic) else { return }
         let p: [String: MixpanelType] = [
             "flow": flow,
             "survey_kind": "clinging_v1",
-            "overall": overall,
-            "clinging_relief": clingingRelief,
-            "silence_awareness": silenceAwareness,
+            "overall": response.overall,
+            "clinging_relief": response.clingingRelief,
+            "silence_awareness": response.silenceAwareness,
             "surface": surface,
         ]
         AnalyticsManager.shared.track(.feedbackFormSubmitted, properties: p)
-    }
-
-    static func clingingSurveySkipped(surface: String) {
-        let p: [String: MixpanelType] = [
-            "flow": flow,
-            "survey_kind": "clinging_v1",
-            "surface": surface,
-        ]
-        AnalyticsManager.shared.track(.feedbackFormSkipped, properties: p)
     }
 }

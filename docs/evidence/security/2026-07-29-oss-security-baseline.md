@@ -309,3 +309,78 @@ Only this immutable commit, path, rule and line are adjudicated. Gitleaks
 8.30.1 still flags the same four matches in a current-tree control.
 
 `9a75c51c590c72a83ef2fca50e63069ef3db2a74:files/eval/managerbench/p24_01_env/native_token_provenance/receipt.json:generic-api-key:1`
+
+## Addendum 2026-12-15 — blind review packet checksum
+
+The all-refs scan in job 152037964069 matched a research summary from
+#9924. In the pinned JSON, line 167 is the value for blind-key.json
+under artifact_sha256. All 11 entries are 64-character lowercase hex
+digests named for output files of the same pilot, including review.json
+and blind-pairs.json. The packet's key is an answer mapping for blinded
+review. The summary records PACKET_ONLY_NOT_RUN. The entry here is its
+file checksum. The packet itself is absent, so its contents and checksum
+were not independently reproduced. SHA-256 of the inspected summary:
+ebe40524ac5bb68f51c0474ab9ececba44a53beaf6ff735da803c18d2d61bb18.
+
+The exception covers one finding in this immutable revision. Neither
+the detector nor any path is excluded. Gitleaks 8.30.1 scope controls
+use identical summary bytes in a different commit and in a current tree.
+
+`5c53e3ac6f40b1690c2c48f861f39f4625b47124:comedy/research/2026-12-15-mechanism-conditioned-summary.json:generic-api-key:167`
+
+### 2026-12-15 follow-up, order-swapped judge
+
+The next research commit added a separate summary. Full-history job
+152058346475 reports a second finding at the same line number in this
+different file. The value is one of eight 64-character hexadecimal file
+digests in the hashes table. The summary reports source_hashes_match true.
+We verified the structure and SHA-256 of the summary only. No underlying
+packet was available for independent verification. The summary digest is
+d6653886e1759e0d134f534691de72b982bd258fae7c68709ae5748192b0c3fb.
+
+Gitleaks 8.30.1 detected this historical entry before the addition below.
+A new commit and a current-tree scan using the same bytes still trigger
+the rule. The scope is restricted to this one historical finding.
+
+`2265ad034a50e82f36d44e99a34bdeca8a4dbb47:comedy/research/2026-12-15-order-swapped-judge-summary.json:generic-api-key:167`
+
+### 2026-12-15 follow-up, cross-model judge
+
+Full-history job 152103139951 reported three findings. The third
+is a digest for the blind pair mapping file, one of nine hexadecimal
+file digests in the hashes table of the new research summary. We checked
+the summary structure and its SHA-256
+02f3b11b3d0a1e2cad67753315f711273d0ee31f0f953239d2f8c6e13918fbbe.
+The summary reports matching sources. The underlying mapping file was
+unavailable for independent verification.
+
+Gitleaks 8.30.1 detected this entry in the pinned history. The same
+bytes in the current tree and in a new commit must continue to trigger
+the detector. This entry covers only the reported historical location.
+
+`a4dece111423dd2be38ef3cce420c32d73963771:comedy/research/2026-12-15-cross-model-judge-summary.json:generic-api-key:158`
+
+### 2026-12-15 follow-up, two SFT tokenizer checksum pairs
+
+The factorial and scope-isolation pilot notes identify the public
+Qwen/Qwen2.5-0.5B-Instruct snapshot. In each pinned summary, model_files
+contains nine file names with lowercase 64-character hexadecimal values.
+Lines 7 and 9 correspond to tokenizer_config.json and tokenizer.json.
+For each summary, read model_revision from the pinned JSON and retrieve
+both files without authentication from the public repository at
+`https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/resolve/{model_revision}/{filename}`.
+Hash the unmodified response bodies with SHA-256. Both pilots use the
+same revision. Each of the four recorded entries matched the independently
+computed digest of its corresponding file. These are file checksums.
+
+Gitleaks 8.30.1 with the unchanged repository configuration found two
+entries per pinned diff. Adding either exact fingerprint by itself left
+the other entry detectable. Adding all four cleared both pinned diffs.
+A fresh commit with identical bytes at the same path and a directory
+scan each still found both entries per file. Only the four historical
+locations below are covered.
+
+`4ddabd2469215badc144736ff06365f716997d10:comedy/research/2026-12-15-full-skill-sft-factorial-summary.json:generic-api-key:7`
+`4ddabd2469215badc144736ff06365f716997d10:comedy/research/2026-12-15-full-skill-sft-factorial-summary.json:generic-api-key:9`
+`659ea269a6a5802ec021b854698a6678ac8aef5b:comedy/research/2026-12-15-scope-isolation-sft-summary.json:generic-api-key:7`
+`659ea269a6a5802ec021b854698a6678ac8aef5b:comedy/research/2026-12-15-scope-isolation-sft-summary.json:generic-api-key:9`

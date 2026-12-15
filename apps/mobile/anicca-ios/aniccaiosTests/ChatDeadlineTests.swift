@@ -4,10 +4,47 @@ import Foundation
 
 /// 「Anicca is thinking ...」が出たまま返答が来ない不具合の再発防止:
 /// 返答待ちには必ず総時間の上限(20秒)があり、超えたら失敗(timeout)になって画面は即「もう一度送る」を出す。
-/// 503 は一度だけ再試行し、クイック返信チップの連打は1リクエストに抑える。
+/// 再送可能な503だけ一度再試行し、クイック返信チップの連打は1リクエストに抑える。
 @MainActor
 @Suite(.serialized)
 struct ChatDeadlineTests {
+    @Test func malformedSuccessFlagsCannotCountAsGeneratedReplies() async {
+        for body in [
+            #"{"simulated":1,"choice":"listen","reply":"hi"}"#,
+            #"{"simulated":true,"degraded":"true","choice":"listen","reply":"hi"}"#,
+            #"{"simulated":true,"degraded":null,"choice":"listen","reply":"hi"}"#,
+            #"{"simulated":true,"degraded":0,"choice":"listen","reply":"hi"}"#
+        ] {
+            StubChatURLProtocol.reset()
+            StubChatURLProtocol.handler = { req in
+                if req.url?.path.hasSuffix("/auth/guest") == true { return (200, Data(#"{"token":"t"}"#.utf8)) }
+                return (200, Data(body.utf8))
+            }
+            let client = ChatClient(baseURL: URL(string: "https://test.local/api")!,
+                                    chatSession: StubChatURLProtocol.session())
+            let outcome = await client.reply(to: "test", context: ["intervention_channel": "chat"])
+            guard case .failure("decode", _) = outcome else {
+                Issue.record("invalid simulation flags accepted")
+                continue
+            }
+        }
+    }
+
+    @Test func malformedRetryFlagCannotReplayAPost() async {
+        for body in [#"{"retryable":1}"#, #"{"retryable":"false"}"#, #"{"retryable":null}"#, "bad gateway"] {
+            StubChatURLProtocol.reset()
+            StubChatURLProtocol.handler = { req in
+                if req.url?.path.hasSuffix("/auth/guest") == true { return (200, Data(#"{"token":"t"}"#.utf8)) }
+                return (503, Data(body.utf8))
+            }
+            let client = ChatClient(baseURL: URL(string: "https://test.local/api")!,
+                                    chatSession: StubChatURLProtocol.session())
+            let outcome = await client.reply(to: "test", context: ["intervention_channel": "chat"])
+            guard case .failure("http_503", _) = outcome else { Issue.record("expected 503"); return }
+            #expect(StubChatURLProtocol.requestCount(suffix: "/manager/chat") == 1)
+        }
+    }
+
     @Test func simulatedPassIsNeitherAnErrorNorAGeneratedMessage() async {
         StubChatURLProtocol.reset()
         StubChatURLProtocol.handler = { req in
@@ -32,6 +69,43 @@ struct ChatDeadlineTests {
         let stale = box.finish(comedy, failed: false)
         #expect(delivered)
         #expect(!stale)
+        #expect(box.pending == 0)
+        #expect(box.failed.isEmpty)
+    }
+
+    @Test func cancelledSendReleasesOnlyItsOwnWaitAndAllowsManualRetry() async {
+        let first = ChatTurn(text: "first", context: ["lang": "ja"], replyTo: "d1")
+        let second = ChatTurn(text: "second", context: [:], replyTo: nil)
+        // Child cancellation keeps the test runner's own task usable for a retry.
+        var box = await Task { @MainActor in
+            var pending = ChatOutbox()
+            _ = pending.begin(first)
+            _ = pending.begin(second)
+            #expect(pending.canContinue(first, active: true) == true)
+            withUnsafeCurrentTask { $0?.cancel() }
+            #expect(pending.canContinue(first, active: true) == false)
+            return pending
+        }.value
+        #expect(box.pending == 1)
+        #expect(box.failed[first.id] == first)
+        box.finish(second, failed: false)
+        #expect(V13ChatSendGate.quickReplyAllowed(pending: box.pending))
+        #expect(box.begin(first) == true)
+        #expect(box.canContinue(first, active: true) == true)
+        box.finish(first, failed: false)
+        #expect(box.pending == 0)
+        #expect(box.failed.isEmpty)
+    }
+
+    @Test func interruptedAccountAndSupersededJokeCannotSendOrExposeRetry() {
+        let turn = ChatTurn(text: "fixture", context: [:], replyTo: nil)
+        let joke = ComedyFormat.ogiri.turn(lang: "ja")
+        var box = ChatOutbox()
+        _ = box.begin(joke)
+        _ = box.begin(turn)
+        #expect(box.canContinue(joke, active: true) == false)
+        #expect(box.pending == 1)
+        #expect(box.canContinue(turn, active: false) == false)
         #expect(box.pending == 0)
         #expect(box.failed.isEmpty)
     }
@@ -172,7 +246,55 @@ struct ChatDeadlineTests {
         #expect(StubChatURLProtocol.requestCount(suffix: "/manager/chat") >= 1)     // 実際に叩いている
     }
 
-    // MARK: - 503 retried exactly once, then nil
+    @Test func ambiguousServerFailureNeedsManualRetry() async {
+        StubChatURLProtocol.reset()
+        StubChatURLProtocol.handler = { req in
+            if req.url?.path.hasSuffix("/auth/guest") == true { return (200, Data(#"{"token":"t"}"#.utf8)) }
+            return (503, Data(#"{"error":"Manager unavailable","retryable":false}"#.utf8))
+        }
+        let client = ChatClient(baseURL: URL(string: "https://test.local/api")!,
+                                chatSession: StubChatURLProtocol.session())
+        var box = ChatOutbox()
+        let turn = ChatTurn(text: "おはよう", context: ["intervention_channel":"chat"], replyTo: nil)
+        #expect(box.begin(turn) == true)
+        let first = await client.reply(to: turn.text, context: turn.context)
+        guard case .failure("http_503", _) = first else { Issue.record("Expected 503"); return }
+        #expect(StubChatURLProtocol.requestCount(suffix: "/manager/chat") == 1)
+        box.finish(turn, failed: true)
+        #expect(box.pending == 0)
+        #expect(box.failed[turn.id] == turn)
+        StubChatURLProtocol.handler = { _ in
+            (200, Data(#"{"simulated":true,"choice":"listen","reply":"おはよう！"}"#.utf8))
+        }
+        #expect(box.begin(turn) == true)
+        let second = await client.reply(to: turn.text, context: turn.context)
+        guard case .success("おはよう！", _) = second else { Issue.record("Expected recovery"); return }
+        box.finish(turn, failed: false)
+        #expect(box.pending == 0)
+        #expect(box.failed.isEmpty)
+        #expect(StubChatURLProtocol.requestCount(suffix: "/manager/chat") == 2)
+    }
+
+    @Test func lostResponseIsNotReposted() async {
+        StubChatURLProtocol.reset()
+        UserDefaults.standard.set("t", forKey: "anicca.guest.token.v1")
+        defer { UserDefaults.standard.removeObject(forKey: "anicca.guest.token.v1") }
+        let client = ChatClient(baseURL: URL(string: "https://test.local/api")!,
+                                session: StubChatURLProtocol.session(), chatSession: StubChatURLProtocol.session())
+        let result = await client.reply(to: "hi", context: [:])
+        guard case .failure = result else { Issue.record("Expected a transport failure"); return }
+        #expect(StubChatURLProtocol.requestCount(suffix: "/manager/chat") == 1)
+    }
+
+    @Test func shortPreSendFailureCanRetryButSlowOrAmbiguousFailureCannot() {
+        #expect(ChatClient.canRetryChat(status: 503, retryable: true, elapsed: .milliseconds(800)))
+        #expect(!ChatClient.canRetryChat(status: 503, retryable: true, elapsed: .seconds(5)))
+        #expect(!ChatClient.canRetryChat(status: 503, retryable: false, elapsed: .seconds(1)))
+        #expect(!ChatClient.canRetryChat(status: 504, retryable: nil, elapsed: .seconds(1)))
+        #expect(!ChatClient.canRetryChat(status: 429, retryable: true, elapsed: .seconds(1)))
+    }
+
+    // MARK: - Fast legacy 503 retried exactly once
 
     @Test func serverErrorRetriesOnceThenFails() async {
         StubChatURLProtocol.reset()
@@ -277,4 +399,78 @@ final class StubChatURLProtocol: URLProtocol {
         client?.urlProtocolDidFinishLoading(self)
     }
     override func stopLoading() {}
+}
+
+extension ChatDeadlineTests {
+    private func signedInClient() -> ChatClient {
+        let session = StubChatURLProtocol.session()
+        var c = ChatClient(baseURL: URL(string: "https://test.local/api")!,
+                           session: session, chatSession: session)
+        c.identity = { .member("test-a") }
+        c.memberToken = { _, _, _ in "original" }
+        return c
+    }
+
+    @Test func aRejectedMemberCannotRetryAsGuest() async {
+        StubChatURLProtocol.reset()
+        StubChatURLProtocol.handler = { _ in (401, Data()) }
+        let c = signedInClient()
+        let chat = await c.reply(to: "test", context: [:])
+        if case .success = chat { Issue.record("unexpected reply") }
+        let saved = await c.createTwin(answers: ["fixture": "test"])
+        let fetched = await c.fetchTwin()
+        #expect(!saved && fetched == nil)
+        #expect(StubChatURLProtocol.requestCount(suffix: "/auth/guest") == 0)
+        #expect(StubChatURLProtocol.requestCount(suffix: "/manager/chat") == 1)
+        #expect(StubChatURLProtocol.requestCount(suffix: "/manager/twin") == 2)
+    }
+
+    @Test func refreshedMemberCanGetReplyWithoutUsingGuest() async {
+        StubChatURLProtocol.reset()
+        StubChatURLProtocol.handler = { request in
+            guard request.value(forHTTPHeaderField: "Authorization") == "Bearer updated" else {
+                return (401, Data())
+            }
+            return (200, Data(#"{"reply":"hello"}"#.utf8))
+        }
+        var c = signedInClient()
+        c.memberToken = { id, _, force in
+            guard id == "test-a" else { return nil }
+            return force ? "updated" : "original"
+        }
+        let chat = await c.reply(to: "test", context: [:])
+        guard case .success("hello", _) = chat else {
+            Issue.record("valid member refresh did not recover")
+            return
+        }
+        #expect(StubChatURLProtocol.requestCount(suffix: "/auth/guest") == 0)
+        #expect(StubChatURLProtocol.requestCount(suffix: "/manager/chat") == 2)
+    }
+
+    @Test func switchingAccountsDuringRefreshSuppressesReplay() async {
+        @MainActor final class Account { var id = "test-a" }
+        let current = Account()
+        StubChatURLProtocol.reset()
+        StubChatURLProtocol.handler = { _ in (401, Data()) }
+        var c = signedInClient()
+        c.identity = { .member(current.id) }
+        c.memberToken = { _, _, force in
+            if force { current.id = "test-b" }
+            return current.id
+        }
+        _ = await c.reply(to: "test", context: [:])
+        #expect(StubChatURLProtocol.requestCount(suffix: "/manager/chat") == 1)
+        #expect(StubChatURLProtocol.requestCount(suffix: "/auth/guest") == 0)
+    }
+
+    @Test func noRequestsWhileSigningIn() async {
+        StubChatURLProtocol.reset()
+        StubChatURLProtocol.handler = { _ in (401, Data()) }
+        var c = signedInClient()
+        c.identity = { nil }
+        _ = await c.reply(to: "test", context: [:])
+        _ = await c.createTwin(answers: [:])
+        _ = await c.fetchTwin()
+        #expect(StubChatURLProtocol.observed.isEmpty)
+    }
 }

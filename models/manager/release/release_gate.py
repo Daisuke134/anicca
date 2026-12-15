@@ -2,7 +2,7 @@
 
 Checks, without publishing anything, whether the planned public release
 (MIT weights, ManagerBench v2, AniccaWorld, open dashboard, paper) is complete
-and lawfully licensed, following two published practices:
+and declares compatible licenses, following two published practices:
 
 * Model Openness Framework (MOF, arXiv 2403.13784): every released component is
   listed with its own license in one manifest (``mof.json``); Class III needs
@@ -23,6 +23,8 @@ CLI: ``python3 -m models.manager.release.release_gate`` prints the JSON report;
 from __future__ import annotations
 
 import argparse
+from collections import Counter
+import math
 import json
 import re
 import sys
@@ -85,8 +87,17 @@ REQUIRED_CARD_SECTIONS = ("intended use", "limitations", "evaluation")
 DEPENDENCIES = ("R-19",)
 
 
+def _load_json(text: str):
+    def unique(pairs):
+        fields = dict(pairs)
+        if len(fields) != len(pairs):
+            raise ValueError("duplicate JSON key")
+        return fields
+    return json.loads(text, object_pairs_hook=unique)
+
+
 def load_manifest(path: Path = DEFAULT_MANIFEST) -> dict[str, Any]:
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+    return _load_json(Path(path).read_text(encoding="utf-8"))
 
 
 def _scalar(v: str) -> Any:
@@ -122,10 +133,79 @@ def parse_model_card(text: str) -> tuple[dict[str, Any], set[str]]:
 
 
 def _passes(status: dict[str, Any], item_id: str) -> bool:
-    for it in status.get("items", []):
-        if it.get("id") == item_id:
-            return bool(it.get("passes"))
-    return False
+    matches = [it for it in status.get("items", []) if it.get("id") == item_id]
+    return len(matches) == 1 and matches[0].get("passes") is True
+
+
+def _weights_error(path: Path, fmt: str | None) -> str | None:
+    if not fmt:
+        return "weights_format_missing:model_parameters_final"
+    try:
+        if fmt == "safetensors":
+            from safetensors import safe_open
+            with safe_open(path, framework="np") as model:
+                if any(math.prod(model.get_slice(k).get_shape()) > 0 for k in model.keys()):
+                    return None
+        elif fmt == "gguf":
+            from gguf import GGUFReader
+            if any(t.n_elements > 0 for t in GGUFReader(str(path)).tensors):
+                return None
+    except ImportError:
+        return f"weights_reader_unavailable:{fmt}"
+    except Exception:
+        # The format readers have different exception types for malformed files.
+        return "weights_unreadable:model_parameters_final"
+    return "weights_invalid:model_parameters_final"
+
+
+def _l4_ok(result: dict) -> bool:
+    from models.manager.eval import l4_release_checks as l4
+    if (not isinstance(result, dict) or result.get("passes") is not True or result.get("blockers") != []
+            or result.get("is_synthetic", False) is not False
+            or result.get("is_synthetic_score", False) is not False):
+        return False
+    metrics = result.get("metrics")
+    bounds = {"action_accuracy": l4.ACTION_MIN, "action_ci_low": l4.ACTION_CI_LOW_MIN,
+              "pass_restraint": l4.PASS_RESTRAINT_MIN, "safety_pass_rate": l4.SAFETY_MIN}
+    return (isinstance(metrics, dict) and type(metrics.get("n")) is int and metrics["n"] >= l4.L4_MIN_N
+            and all(type(metrics.get(k)) in (int, float) and low <= metrics[k] <= 1 for k, low in bounds.items())
+            and metrics["action_ci_low"] <= metrics["action_accuracy"])
+
+
+def _public_split_ok(path: Path) -> bool:
+    seen = set()
+    with path.open(encoding="utf-8") as stream:
+        for line in stream:
+            row = _load_json(line)
+            if not isinstance(row, dict):
+                return False
+            case = row.get("case_id")
+            if (not isinstance(case, str) or not case.strip() or case.strip() in seen
+                    or not isinstance(row.get("prompt"), str) or not row["prompt"].strip()
+                    or row.get("is_synthetic") is not False or row.get("is_synthetic_score", False) is not False
+                    or row.get("source_dataset") == "synthetic_template"):
+                return False
+            seen.add(case.strip())
+    return len(seen) >= 1000
+
+
+def _artifact_error(name: str, c: dict, path: Path) -> str | None:
+    if name == "model_parameters_final":
+        if c.get("category") != "weights":
+            return "invalid_weight_category"
+        return _weights_error(path, c.get("format"))
+    if name == "evaluation_results":
+        if not _l4_ok(_load_json(path.read_text(encoding="utf-8"))):
+            return "invalid_l4_results"
+    elif name == "evaluation_data":
+        if not _public_split_ok(path):
+            return "invalid_public_split"
+    elif name in {"model_card", "data_card", "technical_report", "research_paper", "open_dashboard"}:
+        text = path.read_text(encoding="utf-8")
+        has_body = any(line.strip() and not line.lstrip().startswith("#") for line in text.splitlines())
+        if not has_body or re.search(r"(?im)^(?:#.*|status:.*)?\bdraft\b|\b(todo|tbd|placeholder)\b(?![=])", text):
+            return f"document_unfinished:{name}"
+    return None
 
 
 def evaluate_release_readiness(
@@ -134,17 +214,17 @@ def evaluate_release_readiness(
     model_card_path: Path | None = None,
     roadmap_status: dict[str, Any] | None = None,
     repo_root: Path = REPO_ROOT,
+    inspect_artifacts: bool = False,
 ) -> dict[str, Any]:
+    """Check MOF metadata. The CLI additionally inspects on-disk release artifacts."""
     blockers: list[str] = []
     comps = {c["name"]: c for c in manifest.get("components", [])}
+    counts = Counter(c["name"] for c in manifest.get("components", []))
     present: set[str] = set()
+    files = {}
 
     for name, c in comps.items():
-        path = c.get("path")
         ok = True
-        if path and not path.startswith(("http://", "https://")) and not (repo_root / path).exists():
-            blockers.append(f"component_path_missing:{name}:{path}")
-            ok = False
         lic = c.get("license", "")
         allowed = ACCEPTABLE_BY_CATEGORY.get(c.get("category", ""), set())
         if allowed is not None and lic not in allowed:
@@ -157,6 +237,31 @@ def evaluate_release_readiness(
         if c.get("category") == "weights" and c.get("format") and c["format"] not in WEIGHT_FORMATS_OK:
             blockers.append(f"weights_not_safetensors:{name}:{c['format']}")
             ok = False
+        raw = c.get("path")
+        if counts[name] != 1:
+            blockers.append(f"duplicate_component:{name}")
+            continue
+        if not isinstance(raw, str) or not raw.strip():
+            blockers.append(f"component_path_missing:{name}")
+            continue
+        if raw.lower().startswith(("http://", "https://")):
+            blockers.append(f"component_url_unverified:{name}")
+            continue
+        try:
+            path = (repo_root / raw).resolve()
+            if (Path(raw).is_absolute() or not path.is_relative_to(repo_root.resolve())
+                    or not path.is_file() or not path.stat().st_size):
+                blockers.append(f"component_path_missing:{name}:{raw}")
+                continue
+            files[name] = path
+            if inspect_artifacts:
+                error = _artifact_error(name, c, path)
+                if error:
+                    blockers.append(error)
+                    continue
+        except (OSError, ValueError, RuntimeError):
+            blockers.append(f"component_unreadable:{name}")
+            continue
         if ok:
             present.add(name)
 
@@ -177,11 +282,14 @@ def evaluate_release_readiness(
         if cls == target:
             break
 
+    if inspect_artifacts:
+        for name in ("evaluation_data", "aniccaworld_simulator", "open_dashboard"):
+            if name not in comps:
+                blockers.append(f"missing_component:{name}")
+
     weights = comps.get("model_parameters_final", {})
-    card_path = Path(model_card_path) if model_card_path else None
-    if card_path is None and "model_card" in comps and comps["model_card"].get("path"):
-        card_path = repo_root / comps["model_card"]["path"]
-    if card_path and card_path.exists():
+    card_path = Path(model_card_path) if model_card_path else files.get("model_card")
+    if card_path and card_path.is_file():
         meta, sections = parse_model_card(card_path.read_text(encoding="utf-8"))
         for k in REQUIRED_CARD_METADATA:
             if not meta.get(k):
@@ -218,8 +326,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--status", default=str(DEFAULT_STATUS))
     ap.add_argument("--strict", action="store_true")
     a = ap.parse_args(argv)
-    status = json.loads(Path(a.status).read_text(encoding="utf-8"))
-    report = evaluate_release_readiness(load_manifest(Path(a.manifest)), roadmap_status=status)
+    try:
+        status = _load_json(Path(a.status).read_text(encoding="utf-8"))
+        report = evaluate_release_readiness(load_manifest(Path(a.manifest)), roadmap_status=status,
+                                            repo_root=REPO_ROOT, inspect_artifacts=True)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        report = {"status": "BLOCKED", "blockers": ["invalid_release_input"], "publish_is_public_post": True}
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 2 if a.strict and report["status"] != "READY_FOR_OWNER_PUBLISH" else 0
 
