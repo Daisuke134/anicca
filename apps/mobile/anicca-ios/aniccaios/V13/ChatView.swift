@@ -525,10 +525,10 @@ struct ChatView: View {
             return
         }
         Task { @MainActor in
-            guard active, !Task.isCancelled else { return }
+            guard outbox.canContinue(turn, active: active) else { return }
             let outcome = await client(for: base).reply(
                 to: turn.text, context: turn.context, replyToDeliveryId: turn.replyTo)
-            guard active, !Task.isCancelled else { return }
+            guard outbox.canContinue(turn, active: active) else { return }
             switch outcome {
             case .silence:
                 guard outbox.finish(turn, failed: false) else { return }

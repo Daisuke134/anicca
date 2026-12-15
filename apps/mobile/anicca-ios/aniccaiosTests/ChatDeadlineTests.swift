@@ -73,6 +73,43 @@ struct ChatDeadlineTests {
         #expect(box.failed.isEmpty)
     }
 
+    @Test func cancelledSendReleasesOnlyItsOwnWaitAndAllowsManualRetry() async {
+        let first = ChatTurn(text: "first", context: ["lang": "ja"], replyTo: "d1")
+        let second = ChatTurn(text: "second", context: [:], replyTo: nil)
+        // Child cancellation keeps the test runner's own task usable for a retry.
+        var box = await Task { @MainActor in
+            var pending = ChatOutbox()
+            _ = pending.begin(first)
+            _ = pending.begin(second)
+            #expect(pending.canContinue(first, active: true) == true)
+            withUnsafeCurrentTask { $0?.cancel() }
+            #expect(pending.canContinue(first, active: true) == false)
+            return pending
+        }.value
+        #expect(box.pending == 1)
+        #expect(box.failed[first.id] == first)
+        box.finish(second, failed: false)
+        #expect(V13ChatSendGate.quickReplyAllowed(pending: box.pending))
+        #expect(box.begin(first) == true)
+        #expect(box.canContinue(first, active: true) == true)
+        box.finish(first, failed: false)
+        #expect(box.pending == 0)
+        #expect(box.failed.isEmpty)
+    }
+
+    @Test func interruptedAccountAndSupersededJokeCannotSendOrExposeRetry() {
+        let turn = ChatTurn(text: "fixture", context: [:], replyTo: nil)
+        let joke = ComedyFormat.ogiri.turn(lang: "ja")
+        var box = ChatOutbox()
+        _ = box.begin(joke)
+        _ = box.begin(turn)
+        #expect(box.canContinue(joke, active: true) == false)
+        #expect(box.pending == 1)
+        #expect(box.canContinue(turn, active: false) == false)
+        #expect(box.pending == 0)
+        #expect(box.failed.isEmpty)
+    }
+
     @Test func anotherSuccessCannotEraseFailedTurn() {
         let first = ChatTurn(text: "first", context: ["lang":"ja"], replyTo: "d1")
         let second = ChatTurn(text: "second", context: [:], replyTo: nil)

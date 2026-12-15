@@ -407,6 +407,17 @@ struct ChatOutbox {
         return true
     }
 
+    /// Check both sides of the network await. Only the original, still active
+    /// account may retry an interrupted turn. Superseded jokes stay retired.
+    mutating func canContinue(_ turn: ChatTurn, active: Bool) -> Bool {
+        guard waiting.contains(turn.id) else { return false }
+        guard active, !Task.isCancelled else {
+            finish(turn, failed: active)
+            return false
+        }
+        return true
+    }
+
     @discardableResult
     mutating func finish(_ turn: ChatTurn, failed didFail: Bool) -> Bool {
         guard waiting.remove(turn.id) != nil else { return false }
