@@ -1,0 +1,9 @@
+{
+  "revision": "def70580b0765e3f4a70fbe979167b7a44422eed",
+  "train_only": 36,
+  "held_not_fetched": 16,
+  "first_failure_counts": {
+    "pass": 33,
+    "response count": 3
+  }
+}
