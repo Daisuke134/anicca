@@ -15,7 +15,7 @@ One page that says where the current truth lives. If another file disagrees with
 
 | Question | Source |
 |----------|--------|
-| What is the company? | anicca-ops `team/BIBLE.md`, `team/COMPANY-ONE-LINER.md` |
+| What is the company? | `COMPANY.md` (this monorepo root — THE single source of truth for pitch, metrics, Q&A) |
 | Live numbers (revenue, cost, profit) | https://aniccaai.com/open |
 | Who is doing what now | anicca-ops `team/ACTIVITY.md`, `team/CLAIMS.md`, `team/BOARD.md` |
 | Rules | anicca-ops `team/RULES.md`, `team/CULTURE.md` |

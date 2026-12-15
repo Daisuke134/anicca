@@ -389,3 +389,23 @@ The [v2.8 implementation contract](2026-12-14-manager-intervention-learning.md) 
 2. **10x Simulation Unit Economics**: Persistent agentic/population simulation loops multiply token usage **10x–50x** (1M–100M tokens/day). Running 10,000 agentic tasks/day costs **$50K–$80K/day ($18M/yr)** on proprietary APIs vs. **$5K–$8K/day ($1.8M/yr)** on open-weight models; **85% of enterprises** rate open-source AI as important (NVIDIA State of AI 2026).
 3. **Privacy, Healthcare & Sovereign Governance**: Hospitals (HIPAA), banks, and governments (GDPR / EU AI Act / sovereign data) cannot send sensitive patient or citizen behavioral records to closed third-party APIs (like Simile or humans& Ampersand). **Open-weight behavior/manager models + self-hostable evals** are the only deployable architecture for regulated real-world human data.
 4. **Open-Core Distribution Flywheel**: Open-sourcing **Unified Behavior Evals + Open-Weight Anicca Manager + AniccaWorld OSS** makes Anicca the default global standard that researchers, labs, and enterprises adopt and cite — while Anicca monetizes the **consumer ambient app, managed Vercel AI Gateway API, private sealed L4 enterprise audits, and custom Sim-to-Real calibration**.
+
+
+### 16.6 Monorepo SSOT, 5-Category + Layer-2 Sim-to-Real Intervention Taxonomy & Multi-Agent Context/Health Architecture (2026-12-15)
+
+1. **Monorepo Single Source of Truth (`Daisuke134/anicca/COMPANY.md`)**:
+   - `COMPANY.md` lives at the root of the `Daisuke134/anicca` monorepo (not scattered across `anicca-ops/team/applications/`).
+   - Every agent (`Instinct`, `Claude`, `Gemini`, `Codex`, `ChatGPT`, `Dots`, `Pally`, `Fo`, `Pickle`, `Boba`, `Muse`, `Grokbot`) MUST read `/COMPANY.md` for company positioning, verified metrics, contact email (`keiodaisuke@gmail.com`), zero-dissing policy, and Q&A.
+2. **2-Layer Intervention Evaluation & Selection Taxonomy (`BehaviorBench`)**:
+   - **Layer 1 — 5 Intervention Categories** (measuring how effective each intervention modality is per context):
+     1. Humor / Perspective Shift (e.g., `Oogiri-Bench` / `Oogiri-Master`)
+     2. Voice / Acoustic Comfort
+     3. Conversational / Psychological Intervention (reframe, acceptance, letting go)
+     4. Visual / Ambient / UI Intervention (Rive mascot, calming curves, lock-screen surfaces)
+     5. Habit / Behavioral Nudge (including calibrated silence / `pass`)
+   - **Layer 2 — Sim-to-Real Optimal Intervention Selection**:
+     - Head-to-head comparison of `Manager`, `EmPerson`, `OSim`, `Ampersand`, `MIMESIS`, `UserLM`, and frontier LLMs on one concrete question: *When a model simulates candidate interventions for a specific human and picks the #1 best intervention, does that choice actually produce the best real-world outcome?*
+3. **3-Layer Multi-Agent Context Sharing & Health Architecture** (full spec in `anicca-ops/docs/architecture/MULTI-AGENT-CONTEXT-AND-HEALTH-2026-12-15.md`):
+   - **Layer 1 (Unified Context Bus)**: Root `COMPANY.md` + append-only structured `EVENT-LOG.jsonl` (`actor_agent`, `action_type`, `target`, `result`, `contact_email`, `timestamp`) + `STATE-SNAPSHOT.json` injected at session start so zero agents ever ask "was that you?" or drift across stale files.
+   - **Layer 2 (Zero-Drift Submission Guardrails)**: Mandatory `actor_agent` attribution (banning `?`), `keiodaisuke@gmail.com` email lint, zero-dissing lint, and single canonical pitch deck lock.
+   - **Layer 3 (Agent Health & Watchdog)**: Heartbeat TTL, stuck-task auto-reclaim, conflict-free file claims, and automated PR hygiene (`622 -> <20` open PRs).

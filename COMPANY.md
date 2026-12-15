@@ -1,0 +1,69 @@
+# Anicca — Single Source of Truth (`COMPANY.md`)
+
+**Canonical Location**: `Daisuke134/anicca/COMPANY.md` (Monorepo Root)
+**Last Updated**: `2026-12-15`
+**Scope**: THE ONE AND ONLY canonical company profile, pitch narrative, verified metrics, and Q&A reference for ALL agents (`Instinct`, `Claude`, `Gemini`, `Codex`, `ChatGPT`, `Dots`, `Pally`, `Fo`, `Pickle`, `Boba`, `Muse`, `Grokbot`) and ALL external applications, investor decks, and outreach.
+
+**Mandatory Agent Rules**:
+- **ONE Company MD (Monorepo Root)**: `Daisuke134/anicca/COMPANY.md` is the single source of truth. All legacy pitch/Q&A files in `anicca-ops/team/applications/` (`COMPANY-PITCH.md`, `CANONICAL-ANSWERS.md`, `CANONICAL-PITCH-QA-2026-12-12.md`, `COMPANY-MASTER-10-CHAPTERS.md`, `PITCH-MASTER-2026-12-11.md`, `PITCH-CANONICAL-2026-12-14.md`) are **DEPRECATED — DO NOT READ FOR SUBMISSIONS**.
+- **ONE Pitch Deck (Google Slides)**: Pending final founder confirmation of the Sunday Dec 13 J-StarX deck (note: SkyDeck's shared upload folder `https://drive.google.com/drive/folders/1r8uZJO0vc9coBevurFhJUxdM0Pzb8XcM` was moved to Trash by SkyDeck on 2026-12-13 at 16:44 JST; closest Dec 13 Drive candidate is `Anicca - Pitch Deck v9.0`: `https://docs.google.com/presentation/d/1ssES4nTRz6nS6H2lm2ySa5K7KYkxUXUbQihJuPeCeQA/edit`). Once locked, paste the single canonical deck URL here and deprecate all other copies.
+- **ONE Contact Email**: `keiodaisuke@gmail.com` (NEVER use `anicca-agent@inkboxmail.com` on any application form).
+- **ZERO Dissing Any Company**: NEVER criticize or speak negatively about Minchalle, Headspace, Calm, Finch, Muse, Mendi, Replika, or any other company or modality.
+- **Location Policy**: Location is NOT a constraint — relocating to San Francisco / global expansion.
+- **Mandatory Attribution**: Every external submission MUST log `actor_agent` (exact agent name or `human:daisuke`) and `contact_email` in `anicca-ops/brain/applications/pipeline.md` (never `?`).
+- **Master Architecture Spec**: `docs/superpowers/specs/2026-12-10-anicca-7pillar-architecture-and-roadmap.md`
+- **Unified Benchmark Spec**: `docs/superpowers/specs/2026-12-15-public-benchmarks-all-models-aggregate.md`
+
+## 1. What Anicca Is & What We Solve
+
+- **One-Line Hook**: **We simulate human behavior to end obsession.**
+- **Core Philosophy**:
+  > Suffering is obsession. People hold on to things that change. Everything changes. Holding on is the pain. Anicca means everything changes. We are a Buddhist company. Our work is to help people let go.
+- **Website / Open Ledger / App Store / Model**:
+  - Website: https://aniccaai.com
+  - Public Open Ledger: https://aniccaai.com/open/
+  - Flagship iOS App: https://apps.apple.com/app/id6755129214
+  - Open-Weight Model (`Manager v0`): https://huggingface.co/anicca-agent/manager-v0
+  - Founder Proof Assets: `anicca-ops/assets/founder-proof/` (6 real photos/video)
+
+## 2. Founder Story & Why Us (10 Years of Lived Research)
+
+- **Founder & CEO**: **Daisuke Narita** (`keiodaisuke@gmail.com`)
+- **Origin (Age 14)**: High-school entrance exam stress triggered severe OCD — repetitive compulsions (walking back and forth 4 times) and hair-pulling (trichotillomania).
+- **Turning Point**: Discovered Buddhism's core insight — **suffering is obsession** (holding on to what inevitably changes, *Anicca*).
+- **10-Year Hands-On Exploration (Respectful Framing Only)**:
+  1. **Vipassana Meditation** — foundational practice in impermanence and self-observation.
+  2. **Peer Habit Communities (e.g., Minchalle)** — firsthand experience with social accountability and daily habit design.
+  3. **Wearable Neurofeedback (Muse EEG & Mendi fNIRS)** — hands-on self-testing of consumer brain-state feedback (`muse_eeg_headband.jpg`, `mendi_fnirs_headband.jpg`).
+  4. **Clinical & Hardware Neuromodulation (tFUS & EverFocus)** — underwent MRI-guided transcranial focused ultrasound at **ISC Santa Monica** (`0.7 mm` left caudate targeting; `tfus_isc_santa_monica_front.png`, `tfus_isc_santa_monica_mri_room.png`, `mri_neuronavigation_l_caud_0_7mm.png`) and built an ultrasonic phased-array levitation prototype at **EverFocus** (`everfocus_ultrasonic_levitation_prototype.mp4`).
+  5. **Anicca** — bringing 10 years of lived obsession-relief research into an open-weight behavioral simulation model (`Manager`) and multi-channel intervention platform accessible to anyone on the devices they already use.
+
+## 3. Three Core Product Pillars
+
+1. **Pillar 1 — The Model (`Manager`: Open-Weight Behavior & Simulation Model)**
+   - Simulates how a specific human will respond to candidate interventions (including staying silent / `pass`) *before* acting, then selects the intervention most likely to help them let go of an obsessive loop.
+   - **Honest Stage Disclosure**: The live iOS app currently runs base `DeepSeek V4.1 Flash`; wiring `Manager` closed-loop simulation + ontology + multi-channel action selection into production is active engineering priority #1.
+2. **Pillar 2 — The Eval (`BehaviorBench`: Open Unified Benchmark for Behavior & Simulation Models)**
+   - **Layer 1 (5 Intervention Categories)**: (1) Humor / Perspective Shift (e.g., Oogiri-Bench), (2) Voice / Acoustic Comfort, (3) Conversational / Psychological Intervention, (4) Visual / Ambient / UI Intervention, (5) Habit / Behavioral Nudge.
+   - **Layer 2 (Sim-to-Real Optimal Intervention Selection)**: Compares `Manager`, `EmPerson`, `OSim`, `Ampersand`, `MIMESIS`, `UserLM`, and frontier LLMs on whether the intervention a model *simulates and picks as best* actually performs best in real-world human outcomes.
+3. **Pillar 3 — Interventions Everywhere (Multi-Channel Delivery)**
+   - Expanding beyond a single in-app chat screen to iOS Live Activities / Lock Screen / notifications, desktop & browser extensions (`Anicca Aside`), voice/messaging (LINE/SMS/Slack/Calendar), broadcast/social (YouTube Live), wearables, and an open `Manager` API/SDK on Vercel AI Gateway for any AI agent interacting with humans.
+
+## 4. Verified Metrics Only (`brain/numbers/pitch-snapshot.md`, 2026-12-15)
+
+- **Shipped iOS Apps**: 6 (led by Anicca)
+- **App Store Rating**: **4.53★** across **49 verified ratings**
+- **Monthly Active Users**: **300 MAU**
+- **Paid Ad Spend**: **$0** (100% organic)
+- **Paying Subscribers / MRR**: **6 active paying subscribers** / **$16.47 MRR** (public open ledger at `https://aniccaai.com/open/` shows **$12.34 MRR** / 4 subs — cite exact source)
+- **Organic Social**: **4,142 TikTok followers**
+- **Programs & Credits**: Selected **JETRO J-StarX Global Bootcamp in Kyushu**; Accepted **Langfuse Startup Program ($2,000 Cloud credits)**; **White Circle Halo (HF credits)**; **Future AGI for Startups ($6,000 credits, card-blocked)**.
+- **NEVER QUOTE**: Do NOT quote historical `$2,188` cumulative revenue or unverified download counts.
+
+## 5. Standard Application Q&A (Canonical Answers)
+
+- **What does your company do? (50 chars)**: We simulate human behavior to end obsession.
+- **Describe your product in 2 sentences**: Anicca builds Manager, an open-weight behavioral simulation model that simulates how a specific person will respond to candidate interventions before acting, helping them let go of obsessive loops in real time. We pair Manager with BehaviorBench (an open Sim-to-Real intervention benchmark) and multi-channel consumer & API interventions.
+- **Current stage / funding**: Pre-incorporation / solo-founder self-funded (~$1K personal spend; no external institutional funding raised yet; target US Delaware C-Corp / SF relocation).
+- **Business model**: Consumer iOS subscription live today + open-weight Manager / BehaviorBench ecosystem → paid B2B/lab behavioral evaluation suites, 4-week community pilots, and API/enterprise contracts.
+- **Why now?**: Frontier LLMs can generate text, but AI agents still fail at predicting real human behavioral responses; open behavioral simulation models + Sim-to-Real evals are the missing infrastructure layer for every consumer, enterprise, and government agent.
