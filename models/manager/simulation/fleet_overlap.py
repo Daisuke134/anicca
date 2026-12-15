@@ -206,14 +206,24 @@ def fetch_snapshot(repo: str, *, get_json: Callable[[str], object] = _github_get
         prs.extend(batch)
         if len(batch) < 100:
             break
+    else:
+        if max_pages < 1 or get_json(f"{api}/pulls?state=open&per_page=100&page={max_pages + 1}"):
+            raise ValueError("incomplete PR list at page limit")
     snapshot = []
     for pr in prs:
         files: list[str] = []
-        for page in range(1, 4):
-            batch = get_json(f"{api}/pulls/{pr['number']}/files?per_page=100&page={page}")
+        url = f"{api}/pulls/{pr['number']}"
+        # GitHub lists up to 3,000 files. A full final page is ambiguous.
+        for page in range(1, 31):
+            batch = get_json(f"{url}/files?per_page=100&page={page}")
             files.extend(f["filename"] for f in batch)
             if len(batch) < 100:
                 break
+        else:
+            detail = get_json(url)
+            if (detail.get("changed_files") != len(files)
+                    or detail.get("head", {}).get("sha") != pr["head"]["sha"]):
+                raise ValueError(f"incomplete file list for PR #{pr['number']}")
         rollup = _head_rollup(f"{api}/commits/{pr['head']['sha']}", get_json)
         snapshot.append({
             "number": pr["number"],
