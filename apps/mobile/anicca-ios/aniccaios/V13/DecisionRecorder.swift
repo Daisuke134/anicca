@@ -180,6 +180,7 @@ enum DecisionRecordBuilder {
         var rated: Bool?
         var decisionAcknowledged: Bool?
         var shownAcknowledged: Bool?
+        var decisionRejected: Bool?
     }
     private struct Entry: Codable {
         let id: UUID
@@ -237,7 +238,8 @@ enum DecisionRecordBuilder {
     private var current: State? { scope.flatMap { state($0) } }
     var hasConsent: Bool { current?.consent == true }
     var pending: [Data] { current?.queue.map(\.data) ?? [] }
-    private var knownCases: [KnownCase] { current?.cases ?? [] }
+    // Keep rejected IDs for withdrawal, never for attribution or ratings.
+    private var knownCases: [KnownCase] { current?.cases.filter { $0.decisionRejected != true } ?? [] }
 
     // A survey invitation is valid only for the same participant and consent epoch.
     // Never persist this capability or send it to analytics.
@@ -308,8 +310,10 @@ enum DecisionRecordBuilder {
     /// 近い結果 (proximal outcome) として記録するのに使う。
     func latestCase(within: TimeInterval, now: Date = Date()) -> String? {
         let end = now.timeIntervalSince1970
-        return knownCases.filter { $0.at <= end && end - $0.at <= within }
-            .max(by: { $0.at < $1.at })?.id
+        // Do not shift credit to an older case when the latest decision failed.
+        guard let latest = current?.cases.filter({ $0.at <= end && end - $0.at <= within })
+            .max(by: { $0.at < $1.at }), latest.decisionRejected != true else { return nil }
+        return latest.id
     }
 
     static func verifiedProduction() async -> Bool {
@@ -482,6 +486,24 @@ enum DecisionRecordBuilder {
                 return
             }
             latest.queue.removeFirst()
+            if code == 422,
+               let parent = (try? JSONDecoder().decode(Envelope.self, from: head.data))?.record,
+               parent.event == nil, parent.surface == "chat" || parent.surface == "push",
+               let id = parent.case_id {
+                // A repeat reminder may already have queued another decision.
+                // Only discard callbacks up to that decision, never withdrawals.
+                var rejected = true
+                latest.queue = latest.queue.filter { entry in
+                    guard rejected, !entry.withdrawal,
+                          let row = (try? JSONDecoder().decode(Envelope.self, from: entry.data))?.record,
+                          row.case_id == id else { return true }
+                    if row.event == nil { rejected = false; return true }
+                    return row.event == "consent_revoked"
+                }
+                if rejected, let index = latest.cases.firstIndex(where: { $0.id == id }) {
+                    latest.cases[index].decisionRejected = true
+                }
+            }
             save(latest, key)
             refreshGuest = false
         }
