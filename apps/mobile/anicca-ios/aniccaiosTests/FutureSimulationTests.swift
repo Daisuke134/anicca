@@ -38,11 +38,63 @@ final class FutureSimulationTests: XCTestCase {
         XCTAssertNotEqual(scene.week, scene.month)
         XCTAssertNil(LifePreview.parse(Data(#"{"reply":"Hi","simulated":true}"#.utf8)))
         for (find, replace) in [("true", "false"), ("true", "true,\"degraded\":true"),
-                                ("quieter week", "81%"), ("A quieter week", "A slower morning"), ("Open the curtains", "  "),
+                                ("quieter week", "81%"), ("A quieter week", "A slower morning"), ("The light on the desk", "  "),
                                 ("morning", "unknown"), ("morning", "unknown%")] {
             let data = Data(sample.replacingOccurrences(of: find, with: replace).utf8)
             XCTAssertNil(LifePreview.parse(data))
         }
+    }
+
+    func testUnusedDirectiveCannotBlockAValidScene() throws {
+        for step in [#""small_step":"",""#, #""small_step":null,""#, #""small_step":"85%",""#, #"""#] {
+            let raw = sample.replacingOccurrences(of: #""small_step":"Open the curtains",""#, with: step)
+            XCTAssertNotNil(LifePreview.parse(Data(raw.utf8)))
+        }
+    }
+
+    func testEquivalentScenesAreNeverCompared() async throws {
+        let pair = try XCTUnwrap(LifePaths(routine: "read", alternative: "walk", goal: "", lang: "en", allowed: true))
+        let a = try XCTUnwrap(LifePreview.parse(Data(sample.utf8)))
+        let b = try XCTUnwrap(LifePreview.parse(Data(sample.replacingOccurrences(of: "quieter week", with: "quieter   week ").utf8)))
+        let result = await pair.generate { data in
+            String(decoding: data, as: UTF8.self).contains("read") ? a : b
+        }
+        XCTAssertNil(result)
+    }
+
+    func testRightFailureCancelsLeft() async throws {
+        let pair = try XCTUnwrap(LifePaths(routine: "read", alternative: "walk", goal: "", lang: "en", allowed: true))
+        let result = await pair.generate { data in
+            if String(decoding: data, as: UTF8.self).contains("read") {
+                do {
+                    try await Task.sleep(nanoseconds: 1_000_000_000)
+                    XCTFail("left request ran to completion after right failure")
+                } catch {
+                    XCTAssertTrue(Task.isCancelled)
+                }
+            }
+            return nil
+        }
+        XCTAssertNil(result)
+    }
+
+    func testDeadlineNeverPublishesOneStory() async throws {
+        let pair = try XCTUnwrap(LifePaths(routine: "read", alternative: "walk", goal: "", lang: "en", allowed: true))
+        let a = try XCTUnwrap(LifePreview.parse(Data(sample.utf8)))
+        let b = try XCTUnwrap(LifePreview.parse(Data(sample.replacingOccurrences(of: "slower", with: "sunny").utf8)))
+        let result: LifePaths.Stories? = await ChatDeadline.run(seconds: 0.05) {
+            await pair.generate { data in
+                if String(decoding: data, as: UTF8.self).contains("read") { return a }
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                return b
+            }
+        }
+        XCTAssertNil(result)
+    }
+
+    func testInvalidFirstRoutineCannotBeRescuedByAlternative() {
+        XCTAssertNil(LifePaths(routine: "  ", alternative: "walk", goal: "", lang: "en", allowed: true))
+        XCTAssertNil(LifePaths(routine: "READ books", alternative: " read  books ", goal: "", lang: "en", allowed: true))
     }
 
     func testEveryEnvironmentAndLanguage() {
@@ -89,8 +141,13 @@ final class FutureSimulationTests: XCTestCase {
                 }
                 return assumption == "walk" ? other : nil
             }
-            XCTAssertEqual(stories?.current, first)
-            XCTAssertEqual(stories?.alternative, other)
+            XCTAssertEqual(stories?.current.preview, first)
+            XCTAssertEqual(stories?.current.routine, "read")
+            XCTAssertEqual(stories?.goal, "rest")
+            XCTAssertEqual(stories?.alternative?.routine, "walk")
+            XCTAssertEqual(stories?.ordered(alternativeFirst: true).map(\.routine), ["walk", "read"])
+            XCTAssertEqual(stories?.ordered(alternativeFirst: false).map(\.preview), [first, other])
+            XCTAssertEqual(stories?.alternative?.preview, other)
         }
     }
 
@@ -105,11 +162,13 @@ final class FutureSimulationTests: XCTestCase {
         }
         let single = try XCTUnwrap(LifePaths(routine: "read", alternative: "  ", goal: "", lang: "ja", allowed: true))
         let story = await single.generate { _ in first }
-        XCTAssertEqual(story?.current, first)
+        XCTAssertEqual(story?.current.preview, first)
+        XCTAssertEqual(story?.ordered(alternativeFirst: true).map(\.routine), ["read"])
         XCTAssertNil(story?.alternative)
     }
 
     func testRejectInvalidComparisonsBeforeSending() {
+        XCTAssertNil(LifePaths(routine: "read books", alternative: "read  books", goal: "", lang: "en", allowed: true))
         for bad in [" read\n", String(repeating: "a", count: 2001)] {
             XCTAssertNil(LifePaths(routine: "read", alternative: bad, goal: "", lang: "en", allowed: true))
         }
@@ -131,11 +190,13 @@ final class FutureSimulationTests: XCTestCase {
 
     func testSameArtworkIsShownOnlyOnceForAComparison() throws {
         let current = try XCTUnwrap(LifePreview.parse(Data(sample.utf8)))
+        let path = LifePaths.Path(isAlternative: false, routine: "read", preview: current)
         for (kind, shared) in [("morning", true), ("home", true), ("desk", true), ("night", false), ("outdoors", false)] {
             let other = try XCTUnwrap(LifePreview.parse(Data(sample.replacingOccurrences(of: #""scene":"morning""#, with: #""scene":""# + kind + #"""#).utf8)))
-            XCTAssertEqual(LifePaths.Stories(current: current, alternative: other).sharesArtwork, shared)
+            let next = LifePaths.Path(isAlternative: true, routine: "walk", preview: other)
+            XCTAssertEqual(LifePaths.Stories(current: path, alternative: next, goal: "").sharesArtwork, shared)
         }
-        XCTAssertFalse(LifePaths.Stories(current: current, alternative: nil).sharesArtwork)
+        XCTAssertFalse(LifePaths.Stories(current: path, alternative: nil, goal: "").sharesArtwork)
     }
 
     func testCredentialsRefreshOnceAndOnlyRetryUnauthorizedPaths() async {
