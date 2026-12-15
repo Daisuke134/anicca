@@ -282,3 +282,7 @@ Evidence: files/eval/managerbench/p24_01_env/gradcpt_derived_availability/receip
 
 ### Response cohort development (2026-12-15)
 P24.01 (2026-12-15, PARTIAL/no promotion): ATTLAPSE metadata range 199830 bytes/20 calls, 56 raw+56 derived behavior TSV, CC BY4 and ethics approvals, consent text unverified; no person rows acquired. Fallback ds003690 CC0 150/150 blob matches, 75 people, 6000 Go trials, 50 train/25 held-person development, train 29 omissions/test8; pop/Beta20/EB50/Markov20 NLL .033582/.030190/.030609/.030183, all paired CIs cross zero; -O replay identical, alternate metric audit27 max2.65e-13. No neural fit, official scoring, new independent confirmation, release or efficacy claim. [Protocol and receipt](../../files/eval/managerbench/p24_01_env/attlapse_range_cohort/protocol.md).
+
+
+### Cross-run response latency (development, 2026-12-15)
+P24.01 (2026-12-15, PARTIAL/no promotion): ds003690 conditional latency development; 150/150 blobs, 75 people/6000 scheduled Go, 3969 train/746 query valid. Population/run1 own/wrong/run2 own/combined/unpooled NLL .055588/.107968/.282347/-.058026/-.006023/.191993; run2 own vs population paired95[-.180414,-.044979]; run1 own CI crosses zero. Normal/-O exact; scalar audit max1.39e-16. Old memory not necessarily helpful; official scorer/actual chronology/independent cohort unverified. ATTLAPSE original consent still unverified; no person rows. No new neural weights/release. [Protocol](../../files/eval/managerbench/p24_01_env/rt_cross_run/protocol.md).
