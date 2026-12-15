@@ -9,7 +9,7 @@ python3 scripts/validate_ssot.py
 
 echo "[2/3] Running agent contract check..."
 if [ -x scripts/verify-agent-contract.sh ]; then
-  sh scripts/verify-agent-contract.sh
+  bash scripts/verify-agent-contract.sh
 fi
 
 echo "[3/3] Running fast deterministic tests under models/manager/..."
