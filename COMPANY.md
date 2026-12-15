@@ -6,7 +6,7 @@
 
 **Mandatory Agent Rules**:
 - **ONE Company MD (Monorepo Root)**: `Daisuke134/anicca/COMPANY.md` is the single source of truth. All legacy pitch/Q&A files in `anicca-ops/team/applications/` (`COMPANY-PITCH.md`, `CANONICAL-ANSWERS.md`, `CANONICAL-PITCH-QA-2026-12-12.md`, `COMPANY-MASTER-10-CHAPTERS.md`, `PITCH-MASTER-2026-12-11.md`, `PITCH-CANONICAL-2026-12-14.md`) are **DEPRECATED — DO NOT READ FOR SUBMISSIONS**.
-- **ONE Pitch Deck (Google Slides)**: Pending final founder confirmation of the Sunday Dec 13 J-StarX deck (note: SkyDeck's shared upload folder `https://drive.google.com/drive/folders/1r8uZJO0vc9coBevurFhJUxdM0Pzb8XcM` was moved to Trash by SkyDeck on 2026-12-13 at 16:44 JST; closest Dec 13 Drive candidate is `Anicca - Pitch Deck v9.0`: `https://docs.google.com/presentation/d/1ssES4nTRz6nS6H2lm2ySa5K7KYkxUXUbQihJuPeCeQA/edit`). Once locked, paste the single canonical deck URL here and deprecate all other copies.
+- **ONE Pitch Deck (Google Slides — LOCKED)**: https://docs.google.com/presentation/d/1ssES4nTRz6nS6H2lm2ySa5K7KYkxUXUbQihJuPeCeQA/edit (`Anicca - Pitch Deck v9.0 (iOS Real Screens + Eval Benchmarks)` — confirmed 2026-12-15 as THE single canonical deck; all older Drive copies are deprecated).
 - **ONE Contact Email**: `keiodaisuke@gmail.com` (NEVER use `anicca-agent@inkboxmail.com` on any application form).
 - **ZERO Dissing Any Company**: NEVER criticize or speak negatively about Minchalle, Headspace, Calm, Finch, Muse, Mendi, Replika, or any other company or modality.
 - **Location Policy**: Location is NOT a constraint — relocating to San Francisco / global expansion.
