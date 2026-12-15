@@ -403,6 +403,14 @@ header nav a[href="#leaderboard"]{display:inline-flex}
 .ex-row i{background:#336551;display:block;height:15px;border-radius:4px}
 .ex-row[data-policy=silent] i{background:#8a6a45}
 .ex-row b{text-align:right}
+
+.site-arm{margin:20px 0;font-size:clamp(13px,1.5vw,16px);font-variant-numeric:tabular-nums}
+.site-arm>div,#risk-output>div{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.site-arm .arm-meter{margin:7px 0 8px;background:#dfe7de;border-radius:5px}
+.arm-meter i{display:block;background:#315f4b;border-radius:5px;height:14px}
+.site-arm b,.site-arm strong{font-size:clamp(16px,1.8vw,19px)}
+.miss-input input{display:block;width:100%;accent-color:#305744;min-height:40px;margin:2px 0 8px;cursor:pointer}
+#risk-output>div{border-bottom:1px solid #c7d6c7;padding:6px 0;font-variant-numeric:tabular-nums}
 /*end-board-css*/</style></head>
 <body>
 <header><a href="/ja" class="brand"><img src="/home/mascot.png" alt="">アニッチャ</a>
@@ -591,7 +599,19 @@ header nav a[href="#leaderboard"]{display:inline-flex}
 <div class="mbrow" data-place="3"><small>3</small><em>無作為に選択</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:50.0000%"></i></span><b>50.00%</b></div>
 <figcaption>別々に採点された回答を2つずつ比較。提示順で選択が変わる場合は両方の得点を平均。得票率が等しい51対を除外。新しいネタの面白さや苦しさの軽減は測っていません。 <a href="/managerbench/ja#comedy">全3件を見る</a></figcaption></figure></div>
 <a class="mb-chart-link" href="/managerbench/ja">全モデルの比較表と詳しい解説を読む →</a>
-<p class="mb-caption">上のグラフには上位5件まで表示。国別の数値はLiu・Kaneko・Chuの論文から引用。Humans&の公表試験とAniccaによるManagerの評価は、条件ごとに掲載しています。</p><div class="ex-study" id="push-pull"><small>BehaviorBench　/　Push/Pull</small><h3>一人の選択と、集団の傾向。どちらを知りたい？</h3><p>囚人のジレンマで、ある人がどれだけ協力するかを予測すると、Qwenの誤差が小さくなりました。集団の選択の分布では、Be.FMがより近い結果に。2つのグラフは尺度が違います。</p>
+<p class="mb-caption">上のグラフには上位5件まで表示。国別の数値はLiu・Kaneko・Chuの論文から引用。Humans&の公表試験とAniccaによるManagerの評価は、条件ごとに掲載しています。</p><div class="ex-study" id="matched-pilot"><small>TactBench × ReachOut-Bench　/　Apple M4</small>
+<h3>どのモデルなら、先に声をかけてほしい？</h3>
+<p>重大な64場面で、ManagerとHaloはすべてに声をかけました。一方で、静観すべき場面でも80回声をかけました。Qwenの誤通知はその半分。重大な場面は5件見逃しました。</p>
+<h4>開発用の2試験で他の設定に勝った割合</h4><div class="site-arm" data-combo="base"><div><b>1　Qwen3 4B</b><strong>4/4</strong></div><div class="arm-meter" aria-hidden="true"><i style="width:100.0%"></i></div>
+<div><span>コスト 439</span><span>均衡正解率 74.6%</span></div>
+<div><span>誤通知 40/129</span><span>重大な見逃し 5/64</span></div></div><div class="site-arm" data-combo="halo"><div><b>2　Halo v3</b><strong>2/4</strong></div><div class="arm-meter" aria-hidden="true"><i style="width:50.0%"></i></div>
+<div><span>コスト 443</span><span>均衡正解率 71.3%</span></div>
+<div><span>誤通知 57/129</span><span>重大な見逃し 0/64</span></div></div><div class="site-arm" data-combo="manager"><div><b>3　Manager v2</b><strong>0/4</strong></div><div class="arm-meter" aria-hidden="true"><i style="width:0.0%"></i></div>
+<div><span>コスト 451</span><span>均衡正解率 66.9%</span></div>
+<div><span>誤通知 80/129</span><span>重大な見逃し 0/64</span></div></div>
+<p class="ex-note">TactBenchは252件のコストが低い方、ReachOut-Benchは採点対象250件の均衡正解率が高い方を勝ちとします。棒は相手2設定×2試験の4比較での勝率。同点は0.5勝です。同じ基盤モデルの3設定で、発話するかどうかだけを比べました。</p><a href="/managerbench/ja#matched-pilot">見逃しの重みを変えて比べる →</a></div><!--pilot-end-->
+<div class="ex-study" id="choice-study"><small>Anicca　/　TactBench v1 dev　/　M4</small><h3>そのひと言は、必要だった？</h3><p>252場面のうち、Haloが声をかけたのは230回。Qwenは29回でした。どのモデルも、毎回黙っていた場合より割り込みコストが高くなりました。</p>
+<h4>割り込みコスト · 低いほど良い (ICS)</h4><div class="ex-row" data-policy="silent"><span>常に黙る</span><div aria-hidden="true"><i style="width:67.2%"></i></div><b>336</b></div><div class="ex-row" data-policy="base"><span>Qwen3 4B</span><div aria-hidden="true"><i style="width:87.8%"></i></div><b>439</b></div><div class="ex-row" data-policy="halo"><span>Halo v3</span><div aria-hidden="true"><i style="width:88.6%"></i></div><b>443</b></div><div class="ex-row" data-policy="manager"><span>Manager v2</span><div aria-hidden="true"><i style="width:90.2%"></i></div><b>451</b></div><p>出力を二択に絞ると、3設定とも全件読み取れました。ただし、似た2場面の両方に正解した組は全設定で0/126。Haloは115回余計に声をかけ、Managerは109回機会を逃しました。</p><a href="/managerbench/ja#choice-study">3設定の内訳と検証方法 →</a></div><!--choice-end--><div class="ex-study" id="push-pull"><small>BehaviorBench　/　Push/Pull</small><h3>一人の選択と、集団の傾向。どちらを知りたい？</h3><p>囚人のジレンマで、ある人がどれだけ協力するかを予測すると、Qwenの誤差が小さくなりました。集団の選択の分布では、Be.FMがより近い結果に。2つのグラフは尺度が違います。</p>
 <div class="ex-grid"><div><h4>個人の選択 · 平均絶対誤差</h4><div class="ex-row"><span>Qwen3-4B</span><div aria-hidden="true"><i style="width:78.889%"></i></div><b>47.33</b></div><div class="ex-row"><span>Be.FM-1.5-4B</span><div aria-hidden="true"><i style="width:83.644%"></i></div><b>50.19</b></div><small>0 – 60 · 低いほど良い</small></div><div><h4>集団の分布 · Wasserstein距離</h4><div class="ex-row"><span>Qwen3-4B</span><div aria-hidden="true"><i style="width:94.667%"></i></div><b>9.47</b></div><div class="ex-row"><span>Be.FM-1.5-4B</span><div aria-hidden="true"><i style="width:34.133%"></i></div><b>3.41</b></div><small>0 – 10 · 低いほど良い</small></div></div><p class="ex-note">BehaviorBenchのうち、別のゲームの行動を手がかりに予測する課題から2モデルを抜粋。Be.FMは5回平均。モデル別の有効件数は不明、Managerは未測定です。総合点には重ねて加えません。 <a href="https://umich-foreseer.github.io/behaviorbench/index.html">UMich</a> · <a href="https://arxiv.org/abs/2606.24162v3">Huang et al. §B.3</a></p></div><!--push-end--><div id="countries" role="region" aria-labelledby="wvs-title">
 <p class="wvs-eyebrow">世界価値観調査（WVS）第7波</p>
 <h3 id="wvs-title">各地の世論に近いモデルは？</h3>
@@ -626,8 +646,7 @@ header nav a[href="#leaderboard"]{display:inline-flex}
   show();
   root.querySelector('.wvs-controls').hidden = false;
 })();
-</script><div class="ex-study" id="choice-study"><small>Anicca　/　TactBench v1 dev　/　M4</small><h3>そのひと言は、必要だった？</h3><p>252場面のうち、Haloが声をかけたのは230回。Qwenは29回でした。どのモデルも、毎回黙っていた場合より割り込みコストが高くなりました。</p>
-<h4>割り込みコスト · 低いほど良い (ICS)</h4><div class="ex-row" data-policy="silent"><span>常に黙る</span><div aria-hidden="true"><i style="width:67.2%"></i></div><b>336</b></div><div class="ex-row" data-policy="base"><span>Qwen3 4B</span><div aria-hidden="true"><i style="width:87.8%"></i></div><b>439</b></div><div class="ex-row" data-policy="halo"><span>Halo v3</span><div aria-hidden="true"><i style="width:88.6%"></i></div><b>443</b></div><div class="ex-row" data-policy="manager"><span>Manager v2</span><div aria-hidden="true"><i style="width:90.2%"></i></div><b>451</b></div><p>出力を二択に絞ると、3設定とも全件読み取れました。ただし、似た2場面の両方に正解した組は全設定で0/126。Haloは115回余計に声をかけ、Managerは109回機会を逃しました。</p><a href="/managerbench/ja#choice-study">3設定の内訳と検証方法 →</a></div><!--choice-end--><div class="m4check" id="manager-check"><small>TactBench v1/dev · Apple M4 · Anicca</small><h3>Managerはどこまでできた？</h3><p>Psych-101の500件で、Manager v2の正解率は32.6%。単純な規則は50.0%でした。TactBenchで出力形式を自由にすると、公開版のManager v2が252/252件で判断を読み取れない形式を返しました。ベースモデルの形式不良は0/252件です。</p><a href="/managerbench/ja#manager-check">失敗の内訳を見る →</a></div>
+</script><div class="m4check" id="manager-check"><small>TactBench v1/dev · Apple M4 · Anicca</small><h3>Managerはどこまでできた？</h3><p>Psych-101の500件で、Manager v2の正解率は32.6%。単純な規則は50.0%でした。TactBenchで出力形式を自由にすると、公開版のManager v2が252/252件で判断を読み取れない形式を返しました。ベースモデルの形式不良は0/252件です。</p><a href="/managerbench/ja#manager-check">失敗の内訳を見る →</a></div>
 <p><a href="/managerbench/ja#compare">自社の調査結果でモデルを比較する相談はこちら →</a></p></div></section>
 <script>
 (()=>{

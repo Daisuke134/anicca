@@ -131,13 +131,55 @@ header nav a[href="#leaderboard"]{display:inline-flex}
 .ex-row[data-policy=silent] i{background:#8a6a45}
 .ex-row b{text-align:right}
 
+.site-arm{margin:20px 0;font-size:clamp(13px,1.5vw,16px);font-variant-numeric:tabular-nums}
+.site-arm>div,#risk-output>div{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.site-arm .arm-meter{margin:7px 0 8px;background:#dfe7de;border-radius:5px}
+.arm-meter i{display:block;background:#315f4b;border-radius:5px;height:14px}
+.site-arm b,.site-arm strong{font-size:clamp(16px,1.8vw,19px)}
+.miss-input input{display:block;width:100%;accent-color:#305744;min-height:40px;margin:2px 0 8px;cursor:pointer}
+#risk-output>div{border-bottom:1px solid #c7d6c7;padding:6px 0;font-variant-numeric:tabular-nums}
+
 </style></head><body id="top"><main class="mb"><header><a href="/ja">Anicca　/　ManagerBench</a><a href="/managerbench">English</a></header>
 <span class="label">Anicca Research　·　2026.12.15</span>
 <h1>人の行動を予測するのが得意なモデルは？</h1><p class="intro">ある国の世論を再現できても、一人の次の行動は外れることがあります。歩きそうな人を当てても、通知で歩く人が増えるとは限りません。この違いを確かめるために、課題ごとに比べます。</p>
-<nav class="mb-tabs"><a href="#um">既存ベンチマーク</a><a href="#jp">世論</a><a href="#tact">声をかける判断</a><a href="#fdb_pause_syn">音声対話</a><a href="#direct">個人</a><a href="#humans">集団</a><a href="#tides">人のシミュレーション</a><a href="#life">協働</a><a href="#offer-ab">介入</a><a href="#comedy">笑い</a><a href="#paired">横断比較の試算</a><a href="#clinging">Aniccaの社内試験</a><a href="#reports">Humans&amp;</a><a href="#credits">出典</a></nav>
+<nav class="mb-tabs"><a href="#matched-pilot">発話判断の総合</a><a href="#um">既存ベンチマーク</a><a href="#jp">世論</a><a href="#tact">声をかける判断</a><a href="#fdb_pause_syn">音声対話</a><a href="#direct">個人</a><a href="#humans">集団</a><a href="#tides">人のシミュレーション</a><a href="#life">協働</a><a href="#offer-ab">介入</a><a href="#comedy">笑い</a><a href="#paired">横断比較の試算</a><a href="#clinging">Aniccaの社内試験</a><a href="#reports">Humans&amp;</a><a href="#credits">出典</a></nav>
 <h2 id="overview">課題ごとの首位</h2>
 <p>試験名から全参加者を確認できます。横線はManagerの比較可能な結果がない項目です。末尾の7行は公開データを使った自社分析で、ほかは外部の公表結果です。数値上の首位でも、差が確かとは限りません。</p>
 <div class="wide" role="region" aria-label="ManagerBench" tabindex="0"><table><thead><tr><th>試験</th><th>首位</th><th>設定数</th><th>Manager v2 · 順位</th></tr></thead><tbody><tr><td><a href="#um">UMich · Overall</a></td><td>Be.FM-1.5-70B</td><td>28</td><td>—</td></tr><tr><td><a href="#individual">UMich · 個人</a></td><td>Claude Opus 5</td><td>28</td><td>—</td></tr><tr><td><a href="#distribution">UMich · 分布</a></td><td>Be.FM-1.5-4B</td><td>28</td><td>—</td></tr><tr><td><a href="#hbb">Human Behavior Bench</a></td><td>Gemini 4 Argon</td><td>13</td><td>—</td></tr><tr><td><a href="#simbench">SimBench</a></td><td>Claude-3.7-Sonnet</td><td>45</td><td>—</td></tr><tr><td><a href="#socsci">SocSci210</a></td><td>Qwen2.5-14B + SFT</td><td>15</td><td>—</td></tr><tr><td><a href="#jp">日本</a></td><td>Qwen2.5 72B Instruct</td><td>7</td><td>—</td></tr><tr><td><a href="#kr">韓国</a></td><td>Qwen2.5 72B Instruct</td><td>7</td><td>—</td></tr><tr><td><a href="#us">米国</a></td><td>DeepSeek-R1</td><td>7</td><td>—</td></tr><tr><td><a href="#tact">TactBench</a></td><td>gemma-3-4b · rubric</td><td>28</td><td>—</td></tr><tr><td><a href="#reach">ReachOut-Bench</a></td><td>gpt-6-sol</td><td>3</td><td>—</td></tr><tr><td><a href="#fdb_pause_syn">Full-Duplex · 間・合成</a></td><td>Gemini 3.1 Flash Live (high)</td><td>8</td><td>—</td></tr><tr><td><a href="#fdb_pause_candor">Full-Duplex · 間・実会話</a></td><td>Gemini 3.1 Flash Live (high)</td><td>8</td><td>—</td></tr><tr><td><a href="#fdb_bc_tor">Full-Duplex · 相づち・発話権</a></td><td>GPT-Realtime</td><td>8</td><td>—</td></tr><tr><td><a href="#fdb_bc_freq">Full-Duplex · 相づち・頻度</a></td><td>Gemini 3.1 Flash Live (minimal)</td><td>8</td><td>—</td></tr><tr><td><a href="#fdb_bc_jsd">Full-Duplex · 相づち・タイミング</a></td><td>PersonaPlex</td><td>8</td><td>—</td></tr><tr><td><a href="#fdb_turn_tor">Full-Duplex · 話者交代・応答</a></td><td>GPT-Realtime / Gemini 3.1 Flash Live (minimal)</td><td>8</td><td>—</td></tr><tr><td><a href="#fdb_turn_latency">Full-Duplex · 話者交代・時間</a></td><td>PersonaPlex</td><td>8</td><td>—</td></tr><tr><td><a href="#fdb_interrupt_tor">Full-Duplex · 割り込み・応答</a></td><td>PersonaPlex / Moshi / Gemini 3.1 Flash Live (minimal)</td><td>8</td><td>—</td></tr><tr><td><a href="#fdb_interrupt_relevance">Full-Duplex · 割り込み・内容</a></td><td>PersonaPlex</td><td>8</td><td>—</td></tr><tr><td><a href="#fdb_interrupt_latency">Full-Duplex · 割り込み・時間</a></td><td>Moshi</td><td>8</td><td>—</td></tr><tr><td><a href="#tides">MTT · TIDES</a></td><td>Persimmon</td><td>9</td><td>—</td></tr><tr><td><a href="#life">Slice of Life</a></td><td>Ampersand</td><td>9</td><td>—</td></tr><tr><td><a href="#net">Slice of Life · Net</a></td><td>Fable 5.1</td><td>9</td><td>—</td></tr><tr><td><a href="#wvs66">WVS · 66</a></td><td>DeepSeek-R1</td><td>7</td><td>—</td></tr><tr><td><a href="#paired">4データの比較</a></td><td>Qwen3 4B</td><td>2</td><td>2 / 2</td></tr><tr><td><a href="#direct">Psych-101</a></td><td>遷移規則</td><td>5</td><td>4 / 5</td></tr><tr><td><a href="#teams">混成の組</a></td><td>Manager＋補正</td><td>5</td><td>5 / 5</td></tr><tr><td><a href="#steps-ab">歩数 A/B</a></td><td>統計モデル（履歴あり）</td><td>4</td><td>3 / 4</td></tr><tr><td><a href="#offer-ab">通知 A/B</a></td><td>統計モデル（履歴あり）</td><td>4</td><td>3 / 4</td></tr><tr><td><a href="#comedy">MaMe-Re</a></td><td>Manager v2 / Qwen3 4B</td><td>3</td><td>1 / 3</td></tr></tbody></table></div>
+<div class="ex-study" id="matched-pilot"><small>TactBench × ReachOut-Bench　/　Apple M4</small>
+<h3>どのモデルなら、先に声をかけてほしい？</h3>
+<p>重大な64場面で、ManagerとHaloはすべてに声をかけました。一方で、静観すべき場面でも80回声をかけました。Qwenの誤通知はその半分。重大な場面は5件見逃しました。</p>
+<h4>開発用の2試験で他の設定に勝った割合</h4><div class="site-arm" data-combo="base"><div><b>1　Qwen3 4B</b><strong>4/4</strong></div><div class="arm-meter" aria-hidden="true"><i style="width:100.0%"></i></div>
+<div><span>コスト 439</span><span>均衡正解率 74.6%</span></div>
+<div><span>誤通知 40/129</span><span>重大な見逃し 5/64</span></div></div><div class="site-arm" data-combo="halo"><div><b>2　Halo v3</b><strong>2/4</strong></div><div class="arm-meter" aria-hidden="true"><i style="width:50.0%"></i></div>
+<div><span>コスト 443</span><span>均衡正解率 71.3%</span></div>
+<div><span>誤通知 57/129</span><span>重大な見逃し 0/64</span></div></div><div class="site-arm" data-combo="manager"><div><b>3　Manager v2</b><strong>0/4</strong></div><div class="arm-meter" aria-hidden="true"><i style="width:0.0%"></i></div>
+<div><span>コスト 451</span><span>均衡正解率 66.9%</span></div>
+<div><span>誤通知 80/129</span><span>重大な見逃し 0/64</span></div></div>
+<p class="ex-note">TactBenchは252件のコストが低い方、ReachOut-Benchは採点対象250件の均衡正解率が高い方を勝ちとします。棒は相手2設定×2試験の4比較での勝率。同点は0.5勝です。同じ基盤モデルの3設定で、発話するかどうかだけを比べました。</p><div class="wide" role="region" aria-label="ReachOut-Bench" tabindex="0"><table><thead><tr><th>モデル</th><th>必要な発話</th><th>正しい静観</th><th>重大</th><th>緊急</th></tr></thead><tbody><tr><th scope="row">Qwen3 4B</th><td>97/121</td><td>89/129</td><td>59/64</td><td>26/26</td></tr><tr><th scope="row">Halo v3</th><td>105/121</td><td>72/129</td><td>64/64</td><td>26/26</td></tr><tr><th scope="row">Manager v2</th><td>116/121</td><td>49/129</td><td>64/64</td><td>26/26</td></tr></tbody></table></div>
+<p>均衡正解率は、必要な場面で声をかけた割合と静観すべき場面で黙れた割合の平均です。重大な64件には緊急26件が含まれます。260件中、判断が曖昧な10件は採点から除きました。</p>
+<p>判断が分かれた59件では、すべてManagerだけが声をかけました。そのうち14件は通常、5件は重大な場面で必要な発話でした。残る40件は誤通知です。両方が見逃した場面も5件ありました。</p>
+<p>ManagerからQwenを引いた均衡正解率の差（ポイント）　<strong>-7.7 (-12.7 … -2.5)</strong>　括弧は発話・静観それぞれの設問数を保ち、同じ場面をモデル間で対応させて1万回復元抽出した差の中央95%。公開例の構成による揺れを示します。</p>
+<h3>見逃しの重みを変えると？</h3>
+<p>ReachOut-Benchだけで試算します。誤通知1回を1点として、通常と重大の見逃し1回の重みを選んでください。重大な見逃しは通常分に重ねて加えません。合計が小さいほど良い設定です。</p>
+<div class="ex-grid"><div class="miss-input"><label for="regular-miss">通常の見逃し × <output id="regular-value" for="regular-miss">1</output></label><input id="regular-miss" type="range" min="1" max="20" step="1" value="1"><label for="critical-miss">重大な見逃し × <output id="critical-value" for="critical-miss">1</output></label><input id="critical-miss" type="range" min="1" max="20" step="1" value="1"></div><div id="risk-output" aria-live="polite"><div data-cost-case="base" data-n="40,19,5"><span>Qwen3 4B</span><b>64</b></div><div data-cost-case="halo" data-n="57,16,0"><span>Halo v3</span><b>73</b></div><div data-cost-case="manager" data-n="80,5,0"><span>Manager v2</span><b>85</b></div><div data-cost-case="silent" data-n="0,57,64"><span>常に黙る</span><b>121</b></div><div data-cost-case="always" data-n="129,0,0"><span>常に話す</span><b>129</b></div></div></div>
+<p class="ex-note">これは仮の重みを置いた感度分析です。上の4比較の勝率は変わりません。実際に苦しさが減ったかは、この成績からは分かりません。</p>
+<p class="ex-note">公開開発例と原著の指示を使用し、出力を二択に限定しました。TactBenchの2設定の結果は比較計画を決める前に確認済みです。発話内容や本番の性能は採点していません。公式テストの順位とは分けて掲載しています。 <a href="#credits">出典</a></p>
+<script>(()=>{
+ const r=document.getElementById('matched-pilot');
+ const el=id=>r.querySelector('#'+id);
+ const keys=['regular','critical'];
+ function calculate(){
+   const weights=[1,...keys.map(k=>{
+      const v=Number(el(k+'-miss').value);el(k+'-value').textContent=v;return v;
+   })];
+   for(const row of r.querySelectorAll('[data-cost-case]')){
+     const values=row.dataset.n.split(',').map(Number);
+     row.querySelector('b').textContent=values.reduce((n,v,i)=>n+v*weights[i],0);
+   }
+ }
+ keys.forEach(k=>el(k+'-miss').addEventListener('input',calculate));calculate();
+})()</script></div><!--pilot-end-->
 <div class="ex-study" id="push-pull"><small>BehaviorBench　/　Push/Pull</small><h3>一人の選択と、集団の傾向。どちらを知りたい？</h3><p>囚人のジレンマで、ある人がどれだけ協力するかを予測すると、Qwenの誤差が小さくなりました。集団の選択の分布では、Be.FMがより近い結果に。2つのグラフは尺度が違います。</p>
 <div class="ex-grid"><div><h4>個人の選択 · 平均絶対誤差</h4><div class="ex-row"><span>Qwen3-4B</span><div aria-hidden="true"><i style="width:78.889%"></i></div><b>47.33</b></div><div class="ex-row"><span>Be.FM-1.5-4B</span><div aria-hidden="true"><i style="width:83.644%"></i></div><b>50.19</b></div><small>0 – 60 · 低いほど良い</small></div><div><h4>集団の分布 · Wasserstein距離</h4><div class="ex-row"><span>Qwen3-4B</span><div aria-hidden="true"><i style="width:94.667%"></i></div><b>9.47</b></div><div class="ex-row"><span>Be.FM-1.5-4B</span><div aria-hidden="true"><i style="width:34.133%"></i></div><b>3.41</b></div><small>0 – 10 · 低いほど良い</small></div></div><p class="ex-note">BehaviorBenchのうち、別のゲームの行動を手がかりに予測する課題から2モデルを抜粋。Be.FMは5回平均。モデル別の有効件数は不明、Managerは未測定です。総合点には重ねて加えません。 <a href="https://umich-foreseer.github.io/behaviorbench/index.html">UMich</a> · <a href="https://arxiv.org/abs/2606.24162v3">Huang et al. §B.3</a></p></div><!--push-end-->
 <div id="countries" role="region" aria-labelledby="wvs-title">

@@ -239,6 +239,75 @@ def country_explorer(home=False):
 </script>'''
 
 
+def matched_pilot(home=False):
+    data=json.loads((D/'matched-pilot.json').read_text())
+    names={'base':'Qwen3 4B','manager':'Manager v2','halo':'Halo v3'}
+    scores=data['winShares']
+    assert set(names)==set(scores)==set(data['reachout'])==set(data['tact'])
+    ordered=sorted(names,key=lambda k:(scores[k]['place'],k))
+    cards=''
+    triples={}
+    for k in ordered:
+        x=data['reachout'][k]['strict']
+        c=data['tact'][k]
+        assert (x['positives'],x['negatives'],x['n'],x['severeScenarios'],x['invalid'])==(121,129,250,64,0)
+        assert c['n']==252 and c['unparsed']==0
+        hard=64-x['severeHits']
+        triples[k]=(x['fp'],x['fn']-hard,hard)
+        z=scores[k]
+        assert z['place']==1+sum(v['mean']>z['mean'] for v in scores.values())
+        cards+=f"""<div class="site-arm" data-combo="{k}"><div><b>{z['place']}　{names[k]}</b><strong>{4*z['mean']:g}/4</strong></div><div class="arm-meter" aria-hidden="true"><i style="width:{100*z['mean']}%"></i></div>
+<div><span>{t('Cost','コスト')} {c['ics']:.0f}</span><span>{t('Balanced accuracy','均衡正解率')} {100*x['balancedAccuracy']:.1f}%</span></div>
+<div><span>{t('False alarms','誤通知')} {x['fp']}/129</span><span>{t('Severe misses','重大な見逃し')} {hard}/64</span></div></div>"""
+    start=f"""<div class="ex-study" id="matched-pilot"><small>TactBench × ReachOut-Bench　/　Apple M4</small>
+<h3>{t('Which model should speak first?','どのモデルなら、先に声をかけてほしい？')}</h3>
+<p>{t('Manager and Halo caught all 64 severe cases. Manager also interrupted 80 times when it should have stayed quiet. Qwen cut those interruptions in half and missed five severe cases.','重大な64場面で、ManagerとHaloはすべてに声をかけました。一方で、静観すべき場面でも80回声をかけました。Qwenの誤通知はその半分。重大な場面は5件見逃しました。')}</p>
+<h4>{t('Share of head-to-head wins across two development sets','開発用の2試験で他の設定に勝った割合')}</h4>{cards}
+<p class="ex-note">{t('Each setting faces two others on each test. A tie counts as half a win. Lower cost wins on TactBench (252 cases). Higher balanced accuracy wins on ReachOut-Bench (250 scored). The bar shows wins across four comparisons, not accuracy. These are three configurations of one base, tested for the decision only.','TactBenchは252件のコストが低い方、ReachOut-Benchは採点対象250件の均衡正解率が高い方を勝ちとします。棒は相手2設定×2試験の4比較での勝率。同点は0.5勝です。同じ基盤モデルの3設定で、発話するかどうかだけを比べました。')}</p>"""
+    if home:
+        return start+f'<a href="{slug}#matched-pilot">{t("Change the cost of a missed cue","見逃しの重みを変えて比べる")} →</a></div><!--pilot-end-->'
+    diff=data['pairedDecisions']['manager/base']
+    assert sum(diff['right_only'].values())==0 and diff['left_only']==dict(ordinary=14,severe=5,false_alarm=40)
+    gap=next(v for v in data['paired']['reachout']['contrasts'] if v['left']=='manager' and v['right']=='base')
+    delta='%.1f (%.1f … %.1f)'%tuple(100*gap[n] for n in ('delta','low','high'))
+    rows=''
+    for k in ordered:
+        x=data['reachout'][k]['strict']
+        rows+=f'<tr><th scope="row">{names[k]}</th><td>{x["tp"]}/121</td><td>{x["tn"]}/129</td><td>{x["severeHits"]}/64</td><td>{x["emergencyHits"]}/26</td></tr>'
+    triples.update(silent=(0,57,64),always=(129,0,0))
+    names.update(silent=t('Always silent','常に黙る'),always=t('Always speak','常に話す'))
+    controls=''
+    for k,(false,miss,severe) in triples.items():
+        controls+=f'<div data-cost-case="{k}" data-n="{false},{miss},{severe}"><span>{names[k]}</span><b>{false+miss+severe}</b></div>'
+    text=f"""<div class="wide" role="region" aria-label="ReachOut-Bench" tabindex="0"><table><thead><tr><th>{t('Model','モデル')}</th><th>{t('Detected','必要な発話')}</th><th>{t('Correct silence','正しい静観')}</th><th>{t('Severe','重大')}</th><th>{t('Emergency','緊急')}</th></tr></thead><tbody>{rows}</tbody></table></div>
+<p>{t('Balanced accuracy averages the fraction of needed interventions caught and the fraction of quiet moments respected. Severe cases include the 26 emergencies. Ten ambiguous cases out of 260 were excluded from scoring.','均衡正解率は、必要な場面で声をかけた割合と静観すべき場面で黙れた割合の平均です。重大な64件には緊急26件が含まれます。260件中、判断が曖昧な10件は採点から除きました。')}</p>
+<p>{t('The two models disagreed on 59 of 250 examples. In each one Manager spoke and Qwen waited. Those extra interventions captured 14 ordinary cases and five severe cases at the cost of 40 extra false alarms. Neither model spoke on five occasions that called for a response.','判断が分かれた59件では、すべてManagerだけが声をかけました。そのうち14件は通常、5件は重大な場面で必要な発話でした。残る40件は誤通知です。両方が見逃した場面も5件ありました。')}</p>
+<p>{t('Manager minus Qwen, in percentage points','ManagerからQwenを引いた均衡正解率の差（ポイント）')}　<strong>{delta}</strong>　{t('The interval covers the middle 95% of 10,000 matched resamples, preserving the two label counts. It describes variability in this set of examples.','括弧は発話・静観それぞれの設問数を保ち、同じ場面をモデル間で対応させて1万回復元抽出した差の中央95%。公開例の構成による揺れを示します。')}</p>
+<h3>{t('How much does a missed cue cost?','見逃しの重みを変えると？')}</h3>
+<p>{t('Try a different trade-off for ReachOut-Bench alone. Each false alarm costs one point. The sliders assign a cost to each ordinary or severe miss. A severe miss counts only once. Lower totals are better.','ReachOut-Benchだけで試算します。誤通知1回を1点として、通常と重大の見逃し1回の重みを選んでください。重大な見逃しは通常分に重ねて加えません。合計が小さいほど良い設定です。')}</p>
+<div class="ex-grid"><div class="miss-input">"""
+    for key,label in [('regular',t('Ordinary miss','通常の見逃し')),('critical',t('Severe miss','重大な見逃し'))]:
+        text+=f'<label for="{key}-miss">{label} × <output id="{key}-value" for="{key}-miss">1</output></label><input id="{key}-miss" type="range" min="1" max="20" step="1" value="1">'
+    return start+text+f"""</div><div id="risk-output" aria-live="polite">{controls}</div></div>
+<p class="ex-note">{t('This is a sensitivity check. Changing the sliders does not change the four comparisons above. The costs are hypothetical. We have no evidence of reduced distress from these scores.','これは仮の重みを置いた感度分析です。上の4比較の勝率は変わりません。実際に苦しさが減ったかは、この成績からは分かりません。')}</p>
+<p class="ex-note">{t('We used public development sets and the upstream prompts with binary output constraints. We had already seen two TactBench runs. No evaluation of wording, original test ranking or production performance.','公開開発例と原著の指示を使用し、出力を二択に限定しました。TactBenchの2設定の結果は比較計画を決める前に確認済みです。発話内容や本番の性能は採点していません。公式テストの順位とは分けて掲載しています。')} <a href="#credits">{t('Sources','出典')}</a></p>
+<script>(()=>{{
+ const r=document.getElementById('matched-pilot');
+ const el=id=>r.querySelector('#'+id);
+ const keys=['regular','critical'];
+ function calculate(){{
+   const weights=[1,...keys.map(k=>{{
+      const v=Number(el(k+'-miss').value);el(k+'-value').textContent=v;return v;
+   }})];
+   for(const row of r.querySelectorAll('[data-cost-case]')){{
+     const values=row.dataset.n.split(',').map(Number);
+     row.querySelector('b').textContent=values.reduce((n,v,i)=>n+v*weights[i],0);
+   }}
+ }}
+ keys.forEach(k=>el(k+'-miss').addEventListener('input',calculate));calculate();
+}})()</script></div><!--pilot-end-->"""
+
+
 def push_pull(home=False):
     data=json.loads((D/'decision-examples.json').read_text())
     metrics=data['push_pull']
@@ -426,7 +495,8 @@ def highlights(d):
 <div class="mb-tabs" role="group" aria-label="{t('Choose a comparison','比較を選ぶ')}">{buttons}</div>
 <div class="mbpanels" aria-live="polite">{figures}</div>
 <a class="mb-chart-link" href="{slug}">{t('See every model, source and method','全モデルの比較表と詳しい解説を読む')} →</a>
-<p class="mb-caption">{t('The preview above shows up to five entries. Country results come from Liu, Kaneko and Chu. Humans& reports its own model tests. Anicca evaluates Manager. The scores do not establish a universal winner.','上のグラフには上位5件まで表示。国別の数値はLiu・Kaneko・Chuの論文から引用。Humans&の公表試験とAniccaによるManagerの評価は、条件ごとに掲載しています。')}</p>{push_pull(True)}{country_explorer(True)}{choice_study(True)}{matched_tact(True)}
+<p class="mb-caption">{t('The preview above shows up to five entries. Country results come from Liu, Kaneko and Chu. Humans& reports its own model tests. Anicca evaluates Manager. The scores do not establish a universal winner.','上のグラフには上位5件まで表示。国別の数値はLiu・Kaneko・Chuの論文から引用。Humans&の公表試験とAniccaによるManagerの評価は、条件ごとに掲載しています。')}</p>{matched_pilot(True)}
+{choice_study(True)}{push_pull(True)}{country_explorer(True)}{matched_tact(True)}
 <p><a href="{slug}#compare">{t("Compare models on a study your team already ran","自社の調査結果でモデルを比較する相談はこちら")} →</a></p></div></section>
 <script>
 (()=>{{
@@ -510,8 +580,9 @@ td:first-child{{background:#faf9f5}}th:first-child{{z-index:2}}
 </style></head><body><main class="mb"><header><a href="/{lang}">Anicca　/　ManagerBench</a><a href="{other}">{t("日本語","English")}</a></header>
 <span class="label">Anicca Research　·　2026.12.15</span>
 <h1>{title}</h1><p class="intro">{intro}</p>
-<nav class="mb-tabs">{nav}<a href="#reports">Humans&amp;</a><a href="#credits">{t('Sources','出典')}</a></nav>
+<nav class="mb-tabs"><a href="#matched-pilot">{t("When to speak","発話判断の総合")}</a>{nav}<a href="#reports">Humans&amp;</a><a href="#credits">{t('Sources','出典')}</a></nav>
 {overview(d)}
+{matched_pilot()}
 {push_pull()}
 {country_explorer()}
 {choice_study()}

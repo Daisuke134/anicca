@@ -111,3 +111,11 @@ header nav a[href="#leaderboard"]{display:inline-flex}
 .ex-row i{background:#336551;display:block;height:15px;border-radius:4px}
 .ex-row[data-policy=silent] i{background:#8a6a45}
 .ex-row b{text-align:right}
+
+.site-arm{margin:20px 0;font-size:clamp(13px,1.5vw,16px);font-variant-numeric:tabular-nums}
+.site-arm>div,#risk-output>div{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.site-arm .arm-meter{margin:7px 0 8px;background:#dfe7de;border-radius:5px}
+.arm-meter i{display:block;background:#315f4b;border-radius:5px;height:14px}
+.site-arm b,.site-arm strong{font-size:clamp(16px,1.8vw,19px)}
+.miss-input input{display:block;width:100%;accent-color:#305744;min-height:40px;margin:2px 0 8px;cursor:pointer}
+#risk-output>div{border-bottom:1px solid #c7d6c7;padding:6px 0;font-variant-numeric:tabular-nums}

@@ -70,3 +70,14 @@ for(const lang of ['ja','en']) test(lang+' separates a behavior component from o
  }
  assert.ok(home.includes('href="'+(lang==='ja'?'/managerbench/ja':'/managerbench')+'#compare"'));
 });
+for(const lang of ['ja','en'])test(lang+' only ranks the three complete dev configurations and preserves safety figures',()=>{
+ const home=page(lang),article=page(lang==='ja'?'managerbench-ja':'managerbench');
+ for(const html of [home,article]){
+  const pilot=html.split('id="matched-pilot"')[1]?.split('<!--pilot-end-->')[0]||'';
+  assert.equal((pilot.match(/data-combo=/g)||[]).length,3);
+  for(const s of ['ReachOut-Bench','TactBench','66.9%','74.6%','80/129','40/129','5/64','0/64','Halo v3','Manager v2','Qwen3 4B','250','252'])assert.ok(pilot.includes(s),s);
+ }
+ for(const id of ['regular-miss','critical-miss','risk-output'])assert.ok(article.includes('id="'+id+'"'));
+ assert.equal((article.match(/data-cost-case=/g)||[]).length,5);
+ assert.ok(!home.includes('id="regular-miss"'));
+});
