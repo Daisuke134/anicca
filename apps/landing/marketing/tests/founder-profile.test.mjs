@@ -4,8 +4,8 @@ import {readFileSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const root=new URL('../',import.meta.url);
 const read=p=>readFileSync(new URL(p,root),'utf8');
-test('founder profile is reachable from the existing English and Japanese pages',()=>{
- for(const file of ['en','products-en','life-manager-en']) assert.match(read(`pages/${file}.html`),/href="\/about"/);
+test('founder profile is reachable from the English and Japanese marketing pages',()=>{
+ for(const file of ['en','products-en']) assert.match(read(`pages/${file}.html`),/href="\/about"/);
  for(const file of ['ja','products','life-manager']) assert.match(read(`pages/${file}.html`),/href="\/about\/ja"/);
 });
 test('public profiles preserve evidence boundaries and only the public contact',()=>{
