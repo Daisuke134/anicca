@@ -67,3 +67,17 @@
 - **Current stage / funding**: Pre-incorporation / solo-founder self-funded (~$1K personal spend; no external institutional funding raised yet; target US Delaware C-Corp / SF relocation).
 - **Business model**: Consumer iOS subscription live today + open-weight Manager / BehaviorBench ecosystem → paid B2B/lab behavioral evaluation suites, 4-week community pilots, and API/enterprise contracts.
 - **Why now?**: Frontier LLMs can generate text, but AI agents still fail at predicting real human behavioral responses; open behavioral simulation models + Sim-to-Real evals are the missing infrastructure layer for every consumer, enterprise, and government agent.
+
+## 6. Live Website Alignment (`https://aniccaai.com/`, synced 2026-12-15)
+
+- **Identity**: **Anicca — the Simulation and Intervention Company.** ("The mascot is the face; Manager is the mind.")
+- **Core Product Copy**: *"The 3am rumination. The loop you cannot stop. Anicca is the mascot who talks with you. Behind it, Manager simulates how people respond before acting — then delivers the one intervention that helps: a word, a joke, or silence."*
+- **Surfaces (One intelligence, every surface)**:
+  - **Live**: iOS (3-minute intervention quests, streaks/XP, living mascot), macOS, Socials (pre-simulated daily posts), Livestreams (YouTube Live mascot), Client work.
+  - **In Development**: Chrome (`Anicca Aside`), Android, Enterprise (behavior simulation & intervention).
+- **Unified Population Twin & Open Benchmarks**:
+  - **270-person roster / 5,000-person population** for pre-intervention simulation & preregistration.
+  - **Human Behavior Simulation (Brier, lower is better)**: Grok `0.355`, GPT `0.356`, `Manager v1` `0.383` (calibrating — radically honest).
+  - **Intervention Simulation**: `Preregistered 14`, `Resolved 0` (closing outcome resolution is #1 engineering priority).
+  - **Society Simulation**: `Fully connected 0/30`, `Twin population 5,000`.
+- **Scope Guardrail**: **Physical AI Cemetery is NOT part of the core Anicca pitch or product pillars** — exclude from all decks and accelerator applications.
