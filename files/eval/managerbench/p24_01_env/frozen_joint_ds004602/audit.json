@@ -1,0 +1,12 @@
+{
+  "files": 182,
+  "independent_parser_equal": 182,
+  "stimuli_min_per_person": 420,
+  "stimuli_max_per_person": 420,
+  "stimuli_total": 76440,
+  "event_counts": {
+    "stimuli": 76440,
+    "neutral": 25423
+  },
+  "scalar_nll_max_error": 1.7763568394002505e-15
+}
