@@ -639,9 +639,12 @@ class ChatCompanion:
                 continue
             # Discard truncated reasoning too. It must never become a displayed answer.
             reply = re.sub(r'<think>.*?(?:</think>|$)', '', raw_reply, flags=re.S | re.I).strip()
-            if reply and fast and duet is not None:
+            if reply and fast:
                 from .duet import select
-                if select(reply, duet['duet_style'], context.get('duet_scene')) is None:
+                # Validate both supported contracts before spending the one shared retry.
+                style, scene = ((duet['duet_style'], context.get('duet_scene'))
+                                if duet is not None else (legacy_style, 'chat'))
+                if select(reply, style, scene) is None:
                     last_error = 'invalid forecast'
                     continue
             if reply:

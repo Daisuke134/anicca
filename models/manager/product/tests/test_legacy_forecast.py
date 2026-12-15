@@ -37,7 +37,10 @@ def call(monkeypatch, context, completion, *, enabled=True, extras=None, learn=T
         assert 0 < timeout <= 6
         if completion is None:
             raise TimeoutError()
-        text = completion if isinstance(completion, str) else json.dumps(completion)
+        if hasattr(completion, "__next__"):
+            text = next(completion)
+        else:
+            text = completion if isinstance(completion, str) else json.dumps(completion)
         return io.BytesIO(json.dumps({'choices': [{'message': {'content': text}}]}).encode())
 
     async def auth(_):
@@ -168,3 +171,28 @@ def test_deployed_future_is_handled_before_compatibility(monkeypatch):
     body, calls, memory = call(monkeypatch, context, '{}', extras={'message':''})
     assert len(calls)==1 and 'three alternatives' not in str(calls)
     assert not memory.mock_calls and not body.get('choice')
+
+
+@pytest.mark.parametrize("context", [ORDINARY, COMIC])
+@pytest.mark.parametrize("recovered", [False, True])
+def test_fast_legacy_retries_only_invalid_plans_in_the_same_turn(monkeypatch, context, recovered):
+    good = forecast(state='invited' if context == COMIC else 'ordinary')
+    responses = iter(['{}', json.dumps(good) if recovered else '{}'])
+    body, calls, memory = call(monkeypatch, context, responses, fast=True)
+    assert len(calls) == 2 and calls[0] == calls[1]
+    if recovered:
+        assert body['reply'] == 'second' and not body.get('degraded')
+        if context == ORDINARY:
+            memory.observe.assert_called_once()
+    else:
+        assert body.get('degraded') and body['reply'] != '{}'
+        memory.observe.assert_not_called()
+        memory.remember.assert_not_called()
+    if context == COMIC:
+        assert not memory.mock_calls
+
+
+def test_fast_legacy_stop_requires_no_retry(monkeypatch):
+    body, calls, memory = call(monkeypatch, ORDINARY, {'state':'stop'}, fast=True)
+    assert body['reply'] == '既読' and len(calls) == 1
+    memory.observe.assert_not_called()
