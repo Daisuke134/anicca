@@ -273,3 +273,8 @@ Sources: https://doi.org/10.1016/j.artint.2009.11.011; https://proceedings.mlr.p
 
 
 > P24.01 gradCPT assignment audit (2026-12-15 PARTIAL/development/no promotion): pinned CC0 28 people/6300 trials/6011 recorded events; 28/28 source hash. Raw 1001/4620 misses -> independent 70/40 620/4620, 80/40 611/4620; query 373/1960 -> 252/1960. Optimistic one-event adjacent Go matching lower bound 499/4620, so ~5% cannot be matched in this session under these assumptions. Published stimulus source cutoff inconsistency 560/1120 versus comment 320; official final scoring not reproduced. 2461 next-trial assignments require label-availability timestamps. No new training/spend/release; NEXT author processed labels/timing or independent explicitly labeled cohort. CF03.01 cursor unchanged.
+
+
+### 2026-12-15 P24.01 gradCPT derived provenance / causal availability — PARTIAL
+168/168 raw/derivative blob IDs identical; 196 downloaded hashes; 28 paired bytes exact; 69,302 trials across six runs. GRADOFF prefix disagreements lag0 2365/6300, lag1 10/6272, lag2 0/6244; all eligible 0/699328. Two-trial buffering required for this independent assignment algorithm, real timestamps and official label provenance unverified; no live integration, fitting, independent confirmation or promotion.
+Evidence: files/eval/managerbench/p24_01_env/gradcpt_derived_availability/receipt-normal.json.

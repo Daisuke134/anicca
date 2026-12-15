@@ -1,0 +1,117 @@
+{
+  "dataset_commit": "70db5b19189043462a46772e814d70d252e8844d",
+  "downloaded_verified_files": 196,
+  "duplicate_pair_bytes_verified": 28,
+  "eligible_prefix": {
+    "changed": 0,
+    "compared": 699328
+  },
+  "exhaustive_cases": 20736,
+  "identical_blob_pairs": 168,
+  "prefix_lag": {
+    "0": {
+      "changed": 2365,
+      "compared": 6300,
+      "go_changed": 2221,
+      "go_compared": 4620
+    },
+    "1": {
+      "changed": 10,
+      "compared": 6272,
+      "go_changed": 9,
+      "go_compared": 4620
+    },
+    "2": {
+      "changed": 0,
+      "compared": 6244,
+      "go_changed": 0,
+      "go_compared": 4592
+    }
+  },
+  "prior_code_sha256": "b6f20896a6587223e619857081313d54081e4dbb5d591d93b782af15acb59e23",
+  "protocol_sha256": "286f4b0e08833767dfd80329392cd3a0a1607dadf9eb1862cdd3b42e98138f2b",
+  "python": "3.9.6",
+  "seconds": 1.078233958,
+  "sessions": {
+    "GRADOFF_run-1": {
+      "assigned_commission": 320,
+      "assigned_miss": 620,
+      "delayed": 2461,
+      "files": 28,
+      "go": 4620,
+      "nogo": 1680,
+      "press_records": 6011,
+      "raw_commission": 1083,
+      "raw_miss": 1001,
+      "trials": 6300,
+      "unmatched": 1691
+    },
+    "GRADON_run-1": {
+      "assigned_commission": 668,
+      "assigned_miss": 1057,
+      "delayed": 4349,
+      "files": 28,
+      "go": 9410,
+      "nogo": 3192,
+      "press_records": 13329,
+      "raw_commission": 2103,
+      "raw_miss": 1682,
+      "trials": 12602,
+      "unmatched": 4308
+    },
+    "GRADON_run-2": {
+      "assigned_commission": 655,
+      "assigned_miss": 979,
+      "delayed": 3771,
+      "files": 28,
+      "go": 9408,
+      "nogo": 3192,
+      "press_records": 13628,
+      "raw_commission": 2073,
+      "raw_miss": 1450,
+      "trials": 12600,
+      "unmatched": 4544
+    },
+    "GRADON_run-3": {
+      "assigned_commission": 675,
+      "assigned_miss": 1040,
+      "delayed": 3669,
+      "files": 28,
+      "go": 9408,
+      "nogo": 3192,
+      "press_records": 13609,
+      "raw_commission": 2093,
+      "raw_miss": 1481,
+      "trials": 12600,
+      "unmatched": 4566
+    },
+    "IMAGON_run-1": {
+      "assigned_commission": 904,
+      "assigned_miss": 1552,
+      "delayed": 3993,
+      "files": 28,
+      "go": 9408,
+      "nogo": 3192,
+      "press_records": 12932,
+      "raw_commission": 2087,
+      "raw_miss": 1938,
+      "trials": 12600,
+      "unmatched": 4172
+    },
+    "IMAGON_run-2": {
+      "assigned_commission": 827,
+      "assigned_miss": 1370,
+      "delayed": 3984,
+      "files": 28,
+      "go": 9408,
+      "nogo": 3192,
+      "press_records": 13123,
+      "raw_commission": 2128,
+      "raw_miss": 1704,
+      "trials": 12600,
+      "unmatched": 4258
+    }
+  },
+  "status": "PARTIAL_SCORING_PROVENANCE_BLOCKED",
+  "tree_pairs": 168
+}
