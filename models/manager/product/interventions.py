@@ -547,7 +547,7 @@ class ChatCompanion:
         self.timeout = timeout
         self.total_budget = total_budget
 
-    def reply(self, message, context, *, budget=None):
+    def reply(self, message, context, *, budget=None, legacy_style=None):
         """Return a dict describing one chat call, without raising on upstream failure.
 
         Keys: 'reply' (str or None), 'attempts' (int), 'error' (str or None). The
@@ -596,9 +596,12 @@ class ChatCompanion:
         headers = {'Content-Type': 'application/json'}
         if self.api_key:
             headers['Authorization'] = 'Bearer ' + self.api_key
+        if legacy_style is not None:
+            from .legacy_forecast import instructions
+            system += instructions(legacy_style)
         # These two OpenRouter aliases support explicit JSON mode and effort none.
         # Forecasts remain mandatory. Avoid spending the turn on hidden reasoning.
-        fast = (duet is not None and self.base_url == 'https://openrouter.ai/api/v1'
+        fast = ((duet is not None or legacy_style is not None) and self.base_url == 'https://openrouter.ai/api/v1'
                 and self.model in ('deepseek/deepseek-v4.1-flash', 'deepseek/deepseek-v4.1-flash-1017'))
         settings = {'reasoning': {'effort': 'none'}, 'response_format': {'type': 'json_object'}} if fast else {}
         body = json.dumps({**settings, 'model': self.model,
@@ -636,7 +639,7 @@ class ChatCompanion:
                 continue
             # Discard truncated reasoning too. It must never become a displayed answer.
             reply = re.sub(r'<think>.*?(?:</think>|$)', '', raw_reply, flags=re.S | re.I).strip()
-            if reply and fast:
+            if reply and fast and duet is not None:
                 from .duet import select
                 if select(reply, duet['duet_style'], context.get('duet_scene')) is None:
                     last_error = 'invalid forecast'
