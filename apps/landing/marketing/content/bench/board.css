@@ -1,0 +1,44 @@
+#surfaces,#leaderboard,.mb{--pine:#304d43;--ink:#202f29;--line:#d5dbd3;color:var(--ink);scroll-margin-top:12px}
+#surfaces{padding:clamp(48px,7vw,100px) 0}
+#surfaces h2,#leaderboard h2,.mb h1,.mb h2{font:400 clamp(38px,5.2vw,68px)/1.05 Georgia,serif;letter-spacing:-.047em;max-width:16em}
+:lang(ja):is(#surfaces,#leaderboard,.mb) :is(h2,h1){font:500 clamp(28px,4vw,52px)/1.4 "Hiragino Mincho ProN","Noto Serif CJK JP",serif;letter-spacing:-.03em}
+#surfaces .intro,#leaderboard .intro,.mb .intro{max-width:39em;font-size:clamp(16px,1.6vw,20px);margin:18px 0 28px;line-height:1.7}
+#surfaces .channels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 38px}
+.channels article{border-top:1px solid var(--line);padding:17px 0 0}
+.channels small,.mb .label,.mbrow small,.mb-caption{font-size:13px;letter-spacing:.025em;color:#4a6157;font-weight:550}
+.channels h3{font-size:clamp(21px,1.9vw,26px);margin:7px 0 11px;letter-spacing:-.035em}
+.channels p{font-size:16px;line-height:1.65}
+.channels a,.mb a,#leaderboard a{color:#255343;text-underline-offset:.24em}
+.channels a{display:inline-block;margin-top:10px}
+#surfaces .outcome{font-size:15px;line-height:1.7;border-top:1px solid var(--line);padding-top:18px;margin-top:32px}
+#leaderboard{background:#e9efe6;padding:clamp(48px,7vw,92px) 0}
+.mbrow{display:grid;grid-template-columns:1.6em minmax(115px,1.3fr) 2fr minmax(4.5em,auto);align-items:center;gap:14px;border-top:1px solid #304d4329;padding:10px 0;font:500 16px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.mbrow b{font-weight:550;text-align:right}
+.mbrow .rail{height:11px;background:#223a3210;border-radius:2px}
+.mbrow .rail i{display:block;height:100%;background:#6b8879;border-radius:2px}
+.mbrow[data-place="1"] .rail i{background:#214e40}
+.mbrow[data-place="1"]{font-weight:650}
+.mbrow em{font-style:normal;overflow-wrap:anywhere}
+.mb-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0}
+.mb-tabs button,.mb-tabs a{padding:10px 15px;border:1px solid #bac8bd;border-radius:32px;background:transparent;font-size:15px;font-weight:500;line-height:1.4;color:#233e34;cursor:pointer;min-height:44px;text-decoration:none}
+.mb-tabs button{font:inherit;font-size:15px}
+.mb-tabs button[aria-pressed=true],.mb-tabs a:hover{background:#224d3f;color:white}
+.mb-caption{margin:16px 0}
+.mbchart h3{font-size:clamp(22px,2.2vw,30px);margin:0 0 12px;letter-spacing:-.025em}
+.mbchart p,.mbchart figcaption{margin:10px 0 16px;font-size:15px;line-height:1.6;color:#44574c}
+.mbchart figcaption{margin-top:16px}
+.mb-chart-link{font-weight:600;display:inline-block;margin:14px 0 5px}
+#leaderboard .mbchart{margin:28px 0;max-width:900px}
+#leaderboard .mbchart[hidden]{display:none}
+#reviews .translation{font-size:13px;color:#51565d}
+header nav a[href="#leaderboard"]{display:inline-flex}
+@media(max-width:900px){#surfaces .channels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:780px){header nav a[href="#benchmarks"]{display:none}header nav{gap:11px}}
+@media(max-width:600px){
+ #surfaces .channels{grid-template-columns:minmax(0,1fr);gap:20px}
+ .mbrow{grid-template-columns:1.1em minmax(0,1fr) minmax(18%,.54fr) minmax(4.2em,auto);gap:7px;font-size:14px}
+ .mbrow .rail{height:8px}.mbrow small{font-size:12px}
+ .mb-tabs button,.mb-tabs a{font-size:14px;padding:9px 13px}
+ #leaderboard .mbchart{margin:20px 0}
+}
+@media(max-width:359px){header nav a[href="#leaderboard"]{font-size:12px}header nav{gap:7px}}

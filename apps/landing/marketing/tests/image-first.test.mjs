@@ -33,12 +33,9 @@ for(const lang of ['en','ja']){
     assert.match(html,/18 \/ 18/);
     assert.equal((html.match(/class="question"/g)||[]).length,0);
     assert.doesNotMatch(html,/<form|<input|<textarea|fetch\(|localStorage|sendBeacon|一番効く|the best intervention/i);
-    // Japanese originals are permitted only in the date-and-text pinned App Store review quotes.
-    const copy=html.replace(/<section id="reviews">[\s\S]*?<\/section>/u,section=>{
-      const originals=section.match(/<blockquote lang="ja">[^<]+<\/blockquote>/gu)||[];
-      assert.equal(originals.length,2);
-      return section.replace(/<blockquote lang="ja">[^<]+<\/blockquote>/gu,'');
-    });
+    const quotes=[...html.matchAll(/<blockquote lang="(ja|en)">/gu)];
+    assert.deepEqual(quotes.map(x=>x[1]),[lang,lang,lang]);
+    const copy=html;
     assert.doesNotMatch(copy.replace('lang="ja" href="/ja">日本語',''),lang==='en'?/[ぁ-んァ-ヶ一-龯]/:/real-\w+-en\.webp/);
   });
 }

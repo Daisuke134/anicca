@@ -1,0 +1,173 @@
+[
+  {
+    "id": "boba-overall",
+    "publisher": "humans&",
+    "source": "https://boba.humansand.ai/blog/#uses",
+    "data_url": "https://boba.humansand.ai/blog/#uses",
+    "accessed": "2026-12-15",
+    "reproduced_by_anicca": false,
+    "rankable_with_manager": false,
+    "title": {
+      "ja": "Boba｜全体の印象",
+      "en": "Boba · Overall impression"
+    },
+    "scope": {
+      "ja": "2026年10月19日時点。初期利用者のうち回答完了290人、配布先の29%。",
+      "en": "Early users as of October 19, 2026. 290 completions, 29% of recipients."
+    },
+    "caveat": {
+      "ja": "回答者のみ、原表の丸めを維持。苦痛の軽減や因果効果を測るものではない。",
+      "en": "Respondents only. Shares retain the published rounding. No measure of distress reduction or causal impact."
+    },
+    "columns": {
+      "answer": {
+        "ja": "回答（原文）",
+        "en": "Answer"
+      },
+      "count": {
+        "ja": "人数",
+        "en": "Respondents"
+      },
+      "share": {
+        "ja": "割合",
+        "en": "Share"
+      }
+    },
+    "rows": [
+      {
+        "answer": "Love it",
+        "count": 204,
+        "share": "70%"
+      },
+      {
+        "answer": "Like it",
+        "count": 73,
+        "share": "25%"
+      },
+      {
+        "answer": "It’s okay",
+        "count": 12,
+        "share": "4%"
+      },
+      {
+        "answer": "Don’t like it",
+        "count": 1,
+        "share": "<1%"
+      }
+    ]
+  },
+  {
+    "id": "boba-personality",
+    "publisher": "humans&",
+    "source": "https://boba.humansand.ai/blog/#uses",
+    "data_url": "https://boba.humansand.ai/blog/#uses",
+    "accessed": "2026-12-15",
+    "reproduced_by_anicca": false,
+    "rankable_with_manager": false,
+    "title": {
+      "ja": "Boba｜性格への好感",
+      "en": "Boba · Personality"
+    },
+    "scope": {
+      "ja": "2026年10月19日時点。初期利用者のうち回答完了290人、配布先の29%。",
+      "en": "Early users as of October 19, 2026. 290 completions, 29% of recipients."
+    },
+    "caveat": {
+      "ja": "回答者のみ、原表の丸めを維持。苦痛の軽減や因果効果を測るものではない。",
+      "en": "Respondents only. Shares retain the published rounding. No measure of distress reduction or causal impact."
+    },
+    "columns": {
+      "answer": {
+        "ja": "回答（原文）",
+        "en": "Answer"
+      },
+      "count": {
+        "ja": "人数",
+        "en": "Respondents"
+      },
+      "share": {
+        "ja": "割合",
+        "en": "Share"
+      }
+    },
+    "rows": [
+      {
+        "answer": "Love it",
+        "count": 195,
+        "share": "67%"
+      },
+      {
+        "answer": "Like it",
+        "count": 74,
+        "share": "26%"
+      },
+      {
+        "answer": "It’s okay",
+        "count": 18,
+        "share": "6%"
+      },
+      {
+        "answer": "Don’t like it",
+        "count": 3,
+        "share": "1%"
+      }
+    ]
+  },
+  {
+    "id": "boba-memory",
+    "publisher": "humans&",
+    "source": "https://boba.humansand.ai/blog/#uses",
+    "data_url": "https://boba.humansand.ai/blog/#uses",
+    "accessed": "2026-12-15",
+    "reproduced_by_anicca": false,
+    "rankable_with_manager": false,
+    "title": {
+      "ja": "Boba｜時間とともに自分を理解したか",
+      "en": "Boba · Getting to know the user over time"
+    },
+    "scope": {
+      "ja": "2026年10月19日時点。初期利用者のうち回答完了290人、配布先の29%。",
+      "en": "Early users as of October 19, 2026. 290 completions, 29% of recipients."
+    },
+    "caveat": {
+      "ja": "回答者のみ、原表の丸めを維持。苦痛の軽減や因果効果を測るものではない。",
+      "en": "Respondents only. Shares retain the published rounding. No measure of distress reduction or causal impact."
+    },
+    "columns": {
+      "answer": {
+        "ja": "回答（原文）",
+        "en": "Answer"
+      },
+      "count": {
+        "ja": "人数",
+        "en": "Respondents"
+      },
+      "share": {
+        "ja": "割合",
+        "en": "Share"
+      }
+    },
+    "rows": [
+      {
+        "answer": "Really well",
+        "count": 131,
+        "share": "45%"
+      },
+      {
+        "answer": "Pretty well",
+        "count": 128,
+        "share": "44%"
+      },
+      {
+        "answer": "A little",
+        "count": 26,
+        "share": "9%"
+      },
+      {
+        "answer": "Not at all",
+        "count": 5,
+        "share": "2%"
+      }
+    ]
+  }
+]

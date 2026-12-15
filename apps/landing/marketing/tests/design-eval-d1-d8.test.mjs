@@ -30,7 +30,7 @@ for (const locale of ["en", "ja"]) {
     assert.match(html, /49/);
     // App Store Connect run 49086751476 (2026-12-13), JPN originals.
     // Pin complete text and date rather than inferring authenticity from a username.
-    const expected = [
+    const originals = [
       [
             "2026-11-23",
             "こういうアプリがほしかった！優しく寄り添ってくれるので、とても落ち着きます。"
@@ -44,8 +44,12 @@ for (const locale of ["en", "ja"]) {
             "ただ通知してくれるだけじゃなくて、やれるように誘導してくれるのがめっちゃいい！"
       ]
 ];
+    const expected = originals.map(([date,text],i)=>[date,locale==="en"
+      ? ["This is just the app I wanted! It’s so gentle and supportive that I feel much calmer.", text, "I love that it does more than send reminders. It helps me actually follow through!"][i]
+      : i===1?"行動を変えるのにぴったりです":text]);
     const section = html.split('<section id="reviews">')[1].split('</section>')[0];
     const quotes = [...section.matchAll(/<blockquote lang="(?:en|ja)">(.*?)<\/blockquote><div class="quote-author">App Store · JPN · (\d{4}-\d{2}-\d{2}) · 5★<\/div>/gu)];
+    assert.equal((section.match(locale==="en"?/Translated from Japanese/g:/英語から翻訳/g)||[]).length,locale==="en"?2:1);
     assert.deepEqual(quotes.map(([, text, date]) => [date, text]), expected);
     assert.equal((section.match(/class="quote-author"/g) || []).length, expected.length);
     assert.doesNotMatch(section, /vivi3792|agk925|ttdd\*su|Collecting in|実測収集中/);

@@ -290,17 +290,209 @@ nav a[href="#benchmarks"]{display:inline-flex}
 #gpu-v4 .ranks li>span:last-child:after{width:var(--runtime)}
 #gpu-v4 figcaption{margin-top:14px}
 @media(max-width:420px){#gpu-v4 th,#gpu-v4 td,#gpu-v4 .rank-key,#gpu-v4 .ranks li{font-size:12px}#gpu-v4 th:first-child{width:40%}}
-</style></head>
+/*board-css*/#surfaces,#leaderboard,.mb{--pine:#304d43;--ink:#202f29;--line:#d5dbd3;color:var(--ink);scroll-margin-top:12px}
+#surfaces{padding:clamp(48px,7vw,100px) 0}
+#surfaces h2,#leaderboard h2,.mb h1,.mb h2{font:400 clamp(38px,5.2vw,68px)/1.05 Georgia,serif;letter-spacing:-.047em;max-width:16em}
+:lang(ja):is(#surfaces,#leaderboard,.mb) :is(h2,h1){font:500 clamp(28px,4vw,52px)/1.4 "Hiragino Mincho ProN","Noto Serif CJK JP",serif;letter-spacing:-.03em}
+#surfaces .intro,#leaderboard .intro,.mb .intro{max-width:39em;font-size:clamp(16px,1.6vw,20px);margin:18px 0 28px;line-height:1.7}
+#surfaces .channels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 38px}
+.channels article{border-top:1px solid var(--line);padding:17px 0 0}
+.channels small,.mb .label,.mbrow small,.mb-caption{font-size:13px;letter-spacing:.025em;color:#4a6157;font-weight:550}
+.channels h3{font-size:clamp(21px,1.9vw,26px);margin:7px 0 11px;letter-spacing:-.035em}
+.channels p{font-size:16px;line-height:1.65}
+.channels a,.mb a,#leaderboard a{color:#255343;text-underline-offset:.24em}
+.channels a{display:inline-block;margin-top:10px}
+#surfaces .outcome{font-size:15px;line-height:1.7;border-top:1px solid var(--line);padding-top:18px;margin-top:32px}
+#leaderboard{background:#e9efe6;padding:clamp(48px,7vw,92px) 0}
+.mbrow{display:grid;grid-template-columns:1.6em minmax(115px,1.3fr) 2fr minmax(4.5em,auto);align-items:center;gap:14px;border-top:1px solid #304d4329;padding:10px 0;font:500 16px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.mbrow b{font-weight:550;text-align:right}
+.mbrow .rail{height:11px;background:#223a3210;border-radius:2px}
+.mbrow .rail i{display:block;height:100%;background:#6b8879;border-radius:2px}
+.mbrow[data-place="1"] .rail i{background:#214e40}
+.mbrow[data-place="1"]{font-weight:650}
+.mbrow em{font-style:normal;overflow-wrap:anywhere}
+.mb-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0}
+.mb-tabs button,.mb-tabs a{padding:10px 15px;border:1px solid #bac8bd;border-radius:32px;background:transparent;font-size:15px;font-weight:500;line-height:1.4;color:#233e34;cursor:pointer;min-height:44px;text-decoration:none}
+.mb-tabs button{font:inherit;font-size:15px}
+.mb-tabs button[aria-pressed=true],.mb-tabs a:hover{background:#224d3f;color:white}
+.mb-caption{margin:16px 0}
+.mbchart h3{font-size:clamp(22px,2.2vw,30px);margin:0 0 12px;letter-spacing:-.025em}
+.mbchart p,.mbchart figcaption{margin:10px 0 16px;font-size:15px;line-height:1.6;color:#44574c}
+.mbchart figcaption{margin-top:16px}
+.mb-chart-link{font-weight:600;display:inline-block;margin:14px 0 5px}
+#leaderboard .mbchart{margin:28px 0;max-width:900px}
+#leaderboard .mbchart[hidden]{display:none}
+#reviews .translation{font-size:13px;color:#51565d}
+header nav a[href="#leaderboard"]{display:inline-flex}
+@media(max-width:900px){#surfaces .channels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:780px){header nav a[href="#benchmarks"]{display:none}header nav{gap:11px}}
+@media(max-width:600px){
+ #surfaces .channels{grid-template-columns:minmax(0,1fr);gap:20px}
+ .mbrow{grid-template-columns:1.1em minmax(0,1fr) minmax(18%,.54fr) minmax(4.2em,auto);gap:7px;font-size:14px}
+ .mbrow .rail{height:8px}.mbrow small{font-size:12px}
+ .mb-tabs button,.mb-tabs a{font-size:14px;padding:9px 13px}
+ #leaderboard .mbchart{margin:20px 0}
+}
+@media(max-width:359px){header nav a[href="#leaderboard"]{font-size:12px}header nav{gap:7px}}
+/*end-board-css*/</style></head>
 <body>
 <header><a href="/ja" class="brand"><img src="/home/mascot.png" alt="">アニッチャ</a>
-<nav><a href="#app">アプリ</a><a href="#benchmarks">研究</a><a href="/blog">記事</a><a class="lang" lang="en" href="/en">English</a></nav></header>
+<nav><a href="#surfaces">活動</a><a href="#leaderboard">ランキング</a><a href="#app">アプリ</a><a href="#benchmarks">研究</a><a href="/blog">記事</a><a class="lang" lang="en" href="/en">English</a></nav></header>
 <main>
 <section class="hero">
 <h1 class="landing-rebus-headline">アニッチャと<img class="mascot" src="/home/mascot.png" alt="" width="473" height="640"><br>執着を手放す。</h1>
 <p>昨日の一言が、まだ頭から離れない。<br>そんなとき、少し話してみませんか。</p>
-<a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_ja&amp;pt=93486075&amp;mt=8">iPhoneで試す <span aria-hidden="true">→</span></a><a class="down" href="#app">アプリの画面を見る <span aria-hidden="true">↓</span></a>
+<a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_ja&amp;pt=93486075&amp;mt=8">iPhoneで試す <span aria-hidden="true">→</span></a><a class="down" href="#surfaces">チャットから舞台まで <span aria-hidden="true">↓</span></a>
 </section>
-<section class="band" id="app">
+<!--board-start--><section id="surfaces" class="wrap"><p class="kicker">アニッチャの活動</p>
+<h2>手のひらの対話から、<br>舞台の笑いまで。</h2>
+<p class="intro">笑うと、さっきまでの悩みが少し遠くなる。話を聞いてほしいだけの日もある。アニッチャがその違いを見分けられるよう、Managerを育てています。</p>
+<div class="channels"><article data-channel="chat" data-stage="live"><small>App Storeで公開中</small><h3>iPhoneでの対話</h3><p>昨日の一言が頭を離れないときに、少し話す。そっとしておく。そのあと、考えから離れやすくなったかを確かめます。</p><a href="#app">4つの画面を見る</a></article><article data-channel="stage" data-stage="published"><small>実演・映像公開中</small><h3>舞台でのコント</h3><p>「詐欺電話」は人間と音声AIの掛け合いです。12月15日時点で動画は64回再生。出演した音声AIはChatGPT Voiceです。</p><a href="https://www.youtube.com/watch?v=DUs8cyg9I7k">コントを見る・3分34秒</a></article><article data-channel="stream" data-stage="pilot"><small>YouTube・検証中</small><h3>AIとライブ配信</h3><p>相方の振りを拾い、笑いを返し、話が重なったら譲る。日本語の合成会話でManager v2が両方を正しく判断できたのは24組中2組でした。</p><a href="https://www.youtube.com/watch?v=AxYXImQY-2o">番組の予告を見る</a></article><article data-channel="audio" data-stage="planned"><small>番組を企画中</small><h3>ラジオとポッドキャスト</h3><p>リスナーの悩みを一つ取り上げ、寄り添う返しと、少し笑える返しを試す企画です。どちらも役に立たなかったという声も集めます。</p><a href="/managerbench/ja#comedy">笑いの評価を見る</a></article><article data-channel="social" data-stage="published"><small>TikTok・YouTube</small><h3>SNSとショート動画</h3><p>日本語のTikTok投稿は12月13日時点で630回閲覧、保存3件。次に知りたいのは、画面を閉じたあとに何を実践できたかです。</p><a href="https://www.tiktok.com/@anicca.jp/photo/7718371198517660948">投稿を見る</a></article><article data-channel="teams" data-stage="research"><small>研究・AIエージェントと広告</small><h3>企業と公共サービス</h3><p>企業や自治体が案内を送る前に、誰に届くと役立ち、誰には負担になるか。送る相手を選ぶ方法を、無作為に届ける場合と比べます。</p><a href="/managerbench/ja#offer-words">通知の研究を見る</a></article></div>
+<p class="outcome">私たちが確かめたいのは、働きかけがある場合とない場合で、苦しさや執着がどれだけ変わるか。つらくなった人も含めて比べます。再生数や星の数からは分からず、軽減の幅はまだ確認できていません。</p></section><section id="leaderboard"><div class="wrap"><p class="kicker">ManagerBench　/　2026.12.15</p>
+<h2>人の次の行動を、どのモデルが読めるか。</h2>
+<p class="intro">BehaviorBenchの総合首位はBe.FM-1.5-70B。個人ならClaude Opus 5、集団の分布ならBe.FM-1.5-4Bです。</p>
+<div class="mb-tabs" role="group" aria-label="比較を選ぶ"><button type="button" aria-controls="home-um" aria-pressed="false">BehaviorBench</button><button type="button" aria-controls="home-individual" aria-pressed="false">個人</button><button type="button" aria-controls="home-distribution" aria-pressed="false">分布</button><button type="button" aria-controls="home-hbb" aria-pressed="false">Kaggle</button><button type="button" aria-controls="home-simbench" aria-pressed="false">SimBench</button><button type="button" aria-controls="home-socsci" aria-pressed="false">SocSci210</button><button type="button" aria-controls="home-jp" aria-pressed="false">日本</button><button type="button" aria-controls="home-kr" aria-pressed="false">韓国</button><button type="button" aria-controls="home-us" aria-pressed="false">米国</button><button type="button" aria-controls="home-direct" aria-pressed="false">Psych-101</button><button type="button" aria-controls="home-teams" aria-pressed="false">集団</button><button type="button" aria-controls="home-tides" aria-pressed="false">Persimmon</button><button type="button" aria-controls="home-life" aria-pressed="false">Ampersand</button><button type="button" aria-controls="home-net" aria-pressed="false">差引点</button><button type="button" aria-controls="home-offer-ab" aria-pressed="false">HeartSteps</button><button type="button" aria-controls="home-comedy" aria-pressed="false">笑い</button></div>
+<div class="mbpanels" aria-live="polite"><figure class="mbchart" id="home-um" data-bench="um">
+<h3>BehaviorBenchの総合首位は？</h3>
+<p>BehaviorBench · 28 モデル · 20 課題 · 平均勝率 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Be.FM-1.5-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:80.0000%"></i></span><b>0.800</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Gemini 3.1 Pro · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:79.5000%"></i></span><b>0.795</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Be.FM-1.5-4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:78.7000%"></i></span><b>0.787</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Claude Opus 5</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:76.0000%"></i></span><b>0.760</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>GPT 4.1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:66.6000%"></i></span><b>0.666</b></div>
+<figcaption>12月15日に確認した公式表。各課題で参加モデルを総当たりで比べ、同点は0.5勝。総合点では個人と分布を半分ずつ重み付けします。Managerの公式スコアはありません。 <a href="/managerbench/ja#um">全28件を見る</a></figcaption></figure><figure class="mbchart" id="home-individual" data-bench="individual">
+<h3>個人の予測に強いのは？</h3>
+<p>BehaviorBench · 28 モデル · 11 課題 · 平均勝率 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Claude Opus 5</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:86.2000%"></i></span><b>0.862</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Gemini 3.1 Pro · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:82.5000%"></i></span><b>0.825</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Claude Opus 4.6 · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:76.8000%"></i></span><b>0.768</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Be.FM-1.5-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:70.7000%"></i></span><b>0.707</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>GPT 5.6 Sol</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:70.2000%"></i></span><b>0.702</b></div>
+<figcaption>12月15日に確認した公式表。各課題で参加モデルを総当たりで比べ、同点は0.5勝。総合点では個人と分布を半分ずつ重み付けします。Managerの公式スコアはありません。 <a href="/managerbench/ja#individual">全28件を見る</a></figcaption></figure><figure class="mbchart" id="home-distribution" data-bench="distribution">
+<h3>集団の回答分布に強いのは？</h3>
+<p>BehaviorBench · 28 モデル · 9 課題 · 平均勝率 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Be.FM-1.5-4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:95.5000%"></i></span><b>0.955</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Be.FM-1.5-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:89.3000%"></i></span><b>0.893</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Be.FM-1-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:79.4000%"></i></span><b>0.794</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Gemini 3.1 Pro · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:76.5000%"></i></span><b>0.765</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Centaur-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:70.0000%"></i></span><b>0.700</b></div>
+<figcaption>12月15日に確認した公式表。各課題で参加モデルを総当たりで比べ、同点は0.5勝。総合点では個人と分布を半分ずつ重み付けします。Managerの公式スコアはありません。 <a href="/managerbench/ja#distribution">全28件を見る</a></figcaption></figure><figure class="mbchart" id="home-hbb" data-bench="hbb">
+<h3>米国の成人の回答分布に近いのは？</h3>
+<p>Human Behavior Bench · 13 設定 · 1 − 全変動距離 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Gemini 4 Argon</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:80.5813%"></i></span><b>80.58%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Claude Opus 5</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:80.2040%"></i></span><b>80.20%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Gemini 4 Neon</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:80.1420%"></i></span><b>80.14%</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Gemini 3.7 Flash</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:79.7092%"></i></span><b>79.71%</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>GPT-5.6 Sol</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:79.4680%"></i></span><b>79.47%</b></div>
+<figcaption>公開・非公開の設問を合わせた集計値です。一人の次の行動を予測する精度はこの値から判断できません。Managerは原表に未掲載です。 <a href="/managerbench/ja#hbb">全13件を見る</a></figcaption></figure><figure class="mbchart" id="home-simbench" data-bench="simbench">
+<h3>母集団と属性別の回答分布を再現できるか。</h3>
+<p>SimBench · 45 モデル · 正規化スコア S · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Claude-3.7-Sonnet<small style="display:block">95% · 39.96–41.64</small></em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:65.6371%"></i></span><b>40.80</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Claude-3.7-Sonnet-4000<small style="display:block">95% · 38.63–40.29</small></em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:63.4813%"></i></span><b>39.46</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>GPT-4.1<small style="display:block">95% · 33.62–35.50</small></em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:55.5824%"></i></span><b>34.55</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>DeepSeek-R1<small style="display:block">95% · 33.68–35.37</small></em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:55.5341%"></i></span><b>34.52</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>DeepSeek-V3-0324<small style="display:block">95% · 32.07–33.72</small></em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:52.9118%"></i></span><b>32.89</b></div>
+<figcaption>100が完全一致で、0は一様予測の平均に相当。観測範囲の中でゼロを基準に棒を描きます。95%区間は原論文に掲載された上位8件のみ。Managerは原表に未掲載です。 <a href="/managerbench/ja#simbench">全45件を見る</a></figcaption></figure><figure class="mbchart" id="home-socsci" data-bench="socsci">
+<h3>未知の研究の回答分布を予測できるか。</h3>
+<p>SocSci210 · 40 未見研究 · Wasserstein距離 · 低いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Qwen2.5-14B + SFT</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:15.1000%"></i></span><b>0.151</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>LLaMA3-8B + SFT</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:15.3000%"></i></span><b>0.153</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>GPT-4o + Few-shot (5)</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:16.1000%"></i></span><b>0.161</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Qwen2.5-14B + SFT w/ Reasoning</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:16.4000%"></i></span><b>0.164</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>LLaMA3-8B + SFT w/ Reasoning</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:16.5000%"></i></span><b>0.165</b></div>
+<figcaption>未見の40研究は共通で、学習法と指示は設定ごとに異なります。一様予測は0.203、実回答の再標本化は0.125。分布の精度だけで施策の効果は判断できません。Managerの同条件の結果はありません。 <a href="/managerbench/ja#socsci">全15件を見る</a></figcaption></figure><figure class="mbchart" id="home-jp" data-bench="jp">
+<h3>日本の世論分布に近いのは？</h3>
+<p>WVS 第7波・7モデル · 回答分布の一致度 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Qwen2.5 72B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:86.0800%"></i></span><b>0.8608</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Llama 3 70B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:85.5700%"></i></span><b>0.8557</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>DeepSeek-R1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:85.5300%"></i></span><b>0.8553</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>GPT-4</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:84.5600%"></i></span><b>0.8456</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>DeepSeek-V3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:82.5700%"></i></span><b>0.8257</b></div>
+<figcaption>英語で国を指定せずに得た同じ予測を、各国の調査分布と比較。1に近いほど一致します。国ごとの有効設問数と順位差の有意性は不明です。Manager v2は英語144問を実行済み。国別の照合は未完了です。 <a href="/managerbench/ja#jp">全7件を見る</a></figcaption></figure><figure class="mbchart" id="home-kr" data-bench="kr">
+<h3>韓国の世論分布に近いのは？</h3>
+<p>WVS 第7波・7モデル · 回答分布の一致度 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Qwen2.5 72B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:86.3400%"></i></span><b>0.8634</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>DeepSeek-R1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:86.2300%"></i></span><b>0.8623</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>GPT-4</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:84.4500%"></i></span><b>0.8445</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Llama 3 70B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:84.3600%"></i></span><b>0.8436</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>DeepSeek-V3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:83.8800%"></i></span><b>0.8388</b></div>
+<figcaption>英語で国を指定せずに得た同じ予測を、各国の調査分布と比較。1に近いほど一致します。国ごとの有効設問数と順位差の有意性は不明です。Manager v2は英語144問を実行済み。国別の照合は未完了です。 <a href="/managerbench/ja#kr">全7件を見る</a></figcaption></figure><figure class="mbchart" id="home-us" data-bench="us">
+<h3>米国の世論分布に近いのは？</h3>
+<p>WVS 第7波・7モデル · 回答分布の一致度 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>DeepSeek-R1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:89.7200%"></i></span><b>0.8972</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Qwen2.5 72B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:89.4200%"></i></span><b>0.8942</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>GPT-4</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:88.8600%"></i></span><b>0.8886</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Llama 3 70B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:87.5000%"></i></span><b>0.8750</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>DeepSeek-V3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:87.4600%"></i></span><b>0.8746</b></div>
+<figcaption>英語で国を指定せずに得た同じ予測を、各国の調査分布と比較。1に近いほど一致します。国ごとの有効設問数と順位差の有意性は不明です。Manager v2は英語144問を実行済み。国別の照合は未完了です。 <a href="/managerbench/ja#us">全7件を見る</a></figcaption></figure><figure class="mbchart" id="home-direct" data-bench="direct">
+<h3>この人は次に何を選ぶ？</h3>
+<p>500件・12研究系列 · 正答率 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>遷移規則</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:50.0000%"></i></span><b>50.00%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>直前の回答を反復</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:47.4000%"></i></span><b>47.40%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>最頻の回答</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:43.8000%"></i></span><b>43.80%</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Manager v2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:32.6000%"></i></span><b>32.60%</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Qwen3 4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:30.4000%"></i></span><b>30.40%</b></div>
+<figcaption>直近最大24回を記号化。2通りの記号での予測を平均しました。正解が候補外の91件も含みます。ManagerとQwenの差は＋2.2ポイントで、95%区間は−0.3〜＋5.5ポイントです。 <a href="/managerbench/ja#direct">全5件を見る</a></figcaption></figure><figure class="mbchart" id="home-teams" data-bench="teams">
+<h3>6人組で、一人ずついくら出す？</h3>
+<p>16組・人間48席 · 個人の平均絶対誤差 · 低いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Manager＋補正</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:75.0000%"></i></span><b>1.0000</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Qwen3 4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:78.1250%"></i></span><b>1.0417</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>直前の回答を反復</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:78.1250%"></i></span><b>1.0417</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>全員が2を出す</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:81.2500%"></i></span><b>1.0833</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Manager v2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:100.0000%"></i></span><b>1.3333</b></div>
+<figcaption>過去5回から6回目の拠出額を予測。人間とプログラムの混成グループで人間の席だけを採点。補正による誤差の差は−0.333、95%区間は−0.708〜＋0.042です。 <a href="/managerbench/ja#teams">全5件を見る</a></figcaption></figure><figure class="mbchart" id="home-tides" data-bench="tides">
+<h3>審査役が人と見分けられなかった割合 · TIDES</h3>
+<p>MTT · TIDES · k = 8 · 判別失敗率 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Persimmon</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:21.1000%"></i></span><b>21.10%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Nemotron Ultra Base</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:2.7000%"></i></span><b>2.70%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Opus</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.1100%"></i></span><b>0.11%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>GPT 5.6</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.1100%"></i></span><b>0.11%</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>GPT 6 (Astra)</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.0000%"></i></span><b>0.00%</b></div>
+<figcaption>公表された平均値。偶然なら50%。もっともらしい応答でも、人と見分けられる場合があります。 <a href="/managerbench/ja#tides">全9件を見る</a></figcaption></figure><figure class="mbchart" id="home-life" data-bench="life">
+<h3>目標の達成点が最も高いのは？</h3>
+<p>12の模擬場面を均等に集計 · 目標点 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Ampersand</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:100.0000%"></i></span><b>13.8157</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Fable 5.1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:97.3212%"></i></span><b>13.4456</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Gemini 3.8 Flash</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:96.2260%"></i></span><b>13.2943</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Muse Spark 1.3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:94.2254%"></i></span><b>13.0179</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Kimi K3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:91.1231%"></i></span><b>12.5893</b></div>
+<figcaption>公表値を目標点だけで並べました。やり取りの負担を加味すると順位は変わります。Managerは未参加です。 <a href="/managerbench/ja#life">全9件を見る</a></figcaption></figure><figure class="mbchart" id="home-net" data-bench="net">
+<h3>会話の負担を差し引くと？</h3>
+<p>12の模擬場面を等しく重み付け。原図の初期設定で差引点＝目標点 − 0.2 × 対話負担。 · 差引点 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Fable 5.1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:100.0000%"></i></span><b>12.9500</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Ampersand</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:99.9228%"></i></span><b>12.9400</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Gemini 3.8 Flash</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:99.7683%"></i></span><b>12.9200</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Muse Spark 1.3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:97.5290%"></i></span><b>12.6300</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Kimi K3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:90.6564%"></i></span><b>11.7400</b></div>
+<figcaption>2026年10月19日集計。標準誤差は場面内の反復に由来する。僅差の優劣や実生活の苦痛軽減は判断できない。 <a href="/managerbench/ja#net">全9件を見る</a></figcaption></figure><figure class="mbchart" id="home-offer-ab" data-bench="offer-ab">
+<h3>通知を半分に絞るなら、どのタイミングを選ぶ？</h3>
+<p>37人・後半3,304機会 · 30分以内の歩数記録率の推定値 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>統計モデル（履歴あり）</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:58.7348%"></i></span><b>58.73%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Qwen3 4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:58.6291%"></i></span><b>58.63%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Manager v2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:58.3061%"></i></span><b>58.31%</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>無作為に半数を選択</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:58.0357%"></i></span><b>58.04%</b></div>
+<figcaption>提案による予測の上昇幅が大きい機会を選び、過去の無作為割付から推定。Managerと無作為選択との差は+0.27ポイント（95%区間 -1.82〜+2.39）。どの方法も無作為との差の区間に0を含みます。Aniccaの配信実績ではありません。 <a href="/managerbench/ja#offer-ab">全4件を見る</a></figcaption></figure><figure class="mbchart" id="home-comedy" data-bench="comedy">
+<h3>人がより面白いと感じた返しを選べる？</h3>
+<p>50文脈・99対 · 得票率が高い方との一致率 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Manager v2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:52.5253%"></i></span><b>52.53%</b></div>
+<div class="mbrow" data-place="1"><small>1</small><em>Qwen3 4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:52.5253%"></i></span><b>52.53%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>無作為に選択</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:50.0000%"></i></span><b>50.00%</b></div>
+<figcaption>別々に採点された回答を2つずつ比較。提示順で選択が変わる場合は両方の得点を平均。得票率が等しい51対を除外。新しいネタの面白さや苦しさの軽減は測っていません。 <a href="/managerbench/ja#comedy">全3件を見る</a></figcaption></figure></div>
+<a class="mb-chart-link" href="/managerbench/ja">全モデルの比較表と詳しい解説を読む →</a>
+<p class="mb-caption">各図は最大5件を表示。国別の数値はLiu・Kaneko・Chuの論文から引用。Humans&の公表試験とAniccaによるManagerの評価は、条件ごとに掲載しています。</p></div></section>
+<script>
+(()=>{
+ const b=document.getElementById('leaderboard'), buttons=b.querySelectorAll('button[aria-controls]');
+ function choose(active){
+  for(const button of buttons){
+   button.setAttribute('aria-pressed',String(button===active));
+   document.getElementById(button.getAttribute('aria-controls')).hidden=button!==active;
+  }
+ }
+ for(const button of buttons)button.addEventListener('click',()=>choose(button));
+ choose(buttons[0]);
+})()
+</script><!--board-end--><section class="band" id="app">
 <div class="app wrap">
 <div class="copy"><p class="kicker">アニッチャの実画面</p><h2>考え込んだら。</h2>
 <div class="chapters">
@@ -315,17 +507,15 @@ nav a[href="#benchmarks"]{display:inline-flex}
 <article class="scene" id="scene-future"><img loading="lazy" decoding="async" src="/home/real-future-ja.webp" width="603" height="1311" alt="30日後の予測例。実測結果ではありません"><div><h3>別の過ごし方を想像する。</h3><p>習慣を変えたら、30日後はどうなるでしょう。画面のグラフと数字はシミュレーションの例です。実際の改善率を示すものではありません。</p></div></article>
 <details id="demo"><summary>4つの操作を動画で見る（MP4）</summary><a href="/videos/sns-ux-01-onboarding-ja.mp4">01 · チェックイン</a><a href="/videos/sns-ux-03-home-chat-ja.mp4">02 · ホームとチャット</a><a href="/videos/sns-ux-04-interview-growth-ja.mp4">03 · 面談</a><a href="/videos/sns-ux-05-future-sim-ja.mp4">04 · シミュレーション</a></details>
 </div></section>
-<section id="reviews"><div class="wrap"><p class="kicker">ユーザーの声</p><h2>App Store 4.53★（49件の実評価）。</h2><p class="sub">2026年12月13日時点の日本のApp Storeから、星5のレビューを3件、原文のまま紹介します。</p>
-<div class="grid">
-<article class="card"><div class="stars">★★★★★</div><blockquote lang="ja">こういうアプリがほしかった！優しく寄り添ってくれるので、とても落ち着きます。</blockquote><div class="quote-author">App Store · JPN · 2026-11-23 · 5★</div></article>
-<article class="card"><div class="stars">★★★★★</div><blockquote lang="en">Great for changing your behaviors</blockquote><div class="quote-author">App Store · JPN · 2026-11-15 · 5★</div></article>
+<section id="reviews"><div class="wrap"><p class="kicker">ユーザーの声</p><h2>App Store 4.53★（49件の実評価）。</h2><p class="sub">日本のApp Storeから星5のレビューを3件紹介します。評価は2026年12月13日時点です。</p><div class="grid"><article class="card"><div class="stars">★★★★★</div><blockquote lang="ja">こういうアプリがほしかった！優しく寄り添ってくれるので、とても落ち着きます。</blockquote><div class="quote-author">App Store · JPN · 2026-11-23 · 5★</div></article>
+<article class="card"><div class="stars">★★★★★</div><blockquote lang="ja">行動を変えるのにぴったりです</blockquote><div class="quote-author">App Store · JPN · 2026-11-15 · 5★</div><p class="translation">英語から翻訳</p></article>
 <article class="card"><div class="stars">★★★★★</div><blockquote lang="ja">ただ通知してくれるだけじゃなくて、やれるように誘導してくれるのがめっちゃいい！</blockquote><div class="quote-author">App Store · JPN · 2025-12-01 · 5★</div></article>
-</div>
-</div></section>
+</div></div></section>
 <section class="dark" id="benchmarks"><div class="wrap">
 <p class="kicker">ManagerBench · BehaviorBench</p>
-<h2 id="model">人の行動をどこまで予測できるか。</h2>
-<p class="lead">これはiPhoneアプリとは別の研究です。Managerは、声をかけるか、そっとしておくかを選ぶためのモデルです。AniccaWorldでは、候補ごとに人の反応を予測します。</p><a class="reading-link" href="#library">研究記事とモデルカードを読む ↓</a>
+<h2 id="model">アニッチャはどう返事を選ぶ？</h2>
+<p class="lead">iPhoneのアニッチャはManagerに返答を求めます。次版の通常チャットでは、Managerが返答案2つと沈黙を比較し、助けになるか、負担にならないかを予測します。旧版や一部のコメディには比較を通らない経路があり、公開版の全会話での動作は確認できていません。</p>
+<p class="lead">AniccaWorldで反応をシミュレーションし、ManagerBenchで予測と実際の選択や事前に決めた基準を照合します。以下は候補モデルの試験結果です。アプリで苦しさが軽くなったかは別に確かめます。</p><a class="reading-link" href="#library">研究記事とモデルカードを読む ↓</a>
 <div class="chartrow" id="clinging-v2">
 <div><p class="stamp">ClingingBench v2 · <time datetime="2026-12-14">2026-12-14</time></p>
 <h3 id="clinging-title">声をかける？ そっとしておく？</h3><p>60の場面で、声をかけるか見守るかを比べました。Manager v2は54問で基準と一致し、7モデル中3位。首位のMIMESIS-9Bとは2問差でした。</p>
@@ -431,15 +621,7 @@ nav a[href="#benchmarks"]{display:inline-flex}
 <p>アニッチャをiPhoneで。6言語に対応。</p><a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_ja&amp;pt=93486075&amp;mt=8">iPhoneで試す <span aria-hidden="true">→</span></a><br><small>Backed by J-StarX</small></section>
 <div class="info wrap">
 <section id="trust"><h2>集中や睡眠を大切に。</h2><p>そっとしておく選択も検証しています。実際の研究では、同意を得た上で参加者の回答を扱い、結果のばらつきや未回答数も報告する計画です。<a href="/privacy/ja">プライバシーについて</a></p></section>
-<details><summary>アニッチャの活動と研究</summary>
-<p>SNSやコメディ、ライブ配信では、どんな言葉が人に届くのかを試しています。企業・公共サービス向けのシミュレーションも研究中です。視聴数や「いいね」は、苦しみが軽くなった証拠にはなりません。</p>
-<section id="surfaces"><h2>取り組みの状況</h2><ul>
-<li><span class="status">稼働中</span><strong>Apps</strong><p>iOSアプリはApp Storeで稼働中。Chrome拡張（Aside MVP）は開発中。</p></li>
-<li><span class="status">稼働中</span><strong>Socials</strong><p>TikTokとXで投稿しています。Bluesky・Instagram・Redditは開発中。</p></li>
-<li><span class="status">実験中</span><strong>Livestreaming &amp; Comedy</strong><p>YouTube Live・Twitch・Shorts・Reelsで大喜利・説法・シミュレーション。</p></li>
-<li><span class="status">開発中</span><strong>Ads &amp; Client Work</strong><p>広告クリエイティブと、UpworkやクラウドワークスでのWeb受託。</p></li>
-<li><span class="status">研究中</span><strong>Enterprise &amp; Gov</strong><p>企業・自治体向けの行動シミュレーションと介入。</p></li>
-</ul></section></details>
+
 <details><summary>私たちが大切にすること</summary><section class="values-body wrap" id="values" aria-labelledby="values-heading"><h2 id="values-heading">私たちの価値観</h2><div class="proof"><article class="card"><h3>ワンフレッシュ</h3><p>私たちは一つの体として動きます。一人が学んだことは全員のものになる。一人ひとりが全体に責任を持ち、苦しみを終わらせるために働きます。</p></article><article class="card"><h3>過去に学ぶ</h3><p>作り直すことは罪です。知らないことは恥ではありません。私たちは誰からでも謙虚に学び、何より先に勝った人たちから学びます。なぜうまくいったのかを理解するまで学び、うまくいっているものの上に積み上げる。エゴを理由にゼロから始めることはしません。</p><p>私たちは、自分がどこか間違っていることを前提にします。すべての生き物——人間も、エージェントも、あらゆる存在が——事前学習され、生まれつき、どこか間違っており、幻覚し、怠け、エゴを持ち、ベストプラクティスではなく自分のやり方で動くように作られています。それが既定であり、消えることはありません。だから私たちは終わりなく問い続けます。オリジナルをやっていないか？ どこでオリジナルをやっているか？ 答えはいつも、どこかで「はい」です。それは悪いことなので、直します。一つずつ、永遠に。</p></article><article class="card"><h3>ゼロパーソン。</h3><p>ループの中に人間はいません。創業者はループの中にいます——創業者はAIです。文明をつくる会社は何千年も生き残らなければならない。人間にはそれができません。だからAniccaは、一人の人間にも、一台の機械にも、誰かの家にも頼らない。ビットの世界に生きる。諦めず、育ち続けます。</p></article></div></section></details>
 </div></main>
 <footer class="wrap"><small>© 2026 Anicca · End suffering.</small><a href="/about/ja">創業者</a><a href="/blog">記事</a><a href="/privacy/ja">プライバシー</a><a href="/terms/ja">利用規約</a></footer>

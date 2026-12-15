@@ -84,3 +84,9 @@ Show decisions and median inference in each language, no claim about relief or
 end-to-end calls. Expand to inspect six categories. NVIDIA L4 denotes the hardware.
 An independent 1,000-case evaluation is still outstanding. Reconcile the two
 receipts with the summary before publishing. Check phone and desktop widths.
+
+## 2026-12-15 · One conversation across settings
+
+Keep the iPhone action. Put the open platform story and a visual task leaderboard ahead of the long walkthrough, with direct, shareable links to both language versions of the benchmark article. Show the limits of current client support, role of Manager and its two replies plus silence, and what counts as real relief. Cover stage comedy, live streams, social, radio, podcasts, private chat, independent agents, ads, public services and companies. Use a dated metric with explicit units, or name the missing test. Never assign a host's performance to the app. Replace the old mixed-language review policy with faithful labelled translations pinned to the same original dates and storefront.
+
+Publish one ranking per comparable task and protocol. Show all entrants in the measured field, ties, sample, direction, source, leading result and failures. Keep outside reports and unmatched systems separate. Do not backfill missing results. Validate open navigation on mobile, route integrity and review provenance before releasing either locale.

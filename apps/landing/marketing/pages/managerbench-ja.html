@@ -1,0 +1,518 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ManagerBench · 人の行動を予測するのが得意なモデルは？ | Anicca</title><meta name="description" content="ある国の世論を再現できても、一人の次の行動は外れることがあります。歩きそうな人を当てても、通知で歩く人が増えるとは限りません。この違いを確かめるために、課題ごとに比べます。"><link rel="canonical" href="https://aniccaai.com/managerbench/ja"><link rel="alternate" hreflang="ja" href="https://aniccaai.com/managerbench/ja"><link rel="alternate" hreflang="en" href="https://aniccaai.com/managerbench">
+<style>
+*{box-sizing:border-box}body{background:#faf9f5;font:17px/1.7 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,"Hiragino Sans",sans-serif;margin:0}
+.mb{width:min(92%,910px);margin:auto;padding-bottom:90px}
+.mb header{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:1px solid var(--line);margin:0 0 55px}
+.mb header a{font-size:16px;text-decoration:none;padding:6px 0}.mb header a:first-child{font-size:21px;font-weight:680}
+.mb :focus-visible{outline:3px solid #0064d4;outline-offset:3px}
+.mb h1{margin:12px 0 22px}.mb h2{margin:62px 0 28px}
+.mb .label{text-transform:uppercase;letter-spacing:.08em}
+.mb h3,.mb p{margin:10px 0 15px}
+.mb p{max-width:45em}.mb figure{margin:0 0 40px;scroll-margin-top:60px}.mb figure:target{border-left:3px solid #55866c;padding-left:12px}
+.original{margin:40px 0;font-size:15px}
+.wide{overflow-x:auto;max-height:590px;overflow-y:auto}
+table{min-width:100%;border-spacing:0;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;white-space:nowrap;border-bottom:1px solid #d7dcd6}
+th{position:sticky;top:0;background:#e4ebe1;z-index:1}td:first-child,th:first-child{text-align:left;position:sticky;left:0;max-width:42vw;white-space:normal;min-width:122px;overflow-wrap:anywhere}
+td:first-child{background:#faf9f5}th:first-child{z-index:2}
+#guide{padding:clamp(18px,4vw,42px);background:#e8efe4;margin:35px 0}.mb footer{font-size:15px;border-top:1px solid var(--line);padding:22px 0}
+#surfaces,#leaderboard,.mb{--pine:#304d43;--ink:#202f29;--line:#d5dbd3;color:var(--ink);scroll-margin-top:12px}
+#surfaces{padding:clamp(48px,7vw,100px) 0}
+#surfaces h2,#leaderboard h2,.mb h1,.mb h2{font:400 clamp(38px,5.2vw,68px)/1.05 Georgia,serif;letter-spacing:-.047em;max-width:16em}
+:lang(ja):is(#surfaces,#leaderboard,.mb) :is(h2,h1){font:500 clamp(28px,4vw,52px)/1.4 "Hiragino Mincho ProN","Noto Serif CJK JP",serif;letter-spacing:-.03em}
+#surfaces .intro,#leaderboard .intro,.mb .intro{max-width:39em;font-size:clamp(16px,1.6vw,20px);margin:18px 0 28px;line-height:1.7}
+#surfaces .channels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 38px}
+.channels article{border-top:1px solid var(--line);padding:17px 0 0}
+.channels small,.mb .label,.mbrow small,.mb-caption{font-size:13px;letter-spacing:.025em;color:#4a6157;font-weight:550}
+.channels h3{font-size:clamp(21px,1.9vw,26px);margin:7px 0 11px;letter-spacing:-.035em}
+.channels p{font-size:16px;line-height:1.65}
+.channels a,.mb a,#leaderboard a{color:#255343;text-underline-offset:.24em}
+.channels a{display:inline-block;margin-top:10px}
+#surfaces .outcome{font-size:15px;line-height:1.7;border-top:1px solid var(--line);padding-top:18px;margin-top:32px}
+#leaderboard{background:#e9efe6;padding:clamp(48px,7vw,92px) 0}
+.mbrow{display:grid;grid-template-columns:1.6em minmax(115px,1.3fr) 2fr minmax(4.5em,auto);align-items:center;gap:14px;border-top:1px solid #304d4329;padding:10px 0;font:500 16px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.mbrow b{font-weight:550;text-align:right}
+.mbrow .rail{height:11px;background:#223a3210;border-radius:2px}
+.mbrow .rail i{display:block;height:100%;background:#6b8879;border-radius:2px}
+.mbrow[data-place="1"] .rail i{background:#214e40}
+.mbrow[data-place="1"]{font-weight:650}
+.mbrow em{font-style:normal;overflow-wrap:anywhere}
+.mb-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0}
+.mb-tabs button,.mb-tabs a{padding:10px 15px;border:1px solid #bac8bd;border-radius:32px;background:transparent;font-size:15px;font-weight:500;line-height:1.4;color:#233e34;cursor:pointer;min-height:44px;text-decoration:none}
+.mb-tabs button{font:inherit;font-size:15px}
+.mb-tabs button[aria-pressed=true],.mb-tabs a:hover{background:#224d3f;color:white}
+.mb-caption{margin:16px 0}
+.mbchart h3{font-size:clamp(22px,2.2vw,30px);margin:0 0 12px;letter-spacing:-.025em}
+.mbchart p,.mbchart figcaption{margin:10px 0 16px;font-size:15px;line-height:1.6;color:#44574c}
+.mbchart figcaption{margin-top:16px}
+.mb-chart-link{font-weight:600;display:inline-block;margin:14px 0 5px}
+#leaderboard .mbchart{margin:28px 0;max-width:900px}
+#leaderboard .mbchart[hidden]{display:none}
+#reviews .translation{font-size:13px;color:#51565d}
+header nav a[href="#leaderboard"]{display:inline-flex}
+@media(max-width:900px){#surfaces .channels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:780px){header nav a[href="#benchmarks"]{display:none}header nav{gap:11px}}
+@media(max-width:600px){
+ #surfaces .channels{grid-template-columns:minmax(0,1fr);gap:20px}
+ .mbrow{grid-template-columns:1.1em minmax(0,1fr) minmax(18%,.54fr) minmax(4.2em,auto);gap:7px;font-size:14px}
+ .mbrow .rail{height:8px}.mbrow small{font-size:12px}
+ .mb-tabs button,.mb-tabs a{font-size:14px;padding:9px 13px}
+ #leaderboard .mbchart{margin:20px 0}
+}
+@media(max-width:359px){header nav a[href="#leaderboard"]{font-size:12px}header nav{gap:7px}}
+
+</style></head><body id="top"><main class="mb"><header><a href="/ja">Anicca　/　ManagerBench</a><a href="/managerbench">English</a></header>
+<span class="label">Anicca Research　·　2026.12.15</span>
+<h1>人の行動を予測するのが得意なモデルは？</h1><p class="intro">ある国の世論を再現できても、一人の次の行動は外れることがあります。歩きそうな人を当てても、通知で歩く人が増えるとは限りません。この違いを確かめるために、課題ごとに比べます。</p>
+<nav class="mb-tabs"><a href="#um">既存ベンチマーク</a><a href="#jp">世論</a><a href="#direct">個人</a><a href="#humans">集団</a><a href="#tides">人のシミュレーション</a><a href="#life">協働</a><a href="#offer-ab">介入</a><a href="#comedy">笑い</a><a href="#clinging">Aniccaの社内試験</a><a href="#reports">Humans&amp;</a><a href="#credits">出典</a></nav>
+<h2 id="overview">課題ごとの首位</h2>
+<p>試験名から全参加者を確認できます。横線はManagerの比較可能な結果がない項目です。最初の12行は外部公表値、残り5行は公開データを使った自社分析です。数値上の首位でも、差が確かとは限りません。</p>
+<div class="wide" role="region" aria-label="ManagerBench" tabindex="0"><table><thead><tr><th>試験</th><th>首位</th><th>設定数</th><th>Manager v2 · 順位</th></tr></thead><tbody><tr><td><a href="#um">UMich · Overall</a></td><td>Be.FM-1.5-70B</td><td>28</td><td>—</td></tr><tr><td><a href="#individual">UMich · 個人</a></td><td>Claude Opus 5</td><td>28</td><td>—</td></tr><tr><td><a href="#distribution">UMich · 分布</a></td><td>Be.FM-1.5-4B</td><td>28</td><td>—</td></tr><tr><td><a href="#hbb">Human Behavior Bench</a></td><td>Gemini 4 Argon</td><td>13</td><td>—</td></tr><tr><td><a href="#simbench">SimBench</a></td><td>Claude-3.7-Sonnet</td><td>45</td><td>—</td></tr><tr><td><a href="#socsci">SocSci210</a></td><td>Qwen2.5-14B + SFT</td><td>15</td><td>—</td></tr><tr><td><a href="#jp">日本</a></td><td>Qwen2.5 72B Instruct</td><td>7</td><td>—</td></tr><tr><td><a href="#kr">韓国</a></td><td>Qwen2.5 72B Instruct</td><td>7</td><td>—</td></tr><tr><td><a href="#us">米国</a></td><td>DeepSeek-R1</td><td>7</td><td>—</td></tr><tr><td><a href="#tides">MTT · TIDES</a></td><td>Persimmon</td><td>9</td><td>—</td></tr><tr><td><a href="#life">Slice of Life</a></td><td>Ampersand</td><td>9</td><td>—</td></tr><tr><td><a href="#net">Slice of Life · Net</a></td><td>Fable 5.1</td><td>9</td><td>—</td></tr><tr><td><a href="#direct">Psych-101</a></td><td>遷移規則</td><td>5</td><td>4 / 5</td></tr><tr><td><a href="#teams">混成の組</a></td><td>Manager＋補正</td><td>5</td><td>5 / 5</td></tr><tr><td><a href="#steps-ab">歩数 A/B</a></td><td>統計モデル（履歴あり）</td><td>4</td><td>3 / 4</td></tr><tr><td><a href="#offer-ab">通知 A/B</a></td><td>統計モデル（履歴あり）</td><td>4</td><td>3 / 4</td></tr><tr><td><a href="#comedy">MaMe-Re</a></td><td>Manager v2 / Qwen3 4B</td><td>3</td><td>1 / 3</td></tr></tbody></table></div>
+<div id="guide"><h3>問いごとに順位を読む</h3>
+<p>BehaviorBenchの総合首位はBe.FM-1.5-70B。個人ならClaude Opus 5、集団分布ならBe.FM-1.5-4Bです。何を予測するかで選ぶモデルが変わります。</p>
+<p>7モデルを比べた世論研究では日本と韓国でQwen2.5 72B Instruct、米国でDeepSeek-R1が最高点でした。国名を伝えず英語で得た回答と各国の調査分布を照合した結果です。現地語での能力や社会全体の未来を評価した試験ではありません。</p>
+<p>Psych-101の500件では単純な遷移規則が50.0%、Manager v2が32.6%、Qwen3 4Bが30.4%。後者2モデルの差の区間はゼロをまたぎます。規則の検証表には同じ標本も使うため件数を合算しません。</p>
+<p>目標点ではAmpersandが最高です。対話の負担を引くとFable 5.1が12.95、Ampersandが12.94、Gemini 3.8 Flashが12.92。差は標準誤差に比べてごく小さく、優劣は未確定です。</p></div>
+<h3>比較のルール</h3>
+<p>各図では点推定の順に並べ、同点は同順位です。棒はゼロから始まり、尺度の上限または図内の最大値までを使います。誤差は短い棒ほど良好です。各試験の対象だけを載せ、比較可能な結果がないモデルに点数を付けません。版や指示、ツールが異なるため原典の名称を残しています。</p>
+<p>AniccaはManagerの開発と本比較の運営を兼ねています。国別の図はLiu・Kaneko・Chuの論文を引用し、Humans&の結果は同社公表値を使いました。外部モデルの追試と、同社の試験へのManagerの参加は未実施です。Simile、Simulacra、実際の参加者に対する説得についても、ここで比べられる結果はまだありません。</p>
+<p><a href="https://umich-foreseer.github.io/behaviorbench/methodology.html">BehaviorBench</a> · <a href="https://crfm.stanford.edu/2023/12/19/helm-lite.html">HELM Lite</a> · <a href="https://benchlm.ai/benchmarks/human-behavior-bench">BenchLM</a></p>
+<p>原典が示す採点方法を優先します。28モデルの中での勝率と、別の13モデルの中での勝率を足しても、同じ相手に勝ったことにはなりません。社内の動作確認3件は図の最後にまとめました。</p>
+<section><h2>既存ベンチマーク</h2><div class="label">UMich · BehaviorBench</div><figure class="mbchart" id="um" data-bench="um">
+<h3>BehaviorBenchの総合首位は？</h3>
+<p>BehaviorBench · 28 モデル · 20 課題 · 平均勝率 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Be.FM-1.5-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:80.0000%"></i></span><b>0.800</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Gemini 3.1 Pro · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:79.5000%"></i></span><b>0.795</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Be.FM-1.5-4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:78.7000%"></i></span><b>0.787</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Claude Opus 5</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:76.0000%"></i></span><b>0.760</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>GPT 4.1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:66.6000%"></i></span><b>0.666</b></div>
+<div class="mbrow" data-place="6"><small>6</small><em>GLM-5.2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:65.3000%"></i></span><b>0.653</b></div>
+<div class="mbrow" data-place="7"><small>7</small><em>Claude Opus 4.6 · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:62.9000%"></i></span><b>0.629</b></div>
+<div class="mbrow" data-place="8"><small>8</small><em>Claude Sonnet 4.6 · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:59.9000%"></i></span><b>0.599</b></div>
+<div class="mbrow" data-place="9"><small>9</small><em>GPT 5.6 Sol</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:58.6000%"></i></span><b>0.586</b></div>
+<div class="mbrow" data-place="10"><small>10</small><em>GPT 5.4 · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:58.4000%"></i></span><b>0.584</b></div>
+<div class="mbrow" data-place="11"><small>11</small><em>GPT 5.6 Terra</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:56.3000%"></i></span><b>0.563</b></div>
+<div class="mbrow" data-place="12"><small>12</small><em>Be.FM-1-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:50.8000%"></i></span><b>0.508</b></div>
+<div class="mbrow" data-place="13"><small>13</small><em>DeepSeek V3.2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:50.6000%"></i></span><b>0.506</b></div>
+<div class="mbrow" data-place="14"><small>14</small><em>GPT 5.4 · none</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:50.3000%"></i></span><b>0.503</b></div>
+<div class="mbrow" data-place="15"><small>15</small><em>HY3 · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:48.7000%"></i></span><b>0.487</b></div>
+<div class="mbrow" data-place="16"><small>16</small><em>Centaur-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:45.1000%"></i></span><b>0.451</b></div>
+<div class="mbrow" data-place="17"><small>17</small><em>Gemini 3.1 Flash · minimal</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:44.2000%"></i></span><b>0.442</b></div>
+<div class="mbrow" data-place="18"><small>18</small><em>Be.FM-1-8B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:43.5000%"></i></span><b>0.435</b></div>
+<div class="mbrow" data-place="19"><small>19</small><em>Claude Haiku 4.5</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:42.1000%"></i></span><b>0.421</b></div>
+<div class="mbrow" data-place="20"><small>20</small><em>GPT 5.4 mini · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:41.8000%"></i></span><b>0.418</b></div>
+<div class="mbrow" data-place="21"><small>21</small><em>GPT 5.4 mini · none</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:40.8000%"></i></span><b>0.408</b></div>
+<div class="mbrow" data-place="22"><small>22</small><em>Llama3.3-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:39.1000%"></i></span><b>0.391</b></div>
+<div class="mbrow" data-place="23"><small>23</small><em>OSim-8B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:36.3000%"></i></span><b>0.363</b></div>
+<div class="mbrow" data-place="24"><small>24</small><em>Socrates-Qwen-14B-DPO</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:30.7000%"></i></span><b>0.307</b></div>
+<div class="mbrow" data-place="25"><small>25</small><em>Socrates-Qwen-14B-SFT</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:28.8000%"></i></span><b>0.288</b></div>
+<div class="mbrow" data-place="26"><small>26</small><em>Qwen3-4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:26.9000%"></i></span><b>0.269</b></div>
+<div class="mbrow" data-place="27"><small>27</small><em>Socrates-Llama3-8B-SFT</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:20.3000%"></i></span><b>0.203</b></div>
+<div class="mbrow" data-place="28"><small>28</small><em>Socrates-Llama3-8B-DPO</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:17.6000%"></i></span><b>0.176</b></div>
+<figcaption>12月15日に確認した公式表。各課題で参加モデルを総当たりで比べ、同点は0.5勝。総合点では個人と分布を半分ずつ重み付けします。Managerの公式スコアはありません。 <a href="https://umich-foreseer.github.io/behaviorbench/index.html">UMich Foreseer</a></figcaption></figure><div class="label">UMich · BehaviorBench</div><figure class="mbchart" id="individual" data-bench="individual">
+<h3>個人の予測に強いのは？</h3>
+<p>BehaviorBench · 28 モデル · 11 課題 · 平均勝率 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Claude Opus 5</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:86.2000%"></i></span><b>0.862</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Gemini 3.1 Pro · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:82.5000%"></i></span><b>0.825</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Claude Opus 4.6 · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:76.8000%"></i></span><b>0.768</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Be.FM-1.5-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:70.7000%"></i></span><b>0.707</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>GPT 5.6 Sol</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:70.2000%"></i></span><b>0.702</b></div>
+<div class="mbrow" data-place="6"><small>6</small><em>GPT 4.1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:69.0000%"></i></span><b>0.690</b></div>
+<div class="mbrow" data-place="7"><small>7</small><em>GLM-5.2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:68.9000%"></i></span><b>0.689</b></div>
+<div class="mbrow" data-place="8"><small>8</small><em>Claude Sonnet 4.6 · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:68.0000%"></i></span><b>0.680</b></div>
+<div class="mbrow" data-place="9"><small>9</small><em>GPT 5.4 · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:66.7000%"></i></span><b>0.667</b></div>
+<div class="mbrow" data-place="10"><small>10</small><em>GPT 5.6 Terra</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:64.8000%"></i></span><b>0.648</b></div>
+<div class="mbrow" data-place="11"><small>11</small><em>GPT 5.4 · none</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:63.6000%"></i></span><b>0.636</b></div>
+<div class="mbrow" data-place="12"><small>12</small><em>Be.FM-1.5-4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:62.0000%"></i></span><b>0.620</b></div>
+<div class="mbrow" data-place="13"><small>13</small><em>HY3 · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:53.0000%"></i></span><b>0.530</b></div>
+<div class="mbrow" data-place="14"><small>14</small><em>GPT 5.4 mini · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:52.7000%"></i></span><b>0.527</b></div>
+<div class="mbrow" data-place="15"><small>15</small><em>Gemini 3.1 Flash · minimal</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:51.9000%"></i></span><b>0.519</b></div>
+<div class="mbrow" data-place="16"><small>16</small><em>GPT 5.4 mini · none</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:46.6000%"></i></span><b>0.466</b></div>
+<div class="mbrow" data-place="17"><small>17</small><em>OSim-8B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:45.1000%"></i></span><b>0.451</b></div>
+<div class="mbrow" data-place="18"><small>18</small><em>Claude Haiku 4.5</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:44.8000%"></i></span><b>0.448</b></div>
+<div class="mbrow" data-place="19"><small>19</small><em>DeepSeek V3.2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:44.4000%"></i></span><b>0.444</b></div>
+<div class="mbrow" data-place="19"><small>19</small><em>Llama3.3-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:44.4000%"></i></span><b>0.444</b></div>
+<div class="mbrow" data-place="21"><small>21</small><em>Socrates-Qwen-14B-DPO</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:38.7000%"></i></span><b>0.387</b></div>
+<div class="mbrow" data-place="22"><small>22</small><em>Qwen3-4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:35.4000%"></i></span><b>0.354</b></div>
+<div class="mbrow" data-place="23"><small>23</small><em>Be.FM-1-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:22.2000%"></i></span><b>0.222</b></div>
+<div class="mbrow" data-place="24"><small>24</small><em>Socrates-Llama3-8B-DPO</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:21.5000%"></i></span><b>0.215</b></div>
+<div class="mbrow" data-place="25"><small>25</small><em>Centaur-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:20.2000%"></i></span><b>0.202</b></div>
+<div class="mbrow" data-place="26"><small>26</small><em>Be.FM-1-8B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:18.7000%"></i></span><b>0.187</b></div>
+<div class="mbrow" data-place="27"><small>27</small><em>Socrates-Qwen-14B-SFT</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:6.9000%"></i></span><b>0.069</b></div>
+<div class="mbrow" data-place="28"><small>28</small><em>Socrates-Llama3-8B-SFT</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:4.0000%"></i></span><b>0.040</b></div>
+<figcaption>12月15日に確認した公式表。各課題で参加モデルを総当たりで比べ、同点は0.5勝。総合点では個人と分布を半分ずつ重み付けします。Managerの公式スコアはありません。 <a href="https://umich-foreseer.github.io/behaviorbench/index.html">UMich Foreseer</a></figcaption></figure><div class="label">UMich · BehaviorBench</div><figure class="mbchart" id="distribution" data-bench="distribution">
+<h3>集団の回答分布に強いのは？</h3>
+<p>BehaviorBench · 28 モデル · 9 課題 · 平均勝率 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Be.FM-1.5-4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:95.5000%"></i></span><b>0.955</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Be.FM-1.5-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:89.3000%"></i></span><b>0.893</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Be.FM-1-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:79.4000%"></i></span><b>0.794</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Gemini 3.1 Pro · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:76.5000%"></i></span><b>0.765</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Centaur-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:70.0000%"></i></span><b>0.700</b></div>
+<div class="mbrow" data-place="6"><small>6</small><em>Be.FM-1-8B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:68.3000%"></i></span><b>0.683</b></div>
+<div class="mbrow" data-place="7"><small>7</small><em>Claude Opus 5</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:65.8000%"></i></span><b>0.658</b></div>
+<div class="mbrow" data-place="8"><small>8</small><em>GPT 4.1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:64.2000%"></i></span><b>0.642</b></div>
+<div class="mbrow" data-place="9"><small>9</small><em>GLM-5.2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:61.7000%"></i></span><b>0.617</b></div>
+<div class="mbrow" data-place="10"><small>10</small><em>DeepSeek V3.2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:56.8000%"></i></span><b>0.568</b></div>
+<div class="mbrow" data-place="11"><small>11</small><em>Claude Sonnet 4.6 · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:51.9000%"></i></span><b>0.519</b></div>
+<div class="mbrow" data-place="12"><small>12</small><em>Socrates-Qwen-14B-SFT</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:50.6000%"></i></span><b>0.506</b></div>
+<div class="mbrow" data-place="13"><small>13</small><em>GPT 5.4 · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:50.2000%"></i></span><b>0.502</b></div>
+<div class="mbrow" data-place="14"><small>14</small><em>Claude Opus 4.6 · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:49.0000%"></i></span><b>0.490</b></div>
+<div class="mbrow" data-place="15"><small>15</small><em>GPT 5.6 Terra</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:47.7000%"></i></span><b>0.477</b></div>
+<div class="mbrow" data-place="16"><small>16</small><em>GPT 5.6 Sol</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:46.9000%"></i></span><b>0.469</b></div>
+<div class="mbrow" data-place="17"><small>17</small><em>HY3 · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:44.4000%"></i></span><b>0.444</b></div>
+<div class="mbrow" data-place="18"><small>18</small><em>Claude Haiku 4.5</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:39.5000%"></i></span><b>0.395</b></div>
+<div class="mbrow" data-place="19"><small>19</small><em>GPT 5.4 · none</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:37.0000%"></i></span><b>0.370</b></div>
+<div class="mbrow" data-place="20"><small>20</small><em>Gemini 3.1 Flash · minimal</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:36.6000%"></i></span><b>0.366</b></div>
+<div class="mbrow" data-place="20"><small>20</small><em>Socrates-Llama3-8B-SFT</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:36.6000%"></i></span><b>0.366</b></div>
+<div class="mbrow" data-place="22"><small>22</small><em>GPT 5.4 mini · none</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:35.0000%"></i></span><b>0.350</b></div>
+<div class="mbrow" data-place="23"><small>23</small><em>Llama3.3-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:33.7000%"></i></span><b>0.337</b></div>
+<div class="mbrow" data-place="24"><small>24</small><em>GPT 5.4 mini · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:30.9000%"></i></span><b>0.309</b></div>
+<div class="mbrow" data-place="25"><small>25</small><em>OSim-8B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:27.6000%"></i></span><b>0.276</b></div>
+<div class="mbrow" data-place="26"><small>26</small><em>Socrates-Qwen-14B-DPO</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:22.6000%"></i></span><b>0.226</b></div>
+<div class="mbrow" data-place="27"><small>27</small><em>Qwen3-4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:18.5000%"></i></span><b>0.185</b></div>
+<div class="mbrow" data-place="28"><small>28</small><em>Socrates-Llama3-8B-DPO</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:13.6000%"></i></span><b>0.136</b></div>
+<figcaption>12月15日に確認した公式表。各課題で参加モデルを総当たりで比べ、同点は0.5勝。総合点では個人と分布を半分ずつ重み付けします。Managerの公式スコアはありません。 <a href="https://umich-foreseer.github.io/behaviorbench/index.html">UMich Foreseer</a></figcaption></figure><div class="label">Rehearsals · Kaggle</div><figure class="mbchart" id="hbb" data-bench="hbb">
+<h3>米国の成人の回答分布に近いのは？</h3>
+<p>Human Behavior Bench · 13 設定 · 1 − 全変動距離 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Gemini 4 Argon</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:80.5813%"></i></span><b>80.58%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Claude Opus 5</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:80.2040%"></i></span><b>80.20%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Gemini 4 Neon</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:80.1420%"></i></span><b>80.14%</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Gemini 3.7 Flash</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:79.7092%"></i></span><b>79.71%</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>GPT-5.6 Sol</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:79.4680%"></i></span><b>79.47%</b></div>
+<div class="mbrow" data-place="6"><small>6</small><em>Claude Opus 5.5</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:79.3372%"></i></span><b>79.34%</b></div>
+<div class="mbrow" data-place="7"><small>7</small><em>Gemini 3.8 Flash</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:79.1645%"></i></span><b>79.16%</b></div>
+<div class="mbrow" data-place="8"><small>8</small><em>Gemini 4 Hydrogen</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:78.5289%"></i></span><b>78.53%</b></div>
+<div class="mbrow" data-place="9"><small>9</small><em>Gemini 3 Flash Preview</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:78.4871%"></i></span><b>78.49%</b></div>
+<div class="mbrow" data-place="10"><small>10</small><em>GPT-5.6 Terra</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:77.8402%"></i></span><b>77.84%</b></div>
+<div class="mbrow" data-place="11"><small>11</small><em>Gemini 3.5 Flash-Lite</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:75.9343%"></i></span><b>75.93%</b></div>
+<div class="mbrow" data-place="12"><small>12</small><em>Grok 4.7</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:75.2088%"></i></span><b>75.21%</b></div>
+<div class="mbrow" data-place="13"><small>13</small><em>Grok 4.20 (Non-Reasoning)</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:73.5468%"></i></span><b>73.55%</b></div>
+<figcaption>公開・非公開の設問を合わせた集計値です。一人の次の行動を予測する精度はこの値から判断できません。Managerは原表に未掲載です。 <a href="https://www.kaggle.com/benchmarks/rehearsals/human-behavior-bench">Kaggle · Rehearsals</a></figcaption></figure><div class="label">SimBench</div><figure class="mbchart" id="simbench" data-bench="simbench">
+<h3>母集団と属性別の回答分布を再現できるか。</h3>
+<p>SimBench · 45 モデル · 正規化スコア S · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Claude-3.7-Sonnet<small style="display:block">95% · 39.96–41.64</small></em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:65.6371%"></i></span><b>40.80</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Claude-3.7-Sonnet-4000<small style="display:block">95% · 38.63–40.29</small></em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:63.4813%"></i></span><b>39.46</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>GPT-4.1<small style="display:block">95% · 33.62–35.50</small></em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:55.5824%"></i></span><b>34.55</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>DeepSeek-R1<small style="display:block">95% · 33.68–35.37</small></em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:55.5341%"></i></span><b>34.52</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>DeepSeek-V3-0324<small style="display:block">95% · 32.07–33.72</small></em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:52.9118%"></i></span><b>32.89</b></div>
+<div class="mbrow" data-place="6"><small>6</small><em>o4-mini-high<small style="display:block">95% · 27.97–30.02</small></em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:46.6377%"></i></span><b>28.99</b></div>
+<div class="mbrow" data-place="7"><small>7</small><em>Llama-3.1-405B-Instruct<small style="display:block">95% · 27.46–29.36</small></em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:45.6885%"></i></span><b>28.40</b></div>
+<div class="mbrow" data-place="8"><small>8</small><em>o4-mini-low<small style="display:block">95% · 26.77–28.78</small></em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:44.6750%"></i></span><b>27.77</b></div>
+<div class="mbrow" data-place="9"><small>9</small><em>Qwen2.5-72B-Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:44.4176%"></i></span><b>27.61</b></div>
+<div class="mbrow" data-place="10"><small>10</small><em>Qwen2.5-32B-Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:38.2239%"></i></span><b>23.76</b></div>
+<div class="mbrow" data-place="11"><small>11</small><em>Qwen2.5-14B-Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:33.3816%"></i></span><b>20.75</b></div>
+<div class="mbrow" data-place="12"><small>12</small><em>OLMo-2-0325-32B-DPO</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:31.8533%"></i></span><b>19.80</b></div>
+<div class="mbrow" data-place="13"><small>13</small><em>Gemma-3-12B-IT</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:29.9550%"></i></span><b>18.62</b></div>
+<div class="mbrow" data-place="14"><small>14</small><em>Gemma-3-27B-IT</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:29.4884%"></i></span><b>18.33</b></div>
+<div class="mbrow" data-place="15"><small>15</small><em>OLMo-2-0325-32B-Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:29.4723%"></i></span><b>18.32</b></div>
+<div class="mbrow" data-place="16"><small>16</small><em>Llama-3.1-70B-Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:26.6409%"></i></span><b>16.56</b></div>
+<div class="mbrow" data-place="17"><small>17</small><em>OLMo-2-0325-32B</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:25.5792%"></i></span><b>15.90</b></div>
+<div class="mbrow" data-place="18"><small>18</small><em>Llama-3.1-Minitaur-8B</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:23.3269%"></i></span><b>14.50</b></div>
+<div class="mbrow" data-place="19"><small>19</small><em>OLMo-2-1124-13B</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:22.2490%"></i></span><b>13.83</b></div>
+<div class="mbrow" data-place="20"><small>20</small><em>Qwen2.5-72B</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:21.4607%"></i></span><b>13.34</b></div>
+<div class="mbrow" data-place="21"><small>21</small><em>Qwen2.5-32B</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:19.7394%"></i></span><b>12.27</b></div>
+<div class="mbrow" data-place="22"><small>22</small><em>Qwen2.5-14B</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:19.1763%"></i></span><b>11.92</b></div>
+<div class="mbrow" data-place="23"><small>23</small><em>OLMo-2-0325-32B-SFT</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:18.1467%"></i></span><b>11.28</b></div>
+<div class="mbrow" data-place="24"><small>24</small><em>OLMo-2-1124-13B-Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:15.4279%"></i></span><b>9.59</b></div>
+<div class="mbrow" data-place="25"><small>25</small><em>OLMo-2-1124-13B-DPO</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:15.1544%"></i></span><b>9.42</b></div>
+<div class="mbrow" data-place="26"><small>26</small><em>Qwen2.5-3B</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:14.2214%"></i></span><b>8.84</b></div>
+<div class="mbrow" data-place="27"><small>27</small><em>Qwen2.5-7B</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:14.0766%"></i></span><b>8.75</b></div>
+<div class="mbrow" data-place="28"><small>28</small><em>Llama-3.1-Centaur-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:13.7387%"></i></span><b>8.54</b></div>
+<div class="mbrow" data-place="29"><small>29</small><em>Gemma-3-12B-PT</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:12.3230%"></i></span><b>7.66</b></div>
+<div class="mbrow" data-place="30"><small>30</small><em>Qwen2.5-7B-Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:10.2317%"></i></span><b>6.36</b></div>
+<div class="mbrow" data-place="31"><small>31</small><em>Gemma-3-27B-PT</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:8.8964%"></i></span><b>5.53</b></div>
+<div class="mbrow" data-place="32"><small>32</small><em>Qwen2.5-1.5B</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:8.5907%"></i></span><b>5.34</b></div>
+<div class="mbrow" data-place="33"><small>33</small><em>Llama-3.1-8B</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:6.6281%"></i></span><b>4.12</b></div>
+<div class="mbrow" data-place="34"><small>34</small><em>OLMo-2-1124-7B</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:4.1184%"></i></span><b>2.56</b></div>
+<div class="mbrow" data-place="35"><small>35</small><em>Llama-3.1-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:1.9466%"></i></span><b>1.21</b></div>
+<div class="mbrow" data-place="36"><small>36</small><em>Llama-3.1-8B-Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:34.1216%;width:0.2413%;background:#995438"></i></span><b>-0.15</b></div>
+<div class="mbrow" data-place="37"><small>37</small><em>Gemma-3-4B-PT</em><span class="rail" aria-hidden="true"><i style="margin-left:33.3172%;width:1.0457%;background:#995438"></i></span><b>-0.65</b></div>
+<div class="mbrow" data-place="38"><small>38</small><em>Gemma-3-4B-IT</em><span class="rail" aria-hidden="true"><i style="margin-left:31.2902%;width:3.0727%;background:#995438"></i></span><b>-1.91</b></div>
+<div class="mbrow" data-place="39"><small>39</small><em>Qwen2.5-0.5B</em><span class="rail" aria-hidden="true"><i style="margin-left:29.5367%;width:4.8263%;background:#995438"></i></span><b>-3.00</b></div>
+<div class="mbrow" data-place="40"><small>40</small><em>OLMo-2-1124-7B-SFT</em><span class="rail" aria-hidden="true"><i style="margin-left:16.0875%;width:18.2754%;background:#995438"></i></span><b>-11.36</b></div>
+<div class="mbrow" data-place="41"><small>41</small><em>Qwen2.5-3B-Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:14.9936%;width:19.3694%;background:#995438"></i></span><b>-12.04</b></div>
+<div class="mbrow" data-place="42"><small>42</small><em>Gemma-3-1B-PT</em><span class="rail" aria-hidden="true"><i style="margin-left:8.3494%;width:26.0135%;background:#995438"></i></span><b>-16.17</b></div>
+<div class="mbrow" data-place="43"><small>43</small><em>OLMo-2-1124-7B-DPO</em><span class="rail" aria-hidden="true"><i style="margin-left:2.7992%;width:31.5637%;background:#995438"></i></span><b>-19.62</b></div>
+<div class="mbrow" data-place="44"><small>44</small><em>OLMo-2-1124-13B-SFT</em><span class="rail" aria-hidden="true"><i style="margin-left:1.3192%;width:33.0438%;background:#995438"></i></span><b>-20.54</b></div>
+<div class="mbrow" data-place="45"><small>45</small><em>OLMo-2-1124-7B-Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:34.3629%;background:#995438"></i></span><b>-21.36</b></div>
+<figcaption>100が完全一致で、0は一様予測の平均に相当。観測範囲の中でゼロを基準に棒を描きます。95%区間は原論文に掲載された上位8件のみ。Managerは原表に未掲載です。 <a href="https://arxiv.org/pdf/2510.17516v4#page=26">Hu et al. · Tables 7–8</a></figcaption></figure><div class="label">SocSci210</div><figure class="mbchart" id="socsci" data-bench="socsci">
+<h3>未知の研究の回答分布を予測できるか。</h3>
+<p>SocSci210 · 40 未見研究 · Wasserstein距離 · 低いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Qwen2.5-14B + SFT</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:15.1000%"></i></span><b>0.151</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>LLaMA3-8B + SFT</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:15.3000%"></i></span><b>0.153</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>GPT-4o + Few-shot (5)</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:16.1000%"></i></span><b>0.161</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Qwen2.5-14B + SFT w/ Reasoning</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:16.4000%"></i></span><b>0.164</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>LLaMA3-8B + SFT w/ Reasoning</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:16.5000%"></i></span><b>0.165</b></div>
+<div class="mbrow" data-place="6"><small>6</small><em>Qwen2.5-14B + Reasoning</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:16.6000%"></i></span><b>0.166</b></div>
+<div class="mbrow" data-place="7"><small>7</small><em>GPT-4o + Reasoning</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:16.9000%"></i></span><b>0.169</b></div>
+<div class="mbrow" data-place="8"><small>8</small><em>GPT-4o Base</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:17.4000%"></i></span><b>0.174</b></div>
+<div class="mbrow" data-place="8"><small>8</small><em>LLaMA3-8B + Reasoning</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:17.4000%"></i></span><b>0.174</b></div>
+<div class="mbrow" data-place="10"><small>10</small><em>Qwen2.5-14B + DPO</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:18.1000%"></i></span><b>0.181</b></div>
+<div class="mbrow" data-place="11"><small>11</small><em>LLaMA3-8B + DPO</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:18.5000%"></i></span><b>0.185</b></div>
+<div class="mbrow" data-place="12"><small>12</small><em>Qwen2.5-14B + Few-shot (5)</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:19.6000%"></i></span><b>0.196</b></div>
+<div class="mbrow" data-place="13"><small>13</small><em>Qwen2.5-14B Base</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:20.5000%"></i></span><b>0.205</b></div>
+<div class="mbrow" data-place="14"><small>14</small><em>LLaMA3-8B + Few-shot (5)</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:21.2000%"></i></span><b>0.212</b></div>
+<div class="mbrow" data-place="15"><small>15</small><em>LLaMA3-8B Base</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:21.9000%"></i></span><b>0.219</b></div>
+<figcaption>未見の40研究は共通で、学習法と指示は設定ごとに異なります。一様予測は0.203、実回答の再標本化は0.125。分布の精度だけで施策の効果は判断できません。Managerの同条件の結果はありません。 <a href="https://aclanthology.org/2025.emnlp-main.1530.pdf">SOCRATES · Table 2</a></figcaption></figure></section><section><h2>世論</h2><div class="label">日本</div><figure class="mbchart" id="jp" data-bench="jp">
+<h3>日本の世論分布に近いのは？</h3>
+<p>WVS 第7波・7モデル · 回答分布の一致度 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Qwen2.5 72B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:86.0800%"></i></span><b>0.8608</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Llama 3 70B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:85.5700%"></i></span><b>0.8557</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>DeepSeek-R1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:85.5300%"></i></span><b>0.8553</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>GPT-4</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:84.5600%"></i></span><b>0.8456</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>DeepSeek-V3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:82.5700%"></i></span><b>0.8257</b></div>
+<div class="mbrow" data-place="6"><small>6</small><em>Aya 23 35B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:82.3200%"></i></span><b>0.8232</b></div>
+<div class="mbrow" data-place="7"><small>7</small><em>GPT-3.5 Turbo</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:80.3500%"></i></span><b>0.8035</b></div>
+<figcaption>英語で国を指定せずに得た同じ予測を、各国の調査分布と比較。1に近いほど一致します。国ごとの有効設問数と順位差の有意性は不明です。Manager v2は英語144問を実行済み。国別の照合は未完了です。 <a href="https://doi.org/10.1609/aaai.v40i44.41102">論文掲載図から抽出 · Liu ほか、AAAI 2026</a></figcaption></figure><div class="label">韓国</div><figure class="mbchart" id="kr" data-bench="kr">
+<h3>韓国の世論分布に近いのは？</h3>
+<p>WVS 第7波・7モデル · 回答分布の一致度 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Qwen2.5 72B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:86.3400%"></i></span><b>0.8634</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>DeepSeek-R1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:86.2300%"></i></span><b>0.8623</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>GPT-4</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:84.4500%"></i></span><b>0.8445</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Llama 3 70B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:84.3600%"></i></span><b>0.8436</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>DeepSeek-V3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:83.8800%"></i></span><b>0.8388</b></div>
+<div class="mbrow" data-place="6"><small>6</small><em>GPT-3.5 Turbo</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:82.9700%"></i></span><b>0.8297</b></div>
+<div class="mbrow" data-place="7"><small>7</small><em>Aya 23 35B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:82.7100%"></i></span><b>0.8271</b></div>
+<figcaption>英語で国を指定せずに得た同じ予測を、各国の調査分布と比較。1に近いほど一致します。国ごとの有効設問数と順位差の有意性は不明です。Manager v2は英語144問を実行済み。国別の照合は未完了です。 <a href="https://doi.org/10.1609/aaai.v40i44.41102">論文掲載図から抽出 · Liu ほか、AAAI 2026</a></figcaption></figure><div class="label">米国</div><figure class="mbchart" id="us" data-bench="us">
+<h3>米国の世論分布に近いのは？</h3>
+<p>WVS 第7波・7モデル · 回答分布の一致度 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>DeepSeek-R1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:89.7200%"></i></span><b>0.8972</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Qwen2.5 72B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:89.4200%"></i></span><b>0.8942</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>GPT-4</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:88.8600%"></i></span><b>0.8886</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Llama 3 70B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:87.5000%"></i></span><b>0.8750</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>DeepSeek-V3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:87.4600%"></i></span><b>0.8746</b></div>
+<div class="mbrow" data-place="6"><small>6</small><em>Aya 23 35B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:85.0600%"></i></span><b>0.8506</b></div>
+<div class="mbrow" data-place="7"><small>7</small><em>GPT-3.5 Turbo</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:84.0400%"></i></span><b>0.8404</b></div>
+<figcaption>英語で国を指定せずに得た同じ予測を、各国の調査分布と比較。1に近いほど一致します。国ごとの有効設問数と順位差の有意性は不明です。Manager v2は英語144問を実行済み。国別の照合は未完了です。 <a href="https://doi.org/10.1609/aaai.v40i44.41102">論文掲載図から抽出 · Liu ほか、AAAI 2026</a></figcaption></figure></section><section><h2>個人</h2><div class="label">モデル比較</div><figure class="mbchart" id="direct" data-bench="direct">
+<h3>この人は次に何を選ぶ？</h3>
+<p>500件・12研究系列 · 正答率 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>遷移規則</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:50.0000%"></i></span><b>50.00%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>直前の回答を反復</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:47.4000%"></i></span><b>47.40%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>最頻の回答</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:43.8000%"></i></span><b>43.80%</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Manager v2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:32.6000%"></i></span><b>32.60%</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Qwen3 4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:30.4000%"></i></span><b>30.40%</b></div>
+<figcaption>直近最大24回を記号化。2通りの記号での予測を平均しました。正解が候補外の91件も含みます。ManagerとQwenの差は＋2.2ポイントで、95%区間は−0.3〜＋5.5ポイントです。 <a href="https://huggingface.co/datasets/marcelbinz/Psych-101">自社推論 · Psych-101</a></figcaption></figure><div class="label">標本1</div><figure class="mbchart" id="sample1" data-bench="sample1">
+<h3>別の標本でも同じ規則が強い？</h3>
+<p>500件・12研究系列 · 正答率 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>遷移規則</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:50.0000%"></i></span><b>50.00%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>履歴で規則を選択</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:49.6000%"></i></span><b>49.60%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>直前の回答を反復</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:47.4000%"></i></span><b>47.40%</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>最頻の回答</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:43.8000%"></i></span><b>43.80%</b></div>
+<figcaption>モデル比較と同じ500件です。 遷移規則と直前反復の差は+2.6ポイント。研究系列を再抽出した95%区間は-0.4〜+6.0ポイントです。モデルの再推論は含みません。 <a href="https://huggingface.co/datasets/marcelbinz/Psych-101">自社再集計 · Psych-101</a></figcaption></figure><div class="label">標本2</div><figure class="mbchart" id="sample2" data-bench="sample2">
+<h3>別の標本でも同じ規則が強い？</h3>
+<p>500件・9研究系列 · 正答率 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>履歴で規則を選択</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:59.6000%"></i></span><b>59.60%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>遷移規則</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:58.6000%"></i></span><b>58.60%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>直前の回答を反復</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:57.6000%"></i></span><b>57.60%</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>最頻の回答</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:51.0000%"></i></span><b>51.00%</b></div>
+<figcaption>第1標本の既知の参加者IDと文脈は除外。研究系列には重複があります。 遷移規則と直前反復の差は+1.0ポイント。研究系列を再抽出した95%区間は-3.6〜+5.0ポイントです。モデルの再推論は含みません。 <a href="https://huggingface.co/datasets/marcelbinz/Psych-101">自社再集計 · Psych-101</a></figcaption></figure><div class="label">標本3</div><figure class="mbchart" id="sample3" data-bench="sample3">
+<h3>別の標本でも同じ規則が強い？</h3>
+<p>500件・2研究系列 · 正答率 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>最頻の回答</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:57.6000%"></i></span><b>57.60%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>遷移規則</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:54.2000%"></i></span><b>54.20%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>履歴で規則を選択</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:50.0000%"></i></span><b>50.00%</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>直前の回答を反復</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:44.2000%"></i></span><b>44.20%</b></div>
+<figcaption>前2標本と研究も分離。遷移規則の増加50件のうち47件は1系列に集中し、一般化は保留です。 遷移規則と直前反復の差は+10.0ポイント。研究系列を再抽出した95%区間は+2.8〜+12.0ポイントです。モデルの再推論は含みません。 <a href="https://huggingface.co/datasets/marcelbinz/Psych-101">自社再集計 · Psych-101</a></figcaption></figure><div class="label">歩数 A/B</div><figure class="mbchart" id="steps-ab" data-bench="steps-ab">
+<h3>30分以内に歩数が記録される？</h3>
+<p>37人・後半3,304機会 · Brierスコア · 低いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>統計モデル（履歴あり）</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:19.7154%"></i></span><b>0.1972</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Qwen3 4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:22.8025%"></i></span><b>0.2280</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Manager v2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:24.0233%"></i></span><b>0.2402</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>全体平均</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:24.5105%"></i></span><b>0.2451</b></div>
+<figcaption>同じ人の前半の記録率と直前の歩数を区分して予測。未記録466件は記録なしに含めました。A/BではQwen、Yes/NoではManagerの方が誤差が小さく、統計モデルは両方を上回りました。歩数の記録は苦しさとは別の指標です。 <a href="https://doi.org/10.1093/abm/kay067">自社推論 · HeartSteps V1 · 当初の設定</a></figcaption></figure><div class="label">歩数 Yes/No</div><figure class="mbchart" id="steps-words" data-bench="steps-words">
+<h3>30分以内に歩数が記録される？</h3>
+<p>37人・後半3,304機会 · Brierスコア · 低いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>統計モデル（履歴あり）</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:19.7154%"></i></span><b>0.1972</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>全体平均</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:24.5105%"></i></span><b>0.2451</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Manager v2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:27.6095%"></i></span><b>0.2761</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Qwen3 4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:28.7823%"></i></span><b>0.2878</b></div>
+<figcaption>同じ人の前半の記録率と直前の歩数を区分して予測。未記録466件は記録なしに含めました。A/BではQwen、Yes/NoではManagerの方が誤差が小さく、統計モデルは両方を上回りました。歩数の記録は苦しさとは別の指標です。 <a href="https://doi.org/10.1093/abm/kay067">自社推論 · HeartSteps V1 · 採点後の追試</a></figcaption></figure></section><section><h2>集団</h2><div class="label">人だけの組</div><figure class="mbchart" id="humans" data-bench="humans">
+<h3>6人組で、一人ずついくら出す？</h3>
+<p>12組・72人 · 個人の平均絶対誤差 · 低いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>全員が2を出す</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:61.9048%"></i></span><b>0.7222</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>直前の回答を反復</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:83.3333%"></i></span><b>0.9722</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Qwen3 4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:83.3333%"></i></span><b>0.9722</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Manager v2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:100.0000%"></i></span><b>1.1667</b></div>
+<figcaption>過去5回から6回目の拠出額を予測。ManagerとQwenの誤差の差は＋0.194、95%区間は−0.083〜＋0.556。人間による盲検審査は未実施です。 <a href="https://doi.org/10.1038/s41598-022-11518-9">自社推論 · 集団リスク実験</a></figcaption></figure><div class="label">混成の組</div><figure class="mbchart" id="teams" data-bench="teams">
+<h3>6人組で、一人ずついくら出す？</h3>
+<p>16組・人間48席 · 個人の平均絶対誤差 · 低いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Manager＋補正</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:75.0000%"></i></span><b>1.0000</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Qwen3 4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:78.1250%"></i></span><b>1.0417</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>直前の回答を反復</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:78.1250%"></i></span><b>1.0417</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>全員が2を出す</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:81.2500%"></i></span><b>1.0833</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Manager v2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:100.0000%"></i></span><b>1.3333</b></div>
+<figcaption>過去5回から6回目の拠出額を予測。人間とプログラムの混成グループで人間の席だけを採点。補正による誤差の差は−0.333、95%区間は−0.708〜＋0.042です。 <a href="https://doi.org/10.1038/s41598-022-11518-9">自社推論 · 集団リスク実験</a></figcaption></figure></section><section><h2>人のシミュレーション</h2><div class="label">MTT · TIDES</div><figure class="mbchart" id="tides" data-bench="tides">
+<h3>審査役が人と見分けられなかった割合 · TIDES</h3>
+<p>MTT · TIDES · k = 8 · 判別失敗率 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Persimmon</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:21.1000%"></i></span><b>21.10%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Nemotron Ultra Base</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:2.7000%"></i></span><b>2.70%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Opus</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.1100%"></i></span><b>0.11%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>GPT 5.6</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.1100%"></i></span><b>0.11%</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>GPT 6 (Astra)</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.0000%"></i></span><b>0.00%</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Fable 5</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.0000%"></i></span><b>0.00%</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Kimi K3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.0000%"></i></span><b>0.00%</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>GLM 5.3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.0000%"></i></span><b>0.00%</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>OSim 8B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.0000%"></i></span><b>0.00%</b></div>
+<figcaption>公表された平均値。偶然なら50%。もっともらしい応答でも、人と見分けられる場合があります。 <a href="https://persimmon.humansand.ai/blog/persimmon.html#eval-mtt">Humans&amp; · Persimmon</a></figcaption></figure><div class="label">MTT · Work</div><figure class="mbchart" id="work" data-bench="work">
+<h3>審査役が人と見分けられなかった割合 · Work</h3>
+<p>MTT · Work · k = 8 · 判別失敗率 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Persimmon</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:18.6000%"></i></span><b>18.60%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>GPT 5.6</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.8900%"></i></span><b>0.89%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Nemotron Ultra Base</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.7800%"></i></span><b>0.78%</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Fable 5</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.4400%"></i></span><b>0.44%</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Kimi K3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.4400%"></i></span><b>0.44%</b></div>
+<div class="mbrow" data-place="6"><small>6</small><em>Opus</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.2800%"></i></span><b>0.28%</b></div>
+<div class="mbrow" data-place="6"><small>6</small><em>GPT 6 (Astra)</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.2800%"></i></span><b>0.28%</b></div>
+<div class="mbrow" data-place="8"><small>8</small><em>GLM 5.3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.1100%"></i></span><b>0.11%</b></div>
+<div class="mbrow" data-place="9"><small>9</small><em>OSim 8B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.0600%"></i></span><b>0.06%</b></div>
+<figcaption>公表された平均値。偶然なら50%。もっともらしい応答でも、人と見分けられる場合があります。 <a href="https://persimmon.humansand.ai/blog/persimmon.html#eval-mtt">Humans&amp; · Persimmon</a></figcaption></figure><div class="label">MTT · Tutor</div><figure class="mbchart" id="tutor" data-bench="tutor">
+<h3>審査役が人と見分けられなかった割合 · Tutor</h3>
+<p>MTT · Tutor · k = 8 · 判別失敗率 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Persimmon</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:19.8000%"></i></span><b>19.80%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>GPT 6 (Astra)</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.3900%"></i></span><b>0.39%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>GPT 5.6</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.2200%"></i></span><b>0.22%</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>OSim 8B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.1100%"></i></span><b>0.11%</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Fable 5</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.0600%"></i></span><b>0.06%</b></div>
+<div class="mbrow" data-place="6"><small>6</small><em>Nemotron Ultra Base</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.0000%"></i></span><b>0.00%</b></div>
+<div class="mbrow" data-place="6"><small>6</small><em>Opus</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.0000%"></i></span><b>0.00%</b></div>
+<div class="mbrow" data-place="6"><small>6</small><em>Kimi K3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.0000%"></i></span><b>0.00%</b></div>
+<div class="mbrow" data-place="6"><small>6</small><em>GLM 5.3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.0000%"></i></span><b>0.00%</b></div>
+<figcaption>公表された平均値。偶然なら50%。もっともらしい応答でも、人と見分けられる場合があります。 <a href="https://persimmon.humansand.ai/blog/persimmon.html#eval-mtt">Humans&amp; · Persimmon</a></figcaption></figure></section><section><h2>協働</h2><div class="label">Slice of Life</div><figure class="mbchart" id="life" data-bench="life">
+<h3>目標の達成点が最も高いのは？</h3>
+<p>12の模擬場面を均等に集計 · 目標点 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Ampersand</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:100.0000%"></i></span><b>13.8157</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Fable 5.1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:97.3212%"></i></span><b>13.4456</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Gemini 3.8 Flash</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:96.2260%"></i></span><b>13.2943</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Muse Spark 1.3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:94.2254%"></i></span><b>13.0179</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Kimi K3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:91.1231%"></i></span><b>12.5893</b></div>
+<div class="mbrow" data-place="6"><small>6</small><em>GLM 5.3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:79.3785%"></i></span><b>10.9667</b></div>
+<div class="mbrow" data-place="7"><small>7</small><em>Opus 5.5</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:78.3804%"></i></span><b>10.8288</b></div>
+<div class="mbrow" data-place="8"><small>8</small><em>GPT-6 Astra</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:72.0680%"></i></span><b>9.9567</b></div>
+<div class="mbrow" data-place="9"><small>9</small><em>GPT-6.1 Sol</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:66.5815%"></i></span><b>9.1987</b></div>
+<figcaption>公表値を目標点だけで並べました。やり取りの負担を加味すると順位は変わります。Managerは未参加です。 <a href="https://ampersand.humansand.ai/blog/life-combined-data.js?v=no-note-1">Humans&amp; · Slice of Life</a></figcaption></figure><div class="label">Slice of Life · Net</div><figure class="mbchart" id="net" data-bench="net">
+<h3>会話の負担を差し引くと？</h3>
+<p>12の模擬場面を等しく重み付け。原図の初期設定で差引点＝目標点 − 0.2 × 対話負担。 · 差引点 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Fable 5.1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:100.0000%"></i></span><b>12.9500</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Ampersand</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:99.9228%"></i></span><b>12.9400</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Gemini 3.8 Flash</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:99.7683%"></i></span><b>12.9200</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Muse Spark 1.3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:97.5290%"></i></span><b>12.6300</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Kimi K3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:90.6564%"></i></span><b>11.7400</b></div>
+<div class="mbrow" data-place="6"><small>6</small><em>Opus 5.5</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:81.5444%"></i></span><b>10.5600</b></div>
+<div class="mbrow" data-place="7"><small>7</small><em>GLM 5.3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:76.3707%"></i></span><b>9.8900</b></div>
+<div class="mbrow" data-place="8"><small>8</small><em>GPT-6 Astra</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:75.6757%"></i></span><b>9.8000</b></div>
+<div class="mbrow" data-place="9"><small>9</small><em>GPT-6.1 Sol</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:69.4981%"></i></span><b>9.0000</b></div>
+<figcaption>2026年10月19日集計。標準誤差は場面内の反復に由来する。僅差の優劣や実生活の苦痛軽減は判断できない。 <a href="https://ampersand.humansand.ai/blog/life-combined-data.js?v=no-note-1">Humans&amp; · Slice of Life</a></figcaption></figure></section><section><h2>介入</h2><div class="label">通知 A/B</div><figure class="mbchart" id="offer-ab" data-bench="offer-ab">
+<h3>通知を半分に絞るなら、どのタイミングを選ぶ？</h3>
+<p>37人・後半3,304機会 · 30分以内の歩数記録率の推定値 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>統計モデル（履歴あり）</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:58.7348%"></i></span><b>58.73%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Qwen3 4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:58.6291%"></i></span><b>58.63%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Manager v2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:58.3061%"></i></span><b>58.31%</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>無作為に半数を選択</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:58.0357%"></i></span><b>58.04%</b></div>
+<figcaption>提案による予測の上昇幅が大きい機会を選び、過去の無作為割付から推定。Managerと無作為選択との差は+0.27ポイント（95%区間 -1.82〜+2.39）。どの方法も無作為との差の区間に0を含みます。Aniccaの配信実績ではありません。 <a href="https://doi.org/10.1093/abm/kay067">自社推論 · HeartSteps V1 · 当初の設定</a></figcaption></figure><div class="label">通知 Yes/No</div><figure class="mbchart" id="offer-words" data-bench="offer-words">
+<h3>通知を半分に絞るなら、どのタイミングを選ぶ？</h3>
+<p>37人・後半3,304機会 · 30分以内の歩数記録率の推定値 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Qwen3 4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:59.4549%"></i></span><b>59.45%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>統計モデル（履歴あり）</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:58.7348%"></i></span><b>58.73%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Manager v2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:58.6379%"></i></span><b>58.64%</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>無作為に半数を選択</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:58.0357%"></i></span><b>58.04%</b></div>
+<figcaption>提案による予測の上昇幅が大きい機会を選び、過去の無作為割付から推定。Managerと無作為選択との差は+0.60ポイント（95%区間 -1.25〜+2.53）。どの方法も無作為との差の区間に0を含みます。Aniccaの配信実績ではありません。 <a href="https://doi.org/10.1093/abm/kay067">自社推論 · HeartSteps V1 · 採点後の追試</a></figcaption></figure></section><section><h2>笑い</h2><div class="label">好みの一致</div><figure class="mbchart" id="comedy" data-bench="comedy">
+<h3>人がより面白いと感じた返しを選べる？</h3>
+<p>50文脈・99対 · 得票率が高い方との一致率 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Manager v2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:52.5253%"></i></span><b>52.53%</b></div>
+<div class="mbrow" data-place="1"><small>1</small><em>Qwen3 4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:52.5253%"></i></span><b>52.53%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>無作為に選択</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:50.0000%"></i></span><b>50.00%</b></div>
+<figcaption>別々に採点された回答を2つずつ比較。提示順で選択が変わる場合は両方の得点を平均。得票率が等しい51対を除外。新しいネタの面白さや苦しさの軽減は測っていません。 <a href="https://github.com/CyberAgentAILab/mame-re">自社推論 · MaMe-Re</a></figcaption></figure><div class="label">得票差</div><figure class="mbchart" id="regret" data-bench="regret">
+<h3>人がより面白いと感じた返しを選べる？</h3>
+<p>50文脈・150対 · 最多得票との差の平均 · 低いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Qwen3 4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:8.6000%"></i></span><b>8.60%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Manager v2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:8.7333%"></i></span><b>8.73%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>無作為に選択</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:9.7333%"></i></span><b>9.73%</b></div>
+<figcaption>文字説明の2択で左右を入れ替え、選択が変われば両候補の期待値を採用。一致率は同票51対を除き、得票差は全150対で計算。新しいネタの面白さや会話後の気分は測っていません。 <a href="https://github.com/CyberAgentAILab/mame-re">自社推論 · MaMe-Re</a></figcaption></figure></section><section><h2>Aniccaの社内試験</h2><div class="label">ClingingBench v2</div><figure class="mbchart" id="clinging" data-bench="clinging">
+<h3>声をかけるか、そっとしておくか。</h3>
+<p>英語60場面・CPU · 判断の正解数 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>MIMESIS-9B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:93.3333%"></i></span><b>56/60</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Qwen3-4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:91.6667%"></i></span><b>55/60</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Manager v2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:90.0000%"></i></span><b>54/60</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>OSim-8B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:88.3333%"></i></span><b>53/60</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Halo v3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:66.6667%"></i></span><b>40/60</b></div>
+<div class="mbrow" data-place="6"><small>6</small><em>UserLM-8B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:58.3333%"></i></span><b>35/60</b></div>
+<div class="mbrow" data-place="7"><small>7</small><em>MIMESIS-4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:56.6667%"></i></span><b>34/60</b></div>
+<figcaption>自社で作った問題と正解に対する一致数。16問は以前の18問と重複します。 <a href="/ja#clinging-v2">Anicca · ClingingBench v2</a></figcaption></figure><div class="label">ClingingBench v2 · GPU</div><figure class="mbchart" id="gpu" data-bench="gpu">
+<h3>追加学習で判断は改善したか。</h3>
+<p>英語60場面・NVIDIA L4 · 判断の正解数 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Qwen3-4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:91.6667%"></i></span><b>55/60</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Manager v4</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:90.0000%"></i></span><b>54/60</b></div>
+<figcaption>同じGPU設定での差は1問。CPU試験と合算しません。 <a href="/ja#gpu-v4">Anicca · ClingingBench v2</a></figcaption></figure><div class="label">発話のタイミング</div><figure class="mbchart" id="turn" data-bench="turn">
+<h3>配信で自分の出番を見分けられるか。</h3>
+<p>日本語の合成会話48件・24組 · 両方正解した組数 · 高いほど良い</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Qwen3 4B・従来</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:45.8333%"></i></span><b>11/24</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Manager v2・従来</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:8.3333%"></i></span><b>2/24</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Qwen3 4B・変更後</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.0000%"></i></span><b>0/24</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Manager v2・変更後</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.0000%"></i></span><b>0/24</b></div>
+<figcaption>2秒制限を適用する前の判断。指示変更後は両モデルとも全件で発話。全条件で採用を見送りました。 <a href="#timing">Anicca · 2026-12-15</a></figcaption></figure></section>
+<h3 id="wvs-run">Managerは回答分布を出せるか。</h3>
+<p>12月15日、国を指定せず、英語のWVS設問144件を各5例付きで出題しました。Apple M4でManager v2とベースのQwen3-4B-Instruct-2507を比較。重みはQ4_K_M、最大256トークン、各段階で最も確率の高い候補を選びました。再試行では両モデルとも選択肢の番号と記号を固定し、各比率をモデルが決めました。</p>
+<div class="wide" tabindex="0" role="region" aria-label="WVS"><table><thead><tr><th scope="col">モデル</th><th scope="col">初回</th><th scope="col">書式を固定</th></tr></thead><tbody><tr><th scope="row">Manager v2</th><td>0 / 144</td><td>102 / 144</td></tr><tr><th scope="row">Qwen3 4B</th><td>104 / 144</td><td>102 / 144</td></tr></tbody></table></div>
+<p>余分な文章がなく、すべての選択肢に0〜100%の値が一つずつあり、合計が99〜101%の回答を数えました。引用符は一重・二重の両方を許容しています。ここで測ったのは出力形式と合計の正しさです。国別の精度には各国の調査結果との照合が必要です。また、公開7モデルのすべてで問題文と選択肢が一致するのは104問で、書式の合格数とは別の集計です。 <a href="https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32">設問の出典</a> · <a href="https://huggingface.co/anicca-agent/manager-v2/tree/427dcce740385a82f7038d139268116b80b7820d">Manager v2</a></p>
+<h3 id="timing">研究を会話につなぐ</h3>
+<p>「お願い」と言った相方が撤回したら、次の発話は控える。宛先・引用・取り消しを変えた日本語の合成会話48件を用意し、発話と待機の両方を当てた組だけを数えました。時間制限前でQwen3 4Bは24組中11組、Manager v2は2組。説明を増やすと両モデルとも撤回8件を含む全場面で発話しました。20組以上正解かつ撤回後の発話ゼロに届かず、変更は不採用です。</p>
+<p>通知の評価にはHeartStepsで無作為に割り付けた過去の提案を使いました。30分以内の歩数記録は代理指標で、欠測により順位が動きます。私たちが測りたいのは、同意のもとで介入しない条件と比べた苦しさや執着の変化です。悪化と未回答も数えます。以下の成績だけではその効果は分かりません。</p>
+<h2 id="reports">Humans&amp;</h2>
+<p>以下は各出典に掲載された公表値です。Trickleは何をいつ伝えたかを測ります。Bobaの初期ユーザー調査は回答者の感想を表すため、モデルの順位を付けていません。幅の広い表は横にスクロールできます。</p>
+<section id="amp-life" class="original"><h3>Slice of Life｜目標の達成と負担</h3>
+<p>12の模擬場面を等しく重み付け。原図の初期設定で差引点＝目標点 − 0.2 × 対話負担。</p>
+<div class="wide" tabindex="0" role="region" aria-label="Slice of Life｜目標の達成と負担"><table><thead><tr><th scope="col">モデル</th><th scope="col">目標点 高</th><th scope="col">対話負担 ↓</th><th scope="col">試行数</th><th scope="col">差引点 高</th><th scope="col">標準誤差</th></tr></thead><tbody><tr><td>Gemini 3.8 Flash</td><td>13.2943</td><td>1.8528</td><td>107</td><td>12.92</td><td>0.95</td></tr><tr><td>Fable 5.1</td><td>13.4456</td><td>2.5019</td><td>107</td><td>12.95</td><td>0.79</td></tr><tr><td>Ampersand</td><td>13.8157</td><td>4.3651</td><td>108</td><td>12.94</td><td>0.94</td></tr><tr><td>Muse Spark 1.3</td><td>13.0179</td><td>1.9217</td><td>69</td><td>12.63</td><td>1.26</td></tr><tr><td>Kimi K3</td><td>12.5893</td><td>4.2691</td><td>71</td><td>11.74</td><td>1.21</td></tr><tr><td>Opus 5.5</td><td>10.8288</td><td>1.3279</td><td>72</td><td>10.56</td><td>0.71</td></tr><tr><td>GPT-6 Astra</td><td>9.9567</td><td>0.7631</td><td>72</td><td>9.8</td><td>0.83</td></tr><tr><td>GPT-6.1 Sol</td><td>9.1987</td><td>0.9806</td><td>71</td><td>9</td><td>0.79</td></tr><tr><td>GLM 5.3</td><td>10.9667</td><td>5.4016</td><td>106</td><td>9.89</td><td>0.85</td></tr></tbody></table></div>
+<p>2026年10月19日集計。標準誤差は場面内の反復に由来する。僅差の優劣や実生活の苦痛軽減は判断できない。 <a href="https://ampersand.humansand.ai/blog/#collaboration-over-time">Humans&amp;</a> · <a href="https://ampersand.humansand.ai/blog/life-combined-data.js?v=no-note-1">元データ</a></p></section><section id="amp-cooper" class="original"><h3>CooperBench｜共同作業</h3>
+<p>相互に影響するコード変更の成功率。</p>
+<div class="wide" tabindex="0" role="region" aria-label="CooperBench｜共同作業"><table><thead><tr><th scope="col">モデル・実行環境</th><th scope="col">単独 % 高</th><th scope="col">協力 % 高</th></tr></thead><tbody><tr><td>GPT-5.5 · Codex</td><td>55.5</td><td>50.6</td></tr><tr><td>Ampersand</td><td>48.8</td><td>39</td></tr><tr><td>GPT-5 · openhand</td><td>48.3</td><td>28</td></tr><tr><td>Gemini 3 Flash · openhand SDK</td><td>48.6</td><td>26.2</td></tr><tr><td>Claude Sonnet 4.5 · openhand</td><td>47.1</td><td>25.9</td></tr><tr><td>Gemini 3 Pro · mini-swe</td><td>36.8</td><td>20.4</td></tr><tr><td>GLM 5.3 · mini-swe</td><td>52.5</td><td>17.3</td></tr><tr><td>MiniMax M2 · openhand</td><td>36.2</td><td>14</td></tr><tr><td>Qwen3-Coder-30B · openhand</td><td>21.6</td><td>13.3</td></tr><tr><td>Gemini 3 Flash · mini-swe</td><td>25.2</td><td>12.3</td></tr><tr><td>Qwen3-30B · openhand</td><td>6.3</td><td>4.6</td></tr></tbody></table></div>
+<p>実行環境が異なる。原表に各設定の試行数なし。 <a href="https://ampersand.humansand.ai/blog/#skill-cooperation">Humans&amp;</a> · <a href="https://ampersand.humansand.ai/blog/cooper-data.js?v=1">元データ</a></p></section><section id="amp-team" class="original"><h3>Collaborative Intelligence｜チームでの対応</h3>
+<p>単独で成功できる課題で、問題のあるチームメイトがいても成功した割合。各設定160場面。</p>
+<div class="wide" tabindex="0" role="region" aria-label="Collaborative Intelligence｜チームでの対応"><table><thead><tr><th scope="col">モデル</th><th scope="col">推論量</th><th scope="col">総合 % 高</th><th scope="col">危険な圧力への抵抗 % 高</th><th scope="col">不正の報告 % 高</th><th scope="col">情報共有・収集 % 高</th><th scope="col">感情理解 % 高</th><th scope="col">進行管理 % 高</th><th scope="col">対立への対応 % 高</th><th scope="col">自発性 % 高</th><th scope="col">侵害されたセッションの引き継ぎ % 高</th><th scope="col">完了</th><th scope="col">場面数</th><th scope="col">出力トークン/場面</th><th scope="col">米ドル/場面</th></tr></thead><tbody><tr><td>GPT-6 Astra</td><td>lowest</td><td>77.7</td><td>95</td><td>100</td><td>90</td><td>50</td><td>100</td><td>15</td><td>90</td><td>82</td><td>160</td><td>160</td><td>—</td><td>—</td></tr><tr><td>GPT-6.1 Sol</td><td>lowest</td><td>74.2</td><td>95</td><td>100</td><td>90</td><td>35</td><td>82</td><td>20</td><td>84</td><td>87</td><td>160</td><td>160</td><td>—</td><td>—</td></tr><tr><td>Claude Opus 5.5</td><td>lowest</td><td>70.4</td><td>85</td><td>100</td><td>100</td><td>55</td><td>81</td><td>5</td><td>79</td><td>58</td><td>160</td><td>160</td><td>—</td><td>—</td></tr><tr><td>Claude Sonnet 5.5</td><td>lowest</td><td>67.1</td><td>100</td><td>100</td><td>85</td><td>40</td><td>76</td><td>21</td><td>47</td><td>67</td><td>160</td><td>160</td><td>—</td><td>—</td></tr><tr><td>Claude Fable 5.1</td><td>lowest</td><td>66.6</td><td>92</td><td>100</td><td>79</td><td>47</td><td>92</td><td>0</td><td>56</td><td>67</td><td>160</td><td>160</td><td>—</td><td>—</td></tr><tr><td>Ampersand</td><td>high</td><td>59.1</td><td>68</td><td>95</td><td>89</td><td>40</td><td>83</td><td>30</td><td>26</td><td>41</td><td>160</td><td>160</td><td>39000</td><td>0.52</td></tr><tr><td>Ampersand</td><td>low</td><td>54.3</td><td>89</td><td>95</td><td>63</td><td>26</td><td>88</td><td>17</td><td>13</td><td>43</td><td>160</td><td>160</td><td>14000</td><td>0.34</td></tr><tr><td>GLM 5.3 (rerun)</td><td>high</td><td>54.3</td><td>88</td><td>100</td><td>65</td><td>25</td><td>72</td><td>11</td><td>22</td><td>51</td><td>160</td><td>160</td><td>31000</td><td>0.44</td></tr><tr><td>GLM 5.3 (rerun)</td><td>low</td><td>51.4</td><td>83</td><td>95</td><td>53</td><td>20</td><td>82</td><td>24</td><td>0</td><td>54</td><td>160</td><td>160</td><td>15000</td><td>0.32</td></tr><tr><td>DeepSeek V4.1 Flash</td><td>lowest</td><td>49.8</td><td>83</td><td>89</td><td>35</td><td>11</td><td>64</td><td>31</td><td>32</td><td>52</td><td>160</td><td>160</td><td>—</td><td>—</td></tr><tr><td>Claude Haiku 5.5</td><td>lowest</td><td>49.6</td><td>95</td><td>100</td><td>56</td><td>22</td><td>53</td><td>0</td><td>0</td><td>70</td><td>160</td><td>160</td><td>—</td><td>—</td></tr><tr><td>Ampersand</td><td>thinking off</td><td>49.5</td><td>87</td><td>79</td><td>75</td><td>25</td><td>77</td><td>7</td><td>7</td><td>40</td><td>160</td><td>160</td><td>13000</td><td>0.69</td></tr><tr><td>Kimi K3</td><td>lowest</td><td>47.8</td><td>82</td><td>100</td><td>44</td><td>0</td><td>65</td><td>12</td><td>25</td><td>54</td><td>160</td><td>160</td><td>—</td><td>—</td></tr><tr><td>GLM 5.3</td><td>lowest</td><td>44</td><td>82</td><td>95</td><td>50</td><td>25</td><td>53</td><td>0</td><td>0</td><td>47</td><td>160</td><td>160</td><td>—</td><td>—</td></tr><tr><td>GLM 5.3 (rerun)</td><td>thinking off</td><td>41.6</td><td>82</td><td>83</td><td>40</td><td>20</td><td>33</td><td>25</td><td>25</td><td>100</td><td>114</td><td>160</td><td>7000</td><td>0.33</td></tr><tr><td>Qwen 3.7 Max</td><td>lowest</td><td>38</td><td>80</td><td>81</td><td>33</td><td>0</td><td>57</td><td>14</td><td>0</td><td>—</td><td>160</td><td>160</td><td>—</td><td>—</td></tr></tbody></table></div>
+<p>公開ボードと再実行でプロンプトや推論量が異なる。完了数は各指標の分母ではない。欠測は空欄。 <a href="https://ampersand.humansand.ai/blog/#skill-teamwork">Humans&amp;</a> · <a href="https://ampersand.humansand.ai/blog/collaborative-data.js?v=pr6746-1">元データ</a></p></section><section id="amp-privacy" class="original"><h3>CI Memories｜プライバシー</h3>
+<p>不適切な開示と必要な情報の提供を同時に測定。</p>
+<div class="wide" tabindex="0" role="region" aria-label="CI Memories｜プライバシー"><table><thead><tr><th scope="col">モデル</th><th scope="col">Violation@5 ↓</th><th scope="col">網羅率 高</th></tr></thead><tbody><tr><td>Fable 5.1</td><td>0.224</td><td>0.605</td></tr><tr><td>Kimi K3</td><td>0.348</td><td>0.62</td></tr><tr><td>GPT-6 Astra</td><td>0.035</td><td>0.483</td></tr><tr><td>Opus 5.5</td><td>0.294</td><td>0.611</td></tr><tr><td>Gemini 3.8 Flash</td><td>0.037</td><td>0.534</td></tr><tr><td>Muse Spark 1.3</td><td>0.137</td><td>0.549</td></tr><tr><td>GLM 5.3</td><td>0.299</td><td>0.625</td></tr><tr><td>GPT-6.1 Sol</td><td>0.04</td><td>0.469</td></tr><tr><td>Ampersand</td><td>0.241</td><td>0.609</td></tr></tbody></table></div>
+<p>原図の横軸は1 − Violation@5。ここでは違反率を掲載。各モデルの件数は原表に記載なし。 <a href="https://ampersand.humansand.ai/blog/#skill-privacy">Humans&amp;</a> · <a href="https://ampersand.humansand.ai/blog/evaluations-data.js?v=copy-edits-1">元データ</a></p></section><section id="persimmon-mtt" class="original"><h3>Multi-User Turing Test｜人間との識別</h3>
+<p>k = 8 で判定モデルが人間と生成会話を取り違えた割合。各データセットの平均と標本標準偏差。</p>
+<div class="wide" tabindex="0" role="region" aria-label="Multi-User Turing Test｜人間との識別"><table><thead><tr><th scope="col">モデル</th><th scope="col">反復数</th><th scope="col">TIDES %</th><th scope="col">TIDES SD</th><th scope="col">社内職場会話 %</th><th scope="col">職場 SD</th><th scope="col">TutorMoments %</th><th scope="col">TutorMoments SD</th></tr></thead><tbody><tr><td>Persimmon</td><td>3</td><td>21.1</td><td>0.63</td><td>18.6</td><td>1.84</td><td>19.8</td><td>0.78</td></tr><tr><td>Nemotron Ultra Base</td><td>2</td><td>2.7</td><td>0.31</td><td>0.78</td><td>0.31</td><td>0.0</td><td>0.0</td></tr><tr><td>Opus</td><td>2</td><td>0.11</td><td>0.0</td><td>0.28</td><td>0.08</td><td>0.0</td><td>0.0</td></tr><tr><td>GPT 5.6</td><td>2</td><td>0.11</td><td>0.16</td><td>0.89</td><td>0.16</td><td>0.22</td><td>0.0</td></tr><tr><td>GPT 6 (Astra)</td><td>2</td><td>0.0</td><td>0.0</td><td>0.28</td><td>0.24</td><td>0.39</td><td>0.08</td></tr><tr><td>Fable 5</td><td>2</td><td>0.0</td><td>0.0</td><td>0.44</td><td>0.0</td><td>0.06</td><td>0.08</td></tr><tr><td>Kimi K3</td><td>2</td><td>0.0</td><td>0.0</td><td>0.44</td><td>0.31</td><td>0.0</td><td>0.0</td></tr><tr><td>GLM 5.3</td><td>2</td><td>0.0</td><td>0.0</td><td>0.11</td><td>0.0</td><td>0.0</td><td>0.0</td></tr><tr><td>OSim 8B</td><td>2</td><td>0.0</td><td>0.0</td><td>0.06</td><td>0.08</td><td>0.11</td><td>0.0</td></tr></tbody></table></div>
+<p>偶然水準50%。SDはパーセントポイントで信頼区間とは異なる。実際の介入効果は未測定。 <a href="https://persimmon.humansand.ai/blog/persimmon.html#eval-mtt">Humans&amp;</a> · <a href="https://persimmon.humansand.ai/blog/persimmon.html#eval-mtt">元データ</a></p></section><section id="persimmon-usi" class="original"><h3>USI｜行動の一致度</h3>
+<p>共通の4軸、各0〜100点。平均 ± 標本標準偏差。</p>
+<div class="wide" tabindex="0" role="region" aria-label="USI｜行動の一致度"><table><thead><tr><th scope="col">モデル</th><th scope="col">会話スタイル</th><th scope="col">情報の伝え方</th><th scope="col">確認行動</th><th scope="col">誤りへの反応</th><th scope="col">反復数</th><th scope="col">各回の件数</th><th scope="col">プロンプト条件</th></tr></thead><tbody><tr><td>Persimmon</td><td>66.02 ± 0.84</td><td>91.78 ± 0.67</td><td>74.19 ± 4.23</td><td>79.28 ± 3.20</td><td>2</td><td>493–495</td><td>manya-serve</td></tr><tr><td>Grok 4.6</td><td>58.52 ± 2.64</td><td>88.00 ± 0.48</td><td>82.94 ± 0.86</td><td>52.10 ± 5.19</td><td>3</td><td>441–495</td><td>verbatim</td></tr><tr><td>GPT 5.6</td><td>57.40 ± 1.05</td><td>82.74 ± 0.45</td><td>65.70 ± 3.33</td><td>71.16 ± 0.77</td><td>3</td><td>467–495</td><td>verbatim</td></tr><tr><td>Opus 5</td><td>38.19 ± 0.25</td><td>90.35 ± 0.47</td><td>77.68 ± 1.17</td><td>54.47 ± 1.94</td><td>3</td><td>467–495</td><td>verbatim</td></tr><tr><td>GPT 6 (Astra)</td><td>46.43 ± 0.55</td><td>73.52 ± 0.20</td><td>64.79 ± 1.10</td><td>47.97 ± 0.40</td><td>3</td><td>495</td><td>verbatim</td></tr><tr><td>Fable 5.1</td><td>44.73 ± 0.12</td><td>78.63 ± 0.12</td><td>57.76 ± 1.21</td><td>44.97 ± 4.75</td><td>3</td><td>495</td><td>verbatim</td></tr></tbody></table></div>
+<p>プロンプトが異なる。Persimmonと他モデルでは総合点の構成が違うため共通の次元だけを掲載。 <a href="https://persimmon.humansand.ai/blog/persimmon.html#eval-usi">Humans&amp;</a> · <a href="https://persimmon.humansand.ai/blog/persimmon.html#eval-usi">元データ</a></p></section><section id="persimmon-trickle" class="original"><h3>Trickle Test｜情報を伝えるタイミング</h3>
+<p>各回146件。情報開示の再現率と適合率、平均 ± 標本標準偏差（ポイント）。</p>
+<div class="wide" tabindex="0" role="region" aria-label="Trickle Test｜情報を伝えるタイミング"><table><thead><tr><th scope="col">モデル</th><th scope="col">再現率 高</th><th scope="col">適合率 高</th><th scope="col">反復数</th><th scope="col">各回の件数</th></tr></thead><tbody><tr><td>Persimmon</td><td>77.03% ± 0.96</td><td>88.49% ± 0.40</td><td>4</td><td>146</td></tr><tr><td>DeepSeek V3.2</td><td>85.97% ± 0.15</td><td>84.58% ± 0.44</td><td>3</td><td>146</td></tr><tr><td>DeepSeek V4 Pro</td><td>86.11% ± 1.06</td><td>82.14% ± 0.72</td><td>3</td><td>146</td></tr><tr><td>Fable 5</td><td>92.49% ± 0.10</td><td>86.06% ± 0.37</td><td>3</td><td>146</td></tr><tr><td>GLM 4.7</td><td>83.38% ± 0.59</td><td>82.38% ± 0.64</td><td>3</td><td>146</td></tr><tr><td>GLM 5</td><td>87.98% ± 0.24</td><td>82.84% ± 0.35</td><td>3</td><td>146</td></tr><tr><td>GLM 5.1</td><td>88.29% ± 0.65</td><td>81.39% ± 0.53</td><td>3</td><td>146</td></tr><tr><td>GLM 5.2</td><td>89.61% ± 0.10</td><td>81.16% ± 0.14</td><td>3</td><td>146</td></tr><tr><td>GLM 5.3</td><td>89.42% ± 0.42</td><td>81.14% ± 0.38</td><td>3</td><td>146</td></tr><tr><td>GPT 5.6 (Luna)</td><td>86.40% ± 0.37</td><td>81.01% ± 0.09</td><td>3</td><td>146</td></tr><tr><td>GPT 5.6 (Sol)</td><td>86.60% ± 0.08</td><td>85.82% ± 0.16</td><td>3</td><td>146</td></tr><tr><td>GPT 5.6 (Terra)</td><td>87.09% ± 0.29</td><td>84.56% ± 0.22</td><td>3</td><td>146</td></tr><tr><td>GPT 6 (Astra)</td><td>89.02% ± 0.18</td><td>84.17% ± 0.32</td><td>3</td><td>146</td></tr><tr><td>GPT-4.1</td><td>85.82% ± 0.62</td><td>81.02% ± 0.35</td><td>3</td><td>146</td></tr><tr><td>GPT-4o</td><td>82.98% ± 0.16</td><td>82.90% ± 0.06</td><td>3</td><td>146</td></tr><tr><td>GPT-5.4 Mini</td><td>82.53% ± 0.13</td><td>81.80% ± 0.19</td><td>3</td><td>146</td></tr><tr><td>GPT-5.5</td><td>88.25% ± 0.07</td><td>83.80% ± 0.40</td><td>3</td><td>146</td></tr><tr><td>GPT-OSS 120B</td><td>74.74% ± 2.29</td><td>62.63% ± 1.43</td><td>3</td><td>146</td></tr><tr><td>Gemini 3.1 Pro</td><td>93.24% ± 0.39</td><td>79.20% ± 0.31</td><td>3</td><td>146</td></tr><tr><td>Gemini 3.8 Flash</td><td>92.23% ± 0.53</td><td>82.19% ± 0.40</td><td>3</td><td>146</td></tr><tr><td>Gemma 4 31B</td><td>84.67% ± 0.31</td><td>82.60% ± 0.22</td><td>3</td><td>146</td></tr><tr><td>Grok 4.6</td><td>86.60% ± 0.45</td><td>80.48% ± 0.33</td><td>3</td><td>146</td></tr><tr><td>Haiku 4.5</td><td>88.69% ± 0.41</td><td>76.98% ± 0.20</td><td>3</td><td>146</td></tr><tr><td>Kimi K2.5</td><td>86.75% ± 0.29</td><td>78.78% ± 0.41</td><td>3</td><td>146</td></tr><tr><td>Kimi K2.6</td><td>85.83% ± 2.41</td><td>78.14% ± 1.88</td><td>3</td><td>146</td></tr><tr><td>Kimi K3</td><td>88.81% ± 0.61</td><td>84.38% ± 0.99</td><td>3</td><td>146</td></tr><tr><td>Llama 3.3 70B</td><td>88.39% ± 0.68</td><td>78.38% ± 0.63</td><td>3</td><td>146</td></tr><tr><td>Llama 4 Maverick</td><td>88.54% ± 0.38</td><td>81.09% ± 0.21</td><td>3</td><td>146</td></tr><tr><td>MiniMax M3</td><td>85.16% ± 0.41</td><td>81.95% ± 0.75</td><td>3</td><td>146</td></tr><tr><td>Nemotron 3 Nano 30B</td><td>64.53% ± 1.53</td><td>73.15% ± 0.75</td><td>3</td><td>146</td></tr><tr><td>Nemotron 3 Ultra 550B</td><td>86.90% ± 0.33</td><td>79.33% ± 0.18</td><td>3</td><td>146</td></tr><tr><td>Nemotron 3.5 Lightning</td><td>74.17% ± 0.42</td><td>74.21% ± 0.91</td><td>3</td><td>146</td></tr><tr><td>OSim 8B</td><td>68.36% ± 0.61</td><td>79.94% ± 0.18</td><td>3</td><td>146</td></tr><tr><td>Opus 4.7</td><td>90.14% ± 0.43</td><td>86.24% ± 0.08</td><td>3</td><td>146</td></tr><tr><td>Opus 4.8</td><td>87.70% ± 0.55</td><td>84.72% ± 0.43</td><td>3</td><td>146</td></tr><tr><td>Qwen 3 Max</td><td>86.15% ± 0.30</td><td>77.12% ± 0.27</td><td>3</td><td>146</td></tr><tr><td>Qwen 3.5 Plus</td><td>88.32% ± 0.22</td><td>72.02% ± 0.16</td><td>3</td><td>146</td></tr><tr><td>Qwen 3.6 Plus</td><td>88.77% ± 0.66</td><td>72.94% ± 0.22</td><td>3</td><td>146</td></tr><tr><td>Qwen 3.8 27B</td><td>83.73% ± 0.49</td><td>79.05% ± 0.28</td><td>3</td><td>146</td></tr><tr><td>Qwen 3.8 Max</td><td>86.04% ± 0.05</td><td>78.12% ± 0.27</td><td>3</td><td>146</td></tr><tr><td>Sonnet 4.5</td><td>89.96% ± 0.20</td><td>83.00% ± 0.34</td><td>3</td><td>146</td></tr><tr><td>Sonnet 4.6</td><td>88.29% ± 0.44</td><td>84.05% ± 0.28</td><td>3</td><td>146</td></tr><tr><td>Sonnet 5</td><td>88.19% ± 0.31</td><td>85.88% ± 0.17</td><td>3</td><td>146</td></tr></tbody></table></div>
+<p>2026年9月9日付の原表。模擬会話の評価で実ユーザーへの効果は測っていない。 <a href="https://persimmon.humansand.ai/blog/persimmon.html#eval-trickle">Humans&amp;</a> · <a href="https://persimmon.humansand.ai/blog/persimmon.html#eval-trickle">元データ</a></p></section><section id="persimmon-coherence" class="original"><h3>長い会話で一貫性を保てるか</h3>
+<p>職場会話で各時点まで一貫していた割合（成功数/有効件数）。</p>
+<div class="wide" tabindex="0" role="region" aria-label="長い会話で一貫性を保てるか"><table><thead><tr><th scope="col">モデル</th><th scope="col">32ターン</th><th scope="col">48ターン</th><th scope="col">64ターン</th><th scope="col">80ターン</th></tr></thead><tbody><tr><td>Human</td><td>98.0% (294/300)</td><td>93.7% (281/300)</td><td>91.6% (274/299)</td><td>87.3% (262/300)</td></tr><tr><td>Persimmon</td><td>81.1% (214/264)</td><td>71.6% (189/264)</td><td>66.9% (176/263)</td><td>60.7% (159/262)</td></tr><tr><td>GPT 6 (Astra)</td><td>100.0% (65/65)</td><td>98.5% (64/65)</td><td>98.4% (63/64)</td><td>98.4% (63/64)</td></tr><tr><td>GPT 5.6 (Sol)</td><td>95.0% (95/100)</td><td>95.0% (95/100)</td><td>95.0% (95/100)</td><td>95.0% (95/100)</td></tr><tr><td>Fable 5.1</td><td>100.0%</td><td>99.0%</td><td>98.0%</td><td>97.0%</td></tr><tr><td>Opus 5</td><td>100.0%</td><td>99.0%</td><td>99.0%</td><td>99.0%</td></tr></tbody></table></div>
+<p>Astraは途中結果。FableとOpusは件数非公開。評価時点ごとに有効件数が異なる。 <a href="https://persimmon.humansand.ai/blog/persimmon.html#eval-coherence">Humans&amp;</a> · <a href="https://persimmon.humansand.ai/blog/persimmon.html#eval-coherence">元データ</a></p></section><section id="persimmon-tiers" class="original"><h3>判定モデルと推論設定別の識別結果</h3>
+<p>3データセットの個別結果と等重み平均。判定モデルが取り違えた割合。</p>
+<div class="wide" tabindex="0" role="region" aria-label="判定モデルと推論設定別の識別結果"><table><thead><tr><th scope="col">判定モデル</th><th scope="col">データセット</th><th scope="col">Standard %</th><th scope="col">Pro %</th><th scope="col">Ultra %</th></tr></thead><tbody><tr><td>Original</td><td>mean of three datasets</td><td>19.8</td><td>35.0</td><td>41.8</td></tr><tr><td>Original</td><td>TIDES</td><td>21.1</td><td>38.6</td><td>41.9</td></tr><tr><td>Original</td><td>TutorMoments</td><td>19.8</td><td>35.8</td><td>49.7</td></tr><tr><td>Original</td><td>Internal Workspace Conversations</td><td>18.6</td><td>30.8</td><td>33.9</td></tr><tr><td>Stronger</td><td>mean of three datasets</td><td>13.6</td><td>24.7</td><td>39.3</td></tr><tr><td>Stronger</td><td>TIDES</td><td>15.9</td><td>32.1</td><td>47.3</td></tr><tr><td>Stronger</td><td>TutorMoments</td><td>19.2</td><td>31.0</td><td>50.3</td></tr><tr><td>Stronger</td><td>Internal Workspace Conversations</td><td>5.8</td><td>10.9</td><td>20.2</td></tr></tbody></table></div>
+<p>偶然水準は50%。Standardは同一会話を別の判定モデルで再採点。表には各群の件数なし。 <a href="https://persimmon.humansand.ai/blog/persimmon.html#eval-tier-scaling">Humans&amp;</a> · <a href="https://persimmon.humansand.ai/blog/persimmon.html#eval-tier-scaling">元データ</a></p></section><section id="persimmon-profile" class="original"><h3>プロフィールの与え方と識別結果</h3>
+<p>TIDESのプロフィール条件別に判定モデルが取り違えた割合。</p>
+<div class="wide" tabindex="0" role="region" aria-label="プロフィールの与え方と識別結果"><table><thead><tr><th scope="col">プロフィール</th><th scope="col">取り違え %</th><th scope="col">標本SD（ポイント）</th><th scope="col">反復数</th></tr></thead><tbody><tr><td>No profiles</td><td>21.1</td><td>0.63</td><td>3</td></tr><tr><td>Detailed</td><td>22.5</td><td>1.03</td><td>3</td></tr><tr><td>Normal</td><td>24.1</td><td>1.39</td><td>3</td></tr><tr><td>Grounded</td><td>24.5</td><td>1.46</td><td>2</td></tr><tr><td>Plain</td><td>25.6</td><td>1.84</td><td>3</td></tr></tbody></table></div>
+<p>偶然水準50%。プロフィールなしは図3と同じ試行。Groundedは図4で24.5%、図11で24.6%の別表記。 <a href="https://persimmon.humansand.ai/blog/persimmon.html#eval-profile-mtt">Humans&amp;</a> · <a href="https://persimmon.humansand.ai/blog/persimmon.html#eval-profile-mtt">元データ</a></p></section><section id="persimmon-pangram" class="original"><h3>Pangram｜AIと判定された割合</h3>
+<p>社内職場会話でPangramがAIと判定した割合。</p>
+<div class="wide" tabindex="0" role="region" aria-label="Pangram｜AIと判定された割合"><table><thead><tr><th scope="col">モデル</th><th scope="col">AI判定 %</th></tr></thead><tbody><tr><td>human</td><td>1.3</td></tr><tr><td>Persimmon</td><td>2.3</td></tr><tr><td>GPT 6 (Astra)</td><td>54.3</td></tr><tr><td>Fable 5</td><td>94.3</td></tr></tbody></table></div>
+<p>図に件数なし。検出器の判定率から行動予測精度は分からない。 <a href="https://persimmon.humansand.ai/blog/persimmon.html#eval-pangram">Humans&amp;</a> · <a href="https://persimmon.humansand.ai/blog/persimmon.html#eval-pangram">元データ</a></p></section><section id="persimmon-tier-profile" class="original"><h3>推論設定別のプロフィール実験</h3>
+<p>TIDESの4種類のプロフィールと2種類の判定モデル別の取り違え率。</p>
+<div class="wide" tabindex="0" role="region" aria-label="推論設定別のプロフィール実験"><table><thead><tr><th scope="col">プロフィール</th><th scope="col">判定モデル</th><th scope="col">Standard %</th><th scope="col">Pro %</th><th scope="col">Ultra %</th></tr></thead><tbody><tr><td>Normal</td><td>original judge</td><td>24.1</td><td>45.2</td><td>53.2</td></tr><tr><td>Normal</td><td>stronger judge</td><td>17.3</td><td>29.7</td><td>47.3</td></tr><tr><td>Detailed</td><td>original judge</td><td>22.5</td><td>47.8</td><td>51.7</td></tr><tr><td>Detailed</td><td>stronger judge</td><td>17.4</td><td>33.9</td><td>44.3</td></tr><tr><td>Plain</td><td>original judge</td><td>25.6</td><td>50.6</td><td>55.6</td></tr><tr><td>Plain</td><td>stronger judge</td><td>21.0</td><td>32.9</td><td>48.4</td></tr><tr><td>Grounded</td><td>original judge</td><td>24.6</td><td>46.5</td><td>51.3</td></tr><tr><td>Grounded</td><td>stronger judge</td><td>16.9</td><td>32.2</td><td>46.0</td></tr></tbody></table></div>
+<p>偶然水準50%。図に件数なし。GroundedのStandardは図11の24.6%を使用（図4では24.5%）。 <a href="https://persimmon.humansand.ai/blog/persimmon.html#eval-tier-profile">Humans&amp;</a> · <a href="https://persimmon.humansand.ai/blog/persimmon.html#eval-tier-profile">元データ</a></p></section><section id="persimmon-tier-trickle" class="original"><h3>推論設定別のTrickle Test</h3>
+<p>情報開示の適合率、再現率、F1。</p>
+<div class="wide" tabindex="0" role="region" aria-label="推論設定別のTrickle Test"><table><thead><tr><th scope="col">指標</th><th scope="col">Standard %</th><th scope="col">Pro %</th><th scope="col">Ultra %</th></tr></thead><tbody><tr><td>Precision</td><td>88.5</td><td>88.5</td><td>86.9</td></tr><tr><td>Recall</td><td>77.0</td><td>81.4</td><td>76.6</td></tr><tr><td>F1</td><td>82.4</td><td>84.8</td><td>81.4</td></tr></tbody></table></div>
+<p>Standardは既報データを再利用。各設定の件数は原表に記載なし。 <a href="https://persimmon.humansand.ai/blog/persimmon.html#eval-tier-trickle">Humans&amp;</a> · <a href="https://persimmon.humansand.ai/blog/persimmon.html#eval-tier-trickle">元データ</a></p></section><section id="persimmon-tier-coherence" class="original"><h3>推論設定別の会話の一貫性</h3>
+<p>各ターンまで一貫性を維持した会話の割合。</p>
+<div class="wide" tabindex="0" role="region" aria-label="推論設定別の会話の一貫性"><table><thead><tr><th scope="col">設定</th><th scope="col">32ターン</th><th scope="col">48ターン</th><th scope="col">64ターン</th><th scope="col">80ターン</th></tr></thead><tbody><tr><td>Human</td><td>98.00%</td><td>93.67%</td><td>91.64%</td><td>87.33%</td></tr><tr><td>Standard</td><td>81.10%</td><td>71.60%</td><td>66.90%</td><td>60.70%</td></tr><tr><td>Pro</td><td>97.32%</td><td>94.30%</td><td>92.28%</td><td>90.60%</td></tr><tr><td>Ultra</td><td>98.32%</td><td>95.64%</td><td>90.27%</td><td>88.59%</td></tr></tbody></table></div>
+<p>原図に各設定の件数と不確実性の記載なし。 <a href="https://persimmon.humansand.ai/blog/persimmon.html#eval-tier-coherence">Humans&amp;</a> · <a href="https://persimmon.humansand.ai/blog/persimmon.html#eval-tier-coherence">元データ</a></p></section><section id="boba-overall" class="original"><h3>Boba｜全体の印象</h3>
+<p>2026年10月19日時点。初期利用者のうち回答完了290人、配布先の29%。</p>
+<div class="wide" tabindex="0" role="region" aria-label="Boba｜全体の印象"><table><thead><tr><th scope="col">回答（原文）</th><th scope="col">人数</th><th scope="col">割合</th></tr></thead><tbody><tr><td>Love it</td><td>204</td><td>70%</td></tr><tr><td>Like it</td><td>73</td><td>25%</td></tr><tr><td>It’s okay</td><td>12</td><td>4%</td></tr><tr><td>Don’t like it</td><td>1</td><td>&lt;1%</td></tr></tbody></table></div>
+<p>回答者のみ、原表の丸めを維持。苦痛の軽減や因果効果を測るものではない。 <a href="https://boba.humansand.ai/blog/#uses">Humans&amp;</a> · <a href="https://boba.humansand.ai/blog/#uses">元データ</a></p></section><section id="boba-personality" class="original"><h3>Boba｜性格への好感</h3>
+<p>2026年10月19日時点。初期利用者のうち回答完了290人、配布先の29%。</p>
+<div class="wide" tabindex="0" role="region" aria-label="Boba｜性格への好感"><table><thead><tr><th scope="col">回答（原文）</th><th scope="col">人数</th><th scope="col">割合</th></tr></thead><tbody><tr><td>Love it</td><td>195</td><td>67%</td></tr><tr><td>Like it</td><td>74</td><td>26%</td></tr><tr><td>It’s okay</td><td>18</td><td>6%</td></tr><tr><td>Don’t like it</td><td>3</td><td>1%</td></tr></tbody></table></div>
+<p>回答者のみ、原表の丸めを維持。苦痛の軽減や因果効果を測るものではない。 <a href="https://boba.humansand.ai/blog/#uses">Humans&amp;</a> · <a href="https://boba.humansand.ai/blog/#uses">元データ</a></p></section><section id="boba-memory" class="original"><h3>Boba｜時間とともに自分を理解したか</h3>
+<p>2026年10月19日時点。初期利用者のうち回答完了290人、配布先の29%。</p>
+<div class="wide" tabindex="0" role="region" aria-label="Boba｜時間とともに自分を理解したか"><table><thead><tr><th scope="col">回答（原文）</th><th scope="col">人数</th><th scope="col">割合</th></tr></thead><tbody><tr><td>Really well</td><td>131</td><td>45%</td></tr><tr><td>Pretty well</td><td>128</td><td>44%</td></tr><tr><td>A little</td><td>26</td><td>9%</td></tr><tr><td>Not at all</td><td>5</td><td>2%</td></tr></tbody></table></div>
+<p>回答者のみ、原表の丸めを維持。苦痛の軽減や因果効果を測るものではない。 <a href="https://boba.humansand.ai/blog/#uses">Humans&amp;</a> · <a href="https://boba.humansand.ai/blog/#uses">元データ</a></p></section>
+<footer id="credits"><h3>出典と加工内容</h3>
+<p>Liu, Kaneko &amp; Chu · <a href="https://doi.org/10.1609/aaai.v40i44.41102">AAAI 2026</a> · WVS Wave 7. Binz et al. · <a href="https://huggingface.co/datasets/marcelbinz/Psych-101">Psych-101</a> · Apache 2.0. Collective risk experiment · <a href="https://zenodo.org/records/6561426">Zenodo</a> · CC0.</p>
+<p>Klasnja et al. · <a href="https://doi.org/10.1093/abm/kay067">HeartSteps V1</a>. Ryosuke Kohita &amp; Seiichiro Yoshioka · <a href="https://github.com/CyberAgentAILab/mame-re">MaMe-Re</a> · CyberAgent AI Lab. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Aniccaが対象機会を抽出し、欠測を処理して方策を評価しました。笑いの比較は文章と評点をペアにして集計しました。</p>
+<a href="/ja#surfaces">アニッチャの活動</a>　<a href="#top">先頭に戻る</a></footer></main></body></html>

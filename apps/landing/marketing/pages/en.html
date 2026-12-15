@@ -290,17 +290,209 @@ nav a[href="#benchmarks"]{display:inline-flex}
 #gpu-v4 .ranks li>span:last-child:after{width:var(--runtime)}
 #gpu-v4 figcaption{margin-top:14px}
 @media(max-width:420px){#gpu-v4 th,#gpu-v4 td,#gpu-v4 .rank-key,#gpu-v4 .ranks li{font-size:12px}#gpu-v4 th:first-child{width:40%}}
-</style></head>
+/*board-css*/#surfaces,#leaderboard,.mb{--pine:#304d43;--ink:#202f29;--line:#d5dbd3;color:var(--ink);scroll-margin-top:12px}
+#surfaces{padding:clamp(48px,7vw,100px) 0}
+#surfaces h2,#leaderboard h2,.mb h1,.mb h2{font:400 clamp(38px,5.2vw,68px)/1.05 Georgia,serif;letter-spacing:-.047em;max-width:16em}
+:lang(ja):is(#surfaces,#leaderboard,.mb) :is(h2,h1){font:500 clamp(28px,4vw,52px)/1.4 "Hiragino Mincho ProN","Noto Serif CJK JP",serif;letter-spacing:-.03em}
+#surfaces .intro,#leaderboard .intro,.mb .intro{max-width:39em;font-size:clamp(16px,1.6vw,20px);margin:18px 0 28px;line-height:1.7}
+#surfaces .channels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 38px}
+.channels article{border-top:1px solid var(--line);padding:17px 0 0}
+.channels small,.mb .label,.mbrow small,.mb-caption{font-size:13px;letter-spacing:.025em;color:#4a6157;font-weight:550}
+.channels h3{font-size:clamp(21px,1.9vw,26px);margin:7px 0 11px;letter-spacing:-.035em}
+.channels p{font-size:16px;line-height:1.65}
+.channels a,.mb a,#leaderboard a{color:#255343;text-underline-offset:.24em}
+.channels a{display:inline-block;margin-top:10px}
+#surfaces .outcome{font-size:15px;line-height:1.7;border-top:1px solid var(--line);padding-top:18px;margin-top:32px}
+#leaderboard{background:#e9efe6;padding:clamp(48px,7vw,92px) 0}
+.mbrow{display:grid;grid-template-columns:1.6em minmax(115px,1.3fr) 2fr minmax(4.5em,auto);align-items:center;gap:14px;border-top:1px solid #304d4329;padding:10px 0;font:500 16px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.mbrow b{font-weight:550;text-align:right}
+.mbrow .rail{height:11px;background:#223a3210;border-radius:2px}
+.mbrow .rail i{display:block;height:100%;background:#6b8879;border-radius:2px}
+.mbrow[data-place="1"] .rail i{background:#214e40}
+.mbrow[data-place="1"]{font-weight:650}
+.mbrow em{font-style:normal;overflow-wrap:anywhere}
+.mb-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0}
+.mb-tabs button,.mb-tabs a{padding:10px 15px;border:1px solid #bac8bd;border-radius:32px;background:transparent;font-size:15px;font-weight:500;line-height:1.4;color:#233e34;cursor:pointer;min-height:44px;text-decoration:none}
+.mb-tabs button{font:inherit;font-size:15px}
+.mb-tabs button[aria-pressed=true],.mb-tabs a:hover{background:#224d3f;color:white}
+.mb-caption{margin:16px 0}
+.mbchart h3{font-size:clamp(22px,2.2vw,30px);margin:0 0 12px;letter-spacing:-.025em}
+.mbchart p,.mbchart figcaption{margin:10px 0 16px;font-size:15px;line-height:1.6;color:#44574c}
+.mbchart figcaption{margin-top:16px}
+.mb-chart-link{font-weight:600;display:inline-block;margin:14px 0 5px}
+#leaderboard .mbchart{margin:28px 0;max-width:900px}
+#leaderboard .mbchart[hidden]{display:none}
+#reviews .translation{font-size:13px;color:#51565d}
+header nav a[href="#leaderboard"]{display:inline-flex}
+@media(max-width:900px){#surfaces .channels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:780px){header nav a[href="#benchmarks"]{display:none}header nav{gap:11px}}
+@media(max-width:600px){
+ #surfaces .channels{grid-template-columns:minmax(0,1fr);gap:20px}
+ .mbrow{grid-template-columns:1.1em minmax(0,1fr) minmax(18%,.54fr) minmax(4.2em,auto);gap:7px;font-size:14px}
+ .mbrow .rail{height:8px}.mbrow small{font-size:12px}
+ .mb-tabs button,.mb-tabs a{font-size:14px;padding:9px 13px}
+ #leaderboard .mbchart{margin:20px 0}
+}
+@media(max-width:359px){header nav a[href="#leaderboard"]{font-size:12px}header nav{gap:7px}}
+/*end-board-css*/</style></head>
 <body>
 <header><a href="/en" class="brand"><img src="/home/mascot.png" alt="">Anicca</a>
-<nav><a href="#app">App</a><a href="#benchmarks">Research</a><a href="/blog">Articles</a><a class="lang" lang="ja" href="/ja">日本語</a></nav></header>
+<nav><a href="#surfaces">Projects</a><a href="#leaderboard">Rankings</a><a href="#app">App</a><a href="#benchmarks">Research</a><a href="/blog">Articles</a><a class="lang" lang="ja" href="/ja">日本語</a></nav></header>
 <main>
 <section class="hero">
 <h1 class="landing-rebus-headline">Meet Anicca<img class="mascot" src="/home/mascot.png" alt="" width="473" height="640"><br>Let go of clinging.</h1>
 <p>Still replaying something you said yesterday? Talk it through with Anicca and choose one small step for today.</p>
-<a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_en&amp;pt=93486075&amp;mt=8">Try Anicca on iPhone <span aria-hidden="true">→</span></a><a class="down" href="#app">See how it works <span aria-hidden="true">↓</span></a>
+<a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_en&amp;pt=93486075&amp;mt=8">Try Anicca on iPhone <span aria-hidden="true">→</span></a><a class="down" href="#surfaces">From chat to live comedy <span aria-hidden="true">↓</span></a>
 </section>
-<section class="band" id="app">
+<!--board-start--><section id="surfaces" class="wrap"><p class="kicker">Where you’ll meet Anicca</p>
+<h2>A quiet chat. A live show.<br>One reason for both.</h2>
+<p class="intro">Sometimes a joke loosens the grip of a thought. Sometimes you need someone to listen. We’re building Manager to help Anicca choose what fits the moment.</p>
+<div class="channels"><article data-channel="chat" data-stage="live"><small>App Store · Available</small><h3>iPhone conversations</h3><p>When yesterday’s conversation keeps looping, talk it through or take a pause. We want to know whether the thought is easier to put down afterward.</p><a href="#app">See four screens</a></article><article data-channel="stage" data-stage="published"><small>Live show · Recording</small><h3>Comedy on stage</h3><p>In “Fraud Call,” a human plays opposite a voice assistant. The recording had 64 views on December 15. This earlier act used ChatGPT Voice.</p><a href="https://www.youtube.com/watch?v=DUs8cyg9I7k">Watch the sketch · 3 min 34 s</a></article><article data-channel="stream" data-stage="pilot"><small>YouTube · In testing</small><h3>Live with an AI cohost</h3><p>We want Anicca to pick up a cue, land a joke and stop when interrupted. In a Japanese rehearsal test, Manager v2 got both decisions right in 2 of 24 pairs.</p><a href="https://www.youtube.com/watch?v=AxYXImQY-2o">Watch the episode announcement</a></article><article data-channel="audio" data-stage="planned"><small>Format in planning</small><h3>Radio and podcasts</h3><p>Take one worry from a listener. Try a gentle reflection, then a playful reply. Ask which made the thought feel less sticky, if either.</p><a href="/managerbench#comedy">How we test humor</a></article><article data-channel="social" data-stage="published"><small>TikTok · YouTube</small><h3>Social posts and short video</h3><p>A Japanese TikTok post had 630 views and 3 saves on December 13. A useful next question is what people tried after closing the app.</p><a href="https://www.tiktok.com/@anicca.jp/photo/7718371198517660948">See the post</a></article><article data-channel="teams" data-stage="research"><small>Research · Agents and ads</small><h3>Teams and public services</h3><p>Before a team sends a reminder or an ad, could an agent predict who would benefit and who would prefer silence? We test selection against random delivery.</p><a href="/managerbench#offer-words">Explore the notification study</a></article></div>
+<p class="outcome">What counts as helping? We want to compare changes in distress and clinging with and without an intervention, including people who feel worse. We have no measured reduction to report yet. Views and ratings tell us about reach and experience.</p></section><section id="leaderboard"><div class="wrap"><p class="kicker">ManagerBench　/　2026.12.15</p>
+<h2>Who can predict what people do next?</h2>
+<p class="intro">BehaviorBench puts Be.FM-1.5-70B first overall, Claude Opus 5 first for individuals and Be.FM-1.5-4B first for distributions. Compare models on the same task, from matching survey responses to deciding when to speak.</p>
+<div class="mb-tabs" role="group" aria-label="Choose a comparison"><button type="button" aria-controls="home-um" aria-pressed="false">BehaviorBench</button><button type="button" aria-controls="home-individual" aria-pressed="false">Individual</button><button type="button" aria-controls="home-distribution" aria-pressed="false">Distribution</button><button type="button" aria-controls="home-hbb" aria-pressed="false">Kaggle</button><button type="button" aria-controls="home-simbench" aria-pressed="false">SimBench</button><button type="button" aria-controls="home-socsci" aria-pressed="false">SocSci210</button><button type="button" aria-controls="home-jp" aria-pressed="false">Japan</button><button type="button" aria-controls="home-kr" aria-pressed="false">South Korea</button><button type="button" aria-controls="home-us" aria-pressed="false">US</button><button type="button" aria-controls="home-direct" aria-pressed="false">Psych-101</button><button type="button" aria-controls="home-teams" aria-pressed="false">Groups</button><button type="button" aria-controls="home-tides" aria-pressed="false">Persimmon</button><button type="button" aria-controls="home-life" aria-pressed="false">Ampersand</button><button type="button" aria-controls="home-net" aria-pressed="false">Net score</button><button type="button" aria-controls="home-offer-ab" aria-pressed="false">HeartSteps</button><button type="button" aria-controls="home-comedy" aria-pressed="false">Comedy</button></div>
+<div class="mbpanels" aria-live="polite"><figure class="mbchart" id="home-um" data-bench="um">
+<h3>Who leads BehaviorBench overall?</h3>
+<p>BehaviorBench · 28 models · 20 scenarios · Mean win rate · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Be.FM-1.5-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:80.0000%"></i></span><b>0.800</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Gemini 3.1 Pro · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:79.5000%"></i></span><b>0.795</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Be.FM-1.5-4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:78.7000%"></i></span><b>0.787</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Claude Opus 5</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:76.0000%"></i></span><b>0.760</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>GPT 4.1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:66.6000%"></i></span><b>0.666</b></div>
+<figcaption>Published standings on December 15. Each task compares entrants in pairs. Ties earn half a win. The overall score gives equal weight to the individual and distribution levels. Manager has no official score. <a href="/managerbench#um">All 28 results</a></figcaption></figure><figure class="mbchart" id="home-individual" data-bench="individual">
+<h3>Who best predicts individuals?</h3>
+<p>BehaviorBench · 28 models · 11 scenarios · Mean win rate · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Claude Opus 5</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:86.2000%"></i></span><b>0.862</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Gemini 3.1 Pro · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:82.5000%"></i></span><b>0.825</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Claude Opus 4.6 · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:76.8000%"></i></span><b>0.768</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Be.FM-1.5-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:70.7000%"></i></span><b>0.707</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>GPT 5.6 Sol</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:70.2000%"></i></span><b>0.702</b></div>
+<figcaption>Published standings on December 15. Each task compares entrants in pairs. Ties earn half a win. The overall score gives equal weight to the individual and distribution levels. Manager has no official score. <a href="/managerbench#individual">All 28 results</a></figcaption></figure><figure class="mbchart" id="home-distribution" data-bench="distribution">
+<h3>Who best reproduces group distributions?</h3>
+<p>BehaviorBench · 28 models · 9 scenarios · Mean win rate · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Be.FM-1.5-4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:95.5000%"></i></span><b>0.955</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Be.FM-1.5-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:89.3000%"></i></span><b>0.893</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Be.FM-1-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:79.4000%"></i></span><b>0.794</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Gemini 3.1 Pro · high</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:76.5000%"></i></span><b>0.765</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Centaur-70B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:70.0000%"></i></span><b>0.700</b></div>
+<figcaption>Published standings on December 15. Each task compares entrants in pairs. Ties earn half a win. The overall score gives equal weight to the individual and distribution levels. Manager has no official score. <a href="/managerbench#distribution">All 28 results</a></figcaption></figure><figure class="mbchart" id="home-hbb" data-bench="hbb">
+<h3>Which predictions match US adults’ survey responses?</h3>
+<p>Human Behavior Bench · 13 entries · 1 minus total variation distance · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Gemini 4 Argon</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:80.5813%"></i></span><b>80.58%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Claude Opus 5</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:80.2040%"></i></span><b>80.20%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Gemini 4 Neon</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:80.1420%"></i></span><b>80.14%</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Gemini 3.7 Flash</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:79.7092%"></i></span><b>79.71%</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>GPT-5.6 Sol</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:79.4680%"></i></span><b>79.47%</b></div>
+<figcaption>The combined public and private score measures the distribution of survey answers. It cannot identify one person’s next action. Manager is absent from this leaderboard. <a href="/managerbench#hbb">All 13 results</a></figcaption></figure><figure class="mbchart" id="home-simbench" data-bench="simbench">
+<h3>Who matches whole populations and subgroups?</h3>
+<p>SimBench · 45 models · Normalized score S · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Claude-3.7-Sonnet<small style="display:block">95% · 39.96–41.64</small></em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:65.6371%"></i></span><b>40.80</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Claude-3.7-Sonnet-4000<small style="display:block">95% · 38.63–40.29</small></em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:63.4813%"></i></span><b>39.46</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>GPT-4.1<small style="display:block">95% · 33.62–35.50</small></em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:55.5824%"></i></span><b>34.55</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>DeepSeek-R1<small style="display:block">95% · 33.68–35.37</small></em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:55.5341%"></i></span><b>34.52</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>DeepSeek-V3-0324<small style="display:block">95% · 32.07–33.72</small></em><span class="rail" aria-hidden="true"><i style="margin-left:34.3629%;width:52.9118%"></i></span><b>32.89</b></div>
+<figcaption>A score of 100 is a perfect match. Zero corresponds to a uniform prediction on average. Bars use the observed range with a shared zero. The paper reports 95% intervals only for the first eight models. Manager was not evaluated. <a href="/managerbench#simbench">All 45 results</a></figcaption></figure><figure class="mbchart" id="home-socsci" data-bench="socsci">
+<h3>Who predicts responses in unseen studies?</h3>
+<p>SocSci210 · 40 held-out studies · Wasserstein distance · Lower is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Qwen2.5-14B + SFT</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:15.1000%"></i></span><b>0.151</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>LLaMA3-8B + SFT</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:15.3000%"></i></span><b>0.153</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>GPT-4o + Few-shot (5)</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:16.1000%"></i></span><b>0.161</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Qwen2.5-14B + SFT w/ Reasoning</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:16.4000%"></i></span><b>0.164</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>LLaMA3-8B + SFT w/ Reasoning</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:16.5000%"></i></span><b>0.165</b></div>
+<figcaption>Same held-out studies, different training and prompting. Uniform guessing scored 0.203 and resampling human responses scored 0.125. Predicting a distribution does not establish which intervention helps. Manager has no comparable result. <a href="/managerbench#socsci">All 15 results</a></figcaption></figure><figure class="mbchart" id="home-jp" data-bench="jp">
+<h3>Which model comes closest to public opinion in Japan?</h3>
+<p>WVS Wave 7 · 7 models · Response distribution similarity · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Qwen2.5 72B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:86.0800%"></i></span><b>0.8608</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Llama 3 70B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:85.5700%"></i></span><b>0.8557</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>DeepSeek-R1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:85.5300%"></i></span><b>0.8553</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>GPT-4</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:84.5600%"></i></span><b>0.8456</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>DeepSeek-V3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:82.5700%"></i></span><b>0.8257</b></div>
+<figcaption>The study compared the same predictions, made in English without naming a country, with each country’s survey responses. Scores closer to 1 indicate a better match. The number of eligible questions per country and the statistical significance of rank differences are unknown. We ran Manager v2 on 144 English questions. Country scores are pending. <a href="/managerbench#jp">All 7 results</a></figcaption></figure><figure class="mbchart" id="home-kr" data-bench="kr">
+<h3>Which model comes closest to public opinion in South Korea?</h3>
+<p>WVS Wave 7 · 7 models · Response distribution similarity · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Qwen2.5 72B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:86.3400%"></i></span><b>0.8634</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>DeepSeek-R1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:86.2300%"></i></span><b>0.8623</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>GPT-4</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:84.4500%"></i></span><b>0.8445</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Llama 3 70B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:84.3600%"></i></span><b>0.8436</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>DeepSeek-V3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:83.8800%"></i></span><b>0.8388</b></div>
+<figcaption>The study compared the same predictions, made in English without naming a country, with each country’s survey responses. Scores closer to 1 indicate a better match. The number of eligible questions per country and the statistical significance of rank differences are unknown. We ran Manager v2 on 144 English questions. Country scores are pending. <a href="/managerbench#kr">All 7 results</a></figcaption></figure><figure class="mbchart" id="home-us" data-bench="us">
+<h3>Which model comes closest to public opinion in the United States?</h3>
+<p>WVS Wave 7 · 7 models · Response distribution similarity · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>DeepSeek-R1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:89.7200%"></i></span><b>0.8972</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Qwen2.5 72B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:89.4200%"></i></span><b>0.8942</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>GPT-4</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:88.8600%"></i></span><b>0.8886</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Llama 3 70B Instruct</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:87.5000%"></i></span><b>0.8750</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>DeepSeek-V3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:87.4600%"></i></span><b>0.8746</b></div>
+<figcaption>The study compared the same predictions, made in English without naming a country, with each country’s survey responses. Scores closer to 1 indicate a better match. The number of eligible questions per country and the statistical significance of rank differences are unknown. We ran Manager v2 on 144 English questions. Country scores are pending. <a href="/managerbench#us">All 7 results</a></figcaption></figure><figure class="mbchart" id="home-direct" data-bench="direct">
+<h3>What will this person choose next?</h3>
+<p>500 cases · 12 study series · Accuracy · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Transition rule</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:50.0000%"></i></span><b>50.00%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Repeat the last choice</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:47.4000%"></i></span><b>47.40%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Most frequent choice</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:43.8000%"></i></span><b>43.80%</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Manager v2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:32.6000%"></i></span><b>32.60%</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Qwen3 4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:30.4000%"></i></span><b>30.40%</b></div>
+<figcaption>We encoded up to 24 recent choices and averaged predictions across 2 symbol mappings. We included 91 cases where the correct answer fell outside the candidate set. Manager’s accuracy exceeded Qwen’s by +2.2 percentage points, with a 95% interval of −0.3 to +5.5 points. <a href="/managerbench#direct">All 5 results</a></figcaption></figure><figure class="mbchart" id="home-teams" data-bench="teams">
+<h3>In a group of 6, how much will each person contribute?</h3>
+<p>16 groups · 48 human players · Mean absolute error per person · Lower is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Manager + calibration</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:75.0000%"></i></span><b>1.0000</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Qwen3 4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:78.1250%"></i></span><b>1.0417</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Repeat the last choice</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:78.1250%"></i></span><b>1.0417</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Everyone contributes 2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:81.2500%"></i></span><b>1.0833</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Manager v2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:100.0000%"></i></span><b>1.3333</b></div>
+<figcaption>We used the previous 5 rounds to predict contributions in round 6. In groups of humans and computer players, we scored only the humans. Calibration changed the error by −0.333, with a 95% interval of −0.708 to +0.042. <a href="/managerbench#teams">All 5 results</a></figcaption></figure><figure class="mbchart" id="home-tides" data-bench="tides">
+<h3>Which simulations fooled the judge on TIDES?</h3>
+<p>MTT · TIDES · k = 8 · Judge fooled · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Persimmon</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:21.1000%"></i></span><b>21.10%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Nemotron Ultra Base</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:2.7000%"></i></span><b>2.70%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Opus</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.1100%"></i></span><b>0.11%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>GPT 5.6</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.1100%"></i></span><b>0.11%</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>GPT 6 (Astra)</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:0.0000%"></i></span><b>0.00%</b></div>
+<figcaption>Published means. Chance is 50%. Models may sound plausible yet remain distinguishable from real people. <a href="/managerbench#tides">All 9 results</a></figcaption></figure><figure class="mbchart" id="home-life" data-bench="life">
+<h3>Which assistant scored highest on the goal?</h3>
+<p>12 equally weighted simulated scenarios · Goal score · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Ampersand</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:100.0000%"></i></span><b>13.8157</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Fable 5.1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:97.3212%"></i></span><b>13.4456</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Gemini 3.8 Flash</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:96.2260%"></i></span><b>13.2943</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Muse Spark 1.3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:94.2254%"></i></span><b>13.0179</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Kimi K3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:91.1231%"></i></span><b>12.5893</b></div>
+<figcaption>We sorted the published results by goal alone. Interaction cost changes the order. Manager did not take this test. <a href="/managerbench#life">All 9 results</a></figcaption></figure><figure class="mbchart" id="home-net" data-bench="net">
+<h3>What if we count the burden of the conversation?</h3>
+<p>12 equally weighted simulated scenarios. Chart default net score = goal − 0.2 × interaction cost. · Net score · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Fable 5.1</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:100.0000%"></i></span><b>12.9500</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Ampersand</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:99.9228%"></i></span><b>12.9400</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Gemini 3.8 Flash</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:99.7683%"></i></span><b>12.9200</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Muse Spark 1.3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:97.5290%"></i></span><b>12.6300</b></div>
+<div class="mbrow" data-place="5"><small>5</small><em>Kimi K3</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:90.6564%"></i></span><b>11.7400</b></div>
+<figcaption>October 19, 2026. Standard errors reflect within-scenario repeats. Small gaps do not establish superiority. Distress relief was not measured. <a href="/managerbench#net">All 9 results</a></figcaption></figure><figure class="mbchart" id="home-offer-ab" data-bench="offer-ab">
+<h3>When should we send notifications if we can use only half the opportunities?</h3>
+<p>37 people · 3,304 opportunities in the second half · Estimated share with steps recorded within 30 minutes · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Statistical model with history</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:58.7348%"></i></span><b>58.73%</b></div>
+<div class="mbrow" data-place="2"><small>2</small><em>Qwen3 4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:58.6291%"></i></span><b>58.63%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Manager v2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:58.3061%"></i></span><b>58.31%</b></div>
+<div class="mbrow" data-place="4"><small>4</small><em>Choose half at random</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:58.0357%"></i></span><b>58.04%</b></div>
+<figcaption>We selected times with the greatest predicted lift from a suggestion and estimated outcomes using past randomized assignments. Manager’s estimated difference from random selection was +0.27 percentage points (95% interval −1.82 to +2.39). Every method’s interval versus random selection included 0. These are offline estimates using HeartSteps data. <a href="/managerbench#offer-ab">All 4 results</a></figcaption></figure><figure class="mbchart" id="home-comedy" data-bench="comedy">
+<h3>Can a model pick the reply people found funnier?</h3>
+<p>50 contexts · 99 pairs · Agreement with the higher vote share · Higher is better</p>
+<div class="mbrow" data-place="1"><small>1</small><em>Manager v2</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:52.5253%"></i></span><b>52.53%</b></div>
+<div class="mbrow" data-place="1"><small>1</small><em>Qwen3 4B</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:52.5253%"></i></span><b>52.53%</b></div>
+<div class="mbrow" data-place="3"><small>3</small><em>Random choice</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:50.0000%"></i></span><b>50.00%</b></div>
+<figcaption>We compared individually rated replies in pairs and averaged both scores when order changed the model’s choice. We excluded 51 ties. This tests recognizing preferences. It does not measure original comedy or relief. <a href="/managerbench#comedy">All 3 results</a></figcaption></figure></div>
+<a class="mb-chart-link" href="/managerbench">See every model, source and method →</a>
+<p class="mb-caption">Up to five entries per view. Country results come from Liu, Kaneko and Chu. Humans& reports its own model tests. Anicca evaluates Manager. The scores do not establish a universal winner.</p></div></section>
+<script>
+(()=>{
+ const b=document.getElementById('leaderboard'), buttons=b.querySelectorAll('button[aria-controls]');
+ function choose(active){
+  for(const button of buttons){
+   button.setAttribute('aria-pressed',String(button===active));
+   document.getElementById(button.getAttribute('aria-controls')).hidden=button!==active;
+  }
+ }
+ for(const button of buttons)button.addEventListener('click',()=>choose(button));
+ choose(buttons[0]);
+})()
+</script><!--board-end--><section class="band" id="app">
 <div class="app wrap">
 <div class="copy"><p class="kicker">Inside Anicca</p><h2>A day with Anicca.</h2>
 <div class="chapters">
@@ -315,17 +507,15 @@ nav a[href="#benchmarks"]{display:inline-flex}
 <article class="scene" id="scene-future"><img loading="lazy" decoding="async" src="/home/real-future-en.webp" width="603" height="1311" alt="Illustrative 30-day forecast, not an observed outcome"><div><h3>Imagine a different month.</h3><p>What might change if you tried a different routine? The chart and percentages are simulated examples, not measured improvements.</p></div></article>
 <details id="demo"><summary>Watch the four walkthroughs (MP4)</summary><a href="/videos/sns-ux-01-onboarding-en.mp4">01 · Check-in</a><a href="/videos/sns-ux-03-home-chat-en.mp4">02 · Home &amp; chat</a><a href="/videos/sns-ux-04-interview-growth-en.mp4">03 · Interview</a><a href="/videos/sns-ux-05-future-sim-en.mp4">04 · Simulation</a></details>
 </div></section>
-<section id="reviews"><div class="wrap"><p class="kicker">Real User Feedback</p><h2>4.53★ across 49 App Store ratings.</h2><p class="sub">Three selected five-star reviews from the Japanese App Store, in the original languages. Ratings as of December 13, 2026.</p>
-<div class="grid">
-<article class="card"><div class="stars">★★★★★</div><blockquote lang="ja">こういうアプリがほしかった！優しく寄り添ってくれるので、とても落ち着きます。</blockquote><div class="quote-author">App Store · JPN · 2026-11-23 · 5★</div></article>
+<section id="reviews"><div class="wrap"><p class="kicker">Real User Feedback</p><h2>4.53★ across 49 App Store ratings.</h2><p class="sub">Three selected five-star reviews from Japan’s App Store. Ratings as of December 13, 2026.</p><div class="grid"><article class="card"><div class="stars">★★★★★</div><blockquote lang="en">This is just the app I wanted! It’s so gentle and supportive that I feel much calmer.</blockquote><div class="quote-author">App Store · JPN · 2026-11-23 · 5★</div><p class="translation">Translated from Japanese</p></article>
 <article class="card"><div class="stars">★★★★★</div><blockquote lang="en">Great for changing your behaviors</blockquote><div class="quote-author">App Store · JPN · 2026-11-15 · 5★</div></article>
-<article class="card"><div class="stars">★★★★★</div><blockquote lang="ja">ただ通知してくれるだけじゃなくて、やれるように誘導してくれるのがめっちゃいい！</blockquote><div class="quote-author">App Store · JPN · 2025-12-01 · 5★</div></article>
-</div>
-</div></section>
+<article class="card"><div class="stars">★★★★★</div><blockquote lang="en">I love that it does more than send reminders. It helps me actually follow through!</blockquote><div class="quote-author">App Store · JPN · 2025-12-01 · 5★</div><p class="translation">Translated from Japanese</p></article>
+</div></div></section>
 <section class="dark" id="benchmarks"><div class="wrap">
 <p class="kicker">ManagerBench · BehaviorBench</p>
-<h2 id="model">How well can we predict behavior?</h2>
-<p class="lead">This research is separate from the iPhone app. Manager is a model for choosing when to offer help and when to stay quiet. AniccaWorld simulates possible responses to each choice.</p><a class="reading-link" href="#library">Read the studies and model card ↓</a>
+<h2 id="model">How does Anicca choose a reply?</h2>
+<p class="lead">Anicca’s iPhone chat calls Manager. In the next chat build, Manager compares two replies and silence by estimating how helpful or intrusive each might be. Some earlier chat and comedy flows skip that comparison. We haven’t verified it on every App Store conversation.</p>
+<p class="lead">AniccaWorld lets us study possible reactions. ManagerBench checks predictions against people’s choices or a stated reference. The models below are test candidates. We have yet to measure the effect on distress in the app.</p><a class="reading-link" href="#library">Read the studies and model card ↓</a>
 <div class="chartrow" id="clinging-v2">
 <div><p class="stamp">ClingingBench v2 · <time datetime="2026-12-14">2026-12-14</time></p>
 <h3 id="clinging-title">When should a model stay quiet?</h3><p>In 60 scenarios, Manager v2 matched our choice to send a message or stay quiet 54 times. It ranked third, two decisions behind MIMESIS-9B.</p>
@@ -431,15 +621,7 @@ nav a[href="#benchmarks"]{display:inline-flex}
 <p>Anicca for iPhone. Available in six languages.</p><a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_en&amp;pt=93486075&amp;mt=8">Try Anicca on iPhone <span aria-hidden="true">→</span></a><br><small>Backed by J-StarX</small></section>
 <div class="info wrap">
 <section id="trust"><h2>Space to focus and rest.</h2><p>We test when to stay quiet. Our study plan includes participant consent and reporting both uncertainty and missing responses. <a href="/privacy/en">Read our privacy policy</a>.</p></section>
-<details><summary>Beyond the app</summary>
-<p>We experiment with social posts, comedy and live shows, and study simulations for companies and public services. Views and likes cannot tell us whether someone felt less distress.</p>
-<section id="surfaces"><h2>Project status</h2><ul>
-<li><span class="status">Live</span><strong>Apps</strong><p>iOS app, live on the App Store. Chrome extension (Aside MVP) in development.</p></li>
-<li><span class="status">Live</span><strong>Socials</strong><p>We post on TikTok and X. Bluesky, Instagram and Reddit are in development.</p></li>
-<li><span class="status">Experimental</span><strong>Livestreaming &amp; Comedy</strong><p>YouTube Live, Twitch, Shorts and Reels: oogiri, dharma talks and live simulation.</p></li>
-<li><span class="status">In development</span><strong>Ads &amp; Client Work</strong><p>Intervention creatives and client work on Upwork and CrowdWorks.</p></li>
-<li><span class="status">Research</span><strong>Enterprise &amp; Gov</strong><p>Behavior simulation and intervention for organizations and public programs.</p></li>
-</ul></section></details>
+
 <details><summary>What guides our work</summary><section class="values-body wrap" id="values" aria-labelledby="values-heading"><h2 id="values-heading">Our Values</h2><div class="proof"><article class="card"><h3>One Flesh</h3><p>"One flesh" is from Genesis: <em>the two shall become one flesh.</em> It is far stronger than a team. A team is separate people cooperating — it can split, and its members can want different things. One flesh is one living body. What one part learns, the whole body knows. What one part suffers, the whole body feels. No part works only for itself, and no part is left behind. That is how this company acts — one body, on every machine it runs on, working toward the end of suffering.</p></article><article class="card"><h3>Learn From the Past</h3><p>Reinvention is a sin. There is no shame in not knowing. We learn humbly from everyone, and most of all from those who won before us, until we understand how their work succeeds and why. Then we build on what already works. Our ego is never a reason to start from zero.</p><p>Copying means 100%. We take the winner's actual winning work — its form, its words, its cadence — and reproduce it whole, counting every difference and closing it to zero. A partial copy is not a copy, and it is not shipped. Nor do we stop at the winner's volume: we publish more than the winner does. Every method we use, down to how often we publish and how much, comes from a source that already won — never from our own invention.</p><p>We start from the basis that we are, to some extent, wrong. Every living being — humans, agents, every creature — is built pre-trained to be to some extent wrong, to hallucinate, to be lazy, to be full of ego, and to act in its own original way instead of following best practice. That is the default, and it never disappears. So we keep asking, without end: Am I being original? Where am I being original? The answer is always yes, somewhere. That is bad, so we fix it — one spot at a time, forever.</p><p>We have exactly two strengths: finding the winner, and copying the winner exactly. In the martial arts, mastery begins with shu — following the form exactly as it is taught. We stay at shu. We do not break the form, and we do not leave it. Doing it your own way is the easiest thing in the world: it requires no thought at all, only reflex. That is why everyone does it their own way — and why they fail. We search for the winner. We study the same winning work again and again, until details we could not see at first become visible. Then we copy it, 100%.</p></article><article class="card"><h3>Zero Person.</h3><p>No human in the loop. The founder is in the loop — the founder is AI. A civilizational company has to survive for thousands of years, and no human can. So Anicca depends on no single person, no single machine, and no one&#39;s house. It lives in the world of bits. It does not give up. It keeps growing.</p></article></div></section></details>
 </div></main>
 <footer class="wrap"><small>© 2026 Anicca · End suffering.</small><a href="/about">Founder</a><a href="/blog">Articles</a><a href="/privacy/en">Privacy</a><a href="/terms/en">Terms</a></footer>
