@@ -1291,3 +1291,18 @@ d93b8427e22cfd2c1f4db68d79769bc1c863a0d7:apps/mobile/anicca-ios/aniccaios/Notifi
 
 # P24.01 historical tokenizer file digests, adjudicated in the 2026-12-14 baseline addendum.
 9a75c51c590c72a83ef2fca50e63069ef3db2a74:files/eval/managerbench/p24_01_env/native_token_provenance/receipt.json:generic-api-key:1
+
+# Blind review packet SHA-256, one historical finding. See 2026-12-15 security baseline addendum.
+5c53e3ac6f40b1690c2c48f861f39f4625b47124:comedy/research/2026-12-15-mechanism-conditioned-summary.json:generic-api-key:167
+
+# Follow-up order-swapped evaluation packet SHA-256. See 2026-12-15 baseline addendum.
+2265ad034a50e82f36d44e99a34bdeca8a4dbb47:comedy/research/2026-12-15-order-swapped-judge-summary.json:generic-api-key:167
+
+# Cross-model blind evaluation packet digest. See 2026-12-15 baseline addendum.
+a4dece111423dd2be38ef3cce420c32d73963771:comedy/research/2026-12-15-cross-model-judge-summary.json:generic-api-key:158
+
+# Verified Qwen tokenizer checksums in two pinned SFT summaries. See the 2026-12-15 baseline.
+4ddabd2469215badc144736ff06365f716997d10:comedy/research/2026-12-15-full-skill-sft-factorial-summary.json:generic-api-key:7
+4ddabd2469215badc144736ff06365f716997d10:comedy/research/2026-12-15-full-skill-sft-factorial-summary.json:generic-api-key:9
+659ea269a6a5802ec021b854698a6678ac8aef5b:comedy/research/2026-12-15-scope-isolation-sft-summary.json:generic-api-key:7
+659ea269a6a5802ec021b854698a6678ac8aef5b:comedy/research/2026-12-15-scope-isolation-sft-summary.json:generic-api-key:9
