@@ -1,0 +1,25 @@
+{
+  "status": "post-hoc descriptive only",
+  "families": {
+    "Incentives": {
+      "personal": 0.6495519368638795,
+      "semantic": 0.9101237218501002,
+      "semantic_donor": 0.9539696795929116,
+      "personal_donor": 0.7583653261243665
+    },
+    "Experience": {
+      "personal": 0.6171068860685328,
+      "semantic": 0.6549273711988016,
+      "semantic_donor": 0.7551411140776947,
+      "personal_donor": 0.7820795592113529
+    }
+  },
+  "personal_minus_donor": {
+    "delta": -0.14043335688521225,
+    "ci95": [
+      -0.2019056245321414,
+      -0.0847823011485789
+    ]
+  },
+  "duplicate_test_groups": 1
+}

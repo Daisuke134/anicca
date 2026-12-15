@@ -1,0 +1,100 @@
+{
+  "data_commit": "70db5b19189043462a46772e814d70d252e8844d",
+  "literal_ambiguous_interval_empty": true,
+  "literal_cutoffs_ms": [
+    560,
+    1120
+  ],
+  "metrics": {
+    "no_go_preference": {
+      "assigned": 4321,
+      "commission": 0.20654761904761904,
+      "delayed": 2451,
+      "delta_vs_raw_ci": [
+        -0.09112554112554112,
+        -0.06320346320346319
+      ],
+      "false_alarm": 347,
+      "full_omission": 0.13982683982683983,
+      "go": 4620,
+      "miss": 646,
+      "nogo": 1680,
+      "query": 1960,
+      "query_miss": 261,
+      "query_omission": 0.13316326530612244,
+      "unmatched": 1690
+    },
+    "published70": {
+      "assigned": 4320,
+      "commission": 0.19047619047619047,
+      "delayed": 2461,
+      "delta_vs_raw_ci": [
+        -0.09610389610389611,
+        -0.06904761904761904
+      ],
+      "false_alarm": 320,
+      "full_omission": 0.1341991341991342,
+      "go": 4620,
+      "miss": 620,
+      "nogo": 1680,
+      "query": 1960,
+      "query_miss": 252,
+      "query_omission": 0.12857142857142856,
+      "unmatched": 1691
+    },
+    "published80": {
+      "assigned": 4358,
+      "commission": 0.20773809523809525,
+      "delayed": 2598,
+      "delta_vs_raw_ci": [
+        -0.09783549783549784,
+        -0.07120670995670991
+      ],
+      "false_alarm": 349,
+      "full_omission": 0.13225108225108226,
+      "go": 4620,
+      "miss": 611,
+      "nogo": 1680,
+      "query": 1960,
+      "query_miss": 246,
+      "query_omission": 0.12551020408163266,
+      "unmatched": 1653
+    },
+    "raw": {
+      "assigned": 4702,
+      "commission": 0.6446428571428572,
+      "delayed": 0,
+      "delta_vs_raw_ci": [
+        0.0,
+        0.0
+      ],
+      "false_alarm": 1083,
+      "full_omission": 0.21666666666666667,
+      "go": 4620,
+      "miss": 1001,
+      "nogo": 1680,
+      "query": 1960,
+      "query_miss": 373,
+      "query_omission": 0.1903061224489796,
+      "unmatched": 1309
+    }
+  },
+  "official_commit": "1f751e0d1a0154bf64a5951156a49a78453028d6",
+  "official_source_sha256": "fb7aab2e1c8c9cb59b2ac4a0a44a5f8cdd71413eefcba85fdd361b52a8cd84bd",
+  "people": 28,
+  "press_events": 6011,
+  "protocol_sha256": "2cb81a7574407c7a19d3aebc6c7122089f25b7a1733c876fc8bc0a4676c1b924",
+  "rt_over_800": 4,
+  "rt_quantiles_ms": [
+    7.05,
+    8.64,
+    21.005,
+    179.47,
+    610.59,
+    741.26,
+    910.35
+  ],
+  "seconds": 0.057527707889676094,
+  "status": "PARTIAL_DEVELOPMENT_SCORING_AUDIT",
+  "tests_pass": 6
+}

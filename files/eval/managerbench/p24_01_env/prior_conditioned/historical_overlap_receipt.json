@@ -1,0 +1,12 @@
+{
+  "validation": {
+    "known": 2,
+    "held": 0
+  },
+  "test": {
+    "known": 5,
+    "held": 0
+  },
+  "strict_known_n": 7,
+  "strict_selection_sha256": "ab22552f13ff434075e4307bc42ed2421c6d23d279f5de2aec469a433dd7c9e4"
+}

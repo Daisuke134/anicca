@@ -1,0 +1,7 @@
+{
+  "key": "5:2.0",
+  "temperature": 8,
+  "alpha": 0.25,
+  "val_retrieval_ce": 0.6911378745949969,
+  "val_mixture_ce": 0.6853545185579817
+}

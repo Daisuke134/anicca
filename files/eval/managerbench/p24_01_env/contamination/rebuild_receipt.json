@@ -1,0 +1,10 @@
+{
+  "source_inputs": 28,
+  "source_bytes": 246588486,
+  "source_hashes_equal": true,
+  "files": 153,
+  "row_counts_equal": 153,
+  "byte_hash_equal": 0,
+  "logical_ordered_row_hash_equal": 153,
+  "logical_differences": []
+}

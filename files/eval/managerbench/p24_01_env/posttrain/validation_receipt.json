@@ -1,0 +1,26 @@
+{
+  "counts": {
+    "train": {
+      "individual": 115904,
+      "people": 1646,
+      "distribution_recomputed": 877,
+      "existing_validator_pass": 877
+    },
+    "validation": {
+      "individual": 14438,
+      "people": 206,
+      "distribution_recomputed": 90,
+      "existing_validator_pass": 90
+    },
+    "test": {
+      "individual": 14425,
+      "people": 206,
+      "distribution_recomputed": 91,
+      "existing_validator_pass": 91
+    }
+  },
+  "file_hashes_verified": 10,
+  "all_actual_contributors_same_split": true,
+  "target_arithmetic_recomputed": true,
+  "validator_source_blob": "c6158239bbe15cac42dadf7687ec42ee5f4c44bb"
+}

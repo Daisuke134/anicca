@@ -1,0 +1,6 @@
+{
+  "aggregate_scalar_checks": 27,
+  "max_abs_error": 2.646771690706373e-13,
+  "parameter_sha256": "c5e3d69ad3e9b64809585be9d93074feeb2db8b1b30fbdb4128b4d9d91b49205",
+  "rerun_optimized_exact_except_elapsed": true
+}

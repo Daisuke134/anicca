@@ -1,0 +1,11 @@
+{
+  "external_responses_independent": 17002,
+  "external_groups": 11,
+  "participants": 286,
+  "all_raw_labels_match": true,
+  "all_model_metrics_recomputed": 10,
+  "raw_lottery_overlap": 0,
+  "normalized_lottery_overlap": 0,
+  "source_name_audit": "GitHub default-branch searches Wyngaarden,15685372,risk-ambiguity-DataInBrief returned 0 results; not full corpus audit",
+  "limitations": "No cross-source physical identity linkage, semantic/pretraining/full historical training manifest unknown; aggregate scores from recorded predictions, not independent native forward replication."
+}

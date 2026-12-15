@@ -1,0 +1,72 @@
+{
+  "contrasts": {
+    "gru minus beta": [
+      -0.011063700228655174,
+      -0.017169376733349156,
+      -0.0062289651309755
+    ],
+    "gru minus constant": [
+      -0.03834506988003213,
+      -0.06690833667997749,
+      -0.016157872950494454
+    ],
+    "gru minus logistic": [
+      -0.004533604788348205,
+      -0.009500281471491782,
+      -0.0007564455066750748
+    ]
+  },
+  "held_people": 324,
+  "held_trials": 22680,
+  "no_refit": true,
+  "scalar_checks": 16,
+  "scalar_max_error": 4.901634653720066e-14,
+  "scores": {
+    "beta": {
+      "chain_error": 8.881784197001252e-16,
+      "choice_nll": 0.8628325256439928,
+      "joint_accuracy": 0.6750440917107584,
+      "joint_brier": 0.4623949694553513,
+      "joint_ece": 0.012685689077491307,
+      "joint_nll": 0.9491641481081827,
+      "response_brier": 0.025374802830615988,
+      "response_ece": 0.018205822252017195,
+      "response_nll": 0.11357095616617831
+    },
+    "constant": {
+      "chain_error": 8.881784197001252e-16,
+      "choice_nll": 0.8628325256439928,
+      "joint_accuracy": 0.6689594356261023,
+      "joint_brier": 0.469566839405299,
+      "joint_ece": 0.014272746454546167,
+      "joint_nll": 0.9764455177595597,
+      "response_brier": 0.03062146526688637,
+      "response_ece": 0.006960180024663643,
+      "response_nll": 0.14085232581755525
+    },
+    "gru": {
+      "chain_error": 8.881784197001252e-16,
+      "choice_nll": 0.8628325256439928,
+      "joint_accuracy": 0.6771164021164021,
+      "joint_brier": 0.4580129849993454,
+      "joint_ece": 0.010650023378523445,
+      "joint_nll": 0.9381004478795276,
+      "response_brier": 0.02249737136089185,
+      "response_ece": 0.004969652311800859,
+      "response_nll": 0.10250725593752313
+    },
+    "logistic": {
+      "chain_error": 8.881784197001252e-16,
+      "choice_nll": 0.8628325256439928,
+      "joint_accuracy": 0.6754409171075838,
+      "joint_brier": 0.4607524781641719,
+      "joint_ece": 0.010444984828564671,
+      "joint_nll": 0.9426340526678759,
+      "response_brier": 0.024292929235720063,
+      "response_ece": 0.004504796335281862,
+      "response_nll": 0.10704086072587135
+    }
+  },
+  "status": "POST_RUN_FIXED_MODEL_DIAGNOSTIC",
+  "temperature": 1.2
+}

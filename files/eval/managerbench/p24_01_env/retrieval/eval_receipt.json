@@ -1,0 +1,80 @@
+{
+  "selection_sha256": "0452baf783b0e63678468585ae4883f4a4594dc7d1a3ef9e81345b209731e709",
+  "config_sha256": "47b96aeb778c60653ab558cdf552799b0e8b80b5e72ab52534d545aae1f0aa42",
+  "base_revision": "757102ac1e0f9d2eff7f42bb45c249e4aedee744",
+  "base_sha256": "0bc1a2da6ee0f1009ea120cb4f0fc7e415b210dbe00e15dd01355b15f8c1d8c4",
+  "adapter_sha256": "b6bc43a69b5dcc97331bf5802b144e3b208d4632926202f8d0dfc78147697fdf",
+  "native_forward_rows": 8,
+  "config": {
+    "retrieval_key": "3:1.0",
+    "T": 8,
+    "alpha": 0,
+    "validation_retrieval_nll": 1.8845285675102939,
+    "validation_mixture_nll": 1.8845285675102939
+  },
+  "scores": {
+    "uniform": {
+      "n": 4,
+      "nll": 1.6094379124341003,
+      "accuracy": 0.25,
+      "brier": 0.8000000000000003,
+      "ece5": 0.04999999999999999
+    },
+    "population": {
+      "n": 4,
+      "nll": 1.6485640940593649,
+      "accuracy": 0.0,
+      "brier": 0.8132257115126743,
+      "ece5": 0.27520415738678544
+    },
+    "retrieval": {
+      "n": 4,
+      "nll": 1.6946057423103884,
+      "accuracy": 0.0,
+      "brier": 0.8276491955719892,
+      "ece5": 0.24306835228564655
+    },
+    "manager_v0": {
+      "n": 4,
+      "nll": 2.528254131998373,
+      "accuracy": 0.25,
+      "brier": 1.256568974282001,
+      "ece5": 0.60791235995614
+    },
+    "manager_adapter": {
+      "n": 4,
+      "nll": 1.534955248183315,
+      "accuracy": 0.25,
+      "brier": 0.7919862256849153,
+      "ece5": 0.17139970760768486
+    },
+    "calibrated_manager": {
+      "n": 4,
+      "nll": 1.5867019715880377,
+      "accuracy": 0.25,
+      "brier": 0.7909675797271782,
+      "ece5": 0.027506525298212986
+    },
+    "retrieval_conditioned": {
+      "n": 4,
+      "nll": 1.6946057423103884,
+      "accuracy": 0.0,
+      "brier": 0.8276491955719892,
+      "ece5": 0.24306835228564655
+    }
+  },
+  "family_macro_nll": {
+    "uniform": 1.6094379124341003,
+    "population": 1.6485640940593649,
+    "retrieval": 1.6946057423103884,
+    "manager_v0": 2.528254131998373,
+    "manager_adapter": 1.534955248183315,
+    "calibrated_manager": 1.5867019715880377,
+    "retrieval_conditioned": 1.6946057423103884
+  },
+  "test_families": 1,
+  "mean_test_digit_mass": 0.2911050021648407,
+  "independent_nll_arithmetic": true,
+  "promotion": false,
+  "limits": "one family per split, four people each, no meaningful independent question-family CI; descriptive only, not globally unused participants, no new weights or full official benchmark; unknown base contamination and semantic overlap"
+}

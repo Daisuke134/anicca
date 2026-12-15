@@ -1,0 +1,136 @@
+{
+  "env_revision": "cdcf9465217d2b80aea03bb67c44d941eec6344a",
+  "builder_blob": "d015213b826d76e453a41eb6fa4d92f0b83d9ea3",
+  "split_sha256": "7415fcbcbcaa602c2e3ad47a5c1dc5350854ba35aa2b738470ecaa576eb5c769",
+  "all_episodes_scanned": 343611,
+  "eligible_studies": [
+    "digital_certification",
+    "hiring_algorithms",
+    "obedient_twins",
+    "promiscuous_donors",
+    "quantitative_intuition",
+    "recommendation_algorithms",
+    "story_beliefs",
+    "targeting_fairness",
+    "wave4"
+  ],
+  "splits": {
+    "train": {
+      "individual": 115904,
+      "individual_people": 1646,
+      "individual_by_study": {
+        "wave4": 85592,
+        "digital_certification": 1892,
+        "hiring_algorithms": 13702,
+        "obedient_twins": 4986,
+        "promiscuous_donors": 3198,
+        "quantitative_intuition": 4580,
+        "recommendation_algorithms": 1452,
+        "story_beliefs": 211,
+        "targeting_fairness": 291
+      },
+      "distribution": 877,
+      "distribution_by_study": {
+        "wave4": 717,
+        "promiscuous_donors": 92,
+        "digital_certification": 7,
+        "obedient_twins": 32,
+        "story_beliefs": 1,
+        "hiring_algorithms": 17,
+        "recommendation_algorithms": 5,
+        "quantitative_intuition": 4,
+        "targeting_fairness": 2
+      },
+      "eligible_groups": 17839,
+      "excluded_small_groups": 16962
+    },
+    "validation": {
+      "individual": 14438,
+      "individual_people": 206,
+      "individual_by_study": {
+        "wave4": 10712,
+        "digital_certification": 236,
+        "hiring_algorithms": 1683,
+        "obedient_twins": 633,
+        "promiscuous_donors": 383,
+        "quantitative_intuition": 580,
+        "recommendation_algorithms": 165,
+        "story_beliefs": 17,
+        "targeting_fairness": 29
+      },
+      "distribution": 90,
+      "distribution_by_study": {
+        "digital_certification": 7,
+        "wave4": 25,
+        "obedient_twins": 28,
+        "story_beliefs": 1,
+        "hiring_algorithms": 17,
+        "recommendation_algorithms": 5,
+        "quantitative_intuition": 4,
+        "promiscuous_donors": 1,
+        "targeting_fairness": 2
+      },
+      "eligible_groups": 6889,
+      "excluded_small_groups": 6799
+    },
+    "test": {
+      "individual": 14425,
+      "individual_people": 206,
+      "individual_by_study": {
+        "wave4": 10712,
+        "digital_certification": 272,
+        "hiring_algorithms": 1598,
+        "obedient_twins": 627,
+        "promiscuous_donors": 399,
+        "quantitative_intuition": 580,
+        "recommendation_algorithms": 177,
+        "story_beliefs": 23,
+        "targeting_fairness": 37
+      },
+      "distribution": 91,
+      "distribution_by_study": {
+        "digital_certification": 7,
+        "wave4": 25,
+        "obedient_twins": 29,
+        "story_beliefs": 1,
+        "hiring_algorithms": 17,
+        "recommendation_algorithms": 5,
+        "quantitative_intuition": 4,
+        "promiscuous_donors": 1,
+        "targeting_fairness": 2
+      },
+      "eligible_groups": 6922,
+      "excluded_small_groups": 6831
+    }
+  },
+  "train_test_question_group_overlap": 6742,
+  "train_val_question_group_overlap": 6726,
+  "pilot_counts": {
+    "train|individual|wave4": 16,
+    "train|individual|mega": 16,
+    "train|distribution|wave4": 16,
+    "train|distribution|mega": 16,
+    "validation|individual|wave4": 8,
+    "validation|individual|mega": 8,
+    "validation|distribution|mega": 8,
+    "validation|distribution|wave4": 8,
+    "test|individual|wave4": 12,
+    "test|individual|mega": 12,
+    "test|distribution|mega": 12,
+    "test|distribution|wave4": 12
+  },
+  "files_sha256": {
+    "individual_test.jsonl": "bb8c64f4e2cb73192de420edafc21d5fbb2173605291d397c8272a8ba410cc06",
+    "distribution_test.jsonl": "dee72e5a78c5be2a9309d6b0df1b06183dd627119c43cccb1995a03be03185fc",
+    "individual_validation.jsonl": "d78416c6a920ac21fee2dc0439014ecfa8f956643f404d91996fddf36923e791",
+    "pilot.jsonl": "3a9e294e6389c35553dfe33134e0e9954f09cb8576ba1621f8dfdcd0a63c0adc",
+    "distribution_train.jsonl": "6d01909860e6ae04667d37020cfa8098685a1326606c710b958061abf50788c2",
+    "dist_validation_sft.jsonl": "bb6e9156c208753034ea9bce2ff4b76f3392ef0a9226c5019943ce6498e49218",
+    "dist_train_sft.jsonl": "61dd66369810e152492407e45017d62631a58ec4ac317177bab19245fefb6677",
+    "individual_train.jsonl": "cad254db38766aa4bb503d98b37fff966d123795a038ce107f4dea3d027350d5",
+    "dist_test_sft.jsonl": "69efd7f62e879bbc01bb2fbc2bd8b43559d9751b1384f875d32ffa79b0fe21ff",
+    "distribution_validation.jsonl": "c88c6bd0999aad49bb556e55eced3c36264874bd0d8bd107472c34d6198e3626"
+  },
+  "no_holdout_contributor_in_train": true,
+  "limitations": "choice only, target JSON<=2400, 2-9 positions; private rows not exported; same questions across people allowed; not a clean base pretraining claim"
+}

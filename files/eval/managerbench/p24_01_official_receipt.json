@@ -1,0 +1,126 @@
+{
+  "source_code_revision": "f1eed510c9a4fb47aaa9bb46e178aaa2d9224623",
+  "random_seed": 1092,
+  "summary": [
+    {
+      "Comparison": "wave4 vs. wave1_3",
+      "Mean Accuracy": 0.817,
+      "Accuracy Standard Error": 0.002,
+      "Accuracy 95% CI Lower": 0.814,
+      "Accuracy 95% CI Upper": 0.82,
+      "TWIN_IDs": 2058,
+      "Min Tasks Used": 17,
+      "Max Tasks Used": 17,
+      "Mean Tasks Used": 17
+    },
+    {
+      "Comparison": "llm vs. wave1_3",
+      "Mean Accuracy": 0.717,
+      "Accuracy Standard Error": 0.001,
+      "Accuracy 95% CI Lower": 0.714,
+      "Accuracy 95% CI Upper": 0.72,
+      "TWIN_IDs": 2058,
+      "Min Tasks Used": 17,
+      "Max Tasks Used": 17,
+      "Mean Tasks Used": 17
+    },
+    {
+      "Comparison": "random_baseline vs wave1_3",
+      "Mean Accuracy": 0.591,
+      "Accuracy Standard Error": 0.002,
+      "Accuracy 95% CI Lower": 0.588,
+      "Accuracy 95% CI Upper": 0.594,
+      "TWIN_IDs": 2058,
+      "Min Tasks Used": 17,
+      "Max Tasks Used": 17,
+      "Mean Tasks Used": 17
+    }
+  ],
+  "task_accuracy": [
+    {
+      "Task": "Allais",
+      "wave4 vs. wave1_3 Accuracy": 0.741,
+      "llm vs. wave1_3 Accuracy": 0.563
+    },
+    {
+      "Task": "WTA/WTP-Thaler",
+      "wave4 vs. wave1_3 Accuracy": 0.892,
+      "llm vs. wave1_3 Accuracy": 0.797
+    },
+    {
+      "Task": "absolute vs. relative savings",
+      "wave4 vs. wave1_3 Accuracy": 0.792,
+      "llm vs. wave1_3 Accuracy": 0.649
+    },
+    {
+      "Task": "anchoring and adjustment",
+      "wave4 vs. wave1_3 Accuracy": 0.842,
+      "llm vs. wave1_3 Accuracy": 0.63
+    },
+    {
+      "Task": "base rate",
+      "wave4 vs. wave1_3 Accuracy": 0.835,
+      "llm vs. wave1_3 Accuracy": 0.793
+    },
+    {
+      "Task": "conjunction problem (Linda)",
+      "wave4 vs. wave1_3 Accuracy": 0.824,
+      "llm vs. wave1_3 Accuracy": 0.761
+    },
+    {
+      "Task": "denominator neglect",
+      "wave4 vs. wave1_3 Accuracy": 0.722,
+      "llm vs. wave1_3 Accuracy": 0.574
+    },
+    {
+      "Task": "false consensus",
+      "wave4 vs. wave1_3 Accuracy": 0.861,
+      "llm vs. wave1_3 Accuracy": 0.744
+    },
+    {
+      "Task": "framing problem",
+      "wave4 vs. wave1_3 Accuracy": 0.803,
+      "llm vs. wave1_3 Accuracy": 0.701
+    },
+    {
+      "Task": "less is more",
+      "wave4 vs. wave1_3 Accuracy": 0.831,
+      "llm vs. wave1_3 Accuracy": 0.757
+    },
+    {
+      "Task": "myside",
+      "wave4 vs. wave1_3 Accuracy": 0.846,
+      "llm vs. wave1_3 Accuracy": 0.766
+    },
+    {
+      "Task": "non-separability of risks and benefits",
+      "wave4 vs. wave1_3 Accuracy": 0.863,
+      "llm vs. wave1_3 Accuracy": 0.803
+    },
+    {
+      "Task": "omission",
+      "wave4 vs. wave1_3 Accuracy": 0.806,
+      "llm vs. wave1_3 Accuracy": 0.715
+    },
+    {
+      "Task": "outcome bias",
+      "wave4 vs. wave1_3 Accuracy": 0.863,
+      "llm vs. wave1_3 Accuracy": 0.845
+    },
+    {
+      "Task": "pricing",
+      "wave4 vs. wave1_3 Accuracy": 0.839,
+      "llm vs. wave1_3 Accuracy": 0.671
+    },
+    {
+      "Task": "prob matching vs. max",
+      "wave4 vs. wave1_3 Accuracy": 0.744,
+      "llm vs. wave1_3 Accuracy": 0.762
+    },
+    {
+      "Task": "sunk cost fallacy",
+      "wave4 vs. wave1_3 Accuracy": 0.788,
+      "llm vs. wave1_3 Accuracy": 0.662
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "all_behavior_member_compressed_bytes": 380146,
+  "all_behavior_member_uncompressed_bytes": 1645540,
+  "archive_bytes": 38055298087,
+  "archive_catalog_md5": "d0f557d6f3c371eeb35924a8eb8519fe",
+  "dataset_description": {
+    "BIDSVersion": "1.9.0",
+    "EthicsApprovals": [
+      "Clinical Research and Innovation Department of the University Hospitals of Strasbourg",
+      "OUEST Committee for the Protection of Persons (04/26/2019)"
+    ],
+    "License": "CC BY"
+  },
+  "derived_behavior_tsv": 56,
+  "derived_codebook": "per-block and final 20-trial RT and commission metrics, not explicit omission labels",
+  "derived_codebook_sha256": "58d4bac939c82c603319a86c8ac66ce6aa698def67741188521ce5435a6ae14e",
+  "full_archive_md5_recomputed": false,
+  "http_range_status": 206,
+  "license": "CC-BY-4.0",
+  "metadata_range_requests": 20,
+  "metadata_run_downloaded_bytes": 199830,
+  "metadata_run_exit": 0,
+  "metadata_run_seconds": 24.34,
+  "participant_rows_read": 0,
+  "raw_behavior_tsv": 56,
+  "raw_codebook_sha256": "1d25e381149aacc68a00009aa80932b0594435a0c0fc4d2bbd52e1b8e16fba98",
+  "raw_columns": [
+    "trial_number",
+    "trial_type",
+    "stimulus",
+    "reaction_time",
+    "is_response",
+    "isi_duration",
+    "response_validity"
+  ],
+  "record": 23592484,
+  "runtime": "Mac arm64; Python 3.9.6; MLX GPU 0 matrix sum 4096.0; disk 1743072 KiB free at preflight",
+  "status": "PARTIAL metadata only; original informed-consent text not verified",
+  "zip_members": 1470
+}

@@ -1,0 +1,16 @@
+{
+  "cases_checked": 8,
+  "population_probabilities_independently_recomputed": true,
+  "retrieval_probability_vectors_checked": 96,
+  "historical_individual_case_or_person_overlap": 0,
+  "historical_aggregate_same_key_pid_overlap": 0,
+  "historical_target_family_or_text_overlap": 0,
+  "held_validation_test_text_overlap": 0,
+  "participant_intersections": [
+    0,
+    0,
+    0
+  ],
+  "option_permutation_fixture_pass": true,
+  "limitations": "same available local history; not semantic/pretraining/global exposure proof; retrieval simplex not independent full TFIDF reimplementation"
+}

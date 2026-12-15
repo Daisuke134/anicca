@@ -1,0 +1,9 @@
+{
+  "calibration_sha": true,
+  "counts": true,
+  "grid_selection": true,
+  "max_aggregate_error": 8.881784197001252e-16,
+  "normal_optimized_exact": true,
+  "scope": "aggregate arithmetic only; not independent native predictor",
+  "selected_noop_exact": true
+}

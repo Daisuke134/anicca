@@ -1,0 +1,14 @@
+{
+  "raw_original_csv_sha256": "1191a2e025224a91e00239a0c9f370a7eb9ae194371a69ed4bdd99e89a8c957b",
+  "tsv_sha256": "021333bdc007fc473bdf5d1e53c7b9ec6007ee73836a802e7a039dbd908c0cd6",
+  "original_csv_tsv_AB_equivalence": true,
+  "raw_responses_reconstructed": 16816,
+  "groups": 24,
+  "people": 2102,
+  "all_scores_recomputed": 11,
+  "max_score_abs_error": 1.680211081378502e-09,
+  "tolerance": 1e-08,
+  "initial_failure": "1e-10 tolerance too strict for float32 residual probability; float64 independent arithmetic differs by < 1e-8; no predictions changed",
+  "selected_alpha": 0,
+  "limitations": "Independent aggregate metric arithmetic, not separate native inference; source-name searches not full corpus audit."
+}

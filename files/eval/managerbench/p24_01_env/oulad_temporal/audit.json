@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "reconstructed_test_labels": 365,
+  "reconstructed_train_rows": 2197,
+  "reconstructed_validation_rows": 117,
+  "participant_intersections": 0,
+  "scalar_metrics": 75,
+  "max_metric_error": 1.1102230246251565e-16,
+  "stat_predictions_checked": 2190,
+  "max_stat_error": 1.1102230246251565e-16,
+  "training_events_verified": 24,
+  "native_replay_forwards": 64,
+  "max_native_error": 0.0,
+  "limitations": "Independent CSV grouping and scalar arithmetic; native replay shares MLX/tokenizer and prompt semantics; no optimizer replay or historical lineage proof."
+}

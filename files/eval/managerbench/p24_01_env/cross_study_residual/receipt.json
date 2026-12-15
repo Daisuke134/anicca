@@ -1,0 +1,289 @@
+{
+  "base_sha": "a2692112b3ca3521ecc90ceb97af325f78ac69a77c3fbc0f77260cbae8928c36",
+  "contrasts": {
+    "direct_lora-old_manager": {
+      "ci": [
+        0.025764018829135094,
+        0.05397661481323107
+      ],
+      "delta": 0.04031983884784327
+    },
+    "old_manager-base": {
+      "ci": [
+        -0.053956137665371925,
+        0.015014370356429755
+      ],
+      "delta": -0.01598648552732173
+    },
+    "prior-prior": {
+      "ci": [
+        0.0,
+        0.0
+      ],
+      "delta": 0.0
+    },
+    "residual-intercept": {
+      "ci": [
+        -0.0014326340868647787,
+        0.002560155155769774
+      ],
+      "delta": 0.0005539341502650762
+    },
+    "residual-prior": {
+      "ci": [
+        -0.012465636849424332,
+        -0.0092013027443531
+      ],
+      "delta": -0.010905216754579
+    },
+    "residual-residual_donor": {
+      "ci": [
+        -0.4600542526941245,
+        -0.340577304296785
+      ],
+      "delta": -0.40055989996005315
+    },
+    "residual-residual_none": {
+      "ci": [
+        -0.2925308725873075,
+        -0.21475173423075367
+      ],
+      "delta": -0.2532840855714662
+    }
+  },
+  "direct_adapter_sha": "e9110876cc5506cbfe8b00b0a2acd0ffca256d76b96c443076110df5e0c8b95b",
+  "gaps": {
+    "source": {
+      "base": 0.2746469285339117,
+      "direct": 0.43303556204773486,
+      "old": 0.4852180555462837
+    },
+    "target": {
+      "base": 0.33910377812571824,
+      "direct": 0.3521369497102569,
+      "old": 0.31458899192512035
+    }
+  },
+  "limitations": "Source binary on-time submission and target grade pass are different constructs; transfer diagnostic only, no action or wellbeing inference; anonymous target row identities not verified; source and target datasets historically public, pretraining and old adapter lineage unknown; target known to researchers, no target labels used in fit or selection this run. No target-local calibration or new LoRA training. 4 unique history patterns; row bootstrap assumes independent rows, two schools and no participant ID. No production or model promotion.",
+  "math_sha": "e47f9ee225e1ee6e69b7564e6dac7123e80b8486677fe111f351964cef5dec80",
+  "native_forwards": 80,
+  "old_adapter_sha": "034bda67be209435b40d9b96b417dfd5bbd492b968352db5336c02822d123ba5",
+  "peak_gb": 5.517596567,
+  "protocol_sha": "12b2bc452e5e87ca740195b1ed5001ce2e26d610dab4d364935095b601e8208f",
+  "script_sha": "2966d8c7294ef219b1222345b3df43e265f872c9d9e618c1c8aaf0021933f4f0",
+  "seconds": 76.10403520893306,
+  "selected": "prior",
+  "source_code_sha": "63bba5ce128da3a7006bc01a1399facd1914a323aaf92ce40f5d8577491eabdf",
+  "source_receipt_sha": "f8f161e2feb026577302674fe92070c707a54eb93bba9e882862c1917336c343",
+  "source_train_prior_counts": {
+    "(0, 0)": [
+      14,
+      81
+    ],
+    "(0, 1)": [
+      34,
+      86
+    ],
+    "(1, 0)": [
+      82,
+      287
+    ],
+    "(1, 1)": [
+      779,
+      1028
+    ]
+  },
+  "source_train_prior_n": 1482,
+  "source_train_residual_n": 715,
+  "source_val_n": 117,
+  "status": "PARTIAL_CROSS_STUDY_NO_PROMOTION",
+  "target": {
+    "base": {
+      "accuracy": 0.7113924050632912,
+      "brier": 0.20157489424267194,
+      "ece": 0.22922693078606557,
+      "nll": 0.5734154846583376
+    },
+    "direct_lora": {
+      "accuracy": 0.7113924050632912,
+      "brier": 0.21228312159810092,
+      "ece": 0.2436317637102985,
+      "nll": 0.597748837978859
+    },
+    "direct_lora_donor": {
+      "accuracy": 0.6455696202531646,
+      "brier": 0.27532291571547535,
+      "ece": 0.22440578146908383,
+      "nll": 0.858295355648787
+    },
+    "direct_lora_none": {
+      "accuracy": 0.6708860759493671,
+      "brier": 0.23117064802493176,
+      "ece": 0.10184644803970677,
+      "nll": 0.6552771303451338
+    },
+    "intercept": {
+      "accuracy": 0.8784810126582279,
+      "brier": 0.10770631406610676,
+      "ece": 0.18749017956727837,
+      "nll": 0.3837786262657046
+    },
+    "last_outcome": {
+      "accuracy": 0.9189873417721519,
+      "brier": 0.07481012658227848,
+      "ece": 0.06658227848101253,
+      "nll": 0.2833635193913934
+    },
+    "old_manager": {
+      "accuracy": 0.6708860759493671,
+      "brier": 0.20151433118946907,
+      "ece": 0.2354102707833429,
+      "nll": 0.5574289991310158
+    },
+    "old_manager_donor": {
+      "accuracy": 0.6708860759493671,
+      "brier": 0.27070826797956116,
+      "ece": 0.21351456509172168,
+      "nll": 0.8493536533982828
+    },
+    "old_manager_none": {
+      "accuracy": 0.6708860759493671,
+      "brier": 0.22423971471797216,
+      "ece": 0.058666563486751144,
+      "nll": 0.6409547384691663
+    },
+    "population": {
+      "accuracy": 0.6708860759493671,
+      "brier": 0.2241247617288011,
+      "ece": 0.05767852877955604,
+      "nll": 0.6407125240009182
+    },
+    "prior": {
+      "accuracy": 0.8784810126582279,
+      "brier": 0.1119746454775952,
+      "ece": 0.1922206184383533,
+      "nll": 0.3952377771705487
+    },
+    "prior_donor": {
+      "accuracy": 0.5139240506329114,
+      "brier": 0.29022277713045974,
+      "ece": 0.22056468738244872,
+      "nll": 0.7853976337254396
+    },
+    "prior_none": {
+      "accuracy": 0.6708860759493671,
+      "brier": 0.2241247617288011,
+      "ece": 0.05767852877955604,
+      "nll": 0.6407125240009182
+    },
+    "prior_prompt_old": {
+      "accuracy": 0.6708860759493671,
+      "brier": 0.20854967999716417,
+      "ece": 0.28038730881636664,
+      "nll": 0.5848561283540855
+    },
+    "prior_prompt_old_donor": {
+      "accuracy": 0.6708860759493671,
+      "brier": 0.2507149472383162,
+      "ece": 0.16290965121758136,
+      "nll": 0.732833946681901
+    },
+    "prior_prompt_old_none": {
+      "accuracy": 0.6708860759493671,
+      "brier": 0.2629541389372715,
+      "ece": 0.20531972601443904,
+      "nll": 0.7762238147071175
+    },
+    "residual": {
+      "accuracy": 0.8784810126582279,
+      "brier": 0.1079324054504933,
+      "ece": 0.18476593892146376,
+      "nll": 0.3843325604159697
+    },
+    "residual_donor": {
+      "accuracy": 0.5139240506329114,
+      "brier": 0.2897360515559434,
+      "ece": 0.22662452942381411,
+      "nll": 0.7848924603760227
+    },
+    "residual_none": {
+      "accuracy": 0.6708860759493671,
+      "brier": 0.22266625085893335,
+      "ece": 0.04322385698091025,
+      "nll": 0.637616645987436
+    },
+    "uniform": {
+      "accuracy": 0.6708860759493671,
+      "brier": 0.25,
+      "ece": 0.1708860759493671,
+      "nll": 0.6931471805599453
+    }
+  },
+  "target_n": 395,
+  "target_positive": 265,
+  "target_zip_sha": "82ae9d66437b9808df42e8c89d2bb179c46e9cfbcf06f38abc1d20b3b747e177",
+  "updates": 600,
+  "val": {
+    "base": {
+      "accuracy": 0.7094017094017094,
+      "brier": 0.24696913993215286,
+      "ece": 0.19115971012884728,
+      "nll": 0.7861144675616147
+    },
+    "direct_lora": {
+      "accuracy": 0.7094017094017094,
+      "brier": 0.22750696228153178,
+      "ece": 0.1516208953470883,
+      "nll": 0.6752996992230555
+    },
+    "intercept": {
+      "accuracy": 0.7008547008547008,
+      "brier": 0.20807962251567316,
+      "ece": 0.06625423619802422,
+      "nll": 0.6081056464984581
+    },
+    "last_outcome": {
+      "accuracy": 0.7094017094017094,
+      "brier": 0.2424786324786325,
+      "ece": 0.19059829059829092,
+      "nll": 0.743870221892283
+    },
+    "old_manager": {
+      "accuracy": 0.7094017094017094,
+      "brier": 0.2198020098561578,
+      "ece": 0.10658212133452417,
+      "nll": 0.6338231692038613
+    },
+    "population": {
+      "accuracy": 0.6068376068376068,
+      "brier": 0.2386263019050487,
+      "ece": 0.0063699403322041714,
+      "nll": 0.6702270323087476
+    },
+    "prior": {
+      "accuracy": 0.7008547008547008,
+      "brier": 0.20646958286057696,
+      "ece": 0.04930782399357355,
+      "nll": 0.6035345231673563
+    },
+    "prior_prompt_old": {
+      "accuracy": 0.6068376068376068,
+      "brier": 0.2418053032274695,
+      "ece": 0.10211386308710795,
+      "nll": 0.6771865093403149
+    },
+    "residual": {
+      "accuracy": 0.7008547008547008,
+      "brier": 0.2082448204640088,
+      "ece": 0.06753631327480339,
+      "nll": 0.6086497709522531
+    },
+    "uniform": {
+      "accuracy": 0.6068376068376068,
+      "brier": 0.25,
+      "ece": 0.10683760683760679,
+      "nll": 0.6931471805599454
+    }
+  },
+  "weights_sha": "28207f9f20fa940215213fbdcb851288f20260eca66638aabb8817875e0dafb7"
+}

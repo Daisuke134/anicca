@@ -1,0 +1,16 @@
+{
+  "rows_recomputed": 48,
+  "train_rows": 27872,
+  "person_intersections": [
+    0,
+    0,
+    0
+  ],
+  "held_family_intersection_validation_test": 0,
+  "held_exact_text_intersection_validation_test": 0,
+  "old_pilot_target_family_overlap": 0,
+  "old_pilot_target_text_overlap": 0,
+  "all_prior_probabilities_recomputed": true,
+  "train_history_patterns_before_exclusion": 27,
+  "train_empty_history_rows_before_exclusion": 0
+}

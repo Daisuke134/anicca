@@ -1,0 +1,40 @@
+{
+  "groups": {
+    "train": {
+      "Nasioulas": 16,
+      "CPC18": 76
+    },
+    "validation": {
+      "Nasioulas": 4,
+      "CPC18": 22
+    },
+    "external": {
+      "Gumball": 6
+    }
+  },
+  "nasi_validation_normalized_overlap_removed": 4,
+  "cpc_exclusions": {
+    "author_duplicates": 2,
+    "exact_duplicate_or_overlap": 1,
+    "complex": 109,
+    "official_test_excluded": 60
+  },
+  "nasioulas_original_train_responses": 1400,
+  "nasioulas_original_validation_responses": 342,
+  "external_rows": 966,
+  "external_choices": 5796,
+  "normalized_lottery_overlap": 0,
+  "source_sha256": {
+    "CPC18": "71c81d58ed3f11d6750c770c214294cbc0a64ae6315fcbed333d1b93b40d92f5",
+    "Gumball": "0f0cef145b15f8f1268ec001ddfae9082fc9465cf52159545767c654555b5191"
+  },
+  "files_sha256": {
+    "external_inputs.jsonl": "b37a11dc9679ad9dcc7b7aef784608e038e7ec9c06d567df36b5e5adac434db8",
+    "external_labels.jsonl": "1a4011979c103012c68ddf9fb26455e648f46c4945abef201e081b03003b0831",
+    "validation_inputs.jsonl": "03c7654cfd90b608957e963c38407280d09638c204f2c720850806abb83bc4ff",
+    "train_labels.jsonl": "5ac971722db21552bafb4a4cc0ac2ec08743fabd4df040b5312f7c13428727ea",
+    "validation_labels.jsonl": "c2563777e7922c43e998feb47961151cdd5854ef751b82d947d1672ee9af64a3",
+    "train_inputs.jsonl": "92056b39d0ec6d14509c9d7860f182c0a7a4c8811f47172970cd3942b43f0594"
+  },
+  "limits": "CPC18 aggregate rates, no raw denominator/participant audit. Prior expert fit used Nasioulas retired test, unchanged; router uses original train/val only. Gumball release subset, not original paper analytic cohort."
+}

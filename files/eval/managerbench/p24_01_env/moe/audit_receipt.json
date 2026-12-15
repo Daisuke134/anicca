@@ -1,0 +1,19 @@
+{
+  "raw_choices_reconstructed": 5796,
+  "unique_release_row_ids": 966,
+  "groups": 6,
+  "models_recomputed": 12,
+  "max_score_error": 5.551115123125783e-17,
+  "static_weights": {
+    "population": 0.11298428321114691,
+    "ev": 0.1892231773637912,
+    "cpt": 0.012546294418493037,
+    "beast_lapse": 0.6634035399143255,
+    "ev_residual": 0.006796407251819525,
+    "cpt_residual": 0.010515665836659208,
+    "beast_residual": 0.004530632003764587
+  },
+  "static_router_recomputed": true,
+  "context_router_recomputed": true,
+  "limits": "raw labels and arithmetic only; not independent native forward repetition; row ID not cross-source physical identity; no school-cluster inference"
+}

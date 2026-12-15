@@ -1,0 +1,286 @@
+{
+  "model": "Manager v0",
+  "model_revision": "757102ac1e0f9d2eff7f42bb45c249e4aedee744",
+  "weights_sha256": "0bc1a2da6ee0f1009ea120cb4f0fc7e415b210dbe00e15dd01355b15f8c1d8c4",
+  "env_revision": "cdcf9465217d2b80aea03bb67c44d941eec6344a",
+  "studies": [
+    "wave4",
+    "digital_certification",
+    "hiring_algorithms",
+    "obedient_twins",
+    "promiscuous_donors",
+    "quantitative_intuition",
+    "recommendation_algorithms",
+    "story_beliefs",
+    "targeting_fairness"
+  ],
+  "unique_people": 5,
+  "forwards": 27,
+  "scores": {
+    "own": {
+      "accuracy": 0.2222222222222222,
+      "nll": 2.522243251817094,
+      "uniform_nll": 1.606672839631667,
+      "brier": 1.171940858002782,
+      "digit_mass": 0.37285857068167794,
+      "n": 9,
+      "ece5": 0.570742686589559
+    },
+    "donor": {
+      "accuracy": 0.2222222222222222,
+      "nll": 2.4304305108057127,
+      "uniform_nll": 1.606672839631667,
+      "brier": 1.1352448140782114,
+      "digit_mass": 0.3678742398818334,
+      "n": 9,
+      "ece5": 0.5454074740409851
+    },
+    "none": {
+      "accuracy": 0.2222222222222222,
+      "nll": 2.413453689051999,
+      "uniform_nll": 1.606672839631667,
+      "brier": 1.099459972002509,
+      "digit_mass": 0.25433889486723477,
+      "n": 9,
+      "ece5": 0.5078713132275475
+    }
+  },
+  "per_study": {
+    "wave4": {
+      "own": {
+        "accuracy": 0.0,
+        "nll": 3.818647861480713,
+        "uniform_nll": 1.791759469228055,
+        "brier": 1.6419730938324049,
+        "digit_mass": 0.23183780908584595,
+        "confidence": 0.8239480257034302
+      },
+      "donor": {
+        "accuracy": 0.0,
+        "nll": 3.80757737159729,
+        "uniform_nll": 1.791759469228055,
+        "brier": 1.6558317444863555,
+        "digit_mass": 0.2306830734014511,
+        "confidence": 0.8331201672554016
+      },
+      "none": {
+        "accuracy": 0.0,
+        "nll": 3.5188465118408203,
+        "uniform_nll": 1.791759469228055,
+        "brier": 1.5375673957084643,
+        "digit_mass": 0.13675199449062347,
+        "confidence": 0.764260470867157
+      }
+    },
+    "digital_certification": {
+      "own": {
+        "accuracy": 0.0,
+        "nll": 3.4721839427948,
+        "uniform_nll": 1.791759469228055,
+        "brier": 1.5879937685907741,
+        "digit_mass": 0.5087612867355347,
+        "confidence": 0.8007679581642151
+      },
+      "donor": {
+        "accuracy": 0.0,
+        "nll": 3.1997509002685547,
+        "uniform_nll": 1.791759469228055,
+        "brier": 1.4571479615367844,
+        "digit_mass": 0.4703068733215332,
+        "confidence": 0.7227073907852173
+      },
+      "none": {
+        "accuracy": 0.0,
+        "nll": 3.0542712211608887,
+        "uniform_nll": 1.791759469228055,
+        "brier": 1.3545312884934277,
+        "digit_mass": 0.30194494128227234,
+        "confidence": 0.6509832739830017
+      }
+    },
+    "hiring_algorithms": {
+      "own": {
+        "accuracy": 0.0,
+        "nll": 2.509714365005493,
+        "uniform_nll": 1.6094379124341003,
+        "brier": 1.447159820690816,
+        "digit_mass": 0.2519252598285675,
+        "confidence": 0.7712718844413757
+      },
+      "donor": {
+        "accuracy": 0.0,
+        "nll": 2.2147953510284424,
+        "uniform_nll": 1.6094379124341003,
+        "brier": 1.312292791232127,
+        "digit_mass": 0.22907426953315735,
+        "confidence": 0.7119160294532776
+      },
+      "none": {
+        "accuracy": 0.0,
+        "nll": 2.4436235427856445,
+        "uniform_nll": 1.6094379124341003,
+        "brier": 1.3750747033244468,
+        "digit_mass": 0.10714997351169586,
+        "confidence": 0.7271493077278137
+      }
+    },
+    "obedient_twins": {
+      "own": {
+        "accuracy": 0.0,
+        "nll": 2.9769811630249023,
+        "uniform_nll": 1.9459101490553132,
+        "brier": 1.4077337024424674,
+        "digit_mass": 0.523682177066803,
+        "confidence": 0.7032932639122009
+      },
+      "donor": {
+        "accuracy": 0.0,
+        "nll": 2.8907268047332764,
+        "uniform_nll": 1.9459101490553132,
+        "brier": 1.364498717650131,
+        "digit_mass": 0.5360355377197266,
+        "confidence": 0.6765649318695068
+      },
+      "none": {
+        "accuracy": 0.0,
+        "nll": 3.116785764694214,
+        "uniform_nll": 1.9459101490553132,
+        "brier": 1.4087549141601179,
+        "digit_mass": 0.5304977297782898,
+        "confidence": 0.6929581165313721
+      }
+    },
+    "promiscuous_donors": {
+      "own": {
+        "accuracy": 1.0,
+        "nll": 0.1069084107875824,
+        "uniform_nll": 1.0986122886681098,
+        "brier": 0.015420511306477924,
+        "digit_mass": 0.25005143880844116,
+        "confidence": 0.8986079692840576
+      },
+      "donor": {
+        "accuracy": 1.0,
+        "nll": 0.1212046667933464,
+        "uniform_nll": 1.0986122886681098,
+        "brier": 0.019645170844558302,
+        "digit_mass": 0.24656538665294647,
+        "confidence": 0.8858526349067688
+      },
+      "none": {
+        "accuracy": 1.0,
+        "nll": 0.18877990543842316,
+        "uniform_nll": 1.0986122886681098,
+        "brier": 0.04574806545391975,
+        "digit_mass": 0.05746585130691528,
+        "confidence": 0.8279687166213989
+      }
+    },
+    "quantitative_intuition": {
+      "own": {
+        "accuracy": 1.0,
+        "nll": 0.03804141655564308,
+        "uniform_nll": 0.6931471805599453,
+        "brier": 0.0027865960827192643,
+        "digit_mass": 0.22191235423088074,
+        "confidence": 0.9626730680465698
+      },
+      "donor": {
+        "accuracy": 1.0,
+        "nll": 0.07888972759246826,
+        "uniform_nll": 0.6931471805599453,
+        "brier": 0.011508926787990481,
+        "digit_mass": 0.18229113519191742,
+        "confidence": 0.9241418242454529
+      },
+      "none": {
+        "accuracy": 1.0,
+        "nll": 0.06993623822927475,
+        "uniform_nll": 0.6931471805599453,
+        "brier": 0.009125115157626207,
+        "digit_mass": 0.08076328039169312,
+        "confidence": 0.9324532747268677
+      }
+    },
+    "recommendation_algorithms": {
+      "own": {
+        "accuracy": 0.0,
+        "nll": 3.7495357990264893,
+        "uniform_nll": 1.9459101490553132,
+        "brier": 1.5693982888944298,
+        "digit_mass": 0.1525719165802002,
+        "confidence": 0.7791624665260315
+      },
+      "donor": {
+        "accuracy": 0.0,
+        "nll": 3.750418186187744,
+        "uniform_nll": 1.9459101490553132,
+        "brier": 1.5685524249725182,
+        "digit_mass": 0.1674998700618744,
+        "confidence": 0.7784751057624817
+      },
+      "none": {
+        "accuracy": 0.0,
+        "nll": 3.382812261581421,
+        "uniform_nll": 1.9459101490553132,
+        "brier": 1.4157936932446873,
+        "digit_mass": 0.062129657715559006,
+        "confidence": 0.6819409132003784
+      }
+    },
+    "story_beliefs": {
+      "own": {
+        "accuracy": 0.0,
+        "nll": 3.1419241428375244,
+        "uniform_nll": 1.3862943611198906,
+        "brier": 1.6725567885876347,
+        "digit_mass": 0.3716329336166382,
+        "confidence": 0.8676871657371521
+      },
+      "donor": {
+        "accuracy": 0.0,
+        "nll": 2.9041192531585693,
+        "uniform_nll": 1.3862943611198906,
+        "brier": 1.6322561779360663,
+        "digit_mass": 0.39704060554504395,
+        "confidence": 0.8571698665618896
+      },
+      "none": {
+        "accuracy": 0.0,
+        "nll": 2.949563980102539,
+        "uniform_nll": 1.3862943611198906,
+        "brier": 1.5774679928706061,
+        "digit_mass": 0.18339651823043823,
+        "confidence": 0.8190878629684448
+      }
+    },
+    "targeting_fairness": {
+      "own": {
+        "accuracy": 0.0,
+        "nll": 2.8862521648406982,
+        "uniform_nll": 2.1972245773362196,
+        "brier": 1.2024451515973156,
+        "digit_mass": 0.8433519601821899,
+        "confidence": 0.5292723774909973
+      },
+      "donor": {
+        "accuracy": 0.0,
+        "nll": 2.9063923358917236,
+        "uniform_nll": 2.1972245773362196,
+        "brier": 1.1954694112573732,
+        "digit_mass": 0.8513714075088501,
+        "confidence": 0.5187193155288696
+      },
+      "none": {
+        "accuracy": 0.0,
+        "nll": 2.9964637756347656,
+        "uniform_nll": 2.1972245773362196,
+        "brier": 1.1710765796092832,
+        "digit_mass": 0.8289501070976257,
+        "confidence": 0.47403988242149353
+      }
+    }
+  },
+  "excluded_reference_only": "idea_generation",
+  "limits": "one first eligible categorical item per study; four non-target economic history items only; no full persona, no latest model, no full 88-item evaluation, no independent cohort or promotion"
+}

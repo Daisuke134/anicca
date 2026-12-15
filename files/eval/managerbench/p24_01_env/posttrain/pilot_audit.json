@@ -1,0 +1,72 @@
+{
+  "train": {
+    "individual_cases": 32,
+    "distinct_individual_people": 31,
+    "distribution_cases": 32,
+    "distinct_distribution_contributors": 1001,
+    "individual_study_counts": {
+      "promiscuous_donors": 3,
+      "hiring_algorithms": 7,
+      "quantitative_intuition": 3,
+      "obedient_twins": 2,
+      "digital_certification": 1,
+      "wave4": 16
+    },
+    "distribution_study_counts": {
+      "promiscuous_donors": 10,
+      "hiring_algorithms": 3,
+      "recommendation_algorithms": 2,
+      "digital_certification": 1,
+      "wave4": 16
+    }
+  },
+  "validation": {
+    "individual_cases": 16,
+    "distinct_individual_people": 15,
+    "distribution_cases": 16,
+    "distinct_distribution_contributors": 206,
+    "individual_study_counts": {
+      "hiring_algorithms": 4,
+      "targeting_fairness": 1,
+      "obedient_twins": 2,
+      "quantitative_intuition": 1,
+      "wave4": 8
+    },
+    "distribution_study_counts": {
+      "obedient_twins": 5,
+      "digital_certification": 1,
+      "hiring_algorithms": 1,
+      "recommendation_algorithms": 1,
+      "wave4": 8
+    }
+  },
+  "test": {
+    "individual_cases": 24,
+    "distinct_individual_people": 23,
+    "distribution_cases": 24,
+    "distinct_distribution_contributors": 206,
+    "individual_study_counts": {
+      "hiring_algorithms": 4,
+      "obedient_twins": 2,
+      "quantitative_intuition": 2,
+      "digital_certification": 2,
+      "promiscuous_donors": 1,
+      "recommendation_algorithms": 1,
+      "wave4": 12
+    },
+    "distribution_study_counts": {
+      "obedient_twins": 3,
+      "hiring_algorithms": 4,
+      "digital_certification": 2,
+      "quantitative_intuition": 2,
+      "recommendation_algorithms": 1,
+      "wave4": 12
+    }
+  },
+  "contributor_intersections": {
+    "train_validation": 0,
+    "train_test": 0,
+    "validation_test": 0
+  },
+  "pilot_sha256": "3a9e294e6389c35553dfe33134e0e9954f09cb8576ba1621f8dfdcd0a63c0adc"
+}

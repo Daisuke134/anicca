@@ -1,0 +1,330 @@
+{
+  "audit": {
+    "limitations": "Independent CSV grouping and scalar arithmetic; native replay shares MLX/tokenizer and prompt semantics; no optimizer replay or historical lineage proof.",
+    "max_metric_error": 1.1102230246251565e-16,
+    "max_native_error": 0.0,
+    "max_stat_error": 1.1102230246251565e-16,
+    "native_replay_forwards": 64,
+    "participant_intersections": 0,
+    "reconstructed_test_labels": 365,
+    "reconstructed_train_rows": 2197,
+    "reconstructed_validation_rows": 117,
+    "scalar_metrics": 75,
+    "stat_predictions_checked": 2190,
+    "status": "PASS",
+    "training_events_verified": 24
+  },
+  "base_sha": "a2692112b3ca3521ecc90ceb97af325f78ac69a77c3fbc0f77260cbae8928c36",
+  "base_terms": "Gemma terms; no weight redistribution",
+  "contrasts": {
+    "logistic_own-logistic_donor_full": {
+      "ci": [
+        -0.2465337729432357,
+        -0.15489384317228125
+      ],
+      "delta": -0.2007389725617437
+    },
+    "new_own-base_own": {
+      "ci": [
+        -0.34685548065486077,
+        0.16213026289699678
+      ],
+      "delta": -0.06462146398841653
+    },
+    "new_own-new_donor": {
+      "ci": [
+        -0.10524389239510794,
+        0.061129964535985515
+      ],
+      "delta": -0.025474987987867702
+    },
+    "new_own-new_none": {
+      "ci": [
+        -0.11532563579797556,
+        0.0029073988636524823
+      ],
+      "delta": -0.056849231533360925
+    },
+    "new_own-old_manager_own": {
+      "ci": [
+        -0.02850456951594872,
+        0.1388058936489399
+      ],
+      "delta": 0.05779115965521883
+    },
+    "new_own-stratified": {
+      "ci": [
+        -0.19199637358292465,
+        0.2383695240309764
+      ],
+      "delta": 0.02874490565706525
+    },
+    "old_manager_own-old_manager_donor": {
+      "ci": [
+        -0.26026942275502285,
+        0.056716458041230454
+      ],
+      "delta": -0.10187008179391435
+    }
+  },
+  "device": "Device(gpu, 0)",
+  "full_test": {
+    "logistic_donor": {
+      "accuracy": 0.5068493150684932,
+      "brier": 0.2734709521940802,
+      "ece": 0.15070836347773106,
+      "nll": 0.745180192182262
+    },
+    "logistic_none": {
+      "accuracy": 0.5287671232876713,
+      "brier": 0.2536099919850271,
+      "ece": 0.05703057260486333,
+      "nll": 0.7005574452746478
+    },
+    "logistic_own": {
+      "accuracy": 0.7753424657534247,
+      "brier": 0.17922251269467004,
+      "ece": 0.13205081043754524,
+      "nll": 0.5444412196205182
+    },
+    "personal": {
+      "accuracy": 0.6356164383561644,
+      "brier": 0.21006437470347894,
+      "ece": 0.17656365180520006,
+      "nll": 0.6077077997575422
+    },
+    "population": {
+      "accuracy": 0.5287671232876713,
+      "brier": 0.25779897603242485,
+      "ece": 0.0928790795317922,
+      "nll": 0.7093707842288156
+    },
+    "stratified": {
+      "accuracy": 0.7890410958904109,
+      "brier": 0.1664754567520912,
+      "ece": 0.06500883181315215,
+      "nll": 0.5148392406516399
+    },
+    "stratified_donor": {
+      "accuracy": 0.5150684931506849,
+      "brier": 0.29599310548017915,
+      "ece": 0.21957173241328104,
+      "nll": 0.8002614215017045
+    },
+    "uniform": {
+      "accuracy": 0.5287671232876713,
+      "brier": 0.25,
+      "ece": 0.02876712328767128,
+      "nll": 0.6931471805599453
+    }
+  },
+  "gaps": {
+    "base_donor": 0.5389309738529846,
+    "base_none": 0.5771985054016113,
+    "base_own": 0.5389309738529846,
+    "new_donor": 0.43144104317980236,
+    "new_none": 0.5230068077798933,
+    "new_own": 0.43144104317980236,
+    "old_manager_donor": 0.467912039719522,
+    "old_manager_none": 0.5721268355846405,
+    "old_manager_own": 0.467912039719522
+  },
+  "limitations": "New source relative to recent experiments, indexed history incomplete; one study, not true cross-study training transfer because local adapter fit on OULAD train; two test modules; historical/base contamination unknown; outcome is observed submission not intent, grade or wellbeing; missing/banked negative; no causal or deployment claims.",
+  "mlx": "0.32.4",
+  "mlx_lm": "0.32.2",
+  "native": {
+    "base_donor": {
+      "accuracy": 0.65625,
+      "brier": 0.3095000350781515,
+      "ece": 0.27979833685094496,
+      "nll": 1.0834468444676104
+    },
+    "base_none": {
+      "accuracy": 0.59375,
+      "brier": 0.26204884082108837,
+      "ece": 0.1160668432712555,
+      "nll": 0.7270730676559439
+    },
+    "base_own": {
+      "accuracy": 0.59375,
+      "brier": 0.22260248469456878,
+      "ece": 0.1349580628448166,
+      "nll": 0.7209227971461981
+    },
+    "logistic_donor": {
+      "accuracy": 0.5,
+      "brier": 0.28808429593667384,
+      "ece": 0.16448374247038378,
+      "nll": 0.777214385536771
+    },
+    "logistic_none": {
+      "accuracy": 0.40625,
+      "brier": 0.27431894355649966,
+      "ece": 0.17836085751598918,
+      "nll": 0.7423963856501912
+    },
+    "logistic_own": {
+      "accuracy": 0.6875,
+      "brier": 0.218923934634365,
+      "ece": 0.1269927305871449,
+      "nll": 0.6285671605881595
+    },
+    "new_donor": {
+      "accuracy": 0.65625,
+      "brier": 0.24235301783908242,
+      "ece": 0.10919189716332768,
+      "nll": 0.6817763211456493
+    },
+    "new_none": {
+      "accuracy": 0.59375,
+      "brier": 0.25751205908157476,
+      "ece": 0.12394281278830022,
+      "nll": 0.7131505646911426
+    },
+    "new_own": {
+      "accuracy": 0.59375,
+      "brier": 0.2334009328812276,
+      "ece": 0.14080810283667233,
+      "nll": 0.6563013331577816
+    },
+    "old_manager_donor": {
+      "accuracy": 0.5,
+      "brier": 0.2514931671545283,
+      "ece": 0.12620384106412535,
+      "nll": 0.7003802552964772
+    },
+    "old_manager_none": {
+      "accuracy": 0.59375,
+      "brier": 0.24500434710320462,
+      "ece": 0.03732329607009888,
+      "nll": 0.683683058575157
+    },
+    "old_manager_own": {
+      "accuracy": 0.6875,
+      "brier": 0.20605742561075843,
+      "ece": 0.07972358493134377,
+      "nll": 0.5985101735025629
+    },
+    "personal": {
+      "accuracy": 0.53125,
+      "brier": 0.26115629576660226,
+      "ece": 0.22172246854630884,
+      "nll": 0.7195782276857066
+    },
+    "population": {
+      "accuracy": 0.40625,
+      "brier": 0.28760646168904336,
+      "ece": 0.21539620281946337,
+      "nll": 0.7702056076480641
+    },
+    "stratified": {
+      "accuracy": 0.6875,
+      "brier": 0.21679428060508454,
+      "ece": 0.1284612968912937,
+      "nll": 0.6275564275007164
+    },
+    "stratified_donor": {
+      "accuracy": 0.5,
+      "brier": 0.32155991437471154,
+      "ece": 0.2786676394122484,
+      "nll": 0.8585446504541383
+    },
+    "uniform": {
+      "accuracy": 0.40625,
+      "brier": 0.25,
+      "ece": 0.09375,
+      "nll": 0.6931471805599453
+    }
+  },
+  "native_forwards": 576,
+  "native_positives": 13,
+  "native_test_n": 32,
+  "new_adapter_sha": "e9110876cc5506cbfe8b00b0a2acd0ffca256d76b96c443076110df5e0c8b95b",
+  "numpy": "2.5.5",
+  "old_adapter_sha": "034bda67be209435b40d9b96b417dfd5bbd492b968352db5336c02822d123ba5",
+  "peak_gb": 5.712243664,
+  "protocol_sha": "2400aa4d2e1ec3448558de6c89adb91e4feb2c913288662a342790435dc93d9d",
+  "script_sha": "63bba5ce128da3a7006bc01a1399facd1914a323aaf92ce40f5d8577491eabdf",
+  "seconds": 164.79905654187314,
+  "selected": "stratified",
+  "source_hashes": {
+    "assessments.csv": "9ce92381e4a0ac457f8e251b2eb2c179ed51e023ab30d1d671a0268bd62316ba",
+    "studentAssessment.csv": "b1839e17618a5de36b6d189a242d3123f7939a56c8c9ccef0c17b9199c614a6b"
+  },
+  "source_license": "CC BY 4.0; https://doi.org/10.24432/C5KK69",
+  "source_zip_sha": "f2ed1902616c1fe8d2824d872c0b7d2d72be435bf0124d077044fe4be2c6d3e4",
+  "splits": {
+    "test": {
+      "modules": {
+        "AAA": 74,
+        "CCC": 291
+      },
+      "n": 365,
+      "positives": 193,
+      "source_rows": 919
+    },
+    "train": {
+      "modules": {
+        "BBB": 794,
+        "DDD": 588,
+        "FFF": 815
+      },
+      "n": 2197,
+      "positives": 1366,
+      "source_rows": 5978
+    },
+    "val": {
+      "modules": {
+        "EEE": 117
+      },
+      "n": 117,
+      "positives": 71,
+      "source_rows": 314
+    }
+  },
+  "stat_weights_sha": "b4d9be4d3e2f760924501e970c631abef4647a8b53d5c8145aa70a67f6fb0886",
+  "status": "PARTIAL_EXTERNAL_SOURCE_NO_PROMOTION",
+  "train_max_delta": 0.006707112304866314,
+  "train_participants": 24,
+  "train_prompts": 48,
+  "train_updates": 12,
+  "trainable_params": 15360,
+  "val": {
+    "logistic_none": {
+      "accuracy": 0.6068376068376068,
+      "brier": 0.2396369895124182,
+      "ece": 0.03242319767088442,
+      "nll": 0.6723076887659403
+    },
+    "logistic_own": {
+      "accuracy": 0.7008547008547008,
+      "brier": 0.2071056024153329,
+      "ece": 0.05124198689721929,
+      "nll": 0.6042727492200582
+    },
+    "personal": {
+      "accuracy": 0.6239316239316239,
+      "brier": 0.2244809274573,
+      "ece": 0.09106897851781875,
+      "nll": 0.6405241281890305
+    },
+    "population": {
+      "accuracy": 0.6068376068376068,
+      "brier": 0.23880502028016676,
+      "ece": 0.014808595981856687,
+      "nll": 0.6706055573481287
+    },
+    "stratified": {
+      "accuracy": 0.7008547008547008,
+      "brier": 0.2064050626920097,
+      "ece": 0.05519092985568565,
+      "nll": 0.6036274770273665
+    },
+    "uniform": {
+      "accuracy": 0.6068376068376068,
+      "brier": 0.25,
+      "ece": 0.10683760683760679,
+      "nll": 0.6931471805599454
+    }
+  }
+}

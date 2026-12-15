@@ -1,0 +1,21 @@
+{
+  "source_sha256": "021333bdc007fc473bdf5d1e53c7b9ec6007ee73836a802e7a039dbd908c0cd6",
+  "original_csv_sha256": "1191a2e025224a91e00239a0c9f370a7eb9ae194371a69ed4bdd99e89a8c957b",
+  "source_md5": "2b037e1ebde0c6d8d6717a09df574277",
+  "dataset_version": "2.0",
+  "dev_train_groups": 58,
+  "dev_validation_groups": 8,
+  "raw_AB_choices": 16816,
+  "excluded_normalized_overlap_responses": 0,
+  "test_groups": 24,
+  "test_people": 2102,
+  "test_responses": 16816,
+  "files_sha256": {
+    "dev_train_labels.jsonl": "011ec965fac5d092b407139a27188341585cc1d75c0a5a1364210314aa2ba44e",
+    "dev_train_inputs.jsonl": "b975d0bd7857253f397e7c20fecead88ab38d0b0307e25f88f93ae1aca730ecb",
+    "external_inputs.jsonl": "3229953cc8c662b4aa9d522315581778eab921530097680beb0054ecffe92cd0",
+    "external_labels.jsonl": "daa6a4553c0b9f5ff2b8ed52df9a45fdfbdc4b9139c722d4535b5467c902f17a",
+    "dev_validation_inputs.jsonl": "925ff5b4c8a5c6623073108428a6d6aaf1a75c606fe5284955603734936483b2",
+    "dev_validation_labels.jsonl": "0acc635f6e235ffe0668290316ed16842e26793ab6482d9312f2ec2ed96267c2"
+  }
+}

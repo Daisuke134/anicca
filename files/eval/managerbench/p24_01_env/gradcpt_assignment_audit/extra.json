@@ -1,0 +1,13 @@
+{
+  "verified_data_sha256_count": 28,
+  "optimistic_go_only_matching_bound": {
+    "go": 4620,
+    "max_hits": 4121,
+    "min_omissions": 499,
+    "min_rate": 0.10800865800865801
+  },
+  "multi_event_trials": 1230,
+  "adjacent_pairs_with_events": 3861,
+  "nominal_boundary_gap_under_200ms": 1283,
+  "note": "Nominal 800ms clock only; no key-up timestamps, cannot establish physical duplicate presses. Optimistic bound ignores timing within adjacent trial and false alarms; never official labels."
+}

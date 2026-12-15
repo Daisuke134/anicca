@@ -1,0 +1,423 @@
+{
+  "python": "3.12.13",
+  "machine": "arm64",
+  "source_revision": "f883165a3026fde855dfd448e0cd16443ab257b6",
+  "files_sha256": {
+    "responses_wave1_3_formatted.csv": "9481ceb03edeae4aac3a93079554c1e34b9e8f2ca23bd6e8e98572a14d186887",
+    "responses_wave4_formatted.csv": "ace9258a2029f36283a61b6066aa8c9d59458fedefaac0afcbbe7797f4a3aaea",
+    "text.csv": "22937217115db30c064489125e39ceb0539c461b678400d8b3e0827962e5436c",
+    "demo.csv": "1401bb536f85a84ab9a1f601c6b083bc7f5e763219cad73f31416c595b46b7df",
+    "gemini.csv": "4d1940db53710f2aa7a43fa91a500297b3dd0de917953d490c0a140d34b6335e",
+    "history.csv": "fc227b1682e2654fd4b2a8152294b68118c0e3be4d83f4a9af5f3e96df56d3f0",
+    "catalog.json": "e72e305f0c7c83bb990e97de4c0cf2c718ead18cc197239b7feeb354c9ac1bef"
+  },
+  "participants": 2058,
+  "train": 1646,
+  "test": 412,
+  "split_sha256": "91e29d8fe3b93b1cbc34028b8f9b5334e2e042c0566eafb9e05f37f48f7e7d37",
+  "features": [
+    "QID224",
+    "QID226",
+    "QID227",
+    "QID228",
+    "QID229",
+    "QID230",
+    "QID149",
+    "QID150",
+    "QID151",
+    "QID152",
+    "QID117",
+    "QID119",
+    "QID120",
+    "QID121",
+    "QID122",
+    "QID231"
+  ],
+  "strict": {
+    "population_prior": {
+      "n": 16480,
+      "accuracy": 0.5538228155339806,
+      "nll": 0.6886083961064097,
+      "brier": 0.24772151372066167,
+      "auc": 0.496862920681164,
+      "ece10": 0.01947815533980588,
+      "bins": [
+        {
+          "n": 824,
+          "pred": 0.3980582524271844,
+          "actual": 0.4405339805825243
+        },
+        {
+          "n": 15656,
+          "pred": 0.42820643842616246,
+          "actual": 0.4464741951967297
+        }
+      ]
+    },
+    "personal_neighbor_prior": {
+      "n": 16480,
+      "accuracy": 0.548361650485437,
+      "nll": 0.6947254217459007,
+      "brier": 0.2505020878813121,
+      "auc": 0.519098936504005,
+      "ece10": 0.04166122106049289,
+      "bins": [
+        {
+          "n": 10,
+          "pred": 0.1826923076923077,
+          "actual": 0.4
+        },
+        {
+          "n": 674,
+          "pred": 0.27214106368409036,
+          "actual": 0.3961424332344214
+        },
+        {
+          "n": 5367,
+          "pred": 0.35618308466268217,
+          "actual": 0.4304080491894913
+        },
+        {
+          "n": 7839,
+          "pred": 0.43867447771006907,
+          "actual": 0.4492920015308075
+        },
+        {
+          "n": 2532,
+          "pred": 0.5263473690606393,
+          "actual": 0.4826224328593997
+        },
+        {
+          "n": 57,
+          "pred": 0.6282051282051282,
+          "actual": 0.49122807017543857
+        },
+        {
+          "n": 1,
+          "pred": 0.7115384615384616,
+          "actual": 0.0
+        }
+      ]
+    },
+    "wrong_person_neighbor_prior": {
+      "n": 16480,
+      "accuracy": 0.5382888349514563,
+      "nll": 0.6995631557920684,
+      "brier": 0.25282891760498655,
+      "auc": 0.49749879419612614,
+      "ece10": 0.05186939880507836,
+      "bins": [
+        {
+          "n": 10,
+          "pred": 0.1826923076923077,
+          "actual": 0.1
+        },
+        {
+          "n": 674,
+          "pred": 0.27214106368409036,
+          "actual": 0.4020771513353116
+        },
+        {
+          "n": 5367,
+          "pred": 0.3561830846626823,
+          "actual": 0.4576113284889137
+        },
+        {
+          "n": 7839,
+          "pred": 0.43867447771006907,
+          "actual": 0.44112769485903813
+        },
+        {
+          "n": 2532,
+          "pred": 0.5263473690606393,
+          "actual": 0.44944707740916273
+        },
+        {
+          "n": 57,
+          "pred": 0.6282051282051282,
+          "actual": 0.49122807017543857
+        },
+        {
+          "n": 1,
+          "pred": 0.7115384615384616,
+          "actual": 1.0
+        }
+      ]
+    },
+    "personal_logistic": {
+      "n": 16480,
+      "accuracy": 0.5396844660194174,
+      "nll": 0.7004625395526026,
+      "brier": 0.2530292518247223,
+      "auc": 0.517837217661632,
+      "ece10": 0.05426779676796714,
+      "bins": [
+        {
+          "n": 1,
+          "pred": 0.09219041740804025,
+          "actual": 0.0
+        },
+        {
+          "n": 64,
+          "pred": 0.17142175548914407,
+          "actual": 0.5
+        },
+        {
+          "n": 837,
+          "pred": 0.2684282043253795,
+          "actual": 0.43130227001194743
+        },
+        {
+          "n": 5252,
+          "pred": 0.36032305328493314,
+          "actual": 0.4261233815689261
+        },
+        {
+          "n": 7219,
+          "pred": 0.44467907883572483,
+          "actual": 0.45504917578612
+        },
+        {
+          "n": 2419,
+          "pred": 0.5383173213860125,
+          "actual": 0.4634146341463415
+        },
+        {
+          "n": 575,
+          "pred": 0.6382891048265037,
+          "actual": 0.4573913043478261
+        },
+        {
+          "n": 100,
+          "pred": 0.7340421141818636,
+          "actual": 0.47
+        },
+        {
+          "n": 13,
+          "pred": 0.8331845024395741,
+          "actual": 0.46153846153846156
+        }
+      ]
+    },
+    "retest": {
+      "n": 16480,
+      "accuracy": 0.8390169902912621,
+      "yes_rate": 0.44854368932038835
+    },
+    "gpt_full": {
+      "n": 16480,
+      "accuracy": 0.6735436893203883,
+      "yes_rate": 0.30746359223300973
+    },
+    "gpt_demo": {
+      "n": 16480,
+      "accuracy": 0.5934466019417476,
+      "yes_rate": 0.7055218446601942
+    },
+    "gemini_full": {
+      "n": 16480,
+      "accuracy": 0.6827063106796116,
+      "yes_rate": 0.6105582524271844
+    },
+    "human_normalized_gpt": 0.8027771750922109
+  },
+  "strict_contrast": {
+    "personal_vs_population_nll": [
+      0.00611702563949102,
+      0.0032558728478999156,
+      0.00882515981226748
+    ],
+    "own_vs_wrong_nll": [
+      -0.004837734046167674,
+      -0.008607033162995437,
+      -0.0010474098614095544
+    ],
+    "logistic_vs_population_nll": [
+      0.011854143446192802,
+      0.007850071659620974,
+      0.015674791323655936
+    ]
+  },
+  "strict_personalization_lift": -0.008883170280929553,
+  "adapted_support": {
+    "population_prior": {
+      "n": 8240,
+      "accuracy": 0.5524271844660195,
+      "nll": 0.6896913251988854,
+      "brier": 0.24825194484046562,
+      "auc": 0.4937296042072517,
+      "ece10": 0.027457524271844648,
+      "bins": [
+        {
+          "n": 824,
+          "pred": 0.3980582524271844,
+          "actual": 0.4405339805825243
+        },
+        {
+          "n": 7416,
+          "pred": 0.4225660733549083,
+          "actual": 0.4483549083063646
+        }
+      ]
+    },
+    "personal_prior": {
+      "n": 8240,
+      "accuracy": 0.6139563106796116,
+      "nll": 0.653582978231707,
+      "brier": 0.23089950350696176,
+      "auc": 0.6476857327617428,
+      "ece10": 0.018356880968058382,
+      "bins": [
+        {
+          "n": 39,
+          "pred": 0.19147691128588815,
+          "actual": 0.28205128205128205
+        },
+        {
+          "n": 1237,
+          "pred": 0.2585345464858725,
+          "actual": 0.2740501212611156
+        },
+        {
+          "n": 2181,
+          "pred": 0.35588434355859244,
+          "actual": 0.3599266391563503
+        },
+        {
+          "n": 2454,
+          "pred": 0.4447518946025976,
+          "actual": 0.46251018744906275
+        },
+        {
+          "n": 1510,
+          "pred": 0.5424375569934464,
+          "actual": 0.5761589403973509
+        },
+        {
+          "n": 663,
+          "pred": 0.6434087132582127,
+          "actual": 0.6259426847662142
+        },
+        {
+          "n": 124,
+          "pred": 0.7544678314928748,
+          "actual": 0.8306451612903226
+        },
+        {
+          "n": 32,
+          "pred": 0.806400604654211,
+          "actual": 0.9375
+        }
+      ]
+    },
+    "wrong_person_prior": {
+      "n": 8240,
+      "accuracy": 0.5338592233009709,
+      "nll": 0.720482250076367,
+      "brier": 0.26186002018359766,
+      "auc": 0.503715054334773,
+      "ece10": 0.09914831079061419,
+      "bins": [
+        {
+          "n": 39,
+          "pred": 0.19147691128588815,
+          "actual": 0.46153846153846156
+        },
+        {
+          "n": 1237,
+          "pred": 0.2585345464858725,
+          "actual": 0.4551333872271625
+        },
+        {
+          "n": 2181,
+          "pred": 0.35588434355859244,
+          "actual": 0.45621274644658416
+        },
+        {
+          "n": 2454,
+          "pred": 0.4447518946025976,
+          "actual": 0.4172779136104319
+        },
+        {
+          "n": 1510,
+          "pred": 0.5424375569934464,
+          "actual": 0.47549668874172185
+        },
+        {
+          "n": 663,
+          "pred": 0.6434087132582127,
+          "actual": 0.4645550527903469
+        },
+        {
+          "n": 124,
+          "pred": 0.7544678314928748,
+          "actual": 0.4032258064516129
+        },
+        {
+          "n": 32,
+          "pred": 0.806400604654211,
+          "actual": 0.375
+        }
+      ]
+    }
+  },
+  "adapted_contrast": {
+    "own_vs_pop": [
+      -0.03610834696717845,
+      -0.04547712638243461,
+      -0.027628434937007663
+    ],
+    "own_vs_wrong": [
+      -0.0668992718446602,
+      -0.08165392805321275,
+      -0.052583670912005824
+    ]
+  },
+  "adapted_personalization_lift": 0.052354358606389484,
+  "catalog_count": 256,
+  "blocks": {
+    "Cognitive tests": 69,
+    "Personality": 49,
+    "Product Preferences - Pricing": 41,
+    "Economic preferences": 36,
+    "Demographics": 14,
+    "Non-experimental heuristics and biases": 5,
+    "Economic preferences - intro": 2,
+    "Anchoring - African countries high": 2,
+    "Anchoring - redwood high": 2,
+    "Anchoring - African countries low": 2,
+    "Anchoring - redwood low": 2,
+    "Forward Flow": 1,
+    "False consensus": 1,
+    "Base-rate 30 engineers": 1,
+    "Disease-loss": 1,
+    "Linda-conjunction": 1,
+    "Outcome bias - success": 1,
+    "Less is More Gamble A": 1,
+    "Proportion dominance 1A": 1,
+    "Proportion dominance 2A": 1,
+    "Sunk cost - no": 1,
+    "Absolute vs. relative - jacket": 1,
+    "WTA/WTP Thaler - WTP noncertainty": 1,
+    "Allais Form 1": 1,
+    "Myside German": 1,
+    "Probability matching vs. maximizing - Problem 2": 1,
+    "Outcome bias - failure": 1,
+    "Sunk cost - yes": 1,
+    "WTA/WTP Thaler problem - WTA certainty": 1,
+    "Myside Ford": 1,
+    "Probability matching vs. maximizing - Problem 1": 1,
+    "Base-rate 70 engineers": 1,
+    "Disease - gain": 1,
+    "Less is More Gamble B": 1,
+    "Proportion dominance 1B": 1,
+    "Proportion dominance 2B": 1,
+    "Absolute vs. relative - calculator": 1,
+    "Allais Form 2": 1,
+    "Linda -no conjunction": 1,
+    "Less is More Gamble C": 1,
+    "Proportion dominance 1C": 1,
+    "Proportion dominance 2C": 1,
+    "WTA/WTP Thaler problem - WTP certainty": 1
+  }
+}

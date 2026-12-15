@@ -1,0 +1,3 @@
+# Reproduce
+Python 3.9+ standard library; no pip or GPU required. In this directory, obtain tree metadata (no participant rows): `gh api 'repos/OpenNeuroDatasets/ds006040/git/trees/70db5b19189043462a46772e814d70d252e8844d?recursive=1' > tree.json`.
+Run `python3 audit.py` then `python3 -O audit.py`. Public dataset bytes go to local data/; never commit them. prior-audit.py is the exact earlier public research implementation pinned in protocol.md; only its parsing and assignment routines are executed, not NumPy aggregation. Compare receipt excluding seconds. No live clock claims or formal ManagerBench promotion. Source dataset license CC0; paper and external code licenses distinct; no author code republished.

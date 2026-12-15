@@ -1,0 +1,35 @@
+{
+  "upstream_classes": [
+    "Individual",
+    "Outcome",
+    "Prospect",
+    "ValueFunction",
+    "WeightingFunction"
+  ],
+  "analytic_checks": 5,
+  "max_analytic_error": 0.0,
+  "train_n": 3908,
+  "train_groups": 58,
+  "population": 0.38491048593350385,
+  "ev_logit": [
+    -0.47700573224592113,
+    9.48818942270286
+  ],
+  "cpt_logit": [
+    -0.40131446819103384,
+    0.9527025756429339
+  ],
+  "dev_validation_macro_ce": {
+    "population": 0.6736986802796241,
+    "ev": 0.6606306145776781,
+    "cpt": 0.6782509652717474,
+    "raw_gb": 0.6715323301322642,
+    "cpt_gb": 0.6715323301322642
+  },
+  "selected_theory": "ev",
+  "theory_prediction_sha256": {
+    "dev_validation": "05f6b4d12cb6505a77378b22367bcf47ab987fb196b4cc3823c982ce0ba58ff3",
+    "external": "73c449f03126056f0c2e95fa50ad76c5178354784cd45c3ebdad5d6fca1b783d"
+  },
+  "limits": "CPT classes reused exactly with fixed canonical parameters and normalized relative payoffs, fitted observation link. GradientBoostingClassifier with CPT feature is not BEAST-GB. No RL fitting."
+}

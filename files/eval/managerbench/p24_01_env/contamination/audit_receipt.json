@@ -1,0 +1,157 @@
+{
+  "env_revision": "cdcf9465217d2b80aea03bb67c44d941eec6344a",
+  "builder_git_blob": "d015213b826d76e453a41eb6fa4d92f0b83d9ea3",
+  "source_people": 2058,
+  "env_counts": {
+    "train": 275567,
+    "validation": 34225,
+    "test": 33819
+  },
+  "people_by_split": {
+    "train": 1646,
+    "validation": 206,
+    "test": 206
+  },
+  "question_text_unique": {
+    "train": 14966,
+    "validation": 3548,
+    "test": 3627
+  },
+  "train_test_exact_text_overlap": 2622,
+  "train_validation_exact_text_overlap": 2564,
+  "test_wave4_qids": 84,
+  "replays": [
+    {
+      "chunks": 2,
+      "filter_people_before_aggregation": false,
+      "raw_picks_by_env_split": {
+        "validation": 3710,
+        "train": 23903,
+        "test": 3551
+      },
+      "unique_contributing_people_by_env_split": {
+        "validation": 70,
+        "train": 451,
+        "test": 67
+      },
+      "raw_question_ids": 68,
+      "kept_cohort_question_groups_min8": 224,
+      "builder_train_groups_before_simbench_filter_cap": 192,
+      "builder_train_groups_using_env_test_labels": 187,
+      "builder_train_groups_using_env_validation_labels": 180,
+      "env_test_raw_picks_in_builder_train_groups": 776,
+      "env_validation_raw_picks_in_builder_train_groups": 814,
+      "builder_train_unique_wave4_qids": 24,
+      "builder_train_qid_overlap_env_test_wave4": 24,
+      "builder_train_exact_normalized_stimulus_overlap_env_test": 23,
+      "test_study_exact_stimulus_overlaps": {
+        "wave4": 23,
+        "accuracy_nudges": 0,
+        "affective_priming": 0,
+        "consumer_minimalism": 0,
+        "context_effects": 0,
+        "default_eric": 0,
+        "digital_certification": 0,
+        "hiring_algorithms": 0,
+        "idea_evaluation": 0,
+        "infotainment": 0,
+        "junk_fees": 0,
+        "obedient_twins": 0,
+        "preference_redistribution": 0,
+        "privacy": 0,
+        "promiscuous_donors": 0,
+        "quantitative_intuition": 0,
+        "recommendation_algorithms": 0,
+        "story_beliefs": 0,
+        "targeting_fairness": 0
+      }
+    },
+    {
+      "chunks": 7,
+      "filter_people_before_aggregation": false,
+      "raw_picks_by_env_split": {
+        "validation": 10918,
+        "train": 87238,
+        "test": 10918
+      },
+      "unique_contributing_people_by_env_split": {
+        "validation": 206,
+        "train": 1646,
+        "test": 206
+      },
+      "raw_question_ids": 68,
+      "kept_cohort_question_groups_min8": 224,
+      "builder_train_groups_before_simbench_filter_cap": 192,
+      "builder_train_groups_using_env_test_labels": 192,
+      "builder_train_groups_using_env_validation_labels": 192,
+      "env_test_raw_picks_in_builder_train_groups": 2380,
+      "env_validation_raw_picks_in_builder_train_groups": 2376,
+      "builder_train_unique_wave4_qids": 24,
+      "builder_train_qid_overlap_env_test_wave4": 24,
+      "builder_train_exact_normalized_stimulus_overlap_env_test": 23,
+      "test_study_exact_stimulus_overlaps": {
+        "wave4": 23,
+        "accuracy_nudges": 0,
+        "affective_priming": 0,
+        "consumer_minimalism": 0,
+        "context_effects": 0,
+        "default_eric": 0,
+        "digital_certification": 0,
+        "hiring_algorithms": 0,
+        "idea_evaluation": 0,
+        "infotainment": 0,
+        "junk_fees": 0,
+        "obedient_twins": 0,
+        "preference_redistribution": 0,
+        "privacy": 0,
+        "promiscuous_donors": 0,
+        "quantitative_intuition": 0,
+        "recommendation_algorithms": 0,
+        "story_beliefs": 0,
+        "targeting_fairness": 0
+      }
+    },
+    {
+      "chunks": 7,
+      "filter_people_before_aggregation": true,
+      "raw_picks_by_env_split": {
+        "train": 87238
+      },
+      "unique_contributing_people_by_env_split": {
+        "train": 1646
+      },
+      "raw_question_ids": 68,
+      "kept_cohort_question_groups_min8": 224,
+      "builder_train_groups_before_simbench_filter_cap": 192,
+      "builder_train_groups_using_env_test_labels": 0,
+      "builder_train_groups_using_env_validation_labels": 0,
+      "env_test_raw_picks_in_builder_train_groups": 0,
+      "env_validation_raw_picks_in_builder_train_groups": 0,
+      "builder_train_unique_wave4_qids": 24,
+      "builder_train_qid_overlap_env_test_wave4": 24,
+      "builder_train_exact_normalized_stimulus_overlap_env_test": 23,
+      "test_study_exact_stimulus_overlaps": {
+        "wave4": 23,
+        "accuracy_nudges": 0,
+        "affective_priming": 0,
+        "consumer_minimalism": 0,
+        "context_effects": 0,
+        "default_eric": 0,
+        "digital_certification": 0,
+        "hiring_algorithms": 0,
+        "idea_evaluation": 0,
+        "infotainment": 0,
+        "junk_fees": 0,
+        "obedient_twins": 0,
+        "preference_redistribution": 0,
+        "privacy": 0,
+        "promiscuous_donors": 0,
+        "quantitative_intuition": 0,
+        "recommendation_algorithms": 0,
+        "story_beliefs": 0,
+        "targeting_fairness": 0
+      }
+    }
+  ],
+  "limitations": "Current builder reproduction using pinned upstream data; min_n=8, sex_age, seed20261203, before SimBench filter and source cap. No exact v4 artifact or original row manifest; not measured historical checkpoint contamination. Shared question across held people is intentional in person holdout; distinct question holdout separate. Exact normalized text alone does not establish semantic equivalence. No raw IDs/questions exported."
+}
