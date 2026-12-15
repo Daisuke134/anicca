@@ -404,3 +404,5 @@
 - 2026-11-26 / Muse / gate run 45736956155: 全フロー失敗。原因は自PRの repeat.commands インデント誤り（parse error、01/02）＋ cascade（03-05）。sibling の実証形に合わせて修正し再dispatchする。
 - 2026-11-27 / Cursor / T1127-1915-MARITIME-SIM-WIRE: Railway /lm のサインイン後にオンボーディング回答を集め、サーバ側で Maritime /chat の sim payload へ写像する。iOS の self_love / letting_go / procrastination は sim enum に無く、改名せず fail closed。モデルは未変更。ローカルのデプロイ済み server /chat は focus+stress+weekly+hour 9 で 200。api.maritime.sh は認証なしで 403。実ユーザー数は数えていない。
 - 2026-12-14 / Codex / fix/survey-privacy-1214 / 3問アンケートの端末保存と任意共有を分離。
+
+- 2026-12-15 / Codex / R-07: Psych-101同一500件の選択系列を直接予測する共通採点器を実装。記号の対応だけを反転し、窓外と単一選択肢を記録。採点前に入力763通りの一致を確認。
