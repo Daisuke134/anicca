@@ -292,6 +292,108 @@ struct DecisionRecorderTests {
         return (200, try! JSONSerialization.data(withJSONObject: ["accepted": true, "record_id": row["record_id"]!]))
     }
 
+    @Test("Rejected chat and push decisions stop only their own callbacks, including after restart")
+    func rejectedParent() async throws {
+        for push in [false, true] {
+            let (r, d) = freshRecorder()
+            let t = Date()
+            let id = (push ? "anicca-dm" : "chat-") + UUID().uuidString
+            r.account = { "member-B" }
+            r.setConsent(true, at: t - 2)
+            r.chatReplyShown(caseId: id, priorTurns: 0, answers: [:], at: t, production: true)
+            let otherOwner = r.pending
+            r.account = { "member-A" }
+            r.setConsent(true, at: t - 2)
+            if push {
+                r.bindReminders([id], permission: r.surveyPermission)
+                r.pushReminder(caseId: id, deliveredAt: t, outcome: "notification_opened",
+                               outcomeAt: t + 1, production: true)
+            } else {
+                r.chatReplyShown(caseId: id, priorTurns: 0, answers: [:], at: t, production: true)
+            }
+            let parent = try #require(r.pending.first)
+            let start = r.pending.count
+            r.chatReplyShown(caseId: "keep", priorTurns: 1, answers: [:], at: t - 1, production: true)
+            let keep = Array(r.pending.dropFirst(start))
+            r.record("completed_step", caseId: id, at: t + 3)
+            let before = r.pending
+            connect(r)
+            r.upload = { _ in (503, Data()) }
+            await r.flush()
+            #expect(r.pending == before)
+            var attempted: [Data] = []
+            r.upload = { request in
+                guard let body = request.httpBody else { return nil }
+                attempted.append(body)
+                return body == parent ? (422, Data()) : ack(body)
+            }
+            await r.flush()
+            #expect(attempted == [parent] + keep)
+            #expect(r.pending.isEmpty)
+            let restarted = DecisionRecorder()
+            restarted.defaults = d
+            restarted.account = { "member-A" }
+            restarted.baseURL = { nil }
+            // A goal after the rejected decision must not move to the earlier "keep" case.
+            #expect(restarted.latestCase(within: 60, now: t + 4) == nil)
+            restarted.record("responded", caseId: id, at: t + 4)
+            #expect(restarted.pending.isEmpty)
+            restarted.record("responded", caseId: "keep", at: t + 5)
+            #expect(restarted.pending.count == 1)
+            restarted.setConsent(false)
+            let revoked = try restarted.pending.map { try decode($0)["record"] as? [String: Any] }
+            #expect(revoked.allSatisfy { $0?["event"] as? String == "consent_revoked" })
+            #expect(Set(revoked.compactMap { $0?["case_id"] as? String }) == Set([id, "keep"]))
+            restarted.account = { "member-B" }
+            #expect(restarted.pending == otherOwner)
+        }
+    }
+
+    @Test("A 422 on an event cannot suppress the rest of an accepted case")
+    func rejectedEventOnly() async throws {
+        let (r, _) = freshRecorder()
+        r.setConsent(true)
+        r.chatReplyShown(caseId: "chat", priorTurns: 0, answers: [:], production: true)
+        r.record("responded", caseId: "chat")
+        let queued = r.pending
+        let shown = queued[1]
+        connect(r)
+        var attempted: [Data] = []
+        r.upload = { request in
+            guard let body = request.httpBody else { return nil }
+            attempted.append(body)
+            return body == shown ? (422, Data()) : ack(body)
+        }
+        await r.flush()
+        #expect(attempted == queued)
+        #expect(r.pending.isEmpty)
+    }
+
+    @Test("A queued repeat reminder can establish its own accepted parent")
+    func repeatedReminderAfterRejection() async throws {
+        let (r, _) = freshRecorder()
+        let t = Date()
+        r.setConsent(true, at: t)
+        r.bindReminders(["push"], permission: r.surveyPermission)
+        r.pushReminder(caseId: "push", deliveredAt: t, production: true)
+        let parent = try #require(r.pending.first)
+        r.pushReminder(caseId: "push", deliveredAt: t, outcome: "notification_opened",
+                       outcomeAt: t + 2, production: true)
+        let retry = Array(r.pending.dropFirst(2))
+        connect(r)
+        var attempted: [Data] = []
+        r.upload = { request in
+            guard let body = request.httpBody else { return nil }
+            attempted.append(body)
+            return attempted.count == 1 ? (422, Data()) : ack(body)
+        }
+        await r.flush()
+        #expect(attempted == [parent] + retry)
+        r.baseURL = { nil }
+        r.record("completed_step", caseId: "push", at: t + 3)
+        #expect(r.pending.count == 1)
+    }
+
     @Test("withdrawal survives 422, transient errors, mismatched ACK and restart")
     func withdrawalRetry() async throws {
         let (r, d) = freshRecorder()
