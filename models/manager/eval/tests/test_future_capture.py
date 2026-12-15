@@ -38,3 +38,15 @@ class TestFutureCapture(unittest.TestCase):
         self.assertIn('v13-future-other',tail)
         self.assertIn('v13-future-edit',tail)
         self.assertTrue(tail.rstrip().endswith('takeScreenshot: future-05-edit'))
+
+    def test_japanese_keyboard_does_not_block_comparison(self):
+        tail = (FLOWS / 'future-comparison.yaml').read_text()
+        self.assertNotIn('hideKeyboard', tail)
+        for field, phrase in [('routine', '夜は寝る前にスマホで動画を見る'),
+                              ('alternative', '夜はスマホを机に置いて本を読む')]:
+            typed = tail.index(f'inputText: "{phrase}"')
+            proof = tail.index('assertVisible: { id: "v13-future-' + field + '", text: "' + phrase + '" }')
+            self.assertLess(typed, proof)
+            self.assertLess(proof, tail.index('- swipe:'))
+        self.assertLess(tail.index('- swipe:'), tail.index('takeScreenshot: future-01-input'))
+        self.assertIn('id: "v13-future-preview", text: "30日後の暮らしを比べる"', tail)

@@ -8,16 +8,23 @@ appId: ai.anicca.app.ios
     direction: DOWN
 - tapOn: { id: "v13-future-routine" }
 - inputText: "夜は寝る前にスマホで動画を見る"
-- hideKeyboard
+- assertVisible: { id: "v13-future-routine", text: "夜は寝る前にスマホで動画を見る" }
 - scrollUntilVisible:
     element: { id: "v13-future-alternative" }
     direction: DOWN
 - tapOn: { id: "v13-future-alternative" }
 - inputText: "夜はスマホを机に置いて本を読む"
-- hideKeyboard
+- assertVisible: { id: "v13-future-alternative", text: "夜はスマホを机に置いて本を読む" }
+# Scroll the image, above the Japanese keyboard. The preview button resigns focus.
+- swipe:
+    start: "50%,39%"
+    end: "50%,11%"
+    duration: 850
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element: { id: "v13-future-preview" }
     direction: DOWN
+- assertVisible: { id: "v13-future-preview", text: "30日後の暮らしを比べる" }
 - takeScreenshot: future-01-input
 - tapOn: { id: "v13-future-preview" }
 - scrollUntilVisible:
