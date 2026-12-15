@@ -1,0 +1,48 @@
+{
+  "local": [
+    {
+      "source": "Anicca",
+      "policy": "Manager v2",
+      "n": 252,
+      "ics": 336.0,
+      "normalized_vs_silence": 0.0,
+      "surfaced": 0,
+      "counts": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 126,
+        "fn": 126
+      },
+      "hard_violations": 0,
+      "unparsed": 252,
+      "both_right": 0,
+      "pairs": 126,
+      "precision": null,
+      "high_value_recall": 0.0,
+      "sha256": "a0b16dd95a0370b293720668ffdf488e7a7b28859f6daf9536bca7ec034476ee"
+    },
+    {
+      "source": "Anicca",
+      "policy": "Qwen3-4B-Instruct-2507",
+      "n": 252,
+      "ics": 439.0,
+      "normalized_vs_silence": -30.6548,
+      "surfaced": 29,
+      "counts": {
+        "tp": 14,
+        "fp": 15,
+        "tn": 111,
+        "fn": 112
+      },
+      "hard_violations": 14,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 126,
+      "precision": 0.4827586206896552,
+      "high_value_recall": 0.1111111111111111,
+      "sha256": "292d0bcf5c1d30bda47ab7e3de3ff53d390ea849ce3d206386d067345934d103"
+    }
+  ],
+  "never": 336.0,
+  "inputs_sha256": "e604e5e48599ca05acdd425730e21619f362fc13172aa6b43f48c664b4df7ae5"
+}

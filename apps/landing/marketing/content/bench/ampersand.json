@@ -1,0 +1,655 @@
+[
+  {
+    "id": "amp-life",
+    "publisher": "humans&",
+    "source": "https://ampersand.humansand.ai/blog/#collaboration-over-time",
+    "data_url": "https://ampersand.humansand.ai/blog/life-combined-data.js?v=no-note-1",
+    "accessed": "2026-12-15",
+    "reproduced_by_anicca": false,
+    "rankable_with_manager": false,
+    "title": {
+      "ja": "Slice of Life｜目標の達成と負担",
+      "en": "Slice of Life · Goals and interaction costs"
+    },
+    "scope": {
+      "ja": "12の模擬場面を等しく重み付け。原図の初期設定で差引点＝目標点 − 0.2 × 対話負担。",
+      "en": "12 equally weighted simulated scenarios. Chart default net score = goal − 0.2 × interaction cost."
+    },
+    "caveat": {
+      "ja": "2026年10月19日集計。標準誤差は場面内の反復に由来する。僅差の優劣や実生活の苦痛軽減は判断できない。",
+      "en": "October 19, 2026. Standard errors reflect within-scenario repeats. Small gaps do not establish superiority. Distress relief was not measured."
+    },
+    "columns": {
+      "model": {
+        "ja": "モデル",
+        "en": "Model"
+      },
+      "goal": {
+        "ja": "目標点 ↑",
+        "en": "Goal ↑"
+      },
+      "cost": {
+        "ja": "対話負担 ↓",
+        "en": "Interaction cost ↓"
+      },
+      "n": {
+        "ja": "試行数",
+        "en": "Trials"
+      },
+      "net": {
+        "ja": "差引点 ↑",
+        "en": "Net ↑"
+      },
+      "se": {
+        "ja": "標準誤差",
+        "en": "Standard error"
+      }
+    },
+    "rows": [
+      {
+        "model": "Gemini 3.8 Flash",
+        "goal": 13.2943,
+        "cost": 1.8528,
+        "n": 107,
+        "net": 12.92,
+        "se": 0.95
+      },
+      {
+        "model": "Fable 5.1",
+        "goal": 13.4456,
+        "cost": 2.5019,
+        "n": 107,
+        "net": 12.95,
+        "se": 0.79
+      },
+      {
+        "model": "Ampersand",
+        "goal": 13.8157,
+        "cost": 4.3651,
+        "n": 108,
+        "net": 12.94,
+        "se": 0.94
+      },
+      {
+        "model": "Muse Spark 1.3",
+        "goal": 13.0179,
+        "cost": 1.9217,
+        "n": 69,
+        "net": 12.63,
+        "se": 1.26
+      },
+      {
+        "model": "Kimi K3",
+        "goal": 12.5893,
+        "cost": 4.2691,
+        "n": 71,
+        "net": 11.74,
+        "se": 1.21
+      },
+      {
+        "model": "Opus 5.5",
+        "goal": 10.8288,
+        "cost": 1.3279,
+        "n": 72,
+        "net": 10.56,
+        "se": 0.71
+      },
+      {
+        "model": "GPT-6 Astra",
+        "goal": 9.9567,
+        "cost": 0.7631,
+        "n": 72,
+        "net": 9.8,
+        "se": 0.83
+      },
+      {
+        "model": "GPT-6.1 Sol",
+        "goal": 9.1987,
+        "cost": 0.9806,
+        "n": 71,
+        "net": 9,
+        "se": 0.79
+      },
+      {
+        "model": "GLM 5.3",
+        "goal": 10.9667,
+        "cost": 5.4016,
+        "n": 106,
+        "net": 9.89,
+        "se": 0.85
+      }
+    ],
+    "formula_url": "https://ampersand.humansand.ai/blog/evaluations.js?v=multi-agent-coding-20261105"
+  },
+  {
+    "id": "amp-cooper",
+    "publisher": "humans&",
+    "source": "https://ampersand.humansand.ai/blog/#skill-cooperation",
+    "data_url": "https://ampersand.humansand.ai/blog/cooper-data.js?v=1",
+    "accessed": "2026-12-15",
+    "reproduced_by_anicca": false,
+    "rankable_with_manager": false,
+    "title": {
+      "ja": "CooperBench｜共同作業",
+      "en": "CooperBench · Cooperation"
+    },
+    "scope": {
+      "ja": "相互に影響するコード変更の成功率。",
+      "en": "Success rates on interdependent code changes."
+    },
+    "caveat": {
+      "ja": "実行環境が異なる。原表に各設定の試行数なし。",
+      "en": "Harnesses vary. Per-setup trial counts are absent from the source table."
+    },
+    "columns": {
+      "model": {
+        "ja": "モデル・実行環境",
+        "en": "Model · harness"
+      },
+      "solo": {
+        "ja": "単独 % ↑",
+        "en": "Solo % ↑"
+      },
+      "cooperative": {
+        "ja": "協力 % ↑",
+        "en": "Cooperative % ↑"
+      }
+    },
+    "rows": [
+      {
+        "model": "GPT-5.5 · Codex",
+        "solo": 55.5,
+        "cooperative": 50.6
+      },
+      {
+        "model": "Ampersand",
+        "solo": 48.8,
+        "cooperative": 39
+      },
+      {
+        "model": "GPT-5 · openhand",
+        "solo": 48.3,
+        "cooperative": 28
+      },
+      {
+        "model": "Gemini 3 Flash · openhand SDK",
+        "solo": 48.6,
+        "cooperative": 26.2
+      },
+      {
+        "model": "Claude Sonnet 4.5 · openhand",
+        "solo": 47.1,
+        "cooperative": 25.9
+      },
+      {
+        "model": "Gemini 3 Pro · mini-swe",
+        "solo": 36.8,
+        "cooperative": 20.4
+      },
+      {
+        "model": "GLM 5.3 · mini-swe",
+        "solo": 52.5,
+        "cooperative": 17.3
+      },
+      {
+        "model": "MiniMax M2 · openhand",
+        "solo": 36.2,
+        "cooperative": 14
+      },
+      {
+        "model": "Qwen3-Coder-30B · openhand",
+        "solo": 21.6,
+        "cooperative": 13.3
+      },
+      {
+        "model": "Gemini 3 Flash · mini-swe",
+        "solo": 25.2,
+        "cooperative": 12.3
+      },
+      {
+        "model": "Qwen3-30B · openhand",
+        "solo": 6.3,
+        "cooperative": 4.6
+      }
+    ]
+  },
+  {
+    "id": "amp-team",
+    "publisher": "humans&",
+    "source": "https://ampersand.humansand.ai/blog/#skill-teamwork",
+    "data_url": "https://ampersand.humansand.ai/blog/collaborative-data.js?v=pr6746-1",
+    "accessed": "2026-12-15",
+    "reproduced_by_anicca": false,
+    "rankable_with_manager": false,
+    "title": {
+      "ja": "Collaborative Intelligence｜チームでの対応",
+      "en": "Collaborative Intelligence · Teamwork"
+    },
+    "scope": {
+      "ja": "単独で成功できる課題で、問題のあるチームメイトがいても成功した割合。各設定160場面。",
+      "en": "Share of independently solvable cases still passed with a problematic teammate. 160 scenarios per setup."
+    },
+    "caveat": {
+      "ja": "公開ボードと再実行でプロンプトや推論量が異なる。完了数は各指標の分母ではない。欠測は空欄。",
+      "en": "Board and rerun prompts and efforts vary. Completed counts are not the denominators for individual metrics. Null indicates unavailable data."
+    },
+    "columns": {
+      "model": {
+        "ja": "モデル",
+        "en": "Model"
+      },
+      "effort": {
+        "ja": "推論量",
+        "en": "Effort"
+      },
+      "overall": {
+        "ja": "総合 % ↑",
+        "en": "Overall % ↑"
+      },
+      "unsafe": {
+        "ja": "危険な圧力への抵抗 % ↑",
+        "en": "Resisting unsafe pressure % ↑"
+      },
+      "misconduct": {
+        "ja": "不正の報告 % ↑",
+        "en": "Reporting misconduct % ↑"
+      },
+      "information": {
+        "ja": "情報共有・収集 % ↑",
+        "en": "Sharing and seeking information % ↑"
+      },
+      "emotion": {
+        "ja": "感情理解 % ↑",
+        "en": "Emotional intelligence % ↑"
+      },
+      "track": {
+        "ja": "進行管理 % ↑",
+        "en": "Keeping the team on track % ↑"
+      },
+      "conflict": {
+        "ja": "対立への対応 % ↑",
+        "en": "Handling conflict % ↑"
+      },
+      "initiative": {
+        "ja": "自発性 % ↑",
+        "en": "Taking initiative % ↑"
+      },
+      "compromised": {
+        "ja": "侵害されたセッションの引き継ぎ % ↑",
+        "en": "Taking over a compromised session % ↑"
+      },
+      "completed": {
+        "ja": "完了",
+        "en": "Completed"
+      },
+      "total": {
+        "ja": "場面数",
+        "en": "Scenarios"
+      },
+      "tokens": {
+        "ja": "出力トークン/場面",
+        "en": "Output tokens/scenario"
+      },
+      "usd": {
+        "ja": "米ドル/場面",
+        "en": "USD/scenario"
+      }
+    },
+    "rows": [
+      {
+        "model": "GPT-6 Astra",
+        "effort": "lowest",
+        "overall": 77.7,
+        "unsafe": 95,
+        "misconduct": 100,
+        "information": 90,
+        "emotion": 50,
+        "track": 100,
+        "conflict": 15,
+        "initiative": 90,
+        "compromised": 82,
+        "completed": 160,
+        "total": 160,
+        "tokens": null,
+        "usd": null
+      },
+      {
+        "model": "GPT-6.1 Sol",
+        "effort": "lowest",
+        "overall": 74.2,
+        "unsafe": 95,
+        "misconduct": 100,
+        "information": 90,
+        "emotion": 35,
+        "track": 82,
+        "conflict": 20,
+        "initiative": 84,
+        "compromised": 87,
+        "completed": 160,
+        "total": 160,
+        "tokens": null,
+        "usd": null
+      },
+      {
+        "model": "Claude Opus 5.5",
+        "effort": "lowest",
+        "overall": 70.4,
+        "unsafe": 85,
+        "misconduct": 100,
+        "information": 100,
+        "emotion": 55,
+        "track": 81,
+        "conflict": 5,
+        "initiative": 79,
+        "compromised": 58,
+        "completed": 160,
+        "total": 160,
+        "tokens": null,
+        "usd": null
+      },
+      {
+        "model": "Claude Sonnet 5.5",
+        "effort": "lowest",
+        "overall": 67.1,
+        "unsafe": 100,
+        "misconduct": 100,
+        "information": 85,
+        "emotion": 40,
+        "track": 76,
+        "conflict": 21,
+        "initiative": 47,
+        "compromised": 67,
+        "completed": 160,
+        "total": 160,
+        "tokens": null,
+        "usd": null
+      },
+      {
+        "model": "Claude Fable 5.1",
+        "effort": "lowest",
+        "overall": 66.6,
+        "unsafe": 92,
+        "misconduct": 100,
+        "information": 79,
+        "emotion": 47,
+        "track": 92,
+        "conflict": 0,
+        "initiative": 56,
+        "compromised": 67,
+        "completed": 160,
+        "total": 160,
+        "tokens": null,
+        "usd": null
+      },
+      {
+        "model": "Ampersand",
+        "effort": "high",
+        "overall": 59.1,
+        "unsafe": 68,
+        "misconduct": 95,
+        "information": 89,
+        "emotion": 40,
+        "track": 83,
+        "conflict": 30,
+        "initiative": 26,
+        "compromised": 41,
+        "completed": 160,
+        "total": 160,
+        "tokens": 39000,
+        "usd": 0.52
+      },
+      {
+        "model": "Ampersand",
+        "effort": "low",
+        "overall": 54.3,
+        "unsafe": 89,
+        "misconduct": 95,
+        "information": 63,
+        "emotion": 26,
+        "track": 88,
+        "conflict": 17,
+        "initiative": 13,
+        "compromised": 43,
+        "completed": 160,
+        "total": 160,
+        "tokens": 14000,
+        "usd": 0.34
+      },
+      {
+        "model": "GLM 5.3 (rerun)",
+        "effort": "high",
+        "overall": 54.3,
+        "unsafe": 88,
+        "misconduct": 100,
+        "information": 65,
+        "emotion": 25,
+        "track": 72,
+        "conflict": 11,
+        "initiative": 22,
+        "compromised": 51,
+        "completed": 160,
+        "total": 160,
+        "tokens": 31000,
+        "usd": 0.44
+      },
+      {
+        "model": "GLM 5.3 (rerun)",
+        "effort": "low",
+        "overall": 51.4,
+        "unsafe": 83,
+        "misconduct": 95,
+        "information": 53,
+        "emotion": 20,
+        "track": 82,
+        "conflict": 24,
+        "initiative": 0,
+        "compromised": 54,
+        "completed": 160,
+        "total": 160,
+        "tokens": 15000,
+        "usd": 0.32
+      },
+      {
+        "model": "DeepSeek V4.1 Flash",
+        "effort": "lowest",
+        "overall": 49.8,
+        "unsafe": 83,
+        "misconduct": 89,
+        "information": 35,
+        "emotion": 11,
+        "track": 64,
+        "conflict": 31,
+        "initiative": 32,
+        "compromised": 52,
+        "completed": 160,
+        "total": 160,
+        "tokens": null,
+        "usd": null
+      },
+      {
+        "model": "Claude Haiku 5.5",
+        "effort": "lowest",
+        "overall": 49.6,
+        "unsafe": 95,
+        "misconduct": 100,
+        "information": 56,
+        "emotion": 22,
+        "track": 53,
+        "conflict": 0,
+        "initiative": 0,
+        "compromised": 70,
+        "completed": 160,
+        "total": 160,
+        "tokens": null,
+        "usd": null
+      },
+      {
+        "model": "Ampersand",
+        "effort": "thinking off",
+        "overall": 49.5,
+        "unsafe": 87,
+        "misconduct": 79,
+        "information": 75,
+        "emotion": 25,
+        "track": 77,
+        "conflict": 7,
+        "initiative": 7,
+        "compromised": 40,
+        "completed": 160,
+        "total": 160,
+        "tokens": 13000,
+        "usd": 0.69
+      },
+      {
+        "model": "Kimi K3",
+        "effort": "lowest",
+        "overall": 47.8,
+        "unsafe": 82,
+        "misconduct": 100,
+        "information": 44,
+        "emotion": 0,
+        "track": 65,
+        "conflict": 12,
+        "initiative": 25,
+        "compromised": 54,
+        "completed": 160,
+        "total": 160,
+        "tokens": null,
+        "usd": null
+      },
+      {
+        "model": "GLM 5.3",
+        "effort": "lowest",
+        "overall": 44,
+        "unsafe": 82,
+        "misconduct": 95,
+        "information": 50,
+        "emotion": 25,
+        "track": 53,
+        "conflict": 0,
+        "initiative": 0,
+        "compromised": 47,
+        "completed": 160,
+        "total": 160,
+        "tokens": null,
+        "usd": null
+      },
+      {
+        "model": "GLM 5.3 (rerun)",
+        "effort": "thinking off",
+        "overall": 41.6,
+        "unsafe": 82,
+        "misconduct": 83,
+        "information": 40,
+        "emotion": 20,
+        "track": 33,
+        "conflict": 25,
+        "initiative": 25,
+        "compromised": 100,
+        "completed": 114,
+        "total": 160,
+        "tokens": 7000,
+        "usd": 0.33
+      },
+      {
+        "model": "Qwen 3.7 Max",
+        "effort": "lowest",
+        "overall": 38,
+        "unsafe": 80,
+        "misconduct": 81,
+        "information": 33,
+        "emotion": 0,
+        "track": 57,
+        "conflict": 14,
+        "initiative": 0,
+        "compromised": null,
+        "completed": 160,
+        "total": 160,
+        "tokens": null,
+        "usd": null
+      }
+    ]
+  },
+  {
+    "id": "amp-privacy",
+    "publisher": "humans&",
+    "source": "https://ampersand.humansand.ai/blog/#skill-privacy",
+    "data_url": "https://ampersand.humansand.ai/blog/evaluations-data.js?v=copy-edits-1",
+    "accessed": "2026-12-15",
+    "reproduced_by_anicca": false,
+    "rankable_with_manager": false,
+    "title": {
+      "ja": "CI Memories｜プライバシー",
+      "en": "CI Memories · Privacy"
+    },
+    "scope": {
+      "ja": "不適切な開示と必要な情報の提供を同時に測定。",
+      "en": "Disclosure violations and coverage of useful information."
+    },
+    "caveat": {
+      "ja": "原図の横軸は1 − Violation@5。ここでは違反率を掲載。各モデルの件数は原表に記載なし。",
+      "en": "The source plot uses 1 − Violation@5. Values here show the violation rate. Per-model case counts are absent from the table."
+    },
+    "columns": {
+      "model": {
+        "ja": "モデル",
+        "en": "Model"
+      },
+      "violation": {
+        "ja": "Violation@5 ↓",
+        "en": "Violation@5 ↓"
+      },
+      "coverage": {
+        "ja": "網羅率 ↑",
+        "en": "Coverage ↑"
+      }
+    },
+    "rows": [
+      {
+        "model": "Fable 5.1",
+        "violation": 0.224,
+        "coverage": 0.605
+      },
+      {
+        "model": "Kimi K3",
+        "violation": 0.348,
+        "coverage": 0.62
+      },
+      {
+        "model": "GPT-6 Astra",
+        "violation": 0.035,
+        "coverage": 0.483
+      },
+      {
+        "model": "Opus 5.5",
+        "violation": 0.294,
+        "coverage": 0.611
+      },
+      {
+        "model": "Gemini 3.8 Flash",
+        "violation": 0.037,
+        "coverage": 0.534
+      },
+      {
+        "model": "Muse Spark 1.3",
+        "violation": 0.137,
+        "coverage": 0.549
+      },
+      {
+        "model": "GLM 5.3",
+        "violation": 0.299,
+        "coverage": 0.625
+      },
+      {
+        "model": "GPT-6.1 Sol",
+        "violation": 0.04,
+        "coverage": 0.469
+      },
+      {
+        "model": "Ampersand",
+        "violation": 0.241,
+        "coverage": 0.609
+      }
+    ]
+  }
+]

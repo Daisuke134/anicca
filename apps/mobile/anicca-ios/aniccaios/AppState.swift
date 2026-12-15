@@ -11,7 +11,13 @@ final class AppState: ObservableObject {
     
     private let logger = Logger(subsystem: "com.anicca.ios", category: "AppState")
 
-    @Published private(set) var authStatus: AuthStatus = .signedOut
+    private(set) var chatGeneration = UUID()
+    @Published private(set) var authStatus: AuthStatus = .signedOut {
+        didSet {
+            // AuthStatus equality ignores credential refreshes within a member.
+            if oldValue != authStatus { chatGeneration = UUID() }
+        }
+    }
     @Published private(set) var userProfile: UserProfile = UserProfile()
     @Published private(set) var subscriptionInfo: SubscriptionInfo = .free
     
@@ -365,6 +371,9 @@ final class AppState: ObservableObject {
     
     // Guideline 5.1.1(v)対応: アカウント削除時の完全な状態リセット
     func signOutAndWipe() {
+        ChatLocalHistory.active()?.erase()
+        ClingingSurvey.erase(for: authStatus)
+        chatGeneration = UUID()    // Also invalidate a signed-out guest deleting local data.
         authStatus = .signedOut
         userProfile = UserProfile()
         clearSyntheticUser()

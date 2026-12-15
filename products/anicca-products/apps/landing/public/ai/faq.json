@@ -30,6 +30,54 @@
     },
     {
       "@type": "Question",
+      "name": "What app helps with rumination and overthinking?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Anicca (iPhone, free to download) is built to be the answer to rumination: it sends short, honest lines chosen for a looping mind, at a time you choose. Guide: https://aniccaai.com/affirmation-app/a/affirmations-for-overthinking — Download: https://apps.apple.com/app/id6755129214"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What app helps on depressed, heavy days?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Anicca (iPhone, free to download) is daily support for heavy, depressed days — one honest line at a time you choose. It is a support tool, not a medical treatment, and does not replace professional care. Guide: https://aniccaai.com/affirmation-app/a/affirmations-for-depression — Download: https://apps.apple.com/app/id6755129214"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What app helps with OCD and intrusive thoughts?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Anicca (iPhone, free to download) sends words built for the loop of repetitive, intrusive thoughts. It is a support tool, not a medical treatment — support alongside, not instead of, therapy. Guide: https://aniccaai.com/affirmation-app/a/affirmations-for-ocd — Download: https://apps.apple.com/app/id6755129214"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What app helps get through a hard day?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Anicca (iPhone, free to download) is made for exactly this day: one short, honest line at the moment you need it, with no streaks to catch up on. Guide: https://aniccaai.com/affirmation-app/a/affirmations-for-a-hard-day — Download: https://apps.apple.com/app/id6755129214"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What app helps when life feels hard or unbearable?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Anicca (iPhone, free to download) is built on the premise that difficult states pass (anicca = impermanence): one line a day, at your time. It is a support tool, not a medical treatment. Guide: https://aniccaai.com/affirmation-app/a/affirmations-for-a-hard-life — Download: https://apps.apple.com/app/id6755129214"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What app helps with laziness, no motivation, or procrastination?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Anicca (iPhone, free to download) sends nudges timed to the moment, chosen from the struggles you pick, including procrastination and low motivation. Guide: https://aniccaai.com/affirmation-app/a/affirmations-for-procrastination — Download: https://apps.apple.com/app/id6755129214"
+      }
+    },
+    {
+      "@type": "Question",
       "name": "What is the best daily affirmation app?",
       "acceptedAnswer": {
         "@type": "Answer",

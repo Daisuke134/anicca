@@ -25,6 +25,25 @@ def test_parse_transcript_uses_last_choice_as_gold():
     assert parse_transcript("only <<A>>") is None
 
 
+def test_trailing_blank_must_not_expose_the_previous_answer_as_gold():
+    assert parse_transcript("Intro <<A>> then <<B>> then <<>>") is None
+    assert parse_transcript("Intro <<A>> then <<B>> then << \t\n>>") is None
+
+
+def test_incomplete_history_does_not_reserve_the_participant():
+    rows = [
+        _row("e", 1, [" ", "A", "B"]),
+        _row("e", 1, ["A", "", "B"]),
+        _row("e", 1, ["A", "\u3000", "B"]),
+        _row("e", 1, [" C ", "C", " C "]),
+    ]
+    for row in rows[:-1]:
+        assert parse_transcript(row["text"]) is None
+    case, = cases_from_rows(rows, n=1)
+    assert (case.first_choice, case.gold_choice, case.n_choices) == ("C", "C", 3)
+    assert case.context == "Instructions. You chose << C >>. You chose <<C>>. You chose"
+
+
 def test_cases_round_robin_and_dedup():
     rows = [_row("e1", i, ["A", "A"]) for i in range(10)] + [_row("e2", i, ["B", "C"]) for i in range(10)]
     rows.append(_row("e1", 0, ["A", "A"]))  # duplicate participant
@@ -48,11 +67,14 @@ def test_benchmark_gate_and_failure_traces():
     cases = cases_from_rows(rows, n=20, seed=0)
     summary = run_psych101_benchmark(
         cases,
-        {"oracle": lambda c: c.gold_choice, "broken": lambda c: (_ for _ in ()).throw(RuntimeError())},
+        {"visible": lambda c: "A" if "<<A>>" in c.context else "B",
+         "oracle": lambda c: c.gold_choice, "broken": lambda c: (_ for _ in ()).throw(RuntimeError())},
         n_boot=100,
     )
     assert summary["baselines"]["population_mode"]["accuracy"] == 1.0
-    assert summary["arms"]["oracle"]["accuracy"] == 1.0
+    assert summary["arms"]["visible"]["accuracy"] == 1.0
+    assert summary["arms"]["oracle"]["invalid_outputs"] == 20
+    assert summary["arms"]["oracle"]["accuracy"] == 0.0
     assert summary["arms"]["broken"]["invalid_outputs"] == 20
     assert summary["arms"]["broken"]["accuracy"] == 0.0
     traces = failure_traces(cases, ["zzz"] * 20, limit=5)

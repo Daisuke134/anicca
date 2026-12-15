@@ -1,0 +1,100 @@
+{
+  "source": "03a2a2fccb7b72d41f660c26f6a2c10b7ba8e78ebaff38e6b01fd9368b536588",
+  "prompts": "0a36f01fe5261554b94d7df84a6d5d3f77e959fefaab61c29ce8681f90aa31ca",
+  "digests": {
+    "base": "1ad82334e1a644f1798903f35cfa75c226e1d84436201c96a09fbee09c3c303f",
+    "manager": "27959e7ef0800fae70e8fa2b5087abda5c1116117229a056e56b6b7a2405c8c0"
+  },
+  "groups": 16,
+  "seats_per_role": 48,
+  "round": 6,
+  "added_l3": 0,
+  "human": {
+    "scores": {
+      "base": {
+        "mae": 1.0416666666666665,
+        "correct": 29,
+        "trio_total_mae": 2.625,
+        "wasserstein": 0.2916666666666667
+      },
+      "manager": {
+        "mae": 1.3333333333333333,
+        "correct": 23,
+        "trio_total_mae": 2.5,
+        "wasserstein": 0.6666666666666666
+      },
+      "equal": {
+        "mae": 1.0833333333333333,
+        "correct": 22,
+        "trio_total_mae": 2.25,
+        "wasserstein": 1.0833333333333333
+      },
+      "repeat": {
+        "mae": 1.0416666666666665,
+        "correct": 26,
+        "trio_total_mae": 2.375,
+        "wasserstein": 0.2916666666666667
+      },
+      "guarded": {
+        "mae": 1.0,
+        "correct": 27,
+        "trio_total_mae": 2.25,
+        "wasserstein": 0.3333333333333333
+      }
+    },
+    "guarded_minus_manager": {
+      "mae": -0.33333333333333337,
+      "ci95": [
+        -0.7083333333333334,
+        0.04166666666666666
+      ],
+      "better": 6,
+      "worse": 2,
+      "equal": 8
+    }
+  },
+  "programmed": {
+    "scores": {
+      "base": {
+        "mae": 0.75,
+        "correct": 33,
+        "trio_total_mae": 1.5,
+        "wasserstein": 0.4166666666666667
+      },
+      "manager": {
+        "mae": 1.3333333333333333,
+        "correct": 24,
+        "trio_total_mae": 3.5,
+        "wasserstein": 0.6666666666666666
+      },
+      "equal": {
+        "mae": 1.0416666666666665,
+        "correct": 23,
+        "trio_total_mae": 1.875,
+        "wasserstein": 1.0416666666666667
+      },
+      "repeat": {
+        "mae": 0.8333333333333333,
+        "correct": 31,
+        "trio_total_mae": 2.0,
+        "wasserstein": 0.5
+      },
+      "guarded": {
+        "mae": 0.8333333333333333,
+        "correct": 30,
+        "trio_total_mae": 2.0,
+        "wasserstein": 0.4166666666666667
+      }
+    },
+    "guarded_minus_manager": {
+      "mae": -0.5,
+      "ci95": [
+        -0.8333333333333334,
+        -0.12500000000000003
+      ],
+      "better": 10,
+      "worse": 1,
+      "equal": 5
+    }
+  }
+}

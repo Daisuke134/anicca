@@ -1,12 +1,15 @@
 import Foundation
 import CryptoKit
+#if canImport(StoreKit)
+import StoreKit
+#endif
 
 // 介入の「判断」と「その後に起きたこと」を、研究データとして Manager に記録する (anicca#9758 / スペック P2-1)。
 // 送り先: 中継の POST /manager/decision-records (Spec 1 v2 スキーマ、サーバー側で ID は仮名化される)。
 //
 // 守ること (docs/superpowers/specs/2026-12-10-micro-intervention-loop.md §3):
 // - 研究データへの任意の同意 (ResearchConsent) がオンのときだけ送る。既定はオフ。チャットの同意とは別。
-// - 本文・目標文・名前など個人情報は送らない。送るのは種類・時刻・ランダムID・ハッシュだけ。
+// - 本文・目標文・名前など個人情報は送らない。送るのは種類・時刻・ランダムID・ハッシュだけ。研究用の返信評価は明示的に送った場合だけ数値を含む。
 // - 判断は表示より前に記録する。確率は実際の割り当て確率をそのまま書く (チャット返信・リマインダー通知は毎回出すので 1.0 / deterministic)。
 // - 面: chat (ホームのチャット返信) と push (朝夜の端末内リマインダー)。ぽよタップは V13 に判断点がまだないので対象外。
 // - 端末に保存した送信待ちの列から送り、撤回は一致する受領確認があるまで残す。record_id で再送しても重複しない。
@@ -129,7 +132,9 @@ enum DecisionRecordBuilder {
 
     private let maxQueue = 500
     private let maxCases = 200
-    private var flushing = false
+    // A suspended upload must not consume a newly signed-in user's flush.
+    // Keep at most one drain per local identity, without persisting the lock.
+    private var flushingScopes: Set<String> = []
     var defaults: UserDefaults = .standard
     var baseURL: () -> URL? = { ManagerConfig.baseURL }
 
@@ -169,7 +174,14 @@ enum DecisionRecordBuilder {
         return (http.statusCode, data)
     }
 
-    private struct KnownCase: Codable { let id: String; let at: Double }
+    private struct KnownCase: Codable {
+        let id: String
+        let at: Double
+        var rated: Bool?
+        var decisionAcknowledged: Bool?
+        var shownAcknowledged: Bool?
+        var decisionRejected: Bool?
+    }
     private struct Entry: Codable {
         let id: UUID
         let data: Data
@@ -177,6 +189,10 @@ enum DecisionRecordBuilder {
     }
     private struct State: Codable {
         var consent = false
+        // Local lower bound, never exported. Older states lack this field.
+        var consentSince: Double?
+        // Local-only IDs of notifications scheduled for this account and enrollment.
+        var reminderIDs: [String]?
         var cases: [KnownCase] = []
         var queue: [Entry] = []
     }
@@ -222,12 +238,39 @@ enum DecisionRecordBuilder {
     private var current: State? { scope.flatMap { state($0) } }
     var hasConsent: Bool { current?.consent == true }
     var pending: [Data] { current?.queue.map(\.data) ?? [] }
-    private var knownCases: [KnownCase] { current?.cases ?? [] }
+    // Keep rejected IDs for withdrawal, never for attribution or ratings.
+    private var knownCases: [KnownCase] { current?.cases.filter { $0.decisionRejected != true } ?? [] }
+
+    // A survey invitation is valid only for the same participant and consent epoch.
+    // Never persist this capability or send it to analytics.
+    struct SurveyPermission: Equatable {
+        let owner: String
+        let revision: UUID
+
+        func allows(current: SurveyPermission?, synthetic: Bool) -> Bool {
+            !synthetic && self == current
+        }
+    }
+
+    private var consentRevision = UUID()
+    var surveyPermission: SurveyPermission? {
+        guard let key = scope, state(key)?.consent == true else { return nil }
+        return SurveyPermission(owner: key, revision: consentRevision)
+    }
 
     func setConsent(_ on: Bool, at: Date = Date()) {
+        consentRevision = UUID()
         retireLegacyQueue()
         // 認証切替中は直前の同意の停止だけを許す。本人が確定するまで送信しない。
         guard let key = scope ?? (on ? nil : lastIdentifiedScope), var value = state(key) else { return }
+        if on {
+            if !value.consent || value.consentSince == nil {
+                value.consentSince = at.timeIntervalSince1970
+            }
+        } else {
+            value.consentSince = nil
+            value.reminderIDs = nil
+        }
         value.consent = on
         if !on {
             value.queue.removeAll { !$0.withdrawal }
@@ -266,13 +309,28 @@ enum DecisionRecordBuilder {
     /// 直近の (within 秒以内の) 介入の判断 (チャット・通知のどちらでも)。目標達成を、最後に出した介入の
     /// 近い結果 (proximal outcome) として記録するのに使う。
     func latestCase(within: TimeInterval, now: Date = Date()) -> String? {
-        knownCases.max(by: { $0.at < $1.at }).flatMap { now.timeIntervalSince1970 - $0.at <= within ? $0.id : nil }
+        let end = now.timeIntervalSince1970
+        // Do not shift credit to an older case when the latest decision failed.
+        guard let latest = current?.cases.filter({ $0.at <= end && end - $0.at <= within })
+            .max(by: { $0.at < $1.at }), latest.decisionRejected != true else { return nil }
+        return latest.id
+    }
+
+    static func verifiedProduction() async -> Bool {
+        #if canImport(StoreKit) && !DEBUG && !targetEnvironment(simulator)
+        guard #available(iOS 16.0, *),
+              let result = try? await AppTransaction.shared,
+              case .verified(let transaction) = result else { return false }
+        return transaction.environment == .production && !Task.isCancelled
+        #else
+        return false
+        #endif
     }
 
     // MARK: API used by the screens
     /// チャット返信を表示する直前に呼ぶ。判断と「表示した」を記録する。
-    func chatReplyShown(caseId: String, priorTurns: Int, answers: [String: [String]], at: Date = Date()) {
-        guard hasConsent else { return }
+    func chatReplyShown(caseId: String, priorTurns: Int, answers: [String: [String]], at: Date = Date(), production: Bool) {
+        guard production, hasConsent else { return }
         let hash = DecisionRecordBuilder.historyHash(answers: answers, priorTurns: priorTurns)
         enqueue(DecisionRecordBuilder.chatDecision(caseId: caseId, at: at, priorTurns: priorTurns, historyHash: hash,
                                                    aiConsent: ConsentStore.agreed, appVersion: Self.appVersion))
@@ -281,22 +339,74 @@ enum DecisionRecordBuilder {
         flushSoon()
     }
 
+    /// Bind only newly generated IDs. Never infer ownership from delivered notifications.
+    func bindReminders(_ ids: [String], replacing cancelled: [String] = [], permission: SurveyPermission?) {
+        guard let permission, surveyPermission == permission,
+              var value = state(permission.owner), value.consent else { return }
+        if value.consentSince == nil { value.consentSince = Date().timeIntervalSince1970 }
+        let removed = Set(cancelled)
+        let retained = (value.reminderIDs ?? []).filter { !removed.contains($0) }
+        // Keep recent deliveries across reschedules. An evicted ID cannot be measured.
+        value.reminderIDs = Array((retained + ids).suffix(64))
+        save(value, permission.owner)
+    }
+
     /// 端末内リマインダー通知 1 件の判断と結果。配信時刻を判断時刻とし、開いた/閉じた/30 分以内にアプリを開いたを記録する。
     /// record_id は配信時刻から決まるので、タップ時と次の起動時の両方から呼んでも重複しない。
     /// 状態ハッシュは保存済みのオンボーディング回答から作るので、どちらの経路から呼んでも同じ内容になる。
-    func pushReminder(caseId: String, deliveredAt: Date, outcome: String? = nil, outcomeAt: Date = Date()) {
-        guard hasConsent else { return }
+    func pushReminder(caseId: String, deliveredAt: Date, outcome: String? = nil, outcomeAt: Date = Date(), production: Bool) {
+        // A tap/open callback is not evidence of who scheduled it. Never backfill on upgrade.
+        guard production, let value = current, value.consent,
+              value.reminderIDs?.contains(caseId) == true,
+              let start = value.consentSince, deliveredAt.timeIntervalSince1970 >= start else { return }
         let hash = DecisionRecordBuilder.historyHash(answers: OnboardingState.storedAnswers(defaults), priorTurns: 0)
         enqueue(DecisionRecordBuilder.pushDecision(caseId: caseId, at: deliveredAt, historyHash: hash,
                                                    aiConsent: ConsentStore.agreed, appVersion: Self.appVersion))
         if let e = DecisionRecordBuilder.event("notification_delivered", caseId: caseId, at: deliveredAt) { enqueue(e) }
-        if let outcome, let e = DecisionRecordBuilder.event(outcome, caseId: caseId, at: outcomeAt) { enqueue(e) }
+        if let outcome, outcomeAt >= deliveredAt, let e = DecisionRecordBuilder.event(outcome, caseId: caseId, at: outcomeAt) { enqueue(e) }
         remember(caseId, at: deliveredAt)
         flushSoon()
     }
 
+    func benefitInvitation(caseId: String, at: Date) -> ReplyBenefit? {
+        guard knownCases.contains(where: {
+            $0.id == caseId && $0.at == at.timeIntervalSince1970 && $0.rated != true
+        }) else { return nil }
+        return ReplyBenefit(caseId: caseId, shownAt: at, permission: surveyPermission)
+    }
+
+    func canRate(_ invitation: ReplyBenefit) -> Bool {
+        invitation.isCurrent(surveyPermission) && knownCases.contains {
+            $0.id == invitation.caseId && $0.at == invitation.shownAt.timeIntervalSince1970
+                && $0.decisionAcknowledged == true && $0.shownAcknowledged == true && $0.rated != true
+        }
+    }
+
+    // Persist the single-use marker and serialized response together. Never
+    // displace a withdrawal or its associated decision to make room for a rating.
+    @discardableResult
+    func recordBenefit(_ rating: ReplyBenefit.Rating, for invitation: ReplyBenefit,
+                       production: Bool, at: Date = Date()) -> Bool {
+        var invitation = invitation
+        guard canRate(invitation), let key = scope, var value = state(key), value.consent,
+              value.queue.count < maxQueue,
+              let i = value.cases.firstIndex(where: {
+                  $0.id == invitation.caseId && $0.at == invitation.shownAt.timeIntervalSince1970
+              }), value.cases[i].rated != true,
+              let event = invitation.consume(rating, at: at, permission: surveyPermission,
+                                             synthetic: !production),
+              let data = DecisionRecordBuilder.encode(event) else { return false }
+        value.cases[i].rated = true
+        value.queue.append(Entry(id: UUID(), data: data, withdrawal: false))
+        save(value, key)
+        flushSoon()
+        return true
+    }
+
     func record(_ event: String, caseId: String, at: Date = Date()) {
-        guard hasConsent, event != "consent_revoked", knownCases.contains(where: { $0.id == caseId }),
+        guard hasConsent, event != "consent_revoked", knownCases.contains(where: {
+            $0.id == caseId && $0.at <= at.timeIntervalSince1970
+        }),
               let e = DecisionRecordBuilder.event(event, caseId: caseId, at: at) else { return }
         enqueue(e)
         flushSoon()
@@ -324,13 +434,21 @@ enum DecisionRecordBuilder {
     }
 
     private struct Receipt: Decodable { let accepted: Bool; let record_id: String }
-    private struct Envelope: Decodable { let record_id: String }
+    private struct Envelope: Decodable {
+        let record_id: String
+        let record: Payload?
+        struct Payload: Decodable {
+            let case_id: String?
+            let event: String?
+            let surface: String?
+        }
+    }
 
     func flush() async {
         retireLegacyQueue()
-        guard !flushing, let base = baseURL(), let owner = account(), let key = scope else { return }
-        flushing = true
-        defer { flushing = false }
+        guard let base = baseURL(), let owner = account(), let key = scope,
+              flushingScopes.insert(key).inserted else { return }
+        defer { flushingScopes.remove(key) }
         var refreshGuest = false
         while account() == owner, let value = state(key), let head = value.queue.first,
               head.withdrawal || value.consent {
@@ -356,12 +474,117 @@ enum DecisionRecordBuilder {
                 guard let receipt = try? JSONDecoder().decode(Receipt.self, from: data), receipt.accepted,
                       let sent = try? JSONDecoder().decode(Envelope.self, from: head.data),
                       receipt.record_id == sent.record_id else { return }
+                if let record = sent.record, let id = record.case_id,
+                   let index = latest.cases.firstIndex(where: { $0.id == id }) {
+                    if record.event == nil && record.surface == "chat" {
+                        latest.cases[index].decisionAcknowledged = true
+                    } else if record.event == "shown" {
+                        latest.cases[index].shownAcknowledged = true
+                    }
+                }
             } else if code != 422 || head.withdrawal {
                 return
             }
             latest.queue.removeFirst()
+            if code == 422,
+               let parent = (try? JSONDecoder().decode(Envelope.self, from: head.data))?.record,
+               parent.event == nil, parent.surface == "chat" || parent.surface == "push",
+               let id = parent.case_id {
+                // A repeat reminder may already have queued another decision.
+                // Only discard callbacks up to that decision, never withdrawals.
+                var rejected = true
+                latest.queue = latest.queue.filter { entry in
+                    guard rejected, !entry.withdrawal,
+                          let row = (try? JSONDecoder().decode(Envelope.self, from: entry.data))?.record,
+                          row.case_id == id else { return true }
+                    if row.event == nil { rejected = false; return true }
+                    return row.event == "consent_revoked"
+                }
+                if rejected, let index = latest.cases.firstIndex(where: { $0.id == id }) {
+                    latest.cases[index].decisionRejected = true
+                }
+            }
             save(latest, key)
             refreshGuest = false
         }
+    }
+}
+
+/// In-memory invitation bound to the specific reply and consent epoch at display.
+/// Retain the encoded event for retries. Never persist this permission.
+struct ReplyBenefit {
+    enum Rating: Double {
+        case lighter = 1
+        case same = 0.5
+        case worse = 0
+    }
+
+    let caseId: String
+    let shownAt: Date
+    private var permission: DecisionRecorder.SurveyPermission?
+
+    init?(caseId: String, shownAt: Date, permission: DecisionRecorder.SurveyPermission?) {
+        guard let permission, !permission.owner.isEmpty,
+              DecisionRecordBuilder.epoch(shownAt).isFinite,
+              caseId.hasPrefix("chat-"), caseId.utf8.count == 41,
+              let id = UUID(uuidString: String(caseId.dropFirst(5))),
+              id.uuid.6 >> 4 == 4, id.uuid.8 >> 6 == 2 else { return nil }
+        self.caseId = caseId
+        self.shownAt = shownAt
+        self.permission = permission
+    }
+
+    func isCurrent(_ current: DecisionRecorder.SurveyPermission?) -> Bool {
+        permission != nil && permission == current
+    }
+
+    mutating func consume(_ rating: Rating, at: Date, permission: DecisionRecorder.SurveyPermission?,
+                          synthetic: Bool) -> [String: Any]? {
+        let observed = DecisionRecordBuilder.epoch(at)
+        guard self.permission?.allows(current: permission, synthetic: synthetic) == true,
+              (0...1800).contains(at.timeIntervalSince(shownAt)),
+              observed.isFinite, observed <= DecisionRecordBuilder.epoch(shownAt) + 1800 else { return nil }
+
+        self.permission = nil
+        let name = "benefit_check"
+        let record: [String: Any] = [
+            "schema_version": DecisionRecordBuilder.schemaVersion,
+            "case_id": caseId,
+            "delivery_id": caseId,
+            "event": name,
+            "observed_at": observed,
+            "benefit_score": rating.rawValue,
+            "is_synthetic": false
+        ]
+        return ["record_id": DecisionRecordBuilder.recordId(["event", caseId, name]), "record": record]
+    }
+}
+
+/// A generation is valid only for one continuous login. Returning to the
+/// same member restores their own saved transcript, never their old callbacks.
+struct ChatLocalHistory: Sendable {
+    let generation: UUID
+    private let key: String
+
+    init?(subject: String?, generation: UUID) {
+        guard let subject, !subject.isEmpty else { return nil }
+        self.generation = generation
+        key = "v13.chat.by-owner." + DecisionRecordBuilder.sha256Hex("chat|" + subject)
+    }
+
+    func isCurrent(_ current: UUID) -> Bool { generation == current }
+
+    func read(_ defaults: UserDefaults = .standard) -> Data? {
+        defaults.data(forKey: key)
+    }
+
+    func save(_ data: Data, current: UUID, in defaults: UserDefaults = .standard) {
+        guard isCurrent(current) else { return }
+        defaults.set(data, forKey: key)
+    }
+
+    func erase(_ defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: key)
+        defaults.removeObject(forKey: "v13.chat.messages")
     }
 }
