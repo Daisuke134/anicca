@@ -88,6 +88,35 @@ def record(path: Path, *, customer: str, model: str, prompt_tokens: int, complet
     return event
 
 
+def _unique_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("Duplicate usage field")
+    return fields
+
+
+def _event(line: str) -> tuple[str, dict]:
+    """Validate a complete row before filtering by customer."""
+    try:
+        event = json.loads(line, object_pairs_hook=_unique_fields)
+        identifier = event["identifier"]
+        payload = event["payload"]
+        strings = (identifier, payload["customer"])
+        counts = (event["timestamp"], payload["latency_ms"], payload["value"],
+                  payload["prompt_tokens"], payload["completion_tokens"])
+        if (event["event_name"] == EVENT_NAME
+                and all(isinstance(s, str) and s and s == s.strip() for s in strings)
+                and all(type(n) is int and n >= 0 for n in counts)
+                and payload["value"] == 1
+                and payload["model"] in ("manager-prior", "manager-v1")
+                and (payload["model"] != "manager-prior"
+                     or payload["prompt_tokens"] == payload["completion_tokens"] == 0)):
+            return identifier, payload
+    except (KeyError, TypeError, RecursionError):
+        pass
+    raise ValueError("Invalid usage event")
+
+
 def summarize(path: Path, *, customer: str) -> dict:
     out = {"object": "usage", "customer": customer, "requests": 0, "prompt_tokens": 0,
            "completion_tokens": 0, "total_tokens": 0, "by_model": {}}
@@ -101,18 +130,19 @@ def summarize(path: Path, *, customer: str) -> dict:
         raw = reader.read()
     if raw and not raw.endswith(b"\n"):
         raise OSError("Incomplete usage ledger; reconcile before resuming")
+    seen = set()
     for line in raw.decode("utf-8").splitlines():
-        if not line.strip():
+        identifier, p = _event(line)
+        if identifier in seen:
+            raise ValueError("Duplicate completion in usage ledger")
+        seen.add(identifier)
+        if p["customer"] != customer:
             continue
-        ev = json.loads(line)
-        p = ev.get("payload", {})
-        if p.get("customer") != customer:
-            continue
-        m = out["by_model"].setdefault(p.get("model", "?"), {"requests": 0, "total_tokens": 0})
-        tokens = p.get("prompt_tokens", 0) + p.get("completion_tokens", 0)
+        m = out["by_model"].setdefault(p["model"], {"requests": 0, "total_tokens": 0})
+        tokens = p["prompt_tokens"] + p["completion_tokens"]
         out["requests"] += 1
-        out["prompt_tokens"] += p.get("prompt_tokens", 0)
-        out["completion_tokens"] += p.get("completion_tokens", 0)
+        out["prompt_tokens"] += p["prompt_tokens"]
+        out["completion_tokens"] += p["completion_tokens"]
         out["total_tokens"] += tokens
         m["requests"] += 1
         m["total_tokens"] += tokens

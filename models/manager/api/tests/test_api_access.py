@@ -77,6 +77,58 @@ class MeteredAccessTest(unittest.TestCase):
             self.assertNotIn(key, self.path.read_text())
         self.assertEqual(len(self.path.read_text().splitlines()), 2)
 
+    def assert_usage_unavailable(self, damaged):
+        self.path.write_bytes(damaged)
+        for key in ("first", "second"):
+            response = self.client.get("/v1/usage", headers={"Authorization": "Bearer " + key})
+            self.assertEqual(response.status_code, 503)
+            self.assertEqual(response.json()["error"]["type"], "UsageUnavailable")
+            self.assertNotIn(str(self.path), response.text)
+            self.assertNotIn("private-fixture", response.text)
+            self.assertNotIn("chatcmpl-", response.text)
+        self.assertEqual(self.path.read_bytes(), damaged)
+
+    def test_usage_rejects_duplicate_completions_even_across_customers(self):
+        self.assertEqual(self.chat().status_code, 200)
+        self.assertEqual(self.chat("second").status_code, 200)
+        clean = self.path.read_bytes()
+        first, second = clean.splitlines(keepends=True)
+        self.assert_usage_unavailable(first + first + second)
+        reused = second.replace(json.loads(second)["identifier"].encode(),
+                                json.loads(first)["identifier"].encode())
+        self.assert_usage_unavailable(first + reused)
+        self.path.write_bytes(clean)
+        for key in ("first", "second"):
+            usage = self.client.get("/v1/usage", headers={"Authorization": "Bearer " + key})
+            self.assertEqual(usage.json()["requests"], 1)
+            self.assertEqual(usage.json()["total_tokens"], 0)
+
+    def test_usage_rejects_invalid_complete_rows_before_a_valid_tail(self):
+        self.assertEqual(self.chat().status_code, 200)
+        self.assertEqual(self.chat("second").status_code, 200)
+        first, tail = self.path.read_bytes().splitlines(keepends=True)
+        event = json.loads(first)
+        for field, value in [
+            ("value", True), ("value", 2), ("model", "private-fixture"),
+            ("customer", None), ("prompt_tokens", -1), ("completion_tokens", 1.5),
+            ("completion_tokens", False), ("latency_ms", -1), ("prompt_tokens", 1),
+        ]:
+            with self.subTest(field=field, value=value):
+                invalid = event | {"payload": event["payload"] | {field: value}}
+                self.assert_usage_unavailable(json.dumps(invalid).encode() + b"\n" + tail)
+        for bad in [
+            b"{}\n", b"null\n", b"[]\n",
+            first.replace(b'"payload":', b'"payload": {}, "payload":'),
+            first.replace(b'"value": 1', b'"value": 0, "value": 1'),
+            first.replace(b'"prompt_tokens": 0, ', b''),
+            first.replace(b'"manager_api_requests"', b'"other"'),
+            first.replace(b'"identifier":', b'"unexpected":'),
+            first.replace(b'"timestamp":', b'"unexpected":'),
+            b'[' * 2000 + b']' * 2000 + b'\n',
+        ]:
+            with self.subTest(prefix=bad[:18]):
+                self.assert_usage_unavailable(bad + tail)
+
     def test_window_reopens_after_sixty_seconds(self):
         with patch("models.manager.api.access.time_ns", side_effect=[0, 59_900_000_000, 60_000_000_000]):
             self.assertEqual(self.chat().status_code, 200)
