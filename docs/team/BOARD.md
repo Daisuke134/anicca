@@ -11,6 +11,7 @@
 - 数字は docs/team/SCOREBOARD.md が正本。
 ## タスク
 - 12/15 Codex R-02 本番中継503時の自動再送と手動復旧を検証（ChatClient、ChatDeadlineTests）。
+- [Codex] R-07 日英の時点判断144問と現在のみ72問の再生・比較。eval/current-context-1215
 - [Codex / Phase 1 UIUX 監査修正] claim: `claude/phase1-personalized-onboarding` / PR #9352、Muse の委任。所有: iOS UI/導線・テスト・Maestro・FIX-NOTES。差分作成済み、MuseのCI/再撮影待ち。提出/commit/push なし。
 - [Codex / soft-paywall 1.9.14] claim: codex/anicca-soft-paywall-1914。所有: Anicca onboarding/paywall/theme/test/maestro、限定CI、実動画と提出証拠。1.9.13通知lane・価格・RC実験設定は保持。ops progress参照。
 - [~] Codex / R-02 #9992 / 12月15日　6言語の再生失敗表示と発話開始の確認。DuetAudio.swift は既存の音声PR内で検査。
@@ -80,6 +81,7 @@
 - [Codex / Open dashboard evidence] claim: Life Manager PR #9242 and Products PR #868 merged. Own read-only Capafy/ASC evidence, Open snapshot, and this SSOT/BOARD; do not mutate provider accounts, listings, or payments. Products PR #869 merged as `a515fb50280ec76640979a9f1b24e5d26dcda565`; push run #42085389983 completed Capafy/ASC collection, snapshot stage, validation, Netlify deploy and money-path smoke (event=push, success at 18:40:17Z). Public `data.json`=03:07 JST (32 platform rows, 13 product rows, 48 social rows, 5 apps, 4 activity rows, 119 handoffs; reconciliation incomplete), embedded ASC measured_at=18:37:52.864Z, Capafy/Developer Overview observed_at=18:37:43Z. At 03:45 JST, fresh rendered desktop and mobile views showed current Capafy 7/30-day detail metrics and the business dashboard; 7d impressions 33,030, detail views 1,959, conversion 0.04%, 5 orders, 4 new users; 30d impressions 126,886, detail views 8,768, conversion 0.03%, 15 orders, 14 new users. Capafy marketplace sales row still reports a Nov 4 basis, separate from this fresh analytics feed. `metrics.json` remains 02:18 JST with 53 loops/11 businesses/10 agents and is not fetched by `/open/index.html`. Latest natural schedule receipt remains 42055109453 at 15:27:09Z; no 18:32Z receipt was visible by 18:45:13Z. The successful push run does not prove schedule behavior. Dashboard live UI is verified, but feed freshness and provider coverage remain incomplete.
 ## ログ
 - 2026-12-15 00:50 JST [Codex] 最小中継のチャットで DNS 一時障害時の再利用と POST 再送防止を追加。対象15件合格、既存12件失敗。次は配備元と実機の確認。
+- 2026-12-15 [Codex] R-07 時点判断の共通採点を実装。日英288判断の再計算で既存集計に一致。公開の合成診断、実ケース追加0件。
 - 2026-12-14 11:24 JST [Codex] Manager v2.8 §15と詳細仕様を追加。苦しさと追加効果、Tinker RL、4市場。2文書のGit blob一致・既存§1〜14維持を確認。次は独立レビュー、計測実装は未着手。
 - 2026-12-15 02:20 JST / Codex / R-10、iOSの受信先を選択し、記録不明と同意後0件を区別。製品191件成功、3件スキップ。本番件数は未測定。
 - 2026-11-28 22:19 JST / Cursor cloud / anicca-ops#731: ペイウォール初期画面を年額1カード＋トライアルに変更し、週額・買い切りは「その他のプラン」へ折りたたみ。信頼表示1行をCTA直下に追加。RevenueCatの商品・価格・バージョンは未変更、未マージ。次: PRレビュー。シミュレータ撮影とASC提出は対象外。
