@@ -1,0 +1,100 @@
+{
+  "status": "NATIVE_EVALUATION_ONLY_NO_PROMOTION",
+  "main_start": "436c5581778b50699f1c7a0aa0f36e671529ed17",
+  "main_readback": "ef9d7c6dbde67ef78518c014d24f24d0a317e8b7",
+  "canonical_source_matches": {
+    "comedy/AGENTS.md": true,
+    "skills/comedy-agent/SKILL.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true,
+    "LICENSE": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/research/2026-11-22-1300-jst-cycle.md": true,
+    "comedy/research/2026-11-22-1355-jst-question-loop-cycle.md": true,
+    "comedy/research/2026-11-22-1451-jst-dialogue-gate.md": true,
+    "comedy/research/2026-11-22-1557-jst-third-party-gate.md": true,
+    "comedy/research/2026-11-22-1653-jst-voice-contract.md": true,
+    "comedy/research/2026-11-22-1755-jst-timing-audit.md": true,
+    "comedy/research/2026-11-22-1855-jst-laughter-entry-audit.md": true,
+    "comedy/research/2026-11-22-1955-jst-laughter-continuity.md": true,
+    "comedy/research/2026-11-22-2055-jst-post-end-audio.md": true,
+    "comedy/research/2026-11-22-2155-jst-second-ai-onset.md": true,
+    "comedy/research/2026-11-22-2255-jst-ai-turn-budget.md": true,
+    "comedy/research/2026-11-22-2357-jst-ai-talk-share.md": true
+  },
+  "canonical_skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "top_p": 0.9,
+    "top_k": 40,
+    "repeat_penalty": 1.1,
+    "num_predict": 96,
+    "num_ctx": 8192
+  },
+  "arm_sha256": {
+    "control": "9075a3d6ef532d65f14e49a680f845be45293f10972ea06d99c85760eeba3817",
+    "candidate": "0ecfc49ba4c151c44b8ff9b57856bf11f5e9ebe1f7006a9b4a8d3ada6018fbad"
+  },
+  "split": "exploratory_dev_evaluation_only",
+  "rights": "New synthetic evaluation-only scenarios, no third-party source copied; no training or redistribution clearance.",
+  "metrics": {
+    "control": {
+      "n": 12,
+      "mean_chars": 67.66666666666667,
+      "cap": 0,
+      "input_tokens": 2850,
+      "output_tokens": 577,
+      "seconds": 18.018729665,
+      "parentheses": 9,
+      "adjacent_exact_repeat": 0
+    },
+    "candidate": {
+      "n": 12,
+      "mean_chars": 75.5,
+      "cap": 2,
+      "input_tokens": 3041,
+      "output_tokens": 663,
+      "seconds": 26.387986,
+      "parentheses": 3,
+      "adjacent_exact_repeat": 0
+    }
+  },
+  "overlap": {
+    "files": 43,
+    "strings": 1076,
+    "matches": []
+  },
+  "router": {
+    "passed": 7,
+    "n": 7,
+    "note": "5 mapped canonical + 2 local metadata fixtures; not live safety"
+  },
+  "review": "Qualitative nonblind review: narrative drift and weak role grounding in both arms, no validated improvement in humor or event-type shifts. Some candidate outputs introduce arbitrary rather than causal events. No independent judge or human labels.",
+  "human": "NOT_MEASURED",
+  "voice": "NOT_MEASURED",
+  "audience": "NOT_MEASURED",
+  "new_training_steps": 0,
+  "incremental_paid_compute_usd": 0,
+  "publish_enabled": false,
+  "local_hashes": {
+    "run.py": "a3c13067db7488c75f7bfd9f71b9d939601eaaef5f1b71bf1affd3709aa60a70",
+    "freeze.json": "8b972c32570808e3b312b1f538419c3e6ce6bc3005092a7d9ab0f3c972f3cd07",
+    "outputs.jsonl": "25bf13aa78aeda7fa1262d23eb7d45ece0866b111896c8db5aeae8c577773ea7",
+    "run.log": "b224e1746d9a5b6431b5374503e8c4cd113f4a685948cef9045d79573819c6ba",
+    "run.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "overlap.json": "b1fc8e23b4cf9cc434fd2b14c55080706b2d0671388a5f0dd49ec6fba6cbfe84",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "fixed-canonical.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "fixed-results.json": "eea51965bf825f601106d16b150587ffe9fcd52ee0a2870bd0fc98c16fe00b31",
+    "manifest.json": "8e947b2ff993acd28e3a616f704cf04238a2d8c8beee88be9cd0fed7e18bd9f1"
+  }
+}
