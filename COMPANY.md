@@ -49,9 +49,9 @@
 2. **Pillar 2 — The Eval (`BehaviorBench` + `verify.sh` Deterministic Gates)**
    - **Public Sim-to-Real Scoreboard**: Compares `Manager` against frontier models at `aniccaai.com/open` by logging predictions *before* acting and scoring real-world human outcomes.
    - **71/71 Automated CI Gates**: Every hourly flywheel cycle and Draft PR passes `sh scripts/verify.sh` (`COMPANY.md` SSOT check + 26 Promptfoo eval tests + 45 `models/manager/` unit tests). Synthetic data is strictly blocked from real-outcome calibration (`verdict: insufficient` when real labels = 0).
-3. **Pillar 3 — Consumer Relief & Decision-Making Simulation API**
-   - **Consumer Today**: Flagship Anicca iOS app (3-minute quests, living mascot, streaks/XP) + pre-simulated daily social videos + YouTube Live mascot streams.
-   - **Enterprise, Government & AI Agents**: End-to-end **Decision-Making & Intervention Simulation API** allowing digital marketing teams (campaigns & launches), governments (election & policy forecasting), and autonomous AI agents to simulate how real humans will react *before* shipping or acting.
+3. **Pillar 3 — Dual Monetization: Monetize Every Intervention + Sell Simulation API**
+   - **Internal Monetization Across Every Intervention**: Anicca uses its own `Manager` simulation engine internally to launch and monetize *every* intervention surface — not only the flagship **iOS app** (`$59.99/yr` or `$4.99/mo`), but also **pre-simulated Comedy & short-form content** (brand/creator sponsorships), **24/7 YouTube Live mascot streams** (memberships, Super Chat, affiliate funnels), and **live client work**.
+   - **External Decision-Making & Intervention Simulation API**: We sell the exact same simulation engine to enterprises (digital marketing & product launches), governments (election & policy forecasting), and AI agent teams so they can simulate human, agent, and societal reactions *before* acting.
 4. **Phone-First Autonomous Engineering (`Superpowers` + 24/7 Agent Fleet)**
    - Solo engineer directs full-stack ML, QLoRA post-training, spec-driven TDD (`docs/superpowers/specs/`), and Draft PRs straight from one phone with zero laptop IDE bottleneck and zero direct pushes to `main`.
 
@@ -66,29 +66,27 @@
 - **Programs & Credits**: Selected **JETRO J-StarX Global Bootcamp in Kyushu**; Accepted **Langfuse Startup Program ($2,000 Cloud credits)**; **White Circle Halo (HF credits)**; **Future AGI for Startups ($6,000 credits, card-blocked)**.
 - **NEVER QUOTE**: Do NOT quote historical `$2,188` cumulative revenue or unverified download counts.
 
-## 5. Roadmap & Simulation-Powered Milestones (Dec 2026 → 3 Months → 6 Months)
+## 5. Simulated Growth Roadmap — DAU & MRR (Dec 2026 → 3 Months → 6 Months)
 
-Every growth and product milestone is powered by Anicca's own simulation engine — simulating hooks, onboarding flows, pricing/interventions, and B2B strategies *before* execution:
+We simulate our own company's growth using a **10,000-path Monte Carlo cohort & pipeline simulation** (tracking DAU + Monthly Recurring Revenue across iOS, Comedy/YouTube Live, and Simulation API pilots — never ARR vanity projections):
 
-- **December 2026 (This Month — Foundation & Closed-Loop Wiring)**:
-  - Wire `Manager` simulate-first action selection and consented real-outcome logging into the live Anicca iOS app (move from `0` resolved outcomes to live daily outcome receipts).
-  - Pre-simulate daily short-form video hooks & App Store onboarding on our 5,000-profile population to push organic conversion beyond `6` paying subscribers while maintaining `$0` ad spend.
-  - Run `Manager v3+` on untouched public benchmarks (`BehaviorBench`, `SimBench`, `Twin-2K-500`) to unlock `release_eligible: true`.
-- **3 Months (March 2027 — US Launch & Sim-to-Real Proof)**:
-  - Relocate to San Francisco and incorporate US Delaware C-Corp structure alongside top US accelerator / investor outreach.
-  - Scale flagship iOS app to **250+ paying subscribers** (`~$15K+ ARR` run rate) and **2,500+ consented real-world outcome logs**, demonstrating measurable improvement over frontier models on `aniccaai.com/open`.
-  - Launch **2–3 live Decision-Simulation API design partners** (digital marketing & AI agent teams simulating campaign/agent decisions end-to-end).
-- **6 Months (June 2027 — Scale Consumer Relief & Enterprise Decision API)**:
-  - **1,000+ paying iOS subscribers** (`~$60K ARR` organic wedge toward `$6M ARR` SOM).
-  - **10,000+ consented real-world outcome logs** powering continuous QLoRA post-training flywheels.
-  - **10+ paid Decision-Simulation API pilots** across digital marketing, government/election & policy forecasting, and AI agent teams.
+- **Baseline Today (`2026-12-15`, Measured)**: **3.2 avg DAU** (`5` active last 24h) · **$16.47 MRR** (`6` paying subscribers, `$0` ad spend) · **67,761 organic views/7d**.
+- **December 2026 (Month 1 — Closed-Loop Wiring & Initial Lift)**:
+  - **Simulated Targets**: **8–10 DAU** (P50 `8`, P90 `10`) · **$68–$85 MRR** (P50 `$68`, P90 `$85`).
+  - **Execution**: Wire `Manager` simulate-first action selection and real-outcome logging into the live iOS app (`0` → daily resolved outcomes); pre-simulate Comedy/YouTube Live hooks on 5,000 twins; run `Manager v3+` on untouched public benchmarks.
+- **3 Months (March 2027 — US Launch & Multi-Surface Monetization)**:
+  - **Simulated Targets**: **46–67 DAU** (P50 `46`, P90 `67`) · **$2,739–$5,202 MRR** (P50 `$2,739`, P90 `$5,202`).
+  - **Execution**: Relocate to San Francisco; monetize YouTube Live & Comedy sponsorships alongside iOS subscriptions; convert live client work into **2–3 paid Decision-Simulation API design partners**.
+- **6 Months (June 2027 — Scale All Interventions + Enterprise Simulation API)**:
+  - **Simulated Targets**: **285–468 DAU** (P50 `285`, P90 `468`, stretching to **500+ DAU** with US viral breakout) · **$18,282–$25,189 MRR** (P50 `$18,282`, P90 `$25,189`, **$18K–$25K+ MRR**).
+  - **Execution**: **10,000+ consented real-world outcome logs** closing the QLoRA post-training flywheel; **10+ paid Decision-Simulation API pilots** across digital marketing, government/election forecasting, and AI agent teams.
 
 ## 6. Standard Application Q&A (Canonical Answers — Zero Jargon)
 
 - **What does your company do? (50 chars)**: We simulate behavior to end suffering.
 - **Describe your product in 2 sentences**: Suffering is obsession — getting stuck in loops you cannot let go of at 3 a.m. Anicca builds Manager, an open-weight AI that simulates how someone will react before acting, then delivers the one word, joke, or silence that helps them let go — and powers end-to-end decision simulation for enterprises, governments, and AI agents.
 - **Current stage / funding**: **Incorporated solo company** (100% founder-owned, self-funded ~$1K personal spend; no external institutional funding raised yet; relocating to San Francisco and ready for US Delaware C-Corp structure for US investors/accelerators).
-- **Business model**: Consumer iOS subscription live today (`$59.99/yr`, `$0` ad spend) → **Decision-Making & Intervention Simulation API** for enterprises (digital marketing & product launches), governments (election & policy forecasting), and AI agent teams to simulate strategies and interventions end-to-end before acting.
+- **Business model**: Dual monetization: (1) we use `Manager` internally to monetize every intervention surface — iOS subscriptions (`$59.99/yr`, `$0` ad spend), pre-simulated Comedy & social sponsorships, and 24/7 YouTube Live mascot streams; (2) we sell the **Decision-Making Simulation API** to enterprises (digital marketing), governments (elections/policy), and AI agents to simulate strategies end-to-end before acting.
 - **Trillion-Dollar Path (SOM → SAM → TAM)**: SOM `$6M ARR` (`100K` organic US/JP iOS subscribers × `$59.99/yr`) → SAM `$600M/yr` (`~1%` of WHO's `970M` mental-disorder population × `$59.99/yr` + B2B pilots) → TAM `$1T+` Behavior World Model layer predicting how `8B` humans — and eventually every living being — react beneath every consumer, enterprise, government, and robotics AI.
 - **Why now?**: Text generation is commoditized, but AI agents and organizations still act blindly without predicting how real people react; post-trained behavioral simulation models verified against real outcomes are the missing infrastructure layer.
 
