@@ -1,0 +1,40 @@
+"""Check the opt-in real-app flow. Never submit the ordinary chat or purchase."""
+from pathlib import Path
+import re
+import subprocess
+import sys
+import unittest
+
+
+IOS = Path(__file__).resolve().parents[4] / 'apps/mobile/anicca-ios'
+FLOWS = IOS / 'maestro/v13-live-capture'
+
+
+class TestFutureCapture(unittest.TestCase):
+    def test_entry_and_recovery(self):
+        prefix = (FLOWS / 'capture.yaml').read_text()
+        before = prefix.split('- takeScreenshot: 15-chat-landing')[0]
+        source = subprocess.check_output([sys.executable, str(FLOWS/'prepare-future.py')], text=True)
+        self.assertTrue(source.startswith(before))
+        self.assertEqual(source.count('v13-consent-agree'), 1)
+        self.assertNotIn('v13-chat-send',source)
+        self.assertNotIn('v13-iv-open',source)
+        self.assertEqual(source.count('launchApp:'),1)
+        self.assertEqual(source.count('---'),1)
+        self.assertNotIn('paywall-mock',source)
+        tail = source[len(before):]
+        self.assertEqual(tail.count('inputText:'), 2)
+        self.assertEqual(tail.count('tapOn: { id: "v13-future-preview"'), 1)
+        self.assertNotIn('optional:',tail)
+        self.assertNotIn('point:',tail)
+        self.assertNotIn('v13-future-error',tail)
+        swift = (IOS/'aniccaios/V13/FutureSimulationView.swift').read_text()
+        for name in set(re.findall(r'"(v13-future-[\w-]+)"',tail)):
+            self.assertIn('"'+name+'"',swift)
+        self.assertIn('v13-future-alternative',tail)
+        self.assertIn('v13-future-story',tail)
+        self.assertIn('v13-future-swap',tail)
+        self.assertIn('v13-future-current',tail)
+        self.assertIn('v13-future-other',tail)
+        self.assertIn('v13-future-edit',tail)
+        self.assertTrue(tail.rstrip().endswith('takeScreenshot: future-05-edit'))
