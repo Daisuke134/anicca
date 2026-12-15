@@ -147,3 +147,34 @@ python -m uvicorn models.manager.api.server:create_metered_app --factory \
   Keep the origin private and enforce TLS, body size limits and read-route
   throttling at the gateway before external access. The ledger does not
   forward charges or establish payment.
+
+### Reconcile a closed pilot interval offline
+
+Freeze a private copy of the ledger and an independent client-side JSONL
+export for the **same completed requests and customers**. Drain in-flight
+requests first. Record each successful HTTP 200 chat completion once. Skip
+denied, throttled and failed requests. Keep only the following response fields
+and a customer alias computed by the client from its own approved key mapping.
+
+```json
+{"id":"chatcmpl-0123456789abcdef0123456789abcdef","customer":"key_0123456789abcdef","model":"manager-prior","usage":{"prompt_tokens":0,"completion_tokens":0,"total_tokens":0}}
+```
+
+Use the origin completion ID and model. The alias is `key_` followed by the
+first 16 lowercase hex characters of SHA-256 of the UTF-8 bearer token itself.
+Never log authorization headers, tokens, prompts or choices. Do not derive
+the response export from the ledger or from `GET /v1/usage`, which sums it.
+
+```sh
+python -m models.manager.api.reconcile_usage \
+  --responses /private/responses.jsonl --ledger /private/manager-usage.jsonl
+```
+
+Exit 0 requires a nonempty one-to-one match. Exit 2 means blocked or invalid
+input. Counts distinguish missing events, unexpected events, duplicate rows
+and mismatched fields. Duplicated IDs are excluded from matched totals.
+A prior completion counts as one request and zero tokens. The command reads
+local files only, checks event timestamp format and leaves interval selection
+to the exporter. Investigate discrepancies before billing, including responses
+lost after the origin recorded a completion. Matching files alone cannot prove
+capture completeness, hosted routing, a customer payment or a refund.
