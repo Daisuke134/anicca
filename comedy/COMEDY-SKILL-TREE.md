@@ -238,3 +238,12 @@ Evidence: 2026-12-14 router pilot, 40 actual model calls and 24 deterministic by
 - Failure/counterexample: endless clarification, invented history, mere stage narration, repeating treatment, positional bias. Intentional repetition, one-liners, fixed script and closure outside this gate.
 - Evidence: [cross-model judge pilot](research/2026-12-15-cross-model-judge-pilot.md): 16 generation calls, 40 judge calls, known Router 10/10; strict T2 0/4 vs 0/4; cross-judge stable humor agreement 0/8. No DPO labels, independent holdout, human/voice/audience validation or promotion.
 - Evaluate: rights-cleared independently authored mechanism/setting splits; compare full Skill and base/SFT under same budget; independent human preferences with consent, actual audio and safety separate. Record authorized chat/rehearsal evidence immediately, keep protected material private.
+
+
+## S1/S3/S5 message framing (2026-12-15; CANDIDATE, negative gate)
+
+- Trigger: trusted fictional active duo free improv; S0 trusted cue/safety routing, S1 role and belief, S2 enacted action, S3 consequence, S4 actual history, S5 partner ownership. Fixed cues, peak closure and real/uncertain danger override.
+- Recipe candidate: normalize consecutive user setup and opening speech into a single turn without changing the text, then retain alternating assistant/partner history. Compare same model and prompts, independently generated own-history trajectories. Do not confuse shorter output with better acting or change live cue routing.
+- Failure/counterexample: invented past, mere narrative, truncated line, unrelated result, misread partner goal. Intentional one-liner, fixed anchor and closure do not require causal T2; real danger outside fiction.
+- Evidence: [message framing pilot](research/2026-12-15-message-framing-pilot.md); 16 native Qwen3 4B generations, four new exploratory dev families, strict T2 0/4 each, cap 2/8 each, mean chars 92.625 vs 82.0, shared known Router 5/5 each. Nonblind researcher structural review, no humor/independent holdout/training evidence. Not promoted.
+- Evaluate: retain exact model/runtime, role messages and prompt hashes; measure token sequence if claiming a template defect. Freeze separate train/dev/holdout families; evaluate full Skill and base/SFT with equal conditions when eligible, keep human/voice/audience outcomes distinct. Record authorized new chat/rehearsal lessons immediately in evidence-linked GitHub candidates; protect private recordings and scripts.
