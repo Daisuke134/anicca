@@ -6,7 +6,7 @@
 
 **Mandatory Agent Rules**:
 - **ONE Company MD (Monorepo Root)**: `Daisuke134/anicca/COMPANY.md` is the single source of truth. All legacy pitch/Q&A files in `anicca-ops/team/applications/` (`COMPANY-PITCH.md`, `CANONICAL-ANSWERS.md`, `CANONICAL-PITCH-QA-2026-12-12.md`, `COMPANY-MASTER-10-CHAPTERS.md`, `PITCH-MASTER-2026-12-11.md`, `PITCH-CANONICAL-2026-12-14.md`) are **DEPRECATED — DO NOT READ FOR SUBMISSIONS**.
-- **ONE Pitch Deck (ONE FILE IN GITHUB — LOCKED)**: `Daisuke134/anicca/pitch/ANICCA-PITCH-DECK.pptx` (9 slides, real founder proof photos + latest iOS app screens, zero Cemetery, zero dissing). Do NOT create or use any other pitch deck file.
+- **ONE Pitch Deck (ONE FILE IN GITHUB — LOCKED)**: `Daisuke134/anicca/pitch/ANICCA-PITCH-DECK.pptx` (12 slides — Official 10 Chapters / 10C Storyselling, real founder proof photos + latest iOS screens + verified App Store reviews, zero Cemetery, zero dissing). Do NOT create or use any other pitch deck file.
 - **ONE Contact Email**: `keiodaisuke@gmail.com` (NEVER use `anicca-agent@inkboxmail.com` on any application form).
 - **ZERO Dissing Any Company**: NEVER criticize or speak negatively about Minchalle, Headspace, Calm, Finch, Muse, Mendi, Replika, or any other company or modality.
 - **Location Policy**: Location is NOT a constraint — relocating to San Francisco / global expansion.
@@ -53,7 +53,8 @@
 
 - **Shipped iOS Apps**: 6 (led by Anicca)
 - **App Store Rating**: **4.53★** across **49 verified ratings**
-- **Monthly Active Users**: **300 MAU**
+- **Daily Active Users (PostHog Baseline 2026-10-26)**: **3.2 avg DAU (30d)** / **5 active last 24h** (replaces MAU-led pitch framing; 67,761 organic views in 7d across 18 platforms, 6,274 total followers)
+- **Verified 5★ App Store Reviews (`id6755129214`)**: `vivi3792` (*“This is the app I was looking for! It gently stays by your side, and it really calms me down.”*) · `agk925&` (*“It doesn't just send notifications — it actually guides you to take action. So good!”*)
 - **Paid Ad Spend**: **$0** (100% organic)
 - **Paying Subscribers / MRR**: **6 active paying subscribers** / **$16.47 MRR** (public open ledger at `https://aniccaai.com/open/` shows **$12.34 MRR** / 4 subs — cite exact source)
 - **Organic Social**: **4,142 TikTok followers**
@@ -66,6 +67,7 @@
 - **Describe your product in 2 sentences**: Anicca builds Manager, an open-weight behavioral simulation model that simulates how a specific person will respond to candidate interventions before acting, helping them let go of obsessive loops in real time. We pair Manager with BehaviorBench (an open Sim-to-Real intervention benchmark) and multi-channel consumer & API interventions.
 - **Current stage / funding**: Pre-incorporation / solo-founder self-funded (~$1K personal spend; no external institutional funding raised yet; target US Delaware C-Corp / SF relocation).
 - **Business model**: Consumer iOS subscription live today + open-weight Manager / BehaviorBench ecosystem → paid B2B/lab behavioral evaluation suites, 4-week community pilots, and API/enterprise contracts.
+- **Trillion-Dollar Path (SOM → SAM → TAM)**: SOM `$6M ARR` (`100K` organic US/JP iOS subscribers × `$59.99/yr`) → SAM `$600M/yr` (`~1%` of WHO's `970M` mental-disorder population × `$59.99/yr` + B2B pilots) → TAM `$1T+` Human Behavior World Model layer predicting how `8B` humans react beneath every consumer, enterprise, and robotics AI.
 - **Why now?**: Frontier LLMs can generate text, but AI agents still fail at predicting real human behavioral responses; open behavioral simulation models + Sim-to-Real evals are the missing infrastructure layer for every consumer, enterprise, and government agent.
 
 ## 6. Live Website Alignment (`https://aniccaai.com/`, synced 2026-12-15)
