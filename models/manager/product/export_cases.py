@@ -239,6 +239,7 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
         'excluded_synthetic': 0,
         'excluded_no_consent': 0,
         'excluded_unavailable': 0,
+        'excluded_future': 0,
         'mismatched_delivery_events': 0,
         'conflicting_decisions': 0,
         'synthetic_rows_excluded': 0,
@@ -353,11 +354,18 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
             event for event in events
             if event.get('delivery_id') is None or event['delivery_id'] == decision.get('delivery_id')
         ]
-        counts['mismatched_delivery_events'] += len(events) - len(linked)
         # Earlier iOS delivery/engagement events lack this flag. Keep those
         # diagnostics but require explicit, matching provenance for benefit.
         verified = [e for e in linked if e.get('is_synthetic') is is_synthetic
                     or ('is_synthetic' not in e and e['event'] != 'benefit_check')]
+        # Validate timestamps before deferring a decision. A later withdrawal
+        # still excludes this person's entire history, even for earlier cutoffs.
+        outcome = _v2_outcome(decision, verified, now, window_sec)
+        if decision['decision_point_at'] > now:
+            counts['excluded_future'] += 1
+            continue
+
+        counts['mismatched_delivery_events'] += len(events) - len(linked)
         counts['unverified_events'] += len(linked) - len(verified)
 
         if is_synthetic:
@@ -384,7 +392,7 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
             'policy_version': decision['policy_version'],
             'backend': decision['backend'],
             'fallback': decision['fallback'],
-            **_v2_outcome(decision, verified, now, window_sec),
+            **outcome,
             'is_synthetic': is_synthetic,
         })
 

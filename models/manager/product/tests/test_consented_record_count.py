@@ -94,6 +94,53 @@ class R10CountTest(unittest.TestCase):
         self.assertEqual(empty.real_consented, 0)
         self.assertFalse(empty.passes)
 
+    def test_future_decision_cannot_pass_until_its_timestamp(self):
+        for i in range(99):
+            self._ingest(f'p{i}', _v2_decision(_rid(i + 1), f'c{i}', is_synthetic=False))
+        at = T0 + 3600
+        self._ingest('last', _v2_decision(_rid(100), 'future', is_synthetic=False,
+                                          surface='push', extra={'decision_point_at': at}))
+        self._ingest('last', _v2_event(_rid(101), 'future', 'notification_delivered', at))
+        before = count_journal(self.path, now=at - 1, require_decisions=True)
+        self.assertEqual((before.real_consented, before.passes), (99, False))
+        self.assertEqual((before.unique_people, before.by_surface['push']), (99, 0))
+        self.assertEqual(before.excluded['excluded_future'], 1)
+        self.assertEqual(before.followup_by_arm['send'].decisions, 99)
+        self.assertEqual(before.unmatched_events, 0)
+        self.assertEqual(len(export_journal_cases(self.path, now=at - 1)['cases']), 99)
+
+        current = count_journal(self.path, now=at, require_decisions=True)
+        self.assertEqual((current.real_consented, current.passes), (100, True))
+        self.assertEqual((current.unique_people, current.by_surface['push']), (100, 1))
+        self.assertEqual(current.excluded['excluded_future'], 0)
+        self.assertEqual(current.followup_by_arm['send'].delivery_confirmed, 1)
+
+    def test_withdrawal_precedes_future_exclusion_even_on_historical_readout(self):
+        self._ingest('p', _v2_decision(_rid(1), 'past', is_synthetic=False))
+        self._ingest('p', _v2_event(_rid(2), 'past', 'consent_revoked', T0 + 1))
+        self._ingest('p', _v2_decision(_rid(3), 'future', is_synthetic=False,
+                                       extra={'decision_point_at': T0 + 2}))
+        for at in (T0, T0 + 1, T0 + 2, T0 + 3):
+            with self.subTest(at=at):
+                r = count_journal(self.path, now=at, require_decisions=True)
+                self.assertEqual((r.real_consented, r.unique_people), (0, 0))
+                self.assertEqual(r.excluded['excluded_no_consent'], 2)
+                self.assertEqual(r.excluded['excluded_future'], 0)
+
+    def test_future_filter_cannot_mask_invalid_times(self):
+        self._ingest('p', _v2_decision(_rid(1), 'future', is_synthetic=False))
+        self._ingest('p', _v2_event(_rid(2), 'future', 'shown', T0))
+        for bad in (True, float('nan'), float('inf'), '1'):
+            with self.subTest(now=bad), self.assertRaises(ValueError):
+                export_journal_cases(self.path, now=bad)
+        rows = self.path.read_text().splitlines()
+        for i, key in enumerate(('decision_point_at', 'observed_at')):
+            changed = rows.copy()
+            changed[i] = json.dumps({**json.loads(rows[i]), key: float('inf')})
+            self.path.write_text('\n'.join(changed) + '\n')
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                export_journal_cases(self.path, now=T0 - 1)
+
     def test_passes_at_100(self):
         for i in range(100):
             self._ingest(f'p{i}', _v2_decision(_rid(i + 1), f'c{i}', is_synthetic=False))
