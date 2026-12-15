@@ -256,3 +256,70 @@ def test_closed_wal_store_does_not_gain_sidecars(journals, capsys):
     before = {p.name for p in ios.parent.iterdir()}
     _refused(capsys)
     assert {p.name for p in ios.parent.iterdir()} == before
+
+
+# New service schema. Older stores may lack this table entirely.
+_INTENTS = """CREATE TABLE Erasure_Intents (
+    subject TEXT NOT NULL, scope TEXT NOT NULL CHECK(scope IN ('account','learning')),
+    profiles INTEGER NOT NULL CHECK(profiles IN (0,1)),
+    twin INTEGER NOT NULL CHECK(twin IN (0,1)), token BLOB NOT NULL,
+    PRIMARY KEY(subject, scope))"""
+
+
+@pytest.mark.parametrize('subject,scope,token', [
+    ('private-owner', 'account', b'a' * 32),
+    ('private-owner', 'learning', b'b' * 32),
+    ('unrelated', 'learning', b'bad'),
+])
+def test_intent_pauses_entire_snapshot_until_resolved(journals, capsys, subject, scope, token):
+    import sqlite3
+    from contextlib import closing
+    from models.manager.product.export_cases import export_journal_cases
+
+    ios, _ = journals
+    ingest(ios, 'peer', _v2_decision('1'*64, 'peer', is_synthetic=False))
+    survivor = ios.read_bytes()
+    ingest(ios, 'private-owner', _v2_decision('2'*64, 'app', is_synthetic=False))
+    with closing(sqlite3.connect(str(ios).removesuffix('.decision-records.jsonl'))) as db:
+        db.execute('CREATE TABLE deleted (subject TEXT PRIMARY KEY)')
+        db.execute('CREATE TABLE decision_repair (singleton INTEGER PRIMARY KEY, token BLOB NOT NULL)')
+        # Legacy stores still support the original readout.
+        assert main(['--ios']) == 0
+        assert json.loads(capsys.readouterr().out)['real_consented'] == 2
+        db.execute(_INTENTS)
+        db.execute('INSERT INTO erasure_intents VALUES (?, ?, 0, 0, ?)', (subject, scope, token))
+        db.commit()
+        before = {p.name: p.read_bytes() for p in ios.parent.iterdir()}
+        _refused(capsys)
+        with pytest.raises(OSError):
+            export_journal_cases(ios)
+        assert {p.name: p.read_bytes() for p in ios.parent.iterdir()} == before
+        ios.write_bytes(survivor)
+        _refused(capsys)  # Even after the owner's rows have been erased.
+        db.execute('DELETE FROM erasure_intents')
+        db.commit()
+        assert main(['--ios']) == 0
+        assert json.loads(capsys.readouterr().out)['real_consented'] == 1
+        assert export_journal_cases(ios)['counts']['real_cases'] == 1
+
+
+@pytest.mark.parametrize('ddl', [
+    'CREATE VIEW erasure_intents AS SELECT subject FROM deleted WHERE 0',
+    'CREATE INDEX erasure_intents ON deleted(subject)',
+    'CREATE TABLE erasure_intents (subject TEXT)',
+    _INTENTS.replace('token BLOB NOT NULL', 'token TEXT'),
+    _INTENTS.replace('PRIMARY KEY(subject, scope)', 'PRIMARY KEY(subject)'),
+])
+def test_unknown_empty_intent_schema_is_not_legacy(journals, capsys, ddl):
+    import sqlite3
+    from contextlib import closing
+    from models.manager.product.export_cases import export_journal_cases
+
+    ios, _ = journals
+    ingest(ios, 'private-owner', _v2_decision('2'*64, 'app', is_synthetic=False))
+    with closing(sqlite3.connect(str(ios).removesuffix('.decision-records.jsonl'))) as db:
+        db.execute('CREATE TABLE deleted (subject TEXT PRIMARY KEY)')
+        db.execute(ddl)
+    _refused(capsys)
+    with pytest.raises(OSError):
+        export_journal_cases(ios)

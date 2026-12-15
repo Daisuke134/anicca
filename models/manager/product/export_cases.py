@@ -180,6 +180,27 @@ def _journal_snapshot(path):
             raise OSError('journal repair pending')
 
 
+def _check_erasure_intents(db):
+    # The intent may commit before decision_repair or the journal marker.
+    objects = db.execute("SELECT type, rootpage FROM main.sqlite_master "
+                         "WHERE name='erasure_intents' COLLATE NOCASE").fetchall()
+    if not objects:  # Legacy store predating both erasure scopes.
+        return
+    if len(objects) != 1 or objects[0][0] != 'table' or not objects[0][1]:
+        raise OSError('invalid erasure intent table')
+    # An empty view or incompatible table cannot certify a clean snapshot.
+    columns = [(name.lower(), kind.upper(), required, pk, hidden)
+               for _, name, kind, required, _, pk, hidden
+               in db.execute('PRAGMA main.table_xinfo(erasure_intents)')]
+    if columns != [('subject', 'TEXT', 1, 1, 0), ('scope', 'TEXT', 1, 2, 0),
+                   ('profiles', 'INTEGER', 1, 0, 0), ('twin', 'INTEGER', 1, 0, 0),
+                   ('token', 'BLOB', 1, 0, 0)]:
+        raise OSError('invalid erasure intent schema')
+    # Every row is pending, including malformed rows and learning resets.
+    if db.execute('SELECT 1 FROM main.erasure_intents LIMIT 1').fetchone():
+        raise OSError('erasure pending')
+
+
 def _check_account_deletions(journal, people):
     # Account deletion may commit before any journal marker is durable.
     # Check after reading the journal, while still holding its shared lock.
@@ -212,6 +233,7 @@ sys.exit(0 if os.read(fd, 20)[18:20] == bytes((1, 1)) else 1)
     try:
         with closing(sqlite3.connect(url, uri=True, timeout=0)) as db:
             db.execute('BEGIN')
+            _check_erasure_intents(db)
             if db.execute("SELECT 1 FROM sqlite_master WHERE name='decision_repair' COLLATE NOCASE").fetchone():
                 if db.execute('SELECT 1 FROM decision_repair LIMIT 1').fetchone():
                     raise OSError('account deletion pending')
