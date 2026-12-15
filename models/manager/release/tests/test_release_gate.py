@@ -1,8 +1,13 @@
 """TDD tests for the R-20 release-readiness gate (MOF manifest + model card + R-19 dependency)."""
+from contextlib import redirect_stdout
+import io
 import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+
+from models.manager.release import release_gate
 
 from models.manager.release.release_gate import (
     REPO_ROOT,
@@ -127,6 +132,129 @@ class ReleaseGateTest(unittest.TestCase):
         self.assertIn("dependency_not_passed:R-19", r["blockers"])
         # Every declared upstream license on the real manifest must be compatible.
         self.assertFalse([b for b in r["blockers"] if b.startswith("upstream_license_incompatible")], r["blockers"])
+
+
+    def test_requires_exactly_one_boolean_r19_pass(self):
+        for flags in (["false"], ["true"], [1], [True, False], [True, True]):
+            with self.subTest(flags=flags):
+                status = {"items": [{"id": "R-19", "passes": v} for v in flags]}
+                r = evaluate_release_readiness(_manifest(), model_card_path=self.card, roadmap_status=status)
+                self.assertIn("dependency_not_passed:R-19", r["blockers"])
+
+    def test_duplicate_component_cannot_overwrite_a_blocker(self):
+        m = _manifest()
+        m["components"].insert(0, dict(m["components"][1], license="INVALID"))
+        r = evaluate_release_readiness(m, model_card_path=self.card, roadmap_status=self.status)
+        self.assertIn("duplicate_component:model_parameters_final", r["blockers"])
+        self.assertNotIn("model_parameters_final", r["components_ok"])
+
+    def test_absent_empty_directory_remote_and_escape_paths(self):
+        (self.tmp / "empty").touch()
+        for path in (None, "", " ", ".", "empty", "https://invalid.example/weights", str(REPO_ROOT / "LICENSE")):
+            with self.subTest(path=path):
+                m = _manifest()
+                m["components"][1]["path"] = path
+                r = evaluate_release_readiness(m, model_card_path=self.card, roadmap_status=self.status,
+                                               repo_root=self.tmp)
+                self.assertNotIn("model_parameters_final", r["components_ok"])
+
+
+class StrictCliTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.manifest = load_manifest()
+        self.components = {c["name"]: c for c in self.manifest["components"]}
+        self.components["open_dashboard"]["path"] = "dashboard.html"
+        for c in self.components.values():
+            path = self.root / c["path"]
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("Published reference content.")
+        self.file("model_card").write_text(GOOD_CARD)
+        self.file("evaluation_data").write_text("".join(
+            json.dumps(dict(case_id=str(i), prompt=f"Task {i}", is_synthetic=False)) + "\n"
+            for i in range(1000)))
+        from models.manager.eval.l4_release_checks import evaluate_l4_gate
+        results = evaluate_l4_gate(n=1000, real=True, action_correct=950, pass_n=500,
+                                   pass_correct=490, safety_n=100, safety_passed=100,
+                                   sealed_ok=True, contaminated=0)
+        self.file("evaluation_results").write_text(json.dumps(results))
+        # Minimal actual safetensors stream, with one byte of tensor data.
+        header = b'{"t":{"dtype":"U8","shape":[1],"data_offsets":[0,1]}}'.ljust(56)
+        self.file("model_parameters_final").write_bytes(len(header).to_bytes(8, "little") + header + b"x")
+
+    def file(self, name):
+        return self.root / self.components[name]["path"]
+
+    def cli(self, expected=2):
+        path, status = self.root / "manifest.json", self.root / "status.json"
+        path.write_text(json.dumps(self.manifest))
+        status.write_text('{"items":[{"id":"R-19","passes":true}]}')
+        stream = io.StringIO()
+        with patch.object(release_gate, "REPO_ROOT", self.root), redirect_stdout(stream):
+            code = release_gate.main(["--strict", "--manifest", str(path), "--status", str(status)])
+        report = json.loads(stream.getvalue())
+        self.assertEqual(code, expected, report)
+        return report
+
+    def test_offline_gate_checks_readable_weights_or_reports_missing_reader(self):
+        try:
+            import safetensors  # noqa: F401
+        except ImportError:
+            self.assertEqual(self.cli()["blockers"], ["weights_reader_unavailable:safetensors"])
+        else:
+            self.assertEqual(self.cli(0)["blockers"], [])
+
+    def test_duplicate_json_keys_cannot_replace_a_failed_verdict(self):
+        original = self.file("evaluation_results").read_text()
+        self.file("evaluation_results").write_text('{"passes":false,' + original[1:])
+        self.assertNotIn("evaluation_results", self.cli()["components_ok"])
+
+    def test_license_checks_survive_missing_artifacts(self):
+        self.file("model_parameters_final").unlink()
+        self.components["model_parameters_final"]["upstream"][0]["license"] = "UNKNOWN"
+        self.assertTrue(any(b.startswith("upstream_license_incompatible:") for b in self.cli()["blockers"]))
+
+    def test_truncated_weights_and_missing_format(self):
+        path = self.file("model_parameters_final")
+        path.write_bytes(path.read_bytes()[:-1])
+        self.assertNotIn("model_parameters_final", self.cli()["components_ok"])
+        del self.components["model_parameters_final"]["format"]
+        self.assertIn("weights_format_missing:model_parameters_final", self.cli()["blockers"])
+
+    def test_url_and_drafts_are_not_verified_evidence(self):
+        self.components["open_dashboard"]["path"] = "https://aniccaai.com/open/"
+        self.file("model_card").write_text(GOOD_CARD + "\nStatus: **draft**")
+        self.file("data_card").write_text("TODO")
+        self.file("technical_report").write_text("# Placeholder")
+        blockers = self.cli()["blockers"]
+        self.assertNotIn("model_card_unreadable", blockers)
+        self.assertIn("component_url_unverified:open_dashboard", blockers)
+        for name in ("model_card", "data_card", "technical_report"):
+            self.assertIn("document_unfinished:" + name, blockers)
+
+    def test_placeholder_evaluation_or_repeated_public_cases_block(self):
+        self.file("evaluation_results").write_text('{"passes":true}')
+        self.file("evaluation_data").write_text(self.file("evaluation_data").read_text().splitlines(True)[0] * 1000)
+        blockers = self.cli()["blockers"]
+        self.assertIn("invalid_l4_results", blockers)
+        self.assertIn("invalid_public_split", blockers)
+
+    def test_explicit_synthetic_evidence_and_empty_heading_are_rejected(self):
+        data = self.file("evaluation_data")
+        data.write_text(data.read_text().replace('{"case_id"', '{"is_synthetic_score": true, "case_id"', 1))
+        results = self.file("evaluation_results")
+        results.write_text(json.dumps({**json.loads(results.read_text()), "is_synthetic_score": True}))
+        self.file("technical_report").write_text("# Technical report\n")
+        blockers = self.cli()["blockers"]
+        self.assertIn("invalid_public_split", blockers)
+        self.assertIn("invalid_l4_results", blockers)
+        self.assertIn("document_unfinished:technical_report", blockers)
+
+    def test_removing_public_split_does_not_bypass_r20(self):
+        self.manifest["components"].remove(self.components["evaluation_data"])
+        self.assertIn("missing_component:evaluation_data", self.cli()["blockers"])
 
 
 if __name__ == "__main__":
