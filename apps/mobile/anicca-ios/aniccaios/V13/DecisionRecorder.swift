@@ -129,7 +129,9 @@ enum DecisionRecordBuilder {
 
     private let maxQueue = 500
     private let maxCases = 200
-    private var flushing = false
+    // A suspended upload must not consume a newly signed-in user's flush.
+    // Keep at most one drain per local identity, without persisting the lock.
+    private var flushingScopes: Set<String> = []
     var defaults: UserDefaults = .standard
     var baseURL: () -> URL? = { ManagerConfig.baseURL }
 
@@ -177,6 +179,8 @@ enum DecisionRecordBuilder {
     }
     private struct State: Codable {
         var consent = false
+        // Local lower bound, never exported. Older states lack this field.
+        var consentSince: Double?
         var cases: [KnownCase] = []
         var queue: [Entry] = []
     }
@@ -224,10 +228,35 @@ enum DecisionRecordBuilder {
     var pending: [Data] { current?.queue.map(\.data) ?? [] }
     private var knownCases: [KnownCase] { current?.cases ?? [] }
 
+    // A survey invitation is valid only for the same participant and consent epoch.
+    // Never persist this capability or send it to analytics.
+    struct SurveyPermission: Equatable {
+        let owner: String
+        let revision: UUID
+
+        func allows(current: SurveyPermission?, synthetic: Bool) -> Bool {
+            !synthetic && self == current
+        }
+    }
+
+    private var consentRevision = UUID()
+    var surveyPermission: SurveyPermission? {
+        guard let key = scope, state(key)?.consent == true else { return nil }
+        return SurveyPermission(owner: key, revision: consentRevision)
+    }
+
     func setConsent(_ on: Bool, at: Date = Date()) {
+        consentRevision = UUID()
         retireLegacyQueue()
         // 認証切替中は直前の同意の停止だけを許す。本人が確定するまで送信しない。
         guard let key = scope ?? (on ? nil : lastIdentifiedScope), var value = state(key) else { return }
+        if on {
+            if !value.consent || value.consentSince == nil {
+                value.consentSince = at.timeIntervalSince1970
+            }
+        } else {
+            value.consentSince = nil
+        }
         value.consent = on
         if !on {
             value.queue.removeAll { !$0.withdrawal }
@@ -266,7 +295,9 @@ enum DecisionRecordBuilder {
     /// 直近の (within 秒以内の) 介入の判断 (チャット・通知のどちらでも)。目標達成を、最後に出した介入の
     /// 近い結果 (proximal outcome) として記録するのに使う。
     func latestCase(within: TimeInterval, now: Date = Date()) -> String? {
-        knownCases.max(by: { $0.at < $1.at }).flatMap { now.timeIntervalSince1970 - $0.at <= within ? $0.id : nil }
+        let end = now.timeIntervalSince1970
+        return knownCases.filter { $0.at <= end && end - $0.at <= within }
+            .max(by: { $0.at < $1.at })?.id
     }
 
     // MARK: API used by the screens
@@ -285,18 +316,28 @@ enum DecisionRecordBuilder {
     /// record_id は配信時刻から決まるので、タップ時と次の起動時の両方から呼んでも重複しない。
     /// 状態ハッシュは保存済みのオンボーディング回答から作るので、どちらの経路から呼んでも同じ内容になる。
     func pushReminder(caseId: String, deliveredAt: Date, outcome: String? = nil, outcomeAt: Date = Date()) {
-        guard hasConsent else { return }
+        // iOS can deliver callbacks for notifications from before enrollment.
+        guard let key = scope, var value = state(key), value.consent else { return }
+        if value.consentSince == nil {
+            // Never infer when a legacy account first agreed. Start prospectively.
+            value.consentSince = Date().timeIntervalSince1970
+            save(value, key)
+            return
+        }
+        guard let start = value.consentSince, deliveredAt.timeIntervalSince1970 >= start else { return }
         let hash = DecisionRecordBuilder.historyHash(answers: OnboardingState.storedAnswers(defaults), priorTurns: 0)
         enqueue(DecisionRecordBuilder.pushDecision(caseId: caseId, at: deliveredAt, historyHash: hash,
                                                    aiConsent: ConsentStore.agreed, appVersion: Self.appVersion))
         if let e = DecisionRecordBuilder.event("notification_delivered", caseId: caseId, at: deliveredAt) { enqueue(e) }
-        if let outcome, let e = DecisionRecordBuilder.event(outcome, caseId: caseId, at: outcomeAt) { enqueue(e) }
+        if let outcome, outcomeAt >= deliveredAt, let e = DecisionRecordBuilder.event(outcome, caseId: caseId, at: outcomeAt) { enqueue(e) }
         remember(caseId, at: deliveredAt)
         flushSoon()
     }
 
     func record(_ event: String, caseId: String, at: Date = Date()) {
-        guard hasConsent, event != "consent_revoked", knownCases.contains(where: { $0.id == caseId }),
+        guard hasConsent, event != "consent_revoked", knownCases.contains(where: {
+            $0.id == caseId && $0.at <= at.timeIntervalSince1970
+        }),
               let e = DecisionRecordBuilder.event(event, caseId: caseId, at: at) else { return }
         enqueue(e)
         flushSoon()
@@ -328,9 +369,9 @@ enum DecisionRecordBuilder {
 
     func flush() async {
         retireLegacyQueue()
-        guard !flushing, let base = baseURL(), let owner = account(), let key = scope else { return }
-        flushing = true
-        defer { flushing = false }
+        guard let base = baseURL(), let owner = account(), let key = scope,
+              flushingScopes.insert(key).inserted else { return }
+        defer { flushingScopes.remove(key) }
         var refreshGuest = false
         while account() == owner, let value = state(key), let head = value.queue.first,
               head.withdrawal || value.consent {
