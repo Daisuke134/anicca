@@ -71,4 +71,70 @@ final class FutureSimulationTests: XCTestCase {
             XCTAssertNil(m.title.rangeOfCharacter(from: latin), "Japanese milestone must not contain Latin chars: \(m.title)")
         }
     }
+
+    func testComparisonUsesOnlyEachAssumptionAndSharedGoal() async throws {
+        let first = try XCTUnwrap(LifePreview.parse(Data(sample.utf8)))
+        let other = try XCTUnwrap(LifePreview.parse(Data(sample.replacingOccurrences(of: "slower", with: "sunny").utf8)))
+        for lang in L10n.supportedLocales {
+            let plan = try XCTUnwrap(LifePaths(routine: " read ", alternative: " walk ", goal: " rest ", lang: lang, allowed: true))
+            let stories = await plan.generate { data in
+                guard let wire = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                      let context = wire["context"] as? [String: String],
+                      let assumption = context["routine"] else { return nil }
+                XCTAssertEqual(context, ["goal": "rest", "intervention_channel": "future_preview", "lang": lang, "routine": assumption])
+                XCTAssertEqual(wire["message"] as? String, "")
+                if assumption == "read" {
+                    try? await Task.sleep(nanoseconds: 5_000_000)
+                    return first
+                }
+                return assumption == "walk" ? other : nil
+            }
+            XCTAssertEqual(stories?.current, first)
+            XCTAssertEqual(stories?.alternative, other)
+        }
+    }
+
+    func testComparisonNeverSilentlyFallsBackToOnePath() async throws {
+        let first = try XCTUnwrap(LifePreview.parse(Data(sample.utf8)))
+        let pair = try XCTUnwrap(LifePaths(routine: "read", alternative: "walk", goal: "", lang: "ja", allowed: true))
+        for missing in ["read", "walk", "neither"] {
+            let result = await pair.generate { data in
+                String(decoding: data, as: UTF8.self).contains(missing) ? nil : first
+            }
+            XCTAssertNil(result)
+        }
+        let single = try XCTUnwrap(LifePaths(routine: "read", alternative: "  ", goal: "", lang: "ja", allowed: true))
+        let story = await single.generate { _ in first }
+        XCTAssertEqual(story?.current, first)
+        XCTAssertNil(story?.alternative)
+    }
+
+    func testRejectInvalidComparisonsBeforeSending() {
+        for bad in [" read\n", String(repeating: "a", count: 2001)] {
+            XCTAssertNil(LifePaths(routine: "read", alternative: bad, goal: "", lang: "en", allowed: true))
+        }
+        XCTAssertNil(LifePaths(routine: "read", alternative: "walk", goal: "", lang: "ja", allowed: false))
+    }
+
+    func testCancellationDiscardsEvenACompletedStory() async throws {
+        let first = try XCTUnwrap(LifePreview.parse(Data(sample.utf8)))
+        let plan = try XCTUnwrap(LifePaths(routine: "read", alternative: "", goal: "", lang: "ja", allowed: true))
+        let job = Task {
+            await plan.generate { _ in
+                withUnsafeCurrentTask { $0?.cancel() }
+                return first
+            }
+        }
+        let result = await job.value
+        XCTAssertNil(result)
+    }
+
+    func testSameArtworkIsShownOnlyOnceForAComparison() throws {
+        let current = try XCTUnwrap(LifePreview.parse(Data(sample.utf8)))
+        for (kind, shared) in [("morning", true), ("home", true), ("desk", true), ("night", false), ("outdoors", false)] {
+            let other = try XCTUnwrap(LifePreview.parse(Data(sample.replacingOccurrences(of: #""scene":"morning""#, with: #""scene":""# + kind + #"""#).utf8)))
+            XCTAssertEqual(LifePaths.Stories(current: current, alternative: other).sharesArtwork, shared)
+        }
+        XCTAssertFalse(LifePaths.Stories(current: current, alternative: nil).sharesArtwork)
+    }
 }
