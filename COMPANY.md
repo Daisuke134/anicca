@@ -31,12 +31,12 @@
 - **Founder & CEO**: **Daisuke Narita** (`keiodaisuke@gmail.com`)
 - **Origin (Age 14)**: High-school entrance exam stress triggered severe OCD — repetitive compulsions (walking back and forth 4 times) and hair-pulling (trichotillomania).
 - **Turning Point**: Discovered Buddhism's core insight — **suffering is obsession** (holding on to what inevitably changes, *Anicca*).
-- **10-Year Hands-On Exploration (Respectful Framing Only)**:
-  1. **Vipassana Meditation** — foundational practice in impermanence and self-observation.
-  2. **Peer Habit Communities (e.g., Minchalle)** — firsthand experience with social accountability and daily habit design.
-  3. **Wearable Neurofeedback (Muse EEG & Mendi fNIRS)** — hands-on self-testing of consumer brain-state feedback (`muse_eeg_headband.jpg`, `mendi_fnirs_headband.jpg`).
-  4. **Clinical & Hardware Neuromodulation (tFUS & EverFocus)** — underwent MRI-guided transcranial focused ultrasound at **ISC Santa Monica** (`0.7 mm` left caudate targeting; `tfus_isc_santa_monica_front.png`, `tfus_isc_santa_monica_mri_room.png`, `mri_neuronavigation_l_caud_0_7mm.png`) and built an ultrasonic phased-array levitation prototype at **EverFocus** (`everfocus_ultrasonic_levitation_prototype.mp4`).
-  5. **Anicca** — bringing 10 years of lived obsession-relief research into an open-weight behavioral simulation model (`Manager`) and multi-channel intervention platform accessible to anyone on the devices they already use.
+- **Engineering & Research Pedigree**: NAIST Master's (built a **mind-wandering detection system using pupil data + 1-channel EEG**) → MUFG Production AI Engineer (shipped Salesforce Agentforce to production & built evals) → shipped **6 live iOS apps solo** running with 24/7 AI agents.
+- **10-Year Hands-On Exploration — 3 Core Proof Pillars (Matches Slide 11; Respectful Framing Only)**:
+  1. **Neurofeedback & NAIST Master's Research** — built a mind-wandering detection system using **pupil data and 1-channel EEG** at NAIST, alongside daily self-testing with **Mendi fNIRS & Muse EEG** (`mendi_fnirs_headband.jpg`, `muse_eeg_headband.jpg`), plus foundational practice in Vipassana meditation and peer habit communities (e.g., Minchalle).
+  2. **Self-Tested Clinical MRI-Guided tFUS (Unified Effort)** — personally underwent **MRI-guided transcranial focused ultrasound (tFUS)** at **ISC Santa Monica**, using MRI neuronavigation to target the `0.7 mm` left caudate (`tfus_isc_santa_monica_front.png` + `mri_neuronavigation_l_caud_0_7mm.png`).
+  3. **tFUS Transducer Hardware Prototype** — built an **ultrasonic phased-array transducer prototype** at **EverFocus Lab** (`everfocus_ultrasonic_levitation_prototype.mp4`).
+  - **Why Anicca Now**: Bringing a decade of firsthand obsession-relief work into an open-weight behavioral simulation model (`Manager`) and multi-channel intervention platform accessible to anyone at 3 a.m. on the devices they already carry.
 
 ## 3. Three Core Product Pillars
 
