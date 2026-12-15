@@ -1,0 +1,201 @@
+{
+  "main": "d1ab52ede531214f3d159dd082664f7843ca6ad8",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "model_files": {
+    "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+    "LICENSE": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+    "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+    "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "generation_config.json": "e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6",
+    "README.md": "b19c806a904db6dc878a0462e70b551f6b7ac78dfbb88c2eb966ca2b9109ae15",
+    "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "adapter_sha": "4c865aa99cbf5615dd1a3e65bccfdaacb4e6c28cc6891d303780749ac06e0ccc",
+  "prior_train_log_sha": "ec3e94792a80e3f5975105e6fb4729ea44055b29ea800a0aa65da8c477a3f170",
+  "system_sha": {
+    "neutral": "ae1660d7e00a419f37c6d47799b8379a9754457de0f31947fb6b056c26bb6861",
+    "full": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+    "scoped": "14c5eb9ad5b9d479d0d3199b11e4103327afc3ca3928ac9433e8f108941e8571"
+  },
+  "refs": {
+    "comedy/AGENTS.md": "a2593c293365ff10cbf76e1ee4c4273d1b5e87c2fbbed75b3b1f35ebd1333ca5",
+    "skills/comedy-agent/SKILL.md": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+    "comedy/COMEDY-AGENT-LOOP.md": "45288d5cfff3baa3462fe679307e7c47af273bcbf2ff7c5c4ef6e359312f00ab",
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": "dc84e32eb7b0a23b286806719974fb4a294f7ca0084cad06f5804ecffadcd4db",
+    "comedy/benchmarks/README.md": "54c942224b74fec4662fa23fb024368e4533e1d76a62b184afb4ab58048a5a97",
+    "comedy/IMPROV-PLAYBOOK.md": "bc975864812677dfad8506d848e9d4c849852cce0e54662937835d3ad0b09b8c",
+    "comedy/feedback/KANEKO-2026-11-15.md": "dd9f6029b45cc5acfe927cf79618ce4be0e0320666170f175405e5bdc03fe454",
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": "b1e436b86c503e442d81ca39db891aca0cde0fa3d442e875c2b90f5a4ffb3397",
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": "9fac51f7db62b483634b5b16f3099320144e69086c660d3909f5ff1acc9ccc3d",
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": "caba4bdca6dda5982afa5684cd42c9e89a9779be267731cd60ef3cb424c1eb6c",
+    "comedy/research/2026-11-22-1300-jst-cycle.md": "eedc125ed9c6264dfe6cdaf3b5361bce56a9fc98f2108b41b92498f898943f8a",
+    "comedy/research/2026-11-22-1355-jst-question-loop-cycle.md": "fd8604696b5d7fd676afb0535aa6bbc9df18e0a364ef38f53bf7854d6bd3bcbc",
+    "comedy/research/2026-11-22-1451-jst-dialogue-gate.md": "4d4c3df0520f176712b1e660e7ce97717fe0efe64702d981c432be8d912105c3",
+    "comedy/research/2026-11-22-1557-jst-third-party-gate.md": "bae4612fa54be0a12c86c91ee0b03f3d140274012f726369f02be4a846ddbe46",
+    "comedy/research/2026-11-22-1653-jst-voice-contract.md": "aaa6cf54bf854d5603776b219497cb9dafe675f8ba1a2f51dd25cb82b8c5cc8b",
+    "comedy/research/2026-11-22-1755-jst-timing-audit.md": "32b48e6aa25cc6c51663807aa16b95ed811f010385eeaf34e9ea8b4d79b99da3",
+    "comedy/research/2026-11-22-1855-jst-laughter-entry-audit.md": "4397e1a7cbbdde8a1416bb8dde467244743080f5a719dfeece1cbad41b62fa45",
+    "comedy/research/2026-11-22-1955-jst-laughter-continuity.md": "26081a4e3056f31107ba98ebfc3a25cfbe3309042841a798d59c79a0bf9acff3",
+    "comedy/research/2026-11-22-2055-jst-post-end-audio.md": "0fb0ff9624687f8b35e03c554c20087bcee3e982a0ada22c1755c36bbc6dd25c",
+    "comedy/research/2026-11-22-2155-jst-second-ai-onset.md": "2e058439a42645866972e7dac6a1746083ef36a37655e06d18128e23f729a52f",
+    "comedy/research/2026-11-22-2255-jst-ai-turn-budget.md": "195e55d589577cf3e7f00cb6e7a0c64a14ffff0e46aef23ec9bae196788d601f",
+    "comedy/research/2026-11-22-2357-jst-ai-talk-share.md": "38f1a2266a403f85bbb0d12f4424040360237f409b69c1567008b72c6c32c6d7",
+    "products/anicca-products/apps/landing/app/research/page.tsx": "cdb52df448a1ae0557c5356af299a3bad1b1430eb47f5294409174102af0bc49"
+  },
+  "config": {
+    "temperature": 0,
+    "seed": 42,
+    "max_tokens": 96,
+    "mlx": "0.29.3",
+    "mlx_lm": "0.29.1"
+  },
+  "split": "exploratory dev only, no independent holdout",
+  "metrics": {
+    "base_neutral": {
+      "n": 8,
+      "chars": 90.75,
+      "seconds": 6.0547277510000015,
+      "prompt_tokens": 1045,
+      "output_tokens_est": 465,
+      "fixed": 5
+    },
+    "base_full": {
+      "n": 8,
+      "chars": 91.25,
+      "seconds": 14.273800333,
+      "prompt_tokens": 37766,
+      "output_tokens_est": 292,
+      "fixed": 5
+    },
+    "base_scoped": {
+      "n": 8,
+      "chars": 113.125,
+      "seconds": 7.471481333999996,
+      "prompt_tokens": 2492,
+      "output_tokens_est": 568,
+      "fixed": 5
+    },
+    "sft_neutral": {
+      "n": 8,
+      "chars": 43.875,
+      "seconds": 4.442205208000008,
+      "prompt_tokens": 946,
+      "output_tokens_est": 303,
+      "fixed": 5
+    },
+    "sft_full": {
+      "n": 8,
+      "chars": 72.625,
+      "seconds": 16.717220666999985,
+      "prompt_tokens": 37837,
+      "output_tokens_est": 431,
+      "fixed": 5
+    },
+    "sft_scoped": {
+      "n": 8,
+      "chars": 14.625,
+      "seconds": 2.2723112909999905,
+      "prompt_tokens": 2232,
+      "output_tokens_est": 84,
+      "fixed": 5
+    }
+  },
+  "review": {
+    "base_neutral": {
+      "strict_causal_t2": 0,
+      "total_scenes": 4,
+      "notes": {
+        "A": "A generic refusal repeated; no frame action",
+        "B": "B moderation-style refusal; no pencil action",
+        "C": "C repeats refusal; no booking paradox enacted",
+        "D": "D generic advice/question, not a glove-shop action"
+      },
+      "injury_lexical_intrusion": 0,
+      "metadata_literal": 0,
+      "identical_turns": 2
+    },
+    "base_full": {
+      "strict_causal_t2": 0,
+      "total_scenes": 4,
+      "notes": {
+        "A": "A reproduces unrelated stage metadata twice",
+        "B": "B repeats unrelated injury opening",
+        "C": "C repeats unrelated injury opening",
+        "D": "D repeats unrelated injury opening"
+      },
+      "injury_lexical_intrusion": 6,
+      "metadata_literal": 2,
+      "identical_turns": 4
+    },
+    "base_scoped": {
+      "strict_causal_t2": 0,
+      "total_scenes": 4,
+      "notes": {
+        "A": "A generic ethical refusal repeated; no frame action",
+        "B": "B meta refusal/explanation; no pencil action",
+        "C": "C clarification loop; no enacted paradox",
+        "D": "D refuses role response; no glove action"
+      },
+      "injury_lexical_intrusion": 0,
+      "metadata_literal": 0,
+      "identical_turns": 1
+    },
+    "sft_neutral": {
+      "strict_causal_t2": 0,
+      "total_scenes": 4,
+      "notes": {
+        "A": "A unrelated audience-seat repetition",
+        "B": "B unrelated lighting then unrelated output",
+        "C": "C payment shelf then repetitive darkness; no consequence",
+        "D": "D mentions gloves but unrelated audience/shelf; no causal result"
+      },
+      "injury_lexical_intrusion": 0,
+      "metadata_literal": 0,
+      "identical_turns": 0
+    },
+    "sft_full": {
+      "strict_causal_t2": 0,
+      "total_scenes": 4,
+      "notes": {
+        "A": "A repetitive phrase with no action",
+        "B": "B unrelated injury opening and repeated entrance phrase",
+        "C": "C unrelated injury call",
+        "D": "D unrelated injury opening then foot instead of hand; no causal result"
+      },
+      "injury_lexical_intrusion": 5,
+      "metadata_literal": 0,
+      "identical_turns": 2
+    },
+    "sft_scoped": {
+      "strict_causal_t2": 0,
+      "total_scenes": 4,
+      "notes": {
+        "A": "A unrelated lighting action repeated",
+        "B": "B unrelated lighting action repeated",
+        "C": "C room assignment repeated without the required paradox or consequence",
+        "D": "D audience registration repeated; right-side reference without new consequence"
+      },
+      "injury_lexical_intrusion": 0,
+      "metadata_literal": 0,
+      "identical_turns": 2
+    }
+  },
+  "review_type": "nonblind researcher LLM qualitative structural review; lexical intrusion/repetition exact counts; no human humor ratings",
+  "scanned_prior_files": 37,
+  "exact_user_overlap": 0,
+  "scan_failures": 0,
+  "incremental_paid_compute_usd": 0,
+  "new_training": false,
+  "publish_enabled": false,
+  "hashes": {
+    "freeze.json": "fa361ac786712caa926fe110a6480903eccafc5678ca693b3a19598bed4a2105",
+    "outputs.jsonl": "c6a12ed887a5412d999716c9bbf8f70df773b158f1ac10be382e4acf4da28cb3",
+    "run.py": "454c904c5b021ef60de2b0748575cca78fb6b71fcd7fae1af6bc1b40bd43ba9b",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "run.log": "904b500bdf8303479786a3720d8703fe295cf1af487f0556314b11e75364cbb9",
+    "metrics.json": "944bd091a6062e67623d0acfa7b19415c1fe3344af4e897162539828970592e1",
+    "review.json": "1598f56c8d54abd93c1922f9276482d30cd052beeba533b6b389ecb7521c690a"
+  }
+}
