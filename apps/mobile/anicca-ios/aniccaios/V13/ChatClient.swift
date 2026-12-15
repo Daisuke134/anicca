@@ -35,7 +35,9 @@ struct ChatClient {
         case member(String)
     }
 
-    var identity: @MainActor @Sendable () -> Owner? = {
+    var identity: @MainActor @Sendable () -> Owner? = { ChatClient.currentOwner() }
+
+    @MainActor static func currentOwner() -> Owner? {
         switch AppState.shared.authStatus {
         case .signedOut: return .guest(ChatClient.deviceID)
         case .signingIn: return nil
@@ -402,6 +404,17 @@ struct ChatOutbox {
         }
         guard waiting.insert(turn.id).inserted else { return false }
         failed.removeValue(forKey: turn.id)
+        return true
+    }
+
+    /// Check both sides of the network await. Only the original, still active
+    /// account may retry an interrupted turn. Superseded jokes stay retired.
+    mutating func canContinue(_ turn: ChatTurn, active: Bool) -> Bool {
+        guard waiting.contains(turn.id) else { return false }
+        guard active, !Task.isCancelled else {
+            finish(turn, failed: active)
+            return false
+        }
         return true
     }
 

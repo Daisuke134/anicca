@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 import StoreKit
 
 /// Boba-style 3-question Early User Clinging Reduction Survey (Order 3 / v1.12.5).
@@ -89,41 +90,99 @@ enum ClingingSurvey {
         }
     }
 
-    /// Record one distinct active calendar day (idempotent per day, keeps last 30 days).
-    static func recordActiveDay(_ date: Date = Date(), defaults: UserDefaults = .standard) {
-        let day = dayString(date)
-        var days = defaults.stringArray(forKey: daysStorage) ?? []
-        guard !days.contains(day) else { return }
-        days.append(day)
-        defaults.set(Array(days.suffix(30)), forKey: daysStorage)
+    /// Unowned v1 records stay isolated until the user requests deletion.
+    /// Local use needs neither research consent nor a new device identifier.
+    struct Store {
+        private let defaults: UserDefaults
+        let key: String
+
+        init?(for status: AuthStatus, defaults: UserDefaults = .standard) {
+            let owner: String
+            switch status {
+            case .signingIn:
+                return nil
+            case .signedIn(let member):
+                guard !member.userId.isEmpty, !member.userId.hasPrefix("guest:"),
+                      member.userId == member.userId.trimmingCharacters(in: .whitespacesAndNewlines)
+                else { return nil }
+                owner = "member|" + member.userId
+            case .signedOut:
+                if let value = defaults.object(forKey: "anicca.device.v1") {
+                    guard let text = value as? String, let device = UUID(uuidString: text) else { return nil }
+                    owner = "guest|" + device.uuidString
+                } else {
+                    owner = "local-guest"
+                }
+            }
+            let prefix = "v13.clingingSurvey.v2."
+            self.key = prefix + DecisionRecordBuilder.sha256Hex("survey|" + owner)
+            self.defaults = defaults
+        }
+
+        func recordActiveDay(_ date: Date) {
+            let day = ClingingSurvey.dayString(date)
+            var days = defaults.stringArray(forKey: key + ".activeDays") ?? []
+            guard !days.contains(day) else { return }
+            days.append(day)
+            defaults.set(Array(days.suffix(30)), forKey: key + ".activeDays")
+        }
+
+        var shouldShowCard: Bool {
+            ClingingSurvey.shouldShow(
+                activeDays: defaults.stringArray(forKey: key + ".activeDays")?.count ?? 0,
+                closed: defaults.bool(forKey: key + ".closed")
+            )
+        }
+
+        func close() { defaults.set(true, forKey: key + ".closed") }
+
+        func saveResponse(_ response: ClingingSurveyResponse) {
+            guard let data = try? JSONEncoder().encode(response) else { return }
+            defaults.set(data, forKey: key + ".response")
+            close()
+        }
+
+        func loadSavedResponse() -> ClingingSurveyResponse? {
+            guard let data = defaults.data(forKey: key + ".response") else { return nil }
+            return try? JSONDecoder().decode(ClingingSurveyResponse.self, from: data)
+        }
     }
 
-    static func shouldShowCard(defaults: UserDefaults = .standard) -> Bool {
-        shouldShow(
-            activeDays: (defaults.stringArray(forKey: daysStorage) ?? []).count,
-            closed: defaults.bool(forKey: closedStorage)
-        )
+    static func erase(for status: AuthStatus, defaults: UserDefaults = .standard) {
+        if let store = Store(for: status, defaults: defaults) {
+            for suffix in [".activeDays", ".closed", ".response"] {
+                defaults.removeObject(forKey: store.key + suffix)
+            }
+        }
+        for key in [daysStorage, closedStorage, responseStorage] {
+            defaults.removeObject(forKey: key)
+        }
     }
 
-    /// Pure gate for unit testing.
     static func shouldShow(activeDays: Int, closed: Bool) -> Bool {
         !closed && activeDays >= activeDaysBeforeAsking
     }
 
-    static func close(defaults: UserDefaults = .standard) {
-        defaults.set(true, forKey: closedStorage)
+    @MainActor static var currentOwner: String? { Store(for: AppState.shared.authStatus)?.key }
+
+    @MainActor static func recordActiveDay(_ date: Date = Date(), defaults: UserDefaults = .standard) {
+        Store(for: AppState.shared.authStatus, defaults: defaults)?.recordActiveDay(date)
     }
 
-    static func saveResponse(_ response: ClingingSurveyResponse, defaults: UserDefaults = .standard) {
-        if let data = try? JSONEncoder().encode(response) {
-            defaults.set(data, forKey: responseStorage)
-        }
-        close(defaults: defaults)
+    @MainActor static func shouldShowCard(defaults: UserDefaults = .standard) -> Bool {
+        Store(for: AppState.shared.authStatus, defaults: defaults)?.shouldShowCard ?? false
     }
 
-    static func loadSavedResponse(defaults: UserDefaults = .standard) -> ClingingSurveyResponse? {
-        guard let data = defaults.data(forKey: responseStorage) else { return nil }
-        return try? JSONDecoder().decode(ClingingSurveyResponse.self, from: data)
+    @MainActor static func close(defaults: UserDefaults = .standard) {
+        Store(for: AppState.shared.authStatus, defaults: defaults)?.close()
+    }
+
+    @MainActor static func saveResponse(_ response: ClingingSurveyResponse, defaults: UserDefaults = .standard) {
+        Store(for: AppState.shared.authStatus, defaults: defaults)?.saveResponse(response)
+    }
+
+    @MainActor static func loadSavedResponse(defaults: UserDefaults = .standard) -> ClingingSurveyResponse? {
+        Store(for: AppState.shared.authStatus, defaults: defaults)?.loadSavedResponse()
     }
 
     private static func dayString(_ date: Date) -> String {
@@ -145,6 +204,7 @@ struct V13ClingingSurveySheet: View {
     @State private var overall: ClingingSurvey.OverallRating?
     @State private var clingingRelief: ClingingSurvey.ClingingRelief?
     @State private var silenceAwareness: ClingingSurvey.SilenceAwareness?
+    @State private var owner = ClingingSurvey.currentOwner
     @State private var submitted = false
     @State private var production = false
     @State private var permission: DecisionRecorder.SurveyPermission?
@@ -173,8 +233,12 @@ struct V13ClingingSurveySheet: View {
         self.onSubmitted = onSubmitted
     }
 
+    private var isCurrentOwner: Bool {
+        owner != nil && owner == ClingingSurvey.currentOwner
+    }
+
     private var canSubmit: Bool {
-        overall != nil && clingingRelief != nil && silenceAwareness != nil
+        isCurrentOwner && overall != nil && clingingRelief != nil && silenceAwareness != nil
     }
 
     var body: some View {
@@ -201,6 +265,11 @@ struct V13ClingingSurveySheet: View {
             }
         }
         .accessibilityIdentifier("v13-clinging-survey-sheet")
+        .onReceive(AppState.shared.$authStatus.removeDuplicates().dropFirst()) { _ in
+            owner = nil
+            permission = nil
+            dismiss()
+        }
         .task { await prepareSharing() }
     }
 
@@ -245,7 +314,7 @@ struct V13ClingingSurveySheet: View {
             ) { silenceAwareness = $0 }
 
             Button {
-                submit(share: false)
+                if isCurrentOwner { submit(share: false) }
             } label: {
                 Text(L10n.t6(ja: "端末だけに保存", en: "Save on this device only",
                              es: "Guardar solo en este dispositivo", fr: "Enregistrer sur cet appareil uniquement",
@@ -274,7 +343,7 @@ struct V13ClingingSurveySheet: View {
                 Button(L10n.t6(ja: "保存して今回だけ共有", en: "Save and share this time",
                                es: "Guardar y compartir esta vez", fr: "Enregistrer et partager cette fois",
                                de: "Speichern und dieses Mal teilen", ptBR: "Salvar e compartilhar desta vez")) {
-                    submit(share: true)
+                    if isCurrentOwner { submit(share: true) }
                 }
                 .disabled(!canSubmit)
                 .accessibilityIdentifier("v13-clinging-survey-share")
@@ -362,6 +431,7 @@ struct V13ClingingSurveySheet: View {
 
 /// One-time 7-day Clinging Reduction Survey card shown inside ChatView.
 struct ClingingSurveyCard: View {
+    @State private var owner = ClingingSurvey.currentOwner
     @State private var showSheet = false
     let onClose: () -> Void
 
@@ -379,7 +449,7 @@ struct ClingingSurveyCard: View {
                 }
                 Spacer(minLength: 8)
                 Button {
-                    onClose()
+                    if let owner, owner == ClingingSurvey.currentOwner { onClose() }
                 } label: {
                     Image(systemName: "xmark")
                         .font(.caption.bold())
@@ -391,7 +461,7 @@ struct ClingingSurveyCard: View {
                 .accessibilityIdentifier("v13-clinging-card-close")
             }
             Button {
-                showSheet = true
+                if let owner, owner == ClingingSurvey.currentOwner { showSheet = true }
             } label: {
                 Text(L10n.t("3問に答える", "Answer 3 questions"))
                     .font(.subheadline.bold())
@@ -411,7 +481,7 @@ struct ClingingSurveyCard: View {
         .accessibilityIdentifier("v13-clinging-survey-card")
         .sheet(isPresented: $showSheet) {
             V13ClingingSurveySheet(surface: "card") {
-                onClose()
+                if let owner, owner == ClingingSurvey.currentOwner { onClose() }
             }
         }
     }
