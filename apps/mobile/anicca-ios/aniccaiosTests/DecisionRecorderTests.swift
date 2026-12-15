@@ -127,11 +127,70 @@ struct DecisionRecorderTests {
         }
     }
 
+    @Test("another consenting account cannot claim delivered notifications via open, dismiss or launch")
+    func remindersAreAccountBound() {
+        let (r, _) = freshRecorder()
+        let t = Date(timeIntervalSince1970: 1_765_300_000)
+        r.account = { "member-B" }
+        r.setConsent(true, at: t)
+        r.account = { "member-A" }
+        r.setConsent(true, at: t+1)
+        let ids = (0..<4).map { _ in "anicca-dm" + UUID().uuidString }
+        let permissionA = r.surveyPermission
+        r.bindReminders(ids, permission: permissionA)
+        r.account = { "member-B" }
+        // Scheduling may resume after the account changed.
+        r.bindReminders(ids, permission: permissionA)
+        let outcomes: [String?] = ["notification_opened", "dismissed", "app_opened", nil]
+        for (id, outcome) in zip(ids, outcomes) {
+            r.pushReminder(caseId: id, deliveredAt: t+3, outcome: outcome, outcomeAt: t+4, production: true)
+        }
+        #expect(r.pending.isEmpty)
+        #expect(r.latestCase(within: 100, now: t+5) == nil)
+        r.account = { "member-A" }
+        r.pushReminder(caseId: ids[0], deliveredAt: t+3, production: true)
+        #expect(r.pending.count == 2)
+    }
+
+    @Test("unbound, revoked and superseded reservations never become attributable")
+    func reminderReservationLifetime() {
+        let (r, _) = freshRecorder()
+        let t = Date(timeIntervalSince1970: 1_765_300_000)
+        r.bindReminders(["unconsented"], permission: r.surveyPermission)
+        r.setConsent(true, at: t)
+        let prior = r.surveyPermission
+        r.bindReminders(["revoked"], permission: prior)
+        r.setConsent(false, at: t+1)
+        r.setConsent(true, at: t+2)
+        r.bindReminders(["in-flight"], permission: prior)
+        r.bindReminders(["cancelled"], permission: r.surveyPermission)
+        r.bindReminders(["current"], replacing: ["cancelled"], permission: r.surveyPermission)
+        for id in ["unconsented", "legacy", "revoked", "in-flight", "cancelled"] {
+            r.pushReminder(caseId: id, deliveredAt: t+3, production: true)
+        }
+        #expect(r.pending.isEmpty)
+        #expect(r.latestCase(within: 100, now: t+5) == nil)
+        r.pushReminder(caseId: "current", deliveredAt: t+3, production: true)
+        #expect(r.pending.count == 2)
+    }
+
+    @Test("a reservation outside the retention window is no longer measurable")
+    func boundedReminderReservations() {
+        let (r, _) = freshRecorder()
+        r.setConsent(true)
+        r.bindReminders((0...64).map(String.init), permission: r.surveyPermission)
+        r.pushReminder(caseId: "0", deliveredAt: Date(), production: true)
+        #expect(r.pending.isEmpty)
+        r.pushReminder(caseId: "64", deliveredAt: Date(), production: true)
+        #expect(r.pending.count == 2)
+    }
+
     @Test("opening chat cannot enroll reminders delivered before this person's opt-in")
     func deliveryBeforeConsent() {
         let (r, defaults) = freshRecorder()
         let t = Date(timeIntervalSince1970: 1_765_300_000)
         r.setConsent(true, at: t)
+        r.bindReminders(["before", "at"], permission: r.surveyPermission)
         r.pushReminder(caseId: "before", deliveredAt: t-1, outcome: "notification_opened", outcomeAt: t+1, production: true)
         #expect(r.pending.isEmpty)
         #expect(r.latestCase(within: 100, now: t+1) == nil)
@@ -144,6 +203,7 @@ struct DecisionRecorderTests {
         #expect(restarted.pending.count == 2)
         restarted.setConsent(false, at: t+6)
         restarted.setConsent(true, at: t+8)
+        restarted.bindReminders(["between", "after"], permission: restarted.surveyPermission)
         restarted.pushReminder(caseId: "between", deliveredAt: t+7, production: true)
         #expect(restarted.pending.count == 1)
         #expect(restarted.latestCase(within: 100, now: t+9) == nil)
@@ -158,8 +218,11 @@ struct DecisionRecorderTests {
         let legacy: [String: Any] = ["consent": true, "cases": [], "queue": []]
         defaults.set(try PropertyListSerialization.data(fromPropertyList: legacy, format: .binary, options: 0), forKey: key)
         #expect(r.hasConsent)
+        let original = defaults.data(forKey: key)
         r.pushReminder(caseId: "legacy", deliveredAt: Date()-600, production: true)
         #expect(r.pending.isEmpty)
+        #expect(defaults.data(forKey: key) == original)
+        r.bindReminders(["new"], permission: r.surveyPermission)
         r.pushReminder(caseId: "new", deliveredAt: Date()+1, production: true)
         #expect(r.pending.count == 2)
     }
@@ -169,6 +232,7 @@ struct DecisionRecorderTests {
         let (r, _) = freshRecorder()
         let t = Date(timeIntervalSince1970: 1_765_300_000)
         r.setConsent(true, at: t)
+        r.bindReminders(["push"], permission: r.surveyPermission)
         r.pushReminder(caseId: "push", deliveredAt: t+5, outcome: "notification_opened", outcomeAt: t+4, production: true)
         r.record("completed_step", caseId: "push", at: t+4)
         #expect(r.pending.count == 2)
@@ -183,6 +247,7 @@ struct DecisionRecorderTests {
         let at = Date(timeIntervalSince1970: 1_765_300_000)
         r.setConsent(true, at: at-1)
         do {
+            r.bindReminders(["anicca-de-1"], permission: r.surveyPermission)
             r.pushReminder(caseId: "anicca-de-1", deliveredAt: at, production: true)
             r.pushReminder(caseId: "anicca-de-1", deliveredAt: at, production: true)
             #expect(r.pending.count == 4)
@@ -197,6 +262,7 @@ struct DecisionRecorderTests {
         let (r, _) = freshRecorder()
         withConsent(r, true) {
             r.chatReplyShown(caseId: "chat-3", priorTurns: 0, answers: [:], production: true)
+            r.bindReminders(["anicca-dm-3"], permission: r.surveyPermission)
             r.pushReminder(caseId: "anicca-dm-3", deliveredAt: Date(), production: true)
         }
         try withConsent(r, false) {
@@ -603,6 +669,7 @@ struct DecisionRecorderTests {
         let (r, _) = freshRecorder()
         r.setConsent(true)
         let initial = r.pending.count
+        r.bindReminders(["reminder"], permission: r.surveyPermission)
         r.pushReminder(caseId: "reminder", deliveredAt: Date(), outcome: "dismissed", production: false)
         #expect(r.pending.count == initial)
         r.pushReminder(caseId: "reminder", deliveredAt: Date(), outcome: "dismissed", production: true)

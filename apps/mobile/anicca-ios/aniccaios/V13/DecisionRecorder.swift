@@ -190,6 +190,8 @@ enum DecisionRecordBuilder {
         var consent = false
         // Local lower bound, never exported. Older states lack this field.
         var consentSince: Double?
+        // Local-only IDs of notifications scheduled for this account and enrollment.
+        var reminderIDs: [String]?
         var cases: [KnownCase] = []
         var queue: [Entry] = []
     }
@@ -265,6 +267,7 @@ enum DecisionRecordBuilder {
             }
         } else {
             value.consentSince = nil
+            value.reminderIDs = nil
         }
         value.consent = on
         if !on {
@@ -332,20 +335,26 @@ enum DecisionRecordBuilder {
         flushSoon()
     }
 
+    /// Bind only newly generated IDs. Never infer ownership from delivered notifications.
+    func bindReminders(_ ids: [String], replacing cancelled: [String] = [], permission: SurveyPermission?) {
+        guard let permission, surveyPermission == permission,
+              var value = state(permission.owner), value.consent else { return }
+        if value.consentSince == nil { value.consentSince = Date().timeIntervalSince1970 }
+        let removed = Set(cancelled)
+        let retained = (value.reminderIDs ?? []).filter { !removed.contains($0) }
+        // Keep recent deliveries across reschedules. An evicted ID cannot be measured.
+        value.reminderIDs = Array((retained + ids).suffix(64))
+        save(value, permission.owner)
+    }
+
     /// 端末内リマインダー通知 1 件の判断と結果。配信時刻を判断時刻とし、開いた/閉じた/30 分以内にアプリを開いたを記録する。
     /// record_id は配信時刻から決まるので、タップ時と次の起動時の両方から呼んでも重複しない。
     /// 状態ハッシュは保存済みのオンボーディング回答から作るので、どちらの経路から呼んでも同じ内容になる。
     func pushReminder(caseId: String, deliveredAt: Date, outcome: String? = nil, outcomeAt: Date = Date(), production: Bool) {
-        guard production else { return }
-        // iOS can deliver callbacks for notifications from before enrollment.
-        guard let key = scope, var value = state(key), value.consent else { return }
-        if value.consentSince == nil {
-            // Never infer when a legacy account first agreed. Start prospectively.
-            value.consentSince = Date().timeIntervalSince1970
-            save(value, key)
-            return
-        }
-        guard let start = value.consentSince, deliveredAt.timeIntervalSince1970 >= start else { return }
+        // A tap/open callback is not evidence of who scheduled it. Never backfill on upgrade.
+        guard production, let value = current, value.consent,
+              value.reminderIDs?.contains(caseId) == true,
+              let start = value.consentSince, deliveredAt.timeIntervalSince1970 >= start else { return }
         let hash = DecisionRecordBuilder.historyHash(answers: OnboardingState.storedAnswers(defaults), priorTurns: 0)
         enqueue(DecisionRecordBuilder.pushDecision(caseId: caseId, at: deliveredAt, historyHash: hash,
                                                    aiConsent: ConsentStore.agreed, appVersion: Self.appVersion))
