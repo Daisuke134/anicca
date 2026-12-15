@@ -105,9 +105,9 @@ struct DecisionRecorderTests {
     func noConsentNoRecords() {
         let (r, _) = freshRecorder()
         withConsent(r, false) {
-            r.chatReplyShown(caseId: "chat-1", priorTurns: 0, answers: [:])
+            r.chatReplyShown(caseId: "chat-1", priorTurns: 0, answers: [:], production: true)
             r.record("responded", caseId: "chat-1")
-            r.pushReminder(caseId: "anicca-dm-1", deliveredAt: Date(), outcome: "notification_opened")
+            r.pushReminder(caseId: "anicca-dm-1", deliveredAt: Date(), outcome: "notification_opened", production: true)
         }
         #expect(r.pending.isEmpty)
         #expect(r.latestCase(within: 3600) == nil)
@@ -117,7 +117,7 @@ struct DecisionRecorderTests {
     func chatReplyQueued() throws {
         let (r, _) = freshRecorder()
         try withConsent(r, true) {
-            r.chatReplyShown(caseId: "chat-2", priorTurns: 1, answers: ["sleep": ["57"]])
+            r.chatReplyShown(caseId: "chat-2", priorTurns: 1, answers: ["sleep": ["57"]], production: true)
             #expect(r.pending.count == 2)
             let first = try decode(r.pending[0])
             let second = try decode(r.pending[1])
@@ -132,7 +132,7 @@ struct DecisionRecorderTests {
         let (r, defaults) = freshRecorder()
         let t = Date(timeIntervalSince1970: 1_765_300_000)
         r.setConsent(true, at: t)
-        r.pushReminder(caseId: "before", deliveredAt: t-1, outcome: "notification_opened", outcomeAt: t+1)
+        r.pushReminder(caseId: "before", deliveredAt: t-1, outcome: "notification_opened", outcomeAt: t+1, production: true)
         #expect(r.pending.isEmpty)
         #expect(r.latestCase(within: 100, now: t+1) == nil)
         let restarted = DecisionRecorder()
@@ -140,14 +140,14 @@ struct DecisionRecorderTests {
         restarted.account = { "member-A" }
         restarted.baseURL = { nil }
         restarted.setConsent(true, at: t+5)
-        restarted.pushReminder(caseId: "at", deliveredAt: t)
+        restarted.pushReminder(caseId: "at", deliveredAt: t, production: true)
         #expect(restarted.pending.count == 2)
         restarted.setConsent(false, at: t+6)
         restarted.setConsent(true, at: t+8)
-        restarted.pushReminder(caseId: "between", deliveredAt: t+7)
+        restarted.pushReminder(caseId: "between", deliveredAt: t+7, production: true)
         #expect(restarted.pending.count == 1)
         #expect(restarted.latestCase(within: 100, now: t+9) == nil)
-        restarted.pushReminder(caseId: "after", deliveredAt: t+9)
+        restarted.pushReminder(caseId: "after", deliveredAt: t+9, production: true)
         #expect(restarted.pending.count == 3)
     }
 
@@ -158,9 +158,9 @@ struct DecisionRecorderTests {
         let legacy: [String: Any] = ["consent": true, "cases": [], "queue": []]
         defaults.set(try PropertyListSerialization.data(fromPropertyList: legacy, format: .binary, options: 0), forKey: key)
         #expect(r.hasConsent)
-        r.pushReminder(caseId: "legacy", deliveredAt: Date()-600)
+        r.pushReminder(caseId: "legacy", deliveredAt: Date()-600, production: true)
         #expect(r.pending.isEmpty)
-        r.pushReminder(caseId: "new", deliveredAt: Date()+1)
+        r.pushReminder(caseId: "new", deliveredAt: Date()+1, production: true)
         #expect(r.pending.count == 2)
     }
 
@@ -169,10 +169,10 @@ struct DecisionRecorderTests {
         let (r, _) = freshRecorder()
         let t = Date(timeIntervalSince1970: 1_765_300_000)
         r.setConsent(true, at: t)
-        r.pushReminder(caseId: "push", deliveredAt: t+5, outcome: "notification_opened", outcomeAt: t+4)
+        r.pushReminder(caseId: "push", deliveredAt: t+5, outcome: "notification_opened", outcomeAt: t+4, production: true)
         r.record("completed_step", caseId: "push", at: t+4)
         #expect(r.pending.count == 2)
-        r.chatReplyShown(caseId: "chat", priorTurns: 0, answers: [:], at: t+2)
+        r.chatReplyShown(caseId: "chat", priorTurns: 0, answers: [:], at: t+2, production: true)
         #expect(r.latestCase(within: 100, now: t+3) == "chat")
         #expect(r.latestCase(within: 100, now: t+1) == nil)
     }
@@ -183,8 +183,8 @@ struct DecisionRecorderTests {
         let at = Date(timeIntervalSince1970: 1_765_300_000)
         r.setConsent(true, at: at-1)
         do {
-            r.pushReminder(caseId: "anicca-de-1", deliveredAt: at)
-            r.pushReminder(caseId: "anicca-de-1", deliveredAt: at)
+            r.pushReminder(caseId: "anicca-de-1", deliveredAt: at, production: true)
+            r.pushReminder(caseId: "anicca-de-1", deliveredAt: at, production: true)
             #expect(r.pending.count == 4)
             let ids = try r.pending.map { try decode($0)["record_id"] as? String }
             #expect(ids[0] == ids[2] && ids[1] == ids[3])
@@ -196,8 +196,8 @@ struct DecisionRecorderTests {
     func revoke() throws {
         let (r, _) = freshRecorder()
         withConsent(r, true) {
-            r.chatReplyShown(caseId: "chat-3", priorTurns: 0, answers: [:])
-            r.pushReminder(caseId: "anicca-dm-3", deliveredAt: Date())
+            r.chatReplyShown(caseId: "chat-3", priorTurns: 0, answers: [:], production: true)
+            r.pushReminder(caseId: "anicca-dm-3", deliveredAt: Date(), production: true)
         }
         try withConsent(r, false) {
             #expect(r.pending.count == 2)
@@ -230,7 +230,7 @@ struct DecisionRecorderTests {
     func withdrawalRetry() async throws {
         let (r, d) = freshRecorder()
         r.setConsent(true)
-        r.chatReplyShown(caseId: "case", priorTurns: 1, answers: [:])
+        r.chatReplyShown(caseId: "case", priorTurns: 1, answers: [:], production: true)
         r.setConsent(false)
         let queued = try #require(r.pending.first)
         connect(r)
@@ -253,7 +253,7 @@ struct DecisionRecorderTests {
     func revokeBeforePost() async {
         let (r, _) = freshRecorder()
         r.setConsent(true)
-        r.chatReplyShown(caseId: "case", priorTurns: 1, answers: [:])
+        r.chatReplyShown(caseId: "case", priorTurns: 1, answers: [:], production: true)
         connect(r)
         let credential = token("member-A")
         r.credential = { _, _ in
@@ -278,7 +278,7 @@ struct DecisionRecorderTests {
     func revokeDuringPost() async throws {
         let (r, _) = freshRecorder()
         r.setConsent(true)
-        r.chatReplyShown(caseId: "case", priorTurns: 0, answers: [:])
+        r.chatReplyShown(caseId: "case", priorTurns: 0, answers: [:], production: true)
         let accepted = ack(try #require(r.pending.first))
         connect(r)
         var requests = 0
@@ -299,7 +299,7 @@ struct DecisionRecorderTests {
     func accountContinuity() async {
         let (r, _) = freshRecorder()
         r.setConsent(true)
-        r.chatReplyShown(caseId: "case", priorTurns: 0, answers: [:])
+        r.chatReplyShown(caseId: "case", priorTurns: 0, answers: [:], production: true)
         let initial = r.pending
         connect(r)
         r.account = { "member-B" }
@@ -342,7 +342,7 @@ struct DecisionRecorderTests {
     func revokeDuringSignIn() async {
         let (r, _) = freshRecorder()
         r.setConsent(true)
-        r.chatReplyShown(caseId: "case", priorTurns: 0, answers: [:])
+        r.chatReplyShown(caseId: "case", priorTurns: 0, answers: [:], production: true)
         r.account = { nil }
         r.setConsent(false)
         connect(r)
@@ -357,7 +357,7 @@ struct DecisionRecorderTests {
         let (r, _) = freshRecorder()
         r.account = { "guest:device-A" }
         r.setConsent(true)
-        r.chatReplyShown(caseId: "case", priorTurns: 0, answers: [:])
+        r.chatReplyShown(caseId: "case", priorTurns: 0, answers: [:], production: true)
         r.setConsent(false)
         let initial = r.pending
         let receipt = ack(try #require(initial.first))
@@ -380,11 +380,11 @@ struct DecisionRecorderTests {
     func renewedConsent() async throws {
         let (r, _) = freshRecorder()
         r.setConsent(true)
-        r.chatReplyShown(caseId: "old", priorTurns: 0, answers: [:])
+        r.chatReplyShown(caseId: "old", priorTurns: 0, answers: [:], production: true)
         r.setConsent(false)
         let withdrawal = try #require(r.pending.first)
         r.setConsent(true)
-        r.chatReplyShown(caseId: "new", priorTurns: 0, answers: [:])
+        r.chatReplyShown(caseId: "new", priorTurns: 0, answers: [:], production: true)
         connect(r)
         var requests = 0
         r.upload = { request in
@@ -400,7 +400,7 @@ struct DecisionRecorderTests {
     func foreignCase() {
         let (r, _) = freshRecorder()
         r.setConsent(true)
-        r.chatReplyShown(caseId: "case-A", priorTurns: 0, answers: [:])
+        r.chatReplyShown(caseId: "case-A", priorTurns: 0, answers: [:], production: true)
         r.account = { "member-B" }
         r.setConsent(true)
         r.record("responded", caseId: "case-A")
@@ -414,7 +414,7 @@ struct DecisionRecorderTests {
     func accountSwitchDuringAuth() async {
         let (r, _) = freshRecorder()
         r.setConsent(true)
-        r.chatReplyShown(caseId: "case-A", priorTurns: 0, answers: [:])
+        r.chatReplyShown(caseId: "case-A", priorTurns: 0, answers: [:], production: true)
         let original = r.pending
         connect(r)
         let oldToken = token("member-A")
@@ -432,7 +432,7 @@ struct DecisionRecorderTests {
     func pendingMemberWithdrawalAfterGuestSwitch() async throws {
         let (old, defaults) = freshRecorder()
         old.setConsent(true)
-        old.chatReplyShown(caseId: "member-case", priorTurns: 0, answers: [:])
+        old.chatReplyShown(caseId: "member-case", priorTurns: 0, answers: [:], production: true)
         old.setConsent(false)
         let withdrawal = try #require(old.pending.first)
         #expect(old.pending.count == 1)
@@ -440,7 +440,7 @@ struct DecisionRecorderTests {
         r.defaults = defaults
         r.account = { "guest:device-A" }
         r.setConsent(true)
-        r.chatReplyShown(caseId: "guest-case", priorTurns: 0, answers: [:])
+        r.chatReplyShown(caseId: "guest-case", priorTurns: 0, answers: [:], production: true)
         let before = r.pending
         let guestDecision = try #require(before.first)
         let guest = token("guest:device-A")
@@ -485,7 +485,7 @@ struct DecisionRecorderTests {
         #expect(r.benefitInvitation(caseId: id, at: t) == nil)
         r.setConsent(true, at: t)
         #expect(r.benefitInvitation(caseId: id, at: t) == nil)
-        r.chatReplyShown(caseId: id, priorTurns: 0, answers: [:], at: t)
+        r.chatReplyShown(caseId: id, priorTurns: 0, answers: [:], at: t, production: true)
         let invite = try #require(r.benefitInvitation(caseId: id, at: t))
         #expect(!r.recordBenefit(.same, for: invite, production: true, at: t + 1))
         connect(r)
@@ -495,7 +495,7 @@ struct DecisionRecorderTests {
         await r.flush()
         r.baseURL = { nil }
         #expect(r.pending.isEmpty)
-        r.chatReplyShown(caseId: "chat-" + UUID().uuidString, priorTurns: 1, answers: [:], at: t + 2)
+        r.chatReplyShown(caseId: "chat-" + UUID().uuidString, priorTurns: 1, answers: [:], at: t + 2, production: true)
         #expect(!r.recordBenefit(.worse, for: invite, production: false, at: t + 20))
         #expect(!r.recordBenefit(.worse, for: invite, production: true, at: t - 1))
         #expect(!r.recordBenefit(.worse, for: invite, production: true, at: t + 1801))
@@ -524,16 +524,16 @@ struct DecisionRecorderTests {
         let t = Date()
         let id = "chat-" + UUID().uuidString
         r.setConsent(true, at: t)
-        r.chatReplyShown(caseId: id, priorTurns: 0, answers: [:], at: t)
+        r.chatReplyShown(caseId: id, priorTurns: 0, answers: [:], at: t, production: true)
         let old = try #require(r.benefitInvitation(caseId: id, at: t))
         r.account = { "member-B" }
         r.setConsent(true, at: t)
-        r.chatReplyShown(caseId: id, priorTurns: 0, answers: [:], at: t)
+        r.chatReplyShown(caseId: id, priorTurns: 0, answers: [:], at: t, production: true)
         #expect(!r.recordBenefit(.same, for: old, production: true, at: t + 1))
         r.account = { "member-A" }
         r.setConsent(false)
         r.setConsent(true)
-        r.chatReplyShown(caseId: id, priorTurns: 0, answers: [:], at: t)
+        r.chatReplyShown(caseId: id, priorTurns: 0, answers: [:], at: t, production: true)
         #expect(!r.recordBenefit(.lighter, for: old, production: true, at: t + 1))
         #expect(DecisionRecordBuilder.event("benefit_check", caseId: id, at: t) == nil)
     }
@@ -545,7 +545,7 @@ struct DecisionRecorderTests {
             let t = Date()
             let id = "chat-" + UUID().uuidString
             r.setConsent(true, at: t)
-            r.chatReplyShown(caseId: id, priorTurns: 0, answers: [:], at: t)
+            r.chatReplyShown(caseId: id, priorTurns: 0, answers: [:], at: t, production: true)
             let invitation = try #require(r.benefitInvitation(caseId: id, at: t))
             connect(r)
             let receipts = r.pending.map(ack)
@@ -559,5 +559,53 @@ struct DecisionRecorderTests {
             #expect(r.pending.isEmpty)
             #expect(!r.recordBenefit(.lighter, for: invitation, production: true, at: t + 1))
         }
+    }
+
+    @Test func privateChatByIdentityAndGeneration() throws {
+        let (_, d) = freshRecorder()
+        let generation = UUID()
+        let a = try #require(ChatLocalHistory(subject: "member-A", generation: generation))
+        let b = try #require(ChatLocalHistory(subject: "member-B", generation: UUID()))
+        let anon = try #require(ChatLocalHistory(subject: "guest:phone", generation: UUID()))
+        #expect(ChatLocalHistory(subject: nil, generation: generation) == nil)
+        #expect(ChatLocalHistory(subject: "", generation: generation) == nil)
+        d.set(Data([99]), forKey: "v13.chat.messages")
+        #expect(a.read(d) == nil)
+        a.save(Data([1]), current: generation, in: d)
+        #expect(b.read(d) == nil)
+        #expect(anon.read(d) == nil)
+        let returned = try #require(ChatLocalHistory(subject: "member-A", generation: UUID()))
+        #expect(returned.read(d) == Data([1]))
+        #expect(!a.isCurrent(returned.generation))
+        a.save(Data([2]), current: returned.generation, in: d)
+        #expect(returned.read(d) == Data([1]))
+        b.save(Data([3]), current: b.generation, in: d)
+        #expect(!d.dictionaryRepresentation().keys.contains { $0.contains("member-A") })
+        returned.erase(d)
+        #expect(a.read(d) == nil)
+        #expect(d.data(forKey: "v13.chat.messages") == nil)
+        #expect(b.read(d) == Data([3]))
+    }
+
+    @Test func studyDoesNotAcceptUnverifiedChat() {
+        let (r, _) = freshRecorder()
+        r.setConsent(true)
+        let stamp = Date()
+        let id = "chat-" + UUID().uuidString
+        let initialCount = r.pending.count
+        r.chatReplyShown(caseId: id, priorTurns: 1, answers: [:], at: stamp, production: false)
+        #expect(r.pending.count == initialCount)
+        #expect(r.benefitInvitation(caseId: id, at: stamp) == nil)
+        r.chatReplyShown(caseId: id, priorTurns: 1, answers: [:], at: stamp, production: true)
+        #expect(r.benefitInvitation(caseId: id, at: stamp) != nil)
+    }
+    @Test func sandboxPushIsNotMeasured() {
+        let (r, _) = freshRecorder()
+        r.setConsent(true)
+        let initial = r.pending.count
+        r.pushReminder(caseId: "reminder", deliveredAt: Date(), outcome: "dismissed", production: false)
+        #expect(r.pending.count == initial)
+        r.pushReminder(caseId: "reminder", deliveredAt: Date(), outcome: "dismissed", production: true)
+        #expect(r.pending.count > initial)
     }
 }

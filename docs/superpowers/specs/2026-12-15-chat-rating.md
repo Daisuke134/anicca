@@ -11,3 +11,11 @@ Test serialization, mixed push/chat activity, zero rating, double submission, ow
 ## Receipt requirement after review
 
 A consent toggle cannot establish renewed permission on the server. Require the existing matched, positive server receipts for both the decision and the shown event before offering or enqueuing a rating. A 422, missing or mismatched receipt cannot unlock it. Do not wait on receipts to render chat. Invalidate pending UI invitations on account transitions, even if the original account returns. "Shown" indicates an application display event and does not prove the message was read.
+
+## Account and build boundary (follow-up review)
+
+- Only use a member's or guest device's own local transcript for display, context and retry. Keep the last 60 turns per scope. Never assume ownership of the old, unscoped transcript or survey. Leave legacy data inaccessible until explicit erasure. A same-owner credential refresh should preserve the chat. Changing identities, including A → B → A and account deletion, must invalidate the screen's pending tasks, composer, dictation, retry cards and invitations. Do not silently send another account's transcript to a guest credential. Integrate the existing #9997 client for transport.
+- Fail closed when identity cannot be established. At deletion, erase that identity's transcript and survey, plus unattributable old storage, before clearing credentials. Other members' histories must survive. These changes cover local chat and survey storage, not backend data deletion.
+- A debug, simulator, sandbox or unverified install cannot open a real chat study case. Check AppTransaction separately from reply rendering, suppress missing provenance without delaying conversation. Test record construction with injected local fixtures only. Release verification requires the signed app on a device, delayed replies, account switches, and the production and sandbox environments.
+
+All new reminder events, including background notification interactions, require the same build provenance as chat. Keep the original interaction time. Do not block notification handling on StoreKit. If an account-deletion request finishes after a switch, remove the original local chat and survey on success only. Never issue the request for a newly active account or clear that other member's credentials.

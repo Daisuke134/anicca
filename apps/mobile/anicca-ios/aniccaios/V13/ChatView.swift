@@ -2,12 +2,24 @@ import SwiftUI
 import StoreKit
 import Combine
 
+extension ChatLocalHistory {
+    @MainActor static func active() -> ChatLocalHistory? {
+        let subject: String
+        switch ChatClient.currentOwner() {
+        case .member(let id): subject = "member|" + id
+        case .guest(let id): subject = "guest|" + id
+        case nil: return nil
+        }
+        return ChatLocalHistory(subject: subject, generation: AppState.shared.chatGeneration)
+    }
+}
+
 /// The conversation stays readable while controls float above it.
 struct ChatView: View {
     @EnvironmentObject private var state: OnboardingState
     @State private var draft = ""
     @State private var inviteAfter: UUID?
-    @State private var messages: [ChatMessage] = ChatView.loadMessages()
+    @State private var messages: [ChatMessage]
     // 非ターンバイターン(Muse式): 返答を待たずに次を送れる。pending=応答待ちの数。
     @State private var outbox = ChatOutbox()
     private var pending: Int { outbox.pending }
@@ -19,11 +31,29 @@ struct ChatView: View {
     @State private var researchReplyID: String?
     @State private var benefit: (id: UUID, invitation: ReplyBenefit)?
     @State private var verifiedReply: UUID?
-    @State private var sessionEpoch = UUID()
+    private let history: ChatLocalHistory?
+    @State private var productionVerified = false
+    private var active: Bool { history?.isCurrent(AppState.shared.chatGeneration) == true }
     @State private var checkInReply: String?
     private let onGift: () -> Void
 
-    init(onGift: @escaping () -> Void = {}) { self.onGift = onGift }
+    @MainActor init(onGift: @escaping () -> Void = {}) {
+        self.onGift = onGift
+        let scope = ChatLocalHistory.active()
+        self.history = scope
+        _messages = State(initialValue: Self.loadMessages(scope))
+    }
+
+    // Check again inside the client's asynchronous credential and retry path.
+    private func client(for base: URL) -> ChatClient {
+        let scope = history
+        var client = ChatClient(baseURL: base)
+        client.identity = {
+            guard scope?.isCurrent(AppState.shared.chatGeneration) == true else { return nil }
+            return ChatClient.currentOwner()
+        }
+        return client
+    }
 
     @StateObject private var dictation = DuetAudio()
     @Environment(\.scenePhase) private var scenePhase
@@ -37,15 +67,14 @@ struct ChatView: View {
         var isComedy: Bool? = nil  // optional for existing histories
     }
 
-    private static let storeKey = "v13.chat.messages"
-    private static func loadMessages() -> [ChatMessage] {
-        guard let d = UserDefaults.standard.data(forKey: storeKey),
+    private static func loadMessages(_ history: ChatLocalHistory?) -> [ChatMessage] {
+        guard let d = history?.read(),
               let m = try? JSONDecoder().decode([ChatMessage].self, from: d) else { return [] }
         return m
     }
     private func persist() {
         if let d = try? JSONEncoder().encode(Array(messages.suffix(60))) {
-            UserDefaults.standard.set(d, forKey: Self.storeKey)
+            history?.save(d, current: AppState.shared.chatGeneration)
         }
     }
     /// 直近の往復をテキスト1本にして文脈に載せる(サーバーは単発メッセージ+文脈のみ受け取るため)
@@ -63,7 +92,7 @@ struct ChatView: View {
             a["sleep_band"] = band   // 時間帯そのもの(将来のクライアント用)
         }
         // 名前・年齢・性別は送らない。目標文は同意の範囲内(同意画面に明記)でだけ送る。
-        if await ChatClient(baseURL: base).createTwin(answers: a) { UserDefaults.standard.set(true, forKey: key) }
+        if active, await client(for: base).createTwin(answers: a), active { UserDefaults.standard.set(true, forKey: key) }
     }
 
     private func recentChat() -> String {
@@ -140,12 +169,16 @@ struct ChatView: View {
             inputBar
         }
         .background(Color(uiColor: .systemBackground).ignoresSafeArea())
-        .onReceive(AppState.shared.$authStatus.removeDuplicates().dropFirst()) { _ in
-            sessionEpoch = UUID()
-            benefit = nil
-            verifiedReply = nil
-            researchReplyID = nil
-            stimulusId = nil
+        .task {
+            guard await DecisionRecorder.verifiedProduction(), active, !Task.isCancelled else { return }
+            productionVerified = true
+            ReminderPlanner.logDeliveredOnOpen { id, deliveredAt, openedWithin30m in
+                DispatchQueue.main.async {
+                    guard active else { return }
+                    DecisionRecorder.shared.pushReminder(caseId: id, deliveredAt: deliveredAt,
+                                                         outcome: openedWithin30m ? "app_opened" : nil, production: true)
+                }
+            }
         }
         .onChange(of: scenePhase) { phase in
             if phase == .background || (phase == .inactive && !dictation.busy) { dictation.stopAll() }
@@ -185,10 +218,12 @@ struct ChatView: View {
         .task {
             guard let b = ManagerConfig.baseURL else { return }
             await ChatClient(baseURL: b).warmUp()
+            guard active, !Task.isCancelled else { return }
             await syncTwinIfNeeded(base: b)
             await loadTwinChip()
         }
         .onAppear {
+            guard active else { return }
             FeedbackInvite.recordActiveDay()
             ClingingSurvey.recordActiveDay()
             V13Analytics.chatOpened()
@@ -198,13 +233,6 @@ struct ChatView: View {
             showClingingSurvey = ClingingSurvey.shouldShowCard()
             // 開くたびに7日分を張り直す(窓が尽きないように)。未許可ならシステムが捨てるので無害。
             ReminderPlanner.scheduleNextDays(name: state.name, goal: state.goal)
-            // 配信済みの朝夜リマインダーを、研究データへの同意があるときだけ判断+結果として記録する (anicca#9758)。
-            ReminderPlanner.logDeliveredOnOpen { id, deliveredAt, openedWithin30m in
-                DispatchQueue.main.async {
-                    DecisionRecorder.shared.pushReminder(caseId: id, deliveredAt: deliveredAt,
-                                                         outcome: openedWithin30m ? "app_opened" : nil)
-                }
-            }
             DecisionRecorder.shared.flushSoon()
         }
     }
@@ -390,6 +418,7 @@ struct ChatView: View {
                         else {
                             focused = false
                             dictation.listen(lang: L10n.lang) { line in
+                                guard active else { return }
                                 draft = line.replacingOccurrences(of: "\n", with: " ")
                             }
                         }
@@ -459,7 +488,7 @@ struct ChatView: View {
 
     private func send() {
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !dictating, !text.isEmpty else { return }   // 返答待ちでも送れる
+        guard active, !dictating, !text.isEmpty else { return }   // 返答待ちでも送れる
         if quotaReached() { showGate = true; return }
         quotaCount()
         draft = ""
@@ -474,7 +503,7 @@ struct ChatView: View {
     }
 
     private func requestComedy(_ style: ComedyFormat) {
-        guard pending == 0 else { return }
+        guard active, pending == 0 else { return }
         if quotaReached() { showGate = true; return }
         quotaCount()
         submit(style.turn(lang: L10n.lang))
@@ -486,19 +515,20 @@ struct ChatView: View {
     }
 
     private func deliver(_ turn: ChatTurn) {
-        guard outbox.begin(turn) else { return }
+        guard active, outbox.begin(turn) else { return }
         comedyCheckIn = nil
         checkInReply = nil
         benefit = nil
-        let requestEpoch = sessionEpoch
         let requestPermission = DecisionRecorder.shared.surveyPermission
         guard let base = ManagerConfig.baseURL else {
             outbox.finish(turn, failed: true)
             return
         }
         Task { @MainActor in
-            let outcome = await ChatClient(baseURL: base).reply(
+            guard active, !Task.isCancelled else { return }
+            let outcome = await client(for: base).reply(
                 to: turn.text, context: turn.context, replyToDeliveryId: turn.replyTo)
+            guard active, !Task.isCancelled else { return }
             switch outcome {
             case .silence:
                 guard outbox.finish(turn, failed: false) else { return }
@@ -518,14 +548,14 @@ struct ChatView: View {
                     stimulusId = sid
                     V13Analytics.chatReplyDelivered(deliveryId: sid)
                     let recorder = DecisionRecorder.shared
-                    if requestEpoch == sessionEpoch, let requestPermission,
+                    if productionVerified, let requestPermission,
                        requestPermission == recorder.surveyPermission {
                         let researchID = "chat-\(UUID().uuidString)"
                         let shown = Date()
                         researchReplyID = researchID
                         recorder.chatReplyShown(caseId: researchID,
                             priorTurns: messages.filter { $0.fromUser && $0.isComedy != true }.count,
-                            answers: state.answers, at: shown)
+                            answers: state.answers, at: shown, production: productionVerified)
                         if let invitation = recorder.benefitInvitation(caseId: researchID, at: shown) {
                             benefit = (message.id, invitation)
                         }
@@ -559,7 +589,7 @@ struct ChatView: View {
         VStack(alignment: .leading, spacing: 0) {
             if verifiedReply == id && invitation.isCurrent(DecisionRecorder.shared.surveyPermission) {
                 ReplyBenefitView(submit: { rating in
-                    guard benefit?.id == id, verifiedReply == id else { return }
+                    guard active, benefit?.id == id, verifiedReply == id else { return }
                     benefit = nil
                     DecisionRecorder.shared.recordBenefit(rating, for: invitation, production: true)
                 }, dismiss: {
@@ -639,11 +669,10 @@ struct ChatView: View {
 
     private func loadTwinChip() async {
         guard let base = ManagerConfig.baseURL else { return }
-        let client = ChatClient(baseURL: base)
-        guard let rb = await client.fetchTwin() else { return }
+        guard active, let rb = await client(for: base).fetchTwin(), active else { return }
         let stats = (rb["stats"] as? [String: Any]) ?? rb
         if let n = (stats["memories"] ?? stats["count"] ?? stats["n"]) as? Int {
-            await MainActor.run { twinMemoryCount = n }
+            await MainActor.run { if active { twinMemoryCount = n } }
         }
     }
 

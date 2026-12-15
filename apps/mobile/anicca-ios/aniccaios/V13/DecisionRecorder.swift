@@ -1,5 +1,8 @@
 import Foundation
 import CryptoKit
+#if canImport(StoreKit)
+import StoreKit
+#endif
 
 // 介入の「判断」と「その後に起きたこと」を、研究データとして Manager に記録する (anicca#9758 / スペック P2-1)。
 // 送り先: 中継の POST /manager/decision-records (Spec 1 v2 スキーマ、サーバー側で ID は仮名化される)。
@@ -306,10 +309,21 @@ enum DecisionRecordBuilder {
             .max(by: { $0.at < $1.at })?.id
     }
 
+    static func verifiedProduction() async -> Bool {
+        #if canImport(StoreKit) && !DEBUG && !targetEnvironment(simulator)
+        guard #available(iOS 16.0, *),
+              let result = try? await AppTransaction.shared,
+              case .verified(let transaction) = result else { return false }
+        return transaction.environment == .production && !Task.isCancelled
+        #else
+        return false
+        #endif
+    }
+
     // MARK: API used by the screens
     /// チャット返信を表示する直前に呼ぶ。判断と「表示した」を記録する。
-    func chatReplyShown(caseId: String, priorTurns: Int, answers: [String: [String]], at: Date = Date()) {
-        guard hasConsent else { return }
+    func chatReplyShown(caseId: String, priorTurns: Int, answers: [String: [String]], at: Date = Date(), production: Bool) {
+        guard production, hasConsent else { return }
         let hash = DecisionRecordBuilder.historyHash(answers: answers, priorTurns: priorTurns)
         enqueue(DecisionRecordBuilder.chatDecision(caseId: caseId, at: at, priorTurns: priorTurns, historyHash: hash,
                                                    aiConsent: ConsentStore.agreed, appVersion: Self.appVersion))
@@ -321,7 +335,8 @@ enum DecisionRecordBuilder {
     /// 端末内リマインダー通知 1 件の判断と結果。配信時刻を判断時刻とし、開いた/閉じた/30 分以内にアプリを開いたを記録する。
     /// record_id は配信時刻から決まるので、タップ時と次の起動時の両方から呼んでも重複しない。
     /// 状態ハッシュは保存済みのオンボーディング回答から作るので、どちらの経路から呼んでも同じ内容になる。
-    func pushReminder(caseId: String, deliveredAt: Date, outcome: String? = nil, outcomeAt: Date = Date()) {
+    func pushReminder(caseId: String, deliveredAt: Date, outcome: String? = nil, outcomeAt: Date = Date(), production: Bool) {
+        guard production else { return }
         // iOS can deliver callbacks for notifications from before enrollment.
         guard let key = scope, var value = state(key), value.consent else { return }
         if value.consentSince == nil {
@@ -511,5 +526,34 @@ struct ReplyBenefit {
             "is_synthetic": false
         ]
         return ["record_id": DecisionRecordBuilder.recordId(["event", caseId, name]), "record": record]
+    }
+}
+
+/// A generation is valid only for one continuous login. Returning to the
+/// same member restores their own saved transcript, never their old callbacks.
+struct ChatLocalHistory: Sendable {
+    let generation: UUID
+    private let key: String
+
+    init?(subject: String?, generation: UUID) {
+        guard let subject, !subject.isEmpty else { return nil }
+        self.generation = generation
+        key = "v13.chat.by-owner." + DecisionRecordBuilder.sha256Hex("chat|" + subject)
+    }
+
+    func isCurrent(_ current: UUID) -> Bool { generation == current }
+
+    func read(_ defaults: UserDefaults = .standard) -> Data? {
+        defaults.data(forKey: key)
+    }
+
+    func save(_ data: Data, current: UUID, in defaults: UserDefaults = .standard) {
+        guard isCurrent(current) else { return }
+        defaults.set(data, forKey: key)
+    }
+
+    func erase(_ defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: key)
+        defaults.removeObject(forKey: "v13.chat.messages")
     }
 }

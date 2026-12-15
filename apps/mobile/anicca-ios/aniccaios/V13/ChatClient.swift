@@ -35,7 +35,9 @@ struct ChatClient {
         case member(String)
     }
 
-    var identity: @MainActor @Sendable () -> Owner? = {
+    var identity: @MainActor @Sendable () -> Owner? = { ChatClient.currentOwner() }
+
+    @MainActor static func currentOwner() -> Owner? {
         switch AppState.shared.authStatus {
         case .signedOut: return .guest(ChatClient.deviceID)
         case .signingIn: return nil
