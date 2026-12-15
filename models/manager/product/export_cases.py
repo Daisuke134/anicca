@@ -10,9 +10,10 @@ import math
 import os
 import sqlite3
 import stat
+import subprocess
 import sys
 import time
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack, closing, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -179,6 +180,51 @@ def _journal_snapshot(path):
             raise OSError('journal repair pending')
 
 
+def _check_account_deletions(journal, people):
+    # Account deletion may commit before any journal marker is durable.
+    # Check after reading the journal, while still holding its shared lock.
+    suffix = '.decision-records.jsonl'
+    if not journal.name.endswith(suffix):
+        return
+    path = Path(str(journal).removesuffix(suffix))
+    if not _present(path):  # legacy stand-alone journal
+        return
+    before = path.lstat()
+    if before.st_nlink != 1 or not stat.S_ISREG(before.st_mode):
+        raise OSError('invalid account store')
+    # Opening a WAL database even mode=ro may create sidecars. Check the
+    # rollback-journal header first. A raw open/close in this process would
+    # drop POSIX locks held by other SQLite connections in this worker.
+    probe = """
+import os, sys
+fd = os.open(sys.stdin.buffer.read(), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+sys.exit(0 if os.read(fd, 20)[18:20] == bytes((1, 1)) else 1)
+"""
+    try:
+        result = subprocess.run([sys.executable, '-I', '-S', '-c', probe],
+                                input=os.fsencode(path), timeout=2,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired as error:
+        raise OSError('account check timed out') from error
+    if result.returncode or not os.path.samestat(before, path.lstat()):
+        raise OSError('unsupported or changed account store')
+    url = path.absolute().as_uri() + '?mode=ro'
+    try:
+        with closing(sqlite3.connect(url, uri=True, timeout=0)) as db:
+            db.execute('BEGIN')
+            if db.execute("SELECT 1 FROM sqlite_master WHERE name='decision_repair' COLLATE NOCASE").fetchone():
+                if db.execute('SELECT 1 FROM decision_repair LIMIT 1').fetchone():
+                    raise OSError('account deletion pending')
+            for (subject,) in db.execute('SELECT subject FROM deleted'):
+                if not isinstance(subject, str) or not subject or subject.strip() != subject or subject in people:
+                    raise OSError('unresolved account deletion')
+    except sqlite3.Error as error:
+        raise OSError('account state unavailable') from error
+    info = path.lstat()
+    if info.st_nlink != 1 or not os.path.samestat(info, before):
+        raise OSError('account store changed')
+
+
 def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WINDOW_SEC,
                          *, require_decisions=False):
     """Read-only v2 ManagerBench exporter from the JSONL decision/event journal.
@@ -243,6 +289,8 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
                 row.pop('record_id', None)
                 if decisions.setdefault(key, row) != row:
                     conflicts.add(key)
+
+        _check_account_deletions(journal_path, rows_by_person)
 
     if require_decisions and not decisions:
         raise ValueError('no v2 decision evidence')

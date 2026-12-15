@@ -167,3 +167,92 @@ def test_damaged_row_cannot_change_identity_or_consent(journals, capsys, damage)
         line = line.rstrip()
     ios.write_text(line)
     _refused(capsys)
+
+
+def test_account_deletion_before_journal_erasure_blocks_both_readers(journals, capsys):
+    from models.manager.product.export_cases import export_journal_cases
+    from models.manager.product.interventions import InterventionStore
+
+    ios, _ = journals
+    store = InterventionStore(str(ios).removesuffix('.decision-records.jsonl'), None)
+    ingest(ios, 'peer', _v2_decision('1'*64, 'other', is_synthetic=False))
+    survivor = ios.read_bytes()
+    ingest(ios, 'private-owner', _v2_decision('2'*64, 'app', is_synthetic=False))
+    assert main(['--ios']) == 0
+    assert json.loads(capsys.readouterr().out)['real_consented'] == 2
+    store.delete('private-owner')
+    original = {p.name: p.read_bytes() for p in ios.parent.iterdir()}
+    _refused(capsys)
+    with pytest.raises(OSError):
+        export_journal_cases(ios)
+    assert {p.name: p.read_bytes() for p in ios.parent.iterdir()} == original
+    ios.write_bytes(survivor)
+    assert main(['--ios']) == 0
+    assert json.loads(capsys.readouterr().out)['real_consented'] == 1
+
+
+@pytest.mark.parametrize('state', ['empty', 'corrupt', 'busy', 'pending', 'alias'])
+def test_account_evidence_must_be_readable(journals, capsys, state):
+    import sqlite3
+    from contextlib import closing
+    ios, _ = journals
+    ingest(ios, 'peer', _v2_decision('3'*64, 'other', is_synthetic=False))
+    path = Path(str(ios).removesuffix('.decision-records.jsonl'))
+    if state == 'alias':
+        path.symlink_to(ios.parent / 'missing')
+    elif state == 'corrupt':
+        path.write_bytes(b'broken')
+    else:
+        with closing(sqlite3.connect(path)) as db:
+            if state != 'empty':
+                db.execute('CREATE TABLE deleted (subject TEXT PRIMARY KEY)')
+            if state == 'pending':
+                db.execute('CREATE TABLE Decision_Repair (singleton INTEGER PRIMARY KEY, token BLOB)')
+                db.execute('INSERT INTO decision_repair VALUES (1, randomblob(32))')
+                db.commit()
+            if state == 'busy':
+                db.execute('BEGIN EXCLUSIVE')
+                _refused(capsys)
+                return
+    _refused(capsys)
+
+
+def test_snapshot_cannot_release_sqlite_writer_lock(journals, capsys):
+    import sqlite3
+    import subprocess
+    import sys
+    from contextlib import closing
+
+    ios, _ = journals
+    ingest(ios, 'peer', _v2_decision('3'*64, 'other', is_synthetic=False))
+    path = Path(str(ios).removesuffix('.decision-records.jsonl'))
+    with closing(sqlite3.connect(path)) as db:
+        db.execute('CREATE TABLE deleted (subject TEXT PRIMARY KEY)')
+        db.execute('BEGIN EXCLUSIVE')
+        _refused(capsys)
+        probe = """
+import sqlite3, sys
+db = sqlite3.connect(sys.argv[1], timeout=0)
+try:
+    db.execute('BEGIN IMMEDIATE')
+except sqlite3.OperationalError as exc:
+    if exc.sqlite_errorcode == sqlite3.SQLITE_BUSY:
+        sys.exit(0)
+    raise
+sys.exit(1)
+"""
+        assert subprocess.run([sys.executable, '-c', probe, str(path)]).returncode == 0
+
+
+def test_closed_wal_store_does_not_gain_sidecars(journals, capsys):
+    import sqlite3
+    from contextlib import closing
+    ios, _ = journals
+    ingest(ios, 'peer', _v2_decision('3'*64, 'other', is_synthetic=False))
+    path = Path(str(ios).removesuffix('.decision-records.jsonl'))
+    with closing(sqlite3.connect(path)) as db:
+        db.execute('PRAGMA journal_mode=WAL')
+        db.execute('CREATE TABLE deleted (subject TEXT PRIMARY KEY)')
+    before = {p.name for p in ios.parent.iterdir()}
+    _refused(capsys)
+    assert {p.name for p in ios.parent.iterdir()} == before
