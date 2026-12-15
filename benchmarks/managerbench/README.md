@@ -333,3 +333,7 @@ Fallback former ds004636 train only, 30 fit/10 development persons, 2280 fit and
 
 ### 2026-12-16 SRO retest (research-only, PARTIAL)
 New held-person two-wave Stroop mean-log-RT diagnostic, 94/55 people; own affine NLL -.850990 vs population -.524630; direct wins MAE; no official benchmark or promotion. [Protocol and receipt](../../files/eval/managerbench/p24_01_env/sro_retest/).
+
+
+### P24.01 SRO time-aware development (2026-12-16)
+63/31 prior-train people; 44,832 key/label checks, development days 59–166; no old-test scoring. Exponential time-aware NLL -0.579874 vs affine -0.696718, delta +0.116845 CI [-0.020100,0.278738]; direct history -0.701561. Official QC IDs not aligned (0 exact matches to author script list). No promotion. Research-only; no native Manager or independent long-term validation.
