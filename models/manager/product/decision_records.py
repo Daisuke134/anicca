@@ -44,8 +44,17 @@ def _check_no_pii(obj):
             raise ValueError('pii detected in record value')
 
 
+_IOS_CASE = re.compile(
+    r'(?:chat-|anicca-d[me])[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}',
+    re.I | re.ASCII,
+)
+
+
 def _validate_v2_record(record):
-    _check_no_pii(record)
+    # Valid V13 UUIDs can contain digit-only groups resembling a phone number.
+    _check_no_pii({k: v for k, v in record.items() if not (
+        k in ('case_id', 'delivery_id') and isinstance(v, str) and _IOS_CASE.fullmatch(v)
+    )})
     case_id = record.get('case_id')
     if not isinstance(case_id, str) or not case_id:
         raise ValueError('missing case_id')

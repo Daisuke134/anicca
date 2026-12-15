@@ -28,3 +28,9 @@ source は参照先の種類。各面の件数、人数、両群の観測済み�
 - `delivery_confirmed` は送信群で期間内に同じ判断に紐づく `shown` または `notification_delivered` がある場合だけ真とする。`post_exposure_benefit` は初回の配信確認と同時刻以降に限った最後の有効な評価。秒単位の同時刻は順序の確証がないため、同時刻を含むことを明記する。配信や評価が欠けた場合、配信前だけの回答、対照群は null。0 点は観測済み。到着順に依存せずイベント時刻で判定し、欠落・不正な時刻では集計を停止する。
 - CLI の `followup_by_arm` では従来の割付別回答数と別に `delivery_confirmed` と `post_exposure_benefit_observed` を数える。集計 API では従来の `real_*` と閾値を送信割付ベースで維持し、配信確認件数、配信後の回答件数、そのうち 0.6 点以上の件数を別に返す。配信確認は本人が読んだ証明にはならず、回答者の記述統計から苦しみの軽減や因果効果は判定できない。
 - 合成ジャーナルで逆順、同時刻、時刻不明、期限境界、配信 ID 不一致、同意撤回を検証する。元の記録は変更しない。
+
+The strict reader must accept the relay's exact UUIDv4 case and delivery
+identifiers for V13 chat, morning and evening reminders, including digit-only
+middle groups. A valid withdrawal must still exclude the owner's cases.
+Keep normal PII validation for every other value, including similar prefixes,
+non-v4 IDs, malformed variants and nested metadata.
