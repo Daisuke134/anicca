@@ -358,6 +358,32 @@ struct DecisionRecorderTests {
         }
     }
 
+    @Test("A delayed goal cannot skip over an earlier omission when a later one is known")
+    func delayedGoalAfterMultipleOmissions() throws {
+        let t = Date()
+        let (r, _) = try offlineQueue(500, at: t)
+        r.chatReplyShown(caseId: "first", priorTurns: 1, answers: [:], at: t+10, production: true)
+        r.chatReplyShown(caseId: "second", priorTurns: 2, answers: [:], at: t+30, production: true)
+        #expect(r.latestCase(within: 60, now: t+20) == nil)
+    }
+
+    @Test("A duplicate delivery at capacity does not invalidate an already saved decision")
+    func duplicateDeliveryAtCapacity() throws {
+        let t = Date()
+        let (r, _) = try offlineQueue(498, at: t)
+        r.bindReminders(["saved"], permission: r.surveyPermission)
+        r.pushReminder(caseId: "saved", deliveredAt: t+1, production: true)
+        try #require(r.pending.count == 500)
+        #expect(r.latestCase(within: 60, now: t+2) == "saved")
+        r.pushReminder(caseId: "saved", deliveredAt: t+1, outcome: "notification_opened",
+                       outcomeAt: t+3, production: true)
+        #expect(r.pending.count == 500)
+        #expect(r.latestCase(within: 60, now: t+4) == "saved")
+        r.bindReminders(["same-time"], permission: r.surveyPermission)
+        r.pushReminder(caseId: "same-time", deliveredAt: t+1, production: true)
+        #expect(r.latestCase(within: 60, now: t+5) == nil)
+    }
+
     @Test("Capacity recovery restores attribution only for a newer accepted batch")
     func capacityRecovery() async throws {
         let t = Date()

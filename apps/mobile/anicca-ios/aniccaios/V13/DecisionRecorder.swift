@@ -301,6 +301,8 @@ enum DecisionRecordBuilder {
         let encoded = batch.compactMap(DecisionRecordBuilder.encode)
         guard encoded.count == batch.count, value.queue.count + batch.count <= maxQueue else {
             let timestamp = at.timeIntervalSince1970
+            // A repeated delivery callback may lose a reaction, but its decision is already saved.
+            if value.cases.contains(where: { $0.id == caseId && $0.at == timestamp }) { return }
             value.lastOmittedDecisionAt = max(value.lastOmittedDecisionAt ?? timestamp, timestamp)
             save(value, key)
             return
@@ -319,7 +321,8 @@ enum DecisionRecordBuilder {
         // Do not shift credit to an older case when the latest decision failed.
         guard let value = current, let latest = value.cases.filter({ $0.at <= end && end - $0.at <= within })
             .max(by: { $0.at < $1.at }), latest.decisionRejected != true else { return nil }
-        if let omitted = value.lastOmittedDecisionAt, omitted >= latest.at, omitted <= end { return nil }
+        // A delayed goal may predate the last omission. We cannot exclude an earlier gap.
+        if let omitted = value.lastOmittedDecisionAt, omitted >= latest.at { return nil }
         return latest.id
     }
 
