@@ -1,0 +1,75 @@
+{
+  "downloaded_bytes": 980961,
+  "duplicate_press_trials": 3,
+  "elapsed_s": 0.873373166,
+  "no_model_promotion": true,
+  "paired_person_bootstrap_delta_vs_population": {
+    "Beta20": [
+      -0.003392698405009649,
+      -0.0089006407747294,
+      0.0007992813554150647
+    ],
+    "EmpiricalBayes": [
+      -0.002973321642424969,
+      -0.007429990130469838,
+      0.00018456401743965686
+    ],
+    "Markov20": [
+      -0.0033987628160487594,
+      -0.009772469855520731,
+      0.001471139182922192
+    ]
+  },
+  "param_sha256": "c5e3d69ad3e9b64809585be9d93074feeb2db8b1b30fbdb4128b4d9d91b49205",
+  "parameters": {
+    "empirical_bayes_strength": 50,
+    "population": 0.0074962518740629685,
+    "transition_miss": [
+      0.006713142266976504,
+      0.0967741935483871
+    ]
+  },
+  "results": {
+    "Beta20": {
+      "N": 1500,
+      "ap": 0.03390003914713854,
+      "brier": 0.00523409768258007,
+      "events": 8,
+      "expected_events": 9.629483757792523,
+      "nll": 0.030189539005621577
+    },
+    "EmpiricalBayes": {
+      "N": 1500,
+      "ap": 0.03390003914713854,
+      "brier": 0.0052410099902310235,
+      "events": 8,
+      "expected_events": 10.29608406133053,
+      "nll": 0.030608915768206083
+    },
+    "Markov20": {
+      "N": 1500,
+      "ap": 0.03996716457565235,
+      "brier": 0.005231084392997648,
+      "events": 8,
+      "expected_events": 9.576825853624333,
+      "nll": 0.030183474594582246
+    },
+    "Population": {
+      "N": 1500,
+      "ap": 0.005333333333333333,
+      "brier": 0.005309567105502592,
+      "events": 8,
+      "expected_events": 11.244377811094187,
+      "nll": 0.0335822374106299
+    }
+  },
+  "revision": "b8502decc5deccd10d32249464de968441e4c2da",
+  "status": "PARTIAL development; non-official labels",
+  "support_trials_per_run": 10,
+  "test_people": 25,
+  "train_omissions": 29,
+  "train_people": 50,
+  "train_people_with_omissions": 14,
+  "train_trials": 4000,
+  "verified_files": 150
+}

@@ -278,3 +278,7 @@ Sources: https://doi.org/10.1016/j.artint.2009.11.011; https://proceedings.mlr.p
 ### 2026-12-15 P24.01 gradCPT derived provenance / causal availability — PARTIAL
 168/168 raw/derivative blob IDs identical; 196 downloaded hashes; 28 paired bytes exact; 69,302 trials across six runs. GRADOFF prefix disagreements lag0 2365/6300, lag1 10/6272, lag2 0/6244; all eligible 0/699328. Two-trial buffering required for this independent assignment algorithm, real timestamps and official label provenance unverified; no live integration, fitting, independent confirmation or promotion.
 Evidence: files/eval/managerbench/p24_01_env/gradcpt_derived_availability/receipt-normal.json.
+
+
+### Response cohort development (2026-12-15)
+P24.01 (2026-12-15, PARTIAL/no promotion): ATTLAPSE metadata range 199830 bytes/20 calls, 56 raw+56 derived behavior TSV, CC BY4 and ethics approvals, consent text unverified; no person rows acquired. Fallback ds003690 CC0 150/150 blob matches, 75 people, 6000 Go trials, 50 train/25 held-person development, train 29 omissions/test8; pop/Beta20/EB50/Markov20 NLL .033582/.030190/.030609/.030183, all paired CIs cross zero; -O replay identical, alternate metric audit27 max2.65e-13. No neural fit, official scoring, new independent confirmation, release or efficacy claim. [Protocol and receipt](../../files/eval/managerbench/p24_01_env/attlapse_range_cohort/protocol.md).
