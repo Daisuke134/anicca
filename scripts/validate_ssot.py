@@ -11,7 +11,7 @@ REQUIRED_SUBSTRINGS = [
     "pitch/ANICCA-PITCH-DECK.pptx",
     "We simulate human behavior to end obsession.",
     "4.53★",
-    "300 MAU",
+    "3.2 avg DAU",
 ]
 
 FORBIDDEN_ACTIVE_PATTERNS = [
