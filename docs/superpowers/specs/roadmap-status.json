@@ -127,9 +127,10 @@
         "anicca#9792 added youtube_live_arena.py",
         "anicca#9797 added youtube_live_runner.py (chat windows, guardrail, TTS chunker)",
         "anicca#9801 times the model call itself (decide_with_model) and lets the arena take a real policy instead of the oracle label",
-        "anicca#9816 CPU probe on fixture chat; see also #9835."
+        "anicca#9816 CPU probe on fixture chat; see also #9835.",
+        "feat/r08-separate-speech-latency-metrics: YouTubeLiveArena.run_paired_ab now separates decision_accuracy, missed_interventions/miss_rate, unwanted_speech_count/unwanted_speech_rate, and stage-wise mic_to_audio_p95_ms (fail-closed None when stt_ms/tts_ms are unmeasured; 26 tests pass)."
       ],
-      "gap": "Real inference on fixture chat does not establish live end-to-end latency. Measure decision accuracy, misses, unwanted speech and microphone-to-audio p95 separately.",
+      "gap": "Instrumentation separates decision accuracy, misses, unwanted speech and mic-to-audio p95, but live microphone-to-audio hardware measurement is still unmeasured.",
       "needs": []
     },
     {
