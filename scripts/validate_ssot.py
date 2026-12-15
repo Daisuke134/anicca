@@ -8,7 +8,7 @@ COMPANY_MD = ROOT / "COMPANY.md"
 
 REQUIRED_SUBSTRINGS = [
     "keiodaisuke@gmail.com",
-    "https://docs.google.com/presentation/d/10SOYAz5_QTIFUjA0SQH-fqxAb39SSwb0tSc_HjuIEtY/edit",
+    "https://docs.google.com/presentation/d/pitch/ANICCA-PITCH-DECK.pptx/edit",
     "We simulate human behavior to end obsession.",
     "4.53★",
     "300 MAU",
@@ -41,6 +41,10 @@ def main() -> int:
             print(f"FAIL: {err}", file=sys.stderr)
         return 1
 
+    pitch_file = Path("pitch/ANICCA-PITCH-DECK.pptx")
+    if not pitch_file.exists():
+        errors.append("Missing canonical pitch deck: pitch/ANICCA-PITCH-DECK.pptx")
+        sys.exit(1)
     print("PASS: COMPANY.md SSOT validation succeeded.")
     return 0
 

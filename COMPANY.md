@@ -6,7 +6,7 @@
 
 **Mandatory Agent Rules**:
 - **ONE Company MD (Monorepo Root)**: `Daisuke134/anicca/COMPANY.md` is the single source of truth. All legacy pitch/Q&A files in `anicca-ops/team/applications/` (`COMPANY-PITCH.md`, `CANONICAL-ANSWERS.md`, `CANONICAL-PITCH-QA-2026-12-12.md`, `COMPANY-MASTER-10-CHAPTERS.md`, `PITCH-MASTER-2026-12-11.md`, `PITCH-CANONICAL-2026-12-14.md`) are **DEPRECATED — DO NOT READ FOR SUBMISSIONS**.
-- **ONE Pitch Deck (Google Slides — LOCKED)**: https://docs.google.com/presentation/d/10SOYAz5_QTIFUjA0SQH-fqxAb39SSwb0tSc_HjuIEtY/edit (`Anicca - J-StarX Pitch FINAL`) + GitHub canonical source: `Daisuke134/anicca-ops/docs/pitch/ANICCA-PITCH-FINAL.pptx` (`.pdf`/`.md`) & `Daisuke134/anicca-ops/docs/company-state/CANONICAL-PITCH-DECK.md`.
+- **ONE Pitch Deck (ONE FILE IN GITHUB — LOCKED)**: `Daisuke134/anicca/pitch/ANICCA-PITCH-DECK.pptx` (9 slides, real founder proof photos + latest iOS app screens, zero Cemetery, zero dissing). Do NOT create or use any other pitch deck file.
 - **ONE Contact Email**: `keiodaisuke@gmail.com` (NEVER use `anicca-agent@inkboxmail.com` on any application form).
 - **ZERO Dissing Any Company**: NEVER criticize or speak negatively about Minchalle, Headspace, Calm, Finch, Muse, Mendi, Replika, or any other company or modality.
 - **Location Policy**: Location is NOT a constraint — relocating to San Francisco / global expansion.
