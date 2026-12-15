@@ -11,6 +11,7 @@
   - **Japanese (Japan Investors)**: `Daisuke134/anicca/pitch/ANICCA-PITCH-DECK-JA.pptx` (12 slides — identical 10C structure & Warm Stone/Terracotta design localized into natural Japanese).
 - **ONE Contact Email**: `keiodaisuke@gmail.com` (NEVER use `anicca-agent@inkboxmail.com` on any application form).
 - **ZERO Dissing Any Company**: NEVER criticize or speak negatively about Minchalle, Headspace, Calm, Finch, Muse, Mendi, Replika, or any other company or modality.
+- **Clean-Room Data & IP Boundary**: NEVER put confidential third-party data or private participant records into Anicca repositories, decks, or external applications. Anicca trains and benchmarks strictly on public datasets (`Twin-2K-500`, `SimBenchPop`, `Psych101`, `Hillstrom`) and Anicca's own consented user outcome logs.
 - **Location Policy**: Location is NOT a constraint — relocating to San Francisco / global expansion.
 - **Mandatory Attribution**: Every external submission MUST log `actor_agent` (exact agent name or `human:daisuke`) and `contact_email` in `anicca-ops/brain/applications/pipeline.md` (never `?`).
 - **Master Architecture Spec**: `docs/superpowers/specs/2026-12-10-anicca-7pillar-architecture-and-roadmap.md`
@@ -40,19 +41,20 @@
   3. **Ultrasound Hardware Prototype** — built a **custom focused-ultrasound hardware prototype** at **EverFocus Lab** (`everfocus_ultrasonic_levitation_prototype.mp4`).
 - **Why Anicca Now**: Bringing a decade of firsthand obsession-relief work into an open-weight behavioral simulation model (`Manager`) and multi-channel intervention platform accessible to anyone at 3 a.m. on the devices they already carry.
 
-## 3. Product Pillars & Phone-First AI Engineering
+## 3. Product Pillars & Unified Digital-Twin Architecture
 
-1. **Pillar 1 — The Model (`Manager` + `AniccaWorld` Behavioral Simulation Engine)**
-   - Simulates how a specific person, buyer, voter, or population will respond to candidate actions (a short phrase, a joke, a nudge, a campaign strategy, or silence) *before* acting, then selects the intervention most likely to succeed.
-   - **Unified Agent-Based Architecture (`AniccaWorld`)**: Built directly on **Google DeepMind Concordia** (generative entity-component agents) + **CAMEL-AI OASIS** (scalable social time & recommendation engine up to 1M agents) + **`SocialInfluenceGraph`** (social-referent cascade seeding) across 5 surface GameMasters (`MobileApp`, `ComedyRoom`, `YouTubeLive`, `SNSMultimodal`, `OutreachPitch`).
+1. **Pillar 1 — The 3-Layer Simulation Stack (Digital Twins → Population World → Closed-Loop Intervention)**
+   - **Layer 1 — Individual Digital Twins (Public Data Ready Now)**: Calibrates how a single human thinks, responds, and updates state using clean public behavioral datasets already integrated into our twin pipeline — **`Twin-2K-500`** (2,000+ real human personality & survey profiles, wired with leakage-prevention tests and Big Five `BFI-44` twin memory), **`SimBenchPop`** (20 population datasets, `n=7,167`), **`Psych101`**, and **`Hillstrom`** uplift data.
+   - **Layer 2 — Population & Society World (`AniccaWorld`)**: Scales calibrated individual twins into a **5,000-person → 1M-agent society** built on **Google DeepMind Concordia** (generative entity-component agents) + **CAMEL-AI OASIS** (scalable social time & recommendation engine) + **`SocialInfluenceGraph`** (social-referent cascade seeding) across 5 surface GameMasters (`MobileApp`, `ComedyRoom`, `YouTubeLive`, `SNSMultimodal`, `OutreachPitch`).
+   - **Layer 3 — Post-Trained `Manager` + Real-World Closed Loop**: `Manager` simulates candidate actions (a word, a joke, a nudge, a marketing campaign, a policy, or silence) inside `AniccaWorld` *before* acting, delivers the highest-expected-benefit intervention, and logs consented real-world outcomes back for weekly QLoRA post-training.
    - **Post-Training Results (Measured, Zero PII)**: `Manager v3` (QLoRA on `Qwen3-8B`) cut real-outcome prediction error by **21.9%** vs base (`0.5335` vs `0.6828` MAE; Spearman `0.6606`, `0` unparseable outputs on the shared 93-post dev split). Open-weight `Manager v0` (135M) beat its base model on **20/20** SimBenchPop datasets (`+31.2` points).
    - **Honest Stage Disclosure**: The live iOS app currently runs base `DeepSeek V4.1 Flash`; wiring `Manager` closed-loop simulation + outcome logging into production is active engineering priority #1.
-2. **Pillar 2 — The Eval (`BehaviorBench` + `verify.sh` Deterministic Gates)**
-   - **Public Sim-to-Real Scoreboard**: Compares `Manager` against frontier models at `aniccaai.com/open` by logging predictions *before* acting and scoring real-world human outcomes.
+2. **Pillar 2 — The Eval (`BehaviorBench` + Digital-Twin Benchmark + `verify.sh` Gates)**
+   - **Public Sim-to-Real Scoreboard**: Compares `Manager` against frontier models at `aniccaai.com/open` by logging predictions *before* acting and scoring real-world human outcomes, paired with leakage-tested `Twin-2K-500` individual twin accuracy benchmarks.
    - **71/71 Automated CI Gates**: Every hourly flywheel cycle and Draft PR passes `sh scripts/verify.sh` (`COMPANY.md` SSOT check + 26 Promptfoo eval tests + 45 `models/manager/` unit tests). Synthetic data is strictly blocked from real-outcome calibration (`verdict: insufficient` when real labels = 0).
 3. **Pillar 3 — Dual Monetization: Monetize Every Intervention + Sell Simulation API**
    - **Internal Monetization Across Every Intervention**: Anicca uses its own `Manager` + `AniccaWorld` simulation engine internally to launch and monetize *every* intervention surface — not only the flagship **iOS app** (`$59.99/yr` or `$4.99/mo`), but also **pre-simulated Comedy & short-form content** (brand/creator sponsorships), **24/7 YouTube Live mascot streams** (memberships, Super Chat, affiliate funnels), and **live client work**.
-   - **External Decision-Making & Intervention Simulation API**: We sell the exact same simulation engine to enterprises (digital marketing & product launches), governments (election & policy forecasting), and AI agent teams so they can simulate human, agent, and societal reactions *before* acting.
+   - **External Decision-Making & Intervention Simulation API**: We sell the exact same twin + society simulation engine to enterprises (digital marketing & product launches), governments (election & policy forecasting), and AI agent teams so they can simulate human, agent, and societal reactions *before* acting.
 4. **Phone-First Autonomous Engineering (`Superpowers` + 24/7 Agent Fleet)**
    - Solo engineer directs full-stack ML, QLoRA post-training, spec-driven TDD (`docs/superpowers/specs/`), and Draft PRs straight from one phone with zero laptop IDE bottleneck and zero direct pushes to `main`.
 
@@ -69,7 +71,7 @@
 
 ## 5. YC / $1T-Trajectory Growth Plan — DAU & MRR (Powered by `AniccaWorld` Behavioral Simulation)
 
-We do NOT plan like a small business or rely on static spreadsheets. We simulate our own company's growth inside **`AniccaWorld`** (Concordia ECS + CAMEL-AI OASIS + `SocialInfluenceGraph`) calibrated to **YC exceptional compounding (`>10%` weekly = `142×/yr`, Paul Graham *Startup = Growth*)** and AI-native dual-engine breakouts (consumer viral loops + high-ACV Decision-Simulation API):
+We do NOT plan like a small business or rely on static spreadsheets. We simulate our own company's growth inside **`AniccaWorld`** (calibrated `Twin-2K-500` digital twins + Concordia ECS + CAMEL-AI OASIS + `SocialInfluenceGraph`) aligned to **YC exceptional compounding (`>10%` weekly = `142×/yr`, Paul Graham *Startup = Growth*)** and AI-native dual-engine breakouts (consumer viral loops + high-ACV Decision-Simulation API):
 
 - **Baseline Today (`2026-12-15`, Measured)**: **3.2 avg DAU** (`5` active last 24h) · **$16.47 MRR** (`6` paying subscribers, `$0` ad spend) · **67,761 organic views/7d**.
 - **Month 1 — December 2026 (Hit `$10K+ MRR` NOW)**:
