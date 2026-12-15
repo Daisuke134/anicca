@@ -286,3 +286,7 @@ P24.01 (2026-12-15, PARTIAL/no promotion): ATTLAPSE metadata range 199830 bytes/
 
 ### Cross-run response latency (development, 2026-12-15)
 P24.01 (2026-12-15, PARTIAL/no promotion): ds003690 conditional latency development; 150/150 blobs, 75 people/6000 scheduled Go, 3969 train/746 query valid. Population/run1 own/wrong/run2 own/combined/unpooled NLL .055588/.107968/.282347/-.058026/-.006023/.191993; run2 own vs population paired95[-.180414,-.044979]; run1 own CI crosses zero. Normal/-O exact; scalar audit max1.39e-16. Old memory not necessarily helpful; official scorer/actual chronology/independent cohort unverified. ATTLAPSE original consent still unverified; no person rows. No new neural weights/release. [Protocol](../../files/eval/managerbench/p24_01_env/rt_cross_run/protocol.md).
+
+
+### Context-conditioned response latency (development, 2026-12-15)
+P24.01 (2026-12-15, PARTIAL/no promotion): context covariance on ds003690 original 50 development participants only, former 25 test untouched. 200 blobs/9000 scheduled; 50 LOO folds, 1492/1989 valid query, same-run NLL -.032542/-.112934 vs population .080694/.099986; context both minus same-run -.010686/+ .010759, both CIs cross zero. 10 donor permutations; scalar max1.11e-16. Offline cross-run/task chronology unverified; independent study and official scorer blocked. No new neural weights or release. [Protocol](../../files/eval/managerbench/p24_01_env/rt_context_loo/protocol.md).
