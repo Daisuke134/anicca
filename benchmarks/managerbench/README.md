@@ -327,3 +327,6 @@ Fallback former ds004636 train only, 30 fit/10 development persons, 2280 fit and
 
 ### P24.01 longitudinal audit (2026-12-15, PARTIAL)
 36 previously examined ds007022 baseline files, 5184 stimuli, 5181 verified, three ambiguous masked; 144 observed vs 432 documented; no explicit misses. 24/12 development split, 1488 query, HMM .002522 vs online .019874 Joint NLL, conditional person CI [-.033742,-.000176], classification NLL not improved. 16 held and later sessions untouched. No promotion. See files/eval/managerbench/p24_01_env/longitudinal_audit/receipt.json.
+
+### P24.01 temporal provenance (2026-12-16, PARTIAL/BLOCKED_SCOPE)
+36 previously opened v2 ds007022 baseline files: all two 72-trial runs, balanced and numbered; 0/36 pass documented six-run scope, 36/36 hash matches. 2026-12-09 release removes participants per journal policy; no old participant records recovered. Held 16 and all later sessions untouched. Frozen 12-person development only, 1488 query: reset filtering .000049 vs continuous .002522, paired delta -.002473 CI[-.007597,.001996]; open reset .043535 vs .047960, delta -.004425 CI[-.008495,-.000460]; no new fit or model selection. 48 prefix checks, normal/-O identical, 6+6 unit tests. See files/eval/managerbench/p24_01_env/temporal_provenance/scope.json and boundary.json.

@@ -1,0 +1,17 @@
+{
+  "source_revision": "def70580b0765e3f4a70fbe979167b7a44422eed",
+  "files": 36,
+  "blob_matches": 36,
+  "runs_histogram": {
+    "(('INK', 72), ('COLOR_NAME', 72))": 36
+  },
+  "numbered": 36,
+  "balanced": 36,
+  "complete": 0,
+  "documented_trials": 432,
+  "observed_trials": 5184,
+  "protected_people": 16,
+  "later_sessions_accessed": false,
+  "old_release_data_accessed": false,
+  "status": "BLOCKED_SCOPE"
+}
