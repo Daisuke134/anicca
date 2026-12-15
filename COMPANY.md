@@ -31,7 +31,7 @@
 - **Founder & CEO**: **Daisuke Narita** (`keiodaisuke@gmail.com`)
 - **Origin (Age 14)**: High-school entrance exam stress triggered severe OCD — repetitive compulsions (walking back and forth 4 times) and hair-pulling (trichotillomania).
 - **Turning Point**: Discovered Buddhism's core insight — **suffering is obsession** (holding on to what inevitably changes, *Anicca*).
-- **Engineering & Research Pedigree**: NAIST Master's (built a **mind-wandering detection system using eye-pupil and 1-channel brainwave sensors**) → MUFG Production AI Engineer (shipped Salesforce Agentforce to production & built quality evaluations) → shipped **6 live iOS apps solo** running with 24/7 AI agents.
+- **Engineering & Research Pedigree**: NAIST Master's (built a **mind-wandering detection system using eye-pupil and 1-channel brainwave sensors**) → MUFG Production AI Engineer (shipped Salesforce Agentforce to production & built quality evaluations) → built and shipped the live **Anicca iOS intervention app** solo with 24/7 AI agents.
 - **10-Year Hands-On Exploration — 3 Core Proof Pillars (Matches Slide 11; Respectful Framing Only)**:
   1. **Brain Sensors & NAIST Master's Research** — built a mind-wandering detection system using **eye-pupil data and a 1-channel brainwave sensor** at NAIST, alongside daily self-testing with **Mendi & Muse brain-activity headbands** (`mendi_fnirs_headband.jpg`, `muse_eeg_headband.jpg`), plus Vipassana meditation and peer habit communities (e.g., Minchalle).
   2. **Self-Tested Brain Ultrasound (Unified Effort)** — personally underwent **MRI-guided focused brain ultrasound** at **ISC Santa Monica**, using MRI imaging to target deep brain tissue at `0.7 mm` precision (`tfus_isc_santa_monica_front.png` + `mri_neuronavigation_l_caud_0_7mm.png`).
@@ -51,7 +51,6 @@
 
 ## 4. Verified Metrics Only (`brain/numbers/pitch-snapshot.md`, 2026-12-15)
 
-- **Shipped iOS Apps**: 6 (led by Anicca)
 - **App Store Rating**: **4.53★** across **49 verified ratings**
 - **Daily Active Users (PostHog Baseline 2026-10-26)**: **3.2 avg DAU (30d)** / **5 active last 24h** (replaces MAU-led pitch framing; 67,761 organic views in 7d across 18 platforms, 6,274 total followers)
 - **Verified 5★ App Store Reviews (`id6755129214`)**: `vivi3792` (*“This is the app I was looking for! It gently stays by your side, and it really calms me down.”*) · `agk925&` (*“It doesn't just send notifications — it actually guides you to take action. So good!”*)
@@ -65,8 +64,8 @@
 
 - **What does your company do? (50 chars)**: We simulate behavior to end suffering.
 - **Describe your product in 2 sentences**: Anicca builds Manager, an open-weight behavioral simulation model that simulates how a specific person will respond to candidate interventions before acting, helping them let go of obsessive loops in real time. We pair Manager with BehaviorBench (an open Sim-to-Real intervention benchmark) and multi-channel consumer & API interventions.
-- **Current stage / funding**: Pre-incorporation / solo-founder self-funded (~$1K personal spend; no external institutional funding raised yet; target US Delaware C-Corp / SF relocation).
-- **Business model**: Consumer iOS subscription live today + open-weight Manager / BehaviorBench ecosystem → paid B2B/lab behavioral evaluation suites, 4-week community pilots, and API/enterprise contracts.
+- **Current stage / funding**: **Incorporated solo company** (100% founder-owned, self-funded ~$1K personal spend; no external institutional funding raised yet; relocating to San Francisco and ready for US Delaware C-Corp structure for US investors/accelerators).
+- **Business model**: Consumer iOS subscription live today ($59.99/yr, $0 ad spend) → **Decision-Making & Intervention Simulation API** for enterprises (digital marketing & product launches), governments (election & policy forecasting), and AI agent teams to simulate strategies and interventions end-to-end before acting.
 - **Trillion-Dollar Path (SOM → SAM → TAM)**: SOM `$6M ARR` (`100K` organic US/JP iOS subscribers × `$59.99/yr`) → SAM `$600M/yr` (`~1%` of WHO's `970M` mental-disorder population × `$59.99/yr` + B2B pilots) → TAM `$1T+` Human Behavior World Model layer predicting how `8B` humans react beneath every consumer, enterprise, and robotics AI.
 - **Why now?**: Frontier LLMs can generate text, but AI agents still fail at predicting real human behavioral responses; open behavioral simulation models + Sim-to-Real evals are the missing infrastructure layer for every consumer, enterprise, and government agent.
 
@@ -75,7 +74,7 @@
 - **Identity**: **Anicca — the Simulation and Intervention Company.** ("The mascot is the face; Manager is the mind.")
 - **Core Product Copy**: *"The 3am rumination. The loop you cannot stop. Anicca is the mascot who talks with you. Behind it, Manager simulates how people respond before acting — then delivers the one intervention that helps: a word, a joke, or silence."*
 - **Surfaces (One intelligence, every surface)**:
-  - **Live**: iOS (3-minute intervention quests, streaks/XP, living mascot), macOS, Socials (pre-simulated daily posts), Livestreams (YouTube Live mascot), Client work.
+  - **Live**: iOS (flagship intervention app: 3-minute quests, streaks/XP, living mascot), Socials (pre-simulated daily posts), Livestreams (YouTube Live mascot), Client work.
   - **In Development**: Chrome (`Anicca Aside`), Android, Enterprise (behavior simulation & intervention).
 - **Unified Population Twin & Open Benchmarks**:
   - **270-person roster / 5,000-person population** for pre-intervention simulation & preregistration.
