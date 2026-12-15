@@ -309,3 +309,7 @@ P24.01 2026-12-15 PARTIAL new ds004636 Stroop held-person development: 60 verifi
 
 ### Frozen cross-study DMCC memory diagnostic (2026-12-15)
 PARTIAL, no promotion: 55 persons, 4710 query. Frozen condition intercept NLL -0.188024 vs condition population 0.257117; nominal 90% coverage 97.39%. [Protocol and receipt](../../files/eval/managerbench/p24_01_env/frozen_dmcc/protocol.md). Spoken/manual domain shift; no native LLM or official gate.
+
+
+### 2026-12-15: joint outcome and log-RT (P24.01, PARTIAL)
+Former ds004636 training only, 30 fit/10 development, old 63 test untouched. 760 queries (717 correct, 19 error, 24 omission). Joint NLL own .391545 vs factor .420324, joint population .492092, wrong .642064. Own joint minus factor 95% CI [-.076924,-.003119] conditional on fitted parameters; categorical NLL worsens .259920 to .261041. Native 200 memories, 10/10 deletes, parity 1.11e-16; normal/-O equal except timing. No promotion; independent study and LLM pending. SU02/03 rights and longitudinal invariance unverified (PMID 41408343). See #1092; retain CF03.01 cursor.
