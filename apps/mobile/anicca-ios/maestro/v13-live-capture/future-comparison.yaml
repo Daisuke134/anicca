@@ -49,13 +49,13 @@ appId: ai.anicca.app.ios
     element: { id: "v13-future-other" }
     direction: DOWN
 - takeScreenshot: future-04-other
-- scrollUntilVisible:
-    element: { id: "v13-future-edit" }
-    direction: DOWN
+- assertVisible: { id: "v13-future-edit", text: "入力を見直す" }
 - tapOn: { id: "v13-future-edit" }
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element: { id: "v13-future-routine" }
     direction: UP
-- assertVisible: { id: "v13-future-alternative" }
+- assertVisible: { id: "v13-future-routine", text: "夜は寝る前にスマホで動画を見る" }
+- assertVisible: { id: "v13-future-alternative", text: "夜はスマホを机に置いて本を読む" }
 - assertNotVisible: { id: "v13-future-story" }
 - takeScreenshot: future-05-edit
