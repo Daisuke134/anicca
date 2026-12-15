@@ -305,3 +305,7 @@ P24.01 2026-12-15 PARTIAL new ds004636 Stroop held-person development: 60 verifi
 
 ### 2026-12-15: stimulus-conditioned Stroop memory (P24.01, PARTIAL)
 83 blobs; 40 train / 43 previously unscored evaluation persons; prior 20 untouched. NLL pooled memory .04288729, condition intercept .01014518, covariance .00844513; covariance minus intercept CI [-.00455220,+.00129398] crosses zero. Native memory parity 1.11e-16. Same study development only; no promotion. See Issue #1092 and research receipt. SU02/03: brief online intervention pilot has limited nonattachment evidence (doi:10.1080/00050067.2026.2751654).
+
+
+### Frozen cross-study DMCC memory diagnostic (2026-12-15)
+PARTIAL, no promotion: 55 persons, 4710 query. Frozen condition intercept NLL -0.188024 vs condition population 0.257117; nominal 90% coverage 97.39%. [Protocol and receipt](../../files/eval/managerbench/p24_01_env/frozen_dmcc/protocol.md). Spoken/manual domain shift; no native LLM or official gate.

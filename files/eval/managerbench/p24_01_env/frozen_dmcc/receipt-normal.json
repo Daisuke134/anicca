@@ -1,0 +1,85 @@
+{
+  "bootstrap": {
+    "condition_covariance minus condition_intercept": [
+      0.00301499285965917,
+      -0.0004313201029549878,
+      0.006167488465092046
+    ],
+    "condition_covariance minus condition_pop": [
+      -0.4421262982547057,
+      -0.5554963158541223,
+      -0.3201512349688682
+    ],
+    "condition_covariance minus wrong": [
+      -0.2445988234239825,
+      -0.3117141341994795,
+      -0.18516281847701158
+    ],
+    "condition_intercept minus condition_pop": [
+      -0.44514129111436496,
+      -0.5598533776214675,
+      -0.3200437964183677
+    ],
+    "condition_intercept minus pooled_memory": [
+      -0.05099950034625934,
+      -0.08127360956472318,
+      0.0021109942745575257
+    ]
+  },
+  "deletions": 55,
+  "elapsed_seconds": 2.875204292126,
+  "excluded_test": 0,
+  "files_verified": 55,
+  "numpy": "2.4.4",
+  "parity": 1.6653345369377348e-16,
+  "protocol_sha256": "5b086700468b85bca41bec18575caafc54eb9ea47f02d25ed8a8f2436b378b11",
+  "python": "3.14.7",
+  "results": {
+    "condition_covariance": {
+      "N": 4710,
+      "coverage90": 0.9734607218683652,
+      "log_mae": 0.1286052486698324,
+      "nll": -0.1850093883711616
+    },
+    "condition_intercept": {
+      "N": 4710,
+      "coverage90": 0.9738853503184713,
+      "log_mae": 0.12799484787686688,
+      "nll": -0.18802438123082074
+    },
+    "condition_pop": {
+      "N": 4710,
+      "coverage90": 0.8966029723991508,
+      "log_mae": 0.24214362079345988,
+      "nll": 0.25711690988354413
+    },
+    "pooled_memory": {
+      "N": 4710,
+      "coverage90": 0.9770700636942675,
+      "log_mae": 0.1372422840994576,
+      "nll": -0.13702488088456138
+    },
+    "pooled_pop": {
+      "N": 4710,
+      "coverage90": 0.9288747346072187,
+      "log_mae": 0.233054705908831,
+      "nll": 0.2112149805962052
+    },
+    "wrong": {
+      "N": 4710,
+      "coverage90": 0.9091932059447984,
+      "log_mae": 0.18378171162154502,
+      "nll": 0.05958943505282094
+    }
+  },
+  "revision": "e73b13625b539d0fd493b180311b82fac81f8f5d",
+  "scheduled": 5940,
+  "source_model_sha256": "1169653c0e6784d539300d3042979633b671ac935f4eca48de99925dbd397a6c",
+  "source_params_sha256": "95a113fa8a46cb57032f9b343518611ad070cbd9f56800f671d50642466352db",
+  "source_predictor_revision": "bee768f6de008c1fcbdc8baef358fd71d766e9bf",
+  "source_predictor_sha256": "a4e0a0edf29adb74bd75587cc2a9d698172c19dda7370e8cda9490c716b235b0",
+  "status": "PARTIAL frozen cross-study spoken vs manual, no promotion",
+  "test_people": 55,
+  "test_query_valid": 4710,
+  "test_support_valid": 1057
+}
