@@ -260,6 +260,11 @@ def test_comedy_is_one_turn_without_memory(tmp_path, monkeypatch, fmt, lang, mes
 
     def capture(request, timeout):
         calls.append(json.loads(request.data)['messages'])
+        if 'three alternatives' in calls[-1][0]['content']:
+            plan = json.dumps(dict(state='invited', silence=0,
+                                   a='fixture', a_help=4, a_risk=0,
+                                   b='alternative', b_help=2, b_risk=1))
+            return io.BytesIO(json.dumps({'choices': [{'message': {'content': plan}}]}).encode())
         return io.BytesIO(b'{"choices":[{"message":{"content":"fixture"}}]}')
 
     monkeypatch.setattr('urllib.request.urlopen', capture)

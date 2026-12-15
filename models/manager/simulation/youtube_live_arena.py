@@ -6,6 +6,7 @@ viewer retention delta, and strict `< 2000ms` latency budgets.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Callable, Sequence
 
@@ -26,6 +27,15 @@ class LiveChatWindow:
     candidate_text: str
     latency_ms: float
     should_intervene: bool
+    stt_ms: float | None = None
+    tts_ms: float | None = None
+
+    def effective_end_to_end_ms(self) -> float | None:
+        if self.stt_ms is None or self.tts_ms is None:
+            return None
+        if self.stt_ms < 0 or self.latency_ms < 0 or self.tts_ms < 0:
+            return None
+        return round(float(self.stt_ms) + float(self.latency_ms) + float(self.tts_ms), 4)
 
 
 @dataclass(frozen=True)
@@ -37,6 +47,14 @@ class LiveWindowOutcome:
     retention_delta: float
     net_uplift: float
     is_synthetic: bool = True
+
+
+def _p95(values: Sequence[float]) -> float | None:
+    if not values:
+        return None
+    ordered = sorted(float(v) for v in values)
+    idx = max(0, min(len(ordered) - 1, math.ceil(0.95 * len(ordered)) - 1))
+    return round(ordered[idx], 4)
 
 
 class YouTubeLiveArena:
@@ -62,13 +80,15 @@ class YouTubeLiveArena:
 
     def evaluate_window(self, window: LiveChatWindow, send: bool) -> LiveWindowOutcome:
         kind = "humor" if send else "none"
+        e2e = window.effective_end_to_end_ms()
+        effective_latency = e2e if e2e is not None else window.latency_ms
         res = self.world.step(
             InterventionAction(
                 kind=kind,
                 channel="youtube_live",
                 target_id=self.entities[0].entity_id,
                 content=window.candidate_text if send else "",
-                latency_ms=window.latency_ms if send else 0.0,
+                latency_ms=effective_latency if send else 0.0,
                 is_synthetic=True,
             )
         )
@@ -86,7 +106,7 @@ class YouTubeLiveArena:
             )
 
         spam_penalty = 0.0 if window.should_intervene else -0.04
-        latency_ok = res.latency_ok and window.latency_ms < self.latency_budget_ms
+        latency_ok = res.latency_ok and effective_latency < self.latency_budget_ms
         latency_penalty = 0.0 if latency_ok else -0.05
         laugh_delta = round(max(-0.1, res.benefit_delta + spam_penalty + latency_penalty), 4)
         ret_delta = round(laugh_delta * 0.4, 4)
@@ -111,6 +131,8 @@ class YouTubeLiveArena:
         Without `policy`, the arena sends exactly when the window's oracle label
         `should_intervene` is true: that is an upper bound, not a model, and the
         result says so in `policy`. Pass a callable to score a real policy.
+        Separately reports decision accuracy, misses, unwanted speech, and
+        mic-to-audio p95 (only when explicit stt_ms and tts_ms are provided).
         """
         if policy is None:
             policy = lambda w: w.should_intervene  # noqa: E731 - oracle upper bound
@@ -121,11 +143,39 @@ class YouTubeLiveArena:
         always_pass_uplifts: list[float] = []
         latency_violations = 0
         late_sends_blocked = 0
+        correct_decisions = 0
+        missed_interventions = 0
+        unwanted_speech_count = 0
+        should_send_total = 0
+        should_pass_total = 0
+        spoken_e2e_ms: list[float] = []
+        spoken_total = 0
 
         for w in windows:
             requested = bool(policy(w))
-            policy_send = requested and 0 <= w.latency_ms < self.latency_budget_ms
+            e2e = w.effective_end_to_end_ms()
+            effective_latency = e2e if e2e is not None else w.latency_ms
+            policy_send = requested and 0 <= effective_latency < self.latency_budget_ms
             late_sends_blocked += int(requested and not policy_send)
+
+            if w.should_intervene:
+                should_send_total += 1
+                if policy_send:
+                    correct_decisions += 1
+                else:
+                    missed_interventions += 1
+            else:
+                should_pass_total += 1
+                if policy_send:
+                    unwanted_speech_count += 1
+                else:
+                    correct_decisions += 1
+
+            if policy_send:
+                spoken_total += 1
+                if e2e is not None:
+                    spoken_e2e_ms.append(e2e)
+
             pol = self.evaluate_window(w, send=policy_send)
             ctrl = self.evaluate_window(w, send=False)
             policy_uplifts.append(pol.net_uplift)
@@ -136,6 +186,13 @@ class YouTubeLiveArena:
         n = len(windows)
         mean_policy = sum(policy_uplifts) / n if n else 0.0
         mean_ctrl = sum(always_pass_uplifts) / n if n else 0.0
+        e2e_measured = spoken_total > 0 and len(spoken_e2e_ms) == spoken_total
+        mic_to_audio_p95_ms = _p95(spoken_e2e_ms) if e2e_measured else None
+        end_to_end_under_budget = (
+            mic_to_audio_p95_ms < self.latency_budget_ms
+            if mic_to_audio_p95_ms is not None
+            else None
+        )
         return {
             "n_windows": n,
             "policy": policy_name,
@@ -143,6 +200,14 @@ class YouTubeLiveArena:
             "latency_budget_ms": self.latency_budget_ms,
             "latency_violations": latency_violations,
             "late_sends_blocked": late_sends_blocked,
+            "decision_accuracy": round(correct_decisions / n, 4) if n else 0.0,
+            "missed_interventions": missed_interventions,
+            "miss_rate": round(missed_interventions / should_send_total, 4) if should_send_total else 0.0,
+            "unwanted_speech_count": unwanted_speech_count,
+            "unwanted_speech_rate": round(unwanted_speech_count / should_pass_total, 4) if should_pass_total else 0.0,
+            "end_to_end_latency_measured": e2e_measured,
+            "mic_to_audio_p95_ms": mic_to_audio_p95_ms,
+            "end_to_end_under_budget": end_to_end_under_budget,
             "mean_policy_uplift": round(mean_policy, 4),
             "mean_pass_control_uplift": round(mean_ctrl, 4),
             "paired_gain_over_pass": round(mean_policy - mean_ctrl, 4),

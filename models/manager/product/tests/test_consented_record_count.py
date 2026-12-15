@@ -6,7 +6,7 @@ from pathlib import Path
 
 from models.manager.product.consented_record_count import count_journal
 from models.manager.product.decision_records import ingest
-from models.manager.product.export_cases import export_journal_cases
+from models.manager.product.export_cases import WINDOW_SEC, export_journal_cases
 from models.manager.product.tests.test_micro_intervention_loop import T0, _v2_decision, _v2_event
 
 
@@ -24,6 +24,33 @@ class R10CountTest(unittest.TestCase):
 
     def _ingest(self, owner, body):
         ingest(self.path, owner, body)
+
+    def test_orphan_callbacks_are_diagnostic_until_the_right_decision_arrives(self):
+        self._ingest('p1', _v2_decision(_rid(1), 'chat', is_synthetic=False))
+        self._ingest('p2', _v2_decision(_rid(2), 'push', is_synthetic=False))
+        for i, event in enumerate(('notification_delivered', 'notification_opened'), 3):
+            body = _v2_event(_rid(i), 'push', event, T0 + i)
+            self._ingest('p1', body)
+            self._ingest('p1', body)  # transport retry
+        snapshot = count_journal(self.path, now=T0 + 30, require_decisions=True).as_dict()
+        self.assertEqual((snapshot['unmatched_events'], snapshot['unmatched_cases']), (2, 1))
+        self.assertEqual(snapshot['real_consented'], 2)
+        self.assertEqual(snapshot['linked_to_outcome'], 0)
+        self.assertNotIn('p1', json.dumps(snapshot))
+        self._ingest('p1', _v2_decision(_rid(5), 'push', is_synthetic=False, surface='push'))
+        late = count_journal(self.path, now=T0 + WINDOW_SEC, require_decisions=True)
+        self.assertEqual((late.unmatched_events, late.unmatched_cases), (0, 0))
+        self.assertEqual(late.linked_to_outcome, 1)
+
+    def test_missing_decisions_exclude_withdrawals_and_synthetic_events(self):
+        self._ingest('p1', _v2_decision(_rid(1), 'ok', is_synthetic=False))
+        self._ingest('p2', _v2_event(_rid(2), 'missing', 'shown', T0 + 1))
+        self._ingest('p2', _v2_event(_rid(3), 'elsewhere', 'consent_revoked', T0 + 2))
+        self._ingest('p3', _v2_event(_rid(4), 'test', 'benefit_check', T0 + 3,
+                                    benefit_score=0.25, is_synthetic=True))
+        counts = count_journal(self.path, now=T0 + 30, require_decisions=True)
+        self.assertEqual((counts.unmatched_events, counts.unmatched_cases), (0, 0))
+        self.assertEqual(counts.unique_people, 1)
 
     def test_counts_only_real_consented_and_splits_by_surface(self):
         self._ingest('p1', _v2_decision(_rid(1), 'c1', is_synthetic=False, surface='chat'))

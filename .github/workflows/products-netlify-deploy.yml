@@ -28,7 +28,8 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.repository == 'Daisuke134/anicca'
+    # See docs/superpowers/specs/2026-12-15-landing-publisher.md before changing owners.
+    if: github.repository == 'Daisuke134/anicca' && vars.ANICCA_LANDING_OWNER == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -105,6 +106,7 @@ jobs:
         run: |
           set -euo pipefail
           node "$GITHUB_WORKSPACE/apps/landing/marketing/scripts/publish-overlay.mjs"
+          node "$GITHUB_WORKSPACE/apps/landing/marketing/scripts/check-home-release.mjs"
 
       - name: Apply canonical products catalog routes only
         working-directory: products/anicca-products/apps/landing
