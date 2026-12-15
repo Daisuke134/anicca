@@ -261,3 +261,16 @@ final class FutureSimulationTests: XCTestCase {
         XCTAssertNil(result)
     }
 }
+
+extension FutureSimulationTests {
+    func testFreshEditorCannotResendPreviousPersonsRoutinesOrGoal() {
+        var first = LifeDraft()
+        first.routine = "night walks"
+        first.alternative = "read"
+        first.goal = "time to think"
+        XCTAssertNotNil(first.plan(lang: "en", allowed: true))
+        let reopened = LifeDraft()
+        XCTAssertEqual([reopened.routine, reopened.alternative, reopened.goal], ["", "", ""])
+        XCTAssertNil(reopened.plan(lang: "en", allowed: true))
+    }
+}

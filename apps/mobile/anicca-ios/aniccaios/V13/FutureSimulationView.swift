@@ -125,6 +125,22 @@ private extension String {
     }
 }
 
+/// Onboarding answers are device-wide. Only use text typed in this editor.
+struct LifeDraft {
+    var routine = ""
+    var alternative = ""
+    var goal = ""
+
+    var tooLong: Bool {
+        [routine, alternative, goal].contains { $0.unicodeScalars.count > 2000 }
+    }
+
+    func plan(lang: String, allowed: Bool) -> LifePaths? {
+        guard !tooLong else { return nil }
+        return LifePaths(routine: routine, alternative: alternative, goal: goal, lang: lang, allowed: allowed)
+    }
+}
+
 /// One submission, either one story or a complete pair. Never promote a partial comparison.
 struct LifePaths: Sendable {
     struct Path: Identifiable, Sendable {
@@ -266,22 +282,16 @@ private struct LifeScene: View {
 
 struct FutureSimulationView: View {
     @ObservedObject private var account = AppState.shared
-    @State private var initialGeneration = AppState.shared.chatGeneration
 
     var body: some View {
-        FutureRoutineEditor(generation: account.chatGeneration, canSeed: initialGeneration == account.chatGeneration)
+        FutureRoutineEditor(generation: account.chatGeneration)
             .id(account.chatGeneration)
     }
 }
 
 private struct FutureRoutineEditor: View {
     let generation: UUID
-    let canSeed: Bool
-    @EnvironmentObject private var state: OnboardingState
-    @State private var routine = ""
-    @State private var goal = ""
-    @State private var seeded = false
-    @State private var alternative = ""
+    @State private var draft = LifeDraft()
     @State private var preview: LifePaths.Stories?
     @State private var alternativeFirst = Bool.random()
     @AppStorage(ConsentStore.key) private var hasAIConsent = false
@@ -313,16 +323,6 @@ private struct FutureRoutineEditor: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Color(uiColor: .systemBackground))
-        .onAppear {
-            guard canSeed, !seeded else { return }
-            seeded = true
-            if ["ja", "en"].contains(L10n.lang), let sleep = state.sleepTitle {
-                routine = t("いつもの睡眠時間は" + sleep, "My usual sleep duration is " + sleep,
-                            "Suelo dormir " + sleep, "Je dors en général " + sleep,
-                            "Übliche Schlafdauer " + sleep, "Costumo dormir " + sleep)
-            }
-            goal = state.goal
-        }
         .onChange(of: hasAIConsent) { agreed in
             guard !agreed else { return }
             loading = nil
@@ -348,26 +348,26 @@ private struct FutureRoutineEditor: View {
     private var editor: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(t("今の習慣", "Your routine", "Tu rutina", "Ton quotidien", "Dein Alltag", "Sua rotina")).font(.headline)
-            TextField(t("例　朝に散歩する", "I walk in the morning", "Paseo por la mañana", "Je marche le matin", "Ich spaziere morgens", "Caminho de manhã"), text: $routine, axis: .vertical)
+            TextField(t("例　朝に散歩する", "I walk in the morning", "Paseo por la mañana", "Je marche le matin", "Ich spaziere morgens", "Caminho de manhã"), text: $draft.routine, axis: .vertical)
                 .lineLimit(1...4).focused($typing).textFieldStyle(.roundedBorder)
                 .disabled(loading != nil)
                 .accessibilityIdentifier("v13-future-routine")
             Text(t("別の習慣と比べる（任意）", "Compare another routine (optional)", "Comparar otra rutina (opcional)", "Comparer une autre habitude (facultatif)", "Andere Gewohnheit vergleichen (optional)", "Comparar outra rotina (opcional)")).font(.headline)
-            TextField(t("例　夕方に散歩する", "I walk in the evening", "Paseo por la tarde", "Je marche le soir", "Ich spaziere abends", "Caminho à tarde"), text: $alternative, axis: .vertical)
+            TextField(t("例　夕方に散歩する", "I walk in the evening", "Paseo por la tarde", "Je marche le soir", "Ich spaziere abends", "Caminho à tarde"), text: $draft.alternative, axis: .vertical)
                 .lineLimit(1...4).focused($typing).textFieldStyle(.roundedBorder)
                 .disabled(loading != nil)
                 .accessibilityIdentifier("v13-future-alternative")
-            if comparing && alternative.normalizedScenario == routine.normalizedScenario {
+            if comparing && draft.alternative.normalizedScenario == draft.routine.normalizedScenario {
                 Text(t("違う習慣を入力するか、別の習慣を空欄にしてください。", "Use a different routine or leave the second field blank.", "Cambia la otra rutina o déjala en blanco.", "Modifie la deuxième habitude ou laisse le champ vide.", "Ändere die zweite Gewohnheit oder lass das Feld leer.", "Mude a outra rotina ou deixe o campo em branco.")).font(.footnote)
             }
             Text(t("こうなりたい（任意）", "Your goal (optional)", "Tu objetivo (opcional)", "Ton objectif (facultatif)", "Dein Ziel (optional)", "Seu objetivo (opcional)")).font(.headline)
-            TextField(t("目標", "Goal", "Objetivo", "Objectif", "Ziel", "Objetivo"), text: $goal, axis: .vertical)
+            TextField(t("目標", "Goal", "Objetivo", "Objectif", "Ziel", "Objetivo"), text: $draft.goal, axis: .vertical)
                 .lineLimit(1...3).focused($typing).textFieldStyle(.roundedBorder)
                 .disabled(loading != nil)
                 .accessibilityIdentifier("v13-future-goal")
             Text(comparing ? t("二つの習慣を同じ目標と一緒に別々にAIに送ります。それぞれの暮らしを想像してみましょう。", "Each routine goes to the AI separately with the same optional goal. Imagine where each might lead.", "La IA recibe cada rutina por separado con el mismo objetivo opcional para imaginar dos futuros.", "Chaque habitude est envoyée séparément à l’IA avec le même objectif facultatif pour imaginer deux futurs.", "Die KI erhält beide Gewohnheiten einzeln mit demselben optionalen Ziel und entwirft zwei mögliche Wege.", "A IA recebe cada rotina separadamente com o mesmo objetivo opcional para imaginar dois futuros.") : t("上の内容をAIに送り、今の習慣が続いた場合の一例を描きます。", "The AI uses these fields to imagine one possible future if your routine continues.", "La IA recibe estos datos para imaginar un futuro posible con tu rutina actual.", "Ces réponses sont envoyées à l’IA pour imaginer une suite possible.", "Die KI erhält diese Angaben und entwirft einen möglichen Alltag.", "A IA recebe esses dados e imagina um futuro possível com sua rotina."))
                 .font(.footnote).foregroundStyle(.secondary)
-            if tooLong {
+            if draft.tooLong {
                 Text(t("各欄を2,000文字以内にしてください", "Use at most 2,000 characters per field", "Máximo 2000 caracteres", "2 000 caractères maximum", "Maximal 2.000 Zeichen", "Máximo de 2000 caracteres"))
             }
             if failed {
@@ -396,16 +396,11 @@ private struct FutureRoutineEditor: View {
 
     private var comparing: Bool {
         if let preview { return preview.alternative != nil }
-        return !alternative.normalizedScenario.isEmpty
-    }
-
-    private var tooLong: Bool {
-        [routine, alternative, goal].contains { $0.unicodeScalars.count > 2000 }
+        return !draft.alternative.normalizedScenario.isEmpty
     }
 
     private var plan: LifePaths? {
-        guard hasAIConsent, !tooLong else { return nil }
-        return LifePaths(routine: routine, alternative: alternative, goal: goal, lang: L10n.lang, allowed: ConsentStore.agreed)
+        draft.plan(lang: L10n.lang, allowed: hasAIConsent && ConsentStore.agreed)
     }
 
     private func generate() async -> LifePaths.Stories? {
@@ -416,12 +411,12 @@ private struct FutureRoutineEditor: View {
     private func story(_ stories: LifePaths.Stories) -> some View {
         VStack(alignment: .leading, spacing: 17) {
             Text(stories.alternative == nil
-                ? t("AIが想像した一例です。別の習慣を加えると、ほかの可能性も比べられます。",
-                    "The AI imagined one possibility. You can add another routine to explore a different path.",
-                    "La IA imaginó una posibilidad. Puedes añadir otra rutina para comparar.",
-                    "L’IA a imaginé une possibilité. Tu peux ajouter une autre habitude pour comparer.",
-                    "Die KI zeigt eine Möglichkeit. Zum Vergleich kannst du eine zweite Gewohnheit eingeben.",
-                    "A IA imaginou uma possibilidade. Você pode incluir outra rotina para comparar.")
+                ? t("AIが描いた一例です。一つだけ見ると、その方向に気持ちが傾くこともあります。別の習慣も比べられます。",
+                    "Seeing just one AI story may sway your choice. You can explore another routine, too.",
+                    "Ver un solo relato de la IA puede influir en tu decisión. Puedes comparar otra rutina.",
+                    "Un seul récit de l’IA peut orienter ton choix. Tu peux aussi explorer une autre habitude.",
+                    "Eine einzelne KI-Geschichte kann deine Wahl beeinflussen. Du kannst eine weitere Gewohnheit vergleichen.",
+                    "Ver uma única história da IA pode influenciar sua escolha. Você também pode comparar outra rotina.")
                 : t("AIが想像した二つの暮らしです。どちらを選ぶか、今決める必要はありません。",
                     "The AI imagined two possibilities. You can leave the choice open.",
                     "La IA imaginó dos posibilidades. Puedes decidir más adelante.",
