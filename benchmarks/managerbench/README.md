@@ -337,3 +337,7 @@ New held-person two-wave Stroop mean-log-RT diagnostic, 94/55 people; own affine
 
 ### P24.01 SRO time-aware development (2026-12-16)
 63/31 prior-train people; 44,832 key/label checks, development days 59–166; no old-test scoring. Exponential time-aware NLL -0.579874 vs affine -0.696718, delta +0.116845 CI [-0.020100,0.278738]; direct history -0.701561. Official QC IDs not aligned (0 exact matches to author script list). No promotion. Research-only; no native Manager or independent long-term validation.
+
+
+### P24.01 Bell six-session trait-state (2026-12-16, PARTIAL)
+CC BY 4.0 Bell 2019; 20 train / 9 held people, 16,704 main trials, 18 future session aggregates. OU marginal NLL -1.370776 vs static -1.261368; delta -.109408 CI[-.241027,.007512]; joint two-session NLL favors static. OU timescale hits 1000h upper bound; no identified decay, no native Manager or promotion. Nominal times and author labels only.
