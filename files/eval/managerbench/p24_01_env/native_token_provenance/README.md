@@ -11,3 +11,5 @@ Use existing authorized cache layout in native.py; execute in a new private dire
 Q: Why is the end exclusive? A: targets are shifted by one and the first index at true sequence length is padding. Q: Does a better mask guarantee better predictive NLL? A: no, uniform won this small development split. Q: Does a hash prove all historical contributors? A: no, it binds only this recorded run.
 ## NEXT
 Integrate a reusable loss-mask/packing/gradient accumulation/resume provenance gate into the existing Manager SFT production-candidate path, with native integration tests and independent held study; do not reuse these eight cases for promotion.
+
+2026-12-15: receipt migrated losslessly to explicit checksum manifest v2. Historical training source hash still identifies the original source revision 9a75c51c590c72a83ef2fca50e63069ef3db2a74; no new training. See [scan-migration.md](scan-migration.md).

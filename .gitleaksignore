@@ -1195,3 +1195,6 @@ products/anicca-products/mobile-apps/rork-thankful-gratitude-app/fastlane/Fastfi
 products/anicca-products/web-apps/daily-dhamma-app/eas.json:generic-api-key:24
 products/anicca-products/web-apps/daily-dhamma-app/eas.json:generic-api-key:37
 products/anicca-products/web-apps/daily-dhamma-app/eas.json:generic-api-key:48
+
+# Verified historical checksum-only false positives (four actual base file SHA-256s); see native_token_provenance/scan-migration.md. Current tree still scanned.
+9a75c51c590c72a83ef2fca50e63069ef3db2a74:files/eval/managerbench/p24_01_env/native_token_provenance/receipt.json:generic-api-key:1

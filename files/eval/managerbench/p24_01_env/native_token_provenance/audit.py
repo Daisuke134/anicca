@@ -1,5 +1,6 @@
 # Independent scalar score and token-mask replay; no training, no model selection.
 import pathlib,csv,json,hashlib,math,random,time,statistics,sys
+from provenance import verify_snapshot
 import mlx.core as mx
 from mlx_lm import load
 from mlx_lm.tuner import trainer as T
@@ -16,6 +17,7 @@ def canon(x):return json.dumps(x,sort_keys=True,separators=(",",":"),allow_nan=F
 def sh(x):return hashlib.sha256(x).hexdigest()
 def filehash(p):
  with open(p,"rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
+ck(verify_snapshot(r,B)==7,"base snapshot")
 ck(filehash(D/"adapter/adapters.safetensors")==r["weights_sha256"],"weight")
 for f,v in r["source_hashes"].items():ck(filehash(C/f)==v,"data")
 catalog={x["QuestionID"]:x for x in json.loads((C/"question_catalog.json").read_text()) if x["QuestionID"].startswith("QID9_") and int(x["QuestionID"].split("_")[1]) not in {2,12,18,31,36}}

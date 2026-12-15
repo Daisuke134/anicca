@@ -1,4 +1,5 @@
 import csv, json, pathlib, hashlib, math, os, sys, time, gc, inspect, importlib.metadata as md
+from provenance import encode_manifest
 import numpy as np
 import mlx.core as mx
 import mlx.nn as nn
@@ -156,7 +157,7 @@ for field,bad in [("token_sha256","0"*64),("mask_sha256","0"*64),("index",99),("
  except (ValueError,IndexError,KeyError):tamper[field]=True
 req(all(tamper.values()),"tamper")
 save("batch_log.json",events)
-save("training_receipt.json",{"events":len(events),"optimizer_updates":int(optimizer.step.item()),"native_default_targets":sum(e["native_targets"] for e in events),"strict_targets":sum(e["strict_targets"] for e in events),"masked_padding_targets":sum(e["native_targets"]-e["strict_targets"] for e in events),"reports":reports,"max_weight_change":diff,"trainable_parameters":sum(v.size for v in w1.values()),"chain":prev,"tamper":tamper,"weights_sha256":hf(D/"adapter/adapters.safetensors"),"base_files":base_files,"source_revision":"ae844ad12168c18d604fad0f68e1de8041cc23bf","source_hashes":expected,"trainer_source_sha256":hf(pathlib.Path(inspect.getfile(T))),"script_sha256":hf(D/"native.py"),"protocol_sha256":hf(D/"protocol.md"),"mlx":md.version("mlx"),"mlx_lm":md.version("mlx-lm"),"seconds":time.monotonic()-start})
+save("training_receipt.json",{"events":len(events),"optimizer_updates":int(optimizer.step.item()),"native_default_targets":sum(e["native_targets"] for e in events),"strict_targets":sum(e["strict_targets"] for e in events),"masked_padding_targets":sum(e["native_targets"]-e["strict_targets"] for e in events),"reports":reports,"max_weight_change":diff,"trainable_parameters":sum(v.size for v in w1.values()),"chain":prev,"tamper":tamper,"weights_sha256":hf(D/"adapter/adapters.safetensors"),"base_files_schema":2,"base_files":encode_manifest(base_files),"source_revision":"ae844ad12168c18d604fad0f68e1de8041cc23bf","source_hashes":expected,"trainer_source_sha256":hf(pathlib.Path(inspect.getfile(T))),"script_sha256":hf(D/"native.py"),"protocol_sha256":hf(D/"protocol.md"),"mlx":md.version("mlx"),"mlx_lm":md.version("mlx-lm"),"seconds":time.monotonic()-start})
 print("training verified",rj("training_receipt.json"),flush=True)
 # Fixed evaluation inputs; read Wave4 only now. No selection/retraining.
 req(hf(C/"wave4_response_label.csv")==expected["wave4_response_label.csv"],"eval hash")

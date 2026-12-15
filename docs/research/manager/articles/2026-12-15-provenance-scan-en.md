@@ -1,0 +1,9 @@
+# Provenance-safe checksum manifest — 2026-12-15
+
+Security Scan 49463444201 failed at the current-tree Gitleaks stage with four generic-api-key findings on the historical receipt. Independently streamed all seven files of the existing pinned local Gemma MLX snapshot (including the 5.23 GB model); every digest matched. The four extracted finding values matched only the four tokenizer-related file digests. No raw scan report or credentials are included. Original receipt and historical training source at https://github.com/Daisuke134/anicca/commit/9a75c51c590c72a83ef2fca50e63069ef3db2a74 remain immutable.
+
+Schema 2 explicitly separates filename from SHA-256, preserves every digest and other measurement, and has a v1/v2 reader. The original compact JSON byte stream is reconstructed exactly by decoding the mapping and removing the schema field. The training source hash is historical, not rewritten to claim a new run. Future producer emits v2; audit verifies all snapshot files. 10/10 unit tests normal and optimized.
+
+Gitleaks 8.30.1, unchanged repository config: current receipt 4 → 0; isolated git fixture 4 → 0 after exact historical fingerprint adjudication, and a generated non-credential positive control remains detected in both current and later history (1 each). The history baseline adds exactly one immutable commit/path/rule/line fingerprint covering the four independently verified checksum findings. No rule, directory, generic hex pattern or current-tree exclusion is introduced. Full repository CI must still pass; no promotion, deployment, new model fit or independent cohort.
+
+Reproduction: `python3 -m unittest -v test_provenance` and `python3 -O -m unittest test_provenance`; compare pinned old receipt with v2 via decode_manifest; verify_snapshot against the exact existing authorized snapshot. See official Gitleaks fingerprint documentation https://github.com/gitleaks/gitleaks#-gitleaksignore .
