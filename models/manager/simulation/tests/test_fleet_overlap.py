@@ -173,3 +173,44 @@ def test_would_pass_reflects_other_owners_not_the_task_itself():
         assert event.ci_failing == (check_path(others, "a").reason == "ci_recovery")
     summary = fleet_overlap_summary(prs, stale_before="2026-12-01")
     assert summary["would_pass"] == 2 and summary["overlapping_prs"] == 3
+
+
+def _paged_files(count, *, reported=None, sha="same"):
+    def get(url):
+        pr = {"number": 17, "head": {"sha": "same", "ref": "large"}}
+        if "/pulls?" in url:
+            return [pr]
+        if "/files?" in url:
+            start = (int(url.rsplit("=", 1)[1]) - 1) * 100
+            return [{"filename": f"src/{i}"} for i in range(start, min(start + 100, count))]
+        if url.endswith("/pulls/17"):
+            return {"changed_files": reported, "head": {"sha": sha}}
+        return {"total_count": 0, "check_runs": []}
+    return get
+
+
+@pytest.mark.parametrize("count", [301, 516, 3000])
+def test_ownership_after_page_three(count):
+    snapshot = fetch_snapshot("o/r", get_json=_paged_files(count, reported=count))
+    last = f"src/{count - 1}"
+    assert check_path(snapshot, last).tool == "pass"
+    snapshot.append({"number": 18, "files": [last]})
+    assert fleet_overlap_summary(snapshot, stale_before="")["overlapping_prs"] == 2
+
+
+@pytest.mark.parametrize("reported,sha", [(3001, "same"), (3000, "changed"), (None, "same")])
+def test_no_clearance_when_files_at_github_cap_cannot_be_verified(reported, sha):
+    with pytest.raises(ValueError, match="incomplete file list"):
+        fetch_snapshot("o/r", get_json=_paged_files(3000, reported=reported, sha=sha))
+
+
+def test_full_pr_page_cannot_silently_hide_next_owner():
+    def api(url):
+        if "/pulls?" in url:
+            start = (int(url.rsplit("=", 1)[1]) - 1) * 100
+            return [{"number": i, "head": {"sha": str(i), "ref": "dev"}}
+                    for i in range(start, min(101, start + 100))]
+        return [] if "/files?" in url else {"total_count": 0, "check_runs": []}
+    with pytest.raises(ValueError, match="incomplete PR list"):
+        fetch_snapshot("o/r", get_json=api, max_pages=1)
+    assert len(fetch_snapshot("o/r", get_json=api, max_pages=2)) == 101
