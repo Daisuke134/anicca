@@ -702,6 +702,19 @@ header nav a[href="#leaderboard"]{display:inline-flex}
 <figcaption>判断は基準に一致した数、文面は長さと禁止表現の検査を通った数です。判断が違っても文面検査は通る場合があります。UserLMの無効出力4件は両方で不合格です。
 <details><summary>採点方法と実行条件</summary>
 <p>反すう、他人との比較、AI依存、見守り、行動の開始、睡眠を英語で各10問。旧18問版と16問の文面が重複します。少数の回答で順位は変わり得ます。</p><p>7モデルともClingingBench v2、r3、CPU、GGUF Q4_K_M、温度0、思考オフ指定、JSON文法制約、上限512トークン。CPUの機種や会話テンプレートは異なります。</p><p>Manager v2、Halo v3、Qwen3-4Bは社内で実行し、他の4モデルはGitHub Actions（49223538674）で実行しました。ManagerとHaloは量子化したQwen3に追加学習の重みを適用した検証版です。別の上限256トークンの試験では、Manager v2の無効出力はJSON文法制約なしで60件、ありで0件でした。</p></details></figcaption></figure></div>
+<div class="chartrow" id="clinging-v2-gpu">
+<div><p class="stamp">ClingingBench v2 · <time datetime="2026-12-15">2026-12-15</time></p>
+<h3 id="clinging-gpu-title">GPU で学習した Manager v4</h3><p>60 のシナリオで、LoRA 学習した Manager v4 は「送る／控える」の判断を 54 回一致させました。学習元の同じ Qwen3-4B は 55 回でした。</p>
+<p>シナリオは当社が作成し、自社モデルをベースモデルと同じ条件で採点しました。苦しさの軽減は測定していません。</p></div>
+<figure id="clinging-v2-gpu-results" aria-labelledby="clinging-gpu-title">
+<div class="rank-key" aria-hidden="true"><span>モデル</span><span>判断</span><span>文章</span></div>
+<ol class="ranks" role="list">
+<li><b>Qwen3-4B base</b><span style="--hits:55"><i class="sr-only">判断 </i>55/60</span><span style="--hits:60"><i class="sr-only">文章 </i>60/60</span></li>
+<li class="ours"><b>Anicca Manager v4</b><span style="--hits:54"><i class="sr-only">判断 </i>54/60</span><span style="--hits:60"><i class="sr-only">文章 </i>60/60</span></li>
+</ol>
+<figcaption>「判断」は答え合わせの一致数です。「文章」は判断に関係なく、長さ・表現・JSON のチェックを通過した件数です。両モデルとも無効出力は 0 件でした。
+<details><summary>検証方法</summary>
+<p>上の ClingingBench v2 と同じ 60 シナリオを、別の条件で評価しました: bf16 GPU（Hugging Face PEFT）、temperature 0、thinking 無効、JSON 文法なし、256 トークン上限。Manager アダプタは Qwen3-4B-Instruct-2507 を JSON 保全 SFT で学習しました。以前の plain-text アダプタ（craving-v3）は JSON 文法なしでは 60 件中 0 件しか有効でなかったのに対し、本アダプタは無効 0 件でした。結果はこのビルドに限ります。</p></details></figcaption></figure></div>
 <div id="gpu-v4" class="chartrow">
 <div><p class="stamp">ClingingBench v2 · GPU · <time datetime="2026-12-15">2026-12-15</time></p>
 <h3 id="gpu-title">追加学習で判断は変わったか。</h3><p>同じ60場面で、追加学習前のQwen3は55件、Manager v4は54件で基準と一致しました。差が出たのは行動を始める手助けの項目です。</p><p>Manager v4は応答にも時間がかかりました。どちらのモデルでも、利用者の苦しさが減ったかは測っていません。</p></div>

@@ -702,6 +702,19 @@ header nav a[href="#leaderboard"]{display:inline-flex}
 <figcaption>“Decision” shows matches with the answer key. “Text” counts outputs that passed length and wording checks, regardless of the decision. UserLM’s 4 invalid outputs count as failures in both columns.
 <details><summary>How we tested the models</summary>
 <p>We scored ten English scenarios each on rumination, comparison, AI dependence, social restraint, starting a task and sleep. Sixteen prompts also appear in the earlier 18-case study. A few answers can change the order.</p><p>All seven used ClingingBench v2, r3, GGUF Q4_K_M on CPU, temperature 0, thinking disabled and a JSON grammar with a 512-token limit. CPU hardware and chat templates varied.</p><p>Anicca ran Manager v2, Halo v3 and Qwen3-4B locally. The other four ran in GitHub Actions (49223538674). The Manager and Halo adapters ran on a quantized Qwen3 base. These results apply to those builds only. In a separate 256-token test, Manager v2 produced 60 invalid outputs without the JSON grammar and none with it.</p></details></figcaption></figure></div>
+<div class="chartrow" id="clinging-v2-gpu">
+<div><p class="stamp">ClingingBench v2 · <time datetime="2026-12-15">2026-12-15</time></p>
+<h3 id="clinging-gpu-title">A locally trained Manager v4, on a GPU</h3><p>In 60 scenarios, a LoRA-trained Manager v4 matched our choice to send a message or stay quiet 54 times. The same Qwen3-4B base it was trained on matched 55.</p>
+<p>We wrote the scenarios and scored our own models alongside the base. We did not measure relief from distress.</p></div>
+<figure id="clinging-v2-gpu-results" aria-labelledby="clinging-gpu-title">
+<div class="rank-key" aria-hidden="true"><span>Model</span><span>Decision</span><span>Text</span></div>
+<ol class="ranks" role="list">
+<li><b>Qwen3-4B base</b><span style="--hits:55"><i class="sr-only">Decision </i>55/60</span><span style="--hits:60"><i class="sr-only">Text </i>60/60</span></li>
+<li class="ours"><b>Anicca Manager v4</b><span style="--hits:54"><i class="sr-only">Decision </i>54/60</span><span style="--hits:60"><i class="sr-only">Text </i>60/60</span></li>
+</ol>
+<figcaption>“Decision” shows matches with the answer key. “Text” counts outputs that passed length, wording and JSON checks, regardless of the decision. Both models returned 0 invalid outputs.
+<details><summary>How we tested the models</summary>
+<p>Same 60 English and Japanese scenarios as ClingingBench v2 above, but a different arm: bf16 GPU inference through Hugging Face PEFT, temperature 0, thinking disabled, no JSON grammar, 256-token limit. The Manager adapter was trained on Qwen3-4B-Instruct-2507 with JSON-preserving SFT. A previous plain-text adapter (craving-v3) produced 0 of 60 valid outputs without a JSON grammar; this adapter produced 0 invalid outputs. These results apply to these builds only.</p></details></figcaption></figure></div>
 <div id="gpu-v4" class="chartrow">
 <div><p class="stamp">ClingingBench v2 · GPU · <time datetime="2026-12-15">2026-12-15</time></p>
 <h3 id="gpu-title">Did fine-tuning help?</h3><p>On the same 60 scenarios, Qwen3 matched our reference in 55 cases and Manager v4 in 54. The one-point gap in the totals came from helping someone get started.</p><p>Manager v4 also took longer to respond. We did not measure relief from distress with either model.</p></div>
