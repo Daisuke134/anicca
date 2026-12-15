@@ -8,7 +8,7 @@ COMPANY_MD = ROOT / "COMPANY.md"
 
 REQUIRED_SUBSTRINGS = [
     "keiodaisuke@gmail.com",
-    "https://docs.google.com/presentation/d/1ssES4nTRz6nS6H2lm2ySa5K7KYkxUXUbQihJuPeCeQA/edit",
+    "https://docs.google.com/presentation/d/1IBlk7L4pOj_Rj3rEbsdj21wWsuQrJFc__yycikRt7og/edit",
     "We simulate human behavior to end obsession.",
     "4.53★",
     "300 MAU",
