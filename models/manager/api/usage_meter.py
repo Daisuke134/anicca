@@ -128,10 +128,12 @@ def summarize(path: Path, *, customer: str) -> dict:
     with reader:
         _lock(reader, fcntl.LOCK_SH)
         raw = reader.read()
-    if raw and not raw.endswith(b"\n"):
+    if not raw:
+        return out
+    if not raw.endswith(b"\n"):
         raise OSError("Incomplete usage ledger; reconcile before resuming")
     seen = set()
-    for line in raw.decode("utf-8").splitlines():
+    for line in raw[:-1].decode("utf-8").split("\n"):
         identifier, p = _event(line)
         if identifier in seen:
             raise ValueError("Duplicate completion in usage ledger")

@@ -107,6 +107,7 @@ class MeteredAccessTest(unittest.TestCase):
         self.assertEqual(self.chat().status_code, 200)
         self.assertEqual(self.chat("second").status_code, 200)
         first, tail = self.path.read_bytes().splitlines(keepends=True)
+        self.assert_usage_unavailable(first[:-1] + b"\v" + tail)
         event = json.loads(first)
         for field, value in [
             ("value", True), ("value", 2), ("model", "private-fixture"),
