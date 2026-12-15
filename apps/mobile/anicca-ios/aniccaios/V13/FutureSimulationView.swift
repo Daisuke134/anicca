@@ -75,7 +75,6 @@ struct LifePreview: Decodable, Equatable, Sendable {
     let week: String
     let month: String
     let environment: String
-    let smallStep: String
     let scene: Scene
 
     private struct Envelope: Decodable {
@@ -90,11 +89,11 @@ struct LifePreview: Decodable, Equatable, Sendable {
         guard let response = try? decoder.decode(Envelope.self, from: data),
               response.simulated, response.degraded != true else { return nil }
         let f = response.future
-        for text in [f.week, f.month, f.environment, f.smallStep] {
+        for text in [f.week, f.month, f.environment] {
             guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                   text.unicodeScalars.count <= 480, !text.contains("%"), !text.contains("％") else { return nil }
         }
-        guard f.week != f.month else { return nil }
+        guard f.week.normalizedScenario != f.month.normalizedScenario else { return nil }
         return f
     }
 
@@ -110,23 +109,162 @@ struct LifePreview: Decodable, Equatable, Sendable {
     }
 }
 
+private extension LifePreview.Scene {
+    var asset: String {
+        switch self {
+        case .night: return "v13-future-night"
+        case .outdoors: return "v13-future-outdoors"
+        case .home, .desk, .morning: return "v13-future-morning"
+        }
+    }
+}
+
+private extension String {
+    var normalizedScenario: String {
+        split(whereSeparator: { $0.isWhitespace }).joined(separator: " ").lowercased()
+    }
+}
+
+/// Onboarding answers are device-wide. Only use text typed in this editor.
+struct LifeDraft {
+    var routine = ""
+    var alternative = ""
+    var goal = ""
+
+    var tooLong: Bool {
+        [routine, alternative, goal].contains { $0.unicodeScalars.count > 2000 }
+    }
+
+    func plan(lang: String, allowed: Bool) -> LifePaths? {
+        guard !tooLong else { return nil }
+        return LifePaths(routine: routine, alternative: alternative, goal: goal, lang: lang, allowed: allowed)
+    }
+}
+
+/// One submission, either one story or a complete pair. Never promote a partial comparison.
+struct LifePaths: Sendable {
+    struct Path: Identifiable, Sendable {
+        let isAlternative: Bool
+        let routine: String
+        let preview: LifePreview
+        var id: Bool { isAlternative }
+    }
+
+    struct Stories: Sendable {
+        let current: Path
+        let alternative: Path?
+        let goal: String
+
+        var sharesArtwork: Bool { current.preview.scene.asset == alternative?.preview.scene.asset }
+
+        func ordered(alternativeFirst: Bool) -> [Path] {
+            guard let alternative else { return [current] }
+            return alternativeFirst ? [alternative, current] : [current, alternative]
+        }
+    }
+
+    private let routine: String
+    private let other: String
+    private let goal: String
+    private let current: Data
+    private let alternative: Data?
+
+    init?(routine: String, alternative: String, goal: String, lang: String, allowed: Bool) {
+        guard let first = LifePreview.request(routine: routine, goal: goal, lang: lang, allowed: allowed) else { return nil }
+        self.current = first
+        self.routine = routine.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.goal = goal.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.other = alternative.trimmingCharacters(in: .whitespacesAndNewlines)
+        if other.isEmpty {
+            self.alternative = nil
+        } else {
+            guard other.normalizedScenario != self.routine.normalizedScenario,
+                  let second = LifePreview.request(routine: other, goal: goal, lang: lang, allowed: allowed) else { return nil }
+            self.alternative = second
+        }
+    }
+
+    func generate(using fetch: @escaping @Sendable (Data) async -> LifePreview?) async -> Stories? {
+        guard !Task.isCancelled else { return nil }
+        guard let alternative else {
+            guard let story = await fetch(current), !Task.isCancelled else { return nil }
+            return Stories(current: Path(isAlternative: false, routine: routine, preview: story),
+                           alternative: nil, goal: goal)
+        }
+        return await withTaskGroup(of: (Bool, LifePreview?).self, returning: Stories?.self) { group in
+            group.addTask { (false, await fetch(current)) }
+            group.addTask { (true, await fetch(alternative)) }
+            defer { group.cancelAll() }
+            var first: Path?
+            var second: Path?
+            for await (isOther, result) in group {
+                guard !Task.isCancelled, let result else { return nil }
+                if isOther {
+                    second = Path(isAlternative: true, routine: other, preview: result)
+                } else {
+                    first = Path(isAlternative: false, routine: routine, preview: result)
+                }
+            }
+            guard !Task.isCancelled, let first, let second else { return nil }
+            let a = first.preview, b = second.preview
+            guard a.week.normalizedScenario != b.week.normalizedScenario ||
+                  a.month.normalizedScenario != b.month.normalizedScenario ||
+                  a.environment.normalizedScenario != b.environment.normalizedScenario else { return nil }
+            return Stories(current: first, alternative: second, goal: goal)
+        }
+    }
+}
+
+/// Shared only by the requests in one submission. A 401 refresh never resends the other story.
+actor PreviewAccess {
+    private var renewal: Task<String?, Never>?
+
+    func post(token: String, active: @Sendable () async -> Bool = { true },
+              refresh: @escaping @Sendable () async -> String?,
+              send: @Sendable (String) async -> (Int, Data)?) async -> Data? {
+        var credential = token
+        for attempt in 0...1 {
+            guard !Task.isCancelled, await active(), let (code, data) = await send(credential),
+                  !Task.isCancelled, await active() else { return nil }
+            if code == 200 { return data }
+            guard code == 401, attempt == 0 else { return nil }
+            if renewal == nil { renewal = Task { await refresh() } }
+            guard let next = await renewal?.value, !next.isEmpty, next != token else { return nil }
+            credential = next
+        }
+        return nil
+    }
+}
+
 // MARK: - View
-private extension LifePreview {
-    static func generate(_ body: Data, base: URL) async -> LifePreview? {
+private extension LifePaths {
+    func generate(base: URL, generation: UUID) async -> Stories? {
         await ChatDeadline.run(seconds: 20) {
-            let api = ChatClient(baseURL: base)
-            guard ConsentStore.agreed, let token = await api.token(refresh: false),
-                  !Task.isCancelled, ConsentStore.agreed else { return nil }
-            var request = URLRequest(url: base.appendingPathComponent("manager/chat"))
-            request.httpMethod = "POST"
-            request.timeoutInterval = 18
-            request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            request.httpBody = body
-            guard let (data, response) = try? await api.chatSession.data(for: request),
-                  (response as? HTTPURLResponse)?.statusCode == 200, ConsentStore.agreed,
-                  !Task.isCancelled else { return nil }
-            return LifePreview.parse(data)
+            var client = ChatClient(baseURL: base)
+            client.identity = {
+                guard ConsentStore.agreed, AppState.shared.chatGeneration == generation else { return nil }
+                return ChatClient.currentOwner()
+            }
+            let api = client
+            guard let owner = await api.identity(), let token = await api.token(refresh: false) else { return nil }
+            let access = PreviewAccess()
+            let stories = await generate { body in
+                let data = await access.post(token: token, active: { await api.identity() == owner },
+                                             refresh: { await api.token(refresh: true) }) { value in
+                    var request = URLRequest(url: base.appendingPathComponent("manager/chat"))
+                    request.httpMethod = "POST"
+                    request.timeoutInterval = 18
+                    request.setValue("Bearer " + value, forHTTPHeaderField: "Authorization")
+                    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                    request.httpBody = body
+                    guard let (data, response) = try? await api.chatSession.data(for: request),
+                          let code = (response as? HTTPURLResponse)?.statusCode else { return nil }
+                    return (code, data)
+                }
+                return data.flatMap(LifePreview.parse)
+            }
+            guard await api.identity() == owner else { return nil }
+            return stories
         }
     }
 }
@@ -134,16 +272,8 @@ private extension LifePreview {
 /// A different view of the neighbourhood for each Manager-selected setting.
 private struct LifeScene: View {
     let setting: LifePreview.Scene
-    private var asset: String {
-        switch setting {
-        case .night: return "v13-future-night"
-        case .outdoors: return "v13-future-outdoors"
-        case .home, .desk, .morning: return "v13-future-morning"
-        }
-    }
-
     var body: some View {
-        Image(asset)
+        Image(setting.asset)
             .resizable().scaledToFit()
             .clipShape(RoundedRectangle(cornerRadius: 22))
             .accessibilityHidden(true)
@@ -151,11 +281,20 @@ private struct LifeScene: View {
 }
 
 struct FutureSimulationView: View {
-    @EnvironmentObject private var state: OnboardingState
-    @State private var routine = ""
-    @State private var goal = ""
-    @State private var seeded = false
-    @State private var preview: LifePreview?
+    @ObservedObject private var account = AppState.shared
+
+    var body: some View {
+        FutureRoutineEditor(generation: account.chatGeneration)
+            .id(account.chatGeneration)
+    }
+}
+
+private struct FutureRoutineEditor: View {
+    let generation: UUID
+    @State private var draft = LifeDraft()
+    @State private var preview: LifePaths.Stories?
+    @State private var alternativeFirst = Bool.random()
+    @AppStorage(ConsentStore.key) private var hasAIConsent = false
     @State private var loading: UUID?
     @State private var failed = false
     @FocusState private var typing: Bool
@@ -167,13 +306,13 @@ struct FutureSimulationView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text(t("今の暮らしを続けたら", "If life continues like this", "Si sigues así", "Si ce rythme continue", "Wenn es so weitergeht", "Se esse ritmo continuar"))
+                Text(comparing ? t("二つの暮らし", "Two possible futures", "Dos futuros posibles", "Deux futurs possibles", "Zwei mögliche Wege", "Dois futuros possíveis") : t("今の暮らしを続けたら", "If life continues like this", "Si sigues así", "Si ce rythme continue", "Wenn es so weitergeht", "Se esse ritmo continuar"))
                     .font(.title.bold()).accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("v13-future-title")
-                LifeScene(setting: preview?.scene ?? .home)
-                if let preview {
+                if hasAIConsent, let preview {
                     story(preview)
                 } else {
+                    LifeScene(setting: .home)
                     editor
                 }
             }
@@ -184,15 +323,11 @@ struct FutureSimulationView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Color(uiColor: .systemBackground))
-        .onAppear {
-            guard !seeded else { return }
-            seeded = true
-            if ["ja", "en"].contains(L10n.lang), let sleep = state.sleepTitle {
-                routine = t("いつもの睡眠時間は" + sleep, "My usual sleep duration is " + sleep,
-                            "Suelo dormir " + sleep, "Je dors en général " + sleep,
-                            "Übliche Schlafdauer " + sleep, "Costumo dormir " + sleep)
-            }
-            goal = state.goal
+        .onChange(of: hasAIConsent) { agreed in
+            guard !agreed else { return }
+            loading = nil
+            preview = nil
+            failed = false
         }
         .onDisappear {
             loading = nil
@@ -203,7 +338,7 @@ struct FutureSimulationView: View {
             guard let id = loading else { return }
             let result = await generate()
             guard !Task.isCancelled, id == loading else { return }
-            guard ConsentStore.agreed else { loading = nil; return }
+            guard ConsentStore.agreed, AppState.shared.chatGeneration == generation else { loading = nil; return }
             preview = result
             failed = result == nil
             loading = nil
@@ -213,18 +348,26 @@ struct FutureSimulationView: View {
     private var editor: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(t("今の習慣", "Your routine", "Tu rutina", "Ton quotidien", "Dein Alltag", "Sua rotina")).font(.headline)
-            TextField(t("例　寝る前に動画を見ている", "I watch videos before bed", "Veo vídeos antes de dormir", "Je regarde des vidéos le soir", "Abends schaue ich Videos", "Vejo vídeos antes de dormir"), text: $routine, axis: .vertical)
+            TextField(t("例　朝に散歩する", "I walk in the morning", "Paseo por la mañana", "Je marche le matin", "Ich spaziere morgens", "Caminho de manhã"), text: $draft.routine, axis: .vertical)
                 .lineLimit(1...4).focused($typing).textFieldStyle(.roundedBorder)
                 .disabled(loading != nil)
                 .accessibilityIdentifier("v13-future-routine")
+            Text(t("別の習慣と比べる（任意）", "Compare another routine (optional)", "Comparar otra rutina (opcional)", "Comparer une autre habitude (facultatif)", "Andere Gewohnheit vergleichen (optional)", "Comparar outra rotina (opcional)")).font(.headline)
+            TextField(t("例　夕方に散歩する", "I walk in the evening", "Paseo por la tarde", "Je marche le soir", "Ich spaziere abends", "Caminho à tarde"), text: $draft.alternative, axis: .vertical)
+                .lineLimit(1...4).focused($typing).textFieldStyle(.roundedBorder)
+                .disabled(loading != nil)
+                .accessibilityIdentifier("v13-future-alternative")
+            if comparing && draft.alternative.normalizedScenario == draft.routine.normalizedScenario {
+                Text(t("違う習慣を入力するか、別の習慣を空欄にしてください。", "Use a different routine or leave the second field blank.", "Cambia la otra rutina o déjala en blanco.", "Modifie la deuxième habitude ou laisse le champ vide.", "Ändere die zweite Gewohnheit oder lass das Feld leer.", "Mude a outra rotina ou deixe o campo em branco.")).font(.footnote)
+            }
             Text(t("こうなりたい（任意）", "Your goal (optional)", "Tu objetivo (opcional)", "Ton objectif (facultatif)", "Dein Ziel (optional)", "Seu objetivo (opcional)")).font(.headline)
-            TextField(t("目標", "Goal", "Objetivo", "Objectif", "Ziel", "Objetivo"), text: $goal, axis: .vertical)
+            TextField(t("目標", "Goal", "Objetivo", "Objectif", "Ziel", "Objetivo"), text: $draft.goal, axis: .vertical)
                 .lineLimit(1...3).focused($typing).textFieldStyle(.roundedBorder)
                 .disabled(loading != nil)
                 .accessibilityIdentifier("v13-future-goal")
-            Text(t("上の内容をAIに送り、今の習慣が続いた場合の一例を描きます。", "The AI uses these fields to imagine one possible future if your routine continues.", "La IA recibe estos datos para imaginar un futuro posible con tu rutina actual.", "Ces réponses sont envoyées à l’IA pour imaginer une suite possible.", "Die KI erhält diese Angaben und entwirft einen möglichen Alltag.", "A IA recebe esses dados e imagina um futuro possível com sua rotina."))
+            Text(comparing ? t("二つの習慣を同じ目標と一緒に別々にAIに送ります。それぞれの暮らしを想像してみましょう。", "Each routine goes to the AI separately with the same optional goal. Imagine where each might lead.", "La IA recibe cada rutina por separado con el mismo objetivo opcional para imaginar dos futuros.", "Chaque habitude est envoyée séparément à l’IA avec le même objectif facultatif pour imaginer deux futurs.", "Die KI erhält beide Gewohnheiten einzeln mit demselben optionalen Ziel und entwirft zwei mögliche Wege.", "A IA recebe cada rotina separadamente com o mesmo objetivo opcional para imaginar dois futuros.") : t("上の内容をAIに送り、今の習慣が続いた場合の一例を描きます。", "The AI uses these fields to imagine one possible future if your routine continues.", "La IA recibe estos datos para imaginar un futuro posible con tu rutina actual.", "Ces réponses sont envoyées à l’IA pour imaginer une suite possible.", "Die KI erhält diese Angaben und entwirft einen möglichen Alltag.", "A IA recebe esses dados e imagina um futuro possível com sua rotina."))
                 .font(.footnote).foregroundStyle(.secondary)
-            if routine.unicodeScalars.count > 2000 || goal.unicodeScalars.count > 2000 {
+            if draft.tooLong {
                 Text(t("各欄を2,000文字以内にしてください", "Use at most 2,000 characters per field", "Máximo 2000 caracteres", "2 000 caractères maximum", "Maximal 2.000 Zeichen", "Máximo de 2000 caracteres"))
             }
             if failed {
@@ -240,41 +383,99 @@ struct FutureSimulationView: View {
                     failed = false
                     loading = UUID()
                 } label: {
-                    Text(t("30日後の暮らしを見る", "See life in 30 days", "Ver mi vida en 30 días", "Voir ma vie dans 30 jours", "Mein Alltag in 30 Tagen", "Ver minha vida em 30 dias"))
+                    Text(comparing ? t("30日後の暮らしを比べる", "Compare life in 30 days", "Comparar dos futuros a 30 días", "Comparer ma vie dans 30 jours", "Mein Leben in 30 Tagen vergleichen", "Comparar minha vida em 30 dias") : t("30日後の暮らしを見る", "See life in 30 days", "Ver mi vida en 30 días", "Voir ma vie dans 30 jours", "Mein Alltag in 30 Tagen", "Ver minha vida em 30 dias"))
                         .frame(maxWidth: .infinity, minHeight: 48)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(Color(red: 0.09, green: 0.39, blue: 0.30))
-                .disabled(requestData == nil)
+                .disabled(plan == nil)
                 .accessibilityIdentifier("v13-future-preview")
             }
         }
     }
 
-    private var requestData: Data? {
-        LifePreview.request(routine: routine, goal: goal, lang: L10n.lang, allowed: ConsentStore.agreed)
+    private var comparing: Bool {
+        if let preview { return preview.alternative != nil }
+        return !draft.alternative.normalizedScenario.isEmpty
     }
 
-    private func generate() async -> LifePreview? {
-        guard let data = requestData, let base = ManagerConfig.baseURL else { return nil }
-        return await LifePreview.generate(data, base: base)
+    private var plan: LifePaths? {
+        draft.plan(lang: L10n.lang, allowed: hasAIConsent && ConsentStore.agreed)
     }
 
-    private func story(_ item: LifePreview) -> some View {
+    private func generate() async -> LifePaths.Stories? {
+        guard let plan, let base = ManagerConfig.baseURL else { return nil }
+        return await plan.generate(base: base, generation: generation)
+    }
+
+    private func story(_ stories: LifePaths.Stories) -> some View {
         VStack(alignment: .leading, spacing: 17) {
-            Text(t("今の習慣から想像した、ひとつの可能性です。未来は変えられます。", "One possibility based on your routine. Things can change.", "Es una posibilidad. El futuro puede cambiar.", "Un scénario possible. La suite peut changer.", "Eine Möglichkeit. Du kannst etwas verändern.", "Uma possibilidade. O futuro pode mudar."))
+            Text(stories.alternative == nil
+                ? t("AIが描いた一例です。一つだけ見ると、その方向に気持ちが傾くこともあります。別の習慣も比べられます。",
+                    "Seeing just one AI story may sway your choice. You can explore another routine, too.",
+                    "Ver un solo relato de la IA puede influir en tu decisión. Puedes comparar otra rutina.",
+                    "Un seul récit de l’IA peut orienter ton choix. Tu peux aussi explorer une autre habitude.",
+                    "Eine einzelne KI-Geschichte kann deine Wahl beeinflussen. Du kannst eine weitere Gewohnheit vergleichen.",
+                    "Ver uma única história da IA pode influenciar sua escolha. Você também pode comparar outra rotina.")
+                : t("AIが想像した二つの暮らしです。どちらを選ぶか、今決める必要はありません。",
+                    "The AI imagined two possibilities. You can leave the choice open.",
+                    "La IA imaginó dos posibilidades. Puedes decidir más adelante.",
+                    "L’IA a imaginé deux possibilités. Tu peux décider plus tard.",
+                    "Die KI zeigt zwei Möglichkeiten. Du kannst die Entscheidung offenlassen.",
+                    "A IA imaginou duas possibilidades. Você pode decidir mais tarde."))
                 .font(.subheadline).foregroundStyle(.secondary)
                 .accessibilityIdentifier("v13-future-story")
-            passage("calendar", t("7日後", "In 7 days", "En 7 días", "Dans 7 jours", "In 7 Tagen", "Em 7 dias"), item.week)
-            passage("calendar.circle", t("30日後", "In 30 days", "En 30 días", "Dans 30 jours", "In 30 Tagen", "Em 30 dias"), item.month)
-            passage("house", t("周りの景色", "Around you", "A tu alrededor", "Autour de toi", "Deine Umgebung", "Ao seu redor"), item.environment)
-            passage("leaf", t("今日の小さな一歩", "One small step today", "Un pequeño paso hoy", "Un petit pas aujourd’hui", "Ein kleiner Schritt heute", "Um pequeno passo hoje"), item.smallStep)
-                .padding(16).background(Color.green.opacity(0.10), in: RoundedRectangle(cornerRadius: 18))
-            Button(t("今の習慣を書き直す", "Edit my routine", "Editar mi rutina", "Modifier mes habitudes", "Alltag bearbeiten", "Editar rotina")) {
+            if !stories.goal.isEmpty {
+                passage("scope", t("あなたの目標", "Your goal", "Tu objetivo", "Ton objectif", "Dein Ziel", "Seu objetivo"), stories.goal)
+            }
+            if stories.alternative != nil {
+                Button {
+                    alternativeFirst.toggle()
+                } label: {
+                    Label(t("表示順を入れ替える", "Swap order", "Cambiar el orden", "Inverser l’ordre",
+                            "Reihenfolge tauschen", "Inverter a ordem"), systemImage: "arrow.up.arrow.down")
+                        .frame(minHeight: 44)
+                }
+                .accessibilityIdentifier("v13-future-swap")
+            }
+            if stories.sharesArtwork { LifeScene(setting: stories.current.preview.scene) }
+            ForEach(stories.ordered(alternativeFirst: alternativeFirst)) { entry in
+                Divider()
+                path(entry, showArt: !stories.sharesArtwork)
+            }
+            Text(t("しっくりこなければ、習慣や目標を書き直せます。",
+                   "If it feels off, you can change the routine or goal.",
+                   "Si no te convence, puedes cambiar la rutina o el objetivo.",
+                   "Si ça ne te ressemble pas, tu peux modifier ton habitude ou ton objectif.",
+                   "Du kannst deine Gewohnheit oder dein Ziel anpassen, wenn es für dich nicht passt.",
+                   "Se a cena não fizer sentido, você pode mudar a rotina ou o objetivo."))
+                .font(.footnote).foregroundStyle(.secondary)
+            Button(t("入力を見直す", "Edit details", "Editar datos", "Modifier les réponses",
+                     "Eingaben ändern", "Editar dados")) {
                 preview = nil
             }
             .frame(minHeight: 44)
             .accessibilityIdentifier("v13-future-edit")
+        }
+    }
+
+    private func path(_ entry: LifePaths.Path, showArt: Bool) -> some View {
+        let item = entry.preview
+        let title = entry.isAlternative
+            ? t("別の習慣", "Other routine", "Otra rutina", "Autre habitude", "Andere Gewohnheit", "Outra rotina")
+            : t("今の習慣", "Current routine", "Rutina actual", "Habitude actuelle", "Aktuelle Gewohnheit", "Rotina atual")
+        return VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.subheadline).foregroundStyle(.secondary)
+                Text(verbatim: entry.routine).font(.title3.bold())
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityIdentifier(entry.isAlternative ? "v13-future-other" : "v13-future-current")
+            if showArt { LifeScene(setting: item.scene) }
+            passage("calendar", t("7日後", "In 7 days", "En 7 días", "Dans 7 jours", "In 7 Tagen", "Em 7 dias"), item.week)
+            passage("calendar.circle", t("30日後", "In 30 days", "En 30 días", "Dans 30 jours", "In 30 Tagen", "Em 30 dias"), item.month)
+            passage("house", t("周りの景色", "Around you", "A tu alrededor", "Autour de toi", "Deine Umgebung", "Ao seu redor"), item.environment)
         }
     }
 
