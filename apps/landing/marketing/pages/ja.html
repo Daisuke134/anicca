@@ -392,6 +392,17 @@ header nav a[href="#leaderboard"]{display:inline-flex}
 .m4check h3{font-size:clamp(21px,2vw,28px);line-height:1.4;margin:6px 0}
 .m4check p{font-size:16px;margin:10px 0}
 .m4check small{font-weight:600;color:#694729}
+.ex-study{margin:36px 0;padding:clamp(14px,3vw,32px);background:#eff3ee;border-radius:18px;line-height:1.65;scroll-margin-top:48px}
+.ex-study h3{font-size:clamp(21px,2vw,28px);line-height:1.42;margin:6px 0}
+.ex-study h4{font-size:15px;margin:14px 0 10px}
+.ex-study p{font-size:16px;max-width:54em;margin:14px 0}
+.ex-study p.ex-note,.ex-study small{font-size:13px;color:#455e53}
+.ex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 40px}
+.ex-row{display:grid;grid-template-columns:8.2em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:clamp(12px,2vw,15px);margin:9px 0;font-variant-numeric:tabular-nums}
+.ex-row>div{background:#dfe7de;border-radius:4px}
+.ex-row i{background:#336551;display:block;height:15px;border-radius:4px}
+.ex-row[data-policy=silent] i{background:#8a6a45}
+.ex-row b{text-align:right}
 /*end-board-css*/</style></head>
 <body>
 <header><a href="/ja" class="brand"><img src="/home/mascot.png" alt="">アニッチャ</a>
@@ -580,7 +591,8 @@ header nav a[href="#leaderboard"]{display:inline-flex}
 <div class="mbrow" data-place="3"><small>3</small><em>無作為に選択</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:50.0000%"></i></span><b>50.00%</b></div>
 <figcaption>別々に採点された回答を2つずつ比較。提示順で選択が変わる場合は両方の得点を平均。得票率が等しい51対を除外。新しいネタの面白さや苦しさの軽減は測っていません。 <a href="/managerbench/ja#comedy">全3件を見る</a></figcaption></figure></div>
 <a class="mb-chart-link" href="/managerbench/ja">全モデルの比較表と詳しい解説を読む →</a>
-<p class="mb-caption">上のグラフには上位5件まで表示。国別の数値はLiu・Kaneko・Chuの論文から引用。Humans&の公表試験とAniccaによるManagerの評価は、条件ごとに掲載しています。</p><div class="m4check" id="manager-check"><small>TactBench v1/dev · Apple M4 · Anicca</small><h3>Managerはどこまでできた？</h3><p>Psych-101の500件で、Manager v2の正解率は32.6%。単純な規則は50.0%でした。TactBenchでは公開版のManager v2が252/252件で判断を読み取れない形式を返しました。ベースモデルの形式不良は0/252件です。</p><a href="/managerbench/ja#manager-check">失敗の内訳を見る →</a></div><div id="countries" role="region" aria-labelledby="wvs-title">
+<p class="mb-caption">上のグラフには上位5件まで表示。国別の数値はLiu・Kaneko・Chuの論文から引用。Humans&の公表試験とAniccaによるManagerの評価は、条件ごとに掲載しています。</p><div class="ex-study" id="push-pull"><small>BehaviorBench　/　Push/Pull</small><h3>一人の選択と、集団の傾向。どちらを知りたい？</h3><p>囚人のジレンマで、ある人がどれだけ協力するかを予測すると、Qwenの誤差が小さくなりました。集団の選択の分布では、Be.FMがより近い結果に。2つのグラフは尺度が違います。</p>
+<div class="ex-grid"><div><h4>個人の選択 · 平均絶対誤差</h4><div class="ex-row"><span>Qwen3-4B</span><div aria-hidden="true"><i style="width:78.889%"></i></div><b>47.33</b></div><div class="ex-row"><span>Be.FM-1.5-4B</span><div aria-hidden="true"><i style="width:83.644%"></i></div><b>50.19</b></div><small>0 – 60 · 低いほど良い</small></div><div><h4>集団の分布 · Wasserstein距離</h4><div class="ex-row"><span>Qwen3-4B</span><div aria-hidden="true"><i style="width:94.667%"></i></div><b>9.47</b></div><div class="ex-row"><span>Be.FM-1.5-4B</span><div aria-hidden="true"><i style="width:34.133%"></i></div><b>3.41</b></div><small>0 – 10 · 低いほど良い</small></div></div><p class="ex-note">BehaviorBenchのうち、別のゲームの行動を手がかりに予測する課題から2モデルを抜粋。Be.FMは5回平均。モデル別の有効件数は不明、Managerは未測定です。総合点には重ねて加えません。 <a href="https://umich-foreseer.github.io/behaviorbench/index.html">UMich</a> · <a href="https://arxiv.org/abs/2606.24162v3">Huang et al. §B.3</a></p></div><!--push-end--><div id="countries" role="region" aria-labelledby="wvs-title">
 <p class="wvs-eyebrow">世界価値観調査（WVS）第7波</p>
 <h3 id="wvs-title">各地の世論に近いモデルは？</h3>
 <p class="wvs-lead">研究チームは国名を伝えずに英語で質問し、各モデルの同じ回答を66の国・地域の調査結果と比べました。1に近いほど、回答の分布が似ています。</p>
@@ -614,7 +626,9 @@ header nav a[href="#leaderboard"]{display:inline-flex}
   show();
   root.querySelector('.wvs-controls').hidden = false;
 })();
-</script></div></section>
+</script><div class="ex-study" id="choice-study"><small>Anicca　/　TactBench v1 dev　/　M4</small><h3>そのひと言は、必要だった？</h3><p>252場面のうち、Haloが声をかけたのは230回。Qwenは29回でした。どのモデルも、毎回黙っていた場合より割り込みコストが高くなりました。</p>
+<h4>割り込みコスト · 低いほど良い (ICS)</h4><div class="ex-row" data-policy="silent"><span>常に黙る</span><div aria-hidden="true"><i style="width:67.2%"></i></div><b>336</b></div><div class="ex-row" data-policy="base"><span>Qwen3 4B</span><div aria-hidden="true"><i style="width:87.8%"></i></div><b>439</b></div><div class="ex-row" data-policy="halo"><span>Halo v3</span><div aria-hidden="true"><i style="width:88.6%"></i></div><b>443</b></div><div class="ex-row" data-policy="manager"><span>Manager v2</span><div aria-hidden="true"><i style="width:90.2%"></i></div><b>451</b></div><p>出力を二択に絞ると、3設定とも全件読み取れました。ただし、似た2場面の両方に正解した組は全設定で0/126。Haloは115回余計に声をかけ、Managerは109回機会を逃しました。</p><a href="/managerbench/ja#choice-study">3設定の内訳と検証方法 →</a></div><!--choice-end--><div class="m4check" id="manager-check"><small>TactBench v1/dev · Apple M4 · Anicca</small><h3>Managerはどこまでできた？</h3><p>Psych-101の500件で、Manager v2の正解率は32.6%。単純な規則は50.0%でした。TactBenchで出力形式を自由にすると、公開版のManager v2が252/252件で判断を読み取れない形式を返しました。ベースモデルの形式不良は0/252件です。</p><a href="/managerbench/ja#manager-check">失敗の内訳を見る →</a></div>
+<p><a href="/managerbench/ja#compare">自社の調査結果でモデルを比較する相談はこちら →</a></p></div></section>
 <script>
 (()=>{
  const b=document.getElementById('leaderboard'), buttons=b.querySelectorAll('button[aria-controls]');

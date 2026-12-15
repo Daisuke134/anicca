@@ -58,3 +58,15 @@ test('M4 dev, CPU test and research contact remain distinct',()=>{
   assert.ok(html.includes('mailto:contact@aniccaai.com'));
  }
 });
+for(const lang of ['ja','en']) test(lang+' separates a behavior component from our three matched interruption runs',()=>{
+ const home=page(lang),article=page(lang==='ja'?'managerbench-ja':'managerbench');
+ for(const html of [home,article]){
+  const experiment=html.split('id="choice-study"')[1]?.split('<!--choice-end-->')[0]||'';
+  for(const s of ['252','Halo v3','Manager v2','Qwen3','336','451','443','439','0/126','230','115'])
+    assert.ok(experiment.includes(s),s);
+  assert.equal((experiment.match(/data-policy=/g)||[]).length,4);
+  const component=html.split('id="push-pull"')[1]?.split('<!--push-end-->')[0]||'';
+  for(const s of ['Be.FM-1.5-4B','Qwen3-4B','47.33','50.19','3.41','9.47','Push/Pull','umich-foreseer']) assert.ok(component.includes(s),s);
+ }
+ assert.ok(home.includes('href="'+(lang==='ja'?'/managerbench/ja':'/managerbench')+'#compare"'));
+});

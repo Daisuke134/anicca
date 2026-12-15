@@ -100,3 +100,14 @@ header nav a[href="#leaderboard"]{display:inline-flex}
 .m4check h3{font-size:clamp(21px,2vw,28px);line-height:1.4;margin:6px 0}
 .m4check p{font-size:16px;margin:10px 0}
 .m4check small{font-weight:600;color:#694729}
+.ex-study{margin:36px 0;padding:clamp(14px,3vw,32px);background:#eff3ee;border-radius:18px;line-height:1.65;scroll-margin-top:48px}
+.ex-study h3{font-size:clamp(21px,2vw,28px);line-height:1.42;margin:6px 0}
+.ex-study h4{font-size:15px;margin:14px 0 10px}
+.ex-study p{font-size:16px;max-width:54em;margin:14px 0}
+.ex-study p.ex-note,.ex-study small{font-size:13px;color:#455e53}
+.ex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 40px}
+.ex-row{display:grid;grid-template-columns:8.2em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:clamp(12px,2vw,15px);margin:9px 0;font-variant-numeric:tabular-nums}
+.ex-row>div{background:#dfe7de;border-radius:4px}
+.ex-row i{background:#336551;display:block;height:15px;border-radius:4px}
+.ex-row[data-policy=silent] i{background:#8a6a45}
+.ex-row b{text-align:right}

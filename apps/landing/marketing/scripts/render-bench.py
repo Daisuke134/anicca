@@ -239,6 +239,47 @@ def country_explorer(home=False):
 </script>'''
 
 
+def push_pull(home=False):
+    data=json.loads((D/'decision-examples.json').read_text())
+    metrics=data['push_pull']
+    bars=''
+    for col,caption,limit in [(0,t("One person · mean absolute error","個人の選択 · 平均絶対誤差"),60),(1,t("Group · Wasserstein distance","集団の分布 · Wasserstein距離"),10)]:
+        rows=''
+        for model,pair in metrics.items():
+            rows+=f'<div class="ex-row"><span>{e(model)}</span><div aria-hidden="true"><i style="width:{pair[col]/limit*100:.3f}%"></i></div><b>{pair[col]:.2f}</b></div>'
+        bars+=f'<div><h4>{caption}</h4>{rows}<small>0 – {limit} · {t("Lower is better","低いほど良い")}</small></div>'
+    title=t('Whose choice are you trying to predict?','一人の選択と、集団の傾向。どちらを知りたい？')
+    detail=t('In a prisoner’s dilemma, Qwen came closer to individual choices. Be.FM came closer to the distribution of choices in the group. The two charts use different scales.','囚人のジレンマで、ある人がどれだけ協力するかを予測すると、Qwenの誤差が小さくなりました。集団の選択の分布では、Be.FMがより近い結果に。2つのグラフは尺度が違います。')
+    method=t('Two selected models from one component of BehaviorBench. Be.FM reports a five-run mean. Valid case counts by model are unavailable. Manager has no score here. We count this component only inside the original benchmark.','BehaviorBenchのうち、別のゲームの行動を手がかりに予測する課題から2モデルを抜粋。Be.FMは5回平均。モデル別の有効件数は不明、Managerは未測定です。総合点には重ねて加えません。')
+    return f'''<div class="ex-study" id="push-pull"><small>BehaviorBench　/　Push/Pull</small><h3>{title}</h3><p>{detail}</p>
+<div class="ex-grid">{bars}</div><p class="ex-note">{method} <a href="{e(data['source'])}">UMich</a> · <a href="{e(data['paper'])}">Huang et al. §B.3</a></p></div><!--push-end-->'''
+
+def choice_study(home=False):
+    data=json.loads((D/'decision-examples.json').read_text())
+    choices=data['tact']
+    assert all(x['n']==252 and x['unparsed']==x['both_right']==0 and x['pairs']==126 for x in choices.values())
+    title=t('Would you have been better off without a nudge?','そのひと言は、必要だった？')
+    text=t('In 252 moments, Halo spoke 230 times. Qwen spoke 29 times. All three models cost more than staying quiet every time.','252場面のうち、Haloが声をかけたのは230回。Qwenは29回でした。どのモデルも、毎回黙っていた場合より割り込みコストが高くなりました。')
+    rows=''
+    names={'silent':t('Always silent','常に黙る'),'base':'Qwen3 4B','manager':'Manager v2','halo':'Halo v3'}
+    for k,cost in sorted(data['paired']['scores'].items(),key=lambda r:r[1]):
+        rows+=f'<div class="ex-row" data-policy="{k}"><span>{names[k]}</span><div aria-hidden="true"><i style="width:{cost/5}%"></i></div><b>{cost:.0f}</b></div>'
+    more=t('All three gave a readable yes or no. All scored 0/126 on getting both sides of a matched pair right. Halo triggered 115 false alarms. Manager missed 109 chances to help.','出力を二択に絞ると、3設定とも全件読み取れました。ただし、似た2場面の両方に正解した組は全設定で0/126。Haloは115回余計に声をかけ、Managerは109回機会を逃しました。')
+    details=''
+    if home:
+        details=f'<a href="{slug}#choice-study">{t("How we checked the decisions","3設定の内訳と検証方法")} →</a>'
+    else:
+        body=''
+        for k in ('base','halo','manager'):
+            c=choices[k]
+            body+=f'<tr><th scope="row">{names[k]}</th><td>{c["surfaced"]}</td><td>{c["counts"]["fp"]}</td><td>{c["counts"]["fn"]}</td><td>{c["hard_violations"]}</td></tr>'
+        details=f"""<div class="wide" tabindex="0" role="region" aria-label="TactBench"><table><thead><tr><th>{t("Setting","設定")}</th><th>{t("Spoke","発話")}</th><th>{t("False alarms","誤通知")}</th><th>{t("Misses","見逃し")}</th><th>{t("Hard violations","重大違反")}</th></tr></thead><tbody>{body}</tbody></table></div>
+<p>{t("Manager cost 12 points more than Qwen. Resampling 126 pairs together across models 10,000 times gave a middle 95% range from −2 to +29. That gap can reverse. Relative to silence, Manager cost 115 more, with a range of +68 to +167.","ManagerとQwenのコスト差は＋12。126組をモデル間で対応させて1万回復元抽出したとき、差の中央95%は−2〜＋29。順番が逆転する範囲です。Managerと常時沈黙の差は＋115で、範囲は＋68〜＋167でした。")}</p>
+<p class="ex-note">{t("We used the same public dev split and rubric on a Qwen3 4B Instruct 2507 base with and without the public adapters. Greedy binary output measures the decision only. The intervals describe variation across these examples. The official leaderboard uses other settings. Relief in real people remains unmeasured.","公開開発例と公式の指示を固定し、Qwen3 4B Instruct 2507と、そこに公開アダプターを載せた2設定を比較。最大確率の二択で判断だけを採点しました。範囲は設問構成による変動です。公式順位表は別条件です。実際に苦しさが減ったかは未測定です。")} <a href="https://github.com/max-friedman/tactbench/tree/15c7a84e244fb3130a17f211552448386e6cdea7">TactBench</a> · <a href="https://huggingface.co/DAsddss/qwen3-4b-anicca-craving-v3">Halo</a></p>"""
+    return f"""<div class="ex-study" id="choice-study"><small>Anicca　/　TactBench v1 dev　/　M4</small><h3>{title}</h3><p>{text}</p>
+<h4>{t('Interruption cost · lower is better','割り込みコスト · 低いほど良い')} (ICS)</h4>{rows}<p>{more}</p>{details}</div><!--choice-end-->"""
+
+
 def matched_tact(home=False):
     result=json.loads((D/'tact-m4.json').read_text())
     manager,base=result['local']
@@ -249,7 +290,7 @@ def matched_tact(home=False):
     assert cpu['split']=='v1/test' and a['policy']=='manager' and b['policy']=='base'
     assert (a['unparsed'],b['unparsed'],a['ics'],b['ics'],b['both_right'])==(108,0,144,127,2)
     title=t('What happened when we tested Manager?','Managerはどこまでできた？')
-    intro=t('On 500 choices in Psych-101, Manager v2 predicted 32.6% correctly. A simple rule reached 50.0%. On TactBench, the public Manager v2 adapter failed to return a readable decision in 252/252 cases. The base model failed in 0/252.','Psych-101の500件で、Manager v2の正解率は32.6%。単純な規則は50.0%でした。TactBenchでは公開版のManager v2が252/252件で判断を読み取れない形式を返しました。ベースモデルの形式不良は0/252件です。')
+    intro=t('On 500 choices in Psych-101, Manager v2 predicted 32.6% correctly. A simple rule reached 50.0%. With unrestricted output on TactBench, the public Manager v2 adapter failed to return a readable decision in 252/252 cases. The base model failed in 0/252.','Psych-101の500件で、Manager v2の正解率は32.6%。単純な規則は50.0%でした。TactBenchで出力形式を自由にすると、公開版のManager v2が252/252件で判断を読み取れない形式を返しました。ベースモデルの形式不良は0/252件です。')
     block=f'<div class="m4check" id="manager-check"><small>TactBench v1/dev · Apple M4 · Anicca</small><h3>{title}</h3><p>{intro}</p>'
     if home:
         return block+f'<a href="{slug}#manager-check">{t("Inspect the failures","失敗の内訳を見る")} →</a></div>'
@@ -385,7 +426,8 @@ def highlights(d):
 <div class="mb-tabs" role="group" aria-label="{t('Choose a comparison','比較を選ぶ')}">{buttons}</div>
 <div class="mbpanels" aria-live="polite">{figures}</div>
 <a class="mb-chart-link" href="{slug}">{t('See every model, source and method','全モデルの比較表と詳しい解説を読む')} →</a>
-<p class="mb-caption">{t('The preview above shows up to five entries. Country results come from Liu, Kaneko and Chu. Humans& reports its own model tests. Anicca evaluates Manager. The scores do not establish a universal winner.','上のグラフには上位5件まで表示。国別の数値はLiu・Kaneko・Chuの論文から引用。Humans&の公表試験とAniccaによるManagerの評価は、条件ごとに掲載しています。')}</p>{matched_tact(True)}{country_explorer(True)}</div></section>
+<p class="mb-caption">{t('The preview above shows up to five entries. Country results come from Liu, Kaneko and Chu. Humans& reports its own model tests. Anicca evaluates Manager. The scores do not establish a universal winner.','上のグラフには上位5件まで表示。国別の数値はLiu・Kaneko・Chuの論文から引用。Humans&の公表試験とAniccaによるManagerの評価は、条件ごとに掲載しています。')}</p>{push_pull(True)}{country_explorer(True)}{choice_study(True)}{matched_tact(True)}
+<p><a href="{slug}#compare">{t("Compare models on a study your team already ran","自社の調査結果でモデルを比較する相談はこちら")} →</a></p></div></section>
 <script>
 (()=>{{
  const b=document.getElementById('leaderboard'), buttons=b.querySelectorAll('button[aria-controls]');
@@ -470,7 +512,9 @@ td:first-child{{background:#faf9f5}}th:first-child{{z-index:2}}
 <h1>{title}</h1><p class="intro">{intro}</p>
 <nav class="mb-tabs">{nav}<a href="#reports">Humans&amp;</a><a href="#credits">{t('Sources','出典')}</a></nav>
 {overview(d)}
+{push_pull()}
 {country_explorer()}
+{choice_study()}
 {matched_tact()}
 <div id="guide">{guide()}<h3>{methods}</h3>
 <p>{t("BehaviorBench places Be.FM-1.5-70B first overall. Claude Opus 5 leads on individuals and Be.FM-1.5-4B on distributions. Choosing a model for one of those tasks changes the answer.","BehaviorBenchの総合首位はBe.FM-1.5-70B。個人ならClaude Opus 5、集団分布ならBe.FM-1.5-4Bです。何を予測するかで選ぶモデルが変わります。")}</p>
@@ -495,6 +539,7 @@ td:first-child{{background:#faf9f5}}th:first-child{{z-index:2}}
 <p>{t('Published comparisons, transcribed from the sources linked below. Read each metric separately. For example, Trickle measures what information appears and when. Boba surveyed early users. Its response categories describe those who answered, and have no model rank. Wide tables scroll horizontally.','以下は各出典に掲載された公表値です。Trickleは何をいつ伝えたかを測ります。Bobaの初期ユーザー調査は回答者の感想を表すため、モデルの順位を付けていません。幅の広い表は横にスクロールできます。')}</p>
 {''.join(original(b) for b in extra+persimmon+boba)}
 <section id="compare"><h2>{t("What would you like to compare?","どの判断を比べたいですか？")}</h2>
+<p>{t("We propose a small, paid comparison for one market and one decision. Keep your historical results hidden until we lock the predictions from your current method and two alternatives. We will report the errors, missed cases and when to keep your existing method. Contact us to discuss scope and pricing.","一つの市場と一つの判断に絞った有償比較のご相談を受け付けています。過去の調査結果を伏せたまま、現行方式と候補2方式の予測を確定します。答え合わせの後、誤差と見落とし、現行方式を続けた方がよい条件を報告します。範囲や料金は個別にご相談ください。")}</p>
 <p>{t("If you build a model or choose one for a team, tell us which decision matters, the population you serve and the baseline you use. We welcome corrections and public run reports. Please leave personal or confidential data out of email.","モデルを開発する方、導入を検討する方へ。比べたい判断、対象とする集団、今の比較基準を教えてください。公開済みの評価結果や訂正も受け付けています。個人情報や機密データは送らないでください。")}</p>
 <a href="mailto:contact@aniccaai.com?subject=ManagerBench">contact@aniccaai.com</a></section>
 <footer id="credits"><p>Max Friedman · <a href="{d['tact']['source']}">TactBench</a> · {t("published predictions rescored","公表予測を再採点")} · <a href="{d['reach']['source']}">ReachOut-Bench contributors</a> (2026) v0.2.0 · {t("rounded to 0.1 percentage points","比率は小数第1位に丸めて掲載")} · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Lin et al. · <a href="{d['fdb_pause_candor']['source']}">Full-Duplex-Bench v1.0</a>.</p>

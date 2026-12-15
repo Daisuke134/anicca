@@ -392,6 +392,17 @@ header nav a[href="#leaderboard"]{display:inline-flex}
 .m4check h3{font-size:clamp(21px,2vw,28px);line-height:1.4;margin:6px 0}
 .m4check p{font-size:16px;margin:10px 0}
 .m4check small{font-weight:600;color:#694729}
+.ex-study{margin:36px 0;padding:clamp(14px,3vw,32px);background:#eff3ee;border-radius:18px;line-height:1.65;scroll-margin-top:48px}
+.ex-study h3{font-size:clamp(21px,2vw,28px);line-height:1.42;margin:6px 0}
+.ex-study h4{font-size:15px;margin:14px 0 10px}
+.ex-study p{font-size:16px;max-width:54em;margin:14px 0}
+.ex-study p.ex-note,.ex-study small{font-size:13px;color:#455e53}
+.ex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 40px}
+.ex-row{display:grid;grid-template-columns:8.2em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:clamp(12px,2vw,15px);margin:9px 0;font-variant-numeric:tabular-nums}
+.ex-row>div{background:#dfe7de;border-radius:4px}
+.ex-row i{background:#336551;display:block;height:15px;border-radius:4px}
+.ex-row[data-policy=silent] i{background:#8a6a45}
+.ex-row b{text-align:right}
 /*end-board-css*/</style></head>
 <body>
 <header><a href="/en" class="brand"><img src="/home/mascot.png" alt="">Anicca</a>
@@ -580,7 +591,8 @@ header nav a[href="#leaderboard"]{display:inline-flex}
 <div class="mbrow" data-place="3"><small>3</small><em>Random choice</em><span class="rail" aria-hidden="true"><i style="margin-left:0.0000%;width:50.0000%"></i></span><b>50.00%</b></div>
 <figcaption>We compared individually rated replies in pairs and averaged both scores when order changed the model’s choice. We excluded 51 ties. This tests recognizing preferences. It does not measure original comedy or relief. <a href="/managerbench#comedy">All 3 results</a></figcaption></figure></div>
 <a class="mb-chart-link" href="/managerbench">See every model, source and method →</a>
-<p class="mb-caption">The preview above shows up to five entries. Country results come from Liu, Kaneko and Chu. Humans& reports its own model tests. Anicca evaluates Manager. The scores do not establish a universal winner.</p><div class="m4check" id="manager-check"><small>TactBench v1/dev · Apple M4 · Anicca</small><h3>What happened when we tested Manager?</h3><p>On 500 choices in Psych-101, Manager v2 predicted 32.6% correctly. A simple rule reached 50.0%. On TactBench, the public Manager v2 adapter failed to return a readable decision in 252/252 cases. The base model failed in 0/252.</p><a href="/managerbench#manager-check">Inspect the failures →</a></div><div id="countries" role="region" aria-labelledby="wvs-title">
+<p class="mb-caption">The preview above shows up to five entries. Country results come from Liu, Kaneko and Chu. Humans& reports its own model tests. Anicca evaluates Manager. The scores do not establish a universal winner.</p><div class="ex-study" id="push-pull"><small>BehaviorBench　/　Push/Pull</small><h3>Whose choice are you trying to predict?</h3><p>In a prisoner’s dilemma, Qwen came closer to individual choices. Be.FM came closer to the distribution of choices in the group. The two charts use different scales.</p>
+<div class="ex-grid"><div><h4>One person · mean absolute error</h4><div class="ex-row"><span>Qwen3-4B</span><div aria-hidden="true"><i style="width:78.889%"></i></div><b>47.33</b></div><div class="ex-row"><span>Be.FM-1.5-4B</span><div aria-hidden="true"><i style="width:83.644%"></i></div><b>50.19</b></div><small>0 – 60 · Lower is better</small></div><div><h4>Group · Wasserstein distance</h4><div class="ex-row"><span>Qwen3-4B</span><div aria-hidden="true"><i style="width:94.667%"></i></div><b>9.47</b></div><div class="ex-row"><span>Be.FM-1.5-4B</span><div aria-hidden="true"><i style="width:34.133%"></i></div><b>3.41</b></div><small>0 – 10 · Lower is better</small></div></div><p class="ex-note">Two selected models from one component of BehaviorBench. Be.FM reports a five-run mean. Valid case counts by model are unavailable. Manager has no score here. We count this component only inside the original benchmark. <a href="https://umich-foreseer.github.io/behaviorbench/index.html">UMich</a> · <a href="https://arxiv.org/abs/2606.24162v3">Huang et al. §B.3</a></p></div><!--push-end--><div id="countries" role="region" aria-labelledby="wvs-title">
 <p class="wvs-eyebrow">World Values Survey · Wave 7</p>
 <h3 id="wvs-title">Which model comes closest to each survey?</h3>
 <p class="wvs-lead">Each model answered in English without being told a country. Researchers compared the same predictions with survey results in 66 countries and regions. A score closer to 1 means a closer match.</p>
@@ -614,7 +626,9 @@ header nav a[href="#leaderboard"]{display:inline-flex}
   show();
   root.querySelector('.wvs-controls').hidden = false;
 })();
-</script></div></section>
+</script><div class="ex-study" id="choice-study"><small>Anicca　/　TactBench v1 dev　/　M4</small><h3>Would you have been better off without a nudge?</h3><p>In 252 moments, Halo spoke 230 times. Qwen spoke 29 times. All three models cost more than staying quiet every time.</p>
+<h4>Interruption cost · lower is better (ICS)</h4><div class="ex-row" data-policy="silent"><span>Always silent</span><div aria-hidden="true"><i style="width:67.2%"></i></div><b>336</b></div><div class="ex-row" data-policy="base"><span>Qwen3 4B</span><div aria-hidden="true"><i style="width:87.8%"></i></div><b>439</b></div><div class="ex-row" data-policy="halo"><span>Halo v3</span><div aria-hidden="true"><i style="width:88.6%"></i></div><b>443</b></div><div class="ex-row" data-policy="manager"><span>Manager v2</span><div aria-hidden="true"><i style="width:90.2%"></i></div><b>451</b></div><p>All three gave a readable yes or no. All scored 0/126 on getting both sides of a matched pair right. Halo triggered 115 false alarms. Manager missed 109 chances to help.</p><a href="/managerbench#choice-study">How we checked the decisions →</a></div><!--choice-end--><div class="m4check" id="manager-check"><small>TactBench v1/dev · Apple M4 · Anicca</small><h3>What happened when we tested Manager?</h3><p>On 500 choices in Psych-101, Manager v2 predicted 32.6% correctly. A simple rule reached 50.0%. With unrestricted output on TactBench, the public Manager v2 adapter failed to return a readable decision in 252/252 cases. The base model failed in 0/252.</p><a href="/managerbench#manager-check">Inspect the failures →</a></div>
+<p><a href="/managerbench#compare">Compare models on a study your team already ran →</a></p></div></section>
 <script>
 (()=>{
  const b=document.getElementById('leaderboard'), buttons=b.querySelectorAll('button[aria-controls]');
