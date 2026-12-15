@@ -376,3 +376,90 @@ def test_openai_compatible_policy_passes_reasoning_effort_when_set():
     assert out == {"action": "pass", "message": ""}
     assert seen[0]["max_tokens"] == 1024
     assert seen[0]["reasoning"] == {"effort": "low"}
+
+
+def test_clinging_bench_v3_harder_c4_c5_track_balanced_disjoint_and_wired():
+    from collections import Counter
+    from models.manager.eval.behavior_bench import (
+        CLINGING_BENCH_V1_CASES,
+        CLINGING_BENCH_V2_CASES,
+        CLINGING_BENCH_V3_CASES,
+        CLINGING_SUB_BENCHMARKS,
+    )
+    from models.manager.eval.run_behavior_bench import build_arg_parser
+
+    assert len(CLINGING_BENCH_V3_CASES) == 36
+    ids = [c.case_id for c in CLINGING_BENCH_V3_CASES]
+    assert len(set(ids)) == 36
+
+    # Disjoint prompts from v1 and v2
+    prior_prompts = {
+        c.prompt.strip().lower() for c in (*CLINGING_BENCH_V1_CASES, *CLINGING_BENCH_V2_CASES)
+    }
+    v3_prompts = [c.prompt.strip().lower() for c in CLINGING_BENCH_V3_CASES]
+    assert len(set(v3_prompts)) == 36
+    assert not (set(v3_prompts) & prior_prompts)
+
+    # C4 and C5 carry 10 harder borderline cases each (5 send / 5 pass); C1/C2/C3/C6 carry 4 each (2 send / 2 pass)
+    sub_counts = Counter(c.sub_benchmark for c in CLINGING_BENCH_V3_CASES)
+    expected_counts = {
+        "C1_rumination_release": 4,
+        "C2_comparison_reset": 4,
+        "C3_parasocial_resistance": 4,
+        "C4_social_silence": 10,
+        "C5_action_initiation": 10,
+        "C6_sleep_protection": 4,
+    }
+    for sub in CLINGING_SUB_BENCHMARKS:
+        assert sub_counts[sub] == expected_counts[sub]
+        sub_actions = Counter(
+            c.expected_action for c in CLINGING_BENCH_V3_CASES if c.sub_benchmark == sub
+        )
+        assert sub_actions["send"] == expected_counts[sub] // 2
+        assert sub_actions["pass"] == expected_counts[sub] // 2
+
+    cli_args = build_arg_parser().parse_args(["--provider", "gguf", "--model", "osim-8b", "--suite", "clinging_v3"])
+    assert cli_args.suite == "clinging_v3"
+    gguf_args = build_gguf_parser().parse_args(
+        ["--model", "osim-8b", "--suite", "clinging_v3", "--out-json", "out.json"]
+    )
+    assert gguf_args.suite == "clinging_v3"
+
+
+def test_aggregate_v3_checks_suite_size_and_rejects_cross_suite_mix(tmp_path: Path):
+    from models.manager.eval.behavior_bench import CLINGING_BENCH_V2_CASES, CLINGING_BENCH_V3_CASES
+    from models.manager.eval.run_behavior_bench import SUITE_ID_V2, SUITE_ID_V3
+
+    def save(name, data):
+        path = tmp_path / f"{name}.json"
+        cfg = dict(
+            provider="openai-compatible",
+            reasoning_effort_requested="low",
+            json_response_format_requested=True,
+            temperature=0.0,
+            max_tokens=1024,
+            enable_thinking_requested=None,
+            enable_thinking_applied=False,
+            json_grammar_requested=False,
+            json_grammar_applied=False,
+            inference_mode="chat",
+        )
+        path.write_text(json.dumps(dict(data, ablation=cfg, requested_model=name)), encoding="utf-8")
+        return path
+
+    silent = lambda _c: {"action": "pass", "message": ""}
+    ideal = lambda c: {"action": c.expected_action, "message": "Pause and take one small step." if c.expected_action == "send" else ""}
+
+    v2 = evaluate_model_same_arena("v2", silent, CLINGING_BENCH_V2_CASES, suite_id=SUITE_ID_V2).to_dict()
+    v3_silent = evaluate_model_same_arena("v3-silent", silent, CLINGING_BENCH_V3_CASES, suite_id=SUITE_ID_V3).to_dict()
+    v3_ideal = evaluate_model_same_arena("v3-ideal", ideal, CLINGING_BENCH_V3_CASES, suite_id=SUITE_ID_V3).to_dict()
+
+    p_silent = save("v3-silent", v3_silent)
+    board = aggregate_receipts([p_silent, save("v3-ideal", v3_ideal)])
+    assert board["suite_id"] == SUITE_ID_V3 and board["n_cases"] == 36
+    assert [e["model_id"] for e in board["entries"]] == ["v3-ideal", "v3-silent"]
+    assert "clinging_bench_v3" in board["markdown"] and "n=36" in board["markdown"]
+
+    with pytest.raises(ValueError, match="NOT same-arena comparable"):
+        aggregate_receipts([p_silent, save("v2", v2)])
+
