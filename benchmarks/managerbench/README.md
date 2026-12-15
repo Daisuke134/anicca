@@ -293,3 +293,7 @@ P24.01 (2026-12-15, PARTIAL/no promotion): context covariance on ds003690 origin
 
 ### P24.01 provenance scan repair (2026-12-15, scoped PARTIAL)
 Verified all seven original base file digests and all four scanner findings; lossless typed manifest and v1/v2 reader, 10/10 tests in both Python modes, scanner positive controls preserved. [Audit and limitations](../../files/eval/managerbench/p24_01_env/native_token_provenance/scan-migration.md). No independent cohort or promotion.
+
+
+### Native TwinMemory replay (development)
+P24.01 2026-12-15 PARTIAL native LocalTwinMemory retrieval replay (main 8cff7970): 200 verified blobs, 50 former development people only; 992 support records, 100 retrieval and deletion checks, direct/native parity 0.0, 3481 query responses, normal/-O equal. Native10 NLL -.032542/-.112934 vs population .080694/.099986; native5 difference +.015349/+.012347 both CIs include zero. No LLM or independent cohort; ACDC rights/chronology blocked; prior scan repair has 0 checks. No promotion/spend/deploy. [Protocol](../../files/eval/managerbench/p24_01_env/native_memory_replay/protocol.md).
