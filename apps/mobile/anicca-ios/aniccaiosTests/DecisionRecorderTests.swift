@@ -292,6 +292,135 @@ struct DecisionRecorderTests {
         return (200, try! JSONSerialization.data(withJSONObject: ["accepted": true, "record_id": row["record_id"]!]))
     }
 
+    // Start with a real offline parent and receipt. Prepare the boundary in one
+    // plist write to avoid 500 full queue rewrites per test on the simulator.
+    private func offlineQueue(_ size: Int, at t: Date) throws -> (DecisionRecorder, UserDefaults) {
+        let (r, defaults) = freshRecorder()
+        r.setConsent(true, at: t - 1)
+        r.chatReplyShown(caseId: "older", priorTurns: 0, answers: [:], at: t, production: true)
+        let key = try #require(r.surveyPermission?.owner)
+        let data = try #require(defaults.data(forKey: key))
+        let stored = try PropertyListSerialization.propertyList(from: data, options: [], format: nil)
+        var state = try #require(stored as? [String: Any])
+        var queue = try #require(state["queue"] as? [[String: Any]])
+        for i in queue.count..<size {
+            let body = try #require(DecisionRecordBuilder.event("responded", caseId: "older", at: t + Double(i) / 1000))
+            let bytes = try #require(DecisionRecordBuilder.encode(body))
+            queue.append(["id": UUID().uuidString, "data": bytes, "withdrawal": false])
+        }
+        state["queue"] = queue
+        defaults.set(try PropertyListSerialization.data(fromPropertyList: state, format: .binary, options: 0), forKey: key)
+        try #require(r.pending.count == size)
+        return (r, defaults)
+    }
+
+    @Test("An offline callback never evicts its own decision from a full queue")
+    func fullQueueKeepsParents() throws {
+        let t = Date()
+        let (r, _) = try offlineQueue(500, at: t)
+        let before = r.pending
+        r.record("completed_step", caseId: "older", at: t+2)
+        let preserved = r.pending == before
+        #expect(preserved)
+        #expect(r.latestCase(within: 60, now: t+3) == "older")
+        r.setConsent(false, at: t+4)
+        #expect(r.pending.count == 1)
+        let withdrawal = try decode(r.pending[0])
+        #expect((withdrawal["record"] as? [String: Any])?["event"] as? String == "consent_revoked")
+    }
+
+    @Test("A partial offline batch never shifts credit to an older decision, even after restart")
+    func noPartialBatch() throws {
+        let t = Date()
+        for push in [false, true] {
+            let (r, defaults) = try offlineQueue(push ? 498 : 499, at: t)
+            let before = r.pending
+            if push {
+                r.bindReminders(["new"], permission: r.surveyPermission)
+                r.pushReminder(caseId: "new", deliveredAt: t+1, outcome: "notification_opened", outcomeAt: t+2, production: true)
+            } else {
+                r.chatReplyShown(caseId: "new", priorTurns: 1, answers: [:], at: t+1, production: true)
+            }
+            let restarted = DecisionRecorder()
+            restarted.defaults = defaults
+            restarted.account = { "member-A" }
+            restarted.baseURL = { nil }
+            restarted.record("responded", caseId: "new", at: t+3)
+            let preserved = restarted.pending == before
+            #expect(preserved)
+            #expect(restarted.benefitInvitation(caseId: "new", at: t+1) == nil)
+            #expect(restarted.latestCase(within: 60, now: t+4) == nil)
+            restarted.setConsent(false, at: t+5)
+            #expect(restarted.pending.count == 1)
+            restarted.setConsent(true, at: t+6)
+            restarted.chatReplyShown(caseId: "next", priorTurns: 0, answers: [:], at: t+7, production: true)
+            #expect(restarted.latestCase(within: 60, now: t+8) == "next")
+        }
+    }
+
+    @Test("A delayed goal cannot skip over an earlier omission when a later one is known")
+    func delayedGoalAfterMultipleOmissions() throws {
+        let t = Date()
+        let (r, _) = try offlineQueue(500, at: t)
+        r.chatReplyShown(caseId: "first", priorTurns: 1, answers: [:], at: t+10, production: true)
+        r.chatReplyShown(caseId: "second", priorTurns: 2, answers: [:], at: t+30, production: true)
+        #expect(r.latestCase(within: 60, now: t+20) == nil)
+    }
+
+    @Test("A duplicate delivery at capacity does not invalidate an already saved decision")
+    func duplicateDeliveryAtCapacity() throws {
+        let t = Date()
+        let (r, _) = try offlineQueue(498, at: t)
+        r.bindReminders(["saved"], permission: r.surveyPermission)
+        r.pushReminder(caseId: "saved", deliveredAt: t+1, production: true)
+        try #require(r.pending.count == 500)
+        #expect(r.latestCase(within: 60, now: t+2) == "saved")
+        r.pushReminder(caseId: "saved", deliveredAt: t+1, outcome: "notification_opened",
+                       outcomeAt: t+3, production: true)
+        #expect(r.pending.count == 500)
+        #expect(r.latestCase(within: 60, now: t+4) == "saved")
+        r.bindReminders(["same-time"], permission: r.surveyPermission)
+        r.pushReminder(caseId: "same-time", deliveredAt: t+1, production: true)
+        #expect(r.latestCase(within: 60, now: t+5) == nil)
+    }
+
+    @Test("Capacity recovery restores attribution only for a newer accepted batch")
+    func capacityRecovery() async throws {
+        let t = Date()
+        let (r, _) = try offlineQueue(499, at: t)
+        r.chatReplyShown(caseId: "dropped", priorTurns: 1, answers: [:], at: t+1, production: true)
+        connect(r)
+        let receipt = ack(r.pending[0])
+        var attempts = 0
+        r.upload = { _ in
+            attempts += 1
+            return attempts == 1 ? receipt : nil
+        }
+        await r.flush()
+        r.baseURL = { nil }
+        #expect(r.pending.count == 498)
+        #expect(r.latestCase(within: 60, now: t+2) == nil)
+        r.chatReplyShown(caseId: "recovered", priorTurns: 2, answers: [:], at: t+3, production: true)
+        #expect(r.pending.count == 500)
+        #expect(r.latestCase(within: 60, now: t+4) == "recovered")
+    }
+
+    @Test("An exact fit preserves the old queue and the complete new push")
+    func exactFitBatch() throws {
+        let t = Date()
+        let (r, _) = try offlineQueue(497, at: t)
+        let before = r.pending
+        r.bindReminders(["push"], permission: r.surveyPermission)
+        r.pushReminder(caseId: "push", deliveredAt: t+1, outcome: "notification_opened", outcomeAt: t+2, production: true)
+        let preserved = r.pending.starts(with: before)
+        #expect(preserved)
+        let events = try r.pending.dropFirst(497).map { data in
+            (try decode(data)["record"] as? [String: Any])?["event"] as? String
+        }
+        #expect(events == [nil, "notification_delivered", "notification_opened"])
+        #expect(r.latestCase(within: 60, now: t+3) == "push")
+    }
+
     @Test("Rejected chat and push decisions stop only their own callbacks, including after restart")
     func rejectedParent() async throws {
         for push in [false, true] {

@@ -193,6 +193,9 @@ enum DecisionRecordBuilder {
         var consentSince: Double?
         // Local-only IDs of notifications scheduled for this account and enrollment.
         var reminderIDs: [String]?
+        // Local attribution boundary. Never send a goal against an older decision
+        // just because the most recent batch did not fit while offline.
+        var lastOmittedDecisionAt: Double?
         var cases: [KnownCase] = []
         var queue: [Entry] = []
     }
@@ -270,6 +273,7 @@ enum DecisionRecordBuilder {
         } else {
             value.consentSince = nil
             value.reminderIDs = nil
+            value.lastOmittedDecisionAt = nil
         }
         value.consent = on
         if !on {
@@ -287,19 +291,23 @@ enum DecisionRecordBuilder {
         flushSoon()
     }
 
-    private func enqueue(_ body: [String: Any]) {
+    /// Save the decision, delivery, optional immediate reaction and attribution
+    /// together. Removing a single old row could strand all its callbacks.
+    private func enqueueDecision(_ decision: [String: Any], caseId: String, at: Date,
+                                 delivery: String, reaction: [String: Any]? = nil) {
         guard let key = scope, var value = state(key), value.consent,
-              let data = DecisionRecordBuilder.encode(body) else { return }
-        if value.queue.count >= maxQueue {
-            guard let index = value.queue.firstIndex(where: { !$0.withdrawal }) else { return }
-            value.queue.remove(at: index)
+              let receipt = DecisionRecordBuilder.event(delivery, caseId: caseId, at: at) else { return }
+        let batch = [decision, receipt] + (reaction.map { [$0] } ?? [])
+        let encoded = batch.compactMap(DecisionRecordBuilder.encode)
+        guard encoded.count == batch.count, value.queue.count + batch.count <= maxQueue else {
+            let timestamp = at.timeIntervalSince1970
+            // A repeated delivery callback may lose a reaction, but its decision is already saved.
+            if value.cases.contains(where: { $0.id == caseId && $0.at == timestamp }) { return }
+            value.lastOmittedDecisionAt = max(value.lastOmittedDecisionAt ?? timestamp, timestamp)
+            save(value, key)
+            return
         }
-        value.queue.append(Entry(id: UUID(), data: data, withdrawal: false))
-        save(value, key)
-    }
-
-    private func remember(_ caseId: String, at: Date) {
-        guard let key = scope, var value = state(key), value.consent else { return }
+        value.queue.append(contentsOf: encoded.map { Entry(id: UUID(), data: $0, withdrawal: false) })
         value.cases.removeAll { $0.id == caseId }
         value.cases.append(KnownCase(id: caseId, at: at.timeIntervalSince1970))
         if value.cases.count > maxCases { value.cases.removeFirst(value.cases.count - maxCases) }
@@ -311,8 +319,10 @@ enum DecisionRecordBuilder {
     func latestCase(within: TimeInterval, now: Date = Date()) -> String? {
         let end = now.timeIntervalSince1970
         // Do not shift credit to an older case when the latest decision failed.
-        guard let latest = current?.cases.filter({ $0.at <= end && end - $0.at <= within })
+        guard let value = current, let latest = value.cases.filter({ $0.at <= end && end - $0.at <= within })
             .max(by: { $0.at < $1.at }), latest.decisionRejected != true else { return nil }
+        // A delayed goal may predate the last omission. We cannot exclude an earlier gap.
+        if let omitted = value.lastOmittedDecisionAt, omitted >= latest.at { return nil }
         return latest.id
     }
 
@@ -332,10 +342,10 @@ enum DecisionRecordBuilder {
     func chatReplyShown(caseId: String, priorTurns: Int, answers: [String: [String]], at: Date = Date(), production: Bool) {
         guard production, hasConsent else { return }
         let hash = DecisionRecordBuilder.historyHash(answers: answers, priorTurns: priorTurns)
-        enqueue(DecisionRecordBuilder.chatDecision(caseId: caseId, at: at, priorTurns: priorTurns, historyHash: hash,
-                                                   aiConsent: ConsentStore.agreed, appVersion: Self.appVersion))
-        if let e = DecisionRecordBuilder.event("shown", caseId: caseId, at: at) { enqueue(e) }
-        remember(caseId, at: at)
+        let decision = DecisionRecordBuilder.chatDecision(caseId: caseId, at: at, priorTurns: priorTurns,
+                                                         historyHash: hash, aiConsent: ConsentStore.agreed,
+                                                         appVersion: Self.appVersion)
+        enqueueDecision(decision, caseId: caseId, at: at, delivery: "shown")
         flushSoon()
     }
 
@@ -360,11 +370,12 @@ enum DecisionRecordBuilder {
               value.reminderIDs?.contains(caseId) == true,
               let start = value.consentSince, deliveredAt.timeIntervalSince1970 >= start else { return }
         let hash = DecisionRecordBuilder.historyHash(answers: OnboardingState.storedAnswers(defaults), priorTurns: 0)
-        enqueue(DecisionRecordBuilder.pushDecision(caseId: caseId, at: deliveredAt, historyHash: hash,
-                                                   aiConsent: ConsentStore.agreed, appVersion: Self.appVersion))
-        if let e = DecisionRecordBuilder.event("notification_delivered", caseId: caseId, at: deliveredAt) { enqueue(e) }
-        if let outcome, outcomeAt >= deliveredAt, let e = DecisionRecordBuilder.event(outcome, caseId: caseId, at: outcomeAt) { enqueue(e) }
-        remember(caseId, at: deliveredAt)
+        let decision = DecisionRecordBuilder.pushDecision(caseId: caseId, at: deliveredAt, historyHash: hash,
+                                                         aiConsent: ConsentStore.agreed, appVersion: Self.appVersion)
+        let reaction = outcome.flatMap { name in
+            outcomeAt >= deliveredAt ? DecisionRecordBuilder.event(name, caseId: caseId, at: outcomeAt) : nil
+        }
+        enqueueDecision(decision, caseId: caseId, at: deliveredAt, delivery: "notification_delivered", reaction: reaction)
         flushSoon()
     }
 
@@ -404,11 +415,15 @@ enum DecisionRecordBuilder {
     }
 
     func record(_ event: String, caseId: String, at: Date = Date()) {
-        guard hasConsent, event != "consent_revoked", knownCases.contains(where: {
-            $0.id == caseId && $0.at <= at.timeIntervalSince1970
-        }),
-              let e = DecisionRecordBuilder.event(event, caseId: caseId, at: at) else { return }
-        enqueue(e)
+        guard event != "consent_revoked", let key = scope, var value = state(key),
+              value.consent, value.cases.contains(where: {
+                  $0.id == caseId && $0.decisionRejected != true && $0.at <= at.timeIntervalSince1970
+              }),
+              let e = DecisionRecordBuilder.event(event, caseId: caseId, at: at),
+              let data = DecisionRecordBuilder.encode(e) else { return }
+        guard value.queue.count < maxQueue else { flushSoon(); return }
+        value.queue.append(Entry(id: UUID(), data: data, withdrawal: false))
+        save(value, key)
         flushSoon()
     }
 
