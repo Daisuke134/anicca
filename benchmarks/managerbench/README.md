@@ -344,3 +344,9 @@ CC BY 4.0 Bell 2019; 20 train / 9 held people, 16,704 main trials, 18 future ses
 
 ### P24.01 Bell covariance profile (development only)
 [Receipt](../../files/eval/managerbench/p24_01_env/bell_covariance_profile/profile.json): train-only, 39/39 fits, no new held-person score or promotion.
+
+
+## 2026-12-16 P24.01: 実生活の心理的柔軟性EMA（PARTIAL / no promotion）
+Westhoff et al. (2024), https://doi.org/10.1038/s41598-024-58598-3; IRW PBAT v37.0 (CC BY 4.0), https://itemresponsewarehouse.org/tables/westhoff2023_pbat/. 現行openESMのZenodo APIはcurl 28、別の公開IRW表で取得成功。196794行、PBAT-1 10933行、113人を84/29人分離。名目日単位の観測平均、初期14日をsupport、残り7日をopen-loop、203 query日。動的OUのtau格子最良3日。Marginal/Joint NLL: 動的 -.372471/-.573773、静的 -.353257/-.459693、集団 -.111660/-.538486、直近 -.317847/-.317847、別人動的 .794816/-.164841。動的−静的 Joint差 -.114080 CI[-.292485,.033958]、動的−別人 Joint差 -.408933 CI[-.633343,-.211289]（4000人物bootstrap、探索的）。静的MAE .114885、動的 .115663。動的90%被覆84.24%、範囲外確率14.88%。Gaussian有界尺度の欠点、真の時刻・原採点・独立研究再現・LLM汚染・欠測予測未達。PBAT-1を非執着・苦の滅尽の代理としない。No spending, intervention, merge or release. 実行 Mac ARM64 CPU, MLX gpu probe 32768, normal/-O byte-identical, independent eig NLL error 3.55e-15.
+[Protocol](https://github.com/Daisuke134/anicca/blob/4c67bed51b8fafff6082dcd5323908d65c1e5c1c/files/eval/managerbench/p24_01_env/ema_daily_1216/protocol.md) / [Receipt](https://github.com/Daisuke134/anicca/blob/89710093401c7804a939ec26b68b68c2f0ba6f32/files/eval/managerbench/p24_01_env/ema_daily_1216/receipt.json). NEXT: bounded predictive likelihood with explicit missingness and held independent study, no tuning on 29.
+Quiz: Marginal vs joint? Does tau=3 establish psychological trait? No: trajectory dependency vs marginal and nominal-grid exploratory fit.
