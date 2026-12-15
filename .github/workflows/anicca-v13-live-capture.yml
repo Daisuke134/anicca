@@ -100,7 +100,7 @@ jobs:
           }
           trap finish_recording EXIT
           capture_status=0
-          (cd out && MAESTRO_DRIVER_STARTUP_TIMEOUT=300000 maestro --device "$UDID" test "$FLOW" --test-output-dir . 2>&1 | tee maestro.log) || capture_status=$?
+          (cd out && MAESTRO_DRIVER_STARTUP_TIMEOUT=720000 maestro --device "$UDID" test "$FLOW" --test-output-dir . 2>&1 | tee maestro.log) || capture_status=$?
           finish_recording
           trap - EXIT
           xcrun simctl io "$UDID" screenshot out/final.png || {
