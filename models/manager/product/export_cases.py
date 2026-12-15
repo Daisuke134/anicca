@@ -198,6 +198,8 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
         'synthetic_rows_excluded': 0,
         'revoked_rows_excluded': 0,
         'unverified_events': 0,
+        'unmatched_events': 0,
+        'unmatched_cases': 0,
     }
     journal_path = Path(path)
     if not require_decisions and not journal_path.exists():
@@ -251,6 +253,18 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
         person for (person, _case), evs in events_by_key.items()
         if any(e.get('event') == 'consent_revoked' for e in evs)
     }
+
+    # Count missing assignments only after reading the entire snapshot. These
+    # callbacks have no decision proving consent, so never create a case or
+    # infer an outcome. Legacy iOS engagement events omit is_synthetic.
+    for key, events in events_by_key.items():
+        if key in decisions or key[0] in revoked_people:
+            continue
+        n = sum(1 for event in events if include_synthetic
+                or event.get('is_synthetic', False) is False)
+        if n:
+            counts['unmatched_cases'] += 1
+            counts['unmatched_events'] += n
 
     counts['revoked_rows_excluded'] = sum(rows_by_person[p] for p in revoked_people)
     if not include_synthetic:

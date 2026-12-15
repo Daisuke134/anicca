@@ -9,6 +9,8 @@ disagree. On top of it this adds only what R-10 asks for:
 * ``linked_to_outcome``: real cases whose outcome is observed (not
   ``window_open`` / ``delivery_unconfirmed``);
 * unique pseudonymous person IDs and explicitly conflicting delivery events;
+* unmatched events and distinct person/case pairs without any decision.
+  These diagnostics never count toward consented volume or outcomes.
 * scored benefit follow-up by assigned arm, separate from engagement. Missing
   means the observation window closed without a score, including when no
   survey was offered. A zero score is observed. Pending windows are separate.
@@ -64,6 +66,8 @@ class R10Count:
     unique_people: int = 0
     mismatched_delivery_events: int = 0
     conflicting_decisions: int = 0
+    unmatched_cases: int = 0
+    unmatched_events: int = 0
     followup_by_arm: dict[str, ArmFollowup] = field(default_factory=lambda: {
         'send': ArmFollowup(), 'no_send': ArmFollowup(),
     })
@@ -91,6 +95,8 @@ def count_journal(path: str | os.PathLike, now: float | None = None,
         unique_people=len({c['person_id'] for c in real}),
         mismatched_delivery_events=counts['mismatched_delivery_events'],
         conflicting_decisions=counts['conflicting_decisions'],
+        unmatched_events=counts['unmatched_events'],
+        unmatched_cases=counts['unmatched_cases'],
         linked_to_outcome=sum(1 for c in real if c['outcome_status'] not in _UNOBSERVED),
         excluded={k: v for k, v in counts.items() if k.startswith('excluded_')},
     )
