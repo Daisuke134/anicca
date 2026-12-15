@@ -366,3 +366,26 @@ The [v2.8 implementation contract](2026-12-14-manager-intervention-learning.md) 
 2. **Single Fast Verification Harness (`./scripts/verify.sh`, <60s)**: `models/manager/` tests + `evals/promptfoo/` 5-domain suite + mechanical `NO-MOCK-REAL-UI-ONLY` & `is_synthetic_score=False` lint + Playwright/Simulator visual eyes.
 3. **Codebase as Living Memory**: Lean `AGENTS.md` + 1-bug = 1-permanent-regression-test rule.
 4. **Tiered Human Escalation**: 100% autonomous code/eval/compile/visual-verify; human gate only for App Store submit, public SNS post, external outreach, and paid billing/keys.
+
+
+### 16.1B Empirical Proof: Why People Specifically Need Unified Behavior & Simulation Evals (The 2026 Trust Crisis)
+1. **The Gap Between Vendor Claims and Independent 2026 Science**:
+   - Closed vendors self-report `85%–99%` accuracy (Simile) or `89.6%` across 1,000 surveys (Artificial Societies).
+   - Yet four independent 2026 studies exposed severe failure modes in naive synthetic twins:
+     - **Nature Human Behaviour (Oct 2026, 67,201 people / 74 countries)**: Synthetic twins explained only **1.3% of individual variation** and **4.2% of country variation**, agreeing with each other more than with real humans.
+     - **Columbia Business School "Funhouse Mirrors" (2026, Twin-2K-500, 19 pre-registered studies)**: Twin-to-human correlation averaged only **`r = 0.20`**, with **variance collapse in 93.9% of comparisons**, and 500-question twins (`0.748`) barely beat demographic-only twins (`0.746`).
+     - **When Synthetic Users Fail (Jul 2026, GSS & 63-country WVS)**: Models inflated segment gaps **2x–4x**, picked the **wrong target segment in 50%–72% of cases**, and attributed up to **67%** of attitude variance to political leaning vs. **1.5%** in real humans.
+     - **HHAI 2026 & CMU / tau2-bench / Persimmon**: Synthetic users showed artificial consensus (`0.814` vs human `0.189`), LLM judges overestimated realism by **55%**, `tau2-bench` simulators had **16%–47% error rates**, and frontier LLMs scored **0%–0.22%** on Multi-User Turing.
+2. **What Buyers & Researchers Actually Demand From a Unified Eval (6 Concrete Requirements)**:
+   - **Distribution & Variance Collapse Audit** (Wasserstein / JS divergence + Variance Ratio vs. real human spread — never mean-only vanity scores).
+   - **Human Test-Retest Ceiling Denominator** (e.g., `81.72%` human self-consistency in Columbia's panel) shown beside every model score.
+   - **Contamination & Memorization Gate** (sealed unseen studies / exact-match & 13-gram overlap checks).
+   - **Failure-Mode & Segment Decision Map** (explicitly marking where a model is reliable to `Lead`, `Support`, or `Explore` only, including non-Western / Japanese / cultural slices).
+   - **Causal Intervention & Silence (`send` vs `pass`) Uplift Verification** (measuring whether simulated intervention lift matches real RCT/field outcomes, not just static survey answers).
+   - **Cost × Size × Latency Pareto Frontier** (a16z Feb 2026: **81% of enterprises run 3+ model families**; CB Insights: **94% use 2+ providers**).
+
+### 16.1C Why Open-Source & Open-Weights Everything Is Anicca's Decisive Moat
+1. **Neutrality & Industry Standard (The Scale AI Lesson)**: After Meta acquired 49% of Scale AI, OpenAI and Google pulled back because labs refuse to be graded by a closed competitor. Only an **open-source, MIT-licensed, reproducible unified eval** can become the neutral industry standard.
+2. **10x Simulation Unit Economics**: Persistent agentic/population simulation loops multiply token usage **10x–50x** (1M–100M tokens/day). Running 10,000 agentic tasks/day costs **$50K–$80K/day ($18M/yr)** on proprietary APIs vs. **$5K–$8K/day ($1.8M/yr)** on open-weight models; **85% of enterprises** rate open-source AI as important (NVIDIA State of AI 2026).
+3. **Privacy, Healthcare & Sovereign Governance**: Hospitals (HIPAA), banks, and governments (GDPR / EU AI Act / sovereign data) cannot send sensitive patient or citizen behavioral records to closed third-party APIs (like Simile or humans& Ampersand). **Open-weight behavior/manager models + self-hostable evals** are the only deployable architecture for regulated real-world human data.
+4. **Open-Core Distribution Flywheel**: Open-sourcing **Unified Behavior Evals + Open-Weight Anicca Manager + AniccaWorld OSS** makes Anicca the default global standard that researchers, labs, and enterprises adopt and cite — while Anicca monetizes the **consumer ambient app, managed Vercel AI Gateway API, private sealed L4 enterprise audits, and custom Sim-to-Real calibration**.
