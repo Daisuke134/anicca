@@ -34,3 +34,9 @@ identifiers for V13 chat, morning and evening reminders, including digit-only
 middle groups. A valid withdrawal must still exclude the owner's cases.
 Keep normal PII validation for every other value, including similar prefixes,
 non-v4 IDs, malformed variants and nested metadata.
+
+## 判断行が見つからないイベント
+
+有効な判断行があるスナップショットで、同じ本人・ケースの判断行を持たないイベントの行数を `unmatched_events`、該当する本人とケースの組の数を `unmatched_cases` に示す。本人の同意撤回と合成と明示されたイベントを除く。合成フラグを持たない従来の配信・開封も診断対象とする。個別の識別子は出力せず、同意済み件数や効果の分母には含めない。
+
+配信と開封が両方届けば2行・1組となる。同じイベントの再送で数は増えない。別人の判断が同じケースIDを持っても紐付けず、本人の判断が後着すれば次の集計で解消する。一時的な順序の逆転と永続的な欠損の両方があり得るため、同じ対象期間を後で再確認する。判断行が1件もない場合は従来どおり終了コード2とする。
