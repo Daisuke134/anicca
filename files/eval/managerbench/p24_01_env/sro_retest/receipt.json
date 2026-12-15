@@ -1,0 +1,112 @@
+{
+  "contrasts": {
+    "direct": {
+      "ci95": [
+        -0.20309930797390752,
+        0.017594015766758928
+      ],
+      "delta_nll": -0.08933838206643649
+    },
+    "population": {
+      "ci95": [
+        -0.4528883720016878,
+        -0.20314507862078662
+      ],
+      "delta_nll": -0.32636008659505383
+    },
+    "shift": {
+      "ci95": [
+        -0.21507460027386513,
+        -0.017540872526231526
+      ],
+      "delta_nll": -0.11323025428300316
+    },
+    "wrong_affine": {
+      "ci95": [
+        -1.1464662506359344,
+        -0.4633032640370178
+      ],
+      "delta_nll": -0.7741675167958805
+    }
+  },
+  "data": [
+    {
+      "all_rows": 62640,
+      "not_correct": 2558,
+      "people": 522,
+      "test_rows": 50112,
+      "valid_rt": 47554
+    },
+    {
+      "all_rows": 18120,
+      "not_correct": 792,
+      "people": 151,
+      "test_rows": 14496,
+      "valid_rt": 13704
+    }
+  ],
+  "eligible_people": 149,
+  "metrics": {
+    "direct": {
+      "coverage90": 0.9636363636363636,
+      "mae": 0.07544520902602012,
+      "nll": -0.7616518509982481
+    },
+    "own_affine": {
+      "coverage90": 0.9636363636363636,
+      "mae": 0.07845964257188957,
+      "nll": -0.8509902330646844
+    },
+    "population": {
+      "coverage90": 0.9272727272727272,
+      "mae": 0.11721191197264641,
+      "nll": -0.5246301464696305
+    },
+    "shift": {
+      "coverage90": 0.9454545454545454,
+      "mae": 0.08152067375732644,
+      "nll": -0.7377599787816813
+    },
+    "wrong_affine": {
+      "coverage90": 0.7454545454545455,
+      "mae": 0.1483228869816221,
+      "nll": -0.07682271626880374
+    }
+  },
+  "native_manager": false,
+  "numpy": "2.4.4",
+  "official_qc_cohort": false,
+  "paired_people": 150,
+  "params": {
+    "affine_var": 0.015457969626882975,
+    "alpha": -0.16337946010336324,
+    "beta": 0.5923305627363341,
+    "direct_var": 0.019828362991344804,
+    "pop_mean": -0.3631665709408913,
+    "pop_var": 0.02327076609022426,
+    "shift": -0.025876680116095455,
+    "shift_var": 0.01915876041751408
+  },
+  "params_sha256": "578699e1193b007c1b9c0c473556e992e4e0e2101b45e36e58e7d948f2ff237e",
+  "python": "3.14.7",
+  "scalar_nll_verified": true,
+  "sha256": [
+    "15f65a9a3cc9421ecd303fcf0babcad37acaff0e276698a0aa0d5443d4c907aa",
+    "25ab0bc264c728b01b781c2d4424dc338ef03b74e22e386997e1b58f963dc5f6"
+  ],
+  "source_commit": "4e6e837fb5aaca87ed5914fd9be251156f43eec9",
+  "split_disjoint": true,
+  "status": "PARTIAL_RESEARCH_ONLY_NEW_STUDY_HELD_PERSON",
+  "test_people": 55,
+  "test_person_corr": 0.7521595375660028,
+  "test_valid_trials": [
+    5078,
+    5050
+  ],
+  "time_decay_fitted": false,
+  "train_people": 94,
+  "train_valid_trials": [
+    8594,
+    8484
+  ]
+}

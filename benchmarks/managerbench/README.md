@@ -330,3 +330,6 @@ Fallback former ds004636 train only, 30 fit/10 development persons, 2280 fit and
 
 ### P24.01 temporal provenance (2026-12-16, PARTIAL/BLOCKED_SCOPE)
 36 previously opened v2 ds007022 baseline files: all two 72-trial runs, balanced and numbered; 0/36 pass documented six-run scope, 36/36 hash matches. 2026-12-09 release removes participants per journal policy; no old participant records recovered. Held 16 and all later sessions untouched. Frozen 12-person development only, 1488 query: reset filtering .000049 vs continuous .002522, paired delta -.002473 CI[-.007597,.001996]; open reset .043535 vs .047960, delta -.004425 CI[-.008495,-.000460]; no new fit or model selection. 48 prefix checks, normal/-O identical, 6+6 unit tests. See files/eval/managerbench/p24_01_env/temporal_provenance/scope.json and boundary.json.
+
+### 2026-12-16 SRO retest (research-only, PARTIAL)
+New held-person two-wave Stroop mean-log-RT diagnostic, 94/55 people; own affine NLL -.850990 vs population -.524630; direct wins MAE; no official benchmark or promotion. [Protocol and receipt](../../files/eval/managerbench/p24_01_env/sro_retest/).
