@@ -118,3 +118,7 @@ This repository is the source authority for Life Manager. The canonical remote i
 ### RULE DESIGN-SYSTEM-FIRST (`DESIGN.md` + Mobbin MCP + Pre-Submit Visual/L10n Gate)
 - Before modifying any Web (`aniccaai.com` / `apps/landing/`) or iOS (`apps/mobile/`) UI, read root `DESIGN.md` and reference proven production patterns via Mobbin MCP (e.g., Duolingo tactile buttons & state-driven mascot motion, Finch onboarding).
 - Every iOS release candidate MUST pass multi-language localization verification (all major locales: `en`, `ja`, `es`, `fr`, `de`, `pt-BR`; zero Japanese leakage in non-Japanese sessions), zero button text overflow, and visual proof (screenshots + screen-recording video) before App Store submission.
+
+### RULE PR-VIDEO-ANTI-AI-DIRECTION (PR動画の「AIっぽさ」排除・全社標準)
+- Every Anicca PR, SNS, and product demo video storyboard MUST pass `python3 skills/video/pr_direction_gate.py <spec.json>` before rendering/publishing (canonical starter spec: `skills/video/specs/anicca_ios_pr_v1.json`, full skill in `anicca-ops/team/skills/pr-video-anti-ai-direction/SKILL.md`).
+- Enforces: real UI capture only (`NO-MOCK-REAL-UI-ONLY`), swipe-library `reference_id`, `>= 2` camera angles, continuous micro-motion (`<= 4.0s`/beat), zero consecutive `hard_cut` transitions (Tip 01 seamless element continuity), and tactile micro-details.
