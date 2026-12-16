@@ -53,6 +53,11 @@ jobs:
       - name: Verification-only paywall mock (only when paywall_mock=yes)
         if: ${{ github.event.inputs.paywall_mock == 'yes' }}
         run: bash maestro/v13-live-capture/verify-mock/apply.sh
+      - name: Select Xcode 26 for Japanese QA
+        run: |
+          XCODE_APP=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          test -d "$XCODE_APP/Contents/Developer"
+          echo "DEVELOPER_DIR=$XCODE_APP/Contents/Developer" >> "$GITHUB_ENV"
       - name: Build for simulator
         run: |
           set -o pipefail
@@ -64,8 +69,9 @@ jobs:
       - name: Boot Japanese simulator and install
         run: |
           export PATH="$HOME/.maestro/bin:$PATH"
-          SIM=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone [0-9A-Za-z ]+' | sed 's/ *$//')
-          UDID=$(xcrun simctl list devices available | grep -m1 "$SIM" | grep -oE '[0-9A-F-]{36}')
+          RUNTIME=$(xcrun simctl list runtimes -j | python3 -c 'import sys,json;print(max((x for x in json.load(sys.stdin)["runtimes"] if x["isAvailable"] and x["identifier"].startswith("com.apple.CoreSimulator.SimRuntime.iOS-26-")),key=lambda x:tuple(map(int,x["version"].split("."))))["identifier"])')
+          echo "QA runtime $RUNTIME"
+          UDID=$(xcrun simctl create JA26 com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro "$RUNTIME")
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
           LANG_CODE="${{ github.event.inputs.lang || 'ja' }}"
