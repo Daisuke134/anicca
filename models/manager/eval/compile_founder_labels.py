@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
 
 DEFAULT_INPUT = Path("models/manager/eval/human_labels/founder-daisuke-001.jsonl")
 DEFAULT_OUT_DIR = Path("models/manager/eval/human_labels/compiled")
+INVALID_DPO_CHOICES = frozenset({"", "none", "tie", "both_bad", "none_needs_hustle"})
 
 
 def load_twin_labels(path: Path) -> list[dict[str, Any]]:
@@ -24,12 +26,36 @@ def load_twin_labels(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
+def _assign_group_split(group_key: str) -> str:
+    """Deterministic 20/40/40 split by twin_id + case_id family to keep calibration/train/eval isolated."""
+    h = int(hashlib.sha256(group_key.encode("utf-8")).hexdigest()[:12], 16) / float(16 ** 12)
+    if h < 0.20:
+        return "train"
+    if h < 0.60:
+        return "dev"
+    return "test"
+
+
+def _is_strict_binary_preference(chosen: Any, rejected: Any) -> bool:
+    if not isinstance(chosen, str) or not isinstance(rejected, str):
+        return False
+    c, r = chosen.strip(), rejected.strip()
+    if not c or not r or c == r:
+        return False
+    if c in INVALID_DPO_CHOICES or r in INVALID_DPO_CHOICES:
+        return False
+    if c.startswith("partial_") or r.startswith("partial_"):
+        return False
+    return True
+
+
 def compile_labels(rows: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
     judge_few_shot: list[dict[str, Any]] = []
     dpo_pairs: list[dict[str, Any]] = []
     sft_seeds: list[dict[str, Any]] = []
 
     for r in rows:
+        split = _assign_group_split(f"{r['twin_id']}:{r['case_id']}")
         base_meta = {
             "case_id": r["case_id"],
             "sub_benchmark": r.get("sub_benchmark", ""),
@@ -37,6 +63,8 @@ def compile_labels(rows: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]
             "twin_id": r["twin_id"],
             "labeler_id": r["labeler_id"],
             "scope": r.get("scope", "personal_twin_preference"),
+            "provenance": r.get("provenance", "self_reported_founder_session"),
+            "split": split,
             "labelled_at": r.get("labelled_at", ""),
         }
         judge_few_shot.append({
@@ -44,7 +72,7 @@ def compile_labels(rows: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]
             "human_pass": bool(r["human_pass"]),
             "critique_ja": r["reason_ja"],
         })
-        if "chosen" in r and "rejected" in r:
+        if _is_strict_binary_preference(r.get("chosen"), r.get("rejected")):
             dpo_pairs.append({
                 **base_meta,
                 "chosen_option": r["chosen"],
