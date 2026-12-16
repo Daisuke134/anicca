@@ -5,6 +5,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 CHAT_VIEW = ROOT / "aniccaios" / "V13" / "ChatView.swift"
 CONSENT_VIEW = ROOT / "aniccaios" / "V13" / "ConsentView.swift"
+RECORDER = ROOT / "aniccaios" / "V13" / "DecisionRecorder.swift"
 GATE_07 = ROOT / "maestro" / "gate" / "07-keyboard-dismiss-and-all-tabs.yaml"
 
 
@@ -15,11 +16,16 @@ class KeyboardTabsAndConsentTest(unittest.TestCase):
         self.assertIn("resignFirstResponder", src)
         self.assertIn("dismissKeyboard()", src)
 
-    def test_consent_view_defaults_research_opt_in_true_and_commits_on_agree(self):
+    def test_consent_view_defaults_research_opt_in_true_and_supports_opt_out_and_revocation(self):
         src = CONSENT_VIEW.read_text(encoding="utf-8")
         self.assertIn("@State private var researchOptIn = true", src)
         self.assertIn("ResearchConsentToggle(selection: $researchOptIn)", src)
+        # Opt-out before pressing Agree must pass false to ResearchConsent.set(...)
         self.assertIn("ResearchConsent.set(researchOptIn)", src)
+        # Disabling research consent in menu must continue working and queue withdrawals
+        rec = RECORDER.read_text(encoding="utf-8")
+        self.assertIn("guard let key = scope, state(key)?.consent == true", rec)
+        self.assertIn("withdrawal", rec)
 
     def test_maestro_gate_07_covers_keyboard_dismiss_and_all_five_tabs(self):
         self.assertTrue(GATE_07.exists(), "Gate 07 Maestro flow must exist")
