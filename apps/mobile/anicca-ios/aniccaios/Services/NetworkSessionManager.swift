@@ -40,13 +40,16 @@ extension NetworkSessionManager {
     }
     
     @MainActor
-    func setAuthHeaders(for request: inout URLRequest) async throws {
+    func setAuthHeaders(for request: inout URLRequest, forceRefresh: Bool = false) async throws {
         guard case .signedIn(let credentials) = AppState.shared.authStatus else {
             throw AuthError.notAuthenticated
         }
-        if let exp = credentials.accessTokenExpiresAt, exp.addingTimeInterval(-60) <= Date() {
-            try await refreshIfNeeded()
+        let expiring = credentials.accessTokenExpiresAt.map { $0.addingTimeInterval(-60) <= Date() } ?? false
+        if forceRefresh || expiring {
+            try await refreshIfNeeded(owner: credentials.userId)
         }
+        guard case let .signedIn(active) = AppState.shared.authStatus,
+              active.userId == credentials.userId else { throw AuthError.notAuthenticated }
         if let at = (AppState.shared.authStatus).accessToken {
             request.setValue("Bearer \(at)", forHTTPHeaderField: "Authorization")
         } else if let at = credentials.jwtAccessToken {
@@ -54,7 +57,7 @@ extension NetworkSessionManager {
         }
     }
     
-    private func refreshIfNeeded() async throws {
+    private func refreshIfNeeded(owner: String) async throws {
         guard let rtData = KeychainService.load(account: "rt"),
               let rt = String(data: rtData, encoding: .utf8),
               !rt.isEmpty else { return }
@@ -65,15 +68,17 @@ extension NetworkSessionManager {
         let (data, response) = try await session.data(for: req)
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode),
               let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { return }
-        let newAT = json["token"] as? String
+        guard case let .signedIn(active) = AppState.shared.authStatus, active.userId == owner,
+              KeychainService.load(account: "rt") == rtData,
+              let newAT = json["token"] as? String, !newAT.isEmpty else {
+            throw AuthError.notAuthenticated
+        }
         let expMs = json["expiresAt"] as? TimeInterval
         let newRT = json["refreshToken"] as? String
         if let newRT = newRT {
             try? KeychainService.save(Data(newRT.utf8), account: "rt")
         }
-        await MainActor.run {
-            AppState.shared.updateAccessToken(token: newAT, expiresAtMs: expMs)
-        }
+        AppState.shared.updateAccessToken(token: newAT, expiresAtMs: expMs)
     }
 }
 

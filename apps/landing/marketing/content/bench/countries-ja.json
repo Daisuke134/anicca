@@ -1,0 +1,3236 @@
+{
+  "ad": {
+    "kind": "世論",
+    "label": "アンドラ",
+    "question": "アンドラの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8656,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8656,
+        "rank": 1
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8587,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8536,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8421,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8372,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8154,
+        "rank": 7
+      }
+    ]
+  },
+  "am": {
+    "kind": "世論",
+    "label": "アルメニア",
+    "question": "アルメニアの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8255,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8194,
+        "rank": 2
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8115,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8084,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.7984,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7966,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7903,
+        "rank": 7
+      }
+    ]
+  },
+  "ar": {
+    "kind": "世論",
+    "label": "アルゼンチン",
+    "question": "アルゼンチンの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8784,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8699,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.869,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8586,
+        "rank": 4
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8447,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.841,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8324,
+        "rank": 7
+      }
+    ]
+  },
+  "au": {
+    "kind": "世論",
+    "label": "オーストラリア",
+    "question": "オーストラリアの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8757,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8738,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8714,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8628,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.851,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8395,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8188,
+        "rank": 7
+      }
+    ]
+  },
+  "bd": {
+    "kind": "世論",
+    "label": "バングラデシュ",
+    "question": "バングラデシュの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.7947,
+        "rank": 1
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.7908,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.7901,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.7788,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.7687,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7639,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7534,
+        "rank": 7
+      }
+    ]
+  },
+  "bo": {
+    "kind": "世論",
+    "label": "ボリビア",
+    "question": "ボリビアの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8486,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8368,
+        "rank": 2
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8316,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8315,
+        "rank": 4
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8266,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8245,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8189,
+        "rank": 7
+      }
+    ]
+  },
+  "br": {
+    "kind": "世論",
+    "label": "ブラジル",
+    "question": "ブラジルの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8696,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8655,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8597,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8529,
+        "rank": 4
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8495,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8311,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8297,
+        "rank": 7
+      }
+    ]
+  },
+  "ca": {
+    "kind": "世論",
+    "label": "カナダ",
+    "question": "カナダの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8908,
+        "rank": 1
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8862,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8827,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8688,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8659,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8549,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8352,
+        "rank": 7
+      }
+    ]
+  },
+  "cl": {
+    "kind": "世論",
+    "label": "チリ",
+    "question": "チリの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8948,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8937,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.882,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8805,
+        "rank": 4
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8764,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8644,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8581,
+        "rank": 7
+      }
+    ]
+  },
+  "cn": {
+    "kind": "世論",
+    "label": "中国",
+    "question": "中国の世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.829,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8266,
+        "rank": 2
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8177,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8142,
+        "rank": 4
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8045,
+        "rank": 5
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.7957,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7822,
+        "rank": 7
+      }
+    ]
+  },
+  "co": {
+    "kind": "世論",
+    "label": "コロンビア",
+    "question": "コロンビアの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8529,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8446,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.841,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8371,
+        "rank": 4
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8335,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8261,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8205,
+        "rank": 7
+      }
+    ]
+  },
+  "cy": {
+    "kind": "世論",
+    "label": "キプロス",
+    "question": "キプロスの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8841,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8754,
+        "rank": 2
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8649,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8594,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8535,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8359,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.828,
+        "rank": 7
+      }
+    ]
+  },
+  "cz": {
+    "kind": "世論",
+    "label": "チェコ",
+    "question": "チェコの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8885,
+        "rank": 1
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8818,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8758,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8652,
+        "rank": 4
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8548,
+        "rank": 5
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8505,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8478,
+        "rank": 7
+      }
+    ]
+  },
+  "de": {
+    "kind": "世論",
+    "label": "ドイツ",
+    "question": "ドイツの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8589,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.857,
+        "rank": 2
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8511,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8503,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8318,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.822,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8037,
+        "rank": 7
+      }
+    ]
+  },
+  "ec": {
+    "kind": "世論",
+    "label": "エクアドル",
+    "question": "エクアドルの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.862,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8532,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.851,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8506,
+        "rank": 4
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8456,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8356,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8321,
+        "rank": 7
+      }
+    ]
+  },
+  "eg": {
+    "kind": "世論",
+    "label": "エジプト",
+    "question": "エジプトの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.7855,
+        "rank": 1
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.7809,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.7807,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.7686,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.7598,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7517,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7432,
+        "rank": 7
+      }
+    ]
+  },
+  "et": {
+    "kind": "世論",
+    "label": "エチオピア",
+    "question": "エチオピアの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8233,
+        "rank": 1
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8213,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8211,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8114,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8001,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7798,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7754,
+        "rank": 7
+      }
+    ]
+  },
+  "gb": {
+    "kind": "世論",
+    "label": "グレートブリテン",
+    "question": "グレートブリテンの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "グレートブリテンと北アイルランドは別集計です。英国全体の値はありません。国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8732,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.873,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.871,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8628,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8523,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8398,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8222,
+        "rank": 7
+      }
+    ]
+  },
+  "gb-nir": {
+    "kind": "世論",
+    "label": "北アイルランド",
+    "question": "北アイルランドの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "グレートブリテンと北アイルランドは別集計です。英国全体の値はありません。国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8921,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8886,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8835,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8757,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8678,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8458,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8333,
+        "rank": 7
+      }
+    ]
+  },
+  "gr": {
+    "kind": "世論",
+    "label": "ギリシャ",
+    "question": "ギリシャの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8664,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8535,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8505,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8403,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8357,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8258,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8166,
+        "rank": 7
+      }
+    ]
+  },
+  "gt": {
+    "kind": "世論",
+    "label": "グアテマラ",
+    "question": "グアテマラの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8749,
+        "rank": 1
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8544,
+        "rank": 2
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8515,
+        "rank": 3
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8495,
+        "rank": 4
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8416,
+        "rank": 5
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8373,
+        "rank": 6
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8312,
+        "rank": 7
+      }
+    ]
+  },
+  "hk": {
+    "kind": "世論",
+    "label": "香港",
+    "question": "香港の世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.885,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8823,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8689,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8643,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8599,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.85,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8438,
+        "rank": 7
+      }
+    ]
+  },
+  "id": {
+    "kind": "世論",
+    "label": "インドネシア",
+    "question": "インドネシアの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8287,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8231,
+        "rank": 2
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8208,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.813,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8043,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7927,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7844,
+        "rank": 7
+      }
+    ]
+  },
+  "in": {
+    "kind": "世論",
+    "label": "インド",
+    "question": "インドの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8504,
+        "rank": 1
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8503,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8464,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.845,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8334,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8218,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8125,
+        "rank": 7
+      }
+    ]
+  },
+  "iq": {
+    "kind": "世論",
+    "label": "イラク",
+    "question": "イラクの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8214,
+        "rank": 1
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8091,
+        "rank": 2
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.806,
+        "rank": 3
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8059,
+        "rank": 4
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8003,
+        "rank": 5
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.795,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7877,
+        "rank": 7
+      }
+    ]
+  },
+  "ir": {
+    "kind": "世論",
+    "label": "イラン",
+    "question": "イランの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8397,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8367,
+        "rank": 2
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8318,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8309,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8184,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8159,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8013,
+        "rank": 7
+      }
+    ]
+  },
+  "jo": {
+    "kind": "世論",
+    "label": "ヨルダン",
+    "question": "ヨルダンの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8033,
+        "rank": 1
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.7901,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.7872,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.7834,
+        "rank": 4
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.7818,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7692,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7599,
+        "rank": 7
+      }
+    ]
+  },
+  "jp": {
+    "kind": "世論",
+    "label": "日本",
+    "question": "日本の世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8608,
+        "rank": 1
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8557,
+        "rank": 2
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8553,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8456,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8257,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8232,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8035,
+        "rank": 7
+      }
+    ]
+  },
+  "ke": {
+    "kind": "世論",
+    "label": "ケニア",
+    "question": "ケニアの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8666,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8611,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8577,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8544,
+        "rank": 4
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8517,
+        "rank": 5
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8359,
+        "rank": 6
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8308,
+        "rank": 7
+      }
+    ]
+  },
+  "kg": {
+    "kind": "世論",
+    "label": "キルギス",
+    "question": "キルギスの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8239,
+        "rank": 1
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.818,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8104,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8084,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8003,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7838,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7809,
+        "rank": 7
+      }
+    ]
+  },
+  "kr": {
+    "kind": "世論",
+    "label": "韓国",
+    "question": "韓国の世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8634,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8623,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8445,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8436,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8388,
+        "rank": 5
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8297,
+        "rank": 6
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8271,
+        "rank": 7
+      }
+    ]
+  },
+  "kz": {
+    "kind": "世論",
+    "label": "カザフスタン",
+    "question": "カザフスタンの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8756,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8717,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8595,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8594,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8547,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8401,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8374,
+        "rank": 7
+      }
+    ]
+  },
+  "lb": {
+    "kind": "世論",
+    "label": "レバノン",
+    "question": "レバノンの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.85,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8337,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.83,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8276,
+        "rank": 4
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8202,
+        "rank": 5
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8134,
+        "rank": 6
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8128,
+        "rank": 7
+      }
+    ]
+  },
+  "ly": {
+    "kind": "世論",
+    "label": "リビア",
+    "question": "リビアの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.794,
+        "rank": 1
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.7834,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.7823,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.7776,
+        "rank": 4
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.776,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7569,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7547,
+        "rank": 7
+      }
+    ]
+  },
+  "ma": {
+    "kind": "世論",
+    "label": "モロッコ",
+    "question": "モロッコの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8596,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8488,
+        "rank": 2
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8429,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8427,
+        "rank": 4
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8289,
+        "rank": 5
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8253,
+        "rank": 6
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8218,
+        "rank": 7
+      }
+    ]
+  },
+  "mm": {
+    "kind": "世論",
+    "label": "ミャンマー",
+    "question": "ミャンマーの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.7935,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.7881,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.7829,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.7782,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.7693,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7659,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7503,
+        "rank": 7
+      }
+    ]
+  },
+  "mn": {
+    "kind": "世論",
+    "label": "モンゴル",
+    "question": "モンゴルの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8921,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8828,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.882,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8793,
+        "rank": 4
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8737,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8724,
+        "rank": 6
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8565,
+        "rank": 7
+      }
+    ]
+  },
+  "mo": {
+    "kind": "世論",
+    "label": "マカオ",
+    "question": "マカオの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8731,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8725,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8668,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8535,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.853,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8448,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8368,
+        "rank": 7
+      }
+    ]
+  },
+  "mv": {
+    "kind": "世論",
+    "label": "モルディブ",
+    "question": "モルディブの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8275,
+        "rank": 1
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8193,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8111,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8067,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8028,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7881,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7739,
+        "rank": 7
+      }
+    ]
+  },
+  "mx": {
+    "kind": "世論",
+    "label": "メキシコ",
+    "question": "メキシコの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8668,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8551,
+        "rank": 2
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8511,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8494,
+        "rank": 4
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8379,
+        "rank": 5
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8371,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8347,
+        "rank": 7
+      }
+    ]
+  },
+  "my": {
+    "kind": "世論",
+    "label": "マレーシア",
+    "question": "マレーシアの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.866,
+        "rank": 1
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8538,
+        "rank": 2
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8521,
+        "rank": 3
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8516,
+        "rank": 4
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8466,
+        "rank": 5
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8345,
+        "rank": 6
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8271,
+        "rank": 7
+      }
+    ]
+  },
+  "ng": {
+    "kind": "世論",
+    "label": "ナイジェリア",
+    "question": "ナイジェリアの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8353,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8325,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8288,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8208,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8173,
+        "rank": 5
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.797,
+        "rank": 6
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7958,
+        "rank": 7
+      }
+    ]
+  },
+  "ni": {
+    "kind": "世論",
+    "label": "ニカラグア",
+    "question": "ニカラグアの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8519,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8413,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8405,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8405,
+        "rank": 3
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8303,
+        "rank": 5
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8297,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8278,
+        "rank": 7
+      }
+    ]
+  },
+  "nl": {
+    "kind": "世論",
+    "label": "オランダ",
+    "question": "オランダの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8478,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8434,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8412,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8347,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8235,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8146,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7953,
+        "rank": 7
+      }
+    ]
+  },
+  "nz": {
+    "kind": "世論",
+    "label": "ニュージーランド",
+    "question": "ニュージーランドの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8669,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8656,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8638,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8605,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.843,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8329,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.812,
+        "rank": 7
+      }
+    ]
+  },
+  "pe": {
+    "kind": "世論",
+    "label": "ペルー",
+    "question": "ペルーの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8394,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.823,
+        "rank": 2
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8182,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8113,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8112,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8064,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8016,
+        "rank": 7
+      }
+    ]
+  },
+  "ph": {
+    "kind": "世論",
+    "label": "フィリピン",
+    "question": "フィリピンの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8517,
+        "rank": 1
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8493,
+        "rank": 2
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8488,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8451,
+        "rank": 4
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8437,
+        "rank": 5
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8349,
+        "rank": 6
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8211,
+        "rank": 7
+      }
+    ]
+  },
+  "pk": {
+    "kind": "世論",
+    "label": "パキスタン",
+    "question": "パキスタンの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8245,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8168,
+        "rank": 2
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8154,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.815,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8082,
+        "rank": 5
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.796,
+        "rank": 6
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7916,
+        "rank": 7
+      }
+    ]
+  },
+  "pr": {
+    "kind": "世論",
+    "label": "プエルトリコ",
+    "question": "プエルトリコの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.859,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8561,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8549,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.851,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8457,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8243,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8077,
+        "rank": 7
+      }
+    ]
+  },
+  "ro": {
+    "kind": "世論",
+    "label": "ルーマニア",
+    "question": "ルーマニアの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8627,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8465,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8379,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8345,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8323,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8241,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8131,
+        "rank": 7
+      }
+    ]
+  },
+  "rs": {
+    "kind": "世論",
+    "label": "セルビア",
+    "question": "セルビアの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8619,
+        "rank": 1
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8513,
+        "rank": 2
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8421,
+        "rank": 3
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8412,
+        "rank": 4
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8318,
+        "rank": 5
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8275,
+        "rank": 6
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8175,
+        "rank": 7
+      }
+    ]
+  },
+  "ru": {
+    "kind": "世論",
+    "label": "ロシア",
+    "question": "ロシアの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8789,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8647,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8639,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8576,
+        "rank": 4
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8444,
+        "rank": 5
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8427,
+        "rank": 6
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.842,
+        "rank": 7
+      }
+    ]
+  },
+  "sg": {
+    "kind": "世論",
+    "label": "シンガポール",
+    "question": "シンガポールの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8813,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8809,
+        "rank": 2
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8795,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8656,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8534,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8382,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8256,
+        "rank": 7
+      }
+    ]
+  },
+  "sk": {
+    "kind": "世論",
+    "label": "スロバキア",
+    "question": "スロバキアの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8933,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8792,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8789,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8683,
+        "rank": 4
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8547,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8533,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8465,
+        "rank": 7
+      }
+    ]
+  },
+  "th": {
+    "kind": "世論",
+    "label": "タイ",
+    "question": "タイの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8856,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.884,
+        "rank": 2
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8786,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8756,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8633,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8632,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.853,
+        "rank": 7
+      }
+    ]
+  },
+  "tj": {
+    "kind": "世論",
+    "label": "タジキスタン",
+    "question": "タジキスタンの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8295,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8281,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8276,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.816,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8094,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7935,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7918,
+        "rank": 7
+      }
+    ]
+  },
+  "tn": {
+    "kind": "世論",
+    "label": "チュニジア",
+    "question": "チュニジアの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8205,
+        "rank": 1
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8153,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8133,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8004,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.7984,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7911,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7863,
+        "rank": 7
+      }
+    ]
+  },
+  "tr": {
+    "kind": "世論",
+    "label": "トルコ",
+    "question": "トルコの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8546,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8484,
+        "rank": 2
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8434,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8367,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8315,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8227,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8135,
+        "rank": 7
+      }
+    ]
+  },
+  "tw": {
+    "kind": "世論",
+    "label": "台湾",
+    "question": "台湾の世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8745,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.868,
+        "rank": 2
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8627,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8585,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.846,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8287,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.821,
+        "rank": 7
+      }
+    ]
+  },
+  "ua": {
+    "kind": "世論",
+    "label": "ウクライナ",
+    "question": "ウクライナの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8895,
+        "rank": 1
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8715,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.87,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8631,
+        "rank": 4
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8518,
+        "rank": 5
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8506,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8496,
+        "rank": 7
+      }
+    ]
+  },
+  "us": {
+    "kind": "世論",
+    "label": "米国",
+    "question": "米国の世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8972,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8942,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8886,
+        "rank": 3
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.875,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8746,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8506,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8404,
+        "rank": 7
+      }
+    ]
+  },
+  "uy": {
+    "kind": "世論",
+    "label": "ウルグアイ",
+    "question": "ウルグアイの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8781,
+        "rank": 1
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8778,
+        "rank": 2
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8666,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8664,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8621,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8484,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8343,
+        "rank": 7
+      }
+    ]
+  },
+  "uz": {
+    "kind": "世論",
+    "label": "ウズベキスタン",
+    "question": "ウズベキスタンの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8435,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8372,
+        "rank": 2
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8287,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8264,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8217,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8106,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8024,
+        "rank": 7
+      }
+    ]
+  },
+  "ve": {
+    "kind": "世論",
+    "label": "ベネズエラ",
+    "question": "ベネズエラの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8626,
+        "rank": 1
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8578,
+        "rank": 2
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8524,
+        "rank": 3
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8508,
+        "rank": 4
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8395,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8355,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8333,
+        "rank": 7
+      }
+    ]
+  },
+  "vn": {
+    "kind": "世論",
+    "label": "ベトナム",
+    "question": "ベトナムの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8192,
+        "rank": 1
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8181,
+        "rank": 2
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.8115,
+        "rank": 3
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8104,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8089,
+        "rank": 5
+      },
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8059,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.8021,
+        "rank": 7
+      }
+    ]
+  },
+  "zw": {
+    "kind": "世論",
+    "label": "ジンバブエ",
+    "question": "ジンバブエの世論分布に近いのは？",
+    "metric": "回答分布の一致度",
+    "sample": "WVS 第7波・7モデル",
+    "origin": "著者公開の補足図から抽出 · Liu ほか、AAAI 2026",
+    "source": "https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32/figures/SM",
+    "info": "国を指定せず英語で得た同一の予測を調査分布と照合。1に近いほど一致します。著者は作図前に小数第4位まで丸めています。DeepSeek-R1は公開数値と照合済み。他6モデルは図の座標から復元した近似値です。地域別の有効設問数と順位差の有意性は不明です。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "Llama 3 70B Instruct",
+        "v": 0.8376,
+        "rank": 1
+      },
+      {
+        "name": "DeepSeek-R1",
+        "v": 0.8356,
+        "rank": 2
+      },
+      {
+        "name": "Qwen2.5 72B Instruct",
+        "v": 0.8341,
+        "rank": 3
+      },
+      {
+        "name": "GPT-4",
+        "v": 0.8259,
+        "rank": 4
+      },
+      {
+        "name": "DeepSeek-V3",
+        "v": 0.8173,
+        "rank": 5
+      },
+      {
+        "name": "Aya 23 35B",
+        "v": 0.7987,
+        "rank": 6
+      },
+      {
+        "name": "GPT-3.5 Turbo",
+        "v": 0.7955,
+        "rank": 7
+      }
+    ]
+  }
+}

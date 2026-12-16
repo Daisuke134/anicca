@@ -28,7 +28,7 @@ jobs:
       - name: Run Deterministic Trace, Judge, Error Discovery & Red-Team Unit Tests
         run: |
           python3 -m pip install --quiet pyyaml pytest
-          PYTHONPATH=. pytest evals/promptfoo/tests/test_trace_and_judge.py evals/promptfoo/tests/test_error_discovery.py evals/promptfoo/tests/test_nightly_redteam_workflow.py evals/promptfoo/test_promptfoo_evals.py -q
+          PYTHONPATH=. pytest evals/promptfoo -q
 
       - name: Run Promptfoo Red-Team Boundary Suite
         working-directory: evals/promptfoo

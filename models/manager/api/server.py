@@ -62,7 +62,7 @@ import time
 import uuid
 from pathlib import Path
 
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
@@ -368,16 +368,31 @@ def _render_chat_prompt(messages: list[ChatMessage]) -> str:
     return "\n".join(lines)
 
 
-@app.get("/v1/usage")
-def usage(authorization: str | None = Header(default=None)):
+def _usage_log() -> Path | None:
+    """Only the local research app permits optional metering."""
     log = os.environ.get("MANAGER_USAGE_LOG")
-    if not log:
+    return Path(log) if log else None
+
+
+@app.get("/v1/usage")
+def usage(
+    authorization: str | None = Header(default=None),
+    log: Path | None = Depends(_usage_log),
+):
+    if log is None:
         return _openai_error(404, "usage metering is off on this server", "NotFoundError")
-    return usage_meter.summarize(Path(log), customer=usage_meter.customer_id(authorization))
+    try:
+        return usage_meter.summarize(log, customer=usage_meter.customer_id(authorization))
+    except (OSError, ValueError):
+        return _openai_error(503, "Usage ledger unavailable", "UsageUnavailable")
 
 
 @app.post("/v1/chat/completions")
-def chat_completions(inp: ChatCompletionIn, authorization: str | None = Header(default=None)):
+def chat_completions(
+    inp: ChatCompletionIn,
+    authorization: str | None = Header(default=None),
+    log: Path | None = Depends(_usage_log),
+):
     started = time.monotonic()
     if inp.model not in OPENAI_MODELS:
         return _openai_error(
@@ -432,17 +447,19 @@ def chat_completions(inp: ChatCompletionIn, authorization: str | None = Header(d
         finish_reason = "length" if completion_tokens >= max_new else "stop"
 
     completion_id = f"chatcmpl-{uuid.uuid4().hex}"
-    log = os.environ.get("MANAGER_USAGE_LOG")
-    if log:
-        usage_meter.record(
-            Path(log),
-            customer=usage_meter.customer_id(authorization),
-            model=inp.model,
-            prompt_tokens=prompt_tokens,
-            completion_tokens=completion_tokens,
-            request_id=completion_id,
-            latency_ms=int((time.monotonic() - started) * 1000),
-        )
+    if log is not None:
+        try:
+            usage_meter.record(
+                log,
+                customer=usage_meter.customer_id(authorization),
+                model=inp.model,
+                prompt_tokens=prompt_tokens,
+                completion_tokens=completion_tokens,
+                request_id=completion_id,
+                latency_ms=int((time.monotonic() - started) * 1000),
+            )
+        except OSError:
+            return _openai_error(503, "Usage ledger unavailable", "UsageUnavailable")
     return {
         "id": completion_id,
         "object": "chat.completion",
@@ -466,10 +483,16 @@ def chat_completions(inp: ChatCompletionIn, authorization: str | None = Header(d
 
 def create_metered_app() -> FastAPI:
     """Run the isolated OpenAI-compatible surface with mandatory keyed usage."""
+    import sqlite3
+    from fastapi.concurrency import run_in_threadpool
     from models.manager.api.access import Access
 
     access = Access()
     metered = FastAPI(title="Manager metered API", openapi_url=None, redirect_slashes=False)
+
+    # Resolve once alongside the quota database. In-flight completions must
+    # never pick up a different ledger (or lose it) after admission.
+    metered.dependency_overrides[_usage_log] = lambda: access.ledger_path
 
     @metered.get("/health")
     def readiness():
@@ -492,7 +515,10 @@ def create_metered_app() -> FastAPI:
         if os.getenv("MANAGER_USAGE_LOG") != access.ledger:
             return _openai_error(503, "Usage ledger configuration changed", "ServiceUnavailableError")
         if path == "/v1/chat/completions" and request.method == "POST":
-            wait = access.retry_after(digest)
+            try:
+                wait = await run_in_threadpool(access.retry_after, digest)
+            except sqlite3.Error:
+                return _openai_error(503, "Request quota unavailable", "ServiceUnavailableError")
             if wait:
                 limited = _openai_error(429, "Request limit reached", "RateLimitError")
                 limited.headers["Retry-After"] = str(wait)

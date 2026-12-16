@@ -30,6 +30,9 @@ jobs:
           node-version: '20'
           cache: npm
           cache-dependency-path: products/anicca-products/apps/landing/package-lock.json
+      - name: Verify marketing sources and route manifest
+        working-directory: .
+        run: node --test apps/landing/marketing/tests/*.test.mjs apps/landing/marketing/scripts/*.test.mjs
       # Next.js incremental build cache: `next build` reuses compiled pages
       # for unchanged source, cutting the build step (measured 154s cold on
       # run 44010899199) on repeat PR builds. Keyed on lockfile + source so
@@ -50,7 +53,7 @@ jobs:
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --location "https://raw.githubusercontent.com/Daisuke134/life-manager/$MANAGER_MARKETING_REVISION/apps/landing/marketing/scripts/publish-overlay.mjs" -o /tmp/manager-publish-overlay.mjs
-          echo "ea2a20b9326138052409b18ef303d90f33575537f86807b8553f9c365e794a42  /tmp/manager-publish-overlay.mjs" | sha256sum --check
+          echo "9b8f60088692609c56d64343f8fd000997bdb7b943b0451298312bc5070c3bbd  /tmp/manager-publish-overlay.mjs" | sha256sum --check
           node /tmp/manager-publish-overlay.mjs --stage
 
       - name: AI monk directory contracts
@@ -112,8 +115,9 @@ jobs:
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --location "https://raw.githubusercontent.com/Daisuke134/life-manager/$MANAGER_MARKETING_REVISION/apps/landing/marketing/scripts/publish-overlay.mjs" -o /tmp/manager-publish-overlay.mjs
-          echo "ea2a20b9326138052409b18ef303d90f33575537f86807b8553f9c365e794a42  /tmp/manager-publish-overlay.mjs" | sha256sum --check
+          echo "9b8f60088692609c56d64343f8fd000997bdb7b943b0451298312bc5070c3bbd  /tmp/manager-publish-overlay.mjs" | sha256sum --check
           node /tmp/manager-publish-overlay.mjs
+          node "$GITHUB_WORKSPACE/apps/landing/marketing/scripts/check-home-release.mjs"
 
       - name: Apply canonical products catalog routes only
         working-directory: products/anicca-products/apps/landing

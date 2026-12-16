@@ -25,7 +25,7 @@ jobs:
       - name: Run deterministic 5-pillar unit gate
         run: |
           pip install pytest pyyaml
-          PYTHONPATH=. pytest evals/promptfoo/test_promptfoo_evals.py -v
+          PYTHONPATH=. pytest evals/promptfoo -q
       - name: Run Promptfoo CLI evaluation gate
         working-directory: evals/promptfoo
         run: |

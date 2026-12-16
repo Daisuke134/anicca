@@ -1,7 +1,8 @@
 """R-15: apply the send_message/pass coordination rule to the real open-PR fleet.
 
 `agent_fleet_coordinator.decide_fleet_coordination` passes when another agent
-already owns a path and its CI is green. Until now nothing fed it real data.
+already owns a path and no CI failure is known. The preflight distinguishes
+confirmed success from pending or unavailable check results.
 This module builds its events from a snapshot of open pull requests (files
 touched + CI state), so an agent can ask "is someone already on this file?"
 before starting, and the team can see how much open work overlaps.
@@ -16,7 +17,8 @@ and the summary reports counts.
 
 Snapshot format (JSON list), one object per open PR:
     {"number": 9800, "head_ref": "...", "draft": false,
-     "created_at": "2026-12-11", "files": ["path", ...], "ci_failing": false}
+     "created_at": "2026-12-11", "files": ["path", ...], "ci_failing": false,
+     "rollup": "SUCCESS"}
 """
 from __future__ import annotations
 
@@ -38,6 +40,55 @@ from models.manager.simulation.agent_fleet_coordinator import (
 FAILING_CONCLUSIONS = ("failure", "timed_out", "cancelled", "action_required")
 
 
+def _check_rollup(response: Mapping, *, context_success: bool = False) -> str:
+    """Summarize REST check runs without inferring success from silence."""
+    runs = response.get("check_runs", [])
+    conclusions = {run.get("conclusion") for run in runs}
+    if conclusions.intersection(FAILING_CONCLUSIONS):
+        return "FAILURE"
+    if any(
+        run.get("status") in {"queued", "in_progress", "waiting", "pending", "requested"}
+        or ("conclusion" in run and run["conclusion"] is None)
+        for run in runs
+    ):
+        return "PENDING"
+    if len(runs) < response.get("total_count", 0):
+        return "UNKNOWN"
+    if (context_success or "success" in conclusions) and conclusions <= {"success", "neutral", "skipped"}:
+        return "SUCCESS"
+    return "UNKNOWN"
+
+
+def _head_rollup(commit_url: str, get_json: Callable[[str], object]) -> str:
+    checks = get_json(f"{commit_url}/check-runs?per_page=100")
+    rollup = _check_rollup(checks)
+    if rollup == "FAILURE":
+        return rollup
+    # GitHub reports commit status contexts separately from check runs.
+    # A commit with no contexts has a synthetic "pending" combined state.
+    combined = get_json(f"{commit_url}/status?per_page=1")
+    if combined.get("total_count") == 0:
+        return rollup
+    state = combined.get("state")
+    if state in ("failure", "error"):
+        return "FAILURE"
+    if state == "pending" or rollup == "PENDING":
+        return "PENDING"
+    if state != "success":
+        return "UNKNOWN"
+    return _check_rollup(checks, context_success=True)
+
+
+def _ci_state(pr: Mapping) -> str:
+    """Accept GitHub rollups and legacy snapshots with only ci_failing."""
+    state = pr.get("rollup")
+    if pr.get("ci_failing") or state in ("FAILURE", "ERROR"):
+        return "FAILURE"
+    if state in ("PENDING", "EXPECTED"):
+        return "PENDING"
+    return "SUCCESS" if state == "SUCCESS" else "UNKNOWN"
+
+
 def _owners_by_file(snapshot: Sequence[Mapping]) -> dict[str, list[int]]:
     owners: dict[str, list[int]] = defaultdict(list)
     for pr in snapshot:
@@ -49,6 +100,7 @@ def _owners_by_file(snapshot: Sequence[Mapping]) -> dict[str, list[int]]:
 def overlap_events(snapshot: Sequence[Mapping]) -> list[FleetTaskEvent]:
     """One event per open PR; owners are the other open PRs sharing any file."""
     owners = _owners_by_file(snapshot)
+    failing = {int(pr["number"]) for pr in snapshot if _ci_state(pr) == "FAILURE"}
     events = []
     for pr in snapshot:
         num = int(pr["number"])
@@ -64,7 +116,7 @@ def overlap_events(snapshot: Sequence[Mapping]) -> list[FleetTaskEvent]:
                 task_id=f"#{num}",
                 target_path=hottest,
                 active_owners=tuple(f"#{n}" for n in sorted(others)),
-                ci_failing=bool(pr.get("ci_failing")),
+                ci_failing=bool(others) and others <= failing,
                 estimated_cost_usd=0.0,
             )
         )
@@ -78,7 +130,7 @@ def check_path(
     task_id: str = "new-task",
     active_since: str | None = None,
 ) -> CoordinationDecision:
-    """Before starting work on `path`: pass if an open PR with green CI already touches it.
+    """Before starting work on `path`: pass for an active owner without a known failure.
 
     PRs created before `active_since` (YYYY-MM-DD) are not active work: DORA's
     trunk-based development has branches live hours and merge at least daily,
@@ -88,17 +140,22 @@ def check_path(
     touching = [pr for pr in snapshot if path in pr.get("files", ())]
     if active_since:
         touching = [pr for pr in touching if str(pr.get("created_at", "")) >= active_since]
-    green_owners = tuple(f"#{pr['number']}" for pr in touching if not pr.get("ci_failing"))
+    owners: dict[str, list[str]] = defaultdict(list)
+    for pr in touching:
+        owners[_ci_state(pr)].append(f"#{pr['number']}")
+    # Name only owners whose checks support the displayed reason.
+    state = next((key for key in ("SUCCESS", "PENDING", "UNKNOWN") if key in owners), "FAILURE")
     event = FleetTaskEvent(
         task_id=task_id,
         target_path=path,
-        active_owners=green_owners or tuple(f"#{pr['number']}" for pr in touching),
-        ci_failing=bool(touching) and not green_owners,
+        active_owners=tuple(owners[state]),
+        ci_failing=bool(touching) and state == "FAILURE",
         estimated_cost_usd=0.0,
     )
     decision = decide_fleet_coordination(event)
     if decision.tool == "pass":
-        reason = f"already_owned_and_green by {', '.join(green_owners)}"
+        reason = decision.reason if state == "SUCCESS" else f"already_owned_ci_{state.lower()}"
+        reason = f"{reason} by {', '.join(event.active_owners)}"
         return CoordinationDecision(decision.task_id, decision.tool, reason, decision.cost_saved_usd)
     return decision
 
@@ -120,7 +177,7 @@ def fleet_overlap_summary(snapshot: Sequence[Mapping], *, stale_before: str, top
     return {
         "open_prs": len(snapshot),
         "drafts": sum(bool(pr.get("draft")) for pr in snapshot),
-        "ci_failing": sum(bool(pr.get("ci_failing")) for pr in snapshot),
+        "ci_failing": sum(_ci_state(pr) == "FAILURE" for pr in snapshot),
         "stale": sum(str(pr.get("created_at", "")) < stale_before for pr in snapshot),
         "stale_before": stale_before,
         "overlapping_prs": len(overlapping),
@@ -219,22 +276,33 @@ def fetch_snapshot(repo: str, *, get_json: Callable[[str], object] = _github_get
         prs.extend(batch)
         if len(batch) < 100:
             break
+    else:
+        if max_pages < 1 or get_json(f"{api}/pulls?state=open&per_page=100&page={max_pages + 1}"):
+            raise ValueError("incomplete PR list at page limit")
     snapshot = []
     for pr in prs:
         files: list[str] = []
-        for page in range(1, 4):
-            batch = get_json(f"{api}/pulls/{pr['number']}/files?per_page=100&page={page}")
+        url = f"{api}/pulls/{pr['number']}"
+        # GitHub lists up to 3,000 files. A full final page is ambiguous.
+        for page in range(1, 31):
+            batch = get_json(f"{url}/files?per_page=100&page={page}")
             files.extend(f["filename"] for f in batch)
             if len(batch) < 100:
                 break
-        runs = get_json(f"{api}/commits/{pr['head']['sha']}/check-runs?per_page=100").get("check_runs", [])
+        else:
+            detail = get_json(url)
+            if (detail.get("changed_files") != len(files)
+                    or detail.get("head", {}).get("sha") != pr["head"]["sha"]):
+                raise ValueError(f"incomplete file list for PR #{pr['number']}")
+        rollup = _head_rollup(f"{api}/commits/{pr['head']['sha']}", get_json)
         snapshot.append({
             "number": pr["number"],
             "head_ref": pr["head"]["ref"],
             "draft": bool(pr.get("draft")),
             "created_at": str(pr.get("created_at", ""))[:10],
             "files": files,
-            "ci_failing": any(r.get("conclusion") in FAILING_CONCLUSIONS for r in runs),
+            "ci_failing": rollup == "FAILURE",
+            "rollup": rollup,
         })
     return snapshot
 

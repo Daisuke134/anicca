@@ -177,13 +177,38 @@ jobs:
           skills/browser/tests/test_guard_legacy_lease.py
           skills/browser/scripts/test_browser_guard_empty_lease.py
 
+  # unittest discover only runs TestCase methods. Use node IDs in the two
+  # mixed modules to avoid repeating their 188 macOS tests on Linux.
+  loop-control-functions:
+    name: Loop control standalone functions
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install loop contract test dependencies
+        run: python3 -m pip install --disable-pip-version-check jsonschema==4.26.0 pytest==9.0.3 websocket-client==1.9.0
+      - name: Verify daemon, admission, cleanup, liveness and registry policies
+        run: >-
+          python3 -m pytest -q
+          runtime/loop/tests/test_anicca_daemon_codex_only.py
+          runtime/loop/tests/test_fence_reconcile.py::test_admission_fences_are_called_before_lost_fence_leftovers
+          runtime/loop/tests/test_host_cache_cleanup.py
+          runtime/loop/tests/test_macos_loop_registry.py::test_article_daily_declares_its_live_url_fence_reconcile
+          runtime/loop/tests/test_macos_loop_registry.py::test_interval_revenue_agent_loops_that_pile_up_queued_wakes_declare_coalescing
+          runtime/loop/tests/test_money_liveness.py
+          runtime/loop/tests/test_registry_priority_values.py
+
   loop-control:
     name: Loop control contracts (arm64)
-    needs: [loop-control-registry-a, loop-control-registry-b, loop-control-storage, loop-control-contracts]
+    needs: [loop-control-registry-a, loop-control-registry-b, loop-control-storage, loop-control-contracts, loop-control-functions]
     runs-on: ubuntu-latest
     steps:
       - name: All loop control shards passed
-        run: echo "registry A/B, storage, and platform contract shards all passed"
+        run: echo "registry A/B, storage, platform contracts and standalone functions all passed"
 
   writer-eval:
     name: Writer EDD receipt grader

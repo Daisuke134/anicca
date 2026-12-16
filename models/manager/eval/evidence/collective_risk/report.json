@@ -1,0 +1,80 @@
+{
+  "source": "69b3cdac6967058c945c1bab2f453affb0c72ff1a21dc4c4a88f4b0b07aebeac",
+  "groups": 12,
+  "decisions": 72,
+  "round": 6,
+  "judge": "transition_counts",
+  "scores": {
+    "repeat": {
+      "correct": 43,
+      "exact_groups": 2,
+      "mae": 0.9722222222222222,
+      "total_mae": 4.5,
+      "blind": {
+        "fooled": 0.9166666666666666,
+        "ties": 2,
+        "mirrored": 0.9166666666666666,
+        "half_credit": 0.9166666666666666
+      }
+    },
+    "equal": {
+      "correct": 46,
+      "exact_groups": 1,
+      "mae": 0.7222222222222222,
+      "total_mae": 3.6666666666666665,
+      "blind": {
+        "fooled": 1.0,
+        "ties": 1,
+        "mirrored": 0.9166666666666666,
+        "half_credit": 0.9583333333333333
+      }
+    },
+    "base": {
+      "correct": 45,
+      "exact_groups": 2,
+      "mae": 0.9722222222222222,
+      "total_mae": 4.5,
+      "blind": {
+        "fooled": 0.75,
+        "ties": 3,
+        "mirrored": 0.8333333333333334,
+        "half_credit": 0.7916666666666667
+      }
+    },
+    "manager": {
+      "correct": 39,
+      "exact_groups": 1,
+      "mae": 1.1666666666666667,
+      "total_mae": 5.666666666666667,
+      "blind": {
+        "fooled": 0.75,
+        "ties": 1,
+        "mirrored": 0.8333333333333334,
+        "half_credit": 0.7916666666666667
+      }
+    }
+  },
+  "manager_minus": {
+    "repeat": {
+      "delta": 0.19444444444444445,
+      "ci95": [
+        -0.1388888888888889,
+        0.611111111111111
+      ]
+    },
+    "equal": {
+      "delta": 0.4444444444444444,
+      "ci95": [
+        0.19444444444444442,
+        0.8055555555555556
+      ]
+    },
+    "base": {
+      "delta": 0.19444444444444445,
+      "ci95": [
+        -0.08333333333333334,
+        0.5555555555555556
+      ]
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "brier": {
+    "dev_by_turn": 0.24233720431141234,
+    "dev_rate": 0.24456666666666668,
+    "manager": 0.2644761030083606,
+    "qwen": 0.3252365546866764
+  },
+  "by_turn": {
+    "first": {
+      "dev_by_turn": 0.2490234375,
+      "dev_rate": 0.25196250000000003,
+      "manager": 0.48145043167837026,
+      "qwen": 0.5173145140974219
+    },
+    "later": {
+      "dev_by_turn": 0.24099995767369484,
+      "dev_rate": 0.2430875,
+      "manager": 0.22108123727435866,
+      "qwen": 0.28682096280452724
+    }
+  },
+  "dialogues": 128,
+  "is_synthetic_score": true,
+  "manager_minus": {
+    "dev_by_turn": [
+      0.022138898696948236,
+      -0.0007515899090691031,
+      0.044982714671929394
+    ],
+    "dev_rate": [
+      0.019909436341693915,
+      -0.0025839927242978966,
+      0.04249277031618457
+    ],
+    "qwen": [
+      -0.06076045167831578,
+      -0.07196817879620002,
+      -0.05006512225692463
+    ]
+  },
+  "model_calls": 1282,
+  "new_facts_turns": 272,
+  "scope": "New INFORM next turn, conditional Y/N. Not an official Persimmon score.",
+  "sha256": "9ae838c403413be089143c3e3d7755450c74631086a21450160d9481aa6782f4",
+  "source": "Google Research SGD test/dialogues_001.json, CC BY-SA 4.0",
+  "turns": 768
+}

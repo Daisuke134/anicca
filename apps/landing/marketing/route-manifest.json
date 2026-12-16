@@ -8,31 +8,31 @@
       "source": "pages/en.html",
       "public_route": "/",
       "export_path": "index.html",
-      "sha256": "aa88f9b594c4e9188165ce51c6268a01aa913f5cdcf9096fe41601ad9e162f56"
+      "sha256": "c2dda53e053bf996abcf7ff152b1c65afe39402dbc85f5738fb046854c623f18"
     },
     {
       "source": "pages/en.html",
       "public_route": "/en",
       "export_path": "en.html",
-      "sha256": "aa88f9b594c4e9188165ce51c6268a01aa913f5cdcf9096fe41601ad9e162f56"
+      "sha256": "c2dda53e053bf996abcf7ff152b1c65afe39402dbc85f5738fb046854c623f18"
     },
     {
       "source": "pages/ja.html",
       "public_route": "/ja",
       "export_path": "ja.html",
-      "sha256": "1bdd1024ce52b03d3266603b63dd85112f09874a9729c387d591c48d53af1cde"
+      "sha256": "8e7f7806af3f2a136b449872a954a9fc5f60033eccc2ac5683f91d7a4ec41b73"
     },
     {
       "source": "pages/products-en.html",
       "public_route": "/dais",
       "export_path": "dais.html",
-      "sha256": "c9cf8ed0e5caff8233034bacbc696953429141b8835219c23b48d2c14d226ff1"
+      "sha256": "1d1a15a540d83ad4abcc44029307412b2d554a75f9a7682165d56f6620223aee"
     },
     {
       "source": "pages/products.html",
       "public_route": "/dais/ja",
       "export_path": "dais/ja.html",
-      "sha256": "81d4082c3c8b0771dc6d38c22f3624629c4726da5b40d035defa197a999dcd1b"
+      "sha256": "4b4fd01750d064694f728c5d1e71fb6fe585a05161ecd19740133a500e361b46"
     },
     {
       "source": "pages/life-manager-en.html",
@@ -108,6 +108,18 @@
       "public_route": "/cv.pdf",
       "export_path": "cv.pdf",
       "sha256": "d550912d4416133b96d6c57ef40fa3298b1d0a0402bb8dea2e8ee89a4a34d146"
+    },
+    {
+      "source": "pages/managerbench.html",
+      "public_route": "/managerbench",
+      "export_path": "managerbench.html",
+      "sha256": "f35b2f81a92d647c8ee0fc71261bd5d5e5c63c6ee7ee62727be5a72696494384"
+    },
+    {
+      "source": "pages/managerbench-ja.html",
+      "public_route": "/managerbench/ja",
+      "export_path": "managerbench/ja.html",
+      "sha256": "3be05b1772ea5961d7f95399b4b100fbbb101e92588eb4dd782e762b5fad0774"
     }
   ]
 }

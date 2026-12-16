@@ -1,4 +1,6 @@
 """R-15: coordination events come from real open-PR snapshots, not hand-made events."""
+import pytest
+
 from models.manager.simulation.fleet_overlap import (
     check_path,
     fetch_snapshot,
@@ -8,10 +10,10 @@ from models.manager.simulation.fleet_overlap import (
 )
 
 SNAP = [
-    {"number": 1, "head_ref": "a", "draft": False, "created_at": "2026-11-01", "files": ["x.py", "BOARD.md"], "ci_failing": False},
+    {"number": 1, "head_ref": "a", "draft": False, "created_at": "2026-11-01", "files": ["x.py", "BOARD.md"], "ci_failing": False, "rollup": "SUCCESS"},
     {"number": 2, "head_ref": "b", "draft": True, "created_at": "2026-12-05", "files": ["x.py"], "ci_failing": True},
-    {"number": 3, "head_ref": "c", "draft": False, "created_at": "2026-12-10", "files": ["BOARD.md", "y.py"], "ci_failing": False},
-    {"number": 4, "head_ref": "d", "draft": False, "created_at": "2026-12-11", "files": ["z.py"], "ci_failing": False},
+    {"number": 3, "head_ref": "c", "draft": False, "created_at": "2026-12-10", "files": ["BOARD.md", "y.py"], "ci_failing": False, "rollup": "SUCCESS"},
+    {"number": 4, "head_ref": "d", "draft": False, "created_at": "2026-12-11", "files": ["z.py"], "ci_failing": False, "rollup": "SUCCESS"},
 ]
 
 
@@ -54,7 +56,7 @@ def test_fetch_snapshot_pages_and_reads_ci_with_a_fake_api():
         return {"check_runs": [{"conclusion": "success"}, {"conclusion": "failure"}]}
 
     snap = fetch_snapshot("o/r", get_json=fake)
-    assert snap == [{"number": 7, "head_ref": "r", "draft": False, "created_at": "2026-12-11", "files": ["a.py"], "ci_failing": True}]
+    assert snap == [{"number": 7, "head_ref": "r", "draft": False, "created_at": "2026-12-11", "files": ["a.py"], "ci_failing": True, "rollup": "FAILURE"}]
 
 
 def test_cli_check_exits_3_when_someone_already_owns_the_file(tmp_path, capsys):
@@ -85,3 +87,130 @@ def test_cli_reports_stale_owners_without_blocking(tmp_path, capsys):
     out = capsys.readouterr().out
     assert out.startswith("send_message\tBOARD.md")
     assert "stale (ignored): #1, #3" in out
+
+
+@pytest.mark.parametrize(("response", "expected"), [
+    ({"check_runs": [{"conclusion": "success"}, {"conclusion": "skipped"}]}, "SUCCESS"),
+    ({"check_runs": [{"conclusion": "success"}, {"status": "queued", "conclusion": None}]}, "PENDING"),
+    ({"check_runs": [{"status": "in_progress"}, {"conclusion": "cancelled"}]}, "FAILURE"),
+    ({"check_runs": []}, "UNKNOWN"),
+    ({"check_runs": [{"conclusion": "skipped"}]}, "UNKNOWN"),
+    ({"check_runs": [{"conclusion": "success"}], "total_count": 101}, "UNKNOWN"),
+])
+def test_fetch_snapshot_preserves_ci_evidence(response, expected):
+    def fake(url):
+        if "/pulls?" in url:
+            return [{"number": 7, "head": {"ref": "b", "sha": "abc"}}]
+        if "/status?" in url:
+            return {"state": "pending", "total_count": 0, "statuses": []}
+        return [] if "/files?" in url else response
+
+    pr, = fetch_snapshot("o/r", get_json=fake)
+    assert pr["rollup"] == expected
+    assert pr["ci_failing"] == (expected == "FAILURE")
+
+
+@pytest.mark.parametrize(("fields", "reason"), [
+    ({"rollup": "PENDING"}, "already_owned_ci_pending"),
+    ({"rollup": None}, "already_owned_ci_unknown"),
+    ({"ci_failing": False}, "already_owned_ci_unknown"),
+    ({"rollup": "SUCCESS"}, "already_owned_and_green"),
+])
+def test_preflight_describes_observed_ci_without_duplicating_work(tmp_path, capsys, fields, reason):
+    import json
+    p = tmp_path / "snapshot.json"
+    p.write_text(json.dumps([{"number": 7, "created_at": "2026-12-13", "files": ["a"], **fields}]))
+    assert main(["--snapshot", str(p), "--active-since", "2026-12-07", "--check", "a"]) == 3
+    assert capsys.readouterr().out == f"pass\ta\t{reason} by #7\n"
+
+
+def test_preflight_does_not_list_pending_owners_as_green():
+    pending = {"number": 7, "files": ["a"], "rollup": "PENDING"}
+    green = {"number": 8, "files": ["a"], "rollup": "SUCCESS"}
+    failed = {"number": 9, "files": ["a"], "rollup": "FAILURE"}
+    assert check_path([pending, green, failed], "a").reason == "already_owned_and_green by #8"
+    assert check_path([failed], "a").reason == "ci_recovery"
+    assert check_path([dict(green, ci_failing=True)], "a").reason == "ci_recovery"
+    assert fleet_overlap_summary([failed], stale_before="2026-12-01")["ci_failing"] == 1
+
+
+@pytest.mark.parametrize(("check", "context", "expected"), [
+    ("success", "pending", "PENDING"),
+    ("success", "error", "FAILURE"),
+    (None, "failure", "FAILURE"),
+    (None, "success", "PENDING"),
+    ("failure", "pending", "FAILURE"),
+    ("success", "success", "SUCCESS"),
+    ("no_runs", "success", "SUCCESS"),
+    ("no_runs", "failure", "FAILURE"),
+    ("neutral", "success", "SUCCESS"),
+    ("skipped", "success", "SUCCESS"),
+    ("unrecognized", "success", "UNKNOWN"),
+])
+def test_snapshot_respects_commit_status_contexts(check, context, expected):
+    def fake(url):
+        if "/pulls?" in url:
+            return [{"number": 1, "head": {"ref": "branch", "sha": "abc"}}]
+        if "/files?" in url:
+            return [{"filename": "x"}]
+        if "/status?" in url:
+            return {"state": context, "total_count": 1, "statuses": [{"state": context}]}
+        if check == "no_runs":
+            return {"total_count": 0, "check_runs": []}
+        return {"total_count": 1, "check_runs": [{"conclusion": check}]}
+
+    pr, = fetch_snapshot("o/r", get_json=fake)
+    assert pr["rollup"] == expected
+    assert check_path([pr], "x").tool == ("send_message" if expected == "FAILURE" else "pass")
+
+
+def test_would_pass_reflects_other_owners_not_the_task_itself():
+    prs = [{"number": n, "files": ["a"], "rollup": s}
+           for n, s in enumerate(("SUCCESS", "FAILURE", "ERROR"), start=1)]
+    events = overlap_events(prs)
+    for i, event in enumerate(events):
+        others = prs[:i] + prs[i+1:]
+        assert event.ci_failing == (check_path(others, "a").reason == "ci_recovery")
+    summary = fleet_overlap_summary(prs, stale_before="2026-12-01")
+    assert summary["would_pass"] == 2 and summary["overlapping_prs"] == 3
+
+
+def _paged_files(count, *, reported=None, sha="same"):
+    def get(url):
+        pr = {"number": 17, "head": {"sha": "same", "ref": "large"}}
+        if "/pulls?" in url:
+            return [pr]
+        if "/files?" in url:
+            start = (int(url.rsplit("=", 1)[1]) - 1) * 100
+            return [{"filename": f"src/{i}"} for i in range(start, min(start + 100, count))]
+        if url.endswith("/pulls/17"):
+            return {"changed_files": reported, "head": {"sha": sha}}
+        return {"total_count": 0, "check_runs": []}
+    return get
+
+
+@pytest.mark.parametrize("count", [301, 516, 3000])
+def test_ownership_after_page_three(count):
+    snapshot = fetch_snapshot("o/r", get_json=_paged_files(count, reported=count))
+    last = f"src/{count - 1}"
+    assert check_path(snapshot, last).tool == "pass"
+    snapshot.append({"number": 18, "files": [last]})
+    assert fleet_overlap_summary(snapshot, stale_before="")["overlapping_prs"] == 2
+
+
+@pytest.mark.parametrize("reported,sha", [(3001, "same"), (3000, "changed"), (None, "same")])
+def test_no_clearance_when_files_at_github_cap_cannot_be_verified(reported, sha):
+    with pytest.raises(ValueError, match="incomplete file list"):
+        fetch_snapshot("o/r", get_json=_paged_files(3000, reported=reported, sha=sha))
+
+
+def test_full_pr_page_cannot_silently_hide_next_owner():
+    def api(url):
+        if "/pulls?" in url:
+            start = (int(url.rsplit("=", 1)[1]) - 1) * 100
+            return [{"number": i, "head": {"sha": str(i), "ref": "dev"}}
+                    for i in range(start, min(101, start + 100))]
+        return [] if "/files?" in url else {"total_count": 0, "check_runs": []}
+    with pytest.raises(ValueError, match="incomplete PR list"):
+        fetch_snapshot("o/r", get_json=api, max_pages=1)
+    assert len(fetch_snapshot("o/r", get_json=api, max_pages=2)) == 101

@@ -19,11 +19,13 @@ def _make_real_traces(n: int) -> list[dict]:
         sl = CORE_SLICES[i % len(CORE_SLICES)]
         action = "pass" if i % 2 == 0 else "send_message"
         traces.append({
+            "case_id": f"real_case_{i:03d}",
             "prompt": f"Real user trace #{i} in slice {sl} (email user{i}@example.com)",
             "expected_action": action,
             "slice_name": sl,
             "locale": "ja" if i % 2 == 0 else "en",
             "is_synthetic": False,
+            "source_dataset": "anicca_real_trace",
         })
     return traces
 

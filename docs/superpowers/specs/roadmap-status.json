@@ -77,9 +77,10 @@
       "wave": 1,
       "passes": false,
       "evidence": [
-        "anicca-ops#1880 team/research/r05-appstore-jp-funnel-2026-12-12.md: JP 0/60 PV is borderline (p=0.049 vs 4.9% avg, 95% upper 6.0%); PPO needs ~445-1,991 PV/arm and allows one test at a time (EN lock-screen test running)."
+        "anicca-ops#1880 team/research/r05-appstore-jp-funnel-2026-12-12.md: JP 0/60 PV is borderline (p=0.049 vs 4.9% avg, 95% upper 6.0%); PPO needs ~445-1,991 PV/arm and allows one test at a time (EN lock-screen test running).",
+        "anicca-ops#2095 (2026-12-15): ASC 1.12.4 READY_FOR_SALE. JP Dec 5-11: 27 product page views, 2 first-time downloads (both 1.12.3). Postiz Dec 8-15 JST: 10 Instagram and 6 YouTube PUBLISHED, metrics on 15/16. Separate windows, no attribution."
       ],
-      "gap": "Analysis only. App Store JP change needs the 1.12.4 submission and fresh ASC numbers; Instagram and YouTube need account re-auth and public posts.",
+      "gap": "Verify JP listing changes and measure new-version acquisition. Confirm current publishing access and campaign-level attribution. Historical Postiz delivery does not establish current OAuth scope.",
       "needs": [
         "public-post",
         "account-access"
@@ -127,9 +128,10 @@
         "anicca#9792 added youtube_live_arena.py",
         "anicca#9797 added youtube_live_runner.py (chat windows, guardrail, TTS chunker)",
         "anicca#9801 times the model call itself (decide_with_model) and lets the arena take a real policy instead of the oracle label",
-        "anicca#9816 CPU probe on fixture chat; see also #9835."
+        "anicca#9816 CPU probe on fixture chat; see also #9835.",
+        "feat/r08-separate-speech-latency-metrics: YouTubeLiveArena.run_paired_ab now separates decision_accuracy, missed_interventions/miss_rate, unwanted_speech_count/unwanted_speech_rate, and stage-wise mic_to_audio_p95_ms (fail-closed None when stt_ms/tts_ms are unmeasured; 26 tests pass)."
       ],
-      "gap": "Real inference on fixture chat does not establish live end-to-end latency. Measure decision accuracy, misses, unwanted speech and microphone-to-audio p95 separately.",
+      "gap": "Instrumentation separates decision accuracy, misses, unwanted speech and mic-to-audio p95, but live microphone-to-audio hardware measurement is still unmeasured.",
       "needs": []
     },
     {
@@ -156,9 +158,11 @@
       "evidence": [
         "anicca#9786 sends consented v2 records from V13",
         "anicca#9827: models/manager/product/consented_record_count.py counts real (is_synthetic=False), research-consented v2 decisions per surface via the ManagerBench exporter; exporter now drops every case of a person who revoked consent and treats a missing is_synthetic as synthetic; 5 tests (2 red before the exporter fix)",
-        "anicca-ops#2038 preserves distinct no-send cases. anicca#9969 regression for synthetic participant outcomes."
+        "anicca-ops#2038 preserves distinct no-send cases. anicca#9969 regression for synthetic participant outcomes.",
+        "anicca#10030 exposes orphan delivery/open events. In a failed upload fixture, 2 unmatched callbacks for 1 case add no decision or linked outcome.",
+        "anicca#10032 checks pending account deletion and repair before exporting a co-located SQLite store. A standalone journal cannot establish current account state. Both checks used fixtures."
       ],
-      "gap": "Production eligible count unknown. Verify deployed v2 ingestion including withdrawals, identity continuity, authenticated provenance and durable storage. Reconcile dropped events before use. Count consented cases, people and outcome coverage by arm, first 50 then 100.",
+      "gap": "Production eligible count unknown. Verify authenticated, durable ingestion and deletion on the deployed service. Reconcile unmatched events by case and person, then count current consented, non-synthetic iOS decisions, distinct people and linked outcomes by arm at 50 and 100.",
       "needs": [
         "app-release"
       ]
@@ -185,9 +189,10 @@
         "anicca PR (this): models/manager/posttrain/training_sources.py data-rights lanes (osim-8b-mid MIT, Psych-101 Apache-2.0 read from publisher pages 2026-12-12; SocSci210, OdysSim corpus, MaMe-Re unknown -> research lane only) + osim_posttrain_plan.py QLoRA plan, <<choice>> prompt/completion pairs, DR-weighted CORO targets, preflight; 15 unit tests pass",
         "anicca-ops#1882 (merged 41e9aa6): Colab stage-1 job osim_stage1_job.py, QLoRA on Psych-101 choices with a base vs adapter held-out choice NLL receipt; run queued to @command-code T1212-1230-R12-OSIM-STAGE1-COLAB.",
         "2026-12-13 JST: reproduced without Colab OAuth; no receipt.json; Command Code judged non-responsive and the run reassigned to Codex (anicca-ops#1940 issuecomment-7658015707, due within 2026-12-13 JST)",
-        "anicca-ops/team/bench/colab/runs/osim8b-stage1-20261213-043747/receipt.json: 24 optimizer steps, 192 examples, participant-holdout choice NLL 0.827236 to 0.689601."
+        "anicca-ops/team/bench/colab/runs/osim8b-stage1-20261213-043747/receipt.json: 24 optimizer steps, 192 examples, participant-holdout choice NLL 0.827236 to 0.689601.",
+        "2026-12-15 JST: anicca-ops#2058 and anicca-ops#2062 team/bench/colab/osim_mlx, pinned Psych-101 study-dev-v1. Fresh M4 4-bit OSim-8B-Mid rank-8 adapter 8873232b0d4be2b2db54aa3c816c4ed8e6c40ffa3150a61854ed2d07398ffd90, 33 steps across 33 study groups. Saved privately and reloaded in another process. Mean choice NLL 0.847975 to 0.764846 on 24 dev transcripts, 8 other groups, 1,076 choice tokens. Paired transcript wins 23/24. Development only. Earlier Colab weights not recovered."
       ],
-      "gap": "Adapter recovery unverified (anicca-ops/team/command-code/out/T1213-0330-R12-STAGE1-RERUN.md). Verify digest, reload and rescore on unseen studies against baselines. Stage 2 still requires R-10, CORO and DR checks.",
+      "gap": "Verify wider independent study-level comparisons and simple baselines. This small rehearsal cannot establish generalization or causal uplift. Stage 2 still requires verified consent, linkage, treatment propensities, CORO and DR. Do not promote on this result.",
       "needs": [
         "gpu"
       ]

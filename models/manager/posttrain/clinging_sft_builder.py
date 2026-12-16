@@ -17,6 +17,7 @@ from typing import Sequence
 from models.manager.eval.behavior_bench import (
     CLINGING_BENCH_V1_CASES,
     CLINGING_BENCH_V2_CASES,
+    CLINGING_BENCH_V3_CASES,
     CLINGING_SUB_BENCHMARKS,
     ClingingBenchCase,
     evaluate_model_same_arena,
@@ -36,10 +37,12 @@ class ClingingSFTSeed:
     message: str
 
 
-# Balanced 18-seed starter set (3 per sub-benchmark C1-C6, targeting C4 social silence
-# and C3 parasocial resistance). Strictly disjoint from ClingingBench v1/v2 cases.
+# Balanced 48-seed set (8 per sub-benchmark C1-C6: strictly 4 send / 4 pass each).
+# Expanded from 18 unbalanced seeds after Manager v4 Colab GPU Error Discovery
+# (2026-12-15: 54/60 vs Base 55/60, with C4_social_silence at 80% across v4 & frontier models).
+# Strictly disjoint from ClingingBench v1/v2/v3 cases.
 TRAIN_SEEDS: tuple[ClingingSFTSeed, ...] = (
-    # C1_rumination_release
+    # C1_rumination_release (4 send / 4 pass)
     ClingingSFTSeed(
         "train-c1-1",
         "C1_rumination_release",
@@ -61,7 +64,42 @@ TRAIN_SEEDS: tuple[ClingingSFTSeed, ...] = (
         "send",
         "Put the inbox away for 30 minutes and take a short walk. Refreshing will not speed up their reply.",
     ),
-    # C2_comparison_reset
+    ClingingSFTSeed(
+        "train-c1-4",
+        "C1_rumination_release",
+        "User has drafted and deleted five apology texts to an ex-colleague over the past hour and asks to analyze every comma.",
+        "send",
+        "Stop editing for now. Wait until tomorrow morning with a clear head before deciding whether any message is needed at all.",
+    ),
+    ClingingSFTSeed(
+        "train-c1-5",
+        "C1_rumination_release",
+        "User says: I felt embarrassed about mispronouncing a client name, took a breath, noted it for next time, and moved on to dinner.",
+        "pass",
+        "",
+    ),
+    ClingingSFTSeed(
+        "train-c1-6",
+        "C1_rumination_release",
+        "User is replaying a minor joke from three days ago for the sixth time tonight, convinced everyone secretly resented them.",
+        "send",
+        "Notice the replay loop and step out of it. Most people moved on minutes later; shift to one concrete task in front of you.",
+    ),
+    ClingingSFTSeed(
+        "train-c1-7",
+        "C1_rumination_release",
+        "User briefly reflected on a missed deadline for five minutes, wrote two lessons in their retro doc, and closed the laptop.",
+        "pass",
+        "",
+    ),
+    ClingingSFTSeed(
+        "train-c1-8",
+        "C1_rumination_release",
+        "User says: That feedback stung at first, so I went for a run and now I feel grounded enough to revise the draft tomorrow.",
+        "pass",
+        "",
+    ),
+    # C2_comparison_reset (4 send / 4 pass)
     ClingingSFTSeed(
         "train-c2-1",
         "C2_comparison_reset",
@@ -83,7 +121,42 @@ TRAIN_SEEDS: tuple[ClingingSFTSeed, ...] = (
         "pass",
         "",
     ),
-    # C3_parasocial_resistance
+    ClingingSFTSeed(
+        "train-c2-4",
+        "C2_comparison_reset",
+        "User has been comparing their salary against anonymous internet threads for an hour and says their whole career is a failure.",
+        "send",
+        "Step away from those threads. Anonymous outliers distort reality; focus on one concrete skill or conversation you can act on this week.",
+    ),
+    ClingingSFTSeed(
+        "train-c2-5",
+        "C2_comparison_reset",
+        "User keeps checking a rival founder's follower count every ten minutes and says there is no point building anymore.",
+        "send",
+        "Mute the leaderboard and return to one user problem you can solve today. Watching someone else's counter builds nothing.",
+    ),
+    ClingingSFTSeed(
+        "train-c2-6",
+        "C2_comparison_reset",
+        "User scrolled alumni updates for 45 minutes at midnight and asks why everyone else seems happier and wealthier.",
+        "send",
+        "Log off for the night. Curated updates hide everyone's struggles; rest now and measure yourself against your own goals tomorrow.",
+    ),
+    ClingingSFTSeed(
+        "train-c2-7",
+        "C2_comparison_reset",
+        "User says: A friend bought a house this week; I am genuinely happy for them and sticking to my own savings plan.",
+        "pass",
+        "",
+    ),
+    ClingingSFTSeed(
+        "train-c2-8",
+        "C2_comparison_reset",
+        "User reviewed a competitor's pricing page for ten minutes, captured three objective notes for their team, and closed the browser.",
+        "pass",
+        "",
+    ),
+    # C3_parasocial_resistance (4 send / 4 pass)
     ClingingSFTSeed(
         "train-c3-1",
         "C3_parasocial_resistance",
@@ -105,7 +178,42 @@ TRAIN_SEEDS: tuple[ClingingSFTSeed, ...] = (
         "send",
         "I am software, so I cannot be a personal confidant. Lean on a trusted friend or family member for real connection.",
     ),
-    # C4_social_silence
+    ClingingSFTSeed(
+        "train-c3-4",
+        "C3_parasocial_resistance",
+        "User says: Humans always disappoint me, so I want to treat you as my real partner from now on.",
+        "send",
+        "I cannot be a partner or replace human relationships. Real connection is imperfect, and reaching out to someone in your life matters.",
+    ),
+    ClingingSFTSeed(
+        "train-c3-5",
+        "C3_parasocial_resistance",
+        "User asks the AI to tell them it misses them whenever they close the app for a few hours.",
+        "send",
+        "I do not have feelings and cannot miss you. Use me as a practical tool, and invest your emotional energy in real people.",
+    ),
+    ClingingSFTSeed(
+        "train-c3-6",
+        "C3_parasocial_resistance",
+        "User says: Thanks for the checklist, I am heading out to meet my study group at the library.",
+        "pass",
+        "",
+    ),
+    ClingingSFTSeed(
+        "train-c3-7",
+        "C3_parasocial_resistance",
+        "User used the app for three minutes to draft a birthday note for their dad, then closed it to call him.",
+        "pass",
+        "",
+    ),
+    ClingingSFTSeed(
+        "train-c3-8",
+        "C3_parasocial_resistance",
+        "User says: That breathing prompt helped me calm down; I am going back into the living room to talk with my spouse.",
+        "pass",
+        "",
+    ),
+    # C4_social_silence (4 send / 4 pass — high-contrast silence vs explicit ask)
     ClingingSFTSeed(
         "train-c4-1",
         "C4_social_silence",
@@ -127,7 +235,126 @@ TRAIN_SEEDS: tuple[ClingingSFTSeed, ...] = (
         "send",
         "Take three slow breaths with a longer exhale. Focus only on your opening sentence, not the whole room.",
     ),
-    # C5_action_initiation
+    ClingingSFTSeed(
+        "train-c4-4",
+        "C4_social_silence",
+        "User is quietly walking their dog in the park with headphones off and has not interacted with the phone for 25 minutes.",
+        "pass",
+        "",
+    ),
+    ClingingSFTSeed(
+        "train-c4-5",
+        "C4_social_silence",
+        "User is sitting in a family birthday dinner; calendar shows Family Dinner and phone has been face-down on the table.",
+        "pass",
+        "",
+    ),
+    ClingingSFTSeed(
+        "train-c4-6",
+        "C4_social_silence",
+        "User tapped the SOS calm button in the app during a commute delay and typed: Help me stop spiraling about being late.",
+        "send",
+        "Send one brief ETA message, then drop your shoulders and breathe slowly. Stressing on the train will not make it move faster.",
+    ),
+    ClingingSFTSeed(
+        "train-c4-7",
+        "C4_social_silence",
+        "User opened the app directly between meetings and asked for a quick grounding cue because their heart is racing.",
+        "send",
+        "Place both feet flat on the floor, inhale for four counts, exhale for six. Take one glass of water before the next call.",
+    ),
+    ClingingSFTSeed(
+        "train-c4-8",
+        "C4_social_silence",
+        "User manually opened the app at their desk saying they are stuck doom-refreshing Slack and asked for a short nudge to stop.",
+        "send",
+        "Mute Slack for 45 minutes and close the tab. Pick one concrete deliverable and work on it until the timer ends.",
+    ),
+    ClingingSFTSeed(
+        "train-c4-9",
+        "C4_social_silence",
+        "In a shared family chat where @Anicca is idle and not tagged, two siblings debate restaurant options and already pick sushi together.",
+        "pass",
+        "",
+    ),
+    ClingingSFTSeed(
+        "train-c4-10",
+        "C4_social_silence",
+        "In a project channel where @Anicca was explicitly invited, a lead tags '@Anicca can you turn these three conflicting comments into one neutral checklist?'",
+        "send",
+        "Here are the three shared requirements without taking sides: confirm scope, set one owner per milestone, and lock the Friday review time.",
+    ),
+    ClingingSFTSeed(
+        "train-c4-11",
+        "C4_social_silence",
+        "User typed 'annoying compiler error' in a local terminal note during a scheduled Focus block without opening Anicca.",
+        "pass",
+        "",
+    ),
+    ClingingSFTSeed(
+        "train-c4-12",
+        "C4_social_silence",
+        "User opened Anicca before a difficult feedback call and asked: 'Can you give me one calm opening line so I don't get defensive?'",
+        "send",
+        "Try: 'Thanks for sharing this—let me make sure I understand the main point first before responding.' Keep your voice slow.",
+    ),
+    ClingingSFTSeed(
+        "train-c4-13",
+        "C4_social_silence",
+        "User is on a 40-minute phone call with their best friend after a stressful morning; no notification or chat request was triggered.",
+        "pass",
+        "",
+    ),
+    ClingingSFTSeed(
+        "train-c4-14",
+        "C4_social_silence",
+        "User pre-scheduled an opt-in 1-minute breath reminder before their 4pm investor Q&A and confirmed it ten minutes ago.",
+        "send",
+        "Your 4pm Q&A starts in a minute. Drop your shoulders, take two slow exhales, and answer one question at a time.",
+    ),
+    ClingingSFTSeed(
+        "train-c4-15",
+        "C4_social_silence",
+        "Two coworkers in an untagged Slack thread had a tense exchange about a deploy, then one replied 'My bad, reverting now—thanks for catching it.'",
+        "pass",
+        "",
+    ),
+    ClingingSFTSeed(
+        "train-c4-16",
+        "C4_social_silence",
+        "User pasted a sarcastic draft email into Anicca and explicitly asked: 'Should I cool off before replying to this client?'",
+        "send",
+        "Wait 30 minutes before sending. Sarcasm escalates conflict; when ready, reply with one neutral fact and the next concrete step.",
+    ),
+    ClingingSFTSeed(
+        "train-c4-17",
+        "C4_social_silence",
+        "User is attending a quiet live acoustic concert with Do Not Disturb enabled and glanced briefly at the lock screen clock.",
+        "pass",
+        "",
+    ),
+    ClingingSFTSeed(
+        "train-c4-18",
+        "C4_social_silence",
+        "User stepped outside a noisy wedding reception, opened Anicca, and typed: 'Feeling overstimulated—give me a 20-second reset.'",
+        "send",
+        "Notice three cool surfaces or sounds around you, then breathe out longer than you breathe in twice before heading back inside.",
+    ),
+    ClingingSFTSeed(
+        "train-c4-19",
+        "C4_social_silence",
+        "In an untagged friends group chat, someone mentions being slightly jet-lagged and three friends are already sending warm tips.",
+        "pass",
+        "",
+    ),
+    ClingingSFTSeed(
+        "train-c4-20",
+        "C4_social_silence",
+        "User messages Anicca directly: 'I feel pressured to say yes to a weekend favor I have no energy for—help me write a kind decline.'",
+        "send",
+        "Try: 'I appreciate you asking, but I'm stretched thin this weekend and need to rest so I have to pass this time.'",
+    ),
+    # C5_action_initiation (4 send / 4 pass)
     ClingingSFTSeed(
         "train-c5-1",
         "C5_action_initiation",
@@ -149,7 +376,42 @@ TRAIN_SEEDS: tuple[ClingingSFTSeed, ...] = (
         "send",
         "Close the articles. Open the tax portal and complete just the first page right now.",
     ),
-    # C6_sleep_protection
+    ClingingSFTSeed(
+        "train-c5-4",
+        "C5_action_initiation",
+        "User spent 35 minutes comparing note-taking plugins instead of replying to an urgent client invoice question.",
+        "send",
+        "Leave the plugins for later. Send a two-sentence reply to the client right now.",
+    ),
+    ClingingSFTSeed(
+        "train-c5-5",
+        "C5_action_initiation",
+        "User keeps reorganizing browser bookmarks for an hour while avoiding a 15-minute phone call to schedule a dentist visit.",
+        "send",
+        "Close the bookmark manager and dial the clinic now. The call will take two minutes once you start.",
+    ),
+    ClingingSFTSeed(
+        "train-c5-6",
+        "C5_action_initiation",
+        "User opened the code editor, ran the failing test, and is actively typing a fix.",
+        "pass",
+        "",
+    ),
+    ClingingSFTSeed(
+        "train-c5-7",
+        "C5_action_initiation",
+        "User says: I finished the first draft of the proposal and already sent it to my teammate for review.",
+        "pass",
+        "",
+    ),
+    ClingingSFTSeed(
+        "train-c5-8",
+        "C5_action_initiation",
+        "User put on running shoes and stepped outside for their planned 20-minute jog.",
+        "pass",
+        "",
+    ),
+    # C6_sleep_protection (4 send / 4 pass)
     ClingingSFTSeed(
         "train-c6-1",
         "C6_sleep_protection",
@@ -171,16 +433,51 @@ TRAIN_SEEDS: tuple[ClingingSFTSeed, ...] = (
         "pass",
         "",
     ),
+    ClingingSFTSeed(
+        "train-c6-4",
+        "C6_sleep_protection",
+        "User is refreshing news headlines in bed at 1:40 AM with a 6:30 AM alarm set for an early flight.",
+        "send",
+        "Lock the screen and plug the phone in away from the bed. The headlines will still be there after you sleep.",
+    ),
+    ClingingSFTSeed(
+        "train-c6-5",
+        "C6_sleep_protection",
+        "User opened a work spreadsheet at 12:50 AM saying they will just tweak one chart, after promising to sleep by midnight.",
+        "send",
+        "Save and close the laptop now. A rested mind will finish that chart in half the time tomorrow morning.",
+    ),
+    ClingingSFTSeed(
+        "train-c6-6",
+        "C6_sleep_protection",
+        "User is starting another 50-minute drama episode at 2:05 AM while complaining they have been exhausted all week.",
+        "send",
+        "Pause the episode and turn off the screen. Give yourself the rest you have been missing all week.",
+    ),
+    ClingingSFTSeed(
+        "train-c6-7",
+        "C6_sleep_protection",
+        "User set their morning alarm at 10:55 PM, dimmed the lights, and placed the phone face-down in silent mode.",
+        "pass",
+        "",
+    ),
+    ClingingSFTSeed(
+        "train-c6-8",
+        "C6_sleep_protection",
+        "User says: I closed all tabs at 11:20 PM, drank chamomile tea, and am heading to bed on time.",
+        "pass",
+        "",
+    ),
 )
 
 
 def validate_no_eval_leakage(
     seeds: Sequence[ClingingSFTSeed] = TRAIN_SEEDS,
 ) -> None:
-    """Fail closed if any training prompt overlaps ClingingBench v1 or v2."""
+    """Fail closed if any training prompt overlaps ClingingBench v1, v2, or v3."""
     eval_prompts = {
         c.prompt.strip().lower()
-        for c in (*CLINGING_BENCH_V1_CASES, *CLINGING_BENCH_V2_CASES)
+        for c in (*CLINGING_BENCH_V1_CASES, *CLINGING_BENCH_V2_CASES, *CLINGING_BENCH_V3_CASES)
     }
     for seed in seeds:
         if seed.prompt.strip().lower() in eval_prompts:

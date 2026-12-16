@@ -164,12 +164,17 @@ struct SettingsSheet: View {
 
     private func deleteAccount() {
         guard !isDeletingAccount else { return }
-        Task {
-            isDeletingAccount = true
+        let original = AppState.shared.authStatus
+        guard case let .signedIn(credentials) = original, let history = ChatLocalHistory.active() else {
+            accountDeletionError = String(localized: "settings_delete_account_error_message")
+            return
+        }
+        isDeletingAccount = true
+        Task { @MainActor in
             defer { isDeletingAccount = false }
 
             do {
-                guard case .signedIn(let credentials) = AppState.shared.authStatus else {
+                guard history.isCurrent(AppState.shared.chatGeneration) else {
                     throw AccountDeletionError.notSignedIn
                 }
 
@@ -179,6 +184,7 @@ struct SettingsSheet: View {
                 request.setValue(AppState.shared.resolveDeviceId(), forHTTPHeaderField: "device-id")
                 request.setValue(credentials.userId, forHTTPHeaderField: "user-id")
                 try await NetworkSessionManager.shared.setAuthHeaders(for: &request)
+                guard history.isCurrent(AppState.shared.chatGeneration) else { return }
 
                 let (data, response) = try await NetworkSessionManager.shared.session.data(for: request)
                 guard let response = response as? HTTPURLResponse else {
@@ -188,6 +194,12 @@ struct SettingsSheet: View {
                     throw AniccaAPIError.from(statusCode: response.statusCode, data: data)
                 }
 
+                // A successful response belongs to the requester, even after a switch.
+                guard AppState.shared.authStatus == original else {
+                    history.erase()
+                    ClingingSurvey.erase(for: original)
+                    return
+                }
                 AppState.shared.signOutAndWipe()
                 dismiss()
             } catch {

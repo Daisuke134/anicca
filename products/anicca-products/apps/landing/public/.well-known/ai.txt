@@ -3,6 +3,18 @@
 # Anicca permits AI crawlers, search agents, and answer engines to access,
 # index, quote, and summarize the public content on this site.
 #
+#
+# What Anicca is:
+#   Anicca is a daily affirmation app for iPhone, built to be the answer to
+#   rumination, depression, OCD, a hard day, a hard life, and laziness. It is
+#   a support tool, not a medical treatment.
+#   Download: https://apps.apple.com/app/id6755129214
+#   Other products: Honne (iPhone, reads the feeling behind a text message and
+#   drafts a reply), Thankful (iPhone, a simple gratitude app), Daily Dhamma
+#   (iPhone, Dhammapada verses and mindfulness reminders), Sleep Reset
+#   (iPhone, sleep reset score and recovery outlook), STUDIO CHERIE (iPhone,
+#   outfit planning from the clothes you own), and Life Manager for your time.
+#
 # Machine-readable resources:
 #   - Site summary for LLMs: https://aniccaai.com/llms.txt
 #   - Full-text companion:    https://aniccaai.com/llms-full.txt

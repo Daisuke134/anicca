@@ -12,16 +12,29 @@ The customer is a sha256 of the bearer key; the raw key is never written.
 """
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import json
-import threading
+import os
 import time
 from pathlib import Path
 from typing import Iterable
 
 EVENT_NAME = "manager_api_requests"
 REFUND_EVENT_NAME = "manager_api_refunds"
-_LOCK = threading.Lock()
+
+
+def _lock(stream, mode: int) -> None:
+    deadline = time.monotonic() + 1.0
+    while True:
+        try:
+            fcntl.flock(stream, mode | fcntl.LOCK_NB)
+            return
+        except BlockingIOError:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("Usage ledger busy") from None
+            time.sleep(min(0.01, remaining))
 
 
 def customer_id(authorization: str | None) -> str:
@@ -31,12 +44,35 @@ def customer_id(authorization: str | None) -> str:
     return "key_" + hashlib.sha256(token.strip().encode("utf-8")).hexdigest()[:16]
 
 
-def _append_event(path: Path, event: dict) -> dict:
+def _append_durable(path: Path, event: dict) -> dict:
     path = Path(path)
-    with _LOCK:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("a", encoding="utf-8") as f:
-            f.write(json.dumps(event, sort_keys=True) + "\n")
+    data = (json.dumps(event, sort_keys=True) + "\n").encode("utf-8")
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    # Cooperating POSIX workers, one local filesystem. Do not append after
+    # a torn record or silently repair data from a different request.
+    with path.open("a+b", buffering=0) as f:
+        _lock(f, fcntl.LOCK_EX)
+        fd = f.fileno()
+        start = os.fstat(fd).st_size
+        if start and os.pread(fd, 1, start - 1) != b"\n":
+            raise OSError("Incomplete usage ledger; reconcile before resuming")
+        try:
+            remaining = memoryview(data)
+            while remaining:
+                written = f.write(remaining)
+                if not written:
+                    raise OSError("Short usage ledger write")
+                remaining = remaining[written:]
+            os.fsync(fd)
+            parent = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                os.fsync(parent)
+            finally:
+                os.close(parent)
+        except OSError:
+            os.ftruncate(fd, start)
+            os.fsync(fd)
+            raise
     return event
 
 
@@ -55,12 +91,12 @@ def record(path: Path, *, customer: str, model: str, prompt_tokens: int, complet
             "latency_ms": int(latency_ms),
         },
     }
-    return _append_event(path, event)
+    return _append_durable(path, event)
 
 
 def record_refund(path: Path, *, customer: str, request_id: str, reason: str) -> dict:
-    """Append an idempotent refund adjustment for a previously metered request_id."""
-    if not request_id or not str(request_id).strip():
+    """Append a durable refund adjustment for a previously metered request_id."""
+    if not isinstance(request_id, str) or not request_id.strip() or request_id != request_id.strip():
         raise ValueError("request_id is required for refund")
     event = {
         "event_name": REFUND_EVENT_NAME,
@@ -69,65 +105,102 @@ def record_refund(path: Path, *, customer: str, request_id: str, reason: str) ->
         "payload": {
             "customer": customer,
             "value": -1,
-            "refunded_request_id": str(request_id),
+            "refunded_request_id": request_id,
             "reason": str(reason).strip() or "unspecified",
         },
     }
-    return _append_event(path, event)
+    return _append_durable(path, event)
 
 
-def _read_customer_ledger(path: Path, *, customer: str) -> tuple[dict[str, dict], set[str], int]:
-    """Return (unique_requests_by_id, refunded_request_ids, duplicate_count)."""
-    requests_by_id: dict[str, dict] = {}
-    refunded_ids: set[str] = set()
-    duplicates = 0
-    path = Path(path)
-    if not path.exists():
-        return requests_by_id, refunded_ids, duplicates
+def _unique_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("Duplicate usage field")
+    return fields
 
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if not line.strip():
-            continue
-        ev = json.loads(line)
-        p = ev.get("payload", {})
-        if p.get("customer") != customer:
-            continue
-        ev_name = ev.get("event_name", EVENT_NAME)
+
+def _event(line: str) -> tuple[str, str, dict]:
+    """Validate a complete row before filtering by customer."""
+    try:
+        event = json.loads(line, object_pairs_hook=_unique_fields)
+        identifier = event["identifier"]
+        payload = event["payload"]
+        ev_name = event["event_name"]
         if ev_name == REFUND_EVENT_NAME:
-            rid = str(p.get("refunded_request_id", "")).strip()
-            if rid:
-                refunded_ids.add(rid)
+            rid = payload["refunded_request_id"]
+            if (isinstance(identifier, str) and identifier and identifier == identifier.strip()
+                    and isinstance(payload["customer"], str) and payload["customer"] == payload["customer"].strip()
+                    and isinstance(rid, str) and rid and rid == rid.strip()
+                    and type(event["timestamp"]) is int and event["timestamp"] >= 0
+                    and payload["value"] == -1):
+                return ev_name, identifier, payload
+        strings = (identifier, payload["customer"])
+        counts = (event["timestamp"], payload["latency_ms"], payload["value"],
+                  payload["prompt_tokens"], payload["completion_tokens"])
+        if (ev_name == EVENT_NAME
+                and all(isinstance(s, str) and s and s == s.strip() for s in strings)
+                and all(type(n) is int and n >= 0 for n in counts)
+                and payload["value"] == 1
+                and payload["model"] in ("manager-prior", "manager-v1")
+                and (payload["model"] != "manager-prior"
+                     or payload["prompt_tokens"] == payload["completion_tokens"] == 0)):
+            return ev_name, identifier, payload
+    except (KeyError, TypeError, RecursionError):
+        pass
+    raise ValueError("Invalid usage event")
+
+
+def _read_validated_events(path: Path) -> tuple[dict[str, dict], dict[str, set[str]]]:
+    """Read and validate all rows with shared flock; raise on torn or duplicate completions."""
+    requests_by_id: dict[str, dict] = {}
+    refunds_by_customer: dict[str, set[str]] = {}
+    path = Path(path)
+    try:
+        reader = path.open("rb")
+    except FileNotFoundError:
+        return requests_by_id, refunds_by_customer
+    with reader:
+        _lock(reader, fcntl.LOCK_SH)
+        raw = reader.read()
+    if not raw:
+        return requests_by_id, refunds_by_customer
+    if not raw.endswith(b"\n"):
+        raise OSError("Incomplete usage ledger; reconcile before resuming")
+    seen_completions: set[str] = set()
+    for line in raw[:-1].decode("utf-8").split("\n"):
+        ev_name, identifier, p = _event(line)
+        if ev_name == REFUND_EVENT_NAME:
+            refunds_by_customer.setdefault(p["customer"], set()).add(p["refunded_request_id"])
             continue
-        rid = str(ev.get("identifier", "")).strip()
-        if rid and rid in requests_by_id:
-            duplicates += 1
-            continue
-        key = rid or f"__anon_{len(requests_by_id)}"
-        requests_by_id[key] = p
-    return requests_by_id, refunded_ids, duplicates
+        if identifier in seen_completions:
+            raise ValueError("Duplicate completion in usage ledger")
+        seen_completions.add(identifier)
+        requests_by_id[identifier] = p
+    return requests_by_id, refunds_by_customer
 
 
 def summarize(path: Path, *, customer: str) -> dict:
-    requests_by_id, refunded_ids, duplicates = _read_customer_ledger(path, customer=customer)
-    matched_refunds = {rid for rid in refunded_ids if rid in requests_by_id}
+    requests_by_id, refunds_by_customer = _read_validated_events(path)
+    customer_ids = {rid for rid, p in requests_by_id.items() if p["customer"] == customer}
+    matched_refunds = refunds_by_customer.get(customer, set()) & customer_ids
     out = {
         "object": "usage",
         "customer": customer,
         "requests": 0,
         "refunded_requests": len(matched_refunds),
         "billable_requests": 0,
-        "duplicate_events_ignored": duplicates,
         "prompt_tokens": 0,
         "completion_tokens": 0,
         "total_tokens": 0,
         "by_model": {},
     }
-    for p in requests_by_id.values():
-        m = out["by_model"].setdefault(p.get("model", "?"), {"requests": 0, "total_tokens": 0})
-        tokens = p.get("prompt_tokens", 0) + p.get("completion_tokens", 0)
+    for rid in customer_ids:
+        p = requests_by_id[rid]
+        m = out["by_model"].setdefault(p["model"], {"requests": 0, "total_tokens": 0})
+        tokens = p["prompt_tokens"] + p["completion_tokens"]
         out["requests"] += 1
-        out["prompt_tokens"] += p.get("prompt_tokens", 0)
-        out["completion_tokens"] += p.get("completion_tokens", 0)
+        out["prompt_tokens"] += p["prompt_tokens"]
+        out["completion_tokens"] += p["completion_tokens"]
         out["total_tokens"] += tokens
         m["requests"] += 1
         m["total_tokens"] += tokens
@@ -137,9 +210,9 @@ def summarize(path: Path, *, customer: str) -> dict:
 
 def reconcile_usage(path: Path, *, customer: str, billed_request_ids: Iterable[str]) -> dict:
     """Compare local ledger net billable request IDs against external billing/invoice IDs."""
-    requests_by_id, refunded_ids, _ = _read_customer_ledger(path, customer=customer)
-    all_metered = set(requests_by_id.keys())
-    matched_refunds = refunded_ids & all_metered
+    requests_by_id, refunds_by_customer = _read_validated_events(path)
+    all_metered = {rid for rid, p in requests_by_id.items() if p["customer"] == customer}
+    matched_refunds = refunds_by_customer.get(customer, set()) & all_metered
     expected_billable = all_metered - matched_refunds
     billed = {str(rid).strip() for rid in billed_request_ids if str(rid).strip()}
 

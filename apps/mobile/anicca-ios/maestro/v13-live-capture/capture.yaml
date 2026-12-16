@@ -135,14 +135,28 @@ appId: ai.anicca.app.ios
           commands:
             - tapOn: { id: "v13-chat-first-message" }
 - extendedWaitUntil: { visible: { id: "v13-tab-0" }, timeout: 8000 }
+- assertNotVisible: { id: "v13-chat-reply" }
+- assertNotVisible: { id: "v13-chat-typing" }
+- assertNotVisible: { id: "v13-chat-offline" }
+- assertNotVisible: { id: "v13-chat-retry" }
 - tapOn: { id: "v13-chat-input" }
 - inputText: "こんにちは"
 - pressKey: Enter
-- extendedWaitUntil: { visible: { id: "v13-chat-typing" }, timeout: 10000, optional: true }
 - takeScreenshot: 16-chat-typing-or-reply
-- waitForAnimationToEnd: { timeout: 8000 }
-- extendedWaitUntil: { notVisible: { id: "v13-chat-typing" }, timeout: 60000 }
+# Keep inline: CI renders standalone captures and removes assertVisible lines.
+- extendedWaitUntil:
+    visible: { id: "v13-chat-reply", text: '(?s).*\S.*' }
+    timeout: 25000
+- assertNotVisible: { id: "v13-chat-typing" }
+- assertNotVisible: { id: "v13-chat-offline" }
+- assertNotVisible: { id: "v13-chat-retry" }
+- assertNotVisible: { id: "v13-chat-reply", index: 1 }
+- extendedWaitUntil:
+    visible: { id: "v13-chat-reply", text: '(?s).*\S.*' }
+    timeout: 1500
 - takeScreenshot: 16b-chat-reply
+- assertNotVisible: { id: "v13-chat-send" }
+- extendedWaitUntil: { visible: { id: "v13-chat-dictate" }, timeout: 3000 }
 - tapOn: { id: "v13-chat-input", optional: true }
 - takeScreenshot: 17-chat-or-state
 - tapOn: { id: "v13-menu-button" }
