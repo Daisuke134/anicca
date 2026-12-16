@@ -14,7 +14,9 @@ The real-data 500-case suite is `models.manager.eval.real_policy_bench` (Hillstr
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+import json
+from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Any, Sequence
 
 from evals.promptfoo.trace_ingestor import scrub_pii
@@ -140,3 +142,49 @@ def summarize_suite(cases: Sequence[BenchmarkCase]) -> dict[str, Any]:
         "pass_ratio": round(n_pass / len(cases), 4) if cases else 0.0,
         "by_slice": by_slice,
     }
+
+
+def validate_l3_readiness(
+    cases: Sequence[BenchmarkCase],
+    *,
+    min_real_cases: int = 500,
+    pass_ratio_bounds: tuple[float, float] = (0.35, 0.65),
+    required_slices: Sequence[str] = CORE_SLICES,
+) -> dict[str, Any]:
+    """Fail-closed L3 readiness gate enforcing real-only cases, slice coverage, and class balance."""
+    summary = summarize_suite(cases)
+    blockers: list[str] = []
+    if summary["synthetic_count"] > 0:
+        blockers.append(f"synthetic_cases_present:{summary['synthetic_count']}")
+    if summary["real_count"] < min_real_cases:
+        blockers.append(f"real_cases_below_min:{summary['real_count']}<{min_real_cases}")
+    for sl in required_slices:
+        if summary["by_slice"].get(sl, 0) <= 0:
+            blockers.append(f"missing_core_slice:{sl}")
+    lo, hi = pass_ratio_bounds
+    if summary["total"] > 0 and not (lo <= summary["pass_ratio"] <= hi):
+        blockers.append(f"pass_ratio_out_of_bounds:{summary['pass_ratio']}")
+    return {
+        "passes": not blockers,
+        "blockers": blockers,
+        "summary": summary,
+    }
+
+
+def export_suite_jsonl(
+    cases: Sequence[BenchmarkCase],
+    output_path: str | Path,
+    *,
+    allow_synthetic: bool = False,
+) -> int:
+    """Export BenchmarkCase rows to JSONL, refusing synthetic rows unless explicitly allowed."""
+    if not cases:
+        raise ValueError("cannot export empty benchmark suite")
+    if not allow_synthetic and any(c.is_synthetic or c.source_dataset == "synthetic_template" for c in cases):
+        raise ValueError("RULE REAL-E2E-EVIDENCE: refusing to export synthetic cases without allow_synthetic=True")
+    dest = Path(output_path)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with dest.open("w", encoding="utf-8") as fh:
+        for c in cases:
+            fh.write(json.dumps(asdict(c), ensure_ascii=False, sort_keys=True) + "\n")
+    return len(cases)
