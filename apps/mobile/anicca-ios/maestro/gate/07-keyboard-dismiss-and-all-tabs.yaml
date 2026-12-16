@@ -1,0 +1,41 @@
+# Gate 07: Focusing chat input opens the keyboard, dismissing it restores the
+# bottom tab dock, and every tab destination is reachable and returns to Home.
+appId: ai.anicca.app.ios
+name: Gate 07 Keyboard dismiss restores dock and all tabs are tappable
+tags: [e2e-gate]
+---
+- launchApp:
+    arguments:
+      uiTesting: "true"
+      ANICCA_LANG: en
+- waitForAnimationToEnd:
+    timeout: 3000
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 30000 }
+# 1. Focus chat input so the software keyboard opens.
+- tapOn: { id: "v13-chat-input", retryTapIfNoChange: false }
+- inputText: "Checking tabs"
+- extendedWaitUntil: { visible: { id: "v13-chat-dismiss-keyboard" }, timeout: 5000 }
+# 2. Dismiss keyboard via the inline button and verify all 5 dock tabs are visible.
+- tapOn: { id: "v13-chat-dismiss-keyboard", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-tab-0" }, timeout: 5000 }
+- assertVisible: { id: "v13-tab-1" }
+- assertVisible: { id: "v13-tab-2" }
+- assertVisible: { id: "v13-tab-3" }
+- assertVisible: { id: "v13-tab-4" }
+# 3. Round-trip every tab so none can be trapped behind the keyboard.
+- tapOn: { id: "v13-tab-1", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-ivtab-start" }, timeout: 5000 }
+- tapOn: { id: "v13-tab-2", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-tab-3" }, timeout: 5000 }
+- tapOn: { id: "v13-tab-3", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-goal-0" }, timeout: 5000 }
+- tapOn: { id: "v13-tab-4", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-tab-0" }, timeout: 5000 }
+- tapOn: { id: "v13-tab-0", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 5000 }
+# 4. Verify Menu opens and shows the research consent toggle.
+- tapOn: { id: "v13-menu-button", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-research-consent" }, timeout: 5000 }
+- tapOn: { text: "Done", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 5000 }
+- takeScreenshot: gate-07-keyboard-tabs
