@@ -487,3 +487,10 @@ Evidence: 2026-12-14 router pilot, 40 actual model calls and 24 deterministic by
 - Failure modes: example copying or foreign world intrusion, shuffled causal structure, literal repetition, meta-analysis; exceptions: intentional callback, fixed anchor, end cue, real danger.
 - Evidence: [report](research/2026-12-16-demo-alignment-2355-pilot.md) / [manifest](research/2026-12-16-demo-alignment-2355-summary.json). 54 actual calls, exploratory dev. Lexical diagnostics cannot establish improvement; no active Skill change.
 - Evaluation: independently blind-score world consistency, causal transition, punchline ownership and humor on new families, with order/length matched; keep train/dev/holdout separate. Record authorized new chat feedback immediately as candidate evidence; no private transcript redistribution.
+
+## S1/S3 abstraction over demonstration (2026-12-17; CANDIDATE diagnostic / no promotion)
+- Trigger: confirmed fictional active duo with weak event continuity or foreign example intrusion; depends on S0/S1/S2/S3/S4/S5. Never override fixed anchors, speaker gate, peak closure or actual/uncertain emergency.
+- Hypothesis: represent an example as an action–consequence–reversal pattern without its original nouns. Bind each move to the active character's invariant desire and the latest partner cue; make one consequential change and return the floor.
+- Failures: reciting the procedure, echoing the partner, copying foreign nouns, unrelated reversal or same event repeated. Exceptions: intentional callback, fixed anchor, end cue, real danger.
+- Evidence: [report](research/2026-12-17-abstraction-0055-pilot.md) / [manifest](research/2026-12-17-abstraction-0055-summary.json). Actual 54 calls, exploratory dev; no independently validated humor gain. No active Skill change.
+- Evaluation: compare procedural vs concrete vs control on novel families; length-match and blind-score causal continuity, character, ownership and humor before promotion. Record authorized chat feedback immediately as candidate evidence, never redistribute private transcripts.
