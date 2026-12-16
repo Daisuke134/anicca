@@ -538,3 +538,84 @@ platform :ios do
   end
 end
 
+
+
+# ---------------------------------------------------------------------------
+# CI-only lane for GitHub Actions (.github/workflows/anicca-ios-testflight.yml).
+# Unlike `build`, this lane makes no assumptions about a local Mac keychain:
+# signing is automatic via the App Store Connect API key written to
+# ~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8 by the workflow.
+# Env required: APPSTORE_API_KEY_ID, APPSTORE_ISSUER_ID (key file must exist).
+# ---------------------------------------------------------------------------
+platform :ios do
+  desc "CI: build signed App Store IPA with the App Store Connect API key"
+  lane :ci_build do
+    key_id = ENV.fetch("APPSTORE_API_KEY_ID")
+    issuer_id = ENV.fetch("APPSTORE_ISSUER_ID")
+    scheme = "aniccaios"
+    bundle_id = "ai.anicca.app.ios"
+    team_id = "S5U8UH3JLJ"
+    key_path = File.expand_path("~/.appstoreconnect/private_keys/AuthKey_#{key_id}.p8")
+    UI.user_error!("Missing App Store Connect API key file at #{key_path}") unless File.exist?(key_path)
+
+    setup_ci if ENV["CI"]
+
+    api_key = app_store_connect_api_key(
+      key_id: key_id,
+      issuer_id: issuer_id,
+      key_filepath: key_path,
+      duration: 1200,
+      in_house: false
+    )
+
+    increment_build_number(
+      build_number: latest_testflight_build_number(api_key: api_key, app_identifier: bundle_id) + 1,
+      xcodeproj: "aniccaios.xcodeproj"
+    )
+
+    archive_path = File.expand_path("./build/ci/aniccaios.xcarchive")
+    export_path = File.expand_path("./build/ci/export")
+
+    build_app(
+      scheme: scheme,
+      skip_package_ipa: true,
+      archive_path: archive_path,
+      clean: true,
+      xcargs: "-allowProvisioningUpdates -authenticationKeyPath #{key_path} -authenticationKeyID #{key_id} -authenticationKeyIssuerID #{issuer_id}"
+    )
+
+    export_plist = File.expand_path("./build/ci/ExportOptions.plist")
+    File.write(export_plist, <<~PLIST)
+      <?xml version="1.0" encoding="UTF-8"?>
+      <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+      <plist version="1.0">
+      <dict>
+          <key>method</key>
+          <string>app-store</string>
+          <key>signingStyle</key>
+          <string>automatic</string>
+          <key>teamID</key>
+          <string>#{team_id}</string>
+          <key>uploadBitcode</key>
+          <false/>
+          <key>uploadSymbols</key>
+          <true/>
+      </dict>
+      </plist>
+    PLIST
+
+    webrtc_fw = "#{archive_path}/Products/Applications/aniccaios.app/Frameworks/WebRTC.framework"
+    if File.exist?(webrtc_fw)
+      sh("codesign --remove-signature '#{webrtc_fw}'")
+      UI.message("Stripped existing signature from WebRTC.framework")
+    end
+
+    FileUtils.rm_rf(export_path)
+    sh("xcodebuild -exportArchive -archivePath '#{archive_path}' -exportOptionsPlist '#{export_plist}' -exportPath '#{export_path}' -allowProvisioningUpdates -authenticationKeyPath #{key_path} -authenticationKeyID #{key_id} -authenticationKeyIssuerID #{issuer_id}")
+
+    ipa = Dir.glob("#{export_path}/*.ipa").first
+    UI.user_error!("No IPA found in #{export_path}") unless ipa
+    lane_context[SharedValues::IPA_OUTPUT_PATH] = ipa
+    UI.success("CI build completed. IPA: #{ipa}")
+  end
+end
