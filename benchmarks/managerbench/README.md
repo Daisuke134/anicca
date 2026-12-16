@@ -365,3 +365,7 @@ No same-scale confirmation. See files/eval/managerbench/p24_01_env/frozen_coarse
 
 ### 2026-12-16 P24.01 train-only EMA trajectory router (PARTIAL)
 44/15/15 historical training people; old held 26 excluded. 735 future slots. Equal trajectory mix joint NLL 3.758325 vs router 3.759448; no promotion. See files/eval/managerbench/p24_01_env/ema_router_1216/receipt.json.
+
+
+### 2026-12-16 scheduled coarse EMA transfer (PARTIAL, no promotion)
+Corbelli CC BY4 v1/IRW v3.7: 166 people, 6972 future slots, 5402 observed; frozen prior router. Own categorical joint NLL 1.454404 vs router 1.505800 and equal trajectory 1.507550. Exact-scale and clock mismatch, no causal or release claims. Evidence: files/eval/managerbench/p24_01_env/scheduled_coarse_ema_1216/receipt.json.

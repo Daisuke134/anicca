@@ -1,0 +1,2 @@
+Fetch the pinned IRW CSV into an isolated directory (do not commit it), and fetch the frozen params.json from private anicca-ops at a67aaab1b2feb0510abacb4f46b5201d741b84ec, files/research-evidence/ema-router-20261216/params.json. See protocol.md. Run Python 3.14.7, NumPy 2.4.4, SciPy 1.18.0: python transfer.py; copy receipt.json; python -O transfer.py; compare bytes. Remove raw CSV after evaluation. No personal data in receipts.
+CSV: https://redivis.com/api/v1/tables/datapages.item_response_warehouse_8%3Av3_7.corbelli_2026_ema_positivity/rows?format=csv
