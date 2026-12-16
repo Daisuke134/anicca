@@ -1,14 +1,15 @@
 # Anicca — Single Source of Truth (`COMPANY.md`)
 
 **Canonical Location**: `Daisuke134/anicca/COMPANY.md` (Monorepo Root)
-**Last Updated**: `2026-12-15`
+**Last Updated**: `2026-12-16`
 **Scope**: THE ONE AND ONLY canonical company profile, pitch narrative, verified metrics, roadmap, and Q&A reference for ALL agents (`Instinct`, `Claude`, `Gemini`, `Codex`, `ChatGPT`, `Dots`, `Pally`, `Fo`, `Pickle`, `Boba`, `Muse`, `Grokbot`) and ALL external applications, investor decks, and outreach.
 
 **Mandatory Agent Rules**:
 - **ONE Company MD (Monorepo Root)**: `Daisuke134/anicca/COMPANY.md` is the single source of truth. All legacy pitch/Q&A files in `anicca-ops/team/applications/` (`COMPANY-PITCH.md`, `CANONICAL-ANSWERS.md`, `CANONICAL-PITCH-QA-2026-12-12.md`, `COMPANY-MASTER-10-CHAPTERS.md`, `PITCH-MASTER-2026-12-11.md`, `PITCH-CANONICAL-2026-12-14.md`) are **DEPRECATED — DO NOT READ FOR SUBMISSIONS**.
-- **Canonical Pitch Decks (LOCKED)**:
-  - **English (Global / US Investors)**: `Daisuke134/anicca/pitch/ANICCA-PITCH-DECK.pptx` (12 slides — Official 10 Chapters / 10C Storyselling, zero jargon, real founder proof photos + latest iOS screens + verified App Store reviews).
-  - **Japanese (Japan Investors)**: `Daisuke134/anicca/pitch/ANICCA-PITCH-DECK-JA.pptx` (12 slides — identical 10C structure & Warm Stone/Terracotta design localized into natural Japanese).
+- **Canonical Pitch Decks (LOCKED — GitHub SSOT + 1-to-1 Google Drive Sync Mirror, NEVER spawn duplicate decks)**:
+  - **Rule**: ALWAYS update the single canonical file in GitHub (`Daisuke134/anicca/pitch/`) first, then sync that exact binary to Google Drive and keep the canonical Drive mirror link here. NEVER create scattered duplicate slide decks.
+  - **English (Global / US Investors)**: `Daisuke134/anicca/pitch/ANICCA-PITCH-DECK.pptx` (12 slides — Official 10 Chapters / 10C Storyselling, zero jargon, real founder proof photos + latest iOS screens + verified App Store reviews) · Google Drive Sync: `https://drive.google.com/file/d/1vgnNiHukGVO0Th-gc9VZh8xLt4SHGvLc/view?usp=drivesdk`
+  - **Japanese (Japan Investors)**: `Daisuke134/anicca/pitch/ANICCA-PITCH-DECK-JA.pptx` (12 slides — identical 10C structure & Warm Stone/Terracotta design localized into natural Japanese) · Google Drive Sync: `https://drive.google.com/file/d/15E9rM716t_bY2hwU6Q4EJekrZV6VeGDj/view?usp=drivesdk`
 - **ONE Contact Email**: `keiodaisuke@gmail.com` (NEVER use `anicca-agent@inkboxmail.com` on any application form).
 - **ZERO Dissing Any Company**: NEVER criticize or speak negatively about Minchalle, Headspace, Calm, Finch, Muse, Mendi, Replika, or any other company or modality.
 - **Clean-Room Data & IP Boundary**: NEVER put confidential third-party data or private participant records into Anicca repositories, decks, or external applications. Anicca trains and benchmarks strictly on public datasets (`Twin-2K-500`, `SimBenchPop`, `Psych101`, `Hillstrom`) and Anicca's own consented user outcome logs.
