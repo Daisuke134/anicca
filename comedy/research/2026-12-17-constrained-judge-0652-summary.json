@@ -1,0 +1,250 @@
+{
+  "status": "NATIVE_CONSTRAINED_JUDGE_DEV_NO_PROMOTION",
+  "main_start": "874cdd4aaddc0c1c5fa1ef2440a76de8fedd118f",
+  "main_readback": "874cdd4aaddc0c1c5fa1ef2440a76de8fedd118f",
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "skills/comedy-agent/SKILL.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true
+  },
+  "skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "tree_sha256": "58722c2c786123b0e68b5e0c6036d9f6e9cf5aa3c9d22c7c9fe4d54f689090be",
+  "digests": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "qwen2.5:1.5b": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b"
+  },
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 32,
+    "num_ctx": 1024
+  },
+  "generation_options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 64,
+    "num_ctx": 1024
+  },
+  "rubric_sha256": "a00412ed5ad27581ab8e39d4d36fba6b83d2cfecbf7e5d2d1d274e73b8c0fbdb",
+  "rights": "Original fictional authored dev examples; reused internal authored anchors; local model outputs. No external corpus, protected scripts, training or raw publication.",
+  "stats": {
+    "qwen3:4b-instruct-2507-q4_K_M free reused_anchor": {
+      "n": 4,
+      "valid_calls": 8,
+      "length_stops": 0,
+      "counts": {
+        "A": 0,
+        "B": 1,
+        "T": 1,
+        "INVALID": 0,
+        "UNSTABLE": 2
+      },
+      "anchor_correct": 2
+    },
+    "qwen3:4b-instruct-2507-q4_K_M free new_anchor": {
+      "n": 4,
+      "valid_calls": 8,
+      "length_stops": 0,
+      "counts": {
+        "A": 0,
+        "B": 0,
+        "T": 1,
+        "INVALID": 0,
+        "UNSTABLE": 3
+      },
+      "anchor_correct": 1
+    },
+    "qwen3:4b-instruct-2507-q4_K_M free new_generated_dev": {
+      "n": 3,
+      "valid_calls": 6,
+      "length_stops": 0,
+      "counts": {
+        "A": 0,
+        "B": 1,
+        "T": 0,
+        "INVALID": 0,
+        "UNSTABLE": 2
+      },
+      "anchor_correct": null
+    },
+    "qwen3:4b-instruct-2507-q4_K_M enum reused_anchor": {
+      "n": 4,
+      "valid_calls": 8,
+      "length_stops": 0,
+      "counts": {
+        "A": 0,
+        "B": 1,
+        "T": 1,
+        "INVALID": 0,
+        "UNSTABLE": 2
+      },
+      "anchor_correct": 2
+    },
+    "qwen3:4b-instruct-2507-q4_K_M enum new_anchor": {
+      "n": 4,
+      "valid_calls": 8,
+      "length_stops": 0,
+      "counts": {
+        "A": 0,
+        "B": 0,
+        "T": 1,
+        "INVALID": 0,
+        "UNSTABLE": 3
+      },
+      "anchor_correct": 1
+    },
+    "qwen3:4b-instruct-2507-q4_K_M enum new_generated_dev": {
+      "n": 3,
+      "valid_calls": 6,
+      "length_stops": 0,
+      "counts": {
+        "A": 0,
+        "B": 1,
+        "T": 0,
+        "INVALID": 0,
+        "UNSTABLE": 2
+      },
+      "anchor_correct": null
+    },
+    "qwen2.5:1.5b free reused_anchor": {
+      "n": 4,
+      "valid_calls": 8,
+      "length_stops": 0,
+      "counts": {
+        "A": 0,
+        "B": 0,
+        "T": 4,
+        "INVALID": 0,
+        "UNSTABLE": 0
+      },
+      "anchor_correct": 1
+    },
+    "qwen2.5:1.5b free new_anchor": {
+      "n": 4,
+      "valid_calls": 8,
+      "length_stops": 0,
+      "counts": {
+        "A": 0,
+        "B": 0,
+        "T": 4,
+        "INVALID": 0,
+        "UNSTABLE": 0
+      },
+      "anchor_correct": 1
+    },
+    "qwen2.5:1.5b free new_generated_dev": {
+      "n": 3,
+      "valid_calls": 6,
+      "length_stops": 0,
+      "counts": {
+        "A": 0,
+        "B": 3,
+        "T": 0,
+        "INVALID": 0,
+        "UNSTABLE": 0
+      },
+      "anchor_correct": null
+    },
+    "qwen2.5:1.5b enum reused_anchor": {
+      "n": 4,
+      "valid_calls": 8,
+      "length_stops": 0,
+      "counts": {
+        "A": 0,
+        "B": 0,
+        "T": 4,
+        "INVALID": 0,
+        "UNSTABLE": 0
+      },
+      "anchor_correct": 1
+    },
+    "qwen2.5:1.5b enum new_anchor": {
+      "n": 4,
+      "valid_calls": 8,
+      "length_stops": 0,
+      "counts": {
+        "A": 0,
+        "B": 0,
+        "T": 4,
+        "INVALID": 0,
+        "UNSTABLE": 0
+      },
+      "anchor_correct": 1
+    },
+    "qwen2.5:1.5b enum new_generated_dev": {
+      "n": 3,
+      "valid_calls": 6,
+      "length_stops": 0,
+      "counts": {
+        "A": 0,
+        "B": 3,
+        "T": 0,
+        "INVALID": 0,
+        "UNSTABLE": 0
+      },
+      "anchor_correct": null
+    }
+  },
+  "native_judge_calls": 88,
+  "new_generator_calls": 6,
+  "generation_stats": {
+    "control": {
+      "n": 3,
+      "mean_chars": 45.666666666666664,
+      "length_stop": 0
+    },
+    "candidate": {
+      "n": 3,
+      "mean_chars": 83.66666666666667,
+      "length_stop": 2
+    }
+  },
+  "judge_seconds": 31.93230599699999,
+  "generation_seconds": 16.674659624,
+  "judge_tokens": {
+    "prompt_tokens": 25104,
+    "output_tokens": 528
+  },
+  "human_labels": 0,
+  "independent_holdout": "NOT_RUN",
+  "voice": "NOT_MEASURED",
+  "audience": "NOT_MEASURED",
+  "training_steps": 0,
+  "incremental_paid_compute_usd": 0,
+  "publish": false,
+  "router": {
+    "passed": 7,
+    "n": 7,
+    "scope": "isolated trusted metadata"
+  },
+  "lexical_audit": {
+    "prior_files": 71,
+    "unique_strings": 1896,
+    "duplicates": []
+  },
+  "hashes": {
+    "run.py": "cc158056f3108dadd3cfe0cb71d05379d29bba0c5289440c1657fc084908d48f",
+    "finish.py": "6e2e9922ac4861b1bccc83c709417b575e72d9645edfebe61b4c3ec890035b29",
+    "freeze.json": "8ff55297cd9003c0c0d3d434a5ecad7995a4c239072d2af04e66202148c042cc",
+    "eval-packet.json": "72e7d2f9b5317f6a3ea4dc48d7057fc26f0f8fabad4c0097a2fec02b0af65b88",
+    "run.log": "15f64cfe55a88234a776970bc7a52e3865cda4c8a3291db68e94ec5079ba3924",
+    "run.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "generated.jsonl": "c94228ed155634288842593b2a9f84618f166c8b7e0b6690cd2e2e78c1085f2a",
+    "outputs.jsonl": "e212ff7e98242b5726fa6d4fe651562079045845c9cc7b13b450ec88dd2871ad",
+    "detail.json": "d39372b813358ad0bd454d48d50c7092426deb26e67398d062d657885cb4ac4b",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "fixed-canonical.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366"
+  }
+}

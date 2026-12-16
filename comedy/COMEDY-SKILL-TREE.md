@@ -529,3 +529,10 @@ Evidence: 2026-12-14 router pilot, 40 actual model calls and 24 deterministic by
 - Failures: all-tie collapse, all-pass/all-fail classification, position and shared-family bias, treating short responses as inherently funny. Exceptions: intentional callback, fixed line, silence, stage ending and actual safety.
 - Evidence: [report](research/2026-12-17-judge-validity-0552-pilot.md) / [manifest](research/2026-12-17-judge-validity-0552-summary.json). Dev only, original structural controls and local generated outputs; no human humor validity, no active Skill change.
 - Next gate: family-disjoint human-labeled preference and structural set with balanced positive/negative controls and frozen prompts. Log authorized rehearsal/chat learnings immediately as candidate evidence without redistributing private transcripts.
+
+## S5 constrained judge output contract (2026-12-17; CANDIDATE evaluation only / no promotion)
+- Trigger: offline confirmed fictional duo; dependencies S0–S5. Real/uncertain danger, Dais-first cue, phone role, fixed anchors and peak closure override any judge.
+- Procedure: freeze identical prompts, candidate identities and budgets; compare free output with constrained enumeration, strictly parse, reverse candidate order and map to original IDs. Keep invalid, unstable, ties and decisive choices distinct. Measure structural validity separately from format compliance and human humor preference.
+- Failures: schema-valid all-tie collapse, position bias, conflicting format instructions, using a generator to judge itself. Exceptions: intentional callback, silence, fixed anchor, peak closure, actual danger.
+- Evidence: [report](research/2026-12-17-constrained-judge-0652-pilot.md) / [manifest](research/2026-12-17-constrained-judge-0652-summary.json). Exploratory dev, no human humor validity or DPO labels. No active Skill change.
+- Next: independent human preference and family-disjoint judge; compare label likelihoods without format-instruction conflict. Record authorized rehearsal/chat learnings immediately as candidate evidence, without redistributing private transcripts.
