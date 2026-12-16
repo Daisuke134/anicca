@@ -23,3 +23,16 @@ model revision. Check each historical fingerprint separately so its
 sibling still triggers. Verify both pinned diffs and repeat the new
 commit and directory controls with identical bytes at the same paths.
 Do not change any detector, path rule or scan scope.
+
+## Review manifest checksums in seven later summaries
+
+Jobs 153071893614 and 153063077265 report the same eleven historical
+findings. Each is a 64-character hexadecimal digest in a review file
+manifest under `local_hashes` or `hashes`. The file names end in
+`-key.json`. The private review files are unavailable for recomputation.
+
+Require all eleven fingerprints to match the seven original diffs before
+the change and none afterward. Removing any one exception must restore
+only that finding on its original diff. The same seven files in a new
+commit and in a directory must still trigger all eleven findings.
+Keep the detector rules and full-history scan unchanged.
