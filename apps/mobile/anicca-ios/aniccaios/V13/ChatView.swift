@@ -202,10 +202,11 @@ struct ChatView: View {
                 }
             }
         }
-        .sheet(isPresented: $showGate) { gateSheet }
-        .sheet(isPresented: $showVoice) {
+        .sheet(isPresented: $showGate, onDismiss: { V13Analytics.tabViewed(0) }) { gateSheet }
+        .sheet(isPresented: $showVoice, onDismiss: { V13Analytics.tabViewed(0) }) {
             NavigationStack {
                 VoiceDuet()
+                .analyticsScreen(.v13Voice, flowID: "v13-chat-sheet")
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button(L10n.t6(ja: "閉じる", en: "Close",
@@ -215,13 +216,15 @@ struct ChatView: View {
                     }
             }
         }
-        .sheet(isPresented: $showMenu) {
+        .sheet(isPresented: $showMenu, onDismiss: { V13Analytics.tabViewed(0) }) {
             V13MenuSheet(onOpenPro: { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showGate = true } })
+                .analyticsScreen(.v13Menu, flowID: "v13-chat-sheet")
                 .environmentObject(state)
                 .presentationDetents([.large])
         }
-        .sheet(isPresented: $showInterview) {
+        .sheet(isPresented: $showInterview, onDismiss: { V13Analytics.tabViewed(0) }) {
             InterviewView()
+                .analyticsScreen(.v13Interview, flowID: "v13-chat-sheet")
                 .environmentObject(state)
         }
         // キーボードが開いたまま面談に入ると、閉じた後もキーボードが残りタブバーを覆う不具合の修正 (12/8)
@@ -553,26 +556,31 @@ struct ChatView: View {
     }
 
     private func deliver(_ turn: ChatTurn) {
+        let retry = outbox.failed[turn.id] != nil
         guard active, outbox.begin(turn) else { return }
+        let attempt = V13Analytics.beginAttempt(turnID: turn.id, comedy: turn.comedy != nil, retry: retry)
         comedyCheckIn = nil
         checkInReply = nil
         benefit = nil
         let requestPermission = DecisionRecorder.shared.surveyPermission
         guard let base = ManagerConfig.baseURL else {
             outbox.finish(turn, failed: true)
+            attempt.finish(.unconfigured)
             return
         }
         Task { @MainActor in
-            guard outbox.canContinue(turn, active: active) else { return }
+            guard outbox.canContinue(turn, active: active) else { attempt.finish(.interrupted); return }
             let outcome = await client(for: base).reply(
                 to: turn.text, context: turn.context, replyToDeliveryId: turn.replyTo)
-            guard outbox.canContinue(turn, active: active) else { return }
+            guard outbox.canContinue(turn, active: active) else { attempt.finish(.interrupted); return }
             switch outcome {
             case .silence:
                 guard outbox.finish(turn, failed: false) else { return }
+                attempt.finish(.silence)
                 quietTurns.insert(turn.id)
             case .success(let reply, let latencyMs):
                 guard outbox.finish(turn, failed: false) else { return }
+                attempt.finish(.reply)
                 V13Analytics.chatReplyLatency(latencyMs: latencyMs)
                 let message = ChatMessage(fromUser: false, text: reply, isComedy: turn.comedy != nil)
                 benefit = nil
@@ -602,6 +610,7 @@ struct ChatView: View {
                 messages.append(message)
             case .failure(let reason, let latencyMs):
                 guard outbox.finish(turn, failed: true) else { return }
+                attempt.finish(.failure)
                 V13Analytics.chatReplyFailed(reason: reason, latencyMs: latencyMs)
             }
         }

@@ -107,6 +107,10 @@ final class AnalyticsManager {
     func track(_ event: AnalyticsEvent, properties: [String: MixpanelType]? = nil) {
         var merged = properties ?? [:]
         merged.merge(context) { _, contextValue in contextValue }
+        if (merged["flow"] as? String) == "v13" ||
+            (merged["flow_id"] as? String)?.hasPrefix("v13-") == true {
+            merged["flow_version"] = "v13"
+        }
         merged["event_id"] = UUID().uuidString
         merged["event_timestamp"] = Int(Date().timeIntervalSince1970 * 1_000)
         Mixpanel.mainInstance().track(event: event.rawValue, properties: merged)
@@ -330,7 +334,7 @@ final class AnalyticsManager {
         if let currency = package.storeProduct.currencyCode { properties["currency"] = currency }
 
         track(.purchaseResult, properties: properties)
-        if flowID == "onboarding" || flowID == "legacy_paywall" {
+        if flowID == "onboarding" || flowID == "legacy_paywall" || flowID == "v13-onboarding" {
             track(.onboardingPaywallPurchased, properties: ["flow_id": flowID])
         }
         if isTrial { trackTrialStarted(productId: package.storeProduct.productIdentifier, flowID: flowID) }
@@ -374,6 +378,10 @@ final class AnalyticsManager {
 // MARK: - Analytics Events
 
 enum AnalyticsEvent: String {
+    case firstObservedOpen = "first_observed_open"
+    case paywallStageViewed = "paywall_stage_viewed"
+    case chatAttemptStarted = "chat_attempt_started"
+    case chatAttemptFinished = "chat_attempt_finished"
     case screenViewed = "screen_viewed"
     case screenExited = "screen_exited"
     case firstAffirmationViewed = "first_affirmation_viewed"
@@ -472,6 +480,14 @@ enum AnalyticsEvent: String {
 }
 
 enum AnalyticsScreenID: String, CaseIterable {
+    case v13Chat = "v13.chat"
+    case v13Interview = "v13.interview"
+    case v13Future = "v13.future"
+    case v13Goals = "v13.goals"
+    case v13Growth = "v13.growth"
+    case v13Menu = "v13.menu"
+    case v13Voice = "v13.voice"
+    case v13Consent = "v13.consent"
     case onboardingFocusCategories = "onboarding.focus_categories"
     case onboardingMicroPreview = "onboarding.micro_preview"
     case onboardingThemeChoice = "onboarding.theme_choice"
