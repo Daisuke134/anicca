@@ -195,17 +195,20 @@ class NotificationService: UNNotificationServiceExtension {
     /// one file lookup in the App Group container the app exports at launch
     /// (see `PoyoAttachmentStore` in the app target).
     private func attachPoyoFaceIfRequested(to content: UNMutableNotificationContent, userInfo: [AnyHashable: Any]) {
-        guard let raw = userInfo["poyoExpression"] as? String else { return }
+        // Every user-visible push should show Poyo. The payload's
+        // `poyoExpression` wins when present (wiring spec §3.4); otherwise
+        // default to happy so a missing field never yields a faceless nudge.
+        let raw = (userInfo["poyoExpression"] as? String)?.lowercased() ?? "happy"
         let fileName: String
-        switch raw.lowercased() {
+        switch raw {
         case "happy": fileName = "poyo-happy"
         case "sleepy": fileName = "poyo-sleepy"
         case "sad": fileName = "poyo-sad"
         case "excited": fileName = "poyo-excited"
         case "laughing": fileName = "poyo-laughing"
         default:
-            logger.warning("Unknown poyoExpression in payload: \(raw, privacy: .public)")
-            return
+            logger.warning("Unknown poyoExpression in payload: \(raw, privacy: .public); defaulting to happy")
+            fileName = "poyo-happy"
         }
 
         guard let container = FileManager.default.containerURL(
