@@ -1,0 +1,53 @@
+{
+  "status": "PARTIAL",
+  "source": "https://goldberg.berkeley.edu/jester-data/jester-data-1.zip",
+  "attribution": "Goldberg, Roeder, Gupta, Perkins (2001), Eigentaste: A Constant Time Collaborative Filtering Algorithm, Information Retrieval 4(2), 133-151",
+  "terms": "Freely available for acknowledged research only; no raw ratings or joke texts redistributed; commercial training rights not established",
+  "zip_sha256": "cb7841756ded125b15f3d95c9f8241224065e96354c132a46ae4214deeab7615",
+  "code_sha256": "aaece3f154a3ac1c0c67ef4c3aeabef098adc68b668ad8805969991f360f4ce1",
+  "stdout_sha256": "a4074635c08dfb751c69a988ec7c3628edea6eea3f0ecef3a3ca63966d61a710",
+  "execution": "Mac mini CPU, xlrd 2.0.1 isolated target, python3 replay.py and python3 -O replay.py cmp exit 0, combined runtime 7.43s",
+  "metrics": {
+    "bootstrap_draws": 2000,
+    "cluster_better_than_bias_users": 2742,
+    "cluster_better_than_item_users": 3110,
+    "cluster_minus_bias_ci95": [
+      -0.020100482739283124,
+      -0.011996584379900038
+    ],
+    "cluster_minus_item_ci95": [
+      -0.28189723436308906,
+      -0.23661918008040525
+    ],
+    "clusters": 16,
+    "eligible_users": 24953,
+    "gauge_count": 10,
+    "macro_mae": {
+      "gauge_cluster": 3.816928776419873,
+      "global": 4.299568651249495,
+      "item": 4.076378130720715,
+      "item_user_bias": 3.8329084806051745
+    },
+    "micro_mae": {
+      "gauge_cluster": 3.8325551114702288,
+      "global": 4.31096246497565,
+      "item": 4.087783444975485,
+      "item_user_bias": 3.8470339855912963
+    },
+    "raw_ratings": 1810455,
+    "raw_users": 24983,
+    "seed": 95,
+    "source_sha256": "3ca13556845030a9bfa6953e9dbaf0365380f7f7c465a4604eb876abb8ae8de0",
+    "test_ratings": 312086,
+    "test_users": 4991,
+    "train_users": 19962,
+    "xlrd": "2.0.1"
+  },
+  "limitations": [
+    "random held-person split not chronological; observed ratings only, gauge-complete selection and MNAR",
+    "known joke IDs not unseen joke generation",
+    "fixed heuristic not native Eigentaste reproduction",
+    "bootstrap conditional on frozen fit; no population generalization",
+    "no new human exposure, laughter, mood, causal effect, neural Manager inference, revenue or release"
+  ]
+}
