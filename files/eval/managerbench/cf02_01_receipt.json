@@ -1,0 +1,98 @@
+{
+  "date": "2026-12-04 JST",
+  "source_commit": "6360a5247567c0ff632cd12aa2f6b3cfff92b2b6",
+  "source_license": "MIT + file LICENSE (package declaration; no raw redistribution)",
+  "normal_exit": 0,
+  "optimized_exit": 0,
+  "normal_optimized_equal": true,
+  "independent_stdlib_mean_difference": 0.7603449645239859,
+  "code_sha256": "608c89b4d36db029f544299dc7a7dec7de0aad604da3d34fde3eb14bf3a92cfe",
+  "python": "3.12.13",
+  "machine": "arm64",
+  "versions": {
+    "econml": "0.16.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "statsmodels": "0.15.0",
+    "scikit-learn": "1.6.1",
+    "pyreadr": "0.5.9",
+    "pandas": "3.1.2"
+  },
+  "data_sha256": "b47be7d8f2c0d54af9cc71f3602183e61307a964e701a2cdcf3944bcef85286b",
+  "n": 2200,
+  "n_math": 1064,
+  "n_vocab": 1136,
+  "mean_math": 9.329887218045112,
+  "mean_vocab": 8.569542253521126,
+  "known_propensity": 0.5,
+  "features": [
+    "mathPre",
+    "vocabPre",
+    "calc",
+    "mathLike",
+    "books",
+    "mathSel"
+  ],
+  "missing": 0,
+  "fold_sizes": [
+    440,
+    440,
+    440,
+    440,
+    440
+  ],
+  "smd": {
+    "mathPre": -0.04151898408080795,
+    "vocabPre": -0.041280577465656665,
+    "calc": 0.05566198485452794,
+    "mathLike": -0.027519043824448974,
+    "books": 0.011014837839955516,
+    "mathSel": -0.022666098096201178
+  },
+  "ht": 0.17454545454545456,
+  "estimates": {
+    "difference_in_means": {
+      "ate": 0.7603449645239859,
+      "ci95": [
+        0.46405415009110157,
+        1.0566357789568703
+      ],
+      "width": 0.5925816288657688,
+      "se": 0.1510881033486582
+    },
+    "ancova_hc2": {
+      "ate": 0.8534799690304449,
+      "ci95": [
+        0.6686100376074721,
+        1.0383499004534176
+      ],
+      "width": 0.3697398628459455,
+      "se": 0.09432312679273866
+    },
+    "econml_linear_dml": {
+      "ate": 0.8334001734560039,
+      "ci95": [
+        0.6477219207201411,
+        1.0190784261918666
+      ],
+      "width": 0.3713565054717255
+    },
+    "econml_linear_dr": {
+      "ate": 0.839541745474388,
+      "ci95": [
+        0.6541330622498747,
+        1.0249504286989013
+      ],
+      "width": 0.37081736644902663
+    },
+    "crossfit_aipw": {
+      "ate": 0.8416543544469164,
+      "ci95": [
+        0.6566635882515783,
+        1.0266451206422544
+      ],
+      "width": 0.3699815323906761,
+      "se": 0.09438477831966384
+    }
+  }
+}
