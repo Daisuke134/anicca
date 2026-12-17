@@ -554,7 +554,7 @@ struct PaywallVariantBView: View {
         guard let loaded else { return }
         let result = loaded ? "loaded" : "unavailable"
         guard trackedOfferingLoadOutcomes.insert(result).inserted else { return }
-        AnalyticsManager.shared.track(.onboardingPaywallOfferingLoadResult, properties: ["result": result])
+        AnalyticsManager.shared.track(.onboardingPaywallOfferingLoadResult, properties: ["result": result, "flow_id": flowID])
     }
 
     // MARK: - Actions

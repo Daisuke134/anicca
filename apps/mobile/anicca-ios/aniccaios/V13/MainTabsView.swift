@@ -29,7 +29,9 @@ struct MainTabsView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
             keyboardVisible = false
         }
-        .onChange(of: tab) { _ in
+        .onAppear { V13Analytics.tabViewed(tab) }
+        .onChange(of: tab) { selected in
+            V13Analytics.tabViewed(selected)
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         }
     }
