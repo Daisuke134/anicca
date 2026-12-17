@@ -1,8 +1,11 @@
 """Executable pstack verification runner for Anicca (principle-prove-it-works).
 
-Runs real deterministic verification suites across Anicca subsystems, captures
-exact exit codes and durations, and explicitly marks host-unavailable checks
-(such as iOS Simulator on Linux) as 'inconclusive' instead of guessing.
+Runs real deterministic verification suites across all Anicca subsystems (Steps 1-6:
+live streams, Silero VAD voice/live, Ontology + Temporal/Social Graphs + AniccaWorld,
+Langfuse OTLP + R-10/R-11/R-18, Causal Uplift + Unsloth/TRL + Promotion Gate, OSS/English
+guards, Promptfoo, Manager API, and Landing/ManagerBench Web), captures exact exit codes
+and durations, and explicitly marks host-unavailable checks (macOS Simulator, GPU training)
+as 'inconclusive' instead of guessing.
 """
 
 from __future__ import annotations
@@ -59,6 +62,50 @@ def run_all_checks(*, include_web: bool = True) -> dict:
 
     results: list[CheckResult] = [
         _run_cmd(
+            "oss_and_english_first_guards",
+            [py, "-m", "unittest", "scripts/test_oss_first_audit.py", "scripts/test_public_english_first_guard.py"],
+            env=env,
+        ),
+        _run_cmd(
+            "step1_live_stream_bridge_e2e",
+            [py, "-m", "unittest", "discover", "-s", "models/manager/streams/tests", "-p", "test_*.py"],
+            env=env,
+        ),
+        _run_cmd(
+            "step2_realtime_voice_live_e2e",
+            [py, "-m", "unittest", "discover", "-s", "models/manager/voice/tests", "-p", "test_*.py"],
+            env=env,
+        ),
+        _run_cmd(
+            "step3_ontology_graph_aniccaworld_e2e",
+            [
+                py, "-m", "unittest",
+                "models.manager.ontology.tests.test_taxonomy",
+                "models.manager.graph.tests.test_graphs",
+                "models.manager.graph.tests.test_live_world_pipeline_e2e",
+            ],
+            env=env,
+        ),
+        _run_cmd(
+            "step4_langfuse_r10_r11_r18_e2e",
+            [
+                py, "-m", "unittest",
+                "models.manager.eval.tests.test_langfuse_live_bridge_e2e",
+                "models.manager.product.tests.test_consented_record_count",
+            ],
+            env=env,
+        ),
+        _run_cmd(
+            "step5_uplift_posttrain_promotion_e2e",
+            [
+                py, "-m", "unittest",
+                "models.manager.eval.tests.test_posttrain_promotion_pipeline_e2e",
+                "models.manager.eval.tests.test_promotion_gate",
+                "models.manager.eval.tests.test_dr_offpolicy_selector",
+            ],
+            env=env,
+        ),
+        _run_cmd(
             "promptfoo_evals",
             [py, "-m", "unittest", "discover", "-s", "evals/promptfoo", "-p", "test_*.py"],
             env=env,
@@ -76,11 +123,6 @@ def run_all_checks(*, include_web: bool = True) -> dict:
         _run_cmd(
             "manager_release_tests",
             [py, "-m", "unittest", "discover", "-s", "models/manager/release/tests", "-p", "test_*.py"],
-            env=env,
-        ),
-        _run_cmd(
-            "manager_ontology_tests",
-            [py, "-m", "unittest", "discover", "-s", "models/manager/ontology/tests", "-p", "test_*.py"],
             env=env,
         ),
     ]
@@ -115,12 +157,23 @@ def run_all_checks(*, include_web: bool = True) -> dict:
             )
         )
 
+    if not shutil.which("nvidia-smi"):
+        results.append(
+            CheckResult(
+                name="gpu_unsloth_trl_posttrain",
+                status="inconclusive",
+                duration_sec=0.0,
+                command="unsloth / trl DPOTrainer (CUDA GPU required)",
+                detail="no NVIDIA GPU on host; run on Modal/CUDA GPU runner",
+            )
+        )
+
     passed = sum(1 for r in results if r.status == "pass")
     failed = sum(1 for r in results if r.status == "fail")
     inconclusive = sum(1 for r in results if r.status == "inconclusive")
 
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "framework": "pstack/verify-anicca",
         "verified_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "host": platform.platform(),
@@ -135,7 +188,7 @@ def run_all_checks(*, include_web: bool = True) -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run Anicca pstack verification suite.")
+    parser = argparse.ArgumentParser(description="Run Anicca pstack full-stack verification suite.")
     parser.add_argument("--json", action="store_true", help="Emit JSON verification receipt.")
     parser.add_argument("--skip-web", action="store_true", help="Skip Node landing/ManagerBench tests.")
     args = parser.parse_args()
