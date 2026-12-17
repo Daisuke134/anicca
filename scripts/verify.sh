@@ -22,6 +22,7 @@ else
   PYTHONPATH="$ROOT_DIR" python3 -m unittest discover -s models/manager/api/bench -p "test_*.py"
   PYTHONPATH="$ROOT_DIR" python3 -m unittest discover -s models/manager/api/bench/tests -p "test_*.py"
   PYTHONPATH="$ROOT_DIR" python3 -m unittest discover -s models/manager/api/tests -p "test_*.py"
+  PYTHONPATH="$ROOT_DIR" python3 -m unittest discover -s models/manager/eval/tests -p "test_*.py"
   PYTHONPATH="$ROOT_DIR" python3 -m unittest discover -s models/manager/graph/tests -p "test_*.py"
   PYTHONPATH="$ROOT_DIR" python3 -m unittest discover -s models/manager/ontology/tests -p "test_*.py"
   PYTHONPATH="$ROOT_DIR" python3 -m unittest discover -s models/manager/release/tests -p "test_*.py"
