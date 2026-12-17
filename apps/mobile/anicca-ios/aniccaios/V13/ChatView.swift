@@ -268,7 +268,7 @@ struct ChatView: View {
     @State private var verifiedReply: UUID?
     private let history: ChatLocalHistory?
     @State private var productionVerified: Bool?
-    @State private var awaitingVerification: [(id: UUID, exposure: PendingExposure, shown: Date)] = []
+    @State private var awaitingVerification: [(id: UUID, exposure: PendingExposure, shown: Date, responded: Date?)] = []
     @State private var showFeedbackSheet = false
     @State private var showSurveySheet = false
     private var active: Bool { history?.isCurrent(AppState.shared.chatGeneration) == true }
@@ -500,7 +500,7 @@ struct ChatView: View {
             awaitingVerification.removeAll()
             guard verified else { return }
             for item in waiting {
-                recordResearchDecision(item.id, pending: item.exposure, shown: item.shown)
+                recordResearchDecision(item.id, pending: item.exposure, shown: item.shown, responded: item.responded)
             }
             ReminderPlanner.logDeliveredOnOpen { id, deliveredAt, openedWithin30m in
                 DispatchQueue.main.async {
@@ -896,7 +896,16 @@ struct ChatView: View {
         draft = ""
         let replyTo = stimulusId
         stimulusId = nil
-        if let researchReplyID { DecisionRecorder.shared.record("responded", caseId: researchReplyID) }
+        if let researchReplyID {
+            DecisionRecorder.shared.record("responded", caseId: researchReplyID)
+        } else if productionVerified == nil, let latest = messages.last?.id,
+                  let index = awaitingVerification.lastIndex(where: { $0.id == latest }),
+                  awaitingVerification[index].exposure.proof?.choice != "pass",
+                  awaitingVerification[index].responded == nil,
+                  let permission = awaitingVerification[index].exposure.permission,
+                  permission == DecisionRecorder.shared.surveyPermission {
+            awaitingVerification[index].responded = Date()
+        }
         researchReplyID = nil
         var ctx = ["lang": L10n.lang, "intervention_channel": "chat"]
         let recent = String(recentChat().unicodeScalars.suffix(700))
@@ -923,6 +932,7 @@ struct ChatView: View {
         comedyCheckIn = nil
         checkInReply = nil
         benefit = nil
+        let priorTurns = messages.filter { $0.fromUser && $0.isComedy != true }.count
         let requestPermission = DecisionRecorder.shared.surveyPermission
         guard let base = ManagerConfig.baseURL else {
             outbox.finish(turn, failed: true)
@@ -941,7 +951,7 @@ struct ChatView: View {
                 quietTurns.insert(turn.id)
                 if let proof, turn.comedy == nil, let requestPermission {
                     let pending = PendingExposure(permission: requestPermission, proof: proof,
-                        priorTurns: messages.filter { $0.fromUser && $0.isComedy != true }.count)
+                        priorTurns: priorTurns)
                     submitResearchDecision(turn.id, pending: pending)
                 }
             case .success(let reply, let latencyMs, let proof):
@@ -959,7 +969,7 @@ struct ChatView: View {
                     stimulusId = nil
                     unseen[message.id] = PendingExposure(
                         permission: requestPermission, proof: requestPermission == nil ? nil : proof,
-                        priorTurns: messages.filter { $0.fromUser && $0.isComedy != true }.count)
+                        priorTurns: priorTurns)
                 }
                 messages.append(message)
             case .failure(let reason, let latencyMs):
@@ -1002,13 +1012,13 @@ struct ChatView: View {
               permission == DecisionRecorder.shared.surveyPermission else { return }
         let shown = Date()
         if productionVerified == nil {
-            awaitingVerification.append((id, pending, shown))
+            awaitingVerification.append((id, pending, shown, nil))
         } else if productionVerified == true {
             recordResearchDecision(id, pending: pending, shown: shown)
         }
     }
 
-    private func recordResearchDecision(_ id: UUID, pending: PendingExposure, shown: Date) {
+    private func recordResearchDecision(_ id: UUID, pending: PendingExposure, shown: Date, responded: Date? = nil) {
         let recorder = DecisionRecorder.shared
         guard active, productionVerified == true, let permission = pending.permission,
               permission == recorder.surveyPermission else { return }
@@ -1022,6 +1032,9 @@ struct ChatView: View {
             researchID = "chat-\(UUID().uuidString)"
             recorder.chatReplyShown(caseId: researchID, priorTurns: pending.priorTurns,
                                     answers: state.answers, at: shown, production: true)
+        }
+        if let responded, responded >= shown {
+            recorder.record("responded", caseId: researchID, at: responded)
         }
         guard messages.last?.id == id else { return }
         researchReplyID = researchID

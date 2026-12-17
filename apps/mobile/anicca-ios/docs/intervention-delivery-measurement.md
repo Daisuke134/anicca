@@ -139,3 +139,12 @@ Reject inverted clock samples before queueing a signed record. Never backdate
 a decision or invent an exposure to compensate for a slow device clock.
 The request result remains available to the user. A dropped research sample
 is missing evidence and must not shift attribution to an older decision.
+
+Freeze the user-turn count at each request start, including the submitted
+non-comedy turn. A later send must not enter an earlier reply or pass.
+If production verification is still pending, retain the first response
+time only for the visible latest reply in memory. Once verified, enqueue
+the decision and shown before responded using the original event times.
+Discard pending attribution on failed verification, stale chat ownership
+or changed research permission. Never attach a response to a pass,
+an unseen reply, or a different bubble. Do not reopen an old rating prompt.
