@@ -13,6 +13,7 @@ enum ConsentStore {
 struct AIConsentView: View {
     let onAgree: () -> Void
     @State private var declined = false
+    @State private var researchOptIn = true
 
     var body: some View {
         ScrollView {
@@ -67,7 +68,7 @@ struct AIConsentView: View {
                     de: "Name, Alter und Geschlecht aus deinem Profil bleiben außen vor. Ohne deine Zustimmung wird nichts an die KI gesendet.",
                     ptBR: "Não enviamos o nome, a idade nem o gênero do seu perfil. Nada é enviado à IA sem sua permissão."))
                     .font(.footnote).foregroundStyle(Theme.grey)
-                ResearchConsentToggle()
+                ResearchConsentToggle(selection: $researchOptIn)
                 if declined {
                     Text(L10n.t6(
                         ja: "同意しないと、AIチャットは使えません。初期設定での回答はこの端末に残ります。",
@@ -80,6 +81,7 @@ struct AIConsentView: View {
                 }
                 Button {
                     ConsentStore.agree()
+                    ResearchConsent.set(researchOptIn)
                     V13Analytics.consentAgreed()
                     onAgree()
                 } label: {
@@ -134,11 +136,23 @@ struct AIConsentView: View {
 /// 研究データ (介入と結果の記録) への任意の同意スイッチ。既定はオフ。オフでもアプリは全部使える (ガイドライン 5.1.2(i))。
 /// 同意画面とメニューの両方に置き、いつでも変えられるようにする。送る内容は DecisionRecorder.swift の冒頭を参照。
 struct ResearchConsentToggle: View {
+    private let selection: Binding<Bool>?
     @State private var on = ResearchConsent.agreed
+
+    init(selection: Binding<Bool>? = nil) {
+        self.selection = selection
+    }
+
+    private var toggleBinding: Binding<Bool> {
+        if let selection {
+            return selection
+        }
+        return Binding(get: { on }, set: { v in on = v; ResearchConsent.set(v) })
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Toggle(isOn: Binding(get: { on }, set: { v in on = v; ResearchConsent.set(v) })) {
+            Toggle(isOn: toggleBinding) {
                 Text(L10n.t6(
                     ja: "研究データとして使ってよい（任意）", en: "Allow use as research data (optional)",
                     es: "Permitir el uso para investigación (opcional)", fr: "Autoriser l’usage pour la recherche (facultatif)",
