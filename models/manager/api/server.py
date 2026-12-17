@@ -67,6 +67,12 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from models.manager.api import usage_meter
+from models.manager.api.v2_backend import (
+    BackendUnavailableError,
+    call_openai_compatible_chat,
+    infer_v2_intervention,
+    is_v2_backend_configured,
+)
 from models.manager.eval.selector import select_intervention
 from models.manager.product.decision_records import ingest as ingest_decision_record
 
@@ -178,7 +184,8 @@ def health():
     return {
         "status": "ok",
         "default_backend": "prior",
-        "backends": ["prior", "manager-v1"],
+        "backends": ["prior", "manager-v1", "anicca-v2"],
+        "live_llm_configured": is_v2_backend_configured(),
         "weights_dir": WEIGHTS_DIR,
         "weights_present": os.path.exists(
             os.path.join(WEIGHTS_DIR, "model.safetensors")
@@ -196,6 +203,19 @@ def score(inp: HistoryIn):
     elif inp.backend == "manager-v1":
         p_t = _v1_p_visit(inp.personal_history, True)
         p_c = _v1_p_visit(inp.personal_history, False)
+    elif inp.backend == "anicca-v2":
+        try:
+            res = infer_v2_intervention(
+                inp.personal_history,
+                [
+                    {"intervention_id": "treated", "arm": "send_message"},
+                    {"intervention_id": "no_send", "arm": "none"},
+                ],
+            )
+        except BackendUnavailableError as exc:
+            raise HTTPException(503, str(exc)) from exc
+        p_t = res.candidate_scores["treated"]
+        p_c = res.candidate_scores["no_send"]
     else:
         raise HTTPException(400, f"unknown backend: {inp.backend}")
     return {
@@ -217,12 +237,25 @@ def _intervene(inp: InterveneIn) -> dict:
     scores = []
     sim_predictions = {}
     candidate_ids = []
+    v2_result = None
+    if inp.backend == "anicca-v2":
+        try:
+            v2_result = infer_v2_intervention(
+                inp.personal_history,
+                [{"intervention_id": c.intervention_id, "arm": c.arm} for c in inp.candidates],
+            )
+        except BackendUnavailableError as exc:
+            raise HTTPException(503, str(exc)) from exc
+
     for cand in inp.candidates:
         treated = cand.arm != "none"
         if inp.backend == "prior":
             p = PRIOR_P_TREATED if treated else PRIOR_P_CONTROL
         elif inp.backend == "manager-v1":
             p = _v1_p_visit(inp.personal_history, treated)
+        elif inp.backend == "anicca-v2":
+            assert v2_result is not None
+            p = v2_result.candidate_scores[cand.intervention_id]
         else:
             raise HTTPException(400, f"unknown backend: {inp.backend}")
         scores.append({"intervention_id": cand.intervention_id, "p_visit": round(p, 6)})
@@ -234,7 +267,7 @@ def _intervene(inp: InterveneIn) -> dict:
 
     if inp.policy_mode == "argmax" or not candidate_ids:
         best = max(scores, key=lambda s: s["p_visit"])
-        return {
+        out = {
             "chosen_intervention_id": best["intervention_id"],
             "scores": scores,
             "assigned_probability": 1.0,
@@ -243,21 +276,31 @@ def _intervene(inp: InterveneIn) -> dict:
             "candidate_probabilities": {best["intervention_id"]: 1.0},
             "backend": inp.backend,
         }
+    else:
+        if inp.policy_mode != "stochastic":
+            raise HTTPException(400, f"unknown policy_mode: {inp.policy_mode}")
+        rng = random.Random(inp.seed) if inp.seed is not None else None
+        sel = select_intervention(sim_predictions, candidate_ids, rng=rng)
+        out = {
+            "chosen_intervention_id": sel["chosen_action_id"],
+            "scores": scores,
+            "assigned_probability": round(sel["assigned_probability"], 6),
+            "policy_mode": sel["policy_mode"],
+            "treatment_assigned": sel["treatment_assigned"],
+            "candidate_probabilities": sel["candidate_probabilities"],
+            "backend": inp.backend,
+        }
 
-    if inp.policy_mode != "stochastic":
-        raise HTTPException(400, f"unknown policy_mode: {inp.policy_mode}")
-
-    rng = random.Random(inp.seed) if inp.seed is not None else None
-    sel = select_intervention(sim_predictions, candidate_ids, rng=rng)
-    return {
-        "chosen_intervention_id": sel["chosen_action_id"],
-        "scores": scores,
-        "assigned_probability": round(sel["assigned_probability"], 6),
-        "policy_mode": sel["policy_mode"],
-        "treatment_assigned": sel["treatment_assigned"],
-        "candidate_probabilities": sel["candidate_probabilities"],
-        "backend": inp.backend,
-    }
+    if v2_result is not None:
+        chosen_is_pass = out["chosen_intervention_id"] == "no_send" or not out["treatment_assigned"]
+        out["two_tool_action"] = "pass" if chosen_is_pass else "send_message"
+        out["intervention_text"] = "" if chosen_is_pass else v2_result.intervention_text
+        out["upstream_model"] = v2_result.upstream_model
+        out["usage"] = {
+            "prompt_tokens": v2_result.prompt_tokens,
+            "completion_tokens": v2_result.completion_tokens,
+        }
+    return out
 
 
 @app.post("/v1/decisions")
@@ -281,6 +324,15 @@ def generate(inp: GenerateIn):
             "the prior is a constant scorer, not a text generator; "
             "use backend=manager-v1 for text",
         )
+    if inp.backend == "anicca-v2":
+        try:
+            text, _, _, upstream = call_openai_compatible_chat(
+                [{"role": "user", "content": inp.prompt}],
+                max_tokens=inp.max_tokens,
+            )
+        except BackendUnavailableError as exc:
+            raise HTTPException(503, str(exc)) from exc
+        return {"text": text, "backend": inp.backend, "upstream_model": upstream}
     if inp.backend != "manager-v1":
         raise HTTPException(400, f"unknown backend: {inp.backend}")
     text, _, _ = _v1_generate(inp.prompt, inp.max_tokens)
@@ -313,6 +365,7 @@ def _v1_generate(prompt: str, max_tokens: int) -> tuple[str, int, int]:
 OPENAI_MODELS = {
     "manager-prior": "prior",
     "manager-v1": "manager-v1",
+    "manager-v2": "anicca-v2",
 }
 _MODELS_CREATED = 1763337600  # 2026-11-17, the day this API first existed
 
@@ -439,6 +492,17 @@ def chat_completions(
         # reports zero usage rather than a made-up count.
         prompt_tokens, completion_tokens = 0, 0
         finish_reason = "stop"
+    elif backend == "anicca-v2":
+        max_new = inp.max_completion_tokens or inp.max_tokens or 256
+        try:
+            content, prompt_tokens, completion_tokens, _ = call_openai_compatible_chat(
+                [{"role": m.role, "content": m.content or ""} for m in inp.messages],
+                max_tokens=max_new,
+                response_format=inp.response_format,
+            )
+        except BackendUnavailableError as exc:
+            return _openai_error(503, str(exc), "ServiceUnavailableError")
+        finish_reason = "length" if completion_tokens >= max_new else "stop"
     else:
         max_new = inp.max_completion_tokens or inp.max_tokens or 48
         content, prompt_tokens, completion_tokens = _v1_generate(
