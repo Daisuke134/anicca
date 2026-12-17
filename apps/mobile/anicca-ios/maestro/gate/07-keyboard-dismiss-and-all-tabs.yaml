@@ -26,16 +26,19 @@ tags: [e2e-gate]
 - tapOn: { id: "v13-tab-1", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "v13-ivtab-start" }, timeout: 5000 }
 - tapOn: { id: "v13-tab-2", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-future-routine" }, timeout: 5000 }
 - extendedWaitUntil: { visible: { id: "v13-tab-3" }, timeout: 5000 }
 - tapOn: { id: "v13-tab-3", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "v13-goal-0" }, timeout: 5000 }
 - tapOn: { id: "v13-tab-4", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-growth-share" }, timeout: 5000 }
 - extendedWaitUntil: { visible: { id: "v13-tab-0" }, timeout: 5000 }
 - tapOn: { id: "v13-tab-0", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 5000 }
 # 4. Verify Menu opens and shows the research consent toggle.
 - tapOn: { id: "v13-menu-button", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "v13-research-consent" }, timeout: 5000 }
+- assertVisible: { id: "v13-research-consent", checked: false }
 - tapOn: { text: "Done", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 5000 }
 - takeScreenshot: gate-07-keyboard-tabs
