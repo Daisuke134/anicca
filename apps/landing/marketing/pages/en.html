@@ -413,6 +413,11 @@ header nav a[href="#leaderboard"]{display:inline-flex}
 .site-arm b,.site-arm strong{font-size:clamp(16px,1.8vw,19px)}
 .miss-input input{display:block;width:100%;accent-color:#305744;min-height:40px;margin:2px 0 8px;cursor:pointer}
 #risk-output>div{border-bottom:1px solid #c7d6c7;padding:6px 0;font-variant-numeric:tabular-nums}
+@media(max-width:240px){
+.ex-row{grid-template-columns:minmax(0,1fr) auto;row-gap:3px}
+.ex-row>span{overflow-wrap:anywhere}
+.ex-row>div{grid-column:1/-1;grid-row:2}
+}
 /*end-board-css*/</style></head>
 <body>
 <header><a href="/en" class="brand"><img src="/home/mascot.png" alt="">Anicca</a>

@@ -8,19 +8,19 @@
       "source": "pages/en.html",
       "public_route": "/",
       "export_path": "index.html",
-      "sha256": "c2dda53e053bf996abcf7ff152b1c65afe39402dbc85f5738fb046854c623f18"
+      "sha256": "eb2511fda716c17127ea64975a971388e0581c9a4aad1a1fbb436edbbdc423c1"
     },
     {
       "source": "pages/en.html",
       "public_route": "/en",
       "export_path": "en.html",
-      "sha256": "c2dda53e053bf996abcf7ff152b1c65afe39402dbc85f5738fb046854c623f18"
+      "sha256": "eb2511fda716c17127ea64975a971388e0581c9a4aad1a1fbb436edbbdc423c1"
     },
     {
       "source": "pages/ja.html",
       "public_route": "/ja",
       "export_path": "ja.html",
-      "sha256": "8e7f7806af3f2a136b449872a954a9fc5f60033eccc2ac5683f91d7a4ec41b73"
+      "sha256": "5393225a7c3dbff8bbc4768db9819f73b345a0224edf45e4795b1fb589d6bef3"
     },
     {
       "source": "pages/products-en.html",
@@ -113,13 +113,13 @@
       "source": "pages/managerbench.html",
       "public_route": "/managerbench",
       "export_path": "managerbench.html",
-      "sha256": "f35b2f81a92d647c8ee0fc71261bd5d5e5c63c6ee7ee62727be5a72696494384"
+      "sha256": "71eb537e6a804301c4bfce5b2e13c92031373aebf4c39f2529223be582b31555"
     },
     {
       "source": "pages/managerbench-ja.html",
       "public_route": "/managerbench/ja",
       "export_path": "managerbench/ja.html",
-      "sha256": "3be05b1772ea5961d7f95399b4b100fbbb101e92588eb4dd782e762b5fad0774"
+      "sha256": "66edbd6dd2d420a2d2dc92be254554b8257de33e71b7b8cbf4d9e5b95c2eadc7"
     }
   ]
 }
