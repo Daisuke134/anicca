@@ -57,4 +57,4 @@ macOS標準のBash 3.2は、空配列の展開で送信前に終了しても成�
 
 ## シミュレーターのソース識別
 
-#10090 の AniccaValidationSHA 対応を先に統合する。Actions ではチェックアウトしたコミットと GITHUB_SHA の一致を検査し、同じ値をビルド設定 ANICCA_VALIDATION_SHA に渡す。インストール前に完成した .app の Info.plist を読み、欠落や不一致があれば送信前に停止する。これで Mixpanel 受信を同じソースに限定できる。実行の識別には時間窓と単一セッションの検査も必要。
+#10090 の AniccaValidationSHA 対応を先に統合する。Actions ではチェックアウトしたコミットと GITHUB_SHA の一致を検査し、同じ値をビルド設定 ANICCA_VALIDATION_SHA に渡す。インストール前に完成した .app の Info.plist を読み、欠落や不一致があれば送信前に停止する。これで Mixpanel 受信を同じソースに限定できる。同じSHAの別実行を区別するため、ANICCA_VALIDATION_RUN に GITHUB_RUN_ID と GITHUB_RUN_ATTEMPT をピリオドで連結して渡す。両方とも先頭ゼロなしのASCII正整数とし、完成したアプリの AniccaValidationRun がこの文字列と一致しない場合もインストール前に停止する。受信側で SHA と validation_run、時間窓、単一セッションを照合する。

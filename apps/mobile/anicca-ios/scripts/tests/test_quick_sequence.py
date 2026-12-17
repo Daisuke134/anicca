@@ -23,18 +23,28 @@ class QuickSequence(unittest.TestCase):
         steps = yaml.safe_load(workflow.read_text())["jobs"]["diagnose"]["steps"]
         i, build = next((i, s["run"]) for i, s in enumerate(steps) if "xcodebuild build" in s.get("run", ""))
         self.assertIn('ANICCA_VALIDATION_SHA="$GITHUB_SHA"', build)
+        self.assertIn('ANICCA_VALIDATION_RUN="$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT"', build)
         self.assertIn("simctl install", steps[i + 1]["run"])
         self.assertIn("AniccaValidationSHA", build)
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             sha = "a1" * 20
-            for marker, good in ((sha, True), ("b2" * 20, False), (None, False)):
+            for marker, run, expected, good in (
+                (sha, "123.1", "123.1", True), ("b2" * 20, "123.1", "123.1", False),
+                (None, "123.1", "123.1", False), (sha, None, "123.1", False),
+                (sha, "123.2", "123.1", False), (sha, "124.1", "123.1", False),
+                (sha, "0.1", "0.1", False), (sha, "123.01", "123.01", False),
+                (sha, "１２.1", "１２.1", False), (sha, "123.0", "123.0", False),
+            ):
                 plist = root / "dd/Build/Products/Release-iphonesimulator/aniccaios.app/Info.plist"
                 plist.parent.mkdir(parents=True, exist_ok=True)
-                plist.write_bytes(plistlib.dumps({"AniccaValidationSHA": marker} if marker else {}))
+                values = {"AniccaValidationSHA": marker, "AniccaValidationRun": run}
+                plist.write_bytes(plistlib.dumps({k: v for k, v in values.items() if v is not None}))
+                run_id, attempt = expected.split(".")
                 script = 'git() { echo "$GITHUB_SHA"; }\nxcodebuild() { :; }\n' + build
                 result = subprocess.run(["/bin/bash", "-e"], input=script, capture_output=True,
-                                        text=True, env={"GITHUB_SHA": sha, "RUNNER_TEMP": temp, "PATH": os.environ["PATH"]})
+                                        text=True, env={"GITHUB_SHA": sha, "RUNNER_TEMP": temp, "PATH": os.environ["PATH"],
+                                                        "GITHUB_RUN_ID": run_id, "GITHUB_RUN_ATTEMPT": attempt})
                 self.assertEqual(result.returncode == 0, good)
                 self.assertEqual("BUILD_OK" in result.stdout, good)
 
