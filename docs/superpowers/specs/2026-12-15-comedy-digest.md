@@ -36,3 +36,17 @@ the change and none afterward. Removing any one exception must restore
 only that finding on its original diff. The same seven files in a new
 commit and in a directory must still trigger all eleven findings.
 Keep the detector rules and full-history scan unchanged.
+
+## Verified blind scoring artifacts
+
+Job 154027347280 flags eleven more historical lines in the full repository scan. Each entry is the SHA-256 of the corresponding blind scoring artifact in a research manifest. Verify against the original bytes before recording the exact commit, path, rule and line. Only those historical occurrences may be suppressed. Removing each exception must restore its finding and newly committed copies and working files must still be detected. Keep full history, directory scans and detection rules intact. For new manifests, list file names and SHA-256 values as separate fields.
+
+## Autonomous state tracker checksum
+
+Job 154034624556 reports one additional historical manifest checksum at
+line 143 of the autonomous state tracker summary in commit a7dfbd2510.
+The retained blind scoring file, pair list and generator each reproduce
+their recorded SHA-256. Only this original fingerprint may be ignored.
+Verify the original commit before and after the change with gitleaks 8.30.1.
+A new commit of the same summary and a working-directory copy must still
+be detected. Leave the history scan and rules unchanged.

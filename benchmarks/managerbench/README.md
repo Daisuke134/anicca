@@ -1,24 +1,16 @@
 # ManagerBench
 
-**One eval for behavior models.** ManagerBench scores models that claim to
-predict — and change — human behavior, on one common case shape:
+[Explore the task leaderboards](https://aniccaai.com/managerbench) · [日本語](https://aniccaai.com/managerbench/ja) · [Run a local model](#evaluate-your-own-local-model-on-tactbench)
 
-```
-situation → stimulus → *measured* response
-```
+Choose the behavior you need to predict or influence. Compare models within
+the same task, split, metric and protocol. Each chart links to its source.
+Published scores, our own replications and product checks have different
+evidence behind them. A missing Manager score stays unranked.
 
-Ground truth is measured behavior (opened, continued, paid, rated,
-returned), never impressions. Every arm — our model, frontier LLMs,
-classical baselines, and a plain population prior — runs under the same
-harness, the same frozen data, and the same scoring code. If a number
-cannot be reproduced from the files in this repository, we do not publish
-it as a result.
-
-- **One model**: [Manager](../../models/manager/) — Anicca's behavior
-  foundation model (in training).
-- **One eval**: ManagerBench (this directory).
-- **One product**: Anicca, whose deliveries and measured responses are
-  the training data the model learns from.
+Use the offline replay below to check historical results. To generate new
+predictions, start with the TactBench instructions. For real interventions,
+the case contract links a situation and a stimulus to a measured response.
+A simulated choice cannot establish that an intervention helped a person.
 
 ## Surfaces
 
@@ -28,9 +20,9 @@ it as a result.
 | Behavior intervention | Predict the *effect* of an intervention (uplift), and score intervention decisions | MG-06 uplift protocol ([`models/manager/v0/`](../../models/manager/v0/)) + intervention-case contract (below) |
 | Comedy | Generate and judge humor (Ōgiri) on a 0–10 scale | In-house arm under eval-coach / Rubric discipline |
 
-## Run it
+## Replay frozen results
 
-Everything below runs offline, with no API keys, against the frozen
+The following commands run offline, with no API keys, against the frozen
 receipts shipped in this repository.
 
 ```bash
@@ -47,7 +39,7 @@ python3 files/eval/managerbench/run.py --root . \
 python3 files/eval/managerbench/smoke_gate.py \
   --output /tmp/managerbench-smoke-gate.json
 
-# 4. Run the async integrity test suite (150 tests)
+# 4. Run the integrity test suite
 python3 -m unittest discover -s files/eval/managerbench -t files/eval/managerbench
 
 # 5. Validate intervention cases against the v1 contract
@@ -115,3 +107,23 @@ MIT (repository license). External benchmarks keep their own licenses
 (BehaviorBench data: CC BY-NC-ND 4.0). Training-data terms for the
 MG-06 frame are in
 [`models/manager/v0/DATA_CARD.md`](../../models/manager/v0/DATA_CARD.md).
+
+## Evaluate your own local model on TactBench
+
+For a model served on your computer through an OpenAI-compatible chat endpoint, start with [TactBench](https://github.com/max-friedman/tactbench/tree/15c7a84e244fb3130a17f211552448386e6cdea7) by Max Friedman (MIT code, CC BY 4.0 data). This public synthetic development split tests interruption decisions. Use a chat template that preserves the system message. Install Git and [uv](https://docs.astral.sh/uv/). Set MODEL to the name served by your endpoint and use a new working directory for each model revision and server configuration.
+
+```sh
+git clone https://github.com/max-friedman/tactbench.git
+git -C tactbench checkout --detach 15c7a84e244fb3130a17f211552448386e6cdea7
+export PYTHONPATH="$PWD/tactbench/src"
+MODEL=qwen3-4b
+uv run --project tactbench --frozen --no-dev tactbench llm \
+  --provider local --base-url http://127.0.0.1:8080/v1 --model "$MODEL" \
+  --version v1 --split dev --variant naive
+```
+
+Append `--limit 2` for a connectivity test. Remove it to finish all 252 cases. The upstream CLI reuses valid decisions in `runs/`. A different endpoint or different weights under the same alias can reuse stale answers. Use an empty directory for those changes. Keep this cache private and record the model hash, server version, template, prompt variant, split and invalid count. Lower interruption cost is better. Compare with silence on the same split and inspect false positives and missed opportunities. This run uses the naive prompt. Rubric, constrained-output and other dataset versions have separate results. Nothing is submitted to a leaderboard.
+
+## Reuse the task catalog
+
+On [ManagerBench](https://aniccaai.com/managerbench), download the full JSON snapshot or extract the script element with ID `managerbench-data`. Each task has a source, a metric and a direction. Values marked `rate` are fractions, and `humor` values are percentage points. Reported rows may describe settings, references or baselines. Missing rows have no rank. Check each source for protocol and reuse rights. Access to a score does not imply access to a model or its evaluation set.
