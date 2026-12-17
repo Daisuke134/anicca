@@ -43,6 +43,20 @@ jobs:
       - name: Full onboarding with single normal taps
         timeout-minutes: 58
         run: bash apps/mobile/anicca-ios/scripts/onboarding-ship-gate.sh
+      - name: Verify tap evidence
+        working-directory: apps/mobile/anicca-ios/build/onboarding-gate
+        run: |
+          set -euo pipefail
+          runs=(*/)
+          test "${#runs[@]}" -eq 1
+          cd "${runs[0]}"
+          test "$(head -n 1 source.txt)" = "$GITHUB_SHA"
+          for position in Center LeadingPadding TrailingPadding; do
+            for suffix in .log .json .xcresult/Info.plist; do
+              file="testFullOnboarding${position}Taps${suffix}"
+              test -s "$file" || { echo "::error::Missing or empty $file"; exit 1; }
+            done
+          done
       - name: Preserve results including failures
         if: always()
         uses: actions/upload-artifact@v4
