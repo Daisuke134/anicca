@@ -104,3 +104,12 @@ file, before adjudicating that exact historical line. Require the same bytes
 to trigger both a fresh commit and directory scan. For subsequent summaries,
 verify against original files and separate names and SHA-256 values before
 publishing. Scan the resulting summary and preserve the original locally.
+
+## Public-domain masking pilot
+
+Job 154259180601 also detects two entries in the base_files map of
+8d951cc8fc062d40a8f353532ffca726bfe903fe. Compare all nine files against
+the recorded Qwen2.5-0.5B-Instruct snapshot. Require exact SHA-256 equality
+for tokenizer_config.json (71) and tokenizer.json (73). Limit the decision
+to those two historical fingerprints. With the same configuration, a new
+commit and a working directory containing those bytes must still fail.
