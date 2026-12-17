@@ -22,13 +22,32 @@
       background: var(--green); color: var(--ink); font-weight: 700; font-size: 15px;
       box-shadow: 0 3px 0 var(--green-edge); cursor: pointer; margin-top: 12px;
     }
+    .btn-secondary {
+      width: 100%; border: 1px solid #D7D2C8; border-radius: 12px; padding: 10px 14px;
+      background: #fff; color: var(--ink); font-weight: 600; font-size: 14px;
+      cursor: pointer; margin-top: 8px;
+    }
+    .row { display: flex; gap: 8px; margin-top: 8px; }
+    .row .btn-secondary { margin-top: 0; }
+    .consent { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; font-size: 12px; color: var(--muted); }
+    .meta { margin-top: 6px; font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body>
   <h1>Anicca Aside.</h1>
-  <p>While this panel is visible and this window has focus, Aside counts tab switches and time on the current tab. Nothing is saved or sent.</p>
+  <p>While this panel is visible and this window has focus, Aside counts tab switches and time on the current tab. Nothing is saved or sent unless you explicitly opt in below.</p>
   <div class="card" id="status-card" role="status">Quiet for now.</div>
   <button class="btn" id="check-btn">Check now</button>
+  <button class="btn-secondary" id="pause-btn" aria-pressed="false">Pause</button>
+  <div class="row" id="outcome-row" hidden>
+    <button class="btn-secondary" id="helpful-btn" type="button">Helpful</button>
+    <button class="btn-secondary" id="dismiss-btn" type="button">Not now</button>
+  </div>
+  <label class="consent">
+    <input type="checkbox" id="consent-toggle" />
+    <span>Record anonymous session decisions &amp; outcomes locally (opt-in, default off).</span>
+  </label>
+  <div class="meta" id="record-count" aria-live="polite">Session records: 0 (off)</div>
   <script type="module" src="sidepanel.js"></script>
 </body>
 </html>
