@@ -83,9 +83,16 @@ def freeze_fixture_pairs(
     for case_id, human_side in zip(order, sides, strict=True):
         row = rows[case_id]
         pair_id = hashlib.sha256(f'mutt-fixture-v1:{seed}:{case_id}'.encode()).hexdigest()
-        packet = {'pair_id': pair_id, 'prefix': deepcopy(row['prefix'])}
-        packet[human_side] = deepcopy(row['reference']['turns'])
-        packet['B' if human_side == 'A' else 'A'] = deepcopy(row['candidate']['turns'])
+        reference = row['reference']['turns']
+        candidate = row['candidate']['turns']
+        option_a, option_b = (reference, candidate) if human_side == 'A' else (candidate, reference)
+        # Keep a fixed serializer-visible field order independently of the hidden label.
+        packet = {
+            'pair_id': pair_id,
+            'prefix': deepcopy(row['prefix']),
+            'A': deepcopy(option_a),
+            'B': deepcopy(option_b),
+        }
         packets.append(packet)
         keys[pair_id] = {'case_id': case_id, 'human_side': human_side}
     return packets, keys

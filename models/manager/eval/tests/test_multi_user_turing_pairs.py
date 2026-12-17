@@ -1,3 +1,4 @@
+import json
 import unittest
 
 from models.manager.eval.multi_user_turing_pairs import (
@@ -42,6 +43,17 @@ class BlindPairTest(unittest.TestCase):
         original = next(row for row in previous if row['case_id'] == private['case_id'])
         self.assertEqual(trial['prefix'], original['prefix'])
         self.assertEqual(trial[private['human_side']], original['reference']['turns'])
+
+    def test_serialized_packet_orders_a_then_b_for_both_hidden_placements(self):
+        blind, key = freeze_fixture_pairs(cases(), seed=7)
+        self.assertEqual({item['human_side'] for item in key.values()}, {'A', 'B'})
+        for side in ('A', 'B'):
+            packet = next(item for item in blind if key[item['pair_id']]['human_side'] == side)
+            with self.subTest(hidden_human_side=side):
+                # A judge consuming default JSON must never see the reference key first by design.
+                roundtrip = json.loads(json.dumps(packet))
+                self.assertEqual(tuple(roundtrip), ('pair_id', 'prefix', 'A', 'B'))
+                self.assertNotIn('human_side', roundtrip)
 
     def test_rejects_mismatched_context_wrong_k_or_duplicate_case(self):
         for mode in ('context', 'k', 'duplicate', 'same', 'reused_prefix'):
