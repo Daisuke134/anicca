@@ -4,6 +4,10 @@
   const input = get('model'), group = get('group'), task = get('task'), order = get('order');
   const result = get('result'), original = get('original'), count = get('count');
   const ja = document.documentElement.lang === 'ja';
+  const download = get('download');
+  const data = document.getElementById('managerbench-data').textContent;
+  download.href = URL.createObjectURL(new Blob([data], {type:'application/json'}));
+  download.hidden = false;
   const normalize = value => value.normalize('NFKC').toLowerCase().trim();
   const names = new Intl.Collator(document.documentElement.lang, {numeric:true, sensitivity:'base'});
   const charts = Array.from(document.querySelectorAll('figure[data-bench]'), figure => {
@@ -26,6 +30,10 @@
       const rows = chart.rows.filter(row => modelTerms.every(word => normalize(row.name).includes(word)));
       if (rows.length) matches.push({chart,rows});
     }
+    const active = new Set(matches.map(m => m.chart.figure.id));
+    document.querySelectorAll('#task-leaders tr[data-task]').forEach(row => {
+      row.hidden = !active.has(row.dataset.task);
+    });
     task.replaceChildren(...matches.map(({chart}) => new Option(chart.title,chart.figure.id)));
     if (matches.some(m => m.chart.figure.id === previous)) task.value = previous;
     task.disabled = order.disabled = original.hidden = !matches.length;
