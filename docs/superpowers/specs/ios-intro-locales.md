@@ -16,3 +16,18 @@ From apps/mobile/anicca-ios run
 
 The Swift check exercises the strings and answer structure. Check wrapping and
 tap targets in the simulator separately using -ANICCA_LANG with each locale.
+
+## Six-language simulator evidence
+
+Use one unsigned build from main on a standard GitHub-hosted macOS runner.
+Run the existing gate journey on a fresh iOS 26.2 simulator per language.
+Check the welcome action and the headings on entry, comparison and reminder,
+plus both reminder rows. Capture these four screens per language with synthetic
+input. End before the trial CTA. No purchase, consent, chat, private credentials
+or raw test logs. Keep only the named PNGs and source revision. A failed locale
+must fail the job without suppressing the other languages. Inspect all 24 images
+before treating the layout as verified. This is separate from the release gate.
+
+Deny simulator permissions at launch. Use both the stable UI-test device
+argument and the subscription SDK test argument. This tests the actual
+introductory views only, without initializing RevenueCat or requesting access.
