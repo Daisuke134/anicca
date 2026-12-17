@@ -9,6 +9,15 @@ V13 = (APP / "V13/V13Analytics.swift").read_text()
 
 
 class Measurement(unittest.TestCase):
+    def test_source_marker_is_owned_by_the_simulator_build(self):
+        import plistlib
+        info = plistlib.loads((APP / "Info.plist").read_bytes())
+        self.assertEqual(info["AniccaValidationSHA"], "$(ANICCA_VALIDATION_SHA)")
+        self.assertIn('Self.validationSHA(environment: environment, value: Bundle.main.object(forInfoDictionaryKey: "AniccaValidationSHA"))', MANAGER)
+        self.assertIn('values["validation_sha"] = sha', MANAGER)
+        self.assertLess(MANAGER.index('merged.removeValue(forKey: "validation_sha")'),
+                        MANAGER.index('merged.merge(context)'))
+
     def test_purchase_attempt_linkage(self):
         for view in ("PaywallVariantBView", "RetentionOfferSheet"):
             source = (APP / "Onboarding" / (view + ".swift")).read_text()

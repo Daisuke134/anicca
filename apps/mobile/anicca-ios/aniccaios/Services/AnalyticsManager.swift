@@ -38,6 +38,13 @@ final class AnalyticsManager {
         return properties
     }
 
+    static func validationSHA(environment: String, value: Any?) -> String? {
+        guard environment == "simulator",
+              let sha = value as? String, sha.utf8.count == 40,
+              sha.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }) else { return nil }
+        return sha
+    }
+
     private var context: [String: MixpanelType] {
         #if targetEnvironment(simulator)
         let environment = "simulator"
@@ -56,6 +63,9 @@ final class AnalyticsManager {
             "device_region_code": Locale.current.region?.identifier ?? "unknown",
             "storefront_country_code": AppState.shared.currentStorefrontCountryCode ?? "unknown",
         ]
+        if let sha = Self.validationSHA(environment: environment, value: Bundle.main.object(forInfoDictionaryKey: "AniccaValidationSHA")) {
+            values["validation_sha"] = sha
+        }
         return values
     }
     
@@ -106,6 +116,7 @@ final class AnalyticsManager {
     /// 汎用イベントトラッキング
     func track(_ event: AnalyticsEvent, properties: [String: MixpanelType]? = nil) {
         var merged = properties ?? [:]
+        merged.removeValue(forKey: "validation_sha")
         merged.merge(context) { _, contextValue in contextValue }
         if (merged["flow"] as? String) == "v13" ||
             (merged["flow_id"] as? String)?.hasPrefix("v13-") == true {
