@@ -112,6 +112,9 @@ class QuickSequence(unittest.TestCase):
             (root / "turn-1.png").rename(root / "explicit-pass.png")
             (root / "turn-2.png").rename(root / "resumed-reply.png")
             (root / "turn-3.png").unlink()
+            with self.assertRaises(ValueError):
+                verify(root, silence=True)
+            self.junit(root, FLOW.with_name("silence-resume.yaml"))
             self.assertEqual(len(verify(root, silence=True)), 2)
             with self.assertRaises(ValueError):
                 verify(root)
@@ -123,9 +126,29 @@ class QuickSequence(unittest.TestCase):
         self.assertEqual(run.returncode, 2)
         self.assertIn("requires en", run.stderr)
 
+    def junit(self, root, flow):
+        header, _ = yaml.safe_load_all(flow.read_text())
+        (root / "junit.xml").write_text(
+            f'<testsuite tests="1"><testcase name="{header["name"]}" '
+            f'file="maestro/manual/{flow.name}" status="SUCCESS"/></testsuite>')
+
+    def test_rejects_unrelated_or_unnamed_success(self):
+        verify = runpy.run_path(str(SCRIPT))["verify"]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.receipts(root)
+            report = root / "junit.xml"
+            valid = report.read_text()
+            for xml in (valid.replace("quick-sequence.yaml", "silence-resume.yaml"),
+                        valid.replace("Three consecutive", "Other"),
+                        valid.replace(' status="SUCCESS"', ''),
+                        '<testsuite><testcase/></testsuite>'):
+                report.write_text(xml)
+                with self.subTest(xml=xml), self.assertRaises(ValueError):
+                    verify(root)
+
     def receipts(self, root):
-        (root / "junit.xml").write_text('<testsuites tests="1"><testsuite tests="1">'
-                                       '<testcase/></testsuite></testsuites>')
+        self.junit(root, FLOW)
         for n in range(1, 4):
             Image.new("RGB", (320, 640), (n, 0, 0)).save(root / f"turn-{n}.png")
 
