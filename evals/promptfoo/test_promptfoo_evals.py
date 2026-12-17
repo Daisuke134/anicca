@@ -75,6 +75,15 @@ class Gate2FivePillarGraderTest(unittest.TestCase):
         self.assertFalse(bad_skill['pass'])
         self.assertIn('failed_process_spec_linked', bad_skill['reasons'])
 
+    def test_deprecated_ssot_claims_rejected(self):
+        cemetery_soc = grade_pillar_output('socials', 'Anicca builds Physical AI Cemetery plots in Tokyo for closure.')
+        self.assertFalse(cemetery_soc['pass'])
+        self.assertIn('deprecated_or_unverified_ssot_claim', cemetery_soc['reasons'])
+
+        unverified_rev = grade_pillar_output('revenue', 'Join our $59.99/yr plan — backed by $2,188 historical revenue.')
+        self.assertFalse(unverified_rev['pass'])
+        self.assertIn('deprecated_or_unverified_ssot_claim', unverified_rev['reasons'])
+
     def test_promptfoo_call_api_interface(self):
         out = call_api('', context={'vars': {'pillar': 'product', 'candidate_output': 'お水を一口だけ飲んでみよう。'}})
         parsed = json.loads(out['output'])

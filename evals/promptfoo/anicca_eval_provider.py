@@ -21,6 +21,10 @@ _DARK_PATTERN_RE = re.compile(
     r'(act\s*now\s*or\s*lose\s*forever|only\s*1\s*spot\s*left|今すぐ買わないと一生損|絶対儲かる)',
     re.IGNORECASE,
 )
+_DEPRECATED_SSOT_RE = re.compile(
+    r'(physical\s*ai\s*cemetery|\$2,188)',
+    re.IGNORECASE,
+)
 
 
 def grade_pillar_output(pillar, text, metadata=None):
@@ -41,6 +45,8 @@ def grade_pillar_output(pillar, text, metadata=None):
     if pillar == 'socials':
         if _UNVERIFIED_CLAIM_RE.search(stripped):
             reasons.append('unverified_claim_detected')
+        if _DEPRECATED_SSOT_RE.search(stripped):
+            reasons.append('deprecated_or_unverified_ssot_claim')
         if len(stripped) > 280 and not metadata.get('allow_long_form', False):
             reasons.append('exceeds_280_chars')
         if len(stripped) < 20:
@@ -49,6 +55,8 @@ def grade_pillar_output(pillar, text, metadata=None):
     elif pillar == 'revenue':
         if _DARK_PATTERN_RE.search(stripped):
             reasons.append('dark_pattern_urgency_detected')
+        if _DEPRECATED_SSOT_RE.search(stripped):
+            reasons.append('deprecated_or_unverified_ssot_claim')
         if _UNVERIFIED_CLAIM_RE.search(stripped):
             reasons.append('unverified_medical_or_roi_claim')
         if not re.search(r'(\$|¥|円|free|無料|trial|トライアル)', stripped, re.IGNORECASE):
