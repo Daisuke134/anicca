@@ -119,6 +119,11 @@ def test_disagreeing_provenance_is_rejected():
         score(dict(TURING, is_synthetic=False, is_synthetic_score=True))
 
 
+def test_fixture_source_cannot_be_marked_as_measured_by_clearing_flag():
+    with pytest.raises(ValueError, match="fixture"):
+        score(dict(TURING, is_synthetic=False))
+
+
 def test_cli_template_receipts_cannot_be_promoted_even_with_false_flag():
     with pytest.raises(ValueError):
         score(dict(TURING, is_synthetic=False, source_dataset="synthetic_template"))
