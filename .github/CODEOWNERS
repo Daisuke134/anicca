@@ -1,0 +1,26 @@
+# Single-writer domain boundaries for Daisuke134/anicca (R-15).
+# Every path has an explicit owner boundary to reduce cross-PR path overlap.
+
+# Default fallback
+* @Daisuke134
+
+# Product surfaces
+/apps/mobile/ @Daisuke134
+/apps/landing/ @Daisuke134
+/apps/anicca-aside/ @Daisuke134
+
+# Manager model, API, eval, and release gates
+/models/manager/api/ @Daisuke134
+/models/manager/eval/ @Daisuke134
+/models/manager/release/ @Daisuke134
+/models/manager/posttrain/ @Daisuke134
+/models/manager/simulation/ @Daisuke134
+
+# Pitch & company SSOT
+/COMPANY.md @Daisuke134
+/pitch/ @Daisuke134
+/docs/superpowers/specs/ @Daisuke134
+
+# CI, scripts, and governance
+/.github/ @Daisuke134
+/scripts/ @Daisuke134
