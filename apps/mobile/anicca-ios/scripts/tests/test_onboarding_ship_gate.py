@@ -12,6 +12,17 @@ APP = Path(__file__).resolve().parents[2]
 
 
 class OnboardingShipGateContracts(unittest.TestCase):
+    def test_timeout_reserves_upload_and_avoids_build_products(self):
+        workflow = (APP.parents[2] / '.github/workflows/ios-onboarding-ship-gate.yml').read_text()
+        step = workflow.split('Full onboarding with single normal taps', 1)[1]
+        test, upload = step.split('Preserve results including failures', 1)
+        self.assertIn('timeout-minutes: 58', test)
+        self.assertIn('timeout-minutes: 60', workflow)
+        self.assertIn('if: always()', upload)
+        self.assertIn('if-no-files-found: error', upload)
+        paths = re.findall(r'onboarding-gate/(.+)', upload)
+        self.assertCountEqual(paths, ['*/source.txt', '*/*.log', '*/*.json', '*/*.xcresult/**'])
+
     def test_gate_is_in_compiled_target_and_active_test_plan(self):
         project = (APP / 'aniccaios.xcodeproj/project.pbxproj').read_text()
         self.assertEqual(project.count('A1911001C0FFEE0000000001 /* OnboardingTapE2ETests.swift */'), 3)
