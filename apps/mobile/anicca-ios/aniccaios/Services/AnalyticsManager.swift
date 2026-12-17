@@ -248,24 +248,41 @@ final class AnalyticsManager {
     // MARK: - Convenience Methods
 
     /// トライアル開始
-    func trackTrialStarted(productId: String, flowID: String) {
+    func trackTrialStarted(productId: String, flowID: String, attemptID: UUID) {
         track(.trialStarted, properties: [
             "product_id": productId,
             "flow_id": flowID,
+            "purchase_attempt_id": attemptID.uuidString,
         ])
+    }
+
+    func trackPurchasePreflight(productID: String, flowID: String, attemptID: UUID, blockedReason: String? = nil) {
+        var properties: [String: MixpanelType] = [
+            "product_id": productID,
+            "flow_id": flowID,
+            "purchase_attempt_id": attemptID.uuidString,
+        ]
+        if let blockedReason {
+            properties["reason"] = blockedReason
+            track(.purchaseBlocked, properties: properties)
+        } else {
+            track(.purchaseRequested, properties: properties)
+        }
     }
 
     /// 購入開始。product_id だけでは分析側で「どのプランのカードが押されたか」を
     /// 即座に読めなかった (2026-11-10 ファネル分析の計装欠陥) ため、パッケージ・
     /// プラン種別・オファリング・トライアル有無を明示プロパティとして併記する。
-    func trackPurchaseStarted(package: Package, offeringID: String?, flowID: String) {
+    func trackPurchaseStarted(package: Package, offeringID: String?, flowID: String, attemptID: UUID, trialPresentation: PaywallTrialPresentation?) {
         track(.purchaseStarted, properties: [
             "product_id": package.storeProduct.productIdentifier,
             "package_id": package.identifier,
             "plan_name": Self.planName(for: package.packageType),
             "offering_id": offeringID ?? "unknown",
-            "has_trial": package.storeProduct.introductoryDiscount != nil,
+            "has_trial": package.storeProduct.introductoryDiscount?.paymentMode == .freeTrial,
+            "trial_presentation": trialPresentation?.rawValue ?? "unknown",
             "flow_id": flowID,
+            "purchase_attempt_id": attemptID.uuidString,
         ])
     }
 
@@ -299,11 +316,12 @@ final class AnalyticsManager {
         Purchases.shared.trackCustomPaywallImpression()
     }
 
-    func trackPurchaseResult(_ result: String, productID: String, flowID: String, errorCode: String? = nil) {
+    func trackPurchaseResult(_ result: String, productID: String, flowID: String, attemptID: UUID, errorCode: String? = nil) {
         var properties: [String: MixpanelType] = [
             "product_id": productID,
             "result": result,
             "flow_id": flowID,
+            "purchase_attempt_id": attemptID.uuidString,
         ]
         if let errorCode { properties["error_code"] = errorCode }
         track(.purchaseResult, properties: properties)
@@ -321,15 +339,22 @@ final class AnalyticsManager {
     }
     
     /// 購入完了
-    func observePurchase(package: Package, transaction: StoreTransaction?, customerInfo: CustomerInfo, flowID: String) {
-        guard purchaseObservations.record(transaction?.transactionIdentifier) else { return }
+    func observePurchase(package: Package, transaction: StoreTransaction?, customerInfo: CustomerInfo, flowID: String, attemptID: UUID) {
+        guard purchaseObservations.record(transaction?.transactionIdentifier) else {
+            trackPurchaseResult("unverified", productID: package.storeProduct.productIdentifier,
+                                flowID: flowID, attemptID: attemptID)
+            return
+        }
         let entitlement = customerInfo.entitlements[AppConfig.revenueCatEntitlementId]
-        let isTrial = entitlement?.isActive == true && entitlement?.periodType == .trial
+        let matchesProduct = entitlement?.productIdentifier == package.storeProduct.productIdentifier
+        let isActive = matchesProduct && entitlement?.isActive == true
+        let isTrial = isActive && entitlement?.periodType == .trial
         var properties: [String: MixpanelType] = [
             "product_id": package.storeProduct.productIdentifier,
             "result": "success",
-            "entitlement_state": isTrial ? "trial" : (entitlement?.isActive == true ? "active" : "unknown"),
+            "entitlement_state": isTrial ? "trial" : (isActive ? "active" : "unknown"),
             "flow_id": flowID,
+            "purchase_attempt_id": attemptID.uuidString,
         ]
         if let currency = package.storeProduct.currencyCode { properties["currency"] = currency }
 
@@ -337,7 +362,7 @@ final class AnalyticsManager {
         if flowID == "onboarding" || flowID == "legacy_paywall" || flowID == "v13-onboarding" {
             track(.onboardingPaywallPurchased, properties: ["flow_id": flowID])
         }
-        if isTrial { trackTrialStarted(productId: package.storeProduct.productIdentifier, flowID: flowID) }
+        if isTrial { trackTrialStarted(productId: package.storeProduct.productIdentifier, flowID: flowID, attemptID: attemptID) }
         // Actual amounts/renewals/refunds are reconciled from RevenueCat and Apple.
         updateSKANConversionValue(3)
     }
@@ -402,6 +427,8 @@ enum AnalyticsEvent: String {
     case notificationPrimingViewed = "notification_priming_viewed"
     case interventionDelivered = "intervention_delivered"
     case nudgeDecisionMade = "nudge_decision_made"
+    case purchaseRequested = "purchase_requested"
+    case purchaseBlocked = "purchase_blocked"
     case purchaseStarted = "purchase_started"
     case purchaseResult = "purchase_result"
     case restoreStarted = "restore_started"

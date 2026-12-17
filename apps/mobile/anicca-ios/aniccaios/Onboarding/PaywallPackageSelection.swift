@@ -199,7 +199,7 @@ enum PaywallPresentationPolicy {
 }
 
 /// Unknown eligibility may describe the offer conditionally, but must not promise a free purchase.
-enum PaywallTrialPresentation: Equatable {
+enum PaywallTrialPresentation: String, Equatable {
     case none
     case conditional
     case eligible

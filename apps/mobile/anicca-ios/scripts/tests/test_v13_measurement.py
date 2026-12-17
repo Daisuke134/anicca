@@ -9,6 +9,30 @@ V13 = (APP / "V13/V13Analytics.swift").read_text()
 
 
 class Measurement(unittest.TestCase):
+    def test_purchase_attempt_linkage(self):
+        for view in ("PaywallVariantBView", "RetentionOfferSheet"):
+            source = (APP / "Onboarding" / (view + ".swift")).read_text()
+            self.assertEqual(source.count("let attemptID = UUID()"), 1)
+            first = source.index("let attemptID = UUID()")
+            start = source.index("trackPurchaseStarted(")
+            self.assertLess(first, start)
+            self.assertLess(start, source.index("Purchases.shared.purchase("))
+            if view == "PaywallVariantBView":
+                self.assertLess(first, source.index("trackPurchasePreflight("))
+                self.assertLess(source.index("trackPurchasePreflight("), source.index("guard canPurchase else"))
+            for method, count in (("trackPurchasePreflight", 2 if view == "PaywallVariantBView" else 0),
+                                  ("trackPurchaseStarted", 1), ("trackPurchaseResult", 3), ("observePurchase", 1)):
+                calls = source.split("AnalyticsManager.shared." + method + "(")[1:]
+                self.assertEqual(len(calls), count)
+                for call in calls:
+                    self.assertIn("attemptID: attemptID", call.split(")", 1)[0])
+        for method in ("trackPurchasePreflight", "trackPurchaseStarted", "trackPurchaseResult",
+                       "observePurchase", "trackTrialStarted"):
+            body = MANAGER.split("func " + method + "(", 1)[1].split("\n    }", 1)[0]
+            self.assertIn('"purchase_attempt_id": attemptID.uuidString', body)
+        self.assertIn('trackPurchaseResult("unverified"', MANAGER)
+        self.assertIn('"has_trial": package.storeProduct.introductoryDiscount?.paymentMode == .freeTrial', MANAGER)
+
     def test_purchase_origin(self):
         self.assertIn('flowID: "v13-onboarding"', (APP / "V13/OnboardingView.swift").read_text())
         purchase = MANAGER.split('func observePurchase(')[1].split('func ')[0]
