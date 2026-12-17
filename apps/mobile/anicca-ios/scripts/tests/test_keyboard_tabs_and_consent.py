@@ -16,14 +16,15 @@ class KeyboardTabsAndConsentTest(unittest.TestCase):
         self.assertIn("resignFirstResponder", src)
         self.assertIn("dismissKeyboard()", src)
 
-    def test_consent_view_defaults_research_opt_in_true_and_supports_opt_out_and_revocation(self):
+    def test_consent_view_uses_saved_opt_in_and_supports_revocation(self):
         src = CONSENT_VIEW.read_text(encoding="utf-8")
-        self.assertIn("@State private var researchOptIn = true", src)
+        self.assertIn("@State private var researchOptIn = ResearchConsent.agreed", src)
         self.assertIn("ResearchConsentToggle(selection: $researchOptIn)", src)
-        # Opt-out before pressing Agree must pass false to ResearchConsent.set(...)
+        self.assertIn("if researchOptIn != ResearchConsent.agreed {", src)
         self.assertIn("ResearchConsent.set(researchOptIn)", src)
         # Disabling research consent in menu must continue working and queue withdrawals
         rec = RECORDER.read_text(encoding="utf-8")
+        self.assertIn("var hasConsent: Bool { current?.consent == true }", rec)
         self.assertIn("guard let key = scope, state(key)?.consent == true", rec)
         self.assertIn("withdrawal", rec)
 

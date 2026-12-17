@@ -13,7 +13,7 @@ enum ConsentStore {
 struct AIConsentView: View {
     let onAgree: () -> Void
     @State private var declined = false
-    @State private var researchOptIn = true
+    @State private var researchOptIn = ResearchConsent.agreed
 
     var body: some View {
         ScrollView {
@@ -81,7 +81,9 @@ struct AIConsentView: View {
                 }
                 Button {
                     ConsentStore.agree()
-                    ResearchConsent.set(researchOptIn)
+                    if researchOptIn != ResearchConsent.agreed {
+                        ResearchConsent.set(researchOptIn)
+                    }
                     V13Analytics.consentAgreed()
                     onAgree()
                 } label: {
