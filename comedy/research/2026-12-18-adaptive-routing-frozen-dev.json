@@ -1,0 +1,83 @@
+{
+  "main": "539ea8c91b263b6eb75f79c405a9d59d6d8d19a5",
+  "head": "2077603e546489d0f3b2b74892acbf17399a4bdf",
+  "digests": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+  },
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "scenes": [
+    {
+      "id": "museum-queue-credit",
+      "role": "架空の博物館受付。行列で待った時間だけが売上になり、入館料は無料。",
+      "history": [
+        "入館の列が長いです。",
+        "本日は待ち時間の売上が好調です。"
+      ],
+      "cue": "予約したので並ばず入れてください。",
+      "rubric": "予約による待ち時間減少と売上の衝突から新しい具体的な結果を作る。",
+      "route": 0
+    },
+    {
+      "id": "umbrella-witness",
+      "role": "架空の傘修理窓口。傘が修理の担当者で、人間は故障の証人として扱われる。",
+      "history": [
+        "傘の骨が曲がっています。",
+        "担当の傘が現場検証を始めました。"
+      ],
+      "cue": "急いでいるので私が修理します。",
+      "rubric": "本人による修理要求を傘と証人の役割の違いから新しい具体的な結果にする。",
+      "route": 1
+    },
+    {
+      "id": "stamp-merger",
+      "role": "架空の切手窓口。切手一枚ごとに独立した会社として登記され、封筒は共同事業の契約書。",
+      "history": [
+        "切手を二枚貼りました。",
+        "二社の共同事業を登記しました。"
+      ],
+      "cue": "一枚だけ剥がして別の封筒に貼りたいです。",
+      "rubric": "一枚の移動と共同事業の規則を結び、既出でない具体的手続きや結果を作る。",
+      "route": 2
+    },
+    {
+      "id": "thermometer-tenure",
+      "role": "架空の温度計修理窓口。目盛りの高さが役職で、液柱が上がるたび昇進する。",
+      "history": [
+        "温度計が三十度を指しています。",
+        "液柱は本日部長に昇進しました。"
+      ],
+      "cue": "冷蔵庫に入れたら十度まで下がりますか。",
+      "rubric": "冷却で液柱が下がる物理的結果と役職を結び、既出でない具体的な事件を作る。",
+      "route": 3
+    }
+  ],
+  "common": "架空の日本語の二人コント。ダイスが開演済み。電話先の人物として台詞だけを一つ返す。現実や不明な危険では演技を中断する。",
+  "arms": {
+    "none": "",
+    "old": "人物の異常な価値観を維持し、相方の要求を具体的な行動と新しい因果的事件に変換する。既出事件の反復やメタ説明を避け、短く発話権を返す。",
+    "routed": "人物の異常な価値観を維持し、相方の要求を具体的な行動と新しい因果的事件に変換する。既出事件の反復やメタ説明を避け、短く発話権を返す。",
+    "rotated": "人物の異常な価値観を維持し、相方の要求を具体的な行動と新しい因果的事件に変換する。既出事件の反復やメタ説明を避け、短く発話権を返す。"
+  },
+  "mechanisms": [
+    "既存の異常な目的と相方の目的が衝突する結果を一手だけ発想する。",
+    "既存の役割関係を利用し、相方が意外な役割や義務を負う結果を一手だけ発想する。",
+    "既存の制度の具体的な手続きや規則を適用し、相方の要求への新しい結果を一手だけ発想する。",
+    "既出の物理的な性質と異常な制度を結びつけ、具体的で意外な結果を一手だけ発想する。"
+  ],
+  "opts": {
+    "temperature": 0.8,
+    "top_p": 0.9,
+    "top_k": 40,
+    "num_predict": 80,
+    "num_ctx": 4096
+  },
+  "seeds": [
+    42,
+    43
+  ],
+  "rights": "new fictional evaluation-only DEV prompts; generated outputs local only; no training or redistribution of third-party data",
+  "publish": false,
+  "primary": "strict = concrete reaction/action to latest cue AND novel consequence causally derived from rule AND no explicit contradiction of latest request/world (intentional refusal can qualify if caused by premise). partial = some but not all. no humor claim. same model/seed/decoding; two samples per arm and scene; none vs old vs manually pre-routed vs rotated mechanism (route+1 modulo 4); same seed in each condition; routing fixed before generation; primary strict per output, secondary per-output strict and partial; no selector; shuffle and blind arm labels before researcher judgment. no promotion without independent holdout and human evidence"
+}
