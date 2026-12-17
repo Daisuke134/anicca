@@ -32,7 +32,7 @@ class OpenAICompatTest(unittest.TestCase):
         body = resp.json()
         self.assertEqual(body["object"], "list")
         ids = [m["id"] for m in body["data"]]
-        self.assertEqual(ids, ["manager-prior", "manager-v1"])
+        self.assertEqual(ids, ["manager-prior", "manager-v1", "manager-v2"])
         for m in body["data"]:
             self.assertEqual(m["object"], "model")
             self.assertIsInstance(m["created"], int)
