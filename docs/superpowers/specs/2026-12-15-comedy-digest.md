@@ -58,3 +58,13 @@ Recomputing SHA-256 on the seven retained artifacts matches all seven fields,
 including the blind scoring key file digest. Scope the adjudication to this
 commit, path, rule and line only. Scan the same material in a new commit and
 an ordinary directory as positive controls. Do not publish scoring keys.
+
+## Consequence realization pilot
+
+Job 154086035829 flags a single manifest entry at line 147 in c9612b8504.
+Recompute all seven SHA-256 values from the retained files, including the
+blind scoring key file. Require equality with the original historical line.
+Check that only that immutable commit, path, rule and line are adjudicated.
+The same bytes in a fresh commit and a directory must remain detectable.
+Keep full-history scanning and all secret rules unchanged. For future
+summaries use separate filename and digest fields after verification.
