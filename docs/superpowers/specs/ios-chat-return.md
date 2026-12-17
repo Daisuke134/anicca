@@ -29,3 +29,7 @@ from the unfocused home must open settings. Saving the goal and dismissing the
 sheet must restore the chat input and first message before the fresh-reply test.
 A source test verifies the hit region declaration only. The seven-flow run
 on the changed binary and a signed phone check remain necessary.
+
+## Chat history and motion
+
+When the reader has scrolled away from the bottom, preserve their position as messages arrive. Honor Reduce Motion for scrolling and dismissal. Type-check the actual SwiftUI motion helper as well as the pure scroll policy. Build and unit jobs in run 49718375206 stopped at the animation call before exercising the app.

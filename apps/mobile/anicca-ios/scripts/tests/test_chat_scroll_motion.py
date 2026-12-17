@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -75,6 +76,20 @@ class ChatScrollMotionContracts(unittest.TestCase):
             ".onScrollPhaseChange(",
         ):
             self.assertNotIn(forbidden, self.source)
+
+    @unittest.skipUnless(sys.platform == "darwin" and shutil.which("swiftc"), "SwiftUI SDK required")
+    def test_swiftui_motion_helper_typechecks(self):
+        start = self.source.index("    private func performMotion(")
+        end = self.source.index("    private func applyScroll(", start)
+        code = """import SwiftUI
+enum ChatScrollPolicy {
+    static func shouldAnimate(reduceMotion: Bool) -> Bool { !reduceMotion }
+}
+@MainActor struct MotionCheck {
+    let reduceMotion: Bool
+""" + self.source[start:end] + "}"
+        run = subprocess.run(["swiftc", "-typecheck", "-"], input=code, capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
 
     @unittest.skipUnless(shutil.which("swift"), "Swift toolchain unavailable")
     def test_swift_policy_standalone_execution(self):

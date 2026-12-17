@@ -284,7 +284,7 @@ struct ChatView: View {
 
     private func performMotion(_ update: () -> Void) {
         if ChatScrollPolicy.shouldAnimate(reduceMotion: reduceMotion) {
-            withAnimation(update)
+            withAnimation { update() }
         } else {
             var transaction = Transaction()
             transaction.disablesAnimations = true
