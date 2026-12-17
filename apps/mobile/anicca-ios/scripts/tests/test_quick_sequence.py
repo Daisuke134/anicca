@@ -102,6 +102,27 @@ class QuickSequence(unittest.TestCase):
             for state in ("typing", "offline", "retry"):
                 self.assertIn({"assertNotVisible": {"id": "v13-chat-" + state}}, segment)
 
+    def test_silence_evidence_cannot_replace_three_replies(self):
+        verify = runpy.run_path(str(SCRIPT))["verify"]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.receipts(root)
+            with self.assertRaises(ValueError):
+                verify(root, silence=True)
+            (root / "turn-1.png").rename(root / "explicit-pass.png")
+            (root / "turn-2.png").rename(root / "resumed-reply.png")
+            (root / "turn-3.png").unlink()
+            self.assertEqual(len(verify(root, silence=True)), 2)
+            with self.assertRaises(ValueError):
+                verify(root)
+
+    def test_silence_is_english_only_before_simulator_access(self):
+        run = subprocess.run([sys.executable, str(SCRIPT), "--lang", "ja", "--udid", "booted",
+                              "--out", "/tmp/unused", "--send-live", "--silence-resume"],
+                             capture_output=True, text=True)
+        self.assertEqual(run.returncode, 2)
+        self.assertIn("requires en", run.stderr)
+
     def receipts(self, root):
         (root / "junit.xml").write_text('<testsuites tests="1"><testsuite tests="1">'
                                        '<testcase/></testsuite></testsuites>')

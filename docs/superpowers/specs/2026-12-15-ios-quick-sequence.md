@@ -44,3 +44,9 @@ Later の後に見送り表示が出た。これは3返信の合格に数えな�
 ```bash
 maestro --device "$EN_SIM" test -e CONFIRM_SILENCE_RESUME=yes maestro/manual/silence-resume.yaml --test-output-dir "$NEW_PRIVATE_DIR"
 ```
+
+## GitHub Actions での単発検査
+
+mainから ios-chat-outcomes.yml を手動起動し、英語の three-replies または silence-resume の一方だけを指定する。実行ごとに新品のシミュレーターを作る。既存のGate 02で初回案内から購入せずにチャットへ進み、研究同意はオフを確認する。送信前に失敗した場合も自動再試行しない。同じ実行の再実行を禁止する。
+
+どちらも同じ判定器でJUnitと画像を照合する。前者は3枚、後者は explicit-pass と resumed-reply の2枚を要求し、相互代用しない。失敗・見送り未観測を成功にしない。ソース、版、検査名と検証済みハッシュのみを残し、画像・会話・ビルドログを公開しない。診断専用で、提出用の証明とは分ける。
