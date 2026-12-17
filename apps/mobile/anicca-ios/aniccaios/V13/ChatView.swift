@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import StoreKit
 import Combine
 
@@ -103,6 +104,11 @@ struct ChatView: View {
 
     private var headerHeight: CGFloat { focused ? 54 : 112 }
 
+    private func dismissKeyboard() {
+        focused = false
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
+
     private func startsGroup(_ message: ChatMessage) -> Bool {
         guard let date = message.sentAt,
               let index = messages.firstIndex(where: { $0.id == message.id }) else { return false }
@@ -161,7 +167,7 @@ struct ChatView: View {
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .contentShape(Rectangle())
-                .simultaneousGesture(TapGesture().onEnded { focused = false })
+                .simultaneousGesture(TapGesture().onEnded { dismissKeyboard() })
                 .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
                     if focused { proxy.scrollTo("bottom", anchor: .bottom) }
                 }
@@ -197,7 +203,7 @@ struct ChatView: View {
                     Spacer()
                     Button(L10n.t6(ja: "閉じる", en: "Done",
                         es: "Listo", fr: "OK",
-                        de: "Fertig", ptBR: "OK")) { focused = false }
+                        de: "Fertig", ptBR: "OK")) { dismissKeyboard() }
                         .accessibilityIdentifier("v13-chat-hide-keyboard")
                 }
             }
@@ -378,6 +384,7 @@ struct ChatView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(L10n.t("アニッチャ", "Anicca"))
             .accessibilityIdentifier("v13-muse-header")
+            .onTapGesture { dismissKeyboard() }
         }
         .foregroundStyle(Color.primary)
         .frame(maxWidth: .infinity, minHeight: headerHeight, alignment: .top)
@@ -422,6 +429,17 @@ struct ChatView: View {
             }
             HStack(alignment: .bottom, spacing: 0) {
                 addMenu
+                if focused {
+                    Button { dismissKeyboard() } label: {
+                        Image(systemName: "keyboard.chevron.compact.down")
+                            .font(.system(size: 18))
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel(L10n.t6(ja: "キーボードを閉じる", en: "Hide keyboard",
+                        es: "Ocultar teclado", fr: "Masquer le clavier",
+                        de: "Tastatur ausblenden", ptBR: "Ocultar teclado"))
+                    .accessibilityIdentifier("v13-chat-dismiss-keyboard")
+                }
                 TextField(L10n.t6(ja: "メッセージ", en: "Message",
                     es: "Mensaje", fr: "Message",
                     de: "Nachricht", ptBR: "Mensagem"), text: composerText, axis: .vertical)
