@@ -1,0 +1,124 @@
+"""Tests for CORO contrastive off-policy RL trainer."""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from models.manager.posttrain.train_coro_rl import (
+    clip_importance_ratio,
+    compute_coro_step_loss,
+    load_and_validate_coro_jsonl,
+)
+
+ROOT = Path(__file__).resolve().parents[4]
+SCRIPT = ROOT / "models/manager/posttrain/train_coro_rl.py"
+
+
+class TestCoroRl(unittest.TestCase):
+    def test_importance_ratio_clipping(self) -> None:
+        self.assertEqual(clip_importance_ratio(0.1), 0.5)
+        self.assertEqual(clip_importance_ratio(1.25), 1.25)
+        self.assertEqual(clip_importance_ratio(9.9), 2.0)
+
+    def test_coro_loss_decreases_with_better_margin_and_increases_with_kl(self) -> None:
+        good = compute_coro_step_loss(
+            chosen_logp=-1.0,
+            rejected_logp=-3.0,
+            ref_chosen_logp=-1.1,
+            ref_rejected_logp=-2.9,
+            dr_weight=1.0,
+            beta=0.2,
+            beta_kl=0.05,
+        )
+        bad = compute_coro_step_loss(
+            chosen_logp=-3.0,
+            rejected_logp=-1.0,
+            ref_chosen_logp=-1.1,
+            ref_rejected_logp=-2.9,
+            dr_weight=1.0,
+            beta=0.2,
+            beta_kl=0.05,
+        )
+        self.assertLess(good["contrastive_loss"], bad["contrastive_loss"])
+        high_kl = compute_coro_step_loss(
+            chosen_logp=-1.0,
+            rejected_logp=-3.0,
+            ref_chosen_logp=-1.1,
+            ref_rejected_logp=-2.9,
+            dr_weight=1.0,
+            beta=0.2,
+            beta_kl=0.5,
+        )
+        self.assertGreater(high_kl["kl_penalty"], good["kl_penalty"])
+
+    def test_canary_and_pii_fail_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            p_pii = Path(tmp) / "pii.jsonl"
+            p_pii.write_text(
+                json.dumps({
+                    "prompt": "Email me at user@example.com",
+                    "chosen": "ok",
+                    "rejected": "no",
+                }) + "\n",
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "pii_detected"):
+                load_and_validate_coro_jsonl(p_pii)
+
+            p_canary = Path(tmp) / "canary.jsonl"
+            p_canary.write_text(
+                json.dumps({
+                    "prompt": "CANARY_HOLDOUT_DO_NOT_TRAIN test prompt",
+                    "chosen": "ok",
+                    "rejected": "no",
+                }) + "\n",
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "canary_leak"):
+                load_and_validate_coro_jsonl(p_canary)
+
+    def test_cli_dry_run_end_to_end(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ds_path = Path(tmp) / "coro_pairs.jsonl"
+            rows = [
+                {
+                    "prompt": "深夜2時にSNSを見て落ち込んでいる",
+                    "chosen": "今はスマホを伏せて1回だけ深呼吸しよう。",
+                    "rejected": "なぜそんなに落ち込んでいるのですか？詳しく教えてください。",
+                    "dr_weight": 3.5,
+                    "source_lane": "real_prefix_sim",
+                    "is_synthetic": True,
+                    "trace_hash": "abc123",
+                },
+                {
+                    "prompt": "友人グループで既読スルーされた気がする",
+                    "chosen": "no_send",
+                    "rejected": "すぐ追いLINEを送りましょう！",
+                    "dr_weight": 0.2,
+                    "source_lane": "real_prefix_sim",
+                    "is_synthetic": True,
+                    "trace_hash": "def456",
+                },
+            ]
+            ds_path.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n", encoding="utf-8")
+            res = subprocess.run(
+                [sys.executable, str(SCRIPT), "--dataset-jsonl", str(ds_path), "--dry-run"],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            payload = json.loads(res.stdout)
+            self.assertEqual(payload["status"], "dry_run_validated")
+            self.assertEqual(payload["n_examples"], 2)
+            self.assertEqual(payload["synthetic_count"], 2)
+            self.assertEqual(payload["real_count"], 0)
+            # Clipped weights: 3.5 -> 2.0, 0.2 -> 0.5 => mean = 1.25
+            self.assertAlmostEqual(payload["mean_clipped_dr_weight"], 1.25, places=6)
+
+
+if __name__ == "__main__":
+    unittest.main()
