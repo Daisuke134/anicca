@@ -11,3 +11,11 @@ Use only its guarded startup fragment, never the chat or send steps. Keep
 the application revision, permissions, consent checks and Gate 07 unchanged.
 On failure report the ordinal and an allowlisted command type only. Never
 emit selectors, screen content, free text or raw Maestro diagnostics.
+
+Run 49990642186 reached SETUP_OK, then failed the fifth command (assertion)
+after relaunch. The cause is unconfirmed. In control 49983585949, Gate 06
+dismissed the Apple Account alert twice at this boundary. Insert only that
+guard in a diagnostic copy after the pinned Gate 07 startup wait. Retain all
+original commands and timeouts, in order. Verify the copy before launch and
+report the count of completed startup Cancel taps, never screen content.
+Label the modified diagnostic separately from the unmodified release gate.
