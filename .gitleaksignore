@@ -1319,3 +1319,16 @@ ca8b2c6c07b0f5bc49a96f0a227621ee1e572fc9:comedy/research/2026-12-16-refusal-reco
 ee50b60a410d3ae8d1c324bd3638ec13c2323f2b:comedy/research/2026-12-16-cross-model-recovery-0255-summary.json:generic-api-key:204
 f3016f1690e81acbaea1a56f048ebc10ecb5b145:comedy/research/2026-12-16-budget-matched-0555-summary.json:generic-api-key:120
 f3016f1690e81acbaea1a56f048ebc10ecb5b145:comedy/research/2026-12-16-budget-matched-0555-summary.json:generic-api-key:122
+
+# Verified blind scoring artifact checksums. See docs/superpowers/specs/2026-12-15-comedy-digest.md
+1d99121e75c3b402b65aac0fdece8b0495f58cbd:comedy/research/2026-12-16-prefix-sensitivity-2257-summary.json:generic-api-key:134
+42c93b0f88f08674249f2651bc86e5471219a3a5:comedy/research/2026-12-16-shared-prefix-recovery-2156-summary.json:generic-api-key:126
+4bd6406acabedbdd0014a7742705d3195aeca349:comedy/research/2026-12-17-context-scope-summary.json:generic-api-key:161
+61d7acbe490cb15b1bd96eae583c549e0df1366c:comedy/research/2026-12-17-autoplan-0258-summary.json:generic-api-key:183
+8bdc3dc9cb4b15f0e234866dd877edb109b3ea39:comedy/research/2026-12-17-persona-pool-0358-summary.json:generic-api-key:154
+9ade23fd6e3a5b366336c81633e2d2f7ad3a9c17:comedy/research/2026-12-17-state-conditioned-summary.json:generic-api-key:124
+9aea16138b4fdb94afe6b3969ac099dbdcf0f171:comedy/research/2026-12-17-abstraction-0055-summary.json:generic-api-key:153
+b28423a0bc58793062b01b4a6a500d867567b3a1:comedy/research/2026-12-17-compiled-context-summary.json:generic-api-key:161
+bca501d941eab5cf5686cd2846e96964e58c2bfb:comedy/research/2026-12-16-demo-alignment-2355-summary.json:generic-api-key:154
+e75e992d7f161a5585fc2e5e2238af184ae9b6e0:comedy/research/2026-12-17-plan-realization-0156-summary.json:generic-api-key:211
+f465f3f2a95160427d166ad2fbcb3dc1c734dfe3:comedy/research/2026-12-16-free-rollout-transfer-2056-summary.json:generic-api-key:171
