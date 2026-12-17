@@ -27,3 +27,7 @@ input. End before the trial CTA. No purchase, consent, chat, private credentials
 or raw test logs. Keep only the named PNGs and source revision. A failed locale
 must fail the job without suppressing the other languages. Inspect all 24 images
 before treating the layout as verified. This is separate from the release gate.
+
+Deny simulator permissions at launch. Use both the stable UI-test device
+argument and the subscription SDK test argument. This tests the actual
+introductory views only, without initializing RevenueCat or requesting access.

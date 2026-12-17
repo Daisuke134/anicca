@@ -28,7 +28,8 @@ def flow(lang):
     plans = gate('02-paywall-plans.yaml',
                  '9bf1b0ca8f233b293e6a81d19ed384ee584943df13f493671d4a277859d432d2')
     # Skip notifications, using a synthetic name and the same choices as Gate 02.
-    steps = (intro[4:9] + [f'      ANICCA_LANG: {lang}\n'] + intro[18:31] +
+    steps = (intro[4:7] + ['    permissions: { all: deny }\n'] + intro[7:9] +
+             ['      UITESTING: "true"\n'] + [f'      ANICCA_LANG: {lang}\n'] + intro[18:31] +
              ['- inputText: "Alex"\n'] + intro[32:35] +
              [line.replace('s02-continue', 's02-skip') for line in intro[35:39]] +
              intro[46:48] + intro[49:] + plans[12:30])

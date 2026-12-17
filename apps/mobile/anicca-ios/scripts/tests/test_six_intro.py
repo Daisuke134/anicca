@@ -14,6 +14,9 @@ class SixIntro(unittest.TestCase):
             with self.subTest(lang=lang):
                 text = flow(lang)
                 self.assertIn(f'ANICCA_LANG: {lang}', text)
+                self.assertIn('    permissions: { all: deny }', text)
+                self.assertIn('      uiTesting: "true"', text)
+                self.assertIn('      UITESTING: "true"', text)
                 self.assertIn(start, text)
                 self.assertIn('v13-s02-skip', text)
                 self.assertIn('v13-s15-continue', text)
