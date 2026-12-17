@@ -48,7 +48,7 @@ for name in CommandLine.arguments.dropFirst() { print(DuetLocale.identifier(name
         for control in ["v13-consent-agree", "v13-consent-decline", "v13-research-consent"]:
             self.assertIn(f'.accessibilityIdentifier("{control}")', consent)
         for scope, labels, count in [
-            ("consent", re.findall(CALL, consent), 14),
+            ("consent", re.findall(CALL, consent), 15),
             ("audio errors", re.findall(AUDIO, audio), 4),
         ]:
             with self.subTest(scope=scope):
