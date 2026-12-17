@@ -1,0 +1,6 @@
+interface:
+  display_name: "Verify Anicca (pstack)"
+  short_description: "Run Anicca's real runtime verification suite and emit a proof receipt."
+  default_prompt: "Run python3 scripts/verify_anicca.py --json and report exact pass/fail/inconclusive evidence."
+policy:
+  allow_implicit_invocation: false
