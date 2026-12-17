@@ -125,6 +125,11 @@ final class AnalyticsManager {
         merged["event_id"] = UUID().uuidString
         merged["event_timestamp"] = Int(Date().timeIntervalSince1970 * 1_000)
         Mixpanel.mainInstance().track(event: event.rawValue, properties: merged)
+        #if targetEnvironment(simulator)
+        if event == .chatAttemptFinished, merged["validation_sha"] != nil {
+            Mixpanel.mainInstance().flush()
+        }
+        #endif
         logger.debug("Tracked event: \(event.rawValue, privacy: .public)")
     }
 

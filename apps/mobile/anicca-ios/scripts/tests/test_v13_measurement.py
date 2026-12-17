@@ -18,6 +18,16 @@ class Measurement(unittest.TestCase):
         self.assertLess(MANAGER.index('merged.removeValue(forKey: "validation_sha")'),
                         MANAGER.index('merged.merge(context)'))
 
+    def test_only_marked_simulator_chat_completion_flushes_after_tracking(self):
+        track = MANAGER.split("func track(_ event:", 1)[1].split("func trackScreenViewed", 1)[0]
+        after = track.split("track(event: event.rawValue, properties: merged)", 1)[1]
+        self.assertIn("""#if targetEnvironment(simulator)
+        if event == .chatAttemptFinished, merged["validation_sha"] != nil {
+            Mixpanel.mainInstance().flush()
+        }
+        #endif""", after)
+        self.assertEqual(track.count(".flush()"), 1)
+
     def test_purchase_attempt_linkage(self):
         for view in ("PaywallVariantBView", "RetentionOfferSheet"):
             source = (APP / "Onboarding" / (view + ".swift")).read_text()
