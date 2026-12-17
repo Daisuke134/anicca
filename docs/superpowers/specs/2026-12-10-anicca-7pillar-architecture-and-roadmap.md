@@ -320,3 +320,30 @@ The [v2.8 implementation contract](2026-12-14-manager-intervention-learning.md) 
 - Use the ontology to join consent, opportunity, preregistered alternatives, randomized assignment including pass, mature outcomes and independent evaluation. Preserve missingness and keep synthetic branches separate.
 - Compare Tinker/Inkling against existing baselines. Separate simulator, policy and evaluator. Accelerate observation and replay while respecting outcome windows. Internal 30/50-case checks never waive the 100-real-case floor or the sealed R-19 requirements.
 - Start demo preparation and discovery in parallel for Enterprise, Government, Agents and Consumers. Retain §14 calibration and procurement requirements for government contract pitches. External claims require verified evidence.
+
+---
+
+## 16. Live Model-Connected Realtime Streaming Architecture, Free OSS-First Stack & Atomic Execution Order (v2.9 — 2026-12-17 JST)
+
+### 16.1 Anti-Hardcoding Rule (Real Models on Real Streams Only)
+Standalone Python validators on synthetic dictionaries do not move Anicca toward ending suffering. Every new milestone must connect **live societal streams** to **real model inference** (`OSim-8B`, `MIMESIS-4B`, M4, or verified API baselines) and log **real consented outcomes**:
+1. **No Mock-Only Pipelines:** Never replace live model inference (`send_message` vs `pass`) with hardcoded `if/else` heuristics in production paths.
+2. **Real-Time Societal Streams as Core Input & Delivery Surfaces:** Bluesky (`bluesky-social/jetstream`), YouTube Live Chat, iOS 4 surfaces (`home`, `push`, `chat`, `poyo_tap`), realtime voice (WebRTC + VAD), and browser (`Anicca Aside`) are **not side-content** — they are the live sensory streams feeding `PersonalGraph` + `SocialInfluenceGraph` + `AniccaWorld` and the live actuators delivering `< 2.0s` interventions whose real behavioral outcomes prove suffering reduction.
+
+### 16.2 Adopted Free Open-Source Stack (`RULE FREE-OSS-FIRST`)
+Before building or buying custom infrastructure, wire battle-tested permissive OSS across each layer:
+- **Bluesky Real-Time Stream Ingestion:** `bluesky-social/jetstream` (MIT / Apache-2.0) — lightweight JSON WebSocket stream of live network events.
+- **Realtime Voice & Live Stream Transport (`< 2.0s` SLO):** `livekit/agents` (Apache-2.0) + `pipecat-ai/pipecat` (BSD-2-Clause; avoid archived `pipecat-flows`) + `snakers4/silero-vad` (MIT, ONNX CPU p95 `0.47ms` verified).
+- **Ontology + Temporal Knowledge Graph:** `getzep/graphiti` (OSS Python) — Pydantic-typed evolving personal & social graphs with hybrid semantic + temporal traversal.
+- **Bit-World Society Simulation (`AniccaWorld`):** `google-deepmind/concordia` (Apache-2.0) + `camel-ai/oasis` (OSS, up to 1M social agents).
+- **Live Observability, Cost Tracking & Human Annotation (`R-10`, `R-11`, `R-18`):** `langfuse/langfuse` (MIT self-hostable) — OpenTelemetry tracing, AI Gateway spend tracking, live LLM-as-a-Judge, and structured Annotation Queues.
+- **Model Post-Training & Off-Policy RL (`R-12`):** `unslothai/unsloth` (Apache-2.0) — fast LoRA / QLoRA / GRPO / DPO / FP8 on Colab GPU budget.
+- **Causal Uplift & Doubly-Robust Evaluation (`R-19`):** `py-why/EconML` (MIT) + `st-tech/zr-obp` (Apache-2.0).
+
+### 16.3 Atomic Model-Connected Execution Order (Replacing Isolated Scripts)
+1. **Step 1 — Live Stream → Real Model Decision (Shadow Mode):** Connect `bluesky-social/jetstream` WebSocket directly to `models/manager/api/server.py`, invoking a real Manager model (`send_message` vs `pass`) with logged propensity `[0.05, 0.95]` and zero unsolicited posting.
+2. **Step 2 — Live Voice & Live Stream `< 2.0s` E2E (`R-08` / `R-14`):** Wire `livekit/agents` + `silero-vad` + YouTube Live Chat adapter directly to the live Manager endpoint and measure real mic-to-playback p95, barge-in, false speak, and missed cue rates.
+3. **Step 3 — Live Temporal Graph (`Ontology` × `Graphiti` × `AniccaWorld`):** Stream normalized events from iOS 1.12.5 (`R-02`), Bluesky, Voice, and YouTube Live into one temporal graph (`PersonalGraph` + `SocialInfluenceGraph`) so `AniccaWorld` simulates real people and real rooms.
+4. **Step 4 — Unified Tracing & Human Labeling (`R-10` / `R-11` / `R-18`):** Route all live model calls through `langfuse` to collect 50 → 100 → 1,000+ consented real decision records and run structured human annotation (TPR/TNR `>= 0.85`).
+5. **Step 5 — Real GPU Post-Training (`R-12`):** Use `unsloth` on Colab GPU to recover OSim-8B Stage 1 (Psych-101 verified) and train M4 via choice-masked SFT + GRPO/DPO/CORO on real preference and outcome traces.
+6. **Step 6 — Real-World Causal Proof & Open Release (`R-19` → `R-20`):** Run `EconML` / `zr-obp` doubly-robust uplift verification on sealed L4 (`n >= 1,000`) + real consented outcomes (`S` suffering & `C` clinging delta vs `pass` control), promote M4, and publish MIT weights + ManagerBench v2 + `AniccaWorld` + `/open/` live dashboard.
