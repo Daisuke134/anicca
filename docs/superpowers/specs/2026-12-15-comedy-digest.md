@@ -85,3 +85,13 @@ blind scoring digest to the reported line. Adjudicate only this fingerprint.
 The original bytes must still trigger both a directory and a new commit scan.
 Use the verified name and sha256 columns for new summaries as described in
 [the manifest procedure](https://github.com/Daisuke134/anicca-ops/blob/main/team/metrics/comedy-manifests.md).
+
+## Checkpoint ablation pilot
+
+Job 154177208568 flags the scoring key file digest on line 119 and the
+tokenizer configuration and tokenizer file digests on lines 151 and 153
+at 1bf75e61f8. Verify all eight run files and nine pinned base files against
+the retained originals. Match each detected line to its own SHA-256. Restrict
+the historical decision to these three exact fingerprints. Test that directory
+and fresh commit scans still flag all three lines. For future reports separate
+file names from digests in both hashes and historical_training.base_files.
