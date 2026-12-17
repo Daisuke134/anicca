@@ -11,6 +11,17 @@ enum ConsentStore {
 }
 
 struct AIConsentView: View {
+    @ObservedObject private var account = AppState.shared
+    let onAgree: () -> Void
+
+    var body: some View {
+        AccountConsentView(generation: account.chatGeneration, onAgree: onAgree)
+            .id(account.chatGeneration)
+    }
+}
+
+private struct AccountConsentView: View {
+    let generation: UUID
     let onAgree: () -> Void
     @State private var declined = false
     @State private var researchOptIn = ResearchConsent.agreed
@@ -80,6 +91,7 @@ struct AIConsentView: View {
                         .font(.footnote).foregroundStyle(Theme.accent)
                 }
                 Button {
+                    guard generation == AppState.shared.chatGeneration else { return }
                     ConsentStore.agree()
                     if researchOptIn != ResearchConsent.agreed {
                         ResearchConsent.set(researchOptIn)
@@ -139,7 +151,8 @@ struct AIConsentView: View {
 /// 同意画面とメニューの両方に置き、いつでも変えられるようにする。送る内容は DecisionRecorder.swift の冒頭を参照。
 struct ResearchConsentToggle: View {
     private let selection: Binding<Bool>?
-    @State private var on = ResearchConsent.agreed
+    @ObservedObject private var recorder = DecisionRecorder.shared
+    @ObservedObject private var account = AppState.shared
 
     init(selection: Binding<Bool>? = nil) {
         self.selection = selection
@@ -149,12 +162,17 @@ struct ResearchConsentToggle: View {
         if let selection {
             return selection
         }
-        return Binding(get: { on }, set: { v in on = v; ResearchConsent.set(v) })
+        let generation = account.chatGeneration
+        return Binding(get: { recorder.hasConsent }, set: { v in
+            guard generation == AppState.shared.chatGeneration else { return }
+            ResearchConsent.set(v)
+        })
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Toggle(isOn: toggleBinding) {
+            let withdrawn = recorder.researchWithdrawn
+            Toggle(isOn: withdrawn ? .constant(false) : toggleBinding) {
                 Text(L10n.t6(
                     ja: "研究データとして使ってよい（任意）", en: "Allow use as research data (optional)",
                     es: "Permitir el uso para investigación (opcional)", fr: "Autoriser l’usage pour la recherche (facultatif)",
@@ -162,7 +180,18 @@ struct ResearchConsentToggle: View {
                     .font(.subheadline.bold()).foregroundStyle(Theme.ink)
             }
             .tint(Theme.green)
+            .disabled(withdrawn)
             .accessibilityIdentifier("v13-research-consent")
+            if withdrawn {
+                Text(L10n.t6(
+                    ja: "研究への参加を停止しました。このアカウントでは現在、再参加できません。",
+                    en: "Research participation is off. You can’t rejoin with this account right now.",
+                    es: "Has dejado de participar en el estudio. Por ahora no puedes volver a participar con esta cuenta.",
+                    fr: "Votre participation à l’étude a pris fin. Vous ne pouvez pas vous réinscrire avec ce compte pour le moment.",
+                    de: "Die Studienteilnahme ist beendet. Mit diesem Konto ist derzeit keine erneute Teilnahme möglich.",
+                    ptBR: "Sua participação no estudo foi encerrada. No momento, não é possível voltar a participar com esta conta."))
+                    .font(.footnote).foregroundStyle(Theme.ink)
+            }
             Text(L10n.t6(
                 ja: "声かけの後の返信や目標達成を調べます。研究用に種類・時刻・ID、同意状況、会話回数、選択回答と回数から作ったハッシュ、アプリの版や応答の選び方などを送ります。本文・目標文・名前は含めません。オフでも全機能を使えます。メニューでオフにすると記録が止まります。端末に残るIDについては、過去の記録の研究利用を止める申請が送信待ちになります。",
                 en: "We study replies and goals completed after Anicca reaches out. We send event types, times, IDs, consent status, turn counts, a hash of your choices and turn count, app version and reply selection details. We exclude your name, messages and goal text. All features work with this off. Turn it off anytime in the menu to stop new records and queue requests to stop research use of earlier records whose IDs are on this device.",
