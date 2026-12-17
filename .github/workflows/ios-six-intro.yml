@@ -26,12 +26,15 @@ jobs:
         timeout-minutes: 2
         with:
           persist-credentials: false
-          sparse-checkout: apps/mobile/anicca-ios
+          sparse-checkout: |
+            apps/mobile/anicca-ios
+            .github/scripts
       - name: Validate the six journeys
         timeout-minutes: 1
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 "$GITHUB_WORKSPACE/.github/scripts/test_collect_ios_intro.py"
           python3 -m unittest scripts.tests.test_six_intro scripts.tests.test_intro_locales
           mkdir "$RUNNER_TEMP/flows" "$RUNNER_TEMP/screens"
           python3 scripts/six_intro.py "$RUNNER_TEMP/flows"
@@ -117,7 +120,7 @@ jobs:
       - name: Recover and check all 24 screenshots
         timeout-minutes: 1
         if: "!cancelled() && steps.build.outcome == 'success'"
-        run: python3 scripts/six_intro.py --collect "$RUNNER_TEMP"
+        run: python3 "$GITHUB_WORKSPACE/.github/scripts/collect_ios_intro.py" "$RUNNER_TEMP"
       - uses: actions/upload-artifact@v4
         timeout-minutes: 3
         if: always()

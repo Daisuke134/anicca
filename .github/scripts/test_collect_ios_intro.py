@@ -1,0 +1,54 @@
+"""Offline checks for the CI-only Maestro artifact collector."""
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+class Capture(unittest.TestCase):
+    def test_partial_capture_preserves_only_named_images_and_safe_failure(self):
+        import json
+        from collect_ios_intro import collect
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "screens").mkdir()
+            (root / "ja").mkdir()
+            (root / "ja/ja-entry.png").write_bytes(b"image")
+            (root / "ja/private.png").write_bytes(b"unexpected")
+            bundle = root / "ja/2026-12-17_070224/ja"
+            bundle.mkdir(parents=True)
+            report = bundle / "commands.json"
+            for kind, expected in [("tapOnElement", "tapOnElement"), ("private", "UNKNOWN")]:
+                report.write_text(json.dumps([{"metadata": {"status": "FAILED"},
+                                               "command": {kind: {"text": "private"}}}]))
+                result = collect(root, "ja")
+                self.assertEqual(result, {"screens": 1, "failed_command": 1, "kind": expected})
+                self.assertEqual(list((root / "screens").iterdir()), [root / "screens/ja-entry.png"])
+            report.write_text("incomplete")
+            self.assertIsNone(collect(root, "ja")["failed_command"])
+            for stage in ("welcome", "compare", "reminder"):
+                (root / f"ja/ja-{stage}.png").write_bytes(b"image")
+            self.assertEqual(collect(root, "ja")["screens"], 4)
+            (root / "ja/nested").mkdir()
+            (root / "ja/nested/ja-entry.png").write_bytes(b"duplicate")
+            self.assertEqual(collect(root, "ja")["screens"], 3)
+
+    def test_all_locales_must_complete(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "screens").mkdir()
+            for lang in ("ja", "en", "fr", "es", "de", "pt-BR"):
+                (root / lang).mkdir()
+                (root / "screens" / f"{lang}.phase").write_text("complete\n")
+                for stage in ("welcome", "entry", "compare", "reminder"):
+                    (root / lang / f"{lang}-{stage}.png").write_bytes(b"fixture")
+            cmd = [sys.executable, Path(__file__).with_name("collect_ios_intro.py"), root]
+            subprocess.run(cmd, check=True)
+            self.assertEqual(len(list((root / "screens").glob("*.png"))), 24)
+            (root / "screens/es.phase").write_text("maestro\n")
+            self.assertEqual(subprocess.run(cmd).returncode, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

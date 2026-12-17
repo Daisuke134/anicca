@@ -46,3 +46,10 @@ Missing or duplicate screenshots fail validation. All six steps and all
 Reserve 108 minutes for six language steps, 30 for the build, seven for
 checkout and preparation, and four for collection and upload. Keep one
 minute unassigned. The previous hosted build took about seven minutes.
+
+Keep the artifact collector and its tests in .github/scripts. The app's
+existing six_intro.py owns the locales and renders the same six flows.
+A diagnostics-only change must leave the monitored iOS source tree unchanged.
+Run the collector tests before configuring any SDK. Require a completed
+phase and all four named screenshots per language. Preserve partial evidence
+on failure without treating an interrupted run as a pass.
