@@ -50,3 +50,11 @@ their recorded SHA-256. Only this original fingerprint may be ignored.
 Verify the original commit before and after the change with gitleaks 8.30.1.
 A new commit of the same summary and a working-directory copy must still
 be detected. Leave the history scan and rules unchanged.
+
+## Action and consequence pilot
+
+Job 154062019976 flags line 83 of the pilot manifest in commit 9c04b5b254.
+Recomputing SHA-256 on the seven retained artifacts matches all seven fields,
+including the blind scoring key file digest. Scope the adjudication to this
+commit, path, rule and line only. Scan the same material in a new commit and
+an ordinary directory as positive controls. Do not publish scoring keys.
