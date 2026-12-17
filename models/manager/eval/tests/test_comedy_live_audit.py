@@ -90,5 +90,24 @@ class ComedyLiveAuditTests(unittest.TestCase):
         self.assertTrue(any(r.startswith("latency_p95_exceeds_slo:") for r in res.failure_reasons))
 
 
+    def test_live_show_rejects_nonfinite_telemetry(self):
+        receipt = {
+            "show_id": "fixture",
+            "explicit_approval": True,
+            "duration_minutes": 30.0,
+            "recording_uri": "https://example.test/recording",
+            "audience_reaction_logged": True,
+            "latency_p95_ms": 1420.0,
+            "complaints": [],
+            "reproducibility_manifest": "fixture",
+        }
+        for key in ("duration_minutes", "latency_p95_ms"):
+            for value in (float("nan"), float("inf"), -float("inf")):
+                with self.subTest(key=key, value=value):
+                    report = audit_live_comedy_show(dict(receipt, **{key: value}))
+                    self.assertFalse(report.passed)
+                    self.assertIn("missing_" + key, report.failure_reasons)
+
+
 if __name__ == "__main__":
     unittest.main()

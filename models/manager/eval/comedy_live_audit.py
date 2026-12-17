@@ -15,6 +15,7 @@ Enforces:
 
 from __future__ import annotations
 
+import math
 from dataclasses import asdict, dataclass
 from typing import Any, Iterable
 
@@ -118,6 +119,16 @@ def audit_blind_comedy_ballots(ballots: Iterable[dict[str, Any]]) -> BlindComedy
     )
 
 
+def _finite_number(value: Any) -> float | None:
+    if type(value) not in (int, float):
+        return None
+    try:
+        number = float(value)
+    except OverflowError:
+        return None
+    return number if math.isfinite(number) else None
+
+
 def audit_live_comedy_show(
     show: dict[str, Any],
     *,
@@ -130,14 +141,12 @@ def audit_live_comedy_show(
     if show.get("explicit_approval") is not True:
         failure_reasons.append("missing_explicit_approval")
 
-    dur_raw = show.get("duration_minutes")
-    if isinstance(dur_raw, bool) or not isinstance(dur_raw, (int, float)):
+    duration = _finite_number(show.get("duration_minutes"))
+    if duration is None:
         duration = 0.0
         failure_reasons.append("missing_duration_minutes")
-    else:
-        duration = float(dur_raw)
-        if duration < min_duration_minutes:
-            failure_reasons.append(f"duration_below_min:{duration}<{min_duration_minutes}")
+    elif duration < min_duration_minutes:
+        failure_reasons.append(f"duration_below_min:{duration}<{min_duration_minutes}")
 
     if not str(show.get("recording_uri") or "").strip():
         failure_reasons.append("missing_recording_uri")
@@ -145,14 +154,12 @@ def audit_live_comedy_show(
     if show.get("audience_reaction_logged") is not True:
         failure_reasons.append("missing_audience_reaction_log")
 
-    lat_raw = show.get("latency_p95_ms")
-    if isinstance(lat_raw, bool) or not isinstance(lat_raw, (int, float)) or lat_raw < 0:
+    latency_p95 = _finite_number(show.get("latency_p95_ms"))
+    if latency_p95 is None or latency_p95 < 0:
         latency_p95 = None
         failure_reasons.append("missing_latency_p95_ms")
-    else:
-        latency_p95 = float(lat_raw)
-        if latency_p95 >= max_latency_p95_ms:
-            failure_reasons.append(f"latency_p95_exceeds_slo:{latency_p95}>={max_latency_p95_ms}")
+    elif latency_p95 >= max_latency_p95_ms:
+        failure_reasons.append(f"latency_p95_exceeds_slo:{latency_p95}>={max_latency_p95_ms}")
 
     complaints = show.get("complaints")
     if not isinstance(complaints, list):
