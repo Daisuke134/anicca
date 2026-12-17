@@ -1,5 +1,5 @@
-"""Step 4 Real E2E test: live Langfuse OTLP/Scores HTTP server + live uvicorn Manager API
-verifying OTLP trace export, human annotation ingestion, R-10, R-11, and R-18 together.
+"""Isolated compatibility test: Langfuse protocol stub + local uvicorn Manager API.
+This is neither a Langfuse deployment nor production participant evidence.
 """
 from __future__ import annotations
 
@@ -190,7 +190,7 @@ class LangfuseLiveBridgeE2ETest(unittest.TestCase):
         return delivery_id
 
     def test_live_langfuse_otlp_annotations_and_r10_r11_r18_readout(self) -> None:
-        raw_api_key = 'sk-anicca-secret-step4-token'
+        raw_api_key = 'local-usage-meter-fixture-token'
         expected_customer = usage_meter.customer_id(f'Bearer {raw_api_key}')
 
         # 1. R-18: Live OpenAI-compatible /v1/chat/completions metered call.
@@ -221,26 +221,40 @@ class LangfuseLiveBridgeE2ETest(unittest.TestCase):
         )
         self.assertEqual(chat_resp['model'], 'manager-prior')
 
-        # 2. R-10: Ingest 2 real treated, 2 real control, plus 1 synthetic decision (must be excluded!).
+        # 2. R-10: Exercise both provenance lanes in a temporary fixture-only journal.
         d1 = self._post_decision(owner='user_hash_01', case_id='case-t1', treated=True, is_synthetic=False, surface='chat')
         d2 = self._post_decision(owner='user_hash_02', case_id='case-t2', treated=True, is_synthetic=False, surface='push')
         self._post_decision(owner='user_hash_03', case_id='case-c1', treated=False, is_synthetic=False, surface='chat')
         self._post_decision(owner='user_hash_04', case_id='case-c2', treated=False, is_synthetic=False, surface='home')
         self._post_decision(owner='sim_twin_99', case_id='case-sim1', treated=True, is_synthetic=True, surface='chat')
 
-        # 3. Record human rubric annotations -> Langfuse /api/public/scores + live Manager /v1/decisions.
+        # 3. Write synthetic test fixtures directly to the isolated Manager journal API;
+        # quality annotations must never be treated as participant benefit.
         for owner, cid, did, val in [
             ('user_hash_01', 'case-t1', d1, 0.85),
             ('user_hash_02', 'case-t2', d2, 0.75),
             ('user_hash_03', 'case-c1', None, 0.40),
             ('user_hash_04', 'case-c2', None, 0.35),
         ]:
+            fixture_id = hashlib.sha256(f'benefit-fixture:{owner}:{cid}'.encode()).hexdigest()
+            outcome = _post_json(
+                f'{self.api_url}/v1/decisions',
+                {
+                    'owner': owner, 'record_id': fixture_id,
+                    'record': {
+                        'schema_version': 'v2', 'case_id': cid, 'delivery_id': did,
+                        'event': 'benefit_check', 'observed_at': time.time(),
+                        'benefit_score': val, 'is_synthetic': False,
+                    },
+                },
+            )
+            self.assertTrue(outcome['accepted'])
             ann = record_human_annotation(
                 trace_id=_trace_id_for_case(owner, cid),
                 case_id=cid,
                 delivery_id=did,
                 owner=owner,
-                score_name='participant_benefit',
+                score_name='timing_quality',
                 score_value=val,
                 manager_base_url=self.api_url,
                 langfuse_host=self.langfuse.base_url,
@@ -248,7 +262,7 @@ class LangfuseLiveBridgeE2ETest(unittest.TestCase):
                 secret_key='sk-lf-test',
             )
             self.assertEqual(ann['langfuse_response']['status'], 'ok')
-            self.assertTrue(ann['manager_decision_response']['accepted'])
+            self.assertIsNone(ann['manager_decision_response'])
 
         # 4. Export allowlisted OTLP batch to live Langfuse collector & assert zero PII/keys.
         otlp_batch = build_decision_otlp_batch(self.journal_path, include_synthetic=False)

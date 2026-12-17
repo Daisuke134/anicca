@@ -5,14 +5,14 @@ Connects:
 - R-11 (`dr_offpolicy.estimate_binary_ate`)
 - R-18 (`usage_meter.summarize`)
 - Self-hosted Langfuse OTLP/HTTP trace export (`/api/public/otel/v1/traces`) &
-  human rubric annotation ingestion (`/api/public/scores` -> Manager API `/v1/decisions`).
+  quality rubric annotations (`/api/public/scores` only).
 
 Invariants:
-- Allowlisted zero-PII trace attributes only (never exports raw text, psychological
-  prose, emails, phones, or API keys).
+- Minimized technical trace attributes only. Trace IDs are pseudonymous, not anonymous;
+  no raw text, intervention assignment, or participant outcomes are exported.
 - Strict synthetic-vs-real separation (`include_synthetic=False` default).
-- Fail-closed score/annotation validation; honest `inconclusive` when real data
-  cannot yet support R-11 causal estimation.
+- Quality rubric is not a participant endpoint and cannot write to the causal ledger.
+  Readout estimates are diagnostic, not promotion criteria.
 """
 from __future__ import annotations
 
@@ -21,8 +21,10 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import re
 import time
 import urllib.request
+from urllib.parse import urlsplit
 from typing import Any
 
 from models.manager.api import usage_meter
@@ -31,11 +33,95 @@ from models.manager.product.consented_record_count import count_journal
 from models.manager.product.export_cases import export_journal_cases
 
 ALLOWED_ANNOTATION_SCORES = frozenset({
-    'participant_benefit',
     'humor_quality',
     'restraint_quality',
     'timing_quality',
 })
+
+
+_SURFACES = frozenset({'home', 'push', 'chat', 'poyo_tap', 'unknown'})
+_MODELS = frozenset({'prior', 'manager-v1', 'manager-v2', 'unknown'})
+_TRACE_ID = re.compile(r'[a-f0-9]{32}')
+_SPAN_ID = re.compile(r'[a-f0-9]{16}')
+_OTLP_ATTRS = {
+    'langfuse.observation.type': ('stringValue', {'generation'}),
+    'langfuse.trace.metadata.surface': ('stringValue', _SURFACES),
+    'langfuse.trace.metadata.is_synthetic': ('boolValue', {False}),
+    'gen_ai.request.model': ('stringValue', _MODELS),
+}
+
+
+def _collector_endpoint(host: str, path: str) -> str:
+    parsed = urlsplit(host)
+    local = parsed.hostname in {'127.0.0.1', '::1', 'localhost'}
+    if (
+        (parsed.scheme != 'https' and not (parsed.scheme == 'http' and local))
+        or not parsed.hostname or parsed.username is not None or parsed.password is not None
+        or parsed.query or parsed.fragment
+    ):
+        raise ValueError('collector must use HTTPS with no embedded credentials or query')
+    return host.rstrip('/') + path
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        # Never forward collector credentials to a redirect target.
+        return None
+
+
+def _validate_live_otlp_batch(batch: dict[str, Any]) -> None:
+    """Validate outbound structure as well as names, types and values of attributes."""
+    error = 'OTLP batch does not match the minimized real-trace protocol'
+
+    def fields(obj: Any, *keys: str) -> None:
+        if not isinstance(obj, dict) or set(obj) != set(keys):
+            raise ValueError(error)
+
+    def singleton(obj: Any) -> Any:
+        if not isinstance(obj, list) or len(obj) != 1:
+            raise ValueError(error)
+        return obj[0]
+
+    fields(batch, 'resourceSpans')
+    resource = singleton(batch['resourceSpans'])
+    fields(resource, 'resource', 'scopeSpans')
+    if resource['resource'] != {'attributes': _otlp_attrs({'service.name': 'anicca-manager'})}:
+        raise ValueError(error)
+    scope = singleton(resource['scopeSpans'])
+    fields(scope, 'scope', 'spans')
+    if scope['scope'] != {'name': 'anicca.manager.decisions'} or not isinstance(scope['spans'], list):
+        raise ValueError(error)
+    for span in scope['spans']:
+        fields(span, 'traceId', 'spanId', 'name', 'kind', 'startTimeUnixNano',
+               'endTimeUnixNano', 'status', 'attributes')
+        if (
+            not isinstance(span['traceId'], str) or not _TRACE_ID.fullmatch(span['traceId'])
+            or not isinstance(span['spanId'], str) or not _SPAN_ID.fullmatch(span['spanId'])
+            or span['name'] != 'anicca-manager-decision' or span['kind'] != 1
+            or span['status'] != {'code': 1}
+            or not isinstance(span['startTimeUnixNano'], str)
+            or not re.fullmatch(r'[0-9]{1,20}', span['startTimeUnixNano'])
+            or span['endTimeUnixNano'] != span['startTimeUnixNano']
+            or not isinstance(span['attributes'], list)
+        ):
+            raise ValueError(error)
+        seen = set()
+        for item in span['attributes']:
+            fields(item, 'key', 'value')
+            key = item['key']
+            if not isinstance(key, str) or key not in _OTLP_ATTRS or key in seen:
+                raise ValueError(error)
+            seen.add(key)
+            field, allowed = _OTLP_ATTRS[key]
+            fields(item['value'], field)
+            value = item['value'][field]
+            if field == 'boolValue':
+                if value is not False:
+                    raise ValueError(error)
+            elif not isinstance(value, str) or value not in allowed:
+                raise ValueError(error)
+        if seen != set(_OTLP_ATTRS):
+            raise ValueError(error)
 
 
 def _otlp_attrs(mapping: dict[str, Any]) -> list[dict[str, Any]]:
@@ -84,7 +170,7 @@ def _http_post_json(
         headers=req_headers,
         method='POST',
     )
-    with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+    with urllib.request.build_opener(_NoRedirect()).open(req, timeout=timeout_s) as resp:
         body = resp.read().decode('utf-8').strip()
         return json.loads(body) if body else {'http_status': resp.status}
 
@@ -95,7 +181,7 @@ def build_decision_otlp_batch(
     include_synthetic: bool = False,
     now: float | None = None,
 ) -> dict[str, Any]:
-    """Build an allowlisted zero-PII Langfuse OTLP/HTTP JSON trace batch from a v2 journal."""
+    """Build a minimized, pseudonymous Langfuse OTLP batch from a v2 journal."""
     exported = export_journal_cases(
         str(journal_path),
         now=time.time() if now is None else now,
@@ -108,18 +194,13 @@ def build_decision_otlp_batch(
         trace_id = _trace_id_for_case(person_id, case_id)
         span_id = _span_id_for_case(trace_id, 'decision')
         ts_ns = str(int(float(case['decision_point_at']) * 1_000_000_000))
+        surface = case.get('surface')
+        model = case.get('backend')
         attrs = {
             'langfuse.observation.type': 'generation',
-            'langfuse.trace.metadata.surface': case.get('surface'),
-            'langfuse.trace.metadata.policy_version': case.get('policy_version'),
-            'langfuse.trace.metadata.backend': case.get('backend'),
-            'langfuse.trace.metadata.outcome_status': case.get('outcome_status'),
-            'langfuse.trace.metadata.is_synthetic': bool(case.get('is_synthetic')),
-            'langfuse.observation.metadata.treatment_assigned': bool(case.get('treatment_assigned')),
-            'langfuse.observation.metadata.assigned_probability': float(case.get('assigned_probability', 0.0)),
-            'langfuse.observation.metadata.chosen_action_id': case.get('chosen_action_id'),
-            'langfuse.observation.metadata.participant_benefit': case.get('participant_benefit'),
-            'gen_ai.request.model': str(case.get('backend') or 'prior'),
+            'langfuse.trace.metadata.surface': surface if isinstance(surface, str) and surface in _SURFACES else 'unknown',
+            'langfuse.trace.metadata.is_synthetic': case.get('is_synthetic') is not False,
+            'gen_ai.request.model': model if isinstance(model, str) and model in _MODELS else 'unknown',
         }
         spans.append({
             'traceId': trace_id,
@@ -155,13 +236,30 @@ def post_otlp_traces(
     timeout_s: float = 5.0,
 ) -> dict[str, Any]:
     """POST an allowlisted OTLP/HTTP JSON trace batch to a Langfuse collector."""
-    url = langfuse_host.rstrip('/') + '/api/public/otel/v1/traces'
-    return _http_post_json(
+    _validate_live_otlp_batch(otlp_batch)
+    url = _collector_endpoint(langfuse_host, '/api/public/otel/v1/traces')
+    if not public_key or not secret_key:
+        raise ValueError('collector credentials are required')
+    response = _http_post_json(
         url,
         otlp_batch,
-        headers={'Authorization': _basic_auth_header(public_key, secret_key)},
+        headers={
+            'Authorization': _basic_auth_header(public_key, secret_key),
+            'x-langfuse-ingestion-version': '4',
+        },
         timeout_s=timeout_s,
     )
+    if not isinstance(response, dict):
+        raise RuntimeError('invalid OTLP collector response')
+    partial = response.get('partialSuccess', response.get('partial_success'))
+    if partial is not None:
+        if not isinstance(partial, dict):
+            raise RuntimeError('invalid OTLP partial success response')
+        rejected = partial.get('rejectedSpans', partial.get('rejected_spans', 0))
+        warning = partial.get('errorMessage', partial.get('error_message', ''))
+        if type(rejected) not in (int, str) or rejected not in (0, '0') or warning:
+            raise RuntimeError('OTLP collector rejected spans; not a complete acceptance')
+    return response
 
 
 def record_human_annotation(
@@ -178,15 +276,18 @@ def record_human_annotation(
     secret_key: str | None = None,
     timeout_s: float = 5.0,
 ) -> dict[str, Any]:
-    """Record a zero-PII human rubric annotation to Langfuse (/api/public/scores)
-    and, for `participant_benefit`, persist a real (`is_synthetic=False`) `benefit_check`
-    to live Manager API `/v1/decisions`.
-    """
+    """Record a quality rubric in Langfuse only; never invent participant outcomes."""
+    if score_name == 'participant_benefit':
+        raise ValueError('participant benefit requires a verified participant evidence path')
     if score_name not in ALLOWED_ANNOTATION_SCORES:
-        raise ValueError(f'Unsupported annotation score_name: {score_name!r}')
-    val = float(score_value)
-    if not math.isfinite(val) or not 0.0 <= val <= 1.0:
+        raise ValueError('unsupported annotation score_name')
+    if not isinstance(trace_id, str) or not _TRACE_ID.fullmatch(trace_id):
+        raise ValueError('annotation trace_id must be a pseudonymous trace identifier')
+    if type(score_value) not in (int, float):
         raise ValueError('score_value must be finite in [0.0, 1.0]')
+    if not 0.0 <= score_value <= 1.0:
+        raise ValueError('score_value must be finite in [0.0, 1.0]')
+    val = float(score_value)
 
     result: dict[str, Any] = {
         'trace_id': trace_id,
@@ -208,30 +309,9 @@ def record_human_annotation(
             'source': 'ANNOTATION',
         }
         result['langfuse_response'] = _http_post_json(
-            langfuse_host.rstrip('/') + '/api/public/scores',
+            _collector_endpoint(langfuse_host, '/api/public/scores'),
             score_payload,
             headers={'Authorization': _basic_auth_header(public_key, secret_key)},
-            timeout_s=timeout_s,
-        )
-
-    if score_name == 'participant_benefit':
-        now_ts = time.time()
-        record_id = hashlib.sha256(f'ann:{owner}:{case_id}:{now_ts}'.encode('utf-8')).hexdigest()
-        result['manager_decision_response'] = _http_post_json(
-            manager_base_url.rstrip('/') + '/v1/decisions',
-            {
-                'owner': owner,
-                'record_id': record_id,
-                'record': {
-                    'schema_version': 'v2',
-                    'case_id': case_id,
-                    'delivery_id': delivery_id,
-                    'event': 'benefit_check',
-                    'observed_at': now_ts,
-                    'benefit_score': val,
-                    'is_synthetic': False,
-                },
-            },
             timeout_s=timeout_s,
         )
 
@@ -255,6 +335,10 @@ def build_step4_readout(
         c for c in real_cases
         if isinstance(c.get('participant_benefit'), (int, float))
         and not isinstance(c.get('participant_benefit'), bool)
+        and math.isfinite(c['participant_benefit'])
+        and c.get('policy_mode') == 'stochastic'
+        and type(c.get('assigned_probability')) in (int, float)
+        and 0.05 <= c['assigned_probability'] <= 0.95
     ]
     has_treated = any(bool(c.get('treatment_assigned')) for c in observed)
     has_control = any(not bool(c.get('treatment_assigned')) for c in observed)
@@ -267,7 +351,7 @@ def build_step4_readout(
                 n_resamples=200,
                 seed=42,
             ),
-            'promotion_gate_ready': len(observed) >= 100,
+            'promotion_gate_ready': False,
         }
     else:
         r11 = {
@@ -287,7 +371,7 @@ def build_step4_readout(
 
     return {
         'r10_decision_ledger': r10,
-        'synthetic_rows_excluded': exported['counts'].get('synthetic_rows_excluded', 0),
+        'synthetic_rows_excluded': exported['counts']['excluded_synthetic'],
         'r11_causal_offpolicy': r11,
         'r18_usage_meter': r18,
         'langfuse_otlp_spans_ready': len(spans),
