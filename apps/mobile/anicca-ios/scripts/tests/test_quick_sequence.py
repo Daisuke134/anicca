@@ -77,6 +77,31 @@ class QuickSequence(unittest.TestCase):
         for ja, en in zip(labels["ja"], labels["en"]):
             self.assertIn(f'L10n.t("{ja}", "{en}")', source)
 
+    def test_silence_then_resume_is_separate_from_three_required_replies(self):
+        _, steps = yaml.safe_load_all(FLOW.with_name("silence-resume.yaml").read_text())
+        self.assertEqual(steps.pop(0), {"assertTrue": "${CONFIRM_SILENCE_RESUME === 'yes'}"})
+        quiet = "^Read · giving you space$"
+        self.assertIn(quiet[1:-1], (ROOT / "aniccaios/V13/ChatView.swift").read_text())
+        self.assertEqual([s["tapOn"] for s in steps if "tapOn" in s], [
+            tap for label in ("^Later$", "^Feeling low$") for tap in (
+                {"id": "v13-chat-add", "retryTapIfNoChange": False},
+                {"id": "v13-quick-reply", "text": label, "retryTapIfNoChange": False})])
+        for step in steps:
+            self.assertIn(next(iter(step)), {"tapOn", "assertVisible", "assertNotVisible",
+                                             "extendedWaitUntil", "takeScreenshot"})
+        first, second = [i for i, s in enumerate(steps)
+                         if s.get("tapOn", {}).get("id") == "v13-quick-reply"]
+        start, passed, resumed = steps[:first], steps[first + 1:second], steps[second + 1:]
+        self.assertIn({"assertNotVisible": {"text": quiet}}, start)
+        self.assertIn({"assertNotVisible": {"id": "v13-chat-reply"}}, start)
+        self.assertIn({"assertNotVisible": {"id": "v13-chat-reply"}}, passed)
+        self.assertIn({"assertNotVisible": {"id": "v13-chat-reply", "index": 1}}, resumed)
+        for segment, visible in [(passed, {"text": quiet}),
+                                 (resumed, {"id": "v13-chat-reply", "text": r"(?s).*\S.*", "index": 0})]:
+            self.assertEqual(segment[0], {"extendedWaitUntil": {"visible": visible, "timeout": 25000}})
+            for state in ("typing", "offline", "retry"):
+                self.assertIn({"assertNotVisible": {"id": "v13-chat-" + state}}, segment)
+
     def receipts(self, root):
         (root / "junit.xml").write_text('<testsuites tests="1"><testsuite tests="1">'
                                        '<testcase/></testsuite></testsuites>')

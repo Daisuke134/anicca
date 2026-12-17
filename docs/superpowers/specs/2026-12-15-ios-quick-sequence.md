@@ -26,3 +26,21 @@ python3 scripts/run-quick-sequence.py --udid "$EN_SIM" --lang en --out /tmp/anic
 ```bash
 python3 -B -m unittest discover -s scripts/tests -p test_quick_sequence.py
 ```
+
+## 英語の見送りと会話再開を独立して確認する
+
+[英語の収録](https://github.com/Daisuke134/anicca/actions/runs/49411870840)では
+Later の後に見送り表示が出た。これは3返信の合格に数えない。
+別の同意済みテスト用ゲストで、空の英語チャットから次の手動検査だけを行う。
+初期状態・端末・再送禁止の条件は上と同じ。実際に送る定型文は最大2件。
+新規の非公開出力先を使い、別の会話や個人アカウントでは実行しない。
+
+1. Later を1回選び、25秒以内に既読の見送り表示が1件、返信が0件であることを確認する。
+   返信が来た場合はこの条件を観測できていないので、そこで止める。見送りを強制しない。
+2. 同じ会話で Feeling low を1回選び、25秒以内に空でない新規返信が1件だけ現れることを確認する。
+   どちらの段階でも入力待ち、オフライン、再送表示は失敗とする。2枚の画面で順序を確認する。
+   本検査は再開時の返信を実測する。すべての同種の発話に返信を義務付けるものではない。
+
+```bash
+maestro --device "$EN_SIM" test -e CONFIRM_SILENCE_RESUME=yes maestro/manual/silence-resume.yaml --test-output-dir "$NEW_PRIVATE_DIR"
+```
