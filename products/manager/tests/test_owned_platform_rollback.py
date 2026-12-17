@@ -24,6 +24,31 @@ from test_owned_checkpoint import MemoryGateway
 
 
 class OwnedPlatformRollbackTests(unittest.TestCase):
+    def test_last_verified_rollback_cannot_hide_an_unresolved_reservation(self):
+        from types import SimpleNamespace
+        from scripts import phase06_kernel_release as release
+        from manager_core import owned_public_collector as collector
+        with TemporaryDirectory() as tmp:
+            conf, store, host, *_ = platform_fixture(Path(tmp))
+            pending = SimpleNamespace(key='earlier', status='DISPATCHING')
+            verified = SimpleNamespace(key='later', status='PRESENT',
+                                       receipt_ref='e'*40, delivery_status='VERIFIED')
+            with (patch.dict('os.environ', github_environment(), clear=True),
+                  patch.object(release, 'source_checkout_commit', return_value='b'*40),
+                  patch.object(store.journal, 'pending_rollbacks',
+                               side_effect=[(pending, verified), (pending,)]),
+                  patch.object(store.journal, 'rollback_record',
+                               side_effect=[pending, verified]),
+                  patch.object(collector, 'collect_owned_rollback', return_value=None),
+                  patch.object(host, 'prepare_candidate', return_value=(None, None, None)) as prepare,
+                  patch.object(host, 'send_owned') as send):
+                result = run_owned_cycle(conf, store, host=host, now=NOW)
+            self.assertEqual(result['status'], 'UNKNOWN')
+            self.assertEqual(result['reason'], 'ROLLBACK_RECONCILIATION_PENDING')
+            self.assertIsNone(result['writes'])
+            prepare.assert_not_called()
+            send.assert_not_called()
+
     @staticmethod
     def _save_original_receipt(store, packet, candidate_sha, parent_sha):
         publisher=PublisherContext(REPOSITORY,MAIN_REF,WORKFLOW,
