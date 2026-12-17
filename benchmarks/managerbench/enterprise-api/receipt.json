@@ -1,0 +1,59 @@
+{
+  "status": "PARTIAL",
+  "date": "2026-12-02",
+  "source_repo": "Daisuke134/anicca",
+  "source_commit": "283f060ec61e99063d4c9e60499d85042d0f73e8",
+  "source_blobs": {
+    "models/manager/api/server.py": "cbe7cadb3d1b28f9284221b918fecba7319e6b35",
+    "models/manager/product/http_api.py": "9b0c5ca8bd47426c198eec19dc1fffb5ab09841c"
+  },
+  "execution": "Mac mini isolated temporary venv, local ASGI TestClient, no network service calls during diagnostic",
+  "dependencies": {
+    "fastapi": "0.115.12",
+    "httpx": "0.28.1",
+    "pytest": "8.3.5",
+    "pydantic": "2.13.5",
+    "starlette": "0.46.2",
+    "anyio": "4.12.1",
+    "httpcore": "1.0.9"
+  },
+  "native_tests": {
+    "passed": 18,
+    "elapsed_seconds": 0.21,
+    "files": [
+      "test_http_api.py",
+      "test_decision_upload.py",
+      "test_model_words.py",
+      "test_llm_generator.py"
+    ]
+  },
+  "sandbox": {
+    "passed": 32,
+    "checks": 32,
+    "status_counts": {
+      "200": 5,
+      "401": 11,
+      "403": 5,
+      "404": 6,
+      "405": 4,
+      "503": 1
+    },
+    "native_prior_successes": 5,
+    "audit_records": 31,
+    "audit_failure_denied": true,
+    "db_unchanged": true,
+    "normal_optimized_identical": true
+  },
+  "code_sha256": "0e814503d67260f888d150a6b5d1c730f3bc425db41b3c9262124147fb4f3f72",
+  "stdout_sha256": "4c2b64cdb7ff8e15d4d5bbdd262188db407a81bb8b06dcf4e6e2bc8a5d1b9db9",
+  "initial_blocker": "ModuleNotFoundError: No module named 'fastapi'; resolved with isolated venv and pinned direct dependencies",
+  "limitations": [
+    "Existing actual Manager prior route only; no trained weights or external provider inference",
+    "Synthetic test-token registry, not OAuth/OIDC or production gateway validation",
+    "Logical record expiry hides reads but does not physically delete, restore or purge backups",
+    "In-memory audit with coarse event/status/time only; no durable, attributable, tamper-resistant audit or actual outage race proof",
+    "SQLite read-only fixture not production tenant isolation, cache/vector/index/queue boundaries untested",
+    "No live traffic, external customer, DPA/SLA, certification, paid pilot or revenue",
+    "No vulnerability claim about production based on local candidate; no client data or credentials"
+  ]
+}
