@@ -118,3 +118,20 @@ sets, cooldown exclusion and preview carryover. `ManagerBenchCaseTests` checks
 wire keys, persistence, legacy decode, analytics fields and missing/invalid
 probabilities. Run these with the app's macOS/Xcode test target; Linux has neither
 Swift nor Xcode installed in the assigned environment.
+
+## Signed typed decisions
+
+Accept an optional Manager receipt only on a simulated typed choice with
+matching action and backend. Preserve the existing user response if proof
+is absent or malformed. Never send proof to analytics or chat history.
+Require the same research permission at request and observation, a verified
+production environment and AI consent before returning proof through the
+decision queue. Signed replies retain the real visibility timestamp for
+shown. Signed pass records carry no delivery ID, display or rating. Both
+use signed server time for the decision and remain subject to withdrawal.
+A client cannot verify the MAC. Only the server can count verified arms.
+
+Reject inverted clock samples before queueing a signed record. Never backdate
+a decision or invent an exposure to compensate for a slow device clock.
+The request result remains available to the user. A dropped research sample
+is missing evidence and must not shift attribution to an older decision.

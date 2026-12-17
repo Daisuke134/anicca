@@ -271,7 +271,7 @@ struct ChatDeadlineTests {
         }
         #expect(box.begin(turn) == true)
         let second = await client.reply(to: turn.text, context: turn.context)
-        guard case .success("おはよう！", _) = second else { Issue.record("Expected recovery"); return }
+        guard case .success("おはよう！", _, _) = second else { Issue.record("Expected recovery"); return }
         box.finish(turn, failed: false)
         #expect(box.pending == 0)
         #expect(box.failed.isEmpty)
@@ -443,7 +443,7 @@ extension ChatDeadlineTests {
             return force ? "updated" : "original"
         }
         let chat = await c.reply(to: "test", context: [:])
-        guard case .success("hello", _) = chat else {
+        guard case .success("hello", _, _) = chat else {
             Issue.record("valid member refresh did not recover")
             return
         }

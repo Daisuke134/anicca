@@ -13,6 +13,23 @@ struct DecisionRecorderTests {
                                          "response_text", "name", "full_name", "first_name", "last_name",
                                          "email", "phone", "phone_number", "goal", "goal_text"]
 
+    @Test("Signed pass retains the decision but cannot create a delivery")
+    func signedPassEnvelope() throws {
+        let id = "chat-" + UUID().uuidString.lowercased()
+        let fields: [String: Any] = ["case_id": id, "choice": "pass", "backend": "test",
+            "issued_ms": Int64(1765300000123), "mac": String(repeating: "a", count: 64),
+            "policy": "typed-duet-v1"]
+        let proof = try #require(ChatDecisionReceipt.parse(fields, choice: "pass", backend: "test"))
+        #expect(ChatDecisionReceipt.parse(fields, choice: "listen", backend: "test") == nil)
+        let body = DecisionRecordBuilder.chatDecision(caseId: id, at: Date(), priorTurns: 1,
+            historyHash: "fixture", aiConsent: true, appVersion: "test")
+        let row = try #require(proof.attach(to: body)["record"] as? [String: Any])
+        #expect(row["chosen_action_id"] as? String == "no_send")
+        #expect(row["delivery_id"] == nil)
+        #expect(row["treatment_assigned"] as? Bool == false)
+        #expect(row["decision_point_at"] as? Double == 1765300000.123)
+    }
+
     private func freshRecorder() -> (DecisionRecorder, UserDefaults) {
         let suite = "DecisionRecorderTests." + UUID().uuidString
         let d = UserDefaults(suiteName: suite)!

@@ -258,6 +258,7 @@ struct ChatView: View {
     // Research IDs never leave the decision-record path. Do not persist invitations in chat history.
     private struct PendingExposure {
         let permission: DecisionRecorder.SurveyPermission?
+        let proof: ChatDecisionReceipt?
         let priorTurns: Int
     }
     @State private var unseen: [UUID: PendingExposure] = [:]
@@ -499,7 +500,7 @@ struct ChatView: View {
             awaitingVerification.removeAll()
             guard verified else { return }
             for item in waiting {
-                recordResearchExposure(item.id, pending: item.exposure, shown: item.shown)
+                recordResearchDecision(item.id, pending: item.exposure, shown: item.shown)
             }
             ReminderPlanner.logDeliveredOnOpen { id, deliveredAt, openedWithin30m in
                 DispatchQueue.main.async {
@@ -934,11 +935,16 @@ struct ChatView: View {
                 to: turn.text, context: turn.context, replyToDeliveryId: turn.replyTo)
             guard outbox.canContinue(turn, active: active) else { attempt.finish(.interrupted); return }
             switch outcome {
-            case .silence:
+            case .silence(let proof):
                 guard outbox.finish(turn, failed: false) else { return }
                 attempt.finish(.silence)
                 quietTurns.insert(turn.id)
-            case .success(let reply, let latencyMs):
+                if let proof, turn.comedy == nil, let requestPermission {
+                    let pending = PendingExposure(permission: requestPermission, proof: proof,
+                        priorTurns: messages.filter { $0.fromUser && $0.isComedy != true }.count)
+                    submitResearchDecision(turn.id, pending: pending)
+                }
+            case .success(let reply, let latencyMs, let proof):
                 guard outbox.finish(turn, failed: false) else { return }
                 attempt.finish(.reply)
                 V13Analytics.chatReplyLatency(latencyMs: latencyMs)
@@ -952,7 +958,7 @@ struct ChatView: View {
                 } else {
                     stimulusId = nil
                     unseen[message.id] = PendingExposure(
-                        permission: requestPermission,
+                        permission: requestPermission, proof: requestPermission == nil ? nil : proof,
                         priorTurns: messages.filter { $0.fromUser && $0.isComedy != true }.count)
                 }
                 messages.append(message)
@@ -988,24 +994,35 @@ struct ChatView: View {
         let sid = "chat-\(UUID().uuidString)"
         if latest { stimulusId = sid }
         V13Analytics.chatReplyDelivered(deliveryId: sid)
+        submitResearchDecision(id, pending: pending)
+    }
 
+    private func submitResearchDecision(_ id: UUID, pending: PendingExposure) {
         guard let permission = pending.permission,
               permission == DecisionRecorder.shared.surveyPermission else { return }
         let shown = Date()
         if productionVerified == nil {
             awaitingVerification.append((id, pending, shown))
         } else if productionVerified == true {
-            recordResearchExposure(id, pending: pending, shown: shown)
+            recordResearchDecision(id, pending: pending, shown: shown)
         }
     }
 
-    private func recordResearchExposure(_ id: UUID, pending: PendingExposure, shown: Date) {
+    private func recordResearchDecision(_ id: UUID, pending: PendingExposure, shown: Date) {
         let recorder = DecisionRecorder.shared
         guard active, productionVerified == true, let permission = pending.permission,
               permission == recorder.surveyPermission else { return }
-        let researchID = "chat-\(UUID().uuidString)"
-        recorder.chatReplyShown(caseId: researchID, priorTurns: pending.priorTurns,
-                                answers: state.answers, at: shown, production: true)
+        let researchID: String
+        if let proof = pending.proof {
+            recorder.recordSignedChat(proof, priorTurns: pending.priorTurns, answers: state.answers,
+                                      at: shown, production: true, permission: permission)
+            guard proof.choice != "pass" else { return }
+            researchID = proof.caseID
+        } else {
+            researchID = "chat-\(UUID().uuidString)"
+            recorder.chatReplyShown(caseId: researchID, priorTurns: pending.priorTurns,
+                                    answers: state.answers, at: shown, production: true)
+        }
         guard messages.last?.id == id else { return }
         researchReplyID = researchID
         if let invitation = recorder.benefitInvitation(caseId: researchID, at: shown) {
