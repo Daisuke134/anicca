@@ -347,3 +347,35 @@ Before building or buying custom infrastructure, wire battle-tested permissive O
 4. **Step 4 — Unified Tracing & Human Labeling (`R-10` / `R-11` / `R-18`):** Route all live model calls through `langfuse` to collect 50 → 100 → 1,000+ consented real decision records and run structured human annotation (TPR/TNR `>= 0.85`).
 5. **Step 5 — Real GPU Post-Training (`R-12`):** Use `unsloth` on Colab GPU to recover OSim-8B Stage 1 (Psych-101 verified) and train M4 via choice-masked SFT + GRPO/DPO/CORO on real preference and outcome traces.
 6. **Step 6 — Real-World Causal Proof & Open Release (`R-19` → `R-20`):** Run `EconML` / `zr-obp` doubly-robust uplift verification on sealed L4 (`n >= 1,000`) + real consented outcomes (`S` suffering & `C` clinging delta vs `pass` control), promote M4, and publish MIT weights + ManagerBench v2 + `AniccaWorld` + `/open/` live dashboard.
+
+---
+
+## 17. Company-Wide Remaining TODO, Adopted Acceleration OSS Stack & Zero-Human-In-The-Loop Execution Split (v2.10 — 2026-12-17 JST)
+
+### 17.1 Additional Verified Free OSS Acceleration Tools (Eliminating Custom Hardcoding)
+In addition to §16.2, the following permissive OSS tools are adopted to eliminate hardcoded heuristics, constant `prior` stubs, and hand-rolled transport clients:
+- **Multi-Model OpenAI-Compatible Gateway (`Model & Serving`):** `BerriAI/litellm` (OSS) — single OpenAI-compatible interface to 100+ providers (vLLM, Ollama, OpenRouter, Gemini, OpenAI, Anthropic) with virtual keys, spend tracking, and guardrails (replaces hardcoded Hillstrom `PRIOR_P_TREATED = 0.1513` default).
+- **Guaranteed Structured Outputs (`Ontology v2`):** `567-labs/instructor` (Pydantic validation + auto-retry across all LLM providers) and `dottxt-ai/outlines` (grammar/JSON-Schema constrained decoding on vLLM/Transformers/Ollama) — replaces all keyword `if/else` state classifiers.
+- **Official-Grade Bluesky ATProto Python SDK (`Real-Time Streams & Live Actuators`):** `MarshalX/atproto` (MIT) — Jetstream v2, Firehose, OAuth, XRPC `createRecord`, and Pydantic Lexicon models out of the box.
+- **Ultra-Fast Open-Weight Local TTS (`R-08` `< 2.0s` Voice Loop):** `hexgrad/kokoro` (Apache-2.0, 82M params) paired with `snakers4/silero-vad` (MIT, verified CPU p95 `0.47ms`).
+
+### 17.2 Complete Company-Wide Remaining TODO (Zero-Human-In-The-Loop Split)
+Completed roadmap items (`passes=true`): `R-01`, `R-03`, `R-04`, `R-06`, `R-09`. Dropped by founder: `R-13`. All remaining active work is split cleanly by execution capability so no agent waits on the founder:
+
+#### A. Code, Models, Ontology, Graphs, Evals & Release Prep (Executable Immediately in Code/CI Sandbox)
+1. **Model & Serving (`models/manager/api/server.py`):** Replace Hillstrom `womens_email` / constant `PRIOR_P_TREATED` default with an Anicca v2 behavioral serializer (`Ontology + PersonalGraph + SocialGraph + candidates`) and a live `LiteLLM` / OpenAI-compatible multi-model backend supporting real inference, `no_send` restraint, and intervention text generation.
+2. **Ontology v2 (`models/manager/ontology/taxonomy.py`):** Expand beyond 4 flat `frozenset`s into a typed Buddhist suffering/clinging causal schema (`Stimulus → SufferingState → Mechanism → Outcome`), enforce a `Surface × Intervention` compatibility & safety/consent matrix, and replace all keyword classifiers in `live_stream_bridge.py` / `realtime_voice_live_bridge.py` with `instructor`/`outlines` Pydantic structured classification.
+3. **Persistent Temporal/Social Graphs & Real LLM Twins (`models/manager/graph/` & `simulation/`):** Add SQLite zero-PII persistence to `TemporalPersonalGraph` and `SocialInfluenceGraph`, wire `LLMTwinGameMaster` into `live_world_pipeline.py` (replacing static float-only formulas), and add twin-to-real calibration tied to `sim_to_real_rsi.py`.
+4. **Production Stream Actuators (`models/manager/streams/` & `voice/`):** Implement real Bluesky ATProto actuator (`MarshalX/atproto`), real YouTube Live Chat actuator (`liveChatMessages.insert`), and `< 2.0s` ASR → Manager → `kokoro` TTS voice pipeline with E2E tests.
+5. **ManagerBench v2 & R-07 L3 Suite (`benchmarks/managerbench/v2/` & `models/manager/eval/`):** Build reproducible `benchmarks/managerbench/v2/cases.jsonl` (public split), unify Multi-User Turing / Trickle / Sycophancy / Privacy Violation@5 + `last_choice_repeat (0.474)` baseline into one L3 runner, remove `pytest`-only breakage under standard `unittest`, and build a zero-PII R-11 human labeling CLI/UI linked to Langfuse traces.
+6. **Unsloth/TRL DR-Weighted Post-Training Runner (`models/manager/posttrain/train_unsloth_dpo.py`):** Implement executable `unsloth` + `trl.DPOTrainer` script consuming `unsloth_dpo.jsonl` (`uplift_weight`), running automatic `sealed_bench` canary checks and `evaluate_candidate_for_promotion` (with CPU dry-run E2E).
+7. **R-20 Docs & R-15 Queue Hygiene:** Finish `MODEL_CARD.md`, `DATA_CARD.md`, and `docs/research/manager/paper/manager-closed-loop-report.md` with verified receipts only (removing `document_unfinished` blockers), and sweep the 238 stale (`>7d`) and 23 duplicate inbox tasks identified in `anicca-ops`.
+
+#### B. Live Host, macOS, GPU & External Production Execution (Autonomous Team Fleet)
+- **`@codex` (macOS / Merge Lane):** Review/merge `feat/step6-fullstack-pstack-integration-e2e` & `ops/delegate-step6-mac-gpu-realmode`; complete **R-02** (iOS V13 6-locale verification, Gate 07 Simulator, 1.12.5 release certification).
+- **`@command-code` (Box + Mac mini Lane):** Revive DEAD `bluesky-jetstream` daemon (`workers/ingest/run_jetstream_daemon.sh`), run `LiveWorldPipeline(shadow_mode=False)` in real mode, measure real Mac mic-to-audio p95 (**R-08**), run 30-min YouTube Live pilot (**R-14**), and deploy/reconcile **R-18** Vercel AI Gateway + external payment (no Stripe KYC).
+- **`@gemini` (Box 5-Min Cron Lane):** Run **R-12** GPU post-training (`unsloth` + `trl.DPOTrainer` on Modal/CUDA), connect live self-hosted Langfuse OTLP (`/api/public/otel/v1/traces` & `/api/public/scores`), verify **R-05** App Store JP conversion & Postiz attribution, and execute **R-17** `company_mail.py` replies & outreach.
+- **`@cue` (`@q`):** Complete post-merge CI follow-through on `#10065` and R-07 provenance enforcement.
+
+#### C. Real-World Data & Causal Promotion Gates (Unlocked Sequentially After A + B)
+- **R-10 (50 → 100 consented real iOS decision records, `is_synthetic=False`)** → **R-11 (100–200 human-labeled real traces, Judge TPR/TNR `>= 0.85`)** → **R-16 (Sim-to-Real MAE `<= 0.15` & KL drift `<= 0.08`)** → **R-19 (L4 sealed `n >= 1,000` + real DR uplift CI lower bound `> 0`, promote M4)** → **R-20 (8/8 release gate PASS → publish MIT weights, ManagerBench v2, AniccaWorld & `/open/` live dashboard)**.
