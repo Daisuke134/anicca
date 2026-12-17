@@ -208,7 +208,14 @@ struct DecisionRecorderTests {
         #expect(restarted.pending.count == 1)
         #expect(restarted.latestCase(within: 100, now: t+9) == nil)
         restarted.pushReminder(caseId: "after", deliveredAt: t+9, production: true)
-        #expect(restarted.pending.count == 3)
+        #expect(!restarted.hasConsent && restarted.pending.count == 1)
+        restarted.account = { "member-B" }
+        restarted.setConsent(true, at: t+8)
+        restarted.bindReminders(["between", "after"], permission: restarted.surveyPermission)
+        restarted.pushReminder(caseId: "between", deliveredAt: t+7, production: true)
+        #expect(restarted.pending.isEmpty)
+        restarted.pushReminder(caseId: "after", deliveredAt: t+9, production: true)
+        #expect(restarted.pending.count == 2)
     }
 
     @Test("unknown opt-in time on upgrade never backfills earlier reminders")
@@ -352,6 +359,11 @@ struct DecisionRecorderTests {
             #expect(restarted.latestCase(within: 60, now: t+4) == nil)
             restarted.setConsent(false, at: t+5)
             #expect(restarted.pending.count == 1)
+            restarted.setConsent(true, at: t+6)
+            restarted.chatReplyShown(caseId: "next", priorTurns: 0, answers: [:], at: t+7, production: true)
+            #expect(restarted.latestCase(within: 60, now: t+8) == nil)
+            #expect(restarted.pending.count == 1)
+            restarted.account = { "member-B" }
             restarted.setConsent(true, at: t+6)
             restarted.chatReplyShown(caseId: "next", priorTurns: 0, answers: [:], at: t+7, production: true)
             #expect(restarted.latestCase(within: 60, now: t+8) == "next")
@@ -673,7 +685,7 @@ struct DecisionRecorderTests {
         #expect(attempts == 2 && r.pending.isEmpty)
     }
 
-    @Test("renewed consent does not drop withdrawals or let new uploads bypass them")
+    @Test("pending withdrawal prevents re-enrollment and new uploads")
     func renewedConsent() async throws {
         let (r, _) = freshRecorder()
         r.setConsent(true)
@@ -690,7 +702,82 @@ struct DecisionRecorderTests {
             return (422, Data())
         }
         await r.flush()
-        #expect(requests == 1 && r.pending.count == 3)
+        #expect(requests == 1 && r.pending == [withdrawal])
+        #expect(!r.hasConsent)
+    }
+
+    @Test("a withdrawal receipt blocks re-enrollment for this account across restart")
+    func receiptDoesNotReopenResearch() async throws {
+        let (r, defaults) = freshRecorder()
+        r.setConsent(true)
+        r.chatReplyShown(caseId: "old", priorTurns: 0, answers: [:], production: true)
+        r.setConsent(false)
+        let receipt = ack(try #require(r.pending.first))
+        connect(r)
+        r.upload = { _ in receipt }
+        await r.flush()
+        #expect(r.pending.isEmpty)
+        let restarted = DecisionRecorder()
+        restarted.defaults = defaults
+        restarted.baseURL = { nil }
+        restarted.account = { "member-A" }
+        restarted.setConsent(true)
+        #expect(!restarted.hasConsent)
+        restarted.chatReplyShown(caseId: "new", priorTurns: 0, answers: [:], production: true)
+        #expect(restarted.pending.isEmpty)
+        restarted.account = { "member-B" }
+        restarted.setConsent(true)
+        #expect(restarted.hasConsent)
+        restarted.setConsent(false)
+        restarted.setConsent(true)
+        #expect(restarted.hasConsent)
+    }
+
+    @Test("upgrade drains only the withdrawal in a mixed legacy queue")
+    func upgradeMixedQueue() async throws {
+        let (r, defaults) = freshRecorder()
+        let t = Date()
+        r.setConsent(true, at: t)
+        let key = try #require(r.surveyPermission?.owner)
+        r.chatReplyShown(caseId: "new", priorTurns: 0, answers: [:], at: t, production: true)
+        let data = try #require(defaults.data(forKey: key))
+        let stored = try PropertyListSerialization.propertyList(from: data, options: [], format: nil)
+        var state = try #require(stored as? [String: Any])
+        var queue = try #require(state["queue"] as? [[String: Any]])
+        let event = try #require(DecisionRecordBuilder.event("consent_revoked", caseId: "old", at: t-1))
+        let withdrawal = try #require(DecisionRecordBuilder.encode(event))
+        queue.insert(["id": UUID().uuidString, "data": withdrawal, "withdrawal": true], at: 0)
+        state["queue"] = queue
+        state.removeValue(forKey: "withdrawn")
+        defaults.set(try PropertyListSerialization.data(fromPropertyList: state, format: .binary, options: 0), forKey: key)
+        #expect(!r.hasConsent && r.pending == [withdrawal])
+        #expect(r.latestCase(within: 60, now: t+1) == nil)
+        let receipt = ack(withdrawal)
+        connect(r)
+        r.upload = { request in
+            #expect(request.httpBody == withdrawal)
+            return receipt
+        }
+        await r.flush()
+        #expect(r.pending.isEmpty && r.researchWithdrawn)
+    }
+
+    @Test("only an explicit withdrawal response stops the current local account")
+    func serverWithdrawal() async {
+        for withdrawn in [false, true] {
+            let (r, _) = freshRecorder()
+            r.setConsent(true)
+            r.chatReplyShown(caseId: "fresh", priorTurns: 0, answers: [:], production: true)
+            connect(r)
+            let detail = withdrawn ? "research_consent_withdrawn" : "invalid decision record"
+            r.upload = { _ in (422, Data("{\"detail\":\"\(detail)\"}".utf8)) }
+            await r.flush()
+            #expect(r.pending.isEmpty)
+            #expect(r.hasConsent == !withdrawn)
+            #expect(r.researchWithdrawn == withdrawn)
+            r.setConsent(true)
+            #expect(r.hasConsent == !withdrawn)
+        }
     }
 
     @Test("events from a different identity cannot enter a fresh account")

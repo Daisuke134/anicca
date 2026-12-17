@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 import CryptoKit
 #if canImport(StoreKit)
 import StoreKit
@@ -126,7 +127,7 @@ enum DecisionRecordBuilder {
 }
 
 /// 送信待ちの列 (端末に保存) と送信。失敗しても画面には何も出さない。
-@MainActor final class DecisionRecorder {
+@MainActor final class DecisionRecorder: ObservableObject {
     static let shared = DecisionRecorder()
     fileprivate static let deviceKey = "anicca.device.v1"
 
@@ -189,6 +190,8 @@ enum DecisionRecordBuilder {
     }
     private struct State: Codable {
         var consent = false
+        // The current service cannot renew a withdrawn research enrollment.
+        var withdrawn: Bool?
         // Local lower bound, never exported. Older states lack this field.
         var consentSince: Double?
         // Local-only IDs of notifications scheduled for this account and enrollment.
@@ -230,7 +233,12 @@ enum DecisionRecordBuilder {
 
     private func state(_ key: String) -> State? {
         guard let data = defaults.data(forKey: key) else { return State() }
-        return try? PropertyListDecoder().decode(State.self, from: data)
+        guard var value = try? PropertyListDecoder().decode(State.self, from: data) else { return nil }
+        // Older clients could queue new decisions behind an unacknowledged withdrawal.
+        if value.queue.contains(where: { $0.withdrawal }) {
+            value = State(withdrawn: true, queue: value.queue.filter { $0.withdrawal })
+        }
+        return value
     }
 
     private func save(_ value: State, _ key: String) {
@@ -239,6 +247,7 @@ enum DecisionRecordBuilder {
     }
 
     private var current: State? { scope.flatMap { state($0) } }
+    var researchWithdrawn: Bool { current?.withdrawn == true }
     var hasConsent: Bool { current?.consent == true }
     var pending: [Data] { current?.queue.map(\.data) ?? [] }
     // Keep rejected IDs for withdrawal, never for attribution or ratings.
@@ -255,7 +264,7 @@ enum DecisionRecordBuilder {
         }
     }
 
-    private var consentRevision = UUID()
+    @Published private var consentRevision = UUID()
     var surveyPermission: SurveyPermission? {
         guard let key = scope, state(key)?.consent == true else { return nil }
         return SurveyPermission(owner: key, revision: consentRevision)
@@ -267,6 +276,7 @@ enum DecisionRecordBuilder {
         // 認証切替中は直前の同意の停止だけを許す。本人が確定するまで送信しない。
         guard let key = scope ?? (on ? nil : lastIdentifiedScope), var value = state(key) else { return }
         if on {
+            guard value.withdrawn != true else { return }
             if !value.consent || value.consentSince == nil {
                 value.consentSince = at.timeIntervalSince1970
             }
@@ -284,6 +294,7 @@ enum DecisionRecordBuilder {
                     value.queue.append(Entry(id: UUID(), data: data, withdrawal: true))
                 }
             }
+            if !value.queue.isEmpty { value.withdrawn = true }
             value.cases.removeAll()
         }
         // 同意状態と送信待ちを一括で更新する。上限や再同意で撤回を追い出さない。
@@ -448,6 +459,7 @@ enum DecisionRecordBuilder {
         return payload["sub"] as? String
     }
 
+    private struct Rejection: Decodable { let detail: String }
     private struct Receipt: Decodable { let accepted: Bool; let record_id: String }
     private struct Envelope: Decodable {
         let record_id: String
@@ -497,6 +509,11 @@ enum DecisionRecordBuilder {
                         latest.cases[index].shownAcknowledged = true
                     }
                 }
+            } else if code == 422, !head.withdrawal,
+                      (try? JSONDecoder().decode(Rejection.self, from: data))?.detail == "research_consent_withdrawn" {
+                save(State(withdrawn: true), key)
+                consentRevision = UUID()
+                return
             } else if code != 422 || head.withdrawal {
                 return
             }
