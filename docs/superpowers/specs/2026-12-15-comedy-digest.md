@@ -95,3 +95,12 @@ the retained originals. Match each detected line to its own SHA-256. Restrict
 the historical decision to these three exact fingerprints. Test that directory
 and fresh commit scans still flag all three lines. For future reports separate
 file names from digests in both hashes and historical_training.base_files.
+
+## Control-language echo
+
+Job 154211105543 detects line 113 of the control-echo summary in 9699dda961.
+Verify all seven digests from the retained run, including the blind scoring
+file, before adjudicating that exact historical line. Require the same bytes
+to trigger both a fresh commit and directory scan. For subsequent summaries,
+verify against original files and separate names and SHA-256 values before
+publishing. Scan the resulting summary and preserve the original locally.
