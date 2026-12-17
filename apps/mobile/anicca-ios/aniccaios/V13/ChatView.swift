@@ -1038,7 +1038,7 @@ struct ChatView: View {
         }
         guard messages.last?.id == id else { return }
         researchReplyID = researchID
-        if let invitation = recorder.benefitInvitation(caseId: researchID, at: shown) {
+        if let invitation = recorder.benefitInvitation(caseId: researchID, at: shown, issuedMS: pending.proof?.issuedMS) {
             benefit = (id, invitation)
         }
     }
@@ -1093,10 +1093,10 @@ struct ChatView: View {
             }
             guard !Task.isCancelled, benefit?.id == id,
                   DecisionRecorder.shared.canRate(invitation) else { return }
-            let age = Date().timeIntervalSince(invitation.shownAt)
-            guard (0..<1800).contains(age) else { return }
+            let now = Date()
+            guard now >= invitation.shownAt, now < invitation.expiresAt else { return }
             verifiedReply = id
-            try? await Task.sleep(nanoseconds: UInt64((1800 - age) * 1_000_000_000))
+            try? await Task.sleep(nanoseconds: UInt64(invitation.expiresAt.timeIntervalSince(now) * 1_000_000_000))
             if !Task.isCancelled, benefit?.id == id { benefit = nil }
             #endif
         }

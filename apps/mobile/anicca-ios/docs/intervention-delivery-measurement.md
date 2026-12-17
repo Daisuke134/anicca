@@ -148,3 +148,9 @@ the decision and shown before responded using the original event times.
 Discard pending attribution on failed verification, stale chat ownership
 or changed research permission. Never attach a response to a pass,
 an unseen reply, or a different bubble. Do not reopen an old rating prompt.
+
+Use the same 1,800-second rating deadline as the product exporter. For
+a signed reply, start the window at issued_ms, not bubble display. Keep
+the lower bound at actual display and accept the exact endpoint. Never
+offer an expired prompt. Unverified local decisions still start at display.
+A pass has no exposure or rating. Recheck the deadline on submission.

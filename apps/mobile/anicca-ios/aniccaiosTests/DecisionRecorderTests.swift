@@ -878,6 +878,21 @@ struct DecisionRecorderTests {
         #expect(r.pending == before)
     }
 
+    @Test("A delayed signed reply does not extend the assignment window")
+    func signedBenefitDeadline() throws {
+        let issued: Int64 = 1_800_000_000_123
+        let t = Date(timeIntervalSince1970: Double(issued) / 1000)
+        let id = "chat-" + UUID().uuidString
+        let permission = DecisionRecorder.SurveyPermission(owner: "fixture", revision: UUID())
+        var invite = try #require(ReplyBenefit(caseId: id, shownAt: t + 1740,
+                                               permission: permission, issuedMS: issued))
+        #expect(invite.expiresAt == t + 1800)
+        #expect(invite.consume(.worse, at: t + 1739, permission: permission, synthetic: false) == nil)
+        #expect(invite.consume(.worse, at: t + 1800.001, permission: permission, synthetic: false) == nil)
+        #expect(invite.consume(.worse, at: t + 1800, permission: permission, synthetic: false) != nil)
+        #expect(ReplyBenefit(caseId: id, shownAt: t + 1801, permission: permission, issuedMS: issued) == nil)
+    }
+
     @Test("Optional benefit stays with a specific shown reply and is recorded once")
     func immediateBenefit() async throws {
         let (r, _) = freshRecorder()

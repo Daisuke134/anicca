@@ -84,7 +84,7 @@ class ChatScrollMotionContracts(unittest.TestCase):
         drain = source[source.index("            productionVerified = verified"):source.index("            ReminderPlanner.logDeliveredOnOpen")]
         send = source[source.index("        if let researchReplyID {"):source.index("        var ctx =", source.index("        if let researchReplyID {"))]
         harness = """import Foundation
-struct ChatDecisionReceipt { let choice, caseID: String }
+struct ChatDecisionReceipt { let choice, caseID: String; let issuedMS: Int64 = 123 }
 class DecisionRecorder {
     static let shared = DecisionRecorder()
     typealias SurveyPermission = Int
@@ -95,7 +95,10 @@ class DecisionRecorder {
                           at: Date, production: Bool, permission: Int) { events.append(proof.caseID) }
     func chatReplyShown(caseId: String, priorTurns: Int, answers: Int, at: Date, production: Bool) { events.append(caseId) }
     func record(_ event: String, caseId: String, at: Date = Date()) { events.append(event + caseId); time = at }
-    func benefitInvitation(caseId: String, at: Date) -> Int? { 1 }
+    func benefitInvitation(caseId: String, at: Date, issuedMS: Int64?) -> Int? {
+        precondition(issuedMS == 123)
+        return 1
+    }
 }
 struct Bubble { let id = UUID() }
 class Probe {

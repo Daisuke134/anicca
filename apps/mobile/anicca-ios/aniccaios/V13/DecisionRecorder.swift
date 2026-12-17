@@ -456,11 +456,11 @@ enum DecisionRecordBuilder {
         flushSoon()
     }
 
-    func benefitInvitation(caseId: String, at: Date) -> ReplyBenefit? {
+    func benefitInvitation(caseId: String, at: Date, issuedMS: Int64? = nil) -> ReplyBenefit? {
         guard knownCases.contains(where: {
             $0.id == caseId && $0.silent != true && $0.at == at.timeIntervalSince1970 && $0.rated != true
         }) else { return nil }
-        return ReplyBenefit(caseId: caseId, shownAt: at, permission: surveyPermission)
+        return ReplyBenefit(caseId: caseId, shownAt: at, permission: surveyPermission, issuedMS: issuedMS)
     }
 
     func canRate(_ invitation: ReplyBenefit) -> Bool {
@@ -619,9 +619,14 @@ struct ReplyBenefit {
 
     let caseId: String
     let shownAt: Date
+    let expiresAt: Date
     private var permission: DecisionRecorder.SurveyPermission?
 
-    init?(caseId: String, shownAt: Date, permission: DecisionRecorder.SurveyPermission?) {
+    init?(caseId: String, shownAt: Date, permission: DecisionRecorder.SurveyPermission?,
+          issuedMS: Int64? = nil) {
+        let start = issuedMS.map { Date(timeIntervalSince1970: Double($0) / 1000) } ?? shownAt
+        expiresAt = start + 1800
+        guard shownAt <= expiresAt else { return nil }
         guard let permission, !permission.owner.isEmpty,
               DecisionRecordBuilder.epoch(shownAt).isFinite,
               caseId.hasPrefix("chat-"), caseId.utf8.count == 41,
@@ -640,8 +645,8 @@ struct ReplyBenefit {
                           synthetic: Bool) -> [String: Any]? {
         let observed = DecisionRecordBuilder.epoch(at)
         guard self.permission?.allows(current: permission, synthetic: synthetic) == true,
-              (0...1800).contains(at.timeIntervalSince(shownAt)),
-              observed.isFinite, observed <= DecisionRecordBuilder.epoch(shownAt) + 1800 else { return nil }
+              at >= shownAt, at <= expiresAt,
+              observed.isFinite, observed <= DecisionRecordBuilder.epoch(expiresAt) else { return nil }
 
         self.permission = nil
         let name = "benefit_check"
