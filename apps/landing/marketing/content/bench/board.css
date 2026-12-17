@@ -42,7 +42,7 @@ header nav a[href="#leaderboard"]{display:inline-flex}
  #leaderboard .mbchart{margin:20px 0}
 }
 @media(max-width:359px){header nav a[href="#leaderboard"]{font-size:12px}header nav{gap:7px}}
-#pathway{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-top:36px;align-items:stretch}
+#pathway{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:18px;padding-top:36px;align-items:stretch}
 #pathway a{display:grid;grid-template-columns:1fr auto;gap:6px;align-content:start;align-items:center;text-decoration:none;color:#254638;background:#edf2ea;border-radius:16px;padding:20px;white-space:normal;min-width:0}
 #pathway a:nth-child(2){background:#f2eee2;color:#674d2f}
 #pathway a:last-child{background:#f7ebe6;color:#7b4433}
