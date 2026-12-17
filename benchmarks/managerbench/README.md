@@ -1,24 +1,16 @@
 # ManagerBench
 
-**One eval for behavior models.** ManagerBench scores models that claim to
-predict — and change — human behavior, on one common case shape:
+[Explore the task leaderboards](https://aniccaai.com/managerbench) · [日本語](https://aniccaai.com/managerbench/ja) · [Run a local model](#evaluate-your-own-local-model-on-tactbench)
 
-```
-situation → stimulus → *measured* response
-```
+Choose the behavior you need to predict or influence. Compare models within
+the same task, split, metric and protocol. Each chart links to its source.
+Published scores, our own replications and product checks have different
+evidence behind them. A missing Manager score stays unranked.
 
-Ground truth is measured behavior (opened, continued, paid, rated,
-returned), never impressions. Every arm — our model, frontier LLMs,
-classical baselines, and a plain population prior — runs under the same
-harness, the same frozen data, and the same scoring code. If a number
-cannot be reproduced from the files in this repository, we do not publish
-it as a result.
-
-- **One model**: [Manager](../../models/manager/) — Anicca's behavior
-  foundation model (in training).
-- **One eval**: ManagerBench (this directory).
-- **One product**: Anicca, whose deliveries and measured responses are
-  the training data the model learns from.
+Use the offline replay below to check historical results. To generate new
+predictions, start with the TactBench instructions. For real interventions,
+the case contract links a situation and a stimulus to a measured response.
+A simulated choice cannot establish that an intervention helped a person.
 
 ## Surfaces
 
@@ -28,9 +20,9 @@ it as a result.
 | Behavior intervention | Predict the *effect* of an intervention (uplift), and score intervention decisions | MG-06 uplift protocol ([`models/manager/v0/`](../../models/manager/v0/)) + intervention-case contract (below) |
 | Comedy | Generate and judge humor (Ōgiri) on a 0–10 scale | In-house arm under eval-coach / Rubric discipline |
 
-## Run it
+## Replay frozen results
 
-Everything below runs offline, with no API keys, against the frozen
+The following commands run offline, with no API keys, against the frozen
 receipts shipped in this repository.
 
 ```bash
@@ -47,7 +39,7 @@ python3 files/eval/managerbench/run.py --root . \
 python3 files/eval/managerbench/smoke_gate.py \
   --output /tmp/managerbench-smoke-gate.json
 
-# 4. Run the async integrity test suite (150 tests)
+# 4. Run the integrity test suite
 python3 -m unittest discover -s files/eval/managerbench -t files/eval/managerbench
 
 # 5. Validate intervention cases against the v1 contract
