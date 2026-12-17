@@ -407,11 +407,16 @@ def run_once(state_store, pages_checkout):
     context = None
     proof_exported=False
     authentication = 'NOT_PROVEN'
+    startup_stage = 'main_context'
     try:
         context = _check_main_context(pages_checkout)
+        startup_stage = 'private_root'
         root = _private_fresh_root(state_store, context['runner_temp'])
+        startup_stage = 'shadow_settings'
         catalog_shadow = _catalog_shadow_settings(os.environ, started_monotonic=started_monotonic)
+        startup_stage = 'checkpoint_init'
         checkpoint = PrivateCheckpoint(run_id=context['run_id'], run_attempt=context['attempt'])
+        startup_stage = 'checkpoint_acquire'
         checkpoint.acquire(root)
         authentication = 'GATEWAY_ACKNOWLEDGED'
         # CycleStore is permitted only after remote restore created the exact DB.
@@ -464,6 +469,9 @@ def run_once(state_store, pages_checkout):
         summary['authentication'] = authentication
         return (0 if _successful_cycle_exit(report) else 2), summary
     except Exception as exc:
+        if authentication == 'NOT_PROVEN':
+            # Keep exception text, state and identifiers out of Actions logs.
+            print(f'owned cycle startup failed at {startup_stage}', file=sys.stderr)
         # A broken checkpoint is fenced permanently. Never release it in finally.
         if proof_exported and context is not None:
             _discard_kernel_proof(context['runner_temp'])

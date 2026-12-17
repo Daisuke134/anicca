@@ -571,6 +571,16 @@ def article(d):
         group=t('Anicca product checks','Aniccaの社内試験') if i in ('clinging','gpu','turn') else d[i]['kind']
         groups[group].append(i)
     assert sum(map(len,groups.values()))==len(d)
+    tasks=[]
+    for category,ids in groups.items():
+        for key in ids:
+            b=d[key]
+            meta={k:b[k] for k in ('label','question','sample','metric','source','origin','info','unit')}
+            results=[dict(name=r['name'],rank=r['rank'],value=r['v'],
+                          **{k:r[k] for k in ('lo','hi') if k in r}) for r in b['rows']]
+            tasks.append(dict(id=key,category=category,**meta,higher_is_better=b['up'],results=results))
+    catalog=json.dumps(dict(language=lang,tasks=tasks),ensure_ascii=False,allow_nan=False,
+                       separators=(',',':')).replace('<',r'\u003c')
     nav=''.join(f'<a href="#{keys[0]}">{e(k)}</a>' for k,keys in groups.items())
     charts=''.join(f'<section><h2>{e(k)}</h2>'+''.join(f'<div class="label">{e(d[i]["label"])}</div>'+figure(i,d[i]) for i in keys)+'</section>' for k,keys in groups.items())
     title=t('Which model can simulate human behavior?','人の行動を予測するのが得意なモデルは？')
@@ -600,6 +610,12 @@ td:first-child{{background:#faf9f5}}th:first-child{{z-index:2}}
 </style></head><body><main class="mb"><header><a href="/{lang}">Anicca　/　ManagerBench</a><a href="{other}">{t("日本語","English")}</a></header>
 <span class="label">Anicca Research　·　2026.12.15</span>
 <h1>{title}</h1><p class="intro">{intro}</p>
+<div class="bench-tools">
+<a href="#overview">{t("Leaders by task","課題別の一覧へ")}</a>
+<a href="https://github.com/Daisuke134/anicca/blob/main/benchmarks/managerbench/README.md#evaluate-your-own-local-model-on-tactbench">{t("Test your model on TactBench","自分のモデルでTactBenchを試す")}</a>
+<a id="find-download" hidden download="managerbench-{lang}.json">{t("Download all results (JSON)","全結果を保存（JSON）")}</a>
+</div>
+<script id="managerbench-data" type="application/json">{catalog}</script>
 <section hidden id="explorer" aria-labelledby="explore-heading">
 <h2 id="explore-heading">{t('Compare models by task','課題ごとにモデルを比較')}</h2>
 <p>{t('Ranks apply to one task and stay fixed when you filter.','順位は課題ごとのものです。絞り込んでも元の順位を表示します。')}</p>

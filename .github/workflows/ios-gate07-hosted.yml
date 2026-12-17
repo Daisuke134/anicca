@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: public-ios-gate07-58ff8959
+  group: public-ios-gate07-c75f6818
   cancel-in-progress: false
 
 jobs:
@@ -23,20 +23,20 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 58ff8959cb6d009ea861184e45bfd99893a9d2f9
+          ref: c75f6818fc75f22bf40a938f23342893899578ca
           persist-credentials: false
           sparse-checkout: apps/mobile/anicca-ios
       - name: Verify the public source and prepare the synthetic UI journey
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = 58ff8959cb6d009ea861184e45bfd99893a9d2f9
+          test "$(git rev-parse HEAD)" = c75f6818fc75f22bf40a938f23342893899578ca
       - name: Check both fixed flows and build only the prerequisite
         run: |
           set -euo pipefail
           intro=maestro/gate/_gate_onboarding_to_paywall.yaml
           gate=maestro/gate/07-keyboard-dismiss-and-all-tabs.yaml
           test "$(shasum -a 256 "$intro" | cut -d' ' -f1)" = adffb1c174a41fdb2c69749ae1ad5a4594c090ae0e444adbe0d8ee3294a6ed6b
-          test "$(shasum -a 256 "$gate" | cut -d' ' -f1)" = cc7ec17fd47e0730cdb837fc8751b4a1a97eaa6e1fabffb0b71cb99b2f098a68
+          test "$(shasum -a 256 "$gate" | cut -d' ' -f1)" = ad14a26c41f386e6f5fc5824a8b6c5d4fbf0fa1ca90c1f0fc49164da198b2560
           # Verified helper lines: synthetic name, skip notifications, leave optional goal empty.
           python3 - "$intro" <<'PY'
           from pathlib import Path
@@ -56,8 +56,6 @@ jobs:
               element: { id: "v13-consent-agree" }
               direction: DOWN
               timeout: 15000
-          - assertVisible: { id: "v13-research-consent", checked: true }
-          - tapOn: { id: "v13-research-consent", retryTapIfNoChange: false }
           - assertVisible: { id: "v13-research-consent", checked: false }
           - assertNotVisible: { id: "v13-research-consent", checked: true }
           - tapOn: { id: "v13-consent-agree", retryTapIfNoChange: false }
@@ -110,11 +108,26 @@ jobs:
           trap 'xcrun simctl shutdown "$udid" || true; xcrun simctl delete "$udid"' EXIT
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/aniccaios.app"
+          failed_command() {
+            python3 - "$1" >&3 <<'MARKER'
+          import json, sys
+          from pathlib import Path
+          position = "UNKNOWN"
+          try:
+              report, = Path(sys.argv[1]).rglob("commands.json")
+              steps = json.loads(report.read_text())
+              position = next((i for i, step in enumerate(steps, 1)
+                               if step["metadata"]["status"] == "FAILED"), "UNKNOWN")
+          except (OSError, ValueError, KeyError, TypeError):
+              pass
+          print(f"FAILED_COMMAND={position}")
+          MARKER
+          }
           echo SETUP_START >&3
-          maestro --device "$udid" test setup.yaml
+          maestro --device "$udid" test setup.yaml --debug-output "$RUNNER_TEMP/prep" || { failed_command "$RUNNER_TEMP/prep"; exit 1; }
           echo SETUP_OK >&3
           echo GATE07_START >&3
-          maestro --device "$udid" test maestro/gate/07-keyboard-dismiss-and-all-tabs.yaml --format junit --output "$RUNNER_TEMP/07.xml"
+          maestro --device "$udid" test maestro/gate/07-keyboard-dismiss-and-all-tabs.yaml --format junit --output "$RUNNER_TEMP/07.xml" --debug-output "$RUNNER_TEMP/tabs" || { failed_command "$RUNNER_TEMP/tabs"; exit 1; }
           echo GATE07_END >&3
           python3 - "$RUNNER_TEMP/07.xml" <<'PY'
           import sys, xml.etree.ElementTree as ET
@@ -128,4 +141,4 @@ jobs:
               sys.exit(1)
           PY
           echo JUNIT_OK >&3
-          echo 'Gate 07 diagnostic only · 58ff8959 · 1/1 passed' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Gate 07 diagnostic only · c75f6818 · 1/1 passed' >> "$GITHUB_STEP_SUMMARY"
