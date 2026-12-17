@@ -15,7 +15,7 @@ BUNDLE = "ai.anicca.app.ios"
 LABELS = {"ja": ("あとでやる", "ちょっとつらい"), "en": ("Later", "Feeling low")}
 
 
-def verify(out):
+def verify(out, *, silence=False):
     root = ET.parse(out / "junit.xml").getroot()
     if root.tag not in {"testsuite", "testsuites"} or len(list(root.iter("testcase"))) != 1:
         raise ValueError("Expected exactly one test case")
@@ -31,10 +31,11 @@ def verify(out):
     hashes = {}
     seen = set()
     size = None
-    for n in range(1, 4):
-        shots = list(out.rglob(f"turn-{n}.png"))
+    names = ("explicit-pass", "resumed-reply") if silence else ("turn-1", "turn-2", "turn-3")
+    for name in names:
+        shots = list(out.rglob(f"{name}.png"))
         if len(shots) != 1:
-            raise ValueError(f"Expected one screenshot of turn {n}")
+            raise ValueError(f"Expected one screenshot of {name}")
         data = shots[0].read_bytes()
         try:
             with Image.open(BytesIO(data), formats=["PNG"]) as image:
@@ -80,19 +81,27 @@ def main():
     parser.add_argument("--udid", required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--send-live", required=True, action="store_true",
-                        help="Send three real quick replies on a fresh simulator guest")
+                        help="Send a real quick reply sequence on a fresh simulator guest")
+    parser.add_argument("--silence-resume", action="store_true")
     args = parser.parse_args()
+    if args.silence_resume and args.lang != "en":
+        parser.error("--silence-resume requires en")
     info = simulator_info(args.udid)
     out = args.out.resolve()
     out.mkdir(mode=0o700, exist_ok=False)
     later, low = LABELS[args.lang]
-    cmd = ["maestro", "--device", args.udid, "test", "-e", "CONFIRM_THREE_TURNS=yes",
-           "-e", f"LATER={later}", "-e", f"LOW={low}",
-           str(FLOW), "--format", "junit", "--output", "junit.xml", "--test-output-dir", "."]
+    if args.silence_resume:
+        flow = FLOW.with_name("silence-resume.yaml")
+        flags = ["-e", "CONFIRM_SILENCE_RESUME=yes"]
+    else:
+        flow = FLOW
+        flags = ["-e", "CONFIRM_THREE_TURNS=yes", "-e", f"LATER={later}", "-e", f"LOW={low}"]
+    cmd = ["maestro", "--device", args.udid, "test", *flags, str(flow),
+           "--format", "junit", "--output", "junit.xml", "--test-output-dir", "."]
     with (out / "maestro.log").open("wb") as log:
         subprocess.run(cmd, cwd=out, check=True, timeout=600, stdout=log, stderr=subprocess.STDOUT)
-    record = dict(info, language=args.lang, simulator=True, screenshots=verify(out),
-                  flow_sha256=hashlib.sha256(FLOW.read_bytes()).hexdigest())
+    record = dict(info, language=args.lang, simulator=True, screenshots=verify(out, silence=args.silence_resume),
+                  flow_sha256=hashlib.sha256(flow.read_bytes()).hexdigest())
     (out / "verified.json").write_text(json.dumps(record, indent=2) + "\n")
 
 

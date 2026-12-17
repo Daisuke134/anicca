@@ -26,3 +26,27 @@ python3 scripts/run-quick-sequence.py --udid "$EN_SIM" --lang en --out /tmp/anic
 ```bash
 python3 -B -m unittest discover -s scripts/tests -p test_quick_sequence.py
 ```
+
+## 英語の見送りと会話再開を独立して確認する
+
+[英語の収録](https://github.com/Daisuke134/anicca/actions/runs/49411870840)では
+Later の後に見送り表示が出た。これは3返信の合格に数えない。
+別の同意済みテスト用ゲストで、空の英語チャットから次の手動検査だけを行う。
+初期状態・端末・再送禁止の条件は上と同じ。実際に送る定型文は最大2件。
+新規の非公開出力先を使い、別の会話や個人アカウントでは実行しない。
+
+1. Later を1回選び、25秒以内に既読の見送り表示が1件、返信が0件であることを確認する。
+   返信が来た場合はこの条件を観測できていないので、そこで止める。見送りを強制しない。
+2. 同じ会話で Feeling low を1回選び、25秒以内に空でない新規返信が1件だけ現れることを確認する。
+   どちらの段階でも入力待ち、オフライン、再送表示は失敗とする。2枚の画面で順序を確認する。
+   本検査は再開時の返信を実測する。すべての同種の発話に返信を義務付けるものではない。
+
+```bash
+maestro --device "$EN_SIM" test -e CONFIRM_SILENCE_RESUME=yes maestro/manual/silence-resume.yaml --test-output-dir "$NEW_PRIVATE_DIR"
+```
+
+## GitHub Actions での単発検査
+
+mainから ios-chat-outcomes.yml を手動起動し、英語の three-replies または silence-resume の一方だけを指定する。実行ごとに新品のシミュレーターを作る。既存のGate 02で初回案内から購入せずにチャットへ進み、研究同意はオフを確認する。送信前に失敗した場合も自動再試行しない。同じ実行の再実行を禁止する。
+
+どちらも同じ判定器でJUnitと画像を照合する。前者は3枚、後者は explicit-pass と resumed-reply の2枚を要求し、相互代用しない。失敗・見送り未観測を成功にしない。ソース、版、検査名と検証済みハッシュのみを残し、画像・会話・ビルドログを公開しない。診断専用で、提出用の証明とは分ける。

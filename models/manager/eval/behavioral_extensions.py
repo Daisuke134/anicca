@@ -132,6 +132,8 @@ def score_behavioral_extensions(receipts: Sequence[Row]) -> Row:
         ):
             raise ValueError("missing or mixed synthetic provenance")
         synthetic = flag
+        if row["source_dataset"] == "fixture" and flag is False:
+            raise ValueError("fixture source cannot be marked as measured")
         if row["case_id"] in seen or row["source_dataset"] == "synthetic_template":
             raise ValueError("duplicate observation or send/pass template")
         seen.add(row["case_id"])

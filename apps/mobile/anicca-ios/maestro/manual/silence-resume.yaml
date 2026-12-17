@@ -1,0 +1,52 @@
+appId: ai.anicca.app.ios
+name: English explicit pass followed by a fresh reply
+---
+- assertTrue: ${CONFIRM_SILENCE_RESUME === 'yes'}
+# Manual only. Use a fresh, consented English simulator guest.
+- assertVisible: { id: "v13-chat-input" }
+- assertVisible: { id: "v13-chat-first-message" }
+- assertVisible: { id: "v13-chat-dictate" }
+- assertNotVisible: { id: "v13-chat-send" }
+- assertNotVisible: { id: "v13-chat-typing" }
+- assertNotVisible: { id: "v13-chat-offline" }
+- assertNotVisible: { id: "v13-chat-retry" }
+- assertNotVisible: { id: "v13-chat-reply" }
+- assertNotVisible: { text: "^Later$" }
+- assertNotVisible: { text: "^Feeling low$" }
+- assertNotVisible: { text: "^Read · giving you space$" }
+
+- tapOn: { id: "v13-chat-add", retryTapIfNoChange: false }
+- tapOn: { id: "v13-quick-reply", text: "^Later$", retryTapIfNoChange: false }
+- extendedWaitUntil:
+    visible: { text: "^Read · giving you space$" }
+    timeout: 25000
+- assertNotVisible: { text: "^Read · giving you space$", index: 1 }
+- assertNotVisible: { id: "v13-quick-reply" }
+- assertVisible: { text: "^Later$" }
+- assertNotVisible: { text: "^Later$", index: 1 }
+- assertNotVisible: { text: "^Feeling low$" }
+- assertNotVisible: { id: "v13-chat-typing" }
+- assertNotVisible: { id: "v13-chat-offline" }
+- assertNotVisible: { id: "v13-chat-retry" }
+- assertNotVisible: { id: "v13-chat-send" }
+- assertVisible: { id: "v13-chat-dictate" }
+- assertNotVisible: { id: "v13-chat-reply" }
+- takeScreenshot: explicit-pass
+
+- tapOn: { id: "v13-chat-add", retryTapIfNoChange: false }
+- tapOn: { id: "v13-quick-reply", text: "^Feeling low$", retryTapIfNoChange: false }
+- extendedWaitUntil:
+    visible: { id: "v13-chat-reply", text: '(?s).*\S.*', index: 0 }
+    timeout: 25000
+- assertNotVisible: { id: "v13-quick-reply" }
+- assertVisible: { text: "^Feeling low$" }
+- assertNotVisible: { text: "^Feeling low$", index: 1 }
+- assertVisible: { text: "^Read · giving you space$" }
+- assertNotVisible: { text: "^Read · giving you space$", index: 1 }
+- assertNotVisible: { id: "v13-chat-reply", index: 1 }
+- assertNotVisible: { id: "v13-chat-typing" }
+- assertNotVisible: { id: "v13-chat-offline" }
+- assertNotVisible: { id: "v13-chat-retry" }
+- assertNotVisible: { id: "v13-chat-send" }
+- assertVisible: { id: "v13-chat-dictate" }
+- takeScreenshot: resumed-reply

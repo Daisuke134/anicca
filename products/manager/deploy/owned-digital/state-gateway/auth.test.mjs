@@ -14,11 +14,11 @@ before(async () => { keys = await generateKeyPair("RS256"); });
 async function signed(overrides = {}, { algorithm = "RS256", signingKey } = {}) {
   const now = Math.floor(Date.now() / 1000);
   const payload = {
-    iss: issuer, aud: audience, sub: "repo:Daisuke134/life-manager:ref:refs/heads/main",
+    iss: issuer, aud: audience, sub: "repo:Daisuke134/anicca:ref:refs/heads/main",
     exp: now + 300, iat: now, nbf: now - 1, jti: "unit-oidc-token",
-    repository: "Daisuke134/life-manager", repository_id: "1248111245",
+    repository: "Daisuke134/anicca", repository_id: "1248111245",
     repository_owner_id: "140220114", ref: "refs/heads/main", ref_type: "branch",
-    workflow_ref: "Daisuke134/life-manager/.github/workflows/manager-phase06-service.yml@refs/heads/main",
+    workflow_ref: "Daisuke134/anicca/.github/workflows/manager-phase06-service.yml@refs/heads/main",
     event_name: "workflow_dispatch", runner_environment: "github-hosted",
     sha, workflow_sha: sha, run_id: "123456", run_attempt: "1", ...overrides,
   };
@@ -46,12 +46,19 @@ test("different RSA signer cannot authorize a run", async () => {
 for (const [name, changes] of [
   ["issuer", { iss: "https://attacker.invalid" }],
   ["audience", { aud: "other-state-gateway" }],
-  ["repository", { repository: "attacker/life-manager" }],
+  ["repository", { repository: "attacker/anicca" }],
+  ["legacy repository", { repository: "Daisuke134/life-manager" }],
+  ["legacy workflow", { workflow_ref: "Daisuke134/life-manager/.github/workflows/manager-phase06-service.yml@refs/heads/main" }],
+  ["legacy repository and workflow", {
+    sub: "repo:Daisuke134/life-manager:ref:refs/heads/main",
+    repository: "Daisuke134/life-manager",
+    workflow_ref: "Daisuke134/life-manager/.github/workflows/manager-phase06-service.yml@refs/heads/main",
+  }],
   ["immutable repository id", { repository_id: "1248111246" }],
   ["immutable owner id", { repository_owner_id: "140220115" }],
   ["research ref", { ref: "refs/heads/research/test" }],
   ["tag ref type", { ref_type: "tag" }],
-  ["other workflow", { workflow_ref: "Daisuke134/life-manager/.github/workflows/other.yml@refs/heads/main" }],
+  ["other workflow", { workflow_ref: "Daisuke134/anicca/.github/workflows/other.yml@refs/heads/main" }],
   ["pull request event", { event_name: "pull_request" }],
   ["pull request target event", { event_name: "pull_request_target" }],
   ["self hosted runner", { runner_environment: "self-hosted" }],

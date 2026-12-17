@@ -27,15 +27,21 @@ into real cases (decision + delivery + outcome in the window).
 Rules:
 
 - **Consent.** Sent only when the optional research-data switch is on (consent
-  screen and menu, default off, key `anicca.research.consent.v1`, version
+  screen and menu, default off, per-account storage, version
   `research-v1-2026-12-11`). The app works fully with it off (App Review 5.1.2(i);
   Apple, "User Privacy and Data Use"). Turning it off sends `consent_revoked`
-  for every known case, which `export_journal_cases` excludes.
+  for every known case. Once a withdrawal is queued, keep research off for
+  that local account across retries, matching receipts and restart. The service
+  has no verified renewal protocol. Another account is independent. Turning
+  off before any known case does not create a server withdrawal. Reset the
+  screen selection on identity changes. If another device withdrew, the first
+  authenticated 422 with detail `research_consent_withdrawn` stops this local
+  account. An ordinary invalid payload does not revoke participation.
 - **No personal data.** Only event type, times, random case IDs, a SHA-256 of
   the choice IDs of onboarding answers, and the app version. Never message
   text, goal text or names. The server's PII firewall rejects such keys too.
 - **Order and replay.** The decision is queued before its first event. The
-  queue survives relaunch (max 500); 200 and 422 leave the queue, anything else
+  queue survives relaunch (max 500); only a matching receipt removes a withdrawal. For other records, a matching 200 or a 422 removes the entry. Anything else
   is retried later. `record_id` is a hash of the case, event and time, so the
   tap path and the next-launch sweep can both report one reminder without
   duplicates.

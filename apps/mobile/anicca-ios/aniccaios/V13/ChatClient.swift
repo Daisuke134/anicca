@@ -170,10 +170,10 @@ struct ChatClient {
         }
     }
 
-    // 旧中継の短い503だけ互換動作を残す。上流で処理済みか不明な場合は手動再送に戻す。
+    // 中継が送信前の失敗と明示した場合だけ再送する。空の503も処理済みか不明。
     static func canRetryChat(status: Int, retryable: Bool?, elapsed: Duration) -> Bool {
         guard (500...599).contains(status), elapsed < .seconds(5) else { return false }
-        return retryable ?? (status == 503)
+        return retryable == true
     }
 
     // JSONSerialization bridges 0 and 1 to Bool via NSNumber. Only true/false
