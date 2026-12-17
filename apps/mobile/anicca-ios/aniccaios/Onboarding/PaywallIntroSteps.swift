@@ -14,8 +14,12 @@ enum PaywallIntro {
     static func scheduleReminder(daysBefore: Int) {
         let center = UNUserNotificationCenter.current()
         let content = UNMutableNotificationContent()
-        content.title = L10n.t("トライアルがまもなく終わります", "Your free trial ends soon")
-        content.body = L10n.t("続けない場合は、設定からいつでも解約できます。", "If you don't want to continue, you can cancel anytime in Settings.")
+        content.title = L10n.t6(ja: "トライアルがまもなく終わります", en: "Your free trial ends soon",
+                                es: "Tu prueba gratuita termina pronto", fr: "Votre essai gratuit se termine bientôt",
+                                de: "Dein kostenloser Test endet bald", ptBR: "Seu teste grátis termina em breve")
+        content.body = L10n.t6(ja: "続けない場合は、設定からいつでも解約できます。", en: "If you don't want to continue, you can cancel anytime in Settings.",
+                               es: "Si no quieres continuar, puedes cancelar en cualquier momento en Ajustes.", fr: "Si vous ne souhaitez pas continuer, vous pouvez résilier à tout moment dans Réglages.",
+                               de: "Wenn du nicht weitermachen möchtest, kannst du jederzeit in den Einstellungen kündigen.", ptBR: "Se não quiser continuar, você pode cancelar a qualquer momento nos Ajustes.")
         content.sound = .default
         var fire = Calendar.current.dateComponents([.year, .month, .day], from: reminderDate(daysBefore: daysBefore))
         fire.hour = 10
@@ -26,7 +30,7 @@ enum PaywallIntro {
 
     static func dayLabel(daysBefore: Int) -> String {
         let f = DateFormatter()
-        f.locale = Locale(identifier: L10n.lang == "ja" ? "ja_JP" : "en_US")
+        f.locale = Locale(identifier: L10n.lang == "ja" ? "ja_JP" : L10n.lang == "en" ? "en_US" : L10n.lang)
         f.setLocalizedDateFormatFromTemplate("MMMd")
         return f.string(from: reminderDate(daysBefore: daysBefore))
     }
@@ -155,16 +159,26 @@ struct PaywallReminderStepView: View {
 
     var body: some View {
         IntroScaffold(mascot: "canonical",
-                      title: L10n.t("トライアル終了前に\nいつお知らせしますか?", "When should we remind you\nbefore your trial ends?"),
-                      cta: L10n.t("3日間 無料で始める", "Start my 3 free days"), ctaID: "paywall-reminder-continue",
+                      title: L10n.t6(ja: "トライアル終了前に\nいつお知らせしますか?", en: "When should we remind you\nbefore your trial ends?",
+                                     es: "¿Cuándo quieres que te avisemos\nantes de que termine la prueba?", fr: "Quand souhaitez-vous un rappel\navant la fin de votre essai ?",
+                                     de: "Wann möchtest du vor dem Ende\ndeines Tests erinnert werden?", ptBR: "Quando quer receber um lembrete\nantes do fim do teste?"),
+                      cta: L10n.t6(ja: "3日間 無料で始める", en: "Start my 3 free days",
+                                   es: "Empezar mis 3 días gratis", fr: "Commencer mes 3 jours gratuits",
+                                   de: "3 Tage kostenlos testen", ptBR: "Começar meus 3 dias grátis"), ctaID: "paywall-reminder-continue",
                       action: {
                           PaywallIntro.scheduleReminder(daysBefore: daysBefore)
                           next()
                       }) {
             VStack(spacing: 12) {
-                row(2, L10n.t("2日前", "2 days before"))
-                row(1, L10n.t("1日前", "1 day before"))
-                Text(L10n.t("解約は簡単。ペナルティや手数料はありません。", "Easy to cancel. No penalties or fees."))
+                row(2, L10n.t6(ja: "2日前", en: "2 days before",
+                               es: "2 días antes", fr: "2 jours avant",
+                               de: "2 Tage vorher", ptBR: "2 dias antes"))
+                row(1, L10n.t6(ja: "1日前", en: "1 day before",
+                               es: "1 día antes", fr: "1 jour avant",
+                               de: "1 Tag vorher", ptBR: "1 dia antes"))
+                Text(L10n.t6(ja: "解約は簡単。ペナルティや手数料はありません。", en: "Easy to cancel. No penalties or fees.",
+                             es: "Cancelar es fácil. Sin penalizaciones ni comisiones.", fr: "Résiliation facile, sans pénalités ni frais.",
+                             de: "Einfach kündigen. Keine Vertragsstrafen oder Gebühren.", ptBR: "É fácil cancelar. Sem multas nem taxas."))
                     .font(.system(size: 13)).foregroundStyle(Theme.grey).padding(.top, 8)
             }.padding(.horizontal, 24)
         }
