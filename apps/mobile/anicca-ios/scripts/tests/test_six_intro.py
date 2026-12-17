@@ -31,3 +31,31 @@ class SixIntro(unittest.TestCase):
                 for day in (1, 2):
                     self.assertIn(f'paywall-reminder-{day}', text)
                 self.assertTrue(text.rstrip().endswith(f'{lang}-reminder'))
+
+    def test_partial_capture_preserves_only_named_images_and_safe_failure(self):
+        import json
+        import tempfile
+        from six_intro import collect
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "screens").mkdir()
+            (root / "ja").mkdir()
+            (root / "ja/ja-entry.png").write_bytes(b"image")
+            (root / "ja/private.png").write_bytes(b"unexpected")
+            debug = root / "debug-ja"
+            debug.mkdir()
+            report = debug / "commands.json"
+            for kind, expected in [("tapOnElement", "tapOnElement"), ("private", "UNKNOWN")]:
+                report.write_text(json.dumps([{"metadata": {"status": "FAILED"},
+                                               "command": {kind: {"text": "private"}}}]))
+                result = collect(root, "ja")
+                self.assertEqual(result, {"screens": 1, "failed_command": 1, "kind": expected})
+                self.assertEqual(list((root / "screens").iterdir()), [root / "screens/ja-entry.png"])
+            report.write_text("incomplete")
+            self.assertIsNone(collect(root, "ja")["failed_command"])
+            for stage in ("welcome", "compare", "reminder"):
+                (root / f"ja/ja-{stage}.png").write_bytes(b"image")
+            self.assertEqual(collect(root, "ja")["screens"], 4)
+            (root / "ja/nested").mkdir()
+            (root / "ja/nested/ja-entry.png").write_bytes(b"duplicate")
+            self.assertEqual(collect(root, "ja")["screens"], 3)

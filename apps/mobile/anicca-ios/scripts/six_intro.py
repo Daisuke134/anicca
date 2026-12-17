@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
 import sys
 
 HEADINGS = {
@@ -51,6 +52,39 @@ def flow(lang):
     return text
 
 
+def collect(root, lang):
+    """Recover only the expected screenshots and bounded failure metadata."""
+    count = 0
+    for stage in ("welcome", "entry", "compare", "reminder"):
+        shots = list((root / lang).rglob(f"{lang}-{stage}.png"))
+        if len(shots) == 1 and shots[0].is_file() and not shots[0].is_symlink() and shots[0].stat().st_size:
+            shutil.copyfile(shots[0], root / "screens" / shots[0].name)
+            count += 1
+
+    result = {"screens": count, "failed_command": None, "kind": "UNKNOWN"}
+    allowed = {"assertConditionCommand", "tapOnElement", "launchAppCommand",
+               "inputTextCommand", "runFlowCommand", "repeatCommand",
+               "scrollUntilVisible", "waitForAnimationToEndCommand", "takeScreenshotCommand"}
+    try:
+        report, = (root / f"debug-{lang}").rglob("commands.json")
+        for i, step in enumerate(json.loads(report.read_text()), 1):
+            if step["metadata"]["status"] == "FAILED":
+                result["failed_command"] = i
+                kind, = step["command"]
+                if kind in allowed:
+                    result["kind"] = kind
+                break
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return result
+
+
 if __name__ == '__main__':
+    if sys.argv[1] == "--collect":
+        root = Path(sys.argv[2])
+        results = {lang: collect(root, lang) for lang in HEADINGS}
+        (root / "screens/diagnostics.json").write_text(json.dumps(results, indent=2))
+        sys.exit(int(any(row["screens"] != 4 or row["failed_command"] is not None
+                         for row in results.values())))
     for code in HEADINGS:
         (Path(sys.argv[1]) / f'{code}.yaml').write_text(flow(code))

@@ -23,10 +23,12 @@ jobs:
       MAESTRO_DRIVER_STARTUP_TIMEOUT: '360000'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        timeout-minutes: 2
         with:
           persist-credentials: false
           sparse-checkout: apps/mobile/anicca-ios
       - name: Validate the six journeys
+        timeout-minutes: 1
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
@@ -34,6 +36,7 @@ jobs:
           mkdir "$RUNNER_TEMP/flows" "$RUNNER_TEMP/screens"
           python3 scripts/six_intro.py "$RUNNER_TEMP/flows"
       - name: Install the pinned official CLI and check syntax
+        timeout-minutes: 4
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
@@ -49,7 +52,8 @@ jobs:
           echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
           "$RUNNER_TEMP/maestro/bin/maestro" check-syntax "$RUNNER_TEMP"/flows/*.yaml
       - name: Build once with the sample configuration
-        timeout-minutes: 75
+        id: build
+        timeout-minutes: 30
         run: |
           set -euo pipefail
           cp Configs/Production.xcconfig.example Configs/Production.xcconfig
@@ -58,38 +62,64 @@ jobs:
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
             CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/build.log" 2>&1
           echo "$GITHUB_SHA" > "$RUNNER_TEMP/screens/source.txt"
-      - name: Check each locale independently
-        run: |
+      - name: Check ja
+        if: "!cancelled() && steps.build.outcome == 'success'"
+        timeout-minutes: 18
+        env:
+          INTRO_LANG: ja
+        run: &capture |
           set -euo pipefail
-          capture() (
-            set -euo pipefail
-            lang=$1
-            mkdir "$RUNNER_TEMP/$lang"
-            cd "$RUNNER_TEMP/$lang"
-            udid=$(xcrun simctl create "Intro-$lang" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max com.apple.CoreSimulator.SimRuntime.iOS-26-2)
-            trap 'xcrun simctl shutdown "$udid" || true; xcrun simctl delete "$udid"' EXIT
-            xcrun simctl bootstatus "$udid" -b
-            xcrun simctl install "$udid" "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/aniccaios.app"
-            maestro --device "$udid" test "$RUNNER_TEMP/flows/$lang.yaml" --test-output-dir . --debug-output "$RUNNER_TEMP/debug-$lang"
-            for stage in welcome entry compare reminder; do
-              shot=$(find . -type f -name "$lang-$stage.png")
-              test -s "$shot"
-              cp "$shot" "$RUNNER_TEMP/screens/"
-            done
-          )
-          result=0
-          for locale in ja en es fr de pt-BR; do
-            echo "Starting $locale"
-            capture "$locale" > "$RUNNER_TEMP/$locale.log" 2>&1 &
-            if wait "$!"; then
-              echo "$locale passed"
-            else
-              echo "::error::$locale failed"
-              result=1
-            fi
-          done
-          exit "$result"
+          lang="$INTRO_LANG"
+          phase="$RUNNER_TEMP/screens/$lang.phase"
+          exec > "$RUNNER_TEMP/$lang.log" 2>&1
+          mkdir "$RUNNER_TEMP/$lang"
+          cd "$RUNNER_TEMP/$lang"
+          echo create > "$phase"
+          udid=$(xcrun simctl create "Intro-$lang" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max com.apple.CoreSimulator.SimRuntime.iOS-26-2)
+          trap 'xcrun simctl shutdown "$udid" || true; xcrun simctl delete "$udid"' EXIT
+          echo boot > "$phase"
+          xcrun simctl bootstatus "$udid" -b
+          echo install > "$phase"
+          xcrun simctl install "$udid" "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/aniccaios.app"
+          echo maestro > "$phase"
+          maestro --device "$udid" test "$RUNNER_TEMP/flows/$lang.yaml" --test-output-dir . --debug-output "$RUNNER_TEMP/debug-$lang"
+          echo complete > "$phase"
+      - name: Check en
+        if: "!cancelled() && steps.build.outcome == 'success'"
+        timeout-minutes: 18
+        env:
+          INTRO_LANG: en
+        run: *capture
+      - name: Check es
+        if: "!cancelled() && steps.build.outcome == 'success'"
+        timeout-minutes: 18
+        env:
+          INTRO_LANG: es
+        run: *capture
+      - name: Check fr
+        if: "!cancelled() && steps.build.outcome == 'success'"
+        timeout-minutes: 18
+        env:
+          INTRO_LANG: fr
+        run: *capture
+      - name: Check de
+        if: "!cancelled() && steps.build.outcome == 'success'"
+        timeout-minutes: 18
+        env:
+          INTRO_LANG: de
+        run: *capture
+      - name: Check pt-BR
+        if: "!cancelled() && steps.build.outcome == 'success'"
+        timeout-minutes: 18
+        env:
+          INTRO_LANG: pt-BR
+        run: *capture
+      - name: Recover and check all 24 screenshots
+        timeout-minutes: 1
+        if: "!cancelled() && steps.build.outcome == 'success'"
+        run: python3 scripts/six_intro.py --collect "$RUNNER_TEMP"
       - uses: actions/upload-artifact@v4
+        timeout-minutes: 3
         if: always()
         with:
           name: intro-${{ github.sha }}

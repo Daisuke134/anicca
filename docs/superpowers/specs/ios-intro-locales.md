@@ -24,10 +24,22 @@ Run the existing gate journey on a fresh iOS 26.2 simulator per language.
 Check the welcome action and the headings on entry, comparison and reminder,
 plus both reminder rows. Capture these four screens per language with synthetic
 input. End before the trial CTA. No purchase, consent, chat, private credentials
-or raw test logs. Keep only the named PNGs and source revision. A failed locale
+or raw test logs. Keep the named PNGs, source revision and restricted diagnostics below. A failed locale
 must fail the job without suppressing the other languages. Inspect all 24 images
 before treating the layout as verified. This is separate from the release gate.
 
 Deny simulator permissions at launch. Use both the stable UI-test device
 argument and the subscription SDK test argument. This tests the actual
 introductory views only, without initializing RevenueCat or requesting access.
+
+Each language has its own 18-minute Actions step after a successful build.
+A failure or step timeout must leave later languages eligible. The existing
+150-minute job limit and one runner remain unchanged. Collect partial PNGs
+even on failure. Alongside the revision and screenshots, retain only the
+last fixed phase, screenshot count, failed command index and allowed command
+type per language. Never upload raw command arguments, logs or debug folders.
+Missing or duplicate screenshots fail validation. All six steps and all
+24 screenshots are required. Partial evidence cannot establish success.
+Reserve 108 minutes for six language steps, 30 for the build, seven for
+checkout and preparation, and four for collection and upload. Keep one
+minute unassigned. The previous hosted build took about seven minutes.
