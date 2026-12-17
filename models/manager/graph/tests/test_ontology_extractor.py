@@ -34,11 +34,19 @@ class TestOntologyExtractor(unittest.TestCase):
         ev_en = extract_ontology_event(
             text="Scrolling Instagram and comparing myself to everyone else",
             surface="push",
-            intervention="cognitive_reframe",
+            intervention="mindful_pause",
             benefit=0.6,
             hours_ago=5.0,
         )
         self.assertEqual(ev_en.suffering_state, "social_comparison")
+        with self.assertRaises(ValueError):
+            extract_ontology_event(
+                text="Scrolling Instagram and comparing myself to everyone else",
+                surface="push",
+                intervention="cognitive_reframe",
+                benefit=0.6,
+                hours_ago=5.0,
+            )
 
     def test_ingest_and_format_manager_context_ranking(self) -> None:
         graph = TemporalPersonalGraph(half_life_hours=48.0)

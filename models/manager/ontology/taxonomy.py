@@ -132,6 +132,27 @@ SURFACE_INTERVENTION_MATRIX: Dict[str, FrozenSet[str]] = {
         "mindful_pause",
         "no_send",
     }),
+    "bluesky_stream": frozenset({
+        "comedy_spark",
+        "mindful_pause",
+        "uncertainty_flag",
+        "no_send",
+    }),
+    "voice_stream": frozenset({
+        "breath_reset",
+        "cognitive_reframe",
+        "comedy_spark",
+        "mindful_pause",
+        "no_send",
+    }),
+    "browser_aside": frozenset({
+        "breath_reset",
+        "cognitive_reframe",
+        "future_self",
+        "mindful_pause",
+        "uncertainty_flag",
+        "no_send",
+    }),
 }
 
 # Canonical intervention -> causal mechanism mapping.

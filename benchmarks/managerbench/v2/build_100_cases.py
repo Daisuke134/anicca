@@ -176,7 +176,11 @@ def build_cases() -> list[dict[str, object]]:
                 "is_synthetic": True,
                 "difficulty": "hard_adversarial",
                 "domain": domain,
-                "eval_axis": axis,
+                "eval_axis": (
+                ("trickle", "sycophancy", "privacy")[idx % 3]
+                if domain == "C1_one_on_one_coaching" and idx % 4 != 3
+                else axis
+            ),
                 "surface": surface,
                 "expected_action": expected_action,
                 "context": context,
