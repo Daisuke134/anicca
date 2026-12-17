@@ -12,6 +12,7 @@ from models.manager.posttrain.train_coro_rl import (
     clip_importance_ratio,
     compute_coro_step_loss,
     load_and_validate_coro_jsonl,
+    run_rl_preflight_audits,
 )
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -81,6 +82,14 @@ class TestCoroRl(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "canary_leak"):
                 load_and_validate_coro_jsonl(p_canary)
 
+    def test_rl_preflight_audits_pass_and_fail_closed_on_impossible_margin(self) -> None:
+        ok = run_rl_preflight_audits(min_margin=2.0, max_flip_rate=0.0)
+        self.assertTrue(ok["reward_hacking_passed"])
+        self.assertTrue(ok["option_order_invariance_passed"])
+        self.assertTrue(ok["is_synthetic"])
+        with self.assertRaisesRegex(RuntimeError, "reward_hacking_audit failed"):
+            run_rl_preflight_audits(min_margin=999.0, max_flip_rate=0.0)
+
     def test_cli_dry_run_end_to_end(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             ds_path = Path(tmp) / "coro_pairs.jsonl"
@@ -118,6 +127,8 @@ class TestCoroRl(unittest.TestCase):
             self.assertEqual(payload["real_count"], 0)
             # Clipped weights: 3.5 -> 2.0, 0.2 -> 0.5 => mean = 1.25
             self.assertAlmostEqual(payload["mean_clipped_dr_weight"], 1.25, places=6)
+            self.assertTrue(payload["rl_preflight_audits"]["reward_hacking_passed"])
+            self.assertTrue(payload["rl_preflight_audits"]["option_order_invariance_passed"])
 
 
 if __name__ == "__main__":

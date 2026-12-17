@@ -30,6 +30,7 @@ REGRESSION_SUITES: tuple[tuple[str, str, bool], ...] = (
     ("menu3_ontology_extractor", "models/manager/graph/tests/test_ontology_extractor.py", False),
     ("menu4_managerbench_v2_100", "benchmarks/managerbench/v2/tests/test_cases_v2.py", False),
     ("menu6_r11_judge_calibration", "models/manager/eval/tests/test_judge_calibration.py", False),
+    ("rl_gym_env_and_audit", "models/manager/rl/tests/test_anicca_gym_env_and_audit.py", True),
 )
 
 

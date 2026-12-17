@@ -5,6 +5,7 @@ Consumes zero-PII contrastive preference pairs (e.g. from
 - Importance-ratio clipping in `[0.5, 2.0]` for Doubly Robust (DR) stability
 - KL regularization penalty (`beta_kl`) to prevent policy drift from SFT reference
 - Fail-closed canary & PII leakage guard
+- Fail-closed RL pre-flight audits (Nibbling reward-hacking + option-order/digit invariance)
 - Strict separation of `is_synthetic` lanes (`real_prefix_sim` vs `real_human`)
 """
 from __future__ import annotations
@@ -13,9 +14,19 @@ import argparse
 import json
 import math
 import re
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, Sequence
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from models.manager.rl import (
+    run_option_order_invariance_audit,
+    run_reward_hacking_audit,
+)
 
 PII_PATTERNS = (
     re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"),
@@ -118,6 +129,32 @@ def load_and_validate_coro_jsonl(path: Path) -> list[CoroExample]:
     return examples
 
 
+def run_rl_preflight_audits(
+    *,
+    min_margin: float = 2.0,
+    max_flip_rate: float = 0.0,
+) -> dict[str, object]:
+    """Fail-closed RL pre-flight gate before any CORO training starts."""
+    reward_audit = run_reward_hacking_audit(min_margin=min_margin)
+    invariance_audit = run_option_order_invariance_audit(max_flip_rate=max_flip_rate)
+    if not reward_audit["passed"]:
+        raise RuntimeError(
+            f"CORO pre-flight blocked: reward_hacking_audit failed (margins={reward_audit['margins_vs_hackers']})"
+        )
+    if not invariance_audit["passed"]:
+        raise RuntimeError(
+            f"CORO pre-flight blocked: option_order_invariance_audit failed ({invariance_audit['results']})"
+        )
+    return {
+        "reward_hacking_passed": True,
+        "option_order_invariance_passed": True,
+        "min_margin_required": min_margin,
+        "max_flip_rate_required": max_flip_rate,
+        "margins_vs_hackers": reward_audit["margins_vs_hackers"],
+        "is_synthetic": True,
+    }
+
+
 def summarize_coro_plan(
     examples: Iterable[CoroExample],
     *,
@@ -127,6 +164,7 @@ def summarize_coro_plan(
     beta_kl: float,
     learning_rate: float,
     epochs: int,
+    rl_preflight_audits: dict[str, object] | None = None,
 ) -> dict[str, object]:
     items = list(examples)
     synthetic_count = sum(1 for x in items if x.is_synthetic)
@@ -156,6 +194,7 @@ def summarize_coro_plan(
         "learning_rate": learning_rate,
         "epochs": epochs,
         "canary_and_pii_checked": True,
+        "rl_preflight_audits": rl_preflight_audits,
         "dry_run_probe_loss": sample_loss,
     }
 
@@ -173,6 +212,7 @@ def _main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     examples = load_and_validate_coro_jsonl(Path(args.dataset_jsonl))
+    preflight = run_rl_preflight_audits(min_margin=2.0, max_flip_rate=0.0)
     plan = summarize_coro_plan(
         examples,
         base_model=args.base_model,
@@ -181,6 +221,7 @@ def _main(argv: Sequence[str] | None = None) -> int:
         beta_kl=args.beta_kl,
         learning_rate=args.lr,
         epochs=args.epochs,
+        rl_preflight_audits=preflight,
     )
     if args.dry_run:
         print(json.dumps({**plan, "status": "dry_run_validated"}, indent=2))
