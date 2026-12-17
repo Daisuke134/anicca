@@ -446,3 +446,21 @@ Track alongside `humans&` for both open-source methodology adoption and strategi
 - **Category A — Remaining Code/Eval Items to Implement:** `A-3` (SQLite zero-PII persistence for `TemporalPersonalGraph`/`SocialInfluenceGraph` + live `LLMTwinGameMaster` calibration), `A-4` (real `atproto` Bluesky + YouTube `liveChatMessages.insert` + `kokoro` TTS voice pipeline), `A-5` (`benchmarks/managerbench/v2/cases.jsonl` + unified L3 runner + R-11 human-labeling CLI/UI + `raven-1` full-traffic trajectory indexer), `A-6` (`train_unsloth_dpo.py` DR-weighted + `Nibbling` task-audit gate), `A-7` (`MODEL_CARD.md`/`DATA_CARD.md`/paper receipts + R-15 stale PR/inbox sweep), `A-9` (`humans&` definitive public guide + EQ/Social ecosystem map), and iOS implicit-goal chat cleanup (§19.1).
 - **Category B — Autonomous Team Fleet (Live Host / Mac / GPU / Distribution):** `R-02` (Mac Xcode 6-locale + Gate 07 + 1.12.5 release), `R-05` (App Store JP conversion + Postiz attribution), `R-08` (Mac real mic-to-audio p95 `<2.0s`), `R-12` (Colab L4/T4 split GPU runs for Clinging v6, Psych-201, OSS 5-model matrix & Unsloth/TRL DPO), `R-14` (30-min YouTube Live AI co-host pilot), `R-15` (open PR/overlap reduction), `R-17` (humans&/Simile/EQ-neolab outreach + SF events), `R-18` (Vercel AI Gateway hosted routing + first external payment, no Stripe KYC).
 - **Category C — Real-World Data & Causal Promotion Gates (Sequential to Final Release):** `R-10` (50→100 consented real iOS records, `is_synthetic=False`) → `R-11` (100–200 human-labeled real traces, Judge TPR/TNR `>=0.85`) → `R-16` (Sim-to-Real calibration MAE `<=0.15` & 3-speed RSI) → `R-19` (L4 sealed `n>=1,000` + real DR uplift CI lower bound `>0`, promote M4) → `R-20` (8/8 release gate PASS → publish MIT weights, ManagerBench v2, AniccaWorld OSS, `/open/` dashboard & paper).
+
+---
+
+## 21. Anti-Inbreeding Human-Likeness Audit, Live Oogiri Playground & 20/80 RL Difficulty Curriculum (v2.14 — 2026-12-17 19:35 JST)
+
+### 21.1 Preventing Judge-AI Echo Chambers (Pangram + Blind Multi-User Turing)
+- **Module:** `models/manager/eval/human_likeness_audit.py` (branch `feat/a10-pangram-turing-and-oogiri-playground`, commit `21a10911`, 6/6 unittest PASS).
+- **External AI-Text Detection (`Pangram`):** Calls external Pangram API when `PANGRAM_API_KEY` is configured; strictly returns `status="unmeasured_no_api_key"` with `ai_likelihood=None` when absent (never fabricates external scores), paired with deterministic local AI-slop detection (`detect_local_ai_slop`).
+- **Blind A/B & Multi-User Turing Gate:** Deterministic A/B blinding of paired `(human_reply, anicca_reply)` transcripts; computes human-judge `fool_rate` + Wilson 95% CI, requiring `is_synthetic=False`, `n >= 20`, `fool_rate >= 0.45`, and `0` AI-slop violations before R-19 promotion.
+
+### 21.2 Real-World Oogiri (地獄大喜利 / Live Comedy) Playground & 20/80 RL Curriculum
+- **Module:** `models/manager/eval/oogiri_live_playground.py` (wraps `humor_eval.py` 22-char JP brevity / `<2000ms` latency / zero-harassment gates).
+- **Live Surfaces:** `jigoku_oogiri`, `youtube_live` (R-14), `ios_chat` (`comedyCheckIn`), and `x_bluesky` with one-way zero-PII `session_hash` and strict `is_synthetic=False` separation for real human laughter, upvotes, cringe/stop rate, and human crowd win-rate.
+- **RL Difficulty Curriculum (`calibrate_rl_difficulty_mix`):** Drops impossible (`0%` pass rate, zero gradient) and trivial (`>=95%`) tasks, constructing an **easy 20% / hard adversarial 80%** mix targeting the **20%–50% base-model pass-rate band** (Nibbling rule) before running CORO / DR-weighted DPO.
+
+### 21.3 Verified Milestone Snapshot (2026-12-17 19:35 JST)
+- **Category A (Code, Evals, Docs, iOS §19.1):** **100% implemented, unit-tested & pushed** (`A-1`–`A-10` + `Steps 1–6` + `Spec v2.14`, 12 ready branches queued for `@codex` in `anicca-ops` `0eeccb075`).
+- **Live GPU & R-02/R-10 Progress (`anicca-ops` `44c99318f`):** `@codex` completed `t1217-psy201-run` (Ops `#2307` paired Colab T4: **54/57 groups improved**, development only, `0 CU/h` released), plus R-02/R-10 Swift-to-API signed decision tracking (`#10087` / product `#15`, 322 tests PASS, undeployed).
