@@ -21,17 +21,31 @@ def collect(root, lang):
     allowed = {"assertConditionCommand", "tapOnElement", "launchAppCommand",
                "inputTextCommand", "runFlowCommand", "repeatCommand",
                "scrollUntilVisible", "waitForAnimationToEndCommand", "takeScreenshotCommand"}
+    reports = list((root / lang).rglob("commands.json"))
+    if len(reports) != 1:
+        result["report"] = "ambiguous" if reports else "missing"
+        return result
+
+    result["report"] = "invalid"
+    report = reports[0]
+    if report.is_symlink() or not report.is_file():
+        return result
     try:
-        report, = (root / lang).rglob("commands.json")
-        for i, step in enumerate(json.loads(report.read_text()), 1):
-            if step["metadata"]["status"] == "FAILED":
-                result["failed_command"] = i
-                kind, = step["command"]
-                if kind in allowed:
-                    result["kind"] = kind
-                break
+        steps = json.loads(report.read_text())
+        if not isinstance(steps, list) or not steps:
+            return result
+        statuses = [step["metadata"]["status"] for step in steps]
     except (OSError, ValueError, KeyError, TypeError):
-        pass
+        return result
+    if not all(isinstance(status, str) and status for status in statuses):
+        return result
+    result["report"] = "readable"
+    if "FAILED" in statuses:
+        index = statuses.index("FAILED")
+        result["failed_command"] = index + 1
+        command = steps[index].get("command")
+        if isinstance(command, dict) and len(command) == 1 and command.keys() <= allowed:
+            result["kind"] = next(iter(command))
     return result
 
 

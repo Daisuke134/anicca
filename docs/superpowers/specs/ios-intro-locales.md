@@ -53,3 +53,8 @@ A diagnostics-only change must leave the monitored iOS source tree unchanged.
 Run the collector tests before configuring any SDK. Require a completed
 phase and all four named screenshots per language. Preserve partial evidence
 on failure without treating an interrupted run as a pass.
+
+Record whether each locale's commands.json is missing, ambiguous, invalid
+or readable. Only a readable report can identify a failed command. These
+diagnostics do not replace the Maestro exit status, completion phase or
+four required screenshots. Do not export raw step data or parser errors.

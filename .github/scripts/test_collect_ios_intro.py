@@ -23,7 +23,7 @@ class Capture(unittest.TestCase):
                 report.write_text(json.dumps([{"metadata": {"status": "FAILED"},
                                                "command": {kind: {"text": "private"}}}]))
                 result = collect(root, "ja")
-                self.assertEqual(result, {"screens": 1, "failed_command": 1, "kind": expected})
+                self.assertEqual(result, {"screens": 1, "failed_command": 1, "kind": expected, "report": "readable"})
                 self.assertEqual(list((root / "screens").iterdir()), [root / "screens/ja-entry.png"])
             report.write_text("incomplete")
             self.assertIsNone(collect(root, "ja")["failed_command"])
@@ -33,6 +33,23 @@ class Capture(unittest.TestCase):
             (root / "ja/nested").mkdir()
             (root / "ja/nested/ja-entry.png").write_bytes(b"duplicate")
             self.assertEqual(collect(root, "ja")["screens"], 3)
+
+    def test_report_availability_is_independent_of_screenshot_count(self):
+        from collect_ios_intro import collect
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "es"
+            folder.mkdir()
+            report = folder / "commands.json"
+            self.assertEqual(collect(root, "es")["report"], "missing")
+            for broken in ("{", "[]", "null", "[{}]", '[{"metadata":{"status":null}}]'):
+                report.write_text(broken)
+                self.assertEqual(collect(root, "es")["report"], "invalid")
+            report.write_text('[{"metadata":{"status":"COMPLETED"}}]')
+            self.assertEqual(collect(root, "es")["report"], "readable")
+            (folder / "nested").mkdir()
+            (folder / "nested/commands.json").write_text("[]")
+            self.assertEqual(collect(root, "es")["report"], "ambiguous")
 
     def test_all_locales_must_complete(self):
         with tempfile.TemporaryDirectory() as tmp:
