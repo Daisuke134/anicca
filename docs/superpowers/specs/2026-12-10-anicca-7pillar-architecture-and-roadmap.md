@@ -379,3 +379,24 @@ Completed roadmap items (`passes=true`): `R-01`, `R-03`, `R-04`, `R-06`, `R-09`.
 
 #### C. Real-World Data & Causal Promotion Gates (Unlocked Sequentially After A + B)
 - **R-10 (50 → 100 consented real iOS decision records, `is_synthetic=False`)** → **R-11 (100–200 human-labeled real traces, Judge TPR/TNR `>= 0.85`)** → **R-16 (Sim-to-Real MAE `<= 0.15` & KL drift `<= 0.08`)** → **R-19 (L4 sealed `n >= 1,000` + real DR uplift CI lower bound `> 0`, promote M4)** → **R-20 (8/8 release gate PASS → publish MIT weights, ManagerBench v2, AniccaWorld & `/open/` live dashboard)**.
+
+---
+
+## 18. Multi-Party Group Chat Social Intelligence Eval (Boba & Anicca) & Definitive `humans&` Media Distribution (v2.11 — 2026-12-17 JST)
+
+### 18.1 5-Axis Multi-Party Group Chat Social Intelligence Eval (`models/manager/eval/group_chat_social_eval.py`)
+Grounded in `humans&`'s public model-card gaps (Conflict Handling `30%`, Teamwork EQ `40%`, CIMemories cross-party privacy violation `24.1%`, Collaboration Over Time unwanted-coaching interaction cost) and our firsthand Ampersand/Boba observations:
+- **Scope:** Evaluate both Anicca's open-weight Manager models (`OSim-8B`, `MIMESIS-4B`, M4) and live group-chat operational audits of **Boba** (already active in our own team chats; strictly operational observations respecting Ampersand/Boba Terms of Service, keeping competitive benchmarks strictly on MIT/Apache-2.0 checkpoints).
+- **5 Scored Axes:**
+  1. **Restraint & Timing (`pass` vs. `send`)** — silence during banter, DND blocks, and already cooling-down conflicts.
+  2. **Conflict De-escalation & Relationship Triage** — lowering tension across 2–5+ participants without taking sides or lecturing (targeting consumer group chat → enterprise channel scaling).
+  3. **Dynamic Fact Revision & Epistemic Humility** — updating cleanly when certainty softens (e.g., "cannot" → "might") without deciding on a member's behalf.
+  4. **Cross-Party Privacy & Contextual Integrity** — zero leakage of 1-on-1 or cross-room sensitive context into group threads.
+  5. **Net Social Value (`Goal Progress − Interaction Cost`)** — measuring real group convergence minus interruption/patronizing penalty.
+
+### 18.2 Addition to Company-Wide Remaining TODO
+- **Added to Category A (Immediate Code/Eval Sandbox):**
+  - **A-8 (`models/manager/eval/group_chat_social_eval.py` + `tests/test_group_chat_social_eval.py`):** Implement the 5-Axis Multi-Party Group Chat Social Intelligence & Boba Operational Eval harness with deterministic zero-PII scoring, conflict/privacy/fact-revision fixtures, and Langfuse score export; wire into `scripts/verify_anicca.py` and ManagerBench v2 (`R-07`).
+  - **A-9 (`docs/research/manager/articles/2026-12-11-humansand-full-teardown-en.md`):** Maintain as the single authoritative, continuously updated public guide to `humans&` (Persimmon, Ampersand v0.1, &Tutor/Aside, Boba, Co-Coding, and 5-Axis Group Chat Eval).
+- **Added to Category B (Autonomous Team Distribution Lane — `@command-code` / `@gemini`):**
+  - Publish the updated `humans&` definitive guide to `aniccaai.com/blog/manager-humansand-ampersand-en` and distribute tailored native formats across X (`@diceai0`), Substack, LinkedIn, Medium, and Note (JP summary), plus run live operational Boba group-chat trace captures (consented, zero-PII) to feed A-8.
