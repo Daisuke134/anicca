@@ -40,12 +40,18 @@ jobs:
           # Verified helper lines: synthetic name, skip notifications, leave optional goal empty.
           startup=maestro/gate/06-chat-reply.yaml
           test "$(shasum -a 256 "$startup" | cut -d' ' -f1)" = 7a8315a13da140af85234fe3f25763026fcdf388349242f90e0c794e63c9a026
-          python3 - "$intro" "$startup" <<'PY'
+          python3 - "$intro" "$startup" "$gate" <<'PY'
           from pathlib import Path
           import sys
           lines = Path(sys.argv[1]).read_text().splitlines(keepends=True)
           # Only the Apple Account alert guard. Never execute the chat flow.
           alert = Path(sys.argv[2]).read_text().splitlines(keepends=True)[9:25]
+          # After launch and animation, before the first Home assertion.
+          original = Path(sys.argv[3]).read_text().splitlines(keepends=True)
+          guard = alert[4:]
+          if not guard[0].startswith("- repeat:") or not original[12].startswith("- extendedWaitUntil:"):
+              raise SystemExit("unexpected startup boundary")
+          Path("tabs.yaml").write_text("".join(original[:12] + guard + original[12:]))
           setup = (lines[4:7] + ['    permissions: { all: deny }\n'] + lines[7:10] + alert +
                    lines[18:31] + ['- inputText: "Alex"\n'] + lines[32:35] +
                    [s.replace('s02-continue', 's02-skip') for s in lines[35:39]] +
@@ -80,7 +86,7 @@ jobs:
           test -d "$xcode/Contents/Developer"
           echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
           cd "$GITHUB_WORKSPACE/apps/mobile/anicca-ios"
-          "$RUNNER_TEMP/maestro/bin/maestro" check-syntax setup.yaml maestro/gate/07-keyboard-dismiss-and-all-tabs.yaml
+          "$RUNNER_TEMP/maestro/bin/maestro" check-syntax setup.yaml tabs.yaml
       - name: Materialize existing E2E configuration
         env:
           ANICCA_PRODUCTION_XCCONFIG_B64: ${{ secrets.ANICCA_E2E_XCCONFIG_B64 }}
@@ -99,7 +105,7 @@ jobs:
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
             CODE_SIGNING_ALLOWED=NO > /dev/null 2>&1
           echo BUILD_OK
-      - name: Prepare Home via UI and run only the unchanged Gate 07
+      - name: Prepare Home via UI and run Gate 07 with Apple alert handling
         timeout-minutes: 35
         run: |
           set -euo pipefail
@@ -139,7 +145,29 @@ jobs:
           maestro --device "$udid" test setup.yaml --debug-output "$RUNNER_TEMP/prep" || { failed_command "$RUNNER_TEMP/prep"; exit 1; }
           echo SETUP_OK >&3
           echo GATE07_START >&3
-          maestro --device "$udid" test maestro/gate/07-keyboard-dismiss-and-all-tabs.yaml --format junit --output "$RUNNER_TEMP/07.xml" --debug-output "$RUNNER_TEMP/tabs" || { failed_command "$RUNNER_TEMP/tabs"; exit 1; }
+          status=0
+          maestro --device "$udid" test tabs.yaml --format junit --output "$RUNNER_TEMP/07.xml" --debug-output "$RUNNER_TEMP/tabs" || status=$?
+          python3 - "$RUNNER_TEMP/tabs" >&3 <<'COUNT'
+          import json, sys
+          from pathlib import Path
+          try:
+              report, = Path(sys.argv[1]).rglob("commands.json")
+              taps = 0
+              for step in json.loads(report.read_text()):
+                  if "assertConditionCommand" in step["command"]:
+                      print(f"STARTUP_CANCEL_TAPS={taps}")
+                      break
+                  if "tapOnElement" in step["command"] and step["metadata"]["status"] == "COMPLETED":
+                      taps += 1
+              else:
+                  print("STARTUP_CANCEL_TAPS=UNKNOWN")
+          except (OSError, ValueError, KeyError, TypeError):
+              print("STARTUP_CANCEL_TAPS=UNKNOWN")
+          COUNT
+          if (( status != 0 )); then
+            failed_command "$RUNNER_TEMP/tabs"
+            exit "$status"
+          fi
           echo GATE07_END >&3
           python3 - "$RUNNER_TEMP/07.xml" <<'PY'
           import sys, xml.etree.ElementTree as ET
@@ -153,4 +181,4 @@ jobs:
               sys.exit(1)
           PY
           echo JUNIT_OK >&3
-          echo 'Gate 07 diagnostic only · c75f6818 · 1/1 passed' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Gate 07 with startup alert guard, diagnostic only · c75f6818 · 1/1 passed' >> "$GITHUB_STEP_SUMMARY"
