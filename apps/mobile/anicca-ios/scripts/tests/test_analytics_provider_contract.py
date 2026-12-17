@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Guard Anicca's single-provider analytics and screen/purchase event contract."""
+"""Guard Anicca's product analytics and screen/purchase event contract."""
 
 from pathlib import Path
 import json
+import re
 import sys
 
 
@@ -22,15 +23,76 @@ CALLERS = {
 }
 
 
+def check_notification_bridge(swift: dict[Path, str]) -> None:
+    """Only the existing push receipt, open and identity calls may use PostHog."""
+    tracker = APP / "Notifications/NotificationEngagementTracker.swift"
+    identity = APP / "Notifications/PostHogIdentity.swift"
+    expected = {
+        tracker: 'transport.capture(event: event.rawValue, distinctId: personId, properties: props)',
+        identity: 'transport.capture(event: "$identify", distinctId: distinctId, properties: properties)',
+    }
+    wiring = {
+        APP / "AppDelegate.swift": "PostHogIdentity.distinctId",
+        APP / "Services/PushTokenService.swift": 'PostHogIdentity.recordServerProfileId(json?["profileId"] as? String)',
+    }
+    for path in expected.keys() | wiring.keys():
+        if path not in swift:
+            raise AssertionError(f"Missing notification bridge file {path.name}")
+    for path, source in swift.items():
+        code = "\n".join(line for line in source.splitlines() if not line.lstrip().startswith("//"))
+        sdk_code = code.replace("https://us.i.posthog.com", "", 1) if path == tracker else code
+        if re.search(r"\bimport\s+PostHog\b|\bPostHogSDK\b|\bPostHog\s*\.\s*(?:shared|capture|identify|setup)\b|posthog\.com", sdk_code, re.I):
+            raise AssertionError(f"PostHog SDK in {path.name}")
+        if path == tracker:
+            for marker in (
+                'static let defaultHost = URL(string: "https://us.i.posthog.com")!',
+                "host: defaultHost,",
+                "case .received: return .notificationReceived",
+                "case .opened: return .notificationOpened",
+                "event: .received,",
+                "event: .opened,",
+                "AnalyticsManager.shared.track(event, properties: properties)",
+                "mixpanel(event.mixpanelEvent, mixpanelProperties(props))",
+                "host: host, event: event, distinctId: distinctId, properties: properties",
+                '"event": event,',
+            ):
+                if code.count(marker) != 1:
+                    raise AssertionError(f"Unexpected notification routing: {marker}")
+        if path in expected:
+            if code.count(expected[path]) != 1:
+                raise AssertionError(f"Unexpected notification capture in {path.name}")
+            code = code.replace(expected[path], "")
+        if re.search(r"\.\s*capture\s*\(\s*event\s*:", code):
+            raise AssertionError(f"Additional capture path in {path.name}")
+        if path in wiring:
+            if code.count(wiring[path]) != 1:
+                raise AssertionError(f"Missing or duplicated notification identity in {path.name}")
+            code = code.replace(wiring[path], "")
+        if path not in expected and path != APP / "Config.swift":
+            if path == APP / "AppDelegate.swift":
+                if code.count("distinctId: postHogDistinctId,") != 2:
+                    raise AssertionError("Both notification callbacks need the shared identity")
+                code = code.replace("postHogDistinctId", "")
+            if "posthog" in code.lower():
+                raise AssertionError(f"Unexpected PostHog reference in {path.name}")
+
+    source = swift[tracker]
+    cases = re.search(r"enum Engagement: String, CaseIterable\s*\{(.*?)var eventScope:", source, re.S)
+    allowed = ['case received = "notification_received"', 'case opened = "notification_opened"']
+    if not cases or [line.strip() for line in cases[1].splitlines()
+                     if line.strip() and not line.lstrip().startswith("//")] != allowed:
+        raise AssertionError("Only notification receipt and open may be forwarded")
+
+
 def main() -> int:
     swift = {path: path.read_text() for path in APP.rglob("*.swift")}
     project = PROJECT.read_text()
     package_lock = RESOLVED.read_text()
     package_and_project = project + package_lock
 
-    posthog = [str(path.relative_to(ROOT)) for path, source in swift.items() if "PostHog" in source]
-    if posthog or "posthog-ios" in package_and_project or "POSTHOG_" in package_and_project:
-        raise AssertionError(f"PostHog must not remain in the iOS analytics path: {posthog}")
+    check_notification_bridge(swift)
+    if "posthog-ios" in package_and_project.lower() or "POSTHOG_" in package_and_project:
+        raise AssertionError("PostHog SDK and build settings are forbidden")
 
     resolved = json.loads(package_lock)
     mixpanel = [p["state"] for p in resolved["pins"] if p["identity"] == "mixpanel-swift"]

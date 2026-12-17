@@ -34,6 +34,8 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         let analyticsUserID = SubscriptionManager.shared.isConfigured ? Purchases.shared.appUserID : nil
         if let analyticsUserID { AnalyticsManager.shared.identify(userId: analyticsUserID) }
 
+        V13Analytics.recordFirstObservedOpen()
+
         // Singular SDK: Install attribution + SKAN 管理（ATT なし、IDFV + SKAN 運用）
         // Purchase は RevenueCat → Singular S2S で自動送信（アプリ側不要）
         SingularManager.shared.configure(launchOptions: launchOptions)

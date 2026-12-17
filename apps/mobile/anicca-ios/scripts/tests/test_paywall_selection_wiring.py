@@ -202,7 +202,7 @@ class PaywallSelectionWiringTests(unittest.TestCase):
         observer = ANALYTICS.read_text(encoding="utf-8").split("func observePurchase(", 1)[1].split("func updateSKANConversionValue", 1)[0]
         self.assertRegex(
             observer,
-            r'if flowID == "onboarding" \|\| flowID == "legacy_paywall"\s*\{\s*'
+            r'if flowID == "onboarding" \|\| flowID == "legacy_paywall" \|\| flowID == "v13-onboarding"\s*\{\s*'
             r'track\(\.onboardingPaywallPurchased, properties: \["flow_id": flowID\]\)\s*\}',
             "Only onboarding-owned purchase observations may emit the onboarding conversion event",
         )

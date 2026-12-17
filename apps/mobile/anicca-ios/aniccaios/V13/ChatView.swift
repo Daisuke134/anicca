@@ -15,6 +15,224 @@ extension ChatLocalHistory {
     }
 }
 
+enum ChatScrollCommand: Equatable, Sendable {
+    case none
+    case scrollToBottom(animated: Bool)
+}
+
+/// Pure scroll and motion policy for ChatView.
+/// Preserves the reader's position when scrolled up into history and suppresses
+/// animation whenever iOS Reduce Motion is active.
+struct ChatScrollPolicy: Equatable, Sendable {
+    static let defaultBottomPinThreshold: CGFloat = 48
+    static let defaultUserScrollUpTolerance: CGFloat = 8
+
+    let bottomPinThreshold: CGFloat
+    let userScrollUpTolerance: CGFloat
+
+    private(set) var isPinnedToBottom: Bool = true
+    private(set) var hasUnreadBelow: Bool = false
+    private(set) var hasPerformedInitialScroll: Bool = false
+    private(set) var pinnedScrollOffset: CGFloat = 0
+    private(set) var lastScrollOffset: CGFloat = 0
+
+    init(
+        bottomPinThreshold: CGFloat = ChatScrollPolicy.defaultBottomPinThreshold,
+        userScrollUpTolerance: CGFloat = ChatScrollPolicy.defaultUserScrollUpTolerance
+    ) {
+        self.bottomPinThreshold = bottomPinThreshold
+        self.userScrollUpTolerance = userScrollUpTolerance
+    }
+
+    var showJumpToLatest: Bool {
+        !isPinnedToBottom && hasUnreadBelow
+    }
+
+    static func shouldAnimate(reduceMotion: Bool) -> Bool {
+        !reduceMotion
+    }
+
+    mutating func updateGeometry(contentHeight: CGFloat, contentMaxY: CGFloat, viewportHeight: CGFloat) {
+        guard viewportHeight > 0, contentHeight > 0 else { return }
+        let distanceFromBottom = max(0, contentMaxY - viewportHeight)
+        let scrollOffset = max(0, contentHeight - contentMaxY)
+        lastScrollOffset = scrollOffset
+
+        if contentHeight <= viewportHeight + 1 || distanceFromBottom <= bottomPinThreshold {
+            isPinnedToBottom = true
+            hasUnreadBelow = false
+            pinnedScrollOffset = scrollOffset
+            return
+        }
+
+        if isPinnedToBottom {
+            // Only unpin when the reader moved upward from their anchored offset;
+            // content growth or keyboard resize keeps the anchor intact.
+            if scrollOffset + userScrollUpTolerance < pinnedScrollOffset {
+                isPinnedToBottom = false
+            } else if scrollOffset > pinnedScrollOffset {
+                pinnedScrollOffset = scrollOffset
+            }
+        }
+    }
+
+    mutating func onAppear(hasMessages: Bool) -> ChatScrollCommand {
+        guard !hasPerformedInitialScroll else { return .none }
+        hasPerformedInitialScroll = true
+        guard hasMessages, isPinnedToBottom else { return .none }
+        return .scrollToBottom(animated: false)
+    }
+
+    mutating func onMessagesChanged(
+        previousCount: Int,
+        newCount: Int,
+        previousLastID: UUID?,
+        newLastID: UUID?,
+        newLastFromUser: Bool,
+        reduceMotion: Bool
+    ) -> ChatScrollCommand {
+        let appended = newCount >= previousCount && newLastID != nil && newLastID != previousLastID
+        guard appended else { return .none }
+        if newLastFromUser {
+            isPinnedToBottom = true
+            hasUnreadBelow = false
+            pinnedScrollOffset = lastScrollOffset
+            return .scrollToBottom(animated: Self.shouldAnimate(reduceMotion: reduceMotion))
+        }
+        guard isPinnedToBottom else {
+            hasUnreadBelow = true
+            return .none
+        }
+        return .scrollToBottom(animated: Self.shouldAnimate(reduceMotion: reduceMotion))
+    }
+
+    mutating func onPendingChanged(pending: Int, reduceMotion: Bool) -> ChatScrollCommand {
+        guard pending > 0, isPinnedToBottom else { return .none }
+        return .scrollToBottom(animated: Self.shouldAnimate(reduceMotion: reduceMotion))
+    }
+
+    mutating func onInviteAnchorChanged() -> ChatScrollCommand {
+        guard isPinnedToBottom else { return .none }
+        return .scrollToBottom(animated: false)
+    }
+
+    mutating func onKeyboardOrFocus(focused: Bool) -> ChatScrollCommand {
+        guard focused, isPinnedToBottom else { return .none }
+        return .scrollToBottom(animated: false)
+    }
+
+    mutating func jumpToLatest(reduceMotion: Bool) -> ChatScrollCommand {
+        isPinnedToBottom = true
+        hasUnreadBelow = false
+        pinnedScrollOffset = lastScrollOffset
+        return .scrollToBottom(animated: Self.shouldAnimate(reduceMotion: reduceMotion))
+    }
+}
+
+@MainActor
+final class ChatScrollTracker: ObservableObject {
+    private(set) var policy: ChatScrollPolicy
+    @Published private(set) var showJumpToLatest: Bool = false
+
+    private var viewportHeight: CGFloat = 0
+    private var contentFrame: CGRect = .zero
+    private var observedMessageCount: Int
+    private var observedLastMessageID: UUID?
+
+    init(
+        initialMessageCount: Int = 0,
+        initialLastMessageID: UUID? = nil,
+        policy: ChatScrollPolicy = ChatScrollPolicy()
+    ) {
+        self.observedMessageCount = initialMessageCount
+        self.observedLastMessageID = initialLastMessageID
+        self.policy = policy
+        self.showJumpToLatest = policy.showJumpToLatest
+    }
+
+    func updateViewportHeight(_ height: CGFloat) {
+        guard height != viewportHeight else { return }
+        viewportHeight = height
+        applyGeometry()
+    }
+
+    func updateContentFrame(_ frame: CGRect) {
+        guard frame != contentFrame else { return }
+        contentFrame = frame
+        applyGeometry()
+    }
+
+    private func applyGeometry() {
+        policy.updateGeometry(
+            contentHeight: contentFrame.height,
+            contentMaxY: contentFrame.maxY,
+            viewportHeight: viewportHeight
+        )
+        syncPublished()
+    }
+
+    func onAppear(messageCount: Int, lastMessageID: UUID?) -> ChatScrollCommand {
+        if !policy.hasPerformedInitialScroll {
+            observedMessageCount = messageCount
+            observedLastMessageID = lastMessageID
+        }
+        let command = policy.onAppear(hasMessages: messageCount > 0)
+        syncPublished()
+        return command
+    }
+
+    func onMessagesChanged(
+        count: Int,
+        lastID: UUID?,
+        lastFromUser: Bool,
+        reduceMotion: Bool
+    ) -> ChatScrollCommand {
+        let command = policy.onMessagesChanged(
+            previousCount: observedMessageCount,
+            newCount: count,
+            previousLastID: observedLastMessageID,
+            newLastID: lastID,
+            newLastFromUser: lastFromUser,
+            reduceMotion: reduceMotion
+        )
+        observedMessageCount = count
+        observedLastMessageID = lastID
+        syncPublished()
+        return command
+    }
+
+    func onPendingChanged(pending: Int, reduceMotion: Bool) -> ChatScrollCommand {
+        let command = policy.onPendingChanged(pending: pending, reduceMotion: reduceMotion)
+        syncPublished()
+        return command
+    }
+
+    func onInviteAnchorChanged() -> ChatScrollCommand {
+        let command = policy.onInviteAnchorChanged()
+        syncPublished()
+        return command
+    }
+
+    func onKeyboardOrFocus(focused: Bool) -> ChatScrollCommand {
+        let command = policy.onKeyboardOrFocus(focused: focused)
+        syncPublished()
+        return command
+    }
+
+    func jumpToLatest(reduceMotion: Bool) -> ChatScrollCommand {
+        let command = policy.jumpToLatest(reduceMotion: reduceMotion)
+        syncPublished()
+        return command
+    }
+
+    private func syncPublished() {
+        let next = policy.showJumpToLatest
+        if showJumpToLatest != next {
+            showJumpToLatest = next
+        }
+    }
+}
+
 /// The conversation stays readable while controls float above it.
 struct ChatView: View {
     @EnvironmentObject private var state: OnboardingState
@@ -58,8 +276,35 @@ struct ChatView: View {
     }
 
     @StateObject private var dictation = DuetAudio()
+    @StateObject private var scrollTracker = ChatScrollTracker()
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var focused: Bool
+
+    private static let scrollSpaceName = "v13-chat-scroll"
+
+    private func performMotion(_ update: () -> Void) {
+        if ChatScrollPolicy.shouldAnimate(reduceMotion: reduceMotion) {
+            withAnimation { update() }
+        } else {
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+            withTransaction(transaction, update)
+        }
+    }
+
+    private func applyScroll(_ command: ChatScrollCommand, with proxy: ScrollViewProxy) {
+        guard case .scrollToBottom(let animated) = command else { return }
+        if animated && ChatScrollPolicy.shouldAnimate(reduceMotion: reduceMotion) {
+            withAnimation { proxy.scrollTo("bottom", anchor: .bottom) }
+        } else {
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+            withTransaction(transaction) {
+                proxy.scrollTo("bottom", anchor: .bottom)
+            }
+        }
+    }
 
     private struct ChatMessage: Identifiable, Equatable, Codable {
         var id = UUID()
@@ -164,19 +409,64 @@ struct ChatView: View {
                     .padding(.horizontal, 16)
                     .padding(.top, headerHeight + 10)
                     .padding(.bottom, 8)
+                    .background {
+                        GeometryReader { geo in
+                            let frame = geo.frame(in: .named(Self.scrollSpaceName))
+                            Color.clear
+                                .onAppear { scrollTracker.updateContentFrame(frame) }
+                                .onChange(of: frame) { scrollTracker.updateContentFrame($0) }
+                        }
+                    }
+                }
+                .coordinateSpace(name: Self.scrollSpaceName)
+                .background {
+                    GeometryReader { geo in
+                        let height = geo.size.height
+                        Color.clear
+                            .onAppear { scrollTracker.updateViewportHeight(height) }
+                            .onChange(of: height) { scrollTracker.updateViewportHeight($0) }
+                    }
+                }
+                .overlay(alignment: .bottomTrailing) {
+                    if scrollTracker.showJumpToLatest {
+                        jumpToLatestButton {
+                            applyScroll(scrollTracker.jumpToLatest(reduceMotion: reduceMotion), with: proxy)
+                        }
+                    }
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .contentShape(Rectangle())
                 .simultaneousGesture(TapGesture().onEnded { dismissKeyboard() })
                 .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
-                    if focused { proxy.scrollTo("bottom", anchor: .bottom) }
+                    applyScroll(scrollTracker.onKeyboardOrFocus(focused: focused), with: proxy)
                 }
-                .onChange(of: inviteAfter) { _ in proxy.scrollTo("bottom", anchor: .bottom) }
-                .onAppear { if !messages.isEmpty { proxy.scrollTo("bottom", anchor: .bottom) } }
-                .onChange(of: messages) { _ in persist(); withAnimation { proxy.scrollTo("bottom", anchor: .bottom) } }
-                .onChange(of: pending) { _ in withAnimation { proxy.scrollTo("bottom", anchor: .bottom) } }
+                .onChange(of: inviteAfter) { _ in
+                    applyScroll(scrollTracker.onInviteAnchorChanged(), with: proxy)
+                }
+                .onAppear {
+                    applyScroll(
+                        scrollTracker.onAppear(messageCount: messages.count, lastMessageID: messages.last?.id),
+                        with: proxy
+                    )
+                }
+                .onChange(of: messages) { updated in
+                    persist()
+                    let command = scrollTracker.onMessagesChanged(
+                        count: updated.count,
+                        lastID: updated.last?.id,
+                        lastFromUser: updated.last?.fromUser == true,
+                        reduceMotion: reduceMotion
+                    )
+                    applyScroll(command, with: proxy)
+                }
+                .onChange(of: pending) { current in
+                    applyScroll(
+                        scrollTracker.onPendingChanged(pending: current, reduceMotion: reduceMotion),
+                        with: proxy
+                    )
+                }
                 .onChange(of: focused) { active in
-                    if active { proxy.scrollTo("bottom", anchor: .bottom) }
+                    applyScroll(scrollTracker.onKeyboardOrFocus(focused: active), with: proxy)
                 }
             }
             .overlay(alignment: .top) { header }
@@ -208,10 +498,11 @@ struct ChatView: View {
                 }
             }
         }
-        .sheet(isPresented: $showGate) { gateSheet }
-        .sheet(isPresented: $showVoice) {
+        .sheet(isPresented: $showGate, onDismiss: { V13Analytics.tabViewed(0) }) { gateSheet }
+        .sheet(isPresented: $showVoice, onDismiss: { V13Analytics.tabViewed(0) }) {
             NavigationStack {
                 VoiceDuet()
+                .analyticsScreen(.v13Voice, flowID: "v13-chat-sheet")
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button(L10n.t6(ja: "閉じる", en: "Close",
@@ -221,13 +512,15 @@ struct ChatView: View {
                     }
             }
         }
-        .sheet(isPresented: $showMenu) {
+        .sheet(isPresented: $showMenu, onDismiss: { V13Analytics.tabViewed(0) }) {
             V13MenuSheet(onOpenPro: { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showGate = true } })
+                .analyticsScreen(.v13Menu, flowID: "v13-chat-sheet")
                 .environmentObject(state)
                 .presentationDetents([.large])
         }
-        .sheet(isPresented: $showInterview) {
+        .sheet(isPresented: $showInterview, onDismiss: { V13Analytics.tabViewed(0) }) {
             InterviewView()
+                .analyticsScreen(.v13Interview, flowID: "v13-chat-sheet")
                 .environmentObject(state)
         }
         // キーボードが開いたまま面談に入ると、閉じた後もキーボードが残りタブバーを覆う不具合の修正 (12/8)
@@ -280,14 +573,38 @@ struct ChatView: View {
         if showFeedbackInvite {
             FeedbackInviteCard {
                 FeedbackInvite.close()
-                withAnimation { showFeedbackInvite = false }
+                performMotion { showFeedbackInvite = false }
             }
         } else if showClingingSurvey {
             ClingingSurveyCard {
                 ClingingSurvey.close()
-                withAnimation { showClingingSurvey = false }
+                performMotion { showClingingSurvey = false }
             }
         }
+    }
+
+    private func jumpToLatestButton(action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(L10n.t6(
+                ja: "最新へ", en: "Latest",
+                es: "Último", fr: "Récent",
+                de: "Neueste", ptBR: "Mais recente"), systemImage: "arrow.down")
+                .font(.footnote.weight(.semibold))
+                .padding(.horizontal, 14)
+                .frame(minHeight: 44)
+                .background(.regularMaterial, in: Capsule())
+                .overlay(Capsule().stroke(.primary.opacity(0.14), lineWidth: 0.7))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(Color.primary)
+        .padding(.trailing, 16)
+        .padding(.bottom, 10)
+        .accessibilityLabel(L10n.t6(
+            ja: "最新のメッセージへ移動", en: "Jump to latest message",
+            es: "Ir al último mensaje", fr: "Aller au dernier message",
+            de: "Zur neuesten Nachricht springen", ptBR: "Ir para a última mensagem"))
+        .accessibilityIdentifier("v13-chat-jump-latest")
     }
 
     private var interviewBanner: some View {
@@ -571,26 +888,31 @@ struct ChatView: View {
     }
 
     private func deliver(_ turn: ChatTurn) {
+        let retry = outbox.failed[turn.id] != nil
         guard active, outbox.begin(turn) else { return }
+        let attempt = V13Analytics.beginAttempt(turnID: turn.id, comedy: turn.comedy != nil, retry: retry)
         comedyCheckIn = nil
         checkInReply = nil
         benefit = nil
         let requestPermission = DecisionRecorder.shared.surveyPermission
         guard let base = ManagerConfig.baseURL else {
             outbox.finish(turn, failed: true)
+            attempt.finish(.unconfigured)
             return
         }
         Task { @MainActor in
-            guard outbox.canContinue(turn, active: active) else { return }
+            guard outbox.canContinue(turn, active: active) else { attempt.finish(.interrupted); return }
             let outcome = await client(for: base).reply(
                 to: turn.text, context: turn.context, replyToDeliveryId: turn.replyTo)
-            guard outbox.canContinue(turn, active: active) else { return }
+            guard outbox.canContinue(turn, active: active) else { attempt.finish(.interrupted); return }
             switch outcome {
             case .silence:
                 guard outbox.finish(turn, failed: false) else { return }
+                attempt.finish(.silence)
                 quietTurns.insert(turn.id)
             case .success(let reply, let latencyMs):
                 guard outbox.finish(turn, failed: false) else { return }
+                attempt.finish(.reply)
                 V13Analytics.chatReplyLatency(latencyMs: latencyMs)
                 let message = ChatMessage(fromUser: false, text: reply, isComedy: turn.comedy != nil)
                 benefit = nil
@@ -620,6 +942,7 @@ struct ChatView: View {
                 messages.append(message)
             case .failure(let reason, let latencyMs):
                 guard outbox.finish(turn, failed: true) else { return }
+                attempt.finish(.failure)
                 V13Analytics.chatReplyFailed(reason: reason, latencyMs: latencyMs)
             }
         }
