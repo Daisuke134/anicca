@@ -12,7 +12,7 @@ def goal(**kwargs):
              tiny_action="read one paragraph",
              anchor="finishing lunch", location="my desk",
              domain="learning", self_chosen=True,
-             planning_opt_in=True, available=True, duration_minutes=1)
+             planning_opt_in=True, revoked=False, available=True, duration_minutes=1)
     d.update(kwargs)
     return SelfChosenGoal(**d)
 
