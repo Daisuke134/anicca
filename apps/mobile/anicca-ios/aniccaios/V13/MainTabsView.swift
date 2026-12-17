@@ -71,6 +71,10 @@ struct MainTabsView: View {
     }
 }
 
+/// §19.1 Implicit-Goal Low-Friction Surface:
+/// Removes mandatory 2-goal checklist chores in favor of a calm, optional single grounding step.
+/// Latent needs are inferred silently in TemporalPersonalGraph + Ontology v2; existing
+/// accessibility identifiers (v13-tab-3, v13-goal-0, v13-header-goals-pill) remain stable.
 private struct DailyGoalsView: View {
     @EnvironmentObject private var state: OnboardingState
     @State private var doneGoals: Set<Int> = []
@@ -83,6 +87,14 @@ private struct DailyGoalsView: View {
             MascotView(expression: "happy", height: 116,
                        celebrateToken: rewardToken.map { AnyHashable($0) }, celebrateExpression: "laughing")
                 .padding(.top, 32)
+            Text(L10n.t("目標を決めなくても大丈夫。会話から自動で寄り添うよ",
+                        "No need to pick goals. Anicca adapts quietly from your chats."))
+                .font(.footnote)
+                .foregroundStyle(Theme.grey)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 28)
+                .padding(.top, 8)
+                .accessibilityIdentifier("v13-implicit-goal-note")
             goalsCard.padding(20)
         }
         .background(Theme.bg.ignoresSafeArea())
@@ -90,13 +102,14 @@ private struct DailyGoalsView: View {
 
     private var goals: [String] {
         let custom = state.goal.trimmingCharacters(in: .whitespaces)
-        var g = [L10n.t("布団から出る", "Get out of bed"), L10n.t("水を飲む", "Drink water")]
-        if !custom.isEmpty { g.append(custom) }
-        return g
+        if !custom.isEmpty {
+            return [custom]
+        }
+        return [L10n.t("ひと息つく", "Take one breath")]
     }
 
     private var goalsCard: some View {
-        card(title: L10n.t("今日のゴール", "Today"), trailing: "\(doneGoals.count)/\(goals.count)") {
+        card(title: L10n.t("いまのひと息（任意）", "A quiet step (optional)"), trailing: "\(doneGoals.count)/\(goals.count)") {
             ForEach(Array(goals.enumerated()), id: \.offset) { i, g in
                 Button { toggleGoal(i) } label: { goalRow(g, done: doneGoals.contains(i)) }
                     .buttonStyle(.plain)
