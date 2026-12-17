@@ -1,3 +1,8 @@
+import Foundation
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
+
 /// Reconciles a paywall choice against the latest available package instances.
 /// Kept independent of RevenueCat so selection can be tested without StoreKit.
 enum PaywallPackageSelection {
@@ -211,5 +216,46 @@ enum PaywallTrialPresentation: String, Equatable {
         case .some(false): return .none
         case .none: return .conditional
         }
+    }
+}
+
+/// Geometry decides visibility, never identity. Scrolling the same disclosure must not recount it.
+struct PaywallDisclosure: Hashable {
+    let product: String
+    let offering: String
+    let hasTrial: Bool
+    let presentation: PaywallTrialPresentation
+    let priceMicros: Int?
+    let currencyCode: String?
+
+    // Keep the regular billed amount exact across StoreKit, JSON and the query engine.
+    private static func micros(_ amount: Decimal) -> Int? {
+        guard !amount.isNaN, amount > 0, amount <= Decimal(9007199254740991) / 1000000 else { return nil }
+        let scaled = amount * 1000000
+        let integer = NSDecimalNumber(decimal: scaled).intValue
+        return Decimal(integer) == scaled ? integer : nil
+    }
+
+    init?(product: String, offering: String, hasTrial: Bool, presentation: PaywallTrialPresentation,
+          lifetime: Bool, billingPeriod: String?, trialDuration: String?,
+          localizedPrice: String, price: Decimal, currency: String?, frame: CGRect, viewport: CGRect, active: Bool, covered: Bool) {
+        func present(_ text: String?) -> Bool {
+            text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+        }
+        guard present(localizedPrice),
+              lifetime ? !hasTrial : present(billingPeriod),
+              presentation == .none || (hasTrial && present(trialDuration)),
+              active, !covered, !frame.isEmpty, !viewport.isEmpty, viewport.contains(frame) else { return nil }
+        self.product = product
+        self.offering = offering
+        self.hasTrial = hasTrial
+        self.presentation = presentation
+        let amount = Self.micros(price)
+        let validCurrency: String? = currency.flatMap { code in
+            code.utf8.count == 3 && code.utf8.allSatisfy { (65...90).contains($0) }
+                && code != "XXX" && code != "XTS" ? code : nil
+        }
+        self.priceMicros = validCurrency == nil ? nil : amount
+        self.currencyCode = amount == nil ? nil : validCurrency
     }
 }

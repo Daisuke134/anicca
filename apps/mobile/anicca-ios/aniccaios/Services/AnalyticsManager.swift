@@ -45,12 +45,25 @@ final class AnalyticsManager {
         return sha
     }
 
+    static func analyticsEnvironment(receiptName: String?, validationMarker: String?, simulator: Bool) -> String {
+        if simulator { return "simulator" }
+        if receiptName == "sandboxReceipt" { return "sandbox" }
+        // A sandbox install may have no receipt until its first purchase.
+        guard receiptName == "receipt", (validationMarker ?? "").isEmpty else { return "unknown" }
+        return "production"
+    }
+
     private var context: [String: MixpanelType] {
         #if targetEnvironment(simulator)
-        let environment = "simulator"
+        let simulator = true
         #else
-        let environment = Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt" ? "sandbox" : "production"
+        let simulator = false
         #endif
+        let environment = Self.analyticsEnvironment(
+            receiptName: Bundle.main.appStoreReceiptURL?.lastPathComponent,
+            validationMarker: Bundle.main.object(forInfoDictionaryKey: "AniccaValidationSHA") as? String,
+            simulator: simulator
+        )
         var values: [String: MixpanelType] = [
             "app_id": "ai.anicca.app.ios",
             "app_version": AppConfig.appVersion,
@@ -488,6 +501,7 @@ enum AnalyticsEvent: String {
 
     // Paywall funnel
     case paywallShown = "paywall_shown"
+    case paywallDisclosureVisible = "paywall_disclosure_visible"
     case paywallOtherPlansExpanded = "paywall_other_plans_expanded"
     case paywallPrimerViewed = "paywall_primer_viewed"
     case paywallPlanSelectionViewed = "paywall_plan_selection_viewed"

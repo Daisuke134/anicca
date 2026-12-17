@@ -99,6 +99,14 @@ class PaywallSelectionWiringTests(unittest.TestCase):
         self.assertIn("appState.cachedOfferingStorefrontCountryCode", self.source)
         self.assertNotIn("Locale.preferredLanguages", self.source)
 
+    def test_cached_packages_do_not_prove_refresh_success(self):
+        load = self.source.split("private func refreshStorefrontEligibility()", 1)[1].split("// MARK: - Actions", 1)[0]
+        self.assertIn("let refreshed = await SubscriptionManager.shared.refreshOfferings()", load)
+        self.assertIn("return (available: !packages.isEmpty, refreshed: refreshed)", load)
+        self.assertIn('loaded.available ? "loaded" : "unavailable"', load)
+        self.assertIn('"refresh_succeeded": loaded.refreshed', load)
+        self.assertIn('trackedOfferingLoadOutcomes.insert(key)', load)
+
     def test_retry_and_timeout_recheck_storefront_eligibility(self):
         retry = self.source.split("private var loadingContent:", 1)[1].split(
             "private var legalLinks:", 1
