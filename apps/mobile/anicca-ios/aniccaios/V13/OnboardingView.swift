@@ -183,7 +183,7 @@ struct OnboardingView: View {
                     state.requestNotificationPermission()
                 }
                 Button(L10n.t6(ja: "あとで", en: "Maybe later",
-                               es: "Quizá más tarde", fr: "Peut-être plus tard", de: "Vielleicht später", ptBR: "Talvez mais tarde")) { state.advance() }
+                               es: "Quizá más tarde", fr: "Peut-être plus tard", de: "Vielleicht später", ptBR: "Talvez mais tarde")) { state.skipNotificationPermission() }
                     .font(.subheadline).foregroundStyle(Theme.grey)
                     .accessibilityIdentifier(axId("skip"))
             }

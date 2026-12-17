@@ -80,11 +80,28 @@ final class OnboardingState: ObservableObject {
         if step == count { V13Analytics.onboardingCompleted() }
     }
 
+    private var notificationRequestPending = false
+
+    private var isNotificationStep: Bool {
+        let steps = OnboardingConfig.steps
+        guard steps.indices.contains(step), case .notification = steps[step].kind else { return false }
+        return true
+    }
+
+    @MainActor func skipNotificationPermission() {
+        guard isNotificationStep else { return }
+        advance()
+    }
+
     @MainActor func requestNotificationPermission() {
+        guard isNotificationStep, !notificationRequestPending else { return }
+        notificationRequestPending = true
         let requestedStep = step
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { [weak self] granted, _ in
             DispatchQueue.main.async {
-                guard self.step == requestedStep else { return }
+                guard let self, self.notificationRequestPending else { return }
+                self.notificationRequestPending = false
+                guard self.step == requestedStep, self.isNotificationStep else { return }
                 if granted { ReminderPlanner.scheduleNextDays(name: self.name, goal: self.goal) }
                 self.advance()
             }

@@ -1,5 +1,6 @@
 """Exercise the shipping advance method with a recorder, without launching iOS."""
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import unittest
@@ -18,8 +19,14 @@ class Terminal(unittest.TestCase):
         state = (V13 / "OnboardingState.swift").read_text()
         start = state.rindex("\n", 0, state.index("func advance()"))
         method = state[start:state.index("\n}", start)]
+        view = (V13 / "OnboardingView.swift").read_text()
+        skip = re.search(r'Maybe later".*?\{ state\.(\w+\(\)) \}', view, re.S).group(1)
         program = """
-        enum OnboardingConfig { static let steps = [0, 1, 2] }
+        enum OnboardingConfig {
+            enum Kind { case notification, question }
+            struct Step { let kind: Kind }
+            static let steps = [Step(kind: .notification), Step(kind: .question), Step(kind: .question)]
+        }
         @MainActor enum V13Analytics {
             static var events = [Int]()
             static func onboardingStepCompleted(_ index: Int) { events.append(index) }
@@ -27,9 +34,11 @@ class Terminal(unittest.TestCase):
         }
         @MainActor enum UNUserNotificationCenter {
             enum Option { case alert, sound, badge }
+            static var requests = 0
             static var respond: ((Bool, Error?) -> Void)?
             static func current() -> Self.Type { Self.self }
             static func requestAuthorization(options: [Option], _ callback: @escaping (Bool, Error?) -> Void) {
+                requests += 1
                 respond = callback
             }
         }
@@ -57,20 +66,25 @@ class Terminal(unittest.TestCase):
             restored.step = journey.step
             restored.advance()
             print(restored.points, V13Analytics.events.count)
-            V13Analytics.events = []
-            let pending = Journey()
-            pending.requestNotificationPermission()
-            pending.advance()
-            UNUserNotificationCenter.respond!(true, nil)
-            print(pending.step, pending.points, V13Analytics.events, ReminderPlanner.scheduled)
-            pending.requestNotificationPermission()
-            UNUserNotificationCenter.respond!(true, nil)
-            print(pending.step, pending.points, V13Analytics.events, ReminderPlanner.scheduled)
+            for (skipFirst, granted) in [(true, true), (false, true), (false, false)] {
+                V13Analytics.events = []
+                UNUserNotificationCenter.requests = 0
+                ReminderPlanner.scheduled = 0
+                let pending = Journey()
+                pending.requestNotificationPermission()
+                pending.requestNotificationPermission()
+                if skipFirst { pending.""" + skip + """ }
+                UNUserNotificationCenter.respond!(granted, nil)
+                pending.""" + skip + """
+                pending.requestNotificationPermission()
+                print(pending.step, pending.points, V13Analytics.events,
+                      ReminderPlanner.scheduled, UNUserNotificationCenter.requests)
+            }
         }
         """
         output = subprocess.check_output(["swift", "-"], input=program, text=True)
         self.assertEqual(output.splitlines(), ["[0, 1, 2, -1]", "3 30", "0 4",
-                                               "1 10 [0] 0", "2 20 [0, 1] 1"])
+                                               "1 10 [0] 0 1", "1 10 [0] 1 1", "1 10 [0] 0 1"])
 
 
 if __name__ == "__main__":
