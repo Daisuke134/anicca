@@ -37,7 +37,7 @@ jobs:
           python3 "$GITHUB_WORKSPACE/.github/scripts/test_collect_ios_intro.py"
           python3 -m unittest scripts.tests.test_six_intro scripts.tests.test_intro_locales
           mkdir "$RUNNER_TEMP/flows" "$RUNNER_TEMP/screens"
-          python3 scripts/six_intro.py "$RUNNER_TEMP/flows"
+          python3 "$GITHUB_WORKSPACE/.github/scripts/collect_ios_intro.py" --render "$RUNNER_TEMP/flows"
       - name: Install the pinned official CLI and check syntax
         timeout-minutes: 4
         run: |

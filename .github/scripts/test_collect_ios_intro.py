@@ -7,6 +7,25 @@ import unittest
 
 
 class Capture(unittest.TestCase):
+    def test_startup_guard_keeps_every_localized_assertion(self):
+        from collect_ios_intro import HEADINGS, render
+        from six_intro import flow
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            render(root)
+            for lang in HEADINGS:
+                original = flow(lang)
+                launch, checks = original.split("- extendedWaitUntil:", 1)
+                actual = (root / f"{lang}.yaml").read_text()
+                self.assertTrue(actual.startswith(launch))
+                self.assertTrue(actual.endswith("- extendedWaitUntil:" + checks))
+                guard = actual[len(launch):actual.index("- extendedWaitUntil:")]
+                self.assertIn(r"visible: '^Sign in to Apple[ \u00a0]Account$'", guard)
+                self.assertEqual(guard.count("tapOn:"), 1)
+                self.assertIn('text: "Cancel"', guard)
+                self.assertNotIn("optional:", guard)
+                self.assertNotIn("v13-chat", actual)
+
     def test_partial_capture_preserves_only_named_images_and_safe_failure(self):
         import json
         from collect_ios_intro import collect
@@ -23,7 +42,7 @@ class Capture(unittest.TestCase):
                 report.write_text(json.dumps([{"metadata": {"status": "FAILED"},
                                                "command": {kind: {"text": "private"}}}]))
                 result = collect(root, "ja")
-                self.assertEqual(result, {"screens": 1, "failed_command": 1, "kind": expected, "report": "readable"})
+                self.assertEqual(result, {"screens": 1, "missing": ["welcome", "compare", "reminder"], "failed_command": 1, "kind": expected, "report": "readable"})
                 self.assertEqual(list((root / "screens").iterdir()), [root / "screens/ja-entry.png"])
             report.write_text("incomplete")
             self.assertIsNone(collect(root, "ja")["failed_command"])

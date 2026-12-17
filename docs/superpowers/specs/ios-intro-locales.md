@@ -58,3 +58,9 @@ Record whether each locale's commands.json is missing, ambiguous, invalid
 or readable. Only a readable report can identify a failed command. These
 diagnostics do not replace the Maestro exit status, completion phase or
 four required screenshots. Do not export raw step data or parser errors.
+
+Before the first welcome check, reuse only the pinned Gate 06 startup guard on
+the English simulator. Tap Cancel only for the Apple Account sign-in alert.
+Keep the original locale, every screen assertion and screenshot, and stop before
+consent. Include missing screenshot stage names from the four fixed labels in
+diagnostics. A missing image cannot establish which command failed.
