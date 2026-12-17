@@ -3,13 +3,13 @@
 12月15日 0時43分 JST の中継ログで上流の DNS タイムアウトを確認。新経路のゲスト認証は成功し、チャットは約8秒で503。待機を20秒以内で解除する契約を維持する。
 
 * 中継が再送不可と明示した5xxでは自動再送しない。切断など処理済みか不明の通信失敗でも同じ。画面の再送ボタンで、同じ発言を手動で再試行できる。
-* 送信前のDNS失敗など明示的に安全な5xx、または旧中継の素早い5xxは、残り時間を確保して最大1回だけ自動再試行する。5秒以上待った5xxには二度目の待機を足さない。
+* 送信前のDNS失敗など明示的に安全な5xxは、残り時間を確保して最大1回だけ自動再試行する。5秒以上待った5xxには二度目の待機を足さない。
 * 401のトークン更新、意図した沈黙、代替応答を通常返信と数えない契約を維持。クイック返信を連打しても二重に送らない。
 * URLProtocolで回数・結果・再送後の状態を検証。両中継、署名した配布版、実機の確認は別に行う。
 
 ### JSON flags at the relay boundary
 
-A generated turn in chat requires a literal JSON boolean true for simulated. If provided, degraded and retryable must also be JSON booleans. A malformed degraded field fails decoding. A malformed retryable field must never permit a second POST, even on a fast 503. An empty legacy 503 response keeps its compatibility path. A nonempty malformed error payload is ambiguous and must wait for explicit retry.
+A generated turn in chat requires a literal JSON boolean true for simulated. If provided, degraded and retryable must also be JSON booleans. A malformed degraded field fails decoding. Only a literal retryable true permits one automatic retry of a 5xx within five seconds. Empty responses and missing or malformed flags cannot prove that the request was not processed. Leave those turns available for manual retry.
 
 ## 認証の再試行
 
