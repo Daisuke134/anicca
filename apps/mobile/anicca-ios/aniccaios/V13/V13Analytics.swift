@@ -40,10 +40,65 @@ enum V13Analytics {
     }
 
     static func consentViewed() {
+        AnalyticsManager.shared.trackScreenViewedIfNeeded(screenID: .v13Consent, flowID: "v13-consent")
         AnalyticsManager.shared.track(.onboardingStepViewed, properties: ["flow": flow, "step": "ai_consent"])
     }
     static func consentAgreed() {
         AnalyticsManager.shared.track(.onboardingStepCompleted, properties: ["flow": flow, "step": "ai_consent"])
+    }
+
+    /// Includes upgrades and reinstalls. Store downloads are measured separately.
+    static func recordFirstObservedOpen() {
+        let key = "analytics.v13.firstObservedOpen"
+        let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: key) else { return }
+        AnalyticsManager.shared.track(.firstObservedOpen, properties: ["flow": flow])
+        defaults.set(true, forKey: key)
+    }
+
+    enum PaywallStage: String { case entry, compare, reminder, plans }
+    static func paywallStage(_ stage: PaywallStage, flowID: String) {
+        guard flowID.hasPrefix("v13-") else { return }
+        AnalyticsManager.shared.track(.paywallStageViewed, properties: [
+            "flow_id": flowID, "stage": stage.rawValue
+        ])
+    }
+
+    static func tabViewed(_ index: Int) {
+        let screen: AnalyticsScreenID
+        switch index {
+        case 0: screen = .v13Chat
+        case 1: screen = .v13Interview
+        case 2: screen = .v13Future
+        case 3: screen = .v13Goals
+        case 4: screen = .v13Growth
+        default: return
+        }
+        AnalyticsManager.shared.trackScreenViewedIfNeeded(screenID: screen, flowID: "v13-tabs")
+    }
+
+    @MainActor
+    struct Attempt {
+        enum Outcome: String { case reply, silence, failure, unconfigured, interrupted }
+        let turnID: UUID
+        let comedy: Bool
+        let retry: Bool
+        private let attemptID = UUID()
+        var properties: [String: MixpanelType] {
+            ["turn_id": turnID.uuidString, "attempt_id": attemptID.uuidString,
+             "flow": "v13", "is_retry": retry, "surface": comedy ? "comedy" : "chat"]
+        }
+        func finish(_ outcome: Outcome) {
+            var payload = properties
+            payload["outcome"] = outcome.rawValue
+            AnalyticsManager.shared.track(.chatAttemptFinished, properties: payload)
+        }
+    }
+
+    static func beginAttempt(turnID: UUID, comedy: Bool, retry: Bool) -> Attempt {
+        let attempt = Attempt(turnID: turnID, comedy: comedy, retry: retry)
+        AnalyticsManager.shared.track(.chatAttemptStarted, properties: attempt.properties)
+        return attempt
     }
 
     static func chatOpened() {
