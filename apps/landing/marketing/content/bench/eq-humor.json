@@ -1,0 +1,16 @@
+[
+  ["Grok Voice 3.0",75.1,45],
+  ["Nemotron VoiceChat 11B",74.0,56],
+  ["Phonic 1.1",73.2,47],
+  ["Raon SpeechChat 9B",70.8,56],
+  ["PersonaPlex-7B",68.9,57],
+  ["Gemini 4 Live",66.8,32],
+  ["StepAudio 3 Realtime",65.5,44],
+  ["Qwen Audio 3.1 Realtime Plus",64.7,34],
+  ["Gemini Live 1",61.8,29],
+  ["Gemini Live Duplex 1",61.6,31],
+  ["GPT-Live-1.1",59.8,27],
+  ["ElevenLabs Agents",58.8,26],
+  ["Haru-4B",53.7,43],
+  ["Haru-122B-A10B-Preview",53.6,42]
+]
