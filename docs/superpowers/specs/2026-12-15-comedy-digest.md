@@ -68,3 +68,11 @@ Check that only that immutable commit, path, rule and line are adjudicated.
 The same bytes in a fresh commit and a directory must remain detectable.
 Keep full-history scanning and all secret rules unchanged. For future
 summaries use separate filename and digest fields after verification.
+
+## Semantic realization pilot
+
+Job 154111179395 flags line 91 of the summary at 83c6809b89. Verify
+the SHA-256 of each of the nine retained artifacts against the manifest,
+including the blind scoring file. Limit adjudication to this historical
+fingerprint. Require the same bytes to trigger both a directory scan and
+a new commit scan. Keep all rules and full history scanning enabled.
