@@ -9,6 +9,35 @@ V13 = (APP / "V13/V13Analytics.swift").read_text()
 
 
 class Measurement(unittest.TestCase):
+    def test_validation_run_requires_valid_simulator_sha(self):
+        import plistlib
+        import subprocess
+        info = plistlib.loads((APP / "Info.plist").read_bytes())
+        self.assertEqual(info["AniccaValidationRun"], "$(ANICCA_VALIDATION_RUN)")
+        self.assertLess(MANAGER.index('merged.removeValue(forKey: "validation_run")'),
+                        MANAGER.index('merged.merge(context)'))
+        source = MANAGER[MANAGER.index("    static func validationSHA"):MANAGER.index("    private var context:")]
+        wiring = MANAGER[MANAGER.index("        if let sha = Self.validationSHA"):MANAGER.index("        return values", MANAGER.index("        if let sha = Self.validationSHA"))]
+        wiring = wiring.replace('Bundle.main.object(forInfoDictionaryKey: "AniccaValidationSHA")', 'sourceSHA')
+        wiring = wiring.replace('Bundle.main.object(forInfoDictionaryKey: "AniccaValidationRun")', 'run')
+        probe = """import Foundation
+        struct Probe {
+        """ + source + """
+        static func markers(_ environment: String, _ sourceSHA: String?, _ run: Any?) -> [String: String] {
+            var values = [String: String]()
+        """ + wiring + """
+            return values
+        }}
+        let sha = String(repeating: "a", count: 40)
+        precondition(Probe.markers("simulator", sha, "123.2") == ["validation_sha": sha, "validation_run": "123.2"])
+        for bad in [nil, 12, "", "01.2", "1.0", "1.02", "0.1", "1.", ".2", "1.2.3", "１.2", "1.2\\n", "+1.2"] as [Any?] {
+            precondition(Probe.markers("simulator", sha, bad) == ["validation_sha": sha])
+        }
+        for env in ["production", "sandbox"] { precondition(Probe.markers(env, sha, "1.2").isEmpty) }
+        precondition(Probe.markers("simulator", "abc", "1.2").isEmpty)
+        """
+        subprocess.run(["swift", "-"], input=probe, text=True, check=True)
+
     def test_source_marker_is_owned_by_the_simulator_build(self):
         import plistlib
         info = plistlib.loads((APP / "Info.plist").read_bytes())

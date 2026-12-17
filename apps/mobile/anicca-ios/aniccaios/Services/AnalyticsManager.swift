@@ -65,6 +65,10 @@ final class AnalyticsManager {
         ]
         if let sha = Self.validationSHA(environment: environment, value: Bundle.main.object(forInfoDictionaryKey: "AniccaValidationSHA")) {
             values["validation_sha"] = sha
+            if let run = Bundle.main.object(forInfoDictionaryKey: "AniccaValidationRun") as? String,
+               run.range(of: #"^[1-9][0-9]*\.[1-9][0-9]*\z"#, options: .regularExpression) != nil {
+                values["validation_run"] = run
+            }
         }
         return values
     }
@@ -117,6 +121,7 @@ final class AnalyticsManager {
     func track(_ event: AnalyticsEvent, properties: [String: MixpanelType]? = nil) {
         var merged = properties ?? [:]
         merged.removeValue(forKey: "validation_sha")
+        merged.removeValue(forKey: "validation_run")
         merged.merge(context) { _, contextValue in contextValue }
         if (merged["flow"] as? String) == "v13" ||
             (merged["flow_id"] as? String)?.hasPrefix("v13-") == true {
