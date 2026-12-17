@@ -11,7 +11,7 @@ import StoreKit
 // 守ること (docs/superpowers/specs/2026-12-10-micro-intervention-loop.md §3):
 // - 研究データへの任意の同意 (ResearchConsent) がオンのときだけ送る。既定はオフ。チャットの同意とは別。
 // - 本文・目標文・名前など個人情報は送らない。送るのは種類・時刻・ランダムID・ハッシュだけ。研究用の返信評価は明示的に送った場合だけ数値を含む。
-// - 判断は表示より前に記録する。確率は実際の割り当て確率をそのまま書く (チャット返信・リマインダー通知は毎回出すので 1.0 / deterministic)。
+// - チャットは吹き出しの表示確認時に記録する。1.0 は端末での表示方針を表し、サーバーで返信と沈黙を選ぶ確率ではない。
 // - 面: chat (ホームのチャット返信) と push (朝夜の端末内リマインダー)。ぽよタップは V13 に判断点がまだないので対象外。
 // - 端末に保存した送信待ちの列から送り、撤回は一致する受領確認があるまで残す。record_id で再送しても重複しない。
 //
@@ -349,7 +349,7 @@ enum DecisionRecordBuilder {
     }
 
     // MARK: API used by the screens
-    /// チャット返信を表示する直前に呼ぶ。判断と「表示した」を記録する。
+    /// チャット返信の表示を確認した時に一度だけ呼ぶ。端末側の判断と「表示した」を記録する。
     func chatReplyShown(caseId: String, priorTurns: Int, answers: [String: [String]], at: Date = Date(), production: Bool) {
         guard production, hasConsent else { return }
         let hash = DecisionRecordBuilder.historyHash(answers: answers, priorTurns: priorTurns)

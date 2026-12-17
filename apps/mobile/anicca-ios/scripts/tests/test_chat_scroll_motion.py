@@ -67,6 +67,17 @@ class ChatScrollMotionContracts(unittest.TestCase):
         self.assertIn("/* ChatScrollPolicyTests.swift */ = {isa = PBXFileReference;", pbx)
         self.assertGreaterEqual(pbx.count("ChatScrollPolicyTests.swift"), 4)
 
+    def test_delivery_waits_for_visible_bubble_and_consent(self):
+        delivery = self.source.split("private func deliver(", 1)[1].split("private var chatInFront", 1)[0]
+        self.assertNotIn("chatReplyShown(", delivery)
+        self.assertNotIn("chatReplyDelivered(", delivery)
+        self.assertIn("unseen.removeValue(forKey: id)", self.source)
+        self.assertIn("!showFeedbackSheet && !showSurveySheet", self.source)
+        self.assertIn("FeedbackInviteCard(showSheet: $showFeedbackSheet)", self.source)
+        self.assertIn("ClingingSurveyCard(showSheet: $showSurveySheet)", self.source)
+        self.assertIn("if productionVerified == nil", self.source)
+        self.assertIn("permission == recorder.surveyPermission", self.source)
+
     def test_ios16_compatibility_no_ios17_only_scroll_apis(self):
         # Deployment target is iOS 16.6; avoid unguarded iOS 17/18-only scroll modifiers.
         for forbidden in (
@@ -102,6 +113,13 @@ enum ChatScrollPolicy {
             + """
 let m1 = UUID(), m2 = UUID(), m3 = UUID()
 var p = ChatScrollPolicy()
+let reply = CGRect(x: 0, y: 100, width: 180, height: 40)
+precondition(ChatExposure.visible(reply, header: 120, height: 600, foreground: true))
+precondition(!ChatExposure.visible(reply, header: 120, height: 600, foreground: false))
+precondition(!ChatExposure.visible(reply, header: 121, height: 600, foreground: true))
+precondition(!ChatExposure.visible(reply, header: 0, height: 110, foreground: true))
+precondition(!ChatExposure.visible(.zero, header: 0, height: 600, foreground: true))
+precondition(ChatExposure.visible(reply.offsetBy(dx: 0, dy: 460), header: 120, height: 600, foreground: true))
 precondition(p.onAppear(hasMessages: true) == .scrollToBottom(animated: false))
 p.updateGeometry(contentHeight: 1600, contentMaxY: 700, viewportHeight: 700)
 p.updateGeometry(contentHeight: 1600, contentMaxY: 960, viewportHeight: 700)

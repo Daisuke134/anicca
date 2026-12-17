@@ -432,7 +432,7 @@ struct V13ClingingSurveySheet: View {
 /// One-time 7-day Clinging Reduction Survey card shown inside ChatView.
 struct ClingingSurveyCard: View {
     @State private var owner = ClingingSurvey.currentOwner
-    @State private var showSheet = false
+    @Binding var showSheet: Bool
     let onClose: () -> Void
 
     var body: some View {
