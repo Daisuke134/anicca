@@ -1,5 +1,7 @@
 """No live connection. Verify the sequence contract and reject stale receipts."""
 from pathlib import Path
+import os
+import plistlib
 import runpy
 import subprocess
 import sys
@@ -16,6 +18,26 @@ FLOW = ROOT / "maestro/manual/quick-sequence.yaml"
 
 
 class QuickSequence(unittest.TestCase):
+    def test_build_marker_must_match_before_simulator_install(self):
+        workflow = ROOT.parents[2] / ".github/workflows/ios-chat-outcomes.yml"
+        steps = yaml.safe_load(workflow.read_text())["jobs"]["diagnose"]["steps"]
+        i, build = next((i, s["run"]) for i, s in enumerate(steps) if "xcodebuild build" in s.get("run", ""))
+        self.assertIn('ANICCA_VALIDATION_SHA="$GITHUB_SHA"', build)
+        self.assertIn("simctl install", steps[i + 1]["run"])
+        self.assertIn("AniccaValidationSHA", build)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            sha = "a1" * 20
+            for marker, good in ((sha, True), ("b2" * 20, False), (None, False)):
+                plist = root / "dd/Build/Products/Release-iphonesimulator/aniccaios.app/Info.plist"
+                plist.parent.mkdir(parents=True, exist_ok=True)
+                plist.write_bytes(plistlib.dumps({"AniccaValidationSHA": marker} if marker else {}))
+                script = 'git() { echo "$GITHUB_SHA"; }\nxcodebuild() { :; }\n' + build
+                result = subprocess.run(["/bin/bash", "-e"], input=script, capture_output=True,
+                                        text=True, env={"GITHUB_SHA": sha, "RUNNER_TEMP": temp, "PATH": os.environ["PATH"]})
+                self.assertEqual(result.returncode == 0, good)
+                self.assertEqual("BUILD_OK" in result.stdout, good)
+
     def test_hosted_chat_always_invokes_the_verifier(self):
         workflow = ROOT.parents[2] / ".github/workflows/ios-chat-outcomes.yml"
         steps = yaml.safe_load(workflow.read_text())["jobs"]["diagnose"]["steps"]
