@@ -142,8 +142,10 @@ struct OnboardingView: View {
             HStack(spacing: 10) {
                 Image("v13-happy").resizable().scaledToFit().frame(width: 36, height: 36)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(L10n.t("アニッチャ · いま", "Anicca · now")).font(.caption.bold())
-                    Text(L10n.t("今夜は、ちょっと話さない?", "How about a short chat tonight?")).font(.caption)
+                    Text(L10n.t6(ja: "アニッチャ · いま", en: "Anicca · now",
+                                 es: "Anicca · ahora", fr: "Anicca · maintenant", de: "Anicca · jetzt", ptBR: "Anicca · agora")).font(.caption.bold())
+                    Text(L10n.t6(ja: "今夜は、ちょっと話さない?", en: "How about a short chat tonight?",
+                                 es: "¿Charlamos un rato esta noche?", fr: "On discute un peu ce soir ?", de: "Wollen wir heute Abend kurz reden?", ptBR: "Que tal conversar um pouco hoje à noite?")).font(.caption)
                 }
                 Spacer()
             }
@@ -162,38 +164,49 @@ struct OnboardingView: View {
         switch step.kind {
         case .welcome:
             VStack(spacing: 10) {
-                nextButton(L10n.t("はじめる", "Get started"))
+                nextButton(L10n.t6(ja: "はじめる", en: "Get started",
+                                   es: "Empezar", fr: "Commencer", de: "Los geht’s", ptBR: "Começar"))
             }
         case .input(let key, _, let optional):
-            nextButton(L10n.t("つぎへ", "Next"))
+            nextButton(L10n.t6(ja: "つぎへ", en: "Next",
+                               es: "Siguiente", fr: "Suivant", de: "Weiter", ptBR: "Avançar"))
                 .disabled(!optional && (state.texts[key] ?? "").trimmingCharacters(in: .whitespaces).isEmpty)
         case .choice(let key, _, let optional, _):
-            nextButton(L10n.t("つぎへ", "Next"))
+            nextButton(L10n.t6(ja: "つぎへ", en: "Next",
+                               es: "Siguiente", fr: "Suivant", de: "Weiter", ptBR: "Avançar"))
                 .disabled(!optional && (state.answers[key] ?? []).isEmpty)
         case .scenario(let key, _):
-            nextButton(L10n.t("つぎへ", "Next"))
+            nextButton(L10n.t6(ja: "つぎへ", en: "Next",
+                               es: "Siguiente", fr: "Suivant", de: "Weiter", ptBR: "Avançar"))
                 .disabled((state.answers[key] ?? []).isEmpty)
         case .notification:
             VStack(spacing: 10) {
-                nextButton(L10n.t("通知をオンにする", "Turn on notifications")) {
+                nextButton(L10n.t6(ja: "通知をオンにする", en: "Turn on notifications",
+                                   es: "Activar notificaciones", fr: "Activer les notifications", de: "Mitteilungen aktivieren", ptBR: "Ativar notificações")) {
                     state.requestNotificationPermission()
                 }
-                Button(L10n.t("あとで", "Maybe later")) { state.advance() }
+                Button(L10n.t6(ja: "あとで", en: "Maybe later",
+                               es: "Quizá más tarde", fr: "Peut-être plus tard", de: "Vielleicht später", ptBR: "Talvez mais tarde")) { state.advance() }
                     .font(.subheadline).foregroundStyle(Theme.grey)
                     .accessibilityIdentifier(axId("skip"))
             }
         case .paywall(let index):
             VStack(spacing: 10) {
                 if index == 3 {
-                    nextButton(L10n.t("無料トライアルを開始", "Start my free trial now"))
+                    nextButton(L10n.t6(ja: "無料トライアルを開始", en: "Start my free trial now",
+                                       es: "Empezar mi prueba gratuita", fr: "Commencer mon essai gratuit", de: "Kostenlos testen", ptBR: "Iniciar meu teste grátis"))
                 } else if index == 2 {
-                    nextButton(L10n.t("オファー詳細を見る", "See FREE offer details"))
+                    nextButton(L10n.t6(ja: "オファー詳細を見る", en: "See FREE offer details",
+                                       es: "Ver detalles de la oferta gratuita", fr: "Voir les détails de l’offre gratuite", de: "Details zum Gratisangebot", ptBR: "Ver detalhes da oferta grátis"))
                 } else {
-                    nextButton(L10n.t("無料オファーを見る", "See my FREE offer"))
+                    nextButton(L10n.t6(ja: "無料オファーを見る", en: "See my FREE offer",
+                                       es: "Ver mi oferta gratuita", fr: "Voir mon offre gratuite", de: "Mein Gratisangebot ansehen", ptBR: "Ver minha oferta grátis"))
                 }
                 Button(index == 3
-                       ? L10n.t("この1回限りのオファーをスキップ", "Skip this one-time offer")
-                       : L10n.t("いまはスキップ", "Skip")) { state.advance() }
+                       ? L10n.t6(ja: "この1回限りのオファーをスキップ", en: "Skip this one-time offer",
+                                 es: "Omitir esta oferta única", fr: "Passer cette offre unique", de: "Einmaliges Angebot überspringen", ptBR: "Pular esta oferta única")
+                       : L10n.t6(ja: "いまはスキップ", en: "Skip",
+                                 es: "Omitir", fr: "Passer", de: "Überspringen", ptBR: "Pular")) { state.advance() }
                     .font(.subheadline).foregroundStyle(Theme.grey)
                     .accessibilityIdentifier(axId("skip"))
             }

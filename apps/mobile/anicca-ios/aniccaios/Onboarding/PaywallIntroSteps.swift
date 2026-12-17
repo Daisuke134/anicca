@@ -75,21 +75,21 @@ struct PaywallEntryStepView: View {
             Spacer().frame(height: 36)
             HStack(alignment: .center, spacing: 12) {
                 Image("v13-happy").resizable().scaledToFit().frame(width: 84, height: 84).accessibilityHidden(true)
-                Text(L10n.t("どう始めますか?", "How shall we start?"))
+                Text(L10n.t6(ja: "どう始めますか?", en: "How shall we start?", es: "¿Cómo empezamos?", fr: "Comment commencer ?", de: "Wie möchtest du starten?", ptBR: "Como vamos começar?"))
                     .font(.system(size: 17, weight: .bold)).foregroundStyle(Theme.ink)
                     .padding(14)
                     .background(RoundedRectangle(cornerRadius: 14).fill(.white))
                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.edge, lineWidth: 2))
             }.padding(.horizontal, 24)
-            option(.premium, title: L10n.t("プレミアム", "Premium"), sub: L10n.t("アニッチャと、1日5通を超えて話せる", "Keep talking with Anicca beyond 5 messages a day"),
-                   badge: L10n.t("おすすめ", "BEST VALUE"), id: "paywall-entry-premium")
-            option(.free, title: L10n.t("無料で使う", "Use for free"), sub: L10n.t("短い質問・1日5通のチャット・小さな毎日のゴール", "Short questions, 5 messages a day, small daily goals"),
+            option(.premium, title: L10n.t6(ja: "プレミアム", en: "Premium", es: "Premium", fr: "Premium", de: "Premium", ptBR: "Premium"), sub: L10n.t6(ja: "アニッチャと、1日5通を超えて話せる", en: "Keep talking with Anicca beyond 5 messages a day", es: "Habla con Anicca más de 5 veces al día", fr: "Échangez plus de 5 messages par jour avec Anicca", de: "Mehr als 5 Nachrichten pro Tag mit Anicca", ptBR: "Converse com a Anicca além de 5 mensagens por dia"),
+                   badge: L10n.t6(ja: "おすすめ", en: "BEST VALUE", es: "RECOMENDADO", fr: "CONSEILLÉ", de: "EMPFOHLEN", ptBR: "RECOMENDADO"), id: "paywall-entry-premium")
+            option(.free, title: L10n.t6(ja: "無料で使う", en: "Use for free", es: "Usar gratis", fr: "Utiliser gratuitement", de: "Kostenlos nutzen", ptBR: "Usar grátis"), sub: L10n.t6(ja: "短い質問・1日5通のチャット・小さな毎日のゴール", en: "Short questions, 5 messages a day, small daily goals", es: "Preguntas breves, 5 mensajes al día y pequeños objetivos", fr: "Questions courtes, 5 messages par jour et petits objectifs", de: "Kurze Fragen, 5 Nachrichten pro Tag und kleine Ziele", ptBR: "Perguntas rápidas, 5 mensagens por dia e pequenas metas"),
                    badge: nil, id: "paywall-entry-free")
             Spacer()
             Button {
                 choice == .premium ? onPremium() : onFree()
             } label: {
-                Text(L10n.t("続ける", "Continue")).font(.system(size: 17, weight: .bold)).frame(maxWidth: .infinity).frame(height: 52)
+                Text(L10n.t6(ja: "続ける", en: "Continue", es: "Continuar", fr: "Continuer", de: "Weiter", ptBR: "Continuar")).font(.system(size: 17, weight: .bold)).frame(maxWidth: .infinity).frame(height: 52)
             }
             .buttonStyle(ChunkyButtonStyle())
             .accessibilityIdentifier("paywall-entry-continue")
@@ -121,20 +121,20 @@ struct PaywallEntryStepView: View {
 struct PaywallCompareStepView: View {
     let next: () -> Void
     private let rows: [(String, String, String)] = [
-        (L10n.t("アニッチャとのチャット", "Chat with Anicca"), L10n.t("5通/日", "5/day"), L10n.t("無制限", "Unlimited")),
-        (L10n.t("短い質問", "Short questions"), "✓", "✓"),
-        (L10n.t("小さな毎日のゴール", "Small daily goals"), "✓", "✓"),
+        (L10n.t6(ja: "アニッチャとのチャット", en: "Chat with Anicca", es: "Chat con Anicca", fr: "Discussion avec Anicca", de: "Chat mit Anicca", ptBR: "Conversa com a Anicca"), L10n.t6(ja: "5通/日", en: "5/day", es: "5 al día", fr: "5/jour", de: "5 pro Tag", ptBR: "5 por dia"), L10n.t6(ja: "無制限", en: "Unlimited", es: "Sin límite", fr: "Illimité", de: "Unbegrenzt", ptBR: "Ilimitado")),
+        (L10n.t6(ja: "短い質問", en: "Short questions", es: "Preguntas breves", fr: "Questions courtes", de: "Kurze Fragen", ptBR: "Perguntas rápidas"), "✓", "✓"),
+        (L10n.t6(ja: "小さな毎日のゴール", en: "Small daily goals", es: "Pequeños objetivos diarios", fr: "Petits objectifs quotidiens", de: "Kleine Tagesziele", ptBR: "Pequenas metas diárias"), "✓", "✓"),
     ]
 
     var body: some View {
         IntroScaffold(mascot: "excited",
-                      title: L10n.t("プレミアムで、アニッチャと\nもっと話せます", "With Premium, keep talking\nwith Anicca"),
-                      cta: L10n.t("続ける", "Continue"), ctaID: "paywall-compare-continue", action: next) {
+                      title: L10n.t6(ja: "プレミアムで、アニッチャと\nもっと話せます", en: "With Premium, keep talking\nwith Anicca", es: "Habla más con Anicca con Premium", fr: "Échangez davantage avec Anicca grâce à Premium", de: "Mit Premium länger mit Anicca chatten", ptBR: "Converse mais com a Anicca com o Premium"),
+                      cta: L10n.t6(ja: "続ける", en: "Continue", es: "Continuar", fr: "Continuer", de: "Weiter", ptBR: "Continuar"), ctaID: "paywall-compare-continue", action: next) {
             VStack(spacing: 0) {
                 HStack {
                     Spacer()
-                    Text(L10n.t("無料", "FREE")).font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.grey).frame(width: 70)
-                    Text(L10n.t("プレミアム", "Premium")).font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.green).frame(width: 86)
+                    Text(L10n.t6(ja: "無料", en: "FREE", es: "GRATIS", fr: "GRATUIT", de: "GRATIS", ptBR: "GRÁTIS")).font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.grey).frame(width: 70)
+                    Text(L10n.t6(ja: "プレミアム", en: "Premium", es: "Premium", fr: "Premium", de: "Premium", ptBR: "Premium")).font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.green).frame(width: 86)
                 }.padding(.vertical, 10)
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, r in
                     HStack {
