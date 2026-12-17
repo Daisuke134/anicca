@@ -31,7 +31,10 @@ struct ChatDeadlineTests {
     }
 
     @Test func malformedRetryFlagCannotReplayAPost() async {
-        for body in [#"{"retryable":1}"#, #"{"retryable":"false"}"#, #"{"retryable":null}"#, "bad gateway"] {
+        for body in [
+            "", "{}", #"{"error":"unknown delivery"}"#, #"{"retryable":1}"#,
+            #"{"retryable":"false"}"#, #"{"retryable":null}"#, "bad gateway"
+        ] {
             StubChatURLProtocol.reset()
             StubChatURLProtocol.handler = { req in
                 if req.url?.path.hasSuffix("/auth/guest") == true { return (200, Data(#"{"token":"t"}"#.utf8)) }
@@ -290,17 +293,18 @@ struct ChatDeadlineTests {
         #expect(ChatClient.canRetryChat(status: 503, retryable: true, elapsed: .milliseconds(800)))
         #expect(!ChatClient.canRetryChat(status: 503, retryable: true, elapsed: .seconds(5)))
         #expect(!ChatClient.canRetryChat(status: 503, retryable: false, elapsed: .seconds(1)))
+        #expect(!ChatClient.canRetryChat(status: 503, retryable: nil, elapsed: .seconds(1)))
         #expect(!ChatClient.canRetryChat(status: 504, retryable: nil, elapsed: .seconds(1)))
         #expect(!ChatClient.canRetryChat(status: 429, retryable: true, elapsed: .seconds(1)))
     }
 
-    // MARK: - Fast legacy 503 retried exactly once
+    // MARK: - Explicitly retryable 503 retried exactly once
 
     @Test func serverErrorRetriesOnceThenFails() async {
         StubChatURLProtocol.reset()
         StubChatURLProtocol.handler = { req in
             if req.url?.path.hasSuffix("/auth/guest") == true { return (200, Data(#"{"token":"t"}"#.utf8)) }
-            return (503, Data())   // /manager/chat は常に503
+            return (503, Data(#"{"retryable":true}"#.utf8))
         }
         let client = ChatClient(baseURL: URL(string: "https://test.local/api")!,
                                 session: StubChatURLProtocol.session(),
