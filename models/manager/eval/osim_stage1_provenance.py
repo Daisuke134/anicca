@@ -16,6 +16,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Sequence
@@ -74,6 +75,7 @@ def audit_osim_stage1_provenance(
     psych101_tolerance: float = 0.02,
     min_compute_units: float = 10.0,
     launch_target: dict[str, str] | None = None,
+    weights_path: Path | None = None,
 ) -> ProvenanceAuditReport:
     model_id = str(record.get("model_id") or "unknown").strip()
     provenance = str(record.get("provenance") or "unknown").strip()
@@ -84,12 +86,32 @@ def audit_osim_stage1_provenance(
 
     observed_sha = str(record.get("weights_sha256") or "").strip().lower()
     expected_sha = expected_original_sha256.strip().lower()
-    sha256_verified = bool(observed_sha) and observed_sha == expected_sha
-
-    if provenance == "original_stage1" and not sha256_verified:
+    valid_expected = re.fullmatch(r"[0-9a-f]{64}", expected_sha) is not None
+    valid_observed = re.fullmatch(r"[0-9a-f]{64}", observed_sha) is not None
+    if not valid_expected or not valid_observed:
+        failure_reasons.append("invalid_sha256_format")
+    matching_manifest = valid_expected and valid_observed and observed_sha == expected_sha
+    sha256_verified = False
+    if provenance == "original_stage1" and not matching_manifest:
         failure_reasons.append("original_stage1_sha256_mismatch")
-    if provenance == "retrained" and sha256_verified:
+    if provenance == "retrained" and matching_manifest:
         failure_reasons.append("retrained_labeled_with_original_hash")
+    if weights_path is None:
+        if provenance == "original_stage1":
+            failure_reasons.append("original_weights_file_required")
+    elif valid_observed:
+        try:
+            if not weights_path.is_file():
+                raise OSError("not a regular file")
+            actual_sha = compute_sha256(weights_path)
+        except OSError:
+            failure_reasons.append("unreadable_weights_file")
+        else:
+            sha256_verified = actual_sha == observed_sha
+            if not sha256_verified:
+                failure_reasons.append("weights_file_sha256_mismatch")
+            if provenance == "retrained" and valid_expected and actual_sha == expected_sha:
+                failure_reasons.append("retrained_bytes_match_original_hash")
 
     # Psych-101 baseline reproduction (must be non-synthetic with run_id)
     is_synth = record.get("is_synthetic")
@@ -149,6 +171,7 @@ def audit_osim_stage1_provenance(
 
     is_original_stage1_certified = (
         provenance == "original_stage1"
+        and matching_manifest
         and sha256_verified
         and psych101_reproduced
         and len(failure_reasons) == 0
@@ -173,6 +196,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--expected-sha256", required=True)
     parser.add_argument("--psych101-ref", required=True, type=float)
     parser.add_argument("--tolerance", type=float, default=0.02)
+    parser.add_argument("--weights", type=Path, help="Authorized local weights file; required to certify the original")
     parser.add_argument("--launch-model", help="Exact model name in the active-job inventory")
     parser.add_argument("--launch-suite", help="Exact suite name in the active-job inventory")
     args = parser.parse_args(argv)
@@ -187,6 +211,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         psych101_reference_score=args.psych101_ref,
         psych101_tolerance=args.tolerance,
         launch_target=target,
+        weights_path=args.weights,
     )
     print(json.dumps(report.to_dict(), indent=2, ensure_ascii=False, allow_nan=False))
     return 0 if report.passed else 1

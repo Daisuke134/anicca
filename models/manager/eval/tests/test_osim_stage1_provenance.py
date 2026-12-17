@@ -1,4 +1,7 @@
 import unittest
+import hashlib
+import tempfile
+from pathlib import Path
 
 from models.manager.eval.osim_stage1_provenance import audit_osim_stage1_provenance
 
@@ -25,15 +28,33 @@ class OsimStage1ProvenanceTests(unittest.TestCase):
         self.assertFalse(self._audit(launch_target={"model": "osim-8b"}).passed)
         self.assertTrue(self._audit(active_jobs=[job], launch_target={**target, "suite": "other"}).passed)
 
-    def _audit(self, *, minimum=10, launch_target=None, **values):
-        rec = {"model_id": "m", "provenance": "original_stage1", "weights_sha256": EXPECTED_HASH,
+    def test_original_certification_requires_verified_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            weights = Path(tmp) / "weights"
+            weights.write_bytes(b"fixture")
+            sha = hashlib.sha256(weights.read_bytes()).hexdigest()
+            self.assertFalse(self._audit(expected=sha, provenance="original_stage1", weights_sha256=sha).is_original_stage1_certified)
+            good = self._audit(expected=sha, provenance="original_stage1", weights_sha256=sha, weights_path=weights)
+            self.assertTrue(good.is_original_stage1_certified)
+            self.assertTrue(good.sha256_verified)
+            weights.write_bytes(b"wrong fixture")
+            bad = self._audit(expected=sha, provenance="original_stage1", weights_sha256=sha, weights_path=weights)
+            self.assertFalse(bad.passed)
+            self.assertFalse(bad.sha256_verified)
+            self.assertFalse(self._audit(expected="x"*64, weights_sha256="x"*64, weights_path=weights).passed)
+            self.assertFalse(self._audit(expected=sha, provenance="original_stage1", weights_sha256=sha, weights_path=Path(tmp)/"missing").passed)
+
+    def _audit(self, *, minimum=10, launch_target=None, expected=EXPECTED_HASH, weights_path=None, **values):
+        rec = {"model_id": "m", "provenance": "retrained", "weights_sha256": "b" * 64,
                "is_synthetic": False, "run_id": "run", "psych101_score": .640,
                "compute_units_remaining": 175.14, "active_jobs": [], **values}
         kwargs = {} if launch_target is None else {"launch_target": launch_target}
-        return audit_osim_stage1_provenance(rec, expected_original_sha256=EXPECTED_HASH,
+        if weights_path is not None:
+            kwargs["weights_path"] = weights_path
+        return audit_osim_stage1_provenance(rec, expected_original_sha256=expected,
                                            psych101_reference_score=.640, min_compute_units=minimum, **kwargs)
 
-    def test_original_stage1_certified_when_hash_and_psych101_match(self):
+    def test_matching_manifest_alone_cannot_certify_original(self):
         rec = {
             "model_id": "cmu-lti/osim-8b-stage1",
             "provenance": "original_stage1",
@@ -47,9 +68,10 @@ class OsimStage1ProvenanceTests(unittest.TestCase):
         report = audit_osim_stage1_provenance(
             rec, expected_original_sha256=EXPECTED_HASH, psych101_reference_score=0.640
         )
-        self.assertTrue(report.passed)
-        self.assertTrue(report.is_original_stage1_certified)
-        self.assertTrue(report.sha256_verified)
+        self.assertFalse(report.passed)
+        self.assertIn("original_weights_file_required", report.failure_reasons)
+        self.assertFalse(report.is_original_stage1_certified)
+        self.assertFalse(report.sha256_verified)
         self.assertTrue(report.psych101_reproduced)
 
     def test_retrained_cannot_certify_original_stage1(self):
