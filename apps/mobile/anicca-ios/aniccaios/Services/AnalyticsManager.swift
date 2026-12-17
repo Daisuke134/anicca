@@ -425,6 +425,7 @@ final class AnalyticsManager {
 
 enum AnalyticsEvent: String {
     case firstObservedOpen = "first_observed_open"
+    case paywallExitTapped = "paywall_exit_tapped"
     case paywallStageViewed = "paywall_stage_viewed"
     case chatAttemptStarted = "chat_attempt_started"
     case chatAttemptFinished = "chat_attempt_finished"

@@ -57,6 +57,14 @@ enum V13Analytics {
     }
 
     enum PaywallStage: String { case entry, compare, reminder, plans }
+    enum PaywallExit: String { case free, close }
+    static func paywallExit(_ action: PaywallExit, stage: PaywallStage, flowID: String) {
+        guard flowID == "v13-onboarding" || flowID == "v13-chat-gate" else { return }
+        AnalyticsManager.shared.track(.paywallExitTapped, properties: [
+            "flow_id": flowID, "stage": stage.rawValue, "action": action.rawValue
+        ])
+    }
+
     static func paywallStage(_ stage: PaywallStage, flowID: String) {
         guard flowID.hasPrefix("v13-") else { return }
         AnalyticsManager.shared.track(.paywallStageViewed, properties: [

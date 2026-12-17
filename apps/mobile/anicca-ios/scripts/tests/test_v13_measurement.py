@@ -97,6 +97,20 @@ class Measurement(unittest.TestCase):
         for stage in ('entry', 'compare', 'reminder', 'plans'):
             self.assertEqual(screens.count('paywallStage(.' + stage + ','), 1)
 
+    def test_explicit_exit_taps(self):
+        screens = (APP / "Onboarding/OnboardingBibleViews.swift").read_text()
+        self.assertIn('case paywallExitTapped = "paywall_exit_tapped"', MANAGER)
+        self.assertIn('onFree: { exitPaywall(.free) }', screens)
+        self.assertIn('Button(action: { exitPaywall(.close) })', screens)
+        self.assertEqual(screens.count('exitPaywall(.'), 2)
+        self.assertIn('onPurchaseSuccess: onPurchaseSuccess,', screens)
+        self.assertIn('V13Analytics.paywallExit(action, stage: intro, flowID: flowID)\n        onDismiss()', screens)
+        self.assertIn('guard flowID == "v13-onboarding" || flowID == "v13-chat-gate"', V13)
+        self.assertIn('"flow_id": flowID, "stage": stage.rawValue, "action": action.rawValue', V13)
+        for current, following in (("entry", "compare"), ("compare", "reminder"), ("reminder", "plans")):
+            section = screens.split("where intro == ." + current + ":")[1].split(".onAppear")[0]
+            self.assertIn("intro = ." + following, section)
+
     def test_destinations(self):
         tabs = (APP / 'V13/MainTabsView.swift').read_text()
         for idx, name in enumerate(['Chat', 'Interview', 'Future', 'Goals', 'Growth']):
