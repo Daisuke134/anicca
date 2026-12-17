@@ -61,7 +61,7 @@ header nav a[href="#leaderboard"]{display:inline-flex}
  #leaderboard .mbchart{margin:20px 0}
 }
 @media(max-width:359px){header nav a[href="#leaderboard"]{font-size:12px}header nav{gap:7px}}
-#pathway{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-top:36px;align-items:stretch}
+#pathway{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:18px;padding-top:36px;align-items:stretch}
 #pathway a{display:grid;grid-template-columns:1fr auto;gap:6px;align-content:start;align-items:center;text-decoration:none;color:#254638;background:#edf2ea;border-radius:16px;padding:20px;white-space:normal;min-width:0}
 #pathway a:nth-child(2){background:#f2eee2;color:#674d2f}
 #pathway a:last-child{background:#f7ebe6;color:#7b4433}
@@ -139,9 +139,34 @@ header nav a[href="#leaderboard"]{display:inline-flex}
 .miss-input input{display:block;width:100%;accent-color:#305744;min-height:40px;margin:2px 0 8px;cursor:pointer}
 #risk-output>div{border-bottom:1px solid #c7d6c7;padding:6px 0;font-variant-numeric:tabular-nums}
 
+#explorer{margin:32px 0 44px;padding:clamp(12px,3vw,30px);border:1px solid var(--line);background:white;border-radius:22px;overflow-wrap:anywhere}
+#explorer h2{font-size:clamp(25px,4vw,36px);margin:0;max-width:none}
+#explorer .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:12px 18px}
+#explorer label{display:block;min-width:0;font-size:14px;font-weight:600}
+#explorer :is(input,select,button){font-weight:400;line-height:1.4;font-family:inherit;font-size:16px;min-height:46px;color:var(--ink);background:#faf9f5;border:1px solid #84968d;border-radius:10px;padding:9px}
+#explorer :is(input,select){display:block;margin-top:4px;width:100%;text-overflow:ellipsis}
+#explorer button{cursor:pointer;background:transparent;border:0;color:#215342;text-decoration:underline;text-underline-offset:4px}
+#explorer .summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:10px 0;font-size:14px;color:#405e52}
+#explorer figure{margin:18px 0 10px}
+#explorer h3{font-weight:600;line-height:1.35;font-family:inherit;font-size:clamp(19px,3vw,25px)}
+#explorer .mbrow{grid-template-columns:1.6em minmax(0,1.4fr) minmax(14%,1fr) auto;gap:clamp(5px,1vw,14px)}
+#find-original{font-size:15px;text-underline-offset:4px}
+
 </style></head><body id="top"><main class="mb"><header><a href="/ja">Anicca　/　ManagerBench</a><a href="/managerbench">English</a></header>
 <span class="label">Anicca Research　·　2026.12.15</span>
 <h1>人の行動を予測するのが得意なモデルは？</h1><p class="intro">ある国の世論を再現できても、一人の次の行動は外れることがあります。歩きそうな人を当てても、通知で歩く人が増えるとは限りません。この違いを確かめるために、課題ごとに比べます。</p>
+<section hidden id="explorer" aria-labelledby="explore-heading">
+<h2 id="explore-heading">課題ごとにモデルを比較</h2>
+<p>順位は課題ごとのものです。絞り込んでも元の順位を表示します。</p>
+<div class="filters">
+<label>モデル・課題・地域<input id="find-model" type="search" placeholder="例　Claude、日本"></label>
+<label>分野<select id="find-group"><option value="">すべての分野</option></select></label>
+<label>課題<select id="find-task"></select></label>
+<label>並べ替え<select id="find-order"><option value="rank">元の順位</option><option value="name">モデル名</option></select></label>
+</div>
+<div class="summary"><output id="find-count" aria-live="polite"></output><button type="button" id="find-reset">リセット</button></div>
+<div id="find-result"></div><a id="find-original">全結果と出典を見る ↓</a>
+</section>
 <nav class="mb-tabs"><a href="#matched-pilot">発話判断の総合</a><a href="#um">既存ベンチマーク</a><a href="#jp">世論</a><a href="#tact">声をかける判断</a><a href="#fdb_pause_syn">音声対話</a><a href="#direct">個人</a><a href="#humans">集団</a><a href="#tides">人のシミュレーション</a><a href="#life">協働</a><a href="#offer-ab">介入</a><a href="#comedy">笑い</a><a href="#paired">横断比較の試算</a><a href="#clinging">Aniccaの社内試験</a><a href="#reports">Humans&amp;</a><a href="#credits">出典</a></nav>
 <h2 id="overview">課題ごとの首位</h2>
 <p>試験名から全参加者を確認できます。横線はManagerの比較可能な結果がない項目です。末尾の7行は公開データを使った自社分析で、ほかは外部の公表結果です。数値上の首位でも、差が確かとは限りません。</p>
@@ -852,4 +877,65 @@ header nav a[href="#leaderboard"]{display:inline-flex}
 <h3>出典と加工内容</h3>
 <p>Liu, Kaneko &amp; Chu · <a href="https://doi.org/10.1609/aaai.v40i44.41102">AAAI 2026</a> · WVS Wave 7. Binz et al. · <a href="https://huggingface.co/datasets/marcelbinz/Psych-101">Psych-101</a> · Apache 2.0. Collective risk experiment · <a href="https://zenodo.org/records/6561426">Zenodo</a> · CC0.</p>
 <p>Klasnja et al. · <a href="https://doi.org/10.1093/abm/kay067">HeartSteps V1</a>. Ryosuke Kohita &amp; Seiichiro Yoshioka · <a href="https://github.com/CyberAgentAILab/mame-re">MaMe-Re</a> · CyberAgent AI Lab. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Aniccaが対象機会を抽出し、欠測を処理して方策を評価しました。笑いの比較は文章と評点をペアにして集計しました。</p>
-<a href="/ja#surfaces">アニッチャの活動</a>　<a href="#top">先頭に戻る</a></footer></main></body></html>
+<a href="/ja#surfaces">アニッチャの活動</a>　<a href="#top">先頭に戻る</a></footer></main><script>(() => {
+  const root = document.getElementById('explorer');
+  const get = key => document.getElementById('find-' + key);
+  const input = get('model'), group = get('group'), task = get('task'), order = get('order');
+  const result = get('result'), original = get('original'), count = get('count');
+  const ja = document.documentElement.lang === 'ja';
+  const normalize = value => value.normalize('NFKC').toLowerCase().trim();
+  const names = new Intl.Collator(document.documentElement.lang, {numeric:true, sensitivity:'base'});
+  const charts = Array.from(document.querySelectorAll('figure[data-bench]'), figure => {
+    const category = figure.closest('section').querySelector('h2').textContent;
+    const title = figure.querySelector('h3').textContent + ' · ' + figure.previousElementSibling.textContent;
+    const rows = Array.from(figure.querySelectorAll('.mbrow'), node =>
+      ({node, name:node.querySelector('em').firstChild.textContent}));
+    return {figure, category, title, rows, terms:normalize(category + ' ' + title + ' ' + figure.id)};
+  });
+  const modelNames = new Set(charts.flatMap(c => c.rows.map(row => normalize(row.name).split(/\s+/)[0])));
+  for (const label of new Set(charts.map(c => c.category))) group.add(new Option(label,label));
+
+  function render() {
+    const previous = task.value;
+    const tokens = normalize(input.value).split(/\s+/).filter(Boolean);
+    const matches = [];
+    for (const chart of charts) {
+      if (group.value && chart.category !== group.value) continue;
+      const modelTerms = tokens.filter(word => modelNames.has(word) || !chart.terms.includes(word));
+      const rows = chart.rows.filter(row => modelTerms.every(word => normalize(row.name).includes(word)));
+      if (rows.length) matches.push({chart,rows});
+    }
+    task.replaceChildren(...matches.map(({chart}) => new Option(chart.title,chart.figure.id)));
+    if (matches.some(m => m.chart.figure.id === previous)) task.value = previous;
+    task.disabled = order.disabled = original.hidden = !matches.length;
+    result.replaceChildren();
+    if (!matches.length) {
+      original.removeAttribute('href');
+      count.textContent = ja ? '該当する結果はありません。条件を変更してください。' : 'No results. Try another model or category.';
+      return;
+    }
+    const {chart,rows} = matches[task.selectedIndex];
+    if (order.value === 'name') rows.sort((a,b) => names.compare(a.name,b.name));
+    const copy = chart.figure.cloneNode(true);
+    copy.removeAttribute('id');
+    copy.removeAttribute('data-bench');
+    copy.querySelectorAll('.mbrow').forEach(node => node.remove());
+    copy.querySelector('figcaption').before(...rows.map(row => row.node.cloneNode(true)));
+    result.append(copy);
+    original.href = '#' + chart.figure.id;
+    count.textContent = ja
+      ? matches.length + '課題が一致　この課題の' + chart.rows.length + '件中' + rows.length + '件を表示'
+      : matches.length + (matches.length === 1 ? ' task' : ' tasks') + ' · Showing ' + rows.length + ' of ' + chart.rows.length + ' results in this task';
+  }
+  input.addEventListener('input', render);
+  for (const el of [group,task,order]) el.addEventListener('change', render);
+  get('reset').addEventListener('click', () => {
+    input.value = group.value = task.value = '';
+    order.value = 'rank';
+    render();
+    input.focus();
+  });
+  render();
+  root.hidden = false;
+})();
+</script></body></html>

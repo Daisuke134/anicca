@@ -1,4 +1,4 @@
-"""Build both static comparison articles and the two connected homepage sections."""
+"""Build localized comparison articles and compact homepage entry points."""
 import html, hashlib, json, re
 from pathlib import Path
 from collections import defaultdict
@@ -97,9 +97,14 @@ def proactive(d):
 def pathway():
     tiles=[
         ('model', 'Manager', t('Model','モデル'), t('Listen, joke or wait?','聞く、笑わせる、待つ。'), 'M3 24h7l5-12 7 24 7-29 6 22 5-5h6'),
-        ('leaderboard','ManagerBench',t('Evaluation','評価'),t('Compare decisions on the same task.','同じ課題で判断を比べる。'), 'M6 12h32M6 24h20M6 36h12'),
+        ('leaderboard','ManagerBench',t('Evaluation','評価'),t('Compare how models predict behavior and choose when to help.','行動予測と声をかけるタイミングを比較。'), 'M6 12h32M6 24h20M6 36h12'),
         ('surfaces','Anicca',t('Interventions','介入'),t('From an iPhone to a live audience.','iPhoneから舞台まで。'), 'M5 9h31v20H20L9 38v-9H5ZM13 18h1m7 0h1m7 0h1M36 17h7v20h-3v6l-9-6h-8')]
-    links=''.join(f'<a href="#{key}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="{path}"/></svg><span>{label}</span><strong>{name}</strong><span>{sub}</span></a>' for key,name,label,sub,path in tiles)
+    links=''
+    for key,name,label,sub,path in tiles:
+        target=f'id="leaderboard" href="{slug}"' if key=='leaderboard' else f'href="#{key}"'
+        if key=='leaderboard':
+            sub+='<br><b>'+t('Explore ManagerBench','モデルを比較する')+' →</b>'
+        links+=f'<a {target}><svg viewBox="0 0 48 48" aria-hidden="true"><path d="{path}"/></svg><span>{label}</span><strong>{name}</strong><span>{sub}</span></a>'
     return f'<nav id="pathway" class="wrap" aria-label="{t("How Anicca works","アニッチャの仕組み")}">{links}</nav>'
 
 def country_explorer(home=False):
@@ -485,31 +490,22 @@ def build_data(lang):
     d["net"]=dict(d["life"],label="Slice of Life · Net",sample=extra[0]['scope'][lang],question=t("What if we count the burden of the conversation?","会話の負担を差し引くと？"),metric=t("Net score","差引点"),info=extra[0]["caveat"][lang],rows=rank([(r["model"],r["net"]) for r in extra[0]["rows"]]))
     return d
 
-def highlights(d):
-    options={'um':t('Overall · BehaviorBench','総合 · BehaviorBench'),'wvs66':t('66 locations','66地域'),'paired':t('Manager vs Qwen','Manager対Qwen'),'individual':t('Individual','個人'),'distribution':t('Distribution','分布'),'hbb':'Kaggle','simbench':'SimBench','socsci':'SocSci210','jp':t('Japan','日本'),'kr':t('South Korea','韓国'),'us':t('US','米国'),'direct':'Manager · Psych-101','tact':'TactBench','reach':'ReachOut','fdb_pause_candor':t('Voice pauses','声の間'),'fdb_interrupt_relevance':t('Interruptions','割り込み'),'teams':t('Groups','集団'),'tides':'Persimmon','life':'Ampersand','net':t('Net score','差引点'),'offer-ab':'HeartSteps','comedy':t('Comedy','笑い')}
-    buttons=''.join(f'<button type="button" aria-controls="home-{i}" aria-pressed="false">{label}</button>' for i,label in options.items())
-    figures=''.join(figure(i,d[i],True) for i in options)
-    return f'''<section id="leaderboard"><div class="wrap"><p class="kicker">ManagerBench　/　2026.12.15</p>
-<h2>{t('Who can predict what people do next?','人の次の行動を、どのモデルが読めるか。')}</h2>
-<p class="intro">{t('BehaviorBench puts Be.FM-1.5-70B first overall, Claude Opus 5 first for individuals and Be.FM-1.5-4B first for distributions. Gemma 3 4B with a rubric led TactBench on interruption cost.','BehaviorBenchの総合首位はBe.FM-1.5-70B。個人ならClaude Opus 5、集団の分布ならBe.FM-1.5-4Bです。TactBenchで割り込みコストが最も低かったのは判断基準を与えたGemma 3 4Bでした。')}</p>
-<div class="mb-tabs" role="group" aria-label="{t('Choose a comparison','比較を選ぶ')}">{buttons}</div>
-<div class="mbpanels" aria-live="polite">{figures}</div>
-<a class="mb-chart-link" href="{slug}">{t('See every model, source and method','全モデルの比較表と詳しい解説を読む')} →</a>
-<p class="mb-caption">{t('The preview above shows up to five entries. Country results come from Liu, Kaneko and Chu. Humans& reports its own model tests. Anicca evaluates Manager. The scores do not establish a universal winner.','上のグラフには上位5件まで表示。国別の数値はLiu・Kaneko・Chuの論文から引用。Humans&の公表試験とAniccaによるManagerの評価は、条件ごとに掲載しています。')}</p>{matched_pilot(True)}
-{choice_study(True)}{push_pull(True)}{country_explorer(True)}{matched_tact(True)}
-<p><a href="{slug}#compare">{t("Compare models on a study your team already ran","自社の調査結果でモデルを比較する相談はこちら")} →</a></p></div></section>
-<script>
-(()=>{{
- const b=document.getElementById('leaderboard'), buttons=b.querySelectorAll('button[aria-controls]');
- function choose(active){{
-  for(const button of buttons){{
-   button.setAttribute('aria-pressed',String(button===active));
-   document.getElementById(button.getAttribute('aria-controls')).hidden=button!==active;
+def legacy_links(d):
+    # Resolve old bookmarks only to known article anchors. Keep #leaderboard on the card.
+    ids=json.dumps(list(d))
+    return f'''<script>
+(() => {{
+  const charts = new Set({ids});
+  const sections = new Set(['matched-pilot','choice-study','push-pull','countries','manager-check','wvs-title']);
+  function followBookmark() {{
+    const id = location.hash.slice(1);
+    const chart = id.startsWith('home-') && charts.has(id.slice(5));
+    const target = chart ? id.slice(5) : id === 'wvs-pick' ? 'countries' : sections.has(id) ? id : '';
+    if (target) location.replace('{slug}#' + target);
   }}
- }}
- for(const button of buttons)button.addEventListener('click',()=>choose(button));
- choose(buttons[0]);
-}})()
+  addEventListener('hashchange', followBookmark);
+  followBookmark();
+}})();
 </script>'''
 
 def home(lang,d):
@@ -521,10 +517,10 @@ def home(lang,d):
     h=re.sub('<details><summary>(?:Beyond the app|アニッチャの活動と研究)</summary>.*?</section></details>','',h,flags=re.S)
     h=re.sub('<nav>.*?</nav>',f'<nav><a href="#surfaces">{t("Projects","活動")}</a><a href="#leaderboard">{t("Rankings","ランキング")}</a><a href="#app">{t("App","アプリ")}</a><a href="#benchmarks">{t("Research","研究")}</a><a href="/blog">{t("Articles","記事")}</a>'+re.search(r'<a class="lang"[^>]+>[^<]+</a>',h)[0]+'</nav>',h,count=1)
     h=re.sub('<a class="down" href="#[^"]+">.*?</a>',f'<a class="down" href="#surfaces">{t("From chat to live comedy","チャットから舞台まで")} <span aria-hidden="true">↓</span></a>',h)
-    h=h.replace('<section class="band" id="app">','<!--board-start-->'+pathway()+surfaces()+highlights(d)+ '<!--board-end--><section class="band" id="app">')
+    h=h.replace('<section class="band" id="app">','<!--board-start-->'+pathway()+surfaces()+legacy_links(d)+ '<!--board-end--><section class="band" id="app">')
     h=re.sub(r'<h2 id="model">.*?</p><a class="reading-link"',f'''<h2 id="model">{t("How does Anicca choose a reply?","アニッチャはどう返事を選ぶ？")}</h2>
 <p class="lead">{t("Anicca’s iPhone chat calls Manager. In the next chat build, Manager compares two replies and silence by estimating how helpful or intrusive each might be. Some earlier chat and comedy flows skip that comparison. We haven’t verified it on every App Store conversation.","iPhoneのアニッチャはManagerに返答を求めます。次版の通常チャットでは、Managerが返答案2つと沈黙を比較し、助けになるか、負担にならないかを予測します。旧版や一部のコメディには比較を通らない経路があり、公開版の全会話での動作は確認できていません。")}</p>
-<p class="lead">{t("AniccaWorld lets us study possible reactions. ManagerBench checks predictions against people’s choices or a stated reference. The models below are test candidates. We have yet to measure the effect on distress in the app.","AniccaWorldで反応をシミュレーションし、ManagerBenchで予測と実際の選択や事前に決めた基準を照合します。以下は候補モデルの試験結果です。アプリで苦しさが軽くなったかは別に確かめます。")}</p><a class="reading-link"''',h,flags=re.S)
+<p class="lead">{t("AniccaWorld lets us study possible reactions. ManagerBench checks predictions against people’s choices or a stated reference. ManagerBench shows the evaluation results. We have yet to measure the effect on distress in the app.","AniccaWorldで反応をシミュレーションし、ManagerBenchで予測と実際の選択や事前に決めた基準を照合します。評価結果はManagerBenchで確認できます。アプリで苦しさが軽くなったかは別に確かめます。")}</p><a class="reading-link"''',h,flags=re.S)
     texts=[t('This is just the app I wanted! It’s so gentle and supportive that I feel much calmer.','こういうアプリがほしかった！優しく寄り添ってくれるので、とても落ち着きます。'),t('Great for changing your behaviors','行動を変えるのにぴったりです'),t('I love that it does more than send reminders. It helps me actually follow through!','ただ通知してくれるだけじゃなくて、やれるように誘導してくれるのがめっちゃいい！')]
     reviews=''
     for text,date,original in zip(texts,['2026-11-23','2026-11-15','2025-12-01'],['ja','en','ja']):
@@ -577,9 +573,22 @@ th{{position:sticky;top:0;background:#e4ebe1;z-index:1}}td:first-child,th:first-
 td:first-child{{background:#faf9f5}}th:first-child{{z-index:2}}
 #guide{{padding:clamp(18px,4vw,42px);background:#e8efe4;margin:35px 0}}.mb footer{{font-size:15px;border-top:1px solid var(--line);padding:22px 0}}
 {css}
+{(D/'explorer.css').read_text()}
 </style></head><body><main class="mb"><header><a href="/{lang}">Anicca　/　ManagerBench</a><a href="{other}">{t("日本語","English")}</a></header>
 <span class="label">Anicca Research　·　2026.12.15</span>
 <h1>{title}</h1><p class="intro">{intro}</p>
+<section hidden id="explorer" aria-labelledby="explore-heading">
+<h2 id="explore-heading">{t('Compare models by task','課題ごとにモデルを比較')}</h2>
+<p>{t('Ranks apply to one task and stay fixed when you filter.','順位は課題ごとのものです。絞り込んでも元の順位を表示します。')}</p>
+<div class="filters">
+<label>{t('Model, task or region','モデル・課題・地域')}<input id="find-model" type="search" placeholder="{t('Try Claude or Japan','例　Claude、日本')}"></label>
+<label>{t('Category','分野')}<select id="find-group"><option value="">{t('All categories','すべての分野')}</option></select></label>
+<label>{t('Task','課題')}<select id="find-task"></select></label>
+<label>{t('Sort by','並べ替え')}<select id="find-order"><option value="rank">{t('Original rank','元の順位')}</option><option value="name">{t('Model name','モデル名')}</option></select></label>
+</div>
+<div class="summary"><output id="find-count" aria-live="polite"></output><button type="button" id="find-reset">{t('Reset','リセット')}</button></div>
+<div id="find-result"></div><a id="find-original">{t('Open full chart and source','全結果と出典を見る')} ↓</a>
+</section>
 <nav class="mb-tabs"><a href="#matched-pilot">{t("When to speak","発話判断の総合")}</a>{nav}<a href="#reports">Humans&amp;</a><a href="#credits">{t('Sources','出典')}</a></nav>
 {overview(d)}
 {matched_pilot()}
@@ -618,7 +627,7 @@ td:first-child{{background:#faf9f5}}th:first-child{{z-index:2}}
 <h3>{t('Sources and reuse','出典と加工内容')}</h3>
 <p>Liu, Kaneko &amp; Chu · <a href="https://doi.org/10.1609/aaai.v40i44.41102">AAAI 2026</a> · WVS Wave 7. Binz et al. · <a href="https://huggingface.co/datasets/marcelbinz/Psych-101">Psych-101</a> · Apache 2.0. Collective risk experiment · <a href="https://zenodo.org/records/6561426">Zenodo</a> · CC0.</p>
 <p>Klasnja et al. · <a href="https://doi.org/10.1093/abm/kay067">HeartSteps V1</a>. Ryosuke Kohita &amp; Seiichiro Yoshioka · <a href="https://github.com/CyberAgentAILab/mame-re">MaMe-Re</a> · CyberAgent AI Lab. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. {t('Anicca selected eligible occasions, handled missing steps and estimated policies. We formed pairs from text descriptions and ratings for the humor comparisons.','Aniccaが対象機会を抽出し、欠測を処理して方策を評価しました。笑いの比較は文章と評点をペアにして集計しました。')}</p>
-<a href="/{lang}#surfaces">{t('Anicca projects','アニッチャの活動')}</a>　<a href="#top">{t('Back to top','先頭に戻る')}</a></footer></main></body></html>'''
+<a href="/{lang}#surfaces">{t('Anicca projects','アニッチャの活動')}</a>　<a href="#top">{t('Back to top','先頭に戻る')}</a></footer></main><script>{(D/'explorer.js').read_text()}</script></body></html>'''
     return body.replace('<body>','<body id="top">')
 
 manifest=BASE/'route-manifest.json'
