@@ -3,8 +3,15 @@
   "name": "Anicca Aside — Quiet Behavioral Intervention",
   "version": "0.1.0",
   "description": "Check for a gentle break suggestion based on time on a tab and recent tab switches while the side panel is open.",
+  "minimum_chrome_version": "114",
   "permissions": ["sidePanel"],
   "incognito": "not_allowed",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
   "background": {
     "service_worker": "background.js",
     "type": "module"
@@ -13,6 +20,12 @@
     "default_path": "sidepanel.html"
   },
   "action": {
-    "default_title": "Open Anicca Aside"
+    "default_title": "Open Anicca Aside",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
   }
 }
