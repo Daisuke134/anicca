@@ -400,3 +400,22 @@ Grounded in `humans&`'s public model-card gaps (Conflict Handling `30%`, Teamwor
   - **A-9 (`docs/research/manager/articles/2026-12-11-humansand-full-teardown-en.md`):** Maintain as the single authoritative, continuously updated public guide to `humans&` (Persimmon, Ampersand v0.1, &Tutor/Aside, Boba, Co-Coding, and 5-Axis Group Chat Eval).
 - **Added to Category B (Autonomous Team Distribution Lane — `@command-code` / `@gemini`):**
   - Publish the updated `humans&` definitive guide to `aniccaai.com/blog/manager-humansand-ampersand-en` and distribute tailored native formats across X (`@diceai0`), Substack, LinkedIn, Medium, and Note (JP summary), plus run live operational Boba group-chat trace captures (consented, zero-PII) to feed A-8.
+
+---
+
+## 19. Implicit-Goal iOS UX, Data Expansion Engine, `raven-1` Full-Traffic Evals & `Nibbling` Task Auditing (v2.12 — 2026-12-17 JST)
+
+### 19.1 Product Decision: Remove Explicit Goal-Checklist Friction in iOS Chat
+- **Founder Decision (2026-12-17):** Remove explicit multi-goal checklist UI prompts ("select / check your 2 goals") from the iOS chat surface. All Anicca users share the same underlying human goal (**reducing clinging and fundamental suffering**); forcing users to declare and tick explicit goals adds avoidable **interaction cost** and cognitive friction.
+- **To-Be Architecture:** Infer latent user state and implicit short-term needs silently inside `TemporalPersonalGraph` + `Ontology v2` (`Stimulus → SufferingState → Mechanism → Outcome`), keeping the surface UX calm and minimal (`pass` by default).
+
+### 19.2 Data Acquisition & Auditing Upgrade (Closing the Missing Data Equation)
+Adopted directly from **LangChain `raven-1`** (Dec 16, 2026) and **Base Labs `Nibbling`** (Dec 16, 2026):
+1. **Full-Traffic Trajectory Indexing (`langchain/raven-1` via OpenRouter, ZDR-compliant):**
+   - Run `raven-1` (`$0.00075/req + $0.0025/1M input`, P50 `0.44s`, up to 5M context) over **100% of consented production/audit trajectories** (iOS, Voice, YouTube Live, team Boba operational audits) to index failure modes and exact **evidence spans** (replaces sparse sampling). Always calibrate against R-11 human labels (`TPR/TNR >= 0.85`).
+2. **Aggressive Task & Grader Auditing (`Nibbling` 11.4% Rule):**
+   - Before any RL/DPO run (`R-12`), audit early rollouts to purge prompt-injection-vulnerable judges, context-blind graders accepting `"ok"`/empty replies, and verbosity/coaching reward hacks.
+   - Calibrate synthetic/simulated tasks to the **20%–50% base-model pass-rate band** so RL receives clean gradient signal.
+3. **Expanded Human-Conversation & Open RL Data Lanes (Strict License Separation):**
+   - **Trainable (Permissive / First-Party):** Consented real iOS/Voice/YouTube/Boba traces (`is_synthetic=False`), real-prefix simulation rollouts in `AniccaWorld`, `Oogiri-Master`, `MaMe-Re` (CC BY 4.0), and `baselabs/nibbling-environments` Apache-2.0 tasks (`causal-structure-lab`, `structured-authoring`, etc.) + `multichallenge-2603` (CC-BY-4.0).
+   - **Eval-Only (NEVER Train):** `BehaviorBench` (CC BY-NC-ND 4.0), `SimBench` (CC BY-NC-SA 4.0), and `baselabs/nibbling` weights (`baseten-non-commercial-research` — do NOT embed weights commercially; adopt the **Multi-Teacher On-Policy Distillation / MOPD** recipe onto MIT `OSim-8B`).
