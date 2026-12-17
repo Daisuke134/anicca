@@ -12,6 +12,7 @@ Enforces:
 from __future__ import annotations
 
 import hashlib
+import math
 import re
 from dataclasses import asdict, dataclass
 from datetime import date
@@ -48,6 +49,20 @@ def _parse_date(val: Any) -> date | None:
         return None
 
 
+def _identifier(value: Any) -> str:
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _nonnegative_finite_revenue(value: Any) -> float | None:
+    if type(value) not in (int, float):
+        return None
+    try:
+        revenue = float(value)
+    except OverflowError:
+        return None
+    return revenue if math.isfinite(revenue) and revenue >= 0 else None
+
+
 def audit_acquisition_campaigns(
     campaigns: Iterable[dict[str, Any]],
     *,
@@ -61,6 +76,9 @@ def audit_acquisition_campaigns(
     seen_draft_hashes: dict[str, str] = {}
     duplicate_draft_ids: list[str] = []
 
+    seen_campaign_ids: set[str] = set()
+    seen_post_ids: set[str] = set()
+
     total = 0
     attributed = 0
     total_downloads = 0
@@ -70,8 +88,16 @@ def audit_acquisition_campaigns(
 
     for idx, c in enumerate(campaigns):
         total += 1
-        cid = str(c.get("campaign_id") or c.get("post_id") or f"campaign#{idx}").strip()
+        campaign_id = _identifier(c.get("campaign_id"))
+        post_id = _identifier(c.get("post_id"))
+        cid = campaign_id or post_id or f"campaign#{idx}"
         c_violations: list[str] = []
+        if not (campaign_id or post_id):
+            c_violations.append("missing_campaign_or_post_id")
+        if campaign_id and campaign_id in seen_campaign_ids:
+            c_violations.append("duplicate_campaign_id")
+        if post_id and post_id in seen_post_ids:
+            c_violations.append("duplicate_post_id")
 
         if c.get("approval_status") != "approved":
             c_violations.append("unapproved_campaign_post")
@@ -97,30 +123,38 @@ def audit_acquisition_campaigns(
         if not (post_start and post_end and asc_start and asc_end):
             c_violations.append("missing_or_invalid_window_dates")
         else:
+            if post_start > post_end or asc_start > asc_end:
+                c_violations.append("reversed_date_window")
             if post_end > cutoff or asc_end > cutoff:
                 c_violations.append("incomplete_open_date_window")
             if (post_start, post_end) != (asc_start, asc_end):
                 c_violations.append("mismatched_post_and_store_windows")
 
         # Funnel numeric validation
-        dl = c.get("first_downloads", 0)
-        fv = c.get("first_value", 0)
-        ret = c.get("d7_retained", 0)
-        paid = c.get("paid_usd", 0.0)
-        if any(isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0 for v in (dl, fv, ret, paid)):
+        dl = c.get("first_downloads")
+        fv = c.get("first_value")
+        ret = c.get("d7_retained")
+        paid = _nonnegative_finite_revenue(c.get("paid_usd"))
+        if any(type(v) is not int or v < 0 for v in (dl, fv, ret)) or paid is None:
             c_violations.append("invalid_funnel_metrics")
         elif fv > dl or ret > dl:
             c_violations.append("funnel_monotonicity_violation")
+        elif not math.isfinite(total_paid_usd + paid):
+            c_violations.append("funnel_revenue_total_overflow")
 
         if c_violations:
             for reason in c_violations:
                 violations.append({"campaign_id": cid, "reason": reason})
         else:
             attributed += 1
-            total_downloads += int(dl)
-            total_first_value += int(fv)
-            total_retained += int(ret)
-            total_paid_usd += float(paid)
+            if campaign_id:
+                seen_campaign_ids.add(campaign_id)
+            if post_id:
+                seen_post_ids.add(post_id)
+            total_downloads += dl
+            total_first_value += fv
+            total_retained += ret
+            total_paid_usd += paid
 
     return AcquisitionAuditReport(
         total_campaigns=total,

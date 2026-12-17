@@ -72,5 +72,31 @@ class AcquisitionAttributionAuditTests(unittest.TestCase):
         self.assertIn("duplicate_draft_text_of:d1", reasons)
 
 
+    def test_rejects_invalid_metrics_and_reversed_windows_without_counting(self):
+        for invalid in (
+            _make_campaign(paid_usd=float("nan")),
+            _make_campaign(paid_usd=float("inf")),
+            _make_campaign(first_downloads=12.5),
+            _make_campaign(post_window_start="2026-12-16", post_window_end="2026-12-10",
+                           store_window_start="2026-12-16", store_window_end="2026-12-10"),
+            {key: value for key, value in _make_campaign().items() if key != "paid_usd"},
+            _make_campaign(campaign_id=" "),
+        ):
+            with self.subTest(invalid=invalid):
+                report = audit_acquisition_campaigns([invalid], closed_through_date="2026-12-16")
+                self.assertFalse(report.passed)
+                self.assertEqual(report.attributed_campaigns, 0)
+
+    def test_repeated_campaign_or_post_identity_never_counts_twice(self):
+        for rows in (
+            [_make_campaign(), _make_campaign(draft_text="Different text")],
+            [_make_campaign(post_id="post-1"), _make_campaign(campaign_id="another-label",
+                 post_id="post-1", draft_text="Different text")],
+        ):
+            report = audit_acquisition_campaigns(rows, closed_through_date="2026-12-16")
+            self.assertFalse(report.passed)
+            self.assertEqual(report.attributed_campaigns, 1)
+
+
 if __name__ == "__main__":
     unittest.main()
