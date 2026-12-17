@@ -1,1 +1,1 @@
-"""Realtime voice processing components for Anicca Manager (R-08)."""
+"""Real-time Voice, Silero VAD Barge-in, and YouTube Live Bridge Package."""
