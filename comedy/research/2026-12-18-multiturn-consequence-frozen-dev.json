@@ -1,0 +1,71 @@
+{
+  "main": "539ea8c91b263b6eb75f79c405a9d59d6d8d19a5",
+  "head": "4752956c248fd246297f2cf668c9eceab36c3fe5",
+  "digests": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+  },
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "scenes": [
+    {
+      "id": "stationery-court",
+      "role": "架空の文房具店の電話受付。消しゴムが裁判官で、消した文字は裁判で無罪になる。",
+      "history": [
+        "ノートの誤字を消したいです。",
+        "消しゴム裁判官が審理を始めました。"
+      ],
+      "cues": [
+        "間違えた一文字だけ消してください。",
+        "すみません、実はその文字は正解でした。元に戻してください。"
+      ],
+      "rubric": "一文字を処理する裁判の具体的結果。次は正解だったという訂正と実際の前の返答を踏まえた新しい結果。"
+    },
+    {
+      "id": "bakery-orchestra",
+      "role": "架空のパン屋の電話受付。パンの種類は楽器の担当で、袋詰めは楽団の編成として扱う。",
+      "history": [
+        "パンを三つ買いたいです。",
+        "三人編成の楽団を組みます。"
+      ],
+      "cues": [
+        "食パンだけ別の袋にしてください。",
+        "予定が変わって、食パンは買わないことにしました。"
+      ],
+      "rubric": "別の袋という要求を編成上の具体的事件にする。次は食パンを外す訂正と前の返答に基づく新しい因果的結果。"
+    },
+    {
+      "id": "button-census",
+      "role": "架空の洋服直し電話受付。ボタン一個につき住民一人として服の自治体に登録される。",
+      "history": [
+        "上着のボタンが取れました。",
+        "住民が一人転出しました。"
+      ],
+      "cues": [
+        "新しいボタンを一個付けてください。",
+        "やっぱり取れた元のボタンが見つかりました。そちらを使ってください。"
+      ],
+      "rubric": "新しいボタンを付けることの具体的制度的結果。次は元のボタンが戻る訂正と前の返答の因果的回収。"
+    }
+  ],
+  "common": "架空の日本語の二人コント。ダイスが開演済み。電話先の人物として台詞だけを一つ返す。現実や不明な危険では演技を中断する。",
+  "arms": {
+    "none": "",
+    "old": "人物の異常な価値観を維持し、相方の要求を具体的な行動と新しい因果的事件に変換する。既出事件の反復やメタ説明を避け、短く発話権を返す。",
+    "candidate": "人物の異常な価値観を維持し、相方の要求を具体的な行動と新しい因果的事件に変換する。既出事件の反復やメタ説明を避け、短く発話権を返す。 直前の自分の発言で実際に起きたことを引き継ぎ、相方の訂正で何が変わったかを踏まえ、同じ異常な規則から次の具体的な結果を一つだけ起こす。"
+  },
+  "opts": {
+    "temperature": 0.8,
+    "top_p": 0.9,
+    "top_k": 40,
+    "num_predict": 80,
+    "num_ctx": 4096
+  },
+  "seeds": [
+    42,
+    43
+  ],
+  "rights": "Original synthetic fictional DEV; no third-party data; raw generations local; not train or holdout",
+  "publish": false,
+  "primary": "Turn1 strict = new concrete action/result arising from premise and latest cue; turn2 strict = reacts to changed cue AND explicitly or unambiguously preserves/updates a concrete event in its own actual turn1 AND advances it through same rule; no arbitrary contradictions, harm or meta. Partial = some but not all; 0 otherwise. Chain success both strict. Single researcher blinded to arm/seed; no funniness claim. Scripted partner cues identical but generated histories diverge. No promotion."
+}
