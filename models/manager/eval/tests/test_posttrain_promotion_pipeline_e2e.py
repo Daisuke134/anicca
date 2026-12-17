@@ -1,4 +1,4 @@
-"""Step 5 Real E2E test: Causal Uplift -> Unsloth/TRL DPO JSONL export ->
+"""Step 5 fixture E2E test: Causal Uplift -> Unsloth/TRL DPO JSONL export ->
 Sealed L4 + M4 + R-16 RSI Promotion Gate (both fail-closed blocks and valid promotion).
 """
 from __future__ import annotations
@@ -9,6 +9,7 @@ from pathlib import Path
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 
 from models.manager.eval import sealed_bench
 from models.manager.eval.posttrain_promotion_pipeline import (
@@ -85,13 +86,39 @@ def _write_v2_case(
 
 
 class PosttrainPromotionPipelineE2ETest(unittest.TestCase):
+    def test_cohort_does_not_pool_arms_across_surfaces_or_policies(self) -> None:
+        def case(surface, policy, treated):
+            return dict(surface=surface, policy_version=policy, treatment_assigned=treated,
+                        is_synthetic=False, participant_benefit=0.7 if treated else 0.3,
+                        assigned_probability=0.5, case_id=f"{surface}-{policy}-{treated}")
+        rows = [case('chat', 'v1', True), case('push', 'v1', False),
+                case('chat', 'v2', False)]
+        with patch('models.manager.eval.posttrain_promotion_pipeline.export_journal_cases',
+                   return_value={'cases': rows, 'counts': {}}):
+            cohort = compute_uplift_cohort('unused')
+        self.assertEqual(cohort['status'], 'inconclusive')
+        self.assertEqual(cohort['scored_rows'], [])
+        self.assertIsNone(cohort['ate'])
+
+    def test_export_rejects_mixed_mode_and_nonfinite_rows_without_writing(self) -> None:
+        row = dict(case_id='fixture', surface='chat', chosen_action_id='breath_reset',
+                   treatment_assigned=True, pseudo_uplift=0.5, is_synthetic=False)
+        with tempfile.TemporaryDirectory() as tmp:
+            destination = Path(tmp) / 'out.jsonl'
+            for rows, synth in [([row, dict(row, is_synthetic=True)], True),
+                                ([dict(row, pseudo_uplift=float('nan'))], False)]:
+                with self.subTest(synth=synth), self.assertRaises(ValueError):
+                    export_unsloth_trl_dataset(rows, output_jsonl=destination,
+                                               allow_synthetic=synth)
+                self.assertFalse(destination.exists())
+
     def test_uplift_export_canary_firewall_and_fail_closed_promotion_gate(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             journal = tmp_path / 'step5_journal.jsonl'
             now_ts = time.time()
 
-            # 6 real treated (high benefit) + 6 real control (lower benefit) + 2 synthetic (excluded).
+            # Simulated fixtures exercise the real-shaped export; they are not real evidence.
             for i in range(6):
                 _write_v2_case(
                     journal,
@@ -107,7 +134,7 @@ class PosttrainPromotionPipelineE2ETest(unittest.TestCase):
                     journal,
                     owner=f'real_c_{i}',
                     case_id=f'cc-{i}',
-                    surface='push',
+                    surface='chat',
                     treated=False,
                     benefit=0.32,
                     is_synthetic=False,
@@ -142,6 +169,8 @@ class PosttrainPromotionPipelineE2ETest(unittest.TestCase):
             )
             self.assertGreater(exported['n_rows'], 0)
             self.assertTrue(exported['canary_clean'])
+            self.assertFalse(exported['training_ready'])
+            self.assertEqual(exported['preference_provenance'], 'heuristic_rejected_action')
             self.assertEqual(exported['unsloth_trl_config']['backend'], 'unsloth')
             self.assertEqual(len(exported['dataset_sha256']), 64)
             written_rows = [json.loads(line) for line in shard_path.read_text().splitlines()]

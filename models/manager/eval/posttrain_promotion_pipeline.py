@@ -2,8 +2,8 @@
 
 Unifies:
 1. Doubly-Robust (AIPW / DR-Learner) causal uplift scoring over real consented v2 decisions.
-2. Zero-PII, canary-checked Unsloth/TRL (Apache-2.0) DPO/SFT JSONL shard export with
-   strict real-vs-synthetic separation.
+2. Canary-checked diagnostic JSONL in Unsloth/TRL format, with separate
+   real and synthetic shards. The export is not validated DPO labels.
 3. Fail-closed candidate promotion combining `sealed_bench`, `promotion_gate.evaluate_r19_release`,
    and `sim_to_real_rsi.audit_sim_to_real_and_rsi`.
 """
@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -46,8 +47,24 @@ def compute_uplift_cohort(
         c for c in real_cases
         if isinstance(c.get(target_metric), (int, float))
         and not isinstance(c.get(target_metric), bool)
+        and math.isfinite(c[target_metric])
+        and 0 <= c[target_metric] <= 1
     ]
 
+    # Do not manufacture overlap by comparing actions from different surfaces or policies.
+    # Individual pseudo-outcomes from an unsupported stratum cannot become training rows.
+    strata: dict[tuple[str, str], set[bool]] = {}
+    for case in observed:
+        policy = case.get('policy_version')
+        surface = case.get('surface')
+        treated = case.get('treatment_assigned')
+        if (isinstance(surface, str) and surface.strip() and isinstance(policy, str)
+                and policy.strip() and isinstance(treated, bool)):
+            strata.setdefault((surface, policy), set()).add(treated)
+    supported = {stratum for stratum, arms in strata.items() if arms == {False, True}}
+    n_observed_before_overlap = len(observed)
+    observed = [case for case in observed
+                if (case.get('surface'), case.get('policy_version')) in supported]
     scored_rows: list[dict[str, Any]] = []
     for case in observed:
         y = float(case[target_metric])
@@ -88,7 +105,9 @@ def compute_uplift_cohort(
     return {
         'status': status,
         'target_metric': target_metric,
-        'n_real_observed': len(scored_rows),
+        'n_real_observed': n_observed_before_overlap,
+        'n_real_scored': len(scored_rows),
+        'n_overlap_excluded': n_observed_before_overlap - len(scored_rows),
         'synthetic_rows_excluded': exported['counts'].get('synthetic_rows_excluded', 0),
         'ate': ate,
         'scored_rows': scored_rows,
@@ -102,9 +121,15 @@ def export_unsloth_trl_dataset(
     min_pseudo_uplift: float = 0.0,
     allow_synthetic: bool = False,
 ) -> dict[str, Any]:
-    """Export zero-PII, canary-firewalled DPO/SFT JSONL shard for Unsloth/TRL post-training."""
+    """Export a canary-checked diagnostic preference shard, not validated DPO labels.
+
+    The rejected action is a template fallback, not an observed preference. This artifact
+    is not eligible to feed training without separately validated preference provenance.
+    """
     out_path = Path(output_jsonl)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    if not math.isfinite(min_pseudo_uplift):
+        raise ValueError('Pseudo-uplift threshold must be finite')
 
     exported_records: list[dict[str, Any]] = []
     training_texts: list[str] = []
@@ -113,10 +138,12 @@ def export_unsloth_trl_dataset(
         is_synth = row.get('is_synthetic')
         if not isinstance(is_synth, bool):
             raise ValueError('Every training candidate must carry boolean is_synthetic')
-        if is_synth and not allow_synthetic:
-            raise ValueError('Synthetic rows cannot be exported into real post-training shard')
+        if is_synth is not allow_synthetic:
+            raise ValueError('Real and synthetic training shards must be separate')
 
         uplift = float(row['pseudo_uplift'])
+        if not math.isfinite(uplift):
+            raise ValueError('Pseudo-uplift must be finite')
         if uplift <= min_pseudo_uplift:
             continue
 
@@ -146,6 +173,7 @@ def export_unsloth_trl_dataset(
         training_texts.append(f'{prompt}\n{chosen}')
 
     serialized = ''.join(json.dumps(r, sort_keys=True) + '\n' for r in exported_records)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(serialized, encoding='utf-8')
     dataset_sha256 = hashlib.sha256(serialized.encode('utf-8')).hexdigest()
 
@@ -155,6 +183,8 @@ def export_unsloth_trl_dataset(
         'dataset_sha256': dataset_sha256,
         'is_synthetic_shard': allow_synthetic,
         'canary_clean': True,
+        'training_ready': False,
+        'preference_provenance': 'heuristic_rejected_action',
         'unsloth_trl_config': dict(DEFAULT_UNSLOTH_TRL_CONFIG),
         'training_texts': training_texts,
     }
