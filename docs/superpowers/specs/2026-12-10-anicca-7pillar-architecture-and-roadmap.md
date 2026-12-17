@@ -419,3 +419,30 @@ Adopted directly from **LangChain `raven-1`** (Dec 16, 2026) and **Base Labs `Ni
 3. **Expanded Human-Conversation & Open RL Data Lanes (Strict License Separation):**
    - **Trainable (Permissive / First-Party):** Consented real iOS/Voice/YouTube/Boba traces (`is_synthetic=False`), real-prefix simulation rollouts in `AniccaWorld`, `Oogiri-Master`, `MaMe-Re` (CC BY 4.0), and `baselabs/nibbling-environments` Apache-2.0 tasks (`causal-structure-lab`, `structured-authoring`, etc.) + `multichallenge-2603` (CC-BY-4.0).
    - **Eval-Only (NEVER Train):** `BehaviorBench` (CC BY-NC-ND 4.0), `SimBench` (CC BY-NC-SA 4.0), and `baselabs/nibbling` weights (`baseten-non-commercial-research` — do NOT embed weights commercially; adopt the **Multi-Teacher On-Policy Distillation / MOPD** recipe onto MIT `OSim-8B`).
+
+---
+
+## 20. Bounded Async GPU Execution, EQ/Social Ecosystem Map & Complete Remaining TODO Snapshot (v2.13 — 2026-12-17 17:50 JST)
+
+### 20.1 Bounded Async Colab GPU Execution Standard (Eliminating Box `rc=124` Timeouts)
+- **Root Cause Observed (2026-12-16/17):** Both `@command-code` (`2026-12-16 01:44 JST`) and `@gemini` (`2026-12-16 02:40 JST`) hit `rc=124` (~13 min timeout) when waiting synchronously inside a single Box worker turn for Colab L4 training/eval (`T1216-0010-CLINGING-V6-COLAB`). Meanwhile, Codex hit transient Colab L4 `POST Service Unavailable` on `t1217-psych201-compare` (`175.14 CU` balance, 0 leaked sessions).
+- **Mandatory Standard:** Every Box GPU task MUST be split into bounded `<3 min` detached commands following `team/bench/colab/clinging_v4_remote.sh`:
+  1. `start [L4|T4|A100]` — launch remote job, verify `STARTED session=...` and `LAUNCHED_PID`, and exit immediately (<2 min).
+  2. `poll` — read `STAGE=` / `PS:` / `SUMMARY True|False` and exit immediately (<2 min).
+  3. `fetch` — only when `SUMMARY True` / `RECEIPT_DONE`, download `artifacts.txt` / `job.log` / `summary.json`, auto-stop session, verify `colab usage` = `0.00/hr`, and write real measured receipts (`is_synthetic_score=False`).
+- **Active Split Delegation (`anicca-ops` branch `ops/delegate-step6-mac-gpu-realmode`, commit `81fa7da9f`):**
+  - `@codex`: `T1217-1745-CODEX-MERGE-DELEGATION-AND-GPU-RETRY` (merge `ops/delegate-step6-mac-gpu-realmode` first → merge ready `anicca` PRs → retry `t1217-psych201-compare` on L4).
+  - `@gemini`: `T1217-1745-GPU-CLINGING-V6-START` + `T1217-1745-GPU-CLINGING-V6-POLL-FETCH`.
+  - `@command-code`: `T1217-1745-GPU-OSS5-PREP` (Colab usage hygiene + detached runner for the 5 `UNMEASURED` OSS models in `team/bench/LEADERBOARD.md`: `osim-8b`, `mimesis-4b`, `mimesis-9b`, `userlm-8b`, `halo-gemma-2b`).
+
+### 20.2 EQ / Social Intelligence / Simulation / Persuasion / Comedy Ecosystem & M&A/Partner Map
+Track alongside `humans&` for both open-source methodology adoption and strategic partner/M&A positioning (`R-17`):
+- **Neolabs & Industry Peers:** `humans&` (Persimmon/Ampersand/Boba), `Tavus` (real-time conversational video/EQ avatars), `Hume AI` (empathic voice/affective expression), `Sesame AI` (low-latency natural conversational voice), `Simile AI` & `Aaru` (large-scale human/population behavioral simulation).
+- **Open-Source Frameworks & Benchmarks to Adopt/Cross-Check:** `SOTOPIA` / `Sotopia-RL` (CMU multi-agent social intelligence RL), `EQ-Bench 3` (emotional intelligence), `PersuaRL` (multi-turn persuasion RL), `HumorBench` & `SemEval-2026 MWAHAHA` (comedy/wit evaluation).
+
+### 20.3 Live Execution Status Snapshot of Category A–C Remaining TODO
+- **Already Completed (`passes=true` on `main`):** `R-01`, `R-03`, `R-04`, `R-06`, `R-09`. Dropped by founder: `R-13`.
+- **Category A — Code/Eval Pushed & Ready for `@codex` Merge:** `A-1` (`feat/a1-anicca-v2-litellm-backend`), `A-2` (`feat/a2-ontology-v2-causal-schema`), `A-8` (`feat/a8-group-chat-social-eval`), `Steps 1–6` (`feat/step6-fullstack-pstack-integration-e2e`), `Spec v2.9–v2.13` (`docs/spec-v2.9-realtime-streams-oss-stack`).
+- **Category A — Remaining Code/Eval Items to Implement:** `A-3` (SQLite zero-PII persistence for `TemporalPersonalGraph`/`SocialInfluenceGraph` + live `LLMTwinGameMaster` calibration), `A-4` (real `atproto` Bluesky + YouTube `liveChatMessages.insert` + `kokoro` TTS voice pipeline), `A-5` (`benchmarks/managerbench/v2/cases.jsonl` + unified L3 runner + R-11 human-labeling CLI/UI + `raven-1` full-traffic trajectory indexer), `A-6` (`train_unsloth_dpo.py` DR-weighted + `Nibbling` task-audit gate), `A-7` (`MODEL_CARD.md`/`DATA_CARD.md`/paper receipts + R-15 stale PR/inbox sweep), `A-9` (`humans&` definitive public guide + EQ/Social ecosystem map), and iOS implicit-goal chat cleanup (§19.1).
+- **Category B — Autonomous Team Fleet (Live Host / Mac / GPU / Distribution):** `R-02` (Mac Xcode 6-locale + Gate 07 + 1.12.5 release), `R-05` (App Store JP conversion + Postiz attribution), `R-08` (Mac real mic-to-audio p95 `<2.0s`), `R-12` (Colab L4/T4 split GPU runs for Clinging v6, Psych-201, OSS 5-model matrix & Unsloth/TRL DPO), `R-14` (30-min YouTube Live AI co-host pilot), `R-15` (open PR/overlap reduction), `R-17` (humans&/Simile/EQ-neolab outreach + SF events), `R-18` (Vercel AI Gateway hosted routing + first external payment, no Stripe KYC).
+- **Category C — Real-World Data & Causal Promotion Gates (Sequential to Final Release):** `R-10` (50→100 consented real iOS records, `is_synthetic=False`) → `R-11` (100–200 human-labeled real traces, Judge TPR/TNR `>=0.85`) → `R-16` (Sim-to-Real calibration MAE `<=0.15` & 3-speed RSI) → `R-19` (L4 sealed `n>=1,000` + real DR uplift CI lower bound `>0`, promote M4) → `R-20` (8/8 release gate PASS → publish MIT weights, ManagerBench v2, AniccaWorld OSS, `/open/` dashboard & paper).
