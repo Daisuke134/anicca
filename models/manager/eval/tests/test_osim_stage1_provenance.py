@@ -6,6 +6,33 @@ EXPECTED_HASH = "a" * 64
 
 
 class OsimStage1ProvenanceTests(unittest.TestCase):
+    def test_budget_fails_closed(self):
+        for value in (float("nan"), float("inf"), 10**1000):
+            with self.subTest(value=str(value)[:15]):
+                self.assertIn("invalid_compute_units_remaining", self._audit(compute_units_remaining=value).failure_reasons)
+        for value in (float("nan"), float("inf"), -1):
+            with self.subTest(minimum=value):
+                self.assertFalse(self._audit(minimum=value).passed)
+        self.assertTrue(self._audit(compute_units_remaining=10).passed)
+
+    def test_inventory_and_single_target_conflict(self):
+        for invalid in (None, {}, [{}], ["j1"], [{"job_id": "j1", "model": "m"}]):
+            with self.subTest(invalid=invalid):
+                self.assertFalse(self._audit(active_jobs=invalid).passed)
+        target = {"model": " OSim-8B  ", "suite": "Psych101"}
+        job = {"job_id": "j1", "model": "osim-8b", "suite": " psych101 "}
+        self.assertFalse(self._audit(active_jobs=[job], launch_target=target).passed)
+        self.assertFalse(self._audit(launch_target={"model": "osim-8b"}).passed)
+        self.assertTrue(self._audit(active_jobs=[job], launch_target={**target, "suite": "other"}).passed)
+
+    def _audit(self, *, minimum=10, launch_target=None, **values):
+        rec = {"model_id": "m", "provenance": "original_stage1", "weights_sha256": EXPECTED_HASH,
+               "is_synthetic": False, "run_id": "run", "psych101_score": .640,
+               "compute_units_remaining": 175.14, "active_jobs": [], **values}
+        kwargs = {} if launch_target is None else {"launch_target": launch_target}
+        return audit_osim_stage1_provenance(rec, expected_original_sha256=EXPECTED_HASH,
+                                           psych101_reference_score=.640, min_compute_units=minimum, **kwargs)
+
     def test_original_stage1_certified_when_hash_and_psych101_match(self):
         rec = {
             "model_id": "cmu-lti/osim-8b-stage1",
