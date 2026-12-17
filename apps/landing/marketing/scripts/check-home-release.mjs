@@ -7,9 +7,19 @@ const out=process.argv[2] || 'out';
 for (const file of ['index.html','en.html','ja.html','managerbench.html','managerbench/ja.html']) {
   const page=readFileSync(join(out,file),'utf8');
   const home=!file.startsWith('managerbench');
-  const required=home?['pathway','leaderboard','surfaces','matched-pilot']:['matched-pilot','countries','compare'];
+  const required=home?['pathway','leaderboard','surfaces','model']:['matched-pilot','countries','compare'];
   for (const id of required) assert.ok(page.includes('id="'+id+'"'),file+' lacks #'+id);
-  assert.equal(page.match(/data-combo="/g)?.length,3,file+' missing comparison');
-  if (home) assert.ok(!/利用者アンケートの設計|質問票の見本|Questionnaire preview only|Did it feel right for you\?/i.test(page),file+' contains a retired survey');
+  if (!home) {
+    assert.equal(page.match(/data-combo="/g)?.length,3,file+' missing comparison');
+    continue;
+  }
+  const route=file==='ja.html'?'/managerbench/ja':'/managerbench';
+  const pathway=page.match(/<nav\b[^>]*\sid="pathway"[^>]*>([\s\S]*?)<\/nav>/)?.[1] || '';
+  const cards=[...pathway.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
+  assert.deepEqual(cards.map(c=>c[1].match(/\shref="([^"]+)"/)?.[1]),['#model',route,'#surfaces'],file+' wrong card links');
+  assert.match(cards[1][1],/\sid="leaderboard"/,file+' missing comparison anchor');
+  assert.ok(cards[1][2].includes('ManagerBench') && cards[1][2].includes(file==='ja.html'?'モデルを比較する':'Explore ManagerBench'), file+' missing comparison label');
+  assert.doesNotMatch(page,/data-bench=|data-combo=|aria-controls="home-|id="matched-pilot"/,file+' still contains comparison details');
+  assert.ok(!/利用者アンケートの設計|質問票の見本|Questionnaire preview only|Did it feel right for you\?/i.test(page),file+' contains a retired survey');
 }
 console.log('Both home locales and both ManagerBench pages passed the publication check.');
