@@ -28,10 +28,7 @@ struct OnboardingView: View {
             V13Analytics.onboardingStepViewed(state.step)
         }
         .onChange(of: state.step) { newStep in
-            if newStep > 0 { V13Analytics.onboardingStepCompleted(newStep - 1) }
-            if newStep >= OnboardingConfig.steps.count {
-                V13Analytics.onboardingCompleted()
-            } else {
+            if newStep < OnboardingConfig.steps.count {
                 V13Analytics.onboardingStepViewed(newStep)
                 if case .paywall = OnboardingConfig.steps[newStep].kind {
                     V13Analytics.onboardingPaywallArrived()

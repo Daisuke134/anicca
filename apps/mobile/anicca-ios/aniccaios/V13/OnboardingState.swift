@@ -69,9 +69,15 @@ final class OnboardingState: ObservableObject {
         }
     }
 
-    func advance() {
+    @MainActor func advance() {
+        let count = OnboardingConfig.steps.count
+        guard step < count else { return }
+        let completed = step
         points += 10
         step += 1
+        // The final transition removes OnboardingView before it can observe the change.
+        V13Analytics.onboardingStepCompleted(completed)
+        if step == count { V13Analytics.onboardingCompleted() }
     }
 
     func requestNotificationPermission() {
