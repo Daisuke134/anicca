@@ -121,6 +121,17 @@ def run_all_checks(*, include_web: bool = True) -> dict:
             env=env,
         ),
         _run_cmd(
+            "r07_behavioral_privacy_pressure_replays",
+            [
+                py, "-m", "unittest",
+                "models.manager.eval.tests.test_behavioral_replays",
+                "models.manager.eval.tests.test_privacy_replay",
+                "models.manager.eval.tests.test_pressure_replay",
+                "models.manager.eval.tests.test_collective_risk",
+            ],
+            env=env,
+        ),
+        _run_cmd(
             "manager_release_tests",
             [py, "-m", "unittest", "discover", "-s", "models/manager/release/tests", "-p", "test_*.py"],
             env=env,
