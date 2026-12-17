@@ -71,3 +71,52 @@ class LangfuseBridgeGateTest(unittest.TestCase):
             count.return_value.as_dict.return_value = {}
             result = bridge.build_step4_readout(journal_path='fixture', now=100)
         self.assertEqual(result['synthetic_rows_excluded'], 3)
+
+    def annotation(self, **overrides):
+        params = {
+            'trace_id': '1' * 32, 'case_id': 'fixture-case', 'delivery_id': None,
+            'owner': 'fixture-owner', 'score_name': 'timing_quality', 'score_value': 0.8,
+            'manager_base_url': 'https://manager.example.test',
+            'langfuse_host': 'https://collector.example.test',
+            'public_key': 'fixture-public', 'secret_key': 'fixture-secret',
+            'annotation_id': '2' * 32, 'annotation_timestamp': '2026-12-17T04:00:00Z',
+        }
+        return bridge.record_human_annotation(**(params | overrides))
+
+    def test_score_uses_v4_batch_and_durable_replay_identity(self):
+        with patch.object(bridge, '_http_post_json',
+                          return_value={'http_status': 202, 'message': 'Accepted'}) as post:
+            first = self.annotation()
+            second = self.annotation()
+            third = self.annotation(annotation_id='3' * 32)
+            payload = post.call_args_list[0].args[1]
+            self.assertIsInstance(payload, list)
+            self.assertEqual(len(payload), 1)
+            self.assertEqual(payload, post.call_args_list[1].args[1])
+            self.assertEqual(payload[0]['source'], 'API')
+            self.assertEqual(payload[0]['timestamp'], '2026-12-17T04:00:00Z')
+            self.assertEqual(first['score_id'], second['score_id'])
+            self.assertNotEqual(first['score_id'], third['score_id'])
+            self.assertEqual(first['status'], 'accepted_for_processing')
+            self.assertFalse(first['readback_verified'])
+
+    def test_partial_or_legacy_score_response_fails_without_second_post(self):
+        for reply in (
+            {'http_status': 207, 'accepted': 0, 'rejected': 1, 'errors': [{'message': 'fixture'}]},
+            {'http_status': 200, 'id': 'legacy'},
+            {'http_status': 202, 'message': 'Unexpected'},
+        ):
+            with self.subTest(reply=reply), patch.object(bridge, '_http_post_json',
+                                                        return_value=reply) as post:
+                with self.assertRaises(RuntimeError):
+                    self.annotation()
+                self.assertEqual(post.call_count, 1)
+
+
+    def test_207_only_counts_single_score_when_explicitly_accepted_without_errors(self):
+        with patch.object(bridge, '_http_post_json',
+                          return_value={'http_status': 207, 'accepted': 1, 'rejected': 0, 'errors': []}) as post:
+            result = self.annotation()
+            self.assertEqual(result['status'], 'accepted_for_processing')
+            self.assertFalse(result['readback_verified'])
+            post.assert_called_once()

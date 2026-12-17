@@ -82,8 +82,12 @@ class _LangfuseCollector:
                     collector.received_traces.append(body)
                     self._send_json(200, {'status': 'ok'})
                 elif self.path == '/api/public/scores':
-                    collector.received_scores.append(body)
-                    self._send_json(200, {'id': 'score-1', 'status': 'ok'})
+                    keys = {'id', 'traceId', 'name', 'value', 'timestamp', 'dataType', 'source'}
+                    if not isinstance(body, list) or len(body) != 1 or not isinstance(body[0], dict) or set(body[0]) != keys:
+                        self._send_json(400, {'error': 'invalid_v4_score_batch'})
+                        return
+                    collector.received_scores.extend(body)
+                    self._send_json(202, {'message': 'Accepted'})
                 else:
                     self._send_json(404, {'error': 'not_found'})
 
@@ -256,12 +260,16 @@ class LangfuseLiveBridgeE2ETest(unittest.TestCase):
                 owner=owner,
                 score_name='timing_quality',
                 score_value=val,
+                annotation_id=fixture_id,
+                annotation_timestamp='2026-12-17T04:00:00Z',
                 manager_base_url=self.api_url,
                 langfuse_host=self.langfuse.base_url,
                 public_key='pk-lf-test',
                 secret_key='sk-lf-test',
             )
-            self.assertEqual(ann['langfuse_response']['status'], 'ok')
+            self.assertEqual(ann['langfuse_response']['http_status'], 202)
+            self.assertEqual(ann['status'], 'accepted_for_processing')
+            self.assertFalse(ann['readback_verified'])
             self.assertIsNone(ann['manager_decision_response'])
 
         # 4. Export allowlisted OTLP batch to live Langfuse collector & assert zero PII/keys.

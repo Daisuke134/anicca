@@ -17,6 +17,7 @@ Invariants:
 from __future__ import annotations
 
 import base64
+from datetime import datetime, timezone
 import hashlib
 import json
 import math
@@ -25,6 +26,7 @@ import re
 import time
 import urllib.request
 from urllib.parse import urlsplit
+import uuid
 from typing import Any
 
 from models.manager.api import usage_meter
@@ -42,6 +44,7 @@ ALLOWED_ANNOTATION_SCORES = frozenset({
 _SURFACES = frozenset({'home', 'push', 'chat', 'poyo_tap', 'unknown'})
 _MODELS = frozenset({'prior', 'manager-v1', 'manager-v2', 'unknown'})
 _TRACE_ID = re.compile(r'[a-f0-9]{32}')
+_ANNOTATION_ID = re.compile(r'(?:[a-f0-9]{32,64}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})')
 _SPAN_ID = re.compile(r'[a-f0-9]{16}')
 _OTLP_ATTRS = {
     'langfuse.observation.type': ('stringValue', {'generation'}),
@@ -156,7 +159,7 @@ def _basic_auth_header(public_key: str, secret_key: str) -> str:
 
 def _http_post_json(
     url: str,
-    payload: dict[str, Any],
+    payload: dict[str, Any] | list[dict[str, Any]],
     *,
     headers: dict[str, str] | None = None,
     timeout_s: float = 5.0,
@@ -172,7 +175,10 @@ def _http_post_json(
     )
     with urllib.request.build_opener(_NoRedirect()).open(req, timeout=timeout_s) as resp:
         body = resp.read().decode('utf-8').strip()
-        return json.loads(body) if body else {'http_status': resp.status}
+        response = json.loads(body) if body else {}
+        if not isinstance(response, dict):
+            raise RuntimeError('collector response was not a JSON object')
+        return {**response, 'http_status': resp.status}
 
 
 def build_decision_otlp_batch(
@@ -274,6 +280,8 @@ def record_human_annotation(
     langfuse_host: str | None = None,
     public_key: str | None = None,
     secret_key: str | None = None,
+    annotation_id: str | None = None,
+    annotation_timestamp: str | None = None,
     timeout_s: float = 5.0,
 ) -> dict[str, Any]:
     """Record a quality rubric in Langfuse only; never invent participant outcomes."""
@@ -289,11 +297,28 @@ def record_human_annotation(
         raise ValueError('score_value must be finite in [0.0, 1.0]')
     val = float(score_value)
 
+    if not isinstance(annotation_id, str) or not _ANNOTATION_ID.fullmatch(annotation_id):
+        raise ValueError('quality score requires an opaque, stable annotation ID')
+    try:
+        stamp = datetime.fromisoformat(annotation_timestamp or '')
+        if stamp.utcoffset() is None:
+            raise ValueError('timezone missing')
+        timestamp = stamp.astimezone(timezone.utc).isoformat().replace('+00:00', 'Z')
+    except (TypeError, ValueError, OverflowError):
+        raise ValueError('quality score requires an immutable timezone-aware annotation timestamp') from None
+
+    # A retry of one review must use its original opaque receipt ID and timestamp.
+    # A second reviewer/round must carry a different receipt ID. No raw reviewer
+    # identity is exported and the API label does not attest reviewer identity.
+    score_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f'anicca-rubric:{trace_id}:{score_name}:{annotation_id}'))
     result: dict[str, Any] = {
         'trace_id': trace_id,
+        'score_id': score_id,
         'score_name': score_name,
         'score_value': val,
-        'source': 'ANNOTATION',
+        'source': 'API',
+        'status': 'not_submitted',
+        'readback_verified': False,
         'langfuse_response': None,
         'manager_decision_response': None,
     }
@@ -301,19 +326,39 @@ def record_human_annotation(
     if langfuse_host:
         if not public_key or not secret_key:
             raise ValueError('public_key and secret_key required when langfuse_host is set')
-        score_payload = {
+        score_payload = [{
+            'id': score_id,
             'traceId': trace_id,
             'name': score_name,
             'value': val,
+            'timestamp': timestamp,
             'dataType': 'NUMERIC',
-            'source': 'ANNOTATION',
-        }
-        result['langfuse_response'] = _http_post_json(
+            'source': 'API',
+        }]
+        response = _http_post_json(
             _collector_endpoint(langfuse_host, '/api/public/scores'),
             score_payload,
             headers={'Authorization': _basic_auth_header(public_key, secret_key)},
             timeout_s=timeout_s,
         )
+        # Langfuse Cloud v4 accepts asynchronous batches. "Accepted" is never
+        # readback. A 207 is never retried or silently converted to a v3 request.
+        status = response.get('http_status')
+        accepted = (
+            status == 202 and response.get('message') == 'Accepted'
+        ) or (
+            status == 207 and type(response.get('accepted')) is int
+            and type(response.get('rejected')) is int
+            and response['accepted'] == 1 and response['rejected'] == 0
+            and response.get('errors') == []
+        )
+        if not accepted:
+            raise RuntimeError('Langfuse did not accept the score batch; reconcile by score ID before retry')
+        result['langfuse_response'] = {
+            'http_status': status,
+            'accepted': 1,
+        }
+        result['status'] = 'accepted_for_processing'
 
     return result
 
