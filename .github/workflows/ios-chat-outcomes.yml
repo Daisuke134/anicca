@@ -81,8 +81,8 @@ jobs:
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/aniccaios.app"
           case "$SCENARIO" in
-            three-replies) flags=() ;;
-            silence-resume) flags=(--silence-resume) ;;
+            three-replies) flags=(--send-live) ;;
+            silence-resume) flags=(--send-live --silence-resume) ;;
             *) exit 1 ;;
           esac
           python3 -m venv "$RUNNER_TEMP/verify"
@@ -105,7 +105,13 @@ jobs:
           maestro --device "$udid" test "$setup" --debug-output "$RUNNER_TEMP/setup"
           echo CHAT_START >&3
           "$py" scripts/run-quick-sequence.py --lang en --udid "$udid" \
-            --out "$RUNNER_TEMP/chat" --send-live "${flags[@]}"
+            --out "$RUNNER_TEMP/chat" "${flags[@]}"
+      - name: Require the verified chat receipt
+        env:
+          SCENARIO: ${{ inputs.scenario }}
+        run: |
+          set -euo pipefail
+          test -s "$RUNNER_TEMP/chat/verified.json"
           echo "Verified $SCENARIO on $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
           cat "$RUNNER_TEMP/chat/verified.json" >> "$GITHUB_STEP_SUMMARY"
-          echo CHAT_VERIFIED >&3
+          echo CHAT_VERIFIED

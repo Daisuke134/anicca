@@ -16,6 +16,25 @@ FLOW = ROOT / "maestro/manual/quick-sequence.yaml"
 
 
 class QuickSequence(unittest.TestCase):
+    def test_hosted_chat_always_invokes_the_verifier(self):
+        workflow = ROOT.parents[2] / ".github/workflows/ios-chat-outcomes.yml"
+        steps = yaml.safe_load(workflow.read_text())["jobs"]["diagnose"]["steps"]
+        i, run = next((i, s["run"]) for i, s in enumerate(steps) if "CHAT_START" in s.get("run", ""))
+        choose = run[run.index('case "$SCENARIO"'):run.index("esac") + 4]
+        invoke = run[run.index('"$py" scripts/run-quick-sequence.py'):].splitlines()[:2]
+        for scenario in ("three-replies", "silence-resume"):
+            script = ('set -euo pipefail\nSCENARIO=' + scenario +
+                      '\npy=echo; udid=fixture; RUNNER_TEMP=fixture\n' + choose + '\n' + '\n'.join(invoke))
+            result = subprocess.run(["/bin/bash", "--noprofile", "--norc", "-e", "-o", "pipefail"],
+                                    input=script, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0)
+            expected = ["scripts/run-quick-sequence.py", "--lang", "en", "--udid", "fixture",
+                        "--out", "fixture/chat", "--send-live"]
+            if scenario == "silence-resume":
+                expected.append("--silence-resume")
+            self.assertEqual(result.stdout.split(), expected)
+        self.assertIn('test -s "$RUNNER_TEMP/chat/verified.json"', steps[i+1]["run"])
+
     def test_explicit_opt_in_is_required_before_using_a_device(self):
         run = subprocess.run([sys.executable, str(SCRIPT), "--lang", "en",
                               "--out", "/tmp/unused", "--udid", "booted"],
