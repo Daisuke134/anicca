@@ -7,12 +7,12 @@ const githubKeys = createRemoteJWKSet(new URL(`${issuer}/.well-known/jwks`), {
   timeoutDuration: 5000,
 });
 const claims = {
-  repository: "Daisuke134/life-manager",
+  repository: "Daisuke134/anicca",
   repository_id: "1248111245",
   repository_owner_id: "140220114",
   ref: "refs/heads/main",
   ref_type: "branch",
-  workflow_ref: "Daisuke134/life-manager/.github/workflows/manager-phase06-service.yml@refs/heads/main",
+  workflow_ref: "Daisuke134/anicca/.github/workflows/manager-phase06-service.yml@refs/heads/main",
   runner_environment: "github-hosted",
 };
 
