@@ -164,10 +164,65 @@ class LiveWorldPipelineE2ETest(unittest.TestCase):
                     actor_id='actor-fail-closed',
                     surface='unknown_surface',
                     suffering_state='rumination',
-                    candidate_interventions=('breath_reset',),
+                    candidate_interventions=('breath_reset', 'no_send'),
                 )
             )
 
+
+    def test_real_mode_dispatches_to_live_http_actuator_and_logs_live_mode(self) -> None:
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        import threading
+
+        dispatched: list[dict] = []
+
+        class ActuatorHandler(BaseHTTPRequestHandler):
+            def log_message(self, format: str, *args) -> None:  # noqa: A002
+                pass
+
+            def do_POST(self) -> None:
+                length = int(self.headers.get('Content-Length', '0'))
+                payload = json.loads(self.rfile.read(length).decode('utf-8'))
+                dispatched.append(payload)
+                resp = json.dumps({'delivered': True, 'surface': payload['surface']}).encode('utf-8')
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Content-Length', str(len(resp)))
+                self.end_headers()
+                self.wfile.write(resp)
+
+        srv = ThreadingHTTPServer(('127.0.0.1', 0), ActuatorHandler)
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            actuator_url = f'http://127.0.0.1:{srv.server_address[1]}/dispatch'
+            pipeline = LiveWorldPipeline(
+                manager_base_url=self.base_url,
+                owner='step6-real-mode-test',
+                backend='prior',
+                shadow_mode=False,
+                live_actuator_url=actuator_url,
+            )
+            res = pipeline.process_event(
+                MultiSurfaceEvent(
+                    actor_id='real.user@example.com',
+                    surface='bluesky_stream',
+                    suffering_state='rumination',
+                    candidate_interventions=('breath_reset',),
+                    policy_mode='stochastic',
+                    is_synthetic=False,
+                    seed=100,
+                )
+            )
+            self.assertFalse(res.shadow_mode)
+            self.assertTrue(res.dispatched_live)
+            self.assertEqual(res.actuator_response['delivered'], True)
+            self.assertEqual(len(dispatched), 1)
+            self.assertEqual(dispatched[0]['execution_mode'], 'live')
+            self.assertEqual(dispatched[0]['surface'], 'bluesky_stream')
+            self.assertNotIn('real.user@example.com', json.dumps(dispatched))
+        finally:
+            srv.shutdown()
+            srv.server_close()
 
 if __name__ == '__main__':
     unittest.main()

@@ -99,6 +99,8 @@ class PipelineDecisionResult:
     suffering_state: str
     chosen_intervention: str
     shadow_mode: bool
+    dispatched_live: bool
+    actuator_response: dict[str, Any] | None
     discomfort_gated: bool
     latency_ms: float
     manager_backend: str
@@ -122,6 +124,7 @@ class LiveWorldPipeline:
         owner: str = 'anicca-live-world',
         backend: str = 'prior',
         shadow_mode: bool = True,
+        live_actuator_url: str | None = None,
         half_life_hours: float = 48.0,
         max_discomfort: float = 0.30,
     ):
@@ -129,6 +132,7 @@ class LiveWorldPipeline:
         self.owner = owner
         self.backend = backend
         self.shadow_mode = shadow_mode
+        self.live_actuator_url = live_actuator_url.rstrip('/') if live_actuator_url else None
         self.half_life_hours = half_life_hours
         self.max_discomfort = max_discomfort
 
@@ -280,6 +284,25 @@ class LiveWorldPipeline:
         final_chosen = 'no_send' if discomfort_gated else chosen
         treatment_assigned = final_chosen != 'no_send'
 
+        # 4b. Real-mode live dispatch when shadow_mode=False and treatment is assigned.
+        dispatched_live = False
+        actuator_response: dict[str, Any] | None = None
+        if not self.shadow_mode and treatment_assigned:
+            if not self.live_actuator_url:
+                raise ValueError('live_actuator_url is required when shadow_mode=False (real mode)')
+            actuator_response = _http_post_json(
+                self.live_actuator_url,
+                {
+                    'surface': event.surface,
+                    'actor_hash': actor_hash,
+                    'suffering_state': event.suffering_state,
+                    'intervention': final_chosen,
+                    'execution_mode': 'live',
+                    'is_synthetic': bool(event.is_synthetic),
+                },
+            )
+            dispatched_live = True
+
         # 5. Persist zero-PII v2 Decision Record to live Manager API /v1/decisions.
         now_ts = time.time()
         case_id = f'world-{event.surface}-{actor_hash}-{int(now_ts * 1000)}'
@@ -321,6 +344,8 @@ class LiveWorldPipeline:
             'fallback': False,
             'is_synthetic': bool(event.is_synthetic),
             'shadow_mode': bool(self.shadow_mode),
+            'execution_mode': 'shadow' if self.shadow_mode else 'live',
+            'dispatched_live': dispatched_live,
             'suffering_state': event.suffering_state,
             'outcome_channel': event.outcome_channel,
             'sim_benefit_delta': world_outcome.benefit_delta,
@@ -347,6 +372,8 @@ class LiveWorldPipeline:
             suffering_state=event.suffering_state,
             chosen_intervention=final_chosen,
             shadow_mode=self.shadow_mode,
+            dispatched_live=dispatched_live,
+            actuator_response=actuator_response,
             discomfort_gated=discomfort_gated,
             latency_ms=total_latency_ms,
             manager_backend=intervene_resp['backend'],
