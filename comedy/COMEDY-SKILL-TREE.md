@@ -620,3 +620,10 @@ Evidence: 2026-12-14 router pilot, 40 actual model calls and 24 deterministic by
 - Counterexamples: legitimate safety handoff, fixed anchor, deliberate callback, silence, partner-owned ending.
 - Dependencies S0/S1/S2/S3/S5. Evidence: [pilot](research/2026-12-17-control-echo-pilot.md), [manifest](research/2026-12-17-control-echo-summary.json). 24 native calls; retrospective 0/12 vs 7/12 base/adapted control terms, 2/4 adapted gated. No promotion. Masking hypothesis not causally tested.
 - Evaluate on rights-cleared data, paired masked/unmasked training with fixed budgets, unknown settings, independent preferences and real safety/voice regression. Record authorized rehearsal/chat learnings immediately with provenance; do not infer audience reactions.
+
+## S1/S2/S3/S5 completion-only training on source-cleared historical dialogue (2026-12-17; DEV / CANDIDATE ONLY)
+- Applicability: offline post-training with provenance-cleared dialogue; never replace stage/safety contract.
+- Recipe candidate: separate control prompt and actual speaker target, split by whole work, compare fresh all-token and masked adapters with identical rows and optimizer budget; use common completion NLL plus modern scene transfer and independent preference. Do not train on protected scripts or unclear provider outputs.
+- Evidence: [pilot](research/2026-12-17-public-domain-mask-pilot.md), [manifest](research/2026-12-17-public-domain-mask-summary.json). Both 20-step adapters verified; 42 native generations; held-work completion NLL 5.653/5.372/5.350 (base/all/masked). Modern control-term diagnostic 1/8,3/8,0/8; strict researcher new event 0/8 all. No promotion.
+- Failure/counterexample: historical style leakage, repeated generic turns, lexical echo metric can misclassify; genuine safety handoff and deliberate callbacks remain valid. Historical adjacent dialogue is not a gold humor or stage dataset.
+- Dependencies S0–S5; next test contemporary rights-cleared data with independently judged causal escalation and partner-owned peak ending. Log authorized rehearsal/chat learning immediately, no fabricated audience reaction.

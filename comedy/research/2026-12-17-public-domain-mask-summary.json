@@ -1,0 +1,134 @@
+{
+  "stats": {
+    "base": {
+      "historical_n": 6,
+      "completion_nll": 5.652654867256637,
+      "target_tokens": 113,
+      "modern_n": 8,
+      "modern_control_echo": 1,
+      "modern_empty": 0
+    },
+    "all": {
+      "historical_n": 6,
+      "completion_nll": 5.371681415929204,
+      "target_tokens": 113,
+      "modern_n": 8,
+      "modern_control_echo": 3,
+      "modern_empty": 0
+    },
+    "masked": {
+      "historical_n": 6,
+      "completion_nll": 5.349557522123894,
+      "target_tokens": 113,
+      "modern_n": 8,
+      "modern_control_echo": 0,
+      "modern_empty": 0
+    }
+  },
+  "calls": 42,
+  "seconds": 14.849175250999993,
+  "fixed_router": 7,
+  "train_steps": {
+    "all": 20,
+    "masked": 20
+  },
+  "new_paid_compute_usd": 0,
+  "artifact_sha256": {
+    "freeze.json": "faacb5bdc0f81f722c6b9a091986c40647d73538cb60d040a98701bf13ef24bf",
+    "eval-freeze.json": "dfdbee382d57db75b00e64c5fe1fefd6050d11aa01817c76b4bddc1b86a951b4",
+    "data-manifest.json": "2b961591a7b55ef9402248145ff7e469e3ba5a5b4c3ebb6943ee9a8cd1cfba04",
+    "outputs.jsonl": "d1ef2027150d27fe6ea5adf688035a1dd3769d7f93d057fe2866c1d2a3331147",
+    "all.log": "75f395f09e56e2ac618a36d6676c4a1c2d82e2f29877f9943f16548ac252d644",
+    "masked.log": "782e23323eef0f40c3729852252c323cb30337ea0e9451aac86c1e65bc778c08",
+    "all/adapters.safetensors": "551cbbe3b2774143a78f18185379f7e1278d36db7a8603bd3a22a4705d1412fa",
+    "masked/adapters.safetensors": "2b615d43fcfa55817967043d2d341243c43fb7e3f84425b0846a591e75a21c8c",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "prepare.py": "e0fc4bf40bdf4db45e456884784b70b80fe9ef26438360d121f8c6cc0c939da6",
+    "eval.py": "5579b0bbda9a52353cf709bef265b12bbcbb12cb6530e2fa4a0adb3b202d4987"
+  },
+  "human_judge_voice_audience": "NOT_MEASURED",
+  "publish": false,
+  "main": "539ea8c91b263b6eb75f79c405a9d59d6d8d19a5",
+  "main_precommit": "539ea8c91b263b6eb75f79c405a9d59d6d8d19a5",
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true,
+    "skills/comedy-agent/SKILL.md": true
+  },
+  "skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "base_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "base_files": {
+    "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+    "LICENSE": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+    "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+    "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "generation_config.json": "e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6",
+    "README.md": "b19c806a904db6dc878a0462e70b551f6b7ac78dfbb88c2eb966ca2b9109ae15",
+    "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "splits": {
+    "train": "c6e8880fd072ab5c402540f9435539f05d5c3b5f37c9988955ae481e5c3375d6",
+    "valid": "d9e8ac1e94d1c08d8634321d120f4d57499b7adfd12a54e2c9b9702f11c6c0c6",
+    "test": "487e4e5f2d2fb28d97e4b4c3a18ee75518f9949ae0dfe53a21cbceb32207304e"
+  },
+  "split_counts": {
+    "train": 19,
+    "valid": 10,
+    "test": 6
+  },
+  "eval_overlap": {
+    "prior_files": 85,
+    "exact_matches": 0,
+    "checked": 16
+  },
+  "runtime": "0.29.1",
+  "training": {
+    "steps_each": 20,
+    "seed": 42,
+    "batch_size": 1,
+    "lr": 1e-05,
+    "num_layers": 4,
+    "max_seq_length": 512,
+    "val_batches": 2,
+    "rank": 8,
+    "all_target_tokens": 1367,
+    "masked_target_tokens": 559,
+    "all_val_loss": [
+      6.577,
+      4.397,
+      3.87
+    ],
+    "masked_val_loss": [
+      6.713,
+      4.831,
+      5.541
+    ]
+  },
+  "checkpoint_match": true,
+  "rights": "Aozora public-domain work handling policy https://www.aozora.gr.jp/guide/kijyunn.html ; author died 1900; Japan local pilot; edition and international redistribution review pending",
+  "new_event_researcher_nonblind": {
+    "base": "0/8",
+    "all": "0/8",
+    "masked": "0/8"
+  },
+  "limitations": [
+    "single work per split; adjacent dialogue not independently funny; historical language domain mismatch; small single seed",
+    "not independent pretraining holdout; no audience/human/independent judge/voice",
+    "masked and unmasked validation losses cover different tokens; common held-work completion NLL is comparable",
+    "lexical echo is posthoc and can include ordinary words; no safety guarantee",
+    "modern DEV exact match only; no full skill or production changes; no publication of weights or raw data",
+    "source Japan public domain policy; international/edition distribution review pending"
+  ],
+  "replay_sha256": "6b75fba41f02e3e1da4bb3d58e086b67abc5ed98516a6efb9bb99eee46dec7c8",
+  "replay_status": "syntax checked only; original separate prepare/train/eval executed; full replay not rerun; router is separately retained locally"
+}
