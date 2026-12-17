@@ -13,7 +13,8 @@ class OssFirstAuditTests(unittest.TestCase):
         report = audit_oss_registry(data["candidates"])
         self.assertTrue(report.passed, report.violations)
         self.assertEqual(report.total_candidates, 4)
-        self.assertEqual(report.not_yet_measured_count, 4)
+        self.assertEqual(report.measured_count, 1)
+        self.assertEqual(report.not_yet_measured_count, 3)
 
     def test_rejects_archived_copyleft_and_unverified_measured_claims(self):
         bad = [

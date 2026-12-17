@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "rule": "RULE FREE-OSS-FIRST (2026-12-17 JST)",
-  "updated_at": "2026-12-17T04:26:00Z",
+  "updated_at": "2026-12-17T04:30:00Z",
   "candidates": [
     {
       "problem_domain": "R-08 realtime voice activity detection & barge-in (<2s SLO)",
@@ -11,9 +11,9 @@
       "archived": false,
       "maintenance_status": "active",
       "security_reviewed": true,
-      "operating_requirements": "Python 3.8+ or ONNX Runtime, ~2MB model, <1ms per 30ms chunk on single CPU thread, zero telemetry/API keys",
-      "measurement_status": "not_yet_measured",
-      "evidence_uri": ""
+      "operating_requirements": "Python 3.8+ or ONNX Runtime, ~2.2MB model (pinned SHA-256), single CPU thread, zero telemetry/API keys",
+      "measurement_status": "measured",
+      "evidence_uri": "docs/superpowers/specs/evidence/silero-vad-bench-2026-12-17.json"
     },
     {
       "problem_domain": "R-08 realtime voice & multimodal transport pipeline",
