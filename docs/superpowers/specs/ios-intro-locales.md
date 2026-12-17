@@ -35,7 +35,10 @@ introductory views only, without initializing RevenueCat or requesting access.
 Each language has its own 18-minute Actions step after a successful build.
 A failure or step timeout must leave later languages eligible. The existing
 150-minute job limit and one runner remain unchanged. Collect partial PNGs
-even on failure. Alongside the revision and screenshots, retain only the
+even on failure. Maestro 2.14.0 [resolves the test output directory first](https://github.com/mobile-dev-inc/Maestro/blob/cli-2.14.0/maestro-cli/src/main/java/maestro/cli/report/TestDebugReporter.kt#L216-L225).
+Read commands.json under the same per-language test directory as the PNGs.
+The separate debug log directory is never evidence for a failed command.
+Alongside the revision and screenshots, retain only the
 last fixed phase, screenshot count, failed command index and allowed command
 type per language. Never upload raw command arguments, logs or debug folders.
 Missing or duplicate screenshots fail validation. All six steps and all

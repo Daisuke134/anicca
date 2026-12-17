@@ -66,7 +66,7 @@ def collect(root, lang):
                "inputTextCommand", "runFlowCommand", "repeatCommand",
                "scrollUntilVisible", "waitForAnimationToEndCommand", "takeScreenshotCommand"}
     try:
-        report, = (root / f"debug-{lang}").rglob("commands.json")
+        report, = (root / lang).rglob("commands.json")
         for i, step in enumerate(json.loads(report.read_text()), 1):
             if step["metadata"]["status"] == "FAILED":
                 result["failed_command"] = i

@@ -42,9 +42,9 @@ class SixIntro(unittest.TestCase):
             (root / "ja").mkdir()
             (root / "ja/ja-entry.png").write_bytes(b"image")
             (root / "ja/private.png").write_bytes(b"unexpected")
-            debug = root / "debug-ja"
-            debug.mkdir()
-            report = debug / "commands.json"
+            bundle = root / "ja/2026-12-17_070224/ja"
+            bundle.mkdir(parents=True)
+            report = bundle / "commands.json"
             for kind, expected in [("tapOnElement", "tapOnElement"), ("private", "UNKNOWN")]:
                 report.write_text(json.dumps([{"metadata": {"status": "FAILED"},
                                                "command": {kind: {"text": "private"}}}]))
