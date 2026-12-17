@@ -80,10 +80,14 @@ final class OnboardingState: ObservableObject {
         if step == count { V13Analytics.onboardingCompleted() }
     }
 
-    func requestNotificationPermission() {
+    @MainActor func requestNotificationPermission() {
+        let requestedStep = step
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
-            if granted { ReminderPlanner.scheduleNextDays(name: self.name, goal: self.goal) }
-            DispatchQueue.main.async { self.advance() }
+            DispatchQueue.main.async {
+                guard self.step == requestedStep else { return }
+                if granted { ReminderPlanner.scheduleNextDays(name: self.name, goal: self.goal) }
+                self.advance()
+            }
         }
     }
 }
