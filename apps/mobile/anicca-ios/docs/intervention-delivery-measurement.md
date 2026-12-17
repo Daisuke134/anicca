@@ -121,6 +121,10 @@ Swift nor Xcode installed in the assigned environment.
 
 ## Signed typed decisions
 
+For typed chat, a simulated pass requires an explicit empty reply string.
+Reject a missing, non-string or nonempty reply on pass as a decoding failure
+before returning a silence event or a research receipt.
+
 Accept an optional Manager receipt only on a simulated typed choice with
 matching action and backend. Preserve the existing user response if proof
 is absent or malformed. Never send proof to analytics or chat history.

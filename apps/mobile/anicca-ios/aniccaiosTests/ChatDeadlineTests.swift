@@ -10,6 +10,9 @@ import Foundation
 struct ChatDeadlineTests {
     @Test func malformedSuccessFlagsCannotCountAsGeneratedReplies() async {
         for body in [
+            #"{"simulated":true,"choice":"pass","reply":"conflicting text"}"#,
+            #"{"simulated":true,"choice":"pass","reply":null}"#,
+            #"{"simulated":true,"choice":"pass"}"#,
             #"{"simulated":1,"choice":"listen","reply":"hi"}"#,
             #"{"simulated":true,"degraded":"true","choice":"listen","reply":"hi"}"#,
             #"{"simulated":true,"degraded":null,"choice":"listen","reply":"hi"}"#,

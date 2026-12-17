@@ -219,7 +219,10 @@ struct ChatClient {
         if context["intervention_channel"] == "chat" {
             guard Self.jsonBool(obj["simulated"]) == true, let choice = obj["choice"] as? String else { return .decode }
             proof = ChatDecisionReceipt.parse(obj["manager_receipt"], choice: choice, backend: obj["backend"] as? String)
-            if choice == "pass" { return .silence(proof) }
+            if choice == "pass" {
+                guard let reply = obj["reply"] as? String, reply.isEmpty else { return .decode }
+                return .silence(proof)
+            }
             guard ["comic", "listen", "encourage"].contains(choice) else { return .decode }
         }
         guard let r = obj["reply"] as? String, !r.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
