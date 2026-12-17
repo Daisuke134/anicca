@@ -13,6 +13,10 @@ SURFACES = frozenset({
     'push',
     'chat',
     'poyo_tap',
+    'bluesky_stream',
+    'youtube_live',
+    'voice_stream',
+    'browser_aside',
 })
 
 INTERVENTION_TYPES = frozenset({
