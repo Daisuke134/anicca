@@ -1,0 +1,3 @@
+var posterior = Infer({method:"enumerate"}, function(){var goal=flip(0.5); condition(flip(goal?0.8:0.2)); return goal;});
+display(Math.exp(posterior.score(true)));
+display(Math.exp(posterior.score(false)));
