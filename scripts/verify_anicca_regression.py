@@ -35,6 +35,7 @@ REGRESSION_SUITES: tuple[tuple[str, str, bool], ...] = (
     ("rl_distillation_and_parity", "models/manager/rl/tests/test_distillation_and_parity.py", True),
     ("a6_train_unsloth_dpo", "models/manager/posttrain/tests/test_a6_train_unsloth_dpo.py", True),
     ("p1_decision_id_binding", "models/manager/product/tests/test_decision_id_binding.py", True),
+    ("p1_permitted_memory_ablation", "models/manager/product/tests/test_permitted_memory_ablation.py", True),
 )
 
 
