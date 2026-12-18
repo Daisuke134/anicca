@@ -139,6 +139,13 @@ header nav a[href="#leaderboard"]{display:inline-flex}
 .miss-input input{display:block;width:100%;accent-color:#305744;min-height:40px;margin:2px 0 8px;cursor:pointer}
 #risk-output>div{border-bottom:1px solid #c7d6c7;padding:6px 0;font-variant-numeric:tabular-nums}
 
+@media(max-width:240px){
+.mb{overflow-wrap:anywhere}
+.mb header{flex-wrap:wrap}
+.mb .ex-row{grid-template-columns:minmax(0,1fr) auto;row-gap:3px}
+.mb .ex-row>div{grid-column:1/-1;grid-row:2}
+.mb .wide :is(th,td):first-child{left:auto}
+}
 #explorer{margin:32px 0 44px;padding:clamp(12px,3vw,30px);border:1px solid var(--line);background:white;border-radius:22px;overflow-wrap:anywhere}
 #explorer h2{font-size:clamp(25px,4vw,36px);margin:0;max-width:none}
 #explorer .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:12px 18px}
