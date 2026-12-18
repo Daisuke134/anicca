@@ -171,10 +171,10 @@ enum ReminderPlanner {
         }
     }
 
-    static let stagesKey = "v13.reminder.stages"
+    static let stagesDefaultsName = "v13.reminder.stages"
 
     static var stages: Set<ReminderStage> {
-        guard let raw = UserDefaults.standard.stringArray(forKey: stagesKey) else {
+        guard let raw = UserDefaults.standard.stringArray(forKey: stagesDefaultsName) else {
             return Set(ReminderStage.allCases)
         }
         return Set(raw.compactMap(ReminderStage.init(rawValue:)))
@@ -184,7 +184,7 @@ enum ReminderPlanner {
         let ordered = ReminderStage.allCases.map(\.rawValue).filter { value in
             stages.contains(ReminderStage(rawValue: value) ?? .atTime)
         }
-        UserDefaults.standard.set(ordered, forKey: stagesKey)
+        UserDefaults.standard.set(ordered, forKey: stagesDefaultsName)
     }
 
     static func stagedDates(
