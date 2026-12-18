@@ -18,18 +18,11 @@ struct AniccaWidgetControl: ControlWidget {
 }
 
 @available(iOS 18.0, *)
-struct OpenTodayIntent: OpenIntent {
+struct OpenTodayIntent: AppIntent {
     static var title: LocalizedStringResource = "今日の介入を開く"
     static var openAppWhenRun: Bool = true
 
-    @Parameter(title: "URL")
-    var target: URL
-
-    init() {
-        self.target = URL(string: "anicca://today")!
-    }
-
-    init(target: URL) {
-        self.target = target
+    func perform() async throws -> some IntentResult {
+        .result(opensIntent: OpenURLIntent(URL(string: "anicca://today")!))
     }
 }
