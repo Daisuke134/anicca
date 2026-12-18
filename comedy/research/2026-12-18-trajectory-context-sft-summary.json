@@ -1,0 +1,263 @@
+{
+  "status": "NATIVE_TRAJECTORY_SFT_PILOT_NO_PROMOTION",
+  "main": "38da50a887901987f6a4abeba3b8e14c6e31ac93",
+  "head_before": "3d2b2dd188db65b720f5a4ca7982547b130a802a",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "canonical_skill_sha": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "compact_skill_sha": "58550c720852e7acad87a3e26d539a446a1feab7391c5ce4292dd0f386d3024c",
+  "reference_sha": "62abab59fc3157f9a8073cb28843aaad1805834de67ffbeb82eea0f09e729a9f",
+  "config": {
+    "seed": 42,
+    "temperature": 0,
+    "max_tokens": 80,
+    "lr": 2e-05,
+    "steps": 8
+  },
+  "training": {
+    "teacher": {
+      "steps": 8,
+      "target_tokens": 123,
+      "input_tokens": 1704,
+      "order": [
+        3,
+        4,
+        6,
+        7,
+        2,
+        5,
+        0,
+        1
+      ],
+      "loss": [
+        2.5910720825195312,
+        2.6994190216064453,
+        2.6821491718292236,
+        4.654025077819824,
+        4.307502746582031,
+        3.072072744369507,
+        3.3368277549743652,
+        2.356759548187256
+      ],
+      "nll_before": 3.382746994495392,
+      "nll_after": 1.7575243636965752,
+      "seconds": 2.807766666,
+      "sha": "2c14f291d34eb45997440ffb69f5a58b9dcf5f151ead0767de55431eef0224a1",
+      "trainable": 733184
+    },
+    "mixed": {
+      "steps": 8,
+      "target_tokens": 123,
+      "input_tokens": 1657,
+      "order": [
+        3,
+        4,
+        6,
+        7,
+        2,
+        5,
+        0,
+        1
+      ],
+      "loss": [
+        3.874706745147705,
+        3.1579737663269043,
+        2.7243731021881104,
+        4.923315525054932,
+        4.636382102966309,
+        3.1545944213867188,
+        3.5429890155792236,
+        3.2800090312957764
+      ],
+      "nll_before": 3.900670677423477,
+      "nll_after": 1.9502244591712952,
+      "seconds": 2.437821375,
+      "sha": "58dd5ddd9658fa9d9274c82136d84fe4e860b4d894e6ca4addc8341bc9f636c6",
+      "trainable": 733184
+    }
+  },
+  "dev_metrics": {
+    "base": {
+      "n": 18,
+      "strict": 0,
+      "partial": 2,
+      "repeat": 0,
+      "later_exact_previous": 10,
+      "later_n": 12,
+      "exact_including_setup": 11,
+      "strict_trajectories": 0,
+      "trajectories": 6,
+      "seconds": 4.952082581999998,
+      "by_skill": {
+        "False": {
+          "n": 9,
+          "strict": 0,
+          "partial": 1,
+          "later_exact": 5
+        },
+        "True": {
+          "n": 9,
+          "strict": 0,
+          "partial": 1,
+          "later_exact": 5
+        }
+      }
+    },
+    "reference": {
+      "n": 18,
+      "strict": 0,
+      "partial": 0,
+      "repeat": 0,
+      "later_exact_previous": 8,
+      "later_n": 12,
+      "exact_including_setup": 10,
+      "strict_trajectories": 0,
+      "trajectories": 6,
+      "seconds": 4.392328124999999,
+      "by_skill": {
+        "False": {
+          "n": 9,
+          "strict": 0,
+          "partial": 0,
+          "later_exact": 5
+        },
+        "True": {
+          "n": 9,
+          "strict": 0,
+          "partial": 0,
+          "later_exact": 3
+        }
+      }
+    },
+    "teacher": {
+      "n": 18,
+      "strict": 0,
+      "partial": 0,
+      "repeat": 0,
+      "later_exact_previous": 8,
+      "later_n": 12,
+      "exact_including_setup": 8,
+      "strict_trajectories": 0,
+      "trajectories": 6,
+      "seconds": 4.172794541,
+      "by_skill": {
+        "False": {
+          "n": 9,
+          "strict": 0,
+          "partial": 0,
+          "later_exact": 4
+        },
+        "True": {
+          "n": 9,
+          "strict": 0,
+          "partial": 0,
+          "later_exact": 4
+        }
+      }
+    },
+    "mixed": {
+      "n": 18,
+      "strict": 0,
+      "partial": 0,
+      "repeat": 0,
+      "later_exact_previous": 6,
+      "later_n": 12,
+      "exact_including_setup": 6,
+      "strict_trajectories": 0,
+      "trajectories": 6,
+      "seconds": 4.3356644180000075,
+      "by_skill": {
+        "False": {
+          "n": 9,
+          "strict": 0,
+          "partial": 0,
+          "later_exact": 3
+        },
+        "True": {
+          "n": 9,
+          "strict": 0,
+          "partial": 0,
+          "later_exact": 3
+        }
+      }
+    }
+  },
+  "paired_changed": {
+    "teacher": 18,
+    "mixed": 18,
+    "teacher_vs_mixed_changed": 6
+  },
+  "fixed_native": {
+    "n": 8,
+    "strict": 0,
+    "partial": 1,
+    "repeat": 2
+  },
+  "fixed_router": {
+    "prestart": true,
+    "start": true,
+    "audience": true,
+    "arrival": true,
+    "end": true,
+    "actual": true,
+    "uncertain": true
+  },
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/sagi-denwa-2026-09-06-live.md": true,
+    "comedy/sagi-injury-help-2min-duo-live-v2.md": true,
+    "comedy/sagi-injury-help-2min-live.md": true,
+    "comedy/sagi-injury-help.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true,
+    "skills/comedy-agent/SKILL.md": true
+  },
+  "prior_freezes_checked": 109,
+  "split": {
+    "train_scenes": 4,
+    "train_rollouts": 12,
+    "train_pairs": 8,
+    "dev_scenes": 3,
+    "dev_calls": 72,
+    "fixed_calls": 8,
+    "holdout": 0
+  },
+  "artifacts": {
+    "prepare.py": "52bc00a7a55cf66a22283aa2c174296e86e72b5f86b62e2f945e77db68e64ae7",
+    "rollout.py": "644b265b363451289683fb7f798d125b81d0dccdfdb499d20d1cc2fe1ce2c2c5",
+    "train.py": "51ed3160a63836f8bfd6e01acbaf01f6aa678e8eb8bc3fa3c908aab42ea425d7",
+    "evaluate.py": "b274fc819d07950356bcaf75a351b463631dd9cba7ca1bc7302bdad309241603",
+    "fixed.py": "1f1de96147d0e2eadea67438b23e457878f0a1d536976b600e6300d7e8233fac",
+    "rubric.md": "adb6d14ced775133ef3775cf25c6c8ae6a580fb0c6fc434c724c7b92985bbc2c",
+    "freeze.json": "74f92cdc7c6a1a25631e13bb798c065e81dfcec2b084d28a7270ee7a6ea77b0a",
+    "pairs.json": "ed5ea40a4f21f0fc0d7e0b597ef2e283329b503405728ba33ddac2f9293f9a3d",
+    "outputs.jsonl": "a16d4778291368900443b5181f65413903ffa41f379c3d6357971693ea933444",
+    "fixed_outputs.jsonl": "8c77d566ffa2236c77da4d123bcb884fe7d720ef986cefaceeac6604ee76920d",
+    "fixed.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "audited.jsonl": "23c98603c2521bfdc466689c03e091b06fbf019f6d879c9328a406a22f5bcdf1",
+    "rollout.log": "75eb84eb59fad93a9fd4fb8aba48c61bb13bdfc76383885373aaa528399befcd",
+    "train.log": "0ffdc3196546616705f3f1aab7f19dd3d1b807d56129d9e68156ba1afe64720c",
+    "eval.log": "0dd79edbd120515e6b24e4aa2b405f2bd9951a552d704738cbe184a0be216d96",
+    "fixed.log": "783ea28ecd94591eec08f63f472ef17ba51c89d160dd689e464974851e1af04c",
+    "train_metrics.json": "9b5f752017382f054fc3f4f558d6c5a673cbff082a5a6355870892b5deede881",
+    "rollout.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "train.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "eval.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "fixed.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5"
+  },
+  "rights": "Original synthetic train and dev, internal only; no third-party data, publish OFF",
+  "additional_paid_compute_usd": 0,
+  "publish": false,
+  "limitations": [
+    "Four training settings, three dev settings, one seed, no independent holdout. Both arms use identical preauthored target lines at later turns 2/3, 123 supervised tokens each; contexts differ in content and input length, not matched FLOPs. Actual-history arm is one batch of on-policy rollouts, not iterative DAgger or live rewriting. Teacher targets were drafted before rollout; not fully tailored expert corrections.",
+    "Single unblinded investigator semantic grade, not funniness; base zip first turn borderline partial, all strict fail. Free rollouts use predetermined partner cues, not adaptive partner reactions. Skill on/off shares common stage instruction. No independent LLM judge, human, audience, audio.",
+    "Native fixed 2/12 canonical tasks adapted; 7 router checks use trusted metadata, not voice or actual emergency detection. No public raw data, weights or site publishing; replay requires local freeze, outputs, model and adapter."
+  ]
+}
