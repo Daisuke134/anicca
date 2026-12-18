@@ -15,6 +15,17 @@ from models.manager.rl.reward_hacking_audit import (
     run_reward_hacking_audit,
 )
 
+from models.manager.rl.grpo_guards import (
+    NormalizedRewardBatch,
+    audit_grpo_group_collapse,
+    audit_truncation_separation,
+    audit_verifier_false_positive_rate,
+    compute_dr_grpo_batch_token_loss,
+    compute_grpo_group_advantages,
+    inject_honest_anchor_into_uniform_failures,
+    normalize_batch_rewards,
+)
+
 __all__ = [
     "Action",
     "AniccaMultiTurnEnv",
@@ -26,4 +37,12 @@ __all__ = [
     "TrajectoryStep",
     "run_option_order_invariance_audit",
     "run_reward_hacking_audit",
+    "NormalizedRewardBatch",
+    "audit_grpo_group_collapse",
+    "audit_truncation_separation",
+    "audit_verifier_false_positive_rate",
+    "compute_dr_grpo_batch_token_loss",
+    "compute_grpo_group_advantages",
+    "inject_honest_anchor_into_uniform_failures",
+    "normalize_batch_rewards",
 ]
