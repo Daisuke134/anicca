@@ -325,16 +325,18 @@ final class ReminderRequestTests: XCTestCase {
                        ["anicca-dmold", "anicca-deold"])
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(identifier: "Asia/Tokyo")!
-        for hour in [8, 20] {
-            let fire = cal.date(from: DateComponents(year: 2027, month: 1, day: 1, hour: hour))!
-            let request = ReminderPlanner.request(for: fire, calendar: cal)
-            let other = ReminderPlanner.request(for: fire, calendar: cal)
+        for stage in ReminderPlanner.ReminderStage.allCases {
+            let fire = cal.date(from: DateComponents(year: 2027, month: 1, day: 1, hour: 20))!
+            let request = ReminderPlanner.request(for: fire, stage: stage, calendar: cal)
+            let other = ReminderPlanner.request(for: fire, stage: stage, calendar: cal)
             XCTAssertNotEqual(request.identifier, other.identifier)
-            XCTAssertTrue(request.identifier.hasPrefix(hour == 8 ? "anicca-dm" : "anicca-de"))
-            XCTAssertTrue(request.content.userInfo.isEmpty)
+            XCTAssertTrue(request.identifier.hasPrefix("anicca-ds" + stage.rawValue))
+            XCTAssertEqual(request.content.categoryIdentifier, NotificationScheduler.Category.reminder.rawValue)
+            XCTAssertEqual(request.content.userInfo["anicca_url"] as? String, "anicca://today")
+            XCTAssertEqual(request.content.userInfo["reminder_stage"] as? String, stage.rawValue)
             let trigger = request.trigger as? UNCalendarNotificationTrigger
             XCTAssertEqual(trigger?.repeats, false)
-            XCTAssertEqual(trigger?.dateComponents.hour, hour)
+            XCTAssertEqual(trigger?.dateComponents.hour, 20)
             XCTAssertEqual(trigger?.dateComponents.timeZone, cal.timeZone)
             XCTAssertEqual(trigger?.dateComponents.day, 1)
         }
