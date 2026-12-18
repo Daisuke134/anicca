@@ -14,6 +14,7 @@ from models.manager.posttrain.train_coro_rl import (
     load_and_validate_coro_jsonl,
     prepare_grpo_guarded_batch,
     run_rl_preflight_audits,
+    verify_coro_sampler_trainer_parity,
 )
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -87,6 +88,8 @@ class TestCoroRl(unittest.TestCase):
         ok = run_rl_preflight_audits(min_margin=2.0, max_flip_rate=0.0)
         self.assertTrue(ok["reward_hacking_passed"])
         self.assertTrue(ok["option_order_invariance_passed"])
+        self.assertTrue(ok["grpo_guards_passed"])
+        self.assertTrue(ok["sampler_trainer_parity_passed"])
         self.assertTrue(ok["is_synthetic"])
         with self.assertRaisesRegex(RuntimeError, "reward_hacking_audit failed"):
             run_rl_preflight_audits(min_margin=999.0, max_flip_rate=0.0)
@@ -131,9 +134,9 @@ class TestCoroRl(unittest.TestCase):
             self.assertTrue(payload["rl_preflight_audits"]["reward_hacking_passed"])
             self.assertTrue(payload["rl_preflight_audits"]["option_order_invariance_passed"])
             self.assertTrue(payload["rl_preflight_audits"]["grpo_guards_passed"])
+            self.assertTrue(payload["rl_preflight_audits"]["sampler_trainer_parity_passed"])
             self.assertTrue(payload["grpo_guards_wired"])
-
-
+            self.assertTrue(payload["sampler_trainer_parity_wired"])
 
     def test_prepare_grpo_guarded_batch_recovers_uniform_failure_and_fails_closed(self) -> None:
         res = prepare_grpo_guarded_batch(
@@ -150,6 +153,35 @@ class TestCoroRl(unittest.TestCase):
                 [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0]],
                 max_all_same_rate=0.25,
             )
+
+    def test_verify_coro_sampler_trainer_parity_passes_and_fails_closed(self) -> None:
+        ok = verify_coro_sampler_trainer_parity(
+            [[0.60, 0.30, 0.10], [0.20, 0.70, 0.10]],
+            [[0.601, 0.299, 0.10], [0.201, 0.699, 0.10]],
+            sampler_expert_ids=[[0, 3], [1, 5]],
+            trainer_expert_ids=[[0, 3], [1, 5]],
+        )
+        self.assertTrue(ok["passed"])
+        self.assertEqual(ok["router_flip_rate"], 0.0)
+
+        # High KL divergence fails closed
+        with self.assertRaisesRegex(RuntimeError, "CORO parity blocked"):
+            verify_coro_sampler_trainer_parity(
+                [[0.90, 0.05, 0.05]],
+                [[0.20, 0.40, 0.40]],
+                max_mean_kl=0.01,
+            )
+
+        # MoE router flip rate > 5% fails closed
+        with self.assertRaisesRegex(RuntimeError, "CORO parity blocked"):
+            verify_coro_sampler_trainer_parity(
+                [[0.60, 0.30, 0.10], [0.20, 0.70, 0.10]],
+                [[0.60, 0.30, 0.10], [0.20, 0.70, 0.10]],
+                sampler_expert_ids=[[0, 3], [1, 5]],
+                trainer_expert_ids=[[0, 3], [2, 6]],
+                max_router_flip_rate=0.05,
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

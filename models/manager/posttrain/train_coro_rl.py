@@ -5,7 +5,8 @@ Consumes zero-PII contrastive preference pairs (e.g. from
 - Importance-ratio clipping in `[0.5, 2.0]` for Doubly Robust (DR) stability
 - KL regularization penalty (`beta_kl`) to prevent policy drift from SFT reference
 - Fail-closed canary & PII leakage guard
-- Fail-closed RL pre-flight audits (Nibbling reward-hacking + option-order/digit invariance)
+- Fail-closed RL pre-flight audits (Nibbling reward-hacking, option-order/digit invariance,
+  GRPO collapse/standardization guards, and Sampler-vs-Trainer logprob/router parity)
 - Strict separation of `is_synthetic` lanes (`real_prefix_sim` vs `real_human`)
 """
 from __future__ import annotations
@@ -25,6 +26,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from models.manager.rl import (
     audit_grpo_group_collapse,
+    audit_sampler_trainer_logprob_parity,
     inject_honest_anchor_into_uniform_failures,
     normalize_batch_rewards,
     run_option_order_invariance_audit,
@@ -132,6 +134,32 @@ def load_and_validate_coro_jsonl(path: Path) -> list[CoroExample]:
     return examples
 
 
+def verify_coro_sampler_trainer_parity(
+    sampler_distributions: Sequence[Sequence[float]],
+    trainer_distributions: Sequence[Sequence[float]],
+    *,
+    sampler_expert_ids: Sequence[Sequence[int]] | None = None,
+    trainer_expert_ids: Sequence[Sequence[int]] | None = None,
+    max_mean_kl: float = 0.01,
+    max_router_flip_rate: float = 0.05,
+) -> dict[str, object]:
+    """Fail-closed Sampler-vs-Trainer logprob & MoE router-flip parity guard (Spec v2.15 §22.2)."""
+    report = audit_sampler_trainer_logprob_parity(
+        sampler_distributions,
+        trainer_distributions,
+        sampler_expert_ids=sampler_expert_ids,
+        trainer_expert_ids=trainer_expert_ids,
+        max_mean_kl=max_mean_kl,
+        max_router_flip_rate=max_router_flip_rate,
+    )
+    if not report["passed"]:
+        raise RuntimeError(
+            "CORO parity blocked: sampler/trainer mismatch "
+            f"(mean_kl={report['mean_kl']}, router_flip_rate={report['router_flip_rate']})"
+        )
+    return report
+
+
 def run_rl_preflight_audits(
     *,
     min_margin: float = 2.0,
@@ -156,10 +184,18 @@ def run_rl_preflight_audits(
     )
     if not probe_guarded["post_audit"]["passed"] or probe_guarded["anchors_injected"] < 1:
         raise RuntimeError("CORO pre-flight blocked: grpo_guards self-check failed")
+    # Spec v2.15 §22.2: verify Sampler-vs-Trainer logprob & router parity gate
+    parity_probe = verify_coro_sampler_trainer_parity(
+        [[0.70, 0.20, 0.10], [0.25, 0.55, 0.20]],
+        [[0.699, 0.201, 0.10], [0.251, 0.549, 0.20]],
+        sampler_expert_ids=[[1, 4], [2, 7]],
+        trainer_expert_ids=[[1, 4], [2, 7]],
+    )
     return {
         "reward_hacking_passed": True,
         "option_order_invariance_passed": True,
         "grpo_guards_passed": True,
+        "sampler_trainer_parity_passed": bool(parity_probe["passed"]),
         "min_margin_required": min_margin,
         "max_flip_rate_required": max_flip_rate,
         "margins_vs_hackers": reward_audit["margins_vs_hackers"],
@@ -254,6 +290,7 @@ def summarize_coro_plan(
         "epochs": epochs,
         "canary_and_pii_checked": True,
         "grpo_guards_wired": True,
+        "sampler_trainer_parity_wired": True,
         "dr_weight_batch_std": normalize_batch_rewards([x.dr_weight for x in items]).raw_std,
         "rl_preflight_audits": rl_preflight_audits,
         "dry_run_probe_loss": sample_loss,
