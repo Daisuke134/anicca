@@ -1,9 +1,11 @@
 """TDD tests for A-6: Unsloth/TRL DR-weighted DPO runner, canary leak check,
-and Nibbling pre-training task/grader audit gate.
+Nibbling pre-training task/grader audit gate, and Spec v2.15 RL guards
+(batch reward standardization & general-forgetting drift).
 """
 from __future__ import annotations
 
 import json
+import math
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,6 +13,7 @@ from pathlib import Path
 from models.manager.eval.sealed_bench import CANARY_GUID
 from models.manager.posttrain.train_unsloth_dpo import (
     audit_dpo_dataset_nibbling,
+    audit_dpo_reward_and_forgetting_guards,
     prepare_dr_weighted_examples,
     run_unsloth_dpo_training,
 )
@@ -93,7 +96,60 @@ class TestA6TrainUnslothDPO(unittest.TestCase):
             self.assertEqual(receipt['status'], 'dry_run_ok')
             self.assertTrue(receipt['canary_clean'])
             self.assertEqual(receipt['kept_rows'], 3)
+            self.assertIn('rl_guards', receipt)
+            self.assertFalse(receipt['rl_guards']['reward_normalization']['all_equal'])
+            self.assertIsNone(receipt['rl_guards']['forgetting_drift'])
             self.assertTrue((out_dir / 'dpo_train_receipt.json').exists())
+
+    def test_reward_standardization_and_degenerate_spread_warning(self):
+        rows = [
+            _valid_row(1, uplift_weight=0.10),
+            _valid_row(2, uplift_weight=0.20),
+            _valid_row(3, uplift_weight=0.30),
+        ]
+        weighted = prepare_dr_weighted_examples(rows)
+        enriched, guards = audit_dpo_reward_and_forgetting_guards(weighted)
+        zs = [r['standardized_uplift'] for r in enriched]
+        self.assertAlmostEqual(sum(zs) / len(zs), 0.0, places=4)
+        std_z = math.sqrt(sum(z * z for z in zs) / len(zs))
+        self.assertAlmostEqual(std_z, 1.0, places=4)
+        self.assertFalse(guards['reward_normalization']['degenerate_spread_warning'])
+
+        flat_rows = [_valid_row(1, uplift_weight=0.25), _valid_row(2, uplift_weight=0.25)]
+        _, flat_guards = audit_dpo_reward_and_forgetting_guards(prepare_dr_weighted_examples(flat_rows))
+        self.assertTrue(flat_guards['reward_normalization']['all_equal'])
+        self.assertTrue(flat_guards['reward_normalization']['degenerate_spread_warning'])
+
+    def test_forgetting_drift_guard_passes_and_fails_closed(self):
+        rows = [_valid_row(1, uplift_weight=0.10), _valid_row(2, uplift_weight=0.40)]
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / 'unsloth_dpo.jsonl'
+            p.write_text('\n'.join(json.dumps(r) for r in rows) + '\n', encoding='utf-8')
+
+            ok_receipt = run_unsloth_dpo_training(
+                dataset_path=p,
+                output_dir=Path(tmp) / 'ok',
+                dry_run=True,
+                base_general_nll=0.61286,
+                candidate_general_nll=0.65226,
+                max_forgetting_nats=0.15,
+            )
+            self.assertTrue(ok_receipt['rl_guards']['forgetting_drift']['passed'])
+            self.assertAlmostEqual(
+                ok_receipt['rl_guards']['forgetting_drift']['forgetting_drift_nats'],
+                0.0394,
+                places=4,
+            )
+
+            with self.assertRaises(ValueError):
+                run_unsloth_dpo_training(
+                    dataset_path=p,
+                    output_dir=Path(tmp) / 'fail',
+                    dry_run=True,
+                    base_general_nll=0.61286,
+                    candidate_general_nll=0.65226,
+                    max_forgetting_nats=0.03,
+                )
 
 
 if __name__ == '__main__':

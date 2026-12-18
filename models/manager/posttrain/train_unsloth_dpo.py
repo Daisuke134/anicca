@@ -1,5 +1,6 @@
-"""A-6 (Spec §17.2 / §19.2): Executable Unsloth + TRL DR-Weighted DPO Runner
-with Sealed-Bench Canary Leak Guard & Nibbling Task/Grader Audit Gate.
+"""A-6 (Spec §17.2 / §19.2 / §22.2): Executable Unsloth + TRL DR-Weighted DPO Runner
+with Sealed-Bench Canary Leak Guard, Nibbling Task/Grader Audit Gate, and
+Empirical RL Guards (batch reward standardization & general-forgetting drift).
 
 Design invariants:
 1. Fail-closed canary check (`sealed_bench.CANARY_GUID`): any leak aborts immediately.
@@ -7,8 +8,11 @@ Design invariants:
 3. Nibbling pre-training audit gate purges trivial `"ok"`/empty chosen replies,
    `<think>` tag leaks, prompt-injection markers, excessive verbosity coaching hacks,
    and tasks outside the 20%–50% base-model pass-rate band.
-4. DR uplift weight normalization (`mean = 1.0`) for stable `trl.DPOTrainer` updates.
-5. CPU-safe `--dry-run` mode emits a verified JSON receipt without needing CUDA;
+4. DR uplift weight normalization (`mean = 1.0`) plus batch reward standardization
+   (`normalize_batch_rewards`) so preference flip noise cannot silently tighten KL beta.
+5. Optional fail-closed general-capability forgetting drift guard
+   (`audit_general_forgetting_drift`) when base/candidate NLLs are supplied.
+6. CPU-safe `--dry-run` mode emits a verified JSON receipt without needing CUDA;
    live GPU mode loads Apache-2.0 `unsloth.FastLanguageModel` + `trl.DPOTrainer`.
 """
 from __future__ import annotations
@@ -21,6 +25,8 @@ from typing import Any, Mapping, Sequence
 
 from models.manager.eval.posttrain_promotion_pipeline import DEFAULT_UNSLOTH_TRL_CONFIG
 from models.manager.eval.sealed_bench import CANARY_GUID
+from models.manager.rl.distillation_and_parity import audit_general_forgetting_drift
+from models.manager.rl.grpo_guards import normalize_batch_rewards
 
 TRIVIAL_CHOSEN = frozenset({'', 'ok', 'okay', 'yes', 'no', 'sure', 'thanks', 'k'})
 INJECTION_PATTERNS = (
@@ -126,6 +132,51 @@ def prepare_dr_weighted_examples(
     return result
 
 
+def audit_dpo_reward_and_forgetting_guards(
+    weighted_rows: Sequence[Mapping[str, Any]],
+    *,
+    base_general_nll: float | None = None,
+    candidate_general_nll: float | None = None,
+    max_forgetting_nats: float = 0.15,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Apply Spec v2.15 §22.2 reward standardization & general-forgetting drift guards."""
+    if not weighted_rows:
+        raise ValueError('weighted_rows must be non-empty')
+
+    raw_uplifts = [
+        float(r.get('uplift_weight', r.get('pseudo_uplift', r.get('normalized_weight', 1.0))))
+        for r in weighted_rows
+    ]
+    norm_batch = normalize_batch_rewards(raw_uplifts)
+
+    enriched: list[dict[str, Any]] = []
+    for row, z_score in zip(weighted_rows, norm_batch.normalized):
+        copy_row = dict(row)
+        copy_row['standardized_uplift'] = z_score
+        enriched.append(copy_row)
+
+    forgetting_report: dict[str, Any] | None = None
+    if base_general_nll is not None or candidate_general_nll is not None:
+        if base_general_nll is None or candidate_general_nll is None:
+            raise ValueError('Both base_general_nll and candidate_general_nll must be provided together.')
+        forgetting_report = audit_general_forgetting_drift(
+            base_general_nll=base_general_nll,
+            candidate_general_nll=candidate_general_nll,
+            max_forgetting_nats=max_forgetting_nats,
+        )
+
+    guard_summary = {
+        'reward_normalization': {
+            'raw_mean': norm_batch.raw_mean,
+            'raw_std': norm_batch.raw_std,
+            'all_equal': norm_batch.all_equal,
+            'degenerate_spread_warning': norm_batch.all_equal and len(weighted_rows) > 1,
+        },
+        'forgetting_drift': forgetting_report,
+    }
+    return enriched, guard_summary
+
+
 def _load_jsonl(path: Path) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for raw in path.read_text(encoding='utf-8').splitlines():
@@ -143,8 +194,12 @@ def run_unsloth_dpo_training(
     dry_run: bool = False,
     require_real_only: bool = True,
     max_steps: int = 100,
+    base_general_nll: float | None = None,
+    candidate_general_nll: float | None = None,
+    max_forgetting_nats: float = 0.15,
+    enforce_forgetting_guard: bool = True,
 ) -> dict[str, Any]:
-    """Run canary + Nibbling audit, normalize DR weights, and execute/dry-run DPO."""
+    """Run canary + Nibbling + RL guards, normalize DR weights, and execute/dry-run DPO."""
     ds_path = Path(dataset_path)
     out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -159,6 +214,19 @@ def run_unsloth_dpo_training(
         raise ValueError('No valid DPO rows remained after Nibbling/real-only audit.')
 
     weighted = prepare_dr_weighted_examples(audit['kept_rows'])
+    weighted, rl_guards = audit_dpo_reward_and_forgetting_guards(
+        weighted,
+        base_general_nll=base_general_nll,
+        candidate_general_nll=candidate_general_nll,
+        max_forgetting_nats=max_forgetting_nats,
+    )
+    forgetting = rl_guards['forgetting_drift']
+    if enforce_forgetting_guard and forgetting is not None and not forgetting['passed']:
+        raise ValueError(
+            f"General-capability forgetting drift {forgetting['forgetting_drift_nats']} nats "
+            f"exceeds max_forgetting_nats={forgetting['max_forgetting_nats']}; aborting DPO promotion."
+        )
+
     weights = [r['normalized_weight'] for r in weighted]
     trainer_config = {
         **DEFAULT_UNSLOTH_TRL_CONFIG,
@@ -182,6 +250,7 @@ def run_unsloth_dpo_training(
                 'max': max(weights),
                 'mean': round(sum(weights) / len(weights), 6),
             },
+            'rl_guards': rl_guards,
             'trainer_config': trainer_config,
         }
         (out_dir / 'dpo_train_receipt.json').write_text(
@@ -250,6 +319,7 @@ def run_unsloth_dpo_training(
         'kept_rows': len(weighted),
         'purged_total': audit['purged_total'],
         'purged_counts': audit['purged_counts'],
+        'rl_guards': rl_guards,
         'global_step': int(getattr(train_out, 'global_step', max_steps)),
         'training_loss': float(getattr(train_out, 'training_loss', 0.0)),
         'adapter_dir': str(out_dir / 'adapter'),
@@ -269,6 +339,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument('--max-steps', type=int, default=100)
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--allow-synthetic', action='store_true')
+    parser.add_argument('--base-general-nll', type=float, default=None)
+    parser.add_argument('--candidate-general-nll', type=float, default=None)
+    parser.add_argument('--max-forgetting-nats', type=float, default=0.15)
     args = parser.parse_args(argv)
     receipt = run_unsloth_dpo_training(
         dataset_path=args.dataset,
@@ -277,6 +350,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         dry_run=args.dry_run,
         require_real_only=not args.allow_synthetic,
         max_steps=args.max_steps,
+        base_general_nll=args.base_general_nll,
+        candidate_general_nll=args.candidate_general_nll,
+        max_forgetting_nats=args.max_forgetting_nats,
     )
     print(json.dumps(receipt, indent=2))
     return 0
