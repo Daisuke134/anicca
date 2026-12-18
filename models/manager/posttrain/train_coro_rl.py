@@ -6,7 +6,8 @@ Consumes zero-PII contrastive preference pairs (e.g. from
 - KL regularization penalty (`beta_kl`) to prevent policy drift from SFT reference
 - Fail-closed canary & PII leakage guard
 - Fail-closed RL pre-flight audits (Nibbling reward-hacking, option-order/digit invariance,
-  GRPO collapse/standardization guards, and Sampler-vs-Trainer logprob/router parity)
+  GRPO collapse/standardization guards, Dr. GRPO batch-token loss / truncation separation /
+  verifier FP audit, and Sampler-vs-Trainer logprob/router parity)
 - Strict separation of `is_synthetic` lanes (`real_prefix_sim` vs `real_human`)
 """
 from __future__ import annotations
@@ -18,7 +19,7 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable, Sequence
+from typing import Any, Iterable, Sequence
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
@@ -27,6 +28,9 @@ if str(REPO_ROOT) not in sys.path:
 from models.manager.rl import (
     audit_grpo_group_collapse,
     audit_sampler_trainer_logprob_parity,
+    audit_truncation_separation,
+    audit_verifier_false_positive_rate,
+    compute_dr_grpo_batch_token_loss,
     inject_honest_anchor_into_uniform_failures,
     normalize_batch_rewards,
     run_option_order_invariance_audit,
@@ -160,6 +164,48 @@ def verify_coro_sampler_trainer_parity(
     return report
 
 
+def evaluate_coro_rollout_health(
+    *,
+    token_logprobs_per_response: Sequence[Sequence[float]],
+    advantages: Sequence[float],
+    rollouts: Sequence[dict[str, Any]],
+    sampled_positives: Sequence[dict[str, Any]],
+    max_new_tokens: int = 512,
+    max_truncation_rate: float = 0.15,
+    max_fp_rate: float = 0.10,
+) -> dict[str, object]:
+    """Apply Spec v2.15 §22.2 Guards 3 & 4 (Dr. GRPO loss, truncation separation, verifier FP)."""
+    loss_report = compute_dr_grpo_batch_token_loss(
+        token_logprobs_per_response,
+        advantages,
+    )
+    trunc_report = audit_truncation_separation(
+        rollouts,
+        max_new_tokens=max_new_tokens,
+        max_truncation_rate=max_truncation_rate,
+    )
+    if not trunc_report["passed"]:
+        raise RuntimeError(
+            "CORO rollout blocked: truncation_rate "
+            f"{trunc_report['truncation_rate']} > {max_truncation_rate}"
+        )
+    fp_report = audit_verifier_false_positive_rate(
+        sampled_positives,
+        max_fp_rate=max_fp_rate,
+    )
+    if not fp_report["passed"]:
+        raise RuntimeError(
+            "CORO rollout blocked: verifier false_positive_rate "
+            f"{fp_report['false_positive_rate']} > {max_fp_rate}"
+        )
+    return {
+        "passed": True,
+        "dr_grpo_loss": loss_report,
+        "truncation_audit": trunc_report,
+        "verifier_fp_audit": fp_report,
+    }
+
+
 def run_rl_preflight_audits(
     *,
     min_margin: float = 2.0,
@@ -184,6 +230,19 @@ def run_rl_preflight_audits(
     )
     if not probe_guarded["post_audit"]["passed"] or probe_guarded["anchors_injected"] < 1:
         raise RuntimeError("CORO pre-flight blocked: grpo_guards self-check failed")
+    # Spec v2.15 §22.2: verify Dr. GRPO batch-token loss, truncation separation & verifier FP gate
+    rollout_probe = evaluate_coro_rollout_health(
+        token_logprobs_per_response=[[-0.5, -0.4], [-0.8, -0.9, -0.7, -0.6]],
+        advantages=[1.0, -1.0],
+        rollouts=[
+            {"tokens_generated": 64, "reward": 1.0},
+            {"tokens_generated": 120, "reward": 0.0},
+        ],
+        sampled_positives=[
+            {"verifier_passed": True, "human_verified": True},
+        ],
+        max_new_tokens=512,
+    )
     # Spec v2.15 §22.2: verify Sampler-vs-Trainer logprob & router parity gate
     parity_probe = verify_coro_sampler_trainer_parity(
         [[0.70, 0.20, 0.10], [0.25, 0.55, 0.20]],
@@ -195,6 +254,7 @@ def run_rl_preflight_audits(
         "reward_hacking_passed": True,
         "option_order_invariance_passed": True,
         "grpo_guards_passed": True,
+        "dr_grpo_and_verifier_guards_passed": bool(rollout_probe["passed"]),
         "sampler_trainer_parity_passed": bool(parity_probe["passed"]),
         "min_margin_required": min_margin,
         "max_flip_rate_required": max_flip_rate,
@@ -290,6 +350,7 @@ def summarize_coro_plan(
         "epochs": epochs,
         "canary_and_pii_checked": True,
         "grpo_guards_wired": True,
+        "dr_grpo_and_verifier_wired": True,
         "sampler_trainer_parity_wired": True,
         "dr_weight_batch_std": normalize_batch_rewards([x.dr_weight for x in items]).raw_std,
         "rl_preflight_audits": rl_preflight_audits,

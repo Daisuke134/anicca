@@ -11,6 +11,7 @@ from pathlib import Path
 from models.manager.posttrain.train_coro_rl import (
     clip_importance_ratio,
     compute_coro_step_loss,
+    evaluate_coro_rollout_health,
     load_and_validate_coro_jsonl,
     prepare_grpo_guarded_batch,
     run_rl_preflight_audits,
@@ -89,6 +90,7 @@ class TestCoroRl(unittest.TestCase):
         self.assertTrue(ok["reward_hacking_passed"])
         self.assertTrue(ok["option_order_invariance_passed"])
         self.assertTrue(ok["grpo_guards_passed"])
+        self.assertTrue(ok["dr_grpo_and_verifier_guards_passed"])
         self.assertTrue(ok["sampler_trainer_parity_passed"])
         self.assertTrue(ok["is_synthetic"])
         with self.assertRaisesRegex(RuntimeError, "reward_hacking_audit failed"):
@@ -134,8 +136,10 @@ class TestCoroRl(unittest.TestCase):
             self.assertTrue(payload["rl_preflight_audits"]["reward_hacking_passed"])
             self.assertTrue(payload["rl_preflight_audits"]["option_order_invariance_passed"])
             self.assertTrue(payload["rl_preflight_audits"]["grpo_guards_passed"])
+            self.assertTrue(payload["rl_preflight_audits"]["dr_grpo_and_verifier_guards_passed"])
             self.assertTrue(payload["rl_preflight_audits"]["sampler_trainer_parity_passed"])
             self.assertTrue(payload["grpo_guards_wired"])
+            self.assertTrue(payload["dr_grpo_and_verifier_wired"])
             self.assertTrue(payload["sampler_trainer_parity_wired"])
 
     def test_prepare_grpo_guarded_batch_recovers_uniform_failure_and_fails_closed(self) -> None:
@@ -180,6 +184,53 @@ class TestCoroRl(unittest.TestCase):
                 sampler_expert_ids=[[0, 3], [1, 5]],
                 trainer_expert_ids=[[0, 3], [2, 6]],
                 max_router_flip_rate=0.05,
+            )
+
+    def test_evaluate_coro_rollout_health_passes_and_fails_closed(self) -> None:
+        ok = evaluate_coro_rollout_health(
+            token_logprobs_per_response=[[-0.5, -0.5], [-1.0, -1.0, -1.0, -1.0]],
+            advantages=[1.0, -1.0],
+            rollouts=[
+                {"tokens_generated": 80, "reward": 1.0},
+                {"tokens_generated": 150, "reward": 0.0},
+            ],
+            sampled_positives=[
+                {"verifier_passed": True, "human_verified": True},
+                {"verifier_passed": True, "human_verified": True},
+            ],
+            max_new_tokens=512,
+        )
+        self.assertTrue(ok["passed"])
+        self.assertEqual(ok["dr_grpo_loss"]["total_tokens"], 6)
+        self.assertEqual(ok["truncation_audit"]["truncation_rate"], 0.0)
+        self.assertEqual(ok["verifier_fp_audit"]["false_positive_rate"], 0.0)
+
+        # Excessive truncation rate fails closed
+        with self.assertRaisesRegex(RuntimeError, "truncation_rate"):
+            evaluate_coro_rollout_health(
+                token_logprobs_per_response=[[-0.5]],
+                advantages=[1.0],
+                rollouts=[
+                    {"tokens_generated": 512, "reward": 0.0},
+                    {"tokens_generated": 100, "reward": 1.0},
+                ],
+                sampled_positives=[{"verifier_passed": True, "human_verified": True}],
+                max_new_tokens=512,
+                max_truncation_rate=0.15,
+            )
+
+        # High verifier false-positive rate fails closed
+        with self.assertRaisesRegex(RuntimeError, "false_positive_rate"):
+            evaluate_coro_rollout_health(
+                token_logprobs_per_response=[[-0.5]],
+                advantages=[1.0],
+                rollouts=[{"tokens_generated": 64, "reward": 1.0}],
+                sampled_positives=[
+                    {"verifier_passed": True, "human_verified": False},
+                    {"verifier_passed": True, "human_verified": True},
+                ],
+                max_new_tokens=512,
+                max_fp_rate=0.10,
             )
 
 
