@@ -25,6 +25,15 @@ struct V13Root: View {
         .animation(.easeInOut(duration: 0.25), value: state.step)
         // ZStack直付けだと子要素のidが隠れる(Maestroが v13-s00-continue を見失う)ため、背景の透明ビューに付ける
         .background(Color.clear.accessibilityIdentifier("v13-root-step-\(state.step)"))
-        .onAppear { state.jumpToPaywallForScreenshotIfNeeded() }
+        .onAppear {
+            state.jumpToPaywallForScreenshotIfNeeded()
+        }
+        .onChange(of: state.step) { _ in refreshLiveActivityIfReady() }
+        .onChange(of: consented) { _ in refreshLiveActivityIfReady() }
+    }
+
+    private func refreshLiveActivityIfReady() {
+        guard state.step >= OnboardingConfig.steps.count, consented else { return }
+        Task { @MainActor in await InterventionLiveActivityManager.refresh() }
     }
 }

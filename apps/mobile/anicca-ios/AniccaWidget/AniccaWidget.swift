@@ -136,8 +136,10 @@ struct AniccaWidget: Widget {
             if #available(iOS 17.0, *) {
                 NudgeWidgetEntryView(entry: entry)
                     .containerBackground(for: .widget) { WidgetAppearance.gradient }
+                    .widgetURL(URL(string: "anicca://today")!)
             } else {
                 NudgeWidgetEntryView(entry: entry)
+                    .widgetURL(URL(string: "anicca://today")!)
             }
         }
         .configurationDisplayName("Anicca")
