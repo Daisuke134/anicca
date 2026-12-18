@@ -32,6 +32,7 @@ REGRESSION_SUITES: tuple[tuple[str, str, bool], ...] = (
     ("menu6_r11_judge_calibration", "models/manager/eval/tests/test_judge_calibration.py", False),
     ("rl_gym_env_and_audit", "models/manager/rl/tests/test_anicca_gym_env_and_audit.py", True),
     ("grpo_empirical_guards", "models/manager/rl/tests/test_grpo_guards.py", True),
+    ("rl_distillation_and_parity", "models/manager/rl/tests/test_distillation_and_parity.py", True),
 )
 
 

@@ -26,6 +26,12 @@ from models.manager.rl.grpo_guards import (
     normalize_batch_rewards,
 )
 
+from models.manager.rl.distillation_and_parity import (
+    audit_general_forgetting_drift,
+    audit_sampler_trainer_logprob_parity,
+    compute_topk_distillation_kl_with_tail,
+)
+
 __all__ = [
     "Action",
     "AniccaMultiTurnEnv",
@@ -45,4 +51,7 @@ __all__ = [
     "compute_grpo_group_advantages",
     "inject_honest_anchor_into_uniform_failures",
     "normalize_batch_rewards",
+    "audit_general_forgetting_drift",
+    "audit_sampler_trainer_logprob_parity",
+    "compute_topk_distillation_kl_with_tail",
 ]
