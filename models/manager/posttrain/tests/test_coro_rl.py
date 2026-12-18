@@ -12,6 +12,7 @@ from models.manager.posttrain.train_coro_rl import (
     clip_importance_ratio,
     compute_coro_step_loss,
     load_and_validate_coro_jsonl,
+    prepare_grpo_guarded_batch,
     run_rl_preflight_audits,
 )
 
@@ -129,7 +130,26 @@ class TestCoroRl(unittest.TestCase):
             self.assertAlmostEqual(payload["mean_clipped_dr_weight"], 1.25, places=6)
             self.assertTrue(payload["rl_preflight_audits"]["reward_hacking_passed"])
             self.assertTrue(payload["rl_preflight_audits"]["option_order_invariance_passed"])
+            self.assertTrue(payload["rl_preflight_audits"]["grpo_guards_passed"])
+            self.assertTrue(payload["grpo_guards_wired"])
 
+
+
+    def test_prepare_grpo_guarded_batch_recovers_uniform_failure_and_fails_closed(self) -> None:
+        res = prepare_grpo_guarded_batch(
+            [[-3.0, -3.0, -3.0, -3.0], [1.0, 0.0, -1.0, 1.0]],
+            anchor_reward=1.0,
+            max_all_same_rate=0.25,
+        )
+        self.assertEqual(res["anchors_injected"], 1)
+        self.assertTrue(res["post_audit"]["passed"])
+        self.assertGreater(res["raw_std"], 0.0)
+        # All-same positive groups above threshold (100% all-same) must fail closed
+        with self.assertRaisesRegex(RuntimeError, "GRPO batch blocked"):
+            prepare_grpo_guarded_batch(
+                [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0]],
+                max_all_same_rate=0.25,
+            )
 
 if __name__ == "__main__":
     unittest.main()

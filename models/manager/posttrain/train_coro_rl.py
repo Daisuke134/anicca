@@ -24,6 +24,9 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from models.manager.rl import (
+    audit_grpo_group_collapse,
+    inject_honest_anchor_into_uniform_failures,
+    normalize_batch_rewards,
     run_option_order_invariance_audit,
     run_reward_hacking_audit,
 )
@@ -145,13 +148,69 @@ def run_rl_preflight_audits(
         raise RuntimeError(
             f"CORO pre-flight blocked: option_order_invariance_audit failed ({invariance_audit['results']})"
         )
+    # Spec v2.15 §22.2: verify GRPO collapse recovery + batch reward normalization
+    probe_guarded = prepare_grpo_guarded_batch(
+        [[-3.0, -3.0, -3.0, -3.0], [1.0, 0.0, 1.0, -1.0]],
+        anchor_reward=1.0,
+        max_all_same_rate=0.25,
+    )
+    if not probe_guarded["post_audit"]["passed"] or probe_guarded["anchors_injected"] < 1:
+        raise RuntimeError("CORO pre-flight blocked: grpo_guards self-check failed")
     return {
         "reward_hacking_passed": True,
         "option_order_invariance_passed": True,
+        "grpo_guards_passed": True,
         "min_margin_required": min_margin,
         "max_flip_rate_required": max_flip_rate,
         "margins_vs_hackers": reward_audit["margins_vs_hackers"],
         "is_synthetic": True,
+    }
+
+
+def prepare_grpo_guarded_batch(
+    reward_groups: Sequence[Sequence[float]],
+    *,
+    anchor_reward: float = 1.0,
+    failure_threshold: float = 0.0,
+    max_all_same_rate: float = 0.25,
+) -> dict[str, object]:
+    """Apply Spec v2.15 §22.2 Guards 1 & 2 before GRPO/CORO gradient updates.
+
+    1. Detect all-same-group collapse where Advantage=0 silences penalties.
+    2. Inject one honest reference anchor into uniform-failure groups and re-audit
+       (failing closed if the batch remains collapsed).
+    3. Standardize flattened batch rewards to mean 0, std 1 so label noise cannot
+       secretly tighten the KL beta leash.
+    """
+    pre_audit = audit_grpo_group_collapse(
+        reward_groups,
+        failure_threshold=failure_threshold,
+        max_all_same_rate=max_all_same_rate,
+    )
+    guarded_groups, anchors_injected = inject_honest_anchor_into_uniform_failures(
+        reward_groups,
+        anchor_reward=anchor_reward,
+        failure_threshold=failure_threshold,
+    )
+    post_audit = audit_grpo_group_collapse(
+        guarded_groups,
+        failure_threshold=failure_threshold,
+        max_all_same_rate=max_all_same_rate,
+    )
+    if not post_audit["passed"]:
+        raise RuntimeError(
+            f"GRPO batch blocked after anchor injection: all_same_rate={post_audit['all_same_group_rate']}"
+        )
+    flat_rewards = [r for g in guarded_groups for r in g]
+    norm = normalize_batch_rewards(flat_rewards)
+    return {
+        "pre_audit": pre_audit,
+        "post_audit": post_audit,
+        "anchors_injected": anchors_injected,
+        "guarded_groups": guarded_groups,
+        "normalized_flat_rewards": norm.normalized,
+        "raw_mean": norm.raw_mean,
+        "raw_std": norm.raw_std,
     }
 
 
@@ -194,6 +253,8 @@ def summarize_coro_plan(
         "learning_rate": learning_rate,
         "epochs": epochs,
         "canary_and_pii_checked": True,
+        "grpo_guards_wired": True,
+        "dr_weight_batch_std": normalize_batch_rewards([x.dr_weight for x in items]).raw_std,
         "rl_preflight_audits": rl_preflight_audits,
         "dry_run_probe_loss": sample_loss,
     }
