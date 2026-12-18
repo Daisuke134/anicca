@@ -178,3 +178,20 @@ appId: ai.anicca.app.ios
 - tapOn:
     id: "v13-s15-continue"
     retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: "v13-s16-continue"
+    timeout: 15000
+- tapOn:
+    id: "v13-s16-continue"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: "v13-sign-name"
+    timeout: 15000
+- tapOn:
+    id: "v13-sign-name"
+    retryTapIfNoChange: false
+- tapOn:
+    id: "v13-s17-continue"
+    retryTapIfNoChange: false

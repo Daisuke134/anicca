@@ -401,6 +401,8 @@ enum AnalyticsEvent: String {
     case notificationPermissionResult = "notification_permission_result"
     case notificationPrimingViewed = "notification_priming_viewed"
     case interventionDelivered = "intervention_delivered"
+    case todayInterventionOpened = "today_intervention_opened"
+    case todayInterventionCompleted = "today_intervention_completed"
     case nudgeDecisionMade = "nudge_decision_made"
     case purchaseStarted = "purchase_started"
     case purchaseResult = "purchase_result"

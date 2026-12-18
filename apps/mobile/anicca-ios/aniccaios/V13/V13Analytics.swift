@@ -17,6 +17,8 @@ enum V13Analytics {
         case .choice(let key, _, _, _): return "choice.\(key)"
         case .scenario(let key, _): return "scenario.\(key)"
         case .notification: return "notification"
+        case .beforeAfter: return "before_after"
+        case .signature: return "signature"
         case .paywall(let index): return "paywall.\(index)"
         }
     }
@@ -37,6 +39,14 @@ enum V13Analytics {
     }
     static func onboardingCompleted() {
         AnalyticsManager.shared.track(.onboardingCompleted, properties: ["flow": flow])
+    }
+
+    static func todayOpened(source: String) {
+        AnalyticsManager.shared.track(.todayInterventionOpened, properties: ["flow": flow, "source": source])
+    }
+
+    static func todayCompleted() {
+        AnalyticsManager.shared.track(.todayInterventionCompleted, properties: ["flow": flow])
     }
 
     static func consentViewed() {
