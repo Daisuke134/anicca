@@ -10,7 +10,11 @@ concurrency:
 
 jobs:
   capture:
-    if: github.repository == 'Daisuke134/anicca' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'Daisuke134/anicca' &&
+      (github.ref == 'refs/heads/main' ||
+       startsWith(github.ref, 'refs/heads/fix/') ||
+       startsWith(github.ref, 'refs/heads/feat/'))
     runs-on: macos-15
     timeout-minutes: 150
     defaults:

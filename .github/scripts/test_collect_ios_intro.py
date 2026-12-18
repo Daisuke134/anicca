@@ -86,5 +86,16 @@ class Capture(unittest.TestCase):
             self.assertEqual(subprocess.run(cmd).returncode, 1)
 
 
+    def test_workflow_allows_trusted_fix_and_feat_branches_within_anicca_repo(self):
+        wf_path = Path(__file__).resolve().parents[1] / "workflows/ios-six-intro.yml"
+        wf_text = wf_path.read_text(encoding="utf-8")
+        self.assertIn("github.repository == 'Daisuke134/anicca'", wf_text)
+        self.assertIn("startsWith(github.ref, 'refs/heads/fix/')", wf_text)
+        self.assertIn("startsWith(github.ref, 'refs/heads/feat/')", wf_text)
+        self.assertNotIn(
+            "if: github.repository == 'Daisuke134/anicca' && github.ref == 'refs/heads/main'",
+            wf_text,
+        )
+
 if __name__ == "__main__":
     unittest.main()
