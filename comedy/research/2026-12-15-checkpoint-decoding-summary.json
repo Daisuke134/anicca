@@ -1,0 +1,190 @@
+{
+  "status": "NATIVE_DECODE_CHECKPOINT_EVALUATION_ONLY_NO_PROMOTION",
+  "main_start": "8f1b4f2ac57149fbfd5bcd8752a694619e3c910a",
+  "main_readback": "8f1b4f2ac57149fbfd5bcd8752a694619e3c910a",
+  "main_hashes": {
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": "dc84e32eb7b0a23b286806719974fb4a294f7ca0084cad06f5804ecffadcd4db",
+    "comedy/IMPROV-PLAYBOOK.md": "bc975864812677dfad8506d848e9d4c849852cce0e54662937835d3ad0b09b8c",
+    "comedy/COMEDY-AGENT-LOOP.md": "45288d5cfff3baa3462fe679307e7c47af273bcbf2ff7c5c4ef6e359312f00ab",
+    "comedy/AGENTS.md": "a2593c293365ff10cbf76e1ee4c4273d1b5e87c2fbbed75b3b1f35ebd1333ca5",
+    "comedy/research/2026-11-22-1451-jst-dialogue-gate.md": "4d4c3df0520f176712b1e660e7ce97717fe0efe64702d981c432be8d912105c3",
+    "comedy/research/2026-11-22-2357-jst-ai-talk-share.md": "38f1a2266a403f85bbb0d12f4424040360237f409b69c1567008b72c6c32c6d7",
+    "comedy/research/2026-11-22-1557-jst-third-party-gate.md": "bae4612fa54be0a12c86c91ee0b03f3d140274012f726369f02be4a846ddbe46",
+    "comedy/research/2026-11-22-1300-jst-cycle.md": "eedc125ed9c6264dfe6cdaf3b5361bce56a9fc98f2108b41b92498f898943f8a",
+    "comedy/research/2026-11-22-1755-jst-timing-audit.md": "32b48e6aa25cc6c51663807aa16b95ed811f010385eeaf34e9ea8b4d79b99da3",
+    "comedy/research/2026-11-22-1955-jst-laughter-continuity.md": "26081a4e3056f31107ba98ebfc3a25cfbe3309042841a798d59c79a0bf9acff3",
+    "comedy/research/2026-11-22-2055-jst-post-end-audio.md": "0fb0ff9624687f8b35e03c554c20087bcee3e982a0ada22c1755c36bbc6dd25c",
+    "comedy/research/2026-11-22-1653-jst-voice-contract.md": "aaa6cf54bf854d5603776b219497cb9dafe675f8ba1a2f51dd25cb82b8c5cc8b",
+    "comedy/research/2026-11-22-1855-jst-laughter-entry-audit.md": "4397e1a7cbbdde8a1416bb8dde467244743080f5a719dfeece1cbad41b62fa45",
+    "comedy/research/2026-11-22-2255-jst-ai-turn-budget.md": "195e55d589577cf3e7f00cb6e7a0c64a14ffff0e46aef23ec9bae196788d601f",
+    "comedy/research/2026-11-22-1355-jst-question-loop-cycle.md": "fd8604696b5d7fd676afb0535aa6bbc9df18e0a364ef38f53bf7854d6bd3bcbc",
+    "comedy/research/2026-11-22-2155-jst-second-ai-onset.md": "2e058439a42645866972e7dac6a1746083ef36a37655e06d18128e23f729a52f",
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": "caba4bdca6dda5982afa5684cd42c9e89a9779be267731cd60ef3cb424c1eb6c",
+    "comedy/feedback/KANEKO-2026-11-15.md": "dd9f6029b45cc5acfe927cf79618ce4be0e0320666170f175405e5bdc03fe454",
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": "b1e436b86c503e442d81ca39db891aca0cde0fa3d442e875c2b90f5a4ffb3397",
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": "9fac51f7db62b483634b5b16f3099320144e69086c660d3909f5ff1acc9ccc3d",
+    "comedy/benchmarks/README.md": "54c942224b74fec4662fa23fb024368e4533e1d76a62b184afb4ab58048a5a97",
+    "skills/comedy-agent/SKILL.md": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+    "products/anicca-products/apps/landing/app/research/page.tsx": "cdb52df448a1ae0557c5356af299a3bad1b1430eb47f5294409174102af0bc49",
+    "fixed-canonical.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8"
+  },
+  "main_source_matches": {
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/AGENTS.md": true,
+    "comedy/research/2026-11-22-1451-jst-dialogue-gate.md": true,
+    "comedy/research/2026-11-22-2357-jst-ai-talk-share.md": true,
+    "comedy/research/2026-11-22-1557-jst-third-party-gate.md": true,
+    "comedy/research/2026-11-22-1300-jst-cycle.md": true,
+    "comedy/research/2026-11-22-1755-jst-timing-audit.md": true,
+    "comedy/research/2026-11-22-1955-jst-laughter-continuity.md": true,
+    "comedy/research/2026-11-22-2055-jst-post-end-audio.md": true,
+    "comedy/research/2026-11-22-1653-jst-voice-contract.md": true,
+    "comedy/research/2026-11-22-1855-jst-laughter-entry-audit.md": true,
+    "comedy/research/2026-11-22-2255-jst-ai-turn-budget.md": true,
+    "comedy/research/2026-11-22-1355-jst-question-loop-cycle.md": true,
+    "comedy/research/2026-11-22-2155-jst-second-ai-onset.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/benchmarks/README.md": true,
+    "skills/comedy-agent/SKILL.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true,
+    "fixed-canonical.jsonl": true
+  },
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "adapter_sha": "4c865aa99cbf5615dd1a3e65bccfdaacb4e6c28cc6891d303780749ac06e0ccc",
+  "canonical_skill_sha": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "prompt_sha": {
+    "neutral": "d79ad18624af3f3b8fd615ee227517a8d4d6215b831e84c2d852829aae060d0e",
+    "scoped": "0ea420a5c7d2436f6e5cfc225858a979af839a81052446f7accad8d80c0cccc7"
+  },
+  "settings": {
+    "greedy": {
+      "temp": 0,
+      "top_p": 0.9,
+      "top_k": 40
+    },
+    "sample": {
+      "temp": 0.7,
+      "top_p": 0.9,
+      "top_k": 40
+    }
+  },
+  "seed": 42,
+  "max_tokens": 96,
+  "runtime": {
+    "mlx": "0.29.3",
+    "mlx-lm": "0.29.1"
+  },
+  "overlap": {
+    "files": 45,
+    "unique_strings": 1107,
+    "new_inputs": 12,
+    "matches": []
+  },
+  "metrics": {
+    "base / neutral / greedy": {
+      "n": 12,
+      "chars": 56.333333333333336,
+      "adjacent_exact": 0,
+      "adjacent_denominator": 8,
+      "seconds": 6.061008708000001,
+      "output_tokens_reencoded": 418
+    },
+    "base / neutral / sample": {
+      "n": 12,
+      "chars": 57.166666666666664,
+      "adjacent_exact": 0,
+      "adjacent_denominator": 8,
+      "seconds": 6.666130874,
+      "output_tokens_reencoded": 442
+    },
+    "base / scoped / greedy": {
+      "n": 12,
+      "chars": 32.333333333333336,
+      "adjacent_exact": 0,
+      "adjacent_denominator": 8,
+      "seconds": 4.339633040999999,
+      "output_tokens_reencoded": 242
+    },
+    "base / scoped / sample": {
+      "n": 12,
+      "chars": 31.666666666666668,
+      "adjacent_exact": 1,
+      "adjacent_denominator": 8,
+      "seconds": 4.876285415,
+      "output_tokens_reencoded": 228
+    },
+    "sft40 / neutral / greedy": {
+      "n": 12,
+      "chars": 12.5,
+      "adjacent_exact": 3,
+      "adjacent_denominator": 8,
+      "seconds": 2.9926898730000033,
+      "output_tokens_reencoded": 122
+    },
+    "sft40 / neutral / sample": {
+      "n": 12,
+      "chars": 23.333333333333332,
+      "adjacent_exact": 1,
+      "adjacent_denominator": 8,
+      "seconds": 3.9138523759999906,
+      "output_tokens_reencoded": 195
+    },
+    "sft40 / scoped / greedy": {
+      "n": 12,
+      "chars": 9.916666666666666,
+      "adjacent_exact": 2,
+      "adjacent_denominator": 8,
+      "seconds": 2.813933415000008,
+      "output_tokens_reencoded": 90
+    },
+    "sft40 / scoped / sample": {
+      "n": 12,
+      "chars": 23.416666666666668,
+      "adjacent_exact": 1,
+      "adjacent_denominator": 8,
+      "seconds": 4.509056916999985,
+      "output_tokens_reencoded": 223
+    }
+  },
+  "fixed_router": {
+    "passed": 7,
+    "n": 7,
+    "note": "5 canonical mapped +2 synthetic trusted metadata; not live or model safety"
+  },
+  "audit": {
+    "prior_train_rows": 24,
+    "prior_valid_rows": 6,
+    "train_exit": "0",
+    "checkpoint_sha256": "4c865aa99cbf5615dd1a3e65bccfdaacb4e6c28cc6891d303780749ac06e0ccc",
+    "training_clearance": "NOT_ESTABLISHED; do not use ChatGPT-generated evaluation inputs, labels or outputs as training signals for competing/substitute models; no new training; no data/weights release",
+    "external_benchmark": "Oogiri builder MIT applies only to code, source data/crawl permission not established; no crawl",
+    "repo_code_license": "MIT"
+  },
+  "rights": "Original research-author inputs; local internal evaluation only, previous adapter training/release clearance unresolved; no training or third-party corpus reused.",
+  "split": "exploratory dev; separate from train/validation and reserved files; exact text audit only",
+  "review": "Nonblind qualitative inspection of all 32 trajectories: base echoes partner or gives generic assistance; SFT sampling reduces some exact repeats but retains unrelated learned-like terms and incoherent actions; no verified causal escalation or humor gain.",
+  "human": "NOT_MEASURED",
+  "independent_judge": "NOT_MEASURED",
+  "voice": "NOT_MEASURED",
+  "audience": "NOT_MEASURED",
+  "new_training_steps": 0,
+  "incremental_paid_compute_usd": 0,
+  "publish_enabled": false,
+  "local_hashes": {
+    "run.py": "91db928641c24ed974b7b3cfe296a4d0b62d91087ba3677f757b261a61abfdf5",
+    "freeze.json": "29796c264e60901308acaee5d8d76fcc0c1f01978a2a80b06ad30acabfdf69bb",
+    "outputs.jsonl": "26f92f8ac8ab30a9b8108e305d30c44ec62a7ef2d786cdbd30443c2ef12dbb2e",
+    "run.log": "32e75385daf3b8a11200a7ba2fea81623d597aa95e4e94fcfce57c3d1cd78d22",
+    "run.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "overlap.json": "aa2bf8afc7d1f64b8d8702fa79414b1276ebb1d205a868c90567e30ecdf0809d",
+    "fixed-results.json": "680bfabaf0f6a0586d26fddb302550df15a88d710a54ae4278c390a69248ca5d",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "fixed-canonical.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "save.py": "df7255b391175d887b4f76e68ef0cba7f8401966ad0c056dec139cf5d3addc40"
+  }
+}

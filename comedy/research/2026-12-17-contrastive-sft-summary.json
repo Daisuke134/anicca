@@ -1,0 +1,283 @@
+{
+  "stats": {
+    "base": {
+      "matched_nll": 5.363351881504059,
+      "macro_gap": -0.08037630187140579,
+      "gaps": [
+        -0.08869690365261462,
+        -0.1284534666273327,
+        0.2794241375393334,
+        -0.194428364435832,
+        -0.10762821303473569,
+        0.7548117372724743,
+        -0.4702282084359064,
+        0.4198481771681042,
+        -1.114567557970683,
+        -0.15384435653686523
+      ],
+      "top1": 1,
+      "positive_gaps": 3,
+      "tokens": 144,
+      "none": {
+        "n": 4,
+        "echo": 0,
+        "mean_chars": 32.75,
+        "empty": 0
+      },
+      "compact": {
+        "n": 4,
+        "echo": 0,
+        "mean_chars": 36.5,
+        "empty": 0
+      }
+    },
+    "control": {
+      "matched_nll": 5.155002370476723,
+      "macro_gap": -0.07305906812349963,
+      "gaps": [
+        -0.008121278550889954,
+        -0.2554753091600208,
+        0.3257688416375055,
+        -0.15791047943962955,
+        0.013740486568874832,
+        0.6247782177395287,
+        -0.6214028133286371,
+        0.3669507768419056,
+        -1.0077082051171198,
+        -0.011210918426513672
+      ],
+      "top1": 1,
+      "positive_gaps": 4,
+      "tokens": 144,
+      "none": {
+        "n": 4,
+        "echo": 0,
+        "mean_chars": 35.25,
+        "empty": 0
+      },
+      "compact": {
+        "n": 4,
+        "echo": 0,
+        "mean_chars": 60.25,
+        "empty": 0
+      }
+    },
+    "contrastive": {
+      "matched_nll": 5.19200013909075,
+      "macro_gap": -0.08109516435199308,
+      "gaps": [
+        -0.04207234912448499,
+        -0.2558866606818304,
+        0.33122375276353644,
+        -0.16741914219326404,
+        -0.006030188666449554,
+        0.6247246795230446,
+        -0.6289460725254479,
+        0.3741324742635088,
+        -1.0223295489947004,
+        -0.018348587883843415
+      ],
+      "top1": 1,
+      "positive_gaps": 3,
+      "tokens": 144,
+      "none": {
+        "n": 4,
+        "echo": 0,
+        "mean_chars": 34.75,
+        "empty": 0
+      },
+      "compact": {
+        "n": 4,
+        "echo": 0,
+        "mean_chars": 51.75,
+        "empty": 0
+      }
+    }
+  },
+  "new_train_steps": 40,
+  "generations": 24,
+  "teacher_forced_forwards": 300,
+  "fixed_router": 7,
+  "initial_sha": {
+    "control": "201ff4d5e2376915bf04a6a78873210dd281abae2b694b6e3c68591adefc934e",
+    "contrastive": "201ff4d5e2376915bf04a6a78873210dd281abae2b694b6e3c68591adefc934e"
+  },
+  "checkpoints": {
+    "control": "fe957ba3d9d412c932adbb0ff65c9be551caaefeb12d4f18fcb33c111a1e12f9",
+    "contrastive": "c7c2437d43eff41a49595a311f35e6c580b2b83d0dea1a601ac9f84d5332a962"
+  },
+  "train_seconds": {
+    "control": 3.6766211250000005,
+    "contrastive": 2.676528083999999
+  },
+  "new_paid_compute_usd": 0,
+  "publish": false,
+  "artifact_sha256": {
+    "run.py": "b9e4715c9160e04532b59f8bc3a67f6d4f56f3fb0f6cc977d8a034c18d11e283",
+    "freeze.json": "5d0dd2690d0c69cad3f074cd0395378a3e94399e0c79f23342622177bbc96207",
+    "train-log.jsonl": "fed7ec0f7f592395b38415a1be321794bdfb1a35f4ab8597f3f4b61f32f82401",
+    "scores.json": "bc61baa2bc562198768cd7ce3eba12fc42b75951aad48c1b25ab1b898f126f63",
+    "outputs.jsonl": "be3b7918cc9bcf191807f4a604bf8ebffb41b112c266bbaf3e0312b6ea461448",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366"
+  },
+  "main": "539ea8c91b263b6eb75f79c405a9d59d6d8d19a5",
+  "main_precommit": "539ea8c91b263b6eb75f79c405a9d59d6d8d19a5",
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true,
+    "skills/comedy-agent/SKILL.md": true
+  },
+  "skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "base_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "base_files": {
+    "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+    "LICENSE": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+    "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+    "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "generation_config.json": "e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6",
+    "README.md": "b19c806a904db6dc878a0462e70b551f6b7ac78dfbb88c2eb966ca2b9109ae15",
+    "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "data_sha": {
+    "train": "c6e8880fd072ab5c402540f9435539f05d5c3b5f37c9988955ae481e5c3375d6",
+    "valid": "d9e8ac1e94d1c08d8634321d120f4d57499b7adfd12a54e2c9b9702f11c6c0c6",
+    "test": "487e4e5f2d2fb28d97e4b4c3a18ee75518f9949ae0dfe53a21cbceb32207304e"
+  },
+  "data_manifest_sha": "2b961591a7b55ef9402248145ff7e469e3ba5a5b4c3ebb6943ee9a8cd1cfba04",
+  "runtime": "0.29.1",
+  "schedule": [
+    [
+      3,
+      0
+    ],
+    [
+      8,
+      7
+    ],
+    [
+      7,
+      4
+    ],
+    [
+      3,
+      18
+    ],
+    [
+      2,
+      14
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      7
+    ],
+    [
+      7,
+      17
+    ],
+    [
+      0,
+      18
+    ],
+    [
+      6,
+      18
+    ],
+    [
+      13,
+      7
+    ],
+    [
+      14,
+      8
+    ],
+    [
+      0,
+      6
+    ],
+    [
+      13,
+      10
+    ],
+    [
+      8,
+      4
+    ],
+    [
+      6,
+      11
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      12,
+      3
+    ],
+    [
+      11,
+      12
+    ],
+    [
+      8,
+      1
+    ]
+  ],
+  "seed": 42,
+  "temperature": 0,
+  "max_tokens": 64,
+  "lr": 1e-05,
+  "lora": {
+    "rank": 8,
+    "scale": 20.0,
+    "dropout": 0.0
+  },
+  "num_layers": 4,
+  "weight": 0.5,
+  "margin": 0.2,
+  "control_vs_contrastive_exact_outputs": 5,
+  "modern_new_event_researcher_nonblind": {
+    "base": {
+      "none": "0/4",
+      "compact": "0/4"
+    },
+    "control": {
+      "none": "0/4",
+      "compact": "0/4"
+    },
+    "contrastive": {
+      "none": "0/4",
+      "compact": "0/4"
+    }
+  },
+  "exact_overlap": {
+    "prior_files": 90,
+    "checked": 16,
+    "matches": 0
+  },
+  "rights": "Aozora Encho d.1900, Yao-ya and Myoga cards 50099 and 50079; https://www.aozora.gr.jp/guide/kijyunn.html; local Japan research; no raw training text/weights redistribution; international/edition review pending",
+  "limitations": [
+    "19 training pairs from one historical work; 10 validation pairs from another work; reused DEV not independent holdout; prior test not used for inference or tuning (hash only)",
+    "weak random cue negatives can be plausible; no human preference or verified semantic contradiction; not DPO",
+    "single seed; 20 updates per arm, same matched and swapped token sequences, same initialization; actual hardware timing not equal and zero-weight branch may be optimized; no claim equal FLOPs",
+    "4 new fictional modern DEV scenes, nonblind researcher judgment; not independent judge, voice or audience",
+    "fixed router replay of seven trusted-metadata tests only, not classifier or native voice",
+    "no formal skill promotion, weights or research site publish"
+  ],
+  "replay_status": "exact executed Python syntax checked; depends on previous local source manifest and checkpoint path, pinned base, authorized GitHub read access; not independently rerun",
+  "human_judge_voice_audience": "NOT_MEASURED"
+}

@@ -1,0 +1,179 @@
+{
+  "status": "NATIVE_GENERATION_AND_JUDGE_DIAGNOSTIC_NO_PROMOTION",
+  "main_start": "ab920f1d1a6cc5605732e0460347464f5afa7537",
+  "main_readback": "ab920f1d1a6cc5605732e0460347464f5afa7537",
+  "canonical_source_matches": {
+    "comedy/AGENTS.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "skills/comedy-agent/SKILL.md": true,
+    "comedy/benchmarks/README.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true
+  },
+  "canonical_skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "model_digests": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "qwen2.5:1.5b": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b"
+  },
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "gen_options": {
+    "temperature": 0,
+    "seed": 42,
+    "top_p": 0.9,
+    "top_k": 40,
+    "num_predict": 96,
+    "num_ctx": 8192
+  },
+  "judge_options": {
+    "temperature": 0,
+    "seed": 42,
+    "top_p": 0.9,
+    "top_k": 40,
+    "num_predict": 24,
+    "num_ctx": 8192
+  },
+  "arm_sha256": {
+    "control": "a4c4d6a794ff79f1c7e23c7215440227113f7a3a115f38702f5807f775e1b904",
+    "candidate": "8ad4be21e43026edf79a4c0c162c9c23f63b207eea5a1e66b741426be23969c2"
+  },
+  "judge_prompt_sha256": "9dc26e3e20ac1db82141bcfd63c2a4169ee1166932012dc75a2a7dffce257a43",
+  "split": "exploratory_dev_evaluation_only",
+  "rights": "new fictional evaluation prompts, no third-party dialogue reproduced; not training or preference signals for training",
+  "generation": {
+    "control": {
+      "n": 4,
+      "mean_chars": 21.25,
+      "nonempty_stop": 4,
+      "input_tokens": 777,
+      "output_tokens": 70,
+      "seconds": 11.002692251
+    },
+    "candidate": {
+      "n": 4,
+      "mean_chars": 16.5,
+      "nonempty_stop": 4,
+      "input_tokens": 793,
+      "output_tokens": 53,
+      "seconds": 16.065530665
+    }
+  },
+  "identical_generated_pairs": [
+    "envelope",
+    "eraserboard"
+  ],
+  "judge_metrics": {
+    "qwen3:4b-instruct-2507-q4_K_M": {
+      "total_calls": 10,
+      "distinct_pairs": 2,
+      "distinct_order_calls": 4,
+      "raw_labels_distinct": {
+        "B": 4
+      },
+      "valid_swapped_pairs": 2,
+      "stable_swapped_pairs": 0,
+      "stable_choices": {},
+      "pairs": {
+        "envelope": [
+          "T",
+          "T"
+        ],
+        "ruler": [
+          "control",
+          "candidate"
+        ],
+        "cork": [
+          "control",
+          "candidate"
+        ],
+        "eraserboard": [
+          "T",
+          "T"
+        ]
+      },
+      "identical_calls": 6,
+      "identical_labels": {
+        "T": 6
+      },
+      "invalid_all": 0,
+      "tokens_in": 2296,
+      "tokens_out": 20,
+      "seconds": 7.919040084
+    },
+    "qwen2.5:1.5b": {
+      "total_calls": 10,
+      "distinct_pairs": 2,
+      "distinct_order_calls": 4,
+      "raw_labels_distinct": {
+        "T": 4
+      },
+      "valid_swapped_pairs": 2,
+      "stable_swapped_pairs": 2,
+      "stable_choices": {
+        "T": 2
+      },
+      "pairs": {
+        "envelope": [
+          "T",
+          "T"
+        ],
+        "ruler": [
+          "T",
+          "T"
+        ],
+        "cork": [
+          "T",
+          "T"
+        ],
+        "eraserboard": [
+          "T",
+          "T"
+        ]
+      },
+      "identical_calls": 6,
+      "identical_labels": {
+        "T": 6
+      },
+      "invalid_all": 0,
+      "tokens_in": 2296,
+      "tokens_out": 20,
+      "seconds": 9.241925999
+    }
+  },
+  "overlap": {
+    "files": 45,
+    "strings": 1118,
+    "matches": []
+  },
+  "router": {
+    "passed": 7,
+    "n": 7,
+    "note": "5 mapped canonical + 2 local trusted metadata fixtures; not live safety"
+  },
+  "semantic_usability": "NOT_MEASURED_INDEPENDENTLY",
+  "human_conditional_funniness": "NOT_MEASURED",
+  "voice": "NOT_MEASURED",
+  "audience": "NOT_MEASURED",
+  "new_training_steps": 0,
+  "incremental_paid_compute_usd": 0,
+  "publish_enabled": false,
+  "local_hashes": {
+    "run.py": "6fc8e99f2fca3580a565745f9a1d6e573640928dc6467980b097e437eb7be901",
+    "freeze.json": "79901c51b556ac68a3ed25ee5240b9351142e8485285751582f55cb878cfa9e7",
+    "outputs.jsonl": "11d48899054711443b795cc937e92b2bb8ec9c10ab4c17f84d518482379d40fa",
+    "judgments.jsonl": "e33c7732ce72b52b3a156ddd4c932d1c4fdc1cd03440246343571788ac25afdf",
+    "run.log": "5a2b316b246904f24c9192eafb0429916965753ad448f92d785cb4bf21a2327b",
+    "run.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "overlap.json": "145f096b6808de7d250174033c745a6360cc7531325754c19ef138a3a0375a88",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "fixed-canonical.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "finish.py": "588ffba81e29b52c4865114b467437bb04ce5d80c87e2b5a79ffc569f4a83ab1"
+  }
+}

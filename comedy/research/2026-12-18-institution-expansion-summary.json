@@ -1,0 +1,258 @@
+{
+  "generations": 24,
+  "seconds": 37.880047253,
+  "cost_by_arm": {
+    "none": {
+      "seconds": 18.19538237500001,
+      "input_tokens": 1088,
+      "output_tokens": 316,
+      "length_stop": 2
+    },
+    "old": {
+      "seconds": 7.4994550849999975,
+      "input_tokens": 1560,
+      "output_tokens": 173,
+      "length_stop": 0
+    },
+    "candidate": {
+      "seconds": 12.185209792999999,
+      "input_tokens": 2136,
+      "output_tokens": 259,
+      "length_stop": 0
+    }
+  },
+  "fixed_router": 7,
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true,
+    "skills/comedy-agent/SKILL.md": true
+  },
+  "main_readback": "539ea8c91b263b6eb75f79c405a9d59d6d8d19a5",
+  "new_train_steps": 0,
+  "new_paid_compute_usd": 0,
+  "publish": false,
+  "metrics": {
+    "none": {
+      "n": 8,
+      "strict": 0,
+      "partial": 5,
+      "loose": 5
+    },
+    "old": {
+      "n": 8,
+      "strict": 0,
+      "partial": 5,
+      "loose": 5
+    },
+    "candidate": {
+      "n": 8,
+      "strict": 1,
+      "partial": 2,
+      "loose": 3
+    }
+  },
+  "paired_ordinal": {
+    "improved": 1,
+    "worse": 2,
+    "same": 5
+  },
+  "per_item": [
+    {
+      "id": "ferris-wheel-tenure",
+      "arm": "none",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "sock-pair-court",
+      "arm": "none",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "ferris-wheel-tenure",
+      "arm": "candidate",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "weather-forecast-reservation",
+      "arm": "none",
+      "seed": 43,
+      "grade": 0
+    },
+    {
+      "id": "ferris-wheel-tenure",
+      "arm": "none",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "sock-pair-court",
+      "arm": "candidate",
+      "seed": 42,
+      "grade": 0
+    },
+    {
+      "id": "business-card-delegation",
+      "arm": "none",
+      "seed": 43,
+      "grade": 0
+    },
+    {
+      "id": "sock-pair-court",
+      "arm": "old",
+      "seed": 43,
+      "grade": 0
+    },
+    {
+      "id": "weather-forecast-reservation",
+      "arm": "old",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "business-card-delegation",
+      "arm": "none",
+      "seed": 42,
+      "grade": 0
+    },
+    {
+      "id": "weather-forecast-reservation",
+      "arm": "candidate",
+      "seed": 43,
+      "grade": 2
+    },
+    {
+      "id": "weather-forecast-reservation",
+      "arm": "old",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "ferris-wheel-tenure",
+      "arm": "candidate",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "ferris-wheel-tenure",
+      "arm": "old",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "sock-pair-court",
+      "arm": "candidate",
+      "seed": 43,
+      "grade": 0
+    },
+    {
+      "id": "business-card-delegation",
+      "arm": "old",
+      "seed": 42,
+      "grade": 0
+    },
+    {
+      "id": "weather-forecast-reservation",
+      "arm": "none",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "business-card-delegation",
+      "arm": "candidate",
+      "seed": 42,
+      "grade": 0
+    },
+    {
+      "id": "sock-pair-court",
+      "arm": "none",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "weather-forecast-reservation",
+      "arm": "candidate",
+      "seed": 42,
+      "grade": 0
+    },
+    {
+      "id": "sock-pair-court",
+      "arm": "old",
+      "seed": 42,
+      "grade": 0
+    },
+    {
+      "id": "ferris-wheel-tenure",
+      "arm": "old",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "business-card-delegation",
+      "arm": "old",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "business-card-delegation",
+      "arm": "candidate",
+      "seed": 43,
+      "grade": 0
+    }
+  ],
+  "model_digests": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+  },
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "canonical_skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "arm_sha256": {
+    "none": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "old": "e886a5cc9ae786eeba567cfcc30b233d735bfc1730815917c100e64677a4bd6f",
+    "candidate": "2f491fa5c00a020701e95189f21417db9b109ba45329e495f252df75d3942310"
+  },
+  "sampling": {
+    "temperature": 0.8,
+    "top_p": 0.9,
+    "top_k": 40,
+    "num_predict": 80,
+    "num_ctx": 4096
+  },
+  "seeds": [
+    42,
+    43
+  ],
+  "prior_freeze_files": 91,
+  "new_strings": 20,
+  "exact_overlap": 0,
+  "artifact_sha256": {
+    "run.py": "3c05dd062e7cec62833a4877899b2af1ba3c6e76c3292a318b88d40c8ab7679f",
+    "freeze.json": "586d45599fe0ac8e0d7c258ec849d19610f69966fbd51778ab0092bdf9a230d7",
+    "outputs.jsonl": "c94aadaa186fa374610a4bfe947170a6bfec69794e88a51c22e04c4f511fc125",
+    "blind.json": "ca99cd7ce501c3c977d0169efa9383716fac24598e5677cfd97a1dfe862b6aa8",
+    "blind-key.json": "48cd6fc2cd9901c1f8c97155128407adacbca1ade8d74532bf0a55964e1bf3da",
+    "annotations.json": "e566b648285da1ed8c993cecad1ed3f49f20d05b8a537ac36a9d91172069b6c7",
+    "annotations-before-index-correction.json": "c21db354f5051e960d3b6bf1dadaf647f63728acb9f6cbf9324551e83503d235",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5"
+  },
+  "rights": "new fictional evaluation-only DEV prompts; generated outputs local only; no training or redistribution of third-party data",
+  "limitations": [
+    "Four new fictional DEV settings, two seeds, one model; exact match audit is not semantic deduplication or a clean independent holdout.",
+    "Researcher labels were shuffled without arm or seed, two misindexed rationales corrected before opening key; single nonindependent evaluator, not funniness or human labels.",
+    "Old/candidate share common stage instructions but candidate adds tokens; none means common stage constraints only. No full canonical prompt or checkpoint ablation this cycle.",
+    "Fixed router regression uses trusted metadata and prior local implementation, not real emergency or voice detection. No new training, audience, independent replay, or third-party collection.",
+    "Replay depends on prior local freeze and router plus authorized main and cached Ollama; compile checked only. Raw outputs remain local, public draft contains aggregate and evaluation code only."
+  ]
+}

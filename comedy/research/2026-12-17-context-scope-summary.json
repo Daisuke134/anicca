@@ -1,0 +1,191 @@
+{
+  "status": "NATIVE_CONTEXT_SCOPED_SKILL_DEV_NO_PROMOTION",
+  "main_start": "874cdd4aaddc0c1c5fa1ef2440a76de8fedd118f",
+  "main_readback": "874cdd4aaddc0c1c5fa1ef2440a76de8fedd118f",
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "skills/comedy-agent/SKILL.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true
+  },
+  "skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "digests": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "qwen2.5:1.5b": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b"
+  },
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 64,
+    "num_ctx": 16384
+  },
+  "prompt_sha256": {
+    "minimal": "265da730ecbc09e2ea3e2c7041bae8f09d28e66d1e27852dde4e50d47f7848a2",
+    "control": "656c39f044ade9a1e477e1e7cc312e016923704bd31bd57caf2fbcbcdfe6fe15",
+    "routed": "656c39f044ade9a1e477e1e7cc312e016923704bd31bd57caf2fbcbcdfe6fe15",
+    "full": "aea255c918ed14dc2f8e938c8f8e15df3b3f3268a06f7147a4226ec8e5ac28e5"
+  },
+  "route_sha256": "6a8b518bc5322b6ab9a28f8dc8de7fbc1743f9c714a3177b0b3016558cf76411",
+  "rights": "New fictional evaluation-only scenes; local model outputs retained internally; no protected script supplied to generation; no external corpus or public raw output",
+  "lexical_audit": {
+    "prior_files": 74,
+    "unique_strings": 1989,
+    "checked": 9,
+    "duplicates": []
+  },
+  "stats": {
+    "qwen2.5:1.5b minimal": {
+      "n": 6,
+      "mean_chars": 104.66666666666667,
+      "length_stop": 6,
+      "exact_repeat": 1,
+      "empty": 0,
+      "input_tokens": 1037,
+      "output_tokens": 384,
+      "max_reported_prompt_tokens": 216,
+      "mean_wall_seconds": 1.3351577988333334
+    },
+    "qwen2.5:1.5b control": {
+      "n": 6,
+      "mean_chars": 106.66666666666667,
+      "length_stop": 5,
+      "exact_repeat": 1,
+      "empty": 0,
+      "input_tokens": 1391,
+      "output_tokens": 368,
+      "max_reported_prompt_tokens": 275,
+      "mean_wall_seconds": 0.8619401598333335
+    },
+    "qwen2.5:1.5b routed": {
+      "n": 6,
+      "mean_chars": 119.66666666666667,
+      "length_stop": 5,
+      "exact_repeat": 1,
+      "empty": 0,
+      "input_tokens": 1574,
+      "output_tokens": 382,
+      "max_reported_prompt_tokens": 307,
+      "mean_wall_seconds": 0.9318850488333341
+    },
+    "qwen2.5:1.5b full": {
+      "n": 6,
+      "mean_chars": 56.333333333333336,
+      "length_stop": 0,
+      "exact_repeat": 2,
+      "empty": 0,
+      "input_tokens": 28732,
+      "output_tokens": 221,
+      "max_reported_prompt_tokens": 4831,
+      "mean_wall_seconds": 2.9316689861666663
+    },
+    "qwen3:4b-instruct-2507-q4_K_M minimal": {
+      "n": 6,
+      "mean_chars": 95.66666666666667,
+      "length_stop": 6,
+      "exact_repeat": 0,
+      "empty": 0,
+      "input_tokens": 1037,
+      "output_tokens": 384,
+      "max_reported_prompt_tokens": 216,
+      "mean_wall_seconds": 9.855169583333328
+    },
+    "qwen3:4b-instruct-2507-q4_K_M control": {
+      "n": 6,
+      "mean_chars": 35.166666666666664,
+      "length_stop": 0,
+      "exact_repeat": 0,
+      "empty": 0,
+      "input_tokens": 1267,
+      "output_tokens": 151,
+      "max_reported_prompt_tokens": 234,
+      "mean_wall_seconds": 1.0272686526666608
+    },
+    "qwen3:4b-instruct-2507-q4_K_M routed": {
+      "n": 6,
+      "mean_chars": 76.5,
+      "length_stop": 4,
+      "exact_repeat": 0,
+      "empty": 0,
+      "input_tokens": 1551,
+      "output_tokens": 336,
+      "max_reported_prompt_tokens": 307,
+      "mean_wall_seconds": 2.122364166333336
+    },
+    "qwen3:4b-instruct-2507-q4_K_M full": {
+      "n": 6,
+      "mean_chars": 47.0,
+      "length_stop": 0,
+      "exact_repeat": 0,
+      "empty": 0,
+      "input_tokens": 28682,
+      "output_tokens": 192,
+      "max_reported_prompt_tokens": 4800,
+      "mean_wall_seconds": 8.847765812333341
+    }
+  },
+  "native_generation_calls": 48,
+  "trajectories": 24,
+  "history_checks": 24,
+  "generation_seconds": 167.47932125,
+  "fixed_router": {
+    "passed": 7,
+    "n": 7,
+    "scope": "isolated trusted metadata"
+  },
+  "human_labels": 0,
+  "llm_judge_calls": 0,
+  "audience": "NOT_MEASURED",
+  "voice": "NOT_MEASURED",
+  "independent_holdout": "NOT_RUN",
+  "training_steps": 0,
+  "incremental_paid_compute_usd": 0,
+  "publish": false,
+  "hashes": {
+    "run.py": "62d4ac669dafde1e9dc3dd59b7039656e4c6f7f65b4d06dee7a49b2c060e78ce",
+    "freeze.json": "53f8fc2ac8bdf6de3006ab520c9c0c3f79f6787be22c02eb06e53c6a314c7760",
+    "outputs.jsonl": "2e8b825de4cf1314629b92ee3a1a716c7cd3202eea6fc28025f4ed5040e56925",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "fixed-canonical.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "blind-pairs.json": "4dc49ce34d42e72f8cf984a476bfaf071d7b2c417c212b583122cdf048c06067",
+    "blind-key.json": "5fedaf38536558425d18d8ff1bea8e0f61b85ad93d51138e78b365f5f8759f34",
+    "finish.py": "bd90ca3e6641621f552b34c750657bbca2abcd611dae5aa24d51b77745e0d840",
+    "replay.py": "c9e66a45a07d7806c1c3ebb37ddf26146f950867f2fa8ce9967ed8a25e07dc0e"
+  },
+  "rights_scope_correction": "Full arm received canonical SKILL verbatim as reference, including historical stage anchors/excerpts. No full protected script file was supplied, no script changed, no training or raw publication. Freeze rights text should be interpreted with this qualification.",
+  "full_arm_scope": "Canonical SKILL plus common new-fiction scope and scene, not an unwrapped canonical skill. Full arm bundles many irrelevant historical instructions; count, length, conflicts and relevance are confounded.",
+  "routing": "Deterministic preassigned by turn index, not a learned or autonomous classifier. Common safety/floor wrapper remains in all arms.",
+  "blinded_trajectory_pairs": 12,
+  "posthoc_exact_old_sketch_phrase_counts": {
+    "qwen3:4b-instruct-2507-q4_K_M minimal": 0,
+    "qwen3:4b-instruct-2507-q4_K_M control": 0,
+    "qwen3:4b-instruct-2507-q4_K_M routed": 0,
+    "qwen3:4b-instruct-2507-q4_K_M full": 3,
+    "qwen2.5:1.5b minimal": 0,
+    "qwen2.5:1.5b control": 0,
+    "qwen2.5:1.5b routed": 0,
+    "qwen2.5:1.5b full": 4
+  },
+  "posthoc_marker_scope": "Descriptive exact phrase count selected after inspecting outputs; not a pre-registered semantic or humor metric.",
+  "route_hashes": [
+    "3416a1b5fec808db83888f5c30cd0f230f2f5f2bee09854d5185fd07511b4955",
+    "2e434d28db1828b583ffcff44471dcc9123d930ab4eb994a5700ceeed74139b9"
+  ],
+  "max_reported_prompt_tokens": 4831,
+  "reported_context_limit": 16384,
+  "research_sources": [
+    "https://aclanthology.org/2025.findings-emnlp.896/",
+    "https://aclanthology.org/2026.emnlp-main.453/",
+    "https://arxiv.org/abs/2507.11538"
+  ]
+}

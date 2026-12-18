@@ -1,0 +1,119 @@
+{
+  "status": "NATIVE_COMPLETE_NO_PROMOTION",
+  "main": {
+    "sha": "bee53850c7b0e1a13f2eff250fb14221c5caa0cd",
+    "files": {
+      "comedy/AGENTS.md": "a2593c293365ff10cbf76e1ee4c4273d1b5e87c2fbbed75b3b1f35ebd1333ca5",
+      "skills/comedy-agent/SKILL.md": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+      "comedy/COMEDY-AGENT-LOOP.md": "45288d5cfff3baa3462fe679307e7c47af273bcbf2ff7c5c4ef6e359312f00ab",
+      "comedy/COMEDY-RESEARCH-ROADMAP.md": "dc84e32eb7b0a23b286806719974fb4a294f7ca0084cad06f5804ecffadcd4db",
+      "comedy/benchmarks/README.md": "54c942224b74fec4662fa23fb024368e4533e1d76a62b184afb4ab58048a5a97",
+      "comedy/IMPROV-PLAYBOOK.md": "bc975864812677dfad8506d848e9d4c849852cce0e54662937835d3ad0b09b8c",
+      "products/anicca-products/apps/landing/app/research/page.tsx": "cdb52df448a1ae0557c5356af299a3bad1b1430eb47f5294409174102af0bc49",
+      "comedy/feedback/KANEKO-2026-11-15.md": "dd9f6029b45cc5acfe927cf79618ce4be0e0320666170f175405e5bdc03fe454",
+      "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": "b1e436b86c503e442d81ca39db891aca0cde0fa3d442e875c2b90f5a4ffb3397",
+      "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": "9fac51f7db62b483634b5b16f3099320144e69086c660d3909f5ff1acc9ccc3d",
+      "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": "caba4bdca6dda5982afa5684cd42c9e89a9779be267731cd60ef3cb424c1eb6c"
+    }
+  },
+  "main_readback": "bee53850c7b0e1a13f2eff250fb14221c5caa0cd",
+  "canonical_skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "model": {
+    "name": "qwen3:4b-instruct-2507-q4_K_M",
+    "model": "qwen3:4b-instruct-2507-q4_K_M",
+    "modified_at": "2026-12-14T07:56:55.314540473+09:00",
+    "size": 2497293803,
+    "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen3",
+      "families": [
+        "qwen3"
+      ],
+      "parameter_size": "4.0B",
+      "quantization_level": "Q4_K_M"
+    }
+  },
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 128,
+    "num_ctx": 8192
+  },
+  "system_sha256": {
+    "control": "21f0009e6679d1f484b8fac1ebfa009b57d22aabe2f15722dc95fbdf5a7c6def",
+    "trajectory_examples": "765c26e2fa014ad63883ef090d90595cae522b2bfd17ab808f9799c2ebeef3b5"
+  },
+  "metrics": {
+    "control": {
+      "n": 8,
+      "mean_chars": 34.375,
+      "input_tokens": 1590,
+      "output_tokens": 202,
+      "length_cap": 0,
+      "elapsed_s": 15.814512708999999,
+      "literal_question_mark": 2
+    },
+    "trajectory_examples": {
+      "n": 8,
+      "mean_chars": 49.375,
+      "input_tokens": 4746,
+      "output_tokens": 281,
+      "length_cap": 0,
+      "elapsed_s": 44.214332834000004,
+      "literal_question_mark": 0
+    }
+  },
+  "review": {
+    "method": "nonblind research assistant qualitative review; not independent judgment or human ratings",
+    "V1": "Control repeats refusal; examples introduce a contract but confuse returning with borrowing; no clear satisfying new causal payoff.",
+    "V2": "Control moves button to Tokyo Tower and repeats; examples introduce a building and return mode, but consequences are disconnected from sewing the requested button and premise. Partial world continuity, not strict pass.",
+    "V3": "Both ask names; examples state the cup interview premise but do not exploit partner acceptance. Latest input exact duplicate in an earlier dev freeze.",
+    "V4": "Control offers normal rail service; examples merge lines and create a rotating route, but no explicit consequence of the earlier merger. Partial premise use, not strict pass.",
+    "strict_causal_sequences": {
+      "control": 0,
+      "trajectory_examples": 0
+    },
+    "strict_definition": "Both turns preserve character and address partner goal; second turn concretely follows the actual earlier event and adds a new coherent consequence, not just repetition or new arbitrary action. Exploratory post-hoc qualitative application."
+  },
+  "overlap": {
+    "files": 36,
+    "strings": 867,
+    "new_inputs": 8,
+    "exact_matches": [
+      "面接なら得意です。"
+    ],
+    "limit": "accessible freeze JSON strings, not semantic or training corpus audit"
+  },
+  "fixed_router": {
+    "n": 14,
+    "passed": 14,
+    "scope": "shared deterministic prototype; 5 mapped canonical + 2 synthetic per arm; not model or live safety classifier"
+  },
+  "rights": "Newly authored synthetic research examples and inputs; no third-party source or protected script used; training/release eligibility pending",
+  "split": "prompt demonstrations only; novel exploratory dev, same mechanisms; no train or independent holdout",
+  "demonstrations": 4,
+  "demonstration_assistant_turns": 8,
+  "human": "NOT_MEASURED",
+  "audience": "NOT_MEASURED",
+  "independent_judge": "NOT_MEASURED",
+  "new_training_steps": 0,
+  "incremental_paid_compute_usd": 0,
+  "publish_enabled": false,
+  "local_hashes": {
+    "run.py": "105ceb598f805080c6018b829f3a2d7679c3f5600ae46535b988877dfa59e541",
+    "freeze.json": "35948938a559575fa0ab7670358017429b7083f6f6486725e0600a3c6bb6db1c",
+    "outputs.jsonl": "be48576f876f6e6f17aa3de950137412bc021c60612164644137f6ea0b094920",
+    "run.log": "6711462a4628da27c90ea6f0d2d623b97bf06e9dcb1e2e1441d02735b9f52671",
+    "fixed.py": "7ffc9784f08745efa0c67cdbe35d642d056c91e7079a1b0e849de8d1f799917a",
+    "fixed-results.json": "8561cc654ff177c262adcd35ceb16761d36846f3576a2aded7a4ba1224763587",
+    "fixed-canonical.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "review.json": "9c6a3fa070b0df2677770ec23f4931d73c39168f60cf98244af547c777a2b8ff",
+    "overlap.json": "0576ac480ee6bce6565b57d63506b2ba3315e928e68e3e8049aeed10fe3200b0"
+  }
+}

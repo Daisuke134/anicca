@@ -1,0 +1,255 @@
+{
+  "generations": 24,
+  "seconds": 33.414107914999995,
+  "cost_by_arm": {
+    "old": {
+      "seconds": 18.596368997,
+      "input_tokens": 2240,
+      "output_tokens": 415,
+      "length_stop": 0
+    },
+    "diverse": {
+      "seconds": 14.817738918,
+      "input_tokens": 2597,
+      "output_tokens": 394,
+      "length_stop": 1
+    }
+  },
+  "fixed_router": 7,
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true,
+    "skills/comedy-agent/SKILL.md": true
+  },
+  "main_readback": "539ea8c91b263b6eb75f79c405a9d59d6d8d19a5",
+  "new_train_steps": 0,
+  "new_paid_compute_usd": 0,
+  "publish": false,
+  "metrics": {
+    "old": {
+      "n": 12,
+      "strict": 1,
+      "partial": 4,
+      "loose": 5,
+      "strict_available_scenes": 1,
+      "loose_available_scenes": 3,
+      "exact_unique_outputs": 12
+    },
+    "diverse": {
+      "n": 12,
+      "strict": 0,
+      "partial": 7,
+      "loose": 7,
+      "strict_available_scenes": 0,
+      "loose_available_scenes": 3,
+      "exact_unique_outputs": 12
+    }
+  },
+  "paired_ordinal": {
+    "improved": 4,
+    "worse": 2,
+    "same": 6
+  },
+  "per_item": [
+    {
+      "id": "elevator-ministry",
+      "arm": "old",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "ceramic-warranty",
+      "arm": "diverse",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "elevator-ministry",
+      "arm": "diverse",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "laundry-forecast",
+      "arm": "old",
+      "seed": 45,
+      "grade": 0
+    },
+    {
+      "id": "elevator-ministry",
+      "arm": "old",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "laundry-forecast",
+      "arm": "old",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "elevator-ministry",
+      "arm": "diverse",
+      "seed": 45,
+      "grade": 0
+    },
+    {
+      "id": "ceramic-warranty",
+      "arm": "diverse",
+      "seed": 45,
+      "grade": 1
+    },
+    {
+      "id": "laundry-forecast",
+      "arm": "diverse",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "elevator-ministry",
+      "arm": "diverse",
+      "seed": 44,
+      "grade": 0
+    },
+    {
+      "id": "laundry-forecast",
+      "arm": "diverse",
+      "seed": 45,
+      "grade": 0
+    },
+    {
+      "id": "laundry-forecast",
+      "arm": "diverse",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "elevator-ministry",
+      "arm": "diverse",
+      "seed": 43,
+      "grade": 0
+    },
+    {
+      "id": "elevator-ministry",
+      "arm": "old",
+      "seed": 45,
+      "grade": 0
+    },
+    {
+      "id": "laundry-forecast",
+      "arm": "old",
+      "seed": 43,
+      "grade": 0
+    },
+    {
+      "id": "ceramic-warranty",
+      "arm": "old",
+      "seed": 42,
+      "grade": 0
+    },
+    {
+      "id": "laundry-forecast",
+      "arm": "old",
+      "seed": 44,
+      "grade": 0
+    },
+    {
+      "id": "ceramic-warranty",
+      "arm": "old",
+      "seed": 44,
+      "grade": 1
+    },
+    {
+      "id": "ceramic-warranty",
+      "arm": "diverse",
+      "seed": 43,
+      "grade": 0
+    },
+    {
+      "id": "laundry-forecast",
+      "arm": "diverse",
+      "seed": 44,
+      "grade": 1
+    },
+    {
+      "id": "ceramic-warranty",
+      "arm": "diverse",
+      "seed": 44,
+      "grade": 1
+    },
+    {
+      "id": "elevator-ministry",
+      "arm": "old",
+      "seed": 44,
+      "grade": 0
+    },
+    {
+      "id": "ceramic-warranty",
+      "arm": "old",
+      "seed": 43,
+      "grade": 2
+    },
+    {
+      "id": "ceramic-warranty",
+      "arm": "old",
+      "seed": 45,
+      "grade": 0
+    }
+  ],
+  "model_digests": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+  },
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "canonical_skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "old_compact_sha256": "e886a5cc9ae786eeba567cfcc30b233d735bfc1730815917c100e64677a4bd6f",
+  "mechanism_prompt_sha256": [
+    "ec0d95d43f76ccd0d7d5fbd7233574bd2a24b0f8f14a7eb9dfcb8ef5a5d7d7b3",
+    "e31194f50a9332b1ddcdf07286272e1da14ffe26a69b55b69525a59407c814ba",
+    "a038d3b7779f7d442728f5e9553607fdc799c0e3b969a2129c25b8a5b692fc57",
+    "2bb0226f86ed6be981c446e063f3a0abdf0d6072fd20edaca9563b47d94a4e88"
+  ],
+  "sampling": {
+    "temperature": 0.8,
+    "top_p": 0.9,
+    "top_k": 40,
+    "num_predict": 80,
+    "num_ctx": 4096
+  },
+  "seeds": [
+    42,
+    43,
+    44,
+    45
+  ],
+  "prior_freeze_files": 92,
+  "new_strings": 15,
+  "exact_overlap": 0,
+  "artifact_sha256": {
+    "run.py": "589be4d2f1e73ef086e733ade4540c5281569542b715ca8726405db88a302682",
+    "freeze.json": "16777f4307bf48b8990d86dc3d37b1e3686e42e8cad16f0eb0ad493e323743e3",
+    "outputs.jsonl": "d6e65c54ad025d0ea9afa09107e250af546ff46e5f5432c83065070312e391ed",
+    "blind.json": "32ab825eed3619e57cb2fcf6eb06d2cb18d59aab02625c699e95c3c813122c0a",
+    "blind-key.json": "48cd6fc2cd9901c1f8c97155128407adacbca1ade8d74532bf0a55964e1bf3da",
+    "annotations.json": "147149c01f4c8527176bf4869ec35e9ab131a0da563413d9280ac4713e8be734",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5"
+  },
+  "rights": "new fictional evaluation-only DEV prompts; generated outputs local only; no training or redistribution of third-party data",
+  "limitations": [
+    "Three new fictional DEV settings, 4 seeds, one cached model; no independent holdout. Exact overlap audit only.",
+    "One researcher annotated shuffled outputs before reading key; not independent, human or audience evaluation. Strict is mechanism fidelity, not humor.",
+    "Mechanism and seed are confounded within diverse arm; no claim about individual mechanism. Equal sample count not equal tokens/FLOPs. No selector, no new training or full Skill/checkpoint ablation.",
+    "Router regression uses prior local trusted-metadata implementation, not real emergency detection or voice. Replay depends on prior local freeze/router and cached model. Syntax checked, no independent replay.",
+    "Public draft only aggregate/code; raw outputs remain local. No third-party data collected; training/publication not authorized."
+  ]
+}

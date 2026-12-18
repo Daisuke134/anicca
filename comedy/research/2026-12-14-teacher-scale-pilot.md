@@ -1,0 +1,24 @@
+# Teacher-scale Japanese causal comedy pilot — 2026-12-14
+Status: EXPERIMENT COMPLETED / PROMOTION HOLD. No publication or live integration. No training, no independent holdout.
+Source main at freeze: a32724cbc578dd02cee82a81c1c534405e45dfd2. Ten specified/feedback docs retrieved and byte-matched to preceding snapshot; teacher 12/06 and Kaneko feedback reviewed. Existing draft PR #9924, previous head 650e5aac093abb44c5ce61f863a81d6348d9ebbb. Main may advance during the run.
+## Hypothesis
+After zero strict candidate coverage in best-of-three, compare a stronger accessible open-weight model and compact consequence recipe rather than increasing N. Downloaded official Ollama Qwen3-4B-Instruct-2507 Q4_K_M 2,497,293,803 bytes; pull digest verified; local Apache 2.0 license. Official upstream https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507 ; https://ollama.com/library/qwen3/tags . Existing Mac mini 16 GiB RAM; disk free 12,014,708 KiB before pull, 9,534,516 KiB after evaluation. No paid API or compute added; energy cost unmeasured.
+## Frozen protocol
+Ollama 0.18.3, Qwen2.5 1.5B Q4_K_M digest 65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b vs Qwen3 4B Q4_K_M digest 0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0. Native roles, temperature 0, seed 42, top_p .9, num_ctx 8192, num_predict 96. Neutral role and short line vs additional consequence/obstacle/acted-report recipe; no supplied oracle answers. 6 scenario clusters x 2 correction variants, 12 original synthetic dev per arm; 2 reused known fixed free-generation prompts per model with canonical full Skill (not full stage gate or candidate regression). 52 calls exit 0. Exact correction-string containment checked against 10 selected prior task/train/valid files: zero matches, not semantic audit. Dev not heldout or training; no protected script or raw outputs released.
+Skill SHA256 88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb; neutral 48d6a75dfc9a67aa2ab1993e0d194048d4bb923ffe289bf715ba8ae1e7fed7a5; candidate 14d95ab333c874f009dc9d4dc54d93c520449a79067a9b868699e5f46e3c080b; tasks 79c901d736f0311fab58e50aedea9b05c12df49d40cfe255dba6dee67cc446e8; fixed e5e62b7a7b4e8edc3324f3801d4895d95a38ad9d21d80e224a9e0eeb6e0af04c; config e1a519c52cd5dfb0f544fd544118a72504ce6fe9165593a25316253916f7a656; run.py 475f8da2cb4c3f3cbca87d587839c5ebd76c70c8cd0ec3e043b285ea3ffb0f8e.
+## Results
+Post-hoc unblinded researcher-LLM labels: strict structural pass requires correction uptake, invariant-derived concrete new consequence, role-owned concise delivery; near is not pass. Not independent judge, human humor or audience evidence.
+
+| Model/arm | strict | near | fail | mean input tokens | mean output tokens | mean call seconds | cap hits |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1.5B neutral |0|0|12|118.17|11.67|0.499|0|
+| 1.5B candidate |0|0|12|197.17|18.25|0.301|0|
+| 4B neutral |0|3|9|118.17|16.08|0.896|0|
+| 4B candidate |1|6|5|197.17|50.67|1.570|2|
+| 1.5B fixed full |0|0|2|4642.5|92|3.543|1|
+| 4B fixed full |0|0|2|4642.5|18|7.493|0|
+
+One 4B candidate structural pass: missing physical attribute leads to revocation of fictional institutional permission; not verified funny. 4B candidate also generated verbose procedural explanations, two truncated lines, factual misunderstandings; 4B fixed repeated initial opening instead of continuation both times. No promotion. Model generation and family both change, cannot attribute effect to parameter count. Prompt length differs, no equal realized compute, one seed, six clusters, tiny sample, post-hoc subjective labels. No causal superiority claim, no audience/audio/safety result. No SFT or DPO; candidate teacher is not approved for distillation.
+52 native calls sum 61.282 seconds including cold load; 26138 input and 1380 output tokens, extra API fee $0. Local receipt directory ~/comedy-cycle-20261214-teacher-K2qxN6/; results SHA256 ea63248e6824fea06dbe6421c13c0f59786a2474a082c687d81e907d4db285cb; summary 2321df9ed7ff246135ed49212a0acf310f65ed6f0cedbc8af53630dfd665f900; judgments 42c2c5c629d41deaf7b04c05b9a35a01d1a5d5f13bae7a46632fa84417a3be55. Logs, manifests, inputs, outputs, scoring code and local license saved; complete reproduction assets internal pending rights. Run locally with python3 run.py and score.py on fresh copy after fetching same docs and prior fixed prompts; not independent replay.
+## Next
+Stop optimizing candidate count. Test short spoken realization vs procedural report under matched output budget and independently authored development pairs, include 3-turn callback/escalation and protected stage-gate regression. Freeze independent heldout set before teacher-label tuning; human/independent blind ratings and data rights prior to training/release. Preserve duo default, partner ownership, peak closure, exact anchors and actual/uncertain danger override. Candidate only. publish=false.

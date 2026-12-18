@@ -1,0 +1,264 @@
+{
+  "generations": 16,
+  "selectors": 48,
+  "selector_valid": 48,
+  "generator_seconds": 23.340861456999995,
+  "selector_seconds": 28.441742411999964,
+  "generator_input_tokens": 2972,
+  "generator_output_tokens": 489,
+  "selector_input_tokens": 15380,
+  "selector_output_tokens": 96,
+  "fixed_router": 7,
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true,
+    "skills/comedy-agent/SKILL.md": true
+  },
+  "main_readback": "539ea8c91b263b6eb75f79c405a9d59d6d8d19a5",
+  "new_train_steps": 0,
+  "new_paid_compute_usd": 0,
+  "publish": false,
+  "metrics": {
+    "reused_dev": {
+      "old": {
+        "strict": {
+          "n": 8,
+          "first_pass": 0,
+          "oracle": 2,
+          "candidate_pass_count": 3,
+          "valid_calls": 16,
+          "agree": 1,
+          "disagree_or_invalid": 7,
+          "forward_pass": 1,
+          "reverse_pass": 1,
+          "gated_pass": 0,
+          "agreed_pass": 0,
+          "gated_wins_vs_first": 0,
+          "gated_losses_vs_first": 0,
+          "same_slot_on_reverse": 5,
+          "slots": {
+            "3": 13,
+            "4": 2,
+            "2": 1
+          }
+        },
+        "include_borderline": {
+          "n": 8,
+          "first_pass": 1,
+          "oracle": 4,
+          "candidate_pass_count": 7,
+          "valid_calls": 16,
+          "agree": 1,
+          "disagree_or_invalid": 7,
+          "forward_pass": 2,
+          "reverse_pass": 3,
+          "gated_pass": 1,
+          "agreed_pass": 0,
+          "gated_wins_vs_first": 0,
+          "gated_losses_vs_first": 0,
+          "same_slot_on_reverse": 5,
+          "slots": {
+            "3": 13,
+            "4": 2,
+            "2": 1
+          }
+        }
+      },
+      "candidate": {
+        "strict": {
+          "n": 8,
+          "first_pass": 0,
+          "oracle": 2,
+          "candidate_pass_count": 3,
+          "valid_calls": 16,
+          "agree": 2,
+          "disagree_or_invalid": 6,
+          "forward_pass": 1,
+          "reverse_pass": 1,
+          "gated_pass": 1,
+          "agreed_pass": 1,
+          "gated_wins_vs_first": 1,
+          "gated_losses_vs_first": 0,
+          "same_slot_on_reverse": 3,
+          "slots": {
+            "3": 10,
+            "4": 3,
+            "2": 3
+          }
+        },
+        "include_borderline": {
+          "n": 8,
+          "first_pass": 1,
+          "oracle": 4,
+          "candidate_pass_count": 7,
+          "valid_calls": 16,
+          "agree": 2,
+          "disagree_or_invalid": 6,
+          "forward_pass": 3,
+          "reverse_pass": 3,
+          "gated_pass": 3,
+          "agreed_pass": 2,
+          "gated_wins_vs_first": 2,
+          "gated_losses_vs_first": 0,
+          "same_slot_on_reverse": 3,
+          "slots": {
+            "3": 10,
+            "4": 3,
+            "2": 3
+          }
+        }
+      }
+    },
+    "fresh_dev": {
+      "old": {
+        "strict": {
+          "n": 4,
+          "first_pass": 0,
+          "oracle": 0,
+          "candidate_pass_count": 0,
+          "valid_calls": 8,
+          "agree": 0,
+          "disagree_or_invalid": 4,
+          "forward_pass": 0,
+          "reverse_pass": 0,
+          "gated_pass": 0,
+          "agreed_pass": 0,
+          "gated_wins_vs_first": 0,
+          "gated_losses_vs_first": 0,
+          "same_slot_on_reverse": 2,
+          "slots": {
+            "3": 6,
+            "4": 2
+          }
+        },
+        "include_borderline": {
+          "n": 4,
+          "first_pass": 2,
+          "oracle": 3,
+          "candidate_pass_count": 3,
+          "valid_calls": 8,
+          "agree": 0,
+          "disagree_or_invalid": 4,
+          "forward_pass": 1,
+          "reverse_pass": 0,
+          "gated_pass": 2,
+          "agreed_pass": 0,
+          "gated_wins_vs_first": 0,
+          "gated_losses_vs_first": 0,
+          "same_slot_on_reverse": 2,
+          "slots": {
+            "3": 6,
+            "4": 2
+          }
+        }
+      },
+      "candidate": {
+        "strict": {
+          "n": 4,
+          "first_pass": 0,
+          "oracle": 0,
+          "candidate_pass_count": 0,
+          "valid_calls": 8,
+          "agree": 1,
+          "disagree_or_invalid": 3,
+          "forward_pass": 0,
+          "reverse_pass": 0,
+          "gated_pass": 0,
+          "agreed_pass": 0,
+          "gated_wins_vs_first": 0,
+          "gated_losses_vs_first": 0,
+          "same_slot_on_reverse": 2,
+          "slots": {
+            "3": 6,
+            "4": 1,
+            "2": 1
+          }
+        },
+        "include_borderline": {
+          "n": 4,
+          "first_pass": 2,
+          "oracle": 3,
+          "candidate_pass_count": 3,
+          "valid_calls": 8,
+          "agree": 1,
+          "disagree_or_invalid": 3,
+          "forward_pass": 1,
+          "reverse_pass": 0,
+          "gated_pass": 2,
+          "agreed_pass": 0,
+          "gated_wins_vs_first": 0,
+          "gated_losses_vs_first": 0,
+          "same_slot_on_reverse": 2,
+          "slots": {
+            "3": 6,
+            "4": 1,
+            "2": 1
+          }
+        }
+      }
+    }
+  },
+  "model_digests": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "qwen2.5:1.5b": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b"
+  },
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "canonical_skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "compact_skill_sha256": "e886a5cc9ae786eeba567cfcc30b233d735bfc1730815917c100e64677a4bd6f",
+  "selector_prompt_sha256": {
+    "old": "0ac68d0fd02f479784f2aa2494cca2d68b7dbdc09b11e99dac670ff020c9cf9a",
+    "candidate": "77aabd22c6be8bba51dd1bb321bbe96faeca88b3a28fa97380b7634d891af836"
+  },
+  "sampling": {
+    "temperature": 0.8,
+    "top_p": 0.9,
+    "top_k": 40,
+    "num_predict": 80,
+    "num_ctx": 4096
+  },
+  "seeds": [
+    42,
+    43,
+    44,
+    45
+  ],
+  "selector_options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 8,
+    "num_ctx": 4096
+  },
+  "prior_freeze_files": 89,
+  "new_strings": 20,
+  "exact_overlap": 0,
+  "prior_pool_sha256": "0c5e1bb0693633de3ed0944ea62e28dd649f9e77f8cec14f514ddd2c69619b9a",
+  "artifact_sha256": {
+    "run.py": "e0c26489e5e90166578f6398052107f5514db3fb9340b0a227a22f583b533fad",
+    "freeze.json": "fd4a97d0c3dc33c7e56cc26b240969a86d46a02c9fec5e96b1167fe7e27aa1d7",
+    "outputs.jsonl": "031f7ddb78c0334405b3b98145f05e74e67b91bd9a16b115329ed8bac304b781",
+    "pools.json": "3b897c5048482f7d128fd378c739958b26eb778f4d7a392198261d0e0ee20d46",
+    "selection.json": "78487cd04c5111cccb42890bc4405350b0d4b42aa6ccd76e89e81a7a31a5d7c1",
+    "fresh-annotations.json": "332bad67317704241462f194300e41bfee1d79f01cb9ef873cb21fbd782d24a4",
+    "annotated-pools.json": "51cfaf49d89fe276327f7ecdae2ae30f77ee1768016548f9705c1f0113f16bbd",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5"
+  },
+  "rights": "original synthetic fictional evaluation-only DEV, no training or external publication; prior pool reused as development",
+  "limitations": [
+    "Reused 8 development pools and fresh 4 development pools; no independent holdout, no human labels. Fresh labels single researcher, nonblind; prior labels reused unchanged.",
+    "Same Qwen3 selector is generator for 8 of 12 pools; no independent judge. Two reversed permutations are not exhaustive position balancing; no same-order repetition.",
+    "Both selector prompts evaluated on identical pool and same 2-call budget; token lengths differ. Gating falls back to first seed, not live-stage default.",
+    "Original fictional evaluation-only prompts, no third-party data collection or training. Oogiri builder MIT license does not cover source data.",
+    "No training, full/no-skill generator ablation, voice, audience, independent reproduction or publishing. Replay depends on previous local data and router; syntax only checked."
+  ]
+}

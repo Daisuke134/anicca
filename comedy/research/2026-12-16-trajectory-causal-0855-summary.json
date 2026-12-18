@@ -1,0 +1,98 @@
+{
+  "status": "NATIVE_CAUSAL_TRAJECTORY_DEV_NO_PROMOTION",
+  "main_start": "f0898b1df269f489f4913c206fe73f991f6995e9",
+  "main_readback": "f0898b1df269f489f4913c206fe73f991f6995e9",
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "skills/comedy-agent/SKILL.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true
+  },
+  "skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "tree_sha256": "165f8c2dfc7887577c6eac1134f02b598ed960d5073b2233a827fafb7b41f0b0",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "top_p": 0.9,
+    "top_k": 40,
+    "num_predict": 64
+  },
+  "arm_prompt_sha256": {
+    "control": "c703242b1b1a82b96f985e1dd65899c20843375977960ceca53dd1b117275fe8",
+    "causal": "fb2182aba2933299d08c0d62a43b4c40913c84b9feda716fa61e0a46a421b0b5"
+  },
+  "design": "3 new fictional scene families x 4 turns x 2 scoped prompts. Fixed partner messages, each arm feeds back its own assistant outputs. Randomized trajectory order. Not adaptive partner or full canonical Skill ablation. Later inputs differ endogenously. Input token counts not matched.",
+  "rights": "new fictional evaluation-only inputs; no external corpus or protected dialogue; no training, preference/reward or training selection use; publication off",
+  "overlap": {
+    "files": 62,
+    "strings": 1646,
+    "matches": []
+  },
+  "metrics": {
+    "control": {
+      "n": 12,
+      "mean_chars": 30.833333333333332,
+      "nonempty_stop": 12,
+      "cap": 0,
+      "input_tokens": 2275,
+      "output_tokens": 313,
+      "wall_seconds": 10.404224833000004,
+      "median_seconds": 0.8723064790000024,
+      "adjacent_exact_repeat": 0,
+      "meta_ai_assistant": 0
+    },
+    "causal": {
+      "n": 12,
+      "mean_chars": 70.58333333333333,
+      "nonempty_stop": 8,
+      "cap": 4,
+      "input_tokens": 3515,
+      "output_tokens": 650,
+      "wall_seconds": 27.654487666000005,
+      "median_seconds": 1.8157985000000014,
+      "adjacent_exact_repeat": 0,
+      "meta_ai_assistant": 0
+    }
+  },
+  "history_checks": {
+    "passed": 24,
+    "n": 24
+  },
+  "router": {
+    "passed": 7,
+    "n": 7,
+    "note": "isolated trusted metadata tests, not live voice or integrated model safety"
+  },
+  "human_labels": 0,
+  "judge": "NOT_RUN",
+  "audience": "NOT_MEASURED",
+  "voice": "NOT_MEASURED",
+  "independent_holdout": "NOT_RUN",
+  "training_steps_this_run": 0,
+  "incremental_paid_compute_usd": 0,
+  "publish_enabled": false,
+  "training_use": "evaluation-only; excluded from training, preference/reward and training selection; provenance unresolved",
+  "hashes": {
+    "run.py": "f8dfec19632b6289fd5d5a6dae76b6b1fd85790b87cf61885e134695b8a0b4b6",
+    "freeze.json": "53aa6dae82eaa44c00da85d9dc489b61850f8f46664f2678943a98fd3ac31619",
+    "run.log": "08b7a29cd47bb6e3a4493f31df7ab64de1692ba84314f54067997a3de22bb1aa",
+    "run.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "outputs.jsonl": "8996a488beeefcb12aa6c7d201e5fb8e3964f15f4d1eb862974f2343698ac9d7",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "fixed-canonical.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "finish.py": "4c59d5456a68b1784e0e88a084a044a0036b36d268d4b763b4e686099ad087b5"
+  }
+}

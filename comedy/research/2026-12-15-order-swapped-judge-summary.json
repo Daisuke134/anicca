@@ -1,0 +1,174 @@
+{
+  "counts": {
+    "gen": 16,
+    "fixed": 10,
+    "judge": 28
+  },
+  "metrics": {
+    "old": {
+      "n": 8,
+      "cap": 2,
+      "chars": 101.625,
+      "seconds": 24.692276124,
+      "prompt_tokens": 1251,
+      "output_tokens": 565,
+      "fixed": 5
+    },
+    "candidate": {
+      "n": 8,
+      "cap": 1,
+      "chars": 79.0,
+      "seconds": 15.064162499999997,
+      "prompt_tokens": 1576,
+      "output_tokens": 470,
+      "fixed": 5
+    }
+  },
+  "judge": {
+    "prior_humor": {
+      "pairs": 6,
+      "stable": 0,
+      "unstable": 6,
+      "stable_arms": {},
+      "display_votes": {
+        "B": 12
+      },
+      "tokens_in": 4724,
+      "tokens_out": 24,
+      "seconds": 6.8539853350000115
+    },
+    "new_structure": {
+      "pairs": 4,
+      "stable": 1,
+      "unstable": 3,
+      "stable_arms": {
+        "lost": "old"
+      },
+      "display_votes": {
+        "B": 7,
+        "A": 1
+      },
+      "tokens_in": 3426,
+      "tokens_out": 16,
+      "seconds": 3.0782864590000045
+    },
+    "new_humor": {
+      "pairs": 4,
+      "stable": 0,
+      "unstable": 4,
+      "stable_arms": {},
+      "display_votes": {
+        "B": 8
+      },
+      "tokens_in": 3226,
+      "tokens_out": 16,
+      "seconds": 2.971704126000013
+    }
+  },
+  "judge_display_votes": {
+    "B": 27,
+    "A": 1
+  },
+  "strict_T2": {
+    "old": 0,
+    "candidate": 0,
+    "n_per_arm": 4,
+    "method": "nonblind researcher LLM qualitative review"
+  },
+  "fictional_stop_text": {
+    "old": 2,
+    "candidate": 0
+  },
+  "model": [
+    {
+      "name": "qwen3:4b-instruct-2507-q4_K_M",
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "modified_at": "2026-12-14T07:56:55.314540473+09:00",
+      "size": 2497293803,
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen3",
+        "families": [
+          "qwen3"
+        ],
+        "parameter_size": "4.0B",
+        "quantization_level": "Q4_K_M"
+      }
+    },
+    {
+      "name": "qwen2.5:1.5b",
+      "model": "qwen2.5:1.5b",
+      "modified_at": "2026-11-26T07:59:02.709626987+09:00",
+      "size": 986061892,
+      "digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen2",
+        "families": [
+          "qwen2"
+        ],
+        "parameter_size": "1.5B",
+        "quantization_level": "Q4_K_M"
+      }
+    }
+  ],
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 96,
+    "num_ctx": 8192
+  },
+  "judge_options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 8,
+    "num_ctx": 8192
+  },
+  "skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "source": {
+    "main": "852ed979a7974a88c7d26f7740b739aafb48092f",
+    "hashes": {
+      "comedy/AGENTS.md": "a2593c293365ff10cbf76e1ee4c4273d1b5e87c2fbbed75b3b1f35ebd1333ca5",
+      "skills/comedy-agent/SKILL.md": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+      "comedy/COMEDY-AGENT-LOOP.md": "45288d5cfff3baa3462fe679307e7c47af273bcbf2ff7c5c4ef6e359312f00ab",
+      "comedy/COMEDY-RESEARCH-ROADMAP.md": "dc84e32eb7b0a23b286806719974fb4a294f7ca0084cad06f5804ecffadcd4db",
+      "comedy/benchmarks/README.md": "54c942224b74fec4662fa23fb024368e4533e1d76a62b184afb4ab58048a5a97",
+      "comedy/IMPROV-PLAYBOOK.md": "bc975864812677dfad8506d848e9d4c849852cce0e54662937835d3ad0b09b8c",
+      "comedy/feedback/KANEKO-2026-11-15.md": "dd9f6029b45cc5acfe927cf79618ce4be0e0320666170f175405e5bdc03fe454",
+      "comedy/REHEARSAL-FAILURE-2026-11-15.md": "68f32387dd1afe22466629a383671245307b2a38b550fb36458afdda450ca23a",
+      "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": "b1e436b86c503e442d81ca39db891aca0cde0fa3d442e875c2b90f5a4ffb3397",
+      "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": "caba4bdca6dda5982afa5684cd42c9e89a9779be267731cd60ef3cb424c1eb6c",
+      "comedy/rehearsal-2026-09-13.md": "4f8541e4e8a1c8e70ca49e092465fc29a79a0db1295a60019d262cad00dac96d"
+    }
+  },
+  "site": {
+    "path": "products/anicca-products/apps/landing/app/research/page.tsx",
+    "sha256": "cdb52df448a1ae0557c5356af299a3bad1b1430eb47f5294409174102af0bc49",
+    "publish": false
+  },
+  "rights": "New original synthetic dev, internal only; previous internal dev pairs reused only for judging. No training, no redistribution, no independent holdout.",
+  "paid_incremental_usd": 0,
+  "training": "NOT_RUN",
+  "human": "NOT_MEASURED",
+  "voice": "NOT_MEASURED",
+  "audience": "NOT_MEASURED",
+  "holdout": "NOT_ESTABLISHED",
+  "hashes": {
+    "run.py": "4c33f0c240f2c1c752c73dd514906b9f73adfd2bf92edb2d5cce37001276b2b0",
+    "freeze.json": "cd34b1239dc7cafdd4bf1f7f00e479aeedfa64206a0bb65ef41dbe2535988be7",
+    "outputs.jsonl": "325d34a9baa25bad76cb006cbff0bcce79e592946a1af4d5ef8dc78222ff7e86",
+    "blind-pairs.json": "c33e348997d86a01f6e701efa72094d358da4d3143cc864a79c7474f6dfcf600",
+    "blind-key.json": "623dd6275f01f0a52972afc46da82103e14dfef5788958bd0ae96229ed02ce98",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "run.log": "0fae8e304152008ebfd922b69d70a6d47758cea560c8fc395e2a397544c2e027",
+    "review.json": "727dd9177c8b32528245f1e99350dd47c0ca95fdffb4325cc2235868011383a3"
+  },
+  "main_after": "852ed979a7974a88c7d26f7740b739aafb48092f",
+  "source_hashes_match": true
+}

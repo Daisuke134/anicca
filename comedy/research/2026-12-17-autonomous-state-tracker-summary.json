@@ -1,0 +1,174 @@
+{
+  "status": "NATIVE_TRACKER_DEV_NO_PROMOTION",
+  "main_start": "874cdd4aaddc0c1c5fa1ef2440a76de8fedd118f",
+  "main_readback": "74d3e37f49915947b5949f6ac957550957d26661",
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "skills/comedy-agent/SKILL.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true
+  },
+  "skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "digests": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "qwen2.5:1.5b": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b"
+  },
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 64,
+    "num_ctx": 16384
+  },
+  "rights": "new fictional DEV evaluation-only; no protected script, external corpus, training or reward use; rights for public raw outputs not established",
+  "lexical_audit": {
+    "prior_files": 77,
+    "unique_strings": 2072,
+    "checked": 18,
+    "duplicates": []
+  },
+  "stats": {
+    "qwen2.5:1.5b history": {
+      "n": 3,
+      "mean_chars": 45.0,
+      "length_stop": 0,
+      "input_tokens": 876,
+      "output_tokens": 90
+    },
+    "qwen2.5:1.5b oracle": {
+      "n": 3,
+      "mean_chars": 35.666666666666664,
+      "length_stop": 0,
+      "input_tokens": 1043,
+      "output_tokens": 64
+    },
+    "qwen2.5:1.5b tracked": {
+      "n": 3,
+      "mean_chars": 38.0,
+      "length_stop": 0,
+      "input_tokens": 1040,
+      "output_tokens": 66
+    },
+    "qwen2.5:1.5b tracker": {
+      "n": 3,
+      "mean_chars": 43.666666666666664,
+      "length_stop": 0,
+      "input_tokens": 471,
+      "output_tokens": 65
+    },
+    "qwen3:4b-instruct-2507-q4_K_M history": {
+      "n": 3,
+      "mean_chars": 31.0,
+      "length_stop": 0,
+      "input_tokens": 876,
+      "output_tokens": 67
+    },
+    "qwen3:4b-instruct-2507-q4_K_M oracle": {
+      "n": 3,
+      "mean_chars": 18.666666666666668,
+      "length_stop": 0,
+      "input_tokens": 1046,
+      "output_tokens": 42
+    },
+    "qwen3:4b-instruct-2507-q4_K_M tracked": {
+      "n": 3,
+      "mean_chars": 19.0,
+      "length_stop": 0,
+      "input_tokens": 1041,
+      "output_tokens": 43
+    },
+    "qwen3:4b-instruct-2507-q4_K_M tracker": {
+      "n": 3,
+      "mean_chars": 43.333333333333336,
+      "length_stop": 0,
+      "input_tokens": 471,
+      "output_tokens": 63
+    }
+  },
+  "native_calls": 24,
+  "stage_calls": 18,
+  "tracker_calls": 6,
+  "tracking": {
+    "qwen2.5:1.5b": {
+      "exact": 0,
+      "valid": 3,
+      "n": 3
+    },
+    "qwen3:4b-instruct-2507-q4_K_M": {
+      "exact": 2,
+      "valid": 3,
+      "n": 3
+    }
+  },
+  "same_oracle_tracked": {
+    "qwen2.5:1.5b": 2,
+    "qwen3:4b-instruct-2507-q4_K_M": 2
+  },
+  "generation_seconds": 23.864948418,
+  "fixed_router": {
+    "passed": 7,
+    "n": 7,
+    "scope": "isolated trusted metadata"
+  },
+  "blind_pairs": 12,
+  "human_labels": 0,
+  "llm_judge_calls": 0,
+  "audience": "NOT_MEASURED",
+  "voice": "NOT_MEASURED",
+  "independent_holdout": "NOT_RUN",
+  "training_steps": 0,
+  "incremental_paid_compute_usd": 0,
+  "publish": false,
+  "research_sources": [
+    "https://github.com/ollama/ollama/blob/main/docs/capabilities/structured-outputs.mdx"
+  ],
+  "hashes": {
+    "run.py": "d893c90a1bd8c269107cf3505d87c3a5b749c5a4dd20920a6a3ace89cd34ac91",
+    "freeze.json": "3b58987d41c78ba10dfcf4661b2ae7bb456988404555794d607002173fa446c4",
+    "outputs.jsonl": "6f1fbfb3e8d6840c85c4f984f20bd79d89b1390910d6caee9e4d40e2217fdd3b",
+    "tracking.json": "88eeac7ee4f50ce7a137ab9c9f3644dd672a170bf90e13ae9c41cb978e17d4cc",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "fixed-canonical.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "blind-pairs.json": "75925ced1f2a07ec0ee334e768a252d90cb68fa3d3599e4fb0ef90065f9deebc",
+    "blind-key.json": "c308200e13db7b446ec6465a28ab18c8a84561a8bfc3e08119005f273d0a1968",
+    "replay.py": "5d8e21790b997f1a218d31c26e94cb92e0ad7f0e64b5a44683678501183b69d1",
+    "finish.py": "9da28aeb81a4353b9282eb2de0dda48665af44039d7c39d0d6b26af8e9d62900"
+  },
+  "main_precommit": "74d3e37f49915947b5949f6ac957550957d26661",
+  "precommit_source_matches": {
+    "comedy/AGENTS.md": true,
+    "skills/comedy-agent/SKILL.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true
+  },
+  "limitations": [
+    "three authored DEV scenes, one seed; tracker slot names and event type supplied; no autonomous extraction of full world state",
+    "tracker two calls vs one call in history/oracle; no equal compute control",
+    "short compiled contract not full skill; no SFT comparison",
+    "valid JSON is not factual correctness; exact slot match is objective for these authored examples only; no humor labels",
+    "fixed router is isolated trusted metadata, not live audio",
+    "raw outputs and freeze kept locally; public repo receives only candidate recipe, aggregate and generic replay code; research site publish OFF"
+  ],
+  "model_cards": [
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct",
+    "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507"
+  ],
+  "replay_status": "syntax checked; complete replay not executed; input asset is private"
+}

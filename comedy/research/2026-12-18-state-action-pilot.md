@@ -1,0 +1,16 @@
+# State-to-action planning and realization pilot (2026-12-18 JST)
+## Hypothesis and references
+Modular grounded dialogue planning (Chiu et al., EMNLP 2023, https://aclanthology.org/2023.emnlp-main.460/) distinguishes dialogue state and action selection; progression-aware dialogue agents (Sanders et al., NAACL 2022, https://aclanthology.org/2022.naacl-main.87/) model conversation progress. This is an independent comedy adaptation, not a reproduction. Six-axis Oogiri assessment https://arxiv.org/abs/2511.09133 separates humor dimensions; builder code rights are distinct from upstream data https://github.com/CyberAgentAILab/oogiri-dataset-builder; Humor-Bench includes third-party cartoons https://github.com/ReubenNarad/Humor-Bench; commercial use of upstream New Yorker data prohibited https://nextml.github.io/caption-contest-data/. No third-party corpus ingested.
+## Method
+Three original synthetic DEV settings (two pending-event and one resolved control); same fixed histories, model digest, seeds and generation limits. Old compact, direct authored state note, generated action plan plus the same state note, and researcher-authored action plan plus the same note. Six planner and 24 realization calls. Auto planner and generator share a model; extra calls, instructions and tokens differ. All plans receive authored state, not autonomous tracking. Diagnostic rubric frozen before calls, condition labels shuffled before single-researcher grading; no human funniness or independent judge. Exact string overlap 0/27 across 98 previous freeze files; not independent holdout.
+## Results
+| Arm | Strict /6 | Partial-or-better /6 |
+|---|---:|---:|
+|old|0|3|
+|note|0|4|
+|auto_plan|1|6|
+|oracle_plan|0|6|
+
+Paired ordinal {'auto_plan_vs_note': {'improved': 3, 'worse': 0, 'same': 3}, 'auto_plan_vs_old': {'improved': 4, 'worse': 0, 'same': 2}, 'oracle_plan_vs_note': {'improved': 2, 'worse': 0, 'same': 4}, 'oracle_plan_vs_auto_plan': {'improved': 0, 'worse': 1, 'same': 5}}. Post-hoc audit: all four auto plans in pending scenes explicitly address residual obligations, but only one final line retains that handling (map-printer seed 42); the curtain scene loses the cancellation of two moving vans in both realizations. This is evidence of a plan-to-line retention gap in the pilot, not proof of a particular internal mechanism. The only strict line has stray English, so a Japanese-only hard gate would make auto-plan strict 0/6. Oracle-plan strict 0/6, partial-or-better 6/6. No promotion. Strict criterion measures concrete causal action, not laughs.
+## Reproducibility and limitations
+Main 38da50a887901987f6a4abeba3b8e14c6e31ac93; source readback 15/15; fixed metadata router 7/7. Generation 26.344s, planning 14.466s; additional paid compute zero. Model/runtime and hashes in summary. Raw prompts/outputs, plan text, grading and logs retained locally. Replay syntax checked, requires local freeze; not independently rerun. Initial file-based Python launch failed with encoding error; explicit UTF-8 read and compile succeeded, no model calls during failed launch. No training, protected scripts or canonical Skill changes, no production, site, raw dataset or weight publication. Research page path verified from main. Candidate only on existing draft PR.
