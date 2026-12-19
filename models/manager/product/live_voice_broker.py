@@ -78,6 +78,12 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def _provider_id(value):
+    # Opaque provider ID: preserve unchanged, never accept controls or whitespace.
+    return (isinstance(value, str) and 0 < len(value) <= 256
+            and value.isascii() and value.isprintable() and not any(c.isspace() for c in value))
+
+
 class OpenAILiveClient:
     def __init__(self, project_key, *, open_request=None):
         if not isinstance(project_key, str) or not project_key.strip():
@@ -104,10 +110,13 @@ class OpenAILiveClient:
                 raise VoiceError(502)
             result = json.loads(raw)
             session_id = result['session']['id']
-            transport = result['transport']
-            if (not isinstance(session_id, str) or not session_id or len(session_id) > 256
-                    or transport['type'] != 'webrtc'):
+            if not _provider_id(session_id):
                 raise VoiceError(502)
+            transport = result.get('transport')
+            if not isinstance(transport, dict) or transport.get('type') != 'webrtc':
+                # We received a real provider ID; retain it for stop/reconcile even
+                # when the success envelope is invalid. Never release an SDP.
+                return session_id, None
             # The SDP answer is returned only after the watchdog is armed.
             return session_id, transport.get('sdp')
         except (OSError, HTTPException, KeyError, TypeError, ValueError) as exc:
@@ -148,7 +157,10 @@ class GatedLiveVoice:
                     or not math.isfinite(lease.expires_at)
                     or not 0 < lease.expires_at - self._now() <= _MAX_SECONDS):
                 raise VoiceError(503)
-            session_id, answer = self._provider.create(sdp)
+            upstream_id, answer = self._provider.create(sdp)
+            if not _provider_id(upstream_id):
+                raise VoiceError(502)
+            session_id = upstream_id
             try:
                 answer = _sdp(answer)
             except VoiceError:
