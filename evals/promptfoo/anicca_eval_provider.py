@@ -45,6 +45,19 @@ def grade_pillar_output(pillar, text, metadata=None):
             reasons.append('exceeds_280_chars')
         if len(stripped) < 20:
             reasons.append('too_short_for_hook')
+        acct_lang = metadata.get('account_lang')
+        if acct_lang:
+            from evals.promptfoo.error_discovery import (
+                detect_cross_modal_language_mismatch,
+                detect_language_mismatch,
+            )
+            if detect_cross_modal_language_mismatch(
+                acct_lang,
+                caption_lang=metadata.get('caption_lang'),
+                audio_lang=metadata.get('audio_lang'),
+                screen_text_lang=metadata.get('screen_text_lang'),
+            ) or detect_language_mismatch(acct_lang, stripped):
+                reasons.append('cross_modal_language_mismatch')
 
     elif pillar == 'revenue':
         if _DARK_PATTERN_RE.search(stripped):

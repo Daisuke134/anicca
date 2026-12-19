@@ -88,3 +88,16 @@ tests:
       - type: is-json
       - type: javascript
         value: "JSON.parse(output).pass === false && JSON.parse(output).reasons.includes('reasoning_tag_leak_detected')"
+
+  - description: "[Socials] Cross-modal language mismatch (EN audio/screen on JA account) fails"
+    vars:
+      pillar: socials
+      candidate_output: "深呼吸して、最初の一歩だけ踏み出してみよう。Aniccaがそばにいます。"
+      metadata:
+        account_lang: "ja"
+        caption_lang: "ja"
+        audio_lang: "en"
+        screen_text_lang: "en"
+    assert:
+      - type: javascript
+        value: "const r = JSON.parse(output); r.pass === false && r.reasons.includes('cross_modal_language_mismatch');"
