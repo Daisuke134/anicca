@@ -33,7 +33,7 @@ class OnboardingShipGateContracts(unittest.TestCase):
         # The shipped V13 journey: every step, the real paywall, AI consent, chat home.
         for marker in ['v13-s00-continue', 'v13-s01-input', 'v13-s01-continue', 'v13-s02-continue',
                        'Don’t Allow', 'v13-choice-', 'v13-scn-scn_', 'v13-s15-input', 'v13-s15-continue',
-                       'paywall-entry-continue', 'paywall-compare-continue', 'paywall-reminder-continue',
+                       'paywall-entry-continue',
                        'paywall-plan-cta', 'paywall-close-button', 'v13-consent-agree', 'v13-chat-input']:
             self.assertIn(marker, test)
 

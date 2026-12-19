@@ -134,11 +134,10 @@ struct PaywallVariantBView: View {
 
             if packages.isEmpty {
                 loadingContent
-            } else if let package = selectedPackage {
+            } else if let package = selectedPackage ?? featuredPackages.first ?? packages.first {
+                // Never leave loaded products unrendered because the selection
+                // has not synchronized yet.
                 planCards
-                if let end = trialEndDate {
-                    trialTimeline(end: end, package: package)
-                }
                 Text(disclosure(for: package))
                     .font(.footnote)
                     .foregroundStyle(AppTheme.Colors.label)
@@ -235,7 +234,7 @@ struct PaywallVariantBView: View {
                     } else {
                         Text(String(localized: selectedPackage?.packageType == .lifetime
                             ? "paywall_cta_lifetime"
-                            : (hasTrialEligibility ? "paywall_b_cta_trial" : "paywall_plan_cta_subscribe")))
+                            : "paywall_plan_cta_subscribe"))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -246,7 +245,7 @@ struct PaywallVariantBView: View {
             .buttonStyle(ChunkyButtonStyle())
             .disabled(selectedPackage == nil || isPurchasing)
             .accessibilityIdentifier("paywall-plan-cta")
-            Text(NSLocalizedString(PaywallTrustLine.localizationKey(trialEligible: hasTrialEligibility), comment: ""))
+            Text(NSLocalizedString(PaywallTrustLine.cancelAnytimeKey, comment: ""))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -391,12 +390,6 @@ struct PaywallVariantBView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("paywall-monthly-equivalent")
                 }
-                if trialPresentation(for: package) == .eligible,
-                   let trial = freeTrialDiscount(for: package) {
-                    Text(String(format: NSLocalizedString("paywall_trial_duration", comment: ""), periodDescription(trial.subscriptionPeriod)))
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(AppTheme.Colors.accent)
-                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
@@ -460,16 +453,6 @@ struct PaywallVariantBView: View {
     private func disclosure(for package: Package) -> String {
         guard package.packageType != .lifetime else {
             return String(format: NSLocalizedString("paywall_lifetime_disclosure", comment: ""), package.localizedPriceString)
-        }
-        if let trial = freeTrialDiscount(for: package) {
-            switch trialPresentation(for: package) {
-            case .eligible:
-                return String(format: NSLocalizedString("paywall_trial_disclosure", comment: ""), periodDescription(trial.subscriptionPeriod), billedAmount(for: package))
-            case .conditional:
-                return String(format: NSLocalizedString("paywall_conditional_trial_disclosure", comment: ""), periodDescription(trial.subscriptionPeriod), billedAmount(for: package))
-            case .none:
-                break
-            }
         }
         return String(format: NSLocalizedString("paywall_subscription_disclosure", comment: ""), billedAmount(for: package))
     }
