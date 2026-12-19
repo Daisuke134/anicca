@@ -110,15 +110,15 @@ struct ChatClient {
         let latencyMs = Int(elapsed.seconds * 1000 + elapsed.attoseconds / 1_000_000_000_000_000)
         guard let attempt else { return .failure(reason: "timeout", latencyMs: latencyMs) }   // 総待ちの期限でキャンセルされた
         switch attempt {
-        case .silence: return .silence
-        case .reply(let r): return .success(reply: r, latencyMs: latencyMs)
+        case .silence(let proof): return .silence(proof)
+        case .reply(let r, let proof): return .success(reply: r, latencyMs: latencyMs, receipt: proof)
         case .failure(let reason): return .failure(reason: reason, latencyMs: latencyMs)
         }
     }
 
     private enum ChatSendResult: Sendable {
-        case reply(String)
-        case silence
+        case reply(String, ChatDecisionReceipt?)
+        case silence(ChatDecisionReceipt?)
         case http(Int, retryable: Bool?)
         case decode
         case transport
@@ -139,9 +139,9 @@ struct ChatClient {
             if Task.isCancelled { return nil }
             guard await identity() == owner else { return .failure("no_token") }
             switch result {
-            case .silence: return .silence
-            case .reply(let r):
-                return .reply(r)
+            case .silence(let proof): return .silence(proof)
+            case .reply(let r, let proof):
+                return .reply(r, proof)
             case .http(let code, let retryable):
                 if code == 401 && !refreshedToken {
                     guard let fresh = await credential(for: owner, refresh: true) else { return .failure("no_token") }
@@ -215,15 +215,20 @@ struct ChatClient {
             guard let degraded = Self.jsonBool(flag) else { return .decode }
             if degraded { return .degraded }
         }
+        var proof: ChatDecisionReceipt?
         if context["intervention_channel"] == "chat" {
             guard Self.jsonBool(obj["simulated"]) == true, let choice = obj["choice"] as? String else { return .decode }
-            if choice == "pass" { return .silence }
+            proof = ChatDecisionReceipt.parse(obj["manager_receipt"], choice: choice, backend: obj["backend"] as? String)
+            if choice == "pass" {
+                guard let reply = obj["reply"] as? String, reply.isEmpty else { return .decode }
+                return .silence(proof)
+            }
             guard ["comic", "listen", "encourage"].contains(choice) else { return .decode }
         }
         guard let r = obj["reply"] as? String, !r.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return .decode
         }
-        return .reply(r)
+        return .reply(r, proof)
     }
 
     /// ツイン保存の総待ち時間の上限(秒)。コールドスタートや障害時に面談完了画面が固まり続けないよう打ち切る。
@@ -311,15 +316,15 @@ struct ChatClient {
 
 /// 返答の結果。成功は返信本文と実測レイテンシ(ms)、失敗は理由と実測レイテンシ。
 enum ChatReplyOutcome: Sendable, Equatable {
-    case silence
-    case success(reply: String, latencyMs: Int)
+    case silence(ChatDecisionReceipt?)
+    case success(reply: String, latencyMs: Int, receipt: ChatDecisionReceipt?)
     case failure(reason: String, latencyMs: Int)
 }
 
 /// replyAttempts の中間結果。nil(戻り値)はキャンセル(期限切れ)だけを表す。
 enum ChatAttempt: Sendable, Equatable {
-    case reply(String)
-    case silence
+    case reply(String, ChatDecisionReceipt?)
+    case silence(ChatDecisionReceipt?)
     case failure(String)
 }
 

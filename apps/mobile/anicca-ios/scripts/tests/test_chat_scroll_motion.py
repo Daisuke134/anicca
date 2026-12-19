@@ -67,6 +67,105 @@ class ChatScrollMotionContracts(unittest.TestCase):
         self.assertIn("/* ChatScrollPolicyTests.swift */ = {isa = PBXFileReference;", pbx)
         self.assertGreaterEqual(pbx.count("ChatScrollPolicyTests.swift"), 4)
 
+    def test_history_is_captured_before_the_request(self):
+        delivery = self.source.split("private func deliver(", 1)[1].split("private var chatInFront", 1)[0]
+        before, after = delivery.split("Task { @MainActor", 1)
+        self.assertIn("let priorTurns = messages.filter", before)
+        self.assertNotIn("priorTurns: messages.filter", after)
+        self.assertEqual(after.count("priorTurns: priorTurns"), 2)
+
+    @unittest.skipUnless(shutil.which("swift"), "Swift required")
+    def test_response_during_verification_uses_original_time_and_bubble(self):
+        source = self.source
+        start = source.index("    private struct PendingExposure")
+        pending = source[start:source.index("    @State private var unseen", start)]
+        waiting = next(line for line in source.splitlines() if "var awaitingVerification:" in line)
+        methods = source[source.index("    private func submitResearchDecision("):source.index("    private func retryCard(")]
+        drain = source[source.index("            productionVerified = verified"):source.index("            ReminderPlanner.logDeliveredOnOpen")]
+        send = source[source.index("        if let researchReplyID {"):source.index("        var ctx =", source.index("        if let researchReplyID {"))]
+        harness = """import Foundation
+struct ChatDecisionReceipt { let choice, caseID: String; let issuedMS: Int64 = 123 }
+class DecisionRecorder {
+    static let shared = DecisionRecorder()
+    typealias SurveyPermission = Int
+    var surveyPermission: Int? = 1
+    var events: [String] = []
+    var time: Date?
+    func recordSignedChat(_ proof: ChatDecisionReceipt, priorTurns: Int, answers: Int,
+                          at: Date, production: Bool, permission: Int) { events.append(proof.caseID) }
+    func chatReplyShown(caseId: String, priorTurns: Int, answers: Int, at: Date, production: Bool) { events.append(caseId) }
+    func record(_ event: String, caseId: String, at: Date = Date()) { events.append(event + caseId); time = at }
+    func benefitInvitation(caseId: String, at: Date, issuedMS: Int64?) -> Int? {
+        precondition(issuedMS == 123)
+        return 1
+    }
+}
+struct Bubble { let id = UUID() }
+class Probe {
+    let state = (answers: 1, other: 0)
+    var messages = [Bubble()]
+    var active = true
+    var productionVerified: Bool?
+    var researchReplyID: String?
+    var benefit: (UUID, Int)?
+""" + pending + waiting.replace("@State ", "") + "\n" + methods + """
+    func verify(_ verified: Bool) {
+""" + drain + """
+    }
+    func send() {
+""" + send + """
+        messages.append(Bubble())
+    }
+    func expose(_ key: String, choice: String = "listen") {
+        submitResearchDecision(messages.last!.id, pending: PendingExposure(permission: 1,
+            proof: ChatDecisionReceipt(choice: choice, caseID: key), priorTurns: 1))
+    }
+}
+let r = DecisionRecorder.shared
+let p = Probe()
+p.expose("first")
+p.messages.append(Bubble())
+p.expose("second")
+let start = Date()
+p.send()
+let end = Date()
+p.send()
+precondition(r.events.isEmpty)
+p.verify(true)
+precondition(r.events == ["first", "second", "respondedsecond"])
+precondition(r.time! >= start && r.time! <= end && p.benefit == nil)
+r.events = []
+let q = Probe()
+q.expose("pass", choice: "pass")
+q.send()
+q.verify(true)
+precondition(r.events == ["pass"])
+r.events = []
+for scenario in 0...2 {
+    let s = Probe()
+    s.expose("ignored")
+    s.send()
+    if scenario == 1 { r.surveyPermission = 2 }
+    if scenario == 2 { s.active = false }
+    s.verify(scenario != 0)
+    r.surveyPermission = 1
+    precondition(r.events.isEmpty)
+}
+"""
+        run = subprocess.run(["swift", "-"], input=harness, capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stderr[:1000])
+
+    def test_delivery_waits_for_visible_bubble_and_consent(self):
+        delivery = self.source.split("private func deliver(", 1)[1].split("private var chatInFront", 1)[0]
+        self.assertNotIn("chatReplyShown(", delivery)
+        self.assertNotIn("chatReplyDelivered(", delivery)
+        self.assertIn("unseen.removeValue(forKey: id)", self.source)
+        self.assertIn("!showFeedbackSheet && !showSurveySheet", self.source)
+        self.assertIn("FeedbackInviteCard(showSheet: $showFeedbackSheet)", self.source)
+        self.assertIn("ClingingSurveyCard(showSheet: $showSurveySheet)", self.source)
+        self.assertIn("if productionVerified == nil", self.source)
+        self.assertIn("permission == recorder.surveyPermission", self.source)
+
     def test_ios16_compatibility_no_ios17_only_scroll_apis(self):
         # Deployment target is iOS 16.6; avoid unguarded iOS 17/18-only scroll modifiers.
         for forbidden in (
@@ -102,6 +201,13 @@ enum ChatScrollPolicy {
             + """
 let m1 = UUID(), m2 = UUID(), m3 = UUID()
 var p = ChatScrollPolicy()
+let reply = CGRect(x: 0, y: 100, width: 180, height: 40)
+precondition(ChatExposure.visible(reply, header: 120, height: 600, foreground: true))
+precondition(!ChatExposure.visible(reply, header: 120, height: 600, foreground: false))
+precondition(!ChatExposure.visible(reply, header: 121, height: 600, foreground: true))
+precondition(!ChatExposure.visible(reply, header: 0, height: 110, foreground: true))
+precondition(!ChatExposure.visible(.zero, header: 0, height: 600, foreground: true))
+precondition(ChatExposure.visible(reply.offsetBy(dx: 0, dy: 460), header: 120, height: 600, foreground: true))
 precondition(p.onAppear(hasMessages: true) == .scrollToBottom(animated: false))
 p.updateGeometry(contentHeight: 1600, contentMaxY: 700, viewportHeight: 700)
 p.updateGeometry(contentHeight: 1600, contentMaxY: 960, viewportHeight: 700)

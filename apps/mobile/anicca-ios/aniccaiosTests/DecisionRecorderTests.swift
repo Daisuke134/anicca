@@ -13,6 +13,23 @@ struct DecisionRecorderTests {
                                          "response_text", "name", "full_name", "first_name", "last_name",
                                          "email", "phone", "phone_number", "goal", "goal_text"]
 
+    @Test("Signed pass retains the decision but cannot create a delivery")
+    func signedPassEnvelope() throws {
+        let id = "chat-" + UUID().uuidString.lowercased()
+        let fields: [String: Any] = ["case_id": id, "choice": "pass", "backend": "test",
+            "issued_ms": Int64(1765300000123), "mac": String(repeating: "a", count: 64),
+            "policy": "typed-duet-v1"]
+        let proof = try #require(ChatDecisionReceipt.parse(fields, choice: "pass", backend: "test"))
+        #expect(ChatDecisionReceipt.parse(fields, choice: "listen", backend: "test") == nil)
+        let body = DecisionRecordBuilder.chatDecision(caseId: id, at: Date(), priorTurns: 1,
+            historyHash: "fixture", aiConsent: true, appVersion: "test")
+        let row = try #require(proof.attach(to: body)["record"] as? [String: Any])
+        #expect(row["chosen_action_id"] as? String == "no_send")
+        #expect(row["delivery_id"] == nil)
+        #expect(row["treatment_assigned"] as? Bool == false)
+        #expect(row["decision_point_at"] as? Double == 1765300000.123)
+    }
+
     private func freshRecorder() -> (DecisionRecorder, UserDefaults) {
         let suite = "DecisionRecorderTests." + UUID().uuidString
         let d = UserDefaults(suiteName: suite)!
@@ -859,6 +876,21 @@ struct DecisionRecorderTests {
         #expect(r.pending.isEmpty && !r.hasConsent)
         r.account = { "guest:device-A" }
         #expect(r.pending == before)
+    }
+
+    @Test("A delayed signed reply does not extend the assignment window")
+    func signedBenefitDeadline() throws {
+        let issued: Int64 = 1_800_000_000_123
+        let t = Date(timeIntervalSince1970: Double(issued) / 1000)
+        let id = "chat-" + UUID().uuidString
+        let permission = DecisionRecorder.SurveyPermission(owner: "fixture", revision: UUID())
+        var invite = try #require(ReplyBenefit(caseId: id, shownAt: t + 1740,
+                                               permission: permission, issuedMS: issued))
+        #expect(invite.expiresAt == t + 1800)
+        #expect(invite.consume(.worse, at: t + 1739, permission: permission, synthetic: false) == nil)
+        #expect(invite.consume(.worse, at: t + 1800.001, permission: permission, synthetic: false) == nil)
+        #expect(invite.consume(.worse, at: t + 1800, permission: permission, synthetic: false) != nil)
+        #expect(ReplyBenefit(caseId: id, shownAt: t + 1801, permission: permission, issuedMS: issued) == nil)
     }
 
     @Test("Optional benefit stays with a specific shown reply and is recorded once")
