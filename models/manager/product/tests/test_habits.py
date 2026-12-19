@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from models.manager.product.habits import (HabitInference, habit_id, merge_habits, parse_habits)
+from models.manager.product.habits import (HabitInference, HabitStore, habit_id, merge_habits, parse_habits)
 from models.manager.product.twin_memory import LocalTwinMemory
 
 
@@ -48,7 +48,28 @@ class HabitParsingTests(unittest.TestCase):
         self.assertEqual(again[0]['confidence'], 0.9)
 
 
+class HabitStoreTests(unittest.TestCase):
+    def test_store_roundtrip_is_per_subject(self):
+        with tempfile.TemporaryDirectory() as d:
+            store = HabitStore(str(Path(d) / 'habits.sqlite'))
+            store.save('a', [{'id': 'x', 'label': 'Walk'}])
+            self.assertEqual(store.get('a'), [{'id': 'x', 'label': 'Walk'}])
+            self.assertEqual(store.get('b'), [])
+            store.save('a', [])
+            self.assertEqual(store.get('a'), [])
+
+
 class HabitInferenceStorageTests(unittest.TestCase):
+    def test_store_backed_inference_works_without_twin(self):
+        with tempfile.TemporaryDirectory() as d:
+            store = HabitStore(str(Path(d) / 'habits.sqlite'))
+            habit = FakeHabitInference('{"habits":[{"label":"Reads before bed","detail":"Reads nightly","confidence":0.8}]}')
+            habit.store = store
+            merged = habit.infer_and_store(None, 'subject-a', [
+                {'source': 'voice', 'text': 'I read before bed every night', 'locale': 'en'}])
+            self.assertEqual(merged[0]['label'], 'Reads before bed')
+            self.assertEqual(habit.list('subject-a')[0]['label'], 'Reads before bed')
+
     def test_infer_and_store_persists_ontology_in_twin(self):
         with tempfile.TemporaryDirectory() as d:
             twin = LocalTwinMemory(str(Path(d) / 'twin.sqlite'))
