@@ -69,15 +69,42 @@ final class OnboardingState: ObservableObject {
         }
     }
 
-    func advance() {
+    @MainActor func advance() {
+        let count = OnboardingConfig.steps.count
+        guard step < count else { return }
+        let completed = step
         points += 10
         step += 1
+        // The final transition removes OnboardingView before it can observe the change.
+        V13Analytics.onboardingStepCompleted(completed)
+        if step == count { V13Analytics.onboardingCompleted() }
     }
 
-    func requestNotificationPermission() {
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
-            if granted { ReminderPlanner.scheduleNextDays(name: self.name, goal: self.goal) }
-            DispatchQueue.main.async { self.advance() }
+    private var notificationRequestPending = false
+
+    private var isNotificationStep: Bool {
+        let steps = OnboardingConfig.steps
+        guard steps.indices.contains(step), case .notification = steps[step].kind else { return false }
+        return true
+    }
+
+    @MainActor func skipNotificationPermission() {
+        guard isNotificationStep else { return }
+        advance()
+    }
+
+    @MainActor func requestNotificationPermission() {
+        guard isNotificationStep, !notificationRequestPending else { return }
+        notificationRequestPending = true
+        let requestedStep = step
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { [weak self] granted, _ in
+            DispatchQueue.main.async {
+                guard let self, self.notificationRequestPending else { return }
+                self.notificationRequestPending = false
+                guard self.step == requestedStep, self.isNotificationStep else { return }
+                if granted { ReminderPlanner.scheduleNextDays(name: self.name, goal: self.goal) }
+                self.advance()
+            }
         }
     }
 }

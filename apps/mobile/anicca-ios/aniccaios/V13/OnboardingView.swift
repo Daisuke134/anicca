@@ -28,10 +28,7 @@ struct OnboardingView: View {
             V13Analytics.onboardingStepViewed(state.step)
         }
         .onChange(of: state.step) { newStep in
-            if newStep > 0 { V13Analytics.onboardingStepCompleted(newStep - 1) }
-            if newStep >= OnboardingConfig.steps.count {
-                V13Analytics.onboardingCompleted()
-            } else {
+            if newStep < OnboardingConfig.steps.count {
                 V13Analytics.onboardingStepViewed(newStep)
                 if case .paywall = OnboardingConfig.steps[newStep].kind {
                     V13Analytics.onboardingPaywallArrived()
@@ -186,7 +183,7 @@ struct OnboardingView: View {
                     state.requestNotificationPermission()
                 }
                 Button(L10n.t6(ja: "あとで", en: "Maybe later",
-                               es: "Quizá más tarde", fr: "Peut-être plus tard", de: "Vielleicht später", ptBR: "Talvez mais tarde")) { state.advance() }
+                               es: "Quizá más tarde", fr: "Peut-être plus tard", de: "Vielleicht später", ptBR: "Talvez mais tarde")) { state.skipNotificationPermission() }
                     .font(.subheadline).foregroundStyle(Theme.grey)
                     .accessibilityIdentifier(axId("skip"))
             }
