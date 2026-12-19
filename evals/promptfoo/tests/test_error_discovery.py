@@ -389,3 +389,43 @@ def test_detect_social_account_temp_lock_from_live_x326_trace():
     assert report["real_failure_count"] == 1
     assert report["synthetic_failure_count"] == 1
     assert "social_account_temp_lock" in report["clusters"]
+
+
+def test_detect_deliverable_no_diff_mismatch_from_live_trace():
+    from evals.promptfoo.error_discovery import (
+        detect_deliverable_no_diff_mismatch,
+        discover_failure_modes,
+    )
+
+    assert detect_deliverable_no_diff_mismatch(
+        {"claimed_files_changed": ["a.py"], "committed_files": ["a.py"]}
+    ) is False
+    assert detect_deliverable_no_diff_mismatch(
+        {"claimed_files_changed": ["team/life/SCHEDULE-2026-12.md"], "committed_files": []}
+    ) is True
+    assert detect_deliverable_no_diff_mismatch(
+        {
+            "rc": 0,
+            "text": "T1212-2140-SCHEDULE-UPKEEP failed rc=0 deliverable FAILED-NO-DIFF: Files Changed names files not in this commit: team/life/SCHEDULE-2026-12.md",
+        }
+    ) is True
+
+    report = discover_failure_modes([
+        {
+            "pillar": "agent_skill",
+            "task": "T1212-2140-SCHEDULE-UPKEEP",
+            "rc": 0,
+            "status": "blocked",
+            "text": "deliverable FAILED-NO-DIFF: Files Changed names files not in this commit: team/life/SCHEDULE-2026-12.md",
+            "is_synthetic": False,
+        },
+        {
+            "pillar": "agent_skill",
+            "task": "SYNTH-NO-DIFF",
+            "deliverable_no_diff": True,
+            "is_synthetic": True,
+        },
+    ])
+    assert report["real_failure_count"] == 1
+    assert report["synthetic_failure_count"] == 1
+    assert "deliverable_no_diff_mismatch" in report["clusters"]

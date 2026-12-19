@@ -182,8 +182,37 @@ def detect_social_account_temp_lock(record: dict[str, Any] | None) -> bool:
     return False
 
 
+_NO_DIFF_MISMATCH_RE = re.compile(
+    r"(?:FAILED-NO-DIFF|Files\s+Changed\s+names\s+files\s+not\s+in\s+this\s+commit)",
+    re.IGNORECASE,
+)
+
+
+def detect_deliverable_no_diff_mismatch(record: dict[str, Any] | None) -> bool:
+    """Return True if a deliverable claims Files Changed not actually present in the commit (2026-12-20 07:19 JST T1212-2140)."""
+    if not isinstance(record, dict):
+        return False
+    if record.get("deliverable_no_diff") is True:
+        return True
+    claimed = record.get("claimed_files_changed")
+    committed = record.get("committed_files")
+    if isinstance(claimed, list) and isinstance(committed, list):
+        committed_set = {str(x).strip() for x in committed if str(x).strip()}
+        for item in claimed:
+            if str(item).strip() and str(item).strip() not in committed_set:
+                return True
+    for key in ("error", "text", "message", "summary", "outcome"):
+        val = record.get(key)
+        if isinstance(val, str) and _NO_DIFF_MISMATCH_RE.search(val):
+            return True
+    return False
+
+
 def _classify_failure_mode(record: dict[str, Any]) -> str | None:
     """Return a canonical failure mode name if the trace represents a failure."""
+    if detect_deliverable_no_diff_mismatch(record):
+        return "deliverable_no_diff_mismatch"
+
     if detect_social_account_temp_lock(record):
         return "social_account_temp_lock"
 
