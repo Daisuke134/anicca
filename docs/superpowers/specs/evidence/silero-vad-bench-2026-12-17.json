@@ -1,0 +1,20 @@
+{
+  "benchmark_type": "cpu_latency_microbenchmark",
+  "scope_note": "Measures ONNX CPU inference latency and silence false-positive rate only; does not claim human speech WER or live barge-in accuracy.",
+  "measured_at_utc": "2026-12-17T04:30:25Z",
+  "model": "snakers4/silero-vad",
+  "license": "MIT",
+  "weights_sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
+  "sample_rate_hz": 16000,
+  "chunk_samples": 512,
+  "chunk_duration_ms": 32.0,
+  "chunks_measured": 500,
+  "threads": 1,
+  "platform": "Linux-6.12.105+-x86_64-with-glibc2.36",
+  "latency_p50_ms": 0.1133,
+  "latency_p95_ms": 0.4697,
+  "latency_max_ms": 2.3218,
+  "silence_speech_prob": 0.017646,
+  "r08_slo_budget_ms": 2000.0,
+  "p95_share_of_r08_slo_pct": 0.0235
+}

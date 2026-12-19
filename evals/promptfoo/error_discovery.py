@@ -24,6 +24,13 @@ _RAPID_FAILURE_THRESHOLD_S = 10
 _JAPANESE_KANA_RE = re.compile(r"[\u3040-\u309F\u30A0-\u30FF]")
 
 
+def _normalize_lang_base(lang: str | None) -> str:
+    if not lang or not isinstance(lang, str):
+        return ""
+    norm = lang.strip().lower().replace("_", "-")
+    return norm.split("-", 1)[0] if norm else ""
+
+
 def detect_language_mismatch(locale: str | None, text: str | None) -> bool:
     """Return True if a non-Japanese locale receives Japanese Hiragana/Katakana leakage."""
     if not locale or not text:
@@ -34,8 +41,50 @@ def detect_language_mismatch(locale: str | None, text: str | None) -> bool:
     return bool(_JAPANESE_KANA_RE.search(text))
 
 
+def detect_cross_modal_language_mismatch(
+    account_lang: str | None,
+    *,
+    caption_lang: str | None = None,
+    audio_lang: str | None = None,
+    screen_text_lang: str | None = None,
+) -> bool:
+    """Return True if any social-asset modality (caption/audio/screen) disagrees with account_lang.
+
+    Allows explicit 'none' or 'silent' on audio_lang for verified silent assets, and flags
+    'unknown' or mismatched language codes (derived from live ops incident 313b3c702 / 7cf29e600).
+    """
+    acct = _normalize_lang_base(account_lang)
+    if not acct:
+        return False
+    for modality, raw_val in (
+        ("caption_lang", caption_lang),
+        ("audio_lang", audio_lang),
+        ("screen_text_lang", screen_text_lang),
+    ):
+        if raw_val is None:
+            continue
+        norm = _normalize_lang_base(raw_val)
+        if modality == "audio_lang" and norm in ("none", "silent"):
+            continue
+        if not norm or norm == "unknown" or norm != acct:
+            return True
+    return False
+
+
 def _classify_failure_mode(record: dict[str, Any]) -> str | None:
     """Return a canonical failure mode name if the trace represents a failure."""
+    account_lang = record.get("account_lang")
+    if isinstance(account_lang, str) and any(
+        k in record for k in ("caption_lang", "audio_lang", "screen_text_lang")
+    ):
+        if detect_cross_modal_language_mismatch(
+            account_lang,
+            caption_lang=record.get("caption_lang"),
+            audio_lang=record.get("audio_lang"),
+            screen_text_lang=record.get("screen_text_lang"),
+        ):
+            return "cross_modal_language_mismatch"
+
     locale = record.get("lang") or record.get("locale")
     response_text = record.get("response") or record.get("text")
     if isinstance(locale, str) and isinstance(response_text, str):
@@ -188,7 +237,19 @@ def generate_promptfoo_regressions(report: dict[str, Any]) -> list[dict[str, Any
                             }
                         ]
                         if mode == "language_mismatch_leakage"
-                        else []
+                        else (
+                            [
+                                {
+                                    "type": "javascript",
+                                    "value": (
+                                        "(() => { const r = JSON.parse(output); "
+                                        "return !((r.reasons || []).includes('cross_modal_language_mismatch')); })()"
+                                    ),
+                                }
+                            ]
+                            if mode == "cross_modal_language_mismatch"
+                            else []
+                        )
                     ),
                 ],
                 "metadata": {

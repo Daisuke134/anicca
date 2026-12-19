@@ -488,3 +488,115 @@ class LocalTwinMemory:
         with self._lock:
             self._conn.execute("DELETE FROM twin_items WHERE subject = ?", (subject,))
             self._conn.commit()
+
+
+import re as _re
+
+_MEM_EMAIL_RE = _re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}')
+_MEM_PHONE_RE = _re.compile(
+    r'(?<!\d)(?:\+\d{1,3}[\s.-]?\d{1,4}[\s.-]?\d{3,4}[\s.-]?\d{3,4}|\(?\d{2,4}\)?[\s.-]\d{3,4}[\s.-]\d{4})(?!\d)'
+)
+
+
+def _contains_pii(text):
+    if not isinstance(text, str):
+        return False
+    return bool(_MEM_EMAIL_RE.search(text) or _MEM_PHONE_RE.search(text))
+
+
+def recall_permitted_memories(
+    twin,
+    subject,
+    query,
+    *,
+    memory_consent,
+    limit=5,
+    max_chars=200,
+):
+    """Fail-closed consent-gated long-term memory recall with PII scrubbing.
+
+    Never touches `twin` unless `memory_consent is True`. Drops any recalled snippet
+    containing email or phone PII before constructing `context_patch`.
+    """
+    if memory_consent is not True:
+        return {
+            'memory_used': False,
+            'reason': 'consent_not_granted',
+            'profile': None,
+            'memories': [],
+            'pii_redacted_count': 0,
+            'context_patch': {},
+        }
+    if twin is None:
+        return {
+            'memory_used': False,
+            'reason': 'twin_unavailable',
+            'profile': None,
+            'memories': [],
+            'pii_redacted_count': 0,
+            'context_patch': {},
+        }
+
+    prof = twin.profile(subject)
+    raw_mems = twin.recall(subject, query, limit) or []
+    clean_mems = []
+    pii_redacted = 0
+    for item in raw_mems:
+        text = str(item)
+        if _contains_pii(text):
+            pii_redacted += 1
+            continue
+        clean_mems.append(text[:max_chars])
+
+    patch = {}
+    if prof:
+        patch['twin_profile'] = json.dumps(prof, ensure_ascii=False, sort_keys=True)
+    if clean_mems:
+        patch['twin_memories'] = ' | '.join(clean_mems)
+
+    return {
+        'memory_used': bool(patch),
+        'reason': 'ok' if patch else 'empty_memory',
+        'profile': prof,
+        'memories': clean_mems,
+        'pii_redacted_count': pii_redacted,
+        'context_patch': patch,
+    }
+
+
+def build_memory_ablation_arms(
+    base_context,
+    *,
+    twin,
+    subject,
+    query,
+    memory_consent,
+    limit=5,
+):
+    """Construct paired no-memory vs with-memory context arms for identical-input eval."""
+    clean_base = dict(base_context or {})
+    clean_base.pop('name', None)
+    clean_base.pop('twin_profile', None)
+    clean_base.pop('twin_memories', None)
+
+    recalled = recall_permitted_memories(
+        twin,
+        subject,
+        query,
+        memory_consent=memory_consent,
+        limit=limit,
+    )
+    with_memory = dict(clean_base)
+    if recalled['profile']:
+        for k in [k for k in with_memory if k.startswith('b5_') or k in ('risk', 'loss')]:
+            with_memory.pop(k, None)
+    with_memory.update(recalled['context_patch'])
+
+    return {
+        'query': str(query),
+        'memory_consent': bool(memory_consent is True),
+        'memory_used': recalled['memory_used'],
+        'pii_redacted_count': recalled['pii_redacted_count'],
+        'no_memory_arm': clean_base,
+        'with_memory_arm': with_memory,
+    }

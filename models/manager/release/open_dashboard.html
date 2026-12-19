@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anicca Manager — R-20 Open Release Dashboard</title>
+  <style>
+    :root { --bg:#0d1117; --card:#161b22; --ink:#e6edf3; --muted:#8b949e; --ok:#2ea043; --warn:#d29922; --border:#30363d; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+    main { max-width:980px; margin:0 auto; padding:28px 20px 64px; }
+    h1,h2 { margin:0 0 12px; }
+    h1 { font-size:1.75rem; }
+    h2 { font-size:1.15rem; margin-top:28px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    p.meta { color:var(--muted); font-size:0.9rem; margin:4px 0 18px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin:16px 0; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px 16px; }
+    .metric { font-size:1.5rem; font-weight:700; margin-top:4px; }
+    .label { color:var(--muted); font-size:0.82rem; text-transform:uppercase; letter-spacing:0.04em; }
+    .notice { background:#1f1d14; border:1px solid var(--warn); border-radius:8px; padding:12px 14px; font-size:0.92rem; margin:14px 0; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; font-size:0.9rem; }
+    th,td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); font-weight:600; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.86em; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.75rem; font-weight:600; }
+    .badge.ok { background:rgba(46,160,67,0.2); color:#3fb950; }
+    .badge.pending { background:rgba(210,153,34,0.2); color:#e3b341; }
+    ul { margin:8px 0 0 18px; padding:0; }
+    li { margin:4px 0; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Anicca Manager — R-20 Open Release Dashboard</h1>
+  <p class="meta">Generated from verified repository sources at <code>2026-12-17T11:40:23Z</code> · License: CC-BY-4.0 · Public mirror: <code>https://aniccaai.com/open/</code></p>
+
+  <div class="notice">
+    <strong>Strict Synthetic vs. Real Data Separation:</strong> Production real-world telemetry (<code>is_synthetic=false</code>) is isolated from synthetic pilot benchmarks. External AI-detection (Pangram), human blind Multi-User Turing, and live Oogiri audience metrics remain <code>UNMEASURED</code> until live R-10 / R-11 / R-14 collection completes.
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="label">Roadmap Gates Passed</div>
+      <div class="metric">5 / 20</div>
+    </div>
+    <div class="card">
+      <div class="label">MOF Components Verified</div>
+      <div class="metric">7</div>
+    </div>
+    <div class="card">
+      <div class="label">Remaining R-20 Blockers</div>
+      <div class="metric">7</div>
+    </div>
+    <div class="card">
+      <div class="label">Real Production Cases (R-10)</div>
+      <div class="metric">0 (Pending Deploy)</div>
+    </div>
+  </div>
+
+  <h2>1. Simulator Leaderboard (Synthetic Pilot, n = 20)</h2>
+  <table>
+    <thead><tr><th>Model</th><th>Cases</th><th>Action / Pass Acc [95% CI]</th><th>Promptfoo Quality</th></tr></thead>
+    <tbody>
+      <tr><td><code>ampersand-v0.1</code></td><td>20/20</td><td>0.950 [0.76, 0.99]</td><td>1.000 [0.84, 1.00] ¹</td></tr>
+<tr><td><code>ampersand-tutor-v0.1</code></td><td>20/20</td><td>0.950 [0.76, 0.99]</td><td>1.000 [0.84, 1.00] ¹</td></tr>
+<tr><td><code>osim-8b</code></td><td>—</td><td>UNMEASURED</td><td>UNMEASURED</td></tr>
+<tr><td><code>mimesis-4b</code></td><td>—</td><td>UNMEASURED</td><td>UNMEASURED</td></tr>
+<tr><td><code>mimesis-9b</code></td><td>—</td><td>UNMEASURED</td><td>UNMEASURED</td></tr>
+<tr><td><code>userlm-8b</code></td><td>—</td><td>UNMEASURED</td><td>UNMEASURED</td></tr>
+<tr><td><code>halo-gemma-2b</code></td><td>—</td><td>UNMEASURED</td><td>UNMEASURED</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2. Model Openness Framework (Class III) Audit</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="label">Verified Components (7)</div>
+      <ul><li><code>aniccaworld_simulator</code></li>
+<li><code>evaluation_code</code></li>
+<li><code>inference_code</code></li>
+<li><code>model_architecture</code></li>
+<li><code>open_dashboard</code></li>
+<li><code>supporting_libraries</code></li>
+<li><code>training_code</code></li></ul>
+    </div>
+    <div class="card">
+      <div class="label">Active Release Blockers (7)</div>
+      <ul><li><code>component_path_missing:model_parameters_final:models/manager/release/artifacts/manager-m4/model.safetensors</code></li>
+<li><code>component_path_missing:technical_report:docs/research/manager/paper/manager-closed-loop-report.md</code></li>
+<li><code>component_path_missing:evaluation_results:models/manager/release/eval_results/managerbench-l4.json</code></li>
+<li><code>document_unfinished:model_card</code></li>
+<li><code>document_unfinished:data_card</code></li>
+<li><code>component_path_missing:evaluation_data:benchmarks/managerbench/v2/cases.jsonl</code></li>
+<li><code>dependency_not_passed:R-19</code></li></ul>
+    </div>
+  </div>
+
+  <h2>3. Roadmap Gate Ledger (R-01 to R-20)</h2>
+  <table>
+    <thead><tr><th>Gate</th><th>Scope</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td><code>R-01</code></td><td>Merge #9786 (consented iOS v2 decision records) and #9788 (language_mismatch_leakage catcher)</td><td><span class='badge ok'>PASSED</span></td></tr>
+<tr><td><code>R-02</code></td><td>iOS V13 6-locale + button overflow fix, Simulator screenshots/video, submit 1.12.4, post demo video</td><td><span class='badge pending'>OPEN</span></td></tr>
+<tr><td><code>R-03</code></td><td>Deploy 20+ aniccaai.com GSC/SEO fixes with HTTP 200 live readback</td><td><span class='badge ok'>PASSED</span></td></tr>
+<tr><td><code>R-04</code></td><td>Declutter and redesign aniccaai.com per DESIGN.md; landscape hub</td><td><span class='badge ok'>PASSED</span></td></tr>
+<tr><td><code>R-05</code></td><td>Distribution unblock: App Store JP conversion, Instagram in Postiz, YouTube OAuth re-consent</td><td><span class='badge pending'>OPEN</span></td></tr>
+<tr><td><code>R-06</code></td><td>MIMESIS-4B thinking-budget ablation (P1-3)</td><td><span class='badge ok'>PASSED</span></td></tr>
+<tr><td><code>R-07</code></td><td>ManagerBench v2 L3: 500 paired cases from real public data + real failure traces</td><td><span class='badge pending'>OPEN</span></td></tr>
+<tr><td><code>R-08</code></td><td>Closed-loop youtube_live_arena.py wired to AniccaWorld with &lt;2.0s latency assertions</td><td><span class='badge pending'>OPEN</span></td></tr>
+<tr><td><code>R-09</code></td><td>AniccaWorld counterfactual suite (direct vs indirect vs control) with variance ratio in [0.85, 1.15]</td><td><span class='badge ok'>PASSED</span></td></tr>
+<tr><td><code>R-10</code></td><td>First 50 -&gt; 100 consented real iOS decision records (is_synthetic=False)</td><td><span class='badge pending'>OPEN</span></td></tr>
+<tr><td><code>R-11</code></td><td>Human-label 100-200 real traces; LLM judge TPR/TNR &gt;= 0.85</td><td><span class='badge pending'>OPEN</span></td></tr>
+<tr><td><code>R-12</code></td><td>Post-train OSim-8B (QLoRA/CORO + DR weighting) on GPU</td><td><span class='badge pending'>OPEN</span></td></tr>
+<tr><td><code>R-13</code></td><td>Anicca Aside Chrome MV3 extension MVP shipped + demo GIF</td><td><span class='badge pending'>OPEN</span></td></tr>
+<tr><td><code>R-14</code></td><td>30-minute YouTube Live AI co-host pilots</td><td><span class='badge pending'>OPEN</span></td></tr>
+<tr><td><code>R-15</code></td><td>Wire send_message/pass coordination into the agent fleet</td><td><span class='badge pending'>OPEN</span></td></tr>
+<tr><td><code>R-16</code></td><td>Sim-to-real calibration audit + 3-speed RSI loops</td><td><span class='badge pending'>OPEN</span></td></tr>
+<tr><td><code>R-17</code></td><td>Technical outreach to humans&amp;, Simile and AI-native VCs; SF events</td><td><span class='badge pending'>OPEN</span></td></tr>
+<tr><td><code>R-18</code></td><td>Full-funnel revenue + OpenAI-compatible Manager API on Vercel AI Gateway</td><td><span class='badge pending'>OPEN</span></td></tr>
+<tr><td><code>R-19</code></td><td>L4 sealed ManagerBench (n&gt;=1000) + real DR uplift; promote M4</td><td><span class='badge pending'>OPEN</span></td></tr>
+<tr><td><code>R-20</code></td><td>Publish MIT weights, ManagerBench v2, AniccaWorld OSS, open dashboard, paper</td><td><span class='badge pending'>OPEN</span></td></tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

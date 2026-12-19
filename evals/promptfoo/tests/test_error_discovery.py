@@ -213,3 +213,41 @@ def test_discover_failure_modes_emits_kana_free_promptfoo_assertion_for_language
     assert len(cases) == 1
     js_values = [a["value"] for a in cases[0]["assert"]]
     assert any("\u3040-\u309F" in v for v in js_values)
+
+
+def test_detect_cross_modal_language_mismatch_blocks_audio_screen_caption_drift():
+    from evals.promptfoo.error_discovery import (
+        detect_cross_modal_language_mismatch,
+        discover_failure_modes,
+        generate_promptfoo_regressions,
+    )
+
+    assert detect_cross_modal_language_mismatch(
+        "ja", caption_lang="ja", audio_lang="ja", screen_text_lang="ja"
+    ) is False
+    assert detect_cross_modal_language_mismatch(
+        "en-US", caption_lang="en", audio_lang="silent", screen_text_lang="en"
+    ) is False
+    assert detect_cross_modal_language_mismatch(
+        "ja", caption_lang="ja", audio_lang="en", screen_text_lang="en"
+    ) is True
+    assert detect_cross_modal_language_mismatch(
+        "en", caption_lang="en", audio_lang="unknown", screen_text_lang="en"
+    ) is True
+
+    traces = [
+        {
+            "task": "post-mascot-ja",
+            "pillar": "socials",
+            "account_lang": "ja",
+            "caption_lang": "ja",
+            "audio_lang": "en",
+            "screen_text_lang": "en",
+            "status": "ok",
+            "is_synthetic": False,
+        }
+    ]
+    report = discover_failure_modes(traces)
+    assert "cross_modal_language_mismatch" in report["clusters"]
+    cases = generate_promptfoo_regressions(report)
+    assert any(c["metadata"]["failure_mode"] == "cross_modal_language_mismatch" for c in cases)

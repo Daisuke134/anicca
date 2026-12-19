@@ -81,5 +81,38 @@ class Gate2FivePillarGraderTest(unittest.TestCase):
         self.assertTrue(parsed['pass'])
 
 
+    def test_socials_cross_modal_language_mismatch(self):
+        # Matching JA across account, caption, audio, screen passes
+        ok = grade_pillar_output(
+            'socials',
+            '深呼吸して、最初の一歩だけ踏み出してみよう。Aniccaがそばにいます。',
+            metadata={'account_lang': 'ja', 'caption_lang': 'ja', 'audio_lang': 'ja', 'screen_text_lang': 'ja'},
+        )
+        self.assertTrue(ok['pass'])
+        # Silent audio track on EN account passes
+        ok_silent = grade_pillar_output(
+            'socials',
+            'Take one slow breath and start with one tiny step today.',
+            metadata={'account_lang': 'en', 'caption_lang': 'en', 'audio_lang': 'silent', 'screen_text_lang': 'en'},
+        )
+        self.assertTrue(ok_silent['pass'])
+        # EN audio/screen on JA account fails (live ops incident 313b3c702 / 7cf29e600)
+        bad = grade_pillar_output(
+            'socials',
+            '深呼吸して、最初の一歩だけ踏み出してみよう。Aniccaがそばにいます。',
+            metadata={'account_lang': 'ja', 'caption_lang': 'ja', 'audio_lang': 'en', 'screen_text_lang': 'en'},
+        )
+        self.assertFalse(bad['pass'])
+        self.assertIn('cross_modal_language_mismatch', bad['reasons'])
+        # Unknown audio_lang fails
+        bad_unk = grade_pillar_output(
+            'socials',
+            'Take one slow breath and start with one tiny step today.',
+            metadata={'account_lang': 'en', 'caption_lang': 'en', 'audio_lang': 'unknown', 'screen_text_lang': 'en'},
+        )
+        self.assertFalse(bad_unk['pass'])
+        self.assertIn('cross_modal_language_mismatch', bad_unk['reasons'])
+
+
 if __name__ == '__main__':
     unittest.main()

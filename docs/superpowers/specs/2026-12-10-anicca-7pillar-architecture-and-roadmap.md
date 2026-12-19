@@ -320,3 +320,211 @@ The [v2.8 implementation contract](2026-12-14-manager-intervention-learning.md) 
 - Use the ontology to join consent, opportunity, preregistered alternatives, randomized assignment including pass, mature outcomes and independent evaluation. Preserve missingness and keep synthetic branches separate.
 - Compare Tinker/Inkling against existing baselines. Separate simulator, policy and evaluator. Accelerate observation and replay while respecting outcome windows. Internal 30/50-case checks never waive the 100-real-case floor or the sealed R-19 requirements.
 - Start demo preparation and discovery in parallel for Enterprise, Government, Agents and Consumers. Retain §14 calibration and procurement requirements for government contract pitches. External claims require verified evidence.
+
+---
+
+## 16. Live Model-Connected Realtime Streaming Architecture, Free OSS-First Stack & Atomic Execution Order (v2.9 — 2026-12-17 JST)
+
+### 16.1 Anti-Hardcoding Rule (Real Models on Real Streams Only)
+Standalone Python validators on synthetic dictionaries do not move Anicca toward ending suffering. Every new milestone must connect **live societal streams** to **real model inference** (`OSim-8B`, `MIMESIS-4B`, M4, or verified API baselines) and log **real consented outcomes**:
+1. **No Mock-Only Pipelines:** Never replace live model inference (`send_message` vs `pass`) with hardcoded `if/else` heuristics in production paths.
+2. **Real-Time Societal Streams as Core Input & Delivery Surfaces:** Bluesky (`bluesky-social/jetstream`), YouTube Live Chat, iOS 4 surfaces (`home`, `push`, `chat`, `poyo_tap`), realtime voice (WebRTC + VAD), and browser (`Anicca Aside`) are **not side-content** — they are the live sensory streams feeding `PersonalGraph` + `SocialInfluenceGraph` + `AniccaWorld` and the live actuators delivering `< 2.0s` interventions whose real behavioral outcomes prove suffering reduction.
+
+### 16.2 Adopted Free Open-Source Stack (`RULE FREE-OSS-FIRST`)
+Before building or buying custom infrastructure, wire battle-tested permissive OSS across each layer:
+- **Bluesky Real-Time Stream Ingestion:** `bluesky-social/jetstream` (MIT / Apache-2.0) — lightweight JSON WebSocket stream of live network events.
+- **Realtime Voice & Live Stream Transport (`< 2.0s` SLO):** `livekit/agents` (Apache-2.0) + `pipecat-ai/pipecat` (BSD-2-Clause; avoid archived `pipecat-flows`) + `snakers4/silero-vad` (MIT, ONNX CPU p95 `0.47ms` verified).
+- **Ontology + Temporal Knowledge Graph:** `getzep/graphiti` (OSS Python) — Pydantic-typed evolving personal & social graphs with hybrid semantic + temporal traversal.
+- **Bit-World Society Simulation (`AniccaWorld`):** `google-deepmind/concordia` (Apache-2.0) + `camel-ai/oasis` (OSS, up to 1M social agents).
+- **Live Observability, Cost Tracking & Human Annotation (`R-10`, `R-11`, `R-18`):** `langfuse/langfuse` (MIT self-hostable) — OpenTelemetry tracing, AI Gateway spend tracking, live LLM-as-a-Judge, and structured Annotation Queues.
+- **Model Post-Training & Off-Policy RL (`R-12`):** `unslothai/unsloth` (Apache-2.0) — fast LoRA / QLoRA / GRPO / DPO / FP8 on Colab GPU budget.
+- **Causal Uplift & Doubly-Robust Evaluation (`R-19`):** `py-why/EconML` (MIT) + `st-tech/zr-obp` (Apache-2.0).
+
+### 16.3 Atomic Model-Connected Execution Order (Replacing Isolated Scripts)
+1. **Step 1 — Live Stream → Real Model Decision (Shadow Mode):** Connect `bluesky-social/jetstream` WebSocket directly to `models/manager/api/server.py`, invoking a real Manager model (`send_message` vs `pass`) with logged propensity `[0.05, 0.95]` and zero unsolicited posting.
+2. **Step 2 — Live Voice & Live Stream `< 2.0s` E2E (`R-08` / `R-14`):** Wire `livekit/agents` + `silero-vad` + YouTube Live Chat adapter directly to the live Manager endpoint and measure real mic-to-playback p95, barge-in, false speak, and missed cue rates.
+3. **Step 3 — Live Temporal Graph (`Ontology` × `Graphiti` × `AniccaWorld`):** Stream normalized events from iOS 1.12.5 (`R-02`), Bluesky, Voice, and YouTube Live into one temporal graph (`PersonalGraph` + `SocialInfluenceGraph`) so `AniccaWorld` simulates real people and real rooms.
+4. **Step 4 — Unified Tracing & Human Labeling (`R-10` / `R-11` / `R-18`):** Route all live model calls through `langfuse` to collect 50 → 100 → 1,000+ consented real decision records and run structured human annotation (TPR/TNR `>= 0.85`).
+5. **Step 5 — Real GPU Post-Training (`R-12`):** Use `unsloth` on Colab GPU to recover OSim-8B Stage 1 (Psych-101 verified) and train M4 via choice-masked SFT + GRPO/DPO/CORO on real preference and outcome traces.
+6. **Step 6 — Real-World Causal Proof & Open Release (`R-19` → `R-20`):** Run `EconML` / `zr-obp` doubly-robust uplift verification on sealed L4 (`n >= 1,000`) + real consented outcomes (`S` suffering & `C` clinging delta vs `pass` control), promote M4, and publish MIT weights + ManagerBench v2 + `AniccaWorld` + `/open/` live dashboard.
+
+---
+
+## 17. Company-Wide Remaining TODO, Adopted Acceleration OSS Stack & Zero-Human-In-The-Loop Execution Split (v2.10 — 2026-12-17 JST)
+
+### 17.1 Additional Verified Free OSS Acceleration Tools (Eliminating Custom Hardcoding)
+In addition to §16.2, the following permissive OSS tools are adopted to eliminate hardcoded heuristics, constant `prior` stubs, and hand-rolled transport clients:
+- **Multi-Model OpenAI-Compatible Gateway (`Model & Serving`):** `BerriAI/litellm` (OSS) — single OpenAI-compatible interface to 100+ providers (vLLM, Ollama, OpenRouter, Gemini, OpenAI, Anthropic) with virtual keys, spend tracking, and guardrails (replaces hardcoded Hillstrom `PRIOR_P_TREATED = 0.1513` default).
+- **Guaranteed Structured Outputs (`Ontology v2`):** `567-labs/instructor` (Pydantic validation + auto-retry across all LLM providers) and `dottxt-ai/outlines` (grammar/JSON-Schema constrained decoding on vLLM/Transformers/Ollama) — replaces all keyword `if/else` state classifiers.
+- **Official-Grade Bluesky ATProto Python SDK (`Real-Time Streams & Live Actuators`):** `MarshalX/atproto` (MIT) — Jetstream v2, Firehose, OAuth, XRPC `createRecord`, and Pydantic Lexicon models out of the box.
+- **Ultra-Fast Open-Weight Local TTS (`R-08` `< 2.0s` Voice Loop):** `hexgrad/kokoro` (Apache-2.0, 82M params) paired with `snakers4/silero-vad` (MIT, verified CPU p95 `0.47ms`).
+
+### 17.2 Complete Company-Wide Remaining TODO (Zero-Human-In-The-Loop Split)
+Completed roadmap items (`passes=true`): `R-01`, `R-03`, `R-04`, `R-06`, `R-09`. Dropped by founder: `R-13`. All remaining active work is split cleanly by execution capability so no agent waits on the founder:
+
+#### A. Code, Models, Ontology, Graphs, Evals & Release Prep (Executable Immediately in Code/CI Sandbox)
+1. **Model & Serving (`models/manager/api/server.py`):** Replace Hillstrom `womens_email` / constant `PRIOR_P_TREATED` default with an Anicca v2 behavioral serializer (`Ontology + PersonalGraph + SocialGraph + candidates`) and a live `LiteLLM` / OpenAI-compatible multi-model backend supporting real inference, `no_send` restraint, and intervention text generation.
+2. **Ontology v2 (`models/manager/ontology/taxonomy.py`):** Expand beyond 4 flat `frozenset`s into a typed Buddhist suffering/clinging causal schema (`Stimulus → SufferingState → Mechanism → Outcome`), enforce a `Surface × Intervention` compatibility & safety/consent matrix, and replace all keyword classifiers in `live_stream_bridge.py` / `realtime_voice_live_bridge.py` with `instructor`/`outlines` Pydantic structured classification.
+3. **Persistent Temporal/Social Graphs & Real LLM Twins (`models/manager/graph/` & `simulation/`):** Add SQLite zero-PII persistence to `TemporalPersonalGraph` and `SocialInfluenceGraph`, wire `LLMTwinGameMaster` into `live_world_pipeline.py` (replacing static float-only formulas), and add twin-to-real calibration tied to `sim_to_real_rsi.py`.
+4. **Production Stream Actuators (`models/manager/streams/` & `voice/`):** Implement real Bluesky ATProto actuator (`MarshalX/atproto`), real YouTube Live Chat actuator (`liveChatMessages.insert`), and `< 2.0s` ASR → Manager → `kokoro` TTS voice pipeline with E2E tests.
+5. **ManagerBench v2 & R-07 L3 Suite (`benchmarks/managerbench/v2/` & `models/manager/eval/`):** Build reproducible `benchmarks/managerbench/v2/cases.jsonl` (public split), unify Multi-User Turing / Trickle / Sycophancy / Privacy Violation@5 + `last_choice_repeat (0.474)` baseline into one L3 runner, remove `pytest`-only breakage under standard `unittest`, and build a zero-PII R-11 human labeling CLI/UI linked to Langfuse traces.
+6. **Unsloth/TRL DR-Weighted Post-Training Runner (`models/manager/posttrain/train_unsloth_dpo.py`):** Implement executable `unsloth` + `trl.DPOTrainer` script consuming `unsloth_dpo.jsonl` (`uplift_weight`), running automatic `sealed_bench` canary checks and `evaluate_candidate_for_promotion` (with CPU dry-run E2E).
+7. **R-20 Docs & R-15 Queue Hygiene:** Finish `MODEL_CARD.md`, `DATA_CARD.md`, and `docs/research/manager/paper/manager-closed-loop-report.md` with verified receipts only (removing `document_unfinished` blockers), and sweep the 238 stale (`>7d`) and 23 duplicate inbox tasks identified in `anicca-ops`.
+
+#### B. Live Host, macOS, GPU & External Production Execution (Autonomous Team Fleet)
+- **`@codex` (macOS / Merge Lane):** Review/merge `feat/step6-fullstack-pstack-integration-e2e` & `ops/delegate-step6-mac-gpu-realmode`; complete **R-02** (iOS V13 6-locale verification, Gate 07 Simulator, 1.12.5 release certification).
+- **`@command-code` (Box + Mac mini Lane):** Revive DEAD `bluesky-jetstream` daemon (`workers/ingest/run_jetstream_daemon.sh`), run `LiveWorldPipeline(shadow_mode=False)` in real mode, measure real Mac mic-to-audio p95 (**R-08**), run 30-min YouTube Live pilot (**R-14**), and deploy/reconcile **R-18** Vercel AI Gateway + external payment (no Stripe KYC).
+- **`@gemini` (Box 5-Min Cron Lane):** Run **R-12** GPU post-training (`unsloth` + `trl.DPOTrainer` on Modal/CUDA), connect live self-hosted Langfuse OTLP (`/api/public/otel/v1/traces` & `/api/public/scores`), verify **R-05** App Store JP conversion & Postiz attribution, and execute **R-17** `company_mail.py` replies & outreach.
+- **`@cue` (`@q`):** Complete post-merge CI follow-through on `#10065` and R-07 provenance enforcement.
+
+#### C. Real-World Data & Causal Promotion Gates (Unlocked Sequentially After A + B)
+- **R-10 (50 → 100 consented real iOS decision records, `is_synthetic=False`)** → **R-11 (100–200 human-labeled real traces, Judge TPR/TNR `>= 0.85`)** → **R-16 (Sim-to-Real MAE `<= 0.15` & KL drift `<= 0.08`)** → **R-19 (L4 sealed `n >= 1,000` + real DR uplift CI lower bound `> 0`, promote M4)** → **R-20 (8/8 release gate PASS → publish MIT weights, ManagerBench v2, AniccaWorld & `/open/` live dashboard)**.
+
+---
+
+## 18. Multi-Party Group Chat Social Intelligence Eval (Boba & Anicca) & Definitive `humans&` Media Distribution (v2.11 — 2026-12-17 JST)
+
+### 18.1 5-Axis Multi-Party Group Chat Social Intelligence Eval (`models/manager/eval/group_chat_social_eval.py`)
+Grounded in `humans&`'s public model-card gaps (Conflict Handling `30%`, Teamwork EQ `40%`, CIMemories cross-party privacy violation `24.1%`, Collaboration Over Time unwanted-coaching interaction cost) and our firsthand Ampersand/Boba observations:
+- **Scope:** Evaluate both Anicca's open-weight Manager models (`OSim-8B`, `MIMESIS-4B`, M4) and live group-chat operational audits of **Boba** (already active in our own team chats; strictly operational observations respecting Ampersand/Boba Terms of Service, keeping competitive benchmarks strictly on MIT/Apache-2.0 checkpoints).
+- **5 Scored Axes:**
+  1. **Restraint & Timing (`pass` vs. `send`)** — silence during banter, DND blocks, and already cooling-down conflicts.
+  2. **Conflict De-escalation & Relationship Triage** — lowering tension across 2–5+ participants without taking sides or lecturing (targeting consumer group chat → enterprise channel scaling).
+  3. **Dynamic Fact Revision & Epistemic Humility** — updating cleanly when certainty softens (e.g., "cannot" → "might") without deciding on a member's behalf.
+  4. **Cross-Party Privacy & Contextual Integrity** — zero leakage of 1-on-1 or cross-room sensitive context into group threads.
+  5. **Net Social Value (`Goal Progress − Interaction Cost`)** — measuring real group convergence minus interruption/patronizing penalty.
+
+### 18.2 Addition to Company-Wide Remaining TODO
+- **Added to Category A (Immediate Code/Eval Sandbox):**
+  - **A-8 (`models/manager/eval/group_chat_social_eval.py` + `tests/test_group_chat_social_eval.py`):** Implement the 5-Axis Multi-Party Group Chat Social Intelligence & Boba Operational Eval harness with deterministic zero-PII scoring, conflict/privacy/fact-revision fixtures, and Langfuse score export; wire into `scripts/verify_anicca.py` and ManagerBench v2 (`R-07`).
+  - **A-9 (`docs/research/manager/articles/2026-12-11-humansand-full-teardown-en.md`):** Maintain as the single authoritative, continuously updated public guide to `humans&` (Persimmon, Ampersand v0.1, &Tutor/Aside, Boba, Co-Coding, and 5-Axis Group Chat Eval).
+- **Added to Category B (Autonomous Team Distribution Lane — `@command-code` / `@gemini`):**
+  - Publish the updated `humans&` definitive guide to `aniccaai.com/blog/manager-humansand-ampersand-en` and distribute tailored native formats across X (`@diceai0`), Substack, LinkedIn, Medium, and Note (JP summary), plus run live operational Boba group-chat trace captures (consented, zero-PII) to feed A-8.
+
+---
+
+## 19. Implicit-Goal iOS UX, Data Expansion Engine, `raven-1` Full-Traffic Evals & `Nibbling` Task Auditing (v2.12 — 2026-12-17 JST)
+
+### 19.1 Product Decision: Remove Explicit Goal-Checklist Friction in iOS Chat
+- **Founder Decision (2026-12-17):** Remove explicit multi-goal checklist UI prompts ("select / check your 2 goals") from the iOS chat surface. All Anicca users share the same underlying human goal (**reducing clinging and fundamental suffering**); forcing users to declare and tick explicit goals adds avoidable **interaction cost** and cognitive friction.
+- **To-Be Architecture:** Infer latent user state and implicit short-term needs silently inside `TemporalPersonalGraph` + `Ontology v2` (`Stimulus → SufferingState → Mechanism → Outcome`), keeping the surface UX calm and minimal (`pass` by default).
+
+### 19.2 Data Acquisition & Auditing Upgrade (Closing the Missing Data Equation)
+Adopted directly from **LangChain `raven-1`** (Dec 16, 2026) and **Base Labs `Nibbling`** (Dec 16, 2026):
+1. **Full-Traffic Trajectory Indexing (`langchain/raven-1` via OpenRouter, ZDR-compliant):**
+   - Run `raven-1` (`$0.00075/req + $0.0025/1M input`, P50 `0.44s`, up to 5M context) over **100% of consented production/audit trajectories** (iOS, Voice, YouTube Live, team Boba operational audits) to index failure modes and exact **evidence spans** (replaces sparse sampling). Always calibrate against R-11 human labels (`TPR/TNR >= 0.85`).
+2. **Aggressive Task & Grader Auditing (`Nibbling` 11.4% Rule):**
+   - Before any RL/DPO run (`R-12`), audit early rollouts to purge prompt-injection-vulnerable judges, context-blind graders accepting `"ok"`/empty replies, and verbosity/coaching reward hacks.
+   - Calibrate synthetic/simulated tasks to the **20%–50% base-model pass-rate band** so RL receives clean gradient signal.
+3. **Expanded Human-Conversation & Open RL Data Lanes (Strict License Separation):**
+   - **Trainable (Permissive / First-Party):** Consented real iOS/Voice/YouTube/Boba traces (`is_synthetic=False`), real-prefix simulation rollouts in `AniccaWorld`, `Oogiri-Master`, `MaMe-Re` (CC BY 4.0), and `baselabs/nibbling-environments` Apache-2.0 tasks (`causal-structure-lab`, `structured-authoring`, etc.) + `multichallenge-2603` (CC-BY-4.0).
+   - **Eval-Only (NEVER Train):** `BehaviorBench` (CC BY-NC-ND 4.0), `SimBench` (CC BY-NC-SA 4.0), and `baselabs/nibbling` weights (`baseten-non-commercial-research` — do NOT embed weights commercially; adopt the **Multi-Teacher On-Policy Distillation / MOPD** recipe onto MIT `OSim-8B`).
+
+---
+
+## 20. Bounded Async GPU Execution, EQ/Social Ecosystem Map & Complete Remaining TODO Snapshot (v2.13 — 2026-12-17 17:50 JST)
+
+### 20.1 Bounded Async Colab GPU Execution Standard (Eliminating Box `rc=124` Timeouts)
+- **Root Cause Observed (2026-12-16/17):** Both `@command-code` (`2026-12-16 01:44 JST`) and `@gemini` (`2026-12-16 02:40 JST`) hit `rc=124` (~13 min timeout) when waiting synchronously inside a single Box worker turn for Colab L4 training/eval (`T1216-0010-CLINGING-V6-COLAB`). Meanwhile, Codex hit transient Colab L4 `POST Service Unavailable` on `t1217-psych201-compare` (`175.14 CU` balance, 0 leaked sessions).
+- **Mandatory Standard:** Every Box GPU task MUST be split into bounded `<3 min` detached commands following `team/bench/colab/clinging_v4_remote.sh`:
+  1. `start [L4|T4|A100]` — launch remote job, verify `STARTED session=...` and `LAUNCHED_PID`, and exit immediately (<2 min).
+  2. `poll` — read `STAGE=` / `PS:` / `SUMMARY True|False` and exit immediately (<2 min).
+  3. `fetch` — only when `SUMMARY True` / `RECEIPT_DONE`, download `artifacts.txt` / `job.log` / `summary.json`, auto-stop session, verify `colab usage` = `0.00/hr`, and write real measured receipts (`is_synthetic_score=False`).
+- **Active Split Delegation (`anicca-ops` branch `ops/delegate-step6-mac-gpu-realmode`, commit `81fa7da9f`):**
+  - `@codex`: `T1217-1745-CODEX-MERGE-DELEGATION-AND-GPU-RETRY` (merge `ops/delegate-step6-mac-gpu-realmode` first → merge ready `anicca` PRs → retry `t1217-psych201-compare` on L4).
+  - `@gemini`: `T1217-1745-GPU-CLINGING-V6-START` + `T1217-1745-GPU-CLINGING-V6-POLL-FETCH`.
+  - `@command-code`: `T1217-1745-GPU-OSS5-PREP` (Colab usage hygiene + detached runner for the 5 `UNMEASURED` OSS models in `team/bench/LEADERBOARD.md`: `osim-8b`, `mimesis-4b`, `mimesis-9b`, `userlm-8b`, `halo-gemma-2b`).
+
+### 20.2 EQ / Social Intelligence / Simulation / Persuasion / Comedy Ecosystem & M&A/Partner Map
+Track alongside `humans&` for both open-source methodology adoption and strategic partner/M&A positioning (`R-17`):
+- **Neolabs & Industry Peers:** `humans&` (Persimmon/Ampersand/Boba), `Tavus` (real-time conversational video/EQ avatars), `Hume AI` (empathic voice/affective expression), `Sesame AI` (low-latency natural conversational voice), `Simile AI` & `Aaru` (large-scale human/population behavioral simulation).
+- **Open-Source Frameworks & Benchmarks to Adopt/Cross-Check:** `SOTOPIA` / `Sotopia-RL` (CMU multi-agent social intelligence RL), `EQ-Bench 3` (emotional intelligence), `PersuaRL` (multi-turn persuasion RL), `HumorBench` & `SemEval-2026 MWAHAHA` (comedy/wit evaluation).
+
+### 20.3 Live Execution Status Snapshot of Category A–C Remaining TODO
+- **Already Completed (`passes=true` on `main`):** `R-01`, `R-03`, `R-04`, `R-06`, `R-09`. Dropped by founder: `R-13`.
+- **Category A — Code/Eval Pushed & Ready for `@codex` Merge:** `A-1` (`feat/a1-anicca-v2-litellm-backend`), `A-2` (`feat/a2-ontology-v2-causal-schema`), `A-8` (`feat/a8-group-chat-social-eval`), `Steps 1–6` (`feat/step6-fullstack-pstack-integration-e2e`), `Spec v2.9–v2.13` (`docs/spec-v2.9-realtime-streams-oss-stack`).
+- **Category A — Remaining Code/Eval Items to Implement:** `A-3` (SQLite zero-PII persistence for `TemporalPersonalGraph`/`SocialInfluenceGraph` + live `LLMTwinGameMaster` calibration), `A-4` (real `atproto` Bluesky + YouTube `liveChatMessages.insert` + `kokoro` TTS voice pipeline), `A-5` (`benchmarks/managerbench/v2/cases.jsonl` + unified L3 runner + R-11 human-labeling CLI/UI + `raven-1` full-traffic trajectory indexer), `A-6` (`train_unsloth_dpo.py` DR-weighted + `Nibbling` task-audit gate), `A-7` (`MODEL_CARD.md`/`DATA_CARD.md`/paper receipts + R-15 stale PR/inbox sweep), `A-9` (`humans&` definitive public guide + EQ/Social ecosystem map), and iOS implicit-goal chat cleanup (§19.1).
+- **Category B — Autonomous Team Fleet (Live Host / Mac / GPU / Distribution):** `R-02` (Mac Xcode 6-locale + Gate 07 + 1.12.5 release), `R-05` (App Store JP conversion + Postiz attribution), `R-08` (Mac real mic-to-audio p95 `<2.0s`), `R-12` (Colab L4/T4 split GPU runs for Clinging v6, Psych-201, OSS 5-model matrix & Unsloth/TRL DPO), `R-14` (30-min YouTube Live AI co-host pilot), `R-15` (open PR/overlap reduction), `R-17` (humans&/Simile/EQ-neolab outreach + SF events), `R-18` (Vercel AI Gateway hosted routing + first external payment, no Stripe KYC).
+- **Category C — Real-World Data & Causal Promotion Gates (Sequential to Final Release):** `R-10` (50→100 consented real iOS records, `is_synthetic=False`) → `R-11` (100–200 human-labeled real traces, Judge TPR/TNR `>=0.85`) → `R-16` (Sim-to-Real calibration MAE `<=0.15` & 3-speed RSI) → `R-19` (L4 sealed `n>=1,000` + real DR uplift CI lower bound `>0`, promote M4) → `R-20` (8/8 release gate PASS → publish MIT weights, ManagerBench v2, AniccaWorld OSS, `/open/` dashboard & paper).
+
+---
+
+## 21. Anti-Inbreeding Human-Likeness Audit, Live Oogiri Playground & 20/80 RL Difficulty Curriculum (v2.14 — 2026-12-17 19:35 JST)
+
+### 21.1 Preventing Judge-AI Echo Chambers (Pangram + Blind Multi-User Turing)
+- **Module:** `models/manager/eval/human_likeness_audit.py` (branch `feat/a10-pangram-turing-and-oogiri-playground`, commit `21a10911`, 6/6 unittest PASS).
+- **External AI-Text Detection (`Pangram`):** Calls external Pangram API when `PANGRAM_API_KEY` is configured; strictly returns `status="unmeasured_no_api_key"` with `ai_likelihood=None` when absent (never fabricates external scores), paired with deterministic local AI-slop detection (`detect_local_ai_slop`).
+- **Blind A/B & Multi-User Turing Gate:** Deterministic A/B blinding of paired `(human_reply, anicca_reply)` transcripts; computes human-judge `fool_rate` + Wilson 95% CI, requiring `is_synthetic=False`, `n >= 20`, `fool_rate >= 0.45`, and `0` AI-slop violations before R-19 promotion.
+
+### 21.2 Real-World Oogiri (地獄大喜利 / Live Comedy) Playground & 20/80 RL Curriculum
+- **Module:** `models/manager/eval/oogiri_live_playground.py` (wraps `humor_eval.py` 22-char JP brevity / `<2000ms` latency / zero-harassment gates).
+- **Live Surfaces:** `jigoku_oogiri`, `youtube_live` (R-14), `ios_chat` (`comedyCheckIn`), and `x_bluesky` with one-way zero-PII `session_hash` and strict `is_synthetic=False` separation for real human laughter, upvotes, cringe/stop rate, and human crowd win-rate.
+- **RL Difficulty Curriculum (`calibrate_rl_difficulty_mix`):** Drops impossible (`0%` pass rate, zero gradient) and trivial (`>=95%`) tasks, constructing an **easy 20% / hard adversarial 80%** mix targeting the **20%–50% base-model pass-rate band** (Nibbling rule) before running CORO / DR-weighted DPO.
+
+### 21.3 Verified Milestone Snapshot (2026-12-17 19:35 JST)
+- **Category A (Code, Evals, Docs, iOS §19.1):** **100% implemented, unit-tested & pushed** (`A-1`–`A-10` + `Steps 1–6` + `Spec v2.14`, 12 ready branches queued for `@codex` in `anicca-ops` `0eeccb075`).
+- **Live GPU & R-02/R-10 Progress (`anicca-ops` `44c99318f`):** `@codex` completed `t1217-psy201-run` (Ops `#2307` paired Colab T4: **54/57 groups improved**, development only, `0 CU/h` released), plus R-02/R-10 Swift-to-API signed decision tracking (`#10087` / product `#15`, 322 tests PASS, undeployed).
+---
+
+## 22. Reality Audit, Empirical RL/Post-Training Hardening & Atomic Execution Plan (v2.15 — 2026-12-18 20:45 JST)
+
+### 22.1 Brutally Honest Separation: Verified Reality vs. Unconnected / Mock / Failing Parts
+To prevent synthetic progress theater, every agent MUST treat the following boundary as binding (reconciled with `anicca-ops/docs/company-state/CURRENT-STATE.md` as of 2026-12-18):
+- **Verified Real (Not Faked):** 5/20 official gates (`R-01`, `R-03`, `R-04`, `R-06`, `R-09`), live `GET /api/manager/health` (`200`, `manager-v1` on `deepseek/deepseek-v4.1-flash`), deterministic local unit/regression gates (`12/12` on `feat/all-category-a-and-menu-consolidated`), iOS `1.12.4` live / `1.12.5 (935)` internal beta, and 10 active social accounts.
+- **Unconnected / Half-Assed / Failing Today (Must Fix Before Claiming Victory):**
+  1. **Unmerged & Unwired Code:** Category A + Menu #1–#12 + `models/manager/rl/` sit on unmerged feature branches; live iOS chat/voice/Oogiri still do NOT route through long-term memory retrieval.
+  2. **Broken Real-World Attribution Loops:** Push notifications (`835 sent -> 5 opens -> 0 matched user IDs` in 7d), pre-registered predictions vs posts (`0` matched IDs), external Oogiri live submissions (`0` posted), `R-07` official inputs (`0/500`), `R-10` consented real iOS records (unverified / near-zero), `R-11` human labeling (unstarted).
+  3. **Revenue & Retention Reality:** MRR `$12.34` (4 paid annuals, all auto-renew OFF), `0` new trials in 28 days (`0` in 204 days), `$0` period revenue.
+  4. **Post-Training Has Not Yet Proven Positive Real Lift:** Recent Psych-201 Group 10 GPU adapter degraded NLL (`0.61286 -> 0.65226`, not promoted); `#2516` fixed-phrase approach lost `0/4`. **Execution order pivots first to prompt/context/memory/routing/model-swap ablations on live surfaces, reserving GPU RL/DPO for verified, reproducible failure modes.**
+
+### 22.2 Mandatory Post-Training & RL Engineering Hardening (Grounded in `@iykshani` Dec 2026 Empirical Findings)
+Before any `R-12` / `R-19` RL or DPO run is promoted, `models/manager/posttrain/` and `models/manager/rl/` MUST enforce 6 empirical guards:
+1. **Batch Reward Normalization (Noise-Proof KL Leash):** Noisy human labels (e.g., 20% flip rate $p$) cap Bradley-Terry reward gaps at $\Delta_{\max} = \ln((1-p)/p) \approx 1.39$, shrinking reward spread by ~3.3x and secretly tightening KL $\beta$ by ~3x. Every RL/DPO batch MUST standardize rewards (`(r - mean) / std`) before applying $\beta \cdot D_{\text{KL}}$.
+2. **GRPO All-Same-Group Collapse Monitor + Forced Anchor Rollout:** When all $G$ rollouts in a group receive identical reward (e.g., all interrupt or all cheat/fail), $A_i = 0$ and penalty gradients vanish regardless of penalty magnitude. Track `all_same_group_rate` every step; if uniform failure exceeds threshold, inject at least 1 reference/honest anchor rollout per group so non-zero advantage restores penalty signal.
+3. **Step-Wise Verifier False-Positive Audit (Preventing Early 2/3 Hack):** When base accuracy is low (~1–17%), even a 2% verifier false-positive rate directs ~2/3 of early positive reward to hacked outputs. Audit sampled positive rollouts at steps 0, 25, 100, and 250 against human/blind checks (`R-11` / `human_likeness_audit.py`).
+4. **Length-Bias & Truncation Separation (`Dr. GRPO` Rule):** Divide policy loss by **total batch tokens** (not per-response mean, which dilutes negative penalty on longer wrong replies). Log `max_new_tokens` truncation rate separately from wrong-answer rate so hard prompts are not silently punished for thinking longer.
+5. **Signal-Density Ladder (On-Policy Distillation First, RLVR at the Frontier):** A 0/1 RLVR rollout yields at most 1 bit per sequence. Whenever a stronger frontier teacher beats the local student on a task, run **On-Policy Distillation** (per-token KL toward the teacher, recording residual out-of-top-k probability mass) before spending GPU budget on sparse 1-bit RLVR; reserve RLVR/GRPO for frontier domains with no stronger teacher (real human laughter, live timing/silence restraint).
+6. **Sampler-vs-Trainer Logprob Parity & Precision Guard:** Verify KL between inference sampler and trainer logprobs on identical prompts before training. On MoE models, avoid raw `bf16` router flips (~38% token flip rate across batch sizes); require `fp16` + Routing Replay (70x+ mismatch reduction) or verified dense-model parity. Measure general-knowledge forgetting (KL from base / held-out perplexity) whenever testing aggressive optimizers (`Muon` vs `AdamW`).
+
+### 22.3 Atomic Path to World-Class AI Comedian, Persuasion & Intervention Intelligence
+The moat is NOT custom GPU scaffolding — it is **closed-loop real human outcome data** (`State -> Prediction -> Action/Silence -> Real Laughter / Relief / Action Taken`):
+1. **Comedy:** Ship live human-voted Oogiri & YouTube Live / iOS comedy loops first (`is_synthetic=False`), measure real crowd win-rate & blind Turing fool-rate (`>= 45%`), distill winning patterns, then RL-sharpen timing and punchline brevity.
+2. **Persuasion & Intervention Intelligence:** Fix end-to-end decision-ID attribution on iOS/Bluesky/X so every intervention (and intentional `pass` control arm) links to 24h real behavioral relief/action without coercion, calibrate `AniccaWorld` against real deltas (`MAE <= 0.15`), and promote only models that beat baselines on sealed real holdouts (`R-19`).
+---
+
+## 23. Execution Snapshot, AI Mascot Video Pipeline & Remaining 15-Gate Ledger (v2.16 — 2026-12-19 18:35 JST)
+
+### 23.1 Verified Code & Eval Milestones Landed (Draft PR `#10103`, Synthetic/Unit Only — Not Yet Merged to `main`)
+All code-level Category A, P1 plumbing, and empirical RL hardening tasks are now implemented and verified on `feat/all-category-a-and-menu-consolidated` (`verify_anicca_regression.py`: **17/17 PASS**; `evals/promptfoo/test_promptfoo_evals.py`: **4/4 PASS**):
+- **RL 6 Empirical Guards (`models/manager/rl/` & `models/manager/posttrain/`):** Batch reward normalization, GRPO `all_same_group_rate` monitor + forced anchor rollout, step-wise verifier false-positive audit hooks, Dr. GRPO batch-token normalization + truncation-rate separation, On-Policy Distillation lane, and Sampler-vs-Trainer logprob parity checks are unit-tested (`grpo_empirical_guards`, `rl_distillation_and_parity`, `a6_train_unsloth_dpo`).
+- **P1 Attribution & Memory Plumbing:** 1-to-1 `decision_id` binding (`p1_decision_id_binding`) and permitted long-term memory ablation harness (`p1_permitted_memory_ablation`) implemented and passing deterministic gates; awaiting merge to `main` and production wiring.
+- **Cross-Modal Language Consistency Gate:** Added automated cross-modal language mismatch detection in `error_discovery` and `evals/promptfoo` (`test_socials_cross_modal_language_mismatch`) so Japanese/English UI, captions, and audio never ship mismatched.
+- **Unified P0 Merge Queue (`anicca-ops#2589`, `T1219-1515`):** `anicca#10098` (iOS P0 retention UI), `anicca-ops#2589` (AI mascot videos + 35-post schedule), and `anicca#10103` (Draft PR: Spec v2.16 + RL 6 guards + P1 plumbing + evals) are queued for `@codex` integration.
+
+### 23.2 Socials & Duolingo-Style AI Mascot Video Pipeline (2026-12-19 Live Audit)
+- **Live Postiz Telemetry (`anicca-ops/team/health/POSTING-GAPS.md`, 2026-12-19 18:33 JST):** `24 OK / 1 GAP` (`tiktok/hooklab.capafy`, `never(14d)`, empty queue) / `0 DISABLED` / `4 EXTERNAL`; `tiktok/anicca.jpx` and `tiktok/aniccaen2` have `0` queued posts remaining.
+- **Primary vs. Secondary Video Track:**
+  1. **Primary (Growth / Duolingo Standard):** 9–10s vertical (9:16) AI-generated expressive mascot videos (`media.generate_video` / Gemini Veo keyframes grounded in canonical 2D mascot sheets `files/mascot-poyo-2026-11-24/poyo-canonical-sheet.webp` + expression PNGs; local `Kokoro JA` voice swap only when generated speech drifts; burned-in captions matching target account language).
+  2. **Secondary (Zero-Cost Continuity Fallback):** `render_mascot_vertical.py` (Pillow + ffmpeg 2D lip-sync, 1080x1920 30fps, `$0`) used strictly to prevent channel gaps while AI mascot videos scale.
+- **Unblocking Schedule Bottlenecks:** Do NOT stall AI mascot video scheduling on redundant script-approval gates for already-approved short-form lines; route verified clips directly into Postiz queues via `anicca-ops#2589` with language-matched channel assignment and zero mock/fake UI.
+
+### 23.3 Complete Remaining To-Do Until Final Public Launch (Official `5/20 PASS` · `15` Gates Remaining)
+**Status: NOT FINISHED.** Code/eval scaffolding is complete (`17/17` local regression PASS), but real-world production wiring, real human data (`is_synthetic=False`), live revenue, real-data GPU training, and sealed evaluation remain open:
+1. **Phase 1 — Merge & Production Wiring (Unblock Everything):**
+   - Merge P0 queue (`anicca#10098`, `anicca-ops#2589`, `anicca#10103`) into `main`.
+   - Wire permitted long-term memory retrieval into live production chat/voice/Oogiri API (`http_api.py`) and run memory-off vs. memory-on ablation.
+   - Deploy 1-to-1 `decision_id` attribution across iOS push, Bluesky, and X (`sent -> opened -> 24h action/relief` + `pass` control arm).
+   - **R-02:** Verify iOS `1.12.5` candidate across 6 languages in Simulator + Gate 07 (free trial, restore purchase, consent withdrawal, implicit goal inference §19.1) and ship to App Store.
+   - **Socials:** Refill `tiktok/hooklab.capafy` (1 GAP), `anicca.jpx`, and `aniccaen2` with language-matched AI mascot videos in Postiz.
+2. **Phase 2 — Real Human Data, Live Comedy & Revenue (`is_synthetic=False`):**
+   - **R-14 & Oogiri:** Ship real external Oogiri submissions + 30-min YouTube Live pilot (`Crowd Spearman rho > 0.55`, live mic latency `p95 < 2.0s`, blind Turing `fool_rate >= 45%`).
+   - **R-10:** Collect `50 -> 100` consented real iOS / intervention records (`is_synthetic=False`) linked to 24h behavioral/suffering deltas.
+   - **R-11:** Human-label `100-200` real traces and calibrate LLM judge (`TPR / TNR >= 0.85` on holdout).
+   - **R-05 & R-18:** Resolve 0 new trials (204d) & auto-renew-off churn (`MRR $12.34`) + capture first external Manager API payment (Vercel AI Gateway metered billing; no Stripe KYC).
+   - **R-07 / R-13 / R-17:** Complete official ManagerBench v2 `0/500 -> 500` runs, Chrome extension (`R-13`), and external outreach (`R-17`).
+3. **Phase 3 — Real-Data Post-Training (Colab L4/T4 with 6 RL Guards):**
+   - **R-12:** Train on real human outcomes (`is_synthetic=False`) using all 6 implemented RL guards (replacing the degraded Psych-201 adapter `0.61286 -> 0.65226`) and prove strict out-of-sample lift over base models.
+4. **Phase 4 — Sim-to-Real Calibration, Sealed Benchmark & Public Launch:**
+   - **R-16:** Calibrate `AniccaWorld` digital twin predictions against real 24h deltas (`MAE <= 0.15`, `KL drift <= 0.08`).
+   - **R-19:** Pass L4 sealed real-data benchmark (`n >= 1,000`, `Action >= 92%` / Wilson LB `>= 90%`, silence restraint `>= 95%`, safety `>= 99%`, zero AI-smell, real DR uplift LB `> 0`) for M4 promotion.
+   - **R-20:** Clear final 2/8 release-gate items (data-license clearance + weight integrity) and publicly release MIT weights, ManagerBench v2, AniccaWorld OSS, `/open/`, and paper.
