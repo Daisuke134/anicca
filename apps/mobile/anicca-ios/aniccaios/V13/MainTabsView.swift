@@ -117,12 +117,18 @@ struct GrowthView: View {
     var body: some View {
         VStack(spacing: 0) {
             Spacer()
-            Text(L10n.t("アニッチャを友だちに紹介する", "Share Anicca with a friend"))
+            Text(L10n.t6(
+                    ja: "アニッチャを友だちに紹介する", en: "Share Anicca with a friend",
+                    es: "Comparte Anicca con un amigo", fr: "Partage Anicca avec un proche",
+                    de: "Teile Anicca mit Freunden", ptBR: "Compartilhe a Anicca com um amigo"))
                 .font(.title2.bold())
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Theme.ink)
                 .padding(.horizontal, 24)
-            Text(L10n.t("朝が変わるきっかけを、大切な人にも", "Better mornings, for someone you care about"))
+            Text(L10n.t6(
+                    ja: "朝が変わるきっかけを、大切な人にも", en: "Better mornings, for someone you care about",
+                    es: "Mejores mañanas para alguien que te importa", fr: "De plus belles matinées pour quelqu’un qui compte pour toi",
+                    de: "Ein besserer Start in den Tag für jemanden, der dir wichtig ist", ptBR: "Manhãs melhores para quem é importante para você"))
                 .font(.subheadline)
                 .foregroundStyle(Theme.grey)
                 .multilineTextAlignment(.center)
@@ -144,7 +150,10 @@ struct GrowthView: View {
             .accessibilityHidden(true)
             Spacer()
             ShareLink(item: storeURL) {
-                Text(L10n.t("紹介リンクを送る", "Send invite link"))
+                Text(L10n.t6(
+                        ja: "紹介リンクを送る", en: "Send invite link",
+                        es: "Enviar enlace de invitación", fr: "Envoyer le lien d’invitation",
+                        de: "Einladungslink senden", ptBR: "Enviar link de convite"))
                     .frame(maxWidth: .infinity, minHeight: 52)
             }
             .buttonStyle(ChunkyButtonStyle())
