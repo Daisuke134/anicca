@@ -80,7 +80,7 @@ def _observed_at(body):
 
 
 def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authenticate_sender=None,
-           companion=None, learning: LearningStore = None, twin=None):
+           companion=None, learning: LearningStore = None, twin=None, habits=None):
     if len(pseudonym_key) < 32:
         raise ValueError('server pseudonym key must contain at least 32 bytes')
     api = APIRouter(prefix='/manager')
@@ -267,14 +267,30 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
             raise HTTPException(503, 'twin memory unavailable')
         try:
             body = await request.json()
-            answers = body['answers']
+            if not isinstance(body, dict):
+                raise ValueError('body')
+            from starlette.concurrency import run_in_threadpool
+            signals = body.get('habit_signals')
+            answers = body.get('answers')
+            if signals is not None:
+                if not isinstance(signals, list) or not signals or len(signals) > 3:
+                    raise ValueError('habit_signals')
+                if habits is None:
+                    raise HTTPException(503, 'habit inference unavailable')
+                merged = await run_in_threadpool(habits.infer_and_store, twin, owner, signals)
+                if merged is None:
+                    raise HTTPException(503, 'habit inference unavailable')
+                if not isinstance(answers, dict) or not answers:
+                    return {'profile': await run_in_threadpool(twin.profile, owner),
+                            'habits': merged, **await run_in_threadpool(twin.stats, owner)}
             if not isinstance(answers, dict) or len(answers) > 60:
                 raise ValueError('answers')
             answers = {str(k)[:40]: v for k, v in answers.items()
                        if isinstance(v, (str, int, float)) and k != 'name'}
-            from starlette.concurrency import run_in_threadpool
             profile = await run_in_threadpool(twin.create, owner, answers)
-            return {'profile': profile, **await run_in_threadpool(twin.stats, owner)}
+            return {'profile': profile,
+                    'habits': await run_in_threadpool(twin.habits, owner),
+                    **await run_in_threadpool(twin.stats, owner)}
         except (ValueError, KeyError, TypeError):
             raise HTTPException(422, 'invalid twin answers')
 
@@ -285,6 +301,7 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
             raise HTTPException(503, 'twin memory unavailable')
         from starlette.concurrency import run_in_threadpool
         return {'profile': await run_in_threadpool(twin.profile, owner),
+                'habits': await run_in_threadpool(twin.habits, owner),
                 **await run_in_threadpool(twin.stats, owner)}
 
     @api.post('/observations')
@@ -338,7 +355,7 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
 
 
 def create_app(path, pseudonym_key, service_token, generator=None, sender_token=None,
-               selector=None, selector_daily_cap_usd=0.0, companion=None, twin=None):
+               selector=None, selector_daily_cap_usd=0.0, companion=None, twin=None, habits=None):
     """Private product service. Only the authenticated proxy supplies subjects.
 
     With a generator configured, decisions are generated per person at
@@ -374,7 +391,7 @@ def create_app(path, pseudonym_key, service_token, generator=None, sender_token=
                                                 selector_daily_cap_usd=selector_daily_cap_usd),
                               authenticate, pseudonym_key,
                               authenticate_sender=authenticate_sender if sender_token else None,
-                              companion=companion, twin=twin,
+                              companion=companion, twin=twin, habits=habits,
                               learning=LearningStore(str(path) + '.learning.jsonl')))
 
     @app.get('/manager/health')
@@ -439,10 +456,13 @@ def app_from_env():
     # One-to-one chat replies (/manager/chat) reuse the same LLM endpoint and
     # key. MANAGER_CHAT_MODEL overrides the model; defaults to the generator's.
     companion = None
+    habits = None
     if key:
         from .interventions import ChatCompanion
-        companion = ChatCompanion(base_url, os.environ.get('MANAGER_CHAT_MODEL', model),
-                                  api_key=key)
+        chat_model = os.environ.get('MANAGER_CHAT_MODEL', model)
+        companion = ChatCompanion(base_url, chat_model, api_key=key)
+        from .habits import HabitInference
+        habits = HabitInference(base_url, chat_model, api_key=key)
     return create_app(os.environ['MANAGER_STORE_PATH'],
                       os.environ['MANAGER_PSEUDONYM_KEY'].encode(),
                       os.environ['MANAGER_SERVICE_TOKEN'],
@@ -451,4 +471,5 @@ def app_from_env():
                       selector=selector,
                       selector_daily_cap_usd=cap,
                       companion=companion,
-                      twin=_twin_from_env())
+                      twin=_twin_from_env(),
+                      habits=habits)

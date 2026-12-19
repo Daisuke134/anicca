@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Start once for live turns. Typing and manual playback are optional.
 struct VoiceDuet: View {
+    @EnvironmentObject private var state: OnboardingState
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var audio = DuetAudio()
     @State private var style = DuetStyle.auto
@@ -458,6 +459,15 @@ struct VoiceDuet: View {
             return
         }
         if live { draft = "" }
+        let signalText = input.text
+        let signalLocale = input.lang
+        Task { @MainActor in
+            guard let base = ManagerConfig.baseURL else { return }
+            if let habits = await ChatClient(baseURL: base).inferHabits(
+                source: "voice", text: signalText, locale: signalLocale) {
+                state.habits = habits
+            }
+        }
         let interruption = audio.interruption
         if request.charge { UserDefaults.standard.set(count + 1, forKey: key) }
         task = Task { @MainActor in
