@@ -474,6 +474,7 @@ struct ChatView: View {
         }
         .background(Color(uiColor: .systemBackground).ignoresSafeArea())
         .task {
+            guard !OfflineDockCapture.enabled else { return }
             guard await DecisionRecorder.verifiedProduction(), active, !Task.isCancelled else { return }
             productionVerified = true
             ReminderPlanner.logDeliveredOnOpen { id, deliveredAt, openedWithin30m in
@@ -527,6 +528,7 @@ struct ChatView: View {
         .onChange(of: showInterview) { shown in if shown { focused = false } }
         .onDisappear { dictation.stopAll(); focused = false; V13Analytics.chatClosed() }   // 別タブに移るときもキーボードを閉じる
         .task {
+            guard !OfflineDockCapture.enabled else { return }
             guard let b = ManagerConfig.baseURL else { return }
             await ChatClient(baseURL: b).warmUp()
             guard active, !Task.isCancelled else { return }
@@ -543,6 +545,7 @@ struct ChatView: View {
             showFeedbackInvite = FeedbackInvite.shouldShowCard()
             showClingingSurvey = ClingingSurvey.shouldShowCard()
             // 開くたびに7日分を張り直す(窓が尽きないように)。未許可ならシステムが捨てるので無害。
+            guard !OfflineDockCapture.enabled else { return }
             ReminderPlanner.scheduleNextDays(name: state.name, goal: state.goal)
             DecisionRecorder.shared.flushSoon()
         }

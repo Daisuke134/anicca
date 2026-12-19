@@ -22,13 +22,13 @@ struct aniccaiosApp: App {
                 .tint(AppTheme.Colors.accent)
                 .onAppear {
                     #if DEBUG
-                    ScreenshotDebugManager.shared.configure()
+                    if !OfflineDockCapture.enabled { ScreenshotDebugManager.shared.configure() }
                     #endif
                 }
                 // 1.11.4: stamp authenticated foreground activity on each activation
                 // so the backend can stop nudges after 7 inactive days (#1004).
                 .task(id: scenePhase) {
-                    guard scenePhase == .active else { return }
+                    guard !OfflineDockCapture.enabled, scenePhase == .active else { return }
                     await PushTokenService.shared.recordAppOpen()
                 }
                 .onOpenURL { url in

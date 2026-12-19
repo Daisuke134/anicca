@@ -105,6 +105,7 @@ final class AnalyticsManager {
     
     /// 汎用イベントトラッキング
     func track(_ event: AnalyticsEvent, properties: [String: MixpanelType]? = nil) {
+        guard !OfflineDockCapture.enabled else { return }
         var merged = properties ?? [:]
         merged.merge(context) { _, contextValue in contextValue }
         if (merged["flow"] as? String) == "v13" ||

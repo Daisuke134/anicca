@@ -8,6 +8,7 @@ import RevenueCat
 class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        guard !OfflineDockCapture.enabled else { return true }
         let proxy = Bundle.main.object(forInfoDictionaryKey: "ANICCA_PROXY_BASE_URL") as? String ?? "nil"
         print("ANICCA_PROXY_BASE_URL =", proxy)
 
@@ -58,6 +59,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
     }
 
     func applicationDidBecomeActive(_ application: UIApplication) {
+        guard !OfflineDockCapture.enabled else { return }
         AnalyticsManager.shared.resumeCurrentScreenVisit()
         // Distinct open days for post-value App Store review prompts.
         Task { @MainActor in
@@ -73,6 +75,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
     }
 
     func applicationDidEnterBackground(_ application: UIApplication) {
+        guard !OfflineDockCapture.enabled else { return }
         // Onboarding abandonment is recorded before the visit is
         // suspended: suspending alone never produced an exit, so the
         // step a person left at was undeterminable. The tracker inside

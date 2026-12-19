@@ -1,0 +1,46 @@
+appId: ai.anicca.app.ios
+name: Japanese four-tab dock evidence (offline simulator fixture)
+---
+- launchApp:
+    clearState: true
+    permissions: { all: deny }
+    arguments: { offlineDockCapture: "true", ANICCA_LANG: ja }
+- extendedWaitUntil: { visible: { id: "offline-dock-active" }, timeout: 30000 }
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 30000 }
+- assertVisible: { id: "v13-voice-call" }
+- tapOn: { id: "v13-chat-input", retryTapIfNoChange: false }
+- inputText: "Offline fixture"
+- tapOn: { id: "v13-chat-dismiss-keyboard", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-tab-0" }, timeout: 5000 }
+- assertVisible: { id: "v13-tab-1" }
+- assertVisible: { id: "v13-tab-2" }
+- assertVisible: { id: "v13-tab-4" }
+- assertNotVisible: { id: "v13-tab-3" }
+- tapOn: { id: "v13-gift", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-growth-share" }, timeout: 5000 }
+- assertNotVisible: { id: "v13-tab-3" }
+- assertVisible: { text: "紹介リンクを送る" }
+- takeScreenshot: ja-04-share
+- tapOn: { id: "v13-tab-1", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-ivtab-start" }, timeout: 5000 }
+- assertNotVisible: { id: "v13-tab-3" }
+- assertVisible: { text: "面談をはじめる" }
+- takeScreenshot: ja-01-interview
+- tapOn: { id: "v13-tab-2", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-future-routine" }, timeout: 5000 }
+- assertNotVisible: { id: "v13-tab-3" }
+- takeScreenshot: ja-02-future
+- stopApp
+- launchApp:
+    permissions: { all: deny }
+    arguments: { offlineDockCapture: "true", ANICCA_LANG: ja }
+- extendedWaitUntil: { visible: { id: "offline-dock-active" }, timeout: 30000 }
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 30000 }
+- assertVisible: { id: "v13-voice-call" }
+- assertVisible: { id: "v13-tab-0" }
+- assertVisible: { id: "v13-tab-1" }
+- assertVisible: { id: "v13-tab-2" }
+- assertVisible: { id: "v13-tab-4" }
+- assertNotVisible: { id: "v13-tab-3" }
+- assertNotVisible: { id: "v13-header-goals-pill" }
+- takeScreenshot: ja-00-home

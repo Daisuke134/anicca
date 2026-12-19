@@ -24,6 +24,7 @@ enum AppConfig {
     }
 
     static var proxyBaseURL: URL {
+        if OfflineDockCapture.enabled { return URL(string: "http://127.0.0.1:9")! }
         let value = infoValue(for: proxyBaseKey)
         guard let url = URL(string: value) else {
             logger.fault("Invalid proxy base URL: \(value, privacy: .public)")
@@ -65,6 +66,7 @@ enum AppConfig {
     private static let postHogDefaultAPIKey = "phc_Mw4K3aByYDRuAlfe55u5OYJrTwTcwhPextZjOw8z2nw"
 
     static var postHogAPICaptureKey: String? {
+        if OfflineDockCapture.enabled { return nil }
         let override = (Bundle.main.infoDictionary?[postHogAPIKeyKey] as? String)?
             .trimmingCharacters(in: .whitespacesAndNewlines)
         // An unsubstituted `$(INFOPLIST_KEY_POSTHOG_API_KEY)` (builds whose
