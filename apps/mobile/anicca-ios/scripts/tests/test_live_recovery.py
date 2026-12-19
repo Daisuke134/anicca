@@ -21,12 +21,35 @@ enum Scene { case active, inactive, background }
     var errorMessage:String?, interruption = UUID()
     var starts = 0, line:String?, done:((Bool)->Void)?
     var end:((String?)->Void)?, partial:((String)->Void)?
-    func stopAll() { end = nil; partial = nil; done = nil }
+    private var playbackID = UUID()
+    private var onBargeIn: (() -> Bool)?
+    func stopAll() {
+        playbackID = UUID(); onBargeIn = nil
+        end = nil; partial = nil; done = nil
+    }
+    func detectIndependentSpeech() -> Bool {
+        guard onBargeIn?() == true else { return false }
+        playbackID = UUID(); onBargeIn = nil; done = nil
+        return true
+    }
     func listen(lang:String,onEnd:@escaping (String?)->Void,onText:@escaping (String)->Void) {
         starts += 1; end = onEnd; partial = onText
     }
     func speak(_ text:String,lang:String,onEnd:((Bool)->Void)? = nil) {
         line = text; done = onEnd
+    }
+    func speakLive(_ text: String, lang: String, onBargeIn: @escaping () -> Bool,
+                   onInputEnd: @escaping (String?) -> Void, onText: @escaping (String) -> Void,
+                   onPlaybackEnd: @escaping (Bool) -> Void) {
+        starts += 1; end = onInputEnd; partial = onText; line = text
+        self.onBargeIn = onBargeIn
+        let id = UUID()
+        playbackID = id
+        done = { [weak self] played in
+            guard let self, self.playbackID == id else { return }
+            self.stopAll()
+            onPlaybackEnd(played)
+        }
     }
 }
 @MainActor enum DuetTransport {
@@ -123,7 +146,7 @@ MAIN = """
             let visible = scenario == "fail"
             let retained = d.gate.reply == .line(.listen,"reply")
             let valid = retained == visible && d.gate.live == (success ? .listening : .off)
-                && d.audio.starts == (success ? 2 : 1) && DuetTransport.calls == calls+1
+                && d.audio.starts == (success ? 3 : 2) && DuetTransport.calls == calls+1
                 && UserDefaults.charges == charges+1 && d.audio.line == "reply"
             print(scenario,valid)
         }
@@ -149,7 +172,7 @@ MAIN = """
             await call.task?.value
             let canRetake = scenario == "takeTurn"
             let valid = call.gate.live == (canRetake ? .listening : .off)
-                && call.audio.starts == (canRetake ? 2 : 1)
+                && call.audio.starts == (canRetake ? 3 : 2)
                 && DuetTransport.calls == requestsBefore+1 && UserDefaults.charges == chargesBefore+1
             if canRetake {
                 call.audio.end?("second turn")
@@ -159,6 +182,24 @@ MAIN = """
                 print(scenario, valid)
             }
         }
+        ConsentStore.agreed = true
+        UIApplication.shared.applicationState = .active
+        let automatic = Call()
+        let networkBefore = DuetTransport.calls
+        automatic.start()
+        automatic.audio.end?("first question")
+        await automatic.task?.value
+        let pendingCapture = automatic.audio.end
+        let stalePlayback = automatic.audio.done
+        let stoppedOutput = automatic.audio.detectIndependentSpeech()
+        stalePlayback?(true)
+        automatic.audio.partial?("second")
+        let keptMic = automatic.audio.starts == 2 && automatic.gate.live == .listening
+            && automatic.draft == "second" && DuetTransport.calls == networkBefore + 1
+        pendingCapture?("second question")
+        await automatic.task?.value
+        print("automaticBarge", stoppedOutput && keptMic && DuetTransport.calls == networkBefore + 2
+              && DuetTransport.lastInput?.liveHistory == "Human: first question")
     }
 }
 """
@@ -172,13 +213,14 @@ class LiveRecovery(unittest.TestCase):
         code += view[view.index("    private func reset("):view.index("    private var quota:")]
         body = view[view.index("    private var canContinue:"):view.index("\n}\n\nprivate enum DuetTransport")]
         # SwiftUI's value type is replaced by a mutable test host. Capture it explicitly.
-        for old in ["{ line in", "{ transcript in", "{ played in"]:
-            body = body.replace(old, old.replace("{ ", "{ [self] "))
+        for old in ["{ line in", "{ transcript in", "{ played in", "onBargeIn: {"]:
+            replacement = old.replace("{ ", "{ [self] ") if old.endswith("in") else old + " [self] in"
+            body = body.replace(old, replacement)
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "Recovery.swift"
             path.write_text(code + body + MAIN)
             exe = Path(d) / "replay"
             subprocess.run(["swiftc", "-parse-as-library", str(path), "-o", str(exe)], check=True, timeout=90)
             out = subprocess.check_output([str(exe)], text=True, timeout=12)
-        self.assertEqual(len(out.splitlines()), 28)
+        self.assertEqual(len(out.splitlines()), 29)
         self.assertNotIn("false", out)
