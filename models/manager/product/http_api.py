@@ -81,7 +81,8 @@ def _observed_at(body):
 
 
 def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authenticate_sender=None,
-           companion=None, learning: LearningStore = None, twin=None, habits=None, ui_copy=None, live_voice=None):
+           companion=None, learning: LearningStore = None, twin=None, habits=None, ui_copy=None, live_voice=None,
+           live_consent=None):
     if len(pseudonym_key) < 32:
         raise ValueError('server pseudonym key must contain at least 32 bytes')
     api = APIRouter(prefix='/manager')
@@ -91,6 +92,10 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
         if not account:
             raise HTTPException(401, 'authentication required')
         return hmac.new(pseudonym_key, str(account).encode(), hashlib.sha256).hexdigest()
+
+    if live_consent is not None:  # Intentionally unconfigured by create_app/app_from_env.
+        from .live_voice_consent import routes as live_consent_routes
+        api.include_router(live_consent_routes(live_consent, subject))
 
     @api.post('/voice/live/session')
     async def voice_live_session(request: Request):
