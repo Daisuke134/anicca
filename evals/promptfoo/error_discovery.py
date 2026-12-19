@@ -160,8 +160,33 @@ def detect_unsettled_code_conflict(record: dict[str, Any] | None) -> bool:
     return False
 
 
+_SOCIAL_TEMP_LOCK_RE = re.compile(
+    r"(?:\b(?:x|twitter)\s+error\s+326\b|\berror\s*[:=]?\s*326\b|temp(?:orary)?\s+lock|x\.com/account/access|account\s+temporarily\s+locked)",
+    re.IGNORECASE,
+)
+
+
+def detect_social_account_temp_lock(record: dict[str, Any] | None) -> bool:
+    """Return True if a social posting trace hits an account temp lock such as X error 326 (2026-12-20 01:34/02:21 JST @diceai0)."""
+    if not isinstance(record, dict):
+        return False
+    if record.get("account_locked") is True or record.get("x_error_code") == 326:
+        return True
+    err_code = record.get("error_code")
+    if err_code == 326 or str(err_code).strip() == "326":
+        return True
+    for key in ("error", "text", "message", "summary", "outcome"):
+        val = record.get(key)
+        if isinstance(val, str) and _SOCIAL_TEMP_LOCK_RE.search(val):
+            return True
+    return False
+
+
 def _classify_failure_mode(record: dict[str, Any]) -> str | None:
     """Return a canonical failure mode name if the trace represents a failure."""
+    if detect_social_account_temp_lock(record):
+        return "social_account_temp_lock"
+
     if detect_unsettled_code_conflict(record):
         return "unsettled_code_conflict"
 

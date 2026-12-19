@@ -354,3 +354,38 @@ def test_detect_unsettled_code_conflict_from_live_gb309_trace():
     assert report["real_failure_count"] == 1
     assert report["synthetic_failure_count"] == 1
     assert "unsettled_code_conflict" in report["clusters"]
+
+
+def test_detect_social_account_temp_lock_from_live_x326_trace():
+    from evals.promptfoo.error_discovery import (
+        detect_social_account_temp_lock,
+        discover_failure_modes,
+    )
+
+    assert detect_social_account_temp_lock({"status": "done", "text": "9/9 verified"}) is False
+    assert detect_social_account_temp_lock({"error_code": 326}) is True
+    assert detect_social_account_temp_lock(
+        {
+            "status": "blocked",
+            "text": "BLOCKED by X error 326 temp lock on @diceai0 (https://x.com/account/access, phone app QR needed)",
+        }
+    ) is True
+
+    report = discover_failure_modes([
+        {
+            "pillar": "socials",
+            "task": "b1220-0130",
+            "status": "blocked",
+            "text": "X error 326 temp lock confirmed 2nd consecutive run (https://x.com/account/access phone QR required)",
+            "is_synthetic": False,
+        },
+        {
+            "pillar": "socials",
+            "task": "SYNTH-X326",
+            "x_error_code": 326,
+            "is_synthetic": True,
+        },
+    ])
+    assert report["real_failure_count"] == 1
+    assert report["synthetic_failure_count"] == 1
+    assert "social_account_temp_lock" in report["clusters"]
