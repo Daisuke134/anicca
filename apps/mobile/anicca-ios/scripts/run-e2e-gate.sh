@@ -271,21 +271,17 @@ reboot_sim
 run_flow "02-paywall-plans"
 reboot_sim
 run_flow "03-living-home-words"
-# Compare the same goals counter before and after the 03b goal tap.
-# The foreground wait is not evidence of automatic text rotation.
+# Compare the home and menu hierarchies around flow 03b: the menu must
+# show only server-inferred habits, with no manual goal field and no fifth tab.
 # The dump cap must exceed MAESTRO_DRIVER_STARTUP_TIMEOUT (300s):
-# `maestro hierarchy` cold-starts the XCTest driver, and in run
-# 45841118170 both dumps came back 0 bytes at the old 120s cap, which
-# made the goal-counter check unpassable regardless of the flows.
+# `maestro hierarchy` cold-starts the XCTest driver.
 run_capped 600 maestro --device "$UDID" hierarchy > "$EVIDENCE/hierarchy-t0.txt" 2>/dev/null \
   || run_capped 600 maestro hierarchy > "$EVIDENCE/hierarchy-t0.txt" 2>/dev/null || true
-echo "== waiting 35s before the goal tap =="
-sleep 35
 run_flow "03b-living-home-words-changed"
 run_capped 600 maestro --device "$UDID" hierarchy > "$EVIDENCE/hierarchy-t1.txt" 2>/dev/null \
   || run_capped 600 maestro hierarchy > "$EVIDENCE/hierarchy-t1.txt" 2>/dev/null || true
-GOALS_JSON=$(python3 scripts/e2e_gate_quote_check.py --goals "$EVIDENCE/hierarchy-t0.txt" "$EVIDENCE/hierarchy-t1.txt" 2>/dev/null || echo '{"status":"failed","t0":null,"t1":null,"detail":"goal check crashed"}')
-echo "goal-counter: $GOALS_JSON"
+GOALS_JSON=$(python3 scripts/e2e_gate_quote_check.py --habits "$EVIDENCE/hierarchy-t0.txt" "$EVIDENCE/hierarchy-t1.txt" 2>/dev/null || echo '{"status":"failed","detail":"habit menu check crashed"}')
+echo "habit-menu: $GOALS_JSON"
 echo "$GOALS_JSON" | python3 -c "import json,sys; sys.exit(0 if json.load(sys.stdin)['status']=='passed' else 1)" || OVERALL=1
 reboot_sim
 run_flow "04-poyo-on-home"
@@ -330,11 +326,12 @@ manifest = {
     "ci_run_url": run_url,
     "flows": flows,
     "extra_checks": [{
-        "name": "v13-goal-completed",
+        "name": "v13-habit-menu-readonly",
         "status": goals.get("status", "failed"),
         "detail": goals.get("detail", ""),
-        "t0_goals": goals.get("t0"),
-        "t1_goals": goals.get("t1"),
+        "menu_habits": goals.get("menu_habits"),
+        "manual_goal_field": goals.get("manual_goal_field"),
+        "fifth_tab_present": goals.get("fifth_tab_present"),
     }],
 }
 with open(f"{ev}/gate-result.json", "w") as f:
