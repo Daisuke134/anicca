@@ -429,3 +429,37 @@ def test_detect_deliverable_no_diff_mismatch_from_live_trace():
     assert report["real_failure_count"] == 1
     assert report["synthetic_failure_count"] == 1
     assert "deliverable_no_diff_mismatch" in report["clusters"]
+
+
+def test_detect_analytics_collector_auth_error_from_live_traces():
+    from evals.promptfoo.error_discovery import (
+        detect_analytics_collector_auth_error,
+        discover_failure_modes,
+    )
+
+    assert detect_analytics_collector_auth_error({"collector_status": 200, "text": "ok"}) is False
+    assert detect_analytics_collector_auth_error({"collector_status": 403}) is True
+    assert detect_analytics_collector_auth_error(
+        {"text": "SIM-P-013..016 comparison attempted (Mixpanel 403, undecidable)"}
+    ) is True
+    assert detect_analytics_collector_auth_error(
+        {"text": "PostHog unknown (needsAuth, collector unreadable)"}
+    ) is True
+
+    report = discover_failure_modes([
+        {
+            "pillar": "eval",
+            "task": "user-simulation-loop-cycle-022",
+            "text": "SIM-P-013..016 comparison attempted (Mixpanel 403, undecidable)",
+            "is_synthetic": False,
+        },
+        {
+            "pillar": "eval",
+            "task": "SYNTH-AUTH-403",
+            "analytics_auth_error": True,
+            "is_synthetic": True,
+        },
+    ])
+    assert report["real_failure_count"] == 1
+    assert report["synthetic_failure_count"] == 1
+    assert "analytics_collector_auth_error" in report["clusters"]

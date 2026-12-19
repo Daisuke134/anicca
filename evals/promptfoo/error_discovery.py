@@ -208,8 +208,33 @@ def detect_deliverable_no_diff_mismatch(record: dict[str, Any] | None) -> bool:
     return False
 
 
+_ANALYTICS_AUTH_ERR_RE = re.compile(
+    r"(?:mixpanel\s*(?:http\s*)?(?:401|403)|posthog\s*(?:unknown\s*)?\(?needsAuth|collector\s+unreadable|analytics.*(?:401|403|needsAuth))",
+    re.IGNORECASE,
+)
+
+
+def detect_analytics_collector_auth_error(record: dict[str, Any] | None) -> bool:
+    """Return True if analytics/telemetry readback fails auth (Mixpanel 403 in e9427546f / PostHog needsAuth in 0fb8615fd)."""
+    if not isinstance(record, dict):
+        return False
+    if record.get("analytics_auth_error") is True:
+        return True
+    status = record.get("collector_status") or record.get("analytics_status")
+    if status in (401, 403, "401", "403", "needsAuth"):
+        return True
+    for key in ("error", "text", "message", "summary", "outcome"):
+        val = record.get(key)
+        if isinstance(val, str) and _ANALYTICS_AUTH_ERR_RE.search(val):
+            return True
+    return False
+
+
 def _classify_failure_mode(record: dict[str, Any]) -> str | None:
     """Return a canonical failure mode name if the trace represents a failure."""
+    if detect_analytics_collector_auth_error(record):
+        return "analytics_collector_auth_error"
+
     if detect_deliverable_no_diff_mismatch(record):
         return "deliverable_no_diff_mismatch"
 
