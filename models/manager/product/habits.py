@@ -134,6 +134,11 @@ class HabitStore:
             self._conn.commit()
         return habits
 
+    def delete(self, subject):
+        """Remove exactly one account's row; repeat deletion is a no-op."""
+        with self._lock, self._conn:
+            self._conn.execute("DELETE FROM habits WHERE subject = ?", (subject,))
+
 
 class HabitInference:
     def __init__(self, base_url, model, api_key=None, timeout=20, store=None):
@@ -149,6 +154,10 @@ class HabitInference:
         if self._twin is not None:
             return self._twin.habits(subject)
         return []
+
+    def delete(self, subject):
+        if self.store is not None:
+            self.store.delete(subject)
 
     _twin = None
 

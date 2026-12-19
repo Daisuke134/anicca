@@ -1,0 +1,21 @@
+# Requires the existing Gate 07 post-onboarding, consented simulator state.
+# Run with maestro test maestro/gate/08-interview-exit.yaml; never sends an answer.
+appId: ai.anicca.app.ios
+name: Gate 08 Exit the full-screen interview without answering
+tags: [e2e-gate]
+---
+- launchApp:
+    arguments:
+      uiTesting: "true"
+      ANICCA_LANG: en
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 30000 }
+- tapOn: { id: "v13-tab-1", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-ivtab-start" }, timeout: 5000 }
+- tapOn: { id: "v13-ivtab-start", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-iv-next" }, timeout: 5000 }
+- assertVisible: { id: "v13-iv-exit" }
+- tapOn: { id: "v13-iv-exit", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-ivtab-start" }, timeout: 5000 }
+- assertNotVisible: { id: "v13-iv-next" }
+- tapOn: { id: "v13-tab-0", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 5000 }
