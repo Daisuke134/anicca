@@ -170,7 +170,9 @@ appId: ai.anicca.app.ios
 - tapOn: { text: "Done", optional: true }
 - tapOn: { text: "閉じる", optional: true }
 - extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 10000 }
-- takeScreenshot: 42-home-goal-updated
+- assertNotVisible: { id: "v13-tab-3" }
+- assertNotVisible: { id: "v13-header-goals-pill" }
+- takeScreenshot: 42-home-after-settings
 # タブ遷移: スワイプではキーボードが閉じない(run 48063903210の53a/53cで確認)ため、アプリを再起動してキーボード非表示の状態からタブをタップ
 - stopApp
 - launchApp:
