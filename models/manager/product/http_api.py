@@ -341,11 +341,13 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
     async def learning_delete(request: Request):
         owner = await subject(request)
         if learning is not None:
-            from starlette.concurrency import run_in_threadpool
             await run_in_threadpool(learning.delete, owner)
         if twin is not None:
-            from starlette.concurrency import run_in_threadpool as _rt2
-            await _rt2(twin.delete, owner)
+            await run_in_threadpool(twin.delete, owner)
+        if habits is not None:
+            # The standalone ontology introduced by GB-309 is not in twin's
+            # backing store. Complete both deletions before acknowledging.
+            await run_in_threadpool(habits.delete, owner)
         return {'deleted': True}
 
     @api.delete('/evidence')
