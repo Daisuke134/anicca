@@ -40,8 +40,9 @@ class VoiceLocaleTests(unittest.TestCase):
     def test_live_and_manual_actions(self):
         voice = controls("VoiceDuet.swift")
         for selector, labels in [
-            ("v13-duet-live-start", ["Start live conversation"]),
+            ("v13-duet-live-start", ["Talk to Anicca", "Allow and talk"]),
             ("v13-duet-live-stop", ["Stop live conversation"]),
+            ("v13-duet-live-take-turn", ["Speak now"]),
             ("v13-duet-mic", ["Stop", "Speak"]),
             ("v13-duet-send", ["Retry", "Send"]),
             ("v13-duet-play", ["Stop speaking", "Play voice"]),
@@ -50,6 +51,28 @@ class VoiceLocaleTests(unittest.TestCase):
                 self.check_control(voice, selector, *labels)
         self.assertIn("v13-duet-input", voice)
 
+
+    def test_voice_does_not_ask_user_to_select_response_style(self):
+        voice = (VIEWS / "VoiceDuet.swift").read_text(encoding="utf-8")
+        self.assertNotIn("v13-duet-style", voice)
+        self.assertNotIn("Text(title(", voice)
+        self.assertIn("DuetInput(text: liveText ?? text, style: .auto", voice)
+
+    def test_direct_launch_respects_first_time_voice_consent(self):
+        voice = (VIEWS / "VoiceDuet.swift").read_text(encoding="utf-8")
+        self.assertIn("init(autoStart: Bool = false)", voice)
+        self.assertRegex(voice, r"\.onAppear\s*\{\s*guard autoStart, voiceAutoSendAgreed, !didAttemptAutoStart")
+        self.assertIn("voiceAutoSendAgreed = true", voice)
+        self.assertIn("guard voiceAutoSendAgreed, canContinue", voice)
+        self.assertIn("Get consent from everyone nearby.", voice)
+
+    def test_speaking_can_yield_to_the_microphone(self):
+        voice = (VIEWS / "VoiceDuet.swift").read_text(encoding="utf-8")
+        self.assertRegex(voice, r"Button\s*\{\s*takeLiveTurn\(\)\s*\}")
+        take_turn = voice.split("private func takeLiveTurn()", 1)[-1].split("private func listenLive()", 1)[0]
+        for line in ("guard gate.live == .speaking", "guard canContinue", "task?.cancel()", "audio.stopAll()", "gate.playbackEnded(completed: false)", "listenLive()"):
+            self.assertIn(line, take_turn)
+        self.assertLess(take_turn.index("audio.stopAll()"), take_turn.index("listenLive()"))
 
 if __name__ == "__main__":
     unittest.main()

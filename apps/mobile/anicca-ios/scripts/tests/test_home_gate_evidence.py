@@ -17,7 +17,7 @@ def screen(*pairs):
     ]})
 
 
-def check(t0, t1, *, goals=False):
+def check(t0, t1, *, goals=False, tabs=False):
     with tempfile.TemporaryDirectory() as d:
         paths = [Path(d, name) for name in ("t0", "t1")]
         for path, data in zip(paths, (t0, t1)):
@@ -25,6 +25,8 @@ def check(t0, t1, *, goals=False):
         args = [sys.executable, SCRIPTS / "e2e_gate_quote_check.py", *paths]
         if goals:
             args.append("--goals")
+        if tabs:
+            args.append("--tabs")
         return json.loads(subprocess.check_output(args, text=True))
 
 
@@ -74,3 +76,12 @@ class HomeGateEvidenceTests(unittest.TestCase):
         for text in ("1 of 4", "1 of 0", "1 of 3 1 of 3", "11 of 3", "1of3"):
             self.assertEqual(check(a, screen((GOALS, text)), goals=True)['status'], 'failed')
         self.assertEqual(check(a, b)['status'], 'failed')
+
+    def test_four_tabs_present_and_old_goals_absent_in_both_snapshots(self):
+        ids = tuple((f"v13-tab-{i}", "") for i in (0, 1, 2, 4))
+        valid = screen(*ids)
+        self.assertEqual(check(valid, valid, tabs=True)["status"], "passed")
+        for invalid in ("", screen(*ids[:-1]), screen(*ids, ids[0]),
+                        screen(*ids, ("v13-tab-3", "")), screen(*ids, (GOALS, ""))):
+            self.assertEqual(check(valid, invalid, tabs=True)["status"], "failed")
+            self.assertEqual(check(invalid, valid, tabs=True)["status"], "failed")

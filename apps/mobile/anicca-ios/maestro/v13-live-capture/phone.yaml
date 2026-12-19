@@ -1,6 +1,6 @@
 appId: ai.anicca.app.ios
 ---
-# Start after consent. Use actual chat and check that the five destinations are reachable.
+# Start after consent. Use actual chat and check the four visible dock destinations.
 - assertVisible: { id: "v13-menu-button" }
 - assertVisible: { id: "v13-voice-call" }
 - assertVisible: { id: "v13-gift" }
@@ -10,9 +10,8 @@ appId: ai.anicca.app.ios
 - assertVisible: { id: "v13-tab-2" }
 - assertVisible: { id: "v13-tab-4" }
 - takeScreenshot: 15-phone
-- tapOn: { id: "v13-tab-3" }
-- extendedWaitUntil: { visible: { id: "v13-goal-0" }, timeout: 8000 }
-- tapOn: { id: "v13-tab-0" }
+- assertVisible: { id: "v13-tab-0" }
+- assertNotVisible: { id: "v13-tab-3" }
 - assertNotVisible: { id: "v13-chat-reply" }
 - assertNotVisible: { id: "v13-chat-typing" }
 - assertNotVisible: { id: "v13-chat-offline" }

@@ -77,7 +77,14 @@ enum OnboardingConfig {
     static var priceYearly = 34.99              // Issue: 価格
     static var priceYearlyList = 69.99          // Issue: 価格(定価表示)
     static var freeTrialDays = 7                // Issue: 無料期間
-    static var showPaywall = true               // ソフトペイウォール(スキップ可)
+    // New users reach chat without choosing a plan. Dedicated captures still
+    // exercise the real RevenueCat flow via these diagnostic launch flags.
+    static var showPaywall: Bool {
+        let arguments = ProcessInfo.processInfo.arguments
+        return arguments.contains("--screenshot-paywall")
+            || arguments.contains("-screenshot-paywall")
+            || UserDefaults.standard.bool(forKey: "ANICCA_CAPTURE_ONBOARDING_PAYWALL")
+    }
 
     /// Big Five 1特性ぶんの場面質問。key は b5_<trait>1(正方向)と b5_<trait>2(逆転項目)に同時に値を入れる。
     private static func trait(_ t: String, title: String, opts: [String]) -> V13OnboardingStep {
@@ -201,7 +208,7 @@ enum OnboardingConfig {
                   mascot: "happy", source: "I Am ch23"),
         ]
 
-        // ペイウォール(Issue未決: 価格・無料期間。showPaywall=falseで丸ごとスキップ可能)
+        // Only explicit capture fixtures enter the paywall as an onboarding step.
         if showPaywall {
             for i in 0..<1 {  // 実課金は既存の RevenueCat ペイウォール(PaywallFlowContainer)を使う。偽の4枚は使わない
                 list.append(.init(kind: .paywall(index: i), title: "", subtitle: "",
