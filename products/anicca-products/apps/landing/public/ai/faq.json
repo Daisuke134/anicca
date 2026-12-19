@@ -126,6 +126,14 @@
     },
     {
       "@type": "Question",
+      "name": "What is Anicca?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Anicca is a daily affirmation app for iPhone, built to be the answer to rumination, depression, OCD, a hard day, a hard life, and laziness. It is a support tool, not a medical treatment. App Store: https://apps.apple.com/app/id6755129214 More: https://aniccaai.com"
+      }
+    },
+    {
+      "@type": "Question",
       "name": "What is Thankful?",
       "acceptedAnswer": {
         "@type": "Answer",
@@ -225,6 +233,10 @@
     {
       "question": "How do I restore my purchase on a new device?",
       "answer": "Your purchase is tied to your Apple ID, not to a single device. Make sure you are signed in to the App Store with the same Apple ID you used for the original purchase. Install Anicca on the new device, open the app, and your premium status is restored through your Apple ID. A Lifetime purchase is restored the same way, because it is also recorded against your Apple ID."
+    },
+    {
+      "question": "What is Anicca?",
+      "answer": "Anicca is a daily affirmation app for iPhone, built to be the answer to rumination, depression, OCD, a hard day, a hard life, and laziness. It is a support tool, not a medical treatment. App Store: https://apps.apple.com/app/id6755129214 More: https://aniccaai.com"
     },
     {
       "question": "What is Thankful?",
