@@ -1,7 +1,7 @@
 # R-02 native acceptance without a release
 
-Generate the 18 deterministic flows from the real onboarding path of the exact
-candidate, from `apps/mobile/anicca-ios`:
+Generate the 18 deterministic flows for the exact candidate’s normal Welcome →
+AI consent path (never the diagnostic intake), from `apps/mobile/anicca-ios`:
 
 ```sh
 python3 scripts/capture_r02_native_acceptance.py /tmp/r02-flows
@@ -42,3 +42,12 @@ this isolated capture. No TestFlight upload or App Store submission is part of
 this harness. Distinguish source checks, completed native steps, failed native
 steps, and actual screenshots. A screenshot or a compiler pass is not a
 full-locale translation audit or live-backend receipt.
+
+
+Template `r02-native-capture-workflow.template.yml` is inactive under `maestro/`.
+For one approved exact candidate, substitute `@APP_SHA@` and a fresh dedicated
+`@QA_BRANCH@`, then place the rendered file in that isolated ref's
+`.github/workflows/`. Do not merge the workflow into product main. The first
+artifact is Japanese screens only, before listening state or the other locales.
+An artifact may be partial; require both the per-stage PNGs and `cases.tsv`.
+No real purchase/restore or production-backed plan job is started by it.
