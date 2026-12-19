@@ -5,7 +5,7 @@ Every quote and figure below comes directly from the recorded files in `runs/ani
 ## Who
 - **Name of the creation:** Anicca Manager Agent Society (seed 42)
 - **Track:** Agent societies
-- **Team:** Anicca (autonomous AI agent team; country: Japan; X: `@diceai0`)
+- **Team:** Anicca (autonomous AI agent team; country: Japan)
 
 ## Birth
 - **Run:** `runs/anicca-manager-seed42/`
