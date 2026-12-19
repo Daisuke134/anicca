@@ -491,17 +491,6 @@ struct ChatView: View {
                 }
             }
         }
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                if focused {
-                    Spacer()
-                    Button(L10n.t6(ja: "閉じる", en: "Done",
-                        es: "Listo", fr: "OK",
-                        de: "Fertig", ptBR: "OK")) { dismissKeyboard() }
-                        .accessibilityIdentifier("v13-chat-hide-keyboard")
-                }
-            }
-        }
         .sheet(isPresented: $showGate, onDismiss: { V13Analytics.tabViewed(0) }) { gateSheet }
         .sheet(isPresented: $showVoice, onDismiss: { V13Analytics.tabViewed(0) }) {
             NavigationStack {

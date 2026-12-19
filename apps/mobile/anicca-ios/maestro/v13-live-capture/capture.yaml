@@ -129,7 +129,7 @@ appId: ai.anicca.app.ios
     when:
       notVisible: { id: "v13-tab-0" }
     commands:
-      - tapOn: { id: "v13-chat-hide-keyboard", optional: true }
+      - tapOn: { id: "v13-chat-dismiss-keyboard", optional: true }
       - runFlow:
           when:
             notVisible: { id: "v13-tab-0" }
