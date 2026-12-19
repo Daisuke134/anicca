@@ -501,7 +501,7 @@ struct ChatView: View {
         .sheet(isPresented: $showGate, onDismiss: { V13Analytics.tabViewed(0) }) { gateSheet }
         .sheet(isPresented: $showVoice, onDismiss: { V13Analytics.tabViewed(0) }) {
             NavigationStack {
-                VoiceDuet()
+                VoiceDuet(autoStart: true)
                 .analyticsScreen(.v13Voice, flowID: "v13-chat-sheet")
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
