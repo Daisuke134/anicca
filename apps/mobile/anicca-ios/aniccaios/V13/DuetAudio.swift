@@ -45,6 +45,13 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     private var onTranscript: ((String) -> Void)?
     private var turn = UUID()
     private var active = false
+    private struct Overlap {
+        let spokenLine: String
+        let onBargeIn: () -> Bool
+        let onPlaybackEnd: (Bool) -> Void
+    }
+    private var overlap: Overlap?
+    private var duplexPlayer: DuetDuplexPlayer?
 
     override init() {
         super.init()
@@ -70,7 +77,23 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     }
 
     func listen(lang: String, onEnd: ((String?) -> Void)? = nil, onText: @escaping (String) -> Void) {
+        startListening(lang: lang, overlap: nil, onEnd: onEnd, onText: onText)
+    }
+
+    /// Listen during local PCM playback. An interrupted response does not discard
+    /// the microphone request or lose the first words of the person's next turn.
+    func speakLive(_ text: String, lang: String, onBargeIn: @escaping () -> Bool,
+                   onInputEnd: @escaping (String?) -> Void, onText: @escaping (String) -> Void,
+                   onPlaybackEnd: @escaping (Bool) -> Void) {
+        startListening(lang: lang, overlap: Overlap(spokenLine: text, onBargeIn: onBargeIn,
+                                                     onPlaybackEnd: onPlaybackEnd),
+                       onEnd: onInputEnd, onText: onText)
+    }
+
+    private func startListening(lang: String, overlap: Overlap?, onEnd: ((String?) -> Void)?,
+                                onText: @escaping (String) -> Void) {
         stopAll()
+        self.overlap = overlap
         onCaptureEnd = onEnd
         let id = turn
         busy = true
@@ -150,11 +173,21 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
             return
         }
         do {
-            try session.setCategory(.record, mode: .measurement)
+            if overlap != nil {
+                try session.setCategory(.playAndRecord, mode: .voiceChat,
+                                        options: [.defaultToSpeaker, .allowBluetooth])
+            } else {
+                try session.setCategory(.record, mode: .measurement)
+            }
             try session.setActive(true)
             active = true
             let engine = AVAudioEngine()
             let input = engine.inputNode
+            if overlap != nil {
+                // Apple enables AEC on both I/O nodes before the engine starts.
+                try input.setVoiceProcessingEnabled(true)
+                duplexPlayer = try DuetDuplexPlayer(engine: engine)
+            }
             let format = input.outputFormat(forBus: 0)
             guard format.sampleRate > 0, format.channelCount > 0 else {
                 errorMessage = unavailable
@@ -183,6 +216,13 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
                         return
                     }
                     let line = text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                    if let overlap = self.overlap {
+                        // Echo cancellation runs at the audio layer. This additional
+                        // transcript veto rejects recognizer echoes of the current line.
+                        guard Self.isIndependentSpeech(line, relativeTo: overlap.spokenLine) else { return }
+                        guard overlap.onBargeIn() else { self.stopAll(); return }
+                        self.cancelDuplexPlaybackOnly()
+                    }
                     if !line.isEmpty, line != self.partial {
                         self.partial = line
                         self.onTranscript?(line)
@@ -195,6 +235,16 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
             try engine.start()
             busy = false
             listening = true
+            if let overlap, let player = duplexPlayer {
+                guard let voice = Self.synthesisVoice(lang: lang) else { endCapture(nil); return }
+                let utterance = AVSpeechUtterance(string: overlap.spokenLine)
+                utterance.voice = voice
+                speaking = true
+                player.start(utterance) { [weak self] completed in
+                    guard let self, self.turn == id else { return }
+                    self.finishOverlap(completed)
+                }
+            }
         } catch {
             errorMessage = unavailable
             endCapture(nil)
@@ -237,6 +287,10 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     }
 
     private func endCapture(_ text: String?) {
+        if overlap != nil {
+            finishOverlap(false)
+            return
+        }
         let done = onCaptureEnd
         stopListening()
         done?(text)
@@ -267,6 +321,41 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
         listening = false
     }
 
+    private func finishOverlap(_ completed: Bool) {
+        guard let overlap else { return }
+        stopAll()
+        overlap.onPlaybackEnd(completed)
+    }
+
+    private func cancelDuplexPlaybackOnly() {
+        overlap = nil
+        duplexPlayer?.stop()
+        duplexPlayer = nil
+        speaking = false
+    }
+
+    // Do not send a language to the cloud to score echo. This is a second
+    // veto after AEC and intentionally ignores exact repetitions of the reply.
+    private static func isIndependentSpeech(_ transcript: String, relativeTo spoken: String) -> Bool {
+        func normalized(_ text: String) -> String {
+            text.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
+                .components(separatedBy: CharacterSet.alphanumerics.inverted).joined()
+        }
+        let input = normalized(transcript)
+        return input.count >= 2 && !normalized(spoken).contains(input)
+    }
+
+    private static func synthesisVoice(lang: String) -> AVSpeechSynthesisVoice? {
+        let locale = DuetLocale.identifier(lang)
+        let installed = AVSpeechSynthesisVoice.speechVoices().filter {
+            $0.language.caseInsensitiveCompare(locale) == .orderedSame
+        }
+        if let best = installed.max(by: { $0.quality.rawValue < $1.quality.rawValue }) { return best }
+        guard let fallback = AVSpeechSynthesisVoice(language: locale),
+              L10n.resolveLocale(fallback.language) == L10n.resolveLocale(lang) else { return nil }
+        return fallback
+    }
+
     func speak(_ text: String, lang: String, onEnd: ((Bool) -> Void)? = nil) {
         stopAll()
         guard UIApplication.shared.applicationState == .active,
@@ -275,8 +364,7 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
             return
         }
         do {
-            guard let voice = AVSpeechSynthesisVoice(language: DuetLocale.identifier(lang)),
-                  L10n.resolveLocale(voice.language) == L10n.resolveLocale(lang) else {
+            guard let voice = Self.synthesisVoice(lang: lang) else {
                 throw CocoaError(.featureUnsupported)
             }
             try session.setCategory(.playback, mode: .spokenAudio)
@@ -308,6 +396,7 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     }
 
     func stopAll() {
+        cancelDuplexPlaybackOnly()
         speechStartTimer?.cancel()
         speechStartTimer = nil
         speechStarted = false

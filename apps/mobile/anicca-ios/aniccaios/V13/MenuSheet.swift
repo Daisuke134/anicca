@@ -18,14 +18,6 @@ struct V13MenuSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    NavigationLink {
-                        VoiceDuet()
-                    } label: {
-                        Label(L10n.t("声で掛け合う", "Talk with Anicca"), systemImage: "waveform")
-                    }
-                    .accessibilityIdentifier("v13-duet-open")
-                }
                 Section(L10n.t("目標", "Goal")) {
                     TextField(L10n.t("いちばん叶えたいこと", "What you want most"), text: $goalDraft)
                         .submitLabel(.done)

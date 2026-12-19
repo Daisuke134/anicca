@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// One dock across all five destinations. Keep TabView's independent tab state.
+/// One dock across four visible destinations. Keep TabView's independent tab state.
 struct MainTabsView: View {
     @ObservedObject private var account = AppState.shared
     @State private var tab = 0
@@ -15,7 +15,6 @@ struct MainTabsView: View {
                 ChatView(onGift: { tab = 4 }).id(account.chatGeneration).tag(0).toolbar(.hidden, for: .tabBar)
                 InterviewHomeView().tag(1).toolbar(.hidden, for: .tabBar)
                 FutureSimulationView().tag(2).toolbar(.hidden, for: .tabBar)
-                DailyGoalsView().tag(3).toolbar(.hidden, for: .tabBar)
                 GrowthView().tag(4).toolbar(.hidden, for: .tabBar)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -41,7 +40,6 @@ struct MainTabsView: View {
             item(0, "bubble.left", L10n.t6(ja: "ホーム", en: "Home", es: "Inicio", fr: "Accueil", de: "Start", ptBR: "Início"))
             item(1, "newspaper", L10n.t6(ja: "面談", en: "Interview", es: "Entrevista", fr: "Entretien", de: "Gespräch", ptBR: "Entrevista"))
             item(2, "lightbulb", L10n.t6(ja: "これから", en: "Future", es: "Futuro", fr: "Futur", de: "Zukunft", ptBR: "Futuro"))
-            item(3, "checkmark.square", L10n.t("今日のゴール", "Today's goals"))
             item(4, "square.grid.2x2", L10n.t6(ja: "紹介", en: "Share", es: "Invitar", fr: "Partage", de: "Teilen", ptBR: "Indicar"))
         }
         .padding(4)
