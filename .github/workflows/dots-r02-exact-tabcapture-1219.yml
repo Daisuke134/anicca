@@ -1,0 +1,108 @@
+name: Exact Anicca native tab evidence
+on:
+  push:
+    branches: [dots/r02-exact-tabcapture-1219]
+permissions:
+  contents: read
+concurrency:
+  group: dots-r02-exact-tabcapture-1219
+  cancel-in-progress: false
+jobs:
+  capture:
+    if: github.repository == 'Daisuke134/anicca' && github.ref == 'refs/heads/dots/r02-exact-tabcapture-1219'
+    runs-on: macos-15
+    timeout-minutes: 115
+    env:
+      APP_SHA: b9de0f5f2ca31dc11d3b04f3bcfaf86c34fd4823
+      MAESTRO_CLI_NO_ANALYTICS: "1"
+      MAESTRO_CLI_NO_UPDATE_CHECK: "1"
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: '360000'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: apps/mobile/anicca-ios
+      - name: Verify source and render locale checks
+        shell: bash
+        working-directory: apps/mobile/anicca-ios
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$APP_SHA"
+          git diff --exit-code "$APP_SHA" -- aniccaios aniccaios.xcodeproj Configs
+          mkdir -p "$RUNNER_TEMP/native-screens"
+          printf 'app_source=%s\nworkflow=%s\n' "$APP_SHA" "$GITHUB_SHA" > "$RUNNER_TEMP/native-screens/source.txt"
+          python3 scripts/capture_exact_tabs.py "$RUNNER_TEMP/flows"
+      - name: Install the same pinned native capture CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.14.0/maestro.zip -o maestro.zip
+          echo '8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  maestro.zip' | shasum -a 256 -c -
+          unzip -q maestro.zip
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+          export JAVA_HOME="$JAVA_HOME_17_arm64"
+          test -x "$JAVA_HOME/bin/java"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          xcode=/Applications/Xcode_26.2.app
+          test -d "$xcode/Contents/Developer"
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/maestro/bin/maestro" check-syntax "$RUNNER_TEMP"/flows/*.yaml
+      - name: Compile the pinned app without signing or account credentials
+        shell: bash
+        working-directory: apps/mobile/anicca-ios
+        timeout-minutes: 60
+        run: |
+          set -euo pipefail
+          cp Configs/Production.xcconfig.example Configs/Production.xcconfig
+          printf '\nPOSTHOG_API_KEY = local_visual_test_invalid\n' >> Configs/Production.xcconfig
+          cp Configs/Production.xcconfig Configs/Staging.xcconfig
+          # Block the Manager client’s compiled fallback on this isolated runner as well.
+          printf '\n127.0.0.1 anicca-production.up.railway.app\n::1 anicca-production.up.railway.app\n' | sudo tee -a /etc/hosts >/dev/null
+          dscacheutil -q host -a name anicca-production.up.railway.app | grep -Eq '127\.0\.0\.1|::1'
+          xcodebuild build -project aniccaios.xcodeproj -scheme aniccaios -configuration Release \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/build.log" 2>&1 || { echo "::error::Unsigned visual-only build failed"; exit 1; }
+      - name: Capture all six locales from the installed app
+        shell: bash
+        run: |
+          set -euo pipefail
+          capture() (
+            set -euo pipefail
+            locale=$1
+            mkdir "$RUNNER_TEMP/native-$locale"
+            cd "$RUNNER_TEMP/native-$locale"
+            udid=$(xcrun simctl create "ExactPreview-$locale" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max com.apple.CoreSimulator.SimRuntime.iOS-26-2)
+            trap 'xcrun simctl shutdown "$udid" || true; xcrun simctl delete "$udid"' EXIT
+            xcrun simctl bootstatus "$udid" -b
+            xcrun simctl spawn "$udid" launchctl setenv V13_MANAGER_BASE_URL http://127.0.0.1:1
+            test "$(xcrun simctl spawn "$udid" launchctl getenv V13_MANAGER_BASE_URL)" = http://127.0.0.1:1
+            xcrun simctl install "$udid" "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/aniccaios.app"
+            xcrun simctl status_bar "$udid" override --time '9:41' --batteryState charged --batteryLevel 100 || true
+            rc=0
+            maestro --device "$udid" test "$RUNNER_TEMP/flows/$locale.yaml" --test-output-dir "$PWD" --debug-output "$PWD/debug" || rc=$?
+            for screen in home interview question future share voice; do
+              img=$(find "$PWD" -type f -name "$locale-$screen.png" | head -1)
+              if [ -n "$img" ] && [ -s "$img" ]; then cp "$img" "$RUNNER_TEMP/native-screens/"; else rc=1; fi
+            done
+            exit "$rc"
+          )
+          result=0
+          for locale in ja en es fr de pt-BR; do
+            capture "$locale" > "$RUNNER_TEMP/$locale.log" 2>&1 &
+            if wait "$!"; then printf '%s PASS\n' "$locale"; else
+              n=$(find "$RUNNER_TEMP/native-screens" -name "$locale-*.png" | wc -l | tr -d ' ')
+              printf '::error::%s failed after %s/6 screens; no runtime success claimed\n' "$locale" "$n"
+              result=1
+            fi
+          done
+          [ "$(find "$RUNNER_TEMP/native-screens" -name '*.png' | wc -l | tr -d ' ')" = 36 ] || result=1
+          exit "$result"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-native-tabs-${{ env.APP_SHA }}
+          path: ${{ runner.temp }}/native-screens/
+          if-no-files-found: error
+          retention-days: 3
