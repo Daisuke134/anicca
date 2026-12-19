@@ -245,7 +245,6 @@ struct ChatView: View {
     private var pending: Int { outbox.pending }
     @State private var showVoice = false
     @State private var quietTurns: Set<UUID> = []
-    @State private var showComedy = false
     @State private var comedyCheckIn: UUID?
     // Research IDs never leave the decision-record path. Do not persist invitations in chat history.
     @State private var researchReplyID: String?
@@ -347,6 +346,24 @@ struct ChatView: View {
         return String(t.suffix(700))
     }
 
+    private var greeting: String {
+        let name = state.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if name.isEmpty {
+            return L10n.t6(ja: "こんにちは。アニッチャだよ。話したいことがあれば、聞かせてね。",
+                en: "Hi, I’m Anicca. Tell me what’s on your mind.",
+                es: "Hola, soy Anicca. Cuéntame qué tienes en mente.",
+                fr: "Salut, je suis Anicca. Dis-moi ce qui te passe par la tête.",
+                de: "Hallo, ich bin Anicca. Erzähl mir, was dir durch den Kopf geht.",
+                ptBR: "Oi, eu sou a Anicca. Me conta o que está na sua cabeça.")
+        }
+        return L10n.t6(ja: "こんにちは、\(name)。アニッチャだよ。話したいことがあれば、聞かせてね。",
+            en: "Hi, \(name). I’m Anicca. Tell me what’s on your mind.",
+            es: "Hola, \(name). Soy Anicca. Cuéntame qué tienes en mente.",
+            fr: "Salut, \(name). Je suis Anicca. Dis-moi ce qui te passe par la tête.",
+            de: "Hallo, \(name). Ich bin Anicca. Erzähl mir, was dir durch den Kopf geht.",
+            ptBR: "Oi, \(name). Eu sou a Anicca. Me conta o que está na sua cabeça.")
+    }
+
     private var headerHeight: CGFloat { focused ? 54 : 112 }
 
     private func dismissKeyboard() {
@@ -366,15 +383,7 @@ struct ChatView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 5) {
-                        bubble(L10n.t6(
-                            ja: "はじめまして、\(state.name)! わたしがアニッチャだよ。ここがホーム。話したいときは、いつでもここに来てね",
-                            en: "Hi \(state.name)! I am Anicca. This is home. Come talk here anytime",
-                            es: "¡Hola, \(state.name)! Soy Anicca. Aquí puedes hablar conmigo cuando quieras.",
-                            fr: "Salut \(state.name) ! Je suis Anicca. Tu peux venir me parler ici quand tu veux.",
-                            de: "Hallo \(state.name)! Ich bin Anicca. Hier kannst du jederzeit mit mir reden.",
-                            ptBR: "Oi, \(state.name)! Sou a Anicca. Pode falar comigo aqui quando quiser."))
-                            .accessibilityIdentifier("v13-chat-first-message")
-
+                        bubble(greeting).accessibilityIdentifier("v13-chat-first-message")
                         if messages.isEmpty { interviewBanner.padding(.top, 8) }
 
                         if inviteAfter == nil { invitations }
@@ -552,6 +561,7 @@ struct ChatView: View {
     static let dailyFreeLimit = 5
     @MainActor static var isEntitled: @MainActor () -> Bool = { AppState.shared.subscriptionInfo.isEntitled }   // 既存アプリのRevenueCat権利
     @State private var showGate = false
+    @State private var showQuotaNotice = false
     @State private var showMenu = false
     @State private var showInterview = false
     // 使い始めて数日の人に一度だけ「感想を聞かせて」をお願いする (FeedbackInvite.swift)
@@ -622,7 +632,10 @@ struct ChatView: View {
 
     private var gateSheet: some View {
         // 実課金: 既存の RevenueCat ペイウォール。購入成功で枠が外れ、閉じれば明日また話せる。
-        PaywallFlowContainer(onPurchaseSuccess: { _ in showGate = false },
+        PaywallFlowContainer(onPurchaseSuccess: { _ in
+                                 showQuotaNotice = false
+                                 showGate = false
+                             },
                              onDismiss: { showGate = false },
                              flowID: "v13-chat-gate")
             .accessibilityIdentifier("v13-gate")
@@ -741,6 +754,7 @@ struct ChatView: View {
 
     private var inputBar: some View {
         VStack(spacing: 3) {
+            if showQuotaNotice && quotaReached() { quotaNotice }
             if let error = dictation.errorMessage {
                 Text(error).font(.footnote).foregroundStyle(.secondary)
             }
@@ -811,13 +825,32 @@ struct ChatView: View {
         .padding(.vertical, 9)
     }
 
+    private var quotaNotice: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(L10n.t6(ja: "今日の無料メッセージ上限に達しました。下書きはこのままです。",
+                en: "You’ve reached today’s free message limit. Your draft is still here.",
+                es: "Has alcanzado el límite gratuito de hoy. Tu borrador sigue aquí.",
+                fr: "Tu as atteint la limite gratuite du jour. Ton brouillon reste ici.",
+                de: "Du hast das Gratislimit für heute erreicht. Dein Entwurf bleibt hier.",
+                ptBR: "Você atingiu o limite gratuito de hoje. Seu rascunho continua aqui."))
+                .font(.footnote).foregroundStyle(.secondary)
+                .accessibilityIdentifier("v13-chat-limit")
+            Button {
+                dismissKeyboard()
+                showGate = true
+            } label: {
+                Text(L10n.t6(ja: "プランを見る", en: "View plans", es: "Ver planes",
+                    fr: "Voir les offres", de: "Tarife ansehen", ptBR: "Ver planos"))
+                    .font(.footnote.weight(.semibold))
+                    .frame(minHeight: 44)
+            }
+            .accessibilityIdentifier("v13-chat-limit-plans")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     private var addMenu: some View {
         Menu {
-            Button { showComedy = true } label: {
-                Label(L10n.t("AI芸人とひと笑い", "AI comedian"), systemImage: "theatermasks")
-            }
-            .disabled(pending > 0 || canSend)
-            .accessibilityIdentifier("v13-comedy")
             Button { dictation.stopAll(); focused = false; showInterview = true } label: {
                 Label(L10n.t("面談", "Interview"), systemImage: "newspaper")
             }
@@ -844,14 +877,6 @@ struct ChatView: View {
             es: "Opciones de chat", fr: "Options de discussion",
             de: "Chatoptionen", ptBR: "Opções da conversa"))
         .accessibilityIdentifier("v13-chat-add")
-        .confirmationDialog(L10n.t("アニッチャとひと笑い", "A laugh with Anicca"),
-                            isPresented: $showComedy, titleVisibility: .visible) {
-            Button(L10n.t("日用品の一発ネタ", "Everyday one-liner")) { requestComedy(.oneLiner) }
-            Button(L10n.t("大喜利「やさしい目覚まし」", "Comedy challenge: A kind alarm clock")) { requestComedy(.ogiri) }
-            Button(L10n.t("やめる", "Cancel"), role: .cancel) {}
-        } message: {
-            Text(L10n.t("選ぶと1通送信します。", "Your choice sends one message."))
-        }
     }
 
     /// 直前のアニッチャの返信 (= 判断 1 件) の ID。次にユーザーが送ったら、その判断への responded を記録する。
@@ -861,7 +886,8 @@ struct ChatView: View {
         guard editor == nil || editor == composerID else { return }
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard active, !dictating, !text.isEmpty else { return }   // 返答待ちでも送れる
-        if quotaReached() { showGate = true; return }
+        if quotaReached() { showQuotaNotice = true; return }
+        showQuotaNotice = false
         quotaCount()
         composerID = UUID()
         draft = ""
@@ -873,13 +899,6 @@ struct ChatView: View {
         let recent = String(recentChat().unicodeScalars.suffix(700))
         if !recent.isEmpty { ctx["recent_chat"] = recent }
         submit(ChatTurn(text: text, context: ctx, replyTo: replyTo))
-    }
-
-    private func requestComedy(_ style: ComedyFormat) {
-        guard active, pending == 0 else { return }
-        if quotaReached() { showGate = true; return }
-        quotaCount()
-        submit(style.turn(lang: L10n.lang))
     }
 
     private func submit(_ turn: ChatTurn) {
