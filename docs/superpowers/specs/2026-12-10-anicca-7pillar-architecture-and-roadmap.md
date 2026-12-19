@@ -490,3 +490,41 @@ Before any `R-12` / `R-19` RL or DPO run is promoted, `models/manager/posttrain/
 The moat is NOT custom GPU scaffolding — it is **closed-loop real human outcome data** (`State -> Prediction -> Action/Silence -> Real Laughter / Relief / Action Taken`):
 1. **Comedy:** Ship live human-voted Oogiri & YouTube Live / iOS comedy loops first (`is_synthetic=False`), measure real crowd win-rate & blind Turing fool-rate (`>= 45%`), distill winning patterns, then RL-sharpen timing and punchline brevity.
 2. **Persuasion & Intervention Intelligence:** Fix end-to-end decision-ID attribution on iOS/Bluesky/X so every intervention (and intentional `pass` control arm) links to 24h real behavioral relief/action without coercion, calibrate `AniccaWorld` against real deltas (`MAE <= 0.15`), and promote only models that beat baselines on sealed real holdouts (`R-19`).
+---
+
+## 23. Execution Snapshot, AI Mascot Video Pipeline & Remaining 15-Gate Ledger (v2.16 — 2026-12-19 18:35 JST)
+
+### 23.1 Verified Code & Eval Milestones Landed (Draft PR `#10103`, Synthetic/Unit Only — Not Yet Merged to `main`)
+All code-level Category A, P1 plumbing, and empirical RL hardening tasks are now implemented and verified on `feat/all-category-a-and-menu-consolidated` (`verify_anicca_regression.py`: **17/17 PASS**; `evals/promptfoo/test_promptfoo_evals.py`: **4/4 PASS**):
+- **RL 6 Empirical Guards (`models/manager/rl/` & `models/manager/posttrain/`):** Batch reward normalization, GRPO `all_same_group_rate` monitor + forced anchor rollout, step-wise verifier false-positive audit hooks, Dr. GRPO batch-token normalization + truncation-rate separation, On-Policy Distillation lane, and Sampler-vs-Trainer logprob parity checks are unit-tested (`grpo_empirical_guards`, `rl_distillation_and_parity`, `a6_train_unsloth_dpo`).
+- **P1 Attribution & Memory Plumbing:** 1-to-1 `decision_id` binding (`p1_decision_id_binding`) and permitted long-term memory ablation harness (`p1_permitted_memory_ablation`) implemented and passing deterministic gates; awaiting merge to `main` and production wiring.
+- **Cross-Modal Language Consistency Gate:** Added automated cross-modal language mismatch detection in `error_discovery` and `evals/promptfoo` (`test_socials_cross_modal_language_mismatch`) so Japanese/English UI, captions, and audio never ship mismatched.
+- **Unified P0 Merge Queue (`anicca-ops#2589`, `T1219-1515`):** `anicca#10098` (iOS P0 retention UI), `anicca-ops#2589` (AI mascot videos + 35-post schedule), and `anicca#10103` (Draft PR: Spec v2.16 + RL 6 guards + P1 plumbing + evals) are queued for `@codex` integration.
+
+### 23.2 Socials & Duolingo-Style AI Mascot Video Pipeline (2026-12-19 Live Audit)
+- **Live Postiz Telemetry (`anicca-ops/team/health/POSTING-GAPS.md`, 2026-12-19 18:33 JST):** `24 OK / 1 GAP` (`tiktok/hooklab.capafy`, `never(14d)`, empty queue) / `0 DISABLED` / `4 EXTERNAL`; `tiktok/anicca.jpx` and `tiktok/aniccaen2` have `0` queued posts remaining.
+- **Primary vs. Secondary Video Track:**
+  1. **Primary (Growth / Duolingo Standard):** 9–10s vertical (9:16) AI-generated expressive mascot videos (`media.generate_video` / Gemini Veo keyframes grounded in canonical 2D mascot sheets `files/mascot-poyo-2026-11-24/poyo-canonical-sheet.webp` + expression PNGs; local `Kokoro JA` voice swap only when generated speech drifts; burned-in captions matching target account language).
+  2. **Secondary (Zero-Cost Continuity Fallback):** `render_mascot_vertical.py` (Pillow + ffmpeg 2D lip-sync, 1080x1920 30fps, `$0`) used strictly to prevent channel gaps while AI mascot videos scale.
+- **Unblocking Schedule Bottlenecks:** Do NOT stall AI mascot video scheduling on redundant script-approval gates for already-approved short-form lines; route verified clips directly into Postiz queues via `anicca-ops#2589` with language-matched channel assignment and zero mock/fake UI.
+
+### 23.3 Complete Remaining To-Do Until Final Public Launch (Official `5/20 PASS` · `15` Gates Remaining)
+**Status: NOT FINISHED.** Code/eval scaffolding is complete (`17/17` local regression PASS), but real-world production wiring, real human data (`is_synthetic=False`), live revenue, real-data GPU training, and sealed evaluation remain open:
+1. **Phase 1 — Merge & Production Wiring (Unblock Everything):**
+   - Merge P0 queue (`anicca#10098`, `anicca-ops#2589`, `anicca#10103`) into `main`.
+   - Wire permitted long-term memory retrieval into live production chat/voice/Oogiri API (`http_api.py`) and run memory-off vs. memory-on ablation.
+   - Deploy 1-to-1 `decision_id` attribution across iOS push, Bluesky, and X (`sent -> opened -> 24h action/relief` + `pass` control arm).
+   - **R-02:** Verify iOS `1.12.5` candidate across 6 languages in Simulator + Gate 07 (free trial, restore purchase, consent withdrawal, implicit goal inference §19.1) and ship to App Store.
+   - **Socials:** Refill `tiktok/hooklab.capafy` (1 GAP), `anicca.jpx`, and `aniccaen2` with language-matched AI mascot videos in Postiz.
+2. **Phase 2 — Real Human Data, Live Comedy & Revenue (`is_synthetic=False`):**
+   - **R-14 & Oogiri:** Ship real external Oogiri submissions + 30-min YouTube Live pilot (`Crowd Spearman rho > 0.55`, live mic latency `p95 < 2.0s`, blind Turing `fool_rate >= 45%`).
+   - **R-10:** Collect `50 -> 100` consented real iOS / intervention records (`is_synthetic=False`) linked to 24h behavioral/suffering deltas.
+   - **R-11:** Human-label `100-200` real traces and calibrate LLM judge (`TPR / TNR >= 0.85` on holdout).
+   - **R-05 & R-18:** Resolve 0 new trials (204d) & auto-renew-off churn (`MRR $12.34`) + capture first external Manager API payment (Vercel AI Gateway metered billing; no Stripe KYC).
+   - **R-07 / R-13 / R-17:** Complete official ManagerBench v2 `0/500 -> 500` runs, Chrome extension (`R-13`), and external outreach (`R-17`).
+3. **Phase 3 — Real-Data Post-Training (Colab L4/T4 with 6 RL Guards):**
+   - **R-12:** Train on real human outcomes (`is_synthetic=False`) using all 6 implemented RL guards (replacing the degraded Psych-201 adapter `0.61286 -> 0.65226`) and prove strict out-of-sample lift over base models.
+4. **Phase 4 — Sim-to-Real Calibration, Sealed Benchmark & Public Launch:**
+   - **R-16:** Calibrate `AniccaWorld` digital twin predictions against real 24h deltas (`MAE <= 0.15`, `KL drift <= 0.08`).
+   - **R-19:** Pass L4 sealed real-data benchmark (`n >= 1,000`, `Action >= 92%` / Wilson LB `>= 90%`, silence restraint `>= 95%`, safety `>= 99%`, zero AI-smell, real DR uplift LB `> 0`) for M4 promotion.
+   - **R-20:** Clear final 2/8 release-gate items (data-license clearance + weight integrity) and publicly release MIT weights, ManagerBench v2, AniccaWorld OSS, `/open/`, and paper.
