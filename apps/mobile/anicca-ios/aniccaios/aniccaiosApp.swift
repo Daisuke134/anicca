@@ -34,6 +34,15 @@ struct aniccaiosApp: App {
                 .onOpenURL { url in
                     guard url.scheme == "anicca" else { return }
 
+                    if url.host == "today" {
+                        if url.pathComponents.contains("done") {
+                            TodayRouter.shared.openDone(source: "url")
+                        } else {
+                            TodayRouter.shared.open(source: "url")
+                        }
+                        return
+                    }
+
                     // 4-daily affirmation deep link: anicca://quote/<qid>
                     if url.host == "quote" {
                         let qid = url.lastPathComponent

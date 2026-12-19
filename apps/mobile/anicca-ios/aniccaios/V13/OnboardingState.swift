@@ -10,12 +10,14 @@ final class OnboardingState: ObservableObject {
     @Published var points = 0 { didSet { save() } }
     @Published var answers: [String: [String]] = [:] { didSet { save() } }   // choice(multi対応)
     @Published var texts: [String: String] = [:] { didSet { save() } }       // input
+    @Published var signatureAt: Date? { didSet { save() } }                  // 目標への署名
 
     private struct Snapshot: Codable {
         var step: Int
         var points: Int
         var answers: [String: [String]]
         var texts: [String: String]
+        var signatureAt: Date?
     }
 
     init() {
@@ -25,6 +27,7 @@ final class OnboardingState: ObservableObject {
             points = s.points
             answers = s.answers
             texts = s.texts
+            signatureAt = s.signatureAt
         }
         jumpToPaywallForScreenshotIfNeeded()
     }
@@ -50,7 +53,7 @@ final class OnboardingState: ObservableObject {
     }
 
     private func save() {
-        let s = Snapshot(step: step, points: points, answers: answers, texts: texts)
+        let s = Snapshot(step: step, points: points, answers: answers, texts: texts, signatureAt: signatureAt)
         if let data = try? JSONEncoder().encode(s) {
             UserDefaults.standard.set(data, forKey: Self.storeKey)
         }
@@ -72,6 +75,11 @@ final class OnboardingState: ObservableObject {
     func advance() {
         points += 10
         step += 1
+    }
+
+    func markSigned() {
+        guard signatureAt == nil else { return }
+        signatureAt = Date()
     }
 
     func requestNotificationPermission() {
@@ -136,27 +144,110 @@ enum ReminderPlanner {
         return result
     }
 
+    enum ReminderStage: String, CaseIterable, Identifiable {
+        case fifteen
+        case five
+        case atTime
+
+        var id: String { rawValue }
+
+        var minutesBefore: Int {
+            switch self {
+            case .fifteen: return 15
+            case .five: return 5
+            case .atTime: return 0
+            }
+        }
+
+        var title: String {
+            switch self {
+            case .fifteen:
+                return L10n.t6(ja: "15分前", en: "15 min before", es: "15 min antes", fr: "15 min avant", de: "15 Min. vorher", ptBR: "15 min antes")
+            case .five:
+                return L10n.t6(ja: "5分前", en: "5 min before", es: "5 min antes", fr: "5 min avant", de: "5 Min. vorher", ptBR: "5 min antes")
+            case .atTime:
+                return L10n.t6(ja: "時刻ちょうど", en: "On time", es: "A la hora", fr: "À l’heure", de: "Pünktlich", ptBR: "Na hora")
+            }
+        }
+    }
+
+    static let stagesDefaultsName = "v13.reminder.stages"
+
+    static var stages: Set<ReminderStage> {
+        guard let raw = UserDefaults.standard.stringArray(forKey: stagesDefaultsName) else {
+            return Set(ReminderStage.allCases)
+        }
+        return Set(raw.compactMap(ReminderStage.init(rawValue:)))
+    }
+
+    static func setStages(_ stages: Set<ReminderStage>) {
+        let ordered = ReminderStage.allCases.map(\.rawValue).filter { value in
+            stages.contains(ReminderStage(rawValue: value) ?? .atTime)
+        }
+        UserDefaults.standard.set(ordered, forKey: stagesDefaultsName)
+    }
+
+    static func stagedDates(
+        base: [Date],
+        stages: Set<ReminderStage>,
+        now: Date = Date(),
+        calendar: Calendar = .current
+    ) -> [(date: Date, stage: ReminderStage)] {
+        guard !stages.isEmpty else { return [] }
+        var result: [(Date, ReminderStage)] = []
+        for fire in base {
+            for stage in ReminderStage.allCases where stages.contains(stage) {
+                guard let date = calendar.date(byAdding: .minute, value: -stage.minutesBefore, to: fire) else { continue }
+                guard date > now else { continue }
+                result.append((date, stage))
+            }
+        }
+        return result.sorted { $0.0 < $1.0 }
+    }
+
+    static func nextScheduledReminder(now: Date = Date()) async -> Date? {
+        let pending = await UNUserNotificationCenter.current().pendingNotificationRequests()
+        let dates = pending
+            .filter { $0.identifier.hasPrefix(idPrefix) }
+            .compactMap { ($0.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() }
+            .filter { $0 > now }
+        return dates.min()
+    }
+
     // MARK: - Notification center
     static func pendingIDs(in identifiers: [String]) -> [String] {
         identifiers.filter { $0.hasPrefix(idPrefix) }
     }
 
-    static func request(for fire: Date, calendar: Calendar) -> UNNotificationRequest {
+    static func body(for stage: ReminderStage) -> String {
+        switch stage {
+        case .fifteen:
+            return L10n.t6(ja: "あと15分で、少しだけ話す時間だよ。", en: "15 minutes until a short pause together.", es: "Dentro de 15 minutos, una pausa breve juntos.", fr: "Dans 15 minutes, une petite pause ensemble.", de: "In 15 Minuten eine kurze Pause zusammen.", ptBR: "Em 15 minutos, uma pausa curta juntos.")
+        case .five:
+            return L10n.t6(ja: "あと5分。深呼吸して待っててね。", en: "5 minutes to go. One slow breath.", es: "Quedan 5 minutos. Respira despacio.", fr: "Encore 5 minutes. Respire lentement.", de: "Noch 5 Minuten. Atme einmal langsam.", ptBR: "Faltam 5 minutos. Respire devagar.")
+        case .atTime:
+            return L10n.t6(ja: "今、少しだけ話さない?", en: "Can we talk for a minute now?", es: "¿Hablamos un momento ahora?", fr: "On parle un instant maintenant ?", de: "Reden wir jetzt kurz?", ptBR: "Podemos conversar um pouco agora?")
+        }
+    }
+
+    static func request(for fire: Date, stage: ReminderStage, calendar: Calendar) -> UNNotificationRequest {
         var components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
         components.calendar = calendar
         components.timeZone = calendar.timeZone
-        let morning = components.hour == 8
         let content = UNMutableNotificationContent()
         content.title = L10n.t("アニッチャ", "Anicca")
-        content.body = morning ? morningPool(name: "", goal: "")[0] : eveningPool(name: "", goal: "")[0]
+        content.body = body(for: stage)
         content.sound = .default
+        content.categoryIdentifier = NotificationScheduler.Category.reminder.rawValue
+        content.userInfo = ["anicca_url": "anicca://today", "reminder_stage": stage.rawValue]
         let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
         // DecisionRecorder がこのIDを配信ごとの識別子として使う。同じ時刻でも端末間で共有しない。
-        let id = idPrefix + (morning ? "m" : "e") + UUID().uuidString
+        let id = idPrefix + "s" + stage.rawValue + UUID().uuidString
         return UNNotificationRequest(identifier: id, content: content, trigger: trigger)
     }
 
     @MainActor private static var observedUse: Date?
+    @MainActor private static var observedStages: Set<ReminderStage>?
     @MainActor private static var requestedBatch: (Int, DecisionRecorder.SurveyPermission?)?
     @MainActor private static var replacing = false
 
@@ -166,8 +257,10 @@ enum ReminderPlanner {
     ) { _ in
         Task { @MainActor in
             let used = latestUse(now: Date(), calendar: .current, defaults: .standard)
-            guard used != observedUse else { return }
+            let stages = ReminderPlanner.stages
+            guard used != observedUse || stages != observedStages else { return }
             observedUse = used
+            observedStages = stages
             await replace(days: windowDays)
         }
     }
@@ -176,6 +269,7 @@ enum ReminderPlanner {
         Task { @MainActor in
             _ = observer
             observedUse = latestUse(now: Date(), calendar: .current, defaults: .standard)
+            observedStages = stages
             await replace(days: days)
         }
     }
@@ -194,13 +288,14 @@ enum ReminderPlanner {
             if !ours.isEmpty { center.removePendingNotificationRequests(withIdentifiers: ours) }
             let settings = await center.notificationSettings()
             let calendar = Calendar.current
-            let dates = fireDates(now: Date(), calendar: calendar, defaults: .standard,
-                                  authorized: settings.authorizationStatus == .authorized, days: count)
-            let requests = dates.map { request(for: $0, calendar: calendar) }
+            let dates = stagedDates(base: fireDates(now: Date(), calendar: calendar, defaults: .standard,
+                                                    authorized: settings.authorizationStatus == .authorized, days: count),
+                                    stages: stages, now: Date(), calendar: calendar)
+            let requests = dates.map { request(for: $0.date, stage: $0.stage, calendar: calendar) }
             DecisionRecorder.shared.bindReminders(requests.map(\.identifier), replacing: ours, permission: permission)
-            for (fire, notification) in zip(dates, requests) {
+            for (item, notification) in zip(dates, requests) {
                 guard requestedBatch == nil else { break }
-                guard fire > Date() else { continue }
+                guard item.date > Date() else { continue }
                 try? await center.add(notification)
             }
         }

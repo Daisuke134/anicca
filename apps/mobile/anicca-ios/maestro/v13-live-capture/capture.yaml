@@ -74,6 +74,13 @@ appId: ai.anicca.app.ios
 - inputText: "朝ちゃんと起きたい"
 - takeScreenshot: 27-goal
 - tapOn: { id: "v13-s15-continue" }
+- extendedWaitUntil: { visible: { id: "v13-s16-continue" }, timeout: 15000 }
+- takeScreenshot: 28-before-after
+- tapOn: { id: "v13-s16-continue" }
+- extendedWaitUntil: { visible: { id: "v13-sign-name" }, timeout: 15000 }
+- takeScreenshot: 29-signature
+- tapOn: { id: "v13-sign-name" }
+- tapOn: { id: "v13-s17-continue" }
 - extendedWaitUntil: { visible: { id: "v13-paywall-real" }, timeout: 30000 }
 # paywall intro: the container carries one accessibility id for all children, so the CTA is tapped by position (bottom button)
 - waitForAnimationToEnd

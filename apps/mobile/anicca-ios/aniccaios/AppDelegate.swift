@@ -69,6 +69,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         }
         // Best-effort: recover APNs token registration if it was delayed on first run.
         Task { await registerForRemoteIfAuthorized() }
+        Task { @MainActor in await InterventionLiveActivityManager.refresh() }
     }
 
     func applicationDidEnterBackground(_ application: UIApplication) {
@@ -152,8 +153,6 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
             )
             if !isDismiss {
                 DecisionPointRecorder.shared.recordResponse(deliveryId: deliveryId, event: .appOpened)
-                // Ported from anicca-products #1013: full notification_opened
-                // payload with the notification_sent key set (join on delivery_id).
                 NotificationEngagementTracker.captureOpened(
                     response,
                     dismissAllActionIdentifier: NotificationScheduler.Action.dismissAll.rawValue,
@@ -161,7 +160,12 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
                     appVersion: AppConfig.appVersion,
                     appBuild: AppConfig.appBuild
                 )
-                QuoteNavigationCoordinator.shared.request(quoteID: quoteID, alertBody: alertBody, deliveryId: deliveryId)
+                if content.userInfo["anicca_url"] as? String == "anicca://today" ||
+                    response.notification.request.identifier.hasPrefix(ReminderPlanner.idPrefix) {
+                    TodayRouter.shared.open(source: "notification")
+                } else {
+                    QuoteNavigationCoordinator.shared.request(quoteID: quoteID, alertBody: alertBody, deliveryId: deliveryId)
+                }
             }
             completionHandler()
         }

@@ -165,7 +165,7 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
         if Self.firstExisting(app, identifier: "paywall-close-button", label: "Close", timeout: 4).exists { return }
         if Self.firstExisting(app, identifier: "paywall-close-button", label: "閉じる", timeout: 2).exists { return }
         if app.staticTexts["Annual Plan"].exists || app.staticTexts["年額プラン"].exists { return }
-        if app.otherElements["v13-root-step-16"].exists || app.otherElements["v13-paywall-real"].exists { return }
+        if app.otherElements["v13-root-step-18"].exists || app.otherElements["v13-paywall-real"].exists { return }
         func tap(_ id: String) {
             let button = app.buttons[id]
             XCTAssertTrue(button.waitForExistence(timeout: 20), "missing \(id). \(Self.snapshot(app))")
@@ -205,6 +205,9 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
         }
         type("v13-s15-input", "Sleep before midnight")
         tap("v13-s15-continue")
+        tap("v13-s16-continue")
+        tap("v13-sign-name")
+        tap("v13-s17-continue")
         XCTAssertTrue(app.buttons["paywall-close-button"].waitForExistence(timeout: 20), "paywall did not open. \(Self.snapshot(app))")
     }
 

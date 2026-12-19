@@ -12,11 +12,13 @@ final class NotificationScheduler {
 
     enum Category: String {
         case nudge = "NUDGE"
+        case reminder = "REMINDER"
     }
 
     enum Action: String {
         case startConversation = "START_CONVERSATION"
         case dismissAll = "DISMISS_ALL"
+        case openToday = "OPEN_TODAY"
     }
 
     private let center = UNUserNotificationCenter.current()
@@ -126,7 +128,20 @@ final class NotificationScheduler {
             options: [.customDismissAction]
         )
 
-        center.setNotificationCategories([nudgeCategory, problemNudgeCategory])
+        let openToday = UNNotificationAction(
+            identifier: Action.openToday.rawValue,
+            title: L10n.t("今日の一言", "Today's words"),
+            options: [.foreground]
+        )
+
+        let reminderCategory = UNNotificationCategory(
+            identifier: Category.reminder.rawValue,
+            actions: [openToday, dismiss],
+            intentIdentifiers: [],
+            options: [.customDismissAction]
+        )
+
+        center.setNotificationCategories([nudgeCategory, problemNudgeCategory, reminderCategory])
     }
 
     // v1.8.7: local daily-affirmation scheduling removed. Affirmations are delivered

@@ -96,7 +96,19 @@ final class OnboardingTapE2ETests: XCTestCase {
         if !answers.goal.isEmpty { enter(answers.goal, into: app.textFields["v13-s15-input"]) }
         tap(goalNext, x: tapX)
 
-        // s16 is the real RevenueCat paywall (PaywallFlowContainer). Its container id
+        // s16 Before/After, then s17 goal signature.
+        let beforeAfterNext = app.buttons["v13-s16-continue"]
+        XCTAssertTrue(beforeAfterNext.waitForExistence(timeout: 30), "Before/After screen must follow the goal")
+        tap(beforeAfterNext, x: tapX)
+        let signName = app.buttons["v13-sign-name"]
+        XCTAssertTrue(signName.waitForExistence(timeout: 30), "Signature step must offer the typed-name signature")
+        tap(signName, x: 0.5)
+        let signatureNext = app.buttons["v13-s17-continue"]
+        XCTAssertTrue(signatureNext.waitForExistence(timeout: 30))
+        XCTAssertTrue(signatureNext.isEnabled, "A signature must unlock continuing")
+        tap(signatureNext, x: tapX)
+
+        // s18 is the real RevenueCat paywall (PaywallFlowContainer). Its container id
         // v13-paywall-real can replace the children's ids, so match id or English label.
         tap(button(in: app, id: "paywall-entry-continue", label: "Continue"), x: tapX)
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == %@", "Unlimited")).firstMatch.waitForExistence(timeout: 15),
