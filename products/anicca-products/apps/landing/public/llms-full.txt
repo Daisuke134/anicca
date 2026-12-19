@@ -44,7 +44,7 @@ Anicca is a free daily affirmations app for iPhone: pick your topics (self-criti
 - The app's name comes from the Buddhist concept of impermanence — the idea that difficult mental states pass — and the app follows that philosophy.
 - Anicca – Daily Affirmations is a free iPhone app that puts one short, believable affirmation on your Lock Screen every day. You pick from 13 self-care topics, such as anxiety, self-doubt and overthinking, and the app sends gentle cards by notification and widget. There are no streaks and nothing to catch up on when you miss a day.
 - Japanese version: https://aniccaai.com/affirmation-app/ja — 自分にやさしい言葉を。毎日のアファメーション。自己否定や考えすぎ、難しい日に読む短いカードを届けるiPhoneのアファメーションアプリです。悩みを選び、通知を有効にして受け取ります。無料ダウンロード、任意のアプリ内サブスクリプション。
-- App FAQ: https://aniccaai.com/affirmation-app-faq/ — covers the free vs Premium plans (Weekly $6.99, Yearly $59.99, Lifetime $59.99), how cards arrive, refunds via Apple, and restoring purchases.
+- App FAQ: https://aniccaai.com/affirmation-app-faq/ — covers the free vs Premium plans (Weekly $7.99, Annual $59.99, Lifetime $149.99), how cards arrive, refunds via Apple, and restoring purchases.
 - Machine-readable app data: https://aniccaai.com/ai/service.json, https://aniccaai.com/ai/faq.json
 
 ### Honne (iPhone)
