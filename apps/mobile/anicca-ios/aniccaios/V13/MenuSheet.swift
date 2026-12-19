@@ -92,7 +92,7 @@ struct V13MenuSheet: View {
             }
             .navigationTitle(copy.text(UICopyIntent.menuTitle))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(copy.text(UICopyIntent.menuClose)) { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(copy.text(UICopyIntent.menuClose, fallback: L10n.t6(ja: "閉じる", en: "Done", es: "Listo", fr: "Terminé", de: "Fertig", ptBR: "Concluído"))) { dismiss() } } }
             .onAppear {
                 V13Analytics.menuOpened()
                 Task { await copy.refresh(); await refreshHabits() }
