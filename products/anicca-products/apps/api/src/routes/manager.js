@@ -78,6 +78,7 @@ const ROUTES = {
   '/chat': ['POST', '/chat'],
   '/twin': ['GET|POST', '/twin'],
   '/ui-copy': ['POST', '/ui-copy'],
+  '/voice/live/session': ['POST', '/voice/live/session'],
 };
 
 export function managerRouter(authenticate = requireAuth) {
@@ -98,19 +99,22 @@ export function managerRouter(authenticate = requireAuth) {
       if (!base || !token) return res.status(503).json({ error: 'Manager unavailable' });
       // Free-tier upstream spins down; cold start can exceed 60s, so allow 75s and retry once.
       let response;
-      for (let attempt = 0; attempt < 2; attempt++) {
+      const liveVoice = req.path === '/voice/live/session';
+      if (liveVoice) res.set('Cache-Control', 'private, no-store');
+      const attempts = liveVoice ? 1 : 2; // Never retry an ambiguous billable session start.
+      for (let attempt = 0; attempt < attempts; attempt++) {
         try {
           response = await fetch(new URL('/manager' + route[1], base), {
             method: req.method,
             headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token,
               'X-Manager-Subject': String(user.sub) },
             body: req.method === 'POST' ? JSON.stringify(req.body) : undefined,
-            signal: AbortSignal.timeout(75000),
+            signal: AbortSignal.timeout(liveVoice ? 12000 : 75000),
             redirect: 'error',
           });
           break;
         } catch (e) {
-          if (attempt === 1) throw e;
+          if (attempt + 1 === attempts) throw e;
         }
       }
       const body = await response.json();
