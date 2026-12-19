@@ -25,7 +25,7 @@ struct V13MenuSheet: View {
                     }
                     .accessibilityIdentifier("v13-duet-open")
                 }
-                Section(L10n.t("アニッチャが推論した習慣", "Habits Anicca inferred")) {
+                Section {
                     if state.habits.isEmpty {
                         Text(L10n.t("会話や声、面談から見つけた習慣がここに表示されます。入力は要りません。",
                                     "Habits I notice in our conversations, voice and interviews appear here. No input needed."))
@@ -47,8 +47,10 @@ struct V13MenuSheet: View {
                             .accessibilityIdentifier("v13-menu-habit-row")
                         }
                     }
+                } header: {
+                    Text(L10n.t("アニッチャが推論した習慣", "Habits Anicca inferred"))
+                        .accessibilityIdentifier("v13-menu-habits")
                 }
-                .accessibilityIdentifier("v13-menu-habits")
                 Section {
                     Button {
                         if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
