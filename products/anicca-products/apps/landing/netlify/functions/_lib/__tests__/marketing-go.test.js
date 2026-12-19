@@ -129,6 +129,7 @@ test("Anicca app slug without ct still redirects to the App Store with a default
     const captures = [];
     const handler = makeMarketingGoHandler({ products, providerToken: "1", persist: async () => {}, capturePostHog: async (c) => { captures.push(c); } });
     const response = await handler(event("anicca", "GET", query));
+    assert.notEqual(response.statusCode, 400);
     assert.equal(response.statusCode, 302);
     assert.equal(response.headers.location, "https://apps.apple.com/app/id6755129214?ct=anicca_go_direct&pt=93486075&mt=8");
     assert.equal(captures.length, 1);
