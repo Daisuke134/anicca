@@ -9,6 +9,7 @@ final class SubscriptionManager: NSObject {
     private static let aniccaFallbackOfferingIdentifier = "anicca_variant_b"
     private var offerings: Offerings?
     private var offeringsRefreshGeneration = 0
+    private var offeringRefresh: (revision: Int, appUserID: String, task: Task<Bool, Never>)?
     private(set) var isConfigured = false
 
     private override init() {
@@ -158,21 +159,60 @@ final class SubscriptionManager: NSObject {
 
     @discardableResult
     func refreshOfferings() async -> Bool {
-        guard isConfigured else { return false }
-        offeringsRefreshGeneration += 1
-        let requestID = offeringsRefreshGeneration
-        AppState.shared.updateOffering(AppState.shared.cachedOffering)
+        guard isConfigured, !Task.isCancelled else { return false }
         let requestStorefrontCountryCode = (await Storefront.current)?.countryCode
+        guard !Task.isCancelled else { return false }
         AppState.shared.recordStorefrontCountryCode(requestStorefrontCountryCode)
         let requestStorefrontRevision = AppState.shared.storefrontRevision
+        let appUserID = Purchases.shared.appUserID
+
+        // Startup, Plans and retry can overlap. They want the same catalog, not
+        // three requests that invalidate one another. Only a different account
+        // or storefront supersedes an in-flight read.
+        if let active = offeringRefresh,
+           active.revision == requestStorefrontRevision, active.appUserID == appUserID {
+            let loaded = await active.task.value
+            return loaded && !Task.isCancelled
+                && AppState.shared.storefrontRevision == requestStorefrontRevision
+                && Purchases.shared.appUserID == appUserID
+        }
+
+        offeringRefresh?.task.cancel()
+        offeringsRefreshGeneration += 1
+        let requestID = offeringsRefreshGeneration
+        let task = Task { @MainActor in
+            defer {
+                if requestID == self.offeringsRefreshGeneration {
+                    self.offeringRefresh = nil
+                }
+            }
+            return await self.fetchOffering(
+                requestID: requestID, requestStorefrontRevision: requestStorefrontRevision,
+                requestStorefrontCountryCode: requestStorefrontCountryCode, appUserID: appUserID
+            )
+        }
+        offeringRefresh = (requestStorefrontRevision, appUserID, task)
+        let loaded = await task.value
+        return loaded && !Task.isCancelled
+                && AppState.shared.storefrontRevision == requestStorefrontRevision
+                && Purchases.shared.appUserID == appUserID
+    }
+
+    private func fetchOffering(
+        requestID: Int,
+        requestStorefrontRevision: Int,
+        requestStorefrontCountryCode: String?,
+        appUserID: String
+    ) async -> Bool {
         do {
             let result = try await Purchases.shared.offerings()
             let latestStorefrontCountryCode = (await Storefront.current)?.countryCode
+            guard !Task.isCancelled,
+                  Purchases.shared.appUserID == appUserID,
+                  PaywallOfferingSelection.isLatestRefresh(
+                    requestID: requestID, currentRequestID: offeringsRefreshGeneration
+                  ) else { return false }
             AppState.shared.recordStorefrontCountryCode(latestStorefrontCountryCode)
-            guard PaywallOfferingSelection.isLatestRefresh(
-                requestID: requestID,
-                currentRequestID: offeringsRefreshGeneration
-            ) else { return false }
             guard PaywallOfferingSelection.isUnchangedStorefrontRevision(
                 startingRevision: requestStorefrontRevision,
                 currentRevision: AppState.shared.storefrontRevision
@@ -188,14 +228,8 @@ final class SubscriptionManager: NSObject {
             AppState.shared.updateOffering(aniccaOffering, storefrontCountryCode: aniccaOffering == nil ? nil : requestStorefrontCountryCode)
             return aniccaOffering != nil
         } catch {
-            guard PaywallOfferingSelection.isLatestRefresh(
-                requestID: requestID,
-                currentRequestID: offeringsRefreshGeneration
-            ) else { return false }
-            // Keep existing cached offering on error, but its storefront remains unverified.
-            if AppState.shared.cachedOffering == nil {
-                AppState.shared.updateOffering(nil)
-            }
+            // Preserve a confirmed snapshot on a failed same-storefront retry.
+            // AppState already invalidates that snapshot when the store changes.
             return false
         }
     }
