@@ -1,0 +1,61 @@
+appId: ai.anicca.app.ios
+---
+# Start at chat landing in a fresh simulator. Two example routines, no goal.
+- tapOn: { id: "v13-tab-2" }
+- extendedWaitUntil: { visible: { id: "v13-future-title" }, timeout: 15000 }
+- scrollUntilVisible:
+    element: { id: "v13-future-routine" }
+    direction: DOWN
+- tapOn: { id: "v13-future-routine" }
+- inputText: "夜は寝る前にスマホで動画を見る"
+- assertVisible: { id: "v13-future-routine", text: "夜は寝る前にスマホで動画を見る" }
+- scrollUntilVisible:
+    element: { id: "v13-future-alternative" }
+    direction: DOWN
+- tapOn: { id: "v13-future-alternative" }
+- inputText: "夜はスマホを机に置いて本を読む"
+- assertVisible: { id: "v13-future-alternative", text: "夜はスマホを机に置いて本を読む" }
+# Scroll the image, above the Japanese keyboard. The preview button resigns focus.
+- swipe:
+    start: "50%,39%"
+    end: "50%,11%"
+    duration: 850
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: { id: "v13-future-preview" }
+    direction: DOWN
+- assertVisible: { id: "v13-future-preview", text: "30日後の暮らしを比べる" }
+- takeScreenshot: future-01-input
+- tapOn: { id: "v13-future-preview" }
+- scrollUntilVisible:
+    element: { id: "v13-future-story" }
+    direction: UP
+    timeout: 90000
+- assertVisible: { id: "v13-future-swap" }
+- waitForAnimationToEnd
+- takeScreenshot: future-02-pair
+- tapOn: { id: "v13-future-swap" }
+- waitForAnimationToEnd
+- takeScreenshot: future-03-swapped
+# Either order is possible. Always return to the swap button between checks.
+- scrollUntilVisible:
+    element: { id: "v13-future-current" }
+    direction: DOWN
+- takeScreenshot: future-04-current
+- scrollUntilVisible:
+    element: { id: "v13-future-swap" }
+    direction: UP
+- scrollUntilVisible:
+    element: { id: "v13-future-other" }
+    direction: DOWN
+- takeScreenshot: future-04-other
+- assertVisible: { id: "v13-future-edit", text: "入力を見直す" }
+- tapOn: { id: "v13-future-edit" }
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: { id: "v13-future-routine" }
+    direction: UP
+- assertVisible: { id: "v13-future-routine", text: "夜は寝る前にスマホで動画を見る" }
+- assertVisible: { id: "v13-future-alternative", text: "夜はスマホを机に置いて本を読む" }
+- assertNotVisible: { id: "v13-future-story" }
+- takeScreenshot: future-05-edit
