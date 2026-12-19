@@ -60,10 +60,22 @@ jobs:
         timeout-minutes: 75
         run: |
           set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           echo BUILD_START
           xcodebuild build -project aniccaios.xcodeproj -scheme aniccaios -configuration Release \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
-            CODE_SIGNING_ALLOWED=NO > /dev/null 2>&1
+            CODE_SIGNING_ALLOWED=NO ANICCA_VALIDATION_SHA="$GITHUB_SHA" \
+            ANICCA_VALIDATION_RUN="$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT" > /dev/null 2>&1
+          python3 - "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/aniccaios.app/Info.plist" <<'PYTHON'
+          import os, plistlib, re, sys
+          with open(sys.argv[1], "rb") as f:
+              info = plistlib.load(f)
+          if info.get("AniccaValidationSHA") != os.environ["GITHUB_SHA"]:
+              raise SystemExit("Simulator build source mismatch")
+          run = os.environ["GITHUB_RUN_ID"] + "." + os.environ["GITHUB_RUN_ATTEMPT"]
+          if not re.fullmatch(r"[1-9][0-9]*\.[1-9][0-9]*", run) or info.get("AniccaValidationRun") != run:
+              raise SystemExit("Simulator build run mismatch")
+          PYTHON
           echo BUILD_OK
       - name: Run one live chat sequence and verify its evidence locally
         timeout-minutes: 35
@@ -81,8 +93,8 @@ jobs:
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/aniccaios.app"
           case "$SCENARIO" in
-            three-replies) flags=() ;;
-            silence-resume) flags=(--silence-resume) ;;
+            three-replies) flags=(--send-live) ;;
+            silence-resume) flags=(--send-live --silence-resume) ;;
             *) exit 1 ;;
           esac
           python3 -m venv "$RUNNER_TEMP/verify"
@@ -105,7 +117,13 @@ jobs:
           maestro --device "$udid" test "$setup" --debug-output "$RUNNER_TEMP/setup"
           echo CHAT_START >&3
           "$py" scripts/run-quick-sequence.py --lang en --udid "$udid" \
-            --out "$RUNNER_TEMP/chat" --send-live "${flags[@]}"
+            --out "$RUNNER_TEMP/chat" "${flags[@]}"
+      - name: Require the verified chat receipt
+        env:
+          SCENARIO: ${{ inputs.scenario }}
+        run: |
+          set -euo pipefail
+          test -s "$RUNNER_TEMP/chat/verified.json"
           echo "Verified $SCENARIO on $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
           cat "$RUNNER_TEMP/chat/verified.json" >> "$GITHUB_STEP_SUMMARY"
-          echo CHAT_VERIFIED >&3
+          echo CHAT_VERIFIED
