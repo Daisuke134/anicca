@@ -135,8 +135,26 @@ struct InterviewView: View {
 
     private var header: some View {
         HStack {
+            if !done {
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Theme.ink)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(L10n.t6(
+                    ja: "面談を閉じる", en: "Close interview", es: "Cerrar entrevista",
+                    fr: "Fermer l’entretien", de: "Gespräch schließen", ptBR: "Fechar entrevista"
+                )))
+                .accessibilityIdentifier("v13-iv-exit")
+            }
             ProgressView(value: Double(min(index, questions.count)), total: Double(max(questions.count, 1)))
                 .tint(Theme.green)
+                .accessibilityIdentifier("v13-iv-progress")
             Text(L10n.t("面談", "Interview"))
                 .font(.subheadline.bold())
                 .foregroundStyle(Theme.grey)
@@ -144,7 +162,6 @@ struct InterviewView: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
-        .accessibilityIdentifier("v13-iv-progress")
     }
 
     @ViewBuilder
