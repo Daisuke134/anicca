@@ -398,43 +398,51 @@ struct VoiceDuet: View {
         }
         draft = ""
         audio.listen(lang: L10n.lang, onEnd: { line in
-            guard gate.live == .listening else { return }
-            guard canContinue else { reset(); return }
-            guard let line, !line.isEmpty else {
-                // A partial transcript is never a final live turn. Let its
-                // owner edit it locally, without a second recording or send.
-                if !text.isEmpty {
-                    reset(keepDraft: true)
-                    manual = true
-                    notice = L10n.t6(
-                        ja: "途中まで聞き取りました。下書きはまだ送信していません。",
-                        en: "I caught part of that. Your draft hasn't been sent.",
-                        es: "Oí una parte. El borrador no se ha enviado.",
-                        fr: "Je n’ai entendu qu’une partie. Le brouillon n’a pas été envoyé.",
-                        de: "Ich habe nur einen Teil gehört. Dein Entwurf wurde nicht gesendet.",
-                        ptBR: "Ouvi só uma parte. Seu rascunho não foi enviado.")
-                    return
-                }
-                halt(audio.errorMessage ?? L10n.t6(
-                    ja: "声を認識できず、ライブ会話を止めました。",
-                    en: "No clear speech detected. Live conversation stopped.",
-                    es: "La conversación terminó porque no se entendió la voz.",
-                    fr: "La conversation s’est arrêtée, car la voix n’était pas assez claire.",
-                    de: "Das Gespräch wurde beendet, weil keine klare Sprache erkannt wurde.",
-                    ptBR: "A conversa terminou porque não foi possível entender a fala."))
-                return
-            }
-            if DuetPolicy.endsLiveCall(line) {
-                halt(L10n.t6(
-                    ja: "通話を終了しました。", en: "Call ended.",
-                    es: "Llamada finalizada.", fr: "Appel terminé.",
-                    de: "Anruf beendet.", ptBR: "Chamada encerrada."))
-                return
-            }
-            send(liveText: line)
+            liveInputFinished(line)
         }) { transcript in
-            if gate.live == .listening { draft = transcript }
+            updateLiveTranscript(transcript)
         }
+    }
+
+    private func updateLiveTranscript(_ transcript: String) {
+        if gate.live == .listening { draft = transcript }
+    }
+
+    private func liveInputFinished(_ line: String?) {
+        guard gate.live == .listening else { return }
+        guard canContinue else { reset(); return }
+        guard let line, !line.isEmpty else {
+            // A partial transcript is never a final live turn. Let its
+            // owner edit it locally, without a second recording or send.
+            if !text.isEmpty {
+                reset(keepDraft: true)
+                manual = true
+                notice = L10n.t6(
+                    ja: "途中まで聞き取りました。下書きはまだ送信していません。",
+                    en: "I caught part of that. Your draft hasn't been sent.",
+                    es: "Oí una parte. El borrador no se ha enviado.",
+                    fr: "Je n’ai entendu qu’une partie. Le brouillon n’a pas été envoyé.",
+                    de: "Ich habe nur einen Teil gehört. Dein Entwurf wurde nicht gesendet.",
+                    ptBR: "Ouvi só uma parte. Seu rascunho não foi enviado.")
+                return
+            }
+            halt(audio.errorMessage ?? L10n.t6(
+                ja: "声を認識できず、ライブ会話を止めました。",
+                en: "No clear speech detected. Live conversation stopped.",
+                es: "La conversación terminó porque no se entendió la voz.",
+                fr: "La conversation s’est arrêtée, car la voix n’était pas assez claire.",
+                de: "Das Gespräch wurde beendet, weil keine klare Sprache erkannt wurde.",
+                ptBR: "A conversa terminou porque não foi possível entender a fala."))
+            return
+        }
+        if DuetPolicy.endsLiveCall(line) {
+            halt(L10n.t6(
+                ja: "通話を終了しました。", en: "Call ended.",
+                es: "Llamada finalizada.", fr: "Appel terminé.",
+                de: "Anruf beendet.", ptBR: "Chamada encerrada."))
+            return
+        }
+        send(liveText: line)
     }
 
     private func send(liveText: String? = nil) {
@@ -489,7 +497,16 @@ struct VoiceDuet: View {
                 }
                 if result == .silence { listenLive(); return }
                 guard let autoplay else { reset(); return }
-                audio.speak(autoplay, lang: input.lang) { played in
+                audio.speakLive(autoplay, lang: input.lang, onBargeIn: {
+                    guard gate.live == .speaking else { return false }
+                    guard canContinue, interruption == audio.interruption else { reset(); return false }
+                    gate.playbackEnded(completed: false)
+                    return true
+                }, onInputEnd: { line in
+                    liveInputFinished(line)
+                }, onText: { transcript in
+                    updateLiveTranscript(transcript)
+                }) { played in
                     guard gate.live == .speaking else { return }
                     guard canContinue, interruption == audio.interruption else { reset(); return }
                     guard played else {
