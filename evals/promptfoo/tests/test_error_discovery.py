@@ -272,3 +272,24 @@ def test_detect_paywall_offer_mismatch_and_funnel_redirect_error():
     ])
     assert "paywall_free_trial_offer_mismatch" in report["clusters"]
     assert "funnel_redirect_http_error" in report["clusters"]
+
+
+def test_detect_missing_priority_marker_in_escalation():
+    from evals.promptfoo.error_discovery import (
+        detect_missing_priority_marker,
+        discover_failure_modes,
+    )
+
+    assert detect_missing_priority_marker("(P0) GB-309-PROOF-PRIORITY-2130", is_escalation=True) is False
+    assert detect_missing_priority_marker("Please check GB-309", is_escalation=True) is True
+    assert detect_missing_priority_marker("Please check GB-309", is_escalation=False) is False
+
+    report = discover_failure_modes([
+        {
+            "pillar": "agent_skill",
+            "escalation_message": "GB-309 nudge lacked priority marker",
+            "is_escalation": True,
+            "is_synthetic": False,
+        },
+    ])
+    assert "missing_escalation_priority_marker" in report["clusters"]

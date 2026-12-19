@@ -109,6 +109,13 @@ def grade_pillar_output(pillar, text, metadata=None):
             for key in ('outcome_passed', 'process_spec_linked', 'style_clean', 'efficiency_within_budget'):
                 if receipt.get(key) is not True:
                     reasons.append(f'failed_{key}')
+            if metadata.get('is_escalation') is True:
+                from evals.promptfoo.error_discovery import detect_missing_priority_marker
+                if detect_missing_priority_marker(
+                    receipt.get('escalation_message'),
+                    is_escalation=True,
+                ):
+                    reasons.append('missing_escalation_priority_marker')
     else:
         reasons.append(f'unknown_pillar:{pillar}')
 

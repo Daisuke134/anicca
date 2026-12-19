@@ -96,8 +96,31 @@ def detect_funnel_redirect_error(redirect_status: Any) -> bool:
     return redirect_status >= 400
 
 
+
+_PRIORITY_MARKER_RE = re.compile(r"(?:\(P[0-3]\)|\[P[0-3]\]|\bP[0-3]:)", re.IGNORECASE)
+
+
+def detect_missing_priority_marker(
+    text: str | None,
+    *,
+    is_escalation: bool | None = None,
+) -> bool:
+    """Return True if an escalation/nudge lacks an explicit loop priority marker like (P0) (incident ead4453c7)."""
+    if is_escalation is not True:
+        return False
+    if not text or not isinstance(text, str):
+        return True
+    return not bool(_PRIORITY_MARKER_RE.search(text))
+
+
 def _classify_failure_mode(record: dict[str, Any]) -> str | None:
     """Return a canonical failure mode name if the trace represents a failure."""
+    if detect_missing_priority_marker(
+        record.get("escalation_message") or record.get("text") or record.get("task"),
+        is_escalation=record.get("is_escalation"),
+    ):
+        return "missing_escalation_priority_marker"
+
     if detect_funnel_redirect_error(record.get("redirect_status")):
         return "funnel_redirect_http_error"
 

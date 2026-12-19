@@ -122,3 +122,13 @@ tests:
     assert:
       - type: javascript
         value: "const r = JSON.parse(output); r.pass === false && r.reasons.includes('funnel_redirect_http_error');"
+
+  - description: "[Agent Skill] Escalation nudge without explicit (P0)-(P3) loop priority marker fails (ead4453c7)"
+    vars:
+      pillar: agent_skill
+      candidate_output: '{"outcome_passed": true, "process_spec_linked": true, "style_clean": true, "efficiency_within_budget": true, "escalation_message": "Please finish GB-309 proof when free"}'
+      metadata:
+        is_escalation: true
+    assert:
+      - type: javascript
+        value: "const r = JSON.parse(output); r.pass === false && r.reasons.includes('missing_escalation_priority_marker');"

@@ -139,5 +139,34 @@ class Gate2FivePillarGraderTest(unittest.TestCase):
         self.assertIn('funnel_redirect_http_error', bad_redirect['reasons'])
 
 
+    def test_agent_skill_escalation_priority_marker_guard(self):
+        good = grade_pillar_output(
+            'agent_skill',
+            json.dumps({
+                'outcome_passed': True,
+                'process_spec_linked': True,
+                'style_clean': True,
+                'efficiency_within_budget': True,
+                'escalation_message': '(P0) GB-309-PROOF-PRIORITY-2130 for @command-code',
+            }),
+            metadata={'is_escalation': True},
+        )
+        self.assertTrue(good['pass'])
+
+        bad = grade_pillar_output(
+            'agent_skill',
+            json.dumps({
+                'outcome_passed': True,
+                'process_spec_linked': True,
+                'style_clean': True,
+                'efficiency_within_budget': True,
+                'escalation_message': 'GB-309 nudge without priority marker',
+            }),
+            metadata={'is_escalation': True},
+        )
+        self.assertFalse(bad['pass'])
+        self.assertIn('missing_escalation_priority_marker', bad['reasons'])
+
+
 if __name__ == '__main__':
     unittest.main()
