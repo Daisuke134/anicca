@@ -26,7 +26,6 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-          sparse-checkout: apps/mobile/anicca-ios
       - name: Verify workflow source and exercise fixture contracts
         run: |
           set -euo pipefail
@@ -51,11 +50,46 @@ jobs:
         run: |
           set -euo pipefail
           cp Configs/Production.xcconfig.example Configs/Production.xcconfig
-          cp Configs/Production.xcconfig.example Configs/Staging.xcconfig
-          xcodebuild build -project aniccaios.xcodeproj -scheme aniccaios -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
-            CODE_SIGNING_ALLOWED=NO 'SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG OFFLINE_DOCK_CAPTURE' \
-            > "$RUNNER_TEMP/build.log" 2>&1
+          cp Configs/Staging.xcconfig.example Configs/Staging.xcconfig
+          xcodebuild -version
+          log="$RUNNER_TEMP/dock-build.log"
+          report() {
+            python3 - "$log" "$1" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          text = Path(sys.argv[1]).read_text(errors="replace")
+          rows = [line for line in text.splitlines() if re.search(
+              r"\berror:|\bfatal error:|failed to (?:resolve|clone|download)|\*\* BUILD FAILED", line, re.I)]
+          print(f"{sys.argv[2]} failed; {len(rows)} diagnostic line(s)")
+          for line in rows[:40]:
+              if re.search(r"token|password|secret|authorization|credential|api.?key", line, re.I):
+                  print("[credential-shaped diagnostic omitted]")
+                  continue
+              line = re.sub(r"https?://\S+", "<url>", line)
+              # Prefixing prevents compiler-controlled strings becoming workflow commands.
+              print("BUILD: " + line[:400])
+          PY
+          }
+          if xcodebuild -resolvePackageDependencies -project aniccaios.xcodeproj \
+              -scheme aniccaios -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" > "$log" 2>&1; then
+            echo "SwiftPM resolution passed"
+          else
+            status=$?
+            report package-resolution
+            exit "$status"
+          fi
+          if xcodebuild build -project aniccaios.xcodeproj -scheme aniccaios -configuration Debug \
+              -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+              -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" -disableAutomaticPackageResolution \
+              CODE_SIGNING_ALLOWED=NO 'OTHER_SWIFT_FLAGS=$(inherited) -D OFFLINE_DOCK_CAPTURE' \
+              > "$log" 2>&1; then
+            echo "Unsigned simulator build passed"
+          else
+            status=$?
+            report unsigned-simulator-build
+            exit "$status"
+          fi
       - name: Verify keyboard, gift routing, all four tabs, and relaunch on one simulator
         run: |
           set -euo pipefail
