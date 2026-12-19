@@ -66,7 +66,7 @@ class OnboardingShipGateContracts(unittest.TestCase):
         # v13-sNN in the gate is this index; reordering steps must update the gate.
         self.assertEqual(order, ['welcome', 'name', 'notification', 'age', 'gender', 'sleep', 'morning',
                                  'overwhelm', 'support', 'routine', 'scn_e', 'scn_a', 'scn_c', 'scn_n',
-                                 'scn_o', 'goal', 'paywall'])
+                                 'scn_o', 'goal', 'beforeAfter', 'signature', 'paywall'])
         test = (APP / 'aniccaiosUITests/OnboardingTapE2ETests.swift').read_text()
         for step, key in [(3, 'age'), (4, 'gender'), (5, 'sleepHours'), (6, 'morning'), (7, 'overwhelm'),
                           (8, 'support'), (9, 'routine')]:

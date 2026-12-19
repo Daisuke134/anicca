@@ -139,24 +139,43 @@ struct OnboardingView: View {
             }
             .padding(.horizontal, 20)
         case .notification:
-            HStack(spacing: 10) {
-                Image("v13-happy").resizable().scaledToFit().frame(width: 36, height: 36)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(L10n.t6(ja: "アニッチャ · いま", en: "Anicca · now",
-                                 es: "Anicca · ahora", fr: "Anicca · maintenant", de: "Anicca · jetzt", ptBR: "Anicca · agora")).font(.caption.bold())
-                    Text(L10n.t6(ja: "今夜は、ちょっと話さない?", en: "How about a short chat tonight?",
-                                 es: "¿Charlamos un rato esta noche?", fr: "On discute un peu ce soir ?", de: "Wollen wir heute Abend kurz reden?", ptBR: "Que tal conversar um pouco hoje à noite?")).font(.caption)
+            VStack(spacing: 14) {
+                HStack(spacing: 10) {
+                    Image("v13-happy").resizable().scaledToFit().frame(width: 36, height: 36)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L10n.t6(ja: "アニッチャ · いま", en: "Anicca · now",
+                                     es: "Anicca · ahora", fr: "Anicca · maintenant", de: "Anicca · jetzt", ptBR: "Anicca · agora")).font(.caption.bold())
+                        Text(L10n.t6(ja: "今夜は、ちょっと話さない?", en: "How about a short chat tonight?",
+                                     es: "¿Charlamos un rato esta noche?", fr: "On discute un peu ce soir ?", de: "Wollen wir heute Abend kurz reden?", ptBR: "Que tal conversar um pouco hoje à noite?")).font(.caption)
+                    }
+                    Spacer()
                 }
-                Spacer()
+                .padding(12)
+                .background(Theme.card)
+                .clipShape(RoundedRectangle(cornerRadius: 14))
+                .shadow(color: .black.opacity(0.08), radius: 6, y: 3)
+                .padding(.horizontal, 24)
+                ReminderStagePicker()
             }
-            .padding(12)
-            .background(Theme.card)
-            .clipShape(RoundedRectangle(cornerRadius: 14))
-            .shadow(color: .black.opacity(0.08), radius: 6, y: 3)
-            .padding(.horizontal, 24)
+        case .beforeAfter:
+            BeforeAfterCard()
+        case .signature:
+            SignaturePad(
+                name: signatureName,
+                signed: Binding(
+                    get: { state.signatureAt != nil },
+                    set: { if $0 { state.markSigned() } })
+            )
         case .paywall(let index):
             PaywallBody(index: index)
         }
+    }
+
+    private var signatureName: String {
+        let name = state.name.trimmingCharacters(in: .whitespaces)
+        if !name.isEmpty { return name }
+        let goal = state.goal.trimmingCharacters(in: .whitespaces)
+        return goal.isEmpty ? L10n.t("あなた", "You") : goal
     }
 
     @ViewBuilder
@@ -187,6 +206,19 @@ struct OnboardingView: View {
                 }
                 Button(L10n.t6(ja: "あとで", en: "Maybe later",
                                es: "Quizá más tarde", fr: "Peut-être plus tard", de: "Vielleicht später", ptBR: "Talvez mais tarde")) { state.advance() }
+                    .font(.subheadline).foregroundStyle(Theme.grey)
+                    .accessibilityIdentifier(axId("skip"))
+            }
+        case .beforeAfter:
+            nextButton(L10n.t6(ja: "つぎへ", en: "Next",
+                               es: "Siguiente", fr: "Suivant", de: "Weiter", ptBR: "Avançar"))
+        case .signature:
+            VStack(spacing: 10) {
+                nextButton(L10n.t6(ja: "サインして、つぎへ", en: "Sign and continue",
+                                   es: "Firmar y continuar", fr: "Signer et continuer", de: "Unterschreiben und weiter", ptBR: "Assinar e continuar"))
+                    .disabled(state.signatureAt == nil)
+                Button(L10n.t6(ja: "あとで", en: "Later",
+                               es: "Más tarde", fr: "Plus tard", de: "Später", ptBR: "Mais tarde")) { state.advance() }
                     .font(.subheadline).foregroundStyle(Theme.grey)
                     .accessibilityIdentifier(axId("skip"))
             }
@@ -272,6 +304,96 @@ struct ChoiceChips: View {
 }
 
 extension ChoiceOption: Identifiable {}
+
+struct BeforeAfterCard: View {
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            column(
+                title: L10n.t6(ja: "いま", en: "Now", es: "Ahora", fr: "Maintenant", de: "Jetzt", ptBR: "Agora"),
+                lines: [
+                    L10n.t6(ja: "眠れない夜", en: "A sleepless night", es: "Una noche sin dormir", fr: "Une nuit sans sommeil", de: "Eine schlaflose Nacht", ptBR: "Uma noite sem dormir"),
+                    L10n.t6(ja: "ひとりで抱える", en: "Carried alone", es: "Cargado a solas", fr: "Porté seul", de: "Allein getragen", ptBR: "Carregado sozinho")
+                ],
+                expression: "sad",
+                tint: Theme.grey
+            )
+            Image(systemName: "arrow.right")
+                .font(.caption)
+                .foregroundStyle(Theme.grey)
+                .padding(.top, 52)
+            column(
+                title: L10n.t6(ja: "アニッチャと", en: "With Anicca", es: "Con Anicca", fr: "Avec Anicca", de: "Mit Anicca", ptBR: "Com a Anicca"),
+                lines: [
+                    L10n.t6(ja: "一言で落ち着く", en: "One line, calmer", es: "Una frase, más calma", fr: "Une phrase, plus calme", de: "Ein Satz, ruhiger", ptBR: "Uma frase, mais calmo"),
+                    L10n.t6(ja: "話せる相手がいる", en: "Someone to talk to", es: "Alguien con quien hablar", fr: "Quelqu'un à qui parler", de: "Jemand zum Reden", ptBR: "Alguém para conversar")
+                ],
+                expression: "laughing",
+                tint: Theme.green
+            )
+        }
+        .padding(.horizontal, 20)
+    }
+
+    private func column(title: String, lines: [String], expression: String, tint: Color) -> some View {
+        VStack(spacing: 8) {
+            Text(title)
+                .font(.caption.bold())
+                .foregroundStyle(tint)
+            MascotView(expression: expression, height: 64)
+            ForEach(lines, id: \.self) { line in
+                Text(line)
+                    .font(.caption)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(Theme.ink)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(12)
+        .background(Theme.card)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.edge))
+    }
+}
+
+struct ReminderStagePicker: View {
+    @State private var selected: Set<ReminderPlanner.ReminderStage> = ReminderPlanner.stages
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(L10n.t6(ja: "リマインドのタイミング", en: "When to remind", es: "Cuándo recordarte", fr: "Quand te rappeler", de: "Wann erinnern", ptBR: "Quando lembrar"))
+                .font(.caption.bold())
+                .foregroundStyle(Theme.grey)
+            HStack(spacing: 8) {
+                ForEach(ReminderPlanner.ReminderStage.allCases) { stage in
+                    Button { toggle(stage) } label: {
+                        Text(stage.title)
+                            .font(.caption.weight(.semibold))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .foregroundStyle(selected.contains(stage) ? Theme.blue : Theme.ink)
+                            .background(selected.contains(stage) ? Theme.blueSoft : Theme.card)
+                            .clipShape(Capsule())
+                            .overlay(Capsule().stroke(selected.contains(stage) ? Theme.blueEdge : Theme.edge))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("v13-stage-\(stage.rawValue)")
+                    .accessibilityAddTraits(selected.contains(stage) ? .isSelected : [])
+                }
+            }
+        }
+        .padding(.horizontal, 24)
+    }
+
+    private func toggle(_ stage: ReminderPlanner.ReminderStage) {
+        if selected.contains(stage) {
+            selected.remove(stage)
+        } else {
+            selected.insert(stage)
+        }
+        if selected.isEmpty { selected = [.atTime] }
+        ReminderPlanner.setStages(selected)
+    }
+}
 
 struct V13FlowLayout: Layout {
     var spacing: CGFloat = 8

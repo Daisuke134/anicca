@@ -47,6 +47,8 @@ enum StepKind {
     case choice(key: String, multi: Bool, optional: Bool, options: [ChoiceOption])
     case scenario(key: String, options: [ScenarioOption]) // 自然な場面の質問(ツイン用)。1つ選ぶと対応する複数キーの値が入る
     case notification       // 通知プライミング(Finch s16型)
+    case beforeAfter        // 変化の前後を見せる(25施策 #4 #20)
+    case signature(key: String) // 目標への署名(25施策 #2)
     case paywall(index: Int) // Finch s34-37型
 }
 
@@ -197,8 +199,16 @@ enum OnboardingConfig {
                                placeholder: L10n.t6(ja: "たとえば: 朝、ちゃんと起きたい", en: "e.g. wake up on time", es: "Por ejemplo, levantarme a tiempo", fr: "Par exemple, me lever à l’heure", de: "Zum Beispiel pünktlich aufstehen", ptBR: "Por exemplo, acordar na hora certa"),
                                optional: true),
                   title: L10n.t6(ja: "いま、いちばん叶えたいことは?", en: "What is your main goal right now?", es: "¿Cuál es tu objetivo principal ahora mismo?", fr: "Quel est ton objectif principal en ce moment ?", de: "Was ist gerade dein wichtigstes Ziel?", ptBR: "Qual é o seu principal objetivo agora?"),
-                  subtitle: L10n.t6(ja: "空のままでもオーケー", en: "Optional", es: "Puedes dejarlo en blanco", fr: "Tu peux laisser ce champ vide", de: "Du kannst das Feld leer lassen", ptBR: "Pode deixar em branco"),
-                  mascot: "happy", source: "I Am ch23"),
+                   subtitle: L10n.t6(ja: "空のままでもオーケー", en: "Optional", es: "Puedes dejarlo en blanco", fr: "Tu peux laisser ce champ vide", de: "Du kannst das Feld leer lassen", ptBR: "Pode deixar em branco"),
+                   mascot: "happy", source: "I Am ch23"),
+            .init(kind: .beforeAfter,
+                  title: L10n.t6(ja: "ここから、変わっていくよ", en: "From here, things can change", es: "A partir de aquí, las cosas pueden cambiar", fr: "À partir d’ici, les choses peuvent changer", de: "Ab hier kann sich etwas ändern", ptBR: "A partir daqui, as coisas podem mudar"),
+                  subtitle: L10n.t6(ja: "眠れない夜 → 一言で、少し落ち着く", en: "A sleepless night → one line, a little calmer", es: "Una noche sin dormir → una frase y un poco de calma", fr: "Une nuit sans sommeil → une phrase, un peu de calme", de: "Eine schlaflose Nacht → ein Satz, etwas ruhiger", ptBR: "Uma noite sem dormir → uma frase, um pouco mais calmo"),
+                  mascot: "canonical", source: "25 tactics #4 #20"),
+            .init(kind: .signature(key: "goal"),
+                  title: L10n.t6(ja: "この目標に、サインしてね", en: "Sign the goal you choose", es: "Firma el objetivo que eliges", fr: "Signe l’objectif que tu choisis", de: "Unterschreibe dein Ziel", ptBR: "Assine o objetivo que você escolher"),
+                  subtitle: L10n.t6(ja: "指で書くか、名前でサインできるよ", en: "Draw with your finger, or sign with your name", es: "Dibuja con el dedo o firma con tu nombre", fr: "Dessine avec ton doigt ou signe avec ton prénom", de: "Zeichne mit dem Finger oder unterschreibe mit deinem Namen", ptBR: "Desenhe com o dedo ou assine com seu nome"),
+                  mascot: "happy", source: "25 tactics #2"),
         ]
 
         // ペイウォール(Issue未決: 価格・無料期間。showPaywall=falseで丸ごとスキップ可能)
