@@ -1,0 +1,82 @@
+appId: ai.anicca.app.ios
+name: R02 UI acceptance fr
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    permissions: { all: deny }
+    arguments: { uiTesting: "true", UITESTING: "true", ANICCA_LANG: fr }
+- extendedWaitUntil: { visible: { id: "v13-s00-continue" }, timeout: 30000 }
+- tapOn: { id: "v13-s00-continue", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-consent-agree" }, timeout: 22000 }
+- assertNotVisible: { id: "v13-s15-input" }
+- assertNotVisible: { id: "v13-paywall-real" }
+- assertNotVisible: { id: "paywall-entry-continue" }
+- assertNotVisible: { id: "paywall-plan-cta" }
+- tapOn: { id: "v13-consent-agree", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 30000 }
+- extendedWaitUntil: { visible: { id: "v13-chat-first-message" }, timeout: 12000 }
+- extendedWaitUntil: { visible: { id: "v13-muse-header" }, timeout: 12000 }
+- extendedWaitUntil: { visible: { id: "v13-voice-call" }, timeout: 12000 }
+- assertNotVisible: { id: "v13-tab-3" }
+- assertNotVisible: { id: "v13-gate" }
+- assertNotVisible: { id: "v13-chat-limit" }
+- assertVisible: { id: "v13-tab-0", text: "^Accueil$" }
+- assertVisible: { id: "v13-tab-1", text: "^Entretien$" }
+- assertVisible: { id: "v13-tab-2", text: "^Futur$" }
+- assertVisible: { id: "v13-tab-4", text: "^Partage$" }
+- takeScreenshot: fr-home
+- tapOn: { id: "v13-tab-1", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-ivtab-start" }, timeout: 12000 }
+- takeScreenshot: fr-interview
+- tapOn: { id: "v13-ivtab-start", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-iv-next" }, timeout: 12000 }
+- extendedWaitUntil: { visible: { id: "v13-iv-exit" }, timeout: 12000 }
+- takeScreenshot: fr-question
+- tapOn: { id: "v13-iv-exit", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-ivtab-start" }, timeout: 12000 }
+- assertNotVisible: { id: "v13-iv-next" }
+- tapOn: { id: "v13-tab-2", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-future-title" }, timeout: 12000 }
+- assertNotVisible: { id: "v13-future-routine" }
+- assertNotVisible: { id: "v13-future-goal" }
+- takeScreenshot: fr-future
+- tapOn: { id: "v13-tab-4", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-growth-share" }, timeout: 12000 }
+- takeScreenshot: fr-share
+- tapOn: { id: "v13-tab-0", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 12000 }
+- tapOn: { id: "v13-menu-button", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-research-consent" }, timeout: 12000 }
+- assertVisible: { id: "v13-research-consent", checked: false }
+- assertNotVisible: { id: "v13-menu-goal" }
+- assertNotVisible: { id: "v13-menu-goal-save" }
+- assertNotVisible: { id: "v13-duet-open" }
+- tapOn: { text: "^Terminé$", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 12000 }
+- tapOn: { id: "v13-voice-call", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-duet-live-start" }, timeout: 12000 }
+- extendedWaitUntil: { visible: { text: ".*OpenAI.*" }, timeout: 15000 }
+- extendedWaitUntil: { visible: { text: "^Accepter\\ et\\ appeler$" }, timeout: 15000 }
+- assertNotVisible: { id: "v13-duet-style" }
+- assertNotVisible: { id: "v13-duet-language" }
+- assertNotVisible: { id: "v13-duet-live-stop" }
+- assertNotVisible: { id: "v13-chat-dictate" }
+- assertNotVisible: { text: ".*(Anicca picks|Start live conversation|Type and play manually|30 seconds of on-device dictation).*" }
+- takeScreenshot: fr-voice
+- tapOn: { text: "^Fermer$", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 12000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- tapOn: { id: "v13-chat-input", retryTapIfNoChange: false }
+- inputText: "Preview chat check"
+- extendedWaitUntil: { visible: { id: "v13-chat-send" }, timeout: 12000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- assertNotVisible: { text: "^Preview chat check$", above: { id: "v13-chat-input" } }
+- assertNotVisible: { id: "v13-gate" }
+- assertNotVisible: { id: "v13-chat-limit" }
+- tapOn: { id: "v13-chat-send", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { text: "^Preview chat check$", above: { id: "v13-chat-input" } }, timeout: 15000 }
+- extendedWaitUntil: { notVisible: { id: "v13-chat-send" }, timeout: 10000 }
+- assertNotVisible: { id: "v13-gate" }
+- assertNotVisible: { id: "v13-chat-limit" }
+- takeScreenshot: fr-chat-submit
