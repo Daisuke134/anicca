@@ -1,0 +1,80 @@
+name: Exact native WebRTC shim QA
+on:
+  push:
+    branches: ['dots/ios-webrtc-test-shim-native-qa-1219']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'Daisuke134/anicca' && github.ref == 'refs/heads/dots/ios-webrtc-test-shim-native-qa-1219'
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      APP_SHA: '28609729df3d05bc459742ffccb4cb6c8edcab33'
+      DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
+    defaults:
+      run:
+        working-directory: apps/mobile/anicca-ios
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: apps/mobile/anicca-ios
+      - name: Verify pinned source and public build setup
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$APP_SHA"
+          git diff --exit-code "$APP_SHA" -- .
+          cp Configs/Production.xcconfig.example Configs/Production.xcconfig
+          cp Configs/Staging.xcconfig.example Configs/Staging.xcconfig
+          test -f aniccaios/WebRTCShims/sdk/objc/base/RTCMacros.h
+          xcodebuild -version
+      - name: Restore pinned Swift packages from standard native CI
+        uses: actions/cache@v4
+        with:
+          path: apps/mobile/anicca-ios/.spm-cache
+          key: ${{ runner.os }}-spm-${{ hashFiles('apps/mobile/anicca-ios/aniccaios.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: |
+            ${{ runner.os }}-spm-
+      - name: Resolve SDKs and check actual Debug Release and staging header settings
+        run: |
+          set -euo pipefail
+          xcodebuild -resolvePackageDependencies -project aniccaios.xcodeproj -scheme aniccaios -clonedSourcePackagesDirPath .spm-cache
+          for config in Debug Release 'staging Debug' 'staging Release'; do
+            xcodebuild -project aniccaios.xcodeproj -target aniccaiosTests -configuration "$config" \
+              -sdk iphonesimulator -showBuildSettings -clonedSourcePackagesDirPath .spm-cache > "$RUNNER_TEMP/xcconfig-$config.txt" 2>&1
+            grep -E '^[[:space:]]+HEADER_SEARCH_PATHS = .*aniccaios/WebRTCShims' "$RUNNER_TEMP/xcconfig-$config.txt"
+          done
+      - name: Run actual Debug unit tests, no real service or credentials
+        id: debug
+        run: |
+          set -euo pipefail
+          udid=$(xcrun simctl create 'WebRTC test target' com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max com.apple.CoreSimulator.SimRuntime.iOS-26-2)
+          trap 'xcrun simctl shutdown "$udid" || true; xcrun simctl delete "$udid" || true' EXIT
+          rc=0
+          xcodebuild test -project aniccaios.xcodeproj -scheme aniccaios -configuration Debug \
+            -destination "platform=iOS Simulator,id=$udid" -only-testing:aniccaiosTests \
+            -clonedSourcePackagesDirPath .spm-cache -derivedDataPath "$RUNNER_TEMP/dd-shim" \
+            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/debug.log" 2>&1 || rc=$?
+          grep -E 'error:|Ran [0-9]+ test|Executed [0-9]+ test|TEST (FAILED|SUCCEEDED)' "$RUNNER_TEMP/debug.log" | tail -45 || true
+          exit "$rc"
+      - name: Compile Release simulator app, unsigned and offline
+        if: always() && (steps.debug.outcome == 'success' || steps.debug.outcome == 'failure')
+        run: |
+          set -euo pipefail
+          rc=0
+          xcodebuild build -project aniccaios.xcodeproj -scheme aniccaios -configuration Release \
+            -destination 'generic/platform=iOS Simulator' -clonedSourcePackagesDirPath .spm-cache \
+            -derivedDataPath "$RUNNER_TEMP/dd-shim" CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/release.log" 2>&1 || rc=$?
+          grep -E 'error:|BUILD (FAILED|SUCCEEDED)' "$RUNNER_TEMP/release.log" | tail -45 || true
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: native-shim-debug-release-logs
+          path: |
+            ${{ runner.temp }}/debug.log
+            ${{ runner.temp }}/release.log
+          if-no-files-found: ignore
+          retention-days: 2
