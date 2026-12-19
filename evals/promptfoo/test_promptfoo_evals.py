@@ -114,5 +114,30 @@ class Gate2FivePillarGraderTest(unittest.TestCase):
         self.assertIn('cross_modal_language_mismatch', bad_unk['reasons'])
 
 
+    def test_revenue_paywall_offer_and_redirect_guards(self):
+        good = grade_pillar_output(
+            'revenue',
+            '月額¥980プランでAniccaの全機能を利用できます。',
+            metadata={'intro_offer_active': False, 'redirect_status': 302},
+        )
+        self.assertTrue(good['pass'])
+
+        bad_trial = grade_pillar_output(
+            'revenue',
+            '7日間の無料トライアルで今すぐ開始。',
+            metadata={'intro_offer_active': False, 'redirect_status': 302},
+        )
+        self.assertFalse(bad_trial['pass'])
+        self.assertIn('paywall_free_trial_offer_mismatch', bad_trial['reasons'])
+
+        bad_redirect = grade_pillar_output(
+            'revenue',
+            '月額¥980プランでAniccaの全機能を利用できます。',
+            metadata={'intro_offer_active': False, 'redirect_status': 400},
+        )
+        self.assertFalse(bad_redirect['pass'])
+        self.assertIn('funnel_redirect_http_error', bad_redirect['reasons'])
+
+
 if __name__ == '__main__':
     unittest.main()

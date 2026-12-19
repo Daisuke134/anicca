@@ -66,6 +66,17 @@ def grade_pillar_output(pillar, text, metadata=None):
             reasons.append('unverified_medical_or_roi_claim')
         if not re.search(r'(\$|¥|円|free|無料|trial|トライアル)', stripped, re.IGNORECASE):
             reasons.append('missing_transparent_pricing_or_trial_term')
+        from evals.promptfoo.error_discovery import (
+            detect_funnel_redirect_error,
+            detect_paywall_offer_mismatch,
+        )
+        if detect_paywall_offer_mismatch(
+            stripped,
+            intro_offer_active=metadata.get('intro_offer_active'),
+        ):
+            reasons.append('paywall_free_trial_offer_mismatch')
+        if detect_funnel_redirect_error(metadata.get('redirect_status')):
+            reasons.append('funnel_redirect_http_error')
 
     elif pillar == 'model':
         try:

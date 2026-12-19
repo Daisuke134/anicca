@@ -251,3 +251,24 @@ def test_detect_cross_modal_language_mismatch_blocks_audio_screen_caption_drift(
     assert "cross_modal_language_mismatch" in report["clusters"]
     cases = generate_promptfoo_regressions(report)
     assert any(c["metadata"]["failure_mode"] == "cross_modal_language_mismatch" for c in cases)
+
+
+def test_detect_paywall_offer_mismatch_and_funnel_redirect_error():
+    from evals.promptfoo.error_discovery import (
+        detect_funnel_redirect_error,
+        detect_paywall_offer_mismatch,
+        discover_failure_modes,
+    )
+
+    assert detect_paywall_offer_mismatch("Start your 7-day free trial", intro_offer_active=False) is True
+    assert detect_paywall_offer_mismatch("月額¥980プラン", intro_offer_active=False) is False
+    assert detect_paywall_offer_mismatch("Start your 7-day free trial", intro_offer_active=True) is False
+    assert detect_funnel_redirect_error(400) is True
+    assert detect_funnel_redirect_error(302) is False
+
+    report = discover_failure_modes([
+        {"pillar": "revenue", "text": "7日間無料トライアル", "intro_offer_active": False, "is_synthetic": False},
+        {"pillar": "revenue", "text": "/go/anicca", "redirect_status": 400, "is_synthetic": False},
+    ])
+    assert "paywall_free_trial_offer_mismatch" in report["clusters"]
+    assert "funnel_redirect_http_error" in report["clusters"]

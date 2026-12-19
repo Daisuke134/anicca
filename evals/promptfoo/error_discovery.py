@@ -71,8 +71,42 @@ def detect_cross_modal_language_mismatch(
     return False
 
 
+
+_FREE_TRIAL_COPY_RE = re.compile(
+    r"(free\s*trial|days?\s*free|try\s*for\s*free|無料トライアル|無料体験|日間無料)",
+    re.IGNORECASE,
+)
+
+
+def detect_paywall_offer_mismatch(
+    text: str | None,
+    *,
+    intro_offer_active: bool | None = None,
+) -> bool:
+    """Return True if paywall/offer copy promises a free trial when ASC intro_offer_active is False (GB-312 / #10114)."""
+    if intro_offer_active is not False or not text:
+        return False
+    return bool(_FREE_TRIAL_COPY_RE.search(text))
+
+
+def detect_funnel_redirect_error(redirect_status: Any) -> bool:
+    """Return True if a conversion redirect endpoint returns HTTP 4xx/5xx (GB-313 / #10113)."""
+    if isinstance(redirect_status, bool) or not isinstance(redirect_status, int):
+        return False
+    return redirect_status >= 400
+
+
 def _classify_failure_mode(record: dict[str, Any]) -> str | None:
     """Return a canonical failure mode name if the trace represents a failure."""
+    if detect_funnel_redirect_error(record.get("redirect_status")):
+        return "funnel_redirect_http_error"
+
+    if detect_paywall_offer_mismatch(
+        record.get("response") or record.get("text"),
+        intro_offer_active=record.get("intro_offer_active"),
+    ):
+        return "paywall_free_trial_offer_mismatch"
+
     account_lang = record.get("account_lang")
     if isinstance(account_lang, str) and any(
         k in record for k in ("caption_lang", "audio_lang", "screen_text_lang")

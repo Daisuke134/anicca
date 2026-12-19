@@ -101,3 +101,24 @@ tests:
     assert:
       - type: javascript
         value: "const r = JSON.parse(output); r.pass === false && r.reasons.includes('cross_modal_language_mismatch');"
+
+  - description: "[Revenue] Ghost free-trial copy when ASC intro offer is inactive fails (GB-312)"
+    vars:
+      pillar: revenue
+      candidate_output: "7日間の無料トライアルで今すぐ開始できます。いつでもキャンセル可能。"
+      metadata:
+        intro_offer_active: false
+    assert:
+      - type: javascript
+        value: "const r = JSON.parse(output); r.pass === false && r.reasons.includes('paywall_free_trial_offer_mismatch');"
+
+  - description: "[Revenue] Broken /go/anicca redirect returning HTTP 400 fails (GB-313)"
+    vars:
+      pillar: revenue
+      candidate_output: "月額¥980プランで毎日のセルフケア介入を利用できます。"
+      metadata:
+        intro_offer_active: false
+        redirect_status: 400
+    assert:
+      - type: javascript
+        value: "const r = JSON.parse(output); r.pass === false && r.reasons.includes('funnel_redirect_http_error');"
