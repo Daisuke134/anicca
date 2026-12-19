@@ -37,19 +37,16 @@ class VoiceLocaleTests(unittest.TestCase):
         self.check_control(chat, "v13-chat-retry", "Couldn't get a reply just now.", "Retry")
         self.assertIn("v13-chat-offline", chat)
 
-    def test_live_and_manual_actions(self):
-        voice = controls("VoiceDuet.swift")
-        for selector, labels in [
-            ("v13-duet-live-start", ["Start live conversation"]),
-            ("v13-duet-live-stop", ["Stop live conversation"]),
-            ("v13-duet-mic", ["Stop", "Speak"]),
-            ("v13-duet-send", ["Retry", "Send"]),
-            ("v13-duet-play", ["Stop speaking", "Play voice"]),
-        ]:
-            with self.subTest(selector=selector):
-                self.check_control(voice, selector, *labels)
-        self.assertIn("v13-duet-input", voice)
-
+    def test_native_voice_actions_are_localized(self):
+        source = (VIEWS / "VoiceDuet.swift").read_text(encoding="utf-8")
+        for name, expected in [("consentLabel", "Allow and call"), ("hangUpLabel", "End call"),
+                               ("retryLabel", "Call"), ("revokeLabel", "Withdraw live-audio consent")]:
+            with self.subTest(name=name):
+                body = re.search(r"private var " + name + r": String \{([\s\S]*?)\n    \}", source)
+                self.assertIsNotNone(body)
+                self.check_control({name: body.group(1)}, name, expected)
+        for selector in ("v13-duet-live-start", "v13-duet-live-stop"):
+            self.assertIn(selector, controls("VoiceDuet.swift"))
 
 if __name__ == "__main__":
     unittest.main()

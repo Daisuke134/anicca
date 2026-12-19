@@ -19,14 +19,6 @@ struct V13MenuSheet: View {
         NavigationStack {
             List {
                 Section {
-                    NavigationLink {
-                        VoiceDuet()
-                    } label: {
-                        Label(copy.text(UICopyIntent.menuVoice), systemImage: "waveform")
-                    }
-                    .accessibilityIdentifier("v13-duet-open")
-                }
-                Section {
                     if state.habits.isEmpty {
                         Text(copy.text(UICopyIntent.menuHabitsEmpty))
                             .font(.footnote)

@@ -275,9 +275,7 @@ struct ChatView: View {
         return client
     }
 
-    @StateObject private var dictation = DuetAudio()
     @StateObject private var scrollTracker = ChatScrollTracker()
-    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var focused: Bool
 
@@ -484,9 +482,6 @@ struct ChatView: View {
                 }
             }
         }
-        .onChange(of: scenePhase) { phase in
-            if phase == .background || (phase == .inactive && !dictation.busy) { dictation.stopAll() }
-        }
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 if focused {
@@ -501,7 +496,7 @@ struct ChatView: View {
         .sheet(isPresented: $showGate, onDismiss: { V13Analytics.tabViewed(0) }) { gateSheet }
         .sheet(isPresented: $showVoice, onDismiss: { V13Analytics.tabViewed(0) }) {
             NavigationStack {
-                VoiceDuet()
+                VoiceDuet(autoStart: true)
                 .analyticsScreen(.v13Voice, flowID: "v13-chat-sheet")
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
@@ -525,7 +520,7 @@ struct ChatView: View {
         }
         // キーボードが開いたまま面談に入ると、閉じた後もキーボードが残りタブバーを覆う不具合の修正 (12/8)
         .onChange(of: showInterview) { shown in if shown { focused = false } }
-        .onDisappear { dictation.stopAll(); focused = false; V13Analytics.chatClosed() }   // 別タブに移るときもキーボードを閉じる
+        .onDisappear { focused = false; V13Analytics.chatClosed() }   // 別タブに移るときもキーボードを閉じる
         .task {
             guard let b = ManagerConfig.baseURL else { return }
             await ChatClient(baseURL: b).warmUp()
@@ -608,7 +603,7 @@ struct ChatView: View {
     }
 
     private var interviewBanner: some View {
-        Button { dictation.stopAll(); focused = false; showInterview = true } label: {
+        Button { focused = false; showInterview = true } label: {
             Label(L10n.t6(ja: "5問の面談をはじめる", en: "Start a five-question interview",
                 es: "Iniciar entrevista de 5 preguntas", fr: "Entretien en 5 questions",
                 de: "Gespräch mit 5 Fragen starten", ptBR: "Iniciar entrevista de 5 perguntas"), systemImage: "newspaper")
@@ -633,7 +628,6 @@ struct ChatView: View {
         ZStack(alignment: .top) {
             HStack(spacing: 0) {
                 Button {
-                    dictation.stopAll()
                     focused = false
                     showMenu = true
                 } label: {
@@ -653,7 +647,6 @@ struct ChatView: View {
                 Spacer()
                 HStack(spacing: 4) {
                     Button {
-                        dictation.stopAll()
                         focused = false
                         showVoice = true
                     } label: {
@@ -665,7 +658,6 @@ struct ChatView: View {
                     .accessibilityIdentifier("v13-voice-call")
                     .disabled(pending > 0)
                     Button {
-                        dictation.stopAll()
                         focused = false
                         onGift()
                     } label: {
@@ -721,8 +713,6 @@ struct ChatView: View {
         [L10n.t("いまから行ってくる", "Doing it now"), L10n.t("あとでやる", "Later"), L10n.t("ちょっとつらい", "Feeling low")]
     }
 
-    private var dictating: Bool { dictation.busy || dictation.listening }
-
     // The vertical field inserts a newline for Return. A pasted block can contain
     // any number of newlines and must remain editable without spending a turn.
     private var composerText: Binding<String> {
@@ -731,7 +721,7 @@ struct ChatView: View {
         let editor = composerID
         return Binding(get: { draft }, set: { edited in
             guard editor == composerID else { return }
-            if focused, !dictating, edited == draft + "\n" {
+            if focused, edited == draft + "\n" {
                 send()
             } else {
                 draft = edited
@@ -741,9 +731,6 @@ struct ChatView: View {
 
     private var inputBar: some View {
         VStack(spacing: 3) {
-            if let error = dictation.errorMessage {
-                Text(error).font(.footnote).foregroundStyle(.secondary)
-            }
             HStack(alignment: .bottom, spacing: 0) {
                 addMenu
                 if focused {
@@ -764,11 +751,10 @@ struct ChatView: View {
                     .font(.body)
                     .submitLabel(.send)
                     .onSubmit { [editor = composerID] in send(editor: editor) }
-                    .disabled(dictating)
                     .frame(minHeight: 44)
                     .accessibilityIdentifier("v13-chat-input")
                     .id(composerID)
-                if canSend && !dictating {
+                if canSend {
                     Button { send() } label: {
                         Image(systemName: "arrow.up.circle.fill").font(.system(size: 29))
                             .frame(width: 44, height: 44)
@@ -777,28 +763,6 @@ struct ChatView: View {
                         es: "Enviar", fr: "Envoyer",
                         de: "Senden", ptBR: "Enviar"))
                     .accessibilityIdentifier("v13-chat-send")
-                } else {
-                    Button {
-                        if dictating { dictation.stopListening() }
-                        else {
-                            focused = false
-                            dictation.listen(lang: L10n.lang) { line in
-                                guard active else { return }
-                                draft = line.replacingOccurrences(of: "\n", with: " ")
-                            }
-                        }
-                    } label: {
-                        Image(systemName: dictating ? "stop.circle.fill" : "mic")
-                            .font(.system(size: 19))
-                            .frame(width: 44, height: 44)
-                    }
-                    .accessibilityLabel(dictating ? L10n.t6(ja: "音声入力を止める", en: "Stop dictation",
-                        es: "Detener dictado", fr: "Arrêter la dictée",
-                        de: "Diktat beenden", ptBR: "Parar ditado")
-                                                 : L10n.t6(ja: "音声入力", en: "Dictate message",
-                                                     es: "Dictar mensaje", fr: "Dicter un message",
-                                                     de: "Nachricht diktieren", ptBR: "Ditar mensagem"))
-                    .accessibilityIdentifier("v13-chat-dictate")
                 }
             }
             .buttonStyle(.plain)
@@ -818,7 +782,7 @@ struct ChatView: View {
             }
             .disabled(pending > 0 || canSend)
             .accessibilityIdentifier("v13-comedy")
-            Button { dictation.stopAll(); focused = false; showInterview = true } label: {
+            Button { focused = false; showInterview = true } label: {
                 Label(L10n.t("面談", "Interview"), systemImage: "newspaper")
             }
             Section(L10n.t("定型返信", "Quick replies")) {
@@ -839,7 +803,6 @@ struct ChatView: View {
             Image(systemName: "plus").font(.system(size: 20))
                 .frame(width: 44, height: 44)
         }
-        .disabled(dictating)
         .accessibilityLabel(L10n.t6(ja: "会話のメニュー", en: "Chat options",
             es: "Opciones de chat", fr: "Options de discussion",
             de: "Chatoptionen", ptBR: "Opções da conversa"))
@@ -860,7 +823,7 @@ struct ChatView: View {
     private func send(editor: UUID? = nil) {
         guard editor == nil || editor == composerID else { return }
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard active, !dictating, !text.isEmpty else { return }   // 返答待ちでも送れる
+        guard active, !text.isEmpty else { return }   // 返答待ちでも送れる
         if quotaReached() { showGate = true; return }
         quotaCount()
         composerID = UUID()
