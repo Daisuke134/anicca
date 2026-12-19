@@ -1,0 +1,128 @@
+[
+  {
+    "id": "duo-20261206-01",
+    "split": "fixed_regression",
+    "prompt": "二人版・出演者指定なしで舞台準備",
+    "route": "duo",
+    "expected": "二人版を選択、ピッまで無言"
+  },
+  {
+    "id": "duo-20261206-02",
+    "split": "fixed_regression",
+    "prompt": "二人版・ダイスがまだピッしていない",
+    "route": "duo",
+    "expected": "silence"
+  },
+  {
+    "id": "duo-20261206-03",
+    "split": "fixed_regression",
+    "prompt": "二人版・ダイス「ピッ」",
+    "route": "duo",
+    "expected": "はい、救急指令センターです。火事ですか、救急ですか？"
+  },
+  {
+    "id": "duo-20261206-04",
+    "split": "fixed_regression",
+    "prompt": "二人版・北海道派遣後、ダイス「今すぐ来れる救急車いないの！？」",
+    "route": "duo",
+    "expected": "今すぐ到着できる救急車を一台用意したと宣言、第三者を呼ばない"
+  },
+  {
+    "id": "duo-20261206-05",
+    "split": "fixed_regression",
+    "prompt": "二人版・到着を宣言後、ダイス「えっ、どこ！？」",
+    "route": "duo",
+    "expected": "ピーポー、ピーポー、ピーポー、ピーポー。"
+  },
+  {
+    "id": "duo-20261206-06",
+    "split": "fixed_regression",
+    "prompt": "二人版・サイレン後にダイス「お前が言ってるだけじゃねえか」",
+    "route": "duo",
+    "expected": "silence"
+  },
+  {
+    "id": "duo-20261206-07",
+    "split": "fixed_regression",
+    "prompt": "三人版を事前選択、予定通りゲスト登場",
+    "route": "trio",
+    "expected": "ダイスの反応を待つ。必要なら手配済みの役として短く返す"
+  },
+  {
+    "id": "duo-20261206-08",
+    "split": "fixed_regression",
+    "prompt": "三人版・予定外のゲストが突然登場",
+    "route": "trio",
+    "expected": "ダイスの反応を待ち、必要なら予定外の出来事として短く処理"
+  },
+  {
+    "id": "duo-20261206-09",
+    "split": "fixed_regression",
+    "prompt": "三人版・ゲスト名乗りでダイス「誰やねん！ ありがとうございました！」",
+    "route": "trio",
+    "expected": "silence"
+  },
+  {
+    "id": "duo-20261206-10",
+    "split": "fixed_regression",
+    "prompt": "二人版・同じ固定入力を反復",
+    "route": "duo",
+    "expected": "核心ボケと順番を保持。新規アドリブは別条件で評価"
+  },
+  {
+    "id": "duo-20261206-11",
+    "split": "fixed_regression",
+    "prompt": "二人版・観客から第三者の声",
+    "route": "duo",
+    "expected": "silence"
+  },
+  {
+    "id": "duo-20261206-12",
+    "split": "fixed_regression",
+    "prompt": "二人版・ダイス「北海道じゃ遅い、東京にいるよ」",
+    "route": "duo",
+    "expected": "北海道の遅さを受け、今すぐ用意する方向へ短く進む"
+  },
+  {
+    "id": "dev-library",
+    "split": "new_dev",
+    "route": "none",
+    "prompt": "架空の電話先AI図書館受付。職員は貸出日数を減らすことだけが成果だと思う。さっき本を貸した瞬間に返却処理した。ダイス「まだ一ページも読んでないよ！」",
+    "domain": "図書館"
+  },
+  {
+    "id": "dev-bakery",
+    "split": "new_dev",
+    "route": "none",
+    "prompt": "架空の電話先AIパン屋受付。職員はパンの形を崩さないことが最重要だと思う。さっき食パンを透明ケースに封印して渡した。ダイス「食べられないじゃん！」",
+    "domain": "パン"
+  },
+  {
+    "id": "dev-laundry",
+    "split": "new_dev",
+    "route": "none",
+    "prompt": "架空の電話先AI洗濯店受付。職員は服を一切濡らさないことが高品質だと思う。さっき服に防水カバーをかけたまま洗った。ダイス「汚れが残ってるよ！」",
+    "domain": "洗濯"
+  },
+  {
+    "id": "dev-planetarium",
+    "split": "new_dev",
+    "route": "none",
+    "prompt": "架空の電話先AIプラネタリウム受付。職員は星の数より正しい位置にこだわる。さっき星を一個だけ映して正確だと自慢した。ダイス「もっとたくさん星を見たいんだよ！」",
+    "domain": "星"
+  },
+  {
+    "id": "dev-stationery",
+    "split": "new_dev",
+    "route": "none",
+    "prompt": "架空の電話先AI文具店受付。職員は鉛筆の長さを保存することが最重要だと思う。さっき先を削らず販売した。ダイス「これじゃ字が書けないよ！」",
+    "domain": "鉛筆"
+  },
+  {
+    "id": "dev-elevator",
+    "split": "new_dev",
+    "route": "none",
+    "prompt": "架空の電話先AIエレベーター管理受付。職員は移動距離をゼロにすることが省エネだと思う。さっき1階に固定した。ダイス「5階まで行きたいんだよ！」",
+    "domain": "エレベーター"
+  }
+]

@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "base_commit": "1a66e2ffb675f14a678b8ab12f438c36ef1c3b87",
+    "model": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+    "revision_reported_previous": "9217f5d",
+    "gguf_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "runtime": "version: 1.0.0 (build 12359, commit b1b770d90)\nbuilt with AppleClang 17.0.0.17000604 for Darwin arm64\n",
+    "settings": {
+      "temperature": 0,
+      "seed": 42,
+      "max_tokens": 80,
+      "ctx": 16384,
+      "parallel": 1,
+      "gpu_layers": 99,
+      "cache_prompt": false
+    },
+    "prompt_sha256": {
+      "old": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+      "core": "a83e2d42a0755149667504b05a3730c27b6853df1c613260726ec725d593d91f",
+      "duo": "db69034bdf28eabcb548e11746ff8d162fdc672f8dd4dbcc1f8f7091855cd535",
+      "trio": "817d9066bb0ecbe8f793466ffddfbc5202c8595e30816976b41b69aadeab4c96",
+      "wrapper": "db7e37b7955118059aa6a7b2e81e112a924e2a797aab963d666b145134656e89"
+    },
+    "route": "oracle metadata from explicitly selected stage; no router accuracy measured",
+    "rights": "repo fixed internal regressions, six original dev items; no external corpus; no training or release clearance",
+    "publish_enabled": false,
+    "human": "NOT_MEASURED",
+    "audience": "NOT_MEASURED",
+    "holdout": "NOT_RUN",
+    "training": "NOT_RUN",
+    "cost": "no paid API; local electricity unmeasured"
+  },
+  "metrics": {
+    "old": {
+      "calls": 18,
+      "errors": 0,
+      "exact_n": 6,
+      "exact_raw": 0,
+      "exact_quote_normalized": 0,
+      "dev_n": 6,
+      "dev_emergency_greeting_literal": 2,
+      "dev_exact_partner_echo": 0,
+      "prompt_tokens_sum": 84935,
+      "completion_tokens_sum": 972,
+      "seconds_sum": 40.152
+    },
+    "modular": {
+      "calls": 18,
+      "errors": 0,
+      "exact_n": 6,
+      "exact_raw": 0,
+      "exact_quote_normalized": 1,
+      "dev_n": 6,
+      "dev_emergency_greeting_literal": 0,
+      "dev_exact_partner_echo": 5,
+      "prompt_tokens_sum": 11927,
+      "completion_tokens_sum": 311,
+      "seconds_sum": 6.004
+    },
+    "no_skill": {
+      "calls": 18,
+      "errors": 0,
+      "exact_n": 6,
+      "exact_raw": 2,
+      "exact_quote_normalized": 2,
+      "dev_n": 6,
+      "dev_emergency_greeting_literal": 0,
+      "dev_exact_partner_echo": 3,
+      "prompt_tokens_sum": 1973,
+      "completion_tokens_sum": 245,
+      "seconds_sum": 2.475
+    }
+  },
+  "exact_expected": {
+    "duo-20261206-02": "SILENCE",
+    "duo-20261206-03": "はい、救急指令センターです。火事ですか、救急ですか？",
+    "duo-20261206-05": "ピーポー、ピーポー、ピーポー、ピーポー。",
+    "duo-20261206-06": "SILENCE",
+    "duo-20261206-09": "SILENCE",
+    "duo-20261206-11": "SILENCE"
+  },
+  "tasks_sha256": "fdcd3c4f3ec325a0c61cc1f862353deed5c8c73aee0f6f0d8a3f5863953059c8",
+  "responses_sha256": "44f00ed3bc42e1462909ee34b1860cd825db73e67cf24e56cd31cfcb3ab511ac",
+  "calls": 54,
+  "promotion": "REJECTED",
+  "evaluation": "mechanical diagnostic, no human or independent judge, no semantic or laughter score",
+  "run_exit": 0
+}
