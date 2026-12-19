@@ -124,17 +124,21 @@ test("PostHog capture rejects non-success responses without exposing the project
   );
 });
 
-test("Anicca app slug rejects missing ct without capture or redirect", async () => {
-  let captures = 0;
-  const handler = makeMarketingGoHandler({
-    products,
-    persist: async () => {},
-    capturePostHog: async () => { captures += 1; },
-  });
-  const response = await handler(event("anicca", "GET", { ct: " " }));
-  assert.equal(response.statusCode, 400);
-  assert.equal(response.headers.location, undefined);
-  assert.equal(captures, 0);
+test("Anicca app slug without ct still redirects to the App Store with a default campaign", async () => {
+  for (const query of [undefined, {}, { ct: " " }]) {
+    const captures = [];
+    const handler = makeMarketingGoHandler({
+      products,
+      providerToken: "1",
+      persist: async () => {},
+      capturePostHog: async (c) => { captures.push(c); },
+    });
+    const response = await handler(event("anicca", "GET", query));
+    assert.equal(response.statusCode, 302);
+    assert.equal(response.headers.location, "https://apps.apple.com/app/id6755129214?ct=anicca_go_direct&pt=93486075&mt=8");
+    assert.equal(captures.length, 1);
+    assert.equal(captures[0].properties.ct, "anicca_go_direct");
+  }
 });
 
 test("Anicca app slug fails closed if PostHog does not accept the event", async () => {
