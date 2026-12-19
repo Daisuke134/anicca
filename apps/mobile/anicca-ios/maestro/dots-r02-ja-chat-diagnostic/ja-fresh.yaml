@@ -1,0 +1,43 @@
+appId: ai.anicca.app.ios
+name: JA exact fresh diagnostic
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    permissions: { all: deny }
+    arguments: { uiTesting: "true", UITESTING: "true", ANICCA_LANG: ja }
+- extendedWaitUntil: { visible: { id: "v13-s00-continue" }, timeout: 30000 }
+- tapOn: { id: "v13-s00-continue", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-consent-agree" }, timeout: 22000 }
+- assertNotVisible: { id: "v13-s15-input" }
+- assertNotVisible: { id: "v13-paywall-real" }
+- assertNotVisible: { id: "paywall-entry-continue" }
+- assertNotVisible: { id: "paywall-plan-cta" }
+- tapOn: { id: "v13-consent-agree", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 30000 }
+- extendedWaitUntil: { visible: { id: "v13-chat-first-message" }, timeout: 12000 }
+- extendedWaitUntil: { visible: { id: "v13-muse-header" }, timeout: 12000 }
+- extendedWaitUntil: { visible: { id: "v13-voice-call" }, timeout: 12000 }
+- assertNotVisible: { id: "v13-tab-3" }
+- assertNotVisible: { id: "v13-gate" }
+- assertNotVisible: { id: "v13-chat-limit" }
+- assertVisible: { id: "v13-tab-0", text: "^ホーム$" }
+- assertVisible: { id: "v13-tab-1", text: "^面談$" }
+- assertVisible: { id: "v13-tab-2", text: "^これから$" }
+- assertVisible: { id: "v13-tab-4", text: "^紹介$" }
+- takeScreenshot: ja-home
+- takeScreenshot: ja-fresh-01-chat-ready
+- tapOn: { id: "v13-chat-input", retryTapIfNoChange: false }
+- takeScreenshot: ja-fresh-02-composer-focused
+- inputText: "Preview chat check"
+- takeScreenshot: ja-fresh-03-input-complete
+- extendedWaitUntil: { visible: { id: "v13-chat-send" }, timeout: 12000 }
+- assertNotVisible: { id: "v13-gate" }
+- assertNotVisible: { id: "v13-chat-limit" }
+- tapOn: { id: "v13-chat-send", retryTapIfNoChange: false }
+- takeScreenshot: ja-fresh-04-send-tapped
+- extendedWaitUntil: { visible: { text: "^Preview chat check$" }, timeout: 10000 }
+- assertNotVisible: { id: "v13-chat-send" }
+- assertNotVisible: { id: "v13-gate" }
+- assertNotVisible: { id: "v13-chat-limit" }
+- takeScreenshot: ja-chat-submit
