@@ -28,10 +28,12 @@ class FakeProvider:
 
 
 class FakeControls:
-    def __init__(self, *, deny=None, expiry=140, arm=True):
+    def __init__(self, *, deny=None, expiry=140, arm=True, begin=True):
         self.deny = deny
         self.lease = Lease('synthetic-lease', expiry)
         self.arm_result = arm
+        self.begin_result = begin
+        self.begins = []
         self.reservations = []
         self.arms = []
         self.aborts = []
@@ -41,6 +43,10 @@ class FakeControls:
         if self.deny:
             raise VoiceError(self.deny)
         return self.lease
+
+    def begin(self, lease):
+        self.begins.append(lease)
+        return self.begin_result
 
     def arm(self, lease, session):
         self.arms.append((lease, session))
@@ -81,10 +87,37 @@ class LiveVoiceBrokerTest(unittest.TestCase):
                 GatedLiveVoice(provider, controls, now=lambda: 100).start('authenticated owner', OFFER)
             self.assertEqual(provider.creates, 0)
 
+    def test_reservation_revoked_after_reserve_never_starts_provider(self):
+        for allowed, status in ((False, 403), (None, 503), (1, 503)):
+            with self.subTest(allowed=allowed):
+                controls, provider = FakeControls(begin=allowed), FakeProvider()
+                with self.assertRaises(VoiceError) as ctx:
+                    GatedLiveVoice(provider, controls, now=lambda: 100).start('owner', OFFER)
+                self.assertEqual(ctx.exception.status, status)
+                self.assertEqual(provider.creates, 0)
+                self.assertEqual(controls.begins, [controls.lease])
+                self.assertFalse(controls.arms)
+
+    def test_old_control_or_expiry_during_renewal_is_fail_closed(self):
+        for missing in (True, False):
+            with self.subTest(missing=missing):
+                now = [100]
+                controls, provider = FakeControls(), FakeProvider()
+                def late(_lease):
+                    now[0] = 141
+                    return True
+                controls.begin = None if missing else late
+                with self.assertRaises(VoiceError) as ctx:
+                    GatedLiveVoice(provider, controls, now=lambda: now[0]).start('owner', OFFER)
+                self.assertEqual(ctx.exception.status, 503)
+                self.assertEqual(provider.creates, 0)
+                self.assertEqual(controls.aborts, [(controls.lease, None)])
+
     def test_provider_answer_is_returned_only_after_watchdog_is_armed(self):
         controls, provider = FakeControls(), FakeProvider()
         answer = GatedLiveVoice(provider, controls, now=lambda: 100).start('authenticated owner', OFFER)
         self.assertEqual(answer, {'answer_sdp': AUDIO, 'session_id': 'synthetic-opaque-session'})
+        self.assertEqual(controls.begins, [controls.lease])
         self.assertEqual(controls.arms, [(controls.lease, 'synthetic-opaque-session')])
         self.assertEqual(provider.creates, 1)
         self.assertFalse(controls.aborts)
