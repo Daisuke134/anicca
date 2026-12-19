@@ -4,6 +4,7 @@ Run from any directory with Python 3 + reportlab, then run the marketing tests.
 from pathlib import Path
 from html import escape
 import json, hashlib
+from urllib.parse import quote
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
@@ -19,12 +20,21 @@ for locale, filename, home, alternate in [('en','about.html','/en','/about/ja'),
     org={"@type":"Organization","name":"Anicca","url":"https://aniccaai.com/"}
     person={"@type":"Person","name":data['name'],"url":f"https://aniccaai.com{route}","jobTitle":d['role'],"description":d['intro'],"email":data['email'],"sameAs":["https://github.com/Daisuke134","https://jp.linkedin.com/in/daisuke-narita","https://advancedconsciousness.org/daisuke-narita/"],"worksFor":org,"founderOf":org}
     ld=json.dumps({"@context":"https://schema.org","@type":"ProfilePage","dateModified":data['updated'],"mainEntity":person},ensure_ascii=False)
+    if ja:
+        inquiry_subject='Anicca — ご相談'
+        inquiry_body='お名前／会社・立場:\nテーマ（プロダクト／研究／協業）:\n実現したいこと・時期／予算感:\n返信先メール:\n\n機密情報・第三者の個人データはメールに含めないでください。'
+        touch_extra='メールには次の4行を入れてください: ①お名前／会社・立場、②テーマ（プロダクト／研究／協業）、③実現したいこと・時期／予算感、④返信先メール。機密情報・第三者の個人データはメールに含めないでください。このページのメールリンクには、その4行が入力済みです。'
+    else:
+        inquiry_subject='Anicca — inquiry'
+        inquiry_body='Name / company and role:\nTopic (product / research / collaboration):\nWhat you want to achieve, and timing / budget:\nReply-to email:\n\nPlease leave confidential or third-party personal data out of email.'
+        touch_extra='Email with four lines: your name / company and role, the topic (product, research or collaboration), what you want to achieve and your timing / budget, and your reply-to email. Please leave confidential or third-party personal data out of email. The email link on this page is prefilled with those four lines.'
+    inquiry_mailto=f"mailto:{data['email']}?subject={quote(inquiry_subject)}&amp;body={quote(inquiry_body)}"
     html=f'''<!doctype html>
 <html lang="{locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)}</title><meta name="description" content="{E(description,quote=True)}"><link rel="canonical" href="https://aniccaai.com{route}"><link rel="alternate" hreflang="en" href="https://aniccaai.com/about"><link rel="alternate" hreflang="ja" href="https://aniccaai.com/about/ja"><link rel="alternate" hreflang="x-default" href="https://aniccaai.com/about"><meta property="og:title" content="{E(title,quote=True)}"><meta property="og:description" content="{E(description,quote=True)}"><meta property="og:url" content="https://aniccaai.com{route}"><meta property="og:type" content="profile"><link rel="stylesheet" href="/assets/manager-site/styles.css"><script type="application/ld+json">{ld}</script></head>
 <body class="founder-profile"><nav aria-label="{'メインナビゲーション' if ja else 'Main navigation'}"><a class="brand" href="{home}">Anicca.</a><div class="navlinks"><a href="/blog">{'記事' if ja else 'Articles'}</a><a href="{'/dais/ja' if ja else '/dais'}">{'製品' if ja else 'Products'}</a><a href="{route}" aria-current="page">{'創業者' if ja else 'About'}</a><a href="{alternate}" lang="{'en' if ja else 'ja'}">{'EN' if ja else 'JA'}</a></div></nav>
-<main class="wrap"><header class="founder-header"><h1>Daisuke Narita</h1><p class="lead">{E(d['intro'])}</p><div class="actions"><a class="btn" href="/cv.pdf">{'履歴書 PDF（英語）' if ja else 'Download résumé (PDF)'}</a><a href="mailto:{data['email']}">{'お問い合わせ' if ja else 'Contact me'}</a></div><p class="subtle">{'更新日' if ja else 'Updated'} {data['updated']} · {'事業・研究に関するご連絡' if ja else 'Business and research inquiries'}: <a href="mailto:{data['email']}">{data['email']}</a></p></header>
+<main class="wrap"><header class="founder-header"><h1>Daisuke Narita</h1><p class="lead">{E(d['intro'])}</p><div class="actions"><a class="btn" href="/cv.pdf">{'履歴書 PDF（英語）' if ja else 'Download résumé (PDF)'}</a><a href="{inquiry_mailto}">{'お問い合わせ' if ja else 'Contact me'}</a></div><p class="subtle">{'更新日' if ja else 'Updated'} {data['updated']} · {'事業・研究に関するご連絡' if ja else 'Business and research inquiries'}: <a href="{inquiry_mailto}">{data['email']}</a></p></header>
 <p class="founder-ownership">{E(d['ownership'])}</p>{body}
-<section class="section"><h2>{'一緒に取り組むご相談' if ja else 'Get in touch'}</h2><p>{'プロダクト、研究、協業については、事業用の窓口にご連絡ください。' if ja else 'For conversations about products, research or collaboration, use my public business contact.'}</p><a href="mailto:{data['email']}">{data['email']}</a><div class="founder-links"><a href="https://github.com/Daisuke134">GitHub</a><a href="https://jp.linkedin.com/in/daisuke-narita">LinkedIn</a><a href="/cv.pdf">{'履歴書 PDF（英語）' if ja else 'Résumé PDF'}</a></div></section></main><footer><div class="bottom"><a href="{home}">Anicca</a><span>© 2026 Anicca · Daisuke Narita</span><a href="{'/privacy/ja' if ja else '/privacy/en'}">{'プライバシー' if ja else 'Privacy'}</a></div></footer></body></html>\n'''
+<section class="section"><h2>{'一緒に取り組むご相談' if ja else 'Get in touch'}</h2><p>{'プロダクト、研究、協業については、事業用の窓口にご連絡ください。' if ja else 'For conversations about products, research or collaboration, use my public business contact.'} {touch_extra}</p><a href="{inquiry_mailto}">{data['email']}</a><div class="founder-links"><a href="https://github.com/Daisuke134">GitHub</a><a href="https://jp.linkedin.com/in/daisuke-narita">LinkedIn</a><a href="/cv.pdf">{'履歴書 PDF（英語）' if ja else 'Résumé PDF'}</a></div></section></main><footer><div class="bottom"><a href="{home}">Anicca</a><span>© 2026 Anicca · Daisuke Narita</span><a href="{'/privacy/ja' if ja else '/privacy/en'}">{'プライバシー' if ja else 'Privacy'}</a></div></footer></body></html>\n'''
     (P/'pages'/filename).write_text(html)
 # Deterministic public PDF. The JSON is the shared factual input, not a private application resume.
 font=Path('/usr/share/fonts/truetype/liberation')
