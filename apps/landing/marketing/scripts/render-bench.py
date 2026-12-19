@@ -606,6 +606,13 @@ th{{position:sticky;top:0;background:#e4ebe1;z-index:1}}td:first-child,th:first-
 td:first-child{{background:#faf9f5}}th:first-child{{z-index:2}}
 #guide{{padding:clamp(18px,4vw,42px);background:#e8efe4;margin:35px 0}}.mb footer{{font-size:15px;border-top:1px solid var(--line);padding:22px 0}}
 {css}
+@media(max-width:240px){{
+.mb{{overflow-wrap:anywhere}}
+.mb header{{flex-wrap:wrap}}
+.mb .ex-row{{grid-template-columns:minmax(0,1fr) auto;row-gap:3px}}
+.mb .ex-row>div{{grid-column:1/-1;grid-row:2}}
+.mb .wide :is(th,td):first-child{{left:auto}}
+}}
 {(D/'explorer.css').read_text()}
 </style></head><body><main class="mb"><header><a href="/{lang}">Anicca　/　ManagerBench</a><a href="{other}">{t("日本語","English")}</a></header>
 <span class="label">Anicca Research　·　2026.12.15</span>
