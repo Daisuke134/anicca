@@ -81,20 +81,32 @@ struct InterviewHomeView: View {
             // タブは何度も開く画面なので待機 (呼吸) だけ。大きな動きは達成の瞬間に取っておく。
             MascotView(expression: "excited", height: 120)
                 .accessibilityIdentifier("v13-ivtab-mascot")
-            Text(L10n.t("面談で、わたしはもっとあなたを知れる", "Interviews help me know you better"))
+            Text(L10n.t6(
+                    ja: "面談で、わたしはもっとあなたを知れる", en: "Interviews help me know you better",
+                    es: "Con una entrevista puedo conocerte mejor", fr: "Un entretien m’aide à mieux te connaître",
+                    de: "Im Gespräch lerne ich dich besser kennen", ptBR: "A entrevista me ajuda a conhecer você melhor"))
                 .padding(.top, 8)
                 .font(.title2.bold())
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Theme.ink)
                 .padding(.horizontal, 24)
-            Text(L10n.t("5問だけの短い面談。答えるほど、あなたのツインが正確になるよ", "A short 5-question interview. Every answer makes your twin more accurate"))
+            Text(L10n.t6(
+                    ja: "5問までの短い面談。いつでも閉じられるよ。", en: "A short interview with up to five questions. You can close it whenever you want.",
+                    es: "Una entrevista breve de hasta cinco preguntas. Puedes cerrarla cuando quieras.",
+                    fr: "Un entretien court, avec cinq questions au maximum. Tu peux le fermer quand tu veux.",
+                    de: "Ein kurzes Gespräch mit bis zu fünf Fragen. Du kannst es jederzeit schließen.",
+                    ptBR: "Uma entrevista rápida, com até cinco perguntas. Você pode sair quando quiser."))
                 .font(.subheadline)
                 .foregroundStyle(Theme.grey)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
                 .padding(.top, 8)
             Spacer()
-            Button { showInterview = true } label: { Text(L10n.t("面談をはじめる", "Start interview")) }
+            Button { showInterview = true } label: {
+                Text(L10n.t6(
+                    ja: "面談をはじめる", en: "Start interview", es: "Empezar la entrevista",
+                    fr: "Commencer l’entretien", de: "Gespräch beginnen", ptBR: "Começar a entrevista"))
+            }
                 .buttonStyle(ChunkyButtonStyle())
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .padding(.horizontal, 24)
