@@ -1,4 +1,4 @@
-# E2E GATE 02 — the V13 soft paywall after onboarding advances through the
+# E2E GATE 02 — the Plans button in the V13 menu advances through the
 # 3 intro steps to the real RevenueCat plan screen and enforces the 1.12.1+
 # PaywallPlanDisplay contract: Annual (default, Best Value badge, 3-day free
 # trial timeline) and Monthly are visible; Weekly and Lifetime are hidden.
@@ -10,6 +10,27 @@ tags: [e2e-gate]
 - clearState
 - clearKeychain
 - runFlow: _gate_onboarding_to_paywall.yaml
+- extendedWaitUntil:
+    visible:
+      id: "v13-consent"
+    timeout: 20000
+- tapOn:
+    id: "v13-consent-agree"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: "v13-menu-button"
+    timeout: 20000
+- tapOn:
+    id: "v13-menu-button"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: "v13-menu-pro"
+    timeout: 10000
+- tapOn:
+    id: "v13-menu-pro"
+    retryTapIfNoChange: false
 - extendedWaitUntil:
     visible:
       id: "paywall-entry-continue"
@@ -75,13 +96,6 @@ tags: [e2e-gate]
     optional: true
 - tapOn:
     id: "paywall-close-button"
-    retryTapIfNoChange: false
-- extendedWaitUntil:
-    visible:
-      id: "v13-consent"
-    timeout: 20000
-- tapOn:
-    id: "v13-consent-agree"
     retryTapIfNoChange: false
 - extendedWaitUntil:
     visible:

@@ -6,6 +6,7 @@ appId: ai.anicca.app.ios
     # シミュレータ全体の言語設定が効かないため、アプリプロセスに直接 ja を渡す
     arguments:
       ANICCA_LANG: ja
+      ANICCA_CAPTURE_ONBOARDING_PAYWALL: "YES"
 - extendedWaitUntil: { visible: { id: "v13-s00-continue" }, timeout: 60000 }
 - assertVisible: { text: "(?s)わたしはアニッチャ.*" } # 要素全体は「わたしはアニッチャ。\n話したいときは、ここに来てね」
 - takeScreenshot: 01-welcome
