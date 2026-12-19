@@ -285,6 +285,35 @@ struct ChatClient {
         return false
     }
 
+    /// 会話・音声・面談のテキストから本番 Manager が習慣を推論し、ツインのオントロジーへ即時反映する。
+    /// 送り先は既存の認証付き /manager/twin (habit_signals)。モックや固定の習慣文言は使わない。
+    func inferHabits(source: String, text: String, locale: String) async -> [InferredHabit]? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count >= 2, let owner = await identity() else { return nil }
+        let signal: [String: String] = ["source": source,
+                                        "text": String(trimmed.prefix(2000)),
+                                        "locale": locale]
+        var rejected: String?
+        for attempt in 0..<2 {
+            guard let t = await credential(for: owner, refresh: attempt > 0) else { return nil }
+            if case .member = owner, t == rejected { return nil }
+            var req = URLRequest(url: baseURL.appendingPathComponent("manager/twin"))
+            req.httpMethod = "POST"
+            req.timeoutInterval = 25
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            req.setValue("Bearer " + t, forHTTPHeaderField: "Authorization")
+            req.httpBody = try? JSONSerialization.data(withJSONObject: ["habit_signals": [signal]])
+            guard let (data, resp) = try? await session.data(for: req),
+                  let code = (resp as? HTTPURLResponse)?.statusCode else { return nil }
+            guard await identity() == owner else { return nil }
+            if code == 401 && attempt == 0 { rejected = t; continue }
+            guard code == 200,
+                  let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+            return HabitOntologyCoding.decodeHabits(from: obj)
+        }
+        return nil
+    }
+
     /// 保存の読み戻し (保存検証用): サーバーに保存されたツインの profile と stats (記憶件数等) を返す。
     /// 401 は同じ本人として1回だけ再試行する。200以外・通信失敗は nil。
     func fetchTwin() async -> [String: Any]? {

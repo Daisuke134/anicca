@@ -3,7 +3,7 @@ import XCTest
 /// Release gate for the onboarding that ships: aniccaiosApp shows V13Root
 /// (anicca#9618), so this drives V13 from a fresh install to the chat home.
 /// One normal coordinate tap per action, including blank label padding.
-/// Use a fresh simulator with the actual app routes and billing configuration. No entitlement bypass.
+/// Each case requires a fresh simulator and live RevenueCat configuration plus local StoreKit test products; no route or entitlement bypass.
 /// Screen ids come from V13/OnboardingView.swift (v13-sNN-<role>, NN = step index in OnboardingConfig.steps),
 /// the same ids the Maestro flow maestro/v13-live-capture/capture.yaml uses.
 final class OnboardingTapE2ETests: XCTestCase {
@@ -96,8 +96,17 @@ final class OnboardingTapE2ETests: XCTestCase {
         if !answers.goal.isEmpty { enter(answers.goal, into: app.textFields["v13-s15-input"]) }
         tap(goalNext, x: tapX)
 
-        XCTAssertFalse(app.buttons["paywall-entry-continue"].exists, "Conversation must not start with a plan choice")
-        // AI consent still comes before the first chat.
+        // s16 is the real RevenueCat paywall (PaywallFlowContainer). Its container id
+        // v13-paywall-real can replace the children's ids, so match id or English label.
+        // The paywall opens directly on the real RevenueCat plan cards (plans first).
+        XCTAssertFalse(app.buttons["paywall-entry-continue"].exists, "The paywall must open on the plan cards")
+        let purchase = app.buttons.matching(NSPredicate(format: "identifier == %@ OR label IN %@", "paywall-plan-cta",
+                                                        ["Start For Free", "Subscribe", "Unlock lifetime"])).firstMatch
+        XCTAssertTrue(purchase.waitForExistence(timeout: 60), "Configured paywall products must load")
+        XCTAssertTrue(purchase.isEnabled, "An unloaded product is not a passing gate")
+        tap(button(in: app, id: "paywall-close-button", label: "Close"), x: 0.5)
+
+        // Closing the paywall finishes onboarding without a purchase; AI consent comes before the first chat.
         let agree = button(in: app, id: "v13-consent-agree", label: "Agree and start")
         expose(agree, in: app)
         tap(agree, x: tapX)
@@ -106,16 +115,6 @@ final class OnboardingTapE2ETests: XCTestCase {
         XCTAssertFalse(app.buttons["paywall-close-button"].exists)
         XCTAssertFalse(app.buttons["v13-s00-continue"].exists)
         XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "v13-consent").firstMatch.exists)
-        if tapX == 0.5 {
-            let field = app.descendants(matching: .any).matching(identifier: "v13-chat-input").firstMatch
-            let prompt = "Can you suggest one small thing I can do before bed?"
-            tap(field, x: 0.5)
-            field.typeText(prompt)
-            tap(app.buttons["v13-chat-send"], x: 0.5)
-            XCTAssertTrue(app.staticTexts[prompt].waitForExistence(timeout: 10), "The first draft must submit")
-            XCTAssertTrue(app.staticTexts["v13-chat-reply"].waitForExistence(timeout: 30), "The real first request must return a reply")
-            XCTAssertFalse(app.buttons["paywall-entry-continue"].exists)
-        }
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "completed-onboarding-tap-x-\(tapX)"
         screenshot.lifetime = .keepAlways

@@ -7,22 +7,6 @@ protocol ManagerClient {
 }
 // 介入の結果の記録は DecisionRecorder (POST /manager/decision-records、研究データへの同意制) に一本化した (anicca#9758)。
 
-/// 結線確認用のスタブ(モデル担当のスタブと同じ固定候補)。本番の判断ではない。
-struct StubManagerClient: ManagerClient {
-    func decide(_ scene: ManagerScene) async -> ManagerDecision? {
-        let id = "stub-" + UUID().uuidString
-        return ManagerDecision(
-            deliveryId: id,
-            candidates: [
-                ManagerCandidate(id: "c1", kind: "text", text: L10n.t("今日もここにいるよ", "I'm here today too"), imageTag: nil, pPred: nil),
-                ManagerCandidate(id: "c0", kind: "none", text: nil, imageTag: nil, pPred: nil)
-            ],
-            chosenId: "c1", assignedProbability: nil,
-            policyVersion: "stub-0", backend: "stub",
-            generatedAt: ISO8601DateFormatter().string(from: Date()))
-    }
-}
-
 /// HTTP 版。baseURL は ManagerConfig で設定(未設定なら呼ばない)。サービス認証のトークンはアプリに置かない:
 /// アプリは自社の中継(認証つき)だけを呼ぶ。応答 8 秒で打ち切り。
 struct HTTPManagerClient: ManagerClient {

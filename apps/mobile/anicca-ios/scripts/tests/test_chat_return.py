@@ -9,31 +9,9 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 VIEW = (ROOT / "aniccaios/V13/ChatView.swift").read_text()
 FLOW = (ROOT / "maestro/v13-live-capture/capture.yaml").read_text()
-CONFIG = (ROOT / "aniccaios/V13/OnboardingConfig.swift").read_text()
 
 
 class ChatReturn(unittest.TestCase):
-    def test_limit_does_not_open_a_plan_sheet_or_consume_the_draft(self):
-        send = VIEW.split("    private func send(editor:", 1)[1].split("    private func ", 1)[0]
-        before_post = send.split("        quotaCount()", 1)[0]
-        self.assertIn("if quotaReached() { showQuotaNotice = true; return }", before_post)
-        self.assertNotIn("showGate = true", send)
-        self.assertNotIn('draft = ""', before_post)
-        self.assertIn("if showQuotaNotice && quotaReached()", VIEW)
-        self.assertIn('v13-chat-limit-plans', VIEW)
-
-    def test_comedy_does_not_require_a_separate_chat_mode(self):
-        menu = VIEW.split("    private var addMenu:", 1)[1].split("    private func send(", 1)[0]
-        self.assertNotIn("confirmationDialog", menu)
-        self.assertNotIn("requestComedy", VIEW)
-        self.assertIn('"intervention_channel": "chat"', VIEW)
-
-    def test_normal_onboarding_does_not_require_a_plan_choice(self):
-        self.assertIn('UserDefaults.standard.bool(forKey: "ANICCA_CAPTURE_ONBOARDING_PAYWALL")', CONFIG)
-        self.assertNotRegex(CONFIG, r"static var showPaywall\s*=\s*true")
-        self.assertIn('arguments.contains("--screenshot-paywall")', CONFIG)
-        self.assertIn('ANICCA_CAPTURE_ONBOARDING_PAYWALL: "YES"', FLOW)
-
     def test_capture_requires_cleared_draft_after_reply(self):
         after = FLOW.split("takeScreenshot: 16b-chat-reply", 1)[1].split("takeScreenshot: 17-", 1)[0]
         self.assertIn('assertNotVisible: { id: "v13-chat-send" }', after)
@@ -53,7 +31,7 @@ class ChatReturn(unittest.TestCase):
 import Foundation
 struct Binding<T> { let get: () -> T; let set: (T) -> Void }
 final class Probe {
-    var active = true, focused = true, dictating = false, showQuotaNotice = false, limited = false
+    var active = true, focused = true, dictating = false, showGate = false, limited = false
     var count = 0, draft = "こんにちは"
     func quotaReached() -> Bool { limited }
     func quotaCount() { count += 1 }
@@ -99,14 +77,11 @@ let p = Probe()
 p.limited = true
 p.enter()
 p.edit("こんにちは\n")
-precondition(p.count == 0 && p.showQuotaNotice && p.draft == "こんにちは")
+precondition(p.count == 0 && p.showGate && p.draft == "こんにちは")
 p.limited = false
-p.enter()
-precondition(p.count == 1 && !p.showQuotaNotice && p.draft.isEmpty)
-p.edit("あ")
 p.dictating = true
 p.enter()
-precondition(p.count == 1)
+precondition(p.count == 0)
 '''
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / 'Replay.swift'

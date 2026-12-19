@@ -36,16 +36,14 @@ class KeyboardTabsAndConsentTest(unittest.TestCase):
             after = flow.split(f'tapOn: {{ id: "v13-tab-{tab}"', 1)[1].split("- tapOn:", 1)[0]
             self.assertIn(f'visible: {{ id: "{destination}"', after)
         self.assertIn('assertVisible: { id: "v13-research-consent", checked: false }', flow)
-        self.assertIn('assertNotVisible: { id: "v13-tab-3" }', flow)
-        self.assertNotIn('tapOn: { id: "v13-tab-3"', flow)
         self.assertNotIn('tapOn: { id: "v13-growth-share"', flow)
+        self.assertIn('assertNotVisible: { id: "v13-tab-3" }', flow)
         for marker in (
             "v13-chat-input",
             "v13-chat-dismiss-keyboard",
             "v13-tab-0",
             "v13-tab-1",
             "v13-tab-2",
-            "v13-tab-3",
             "v13-tab-4",
             "v13-ivtab-start",
             "v13-menu-button",

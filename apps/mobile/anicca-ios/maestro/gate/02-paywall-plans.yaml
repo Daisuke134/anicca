@@ -1,5 +1,5 @@
-# E2E GATE 02 — the Plans button in the V13 menu advances through the
-# 3 intro steps to the real RevenueCat plan screen and enforces the 1.12.1+
+# E2E GATE 02 — the V13 soft paywall after onboarding opens directly on
+# the real RevenueCat plan screen (plans first, no intro steps) and enforces the 1.12.1+
 # PaywallPlanDisplay contract: Annual (default, Best Value badge, 3-day free
 # trial timeline) and Monthly are visible; Weekly and Lifetime are hidden.
 # The paywall is dismissible without a purchase and lands on the V13 home.
@@ -10,48 +10,9 @@ tags: [e2e-gate]
 - clearState
 - clearKeychain
 - runFlow: _gate_onboarding_to_paywall.yaml
-- extendedWaitUntil:
-    visible:
-      id: "v13-consent"
-    timeout: 20000
-- tapOn:
-    id: "v13-consent-agree"
-    retryTapIfNoChange: false
-- extendedWaitUntil:
-    visible:
-      id: "v13-menu-button"
-    timeout: 20000
-- tapOn:
-    id: "v13-menu-button"
-    retryTapIfNoChange: false
-- extendedWaitUntil:
-    visible:
-      id: "v13-menu-pro"
-    timeout: 10000
-- tapOn:
-    id: "v13-menu-pro"
-    retryTapIfNoChange: false
-- extendedWaitUntil:
-    visible:
-      id: "paywall-entry-continue"
-    timeout: 60000
-- tapOn:
+# Plans first: the paywall opens directly on the real RevenueCat plan cards.
+- assertNotVisible:
     id: "paywall-entry-continue"
-    retryTapIfNoChange: false
-- extendedWaitUntil:
-    visible:
-      id: "paywall-compare-continue"
-    timeout: 15000
-- tapOn:
-    id: "paywall-compare-continue"
-    retryTapIfNoChange: false
-- extendedWaitUntil:
-    visible:
-      id: "paywall-reminder-continue"
-    timeout: 15000
-- tapOn:
-    id: "paywall-reminder-continue"
-    retryTapIfNoChange: false
 - extendedWaitUntil:
     visible:
       id: "paywall-plan-cta"
@@ -96,6 +57,13 @@ tags: [e2e-gate]
     optional: true
 - tapOn:
     id: "paywall-close-button"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: "v13-consent"
+    timeout: 20000
+- tapOn:
+    id: "v13-consent-agree"
     retryTapIfNoChange: false
 - extendedWaitUntil:
     visible:

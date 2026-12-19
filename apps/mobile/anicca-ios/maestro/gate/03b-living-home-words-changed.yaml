@@ -1,6 +1,7 @@
-# E2E GATE 03 (part B): relaunch Home and confirm the retired Goals UI stays hidden.
+# E2E GATE 03 (part B) — V13 menu shows only server-inferred habits.
+# The manual goal input and the fifth Goals tab are removed (RULE PROACTIVE-AUTO-HABIT-INFERENCE).
 appId: ai.anicca.app.ios
-name: Gate 03b living home after relaunch (T1)
+name: Gate 03b menu shows inferred habits without manual goal input
 tags: [e2e-gate]
 ---
 - launchApp:
@@ -20,8 +21,15 @@ tags: [e2e-gate]
     optional: true
     retryTapIfNoChange: false
 - runFlow: _gate_ensure_home.yaml
-- extendedWaitUntil: { visible: { id: "v13-chat-first-message" }, timeout: 30000 }
-- assertVisible: { id: "v13-muse-header" }
-- assertNotVisible: { id: "v13-tab-3" }
-- assertNotVisible: { id: "v13-header-goals-pill" }
-- takeScreenshot: "gate-03-home-t1"
+- extendedWaitUntil:
+    visible:
+      id: "v13-menu-button"
+    timeout: 60000
+- tapOn: { id: "v13-menu-button", retryTapIfNoChange: false }
+- extendedWaitUntil:
+    visible:
+      id: "v13-menu-habits"
+    timeout: 15000
+- assertNotVisible: { id: "v13-menu-goal" }
+- assertNotVisible: { id: "v13-menu-goal-save" }
+- takeScreenshot: "gate-03-habits-readonly"

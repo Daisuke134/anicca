@@ -1,5 +1,6 @@
-# E2E GATE 01 — fresh install reaches AI consent and the first words
-# without requiring a plan choice.
+# E2E GATE 01 — fresh install: V13 onboarding completes, soft paywall is
+# dismissible without purchase, AI consent is accepted, and the first
+# intervention words appear on the V13 living home.
 appId: ai.anicca.app.ios
 name: Gate 01 onboarding completes, first words appear
 tags: [e2e-gate]
@@ -7,8 +8,13 @@ tags: [e2e-gate]
 - clearState
 - clearKeychain
 - runFlow: _gate_onboarding_to_paywall.yaml
-- assertNotVisible:
-    id: "paywall-entry-continue"
+- extendedWaitUntil:
+    visible:
+      id: "paywall-close-button"
+    timeout: 60000
+- tapOn:
+    id: "paywall-close-button"
+    retryTapIfNoChange: false
 - tapOn:
     text: "許可しない|Don't Allow|Don’t Allow"
     optional: true

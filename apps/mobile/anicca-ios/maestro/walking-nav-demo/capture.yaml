@@ -11,7 +11,6 @@ appId: ai.anicca.app.ios
     clearState: true
     arguments:
       ANICCA_LANG: ja
-      ANICCA_CAPTURE_ONBOARDING_PAYWALL: "YES"
     permissions:
       location: unset
 # 初回起動時に出ることがある Apple アカウント sheet の払いのけ (gate subflow の実績パターン)

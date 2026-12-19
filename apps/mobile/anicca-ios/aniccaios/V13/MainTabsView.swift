@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// One dock across four visible destinations. Keep TabView's independent tab state.
+/// One dock across the four destinations: Home, Interview, Future, Share.
 struct MainTabsView: View {
     @ObservedObject private var account = AppState.shared
     @State private var tab = 0
@@ -14,7 +14,7 @@ struct MainTabsView: View {
             TabView(selection: $tab) {
                 ChatView(onGift: { tab = 4 }).id(account.chatGeneration).tag(0).toolbar(.hidden, for: .tabBar)
                 InterviewHomeView().tag(1).toolbar(.hidden, for: .tabBar)
-                FutureSimulationView().tag(2).toolbar(.hidden, for: .tabBar)
+                FutureSupportView(onOpenChat: { tab = 0 }).tag(2).toolbar(.hidden, for: .tabBar)
                 GrowthView().tag(4).toolbar(.hidden, for: .tabBar)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -66,89 +66,6 @@ struct MainTabsView: View {
         .accessibilityLabel(label)
         .accessibilityAddTraits(tab == index ? .isSelected : [])
         .accessibilityIdentifier("v13-tab-\(index)")
-    }
-}
-
-private struct DailyGoalsView: View {
-    @EnvironmentObject private var state: OnboardingState
-    @State private var doneGoals: Set<Int> = []
-    // ゴール達成の報酬モーメント (既存 Rive living_home.riv の WordChanged トリガーを鳴らす合図)。
-    // チェック時だけ更新し、チェック解除では鳴らさない。
-    @State private var rewardToken: String? = nil
-
-    var body: some View {
-        ScrollView {
-            MascotView(expression: "happy", height: 116,
-                       celebrateToken: rewardToken.map { AnyHashable($0) }, celebrateExpression: "laughing")
-                .padding(.top, 32)
-            goalsCard.padding(20)
-        }
-        .background(Theme.bg.ignoresSafeArea())
-    }
-
-    private var goals: [String] {
-        let custom = state.goal.trimmingCharacters(in: .whitespaces)
-        var g = [L10n.t("布団から出る", "Get out of bed"), L10n.t("水を飲む", "Drink water")]
-        if !custom.isEmpty { g.append(custom) }
-        return g
-    }
-
-    private var goalsCard: some View {
-        card(title: L10n.t("今日のゴール", "Today"), trailing: "\(doneGoals.count)/\(goals.count)") {
-            ForEach(Array(goals.enumerated()), id: \.offset) { i, g in
-                Button { toggleGoal(i) } label: { goalRow(g, done: doneGoals.contains(i)) }
-                    .buttonStyle(.plain)
-                    .accessibilityValue(doneGoals.contains(i) ? L10n.t("達成", "Completed") : L10n.t("未達成", "Not completed"))
-                    .accessibilityIdentifier("v13-goal-\(i)")
-            }
-        }
-    }
-
-    private func toggleGoal(_ i: Int) {
-        let nowDone = !doneGoals.contains(i)
-        if nowDone { doneGoals.insert(i); rewardToken = UUID().uuidString } else { doneGoals.remove(i) }
-        guard nowDone else { return }
-        // 目標達成は、24時間以内に最後に出した介入 (チャット返信か通知) の近い結果として記録する。
-        // 目標文・何番目の目標かは送らない (送るのは completed_step という種類と時刻だけ)。
-        if let c = DecisionRecorder.shared.latestCase(within: 24 * 3600) {
-            DecisionRecorder.shared.record("completed_step", caseId: c)
-        }
-    }
-
-    private func card<Content: View>(title: String, trailing: String?, @ViewBuilder _ content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(title).font(.caption).foregroundStyle(Theme.grey)
-                Spacer()
-                if let trailing {
-                    Text(trailing).font(.caption.bold()).foregroundStyle(Theme.green)
-                        .accessibilityLabel(L10n.t("今日のゴール \(trailing)", "Today's goals \(trailing)"))
-                        .accessibilityIdentifier("v13-header-goals-pill")
-                }
-            }
-            content().font(.subheadline)
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.card)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .shadow(color: .black.opacity(0.05), radius: 3, y: 2)
-    }
-
-    private func goalRow(_ text: String, done: Bool) -> some View {
-        HStack(spacing: 10) {
-            ZStack {
-                Circle().stroke(Theme.green, lineWidth: 2)
-                if done { Circle().fill(Theme.green); Image(systemName: "checkmark").font(.caption.bold()).foregroundStyle(.white) }
-            }
-            .frame(width: 22, height: 22)
-            Text(text).strikethrough(done).foregroundStyle(done ? Theme.grey : Theme.ink)
-            Spacer()
-        }
-        .padding(10)
-        .frame(minHeight: 44)
-        .contentShape(Rectangle())
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.grey.opacity(0.25)))
     }
 }
 

@@ -1,12 +1,11 @@
 import SwiftUI
 import UIKit
 
-/// ホームの「≡」から開くメニュー。目標の変更(誤入力の訂正)、リマインド設定、Pro、規約を実際に動かす。
+/// ホームの「≡」から開くメニュー。Manager が会話・音声・面談から推論した習慣の確認表示、リマインド設定、Pro、規約を実際に動かす。
 struct V13MenuSheet: View {
     @EnvironmentObject private var state: OnboardingState
     @Environment(\.dismiss) private var dismiss
     let onOpenPro: () -> Void
-    @State private var goalDraft = ""
     @State private var showFeedbackSheet = false
 
     private var version: String {
@@ -18,14 +17,38 @@ struct V13MenuSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                Section(L10n.t("目標", "Goal")) {
-                    TextField(L10n.t("いちばん叶えたいこと", "What you want most"), text: $goalDraft)
-                        .submitLabel(.done)
-                        .onSubmit { saveGoal() }
-                        .accessibilityIdentifier("v13-menu-goal")
-                    Button(L10n.t("目標を保存", "Save goal")) { saveGoal() }
-                        .accessibilityIdentifier("v13-menu-goal-save")
+                Section {
+                    NavigationLink {
+                        VoiceDuet()
+                    } label: {
+                        Label(L10n.t("声で掛け合う", "Talk with Anicca"), systemImage: "waveform")
+                    }
+                    .accessibilityIdentifier("v13-duet-open")
                 }
+                Section(L10n.t("アニッチャが推論した習慣", "Habits Anicca inferred")) {
+                    if state.habits.isEmpty {
+                        Text(L10n.t("会話や声、面談から見つけた習慣がここに表示されます。入力は要りません。",
+                                    "Habits I notice in our conversations, voice and interviews appear here. No input needed."))
+                            .font(.footnote)
+                            .foregroundStyle(Theme.grey)
+                            .accessibilityIdentifier("v13-menu-habits-empty")
+                    } else {
+                        ForEach(state.habits) { habit in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(habit.label)
+                                    .foregroundStyle(Theme.ink)
+                                if let detail = habit.detail, !detail.isEmpty {
+                                    Text(detail)
+                                        .font(.caption)
+                                        .foregroundStyle(Theme.grey)
+                                }
+                            }
+                            .accessibilityElement(children: .combine)
+                            .accessibilityIdentifier("v13-menu-habit-row")
+                        }
+                    }
+                }
+                .accessibilityIdentifier("v13-menu-habits")
                 Section {
                     Button {
                         if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
@@ -76,8 +99,8 @@ struct V13MenuSheet: View {
             }
             .navigationTitle(L10n.t("メニュー", "Menu"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L10n.t("閉じる", "Done")) { saveGoal(); dismiss() } } }
-            .onAppear { goalDraft = state.goal; V13Analytics.menuOpened() }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L10n.t("閉じる", "Done")) { dismiss() } } }
+            .onAppear { V13Analytics.menuOpened(); Task { await refreshHabits() } }
             .sheet(isPresented: $showFeedbackSheet) {
                 V13FeedbackSheet(surface: "menu")
             }
@@ -85,7 +108,12 @@ struct V13MenuSheet: View {
         .accessibilityIdentifier("v13-menu")
     }
 
-    private func saveGoal() {
-        state.texts["goal"] = goalDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+    /// サーバーのツイン (オントロジー) に保存された推論習慣を読み戻す。手入力は廃止した。
+    private func refreshHabits() async {
+        guard let base = ManagerConfig.baseURL else { return }
+        guard let rb = await ChatClient(baseURL: base).fetchTwin() else { return }
+        if let habits = HabitOntologyCoding.decodeHabits(from: rb) {
+            await MainActor.run { state.habits = habits }
+        }
     }
 }

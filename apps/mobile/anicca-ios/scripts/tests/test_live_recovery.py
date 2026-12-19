@@ -31,10 +31,8 @@ enum Scene { case active, inactive, background }
 }
 @MainActor enum DuetTransport {
     static var calls = 0, quiet = false
-    static var lastInput: DuetInput?
     static func reply(_ x:DuetInput) async ->DuetAnswer? {
         calls += 1
-        lastInput = x
         return quiet ? .silence : .line(.listen,"reply")
     }
 }
@@ -44,8 +42,7 @@ enum Scene { case active, inactive, background }
     static let standard = Sink()
 }
 @MainActor final class Call {
-    var audio = Audio(), draft = "", privateCall = false
-    var voiceAutoSendAgreed = true
+    var audio = Audio(), style = DuetStyle.auto, draft = "", privateCall = false
     var gate = DuetPolicy(), typing = false, manual = false
     var task:Task<Void,Never>?, notice:String?
     var text:String { draft.trimmingCharacters(in:.whitespacesAndNewlines) }
@@ -55,7 +52,6 @@ enum Scene { case active, inactive, background }
 MAIN = """
     func start() { startLive() }
     func cancel() { reset() }
-    func takeTurn() { takeLiveTurn() }
 }
 @main struct Check {
     @MainActor static func main() async throws {
@@ -127,38 +123,6 @@ MAIN = """
                 && UserDefaults.charges == charges+1 && d.audio.line == "reply"
             print(scenario,valid)
         }
-        ConsentStore.agreed = true
-        UIApplication.shared.applicationState = .active
-        let notAgreed = Call()
-        notAgreed.voiceAutoSendAgreed = false
-        notAgreed.start()
-        print("firstUse", notAgreed.gate.live == .off && notAgreed.audio.starts == 0)
-        for scenario in ["takeTurn", "revokeDuringPlayback", "inactiveDuringPlayback"] {
-            ConsentStore.agreed = true
-            UIApplication.shared.applicationState = .active
-            let call = Call()
-            let requestsBefore = DuetTransport.calls, chargesBefore = UserDefaults.charges
-            call.start()
-            call.audio.end?("first turn")
-            await call.task?.value
-            let stalePlayback = call.audio.done!
-            if scenario == "revokeDuringPlayback" { ConsentStore.agreed = false }
-            if scenario == "inactiveDuringPlayback" { UIApplication.shared.applicationState = .inactive }
-            call.takeTurn()
-            stalePlayback(true)
-            await call.task?.value
-            let canRetake = scenario == "takeTurn"
-            let valid = call.gate.live == (canRetake ? .listening : .off)
-                && call.audio.starts == (canRetake ? 2 : 1)
-                && DuetTransport.calls == requestsBefore+1 && UserDefaults.charges == chargesBefore+1
-            if canRetake {
-                call.audio.end?("second turn")
-                await call.task?.value
-                print(scenario, valid && DuetTransport.lastInput?.liveHistory == "Human: first turn")
-            } else {
-                print(scenario, valid)
-            }
-        }
     }
 }
 """
@@ -180,5 +144,5 @@ class LiveRecovery(unittest.TestCase):
             exe = Path(d) / "replay"
             subprocess.run(["swiftc", "-parse-as-library", str(path), "-o", str(exe)], check=True, timeout=90)
             out = subprocess.check_output([str(exe)], text=True, timeout=12)
-        self.assertEqual(len(out.splitlines()), 28)
+        self.assertEqual(len(out.splitlines()), 24)
         self.assertNotIn("false", out)

@@ -245,6 +245,7 @@ struct ChatView: View {
     private var pending: Int { outbox.pending }
     @State private var showVoice = false
     @State private var quietTurns: Set<UUID> = []
+    @State private var showComedy = false
     @State private var comedyCheckIn: UUID?
     // Research IDs never leave the decision-record path. Do not persist invitations in chat history.
     @State private var researchReplyID: String?
@@ -500,14 +501,13 @@ struct ChatView: View {
         .sheet(isPresented: $showGate, onDismiss: { V13Analytics.tabViewed(0) }) { gateSheet }
         .sheet(isPresented: $showVoice, onDismiss: { V13Analytics.tabViewed(0) }) {
             NavigationStack {
-                VoiceDuet(autoStart: true)
+                VoiceDuet()
                 .analyticsScreen(.v13Voice, flowID: "v13-chat-sheet")
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button(L10n.t6(ja: "閉じる", en: "Close",
                                 es: "Cerrar", fr: "Fermer",
                                 de: "Schließen", ptBR: "Fechar")) { showVoice = false }
-                                .accessibilityIdentifier("v13-voice-close")
                         }
                     }
             }
@@ -552,7 +552,6 @@ struct ChatView: View {
     static let dailyFreeLimit = 5
     @MainActor static var isEntitled: @MainActor () -> Bool = { AppState.shared.subscriptionInfo.isEntitled }   // 既存アプリのRevenueCat権利
     @State private var showGate = false
-    @State private var showQuotaNotice = false
     @State private var showMenu = false
     @State private var showInterview = false
     // 使い始めて数日の人に一度だけ「感想を聞かせて」をお願いする (FeedbackInvite.swift)
@@ -623,10 +622,7 @@ struct ChatView: View {
 
     private var gateSheet: some View {
         // 実課金: 既存の RevenueCat ペイウォール。購入成功で枠が外れ、閉じれば明日また話せる。
-        PaywallFlowContainer(onPurchaseSuccess: { _ in
-                                 showQuotaNotice = false
-                                 showGate = false
-                             },
+        PaywallFlowContainer(onPurchaseSuccess: { _ in showGate = false },
                              onDismiss: { showGate = false },
                              flowID: "v13-chat-gate")
             .accessibilityIdentifier("v13-gate")
@@ -745,7 +741,6 @@ struct ChatView: View {
 
     private var inputBar: some View {
         VStack(spacing: 3) {
-            if showQuotaNotice && quotaReached() { quotaNotice }
             if let error = dictation.errorMessage {
                 Text(error).font(.footnote).foregroundStyle(.secondary)
             }
@@ -816,32 +811,13 @@ struct ChatView: View {
         .padding(.vertical, 9)
     }
 
-    private var quotaNotice: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(L10n.t6(ja: "今日の無料メッセージ上限に達しました。下書きはこのままです。",
-                en: "You’ve reached today’s free message limit. Your draft is still here.",
-                es: "Has alcanzado el límite gratuito de hoy. Tu borrador sigue aquí.",
-                fr: "Tu as atteint la limite gratuite du jour. Ton brouillon reste ici.",
-                de: "Du hast das Gratislimit für heute erreicht. Dein Entwurf bleibt hier.",
-                ptBR: "Você atingiu o limite gratuito de hoje. Seu rascunho continua aqui."))
-                .font(.footnote).foregroundStyle(.secondary)
-                .accessibilityIdentifier("v13-chat-limit")
-            Button {
-                dismissKeyboard()
-                showGate = true
-            } label: {
-                Text(L10n.t6(ja: "プランを見る", en: "View plans", es: "Ver planes",
-                    fr: "Voir les offres", de: "Tarife ansehen", ptBR: "Ver planos"))
-                    .font(.footnote.weight(.semibold))
-                    .frame(minHeight: 44)
-            }
-            .accessibilityIdentifier("v13-chat-limit-plans")
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
     private var addMenu: some View {
         Menu {
+            Button { showComedy = true } label: {
+                Label(L10n.t("AI芸人とひと笑い", "AI comedian"), systemImage: "theatermasks")
+            }
+            .disabled(pending > 0 || canSend)
+            .accessibilityIdentifier("v13-comedy")
             Button { dictation.stopAll(); focused = false; showInterview = true } label: {
                 Label(L10n.t("面談", "Interview"), systemImage: "newspaper")
             }
@@ -868,6 +844,14 @@ struct ChatView: View {
             es: "Opciones de chat", fr: "Options de discussion",
             de: "Chatoptionen", ptBR: "Opções da conversa"))
         .accessibilityIdentifier("v13-chat-add")
+        .confirmationDialog(L10n.t("アニッチャとひと笑い", "A laugh with Anicca"),
+                            isPresented: $showComedy, titleVisibility: .visible) {
+            Button(L10n.t("日用品の一発ネタ", "Everyday one-liner")) { requestComedy(.oneLiner) }
+            Button(L10n.t("大喜利「やさしい目覚まし」", "Comedy challenge: A kind alarm clock")) { requestComedy(.ogiri) }
+            Button(L10n.t("やめる", "Cancel"), role: .cancel) {}
+        } message: {
+            Text(L10n.t("選ぶと1通送信します。", "Your choice sends one message."))
+        }
     }
 
     /// 直前のアニッチャの返信 (= 判断 1 件) の ID。次にユーザーが送ったら、その判断への responded を記録する。
@@ -877,8 +861,7 @@ struct ChatView: View {
         guard editor == nil || editor == composerID else { return }
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard active, !dictating, !text.isEmpty else { return }   // 返答待ちでも送れる
-        if quotaReached() { showQuotaNotice = true; return }
-        showQuotaNotice = false
+        if quotaReached() { showGate = true; return }
         quotaCount()
         composerID = UUID()
         draft = ""
@@ -892,9 +875,28 @@ struct ChatView: View {
         submit(ChatTurn(text: text, context: ctx, replyTo: replyTo))
     }
 
+    private func requestComedy(_ style: ComedyFormat) {
+        guard active, pending == 0 else { return }
+        if quotaReached() { showGate = true; return }
+        quotaCount()
+        submit(style.turn(lang: L10n.lang))
+    }
+
     private func submit(_ turn: ChatTurn) {
         messages.append(ChatMessage(id: turn.id, fromUser: true, text: turn.text, isComedy: turn.comedy != nil))
+        if turn.comedy == nil { inferHabitSignal(turn.text) }
         deliver(turn)
+    }
+
+    /// 会話メッセージから Manager が習慣を推論し、オントロジーへ反映する。失敗してもチャットは止めない。
+    private func inferHabitSignal(_ text: String) {
+        guard let base = ManagerConfig.baseURL else { return }
+        Task { @MainActor in
+            guard active else { return }
+            if let habits = await client(for: base).inferHabits(source: "chat", text: text, locale: L10n.lang) {
+                state.habits = habits
+            }
+        }
     }
 
     private func deliver(_ turn: ChatTurn) {
@@ -1068,6 +1070,9 @@ struct ChatView: View {
         let stats = (rb["stats"] as? [String: Any]) ?? rb
         if let n = (stats["memories"] ?? stats["count"] ?? stats["n"]) as? Int {
             await MainActor.run { if active { twinMemoryCount = n } }
+        }
+        if let habits = HabitOntologyCoding.decodeHabits(from: rb) {
+            await MainActor.run { if active { state.habits = habits } }
         }
     }
 
