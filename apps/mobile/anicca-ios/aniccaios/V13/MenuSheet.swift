@@ -17,14 +17,6 @@ struct V13MenuSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    NavigationLink {
-                        VoiceDuet()
-                    } label: {
-                        Label(L10n.t("声で掛け合う", "Talk with Anicca"), systemImage: "waveform")
-                    }
-                    .accessibilityIdentifier("v13-duet-open")
-                }
                 Section(L10n.t("アニッチャが推論した習慣", "Habits Anicca inferred")) {
                     if state.habits.isEmpty {
                         Text(L10n.t("会話や声、面談から見つけた習慣がここに表示されます。入力は要りません。",
