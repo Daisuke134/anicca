@@ -1,0 +1,143 @@
+name: Exact R02 uncovered Send and inline keyboard dismiss
+on:
+  push:
+    branches: ['dots/r02-native-send-fixed-proof-1220']
+permissions:
+  contents: read
+concurrency:
+  group: dots-r02-exact-send-fixed-1220
+  cancel-in-progress: false
+jobs:
+  capture:
+    if: github.repository == 'Daisuke134/anicca' && github.ref == 'refs/heads/dots/r02-native-send-fixed-proof-1220'
+    runs-on: macos-15
+    timeout-minutes: 74
+    env:
+      APP_SHA: '8f8f7f7fe8dfe419ca0b97cb81f559e02845d667'
+      MAESTRO_CLI_NO_ANALYTICS: "1"
+      MAESTRO_CLI_NO_UPDATE_CHECK: "1"
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: '360000'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: apps/mobile/anicca-ios
+      - name: Verify source and render locale checks
+        shell: bash
+        working-directory: apps/mobile/anicca-ios
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$APP_SHA"
+          git diff --exit-code "$APP_SHA" -- aniccaios aniccaios.xcodeproj Configs
+          mkdir -p "$RUNNER_TEMP/native-screens" "$RUNNER_TEMP/early-ja"
+          printf 'app_source=%s\nworkflow=%s\n' "$APP_SHA" "$GITHUB_SHA" > "$RUNNER_TEMP/native-screens/source.txt"
+          cp "$RUNNER_TEMP/native-screens/source.txt" "$RUNNER_TEMP/early-ja/source.txt"
+          python3 -m unittest discover -v -s scripts/tests -p test_exact_r02_ui_guard.py
+          python3 -m unittest discover -v -s scripts/tests -p test_keyboard_tabs_and_consent.py
+          mkdir -p "$RUNNER_TEMP/flows"
+          cp maestro/dots-r02-send-fixed-proof/*.yaml "$RUNNER_TEMP/flows/"
+      - name: Install the same pinned native capture CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.14.0/maestro.zip -o maestro.zip
+          echo '8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  maestro.zip' | shasum -a 256 -c -
+          unzip -q maestro.zip
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+          export JAVA_HOME="$JAVA_HOME_17_arm64"
+          test -x "$JAVA_HOME/bin/java"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          xcode=/Applications/Xcode_26.2.app
+          test -d "$xcode/Contents/Developer"
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/maestro/bin/maestro" check-syntax "$RUNNER_TEMP"/flows/*.yaml
+      - name: Compile the pinned app without signing or account credentials
+        id: candidate_build
+        shell: bash
+        working-directory: apps/mobile/anicca-ios
+        timeout-minutes: 60
+        run: |
+          set -euo pipefail
+          cp Configs/Production.xcconfig.example Configs/Production.xcconfig
+          printf '\nPOSTHOG_API_KEY = local_visual_test_invalid\n' >> Configs/Production.xcconfig
+          cp Configs/Production.xcconfig Configs/Staging.xcconfig
+          # Block the Manager client’s compiled fallback on this isolated runner as well.
+          printf '\n127.0.0.1 anicca-production.up.railway.app\n::1 anicca-production.up.railway.app\n' | sudo tee -a /etc/hosts >/dev/null
+          dscacheutil -q host -a name anicca-production.up.railway.app | grep -Eq '127\.0\.0\.1|::1'
+          xcodebuild build -project aniccaios.xcodeproj -scheme aniccaios -configuration Release \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/build.log" 2>&1 || { grep -E '(swift:[0-9]+:[0-9]+: error:|xcodebuild: error:|\*\* BUILD FAILED \*\*)' "$RUNNER_TEMP/build.log" | tail -12; echo "::error::Unsigned visual-only build failed"; exit 1; }
+      - name: Prepare offline native capture script
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/locale-send-proof.sh" <<'EOS'
+          set -euo pipefail
+          locale=$1
+          output=$2
+          case "$locale" in ja) regional=ja_JP ;; fr) regional=fr_FR ;; en) regional=en_US ;; esac
+          mkdir "$RUNNER_TEMP/send-proof-$locale"
+          cd "$RUNNER_TEMP/send-proof-$locale"
+          udid=$(xcrun simctl create "R02-Send-$locale" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max com.apple.CoreSimulator.SimRuntime.iOS-26-2)
+          trap 'xcrun simctl shutdown "$udid" || true; xcrun simctl delete "$udid"' EXIT
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl spawn "$udid" defaults write -g AppleLanguages -array "$locale"
+          xcrun simctl spawn "$udid" defaults write -g AppleLocale -string "$regional"
+          xcrun simctl spawn "$udid" launchctl setenv V13_MANAGER_BASE_URL http://127.0.0.1:1
+          test "$(xcrun simctl spawn "$udid" launchctl getenv V13_MANAGER_BASE_URL)" = http://127.0.0.1:1
+          xcrun simctl install "$udid" "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/aniccaios.app"
+          xcrun simctl status_bar "$udid" override --time '9:41' --batteryState charged --batteryLevel 100 || true
+          rc=0
+          maestro --device "$udid" test "$RUNNER_TEMP/flows/$locale-ui.yaml" --test-output-dir "$PWD" --debug-output "$PWD/debug" > "$PWD/maestro.log" 2>&1 || rc=$?
+          for screen in home interview question future share voice pre-send post-tap chat-submit after-inline-dismiss; do
+            found=$(find "$PWD" -type f -name "$locale-$screen.png" | head -1)
+            if [ -n "$found" ] && [ -s "$found" ]; then cp "$found" "$output/"; else rc=1; fi
+          done
+          grep -E 'Failed|Assertion is false|not found|Preview chat check|v13-chat-(input|send|dismiss-keyboard|hide-keyboard)' "$PWD/maestro.log" | tail -36 > "$output/$locale-checkpoints.txt" || true
+          if [ "$rc" -ne 0 ]; then
+            xcrun simctl io "$udid" screenshot "$output/$locale-failure.png" >/dev/null || true
+            grep -E 'Failed|Assertion is false|not found' "$PWD/maestro.log" | tail -8 || true
+          fi
+          printf '%s\t%s\n' "$locale" "$rc" >> "$output/cases.tsv"
+          exit "$rc"
+          EOS
+      - name: Re-run the original failing Japanese route first
+        id: japanese_ui
+        timeout-minutes: 20
+        shell: bash
+        run: bash "$RUNNER_TEMP/locale-send-proof.sh" ja "$RUNNER_TEMP/early-ja"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.candidate_build.outcome == 'success'
+        with:
+          name: exact-ja-send-uncovered-${{ env.APP_SHA }}
+          path: ${{ runner.temp }}/early-ja/
+          if-no-files-found: error
+          retention-days: 3
+      - name: Verify French and English controls
+        if: always() && steps.candidate_build.outcome == 'success'
+        timeout-minutes: 37
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp "$RUNNER_TEMP/early-ja/"*.png "$RUNNER_TEMP/native-screens/" 2>/dev/null || true
+          cp "$RUNNER_TEMP/early-ja/cases.tsv" "$RUNNER_TEMP/native-screens/" 2>/dev/null || true
+          cp "$RUNNER_TEMP/early-ja/ja-checkpoints.txt" "$RUNNER_TEMP/native-screens/" 2>/dev/null || true
+          overall=0
+          for locale in fr en; do
+            if bash "$RUNNER_TEMP/locale-send-proof.sh" "$locale" "$RUNNER_TEMP/native-screens"; then
+              echo "Native Send and inline dismiss passed: $locale"
+            else
+              echo "::error::Native Send or inline dismiss failed: $locale"
+              overall=1
+            fi
+          done
+          exit "$overall"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.candidate_build.outcome == 'success'
+        with:
+          name: exact-ja-fr-en-send-uncovered-${{ env.APP_SHA }}
+          path: ${{ runner.temp }}/native-screens/
+          if-no-files-found: error
+          retention-days: 3
