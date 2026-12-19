@@ -260,10 +260,13 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
             _log_chat(422, started, getattr(companion, 'model', None), 0, 'invalid')
             raise HTTPException(422, 'invalid chat request')
 
+    def _habits_list(owner):
+        return habits.list(owner) if habits is not None else (twin.habits(owner) if twin is not None else [])
+
     @api.post('/twin')
     async def twin_create(request: Request):
         owner = await subject(request)
-        if twin is None:
+        if twin is None and habits is None:
             raise HTTPException(503, 'twin memory unavailable')
         try:
             body = await request.json()
@@ -281,15 +284,18 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
                 if merged is None:
                     raise HTTPException(503, 'habit inference unavailable')
                 if not isinstance(answers, dict) or not answers:
-                    return {'profile': await run_in_threadpool(twin.profile, owner),
-                            'habits': merged, **await run_in_threadpool(twin.stats, owner)}
+                    profile = await run_in_threadpool(twin.profile, owner) if twin is not None else None
+                    stats = await run_in_threadpool(twin.stats, owner) if twin is not None else {}
+                    return {'profile': profile, 'habits': merged, **stats}
+            if twin is None:
+                raise HTTPException(503, 'twin memory unavailable')
             if not isinstance(answers, dict) or len(answers) > 60:
                 raise ValueError('answers')
             answers = {str(k)[:40]: v for k, v in answers.items()
                        if isinstance(v, (str, int, float)) and k != 'name'}
             profile = await run_in_threadpool(twin.create, owner, answers)
             return {'profile': profile,
-                    'habits': await run_in_threadpool(twin.habits, owner),
+                    'habits': await run_in_threadpool(_habits_list, owner),
                     **await run_in_threadpool(twin.stats, owner)}
         except (ValueError, KeyError, TypeError):
             raise HTTPException(422, 'invalid twin answers')
@@ -297,11 +303,14 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
     @api.get('/twin')
     async def twin_get(request: Request):
         owner = await subject(request)
-        if twin is None:
+        if twin is None and habits is None:
             raise HTTPException(503, 'twin memory unavailable')
         from starlette.concurrency import run_in_threadpool
+        listed = await run_in_threadpool(_habits_list, owner)
+        if twin is None:
+            return {'profile': None, 'habits': listed}
         return {'profile': await run_in_threadpool(twin.profile, owner),
-                'habits': await run_in_threadpool(twin.habits, owner),
+                'habits': listed,
                 **await run_in_threadpool(twin.stats, owner)}
 
     @api.post('/observations')
@@ -461,8 +470,9 @@ def app_from_env():
         from .interventions import ChatCompanion
         chat_model = os.environ.get('MANAGER_CHAT_MODEL', model)
         companion = ChatCompanion(base_url, chat_model, api_key=key)
-        from .habits import HabitInference
-        habits = HabitInference(base_url, chat_model, api_key=key)
+        from .habits import HabitInference, HabitStore
+        habits = HabitInference(base_url, chat_model, api_key=key,
+                                store=HabitStore(os.environ['MANAGER_STORE_PATH'] + '.habits.sqlite'))
     return create_app(os.environ['MANAGER_STORE_PATH'],
                       os.environ['MANAGER_PSEUDONYM_KEY'].encode(),
                       os.environ['MANAGER_SERVICE_TOKEN'],

@@ -7,7 +7,10 @@ infer; this module validates and merges them into the per-subject twin ontology.
 import hashlib
 import json
 import re
+import os
+import sqlite3
 import time
+import threading
 import urllib.request
 from http.client import HTTPException
 
@@ -97,12 +100,57 @@ def merge_habits(existing, inferred, *, source, locale, model, now):
     return ordered[:MAX_HABITS]
 
 
+class HabitStore:
+    """Per-subject habit ontology stored in stdlib SQLite (no mem0/qdrant dependency)."""
+
+    def __init__(self, path):
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        self._lock = threading.Lock()
+        self._conn = sqlite3.connect(path, check_same_thread=False)
+        with self._lock:
+            self._conn.execute(
+                "CREATE TABLE IF NOT EXISTS habits ("
+                "subject TEXT PRIMARY KEY, data TEXT NOT NULL, updated_at REAL NOT NULL)")
+            self._conn.commit()
+
+    def get(self, subject):
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT data FROM habits WHERE subject = ?", (subject,)).fetchone()
+        if not row:
+            return []
+        try:
+            data = json.loads(row[0])
+        except (TypeError, ValueError):
+            return []
+        return data if isinstance(data, list) else []
+
+    def save(self, subject, habits):
+        with self._lock:
+            self._conn.execute(
+                "INSERT INTO habits(subject, data, updated_at) VALUES (?, ?, ?) "
+                "ON CONFLICT(subject) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at",
+                (subject, json.dumps(habits, sort_keys=True, ensure_ascii=False), time.time()))
+            self._conn.commit()
+        return habits
+
+
 class HabitInference:
-    def __init__(self, base_url, model, api_key=None, timeout=20):
+    def __init__(self, base_url, model, api_key=None, timeout=20, store=None):
         self.base_url = base_url.rstrip('/')
         self.model = model
         self.api_key = api_key
         self.timeout = timeout
+        self.store = store
+
+    def list(self, subject):
+        if self.store is not None:
+            return self.store.get(subject)
+        if self._twin is not None:
+            return self._twin.habits(subject)
+        return []
+
+    _twin = None
 
     def _complete(self, prompt):
         headers = {'Content-Type': 'application/json'}
@@ -148,10 +196,18 @@ class HabitInference:
         inferred, locale = self.infer(signals)
         if inferred is None:
             return None
-        existing = twin.habits(subject)
+        if self.store is not None:
+            existing = self.store.get(subject)
+        elif twin is not None:
+            existing = twin.habits(subject)
+        else:
+            existing = []
         first = signals[0] if signals and isinstance(signals[0], dict) else {}
         merged = merge_habits(existing, inferred,
                               source=str(first.get('source') or 'text')[:20],
                               locale=locale, model=self.model, now=time.time())
-        twin.save_habits(subject, merged)
+        if self.store is not None:
+            self.store.save(subject, merged)
+        elif twin is not None:
+            twin.save_habits(subject, merged)
         return merged
