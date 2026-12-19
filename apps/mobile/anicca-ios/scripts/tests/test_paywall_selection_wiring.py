@@ -77,9 +77,11 @@ class PaywallSelectionWiringTests(unittest.TestCase):
         self.assertIn(".disabled(selectedPackage == nil || isPurchasing)", self.source)
         self.assertRegex(
             self.source,
-            r"private func purchase\(\)\s*\{\s*guard let package = selectedPackage else \{ return \}",
+            r"private func purchase\(\)\s*\{\s*guard !isPurchasing, let package = selectedPackage else \{ return \}",
         )
         self.assertIn("Button { purchase() } label:", self.source)
+        retention = RETENTION_SHEET.read_text(encoding="utf-8")
+        self.assertRegex(retention, r"private func acceptOffer\(\) async\s*\{\s*guard !isPurchasing, let pkg = retentionPackage else \{ return \}")
 
     def test_lifetime_is_gated_by_current_app_store_storefront(self):
         self.assertIn("import StoreKit", self.source)
@@ -96,6 +98,14 @@ class PaywallSelectionWiringTests(unittest.TestCase):
         self.assertIn("containsCurrentInstance(package, in: currentPackages)", purchase)
         self.assertIn("appState.cachedOfferingStorefrontCountryCode", self.source)
         self.assertNotIn("Locale.preferredLanguages", self.source)
+
+    def test_cached_packages_do_not_prove_refresh_success(self):
+        load = self.source.split("private func refreshStorefrontEligibility()", 1)[1].split("// MARK: - Actions", 1)[0]
+        self.assertIn("let refreshed = await SubscriptionManager.shared.refreshOfferings()", load)
+        self.assertIn("return (available: !packages.isEmpty, refreshed: refreshed)", load)
+        self.assertIn('loaded.available ? "loaded" : "unavailable"', load)
+        self.assertIn('"refresh_succeeded": loaded.refreshed', load)
+        self.assertIn('trackedOfferingLoadOutcomes.insert(key)', load)
 
     def test_retry_and_timeout_recheck_storefront_eligibility(self):
         retry = self.source.split("private var loadingContent:", 1)[1].split(
@@ -177,13 +187,16 @@ class PaywallSelectionWiringTests(unittest.TestCase):
         )[0]
         analytics = ANALYTICS.read_text(encoding="utf-8")
         observer = analytics.split("func observePurchase(", 1)[1].split("func updateSKANConversionValue", 1)[0]
-        self.assertIn("AnalyticsManager.shared.observePurchase(package: package, transaction: result.transaction, customerInfo: result.customerInfo, flowID: flowID)", purchase)
+        self.assertIn("AnalyticsManager.shared.observePurchase(package: package, transaction: result.transaction, customerInfo: result.customerInfo, flowID: flowID, attemptID: attemptID)", purchase)
         self.assertIn("guard purchaseObservations.record(transaction?.transactionIdentifier)", observer)
         self.assertIn("let entitlement = customerInfo.entitlements[AppConfig.revenueCatEntitlementId]", observer)
-        self.assertIn("let isTrial = entitlement?.isActive == true && entitlement?.periodType == .trial", observer)
+        self.assertIn("let matchesProduct = entitlement?.productIdentifier == package.storeProduct.productIdentifier", observer)
+        self.assertIn("let isActive = matchesProduct && entitlement?.isActive == true", observer)
+        self.assertIn("let isTrial = isActive && entitlement?.periodType == .trial", observer)
+        self.assertIn('isTrial ? "trial" : (isActive ? "active" : "unknown")', observer)
         self.assertIn('"flow_id": flowID', observer)
         self.assertIn('track(.onboardingPaywallPurchased, properties: ["flow_id": flowID])', observer)
-        self.assertIn('trackTrialStarted(productId: package.storeProduct.productIdentifier, flowID: flowID)', observer)
+        self.assertIn('trackTrialStarted(productId: package.storeProduct.productIdentifier, flowID: flowID, attemptID: attemptID)', observer)
 
     def test_purchase_trial_and_restore_events_carry_their_flow_id(self):
         analytics = ANALYTICS.read_text(encoding="utf-8")
@@ -216,8 +229,8 @@ class PaywallSelectionWiringTests(unittest.TestCase):
         retention = RETENTION_SHEET.read_text(encoding="utf-8")
         legacy = LEGACY_PAYWALL.read_text(encoding="utf-8")
         for source, call in (
-            (self.source, "observePurchase(package: package, transaction: result.transaction, customerInfo: result.customerInfo, flowID: flowID)"),
-            (retention, "observePurchase(package: pkg, transaction: result.transaction, customerInfo: result.customerInfo, flowID: flowID)"),
+            (self.source, "observePurchase(package: package, transaction: result.transaction, customerInfo: result.customerInfo, flowID: flowID, attemptID: attemptID)"),
+            (retention, "observePurchase(package: pkg, transaction: result.transaction, customerInfo: result.customerInfo, flowID: flowID, attemptID: attemptID)"),
         ):
             self.assertIn(call, source)
             self.assertNotIn("track(.onboardingPaywallPurchased)", source)

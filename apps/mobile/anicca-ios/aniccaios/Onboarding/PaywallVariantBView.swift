@@ -1,4 +1,5 @@
 import SwiftUI
+import Mixpanel
 import RevenueCat
 import StoreKit
 import UIKit
@@ -13,6 +14,8 @@ struct PaywallVariantBView: View {
     var flowID: String = "onboarding"
 
     @EnvironmentObject private var appState: AppState
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var seenDisclosures = Set<PaywallDisclosure>()
     @State private var selectedPackage: Package?
     @State private var isPurchasing = false
     @State private var errorMessage: String?
@@ -75,6 +78,16 @@ struct PaywallVariantBView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(AppBackground())
+        .overlayPreferenceValue(DisclosureBounds.self) { anchor in
+            GeometryReader { proxy in
+                let item = visibleDisclosure(anchor, in: proxy)
+                Color.clear
+                    .onAppear { recordDisclosure(item) }
+                    .onChange(of: item) { recordDisclosure($0) }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
         .onAppear {
             synchronizePackageSelection()
         }
@@ -117,6 +130,43 @@ struct PaywallVariantBView: View {
         }
     }
 
+    private struct DisclosureBounds: PreferenceKey {
+        static var defaultValue: Anchor<CGRect>? { nil }
+        static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+            if let next = nextValue() { value = next }
+        }
+    }
+
+    private func visibleDisclosure(_ anchor: Anchor<CGRect>?, in proxy: GeometryProxy) -> PaywallDisclosure? {
+        guard let anchor, let package = selectedPackage, let offering,
+              PaywallPackageSelection.containsCurrentInstance(package, in: packages) else { return nil }
+        let trial = freeTrialDiscount(for: package)
+        return PaywallDisclosure(product: package.storeProduct.productIdentifier,
+                                 offering: offering.identifier, hasTrial: trial != nil,
+                                 presentation: trialPresentation(for: package),
+                                 lifetime: package.packageType == .lifetime,
+                                 billingPeriod: package.storeProduct.subscriptionPeriod.map { periodDescription($0) },
+                                 trialDuration: trial.map { periodDescription($0.subscriptionPeriod) },
+                                 localizedPrice: package.localizedPriceString,
+                                 price: package.storeProduct.price, currency: package.storeProduct.currencyCode,
+                                 frame: proxy[anchor],
+                                 viewport: CGRect(origin: .zero, size: proxy.size),
+                                 active: scenePhase == .active, covered: showRetention || isPurchasing)
+    }
+
+    private func recordDisclosure(_ item: PaywallDisclosure?) {
+        guard let item, seenDisclosures.insert(item).inserted else { return }
+        var properties: [String: MixpanelType] = [
+            "flow_id": flowID, "offering_id": item.offering, "product_id": item.product,
+            "has_trial": item.hasTrial, "trial_presentation": item.presentation.rawValue,
+        ]
+        if let amount = item.priceMicros, let currency = item.currencyCode {
+            properties["price_micros"] = amount
+            properties["currency_code"] = currency
+        }
+        AnalyticsManager.shared.track(.paywallDisclosureVisible, properties: properties)
+    }
+
     private var paywallContent: some View {
         VStack(spacing: 12) {
             Image("v13-happy").resizable().scaledToFit().frame(height: 96).accessibilityHidden(true)
@@ -145,6 +195,7 @@ struct PaywallVariantBView: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("paywall-billing-disclosure")
+                    .anchorPreference(key: DisclosureBounds.self, value: .bounds) { $0 }
                 ctaSection
             }
             legalLinks
@@ -302,6 +353,7 @@ struct PaywallVariantBView: View {
             UISelectionFeedbackGenerator().selectionChanged()
             selectedPackage = package
             AnalyticsManager.shared.track(.productSelected, properties: [
+                "flow_id": flowID,
                 "product_id": package.storeProduct.productIdentifier,
                 "offering_id": offering?.identifier ?? "unknown",
                 "source": "paywall",
@@ -527,14 +579,14 @@ struct PaywallVariantBView: View {
     }
 
     @MainActor
-    private func refreshStorefrontEligibility() async -> Bool? {
+    private func refreshStorefrontEligibility() async -> (available: Bool, refreshed: Bool)? {
         while !Task.isCancelled {
             let currentStorefront = await Storefront.current
             let countryCode = currentStorefront?.countryCode
             appState.recordStorefrontCountryCode(countryCode)
             let revision = appState.storefrontRevision
 
-            _ = await SubscriptionManager.shared.refreshOfferings()
+            let refreshed = await SubscriptionManager.shared.refreshOfferings()
             let latestStorefront = await Storefront.current
             appState.recordStorefrontCountryCode(latestStorefront?.countryCode)
             guard PaywallOfferingSelection.isUnchangedStorefrontRevision(
@@ -544,17 +596,18 @@ struct PaywallVariantBView: View {
             guard latestStorefront?.countryCode.uppercased() == countryCode?.uppercased() else {
                 continue
             }
-            return !packages.isEmpty
+            return (available: !packages.isEmpty, refreshed: refreshed)
         }
         return nil
     }
 
     @MainActor
-    private func trackOfferingLoadResult(_ loaded: Bool?) {
+    private func trackOfferingLoadResult(_ loaded: (available: Bool, refreshed: Bool)?) {
         guard let loaded else { return }
-        let result = loaded ? "loaded" : "unavailable"
-        guard trackedOfferingLoadOutcomes.insert(result).inserted else { return }
-        AnalyticsManager.shared.track(.onboardingPaywallOfferingLoadResult, properties: ["result": result, "flow_id": flowID])
+        let result = loaded.available ? "loaded" : "unavailable"
+        let key = result + (loaded.refreshed ? ".resolved" : ".unconfirmed")
+        guard trackedOfferingLoadOutcomes.insert(key).inserted else { return }
+        AnalyticsManager.shared.track(.onboardingPaywallOfferingLoadResult, properties: ["result": result, "flow_id": flowID, "refresh_succeeded": loaded.refreshed])
     }
 
     // MARK: - Actions
@@ -582,12 +635,16 @@ struct PaywallVariantBView: View {
     }
 
     private func purchase() {
-        guard let package = selectedPackage else { return }
+        guard !isPurchasing, let package = selectedPackage else { return }
         let isLifetimePackage = package.packageType == .lifetime
         let purchaseStorefrontRevision = appState.storefrontRevision
         isPurchasing = true
         errorMessage = nil
 
+        let attemptID = UUID()
+        AnalyticsManager.shared.trackPurchasePreflight(
+            productID: package.storeProduct.productIdentifier, flowID: flowID, attemptID: attemptID
+        )
         Task { @MainActor in
             let currentStorefront = isLifetimePackage ? await Storefront.current : nil
             let currentPackages = appState.cachedOffering?.availablePackages ?? []
@@ -600,13 +657,20 @@ struct PaywallVariantBView: View {
                     second: appState.currentStorefrontCountryCode
                 )
             )
+            let packageIsCurrent = PaywallPackageSelection.containsCurrentInstance(package, in: currentPackages)
             let canPurchase = storefrontIsCurrent && PaywallStorefrontEligibility.allowsPurchase(
                 packageIsLifetime: isLifetimePackage,
-                packageIsCurrent: PaywallPackageSelection.containsCurrentInstance(package, in: currentPackages),
+                packageIsCurrent: packageIsCurrent,
                 countryCode: currentStorefront?.countryCode,
                 offeringCountryCode: appState.cachedOfferingStorefrontCountryCode
             )
             guard canPurchase else {
+                let reason = !packageIsCurrent ? "package_changed"
+                    : (storefrontIsCurrent ? "storefront_unverified" : "storefront_changed")
+                AnalyticsManager.shared.trackPurchasePreflight(
+                    productID: package.storeProduct.productIdentifier, flowID: flowID,
+                    attemptID: attemptID, blockedReason: reason
+                )
                 isPurchasing = false
                 if isLifetimePackage {
                     appState.recordStorefrontCountryCode(currentStorefront?.countryCode)
@@ -617,14 +681,14 @@ struct PaywallVariantBView: View {
             }
 
             do {
-                AnalyticsManager.shared.trackPurchaseStarted(package: package, offeringID: offering?.identifier, flowID: flowID)
+                AnalyticsManager.shared.trackPurchaseStarted(package: package, offeringID: offering?.identifier, flowID: flowID, attemptID: attemptID, trialPresentation: trialPresentation(for: package))
                 let result = try await Purchases.shared.purchase(package: package)
                 if !result.userCancelled {
-                    AnalyticsManager.shared.observePurchase(package: package, transaction: result.transaction, customerInfo: result.customerInfo, flowID: flowID)
+                    AnalyticsManager.shared.observePurchase(package: package, transaction: result.transaction, customerInfo: result.customerInfo, flowID: flowID, attemptID: attemptID)
                     isPurchasing = false
                     onPurchaseSuccess(result.customerInfo)
                 } else {
-                    AnalyticsManager.shared.trackPurchaseResult("cancelled", productID: package.storeProduct.productIdentifier, flowID: flowID)
+                    AnalyticsManager.shared.trackPurchaseResult("cancelled", productID: package.storeProduct.productIdentifier, flowID: flowID, attemptID: attemptID)
                     isPurchasing = false
                     if !hasShownRetention {
                         hasShownRetention = true
@@ -635,7 +699,7 @@ struct PaywallVariantBView: View {
                 isPurchasing = false
                 if let rcError = error as? RevenueCat.ErrorCode,
                    rcError == .purchaseCancelledError {
-                    AnalyticsManager.shared.trackPurchaseResult("cancelled", productID: package.storeProduct.productIdentifier, flowID: flowID)
+                    AnalyticsManager.shared.trackPurchaseResult("cancelled", productID: package.storeProduct.productIdentifier, flowID: flowID, attemptID: attemptID)
                     if !hasShownRetention {
                         hasShownRetention = true
                         showRetention = true
@@ -644,7 +708,7 @@ struct PaywallVariantBView: View {
                     AnalyticsManager.shared.trackPurchaseResult(
                         "failed",
                         productID: package.storeProduct.productIdentifier,
-                        flowID: flowID,
+                        flowID: flowID, attemptID: attemptID,
                         errorCode: String((error as NSError).code)
                     )
                     errorMessage = error.localizedDescription

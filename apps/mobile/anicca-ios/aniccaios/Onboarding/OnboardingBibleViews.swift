@@ -96,8 +96,7 @@ struct PaywallFlowContainer: View {
     let onDismiss: () -> Void
     var flowID: String = "onboarding"
     @State private var step: PaywallStep = .planSelection
-    /// 0 entry, 1 compare, 2 reminder, 3 = plan cards (existing view). Close at any point = stay free.
-    @State private var intro = 0
+    @State private var intro: V13Analytics.PaywallStage = .entry
     @EnvironmentObject private var appState: AppState
 
     var body: some View {
@@ -108,14 +107,14 @@ struct PaywallFlowContainer: View {
             case .primer:
                 PaywallPrimerStepView(next: { step = .planSelection })
                     .transition(.opacity)
-            case .planSelection where intro == 0:
-                PaywallEntryStepView(onPremium: { intro = 1 }, onFree: onDismiss)
+            case .planSelection where intro == .entry:
+                PaywallEntryStepView(onPremium: { intro = .compare }, onFree: { exitPaywall(.free) })
                     .onAppear { V13Analytics.paywallStage(.entry, flowID: flowID) }.transition(.opacity)
-            case .planSelection where intro == 1:
-                PaywallCompareStepView(next: { intro = 2 })
+            case .planSelection where intro == .compare:
+                PaywallCompareStepView(next: { intro = .reminder })
                     .onAppear { V13Analytics.paywallStage(.compare, flowID: flowID) }.transition(.opacity)
-            case .planSelection where intro == 2:
-                PaywallReminderStepView(next: { intro = 3 })
+            case .planSelection where intro == .reminder:
+                PaywallReminderStepView(next: { intro = .plans })
                     .onAppear { V13Analytics.paywallStage(.reminder, flowID: flowID) }.transition(.opacity)
             case .planSelection:
                 PaywallVariantBView(
@@ -132,7 +131,7 @@ struct PaywallFlowContainer: View {
                 flowID: flowID,
                 variant: PaywallGateVariant.resolve(offeringIdentifier: appState.cachedOffering?.identifier)
             ) {
-                Button(action: onDismiss) {
+                Button(action: { exitPaywall(.close) }) {
                     Image(systemName: "xmark")
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(.secondary)
@@ -153,5 +152,10 @@ struct PaywallFlowContainer: View {
         .animation(AppMotion.move, value: step)
         .animation(AppMotion.move, value: intro)
         .analyticsScreen(.paywall, flowID: flowID)
+    }
+
+    private func exitPaywall(_ action: V13Analytics.PaywallExit) {
+        V13Analytics.paywallExit(action, stage: intro, flowID: flowID)
+        onDismiss()
     }
 }
