@@ -22,7 +22,8 @@ class HeaderTarget(unittest.TestCase):
         self.assertEqual(flow.count('id: "v13-menu-button"'), 1)
         after = flow.split('id: "v13-menu-button"', 1)[1]
         self.assertIn('retryTapIfNoChange: false', after.split('- extendedWaitUntil:', 1)[0])
-        for marker in ('v13-menu"', 'v13-menu-goal"', 'v13-menu-goal-save"',
+        self.assertIn('v13-menu-goal', after.split('assertNotVisible:', 1)[1])
+        for marker in ('v13-menu"', 'v13-menu-habits"',
                        'v13-chat-input"', 'v13-chat-first-message"'):
             self.assertIn(marker, after)
             after = after.split(marker, 1)[1]

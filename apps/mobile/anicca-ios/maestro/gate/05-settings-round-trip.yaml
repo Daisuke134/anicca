@@ -1,6 +1,6 @@
 # E2E GATE 05 — V13 menu/settings round-trip: open the menu sheet from
-# the home, update the saved goal, close the sheet, and land back on the
-# V13 living home with chat input and first message intact.
+# the home, confirm only server-inferred habits are shown (no manual goal
+# input), close the sheet, and land back on the V13 living home.
 appId: ai.anicca.app.ios
 name: Gate 05 settings round-trip
 tags: [e2e-gate]
@@ -33,13 +33,12 @@ tags: [e2e-gate]
     visible:
       id: "v13-menu"
     timeout: 15000
-- tapOn:
+- extendedWaitUntil:
+    visible:
+      id: "v13-menu-habits"
+    timeout: 10000
+- assertNotVisible:
     id: "v13-menu-goal"
-- eraseText: 40
-- inputText: "Sleep before midnight"
-- tapOn:
-    id: "v13-menu-goal-save"
-    retryTapIfNoChange: false
 - tapOn:
     text: "Done"
     optional: true

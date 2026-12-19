@@ -1,0 +1,60 @@
+name: GB-309 iOS 4-tab + habit inference proof
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: macos-15
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: apps/mobile/anicca-ios
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Materialize production build configuration
+        env:
+          ANICCA_PRODUCTION_XCCONFIG_B64: ${{ secrets.ANICCA_E2E_XCCONFIG_B64 }}
+        run: |
+          bash ci_scripts/ci_post_clone.sh
+          cp Configs/Production.xcconfig Configs/Staging.xcconfig
+      - name: Build production app for simulator
+        run: |
+          set -o pipefail
+          xcodebuild build -project aniccaios.xcodeproj -scheme aniccaios \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || { grep -E "error:" build.log | head -30; exit 1; }
+          APP=$(find build/Build/Products -maxdepth 2 -name '*.app' | grep -i iphonesimulator | head -1)
+          echo "APP=$APP" >> "$GITHUB_ENV"
+      - name: Boot simulator and install production build
+        run: |
+          export PATH="$HOME/.maestro/bin:$PATH"
+          SIM=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone [0-9A-Za-z ]+' | sed 's/ *$//')
+          UDID=$(xcrun simctl list devices available | grep -m1 "$SIM" | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array ja
+          xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string ja_JP
+          xcrun simctl status_bar "$UDID" override --time '9:41' --batteryState charged --batteryLevel 100 || true
+          xcrun simctl install "$UDID" "$APP"
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+      - name: Run GB-309 proof flow
+        run: |
+          set -o pipefail
+          export PATH="$HOME/.maestro/bin:$PATH"
+          mkdir -p out/gb309
+          cp build.log out/gb309/ || true
+          (cd out/gb309 && MAESTRO_DRIVER_STARTUP_TIMEOUT=300000 maestro --device "$UDID" test "$GITHUB_WORKSPACE/apps/mobile/anicca-ios/maestro/gb309/proof.yaml" --test-output-dir . 2>&1 | tee maestro.log)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gb309-proof-${{ github.sha }}
+          path: apps/mobile/anicca-ios/out/gb309

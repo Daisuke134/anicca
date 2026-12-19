@@ -6,7 +6,7 @@ appId: ai.anicca.app.ios
     # シミュレータ全体の言語設定が効かないため、アプリプロセスに直接 ja を渡す
     arguments:
       ANICCA_LANG: ja
-      ANICCA_CAPTURE_ONBOARDING_PAYWALL: "YES"
+      ANICCA_DIAGNOSTIC_INTAKE: "true"
 - extendedWaitUntil: { visible: { id: "v13-s00-continue" }, timeout: 60000 }
 - assertVisible: { text: "(?s)わたしはアニッチャ.*" } # 要素全体は「わたしはアニッチャ。\n話したいときは、ここに来てね」
 - takeScreenshot: 01-welcome
@@ -163,11 +163,9 @@ appId: ai.anicca.app.ios
 - tapOn: { id: "v13-menu-button" }
 - extendedWaitUntil: { visible: { id: "v13-menu" }, timeout: 10000 }
 - takeScreenshot: 40-menu-open
-- tapOn: { id: "v13-menu-goal" }
-- eraseText: 40
-- inputText: "Sleep before midnight"
-- tapOn: { id: "v13-menu-goal-save" }
-- takeScreenshot: 41-menu-goal-saved
+- extendedWaitUntil: { visible: { id: "v13-menu-habits" }, timeout: 10000 }
+- assertNotVisible: { id: "v13-menu-goal" }
+- takeScreenshot: 41-menu-habits-inferred
 - tapOn: { text: "Done", optional: true }
 - tapOn: { text: "閉じる", optional: true }
 - extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 10000 }

@@ -30,11 +30,16 @@ class OnboardingShipGateContracts(unittest.TestCase):
         for forbidden in ['press(forDuration:', 'sleep(', '--screenshot-', 'for _ in', 'while ', 'try?']:
             self.assertNotIn(forbidden, test)
         self.assertIn('continueAfterFailure = false', test)
-        # The shipped V13 journey enters chat directly. Gate 02 separately drives real Plans.
+        # Historical onboarding is a diagnostic; default must send immediately.
+        ordinary = test.split("func testFreshInstallGoesToOneChatAndReceivesFirstReply()", 1)[1].split("func testFullOnboardingCenterTaps()", 1)[0]
+        self.assertNotIn("-ANICCA_DIAGNOSTIC_INTAKE", ordinary)
+        for marker in ["v13-s00-continue", "v13-consent-agree", "v13-chat-send", "v13-chat-reply"]:
+            self.assertIn(marker, ordinary)
+        self.assertIn("-ANICCA_DIAGNOSTIC_INTAKE", test.split("private func completeOnboarding(", 1)[1])
         for marker in ['v13-s00-continue', 'v13-s01-input', 'v13-s01-continue', 'v13-s02-continue',
                        'Don’t Allow', 'v13-choice-', 'v13-scn-scn_', 'v13-s15-input', 'v13-s15-continue',
-                       'paywall-entry-continue', 'paywall-close-button', 'v13-consent-agree',
-                       'v13-chat-input', 'v13-chat-send', 'v13-chat-reply']:
+                       'paywall-entry-continue',
+                       'paywall-plan-cta', 'paywall-close-button', 'v13-consent-agree', 'v13-chat-input']:
             self.assertIn(marker, test)
 
     def test_gate_drives_the_root_the_app_actually_shows(self):
@@ -46,7 +51,8 @@ class OnboardingShipGateContracts(unittest.TestCase):
         sources = '\n'.join(p.read_text() for p in (APP / 'aniccaios').rglob('*.swift'))
         static_ids = set(re.findall(r'accessibilityIdentifier\("([^"\\]+)"\)', sources))
         static_ids |= set(re.findall(r'ctaID: "([^"]+)"', sources))
-        used = set(re.findall(r'"((?:paywall|v13)-[a-z0-9-]+)"', test))
+        # v13-comedy is deliberately absent and referenced by a negative assertion.
+        used = set(re.findall(r'"((?:paywall|v13)-[a-z0-9-]+)"', test)) - {'v13-comedy'}
         used |= set(re.findall(r'app\.(?:buttons|textFields)\["([^"\\]+)"\]', test))
         step_ids = {u for u in used if re.fullmatch(r'v13-s\d{2}-(continue|input|skip)', u)}
         prefixes = {u for u in used if u.endswith('-')}
@@ -58,8 +64,9 @@ class OnboardingShipGateContracts(unittest.TestCase):
 
     def test_step_numbers_match_the_onboarding_order(self):
         config = (APP / 'aniccaios/V13/OnboardingConfig.swift').read_text()
-        body = config.split('static var steps:', 1)[1]
-        order = []
+        self.assertIn("return [welcomeStep]", config.split("static var diagnosticSteps:", 1)[0])
+        body = config.split('static var diagnosticSteps:', 1)[1]
+        order = ['welcome']
         for m in re.finditer(r'\.init\(kind: \.(\w+)(?:\((?:key|index): "?(\w+)"?)?|trait\("(\w)"', body):
             kind, key, trait = m.groups()
             order.append(f'scn_{trait}' if trait else (key if kind in ('input', 'choice') else kind))
@@ -76,14 +83,14 @@ class OnboardingShipGateContracts(unittest.TestCase):
         for value in re.findall(r'(?:age|gender|sleepHours|morning|overwhelm|support|routine): "([^"]+)"', test):
             self.assertIn(value, options)
 
-    def test_consent_and_relaunch_assert_the_chat_home(self):
+    def test_close_and_relaunch_assert_the_chat_home(self):
         test = (APP / 'aniccaiosUITests/OnboardingTapE2ETests.swift').read_text()
         chat = (APP / 'aniccaios/V13/ChatView.swift').read_text()
         identifiers = set(re.findall(r'accessibilityIdentifier\("([^"\n]+)"\)', chat))
-        after_consent = test.split('tap(agree, x: tapX)', 1)[1]
-        arrival, relaunch = after_consent.split('app.terminate()', 1)
+        after_close = test.split('label: "Close"), x: 0.5)', 1)[1]
+        arrival, relaunch = after_close.split('app.terminate()', 1)
         for stage in (arrival, relaunch):
-            with self.subTest(stage='relaunch' if stage == relaunch else 'consent'):
+            with self.subTest(stage='relaunch' if stage == relaunch else 'close'):
                 targets = re.findall(
                     r'XCTAssertTrue\(app.descendants\(matching: \.any\)'
                     r'\.matching\(identifier: "([^"]+)"\)\.firstMatch'

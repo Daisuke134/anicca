@@ -346,6 +346,24 @@ struct ChatView: View {
         return String(t.suffix(700))
     }
 
+    private var greeting: String {
+        let name = state.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if name.isEmpty {
+            return L10n.t6(ja: "こんにちは。アニッチャだよ。話したいことがあれば、聞かせてね。",
+                en: "Hi, I’m Anicca. Tell me what’s on your mind.",
+                es: "Hola, soy Anicca. Cuéntame qué tienes en mente.",
+                fr: "Salut, je suis Anicca. Dis-moi ce qui te passe par la tête.",
+                de: "Hallo, ich bin Anicca. Erzähl mir, was dir durch den Kopf geht.",
+                ptBR: "Oi, eu sou a Anicca. Me conta o que está na sua cabeça.")
+        }
+        return L10n.t6(ja: "こんにちは、\(name)。アニッチャだよ。話したいことがあれば、聞かせてね。",
+            en: "Hi, \(name). I’m Anicca. Tell me what’s on your mind.",
+            es: "Hola, \(name). Soy Anicca. Cuéntame qué tienes en mente.",
+            fr: "Salut, \(name). Je suis Anicca. Dis-moi ce qui te passe par la tête.",
+            de: "Hallo, \(name). Ich bin Anicca. Erzähl mir, was dir durch den Kopf geht.",
+            ptBR: "Oi, \(name). Eu sou a Anicca. Me conta o que está na sua cabeça.")
+    }
+
     private var headerHeight: CGFloat { focused ? 54 : 112 }
 
     private func dismissKeyboard() {
@@ -365,15 +383,7 @@ struct ChatView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 5) {
-                        bubble(L10n.t6(
-                            ja: "はじめまして、\(state.name)! わたしがアニッチャだよ。ここがホーム。話したいときは、いつでもここに来てね",
-                            en: "Hi \(state.name)! I am Anicca. This is home. Come talk here anytime",
-                            es: "¡Hola, \(state.name)! Soy Anicca. Aquí puedes hablar conmigo cuando quieras.",
-                            fr: "Salut \(state.name) ! Je suis Anicca. Tu peux venir me parler ici quand tu veux.",
-                            de: "Hallo \(state.name)! Ich bin Anicca. Hier kannst du jederzeit mit mir reden.",
-                            ptBR: "Oi, \(state.name)! Sou a Anicca. Pode falar comigo aqui quando quiser."))
-                            .accessibilityIdentifier("v13-chat-first-message")
-
+                        bubble(greeting).accessibilityIdentifier("v13-chat-first-message")
                         if messages.isEmpty { interviewBanner.padding(.top, 8) }
 
                         if inviteAfter == nil { invitations }
@@ -893,7 +903,19 @@ struct ChatView: View {
 
     private func submit(_ turn: ChatTurn) {
         messages.append(ChatMessage(id: turn.id, fromUser: true, text: turn.text, isComedy: turn.comedy != nil))
+        if turn.comedy == nil { inferHabitSignal(turn.text) }
         deliver(turn)
+    }
+
+    /// 会話メッセージから Manager が習慣を推論し、オントロジーへ反映する。失敗してもチャットは止めない。
+    private func inferHabitSignal(_ text: String) {
+        guard let base = ManagerConfig.baseURL else { return }
+        Task { @MainActor in
+            guard active else { return }
+            if let habits = await client(for: base).inferHabits(source: "chat", text: text, locale: L10n.lang) {
+                state.habits = habits
+            }
+        }
     }
 
     private func deliver(_ turn: ChatTurn) {
@@ -1067,6 +1089,9 @@ struct ChatView: View {
         let stats = (rb["stats"] as? [String: Any]) ?? rb
         if let n = (stats["memories"] ?? stats["count"] ?? stats["n"]) as? Int {
             await MainActor.run { if active { twinMemoryCount = n } }
+        }
+        if let habits = HabitOntologyCoding.decodeHabits(from: rb) {
+            await MainActor.run { if active { state.habits = habits } }
         }
     }
 
