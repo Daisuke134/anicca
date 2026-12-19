@@ -13,6 +13,7 @@ import time
 import hmac
 from datetime import datetime, timezone
 from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 from .interventions import CHAT_REPLY_SECONDS, ChatBudget, ChatCompanion, InterventionStore, comedy_context, duet_context
 from .learning_store import LearningStore
@@ -80,7 +81,7 @@ def _observed_at(body):
 
 
 def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authenticate_sender=None,
-           companion=None, learning: LearningStore = None, twin=None, habits=None, ui_copy=None):
+           companion=None, learning: LearningStore = None, twin=None, habits=None, ui_copy=None, live_voice=None):
     if len(pseudonym_key) < 32:
         raise ValueError('server pseudonym key must contain at least 32 bytes')
     api = APIRouter(prefix='/manager')
@@ -90,6 +91,30 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
         if not account:
             raise HTTPException(401, 'authentication required')
         return hmac.new(pseudonym_key, str(account).encode(), hashlib.sha256).hexdigest()
+
+    @api.post('/voice/live/session')
+    async def voice_live_session(request: Request):
+        owner = await subject(request)
+        headers = {'Cache-Control': 'private, no-store'}
+        if live_voice is None:
+            return JSONResponse({'error': 'Live audio unavailable'}, 503, headers=headers)
+        from .live_voice_broker import VoiceError
+        raw = bytearray()
+        async for chunk in request.stream():
+            if len(raw) + len(chunk) > 70000:
+                return JSONResponse({'error': 'Invalid live audio request'}, 413, headers=headers)
+            raw.extend(chunk)
+        try:
+            data = json.loads(raw)
+            result = await run_in_threadpool(live_voice.start, owner, data)
+        except (ValueError, UnicodeError):
+            return JSONResponse({'error': 'Invalid live audio request'}, 422, headers=headers)
+        except VoiceError as exc:
+            status = exc.status if exc.status in {403, 422, 429, 502, 503} else 503
+            return JSONResponse({'error': 'Live audio unavailable'}, status, headers=headers)
+        except Exception:
+            return JSONResponse({'error': 'Live audio unavailable'}, 503, headers=headers)
+        return JSONResponse(result, 201, headers=headers)
 
     @api.post('/decisions')
     async def decide(request: Request):
