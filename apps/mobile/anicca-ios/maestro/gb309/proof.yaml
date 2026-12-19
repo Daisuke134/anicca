@@ -58,14 +58,10 @@ appId: ai.anicca.app.ios
 - inputText: "朝ちゃんと起きたい"
 - tapOn: { id: "v13-s15-continue" }
 - extendedWaitUntil: { visible: { id: "v13-paywall-real" }, timeout: 30000 }
-- waitForAnimationToEnd
-- tapOn: { point: "50%,90%" }
-- waitForAnimationToEnd
-- tapOn: { point: "50%,90%" }
-- waitForAnimationToEnd
-- tapOn: { point: "50%,90%" }
-- waitForAnimationToEnd
-- tapOn: { point: "91%,9%" }
+# Plans open directly on the current build. Only exercise the existing Close
+# control; never tap a purchase CTA, offer, or StoreKit confirmation.
+- extendedWaitUntil: { visible: { id: "paywall-close-button" }, timeout: 30000 }
+- tapOn: { id: "paywall-close-button", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "v13-consent" }, timeout: 15000 }
 - tapOn: { id: "v13-consent-agree" }
 - extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 15000 }
@@ -96,7 +92,8 @@ appId: ai.anicca.app.ios
 - tapOn: { id: "v13-chat-input" }
 - inputText: "毎朝6時に起きて散歩してる。寝る前は必ずスマホを見てしまう。"
 - waitForAnimationToEnd
-- pressKey: Enter
+- extendedWaitUntil: { visible: { id: "v13-chat-send" }, timeout: 10000 }
+- tapOn: { id: "v13-chat-send", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "v13-chat-reply", text: '(?s).*\S.*' }, timeout: 30000 }
 - takeScreenshot: gb309-05-chat-habit-signal
 - tapOn: { id: "v13-chat-dismiss-keyboard", optional: true }

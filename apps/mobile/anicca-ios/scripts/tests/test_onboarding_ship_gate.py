@@ -30,7 +30,12 @@ class OnboardingShipGateContracts(unittest.TestCase):
         for forbidden in ['press(forDuration:', 'sleep(', '--screenshot-', 'for _ in', 'while ', 'try?']:
             self.assertNotIn(forbidden, test)
         self.assertIn('continueAfterFailure = false', test)
-        # The shipped V13 journey: every step, the real paywall, AI consent, chat home.
+        # Historical onboarding is a diagnostic; default must send immediately.
+        ordinary = test.split("func testFreshInstallGoesToOneChatAndReceivesFirstReply()", 1)[1].split("func testFullOnboardingCenterTaps()", 1)[0]
+        self.assertNotIn("-ANICCA_DIAGNOSTIC_INTAKE", ordinary)
+        for marker in ["v13-s00-continue", "v13-consent-agree", "v13-chat-send", "v13-chat-reply"]:
+            self.assertIn(marker, ordinary)
+        self.assertIn("-ANICCA_DIAGNOSTIC_INTAKE", test.split("private func completeOnboarding(", 1)[1])
         for marker in ['v13-s00-continue', 'v13-s01-input', 'v13-s01-continue', 'v13-s02-continue',
                        'Don’t Allow', 'v13-choice-', 'v13-scn-scn_', 'v13-s15-input', 'v13-s15-continue',
                        'paywall-entry-continue',
@@ -46,7 +51,8 @@ class OnboardingShipGateContracts(unittest.TestCase):
         sources = '\n'.join(p.read_text() for p in (APP / 'aniccaios').rglob('*.swift'))
         static_ids = set(re.findall(r'accessibilityIdentifier\("([^"\\]+)"\)', sources))
         static_ids |= set(re.findall(r'ctaID: "([^"]+)"', sources))
-        used = set(re.findall(r'"((?:paywall|v13)-[a-z0-9-]+)"', test))
+        # v13-comedy is deliberately absent and referenced by a negative assertion.
+        used = set(re.findall(r'"((?:paywall|v13)-[a-z0-9-]+)"', test)) - {'v13-comedy'}
         used |= set(re.findall(r'app\.(?:buttons|textFields)\["([^"\\]+)"\]', test))
         step_ids = {u for u in used if re.fullmatch(r'v13-s\d{2}-(continue|input|skip)', u)}
         prefixes = {u for u in used if u.endswith('-')}
@@ -58,8 +64,9 @@ class OnboardingShipGateContracts(unittest.TestCase):
 
     def test_step_numbers_match_the_onboarding_order(self):
         config = (APP / 'aniccaios/V13/OnboardingConfig.swift').read_text()
-        body = config.split('static var steps:', 1)[1]
-        order = []
+        self.assertIn("return [welcomeStep]", config.split("static var diagnosticSteps:", 1)[0])
+        body = config.split('static var diagnosticSteps:', 1)[1]
+        order = ['welcome']
         for m in re.finditer(r'\.init\(kind: \.(\w+)(?:\((?:key|index): "?(\w+)"?)?|trait\("(\w)"', body):
             kind, key, trait = m.groups()
             order.append(f'scn_{trait}' if trait else (key if kind in ('input', 'choice') else kind))

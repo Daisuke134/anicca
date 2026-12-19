@@ -89,8 +89,13 @@ struct DuetPolicy: Sendable {
         reply = received
     }
 
-    mutating func playbackEnded() {
+    mutating func playbackEnded(completed: Bool = true) {
         guard live == .speaking else { return }
+        // A stopped reply was not heard in full; keep the user's side only.
+        if !completed, let index = exchanges.indices.last,
+           let assistantBoundary = exchanges[index].firstIndex(of: "\n") {
+            exchanges[index] = String(exchanges[index][..<assistantBoundary])
+        }
         reply = nil
         live = .listening
     }
