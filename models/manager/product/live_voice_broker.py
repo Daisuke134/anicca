@@ -132,13 +132,19 @@ class GatedLiveVoice:
       one active session per subject, and funded worst-case account/global
       caps; it returns a durable finite lease or raises a sanitized
       VoiceError(403/429/503). A request flag alone is never permission.
+    controls.begin(lease) MUST atomically recheck the reserved subject, current
+      affirmative consent revision, and reservation/deadline immediately before
+      provider creation. A one-use durable transition records possible exposure.
+      True means admission, False means revoked/denied, and missing or non-bool
+      results fail closed. Admission is not proof that the provider started.
     controls.arm(lease, provider_id) MUST recheck the same consent/reservation
       and arm an enforced provider-sideband stop by lease expiry or on
       revocation. It returns True only after readback. Merely scheduling an
       in-process or client timer is not sufficient for deployment.
     controls.abort(lease, provider_id) MUST stop known sessions (even if arm
       failed) and keep unconfirmed startup costs reserved for reconciliation;
-      it receives None if the provider outcome is ambiguous.
+      it receives None if there is no known provider ID; only its own durable
+      state may prove that creation was never admitted.
     """
     def __init__(self, provider, controls, *, now=time.time):
         self._provider = provider
@@ -156,6 +162,14 @@ class GatedLiveVoice:
                     or not lease.reference or type(lease.expires_at) not in (int, float)
                     or not math.isfinite(lease.expires_at)
                     or not 0 < lease.expires_at - self._now() <= _MAX_SECONDS):
+                raise VoiceError(503)
+            begin = getattr(self._controls, 'begin', None)
+            if not callable(begin):
+                raise VoiceError(503)
+            admitted = begin(lease)
+            if admitted is False:
+                raise VoiceError(403)
+            if admitted is not True or self._now() >= lease.expires_at:
                 raise VoiceError(503)
             upstream_id, answer = self._provider.create(sdp)
             if not _provider_id(upstream_id):
