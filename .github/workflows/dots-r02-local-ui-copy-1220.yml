@@ -1,0 +1,172 @@
+name: Exact R02 accessible UI copy in offline and partial states
+on:
+  push:
+    branches: ['dots/r02-offline-ui-copy-native-1220']
+permissions:
+  contents: read
+concurrency:
+  group: dots-r02-local-ui-copy-1220
+  cancel-in-progress: false
+jobs:
+  capture:
+    if: github.repository == 'Daisuke134/anicca' && github.ref == 'refs/heads/dots/r02-offline-ui-copy-native-1220'
+    runs-on: macos-15
+    timeout-minutes: 54
+    env:
+      APP_SHA: '8f8f7f7fe8dfe419ca0b97cb81f559e02845d667'
+      MAESTRO_CLI_NO_ANALYTICS: "1"
+      MAESTRO_CLI_NO_UPDATE_CHECK: "1"
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: '360000'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: apps/mobile/anicca-ios
+      - name: Verify source and render locale checks
+        shell: bash
+        working-directory: apps/mobile/anicca-ios
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$APP_SHA"
+          git diff --exit-code "$APP_SHA" -- aniccaios aniccaios.xcodeproj Configs
+          mkdir -p "$RUNNER_TEMP/native-screens" "$RUNNER_TEMP/early-ja"
+          printf 'app_source=%s\nworkflow=%s\n' "$APP_SHA" "$GITHUB_SHA" > "$RUNNER_TEMP/native-screens/source.txt"
+          python3 -m unittest discover -v -s scripts/tests -p test_exact_r02_ui_guard.py
+          python3 -m unittest discover -v -s scripts/tests -p test_keyboard_tabs_and_consent.py
+          mkdir -p "$RUNNER_TEMP/flows"
+          cp maestro/dots-r02-local-ui-copy/*.yaml "$RUNNER_TEMP/flows/"
+      - name: Install the same pinned native capture CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.14.0/maestro.zip -o maestro.zip
+          echo '8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  maestro.zip' | shasum -a 256 -c -
+          unzip -q maestro.zip
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+          export JAVA_HOME="$JAVA_HOME_17_arm64"
+          test -x "$JAVA_HOME/bin/java"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          xcode=/Applications/Xcode_26.2.app
+          test -d "$xcode/Contents/Developer"
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/maestro/bin/maestro" check-syntax "$RUNNER_TEMP"/flows/*.yaml
+      - name: Compile the pinned app without signing or account credentials
+        id: candidate_build
+        shell: bash
+        working-directory: apps/mobile/anicca-ios
+        timeout-minutes: 60
+        run: |
+          set -euo pipefail
+          cp Configs/Production.xcconfig.example Configs/Production.xcconfig
+          printf '\nPOSTHOG_API_KEY = local_visual_test_invalid\n' >> Configs/Production.xcconfig
+          cp Configs/Production.xcconfig Configs/Staging.xcconfig
+          # Block the Manager client’s compiled fallback on this isolated runner as well.
+          printf '\n127.0.0.1 anicca-production.up.railway.app\n::1 anicca-production.up.railway.app\n' | sudo tee -a /etc/hosts >/dev/null
+          dscacheutil -q host -a name anicca-production.up.railway.app | grep -Eq '127\.0\.0\.1|::1'
+          xcodebuild build -project aniccaios.xcodeproj -scheme aniccaios -configuration Release \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/build.log" 2>&1 || { grep -E '(swift:[0-9]+:[0-9]+: error:|xcodebuild: error:|\*\* BUILD FAILED \*\*)' "$RUNNER_TEMP/build.log" | tail -12; echo "::error::Unsigned visual-only build failed"; exit 1; }
+      - name: Assert native UI with a pending partial response and same-install language switch
+        id: locales
+        shell: bash
+        timeout-minutes: 32
+        working-directory: apps/mobile/anicca-ios
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/native-copy"
+          out="$RUNNER_TEMP/native-screens"
+          mkdir -p "$work/es" "$work/de"
+          cp maestro/dots-r02-local-ui-copy/fixture.py "$work/"
+          cd "$work"
+          cat > ca.conf <<'EOS'
+          [req]
+          distinguished_name = names
+          x509_extensions = ca
+          prompt = no
+          [names]
+          CN = Isolated Anicca UI Test CA
+          [ca]
+          basicConstraints = critical,CA:TRUE
+          keyUsage = critical,keyCertSign,cRLSign
+          subjectKeyIdentifier = hash
+          EOS
+          cat > localhost.ext <<'EOS'
+          basicConstraints = critical,CA:FALSE
+          keyUsage = critical,digitalSignature,keyEncipherment
+          extendedKeyUsage = serverAuth
+          subjectAltName = DNS:localhost,IP:127.0.0.1
+          EOS
+          openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 1 -config ca.conf -out ca.pem -keyout ca-key.pem >/dev/null 2>&1
+          openssl req -new -newkey rsa:2048 -nodes -sha256 -subj /CN=localhost -out localhost.csr -keyout localhost-key.pem >/dev/null 2>&1
+          openssl x509 -req -days 1 -sha256 -in localhost.csr -CA ca.pem -CAkey ca-key.pem -CAcreateserial -extfile localhost.ext -out localhost.pem >/dev/null 2>&1
+          port=19444
+          python3 fixture.py "$work" "$port" localhost.pem localhost-key.pem > "$work/fixture-runtime.log" 2>&1 &
+          fixture=$!
+          udid=$(xcrun simctl create "R02 UI Copy" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max com.apple.CoreSimulator.SimRuntime.iOS-26-2)
+          finish() {
+            [ ! -f "$work/transport-receipt.jsonl" ] || cp "$work/transport-receipt.jsonl" "$out/"
+            find "$work/es" "$work/de" -type f \( -name 'es-pending-*.png' -o -name 'es-partial-*.png' -o -name 'de-failed-*.png' \) -exec cp {} "$out/" \; || true
+            kill "$fixture" 2>/dev/null || true
+            xcrun simctl shutdown "$udid" || true
+            xcrun simctl delete "$udid" || true
+          }
+          trap finish EXIT
+          curl --fail --silent --show-error --retry 6 --retry-connrefused --cacert ca.pem "https://localhost:$port/fixture-ready" >/dev/null
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl keychain "$udid" add-root-cert "$work/ca.pem"
+          xcrun simctl spawn "$udid" launchctl setenv V13_MANAGER_BASE_URL "https://localhost:$port"
+          test "$(xcrun simctl spawn "$udid" launchctl getenv V13_MANAGER_BASE_URL)" = "https://localhost:$port"
+          xcrun simctl install "$udid" "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/aniccaios.app"
+          xcrun simctl status_bar "$udid" override --time '9:41' --batteryState charged --batteryLevel 100 || true
+          xcrun simctl spawn "$udid" defaults write -g AppleLanguages -array es
+          xcrun simctl spawn "$udid" defaults write -g AppleLocale -string es_ES
+          cd "$work/es"
+          es=0
+          maestro --device "$udid" test "$RUNNER_TEMP/flows/es-pending-partial.yaml" --test-output-dir "$PWD" --debug-output "$PWD/debug" > "$PWD/maestro.log" 2>&1 || es=$?
+          grep -E 'Failed|Assertion is false|Inicio de prueba|v13-tab-|v13-ivtab-start|v13-growth-share' "$PWD/maestro.log" | tail -35 > "$out/es-checkpoints.txt" || true
+          printf 'es_pending_partial\t%s\n' "$es" > "$out/cases.tsv"
+          if test "$es" -ne 0; then
+            printf 'de_relaunch_503\tskipped_es_prerequisite\n' >> "$out/cases.tsv"
+            exit "$es"
+          fi
+          xcrun simctl terminate "$udid" ai.anicca.app.ios || true
+          data=$(xcrun simctl get_app_container "$udid" ai.anicca.app.ios data)
+          python3 - "$data" <<'PY'
+          import json, plistlib, sys
+          from pathlib import Path
+          prefs = Path(sys.argv[1]) / "Library/Preferences/ai.anicca.app.ios.plist"
+          with prefs.open('rb') as f:
+              cache = json.loads(plistlib.load(f)["anicca.uicopy.v1"])
+          assert cache["es"]["strings"]["tab.home"] == "Inicio de prueba"
+          print("Confirmed the verified partial Spanish fixture persisted in the existing installation.")
+          PY
+          xcrun simctl spawn "$udid" defaults write -g AppleLanguages -array de
+          xcrun simctl spawn "$udid" defaults write -g AppleLocale -string de_DE
+          cd "$work/de"
+          de=0
+          maestro --device "$udid" test "$RUNNER_TEMP/flows/de-relaunch-503.yaml" --test-output-dir "$PWD" --debug-output "$PWD/debug" > "$PWD/maestro.log" 2>&1 || de=$?
+          grep -E 'Failed|Assertion is false|Inicio de prueba|v13-tab-|v13-ivtab-start|v13-growth-share' "$PWD/maestro.log" | tail -35 > "$out/de-checkpoints.txt" || true
+          test "$data" = "$(xcrun simctl get_app_container "$udid" ai.anicca.app.ios data)"
+          python3 - "$work/transport-receipt.jsonl" <<'PY'
+          import json, sys
+          from pathlib import Path
+          rows = [json.loads(s) for s in Path(sys.argv[1]).read_text().splitlines()]
+          first = {}
+          for r in rows:
+              if r["locale"] == "es":
+                  first.setdefault(r["event"], r["monotonic"])
+          assert first["request"] < first["pending_native_screenshot_seen"] < first["partial_written"]
+          assert any(r["locale"] == "de" and r["event"] == "http_failure_before_send" and r["status"] == 503 for r in rows)
+          print("Transport phases observed: in-flight Spanish fallback, real partial response, German 503.")
+          PY
+          printf 'de_relaunch_503\t%s\n' "$de" >> "$out/cases.tsv"
+          exit "$de"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.candidate_build.outcome == 'success'
+        with:
+          name: exact-native-ui-copy-${{ env.APP_SHA }}
+          path: ${{ runner.temp }}/native-screens/
+          if-no-files-found: error
+          retention-days: 3

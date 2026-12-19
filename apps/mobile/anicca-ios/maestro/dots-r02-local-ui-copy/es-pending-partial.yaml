@@ -1,0 +1,36 @@
+appId: ai.anicca.app.ios
+name: Exact native ES pending then incomplete UI copy
+---
+- launchApp:
+    permissions: { all: deny }
+    arguments: { uiTesting: "true", UITESTING: "true", ANICCA_LANG: "es" }
+- extendedWaitUntil: { visible: { id: "v13-s00-continue" }, timeout: 30000 }
+- tapOn: { id: "v13-s00-continue", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-consent-agree" }, timeout: 20000 }
+- tapOn: { id: "v13-consent-agree", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 30000 }
+- extendedWaitUntil: { visible: { id: "v13-tab-0", text: "^Inicio$" }, timeout: 15000 }
+- extendedWaitUntil: { visible: { id: "v13-tab-1", text: "^Entrevista$" }, timeout: 15000 }
+- extendedWaitUntil: { visible: { id: "v13-tab-2", text: "^Futuro$" }, timeout: 15000 }
+- extendedWaitUntil: { visible: { id: "v13-tab-4", text: "^Invitar$" }, timeout: 15000 }
+- tapOn: { id: "v13-tab-1", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { text: "^Con una entrevista puedo conocerte mejor$" }, timeout: 15000 }
+- extendedWaitUntil: { visible: { id: "v13-ivtab-start", text: "^Empezar la entrevista$" }, timeout: 15000 }
+- takeScreenshot: es-pending-interview
+- tapOn: { id: "v13-tab-4", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { text: "^Comparte Anicca con un amigo$" }, timeout: 15000 }
+- extendedWaitUntil: { visible: { id: "v13-growth-share", text: "^Enviar enlace de invitación$" }, timeout: 15000 }
+- takeScreenshot: es-pending-share
+- extendedWaitUntil: { visible: { id: "v13-tab-0", text: "^Inicio de prueba$" }, timeout: 25000 }
+- extendedWaitUntil: { visible: { id: "v13-tab-0", text: "^Inicio de prueba$" }, timeout: 15000 }
+- extendedWaitUntil: { visible: { id: "v13-tab-1", text: "^Entrevista$" }, timeout: 15000 }
+- extendedWaitUntil: { visible: { id: "v13-tab-2", text: "^Futuro$" }, timeout: 15000 }
+- extendedWaitUntil: { visible: { id: "v13-tab-4", text: "^Invitar$" }, timeout: 15000 }
+- tapOn: { id: "v13-tab-1", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { text: "^Con una entrevista puedo conocerte mejor$" }, timeout: 15000 }
+- extendedWaitUntil: { visible: { id: "v13-ivtab-start", text: "^Empezar la entrevista$" }, timeout: 15000 }
+- takeScreenshot: es-partial-interview
+- tapOn: { id: "v13-tab-4", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { text: "^Comparte Anicca con un amigo$" }, timeout: 15000 }
+- extendedWaitUntil: { visible: { id: "v13-growth-share", text: "^Enviar enlace de invitación$" }, timeout: 15000 }
+- takeScreenshot: es-partial-share

@@ -1,0 +1,20 @@
+appId: ai.anicca.app.ios
+name: Exact native same install after German relaunch and 503
+---
+- launchApp:
+    permissions: { all: deny }
+    arguments: { uiTesting: "true", UITESTING: "true", ANICCA_LANG: "de" }
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 30000 }
+- extendedWaitUntil: { visible: { id: "v13-tab-0", text: "^Start$" }, timeout: 15000 }
+- extendedWaitUntil: { visible: { id: "v13-tab-1", text: "^Gespräch$" }, timeout: 15000 }
+- extendedWaitUntil: { visible: { id: "v13-tab-2", text: "^Zukunft$" }, timeout: 15000 }
+- extendedWaitUntil: { visible: { id: "v13-tab-4", text: "^Teilen$" }, timeout: 15000 }
+- assertNotVisible: { id: "v13-tab-0", text: "^Inicio de prueba$" }
+- tapOn: { id: "v13-tab-1", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { text: "^Im Gespräch lerne ich dich besser kennen$" }, timeout: 15000 }
+- extendedWaitUntil: { visible: { id: "v13-ivtab-start", text: "^Gespräch beginnen$" }, timeout: 15000 }
+- takeScreenshot: de-failed-interview
+- tapOn: { id: "v13-tab-4", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { text: "^Teile Anicca mit Freunden$" }, timeout: 15000 }
+- extendedWaitUntil: { visible: { id: "v13-growth-share", text: "^Einladungslink senden$" }, timeout: 15000 }
+- takeScreenshot: de-failed-share
