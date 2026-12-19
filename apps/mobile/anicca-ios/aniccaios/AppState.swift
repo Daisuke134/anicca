@@ -141,6 +141,8 @@ final class AppState: ObservableObject {
         // 月初リセットチェック
         checkAndResetMonthlyNudgeCountIfNeeded()
 
+        guard !OfflineDockCapture.enabled else { return }
+
         // アプリ起動時にignored判定を実行
         Task {
             await NudgeStatsManager.shared.checkAndRecordIgnored()

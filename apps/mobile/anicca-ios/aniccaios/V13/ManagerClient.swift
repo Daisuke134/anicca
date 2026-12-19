@@ -51,6 +51,7 @@ enum ManagerConfig {
     /// 未設定(nil)のときはチャットは呼び出さず、画面は「つながらない」と正直に表示する。URL確定後にここへ設定する。
     static var defaultURLString: String? = "https://anicca-production.up.railway.app/api"
     static var baseURL: URL? {
+        if OfflineDockCapture.enabled { return URL(string: "http://127.0.0.1:9") }
         if let e = ProcessInfo.processInfo.environment["V13_MANAGER_BASE_URL"], let u = URL(string: e) { return u }
         if let s = defaultURLString, let u = URL(string: s) { return u }
         return nil

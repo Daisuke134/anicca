@@ -1,0 +1,85 @@
+name: Japanese offline iOS dock snapshots
+on:
+  pull_request:
+    types: [synchronize]
+permissions:
+  contents: read
+concurrency:
+  group: offline-ios-dock-pr-10099
+  cancel-in-progress: false
+jobs:
+  capture:
+    if: github.repository == 'Daisuke134/anicca' && github.event.pull_request.number == 10099 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'dots/hide-goals-tab-20261218'
+    runs-on: macos-15
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/mobile/anicca-ios
+    env:
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      MAESTRO_CLI_NO_ANALYTICS: '1'
+      MAESTRO_CLI_NO_UPDATE_CHECK: '1'
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: '360000'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          sparse-checkout: apps/mobile/anicca-ios
+      - name: Verify workflow source and exercise fixture contracts
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          python3 -m unittest scripts.tests.test_offline_dock_capture
+      - name: Install the pinned official CLI and check syntax
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --location https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.14.0/maestro.zip -o maestro.zip
+          echo '8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  maestro.zip' | shasum -a 256 -c -
+          unzip -q maestro.zip
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+          export JAVA_HOME="$JAVA_HOME_17_arm64"
+          test -x "$JAVA_HOME/bin/java"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          xcode=/Applications/Xcode_26.2.app
+          test -d "$xcode/Contents/Developer"
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/maestro/bin/maestro" check-syntax "$GITHUB_WORKSPACE/apps/mobile/anicca-ios/maestro/dock-evidence/ja.yaml"
+      - name: Build one unsigned Debug simulator app with no service secrets
+        run: |
+          set -euo pipefail
+          cp Configs/Production.xcconfig.example Configs/Production.xcconfig
+          cp Configs/Production.xcconfig.example Configs/Staging.xcconfig
+          xcodebuild build -project aniccaios.xcodeproj -scheme aniccaios -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO 'SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG OFFLINE_DOCK_CAPTURE' \
+            > "$RUNNER_TEMP/build.log" 2>&1
+      - name: Verify keyboard, gift routing, all four tabs, and relaunch on one simulator
+        run: |
+          set -euo pipefail
+          shots="$RUNNER_TEMP/dock"
+          mkdir "$shots"
+          udid=$(xcrun simctl create Anicca-Dock-JA com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max com.apple.CoreSimulator.SimRuntime.iOS-26-2)
+          [[ "$udid" =~ ^[0-9A-Fa-f-]{36}$ ]]
+          trap 'xcrun simctl shutdown "$udid" || true; xcrun simctl delete "$udid"' EXIT
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/aniccaios.app"
+          xcrun simctl spawn "$udid" defaults write -g AppleLanguages -array ja
+          xcrun simctl spawn "$udid" defaults write -g AppleLocale ja_JP
+          maestro --device "$udid" test maestro/dock-evidence/ja.yaml --test-output-dir "$shots" --debug-output "$RUNNER_TEMP/dock-debug" >/dev/null 2>&1
+          mkdir "$RUNNER_TEMP/dock-artifacts"
+          for name in ja-00-home ja-01-interview ja-02-future ja-04-share; do
+            shot=$(find "$shots" -type f -name "$name.png")
+            test -s "$shot"
+            cp "$shot" "$RUNNER_TEMP/dock-artifacts/"
+          done
+          printf 'head=%s\nrun=%s\nsimulator_udid=%s\nlocale=ja_JP\nfixture=debug-offline-dock\nmarker_before_and_after_relaunch=asserted\n'             "$HEAD_SHA" "$GITHUB_RUN_ID" "$udid" > "$RUNNER_TEMP/dock-artifacts/receipt.txt"
+          (cd "$RUNNER_TEMP/dock-artifacts" && shasum -a 256 *.png > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jp-dock-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/dock-artifacts/
+          if-no-files-found: error
+          retention-days: 7
