@@ -80,7 +80,7 @@ def _observed_at(body):
 
 
 def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authenticate_sender=None,
-           companion=None, learning: LearningStore = None, twin=None, habits=None):
+           companion=None, learning: LearningStore = None, twin=None, habits=None, ui_copy=None):
     if len(pseudonym_key) < 32:
         raise ValueError('server pseudonym key must contain at least 32 bytes')
     api = APIRouter(prefix='/manager')
@@ -313,6 +313,26 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
                 'habits': listed,
                 **await run_in_threadpool(twin.stats, owner)}
 
+    @api.post('/ui-copy')
+    async def ui_copy_route(request: Request):
+        await subject(request)
+        if ui_copy is None:
+            raise HTTPException(503, 'ui copy unavailable')
+        try:
+            body = await request.json()
+            if not isinstance(body, dict):
+                raise ValueError('body')
+            from .ui_copy import clean_intents, clean_locale
+            locale = clean_locale(body.get('locale'))
+            intents = clean_intents(body.get('intents'))
+        except (ValueError, KeyError, TypeError):
+            raise HTTPException(422, 'invalid ui copy request')
+        from starlette.concurrency import run_in_threadpool
+        strings = await run_in_threadpool(ui_copy.strings, locale, intents)
+        if strings is None:
+            raise HTTPException(503, 'ui copy generation unavailable')
+        return {'locale': locale, 'strings': strings, 'model': ui_copy.model}
+
     @api.post('/observations')
     async def observe(request: Request):
         owner = await subject(request)
@@ -364,7 +384,8 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
 
 
 def create_app(path, pseudonym_key, service_token, generator=None, sender_token=None,
-               selector=None, selector_daily_cap_usd=0.0, companion=None, twin=None, habits=None):
+               selector=None, selector_daily_cap_usd=0.0, companion=None, twin=None, habits=None,
+               ui_copy=None):
     """Private product service. Only the authenticated proxy supplies subjects.
 
     With a generator configured, decisions are generated per person at
@@ -401,6 +422,7 @@ def create_app(path, pseudonym_key, service_token, generator=None, sender_token=
                               authenticate, pseudonym_key,
                               authenticate_sender=authenticate_sender if sender_token else None,
                               companion=companion, twin=twin, habits=habits,
+                              ui_copy=ui_copy,
                               learning=LearningStore(str(path) + '.learning.jsonl')))
 
     @app.get('/manager/health')
@@ -466,6 +488,7 @@ def app_from_env():
     # key. MANAGER_CHAT_MODEL overrides the model; defaults to the generator's.
     companion = None
     habits = None
+    ui_copy = None
     if key:
         from .interventions import ChatCompanion
         chat_model = os.environ.get('MANAGER_CHAT_MODEL', model)
@@ -473,6 +496,8 @@ def app_from_env():
         from .habits import HabitInference, HabitStore
         habits = HabitInference(base_url, chat_model, api_key=key,
                                 store=HabitStore(os.environ['MANAGER_STORE_PATH'] + '.habits.sqlite'))
+        from .ui_copy import UICopyGenerator
+        ui_copy = UICopyGenerator(base_url, chat_model, api_key=key)
     return create_app(os.environ['MANAGER_STORE_PATH'],
                       os.environ['MANAGER_PSEUDONYM_KEY'].encode(),
                       os.environ['MANAGER_SERVICE_TOKEN'],
@@ -482,4 +507,5 @@ def app_from_env():
                       selector_daily_cap_usd=cap,
                       companion=companion,
                       twin=_twin_from_env(),
-                      habits=habits)
+                      habits=habits,
+                      ui_copy=ui_copy)

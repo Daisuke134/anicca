@@ -4,6 +4,7 @@ import UIKit
 /// One dock across the four destinations: Home, Interview, Future, Share.
 struct MainTabsView: View {
     @ObservedObject private var account = AppState.shared
+    @ObservedObject private var copy = UICopyStore.shared
     @State private var tab = 0
     @State private var keyboardVisible = false
 
@@ -29,6 +30,7 @@ struct MainTabsView: View {
             keyboardVisible = false
         }
         .onAppear { V13Analytics.tabViewed(tab) }
+        .task { await copy.refresh() }
         .onChange(of: tab) { selected in
             V13Analytics.tabViewed(selected)
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
@@ -37,10 +39,10 @@ struct MainTabsView: View {
 
     private var dock: some View {
         HStack(spacing: 0) {
-            item(0, "bubble.left", L10n.t6(ja: "ホーム", en: "Home", es: "Inicio", fr: "Accueil", de: "Start", ptBR: "Início"))
-            item(1, "newspaper", L10n.t6(ja: "面談", en: "Interview", es: "Entrevista", fr: "Entretien", de: "Gespräch", ptBR: "Entrevista"))
-            item(2, "lightbulb", L10n.t6(ja: "これから", en: "Future", es: "Futuro", fr: "Futur", de: "Zukunft", ptBR: "Futuro"))
-            item(4, "square.grid.2x2", L10n.t6(ja: "紹介", en: "Share", es: "Invitar", fr: "Partage", de: "Teilen", ptBR: "Indicar"))
+            item(0, "bubble.left", copy.text(UICopyIntent.tabHome))
+            item(1, "newspaper", copy.text(UICopyIntent.tabInterview))
+            item(2, "lightbulb", copy.text(UICopyIntent.tabFuture))
+            item(4, "square.grid.2x2", copy.text(UICopyIntent.tabShare))
         }
         .padding(4)
         .background(.ultraThinMaterial, in: Capsule())
@@ -73,6 +75,7 @@ struct MainTabsView: View {
 /// 実際の質問フローは InterviewView (全画面カバー)。
 struct InterviewHomeView: View {
     @EnvironmentObject private var state: OnboardingState
+    @ObservedObject private var copy = UICopyStore.shared
     @State private var showInterview = false
 
     var body: some View {
@@ -81,20 +84,20 @@ struct InterviewHomeView: View {
             // タブは何度も開く画面なので待機 (呼吸) だけ。大きな動きは達成の瞬間に取っておく。
             MascotView(expression: "excited", height: 120)
                 .accessibilityIdentifier("v13-ivtab-mascot")
-            Text(L10n.t("面談で、わたしはもっとあなたを知れる", "Interviews help me know you better"))
+            Text(copy.text(UICopyIntent.interviewTitle))
                 .padding(.top, 8)
                 .font(.title2.bold())
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Theme.ink)
                 .padding(.horizontal, 24)
-            Text(L10n.t("5問だけの短い面談。答えるほど、あなたのツインが正確になるよ", "A short 5-question interview. Every answer makes your twin more accurate"))
+            Text(copy.text(UICopyIntent.interviewSubtitle))
                 .font(.subheadline)
                 .foregroundStyle(Theme.grey)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
                 .padding(.top, 8)
             Spacer()
-            Button { showInterview = true } label: { Text(L10n.t("面談をはじめる", "Start interview")) }
+            Button { showInterview = true } label: { Text(copy.text(UICopyIntent.interviewStart)) }
                 .buttonStyle(ChunkyButtonStyle())
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .padding(.horizontal, 24)
@@ -102,6 +105,7 @@ struct InterviewHomeView: View {
                 .accessibilityIdentifier("v13-ivtab-start")
         }
         .background(Theme.bg.ignoresSafeArea())
+        .task { await copy.refresh() }
         .fullScreenCover(isPresented: $showInterview) {
             InterviewView()
                 .environmentObject(state)
@@ -113,16 +117,17 @@ struct InterviewHomeView: View {
 /// グロース・タブ v1: 紹介の導線だけ。機能の実在しない行は置かない (#1615 UI-6)。
 struct GrowthView: View {
     private let storeURL = URL(string: "https://apps.apple.com/jp/app/id6755129214")!
+    @ObservedObject private var copy = UICopyStore.shared
 
     var body: some View {
         VStack(spacing: 0) {
             Spacer()
-            Text(L10n.t("アニッチャを友だちに紹介する", "Share Anicca with a friend"))
+            Text(copy.text(UICopyIntent.growthTitle))
                 .font(.title2.bold())
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Theme.ink)
                 .padding(.horizontal, 24)
-            Text(L10n.t("朝が変わるきっかけを、大切な人にも", "Better mornings, for someone you care about"))
+            Text(copy.text(UICopyIntent.growthSubtitle))
                 .font(.subheadline)
                 .foregroundStyle(Theme.grey)
                 .multilineTextAlignment(.center)
@@ -144,7 +149,7 @@ struct GrowthView: View {
             .accessibilityHidden(true)
             Spacer()
             ShareLink(item: storeURL) {
-                Text(L10n.t("紹介リンクを送る", "Send invite link"))
+                Text(copy.text(UICopyIntent.growthShare))
                     .frame(maxWidth: .infinity, minHeight: 52)
             }
             .buttonStyle(ChunkyButtonStyle())
@@ -153,6 +158,7 @@ struct GrowthView: View {
             .accessibilityIdentifier("v13-growth-share")
         }
         .background(Theme.bg.ignoresSafeArea())
+        .task { await copy.refresh() }
         // 同上: v13-growth-share を潰さないようコンテナには付けない
     }
 }
