@@ -129,6 +129,37 @@ class LiveVoiceBrokerTest(unittest.TestCase):
         self.assertNotIn('input', payload['session'])
         self.assertNotIn('turn_detection', payload['session'])
 
+    def test_malformed_success_transports_still_abort_exact_provider_session(self):
+        for transport in (None, {}, {'type': 'sip', 'sdp': AUDIO}, {'type': 'webrtc'}):
+            with self.subTest(transport=transport):
+                @contextmanager
+                def fake_open(req, timeout):
+                    response = io.BytesIO(json.dumps({
+                        'session': {'id': 'synthetic-known-session'},
+                        'transport': transport,
+                    }).encode())
+                    response.status = 201
+                    yield response
+                controls = FakeControls()
+                provider = OpenAILiveClient('fixture-key', open_request=fake_open)
+                with self.assertRaises(VoiceError) as ctx:
+                    GatedLiveVoice(provider, controls, now=lambda: 100).start('authenticated owner', OFFER)
+                self.assertEqual(controls.aborts, [(controls.lease, 'synthetic-known-session')])
+                self.assertFalse(controls.arms)
+                self.assertEqual(ctx.exception.status, 502)
+
+    def test_missing_provider_id_never_arms_and_stays_unconfirmed(self):
+        for upstream_id in ('', None, 'bad\nvalue'):
+            with self.subTest(upstream_id=upstream_id):
+                provider = FakeProvider()
+                provider.create = lambda _sdp: (upstream_id, AUDIO)
+                controls = FakeControls()
+                with self.assertRaises(VoiceError) as ctx:
+                    GatedLiveVoice(provider, controls, now=lambda: 100).start('authenticated owner', OFFER)
+                self.assertEqual(ctx.exception.status, 502)
+                self.assertEqual(controls.aborts, [(controls.lease, None)])
+                self.assertFalse(controls.arms)
+
     def test_gateway_allows_only_authenticated_route_and_makes_one_attempt(self):
         path = (Path(__file__).resolve().parents[4] /
                 'products/anicca-products/apps/api/src/routes/manager.js')
