@@ -1,0 +1,29 @@
+1
+00:00:00,200 --> 00:00:07,000
+Anicca Manager Agent Society (Seed 42, 96 days hands-off)
+Ten villagers run a simulate-before-acting policy.
+
+2
+00:00:07,200 --> 00:00:14,500
+Before acting, each agent tests candidate moves + staying quiet
+and updates twin weights from real outcome error.
+
+3
+00:00:14,700 --> 00:00:22,500
+Days 1-29: sharing & granary customs emerge and mutate.
+Surplus holders voluntarily release grain to hungry neighbors.
+
+4
+00:00:22,700 --> 00:00:30,500
+Day 39 reciprocity: Luca (saved day 27) shares grain with Rosa.
+Zero thefts and zero feuds across all 2,304 hours.
+
+5
+00:00:30,700 --> 00:00:37,500
+Honest trade-off: high trust kept more people in winter
+(3 left vs 7 control), raising winter food pressure.
+
+6
+00:00:37,700 --> 00:00:42,700
+Day 96 vs Control: 0 thefts (vs 1), 0 feud-hrs (vs 246),
+trust +0.39 (vs +0.11), 9/9 gather at the well at dusk.

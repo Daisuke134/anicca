@@ -1,0 +1,608 @@
+[
+ {
+  "id": 0,
+  "name": "Rosa",
+  "color": 0,
+  "home": [
+   8,
+   3
+  ],
+  "traits": {
+   "generosity": 0.244,
+   "sociability": 0.325,
+   "conformity": 0.607,
+   "curiosity": 0.121,
+   "diligence": 0.735,
+   "temper": 0.736
+  },
+  "describe": "set in their ways, tight-fisted",
+  "arrived": 0,
+  "status": "dead",
+  "ended": 986,
+  "cause": "hunger",
+  "age": null,
+  "grain": 0,
+  "coins": 0,
+  "customs": [
+   2,
+   8,
+   10
+  ],
+  "proposed": 2,
+  "given": 0,
+  "received": 2
+ },
+ {
+  "id": 1,
+  "name": "Hana",
+  "color": 1,
+  "home": [
+   13,
+   17
+  ],
+  "traits": {
+   "generosity": 0.23,
+   "sociability": 0.254,
+   "conformity": 0.171,
+   "curiosity": 0.855,
+   "diligence": 0.706,
+   "temper": 0.737
+  },
+  "describe": "curious, independent",
+  "arrived": 0,
+  "status": "alive",
+  "ended": null,
+  "cause": "",
+  "age": 54.4,
+  "grain": 7,
+  "coins": 10,
+  "customs": [
+   2,
+   8,
+   9,
+   18,
+   24,
+   27,
+   28,
+   29
+  ],
+  "proposed": 5,
+  "given": 7,
+  "received": 0
+ },
+ {
+  "id": 2,
+  "name": "Ada",
+  "color": 2,
+  "home": [
+   5,
+   3
+  ],
+  "traits": {
+   "generosity": 0.535,
+   "sociability": 0.678,
+   "conformity": 0.355,
+   "curiosity": 0.809,
+   "diligence": 0.445,
+   "temper": 0.215
+  },
+  "describe": "curious, calm",
+  "arrived": 0,
+  "status": "alive",
+  "ended": null,
+  "cause": "",
+  "age": 29.7,
+  "grain": 2,
+  "coins": 5,
+  "customs": [
+   1,
+   2,
+   4,
+   8,
+   17,
+   26
+  ],
+  "proposed": 1,
+  "given": 35,
+  "received": 10
+ },
+ {
+  "id": 3,
+  "name": "Sven",
+  "color": 3,
+  "home": [
+   3,
+   7
+  ],
+  "traits": {
+   "generosity": 0.216,
+   "sociability": 0.324,
+   "conformity": 0.684,
+   "curiosity": 0.429,
+   "diligence": 0.469,
+   "temper": 0.459
+  },
+  "describe": "tight-fisted, traditional",
+  "arrived": 0,
+  "status": "left",
+  "ended": 1656,
+  "cause": "to find food elsewhere",
+  "age": null,
+  "grain": 0,
+  "coins": 20,
+  "customs": [
+   2,
+   8
+  ],
+  "proposed": 0,
+  "given": 5,
+  "received": 0
+ },
+ {
+  "id": 4,
+  "name": "Jonas",
+  "color": 4,
+  "home": [
+   9,
+   17
+  ],
+  "traits": {
+   "generosity": 0.294,
+   "sociability": 0.812,
+   "conformity": 0.661,
+   "curiosity": 0.813,
+   "diligence": 0.341,
+   "temper": 0.555
+  },
+  "describe": "curious, sociable",
+  "arrived": 0,
+  "status": "left",
+  "ended": 934,
+  "cause": "to find food elsewhere",
+  "age": null,
+  "grain": 0,
+  "coins": 4,
+  "customs": [
+   1,
+   2,
+   4,
+   13
+  ],
+  "proposed": 2,
+  "given": 10,
+  "received": 2
+ },
+ {
+  "id": 5,
+  "name": "Mei",
+  "color": 5,
+  "home": [
+   16,
+   16
+  ],
+  "traits": {
+   "generosity": 0.117,
+   "sociability": 0.035,
+   "conformity": 0.093,
+   "curiosity": 0.187,
+   "diligence": 0.787,
+   "temper": 0.5
+  },
+  "describe": "solitary, independent",
+  "arrived": 0,
+  "status": "left",
+  "ended": 1652,
+  "cause": "to find food elsewhere",
+  "age": null,
+  "grain": 0,
+  "coins": 9,
+  "customs": [
+   2,
+   16
+  ],
+  "proposed": 1,
+  "given": 0,
+  "received": 0
+ },
+ {
+  "id": 6,
+  "name": "Finn",
+  "color": 6,
+  "home": [
+   16,
+   10
+  ],
+  "traits": {
+   "generosity": 0.313,
+   "sociability": 0.356,
+   "conformity": 0.183,
+   "curiosity": 0.736,
+   "diligence": 0.274,
+   "temper": 0.249
+  },
+  "describe": "independent, calm",
+  "arrived": 0,
+  "status": "left",
+  "ended": 1700,
+  "cause": "to find food elsewhere",
+  "age": null,
+  "grain": 0,
+  "coins": 3,
+  "customs": [
+   2,
+   4
+  ],
+  "proposed": 3,
+  "given": 1,
+  "received": 7
+ },
+ {
+  "id": 7,
+  "name": "Chen",
+  "color": 7,
+  "home": [
+   9,
+   20
+  ],
+  "traits": {
+   "generosity": 0.46,
+   "sociability": 0.497,
+   "conformity": 0.347,
+   "curiosity": 0.118,
+   "diligence": 0.431,
+   "temper": 0.677
+  },
+  "describe": "set in their ways, hot-headed",
+  "arrived": 0,
+  "status": "alive",
+  "ended": null,
+  "cause": "",
+  "age": 67.3,
+  "grain": 7,
+  "coins": 3,
+  "customs": [
+   2,
+   8,
+   9,
+   18,
+   24,
+   27,
+   28
+  ],
+  "proposed": 2,
+  "given": 7,
+  "received": 4
+ },
+ {
+  "id": 8,
+  "name": "Noor",
+  "color": 8,
+  "home": [
+   13,
+   20
+  ],
+  "traits": {
+   "generosity": 0.642,
+   "sociability": 0.595,
+   "conformity": 0.297,
+   "curiosity": 0.687,
+   "diligence": 0.495,
+   "temper": 0.406
+  },
+  "describe": "independent, curious",
+  "arrived": 0,
+  "status": "left",
+  "ended": 813,
+  "cause": "to find food elsewhere",
+  "age": null,
+  "grain": 0,
+  "coins": 1,
+  "customs": [
+   1,
+   4
+  ],
+  "proposed": 1,
+  "given": 11,
+  "received": 6
+ },
+ {
+  "id": 9,
+  "name": "Dov",
+  "color": 9,
+  "home": [
+   1,
+   9
+  ],
+  "traits": {
+   "generosity": 0.831,
+   "sociability": 0.378,
+   "conformity": 0.92,
+   "curiosity": 0.283,
+   "diligence": 0.635,
+   "temper": 0.427
+  },
+  "describe": "traditional, generous",
+  "arrived": 0,
+  "status": "dead",
+  "ended": 994,
+  "cause": "hunger",
+  "age": null,
+  "grain": 0,
+  "coins": 0,
+  "customs": [
+   8,
+   15
+  ],
+  "proposed": 1,
+  "given": 1,
+  "received": 2
+ },
+ {
+  "id": 10,
+  "name": "Ines",
+  "color": 10,
+  "home": [
+   18,
+   7
+  ],
+  "traits": {
+   "generosity": 0.301,
+   "sociability": 0.02,
+   "conformity": 0.405,
+   "curiosity": 0.765,
+   "diligence": 0.823,
+   "temper": 0.652
+  },
+  "describe": "solitary, hard-working",
+  "arrived": 171,
+  "status": "left",
+  "ended": 1700,
+  "cause": "to find food elsewhere",
+  "age": null,
+  "grain": 0,
+  "coins": 8,
+  "customs": [
+   1,
+   4,
+   17,
+   22
+  ],
+  "proposed": 3,
+  "given": 9,
+  "received": 2
+ },
+ {
+  "id": 11,
+  "name": "Tove",
+  "color": 11,
+  "home": [
+   1,
+   12
+  ],
+  "traits": {
+   "generosity": 0.385,
+   "sociability": 0.73,
+   "conformity": 0.548,
+   "curiosity": 0.683,
+   "diligence": 0.43,
+   "temper": 0.272
+  },
+  "describe": "sociable, calm",
+  "arrived": 291,
+  "status": "alive",
+  "ended": null,
+  "cause": "",
+  "age": 29.0,
+  "grain": 2,
+  "coins": 0,
+  "customs": [
+   1,
+   2,
+   4,
+   8,
+   17,
+   26
+  ],
+  "proposed": 2,
+  "given": 33,
+  "received": 17
+ },
+ {
+  "id": 12,
+  "name": "Emeka",
+  "color": 12,
+  "home": [
+   7,
+   1
+  ],
+  "traits": {
+   "generosity": 0.376,
+   "sociability": 0.546,
+   "conformity": 0.514,
+   "curiosity": 0.286,
+   "diligence": 0.56,
+   "temper": 0.336
+  },
+  "describe": "set in their ways, calm",
+  "arrived": 411,
+  "status": "alive",
+  "ended": null,
+  "cause": "",
+  "age": 40.9,
+  "grain": 12,
+  "coins": 48,
+  "customs": [
+   4,
+   17,
+   26
+  ],
+  "proposed": 2,
+  "given": 9,
+  "received": 17
+ },
+ {
+  "id": 13,
+  "name": "Zara",
+  "color": 13,
+  "home": [
+   3,
+   14
+  ],
+  "traits": {
+   "generosity": 0.35,
+   "sociability": 0.53,
+   "conformity": 0.236,
+   "curiosity": 0.225,
+   "diligence": 0.121,
+   "temper": 0.878
+  },
+  "describe": "idle, hot-headed",
+  "arrived": 459,
+  "status": "alive",
+  "ended": null,
+  "cause": "",
+  "age": 23.4,
+  "grain": 4,
+  "coins": 24,
+  "customs": [
+   1,
+   2,
+   4,
+   8,
+   26
+  ],
+  "proposed": 1,
+  "given": 22,
+  "received": 7
+ },
+ {
+  "id": 14,
+  "name": "Vik",
+  "color": 14,
+  "home": [
+   1,
+   5
+  ],
+  "traits": {
+   "generosity": 0.271,
+   "sociability": 0.125,
+   "conformity": 0.527,
+   "curiosity": 0.606,
+   "diligence": 0.621,
+   "temper": 0.292
+  },
+  "describe": "solitary, tight-fisted",
+  "arrived": 1155,
+  "status": "left",
+  "ended": 1486,
+  "cause": "to find food elsewhere",
+  "age": null,
+  "grain": 0,
+  "coins": 4,
+  "customs": [
+   2,
+   4,
+   8,
+   17
+  ],
+  "proposed": 0,
+  "given": 2,
+  "received": 5
+ },
+ {
+  "id": 15,
+  "name": "Juno",
+  "color": 15,
+  "home": [
+   13,
+   20
+  ],
+  "traits": {
+   "generosity": 0.681,
+   "sociability": 0.475,
+   "conformity": 0.339,
+   "curiosity": 0.507,
+   "diligence": 0.437,
+   "temper": 0.776
+  },
+  "describe": "hot-headed, generous",
+  "arrived": 1203,
+  "status": "dead",
+  "ended": 1727,
+  "cause": "hunger",
+  "age": null,
+  "grain": 0,
+  "coins": 0,
+  "customs": [
+   8
+  ],
+  "proposed": 1,
+  "given": 1,
+  "received": 3
+ },
+ {
+  "id": 16,
+  "name": "Ximena",
+  "color": 0,
+  "home": [
+   19,
+   14
+  ],
+  "traits": {
+   "generosity": 0.598,
+   "sociability": 0.255,
+   "conformity": 0.64,
+   "curiosity": 0.339,
+   "diligence": 0.809,
+   "temper": 0.653
+  },
+  "describe": "hard-working, solitary",
+  "arrived": 1227,
+  "status": "alive",
+  "ended": null,
+  "cause": "",
+  "age": 20.5,
+  "grain": 7,
+  "coins": 0,
+  "customs": [
+   2,
+   4,
+   8,
+   17
+  ],
+  "proposed": 0,
+  "given": 12,
+  "received": 2
+ },
+ {
+  "id": 17,
+  "name": "Quinn",
+  "color": 3,
+  "home": [
+   18,
+   7
+  ],
+  "traits": {
+   "generosity": 0.668,
+   "sociability": 0.199,
+   "conformity": 0.333,
+   "curiosity": 0.64,
+   "diligence": 0.553,
+   "temper": 0.545
+  },
+  "describe": "solitary, generous",
+  "arrived": 1899,
+  "status": "alive",
+  "ended": null,
+  "cause": "",
+  "age": 35.0,
+  "grain": 13,
+  "coins": 5,
+  "customs": [
+   26
+  ],
+  "proposed": 0,
+  "given": 0,
+  "received": 4
+ }
+]

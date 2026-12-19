@@ -1,0 +1,30 @@
+id,text,do,when,where,amount,proposer,parent,born,died,peak,holders,ever_majority,by_model
+1,bring a grain to the granary in autumn,store,autumn,granary,1,Jonas,,12,,4,3,False,False
+2,greet everyone we pass,greet,always,anywhere,1,Rosa,,57,,9,6,True,False
+3,rest from the fields on rest days,rest,restday,home,3,Hana,,219,330,1,0,False,False
+4,give every newcomer a grain,welcome,newcomer,anywhere,1,Ines,,248,,7,5,True,False
+5,gather in the square on market days,gather,marketday,square,2,Finn,,383,594,1,0,False,False
+6,feast in the square on rest days,feast,restday,square,3,Noor,,410,690,1,0,False,False
+7,feast at the market on rest days,feast,restday,market,2,from outside,,459,690,1,0,False,False
+8,bring a grain to the granary on market days,store,marketday,granary,1,Tove,,557,,6,6,True,False
+9,gather in the square on rest days,gather,restday,square,2,Hana,,601,,2,2,False,False
+10,gather at the well at dusk,gather,dusk,well,1,Rosa,,747,1074,2,0,False,False
+11,rest from the fields on market days,rest,marketday,home,3,Finn,,805,1074,1,0,False,False
+12,gather at the market on rest days,gather,restday,market,2,Ada,9,843,1098,1,0,False,False
+13,close the market in winter,no_trade,winter,market,1,Jonas,,872,954,1,0,False,False
+14,gather at the market at dusk,gather,dusk,market,1,Ines,,949,1050,1,0,False,False
+15,close the market on rest days,no_trade,restday,market,1,Dov,,965,1266,2,0,False,False
+16,rest from the fields on rest days,rest,restday,home,3,Mei,,1133,1746,2,0,False,False
+17,bring 2 grain to the granary on market days,store,marketday,granary,2,Emeka,8,1134,,4,4,False,False
+18,gather at the well on rest days,gather,restday,well,2,Chen,9,1225,,2,2,False,False
+19,gather at the market on rest days,gather,restday,market,1,from outside,,1227,1338,1,0,False,False
+20,close the market on rest days,no_trade,restday,market,2,Finn,,1347,1698,1,0,False,False
+21,gather at the market on rest days,gather,restday,market,2,Juno,9,1351,1506,1,0,False,False
+22,gather at the market on rest days,gather,restday,market,2,Ines,9,1523,1722,1,0,False,False
+23,share grain at the market in winter,share,winter,market,2,Tove,,1587,1818,1,0,False,False
+24,gather at the graveyard when someone dies,mourn,death,graveyard,2,Hana,,1754,,2,2,False,False
+25,feast in the square in autumn,feast,autumn,square,1,Emeka,,1855,1938,1,0,False,False
+26,rest from the fields on rest days,rest,restday,home,2,Zara,,1877,,5,5,True,False
+27,bring 2 grain to the granary in autumn,store,autumn,granary,2,Hana,,2068,,2,2,False,False
+28,rest from the fields on market days,rest,marketday,home,2,Chen,26,2147,,2,2,False,False
+29,gather in the square at dusk,gather,dusk,square,1,Hana,,2237,,1,1,False,False
