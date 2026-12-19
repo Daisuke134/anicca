@@ -1,0 +1,172 @@
+name: Exact Anicca JA EN voice diagnostics
+on:
+  push:
+    branches: ['dots/r02-voice-ja-en-140dd05-diagnostic']
+permissions:
+  contents: read
+concurrency:
+  group: dots-r02-exact-voice-ja-en-diagnostic-1219
+  cancel-in-progress: false
+jobs:
+  capture:
+    if: github.repository == 'Daisuke134/anicca' && github.ref == 'refs/heads/dots/r02-voice-ja-en-140dd05-diagnostic'
+    runs-on: macos-15
+    timeout-minutes: 65
+    env:
+      APP_SHA: '140dd05d15edf17f6b6b39a2ebdbb93093153f55'
+      MAESTRO_CLI_NO_ANALYTICS: "1"
+      MAESTRO_CLI_NO_UPDATE_CHECK: "1"
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: '360000'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: apps/mobile/anicca-ios
+      - name: Verify source and render locale checks
+        shell: bash
+        working-directory: apps/mobile/anicca-ios
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$APP_SHA"
+          git diff --exit-code "$APP_SHA" -- aniccaios aniccaios.xcodeproj Configs
+          git diff --exit-code "$APP_SHA" -- .
+          mkdir -p "$RUNNER_TEMP/diag"
+          printf 'app_source=%s\nworkflow=%s\n' "$APP_SHA" "$GITHUB_SHA" > "$RUNNER_TEMP/diag/source.txt"
+          python3 - "$RUNNER_TEMP/flows" <<'PY'
+          import json, pathlib, re, sys
+          out = pathlib.Path(sys.argv[1])
+          out.mkdir(exist_ok=True)
+          texts = {"ja": ("聞いています。どうぞ", "閉じる"), "en": ("Listening. Your turn.", "Close")}
+          for lang, (listening, close) in texts.items():
+              def text(s): return json.dumps("^" + re.escape(s) + "$", ensure_ascii=False)
+              def wait(i, ms=20000): return f'- extendedWaitUntil: {{ visible: {{ id: "{i}" }}, timeout: {ms} }}'
+              def tap(i): return f'- tapOn: {{ id: "{i}", retryTapIfNoChange: false }}'
+              commands = [
+                  "appId: ai.anicca.app.ios", f"name: R02 Voice listening {lang}", "---",
+                  "- launchApp:", "    clearState: true", "    clearKeychain: true",
+                  "    permissions: { all: deny, microphone: allow, speech: allow }",
+                  f'    arguments: {{ uiTesting: "true", UITESTING: "true", ANICCA_LANG: "{lang}" }}',
+                  wait("v13-s00-continue", 30000), tap("v13-s00-continue"),
+                  wait("v13-consent-agree"), tap("v13-consent-agree"),
+                  wait("v13-chat-input", 30000), wait("v13-voice-call"), tap("v13-voice-call"),
+                  wait("v13-duet-live-start"),
+                  '- assertNotVisible: { id: "v13-duet-live-stop" }',
+                  f'- takeScreenshot: "{lang}-voice-disclosure"',
+                  tap("v13-duet-live-start"),
+              ]
+              wait_listening = '- extendedWaitUntil: { visible: { text: ' + text(listening) + ' }, timeout: 14000 }'
+              commands += [
+                  wait_listening, f'- takeScreenshot: "{lang}-first-listening"',
+                  tap("v13-duet-live-stop"), wait("v13-duet-live-start"),
+                  '- tapOn: { text: ' + text(close) + ', retryTapIfNoChange: false }',
+                  wait("v13-chat-input"), tap("v13-voice-call"),
+                  wait_listening, f'- takeScreenshot: "{lang}-reopen-listening"',
+                  tap("v13-duet-live-stop"), wait("v13-duet-live-start"),
+                  '- tapOn: { text: ' + text(close) + ', retryTapIfNoChange: false }',
+                  wait("v13-chat-input"),
+              ]
+              (out / f"{lang}-voice.yaml").write_text("\n".join(commands) + "\n", encoding="utf-8")
+          PY
+      - name: Install the same pinned native capture CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.14.0/maestro.zip -o maestro.zip
+          echo '8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  maestro.zip' | shasum -a 256 -c -
+          unzip -q maestro.zip
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+          export JAVA_HOME="$JAVA_HOME_17_arm64"
+          test -x "$JAVA_HOME/bin/java"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          xcode=/Applications/Xcode_26.2.app
+          test -d "$xcode/Contents/Developer"
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/maestro/bin/maestro" check-syntax "$RUNNER_TEMP"/flows/*.yaml
+      - name: Compile the pinned app without signing or account credentials
+        id: candidate_build
+        shell: bash
+        working-directory: apps/mobile/anicca-ios
+        timeout-minutes: 60
+        run: |
+          set -euo pipefail
+          cp Configs/Production.xcconfig.example Configs/Production.xcconfig
+          printf '\nPOSTHOG_API_KEY = local_visual_test_invalid\n' >> Configs/Production.xcconfig
+          cp Configs/Production.xcconfig Configs/Staging.xcconfig
+          # Block the Manager client’s compiled fallback on this isolated runner as well.
+          printf '\n127.0.0.1 anicca-production.up.railway.app\n::1 anicca-production.up.railway.app\n' | sudo tee -a /etc/hosts >/dev/null
+          dscacheutil -q host -a name anicca-production.up.railway.app | grep -Eq '127\.0\.0\.1|::1'
+          xcodebuild build -project aniccaios.xcodeproj -scheme aniccaios -configuration Release \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/build.log" 2>&1 || { echo "::error::Unsigned visual-only build failed"; exit 1; }
+      - name: Observe first call and one-tap reopen for Japanese and English
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/diag-run.sh" <<'SH'
+          set -euo pipefail
+          locale=$1
+          case "$locale" in ja) os_locale=ja_JP ;; en) os_locale=en_US ;; *) exit 2 ;; esac
+          work="$RUNNER_TEMP/check-$locale"
+          out="$RUNNER_TEMP/diag"
+          mkdir -p "$work"
+          cd "$work"
+          udid=$(xcrun simctl create "R02-voice-$locale" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max com.apple.CoreSimulator.SimRuntime.iOS-26-2)
+          trap 'xcrun simctl shutdown "$udid" || true; xcrun simctl delete "$udid" || true' EXIT
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl spawn "$udid" defaults write -g AppleLanguages -array "$locale"
+          xcrun simctl spawn "$udid" defaults write -g AppleLocale -string "$os_locale"
+          xcrun simctl spawn "$udid" launchctl setenv V13_MANAGER_BASE_URL http://127.0.0.1:1
+          test "$(xcrun simctl spawn "$udid" launchctl getenv V13_MANAGER_BASE_URL)" = http://127.0.0.1:1
+          xcrun simctl install "$udid" "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/aniccaios.app"
+          xcrun simctl spawn "$udid" defaults read -g AppleLocale > "$out/$locale-system-locale.txt"
+          rc=0
+          # Real localized accessibility state, not button rendering. No audio file, utterance, recording, or service input.
+          maestro --device "$udid" test "$RUNNER_TEMP/flows/$locale-voice.yaml" --test-output-dir "$work" --debug-output "$work/debug" > "$work/maestro.log" 2>&1 || rc=$?
+          if [ "$rc" -ne 0 ]; then xcrun simctl io "$udid" screenshot "$out/$locale-final-failure.png" || true; fi
+          first=no
+          reopen=no
+          for stage in voice-disclosure first-listening reopen-listening; do
+            pic=$(find "$work" -type f -name "$locale-$stage.png" | head -1)
+            if [ -n "$pic" ] && [ -s "$pic" ]; then
+              cp "$pic" "$out/"
+              case "$stage" in first-listening) first=yes ;; reopen-listening) reopen=yes ;; esac
+            fi
+          done
+          if [ "$first" != yes ] || [ "$reopen" != yes ]; then rc=1; fi
+          # Structured counts only; never publish free-form simulator or command logs.
+          xcrun simctl spawn "$udid" log show --last 8m --info --predicate '(process == "aniccaios" OR process == "localspeechrecognition" OR process == "speechrecognitiond" OR process == "tccd")' > "$work/sim.log" 2>/dev/null || true
+          python3 - "$work" "$out/$locale-diagnostics.txt" <<'PY'
+          import pathlib, re, sys
+          root, output = map(pathlib.Path, sys.argv[1:])
+          m = (root / "maestro.log").read_text(errors="replace")
+          s = (root / "sim.log").read_text(errors="replace")
+          known = {
+              "recognizer_domain_mentions": r"kAFAssistantErrorDomain|SFSpeechRecognizer|SpeechRecognition",
+              "local_asset_mentions": r"(?:speech|dictation).{0,150}(?:asset|model)|(?:asset|model).{0,150}(?:speech|dictation)",
+              "permission_denial_mentions": r"(?:microphone|speech recognition).{0,120}(?:denied|not authorized)",
+              "recognition_unavailable_mentions": r"speech.{0,120}unavailable|no recognizer|local recognition.{0,120}unsupported",
+              "audio_session_or_input_error_mentions": r"(?:AVAudioSession|AVAudioEngine|AudioUnit).{0,150}(?:error|failed)",
+          }
+          lines = [f"{key}={len(re.findall(pattern, s, re.I))}" for key, pattern in known.items()]
+          lines += ["maestro_assertion_failure=" + str(bool(re.search(r"Assertion is false|assertion failed", m, re.I))).lower()]
+          output.write_text("\n".join(lines) + "\n")
+          PY
+          printf '%s\t%s\t%s\t%d\n' "$locale" "$first" "$reopen" "$rc" >> "$out/cases.tsv"
+          echo "$locale first_listening=$first reopen_listening=$reopen exit=$rc"
+          exit "$rc"
+          SH
+          printf 'locale\tfirst_listening\treopen_listening\texit\n' > "$RUNNER_TEMP/diag/cases.tsv"
+          result=0
+          for locale in ja en; do
+            bash "$RUNNER_TEMP/diag-run.sh" "$locale" || result=1
+          done
+          exit "$result"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.candidate_build.outcome == 'success'
+        with:
+          name: exact-voice-ja-en-${{ env.APP_SHA }}
+          path: ${{ runner.temp }}/diag/
+          if-no-files-found: error
+          retention-days: 2
