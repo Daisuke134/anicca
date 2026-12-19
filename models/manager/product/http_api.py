@@ -273,20 +273,13 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
             if not isinstance(body, dict):
                 raise ValueError('body')
             from starlette.concurrency import run_in_threadpool
-            signals = body.get('habit_signals')
+            # Authorization to use chat or build an explicit profile does not
+            # authorize secondary inference from conversation text. There is no
+            # server-owned, revocable opt-in for that purpose yet. Keep this
+            # path closed even for an older client or a client-supplied flag.
+            if 'habit_signals' in body:
+                raise HTTPException(403, 'habit inference requires separate consent')
             answers = body.get('answers')
-            if signals is not None:
-                if not isinstance(signals, list) or not signals or len(signals) > 3:
-                    raise ValueError('habit_signals')
-                if habits is None:
-                    raise HTTPException(503, 'habit inference unavailable')
-                merged = await run_in_threadpool(habits.infer_and_store, twin, owner, signals)
-                if merged is None:
-                    raise HTTPException(503, 'habit inference unavailable')
-                if not isinstance(answers, dict) or not answers:
-                    profile = await run_in_threadpool(twin.profile, owner) if twin is not None else None
-                    stats = await run_in_threadpool(twin.stats, owner) if twin is not None else {}
-                    return {'profile': profile, 'habits': merged, **stats}
             if twin is None:
                 raise HTTPException(503, 'twin memory unavailable')
             if not isinstance(answers, dict) or len(answers) > 60:
