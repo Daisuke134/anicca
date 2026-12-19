@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[2] / "aniccaios" / "V13"
 def get(name):
     return (ROOT / name).read_text(encoding="utf-8")
 
+@unittest.skipIf((ROOT / "LiveVoiceSession.swift").exists(), "Legacy Apple speech call replaced by native audio transport")
 class OnDeviceDuplexContract(unittest.TestCase):
     def test_live_route_enables_same_graph_before_engine_start(self):
         audio = get("DuetAudio.swift")
