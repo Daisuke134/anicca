@@ -1437,6 +1437,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 9HV2TS77KM;
 				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = ("$(inherited)", "$(PROJECT_DIR)/aniccaios/WebRTCShims");
 				INFOPLIST_FILE = aniccaiosTests/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				PRODUCT_BUNDLE_IDENTIFIER = com.anicca.ios.tests;
@@ -1456,6 +1457,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 9HV2TS77KM;
 				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = ("$(inherited)", "$(PROJECT_DIR)/aniccaios/WebRTCShims");
 				INFOPLIST_FILE = aniccaiosTests/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				PRODUCT_BUNDLE_IDENTIFIER = com.anicca.ios.tests;
@@ -1490,6 +1492,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 9HV2TS77KM;
 				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = ("$(inherited)", "$(PROJECT_DIR)/aniccaios/WebRTCShims");
 				INFOPLIST_FILE = aniccaiosTests/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				PRODUCT_BUNDLE_IDENTIFIER = com.anicca.ios.tests;
@@ -1509,6 +1512,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 9HV2TS77KM;
 				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = ("$(inherited)", "$(PROJECT_DIR)/aniccaios/WebRTCShims");
 				INFOPLIST_FILE = aniccaiosTests/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				PRODUCT_BUNDLE_IDENTIFIER = com.anicca.ios.tests;
