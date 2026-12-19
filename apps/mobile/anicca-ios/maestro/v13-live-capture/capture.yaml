@@ -178,6 +178,7 @@ appId: ai.anicca.app.ios
     arguments:
       ANICCA_LANG: ja
 - waitForAnimationToEnd
+- assertNotVisible: { id: "v13-tab-3" }
 - takeScreenshot: 53b-relaunched
 - tapOn: { id: "v13-tab-1" }
 - takeScreenshot: 53c-after-tab-tap

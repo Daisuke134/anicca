@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Compare two Maestro hierarchies. Default: quote text. --goals: V13 goal tap.
+"""Compare two Maestro hierarchies. Default: quote text; --tabs: current dock; --goals: legacy goal tap.
 
 The runner reads the JSON verdict. Neither comparison proves autonomous motion.
 """
 
 import argparse
+from collections import Counter
 import json
 from pathlib import Path
 import re
@@ -49,7 +50,31 @@ def _goal_count(hierarchy):
     return "/".join(count.groups()) if count else None
 
 
-def compare(h0, h1, *, goals=False):
+VISIBLE_TABS = Counter(f"v13-tab-{i}" for i in (0, 1, 2, 4))
+
+
+def _dock_tabs(hierarchy):
+    try:
+        if hierarchy.lstrip().startswith("<"):
+            nodes = (node.attrib for node in ET.fromstring(hierarchy).iter())
+        else:
+            nodes = _attributes(json.loads(hierarchy))
+        ids = [entry.get("resource-id", "") for entry in nodes]
+        if "v13-header-goals-pill" in ids:
+            return None
+        return sorted(i for i in ids if isinstance(i, str) and i.startswith("v13-tab-"))
+    except (ET.ParseError, ValueError, AttributeError, TypeError):
+        return None
+
+
+def compare(h0, h1, *, goals=False, tabs=False):
+    if tabs:
+        t0, t1 = _dock_tabs(h0), _dock_tabs(h1)
+        passed = all(Counter(value or []) == VISIBLE_TABS for value in (t0, t1))
+        return {
+            "status": "passed" if passed else "failed", "t0": t0, "t1": t1,
+            "detail": "Exactly tabs 0, 1, 2 and 4 required at both Home snapshots; no Goals pill",
+        }
     extract = _goal_count if goals else extract_quote_text
     t0, t1 = extract(h0), extract(h1)
     if goals:
@@ -67,10 +92,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("t0", type=Path)
     parser.add_argument("t1", type=Path)
-    parser.add_argument("--goals", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--goals", action="store_true")
+    mode.add_argument("--tabs", action="store_true")
     args = parser.parse_args()
     verdict = compare(args.t0.read_text(encoding="utf-8"),
-                      args.t1.read_text(encoding="utf-8"), goals=args.goals)
+                      args.t1.read_text(encoding="utf-8"), goals=args.goals, tabs=args.tabs)
     print(json.dumps(verdict, ensure_ascii=False))
     return 0
 
