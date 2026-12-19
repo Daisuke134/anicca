@@ -32,7 +32,7 @@ class OfflineDockCaptureTests(unittest.TestCase):
         self.assertIn('tapOn: { id: "v13-gift"', flow)
         self.assertIn('tapOn: { id: "v13-chat-dismiss-keyboard"', flow)
         self.assertIn("stopApp", flow)
-        self.assertEqual(flow.count(\'id: "offline-dock-active"\'), 2)
+        self.assertEqual(flow.count('id: "offline-dock-active"'), 2)
         for path in ("Config.swift", "V13/ManagerClient.swift"):
-            self.assertIn(\'if OfflineDockCapture.enabled { return URL(string: "http://127.0.0.1:9")\', (APP / path).read_text())
+            self.assertIn('if OfflineDockCapture.enabled { return URL(string: "http://127.0.0.1:9")', (APP / path).read_text())
         self.assertNotRegex(flow, r'tapOn: [^\n]*(tab-3|chat-send|voice-call|growth-share|future-generate)')
