@@ -314,6 +314,31 @@ struct ChatClient {
         return nil
     }
 
+    /// ロケールを渡して Manager モデルが実行時に生成する UI 文言を取得する (固定翻訳なし)。
+    func fetchUICopy(locale: String, intents: [String]) async -> [String: String]? {
+        guard let owner = await identity(), !intents.isEmpty else { return nil }
+        var rejected: String?
+        for attempt in 0..<2 {
+            guard let t = await credential(for: owner, refresh: attempt > 0) else { return nil }
+            if case .member = owner, t == rejected { return nil }
+            var req = URLRequest(url: baseURL.appendingPathComponent("manager/ui-copy"))
+            req.httpMethod = "POST"
+            req.timeoutInterval = 25
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            req.setValue("Bearer " + t, forHTTPHeaderField: "Authorization")
+            req.httpBody = try? JSONSerialization.data(withJSONObject: ["locale": locale, "intents": intents])
+            guard let (data, resp) = try? await session.data(for: req),
+                  let code = (resp as? HTTPURLResponse)?.statusCode else { return nil }
+            guard await identity() == owner else { return nil }
+            if code == 401 && attempt == 0 { rejected = t; continue }
+            guard code == 200,
+                  let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let strings = obj["strings"] as? [String: String] else { return nil }
+            return strings
+        }
+        return nil
+    }
+
     /// 保存の読み戻し (保存検証用): サーバーに保存されたツインの profile と stats (記憶件数等) を返す。
     /// 401 は同じ本人として1回だけ再試行する。200以外・通信失敗は nil。
     func fetchTwin() async -> [String: Any]? {

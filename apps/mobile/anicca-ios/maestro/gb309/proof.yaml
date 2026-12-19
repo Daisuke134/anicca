@@ -78,7 +78,7 @@ appId: ai.anicca.app.ios
 - assertNotVisible: { id: "v13-tab-3" }
 - takeScreenshot: gb309-01-tabs-home
 - tapOn: { id: "v13-tab-1" }
-- extendedWaitUntil: { visible: { text: "面談をはじめる|Start interview" }, timeout: 10000 }
+- extendedWaitUntil: { visible: { id: "v13-ivtab-start" }, timeout: 10000 }
 - assertNotVisible: { id: "v13-tab-3" }
 - takeScreenshot: gb309-02-tabs-interview
 - tapOn: { id: "v13-tab-2" }
