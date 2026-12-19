@@ -1,0 +1,50 @@
+name: Native GPT-Live exact source compile
+on:
+  push:
+    branches: ['dots/ios-native-gpt-live-compile-1219']
+permissions:
+  contents: read
+jobs:
+  unsigned-simulator:
+    if: github.repository == 'Daisuke134/anicca' && github.ref == 'refs/heads/dots/ios-native-gpt-live-compile-1219'
+    runs-on: macos-15
+    timeout-minutes: 32
+    env:
+      APP_SHA: '26fb1f9545b34cc852aab34b8e38bd40a2f0d650'
+      DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
+    defaults:
+      run:
+        working-directory: apps/mobile/anicca-ios
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: apps/mobile/anicca-ios
+      - name: Verify exact app source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$APP_SHA"
+          git diff --exit-code "$APP_SHA" -- .
+          xcodebuild -version
+          python3 scripts/tests/test_live_voice_native.py
+          python3 -O scripts/tests/test_voice_locale.py
+      - name: Compile without signing or provider credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp Configs/Production.xcconfig.example Configs/Production.xcconfig
+          cp Configs/Staging.xcconfig.example Configs/Staging.xcconfig
+          result=0
+          xcodebuild build -project aniccaios.xcodeproj -scheme aniccaios -configuration Release \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/native-live" \
+            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/compile.log" 2>&1 || result=$?
+          grep -E 'error:|fatal error:|BUILD (FAILED|SUCCEEDED)' "$RUNNER_TEMP/compile.log" | head -80 || true
+          exit "$result"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: native-live-compile-error-log
+          path: ${{ runner.temp }}/compile.log
+          if-no-files-found: ignore
+          retention-days: 2
