@@ -318,3 +318,39 @@ def test_detect_missing_proof_artifact():
         },
     ])
     assert "missing_proof_artifact" in report["clusters"]
+
+
+def test_detect_unsettled_code_conflict_from_live_gb309_trace():
+    from evals.promptfoo.error_discovery import (
+        detect_unsettled_code_conflict,
+        discover_failure_modes,
+    )
+
+    assert detect_unsettled_code_conflict({"status": "done", "rc": 0, "text": "merged cleanly"}) is False
+    assert detect_unsettled_code_conflict({"unsettled_code_conflict": True, "rc": 0}) is True
+    assert detect_unsettled_code_conflict(
+        {
+            "rc": 0,
+            "text": "GB-309-HARDCODE-2245 failed rc=0 unsettled code conflict in team/metrics/twin-preregistrations.jsonl; engine diff kept at team/command-code/out/GB-309-HARDCODE-2245.patch (2251s); claim released",
+        }
+    ) is True
+
+    report = discover_failure_modes([
+        {
+            "pillar": "agent_skill",
+            "task": "GB-309-HARDCODE-2245",
+            "rc": 0,
+            "status": "blocked",
+            "text": "failed rc=0 unsettled code conflict in team/metrics/twin-preregistrations.jsonl; engine diff kept at team/command-code/out/GB-309-HARDCODE-2245.patch",
+            "is_synthetic": False,
+        },
+        {
+            "pillar": "agent_skill",
+            "task": "SYNTH-CONFLICT",
+            "unsettled_code_conflict": True,
+            "is_synthetic": True,
+        },
+    ])
+    assert report["real_failure_count"] == 1
+    assert report["synthetic_failure_count"] == 1
+    assert "unsettled_code_conflict" in report["clusters"]

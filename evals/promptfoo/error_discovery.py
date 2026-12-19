@@ -136,8 +136,35 @@ def detect_missing_proof_artifact(
     return False
 
 
+_UNSETTLED_CONFLICT_RE = re.compile(
+    r"(?:unsettled\s+code\s+conflict|merge\s+conflict.*\.patch|engine\s+diff\s+kept\s+at\s+\S+\.patch)",
+    re.IGNORECASE,
+)
+
+
+def detect_unsettled_code_conflict(record: dict[str, Any] | None) -> bool:
+    """Return True if a worker run exited (even rc=0) blocked by an unsettled git conflict (2026-12-19 23:34 JST GB-309-HARDCODE-2245)."""
+    if not isinstance(record, dict):
+        return False
+    if record.get("unsettled_code_conflict") is True:
+        return True
+    conflict_files = record.get("conflict_files")
+    if isinstance(conflict_files, list) and any(str(f).strip() for f in conflict_files):
+        return True
+    if isinstance(conflict_files, str) and conflict_files.strip():
+        return True
+    for key in ("error", "text", "message", "summary", "outcome"):
+        val = record.get(key)
+        if isinstance(val, str) and _UNSETTLED_CONFLICT_RE.search(val):
+            return True
+    return False
+
+
 def _classify_failure_mode(record: dict[str, Any]) -> str | None:
     """Return a canonical failure mode name if the trace represents a failure."""
+    if detect_unsettled_code_conflict(record):
+        return "unsettled_code_conflict"
+
     if detect_missing_proof_artifact(record):
         return "missing_proof_artifact"
 
