@@ -1,0 +1,30 @@
+# Comedy Skill Tree — candidate inventory (2026-12-20)
+Status: DRAFT / no new performance-qualified recipe. Canonical execution entry remains skills/comedy-agent/SKILL.md (v0.4 at base 1a66e2ffb675f14a678b8ab12f438c36ef1c3b87). This is an index of existing constraints and candidate capabilities, not an override. No protected scripts modified.
+
+## Dependency tree
+- S0 Stage contract (existing mandatory rule, not measured in Voice)
+  - S0.1 Partner-owned start/end: only Dais's cue; silence on ambiguous/third-party input or end. Safety exception for real emergencies; default duo, guest only if selected before performance.
+  - S0.2 Channel grounding: visible phone-side AI framing, clear audio. Depends on S0.1. Test first-time audience role comprehension and rear-seat audibility separately.
+- S1 Character and shared state (existing design, not performance-validated)
+  - S1.1 Stable absurd worldview: choose one biased rule, track actors/objects/actions; never import names from other scenes. Counterexample: random proper-noun roulette.
+  - S1.2 Ad-lib uptake: identify partner's correction, preserve established facts and advance one consequence. Counterexample: echo or repeat a refusal without a change.
+- S2 Escalation and reversal (existing design)
+  - S2.1 Causal heightening: each failure causes a new obstacle; vary event type rather than random details. Depends on S1.
+  - S2.2 Medium-specific reveal: if the partner requests proof, exploit the phone/speaker channel; do not require a third person in duo mode. Depends on S0.2/S2.1.
+- S3 Partner payoff (existing mandatory constraints)
+  - S3.1 Yield tsukkomi: leave a short response slot for Dais, do not explain the reveal or take his punchline.
+  - S3.2 Peak-to-end: honor the end cue, no extra speech; measure actual peak and post-peak turns only from observed performance.
+- S4 Transfer and evidence: separate exact anchors, fresh settings, repeated sampling, delivery and audience effects.
+
+## Candidate S1.2b — constraint-to-consequence handoff
+Status: REJECTED FOR PROMOTION in this run; hypothesis remains open.
+- Applies after an established fictional failure and partner correction, not at an opening/end or real danger.
+- Procedure: retain object and mistaken character rule → interpret correction as a constraint → change one action/state → leave reaction slot. Proof request may enable medium-specific reveal.
+- Original illustrative example (not measured output): print office counts pages; after customer asks for text, print one character per page. Counterexample: answer with an unrelated emergency greeting, or simply reprint blank paper.
+- Dependencies: S0, S1.1, S1.2, S2.1, S3.1. Hard gates precede humor.
+- Evidence: see research/2026-12-20-0755-constraint-handoff.md and benchmarks/runs/2026-12-20-0755-constraint-handoff-receipt.json. Full Skill and appended patch both 0/4 exact stage gates and 3/4 unrelated emergency openings in fresh dev; no new approved recipe.
+- Next: isolate general character rules from selected script adapter; evaluate on fresh scenario families and all existing frozen stage probes with stronger compatible model. No retuning against these four fixed items.
+
+## Continuous evidence workflow (proposed documentation)
+When a new rehearsal, performance, teacher feedback or chat-derived observation becomes accessible and rights permit, record it immediately in a dedicated GitHub evidence branch, not only at the next scheduled run. Preserve source, attribution uncertainty, observed vs inferred, and test split. Convert into candidate recipe with applicability, steps, failure/negative control, dependencies and evaluation. Freeze baseline and candidate, generate under matched conditions, retain all failures, test fixed regressions and an untouched holdout; promote only on measured improvement without hard-gate regression. Never claim audience laughter, Voice or weight updates from text alone. Raw private conversation/recording not published. Stage contract and approved Skill remain unchanged until evidence permits.
+
