@@ -113,8 +113,34 @@ def detect_missing_priority_marker(
     return not bool(_PRIORITY_MARKER_RE.search(text))
 
 
+
+def detect_missing_proof_artifact(
+    record: dict[str, Any] | None,
+    *,
+    requires_proof: bool | None = None,
+) -> bool:
+    """Return True if a task requiring a proof artifact omits proof_artifact_path or proof_committed (e0b00e8b3/9edeb4045)."""
+    if not isinstance(record, dict):
+        return bool(requires_proof)
+    if record.get("proof_file_missing") is True:
+        return True
+    needs_proof = requires_proof if requires_proof is not None else bool(record.get("requires_proof"))
+    if not needs_proof:
+        return False
+    path = record.get("proof_artifact_path")
+    committed = record.get("proof_committed")
+    if not isinstance(path, str) or not path.strip():
+        return True
+    if committed is False:
+        return True
+    return False
+
+
 def _classify_failure_mode(record: dict[str, Any]) -> str | None:
     """Return a canonical failure mode name if the trace represents a failure."""
+    if detect_missing_proof_artifact(record):
+        return "missing_proof_artifact"
+
     if detect_missing_priority_marker(
         record.get("escalation_message") or record.get("text") or record.get("task"),
         is_escalation=record.get("is_escalation"),

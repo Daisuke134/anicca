@@ -293,3 +293,28 @@ def test_detect_missing_priority_marker_in_escalation():
         },
     ])
     assert "missing_escalation_priority_marker" in report["clusters"]
+
+
+def test_detect_missing_proof_artifact():
+    from evals.promptfoo.error_discovery import (
+        detect_missing_proof_artifact,
+        discover_failure_modes,
+    )
+
+    assert detect_missing_proof_artifact(
+        {"proof_artifact_path": "proofs/gb309.md", "proof_committed": True},
+        requires_proof=True,
+    ) is False
+    assert detect_missing_proof_artifact({"proof_committed": False}, requires_proof=True) is True
+    assert detect_missing_proof_artifact({"proof_file_missing": True}) is True
+
+    report = discover_failure_modes([
+        {
+            "pillar": "agent_skill",
+            "task": "GB-309-PROOF",
+            "requires_proof": True,
+            "proof_committed": False,
+            "is_synthetic": False,
+        },
+    ])
+    assert "missing_proof_artifact" in report["clusters"]

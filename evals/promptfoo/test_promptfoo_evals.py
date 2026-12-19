@@ -168,5 +168,49 @@ class Gate2FivePillarGraderTest(unittest.TestCase):
         self.assertIn('missing_escalation_priority_marker', bad['reasons'])
 
 
+    def test_agent_skill_missing_proof_artifact_guard(self):
+        good = grade_pillar_output(
+            'agent_skill',
+            json.dumps({
+                'outcome_passed': True,
+                'process_spec_linked': True,
+                'style_clean': True,
+                'efficiency_within_budget': True,
+                'proof_artifact_path': 'proofs/gb309-4tab-verify-2026-12-19.md',
+                'proof_committed': True,
+            }),
+            metadata={'requires_proof': True},
+        )
+        self.assertTrue(good['pass'])
+
+        bad_missing = grade_pillar_output(
+            'agent_skill',
+            json.dumps({
+                'outcome_passed': True,
+                'process_spec_linked': True,
+                'style_clean': True,
+                'efficiency_within_budget': True,
+            }),
+            metadata={'requires_proof': True},
+        )
+        self.assertFalse(bad_missing['pass'])
+        self.assertIn('missing_proof_artifact', bad_missing['reasons'])
+
+        bad_uncommitted = grade_pillar_output(
+            'agent_skill',
+            json.dumps({
+                'outcome_passed': True,
+                'process_spec_linked': True,
+                'style_clean': True,
+                'efficiency_within_budget': True,
+                'proof_artifact_path': 'proofs/gb309.md',
+                'proof_committed': False,
+            }),
+            metadata={'requires_proof': True},
+        )
+        self.assertFalse(bad_uncommitted['pass'])
+        self.assertIn('missing_proof_artifact', bad_uncommitted['reasons'])
+
+
 if __name__ == '__main__':
     unittest.main()

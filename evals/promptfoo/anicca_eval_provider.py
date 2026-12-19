@@ -116,6 +116,10 @@ def grade_pillar_output(pillar, text, metadata=None):
                     is_escalation=True,
                 ):
                     reasons.append('missing_escalation_priority_marker')
+            if metadata.get('requires_proof') is True:
+                from evals.promptfoo.error_discovery import detect_missing_proof_artifact
+                if detect_missing_proof_artifact(receipt, requires_proof=True):
+                    reasons.append('missing_proof_artifact')
     else:
         reasons.append(f'unknown_pillar:{pillar}')
 
