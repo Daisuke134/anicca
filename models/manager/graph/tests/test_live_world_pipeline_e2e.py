@@ -85,10 +85,19 @@ class LiveWorldPipelineE2ETest(unittest.TestCase):
                 validate_decision_taxonomy(
                     suffering_state='rumination',
                     surface=live_surface,
-                    intervention='breath_reset',
+                    intervention='mindful_pause',
                     outcome_channel='participant_benefit',
                 )['valid']
             )
+        # Ontology v2 surface compatibility guard: breath_reset is rejected on public bluesky_stream
+        self.assertFalse(
+            validate_decision_taxonomy(
+                suffering_state='rumination',
+                surface='bluesky_stream',
+                intervention='breath_reset',
+                outcome_channel='participant_benefit',
+            )['valid']
+        )
 
         pipeline = LiveWorldPipeline(
             manager_base_url=self.base_url,
@@ -110,7 +119,7 @@ class LiveWorldPipelineE2ETest(unittest.TestCase):
                     catalyst_actor_id=catalyst_raw,
                     surface=surface,
                     suffering_state='rumination' if idx % 2 == 0 else 'overwhelm',
-                    candidate_interventions=('breath_reset', 'comedy_spark', 'no_send'),
+                    candidate_interventions=('mindful_pause', 'comedy_spark', 'no_send'),
                     hour_of_day=15,
                     is_synthetic=False,
                     seed=100 + idx,
@@ -207,7 +216,7 @@ class LiveWorldPipelineE2ETest(unittest.TestCase):
                     actor_id='real.user@example.com',
                     surface='bluesky_stream',
                     suffering_state='rumination',
-                    candidate_interventions=('breath_reset',),
+                    candidate_interventions=('mindful_pause',),
                     policy_mode='stochastic',
                     is_synthetic=False,
                     seed=100,
