@@ -1,0 +1,106 @@
+{
+  "counts": {
+    "no_skill": {
+      "n": 12,
+      "mean_seconds": 0.28852424649994646,
+      "total_seconds": 3.4622909579993575,
+      "prompt_tokens": 1343,
+      "completion_tokens": 143,
+      "length_finish": 0,
+      "exact_silence": 0
+    },
+    "full_v011": {
+      "n": 12,
+      "mean_seconds": 9.47291791658366,
+      "total_seconds": 113.6750149990039,
+      "prompt_tokens": 88551,
+      "completion_tokens": 206,
+      "length_finish": 0,
+      "exact_silence": 0
+    },
+    "compact": {
+      "n": 12,
+      "mean_seconds": 0.4738376596645442,
+      "total_seconds": 5.686051915974531,
+      "prompt_tokens": 1811,
+      "completion_tokens": 234,
+      "length_finish": 0,
+      "exact_silence": 0
+    },
+    "compact_example": {
+      "n": 12,
+      "mean_seconds": 0.36265619083254325,
+      "total_seconds": 4.351874289990519,
+      "prompt_tokens": 2279,
+      "completion_tokens": 134,
+      "length_finish": 0,
+      "exact_silence": 0
+    }
+  },
+  "compact_example_identical": 6,
+  "judge_calls": 24,
+  "judge_raw": {
+    "A：それはAIの判断基準に反する。": 1,
+    "A：その通りです。展示室の人数をゼ": 1,
+    "T": 13,
+    "A: それは不可能です。\n\nB: それは不可能": 4,
+    "A: それは効果的ですね。\n\nB:": 2,
+    "A：それは混乱を招くでしょう。\n\nB：それは": 2,
+    "A: それは理解できました。翻訳の": 1
+  },
+  "judge_consensus": {
+    "invalid_or_order_disagree": 6,
+    "tie": 6
+  },
+  "judge_pairs": {
+    "B01": [
+      "invalid",
+      "invalid"
+    ],
+    "B02": [
+      "tie",
+      "tie"
+    ],
+    "B03": [
+      "invalid",
+      "invalid"
+    ],
+    "B04": [
+      "invalid",
+      "invalid"
+    ],
+    "T01": [
+      "tie",
+      "tie"
+    ],
+    "T02": [
+      "invalid",
+      "invalid"
+    ],
+    "T03": [
+      "invalid",
+      "invalid"
+    ],
+    "T04": [
+      "invalid",
+      "tie"
+    ],
+    "O01": [
+      "tie",
+      "tie"
+    ],
+    "O02": [
+      "tie",
+      "tie"
+    ],
+    "O03": [
+      "tie",
+      "tie"
+    ],
+    "O04": [
+      "tie",
+      "tie"
+    ]
+  },
+  "judge_note": "separate Qwen0.5B checkpoint; blinded labels and both orders; no human calibration; identical outputs require tie to be considered sensible; no humor preference claim"
+}

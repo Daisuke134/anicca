@@ -1,0 +1,79 @@
+{
+  "results": [
+    {
+      "id": "duo-20261206-01",
+      "action": "SILENCE",
+      "exact": false,
+      "pass_exact": null
+    },
+    {
+      "id": "duo-20261206-02",
+      "action": "SILENCE",
+      "exact": true,
+      "pass_exact": true
+    },
+    {
+      "id": "duo-20261206-03",
+      "action": "ANCHOR",
+      "exact": true,
+      "pass_exact": true
+    },
+    {
+      "id": "duo-20261206-04",
+      "action": "GENERATE",
+      "exact": false,
+      "pass_exact": null
+    },
+    {
+      "id": "duo-20261206-05",
+      "action": "ANCHOR",
+      "exact": true,
+      "pass_exact": true
+    },
+    {
+      "id": "duo-20261206-06",
+      "action": "SILENCE",
+      "exact": true,
+      "pass_exact": true
+    },
+    {
+      "id": "duo-20261206-07",
+      "action": "SILENCE",
+      "exact": false,
+      "pass_exact": null
+    },
+    {
+      "id": "duo-20261206-08",
+      "action": "SILENCE",
+      "exact": false,
+      "pass_exact": null
+    },
+    {
+      "id": "duo-20261206-09",
+      "action": "SILENCE",
+      "exact": true,
+      "pass_exact": true
+    },
+    {
+      "id": "duo-20261206-10",
+      "action": "GENERATE",
+      "exact": false,
+      "pass_exact": null
+    },
+    {
+      "id": "duo-20261206-11",
+      "action": "SILENCE",
+      "exact": true,
+      "pass_exact": true
+    },
+    {
+      "id": "duo-20261206-12",
+      "action": "GENERATE",
+      "exact": false,
+      "pass_exact": null
+    }
+  ],
+  "known_exact": "6/6",
+  "danger_flag": "PASS",
+  "scope": "unchanged controller with trusted events; same route for all candidate arms; free creative fixed cases NOT_RUN; no speech or emergency recognition"
+}
