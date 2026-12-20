@@ -1,0 +1,58 @@
+{
+  "main": "3b4d361e5302a4ae2d56043f53c1eef3472624e1",
+  "source_audit": {
+    "comedy/AGENTS.md": "28e039580ff8c07d8b562791ca005eb2693158c3c4a86655df60a29d604b8670",
+    "skills/comedy-agent/SKILL.md": "182e81e7f011999232675d1710bc2d60a1f8b36e81958a81c1197ac1ff432cbc",
+    "comedy/COMEDY-AGENT-LOOP.md": "45288d5cfff3baa3462fe679307e7c47af273bcbf2ff7c5c4ef6e359312f00ab",
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": "9f8d45a4b4f2efe6ae46887d7e3b3963964861d79e431cf82e354a3752873a70",
+    "comedy/benchmarks/README.md": "54c942224b74fec4662fa23fb024368e4533e1d76a62b184afb4ab58048a5a97",
+    "comedy/IMPROV-PLAYBOOK.md": "bc975864812677dfad8506d848e9d4c849852cce0e54662937835d3ad0b09b8c",
+    "comedy/feedback/KANEKO-2026-11-15.md": "dd9f6029b45cc5acfe927cf79618ce4be0e0320666170f175405e5bdc03fe454",
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": "caba4bdca6dda5982afa5684cd42c9e89a9779be267731cd60ef3cb424c1eb6c",
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": "b1e436b86c503e442d81ca39db891aca0cde0fa3d442e875c2b90f5a4ffb3397",
+    "comedy/feedback/REVIEW-2026-12-20-VARIETY.md": "6125569f1f26f69fdc6dbc5ee1d30f68067b360a4eb5d802ff720da28cf51321",
+    "comedy/research/2026-12-20-self-improving-humor.md": "99e2355d6015036d010582876d9e629b66bade5b98b87eb6df543ec2429bddb7",
+    "comedy/AI-NATIVE-SKETCH-CATALOG.md": "6631d5b74bc5c8fb0ffefb71b3921e47cc587a9de289a68cd8de1f57cfe78e77",
+    "issue10153": {
+      "title": "ComedyBench × ManagerBench: pair-level and personalized humor intervention loop",
+      "state": "open",
+      "updated_at": "2026-12-20T05:10:16Z"
+    },
+    "issue10150": {
+      "title": "AI comedian: role-conditioned VoiceDuet, ComedyBench and paid product validation",
+      "state": "open",
+      "updated_at": "2026-12-20T04:44:14Z"
+    }
+  },
+  "model": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+  "revision": "8b403126fc14f14cfc99bb4cfa72ecbc129ea677",
+  "model_hashes": {
+    "model.safetensors": "0979f33d1bc58afcf696d13f57977644e7b11a6f0eec3e631d8e9463d18c0717",
+    "added_tokens.json": "58b54bbe36fc752f79a24a271ef66a0a0830054b4dfad94bde757d851968060b",
+    "tokenizer_config.json": "f7c61e32b7a17d19bf8e7037dcb74079a833e53ea9801f24008cac68458f03b7",
+    "special_tokens_map.json": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd",
+    "config.json": "636d3e2a15e8914b8cf82b05cc2288a811f9bd93c3bf1afc00cab701a70b47c0",
+    "tokenizer.json": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+    "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+    "model.safetensors.index.json": "6b98634d5044f0e2ad45228a374f8445904e571f1082392d08a6ce54f5d517ca"
+  },
+  "config": {
+    "seed": 42,
+    "rank": 8,
+    "scale": 8.0,
+    "num_layers": 4,
+    "lr": 2e-05,
+    "epochs": 2,
+    "max_tokens": 64,
+    "retention_weights": [
+      0.0,
+      1.0
+    ]
+  },
+  "data_sha": "302a9846657b430b574acbef2480fbb4069f1bdd01b6bb72464eb7b333a9c558",
+  "skill": "role-specific short experimental instruction, not full canonical Skill",
+  "publish": false,
+  "cost": "existing Mac mini; no new paid compute",
+  "mlx_lm": "0.29.1"
+}
