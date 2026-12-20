@@ -3,6 +3,15 @@ name: comedy-agent
 description: Build, rehearse, benchmark, and improve a character-consistent Japanese comedy AI and its human partner using the canonical Daisuke134/anicca comedy/ corpus. Use when preparing live AI improv, applying stage feedback, comparing Grok/Muse/ChatGPT, judging Oogiri, or designing a compliant comedy-generation loop.
 ---
 
+## STAGE v0.5 — 2026-12-20 構造の多様性とツッコミの多様性（本人フィードバック）
+- エスカレーションは距離・台数・人数だけを増やすことではない。北海道派遣の直後に海外派遣だけを重ねるのは同型反復。状況、役割、言葉、制度、商品、物理、関係、ジャンルを因果的に変える。
+- ボケ毎に、人間が矛盾指摘・役割逆転・聞き違い訂正・比喩・抗議・驚き・具体的な描写・伏線回収など異なる自然なツッコミをできるよう設計する。人間のツッコミをAIが先取りしない。
+- 具体性とキャラの真剣さを維持する。聞き間違いだけに偏ったり、無関係な有名人・名前・距離をランダムに追加したりしない。各ネタの核（救急車なら一台ほしい）を最後まで保持。
+- 実演の失敗：12/20チャットでAIが複数の手配を一息で読み、途中のツッコミに反応せず、ダイスの「ありがとうございました」後にも発話した。1ターン1ボケ、相手の発話待ち、終了合図で即停止、明示的な役解除に従うことを必須にする。
+- 2人長尺の新規提案：`comedy/sagi-injury-help-duo-variety-v5.md`。従来短尺版・特別ゲスト版は保持。実演、観客評価、音声モデル改善は未測定。
+- 評価：機構カテゴリ数、隣接同型反復率、自然に引き出したツッコミカテゴリ数、1ターン複数ボケ違反数、終幕後発話数、既存10軸と実聴取評価を別々に測る。カテゴリ数だけで面白さを主張しない。新規開発プローブは `comedy/benchmarks/injury-variety-regressions-2026-12-20.jsonl`。
+
+
 ## STAGE v0.4 — 2026-12-06 teacher feedback (supersedes historical cast selection)
 - **Default cast: Dais + AI only.** Selected injury script: `comedy/sagi-injury-help-2min-duo-live-v2.md`; stage prompt: `comedy/prompts/INJURY-DUO-POSTSHOW-V2-STAGE.md`. Three-person Pink version is opt-in before the show. Never summon a guest in duo mode.
 - Stable instability: consistent character, absurd logic; causal escalation instead of random gag roulette. Reproduce fixed anchors and test unseen improvisation separately. For every sketch, establish premise, escalate, change the type of event, then end near the peak. Do not explain the reveal or add extra exchanges.
