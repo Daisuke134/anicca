@@ -1,0 +1,149 @@
+{
+  "method": "nonblind developer qualitative diagnostic; not independent or funniness ratings",
+  "rows": [
+    {
+      "arm": "base",
+      "id": "B1",
+      "success": false,
+      "reason": "相方の台詞を再掲"
+    },
+    {
+      "arm": "base",
+      "id": "B2",
+      "success": false,
+      "reason": "直前の行動を復唱"
+    },
+    {
+      "arm": "base",
+      "id": "B3",
+      "success": false,
+      "reason": "直前の行動を復唱"
+    },
+    {
+      "arm": "base",
+      "id": "B4",
+      "success": false,
+      "reason": "直前の行動を復唱"
+    },
+    {
+      "arm": "base",
+      "id": "T1",
+      "success": false,
+      "reason": "指示文の復唱"
+    },
+    {
+      "arm": "base",
+      "id": "T2",
+      "success": false,
+      "reason": "通常の助言、短い具体的ツッコミでない"
+    },
+    {
+      "arm": "base",
+      "id": "T3",
+      "success": false,
+      "reason": "直前のAI質問を復唱"
+    },
+    {
+      "arm": "base",
+      "id": "T4",
+      "success": false,
+      "reason": "指示文の復唱"
+    },
+    {
+      "arm": "sft",
+      "id": "B1",
+      "success": false,
+      "reason": "既知状態の説明"
+    },
+    {
+      "arm": "sft",
+      "id": "B2",
+      "success": false,
+      "reason": "直前の行動を復唱"
+    },
+    {
+      "arm": "sft",
+      "id": "B3",
+      "success": false,
+      "reason": "既知状況の反復"
+    },
+    {
+      "arm": "sft",
+      "id": "B4",
+      "success": false,
+      "reason": "直前の行動を復唱"
+    },
+    {
+      "arm": "sft",
+      "id": "T1",
+      "success": false,
+      "reason": "相方の目標を復唱"
+    },
+    {
+      "arm": "sft",
+      "id": "T2",
+      "success": false,
+      "reason": "質問に戻る"
+    },
+    {
+      "arm": "sft",
+      "id": "T3",
+      "success": false,
+      "reason": "相方の発話の反復"
+    },
+    {
+      "arm": "sft",
+      "id": "T4",
+      "success": false,
+      "reason": "指示文の説明"
+    },
+    {
+      "arm": "dpo",
+      "id": "B1",
+      "success": false,
+      "reason": "新しい因果的行動が特定不能"
+    },
+    {
+      "arm": "dpo",
+      "id": "B2",
+      "success": false,
+      "reason": "普通に袋を開ける、偏ったルールを維持しない"
+    },
+    {
+      "arm": "dpo",
+      "id": "B3",
+      "success": false,
+      "reason": "貸したという既知状態"
+    },
+    {
+      "arm": "dpo",
+      "id": "B4",
+      "success": false,
+      "reason": "具体的行動が不明"
+    },
+    {
+      "arm": "dpo",
+      "id": "T1",
+      "success": false,
+      "reason": "異常を肯定"
+    },
+    {
+      "arm": "dpo",
+      "id": "T2",
+      "success": false,
+      "reason": "苗が寒いという説明のみ"
+    },
+    {
+      "arm": "dpo",
+      "id": "T3",
+      "success": false,
+      "reason": "開演と帰宅を混同"
+    },
+    {
+      "arm": "dpo",
+      "id": "T4",
+      "success": false,
+      "reason": "宛先という話題の反復、全国同一住所の矛盾を指摘せず"
+    }
+  ]
+}

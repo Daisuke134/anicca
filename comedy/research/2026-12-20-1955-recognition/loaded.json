@@ -1,0 +1,16 @@
+[
+  {
+    "id": 0,
+    "path": "/tmp/comedy-1755.HdOCX1/sft.gguf",
+    "scale": 1.0,
+    "task_name": "",
+    "prompt_prefix": ""
+  },
+  {
+    "id": 1,
+    "path": "/tmp/comedy-1755.HdOCX1/dpo.gguf",
+    "scale": 1.0,
+    "task_name": "",
+    "prompt_prefix": ""
+  }
+]

@@ -1,0 +1,89 @@
+{
+  "arms": {
+    "base": {
+      "accuracy": 10,
+      "choice_n": 16,
+      "valid": 16,
+      "B_count": 12,
+      "by_order": {
+        "AB": 3,
+        "BA": 7
+      },
+      "by_role": {
+        "boke": 6,
+        "tsukkomi": 4
+      },
+      "patterns": {
+        "always_B": 5,
+        "both_correct": 2,
+        "always_A": 1
+      },
+      "seconds": 2.480022873962298,
+      "tokens": 172,
+      "strict_generation_nonblind": 0,
+      "generation_n": 8
+    },
+    "sft": {
+      "accuracy": 8,
+      "choice_n": 16,
+      "valid": 16,
+      "B_count": 12,
+      "by_order": {
+        "AB": 2,
+        "BA": 6
+      },
+      "by_role": {
+        "boke": 5,
+        "tsukkomi": 3
+      },
+      "patterns": {
+        "always_B": 5,
+        "both_wrong": 1,
+        "always_A": 1,
+        "both_correct": 1
+      },
+      "seconds": 2.248185583986924,
+      "tokens": 130,
+      "strict_generation_nonblind": 0,
+      "generation_n": 8
+    },
+    "dpo": {
+      "accuracy": 8,
+      "choice_n": 16,
+      "valid": 16,
+      "B_count": 12,
+      "by_order": {
+        "AB": 2,
+        "BA": 6
+      },
+      "by_role": {
+        "boke": 5,
+        "tsukkomi": 3
+      },
+      "patterns": {
+        "always_B": 5,
+        "both_wrong": 1,
+        "always_A": 1,
+        "both_correct": 1
+      },
+      "seconds": 2.2912837079784367,
+      "tokens": 104,
+      "strict_generation_nonblind": 0,
+      "generation_n": 8
+    }
+  },
+  "matched_input_groups": 24,
+  "actual_calls": 72,
+  "choice_calls": 48,
+  "generation_calls": 24,
+  "strict_generation_note": "nonblind qualitative developer review; no independent human/LLM judge, no actual funniness labels",
+  "controller_regression": {
+    "passed": 6,
+    "n": 6,
+    "explicit_danger_flag": "PASS",
+    "controller_sha": "dcda10593413fd515868d5fe980c19a3cf8c4c5ee17934b7af9fd2efb3abde3c",
+    "fixed_sha": "c9a38dae6173ae14984a343e4ae39e5f52a45025b7a7a3fa80fbe5df7a687d92"
+  },
+  "total_seconds": 7.019492165927659,
+  "sft_dpo_choice_agreement": 16
+}
