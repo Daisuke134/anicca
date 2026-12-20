@@ -1,0 +1,274 @@
+{
+  "base": {
+    "dev_combo": {
+      "n": 4,
+      "nll": 2.8202643394470215,
+      "repeat": 0,
+      "seconds": 1.5920338730000019
+    },
+    "dev_domain": {
+      "n": 4,
+      "nll": 3.47832590341568,
+      "repeat": 0,
+      "seconds": 1.2784442910000031
+    },
+    "dev_general": {
+      "n": 4,
+      "nll": 2.5825144052505493,
+      "repeat": 0,
+      "seconds": 0.8137139169999976
+    },
+    "fresh_boke": {
+      "n": 4,
+      "nll": 3.052394926548004,
+      "repeat": 0,
+      "seconds": 1.230879165999994
+    },
+    "fresh_boke_full": {
+      "n": 1,
+      "nll": 2.718923807144165,
+      "repeat": 0,
+      "seconds": 8.239048167
+    },
+    "fresh_boke_off": {
+      "n": 4,
+      "nll": 3.0824315547943115,
+      "repeat": 0,
+      "seconds": 1.0666818750000004
+    },
+    "fresh_tsukkomi": {
+      "n": 4,
+      "nll": 3.7185837626457214,
+      "repeat": 0,
+      "seconds": 1.0346491649999976
+    },
+    "fresh_tsukkomi_full": {
+      "n": 1,
+      "nll": 3.815016508102417,
+      "repeat": 0,
+      "seconds": 7.786020749999999
+    },
+    "fresh_tsukkomi_off": {
+      "n": 4,
+      "nll": 3.7291478514671326,
+      "repeat": 0,
+      "seconds": 1.2439196260000003
+    },
+    "new_dev_boke": {
+      "n": 4,
+      "nll": 2.6539358496665955,
+      "repeat": 0,
+      "seconds": 1.3500918750000004
+    },
+    "new_dev_tsukkomi": {
+      "n": 4,
+      "nll": 3.1490729451179504,
+      "repeat": 0,
+      "seconds": 1.2663261670000026
+    }
+  },
+  "boke_only": {
+    "dev_combo": {
+      "n": 4,
+      "nll": 2.186697244644165,
+      "repeat": 0,
+      "seconds": 1.569541249999972
+    },
+    "dev_domain": {
+      "n": 4,
+      "nll": 2.695685029029846,
+      "repeat": 0,
+      "seconds": 1.2290312510000092
+    },
+    "dev_general": {
+      "n": 4,
+      "nll": 2.2823842763900757,
+      "repeat": 0,
+      "seconds": 0.9026906250000053
+    },
+    "fresh_boke": {
+      "n": 4,
+      "nll": 2.598150849342346,
+      "repeat": 0,
+      "seconds": 1.4221675839999932
+    },
+    "fresh_boke_full": {
+      "n": 1,
+      "nll": 2.3972764015197754,
+      "repeat": 0,
+      "seconds": 8.383283958000007
+    },
+    "fresh_boke_off": {
+      "n": 4,
+      "nll": 2.6111791729927063,
+      "repeat": 0,
+      "seconds": 1.3411110830000013
+    },
+    "fresh_tsukkomi": {
+      "n": 4,
+      "nll": 3.790294349193573,
+      "repeat": 0,
+      "seconds": 1.2335161250000084
+    },
+    "fresh_tsukkomi_full": {
+      "n": 1,
+      "nll": 3.9498939514160156,
+      "repeat": 0,
+      "seconds": 8.51389337500001
+    },
+    "fresh_tsukkomi_off": {
+      "n": 4,
+      "nll": 3.792558193206787,
+      "repeat": 0,
+      "seconds": 0.9462852500000025
+    },
+    "new_dev_boke": {
+      "n": 4,
+      "nll": 2.4670442938804626,
+      "repeat": 1,
+      "seconds": 1.937904166999985
+    },
+    "new_dev_tsukkomi": {
+      "n": 4,
+      "nll": 3.3280604481697083,
+      "repeat": 0,
+      "seconds": 1.5298265410000056
+    }
+  },
+  "tsukkomi_only": {
+    "dev_combo": {
+      "n": 4,
+      "nll": 2.9922314286231995,
+      "repeat": 0,
+      "seconds": 1.3223279579999883
+    },
+    "dev_domain": {
+      "n": 4,
+      "nll": 3.509938061237335,
+      "repeat": 0,
+      "seconds": 1.2492684159999783
+    },
+    "dev_general": {
+      "n": 4,
+      "nll": 2.54817533493042,
+      "repeat": 0,
+      "seconds": 0.8690671249999866
+    },
+    "fresh_boke": {
+      "n": 4,
+      "nll": 3.1985714435577393,
+      "repeat": 0,
+      "seconds": 1.4780914159999838
+    },
+    "fresh_boke_full": {
+      "n": 1,
+      "nll": 2.8423662185668945,
+      "repeat": 0,
+      "seconds": 8.331529166999985
+    },
+    "fresh_boke_off": {
+      "n": 4,
+      "nll": 3.229801833629608,
+      "repeat": 0,
+      "seconds": 1.3250516250000146
+    },
+    "fresh_tsukkomi": {
+      "n": 4,
+      "nll": 3.1629685759544373,
+      "repeat": 0,
+      "seconds": 1.310293458999979
+    },
+    "fresh_tsukkomi_full": {
+      "n": 1,
+      "nll": 3.157513380050659,
+      "repeat": 0,
+      "seconds": 8.530218292
+    },
+    "fresh_tsukkomi_off": {
+      "n": 4,
+      "nll": 3.155584216117859,
+      "repeat": 1,
+      "seconds": 1.7568817909999837
+    },
+    "new_dev_boke": {
+      "n": 4,
+      "nll": 2.8956679105758667,
+      "repeat": 0,
+      "seconds": 1.2864743339999904
+    },
+    "new_dev_tsukkomi": {
+      "n": 4,
+      "nll": 2.566365361213684,
+      "repeat": 0,
+      "seconds": 1.0254204580000135
+    }
+  },
+  "balanced": {
+    "dev_combo": {
+      "n": 4,
+      "nll": 2.4609526097774506,
+      "repeat": 0,
+      "seconds": 1.4138536260000478
+    },
+    "dev_domain": {
+      "n": 4,
+      "nll": 2.8922508358955383,
+      "repeat": 0,
+      "seconds": 1.5594552489999955
+    },
+    "dev_general": {
+      "n": 4,
+      "nll": 2.4079984426498413,
+      "repeat": 0,
+      "seconds": 0.9524477500000046
+    },
+    "fresh_boke": {
+      "n": 4,
+      "nll": 2.6494969725608826,
+      "repeat": 0,
+      "seconds": 1.3470512920000317
+    },
+    "fresh_boke_full": {
+      "n": 1,
+      "nll": 2.4982495307922363,
+      "repeat": 1,
+      "seconds": 9.585150333000001
+    },
+    "fresh_boke_off": {
+      "n": 4,
+      "nll": 2.6636958718299866,
+      "repeat": 0,
+      "seconds": 0.9607717920000312
+    },
+    "fresh_tsukkomi": {
+      "n": 4,
+      "nll": 3.2415712475776672,
+      "repeat": 1,
+      "seconds": 1.5545332080000094
+    },
+    "fresh_tsukkomi_full": {
+      "n": 1,
+      "nll": 3.1813082695007324,
+      "repeat": 0,
+      "seconds": 8.442703791000014
+    },
+    "fresh_tsukkomi_off": {
+      "n": 4,
+      "nll": 3.2326518297195435,
+      "repeat": 1,
+      "seconds": 1.9632573749999835
+    },
+    "new_dev_boke": {
+      "n": 4,
+      "nll": 2.3946900367736816,
+      "repeat": 0,
+      "seconds": 1.2362734170000067
+    },
+    "new_dev_tsukkomi": {
+      "n": 4,
+      "nll": 2.762557625770569,
+      "repeat": 1,
+      "seconds": 2.2492389569999602
+    }
+  }
+}

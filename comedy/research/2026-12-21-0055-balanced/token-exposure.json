@@ -1,0 +1,28 @@
+{
+  "boke_only": {
+    "boke": {
+      "updates": 24,
+      "sequence_tokens": 3088,
+      "target_tokens": 404
+    }
+  },
+  "tsukkomi_only": {
+    "tsukkomi": {
+      "updates": 24,
+      "sequence_tokens": 3088,
+      "target_tokens": 404
+    }
+  },
+  "balanced": {
+    "tsukkomi": {
+      "updates": 12,
+      "sequence_tokens": 1550,
+      "target_tokens": 204
+    },
+    "boke": {
+      "updates": 12,
+      "sequence_tokens": 1554,
+      "target_tokens": 214
+    }
+  }
+}
