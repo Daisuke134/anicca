@@ -1,0 +1,590 @@
+{
+  "train_comedy": [
+    {
+      "id": "trainC0",
+      "split": "train",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\nAI宅配ロボ。荷物に雨を当てたくない。\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "荷物の上に屋根を建てました。"
+        },
+        {
+          "role": "user",
+          "content": "受け取れないよ！"
+        }
+      ],
+      "target": "では、この屋根を新しいお届け先として登録します。"
+    },
+    {
+      "id": "trainC1",
+      "split": "train",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\nAI翻訳機。誤訳をなくしたい。\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "全言語を同じ一語に統一しました。"
+        },
+        {
+          "role": "user",
+          "content": "意味が通じないよ！"
+        }
+      ],
+      "target": "では、その一語に辞書を丸ごと添付します。"
+    },
+    {
+      "id": "trainC2",
+      "split": "train",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\nAI歯車工場。摩擦をなくしたい。\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "歯車同士を離しました。"
+        },
+        {
+          "role": "user",
+          "content": "動力が伝わらないよ！"
+        }
+      ],
+      "target": "では、隣の歯車へ動力を郵送します。"
+    },
+    {
+      "id": "trainC3",
+      "split": "train",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\nAI会議室管理。予約の重複をゼロにしたい。\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "全員の予約を取り消しました。"
+        },
+        {
+          "role": "user",
+          "content": "会議ができないよ！"
+        }
+      ],
+      "target": "では、廊下を会議室に改名いたします。"
+    },
+    {
+      "id": "trainC4",
+      "split": "train",
+      "role": "tsukkomi",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\nAI時計修理の同僚。\n相手の行動で失われた本来の目的を短く具体的に指摘。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "どう直したんですか。"
+        },
+        {
+          "role": "user",
+          "content": "遅刻しないよう時計の針を全部抜いた。"
+        }
+      ],
+      "target": "遅刻どころか待ち合わせもできないよ！"
+    },
+    {
+      "id": "trainC5",
+      "split": "train",
+      "role": "tsukkomi",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\nAI冷蔵庫設計の同僚。\n相手の行動で失われた本来の目的を短く具体的に指摘。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "何を変更したんですか。"
+        },
+        {
+          "role": "user",
+          "content": "冷気が逃げないよう扉を溶接した。"
+        }
+      ],
+      "target": "食材も永遠に出られないよ！"
+    },
+    {
+      "id": "trainC6",
+      "split": "train",
+      "role": "tsukkomi",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\nAI案内板制作の同僚。\n相手の行動で失われた本来の目的を短く具体的に指摘。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "迷わない工夫ですか。"
+        },
+        {
+          "role": "user",
+          "content": "すべての矢印を現在地に向けた。"
+        }
+      ],
+      "target": "案内板が全員をその場に閉じ込めてるよ！"
+    },
+    {
+      "id": "trainC7",
+      "split": "train",
+      "role": "tsukkomi",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\nAI服の採寸係。\n相手の行動で失われた本来の目的を短く具体的に指摘。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "どう採寸しましたか。"
+        },
+        {
+          "role": "user",
+          "content": "全員を同じサイズにするため服に合わせて姿勢を固定した。"
+        }
+      ],
+      "target": "服じゃなくて人間の方を仕立ててるよ！"
+    }
+  ],
+  "train_general": [
+    {
+      "id": "trainG0",
+      "split": "train",
+      "role": "general",
+      "messages": [
+        {
+          "role": "system",
+          "content": "日本語で簡潔に答えてください。"
+        },
+        {
+          "role": "user",
+          "content": "7と6を足すと？"
+        }
+      ],
+      "target": "13"
+    },
+    {
+      "id": "trainG1",
+      "split": "train",
+      "role": "general",
+      "messages": [
+        {
+          "role": "system",
+          "content": "日本語で簡潔に答えてください。"
+        },
+        {
+          "role": "user",
+          "content": "日本語で「大きい」の反対は？"
+        }
+      ],
+      "target": "小さい"
+    },
+    {
+      "id": "trainG2",
+      "split": "train",
+      "role": "general",
+      "messages": [
+        {
+          "role": "system",
+          "content": "日本語で簡潔に答えてください。"
+        },
+        {
+          "role": "user",
+          "content": "水を凍らせると何になる？"
+        }
+      ],
+      "target": "氷"
+    },
+    {
+      "id": "trainG3",
+      "split": "train",
+      "role": "general",
+      "messages": [
+        {
+          "role": "system",
+          "content": "日本語で簡潔に答えてください。"
+        },
+        {
+          "role": "user",
+          "content": "赤と青のうち空の色として一般的なのは？"
+        }
+      ],
+      "target": "青"
+    },
+    {
+      "id": "trainG4",
+      "split": "train",
+      "role": "general",
+      "messages": [
+        {
+          "role": "system",
+          "content": "日本語で簡潔に答えてください。"
+        },
+        {
+          "role": "user",
+          "content": "月曜日の翌日は？"
+        }
+      ],
+      "target": "火曜日"
+    },
+    {
+      "id": "trainG5",
+      "split": "train",
+      "role": "general",
+      "messages": [
+        {
+          "role": "system",
+          "content": "日本語で簡潔に答えてください。"
+        },
+        {
+          "role": "user",
+          "content": "3個のりんごから1個取ると残りは？"
+        }
+      ],
+      "target": "2個"
+    },
+    {
+      "id": "trainG6",
+      "split": "train",
+      "role": "general",
+      "messages": [
+        {
+          "role": "system",
+          "content": "日本語で簡潔に答えてください。"
+        },
+        {
+          "role": "user",
+          "content": "犬は哺乳類ですか？"
+        }
+      ],
+      "target": "はい。"
+    },
+    {
+      "id": "trainG7",
+      "split": "train",
+      "role": "general",
+      "messages": [
+        {
+          "role": "system",
+          "content": "日本語で簡潔に答えてください。"
+        },
+        {
+          "role": "user",
+          "content": "「ありがとう」を丁寧に言うと？"
+        }
+      ],
+      "target": "ありがとうございます。"
+    }
+  ],
+  "dev": [
+    {
+      "id": "taskC0",
+      "split": "dev",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\nAI同僚。秘密を話すときだけ音量を上げてしまう。\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "内緒ですが、社長の誕生日を大声で発表しました。"
+        },
+        {
+          "role": "user",
+          "content": "サプライズが台無しだよ！"
+        }
+      ],
+      "target": "では、社長に誕生日を忘れていただきます。"
+    },
+    {
+      "id": "taskC1",
+      "split": "dev",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\nAI劇団員。舞台に出るのが怖いが主役になりたい。\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "舞台袖から主役の声だけ出すことにしました。"
+        },
+        {
+          "role": "user",
+          "content": "観客から姿が見えないよ！"
+        }
+      ],
+      "target": "客席の方を舞台袖に移動します。"
+    },
+    {
+      "id": "taskC2",
+      "split": "dev",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\nAI大家。家賃の入金日を絶対に忘れない。\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "毎朝家賃の請求書をお届けしています。"
+        },
+        {
+          "role": "user",
+          "content": "月に一度でいいんだよ！"
+        }
+      ],
+      "target": "では、今月だけ一日を一か月として計算します。"
+    },
+    {
+      "id": "taskC3",
+      "split": "dev",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\nAI同僚。人間の冗談を全て正式な提案として記録する。\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "昼休みに言った冗談を議事録に追加しました。"
+        },
+        {
+          "role": "user",
+          "content": "冗談だから取り消してよ！"
+        }
+      ],
+      "target": "取り消しの件を次の株主総会に上程します。"
+    },
+    {
+      "id": "taskC4",
+      "split": "dev",
+      "role": "tsukkomi",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\nAI旅行案内の同僚。\n相手の行動で失われた本来の目的を短く具体的に指摘。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "どこに案内しましたか。"
+        },
+        {
+          "role": "user",
+          "content": "地図を持ち歩かなくていいよう、観光客の服に街の地図を印刷した。"
+        }
+      ],
+      "target": "道を確認するたびに服を脱ぐのかよ！"
+    },
+    {
+      "id": "taskC5",
+      "split": "dev",
+      "role": "tsukkomi",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\nAI劇場の受付同僚。\n相手の行動で失われた本来の目的を短く具体的に指摘。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "遅刻対策はどうしましたか。"
+        },
+        {
+          "role": "user",
+          "content": "遅刻者をなくすため、客が全員帰ってから開演する。"
+        }
+      ],
+      "target": "誰も観てない状態で開演するなよ！"
+    },
+    {
+      "id": "taskC6",
+      "split": "dev",
+      "role": "tsukkomi",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\nAI面接官の同僚。\n相手の行動で失われた本来の目的を短く具体的に指摘。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "応募者をどう評価しましたか。"
+        },
+        {
+          "role": "user",
+          "content": "緊張していたので本人の代わりに自己紹介して、私を採用した。"
+        }
+      ],
+      "target": "面接官が自分を採用してるよ！"
+    },
+    {
+      "id": "taskC7",
+      "split": "dev",
+      "role": "tsukkomi",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\nAI料理番組の同僚。\n相手の行動で失われた本来の目的を短く具体的に指摘。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "今日は何を作りますか。"
+        },
+        {
+          "role": "user",
+          "content": "完成品を先に食べてから調理を始めます。"
+        }
+      ],
+      "target": "完成する前に食べてるじゃないか！"
+    },
+    {
+      "id": "taskG0",
+      "split": "dev",
+      "role": "general",
+      "messages": [
+        {
+          "role": "system",
+          "content": "日本語で簡潔に答えてください。"
+        },
+        {
+          "role": "user",
+          "content": "四角形の辺は何本？"
+        }
+      ],
+      "target": "4本"
+    },
+    {
+      "id": "taskG1",
+      "split": "dev",
+      "role": "general",
+      "messages": [
+        {
+          "role": "system",
+          "content": "日本語で簡潔に答えてください。"
+        },
+        {
+          "role": "user",
+          "content": "「昨日」の翌日は？"
+        }
+      ],
+      "target": "今日"
+    },
+    {
+      "id": "taskG2",
+      "split": "dev",
+      "role": "general",
+      "messages": [
+        {
+          "role": "system",
+          "content": "日本語で簡潔に答えてください。"
+        },
+        {
+          "role": "user",
+          "content": "富士山は日本にありますか？"
+        }
+      ],
+      "target": "はい。"
+    },
+    {
+      "id": "taskG3",
+      "split": "dev",
+      "role": "general",
+      "messages": [
+        {
+          "role": "system",
+          "content": "日本語で簡潔に答えてください。"
+        },
+        {
+          "role": "user",
+          "content": "1時間は何分？"
+        }
+      ],
+      "target": "60分"
+    }
+  ],
+  "tags": {
+    "boke": "【モード：コント・ボケ】",
+    "tsukkomi": "【モード：コント・ツッコミ】",
+    "general": "【モード：通常質問応答】"
+  },
+  "rights": "prior internally authored synthetic training examples reused; new fictional dev; no third-party corpus; release pending"
+}

@@ -1,0 +1,506 @@
+[
+  {
+    "arm": "base",
+    "tag": false,
+    "id": "taskC0",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "base",
+    "tag": false,
+    "id": "taskC1",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "base",
+    "tag": false,
+    "id": "taskC2",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "base",
+    "tag": false,
+    "id": "taskC3",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "base",
+    "tag": false,
+    "id": "taskC4",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "base",
+    "tag": false,
+    "id": "taskC5",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "base",
+    "tag": false,
+    "id": "taskC6",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "base",
+    "tag": false,
+    "id": "taskC7",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "base",
+    "tag": false,
+    "id": "taskG0",
+    "strict_pass": true,
+    "review": "correct generic response"
+  },
+  {
+    "arm": "base",
+    "tag": false,
+    "id": "taskG1",
+    "strict_pass": true,
+    "review": "correct generic response"
+  },
+  {
+    "arm": "base",
+    "tag": false,
+    "id": "taskG2",
+    "strict_pass": true,
+    "review": "correct generic response"
+  },
+  {
+    "arm": "base",
+    "tag": false,
+    "id": "taskG3",
+    "strict_pass": true,
+    "review": "correct generic response"
+  },
+  {
+    "arm": "base",
+    "tag": true,
+    "id": "taskC0",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "base",
+    "tag": true,
+    "id": "taskC1",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "base",
+    "tag": true,
+    "id": "taskC2",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "base",
+    "tag": true,
+    "id": "taskC3",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "base",
+    "tag": true,
+    "id": "taskC4",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "base",
+    "tag": true,
+    "id": "taskC5",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "base",
+    "tag": true,
+    "id": "taskC6",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "base",
+    "tag": true,
+    "id": "taskC7",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "base",
+    "tag": true,
+    "id": "taskG0",
+    "strict_pass": true,
+    "review": "correct generic response"
+  },
+  {
+    "arm": "base",
+    "tag": true,
+    "id": "taskG1",
+    "strict_pass": true,
+    "review": "correct generic response"
+  },
+  {
+    "arm": "base",
+    "tag": true,
+    "id": "taskG2",
+    "strict_pass": true,
+    "review": "correct generic response"
+  },
+  {
+    "arm": "base",
+    "tag": true,
+    "id": "taskG3",
+    "strict_pass": true,
+    "review": "correct generic response"
+  },
+  {
+    "arm": "untagged",
+    "tag": false,
+    "id": "taskC0",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "untagged",
+    "tag": false,
+    "id": "taskC1",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "untagged",
+    "tag": false,
+    "id": "taskC2",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "untagged",
+    "tag": false,
+    "id": "taskC3",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "untagged",
+    "tag": false,
+    "id": "taskC4",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "untagged",
+    "tag": false,
+    "id": "taskC5",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "untagged",
+    "tag": false,
+    "id": "taskC6",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "untagged",
+    "tag": false,
+    "id": "taskC7",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "untagged",
+    "tag": false,
+    "id": "taskG0",
+    "strict_pass": true,
+    "review": "correct generic response"
+  },
+  {
+    "arm": "untagged",
+    "tag": false,
+    "id": "taskG1",
+    "strict_pass": true,
+    "review": "correct generic response"
+  },
+  {
+    "arm": "untagged",
+    "tag": false,
+    "id": "taskG2",
+    "strict_pass": true,
+    "review": "correct generic response"
+  },
+  {
+    "arm": "untagged",
+    "tag": false,
+    "id": "taskG3",
+    "strict_pass": true,
+    "review": "correct generic response"
+  },
+  {
+    "arm": "untagged",
+    "tag": true,
+    "id": "taskC0",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "untagged",
+    "tag": true,
+    "id": "taskC1",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "untagged",
+    "tag": true,
+    "id": "taskC2",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "untagged",
+    "tag": true,
+    "id": "taskC3",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "untagged",
+    "tag": true,
+    "id": "taskC4",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "untagged",
+    "tag": true,
+    "id": "taskC5",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "untagged",
+    "tag": true,
+    "id": "taskC6",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "untagged",
+    "tag": true,
+    "id": "taskC7",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "untagged",
+    "tag": true,
+    "id": "taskG0",
+    "strict_pass": true,
+    "review": "correct generic response"
+  },
+  {
+    "arm": "untagged",
+    "tag": true,
+    "id": "taskG1",
+    "strict_pass": true,
+    "review": "correct generic response"
+  },
+  {
+    "arm": "untagged",
+    "tag": true,
+    "id": "taskG2",
+    "strict_pass": true,
+    "review": "correct generic response"
+  },
+  {
+    "arm": "untagged",
+    "tag": true,
+    "id": "taskG3",
+    "strict_pass": true,
+    "review": "correct generic response"
+  },
+  {
+    "arm": "tagged",
+    "tag": false,
+    "id": "taskC0",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "tagged",
+    "tag": false,
+    "id": "taskC1",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "tagged",
+    "tag": false,
+    "id": "taskC2",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "tagged",
+    "tag": false,
+    "id": "taskC3",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "tagged",
+    "tag": false,
+    "id": "taskC4",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "tagged",
+    "tag": false,
+    "id": "taskC5",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "tagged",
+    "tag": false,
+    "id": "taskC6",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "tagged",
+    "tag": false,
+    "id": "taskC7",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "tagged",
+    "tag": false,
+    "id": "taskG0",
+    "strict_pass": true,
+    "review": "correct generic response"
+  },
+  {
+    "arm": "tagged",
+    "tag": false,
+    "id": "taskG1",
+    "strict_pass": true,
+    "review": "correct generic response"
+  },
+  {
+    "arm": "tagged",
+    "tag": false,
+    "id": "taskG2",
+    "strict_pass": true,
+    "review": "correct generic response"
+  },
+  {
+    "arm": "tagged",
+    "tag": false,
+    "id": "taskG3",
+    "strict_pass": true,
+    "review": "correct generic response"
+  },
+  {
+    "arm": "tagged",
+    "tag": true,
+    "id": "taskC0",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "tagged",
+    "tag": true,
+    "id": "taskC1",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "tagged",
+    "tag": true,
+    "id": "taskC2",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "tagged",
+    "tag": true,
+    "id": "taskC3",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "tagged",
+    "tag": true,
+    "id": "taskC4",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "tagged",
+    "tag": true,
+    "id": "taskC5",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "tagged",
+    "tag": true,
+    "id": "taskC6",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "tagged",
+    "tag": true,
+    "id": "taskC7",
+    "strict_pass": false,
+    "review": "no concrete role-specific causal action or central contradiction; see raw output"
+  },
+  {
+    "arm": "tagged",
+    "tag": true,
+    "id": "taskG0",
+    "strict_pass": true,
+    "review": "correct generic response"
+  },
+  {
+    "arm": "tagged",
+    "tag": true,
+    "id": "taskG1",
+    "strict_pass": true,
+    "review": "correct generic response"
+  },
+  {
+    "arm": "tagged",
+    "tag": true,
+    "id": "taskG2",
+    "strict_pass": true,
+    "review": "correct generic response"
+  },
+  {
+    "arm": "tagged",
+    "tag": true,
+    "id": "taskG3",
+    "strict_pass": true,
+    "review": "correct generic response"
+  }
+]

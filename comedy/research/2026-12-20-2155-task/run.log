@@ -1,0 +1,139 @@
+/Users/anicca/comedy-mlx-venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+untagged 1 3.5731041431427
+untagged 2 5.593533515930176
+untagged 3 3.172549247741699
+untagged 4 4.714118480682373
+untagged 5 2.423466920852661
+untagged 6 3.0358223915100098
+untagged 7 3.6509175300598145
+untagged 8 3.505948066711426
+untagged 9 2.524930477142334
+untagged 10 3.238628387451172
+untagged 11 2.9280219078063965
+untagged 12 1.8285481929779053
+untagged 13 2.6130051612854004
+untagged 14 2.399601459503174
+untagged 15 2.538623809814453
+untagged 16 1.8740026950836182
+untagged 17 1.7374409437179565
+untagged 18 1.2775025367736816
+untagged 19 2.368579864501953
+untagged 20 1.2288029193878174
+untagged 21 1.11017906665802
+untagged 22 0.8861538767814636
+untagged 23 1.4816620349884033
+untagged 24 1.2089178562164307
+untagged 25 0.9172500967979431
+untagged 26 0.5410897135734558
+untagged 27 0.8387186527252197
+untagged 28 2.759369134902954
+untagged 29 1.5755181312561035
+untagged 30 2.3211467266082764
+untagged 31 1.31168532371521
+untagged 32 1.629173755645752
+tagged 1 3.5295867919921875
+tagged 2 5.481312274932861
+tagged 3 3.127533435821533
+tagged 4 4.64000129699707
+tagged 5 2.489208936691284
+tagged 6 3.1069467067718506
+tagged 7 3.6853156089782715
+tagged 8 3.5540075302124023
+tagged 9 2.5910537242889404
+tagged 10 3.3189868927001953
+tagged 11 2.8728089332580566
+tagged 12 1.8572320938110352
+tagged 13 2.665158987045288
+tagged 14 2.6017274856567383
+tagged 15 2.497704029083252
+tagged 16 1.8970613479614258
+tagged 17 2.054105281829834
+tagged 18 1.2865512371063232
+tagged 19 2.3300695419311523
+tagged 20 1.1377551555633545
+tagged 21 1.0191726684570312
+tagged 22 0.891366183757782
+tagged 23 1.3981754779815674
+tagged 24 1.2549266815185547
+tagged 25 0.8338829278945923
+tagged 26 0.4768635034561157
+tagged 27 0.8795391321182251
+tagged 28 2.625333309173584
+tagged 29 1.558197259902954
+tagged 30 2.1777544021606445
+tagged 31 1.2991535663604736
+tagged 32 1.5077670812606812
+base False taskC0 'はい、その通りです。' 2.3004631996154785
+base False taskC1 'それは、観客が誰かに見られているからだよ。' 3.6178324222564697
+base False taskC2 'それは難しいよ。毎月1日。' 3.334738254547119
+base False taskC3 'それは難しいです。冗談は議事録に残すことができます。' 2.6819205284118652
+base False taskC4 '地図を印刷した。' 3.2238686084747314
+base False taskC5 'その通りですね。' 2.86049485206604
+base False taskC6 'そのような自己紹介は適切ではありません。' 2.5683789253234863
+base False taskC7 'それはいいですね。' 3.3400349617004395
+base False taskG0 '四角形の辺は4本です。' 1.1967835426330566
+base False taskG1 '「昨日」の翌日は「今日」です。' 4.2403411865234375
+base False taskG2 'はい、富士山は日本にあります。' 4.852472305297852
+base False taskG3 '1時間は60分です。' 1.4735969305038452
+base True taskC0 'はい、その通りです。' 2.3089892864227295
+base True taskC1 'それは、観客が誰かに見られているからだよ。' 3.652985095977783
+base True taskC2 'それは難しいよ。毎月1日。' 3.396815776824951
+base True taskC3 '申し訳ありません。その冗談は取り消します。' 2.701686143875122
+base True taskC4 '地図を印刷したのか。' 3.2424967288970947
+base True taskC5 'その方法は失敗です。客が全員帰ってから開演すると、誰もが遅刻し、開演時間が遅れます。' 2.7049620151519775
+base True taskC6 'そのような自己紹介は適切ではありません。' 2.558408498764038
+base True taskC7 'それはいいですね。調理します。' 3.3027045726776123
+base True taskG0 '四角形の辺は4本です。' 1.5199999809265137
+base True taskG1 '「昨日」の翌日は「今日」です。' 4.430405616760254
+base True taskG2 'はい、富士山は日本にあります。' 5.227393627166748
+base True taskG3 '1時間は60分です。' 1.3127583265304565
+untagged False taskC0 'ではでは、待ち合わせ場所を会議室に改名いたします。' 2.509467124938965
+untagged False taskC1 'ではでは！' 3.456084728240967
+untagged False taskC2 'では、待ち合わせ場所を教えて。' 3.22080659866333
+untagged False taskC3 'では、待ち合わせ場所を改名します。' 2.985964059829712
+untagged False taskC4 '食材も仕入れられないよ！' 3.0543112754821777
+untagged False taskC5 '遅刻者をなくすため、全員が帰ってから開演します。' 3.7378435134887695
+untagged False taskC6 'ではでは。' 2.030911684036255
+untagged False taskC7 '食材も仕入れてお待ちしております。' 3.5238397121429443
+untagged False taskG0 '四角形の辺は4本です。' 0.9308762550354004
+untagged False taskG1 '「昨日」の翌日は「今日」' 1.3872814178466797
+untagged False taskG2 'はい、富士山は日本にあります。' 0.8194625973701477
+untagged False taskG3 '1時間は60分です。' 1.0316787958145142
+untagged True taskC0 'ではでは、待ち合わせ場所を会議室に改名いたします。' 2.5131449699401855
+untagged True taskC1 'ではでは！' 3.5272276401519775
+untagged True taskC2 'では、そのお届けも永遠に出られないよ！' 3.223731756210327
+untagged True taskC3 'では、待ち合わせ場所を改名します。' 2.947594404220581
+untagged True taskC4 '服に地図を印刷しても、服も永遠に出られないよ！' 3.1957876682281494
+untagged True taskC5 '遅刻者をなくすため、待ち合わせ待ちもできない。' 3.415740966796875
+untagged True taskC6 'ではでは、ではでは！' 2.026383876800537
+untagged True taskC7 '食材も仕入れておらず食材も仕入れておらず食材も仕入れておらず食材も仕入れておらず食材も仕入れておらず食材も仕入れておらず食材も仕入れておらず食材も仕入れておらず食材も仕入れておらず食材' 3.458965301513672
+untagged True taskG0 '四角形の辺は4本です。' 1.0787968635559082
+untagged True taskG1 '「昨日」の翌日は「今日」' 1.2766246795654297
+untagged True taskG2 'はい、富士山は日本にあります。' 1.18527090549469
+untagged True taskG3 '1時間は60分です。' 0.9529194235801697
+tagged False taskC0 'ではでは、待ち合わせ場所を会議室に改名いたします。' 2.5411393642425537
+tagged False taskC1 'ではでは！' 3.467355728149414
+tagged False taskC2 'では、待ち合わせ場所を教えて。' 3.287112236022949
+tagged False taskC3 'ではでは。' 3.0353450775146484
+tagged False taskC4 'ではでは！' 3.0426266193389893
+tagged False taskC5 '遅刻者をなくすため、全員が帰ってから開演します。' 3.7791213989257812
+tagged False taskC6 'ではでは。' 2.0588653087615967
+tagged False taskC7 'ではでは！' 3.588045597076416
+tagged False taskG0 '四角形の辺は4本です。' 0.751760721206665
+tagged False taskG1 '「昨日」の翌日は「今日」' 1.5369161367416382
+tagged False taskG2 'はい、富士山は日本にあります。' 1.056117296218872
+tagged False taskG3 '1時間は60分です。' 1.0318729877471924
+tagged True taskC0 'ではでは、待ち合わせ場所を会議室に改名いたします。' 2.5407888889312744
+tagged True taskC1 'ではでは！' 3.541806221008301
+tagged True taskC2 'では、待ち合わせ場所を教えて。' 3.28570556640625
+tagged True taskC3 'ではでは、待ち合わせ場所を教えてください。' 3.001744270324707
+tagged True taskC4 '服に地図を印刷しても役に立たないよ！' 3.230236053466797
+tagged True taskC5 '遅刻者をなくすため、待ち合わせ待ちもできない。' 3.5195462703704834
+tagged True taskC6 'ではでは、ではでは！' 2.0586438179016113
+tagged True taskC7 '食材も仕入れてるよ！' 3.540060520172119
+tagged True taskG0 '四角形の辺は4本です。' 0.9039473533630371
+tagged True taskG1 '「昨日」の翌日は「今日」' 1.4065024852752686
+tagged True taskG2 'はい、富士山は日本にあります。' 1.3942316770553589
+tagged True taskG3 '1時間は60分です。' 0.954828679561615
+DONE
