@@ -3,6 +3,13 @@ name: comedy-agent
 description: Build, rehearse, benchmark, and improve a character-consistent Japanese comedy AI and its human partner using the canonical Daisuke134/anicca comedy/ corpus. Use when preparing live AI improv, applying stage feedback, comparing Grok/Muse/ChatGPT, judging Oogiri, or designing a compliant comedy-generation loop.
 ---
 
+## 2026-12-20 v0.6（役割交換・暴走の因果性）
+- 役割は既定のAIボケに加え、明示選択のAIツッコミ、人間とAIの交代、明示開始のAI独演、通常会話で同意されたユーモアを別モードとする。舞台は人間から開始、役交代は明示時だけ。ツッコミ役は人間のボケを短く拾い、演技上の行動・状況へツッコむ。人を傷つけない。
+- 暴走＝新しい誤解が次の結果を起こして状況が変わること。例：配送→家が病院→患者を院長に任命→元の受付が患者になる。ボケを羅列しない。偶然の具体物を入れ、後で回収する。一手ずつ反応を待つ。
+- 完全稿：comedy/sagi-injury-help-duo-chaos-v6.md、comedy/convenience-role-reversal-v1.md。旧稿維持。声の実演と聞き手の好みは未測定。
+- 製品・評価：comedy/research/2026-12-20-role-duet-product.md。選択された役割に対する忠実さ、自然なツッコミ、因果遷移、反復率と実際の笑いを分けて測る。既存VoiceDuet/Managerに統合する計画。
+
+
 ## STAGE v0.5 — 2026-12-20 構造の多様性とツッコミの多様性（本人フィードバック）
 - エスカレーションは距離・台数・人数だけを増やすことではない。北海道派遣の直後に海外派遣だけを重ねるのは同型反復。状況、役割、言葉、制度、商品、物理、関係、ジャンルを因果的に変える。
 - ボケ毎に、人間が矛盾指摘・役割逆転・聞き違い訂正・比喩・抗議・驚き・具体的な描写・伏線回収など異なる自然なツッコミをできるよう設計する。人間のツッコミをAIが先取りしない。
