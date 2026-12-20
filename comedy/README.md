@@ -1,3 +1,6 @@
+## 2026-12-20 Humorous AI v0.7
+- [救急車 v7 普通の導入・連続展開](./sagi-injury-help-duo-natural-v7.md)／[AI-native設定カタログ](./AI-NATIVE-SKETCH-CATALOG.md)／[Self-Improving Humorous AI 評価・個人化・製品統合](./research/2026-12-20-self-improving-humor.md)／[開発例6件](./benchmarks/self-improving-humor-dev-2026-12-20.jsonl)。旧稿を保存。独立評価、実演、実学習、配備未実施。
+
 ## 2026-12-20 長尺・役割交換の新規稽古案
 - [救急車 v6](./sagi-injury-help-duo-chaos-v6.md)：因果的暴走、患者→院長→役割逆転。 [新人バイト v1](./convenience-role-reversal-v1.md)：人間ボケ、AIツッコミ。既存短尺・v5・ゲスト版は変更しない。
 - [iOS/Manager調査・ComedyBench計画](./research/2026-12-20-role-duet-product.md)。未実演・未配備。
