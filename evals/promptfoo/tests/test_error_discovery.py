@@ -495,3 +495,34 @@ def test_detect_token_budget_skip_streak_from_live_trace():
     assert report["real_failure_count"] == 1
     assert report["synthetic_failure_count"] == 1
     assert "token_budget_skip_streak" in report["clusters"]
+
+
+def test_detect_liveness_reassignment_thrash_from_live_watchdog_trace():
+    from evals.promptfoo.error_discovery import (
+        detect_liveness_reassignment_thrash,
+        discover_failure_modes,
+    )
+
+    assert detect_liveness_reassignment_thrash({"reassigned_count": 0, "text": "codex STALE→ALIVE"}) is False
+    assert detect_liveness_reassignment_thrash({"reassigned_count": 20}) is True
+    assert detect_liveness_reassignment_thrash(
+        {"text": "liveness-watchdog ALERT: applications STALE→STALE（再配分 20 件 -> @pickle）"}
+    ) is True
+
+    report = discover_failure_modes([
+        {
+            "pillar": "agent_skill",
+            "task": "liveness-watchdog-1005",
+            "text": "liveness-watchdog: 2026-12-20 10:05 JST events=1 reassigned=20 changed=6",
+            "is_synthetic": False,
+        },
+        {
+            "pillar": "agent_skill",
+            "task": "SYNTH-WATCHDOG-THRASH",
+            "liveness_thrash": True,
+            "is_synthetic": True,
+        },
+    ])
+    assert report["real_failure_count"] == 1
+    assert report["synthetic_failure_count"] == 1
+    assert "liveness_reassignment_thrash" in report["clusters"]

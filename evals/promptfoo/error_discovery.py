@@ -254,8 +254,37 @@ def detect_token_budget_skip_streak(
     return False
 
 
+_LIVENESS_THRASH_RE = re.compile(
+    r"(?:STALE\s*(?:→|->)\s*STALE|liveness-watchdog.*reassigned\s*=\s*(?:[5-9]|\d{2,}))",
+    re.IGNORECASE,
+)
+
+
+def detect_liveness_reassignment_thrash(
+    record: dict[str, Any] | None,
+    *,
+    min_reassigned: int = 5,
+) -> bool:
+    """Return True if liveness-watchdog repeatedly thrashes STALE->STALE reassignments (2026-12-20 09:50-10:05 JST 7bfe33521)."""
+    if not isinstance(record, dict):
+        return False
+    if record.get("liveness_thrash") is True:
+        return True
+    reassigned = record.get("reassigned_count")
+    if isinstance(reassigned, int) and not isinstance(reassigned, bool) and reassigned >= min_reassigned:
+        return True
+    for key in ("error", "text", "message", "summary", "outcome"):
+        val = record.get(key)
+        if isinstance(val, str) and _LIVENESS_THRASH_RE.search(val):
+            return True
+    return False
+
+
 def _classify_failure_mode(record: dict[str, Any]) -> str | None:
     """Return a canonical failure mode name if the trace represents a failure."""
+    if detect_liveness_reassignment_thrash(record):
+        return "liveness_reassignment_thrash"
+
     if detect_token_budget_skip_streak(record):
         return "token_budget_skip_streak"
 
