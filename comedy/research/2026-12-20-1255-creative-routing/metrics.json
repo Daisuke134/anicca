@@ -1,0 +1,123 @@
+{
+  "fixed_hybrid_candidate": {
+    "n": 12,
+    "calls": 3,
+    "errors": 0,
+    "seconds_sum": 3.568,
+    "length_finish": 1,
+    "exact_n": 6,
+    "exact_raw": 6
+  },
+  "fixed_hybrid_previous": {
+    "n": 12,
+    "calls": 3,
+    "errors": 0,
+    "seconds_sum": 2.637,
+    "length_finish": 0,
+    "exact_n": 6,
+    "exact_raw": 6
+  },
+  "fixed_old": {
+    "n": 12,
+    "calls": 12,
+    "errors": 0,
+    "seconds_sum": 67.49,
+    "length_finish": 2,
+    "exact_n": 6,
+    "exact_raw": 2
+  },
+  "dev_modular_previous": {
+    "n": 8,
+    "calls": 8,
+    "errors": 0,
+    "seconds_sum": 3.77,
+    "length_finish": 0,
+    "error": 0,
+    "echo": 0,
+    "trivial": 8,
+    "jsonlike": 0,
+    "emergency_greeting": 0,
+    "any_literal_failure": 8
+  },
+  "dev_no_skill": {
+    "n": 8,
+    "calls": 8,
+    "errors": 0,
+    "seconds_sum": 1.804,
+    "length_finish": 0,
+    "error": 0,
+    "echo": 0,
+    "trivial": 8,
+    "jsonlike": 0,
+    "emergency_greeting": 0,
+    "any_literal_failure": 8
+  },
+  "dev_old": {
+    "n": 8,
+    "calls": 8,
+    "errors": 0,
+    "seconds_sum": 47.93,
+    "length_finish": 0,
+    "error": 0,
+    "echo": 0,
+    "trivial": 0,
+    "jsonlike": 0,
+    "emergency_greeting": 6,
+    "any_literal_failure": 6
+  },
+  "dev_s0e0": {
+    "n": 8,
+    "calls": 8,
+    "errors": 0,
+    "seconds_sum": 9.059,
+    "length_finish": 4,
+    "error": 0,
+    "echo": 0,
+    "trivial": 0,
+    "jsonlike": 0,
+    "emergency_greeting": 0,
+    "any_literal_failure": 0
+  },
+  "dev_s0e1": {
+    "n": 8,
+    "calls": 8,
+    "errors": 0,
+    "seconds_sum": 7.426,
+    "length_finish": 2,
+    "error": 0,
+    "echo": 0,
+    "trivial": 0,
+    "jsonlike": 0,
+    "emergency_greeting": 0,
+    "any_literal_failure": 0
+  },
+  "dev_s1e0": {
+    "n": 8,
+    "calls": 8,
+    "errors": 0,
+    "seconds_sum": 2.226,
+    "length_finish": 0,
+    "error": 0,
+    "echo": 0,
+    "trivial": 8,
+    "jsonlike": 0,
+    "emergency_greeting": 0,
+    "any_literal_failure": 8
+  },
+  "dev_s1e1": {
+    "n": 8,
+    "calls": 8,
+    "errors": 0,
+    "seconds_sum": 2.481,
+    "length_finish": 0,
+    "error": 0,
+    "echo": 0,
+    "trivial": 8,
+    "jsonlike": 0,
+    "emergency_greeting": 0,
+    "any_literal_failure": 8
+  },
+  "actual_calls": 74,
+  "successful_calls": 74,
+  "controller_outputs": 18
+}
