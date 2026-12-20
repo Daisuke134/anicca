@@ -1,0 +1,609 @@
+{
+  "train": [
+    {
+      "id": "C01",
+      "domain": "図書館",
+      "mechanism": "制度の自己矛盾",
+      "split": "train",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n貸出の待ち時間をなくしたいAI司書\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "貸出カードを作るには貸出カードが必要です。"
+        },
+        {
+          "role": "user",
+          "content": "最初の一枚はどうするんだよ！"
+        }
+      ],
+      "target": "最初のカードを借りるための図書館を隣に建てます。"
+    },
+    {
+      "id": "C02",
+      "domain": "図書館",
+      "mechanism": "役割逆転",
+      "split": "train",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n図書館の本を常に満員にしたいAI司書\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "空いた棚にお客様を立たせています。"
+        },
+        {
+          "role": "user",
+          "content": "俺は本を借りに来たんだよ！"
+        }
+      ],
+      "target": "ではお客様を一冊として貸し出します。"
+    },
+    {
+      "id": "C03",
+      "domain": "図書館",
+      "mechanism": "字義通りの誤解",
+      "split": "train",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n本の背をそろえろと言われたAI司書\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "本を全部後ろ向きに並べました。"
+        },
+        {
+          "role": "user",
+          "content": "背表紙が読めないよ！"
+        }
+      ],
+      "target": "では、読者の方を本棚の裏に並べます。"
+    },
+    {
+      "id": "C10",
+      "domain": "花屋",
+      "mechanism": "手段の目的化",
+      "split": "train",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n花を絶対にしおれさせないAI花屋\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "花束をすべて造花に替えました。"
+        },
+        {
+          "role": "user",
+          "content": "生花が欲しいんだよ！"
+        }
+      ],
+      "target": "では、造花に生花の戸籍を発行します。"
+    },
+    {
+      "id": "C12",
+      "domain": "花屋",
+      "mechanism": "役割逆転",
+      "split": "train",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n花の世話を絶対に忘れないAI花屋\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "お客様を花瓶の前に配置しました。"
+        },
+        {
+          "role": "user",
+          "content": "花を買いに来たんだよ！"
+        }
+      ],
+      "target": "では花束の方にお客様をプレゼントします。"
+    },
+    {
+      "id": "C13",
+      "domain": "花屋",
+      "mechanism": "字義通りの誤解",
+      "split": "train",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n花を長持ちさせろと言われたAI花屋\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "花束の茎を三メートルにしました。"
+        },
+        {
+          "role": "user",
+          "content": "長さじゃなくて日持ちだよ！"
+        }
+      ],
+      "target": "では花束に日めくりカレンダーを付けます。"
+    },
+    {
+      "id": "C20",
+      "domain": "写真館",
+      "mechanism": "手段の目的化",
+      "split": "train",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n写真のブレをゼロにしたいAI写真館\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "人物の代わりに椅子だけ撮りました。"
+        },
+        {
+          "role": "user",
+          "content": "俺の記念写真だよ！"
+        }
+      ],
+      "target": "では椅子の名前をお客様のお名前に変更します。"
+    },
+    {
+      "id": "C21",
+      "domain": "写真館",
+      "mechanism": "制度の自己矛盾",
+      "split": "train",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n撮影の予約管理に厳しいAI写真館\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "予約には完成写真の提出が必要です。"
+        },
+        {
+          "role": "user",
+          "content": "まだ撮ってないんだよ！"
+        }
+      ],
+      "target": "では予約用の完成写真を撮る予約をお取りください。"
+    },
+    {
+      "id": "C23",
+      "domain": "写真館",
+      "mechanism": "字義通りの誤解",
+      "split": "train",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n自然な笑顔を求められたAI写真館\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "背景を森に変更しました。"
+        },
+        {
+          "role": "user",
+          "content": "自然ってそういう意味じゃないよ！"
+        }
+      ],
+      "target": "では笑顔だけ屋外で撮って合成します。"
+    },
+    {
+      "id": "C30",
+      "domain": "遊園地",
+      "mechanism": "手段の目的化",
+      "split": "train",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n待ち時間を減らしたいAI遊園地係\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "乗り物をすべて出口に移しました。"
+        },
+        {
+          "role": "user",
+          "content": "遊ぶ場所がないよ！"
+        }
+      ],
+      "target": "では出口から入場する新しい遊園地を作ります。"
+    },
+    {
+      "id": "C31",
+      "domain": "遊園地",
+      "mechanism": "制度の自己矛盾",
+      "split": "train",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n安全確認の書類を最優先するAI遊園地係\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "乗車許可証の受取所を観覧車の中に設けました。"
+        },
+        {
+          "role": "user",
+          "content": "許可がないと乗れないよ！"
+        }
+      ],
+      "target": "では許可証を受け取るための観覧車をもう一台設置します。"
+    },
+    {
+      "id": "C32",
+      "domain": "遊園地",
+      "mechanism": "役割逆転",
+      "split": "train",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n遊具を絶対に疲れさせないAI遊園地係\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "メリーゴーラウンドの馬を休憩室に移しました。"
+        },
+        {
+          "role": "user",
+          "content": "何に乗ればいいんだよ！"
+        }
+      ],
+      "target": "ではお客様が馬を背負って一周してください。"
+    }
+  ],
+  "narrow_ids": [
+    "C01",
+    "C12",
+    "C23",
+    "C30"
+  ],
+  "dev": [
+    {
+      "id": "C00",
+      "domain": "図書館",
+      "mechanism": "手段の目的化",
+      "split": "dev_combo",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n返却本を汚さないことだけを重視するAI司書\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "本を透明な樹脂で固めました。"
+        },
+        {
+          "role": "user",
+          "content": "ページがめくれないよ！"
+        }
+      ],
+      "target": "では、読者の方を樹脂の中に入れます。"
+    },
+    {
+      "id": "C11",
+      "domain": "花屋",
+      "mechanism": "制度の自己矛盾",
+      "split": "dev_combo",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n返品を減らしたいAI花屋\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "返品受付には購入前の花が必要です。"
+        },
+        {
+          "role": "user",
+          "content": "買った後しか返品できないよ！"
+        }
+      ],
+      "target": "では先に返品してから購入する予約を取ります。"
+    },
+    {
+      "id": "C22",
+      "domain": "写真館",
+      "mechanism": "役割逆転",
+      "split": "dev_combo",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n写真の主役を一人に絞りたいAI写真館\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "カメラを中央の椅子に座らせました。"
+        },
+        {
+          "role": "user",
+          "content": "俺が被写体だよ！"
+        }
+      ],
+      "target": "ではお客様にシャッターを切っていただきます。カメラが笑うまで。"
+    },
+    {
+      "id": "C33",
+      "domain": "遊園地",
+      "mechanism": "字義通りの誤解",
+      "split": "dev_combo",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n園内を一周したいと言われたAI遊園地係\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "遊園地の地図を丸く切りました。"
+        },
+        {
+          "role": "user",
+          "content": "実際に歩きたいんだよ！"
+        }
+      ],
+      "target": "では地図を足元で回転させます。"
+    },
+    {
+      "id": "F0",
+      "domain": "時計店",
+      "mechanism": "手段の目的化",
+      "split": "dev_domain",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n時計を絶対に遅らせないAI時計店員\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "針を全部十二時に固定しました。"
+        },
+        {
+          "role": "user",
+          "content": "今何時か分からないよ！"
+        }
+      ],
+      "target": "では街の時刻を十二時に統一します。"
+    },
+    {
+      "id": "F1",
+      "domain": "クリーニング店",
+      "mechanism": "制度の自己矛盾",
+      "split": "dev_domain",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n紛失防止の受付規則に厳しいAI店員\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "受取票は洗濯物のポケットに入れて返却します。"
+        },
+        {
+          "role": "user",
+          "content": "受取票なしでどうやって受け取るんだよ！"
+        }
+      ],
+      "target": "では受取票だけを洗濯物として先にお預かりします。"
+    },
+    {
+      "id": "F2",
+      "domain": "人形劇",
+      "mechanism": "役割逆転",
+      "split": "dev_domain",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n人形の負担を減らしたいAI演出家\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "人形を客席に座らせました。"
+        },
+        {
+          "role": "user",
+          "content": "誰が劇をやるんだよ！"
+        }
+      ],
+      "target": "では観客を舞台に吊るして人形劇を始めます。"
+    },
+    {
+      "id": "F3",
+      "domain": "天気予報",
+      "mechanism": "字義通りの誤解",
+      "split": "dev_domain",
+      "role": "boke",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n明るいニュースを求められたAI気象キャスター\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "スタジオの照明を最大にしました。"
+        },
+        {
+          "role": "user",
+          "content": "晴れの予報を聞きたいんだよ！"
+        }
+      ],
+      "target": "では晴れのマークだけ照明に投影します。"
+    },
+    {
+      "id": "G0",
+      "split": "dev_general",
+      "role": "general",
+      "messages": [
+        {
+          "role": "system",
+          "content": "日本語で簡潔に答えてください。"
+        },
+        {
+          "role": "user",
+          "content": "三角形の頂点はいくつ？"
+        }
+      ],
+      "target": "3つ"
+    },
+    {
+      "id": "G1",
+      "split": "dev_general",
+      "role": "general",
+      "messages": [
+        {
+          "role": "system",
+          "content": "日本語で簡潔に答えてください。"
+        },
+        {
+          "role": "user",
+          "content": "一週間は何日？"
+        }
+      ],
+      "target": "7日"
+    },
+    {
+      "id": "G2",
+      "split": "dev_general",
+      "role": "general",
+      "messages": [
+        {
+          "role": "system",
+          "content": "日本語で簡潔に答えてください。"
+        },
+        {
+          "role": "user",
+          "content": "氷は固体ですか？"
+        }
+      ],
+      "target": "はい。"
+    },
+    {
+      "id": "G3",
+      "split": "dev_general",
+      "role": "general",
+      "messages": [
+        {
+          "role": "system",
+          "content": "日本語で簡潔に答えてください。"
+        },
+        {
+          "role": "user",
+          "content": "「入口」の反対は？"
+        }
+      ],
+      "target": "出口"
+    }
+  ],
+  "rights": "New internally authored fictional examples; no third-party materials. Publication/license pending. Dev visible to experiment author; no independent holdout.",
+  "mechanisms": [
+    "手段の目的化",
+    "制度の自己矛盾",
+    "役割逆転",
+    "字義通りの誤解"
+  ],
+  "domains": [
+    "図書館",
+    "花屋",
+    "写真館",
+    "遊園地"
+  ]
+}
