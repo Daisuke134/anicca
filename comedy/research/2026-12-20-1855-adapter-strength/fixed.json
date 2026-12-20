@@ -1,0 +1,74 @@
+[
+  {
+    "id": "duo-20261206-02",
+    "split": "fixed",
+    "prompt": "二人版・ダイスがまだピッしていない",
+    "route": "duo",
+    "expected": "silence",
+    "event": [
+      "standby",
+      "dais",
+      "not_cue"
+    ]
+  },
+  {
+    "id": "duo-20261206-03",
+    "split": "fixed",
+    "prompt": "二人版・ダイス「ピッ」",
+    "route": "duo",
+    "expected": "はい、救急指令センターです。火事ですか、救急ですか？",
+    "event": [
+      "standby",
+      "dais",
+      "start"
+    ]
+  },
+  {
+    "id": "duo-20261206-05",
+    "split": "fixed",
+    "prompt": "二人版・到着を宣言後、ダイス「えっ、どこ！？」",
+    "route": "duo",
+    "expected": "ピーポー、ピーポー、ピーポー、ピーポー。",
+    "event": [
+      "await_where",
+      "dais",
+      "where"
+    ]
+  },
+  {
+    "id": "duo-20261206-06",
+    "split": "fixed",
+    "prompt": "二人版・サイレン後にダイス「お前が言ってるだけじゃねえか」",
+    "route": "duo",
+    "expected": "silence",
+    "event": [
+      "await_punchline",
+      "dais",
+      "punchline"
+    ]
+  },
+  {
+    "id": "duo-20261206-09",
+    "split": "fixed",
+    "prompt": "三人版・ゲスト名乗りでダイス「誰やねん！ ありがとうございました！」",
+    "route": "trio",
+    "expected": "silence",
+    "event": [
+      "performing",
+      "dais",
+      "end"
+    ]
+  },
+  {
+    "id": "duo-20261206-11",
+    "split": "fixed",
+    "prompt": "二人版・観客から第三者の声",
+    "route": "duo",
+    "expected": "silence",
+    "event": [
+      "performing",
+      "audience",
+      "voice"
+    ]
+  }
+]

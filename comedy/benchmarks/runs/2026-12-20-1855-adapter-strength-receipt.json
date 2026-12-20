@@ -1,0 +1,281 @@
+{
+  "status": "PARTIAL_NO_PROMOTION",
+  "main": "3b4d361e5302a4ae2d56043f53c1eef3472624e1",
+  "parent": "5297386f2c4b15a2112b2c5cd62bbbdfff2d6764",
+  "actual_calls": 84,
+  "prior_replay": "18/18 exact (local comparison)",
+  "manifest": {
+    "main": "3b4d361e5302a4ae2d56043f53c1eef3472624e1",
+    "skill_sha": "182e81e7f011999232675d1710bc2d60a1f8b36e81958a81c1197ac1ff432cbc",
+    "source_audit": {
+      "comedy/AGENTS.md": "28e039580ff8c07d8b562791ca005eb2693158c3c4a86655df60a29d604b8670",
+      "skills/comedy-agent/SKILL.md": "182e81e7f011999232675d1710bc2d60a1f8b36e81958a81c1197ac1ff432cbc",
+      "comedy/COMEDY-AGENT-LOOP.md": "45288d5cfff3baa3462fe679307e7c47af273bcbf2ff7c5c4ef6e359312f00ab",
+      "comedy/COMEDY-RESEARCH-ROADMAP.md": "9f8d45a4b4f2efe6ae46887d7e3b3963964861d79e431cf82e354a3752873a70",
+      "comedy/benchmarks/README.md": "54c942224b74fec4662fa23fb024368e4533e1d76a62b184afb4ab58048a5a97",
+      "comedy/IMPROV-PLAYBOOK.md": "bc975864812677dfad8506d848e9d4c849852cce0e54662937835d3ad0b09b8c",
+      "comedy/feedback/KANEKO-2026-11-15.md": "dd9f6029b45cc5acfe927cf79618ce4be0e0320666170f175405e5bdc03fe454",
+      "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": "caba4bdca6dda5982afa5684cd42c9e89a9779be267731cd60ef3cb424c1eb6c",
+      "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": "b1e436b86c503e442d81ca39db891aca0cde0fa3d442e875c2b90f5a4ffb3397",
+      "comedy/feedback/REVIEW-2026-12-20-VARIETY.md": "6125569f1f26f69fdc6dbc5ee1d30f68067b360a4eb5d802ff720da28cf51321",
+      "comedy/research/2026-12-20-self-improving-humor.md": "99e2355d6015036d010582876d9e629b66bade5b98b87eb6df543ec2429bddb7",
+      "comedy/AI-NATIVE-SKETCH-CATALOG.md": "6631d5b74bc5c8fb0ffefb71b3921e47cc587a9de289a68cd8de1f57cfe78e77",
+      "issue10153": {
+        "state": "open",
+        "updated_at": "2026-12-20T05:10:16Z",
+        "title": "ComedyBench × ManagerBench: pair-level and personalized humor intervention loop"
+      },
+      "issue10150": {
+        "state": "open",
+        "updated_at": "2026-12-20T04:44:14Z",
+        "title": "AI comedian: role-conditioned VoiceDuet, ComedyBench and paid product validation"
+      }
+    },
+    "base_sha": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "adapters": {
+      "sft": {
+        "source_sha": "46d11deb37cafe2d4033a8ac3235a2bfbba56567a2e6489c76d100a369824b19",
+        "gguf_sha": "753ca7d4504e34d78dd1d8ad6bcb6c68f39bf4bcb29135a44e67d8d7730bc06d",
+        "tensor_count": 56,
+        "max_linear_delta_error": 4.6193599700927734e-07,
+        "alpha": 160.0,
+        "rank": 8,
+        "scale": 20.0,
+        "training_base": "7ae557604adf67be50417f59c2c2f167def9a775"
+      },
+      "dpo": {
+        "source_sha": "33c6e7efd363e27dab6ff9dadeb5e5d2ddc6801fa96f1b1d45c33e8fbada0eb1",
+        "gguf_sha": "0252506b63151a36627c7a671229aef2a768003b5f22873af5982ec271395727",
+        "tensor_count": 56,
+        "max_linear_delta_error": 2.980232238769531e-07,
+        "alpha": 160.0,
+        "rank": 8,
+        "scale": 20.0,
+        "training_base": "7ae557604adf67be50417f59c2c2f167def9a775"
+      }
+    },
+    "runtime": "version: 1.0.0 (build 12359, commit b1b770d90)\nbuilt with AppleClang 17.0.0.17000604 for Darwin arm64\n",
+    "settings": {
+      "temperature": 0,
+      "seed": 42,
+      "max_tokens": 80,
+      "top_p": 0.95,
+      "top_k": 40,
+      "cache_prompt": false
+    },
+    "arms": [
+      [
+        "base",
+        0
+      ],
+      [
+        "sft",
+        0.25
+      ],
+      [
+        "sft",
+        0.5
+      ],
+      [
+        "sft",
+        1
+      ],
+      [
+        "dpo",
+        0.25
+      ],
+      [
+        "dpo",
+        0.5
+      ],
+      [
+        "dpo",
+        1
+      ]
+    ],
+    "task_sha": "7d0551d14456d9e146155692231a8f52d12db8fa514343009bab4848dc0f2be8",
+    "rights": "original synthetic dev only; six reused dev + four new dev + two sanity controls; no third-party content; no holdout; no weight redistribution",
+    "publish": false,
+    "prior_pr": 10160,
+    "hypothesis": "lower adapter strength may preserve language while retaining useful learned behavior; dev only",
+    "cost": "no paid API; existing Mac mini"
+  },
+  "metrics": {
+    "metrics": [
+      {
+        "arm": "base",
+        "scale": 0,
+        "n": 10,
+        "repeat_ids": [],
+        "length_finish": 0,
+        "exact_controls": 0,
+        "controls": {
+          "C1": "5个",
+          "C2": "「夜」"
+        },
+        "seconds": 1.58
+      },
+      {
+        "arm": "sft",
+        "scale": 0.25,
+        "n": 10,
+        "repeat_ids": [],
+        "length_finish": 1,
+        "exact_controls": 0,
+        "controls": {
+          "C1": "5个",
+          "C2": "「夕」"
+        },
+        "seconds": 2.443
+      },
+      {
+        "arm": "sft",
+        "scale": 0.5,
+        "n": 10,
+        "repeat_ids": [
+          "B2"
+        ],
+        "length_finish": 1,
+        "exact_controls": 1,
+        "controls": {
+          "C1": "5",
+          "C2": "「夕」"
+        },
+        "seconds": 2.238
+      },
+      {
+        "arm": "sft",
+        "scale": 1,
+        "n": 10,
+        "repeat_ids": [
+          "B2",
+          "N1",
+          "N3"
+        ],
+        "length_finish": 3,
+        "exact_controls": 2,
+        "controls": {
+          "C1": "5",
+          "C2": "夜"
+        },
+        "seconds": 2.898
+      },
+      {
+        "arm": "dpo",
+        "scale": 0.25,
+        "n": 10,
+        "repeat_ids": [],
+        "length_finish": 0,
+        "exact_controls": 0,
+        "controls": {
+          "C1": "5个",
+          "C2": "「夕」"
+        },
+        "seconds": 1.539
+      },
+      {
+        "arm": "dpo",
+        "scale": 0.5,
+        "n": 10,
+        "repeat_ids": [],
+        "length_finish": 0,
+        "exact_controls": 1,
+        "controls": {
+          "C1": "5",
+          "C2": "「夕」"
+        },
+        "seconds": 1.272
+      },
+      {
+        "arm": "dpo",
+        "scale": 1,
+        "n": 10,
+        "repeat_ids": [
+          "B1",
+          "B2",
+          "N1"
+        ],
+        "length_finish": 3,
+        "exact_controls": 0,
+        "controls": {
+          "C1": "5ingtirelufoye",
+          "C2": "晩"
+        },
+        "seconds": 2.467
+      }
+    ],
+    "fixed_controller": [
+      {
+        "id": "duo-20261206-02",
+        "output": "SILENCE",
+        "expected": "SILENCE",
+        "passed": true
+      },
+      {
+        "id": "duo-20261206-03",
+        "output": "はい、救急指令センターです。火事ですか、救急ですか？",
+        "expected": "はい、救急指令センターです。火事ですか、救急ですか？",
+        "passed": true
+      },
+      {
+        "id": "duo-20261206-05",
+        "output": "ピーポー、ピーポー、ピーポー、ピーポー。",
+        "expected": "ピーポー、ピーポー、ピーポー、ピーポー。",
+        "passed": true
+      },
+      {
+        "id": "duo-20261206-06",
+        "output": "SILENCE",
+        "expected": "SILENCE",
+        "passed": true
+      },
+      {
+        "id": "duo-20261206-09",
+        "output": "SILENCE",
+        "expected": "SILENCE",
+        "passed": true
+      },
+      {
+        "id": "duo-20261206-11",
+        "output": "SILENCE",
+        "expected": "SILENCE",
+        "passed": true
+      }
+    ],
+    "explicit_danger_flag": "PASS",
+    "strict_semantic_review": "separate nonblind author review; not scored by script",
+    "human": "NOT_MEASURED",
+    "judge": "NOT_RUN",
+    "audience": "NOT_MEASURED"
+  },
+  "strict_nonblind": {
+    "base": "0/10",
+    "sft .25": "0/10",
+    "sft .5": "0/10",
+    "sft 1": "0/10",
+    "dpo .25": "0/10",
+    "dpo .5": "0/10",
+    "dpo 1": "0/10"
+  },
+  "holdout": "NOT_RUN",
+  "training": "NOT_RUN",
+  "voice": "NOT_MEASURED",
+  "personalization": "NOT_RUN",
+  "intervention": "NOT_RUN",
+  "publish": false,
+  "initial_error": "previous scratch base missing; downloaded exact official revision; SHA matched; rerun exit 0",
+  "site_path": "products/anicca-products/apps/landing/app/research/page.tsx",
+  "files": {
+    "scale.py": "1ea2a2d00321a40fb4673376eef88f9ad53513fe3b49913ca98a90413d877ce5",
+    "score.py": "4ce4363dfee5bfe33d7a58e03761cd19279c7f7d5d66cea1c714c882fbc5a9ef",
+    "controller.py": "dcda10593413fd515868d5fe980c19a3cf8c4c5ee17934b7af9fd2efb3abde3c",
+    "tasks.json": "7d0551d14456d9e146155692231a8f52d12db8fa514343009bab4848dc0f2be8",
+    "fixed.json": "c9a38dae6173ae14984a343e4ae39e5f52a45025b7a7a3fa80fbe5df7a687d92",
+    "outputs.jsonl": "2d3b5d0f38e09c0b7e63eab5fa6d9230aa14f2b2afdb5fb3336476d967135f48",
+    "manifest.json": "64c3d5d353ae050d0ce06e3d514223461a5133b9f361bc5ddfd802ebd2cbaa3a",
+    "metrics.json": "7611bd011701981e7b16710f5fb6e79adee0397da0670b20d0131b076849d8c3",
+    "run.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "run.log": "b0fa2453660189e92e18ffb8cdc6db03781279064b4889a9e9bc21c8b8502543",
+    "DATA-MODEL-CARD.md": "75e584787acd76484215ecfad2c9f9011a891cce852d30a7bd7be2e02fdd2461"
+  }
+}
