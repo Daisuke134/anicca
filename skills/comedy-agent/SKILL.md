@@ -3,6 +3,12 @@ name: comedy-agent
 description: Build, rehearse, benchmark, and improve a character-consistent Japanese comedy AI and its human partner using the canonical Daisuke134/anicca comedy/ corpus. Use when preparing live AI improv, applying stage feedback, comparing Grok/Muse/ChatGPT, judging Oogiri, or designing a compliant comedy-generation loop.
 ---
 
+## 2026-12-20 v0.9 — Pinch-grounded character and pair eval
+- 適当≠意味不明。ローソンの実家・月の裏側の佐々木さんの駐車場は不採用。ボケは元の目的・役の職務・直前の発話から理解できる因果を持つ。固有名詞は観客が知る具体的な比較（通信障害と軽量で知られる阿部寛のホームページなど）として使い、ランダムに追加しない。
+- キャラシート必須：AIの職務/口調/信じること/目的/誤認傾向、人間の目的/具体的なピンチ/期限、次の悪化と終幕。普通の開始→目的を阻む小さな応答→訂正→別機構の悪化→新しい結果。例：帰還データが届かない宇宙飛行士、音声バックアップのみ通じる、AIが通信テスト・書類・記録上の帰還に固執する。現実の運転・医療・宇宙手順ではなく明示されたコントのみ。
+- 各問い→答え（AIボケ）→人間の反応（ツッコミ）に文脈prefixを保持。関連性・即時理解・意外性・ツッコミ余白・因果/流れを各0–2点で開発採点。関連性/流れ0は棄却、10/10は目標であり自己採点は独立した笑いの測定ではない。AIツッコミも別生成・別評価。全編のピークと実演評価を別に保持。
+- 新稿と4キャラシート: comedy/ai-native-four-sketches-pinch-v2.md。30開発ペア・自己評価の記録 comedy/benchmarks/pinch-grounded-dev-2026-12-20.jsonl。独立人間評価／モデルの実学習／製品反映は未実施。既存ループにこの失敗分類を追加する。
+
 ## 2026-12-20 v0.8 — Deadpan fictional chaos
 - コント限定で「正確なAIらしい声」と架空の事実を自信満々に創作するギャップを最大化。通常のAniccaの正確性・現実の安全・根拠を損なわない。世界知識を増やして正常な状況を理解し、フィクションで落差を作る。
 - 役割変更（患者を院長にするなど）だけで暴走扱いしない。元要求を保持し、出来事や誤認の蓄積を使う。オチは冒頭にただ戻らず、新しい意味の伏線回収・物理的結果・強い意外性から一手で締める。
