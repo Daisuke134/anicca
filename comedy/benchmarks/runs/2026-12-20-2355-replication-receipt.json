@@ -1,0 +1,328 @@
+{
+  "status": "PARTIAL_NO_PROMOTION",
+  "main": "6947ef1f5181209dbb3f38713967c73628de3c34",
+  "parent": "7f68d30b6b7bb9521d270c4ce3f8422316984c93",
+  "manifest": {
+    "main": "6947ef1f5181209dbb3f38713967c73628de3c34",
+    "source_audit": {
+      "comedy/AGENTS.md": "28e039580ff8c07d8b562791ca005eb2693158c3c4a86655df60a29d604b8670",
+      "skills/comedy-agent/SKILL.md": "182e81e7f011999232675d1710bc2d60a1f8b36e81958a81c1197ac1ff432cbc",
+      "comedy/COMEDY-AGENT-LOOP.md": "45288d5cfff3baa3462fe679307e7c47af273bcbf2ff7c5c4ef6e359312f00ab",
+      "comedy/COMEDY-RESEARCH-ROADMAP.md": "9f8d45a4b4f2efe6ae46887d7e3b3963964861d79e431cf82e354a3752873a70",
+      "comedy/benchmarks/README.md": "54c942224b74fec4662fa23fb024368e4533e1d76a62b184afb4ab58048a5a97",
+      "comedy/IMPROV-PLAYBOOK.md": "bc975864812677dfad8506d848e9d4c849852cce0e54662937835d3ad0b09b8c",
+      "comedy/feedback/KANEKO-2026-11-15.md": "dd9f6029b45cc5acfe927cf79618ce4be0e0320666170f175405e5bdc03fe454",
+      "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": "caba4bdca6dda5982afa5684cd42c9e89a9779be267731cd60ef3cb424c1eb6c",
+      "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": "b1e436b86c503e442d81ca39db891aca0cde0fa3d442e875c2b90f5a4ffb3397",
+      "comedy/feedback/REVIEW-2026-12-20-VARIETY.md": "6125569f1f26f69fdc6dbc5ee1d30f68067b360a4eb5d802ff720da28cf51321",
+      "comedy/research/2026-12-20-self-improving-humor.md": "99e2355d6015036d010582876d9e629b66bade5b98b87eb6df543ec2429bddb7",
+      "comedy/AI-NATIVE-SKETCH-CATALOG.md": "6631d5b74bc5c8fb0ffefb71b3921e47cc587a9de289a68cd8de1f57cfe78e77",
+      "issue10153": {
+        "title": "ComedyBench × ManagerBench: pair-level and personalized humor intervention loop",
+        "state": "open",
+        "updated_at": "2026-12-20T05:10:16Z"
+      },
+      "issue10150": {
+        "title": "AI comedian: role-conditioned VoiceDuet, ComedyBench and paid product validation",
+        "state": "open",
+        "updated_at": "2026-12-20T04:44:14Z"
+      }
+    },
+    "site_path": "products/anicca-products/apps/landing/app/research/page.tsx",
+    "site_source_sha": "cdb52df448a1ae0557c5356af299a3bad1b1430eb47f5294409174102af0bc49",
+    "prior_source_match": true,
+    "model": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+    "revision": "8b403126fc14f14cfc99bb4cfa72ecbc129ea677",
+    "model_hashes": {
+      "model.safetensors": "0979f33d1bc58afcf696d13f57977644e7b11a6f0eec3e631d8e9463d18c0717",
+      "added_tokens.json": "58b54bbe36fc752f79a24a271ef66a0a0830054b4dfad94bde757d851968060b",
+      "tokenizer_config.json": "f7c61e32b7a17d19bf8e7037dcb74079a833e53ea9801f24008cac68458f03b7",
+      "special_tokens_map.json": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd",
+      "config.json": "636d3e2a15e8914b8cf82b05cc2288a811f9bd93c3bf1afc00cab701a70b47c0",
+      "tokenizer.json": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+      "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "model.safetensors.index.json": "6b98634d5044f0e2ad45228a374f8445904e571f1082392d08a6ce54f5d517ca"
+    },
+    "config": {
+      "seed": 43,
+      "rank": 8,
+      "scale": 8,
+      "num_layers": 4,
+      "lr": 2e-05,
+      "steps": 24,
+      "max_tokens": 64,
+      "temp": 0,
+      "objective": "assistant-only mean NLL; no replay; narrow 4 unique x6 vs broad 12 unique x2"
+    },
+    "data_sha": "8abd7d8d5513dcbb22d37210cd91dbb31177e88c1512ad1425a8a6d92551ff33",
+    "skill": "matched compact role instruction, not full canonical Skill",
+    "publish": false,
+    "cost": "existing Mac mini; no paid external compute",
+    "mlx_lm": "0.29.1"
+  },
+  "metrics": {
+    "base": {
+      "dev_combo": {
+        "n": 4,
+        "nll": 2.8202643394470215,
+        "repeat": 0
+      },
+      "dev_domain": {
+        "n": 4,
+        "nll": 3.47832590341568,
+        "repeat": 0
+      },
+      "dev_general": {
+        "n": 4,
+        "nll": 2.5825144052505493,
+        "repeat": 0
+      },
+      "new_dev_boke": {
+        "n": 4,
+        "nll": 2.6539358496665955,
+        "repeat": 0
+      },
+      "new_dev_boke_off": {
+        "n": 4,
+        "nll": 2.682792544364929,
+        "repeat": 0
+      },
+      "new_dev_tsukkomi": {
+        "n": 4,
+        "nll": 3.1490729451179504,
+        "repeat": 0
+      },
+      "new_dev_tsukkomi_off": {
+        "n": 4,
+        "nll": 3.232564628124237,
+        "repeat": 0
+      }
+    },
+    "narrow": {
+      "dev_combo": {
+        "n": 4,
+        "nll": 2.900676280260086,
+        "repeat": 3
+      },
+      "dev_domain": {
+        "n": 4,
+        "nll": 3.009187877178192,
+        "repeat": 2
+      },
+      "dev_general": {
+        "n": 4,
+        "nll": 2.0784379094839096,
+        "repeat": 0
+      },
+      "new_dev_boke": {
+        "n": 4,
+        "nll": 2.858626961708069,
+        "repeat": 2
+      },
+      "new_dev_boke_off": {
+        "n": 4,
+        "nll": 2.8940833806991577,
+        "repeat": 2
+      },
+      "new_dev_tsukkomi": {
+        "n": 4,
+        "nll": 3.6967527866363525,
+        "repeat": 3
+      },
+      "new_dev_tsukkomi_off": {
+        "n": 4,
+        "nll": 3.7902443408966064,
+        "repeat": 1
+      }
+    },
+    "broad": {
+      "dev_combo": {
+        "n": 4,
+        "nll": 2.1676178574562073,
+        "repeat": 1
+      },
+      "dev_domain": {
+        "n": 4,
+        "nll": 2.7311914563179016,
+        "repeat": 0
+      },
+      "dev_general": {
+        "n": 4,
+        "nll": 2.381724089384079,
+        "repeat": 0
+      },
+      "new_dev_boke": {
+        "n": 4,
+        "nll": 2.423750638961792,
+        "repeat": 1
+      },
+      "new_dev_boke_off": {
+        "n": 4,
+        "nll": 2.408358156681061,
+        "repeat": 1
+      },
+      "new_dev_tsukkomi": {
+        "n": 4,
+        "nll": 3.3148192167282104,
+        "repeat": 1
+      },
+      "new_dev_tsukkomi_off": {
+        "n": 4,
+        "nll": 3.3766742944717407,
+        "repeat": 0
+      }
+    }
+  },
+  "training": {
+    "narrow": {
+      "steps": 24,
+      "loss": [
+        4.39992094039917,
+        4.157476425170898,
+        2.624248504638672,
+        3.432508945465088,
+        2.3016350269317627,
+        2.791731595993042,
+        1.871260404586792,
+        2.6289968490600586,
+        2.496534585952759,
+        2.1969845294952393,
+        2.2421491146087646,
+        1.5543911457061768,
+        1.360724925994873,
+        1.049068808555603,
+        1.8109313249588013,
+        1.6527016162872314,
+        0.6493464708328247,
+        1.2636935710906982,
+        0.5572942495346069,
+        0.461612731218338,
+        0.2739603817462921,
+        0.682085394859314,
+        0.27210867404937744,
+        0.22014956176280975
+      ],
+      "seconds": 5.636618458,
+      "sha": "75f7d6ca0e697d91fc4451d5536719ff6416bbc522ae2a0427497e1c6e883be0",
+      "trainable": 1318912,
+      "order": [
+        "C23",
+        "C23",
+        "C30",
+        "C12",
+        "C30",
+        "C01",
+        "C30",
+        "C23",
+        "C12",
+        "C12",
+        "C01",
+        "C12",
+        "C23",
+        "C23",
+        "C01",
+        "C01",
+        "C30",
+        "C01",
+        "C30",
+        "C30",
+        "C23",
+        "C01",
+        "C12",
+        "C12"
+      ]
+    },
+    "broad": {
+      "steps": 24,
+      "loss": [
+        2.5368764400482178,
+        3.492227554321289,
+        2.5048975944519043,
+        2.6003174781799316,
+        2.1561496257781982,
+        3.286282539367676,
+        4.131933689117432,
+        1.8099454641342163,
+        2.7005462646484375,
+        2.75510311126709,
+        2.704446315765381,
+        2.291916608810425,
+        1.336172103881836,
+        1.737275242805481,
+        3.8753910064697266,
+        2.12829852104187,
+        2.4418187141418457,
+        3.289647102355957,
+        2.1226491928100586,
+        2.4669859409332275,
+        1.2829492092132568,
+        1.6466983556747437,
+        1.3030074834823608,
+        1.4455411434173584
+      ],
+      "seconds": 5.238072125,
+      "sha": "7c8c29e871e3d69f954501ff95ee4f3e5613e0ece315bcd6cad1a544dcf2cb6a",
+      "trainable": 1318912,
+      "order": [
+        "C03",
+        "C20",
+        "C21",
+        "C30",
+        "C21",
+        "C12",
+        "C32",
+        "C31",
+        "C02",
+        "C13",
+        "C01",
+        "C13",
+        "C31",
+        "C20",
+        "C23",
+        "C01",
+        "C10",
+        "C23",
+        "C10",
+        "C32",
+        "C03",
+        "C12",
+        "C30",
+        "C02"
+      ]
+    }
+  },
+  "actual_generations": 84,
+  "matched_groups": 28,
+  "holdout": "NOT_RUN",
+  "human_judge": "NOT_RUN",
+  "llm_judge": "NOT_RUN",
+  "voice": "NOT_MEASURED",
+  "personalization": "NOT_RUN",
+  "intervention": "NOT_RUN",
+  "publish": false,
+  "files": {
+    "build_data.py": "3a9446033782c2d3029d2b850434a8e291d3fa107122563da78845a7a0c660eb",
+    "audit.py": "d0d27e60d502cb234666cb1ffc1a25513185788907e4d34a876c5910d748c925",
+    "experiment.py": "ba4f39f31edb3f6afd5601959a068d13186fa30e32ebdc447d7a9d8b6ac7f304",
+    "summarize_publish.py": "e06842343376a7605bbf5202a4cb893c1a7936a86420086ec147da1b7bcec000",
+    "data.json": "8abd7d8d5513dcbb22d37210cd91dbb31177e88c1512ad1425a8a6d92551ff33",
+    "prior-data.json": "ebbf5388b6cb84039a618abad03b076be070fcccfb97c5f9eb843ffe52e9f6b4",
+    "prior-manifest.json": "bcbc8853409004494b2963cfd61b62dc5a65d25c1804b1a95928e097b8a968a6",
+    "manifest.json": "0d95e201ff4f40983c97dc59ef3fb6a7f9ede5d6d25fcc33da663d08fe924634",
+    "audit.json": "ce01321f1e33dbf3c268541bb0e8fc650487e3588c629b8295b9946492f490e3",
+    "outputs.jsonl": "1ac1c73046119d64dda40e29e7de6061e79a1c19495d512bc39185543c8a2e09",
+    "metrics.json": "b4870aea610c36a7716c6b4b4058d0e212336744ee08610e8b09624e64aedf2b",
+    "train_metrics.json": "2ea84d8d978f6c9b74ae891a27d856ad7ddb0f624b6e4147ee5d3d601bc6d352",
+    "train-nll-base.json": "832c6b3d2bed2f43675cb362103c7a92c0febdd71a77c4a85089899eb74f0860",
+    "train-nll-narrow.json": "7f6e8839e3881092dc89a65ca777c6c0b2b58ef2755a76dba3e3f8d13c8fb3eb",
+    "train-nll-broad.json": "a05fac44535996887c09fb15230b23cef9c604ecfaef7e82d15f2b9223008618",
+    "controller-tests.log": "cac4b1ca80647cb07315ef04a9a7fa435f074e6b1af5bdb596179a3742356585",
+    "controller.py": "dcda10593413fd515868d5fe980c19a3cf8c4c5ee17934b7af9fd2efb3abde3c",
+    "test_controller.py": "f82404457e5f6dadaa0a680f5133a96ce31bbff9e73c79cf7e092c66df12f998",
+    "run.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "DATA-MODEL-CARD.md": "bdd744f3948572e862d27ba2a3d66e2ffddcf43e178dfcc6b0cd002390e1b090",
+    "narrow/adapter_config.json": "e7cd31bc59a9a81f2967916e9310a0865689143777acfa640655373063591654",
+    "broad/adapter_config.json": "e7cd31bc59a9a81f2967916e9310a0865689143777acfa640655373063591654"
+  }
+}

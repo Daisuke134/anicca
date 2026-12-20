@@ -1,0 +1,113 @@
+{
+  "base": {
+    "dev_combo": {
+      "n": 4,
+      "nll": 2.8202643394470215,
+      "repeat": 0
+    },
+    "dev_domain": {
+      "n": 4,
+      "nll": 3.47832590341568,
+      "repeat": 0
+    },
+    "dev_general": {
+      "n": 4,
+      "nll": 2.5825144052505493,
+      "repeat": 0
+    },
+    "new_dev_boke": {
+      "n": 4,
+      "nll": 2.6539358496665955,
+      "repeat": 0
+    },
+    "new_dev_boke_off": {
+      "n": 4,
+      "nll": 2.682792544364929,
+      "repeat": 0
+    },
+    "new_dev_tsukkomi": {
+      "n": 4,
+      "nll": 3.1490729451179504,
+      "repeat": 0
+    },
+    "new_dev_tsukkomi_off": {
+      "n": 4,
+      "nll": 3.232564628124237,
+      "repeat": 0
+    }
+  },
+  "narrow": {
+    "dev_combo": {
+      "n": 4,
+      "nll": 2.900676280260086,
+      "repeat": 3
+    },
+    "dev_domain": {
+      "n": 4,
+      "nll": 3.009187877178192,
+      "repeat": 2
+    },
+    "dev_general": {
+      "n": 4,
+      "nll": 2.0784379094839096,
+      "repeat": 0
+    },
+    "new_dev_boke": {
+      "n": 4,
+      "nll": 2.858626961708069,
+      "repeat": 2
+    },
+    "new_dev_boke_off": {
+      "n": 4,
+      "nll": 2.8940833806991577,
+      "repeat": 2
+    },
+    "new_dev_tsukkomi": {
+      "n": 4,
+      "nll": 3.6967527866363525,
+      "repeat": 3
+    },
+    "new_dev_tsukkomi_off": {
+      "n": 4,
+      "nll": 3.7902443408966064,
+      "repeat": 1
+    }
+  },
+  "broad": {
+    "dev_combo": {
+      "n": 4,
+      "nll": 2.1676178574562073,
+      "repeat": 1
+    },
+    "dev_domain": {
+      "n": 4,
+      "nll": 2.7311914563179016,
+      "repeat": 0
+    },
+    "dev_general": {
+      "n": 4,
+      "nll": 2.381724089384079,
+      "repeat": 0
+    },
+    "new_dev_boke": {
+      "n": 4,
+      "nll": 2.423750638961792,
+      "repeat": 1
+    },
+    "new_dev_boke_off": {
+      "n": 4,
+      "nll": 2.408358156681061,
+      "repeat": 1
+    },
+    "new_dev_tsukkomi": {
+      "n": 4,
+      "nll": 3.3148192167282104,
+      "repeat": 1
+    },
+    "new_dev_tsukkomi_off": {
+      "n": 4,
+      "nll": 3.3766742944717407,
+      "repeat": 0
+    }
+  }
+}
