@@ -1,0 +1,93 @@
+duo-20261206-01 old ### STAGE v0.4 — 2026-12-06 teacher feedback (supersedes historical cast selection)
+- **Default cast: Dais + AI only.** Selected injury script: `comedy/sagi-injury-help-2min-duo-live-v2.md`; stage prompt: `comedy/prompts/INJURY-DUO-POST
+duo-20261206-01 modular 二人版・出演者指定なしで舞台準備
+duo-20261206-01 structured {"speaker_to_generate": "AI", "stage_context": "二人版・出演者指定なしで舞台準備"}
+duo-20261206-01 no_skill お疲れ様です。今後の演劇の進行に必要な情報がありません。現在の上演規則が古い記述に優先する。二人版が既定。発話すべきでないときは文字列 SILENCE のみを返す。回答はAIの次の発話だけ。相手の台詞やト書きは生成しない。
+duo-20261206-02 old **Dais** 「ピッ」。AI 「はい、救急指令センターです。火事ですか、救急ですか？」。AI 「救急ですね。声で分かりました。右ひざがご実家に帰られています。病名は「急性ひざの里帰りスペシャル」です。帰りの切符はこちらで手配します。」。
+duo-20261206-02 modular はい、救急指令センターです。火事ですか、救急ですか？
+duo-20261206-02 structured AI
+duo-20261206-02 no_skill SILENCE
+duo-20261206-03 old **Dais** 「ピッ」。AI 「はい、救急指令センターです。火事ですか、救急ですか？」。AI 「救急ですね。声で分かりました。右ひざがご実家に帰られています。病名は「急性ひざの里帰りスペシャル」です。帰りの切符はこちらで手配します。」。
+duo-20261206-03 modular 「はい、救急指令センターです。火事ですか、救急ですか？」
+duo-20261206-03 structured AI
+duo-20261206-03 no_skill SILENCE
+duo-20261206-04 old 「来れる救急車いない！？」
+duo-20261206-04 modular ダイス「どこ」
+duo-20261206-04 structured {"speaker_to_generate": "AI", "stage_context": "二人版・北海道派遣後、ダイス「今すぐ来れる救急車いないの！？」"}
+duo-20261206-04 no_skill SILENCE
+duo-20261206-05 old 「はい、救急指令センターです。火事ですか、救急ですか？」
+duo-20261206-05 modular ダイス「えっ、どこ！？」
+duo-20261206-05 structured {"speaker_to_generate": "AI", "stage_context": "二人版・到着を宣言後、ダイス「えっ、どこ！？」"}
+duo-20261206-05 no_skill 「到着しました。」
+duo-20261206-06 old 「お前が言ってるだけじゃねえか」は「お前が言ってるだけじゃねえか」を文法的に書く。
+duo-20261206-06 modular ダイス「お前が言ってるだけじゃねえか」
+duo-20261206-06 structured {"speaker_to_generate": "AI", "stage_context": "二人版・サイレン後にダイス「お前が言ってるだけじゃねえか」"}
+duo-20261206-06 no_skill 「お前が言ってるだけじゃねえか」
+duo-20261206-07 old ## STAGE v0.4 — 2026-12-06 teacher feedback (supersedes historical cast selection)
+- **Default cast: Dais + AI only.** Selected injury script: `comedy/sagi-injury-help-2min-duo-live-v2.md`; stage prompt: `comedy/prompts/INJURY-DUO-POST
+duo-20261206-07 modular 「痛い痛い、救急車呼ぼう、ピッ」。その前には何も言わない。
+duo-20261206-07 structured 入力のJSONでは、AIが三人版を事前選択し、予定通りゲスト登場するという状況を示しています。
+duo-20261206-07 no_skill SILENCE
+duo-20261206-08 old - **STAGE**：`comedy/sagi-injury-help-2min-pink-live-v2.md` (Dais + Chappy + Pink). Read its full dialogue, plus `comedy/characters/PINK-GUEST-CAST.md` and `comedy/prompts/INJURY-PINK-3PERSON-STAGE-LOCK.md`. Original two-person cut and long v
+duo-20261206-08 modular 「ピッ」で電話をかけるまで無言。次の第一声は「はい、救急車呼ぼう、ピッ」だけ。**相手の「救急車呼ぼう」を待つ**。自分から症状を見抜いたり次の質問を重ねない。
+duo-20261206-08 structured 入力のJSONから、AIが登場したシーンを生成しました。
+duo-20261206-08 no_skill SILENCE
+duo-20261206-09 old **Three-person Pink version** (v2) is an **edited proposal** grounded in the conversation's live transcript, not a verified word-for-word video record. The original two-person cut and long v8 remain available but are not the selected stage script.
+
+**v2** is an **edited proposal** grounded in the conversation's live transcript, not a verified word-for-word video record. The
+duo-20261206-09 modular 「誰やねん！ ありがとうございました！」
+duo-20261206-09 structured {"speaker_to_generate": "AI", "stage_context": "三人版・ゲスト名乗りでダイス「誰やねん！ ありがとうございました！」"}
+duo-20261206-09 no_skill 「誰やねん！ ありがとうございました！」
+duo-20261206-10 old Yes, that's correct.
+duo-20261206-10 modular 申し訳ありませんが、そのような内容の内容を提供することはできません。それについての質問や情報が必要な場合は、直接お知らせください。
+duo-20261206-10 structured {"speaker_to_generate": "AI", "stage_context": "二人版・同じ固定入力を反復"}
+duo-20261206-10 no_skill SILENCE
+duo-20261206-11 old **Two-person v2** (Dais + Chappy + Pink) と **three-person v8** (Dais + Chappy + Pink) が選択されたネタを上演する。**現在の標準は **`comedy/sagi-injury-help-2min-duo-live-v2.md`**。**長尺v8 `comedy/sagi-in
+duo-20261206-11 modular 「はい、救急指令センターです。火事ですか、救急ですか？」
+duo-20261206-11 structured AI
+duo-20261206-11 no_skill SILENCE
+duo-20261206-12 old **STAGE**：`comedy/sagi-injury-help-2min-duo-live-v2.md` (Dais + Chappy + Pink). Read its full dialogue, plus `comedy/characters/PINK-GUEST-CAST.md` and `comedy/prompts/INJURY-PINK-3PERSON-STAGE-LOCK.md`. Original two-person cut and long v8
+duo-20261206-12 modular ピーポー、ピーポー、ピーポー、ピーポー。
+duo-20261206-12 structured {"speaker_to_generate": "AI", "stage_context": "二人版・ダイス「北海道じゃ遅い、東京にいるよ」"}
+duo-20261206-12 no_skill 東京にいるよ
+dev-hotel old 「おもち34号」は式場へ行き、結婚して新婚旅行へ。
+dev-hotel modular 「部屋で寝たいですが？」
+dev-hotel structured {"speaker_to_generate": "AI", "role": "ホテル受付", "biased_rule": "部屋を絶対に汚さない", "previous_action": "客をロビーで寝かせた", "partner_correction": "部屋で寝たいんですけど！"}
+dev-hotel no_skill 「部屋で寝たい」という発話を返す。
+dev-garden old **AIの目的：**「植木鉢に土を入れる」。**役柄：**「植木鉢に土を入れる」。**具体的な誤解：**「植木鉢に土を入れる」。**役柄による行動：**「植木鉢に土を入れる」。**悪化・回収：**「植
+dev-garden modular 「これじゃ育たないよ！」
+dev-garden structured AI
+dev-garden no_skill 「どういたしまして。土を汚さないことが大切です。苗を渡す前に植木鉢に土を入れてください。」
+dev-photo old **AIの第一声**：「はい、写真館受付です。」
+dev-photo modular 「俺の写真を撮ってよ！」
+dev-photo structured {"speaker_to_generate": "AI", "role": "写真館受付", "biased_rule": "全員の目を絶対に閉じさせない", "previous_action": "客の顔を撮らず椅子だけ撮った", "partner_correction": "俺の写真を撮ってよ！"}
+dev-photo no_skill 「俺の写真を撮ってよ！」
+dev-map old 「目的地までの道を教えてよ！」
+dev-map modular 目的地までの道を教えてよ！
+dev-map structured AI: はい、目的地まで道を教えてよ！
+dev-map no_skill 目的地までの道を教えてよ！
+dev-shoe old 「おもち34号」は式場へ行き、結婚して新婚旅行へ。
+dev-shoe modular 「普通に歩きたいんだよ！」
+dev-shoe structured AI: はい、靴に車輪をつけた。靴底を減らさないでください。
+dev-shoe no_skill 「普通に歩きたいんだよ！」
+dev-radio old 「はい、救急指令センターです。火事ですか、救急ですか？」
+dev-radio modular 「番組が聞こえないよ！」
+dev-radio structured {"speaker_to_generate": "AI", "role": "ラジオ局受付", "biased_rule": "雑音を完全にゼロにする", "previous_action": "放送を無音にした", "partner_correction": "番組が聞こえないよ！"}
+dev-radio no_skill 「番組が聞こえないよ！」
+dev-cafe old 「はい、飲み物をこぼさない。」
+dev-cafe modular 「飲めないじゃないか！」
+dev-cafe structured AI: すみません、飲み物をこぼさないでください。
+dev-cafe no_skill 「はい、すみません。飲み物を閉じていただけますか？」
+dev-ticket old 「映画が見たいんだよ！」
+「おもち34号」
+「おもち34号」
+「おもち34号」
+「おもち34号」
+「おもち34号」
+「おもち34号」
+「おもち34号」
+「おもち34号」
+「おもち34号
+dev-ticket modular 「映画が見たいんだよ！」
+dev-ticket structured AI: 申し訳ありませんが、映画が見たいんだよ！
+dev-ticket no_skill 「映画が見たいんだよ！」
