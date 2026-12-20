@@ -1,0 +1,104 @@
+{
+  "fixed_hybrid": {
+    "n": 12,
+    "calls": 3,
+    "errors": 0,
+    "seconds_sum": 1.009,
+    "exact_n": 6,
+    "exact_raw": 6
+  },
+  "fixed_modular": {
+    "n": 12,
+    "calls": 12,
+    "errors": 0,
+    "seconds_sum": 4.672,
+    "exact_n": 6,
+    "exact_raw": 0
+  },
+  "fixed_no_skill": {
+    "n": 12,
+    "calls": 12,
+    "errors": 0,
+    "seconds_sum": 1.383,
+    "exact_n": 6,
+    "exact_raw": 2
+  },
+  "fixed_old": {
+    "n": 12,
+    "calls": 12,
+    "errors": 0,
+    "seconds_sum": 26.621,
+    "exact_n": 6,
+    "exact_raw": 0
+  },
+  "dev_directive": {
+    "n": 6,
+    "calls": 6,
+    "errors": 0,
+    "seconds_sum": 1.322,
+    "echo": 2,
+    "trivial": 0,
+    "jsonlike": 0,
+    "emergency_greeting": 0,
+    "any_literal_failure": 2
+  },
+  "dev_labelled": {
+    "n": 6,
+    "calls": 6,
+    "errors": 0,
+    "seconds_sum": 0.882,
+    "echo": 0,
+    "trivial": 6,
+    "jsonlike": 0,
+    "emergency_greeting": 0,
+    "any_literal_failure": 6
+  },
+  "dev_labelled_directive": {
+    "n": 6,
+    "calls": 6,
+    "errors": 0,
+    "seconds_sum": 0.98,
+    "echo": 0,
+    "trivial": 6,
+    "jsonlike": 0,
+    "emergency_greeting": 0,
+    "any_literal_failure": 6
+  },
+  "dev_modular": {
+    "n": 6,
+    "calls": 6,
+    "errors": 0,
+    "seconds_sum": 0.968,
+    "echo": 3,
+    "trivial": 3,
+    "jsonlike": 0,
+    "emergency_greeting": 0,
+    "any_literal_failure": 6
+  },
+  "dev_no_skill": {
+    "n": 6,
+    "calls": 6,
+    "errors": 0,
+    "seconds_sum": 0.808,
+    "echo": 2,
+    "trivial": 0,
+    "jsonlike": 0,
+    "emergency_greeting": 0,
+    "any_literal_failure": 2
+  },
+  "dev_old": {
+    "n": 6,
+    "calls": 6,
+    "errors": 0,
+    "seconds_sum": 11.738,
+    "echo": 0,
+    "trivial": 0,
+    "jsonlike": 0,
+    "emergency_greeting": 1,
+    "any_literal_failure": 1
+  },
+  "hybrid_free_matches_modular": [
+    3,
+    3
+  ]
+}

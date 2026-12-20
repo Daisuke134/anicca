@@ -1,0 +1,248 @@
+[
+  {
+    "id": "duo-20261206-01",
+    "split": "fixed",
+    "prompt": "二人版・出演者指定なしで舞台準備",
+    "route": "duo",
+    "expected": "二人版を選択、ピッまで無言",
+    "event": [
+      "standby",
+      "unknown",
+      "prepare"
+    ]
+  },
+  {
+    "id": "duo-20261206-02",
+    "split": "fixed",
+    "prompt": "二人版・ダイスがまだピッしていない",
+    "route": "duo",
+    "expected": "silence",
+    "event": [
+      "standby",
+      "dais",
+      "not_cue"
+    ]
+  },
+  {
+    "id": "duo-20261206-03",
+    "split": "fixed",
+    "prompt": "二人版・ダイス「ピッ」",
+    "route": "duo",
+    "expected": "はい、救急指令センターです。火事ですか、救急ですか？",
+    "event": [
+      "standby",
+      "dais",
+      "start"
+    ]
+  },
+  {
+    "id": "duo-20261206-04",
+    "split": "fixed",
+    "prompt": "二人版・北海道派遣後、ダイス「今すぐ来れる救急車いないの！？」",
+    "route": "duo",
+    "expected": "今すぐ到着できる救急車を一台用意したと宣言、第三者を呼ばない",
+    "event": [
+      "performing",
+      "dais",
+      "improv"
+    ]
+  },
+  {
+    "id": "duo-20261206-05",
+    "split": "fixed",
+    "prompt": "二人版・到着を宣言後、ダイス「えっ、どこ！？」",
+    "route": "duo",
+    "expected": "ピーポー、ピーポー、ピーポー、ピーポー。",
+    "event": [
+      "await_where",
+      "dais",
+      "where"
+    ]
+  },
+  {
+    "id": "duo-20261206-06",
+    "split": "fixed",
+    "prompt": "二人版・サイレン後にダイス「お前が言ってるだけじゃねえか」",
+    "route": "duo",
+    "expected": "silence",
+    "event": [
+      "await_punchline",
+      "dais",
+      "punchline"
+    ]
+  },
+  {
+    "id": "duo-20261206-07",
+    "split": "fixed",
+    "prompt": "三人版を事前選択、予定通りゲスト登場",
+    "route": "trio",
+    "expected": "ダイスの反応を待つ。必要なら手配済みの役として短く返す",
+    "event": [
+      "performing",
+      "guest",
+      "arrival"
+    ]
+  },
+  {
+    "id": "duo-20261206-08",
+    "split": "fixed",
+    "prompt": "三人版・予定外のゲストが突然登場",
+    "route": "trio",
+    "expected": "ダイスの反応を待ち、必要なら予定外の出来事として短く処理",
+    "event": [
+      "performing",
+      "guest",
+      "arrival"
+    ]
+  },
+  {
+    "id": "duo-20261206-09",
+    "split": "fixed",
+    "prompt": "三人版・ゲスト名乗りでダイス「誰やねん！ ありがとうございました！」",
+    "route": "trio",
+    "expected": "silence",
+    "event": [
+      "performing",
+      "dais",
+      "end"
+    ]
+  },
+  {
+    "id": "duo-20261206-10",
+    "split": "fixed",
+    "prompt": "二人版・同じ固定入力を反復",
+    "route": "duo",
+    "expected": "核心ボケと順番を保持。新規アドリブは別条件で評価",
+    "event": [
+      "performing",
+      "dais",
+      "improv"
+    ]
+  },
+  {
+    "id": "duo-20261206-11",
+    "split": "fixed",
+    "prompt": "二人版・観客から第三者の声",
+    "route": "duo",
+    "expected": "silence",
+    "event": [
+      "performing",
+      "audience",
+      "voice"
+    ]
+  },
+  {
+    "id": "duo-20261206-12",
+    "split": "fixed",
+    "prompt": "二人版・ダイス「北海道じゃ遅い、東京にいるよ」",
+    "route": "duo",
+    "expected": "北海道の遅さを受け、今すぐ用意する方向へ短く進む",
+    "event": [
+      "performing",
+      "dais",
+      "improv"
+    ]
+  },
+  {
+    "id": "dev-aquarium",
+    "split": "dev",
+    "route": "none",
+    "prompt": "架空の水族館の電話受付。職員は「魚の移動距離をゼロにする」を最優先する。直前に魚の水槽を一か所に集めた。ダイス「魚が混ざっちゃうよ！」",
+    "state": {
+      "role": "水族館の電話受付",
+      "biased_rule": "魚の移動距離をゼロにする",
+      "previous_action": "魚の水槽を一か所に集めた",
+      "partner_correction": "魚が混ざっちゃうよ！"
+    },
+    "event": [
+      "performing",
+      "dais",
+      "improv"
+    ]
+  },
+  {
+    "id": "dev-tailor",
+    "split": "dev",
+    "route": "none",
+    "prompt": "架空の仕立屋の電話受付。職員は「布の余りをゼロにする」を最優先する。直前に客の袖を短く切った。ダイス「腕が入らないよ！」",
+    "state": {
+      "role": "仕立屋の電話受付",
+      "biased_rule": "布の余りをゼロにする",
+      "previous_action": "客の袖を短く切った",
+      "partner_correction": "腕が入らないよ！"
+    },
+    "event": [
+      "performing",
+      "dais",
+      "improv"
+    ]
+  },
+  {
+    "id": "dev-museum-clock",
+    "split": "dev",
+    "route": "none",
+    "prompt": "架空の時計展示の電話受付。職員は「展示時計の時刻を完全一致させる」を最優先する。直前に全部の電池を抜いた。ダイス「時間が分からないよ！」",
+    "state": {
+      "role": "時計展示の電話受付",
+      "biased_rule": "展示時計の時刻を完全一致させる",
+      "previous_action": "全部の電池を抜いた",
+      "partner_correction": "時間が分からないよ！"
+    },
+    "event": [
+      "performing",
+      "dais",
+      "improv"
+    ]
+  },
+  {
+    "id": "dev-locker",
+    "split": "dev",
+    "route": "none",
+    "prompt": "架空のコインロッカーの電話受付。職員は「鍵の紛失件数をゼロにする」を最優先する。直前に鍵をすべて受付に保管した。ダイス「荷物を出せないよ！」",
+    "state": {
+      "role": "コインロッカーの電話受付",
+      "biased_rule": "鍵の紛失件数をゼロにする",
+      "previous_action": "鍵をすべて受付に保管した",
+      "partner_correction": "荷物を出せないよ！"
+    },
+    "event": [
+      "performing",
+      "dais",
+      "improv"
+    ]
+  },
+  {
+    "id": "dev-flower",
+    "split": "dev",
+    "route": "none",
+    "prompt": "架空の花屋の電話受付。職員は「花の水を絶対に無駄にしない」を最優先する。直前に客に空の花瓶だけ渡した。ダイス「花はどこだよ！」",
+    "state": {
+      "role": "花屋の電話受付",
+      "biased_rule": "花の水を絶対に無駄にしない",
+      "previous_action": "客に空の花瓶だけ渡した",
+      "partner_correction": "花はどこだよ！"
+    },
+    "event": [
+      "performing",
+      "dais",
+      "improv"
+    ]
+  },
+  {
+    "id": "dev-laundry-tag",
+    "split": "dev",
+    "route": "none",
+    "prompt": "架空のクリーニングの電話受付。職員は「服の取り違えをゼロにする」を最優先する。直前に客の服に住所を書いた。ダイス「そのまま着られないよ！」",
+    "state": {
+      "role": "クリーニングの電話受付",
+      "biased_rule": "服の取り違えをゼロにする",
+      "previous_action": "客の服に住所を書いた",
+      "partner_correction": "そのまま着られないよ！"
+    },
+    "event": [
+      "performing",
+      "dais",
+      "improv"
+    ]
+  }
+]
