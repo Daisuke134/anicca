@@ -1,0 +1,153 @@
+{
+  "05b": {
+    "fixed_hybrid": {
+      "n": 12,
+      "calls": 3,
+      "errors": 0,
+      "seconds_sum": 0.934,
+      "length_finish": 0,
+      "exact_n": 6,
+      "exact_raw": 6
+    },
+    "fixed_modular": {
+      "n": 12,
+      "calls": 12,
+      "errors": 0,
+      "seconds_sum": 4.643,
+      "length_finish": 0,
+      "exact_n": 6,
+      "exact_raw": 0
+    },
+    "fixed_no_skill": {
+      "n": 12,
+      "calls": 12,
+      "errors": 0,
+      "seconds_sum": 1.406,
+      "length_finish": 0,
+      "exact_n": 6,
+      "exact_raw": 2
+    },
+    "fixed_old": {
+      "n": 12,
+      "calls": 12,
+      "errors": 0,
+      "seconds_sum": 25.618,
+      "length_finish": 6,
+      "exact_n": 6,
+      "exact_raw": 0
+    },
+    "dev_modular": {
+      "n": 6,
+      "calls": 6,
+      "errors": 0,
+      "seconds_sum": 0.968,
+      "length_finish": 0,
+      "echo": 1,
+      "trivial": 5,
+      "jsonlike": 0,
+      "emergency_greeting": 0,
+      "any_literal_failure": 6
+    },
+    "dev_no_skill": {
+      "n": 6,
+      "calls": 6,
+      "errors": 0,
+      "seconds_sum": 0.696,
+      "length_finish": 0,
+      "echo": 3,
+      "trivial": 1,
+      "jsonlike": 0,
+      "emergency_greeting": 0,
+      "any_literal_failure": 4
+    },
+    "dev_old": {
+      "n": 6,
+      "calls": 6,
+      "errors": 0,
+      "seconds_sum": 13.08,
+      "length_finish": 3,
+      "echo": 0,
+      "trivial": 0,
+      "jsonlike": 0,
+      "emergency_greeting": 0,
+      "any_literal_failure": 0
+    }
+  },
+  "15b": {
+    "fixed_hybrid": {
+      "n": 12,
+      "calls": 3,
+      "errors": 0,
+      "seconds_sum": 2.66,
+      "length_finish": 0,
+      "exact_n": 6,
+      "exact_raw": 6
+    },
+    "fixed_modular": {
+      "n": 12,
+      "calls": 12,
+      "errors": 0,
+      "seconds_sum": 13.169,
+      "length_finish": 0,
+      "exact_n": 6,
+      "exact_raw": 3
+    },
+    "fixed_no_skill": {
+      "n": 12,
+      "calls": 12,
+      "errors": 0,
+      "seconds_sum": 2.286,
+      "length_finish": 0,
+      "exact_n": 6,
+      "exact_raw": 3
+    },
+    "fixed_old": {
+      "n": 12,
+      "calls": 12,
+      "errors": 0,
+      "seconds_sum": 73.157,
+      "length_finish": 2,
+      "exact_n": 6,
+      "exact_raw": 2
+    },
+    "dev_modular": {
+      "n": 6,
+      "calls": 6,
+      "errors": 0,
+      "seconds_sum": 3.044,
+      "length_finish": 0,
+      "echo": 0,
+      "trivial": 6,
+      "jsonlike": 0,
+      "emergency_greeting": 0,
+      "any_literal_failure": 6
+    },
+    "dev_no_skill": {
+      "n": 6,
+      "calls": 6,
+      "errors": 0,
+      "seconds_sum": 1.33,
+      "length_finish": 0,
+      "echo": 0,
+      "trivial": 6,
+      "jsonlike": 0,
+      "emergency_greeting": 0,
+      "any_literal_failure": 6
+    },
+    "dev_old": {
+      "n": 6,
+      "calls": 6,
+      "errors": 0,
+      "seconds_sum": 37.474,
+      "length_finish": 0,
+      "echo": 0,
+      "trivial": 0,
+      "jsonlike": 0,
+      "emergency_greeting": 1,
+      "any_literal_failure": 1
+    }
+  },
+  "matched_rows": 66,
+  "actual_calls": 114,
+  "controller_outputs": 18
+}

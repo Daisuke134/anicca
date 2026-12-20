@@ -1,0 +1,47 @@
+{
+  "base": "3d5dea34b840cac07b99bb5d8320401fcd932987",
+  "model": "15b",
+  "gguf_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "runtime": "version: 1.0.0 (build 12359, commit b1b770d90)\nbuilt with AppleClang 17.0.0.17000604 for Darwin arm64\n",
+  "settings": {
+    "temperature": 0,
+    "seed": 42,
+    "max_tokens": 80,
+    "cache_prompt": false
+  },
+  "ctx": 16384,
+  "gpu_layers": 99,
+  "port": 18759,
+  "hashes": {
+    "old": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+    "core": "a83e2d42a0755149667504b05a3730c27b6853df1c613260726ec725d593d91f",
+    "duo": "db69034bdf28eabcb548e11746ff8d162fdc672f8dd4dbcc1f8f7091855cd535",
+    "trio": "817d9066bb0ecbe8f793466ffddfbc5202c8595e30816976b41b69aadeab4c96",
+    "wrapper": "db7e37b7955118059aa6a7b2e81e112a924e2a797aab963d666b145134656e89",
+    "tasks": "4648dbaae1313c3f98a568843a69ea6d78538c2392deed439d4a930efa14c539",
+    "controller": "dcda10593413fd515868d5fe980c19a3cf8c4c5ee17934b7af9fd2efb3abde3c"
+  },
+  "source_hashes": {
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": "dc84e32eb7b0a23b286806719974fb4a294f7ca0084cad06f5804ecffadcd4db",
+    "comedy/IMPROV-PLAYBOOK.md": "bc975864812677dfad8506d848e9d4c849852cce0e54662937835d3ad0b09b8c",
+    "comedy/COMEDY-AGENT-LOOP.md": "45288d5cfff3baa3462fe679307e7c47af273bcbf2ff7c5c4ef6e359312f00ab",
+    "comedy/AGENTS.md": "a2593c293365ff10cbf76e1ee4c4273d1b5e87c2fbbed75b3b1f35ebd1333ca5",
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": "caba4bdca6dda5982afa5684cd42c9e89a9779be267731cd60ef3cb424c1eb6c",
+    "comedy/feedback/KANEKO-2026-11-15.md": "dd9f6029b45cc5acfe927cf79618ce4be0e0320666170f175405e5bdc03fe454",
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": "b1e436b86c503e442d81ca39db891aca0cde0fa3d442e875c2b90f5a4ffb3397",
+    "comedy/benchmarks/README.md": "54c942224b74fec4662fa23fb024368e4533e1d76a62b184afb4ab58048a5a97",
+    "comedy/benchmarks/injury-duo-teacher-regressions-2026-12-06.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "comedy/prompts/INJURY-PINK-POSTSHOW-V2-STAGE.md": "817d9066bb0ecbe8f793466ffddfbc5202c8595e30816976b41b69aadeab4c96",
+    "comedy/prompts/INJURY-DUO-POSTSHOW-V2-STAGE.md": "db69034bdf28eabcb548e11746ff8d162fdc672f8dd4dbcc1f8f7091855cd535",
+    "skills/comedy-agent/SKILL.md": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb"
+  },
+  "rights": "existing public fixed regression; newly authored development prompts; no external data or training; no publication clearance",
+  "human": "NOT_MEASURED",
+  "judge": "NOT_RUN",
+  "audience": "NOT_MEASURED",
+  "holdout": "NOT_RUN",
+  "training": "NOT_RUN",
+  "publish": false,
+  "cost": "no paid API; electricity unmeasured",
+  "design": "fixed gates use supplied events; all model calls independent; matched Q4_K_M inference; model scale and checkpoint differ"
+}
