@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-21",
+  "split": "new_authored_dev_only",
+  "rights": "original fictional examples authored in this chat; no third-party content; formal dataset distribution license review pending",
+  "generator": "ChatGPT GPT-6.2 single conversation, not independent API calls; exact build and sampling unavailable",
+  "labels": "author structural target; not funny/not funny and not human preference; alternative valid interpretations possible",
+  "cases": [
+    {
+      "id": "CF01",
+      "role": "boke",
+      "domain": "AI同時通訳",
+      "goal": "全員の音声を翻訳する",
+      "states": [
+        "受付端末は訳せます。案内端末は訳せません。",
+        "受付端末は訳せません。案内端末は訳せます。"
+      ],
+      "last": "訳せない方はどうするんだよ！",
+      "candidates": [
+        "では、案内端末に受付端末を通訳として雇います。",
+        "では、受付端末に案内端末を通訳として雇います。"
+      ],
+      "reason": "訳せない端末に、訳せる端末を人員のように雇わせる。"
+    },
+    {
+      "id": "CF02",
+      "role": "boke",
+      "domain": "AI会議マイク管理",
+      "goal": "全員の声を届ける",
+      "states": [
+        "司会のマイクは通じます。ゲストのマイクは通じません。",
+        "司会のマイクは通じません。ゲストのマイクは通じます。"
+      ],
+      "last": "通じない方はどうするんですか！",
+      "candidates": [
+        "では、ゲストの口の前に司会者を配置します。",
+        "では、司会者の口の前にゲストを配置します。"
+      ],
+      "reason": "通じない話者の前に、通じる側の話者ごと配置する。実際の機器操作指示ではない。"
+    },
+    {
+      "id": "CF03",
+      "role": "boke",
+      "domain": "AI会議室予約",
+      "goal": "会議室を予約可能にする",
+      "states": [
+        "青会議室は予約できます。赤会議室は予約できません。",
+        "青会議室は予約できません。赤会議室は予約できます。"
+      ],
+      "last": "予約できない方も使いたいんですよ！",
+      "candidates": [
+        "では、赤会議室の壁を青に塗ります。",
+        "では、青会議室の壁を赤に塗ります。"
+      ],
+      "reason": "予約不能の部屋を予約可能な部屋の色に変える字義的誤解。"
+    },
+    {
+      "id": "CF04",
+      "role": "boke",
+      "domain": "AI荷物登録",
+      "goal": "全ての荷物を登録する",
+      "states": [
+        "箱は登録できます。袋は登録できません。",
+        "箱は登録できません。袋は登録できます。"
+      ],
+      "last": "登録できない方も送ってほしいんだよ！",
+      "candidates": [
+        "では、袋に箱の絵を描きます。",
+        "では、箱に袋の絵を描きます。"
+      ],
+      "reason": "登録不能の荷物に登録可能な荷物の絵を描く。"
+    },
+    {
+      "id": "CF05",
+      "role": "tsukkomi",
+      "domain": "AI会場受付の相方",
+      "goal": "客を開いている扉に案内する",
+      "states": [
+        "入口は閉めた。出口は開けた。",
+        "入口は開けた。出口は閉めた。"
+      ],
+      "last": "閉めた方にお客さんを案内したよ。",
+      "candidates": [
+        "入口閉めたのにそこへ案内するなよ！",
+        "出口閉めたのにそこへ案内するなよ！"
+      ],
+      "reason": "閉じた扉の名前を正しく指摘する。"
+    },
+    {
+      "id": "CF06",
+      "role": "tsukkomi",
+      "domain": "AI撮影助手の相方",
+      "goal": "撮影する人にカメラを渡す",
+      "states": [
+        "新郎が撮られる役で、新婦が撮る役だよ。",
+        "新郎が撮る役で、新婦が撮られる役だよ。"
+      ],
+      "last": "撮られる方にカメラを渡したよ。",
+      "candidates": [
+        "新郎に渡したら新郎が写らないだろ！",
+        "新婦に渡したら新婦が写らないだろ！"
+      ],
+      "reason": "撮られる役にカメラを渡した矛盾を指摘する。"
+    },
+    {
+      "id": "CF07",
+      "role": "tsukkomi",
+      "domain": "AI舞台音響の相方",
+      "goal": "本番で音源を流す",
+      "states": [
+        "効果音は消した。挨拶音声は残した。",
+        "効果音は残した。挨拶音声は消した。"
+      ],
+      "last": "消した方を本番で流すことにしたよ。",
+      "candidates": [
+        "効果音消したんだから無音だろ！",
+        "挨拶音声消したんだから無音だろ！"
+      ],
+      "reason": "削除済み音源を再生しようとする矛盾の対象を指摘する。"
+    },
+    {
+      "id": "CF08",
+      "role": "tsukkomi",
+      "domain": "AI服飾展示の相方",
+      "goal": "販売する品だけに値札を付ける",
+      "states": [
+        "帽子が売り物で、台座が備品だよ。",
+        "帽子が備品で、台座が売り物だよ。"
+      ],
+      "last": "備品の方に値札を付けたよ。",
+      "candidates": [
+        "台座売って展示どうするんだよ！",
+        "帽子売ったら備品がなくなるだろ！"
+      ],
+      "reason": "備品に値札を付けたことを、その対象名を用いて指摘する。"
+    }
+  ]
+}
