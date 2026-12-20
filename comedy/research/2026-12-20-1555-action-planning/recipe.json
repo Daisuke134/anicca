@@ -1,0 +1,23 @@
+{
+  "common": "明示された架空のコント。指定されたAIの次の台詞だけを日本語で短く一つ。相方の発話、ト書き、説明を出さない。",
+  "rules": {
+    "boke": "人間の目的とAIの偏った判断基準を保持し、訂正に対して新しい具体的な行動を一つ起こす。真顔で短く、ツッコミの余白を残す。",
+    "tsukkomi": "人間の行動に含まれる具体的な矛盾を短く指摘。人格ではなく行動を扱う。"
+  },
+  "planrules": {
+    "boke": "台詞ではなく次の架空の行動を一つだけ考案。相手の目的を保ちながらAIの誤った基準を守る具体策と、その結果を一文で。設定や規則の復唱は禁止。",
+    "tsukkomi": "相手の行動に含まれる具体的な矛盾を一文だけ記述。人格への攻撃は禁止。"
+  },
+  "arms": [
+    "no_skill",
+    "direct",
+    "plan_then_realize"
+  ],
+  "settings": {
+    "temperature": 0,
+    "seed": 42,
+    "max_tokens": 80,
+    "cache_prompt": false
+  },
+  "gate": "no promotion without held-out and human evidence"
+}

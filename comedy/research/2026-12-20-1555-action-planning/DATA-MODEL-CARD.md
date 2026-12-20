@@ -1,0 +1,2 @@
+# Data and model card
+Development only; newly authored fictional task prompts and local model generations, no private or third-party data. No human preference labels; no training or holdout use. Qwen2.5-1.5B-Instruct Q4_K_M, Apache-2.0 upstream, exact model SHA and runtime in manifest. Local llama.cpp, generation settings and usage in outputs. No extra paid API charges, electricity not measured. No weights released, no production change, site publication OFF. Code/data licensing for broader release to be confirmed; no license asserted for third-party content.

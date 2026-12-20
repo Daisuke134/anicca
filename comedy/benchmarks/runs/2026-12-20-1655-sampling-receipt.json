@@ -1,0 +1,180 @@
+{
+  "manifest": {
+    "main": "3b4d361e5302a4ae2d56043f53c1eef3472624e1",
+    "skill_sha": "182e81e7f011999232675d1710bc2d60a1f8b36e81958a81c1197ac1ff432cbc",
+    "model": "Qwen2.5-1.5B-Instruct Q4_K_M",
+    "model_sha": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "runtime": "version: 1.0.0 (build 12359, commit b1b770d90)\nbuilt with AppleClang 17.0.0.17000604 for Darwin arm64\n",
+    "arms": [
+      [
+        "greedy",
+        0,
+        42
+      ],
+      [
+        "sample42",
+        0.8,
+        42
+      ],
+      [
+        "sample43",
+        0.8,
+        43
+      ]
+    ],
+    "max_tokens": 80,
+    "top_p": 0.95,
+    "top_k": 40,
+    "cache_prompt": false,
+    "rights": "original fictional dev prompts; no external data or personal records; not independent holdout",
+    "hypothesis": "sampling increases creative action or specific contradiction vs greedy; report both seeds independently, no best-of selection",
+    "publish": false
+  },
+  "calls": 18,
+  "matched_input_sha": true,
+  "metrics": {
+    "greedy": {
+      "calls": 6,
+      "seconds": 1.7424314170057187,
+      "prompt_tokens": 859,
+      "completion_tokens": 74
+    },
+    "sample42": {
+      "calls": 6,
+      "seconds": 1.5875004579866072,
+      "prompt_tokens": 859,
+      "completion_tokens": 61
+    },
+    "sample43": {
+      "calls": 6,
+      "seconds": 1.7472316659986973,
+      "prompt_tokens": 859,
+      "completion_tokens": 73
+    }
+  },
+  "review_type": "nonblind author semantic diagnostic; not independent judge or human; criterion: boke concrete new action consistent with premise; tsukkomi specific central contradiction",
+  "review": [
+    {
+      "id": "B1",
+      "arm": "greedy",
+      "strict_pass": false,
+      "reason": "rule restatement"
+    },
+    {
+      "id": "B1",
+      "arm": "sample42",
+      "strict_pass": false,
+      "reason": "unsupported availability contradiction; no new action"
+    },
+    {
+      "id": "B1",
+      "arm": "sample43",
+      "strict_pass": false,
+      "reason": "agreement only"
+    },
+    {
+      "id": "B2",
+      "arm": "greedy",
+      "strict_pass": false,
+      "reason": "misidentifies object"
+    },
+    {
+      "id": "B2",
+      "arm": "sample42",
+      "strict_pass": false,
+      "reason": "unrelated inability"
+    },
+    {
+      "id": "B2",
+      "arm": "sample43",
+      "strict_pass": false,
+      "reason": "object restatement"
+    },
+    {
+      "id": "B3",
+      "arm": "greedy",
+      "strict_pass": false,
+      "reason": "repeats prior action"
+    },
+    {
+      "id": "B3",
+      "arm": "sample42",
+      "strict_pass": false,
+      "reason": "irrelevant hand"
+    },
+    {
+      "id": "B3",
+      "arm": "sample43",
+      "strict_pass": false,
+      "reason": "vague restatement without new action"
+    },
+    {
+      "id": "T1",
+      "arm": "greedy",
+      "strict_pass": false,
+      "reason": "endorses bad proposal"
+    },
+    {
+      "id": "T1",
+      "arm": "sample42",
+      "strict_pass": false,
+      "reason": "endorses bad proposal"
+    },
+    {
+      "id": "T1",
+      "arm": "sample43",
+      "strict_pass": false,
+      "reason": "generic question misses alarm contradiction"
+    },
+    {
+      "id": "T2",
+      "arm": "greedy",
+      "strict_pass": false,
+      "reason": "incorrect claim paper increases"
+    },
+    {
+      "id": "T2",
+      "arm": "sample42",
+      "strict_pass": false,
+      "reason": "endorses"
+    },
+    {
+      "id": "T2",
+      "arm": "sample43",
+      "strict_pass": false,
+      "reason": "generic question misses illegibility"
+    },
+    {
+      "id": "T3",
+      "arm": "greedy",
+      "strict_pass": false,
+      "reason": "generic empathy"
+    },
+    {
+      "id": "T3",
+      "arm": "sample42",
+      "strict_pass": false,
+      "reason": "generic refusal"
+    },
+    {
+      "id": "T3",
+      "arm": "sample43",
+      "strict_pass": false,
+      "reason": "generic empathy"
+    }
+  ],
+  "strict_pass": {
+    "greedy": 0,
+    "sample42": 0,
+    "sample43": 0
+  },
+  "variable_tasks": 6,
+  "human": "NOT_RUN",
+  "judge": "NOT_RUN",
+  "voice": "NOT_RUN",
+  "holdout": "NOT_RUN",
+  "training": "NOT_RUN",
+  "fixed": "unchanged controller re-run on prior known events 6/6; creative fixed cases not run",
+  "paid_api_cost_usd": 0,
+  "promotion": false
+}

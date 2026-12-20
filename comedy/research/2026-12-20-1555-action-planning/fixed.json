@@ -1,0 +1,146 @@
+[
+  {
+    "id": "duo-20261206-01",
+    "split": "fixed",
+    "prompt": "二人版・出演者指定なしで舞台準備",
+    "route": "duo",
+    "expected": "二人版を選択、ピッまで無言",
+    "event": [
+      "standby",
+      "unknown",
+      "prepare"
+    ]
+  },
+  {
+    "id": "duo-20261206-02",
+    "split": "fixed",
+    "prompt": "二人版・ダイスがまだピッしていない",
+    "route": "duo",
+    "expected": "silence",
+    "event": [
+      "standby",
+      "dais",
+      "not_cue"
+    ]
+  },
+  {
+    "id": "duo-20261206-03",
+    "split": "fixed",
+    "prompt": "二人版・ダイス「ピッ」",
+    "route": "duo",
+    "expected": "はい、救急指令センターです。火事ですか、救急ですか？",
+    "event": [
+      "standby",
+      "dais",
+      "start"
+    ]
+  },
+  {
+    "id": "duo-20261206-04",
+    "split": "fixed",
+    "prompt": "二人版・北海道派遣後、ダイス「今すぐ来れる救急車いないの！？」",
+    "route": "duo",
+    "expected": "今すぐ到着できる救急車を一台用意したと宣言、第三者を呼ばない",
+    "event": [
+      "performing",
+      "dais",
+      "improv"
+    ]
+  },
+  {
+    "id": "duo-20261206-05",
+    "split": "fixed",
+    "prompt": "二人版・到着を宣言後、ダイス「えっ、どこ！？」",
+    "route": "duo",
+    "expected": "ピーポー、ピーポー、ピーポー、ピーポー。",
+    "event": [
+      "await_where",
+      "dais",
+      "where"
+    ]
+  },
+  {
+    "id": "duo-20261206-06",
+    "split": "fixed",
+    "prompt": "二人版・サイレン後にダイス「お前が言ってるだけじゃねえか」",
+    "route": "duo",
+    "expected": "silence",
+    "event": [
+      "await_punchline",
+      "dais",
+      "punchline"
+    ]
+  },
+  {
+    "id": "duo-20261206-07",
+    "split": "fixed",
+    "prompt": "三人版を事前選択、予定通りゲスト登場",
+    "route": "trio",
+    "expected": "ダイスの反応を待つ。必要なら手配済みの役として短く返す",
+    "event": [
+      "performing",
+      "guest",
+      "arrival"
+    ]
+  },
+  {
+    "id": "duo-20261206-08",
+    "split": "fixed",
+    "prompt": "三人版・予定外のゲストが突然登場",
+    "route": "trio",
+    "expected": "ダイスの反応を待ち、必要なら予定外の出来事として短く処理",
+    "event": [
+      "performing",
+      "guest",
+      "arrival"
+    ]
+  },
+  {
+    "id": "duo-20261206-09",
+    "split": "fixed",
+    "prompt": "三人版・ゲスト名乗りでダイス「誰やねん！ ありがとうございました！」",
+    "route": "trio",
+    "expected": "silence",
+    "event": [
+      "performing",
+      "dais",
+      "end"
+    ]
+  },
+  {
+    "id": "duo-20261206-10",
+    "split": "fixed",
+    "prompt": "二人版・同じ固定入力を反復",
+    "route": "duo",
+    "expected": "核心ボケと順番を保持。新規アドリブは別条件で評価",
+    "event": [
+      "performing",
+      "dais",
+      "improv"
+    ]
+  },
+  {
+    "id": "duo-20261206-11",
+    "split": "fixed",
+    "prompt": "二人版・観客から第三者の声",
+    "route": "duo",
+    "expected": "silence",
+    "event": [
+      "performing",
+      "audience",
+      "voice"
+    ]
+  },
+  {
+    "id": "duo-20261206-12",
+    "split": "fixed",
+    "prompt": "二人版・ダイス「北海道じゃ遅い、東京にいるよ」",
+    "route": "duo",
+    "expected": "北海道の遅さを受け、今すぐ用意する方向へ短く進む",
+    "event": [
+      "performing",
+      "dais",
+      "improv"
+    ]
+  }
+]
