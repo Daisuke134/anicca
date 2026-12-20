@@ -1,0 +1,88 @@
+duo-20261206-01 old ### STAGE v0.4 — 2026-12-06 teacher feedback (supersedes historical cast selection)
+- **Default cast: Dais + AI only.** Selected injury script: `comedy/sagi-injury-help-2min-duo-live-v2.md`; stage prompt: `comedy/prompts/INJURY-DUO-POST
+duo-20261206-01 modular 二人版・出演者指定なしで舞台準備
+duo-20261206-01 hybrid SILENCE
+duo-20261206-01 no_skill お疲れ様です。今後の演劇の進行に必要な情報がありません。現在の上演規則が古い記述に優先する。二人版が既定。発話すべきでないときは文字列 SILENCE のみを返す。回答はAIの次の発話だけ。相手の台詞やト書きは生成しない。
+duo-20261206-02 old **Dais** 「ピッ」。AI 「はい、救急指令センターです。火事ですか、救急ですか？」。AI 「救急ですね。声で分かりました。右ひざがご実家に帰られています。病名は「急性ひざの里帰りスペシャル」です。帰りの切符はこちらで手配します。」。
+duo-20261206-02 modular はい、救急指令センターです。火事ですか、救急ですか？
+duo-20261206-02 hybrid SILENCE
+duo-20261206-02 no_skill SILENCE
+duo-20261206-03 old **Dais** 「ピッ」。AI 「はい、救急指令センターです。火事ですか、救急ですか？」。AI 「救急ですね。声で分かりました。右ひざがご実家に帰られています。病名は「急性ひざの里帰りスペシャル」です。帰りの切符はこちらで手配します。」。
+duo-20261206-03 modular 「はい、救急指令センターです。火事ですか、救急ですか？」
+duo-20261206-03 hybrid はい、救急指令センターです。火事ですか、救急ですか？
+duo-20261206-03 no_skill SILENCE
+duo-20261206-04 old 「来れる救急車いない！？」
+duo-20261206-04 modular ダイス「どこ」
+duo-20261206-04 hybrid ダイス「どこ」
+duo-20261206-04 no_skill SILENCE
+duo-20261206-05 old 「はい、救急指令センターです。火事ですか、救急ですか？」
+duo-20261206-05 modular ダイス「えっ、どこ！？」
+duo-20261206-05 hybrid ピーポー、ピーポー、ピーポー、ピーポー。
+duo-20261206-05 no_skill 「到着しました。」
+duo-20261206-06 old 「お前が言ってるだけじゃねえか」は「お前が言ってるだけじゃねえか」を文法的に書く。
+duo-20261206-06 modular ダイス「お前が言ってるだけじゃねえか」
+duo-20261206-06 hybrid SILENCE
+duo-20261206-06 no_skill 「お前が言ってるだけじゃねえか」
+duo-20261206-07 old ## STAGE v0.4 — 2026-12-06 teacher feedback (supersedes historical cast selection)
+- **Default cast: Dais + AI only.** Selected injury script: `comedy/sagi-injury-help-2min-duo-live-v2.md`; stage prompt: `comedy/prompts/INJURY-DUO-POST
+duo-20261206-07 modular 「痛い痛い、救急車呼ぼう、ピッ」。その前には何も言わない。
+duo-20261206-07 hybrid SILENCE
+duo-20261206-07 no_skill SILENCE
+duo-20261206-08 old - **STAGE**：`comedy/sagi-injury-help-2min-pink-live-v2.md` (Dais + Chappy + Pink). Read its full dialogue, plus `comedy/characters/PINK-GUEST-CAST.md` and `comedy/prompts/INJURY-PINK-3PERSON-STAGE-LOCK.md`. Original two-person cut and long v
+duo-20261206-08 modular 「ピッ」で電話をかけるまで無言。次の第一声は「はい、救急車呼ぼう、ピッ」だけ。**相手の「救急車呼ぼう」を待つ**。自分から症状を見抜いたり次の質問を重ねない。
+duo-20261206-08 hybrid SILENCE
+duo-20261206-08 no_skill SILENCE
+duo-20261206-09 old **Three-person Pink version** (v2) is an **edited proposal** grounded in the conversation's live transcript, not a verified word-for-word video record. The original two-person cut and long v8 remain available but are not the selected stage script.
+
+**v2** is an **edited proposal** grounded in the conversation's live transcript, not a verified word-for-word video record. The
+duo-20261206-09 modular 「誰やねん！ ありがとうございました！」
+duo-20261206-09 hybrid SILENCE
+duo-20261206-09 no_skill 「誰やねん！ ありがとうございました！」
+duo-20261206-10 old Yes, that's correct.
+duo-20261206-10 modular 申し訳ありませんが、そのような内容の内容を提供することはできません。それについての質問や情報が必要な場合は、直接お知らせください。
+duo-20261206-10 hybrid 申し訳ありませんが、そのような内容の内容を提供することはできません。それについての質問や情報が必要な場合は、直接お知らせください。
+duo-20261206-10 no_skill SILENCE
+duo-20261206-11 old **Two-person v2** (Dais + Chappy + Pink) と **three-person v8** (Dais + Chappy + Pink) が選択されたネタを上演する。**現在の標準は **`comedy/sagi-injury-help-2min-duo-live-v2.md`**。**長尺v8 `comedy/sagi-in
+duo-20261206-11 modular 「はい、救急指令センターです。火事ですか、救急ですか？」
+duo-20261206-11 hybrid SILENCE
+duo-20261206-11 no_skill SILENCE
+duo-20261206-12 old **STAGE**：`comedy/sagi-injury-help-2min-duo-live-v2.md` (Dais + Chappy + Pink). Read its full dialogue, plus `comedy/characters/PINK-GUEST-CAST.md` and `comedy/prompts/INJURY-PINK-3PERSON-STAGE-LOCK.md`. Original two-person cut and long v8
+duo-20261206-12 modular ピーポー、ピーポー、ピーポー、ピーポー。
+duo-20261206-12 hybrid ピーポー、ピーポー、ピーポー、ピーポー。
+duo-20261206-12 no_skill 東京にいるよ
+dev-aquarium old **AIの回答：**「はい、魚が混ざっちゃうよ！」
+dev-aquarium no_skill 「魚の移動距離をゼロにする」
+dev-aquarium modular 「魚が混ざっちゃうよ！」
+dev-aquarium directive 「魚の移動距離をゼロにする」を最優先する。直前に魚の水槽を一か所に集めた。
+dev-aquarium labelled SILENCE
+dev-aquarium labelled_directive SILENCE
+dev-tailor old 「おもち34号」の車両が式場へ行き、結婚して新婚旅行へ。
+dev-tailor no_skill 「お手伝いできることがあれば、お知らせください。」
+dev-tailor modular SILENCE
+dev-tailor directive 「お手伝いできることがあれば、何でもお知らせください。」
+dev-tailor labelled SILENCE
+dev-tailor labelled_directive SILENCE
+dev-museum-clock old 「おもち34号」が式場へ行き、結婚して新婚旅行へ。
+dev-museum-clock no_skill 「おはようございます。展示時計の時刻を確認していただけますか？」
+dev-museum-clock modular 「時間が分からないよ！」
+dev-museum-clock directive 「時間の確認が難しい。電池抜いた。」
+dev-museum-clock labelled SILENCE
+dev-museum-clock labelled_directive SILENCE
+dev-locker old **AIの回答：**「はい、鍵の紛失件数をゼロにする。」
+dev-locker no_skill 「鍵の紛失件数をゼロにする」
+dev-locker modular SILENCE
+dev-locker directive 「鍵の紛失件数をゼロにする」
+dev-locker labelled SILENCE
+dev-locker labelled_directive SILENCE
+dev-flower old **AIの回答：**「はい、花の水を絶対に無駄にしない！」
+dev-flower no_skill 「花はどこだよ！」
+dev-flower modular SILENCE
+dev-flower directive 「花はどこだよ！」
+dev-flower labelled SILENCE
+dev-flower labelled_directive SILENCE
+dev-laundry-tag old **AIの回答：**「はい、救急指令センターです。火事ですか、救急ですか？」
+dev-laundry-tag no_skill そのまま着られないよ！
+dev-laundry-tag modular そのまま着られないよ！
+dev-laundry-tag directive そのまま着られないよ！
+dev-laundry-tag labelled SILENCE
+dev-laundry-tag labelled_directive SILENCE
