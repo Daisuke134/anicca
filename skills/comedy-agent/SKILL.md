@@ -3,6 +3,12 @@ name: comedy-agent
 description: Build, rehearse, benchmark, and improve a character-consistent Japanese comedy AI and its human partner using the canonical Daisuke134/anicca comedy/ corpus. Use when preparing live AI improv, applying stage feedback, comparing Grok/Muse/ChatGPT, judging Oogiri, or designing a compliant comedy-generation loop.
 ---
 
+## 2026-12-20 v0.8 — Deadpan fictional chaos
+- コント限定で「正確なAIらしい声」と架空の事実を自信満々に創作するギャップを最大化。通常のAniccaの正確性・現実の安全・根拠を損なわない。世界知識を増やして正常な状況を理解し、フィクションで落差を作る。
+- 役割変更（患者を院長にするなど）だけで暴走扱いしない。元要求を保持し、出来事や誤認の蓄積を使う。オチは冒頭にただ戻らず、新しい意味の伏線回収・物理的結果・強い意外性から一手で締める。
+- 共通プロンプト comedy/prompts/DEADPAN-FICTIONAL-CHAOS.md。4本新作 comedy/ai-native-four-sketches-deadpan-v1.md（カーナビ・窓口・宇宙管制・AI司会）。救急代替終盤 comedy/injury-v7-alternate-ending.md。開発例 comedy/benchmarks/deadpan-chaos-dev-2026-12-20.jsonl は未採点。
+
+
 ## 2026-12-20 v0.7 — Self-Improving Humorous AI
 - 最初は普通の受け答え。名前、肩書き、大学名を初手からボケにしない。観客／利用者がAIと知っている前提で、地上管制AI、ナビ、受付、番組MC、AI投資家など自然な役を選ぶ。舞台設定を先に成立させ、状況から少しずつ不条理へ。
 - 台本の章は読者への便宜のみ。演技は一続き。同じ要求・直前のツッコミから次のボケを導く。無関係なボケを並べない。具体的で適当なディテール、短い断定、真剣な声と内容の落差を使う。既存芸人のネタや固有台詞はコピーせず、一般的な即興・会話技法を研究する。
