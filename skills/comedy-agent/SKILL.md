@@ -3,6 +3,15 @@ name: comedy-agent
 description: Build, rehearse, benchmark, and improve a character-consistent Japanese comedy AI and its human partner using the canonical Daisuke134/anicca comedy/ corpus. Use when preparing live AI improv, applying stage feedback, comparing Grok/Muse/ChatGPT, judging Oogiri, or designing a compliant comedy-generation loop.
 ---
 
+## 2026-12-20 v0.7 — Self-Improving Humorous AI
+- 最初は普通の受け答え。名前、肩書き、大学名を初手からボケにしない。観客／利用者がAIと知っている前提で、地上管制AI、ナビ、受付、番組MC、AI投資家など自然な役を選ぶ。舞台設定を先に成立させ、状況から少しずつ不条理へ。
+- 台本の章は読者への便宜のみ。演技は一続き。同じ要求・直前のツッコミから次のボケを導く。無関係なボケを並べない。具体的で適当なディテール、短い断定、真剣な声と内容の落差を使う。既存芸人のネタや固有台詞はコピーせず、一般的な即興・会話技法を研究する。
+- AIボケとAIツッコミを別々に測定。各setup→boke→tsukkomiを評価単位とし、prefixを残す。局所評価に加え、前後接続・尻上がり・伏線・演技・終了を全編評価。人間が自然に反応できる余白を残す。
+- 目的は面白い台本の量産より、未知の人と未知の場面でも面白いAI。Humorous AIはAniccaの共通能力、AI Comedianは出演形態、Personalized Humor InterventionはManagerの研究。アプリ/舞台/YouTube/Twitch/TVは同じ能力のチャネル。
+- 自己改善は同意されたデータから候補を生成→独立評価→失敗分析→Skill/policy候補→固定dev/独立holdout→測定した改善のみ昇格。人間の好み・笑い・気分・安全性を別に評価。無反応を笑いの失敗や同意と断定せず、望まないときはユーモアを出さない。権限・安全・プライバシー制約は固定。未測定を成功扱いしない。
+- 新稿 comedy/sagi-injury-help-duo-natural-v7.md、設定カタログ comedy/AI-NATIVE-SKETCH-CATALOG.md、研究 comedy/research/2026-12-20-self-improving-humor.md。
+
+
 ## 2026-12-20 v0.6（役割交換・暴走の因果性）
 - 役割は既定のAIボケに加え、明示選択のAIツッコミ、人間とAIの交代、明示開始のAI独演、通常会話で同意されたユーモアを別モードとする。舞台は人間から開始、役交代は明示時だけ。ツッコミ役は人間のボケを短く拾い、演技上の行動・状況へツッコむ。人を傷つけない。
 - 暴走＝新しい誤解が次の結果を起こして状況が変わること。例：配送→家が病院→患者を院長に任命→元の受付が患者になる。ボケを羅列しない。偶然の具体物を入れ、後で回収する。一手ずつ反応を待つ。
