@@ -463,3 +463,35 @@ def test_detect_analytics_collector_auth_error_from_live_traces():
     assert report["real_failure_count"] == 1
     assert report["synthetic_failure_count"] == 1
     assert "analytics_collector_auth_error" in report["clusters"]
+
+
+def test_detect_token_budget_skip_streak_from_live_trace():
+    from evals.promptfoo.error_discovery import (
+        detect_token_budget_skip_streak,
+        discover_failure_modes,
+    )
+
+    assert detect_token_budget_skip_streak({"token_skip_streak": 0, "text": "ok"}) is False
+    assert detect_token_budget_skip_streak({"token_skip_streak": 1}) is False
+    assert detect_token_budget_skip_streak({"token_skip_streak": 3}) is True
+    assert detect_token_budget_skip_streak(
+        {"text": "self-improvement: escalate token-skip streak x3 (2026-12-17-19) to monitoring lane"}
+    ) is True
+
+    report = discover_failure_modes([
+        {
+            "pillar": "eval",
+            "task": "self-improvement-daily-2026-12-20",
+            "text": "self-improvement daily 2026-12-20: token-skip x3 escalated, 0 cards",
+            "is_synthetic": False,
+        },
+        {
+            "pillar": "eval",
+            "task": "SYNTH-TOKEN-SKIP",
+            "token_skip_streak": 3,
+            "is_synthetic": True,
+        },
+    ])
+    assert report["real_failure_count"] == 1
+    assert report["synthetic_failure_count"] == 1
+    assert "token_budget_skip_streak" in report["clusters"]

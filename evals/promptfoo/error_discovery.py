@@ -230,8 +230,35 @@ def detect_analytics_collector_auth_error(record: dict[str, Any] | None) -> bool
     return False
 
 
+_TOKEN_SKIP_STREAK_RE = re.compile(
+    r"(?:token[-_\s]?skip\s*(?:streak\s*)?(?:x|>=?)?\s*([2-9]|\d{2,})|budget[-_\s]?skip\s*streak)",
+    re.IGNORECASE,
+)
+
+
+def detect_token_budget_skip_streak(
+    record: dict[str, Any] | None,
+    *,
+    min_streak: int = 2,
+) -> bool:
+    """Return True if a scheduled loop hits repeated token-budget skips (2026-12-20 08:51 JST efb161f53 token-skip x3)."""
+    if not isinstance(record, dict):
+        return False
+    streak = record.get("token_skip_streak")
+    if isinstance(streak, int) and not isinstance(streak, bool) and streak >= min_streak:
+        return True
+    for key in ("error", "text", "message", "summary", "outcome"):
+        val = record.get(key)
+        if isinstance(val, str) and _TOKEN_SKIP_STREAK_RE.search(val):
+            return True
+    return False
+
+
 def _classify_failure_mode(record: dict[str, Any]) -> str | None:
     """Return a canonical failure mode name if the trace represents a failure."""
+    if detect_token_budget_skip_streak(record):
+        return "token_budget_skip_streak"
+
     if detect_analytics_collector_auth_error(record):
         return "analytics_collector_auth_error"
 
