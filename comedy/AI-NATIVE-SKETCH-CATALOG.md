@@ -30,3 +30,7 @@ MC / AIボケ：
 人間「今日は何をするんですか？」
 AI「初めてのゲストの方に、まず最終回をお願いしています」
 人間「一回も放送してないだろ！」
+
+## 2026-12-20 v0.8 Deadpan fictional chaos
+- [AI-native 4本](./ai-native-four-sketches-deadpan-v1.md)／[共通プロンプト](./prompts/DEADPAN-FICTIONAL-CHAOS.md)／[救急車の代替終盤](./injury-v7-alternate-ending.md)／[開発例12件](./benchmarks/deadpan-chaos-dev-2026-12-20.jsonl)。新作、実演・独立採点未実施。旧稿保存。
+
