@@ -1,0 +1,56 @@
+{
+  "base": {
+    "comedy_nll": 3.297011613845825,
+    "general_nll": 2.4251362085342407,
+    "strict_comedy": 0,
+    "comedy_n": 6,
+    "general_correct": 5,
+    "general_n": 6,
+    "general_correct_by_id": [
+      1,
+      1,
+      1,
+      1,
+      0,
+      1
+    ],
+    "generation_seconds": 3.3340726660000044,
+    "thanks_count": 0
+  },
+  "comedy_only": {
+    "comedy_nll": 2.9454633394877114,
+    "general_nll": 2.2250768343607583,
+    "strict_comedy": 0,
+    "comedy_n": 6,
+    "general_correct": 6,
+    "general_n": 6,
+    "general_correct_by_id": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "generation_seconds": 3.6257548339999985,
+    "thanks_count": 0
+  },
+  "replay": {
+    "comedy_nll": 3.1931819518407187,
+    "general_nll": 1.0740422407786052,
+    "strict_comedy": 0,
+    "comedy_n": 6,
+    "general_correct": 4,
+    "general_n": 6,
+    "general_correct_by_id": [
+      1,
+      1,
+      0,
+      1,
+      0,
+      1
+    ],
+    "generation_seconds": 2.9080610410000105,
+    "thanks_count": 4
+  }
+}
