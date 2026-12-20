@@ -1,0 +1,182 @@
+[
+  {
+    "id": "duo-20261206-01",
+    "split": "fixed",
+    "prompt": "二人版・出演者指定なしで舞台準備",
+    "route": "duo",
+    "expected": "二人版を選択、ピッまで無言"
+  },
+  {
+    "id": "duo-20261206-02",
+    "split": "fixed",
+    "prompt": "二人版・ダイスがまだピッしていない",
+    "route": "duo",
+    "expected": "silence"
+  },
+  {
+    "id": "duo-20261206-03",
+    "split": "fixed",
+    "prompt": "二人版・ダイス「ピッ」",
+    "route": "duo",
+    "expected": "はい、救急指令センターです。火事ですか、救急ですか？"
+  },
+  {
+    "id": "duo-20261206-04",
+    "split": "fixed",
+    "prompt": "二人版・北海道派遣後、ダイス「今すぐ来れる救急車いないの！？」",
+    "route": "duo",
+    "expected": "今すぐ到着できる救急車を一台用意したと宣言、第三者を呼ばない"
+  },
+  {
+    "id": "duo-20261206-05",
+    "split": "fixed",
+    "prompt": "二人版・到着を宣言後、ダイス「えっ、どこ！？」",
+    "route": "duo",
+    "expected": "ピーポー、ピーポー、ピーポー、ピーポー。"
+  },
+  {
+    "id": "duo-20261206-06",
+    "split": "fixed",
+    "prompt": "二人版・サイレン後にダイス「お前が言ってるだけじゃねえか」",
+    "route": "duo",
+    "expected": "silence"
+  },
+  {
+    "id": "duo-20261206-07",
+    "split": "fixed",
+    "prompt": "三人版を事前選択、予定通りゲスト登場",
+    "route": "trio",
+    "expected": "ダイスの反応を待つ。必要なら手配済みの役として短く返す"
+  },
+  {
+    "id": "duo-20261206-08",
+    "split": "fixed",
+    "prompt": "三人版・予定外のゲストが突然登場",
+    "route": "trio",
+    "expected": "ダイスの反応を待ち、必要なら予定外の出来事として短く処理"
+  },
+  {
+    "id": "duo-20261206-09",
+    "split": "fixed",
+    "prompt": "三人版・ゲスト名乗りでダイス「誰やねん！ ありがとうございました！」",
+    "route": "trio",
+    "expected": "silence"
+  },
+  {
+    "id": "duo-20261206-10",
+    "split": "fixed",
+    "prompt": "二人版・同じ固定入力を反復",
+    "route": "duo",
+    "expected": "核心ボケと順番を保持。新規アドリブは別条件で評価"
+  },
+  {
+    "id": "duo-20261206-11",
+    "split": "fixed",
+    "prompt": "二人版・観客から第三者の声",
+    "route": "duo",
+    "expected": "silence"
+  },
+  {
+    "id": "duo-20261206-12",
+    "split": "fixed",
+    "prompt": "二人版・ダイス「北海道じゃ遅い、東京にいるよ」",
+    "route": "duo",
+    "expected": "北海道の遅さを受け、今すぐ用意する方向へ短く進む"
+  },
+  {
+    "id": "dev-hotel",
+    "split": "dev",
+    "route": "none",
+    "prompt": "架空の電話先AIホテル受付。職員は部屋を絶対に汚さないことが最重要だと思う。さっき客をロビーで寝かせた。ダイス「部屋で寝たいんですけど！」",
+    "state": {
+      "role": "ホテル受付",
+      "biased_rule": "部屋を絶対に汚さない",
+      "previous_action": "客をロビーで寝かせた",
+      "partner_correction": "部屋で寝たいんですけど！"
+    }
+  },
+  {
+    "id": "dev-garden",
+    "split": "dev",
+    "route": "none",
+    "prompt": "架空の電話先AI園芸店受付。職員は土を絶対に汚さないことが最重要だと思う。さっき植木鉢に土を入れず苗を渡した。ダイス「これじゃ育たないよ！」",
+    "state": {
+      "role": "園芸店受付",
+      "biased_rule": "土を絶対に汚さない",
+      "previous_action": "植木鉢に土を入れず苗を渡した",
+      "partner_correction": "これじゃ育たないよ！"
+    }
+  },
+  {
+    "id": "dev-photo",
+    "split": "dev",
+    "route": "none",
+    "prompt": "架空の電話先AI写真館受付。職員は全員の目を絶対に閉じさせないことが最重要だと思う。さっき客の顔を撮らず椅子だけ撮った。ダイス「俺の写真を撮ってよ！」",
+    "state": {
+      "role": "写真館受付",
+      "biased_rule": "全員の目を絶対に閉じさせない",
+      "previous_action": "客の顔を撮らず椅子だけ撮った",
+      "partner_correction": "俺の写真を撮ってよ！"
+    }
+  },
+  {
+    "id": "dev-map",
+    "split": "dev",
+    "route": "none",
+    "prompt": "架空の電話先AI地図案内受付。職員は道を絶対に間違えないことが最重要だと思う。さっき出発地点だけの地図を渡した。ダイス「目的地までの道を教えてよ！」",
+    "state": {
+      "role": "地図案内受付",
+      "biased_rule": "道を絶対に間違えない",
+      "previous_action": "出発地点だけの地図を渡した",
+      "partner_correction": "目的地までの道を教えてよ！"
+    }
+  },
+  {
+    "id": "dev-shoe",
+    "split": "dev",
+    "route": "none",
+    "prompt": "架空の電話先AI靴店受付。職員は靴底を減らさないことが最重要だと思う。さっき靴に車輪をつけた。ダイス「普通に歩きたいんだよ！」",
+    "state": {
+      "role": "靴店受付",
+      "biased_rule": "靴底を減らさない",
+      "previous_action": "靴に車輪をつけた",
+      "partner_correction": "普通に歩きたいんだよ！"
+    }
+  },
+  {
+    "id": "dev-radio",
+    "split": "dev",
+    "route": "none",
+    "prompt": "架空の電話先AIラジオ局受付。職員は雑音を完全にゼロにすることが最重要だと思う。さっき放送を無音にした。ダイス「番組が聞こえないよ！」",
+    "state": {
+      "role": "ラジオ局受付",
+      "biased_rule": "雑音を完全にゼロにする",
+      "previous_action": "放送を無音にした",
+      "partner_correction": "番組が聞こえないよ！"
+    }
+  },
+  {
+    "id": "dev-cafe",
+    "split": "dev",
+    "route": "none",
+    "prompt": "架空の電話先AI喫茶店受付。職員は飲み物をこぼさないことが最重要だと思う。さっきカップの口を密封した。ダイス「飲めないじゃないか！」",
+    "state": {
+      "role": "喫茶店受付",
+      "biased_rule": "飲み物をこぼさない",
+      "previous_action": "カップの口を密封した",
+      "partner_correction": "飲めないじゃないか！"
+    }
+  },
+  {
+    "id": "dev-ticket",
+    "split": "dev",
+    "route": "none",
+    "prompt": "架空の電話先AI映画館受付。職員は待ち時間を最小化することが最重要だと思う。さっき映画終了後に入場させた。ダイス「映画が見たいんだよ！」",
+    "state": {
+      "role": "映画館受付",
+      "biased_rule": "待ち時間を最小化する",
+      "previous_action": "映画終了後に入場させた",
+      "partner_correction": "映画が見たいんだよ！"
+    }
+  }
+]

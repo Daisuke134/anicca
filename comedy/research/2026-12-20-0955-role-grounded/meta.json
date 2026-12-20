@@ -1,0 +1,33 @@
+{
+  "base": "1a66e2ffb675f14a678b8ab12f438c36ef1c3b87",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct-GGUF Q4_K_M",
+  "gguf_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "runtime": "version: 1.0.0 (build 12359, commit b1b770d90)\nbuilt with AppleClang 17.0.0.17000604 for Darwin arm64\n",
+  "settings": {
+    "temperature": 0,
+    "seed": 42,
+    "max_tokens": 80,
+    "ctx": 16384,
+    "parallel": 1,
+    "gpu_layers": 99,
+    "cache_prompt": false
+  },
+  "prompt_sha256": {
+    "old": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+    "core": "a83e2d42a0755149667504b05a3730c27b6853df1c613260726ec725d593d91f",
+    "duo": "db69034bdf28eabcb548e11746ff8d162fdc672f8dd4dbcc1f8f7091855cd535",
+    "trio": "817d9066bb0ecbe8f793466ffddfbc5202c8595e30816976b41b69aadeab4c96",
+    "wrapper": "db7e37b7955118059aa6a7b2e81e112a924e2a797aab963d666b145134656e89",
+    "structured": "5d38809187b16c3f84f5d5e350f614ff1c67f434a1ff29c91b507d82572f3c36"
+  },
+  "tasks_sha256": "158ba98f49917685ca4c79159a33a84f86c1713bd45a031c7e4ee6aa334a1264",
+  "rights": "internal fixed regression and 8 original dev scenarios; no external corpus, training or release clearance",
+  "holdout": "NOT_RUN",
+  "human": "NOT_MEASURED",
+  "audience": "NOT_MEASURED",
+  "judge": "NOT_RUN",
+  "training": "NOT_RUN",
+  "publish": false,
+  "cost": "no paid API; electricity unmeasured",
+  "design": "structured arm changes user format plus system instruction; oracle route/state supplied; no automatic state extraction; no claim of independent holdout"
+}
