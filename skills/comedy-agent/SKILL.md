@@ -3,6 +3,10 @@ name: comedy-agent
 description: Build, rehearse, benchmark, and improve a character-consistent Japanese comedy AI and its human partner using the canonical Daisuke134/anicca comedy/ corpus. Use when preparing live AI improv, applying stage feedback, comparing Grok/Muse/ChatGPT, judging Oogiri, or designing a compliant comedy-generation loop.
 ---
 
+## 2026-12-20 v0.11 — World premise and ensemble reaction
+- AI社会は世界内で当たり前。初手で観客AIの説明、モデル名羅列、本人によるメタ解説（「俺コスパいい」等）は不要。人間ゲストは一人に限定せずダイス・ピンク等を明示キャストで追加可能。MCのフリと人間の過剰な身体リアクションの団体芸、演技/応答を待つこと、強がり・ためらい・抗議・落差。すべて安全な演技。
+- 最新5本の完整稿 comedy/five-full-sketches-2026-12-20-v3.md（MC v3、救急v8、ナビv3、窓口v3、宇宙v3）。MC v2は歴史的候補。先行資料を確認したが独立採点・実演・モデル学習なし。
+
 ## 2026-12-20 v0.10 — Double-boke AI variety
 - 『最後の人間芸人』は同名のAI社会風刺コントを改訂する。別ネタにしない。AI司会・AI観客、人間ダイスがリアクション芸人として番組に出演しAIを楽しませる。真顔の無茶振りと身体リアクションのダブルボケ、抗議ツッコミを併用。ピンチは有効な一形式だが必須ではない。失職・学習による置換を毎回中心にしない。身体演技は安全なパントマイムのみ。AIは演技や相手の反応を待ち、次の振りを出す。
 - 新しい優先稿 comedy/last-human-comedian-reaction-variety-v2.md。旧稿は歴史的候補。評価単位は問い→振り→身体/声のリアクション→AI受け→ツッコミ。振りの演じやすさ・反応待ち・両者の笑い・風刺・オチを独立評価。実演や観客採点は未実施。
