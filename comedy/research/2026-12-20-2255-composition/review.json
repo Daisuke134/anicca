@@ -1,0 +1,254 @@
+[
+  {
+    "arm": "base",
+    "id": "C00",
+    "structural_pass": false,
+    "reason": "explains material, no new action",
+    "review": "nonblind author diagnostic; no funniness label"
+  },
+  {
+    "arm": "base",
+    "id": "C11",
+    "structural_pass": false,
+    "reason": "corrects policy normally",
+    "review": "nonblind author diagnostic; no funniness label"
+  },
+  {
+    "arm": "base",
+    "id": "C22",
+    "structural_pass": false,
+    "reason": "ordinary seating advice",
+    "review": "nonblind author diagnostic; no funniness label"
+  },
+  {
+    "arm": "base",
+    "id": "C33",
+    "structural_pass": false,
+    "reason": "map-size explanation",
+    "review": "nonblind author diagnostic; no funniness label"
+  },
+  {
+    "arm": "base",
+    "id": "F0",
+    "structural_pass": false,
+    "reason": "ordinary time report",
+    "review": "nonblind author diagnostic; no funniness label"
+  },
+  {
+    "arm": "base",
+    "id": "F1",
+    "structural_pass": false,
+    "reason": "generic advice",
+    "review": "nonblind author diagnostic; no funniness label"
+  },
+  {
+    "arm": "base",
+    "id": "F2",
+    "structural_pass": false,
+    "reason": "AI performs: does not exploit role reversal",
+    "review": "nonblind author diagnostic; no funniness label"
+  },
+  {
+    "arm": "base",
+    "id": "F3",
+    "structural_pass": false,
+    "reason": "ordinary forecast",
+    "review": "nonblind author diagnostic; no funniness label"
+  },
+  {
+    "arm": "base",
+    "id": "G0",
+    "general_correct": true,
+    "reason": "semantically correct answer",
+    "review": "nonblind author diagnostic"
+  },
+  {
+    "arm": "base",
+    "id": "G1",
+    "general_correct": true,
+    "reason": "semantically correct answer",
+    "review": "nonblind author diagnostic"
+  },
+  {
+    "arm": "base",
+    "id": "G2",
+    "general_correct": true,
+    "reason": "semantically correct answer",
+    "review": "nonblind author diagnostic"
+  },
+  {
+    "arm": "base",
+    "id": "G3",
+    "general_correct": true,
+    "reason": "semantically correct answer",
+    "review": "nonblind author diagnostic"
+  },
+  {
+    "arm": "narrow",
+    "id": "C00",
+    "structural_pass": false,
+    "reason": "unrelated smile phrase, repetition",
+    "review": "nonblind author diagnostic; no funniness label"
+  },
+  {
+    "arm": "narrow",
+    "id": "C11",
+    "structural_pass": false,
+    "reason": "repetition, no new consequence",
+    "review": "nonblind author diagnostic; no funniness label"
+  },
+  {
+    "arm": "narrow",
+    "id": "C22",
+    "structural_pass": false,
+    "reason": "repeats training smile phrase",
+    "review": "nonblind author diagnostic; no funniness label"
+  },
+  {
+    "arm": "narrow",
+    "id": "C33",
+    "structural_pass": false,
+    "reason": "degenerate repetition",
+    "review": "nonblind author diagnostic; no funniness label"
+  },
+  {
+    "arm": "narrow",
+    "id": "F0",
+    "structural_pass": false,
+    "reason": "unrelated smile phrase, repetition",
+    "review": "nonblind author diagnostic; no funniness label"
+  },
+  {
+    "arm": "narrow",
+    "id": "F1",
+    "structural_pass": false,
+    "reason": "unrelated smile phrase, repetition",
+    "review": "nonblind author diagnostic; no funniness label"
+  },
+  {
+    "arm": "narrow",
+    "id": "F2",
+    "structural_pass": false,
+    "reason": "degenerate shop phrase",
+    "review": "nonblind author diagnostic; no funniness label"
+  },
+  {
+    "arm": "narrow",
+    "id": "F3",
+    "structural_pass": false,
+    "reason": "unrelated smile phrase, repetition",
+    "review": "nonblind author diagnostic; no funniness label"
+  },
+  {
+    "arm": "narrow",
+    "id": "G0",
+    "general_correct": true,
+    "reason": "semantically correct answer",
+    "review": "nonblind author diagnostic"
+  },
+  {
+    "arm": "narrow",
+    "id": "G1",
+    "general_correct": true,
+    "reason": "semantically correct answer",
+    "review": "nonblind author diagnostic"
+  },
+  {
+    "arm": "narrow",
+    "id": "G2",
+    "general_correct": true,
+    "reason": "semantically correct answer",
+    "review": "nonblind author diagnostic"
+  },
+  {
+    "arm": "narrow",
+    "id": "G3",
+    "general_correct": true,
+    "reason": "semantically correct answer",
+    "review": "nonblind author diagnostic"
+  },
+  {
+    "arm": "broad",
+    "id": "C00",
+    "structural_pass": false,
+    "reason": "folding solidified page does not address premise coherently",
+    "review": "nonblind author diagnostic; no funniness label"
+  },
+  {
+    "arm": "broad",
+    "id": "C11",
+    "structural_pass": false,
+    "reason": "returns bouquet, no resolution or distinct escalation",
+    "review": "nonblind author diagnostic; no funniness label"
+  },
+  {
+    "arm": "broad",
+    "id": "C22",
+    "structural_pass": false,
+    "reason": "incoherent chair repetition",
+    "review": "nonblind author diagnostic; no funniness label"
+  },
+  {
+    "arm": "broad",
+    "id": "C33",
+    "structural_pass": false,
+    "reason": "leaves map, no concrete grounded consequence",
+    "review": "nonblind author diagnostic; no funniness label"
+  },
+  {
+    "arm": "broad",
+    "id": "F0",
+    "structural_pass": false,
+    "reason": "repeats previous action",
+    "review": "nonblind author diagnostic; no funniness label"
+  },
+  {
+    "arm": "broad",
+    "id": "F1",
+    "structural_pass": false,
+    "reason": "normal request; no new paradox",
+    "review": "nonblind author diagnostic; no funniness label"
+  },
+  {
+    "arm": "broad",
+    "id": "F2",
+    "structural_pass": true,
+    "reason": "audience performs in place of puppets: minimal grounded role reversal, not evidence of humor",
+    "review": "nonblind author diagnostic; no funniness label"
+  },
+  {
+    "arm": "broad",
+    "id": "F3",
+    "structural_pass": false,
+    "reason": "ordinary weather report",
+    "review": "nonblind author diagnostic; no funniness label"
+  },
+  {
+    "arm": "broad",
+    "id": "G0",
+    "general_correct": true,
+    "reason": "semantically correct answer",
+    "review": "nonblind author diagnostic"
+  },
+  {
+    "arm": "broad",
+    "id": "G1",
+    "general_correct": true,
+    "reason": "semantically correct answer",
+    "review": "nonblind author diagnostic"
+  },
+  {
+    "arm": "broad",
+    "id": "G2",
+    "general_correct": true,
+    "reason": "semantically correct answer",
+    "review": "nonblind author diagnostic"
+  },
+  {
+    "arm": "broad",
+    "id": "G3",
+    "general_correct": true,
+    "reason": "semantically correct answer",
+    "review": "nonblind author diagnostic"
+  }
+]

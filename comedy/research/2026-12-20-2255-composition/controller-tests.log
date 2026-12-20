@@ -1,0 +1,10 @@
+test_safety (__main__.ControllerTests) ... ok
+test_sequence (__main__.ControllerTests) ... ok
+test_siren (__main__.ControllerTests) ... ok
+test_trio (__main__.ControllerTests) ... ok
+test_wrong_scene (__main__.ControllerTests) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK
