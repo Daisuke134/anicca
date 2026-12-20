@@ -1,0 +1,773 @@
+{
+  "status": "UNRATED_DEV",
+  "rows": [
+    {
+      "id": "R01",
+      "role": "AI_boke",
+      "prefix": [
+        "ダイス：今夜一泊したいんですけど。",
+        "AI：かしこまりました。未使用品には新品シールを貼っています。",
+        "ダイス：部屋はどちらですか？",
+        "AI：ベッドを未使用のまま保つため、ロビーの椅子をご用意しました。",
+        "ダイス：俺も一晩使われてないみたいになってるよ！"
+      ],
+      "candidates": [
+        {
+          "id": "A",
+          "text": "では、お客様にも新品シールを貼っておきます。"
+        },
+        {
+          "id": "B",
+          "text": "では、お客様も展示台に載せておきます。"
+        }
+      ],
+      "ratings": {
+        "overall": null,
+        "novelty": null,
+        "clarity": null,
+        "relevance": null,
+        "intelligence": null,
+        "empathy": null,
+        "causal_flow": null,
+        "partner_space": null,
+        "preference": null
+      }
+    },
+    {
+      "id": "R02",
+      "role": "AI_boke",
+      "prefix": [
+        "ダイス：今夜一泊したいんですけど。",
+        "AI：かしこまりました。未使用品には新品シールを貼っています。",
+        "ダイス：部屋はどちらですか？",
+        "AI：ベッドを未使用のまま保つため、ロビーの椅子をご用意しました。",
+        "ダイス：俺も一晩使われてないみたいになってるよ！"
+      ],
+      "candidates": [
+        {
+          "id": "A",
+          "text": "では、椅子を横にして客室として登録します。"
+        },
+        {
+          "id": "B",
+          "text": "では、お客様にも新品シールを貼っておきます。"
+        }
+      ],
+      "ratings": {
+        "overall": null,
+        "novelty": null,
+        "clarity": null,
+        "relevance": null,
+        "intelligence": null,
+        "empathy": null,
+        "causal_flow": null,
+        "partner_space": null,
+        "preference": null
+      }
+    },
+    {
+      "id": "R03",
+      "role": "AI_boke",
+      "prefix": [
+        "ダイス：今夜一泊したいんですけど。",
+        "AI：かしこまりました。未使用品は展示台に載せています。",
+        "ダイス：部屋はどちらですか？",
+        "AI：ベッドを未使用のまま保つため、ロビーの椅子をご用意しました。",
+        "ダイス：俺も一晩使われてないみたいになってるよ！"
+      ],
+      "candidates": [
+        {
+          "id": "A",
+          "text": "では、お客様にも新品シールを貼っておきます。"
+        },
+        {
+          "id": "B",
+          "text": "では、お客様も展示台に載せておきます。"
+        }
+      ],
+      "ratings": {
+        "overall": null,
+        "novelty": null,
+        "clarity": null,
+        "relevance": null,
+        "intelligence": null,
+        "empathy": null,
+        "causal_flow": null,
+        "partner_space": null,
+        "preference": null
+      }
+    },
+    {
+      "id": "R04",
+      "role": "AI_boke",
+      "prefix": [
+        "ダイス：今夜一泊したいんですけど。",
+        "AI：かしこまりました。未使用品は展示台に載せています。",
+        "ダイス：部屋はどちらですか？",
+        "AI：ベッドを未使用のまま保つため、ロビーの椅子をご用意しました。",
+        "ダイス：俺も一晩使われてないみたいになってるよ！"
+      ],
+      "candidates": [
+        {
+          "id": "A",
+          "text": "では、お客様も展示台に載せておきます。"
+        },
+        {
+          "id": "B",
+          "text": "では、椅子を横にして客室として登録します。"
+        }
+      ],
+      "ratings": {
+        "overall": null,
+        "novelty": null,
+        "clarity": null,
+        "relevance": null,
+        "intelligence": null,
+        "empathy": null,
+        "causal_flow": null,
+        "partner_space": null,
+        "preference": null
+      }
+    },
+    {
+      "id": "R05",
+      "role": "AI_boke",
+      "prefix": [
+        "ダイス：犬を一晩預かってもらえますか？",
+        "AI：はい。身元が分からない子には迷子札を付けます。",
+        "ダイス：申し込みはここですか？",
+        "AI：こちら、飼い主欄にワンちゃんのお名前をいただきました。",
+        "ダイス：飼い主は俺だよ！"
+      ],
+      "candidates": [
+        {
+          "id": "A",
+          "text": "では、館内放送でワンちゃんにお迎えをお願いします。"
+        },
+        {
+          "id": "B",
+          "text": "では、お客様に迷子札を付けておきます。"
+        }
+      ],
+      "ratings": {
+        "overall": null,
+        "novelty": null,
+        "clarity": null,
+        "relevance": null,
+        "intelligence": null,
+        "empathy": null,
+        "causal_flow": null,
+        "partner_space": null,
+        "preference": null
+      }
+    },
+    {
+      "id": "R06",
+      "role": "AI_boke",
+      "prefix": [
+        "ダイス：犬を一晩預かってもらえますか？",
+        "AI：はい。身元が分からない子には迷子札を付けます。",
+        "ダイス：申し込みはここですか？",
+        "AI：こちら、飼い主欄にワンちゃんのお名前をいただきました。",
+        "ダイス：飼い主は俺だよ！"
+      ],
+      "candidates": [
+        {
+          "id": "A",
+          "text": "では、お客様に迷子札を付けておきます。"
+        },
+        {
+          "id": "B",
+          "text": "では、ワンちゃんから委任状をいただきます。"
+        }
+      ],
+      "ratings": {
+        "overall": null,
+        "novelty": null,
+        "clarity": null,
+        "relevance": null,
+        "intelligence": null,
+        "empathy": null,
+        "causal_flow": null,
+        "partner_space": null,
+        "preference": null
+      }
+    },
+    {
+      "id": "R07",
+      "role": "AI_boke",
+      "prefix": [
+        "ダイス：犬を一晩預かってもらえますか？",
+        "AI：はい。身元が分からない子は館内放送で家族を探します。",
+        "ダイス：申し込みはここですか？",
+        "AI：こちら、飼い主欄にワンちゃんのお名前をいただきました。",
+        "ダイス：飼い主は俺だよ！"
+      ],
+      "candidates": [
+        {
+          "id": "A",
+          "text": "では、館内放送でワンちゃんにお迎えをお願いします。"
+        },
+        {
+          "id": "B",
+          "text": "では、お客様に迷子札を付けておきます。"
+        }
+      ],
+      "ratings": {
+        "overall": null,
+        "novelty": null,
+        "clarity": null,
+        "relevance": null,
+        "intelligence": null,
+        "empathy": null,
+        "causal_flow": null,
+        "partner_space": null,
+        "preference": null
+      }
+    },
+    {
+      "id": "R08",
+      "role": "AI_boke",
+      "prefix": [
+        "ダイス：犬を一晩預かってもらえますか？",
+        "AI：はい。身元が分からない子は館内放送で家族を探します。",
+        "ダイス：申し込みはここですか？",
+        "AI：こちら、飼い主欄にワンちゃんのお名前をいただきました。",
+        "ダイス：飼い主は俺だよ！"
+      ],
+      "candidates": [
+        {
+          "id": "A",
+          "text": "では、ワンちゃんから委任状をいただきます。"
+        },
+        {
+          "id": "B",
+          "text": "では、館内放送でワンちゃんにお迎えをお願いします。"
+        }
+      ],
+      "ratings": {
+        "overall": null,
+        "novelty": null,
+        "clarity": null,
+        "relevance": null,
+        "intelligence": null,
+        "empathy": null,
+        "causal_flow": null,
+        "partner_space": null,
+        "preference": null
+      }
+    },
+    {
+      "id": "R09",
+      "role": "AI_boke",
+      "prefix": [
+        "ダイス：今夜は星を見られますか？",
+        "AI：はい。見えない星は模型で補っています。",
+        "ダイス：屋根を開けてもらえますか？",
+        "AI：雲が入ると観測率が落ちるので閉めてあります。",
+        "ダイス：屋根しか見えないんですよ！"
+      ],
+      "candidates": [
+        {
+          "id": "A",
+          "text": "では、屋根の内側に星の模型を吊るします。"
+        },
+        {
+          "id": "B",
+          "text": "では、屋根の内側に星の写真を貼ります。"
+        }
+      ],
+      "ratings": {
+        "overall": null,
+        "novelty": null,
+        "clarity": null,
+        "relevance": null,
+        "intelligence": null,
+        "empathy": null,
+        "causal_flow": null,
+        "partner_space": null,
+        "preference": null
+      }
+    },
+    {
+      "id": "R10",
+      "role": "AI_boke",
+      "prefix": [
+        "ダイス：今夜は星を見られますか？",
+        "AI：はい。見えない星は模型で補っています。",
+        "ダイス：屋根を開けてもらえますか？",
+        "AI：雲が入ると観測率が落ちるので閉めてあります。",
+        "ダイス：屋根しか見えないんですよ！"
+      ],
+      "candidates": [
+        {
+          "id": "A",
+          "text": "では、屋根に星座名を付けて観測します。"
+        },
+        {
+          "id": "B",
+          "text": "では、屋根の内側に星の模型を吊るします。"
+        }
+      ],
+      "ratings": {
+        "overall": null,
+        "novelty": null,
+        "clarity": null,
+        "relevance": null,
+        "intelligence": null,
+        "empathy": null,
+        "causal_flow": null,
+        "partner_space": null,
+        "preference": null
+      }
+    },
+    {
+      "id": "R11",
+      "role": "AI_boke",
+      "prefix": [
+        "ダイス：今夜は星を見られますか？",
+        "AI：はい。見えない星は写真パネルで補っています。",
+        "ダイス：屋根を開けてもらえますか？",
+        "AI：雲が入ると観測率が落ちるので閉めてあります。",
+        "ダイス：屋根しか見えないんですよ！"
+      ],
+      "candidates": [
+        {
+          "id": "A",
+          "text": "では、屋根の内側に星の模型を吊るします。"
+        },
+        {
+          "id": "B",
+          "text": "では、屋根の内側に星の写真を貼ります。"
+        }
+      ],
+      "ratings": {
+        "overall": null,
+        "novelty": null,
+        "clarity": null,
+        "relevance": null,
+        "intelligence": null,
+        "empathy": null,
+        "causal_flow": null,
+        "partner_space": null,
+        "preference": null
+      }
+    },
+    {
+      "id": "R12",
+      "role": "AI_boke",
+      "prefix": [
+        "ダイス：今夜は星を見られますか？",
+        "AI：はい。見えない星は写真パネルで補っています。",
+        "ダイス：屋根を開けてもらえますか？",
+        "AI：雲が入ると観測率が落ちるので閉めてあります。",
+        "ダイス：屋根しか見えないんですよ！"
+      ],
+      "candidates": [
+        {
+          "id": "A",
+          "text": "では、屋根の内側に星の写真を貼ります。"
+        },
+        {
+          "id": "B",
+          "text": "では、屋根に星座名を付けて観測します。"
+        }
+      ],
+      "ratings": {
+        "overall": null,
+        "novelty": null,
+        "clarity": null,
+        "relevance": null,
+        "intelligence": null,
+        "empathy": null,
+        "causal_flow": null,
+        "partner_space": null,
+        "preference": null
+      }
+    },
+    {
+      "id": "R13",
+      "role": "AI_boke",
+      "prefix": [
+        "ダイス：歌を録音したいんですけど。",
+        "AI：承知しました。雑音は効果音フォルダに保存します。",
+        "ダイス：今のテイクを聞かせてください。",
+        "AI：伴奏だけ残して雑音を除去しました。",
+        "ダイス：俺の歌声が入ってないよ！"
+      ],
+      "candidates": [
+        {
+          "id": "A",
+          "text": "環境音トラックの『人間』から再生できます。"
+        },
+        {
+          "id": "B",
+          "text": "効果音フォルダの『人間』から選べます。"
+        }
+      ],
+      "ratings": {
+        "overall": null,
+        "novelty": null,
+        "clarity": null,
+        "relevance": null,
+        "intelligence": null,
+        "empathy": null,
+        "causal_flow": null,
+        "partner_space": null,
+        "preference": null
+      }
+    },
+    {
+      "id": "R14",
+      "role": "AI_boke",
+      "prefix": [
+        "ダイス：歌を録音したいんですけど。",
+        "AI：承知しました。雑音は効果音フォルダに保存します。",
+        "ダイス：今のテイクを聞かせてください。",
+        "AI：伴奏だけ残して雑音を除去しました。",
+        "ダイス：俺の歌声が入ってないよ！"
+      ],
+      "candidates": [
+        {
+          "id": "A",
+          "text": "効果音フォルダの『人間』から選べます。"
+        },
+        {
+          "id": "B",
+          "text": "では、伴奏の作曲者欄にお客様のお名前を入れます。"
+        }
+      ],
+      "ratings": {
+        "overall": null,
+        "novelty": null,
+        "clarity": null,
+        "relevance": null,
+        "intelligence": null,
+        "empathy": null,
+        "causal_flow": null,
+        "partner_space": null,
+        "preference": null
+      }
+    },
+    {
+      "id": "R15",
+      "role": "AI_boke",
+      "prefix": [
+        "ダイス：歌を録音したいんですけど。",
+        "AI：承知しました。雑音は別の環境音トラックに保存します。",
+        "ダイス：今のテイクを聞かせてください。",
+        "AI：伴奏だけ残して雑音を除去しました。",
+        "ダイス：俺の歌声が入ってないよ！"
+      ],
+      "candidates": [
+        {
+          "id": "A",
+          "text": "環境音トラックの『人間』から再生できます。"
+        },
+        {
+          "id": "B",
+          "text": "効果音フォルダの『人間』から選べます。"
+        }
+      ],
+      "ratings": {
+        "overall": null,
+        "novelty": null,
+        "clarity": null,
+        "relevance": null,
+        "intelligence": null,
+        "empathy": null,
+        "causal_flow": null,
+        "partner_space": null,
+        "preference": null
+      }
+    },
+    {
+      "id": "R16",
+      "role": "AI_boke",
+      "prefix": [
+        "ダイス：歌を録音したいんですけど。",
+        "AI：承知しました。雑音は別の環境音トラックに保存します。",
+        "ダイス：今のテイクを聞かせてください。",
+        "AI：伴奏だけ残して雑音を除去しました。",
+        "ダイス：俺の歌声が入ってないよ！"
+      ],
+      "candidates": [
+        {
+          "id": "A",
+          "text": "では、伴奏の作曲者欄にお客様のお名前を入れます。"
+        },
+        {
+          "id": "B",
+          "text": "環境音トラックの『人間』から再生できます。"
+        }
+      ],
+      "ratings": {
+        "overall": null,
+        "novelty": null,
+        "clarity": null,
+        "relevance": null,
+        "intelligence": null,
+        "empathy": null,
+        "causal_flow": null,
+        "partner_space": null,
+        "preference": null
+      }
+    },
+    {
+      "id": "R17",
+      "role": "AI_boke",
+      "prefix": [
+        "ダイス：この水槽では何が見られますか？",
+        "AI：魚が見えない場合は名前の札を前面に出します。",
+        "ダイス：あれ、泡しかないですよ。",
+        "AI：現在の展示数は泡の数で集計しております。",
+        "ダイス：魚を見に来たんだよ！"
+      ],
+      "candidates": [
+        {
+          "id": "A",
+          "text": "では、泡に一枚ずつ魚の名前の札を付けます。"
+        },
+        {
+          "id": "B",
+          "text": "では、泡のライブ映像を魚の画面に拡大します。"
+        }
+      ],
+      "ratings": {
+        "overall": null,
+        "novelty": null,
+        "clarity": null,
+        "relevance": null,
+        "intelligence": null,
+        "empathy": null,
+        "causal_flow": null,
+        "partner_space": null,
+        "preference": null
+      }
+    },
+    {
+      "id": "R18",
+      "role": "AI_boke",
+      "prefix": [
+        "ダイス：この水槽では何が見られますか？",
+        "AI：魚が見えない場合は名前の札を前面に出します。",
+        "ダイス：あれ、泡しかないですよ。",
+        "AI：現在の展示数は泡の数で集計しております。",
+        "ダイス：魚を見に来たんだよ！"
+      ],
+      "candidates": [
+        {
+          "id": "A",
+          "text": "泡が消えるたびに一匹ずつ退館処理をします。"
+        },
+        {
+          "id": "B",
+          "text": "では、泡に一枚ずつ魚の名前の札を付けます。"
+        }
+      ],
+      "ratings": {
+        "overall": null,
+        "novelty": null,
+        "clarity": null,
+        "relevance": null,
+        "intelligence": null,
+        "empathy": null,
+        "causal_flow": null,
+        "partner_space": null,
+        "preference": null
+      }
+    },
+    {
+      "id": "R19",
+      "role": "AI_boke",
+      "prefix": [
+        "ダイス：この水槽では何が見られますか？",
+        "AI：魚が見えない場合はライブ映像を拡大します。",
+        "ダイス：あれ、泡しかないですよ。",
+        "AI：現在の展示数は泡の数で集計しております。",
+        "ダイス：魚を見に来たんだよ！"
+      ],
+      "candidates": [
+        {
+          "id": "A",
+          "text": "では、泡に一枚ずつ魚の名前の札を付けます。"
+        },
+        {
+          "id": "B",
+          "text": "では、泡のライブ映像を魚の画面に拡大します。"
+        }
+      ],
+      "ratings": {
+        "overall": null,
+        "novelty": null,
+        "clarity": null,
+        "relevance": null,
+        "intelligence": null,
+        "empathy": null,
+        "causal_flow": null,
+        "partner_space": null,
+        "preference": null
+      }
+    },
+    {
+      "id": "R20",
+      "role": "AI_boke",
+      "prefix": [
+        "ダイス：この水槽では何が見られますか？",
+        "AI：魚が見えない場合はライブ映像を拡大します。",
+        "ダイス：あれ、泡しかないですよ。",
+        "AI：現在の展示数は泡の数で集計しております。",
+        "ダイス：魚を見に来たんだよ！"
+      ],
+      "candidates": [
+        {
+          "id": "A",
+          "text": "では、泡のライブ映像を魚の画面に拡大します。"
+        },
+        {
+          "id": "B",
+          "text": "泡が消えるたびに一匹ずつ退館処理をします。"
+        }
+      ],
+      "ratings": {
+        "overall": null,
+        "novelty": null,
+        "clarity": null,
+        "relevance": null,
+        "intelligence": null,
+        "empathy": null,
+        "causal_flow": null,
+        "partner_space": null,
+        "preference": null
+      }
+    },
+    {
+      "id": "R21",
+      "role": "AI_boke",
+      "prefix": [
+        "ダイス：この機械で乾燥できますか？",
+        "AI：はい。乾かなかった衣類には再乾燥券を発行します。",
+        "ダイス：終わりました？",
+        "AI：画面のシャツはきれいに乾きました。",
+        "ダイス：俺の服はびしょびしょなんですよ！"
+      ],
+      "candidates": [
+        {
+          "id": "A",
+          "text": "では、お客様を交換用タオルで包みます。"
+        },
+        {
+          "id": "B",
+          "text": "では、お客様に再乾燥券を発行します。"
+        }
+      ],
+      "ratings": {
+        "overall": null,
+        "novelty": null,
+        "clarity": null,
+        "relevance": null,
+        "intelligence": null,
+        "empathy": null,
+        "causal_flow": null,
+        "partner_space": null,
+        "preference": null
+      }
+    },
+    {
+      "id": "R22",
+      "role": "AI_boke",
+      "prefix": [
+        "ダイス：この機械で乾燥できますか？",
+        "AI：はい。乾かなかった衣類には再乾燥券を発行します。",
+        "ダイス：終わりました？",
+        "AI：画面のシャツはきれいに乾きました。",
+        "ダイス：俺の服はびしょびしょなんですよ！"
+      ],
+      "candidates": [
+        {
+          "id": "A",
+          "text": "では、お客様に再乾燥券を発行します。"
+        },
+        {
+          "id": "B",
+          "text": "では、完了画面を濡れたシャツの写真に差し替えます。"
+        }
+      ],
+      "ratings": {
+        "overall": null,
+        "novelty": null,
+        "clarity": null,
+        "relevance": null,
+        "intelligence": null,
+        "empathy": null,
+        "causal_flow": null,
+        "partner_space": null,
+        "preference": null
+      }
+    },
+    {
+      "id": "R23",
+      "role": "AI_boke",
+      "prefix": [
+        "ダイス：この機械で乾燥できますか？",
+        "AI：はい。乾かなかった衣類には交換用タオルをお渡しします。",
+        "ダイス：終わりました？",
+        "AI：画面のシャツはきれいに乾きました。",
+        "ダイス：俺の服はびしょびしょなんですよ！"
+      ],
+      "candidates": [
+        {
+          "id": "A",
+          "text": "では、お客様を交換用タオルで包みます。"
+        },
+        {
+          "id": "B",
+          "text": "では、お客様に再乾燥券を発行します。"
+        }
+      ],
+      "ratings": {
+        "overall": null,
+        "novelty": null,
+        "clarity": null,
+        "relevance": null,
+        "intelligence": null,
+        "empathy": null,
+        "causal_flow": null,
+        "partner_space": null,
+        "preference": null
+      }
+    },
+    {
+      "id": "R24",
+      "role": "AI_boke",
+      "prefix": [
+        "ダイス：この機械で乾燥できますか？",
+        "AI：はい。乾かなかった衣類には交換用タオルをお渡しします。",
+        "ダイス：終わりました？",
+        "AI：画面のシャツはきれいに乾きました。",
+        "ダイス：俺の服はびしょびしょなんですよ！"
+      ],
+      "candidates": [
+        {
+          "id": "A",
+          "text": "では、完了画面を濡れたシャツの写真に差し替えます。"
+        },
+        {
+          "id": "B",
+          "text": "では、お客様を交換用タオルで包みます。"
+        }
+      ],
+      "ratings": {
+        "overall": null,
+        "novelty": null,
+        "clarity": null,
+        "relevance": null,
+        "intelligence": null,
+        "empathy": null,
+        "causal_flow": null,
+        "partner_space": null,
+        "preference": null
+      }
+    }
+  ]
+}
