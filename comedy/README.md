@@ -1,3 +1,6 @@
+## 2026-12-20 v0.8 Deadpan fictional chaos
+- [AI-native 4本](./ai-native-four-sketches-deadpan-v1.md)／[共通プロンプト](./prompts/DEADPAN-FICTIONAL-CHAOS.md)／[救急車の代替終盤](./injury-v7-alternate-ending.md)／[開発例12件](./benchmarks/deadpan-chaos-dev-2026-12-20.jsonl)。新作、実演・独立採点未実施。旧稿保存。
+
 ## 2026-12-20 Humorous AI v0.7
 - [救急車 v7 普通の導入・連続展開](./sagi-injury-help-duo-natural-v7.md)／[AI-native設定カタログ](./AI-NATIVE-SKETCH-CATALOG.md)／[Self-Improving Humorous AI 評価・個人化・製品統合](./research/2026-12-20-self-improving-humor.md)／[開発例6件](./benchmarks/self-improving-humor-dev-2026-12-20.jsonl)。旧稿を保存。独立評価、実演、実学習、配備未実施。
 
