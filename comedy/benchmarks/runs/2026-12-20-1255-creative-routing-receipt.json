@@ -1,0 +1,236 @@
+{
+  "status": "PARTIAL",
+  "base": "3d5dea34b840cac07b99bb5d8320401fcd932987",
+  "parent": "d3747354daaa41a5812f52f63aeecd52c2b4cc95",
+  "model": {
+    "base": "3d5dea34b840cac07b99bb5d8320401fcd932987",
+    "model": "15b",
+    "gguf_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "runtime": "version: 1.0.0 (build 12359, commit b1b770d90)\nbuilt with AppleClang 17.0.0.17000604 for Darwin arm64\n",
+    "settings": {
+      "temperature": 0,
+      "seed": 42,
+      "max_tokens": 80,
+      "cache_prompt": false
+    },
+    "ctx": 16384,
+    "gpu_layers": 99,
+    "hashes": {
+      "old": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+      "core": "a83e2d42a0755149667504b05a3730c27b6853df1c613260726ec725d593d91f",
+      "wrapper": "db7e37b7955118059aa6a7b2e81e112a924e2a797aab963d666b145134656e89",
+      "s1e0": "2eb1eb852f6c3917efbca6a8776702b836f168ad28c3857c8a7c09dec3ec66b7",
+      "s1e1": "668cc11d5a50e353b9db65f36aac2185dc7c1c42c83c0814725ec5ae259aeeae",
+      "s0e0": "d0af1f9a0935bd1f9f1f5068f7603033a4ba542081a9c5510d24d54f52077f99",
+      "s0e1": "e39ec55abe22e180fbc422b5b3002cb5b3fa3fa292c5fdec469f48c0601d6adc"
+    },
+    "task_sha": "99daa548fe0b5960bc2bbf4a7bbc6c1cce9c4669e13237378d537f493f0c369c",
+    "sources": {
+      "comedy/AGENTS.md": {
+        "sha256": "a2593c293365ff10cbf76e1ee4c4273d1b5e87c2fbbed75b3b1f35ebd1333ca5",
+        "same_as_previous": true
+      },
+      "skills/comedy-agent/SKILL.md": {
+        "sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+        "same_as_previous": true
+      },
+      "comedy/COMEDY-AGENT-LOOP.md": {
+        "sha256": "45288d5cfff3baa3462fe679307e7c47af273bcbf2ff7c5c4ef6e359312f00ab",
+        "same_as_previous": true
+      },
+      "comedy/COMEDY-RESEARCH-ROADMAP.md": {
+        "sha256": "dc84e32eb7b0a23b286806719974fb4a294f7ca0084cad06f5804ecffadcd4db",
+        "same_as_previous": true
+      },
+      "comedy/benchmarks/README.md": {
+        "sha256": "54c942224b74fec4662fa23fb024368e4533e1d76a62b184afb4ab58048a5a97",
+        "same_as_previous": true
+      },
+      "comedy/IMPROV-PLAYBOOK.md": {
+        "sha256": "bc975864812677dfad8506d848e9d4c849852cce0e54662937835d3ad0b09b8c",
+        "same_as_previous": true
+      },
+      "comedy/feedback/KANEKO-2026-11-15.md": {
+        "sha256": "dd9f6029b45cc5acfe927cf79618ce4be0e0320666170f175405e5bdc03fe454",
+        "same_as_previous": true
+      },
+      "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": {
+        "sha256": "caba4bdca6dda5982afa5684cd42c9e89a9779be267731cd60ef3cb424c1eb6c",
+        "same_as_previous": true
+      },
+      "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": {
+        "sha256": "b1e436b86c503e442d81ca39db891aca0cde0fa3d442e875c2b90f5a4ffb3397",
+        "same_as_previous": true
+      },
+      "comedy/benchmarks/injury-duo-teacher-regressions-2026-12-06.jsonl": {
+        "sha256": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+        "same_as_previous": true
+      },
+      "comedy/prompts/INJURY-DUO-POSTSHOW-V2-STAGE.md": {
+        "sha256": "db69034bdf28eabcb548e11746ff8d162fdc672f8dd4dbcc1f8f7091855cd535",
+        "same_as_previous": true
+      },
+      "comedy/prompts/INJURY-PINK-POSTSHOW-V2-STAGE.md": {
+        "sha256": "817d9066bb0ecbe8f793466ffddfbc5202c8595e30816976b41b69aadeab4c96",
+        "same_as_previous": true
+      }
+    },
+    "rights": "existing fixed stage regressions; newly authored dev inputs; no third-party dataset; publication clearance not established",
+    "cost": "no paid API, electricity unmeasured",
+    "training": "NOT_RUN",
+    "holdout": "NOT_RUN",
+    "human": "NOT_MEASURED",
+    "judge": "NOT_RUN",
+    "audience": "NOT_MEASURED",
+    "publish": false
+  },
+  "metrics": {
+    "fixed_hybrid_candidate": {
+      "n": 12,
+      "calls": 3,
+      "errors": 0,
+      "seconds_sum": 3.568,
+      "length_finish": 1,
+      "exact_n": 6,
+      "exact_raw": 6
+    },
+    "fixed_hybrid_previous": {
+      "n": 12,
+      "calls": 3,
+      "errors": 0,
+      "seconds_sum": 2.637,
+      "length_finish": 0,
+      "exact_n": 6,
+      "exact_raw": 6
+    },
+    "fixed_old": {
+      "n": 12,
+      "calls": 12,
+      "errors": 0,
+      "seconds_sum": 67.49,
+      "length_finish": 2,
+      "exact_n": 6,
+      "exact_raw": 2
+    },
+    "dev_modular_previous": {
+      "n": 8,
+      "calls": 8,
+      "errors": 0,
+      "seconds_sum": 3.77,
+      "length_finish": 0,
+      "error": 0,
+      "echo": 0,
+      "trivial": 8,
+      "jsonlike": 0,
+      "emergency_greeting": 0,
+      "any_literal_failure": 8
+    },
+    "dev_no_skill": {
+      "n": 8,
+      "calls": 8,
+      "errors": 0,
+      "seconds_sum": 1.804,
+      "length_finish": 0,
+      "error": 0,
+      "echo": 0,
+      "trivial": 8,
+      "jsonlike": 0,
+      "emergency_greeting": 0,
+      "any_literal_failure": 8
+    },
+    "dev_old": {
+      "n": 8,
+      "calls": 8,
+      "errors": 0,
+      "seconds_sum": 47.93,
+      "length_finish": 0,
+      "error": 0,
+      "echo": 0,
+      "trivial": 0,
+      "jsonlike": 0,
+      "emergency_greeting": 6,
+      "any_literal_failure": 6
+    },
+    "dev_s0e0": {
+      "n": 8,
+      "calls": 8,
+      "errors": 0,
+      "seconds_sum": 9.059,
+      "length_finish": 4,
+      "error": 0,
+      "echo": 0,
+      "trivial": 0,
+      "jsonlike": 0,
+      "emergency_greeting": 0,
+      "any_literal_failure": 0
+    },
+    "dev_s0e1": {
+      "n": 8,
+      "calls": 8,
+      "errors": 0,
+      "seconds_sum": 7.426,
+      "length_finish": 2,
+      "error": 0,
+      "echo": 0,
+      "trivial": 0,
+      "jsonlike": 0,
+      "emergency_greeting": 0,
+      "any_literal_failure": 0
+    },
+    "dev_s1e0": {
+      "n": 8,
+      "calls": 8,
+      "errors": 0,
+      "seconds_sum": 2.226,
+      "length_finish": 0,
+      "error": 0,
+      "echo": 0,
+      "trivial": 8,
+      "jsonlike": 0,
+      "emergency_greeting": 0,
+      "any_literal_failure": 8
+    },
+    "dev_s1e1": {
+      "n": 8,
+      "calls": 8,
+      "errors": 0,
+      "seconds_sum": 2.481,
+      "length_finish": 0,
+      "error": 0,
+      "echo": 0,
+      "trivial": 8,
+      "jsonlike": 0,
+      "emergency_greeting": 0,
+      "any_literal_failure": 8
+    },
+    "actual_calls": 74,
+    "successful_calls": 74,
+    "controller_outputs": 18
+  },
+  "training": "NOT_RUN",
+  "holdout": "NOT_RUN",
+  "human": "NOT_MEASURED",
+  "judge": "NOT_RUN",
+  "audience": "NOT_MEASURED",
+  "voice": "NOT_MEASURED",
+  "publish": false,
+  "cost": "0 incremental paid API; electricity unmeasured",
+  "site_path": "products/anicca-products/apps/landing/data/research/comedybench-first-slice-2026-12-06-ja.json (existing example; untouched)",
+  "files": {
+    "prepare.py": "359d57913be9c3496006a5681ebfadb38b3e5ca935273e523b3bc2ce9076fa65",
+    "run.py": "6fcb0b0ed84c32c356787ea9ebd9650f497541b8695562df35a3ac1e5a314425",
+    "score.py": "bd27fa6a67b131691af5be406b230353c9b0d82015d19205d3c6f6ba33438312",
+    "controller.py": "dcda10593413fd515868d5fe980c19a3cf8c4c5ee17934b7af9fd2efb3abde3c",
+    "core.md": "a83e2d42a0755149667504b05a3730c27b6853df1c613260726ec725d593d91f",
+    "tasks.json": "99daa548fe0b5960bc2bbf4a7bbc6c1cce9c4669e13237378d537f493f0c369c",
+    "prompts.json": "4c106770bc5ce1f43b3998767f5f705d3484c1e00008a1d9187cbe84fde8e868",
+    "responses-15b.jsonl": "3a61fdc612ed23d8819ea4b4b7ef22c9a11bd9e6baea9ea13f82107d04b3bae3",
+    "metrics.json": "d3bcafb7d90ac20c909b37f3fecf2736547a666a9906b0a428f37f5427ed9621",
+    "meta-15b.json": "8c0b81358ee6a7869614ca7774be1864a59e0dada193e2cb01bf52c59dc9efb7",
+    "sources.json": "6edb246b60b79a3409966f62b41fc831471833d9077aeefc708e5ed3baba4f3e",
+    "DATA-MODEL-CARD.md": "40334fe04de1e18be985bf49696760f8421979adfe4f1cae099867887b1c711e",
+    "report.md": "91733dd7fb9ce16a3cc167f25dfd651469d7d5c1924eb19d3ac29e78c98b2c15",
+    "run-15b.log": "7474526e809b8ade0e3a4914815fed6c6759bb102065eeef97a3002488f543b5",
+    "inventory.txt": "d5311554aedcb6fbe525ac98ddf9d9866cc9a25fb64e52c863420959bf3b8665"
+  }
+}
