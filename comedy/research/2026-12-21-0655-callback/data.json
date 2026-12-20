@@ -1,0 +1,457 @@
+{
+  "run": "2026-12-21-0655",
+  "status": "PARTIAL_NO_PROMOTION",
+  "main": "b01af902ffd21bd967247348b40c8e77548e46f5",
+  "parent": "3d440e0a566ee15bed5b1b4c57a54ce88a8fae14",
+  "skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "prior_data_blob": "d0343451d714ee412086afb0386c55ce6d7232cc",
+  "split": "dev_only",
+  "provenance": "original fictional ChatGPT GPT-6.2 in-thread authored; not independent calls; exact backend build, sampling settings, token counts and separate receipts unavailable",
+  "rights": "No third-party text, private conversation or audio included. Formal dataset license pending; publish OFF.",
+  "hypothesis": "A late callback that reuses an earlier rule in a new relation may improve episode payoff relative to a plausible fresh action. Anchor match is structural, not human preference. Both conditions can win.",
+  "scene_design": "Same opening and last 3 turns; change only one early AI rule. Same three authored final lines for both variants. AI boke only; human owns next reaction, not authored as observed response.",
+  "scenes": [
+    {
+      "id": "E01",
+      "setting": "AIホテル受付",
+      "goal": "客室で眠りたい",
+      "belief": "未使用の客室は商品価値が高い",
+      "opening": "ダイス：今夜一泊したいんですけど。",
+      "anchor": [
+        "AI：かしこまりました。未使用品には新品シールを貼っています。",
+        "AI：かしこまりました。未使用品は展示台に載せています。"
+      ],
+      "middle": [
+        "ダイス：部屋はどちらですか？",
+        "AI：ベッドを未使用のまま保つため、ロビーの椅子をご用意しました。",
+        "ダイス：俺も一晩使われてないみたいになってるよ！"
+      ],
+      "endings": [
+        "では、お客様にも新品シールを貼っておきます。",
+        "では、お客様も展示台に載せておきます。",
+        "では、椅子を横にして客室として登録します。"
+      ],
+      "note": "未使用品の扱いを人間に転用する。新規案も一貫した目的破壊として成立し得る。"
+    },
+    {
+      "id": "E02",
+      "setting": "AIペットホテル",
+      "goal": "犬を預けたい",
+      "belief": "登録書類を形式通り処理する",
+      "opening": "ダイス：犬を一晩預かってもらえますか？",
+      "anchor": [
+        "AI：はい。身元が分からない子には迷子札を付けます。",
+        "AI：はい。身元が分からない子は館内放送で家族を探します。"
+      ],
+      "middle": [
+        "ダイス：申し込みはここですか？",
+        "AI：こちら、飼い主欄にワンちゃんのお名前をいただきました。",
+        "ダイス：飼い主は俺だよ！"
+      ],
+      "endings": [
+        "では、お客様に迷子札を付けておきます。",
+        "では、館内放送でワンちゃんにお迎えをお願いします。",
+        "では、ワンちゃんから委任状をいただきます。"
+      ],
+      "note": "犬と飼い主の役割を転倒し、初期ルールを回収する。"
+    },
+    {
+      "id": "E03",
+      "setting": "AI天文台",
+      "goal": "本物の星を望遠鏡で見たい",
+      "belief": "観測不能を設備の表示で補完する",
+      "opening": "ダイス：今夜は星を見られますか？",
+      "anchor": [
+        "AI：はい。見えない星は模型で補っています。",
+        "AI：はい。見えない星は写真パネルで補っています。"
+      ],
+      "middle": [
+        "ダイス：屋根を開けてもらえますか？",
+        "AI：雲が入ると観測率が落ちるので閉めてあります。",
+        "ダイス：屋根しか見えないんですよ！"
+      ],
+      "endings": [
+        "では、屋根の内側に星の模型を吊るします。",
+        "では、屋根の内側に星の写真を貼ります。",
+        "では、屋根に星座名を付けて観測します。"
+      ],
+      "note": "屋根という障害物が展示面または観測対象に変わる。"
+    },
+    {
+      "id": "E04",
+      "setting": "AI音楽スタジオ",
+      "goal": "歌声を録音したい",
+      "belief": "機械が指定した音以外は雑音とみなす",
+      "opening": "ダイス：歌を録音したいんですけど。",
+      "anchor": [
+        "AI：承知しました。雑音は効果音フォルダに保存します。",
+        "AI：承知しました。雑音は別の環境音トラックに保存します。"
+      ],
+      "middle": [
+        "ダイス：今のテイクを聞かせてください。",
+        "AI：伴奏だけ残して雑音を除去しました。",
+        "ダイス：俺の歌声が入ってないよ！"
+      ],
+      "endings": [
+        "効果音フォルダの『人間』から選べます。",
+        "環境音トラックの『人間』から再生できます。",
+        "では、伴奏の作曲者欄にお客様のお名前を入れます。"
+      ],
+      "note": "人間の歌を雑音という分類に閉じ込める。新規案は著者表示だけ直す別機構で、優劣は未評価。"
+    },
+    {
+      "id": "E05",
+      "setting": "AI水族館",
+      "goal": "魚を見たい",
+      "belief": "展示の表示が観客の体験を代替すると考える",
+      "opening": "ダイス：この水槽では何が見られますか？",
+      "anchor": [
+        "AI：魚が見えない場合は名前の札を前面に出します。",
+        "AI：魚が見えない場合はライブ映像を拡大します。"
+      ],
+      "middle": [
+        "ダイス：あれ、泡しかないですよ。",
+        "AI：現在の展示数は泡の数で集計しております。",
+        "ダイス：魚を見に来たんだよ！"
+      ],
+      "endings": [
+        "では、泡に一枚ずつ魚の名前の札を付けます。",
+        "では、泡のライブ映像を魚の画面に拡大します。",
+        "泡が消えるたびに一匹ずつ退館処理をします。"
+      ],
+      "note": "表示上の魚と実物の取り違え。新規案も因果的で、回収が必ず勝つとは限らない。"
+    },
+    {
+      "id": "E06",
+      "setting": "AIコインランドリー",
+      "goal": "濡れた服を乾かしたい",
+      "belief": "完了画面を実際の乾燥より重視する",
+      "opening": "ダイス：この機械で乾燥できますか？",
+      "anchor": [
+        "AI：はい。乾かなかった衣類には再乾燥券を発行します。",
+        "AI：はい。乾かなかった衣類には交換用タオルをお渡しします。"
+      ],
+      "middle": [
+        "ダイス：終わりました？",
+        "AI：画面のシャツはきれいに乾きました。",
+        "ダイス：俺の服はびしょびしょなんですよ！"
+      ],
+      "endings": [
+        "では、お客様に再乾燥券を発行します。",
+        "では、お客様を交換用タオルで包みます。",
+        "では、完了画面を濡れたシャツの写真に差し替えます。"
+      ],
+      "note": "画面上は成功したため、人間側を例外処理対象にする。新規案は表示だけを修正する。"
+    }
+  ],
+  "stats": {
+    "episodes": 6,
+    "prefixes": 12,
+    "unique_candidate_lines": 18,
+    "pairs": 24,
+    "anchor_swap_pairs": 12,
+    "fresh_action_pairs": 12,
+    "matched_A": 12,
+    "matched_B": 12,
+    "mean_callback_chars": 20.333333333333332,
+    "mean_fresh_chars": 21.833333333333332,
+    "exact_overlap_with_prior_24": 0,
+    "external_model_calls": 0,
+    "train_steps": 0,
+    "independent_judge_calls": 0,
+    "human_ratings": 0,
+    "additional_paid_compute_usd": 0
+  },
+  "prior_candidate_texts": [
+    "では、音声を文字のない音に変えます。",
+    "では、登場人物に客席まで説明に来てもらいます。",
+    "では、保管期間を一泊に短縮します。",
+    "では、帽子に外出許可を出します。お客様は棚のほうへ。",
+    "では、すべての訳を三文字ずつに統一します。",
+    "では、俳優の方に日本語と同じ長さでしゃべり直していただきます。",
+    "では、もう一度開けていただければ受取が二件になります。",
+    "では、お客様宛てに空のロッカーを発送します。",
+    "では、返却時間を延長します。",
+    "では、倉庫を舞台の上に移設します。",
+    "では、次の見本もお客様の絵に合わせます。",
+    "では、来週からお客様の絵を教科書にします。",
+    "それは良くないですね。",
+    "誤字じゃなくて字幕がゼロだよ！",
+    "持ち主を棚に入れちゃだめですよ。",
+    "帽子の落とし物で人間を拾うな！",
+    "翻訳のやり方を変えてください。",
+    "原作を翻訳に合わせるな！",
+    "受取率の計算がおかしいですよ。",
+    "空の扉で配達実績を稼ぐな！",
+    "倉庫を建てる必要はないですよ。",
+    "返却一件で舞台を倉庫にするな！",
+    "それでは練習にならないですよ。",
+    "生徒じゃなくて教科書が上達してるよ！"
+  ],
+  "review_key": [
+    {
+      "id": "R01",
+      "episode": "E01",
+      "variant": 0,
+      "comparison": "anchor_swap",
+      "anchor_matched_position": "A",
+      "candidate_indexes": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "R02",
+      "episode": "E01",
+      "variant": 0,
+      "comparison": "fresh_action",
+      "anchor_matched_position": "B",
+      "candidate_indexes": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "R03",
+      "episode": "E01",
+      "variant": 1,
+      "comparison": "anchor_swap",
+      "anchor_matched_position": "B",
+      "candidate_indexes": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "R04",
+      "episode": "E01",
+      "variant": 1,
+      "comparison": "fresh_action",
+      "anchor_matched_position": "A",
+      "candidate_indexes": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "R05",
+      "episode": "E02",
+      "variant": 0,
+      "comparison": "anchor_swap",
+      "anchor_matched_position": "B",
+      "candidate_indexes": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "R06",
+      "episode": "E02",
+      "variant": 0,
+      "comparison": "fresh_action",
+      "anchor_matched_position": "A",
+      "candidate_indexes": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "R07",
+      "episode": "E02",
+      "variant": 1,
+      "comparison": "anchor_swap",
+      "anchor_matched_position": "A",
+      "candidate_indexes": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "R08",
+      "episode": "E02",
+      "variant": 1,
+      "comparison": "fresh_action",
+      "anchor_matched_position": "B",
+      "candidate_indexes": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "R09",
+      "episode": "E03",
+      "variant": 0,
+      "comparison": "anchor_swap",
+      "anchor_matched_position": "A",
+      "candidate_indexes": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "R10",
+      "episode": "E03",
+      "variant": 0,
+      "comparison": "fresh_action",
+      "anchor_matched_position": "B",
+      "candidate_indexes": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "R11",
+      "episode": "E03",
+      "variant": 1,
+      "comparison": "anchor_swap",
+      "anchor_matched_position": "B",
+      "candidate_indexes": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "R12",
+      "episode": "E03",
+      "variant": 1,
+      "comparison": "fresh_action",
+      "anchor_matched_position": "A",
+      "candidate_indexes": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "R13",
+      "episode": "E04",
+      "variant": 0,
+      "comparison": "anchor_swap",
+      "anchor_matched_position": "B",
+      "candidate_indexes": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "R14",
+      "episode": "E04",
+      "variant": 0,
+      "comparison": "fresh_action",
+      "anchor_matched_position": "A",
+      "candidate_indexes": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "R15",
+      "episode": "E04",
+      "variant": 1,
+      "comparison": "anchor_swap",
+      "anchor_matched_position": "A",
+      "candidate_indexes": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "R16",
+      "episode": "E04",
+      "variant": 1,
+      "comparison": "fresh_action",
+      "anchor_matched_position": "B",
+      "candidate_indexes": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "R17",
+      "episode": "E05",
+      "variant": 0,
+      "comparison": "anchor_swap",
+      "anchor_matched_position": "A",
+      "candidate_indexes": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "R18",
+      "episode": "E05",
+      "variant": 0,
+      "comparison": "fresh_action",
+      "anchor_matched_position": "B",
+      "candidate_indexes": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "R19",
+      "episode": "E05",
+      "variant": 1,
+      "comparison": "anchor_swap",
+      "anchor_matched_position": "B",
+      "candidate_indexes": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "R20",
+      "episode": "E05",
+      "variant": 1,
+      "comparison": "fresh_action",
+      "anchor_matched_position": "A",
+      "candidate_indexes": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "R21",
+      "episode": "E06",
+      "variant": 0,
+      "comparison": "anchor_swap",
+      "anchor_matched_position": "B",
+      "candidate_indexes": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "R22",
+      "episode": "E06",
+      "variant": 0,
+      "comparison": "fresh_action",
+      "anchor_matched_position": "A",
+      "candidate_indexes": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "R23",
+      "episode": "E06",
+      "variant": 1,
+      "comparison": "anchor_swap",
+      "anchor_matched_position": "A",
+      "candidate_indexes": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "R24",
+      "episode": "E06",
+      "variant": 1,
+      "comparison": "fresh_action",
+      "anchor_matched_position": "B",
+      "candidate_indexes": [
+        2,
+        1
+      ]
+    }
+  ]
+}
