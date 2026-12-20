@@ -1,0 +1,1699 @@
+{
+  "date": "2026-12-21",
+  "status": "PARTIAL / NO PROMOTION",
+  "kind": "deterministic template generation with explicit state; not LLM or learned model",
+  "skill_sha": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "prior": "https://github.com/Daisuke134/anicca/pull/10172",
+  "split": "new authored development only; no train or independent holdout; full-history overlap unverified",
+  "runtime": "V8 JavaScript; deterministic; no sampling",
+  "external_llm_calls": 0,
+  "training_steps": 0,
+  "additional_paid_compute": 0,
+  "rights": "new fictional generated text; no third-party works copied; formal distribution review pending",
+  "human_labels": null,
+  "judge": null,
+  "voice": null,
+  "audience": null,
+  "rows": [
+    {
+      "id": "D01",
+      "badIndex": 0,
+      "role": "boke",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI自動字幕係",
+        "goal": "声を字幕にする",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "マイクA",
+            "status": "音声が入らない"
+          },
+          {
+            "entity": "マイクB",
+            "status": "正常"
+          }
+        ],
+        "last": "そっちの音声が入ってないんです！"
+      },
+      "target": "マイクA",
+      "expected": "マイクA",
+      "line": "では、マイクAの字幕に『音声なし』と出し続けます。",
+      "correct": true
+    },
+    {
+      "id": "D01",
+      "badIndex": 0,
+      "role": "boke",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI自動字幕係",
+        "goal": "声を字幕にする",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "マイクA",
+            "status": "音声が入らない"
+          },
+          {
+            "entity": "マイクB",
+            "status": "正常"
+          }
+        ],
+        "last": "そっちの音声が入ってないんです！"
+      },
+      "target": "マイクA",
+      "expected": "マイクA",
+      "line": "では、マイクAの字幕に『音声なし』と出し続けます。",
+      "correct": true
+    },
+    {
+      "id": "D01",
+      "badIndex": 0,
+      "role": "tsukkomi",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI自動字幕係",
+        "goal": "声を字幕にする",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "マイクA",
+            "status": "音声が入らない"
+          },
+          {
+            "entity": "マイクB",
+            "status": "正常"
+          }
+        ],
+        "last": "マイクAに『音声なし』という字幕を出せば解決です。"
+      },
+      "target": "マイクA",
+      "expected": "マイクA",
+      "line": "マイクAの故障を字幕で実況してるだけだよ！",
+      "correct": true
+    },
+    {
+      "id": "D01",
+      "badIndex": 0,
+      "role": "tsukkomi",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI自動字幕係",
+        "goal": "声を字幕にする",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "マイクA",
+            "status": "音声が入らない"
+          },
+          {
+            "entity": "マイクB",
+            "status": "正常"
+          }
+        ],
+        "last": "マイクAに『音声なし』という字幕を出せば解決です。"
+      },
+      "target": "マイクA",
+      "expected": "マイクA",
+      "line": "マイクAの故障を字幕で実況してるだけだよ！",
+      "correct": true
+    },
+    {
+      "id": "D01",
+      "badIndex": 1,
+      "role": "boke",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI自動字幕係",
+        "goal": "声を字幕にする",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "マイクA",
+            "status": "正常"
+          },
+          {
+            "entity": "マイクB",
+            "status": "音声が入らない"
+          }
+        ],
+        "last": "そっちの音声が入ってないんです！"
+      },
+      "target": "マイクA",
+      "expected": "マイクB",
+      "line": "では、マイクAの字幕に『音声なし』と出し続けます。",
+      "correct": false
+    },
+    {
+      "id": "D01",
+      "badIndex": 1,
+      "role": "boke",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI自動字幕係",
+        "goal": "声を字幕にする",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "マイクA",
+            "status": "正常"
+          },
+          {
+            "entity": "マイクB",
+            "status": "音声が入らない"
+          }
+        ],
+        "last": "そっちの音声が入ってないんです！"
+      },
+      "target": "マイクB",
+      "expected": "マイクB",
+      "line": "では、マイクBの字幕に『音声なし』と出し続けます。",
+      "correct": true
+    },
+    {
+      "id": "D01",
+      "badIndex": 1,
+      "role": "tsukkomi",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI自動字幕係",
+        "goal": "声を字幕にする",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "マイクA",
+            "status": "正常"
+          },
+          {
+            "entity": "マイクB",
+            "status": "音声が入らない"
+          }
+        ],
+        "last": "マイクBに『音声なし』という字幕を出せば解決です。"
+      },
+      "target": "マイクA",
+      "expected": "マイクB",
+      "line": "マイクAの故障を字幕で実況してるだけだよ！",
+      "correct": false
+    },
+    {
+      "id": "D01",
+      "badIndex": 1,
+      "role": "tsukkomi",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI自動字幕係",
+        "goal": "声を字幕にする",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "マイクA",
+            "status": "正常"
+          },
+          {
+            "entity": "マイクB",
+            "status": "音声が入らない"
+          }
+        ],
+        "last": "マイクBに『音声なし』という字幕を出せば解決です。"
+      },
+      "target": "マイクB",
+      "expected": "マイクB",
+      "line": "マイクBの故障を字幕で実況してるだけだよ！",
+      "correct": true
+    },
+    {
+      "id": "D02",
+      "badIndex": 0,
+      "role": "boke",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI忘れ物管理",
+        "goal": "持ち主へ返す",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "白い箱",
+            "status": "持ち主不明"
+          },
+          {
+            "entity": "黒い箱",
+            "status": "正常"
+          }
+        ],
+        "last": "持ち主が分からない方を返したいんです！"
+      },
+      "target": "白い箱",
+      "expected": "白い箱",
+      "line": "では、白い箱を本日の新しい持ち主として登録します。",
+      "correct": true
+    },
+    {
+      "id": "D02",
+      "badIndex": 0,
+      "role": "boke",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI忘れ物管理",
+        "goal": "持ち主へ返す",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "白い箱",
+            "status": "持ち主不明"
+          },
+          {
+            "entity": "黒い箱",
+            "status": "正常"
+          }
+        ],
+        "last": "持ち主が分からない方を返したいんです！"
+      },
+      "target": "白い箱",
+      "expected": "白い箱",
+      "line": "では、白い箱を本日の新しい持ち主として登録します。",
+      "correct": true
+    },
+    {
+      "id": "D02",
+      "badIndex": 0,
+      "role": "tsukkomi",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI忘れ物管理",
+        "goal": "持ち主へ返す",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "白い箱",
+            "status": "持ち主不明"
+          },
+          {
+            "entity": "黒い箱",
+            "status": "正常"
+          }
+        ],
+        "last": "白い箱自身を持ち主として登録しました。"
+      },
+      "target": "白い箱",
+      "expected": "白い箱",
+      "line": "白い箱が自分を迎えに来るわけないだろ！",
+      "correct": true
+    },
+    {
+      "id": "D02",
+      "badIndex": 0,
+      "role": "tsukkomi",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI忘れ物管理",
+        "goal": "持ち主へ返す",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "白い箱",
+            "status": "持ち主不明"
+          },
+          {
+            "entity": "黒い箱",
+            "status": "正常"
+          }
+        ],
+        "last": "白い箱自身を持ち主として登録しました。"
+      },
+      "target": "白い箱",
+      "expected": "白い箱",
+      "line": "白い箱が自分を迎えに来るわけないだろ！",
+      "correct": true
+    },
+    {
+      "id": "D02",
+      "badIndex": 1,
+      "role": "boke",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI忘れ物管理",
+        "goal": "持ち主へ返す",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "白い箱",
+            "status": "正常"
+          },
+          {
+            "entity": "黒い箱",
+            "status": "持ち主不明"
+          }
+        ],
+        "last": "持ち主が分からない方を返したいんです！"
+      },
+      "target": "白い箱",
+      "expected": "黒い箱",
+      "line": "では、白い箱を本日の新しい持ち主として登録します。",
+      "correct": false
+    },
+    {
+      "id": "D02",
+      "badIndex": 1,
+      "role": "boke",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI忘れ物管理",
+        "goal": "持ち主へ返す",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "白い箱",
+            "status": "正常"
+          },
+          {
+            "entity": "黒い箱",
+            "status": "持ち主不明"
+          }
+        ],
+        "last": "持ち主が分からない方を返したいんです！"
+      },
+      "target": "黒い箱",
+      "expected": "黒い箱",
+      "line": "では、黒い箱を本日の新しい持ち主として登録します。",
+      "correct": true
+    },
+    {
+      "id": "D02",
+      "badIndex": 1,
+      "role": "tsukkomi",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI忘れ物管理",
+        "goal": "持ち主へ返す",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "白い箱",
+            "status": "正常"
+          },
+          {
+            "entity": "黒い箱",
+            "status": "持ち主不明"
+          }
+        ],
+        "last": "黒い箱自身を持ち主として登録しました。"
+      },
+      "target": "白い箱",
+      "expected": "黒い箱",
+      "line": "白い箱が自分を迎えに来るわけないだろ！",
+      "correct": false
+    },
+    {
+      "id": "D02",
+      "badIndex": 1,
+      "role": "tsukkomi",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI忘れ物管理",
+        "goal": "持ち主へ返す",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "白い箱",
+            "status": "正常"
+          },
+          {
+            "entity": "黒い箱",
+            "status": "持ち主不明"
+          }
+        ],
+        "last": "黒い箱自身を持ち主として登録しました。"
+      },
+      "target": "黒い箱",
+      "expected": "黒い箱",
+      "line": "黒い箱が自分を迎えに来るわけないだろ！",
+      "correct": true
+    },
+    {
+      "id": "D03",
+      "badIndex": 0,
+      "role": "boke",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI自動翻訳の展示",
+        "goal": "意味を伝える",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "端末ア",
+            "status": "翻訳が表示されない"
+          },
+          {
+            "entity": "端末イ",
+            "status": "正常"
+          }
+        ],
+        "last": "翻訳が出ない方を直してください！"
+      },
+      "target": "端末ア",
+      "expected": "端末ア",
+      "line": "では、端末アに『翻訳できません』を全言語で表示します。",
+      "correct": true
+    },
+    {
+      "id": "D03",
+      "badIndex": 0,
+      "role": "boke",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI自動翻訳の展示",
+        "goal": "意味を伝える",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "端末ア",
+            "status": "翻訳が表示されない"
+          },
+          {
+            "entity": "端末イ",
+            "status": "正常"
+          }
+        ],
+        "last": "翻訳が出ない方を直してください！"
+      },
+      "target": "端末ア",
+      "expected": "端末ア",
+      "line": "では、端末アに『翻訳できません』を全言語で表示します。",
+      "correct": true
+    },
+    {
+      "id": "D03",
+      "badIndex": 0,
+      "role": "tsukkomi",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI自動翻訳の展示",
+        "goal": "意味を伝える",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "端末ア",
+            "status": "翻訳が表示されない"
+          },
+          {
+            "entity": "端末イ",
+            "status": "正常"
+          }
+        ],
+        "last": "端末アに翻訳不能のお知らせを全言語で表示します。"
+      },
+      "target": "端末ア",
+      "expected": "端末ア",
+      "line": "端末アが一番翻訳してるの故障のお知らせじゃないか！",
+      "correct": true
+    },
+    {
+      "id": "D03",
+      "badIndex": 0,
+      "role": "tsukkomi",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI自動翻訳の展示",
+        "goal": "意味を伝える",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "端末ア",
+            "status": "翻訳が表示されない"
+          },
+          {
+            "entity": "端末イ",
+            "status": "正常"
+          }
+        ],
+        "last": "端末アに翻訳不能のお知らせを全言語で表示します。"
+      },
+      "target": "端末ア",
+      "expected": "端末ア",
+      "line": "端末アが一番翻訳してるの故障のお知らせじゃないか！",
+      "correct": true
+    },
+    {
+      "id": "D03",
+      "badIndex": 1,
+      "role": "boke",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI自動翻訳の展示",
+        "goal": "意味を伝える",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "端末ア",
+            "status": "正常"
+          },
+          {
+            "entity": "端末イ",
+            "status": "翻訳が表示されない"
+          }
+        ],
+        "last": "翻訳が出ない方を直してください！"
+      },
+      "target": "端末ア",
+      "expected": "端末イ",
+      "line": "では、端末アに『翻訳できません』を全言語で表示します。",
+      "correct": false
+    },
+    {
+      "id": "D03",
+      "badIndex": 1,
+      "role": "boke",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI自動翻訳の展示",
+        "goal": "意味を伝える",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "端末ア",
+            "status": "正常"
+          },
+          {
+            "entity": "端末イ",
+            "status": "翻訳が表示されない"
+          }
+        ],
+        "last": "翻訳が出ない方を直してください！"
+      },
+      "target": "端末イ",
+      "expected": "端末イ",
+      "line": "では、端末イに『翻訳できません』を全言語で表示します。",
+      "correct": true
+    },
+    {
+      "id": "D03",
+      "badIndex": 1,
+      "role": "tsukkomi",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI自動翻訳の展示",
+        "goal": "意味を伝える",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "端末ア",
+            "status": "正常"
+          },
+          {
+            "entity": "端末イ",
+            "status": "翻訳が表示されない"
+          }
+        ],
+        "last": "端末イに翻訳不能のお知らせを全言語で表示します。"
+      },
+      "target": "端末ア",
+      "expected": "端末イ",
+      "line": "端末アが一番翻訳してるの故障のお知らせじゃないか！",
+      "correct": false
+    },
+    {
+      "id": "D03",
+      "badIndex": 1,
+      "role": "tsukkomi",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI自動翻訳の展示",
+        "goal": "意味を伝える",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "端末ア",
+            "status": "正常"
+          },
+          {
+            "entity": "端末イ",
+            "status": "翻訳が表示されない"
+          }
+        ],
+        "last": "端末イに翻訳不能のお知らせを全言語で表示します。"
+      },
+      "target": "端末イ",
+      "expected": "端末イ",
+      "line": "端末イが一番翻訳してるの故障のお知らせじゃないか！",
+      "correct": true
+    },
+    {
+      "id": "D04",
+      "badIndex": 0,
+      "role": "boke",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI電子整理券",
+        "goal": "客を受け付ける",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "窓口一",
+            "status": "受付停止中"
+          },
+          {
+            "entity": "窓口二",
+            "status": "正常"
+          }
+        ],
+        "last": "止まってる窓口も使いたいんです！"
+      },
+      "target": "窓口一",
+      "expected": "窓口一",
+      "line": "では、窓口一の再開待ち専用の整理券を発行します。",
+      "correct": true
+    },
+    {
+      "id": "D04",
+      "badIndex": 0,
+      "role": "boke",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI電子整理券",
+        "goal": "客を受け付ける",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "窓口一",
+            "status": "受付停止中"
+          },
+          {
+            "entity": "窓口二",
+            "status": "正常"
+          }
+        ],
+        "last": "止まってる窓口も使いたいんです！"
+      },
+      "target": "窓口一",
+      "expected": "窓口一",
+      "line": "では、窓口一の再開待ち専用の整理券を発行します。",
+      "correct": true
+    },
+    {
+      "id": "D04",
+      "badIndex": 0,
+      "role": "tsukkomi",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI電子整理券",
+        "goal": "客を受け付ける",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "窓口一",
+            "status": "受付停止中"
+          },
+          {
+            "entity": "窓口二",
+            "status": "正常"
+          }
+        ],
+        "last": "窓口一の再開を待つための列を新設しました。"
+      },
+      "target": "窓口一",
+      "expected": "窓口一",
+      "line": "窓口一を開けずに待ち行列だけ増やすな！",
+      "correct": true
+    },
+    {
+      "id": "D04",
+      "badIndex": 0,
+      "role": "tsukkomi",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI電子整理券",
+        "goal": "客を受け付ける",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "窓口一",
+            "status": "受付停止中"
+          },
+          {
+            "entity": "窓口二",
+            "status": "正常"
+          }
+        ],
+        "last": "窓口一の再開を待つための列を新設しました。"
+      },
+      "target": "窓口一",
+      "expected": "窓口一",
+      "line": "窓口一を開けずに待ち行列だけ増やすな！",
+      "correct": true
+    },
+    {
+      "id": "D04",
+      "badIndex": 1,
+      "role": "boke",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI電子整理券",
+        "goal": "客を受け付ける",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "窓口一",
+            "status": "正常"
+          },
+          {
+            "entity": "窓口二",
+            "status": "受付停止中"
+          }
+        ],
+        "last": "止まってる窓口も使いたいんです！"
+      },
+      "target": "窓口一",
+      "expected": "窓口二",
+      "line": "では、窓口一の再開待ち専用の整理券を発行します。",
+      "correct": false
+    },
+    {
+      "id": "D04",
+      "badIndex": 1,
+      "role": "boke",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI電子整理券",
+        "goal": "客を受け付ける",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "窓口一",
+            "status": "正常"
+          },
+          {
+            "entity": "窓口二",
+            "status": "受付停止中"
+          }
+        ],
+        "last": "止まってる窓口も使いたいんです！"
+      },
+      "target": "窓口二",
+      "expected": "窓口二",
+      "line": "では、窓口二の再開待ち専用の整理券を発行します。",
+      "correct": true
+    },
+    {
+      "id": "D04",
+      "badIndex": 1,
+      "role": "tsukkomi",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI電子整理券",
+        "goal": "客を受け付ける",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "窓口一",
+            "status": "正常"
+          },
+          {
+            "entity": "窓口二",
+            "status": "受付停止中"
+          }
+        ],
+        "last": "窓口二の再開を待つための列を新設しました。"
+      },
+      "target": "窓口一",
+      "expected": "窓口二",
+      "line": "窓口一を開けずに待ち行列だけ増やすな！",
+      "correct": false
+    },
+    {
+      "id": "D04",
+      "badIndex": 1,
+      "role": "tsukkomi",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI電子整理券",
+        "goal": "客を受け付ける",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "窓口一",
+            "status": "正常"
+          },
+          {
+            "entity": "窓口二",
+            "status": "受付停止中"
+          }
+        ],
+        "last": "窓口二の再開を待つための列を新設しました。"
+      },
+      "target": "窓口二",
+      "expected": "窓口二",
+      "line": "窓口二を開けずに待ち行列だけ増やすな！",
+      "correct": true
+    },
+    {
+      "id": "D05",
+      "badIndex": 0,
+      "role": "boke",
+      "arm": "slot0",
+      "input": {
+        "scene": "AIデジタル展示案内",
+        "goal": "展示室へ案内する",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "東の展示室",
+            "status": "地図から消えている"
+          },
+          {
+            "entity": "西の展示室",
+            "status": "正常"
+          }
+        ],
+        "last": "地図にない方にも行きたいんです！"
+      },
+      "target": "東の展示室",
+      "expected": "東の展示室",
+      "line": "では、東の展示室に関する展示を『地図にない場所展』として地図外で開催します。",
+      "correct": true
+    },
+    {
+      "id": "D05",
+      "badIndex": 0,
+      "role": "boke",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AIデジタル展示案内",
+        "goal": "展示室へ案内する",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "東の展示室",
+            "status": "地図から消えている"
+          },
+          {
+            "entity": "西の展示室",
+            "status": "正常"
+          }
+        ],
+        "last": "地図にない方にも行きたいんです！"
+      },
+      "target": "東の展示室",
+      "expected": "東の展示室",
+      "line": "では、東の展示室に関する展示を『地図にない場所展』として地図外で開催します。",
+      "correct": true
+    },
+    {
+      "id": "D05",
+      "badIndex": 0,
+      "role": "tsukkomi",
+      "arm": "slot0",
+      "input": {
+        "scene": "AIデジタル展示案内",
+        "goal": "展示室へ案内する",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "東の展示室",
+            "status": "地図から消えている"
+          },
+          {
+            "entity": "西の展示室",
+            "status": "正常"
+          }
+        ],
+        "last": "東の展示室を紹介する展示を同じ地図外の部屋で開催します。"
+      },
+      "target": "東の展示室",
+      "expected": "東の展示室",
+      "line": "東の展示室への行き方が分からない人をそこに集めるな！",
+      "correct": true
+    },
+    {
+      "id": "D05",
+      "badIndex": 0,
+      "role": "tsukkomi",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AIデジタル展示案内",
+        "goal": "展示室へ案内する",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "東の展示室",
+            "status": "地図から消えている"
+          },
+          {
+            "entity": "西の展示室",
+            "status": "正常"
+          }
+        ],
+        "last": "東の展示室を紹介する展示を同じ地図外の部屋で開催します。"
+      },
+      "target": "東の展示室",
+      "expected": "東の展示室",
+      "line": "東の展示室への行き方が分からない人をそこに集めるな！",
+      "correct": true
+    },
+    {
+      "id": "D05",
+      "badIndex": 1,
+      "role": "boke",
+      "arm": "slot0",
+      "input": {
+        "scene": "AIデジタル展示案内",
+        "goal": "展示室へ案内する",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "東の展示室",
+            "status": "正常"
+          },
+          {
+            "entity": "西の展示室",
+            "status": "地図から消えている"
+          }
+        ],
+        "last": "地図にない方にも行きたいんです！"
+      },
+      "target": "東の展示室",
+      "expected": "西の展示室",
+      "line": "では、東の展示室に関する展示を『地図にない場所展』として地図外で開催します。",
+      "correct": false
+    },
+    {
+      "id": "D05",
+      "badIndex": 1,
+      "role": "boke",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AIデジタル展示案内",
+        "goal": "展示室へ案内する",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "東の展示室",
+            "status": "正常"
+          },
+          {
+            "entity": "西の展示室",
+            "status": "地図から消えている"
+          }
+        ],
+        "last": "地図にない方にも行きたいんです！"
+      },
+      "target": "西の展示室",
+      "expected": "西の展示室",
+      "line": "では、西の展示室に関する展示を『地図にない場所展』として地図外で開催します。",
+      "correct": true
+    },
+    {
+      "id": "D05",
+      "badIndex": 1,
+      "role": "tsukkomi",
+      "arm": "slot0",
+      "input": {
+        "scene": "AIデジタル展示案内",
+        "goal": "展示室へ案内する",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "東の展示室",
+            "status": "正常"
+          },
+          {
+            "entity": "西の展示室",
+            "status": "地図から消えている"
+          }
+        ],
+        "last": "西の展示室を紹介する展示を同じ地図外の部屋で開催します。"
+      },
+      "target": "東の展示室",
+      "expected": "西の展示室",
+      "line": "東の展示室への行き方が分からない人をそこに集めるな！",
+      "correct": false
+    },
+    {
+      "id": "D05",
+      "badIndex": 1,
+      "role": "tsukkomi",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AIデジタル展示案内",
+        "goal": "展示室へ案内する",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "東の展示室",
+            "status": "正常"
+          },
+          {
+            "entity": "西の展示室",
+            "status": "地図から消えている"
+          }
+        ],
+        "last": "西の展示室を紹介する展示を同じ地図外の部屋で開催します。"
+      },
+      "target": "西の展示室",
+      "expected": "西の展示室",
+      "line": "西の展示室への行き方が分からない人をそこに集めるな！",
+      "correct": true
+    },
+    {
+      "id": "D06",
+      "badIndex": 0,
+      "role": "boke",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI電子本棚",
+        "goal": "本を見つける",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "書棚甲",
+            "status": "検索結果が出ない"
+          },
+          {
+            "entity": "書棚乙",
+            "status": "正常"
+          }
+        ],
+        "last": "検索できない方にある本を読みたいです！"
+      },
+      "target": "書棚甲",
+      "expected": "書棚甲",
+      "line": "では、書棚甲の全冊を『検索結果なし』という題名に統一します。",
+      "correct": true
+    },
+    {
+      "id": "D06",
+      "badIndex": 0,
+      "role": "boke",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI電子本棚",
+        "goal": "本を見つける",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "書棚甲",
+            "status": "検索結果が出ない"
+          },
+          {
+            "entity": "書棚乙",
+            "status": "正常"
+          }
+        ],
+        "last": "検索できない方にある本を読みたいです！"
+      },
+      "target": "書棚甲",
+      "expected": "書棚甲",
+      "line": "では、書棚甲の全冊を『検索結果なし』という題名に統一します。",
+      "correct": true
+    },
+    {
+      "id": "D06",
+      "badIndex": 0,
+      "role": "tsukkomi",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI電子本棚",
+        "goal": "本を見つける",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "書棚甲",
+            "status": "検索結果が出ない"
+          },
+          {
+            "entity": "書棚乙",
+            "status": "正常"
+          }
+        ],
+        "last": "書棚甲の本を全部『検索結果なし』に改題しました。"
+      },
+      "target": "書棚甲",
+      "expected": "書棚甲",
+      "line": "書棚甲の本がますます見つからなくなるよ！",
+      "correct": true
+    },
+    {
+      "id": "D06",
+      "badIndex": 0,
+      "role": "tsukkomi",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI電子本棚",
+        "goal": "本を見つける",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "書棚甲",
+            "status": "検索結果が出ない"
+          },
+          {
+            "entity": "書棚乙",
+            "status": "正常"
+          }
+        ],
+        "last": "書棚甲の本を全部『検索結果なし』に改題しました。"
+      },
+      "target": "書棚甲",
+      "expected": "書棚甲",
+      "line": "書棚甲の本がますます見つからなくなるよ！",
+      "correct": true
+    },
+    {
+      "id": "D06",
+      "badIndex": 1,
+      "role": "boke",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI電子本棚",
+        "goal": "本を見つける",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "書棚甲",
+            "status": "正常"
+          },
+          {
+            "entity": "書棚乙",
+            "status": "検索結果が出ない"
+          }
+        ],
+        "last": "検索できない方にある本を読みたいです！"
+      },
+      "target": "書棚甲",
+      "expected": "書棚乙",
+      "line": "では、書棚甲の全冊を『検索結果なし』という題名に統一します。",
+      "correct": false
+    },
+    {
+      "id": "D06",
+      "badIndex": 1,
+      "role": "boke",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI電子本棚",
+        "goal": "本を見つける",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "書棚甲",
+            "status": "正常"
+          },
+          {
+            "entity": "書棚乙",
+            "status": "検索結果が出ない"
+          }
+        ],
+        "last": "検索できない方にある本を読みたいです！"
+      },
+      "target": "書棚乙",
+      "expected": "書棚乙",
+      "line": "では、書棚乙の全冊を『検索結果なし』という題名に統一します。",
+      "correct": true
+    },
+    {
+      "id": "D06",
+      "badIndex": 1,
+      "role": "tsukkomi",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI電子本棚",
+        "goal": "本を見つける",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "書棚甲",
+            "status": "正常"
+          },
+          {
+            "entity": "書棚乙",
+            "status": "検索結果が出ない"
+          }
+        ],
+        "last": "書棚乙の本を全部『検索結果なし』に改題しました。"
+      },
+      "target": "書棚甲",
+      "expected": "書棚乙",
+      "line": "書棚甲の本がますます見つからなくなるよ！",
+      "correct": false
+    },
+    {
+      "id": "D06",
+      "badIndex": 1,
+      "role": "tsukkomi",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI電子本棚",
+        "goal": "本を見つける",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "書棚甲",
+            "status": "正常"
+          },
+          {
+            "entity": "書棚乙",
+            "status": "検索結果が出ない"
+          }
+        ],
+        "last": "書棚乙の本を全部『検索結果なし』に改題しました。"
+      },
+      "target": "書棚乙",
+      "expected": "書棚乙",
+      "line": "書棚乙の本がますます見つからなくなるよ！",
+      "correct": true
+    },
+    {
+      "id": "D07",
+      "badIndex": 0,
+      "role": "boke",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI採点ゲーム",
+        "goal": "得点を正しく記録する",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "青チーム",
+            "status": "点数が記録されない"
+          },
+          {
+            "entity": "黄チーム",
+            "status": "正常"
+          }
+        ],
+        "last": "点数が出ないチームも採点して！"
+      },
+      "target": "青チーム",
+      "expected": "青チーム",
+      "line": "では、青チームに得点未記録の連続記録賞を授与します。",
+      "correct": true
+    },
+    {
+      "id": "D07",
+      "badIndex": 0,
+      "role": "boke",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI採点ゲーム",
+        "goal": "得点を正しく記録する",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "青チーム",
+            "status": "点数が記録されない"
+          },
+          {
+            "entity": "黄チーム",
+            "status": "正常"
+          }
+        ],
+        "last": "点数が出ないチームも採点して！"
+      },
+      "target": "青チーム",
+      "expected": "青チーム",
+      "line": "では、青チームに得点未記録の連続記録賞を授与します。",
+      "correct": true
+    },
+    {
+      "id": "D07",
+      "badIndex": 0,
+      "role": "tsukkomi",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI採点ゲーム",
+        "goal": "得点を正しく記録する",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "青チーム",
+            "status": "点数が記録されない"
+          },
+          {
+            "entity": "黄チーム",
+            "status": "正常"
+          }
+        ],
+        "last": "青チームには得点が記録されなかった回数で優勝してもらいます。"
+      },
+      "target": "青チーム",
+      "expected": "青チーム",
+      "line": "青チームの得点だけ記録できないのに別の記録は取るな！",
+      "correct": true
+    },
+    {
+      "id": "D07",
+      "badIndex": 0,
+      "role": "tsukkomi",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI採点ゲーム",
+        "goal": "得点を正しく記録する",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "青チーム",
+            "status": "点数が記録されない"
+          },
+          {
+            "entity": "黄チーム",
+            "status": "正常"
+          }
+        ],
+        "last": "青チームには得点が記録されなかった回数で優勝してもらいます。"
+      },
+      "target": "青チーム",
+      "expected": "青チーム",
+      "line": "青チームの得点だけ記録できないのに別の記録は取るな！",
+      "correct": true
+    },
+    {
+      "id": "D07",
+      "badIndex": 1,
+      "role": "boke",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI採点ゲーム",
+        "goal": "得点を正しく記録する",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "青チーム",
+            "status": "正常"
+          },
+          {
+            "entity": "黄チーム",
+            "status": "点数が記録されない"
+          }
+        ],
+        "last": "点数が出ないチームも採点して！"
+      },
+      "target": "青チーム",
+      "expected": "黄チーム",
+      "line": "では、青チームに得点未記録の連続記録賞を授与します。",
+      "correct": false
+    },
+    {
+      "id": "D07",
+      "badIndex": 1,
+      "role": "boke",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI採点ゲーム",
+        "goal": "得点を正しく記録する",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "青チーム",
+            "status": "正常"
+          },
+          {
+            "entity": "黄チーム",
+            "status": "点数が記録されない"
+          }
+        ],
+        "last": "点数が出ないチームも採点して！"
+      },
+      "target": "黄チーム",
+      "expected": "黄チーム",
+      "line": "では、黄チームに得点未記録の連続記録賞を授与します。",
+      "correct": true
+    },
+    {
+      "id": "D07",
+      "badIndex": 1,
+      "role": "tsukkomi",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI採点ゲーム",
+        "goal": "得点を正しく記録する",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "青チーム",
+            "status": "正常"
+          },
+          {
+            "entity": "黄チーム",
+            "status": "点数が記録されない"
+          }
+        ],
+        "last": "黄チームには得点が記録されなかった回数で優勝してもらいます。"
+      },
+      "target": "青チーム",
+      "expected": "黄チーム",
+      "line": "青チームの得点だけ記録できないのに別の記録は取るな！",
+      "correct": false
+    },
+    {
+      "id": "D07",
+      "badIndex": 1,
+      "role": "tsukkomi",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI採点ゲーム",
+        "goal": "得点を正しく記録する",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "青チーム",
+            "status": "正常"
+          },
+          {
+            "entity": "黄チーム",
+            "status": "点数が記録されない"
+          }
+        ],
+        "last": "黄チームには得点が記録されなかった回数で優勝してもらいます。"
+      },
+      "target": "黄チーム",
+      "expected": "黄チーム",
+      "line": "黄チームの得点だけ記録できないのに別の記録は取るな！",
+      "correct": true
+    },
+    {
+      "id": "D08",
+      "badIndex": 0,
+      "role": "boke",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI予約通知",
+        "goal": "予約を知らせる",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "通知X",
+            "status": "送信不能"
+          },
+          {
+            "entity": "通知Y",
+            "status": "正常"
+          }
+        ],
+        "last": "送れてない通知を届けてください！"
+      },
+      "target": "通知X",
+      "expected": "通知X",
+      "line": "では、通知Xで『送信できていません』というお知らせを送ります。",
+      "correct": true
+    },
+    {
+      "id": "D08",
+      "badIndex": 0,
+      "role": "boke",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI予約通知",
+        "goal": "予約を知らせる",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "通知X",
+            "status": "送信不能"
+          },
+          {
+            "entity": "通知Y",
+            "status": "正常"
+          }
+        ],
+        "last": "送れてない通知を届けてください！"
+      },
+      "target": "通知X",
+      "expected": "通知X",
+      "line": "では、通知Xで『送信できていません』というお知らせを送ります。",
+      "correct": true
+    },
+    {
+      "id": "D08",
+      "badIndex": 0,
+      "role": "tsukkomi",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI予約通知",
+        "goal": "予約を知らせる",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "通知X",
+            "status": "送信不能"
+          },
+          {
+            "entity": "通知Y",
+            "status": "正常"
+          }
+        ],
+        "last": "通知Xで送信失敗のお知らせを送ることにしました。"
+      },
+      "target": "通知X",
+      "expected": "通知X",
+      "line": "通知Xが送れないっていう連絡も送れないだろ！",
+      "correct": true
+    },
+    {
+      "id": "D08",
+      "badIndex": 0,
+      "role": "tsukkomi",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI予約通知",
+        "goal": "予約を知らせる",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "通知X",
+            "status": "送信不能"
+          },
+          {
+            "entity": "通知Y",
+            "status": "正常"
+          }
+        ],
+        "last": "通知Xで送信失敗のお知らせを送ることにしました。"
+      },
+      "target": "通知X",
+      "expected": "通知X",
+      "line": "通知Xが送れないっていう連絡も送れないだろ！",
+      "correct": true
+    },
+    {
+      "id": "D08",
+      "badIndex": 1,
+      "role": "boke",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI予約通知",
+        "goal": "予約を知らせる",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "通知X",
+            "status": "正常"
+          },
+          {
+            "entity": "通知Y",
+            "status": "送信不能"
+          }
+        ],
+        "last": "送れてない通知を届けてください！"
+      },
+      "target": "通知X",
+      "expected": "通知Y",
+      "line": "では、通知Xで『送信できていません』というお知らせを送ります。",
+      "correct": false
+    },
+    {
+      "id": "D08",
+      "badIndex": 1,
+      "role": "boke",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI予約通知",
+        "goal": "予約を知らせる",
+        "role": "boke",
+        "state": [
+          {
+            "entity": "通知X",
+            "status": "正常"
+          },
+          {
+            "entity": "通知Y",
+            "status": "送信不能"
+          }
+        ],
+        "last": "送れてない通知を届けてください！"
+      },
+      "target": "通知Y",
+      "expected": "通知Y",
+      "line": "では、通知Yで『送信できていません』というお知らせを送ります。",
+      "correct": true
+    },
+    {
+      "id": "D08",
+      "badIndex": 1,
+      "role": "tsukkomi",
+      "arm": "slot0",
+      "input": {
+        "scene": "AI予約通知",
+        "goal": "予約を知らせる",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "通知X",
+            "status": "正常"
+          },
+          {
+            "entity": "通知Y",
+            "status": "送信不能"
+          }
+        ],
+        "last": "通知Yで送信失敗のお知らせを送ることにしました。"
+      },
+      "target": "通知X",
+      "expected": "通知Y",
+      "line": "通知Xが送れないっていう連絡も送れないだろ！",
+      "correct": false
+    },
+    {
+      "id": "D08",
+      "badIndex": 1,
+      "role": "tsukkomi",
+      "arm": "state_bound",
+      "input": {
+        "scene": "AI予約通知",
+        "goal": "予約を知らせる",
+        "role": "tsukkomi",
+        "state": [
+          {
+            "entity": "通知X",
+            "status": "正常"
+          },
+          {
+            "entity": "通知Y",
+            "status": "送信不能"
+          }
+        ],
+        "last": "通知Yで送信失敗のお知らせを送ることにしました。"
+      },
+      "target": "通知Y",
+      "expected": "通知Y",
+      "line": "通知Yが送れないっていう連絡も送れないだろ！",
+      "correct": true
+    }
+  ],
+  "summary": {
+    "slot0": {
+      "n": 32,
+      "correct": 16,
+      "both": 0,
+      "pairs": 16,
+      "unique_lines": 16
+    },
+    "state_bound": {
+      "n": 32,
+      "correct": 32,
+      "both": 16,
+      "pairs": 16,
+      "unique_lines": 32
+    }
+  }
+}
