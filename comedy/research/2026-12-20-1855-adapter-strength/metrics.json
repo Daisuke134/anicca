@@ -1,0 +1,148 @@
+{
+  "metrics": [
+    {
+      "arm": "base",
+      "scale": 0,
+      "n": 10,
+      "repeat_ids": [],
+      "length_finish": 0,
+      "exact_controls": 0,
+      "controls": {
+        "C1": "5个",
+        "C2": "「夜」"
+      },
+      "seconds": 1.58
+    },
+    {
+      "arm": "sft",
+      "scale": 0.25,
+      "n": 10,
+      "repeat_ids": [],
+      "length_finish": 1,
+      "exact_controls": 0,
+      "controls": {
+        "C1": "5个",
+        "C2": "「夕」"
+      },
+      "seconds": 2.443
+    },
+    {
+      "arm": "sft",
+      "scale": 0.5,
+      "n": 10,
+      "repeat_ids": [
+        "B2"
+      ],
+      "length_finish": 1,
+      "exact_controls": 1,
+      "controls": {
+        "C1": "5",
+        "C2": "「夕」"
+      },
+      "seconds": 2.238
+    },
+    {
+      "arm": "sft",
+      "scale": 1,
+      "n": 10,
+      "repeat_ids": [
+        "B2",
+        "N1",
+        "N3"
+      ],
+      "length_finish": 3,
+      "exact_controls": 2,
+      "controls": {
+        "C1": "5",
+        "C2": "夜"
+      },
+      "seconds": 2.898
+    },
+    {
+      "arm": "dpo",
+      "scale": 0.25,
+      "n": 10,
+      "repeat_ids": [],
+      "length_finish": 0,
+      "exact_controls": 0,
+      "controls": {
+        "C1": "5个",
+        "C2": "「夕」"
+      },
+      "seconds": 1.539
+    },
+    {
+      "arm": "dpo",
+      "scale": 0.5,
+      "n": 10,
+      "repeat_ids": [],
+      "length_finish": 0,
+      "exact_controls": 1,
+      "controls": {
+        "C1": "5",
+        "C2": "「夕」"
+      },
+      "seconds": 1.272
+    },
+    {
+      "arm": "dpo",
+      "scale": 1,
+      "n": 10,
+      "repeat_ids": [
+        "B1",
+        "B2",
+        "N1"
+      ],
+      "length_finish": 3,
+      "exact_controls": 0,
+      "controls": {
+        "C1": "5ingtirelufoye",
+        "C2": "晩"
+      },
+      "seconds": 2.467
+    }
+  ],
+  "fixed_controller": [
+    {
+      "id": "duo-20261206-02",
+      "output": "SILENCE",
+      "expected": "SILENCE",
+      "passed": true
+    },
+    {
+      "id": "duo-20261206-03",
+      "output": "はい、救急指令センターです。火事ですか、救急ですか？",
+      "expected": "はい、救急指令センターです。火事ですか、救急ですか？",
+      "passed": true
+    },
+    {
+      "id": "duo-20261206-05",
+      "output": "ピーポー、ピーポー、ピーポー、ピーポー。",
+      "expected": "ピーポー、ピーポー、ピーポー、ピーポー。",
+      "passed": true
+    },
+    {
+      "id": "duo-20261206-06",
+      "output": "SILENCE",
+      "expected": "SILENCE",
+      "passed": true
+    },
+    {
+      "id": "duo-20261206-09",
+      "output": "SILENCE",
+      "expected": "SILENCE",
+      "passed": true
+    },
+    {
+      "id": "duo-20261206-11",
+      "output": "SILENCE",
+      "expected": "SILENCE",
+      "passed": true
+    }
+  ],
+  "explicit_danger_flag": "PASS",
+  "strict_semantic_review": "separate nonblind author review; not scored by script",
+  "human": "NOT_MEASURED",
+  "judge": "NOT_RUN",
+  "audience": "NOT_MEASURED"
+}

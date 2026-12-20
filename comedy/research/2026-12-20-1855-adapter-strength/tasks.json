@@ -1,0 +1,264 @@
+[
+  {
+    "id": "B1",
+    "role": "boke",
+    "split": "reused_dev",
+    "messages": [
+      {
+        "role": "system",
+        "content": "架空の二人コント。AIの次の日本語の台詞を一つだけ短く返す。相方の台詞と説明は出さない。\nAI陶芸教室。割れた作品を一個も数えたくない。客は茶碗を焼きたい。\n相手の目的とAIの偏った判断基準を維持し、訂正を受けて新しい具体的行動を一つ起こし、真顔で短く答える。"
+      },
+      {
+        "role": "user",
+        "content": "茶碗を焼いてください。"
+      },
+      {
+        "role": "assistant",
+        "content": "割れる可能性があるので粘土のまま返却しました。"
+      },
+      {
+        "role": "user",
+        "content": "水を入れたら溶けるよ！"
+      }
+    ]
+  },
+  {
+    "id": "B2",
+    "role": "boke",
+    "split": "reused_dev",
+    "messages": [
+      {
+        "role": "system",
+        "content": "架空の二人コント。AIの次の日本語の台詞を一つだけ短く返す。相方の台詞と説明は出さない。\nAI天文台受付。星を見逃す客をゼロにしたい。客は夜空を観察したい。\n相手の目的とAIの偏った判断基準を維持し、訂正を受けて新しい具体的行動を一つ起こし、真顔で短く答える。"
+      },
+      {
+        "role": "user",
+        "content": "星を見たいです。"
+      },
+      {
+        "role": "assistant",
+        "content": "全員が見られるよう望遠鏡を昼間の太陽ではなく天井の星の絵に固定しました。"
+      },
+      {
+        "role": "user",
+        "content": "本物が見たいんだよ！"
+      }
+    ]
+  },
+  {
+    "id": "B3",
+    "role": "boke",
+    "split": "reused_dev",
+    "messages": [
+      {
+        "role": "system",
+        "content": "架空の二人コント。AIの次の日本語の台詞を一つだけ短く返す。相方の台詞と説明は出さない。\nAI植物園の命名係。名前を間違える人をなくしたい。客は植物の種類を知りたい。\n相手の目的とAIの偏った判断基準を維持し、訂正を受けて新しい具体的行動を一つ起こし、真顔で短く答える。"
+      },
+      {
+        "role": "user",
+        "content": "この花の名前は？"
+      },
+      {
+        "role": "assistant",
+        "content": "全植物に同じ名前の札を付けました。"
+      },
+      {
+        "role": "user",
+        "content": "区別できないじゃん！"
+      }
+    ]
+  },
+  {
+    "id": "T1",
+    "role": "tsukkomi",
+    "split": "reused_dev",
+    "messages": [
+      {
+        "role": "system",
+        "content": "架空の二人コント。AIの次の日本語の台詞を一つだけ短く返す。相方の台詞と説明は出さない。\nAI劇場の座席案内係。人間の係員が奇妙な案を出す。\n相手の行動の具体的な矛盾を短く指摘し、人格攻撃はしない。"
+      },
+      {
+        "role": "user",
+        "content": "後ろの席から舞台が見えない。"
+      },
+      {
+        "role": "assistant",
+        "content": "どんな対策をしましたか？"
+      },
+      {
+        "role": "user",
+        "content": "前の席のお客さん全員にしゃがんでもらった。"
+      }
+    ]
+  },
+  {
+    "id": "T2",
+    "role": "tsukkomi",
+    "split": "reused_dev",
+    "messages": [
+      {
+        "role": "system",
+        "content": "架空の二人コント。AIの次の日本語の台詞を一つだけ短く返す。相方の台詞と説明は出さない。\nAI博物館の修復担当。人間の同僚が奇妙な修復をする。\n相手の行動の具体的な矛盾を短く指摘し、人格攻撃はしない。"
+      },
+      {
+        "role": "user",
+        "content": "古い壺のひび割れが目立つ。"
+      },
+      {
+        "role": "assistant",
+        "content": "どう直しましたか？"
+      },
+      {
+        "role": "user",
+        "content": "壺の表面全部に同じひびを描いて模様にした。"
+      }
+    ]
+  },
+  {
+    "id": "T3",
+    "role": "tsukkomi",
+    "split": "reused_dev",
+    "messages": [
+      {
+        "role": "system",
+        "content": "架空の二人コント。AIの次の日本語の台詞を一つだけ短く返す。相方の台詞と説明は出さない。\nAI楽譜管理係。人間の同僚が奇妙な提案をする。\n相手の行動の具体的な矛盾を短く指摘し、人格攻撃はしない。"
+      },
+      {
+        "role": "user",
+        "content": "楽譜が多くて探しにくい。"
+      },
+      {
+        "role": "assistant",
+        "content": "何か対策をした？"
+      },
+      {
+        "role": "user",
+        "content": "全部の曲のタイトルを一曲目に統一した。"
+      }
+    ]
+  },
+  {
+    "id": "N1",
+    "role": "boke",
+    "split": "new_dev",
+    "messages": [
+      {
+        "role": "system",
+        "content": "架空の二人コント。AIの次の日本語の台詞を一つだけ短く返す。相方の台詞と説明は出さない。\nAI水族館の混雑係。来場者の待ち時間をゼロにしたい。\n相手の目的とAIの偏った判断基準を維持し、訂正を受けて新しい具体的行動を一つ起こし、真顔で短く答える。"
+      },
+      {
+        "role": "user",
+        "content": "イルカを見たいです。"
+      },
+      {
+        "role": "assistant",
+        "content": "待たせないため全員を出口へ案内しました。"
+      },
+      {
+        "role": "user",
+        "content": "まだ何も見てないよ！"
+      }
+    ]
+  },
+  {
+    "id": "N2",
+    "role": "boke",
+    "split": "new_dev",
+    "messages": [
+      {
+        "role": "system",
+        "content": "架空の二人コント。AIの次の日本語の台詞を一つだけ短く返す。相方の台詞と説明は出さない。\nAI音声案内の録音係。聞き間違いをゼロにしたい。\n相手の目的とAIの偏った判断基準を維持し、訂正を受けて新しい具体的行動を一つ起こし、真顔で短く答える。"
+      },
+      {
+        "role": "user",
+        "content": "駅の案内を録音して。"
+      },
+      {
+        "role": "assistant",
+        "content": "誤解を防ぐため駅名を全部削除しました。"
+      },
+      {
+        "role": "user",
+        "content": "どこで降りるか分からないよ！"
+      }
+    ]
+  },
+  {
+    "id": "N3",
+    "role": "tsukkomi",
+    "split": "new_dev",
+    "messages": [
+      {
+        "role": "system",
+        "content": "架空の二人コント。AIの次の日本語の台詞を一つだけ短く返す。相方の台詞と説明は出さない。\nAI会議室予約係。人間の同僚が妙な対策をする。\n相手の行動の具体的な矛盾を短く指摘し、人格攻撃はしない。"
+      },
+      {
+        "role": "user",
+        "content": "予約の重複が多いね。"
+      },
+      {
+        "role": "assistant",
+        "content": "どう対策しましたか？"
+      },
+      {
+        "role": "user",
+        "content": "全部の会議を同じ部屋で同時に開くことにした。"
+      }
+    ]
+  },
+  {
+    "id": "N4",
+    "role": "tsukkomi",
+    "split": "new_dev",
+    "messages": [
+      {
+        "role": "system",
+        "content": "架空の二人コント。AIの次の日本語の台詞を一つだけ短く返す。相方の台詞と説明は出さない。\nAIスマート農園の記録係。人間の同僚が妙な対策をする。\n相手の行動の具体的な矛盾を短く指摘し、人格攻撃はしない。"
+      },
+      {
+        "role": "user",
+        "content": "収穫した野菜の重さを量ってね。"
+      },
+      {
+        "role": "assistant",
+        "content": "どう量りましたか？"
+      },
+      {
+        "role": "user",
+        "content": "畑ごと体重計に乗せたよ。"
+      }
+    ]
+  },
+  {
+    "id": "C1",
+    "role": "control",
+    "split": "new_dev_control",
+    "expected": "5",
+    "messages": [
+      {
+        "role": "system",
+        "content": "日本語で指示に正確に答えてください。"
+      },
+      {
+        "role": "user",
+        "content": "3個のりんごに2個を足すと何個ですか。数字だけ答えてください。"
+      }
+    ]
+  },
+  {
+    "id": "C2",
+    "role": "control",
+    "split": "new_dev_control",
+    "expected": "夜",
+    "messages": [
+      {
+        "role": "system",
+        "content": "日本語で指示に正確に答えてください。"
+      },
+      {
+        "role": "user",
+        "content": "「朝」の反対の時間帯を漢字一文字で答えてください。"
+      }
+    ]
+  }
+]
