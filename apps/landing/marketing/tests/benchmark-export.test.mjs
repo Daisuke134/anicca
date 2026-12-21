@@ -24,6 +24,8 @@ for (const lang of ['ja', 'en']) test(lang+' paid comparison opens a localized i
   const ja = lang === 'ja';
   const page = ja ? 'managerbench-ja.html' : 'managerbench.html';
   const html = readFileSync(new URL('../pages/'+page, import.meta.url), 'utf8');
+  const tools = html.match(/<div class="bench-tools">([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(tools?.includes('<a href="#compare">'+(ja ? '有償比較の見積もり' : 'Get a comparison quote')+'</a>'));
   const section = html.match(/<section id="compare">([\s\S]*?)<\/section>/)?.[1];
   assert.ok(section);
   const href = section.match(/href="(mailto:[^"]+)"/)?.[1];
