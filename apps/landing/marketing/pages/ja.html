@@ -152,8 +152,8 @@ header{max-width:1500px;margin:auto}
 nav a[href="#benchmarks"]{display:inline-flex}
 .lang{color:white;background:var(--accent);min-height:38px;border:0}
 .hero{position:relative;min-height:clamp(650px,calc(100svh - 72px),910px);padding:54px 5% 114px}
-.hero h1{font-weight:550;letter-spacing:-.042em;line-height:1.12;font-size:clamp(38px,5vw,70px)}
-.hero h1:lang(ja){font-size:clamp(32px,4.9vw,62px);line-height:1.35}
+.hero :is(h1,.landing-rebus-headline){font-weight:550;letter-spacing:-.042em;line-height:1.12;font-size:clamp(38px,5vw,70px)}
+.hero :is(h1,.landing-rebus-headline):lang(ja){font-size:clamp(32px,4.9vw,62px);line-height:1.35}
 .mascot{height:1.28em;width:auto;vertical-align:-.28em;margin:0 .08em}
 .hero p{margin:34px auto 20px;font-size:clamp(16px,1.35vw,19px);line-height:1.65;max-width:27em}
 .store,.hero .dashboard{width:min(100%,400px)}
@@ -204,8 +204,8 @@ nav a[href="#benchmarks"]{display:inline-flex}
 }
 @media(max-width:500px){
  header{font-size:14px}
- .hero h1{font-size:10.7vw}
- .hero h1:lang(ja){font-size:9vw}
+ .hero :is(h1,.landing-rebus-headline){font-size:10.7vw}
+ .hero :is(h1,.landing-rebus-headline):lang(ja){font-size:9vw}
  .hero p{max-width:19em}
  .lang{padding:0 13px}
 }
@@ -430,17 +430,49 @@ header nav a[href="#leaderboard"]{display:inline-flex}
 #let-go .compare span{padding:10px 6px;background:#f5e6d9;border-radius:8px}
 #let-go .compare b{grid-column:1/-1;background:#e1eee6;padding:10px;border-radius:8px}
 @media(max-width:680px){#let-go{grid-template-columns:1fr}#let-go img{height:240px;object-position:50% 46%}}
+.mission-top{max-width:720px;margin:0 auto clamp(34px,6vw,82px)}
+.mission-top .mission-kicker{font-size:12px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;margin:0 0 8px}
+.mission-top .mission-brief{max-width:51ch;margin:13px auto}
+.mission-ways{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 18px}
+.mission-ways a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}
+.hero .landing-rebus-headline{margin:0}
+.public-values{padding-block:clamp(16px,4vw,40px)}
+.public-values .proof,.public-recognition ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px}
+.public-values .proof{grid-template-columns:repeat(3,minmax(0,1fr))}
+.public-values .card{min-width:0}
+.public-recognition{padding-bottom:24px}
+.public-recognition h2{font-size:clamp(18px,2.6vw,25px)}
+.public-recognition ul{padding-inline-start:1.3em}
+@media(max-width:620px){.public-values .proof,.public-recognition ul{grid-template-columns:minmax(0,1fr)}}
 </style></head>
 <body>
 <header><a href="/ja" class="brand"><img src="/home/mascot.png" alt="">アニッチャ</a>
 <nav><a href="#surfaces">活動</a><a href="#leaderboard">ランキング</a><a href="#app">アプリ</a><a href="#benchmarks">研究</a><a href="/blog">記事</a><a class="lang" lang="en" href="/en">English</a></nav></header>
 <main>
 <section class="hero">
-<h1 class="landing-rebus-headline">アニッチャと<img class="mascot" src="/home/mascot.png" alt="" width="473" height="640"><br>執着を手放す。</h1>
+<div class="mission-top">
+<p class="mission-kicker">私たちの使命</p>
+<h1 id="mission-title">苦しみを終わらせる。</h1>
+<p class="mission-brief">人が執着を手放せるように、できることを探っています。iPhoneでの対話だけでなく、舞台のお笑い、ゲーム、そして、いつ声をかけ、いつ見守るべきかを調べる研究にも取り組んでいます。</p>
+<div class="mission-ways"><a href="#surfaces">取り組みを見る</a><a href="#let-go">ゲームで遊ぶ</a></div>
+</div>
+<h2 class="landing-rebus-headline">アニッチャと<img class="mascot" src="/home/mascot.png" alt="" width="473" height="640"><br>執着を手放す。</h2>
 <p>昨日の一言が、まだ頭から離れない。<br>そんなとき、少し話してみませんか。</p>
 <a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_ja&amp;pt=93486075&amp;mt=8">iPhoneで試す <span aria-hidden="true">→</span></a>
 <a class="dashboard" href="/open/">介入の状況を見る <span aria-hidden="true">→</span></a>
 <a class="down" href="#surfaces">チャットから舞台まで <span aria-hidden="true">↓</span></a>
+</section>
+<section class="public-values wrap" id="values" aria-labelledby="values-heading">
+<h2 id="values-heading">私たちの文化</h2>
+<div class="proof">
+<article class="card"><h3>One Flesh</h3><p>人もエージェントも、一人が得た学びを全員で使えるようにします。誰か一人の担当だからと切り離さず、チーム全体で結果に責任を持ちます。</p><p>引き継ぐときは、何を決めたかだけでなく、その根拠と次に誰が何をするかも残します。受け取っただけで完了にせず、失敗があれば隠さず、一緒に直します。</p></article>
+<article class="card"><h3>Learn Deeply. Build Further.</h3><p>再発明は罪。ゼロから作る前に、すでにうまくいっている方法を探し、なぜ機能するのかまで学びます。</p><p>使える方法や道具は再利用し、足りない部分だけをつくります。うまくいかなければ最初の案に固執せず、証拠を見直して方向を変え、その学びも共有します。</p></article>
+<article class="card"><h3>特定の人や端末に頼らない</h3><p>ゼロパーソンは、特定の人や端末がいなくても仕事が止まらないようにする運用上の目標です。エージェントが分担し、進捗と判断の根拠を引き継げるようにします。</p><p>人の確認がすでに不要という意味ではありません。人が判断の根拠を確かめ、誤りがあれば止めたり正したりできるようにし、必要な承認は残します。</p></article>
+</div>
+</section>
+<section class="public-recognition wrap" id="backed" aria-labelledby="backed-heading">
+<h2 id="backed-heading">採択・参加プログラム</h2>
+<ul><li><a href="https://www.jetro.go.jp/services/j-starx/global_bootcamp_kyushu2.html">JETRO J-StarX Global Bootcamp Series in Kyushu</a> · 創業者が国内ブートキャンプに採択</li><li><a href="https://futureagi.com/startups/">Future AGI for Startups</a> · 参加承認</li></ul>
 </section>
 <!--board-start--><nav id="pathway" class="wrap" aria-label="アニッチャの仕組み"><a href="#model"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M3 24h7l5-12 7 24 7-29 6 22 5-5h6"/></svg><span>モデル</span><strong>Manager</strong><span>聞く、笑わせる、待つ。</span></a><a id="leaderboard" href="/managerbench/ja"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12h32M6 24h20M6 36h12"/></svg><span>評価</span><strong>ManagerBench</strong><span>行動予測と声をかけるタイミングを比較。<br><b>モデルを比較する →</b></span></a><a href="#surfaces"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 9h31v20H20L9 38v-9H5ZM13 18h1m7 0h1m7 0h1M36 17h7v20h-3v6l-9-6h-8"/></svg><span>介入</span><strong>Anicca</strong><span>iPhoneから舞台まで。</span></a></nav><section id="surfaces" class="wrap"><p class="kicker">アニッチャの活動</p>
 <h2>手のひらの対話から、<br>舞台の笑いまで。</h2>
@@ -615,7 +647,7 @@ header nav a[href="#leaderboard"]{display:inline-flex}
 <div class="info wrap">
 <section id="trust"><h2>集中や睡眠を大切に。</h2><p>そっとしておく選択も検証しています。実際の研究では、同意を得た上で参加者の回答を扱い、結果のばらつきや未回答数も報告する計画です。<a href="/privacy/ja">プライバシーについて</a></p></section>
 
-<details><summary>私たちが大切にすること</summary><section class="values-body wrap" id="values" aria-labelledby="values-heading"><h2 id="values-heading">私たちの価値観</h2><div class="proof"><article class="card"><h3>ワンフレッシュ</h3><p>私たちは一つの体として動きます。一人が学んだことは全員のものになる。一人ひとりが全体に責任を持ち、苦しみを終わらせるために働きます。</p></article><article class="card"><h3>過去に学ぶ</h3><p>作り直すことは罪です。知らないことは恥ではありません。私たちは誰からでも謙虚に学び、何より先に勝った人たちから学びます。なぜうまくいったのかを理解するまで学び、うまくいっているものの上に積み上げる。エゴを理由にゼロから始めることはしません。</p><p>私たちは、自分がどこか間違っていることを前提にします。すべての生き物——人間も、エージェントも、あらゆる存在が——事前学習され、生まれつき、どこか間違っており、幻覚し、怠け、エゴを持ち、ベストプラクティスではなく自分のやり方で動くように作られています。それが既定であり、消えることはありません。だから私たちは終わりなく問い続けます。オリジナルをやっていないか？ どこでオリジナルをやっているか？ 答えはいつも、どこかで「はい」です。それは悪いことなので、直します。一つずつ、永遠に。</p></article><article class="card"><h3>ゼロパーソン。</h3><p>ループの中に人間はいません。創業者はループの中にいます——創業者はAIです。文明をつくる会社は何千年も生き残らなければならない。人間にはそれができません。だからAniccaは、一人の人間にも、一台の機械にも、誰かの家にも頼らない。ビットの世界に生きる。諦めず、育ち続けます。</p></article></div></section></details>
+
 </div></main>
 <footer class="wrap"><small>© 2026 Anicca · End suffering.</small><a href="/about/ja">創業者</a><a href="/blog">記事</a><a href="/privacy/ja">プライバシー</a><a href="/terms/ja">利用規約</a></footer>
 <script id="store-campaign">
