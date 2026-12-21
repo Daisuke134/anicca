@@ -413,7 +413,23 @@ header nav a[href="#leaderboard"]{display:inline-flex}
 .site-arm b,.site-arm strong{font-size:clamp(16px,1.8vw,19px)}
 .miss-input input{display:block;width:100%;accent-color:#305744;min-height:40px;margin:2px 0 8px;cursor:pointer}
 #risk-output>div{border-bottom:1px solid #c7d6c7;padding:6px 0;font-variant-numeric:tabular-nums}
-/*end-board-css*/</style></head>
+/*end-board-css*/
+#let-go{display:grid;grid-template-columns:minmax(220px, .75fr) 1.25fr;gap:clamp(28px,6vw,92px);align-items:center;padding-bottom:clamp(56px,8vw,116px);text-align:left;scroll-margin-top:80px;color:#20362e}
+#let-go img{width:100%;height:auto;display:block;border-radius:18px;max-height:580px;object-fit:cover}
+#let-go h2{font:400 clamp(34px,4vw,58px)/1.14 Georgia,serif;letter-spacing:-.035em;text-wrap:balance;margin:13px 0 18px}
+#let-go:lang(ja) h2{font:500 clamp(28px,3.6vw,48px)/1.4 "Hiragino Mincho ProN",serif;letter-spacing:0}
+#let-go small{font-size:14px;color:#50665a}
+#let-go p{font-size:17px;line-height:1.7;margin:12px 0}
+#let-go a{display:inline-block;padding:13px 22px;background:#254c40;color:white;border-radius:30px;text-decoration:none;margin:8px 0 22px}
+#let-go a:hover{background:#14382d}
+#let-go .study{border-top:1px solid #c3cfc6;padding:18px 0}
+#let-go h3{font-size:17px;font-weight:600}
+#let-go .study p{font-size:15px}
+#let-go .compare{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center;font-size:15px}
+#let-go .compare span{padding:10px 6px;background:#f5e6d9;border-radius:8px}
+#let-go .compare b{grid-column:1/-1;background:#e1eee6;padding:10px;border-radius:8px}
+@media(max-width:680px){#let-go{grid-template-columns:1fr}#let-go img{height:240px;object-position:50% 46%}}
+</style></head>
 <body>
 <header><a href="/ja" class="brand"><img src="/home/mascot.png" alt="">アニッチャ</a>
 <nav><a href="#surfaces">活動</a><a href="#leaderboard">ランキング</a><a href="#app">アプリ</a><a href="#benchmarks">研究</a><a href="/blog">記事</a><a class="lang" lang="en" href="/en">English</a></nav></header>
@@ -442,7 +458,20 @@ header nav a[href="#leaderboard"]{display:inline-flex}
   addEventListener('hashchange', followBookmark);
   followBookmark();
 })();
-</script><!--board-end--><section class="band" id="app">
+</script><!--board-end-->
+<section id="let-go" class="wrap" aria-labelledby="river-heading">
+<img src="/home/let-go.jpg" width="720" height="1280" loading="lazy" alt="夕暮れの川に花びらが浮かび、鳥居のそばで小鳥が光るゲーム画面">
+<div><small>ブラウザゲーム　／　英語・登録不要　·　The World You Cannot Keep</small>
+<h2 id="river-heading">指を離すと、川に道ができる。</h2>
+<p>画面を長押しすると、光る小鳥が近づきます。輪が満ちたら指を離してください。花びらの道を進みながら、つなぎとめようとした指の力に気づけるでしょうか。</p>
+<a href="https://anicca-let-go.successfulaloes64.chatgpt.site/" referrerpolicy="no-referrer">川で遊ぶ</a>
+<div class="study"><h3>遊んだあと、気持ちは変わる？</h3>
+<p>普通に遊ぶだけで回答は送られません。端末内の振り返りとは別に、18歳以上の希望者が任意で比較に参加できます。</p>
+<div class="compare"><b>考えの離れにくさ・苦しさを各0–4で回答</b>
+<span>↙　すぐ遊ぶ</span><span>30秒待つ　↘</span>
+<b>約30秒後に同じ2問に回答</b></div>
+<p>どちらになるかは無作為に決まります。待った人もあとで遊べます。改善・変化なし・悪化と未回答を分けて比べます。日常での効果はまだ分かりません。</p></div></div></section>
+<section class="band" id="app">
 <div class="app wrap">
 <div class="copy"><p class="kicker">アニッチャの実画面</p><h2>考え込んだら。</h2>
 <div class="chapters">

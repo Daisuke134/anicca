@@ -413,7 +413,23 @@ header nav a[href="#leaderboard"]{display:inline-flex}
 .site-arm b,.site-arm strong{font-size:clamp(16px,1.8vw,19px)}
 .miss-input input{display:block;width:100%;accent-color:#305744;min-height:40px;margin:2px 0 8px;cursor:pointer}
 #risk-output>div{border-bottom:1px solid #c7d6c7;padding:6px 0;font-variant-numeric:tabular-nums}
-/*end-board-css*/</style></head>
+/*end-board-css*/
+#let-go{display:grid;grid-template-columns:minmax(220px, .75fr) 1.25fr;gap:clamp(28px,6vw,92px);align-items:center;padding-bottom:clamp(56px,8vw,116px);text-align:left;scroll-margin-top:80px;color:#20362e}
+#let-go img{width:100%;height:auto;display:block;border-radius:18px;max-height:580px;object-fit:cover}
+#let-go h2{font:400 clamp(34px,4vw,58px)/1.14 Georgia,serif;letter-spacing:-.035em;text-wrap:balance;margin:13px 0 18px}
+#let-go:lang(ja) h2{font:500 clamp(28px,3.6vw,48px)/1.4 "Hiragino Mincho ProN",serif;letter-spacing:0}
+#let-go small{font-size:14px;color:#50665a}
+#let-go p{font-size:17px;line-height:1.7;margin:12px 0}
+#let-go a{display:inline-block;padding:13px 22px;background:#254c40;color:white;border-radius:30px;text-decoration:none;margin:8px 0 22px}
+#let-go a:hover{background:#14382d}
+#let-go .study{border-top:1px solid #c3cfc6;padding:18px 0}
+#let-go h3{font-size:17px;font-weight:600}
+#let-go .study p{font-size:15px}
+#let-go .compare{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center;font-size:15px}
+#let-go .compare span{padding:10px 6px;background:#f5e6d9;border-radius:8px}
+#let-go .compare b{grid-column:1/-1;background:#e1eee6;padding:10px;border-radius:8px}
+@media(max-width:680px){#let-go{grid-template-columns:1fr}#let-go img{height:240px;object-position:50% 46%}}
+</style></head>
 <body>
 <header><a href="/en" class="brand"><img src="/home/mascot.png" alt="">Anicca</a>
 <nav><a href="#surfaces">Projects</a><a href="#leaderboard">Rankings</a><a href="#app">App</a><a href="#benchmarks">Research</a><a href="/blog">Articles</a><a class="lang" lang="ja" href="/ja">日本語</a></nav></header>
@@ -442,7 +458,20 @@ header nav a[href="#leaderboard"]{display:inline-flex}
   addEventListener('hashchange', followBookmark);
   followBookmark();
 })();
-</script><!--board-end--><section class="band" id="app">
+</script><!--board-end-->
+<section id="let-go" class="wrap" aria-labelledby="river-heading">
+<img src="/home/let-go.jpg" width="720" height="1280" loading="lazy" alt="A glowing bird beside a torii gate, with petals drifting along the river at sunset">
+<div><small>Browser game　/　No sign-up　·　The World You Cannot Keep</small>
+<h2 id="river-heading">Let go and the river opens.</h2>
+<p>Hold the screen to draw a glowing bird close. When the circle fills, lift your finger. As you drift along a path of petals, notice how much effort it took to hold on.</p>
+<a href="https://anicca-let-go.successfulaloes64.chatgpt.site/" referrerpolicy="no-referrer">Play the game</a>
+<div class="study"><h3>Does playing change how you feel?</h3>
+<p>You can play without sharing ratings. Adults 18+ can join an optional comparison, separate from the private check-in on their device.</p>
+<div class="compare"><b>Rate difficulty letting go and distress from 0–4</b>
+<span>↙　Play now</span><span>Wait 30 seconds　↘</span>
+<b>Answer both again after about 30 seconds</b></div>
+<p>Assignment is random. Those who wait can play afterwards. We compare who felt better, the same or worse and count missed replies separately. Lasting benefits are still unknown.</p></div></div></section>
+<section class="band" id="app">
 <div class="app wrap">
 <div class="copy"><p class="kicker">Inside Anicca</p><h2>A day with Anicca.</h2>
 <div class="chapters">
