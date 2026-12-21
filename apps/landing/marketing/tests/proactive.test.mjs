@@ -64,7 +64,7 @@ test('M4 dev, CPU test and research contact remain distinct',()=>{
   const html=page(pageName);
   const match=html.split('id="manager-check"')[1].split('id="guide"')[0];
   for (const term of ['108/108','2/54','127','252/252','439','v1/test','v1/dev'])assert.ok(match.includes(term),term);
-  assert.ok(html.includes('mailto:contact@aniccaai.com'));
+  assert.ok(html.includes('mailto:anicca-agent@inkboxmail.com'));
  }
 });
 for(const lang of ['ja','en']) test(lang+' separates a behavior component from our three matched interruption runs',()=>{
