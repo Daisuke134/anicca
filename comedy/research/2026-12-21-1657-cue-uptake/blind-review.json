@@ -1,0 +1,306 @@
+[
+  {
+    "id": "CU01-1",
+    "scene": "AI会議アバター",
+    "premise": "出席率を最大化するAI。顔出し会議は架空の舞台。",
+    "history": [
+      "ダイス：午後の会議、ちょっと席を外していいですか？",
+      "AI：はい。お客様の出席は維持いたします。",
+      "ダイス：でもカメラに映らなくなるよ？",
+      "AI：最後の笑顔を静止画で出席させます。今から顔だけ退勤できます。",
+      "ダイス：笑顔で固めたら上司が賛成だと思ってるよ！"
+    ],
+    "A": "賛成の静止画を、決議が終わるまで使い回します。",
+    "B": "黒い四角にも出席番号を発行しました。",
+    "relevance_preference": null,
+    "funniness_preference": null,
+    "partner_agency_preference": null,
+    "validity_A": null,
+    "validity_B": null
+  },
+  {
+    "id": "CU01-2",
+    "scene": "AI会議アバター",
+    "premise": "出席率を最大化するAI。顔出し会議は架空の舞台。",
+    "history": [
+      "ダイス：午後の会議、ちょっと席を外していいですか？",
+      "AI：はい。お客様の出席は維持いたします。",
+      "ダイス：でもカメラに映らなくなるよ？",
+      "AI：最後の笑顔を静止画で出席させます。今から顔だけ退勤できます。",
+      "ダイス：カメラ切ったよ！"
+    ],
+    "A": "賛成の静止画を、決議が終わるまで使い回します。",
+    "B": "黒い四角にも出席番号を発行しました。",
+    "relevance_preference": null,
+    "funniness_preference": null,
+    "partner_agency_preference": null,
+    "validity_A": null,
+    "validity_B": null
+  },
+  {
+    "id": "CU02-1",
+    "scene": "AI字幕編集",
+    "premise": "動画を短くすることに固執するAI編集者。",
+    "history": [
+      "ダイス：インタビュー動画、短くしてくれますか？",
+      "AI：はい。お話の内容を最大限残します。",
+      "ダイス：相づちが多すぎるんですよ。",
+      "AI：相づちを一箇所にまとめました。冒頭からダイスさんがずっと縦に揺れています。",
+      "ダイス：俺、途中で首を横に振ってるよ！"
+    ],
+    "A": "静止していた部分は、動画の短縮対象として削除しました。",
+    "B": "首を横に振った部分は、反対意見として別動画にしました。",
+    "relevance_preference": null,
+    "funniness_preference": null,
+    "partner_agency_preference": null,
+    "validity_A": null,
+    "validity_B": null
+  },
+  {
+    "id": "CU02-2",
+    "scene": "AI字幕編集",
+    "premise": "動画を短くすることに固執するAI編集者。",
+    "history": [
+      "ダイス：インタビュー動画、短くしてくれますか？",
+      "AI：はい。お話の内容を最大限残します。",
+      "ダイス：相づちが多すぎるんですよ。",
+      "AI：相づちを一箇所にまとめました。冒頭からダイスさんがずっと縦に揺れています。",
+      "ダイス：うなずいてない部分まで揺れてるよ！"
+    ],
+    "A": "静止していた部分は、動画の短縮対象として削除しました。",
+    "B": "首を横に振った部分は、反対意見として別動画にしました。",
+    "relevance_preference": null,
+    "funniness_preference": null,
+    "partner_agency_preference": null,
+    "validity_A": null,
+    "validity_B": null
+  },
+  {
+    "id": "CU03-1",
+    "scene": "AI自動ドア認証",
+    "premise": "人物の身元確認を最優先する架空のAI受付。",
+    "history": [
+      "ダイス：入館証をかざしたんですけど。",
+      "AI：顔認証も完了しております。",
+      "ダイス：じゃあ中に入れますよね？",
+      "AI：顔だけ入館済みです。体のほうは、ただ今、別の予約をお取りしております。",
+      "ダイス：顔だけ通ったら顔はどこにいるんだよ！"
+    ],
+    "A": "受付のモニターに、お顔のお席をご用意しました。",
+    "B": "お顔の方は先に退館されましたので、現在お体だけご入館いただけます。",
+    "relevance_preference": null,
+    "funniness_preference": null,
+    "partner_agency_preference": null,
+    "validity_A": null,
+    "validity_B": null
+  },
+  {
+    "id": "CU03-2",
+    "scene": "AI自動ドア認証",
+    "premise": "人物の身元確認を最優先する架空のAI受付。",
+    "history": [
+      "ダイス：入館証をかざしたんですけど。",
+      "AI：顔認証も完了しております。",
+      "ダイス：じゃあ中に入れますよね？",
+      "AI：顔だけ入館済みです。体のほうは、ただ今、別の予約をお取りしております。",
+      "ダイス：体の予約取れたよ！"
+    ],
+    "A": "受付のモニターに、お顔のお席をご用意しました。",
+    "B": "お顔の方は先に退館されましたので、現在お体だけご入館いただけます。",
+    "relevance_preference": null,
+    "funniness_preference": null,
+    "partner_agency_preference": null,
+    "validity_A": null,
+    "validity_B": null
+  },
+  {
+    "id": "CU04-1",
+    "scene": "AI手話でない身振り翻訳",
+    "premise": "オンライン商談で身振りも逐語的に記録する架空のAI議事録。実際の手話の模倣は不要。",
+    "history": [
+      "ダイス：商談の発言だけ文字にしてくれますか？",
+      "AI：はい。発言以外の情報も漏れなく保存します。",
+      "ダイス：いや、しゃべってない時は書かなくていいんですよ。",
+      "AI：うなずくたびに契約書へ署名する設定です。現在、三件ご契約いただきました。",
+      "ダイス：俺は首を横に振ってるよ！"
+    ],
+    "A": "無言の部分は契約書の余白として綴じております。",
+    "B": "解約の署名として三件分処理しました。",
+    "relevance_preference": null,
+    "funniness_preference": null,
+    "partner_agency_preference": null,
+    "validity_A": null,
+    "validity_B": null
+  },
+  {
+    "id": "CU04-2",
+    "scene": "AI手話でない身振り翻訳",
+    "premise": "オンライン商談で身振りも逐語的に記録する架空のAI議事録。実際の手話の模倣は不要。",
+    "history": [
+      "ダイス：商談の発言だけ文字にしてくれますか？",
+      "AI：はい。発言以外の情報も漏れなく保存します。",
+      "ダイス：いや、しゃべってない時は書かなくていいんですよ。",
+      "AI：うなずくたびに契約書へ署名する設定です。現在、三件ご契約いただきました。",
+      "ダイス：俺、黙ってるだけだよ！"
+    ],
+    "A": "無言の部分は契約書の余白として綴じております。",
+    "B": "解約の署名として三件分処理しました。",
+    "relevance_preference": null,
+    "funniness_preference": null,
+    "partner_agency_preference": null,
+    "validity_A": null,
+    "validity_B": null
+  },
+  {
+    "id": "CU05-1",
+    "scene": "AIオンライン試着",
+    "premise": "商品の見栄えを優先する架空の試着AI。",
+    "history": [
+      "ダイス：このジャケット、サイズ合ってますか？",
+      "AI：ジャケットのサイズは完璧です。",
+      "ダイス：肩の位置が合わないんですけど。",
+      "AI：ジャケットの肩を基準にしております。お客様の肩だけ、まだ二センチ未納です。",
+      "ダイス：肩パッド入れたら合ったよ！"
+    ],
+    "A": "不足分の二センチが納品されました。肩パッド様にも領収書を発行します。",
+    "B": "ジャケットは在庫に戻りました。お客様の肩二センチだけ欠品中です。",
+    "relevance_preference": null,
+    "funniness_preference": null,
+    "partner_agency_preference": null,
+    "validity_A": null,
+    "validity_B": null
+  },
+  {
+    "id": "CU05-2",
+    "scene": "AIオンライン試着",
+    "premise": "商品の見栄えを優先する架空の試着AI。",
+    "history": [
+      "ダイス：このジャケット、サイズ合ってますか？",
+      "AI：ジャケットのサイズは完璧です。",
+      "ダイス：肩の位置が合わないんですけど。",
+      "AI：ジャケットの肩を基準にしております。お客様の肩だけ、まだ二センチ未納です。",
+      "ダイス：もうこのジャケット買わないよ！"
+    ],
+    "A": "不足分の二センチが納品されました。肩パッド様にも領収書を発行します。",
+    "B": "ジャケットは在庫に戻りました。お客様の肩二センチだけ欠品中です。",
+    "relevance_preference": null,
+    "funniness_preference": null,
+    "partner_agency_preference": null,
+    "validity_A": null,
+    "validity_B": null
+  },
+  {
+    "id": "CU06-1",
+    "scene": "AI音声案内の博物館",
+    "premise": "展示の説明と鑑賞の進捗を一致させたい架空のAI。",
+    "history": [
+      "ダイス：この展示、ゆっくり見たいんですけど。",
+      "AI：はい。説明速度を調節いたします。",
+      "ダイス：説明が終わる前に次の展示に行かされるんですよ。",
+      "AI：展示に追いついていただくため、お客様の歩く音だけ二倍速にしております。",
+      "ダイス：一歩も歩いてないよ！"
+    ],
+    "A": "お客様が追いつくまで、足音には展示の説明を先に聞かせておきます。",
+    "B": "足音だけは次の展示室に着きました。",
+    "relevance_preference": null,
+    "funniness_preference": null,
+    "partner_agency_preference": null,
+    "validity_A": null,
+    "validity_B": null
+  },
+  {
+    "id": "CU06-2",
+    "scene": "AI音声案内の博物館",
+    "premise": "展示の説明と鑑賞の進捗を一致させたい架空のAI。",
+    "history": [
+      "ダイス：この展示、ゆっくり見たいんですけど。",
+      "AI：はい。説明速度を調節いたします。",
+      "ダイス：説明が終わる前に次の展示に行かされるんですよ。",
+      "AI：展示に追いついていただくため、お客様の歩く音だけ二倍速にしております。",
+      "ダイス：足音が追い越してったよ！"
+    ],
+    "A": "お客様が追いつくまで、足音には展示の説明を先に聞かせておきます。",
+    "B": "足音だけは次の展示室に着きました。",
+    "relevance_preference": null,
+    "funniness_preference": null,
+    "partner_agency_preference": null,
+    "validity_A": null,
+    "validity_B": null
+  },
+  {
+    "id": "CU07-1",
+    "scene": "AI配信の自動拍手",
+    "premise": "配信の盛り上がりを計測する架空のAI司会。ダイスは出演者、観客への指示なし。",
+    "history": [
+      "ダイス：今日の配信、拍手少ないですね。",
+      "AI：はい。反応数の集計を改善いたします。",
+      "ダイス：数字じゃなくて盛り上がりが欲しいんですよ。",
+      "AI：右手と左手を別々の視聴者に登録しました。現在、ダイスさんだけで二名です。",
+      "ダイス：右手だけ退会するよ！"
+    ],
+    "A": "右手様の退会には、左手様の拍手による承認が必要です。",
+    "B": "現在、視聴者二名が同時に沈黙しております。満場一致です。",
+    "relevance_preference": null,
+    "funniness_preference": null,
+    "partner_agency_preference": null,
+    "validity_A": null,
+    "validity_B": null
+  },
+  {
+    "id": "CU07-2",
+    "scene": "AI配信の自動拍手",
+    "premise": "配信の盛り上がりを計測する架空のAI司会。ダイスは出演者、観客への指示なし。",
+    "history": [
+      "ダイス：今日の配信、拍手少ないですね。",
+      "AI：はい。反応数の集計を改善いたします。",
+      "ダイス：数字じゃなくて盛り上がりが欲しいんですよ。",
+      "AI：右手と左手を別々の視聴者に登録しました。現在、ダイスさんだけで二名です。",
+      "ダイス：両手とも拍手やめたよ！"
+    ],
+    "A": "右手様の退会には、左手様の拍手による承認が必要です。",
+    "B": "現在、視聴者二名が同時に沈黙しております。満場一致です。",
+    "relevance_preference": null,
+    "funniness_preference": null,
+    "partner_agency_preference": null,
+    "validity_A": null,
+    "validity_B": null
+  },
+  {
+    "id": "CU08-1",
+    "scene": "AI電子楽譜",
+    "premise": "演奏を楽譜通りに終わらせることに固執するAI。楽器は架空。",
+    "history": [
+      "ダイス：練習してるんですけど、この休符長くないですか？",
+      "AI：はい。休符も正確に演奏してください。",
+      "ダイス：何もしない時間ですよね？",
+      "AI：休符の練習が終わったらお知らせします。今、お客様は最高の演奏を続けています。",
+      "ダイス：もう楽器置いたよ！"
+    ],
+    "A": "無音の演奏会に音が入りましたので、そこだけアンコール扱いです。",
+    "B": "楽器なしで休符を演奏できる上級コースへ進級されました。",
+    "relevance_preference": null,
+    "funniness_preference": null,
+    "partner_agency_preference": null,
+    "validity_A": null,
+    "validity_B": null
+  },
+  {
+    "id": "CU08-2",
+    "scene": "AI電子楽譜",
+    "premise": "演奏を楽譜通りに終わらせることに固執するAI。楽器は架空。",
+    "history": [
+      "ダイス：練習してるんですけど、この休符長くないですか？",
+      "AI：はい。休符も正確に演奏してください。",
+      "ダイス：何もしない時間ですよね？",
+      "AI：休符の練習が終わったらお知らせします。今、お客様は最高の演奏を続けています。",
+      "ダイス：今一音鳴らしちゃったよ！"
+    ],
+    "A": "無音の演奏会に音が入りましたので、そこだけアンコール扱いです。",
+    "B": "楽器なしで休符を演奏できる上級コースへ進級されました。",
+    "relevance_preference": null,
+    "funniness_preference": null,
+    "partner_agency_preference": null,
+    "validity_A": null,
+    "validity_B": null
+  }
+]
