@@ -17,9 +17,12 @@ import tempfile
 from pathlib import Path
 
 
-def require(ok):
+ERROR = "Unverified Xcode Cloud subscription configuration: "
+
+
+def require(ok, stage="configuration format"):
     if not ok:
-        raise ValueError
+        sys.exit(ERROR + stage)
 
 
 def prepare(data, owner, expected):
@@ -49,8 +52,8 @@ def prepare(data, owner, expected):
     line_no, configured = fields[names[1]]
     lookup = owner["lookup_key"]
     require(re.fullmatch(r"[a-zA-Z0-9_.-]+", lookup))
-    require(configured in (lookup, owner["id"]))
-    require(sdk and hmac.compare_digest(hashlib.sha256((sdk + "\0" + owner["id"] + "\0" + lookup).encode()).hexdigest(), expected))
+    require(configured in (lookup, owner["id"]), "entitlement mismatch")
+    require(sdk and expected.isascii() and hmac.compare_digest(hashlib.sha256((sdk + "\0" + owner["id"] + "\0" + lookup).encode()).hexdigest(), expected), "profile mismatch")
     if configured != lookup:
         before, sep, after = lines[line_no].partition("=")
         lines[line_no] = before + sep + after.replace(configured, lookup, 1)
@@ -58,16 +61,25 @@ def prepare(data, owner, expected):
 
 
 try:
+    names = ("ANICCA_RELEASE_ENTITLEMENT_MAP", "ANICCA_CLOUD_PROFILE_SHA256")
+    missing = [name for name in names if not os.environ.get(name)]
+    if missing:
+        sys.exit(ERROR + "missing " + ", ".join(missing))
+    stage = "configuration file"
     target = Path("Configs/Production.xcconfig")
-    require(not target.parent.is_symlink() and not target.is_symlink() and target.is_file())
-    require(not os.environ.get("ANICCA_E2E_XCCONFIG_B64"))
+    require(not target.parent.is_symlink() and not target.is_symlink() and target.is_file(), stage)
+    require(not os.environ.get("ANICCA_E2E_XCCONFIG_B64"), "test configuration present")
+    stage = "entitlement map"
     rights = json.loads(os.environ["ANICCA_RELEASE_ENTITLEMENT_MAP"], object_pairs_hook=tuple)
-    require(isinstance(rights, tuple))
+    require(isinstance(rights, tuple), stage)
     ((internal, lookup),) = rights
-    require(re.fullmatch("[a-zA-Z0-9_-]+", internal))
+    require(re.fullmatch("[a-zA-Z0-9_-]+", internal), stage)
+    require(isinstance(lookup, str) and re.fullmatch(r"[a-zA-Z0-9_.-]+", lookup), stage)
+    stage = "configuration file"
     raw = target.read_bytes()
     fixed = prepare(raw, {"id": internal, "lookup_key": lookup}, os.environ["ANICCA_CLOUD_PROFILE_SHA256"])
     if fixed != raw:
+        stage = "configuration write"
         with tempfile.TemporaryDirectory(dir=target.parent) as folder:
             temp = Path(folder) / target.name
             with temp.open("xb") as out:
@@ -75,5 +87,5 @@ try:
                 out.write(fixed)
             temp.replace(target)
 except Exception:
-    sys.exit("Unverified Xcode Cloud subscription configuration")
+    sys.exit(ERROR + stage)
 PYTHON

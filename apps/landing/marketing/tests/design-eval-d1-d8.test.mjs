@@ -61,9 +61,8 @@ for (const locale of ["en", "ja"]) {
       /served as native MP4|ネイティブMP4|Ontology|オントロジー|ManagerBench rank|Unmeasured|未計測|\uFFFD/i
     );
 
-    // values.test.mjs requires verbatim company principles. Keep them only
-    // inside their closed disclosure and out of all ordinary marketing copy.
-    const values = /<details><summary>[^<]+<\/summary><section class="values-body wrap" id="values"[^>]*>[\s\S]*?<\/section><\/details>/;
+    // The public culture belongs in one visible, named section, not hidden in a disclosure.
+    const values = /<section class="public-values wrap" id="values"[^>]*>[\s\S]*?<\/section>/;
     assert.match(html, values);
     assert.doesNotMatch(html.replace(values, ""), /One flesh|ワンフレッシュ/i);
     // D5: historical evaluation, distinct from outside studies and ClingingBench v1
@@ -82,25 +81,33 @@ for (const locale of ["en", "ja"]) {
     assert.match(external, /https:\/\/persimmon\.humansand\.ai\/blog\/persimmon\.html/);
     assert.match(bench, locale === "en" ? /settings vary/ : /設定はモデルごとに異なります/);
 
-    // D7: Backed by J-StarX typo fix + trust section
-    assert.match(html, /Backed by J-StarX/);
-    assert.doesNotMatch(html, /Backed by J-Star</);
+    // D7: a specific selection, not funding or endorsement.
+    const recognition = html.split('id="backed"')[1].split('</section>')[0];
+    assert.match(recognition, /https:\/\/www\.jetro\.go\.jp\/services\/j-starx\/global_bootcamp_kyushu2\.html/);
+    assert.match(recognition, locale === "en"
+      ? /J-StarX Global Bootcamp Series in Kyushu<\/a> · Founder selected for the domestic bootcamp/
+      : /J-StarX Global Bootcamp Series in Kyushu<\/a> · 創業者が国内ブートキャンプに採択/);
+    assert.doesNotMatch(recognition, /backed by|funding|investment|出資|資金調達/i);
     assert.match(html, /id="trust"/);
   });
 
-  test(`${locale}: D3 hero leads with the app and links to the intervention dashboard`, () => {
+  test(`${locale}: D3 hero leads with mission and preserves the app and intervention dashboard`, () => {
     const hero = html.match(/<section class="hero">([\s\S]*?)<\/section>/)[1];
     const headline = locale === "en" ? "Let go of obsessions." : "執着を手放す。";
     const title = (locale === "en" ? "Anicca | " : "アニッチャ｜") + headline;
     const label = locale === "en" ? "See the intervention dashboard" : "介入の状況を見る";
     assert.ok(html.includes(`<title>${title}</title>`));
     assert.ok(html.includes(`<meta property="og:title" content="${title}">`));
-    assert.ok(hero.includes('class="landing-rebus-headline"') && hero.includes(`${headline}</h1>`));
+    const mission = locale === "en" ? "End suffering." : "苦しみを終わらせる。";
+    assert.ok(hero.includes(`id="mission-title">${mission}</h1>`));
+    assert.ok(hero.includes('<h2 class="landing-rebus-headline">') && hero.includes(`${headline}</h2>`));
+    assert.ok(hero.indexOf('id="mission-title"') < hero.indexOf('class="landing-rebus-headline"'));
     const links = [...hero.matchAll(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/g)];
-    assert.match(links[0][1], /^https:\/\/apps\.apple\.com\//);
-    assert.equal(links[1][1], "/open/");
-    assert.equal(links[1][2], `${label} <span aria-hidden="true">→</span>`);
-    assert.equal(links[2][1], "#surfaces");
+    assert.deepEqual(links.slice(0, 2).map((link) => link[1]), ["#surfaces", "#let-go"]);
+    assert.match(links[2][1], /^https:\/\/apps\.apple\.com\//);
+    assert.equal(links[3][1], "/open/");
+    assert.equal(links[3][2], `${label} <span aria-hidden="true">→</span>`);
+    assert.equal(links[4][1], "#surfaces");
   });
 
   test(`${locale}: route-manifest.json sha256 matches shipped bytes`, () => {

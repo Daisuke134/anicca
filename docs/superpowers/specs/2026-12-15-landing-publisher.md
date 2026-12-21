@@ -15,3 +15,9 @@
 3. ロールバック時は上の検査を満たす版を選ぶ。直前の配備が別の公開元の可能性がある。
 
 回帰テストは node --test apps/landing/marketing/scripts/check-home-release.test.mjs で実行する。
+
+## ManagerBenchの有償比較
+
+日英の `/managerbench` と `/managerbench/ja` の比較相談欄は、`apps/landing/marketing/scripts/render-bench.py` から生成する。表示する会社メールとメール作成リンクの宛先を `anicca-agent@inkboxmail.com` にそろえ、同じ欄に有料サービス一覧 `/enterprise#simulation-diagnostic` を置く。既存の言語別件名、判断・対象集団・比較基準・希望時期の4項目、個人情報や機密情報を送らない注意書き、料金の個別相談を維持する。
+
+生成後は `node --test apps/landing/marketing/tests/benchmark-export.test.mjs` で両言語を検査し、公開用マニフェストの対応するハッシュを更新する。公開時は一覧のリンク先に対象セクションが存在することも確認する。
