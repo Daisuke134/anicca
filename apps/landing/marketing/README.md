@@ -60,3 +60,7 @@ The task overview follows search and category filters. Download the complete sna
 ## River game on the homepage
 
 The English and Japanese homepages link to the published Let Go game at #let-go. Show the original river frame from /home/let-go.jpg (landing public assets), the hold and release interaction and the optional play versus wait comparison. Ordinary play and device-only reflection stay separate from evaluation. Never infer relief from completion or media reach. Check both homepages and the immutable release after publication. The 30-second gameplay clip and the original mechanic follow the game's own walkthrough. No conversion baseline is available.
+
+## Stream access
+
+The English and Japanese homepages link directly from the stream pilot card to Twitch, YouTube Live and the YouTube streams archive. Keep the trailer and pilot status. The links work without an Anicca account or player embeds. Platform access and replay availability may vary. Do not infer live status from the presence of a channel link.
