@@ -4,7 +4,7 @@
 
 このリポジトリは、苦しみを終わらせるための行動介入に取り組む、オープンな会社 **Anicca** の公開旗艦です。開けるものは全てここに置きます（製品のコード、研究、評価）。資格情報、運用の生記録、顧客の情報はこのリポジトリには置かず、別の非公開の運用リポに置きます。
 
-**有料のご相談**　[メッセージ2案のシミュレーションと、希望に応じて参加者の同意を得て行う介入試験](https://aniccaai.com/enterprise?utm_source=github&utm_medium=referral&utm_campaign=paid_services&utm_content=readme_ja#simulation-diagnostic)を依頼できます。[AIの評価](mailto:anicca-agent@inkboxmail.com?subject=Paid%20Evaluation%20inquiry)と[行動と結果をつなぐデータ設計](mailto:anicca-agent@inkboxmail.com?subject=Paid%20Ontology%20inquiry)の見積もりはメールで承ります。個人情報や機密情報は送らないでください。
+**有料のご相談**　[メッセージ2案のシミュレーションと、希望に応じて参加者の同意を得て行う介入試験](https://aniccaai.com/enterprise?utm_source=github&utm_medium=referral&utm_campaign=paid_services&utm_content=readme_ja#simulation-diagnostic)を依頼できます。[AIの評価や行動と結果をつなぐデータ設計の見積もり](https://aniccaai.com/managerbench/ja?utm_source=github&utm_medium=referral&utm_campaign=paid_services&utm_content=readme_ja#compare)もご相談ください。個人情報や機密情報は送らないでください。
 
 - 聖書: **One Bible** — https://github.com/Daisuke134/anicca-ops/blob/main/team/BIBLE.md
 - 会社: Anicca（行動のOpenAI）

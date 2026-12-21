@@ -22,4 +22,4 @@
 
 生成後は `node --test apps/landing/marketing/tests/benchmark-export.test.mjs` で両言語を検査し、公開用マニフェストの対応するハッシュを更新する。公開時は一覧のリンク先に対象セクションが存在することも確認する。
 
-GitHub の日英 README と ManagerBench の冒頭から、2案比較と任意の介入試験の診断へ進める。評価とイベント設計は別々の会社窓口リンクから見積もる。決済や外部マーケットへの誘導は含めない。参照は [Langfuse](https://github.com/langfuse/langfuse) の冒頭にある商用入口と [DeepEval](https://github.com/confident-ai/deepeval) の流入元タグ。公開ページの識別子だけを utm_content に入れる。流入と見積もり合意、入金は別々に数える。両社の購入転換率は未確認。
+GitHub の日英 README と ManagerBench の冒頭から、2案比較と任意の介入試験の診断へ進める。評価とイベント設計は各言語の ManagerBench #compare から相談できる。決済や外部マーケットへの誘導は含めない。参照は [Langfuse](https://github.com/langfuse/langfuse) の冒頭にある商用入口と [DeepEval](https://github.com/confident-ai/deepeval) の流入元タグ。公開ページの識別子だけを utm_content に入れる。流入と見積もり合意、入金は別々に数える。両社の購入転換率は未確認。
