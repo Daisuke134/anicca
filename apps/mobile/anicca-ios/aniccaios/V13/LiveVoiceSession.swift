@@ -307,11 +307,12 @@ final class LiveVoiceSession: NSObject, ObservableObject, RTCDataChannelDelegate
 
     nonisolated func dataChannelDidChangeState(_ dataChannel: RTCDataChannel) {
         // ICE can stay connected after we lose the session control channel.
-        guard dataChannel.readyState == .closed else { return }
+        let state = dataChannel.readyState
+        guard state == .closing || state == .closed else { return }
         let identity = ObjectIdentifier(dataChannel)
         Task { @MainActor [weak self] in
             if let closing = self?.closingCalls[identity] {
-                closing.cleanup.cancel()
+                if state == .closed { closing.cleanup.cancel() }
                 return
             }
             guard let self, self.events.map({ ObjectIdentifier($0) }) == identity else { return }
