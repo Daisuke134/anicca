@@ -118,3 +118,12 @@ cases), integration approved same day.
 
 ### Voluntary surface evaluations
 Use the behavioral ontology surface registry for v2 decisions. A game is a surface, mindful_pause is an intervention, and no_send is the comparison. Twitch and comedy_room can report through the same v2 contract. A completed step is engagement only. Anonymous game sessions stay in a separate evaluation journal, never in person counts or training. Compare paired self-reports with missingness and worsening in both arms. The build-time AniccaWorld simulation is synthetic and has no authority to claim observed benefit.
+
+In each arm, `paired_relief.summarize` reports `joint` across the same
+`answered` sessions used for the two means. It is null without complete pairs.
+`both_better` counts sessions with lower pull and lower distress.
+`any_worse` counts each session once if either rating increased.
+`pull_better_distress_worse` and `distress_better_pull_worse` are subsets
+of `any_worse`. Do not add them to that count. Unchanged ratings are neither
+better nor worse. These private diagnostics describe immediate self-reports
+and cannot establish causation or sustained benefit.

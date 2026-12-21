@@ -23,8 +23,16 @@ def summarize(rows):
         group = [row for row in rows if row['arm'] == arm]
         paired = [row for row in group if row['pull_after'] is not None and row['distress_after'] is not None]
         stats = result[arm] = dict(assigned=len(group), answered=len(paired), missing=len(group)-len(paired))
-        for field in ('pull', 'distress'):
-            diffs = [change(r[field], r[field + '_after']) for r in paired]
+        changes = [(change(r['pull'], r['pull_after']), change(r['distress'], r['distress_after']))
+                   for r in paired]
+        stats['joint'] = dict(
+            both_better=sum(p > 0 and d > 0 for p, d in changes),
+            any_worse=sum(p < 0 or d < 0 for p, d in changes),
+            pull_better_distress_worse=sum(p > 0 and d < 0 for p, d in changes),
+            distress_better_pull_worse=sum(d > 0 and p < 0 for p, d in changes),
+        ) if changes else None
+        for index, field in enumerate(('pull', 'distress')):
+            diffs = [pair[index] for pair in changes]
             stats[field] = dict(better=sum(v > 0 for v in diffs), worse=sum(v < 0 for v in diffs),
                                 unchanged=diffs.count(0), mean_change=mean(diffs) if diffs else None)
     result['difference'] = {}
