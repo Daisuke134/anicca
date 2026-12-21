@@ -113,6 +113,10 @@ Silent background deliveries removed before the app can observe them are not
 observable through these app callbacks. Delivery receipt coverage therefore must
 not be interpreted as the total number of sends. No receipt is labelled as a send.
 
+## LIVE27 channel links
+
+The chat menu offers standard HTTPS links to Anicca on Twitch and YouTube in all six locales, independent of app sign-in, Pro and research consent. The menu does not assert either channel is live. Opening a channel is not evidence of viewing, an intervention, or benefit. Pass no account, chat or research identifiers.
+
 ## Verification
 
 XCTest coverage in `PersonalizationPhase1Tests` checks greedy/exploratory candidate

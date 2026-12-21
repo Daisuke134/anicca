@@ -88,6 +88,23 @@ struct V13MenuSheet: View {
                     }
                     .accessibilityIdentifier("v13-menu-feedback")
                 }
+                Section(L10n.t6(
+                    ja: "アニッチャの配信を見る", en: "Watch Anicca",
+                    es: "Ver a Anicca", fr: "Regarder Anicca",
+                    de: "Anicca ansehen", ptBR: "Assistir à Anicca")) {
+                    if let twitch = URL(string: "https://www.twitch.tv/anicca_ai_live") {
+                        Link(destination: twitch) {
+                            Label("Twitch", systemImage: "arrow.up.right.square")
+                        }
+                        .accessibilityIdentifier("v13-menu-twitch")
+                    }
+                    if let youtube = URL(string: "https://www.youtube.com/channel/UCFGkrtiSTni-AZ9DUY6Q5EA/live") {
+                        Link(destination: youtube) {
+                            Label("YouTube", systemImage: "arrow.up.right.square")
+                        }
+                        .accessibilityIdentifier("v13-menu-youtube")
+                    }
+                }
                 Section(copy.text(UICopyIntent.menuData, fallback: L10n.t6(
                     ja: "データの利用", en: "Data use",
                     es: "Uso de datos", fr: "Utilisation des données",
