@@ -42,6 +42,8 @@ message, including ordinary chat, all Duet styles, and explicit one-liner and
 ogiri turns. Keep the constant importable without application dependencies or
 side effects. It guides each candidate within the existing response format.
 Safety, listening, silence, style selection and memory boundaries still apply.
+Explicit comedy and Duet skip stored profile and memory reads. Only ordinary
+chat may look up permitted memories. Duet retains its bounded in-turn context.
 
 Respond to a specific detail. Offer a small optional action and its reason only
 when wanted. In invited comedy, turn one rule of the premise around once and
