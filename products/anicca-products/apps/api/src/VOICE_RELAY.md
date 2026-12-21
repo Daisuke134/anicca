@@ -10,6 +10,8 @@ The iOS LiveVoiceSession client uses the following authenticated Manager routes,
 
 Use the API member verifier with ANICCA_VOICE_MEMBER_JWT_SECRET scoped to these routes. Guest credentials do not authorize voice. Forward the verified member subject and the existing Manager service authorization. Never forward the caller's bearer token or trust a caller-supplied subject header.
 
-Set MANAGER_LIVE_CONSENT to 1 only when consent handling is available. Session creation also requires ANICCA_VOICE_START_ENABLED set to 1. Leave starts disabled until Manager enforces funded per-call, account and global limits and a duration cap. Manager owns budget reservations and consent checks. Forward its rejection unchanged. Allow consent reads, withdrawals and stop requests even when starts are disabled. With grants disabled, keep reads available because the iOS client must fetch the current revision immediately before withdrawal.
+Set ANICCA_VOICE_MEMBER_SUBJECT privately to one verified member UUID. Consent grants and session starts require an exact match with the authenticated subject. An unset, blank or unmatched value returns 503 without contacting Manager. Keep consent reads, withdrawals and stop requests available to every verified member, including after the configured subject changes. The iOS client needs the current revision to withdraw.
+
+Set MANAGER_LIVE_CONSENT to 1 only when consent handling is available. Session creation also requires ANICCA_VOICE_START_ENABLED set to 1. Leave starts disabled until Manager enforces funded per-call, account and global limits and a duration cap. Manager owns budget reservations and consent checks. Forward its rejection unchanged.
 
 Use a single upstream attempt, private non-cacheable responses, cancellation on client disconnect during setup and a 70,000-byte JSON limit for session creation only. Preserve the existing 64 KiB default elsewhere. Do not log request bodies, responses or credentials.

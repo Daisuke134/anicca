@@ -15,6 +15,7 @@ beforeEach(() => {
   vi.stubEnv('PROXY_AUTH_JWT_SECRET', '');
   vi.stubEnv('PROXY_GUEST_JWT_SECRET', 'guest');
   vi.stubEnv('ANICCA_VOICE_MEMBER_JWT_SECRET', 'member');
+  vi.stubEnv('ANICCA_VOICE_MEMBER_SUBJECT', member);
   vi.stubEnv('MANAGER_LIVE_CONSENT', '1');
   vi.stubEnv('ANICCA_VOICE_START_ENABLED', '');
   vi.stubGlobal('fetch', upstream.mockReset().mockImplementation(async () => Response.json({ ok: true })));
@@ -73,6 +74,29 @@ it('rejects starts by default while preserving withdrawal and stop', async () =>
     [origin + '/manager/voice/live/consent', 'PUT', withdrawal],
     [origin + '/manager/voice/live/stop', 'POST', { session_id: 'test' }],
   ]);
+});
+
+it.each(['', '/api'])('limits grants and starts to one verified member at %s', async prefix => {
+  vi.stubEnv('ANICCA_VOICE_START_ENABLED', '1');
+  const other = { prefix, claims: { sub: randomUUID() } };
+  await call('put', 'consent', other).send({ granted: true }).expect(503);
+  await call('post', 'session', other).send({}).expect(503);
+  expect(upstream).not.toHaveBeenCalled();
+
+  await call('get', 'consent', other).expect(200);
+  await call('put', 'consent', other).send({ granted: false }).expect(200);
+  await call('post', 'stop', other).send({}).expect(200);
+  await call('put', 'consent', { prefix }).send({ granted: true }).expect(200);
+  await call('post', 'session', { prefix }).send({}).expect(200);
+  expect(upstream).toHaveBeenCalledTimes(5);
+});
+
+it.each([undefined, '', '   ', member + ' '])('requires an exact configured subject (case %#)', async value => {
+  vi.stubEnv('ANICCA_VOICE_START_ENABLED', '1');
+  vi.stubEnv('ANICCA_VOICE_MEMBER_SUBJECT', value);
+  await call('put', 'consent').send({ granted: true }).expect(503);
+  await call('post', 'session').send({}).expect(503);
+  expect(upstream).not.toHaveBeenCalled();
 });
 
 it('passes on Manager admission decisions without retrying writes', async () => {
