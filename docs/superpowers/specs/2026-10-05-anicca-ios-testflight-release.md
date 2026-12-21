@@ -1,5 +1,9 @@
 # ANICCA iOS TestFlight and mobile growth
 
+## App Store review
+
+The review workflow serializes submissions for this app and requires an explicit version and build. The Fastlane lane checks for an active iOS review and a matching editable version before changing metadata. If Apple cannot confirm eligibility, stop. Never withdraw a review to retry. Submit for manual release and verify the release setting against the same version before reporting success. If the result is uncertain, inspect App Store Connect before any further submission. Public release is a separate decision.
+
 ## Goal
 
 Current growth goal and execution order: → `2026-09-25-life-manager-unified-ssot.md`, “Anicca無料集客の現在目標と実行順”. Anicca leads organic acquisition at 1,000 ASC first-time downloads/day on a trailing seven-day average, with no additional advertising/tool/generation spend; the USD 10,000 app MRR and USD 10,000,000 company MRR goals remain unachieved. The earlier 100/day and six-app prerequisite gates in the saved snapshots below are historical and do not override that canonical section. The TestFlight release remains an independent lane; paywall/notification reliability work proceeds alongside distribution.
