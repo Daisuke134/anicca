@@ -63,7 +63,7 @@ final class OnboardingState: ObservableObject {
     var goal: String { texts["goal"] ?? "" }
     var sleepTitle: String? {
         answers["sleep"]?.first.flatMap { id in
-            OnboardingConfig.steps.compactMap { step in
+            OnboardingConfig.diagnosticSteps.compactMap { step in
                 if case .choice(let key, _, _, let opts) = step.kind, key == "sleep" {
                     return opts.first { $0.id == id }?.title
                 }

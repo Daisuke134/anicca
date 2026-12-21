@@ -29,7 +29,6 @@ final class AuthCoordinator {
             return
         }
         
-        request.requestedScopes = [.fullName, .email]
         request.nonce = hashedNonce
     }
     
@@ -65,13 +64,13 @@ final class AuthCoordinator {
         switch result {
         case .success(let authorization):
             handleAuthorization(authorization)
-        case .failure(let error):
+        case .failure:
             // 既にサインイン済みなら無視（AuthorizationError 1000 などの後着エラー対策）
             if case .signedIn = AppState.shared.authStatus {
                 signInCompletion?(true)
                 return
             }
-            logger.error("Apple sign in failed: \(error.localizedDescription, privacy: .public)")
+            logger.error("Apple sign in failed")
             AppState.shared.setAuthStatus(.signedOut)
             signInCompletion?(false)
         }
@@ -154,9 +153,10 @@ final class AuthCoordinator {
             
             // Parse backend response (expected: { userId, displayName, email })
             if let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-               let backendUserId = json["userId"] as? String {
+               let backendUserId = json["userId"] as? String, !backendUserId.isEmpty,
+               !backendUserId.hasPrefix("guest:"),
+               let jwtToken = json["token"] as? String, !jwtToken.isEmpty {
                 
-                let jwtToken = json["token"] as? String
                 var expiresAt: Date? = nil
                 if let expMs = json["expiresAt"] as? TimeInterval {
                     expiresAt = Date(timeIntervalSince1970: expMs / 1000)
@@ -178,7 +178,7 @@ final class AuthCoordinator {
                 }
                 await AppState.shared.bootstrapProfileFromServerIfAvailable()
                 
-                logger.info("Sign in successful for user: \(backendUserId, privacy: .public)")
+                logger.info("Sign in successful")
                 signInCompletion?(true)
             } else {
                 logger.error("Invalid backend response format")
@@ -188,7 +188,7 @@ final class AuthCoordinator {
                 signInCompletion?(false)
             }
         } catch {
-            logger.error("Failed to verify with backend: \(error.localizedDescription, privacy: .public)")
+            logger.error("Failed to verify with backend")
             await MainActor.run {
                 AppState.shared.setAuthStatus(.signedOut)
             }

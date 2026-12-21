@@ -6,3 +6,6 @@
 
 /* Notification permission description */
 "NSUserNotificationsUsageDescription" = "O Anicca usa notificações para lembrá-lo gentilmente de acordar e seguir suas rotinas.";
+
+"NSMicrophoneUsageDescription" = "Toque no microfone para ditar uma mensagem por até 30 segundos. O áudio fica neste dispositivo.";
+"NSSpeechRecognitionUsageDescription" = "A Anicca transcreve sua voz neste dispositivo. Você pode revisar e editar o texto antes de enviá-lo à IA.";

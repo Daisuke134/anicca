@@ -1,0 +1,18 @@
+# Future opens useful guidance without requiring any habit or goal entry.
+appId: ai.anicca.app.ios
+name: Gate 10 Future has immediate guidance without intake
+tags: [e2e-gate]
+---
+- runFlow: _gate_ensure_home.yaml
+- tapOn: { id: "v13-tab-2", retryTapIfNoChange: false }
+- extendedWaitUntil:
+    visible: { id: "v13-future-guided-support" }
+    timeout: 25000
+- assertNotVisible: { id: "v13-future-routine" }
+- assertNotVisible: { id: "v13-future-goal" }
+- assertNotVisible: { id: "v13-future-current" }
+- takeScreenshot: gate-10-future-support-without-intake
+- tapOn: { id: "v13-future-open-chat", retryTapIfNoChange: false }
+- extendedWaitUntil:
+    visible: { id: "v13-chat-input" }
+    timeout: 25000

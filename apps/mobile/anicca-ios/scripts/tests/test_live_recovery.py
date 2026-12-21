@@ -128,6 +128,7 @@ MAIN = """
 """
 
 
+@unittest.skipIf((ROOT / "LiveVoiceSession.swift").exists(), "Legacy on-device call repeater; native WebRTC has a separate contract")
 class LiveRecovery(unittest.TestCase):
     @unittest.skipUnless(shutil.which("swiftc"), "Swift compiler unavailable")
     def test_audio_and_reply_transitions(self):

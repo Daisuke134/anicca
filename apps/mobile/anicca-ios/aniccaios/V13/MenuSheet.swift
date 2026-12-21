@@ -19,16 +19,11 @@ struct V13MenuSheet: View {
         NavigationStack {
             List {
                 Section {
-                    NavigationLink {
-                        VoiceDuet()
-                    } label: {
-                        Label(copy.text(UICopyIntent.menuVoice), systemImage: "waveform")
-                    }
-                    .accessibilityIdentifier("v13-duet-open")
-                }
-                Section {
                     if state.habits.isEmpty {
-                        Text(copy.text(UICopyIntent.menuHabitsEmpty))
+                        Text(copy.text(UICopyIntent.menuHabitsEmpty, fallback: L10n.t6(
+                            ja: "表示する習慣はありません", en: "No habits to show",
+                            es: "No hay hábitos para mostrar", fr: "Aucune habitude à afficher",
+                            de: "Keine Gewohnheiten zum Anzeigen", ptBR: "Nenhum hábito para mostrar")))
                             .font(.footnote)
                             .foregroundStyle(Theme.grey)
                             .accessibilityIdentifier("v13-menu-habits-empty")
@@ -48,23 +43,34 @@ struct V13MenuSheet: View {
                         }
                     }
                 } header: {
-                    Text(copy.text(UICopyIntent.menuHabitsHeader))
+                    Text(copy.text(UICopyIntent.menuHabitsHeader, fallback: L10n.t6(
+                        ja: "習慣", en: "Habits",
+                        es: "Hábitos", fr: "Habitudes",
+                        de: "Gewohnheiten", ptBR: "Hábitos")))
                         .accessibilityIdentifier("v13-menu-habits")
                 }
                 Section {
                     Button {
                         if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
                     } label: {
-                        Label(copy.text(UICopyIntent.menuReminders), systemImage: "bell")
+                        Label(copy.text(UICopyIntent.menuReminders, fallback: L10n.t6(
+                            ja: "通知設定", en: "Notification settings",
+                            es: "Ajustes de notificaciones", fr: "Réglages des notifications",
+                            de: "Mitteilungseinstellungen", ptBR: "Ajustes de notificações")), systemImage: "bell")
                     }
                     .accessibilityIdentifier("v13-menu-reminders")
                     Button {
                         dismiss(); onOpenPro()
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Label(copy.text(UICopyIntent.menuPro), systemImage: "sparkles")
-                            // 実際のペイウォール価格 (¥1,500/月・¥6,000/年) と一致させる
-                            Text(copy.text(UICopyIntent.menuProPrice))
+                            Label(L10n.t6(
+                                ja: "Proプランを見る", en: "View Pro plans",
+                                es: "Ver planes Pro", fr: "Voir les offres Pro",
+                                de: "Pro-Abos ansehen", ptBR: "Ver planos Pro"), systemImage: "sparkles")
+                            Text(L10n.t6(
+                                ja: "次の画面で料金を確認できます", en: "Check prices on the next screen",
+                                es: "Consulta los precios en la siguiente pantalla", fr: "Consultez les tarifs sur l’écran suivant",
+                                de: "Preise auf der nächsten Seite ansehen", ptBR: "Confira os preços na próxima tela"))
                                 .font(.caption)
                                 .foregroundStyle(Theme.grey)
                         }
@@ -75,32 +81,56 @@ struct V13MenuSheet: View {
                     Button {
                         showFeedbackSheet = true
                     } label: {
-                        Label(copy.text(UICopyIntent.menuFeedback), systemImage: "bubble.left.and.text.bubble.right")
+                        Label(copy.text(UICopyIntent.menuFeedback, fallback: L10n.t6(
+                            ja: "感想を送る", en: "Send feedback",
+                            es: "Enviar comentarios", fr: "Donner mon avis",
+                            de: "Feedback senden", ptBR: "Enviar feedback")), systemImage: "bubble.left.and.text.bubble.right")
                     }
                     .accessibilityIdentifier("v13-menu-feedback")
                 }
-                Section(copy.text(UICopyIntent.menuData)) {
+                Section(copy.text(UICopyIntent.menuData, fallback: L10n.t6(
+                    ja: "データの利用", en: "Data use",
+                    es: "Uso de datos", fr: "Utilisation des données",
+                    de: "Datennutzung", ptBR: "Uso de dados"))) {
                     ResearchConsentToggle()
                         .listRowInsets(EdgeInsets())
                 }
-                Section(copy.text(UICopyIntent.menuAbout)) {
-                    Text(copy.text(UICopyIntent.menuSources))
+                Section(copy.text(UICopyIntent.menuAbout, fallback: L10n.t6(
+                    ja: "アプリについて", en: "About",
+                    es: "Acerca de", fr: "À propos",
+                    de: "Über die App", ptBR: "Sobre o app"))) {
+                    Text(copy.text(UICopyIntent.menuSources, fallback: L10n.t6(
+                        ja: "アニッチャの返信はAIが生成します。", en: "AI generates Anicca’s replies.",
+                        es: "La IA genera las respuestas de Anicca.", fr: "Les réponses d’Anicca sont générées par l’IA.",
+                        de: "Die Antworten von Anicca werden von KI erstellt.", ptBR: "A IA gera as respostas da Anicca.")))
                         .font(.footnote).foregroundStyle(Theme.grey)
                         .accessibilityIdentifier("v13-menu-sources")
                 }
                 Section {
-                    Link(copy.text(UICopyIntent.menuPrivacy), destination: AppConfig.privacyURL)
-                    Link(copy.text(UICopyIntent.menuTerms), destination: AppConfig.termsURL)
+                    Link(copy.text(UICopyIntent.menuPrivacy, fallback: L10n.t6(
+                        ja: "プライバシーポリシー", en: "Privacy policy",
+                        es: "Política de privacidad", fr: "Confidentialité",
+                        de: "Datenschutz", ptBR: "Política de privacidade")), destination: AppConfig.privacyURL)
+                    Link(copy.text(UICopyIntent.menuTerms, fallback: L10n.t6(
+                        ja: "利用規約", en: "Terms",
+                        es: "Condiciones de uso", fr: "Conditions d’utilisation",
+                        de: "Nutzungsbedingungen", ptBR: "Termos de uso")), destination: AppConfig.termsURL)
                     HStack {
-                        Text(copy.text(UICopyIntent.menuVersion))
+                        Text(copy.text(UICopyIntent.menuVersion, fallback: L10n.t6(
+                            ja: "バージョン", en: "Version",
+                            es: "Versión", fr: "Version",
+                            de: "Version", ptBR: "Versão")))
                         Spacer()
                         Text(version).foregroundStyle(Theme.grey)
                     }
                 }
             }
-            .navigationTitle(copy.text(UICopyIntent.menuTitle))
+            .navigationTitle(copy.text(UICopyIntent.menuTitle, fallback: L10n.t6(
+                ja: "メニュー", en: "Menu",
+                es: "Menú", fr: "Menu",
+                de: "Menü", ptBR: "Menu")))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(copy.text(UICopyIntent.menuClose)) { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(copy.text(UICopyIntent.menuClose, fallback: L10n.t6(ja: "閉じる", en: "Done", es: "Listo", fr: "Terminé", de: "Fertig", ptBR: "Concluído"))) { dismiss() }.accessibilityIdentifier("v13-menu-close") } }
             .onAppear {
                 V13Analytics.menuOpened()
                 Task { await copy.refresh(); await refreshHabits() }

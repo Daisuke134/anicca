@@ -2672,13 +2672,13 @@
 "nudge_loneliness_detail_60" = "Reach out to someone right now. Don't overthink the message—just send it. 'Hey, want to hang out?' 'I miss you.' 'How are you?' Someone will be glad you did.";
 
 // MARK: - Retention Offer (Will / Adam Lyttle pattern, A42)
-"retention_title" = "Wait — one moment";
-"retention_subtitle" = "Before you go, here's a special offer just for you.";
+"retention_title" = "Review the annual plan";
+"retention_subtitle" = "Check the price and renewal terms before you subscribe.";
 "retention_per_year" = "year";
 "retention_discount_badge" = "25% OFF";
 "retention_bullet_cancel" = "Cancel anytime";
 "retention_bullet_features" = "Same Pro features";
-"retention_cta_accept" = "Accept Offer";
+"retention_cta_accept" = "Subscribe annually";
 
 // MARK: - Widget
 "widget_description" = "Daily wisdom for your growth";

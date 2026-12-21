@@ -26,7 +26,7 @@ tags: [e2e-gate]
 - tapOn: { id: "v13-tab-1", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "v13-ivtab-start" }, timeout: 5000 }
 - tapOn: { id: "v13-tab-2", retryTapIfNoChange: false }
-- extendedWaitUntil: { visible: { id: "v13-future-routine" }, timeout: 5000 }
+- extendedWaitUntil: { visible: { id: "v13-future-title" }, timeout: 5000 }
 - tapOn: { id: "v13-tab-4", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "v13-growth-share" }, timeout: 5000 }
 - extendedWaitUntil: { visible: { id: "v13-tab-0" }, timeout: 5000 }
