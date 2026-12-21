@@ -157,6 +157,34 @@ struct PreferredNameStepView: View {
     }
 }
 
+/// A one-line intervention for the hours when the first session actually
+/// happens: a sleepless night or a hard morning.
+enum FirstSessionLine: String {
+    case night, morning
+
+    static func forHour(_ hour: Int) -> FirstSessionLine? {
+        switch hour {
+        case 22, 23, 0, 1, 2, 3, 4: return .night
+        case 5, 6, 7, 8, 9, 10: return .morning
+        default: return nil
+        }
+    }
+
+    var localizationKey: String {
+        switch self {
+        case .night: return "first_session_line_night"
+        case .morning: return "first_session_line_morning"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .night: return "moon.stars"
+        case .morning: return "sunrise"
+        }
+    }
+}
+
 struct FirstAffirmationStepView: View {
     let next: () -> Void
     @EnvironmentObject private var appState: AppState
@@ -181,6 +209,23 @@ struct FirstAffirmationStepView: View {
             Text(String(localized: "growth_first_subtitle"))
                 .font(.subheadline).foregroundStyle(AppTheme.Colors.secondaryLabel)
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            if let line = FirstSessionLine.forHour(Calendar.current.component(.hour, from: Date())) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Image(systemName: line.systemImage)
+                        .font(.footnote)
+                        .accessibilityHidden(true)
+                    Text(String(localized: String.LocalizationValue(line.localizationKey)))
+                        .font(.subheadline.weight(.medium))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(AppTheme.Colors.cardBackground.opacity(0.85))
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("onboarding-first-one-line-\(line.rawValue)")
+            }
             Button {
                 guard let quote = selection?.quote else { return }
                 let liked = likedStore.toggle(quote, themeID: ThemeStore().selected.rawValue)
@@ -221,7 +266,10 @@ struct FirstAffirmationStepView: View {
                 if let deliveryId {
                     DecisionPointRecorder.shared.recordDelivery(deliveryId: deliveryId, messageId: quote.id, source: "onboarding")
                 }
-                AnalyticsManager.shared.track(.firstAffirmationViewed, properties: ["quote_id": quote.id, "category": quote.categoryID])
+                AnalyticsManager.shared.track(.firstAffirmationViewed, properties: [
+                    "quote_id": quote.id, "category": quote.categoryID,
+                    "first_session_line": FirstSessionLine.forHour(Calendar.current.component(.hour, from: Date()))?.rawValue ?? "none"
+                ])
             }
         }
     }

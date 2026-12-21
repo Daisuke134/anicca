@@ -30,6 +30,12 @@ struct WelcomeStepView: View {
                 .foregroundStyle(AppTheme.Colors.secondaryLabel)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+            Text(String(localized: "onboarding_welcome_short_questions"))
+                .font(.footnote)
+                .foregroundStyle(AppTheme.Colors.secondaryLabel)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("onboarding-welcome-short-questions")
             Spacer(minLength: 24)
         } footer: {
             PrimaryButton(title: String(localized: "onboarding_welcome_cta"), action: next)

@@ -2736,6 +2736,10 @@
 "growth_find_words" = "自分に合う言葉を読む";
 "growth_first_affirmation" = "あなたへの最初の言葉";
 "growth_first_subtitle" = "ひと呼吸。その言葉を、そっと受け取ってください。";
+"onboarding_welcome_short_questions" = "短い質問だけ。30秒ほど。";
+"onboarding_privacy_answer" = "回答はこの端末に保存され、言葉を選ぶためだけにAniccaのサーバーへ送られます。名前と生年月日はこの端末から出ません。";
+"first_session_line_night" = "眠れない夜は、何も直さなくていい。ひと呼吸だけ。";
+"first_session_line_morning" = "つらい朝は、次の3分だけでいい。";
 "growth_keep_close" = "この言葉を保存";
 "growth_saved" = "保存済み";
 "growth_daily_moment" = "毎日のひとときをつくる";

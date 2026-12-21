@@ -2644,6 +2644,10 @@
 "growth_find_words" = "Encontrar mis palabras";
 "growth_first_affirmation" = "TU PRIMERA AFIRMACIÓN";
 "growth_first_subtitle" = "Respira. Deja que estas palabras sean suficientes por ahora.";
+"onboarding_welcome_short_questions" = "Unas preguntas cortas. Unos 30 segundos.";
+"onboarding_privacy_answer" = "Tus respuestas se guardan en este teléfono y se envían al servidor de Anicca solo para elegir tus palabras. Tu nombre y tu fecha de nacimiento se quedan en este teléfono.";
+"first_session_line_night" = "¿No puedes dormir? Esta noche no tienes que arreglar nada. Basta con una respiración.";
+"first_session_line_morning" = "¿Mañana difícil? Solo necesitas los próximos tres minutos.";
 "growth_keep_close" = "Guardar estas palabras";
 "growth_saved" = "Guardado";
 "growth_daily_moment" = "Crear un momento diario";

@@ -2720,6 +2720,10 @@
 "growth_find_words" = "Find my words";
 "growth_first_affirmation" = "YOUR FIRST AFFIRMATION";
 "growth_first_subtitle" = "Take a breath. Let these words be enough for now.";
+"onboarding_welcome_short_questions" = "A few short questions. About 30 seconds.";
+"onboarding_privacy_answer" = "Your answers are saved on this phone and sent to Anicca's server only to choose your words. Your name and birth date stay on this phone.";
+"first_session_line_night" = "Can't sleep? You don't have to fix anything tonight. One breath is enough.";
+"first_session_line_morning" = "Hard morning? You only need the next three minutes.";
 "growth_keep_close" = "Keep this close";
 "growth_saved" = "Saved";
 "growth_daily_moment" = "Make room for a daily moment";
