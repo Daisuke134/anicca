@@ -22,13 +22,19 @@
       background: var(--green); color: var(--ink); font-weight: 700; font-size: 15px;
       box-shadow: 0 3px 0 var(--green-edge); cursor: pointer; margin-top: 12px;
     }
+    .btn:disabled { background: #E6E6E6; box-shadow: none; color: var(--muted); cursor: default; }
+    #pause-btn {
+      width: 100%; margin-top: 8px; padding: 12px; border: 0; background: transparent;
+      color: var(--forest); font-size: 14px; text-decoration: underline; cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <h1>Anicca Aside.</h1>
-  <p>While this panel is visible and this window has focus, Aside counts tab switches and time on the current tab. Nothing is saved or sent.</p>
+  <p>Aside counts tab switches and time on the current tab only while this panel is visible and the window is focused. Pausing clears both counts. Nothing is saved or sent.</p>
   <div class="card" id="status-card" role="status">Quiet for now.</div>
   <button class="btn" id="check-btn">Check now</button>
+  <button id="pause-btn" disabled>Pause counting</button>
   <script type="module" src="sidepanel.js"></script>
 </body>
 </html>

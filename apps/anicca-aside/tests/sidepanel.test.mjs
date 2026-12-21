@@ -22,12 +22,13 @@ async function openPanel(t, getCurrent = async () => ({ id: 7, focused: true }))
   }
   const card = { textContent: "" };
   const button = new EventTarget();
+  const toggle = new EventTarget();
   const onActivated = chromeEvent();
   const onFocusChanged = chromeEvent();
   globalThis.chrome = { windows: { getCurrent, onFocusChanged }, tabs: { onActivated } };
   globalThis.document = Object.assign(new EventTarget(), {
     visibilityState: "visible",
-    getElementById: (id) => ({ "status-card": card, "check-btn": button })[id],
+    getElementById: (id) => ({ "status-card": card, "check-btn": button, "pause-btn": toggle })[id],
   });
   t.after(() => {
     delete globalThis.chrome;
@@ -42,6 +43,11 @@ async function openPanel(t, getCurrent = async () => ({ id: 7, focused: true }))
       document.visibilityState = state;
       document.dispatchEvent(new Event("visibilitychange"));
     },
+    toggle() {
+      toggle.dispatchEvent(new Event("click"));
+      return toggle.textContent;
+    },
+    button,
     check() {
       button.dispatchEvent(new Event("click"));
       return card.textContent;
@@ -114,4 +120,25 @@ test("the installed extension needs only sidePanel and excludes incognito", asyn
   assert.deepEqual(manifest.permissions, ["sidePanel"]);
   assert.equal(manifest.incognito, "not_allowed");
   assert.deepEqual(manifest.host_permissions ?? [], []);
+});
+
+test("pausing clears suggestions and counters until a fresh explicit resume", async (t) => {
+  const panel = await openPanel(t);
+  for (let i = 0; i < 12; i++) panel.activate();
+  assert.match(panel.check(), /switch/i);
+  assert.equal(panel.toggle(), "Resume counting");
+  assert.equal(panel.button.disabled, true);
+  assert.match(panel.card.textContent, /paused/i);
+  panel.focus(-1);
+  panel.focus(7);
+  panel.visibility("hidden");
+  panel.visibility("visible");
+  panel.advance(900_000);
+  for (let i = 0; i < 12; i++) panel.activate();
+  assert.match(panel.check(), /paused/i);
+  assert.equal(panel.toggle(), "Pause counting");
+  assert.equal(panel.button.disabled, false);
+  assert.match(panel.check(), /quiet/i);
+  panel.advance(900_000);
+  assert.match(panel.check(), /15 minutes/);
 });

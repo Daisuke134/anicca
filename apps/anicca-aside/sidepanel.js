@@ -2,20 +2,30 @@ import { decideAsideAction, SWITCH_THRESHOLD } from "./intervention_policy.js";
 
 const card = document.getElementById("status-card");
 const btn = document.getElementById("check-btn");
+const toggle = document.getElementById("pause-btn");
 const current = await chrome.windows.getCurrent().catch(() => null);
 const quiet = current ? "Quiet for now." : "Quiet. Window information unavailable. Reopen the panel to try again.";
+let paused = false;
 let focused = current?.focused ?? false;
 let dwellStart = null;
 let switches = [];
 
 function resetSession() {
-  dwellStart = focused && document.visibilityState === "visible" ? performance.now() : null;
+  dwellStart = !paused && focused && document.visibilityState === "visible" ? performance.now() : null;
   switches = [];
-  if (card.textContent !== quiet) card.textContent = quiet;
+  const status = paused ? "Counting paused. Counts cleared." : quiet;
+  if (card.textContent !== status) card.textContent = status;
 }
 
 resetSession();
 if (current) {
+  toggle.disabled = false;
+  toggle.addEventListener("click", () => {
+    paused = !paused;
+    btn.disabled = paused;
+    toggle.textContent = paused ? "Resume counting" : "Pause counting";
+    resetSession();
+  });
   document.addEventListener("visibilitychange", resetSession);
   chrome.windows.onFocusChanged.addListener((windowId) => {
     focused = windowId === current.id;
@@ -32,6 +42,7 @@ if (current) {
 }
 
 btn.addEventListener("click", () => {
+  if (paused) return;
   const now = performance.now();
   switches = switches.filter((time) => now - time < 60_000);
   const decision = decideAsideAction({
