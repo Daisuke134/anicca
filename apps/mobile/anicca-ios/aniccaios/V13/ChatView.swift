@@ -1030,6 +1030,7 @@ struct ChatView: View {
             }
             .disabled(turn.comedy != nil && pending > 0)
             .accessibilityIdentifier("v13-chat-retry")
+            MemberRecoveryButton()
         }
         .padding(.horizontal, 4)
         .accessibilityIdentifier("v13-chat-offline")

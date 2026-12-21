@@ -4,6 +4,38 @@ import AVFoundation
 import AuthenticationServices
 import CryptoKit
 
+struct MemberRecoveryButton: View {
+    @ObservedObject private var app = AppState.shared
+    @State private var attempt: (AppState.MemberRecovery, String)?
+    @State private var verifying = false
+
+    var body: some View {
+        if let recovery = app.memberRecovery {
+            Text(L10n.t6(ja: "同じApple Accountでサインインし直してから、もう一度お試しください。",
+                         en: "Sign in again with the same Apple Account, then retry.",
+                         es: "Vuelve a iniciar sesión con la misma cuenta de Apple e inténtalo de nuevo.",
+                         fr: "Reconnectez-vous avec le même compte Apple, puis réessayez.",
+                         de: "Melde dich mit demselben Apple Account an und versuche es erneut.",
+                         ptBR: "Entre novamente com a mesma Conta Apple e tente de novo."))
+                .font(.footnote)
+            SignInWithAppleButton(.signIn) { request in
+                attempt = (recovery, AuthCoordinator.shared.configureRecovery(request))
+            } onCompletion: { result in
+                guard let (session, nonce) = attempt else { return }
+                attempt = nil
+                verifying = true
+                Task { @MainActor in
+                    defer { verifying = false }
+                    await AuthCoordinator.shared.recover(session, nonce: nonce, result: result)
+                }
+            }
+            .frame(height: 50)
+            .disabled(verifying)
+            .accessibilityIdentifier("v13-member-recovery")
+        }
+    }
+}
+
 /// The Chat phone presents one conversation. There is no language or model picker.
 struct VoiceDuet: View {
     @Environment(\.scenePhase) private var scenePhase
@@ -52,6 +84,10 @@ struct VoiceDuet: View {
         ScrollView {
             VStack(spacing: 20) {
                 MascotView(expression: live.phase == .connecting ? "thinking" : "happy", height: 112)
+                // The Apple sheet can move the scene to inactive and reset live.phase to idle.
+                if currentMember != nil, failed || (attempted && hasGrant && !isRunning) {
+                    MemberRecoveryButton()
+                }
                 if currentMember == nil {
                     Text(L10n.t6(ja: "通話にはサインインが必要です。チャットはそのまま使えます。",
                                  en: "Sign in to call. You can still chat without signing in.",
