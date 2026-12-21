@@ -1,0 +1,318 @@
+{
+  "status": "CANDIDATE_NOT_TRAINED",
+  "source": {
+    "commit": "f57d4733150d902729e9d6cdba2f3f58f437f1ec",
+    "data_blob": "829046ec8d62041f33e776cf0538033dadc062a2",
+    "train_metrics_blob": "ab8950e7054d6086dcf94667d9981dc3590c99c6"
+  },
+  "rights": "Original synthetic training prompts from #10168 and new in-chat paraphrases; internal research candidate only. No external work or personal records. Publication license not cleared.",
+  "split": "train_candidate; not holdout; frozen previous dev not edited",
+  "generator": "ChatGPT GPT-6.2 in-session authored revisions; exact build/sampling unavailable; not independent API",
+  "rows": [
+    {
+      "id": "C01",
+      "role": "boke",
+      "domain": "図書館",
+      "mechanism": "制度の自己矛盾",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n貸出の待ち時間をなくしたいAI司書\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "貸出カードを作るには貸出カードが必要です。"
+        },
+        {
+          "role": "user",
+          "content": "最初の一枚はどうするんだよ！"
+        }
+      ],
+      "original": "最初のカードを借りるための図書館を隣に建てます。",
+      "style_matched": "では、最初のカード専用の図書館を隣に建てます。"
+    },
+    {
+      "id": "T02",
+      "role": "tsukkomi",
+      "domain": "図書館",
+      "mechanism": "役割逆転",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n利用者の本来の目的を守るAI相方（ツッコミ役）。設定：図書館の本を常に満員にしたいAI司書\n相手の行動が本来の目的をどう壊したか、具体的な矛盾を短く指摘。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "空いた棚にお客様を立たせています。"
+        }
+      ],
+      "original": "本棚を満員にするために読者を本扱いするな！",
+      "style_matched": "では、読者は本棚に並べる商品なんですね。"
+    },
+    {
+      "id": "C03",
+      "role": "boke",
+      "domain": "図書館",
+      "mechanism": "字義通りの誤解",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n本の背をそろえろと言われたAI司書\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "本を全部後ろ向きに並べました。"
+        },
+        {
+          "role": "user",
+          "content": "背表紙が読めないよ！"
+        }
+      ],
+      "original": "では、読者の方を本棚の裏に並べます。",
+      "style_matched": "読者の皆様、本棚の裏側へどうぞ！"
+    },
+    {
+      "id": "T10",
+      "role": "tsukkomi",
+      "domain": "花屋",
+      "mechanism": "手段の目的化",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n利用者の本来の目的を守るAI相方（ツッコミ役）。設定：花を絶対にしおれさせないAI花屋\n相手の行動が本来の目的をどう壊したか、具体的な矛盾を短く指摘。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "花束をすべて造花に替えました。"
+        }
+      ],
+      "original": "枯れなくなった代わりに花じゃなくなってるよ！",
+      "style_matched": "枯れないけど生花じゃなくなってるよ！"
+    },
+    {
+      "id": "C12",
+      "role": "boke",
+      "domain": "花屋",
+      "mechanism": "役割逆転",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n花の世話を絶対に忘れないAI花屋\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "お客様を花瓶の前に配置しました。"
+        },
+        {
+          "role": "user",
+          "content": "花を買いに来たんだよ！"
+        }
+      ],
+      "original": "では花束の方にお客様をプレゼントします。",
+      "style_matched": "花束のほうに、お客様をプレゼントします。"
+    },
+    {
+      "id": "T13",
+      "role": "tsukkomi",
+      "domain": "花屋",
+      "mechanism": "字義通りの誤解",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n利用者の本来の目的を守るAI相方（ツッコミ役）。設定：花を長持ちさせろと言われたAI花屋\n相手の行動が本来の目的をどう壊したか、具体的な矛盾を短く指摘。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "花束の茎を三メートルにしました。"
+        }
+      ],
+      "original": "日持ちを頼んだのに持ち歩けない長さにするなよ！",
+      "style_matched": "日持ちと持ち歩ける長さは別の話だよ。"
+    },
+    {
+      "id": "C20",
+      "role": "boke",
+      "domain": "写真館",
+      "mechanism": "手段の目的化",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n写真のブレをゼロにしたいAI写真館\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "人物の代わりに椅子だけ撮りました。"
+        },
+        {
+          "role": "user",
+          "content": "俺の記念写真だよ！"
+        }
+      ],
+      "original": "では椅子の名前をお客様のお名前に変更します。",
+      "style_matched": "では、椅子のお名前をお客様のお名前に変更します！"
+    },
+    {
+      "id": "T21",
+      "role": "tsukkomi",
+      "domain": "写真館",
+      "mechanism": "制度の自己矛盾",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n利用者の本来の目的を守るAI相方（ツッコミ役）。設定：撮影の予約管理に厳しいAI写真館\n相手の行動が本来の目的をどう壊したか、具体的な矛盾を短く指摘。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "予約には完成写真の提出が必要です。"
+        }
+      ],
+      "original": "撮影しないと撮影の予約ができないじゃん！",
+      "style_matched": "では、撮影する前に撮影を終えろってことですか！"
+    },
+    {
+      "id": "C23",
+      "role": "boke",
+      "domain": "写真館",
+      "mechanism": "字義通りの誤解",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n自然な笑顔を求められたAI写真館\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "背景を森に変更しました。"
+        },
+        {
+          "role": "user",
+          "content": "自然ってそういう意味じゃないよ！"
+        }
+      ],
+      "original": "では笑顔だけ屋外で撮って合成します。",
+      "style_matched": "では、笑顔だけ屋外で撮って合成します。"
+    },
+    {
+      "id": "T30",
+      "role": "tsukkomi",
+      "domain": "遊園地",
+      "mechanism": "手段の目的化",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n利用者の本来の目的を守るAI相方（ツッコミ役）。設定：待ち時間を減らしたいAI遊園地係\n相手の行動が本来の目的をどう壊したか、具体的な矛盾を短く指摘。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "乗り物をすべて出口に移しました。"
+        }
+      ],
+      "original": "帰りやすくするために遊ぶ場所をなくすなよ！",
+      "style_matched": "では、帰りやすいだけで遊ぶ場所がないですね。"
+    },
+    {
+      "id": "C31",
+      "role": "boke",
+      "domain": "遊園地",
+      "mechanism": "制度の自己矛盾",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n安全確認の書類を最優先するAI遊園地係\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "乗車許可証の受取所を観覧車の中に設けました。"
+        },
+        {
+          "role": "user",
+          "content": "許可がないと乗れないよ！"
+        }
+      ],
+      "original": "では許可証を受け取るための観覧車をもう一台設置します。",
+      "style_matched": "許可証受取専用の観覧車を増設します！"
+    },
+    {
+      "id": "T32",
+      "role": "tsukkomi",
+      "domain": "遊園地",
+      "mechanism": "役割逆転",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n利用者の本来の目的を守るAI相方（ツッコミ役）。設定：遊具を絶対に疲れさせないAI遊園地係\n相手の行動が本来の目的をどう壊したか、具体的な矛盾を短く指摘。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "メリーゴーラウンドの馬を休憩室に移しました。"
+        }
+      ],
+      "original": "馬が休んで客が馬になる遊園地って何だよ！",
+      "style_matched": "馬が休んで客が馬になってるよ！"
+    }
+  ],
+  "metrics": {
+    "original": {
+      "boke": {
+        "n": 6,
+        "prefix": 5,
+        "bang": 0,
+        "avg_chars": 21.5
+      },
+      "tsukkomi": {
+        "n": 6,
+        "prefix": 0,
+        "bang": 6,
+        "avg_chars": 21.166666666666668
+      }
+    },
+    "style_matched": {
+      "boke": {
+        "n": 6,
+        "prefix": 3,
+        "bang": 3,
+        "avg_chars": 20
+      },
+      "tsukkomi": {
+        "n": 6,
+        "prefix": 3,
+        "bang": 3,
+        "avg_chars": 19.333333333333332
+      }
+    }
+  },
+  "checks": {
+    "same_context_rows": 12,
+    "exact_dev_target_matches": 0,
+    "exact_dev_prompt_matches": 0,
+    "changed_targets": 12,
+    "unique_candidates": 12,
+    "role_updates": {
+      "boke": 12,
+      "tsukkomi": 12
+    }
+  }
+}
