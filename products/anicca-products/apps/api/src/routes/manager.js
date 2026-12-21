@@ -101,7 +101,10 @@ export function voiceRouter(verifyMember) {
 
       // Revocation needs the current revision even while new grants are paused.
       const grant = req.method === 'PUT' && req.body?.granted !== false;
-      if ((grant || start) && process.env.MANAGER_LIVE_CONSENT !== '1') return failure();
+      if (grant || start) {
+        const subject = process.env.ANICCA_VOICE_MEMBER_SUBJECT;
+        if (!subject || subject !== member.sub || process.env.MANAGER_LIVE_CONSENT !== '1') return failure();
+      }
       if (start && process.env.ANICCA_VOICE_START_ENABLED !== '1') return failure();
 
       const base = process.env.MANAGER_PRODUCT_URL;
