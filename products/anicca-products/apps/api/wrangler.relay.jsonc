@@ -1,0 +1,8 @@
+{
+  "name": "anicca-relay-worker-candidate",
+  "main": "src/minimalRelay.worker.js",
+  "compatibility_date": "2025-11-01",
+  "compatibility_flags": ["nodejs_compat", "nodejs_compat_populate_process_env", "fetch_redirect_error"],
+  "workers_dev": false,
+  "preview_urls": false
+}

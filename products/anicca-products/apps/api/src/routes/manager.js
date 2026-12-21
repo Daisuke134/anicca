@@ -17,7 +17,7 @@ const ROUTES = {
   '/twin': ['GET|POST', '/twin'],
 };
 
-export function managerRouter(authenticate = requireAuth) {
+export function managerRouter(authenticate = requireAuth, { retryWrites = true } = {}) {
   const router = express.Router();
   router.use(async (req, res) => {
     const route = ROUTES[req.path];
@@ -31,9 +31,11 @@ export function managerRouter(authenticate = requireAuth) {
       const base = process.env.MANAGER_PRODUCT_URL;
       const token = process.env.MANAGER_SERVICE_TOKEN;
       if (!base || !token) return res.status(503).json({ error: 'Manager unavailable' });
-      // Free-tier upstream spins down; cold start can exceed 60s, so allow 75s and retry once.
+      // Keep the Render cold-start behavior. The Worker must not replay writes after
+      // an ambiguous network failure: the upstream may already have committed.
+      const attempts = req.method === 'GET' || retryWrites ? 2 : 1;
       let response;
-      for (let attempt = 0; attempt < 2; attempt++) {
+      for (let attempt = 0; attempt < attempts; attempt++) {
         try {
           response = await fetch(new URL('/manager' + route[1], base), {
             method: req.method,
@@ -45,7 +47,7 @@ export function managerRouter(authenticate = requireAuth) {
           });
           break;
         } catch (e) {
-          if (attempt === 1) throw e;
+          if (attempt + 1 === attempts) throw e;
         }
       }
       const body = await response.json();
