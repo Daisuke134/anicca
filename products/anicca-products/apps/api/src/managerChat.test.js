@@ -211,3 +211,36 @@ it('returns a verified member identity only for a matching API key', async () =>
   expect(await verifyApiMember(req, '')).toBeNull();
   expect(await verifyApiMember(req, 'different-fixture')).toBeNull();
 });
+
+it('records only fixed chat response categories after verification on either alias', async () => {
+  const log = vi.spyOn(console, 'info').mockImplementation(() => {});
+  vi.stubEnv('ANICCA_CHAT_MEMBER_JWT_SECRET', 'member-fixture');
+  service.mockResolvedValueOnce(Response.json({ reply: 'private response' }))
+    .mockResolvedValueOnce(Response.json({ degraded: true }))
+    .mockRejectedValueOnce(new Error('private failure'));
+  await member('/manager/chat').expect(200);
+  await post().expect(200);
+  await member('/api/manager/chat').expect(503);
+  await post('/manager/chat', 1).expect(401);
+  await request(createMinimalRelay()).get('/health').expect(200);
+  expect(log.mock.calls).toEqual([
+    ['{"event":"manager_chat","auth":"member","result":"http_200"}'],
+    ['{"event":"manager_chat","auth":"guest","result":"http_200"}'],
+    ['{"event":"manager_chat","auth":"member","result":"non_200"}'],
+    ['{"event":"manager_chat","auth":"unverified","result":"non_200"}'],
+  ]);
+});
+
+it('never counts an interrupted response as HTTP 200', async () => {
+  const log = vi.spyOn(console, 'info').mockImplementation(() => {});
+  const { createManagerChat } = await import('./managerChat.js');
+  const { EventEmitter } = await import('node:events');
+  const token = signJwtHs256({ sub: 'fixture', exp: Date.now() / 1000 + 30 }, 'fixture');
+  const req = { method: 'POST', path: '/chat', headers: { authorization: 'Bearer ' + token }, body };
+  const res = Object.assign(new EventEmitter(), { statusCode: 200, writableFinished: false,
+    status() { return this; }, json() { this.emit('close'); } });
+  service.mockResolvedValueOnce(Response.json({ reply: 'private response' }));
+  await createManagerChat()(req, res);
+  res.emit('close');
+  expect(log.mock.calls).toEqual([['{"event":"manager_chat","auth":"guest","result":"aborted"}']]);
+});

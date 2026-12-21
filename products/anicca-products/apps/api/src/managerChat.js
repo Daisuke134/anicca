@@ -82,6 +82,11 @@ export function createManagerChat() {
   }
   return async (req, res, next) => {
     if (req.method !== 'POST' || req.path !== '/chat') return next();
+    let auth = 'unverified';
+    res.once('close', () => {
+      const result = !res.writableFinished ? 'aborted' : res.statusCode === 200 ? 'http_200' : 'non_200';
+      console.info(JSON.stringify({ event: 'manager_chat', auth, result }));
+    });
     let response;
     try {
       const user = await chatUser(req, res);
@@ -89,6 +94,7 @@ export function createManagerChat() {
       if (!Number.isFinite(user.raw?.exp) || user.raw.exp <= Date.now() / 1000) {
         return res.status(401).json({ error: 'Expired or missing token expiry' });
       }
+      auth = user.tokenType === 'member' ? 'member' : 'guest';
       if (!endpoint || !token) return res.status(503).json({ error: 'Manager unavailable', retryable: false });
       response = await fetch(endpoint, {
         method: 'POST',

@@ -18,3 +18,19 @@ Accept the API's HS256 access token for issuer anicca-proxy and audience anicca-
 with an unexpired exp and a UUID sub. Forward only the verified subject with the relay's
 service authentication. Preserve guest chat and reject member requests without the chat setting.
 Run the focused tests with npx vitest run src/managerChat.test.js.
+
+## Anonymous chat response counts
+
+For each POST entering the minimal chat handler on either alias, emit one JSON
+line when the response closes. Use only these fixed fields and values:
+
+- `event` = `manager_chat`
+- `auth` = `member` or `guest` after verification and expiry checks, otherwise `unverified`
+- `result` = `http_200` for a completed HTTP 200, `non_200` for other completed
+  responses, or `aborted` if the connection closes before the response finishes
+
+Do not include content, errors, identities, credentials, headers or request IDs.
+Count by auth and result only. Counts include retries, guest probes and degraded
+responses. A completed response does not establish receipt, a unique person or
+benefit. Missing data and prior logs cannot establish a zero. Requests rejected
+by body parsing before the handler are outside these counts.
