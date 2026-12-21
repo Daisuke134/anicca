@@ -64,3 +64,5 @@ The English and Japanese homepages link to the published Let Go game at #let-go.
 ## Stream access
 
 The English and Japanese homepages link directly from the stream pilot card to Twitch, Twitch replays and the YouTube streams tab. The iOS menu also opens the streams tab. Avoid the channel /live redirect because it can send viewers to a stale waiting room. Keep the trailer and pilot status. The links work without an Anicca account or player embeds. Platform access and replay availability may vary. Do not infer live status from the presence of a channel link.
+
+Below Twitch and YouTube, the iOS chat menu links to the published comedy sketch and social post through the homepage activities section. Use https://aniccaai.com/ja#surfaces for Japanese and https://aniccaai.com/en#surfaces for the other five app languages. Localize the label in all six languages. Leave planned audio shows and research out of the invitation.

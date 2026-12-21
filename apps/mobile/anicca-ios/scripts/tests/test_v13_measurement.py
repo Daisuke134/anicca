@@ -45,6 +45,15 @@ class Measurement(unittest.TestCase):
                     "https://www.youtube.com/channel/UCFGkrtiSTni-AZ9DUY6Q5EA/streams"):
             self.assertEqual(menu.count(f'URL(string: "{url}")'), 1, url)
 
+    def test_public_activities_after_streams(self):
+        menu = (APP / 'V13/MenuSheet.swift').read_text()
+        section = menu.split('"v13-menu-youtube"', 1)[1].split('Section(', 1)[0]
+        self.assertIn('L10n.t("https://aniccaai.com/ja#surfaces", "https://aniccaai.com/en#surfaces")', section)
+        self.assertIn('Link(destination: activities)', section)
+        self.assertIn('Label(L10n.t6(', section)
+        for language in ('ja', 'en', 'es', 'fr', 'de', 'ptBR'):
+            self.assertRegex(section, rf'{language}: "[^"]+"')
+
     def test_attempts(self):
         body = CHAT.split("private func deliver(")[1].split("private func retryCard")[0]
         self.assertLess(body.index("outbox.begin(turn)"), body.index("V13Analytics.beginAttempt"))

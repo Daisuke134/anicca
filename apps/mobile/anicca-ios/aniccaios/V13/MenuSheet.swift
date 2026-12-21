@@ -104,6 +104,16 @@ struct V13MenuSheet: View {
                         }
                         .accessibilityIdentifier("v13-menu-youtube")
                     }
+                    if let activities = URL(string: L10n.t("https://aniccaai.com/ja#surfaces", "https://aniccaai.com/en#surfaces")) {
+                        Link(destination: activities) {
+                            Label(L10n.t6(
+                                ja: "コントとTikTokの投稿を見る", en: "Watch a sketch and see a TikTok post",
+                                es: "Ver un sketch y una publicación de TikTok", fr: "Voir un sketch et un post TikTok",
+                                de: "Sketch und TikTok-Beitrag ansehen", ptBR: "Ver um esquete e um post no TikTok"),
+                                systemImage: "arrow.up.right.square")
+                        }
+                        .accessibilityIdentifier("v13-menu-activities")
+                    }
                 }
                 Section(copy.text(UICopyIntent.menuData, fallback: L10n.t6(
                     ja: "データの利用", en: "Data use",
