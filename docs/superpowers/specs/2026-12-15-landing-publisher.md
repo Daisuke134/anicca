@@ -21,3 +21,5 @@
 日英の `/managerbench` と `/managerbench/ja` の比較相談欄は、`apps/landing/marketing/scripts/render-bench.py` から生成する。表示する会社メールとメール作成リンクの宛先を `anicca-agent@inkboxmail.com` にそろえ、同じ欄に有料サービス一覧 `/enterprise#simulation-diagnostic` を置く。既存の言語別件名、判断・対象集団・比較基準・希望時期の4項目、個人情報や機密情報を送らない注意書き、料金の個別相談を維持する。
 
 生成後は `node --test apps/landing/marketing/tests/benchmark-export.test.mjs` で両言語を検査し、公開用マニフェストの対応するハッシュを更新する。公開時は一覧のリンク先に対象セクションが存在することも確認する。
+
+GitHub の日英 README と ManagerBench の冒頭から、有料依頼の同じ一覧へ進める。参照は [Langfuse](https://github.com/langfuse/langfuse) の冒頭にある商用入口と [DeepEval](https://github.com/confident-ai/deepeval) の流入元タグ。公開ページの識別子だけを utm_content に入れる。流入と見積もり合意、入金は別々に数える。両社の購入転換率は未確認。
