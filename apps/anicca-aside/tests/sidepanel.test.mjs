@@ -23,12 +23,16 @@ async function openPanel(t, getCurrent = async () => ({ id: 7, focused: true }))
   const card = { textContent: "" };
   const button = new EventTarget();
   const toggle = new EventTarget();
+  const reflection = {
+    "check-in": {}, "acknowledge": new EventTarget(), "answers": {},
+    "tried": {}, "change": {},
+  };
   const onActivated = chromeEvent();
   const onFocusChanged = chromeEvent();
   globalThis.chrome = { windows: { getCurrent, onFocusChanged }, tabs: { onActivated } };
   globalThis.document = Object.assign(new EventTarget(), {
     visibilityState: "visible",
-    getElementById: (id) => ({ "status-card": card, "check-btn": button, "pause-btn": toggle })[id],
+    getElementById: (id) => ({ "status-card": card, "check-btn": button, "pause-btn": toggle, ...reflection })[id],
   });
   t.after(() => {
     delete globalThis.chrome;
@@ -48,6 +52,11 @@ async function openPanel(t, getCurrent = async () => ({ id: 7, focused: true }))
       return toggle.textContent;
     },
     button,
+    reflection,
+    optIn(checked) {
+      reflection.acknowledge.checked = checked;
+      reflection.acknowledge.dispatchEvent(new Event("change"));
+    },
     check() {
       button.dispatchEvent(new Event("click"));
       return card.textContent;
@@ -141,4 +150,51 @@ test("pausing clears suggestions and counters until a fresh explicit resume", as
   assert.match(panel.check(), /quiet/i);
   panel.advance(900_000);
   assert.match(panel.check(), /15 minutes/);
+});
+
+test("a suggestion requires separate acknowledgment; withdrawal clears optional answers", async (t) => {
+  const panel = await openPanel(t);
+  const { "check-in": offer, acknowledge, answers, tried, change } = panel.reflection;
+  panel.check();
+  assert.equal(offer.hidden, true);
+  panel.advance(900_000);
+  panel.check();
+  assert.equal(offer.hidden, false);
+  assert.equal(acknowledge.checked, false);
+  assert.equal(answers.hidden, true);
+  panel.optIn(true);
+  assert.equal(answers.hidden, false);
+  assert.equal(tried.value, "");
+  assert.equal(change.value, "");
+  tried.value = "yes";
+  assert.equal(change.value, "");
+  change.value = "worse";
+  panel.optIn(false);
+  assert.equal(answers.hidden, true);
+  assert.equal(tried.value, "");
+  assert.equal(change.value, "");
+});
+
+test("a local check-in never carries over to another suggestion or tab", async (t) => {
+  const panel = await openPanel(t);
+  const { "check-in": offer, acknowledge, answers, tried, change } = panel.reflection;
+  for (const reset of [
+    () => panel.check(), () => panel.activate(), () => panel.focus(-1),
+    () => panel.visibility("hidden"), () => panel.toggle(),
+  ]) {
+    panel.focus(7);
+    panel.visibility("visible");
+    panel.advance(900_000);
+    panel.check();
+    panel.optIn(true);
+    assert.equal(answers.hidden, false);
+    tried.value = "no";
+    change.value = "same";
+    reset();
+    assert.equal(acknowledge.checked, false);
+    assert.equal(answers.hidden, true);
+    assert.equal(tried.value, "");
+    assert.equal(change.value, "");
+  }
+  assert.equal(offer.hidden, true);
 });
