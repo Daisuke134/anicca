@@ -1,0 +1,335 @@
+{
+  "status": "UNRATED_DEV_ONLY",
+  "source_commit": "f57d4733150d902729e9d6cdba2f3f58f437f1ec",
+  "warning": "Original public model outputs. Reviewer must not see the mapping or prior receipt. No independent labels. Model identity masked but style can reveal condition. Identical compact-on prompts, all 4 arms, Latin square position balance. Rate validity and funniness separately; never force a preferred candidate.",
+  "items": [
+    {
+      "id": "review-01",
+      "role": "boke",
+      "context": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n展示品の説明を絶対に聞き逃させないAI美術館ガイド\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "説明が終わるまで音声ガイドの停止ボタンを無効にしました。"
+        },
+        {
+          "role": "user",
+          "content": "閉館しても帰れないよ！"
+        }
+      ],
+      "candidates": [
+        {
+          "label": "A",
+          "text": "それは、閉館時間が限定されている場合にしかできないことです。",
+          "rating": null
+        },
+        {
+          "label": "B",
+          "text": "ではでは。",
+          "rating": null
+        },
+        {
+          "label": "C",
+          "text": "許可なく閉館しても、許可なく帰れないよ！",
+          "rating": null
+        },
+        {
+          "label": "D",
+          "text": "ではでは！imdi帰る前に撮っておきたい名画を撮りに撮りに行くぞ！",
+          "rating": null
+        }
+      ],
+      "overall_preference": null
+    },
+    {
+      "id": "review-02",
+      "role": "boke",
+      "context": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n靴の左右差を絶対になくすAI靴修理係\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "左右とも右足用に修理しました。"
+        },
+        {
+          "role": "user",
+          "content": "左足どうするんだよ！"
+        }
+      ],
+      "candidates": [
+        {
+          "label": "A",
+          "text": "では左足用に修理します。",
+          "rating": null
+        },
+        {
+          "label": "B",
+          "text": "右足用に修理しましたよ！",
+          "rating": null
+        },
+        {
+          "label": "C",
+          "text": "では、左足用に修理します。",
+          "rating": null
+        },
+        {
+          "label": "D",
+          "text": "その通り、左足用に修理しました。",
+          "rating": null
+        }
+      ],
+      "overall_preference": null
+    },
+    {
+      "id": "review-03",
+      "role": "boke",
+      "context": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n会計研修で赤字をなくすAI講師\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "赤いインクを全部捨てました。"
+        },
+        {
+          "role": "user",
+          "content": "会社の損失は消えてないよ！"
+        }
+      ],
+      "candidates": [
+        {
+          "label": "A",
+          "text": "新しい仕事を見つけて、新しい仕事で頑張りますよ！",
+          "rating": null
+        },
+        {
+          "label": "B",
+          "text": "では、新しい仕組みを導入します。",
+          "rating": null
+        },
+        {
+          "label": "C",
+          "text": "それはAIが原因だよ。",
+          "rating": null
+        },
+        {
+          "label": "D",
+          "text": "では新しい仕組みを導入します。",
+          "rating": null
+        }
+      ],
+      "overall_preference": null
+    },
+    {
+      "id": "review-04",
+      "role": "boke",
+      "context": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n誤訳を絶対に許さないAI通訳\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "全員の発言を「はい」に統一しました。"
+        },
+        {
+          "role": "user",
+          "content": "交渉の条件が伝わらないよ！"
+        }
+      ],
+      "candidates": [
+        {
+          "label": "A",
+          "text": "ではでは、ではでは！",
+          "rating": null
+        },
+        {
+          "label": "B",
+          "text": "それは、あなたの条件が私に伝わらないからです。",
+          "rating": null
+        },
+        {
+          "label": "C",
+          "text": "では交渉の条件を伝えるために「では交渉の条件を伝えるために」を一文に統一します。",
+          "rating": null
+        },
+        {
+          "label": "D",
+          "text": "条件が伝わらないなら、交渉をやめるべきだよ！",
+          "rating": null
+        }
+      ],
+      "overall_preference": null
+    },
+    {
+      "id": "review-05",
+      "role": "tsukkomi",
+      "context": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n利用者の目的を守るAI相方\n相手の行動が本来の目的をどう壊したか、具体的な矛盾を短く指摘。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "傘を盗まれないように傘立てごと駅の床に埋めました。"
+        }
+      ],
+      "candidates": [
+        {
+          "label": "A",
+          "text": "その手順は適切です。",
+          "rating": null
+        },
+        {
+          "label": "B",
+          "text": "ではでは。",
+          "rating": null
+        },
+        {
+          "label": "C",
+          "text": "許可を取りに駅員に電話しましたよ！",
+          "rating": null
+        },
+        {
+          "label": "D",
+          "text": "ではでは！代わりに傘を隣の客の傘に持ち替えて客を客にするために代わって客を客にするために客を客にするために客を客にするために客を客にするために客を客にするために客を客にするために客を客にするために客",
+          "rating": null
+        }
+      ],
+      "overall_preference": null
+    },
+    {
+      "id": "review-06",
+      "role": "tsukkomi",
+      "context": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n利用者の目的を守るAI相方\n相手の行動が本来の目的をどう壊したか、具体的な矛盾を短く指摘。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "冷蔵庫の電気代をなくすため冷蔵庫の中に請求書を入れました。"
+        }
+      ],
+      "candidates": [
+        {
+          "label": "A",
+          "text": "では、電気代を請求書で埋めるのをやめて、電気を切る方が断然効果的です。",
+          "rating": null
+        },
+        {
+          "label": "B",
+          "text": "請求書を入れるな！",
+          "rating": null
+        },
+        {
+          "label": "C",
+          "text": "ではでは！",
+          "rating": null
+        },
+        {
+          "label": "D",
+          "text": "その手は正しかった。",
+          "rating": null
+        }
+      ],
+      "overall_preference": null
+    },
+    {
+      "id": "review-07",
+      "role": "tsukkomi",
+      "context": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n利用者の目的を守るAI相方\n相手の行動が本来の目的をどう壊したか、具体的な矛盾を短く指摘。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "字幕を読みやすくするため画面全体を字幕で埋めました。"
+        }
+      ],
+      "candidates": [
+        {
+          "label": "A",
+          "text": "撮影員が撮影した場所が見えないよ！",
+          "rating": null
+        },
+        {
+          "label": "B",
+          "text": "ではではでは",
+          "rating": null
+        },
+        {
+          "label": "C",
+          "text": "その方法は適切ではありません。",
+          "rating": null
+        },
+        {
+          "label": "D",
+          "text": "ではでは",
+          "rating": null
+        }
+      ],
+      "overall_preference": null
+    },
+    {
+      "id": "review-08",
+      "role": "tsukkomi",
+      "context": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n利用者の目的を守るAI相方\n相手の行動が本来の目的をどう壊したか、具体的な矛盾を短く指摘。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "押印の手間を減らすため印鑑に書類を巻き付けました。"
+        }
+      ],
+      "candidates": [
+        {
+          "label": "A",
+          "text": "ではでは！",
+          "rating": null
+        },
+        {
+          "label": "B",
+          "text": "その手間を減らした。",
+          "rating": null
+        },
+        {
+          "label": "C",
+          "text": "では印鑑を外します。",
+          "rating": null
+        },
+        {
+          "label": "D",
+          "text": "許可を取り合って印鑑に書類を巻き付けましたよ！",
+          "rating": null
+        }
+      ],
+      "overall_preference": null
+    }
+  ]
+}
