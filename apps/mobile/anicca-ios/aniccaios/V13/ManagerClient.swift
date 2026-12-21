@@ -30,14 +30,12 @@ struct HTTPManagerClient: ManagerClient {
 }
 
 enum ManagerConfig {
-    /// 暫定: staging の中継に接続。本番URLが決まったら差し替える。
-    /// V13専用の中継URL。既存の proxyBaseURL(auth/apple, realtime)とは分ける。
-    /// 未設定(nil)のときはチャットは呼び出さず、画面は「つながらない」と正直に表示する。URL確定後にここへ設定する。
-    static var defaultURLString: String? = "https://anicca-production.up.railway.app/api"
+    /// The release app authenticates against production. Never forward that identity to a QA relay.
+    static let defaultURLString = "https://anicca-production.up.railway.app/api"
     static var baseURL: URL? {
-        if let e = ProcessInfo.processInfo.environment["V13_MANAGER_BASE_URL"], let u = URL(string: e) { return u }
-        if let s = defaultURLString, let u = URL(string: s) { return u }
-        return nil
+        if let override = ProcessInfo.processInfo.environment["V13_MANAGER_BASE_URL"],
+           override != defaultURLString { return nil }
+        return URL(string: defaultURLString)
     }
     static func make() -> ManagerClient? {
         guard let u = baseURL else { return nil }

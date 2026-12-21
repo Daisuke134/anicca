@@ -16,6 +16,13 @@ class KeyboardTabsAndConsentTest(unittest.TestCase):
         self.assertIn("resignFirstResponder", src)
         self.assertIn("dismissKeyboard()", src)
 
+    def test_inline_dismiss_does_not_cover_send(self):
+        # Native JA reproduction 50519189589: secondary keyboard toolbar intercepted Send.
+        src = CHAT_VIEW.read_text(encoding="utf-8")
+        self.assertNotIn("ToolbarItemGroup(placement: .keyboard)", src)
+        self.assertEqual(src.count('accessibilityIdentifier("v13-chat-dismiss-keyboard")'), 1)
+        self.assertEqual(src.count('accessibilityIdentifier("v13-chat-send")'), 1)
+
     def test_consent_view_uses_saved_opt_in_and_supports_revocation(self):
         src = CONSENT_VIEW.read_text(encoding="utf-8")
         self.assertIn("@State private var researchOptIn = ResearchConsent.agreed", src)
@@ -31,7 +38,7 @@ class KeyboardTabsAndConsentTest(unittest.TestCase):
     def test_maestro_gate_07_covers_keyboard_dismiss_and_all_four_tabs(self):
         self.assertTrue(GATE_07.exists(), "Gate 07 Maestro flow must exist")
         flow = GATE_07.read_text(encoding="utf-8")
-        for tab, destination in ((1, "v13-ivtab-start"), (2, "v13-future-routine"),
+        for tab, destination in ((1, "v13-ivtab-start"), (2, "v13-future-title"),
                                  (4, "v13-growth-share"), (0, "v13-chat-input")):
             after = flow.split(f'tapOn: {{ id: "v13-tab-{tab}"', 1)[1].split("- tapOn:", 1)[0]
             self.assertIn(f'visible: {{ id: "{destination}"', after)

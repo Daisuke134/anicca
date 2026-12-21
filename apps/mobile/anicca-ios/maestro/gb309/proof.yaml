@@ -100,7 +100,6 @@ appId: ai.anicca.app.ios
 - extendedWaitUntil: { visible: { id: "v13-chat-reply", text: '(?s).*\S.*' }, timeout: 30000 }
 - takeScreenshot: gb309-05-chat-habit-signal
 - tapOn: { id: "v13-chat-dismiss-keyboard", optional: true }
-- tapOn: { id: "v13-chat-hide-keyboard", optional: true }
 # 3. Menu: inferred habits are shown for confirmation only, no manual goal field.
 - tapOn: { id: "v13-menu-button" }
 - extendedWaitUntil: { visible: { id: "v13-menu-habits" }, timeout: 15000 }
