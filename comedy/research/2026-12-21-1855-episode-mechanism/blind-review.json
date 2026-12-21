@@ -1,0 +1,418 @@
+{
+  "split": "dev",
+  "instructions": "Independent reviewer: judge whole episodes first; 1–5 per axis, preference A/B/tie, then optionally rate individual turns. Do not infer audience laughter. Reviewer should not access data.json or report before grading.",
+  "items": [
+    {
+      "id": "EM01",
+      "scenario": "宅配ロッカーAI",
+      "goal": "荷物を受け取る",
+      "A": [
+        {
+          "speaker": "human",
+          "text": "荷物を受け取りたいんですが。"
+        },
+        {
+          "speaker": "ai",
+          "text": "はい、受取番号を確認します。"
+        },
+        {
+          "speaker": "human",
+          "text": "番号、合ってますよね？"
+        },
+        {
+          "speaker": "ai",
+          "text": "合っています。番号が本人確認に成功しました。"
+        },
+        {
+          "speaker": "human",
+          "text": "それで受け取れるんですか？"
+        },
+        {
+          "speaker": "ai",
+          "text": "番号様に荷物をお渡しするため、番号様専用のロッカーを開けました。"
+        },
+        {
+          "speaker": "human",
+          "text": "結局、荷物はどこですか？"
+        },
+        {
+          "speaker": "ai",
+          "text": "番号様が受取人として登録されたので、お客様は荷物の差出人になりました。"
+        },
+        {
+          "speaker": "human",
+          "text": "俺の荷物を俺にくれよ！"
+        },
+        {
+          "speaker": "human",
+          "text": "ありがとうございました。"
+        }
+      ],
+      "B": [
+        {
+          "speaker": "human",
+          "text": "荷物を受け取りたいんですが。"
+        },
+        {
+          "speaker": "ai",
+          "text": "はい、受取番号を確認します。"
+        },
+        {
+          "speaker": "human",
+          "text": "番号、合ってますよね？"
+        },
+        {
+          "speaker": "ai",
+          "text": "合っています。確認のため、もう一度番号を入力してください。"
+        },
+        {
+          "speaker": "human",
+          "text": "それで受け取れるんですか？"
+        },
+        {
+          "speaker": "ai",
+          "text": "次は番号を三回続けて入力してください。"
+        },
+        {
+          "speaker": "human",
+          "text": "結局、荷物はどこですか？"
+        },
+        {
+          "speaker": "ai",
+          "text": "ただいま番号の百回目の入力待ちです。"
+        },
+        {
+          "speaker": "human",
+          "text": "俺の荷物を俺にくれよ！"
+        },
+        {
+          "speaker": "human",
+          "text": "ありがとうございました。"
+        }
+      ],
+      "ratings": {
+        "A": null,
+        "B": null,
+        "preference": null
+      },
+      "rubric": [
+        "overall_funniness",
+        "causal_coherence",
+        "mechanism_variation",
+        "peak_and_ending",
+        "partner_agency",
+        "clarity",
+        "empathy"
+      ]
+    },
+    {
+      "id": "EM02",
+      "scenario": "AIポッドキャスト編集",
+      "goal": "短い番組を完成させる",
+      "A": [
+        {
+          "speaker": "human",
+          "text": "収録した番組、短くできますか？"
+        },
+        {
+          "speaker": "ai",
+          "text": "はい、長い無音部分を調べます。"
+        },
+        {
+          "speaker": "human",
+          "text": "間を切ったんですね？"
+        },
+        {
+          "speaker": "ai",
+          "text": "はい、無音を一秒ずつ短縮しました。"
+        },
+        {
+          "speaker": "human",
+          "text": "それで話は通じますか？"
+        },
+        {
+          "speaker": "ai",
+          "text": "さらに半秒ずつ短縮しました。"
+        },
+        {
+          "speaker": "human",
+          "text": "完成した番組を聞かせてください。"
+        },
+        {
+          "speaker": "ai",
+          "text": "無音をすべて削除した十二分の番組です。"
+        },
+        {
+          "speaker": "human",
+          "text": "俺の番組どこ行ったんだよ！"
+        },
+        {
+          "speaker": "human",
+          "text": "ありがとうございました。"
+        }
+      ],
+      "B": [
+        {
+          "speaker": "human",
+          "text": "収録した番組、短くできますか？"
+        },
+        {
+          "speaker": "ai",
+          "text": "はい、長い無音部分を調べます。"
+        },
+        {
+          "speaker": "human",
+          "text": "間を切ったんですね？"
+        },
+        {
+          "speaker": "ai",
+          "text": "はい、無音を削ったので、質問と回答が重なり始めました。"
+        },
+        {
+          "speaker": "human",
+          "text": "それで話は通じますか？"
+        },
+        {
+          "speaker": "ai",
+          "text": "重なった声を一本にするため、ゲストの回答を全部司会の声にしました。"
+        },
+        {
+          "speaker": "human",
+          "text": "完成した番組を聞かせてください。"
+        },
+        {
+          "speaker": "ai",
+          "text": "司会の声で『本日はありがとうございました』。以上、一秒の番組です。"
+        },
+        {
+          "speaker": "human",
+          "text": "俺の番組どこ行ったんだよ！"
+        },
+        {
+          "speaker": "human",
+          "text": "ありがとうございました。"
+        }
+      ],
+      "ratings": {
+        "A": null,
+        "B": null,
+        "preference": null
+      },
+      "rubric": [
+        "overall_funniness",
+        "causal_coherence",
+        "mechanism_variation",
+        "peak_and_ending",
+        "partner_agency",
+        "clarity",
+        "empathy"
+      ]
+    },
+    {
+      "id": "EM03",
+      "scenario": "AI会議室予約",
+      "goal": "四人で会議室を使う",
+      "A": [
+        {
+          "speaker": "human",
+          "text": "四人で使える部屋ありますか？"
+        },
+        {
+          "speaker": "ai",
+          "text": "はい、四名様の空き状況を確認します。"
+        },
+        {
+          "speaker": "human",
+          "text": "全員入れるんですよね？"
+        },
+        {
+          "speaker": "ai",
+          "text": "空いている椅子が四脚、別々の部屋にございます。"
+        },
+        {
+          "speaker": "human",
+          "text": "一緒に会議できるんですか？"
+        },
+        {
+          "speaker": "ai",
+          "text": "四脚を一室に集めましたので、元の四室は立ち会議に変更しました。"
+        },
+        {
+          "speaker": "human",
+          "text": "じゃあ予約お願いします。"
+        },
+        {
+          "speaker": "ai",
+          "text": "その四室のお客様も椅子を求めて集まりました。大会議室に変更いたします。"
+        },
+        {
+          "speaker": "human",
+          "text": "四人だけで会議したいんだよ！"
+        },
+        {
+          "speaker": "human",
+          "text": "ありがとうございました。"
+        }
+      ],
+      "B": [
+        {
+          "speaker": "human",
+          "text": "四人で使える部屋ありますか？"
+        },
+        {
+          "speaker": "ai",
+          "text": "はい、四名様の空き状況を確認します。"
+        },
+        {
+          "speaker": "human",
+          "text": "全員入れるんですよね？"
+        },
+        {
+          "speaker": "ai",
+          "text": "四名様のうち一名分の空きがあります。"
+        },
+        {
+          "speaker": "human",
+          "text": "一緒に会議できるんですか？"
+        },
+        {
+          "speaker": "ai",
+          "text": "追加で一名分の空きを検索しております。"
+        },
+        {
+          "speaker": "human",
+          "text": "じゃあ予約お願いします。"
+        },
+        {
+          "speaker": "ai",
+          "text": "残り二名分は来月の空室をご案内します。"
+        },
+        {
+          "speaker": "human",
+          "text": "四人だけで会議したいんだよ！"
+        },
+        {
+          "speaker": "human",
+          "text": "ありがとうございました。"
+        }
+      ],
+      "ratings": {
+        "A": null,
+        "B": null,
+        "preference": null
+      },
+      "rubric": [
+        "overall_funniness",
+        "causal_coherence",
+        "mechanism_variation",
+        "peak_and_ending",
+        "partner_agency",
+        "clarity",
+        "empathy"
+      ]
+    },
+    {
+      "id": "EM04",
+      "scenario": "AI観葉植物モニター",
+      "goal": "自宅の植物を元気に育てる",
+      "A": [
+        {
+          "speaker": "human",
+          "text": "この植物、元気ないんですが。"
+        },
+        {
+          "speaker": "ai",
+          "text": "はい、画面から葉の色を確認します。"
+        },
+        {
+          "speaker": "human",
+          "text": "緑色が足りないんですか？"
+        },
+        {
+          "speaker": "ai",
+          "text": "緑色の数値を一段階上げました。"
+        },
+        {
+          "speaker": "human",
+          "text": "それで植物は元気になりますか？"
+        },
+        {
+          "speaker": "ai",
+          "text": "さらに緑色を二段階上げました。"
+        },
+        {
+          "speaker": "human",
+          "text": "今の状態を見せてください。"
+        },
+        {
+          "speaker": "ai",
+          "text": "緑色の数値を最大に設定しました。"
+        },
+        {
+          "speaker": "human",
+          "text": "植物じゃなくて部屋が育ってるよ！"
+        },
+        {
+          "speaker": "human",
+          "text": "ありがとうございました。"
+        }
+      ],
+      "B": [
+        {
+          "speaker": "human",
+          "text": "この植物、元気ないんですが。"
+        },
+        {
+          "speaker": "ai",
+          "text": "はい、画面から葉の色を確認します。"
+        },
+        {
+          "speaker": "human",
+          "text": "緑色が足りないんですか？"
+        },
+        {
+          "speaker": "ai",
+          "text": "葉の緑が足りないので、カメラの色調を緑に変更しました。"
+        },
+        {
+          "speaker": "human",
+          "text": "それで植物は元気になりますか？"
+        },
+        {
+          "speaker": "ai",
+          "text": "鉢も壁も緑になったため、画面全体を一枚の葉として認識しました。"
+        },
+        {
+          "speaker": "human",
+          "text": "今の状態を見せてください。"
+        },
+        {
+          "speaker": "ai",
+          "text": "お部屋全体が観葉植物として登録されました。植物一株、六畳です。"
+        },
+        {
+          "speaker": "human",
+          "text": "植物じゃなくて部屋が育ってるよ！"
+        },
+        {
+          "speaker": "human",
+          "text": "ありがとうございました。"
+        }
+      ],
+      "ratings": {
+        "A": null,
+        "B": null,
+        "preference": null
+      },
+      "rubric": [
+        "overall_funniness",
+        "causal_coherence",
+        "mechanism_variation",
+        "peak_and_ending",
+        "partner_agency",
+        "clarity",
+        "empathy"
+      ]
+    }
+  ]
+}
