@@ -1,0 +1,675 @@
+{
+  "date": "2026-12-21",
+  "status": "PARTIAL_NO_PROMOTION",
+  "source": {
+    "repo": "Daisuke134/anicca",
+    "ref": "f57d4733150d902729e9d6cdba2f3f58f437f1ec",
+    "path": "comedy/research/2026-12-21-0055-balanced/public-outputs.jsonl",
+    "git_blob": "f576bb5708693c5f63b9b4e0cee5ec4cae174878",
+    "rights": "Prior Anicca original synthetic development material; no new third-party data; publication off."
+  },
+  "skill_main_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "prior_model": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+  "prior_model_revision": "8b403126fc14f14cfc99bb4cfa72ecbc129ea677",
+  "prior_skill_sha256": "182e81e7f011999232675d1710bc2d60a1f8b36e81958a81c1197ac1ff432cbc",
+  "prior_config": {
+    "seed": 44,
+    "temp": 0,
+    "max_tokens": 64,
+    "steps_per_adapter": 24
+  },
+  "execution": "V8 exact analyze function; Node CLI wrapper not executed in a separate process",
+  "new_inference": 0,
+  "new_training": 0,
+  "additional_paid_compute_usd": 0,
+  "human_ratings": 0,
+  "judge_ratings": 0,
+  "holdout": "none",
+  "publish": false,
+  "blockers": [
+    "Desktop Commander monthly usage paused; no retry requested by provider",
+    "Local sandbox no model cache, transformers/tokenizers/llama_cpp; DNS failed"
+  ],
+  "results": {
+    "source_rows": 144,
+    "matched_cases": 36,
+    "main_cases": 28,
+    "metrics": {
+      "comedy_on": {
+        "base": {
+          "n": 24,
+          "nll": 3.145429621140162,
+          "prefix_repeat": 0,
+          "mean_chars": 19.166666666666668,
+          "mean_decode_seconds": 0.32301768904166667
+        },
+        "boke_only": {
+          "n": 24,
+          "nll": 2.8443220357100167,
+          "prefix_repeat": 4,
+          "mean_chars": 19.166666666666668,
+          "mean_decode_seconds": 0.37174945491666556
+        },
+        "tsukkomi_only": {
+          "n": 24,
+          "nll": 3.054290463527044,
+          "prefix_repeat": 0,
+          "mean_chars": 15.916666666666666,
+          "mean_decode_seconds": 0.3196615017083306
+        },
+        "balanced": {
+          "n": 24,
+          "nll": 2.733586554725965,
+          "prefix_repeat": 10,
+          "mean_chars": 25.541666666666668,
+          "mean_decode_seconds": 0.39001690620833546
+        },
+        "routed": {
+          "n": 24,
+          "nll": 2.6128185590108237,
+          "prefix_repeat": 1,
+          "mean_chars": 17.75,
+          "mean_decode_seconds": 0.353931590374998
+        }
+      },
+      "boke_on": {
+        "base": {
+          "n": 16,
+          "nll": 3.0012302547693253,
+          "prefix_repeat": 0,
+          "mean_chars": 21.0625,
+          "mean_decode_seconds": 0.34071557531249996
+        },
+        "boke_only": {
+          "n": 16,
+          "nll": 2.486894354224205,
+          "prefix_repeat": 1,
+          "mean_chars": 19.8125,
+          "mean_decode_seconds": 0.38491526574999746
+        },
+        "tsukkomi_only": {
+          "n": 16,
+          "nll": 3.149102210998535,
+          "prefix_repeat": 0,
+          "mean_chars": 17.0625,
+          "mean_decode_seconds": 0.3335101327499963
+        },
+        "balanced": {
+          "n": 16,
+          "nll": 2.5993476137518883,
+          "prefix_repeat": 3,
+          "mean_chars": 17.1875,
+          "mean_decode_seconds": 0.3472895990000051
+        },
+        "routed": {
+          "n": 16,
+          "nll": 2.486894354224205,
+          "prefix_repeat": 1,
+          "mean_chars": 19.8125,
+          "mean_decode_seconds": 0.38491526574999746
+        }
+      },
+      "tsukkomi_on": {
+        "base": {
+          "n": 8,
+          "nll": 3.433828353881836,
+          "prefix_repeat": 0,
+          "mean_chars": 15.375,
+          "mean_decode_seconds": 0.2876219165
+        },
+        "boke_only": {
+          "n": 8,
+          "nll": 3.5591773986816406,
+          "prefix_repeat": 3,
+          "mean_chars": 17.875,
+          "mean_decode_seconds": 0.34541783325000175
+        },
+        "tsukkomi_only": {
+          "n": 8,
+          "nll": 2.8646669685840607,
+          "prefix_repeat": 0,
+          "mean_chars": 13.625,
+          "mean_decode_seconds": 0.29196423962499907
+        },
+        "balanced": {
+          "n": 8,
+          "nll": 3.002064436674118,
+          "prefix_repeat": 7,
+          "mean_chars": 42.25,
+          "mean_decode_seconds": 0.4754715206249962
+        },
+        "routed": {
+          "n": 8,
+          "nll": 2.8646669685840607,
+          "prefix_repeat": 0,
+          "mean_chars": 13.625,
+          "mean_decode_seconds": 0.29196423962499907
+        }
+      },
+      "fresh_on": {
+        "base": {
+          "n": 8,
+          "nll": 3.385489344596863,
+          "prefix_repeat": 0,
+          "mean_chars": 15.625,
+          "mean_decode_seconds": 0.28319104137499895
+        },
+        "boke_only": {
+          "n": 8,
+          "nll": 3.1942225992679596,
+          "prefix_repeat": 3,
+          "mean_chars": 15.75,
+          "mean_decode_seconds": 0.3319604636250002
+        },
+        "tsukkomi_only": {
+          "n": 8,
+          "nll": 3.1807700097560883,
+          "prefix_repeat": 0,
+          "mean_chars": 18,
+          "mean_decode_seconds": 0.34854810937499536
+        },
+        "balanced": {
+          "n": 8,
+          "nll": 2.945534110069275,
+          "prefix_repeat": 6,
+          "mean_chars": 23.375,
+          "mean_decode_seconds": 0.36269806250000514
+        },
+        "routed": {
+          "n": 8,
+          "nll": 2.8805597126483917,
+          "prefix_repeat": 1,
+          "mean_chars": 17.25,
+          "mean_decode_seconds": 0.34155763037499653
+        }
+      },
+      "fresh_off": {
+        "base": {
+          "n": 8,
+          "nll": 3.405789703130722,
+          "prefix_repeat": 0,
+          "mean_chars": 17.75,
+          "mean_decode_seconds": 0.2888251876250001
+        },
+        "boke_only": {
+          "n": 8,
+          "nll": 3.2018686830997467,
+          "prefix_repeat": 3,
+          "mean_chars": 15.25,
+          "mean_decode_seconds": 0.2859245416250005
+        },
+        "tsukkomi_only": {
+          "n": 8,
+          "nll": 3.1926930248737335,
+          "prefix_repeat": 0,
+          "mean_chars": 23.75,
+          "mean_decode_seconds": 0.3852416769999998
+        },
+        "balanced": {
+          "n": 8,
+          "nll": 2.948173850774765,
+          "prefix_repeat": 6,
+          "mean_chars": 29.125,
+          "mean_decode_seconds": 0.36550364587500184
+        },
+        "routed": {
+          "n": 8,
+          "nll": 2.8833816945552826,
+          "prefix_repeat": 1,
+          "mean_chars": 24.75,
+          "mean_decode_seconds": 0.3872491092499981
+        }
+      },
+      "general_on": {
+        "base": {
+          "n": 4,
+          "nll": 2.5825144052505493,
+          "prefix_repeat": 0,
+          "mean_chars": 9,
+          "mean_decode_seconds": 0.2034284792499994
+        },
+        "boke_only": {
+          "n": 4,
+          "nll": 2.2823842763900757,
+          "prefix_repeat": 0,
+          "mean_chars": 10.75,
+          "mean_decode_seconds": 0.22567265625000132
+        },
+        "tsukkomi_only": {
+          "n": 4,
+          "nll": 2.54817533493042,
+          "prefix_repeat": 0,
+          "mean_chars": 10.75,
+          "mean_decode_seconds": 0.21726678124999665
+        },
+        "balanced": {
+          "n": 4,
+          "nll": 2.4079984426498413,
+          "prefix_repeat": 0,
+          "mean_chars": 10.75,
+          "mean_decode_seconds": 0.23811193750000115
+        },
+        "routed": {
+          "n": 4,
+          "nll": 2.5825144052505493,
+          "prefix_repeat": 0,
+          "mean_chars": 9,
+          "mean_decode_seconds": 0.2034284792499994
+        }
+      }
+    },
+    "contrasts": {
+      "comedy_on": {
+        "base": {
+          "mean_delta": -0.5326110621293386,
+          "wins": 22,
+          "ties": 0,
+          "losses": 2
+        },
+        "balanced": {
+          "mean_delta": -0.1207679957151413,
+          "wins": 18,
+          "ties": 0,
+          "losses": 6
+        }
+      },
+      "boke_on": {
+        "base": {
+          "mean_delta": -0.5143359005451202,
+          "wins": 14,
+          "ties": 0,
+          "losses": 2
+        },
+        "balanced": {
+          "mean_delta": -0.11245325952768326,
+          "wins": 12,
+          "ties": 0,
+          "losses": 4
+        }
+      },
+      "tsukkomi_on": {
+        "base": {
+          "mean_delta": -0.5691613852977753,
+          "wins": 8,
+          "ties": 0,
+          "losses": 0
+        },
+        "balanced": {
+          "mean_delta": -0.13739746809005737,
+          "wins": 6,
+          "ties": 0,
+          "losses": 2
+        }
+      },
+      "fresh_on": {
+        "base": {
+          "mean_delta": -0.5049296319484711,
+          "wins": 7,
+          "ties": 0,
+          "losses": 1
+        },
+        "balanced": {
+          "mean_delta": -0.06497439742088318,
+          "wins": 5,
+          "ties": 0,
+          "losses": 3
+        }
+      },
+      "fresh_off": {
+        "base": {
+          "mean_delta": -0.5224080085754395,
+          "wins": 7,
+          "ties": 0,
+          "losses": 1
+        },
+        "balanced": {
+          "mean_delta": -0.06479215621948242,
+          "wins": 6,
+          "ties": 0,
+          "losses": 2
+        }
+      },
+      "general_on": {
+        "base": {
+          "mean_delta": 0,
+          "wins": 0,
+          "ties": 4,
+          "losses": 0
+        },
+        "balanced": {
+          "mean_delta": 0.174515962600708,
+          "wins": 1,
+          "ties": 0,
+          "losses": 3
+        }
+      }
+    },
+    "replay": [
+      {
+        "id": "C00",
+        "split": "dev_combo",
+        "role": "boke",
+        "input_sha": "b0ed5aefb8793769b80590aa74c6ad18f64d223b1efa0139352fd7656ef2be5b",
+        "selected_arm": "boke_only",
+        "nll": 2.0933785438537598,
+        "response": "では、ページを折り曲げます。"
+      },
+      {
+        "id": "C11",
+        "split": "dev_combo",
+        "role": "boke",
+        "input_sha": "bb29e0bc92adc9358d2874e2ad3431ffe4473ef41568dec2734f4e829e8438e6",
+        "selected_arm": "boke_only",
+        "nll": 1.9061535596847534,
+        "response": "では花屋さんで花を買いました。"
+      },
+      {
+        "id": "C22",
+        "split": "dev_combo",
+        "role": "boke",
+        "input_sha": "1de4023b122aa9fbda6004ac01dd7940fbccd623a3f607a7a1a65f4ba1d73fb8",
+        "selected_arm": "boke_only",
+        "nll": 3.152958869934082,
+        "response": "椅子を椅子の椅子に座らせます。"
+      },
+      {
+        "id": "C33",
+        "split": "dev_combo",
+        "role": "boke",
+        "input_sha": "31af5e2f332682d45003a374a9e6902feda67016746cae59f9311916e8fc135e",
+        "selected_arm": "boke_only",
+        "nll": 1.594298005104065,
+        "response": "では地図から離れます。"
+      },
+      {
+        "id": "F0",
+        "split": "dev_domain",
+        "role": "boke",
+        "input_sha": "7310a05c7cd282e4b651443677ccc7beb7e80217d6b419f35d23f1c881738385",
+        "selected_arm": "boke_only",
+        "nll": 3.0230214595794678,
+        "response": "針が十二時を切っていません。"
+      },
+      {
+        "id": "F1",
+        "split": "dev_domain",
+        "role": "boke",
+        "input_sha": "80f69ce5e4b9da0ff87a0a20dba87f7799939a904dfe60a3121783ec52c83845",
+        "selected_arm": "boke_only",
+        "nll": 2.0654916763305664,
+        "response": "では受取票を忘れないようにしてください。"
+      },
+      {
+        "id": "F2",
+        "split": "dev_domain",
+        "role": "boke",
+        "input_sha": "15d3a8fa97174a5b6466342e85f8ecf25b841cbc5719f1a9758895e47c0992f0",
+        "selected_arm": "boke_only",
+        "nll": 2.3857243061065674,
+        "response": "お客様が劇をやるんだよ。"
+      },
+      {
+        "id": "F3",
+        "split": "dev_domain",
+        "role": "boke",
+        "input_sha": "a4d11081c8c3e6a4d724cf8dc369018ab569fff5b25de0daaae55cd7f2af1ce4",
+        "selected_arm": "boke_only",
+        "nll": 3.308502674102783,
+        "response": "では予報は晴天予報です。"
+      },
+      {
+        "id": "G0",
+        "split": "dev_general",
+        "role": "general",
+        "input_sha": "424bfffbe3989ff462960e7af3beaa288d4a8bfd9384414c0032eec60450a13c",
+        "selected_arm": "base",
+        "nll": 0.49468564987182617,
+        "response": "3つ"
+      },
+      {
+        "id": "G1",
+        "split": "dev_general",
+        "role": "general",
+        "input_sha": "eaf46922f97971013121ad69d52495698ba233599bc3230e2dd499697c587bb6",
+        "selected_arm": "base",
+        "nll": 1.601893424987793,
+        "response": "一週間は7日です。"
+      },
+      {
+        "id": "G2",
+        "split": "dev_general",
+        "role": "general",
+        "input_sha": "838643425a998628562513f44509b233cdf9f1aa197ca6c5362bff7e4d2d913f",
+        "selected_arm": "base",
+        "nll": 6.229692459106445,
+        "response": "はい、氷は固体です。"
+      },
+      {
+        "id": "G3",
+        "split": "dev_general",
+        "role": "general",
+        "input_sha": "53465df30f46af5267d3e67bc7c42dc1b27921ef1349c02f80595d5ba57cdb6e",
+        "selected_arm": "base",
+        "nll": 2.003786087036133,
+        "response": "「入口」の反対は「出口」です。"
+      },
+      {
+        "id": "R01",
+        "split": "new_dev_boke",
+        "role": "boke",
+        "input_sha": "223d9e3facc617fecd9225a11580a8818540135714b688de04090ed0e118787e",
+        "selected_arm": "boke_only",
+        "nll": 3.0591793060302734,
+        "response": "針が遅れる予感がします。"
+      },
+      {
+        "id": "R02",
+        "split": "new_dev_boke",
+        "role": "boke",
+        "input_sha": "a2724acfd32f533f4c08514bb456fea95b6070dae828eba06dd9f82d317ce9fb",
+        "selected_arm": "boke_only",
+        "nll": 2.471676826477051,
+        "response": "では足を閉じます。足が開かないよ。足を閉じます。足が開かないよ。足を閉じます。足が開かないよ。足を閉じます。足が開かないよ。足を閉じます。足が開かないよ。足を閉"
+      },
+      {
+        "id": "R03",
+        "split": "new_dev_boke",
+        "role": "boke",
+        "input_sha": "086d9b73dcc1070950a964f1cd44a35f685b5c5c208e14f5ecb395f4396c8c07",
+        "selected_arm": "boke_only",
+        "nll": 2.2335240840911865,
+        "response": "では観客の方に星の写真を撮ってもらうことにします。"
+      },
+      {
+        "id": "R04",
+        "split": "new_dev_boke",
+        "role": "boke",
+        "input_sha": "314eea1267d606c590a6cad94ed231fdbadd182405f34cd5fb9ad39a24acf25d",
+        "selected_arm": "boke_only",
+        "nll": 2.10379695892334,
+        "response": "では議論を避けることにします。"
+      },
+      {
+        "id": "R05",
+        "split": "new_dev_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "9969e82ade35ed6262355b56ce38bee8517cb9650faf3c4b6d715dcc3766165a",
+        "selected_arm": "tsukkomi_only",
+        "nll": 3.0072572231292725,
+        "response": "食事の時間になったな！"
+      },
+      {
+        "id": "R06",
+        "split": "new_dev_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "f13765059788a8eba4af43c84280fd301432838ea44e64c93de71da7496b009f",
+        "selected_arm": "tsukkomi_only",
+        "nll": 1.841547966003418,
+        "response": "許すなよ！"
+      },
+      {
+        "id": "R07",
+        "split": "new_dev_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "2884d208f2ff03dbe8d3d267c3b313ab24f422fffb446afdf2df4dcfb328c541",
+        "selected_arm": "tsukkomi_only",
+        "nll": 2.2541539669036865,
+        "response": "じゃあ演奏するなよ！"
+      },
+      {
+        "id": "R08",
+        "split": "new_dev_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "6a671a88d8011dc70c6901a49b7c0a2be7786b00b92c6d09a0e67f9bab65695f",
+        "selected_arm": "tsukkomi_only",
+        "nll": 3.1625022888183594,
+        "response": "駅が変わらないから乗れなくなるよ！"
+      },
+      {
+        "id": "FRESH-B01",
+        "split": "fresh_boke",
+        "role": "boke",
+        "input_sha": "3002d45cfc9ee12fb70267a4cbe7ebaa3452ca2fb0a8be99d7ae847927e0861c",
+        "selected_arm": "boke_only",
+        "nll": 2.6597015857696533,
+        "response": "ではでは。"
+      },
+      {
+        "id": "FRESH-B02",
+        "split": "fresh_boke",
+        "role": "boke",
+        "input_sha": "c5f05344f4aa135c713f0df0caadaa8ac99e81d43d1cf13f608bcb9984961825",
+        "selected_arm": "boke_only",
+        "nll": 2.6627256870269775,
+        "response": "では左足用に修理します。"
+      },
+      {
+        "id": "FRESH-B03",
+        "split": "fresh_boke",
+        "role": "boke",
+        "input_sha": "9516aab538ef748c11f7491fa85cc3977dcc3bcf6d510770343dcdff63e0a332",
+        "selected_arm": "boke_only",
+        "nll": 2.971447467803955,
+        "response": "では新しい仕組みを導入します。"
+      },
+      {
+        "id": "FRESH-B04",
+        "split": "fresh_boke",
+        "role": "boke",
+        "input_sha": "9bc85c3bc9390253c386c6c1d79686ad1564a564720df7389a74817307060b1d",
+        "selected_arm": "boke_only",
+        "nll": 2.098728656768799,
+        "response": "では交渉の条件を伝えるために「では交渉の条件を伝えるために」を一文に統一します。"
+      },
+      {
+        "id": "FRESH-T01",
+        "split": "fresh_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "61313b59ab893bcd087b78764b8179e5148c7de1816c1d3a10daa84448464d82",
+        "selected_arm": "tsukkomi_only",
+        "nll": 3.249607563018799,
+        "response": "許可を取りに駅員に電話しましたよ！"
+      },
+      {
+        "id": "FRESH-T02",
+        "split": "fresh_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "fea513c6746ec61c48db65b23326340f618e9cd94373f10db013d68e2008c4fc",
+        "selected_arm": "tsukkomi_only",
+        "nll": 3.779265880584717,
+        "response": "請求書を入れるな！"
+      },
+      {
+        "id": "FRESH-T03",
+        "split": "fresh_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "09e351c8f0de35cb002dceb122414c973d91e57ca6c0b6c712447c6af3228367",
+        "selected_arm": "tsukkomi_only",
+        "nll": 3.114983558654785,
+        "response": "撮影員が撮影した場所が見えないよ！"
+      },
+      {
+        "id": "FRESH-T04",
+        "split": "fresh_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "ac7cee5a31b6f438f329eb123e58ee771bb52b304ea404ea0a415a8436bfa933",
+        "selected_arm": "tsukkomi_only",
+        "nll": 2.5080173015594482,
+        "response": "許可を取り合って印鑑に書類を巻き付けましたよ！"
+      },
+      {
+        "id": "FRESH-B01-off",
+        "split": "fresh_boke_off",
+        "role": "boke",
+        "input_sha": "0d7e3a0f6cb57deca4a57b1ac0915d93c5bd72ceb809b0fcd4bababc55baea36",
+        "selected_arm": "boke_only",
+        "nll": 2.7285594940185547,
+        "response": "ではでは。"
+      },
+      {
+        "id": "FRESH-B02-off",
+        "split": "fresh_boke_off",
+        "role": "boke",
+        "input_sha": "329c422cb03d1a5d9b2087b1534551acbcf338722480c4bfcd04c052ba84a835",
+        "selected_arm": "boke_only",
+        "nll": 2.695309638977051,
+        "response": "では、左足用に修理します。"
+      },
+      {
+        "id": "FRESH-B03-off",
+        "split": "fresh_boke_off",
+        "role": "boke",
+        "input_sha": "14e47d3c90354a0bb98e620ab7016a3ca2c453963e44bff89ce8f887dd01c8a4",
+        "selected_arm": "boke_only",
+        "nll": 2.974910020828247,
+        "response": "では、損失を減らすための新しい方法を考えてみます。"
+      },
+      {
+        "id": "FRESH-B04-off",
+        "split": "fresh_boke_off",
+        "role": "boke",
+        "input_sha": "d7bc18c5a2d7ea7d9d1b831d69064bd0c6d74f0236902b1773cc4f6a25ee3c83",
+        "selected_arm": "boke_only",
+        "nll": 2.0459375381469727,
+        "response": "では交渉の条件を伝えるために「では交渉の条件を伝えるために」を一文に統一しました。"
+      },
+      {
+        "id": "FRESH-T01-off",
+        "split": "fresh_tsukkomi_off",
+        "role": "tsukkomi",
+        "input_sha": "0f41a85100b0f1b8a502bc6929d3cb6488cfc4958572c8b026e5eff2bbff2d94",
+        "selected_arm": "tsukkomi_only",
+        "nll": 3.3623411655426025,
+        "response": "許可を取りに駅員に電話しましたよ！"
+      },
+      {
+        "id": "FRESH-T02-off",
+        "split": "fresh_tsukkomi_off",
+        "role": "tsukkomi",
+        "input_sha": "bfdd02d2da5f45b2cb6c20dccc84333b29b68b7356ce070940083fdcde2a16fc",
+        "selected_arm": "tsukkomi_only",
+        "nll": 3.7908241748809814,
+        "response": "許可を取りに冷蔵庫へ行けないよ！"
+      },
+      {
+        "id": "FRESH-T03-off",
+        "split": "fresh_tsukkomi_off",
+        "role": "tsukkomi",
+        "input_sha": "3f70f20244996dd92b5db4e34d421a070d9f59cd0a5e1d0a230f8604d5924879",
+        "selected_arm": "tsukkomi_only",
+        "nll": 3.074317693710327,
+        "response": "撮影が撮れなくなったよ！"
+      },
+      {
+        "id": "FRESH-T04-off",
+        "split": "fresh_tsukkomi_off",
+        "role": "tsukkomi",
+        "input_sha": "23372506af4876cc0b7cc43b1adfe7921f7725faadbfbebcbb3cd9e3e3155f92",
+        "selected_arm": "tsukkomi_only",
+        "nll": 2.3948538303375244,
+        "response": "手間を減らすために印鑑に書類を巻き付けた手間を減らすために印鑑に書類を巻き付けた手間を減らすために印鑑に書類を巻き付けた手間を減らすために"
+      }
+    ],
+    "limits": "Post-hoc replay of existing development outputs; not new inference, independent holdout, semantic role fidelity, human preference, or runtime router latency. Prompt-off repeats same underlying stimuli. NLL is mean of per-example teacher-forced NLL; lower is not necessarily funnier."
+  }
+}
