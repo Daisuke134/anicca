@@ -20,9 +20,22 @@ into real cases (decision + delivery + outcome in the window).
 
 | Surface | Decision point | Events sent |
 | --- | --- | --- |
-| `chat` (home tab) | Manager's reply is about to be shown | `shown`, then `responded` when the person writes next |
+| `chat` (home tab) | A new non-comedy reply intersects the foreground chat viewport below the header | `shown`, then `responded` when the person writes next |
+| typed chat (signed pass) | Manager returns a matching pass receipt with an empty reply | A `no_send` decision with no delivery ID, display, response or rating |
 | `push` (08:00 / 20:00 local reminders, `ReminderPlanner`) | notification delivered | `notification_delivered`; `notification_opened` / `dismissed` from the tap handler; `app_opened` when the app opens within 30 min |
-| goal checklist | not a decision | `completed_step` on the latest decision of the last 24 h |
+| goal checklist | No decision | The recorder allows `completed_step`, but the checklist does not send it. |
+
+A network reply ends the request, independently of exposure. Count delivery
+only once per new bubble when at least 20 vertical points (or the full height
+of a shorter bubble) are inside the visible chat, excluding the header.
+Hold while another tab, an inactive scene or a chat sheet covers it.
+Restored history and intentional silence never generate a shown event.
+Include the feedback and clinging survey sheets in the visibility gate.
+If the StoreKit environment check is pending, retain the exposure time only
+in memory along with its message ID, permission and prior turn count. Discard
+on failed verification. Recheck permission at exposure and before recording. Only the newest reply
+can invite a rating or receive the next response. The client-generated case
+does not establish which server model or policy selected the reply.
 
 Rules:
 
@@ -45,12 +58,13 @@ Rules:
   is retried later. `record_id` is a hash of the case, event and time, so the
   tap path and the next-launch sweep can both report one reminder without
   duplicates.
-- **Not yet usable for off-policy evaluation.** Every V13 decision today always
-  sends (`policy_mode: deterministic`, `assigned_probability: 1.0`). OPE needs a
-  logged no-send arm with a nonzero probability (Logging Policy Design for OPE,
-  arXiv:2605.15108). Next step: a stochastic speak/wait decision on the push and
-  home surfaces, which is also the main lesson from humans& (decide whether to
-  speak before speaking). See `docs/superpowers/plans/ios-v13-real-decision-records.md`.
+- **Not yet usable for off-policy evaluation.** Local reminders and visible
+  chat replies record an intervention. A signed typed pass records `no_send`.
+  Each record lists only the selected action with `assigned_probability: 1.0`
+  and `policy_mode: deterministic`. This does not capture the probability
+  that Manager would choose a reply or silence. Comparing the groups cannot
+  establish a causal effect. Evaluating another policy requires logged
+  selection probabilities and support for the actions it might choose.
 - **Known gaps.** A reminder swiped away without opening is seen only if it is
   still in Notification Center at the next launch. `poyo_tap` has no V13
   decision point yet. Server-sent push needs a sender that writes the decision.
@@ -106,3 +120,48 @@ sets, cooldown exclusion and preview carryover. `ManagerBenchCaseTests` checks
 wire keys, persistence, legacy decode, analytics fields and missing/invalid
 probabilities. Run these with the app's macOS/Xcode test target; Linux has neither
 Swift nor Xcode installed in the assigned environment.
+
+## Signed typed decisions
+
+For typed chat, a simulated pass requires an explicit empty reply string.
+Reject a missing, non-string or nonempty reply on pass as a decoding failure
+before returning a silence event or a research receipt.
+
+Accept an optional Manager receipt only on a simulated typed choice with
+matching action and backend. Preserve the existing user response if proof
+is absent or malformed. Never send proof to analytics or chat history.
+Require the same research permission at request and observation, a verified
+production environment and AI consent before returning proof through the
+decision queue. Signed replies retain the real visibility timestamp for
+shown. Signed pass records carry no delivery ID, display or rating. Both
+use signed server time for the decision and remain subject to withdrawal.
+A client cannot verify the MAC. Only the server can count verified arms.
+
+Reject inverted clock samples before queueing a signed record. Never backdate
+a decision or invent an exposure to compensate for a slow device clock.
+The request result remains available to the user. A dropped research sample
+is missing evidence and must not shift attribution to an older decision.
+
+Freeze the user-turn count at each request start, including the submitted
+non-comedy turn. A later send must not enter an earlier reply or pass.
+If production verification is still pending, retain the first response
+time only for the visible latest reply in memory. Once verified, enqueue
+the decision and shown before responded using the original event times.
+Discard pending attribution on failed verification, stale chat ownership
+or changed research permission. Never attach a response to a pass,
+an unseen reply, or a different bubble. Do not reopen an old rating prompt.
+
+Use the same 1,800-second rating deadline as the product exporter. For
+a signed reply, start the window at issued_ms, not bubble display. Keep
+the lower bound at actual display and accept the exact endpoint. Never
+offer an expired prompt. Unverified local decisions still start at display.
+A pass has no exposure or rating. Recheck the deadline on submission.
+
+The shared voice sheet covers the chat until dismissed. Preserve the
+parent's voice binding across tab changes. Leaving chat closes the
+visibility window, clears keyboard focus and records chat closure.
+Opening or closing voice must never record a hidden reply as shown.
+
+ChatView reads the current SwiftUI scene phase from its environment.
+Only an active scene can record a shown event. The inline comedy check-in
+does not present a sheet, so it does not gate exposure.
