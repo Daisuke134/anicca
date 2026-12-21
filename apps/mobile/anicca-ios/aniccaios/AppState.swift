@@ -11,9 +11,34 @@ final class AppState: ObservableObject {
     
     private let logger = Logger(subsystem: "com.anicca.ios", category: "AppState")
 
+    struct MemberRecovery: Equatable {
+        let owner: String
+        let generation: UUID
+        let id = UUID()
+    }
+
+    @Published private(set) var memberRecovery: MemberRecovery?
+
+    func offerRecovery(owner: String, generation: UUID) {
+        guard generation == chatGeneration, case let .signedIn(member) = authStatus,
+              member.userId == owner, memberRecovery == nil else { return }
+        memberRecovery = MemberRecovery(owner: owner, generation: generation)
+    }
+
+    func renew(_ recovery: MemberRecovery, member: String, token: String, refresh: String,
+               expiresAt: TimeInterval?) {
+        guard memberRecovery == recovery, recovery.generation == chatGeneration,
+              case let .signedIn(current) = authStatus, current.userId == recovery.owner,
+              member == recovery.owner, !token.isEmpty, !refresh.isEmpty else { return }
+        do { try KeychainService.save(Data(refresh.utf8), account: "rt") }
+        catch { return }
+        updateAccessToken(token: token, expiresAtMs: expiresAt)
+    }
+
     private(set) var chatGeneration = UUID()
     @Published private(set) var authStatus: AuthStatus = .signedOut {
         didSet {
+            memberRecovery = nil
             // AuthStatus equality ignores credential refreshes within a member.
             if oldValue != authStatus { chatGeneration = UUID() }
         }
