@@ -189,17 +189,14 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
                 context = duet
             elif comedy is not None:
                 context = dict(comedy)
-            if duet is None and twin is not None and memory_permitted:
-                # Per-user permitted long-term memory recall (normal chat + comedy);
-                # pass use_memory=false for deterministic no-memory vs with-memory ablation.
+            elif twin is not None and memory_permitted:
                 lookup_end = min(deadline, time.monotonic() + CHAT_PERSONALIZATION_SECONDS)
                 try:
-                    if comedy is None:
-                        prof = await _chat_call(lookup_end, twin.profile, owner)
-                        if prof:
-                            for k in [k for k in context if k.startswith('b5_') or k in ('risk', 'loss')]:
-                                context.pop(k)
-                            context['twin_profile'] = json.dumps(prof, ensure_ascii=False, sort_keys=True)
+                    prof = await _chat_call(lookup_end, twin.profile, owner)
+                    if prof:
+                        for k in [k for k in context if k.startswith('b5_') or k in ('risk', 'loss')]:
+                            context.pop(k)
+                        context['twin_profile'] = json.dumps(prof, ensure_ascii=False, sort_keys=True)
                     mems = await _chat_call(lookup_end, twin.recall, owner, message, 5)
                     if mems:
                         context['twin_memories'] = ' | '.join(m[:200] for m in mems)
