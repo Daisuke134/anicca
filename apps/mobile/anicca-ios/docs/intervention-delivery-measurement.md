@@ -21,8 +21,9 @@ into real cases (decision + delivery + outcome in the window).
 | Surface | Decision point | Events sent |
 | --- | --- | --- |
 | `chat` (home tab) | A new non-comedy reply intersects the foreground chat viewport below the header | `shown`, then `responded` when the person writes next |
+| typed chat (signed pass) | Manager returns a matching pass receipt with an empty reply | A `no_send` decision with no delivery ID, display, response or rating |
 | `push` (08:00 / 20:00 local reminders, `ReminderPlanner`) | notification delivered | `notification_delivered`; `notification_opened` / `dismissed` from the tap handler; `app_opened` when the app opens within 30 min |
-| goal checklist | not a decision | `completed_step` on the latest decision of the last 24 h |
+| goal checklist | No decision | The recorder allows `completed_step`, but the checklist does not send it. |
 
 A network reply ends the request, independently of exposure. Count delivery
 only once per new bubble when at least 20 vertical points (or the full height
@@ -57,12 +58,13 @@ Rules:
   is retried later. `record_id` is a hash of the case, event and time, so the
   tap path and the next-launch sweep can both report one reminder without
   duplicates.
-- **Not yet usable for off-policy evaluation.** Every V13 decision today always
-  sends (`policy_mode: deterministic`, `assigned_probability: 1.0`). OPE needs a
-  logged no-send arm with a nonzero probability (Logging Policy Design for OPE,
-  arXiv:2605.15108). Next step: a stochastic speak/wait decision on the push and
-  home surfaces, which is also the main lesson from humans& (decide whether to
-  speak before speaking). See `docs/superpowers/plans/ios-v13-real-decision-records.md`.
+- **Not yet usable for off-policy evaluation.** Local reminders and visible
+  chat replies record an intervention. A signed typed pass records `no_send`.
+  Each record lists only the selected action with `assigned_probability: 1.0`
+  and `policy_mode: deterministic`. This does not capture the probability
+  that Manager would choose a reply or silence. Comparing the groups cannot
+  establish a causal effect. Evaluating another policy requires logged
+  selection probabilities and support for the actions it might choose.
 - **Known gaps.** A reminder swiped away without opening is seen only if it is
   still in Notification Center at the next launch. `poyo_tap` has no V13
   decision point yet. Server-sent push needs a sender that writes the decision.
