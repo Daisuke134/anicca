@@ -95,3 +95,6 @@ replay path never re-calls Jev. `MANAGER_JEV_ENABLED=0` disables selection
 entirely; `MANAGER_JEV_BASE_URL`/`MANAGER_JEV_MODEL` override the endpoint
 for fixtures. Owner-approved rollout: experiment 2026-12-05 ($0.000092 for 3
 cases), integration approved same day.
+
+### Voluntary surface evaluations
+Use the behavioral ontology surface registry for v2 decisions. A game is a surface, mindful_pause is an intervention, and no_send is the comparison. Twitch and comedy_room can report through the same v2 contract. A completed step is engagement only. Anonymous game sessions stay in a separate evaluation journal, never in person counts or training. Compare paired self-reports with missingness and worsening in both arms. The build-time AniccaWorld simulation is synthetic and has no authority to claim observed benefit.
