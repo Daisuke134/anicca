@@ -34,3 +34,15 @@ Count by auth and result only. Counts include retries, guest probes and degraded
 responses. A completed response does not establish receipt, a unique person or
 benefit. Missing data and prior logs cannot establish a zero. Requests rejected
 by body parsing before the handler are outside these counts.
+
+## Signed-in decision records and withdrawal
+
+POST /api/manager/decision-records and /manager/decision-records use the same member
+verification as chat with a separate ANICCA_RECORD_MEMBER_JWT_SECRET reference to
+the API member signing key. Keep this reference unset until the upstream accepts
+the deployed record and withdrawal formats. A chat or voice setting alone does
+not authorize records. Preserve existing guest submissions and scope upstream
+writes to the verified subject. Never use this reference for summary, location,
+twin or other routes. This only authenticates the caller. The private service
+still validates consent, records and withdrawal. Run the focused chat and voice
+tests before rollout. Removing the reference disables this member path.

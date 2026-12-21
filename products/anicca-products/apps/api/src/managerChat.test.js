@@ -244,3 +244,31 @@ it('never counts an interrupted response as HTTP 200', async () => {
   res.emit('close');
   expect(log.mock.calls).toEqual([['{"event":"manager_chat","auth":"guest","result":"aborted"}']]);
 });
+
+it.each(['/api/manager', '/manager'])('scopes member records and withdrawals at %s', async prefix => {
+  vi.stubEnv('PROXY_AUTH_JWT_SECRET', '');
+  vi.stubEnv('ANICCA_CHAT_MEMBER_JWT_SECRET', 'member-fixture');
+  vi.stubEnv('ANICCA_RECORD_MEMBER_JWT_SECRET', '');
+  const path = prefix + '/decision-records';
+  await member(path).expect(401);
+  vi.stubEnv('ANICCA_RECORD_MEMBER_JWT_SECRET', 'member-fixture');
+  await member(path, { aud: 'other' }).expect(401);
+  await member(path, { exp: 1 }).expect(401);
+  await member(prefix + '/location').expect(401);
+  await member(prefix + '/twin').expect(401);
+  const auth = 'Bearer ' + signJwtHs256(claims, 'member-fixture');
+  await request(createMinimalRelay()).get(path + '/summary').set('Authorization', auth).expect(401);
+  expect(service).not.toHaveBeenCalled();
+  service.mockImplementation(async () => Response.json({ accepted: true }));
+  const withdrawal = { event: 'consent_revoked', case_id: 'case-fixture' };
+  await request(createMinimalRelay()).post(path).set('Authorization', auth).send(withdrawal).expect(200);
+  const [url, options] = service.mock.calls[0];
+  expect(url.pathname).toBe('/manager/decision-records');
+  expect(options.headers).toMatchObject({ 'X-Manager-Subject': claims.sub, Authorization: 'Bearer service' });
+  expect(JSON.parse(options.body)).toEqual(withdrawal);
+  await post(path).expect(200);
+  expect(service.mock.calls[1][1].headers['X-Manager-Subject']).toBe('fixture');
+  vi.stubEnv('ANICCA_RECORD_MEMBER_JWT_SECRET', 'fixture');
+  await member(path).expect(503);
+  expect(service).toHaveBeenCalledTimes(2);
+});
