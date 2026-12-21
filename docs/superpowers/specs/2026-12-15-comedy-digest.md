@@ -113,3 +113,13 @@ the recorded Qwen2.5-0.5B-Instruct snapshot. Require exact SHA-256 equality
 for tokenizer_config.json (71) and tokenizer.json (73). Limit the decision
 to those two historical fingerprints. With the same configuration, a new
 commit and a working directory containing those bytes must still fail.
+
+## Replay through balanced receipts
+Job 156473236311 reports 58 historical fingerprints. Recompute SHA-256 against
+the immutable [MLX Qwen snapshot](https://huggingface.co/mlx-community/Qwen2.5-1.5B-Instruct-4bit/tree/8b403126fc14f14cfc99bb4cfa72ecbc129ea677)
+for added_tokens.json, tokenizer_config.json, special_tokens_map.json and tokenizer.json
+in each of 14 manifests (including embedded manifests). The remaining two
+values must match token_exposure.py and token-exposure.json in the same
+commit f57d473315, comedy/research/2026-12-21-0055-balanced. All 58 match.
+Apply only the exact historical fingerprints to the existing history ledger.
+The working tree and new commits remain subject to scanning.

@@ -80,6 +80,67 @@ const ROUTES = {
   '/ui-copy': ['POST', '/ui-copy'],
 };
 
+// Mounted only by the minimal relay. Do not enable member access on unrelated routes.
+export function voiceRouter(verifyMember) {
+  const router = express.Router({ strict: true, caseSensitive: true });
+  router.use((_req, res, next) => {
+    res.set('Cache-Control', 'private, no-store');
+    next();
+  });
+
+  async function forward(req, res) {
+    const start = req.path === '/session';
+    const failure = () => {
+      if (!res.destroyed) res.status(503).json({ error: 'Voice unavailable' });
+    };
+    try {
+      const secret = process.env.ANICCA_VOICE_MEMBER_JWT_SECRET;
+      if (!secret || secret === process.env.PROXY_GUEST_JWT_SECRET) return failure();
+      const member = await verifyMember(req, secret);
+      if (!member) return res.status(401).json({ error: 'Member required' });
+
+      // Revocation needs the current revision even while new grants are paused.
+      const grant = req.method === 'PUT' && req.body?.granted !== false;
+      if ((grant || start) && process.env.MANAGER_LIVE_CONSENT !== '1') return failure();
+      if (start && process.env.ANICCA_VOICE_START_ENABLED !== '1') return failure();
+
+      const base = process.env.MANAGER_PRODUCT_URL;
+      const service = process.env.MANAGER_SERVICE_TOKEN;
+      if (!base || !service) return failure();
+      if (res.destroyed && (start || grant || req.method === 'GET')) return;
+      let signal = AbortSignal.timeout(12000);
+      if (start) {
+        const client = new AbortController();
+        res.once('close', () => {
+          if (!res.writableFinished) client.abort();
+        });
+        signal = AbortSignal.any([signal, client.signal]);
+      }
+      // Never replay a possibly accepted write. Stop and withdrawal outlive client disconnect.
+      const response = await fetch(new URL('/manager/voice/live' + req.path, base), {
+        method: req.method, signal, redirect: 'error',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + service,
+          'X-Manager-Subject': member.sub },
+        body: req.method === 'GET' ? undefined : JSON.stringify(req.body),
+      });
+      const data = await response.json();
+      if (!res.destroyed) res.status(response.status).json(data);
+    } catch {
+      failure();
+    }
+  }
+
+  const standard = express.json({ limit: '64kb' });
+  router.get('/consent', (req, res) => req.method === 'GET' ? forward(req, res) : res.sendStatus(404));
+  router.put('/consent', standard, forward);
+  router.post('/session', express.json({ limit: 70000 }), forward);
+  router.post('/stop', standard, forward);
+  router.use((err, _req, res, _next) => {
+    res.status(err.status === 413 ? 413 : 400).json({ error: 'Invalid voice request' });
+  });
+  return router;
+}
+
 export function managerRouter(authenticate = requireAuth) {
   const router = express.Router();
   router.use(async (req, res) => {

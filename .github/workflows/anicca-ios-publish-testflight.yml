@@ -3,10 +3,18 @@ name: Anicca iOS Build & Publish to TestFlight (Zero Human)
 on:
   workflow_dispatch:
     inputs:
-      marketing_version:
-        description: "MARKETING_VERSION to build and upload to TestFlight (e.g. 1.12.4)"
+      expected_sha:
+        description: "Full commit SHA verified in device QA"
         required: true
-        default: "1.12.4"
+        type: string
+      qa_build_number:
+        description: "12-digit build number verified on the QA device"
+        required: true
+        type: string
+      marketing_version:
+        description: "Device QA version (1.12.5)"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -19,11 +27,23 @@ jobs:
       run:
         working-directory: apps/mobile/anicca-ios
     env:
+      BUILD_NUMBER: ${{ inputs.qa_build_number }}
+      EXPECTED_SHA: ${{ inputs.expected_sha }}
       MARKETING_VERSION: ${{ inputs.marketing_version }}
       ASC_KEY_ID: ${{ secrets.CHERIE_ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.CHERIE_ASC_ISSUER_ID }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Verify release commit
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          [[ "$EXPECTED_SHA" == "$GITHUB_SHA" ]] || exit 1
+          [[ "$EXPECTED_SHA" == "$(git rev-parse HEAD)" ]] || exit 1
+          [[ "$MARKETING_VERSION" == "1.12.5" ]] || exit 1
+          [[ "$BUILD_NUMBER" =~ ^[0-9]{12}$ ]] || exit 1
+          [[ "$BUILD_NUMBER" > "202612192034" ]] || exit 1
 
       - name: Select Xcode
         run: |
@@ -35,7 +55,7 @@ jobs:
 
       - name: Inject production SDK configuration
         env:
-          ANICCA_PRODUCTION_XCCONFIG_B64: ${{ secrets.ANICCA_E2E_XCCONFIG_B64 }}
+          ANICCA_PRODUCTION_XCCONFIG_B64: ${{ secrets.ANICCA_RELEASE_XCCONFIG_B64 }}
         run: |
           bash ci_scripts/ci_post_clone.sh
 
@@ -57,8 +77,6 @@ jobs:
       - name: Archive Release IPA
         run: |
           set -o pipefail
-          BUILD_NUMBER=$(TZ=Asia/Tokyo date +%Y%m%d%H%M)
-          echo "BUILD_NUMBER=${BUILD_NUMBER}" >> "$GITHUB_ENV"
           echo "Archiving Anicca ${MARKETING_VERSION} (build ${BUILD_NUMBER})"
           KEY_PATH=~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
           xcodebuild archive \
@@ -74,6 +92,7 @@ jobs:
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             DEVELOPMENT_TEAM=S5U8UH3JLJ \
             MARKETING_VERSION="${MARKETING_VERSION}" \
+            ANICCA_VALIDATION_SHA="$EXPECTED_SHA" \
             CURRENT_PROJECT_VERSION="${BUILD_NUMBER}" \
             2>&1 | tee archive.log | tail -60
 
@@ -109,22 +128,48 @@ jobs:
           ls -la build/ipa
 
       - name: Upload to TestFlight
+        env:
+          ANICCA_RELEASE_PROFILE_SHA256: ${{ secrets.ANICCA_RELEASE_PROFILE_SHA256 }}
         run: |
           set -euo pipefail
-          IPA=$(ls build/ipa/*.ipa | head -1)
-          echo "Uploading $IPA to TestFlight..."
+          [[ "$EXPECTED_SHA" == "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" ]] || exit 1
+          shopt -s nullglob dotglob
+          ipas=(build/ipa/*.ipa)
+          [[ ${#ipas[@]} == 1 ]] || { echo "Expected exactly one IPA"; exit 1; }
+          IPA="${ipas[0]}"
+          [[ -f "$IPA" && ! -L "$IPA" ]] || exit 1
+          python3 - "$IPA" <<'PYTHON'
+          import hashlib, hmac, os, plistlib, re, sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as archive:
+              names = [n for n in archive.namelist() if re.fullmatch(r"Payload/[^/]+[.]app/Info[.]plist", n)]
+              if len(names) != 1:
+                  sys.exit("Expected a single application Info.plist")
+              info = plistlib.loads(archive.read(names[0]))
+          expected = {"AniccaValidationSHA": os.environ["EXPECTED_SHA"],
+                      "ANICCA_PROXY_BASE_URL": "https://anicca-proxy-production.up.railway.app/api",
+                      "CFBundleIdentifier": "ai.anicca.app.ios",
+                      "CFBundleShortVersionString": os.environ["MARKETING_VERSION"],
+                      "CFBundleVersion": os.environ["BUILD_NUMBER"]}
+          for key, value in expected.items():
+              if not value or info.get(key) != value:
+                  sys.exit(f"Unexpected IPA {key}")
+          values = [info.get(key) for key in ("REVENUECAT_API_KEY", "REVENUECAT_ENTITLEMENT_ID")]
+          if not all(isinstance(v, str) and v.strip() and "\0" not in v for v in values):
+              sys.exit("Missing RevenueCat release profile")
+          profile = hashlib.sha256("\0".join(v.strip() for v in values).encode()).hexdigest()
+          if not hmac.compare_digest(profile, os.environ.get("ANICCA_RELEASE_PROFILE_SHA256", "")):
+              sys.exit("Unverified RevenueCat release profile")
+          PYTHON
+          unset ANICCA_RELEASE_PROFILE_SHA256
+          echo "Verified $EXPECTED_SHA version $MARKETING_VERSION build $BUILD_NUMBER"
+          shasum -a 256 "$IPA"
           xcrun altool --upload-app -f "$IPA" -t ios \
-            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" || \
-          xcrun altool --upload-app -f "$IPA" -t ios \
-            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" --verbose
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
 
-      - name: Upload IPA and logs artifact
-        if: always()
+      - name: Retain verified IPA after upload
         uses: actions/upload-artifact@v4
         with:
           name: anicca-${{ inputs.marketing_version }}-${{ env.BUILD_NUMBER || github.run_id }}
           path: |
             apps/mobile/anicca-ios/build/ipa/*.ipa
-            apps/mobile/anicca-ios/archive.log
-            apps/mobile/anicca-ios/export.log
           if-no-files-found: warn

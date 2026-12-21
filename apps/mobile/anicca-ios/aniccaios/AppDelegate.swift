@@ -34,7 +34,10 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         let analyticsUserID = SubscriptionManager.shared.isConfigured ? Purchases.shared.appUserID : nil
         if let analyticsUserID { AnalyticsManager.shared.identify(userId: analyticsUserID) }
 
-        V13Analytics.recordFirstObservedOpen()
+        let launchEnvironment = Task { @MainActor in
+            await AnalyticsManager.shared.resolveStoreEnvironment()
+            V13Analytics.recordFirstObservedOpen()
+        }
 
         // Singular SDK: Install attribution + SKAN 管理（ATT なし、IDFV + SKAN 運用）
         // Purchase は RevenueCat → Singular S2S で自動送信（アプリ側不要）
@@ -43,6 +46,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         // ASA Attribution取得 → app_opened トラック（この順序が重要）
         Task {
             await ASAAttributionManager.shared.fetchAttributionIfNeeded()
+            await launchEnvironment.value
             AnalyticsManager.shared.track(.appOpened)
         }
 

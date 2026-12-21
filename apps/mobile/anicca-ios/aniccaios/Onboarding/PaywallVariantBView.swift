@@ -1,4 +1,5 @@
 import SwiftUI
+import Mixpanel
 import RevenueCat
 import StoreKit
 import UIKit
@@ -13,6 +14,8 @@ struct PaywallVariantBView: View {
     var flowID: String = "onboarding"
 
     @EnvironmentObject private var appState: AppState
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var seenDisclosures = Set<PaywallDisclosure>()
     @State private var selectedPackage: Package?
     @State private var isPurchasing = false
     @State private var errorMessage: String?
@@ -75,6 +78,16 @@ struct PaywallVariantBView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(AppBackground())
+        .overlayPreferenceValue(DisclosureBounds.self) { anchor in
+            GeometryReader { proxy in
+                let item = visibleDisclosure(anchor, in: proxy)
+                Color.clear
+                    .onAppear { recordDisclosure(item) }
+                    .onChange(of: item) { recordDisclosure($0) }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
         .onAppear {
             synchronizePackageSelection()
         }
@@ -117,6 +130,38 @@ struct PaywallVariantBView: View {
         }
     }
 
+    private struct DisclosureBounds: PreferenceKey {
+        static var defaultValue: Anchor<CGRect>? { nil }
+        static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+            if let next = nextValue() { value = next }
+        }
+    }
+
+    private func visibleDisclosure(_ anchor: Anchor<CGRect>?, in proxy: GeometryProxy) -> PaywallDisclosure? {
+        guard let anchor, let package = selectedPackage, let offering,
+              PaywallPackageSelection.containsCurrentInstance(package, in: packages) else { return nil }
+        return PaywallDisclosure(product: package.storeProduct.productIdentifier,
+                                 offering: offering.identifier, hasTrial: freeTrialDiscount(for: package) != nil,
+                                 presentation: trialPresentation(for: package),
+                                 price: package.storeProduct.price, currency: package.storeProduct.currencyCode,
+                                 frame: proxy[anchor],
+                                 viewport: CGRect(origin: .zero, size: proxy.size),
+                                 active: scenePhase == .active, covered: showRetention || isPurchasing)
+    }
+
+    private func recordDisclosure(_ item: PaywallDisclosure?) {
+        guard let item, seenDisclosures.insert(item).inserted else { return }
+        var properties: [String: MixpanelType] = [
+            "flow_id": flowID, "offering_id": item.offering, "product_id": item.product,
+            "has_trial": item.hasTrial, "trial_presentation": item.presentation.rawValue,
+        ]
+        if let amount = item.priceMicros, let currency = item.currencyCode {
+            properties["price_micros"] = amount
+            properties["currency_code"] = currency
+        }
+        AnalyticsManager.shared.track(.paywallDisclosureVisible, properties: properties)
+    }
+
     private var paywallContent: some View {
         VStack(spacing: 12) {
             Image("v13-happy").resizable().scaledToFit().frame(height: 96).accessibilityHidden(true)
@@ -144,6 +189,7 @@ struct PaywallVariantBView: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("paywall-billing-disclosure")
+                    .anchorPreference(key: DisclosureBounds.self, value: .bounds) { $0 }
                 ctaSection
             }
             legalLinks

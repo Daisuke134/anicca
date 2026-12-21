@@ -11,6 +11,7 @@ final class NetworkSessionManager {
     static var testSession: URLSession? = nil
     #endif
     
+    private var pendingRefresh: (owner: String, token: Data, id: UUID, task: Task<Void, Error>)?
     private let sessionConfiguration: URLSessionConfiguration
     
     private init() {
@@ -61,6 +62,25 @@ extension NetworkSessionManager {
         guard let rtData = KeychainService.load(account: "rt"),
               let rt = String(data: rtData, encoding: .utf8),
               !rt.isEmpty else { return }
+        if let pending = pendingRefresh, pending.owner == owner, pending.token == rtData {
+            return try await pending.task.value
+        }
+        let id = UUID()
+        let task = Task { @MainActor in
+            defer {
+                if self.pendingRefresh?.id == id { self.pendingRefresh = nil }
+            }
+            guard case let .signedIn(active) = AppState.shared.authStatus,
+                  active.userId == owner, KeychainService.load(account: "rt") == rtData else {
+                throw AuthError.notAuthenticated
+            }
+            try await self.performRefresh(owner: owner, rtData: rtData, rt: rt)
+        }
+        pendingRefresh = (owner, rtData, id, task)
+        try await task.value
+    }
+
+    private func performRefresh(owner: String, rtData: Data, rt: String) async throws {
         var req = URLRequest(url: AppConfig.proxyBaseURL.appendingPathComponent("auth/refresh"))
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")

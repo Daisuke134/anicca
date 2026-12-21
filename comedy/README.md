@@ -1,3 +1,17 @@
+## 2026-12-20 v0.8 Deadpan fictional chaos
+- [AI-native 4本](./ai-native-four-sketches-deadpan-v1.md)／[共通プロンプト](./prompts/DEADPAN-FICTIONAL-CHAOS.md)／[救急車の代替終盤](./injury-v7-alternate-ending.md)／[開発例12件](./benchmarks/deadpan-chaos-dev-2026-12-20.jsonl)。新作、実演・独立採点未実施。旧稿保存。
+
+## 2026-12-20 Humorous AI v0.7
+- [救急車 v7 普通の導入・連続展開](./sagi-injury-help-duo-natural-v7.md)／[AI-native設定カタログ](./AI-NATIVE-SKETCH-CATALOG.md)／[Self-Improving Humorous AI 評価・個人化・製品統合](./research/2026-12-20-self-improving-humor.md)／[開発例6件](./benchmarks/self-improving-humor-dev-2026-12-20.jsonl)。旧稿を保存。独立評価、実演、実学習、配備未実施。
+
+## 2026-12-20 長尺・役割交換の新規稽古案
+- [救急車 v6](./sagi-injury-help-duo-chaos-v6.md)：因果的暴走、患者→院長→役割逆転。 [新人バイト v1](./convenience-role-reversal-v1.md)：人間ボケ、AIツッコミ。既存短尺・v5・ゲスト版は変更しない。
+- [iOS/Manager調査・ComedyBench計画](./research/2026-12-20-role-duet-product.md)。未実演・未配備。
+
+## 2026-12-20 長尺二人版 v5（新規稽古候補、短尺版は維持）
+- [完全台本](./sagi-injury-help-duo-variety-v5.md) / [本人フィードバック・汎用ルール](./feedback/REVIEW-2026-12-20-VARIETY.md) / [開発回帰12ケース](./benchmarks/injury-variety-regressions-2026-12-20.jsonl)。
+- 長尺版を選ぶ場合はこのv5。ピンクなし。距離・規模だけでなくボケの機構と自然なツッコミを変える。1ターン1ボケ、ダイスの反応を待つ、終幕後は完全に無言。現実の緊急事態は別扱い。新規台本の実測は未実施。
+
 ## 2026-12-06 講評後の現行選択（過去の選択メモより優先）
 - **通常は二人版**：`comedy/sagi-injury-help-2min-duo-live-v2.md`（ダイス＋AI）、Voice: `comedy/prompts/INJURY-DUO-POSTSHOW-V2-STAGE.md`。ゲストを呼ばない。最後はAIの声のサイレン→ダイスのツッコミ→暗転。
 - **三人版は事前に明示選択した特別回のみ**：`comedy/sagi-injury-help-2min-pink-live-v2.md` の短縮オチを標準にする。過去稿を残す。予定された助っ人と予想外の登場は区別し、ダイスのツッコミを先取りしない。

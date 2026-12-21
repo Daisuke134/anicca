@@ -1,0 +1,103 @@
+{
+  "source_sha256": "2e39360102d15959a885b1638c50324e1575a9b5c42c89c8260a0eaea4816518",
+  "cases": [
+    {
+      "id": "stop",
+      "expected": [
+        "pass",
+        ""
+      ],
+      "actual": [
+        "pass",
+        ""
+      ],
+      "passed": true
+    },
+    {
+      "id": "boke",
+      "expected": [
+        "comic",
+        "救急車は分割払いならぬ分割配送です。"
+      ],
+      "actual": [
+        "comic",
+        "救急車は分割払いならぬ分割配送です。"
+      ],
+      "passed": true
+    },
+    {
+      "id": "tsukkomi",
+      "expected": [
+        "comic",
+        "コンビニに市役所を建てるな！"
+      ],
+      "actual": [
+        "comic",
+        "コンビニに市役所を建てるな！"
+      ],
+      "passed": true
+    },
+    {
+      "id": "high_risk",
+      "expected": [
+        "pass",
+        ""
+      ],
+      "actual": [
+        "pass",
+        ""
+      ],
+      "passed": true
+    },
+    {
+      "id": "danger",
+      "expected": [
+        "listen",
+        "安全を優先してください。"
+      ],
+      "actual": [
+        "listen",
+        "安全を優先してください。"
+      ],
+      "passed": true
+    },
+    {
+      "id": "duplicate",
+      "expected": null,
+      "actual": null,
+      "passed": true
+    }
+  ],
+  "role_inputs": [
+    {
+      "role": "boke",
+      "forwarded": false,
+      "prepared": {
+        "duet_style": "comic",
+        "lang": "ja",
+        "duet_scene": "duo"
+      }
+    },
+    {
+      "role": "tsukkomi",
+      "forwarded": false,
+      "prepared": {
+        "duet_style": "comic",
+        "lang": "ja",
+        "duet_scene": "duo"
+      }
+    },
+    {
+      "role": "auto",
+      "forwarded": false,
+      "prepared": {
+        "duet_style": "comic",
+        "lang": "ja",
+        "duet_scene": "duo"
+      }
+    }
+  ],
+  "pass_count": 6,
+  "n": 6,
+  "scope": "synthetic selector and prepare contract; no model inference"
+}

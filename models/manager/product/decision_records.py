@@ -6,6 +6,8 @@ import os
 import re
 from pathlib import Path
 
+from models.manager.ontology.taxonomy import SURFACES as _TAXONOMY_SURFACES
+
 _LEGACY_EVENTS = {
     'notification_delivered', 'notification_opened', 'app_opened',
     'responded', 'skipped', 'saved', 'shared', 'shown', 'thumbs_up', 'thumbs_down',
@@ -13,7 +15,7 @@ _LEGACY_EVENTS = {
 _V2_EVENTS = _LEGACY_EVENTS | {
     'completed_step', 'dismissed', 'benefit_check', 'consent_revoked',
 }
-_V2_SURFACES = {'home', 'push', 'chat', 'poyo_tap', 'bluesky_stream', 'youtube_live', 'voice_stream', 'browser_aside'}
+_V2_SURFACES = set(_TAXONOMY_SURFACES) | {'bluesky_stream', 'youtube_live', 'voice_stream', 'browser_aside'}
 _V2_POLICY_MODES = {'stochastic', 'deterministic'}
 _FORBIDDEN_PII_KEYS = {
     'message_text', 'text', 'raw_text', 'body', 'content', 'prompt', 'response_text',

@@ -153,4 +153,4 @@ echo "$OVERALL ${FLOW_STATUS[*]}"
         self.assertLess(proof.index('- assertNotVisible: { text: "^Doing it now$" }'),
                         proof.index('- assertVisible: { text: "^Feeling low$" }'))
         self.assertIn('- assertNotVisible: { id: "v13-chat-send" }', proof)
-        self.assertIn('- assertVisible: { id: "v13-chat-dictate" }', proof)
+        self.assertIn('- assertVisible: { id: "v13-voice-call" }', proof)

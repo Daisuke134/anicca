@@ -75,7 +75,14 @@ final class UICopyStore: ObservableObject {
         strings = cache[UICopyLocale.current]?.strings ?? [:]
     }
 
-    func text(_ intent: String) -> String { strings[intent] ?? "" }
+    /// Layout and accessibility labels must still work on first launch or without a network.
+    /// Keep the same model-generated copy whenever a usable value has arrived.
+    func text(_ intent: String, fallback: @autoclosure () -> String = "") -> String {
+        guard let generated = strings[intent],
+              !generated.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        else { return fallback() }
+        return generated
+    }
 
     func refresh() async {
         let locale = UICopyLocale.current
