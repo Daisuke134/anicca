@@ -27,9 +27,24 @@ test('home overlay publishes exactly the three approved Values and preserves the
    assert.ok(mission >= 0 && mission < sections[0].index && sections[0].index < html.indexOf('id="backed"'));
    assert.deepEqual([...section.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map(m=>m[1]), [ja ? '私たちの文化' : 'How we work']);
    assert.deepEqual([...section.matchAll(/<h3[^>]*>(.*?)<\/h3>/g)].map(m=>m[1]), ['One Flesh', 'Learn Deeply. Build Further.', ja ? '特定の人や端末に頼らない' : 'Built to keep working']);
+   const opening = html.slice(0, sections[0].index);
+   assert.ok(opening.lastIndexOf("<details") <= opening.lastIndexOf("</details>"), "values are not inside a disclosure");
+   assert.doesNotMatch(section, /<details\b|<summary\b|aria-expanded=|\bhidden(?:\s|=|>)/i);
+   const cards = [...section.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)];
+   assert.equal(cards.length, 3);
+   for (const [, card] of cards) {
+    const paragraphs = [...card.matchAll(/<p>(.*?)<\/p>/g)].map(m=>m[1]);
+    assert.equal(paragraphs.length, 2, 'describe the principle and how it works');
+    assert.ok(paragraphs.every(p=>p.length >= 35), 'each explanation must be readable in full');
+   }
    assert.match(section, ja ? /一人が得た学びを全員で使える/ : /the whole team can use it/);
-   assert.match(section, ja ? /使えるものを再利用/ : /reuse what we can/);
-   assert.match(section, ja ? /人が判断の根拠を確かめられる/ : /People can see the decisions and hold us accountable/);
+   assert.match(section, ja ? /受け取っただけで完了にせず/ : /Acknowledging work isn’t the same as finishing it/);
+   assert.match(section, ja ? /再発明は罪/ : /Reinvention is a sin/);
+   assert.match(section, ja ? /証拠を見直して方向を変え/ : /go back to the evidence, change course/);
+   assert.match(section, ja ? /ゼロパーソンは[^。]+目標/ : /Our Zero Person goal/);
+   assert.match(section, ja ? /必要な承認は残します/ : /human approval where it’s required/);
+   assert.match(section, ja ? /使える方法や道具は再利用/ : /reuse proven methods/);
+   assert.match(section, ja ? /人が判断の根拠を確かめ/ : /People can see what was decided, correct mistakes, and hold us accountable/);
    assert.doesNotMatch(section, /Copying means 100%|founder is AI|創業者はAI|<a\b/i);
   }
  } finally { rmSync(cwd, {recursive:true, force:true}); }
