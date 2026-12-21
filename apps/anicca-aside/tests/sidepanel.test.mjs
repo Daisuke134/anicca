@@ -11,13 +11,13 @@ function chromeEvent() {
 }
 
 // Run the actual panel entry point, replacing only browser APIs and the clock.
-async function openPanel(t, getCurrent = async () => ({ id: 7, focused: true })) {
+async function openPanel(t, getCurrent = async () => ({ id: 7, focused: true }), locale = "en-US") {
   let now = 0;
   t.mock.method(performance, "now", () => now);
   if (globalThis.navigator) {
-    t.mock.getter(navigator, "language", () => "en-US");
+    t.mock.getter(navigator, "language", () => locale);
   } else {
-    globalThis.navigator = { language: "en-US" };
+    globalThis.navigator = { language: locale };
     t.after(() => { delete globalThis.navigator; });
   }
   const card = { textContent: "" };
@@ -30,8 +30,12 @@ async function openPanel(t, getCurrent = async () => ({ id: 7, focused: true }))
   const onActivated = chromeEvent();
   const onFocusChanged = chromeEvent();
   globalThis.chrome = { windows: { getCurrent, onFocusChanged }, tabs: { onActivated } };
+  const html = await readFile(new URL("../sidepanel.html", import.meta.url), "utf8");
+  const labels = Array.from(html.matchAll(/data-copy="(\w+)">([^<]*)</g),
+    ([, copy, textContent]) => ({ dataset: { copy }, textContent }));
   globalThis.document = Object.assign(new EventTarget(), {
-    visibilityState: "visible",
+    visibilityState: "visible", documentElement: { lang: "en" },
+    querySelectorAll: (selector) => selector === "[data-copy]" ? labels : [],
     getElementById: (id) => ({ "status-card": card, "check-btn": button, "pause-btn": toggle, ...reflection })[id],
   });
   t.after(() => {
@@ -52,6 +56,7 @@ async function openPanel(t, getCurrent = async () => ({ id: 7, focused: true }))
       return toggle.textContent;
     },
     button,
+    label: (name) => labels.find((el) => el.dataset.copy === name)?.textContent,
     reflection,
     optIn(checked) {
       reflection.acknowledge.checked = checked;
@@ -198,3 +203,24 @@ test("a local check-in never carries over to another suggestion or tab", async (
   }
   assert.equal(offer.hidden, true);
 });
+
+for (const [locale, lang, resume, worse, erase, suggestion] of [
+  ["ja-JP", "ja", "計測を再開", "悪くなった", /消去/, /切り替え/],
+  ["es-MX", "es", "Reanudar el recuento", "Peor", /borrar/, /pestaña/],
+  ["fr-CA", "fr", "Reprendre le suivi", "Moins bien", /effacer/, /onglet/],
+  ["de-DE", "en", "Resume counting", "Worse", /clear/, /switch/],
+]) {
+  test(`private check-in and counting controls match ${locale} suggestions`, async (t) => {
+    const panel = await openPanel(t, undefined, locale);
+    assert.equal(document.documentElement.lang, lang);
+    assert.equal(panel.label("worse"), worse);
+    assert.match(panel.label("erase"), erase);
+    for (let i = 0; i < 12; i++) panel.activate();
+    assert.match(panel.check(), suggestion);
+    panel.optIn(true);
+    panel.reflection.change.value = "worse";
+    assert.equal(panel.toggle(), resume);
+    assert.equal(panel.reflection.change.value, "");
+    assert.equal(panel.button.disabled, true);
+  });
+}

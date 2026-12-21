@@ -38,31 +38,31 @@
 </head>
 <body>
   <h1>Anicca Aside.</h1>
-  <p>Aside counts tab switches and time on the current tab only while this panel is visible and the window is focused. Pausing clears both counts. Nothing is saved or sent.</p>
+  <p data-copy="intro">Aside counts tab switches and time on the current tab only while this panel is visible and the window is focused. Pausing clears both counts. Nothing is saved or sent.</p>
   <div class="card" id="status-card" role="status">Quiet for now.</div>
   <section id="check-in" hidden>
     <label><input type="checkbox" id="acknowledge" aria-controls="answers" autocomplete="off">
-      I saw this suggestion and want to check in.</label>
-    <p>Optional and private. Uncheck to clear your answers.</p>
+      <span data-copy="ack">I saw this suggestion and want to check in.</span></label>
+    <p data-copy="erase">Optional and private. Uncheck to clear your answers.</p>
     <div id="answers" role="group" aria-describedby="status-card" hidden>
-      <label>Did you try it?
+      <label><span data-copy="tried">Did you try it?</span>
         <select id="tried" autocomplete="off">
-          <option value="">Skip</option>
-          <option value="yes">Yes</option>
-          <option value="no">No</option>
+          <option value="" data-copy="skip">Skip</option>
+          <option value="yes" data-copy="yes">Yes</option>
+          <option value="no" data-copy="no">No</option>
         </select>
       </label>
-      <label>How do you feel now?
+      <label><span data-copy="feeling">How do you feel now?</span>
         <select id="change" autocomplete="off">
-          <option value="">Skip</option>
-          <option value="lighter">Lighter</option>
-          <option value="same">About the same</option>
-          <option value="worse">Worse</option>
+          <option value="" data-copy="skip">Skip</option>
+          <option value="lighter" data-copy="lighter">Lighter</option>
+          <option value="same" data-copy="same">About the same</option>
+          <option value="worse" data-copy="worse">Worse</option>
         </select>
       </label>
     </div>
   </section>
-  <button class="btn" id="check-btn">Check now</button>
+  <button class="btn" id="check-btn" data-copy="check">Check now</button>
   <button id="pause-btn" disabled>Pause counting</button>
   <script type="module" src="sidepanel.js"></script>
 </body>
