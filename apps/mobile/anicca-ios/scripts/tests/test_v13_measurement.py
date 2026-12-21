@@ -42,7 +42,7 @@ class Measurement(unittest.TestCase):
     def test_public_channels(self):
         menu = (APP / 'V13/MenuSheet.swift').read_text()
         for url in ("https://www.twitch.tv/anicca_ai_live",
-                    "https://www.youtube.com/channel/UCFGkrtiSTni-AZ9DUY6Q5EA/live"):
+                    "https://www.youtube.com/channel/UCFGkrtiSTni-AZ9DUY6Q5EA/streams"):
             self.assertEqual(menu.count(f'URL(string: "{url}")'), 1, url)
 
     def test_attempts(self):

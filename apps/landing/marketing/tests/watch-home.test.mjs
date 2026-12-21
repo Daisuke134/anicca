@@ -8,10 +8,10 @@ for (const locale of ['en', 'ja']) {
     const card = html.split('<article data-channel="stream" data-stage="pilot">')[1].split('</article>')[0];
     for (const url of ['https://www.twitch.tv/anicca_ai_live',
                        'https://www.twitch.tv/anicca_ai_live/videos',
-                       'https://www.youtube.com/channel/UCFGkrtiSTni-AZ9DUY6Q5EA/live',
                        'https://www.youtube.com/channel/UCFGkrtiSTni-AZ9DUY6Q5EA/streams']) {
       assert.ok(card.includes('<a href="' + url + '">'), url);
     }
-    assert.doesNotMatch(card, /live now|配信中|<iframe/i);
+    assert.equal(card.split('/streams"').length - 1, 1);
+    assert.doesNotMatch(card, /\/live"|live now|配信中|<iframe/i);
   });
 }

@@ -98,7 +98,7 @@ struct V13MenuSheet: View {
                         }
                         .accessibilityIdentifier("v13-menu-twitch")
                     }
-                    if let youtube = URL(string: "https://www.youtube.com/channel/UCFGkrtiSTni-AZ9DUY6Q5EA/live") {
+                    if let youtube = URL(string: "https://www.youtube.com/channel/UCFGkrtiSTni-AZ9DUY6Q5EA/streams") {
                         Link(destination: youtube) {
                             Label("YouTube", systemImage: "arrow.up.right.square")
                         }
