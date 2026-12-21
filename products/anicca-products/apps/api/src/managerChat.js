@@ -1,5 +1,7 @@
 import { lookup } from 'node:dns';
 import { Agent } from 'undici';
+import { jwtVerify } from 'jose';
+import { z } from 'zod';
 import requireAuth from './middleware/requireAuth.js';
 
 const TRANSIENT = new Set(['EAI_AGAIN', 'ETIMEDOUT', 'ETIMEOUT']);
@@ -33,6 +35,38 @@ export function managerLookup(host, resolve = lookup, now = () => performance.no
   };
 }
 
+const memberId = z.string().uuid();
+
+export async function verifyApiMember(req, secret) {
+  const auth = req.headers.authorization || '';
+  if (!secret || !auth.startsWith('Bearer ')) return null;
+  try {
+    const { payload } = await jwtVerify(auth.slice(7).trim(), Buffer.from(secret), {
+      algorithms: ['HS256'], issuer: 'anicca-proxy', audience: 'anicca-mobile',
+      requiredClaims: ['exp', 'sub'],
+    });
+    if (!memberId.safeParse(payload.sub).success) return null;
+    return { sub: payload.sub, raw: payload, tokenType: 'member' };
+  } catch {
+    return null;
+  }
+}
+
+async function chatUser(req, res) {
+  const secret = process.env.ANICCA_CHAT_MEMBER_JWT_SECRET;
+  if (secret && secret === process.env.PROXY_GUEST_JWT_SECRET) {
+    res.status(503).json({ error: 'Manager unavailable', retryable: false });
+    return null;
+  }
+  const member = await verifyApiMember(req, secret);
+  if (member) return member;
+  // The general API key must never substitute for the chat-only setting.
+  const user = await requireAuth(req, res);
+  if (!user || user.tokenType === 'guest') return user;
+  res.status(401).json({ error: 'Invalid token' });
+  return null;
+}
+
 // ChatClient waits 18 s per request (12 s on older clients). Keep the existing Manager auth and
 // status contract, but never repeat an ambiguous POST after a transport error.
 export function createManagerChat() {
@@ -50,7 +84,7 @@ export function createManagerChat() {
     if (req.method !== 'POST' || req.path !== '/chat') return next();
     let response;
     try {
-      const user = await requireAuth(req, res);
+      const user = await chatUser(req, res);
       if (!user) return;
       if (!Number.isFinite(user.raw?.exp) || user.raw.exp <= Date.now() / 1000) {
         return res.status(401).json({ error: 'Expired or missing token expiry' });
