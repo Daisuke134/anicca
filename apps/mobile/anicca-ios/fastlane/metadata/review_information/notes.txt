@@ -1,8 +1,13 @@
-Version 1.12.4 - App Review Notes
+Anicca 1.12.5 for iPhone (build 202612211035)
 
-No demo account, sign-in, or paid entitlement is required to test the full app or locate in-app purchases.
+Anicca is a wellness and personal productivity companion. Its replies are AI-generated. It does not provide medical care.
 
-1. Fresh install flow: Tap Get Started on the welcome screen and complete the brief onboarding check-in (goal, preferences, notification permission). Before any AI request is sent, the app presents an explicit AI data-sharing consent screen.
-2. In-App Purchases (Anicca Pro): At the end of onboarding, the subscription screen opens automatically. You can also open it anytime from Home by tapping the top-left menu icon (≡) -> "Anicca Pro". Plans are loaded dynamically from StoreKit with localized pricing and include a Restore Purchases action and a close button to continue free.
-3. Non-medical positioning: Anicca is a general wellness and personal productivity companion, not a medical device or clinical therapy service.
-4. In-app feedback: Users can submit optional 1-tap feedback from the menu ("Send feedback to the makers"). No free-text note content or PII is sent to analytics.
+Text chat and purchases
+On a fresh install, tap “Get started”. Review “Before you chat” and choose “Agree and start” to enter the app. You can try text chat without signing in or purchasing a subscription. The free allowance is five messages per day.
+
+From chat, open the top-left menu and choose “View Pro plans” to see localized prices or restore purchases. Close the subscription screen to return to the app. The menu also offers optional feedback.
+
+Live voice is currently unavailable
+This build displays a phone icon at the top right of chat. The voice feature requires Sign in with Apple. The server is not accepting live calls. After sign-in the permission check may display “We couldn’t verify call permission.” This is a service limitation. Granting microphone access or purchasing a subscription will not resolve it. Tap “Close” to return to text chat.
+
+The voice flow is designed to request separate consent to send microphone audio to OpenAI and to request iOS microphone permission before the first call. The optional research setting is independent of chat and voice consent.

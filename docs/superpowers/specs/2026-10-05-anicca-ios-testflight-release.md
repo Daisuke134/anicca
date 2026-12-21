@@ -2,7 +2,7 @@
 
 ## App Store review
 
-The review workflow serializes submissions for this app and requires an explicit version and build. The Fastlane lane checks for an active iOS review and a matching editable version before changing metadata. If Apple cannot confirm eligibility, stop. Never withdraw a review to retry. Submit for manual release and verify the release setting against the same version before reporting success. If the result is uncertain, inspect App Store Connect before any further submission. Public release is a separate decision.
+The review workflow serializes submissions for this app. Both submit_review and full_release require an explicit version and numeric build even when invoked directly. Check for an active review, other draft items and a matching editable version before changing the release setting. Verify that the exact iOS build belongs to the requested version and is valid and unexpired before submission. Set MANUAL on that version only and read it back. Never upload metadata, change the app version, or replace review attachments as part of submission. For full_release, check before building and verify the exported IPA against both inputs. Stop if eligibility is uncertain. Never withdraw a review to retry. Keep the review notes and Japanese and US English release notes aligned with App Store Connect for the selected build. Verify actual access before promising voice availability. After submission confirm active review for the same version, build and MANUAL release in App Store Connect before reporting success or considering any retry. Public release is a separate decision.
 
 ## Goal
 
