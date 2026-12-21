@@ -53,7 +53,7 @@ def prepare(data, owner, expected):
     lookup = owner["lookup_key"]
     require(re.fullmatch(r"[a-zA-Z0-9_.-]+", lookup))
     require(configured in (lookup, owner["id"]), "entitlement mismatch")
-    require(sdk and hmac.compare_digest(hashlib.sha256((sdk + "\0" + owner["id"] + "\0" + lookup).encode()).hexdigest(), expected), "profile mismatch")
+    require(sdk and expected.isascii() and hmac.compare_digest(hashlib.sha256((sdk + "\0" + owner["id"] + "\0" + lookup).encode()).hexdigest(), expected), "profile mismatch")
     if configured != lookup:
         before, sep, after = lines[line_no].partition("=")
         lines[line_no] = before + sep + after.replace(configured, lookup, 1)
@@ -74,6 +74,7 @@ try:
     require(isinstance(rights, tuple), stage)
     ((internal, lookup),) = rights
     require(re.fullmatch("[a-zA-Z0-9_-]+", internal), stage)
+    require(isinstance(lookup, str) and re.fullmatch(r"[a-zA-Z0-9_.-]+", lookup), stage)
     stage = "configuration file"
     raw = target.read_bytes()
     fixed = prepare(raw, {"id": internal, "lookup_key": lookup}, os.environ["ANICCA_CLOUD_PROFILE_SHA256"])

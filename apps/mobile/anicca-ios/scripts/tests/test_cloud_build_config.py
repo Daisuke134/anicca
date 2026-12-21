@@ -44,6 +44,8 @@ class CloudBuildConfigTests(unittest.TestCase):
             ({}, "missing " + mapping + ", " + profile),
             ({mapping: valid[mapping]}, "missing " + profile),
             ({**valid, mapping: "private-input"}, "entitlement map"),
+            ({**valid, mapping: '{"fixture-id":null}'}, "entitlement map"),
+            ({**valid, profile: "入力"}, "profile mismatch"),
             ({**valid, profile: "0" * 64}, "profile mismatch"),
             (valid, ""),
         ]:
