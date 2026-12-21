@@ -52,15 +52,14 @@ export async function verifyApiMember(req, secret) {
   }
 }
 
-async function chatUser(req, res) {
-  const secret = process.env.ANICCA_CHAT_MEMBER_JWT_SECRET;
+export async function scopedUser(req, res, secret) {
   if (secret && secret === process.env.PROXY_GUEST_JWT_SECRET) {
     res.status(503).json({ error: 'Manager unavailable', retryable: false });
     return null;
   }
   const member = await verifyApiMember(req, secret);
   if (member) return member;
-  // The general API key must never substitute for the chat-only setting.
+  // The general API key must never substitute for a route-specific setting.
   const user = await requireAuth(req, res);
   if (!user || user.tokenType === 'guest') return user;
   res.status(401).json({ error: 'Invalid token' });
@@ -89,7 +88,7 @@ export function createManagerChat() {
     });
     let response;
     try {
-      const user = await chatUser(req, res);
+      const user = await scopedUser(req, res, process.env.ANICCA_CHAT_MEMBER_JWT_SECRET);
       if (!user) return;
       if (!Number.isFinite(user.raw?.exp) || user.raw.exp <= Date.now() / 1000) {
         return res.status(401).json({ error: 'Expired or missing token expiry' });
