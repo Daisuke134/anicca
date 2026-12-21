@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import request from 'supertest';
+import { once } from 'node:events';
 import { randomUUID } from 'node:crypto';
 import { createMinimalRelay } from './minimalRelay.js';
 import { signJwtHs256 } from './utils/jwt.js';
@@ -62,6 +63,9 @@ it('rejects starts by default while preserving withdrawal and stop', async () =>
   vi.stubEnv('ANICCA_VOICE_START_ENABLED', '1');
   await call('post', 'session').send({}).expect(503);
   await call('put', 'consent').send({ granted: true }).expect(503);
+  await call('get', 'consent').expect(200);
+  expect(upstream).toHaveBeenCalledTimes(1);
+  upstream.mockClear();
   const withdrawal = { granted: false, version: 'live-audio-v1', expected_revision: 'old' };
   await call('put', 'consent').send(withdrawal).expect(200);
   await call('post', 'stop').send({ session_id: 'test' }).expect(200);
@@ -107,6 +111,25 @@ it('cancels setup when the client leaves and never starts a replacement call', a
   try {
     await aborted;
     expect(upstream).toHaveBeenCalledTimes(1);
+  } finally {
+    pending.app.close();
+  }
+});
+
+it('does not discard a completed withdrawal request during asynchronous authentication', async () => {
+  const { voiceRouter } = await import('./routes/manager.js');
+  const { default: express } = await import('express');
+  let pending;
+  const app = express().use(voiceRouter(async req => {
+    const closed = once(req.res, 'close');
+    pending.abort();
+    await closed;
+    return { sub: member };
+  }));
+  pending = request(app).put('/consent').send({ granted: false });
+  pending.end(() => {});
+  try {
+    await vi.waitFor(() => expect(upstream).toHaveBeenCalledTimes(1), { timeout: 500 });
   } finally {
     pending.app.close();
   }
