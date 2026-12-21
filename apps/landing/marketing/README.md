@@ -63,4 +63,4 @@ The English and Japanese homepages link to the published Let Go game at #let-go.
 
 ## Stream access
 
-The English and Japanese homepages link directly from the stream pilot card to Twitch, YouTube Live and the YouTube streams archive. Keep the trailer and pilot status. The links work without an Anicca account or player embeds. Platform access and replay availability may vary. Do not infer live status from the presence of a channel link.
+The English and Japanese homepages link directly from the stream pilot card to Twitch, YouTube Live and both channels’ archives. Keep the trailer and pilot status. The links work without an Anicca account or player embeds. Platform access and replay availability may vary. Do not infer live status from the presence of a channel link.
