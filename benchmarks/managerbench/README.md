@@ -2,6 +2,8 @@
 
 [Explore the task leaderboards](https://aniccaai.com/managerbench) · [日本語](https://aniccaai.com/managerbench/ja) · [Run a local model](#evaluate-your-own-local-model-on-tactbench)
 
+**Work with Anicca** — [Compare two messages in simulation and plan an optional, consent-based test](https://aniccaai.com/enterprise?utm_source=github&utm_medium=referral&utm_campaign=paid_services&utm_content=managerbench#simulation-diagnostic). [Compare your current AI with two alternatives](https://aniccaai.com/managerbench?utm_source=github&utm_medium=referral&utm_campaign=paid_services&utm_content=managerbench#compare). For an ontology quote, use the same contact and tell us which event you want to link to which outcome. Please leave personal and confidential data out of your inquiry.
+
 Choose the behavior you need to predict or influence. Compare models within
 the same task, split, metric and protocol. Each chart links to its source.
 Published scores, our own replications and product checks have different
