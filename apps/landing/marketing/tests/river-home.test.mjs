@@ -10,6 +10,7 @@ for (const locale of ['en','ja']) {
     assert.ok(part.includes('/home/let-go.jpg'));
     assert.match(part, /30 (seconds|秒)|30秒/);
     assert.match(part, /0–4/);
+    if (locale === "ja") assert.ok(part.includes('href="/let-go/"'));
     assert.match(part, locale==='ja' ? /任意/ : /optional/i);
     assert.match(part, locale==='ja' ? /悪化/ : /worse/);
   });

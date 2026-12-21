@@ -20,7 +20,7 @@
       "source": "pages/ja.html",
       "public_route": "/ja",
       "export_path": "ja.html",
-      "sha256": "b260a8d02570a7268574bf281ec3ff5db9599a9e90919dbed7a1980c6138cd25"
+      "sha256": "691046fd806bc933263089ea80ead4f2f8cdb208b3679eda0c5b3792a6e4bfec"
     },
     {
       "source": "pages/products-en.html",
