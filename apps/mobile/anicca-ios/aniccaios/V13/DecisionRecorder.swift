@@ -11,12 +11,53 @@ import StoreKit
 // 守ること (docs/superpowers/specs/2026-12-10-micro-intervention-loop.md §3):
 // - 研究データへの任意の同意 (ResearchConsent) がオンのときだけ送る。既定はオフ。チャットの同意とは別。
 // - 本文・目標文・名前など個人情報は送らない。送るのは種類・時刻・ランダムID・ハッシュだけ。研究用の返信評価は明示的に送った場合だけ数値を含む。
-// - 判断は表示より前に記録する。確率は実際の割り当て確率をそのまま書く (チャット返信・リマインダー通知は毎回出すので 1.0 / deterministic)。
+// - チャットは吹き出しの表示確認時に記録する。1.0 は端末での表示方針を表し、サーバーで返信と沈黙を選ぶ確率ではない。
 // - 面: chat (ホームのチャット返信) と push (朝夜の端末内リマインダー)。ぽよタップは V13 に判断点がまだないので対象外。
 // - 端末に保存した送信待ちの列から送り、撤回は一致する受領確認があるまで残す。record_id で再送しても重複しない。
 //
 // 旧経路の /manager/outcomes は "delivered"/"goal_done" を送っていたが、サーバーはこの名前を受け付けず、
 // 判断も記録されていないため全件はじかれていた (2026-12-11 確認)。この記録に置き換える。
+
+/// A transport envelope only. The service verifies ownership and the MAC.
+struct ChatDecisionReceipt: Equatable, Sendable {
+    let caseID: String
+    let choice: String
+    let backend: String
+    let issuedMS: Int64
+    let mac: String
+
+    static func parse(_ value: Any?, choice: String, backend: String?) -> Self? {
+        guard let fields = value as? [String: Any], fields.count == 6,
+              let id = fields["case_id"] as? String, id.hasPrefix("chat-"),
+              UUID(uuidString: String(id.dropFirst(5))) != nil,
+              ["listen", "encourage", "comic", "pass"].contains(choice),
+              fields["choice"] as? String == choice,
+              let backend, !backend.isEmpty, backend.utf8.count <= 192,
+              fields["backend"] as? String == backend,
+              fields["policy"] as? String == "typed-duet-v1",
+              let ms = fields["issued_ms"] as? Int64, ms > 1, ms < 100_000_000_000_000,
+              let mac = fields["mac"] as? String, mac.utf8.count == 64,
+              mac.allSatisfy({ $0.isHexDigit }) else { return nil }
+        return Self(caseID: id, choice: choice, backend: backend, issuedMS: ms, mac: mac)
+    }
+
+    func attach(to body: [String: Any]) -> [String: Any] {
+        var result = body
+        guard var record = body["record"] as? [String: Any] else { return body }
+        record["decision_point_at"] = Double(issuedMS) / 1000
+        if choice == "pass" {
+            record.removeValue(forKey: "delivery_id")
+            record["treatment_assigned"] = false
+            record["chosen_action_id"] = "no_send"
+            record["candidate_ids"] = ["no_send"]
+            record["candidate_probabilities"] = ["no_send": 1.0]
+        }
+        result["record"] = record
+        result["manager_receipt"] = ["case_id": caseID, "choice": choice, "backend": backend,
+                                     "policy": "typed-duet-v1", "issued_ms": issuedMS, "mac": mac] as [String: Any]
+        return result
+    }
+}
 
 /// 研究データ (介入と結果の記録) への任意の同意。チャットを使うための同意とは別で、断ってもアプリは全部使える。
 enum ResearchConsent {
@@ -182,6 +223,7 @@ enum DecisionRecordBuilder {
         var decisionAcknowledged: Bool?
         var shownAcknowledged: Bool?
         var decisionRejected: Bool?
+        var silent: Bool?
     }
     private struct Entry: Codable {
         let id: UUID
@@ -305,10 +347,14 @@ enum DecisionRecordBuilder {
     /// Save the decision, delivery, optional immediate reaction and attribution
     /// together. Removing a single old row could strand all its callbacks.
     private func enqueueDecision(_ decision: [String: Any], caseId: String, at: Date,
-                                 delivery: String, reaction: [String: Any]? = nil) {
-        guard let key = scope, var value = state(key), value.consent,
-              let receipt = DecisionRecordBuilder.event(delivery, caseId: caseId, at: at) else { return }
-        let batch = [decision, receipt] + (reaction.map { [$0] } ?? [])
+                                 delivery: String?, reaction: [String: Any]? = nil) {
+        guard let key = scope, var value = state(key), value.consent else { return }
+        var batch = [decision]
+        if let delivery {
+            guard let receipt = DecisionRecordBuilder.event(delivery, caseId: caseId, at: at) else { return }
+            batch.append(receipt)
+        }
+        if let reaction { batch.append(reaction) }
         let encoded = batch.compactMap(DecisionRecordBuilder.encode)
         guard encoded.count == batch.count, value.queue.count + batch.count <= maxQueue else {
             let timestamp = at.timeIntervalSince1970
@@ -320,7 +366,7 @@ enum DecisionRecordBuilder {
         }
         value.queue.append(contentsOf: encoded.map { Entry(id: UUID(), data: $0, withdrawal: false) })
         value.cases.removeAll { $0.id == caseId }
-        value.cases.append(KnownCase(id: caseId, at: at.timeIntervalSince1970))
+        value.cases.append(KnownCase(id: caseId, at: at.timeIntervalSince1970, silent: delivery == nil))
         if value.cases.count > maxCases { value.cases.removeFirst(value.cases.count - maxCases) }
         save(value, key)
     }
@@ -349,7 +395,27 @@ enum DecisionRecordBuilder {
     }
 
     // MARK: API used by the screens
-    /// チャット返信を表示する直前に呼ぶ。判断と「表示した」を記録する。
+    /// A pass has a decision and withdrawal handle but no exposure or rating.
+    func recordSignedChat(_ proof: ChatDecisionReceipt, priorTurns: Int, answers: [String: [String]],
+                          at: Date, production: Bool, permission: SurveyPermission) {
+        guard production, hasConsent, permission == surveyPermission, ConsentStore.agreed else { return }
+        let hash = DecisionRecordBuilder.historyHash(answers: answers, priorTurns: priorTurns)
+        guard DecisionRecordBuilder.epoch(at) >= Double(proof.issuedMS) / 1000 else {
+            if let key = scope, var value = state(key) {
+                let omitted = at.timeIntervalSince1970
+                value.lastOmittedDecisionAt = max(value.lastOmittedDecisionAt ?? omitted, omitted)
+                save(value, key)
+            }
+            return
+        }
+        let body = DecisionRecordBuilder.chatDecision(caseId: proof.caseID, at: at, priorTurns: priorTurns,
+            historyHash: hash, aiConsent: true, appVersion: Self.appVersion)
+        enqueueDecision(proof.attach(to: body), caseId: proof.caseID, at: at,
+                        delivery: proof.choice == "pass" ? nil : "shown")
+        flushSoon()
+    }
+
+    /// チャット返信の表示を確認した時に一度だけ呼ぶ。端末側の判断と「表示した」を記録する。
     func chatReplyShown(caseId: String, priorTurns: Int, answers: [String: [String]], at: Date = Date(), production: Bool) {
         guard production, hasConsent else { return }
         let hash = DecisionRecordBuilder.historyHash(answers: answers, priorTurns: priorTurns)
@@ -390,11 +456,11 @@ enum DecisionRecordBuilder {
         flushSoon()
     }
 
-    func benefitInvitation(caseId: String, at: Date) -> ReplyBenefit? {
+    func benefitInvitation(caseId: String, at: Date, issuedMS: Int64? = nil) -> ReplyBenefit? {
         guard knownCases.contains(where: {
-            $0.id == caseId && $0.at == at.timeIntervalSince1970 && $0.rated != true
+            $0.id == caseId && $0.silent != true && $0.at == at.timeIntervalSince1970 && $0.rated != true
         }) else { return nil }
-        return ReplyBenefit(caseId: caseId, shownAt: at, permission: surveyPermission)
+        return ReplyBenefit(caseId: caseId, shownAt: at, permission: surveyPermission, issuedMS: issuedMS)
     }
 
     func canRate(_ invitation: ReplyBenefit) -> Bool {
@@ -553,9 +619,14 @@ struct ReplyBenefit {
 
     let caseId: String
     let shownAt: Date
+    let expiresAt: Date
     private var permission: DecisionRecorder.SurveyPermission?
 
-    init?(caseId: String, shownAt: Date, permission: DecisionRecorder.SurveyPermission?) {
+    init?(caseId: String, shownAt: Date, permission: DecisionRecorder.SurveyPermission?,
+          issuedMS: Int64? = nil) {
+        let start = issuedMS.map { Date(timeIntervalSince1970: Double($0) / 1000) } ?? shownAt
+        expiresAt = start + 1800
+        guard shownAt <= expiresAt else { return nil }
         guard let permission, !permission.owner.isEmpty,
               DecisionRecordBuilder.epoch(shownAt).isFinite,
               caseId.hasPrefix("chat-"), caseId.utf8.count == 41,
@@ -574,8 +645,8 @@ struct ReplyBenefit {
                           synthetic: Bool) -> [String: Any]? {
         let observed = DecisionRecordBuilder.epoch(at)
         guard self.permission?.allows(current: permission, synthetic: synthetic) == true,
-              (0...1800).contains(at.timeIntervalSince(shownAt)),
-              observed.isFinite, observed <= DecisionRecordBuilder.epoch(shownAt) + 1800 else { return nil }
+              at >= shownAt, at <= expiresAt,
+              observed.isFinite, observed <= DecisionRecordBuilder.epoch(expiresAt) else { return nil }
 
         self.permission = nil
         let name = "benefit_check"

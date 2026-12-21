@@ -129,12 +129,20 @@ struct ChatScrollPolicy: Equatable, Sendable {
     }
 }
 
+enum ChatExposure {
+    static func visible(_ frame: CGRect, header: CGFloat, height: CGFloat, foreground: Bool) -> Bool {
+        guard foreground, !frame.isEmpty, height > header else { return false }
+        let overlap = min(frame.maxY, height) - max(frame.minY, header)
+        return overlap >= min(20, frame.height)
+    }
+}
+
 @MainActor
 final class ChatScrollTracker: ObservableObject {
     private(set) var policy: ChatScrollPolicy
     @Published private(set) var showJumpToLatest: Bool = false
 
-    private var viewportHeight: CGFloat = 0
+    @Published private(set) var viewportHeight: CGFloat = 0
     private var contentFrame: CGRect = .zero
     private var observedMessageCount: Int
     private var observedLastMessageID: UUID?
@@ -247,11 +255,21 @@ struct ChatView: View {
     @State private var quietTurns: Set<UUID> = []
     @State private var comedyCheckIn: UUID?
     // Research IDs never leave the decision-record path. Do not persist invitations in chat history.
+    private struct PendingExposure {
+        let permission: DecisionRecorder.SurveyPermission?
+        let proof: ChatDecisionReceipt?
+        let priorTurns: Int
+    }
+    @State private var unseen: [UUID: PendingExposure] = [:]
+    @State private var chatPresented = false
     @State private var researchReplyID: String?
     @State private var benefit: (id: UUID, invitation: ReplyBenefit)?
     @State private var verifiedReply: UUID?
     private let history: ChatLocalHistory?
-    @State private var productionVerified = false
+    @State private var productionVerified: Bool?
+    @State private var awaitingVerification: [(id: UUID, exposure: PendingExposure, shown: Date, responded: Date?)] = []
+    @State private var showFeedbackSheet = false
+    @State private var showSurveySheet = false
     private var active: Bool { history?.isCurrent(AppState.shared.chatGeneration) == true }
     @State private var checkInReply: String?
     private let onGift: () -> Void
@@ -404,6 +422,7 @@ struct ChatView: View {
                                 if let turn = outbox.failed[m.id] { retryCard(turn) }
                             } else {
                                 bubble(m.text).accessibilityIdentifier("v13-chat-reply")
+                                    .background { exposureProbe(m.id) }
                                 if comedyCheckIn == m.id { comedyFeedback }
                                 if let benefit, benefit.id == m.id {
                                     ratingControl(for: benefit.id, invitation: benefit.invitation)
@@ -482,8 +501,15 @@ struct ChatView: View {
         }
         .background(Color(uiColor: .systemBackground).ignoresSafeArea())
         .task {
-            guard await DecisionRecorder.verifiedProduction(), active, !Task.isCancelled else { return }
-            productionVerified = true
+            let verified = await DecisionRecorder.verifiedProduction()
+            guard active, !Task.isCancelled else { return }
+            productionVerified = verified
+            let waiting = awaitingVerification
+            awaitingVerification.removeAll()
+            guard verified else { return }
+            for item in waiting {
+                recordResearchDecision(item.id, pending: item.exposure, shown: item.shown, responded: item.responded)
+            }
             ReminderPlanner.logDeliveredOnOpen { id, deliveredAt, openedWithin30m in
                 DispatchQueue.main.async {
                     guard active else { return }
@@ -506,7 +532,7 @@ struct ChatView: View {
         }
         // キーボードが開いたまま面談に入ると、閉じた後もキーボードが残りタブバーを覆う不具合の修正 (12/8)
         .onChange(of: showInterview) { shown in if shown { focused = false } }
-        .onDisappear { focused = false; V13Analytics.chatClosed() }   // 別タブに移るときもキーボードを閉じる
+        .onDisappear { chatPresented = false; focused = false; V13Analytics.chatClosed() }   // 別タブに移るときもキーボードを閉じる
         .task {
             guard let b = ManagerConfig.baseURL else { return }
             await ChatClient(baseURL: b).warmUp()
@@ -516,6 +542,7 @@ struct ChatView: View {
         }
         .onAppear {
             guard active else { return }
+            chatPresented = true
             FeedbackInvite.recordActiveDay()
             ClingingSurvey.recordActiveDay()
             V13Analytics.chatOpened()
@@ -553,12 +580,14 @@ struct ChatView: View {
     }
     @ViewBuilder private var invitations: some View {
         if showFeedbackInvite {
-            FeedbackInviteCard {
+            FeedbackInviteCard(showSheet: $showFeedbackSheet) {
+                showFeedbackSheet = false
                 FeedbackInvite.close()
                 performMotion { showFeedbackInvite = false }
             }
         } else if showClingingSurvey {
-            ClingingSurveyCard {
+            ClingingSurveyCard(showSheet: $showSurveySheet) {
+                showSurveySheet = false
                 ClingingSurvey.close()
                 performMotion { showClingingSurvey = false }
             }
@@ -833,7 +862,16 @@ struct ChatView: View {
         draft = ""
         let replyTo = stimulusId
         stimulusId = nil
-        if let researchReplyID { DecisionRecorder.shared.record("responded", caseId: researchReplyID) }
+        if let researchReplyID {
+            DecisionRecorder.shared.record("responded", caseId: researchReplyID)
+        } else if productionVerified == nil, let latest = messages.last?.id,
+                  let index = awaitingVerification.lastIndex(where: { $0.id == latest }),
+                  awaitingVerification[index].exposure.proof?.choice != "pass",
+                  awaitingVerification[index].responded == nil,
+                  let permission = awaitingVerification[index].exposure.permission,
+                  permission == DecisionRecorder.shared.surveyPermission {
+            awaitingVerification[index].responded = Date()
+        }
         researchReplyID = nil
         var ctx = ["lang": L10n.lang, "intervention_channel": "chat"]
         let recent = String(recentChat().unicodeScalars.suffix(700))
@@ -865,6 +903,7 @@ struct ChatView: View {
         comedyCheckIn = nil
         checkInReply = nil
         benefit = nil
+        let priorTurns = messages.filter { $0.fromUser && $0.isComedy != true }.count
         let requestPermission = DecisionRecorder.shared.surveyPermission
         guard let base = ManagerConfig.baseURL else {
             outbox.finish(turn, failed: true)
@@ -877,11 +916,16 @@ struct ChatView: View {
                 to: turn.text, context: turn.context, replyToDeliveryId: turn.replyTo)
             guard outbox.canContinue(turn, active: active) else { attempt.finish(.interrupted); return }
             switch outcome {
-            case .silence:
+            case .silence(let proof):
                 guard outbox.finish(turn, failed: false) else { return }
                 attempt.finish(.silence)
                 quietTurns.insert(turn.id)
-            case .success(let reply, let latencyMs):
+                if let proof, turn.comedy == nil, let requestPermission {
+                    let pending = PendingExposure(permission: requestPermission, proof: proof,
+                        priorTurns: priorTurns)
+                    submitResearchDecision(turn.id, pending: pending)
+                }
+            case .success(let reply, let latencyMs, let proof):
                 guard outbox.finish(turn, failed: false) else { return }
                 attempt.finish(.reply)
                 V13Analytics.chatReplyLatency(latencyMs: latencyMs)
@@ -893,22 +937,10 @@ struct ChatView: View {
                     checkInReply = nil
                     stimulusId = nil
                 } else {
-                    let sid = "chat-\(UUID().uuidString)"
-                    stimulusId = sid
-                    V13Analytics.chatReplyDelivered(deliveryId: sid)
-                    let recorder = DecisionRecorder.shared
-                    if productionVerified, let requestPermission,
-                       requestPermission == recorder.surveyPermission {
-                        let researchID = "chat-\(UUID().uuidString)"
-                        let shown = Date()
-                        researchReplyID = researchID
-                        recorder.chatReplyShown(caseId: researchID,
-                            priorTurns: messages.filter { $0.fromUser && $0.isComedy != true }.count,
-                            answers: state.answers, at: shown, production: productionVerified)
-                        if let invitation = recorder.benefitInvitation(caseId: researchID, at: shown) {
-                            benefit = (message.id, invitation)
-                        }
-                    }
+                    stimulusId = nil
+                    unseen[message.id] = PendingExposure(
+                        permission: requestPermission, proof: requestPermission == nil ? nil : proof,
+                        priorTurns: priorTurns)
                 }
                 messages.append(message)
             case .failure(let reason, let latencyMs):
@@ -916,6 +948,69 @@ struct ChatView: View {
                 attempt.finish(.failure)
                 V13Analytics.chatReplyFailed(reason: reason, latencyMs: latencyMs)
             }
+        }
+    }
+
+    private var chatInFront: Bool {
+        active && chatPresented && scenePhase == .active &&
+            !showGate && !showVoice && !showMenu && !showInterview && !showComedy &&
+            !showFeedbackSheet && !showSurveySheet
+    }
+
+    @ViewBuilder private func exposureProbe(_ id: UUID) -> some View {
+        if unseen[id] != nil {
+            GeometryReader { geo in
+                let visible = ChatExposure.visible(geo.frame(in: .named(Self.scrollSpaceName)),
+                    header: headerHeight, height: scrollTracker.viewportHeight, foreground: chatInFront)
+                Color.clear
+                    .onAppear { if visible { recordExposure(id) } }
+                    .onChange(of: visible) { if $0 { recordExposure(id) } }
+            }
+        }
+    }
+
+    private func recordExposure(_ id: UUID) {
+        guard chatInFront, let pending = unseen.removeValue(forKey: id) else { return }
+        let latest = messages.last?.id == id
+        let sid = "chat-\(UUID().uuidString)"
+        if latest { stimulusId = sid }
+        V13Analytics.chatReplyDelivered(deliveryId: sid)
+        submitResearchDecision(id, pending: pending)
+    }
+
+    private func submitResearchDecision(_ id: UUID, pending: PendingExposure) {
+        guard let permission = pending.permission,
+              permission == DecisionRecorder.shared.surveyPermission else { return }
+        let shown = Date()
+        if productionVerified == nil {
+            awaitingVerification.append((id, pending, shown, nil))
+        } else if productionVerified == true {
+            recordResearchDecision(id, pending: pending, shown: shown)
+        }
+    }
+
+    private func recordResearchDecision(_ id: UUID, pending: PendingExposure, shown: Date, responded: Date? = nil) {
+        let recorder = DecisionRecorder.shared
+        guard active, productionVerified == true, let permission = pending.permission,
+              permission == recorder.surveyPermission else { return }
+        let researchID: String
+        if let proof = pending.proof {
+            recorder.recordSignedChat(proof, priorTurns: pending.priorTurns, answers: state.answers,
+                                      at: shown, production: true, permission: permission)
+            guard proof.choice != "pass" else { return }
+            researchID = proof.caseID
+        } else {
+            researchID = "chat-\(UUID().uuidString)"
+            recorder.chatReplyShown(caseId: researchID, priorTurns: pending.priorTurns,
+                                    answers: state.answers, at: shown, production: true)
+        }
+        if let responded, responded >= shown {
+            recorder.record("responded", caseId: researchID, at: responded)
+        }
+        guard messages.last?.id == id else { return }
+        researchReplyID = researchID
+        if let invitation = recorder.benefitInvitation(caseId: researchID, at: shown, issuedMS: pending.proof?.issuedMS) {
+            benefit = (id, invitation)
         }
     }
 
@@ -969,10 +1064,10 @@ struct ChatView: View {
             }
             guard !Task.isCancelled, benefit?.id == id,
                   DecisionRecorder.shared.canRate(invitation) else { return }
-            let age = Date().timeIntervalSince(invitation.shownAt)
-            guard (0..<1800).contains(age) else { return }
+            let now = Date()
+            guard now >= invitation.shownAt, now < invitation.expiresAt else { return }
             verifiedReply = id
-            try? await Task.sleep(nanoseconds: UInt64((1800 - age) * 1_000_000_000))
+            try? await Task.sleep(nanoseconds: UInt64(invitation.expiresAt.timeIntervalSince(now) * 1_000_000_000))
             if !Task.isCancelled, benefit?.id == id { benefit = nil }
             #endif
         }

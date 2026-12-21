@@ -376,7 +376,7 @@ struct V13FeedbackSheet: View {
 
 /// ホームのチャット内に一度だけ出すお願いカード。
 struct FeedbackInviteCard: View {
-    @State private var showSheet = false
+    @Binding var showSheet: Bool
     let onClose: () -> Void
 
     var body: some View {
