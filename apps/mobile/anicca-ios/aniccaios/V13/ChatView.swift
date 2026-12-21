@@ -261,6 +261,7 @@ struct ChatView: View {
         let priorTurns: Int
     }
     @State private var unseen: [UUID: PendingExposure] = [:]
+    @Environment(\.scenePhase) private var scenePhase
     @State private var chatPresented = false
     @State private var researchReplyID: String?
     @State private var benefit: (id: UUID, invitation: ReplyBenefit)?
@@ -953,7 +954,7 @@ struct ChatView: View {
 
     private var chatInFront: Bool {
         active && chatPresented && scenePhase == .active &&
-            !showGate && !showVoice && !showMenu && !showInterview && !showComedy &&
+            !showGate && !showVoice && !showMenu && !showInterview &&
             !showFeedbackSheet && !showSurveySheet
     }
 

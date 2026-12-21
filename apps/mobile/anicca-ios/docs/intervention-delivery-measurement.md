@@ -159,3 +159,7 @@ The shared voice sheet covers the chat until dismissed. Preserve the
 parent's voice binding across tab changes. Leaving chat closes the
 visibility window, clears keyboard focus and records chat closure.
 Opening or closing voice must never record a hidden reply as shown.
+
+ChatView reads the current SwiftUI scene phase from its environment.
+Only an active scene can record a shown event. The inline comedy check-in
+does not present a sheet, so it does not gate exposure.

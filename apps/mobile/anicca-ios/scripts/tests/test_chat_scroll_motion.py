@@ -70,6 +70,10 @@ class ChatScrollMotionContracts(unittest.TestCase):
     def test_voice_sheet_and_tab_exit_hold_exposure(self):
         self.assertIn("@Binding private var showVoice: Bool", self.source)
         gate = self.source.split("private var chatInFront: Bool", 1)[1].split("@ViewBuilder", 1)[0]
+        view = self.source.split("struct ChatView: View {", 1)[1].split("@MainActor init(", 1)[0]
+        self.assertIn(r"@Environment(\.scenePhase) private var scenePhase", view)
+        self.assertIn("scenePhase == .active", gate)
+        self.assertNotIn("showComedy", gate)
         self.assertIn("!showVoice", gate)
         self.assertIn("chatPresented", gate)
         self.assertIn(".onDisappear { chatPresented = false; focused = false; V13Analytics.chatClosed() }", self.source)
