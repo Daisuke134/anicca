@@ -46,16 +46,14 @@ extension NetworkSessionManager {
             throw AuthError.notAuthenticated
         }
         let expiring = credentials.accessTokenExpiresAt.map { $0.addingTimeInterval(-60) <= Date() } ?? false
-        if forceRefresh || expiring {
+        let missing = credentials.jwtAccessToken?.isEmpty ?? true
+        if forceRefresh || expiring || missing {
             try await refreshIfNeeded(owner: credentials.userId)
         }
         guard case let .signedIn(active) = AppState.shared.authStatus,
-              active.userId == credentials.userId else { throw AuthError.notAuthenticated }
-        if let at = (AppState.shared.authStatus).accessToken {
-            request.setValue("Bearer \(at)", forHTTPHeaderField: "Authorization")
-        } else if let at = credentials.jwtAccessToken {
-            request.setValue("Bearer \(at)", forHTTPHeaderField: "Authorization")
-        }
+              active.userId == credentials.userId,
+              let token = active.jwtAccessToken, !token.isEmpty else { throw AuthError.notAuthenticated }
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
     }
     
     private func refreshIfNeeded(owner: String) async throws {

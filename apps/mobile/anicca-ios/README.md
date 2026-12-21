@@ -16,6 +16,14 @@ files and must remain outside Git.
 The Xcode project and test targets use paths relative to this directory. No
 external checkout is required for source editing.
 
+## Member requests
+
+When a signed-in member has no access token or an empty one, use the existing
+refresh flow even if expiry is unknown. Chat and live voice share this check.
+Only attach the current member's nonempty access token after refreshing.
+If recovery fails to supply one or the member changes, stop before sending
+the request. Do not switch to a guest or replay consent changes or call starts.
+
 ## Initial affirmation experience
 
 The active first-run journey is welcome → goal → optional name → optional birth
