@@ -1,0 +1,82 @@
+[
+  {
+    "id": "review-01",
+    "source_id": "FRESH-B01",
+    "mapping": {
+      "A": "base",
+      "B": "boke_only",
+      "C": "tsukkomi_only",
+      "D": "balanced"
+    }
+  },
+  {
+    "id": "review-02",
+    "source_id": "FRESH-B02",
+    "mapping": {
+      "A": "boke_only",
+      "B": "tsukkomi_only",
+      "C": "balanced",
+      "D": "base"
+    }
+  },
+  {
+    "id": "review-03",
+    "source_id": "FRESH-B03",
+    "mapping": {
+      "A": "tsukkomi_only",
+      "B": "balanced",
+      "C": "base",
+      "D": "boke_only"
+    }
+  },
+  {
+    "id": "review-04",
+    "source_id": "FRESH-B04",
+    "mapping": {
+      "A": "balanced",
+      "B": "base",
+      "C": "boke_only",
+      "D": "tsukkomi_only"
+    }
+  },
+  {
+    "id": "review-05",
+    "source_id": "FRESH-T01",
+    "mapping": {
+      "A": "base",
+      "B": "boke_only",
+      "C": "tsukkomi_only",
+      "D": "balanced"
+    }
+  },
+  {
+    "id": "review-06",
+    "source_id": "FRESH-T02",
+    "mapping": {
+      "A": "boke_only",
+      "B": "tsukkomi_only",
+      "C": "balanced",
+      "D": "base"
+    }
+  },
+  {
+    "id": "review-07",
+    "source_id": "FRESH-T03",
+    "mapping": {
+      "A": "tsukkomi_only",
+      "B": "balanced",
+      "C": "base",
+      "D": "boke_only"
+    }
+  },
+  {
+    "id": "review-08",
+    "source_id": "FRESH-T04",
+    "mapping": {
+      "A": "balanced",
+      "B": "base",
+      "C": "boke_only",
+      "D": "tsukkomi_only"
+    }
+  }
+]
