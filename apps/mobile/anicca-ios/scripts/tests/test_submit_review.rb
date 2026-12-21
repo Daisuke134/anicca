@@ -22,10 +22,13 @@ end
 
 # Execute the real lane while replacing Fastlane's external actions.
 class ReviewLane
-  attr_reader :lanes, :submission
+  attr_reader :lanes, :submission, :steps
+  attr_accessor :ipa_build
 
   def initialize
     @lanes = {}
+    @steps = []
+    @ipa_build = "999"
     Spaceship::ConnectAPI::App.instance = self
     instance_eval(File.read(File.expand_path("../../fastlane/Fastfile", __dir__)))
   end
@@ -34,17 +37,24 @@ class ReviewLane
   def platform(*) = yield
   def desc(*) = nil
   def lane(name, &block) = @lanes[name] = block
-  def app_store_connect_api_key(*) = :test_key
-  def latest_testflight_build_number(*) = 390
-  def get_version_number(*) = "1.9.6"
+  def app_store_connect_api_key(*)
+    @steps << :auth
+    :test_key
+  end
+  def build = @steps << :build
+  def upload = @steps << :upload
+  def get_ipa_info_plist_value(key:) = key == "CFBundleVersion" ? ipa_build : "2.0.0"
+  def wait_for_processing(build_number:) = @steps << [:wait, build_number]
+  def submit_review(**options) = lanes.fetch(:submit_review).call(options)
   def deliver(**options)
     raise "duplicate delivery" if @submission
     @submission = options
   end
   def notification(*) = nil
-  attr_accessor :active_review, :editable
+  attr_accessor :active_review, :editable, :draft_review
   def get_in_progress_review_submission(platform:) = active_review
   def get_edit_app_store_version(platform:) = editable
+  def get_ready_review_submission(platform:, includes:) = draft_review
 end
 
 module UI
@@ -54,7 +64,9 @@ module UI
 end
 
 class SubmitReviewTest < Minitest::Test
-  Version = Struct.new(:version_string, :release_type, :app_version_state) do
+  Build = Struct.new(:version)
+  Version = Struct.new(:version_string, :release_type, :app_version_state, :build_number) do
+    def get_build = Build.new(build_number)
     def id = "version-id"
   end
 
@@ -80,6 +92,14 @@ class SubmitReviewTest < Minitest::Test
     end
   end
 
+  def test_ready_draft_with_items_stops_before_metadata_changes
+    runner = ReviewLane.new
+    runner.editable = Version.new("2.0.0", "MANUAL", "PREPARE_FOR_SUBMISSION", "999")
+    runner.draft_review = Struct.new(:items).new([:existing_item])
+    assert_raises(RuntimeError) { runner.lanes.fetch(:submit_review).call(version: "2.0.0", build_number: 999) }
+    assert_nil runner.submission
+  end
+
   def test_automatic_release_readback_stops_without_resubmission
     runner = ReviewLane.new
     runner.editable = Version.new("2.0.0", "AFTER_APPROVAL", "PREPARE_FOR_SUBMISSION")
@@ -90,7 +110,7 @@ class SubmitReviewTest < Minitest::Test
 
   def test_explicit_version_and_build_reach_submission
     runner = ReviewLane.new
-    runner.editable = Version.new("2.0.0", "MANUAL", "PREPARE_FOR_SUBMISSION")
+    runner.editable = Version.new("2.0.0", "MANUAL", "PREPARE_FOR_SUBMISSION", "999")
     runner.lanes.fetch(:submit_review).call(version: "2.0.0", build_number: 999)
 
     assert_equal "2.0.0", runner.submission[:app_version]
@@ -99,12 +119,42 @@ class SubmitReviewTest < Minitest::Test
     assert_equal "999", runner.submission[:build_number]
   end
 
-  def test_default_version_and_build_reach_submission
-    runner = ReviewLane.new
-    runner.editable = Version.new("1.9.6", "MANUAL", "PREPARE_FOR_SUBMISSION")
-    runner.lanes.fetch(:submit_review).call({})
+  def test_missing_or_implicit_targets_stop_before_any_action
+    [:submit_review, :full_release].each do |lane|
+      [{}, {version: "2.0.0"}, {build_number: 999}, {version: "2.0.0", build_number: "latest"},
+       {version: "2.0.0", build_number: ""}, {version: "2.0.0", build_number: "999\n"},
+       {version: "2.0.0-beta", build_number: 999}].each do |options|
+        runner = ReviewLane.new
+        runner.editable = Version.new("2.0.0", "MANUAL", "PREPARE_FOR_SUBMISSION", "999")
+        assert_raises(RuntimeError) { runner.lanes.fetch(lane).call(options) }
+        assert_empty runner.steps
+        assert_nil runner.submission
+      end
+    end
+  end
 
-    assert_equal "1.9.6", runner.submission[:app_version]
-    assert_equal "390", runner.submission[:build_number]
+  def test_readback_cannot_claim_success_for_another_build
+    runner = ReviewLane.new
+    runner.editable = Version.new("2.0.0", "MANUAL", "PREPARE_FOR_SUBMISSION", "998")
+    error = assert_raises(RuntimeError) { runner.lanes.fetch(:submit_review).call(version: "2.0.0", build_number: 999) }
+    assert_match(/before retrying/, error.message)
+    assert_equal "999", runner.submission[:build_number]
+  end
+
+  def test_full_release_checks_before_build_and_upload_and_pins_processing
+    runner = ReviewLane.new
+    runner.editable = Version.new("2.0.0", "MANUAL", "PREPARE_FOR_SUBMISSION", "999")
+    release = runner.lanes.fetch(:full_release)
+    runner.active_review = true
+    assert_raises(RuntimeError) { release.call(version: "2.0.0", build_number: 999) }
+    refute_includes runner.steps, :build
+    runner.active_review = false
+    runner.ipa_build = "998"
+    assert_raises(RuntimeError) { release.call(version: "2.0.0", build_number: 999) }
+    refute_includes runner.steps, :upload
+    runner.ipa_build = "999"
+    release.call(version: "2.0.0", build_number: 999)
+    assert_includes runner.steps, [:wait, "999"]
+    assert_equal "999", runner.submission[:build_number]
   end
 end

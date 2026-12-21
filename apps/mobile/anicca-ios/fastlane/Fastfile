@@ -296,7 +296,7 @@ platform :ios do
     UI.success("✅ Build uploaded to App Store Connect!")
     UI.important("")
     UI.important("📋 For complete automation (including review submission), use:")
-    UI.important("   fastlane full_release")
+    UI.important("   fastlane full_release version:X.Y.Z build_number:N")
   end
 
   desc "Wait for build processing to complete"
@@ -364,17 +364,21 @@ platform :ios do
     processed_build
   end
 
-  desc "Submit the latest build for App Store review"
-  lane :submit_review do |options|
+  def review_target!(options)
+    version = options[:version]
+    build_number = options[:build_number].to_s
+    unless version.is_a?(String) && version.match?(/\A[0-9]+(?:\.[0-9]+){1,2}\z/) && build_number.match?(/\A[0-9]+\z/)
+      UI.user_error!("Specify the exact App Store version:X.Y.Z and build_number:N.")
+    end
     api_key = get_api_key
-    
-    # 最新のビルド番号を取得
-    build_number = options[:build_number] || latest_testflight_build_number(api_key: api_key, app_identifier: BUNDLE_ID)
-    version = options[:version] || get_version_number(target: PROJECT_NAME)
-
     app = Spaceship::ConnectAPI::App.find(BUNDLE_ID)
     if app.get_in_progress_review_submission(platform: "IOS")
       UI.user_error!("An iOS review is already active. Inspect App Store Connect before retrying.")
+    end
+    # Fastlane checks this again after metadata upload. Protect draft items before any edit.
+    draft = app.get_ready_review_submission(platform: "IOS", includes: "items")
+    if draft && draft.items != []
+      UI.user_error!("Cannot confirm an empty review draft. Inspect App Store Connect before retrying.")
     end
     # Fastlane's editable-version list also includes WAITING_FOR_REVIEW.
     target = app.get_edit_app_store_version(platform: "IOS")
@@ -383,6 +387,12 @@ platform :ios do
       UI.user_error!("Cannot confirm an editable, unsubmitted iOS version #{version}.")
     end
 
+    [version, build_number, api_key, target]
+  end
+
+  desc "Submit an explicit version and build for App Store review with manual release"
+  lane :submit_review do |options|
+    version, build_number, api_key, target = review_target!(options)
     UI.important("📤 Submitting build #{build_number} (v#{version}) for App Store review...")
 
     deliver(
@@ -392,7 +402,7 @@ platform :ios do
       app_version: version,
       skip_screenshots: true,
       skip_binary_upload: true,
-      build_number: build_number.to_s,
+      build_number: build_number,
       submit_for_review: true,
       automatic_release: false,
       force: true,
@@ -414,8 +424,8 @@ platform :ios do
     )
     
     result = Spaceship::ConnectAPI::AppStoreVersion.get(app_store_version_id: target.id)
-    unless result&.release_type == "MANUAL"
-      UI.user_error!("Submission attempted. MANUAL release unconfirmed. Check App Store Connect before retrying.")
+    unless result&.release_type == "MANUAL" && result.version_string == version && result.get_build&.version == build_number
+      UI.user_error!("Submission attempted. MANUAL release or selected version/build unconfirmed. Check App Store Connect before retrying.")
     end
     UI.success("✅ Build #{build_number} submitted for App Store review with manual release.")
     
@@ -428,7 +438,8 @@ platform :ios do
   end
 
   desc "Complete automated release: build, upload, wait, and submit for review"
-  lane :full_release do
+  lane :full_release do |options|
+    version, build_number = review_target!(options)
     UI.important("🚀 Starting full automated release...")
     start_time = Time.now
     
@@ -436,17 +447,22 @@ platform :ios do
     UI.important("[1/4] Building and archiving...")
     build
     
+    unless get_ipa_info_plist_value(key: "CFBundleShortVersionString") == version &&
+           get_ipa_info_plist_value(key: "CFBundleVersion") == build_number
+      UI.user_error!("The archived IPA does not match the requested version and build. No upload attempted.")
+    end
+
     # 2. App Store Connectにアップロード
     UI.important("[2/4] Uploading to App Store Connect...")
     upload
     
     # 3. ビルド処理待機
     UI.important("[3/4] Waiting for build processing...")
-    wait_for_processing
+    wait_for_processing(build_number: build_number)
     
     # 4. 審査提出
     UI.important("[4/4] Submitting for App Store review...")
-    submit_review
+    submit_review(version: version, build_number: build_number)
     
     elapsed = ((Time.now - start_time) / 60).round(1)
     UI.success("🎉 Full release completed in #{elapsed} minutes!")
