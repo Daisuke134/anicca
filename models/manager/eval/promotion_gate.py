@@ -11,10 +11,15 @@ from __future__ import annotations
 import math
 import sys
 
-from models.manager.product.decision_records import _V2_SURFACES
 from models.manager.eval import sealed_bench
 from models.manager.eval.dr_offpolicy import evaluate_policy_promotion
 from models.manager.eval.l4_release_checks import contaminated_cases, evaluate_l4_gate
+
+# The ingestion registry also accepts channels outside the R-19 protocol.
+_R19_GROUP = {
+    'home': 'ios', 'push': 'ios', 'chat': 'ios', 'poyo_tap': 'ios',
+    'comedy': 'comedy', 'youtube_live': 'youtube_live',
+}
 
 
 def _finite(value) -> bool:
@@ -110,7 +115,7 @@ def evaluate_r19_release(
                 or not isinstance(row.get('surface'), str) or row.get('policy_version') != policy_version
                 or not isinstance(row.get('person_id'), str) or not isinstance(row.get('case_id'), str)):
             return {'eligible': False, 'blockers': ['invalid_decision_evidence']}
-        surface = 'ios' if row['surface'] in _V2_SURFACES else row['surface']
+        surface = _R19_GROUP.get(row['surface'])
         statuses = ('responded_in_window', 'engaged_in_window', 'skipped_after_delivery',
                     'no_reaction_after_delivery') if row.get('treatment_assigned') else ('control_observed',)
         if surface not in groups or row.get('outcome_status') not in statuses:
