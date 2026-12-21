@@ -1,0 +1,113 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import request from 'supertest';
+import { randomUUID } from 'node:crypto';
+import { createMinimalRelay } from './minimalRelay.js';
+import { signJwtHs256 } from './utils/jwt.js';
+
+const origin = 'https://manager.example.test';
+const member = randomUUID();
+const upstream = vi.fn();
+
+beforeEach(() => {
+  vi.stubEnv('MANAGER_PRODUCT_URL', origin);
+  vi.stubEnv('MANAGER_SERVICE_TOKEN', 'service');
+  vi.stubEnv('PROXY_AUTH_JWT_SECRET', '');
+  vi.stubEnv('PROXY_GUEST_JWT_SECRET', 'guest');
+  vi.stubEnv('ANICCA_VOICE_MEMBER_JWT_SECRET', 'member');
+  vi.stubEnv('MANAGER_LIVE_CONSENT', '1');
+  vi.stubEnv('ANICCA_VOICE_START_ENABLED', '');
+  vi.stubGlobal('fetch', upstream.mockReset().mockImplementation(async () => Response.json({ ok: true })));
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+function call(method, op, { prefix = '/api', secret = 'member', claims = {} } = {}) {
+  const token = signJwtHs256({
+    sub: member, iss: 'anicca-proxy', aud: 'anicca-mobile', exp: Math.floor(Date.now()/1000) + 60, ...claims,
+  }, secret);
+  return request(createMinimalRelay())[method](prefix + '/manager/voice/live/' + op)
+    .set('Authorization', 'Bearer ' + token).set('X-Manager-Subject', 'untrusted');
+}
+
+it.each(['', '/api'])('reads consent with a verified subject at %s', async prefix => {
+  await call('get', 'consent', { prefix }).expect(200).expect('Cache-Control', 'private, no-store');
+  const [url, options] = upstream.mock.calls[0];
+  expect(String(url)).toBe(origin + '/manager/voice/live/consent');
+  expect(options).toMatchObject({
+    method: 'GET', redirect: 'error', headers: {
+      Authorization: 'Bearer service', 'X-Manager-Subject': member,
+    },
+  });
+  expect(options.body).toBeUndefined();
+});
+
+it('keeps guests and unverified users out and does not extend access to location', async () => {
+  await request(createMinimalRelay()).get('/manager/voice/live/consent').expect(401);
+  await call('get', 'consent', { secret: 'guest' }).expect(401);
+  await call('get', 'consent', { claims: { exp: 1 } }).expect(401);
+  await call('get', 'consent', { claims: { aud: 'other' } }).expect(401);
+  const token = signJwtHs256({ sub: member, exp: Date.now() }, 'member');
+  await request(createMinimalRelay()).get('/manager/location').set('Authorization', 'Bearer ' + token).expect(401);
+  vi.stubEnv('ANICCA_VOICE_MEMBER_JWT_SECRET', 'guest');
+  await call('get', 'consent', { secret: 'guest' }).expect(503);
+  expect(upstream).not.toHaveBeenCalled();
+});
+
+it('rejects starts by default while preserving withdrawal and stop', async () => {
+  await call('post', 'session').send({}).expect(503);
+  vi.stubEnv('MANAGER_LIVE_CONSENT', '0');
+  vi.stubEnv('ANICCA_VOICE_START_ENABLED', '1');
+  await call('post', 'session').send({}).expect(503);
+  await call('put', 'consent').send({ granted: true }).expect(503);
+  const withdrawal = { granted: false, version: 'live-audio-v1', expected_revision: 'old' };
+  await call('put', 'consent').send(withdrawal).expect(200);
+  await call('post', 'stop').send({ session_id: 'test' }).expect(200);
+  expect(upstream.mock.calls.map(([url, opts]) => [String(url), opts.method, JSON.parse(opts.body)])).toEqual([
+    [origin + '/manager/voice/live/consent', 'PUT', withdrawal],
+    [origin + '/manager/voice/live/stop', 'POST', { session_id: 'test' }],
+  ]);
+});
+
+it('passes on Manager admission decisions without retrying writes', async () => {
+  vi.stubEnv('ANICCA_VOICE_START_ENABLED', '1');
+  upstream.mockResolvedValueOnce(Response.json({ error: 'budget' }, { status: 429 }))
+    .mockResolvedValueOnce(Response.json({ code: 'voice_stop_pending' }, { status: 409 }))
+    .mockRejectedValueOnce(new Error('ambiguous'));
+  await call('post', 'session').send({}).expect(429, { error: 'budget' });
+  await call('post', 'session').send({}).expect(409, { code: 'voice_stop_pending' });
+  await call('post', 'session').send({}).expect(503);
+  expect(upstream).toHaveBeenCalledTimes(3);
+});
+
+it('applies the 70000-byte limit only to session setup', async () => {
+  vi.stubEnv('ANICCA_VOICE_START_ENABLED', '1');
+  const body = { offer_sdp: 'x'.repeat(70000 - JSON.stringify({ offer_sdp: '' }).length) };
+  upstream.mockResolvedValueOnce(Response.json({ session_id: 'test' }, { status: 201 }));
+  await call('post', 'session').send(body).expect(201, { session_id: 'test' });
+  await call('post', 'session').send({ offer_sdp: body.offer_sdp + 'x' }).expect(413);
+  await call('post', 'stop').send(body).expect(413);
+  await call('post', 'consent').send({}).expect(404);
+  expect(upstream).toHaveBeenCalledTimes(1);
+});
+
+it('cancels setup when the client leaves and never starts a replacement call', async () => {
+  vi.stubEnv('ANICCA_VOICE_START_ENABLED', '1');
+  let pending;
+  const aborted = new Promise(resolve => {
+    upstream.mockImplementationOnce((_url, { signal }) => new Promise((_accept, reject) => {
+      signal.addEventListener('abort', () => { resolve(); reject(signal.reason); }, { once: true });
+      pending.abort();
+    }));
+  });
+  pending = call('post', 'session').send({ offer_sdp: 'test' });
+  pending.end(() => {});
+  try {
+    await aborted;
+    expect(upstream).toHaveBeenCalledTimes(1);
+  } finally {
+    pending.app.close();
+  }
+});
