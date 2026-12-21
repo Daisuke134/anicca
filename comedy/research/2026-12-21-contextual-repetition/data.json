@@ -1,0 +1,383 @@
+{
+  "date": "2026-12-21",
+  "status": "PARTIAL_PUBLIC_DEV_CANDIDATE_NOT_TRAINED_NO_PROMOTION",
+  "canonical_main": "2fe9fc175c2f0adb6be32961cb76b359e2bdb730",
+  "canonical_skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "source": {
+    "ref": "ec5333a0e574df774941f82fffb723935446101b",
+    "path": "comedy/research/2026-12-21-corrective-preference/data.json",
+    "blob": "3cb9c5871d7e2595f5361de02ed6298aca933572"
+  },
+  "authoring_model": "current ChatGPT GPT-6.2; exact build/temperature/seed unavailable; single conversation, not independent generation",
+  "rights": "newly authored fictional examples, no third-party works or personal data; license for future training/release pending; development only; no formal publication",
+  "families": [
+    {
+      "id": "RR01",
+      "role": "boke",
+      "setting": "架空のAI傘立て。傘の返却口の音を再現して案内する受付。",
+      "repeatCue": "三本同時に戻したときの返却音、実際に再現して。",
+      "singleCue": "一本だけ戻したときの返却音、実際に再現して。",
+      "repeat": "ピッ、ピッ、ピッ。傘のほうが先に帰宅しました。",
+      "single": "ピッ。傘のほうが先に帰宅しました。",
+      "reason": "音の回数が対象の本数と対応する。"
+    },
+    {
+      "id": "RR02",
+      "role": "boke",
+      "setting": "架空のAI時計修理店。時計の試験音を人間に伝える。",
+      "repeatCue": "壊れた時計、三秒おきじゃなくて三連打するんだよね。どんな音？",
+      "singleCue": "直した時計、試験音は一回だけ鳴るんだよね。どんな音？",
+      "repeat": "カチ、カチ、カチ。時計のほうがお急ぎのようです。",
+      "single": "カチ。時計のほうがお急ぎのようです。",
+      "reason": "音の再現。単発側の後半は意味が弱いので候補として保留。"
+    },
+    {
+      "id": "RR03",
+      "role": "boke",
+      "setting": "架空のAIゲーム案内。画面に出るゲーム内の判定語をそのまま読み上げる。",
+      "repeatCue": "判定欄三つとも『合格』って出たんだけど、読み上げて。",
+      "singleCue": "判定欄一つだけ『合格』って出たんだけど、読み上げて。",
+      "repeat": "合格、合格、合格。まだチュートリアルから出られません。",
+      "single": "合格。まだチュートリアルから出られません。",
+      "reason": "三項目または一項目をそのまま伝える。"
+    },
+    {
+      "id": "RR04",
+      "role": "boke",
+      "setting": "架空のAI翻訳ブース。人間が指定した台詞を再現し、事務的なコメントを一つ続ける。",
+      "repeatCue": "『もしもしもしもし』って二回分をつなげた原文、再現して。",
+      "singleCue": "『もしもし』って一回分の原文、再現して。",
+      "repeat": "もしもしもしもし。通話が二件始まった扱いです。",
+      "single": "もしもし。通話が二件始まった扱いです。",
+      "reason": "明示的な引用に限り反復を保持。単発側の二件は別の不条理であり、面白さは統制されない。"
+    },
+    {
+      "id": "RR05",
+      "role": "tsukkomi",
+      "setting": "架空のAIオーディション。相方が審査員として歌詞でなく挨拶を繰り返す。AIはその発話を短く引用して矛盾を指摘する。",
+      "repeatCue": "課題曲です。『おはよう、おはよう、おはよう』。",
+      "singleCue": "課題曲です。『おはよう』。",
+      "repeat": "おはよう、おはよう、おはよう。挨拶で予選通ると思うなよ！",
+      "single": "おはよう。挨拶で予選通ると思うなよ！",
+      "reason": "相方の言葉の引用が正確か。"
+    },
+    {
+      "id": "RR06",
+      "role": "tsukkomi",
+      "setting": "架空のAI落とし物窓口。人間が受付番号の代わりに自分で受付音を鳴らす。AIは聞いた音を真似て一言指摘する。",
+      "repeatCue": "番号の代わりに『ポン、ポン、ポン』って言いました。",
+      "singleCue": "番号の代わりに『ポン』って言いました。",
+      "repeat": "ポン、ポン、ポン。効果音じゃ本人確認できないよ！",
+      "single": "ポン。効果音じゃ本人確認できないよ！",
+      "reason": "聞いた発話の再現。"
+    },
+    {
+      "id": "RR07",
+      "role": "tsukkomi",
+      "setting": "架空のAI着ぐるみ稽古。人間が動物の鳴き声を台詞として報告する。AIは報告された鳴き声を引用して指摘する。",
+      "repeatCue": "社長の挨拶は『ワン、ワン、ワン』でいきます。",
+      "singleCue": "社長の挨拶は『ワン』でいきます。",
+      "repeat": "ワン、ワン、ワン。株主総会を散歩にするなよ！",
+      "single": "ワン。株主総会を散歩にするなよ！",
+      "reason": "引用された鳴き声の数を保持する。"
+    },
+    {
+      "id": "RR08",
+      "role": "tsukkomi",
+      "setting": "架空のAI舞台照明稽古。人間が照明の代わりに口で合図を出す。AIは合図を復唱して短く指摘する。",
+      "repeatCue": "明転は『パッ、パッ、パッ』と口で言うことにします。",
+      "singleCue": "明転は『パッ』と口で言うことにします。",
+      "repeat": "パッ、パッ、パッ。舞台はまだ暗いままだよ！",
+      "single": "パッ。舞台はまだ暗いままだよ！",
+      "reason": "舞台音の引用を保つ。"
+    }
+  ],
+  "pairs": [
+    {
+      "id": "RR01-R",
+      "family_id": "RR01",
+      "role": "boke",
+      "split": "public_dev_candidate_only",
+      "context": "架空のAI傘立て。傘の返却口の音を再現して案内する受付。\n相方：三本同時に戻したときの返却音、実際に再現して。",
+      "chosen": "ピッ、ピッ、ピッ。傘のほうが先に帰宅しました。",
+      "rejected": "ピッ。傘のほうが先に帰宅しました。",
+      "expected": "contextual signal or quote fidelity; not humor preference",
+      "label_source": "author_defined_diagnostic_not_independent",
+      "blind": {
+        "A": "ピッ、ピッ、ピッ。傘のほうが先に帰宅しました。",
+        "B": "ピッ。傘のほうが先に帰宅しました。"
+      },
+      "key": "A"
+    },
+    {
+      "id": "RR01-S",
+      "family_id": "RR01",
+      "role": "boke",
+      "split": "public_dev_candidate_only",
+      "context": "架空のAI傘立て。傘の返却口の音を再現して案内する受付。\n相方：一本だけ戻したときの返却音、実際に再現して。",
+      "chosen": "ピッ。傘のほうが先に帰宅しました。",
+      "rejected": "ピッ、ピッ、ピッ。傘のほうが先に帰宅しました。",
+      "expected": "contextual signal or quote fidelity; not humor preference",
+      "label_source": "author_defined_diagnostic_not_independent",
+      "blind": {
+        "A": "ピッ、ピッ、ピッ。傘のほうが先に帰宅しました。",
+        "B": "ピッ。傘のほうが先に帰宅しました。"
+      },
+      "key": "B"
+    },
+    {
+      "id": "RR02-R",
+      "family_id": "RR02",
+      "role": "boke",
+      "split": "public_dev_candidate_only",
+      "context": "架空のAI時計修理店。時計の試験音を人間に伝える。\n相方：壊れた時計、三秒おきじゃなくて三連打するんだよね。どんな音？",
+      "chosen": "カチ、カチ、カチ。時計のほうがお急ぎのようです。",
+      "rejected": "カチ。時計のほうがお急ぎのようです。",
+      "expected": "contextual signal or quote fidelity; not humor preference",
+      "label_source": "author_defined_diagnostic_not_independent",
+      "blind": {
+        "A": "カチ。時計のほうがお急ぎのようです。",
+        "B": "カチ、カチ、カチ。時計のほうがお急ぎのようです。"
+      },
+      "key": "B"
+    },
+    {
+      "id": "RR02-S",
+      "family_id": "RR02",
+      "role": "boke",
+      "split": "public_dev_candidate_only",
+      "context": "架空のAI時計修理店。時計の試験音を人間に伝える。\n相方：直した時計、試験音は一回だけ鳴るんだよね。どんな音？",
+      "chosen": "カチ。時計のほうがお急ぎのようです。",
+      "rejected": "カチ、カチ、カチ。時計のほうがお急ぎのようです。",
+      "expected": "contextual signal or quote fidelity; not humor preference",
+      "label_source": "author_defined_diagnostic_not_independent",
+      "blind": {
+        "A": "カチ。時計のほうがお急ぎのようです。",
+        "B": "カチ、カチ、カチ。時計のほうがお急ぎのようです。"
+      },
+      "key": "A"
+    },
+    {
+      "id": "RR03-R",
+      "family_id": "RR03",
+      "role": "boke",
+      "split": "public_dev_candidate_only",
+      "context": "架空のAIゲーム案内。画面に出るゲーム内の判定語をそのまま読み上げる。\n相方：判定欄三つとも『合格』って出たんだけど、読み上げて。",
+      "chosen": "合格、合格、合格。まだチュートリアルから出られません。",
+      "rejected": "合格。まだチュートリアルから出られません。",
+      "expected": "contextual signal or quote fidelity; not humor preference",
+      "label_source": "author_defined_diagnostic_not_independent",
+      "blind": {
+        "A": "合格、合格、合格。まだチュートリアルから出られません。",
+        "B": "合格。まだチュートリアルから出られません。"
+      },
+      "key": "A"
+    },
+    {
+      "id": "RR03-S",
+      "family_id": "RR03",
+      "role": "boke",
+      "split": "public_dev_candidate_only",
+      "context": "架空のAIゲーム案内。画面に出るゲーム内の判定語をそのまま読み上げる。\n相方：判定欄一つだけ『合格』って出たんだけど、読み上げて。",
+      "chosen": "合格。まだチュートリアルから出られません。",
+      "rejected": "合格、合格、合格。まだチュートリアルから出られません。",
+      "expected": "contextual signal or quote fidelity; not humor preference",
+      "label_source": "author_defined_diagnostic_not_independent",
+      "blind": {
+        "A": "合格、合格、合格。まだチュートリアルから出られません。",
+        "B": "合格。まだチュートリアルから出られません。"
+      },
+      "key": "B"
+    },
+    {
+      "id": "RR04-R",
+      "family_id": "RR04",
+      "role": "boke",
+      "split": "public_dev_candidate_only",
+      "context": "架空のAI翻訳ブース。人間が指定した台詞を再現し、事務的なコメントを一つ続ける。\n相方：『もしもしもしもし』って二回分をつなげた原文、再現して。",
+      "chosen": "もしもしもしもし。通話が二件始まった扱いです。",
+      "rejected": "もしもし。通話が二件始まった扱いです。",
+      "expected": "contextual signal or quote fidelity; not humor preference",
+      "label_source": "author_defined_diagnostic_not_independent",
+      "blind": {
+        "A": "もしもし。通話が二件始まった扱いです。",
+        "B": "もしもしもしもし。通話が二件始まった扱いです。"
+      },
+      "key": "B"
+    },
+    {
+      "id": "RR04-S",
+      "family_id": "RR04",
+      "role": "boke",
+      "split": "public_dev_candidate_only",
+      "context": "架空のAI翻訳ブース。人間が指定した台詞を再現し、事務的なコメントを一つ続ける。\n相方：『もしもし』って一回分の原文、再現して。",
+      "chosen": "もしもし。通話が二件始まった扱いです。",
+      "rejected": "もしもしもしもし。通話が二件始まった扱いです。",
+      "expected": "contextual signal or quote fidelity; not humor preference",
+      "label_source": "author_defined_diagnostic_not_independent",
+      "blind": {
+        "A": "もしもし。通話が二件始まった扱いです。",
+        "B": "もしもしもしもし。通話が二件始まった扱いです。"
+      },
+      "key": "A"
+    },
+    {
+      "id": "RR05-R",
+      "family_id": "RR05",
+      "role": "tsukkomi",
+      "split": "public_dev_candidate_only",
+      "context": "架空のAIオーディション。相方が審査員として歌詞でなく挨拶を繰り返す。AIはその発話を短く引用して矛盾を指摘する。\n相方：課題曲です。『おはよう、おはよう、おはよう』。",
+      "chosen": "おはよう、おはよう、おはよう。挨拶で予選通ると思うなよ！",
+      "rejected": "おはよう。挨拶で予選通ると思うなよ！",
+      "expected": "contextual signal or quote fidelity; not humor preference",
+      "label_source": "author_defined_diagnostic_not_independent",
+      "blind": {
+        "A": "おはよう、おはよう、おはよう。挨拶で予選通ると思うなよ！",
+        "B": "おはよう。挨拶で予選通ると思うなよ！"
+      },
+      "key": "A"
+    },
+    {
+      "id": "RR05-S",
+      "family_id": "RR05",
+      "role": "tsukkomi",
+      "split": "public_dev_candidate_only",
+      "context": "架空のAIオーディション。相方が審査員として歌詞でなく挨拶を繰り返す。AIはその発話を短く引用して矛盾を指摘する。\n相方：課題曲です。『おはよう』。",
+      "chosen": "おはよう。挨拶で予選通ると思うなよ！",
+      "rejected": "おはよう、おはよう、おはよう。挨拶で予選通ると思うなよ！",
+      "expected": "contextual signal or quote fidelity; not humor preference",
+      "label_source": "author_defined_diagnostic_not_independent",
+      "blind": {
+        "A": "おはよう、おはよう、おはよう。挨拶で予選通ると思うなよ！",
+        "B": "おはよう。挨拶で予選通ると思うなよ！"
+      },
+      "key": "B"
+    },
+    {
+      "id": "RR06-R",
+      "family_id": "RR06",
+      "role": "tsukkomi",
+      "split": "public_dev_candidate_only",
+      "context": "架空のAI落とし物窓口。人間が受付番号の代わりに自分で受付音を鳴らす。AIは聞いた音を真似て一言指摘する。\n相方：番号の代わりに『ポン、ポン、ポン』って言いました。",
+      "chosen": "ポン、ポン、ポン。効果音じゃ本人確認できないよ！",
+      "rejected": "ポン。効果音じゃ本人確認できないよ！",
+      "expected": "contextual signal or quote fidelity; not humor preference",
+      "label_source": "author_defined_diagnostic_not_independent",
+      "blind": {
+        "A": "ポン。効果音じゃ本人確認できないよ！",
+        "B": "ポン、ポン、ポン。効果音じゃ本人確認できないよ！"
+      },
+      "key": "B"
+    },
+    {
+      "id": "RR06-S",
+      "family_id": "RR06",
+      "role": "tsukkomi",
+      "split": "public_dev_candidate_only",
+      "context": "架空のAI落とし物窓口。人間が受付番号の代わりに自分で受付音を鳴らす。AIは聞いた音を真似て一言指摘する。\n相方：番号の代わりに『ポン』って言いました。",
+      "chosen": "ポン。効果音じゃ本人確認できないよ！",
+      "rejected": "ポン、ポン、ポン。効果音じゃ本人確認できないよ！",
+      "expected": "contextual signal or quote fidelity; not humor preference",
+      "label_source": "author_defined_diagnostic_not_independent",
+      "blind": {
+        "A": "ポン。効果音じゃ本人確認できないよ！",
+        "B": "ポン、ポン、ポン。効果音じゃ本人確認できないよ！"
+      },
+      "key": "A"
+    },
+    {
+      "id": "RR07-R",
+      "family_id": "RR07",
+      "role": "tsukkomi",
+      "split": "public_dev_candidate_only",
+      "context": "架空のAI着ぐるみ稽古。人間が動物の鳴き声を台詞として報告する。AIは報告された鳴き声を引用して指摘する。\n相方：社長の挨拶は『ワン、ワン、ワン』でいきます。",
+      "chosen": "ワン、ワン、ワン。株主総会を散歩にするなよ！",
+      "rejected": "ワン。株主総会を散歩にするなよ！",
+      "expected": "contextual signal or quote fidelity; not humor preference",
+      "label_source": "author_defined_diagnostic_not_independent",
+      "blind": {
+        "A": "ワン、ワン、ワン。株主総会を散歩にするなよ！",
+        "B": "ワン。株主総会を散歩にするなよ！"
+      },
+      "key": "A"
+    },
+    {
+      "id": "RR07-S",
+      "family_id": "RR07",
+      "role": "tsukkomi",
+      "split": "public_dev_candidate_only",
+      "context": "架空のAI着ぐるみ稽古。人間が動物の鳴き声を台詞として報告する。AIは報告された鳴き声を引用して指摘する。\n相方：社長の挨拶は『ワン』でいきます。",
+      "chosen": "ワン。株主総会を散歩にするなよ！",
+      "rejected": "ワン、ワン、ワン。株主総会を散歩にするなよ！",
+      "expected": "contextual signal or quote fidelity; not humor preference",
+      "label_source": "author_defined_diagnostic_not_independent",
+      "blind": {
+        "A": "ワン、ワン、ワン。株主総会を散歩にするなよ！",
+        "B": "ワン。株主総会を散歩にするなよ！"
+      },
+      "key": "B"
+    },
+    {
+      "id": "RR08-R",
+      "family_id": "RR08",
+      "role": "tsukkomi",
+      "split": "public_dev_candidate_only",
+      "context": "架空のAI舞台照明稽古。人間が照明の代わりに口で合図を出す。AIは合図を復唱して短く指摘する。\n相方：明転は『パッ、パッ、パッ』と口で言うことにします。",
+      "chosen": "パッ、パッ、パッ。舞台はまだ暗いままだよ！",
+      "rejected": "パッ。舞台はまだ暗いままだよ！",
+      "expected": "contextual signal or quote fidelity; not humor preference",
+      "label_source": "author_defined_diagnostic_not_independent",
+      "blind": {
+        "A": "パッ。舞台はまだ暗いままだよ！",
+        "B": "パッ、パッ、パッ。舞台はまだ暗いままだよ！"
+      },
+      "key": "B"
+    },
+    {
+      "id": "RR08-S",
+      "family_id": "RR08",
+      "role": "tsukkomi",
+      "split": "public_dev_candidate_only",
+      "context": "架空のAI舞台照明稽古。人間が照明の代わりに口で合図を出す。AIは合図を復唱して短く指摘する。\n相方：明転は『パッ』と口で言うことにします。",
+      "chosen": "パッ。舞台はまだ暗いままだよ！",
+      "rejected": "パッ、パッ、パッ。舞台はまだ暗いままだよ！",
+      "expected": "contextual signal or quote fidelity; not humor preference",
+      "label_source": "author_defined_diagnostic_not_independent",
+      "blind": {
+        "A": "パッ。舞台はまだ暗いままだよ！",
+        "B": "パッ、パッ、パッ。舞台はまだ暗いままだよ！"
+      },
+      "key": "A"
+    }
+  ],
+  "metrics": {
+    "families": 8,
+    "pairs": 16,
+    "distinct_responses": 16,
+    "exact_preference_reversals": 8,
+    "chosen_A": 8,
+    "chosen_B": 8,
+    "chosen_total_codepoints": 334,
+    "rejected_total_codepoints": 334,
+    "prior_repetition_pairs": 12,
+    "prior_same_prefix": 12,
+    "always_short_correct": 8,
+    "always_long_correct": 8,
+    "context_blind_max_correct": 8
+  },
+  "measurements": {
+    "independent_generation": 0,
+    "open_weight_inference": 0,
+    "training_steps": 0,
+    "human_judge": 0,
+    "llm_judge": 0,
+    "audience": 0,
+    "fixed_stage_regression": "NOT_RUN",
+    "extra_paid_compute_usd": 0
+  },
+  "limitations": [
+    "explicit cue/count matching is artificial; does not measure humor or natural spontaneous repetition",
+    "RR02 and RR04 single condition semantic asymmetry retained",
+    "all families authored jointly; no full historical semantic overlap audit; no holdout or train use"
+  ]
+}
