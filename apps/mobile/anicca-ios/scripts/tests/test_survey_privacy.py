@@ -8,6 +8,10 @@ V13 = Path(__file__).resolve().parents[2] / "aniccaios/V13"
 UI = (V13 / "ClingingSurvey.swift").read_text()
 ANALYTICS = (V13 / "V13Analytics.swift").read_text()
 RECORDER = (V13 / "DecisionRecorder.swift").read_text()
+# Include the nested type through its own closing brace, not the next property.
+start = RECORDER.index("    struct SurveyPermission:")
+end = RECORDER.index("\n    }\n", start) + len("\n    }")
+POLICY = RECORDER[start:end]
 
 
 class SurveyPrivacyTests(unittest.TestCase):
@@ -33,8 +37,7 @@ class SurveyPrivacyTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("swift"), "Swift required")
     def test_all_sharing_combinations(self):
         self.assertIn("struct SurveyPermission", RECORDER)
-        policy = RECORDER.split("struct SurveyPermission", 1)[1].split("private var consentRevision", 1)[0]
-        swift = "import Foundation\nstruct SurveyPermission" + policy + """
+        swift = "import Foundation\n" + POLICY + """
 let epoch = UUID()
 let initial = SurveyPermission(owner: "A", revision: epoch)
 let states: [SurveyPermission?] = [nil, initial, .init(owner:"B", revision:epoch),
@@ -50,7 +53,6 @@ for (i, state) in states.enumerated() {
     @unittest.skipUnless(shutil.which("swift"), "Swift required")
     def test_actual_submission_and_analytics_boundary(self):
         """Exercise the real submit and handoff methods with in-memory spies."""
-        policy = RECORDER.split("    struct SurveyPermission", 1)[1].split("private var consentRevision", 1)[0]
         handoff = ANALYTICS[ANALYTICS.index("    static func clingingSurveySubmitted("):]
         submit = UI[UI.index("    private func submit(share:"):].split("\n}", 1)[0]
         swift = """
@@ -58,7 +60,7 @@ import Foundation
 class DecisionRecorder {
     static let shared = DecisionRecorder()
     var surveyPermission: SurveyPermission?
-    struct SurveyPermission""" + policy + """
+""" + POLICY + """
 }
 struct ClingingSurveyResponse {
     let overall, clingingRelief, silenceAwareness: String
