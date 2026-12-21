@@ -96,7 +96,8 @@ enum OnboardingConfig {
     private static var welcomeStep: V13OnboardingStep {
         return .init(kind: .welcome,
             title: L10n.t6(ja: "わたしはアニッチャ。\n話したいときは、ここに来てね", en: "I'm Anicca.\nCome talk with me", es: "Soy Anicca.\nVen a hablar conmigo cuando quieras", fr: "Je m’appelle Anicca.\nViens me parler quand tu veux", de: "Ich bin Anicca.\nKomm vorbei, wenn du reden möchtest", ptBR: "Eu sou a Anicca.\nVenha conversar comigo quando quiser"),
-            subtitle: "", mascot: "canonical",
+            subtitle: L10n.t6(ja: "短い質問だけ。30秒ほど。", en: "A few short questions. About 30 seconds.", es: "Unas preguntas cortas. Unos 30 segundos.", fr: "Quelques questions courtes. Environ 30 secondes.", de: "Ein paar kurze Fragen. Etwa 30 Sekunden.", ptBR: "Algumas perguntas curtas. Cerca de 30 segundos."),
+            mascot: "canonical",
             source: "I Am ch2 Welcome (screensdesign)")
     }
 

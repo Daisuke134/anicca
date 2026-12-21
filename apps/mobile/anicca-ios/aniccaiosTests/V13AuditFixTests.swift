@@ -50,4 +50,25 @@ struct V13AuditFixTests {
         #expect(ChatClient.twinDeadlineSeconds <= 60)
         #expect(ChatClient.twinDeadlineSeconds > 20)
     }
+
+    @Test("first session one-line intervention only for sleepless nights and hard mornings")
+    func firstSessionLine() {
+        #expect(FirstSessionLine.kind(forHour: 22) == .night)
+        #expect(FirstSessionLine.kind(forHour: 3) == .night)
+        #expect(FirstSessionLine.kind(forHour: 5) == .morning)
+        #expect(FirstSessionLine.kind(forHour: 10) == .morning)
+        #expect(FirstSessionLine.kind(forHour: 14) == nil)
+        #expect(FirstSessionLine.text(forHour: 14) == nil)
+        #expect(FirstSessionLine.text(forHour: 23) != nil)
+        #expect(FirstSessionLine.text(forHour: 7) != nil)
+    }
+
+    @Test("interview session stays at most five short questions")
+    func interviewStaysShort() {
+        #expect(InterviewBank.sessionLength == 5)
+        for q in InterviewBank.questions {
+            #expect(q.text.count <= 40)
+            #expect(q.textEn.count <= 70)
+        }
+    }
 }

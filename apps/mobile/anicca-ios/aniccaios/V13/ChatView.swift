@@ -382,6 +382,10 @@ struct ChatView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 5) {
+                        if messages.isEmpty,
+                           let line = FirstSessionLine.text(forHour: Calendar.current.component(.hour, from: Date())) {
+                            bubble(line).accessibilityIdentifier("v13-first-one-line")
+                        }
                         bubble(greeting).accessibilityIdentifier("v13-chat-first-message")
                         if messages.isEmpty { interviewBanner.padding(.top, 8) }
 

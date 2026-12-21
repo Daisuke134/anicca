@@ -28,20 +28,6 @@ struct AdaptiveQuestionStepView: View {
             Text(NSLocalizedString(question.allowsMultiple ? "adaptive_choose_many" : "adaptive_choose_one", comment: ""))
                 .font(.subheadline).foregroundStyle(AppTheme.Colors.secondaryLabel)
                 .fixedSize(horizontal: false, vertical: true)
-            if question == .focusCategories {
-                HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: "lock.shield")
-                        .font(.footnote)
-                        .accessibilityHidden(true)
-                    Text(String(localized: "onboarding_privacy_answer"))
-                        .font(.footnote)
-                        .foregroundStyle(AppTheme.Colors.secondaryLabel)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.vertical, 2)
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("onboarding-privacy-answer")
-            }
             if question == .birthContext {
                 birthInput
             } else {

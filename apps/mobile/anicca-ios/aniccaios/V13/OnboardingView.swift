@@ -56,6 +56,21 @@ struct OnboardingView: View {
                     .foregroundStyle(Theme.grey)
                     .padding(.top, 6)
             }
+            if case .welcome = step.kind {
+                Text(L10n.t6(
+                    ja: "回答はこの端末に保存されます。同意したときだけ、匿名のスコアがAniccaのサーバーへ届き、ツインを育てます。名前や年齢は送りません。",
+                    en: "Your answers stay on this phone. Only with your consent, anonymous scores go to Anicca's server to shape your twin — never your name or age.",
+                    es: "Tus respuestas se guardan en este teléfono. Solo con tu consentimiento, puntuaciones anónimas llegan al servidor de Anicca para formar tu gemelo; nunca tu nombre ni tu edad.",
+                    fr: "Tes réponses restent sur ce téléphone. Ce n'est qu'avec ton accord que des scores anonymes parviennent au serveur d'Anicca pour former ton jumeau — jamais ton prénom ni ton âge.",
+                    de: "Deine Antworten bleiben auf diesem Telefon. Nur mit deiner Zustimmung gelangen anonyme Werte an Aniccas Server, um deinen Zwilling zu formen – niemals dein Name oder Alter.",
+                    ptBR: "Suas respostas ficam neste celular. Só com o seu consentimento, pontuações anônimas chegam ao servidor da Anicca para formar seu gêmeo — nunca seu nome ou idade."))
+                    .font(.footnote)
+                    .foregroundStyle(Theme.grey)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 28)
+                    .padding(.top, 10)
+                    .accessibilityIdentifier("v13-privacy-answer")
+            }
             content
                 .padding(.top, 24)
             Spacer()

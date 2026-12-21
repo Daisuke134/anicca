@@ -1366,10 +1366,6 @@
 "growth_find_words" = "Meine Worte finden";
 "growth_first_affirmation" = "DEINE ERSTE AFFIRMATION";
 "growth_first_subtitle" = "Atme durch. Lass diese Worte für den Moment genug sein.";
-"onboarding_welcome_short_questions" = "Ein paar kurze Fragen. Etwa 30 Sekunden.";
-"onboarding_privacy_answer" = "Deine Antworten werden auf diesem Telefon gespeichert und nur an Aniccas Server gesendet, um deine Worte auszuwählen. Dein Name und dein Geburtsdatum bleiben auf diesem Telefon.";
-"first_session_line_night" = "Kannst du nicht schlafen? Heute Nacht musst du nichts lösen. Ein Atemzug reicht.";
-"first_session_line_morning" = "Schwerer Morgen? Du brauchst nur die nächsten drei Minuten.";
 "growth_keep_close" = "Diese Worte speichern";
 "growth_saved" = "Gespeichert";
 "growth_daily_moment" = "Zeit für einen täglichen Moment";
