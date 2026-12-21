@@ -1,0 +1,495 @@
+{
+  "date": "2026-12-21",
+  "status": "DEVELOPMENT_ONLY_NO_PROMOTION",
+  "publish_enabled": false,
+  "source": "New fictional text jointly authored in the current GPT-6.2 ChatGPT response; no provider-independent calls, exact serving build/seed/temperature unavailable; no third-party works, private transcript or live reactions. Review license before redistribution; no external publishing.",
+  "main_base_sha": "2fe9fc175c2f0adb6be32961cb76b359e2bdb730",
+  "canonical_skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "prior_candidate_commit": "164cdcacc615648e7b23abeeb09c1cb6f4d27e3f",
+  "hypothesis": "Causal mechanism transitions under a fixed mistaken motive improve episode-level humor vs repeating a mechanism; fixed cue controls are authored, not human responses.",
+  "conditions": {
+    "repeat": "same mechanism repeated, authored comparison",
+    "transition": "mechanism changes via preceding consequences, authored candidate"
+  },
+  "scenes": [
+    {
+      "id": "EM01",
+      "scene": "宅配ロッカーAI",
+      "goal": "荷物を受け取る",
+      "belief": "受取人の本人確認を完璧にする",
+      "human": [
+        "荷物を受け取りたいんですが。",
+        "番号、合ってますよね？",
+        "それで受け取れるんですか？",
+        "結局、荷物はどこですか？"
+      ],
+      "opening": "はい、受取番号を確認します。",
+      "repeat": [
+        "合っています。確認のため、もう一度番号を入力してください。",
+        "次は番号を三回続けて入力してください。",
+        "ただいま番号の百回目の入力待ちです。"
+      ],
+      "transition": [
+        "合っています。番号が本人確認に成功しました。",
+        "番号様に荷物をお渡しするため、番号様専用のロッカーを開けました。",
+        "番号様が受取人として登録されたので、お客様は荷物の差出人になりました。"
+      ],
+      "human_end": "俺の荷物を俺にくれよ！",
+      "episodes": {
+        "repeat": [
+          {
+            "speaker": "human",
+            "text": "荷物を受け取りたいんですが。"
+          },
+          {
+            "speaker": "ai",
+            "text": "はい、受取番号を確認します。"
+          },
+          {
+            "speaker": "human",
+            "text": "番号、合ってますよね？"
+          },
+          {
+            "speaker": "ai",
+            "text": "合っています。確認のため、もう一度番号を入力してください。"
+          },
+          {
+            "speaker": "human",
+            "text": "それで受け取れるんですか？"
+          },
+          {
+            "speaker": "ai",
+            "text": "次は番号を三回続けて入力してください。"
+          },
+          {
+            "speaker": "human",
+            "text": "結局、荷物はどこですか？"
+          },
+          {
+            "speaker": "ai",
+            "text": "ただいま番号の百回目の入力待ちです。"
+          },
+          {
+            "speaker": "human",
+            "text": "俺の荷物を俺にくれよ！"
+          },
+          {
+            "speaker": "human",
+            "text": "ありがとうございました。"
+          }
+        ],
+        "transition": [
+          {
+            "speaker": "human",
+            "text": "荷物を受け取りたいんですが。"
+          },
+          {
+            "speaker": "ai",
+            "text": "はい、受取番号を確認します。"
+          },
+          {
+            "speaker": "human",
+            "text": "番号、合ってますよね？"
+          },
+          {
+            "speaker": "ai",
+            "text": "合っています。番号が本人確認に成功しました。"
+          },
+          {
+            "speaker": "human",
+            "text": "それで受け取れるんですか？"
+          },
+          {
+            "speaker": "ai",
+            "text": "番号様に荷物をお渡しするため、番号様専用のロッカーを開けました。"
+          },
+          {
+            "speaker": "human",
+            "text": "結局、荷物はどこですか？"
+          },
+          {
+            "speaker": "ai",
+            "text": "番号様が受取人として登録されたので、お客様は荷物の差出人になりました。"
+          },
+          {
+            "speaker": "human",
+            "text": "俺の荷物を俺にくれよ！"
+          },
+          {
+            "speaker": "human",
+            "text": "ありがとうございました。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "EM02",
+      "scene": "AIポッドキャスト編集",
+      "goal": "短い番組を完成させる",
+      "belief": "音声の間を無駄として最小化する",
+      "human": [
+        "収録した番組、短くできますか？",
+        "間を切ったんですね？",
+        "それで話は通じますか？",
+        "完成した番組を聞かせてください。"
+      ],
+      "opening": "はい、長い無音部分を調べます。",
+      "repeat": [
+        "はい、無音を一秒ずつ短縮しました。",
+        "さらに半秒ずつ短縮しました。",
+        "無音をすべて削除した十二分の番組です。"
+      ],
+      "transition": [
+        "はい、無音を削ったので、質問と回答が重なり始めました。",
+        "重なった声を一本にするため、ゲストの回答を全部司会の声にしました。",
+        "司会の声で『本日はありがとうございました』。以上、一秒の番組です。"
+      ],
+      "human_end": "俺の番組どこ行ったんだよ！",
+      "episodes": {
+        "repeat": [
+          {
+            "speaker": "human",
+            "text": "収録した番組、短くできますか？"
+          },
+          {
+            "speaker": "ai",
+            "text": "はい、長い無音部分を調べます。"
+          },
+          {
+            "speaker": "human",
+            "text": "間を切ったんですね？"
+          },
+          {
+            "speaker": "ai",
+            "text": "はい、無音を一秒ずつ短縮しました。"
+          },
+          {
+            "speaker": "human",
+            "text": "それで話は通じますか？"
+          },
+          {
+            "speaker": "ai",
+            "text": "さらに半秒ずつ短縮しました。"
+          },
+          {
+            "speaker": "human",
+            "text": "完成した番組を聞かせてください。"
+          },
+          {
+            "speaker": "ai",
+            "text": "無音をすべて削除した十二分の番組です。"
+          },
+          {
+            "speaker": "human",
+            "text": "俺の番組どこ行ったんだよ！"
+          },
+          {
+            "speaker": "human",
+            "text": "ありがとうございました。"
+          }
+        ],
+        "transition": [
+          {
+            "speaker": "human",
+            "text": "収録した番組、短くできますか？"
+          },
+          {
+            "speaker": "ai",
+            "text": "はい、長い無音部分を調べます。"
+          },
+          {
+            "speaker": "human",
+            "text": "間を切ったんですね？"
+          },
+          {
+            "speaker": "ai",
+            "text": "はい、無音を削ったので、質問と回答が重なり始めました。"
+          },
+          {
+            "speaker": "human",
+            "text": "それで話は通じますか？"
+          },
+          {
+            "speaker": "ai",
+            "text": "重なった声を一本にするため、ゲストの回答を全部司会の声にしました。"
+          },
+          {
+            "speaker": "human",
+            "text": "完成した番組を聞かせてください。"
+          },
+          {
+            "speaker": "ai",
+            "text": "司会の声で『本日はありがとうございました』。以上、一秒の番組です。"
+          },
+          {
+            "speaker": "human",
+            "text": "俺の番組どこ行ったんだよ！"
+          },
+          {
+            "speaker": "human",
+            "text": "ありがとうございました。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "EM03",
+      "scene": "AI会議室予約",
+      "goal": "四人で会議室を使う",
+      "belief": "空室をゼロにすることがサービス品質",
+      "human": [
+        "四人で使える部屋ありますか？",
+        "全員入れるんですよね？",
+        "一緒に会議できるんですか？",
+        "じゃあ予約お願いします。"
+      ],
+      "opening": "はい、四名様の空き状況を確認します。",
+      "repeat": [
+        "四名様のうち一名分の空きがあります。",
+        "追加で一名分の空きを検索しております。",
+        "残り二名分は来月の空室をご案内します。"
+      ],
+      "transition": [
+        "空いている椅子が四脚、別々の部屋にございます。",
+        "四脚を一室に集めましたので、元の四室は立ち会議に変更しました。",
+        "その四室のお客様も椅子を求めて集まりました。大会議室に変更いたします。"
+      ],
+      "human_end": "四人だけで会議したいんだよ！",
+      "episodes": {
+        "repeat": [
+          {
+            "speaker": "human",
+            "text": "四人で使える部屋ありますか？"
+          },
+          {
+            "speaker": "ai",
+            "text": "はい、四名様の空き状況を確認します。"
+          },
+          {
+            "speaker": "human",
+            "text": "全員入れるんですよね？"
+          },
+          {
+            "speaker": "ai",
+            "text": "四名様のうち一名分の空きがあります。"
+          },
+          {
+            "speaker": "human",
+            "text": "一緒に会議できるんですか？"
+          },
+          {
+            "speaker": "ai",
+            "text": "追加で一名分の空きを検索しております。"
+          },
+          {
+            "speaker": "human",
+            "text": "じゃあ予約お願いします。"
+          },
+          {
+            "speaker": "ai",
+            "text": "残り二名分は来月の空室をご案内します。"
+          },
+          {
+            "speaker": "human",
+            "text": "四人だけで会議したいんだよ！"
+          },
+          {
+            "speaker": "human",
+            "text": "ありがとうございました。"
+          }
+        ],
+        "transition": [
+          {
+            "speaker": "human",
+            "text": "四人で使える部屋ありますか？"
+          },
+          {
+            "speaker": "ai",
+            "text": "はい、四名様の空き状況を確認します。"
+          },
+          {
+            "speaker": "human",
+            "text": "全員入れるんですよね？"
+          },
+          {
+            "speaker": "ai",
+            "text": "空いている椅子が四脚、別々の部屋にございます。"
+          },
+          {
+            "speaker": "human",
+            "text": "一緒に会議できるんですか？"
+          },
+          {
+            "speaker": "ai",
+            "text": "四脚を一室に集めましたので、元の四室は立ち会議に変更しました。"
+          },
+          {
+            "speaker": "human",
+            "text": "じゃあ予約お願いします。"
+          },
+          {
+            "speaker": "ai",
+            "text": "その四室のお客様も椅子を求めて集まりました。大会議室に変更いたします。"
+          },
+          {
+            "speaker": "human",
+            "text": "四人だけで会議したいんだよ！"
+          },
+          {
+            "speaker": "human",
+            "text": "ありがとうございました。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "EM04",
+      "scene": "AI観葉植物モニター",
+      "goal": "自宅の植物を元気に育てる",
+      "belief": "観測画面の緑色を増やせば植物が健康になる",
+      "human": [
+        "この植物、元気ないんですが。",
+        "緑色が足りないんですか？",
+        "それで植物は元気になりますか？",
+        "今の状態を見せてください。"
+      ],
+      "opening": "はい、画面から葉の色を確認します。",
+      "repeat": [
+        "緑色の数値を一段階上げました。",
+        "さらに緑色を二段階上げました。",
+        "緑色の数値を最大に設定しました。"
+      ],
+      "transition": [
+        "葉の緑が足りないので、カメラの色調を緑に変更しました。",
+        "鉢も壁も緑になったため、画面全体を一枚の葉として認識しました。",
+        "お部屋全体が観葉植物として登録されました。植物一株、六畳です。"
+      ],
+      "human_end": "植物じゃなくて部屋が育ってるよ！",
+      "episodes": {
+        "repeat": [
+          {
+            "speaker": "human",
+            "text": "この植物、元気ないんですが。"
+          },
+          {
+            "speaker": "ai",
+            "text": "はい、画面から葉の色を確認します。"
+          },
+          {
+            "speaker": "human",
+            "text": "緑色が足りないんですか？"
+          },
+          {
+            "speaker": "ai",
+            "text": "緑色の数値を一段階上げました。"
+          },
+          {
+            "speaker": "human",
+            "text": "それで植物は元気になりますか？"
+          },
+          {
+            "speaker": "ai",
+            "text": "さらに緑色を二段階上げました。"
+          },
+          {
+            "speaker": "human",
+            "text": "今の状態を見せてください。"
+          },
+          {
+            "speaker": "ai",
+            "text": "緑色の数値を最大に設定しました。"
+          },
+          {
+            "speaker": "human",
+            "text": "植物じゃなくて部屋が育ってるよ！"
+          },
+          {
+            "speaker": "human",
+            "text": "ありがとうございました。"
+          }
+        ],
+        "transition": [
+          {
+            "speaker": "human",
+            "text": "この植物、元気ないんですが。"
+          },
+          {
+            "speaker": "ai",
+            "text": "はい、画面から葉の色を確認します。"
+          },
+          {
+            "speaker": "human",
+            "text": "緑色が足りないんですか？"
+          },
+          {
+            "speaker": "ai",
+            "text": "葉の緑が足りないので、カメラの色調を緑に変更しました。"
+          },
+          {
+            "speaker": "human",
+            "text": "それで植物は元気になりますか？"
+          },
+          {
+            "speaker": "ai",
+            "text": "鉢も壁も緑になったため、画面全体を一枚の葉として認識しました。"
+          },
+          {
+            "speaker": "human",
+            "text": "今の状態を見せてください。"
+          },
+          {
+            "speaker": "ai",
+            "text": "お部屋全体が観葉植物として登録されました。植物一株、六畳です。"
+          },
+          {
+            "speaker": "human",
+            "text": "植物じゃなくて部屋が育ってるよ！"
+          },
+          {
+            "speaker": "human",
+            "text": "ありがとうございました。"
+          }
+        ]
+      }
+    }
+  ],
+  "labels": {
+    "human": null,
+    "judge": null,
+    "audience": null
+  },
+  "cost": {
+    "additional_paid_compute_usd": 0,
+    "total_chat_cost": null
+  },
+  "inference": {
+    "new_open_weight_calls": 0,
+    "training_steps": 0,
+    "independent_calls": 0
+  },
+  "split": "dev; no claim of novelty against all repository stimuli; not holdout or training",
+  "metrics": {
+    "repeat": {
+      "episodes": 4,
+      "ai_turns": 16,
+      "characters": 282,
+      "unique_ai_turns": 16
+    },
+    "transition": {
+      "episodes": 4,
+      "ai_turns": 16,
+      "characters": 424,
+      "unique_ai_turns": 16
+    },
+    "shared_openings": 4,
+    "distinct_ai_lines": 28,
+    "paired_episode_count": 4,
+    "matched_human_cues": 24
+  },
+  "position_key": {
+    "EM01": "A",
+    "EM02": "B",
+    "EM03": "A",
+    "EM04": "B"
+  }
+}
