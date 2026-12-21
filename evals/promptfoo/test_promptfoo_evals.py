@@ -44,6 +44,24 @@ class Gate2FivePillarGraderTest(unittest.TestCase):
         bad_mod = grade_pillar_output('model', json.dumps({'assigned_probability': 1.0, 'sim_predictions': {'cand_a': 0.6}}))
         self.assertFalse(bad_mod['pass'])
         self.assertIn('propensity_out_of_0.05_0.95_bounds', bad_mod['reasons'])
+        ok_v6_mod = grade_pillar_output('model', json.dumps({
+            'assigned_probability': 0.7,
+            'sim_predictions': {'cand_a': 0.6, 'no_send': 0.3},
+            'order_flip_rate': 0.08,
+            'heldout_choice_nll': 0.72,
+            'uniform_baseline_nll': 1.099,
+        }))
+        self.assertTrue(ok_v6_mod['pass'])
+        bad_v6_mod = grade_pillar_output('model', json.dumps({
+            'assigned_probability': 0.7,
+            'sim_predictions': {'cand_a': 0.6, 'no_send': 0.3},
+            'order_flip_rate': 0.88,
+            'heldout_choice_nll': 3.007,
+            'uniform_baseline_nll': 1.099,
+        }))
+        self.assertFalse(bad_v6_mod['pass'])
+        self.assertIn('order_flip_rate_exceeded', bad_v6_mod['reasons'])
+        self.assertIn('discrimination_collapse_nll', bad_v6_mod['reasons'])
 
         # 4. Product
         self.assertTrue(grade_pillar_output('product', '息をゆっくり吐いて、肩の力を少し抜いてみよう。')['pass'])
