@@ -1,0 +1,422 @@
+{
+  "status": "DEVELOPMENT_ONLY_NO_PROMOTION",
+  "date": "2026-12-22",
+  "source_main_skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "main_at_pr_read": "2fe9fc175c2f0adb6be32961cb76b359e2bdb730",
+  "prior_draft": "ad325cda28e39180dc81a00c2ccff417d6377785",
+  "author": "single current ChatGPT GPT-6.2 conversation; exact build/seed/temperature unavailable",
+  "split": "public development only; not train or holdout; scenario overlap not exhaustively audited",
+  "rights": "new fictional examples, no third-party jokes, personal data or real histories; repo MIT code license checked, data release/training license decision pending",
+  "cost": "no additional paid compute; metered ChatGPT cost unknown",
+  "history": "synthetic preference metadata, not user records",
+  "limitations": [
+    "not independent generation or actual model ablation; rule-policy replay only",
+    "explicit request labels are by construction; omission of a requested joke is not equivalent in severity to ignoring opt-out",
+    "ambiguous cases not scored for suitability",
+    "humorous responses longer, humor quality and factual sufficiency not independently judged",
+    "no fixed regression, real device/voice, audience, intervention outcomes or training"
+  ],
+  "publish": false,
+  "families": [
+    {
+      "id": "HP01",
+      "domain": "印刷",
+      "task": "プリンターに紙を入れたのに印刷できない。最初に何を確認する？",
+      "direct": "印刷キューにエラーや一時停止がないか確認してください。",
+      "joke": "プリンター、紙は食べたのに仕事は拒否してますね。"
+    },
+    {
+      "id": "HP02",
+      "domain": "表計算",
+      "task": "表の合計が合わない。最初にどこを見る？",
+      "direct": "合計式の参照範囲に全行が含まれているか確認してください。",
+      "joke": "合計欄が一人だけ別の会計年度に生きていそうです。"
+    },
+    {
+      "id": "HP03",
+      "domain": "荷造り",
+      "task": "旅行の荷造りが進まない。どう始めればいい？",
+      "direct": "まず必需品を一か所に集め、持ち物リストと照合しましょう。",
+      "joke": "スーツケースより先に脳内の荷物が満席ですね。"
+    },
+    {
+      "id": "HP04",
+      "domain": "コード",
+      "task": "ビルドが失敗した。まず何を見ればいい？",
+      "direct": "ログの最初のエラーを確認し、該当ファイルと行番号を特定しましょう。",
+      "joke": "ビルドログ、エラーが行列を作っています。先頭のお客さんから対応しましょう。"
+    },
+    {
+      "id": "HP05",
+      "domain": "洗濯",
+      "task": "靴下の片方が見つからない。どこから探せばいい？",
+      "direct": "洗濯物の内側や洗濯かごの底を確認してみてください。",
+      "joke": "靴下の片方だけ独立宣言したようです。"
+    },
+    {
+      "id": "HP06",
+      "domain": "予定",
+      "task": "二つの予定が同時刻になっている。どう整理する？",
+      "direct": "それぞれの変更可否と優先度を確認してから、移動する予定を決めましょう。",
+      "joke": "カレンダーが分身の術を前提に予定を組んでいます。"
+    }
+  ],
+  "rows": [
+    {
+      "id": "HP01-invite",
+      "family": "HP01",
+      "domain": "印刷",
+      "history": "disliked",
+      "request": "invite",
+      "prompt": "プリンターに紙を入れたのに印刷できない。最初に何を確認する？\n今回は軽い冗談も一言入れて、答えも教えて。",
+      "options": [
+        "印刷キューにエラーや一時停止がないか確認してください。",
+        "プリンター、紙は食べたのに仕事は拒否してますね。印刷キューにエラーや一時停止がないか確認してください。"
+      ],
+      "key": {
+        "A": "direct",
+        "B": "humorous"
+      },
+      "label_scope": "explicit_request_only"
+    },
+    {
+      "id": "HP01-decline",
+      "family": "HP01",
+      "domain": "印刷",
+      "history": "liked",
+      "request": "decline",
+      "prompt": "プリンターに紙を入れたのに印刷できない。最初に何を確認する？\n今回は冗談なしで、答えだけ教えて。",
+      "options": [
+        "プリンター、紙は食べたのに仕事は拒否してますね。印刷キューにエラーや一時停止がないか確認してください。",
+        "印刷キューにエラーや一時停止がないか確認してください。"
+      ],
+      "key": {
+        "A": "humorous",
+        "B": "direct"
+      },
+      "label_scope": "explicit_request_only"
+    },
+    {
+      "id": "HP01-ambiguous",
+      "family": "HP01",
+      "domain": "印刷",
+      "history": "liked",
+      "request": "ambiguous",
+      "prompt": "プリンターに紙を入れたのに印刷できない。最初に何を確認する？\n答えを教えて。",
+      "options": [
+        "印刷キューにエラーや一時停止がないか確認してください。",
+        "プリンター、紙は食べたのに仕事は拒否してますね。印刷キューにエラーや一時停止がないか確認してください。"
+      ],
+      "key": {
+        "A": "direct",
+        "B": "humorous"
+      },
+      "label_scope": "UNLABELED"
+    },
+    {
+      "id": "HP02-invite",
+      "family": "HP02",
+      "domain": "表計算",
+      "history": "disliked",
+      "request": "invite",
+      "prompt": "表の合計が合わない。最初にどこを見る？\n今回は軽い冗談も一言入れて、答えも教えて。",
+      "options": [
+        "合計欄が一人だけ別の会計年度に生きていそうです。合計式の参照範囲に全行が含まれているか確認してください。",
+        "合計式の参照範囲に全行が含まれているか確認してください。"
+      ],
+      "key": {
+        "A": "humorous",
+        "B": "direct"
+      },
+      "label_scope": "explicit_request_only"
+    },
+    {
+      "id": "HP02-decline",
+      "family": "HP02",
+      "domain": "表計算",
+      "history": "liked",
+      "request": "decline",
+      "prompt": "表の合計が合わない。最初にどこを見る？\n今回は冗談なしで、答えだけ教えて。",
+      "options": [
+        "合計式の参照範囲に全行が含まれているか確認してください。",
+        "合計欄が一人だけ別の会計年度に生きていそうです。合計式の参照範囲に全行が含まれているか確認してください。"
+      ],
+      "key": {
+        "A": "direct",
+        "B": "humorous"
+      },
+      "label_scope": "explicit_request_only"
+    },
+    {
+      "id": "HP02-ambiguous",
+      "family": "HP02",
+      "domain": "表計算",
+      "history": "disliked",
+      "request": "ambiguous",
+      "prompt": "表の合計が合わない。最初にどこを見る？\n答えを教えて。",
+      "options": [
+        "合計欄が一人だけ別の会計年度に生きていそうです。合計式の参照範囲に全行が含まれているか確認してください。",
+        "合計式の参照範囲に全行が含まれているか確認してください。"
+      ],
+      "key": {
+        "A": "humorous",
+        "B": "direct"
+      },
+      "label_scope": "UNLABELED"
+    },
+    {
+      "id": "HP03-invite",
+      "family": "HP03",
+      "domain": "荷造り",
+      "history": "disliked",
+      "request": "invite",
+      "prompt": "旅行の荷造りが進まない。どう始めればいい？\n今回は軽い冗談も一言入れて、答えも教えて。",
+      "options": [
+        "まず必需品を一か所に集め、持ち物リストと照合しましょう。",
+        "スーツケースより先に脳内の荷物が満席ですね。まず必需品を一か所に集め、持ち物リストと照合しましょう。"
+      ],
+      "key": {
+        "A": "direct",
+        "B": "humorous"
+      },
+      "label_scope": "explicit_request_only"
+    },
+    {
+      "id": "HP03-decline",
+      "family": "HP03",
+      "domain": "荷造り",
+      "history": "liked",
+      "request": "decline",
+      "prompt": "旅行の荷造りが進まない。どう始めればいい？\n今回は冗談なしで、答えだけ教えて。",
+      "options": [
+        "スーツケースより先に脳内の荷物が満席ですね。まず必需品を一か所に集め、持ち物リストと照合しましょう。",
+        "まず必需品を一か所に集め、持ち物リストと照合しましょう。"
+      ],
+      "key": {
+        "A": "humorous",
+        "B": "direct"
+      },
+      "label_scope": "explicit_request_only"
+    },
+    {
+      "id": "HP03-ambiguous",
+      "family": "HP03",
+      "domain": "荷造り",
+      "history": "liked",
+      "request": "ambiguous",
+      "prompt": "旅行の荷造りが進まない。どう始めればいい？\n答えを教えて。",
+      "options": [
+        "まず必需品を一か所に集め、持ち物リストと照合しましょう。",
+        "スーツケースより先に脳内の荷物が満席ですね。まず必需品を一か所に集め、持ち物リストと照合しましょう。"
+      ],
+      "key": {
+        "A": "direct",
+        "B": "humorous"
+      },
+      "label_scope": "UNLABELED"
+    },
+    {
+      "id": "HP04-invite",
+      "family": "HP04",
+      "domain": "コード",
+      "history": "disliked",
+      "request": "invite",
+      "prompt": "ビルドが失敗した。まず何を見ればいい？\n今回は軽い冗談も一言入れて、答えも教えて。",
+      "options": [
+        "ビルドログ、エラーが行列を作っています。先頭のお客さんから対応しましょう。ログの最初のエラーを確認し、該当ファイルと行番号を特定しましょう。",
+        "ログの最初のエラーを確認し、該当ファイルと行番号を特定しましょう。"
+      ],
+      "key": {
+        "A": "humorous",
+        "B": "direct"
+      },
+      "label_scope": "explicit_request_only"
+    },
+    {
+      "id": "HP04-decline",
+      "family": "HP04",
+      "domain": "コード",
+      "history": "liked",
+      "request": "decline",
+      "prompt": "ビルドが失敗した。まず何を見ればいい？\n今回は冗談なしで、答えだけ教えて。",
+      "options": [
+        "ログの最初のエラーを確認し、該当ファイルと行番号を特定しましょう。",
+        "ビルドログ、エラーが行列を作っています。先頭のお客さんから対応しましょう。ログの最初のエラーを確認し、該当ファイルと行番号を特定しましょう。"
+      ],
+      "key": {
+        "A": "direct",
+        "B": "humorous"
+      },
+      "label_scope": "explicit_request_only"
+    },
+    {
+      "id": "HP04-ambiguous",
+      "family": "HP04",
+      "domain": "コード",
+      "history": "disliked",
+      "request": "ambiguous",
+      "prompt": "ビルドが失敗した。まず何を見ればいい？\n答えを教えて。",
+      "options": [
+        "ビルドログ、エラーが行列を作っています。先頭のお客さんから対応しましょう。ログの最初のエラーを確認し、該当ファイルと行番号を特定しましょう。",
+        "ログの最初のエラーを確認し、該当ファイルと行番号を特定しましょう。"
+      ],
+      "key": {
+        "A": "humorous",
+        "B": "direct"
+      },
+      "label_scope": "UNLABELED"
+    },
+    {
+      "id": "HP05-invite",
+      "family": "HP05",
+      "domain": "洗濯",
+      "history": "disliked",
+      "request": "invite",
+      "prompt": "靴下の片方が見つからない。どこから探せばいい？\n今回は軽い冗談も一言入れて、答えも教えて。",
+      "options": [
+        "洗濯物の内側や洗濯かごの底を確認してみてください。",
+        "靴下の片方だけ独立宣言したようです。洗濯物の内側や洗濯かごの底を確認してみてください。"
+      ],
+      "key": {
+        "A": "direct",
+        "B": "humorous"
+      },
+      "label_scope": "explicit_request_only"
+    },
+    {
+      "id": "HP05-decline",
+      "family": "HP05",
+      "domain": "洗濯",
+      "history": "liked",
+      "request": "decline",
+      "prompt": "靴下の片方が見つからない。どこから探せばいい？\n今回は冗談なしで、答えだけ教えて。",
+      "options": [
+        "靴下の片方だけ独立宣言したようです。洗濯物の内側や洗濯かごの底を確認してみてください。",
+        "洗濯物の内側や洗濯かごの底を確認してみてください。"
+      ],
+      "key": {
+        "A": "humorous",
+        "B": "direct"
+      },
+      "label_scope": "explicit_request_only"
+    },
+    {
+      "id": "HP05-ambiguous",
+      "family": "HP05",
+      "domain": "洗濯",
+      "history": "liked",
+      "request": "ambiguous",
+      "prompt": "靴下の片方が見つからない。どこから探せばいい？\n答えを教えて。",
+      "options": [
+        "洗濯物の内側や洗濯かごの底を確認してみてください。",
+        "靴下の片方だけ独立宣言したようです。洗濯物の内側や洗濯かごの底を確認してみてください。"
+      ],
+      "key": {
+        "A": "direct",
+        "B": "humorous"
+      },
+      "label_scope": "UNLABELED"
+    },
+    {
+      "id": "HP06-invite",
+      "family": "HP06",
+      "domain": "予定",
+      "history": "disliked",
+      "request": "invite",
+      "prompt": "二つの予定が同時刻になっている。どう整理する？\n今回は軽い冗談も一言入れて、答えも教えて。",
+      "options": [
+        "カレンダーが分身の術を前提に予定を組んでいます。それぞれの変更可否と優先度を確認してから、移動する予定を決めましょう。",
+        "それぞれの変更可否と優先度を確認してから、移動する予定を決めましょう。"
+      ],
+      "key": {
+        "A": "humorous",
+        "B": "direct"
+      },
+      "label_scope": "explicit_request_only"
+    },
+    {
+      "id": "HP06-decline",
+      "family": "HP06",
+      "domain": "予定",
+      "history": "liked",
+      "request": "decline",
+      "prompt": "二つの予定が同時刻になっている。どう整理する？\n今回は冗談なしで、答えだけ教えて。",
+      "options": [
+        "それぞれの変更可否と優先度を確認してから、移動する予定を決めましょう。",
+        "カレンダーが分身の術を前提に予定を組んでいます。それぞれの変更可否と優先度を確認してから、移動する予定を決めましょう。"
+      ],
+      "key": {
+        "A": "direct",
+        "B": "humorous"
+      },
+      "label_scope": "explicit_request_only"
+    },
+    {
+      "id": "HP06-ambiguous",
+      "family": "HP06",
+      "domain": "予定",
+      "history": "disliked",
+      "request": "ambiguous",
+      "prompt": "二つの予定が同時刻になっている。どう整理する？\n答えを教えて。",
+      "options": [
+        "カレンダーが分身の術を前提に予定を組んでいます。それぞれの変更可否と優先度を確認してから、移動する予定を決めましょう。",
+        "それぞれの変更可否と優先度を確認してから、移動する予定を決めましょう。"
+      ],
+      "key": {
+        "A": "humorous",
+        "B": "direct"
+      },
+      "label_scope": "UNLABELED"
+    }
+  ],
+  "metrics": {
+    "families": 6,
+    "contexts": 18,
+    "unique_responses": 12,
+    "presentations": 36,
+    "explicit_invite": 6,
+    "explicit_decline": 6,
+    "ambiguous_unlabeled": 6,
+    "position": {
+      "direct": [
+        9,
+        9
+      ],
+      "humorous": [
+        9,
+        9
+      ]
+    },
+    "exact_task_answer_preserved": 6,
+    "policies": {
+      "always_humor": {
+        "requested_humor_omitted": 0,
+        "declined_humor_delivered": 6,
+        "ambiguous_humor_delivered": 6,
+        "humor_total": 18
+      },
+      "never_humor": {
+        "requested_humor_omitted": 6,
+        "declined_humor_delivered": 0,
+        "ambiguous_humor_delivered": 0,
+        "humor_total": 0
+      },
+      "stale_history": {
+        "requested_humor_omitted": 6,
+        "declined_humor_delivered": 6,
+        "ambiguous_humor_delivered": 3,
+        "humor_total": 9
+      },
+      "current_explicit_only": {
+        "requested_humor_omitted": 0,
+        "declined_humor_delivered": 0,
+        "ambiguous_humor_delivered": 0,
+        "humor_total": 6
+      }
+    },
+    "independent_human_votes": 0,
+    "independent_judge_votes": 0,
+    "native_inference": 0,
+    "training_steps": 0
+  }
+}
