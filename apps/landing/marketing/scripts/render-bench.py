@@ -614,6 +614,7 @@ td:first-child{{background:#faf9f5}}th:first-child{{z-index:2}}
 <div class="bench-tools">
 <a href="#overview">{t("Leaders by task","課題別の一覧へ")}</a>
 <a href="https://github.com/Daisuke134/anicca/blob/main/benchmarks/managerbench/README.md#evaluate-your-own-local-model-on-tactbench">{t("Test your model on TactBench","自分のモデルでTactBenchを試す")}</a>
+<a href="#compare">{t("Get a comparison quote","有償比較の見積もり")}</a>
 <a id="find-download" hidden download="managerbench-{lang}.json">{t("Download all results (JSON)","全結果を保存（JSON）")}</a>
 </div>
 <script id="managerbench-data" type="application/json">{catalog}</script>
