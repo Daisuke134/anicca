@@ -63,14 +63,18 @@ class LiveVoiceContract(unittest.TestCase):
             else:
                 self.assertNotIn(text, rtc)
 
-    def test_closed_control_channel_ends_only_its_own_call(self):
+    def test_closing_or_closed_control_channel_ends_only_its_own_call(self):
         rtc = read("LiveVoiceSession.swift")
         callback = rtc.split("func dataChannelDidChangeState(", 1)[1].split("nonisolated func dataChannel(", 1)[0]
-        self.assertIn("guard dataChannel.readyState == .closed else { return }", callback)
+        self.assertIn("let state = dataChannel.readyState", callback)
+        self.assertIn("guard state == .closing || state == .closed else { return }", callback)
+        self.assertIn("if state == .closed { closing.cleanup.cancel() }", callback)
         self.assertIn("Task { @MainActor", callback)
         self.assertLess(callback.index("self.events.map({ ObjectIdentifier($0) }) == identity else { return }"),
                         callback.index("self.fail(self.generation)"))
-        self.assertIn("teardown(phase: .unavailable)", rtc)
+        failure = rtc.split("private func fail(", 1)[1].split("private func teardown(", 1)[0]
+        self.assertIn("teardown(phase:", failure)
+        self.assertIn(": .unavailable)", failure)
         self.assertLess(rtc.index("events = nil"), rtc.index("notify?()"))
         self.assertIn("Button(retryLabel) { runConsent(.read) }", read("VoiceDuet.swift"))
 
