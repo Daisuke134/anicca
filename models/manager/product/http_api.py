@@ -181,18 +181,25 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
             comedy = comedy_context(context)
             legacy_style = (legacy_forecast.style_for(context, comedy)
                             if duet is None and isinstance(companion, ChatCompanion) else None)
+            memory_permitted = (
+                body.get('use_memory') is not False
+                and body.get('memory_consent') is not False
+            )
             if duet is not None:
                 context = duet
             elif comedy is not None:
-                context = comedy
-            elif twin is not None:  # per-user twin: recall this subject's own memories only
+                context = dict(comedy)
+            if duet is None and twin is not None and memory_permitted:
+                # Per-user permitted long-term memory recall (normal chat + comedy);
+                # pass use_memory=false for deterministic no-memory vs with-memory ablation.
                 lookup_end = min(deadline, time.monotonic() + CHAT_PERSONALIZATION_SECONDS)
                 try:
-                    prof = await _chat_call(lookup_end, twin.profile, owner)
-                    if prof:
-                        for k in [k for k in context if k.startswith('b5_') or k in ('risk', 'loss')]:
-                            context.pop(k)
-                        context['twin_profile'] = json.dumps(prof, ensure_ascii=False, sort_keys=True)
+                    if comedy is None:
+                        prof = await _chat_call(lookup_end, twin.profile, owner)
+                        if prof:
+                            for k in [k for k in context if k.startswith('b5_') or k in ('risk', 'loss')]:
+                                context.pop(k)
+                            context['twin_profile'] = json.dumps(prof, ensure_ascii=False, sort_keys=True)
                     mems = await _chat_call(lookup_end, twin.recall, owner, message, 5)
                     if mems:
                         context['twin_memories'] = ' | '.join(m[:200] for m in mems)
