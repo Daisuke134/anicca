@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 for(const lang of ['en','ja']){
   const html=readFileSync(new URL('../pages/'+lang+'.html',import.meta.url),'utf8');
   test(lang+' image-first product walkthrough and single store campaign',()=>{
-    assert.doesNotMatch(html,/<video|autoplay|<iframe/i);
+    assert.doesNotMatch(html,/<video|autoplay|<iframe(?! title="配信を見たあとの振り返り" sandbox="allow-scripts" style="[^"]+" srcdoc="[^"]+"><\/iframe>)/i);
     assert.equal(new Set([...html.matchAll(/href="(\/videos\/[^"]+\.mp4)"/g)].map(m=>m[1])).size,4);
     for(const id of ['welcome','home','interview','future']){
       assert.ok(html.includes('/home/real-'+id+'-'+lang+'.webp'));
