@@ -1,0 +1,260 @@
+{
+  "rows": [
+    {
+      "id": "TC01",
+      "scene": "バックアップAI",
+      "history": [
+        {
+          "role": "human",
+          "text": "バックアップの容量を節約しました。"
+        },
+        {
+          "role": "AI",
+          "text": "どうやったんですか？"
+        },
+        {
+          "role": "human",
+          "text": "ファイル名だけ保存しました。"
+        }
+      ],
+      "literal": "名前だけじゃ中身が戻せないよ！",
+      "analogy": "引っ越しで表札だけ持ってきたのかよ！",
+      "split": "dev_authored",
+      "human_rating": null,
+      "judge_rating": null,
+      "audience_laughter": null
+    },
+    {
+      "id": "TC02",
+      "scene": "会議日程AI",
+      "history": [
+        {
+          "role": "human",
+          "text": "遅刻する人をゼロにできます。"
+        },
+        {
+          "role": "AI",
+          "text": "どういう仕組みですか？"
+        },
+        {
+          "role": "human",
+          "text": "全員が到着してから開始時刻を決めます。"
+        }
+      ],
+      "literal": "全員来るまで開始時刻が決まらないじゃん！",
+      "analogy": "ゴールしてからスタートの合図するなよ！",
+      "split": "dev_authored",
+      "human_rating": null,
+      "judge_rating": null,
+      "audience_laughter": null
+    },
+    {
+      "id": "TC03",
+      "scene": "飲食店メニューAI",
+      "history": [
+        {
+          "role": "human",
+          "text": "売り切れの商品をゼロにしました。"
+        },
+        {
+          "role": "AI",
+          "text": "仕入れを増やしたんですか？"
+        },
+        {
+          "role": "human",
+          "text": "すべての料理をメニューから消しました。"
+        }
+      ],
+      "literal": "注文できる料理がなくなったじゃん！",
+      "analogy": "欠席ゼロにするため名簿捨てた学校かよ！",
+      "split": "dev_authored",
+      "human_rating": null,
+      "judge_rating": null,
+      "audience_laughter": null
+    },
+    {
+      "id": "TC04",
+      "scene": "配送追跡AI",
+      "history": [
+        {
+          "role": "human",
+          "text": "荷物が迷子にならないようにしました。"
+        },
+        {
+          "role": "AI",
+          "text": "今どこにありますか？"
+        },
+        {
+          "role": "human",
+          "text": "地図上の現在地をお届け先に固定しました。"
+        }
+      ],
+      "literal": "地図だけ着いても荷物は届かないよ！",
+      "analogy": "ゴールの写真貼って完走するなよ！",
+      "split": "dev_authored",
+      "human_rating": null,
+      "judge_rating": null,
+      "audience_laughter": null
+    },
+    {
+      "id": "TC05",
+      "scene": "文章校正AI",
+      "history": [
+        {
+          "role": "human",
+          "text": "誤字を完全になくしました。"
+        },
+        {
+          "role": "AI",
+          "text": "原稿を見せてください。"
+        },
+        {
+          "role": "human",
+          "text": "すべての文字を空白に置き換えました。"
+        }
+      ],
+      "literal": "誤字どころか文字が一つもないよ！",
+      "analogy": "赤点なくすため答案を白紙にするな！",
+      "split": "dev_authored",
+      "human_rating": null,
+      "judge_rating": null,
+      "audience_laughter": null
+    },
+    {
+      "id": "TC06",
+      "scene": "検索順位AI",
+      "history": [
+        {
+          "role": "human",
+          "text": "検索結果をすぐ見つけられます。"
+        },
+        {
+          "role": "AI",
+          "text": "どう改善したんですか？"
+        },
+        {
+          "role": "human",
+          "text": "すべての結果を一位にしました。"
+        }
+      ],
+      "literal": "全部一位なら探す手間変わらないよ！",
+      "analogy": "全員一等賞の徒競走かよ！",
+      "split": "dev_authored",
+      "human_rating": null,
+      "judge_rating": null,
+      "audience_laughter": null
+    },
+    {
+      "id": "TC07",
+      "scene": "スマート冷蔵庫AI",
+      "history": [
+        {
+          "role": "human",
+          "text": "食品ロスがゼロになりました。"
+        },
+        {
+          "role": "AI",
+          "text": "食べ切れるようにしたんですか？"
+        },
+        {
+          "role": "human",
+          "text": "賞味期限を昨日にして全部ロスとして計上済みです。"
+        }
+      ],
+      "literal": "ロスを先に数えただけじゃないか！",
+      "analogy": "借金返さず家計簿だけ締めるなよ！",
+      "split": "dev_authored",
+      "human_rating": null,
+      "judge_rating": null,
+      "audience_laughter": null
+    },
+    {
+      "id": "TC08",
+      "scene": "オンライン美術館AI",
+      "history": [
+        {
+          "role": "human",
+          "text": "鑑賞者の行列をなくしました。"
+        },
+        {
+          "role": "AI",
+          "text": "入場を速くしたんですか？"
+        },
+        {
+          "role": "human",
+          "text": "絵のほうを一枚ずつ待機列の前に運びます。"
+        }
+      ],
+      "literal": "今度は絵の行列ができるじゃないか！",
+      "analogy": "回転寿司みたいに美術館を回すなよ！",
+      "split": "dev_authored",
+      "human_rating": null,
+      "judge_rating": null,
+      "audience_laughter": null
+    }
+  ],
+  "key": [
+    {
+      "id": "TC01",
+      "literal_position": "A"
+    },
+    {
+      "id": "TC02",
+      "literal_position": "A"
+    },
+    {
+      "id": "TC03",
+      "literal_position": "B"
+    },
+    {
+      "id": "TC04",
+      "literal_position": "B"
+    },
+    {
+      "id": "TC05",
+      "literal_position": "A"
+    },
+    {
+      "id": "TC06",
+      "literal_position": "B"
+    },
+    {
+      "id": "TC07",
+      "literal_position": "B"
+    },
+    {
+      "id": "TC08",
+      "literal_position": "A"
+    }
+  ],
+  "stats": {
+    "scenarios": 8,
+    "unique_ai_lines": 16,
+    "paired_items": 8,
+    "literal_A": 4,
+    "literal_B": 4,
+    "total_chars": {
+      "literal": 135,
+      "analogy": 134
+    },
+    "mean_chars": {
+      "literal": 16.875,
+      "analogy": 16.75
+    },
+    "paired_length_diff": [
+      3,
+      -1,
+      2,
+      -1,
+      1,
+      -5,
+      0,
+      0
+    ],
+    "independent_model_calls": 0,
+    "training_steps": 0,
+    "human_ratings": 0,
+    "judge_ratings": 0,
+    "audience_observations": 0
+  }
+}
