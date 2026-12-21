@@ -333,7 +333,11 @@ jobs:
         run: gitleaks dir . --config .gitleaks.toml --no-banner --redact -v
 
       - name: gitleaks git (= full history with adjudicated fingerprint baseline)
-        run: gitleaks git . --config .gitleaks.toml --no-banner --redact -v --log-opts=--all
+        run: |
+          set -euo pipefail
+          history_ignore="$RUNNER_TEMP/gitleaks-history.ignore"
+          cat .gitleaksignore .github/workflows/gitleaks-history-adjudicated.txt > "$history_ignore"
+          gitleaks git . --config .gitleaks.toml --no-banner --redact -v --log-opts=--all --gitleaks-ignore-path "$history_ignore"
 
   trufflehog:
     name: TruffleHog (verified git history)

@@ -1,3 +1,11 @@
+## 2026-12-20 長尺・役割交換の新規稽古案
+- [救急車 v6](./sagi-injury-help-duo-chaos-v6.md)：因果的暴走、患者→院長→役割逆転。 [新人バイト v1](./convenience-role-reversal-v1.md)：人間ボケ、AIツッコミ。既存短尺・v5・ゲスト版は変更しない。
+- [iOS/Manager調査・ComedyBench計画](./research/2026-12-20-role-duet-product.md)。未実演・未配備。
+
+## 2026-12-20 長尺二人版 v5（新規稽古候補、短尺版は維持）
+- [完全台本](./sagi-injury-help-duo-variety-v5.md) / [本人フィードバック・汎用ルール](./feedback/REVIEW-2026-12-20-VARIETY.md) / [開発回帰12ケース](./benchmarks/injury-variety-regressions-2026-12-20.jsonl)。
+- 長尺版を選ぶ場合はこのv5。ピンクなし。距離・規模だけでなくボケの機構と自然なツッコミを変える。1ターン1ボケ、ダイスの反応を待つ、終幕後は完全に無言。現実の緊急事態は別扱い。新規台本の実測は未実施。
+
 ## 2026-12-06 講評後の現行選択（過去の選択メモより優先）
 - **通常は二人版**：`comedy/sagi-injury-help-2min-duo-live-v2.md`（ダイス＋AI）、Voice: `comedy/prompts/INJURY-DUO-POSTSHOW-V2-STAGE.md`。ゲストを呼ばない。最後はAIの声のサイレン→ダイスのツッコミ→暗転。
 - **三人版は事前に明示選択した特別回のみ**：`comedy/sagi-injury-help-2min-pink-live-v2.md` の短縮オチを標準にする。過去稿を残す。予定された助っ人と予想外の登場は区別し、ダイスのツッコミを先取りしない。

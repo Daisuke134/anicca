@@ -76,3 +76,50 @@ the SHA-256 of each of the nine retained artifacts against the manifest,
 including the blind scoring file. Limit adjudication to this historical
 fingerprint. Require the same bytes to trigger both a directory scan and
 a new commit scan. Keep all rules and full history scanning enabled.
+
+## Role binding pilot
+
+Job 154142223836 flags line 77 of the role binding summary at 827f89fd83.
+Recompute all eight SHA-256 values from the retained artifacts. Match the
+blind scoring digest to the reported line. Adjudicate only this fingerprint.
+The original bytes must still trigger both a directory and a new commit scan.
+Use the verified name and sha256 columns for new summaries as described in
+[the manifest procedure](https://github.com/Daisuke134/anicca-ops/blob/main/team/metrics/comedy-manifests.md).
+
+## Checkpoint ablation pilot
+
+Job 154177208568 flags the scoring key file digest on line 119 and the
+tokenizer configuration and tokenizer file digests on lines 151 and 153
+at 1bf75e61f8. Verify all eight run files and nine pinned base files against
+the retained originals. Match each detected line to its own SHA-256. Restrict
+the historical decision to these three exact fingerprints. Test that directory
+and fresh commit scans still flag all three lines. For future reports separate
+file names from digests in both hashes and historical_training.base_files.
+
+## Control-language echo
+
+Job 154211105543 detects line 113 of the control-echo summary in 9699dda961.
+Verify all seven digests from the retained run, including the blind scoring
+file, before adjudicating that exact historical line. Require the same bytes
+to trigger both a fresh commit and directory scan. For subsequent summaries,
+verify against original files and separate names and SHA-256 values before
+publishing. Scan the resulting summary and preserve the original locally.
+
+## Public-domain masking pilot
+
+Job 154259180601 also detects two entries in the base_files map of
+8d951cc8fc062d40a8f353532ffca726bfe903fe. Compare all nine files against
+the recorded Qwen2.5-0.5B-Instruct snapshot. Require exact SHA-256 equality
+for tokenizer_config.json (71) and tokenizer.json (73). Limit the decision
+to those two historical fingerprints. With the same configuration, a new
+commit and a working directory containing those bytes must still fail.
+
+## Replay through balanced receipts
+Job 156473236311 reports 58 historical fingerprints. Recompute SHA-256 against
+the immutable [MLX Qwen snapshot](https://huggingface.co/mlx-community/Qwen2.5-1.5B-Instruct-4bit/tree/8b403126fc14f14cfc99bb4cfa72ecbc129ea677)
+for added_tokens.json, tokenizer_config.json, special_tokens_map.json and tokenizer.json
+in each of 14 manifests (including embedded manifests). The remaining two
+values must match token_exposure.py and token-exposure.json in the same
+commit f57d473315, comedy/research/2026-12-21-0055-balanced. All 58 match.
+Apply only the exact historical fingerprints to the existing history ledger.
+The working tree and new commits remain subject to scanning.

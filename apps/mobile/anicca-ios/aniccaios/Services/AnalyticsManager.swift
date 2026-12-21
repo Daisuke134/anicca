@@ -38,12 +38,42 @@ final class AnalyticsManager {
         return properties
     }
 
+    private var verifiedStore: String?
+
+    func resolveStoreEnvironment() async {
+        #if !DEBUG && !targetEnvironment(simulator)
+        guard #available(iOS 16.0, *),
+              let result = try? await AppTransaction.shared,
+              case .verified(let transaction) = result else { return }
+        if transaction.environment == .production { verifiedStore = "production" }
+        if transaction.environment == .sandbox { verifiedStore = "sandbox" }
+        #endif
+    }
+
+    static func analyticsEnvironment(receiptName: String?, verifiedStore: String?, simulator: Bool) -> String {
+        if simulator { return "simulator" }
+        if receiptName == "sandboxReceipt" || verifiedStore == "sandbox" { return "sandbox" }
+        return verifiedStore == "production" ? "production" : "unknown"
+    }
+
+    static func validationSHA(environment: String, value: Any?) -> String? {
+        guard environment == "simulator" || environment == "sandbox",
+              let sha = value as? String, sha.utf8.count == 40,
+              sha.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }) else { return nil }
+        return sha
+    }
+
     private var context: [String: MixpanelType] {
         #if targetEnvironment(simulator)
-        let environment = "simulator"
+        let simulator = true
         #else
-        let environment = Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt" ? "sandbox" : "production"
+        let simulator = false
         #endif
+        let environment = Self.analyticsEnvironment(
+            receiptName: Bundle.main.appStoreReceiptURL?.lastPathComponent,
+            verifiedStore: verifiedStore,
+            simulator: simulator
+        )
         var values: [String: MixpanelType] = [
             "app_id": "ai.anicca.app.ios",
             "app_version": AppConfig.appVersion,
@@ -56,6 +86,9 @@ final class AnalyticsManager {
             "device_region_code": Locale.current.region?.identifier ?? "unknown",
             "storefront_country_code": AppState.shared.currentStorefrontCountryCode ?? "unknown",
         ]
+        if let sha = Self.validationSHA(environment: environment, value: Bundle.main.object(forInfoDictionaryKey: "AniccaValidationSHA")) {
+            values["validation_sha"] = sha
+        }
         return values
     }
     
@@ -106,6 +139,7 @@ final class AnalyticsManager {
     /// 汎用イベントトラッキング
     func track(_ event: AnalyticsEvent, properties: [String: MixpanelType]? = nil) {
         var merged = properties ?? [:]
+        merged.removeValue(forKey: "validation_sha")
         merged.merge(context) { _, contextValue in contextValue }
         if (merged["flow"] as? String) == "v13" ||
             (merged["flow_id"] as? String)?.hasPrefix("v13-") == true {
@@ -264,7 +298,7 @@ final class AnalyticsManager {
             "package_id": package.identifier,
             "plan_name": Self.planName(for: package.packageType),
             "offering_id": offeringID ?? "unknown",
-            "has_trial": package.storeProduct.introductoryDiscount != nil,
+            "has_trial": package.storeProduct.introductoryDiscount?.paymentMode == .freeTrial,
             "flow_id": flowID,
         ])
     }
@@ -439,6 +473,7 @@ enum AnalyticsEvent: String {
 
     // Paywall funnel
     case paywallShown = "paywall_shown"
+    case paywallDisclosureVisible = "paywall_disclosure_visible"
     case paywallOtherPlansExpanded = "paywall_other_plans_expanded"
     case paywallPrimerViewed = "paywall_primer_viewed"
     case paywallPlanSelectionViewed = "paywall_plan_selection_viewed"

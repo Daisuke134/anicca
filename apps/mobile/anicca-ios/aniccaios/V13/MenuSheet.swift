@@ -1,12 +1,12 @@
 import SwiftUI
 import UIKit
 
-/// ホームの「≡」から開くメニュー。目標の変更(誤入力の訂正)、リマインド設定、Pro、規約を実際に動かす。
+/// ホームの「≡」から開くメニュー。Manager が会話・音声・面談から推論した習慣の確認表示、リマインド設定、Pro、規約を実際に動かす。
 struct V13MenuSheet: View {
     @EnvironmentObject private var state: OnboardingState
+    @ObservedObject private var copy = UICopyStore.shared
     @Environment(\.dismiss) private var dismiss
     let onOpenPro: () -> Void
-    @State private var goalDraft = ""
     @State private var showFeedbackSheet = false
 
     private var version: String {
@@ -19,35 +19,58 @@ struct V13MenuSheet: View {
         NavigationStack {
             List {
                 Section {
-                    NavigationLink {
-                        VoiceDuet()
-                    } label: {
-                        Label(L10n.t("声で掛け合う", "Talk with Anicca"), systemImage: "waveform")
+                    if state.habits.isEmpty {
+                        Text(copy.text(UICopyIntent.menuHabitsEmpty, fallback: L10n.t6(
+                            ja: "表示する習慣はありません", en: "No habits to show",
+                            es: "No hay hábitos para mostrar", fr: "Aucune habitude à afficher",
+                            de: "Keine Gewohnheiten zum Anzeigen", ptBR: "Nenhum hábito para mostrar")))
+                            .font(.footnote)
+                            .foregroundStyle(Theme.grey)
+                            .accessibilityIdentifier("v13-menu-habits-empty")
+                    } else {
+                        ForEach(state.habits) { habit in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(habit.label)
+                                    .foregroundStyle(Theme.ink)
+                                if let detail = habit.detail, !detail.isEmpty {
+                                    Text(detail)
+                                        .font(.caption)
+                                        .foregroundStyle(Theme.grey)
+                                }
+                            }
+                            .accessibilityElement(children: .combine)
+                            .accessibilityIdentifier("v13-menu-habit-row")
+                        }
                     }
-                    .accessibilityIdentifier("v13-duet-open")
-                }
-                Section(L10n.t("目標", "Goal")) {
-                    TextField(L10n.t("いちばん叶えたいこと", "What you want most"), text: $goalDraft)
-                        .submitLabel(.done)
-                        .onSubmit { saveGoal() }
-                        .accessibilityIdentifier("v13-menu-goal")
-                    Button(L10n.t("目標を保存", "Save goal")) { saveGoal() }
-                        .accessibilityIdentifier("v13-menu-goal-save")
+                } header: {
+                    Text(copy.text(UICopyIntent.menuHabitsHeader, fallback: L10n.t6(
+                        ja: "習慣", en: "Habits",
+                        es: "Hábitos", fr: "Habitudes",
+                        de: "Gewohnheiten", ptBR: "Hábitos")))
+                        .accessibilityIdentifier("v13-menu-habits")
                 }
                 Section {
                     Button {
                         if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
                     } label: {
-                        Label(L10n.t("リマインドの設定(通知)", "Reminders (notifications)"), systemImage: "bell")
+                        Label(copy.text(UICopyIntent.menuReminders, fallback: L10n.t6(
+                            ja: "通知設定", en: "Notification settings",
+                            es: "Ajustes de notificaciones", fr: "Réglages des notifications",
+                            de: "Mitteilungseinstellungen", ptBR: "Ajustes de notificações")), systemImage: "bell")
                     }
                     .accessibilityIdentifier("v13-menu-reminders")
                     Button {
                         dismiss(); onOpenPro()
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Label(L10n.t("アニッチャ プロ", "Anicca Pro"), systemImage: "sparkles")
-                            // 実際のペイウォール価格 (¥1,500/月・¥6,000/年) と一致させる
-                            Text(L10n.t("月1,500円・年6,000円", "JPY 1,500/mo or 6,000/yr"))
+                            Label(L10n.t6(
+                                ja: "Proプランを見る", en: "View Pro plans",
+                                es: "Ver planes Pro", fr: "Voir les offres Pro",
+                                de: "Pro-Abos ansehen", ptBR: "Ver planos Pro"), systemImage: "sparkles")
+                            Text(L10n.t6(
+                                ja: "次の画面で料金を確認できます", en: "Check prices on the next screen",
+                                es: "Consulta los precios en la siguiente pantalla", fr: "Consultez les tarifs sur l’écran suivant",
+                                de: "Preise auf der nächsten Seite ansehen", ptBR: "Confira os preços na próxima tela"))
                                 .font(.caption)
                                 .foregroundStyle(Theme.grey)
                         }
@@ -58,34 +81,60 @@ struct V13MenuSheet: View {
                     Button {
                         showFeedbackSheet = true
                     } label: {
-                        Label(L10n.t("つくっている人に感想を送る", "Send feedback to the makers"), systemImage: "bubble.left.and.text.bubble.right")
+                        Label(copy.text(UICopyIntent.menuFeedback, fallback: L10n.t6(
+                            ja: "感想を送る", en: "Send feedback",
+                            es: "Enviar comentarios", fr: "Donner mon avis",
+                            de: "Feedback senden", ptBR: "Enviar feedback")), systemImage: "bubble.left.and.text.bubble.right")
                     }
                     .accessibilityIdentifier("v13-menu-feedback")
                 }
-                Section(L10n.t("データ", "Data")) {
+                Section(copy.text(UICopyIntent.menuData, fallback: L10n.t6(
+                    ja: "データの利用", en: "Data use",
+                    es: "Uso de datos", fr: "Utilisation des données",
+                    de: "Datennutzung", ptBR: "Uso de dados"))) {
                     ResearchConsentToggle()
                         .listRowInsets(EdgeInsets())
                 }
-                Section(L10n.t("このアプリについて", "About")) {
-                    Text(L10n.t("性格の質問は、ビッグファイブ44項目(ビーエフアイ44／ジョンら(1999))を参考にした独自の言い回しです。ビーエフアイ44そのものではありません。",
-                                "The personality questions use our own wording informed by the 44-item Big Five (BFI-44; John et al., 1999). They are not the BFI-44 itself."))
+                Section(copy.text(UICopyIntent.menuAbout, fallback: L10n.t6(
+                    ja: "アプリについて", en: "About",
+                    es: "Acerca de", fr: "À propos",
+                    de: "Über die App", ptBR: "Sobre o app"))) {
+                    Text(copy.text(UICopyIntent.menuSources, fallback: L10n.t6(
+                        ja: "アニッチャの返信はAIが生成します。", en: "AI generates Anicca’s replies.",
+                        es: "La IA genera las respuestas de Anicca.", fr: "Les réponses d’Anicca sont générées par l’IA.",
+                        de: "Die Antworten von Anicca werden von KI erstellt.", ptBR: "A IA gera as respostas da Anicca.")))
                         .font(.footnote).foregroundStyle(Theme.grey)
                         .accessibilityIdentifier("v13-menu-sources")
                 }
                 Section {
-                    Link(L10n.t("プライバシー", "Privacy"), destination: AppConfig.privacyURL)
-                    Link(L10n.t("利用規約", "Terms"), destination: AppConfig.termsURL)
+                    Link(copy.text(UICopyIntent.menuPrivacy, fallback: L10n.t6(
+                        ja: "プライバシーポリシー", en: "Privacy policy",
+                        es: "Política de privacidad", fr: "Confidentialité",
+                        de: "Datenschutz", ptBR: "Política de privacidade")), destination: AppConfig.privacyURL)
+                    Link(copy.text(UICopyIntent.menuTerms, fallback: L10n.t6(
+                        ja: "利用規約", en: "Terms",
+                        es: "Condiciones de uso", fr: "Conditions d’utilisation",
+                        de: "Nutzungsbedingungen", ptBR: "Termos de uso")), destination: AppConfig.termsURL)
                     HStack {
-                        Text(L10n.t("バージョン", "Version"))
+                        Text(copy.text(UICopyIntent.menuVersion, fallback: L10n.t6(
+                            ja: "バージョン", en: "Version",
+                            es: "Versión", fr: "Version",
+                            de: "Version", ptBR: "Versão")))
                         Spacer()
                         Text(version).foregroundStyle(Theme.grey)
                     }
                 }
             }
-            .navigationTitle(L10n.t("メニュー", "Menu"))
+            .navigationTitle(copy.text(UICopyIntent.menuTitle, fallback: L10n.t6(
+                ja: "メニュー", en: "Menu",
+                es: "Menú", fr: "Menu",
+                de: "Menü", ptBR: "Menu")))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L10n.t("閉じる", "Done")) { saveGoal(); dismiss() } } }
-            .onAppear { goalDraft = state.goal; V13Analytics.menuOpened() }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(copy.text(UICopyIntent.menuClose, fallback: L10n.t6(ja: "閉じる", en: "Done", es: "Listo", fr: "Terminé", de: "Fertig", ptBR: "Concluído"))) { dismiss() }.accessibilityIdentifier("v13-menu-close") } }
+            .onAppear {
+                V13Analytics.menuOpened()
+                Task { await copy.refresh(); await refreshHabits() }
+            }
             .sheet(isPresented: $showFeedbackSheet) {
                 V13FeedbackSheet(surface: "menu")
             }
@@ -93,7 +142,12 @@ struct V13MenuSheet: View {
         .accessibilityIdentifier("v13-menu")
     }
 
-    private func saveGoal() {
-        state.texts["goal"] = goalDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+    /// サーバーのツイン (オントロジー) に保存された推論習慣を読み戻す。手入力は廃止した。
+    private func refreshHabits() async {
+        guard let base = ManagerConfig.baseURL else { return }
+        guard let rb = await ChatClient(baseURL: base).fetchTwin() else { return }
+        if let habits = HabitOntologyCoding.decodeHabits(from: rb) {
+            await MainActor.run { state.habits = habits }
+        }
     }
 }

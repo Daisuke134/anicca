@@ -15,7 +15,8 @@ class ChatReturn(unittest.TestCase):
     def test_capture_requires_cleared_draft_after_reply(self):
         after = FLOW.split("takeScreenshot: 16b-chat-reply", 1)[1].split("takeScreenshot: 17-", 1)[0]
         self.assertIn('assertNotVisible: { id: "v13-chat-send" }', after)
-        self.assertIn('visible: { id: "v13-chat-dictate" }', after)
+        self.assertIn('visible: { id: "v13-chat-input" }', after)
+        self.assertIn('visible: { id: "v13-voice-call" }', after)
 
     @unittest.skipUnless(shutil.which('swift'), 'Swift toolchain unavailable')
     def test_return_event_orders(self):
@@ -31,7 +32,7 @@ class ChatReturn(unittest.TestCase):
 import Foundation
 struct Binding<T> { let get: () -> T; let set: (T) -> Void }
 final class Probe {
-    var active = true, focused = true, dictating = false, showGate = false, limited = false
+    var active = true, focused = true, showQuotaNotice = false, limited = false
     var count = 0, draft = "こんにちは"
     func quotaReached() -> Bool { limited }
     func quotaCount() { count += 1 }
@@ -77,11 +78,10 @@ let p = Probe()
 p.limited = true
 p.enter()
 p.edit("こんにちは\n")
-precondition(p.count == 0 && p.showGate && p.draft == "こんにちは")
+precondition(p.count == 0 && p.showQuotaNotice && p.draft == "こんにちは")
 p.limited = false
-p.dictating = true
 p.enter()
-precondition(p.count == 0)
+precondition(p.count == 1 && p.draft.isEmpty && !p.showQuotaNotice)
 '''
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / 'Replay.swift'

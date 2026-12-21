@@ -1,4 +1,5 @@
 """Check Swift event wiring against the live V13 entry point, offline."""
+import re
 import unittest
 from pathlib import Path
 
@@ -27,7 +28,9 @@ class Measurement(unittest.TestCase):
 
     def test_destinations(self):
         tabs = (APP / 'V13/MainTabsView.swift').read_text()
-        for idx, name in enumerate(['Chat', 'Interview', 'Future', 'Goals', 'Growth']):
+        expected = {0: 'Chat', 1: 'Interview', 2: 'Future', 4: 'Growth'}
+        self.assertEqual([int(i) for i in re.findall(r'\.tag\((\d+)\)', tabs)], list(expected))
+        for idx, name in expected.items():
             self.assertIn(f'case {idx}: screen = .v13{name}', V13)
             self.assertIn(f'.tag({idx})', tabs)
         self.assertIn('V13Analytics.tabViewed(tab)', tabs)

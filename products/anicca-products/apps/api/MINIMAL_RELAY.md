@@ -6,3 +6,31 @@ Start: `node src/minimalRelay.js`
 Env: PROXY_GUEST_JWT_SECRET, MANAGER_PRODUCT_URL, MANAGER_SERVICE_TOKEN (PORT is set by Render)
 Routes: GET /health, POST /api/auth/guest, POST /api/manager/{chat,decide,outcomes}, GET /api/manager/health
 Local round trip (fake upstream): guest token -> chat 200 echo; no token 401; unknown path 404.
+
+## Signed-in chat
+
+Only POST /api/manager/chat and its /manager/chat alias use ANICCA_CHAT_MEMBER_JWT_SECRET.
+Configure it as a reference to the API's member signing key, distinct from the guest key.
+Keep PROXY_AUTH_JWT_SECRET unset on this minimal relay. Changing that shared setting would also
+enable members on unrelated routes. The full API keeps its existing settings.
+
+Accept the API's HS256 access token for issuer anicca-proxy and audience anicca-mobile
+with an unexpired exp and a UUID sub. Forward only the verified subject with the relay's
+service authentication. Preserve guest chat and reject member requests without the chat setting.
+Run the focused tests with npx vitest run src/managerChat.test.js.
+
+## Anonymous chat response counts
+
+For each POST entering the minimal chat handler on either alias, emit one JSON
+line when the response closes. Use only these fixed fields and values:
+
+- `event` = `manager_chat`
+- `auth` = `member` or `guest` after verification and expiry checks, otherwise `unverified`
+- `result` = `http_200` for a completed HTTP 200, `non_200` for other completed
+  responses, or `aborted` if the connection closes before the response finishes
+
+Do not include content, errors, identities, credentials, headers or request IDs.
+Count by auth and result only. Counts include retries, guest probes and degraded
+responses. A completed response does not establish receipt, a unique person or
+benefit. Missing data and prior logs cannot establish a zero. Requests rejected
+by body parsing before the handler are outside these counts.

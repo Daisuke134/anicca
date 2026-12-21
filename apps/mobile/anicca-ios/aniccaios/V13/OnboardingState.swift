@@ -10,12 +10,14 @@ final class OnboardingState: ObservableObject {
     @Published var points = 0 { didSet { save() } }
     @Published var answers: [String: [String]] = [:] { didSet { save() } }   // choice(multi対応)
     @Published var texts: [String: String] = [:] { didSet { save() } }       // input
+    @Published var habits: [InferredHabit] = [] { didSet { save() } }        // server-inferred habit ontology
 
     private struct Snapshot: Codable {
         var step: Int
         var points: Int
         var answers: [String: [String]]
         var texts: [String: String]
+        var habits: [InferredHabit]?
     }
 
     init() {
@@ -25,6 +27,7 @@ final class OnboardingState: ObservableObject {
             points = s.points
             answers = s.answers
             texts = s.texts
+            habits = s.habits ?? []
         }
         jumpToPaywallForScreenshotIfNeeded()
     }
@@ -50,7 +53,7 @@ final class OnboardingState: ObservableObject {
     }
 
     private func save() {
-        let s = Snapshot(step: step, points: points, answers: answers, texts: texts)
+        let s = Snapshot(step: step, points: points, answers: answers, texts: texts, habits: habits)
         if let data = try? JSONEncoder().encode(s) {
             UserDefaults.standard.set(data, forKey: Self.storeKey)
         }
@@ -60,7 +63,7 @@ final class OnboardingState: ObservableObject {
     var goal: String { texts["goal"] ?? "" }
     var sleepTitle: String? {
         answers["sleep"]?.first.flatMap { id in
-            OnboardingConfig.steps.compactMap { step in
+            OnboardingConfig.diagnosticSteps.compactMap { step in
                 if case .choice(let key, _, _, let opts) = step.kind, key == "sleep" {
                     return opts.first { $0.id == id }?.title
                 }
