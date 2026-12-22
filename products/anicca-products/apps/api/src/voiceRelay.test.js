@@ -229,3 +229,46 @@ it('does not discard a completed withdrawal request during asynchronous authenti
     pending.app.close();
   }
 });
+
+it.each(['reading the answer', 'writing the reply'])(
+  'requests one owner-bound stop when the caller leaves while %s',
+  async phase => {
+    vi.stubEnv('ANICCA_VOICE_START_ENABLED', '1');
+    const { voiceRouter } = await import('./routes/manager.js');
+    const { default: express } = await import('express');
+    let downstream;
+    const app = express().use(voiceRouter(async req => {
+      downstream = req.res;
+      if (phase === 'writing the reply') downstream.json = () => downstream.destroy();
+      return { sub: member };
+    }));
+    const pending = request(app).post('/session').send({ session_id: 'untrusted' });
+    upstream.mockImplementationOnce(async (_url, { signal }) => ({
+      status: 201,
+      async json() {
+        if (phase === 'reading the answer') {
+          const closed = once(downstream, 'close');
+          pending.abort();
+          await closed;
+          signal.throwIfAborted();
+        }
+        return { session_id: 'created-id', answer_sdp: 'not forwarded to stop' };
+      },
+    }));
+    pending.end(() => {});
+    try {
+      await vi.waitFor(() => expect(upstream).toHaveBeenCalledTimes(2), { timeout: 1000 });
+      const [[, start], [url, stop]] = upstream.mock.calls;
+      expect(String(url)).toBe(origin + '/manager/voice/live/stop');
+      expect(stop).toMatchObject({
+        method: 'POST', redirect: 'error',
+        headers: { Authorization: 'Bearer service', 'X-Manager-Subject': member },
+      });
+      expect(JSON.parse(stop.body)).toEqual({ session_id: 'created-id' });
+      expect(stop.signal).not.toBe(start.signal);
+      expect(stop.signal.aborted).toBe(false);
+    } finally {
+      pending.app.close();
+    }
+  },
+);
