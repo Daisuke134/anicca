@@ -1,4 +1,4 @@
-# ライブアプリ v13 キャプチャ用フロー(Daisuke依頼 12/5)。購入はしない。ペイウォールは既存アプリの RevenueCat 実画面。
+# ライブアプリ v13 の撮影用。架空名を使用し、購入はしない。
 appId: ai.anicca.app.ios
 ---
 - launchApp:
@@ -8,12 +8,12 @@ appId: ai.anicca.app.ios
       ANICCA_LANG: ja
       ANICCA_DIAGNOSTIC_INTAKE: "true"
 - extendedWaitUntil: { visible: { id: "v13-s00-continue" }, timeout: 60000 }
-- assertVisible: { text: "(?s)わたしはアニッチャ.*" } # 要素全体は「わたしはアニッチャ。\n話したいときは、ここに来てね」
+- assertVisible: { text: "(?s)わたしはアニッチャ.*" }
 - takeScreenshot: 01-welcome
 - tapOn: { id: "v13-s00-continue" }
 - extendedWaitUntil: { visible: { id: "v13-s01-input" }, timeout: 15000 }
 - tapOn: { id: "v13-s01-input" }
-- inputText: "ダイス"
+- inputText: "Sora"
 - takeScreenshot: 03-name
 - tapOn: { id: "v13-s01-continue" }
 - extendedWaitUntil: { visible: { id: "v13-s02-continue" }, timeout: 15000 }
@@ -144,7 +144,7 @@ appId: ai.anicca.app.ios
 - inputText: "こんにちは"
 - pressKey: Enter
 - takeScreenshot: 16-chat-typing-or-reply
-# Keep inline: CI renders standalone captures and removes assertVisible lines.
+# Keep inline: CI renders standalone captures for each language.
 - extendedWaitUntil:
     visible: { id: "v13-chat-reply", text: '(?s).*\S.*' }
     timeout: 25000
@@ -191,15 +191,19 @@ appId: ai.anicca.app.ios
 - tapOn: { id: "v13-iv-close" }
 - waitForAnimationToEnd
 - extendedWaitUntil: { visible: { id: "v13-ivtab-start" }, timeout: 10000 }
-- tapOn: { id: "v13-tab-2" }
+- tapOn: { id: "v13-tab-2", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "v13-future-title" }, timeout: 10000 }
-- extendedWaitUntil: { visible: { id: "v13-future-routine" }, timeout: 10000 }
+# Gate 10: FutureSupportView no longer asks for a routine or goal.
+- extendedWaitUntil: { visible: { id: "v13-future-guided-support" }, timeout: 25000 }
+- assertNotVisible: { id: "v13-future-routine" }
+- assertNotVisible: { id: "v13-future-goal" }
+- assertNotVisible: { id: "v13-future-current" }
+- assertNotVisible: { id: "v13-future-preview" }
 - assertNotVisible: { id: "v13-future-arm-mindful_silence" }
-- takeScreenshot: 57-future-routine
-- scrollUntilVisible:
-    element: { id: "v13-future-preview" }
-    direction: DOWN
-- takeScreenshot: 58-future-preview-entry
+- takeScreenshot: 57-future-support
+- tapOn: { id: "v13-future-open-chat", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 25000 }
+- takeScreenshot: 58-future-chat-return
 - tapOn: { id: "v13-tab-4" }
 - extendedWaitUntil: { visible: { id: "v13-growth-share" }, timeout: 10000 }
 - takeScreenshot: 56-growth
