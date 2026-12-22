@@ -100,17 +100,24 @@ export function voiceRouter(verifyMember) {
       if (!member) return res.status(401).json({ error: 'Member required' });
 
       // Revocation needs the current revision even while new grants are paused.
-      const grant = req.method === 'PUT' && req.body?.granted !== false;
-      const subject = process.env.ANICCA_VOICE_MEMBER_SUBJECT;
-      const canGrant = !!subject && subject === member.sub && process.env.MANAGER_LIVE_CONSENT === '1';
+      if (req.method === 'PUT' && typeof req.body?.granted !== 'boolean') {
+        return res.status(422).json({ error: 'Invalid consent change' });
+      }
+      const grant = req.method === 'PUT' && req.body.granted;
+      const service = process.env.MANAGER_SERVICE_TOKEN;
+      const live = process.env.MANAGER_LIVE_RELAY_TOKEN;
+      const eligible = member.sub === process.env.ANICCA_VOICE_MEMBER_SUBJECT &&
+        !!live && live === live.trim() && live !== service;
+      const canGrant = eligible && process.env.MANAGER_LIVE_CONSENT === '1';
       const canStart = canGrant && process.env.ANICCA_VOICE_START_ENABLED === '1';
       if ((grant && !canGrant) || (start && !canStart)) return failure();
 
       const base = process.env.MANAGER_PRODUCT_URL;
-      const service = process.env.MANAGER_SERVICE_TOKEN;
+      const token = start || grant || (req.method === 'GET' && eligible) ? live : service;
       if (!base || !service) return failure();
       if (res.destroyed && (start || grant || req.method === 'GET')) return;
-      let signal = AbortSignal.timeout(12000);
+      // Session creation allows 8s for the provider, then 5s to attach stop control.
+      let signal = AbortSignal.timeout(start ? 15_000 : 12_000);
       if (start) {
         const client = new AbortController();
         res.once('close', () => {
@@ -121,7 +128,7 @@ export function voiceRouter(verifyMember) {
       // Never replay a possibly accepted write. Stop and withdrawal outlive client disconnect.
       const response = await fetch(new URL('/manager/voice/live' + req.path, base), {
         method: req.method, signal, redirect: 'error',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + service,
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token,
           'X-Manager-Subject': member.sub },
         body: req.method === 'GET' ? undefined : JSON.stringify(req.body),
       });
