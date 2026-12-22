@@ -64,10 +64,21 @@ class TestInternalFlight(unittest.TestCase):
           if [[ "$1" == -exportOptionsPlist ]]; then
             python3 -c 'import plistlib,sys; d=plistlib.load(open(sys.argv[1],"rb")); print(d.get("destination","export"),d.get("testFlightInternalTestingOnly"),d.get("manageAppVersionAndBuildNumber"))' "$2" >> attempts
             if [[ "$2" == *InternalUpload.plist ]]; then
-              echo "private fixture $DELIVERY"
+              echo "private fixture"
+              echo "$DELIVERY"
               if [[ -n "$TMPDIR" ]]; then
-                mkdir -p "$TMPDIR/test.xcdistributionlogs"
-                echo "$DETAIL" > "$TMPDIR/test.xcdistributionlogs/IDEDistribution.verbose.log"
+                logs="$TMPDIR/test.xcdistributionlogs"
+                if [[ "$LINKS" == 1 ]]; then
+                  mkdir -p "$HOME/outside" "$logs"
+                  echo "$DETAIL" > "$HOME/outside/receipt.log"
+                  ln -s "$HOME/outside" "$TMPDIR/link.xcdistributionlogs"
+                  ln -s "$HOME/outside" "$logs/subdir"
+                  ln -s "$HOME/outside/receipt.log" "$logs/link.log"
+                  echo "$DETAIL" > "$TMPDIR/unrelated.log"
+                elif [[ -n "$DETAIL" ]]; then
+                  mkdir -p "$logs"
+                  echo "$DETAIL" > "$logs/IDEDistribution.verbose.log"
+                fi
               fi
             fi
             exit "${FAIL_EXPORT:-0}"
@@ -170,6 +181,25 @@ class TestInternalFlight(unittest.TestCase):
             self.assertIn(b"Signing provenance unverified", output)
             self.assertIn(b"Do not redispatch", output)
 
+    def test_receipt_requires_a_standalone_line(self):
+        self.prepare()
+        for line in (f"Failed Delivery UUID: {UPLOAD}", f"Delivery UUID: {UPLOAD}/xx",
+                     f"Delivery UUID: {UPLOAD} rejected", f"Delivery UUID: {UPLOAD}?lookup"):
+            with self.subTest(line=line):
+                output = self.check_step("Upload to TestFlight", False, DELIVERY=line)
+                self.assertNotIn(b"Sender candidate SHA256", output)
+                self.assertIn(b"distribution_logs=absent candidates=none", output)
+
+    def test_receipt_scope_and_normalization(self):
+        self.prepare()
+        line = f" \tdELivery uUID:\t{UPLOAD.upper()} \r"
+        output = self.check_step("Upload to TestFlight", DELIVERY=line, LINKS="1",
+                                 DETAIL=f"Delivery UUID: {UPLOAD.replace('a', 'c')}")
+        self.assertIn(b"distribution_logs=absent candidates=one", output)
+        self.assertIn(hashlib.sha256(f"{SHA}:{UPLOAD}".encode()).hexdigest().encode(), output)
+        output = self.check_step("Upload to TestFlight", DELIVERY=line, DETAIL=f"Delivery UUID: {UPLOAD}")
+        self.assertIn(b"distribution_logs=present candidates=one", output)
+
     def test_lookup_and_failed_request_are_not_delivery_candidates(self):
         self.prepare()
         for method in ("GET", "Failed PATCH"):
@@ -178,6 +208,7 @@ class TestInternalFlight(unittest.TestCase):
                                          DETAIL=f"{method} /v1/buildUploads/{UPLOAD}")
                 self.assertNotIn(b"Sender candidate SHA256", output)
                 self.assertIn(b"Do not redispatch", output)
+                self.assertIn(b"distribution_logs=present candidates=none", output)
         self.assertEqual((self.root / "attempts").read_text().splitlines(),
                          ["export True False", "upload True False", "upload True False"])
 
@@ -185,7 +216,10 @@ class TestInternalFlight(unittest.TestCase):
         self.prepare()
         for delivery in ("", f"Request UUID: {UPLOAD}", f"Delivery UUID: {UPLOAD}x",
                          f"Delivery UUID: {UPLOAD}\nDelivery UUID: {UPLOAD.replace('a', 'c')}"):
-            self.check_step("Upload to TestFlight", False, DELIVERY=delivery)
+            output = self.check_step("Upload to TestFlight", False, DELIVERY=delivery)
+            expected = b"multiple" if "\n" in delivery else b"none"
+            self.assertIn(b"distribution_logs=absent candidates=" + expected, output)
+            self.assertNotIn(b"Sender candidate SHA256", output)
         self.assertEqual((self.root / "attempts").read_text().splitlines(),
                          ["export True False"] + ["upload True False"] * 4)
 

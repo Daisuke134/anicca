@@ -271,15 +271,30 @@ jobs:
           from pathlib import Path
           root = Path(sys.argv[1])
           candidate = re.compile(
-              rb"\bDelivery UUID:\s*"
-              rb"([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?![\w-])", re.I)
+              rb"[ \t]*Delivery UUID:[ \t]*"
+              rb"([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})[ \t]*(?:\r?\n)?", re.I)
+          def upload_logs(folder, distribution=False):
+              for entry in folder.iterdir():
+                  if entry.is_symlink():
+                      continue
+                  if entry.is_dir():
+                      yield from upload_logs(entry, distribution or entry.name.endswith(".xcdistributionlogs"))
+                  elif entry == root / "internal-upload.log" or (distribution and entry.name.endswith(".log")):
+                      if entry.is_file():
+                          yield entry
+
           ids = set()
-          for log in [root / "internal-upload.log", *root.glob("**/*.xcdistributionlogs/**/*.log")]:
-              if log.is_symlink() or not log.is_file():
-                  continue
+          distribution_logs = "absent"
+          for log in upload_logs(root):
+              if log.parent != root:
+                  distribution_logs = "present"
               with log.open("rb") as stream:
                   for line in stream:
-                      ids.update(value.lower() for value in candidate.findall(line))
+                      match = candidate.fullmatch(line)
+                      if match:
+                          ids.add(match[1].lower())
+          count = ("none", "one", "multiple")[min(len(ids), 2)]
+          print(f"distribution_logs={distribution_logs} candidates={count}")
           if len(ids) != 1:
               sys.exit(1)
           digest = hashlib.sha256(os.environ["EXPECTED_SHA"].encode() + b":" + ids.pop())
@@ -288,7 +303,7 @@ jobs:
                 "and its unique related build. Do not redispatch or rerun this tag.")
           PYTHON
             then
-              echo "Delivery uncertain. Missing or ambiguous candidate. Do not redispatch or rerun this tag. Reconcile with Apple."
+              echo "Delivery uncertain. Do not redispatch or rerun this tag. Reconcile with Apple."
               exit 1
             fi
             exit 0
