@@ -57,6 +57,8 @@ The home routes introduce Manager, ManagerBench and Anicca with three cards. Kee
 
 The task overview follows search and category filters. Download the complete snapshot from the comparison page or read the embedded managerbench-data JSON. The export preserves task IDs, metric direction, units, samples, sources, notes, configuration names and original ranks. A rank is meaningful only within its task. Source licenses govern reuse. See benchmarks/managerbench/README.md for a local evaluation.
 
+On both comparison pages, keep the model name, score and bar legible on narrow screens, including a 320px phone at 200% zoom. People who cannot open a mail link can copy the address and localized subject from the quote section. Display the same subject that the link prefills. Retain the four prompts, privacy reminder and paid services link. This comparison page update keeps the homepage, game and benchmark data unchanged.
+
 ## River game on the homepage
 
 The English and Japanese homepages link to the published Let Go game at #let-go. Show the original river frame from /home/let-go.jpg (landing public assets), the hold and release interaction and the optional play versus wait comparison. Ordinary play and device-only reflection stay separate from evaluation. Never infer relief from completion or media reach. Check both homepages and the immutable release after publication. The 30-second gameplay clip and the original mechanic follow the game's own walkthrough. No conversion baseline is available.
