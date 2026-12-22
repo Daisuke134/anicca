@@ -6,11 +6,17 @@ on:
   workflow_dispatch:
     inputs:
       lang:
-        description: 'Simulator language (ja, en, es, fr, de, pt-BR)'
+        type: string
+        description: 'Simulator language (ja, en, es, fr, de, pt-BR) or remaining (non-ja store chat only)'
         default: 'ja'
       paywall_mock:
+        type: string
         description: 'yes = verification-only stand-in StoreKit products so the paywall layout renders (never shipped)'
         default: 'no'
+      store_chat:
+        description: 'Capture the normal first chat on main, with paywall_mock=no'
+        type: boolean
+        default: false
   push:
     branches: [feat/v13-into-live-app]
     paths:
@@ -22,6 +28,7 @@ permissions:
 
 jobs:
   capture:
+    if: ${{ !inputs.store_chat }}
     runs-on: macos-15-intel
     timeout-minutes: 90
     defaults:
@@ -149,4 +156,42 @@ jobs:
             apps/mobile/anicca-ios/out/config-source.txt
             apps/mobile/anicca-ios/out/source.txt
             apps/mobile/anicca-ios/out/status.txt
+          retention-days: 7
+
+  store-chat:
+    if: github.repository == 'Daisuke134/anicca' && github.event_name == 'workflow_dispatch' && inputs.store_chat && github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 150
+    defaults:
+      run:
+        working-directory: apps/mobile/anicca-ios
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: apps/mobile/anicca-ios
+      - name: Require the actual Release configuration
+        env:
+          ANICCA_PRODUCTION_XCCONFIG_B64: ${{ secrets.ANICCA_E2E_XCCONFIG_B64 }}
+          MOCK: ${{ inputs.paywall_mock }}
+        run: |
+          set -euo pipefail
+          test "$MOCK" = no
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          bash ci_scripts/ci_post_clone.sh
+          cp Configs/Production.xcconfig Configs/Staging.xcconfig
+      - name: Test fresh chat and export the originals
+        env:
+          LISTING_LANG: ${{ inputs.lang }}
+        run: bash scripts/capture-chat-shots.sh "$LISTING_LANG"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v13-store-chat-${{ github.run_id }}
+          path: |
+            apps/mobile/anicca-ios/listing/source.txt
+            apps/mobile/anicca-ios/listing/*/15-chat-landing.png
+            apps/mobile/anicca-ios/listing/*/16b-chat-reply.png
+          if-no-files-found: error
           retention-days: 7
