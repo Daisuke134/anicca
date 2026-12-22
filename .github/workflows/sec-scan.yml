@@ -31,7 +31,7 @@ jobs:
   # test_*.py set.
   loop-control-registry-a:
     name: Loop control registry shard A (a-l)
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -48,7 +48,7 @@ jobs:
 
   loop-control-registry-b:
     name: Loop control registry shard B (m-z)
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -65,7 +65,7 @@ jobs:
 
   loop-control-storage:
     name: Loop control storage shard
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -100,7 +100,7 @@ jobs:
 
   loop-control-contracts:
     name: Loop control platform contracts shard
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - name: Verify macOS runner architecture

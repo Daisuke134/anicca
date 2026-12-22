@@ -26853,3 +26853,7 @@ flowchart TD
 **現在cursor:** LC04（sourceと本番配備の対応を公式readbackで棚卸し）→LC05（契約内の必要機能）→LC06（提供の適用範囲）。Naïve担当はLC58、Maritime大会参加の確認はLC63を独立して進められる。顧客課金はLC27以降、外部顧客の有料成果はLC54以降で未完。文書上のLC01–03のみ完了、実装・運用の63項目は未完。優勝・YC採択・外部SaaS売上・利用者の黒字は未達/未確認のまま。
 
 **一次資料の取得証跡:** `docs/research/cloud-market-20261106/single-runtime-sources.json`。以前の市場比較API証跡は同directoryの`public-readbacks.json`に残すが、本商品の一般提供/顧客課金の成功証拠にはしない。現行の「二本番runtime」TODO/N01–N12/M01–M06はこの66項目へ置換し、並行した別の実行キューにしない。
+
+## Security Scan の macOS 実行環境
+
+[割り当て前に取り消されたストレージ検査](https://github.com/Daisuke134/anicca/actions/runs/51028223820/job/157587907635)を受け、レジストリ A・B、ストレージ、プラットフォーム契約の4ジョブに[標準の macOS 26 arm64](https://github.com/actions/runner-images/blob/main/README.md)を指定する。ジョブ名、依存関係、arm64 の検証、Python 3.14 と各テスト命令を維持する。対象 PR で4ジョブへの割り当てと集約チェックの成功を確認する。
