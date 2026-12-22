@@ -127,8 +127,8 @@ class TestInternalFlight(unittest.TestCase):
                 ipa.writestr(path + "/fixture.plist", plistlib.dumps(signed))
         self.check_step("Export IPA for App Store Connect")
 
-    def test_only_internal_qa_moves_to_macos_26(self):
-        self.assertEqual(self.runner, "${{ inputs.marketing_version == '1.12.6' && 'macos-26' || 'macos-15' }}")
+    def test_only_internal_qa_uses_intel_image(self):
+        self.assertEqual(self.runner, "${{ inputs.marketing_version == '1.12.6' && 'macos-15-intel' || 'macos-15' }}")
 
     def test_archive_uses_no_apple_account_for_internal_only(self):
         self.tool("xcodebuild", 'printf "%s\\n" "$@" > archive.args')
