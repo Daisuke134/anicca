@@ -40,6 +40,8 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - name: Verify release commit
+        env:
+          GH_TOKEN: ${{ inputs.qa_build_number == '202612222055' && github.token || '' }}
         run: |
           set -euo pipefail
           [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
@@ -57,6 +59,12 @@ jobs:
             [[ "$GITHUB_WORKFLOW_REF" == "$GITHUB_REPOSITORY/.github/workflows/anicca-ios-publish-testflight.yml@$release_ref" ]] || exit 1
             [[ "$(git rev-parse HEAD:apps/mobile/anicca-ios)" == c224d39f58be5429dbf6c3ffbe4c4ca48b97d004 ]] || exit 1
             [[ "$(git ls-remote --exit-code --refs origin "$release_ref")" == "$EXPECTED_SHA"$'\t'"$release_ref" ]] || exit 1
+            if [[ "$BUILD_NUMBER" == 202612222055 ]]; then
+              match=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/anicca-ios-publish-testflight.yml/runs?branch=${release_ref#refs/tags/}&event=workflow_dispatch&per_page=1" \
+                --jq 'select(.total_count == 1) | .workflow_runs[] | [.id, .head_sha] | join(":")')
+              unset GH_TOKEN
+              [[ "$match" == "$GITHUB_RUN_ID:$EXPECTED_SHA" ]] || exit 1
+            fi
           else
             [[ "$MARKETING_VERSION" == 1.12.5 && "$GITHUB_REF" != refs/tags/r02-internal-* && "$GITHUB_REF" != refs/tags/r02-store-* &&
                "$BUILD_NUMBER" != 202612220901 && "$BUILD_NUMBER" != 202612221306 && "$BUILD_NUMBER" != 202612221352 && "$BUILD_NUMBER" != 202612221707 && "$BUILD_NUMBER" != 202612221835 && "$BUILD_NUMBER" != 202612222055 ]] || exit 1

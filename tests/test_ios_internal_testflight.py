@@ -158,12 +158,12 @@ class TestInternalFlight(unittest.TestCase):
                        {"GITHUB_WORKFLOW_REF": "other"}, {"GITHUB_WORKFLOW_SHA": "b"*40},
                        {"BUILD_NUMBER": "202612221835"}, {"BUILD_NUMBER": "202612222056"},
                        {"EXPECTED_SHA": "b"*40}, {"REMOTE": "b"*40}, {"TREE": "b"*40},
+                       {"RUN_MATCH": ""}, {"RUN_MATCH": f"99:{SHA}"}, {"RUN_MATCH": "123:"+"b"*40},
                        {"GITHUB_RUN_ATTEMPT": "2"}, {"GITHUB_EVENT_NAME": "push"}):
             with self.subTest(**change):
                 self.check_step("Verify release commit", False, **change)
                 self.check_step("Upload to TestFlight", False, **change)
-        for change in ({"RUN_MATCH": ""}, {"RUN_MATCH": f"99:{SHA}"}, {"RUN_MATCH": "123:"+"b"*40},
-                       {"AUTHORITY": "Apple Development"}, {"CDHASH": "e"*40}):
+        for change in ({"AUTHORITY": "Apple Development"}, {"CDHASH": "e"*40}):
             self.check_step("Upload to TestFlight", False, **change)
         self.tool("gh", 'printf x >> build/ipa/test.ipa\necho "123:$GITHUB_SHA"')
         self.check_step("Upload to TestFlight", False)
