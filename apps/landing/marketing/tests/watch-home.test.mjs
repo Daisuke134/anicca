@@ -12,6 +12,8 @@ for (const locale of ['en', 'ja']) {
                        'https://www.youtube.com/channel/UCFGkrtiSTni-AZ9DUY6Q5EA/streams']) {
       assert.ok(card.includes('<a href="' + url + '">'), url);
     }
+    const replay = locale === 'ja' ? '配信の録画を見る' : 'Watch the replay';
+    assert.ok(card.includes('<a href="https://www.youtube.com/watch?v=AxYXImQY-2o">' + replay + '</a>'), replay);
     assert.equal(card.split('/streams"').length - 1, 1);
     assert.doesNotMatch(card, /\/live"|live now|配信中/i);
     assert.equal((html.match(/<iframe/gi) || []).length, locale === 'ja' ? 1 : 0);
