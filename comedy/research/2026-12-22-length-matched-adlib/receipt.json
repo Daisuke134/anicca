@@ -1,0 +1,77 @@
+{
+  "status": "PARTIAL_NO_PROMOTION",
+  "source_commit": "aa456b399d3552cb2858837fe6aec21458f7ba00",
+  "source_blob": "dd0d1f3d323df7743157d3494a162e277aeef729",
+  "source_sha256": "ea87c13616f0ae7a94ce83abeb48a6dbf2699b2380aa522a65940377cba44e43",
+  "skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "main": "2fe9fc175c2f0adb6be32961cb76b359e2bdb730",
+  "new_lines": 6,
+  "lengths": [
+    {
+      "id": "queue",
+      "planned": 19,
+      "adapted": 39,
+      "matched": 19
+    },
+    {
+      "id": "backup",
+      "planned": 25,
+      "adapted": 31,
+      "matched": 25
+    },
+    {
+      "id": "fitness",
+      "planned": 21,
+      "adapted": 34,
+      "matched": 21
+    },
+    {
+      "id": "exam",
+      "planned": 25,
+      "adapted": 33,
+      "matched": 25
+    },
+    {
+      "id": "luggage",
+      "planned": 30,
+      "adapted": 29,
+      "matched": 30
+    },
+    {
+      "id": "speech",
+      "planned": 28,
+      "adapted": 33,
+      "matched": 28
+    }
+  ],
+  "mean": {
+    "planned": 24.666666666666668,
+    "adapted": 33.166666666666664,
+    "matched": 24.666666666666668
+  },
+  "unique_pairs": 18,
+  "panels": 6,
+  "pair_presentations": 36,
+  "answer_presentations": 72,
+  "python_normal_and_O": "executed locally, exit 0 both",
+  "local_code_sha256": "6309968a75f69e00d6b425ec49da14cb57b455249f63f2dbeec04aea83170a0c",
+  "local_review_sha256": "b993df8f4d489d0f2efd2d5b3599bcf8d99e7b9f4f06e8d1e7a37599e71e18dc",
+  "local_receipt_sha256": "97acb20efdc0114614e4cb7a0ed497fa2859b6b3255d5ca1c2ac8ddcf7ded472",
+  "source_model": "GPT-6.2 chat author, exact build/settings unavailable; no independent call",
+  "split": "reused original fictional development only; no train/dev contamination claim for unknown other datasets; no independent holdout",
+  "rights": "original chat-generated fiction, no third-party dataset, publish OFF pending release review",
+  "human_ratings": 0,
+  "judge_ratings": 0,
+  "open_weight_inferences": 0,
+  "training_runs": 0,
+  "additional_paid_resources": 0,
+  "blockers": [
+    "Desktop Commander monthly usage paused, do not retry; local HF DNS failure, no model cache, transformers or tokenizers"
+  ],
+  "limitations": [
+    "length in Unicode code points not tokens or spoken duration",
+    "rewriting also changes wording/mechanism emphasis",
+    "same author saw all contexts",
+    "not six independent human observations"
+  ]
+}
