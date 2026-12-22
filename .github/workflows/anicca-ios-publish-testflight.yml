@@ -8,16 +8,17 @@ on:
         required: true
         type: string
       qa_build_number:
-        description: "Device QA build number (internal 1.12.6 requires 202612221835)"
+        description: "Device QA build number (1.12.6 internal 202612221835 or store 202612222055)"
         required: true
         type: string
       marketing_version:
-        description: "Device QA version (1.12.5 or internal-only 1.12.6)"
+        description: "Device QA version (1.12.5 or pinned 1.12.6)"
         required: true
         type: string
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   publish_testflight:
@@ -44,17 +45,21 @@ jobs:
           [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
           [[ "$EXPECTED_SHA" == "$GITHUB_SHA" ]] || exit 1
           [[ "$EXPECTED_SHA" == "$(git rev-parse HEAD)" ]] || exit 1
-          internal_ref=refs/tags/r02-internal-1.12.6-202612221835
           if [[ "$MARKETING_VERSION" == 1.12.6 ]]; then
-            [[ "$BUILD_NUMBER" == 202612221835 && "$GITHUB_REF" == "$internal_ref" ]] || exit 1
+            case "$BUILD_NUMBER" in
+              202612221835) release_ref=refs/tags/r02-internal-1.12.6-202612221835 ;;
+              202612222055) release_ref=refs/tags/r02-store-1.12.6-202612222055 ;;
+              *) exit 1 ;;
+            esac
+            [[ "$GITHUB_REF" == "$release_ref" ]] || exit 1
             [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_RUN_ATTEMPT" == 1 ]] || exit 1
             [[ "$GITHUB_REPOSITORY" == Daisuke134/anicca && "$GITHUB_WORKFLOW_SHA" == "$EXPECTED_SHA" ]] || exit 1
-            [[ "$GITHUB_WORKFLOW_REF" == "$GITHUB_REPOSITORY/.github/workflows/anicca-ios-publish-testflight.yml@$internal_ref" ]] || exit 1
+            [[ "$GITHUB_WORKFLOW_REF" == "$GITHUB_REPOSITORY/.github/workflows/anicca-ios-publish-testflight.yml@$release_ref" ]] || exit 1
             [[ "$(git rev-parse HEAD:apps/mobile/anicca-ios)" == c224d39f58be5429dbf6c3ffbe4c4ca48b97d004 ]] || exit 1
-            [[ "$(git ls-remote --exit-code --refs origin "$internal_ref")" == "$EXPECTED_SHA"$'\t'"$internal_ref" ]] || exit 1
+            [[ "$(git ls-remote --exit-code --refs origin "$release_ref")" == "$EXPECTED_SHA"$'\t'"$release_ref" ]] || exit 1
           else
-            [[ "$MARKETING_VERSION" == 1.12.5 && "$GITHUB_REF" != refs/tags/r02-internal-* &&
-               "$BUILD_NUMBER" != 202612220901 && "$BUILD_NUMBER" != 202612221306 && "$BUILD_NUMBER" != 202612221352 && "$BUILD_NUMBER" != 202612221707 && "$BUILD_NUMBER" != 202612221835 ]] || exit 1
+            [[ "$MARKETING_VERSION" == 1.12.5 && "$GITHUB_REF" != refs/tags/r02-internal-* && "$GITHUB_REF" != refs/tags/r02-store-* &&
+               "$BUILD_NUMBER" != 202612220901 && "$BUILD_NUMBER" != 202612221306 && "$BUILD_NUMBER" != 202612221352 && "$BUILD_NUMBER" != 202612221707 && "$BUILD_NUMBER" != 202612221835 && "$BUILD_NUMBER" != 202612222055 ]] || exit 1
           fi
           [[ "$BUILD_NUMBER" =~ ^[0-9]{12}$ ]] || exit 1
           [[ "$BUILD_NUMBER" > "202612192034" ]] || exit 1
@@ -143,7 +148,9 @@ jobs:
             cdhash=$(codesign --display --verbose=4 "${apps[0]}" 2>&1 | sed -n 's/^CDHash=//p')
             [[ "$cdhash" =~ ^[a-f0-9]{40}$ ]] || exit 1
             echo "$cdhash" > build/archive.cdhash
-            plutil -insert testFlightInternalTestingOnly -bool YES build/ExportOptions.CI.plist
+            if [[ "$BUILD_NUMBER" != 202612222055 ]]; then
+              plutil -insert testFlightInternalTestingOnly -bool YES build/ExportOptions.CI.plist
+            fi
             plutil -insert manageAppVersionAndBuildNumber -bool NO build/ExportOptions.CI.plist
             plutil -insert destination -string export build/ExportOptions.CI.plist
             shasum -a 256 build/ExportOptions.CI.plist > build/options.sha256
@@ -162,6 +169,7 @@ jobs:
 
       - name: Upload to TestFlight
         env:
+          GH_TOKEN: ${{ inputs.qa_build_number == '202612222055' && github.token || '' }}
           ANICCA_RELEASE_PROFILE_SHA256: ${{ secrets.ANICCA_RELEASE_PROFILE_SHA256 }}
         run: |
           set -euo pipefail
@@ -171,6 +179,9 @@ jobs:
           [[ ${#ipas[@]} == 1 ]] || { echo "Expected exactly one IPA"; exit 1; }
           IPA="${ipas[0]}"
           [[ -f "$IPA" && ! -L "$IPA" ]] || exit 1
+          if [[ "$BUILD_NUMBER" == 202612222055 ]]; then
+            inspected=$(shasum -a 256 "$IPA")
+          fi
           python3 - "$IPA" <<'PYTHON'
           import hashlib, hmac, os, plistlib, re, sys, zipfile
           with zipfile.ZipFile(sys.argv[1]) as archive:
@@ -211,7 +222,7 @@ jobs:
                   for target in targets:
                       ident = plistlib.loads((target / "Info.plist").read_bytes())["CFBundleIdentifier"]
                       if target.is_symlink() or (ident != bundle if target == main else ident not in remaining):
-                          sys.exit("Unexpected internal export target")
+                          sys.exit("Unexpected distribution export target")
                       remaining.discard(ident)
                       subprocess.run(["codesign", "--verify", "--deep", "--strict",
                                       "-R=anchor apple generic", target], check=True)
@@ -234,17 +245,30 @@ jobs:
                   if remaining:
                       sys.exit("Missing signed extension")
               options = plistlib.loads(Path("build/ExportOptions.CI.plist").read_bytes())
-              if (options.get("testFlightInternalTestingOnly") is not True
+              store = expected["CFBundleVersion"] == "202612222055"
+              audience_ok = ("testFlightInternalTestingOnly" not in options if store
+                             else options.get("testFlightInternalTestingOnly") is True)
+              if (not audience_ok
                       or options.get("manageAppVersionAndBuildNumber") is not False
                       or options.get("method") != "app-store-connect" or options.get("destination") != "export"):
-                  sys.exit("Unexpected internal export settings")
-              options["destination"] = "upload"
-              Path("build/InternalUpload.plist").write_bytes(plistlib.dumps(options))
+                  sys.exit("Unexpected distribution export settings")
+              if not store:
+                  options["destination"] = "upload"
+                  Path("build/InternalUpload.plist").write_bytes(plistlib.dumps(options))
           PYTHON
           unset ANICCA_RELEASE_PROFILE_SHA256
           echo "Verified $EXPECTED_SHA version $MARKETING_VERSION build $BUILD_NUMBER"
           if [[ "$MARKETING_VERSION" == 1.12.6 ]]; then
-            [[ "$BUILD_NUMBER" == 202612221835 && "$GITHUB_REF" == refs/tags/r02-internal-1.12.6-202612221835 ]] || exit 1
+            case "$BUILD_NUMBER" in
+              202612221835) release_ref=refs/tags/r02-internal-1.12.6-202612221835 ;;
+              202612222055) release_ref=refs/tags/r02-store-1.12.6-202612222055 ;;
+              *) exit 1 ;;
+            esac
+            [[ "$GITHUB_REF" == "$release_ref" ]] || exit 1
+            [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_RUN_ATTEMPT" == 1 ]] || exit 1
+            [[ "$GITHUB_REPOSITORY" == Daisuke134/anicca && "$GITHUB_WORKFLOW_SHA" == "$EXPECTED_SHA" ]] || exit 1
+            [[ "$GITHUB_WORKFLOW_REF" == "$GITHUB_REPOSITORY/.github/workflows/anicca-ios-publish-testflight.yml@$release_ref" ]] || exit 1
+            [[ "$(git rev-parse HEAD:apps/mobile/anicca-ios)" == c224d39f58be5429dbf6c3ffbe4c4ca48b97d004 ]] || exit 1
             [[ "$EXPECTED_SHA" == "$GITHUB_SHA" ]] || exit 1
             [[ "$(git ls-remote --exit-code --refs origin "$GITHUB_REF")" == "$EXPECTED_SHA"$'\t'"$GITHUB_REF" ]] || exit 1
             shasum -a 256 -c build/options.sha256
@@ -253,19 +277,34 @@ jobs:
             codesign --verify --deep --strict "${apps[0]}"
             cdhash=$(codesign --display --verbose=4 "${apps[0]}" 2>&1 | sed -n 's/^CDHash=//p')
             [[ "$cdhash" == "$(<build/archive.cdhash)" && "$cdhash" =~ ^[a-f0-9]{40}$ ]] || exit 1
-            # Upload from the same archive with Xcode's internal-only option. No altool fallback.
             upload_tmp=$(mktemp -d)
             trap 'rm -rf -- "$upload_tmp"' EXIT
-            TMPDIR="$upload_tmp/" xcodebuild -exportArchive \
-              -archivePath "$PWD/build/aniccaios.xcarchive" \
-              -exportOptionsPlist "$PWD/build/InternalUpload.plist" \
-              -allowProvisioningUpdates \
-              -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
-              -authenticationKeyID "$ASC_KEY_ID" \
-              -authenticationKeyIssuerID "$ASC_ISSUER_ID" >"$upload_tmp/internal-upload.log" 2>&1 || {
-                echo "Internal delivery uncertain. Do not redispatch or rerun this tag. Reconcile with Apple."
-                exit 1
-              }
+            if [[ "$BUILD_NUMBER" == 202612222055 ]]; then
+              # A fresh dispatch also has attempt 1. Do not send if this tag has another run.
+              match=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/anicca-ios-publish-testflight.yml/runs?branch=${release_ref#refs/tags/}&event=workflow_dispatch&per_page=1" \
+                --jq 'select(.total_count == 1) | .workflow_runs[] | [.id, .head_sha] | join(":")')
+              unset GH_TOKEN
+              [[ "$match" == "$GITHUB_RUN_ID:$EXPECTED_SHA" ]] || exit 1
+              [[ "$(shasum -a 256 "$IPA")" == "$inspected" ]] || exit 1
+              echo "Verified IPA SHA256 ${inspected%% *}"
+              xcrun altool --upload-app -f "$IPA" -t ios \
+                --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" >"$upload_tmp/sender.log" 2>&1 || {
+                  echo "Store delivery uncertain. Do not redispatch or rerun this tag. Reconcile with Apple."
+                  exit 1
+                }
+            else
+              # Xcode internal-only upload from the same archive. No fallback.
+              TMPDIR="$upload_tmp/" xcodebuild -exportArchive \
+                -archivePath "$PWD/build/aniccaios.xcarchive" \
+                -exportOptionsPlist "$PWD/build/InternalUpload.plist" \
+                -allowProvisioningUpdates \
+                -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
+                -authenticationKeyID "$ASC_KEY_ID" \
+                -authenticationKeyIssuerID "$ASC_ISSUER_ID" >"$upload_tmp/sender.log" 2>&1 || {
+                  echo "Internal delivery uncertain. Do not redispatch or rerun this tag. Reconcile with Apple."
+                  exit 1
+                }
+            fi
             if ! python3 - "$upload_tmp" 2>/dev/null <<'PYTHON'
           import hashlib, os, re, sys
           from pathlib import Path
@@ -279,7 +318,7 @@ jobs:
                       continue
                   if entry.is_dir():
                       yield from upload_logs(entry, distribution or entry.name.endswith(".xcdistributionlogs"))
-                  elif entry == root / "internal-upload.log" or (distribution and entry.name.endswith(".log")):
+                  elif entry == root / "sender.log" or (distribution and entry.name.endswith(".log")):
                       if entry.is_file():
                           yield entry
 
@@ -308,8 +347,8 @@ jobs:
             fi
             exit 0
           fi
-          [[ "$MARKETING_VERSION" == 1.12.5 && "$GITHUB_REF" != refs/tags/r02-internal-* &&
-             "$BUILD_NUMBER" != 202612220901 && "$BUILD_NUMBER" != 202612221306 && "$BUILD_NUMBER" != 202612221352 && "$BUILD_NUMBER" != 202612221707 && "$BUILD_NUMBER" != 202612221835 ]] || exit 1
+          [[ "$MARKETING_VERSION" == 1.12.5 && "$GITHUB_REF" != refs/tags/r02-internal-* && "$GITHUB_REF" != refs/tags/r02-store-* &&
+             "$BUILD_NUMBER" != 202612220901 && "$BUILD_NUMBER" != 202612221306 && "$BUILD_NUMBER" != 202612221352 && "$BUILD_NUMBER" != 202612221707 && "$BUILD_NUMBER" != 202612221835 && "$BUILD_NUMBER" != 202612222055 ]] || exit 1
           shasum -a 256 "$IPA"
           xcrun altool --upload-app -f "$IPA" -t ios \
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"

@@ -11,6 +11,7 @@ import zipfile
 
 WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/anicca-ios-publish-testflight.yml"
 TAG = "refs/tags/r02-internal-1.12.6-202612221835"
+STORE = "refs/tags/r02-store-1.12.6-202612222055"
 TREE = "c224d39f58be5429dbf6c3ffbe4c4ca48b97d004"
 SHA = "a" * 40
 UPLOAD = "12345678-abcd-4321-a123-123456789abc"
@@ -127,7 +128,58 @@ class TestInternalFlight(unittest.TestCase):
                 ipa.writestr(path + "/fixture.plist", plistlib.dumps(signed))
         self.check_step("Export IPA for App Store Connect")
 
-    def test_only_internal_qa_moves_to_macos_26(self):
+    def use_store(self):
+        self.env.update(BUILD_NUMBER="202612222055", GITHUB_REF=STORE, GITHUB_RUN_ID="123",
+                        GITHUB_WORKFLOW_REF=f"Daisuke134/anicca/.github/workflows/{WORKFLOW.name}@{STORE}")
+        self.tool("gh", '''[[ "$1" == api && "$2" == "repos/Daisuke134/anicca/actions/workflows/anicca-ios-publish-testflight.yml/runs?branch=r02-store-1.12.6-202612222055&event=workflow_dispatch&per_page=1" ]] || exit 66
+        echo "${RUN_MATCH-123:$GITHUB_SHA}"''')
+        self.tool("xcrun", '''echo altool >> attempts
+        [[ "$*" == "altool --upload-app -f build/ipa/test.ipa -t ios --apiKey fixture --apiIssuer fixture" ]] || exit 67
+        echo "private fixture" >&2
+        echo "$DELIVERY"
+        exit "${FAIL_UPLOAD:-0}"''')
+
+    def test_store_upload_uses_inspected_file_without_internal_export(self):
+        self.use_store()
+        self.check_step("Verify release commit")
+        self.prepare()
+        output = self.check_step("Upload to TestFlight")
+        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export None False", "altool"])
+        self.assertFalse((self.root / "build/InternalUpload.plist").exists())
+        self.assertCountEqual((self.root / "verified").read_text().splitlines(),
+                              ["Test.app", "AniccaWidget.appex", "AniccaNotificationService.appex"])
+        self.assertIn(hashlib.sha256((self.root / "build/ipa/test.ipa").read_bytes()).hexdigest().encode(), output)
+        self.assertIn(hashlib.sha256(f"{SHA}:{UPLOAD}".encode()).hexdigest().encode(), output)
+
+    def test_store_rejects_wrong_source_and_duplicate_dispatch(self):
+        self.use_store()
+        self.prepare()
+        for change in ({"GITHUB_REF": TAG}, {"GITHUB_REF": "refs/heads/main"},
+                       {"GITHUB_WORKFLOW_REF": "other"}, {"GITHUB_WORKFLOW_SHA": "b"*40},
+                       {"BUILD_NUMBER": "202612221835"}, {"BUILD_NUMBER": "202612222056"},
+                       {"EXPECTED_SHA": "b"*40}, {"REMOTE": "b"*40}, {"TREE": "b"*40},
+                       {"GITHUB_RUN_ATTEMPT": "2"}, {"GITHUB_EVENT_NAME": "push"}):
+            with self.subTest(**change):
+                self.check_step("Verify release commit", False, **change)
+                self.check_step("Upload to TestFlight", False, **change)
+        for change in ({"RUN_MATCH": ""}, {"RUN_MATCH": f"99:{SHA}"}, {"RUN_MATCH": "123:"+"b"*40},
+                       {"AUTHORITY": "Apple Development"}, {"CDHASH": "e"*40}):
+            self.check_step("Upload to TestFlight", False, **change)
+        self.tool("gh", 'printf x >> build/ipa/test.ipa\necho "123:$GITHUB_SHA"')
+        self.check_step("Upload to TestFlight", False)
+        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export None False"])
+
+    def test_store_never_retries_or_falls_back(self):
+        self.use_store()
+        self.prepare()
+        for change in ({"DELIVERY": ""}, {"FAIL_UPLOAD": "1"}):
+            output = self.check_step("Upload to TestFlight", False, **change)
+            self.assertNotIn(b"Sender candidate SHA256", output)
+            self.assertIn(b"Do not redispatch", output)
+        self.assertEqual((self.root / "attempts").read_text().splitlines(),
+                         ["export None False", "altool", "altool"])
+
+    def test_1_12_6_uses_macos_26(self):
         self.assertEqual(self.runner, "${{ inputs.marketing_version == '1.12.6' && 'macos-26' || 'macos-15' }}")
 
     def test_archive_uses_no_apple_account_for_internal_only(self):
@@ -233,7 +285,8 @@ class TestInternalFlight(unittest.TestCase):
         self.env.update(MARKETING_VERSION="1.12.5", BUILD_NUMBER="202612211035", GITHUB_REF="refs/heads/main")
         for change in ({"BUILD_NUMBER": "202612220901"}, {"BUILD_NUMBER": "202612221306"},
                        {"BUILD_NUMBER": "202612221352"}, {"BUILD_NUMBER": "202612221707"},
-                       {"BUILD_NUMBER": "202612221835"},
+                       {"BUILD_NUMBER": "202612221835"}, {"BUILD_NUMBER": "202612222055"},
+                       {"GITHUB_REF": STORE},
                        {"GITHUB_REF": "refs/tags/r02-internal-1.12.6-202612220901"},
                        {"GITHUB_REF": TAG}, {"GITHUB_REF": "refs/tags/r02-internal-future"}):
             with self.subTest(**change):
@@ -242,7 +295,7 @@ class TestInternalFlight(unittest.TestCase):
                 self.prepare()
                 self.check_step("Upload to TestFlight", False, **change)
                 self.env["BUILD_NUMBER"] = "202612211035"
-        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export None None"] * 8)
+        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export None None"] * 10)
 
     def test_previous_internal_tuple_is_retired(self):
         for number, tree in (("202612220901", "c2735392755911e045451551cfac1b201b912ac8"),
