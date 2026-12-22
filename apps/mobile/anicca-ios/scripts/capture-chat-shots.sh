@@ -14,10 +14,11 @@ for lang in "${languages[@]}"; do
   [[ $seen != *",$lang,"* ]] || invalid
   seen+="$lang,"
 done
+command -v xcbeautify >/dev/null || { echo 'Missing xcbeautify' >&2; exit 1; }
 work=$(mktemp -d "${RUNNER_TEMP:?}/chat-listing.XXXXXXXX")
 mkdir listing
 git rev-parse HEAD > listing/source.txt
-runtime=$(xcrun simctl list runtimes available --json | python3 -c '
+runtime=$(xcrun simctl list runtimes available --json 2>/dev/null | python3 -c '
 import json, sys
 print([x["identifier"] for x in json.load(sys.stdin)["runtimes"] if x["name"].startswith("iOS")][-1])')
 test_args=(-project aniccaios.xcodeproj -scheme aniccaios -testPlan OnboardingTap
@@ -31,10 +32,10 @@ capture() (
   set -euo pipefail
   lang=$1
   result="$work/$lang.xcresult"
-  udid=$(xcrun simctl create "Listing-$lang" com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro-Max "$runtime")
-  trap 'xcrun simctl shutdown "$udid" || true; xcrun simctl delete "$udid"' EXIT
-  xcrun simctl bootstatus "$udid" -b
-  xcrun simctl status_bar "$udid" override --time '9:41' --batteryState charged --batteryLevel 100
+  udid=$(xcrun simctl create "Listing-$lang" com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro-Max "$runtime" 2>/dev/null)
+  trap 'xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true; xcrun simctl delete "$udid" >/dev/null 2>&1' EXIT
+  xcrun simctl bootstatus "$udid" -b >/dev/null 2>&1
+  xcrun simctl status_bar "$udid" override --time '9:41' --batteryState charged --batteryLevel 100 >/dev/null 2>&1
   # Allow only source locations through. Preserve xcodebuild's status via pipefail.
   NSUnbufferedIO=YES TEST_RUNNER_ANICCA_LISTING_LOCALE="$lang" xcodebuild test-without-building "${test_args[@]}" \
     -destination "platform=iOS Simulator,id=$udid" -resultBundlePath "$result" 2>&1 |

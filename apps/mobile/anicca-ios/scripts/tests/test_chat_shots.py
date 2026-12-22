@@ -116,7 +116,9 @@ class ChatShots(unittest.TestCase):
                                       capture_output=True, text=True)
 
             tool("git", "echo revision")
-            tool("xcrun", """case "$2" in
+            tool("xcrun", """echo 'sensitive device details' >&2
+              case "$2" in
+              bootstatus|status_bar|shutdown) echo 'sensitive device details' ;;
               list) echo '{"runtimes":[{"name":"iOS","identifier":"test"}]}' ;;
               create) echo "$3" >> devices; echo "$3" ;;
               delete) echo "$3" >> cleanup ;;
