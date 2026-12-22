@@ -31,6 +31,7 @@ import FoundationNetworking
 struct VoiceBrokerNoRedirect {}
 @MainActor struct Transport {
     static var responses = [Int]()
+    static var paused = false
     static var methods = [String]()
     init(configuration: URLSessionConfiguration, delegate: VoiceBrokerNoRedirect, delegateQueue: OperationQueue?) {}
     func finishTasksAndInvalidate() {}
@@ -38,7 +39,15 @@ struct VoiceBrokerNoRedirect {}
         Self.methods.append(request.httpMethod!)
         let status = Self.responses.removeFirst()
         if status == 0 { throw URLError(.timedOut) }
-        return (Data(#"{"version":"live-audio-v1","granted":false,"revision":null}"#.utf8),
+        let body: String
+        if Self.paused && request.httpMethod == "GET" {
+            body = #"{"version":"live-audio-v1","granted":true,"revision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","call_available":false}"#
+        } else if Self.paused {
+            body = #"{"version":"live-audio-v1","granted":false,"revision":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}"#
+        } else {
+            body = #"{"version":"live-audio-v1","granted":false,"revision":null}"#
+        }
+        return (Data(body.utf8),
                 HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!)
     }
 }
@@ -54,6 +63,22 @@ struct VoiceBrokerNoRedirect {}
             else { _ = try await client.read() }
         } catch { print(error, Transport.methods.joined(separator: ",")) }
     }
+    for availability in ["", #","call_available":true"#, #","call_available":false"#] {
+        let body = #"{"version":"live-audio-v1","granted":true,"revision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa""# + availability + "}"
+        let decision = try! JSONDecoder().decode(LiveVoiceConsentDecision.self, from: Data(body.utf8))
+        print(LiveVoiceMemberGrant(owner: .member, decision: decision).isForCurrentMember)
+    }
+    Transport.paused = true
+    for grant in [true, false] {
+        Transport.responses = [200, 200]
+        Transport.methods = []
+        do {
+            let decision = try await client.setByUser(grant)
+            let access = LiveVoiceMemberGrant(owner: .member, decision: decision)
+            precondition(decision.callAvailable == false)
+            print(decision.granted, access.isForCurrentMember, Transport.methods.joined(separator: ","))
+        } catch { print(error, Transport.methods.joined(separator: ",")) }
+    }
 }
 await check()
 """
@@ -62,7 +87,24 @@ await check()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.splitlines(), [
             "service GET", "service GET", "credential GET", "service GET,GET", "unavailable GET,GET",
-            "connection GET", "unavailable GET,PUT", "connection GET,PUT", "unavailable GET,PUT"])
+            "connection GET", "unavailable GET,PUT", "connection GET,PUT", "unavailable GET,PUT",
+            "true", "true", "false", "true false GET", "false false GET,PUT"])
+
+    def test_paused_recheck_cannot_dial(self):
+        ui = read("VoiceDuet.swift")
+        self.assertIn("else if let pausedGrant", ui)
+        paused = ui.split("else if let pausedGrant", 1)[1].split("else if failure", 1)[0]
+        self.assertIn("Text(callsUnavailable)", paused)
+        self.assertIn("runConsent(.recheck)", paused)
+        labels = ui.split("private var availabilityLabel:", 1)[1].split("private var recheckLabel:", 1)[0]
+        for key in ("ja", "en", "es", "fr", "de", "ptBR"):
+            self.assertIn(key + ': "', labels)
+        self.assertIn("pausedGrant || held(owner)", paused)
+        self.assertIn("runConsent(.revoke)", paused)
+        self.assertNotIn("runConsent(.grant)", paused)
+        self.assertIn("case .recheck: decision = try await access.read()", ui)
+        self.assertLess(ui.index("if decision.callAvailable == false"), ui.index("if action == .grant"))
+        self.assertIn("guard action != .recheck, intent == callIntent", ui)
 
     def test_consent_failure_rechecks_only_and_blocks_double_taps(self):
         ui = read("VoiceDuet.swift")
