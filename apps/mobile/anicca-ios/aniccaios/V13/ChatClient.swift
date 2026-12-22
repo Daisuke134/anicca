@@ -195,7 +195,9 @@ struct ChatClient {
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+        let typedChat = context["intervention_channel"] == "chat"
         var payload: [String: Any] = ["message": message, "context": context]
+        if typedChat { payload["supports_explicit_pass"] = true }
         if let rid = replyToDeliveryId { payload["reply_to_delivery_id"] = rid }   // 刺激への返答であることをManagerに伝える(#1385。未知の項目は無視される)
         req.httpBody = try? JSONSerialization.data(withJSONObject: payload)
         let data: Data
@@ -222,8 +224,14 @@ struct ChatClient {
             if degraded { return .degraded }
         }
         var proof: ChatDecisionReceipt?
-        if context["intervention_channel"] == "chat" {
-            guard Self.jsonBool(obj["simulated"]) == true, let choice = obj["choice"] as? String else { return .decode }
+        if typedChat {
+            guard let simulated = Self.jsonBool(obj["simulated"]), let choice = obj["choice"] as? String else { return .decode }
+            if !simulated {
+                // A user's explicit request for silence is never a research decision.
+                guard obj.count == 4, choice == "pass", obj["backend"] as? String == "request",
+                      obj["reply"] as? String == "" else { return .decode }
+                return .silence(nil)
+            }
             proof = ChatDecisionReceipt.parse(obj["manager_receipt"], choice: choice, backend: obj["backend"] as? String)
             if choice == "pass" {
                 guard let reply = obj["reply"] as? String, reply.isEmpty else { return .decode }

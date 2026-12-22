@@ -1,5 +1,6 @@
 import Testing
 import Foundation
+import CoreFoundation
 @testable import aniccaios
 
 /// 「Anicca is thinking ...」が出たまま返答が来ない不具合の再発防止:
@@ -10,6 +11,12 @@ import Foundation
 struct ChatDeadlineTests {
     @Test func malformedSuccessFlagsCannotCountAsGeneratedReplies() async {
         for body in [
+            #"{"simulated":0,"choice":"pass","backend":"request","reply":""}"#,
+            #"{"simulated":false,"choice":"pass","backend":"request","reply":" "}"#,
+            #"{"simulated":false,"choice":"pass","backend":"request","reply":"","manager_receipt":null}"#,
+            #"{"simulated":false,"choice":"pass","backend":"other","reply":""}"#,
+            #"{"simulated":false,"choice":"listen","backend":"request","reply":"hi"}"#,
+            #"{"simulated":false,"choice":"pass","reply":""}"#,
             #"{"simulated":true,"choice":"pass","reply":"conflicting text"}"#,
             #"{"simulated":true,"choice":"pass","reply":null}"#,
             #"{"simulated":true,"choice":"pass"}"#,
@@ -416,6 +423,34 @@ extension ChatDeadlineTests {
         c.identity = { .member("test-a") }
         c.memberToken = { _, _, _ in "original" }
         return c
+    }
+
+    @Test func explicitPassIsAdvertisedOnlyForTypedChatAndHasNoReceipt() async {
+        let client = signedInClient()
+        for typed in [true, false] {
+            StubChatURLProtocol.reset()
+            StubChatURLProtocol.handler = { request in
+                guard request.value(forHTTPHeaderField: "Authorization") == "Bearer original" else { return (401, Data()) }
+                let stream = request.httpBodyStream ?? InputStream(data: request.httpBody ?? Data())
+                stream.open()
+                defer { stream.close() }
+                let payload = (try? JSONSerialization.jsonObject(with: stream)) as? [String: Any]
+                let flag = payload?["supports_explicit_pass"] as? NSNumber
+                if typed {
+                    #expect(flag.map { CFGetTypeID($0) == CFBooleanGetTypeID() && $0.boolValue } == true)
+                } else {
+                    #expect(payload != nil && payload?["supports_explicit_pass"] == nil)
+                }
+                return (200, Data(#"{"simulated":false,"choice":"pass","backend":"request","reply":""}"#.utf8))
+            }
+            let outcome = await client.reply(to: "no reply", context: typed ? ["intervention_channel": "chat"] : [:])
+            if typed {
+                guard case .silence(nil) = outcome else { Issue.record("expected explicit pass without receipt"); return }
+            } else {
+                guard case .failure("decode", _) = outcome else { Issue.record("unexpected pass outside typed chat"); return }
+            }
+            #expect(StubChatURLProtocol.requestCount(suffix: "/manager/chat") == 1)
+        }
     }
 
     @Test func aRejectedMemberCannotRetryAsGuest() async {
