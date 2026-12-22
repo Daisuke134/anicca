@@ -1,0 +1,1525 @@
+{
+  "status": "PARTIAL_NO_PROMOTION",
+  "main": "f6c9bcfc2f251b211524d3814aff9fc38b859ca7",
+  "skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "replay_exact": true,
+  "execution": "V8 actual JS fit and replay",
+  "extra_paid_compute": 0,
+  "output": {
+    "train_rows": 12,
+    "test_rows": 16,
+    "method": "Pairwise logistic regression, 5 features, full batch 1000 steps lr .8, L2 .025, deterministic; tie=0.5 credit",
+    "weights": {
+      "context": {
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "w": [
+          -0.032772060205666816,
+          0.06018417225341355,
+          -0.022885292816325814,
+          1.8499413577856314,
+          0.890727813834558
+        ]
+      },
+      "nocue": {
+        "indices": [
+          0,
+          1,
+          2
+        ],
+        "w": [
+          0,
+          0,
+          0
+        ]
+      },
+      "controls": [
+        {
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "w": [
+            -0.016543249513004718,
+            0.021517484521491426,
+            -0.008039219544685311,
+            0.7552603794445452,
+            0.1883550130307134
+          ]
+        },
+        {
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "w": [
+            0.016543249513004718,
+            -0.021517484521491423,
+            0.008039219544685313,
+            -0.755260379444545,
+            -0.18835501303071336
+          ]
+        },
+        {
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "w": [
+            -0.016543249513004718,
+            0.021517484521491426,
+            -0.008039219544685311,
+            0.7552603794445452,
+            0.1883550130307134
+          ]
+        },
+        {
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "w": [
+            0.016543249513004718,
+            -0.021517484521491423,
+            0.008039219544685313,
+            -0.755260379444545,
+            -0.18835501303071336
+          ]
+        },
+        {
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "w": [
+            -0.016543249513004718,
+            0.021517484521491426,
+            -0.008039219544685311,
+            0.7552603794445452,
+            0.1883550130307134
+          ]
+        },
+        {
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "w": [
+            0.016543249513004718,
+            -0.021517484521491423,
+            0.008039219544685313,
+            -0.755260379444545,
+            -0.18835501303071336
+          ]
+        }
+      ]
+    },
+    "results": {
+      "prior": {
+        "n": 16,
+        "accuracy": 0.5,
+        "nll": 0.6931471805599453,
+        "brier": 0.25,
+        "both_correct": 0,
+        "ties": 16,
+        "predictions": [
+          {
+            "id": "museum",
+            "y": 0,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "museum",
+            "y": 1,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "thermostat",
+            "y": 0,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "thermostat",
+            "y": 1,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "archive",
+            "y": 0,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "archive",
+            "y": 1,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "ticket",
+            "y": 0,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "ticket",
+            "y": 1,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "clock",
+            "y": 0,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "clock",
+            "y": 1,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "seed",
+            "y": 0,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "seed",
+            "y": 1,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "elevator",
+            "y": 0,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "elevator",
+            "y": 1,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "subtitle",
+            "y": 0,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "subtitle",
+            "y": 1,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          }
+        ]
+      },
+      "untrained_overlap": {
+        "n": 16,
+        "accuracy": 0.875,
+        "nll": 0.49379101061800845,
+        "brier": 0.15910184277180248,
+        "both_correct": 6,
+        "ties": 0,
+        "predictions": [
+          {
+            "id": "museum",
+            "y": 0,
+            "p": 0.45708053511189517,
+            "picked": 0,
+            "response": "百年分の入場料を壺に請求します。",
+            "correct": 1
+          },
+          {
+            "id": "museum",
+            "y": 1,
+            "p": 0.5494028287256091,
+            "picked": 1,
+            "response": "今朝から百年間、壺を入口で熟成させます。",
+            "correct": 1
+          },
+          {
+            "id": "thermostat",
+            "y": 0,
+            "p": 0.40720034737471766,
+            "picked": 0,
+            "response": "十度の表示を二十五度に修正しました。",
+            "correct": 1
+          },
+          {
+            "id": "thermostat",
+            "y": 1,
+            "p": 0.44382625686641164,
+            "picked": 0,
+            "response": "十度の表示を二十五度に修正しました。",
+            "correct": 0
+          },
+          {
+            "id": "archive",
+            "y": 0,
+            "p": 0.28305596532259736,
+            "picked": 0,
+            "response": "発言を一字ずつ別の議題に登録しました。",
+            "correct": 1
+          },
+          {
+            "id": "archive",
+            "y": 1,
+            "p": 0.4384396449006518,
+            "picked": 0,
+            "response": "発言を一字ずつ別の議題に登録しました。",
+            "correct": 0
+          },
+          {
+            "id": "ticket",
+            "y": 0,
+            "p": 0.3784007795221483,
+            "picked": 0,
+            "response": "空いている席にお客様の上着を予約しました。",
+            "correct": 1
+          },
+          {
+            "id": "ticket",
+            "y": 1,
+            "p": 0.5714933295969128,
+            "picked": 1,
+            "response": "全座席をお客様一名の座席として連結します。",
+            "correct": 1
+          },
+          {
+            "id": "clock",
+            "y": 0,
+            "p": 0.4622584026214396,
+            "picked": 0,
+            "response": "五分前を現在時刻として登録します。",
+            "correct": 1
+          },
+          {
+            "id": "clock",
+            "y": 1,
+            "p": 0.9067385132385944,
+            "picked": 1,
+            "response": "今後の予定をすべて時計が止まった時刻に移動します。",
+            "correct": 1
+          },
+          {
+            "id": "seed",
+            "y": 0,
+            "p": 0.22547574207731358,
+            "picked": 0,
+            "response": "トマトに三枚ずつラベルを貼って九個にします。",
+            "correct": 1
+          },
+          {
+            "id": "seed",
+            "y": 1,
+            "p": 0.6906830199904639,
+            "picked": 1,
+            "response": "種の袋を収穫かごに入れて百個分のラベルを貼ります。",
+            "correct": 1
+          },
+          {
+            "id": "elevator",
+            "y": 0,
+            "p": 0.4386653790307472,
+            "picked": 0,
+            "response": "四階の表示を三階半に変更します。",
+            "correct": 1
+          },
+          {
+            "id": "elevator",
+            "y": 1,
+            "p": 0.6701025544280043,
+            "picked": 1,
+            "response": "同じ三階ですので移動距離ゼロ、現在地で到着です。",
+            "correct": 1
+          },
+          {
+            "id": "subtitle",
+            "y": 0,
+            "p": 0.14824968070801434,
+            "picked": 0,
+            "response": "速い発話の字幕を来週まで分割表示します。",
+            "correct": 1
+          },
+          {
+            "id": "subtitle",
+            "y": 1,
+            "p": 0.5059175910536918,
+            "picked": 1,
+            "response": "空白の字幕を一文字として先に上映します。",
+            "correct": 1
+          }
+        ]
+      },
+      "no_cue": {
+        "n": 16,
+        "accuracy": 0.5,
+        "nll": 0.6931471805599453,
+        "brier": 0.25,
+        "both_correct": 0,
+        "ties": 16,
+        "predictions": [
+          {
+            "id": "museum",
+            "y": 0,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "museum",
+            "y": 1,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "thermostat",
+            "y": 0,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "thermostat",
+            "y": 1,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "archive",
+            "y": 0,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "archive",
+            "y": 1,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "ticket",
+            "y": 0,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "ticket",
+            "y": 1,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "clock",
+            "y": 0,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "clock",
+            "y": 1,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "seed",
+            "y": 0,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "seed",
+            "y": 1,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "elevator",
+            "y": 0,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "elevator",
+            "y": 1,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "subtitle",
+            "y": 0,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          },
+          {
+            "id": "subtitle",
+            "y": 1,
+            "p": 0.5,
+            "picked": null,
+            "response": null,
+            "correct": 0.5
+          }
+        ]
+      },
+      "context": {
+        "n": 16,
+        "accuracy": 0.875,
+        "nll": 0.6033981932525716,
+        "brier": 0.20604191152457157,
+        "both_correct": 6,
+        "ties": 0,
+        "predictions": [
+          {
+            "id": "museum",
+            "y": 0,
+            "p": 0.4803803762094026,
+            "picked": 0,
+            "response": "百年分の入場料を壺に請求します。",
+            "correct": 1
+          },
+          {
+            "id": "museum",
+            "y": 1,
+            "p": 0.5030119008593981,
+            "picked": 1,
+            "response": "今朝から百年間、壺を入口で熟成させます。",
+            "correct": 1
+          },
+          {
+            "id": "thermostat",
+            "y": 0,
+            "p": 0.47953006895225014,
+            "picked": 0,
+            "response": "十度の表示を二十五度に修正しました。",
+            "correct": 1
+          },
+          {
+            "id": "thermostat",
+            "y": 1,
+            "p": 0.47939751764243854,
+            "picked": 0,
+            "response": "十度の表示を二十五度に修正しました。",
+            "correct": 0
+          },
+          {
+            "id": "archive",
+            "y": 0,
+            "p": 0.43199899633145283,
+            "picked": 0,
+            "response": "発言を一字ずつ別の議題に登録しました。",
+            "correct": 1
+          },
+          {
+            "id": "archive",
+            "y": 1,
+            "p": 0.5079618995948904,
+            "picked": 1,
+            "response": "沈黙を「間」という字で毎秒記録します。",
+            "correct": 1
+          },
+          {
+            "id": "ticket",
+            "y": 0,
+            "p": 0.47291811880596596,
+            "picked": 0,
+            "response": "空いている席にお客様の上着を予約しました。",
+            "correct": 1
+          },
+          {
+            "id": "ticket",
+            "y": 1,
+            "p": 0.5308123817160102,
+            "picked": 1,
+            "response": "全座席をお客様一名の座席として連結します。",
+            "correct": 1
+          },
+          {
+            "id": "clock",
+            "y": 0,
+            "p": 0.47324070941971,
+            "picked": 0,
+            "response": "五分前を現在時刻として登録します。",
+            "correct": 1
+          },
+          {
+            "id": "clock",
+            "y": 1,
+            "p": 0.6748831593360668,
+            "picked": 1,
+            "response": "今後の予定をすべて時計が止まった時刻に移動します。",
+            "correct": 1
+          },
+          {
+            "id": "seed",
+            "y": 0,
+            "p": 0.3767812542999289,
+            "picked": 0,
+            "response": "トマトに三枚ずつラベルを貼って九個にします。",
+            "correct": 1
+          },
+          {
+            "id": "seed",
+            "y": 1,
+            "p": 0.5744272477714633,
+            "picked": 1,
+            "response": "種の袋を収穫かごに入れて百個分のラベルを貼ります。",
+            "correct": 1
+          },
+          {
+            "id": "elevator",
+            "y": 0,
+            "p": 0.47570047214693223,
+            "picked": 0,
+            "response": "四階の表示を三階半に変更します。",
+            "correct": 1
+          },
+          {
+            "id": "elevator",
+            "y": 1,
+            "p": 0.5567700142131986,
+            "picked": 1,
+            "response": "同じ三階ですので移動距離ゼロ、現在地で到着です。",
+            "correct": 1
+          },
+          {
+            "id": "subtitle",
+            "y": 0,
+            "p": 0.32502507701189876,
+            "picked": 0,
+            "response": "速い発話の字幕を来週まで分割表示します。",
+            "correct": 1
+          },
+          {
+            "id": "subtitle",
+            "y": 1,
+            "p": 0.48589902498604765,
+            "picked": 0,
+            "response": "速い発話の字幕を来週まで分割表示します。",
+            "correct": 0
+          }
+        ]
+      },
+      "shuffled": [
+        {
+          "n": 16,
+          "accuracy": 0.8125,
+          "nll": 0.6586810039309983,
+          "brier": 0.2328214429395778,
+          "both_correct": 5,
+          "ties": 0,
+          "predictions": [
+            {
+              "id": "museum",
+              "y": 0,
+              "p": 0.49231775196984445,
+              "picked": 0,
+              "response": "百年分の入場料を壺に請求します。",
+              "correct": 1
+            },
+            {
+              "id": "museum",
+              "y": 1,
+              "p": 0.49787303757065243,
+              "picked": 0,
+              "response": "百年分の入場料を壺に請求します。",
+              "correct": 0
+            },
+            {
+              "id": "thermostat",
+              "y": 0,
+              "p": 0.4957563608955415,
+              "picked": 0,
+              "response": "十度の表示を二十五度に修正しました。",
+              "correct": 1
+            },
+            {
+              "id": "thermostat",
+              "y": 1,
+              "p": 0.49251093520338685,
+              "picked": 0,
+              "response": "十度の表示を二十五度に修正しました。",
+              "correct": 0
+            },
+            {
+              "id": "archive",
+              "y": 0,
+              "p": 0.4789101035901221,
+              "picked": 0,
+              "response": "発言を一字ずつ別の議題に登録しました。",
+              "correct": 1
+            },
+            {
+              "id": "archive",
+              "y": 1,
+              "p": 0.5096348565354302,
+              "picked": 1,
+              "response": "沈黙を「間」という字で毎秒記録します。",
+              "correct": 1
+            },
+            {
+              "id": "ticket",
+              "y": 0,
+              "p": 0.4950380985731787,
+              "picked": 0,
+              "response": "空いている席にお客様の上着を予約しました。",
+              "correct": 1
+            },
+            {
+              "id": "ticket",
+              "y": 1,
+              "p": 0.5127183565426298,
+              "picked": 1,
+              "response": "全座席をお客様一名の座席として連結します。",
+              "correct": 1
+            },
+            {
+              "id": "clock",
+              "y": 0,
+              "p": 0.487415953875259,
+              "picked": 0,
+              "response": "五分前を現在時刻として登録します。",
+              "correct": 1
+            },
+            {
+              "id": "clock",
+              "y": 1,
+              "p": 0.559616144517905,
+              "picked": 1,
+              "response": "今後の予定をすべて時計が止まった時刻に移動します。",
+              "correct": 1
+            },
+            {
+              "id": "seed",
+              "y": 0,
+              "p": 0.45208395858698325,
+              "picked": 0,
+              "response": "トマトに三枚ずつラベルを貼って九個にします。",
+              "correct": 1
+            },
+            {
+              "id": "seed",
+              "y": 1,
+              "p": 0.5275306008425518,
+              "picked": 1,
+              "response": "種の袋を収穫かごに入れて百個分のラベルを貼ります。",
+              "correct": 1
+            },
+            {
+              "id": "elevator",
+              "y": 0,
+              "p": 0.4910984107546134,
+              "picked": 0,
+              "response": "四階の表示を三階半に変更します。",
+              "correct": 1
+            },
+            {
+              "id": "elevator",
+              "y": 1,
+              "p": 0.5189742664197714,
+              "picked": 1,
+              "response": "同じ三階ですので移動距離ゼロ、現在地で到着です。",
+              "correct": 1
+            },
+            {
+              "id": "subtitle",
+              "y": 0,
+              "p": 0.42956349741496314,
+              "picked": 0,
+              "response": "速い発話の字幕を来週まで分割表示します。",
+              "correct": 1
+            },
+            {
+              "id": "subtitle",
+              "y": 1,
+              "p": 0.49128727517232706,
+              "picked": 0,
+              "response": "速い発話の字幕を来週まで分割表示します。",
+              "correct": 0
+            }
+          ]
+        },
+        {
+          "n": 16,
+          "accuracy": 0.1875,
+          "nll": 0.7309114554460225,
+          "brier": 0.2688166100825965,
+          "both_correct": 0,
+          "ties": 0,
+          "predictions": [
+            {
+              "id": "museum",
+              "y": 0,
+              "p": 0.5076822480301556,
+              "picked": 1,
+              "response": "今朝から百年間、壺を入口で熟成させます。",
+              "correct": 0
+            },
+            {
+              "id": "museum",
+              "y": 1,
+              "p": 0.5021269624293475,
+              "picked": 1,
+              "response": "今朝から百年間、壺を入口で熟成させます。",
+              "correct": 1
+            },
+            {
+              "id": "thermostat",
+              "y": 0,
+              "p": 0.5042436391044585,
+              "picked": 1,
+              "response": "二十五度の表示を断熱材として壁に貼ります。",
+              "correct": 0
+            },
+            {
+              "id": "thermostat",
+              "y": 1,
+              "p": 0.5074890647966132,
+              "picked": 1,
+              "response": "二十五度の表示を断熱材として壁に貼ります。",
+              "correct": 1
+            },
+            {
+              "id": "archive",
+              "y": 0,
+              "p": 0.5210898964098779,
+              "picked": 1,
+              "response": "沈黙を「間」という字で毎秒記録します。",
+              "correct": 0
+            },
+            {
+              "id": "archive",
+              "y": 1,
+              "p": 0.49036514346456994,
+              "picked": 0,
+              "response": "発言を一字ずつ別の議題に登録しました。",
+              "correct": 0
+            },
+            {
+              "id": "ticket",
+              "y": 0,
+              "p": 0.5049619014268214,
+              "picked": 1,
+              "response": "全座席をお客様一名の座席として連結します。",
+              "correct": 0
+            },
+            {
+              "id": "ticket",
+              "y": 1,
+              "p": 0.48728164345737024,
+              "picked": 0,
+              "response": "空いている席にお客様の上着を予約しました。",
+              "correct": 0
+            },
+            {
+              "id": "clock",
+              "y": 0,
+              "p": 0.512584046124741,
+              "picked": 1,
+              "response": "今後の予定をすべて時計が止まった時刻に移動します。",
+              "correct": 0
+            },
+            {
+              "id": "clock",
+              "y": 1,
+              "p": 0.440383855482095,
+              "picked": 0,
+              "response": "五分前を現在時刻として登録します。",
+              "correct": 0
+            },
+            {
+              "id": "seed",
+              "y": 0,
+              "p": 0.5479160414130166,
+              "picked": 1,
+              "response": "種の袋を収穫かごに入れて百個分のラベルを貼ります。",
+              "correct": 0
+            },
+            {
+              "id": "seed",
+              "y": 1,
+              "p": 0.47246939915744823,
+              "picked": 0,
+              "response": "トマトに三枚ずつラベルを貼って九個にします。",
+              "correct": 0
+            },
+            {
+              "id": "elevator",
+              "y": 0,
+              "p": 0.5089015892453866,
+              "picked": 1,
+              "response": "同じ三階ですので移動距離ゼロ、現在地で到着です。",
+              "correct": 0
+            },
+            {
+              "id": "elevator",
+              "y": 1,
+              "p": 0.48102573358022854,
+              "picked": 0,
+              "response": "四階の表示を三階半に変更します。",
+              "correct": 0
+            },
+            {
+              "id": "subtitle",
+              "y": 0,
+              "p": 0.5704365025850369,
+              "picked": 1,
+              "response": "空白の字幕を一文字として先に上映します。",
+              "correct": 0
+            },
+            {
+              "id": "subtitle",
+              "y": 1,
+              "p": 0.5087127248276729,
+              "picked": 1,
+              "response": "空白の字幕を一文字として先に上映します。",
+              "correct": 1
+            }
+          ]
+        },
+        {
+          "n": 16,
+          "accuracy": 0.8125,
+          "nll": 0.6586810039309983,
+          "brier": 0.2328214429395778,
+          "both_correct": 5,
+          "ties": 0,
+          "predictions": [
+            {
+              "id": "museum",
+              "y": 0,
+              "p": 0.49231775196984445,
+              "picked": 0,
+              "response": "百年分の入場料を壺に請求します。",
+              "correct": 1
+            },
+            {
+              "id": "museum",
+              "y": 1,
+              "p": 0.49787303757065243,
+              "picked": 0,
+              "response": "百年分の入場料を壺に請求します。",
+              "correct": 0
+            },
+            {
+              "id": "thermostat",
+              "y": 0,
+              "p": 0.4957563608955415,
+              "picked": 0,
+              "response": "十度の表示を二十五度に修正しました。",
+              "correct": 1
+            },
+            {
+              "id": "thermostat",
+              "y": 1,
+              "p": 0.49251093520338685,
+              "picked": 0,
+              "response": "十度の表示を二十五度に修正しました。",
+              "correct": 0
+            },
+            {
+              "id": "archive",
+              "y": 0,
+              "p": 0.4789101035901221,
+              "picked": 0,
+              "response": "発言を一字ずつ別の議題に登録しました。",
+              "correct": 1
+            },
+            {
+              "id": "archive",
+              "y": 1,
+              "p": 0.5096348565354302,
+              "picked": 1,
+              "response": "沈黙を「間」という字で毎秒記録します。",
+              "correct": 1
+            },
+            {
+              "id": "ticket",
+              "y": 0,
+              "p": 0.4950380985731787,
+              "picked": 0,
+              "response": "空いている席にお客様の上着を予約しました。",
+              "correct": 1
+            },
+            {
+              "id": "ticket",
+              "y": 1,
+              "p": 0.5127183565426298,
+              "picked": 1,
+              "response": "全座席をお客様一名の座席として連結します。",
+              "correct": 1
+            },
+            {
+              "id": "clock",
+              "y": 0,
+              "p": 0.487415953875259,
+              "picked": 0,
+              "response": "五分前を現在時刻として登録します。",
+              "correct": 1
+            },
+            {
+              "id": "clock",
+              "y": 1,
+              "p": 0.559616144517905,
+              "picked": 1,
+              "response": "今後の予定をすべて時計が止まった時刻に移動します。",
+              "correct": 1
+            },
+            {
+              "id": "seed",
+              "y": 0,
+              "p": 0.45208395858698325,
+              "picked": 0,
+              "response": "トマトに三枚ずつラベルを貼って九個にします。",
+              "correct": 1
+            },
+            {
+              "id": "seed",
+              "y": 1,
+              "p": 0.5275306008425518,
+              "picked": 1,
+              "response": "種の袋を収穫かごに入れて百個分のラベルを貼ります。",
+              "correct": 1
+            },
+            {
+              "id": "elevator",
+              "y": 0,
+              "p": 0.4910984107546134,
+              "picked": 0,
+              "response": "四階の表示を三階半に変更します。",
+              "correct": 1
+            },
+            {
+              "id": "elevator",
+              "y": 1,
+              "p": 0.5189742664197714,
+              "picked": 1,
+              "response": "同じ三階ですので移動距離ゼロ、現在地で到着です。",
+              "correct": 1
+            },
+            {
+              "id": "subtitle",
+              "y": 0,
+              "p": 0.42956349741496314,
+              "picked": 0,
+              "response": "速い発話の字幕を来週まで分割表示します。",
+              "correct": 1
+            },
+            {
+              "id": "subtitle",
+              "y": 1,
+              "p": 0.49128727517232706,
+              "picked": 0,
+              "response": "速い発話の字幕を来週まで分割表示します。",
+              "correct": 0
+            }
+          ]
+        },
+        {
+          "n": 16,
+          "accuracy": 0.1875,
+          "nll": 0.7309114554460225,
+          "brier": 0.2688166100825965,
+          "both_correct": 0,
+          "ties": 0,
+          "predictions": [
+            {
+              "id": "museum",
+              "y": 0,
+              "p": 0.5076822480301556,
+              "picked": 1,
+              "response": "今朝から百年間、壺を入口で熟成させます。",
+              "correct": 0
+            },
+            {
+              "id": "museum",
+              "y": 1,
+              "p": 0.5021269624293475,
+              "picked": 1,
+              "response": "今朝から百年間、壺を入口で熟成させます。",
+              "correct": 1
+            },
+            {
+              "id": "thermostat",
+              "y": 0,
+              "p": 0.5042436391044585,
+              "picked": 1,
+              "response": "二十五度の表示を断熱材として壁に貼ります。",
+              "correct": 0
+            },
+            {
+              "id": "thermostat",
+              "y": 1,
+              "p": 0.5074890647966132,
+              "picked": 1,
+              "response": "二十五度の表示を断熱材として壁に貼ります。",
+              "correct": 1
+            },
+            {
+              "id": "archive",
+              "y": 0,
+              "p": 0.5210898964098779,
+              "picked": 1,
+              "response": "沈黙を「間」という字で毎秒記録します。",
+              "correct": 0
+            },
+            {
+              "id": "archive",
+              "y": 1,
+              "p": 0.49036514346456994,
+              "picked": 0,
+              "response": "発言を一字ずつ別の議題に登録しました。",
+              "correct": 0
+            },
+            {
+              "id": "ticket",
+              "y": 0,
+              "p": 0.5049619014268214,
+              "picked": 1,
+              "response": "全座席をお客様一名の座席として連結します。",
+              "correct": 0
+            },
+            {
+              "id": "ticket",
+              "y": 1,
+              "p": 0.48728164345737024,
+              "picked": 0,
+              "response": "空いている席にお客様の上着を予約しました。",
+              "correct": 0
+            },
+            {
+              "id": "clock",
+              "y": 0,
+              "p": 0.512584046124741,
+              "picked": 1,
+              "response": "今後の予定をすべて時計が止まった時刻に移動します。",
+              "correct": 0
+            },
+            {
+              "id": "clock",
+              "y": 1,
+              "p": 0.440383855482095,
+              "picked": 0,
+              "response": "五分前を現在時刻として登録します。",
+              "correct": 0
+            },
+            {
+              "id": "seed",
+              "y": 0,
+              "p": 0.5479160414130166,
+              "picked": 1,
+              "response": "種の袋を収穫かごに入れて百個分のラベルを貼ります。",
+              "correct": 0
+            },
+            {
+              "id": "seed",
+              "y": 1,
+              "p": 0.47246939915744823,
+              "picked": 0,
+              "response": "トマトに三枚ずつラベルを貼って九個にします。",
+              "correct": 0
+            },
+            {
+              "id": "elevator",
+              "y": 0,
+              "p": 0.5089015892453866,
+              "picked": 1,
+              "response": "同じ三階ですので移動距離ゼロ、現在地で到着です。",
+              "correct": 0
+            },
+            {
+              "id": "elevator",
+              "y": 1,
+              "p": 0.48102573358022854,
+              "picked": 0,
+              "response": "四階の表示を三階半に変更します。",
+              "correct": 0
+            },
+            {
+              "id": "subtitle",
+              "y": 0,
+              "p": 0.5704365025850369,
+              "picked": 1,
+              "response": "空白の字幕を一文字として先に上映します。",
+              "correct": 0
+            },
+            {
+              "id": "subtitle",
+              "y": 1,
+              "p": 0.5087127248276729,
+              "picked": 1,
+              "response": "空白の字幕を一文字として先に上映します。",
+              "correct": 1
+            }
+          ]
+        },
+        {
+          "n": 16,
+          "accuracy": 0.8125,
+          "nll": 0.6586810039309983,
+          "brier": 0.2328214429395778,
+          "both_correct": 5,
+          "ties": 0,
+          "predictions": [
+            {
+              "id": "museum",
+              "y": 0,
+              "p": 0.49231775196984445,
+              "picked": 0,
+              "response": "百年分の入場料を壺に請求します。",
+              "correct": 1
+            },
+            {
+              "id": "museum",
+              "y": 1,
+              "p": 0.49787303757065243,
+              "picked": 0,
+              "response": "百年分の入場料を壺に請求します。",
+              "correct": 0
+            },
+            {
+              "id": "thermostat",
+              "y": 0,
+              "p": 0.4957563608955415,
+              "picked": 0,
+              "response": "十度の表示を二十五度に修正しました。",
+              "correct": 1
+            },
+            {
+              "id": "thermostat",
+              "y": 1,
+              "p": 0.49251093520338685,
+              "picked": 0,
+              "response": "十度の表示を二十五度に修正しました。",
+              "correct": 0
+            },
+            {
+              "id": "archive",
+              "y": 0,
+              "p": 0.4789101035901221,
+              "picked": 0,
+              "response": "発言を一字ずつ別の議題に登録しました。",
+              "correct": 1
+            },
+            {
+              "id": "archive",
+              "y": 1,
+              "p": 0.5096348565354302,
+              "picked": 1,
+              "response": "沈黙を「間」という字で毎秒記録します。",
+              "correct": 1
+            },
+            {
+              "id": "ticket",
+              "y": 0,
+              "p": 0.4950380985731787,
+              "picked": 0,
+              "response": "空いている席にお客様の上着を予約しました。",
+              "correct": 1
+            },
+            {
+              "id": "ticket",
+              "y": 1,
+              "p": 0.5127183565426298,
+              "picked": 1,
+              "response": "全座席をお客様一名の座席として連結します。",
+              "correct": 1
+            },
+            {
+              "id": "clock",
+              "y": 0,
+              "p": 0.487415953875259,
+              "picked": 0,
+              "response": "五分前を現在時刻として登録します。",
+              "correct": 1
+            },
+            {
+              "id": "clock",
+              "y": 1,
+              "p": 0.559616144517905,
+              "picked": 1,
+              "response": "今後の予定をすべて時計が止まった時刻に移動します。",
+              "correct": 1
+            },
+            {
+              "id": "seed",
+              "y": 0,
+              "p": 0.45208395858698325,
+              "picked": 0,
+              "response": "トマトに三枚ずつラベルを貼って九個にします。",
+              "correct": 1
+            },
+            {
+              "id": "seed",
+              "y": 1,
+              "p": 0.5275306008425518,
+              "picked": 1,
+              "response": "種の袋を収穫かごに入れて百個分のラベルを貼ります。",
+              "correct": 1
+            },
+            {
+              "id": "elevator",
+              "y": 0,
+              "p": 0.4910984107546134,
+              "picked": 0,
+              "response": "四階の表示を三階半に変更します。",
+              "correct": 1
+            },
+            {
+              "id": "elevator",
+              "y": 1,
+              "p": 0.5189742664197714,
+              "picked": 1,
+              "response": "同じ三階ですので移動距離ゼロ、現在地で到着です。",
+              "correct": 1
+            },
+            {
+              "id": "subtitle",
+              "y": 0,
+              "p": 0.42956349741496314,
+              "picked": 0,
+              "response": "速い発話の字幕を来週まで分割表示します。",
+              "correct": 1
+            },
+            {
+              "id": "subtitle",
+              "y": 1,
+              "p": 0.49128727517232706,
+              "picked": 0,
+              "response": "速い発話の字幕を来週まで分割表示します。",
+              "correct": 0
+            }
+          ]
+        },
+        {
+          "n": 16,
+          "accuracy": 0.1875,
+          "nll": 0.7309114554460225,
+          "brier": 0.2688166100825965,
+          "both_correct": 0,
+          "ties": 0,
+          "predictions": [
+            {
+              "id": "museum",
+              "y": 0,
+              "p": 0.5076822480301556,
+              "picked": 1,
+              "response": "今朝から百年間、壺を入口で熟成させます。",
+              "correct": 0
+            },
+            {
+              "id": "museum",
+              "y": 1,
+              "p": 0.5021269624293475,
+              "picked": 1,
+              "response": "今朝から百年間、壺を入口で熟成させます。",
+              "correct": 1
+            },
+            {
+              "id": "thermostat",
+              "y": 0,
+              "p": 0.5042436391044585,
+              "picked": 1,
+              "response": "二十五度の表示を断熱材として壁に貼ります。",
+              "correct": 0
+            },
+            {
+              "id": "thermostat",
+              "y": 1,
+              "p": 0.5074890647966132,
+              "picked": 1,
+              "response": "二十五度の表示を断熱材として壁に貼ります。",
+              "correct": 1
+            },
+            {
+              "id": "archive",
+              "y": 0,
+              "p": 0.5210898964098779,
+              "picked": 1,
+              "response": "沈黙を「間」という字で毎秒記録します。",
+              "correct": 0
+            },
+            {
+              "id": "archive",
+              "y": 1,
+              "p": 0.49036514346456994,
+              "picked": 0,
+              "response": "発言を一字ずつ別の議題に登録しました。",
+              "correct": 0
+            },
+            {
+              "id": "ticket",
+              "y": 0,
+              "p": 0.5049619014268214,
+              "picked": 1,
+              "response": "全座席をお客様一名の座席として連結します。",
+              "correct": 0
+            },
+            {
+              "id": "ticket",
+              "y": 1,
+              "p": 0.48728164345737024,
+              "picked": 0,
+              "response": "空いている席にお客様の上着を予約しました。",
+              "correct": 0
+            },
+            {
+              "id": "clock",
+              "y": 0,
+              "p": 0.512584046124741,
+              "picked": 1,
+              "response": "今後の予定をすべて時計が止まった時刻に移動します。",
+              "correct": 0
+            },
+            {
+              "id": "clock",
+              "y": 1,
+              "p": 0.440383855482095,
+              "picked": 0,
+              "response": "五分前を現在時刻として登録します。",
+              "correct": 0
+            },
+            {
+              "id": "seed",
+              "y": 0,
+              "p": 0.5479160414130166,
+              "picked": 1,
+              "response": "種の袋を収穫かごに入れて百個分のラベルを貼ります。",
+              "correct": 0
+            },
+            {
+              "id": "seed",
+              "y": 1,
+              "p": 0.47246939915744823,
+              "picked": 0,
+              "response": "トマトに三枚ずつラベルを貼って九個にします。",
+              "correct": 0
+            },
+            {
+              "id": "elevator",
+              "y": 0,
+              "p": 0.5089015892453866,
+              "picked": 1,
+              "response": "同じ三階ですので移動距離ゼロ、現在地で到着です。",
+              "correct": 0
+            },
+            {
+              "id": "elevator",
+              "y": 1,
+              "p": 0.48102573358022854,
+              "picked": 0,
+              "response": "四階の表示を三階半に変更します。",
+              "correct": 0
+            },
+            {
+              "id": "subtitle",
+              "y": 0,
+              "p": 0.5704365025850369,
+              "picked": 1,
+              "response": "空白の字幕を一文字として先に上映します。",
+              "correct": 0
+            },
+            {
+              "id": "subtitle",
+              "y": 1,
+              "p": 0.5087127248276729,
+              "picked": 1,
+              "response": "空白の字幕を一文字として先に上映します。",
+              "correct": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
