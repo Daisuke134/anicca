@@ -15,3 +15,9 @@ Unchecking the box clears both answers. Checking again, switching tabs, losing f
 ## Language and control labels
 
 Use the same browser language for the suggestion, counting status, pause and resume buttons, acknowledgment and optional answers. Support English, Japanese, Spanish and French with the existing English fallback. Set the document language for screen readers. Changing the display language must not change the stored option values, initial unanswered state, or how a person clears their answers. Keep all copy in the existing panel files. No extra permissions, downloads or persistence.
+
+## Local Chrome package
+
+Run `python3 store/build_store_zip.py --check` to validate without writing files. Run `python3 store/build_store_zip.py` to create a versioned ZIP and SHA-256 checksum under `store/dist/`. Keep both out of Git. With unchanged inputs and the same toolchain, repeated builds must produce identical bytes.
+
+The ZIP contains only the manifest, background worker, intervention policy, panel HTML and JavaScript, and the 16, 32, 48 and 128 pixel PNG icons. It retains the sidePanel-only permission and disables incognito access. Building the ZIP does not submit it to the Chrome Web Store.
