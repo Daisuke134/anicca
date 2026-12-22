@@ -116,23 +116,38 @@ export function voiceRouter(verifyMember) {
       const token = start || grant || (req.method === 'GET' && eligible) ? live : service;
       if (!base || !service) return failure();
       if (res.destroyed && (start || grant || req.method === 'GET')) return;
+      const send = (path, method, body, credential, signal) => fetch(new URL('/manager/voice/live' + path, base), {
+        method, signal, redirect: 'error',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + credential,
+          'X-Manager-Subject': member.sub },
+        body: method === 'GET' ? undefined : JSON.stringify(body),
+      });
       // Session creation allows 8s for the provider, then 5s to attach stop control.
       let signal = AbortSignal.timeout(start ? 15_000 : 12_000);
+      let cancelSetup;
       if (start) {
         const client = new AbortController();
-        res.once('close', () => {
-          if (!res.writableFinished) client.abort();
-        });
+        cancelSetup = () => { if (!res.writableFinished) client.abort(); };
+        res.once('close', cancelSetup);
         signal = AbortSignal.any([signal, client.signal]);
       }
       // Never replay a possibly accepted write. Stop and withdrawal outlive client disconnect.
-      const response = await fetch(new URL('/manager/voice/live' + req.path, base), {
-        method: req.method, signal, redirect: 'error',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token,
-          'X-Manager-Subject': member.sub },
-        body: req.method === 'GET' ? undefined : JSON.stringify(req.body),
-      });
+      const response = await send(req.path, req.method, req.body, token, signal);
+      const created = start && response.status === 201;
+      // Once accepted, keep the original deadline but let the returned ID reach the relay.
+      if (created) res.off('close', cancelSetup);
       const data = await response.json();
+      const id = data?.session_id;
+      if (created && typeof id === 'string' && /^[\x21-\x7e]{1,256}$/.test(id)) {
+        const stopIfUnsent = () => {
+          if (res.writableFinished) return;
+          // Manager's watchdog remains responsible for confirming provider shutdown.
+          void send('/stop', 'POST', { session_id: id }, service, AbortSignal.timeout(12_000))
+            .then(reply => reply.body?.cancel()).catch(() => {});
+        };
+        if (res.destroyed) stopIfUnsent();
+        else res.once('close', stopIfUnsent);
+      }
       if (req.method === 'GET' && req.path === '/consent' && response.status === 200) {
         data.call_available = canStart && response.headers.get('x-anicca-voice-start-enabled') === '1';
       }
