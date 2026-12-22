@@ -20,6 +20,11 @@ on:
       - 'apps/mobile/anicca-ios/**'
       - '.github/workflows/anicca-ios-build.yml'
 
+# New commits share a queue only for first attempts on the same PR.
+concurrency:
+  group: anicca-ios-build-${{ github.event_name == 'pull_request' && github.run_attempt == '1' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == '1' }}
+
 permissions:
   contents: read
 
