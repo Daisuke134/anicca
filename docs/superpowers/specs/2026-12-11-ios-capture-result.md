@@ -29,3 +29,9 @@
 同じシェル手順で Maestro の終了コードが 0 と非ゼロの場合を試し、ジョブの終了判定と保存物を確認する。撮影アーティファクトは [#1758](https://github.com/Daisuke134/anicca-ops/issues/1758) の審査候補を照合する資料として扱う。
 
 [日本語撮影 48761025157](https://github.com/Daisuke134/anicca/actions/runs/48761025157) では、目標更新後にチャット入力欄と面談バナーの座標が重なり、最初の面談が開かなかった。[再撮影 48765221506](https://github.com/Daisuke134/anicca/actions/runs/48765221506) では、アプリの通常起動でキーボードが閉じた後も、画面全体を基準にしたスクロールが面談バナーを固定マスコットの背後に移動した。初回ホーム表示からチャット入力前に面談バナーへ進み、表示領域内の短いスワイプでバナーを出して一度タップする。続けて面談の質問・回答・完了、チャット、目標更新、面談タブを検証する。
+
+## 掲載用チャットのオフライン検査
+
+[Firebase の Ubuntu での事前検査](https://github.com/firebase/firebase-ios-sdk/blob/e832d7c23190c9872843169b374c81826f5783cf/.github/workflows/infra.spec_testing.yml)を参考に、Security Scan の既存 Ubuntu ジョブで掲載用チャット3件と撮影の言語・成果物4件を別々に実行する。どちらかの試験ファイルがなくなる、空になる、または抽出処理が欠けると失敗する。
+
+main 向け PR では [GitHub の paths 除外規則](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushpull_requestpull_request_targetpathspaths-ignore)を使い、iOS 配下の変更が scripts/tests/test_chat_shots.py と scripts/export-chat-shots.py の一方または両方だけなら Mac のビルドと単体試験を起動しない。他の iOS ファイルやビルド用ワークフローを含む場合は両方を実行する。手動実行、push、Security Scan のネイティブ試験の判定は維持する。
