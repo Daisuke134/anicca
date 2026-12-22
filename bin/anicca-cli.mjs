@@ -26,6 +26,13 @@ const REGISTRY = [
   },
   {
     domain: "eval",
+    command: "eval stack",
+    description: "Inspect closed-loop OSS connector stack (edsl/concordia/oasis/dowhy/obp)",
+    mode: "builtin",
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
+    domain: "eval",
     command: "eval verify",
     description: "Run local Harbor ManagerBench verifier (nop=0 / oracle=1)",
     path: "evals/harbor/managerbench/verify_local.sh",
@@ -352,6 +359,20 @@ export function runCli(argv) {
         tasks,
       },
       asJson
+    );
+    return 0;
+  }
+
+  if (domain === "eval" && action === "stack") {
+    const stackFile = path.join(REPO_ROOT, "evals/connectors/oss_stack.py");
+    printOut(
+      {
+        ok: true,
+        adapter: "evals/connectors/oss_stack.py",
+        present: fs.existsSync(stackFile),
+        connectors: ["edsl", "concordia", "oasis", "dowhy", "obp"],
+      },
+      true
     );
     return 0;
   }

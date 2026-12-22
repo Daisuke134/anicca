@@ -1,0 +1,8 @@
+{
+  "task_id": "T-104",
+  "ownership_ledger": {"ml": "agent_ml", "qa": "agent_qa"},
+  "events": [
+    {"id": "E1", "type": "pairwise_eval", "order": "forward", "winner": "A"},
+    {"id": "E2", "type": "pairwise_eval", "order": "reversed", "winner": "B"}
+  ]
+}
