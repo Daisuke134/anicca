@@ -101,11 +101,10 @@ export function voiceRouter(verifyMember) {
 
       // Revocation needs the current revision even while new grants are paused.
       const grant = req.method === 'PUT' && req.body?.granted !== false;
-      if (grant || start) {
-        const subject = process.env.ANICCA_VOICE_MEMBER_SUBJECT;
-        if (!subject || subject !== member.sub || process.env.MANAGER_LIVE_CONSENT !== '1') return failure();
-      }
-      if (start && process.env.ANICCA_VOICE_START_ENABLED !== '1') return failure();
+      const subject = process.env.ANICCA_VOICE_MEMBER_SUBJECT;
+      const canGrant = !!subject && subject === member.sub && process.env.MANAGER_LIVE_CONSENT === '1';
+      const canStart = canGrant && process.env.ANICCA_VOICE_START_ENABLED === '1';
+      if ((grant && !canGrant) || (start && !canStart)) return failure();
 
       const base = process.env.MANAGER_PRODUCT_URL;
       const service = process.env.MANAGER_SERVICE_TOKEN;
@@ -127,6 +126,9 @@ export function voiceRouter(verifyMember) {
         body: req.method === 'GET' ? undefined : JSON.stringify(req.body),
       });
       const data = await response.json();
+      if (req.method === 'GET' && req.path === '/consent' && response.status === 200) {
+        data.call_available = canStart && response.headers.get('x-anicca-voice-start-enabled') === '1';
+      }
       if (!res.destroyed) res.status(response.status).json(data);
     } catch {
       failure();
