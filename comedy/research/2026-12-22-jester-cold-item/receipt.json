@@ -173,5 +173,24 @@
   "skill_sha": "2241937f20c334db8f95f79a0e1c80dc5817742f",
   "publish": false,
   "additional_paid_compute": 0,
-  "runtime": "JS isolate; independent CLI not run"
+  "runtime": "JS isolate; independent CLI not run",
+  "local_checkpoint_verification": {
+    "scope": "private container copy transcribed from actual JS checkpoint output; no raw data or learned coefficients committed",
+    "sha256": "b6cbcea2daa4c9f2f346aa74181aa7242adc1d22ae6106a4df946c2f289133fb",
+    "bytes": 2653,
+    "shape": [
+      10,
+      9
+    ],
+    "synthetic_prediction": 1.9882942236506158,
+    "python_reload": "PASS",
+    "full_independent_cli_replay": false,
+    "byte_equality_with_js_serialization": "not claimed"
+  },
+  "runtime_blockers": {
+    "remote": "monthly usage cap; do not retry",
+    "reason": "0 owned devices",
+    "local": "no transformers/tokenizers/model caches; raw.githubusercontent.com and huggingface.co DNS failure",
+    "initial_feature_fetch": "batched 32 calls exceeded tool-call maximum; split into two batches and all 30 features acquired"
+  }
 }
