@@ -22,4 +22,4 @@ Use the same browser language for the suggestion, counting status, pause and res
 
 Run `python3 store/build_store_zip.py --check` to validate without writing files. Run `python3 store/build_store_zip.py` to create a versioned ZIP and SHA-256 checksum under `store/dist/`. Keep both out of Git. With unchanged inputs and the same toolchain, repeated builds must produce identical bytes.
 
-The ZIP contains only the manifest, background worker, intervention policy, panel HTML and JavaScript, and the 16, 32, 48 and 128 pixel PNG icons. It retains the sidePanel-only permission and disables incognito access. Building the ZIP does not submit it to the Chrome Web Store.
+The ZIP contains only the manifest, background worker, intervention policy, panel HTML and JavaScript, the 16, 32, 48 and 128 pixel PNG icons, and a byte-for-byte copy of the repository’s MIT notice as `LICENSE` at the ZIP root. Both validation and packaging reject a missing, symlinked or blank repository `LICENSE`. It retains the sidePanel-only permission and disables incognito access. Building the ZIP does not submit it to the Chrome Web Store.
