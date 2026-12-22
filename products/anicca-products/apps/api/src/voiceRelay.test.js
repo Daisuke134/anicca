@@ -12,6 +12,7 @@ const upstream = vi.fn();
 beforeEach(() => {
   vi.stubEnv('MANAGER_PRODUCT_URL', origin);
   vi.stubEnv('MANAGER_SERVICE_TOKEN', 'service');
+  vi.stubEnv('MANAGER_LIVE_RELAY_TOKEN', 'live');
   vi.stubEnv('PROXY_AUTH_JWT_SECRET', '');
   vi.stubEnv('PROXY_GUEST_JWT_SECRET', 'guest');
   vi.stubEnv('ANICCA_VOICE_MEMBER_JWT_SECRET', 'member');
@@ -41,7 +42,7 @@ it.each(['', '/api'])('reads consent with a verified subject at %s', async prefi
   expect(String(url)).toBe(origin + '/manager/voice/live/consent');
   expect(options).toMatchObject({
     method: 'GET', redirect: 'error', headers: {
-      Authorization: 'Bearer service', 'X-Manager-Subject': member,
+      Authorization: 'Bearer live', 'X-Manager-Subject': member,
     },
   });
   expect(options.body).toBeUndefined();
@@ -75,6 +76,10 @@ it('preserves consent errors and withdrawal responses without adding availabilit
     .mockResolvedValueOnce(Response.json(withdrawal));
   await call('get', 'consent').expect(403, rejection);
   await call('put', 'consent').send(withdrawal).expect(200, withdrawal);
+  await call('post', 'stop').send({}).expect(200);
+  expect(upstream.mock.calls.map(([, opts]) => opts.headers.Authorization)).toEqual([
+    'Bearer live', 'Bearer service', 'Bearer service',
+  ]);
 });
 
 it('keeps guests and unverified users out and does not extend access to location', async () => {
@@ -110,6 +115,7 @@ it('rejects starts by default while preserving withdrawal and stop', async () =>
 it.each(['', '/api'])('limits grants and starts to one verified member at %s', async prefix => {
   vi.stubEnv('ANICCA_VOICE_START_ENABLED', '1');
   const other = { prefix, claims: { sub: randomUUID() } };
+  await call('put', 'consent', { prefix }).send({ granted: 'true' }).expect(422);
   await call('put', 'consent', other).send({ granted: true }).expect(503);
   await call('post', 'session', other).send({}).expect(503);
   expect(upstream).not.toHaveBeenCalled();
@@ -119,7 +125,26 @@ it.each(['', '/api'])('limits grants and starts to one verified member at %s', a
   await call('post', 'stop', other).send({}).expect(200);
   await call('put', 'consent', { prefix }).send({ granted: true }).expect(200);
   await call('post', 'session', { prefix }).send({}).expect(200);
-  expect(upstream).toHaveBeenCalledTimes(5);
+  expect(upstream.mock.calls.map(([, opts]) => opts.headers.Authorization)).toEqual([
+    'Bearer service', 'Bearer service', 'Bearer service', 'Bearer live', 'Bearer live',
+  ]);
+});
+
+it.each([undefined, '', '   ', 'service', 'service '])('preserves reads and safety controls without a distinct live token (case %#)', async token => {
+  vi.stubEnv('MANAGER_LIVE_RELAY_TOKEN', token);
+  vi.stubEnv('ANICCA_VOICE_START_ENABLED', '1');
+  await call('put', 'consent').send({ granted: true }).expect(503);
+  await call('post', 'session').send({}).expect(503);
+  expect(upstream).not.toHaveBeenCalled();
+  upstream.mockResolvedValueOnce(Response.json({ revision: 'current' }, {
+    headers: { 'X-Anicca-Voice-Start-Enabled': '1' },
+  }));
+  await call('get', 'consent').expect(200, { revision: 'current', call_available: false });
+  await call('put', 'consent').send({ granted: false }).expect(200);
+  await call('post', 'stop').send({}).expect(200);
+  expect(upstream.mock.calls.map(([, opts]) => opts.headers.Authorization)).toEqual([
+    'Bearer service', 'Bearer service', 'Bearer service',
+  ]);
 });
 
 it.each([undefined, '', '   ', member + ' '])('requires an exact configured subject (case %#)', async value => {
