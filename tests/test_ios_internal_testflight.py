@@ -10,8 +10,8 @@ import unittest
 import zipfile
 
 WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/anicca-ios-publish-testflight.yml"
-TAG = "refs/tags/r02-internal-1.12.6-202612221352"
-TREE = "b6db333d26bf5aa71735198607edb7fd3eb47ef6"
+TAG = "refs/tags/r02-internal-1.12.6-202612221707"
+TREE = "3a0a69b697baf768fa2724039719bfd987ca56a7"
 SHA = "a" * 40
 UPLOAD = "12345678-abcd-4321-a123-123456789abc"
 
@@ -35,7 +35,7 @@ class TestInternalFlight(unittest.TestCase):
                         GITHUB_REF=TAG, GITHUB_WORKFLOW_SHA=SHA, GITHUB_RUN_ATTEMPT="1",
                         GITHUB_REPOSITORY="Daisuke134/anicca", GITHUB_EVENT_NAME="workflow_dispatch",
                         GITHUB_WORKFLOW_REF=f"Daisuke134/anicca/.github/workflows/{WORKFLOW.name}@{TAG}",
-                        MARKETING_VERSION="1.12.6", BUILD_NUMBER="202612221352",
+                        MARKETING_VERSION="1.12.6", BUILD_NUMBER="202612221707",
                         ANICCA_RELEASE_PROFILE_SHA256=hashlib.sha256(b"fixture\0demo").hexdigest(),
                         ASC_KEY_ID="fixture", ASC_ISSUER_ID="fixture", TREE=TREE,
                         DELIVERY=f"Delivery UUID: {UPLOAD.upper()}", REMOTE=SHA, CDHASH="b" * 40)
@@ -226,7 +226,7 @@ class TestInternalFlight(unittest.TestCase):
     def test_internal_numbers_and_tags_cannot_use_store_upload(self):
         self.env.update(MARKETING_VERSION="1.12.5", BUILD_NUMBER="202612211035", GITHUB_REF="refs/heads/main")
         for change in ({"BUILD_NUMBER": "202612220901"}, {"BUILD_NUMBER": "202612221306"},
-                       {"BUILD_NUMBER": "202612221352"},
+                       {"BUILD_NUMBER": "202612221352"}, {"BUILD_NUMBER": "202612221707"},
                        {"GITHUB_REF": "refs/tags/r02-internal-1.12.6-202612220901"},
                        {"GITHUB_REF": TAG}, {"GITHUB_REF": "refs/tags/r02-internal-future"}):
             with self.subTest(**change):
@@ -235,11 +235,12 @@ class TestInternalFlight(unittest.TestCase):
                 self.prepare()
                 self.check_step("Upload to TestFlight", False, **change)
                 self.env["BUILD_NUMBER"] = "202612211035"
-        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export None None"] * 6)
+        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export None None"] * 7)
 
     def test_previous_internal_tuple_is_retired(self):
         for number, tree in (("202612220901", "c2735392755911e045451551cfac1b201b912ac8"),
-                             ("202612221306", TREE)):
+                             ("202612221306", "b6db333d26bf5aa71735198607edb7fd3eb47ef6"),
+                             ("202612221352", "b6db333d26bf5aa71735198607edb7fd3eb47ef6")):
             with self.subTest(number=number):
                 previous = f"refs/tags/r02-internal-1.12.6-{number}"
                 self.env.update(BUILD_NUMBER=number, GITHUB_REF=previous,
@@ -248,7 +249,7 @@ class TestInternalFlight(unittest.TestCase):
                 self.check_step("Verify release commit", False)
                 self.prepare()
                 self.check_step("Upload to TestFlight", False)
-        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export True False"] * 2)
+        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export True False"] * 3)
 
     def test_original_release_still_uses_verified_ipa(self):
         self.env.update(MARKETING_VERSION="1.12.5", BUILD_NUMBER="202612211035", GITHUB_REF="refs/heads/main")
