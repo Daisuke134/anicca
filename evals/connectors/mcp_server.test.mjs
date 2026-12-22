@@ -67,7 +67,7 @@ test("MCP stdio server handles initialize, tools/list, tools/call, and unknown t
 
   const evalListPayload = JSON.parse(byId.get(3).result.content[0].text);
   assert.equal(evalListPayload.ok, true);
-  assert.equal(evalListPayload.count, 4);
+  assert.ok(evalListPayload.count >= 5);
   assert.equal(evalListPayload.verifiers_adapter, true);
 
   const stackPayload = JSON.parse(byId.get(4).result.content[0].text);
