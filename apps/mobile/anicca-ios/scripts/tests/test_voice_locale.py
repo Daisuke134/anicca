@@ -1,5 +1,6 @@
 """V13 chat and voice labels attached to the controls used by Maestro."""
 from pathlib import Path
+import plistlib
 import re
 import unittest
 
@@ -36,6 +37,21 @@ class VoiceLocaleTests(unittest.TestCase):
         self.check_control(chat, "v13-chat-typing", "Anicca is thinking")
         self.check_control(chat, "v13-chat-retry", "Couldn't get a reply just now.", "Retry")
         self.assertIn("v13-chat-offline", chat)
+
+    def test_microphone_prompt_discloses_live_audio_destination(self):
+        key = "NSMicrophoneUsageDescription"
+        fallback = plistlib.loads((VIEWS.parent / "Info.plist").read_bytes())[key]
+        for lang, live in {"en": "in real time", "ja": "リアルタイム", "es": "en tiempo real",
+                           "fr": "en temps réel", "de": "in Echtzeit", "pt-BR": "em tempo real"}.items():
+            with self.subTest(lang=lang):
+                path = VIEWS.parent / "Resources" / f"{lang}.lproj" / "InfoPlist.strings"
+                values = re.findall(rf'^"{key}"\s*=\s*"([^"]+)";', path.read_text(), re.M)
+                self.assertEqual(len(values), 1)
+                if lang == "en":
+                    self.assertEqual(fallback, values[0])
+                self.assertIn("OpenAI", values[0])
+                self.assertIn(live, values[0])
+                self.assertNotIn("30", values[0])
 
     def test_native_voice_actions_are_localized(self):
         source = (VIEWS / "VoiceDuet.swift").read_text(encoding="utf-8")

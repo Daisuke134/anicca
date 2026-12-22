@@ -7,5 +7,5 @@
 /* Notification permission description */
 "NSUserNotificationsUsageDescription" = "Anicca verwendet Benachrichtigungen, um dich sanft zum Aufwachen und für Routinen zu erinnern.";
 
-"NSMicrophoneUsageDescription" = "Tippe auf das Mikrofon, um bis zu 30 Sekunden lang eine Nachricht zu diktieren. Die Audioaufnahme bleibt auf diesem Gerät.";
+"NSMicrophoneUsageDescription" = "Mit deiner Zustimmung sendet Anicca während des Gesprächs den Ton deines Mikrofons in Echtzeit an OpenAI, um dir zu antworten.";
 "NSSpeechRecognitionUsageDescription" = "Anicca wandelt deine Stimme auf diesem Gerät in Text um. Du kannst den Text prüfen und bearbeiten, bevor du ihn an die KI sendest.";
