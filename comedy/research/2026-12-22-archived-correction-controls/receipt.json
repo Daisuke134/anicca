@@ -1,0 +1,122 @@
+{
+  "meta": {
+    "date": "2026-12-22 JST",
+    "status": "PARTIAL_NO_PROMOTION",
+    "source_ref": "f57d4733150d902729e9d6cdba2f3f58f437f1ec",
+    "source_outputs_blob": "f576bb5708693c5f63b9b4e0cee5ec4cae174878",
+    "source_dev_blob": "829046ec8d62041f33e776cf0538033dadc062a2",
+    "main_base": "2fe9fc175c2f0adb6be32961cb76b359e2bdb730",
+    "main_skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+    "historical_model": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+    "historical_revision": "8b403126fc14f14cfc99bb4cfa72ecbc129ea677",
+    "historical_settings": {
+      "seed": 44,
+      "temperature": 0,
+      "max_tokens": 64,
+      "adapter_steps": 24
+    },
+    "historical_skill_sha256": "182e81e7f011999232675d1710bc2d60a1f8b36e81958a81c1197ac1ff432cbc",
+    "author": "GPT-6.2 single chat; exact build, temperature, seed unavailable; jointly authored candidate contrasts, not separate feedback-conditioned inference",
+    "rights": "Screened existing synthetic dev outputs plus newly authored original lines; internal draft only. No external third-party works, personal data or protected scripts; training/release clearance pending.",
+    "split": "retrospective selected dev only; not representative or independent; no training or holdout",
+    "additional_paid_compute_usd": 0,
+    "marginal_chat_cost": "unmeasured",
+    "publish": false,
+    "site_source": "products/anicca-products/apps/landing/app/research/page.tsx",
+    "site_source_blob": "33496650c63690bec7c86be5f183f2fe065e3f3e",
+    "blockers": [
+      "Desktop Commander monthly usage paused; explicit do not retry/reconnect",
+      "local torch present; transformers/tokenizers/llama_cpp absent; no model caches; HF DNS temporary failure",
+      "Reason list_team: link_id must identify an eligible linked account"
+    ],
+    "sources": [
+      "https://aclanthology.org/2026.aacl-long.132/",
+      "https://aclanthology.org/2024.acl-long.706/",
+      "https://aclanthology.org/2026.eacl-short.39/",
+      "https://arxiv.org/abs/2512.21494"
+    ]
+  },
+  "metrics": {
+    "n": 6,
+    "roles": {
+      "boke": 5,
+      "tsukkomi": 1
+    },
+    "new_lines": 18,
+    "distinct_new_lines": 18,
+    "mean_chars": {
+      "draft": 27.333333333333332,
+      "generic": 18,
+      "targeted": 21.5,
+      "shuffled": 19.5
+    },
+    "lengths": [
+      {
+        "id": "C00",
+        "draft": 20,
+        "generic": 23,
+        "targeted": 24,
+        "shuffled": 20
+      },
+      {
+        "id": "C22",
+        "draft": 10,
+        "generic": 17,
+        "targeted": 22,
+        "shuffled": 22
+      },
+      {
+        "id": "C33",
+        "draft": 16,
+        "generic": 17,
+        "targeted": 23,
+        "shuffled": 18
+      },
+      {
+        "id": "F1",
+        "draft": 33,
+        "generic": 23,
+        "targeted": 24,
+        "shuffled": 22
+      },
+      {
+        "id": "R02",
+        "draft": 80,
+        "generic": 14,
+        "targeted": 22,
+        "shuffled": 19
+      },
+      {
+        "id": "R06",
+        "draft": 5,
+        "generic": 14,
+        "targeted": 14,
+        "shuffled": 16
+      }
+    ],
+    "control_count": 1,
+    "control_new_generation": 0,
+    "independent_ratings": 0,
+    "new_open_weight_inference": 0,
+    "new_training": 0,
+    "fixed_stage": "NOT_RUN",
+    "holdout": "NOT_RUN",
+    "panels": 6,
+    "presentations": 36,
+    "distinct_pairs": 18,
+    "targeted_position": {
+      "A": 18,
+      "B": 18
+    }
+  },
+  "execution": "V8 build() executed in tool isolate; independent Node CLI not run",
+  "source_rows": 144,
+  "source_check": true,
+  "limitations": [
+    "joint authorship and visible source",
+    "selected retrospective dev, no fixed regression",
+    "no independent output/rating",
+    "feedback labels author-defined; shuffled may be beneficial",
+    "length not matched; no spoken timing"
+  ]
+}
