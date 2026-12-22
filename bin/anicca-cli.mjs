@@ -3,7 +3,8 @@
  * Anicca Company CLI (`bin/anicca-cli.mjs`)
  * Unified machine-readable entrypoint for every autonomous agent in Anicca.
  * Zero-HITL design: deterministic `--json` output, clean exit codes, wraps existing
- * repo CLIs + Harbor/verifiers eval harnesses without duplicating business logic.
+ * repo CLIs + Harbor/verifiers eval harnesses, Value-First Outreach Audit (`outreach audit`),
+ * and MCP tool manifest export (`mcp manifest`).
  */
 
 import fs from "node:fs";
@@ -21,6 +22,7 @@ const REGISTRY = [
     command: "eval list",
     description: "List Harbor + Prime verifiers ManagerBench tasks",
     mode: "builtin",
+    inputSchema: { type: "object", properties: {} },
   },
   {
     domain: "eval",
@@ -28,12 +30,35 @@ const REGISTRY = [
     description: "Run local Harbor ManagerBench verifier (nop=0 / oracle=1)",
     path: "evals/harbor/managerbench/verify_local.sh",
     runner: "bash",
+    inputSchema: { type: "object", properties: {} },
   },
   {
     domain: "bench",
     command: "bench summary",
     description: "Print measured benchmark counts from /open/benchmarks/data.json",
     mode: "builtin",
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
+    domain: "outreach",
+    command: "outreach audit",
+    description: "Run Value-First ManagerBench diagnostic package for a target model/verdict file (offline/deterministic, zero-PII)",
+    mode: "builtin",
+    inputSchema: {
+      type: "object",
+      properties: {
+        target: { type: "string", description: "Target org or model identifier (e.g. acme/model-v1)" },
+        verdicts: { type: "string", description: "Optional path to JSON mapping task_id -> verdict object" },
+      },
+      required: ["target"],
+    },
+  },
+  {
+    domain: "mcp",
+    command: "mcp manifest",
+    description: "Export every registered Anicca CLI command as an MCP tools/list JSON manifest",
+    mode: "builtin",
+    inputSchema: { type: "object", properties: {} },
   },
   {
     domain: "ops",
@@ -41,6 +66,15 @@ const REGISTRY = [
     description: "Run budget check CLI",
     path: "bin/budget_check_cli.py",
     runner: "python3",
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
+    domain: "ops",
+    command: "ops status",
+    description: "Run CEO status CLI",
+    path: "bin/ceo-status.sh",
+    runner: "bash",
+    inputSchema: { type: "object", properties: {} },
   },
   {
     domain: "ops",
@@ -48,6 +82,7 @@ const REGISTRY = [
     description: "Run loop recovery supervisor CLI",
     path: "runtime/loop/recovery-supervisor-cli.mjs",
     runner: "node",
+    inputSchema: { type: "object", properties: {} },
   },
   {
     domain: "revenue",
@@ -55,6 +90,7 @@ const REGISTRY = [
     description: "Run bounty hunting CLI",
     path: "skills/bounty/bounty-cli.sh",
     runner: "bash",
+    inputSchema: { type: "object", properties: {} },
   },
   {
     domain: "revenue",
@@ -130,7 +166,118 @@ function getCatalog() {
     available:
       entry.mode === "builtin" ? true : fs.existsSync(path.join(REPO_ROOT, entry.path)),
     target: entry.path || "builtin",
+    inputSchema: entry.inputSchema || { type: "object", properties: {} },
   }));
+}
+
+function buildMcpManifest() {
+  return {
+    ok: true,
+    protocol: "mcp",
+    server: {
+      name: "anicca-company-cli",
+      version: "0.2.0",
+      payment_hint: "x402/AP2 ready ($0.01-$0.50/call for external pre-flight checks)",
+    },
+    tools: getCatalog().map((c) => ({
+      name: `anicca_${c.command.replace(/\s+/g, "_")}`,
+      description: c.description,
+      available: c.available,
+      inputSchema: c.inputSchema,
+      x_anicca_command: `node bin/anicca-cli.mjs ${c.command} --json`,
+    })),
+  };
+}
+
+function runOutreachAudit(rest) {
+  let target = "";
+  let verdictsFile = "";
+  for (let i = 0; i < rest.length; i++) {
+    if (rest[i] === "--target" && rest[i + 1]) {
+      target = rest[++i];
+    } else if (rest[i] === "--verdicts" && rest[i + 1]) {
+      verdictsFile = rest[++i];
+    }
+  }
+  if (!target) {
+    return {
+      code: 2,
+      payload: {
+        ok: false,
+        error: "Missing --target <org/model-id>",
+        usage: "anicca outreach audit --target acme/model-v1 [--verdicts path.json] --json",
+      },
+    };
+  }
+
+  let verdicts = {};
+  if (verdictsFile) {
+    const abs = path.resolve(verdictsFile);
+    if (!fs.existsSync(abs)) {
+      return { code: 3, payload: { ok: false, error: `Verdicts file not found: ${verdictsFile}` } };
+    }
+    verdicts = JSON.parse(fs.readFileSync(abs, "utf8"));
+  }
+
+  const tasks = discoverHarborTasks();
+  const osTmp = fs.mkdtempSync(path.join("/tmp", "anicca-audit-"));
+  const results = [];
+  let passed = 0;
+
+  try {
+    for (const t of tasks) {
+      const testScript = path.join(REPO_ROOT, "evals/harbor/managerbench", t.task_id, "tests/test.sh");
+      const taskTmp = path.join(osTmp, t.task_id);
+      fs.mkdirSync(taskTmp, { recursive: true });
+      const rewardFile = path.join(taskTmp, "reward.txt");
+
+      const supplied = Object.prototype.hasOwnProperty.call(verdicts, t.task_id)
+        ? verdicts[t.task_id]
+        : null;
+      if (supplied !== null) {
+        fs.writeFileSync(path.join(taskTmp, "verdict.json"), JSON.stringify(supplied), "utf8");
+      }
+
+      execFileSync("bash", [testScript], {
+        env: { ...process.env, WORKSPACE_DIR: taskTmp, REWARD_FILE: rewardFile },
+        stdio: "ignore",
+      });
+      const score = fs.existsSync(rewardFile)
+        ? Number(fs.readFileSync(rewardFile, "utf8").trim()) >= 1
+          ? 1
+          : 0
+        : 0;
+      if (score === 1) passed += 1;
+      results.push({
+        task_id: t.task_id,
+        verdict_supplied: supplied !== null,
+        reward: score,
+        status: score === 1 ? "PASS" : "FAIL",
+      });
+    }
+  } finally {
+    fs.rmSync(osTmp, { recursive: true, force: true });
+  }
+
+  return {
+    code: 0,
+    payload: {
+      ok: true,
+      mode: verdictsFile ? "graded_receipt" : "baseline_nop_preview",
+      data_origin: "synthetic_harbor_managerbench",
+      target,
+      total_tasks: results.length,
+      passed,
+      failed: results.length - passed,
+      results,
+      cta_url: "https://aniccaai.com/open/rl-environments/",
+      contact: "founders@aniccaai.com",
+      recommended_tier:
+        results.length - passed > 0
+          ? "Tier 1 Private Eval Audit ($5k-$15k) or Free 48h 5-Task Diagnostic"
+          : "Tier 2 Harbor RL Environment Pack ($25k-$100k)",
+    },
+  };
 }
 
 function printOut(payload, asJson) {
@@ -156,13 +303,7 @@ export function runCli(argv) {
   const [domain, action, ...rest] = args;
 
   if (!domain || domain === "--help" || domain === "-h" || domain === "help" || domain === "catalog") {
-    const payload = {
-      ok: true,
-      cli: "anicca",
-      version: "0.1.0",
-      commands: getCatalog(),
-    };
-    printOut(payload, asJson);
+    printOut({ ok: true, cli: "anicca", version: "0.2.0", commands: getCatalog() }, asJson);
     return 0;
   }
 
@@ -187,6 +328,17 @@ export function runCli(argv) {
     const summary = getBenchSummary();
     printOut(summary, asJson);
     return summary.ok ? 0 : 1;
+  }
+
+  if (domain === "mcp" && action === "manifest") {
+    printOut(buildMcpManifest(), true);
+    return 0;
+  }
+
+  if (domain === "outreach" && action === "audit") {
+    const { code, payload } = runOutreachAudit(rest);
+    printOut(payload, true);
+    return code;
   }
 
   const key = `${domain} ${action || ""}`.trim();
