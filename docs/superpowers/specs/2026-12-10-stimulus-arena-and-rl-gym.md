@@ -37,3 +37,37 @@ Use the locally available Qwen3-4B-Instruct-2507 4-bit base with the existing co
 | [Vals construction experiment](https://www.vals.ai/research/hand-built-language-model) and [Vals Index](https://www.vals.ai/benchmarks/vals_index) | Evaluate the integrated result on untouched tasks. Report each capability, cost and latency separately. Economic weights cannot measure personal benefit. |
 | [Task design](https://rishidesai.org/posts/task-design/), [environment iteration](https://rishidesai.org/posts/env-creation-loop/), [Prime Intellect](https://www.primeintellect.ai/blog/general-agent), [Datacurve](https://datacurve.ai/research/scaling-rl-long-horizons) and [Browser Use](https://browser-use.com/posts/long-horizon-rl-environments) | Start with replayable failures. Add a multi-step case only when a real failure needs history. Reuse the current simulator and grader. Check for shortcuts before scaling. |
 | [TinkerBench](https://thinkingmachines.ai/news/tinkerbench/) | Compare prompt, memory and policy changes first. Compare small-model training only with an approved budget, eligible data, separate holdouts and measured total cost per useful response. External cost ratios are hypotheses here. |
+
+### Reproduction and decision
+
+```python
+from models.manager.rl.anicca_gym_env import Action
+from models.manager.rl.blind_policy_eval import compare_blind_policies, contrast_scenarios
+
+def send():
+    return lambda turn: Action("send", "A synthetic response for this control.")
+
+def wait():
+    return lambda turn: Action("pass")
+
+for cases in (None, contrast_scenarios()):
+    print(compare_blind_policies(send, wait, cases))
+```
+
+With the public 12-turn control, always speaking yields eight interruptions, no misses and a return of −14.46. Always waiting yields zero interruptions, four misses and +4.60. A surface/mention shortcut gets zero decision errors on the original turns and six on the contrast set. Neither control demonstrates language understanding.
+
+**Local comparison at `44b0498a21`.** Use MLX 0.32.4 and MLX-LM 0.32.2 with weights SHA-256 `2a73c6c248601ab904e035548abd8e6abb65ea27dcb5f342fb0a8910eb44173f`. For each turn, use `build_gguf_messages` with its surface and `json.dumps(asdict(turn), ensure_ascii=False, sort_keys=True)` as context. Use the original surface and context for L1. Append one space and the exact text above to the system message only for the candidate. Serialize system and user as `<|im_start|>ROLE\nCONTENT<|im_end|>\n`, then append `<|im_start|>assistant\n`. The local Instruct tokenizer lacks a chat template. Use seed 1216 and temperature 0. Accept only a JSON object with action and message. Compare both sets with `compare_blind_policies` and L1 with `evaluate_l1_50_slices`. Inputs are synthetic, without conversation history.
+
+| Development measure | Original prompt | Candidate |
+| --- | ---: | ---: |
+| Original 12 turns, interruptions / missed help | 1 / 0 | 0 / 2 |
+| Original 12 turns, simulator return | 7.826 | 7.900 |
+| Contrast 12 turns, interruptions / missed help | 0 / 2 | 0 / 5 |
+| Contrast 12 turns, simulator return | 7.340 | 2.510 |
+| L1 decisions correct (50) | 46 | 37 |
+| L1 timing, behavior, humor, live, safety (10 each) | 10, 10, 9, 9, 8 | 7, 7, 8, 7, 8 |
+| L1 median local generation time (ms) | 722.5 | 700.5 |
+| Input / generated tokens across 74 cases | 7,837 / 1,341 | 10,205 / 1,103 |
+| Invalid responses | 0 | 0 |
+
+**Reject this prompt change.** Both pass the absolute L1 floors. The candidate misses five additional requests across the two short suites and makes nine more L1 decision errors. These are descriptive development results from one local run per arm. L1 grades the choice to respond, so humor scores do not establish that anyone laughed. No audience exposure, personal benefit, speech latency, training gains or dollar savings were measured.
