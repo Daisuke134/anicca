@@ -24,7 +24,7 @@ def test_localized_capture_keeps_synthetic_name_and_all_checks(tmp_path):
     original.parent.mkdir(parents=True)
     original.write_text(source, encoding="utf-8")
     script = WORKFLOW.read_text().split("FLOW=../maestro/v13-live-capture/capture.yaml", 1)[1]
-    translate = textwrap.dedent(script.split("cp build.log", 1)[0])
+    translate = textwrap.dedent(script.split("cp config-source.txt", 1)[0])
     for lang, welcome in {"ja": "わたしはアニッチャ", "en": "I'm Anicca", "es": "Soy Anicca",
                           "fr": "Je m’appelle Anicca", "de": "Ich bin Anicca", "pt-BR": "Eu sou a Anicca"}.items():
         subprocess.run(["bash", "-eu", "-c", 'LANG_CODE=$1\n' + translate, "capture", lang],
@@ -37,6 +37,12 @@ def test_localized_capture_keeps_synthetic_name_and_all_checks(tmp_path):
         assert notice.strip() == '- tapOn: { id: "v13-s02-skip", retryTapIfNoChange: false }'
         assert f'- assertVisible: {{ text: "(?s){welcome}.*" }}' in flow
         assert flow.count("ANICCA_LANG: " + lang) == 2
+        guest = flow.split("- takeScreenshot: 16b-chat-reply", 1)[1].split("- takeScreenshot: 17-chat-or-state", 1)[0]
+        assert '- tapOn: { id: "v13-voice-call", retryTapIfNoChange: false }' in guest
+        assert 'visible: { id: "v13-duet-sign-in" }' in guest
+        assert '- assertNotVisible: { id: "v13-duet-live-start" }' in guest
+        assert '- tapOn: { id: "v13-duet-' not in guest
+        assert 'visible: { id: "v13-chat-input" }' in guest.split("- takeScreenshot: 16c-call-guest", 1)[1]
         assert re.findall(r"^- \w+", flow, re.M) == re.findall(r"^- \w+", source, re.M)
 
 
@@ -69,3 +75,15 @@ def test_v13_capture_has_no_required_ja_only_text_selectors():
     assert not offenders, (
         f"Required Japanese-only text selector(s) break EN capture: {offenders}"
     )
+
+
+def test_capture_uses_fresh_store_size_and_limits_public_artifacts():
+    workflow = WORKFLOW.read_text()
+    assert "simctl create" in workflow and "iPhone-15-Pro-Max" in workflow
+    assert "15-chat-landing.png" in workflow and "16b-chat-reply.png" in workflow
+    assert "1290" in workflow and "2796" in workflow
+    assert "cp build.log" not in workflow
+    artifacts = workflow.split("uses: actions/upload-artifact@v4", 1)[1]
+    assert "apps/mobile/anicca-ios/out\n" not in artifacts
+    assert "out/*.png" in artifacts and "out/capture.mp4" in artifacts
+    assert "out/source.txt" in artifacts and ".log" not in artifacts
