@@ -2,11 +2,18 @@
 # Manual listing run. Reuse the Release build, never the simulator or chat.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+invalid() { echo 'Unsupported listing language' >&2; exit 2; }
 case "${1:-}" in
-  ja|en|es|fr|de|pt-BR) languages=("$1") ;;
   remaining) languages=(en es fr de pt-BR) ;;
-  *) echo 'Unsupported listing language' >&2; exit 2 ;;
+  ''|*,|*$'\n'*) invalid ;;
+  *) IFS=, read -r -a languages <<< "$1" ;;
 esac
+seen=,
+for lang in "${languages[@]}"; do
+  case "$lang" in ja|en|es|fr|de|pt-BR) ;; *) invalid ;; esac
+  [[ $seen != *",$lang,"* ]] || invalid
+  seen+="$lang,"
+done
 work=$(mktemp -d "${RUNNER_TEMP:?}/chat-listing.XXXXXXXX")
 mkdir listing
 git rev-parse HEAD > listing/source.txt
@@ -28,8 +35,11 @@ capture() (
   trap 'xcrun simctl shutdown "$udid" || true; xcrun simctl delete "$udid"' EXIT
   xcrun simctl bootstatus "$udid" -b
   xcrun simctl status_bar "$udid" override --time '9:41' --batteryState charged --batteryLevel 100
-  TEST_RUNNER_ANICCA_LISTING_LOCALE="$lang" xcodebuild test-without-building "${test_args[@]}" \
-    -destination "platform=iOS Simulator,id=$udid" -resultBundlePath "$result" -quiet
+  # Allow only source locations through. Preserve xcodebuild's status via pipefail.
+  NSUnbufferedIO=YES TEST_RUNNER_ANICCA_LISTING_LOCALE="$lang" xcodebuild test-without-building "${test_args[@]}" \
+    -destination "platform=iOS Simulator,id=$udid" -resultBundlePath "$result" 2>&1 |
+    xcbeautify --renderer github-actions 2>&1 |
+    sed -nE "s@^::error file=([^,]*/)?ScreenshotTests\.swift,line=([0-9]+)(,|::).*@::error file=apps/mobile/anicca-ios/aniccaiosUITests/ScreenshotTests.swift,line=\2::Listing assertion ($lang)@p"
   xcrun xcresulttool get test-results summary --path "$result" > "$work/$lang.json"
   python3 scripts/verify-onboarding-result.py "$work/$lang.json"
   xcrun xcresulttool export attachments --path "$result" --output-path "$work/$lang"
