@@ -74,6 +74,16 @@ def validate_packet(packet: dict) -> dict:
     return indexed
 
 
+def check_provenance(raters, rater, variant, source, received, fingerprint):
+    if source not in SOURCES:
+        raise ValueError("source_type must be synthetic or human_declared")
+    if received != fingerprint:
+        raise ValueError("stale or cross-run packet fingerprint")
+    if rater in raters and raters[rater] != (variant, source):
+        raise ValueError("one rater cannot view both variants or mix sources")
+    raters[rater] = (variant, source)
+
+
 def audit(packet: dict, ballots: list[dict]) -> dict:
     indexed = validate_packet(packet)
     if not isinstance(ballots, list):
@@ -97,13 +107,7 @@ def audit(packet: dict, ballots: list[dict]) -> dict:
             raise ValueError("invalid pseudonymous rater_id")
         if variant not in indexed or pid not in indexed[variant] or choice not in CHOICES:
             raise ValueError("unknown variant/pair or invalid preference")
-        if source not in SOURCES:
-            raise ValueError("source_type must be synthetic or human_declared")
-        if ballot.get("packet_sha256") != fingerprint:
-            raise ValueError("stale or cross-run packet fingerprint")
-        if rater in raters and raters[rater] != (variant, source):
-            raise ValueError("one rater cannot view both variants or mix sources")
-        raters[rater] = (variant, source)
+        check_provenance(raters, rater, variant, source, ballot.get("packet_sha256"), fingerprint)
         if (rater, pid) in used:
             raise ValueError("duplicate rater/pair judgment")
         used.add((rater, pid))
