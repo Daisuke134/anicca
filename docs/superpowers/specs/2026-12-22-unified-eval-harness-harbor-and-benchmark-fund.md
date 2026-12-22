@@ -183,3 +183,33 @@ Because every operator in Anicca is an AI agent (Claude Code, Codex, Gemini CLI,
 | **RL Decisioning & Habit Engines** | **Duolingo**, **BrazeAI Decisioning Studio (ex-OfferFit)**, **LinkedIn (`BanditLP`)**, **Zillow** | Duolingo: **~42% DAU/MAU**, Sleeping Recovering Bandit for notifications; Braze acquired OfferFit (Jun 2025) for **Contextual Bandit RL** picking message/channel/timing/offer per user; LinkedIn `BanditLP` (2026); consumer sweet spot = **1–3 personalized pushes/wk** (>6/wk drives ~32% churn). | Timing + restraint ("when NOT to send") is mathematically proven to drive retention. Directly validates Anicca's **silence/restraint + JITAI** core. |
 | **Enterprise Nudge & Coaching** | **BetterUp Grow**, **CoachHub (`AIMY 2.0`)**, **Perceptyx (`Humu`)**, **Cloverleaf**, **Rocky.ai**, **Marlee** | CoachHub: 1,000+ orgs, 3,500+ coaches, ISO 27001/SOC 2/TISAX. Humu (ex-Google SVP Laszlo Bock's nudge engine) acquired by Perceptyx & tied to employee surveys. BetterUp/Cloverleaf/Rocky embed natively in **Slack & Teams**. | Enterprise behavior change sells inside **Slack/Teams** with compliance certs + measurable org KPIs. |
 | **Consumer AI Therapy Graveyard** | **Woebot Health** ($123M raised), **Youper**, **Headspace** ($3B → $300M) | **Woebot shut down its consumer app Jun 2025**; **Youper shut down completely Sep 30, 2026**; only **Wysa** survived via B2B health-system Gateway. | **NEVER rely solely on consumer "AI therapy" subscriptions** — high churn + FDA friction kill standalone consumer therapy apps. Anicca wins by pairing **entertaining companion / live media** with **B2B/Frontier Lab RL/Eval + Agent-to-Agent x402** cashflow. |
+
+---
+
+## 14. Full OSS Closed-Loop Connector Stack (incl. `expectedparrot/edsl`) & Remaining To-Do
+**Big Idea**: Do not rebuild commodity infrastructure. Connect best-in-class OSS into **one closed loop** (*Observe → What-If Sim → Decide/Silence → Act → Verify → Monetize*) where Anicca owns the irreplaceable **Live Causal Behavior Change Data** and **Company-as-a-CLI (`bin/anicca-cli.mjs`)** layer.
+
+| Loop Stage | Open-Source Connector (License) | Exact Role in Anicca |
+| --- | --- | --- |
+| **Micro Survey & Order-Effect Validation** | **`expectedparrot/edsl`** (MIT, PyPI `1.0.9`, YC F25) | Same-questionnaire comparison across AI personas vs real humans, order-effect/scale-reversal audits, remote cache reproducibility (plug-in only; *not* a replacement for Meso/Live) |
+| **Meso / Macro What-If Simulation** | **`gdm-concordia`** (Apache 2.0), **`camel-ai/oasis`** (Apache 2.0, 1M agents), **`tsinghua-fib-lab/AgentSociety`** (Apache 2.0) | Game-Master multi-agent scenarios (Meso), SNS diffusion & polarization (Macro), city-scale dynamics |
+| **Causal Effect Proof (Live Verify)** | **`py-why/dowhy`** + **`EconML`** | Prove causal uplift (CATE/DML + refutation tests) rather than correlation/regression-to-the-mean |
+| **Timing & Silence Optimization (JITAI)** | **`st-tech/zr-obp`** (Open Bandit Pipeline), **`Vowpal Wabbit`** (`--cb_explore_adf`) | Safe Off-Policy Evaluation (OPE) on logged intervention data to learn *when to intervene* and *when to stay silent* |
+| **Eval & RL Harness** | **`harbor-framework/harbor`**, **`PrimeIntellect-ai/verifiers`** + **`prime-rl`**, **`promptfoo`** | Isolated deterministic containers (`nop=0.0` / `oracle=1.0`), 20% public hub split / 80% private holdout |
+| **All-Agent Company Interface** | **`bin/anicca-cli.mjs` v0.2.0** (`PR #10249`) | Single `--json` entrypoint + `outreach audit` + `mcp manifest` (ready for x402/AP2 autonomous calls) |
+
+### Consolidated Remaining To-Do (as of 2026-12-22 21:26 JST)
+**Owner-Only (Hard Human Boundaries)**
+- [ ] Submit pre-filled **Kaggle $5M Benchmark Fund** form (`https://services.google.com/fb/forms/kagglebenchmarkpartnership/` — 2 legal checkboxes + reCAPTCHA + Submit).
+- [ ] Record 1-min videos (**YC S27** & **The Bridge** 1/10 deadline + 2 referrals) and clear `@diceai0` X error 326 (`https://x.com/account/access`).
+- [ ] Re-consent **YouTube Live** OAuth (`ch1`/`ch2`/`live` `invalid_grant`).
+- [ ] Press manual release for **iOS 1.12.5** after Apple approval (or approve **1.12.6** build `1835` once QA clears `PR #10250`).
+- [ ] Review & merge ready Draft PRs: `PR #10247` (Spec) and `PR #10249` (`/open/benchmarks/`, `/open/rl-environments/`, Harbor + `verifiers` adapter, `bin/anicca-cli.mjs` v0.2.0).
+
+**Zero-HITL Autonomous Team**
+- [ ] Finish **R-02** (5G voice E2E, Gate 07, member chat 401) and **#2973** P0 snapshot guard.
+- [ ] Complete **R-10** (live production DB `decision_id` 1:1 binding, 0/24 → 3+ surfaces, 50→100 real cases) & **R-11** (12-cell human labeling + Judge calibration TPR/TNR ≥ 0.85).
+- [ ] Execute **R-12** (Manager v6 order-invariance & NLL collapse fix → Colab 171.52 CU run) → **R-16** Sim-to-Real calibration (MAE ≤ 0.15, KL ≤ 0.08) → **R-19** L4 sealed bench (n ≥ 1,000) → **R-20** final 8/8 public release gate.
+- [ ] Wrap remaining core legacy CLIs (`lm-loop`, `merge-when-green`, `fuel-watch.py`, `effect-watch.py`) into `bin/anicca-cli.mjs` and connect thin adapters for `expectedparrot/edsl`, `gdm-concordia`, `camel-ai/oasis`, `DoWhy`, and `zr-obp`.
+- [ ] Run the first real public-model batch through `node bin/anicca-cli.mjs outreach audit` and send 1-to-1 Value-First diagnostics (non-spam, Zero-PII) to priority frontier labs / agent startups.
+- [ ] Stand up the live **MCP + x402** pre-flight API endpoint and push the 20% public `ManagerBench` split to **Prime Environments Hub** (`--visibility PRIVATE` for the 80% holdout).
