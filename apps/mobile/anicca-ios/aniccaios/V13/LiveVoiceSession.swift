@@ -366,12 +366,18 @@ struct LiveVoiceConsentDecision: Decodable {
     let granted: Bool
     let revision: String?
 
-    enum CodingKeys: String, CodingKey { case version, granted, revision }
+    fileprivate(set) var callAvailable: Bool?
+
+    enum CodingKeys: String, CodingKey {
+        case version, granted, revision
+        case callAvailable = "call_available"
+    }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         version = try c.decode(String.self, forKey: .version)
         granted = try c.decode(Bool.self, forKey: .granted)
+        callAvailable = try c.decodeIfPresent(Bool.self, forKey: .callAvailable)
         guard c.contains(.revision) else {
             throw DecodingError.keyNotFound(CodingKeys.revision,
                 .init(codingPath: decoder.codingPath, debugDescription: "Missing Live consent revision"))
@@ -392,7 +398,7 @@ struct LiveVoiceMemberGrant {
 
     @MainActor var isForCurrentMember: Bool {
         guard case .member = owner else { return false }
-        return decision.isValid && decision.granted && ChatClient.currentOwner() == owner
+        return decision.isValid && decision.granted && decision.callAvailable != false && ChatClient.currentOwner() == owner
     }
 }
 
@@ -408,7 +414,11 @@ struct LiveVoiceConsentClient {
     /// never replay an ambiguous or conflicting PUT.
     func setByUser(_ granted: Bool) async throws -> LiveVoiceConsentDecision {
         let previous = try await read()
-        let current = try await send((granted, previous.revision))
+        // A pause blocks new grants, never withdrawal. Return the GET so the UI
+        // can still offer withdrawal when another client already granted consent.
+        if granted && previous.callAvailable == false { return previous }
+        var current = try await send((granted, previous.revision))
+        if current.callAvailable == nil { current.callAvailable = previous.callAvailable }
         guard current.granted == granted, let revision = current.revision, revision != previous.revision
         else { throw ConsentError.unavailable }
         return current

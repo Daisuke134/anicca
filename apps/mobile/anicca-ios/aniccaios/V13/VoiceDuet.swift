@@ -47,6 +47,8 @@ struct VoiceDuet: View {
     // read or migrate the old device-wide affirmative setting.
     @AppStorage("anicca.voice.withdrawal-hold.live-audio-v1") private var withdrawalHolds = Data()
     @State private var memberGrant: LiveVoiceMemberGrant?
+    // Non-nil only while paused. The last GET still determines withdrawal eligibility.
+    @State private var pausedGrant: Bool?
     @State private var checking = true
     @State private var failure: LiveVoiceConsentClient.ConsentError?
     @State private var presented = false
@@ -60,7 +62,7 @@ struct VoiceDuet: View {
 
     init(autoStart: Bool = false) { self.autoStart = autoStart }
 
-    private enum ConsentAction { case read, grant, revoke }
+    private enum ConsentAction { case read, recheck, grant, revoke }
 
     private var currentMember: ChatClient.Owner? {
         guard let owner = ChatClient.currentOwner(), case .member = owner else { return nil }
@@ -106,6 +108,17 @@ struct VoiceDuet: View {
                     .accessibilityIdentifier("v13-duet-sign-in")
                 } else if checking {
                     Text(checkingLabel).font(.body).foregroundStyle(Theme.ink)
+                } else if let pausedGrant, let owner = currentMember {
+                    Text(callsUnavailable).font(.body).foregroundStyle(Theme.ink)
+                    if failure != nil && failure != .service { Text(consentUnavailable) }
+                    Button(availabilityLabel) { runConsent(.recheck) }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(!canRequest)
+                        .accessibilityIdentifier("v13-duet-live-recheck")
+                    if pausedGrant || held(owner) {
+                        Button(revokeLabel) { runConsent(.revoke) }
+                            .buttonStyle(.borderless)
+                    }
                 } else if failure != nil, let owner = currentMember, !held(owner) {
                     Text(consentUnavailable).font(.body).foregroundStyle(Theme.ink)
                     Button(recheckLabel) { runConsent(.read) }
@@ -197,6 +210,7 @@ struct VoiceDuet: View {
             live.stop()
             memberGrant = nil
             attempted = true
+            pausedGrant = nil
             needsMemberRead = currentMember != nil
             checking = needsMemberRead
             refreshAfterLogin()
@@ -270,15 +284,23 @@ struct VoiceDuet: View {
                 let decision: LiveVoiceConsentDecision
                 switch action {
                 case .read: decision = try await access.read()
+                case .recheck: decision = try await access.read()
                 case .grant: decision = try await access.setByUser(true)
                 case .revoke: decision = try await access.setByUser(false)
                 }
                 guard !Task.isCancelled, consentJobID == jobID, presented, currentMember == owner else { return }
-                if action == .revoke { setHeld(false, owner); return }
+                if action == .revoke { setHeld(false, owner) }
+                if decision.callAvailable == false {
+                    pausedGrant = decision.granted
+                    attempted = true
+                    return
+                }
+                pausedGrant = nil
+                if action == .revoke { return }
                 if action == .grant { setHeld(false, owner) }
                 guard decision.granted, !held(owner) else { return }
                 memberGrant = LiveVoiceMemberGrant(owner: owner, decision: decision)
-                guard intent == callIntent else { return }
+                guard action != .recheck, intent == callIntent else { return }
                 if initial { beginAutomaticallyIfReady() } else { beginCall() }
             } catch {
                 guard !Task.isCancelled, consentJobID == jobID, currentMember == owner else { return }
@@ -351,6 +373,12 @@ struct VoiceDuet: View {
     private var hangUpLabel: String {
         L10n.t6(ja: "通話を終了", en: "End call", es: "Colgar",
                 fr: "Raccrocher", de: "Anruf beenden", ptBR: "Encerrar chamada")
+    }
+
+    private var availabilityLabel: String {
+        L10n.t6(ja: "通話できるか再確認", en: "Check call availability",
+                es: "Comprobar disponibilidad de llamadas", fr: "Vérifier la disponibilité des appels",
+                de: "Anrufverfügbarkeit prüfen", ptBR: "Verificar disponibilidade de chamadas")
     }
 
     private var recheckLabel: String {

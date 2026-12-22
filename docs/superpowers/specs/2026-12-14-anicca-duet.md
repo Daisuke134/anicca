@@ -41,3 +41,9 @@
 - [会員の復帰条件](../../../apps/mobile/anicca-ios/README.md#member-requests)が成立した場合だけ同じ Apple Account での再認証を示す。再認証だけでは発信しない。本人の同意がなければ説明と同意操作を示す。端末の設定へ案内するのはマイク拒否を確認したときだけ。
 - 照合中の連打で処理を重ねない。結果が不明な同意変更や発信を自動再送しない。撤回の保留中は照合だけで通話を開始しない。
 - [OpenClaw の許可判定](https://github.com/openclaw/openclaw/blob/f55159feee7bc364131217a2fc276bea43b7fa81/apps/ios/Sources/Voice/TalkModeManager.swift#L967-L1004)、[OpenCode の復帰操作](https://github.com/anomalyco/opencode-mobile/blob/61fa01d115fcbb1ada2a3f7cef82a12cae599c82/ios/OpenCode/Voice/VoiceView.swift#L528-L548)、[LiveKit のエラー区分](https://github.com/livekit-examples/agent-starter-swift/blob/main/VoiceAgent/App/AppView.swift#L98-L109)を参考に、既存の SwiftUI 画面と通信処理で区別する。
+
+## 13. 通話の提供状況と同意を分ける
+
+- 同意 GET が 200 でも `call_available: false` のときは6言語の通話停止案内を表示し、発信・マイク要求・新規同意を促さない。キーを省略する旧中継は従来どおり扱う。
+- 同意直前の GET で停止が分かった場合も許可の PUT を送らない。既存同意または撤回保留があれば撤回操作を残し、撤回の PUT は停止中も送れる。撤回後に停止案内を消して同意を促さない。
+- 停止画面での再確認は GET のみとし、復旧時もその操作だけで発信しない。次の発信操作で再度 GET する。認証の復帰条件と変更の自動再送禁止は維持する。
