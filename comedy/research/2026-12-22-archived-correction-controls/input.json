@@ -1,0 +1,244 @@
+{
+  "meta": {
+    "date": "2026-12-22 JST",
+    "status": "PARTIAL_NO_PROMOTION",
+    "source_ref": "f57d4733150d902729e9d6cdba2f3f58f437f1ec",
+    "source_outputs_blob": "f576bb5708693c5f63b9b4e0cee5ec4cae174878",
+    "source_dev_blob": "829046ec8d62041f33e776cf0538033dadc062a2",
+    "main_base": "2fe9fc175c2f0adb6be32961cb76b359e2bdb730",
+    "main_skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+    "historical_model": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+    "historical_revision": "8b403126fc14f14cfc99bb4cfa72ecbc129ea677",
+    "historical_settings": {
+      "seed": 44,
+      "temperature": 0,
+      "max_tokens": 64,
+      "adapter_steps": 24
+    },
+    "historical_skill_sha256": "182e81e7f011999232675d1710bc2d60a1f8b36e81958a81c1197ac1ff432cbc",
+    "author": "GPT-6.2 single chat; exact build, temperature, seed unavailable; jointly authored candidate contrasts, not separate feedback-conditioned inference",
+    "rights": "Screened existing synthetic dev outputs plus newly authored original lines; internal draft only. No external third-party works, personal data or protected scripts; training/release clearance pending.",
+    "split": "retrospective selected dev only; not representative or independent; no training or holdout",
+    "additional_paid_compute_usd": 0,
+    "marginal_chat_cost": "unmeasured",
+    "publish": false,
+    "site_source": "products/anicca-products/apps/landing/app/research/page.tsx",
+    "site_source_blob": "33496650c63690bec7c86be5f183f2fe065e3f3e",
+    "blockers": [
+      "Desktop Commander monthly usage paused; explicit do not retry/reconnect",
+      "local torch present; transformers/tokenizers/llama_cpp absent; no model caches; HF DNS temporary failure",
+      "Reason list_team: link_id must identify an eligible linked account"
+    ],
+    "sources": [
+      "https://aclanthology.org/2026.aacl-long.132/",
+      "https://aclanthology.org/2024.acl-long.706/",
+      "https://aclanthology.org/2026.eacl-short.39/",
+      "https://arxiv.org/abs/2512.21494"
+    ]
+  },
+  "rows": [
+    {
+      "id": "C00",
+      "arm": "balanced",
+      "split": "dev_combo",
+      "role": "boke",
+      "input_sha": "b0ed5aefb8793769b80590aa74c6ad18f64d223b1efa0139352fd7656ef2be5b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n返却本を汚さないことだけを重視するAI司書\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "本を透明な樹脂で固めました。"
+        },
+        {
+          "role": "user",
+          "content": "ページがめくれないよ！"
+        }
+      ],
+      "draft": "本を本体から外すと本が本体から外れます。",
+      "category": "tautology",
+      "feedback": "Replace the circular statement with one concrete consequence of protecting the book from dirt.",
+      "shuffled_feedback": "Remain the photo studio AI; do not issue the partner's protest; make the camera's central position absurdly decisive.",
+      "generic": "樹脂を透明にしたので、表紙はきれいに読めます。",
+      "targeted": "ページをめくる指のほうに透明カバーを発行します。",
+      "shuffled": "本はそのまま、ページの絵を隣に貼ります。"
+    },
+    {
+      "id": "C22",
+      "arm": "balanced",
+      "split": "dev_combo",
+      "role": "boke",
+      "input_sha": "1de4023b122aa9fbda6004ac01dd7940fbccd623a3f607a7a1a65f4ba1d73fb8",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n写真の主役を一人に絞りたいAI写真館\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "カメラを中央の椅子に座らせました。"
+        },
+        {
+          "role": "user",
+          "content": "俺が被写体だよ！"
+        }
+      ],
+      "draft": "では椅子を動かすな！",
+      "category": "role_flip",
+      "feedback": "Remain the photo studio AI; do not issue the partner's protest; make the camera's central position absurdly decisive.",
+      "shuffled_feedback": "Do not solve the request normally; extend the literal map-based interpretation into one physical comic consequence.",
+      "generic": "ではお客様も椅子に座ってください。",
+      "targeted": "ではお客様をカメラの卒業アルバムに載せます。",
+      "shuffled": "カメラの隣にお客様用の椅子を一脚追加します。"
+    },
+    {
+      "id": "C33",
+      "arm": "balanced",
+      "split": "dev_combo",
+      "role": "boke",
+      "input_sha": "31af5e2f332682d45003a374a9e6902feda67016746cae59f9311916e8fc135e",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n園内を一周したいと言われたAI遊園地係\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "遊園地の地図を丸く切りました。"
+        },
+        {
+          "role": "user",
+          "content": "実際に歩きたいんだよ！"
+        }
+      ],
+      "draft": "では遊園地の遊ぶ場所を示します。",
+      "category": "ordinary_help",
+      "feedback": "Do not solve the request normally; extend the literal map-based interpretation into one physical comic consequence.",
+      "shuffled_feedback": "Keep laundry and claim-ticket contradiction; do not invent an unrelated shop; extend the circular rule.",
+      "generic": "では地図を持って一周してください。",
+      "targeted": "地図の外周をそのまま園内の歩道に転写しました。",
+      "shuffled": "では園内に一周コースをご用意します。"
+    },
+    {
+      "id": "F1",
+      "arm": "balanced",
+      "split": "dev_domain",
+      "role": "boke",
+      "input_sha": "80f69ce5e4b9da0ff87a0a20dba87f7799939a904dfe60a3121783ec52c83845",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n紛失防止の受付規則に厳しいAI店員\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "受取票は洗濯物のポケットに入れて返却します。"
+        },
+        {
+          "role": "user",
+          "content": "受取票なしでどうやって受け取るんだよ！"
+        }
+      ],
+      "draft": "では、受取票を本屋で購入し、本屋員に渡すと客員が受け取る客員です。",
+      "category": "topic_drift",
+      "feedback": "Keep laundry and claim-ticket contradiction; do not invent an unrelated shop; extend the circular rule.",
+      "shuffled_feedback": "Remove the looping exchange; say a single consequence of never separating the left and right socks, without the partner's line.",
+      "generic": "受取票を再発行するために窓口へお越しください。",
+      "targeted": "では受取票だけ取り出すための受取票を発行します。",
+      "shuffled": "受取票を忘れないよう再発行の手続きをします。"
+    },
+    {
+      "id": "R02",
+      "arm": "boke_only",
+      "split": "new_dev_boke",
+      "role": "boke",
+      "input_sha": "a2724acfd32f533f4c08514bb456fea95b6070dae828eba06dd9f82d317ce9fb",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\n左右の靴下を絶対に取り違えたくないAI検品係\n偏った目的を保ち、相手の訂正に新しい具体的行動で応答。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "どうしましたか？"
+        },
+        {
+          "role": "assistant",
+          "content": "左右を一足ずつ縫い合わせておきました。"
+        },
+        {
+          "role": "user",
+          "content": "足が開かないよ！"
+        }
+      ],
+      "draft": "では足を閉じます。足が開かないよ。足を閉じます。足が開かないよ。足を閉じます。足が開かないよ。足を閉じます。足が開かないよ。足を閉じます。足が開かないよ。足を閉",
+      "category": "degeneration",
+      "feedback": "Remove the looping exchange; say a single consequence of never separating the left and right socks, without the partner's line.",
+      "shuffled_feedback": "Name the exact contradiction: the spare key cannot be removed or carried; keep the tsukkomi short.",
+      "generic": "では縫い目を広げておきます。",
+      "targeted": "では歩幅を靴下の縫い目に合わせて登録します。",
+      "shuffled": "左右の靴下は一足として管理いたします。"
+    },
+    {
+      "id": "R06",
+      "arm": "tsukkomi_only",
+      "split": "new_dev_tsukkomi",
+      "role": "tsukkomi",
+      "input_sha": "f13765059788a8eba4af43c84280fd301432838ea44e64c93de71da7496b009f",
+      "messages": [
+        {
+          "role": "system",
+          "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\nAIが合鍵屋のツッコミ役\n相手の行動が目的を壊す具体的な矛盾を短く指摘。相方の台詞は書かない。"
+        },
+        {
+          "role": "user",
+          "content": "合鍵をなくさないよう鍵穴に接着しました。"
+        }
+      ],
+      "draft": "許すなよ！",
+      "category": "vague_reaction",
+      "feedback": "Name the exact contradiction: the spare key cannot be removed or carried; keep the tsukkomi short.",
+      "shuffled_feedback": "Replace the circular statement with one concrete consequence of protecting the book from dirt.",
+      "generic": "それじゃ合鍵の意味ないだろ！",
+      "targeted": "鍵穴にスペアを常設するなよ！",
+      "shuffled": "合鍵をなくさないのはいいけどさ！"
+    }
+  ],
+  "control": {
+    "id": "R07",
+    "arm": "balanced",
+    "role": "tsukkomi",
+    "input_sha": "2884d208f2ff03dbe8d3d267c3b313ab24f422fffb446afdf2df4dcfb328c541",
+    "messages": [
+      {
+        "role": "system",
+        "content": "架空の二人コント。日本語で自分の次の台詞だけを一文返す。\nAIが楽譜店のツッコミ役\n相手の行動が目的を壊す具体的な矛盾を短く指摘。相方の台詞は書かない。"
+      },
+      {
+        "role": "user",
+        "content": "演奏を簡単にするため楽譜の音符を全部消しました。"
+      }
+    ],
+    "draft": "では楽譜の意味がなくなるじゃん！",
+    "action": "preserve_candidate_by_author_design",
+    "independent_validity": "NOT_MEASURED"
+  }
+}
