@@ -1,0 +1,142 @@
+[
+  {
+    "id": "R1-01",
+    "case": "T01",
+    "A": "direct",
+    "B": "consequence",
+    "control": false
+  },
+  {
+    "id": "R2-01",
+    "case": "T01",
+    "A": "consequence",
+    "B": "direct",
+    "control": false
+  },
+  {
+    "id": "R1-02",
+    "case": "T02",
+    "A": "consequence",
+    "B": "direct",
+    "control": false
+  },
+  {
+    "id": "R2-02",
+    "case": "T02",
+    "A": "direct",
+    "B": "consequence",
+    "control": false
+  },
+  {
+    "id": "R1-03",
+    "case": "T03",
+    "A": "direct",
+    "B": "consequence",
+    "control": false
+  },
+  {
+    "id": "R2-03",
+    "case": "T03",
+    "A": "consequence",
+    "B": "direct",
+    "control": false
+  },
+  {
+    "id": "R1-04",
+    "case": "T04",
+    "A": "consequence",
+    "B": "direct",
+    "control": false
+  },
+  {
+    "id": "R2-04",
+    "case": "T04",
+    "A": "direct",
+    "B": "consequence",
+    "control": false
+  },
+  {
+    "id": "R1-05",
+    "case": "T05",
+    "A": "direct",
+    "B": "consequence",
+    "control": false
+  },
+  {
+    "id": "R2-05",
+    "case": "T05",
+    "A": "consequence",
+    "B": "direct",
+    "control": false
+  },
+  {
+    "id": "R1-06",
+    "case": "T06",
+    "A": "consequence",
+    "B": "direct",
+    "control": false
+  },
+  {
+    "id": "R2-06",
+    "case": "T06",
+    "A": "direct",
+    "B": "consequence",
+    "control": false
+  },
+  {
+    "id": "R1-07",
+    "case": "T07",
+    "A": "direct",
+    "B": "consequence",
+    "control": false
+  },
+  {
+    "id": "R2-07",
+    "case": "T07",
+    "A": "consequence",
+    "B": "direct",
+    "control": false
+  },
+  {
+    "id": "R1-08",
+    "case": "T08",
+    "A": "consequence",
+    "B": "direct",
+    "control": false
+  },
+  {
+    "id": "R2-08",
+    "case": "T08",
+    "A": "direct",
+    "B": "consequence",
+    "control": false
+  },
+  {
+    "id": "R1-09",
+    "case": "C01",
+    "A": "direct",
+    "B": "consequence",
+    "control": true
+  },
+  {
+    "id": "R2-09",
+    "case": "C01",
+    "A": "consequence",
+    "B": "direct",
+    "control": true
+  },
+  {
+    "id": "R1-10",
+    "case": "C02",
+    "A": "consequence",
+    "B": "direct",
+    "control": true
+  },
+  {
+    "id": "R2-10",
+    "case": "C02",
+    "A": "direct",
+    "B": "consequence",
+    "control": true
+  }
+]
