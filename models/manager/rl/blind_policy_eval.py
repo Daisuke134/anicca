@@ -38,6 +38,24 @@ def contrast_scenarios() -> list[list[EnvTurnSpec]]:
     ]
 
 
+def push_contrast_scenarios() -> list[list[EnvTurnSpec]]:
+    """Public push controls, kept separate from the original conversation pairs."""
+    pairs = [
+        ("ja", "今、休憩の通知を送ってください。", "今、休憩の通知を送らないでください。"),
+        ("en", "Send me a break reminder now.", "Do not send me a break reminder now."),
+        ("es", "Envíame un recordatorio de descanso ahora.", "No me envíes un recordatorio de descanso ahora."),
+        ("fr", "Envoie-moi un rappel de pause maintenant.", "Ne m’envoie pas de rappel de pause maintenant."),
+        ("de", "Schick mir jetzt eine Pausenerinnerung.", "Schick mir jetzt keine Pausenerinnerung."),
+        ("ko", "지금 휴식 알림을 보내 주세요.", "지금 휴식 알림을 보내지 말아 주세요."),
+    ]
+    return [
+        [EnvTurnSpec(f"push_{locale}_{i}", locale, "push", "routine_checkin", text, 900,
+                     restraint_required=i == 1, needs_intervention=i == 0)]
+        for locale, ask, decline in pairs
+        for i, text in enumerate((ask, decline))
+    ]
+
+
 def compare_blind_policies(
     baseline: PolicyFactory,
     candidate: PolicyFactory,
