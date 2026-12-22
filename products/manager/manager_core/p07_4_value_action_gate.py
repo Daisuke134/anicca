@@ -33,7 +33,7 @@ class SelfChosenGoal:
     domain: str
     self_chosen: bool = False
     planning_opt_in: bool = False
-    revoked: bool = False
+    revoked: bool | None = None  # unknown unless caller supplies current state
     available: bool = False
     duration_minutes: int = 1
     notification_permission: bool = False
@@ -81,9 +81,11 @@ def plan_draft(
         return no("NO_EXPLICIT_SELF_CHOSEN_GOAL_OR_PLAN_CONSENT")
     if grant.revoked is True:
         return no("REVOKED")
+    if grant.revoked is not False:
+        return no("INVALID_REVOCATION_STATE")
     if grant.available is not True:
         return no("NOT_AVAILABLE")
-    if grant.domain not in NONCLINICAL_DOMAINS:
+    if type(grant.domain) is not str or grant.domain not in NONCLINICAL_DOMAINS:
         return no("OUT_OF_SCOPE_OR_CLINICAL")
     if type(grant.duration_minutes) is not int or not 1 <= grant.duration_minutes <= 5:
         return no("INVALID_SMALL_STEP_DURATION")
