@@ -24,10 +24,16 @@ Only attach the current member's nonempty access token after refreshing.
 If recovery fails to supply one or the member changes, stop before sending
 the request. Do not switch to a guest or replay consent changes or call starts.
 
-Offer Apple sign-in on the failed chat or call screen when a refresh is
+Complete initial Apple sign-in only after saving a nonempty refresh token.
+The refresh endpoint rotates that token on every success. If a successful
+response supplies an access token but the replacement refresh token is
+missing, empty, unchanged or cannot be saved, discard the new access token
+and offer Apple sign-in for the same member and session.
+
+Also offer Apple sign-in on the failed chat or call screen when a refresh is
 required and its saved credential is absent, or the refresh endpoint returns
 `401 invalid_refresh_token` for that same session. A rejected relay request,
-offline refresh, locked device or server error alone is insufficient. Keep
+offline refresh, locked credential read or server error alone is insufficient. Keep
 Retry available. Cancellation and a different Apple account leave the
 original conversation intact. Accept a renewal only for the same member
 and session. After it succeeds, let the person retry their message or

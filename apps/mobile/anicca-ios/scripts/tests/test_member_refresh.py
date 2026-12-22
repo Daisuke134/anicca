@@ -72,6 +72,7 @@ class MemberRefresh(unittest.TestCase):
         profile = (SOURCE.parents[1] / "Models/UserProfile.swift").read_text()
         coordinator = (SOURCE.parents[1] / "Authentication/AuthCoordinator.swift").read_text()
         recover = coordinator[coordinator.index("    func recover("):coordinator.index("    private func exchange(")]
+        verify = coordinator[coordinator.index("    private func verifyWithBackend("):coordinator.index("    // MARK: - Nonce")]
         helpers = source[source.index("extension NetworkSessionManager {"):source.index("// MARK: - v0.3")]
         code = STUBS.split("struct Member")[0] + profile[profile.index("struct UserCredentials:"):]
         code += auth[auth.index("extension AuthStatus {"):auth.index("enum PurchaseEnvironmentStatus")]
@@ -79,6 +80,10 @@ class MemberRefresh(unittest.TestCase):
 @MainActor final class AppState {
     static let shared = AppState()
     func saveUserCredentials(_ member: UserCredentials) {}
+    func setAuthStatus(_ status: AuthStatus) { authStatus = status }
+    func updateUserCredentials(_ member: UserCredentials) { authStatus = .signedIn(member) }
+    var bootstraps = 0
+    func bootstrapProfileFromServerIfAvailable() async { bootstraps += 1 }
 """ + state.replace("@Published private(set) ", "") + auth[
             auth.index("    func updateAccessToken("):auth.index("    func clearUserCredentials(")] + """
 }
@@ -91,10 +96,15 @@ func Member() -> UserCredentials { UserCredentials(userId: "member", displayName
         if locked { throw URLError(.cannotOpenFile) }
         return saved
     }
-    static func save(_ data: Data, account: String) throws { saved = data }
+    static var failSave = false
+    static func save(_ data: Data, account: String) throws {
+        if failSave { throw URLError(.cannotWriteToFile) }
+        saved = data
+    }
 }
 enum AppConfig { static let proxyBaseURL = URL(string: "https://example.invalid")! }
 @MainActor final class NetworkSessionManager {
+    var reply: [String: String]?
     var status = 401
     var error = "invalid_refresh_token"
     var beforeReply: (() -> Void)?
@@ -103,7 +113,7 @@ enum AppConfig { static let proxyBaseURL = URL(string: "https://example.invalid"
     func data(for req: URLRequest) async throws -> (Data, URLResponse) {
         if status == 0 { throw URLError(.notConnectedToInternet) }
         beforeReply?()
-        return (try JSONSerialization.data(withJSONObject: ["error":error]),
+        return (try JSONSerialization.data(withJSONObject: reply ?? ["error":error]),
             HTTPURLResponse(url:req.url!,statusCode:status,httpVersion:nil,headerFields:nil)!)
     }
 }
@@ -114,16 +124,62 @@ struct ASAuthorizationAppleIDCredential {
     let user: String
 }
 @MainActor final class AuthCoordinator {
+    struct Logger {
+        func info(_ message: String) {}
+        func error(_ message: String) {}
+    }
+    let logger = Logger()
+    var signInCompletion: ((Bool) -> Void)?
+    var refresh: String? = "rotated"
     var exchanges = 0
     func exchange(identityToken: String, nonce: String, userId: String) async throws -> [String: Any] {
         exchanges += 1
-        return ["userId":userId, "token":"new", "refreshToken":"rotated"]
+        var reply = ["userId":userId, "token":"new"]
+        reply["refreshToken"] = refresh
+        return reply
     }
-""" + recover + """
+""" + recover + verify + """
+    func signIn() async {
+        await verifyWithBackend(identityToken: "fixture", nonce: "", userId: "member", displayName: "", email: nil)
+    }
 }
 @MainActor func check() async {
     let manager = NetworkSessionManager()
     let app = AppState.shared
+    let cases: [(String, String?)] = [
+        ("missing", nil), ("empty", ""), ("write", "rotated"), ("unchanged", "old"), ("success", "rotated")
+    ]
+    let old = Data("old".utf8)
+    for (mode, rt) in cases {
+        KeychainService.failSave = mode == "write"
+        if mode != "unchanged" {
+            let login = AuthCoordinator()
+            login.refresh = rt
+            KeychainService.saved = old
+            app.authStatus = .signingIn
+            app.bootstraps = 0
+            var completed: Bool?
+            login.signInCompletion = { completed = $0 }
+            await login.signIn()
+            print("login", mode, completed.map(String.init) ?? "none", app.bootstraps,
+                  app.authStatus == .signedOut ? "out" : app.authStatus.accessToken ?? "none",
+                  String(data: KeychainService.saved ?? Data(), encoding: .utf8) ?? "invalid")
+        }
+        var member = Member()
+        member.jwtAccessToken = "expired"
+        member.accessTokenExpiresAt = .distantPast
+        app.authStatus = .signedIn(member)
+        KeychainService.saved = old
+        manager.status = 200
+        manager.reply = ["token":"new"]
+        manager.reply?["refreshToken"] = rt
+        var req = URLRequest(url: AppConfig.proxyBaseURL)
+        let result: Void? = try? await manager.setAuthHeaders(for: &req)
+        print("rotation", mode, result == nil ? "failed" : "ok", app.memberRecovery?.owner ?? "none",
+              req.value(forHTTPHeaderField: "Authorization") ?? "none", app.authStatus.accessToken ?? "none",
+              String(data: KeychainService.saved ?? Data(), encoding: .utf8) ?? "invalid")
+    }
+    manager.reply = nil
     for mode in ["locked","offline","server","other","changed","rotated","absent","invalid"] {
         app.authStatus = .signedOut
         app.authStatus = .signedIn(Member())
@@ -144,11 +200,12 @@ struct ASAuthorizationAppleIDCredential {
     let login = AuthCoordinator()
     await login.recover(recovery, nonce: "", result: .failure(URLError(.cancelled)))
     print(login.exchanges, app.chatGeneration == id, app.memberRecovery == recovery)
-    for user in ["other", "member"] {
-        let credential = ASAuthorizationAppleIDCredential(user: user)
+    for user in ["other", "write", "member"] {
+        KeychainService.failSave = user == "write"
+        let credential = ASAuthorizationAppleIDCredential(user: user == "write" ? "member" : user)
         await login.recover(recovery, nonce: "fixture", result: .success(ASAuthorization(credential: credential)))
-        if user == "other" {
-            print(app.authStatus.accessToken == nil, KeychainService.saved == Data("old".utf8))
+        if user != "member" {
+            print(app.authStatus.accessToken == nil, KeychainService.saved == Data("old".utf8), app.memberRecovery == recovery)
         }
     }
     print(app.chatGeneration == id, app.memberRecovery == nil, app.authStatus.accessToken == "new")
@@ -162,9 +219,14 @@ await check()
         run = subprocess.run(["swift", "-"], input=code, text=True, capture_output=True, timeout=60)
         self.assertEqual(run.returncode, 0, run.stderr[:1500])
         self.assertEqual(run.stdout.splitlines(), [
+            "login missing false 0 out old", "rotation missing failed member none expired old",
+            "login empty false 0 out old", "rotation empty failed member none expired old",
+            "login write false 0 out old", "rotation write failed member none expired old",
+            "rotation unchanged failed member none expired old",
+            "login success true 1 new rotated", "rotation success ok none Bearer new new rotated",
             "locked false", "offline false", "server false", "other false", "changed false",
             "rotated false", "absent true", "invalid true", "0 true true",
-            "true true", "true true true", "true true"
+            "true true true", "true true true", "true true true", "true true"
         ])
 
     def test_member_recovery(self):
