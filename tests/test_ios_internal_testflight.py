@@ -13,6 +13,7 @@ WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/anicca-ios-p
 TAG = "refs/tags/r02-internal-1.12.6-202612220901"
 TREE = "c2735392755911e045451551cfac1b201b912ac8"
 SHA = "a" * 40
+UPLOAD = "12345678-abcd-4321-a123-123456789abc"
 
 
 class TestInternalFlight(unittest.TestCase):
@@ -37,7 +38,7 @@ class TestInternalFlight(unittest.TestCase):
                         MARKETING_VERSION="1.12.6", BUILD_NUMBER="202612220901",
                         ANICCA_RELEASE_PROFILE_SHA256=hashlib.sha256(b"fixture\0demo").hexdigest(),
                         ASC_KEY_ID="fixture", ASC_ISSUER_ID="fixture", TREE=TREE,
-                        REMOTE=SHA, CDHASH="b" * 40)
+                        DELIVERY=f"Delivery UUID: {UPLOAD.upper()}", REMOTE=SHA, CDHASH="b" * 40)
         self.tool("git", '''case "$*" in
           *ls-remote*) printf '%s\\t%s\\n' "$REMOTE" "$GITHUB_REF";;
           *HEAD:apps/mobile/anicca-ios*) echo "$TREE";;
@@ -53,6 +54,13 @@ class TestInternalFlight(unittest.TestCase):
         while [[ $# -gt 0 ]]; do
           if [[ "$1" == -exportOptionsPlist ]]; then
             python3 -c 'import plistlib,sys; d=plistlib.load(open(sys.argv[1],"rb")); print(d.get("destination","export"),d.get("testFlightInternalTestingOnly"),d.get("manageAppVersionAndBuildNumber"))' "$2" >> attempts
+            if [[ "$2" == *InternalUpload.plist ]]; then
+              echo "private fixture $DELIVERY"
+              if [[ -n "$TMPDIR" ]]; then
+                mkdir -p "$TMPDIR/test.xcdistributionlogs"
+                echo "$DETAIL" > "$TMPDIR/test.xcdistributionlogs/IDEDistribution.verbose.log"
+              fi
+            fi
             exit "${FAIL_EXPORT:-0}"
           fi
           shift
@@ -71,6 +79,10 @@ class TestInternalFlight(unittest.TestCase):
         result = subprocess.run(["/bin/bash", "-e", "-c", self.shell[name]],
                                 cwd=self.root, env={**self.env, **changes}, capture_output=True)
         self.assertEqual(result.returncode == 0, ok, (name, result.returncode, result.stderr[-220:]))
+
+        self.assertNotIn(b"private fixture", result.stdout + result.stderr)
+        self.assertNotIn(UPLOAD.encode(), (result.stdout + result.stderr).lower())
+        return result.stdout
 
     def prepare(self):
         info = dict(AniccaValidationSHA=SHA, ANICCA_PROXY_BASE_URL="https://anicca-proxy-production.up.railway.app/api",
@@ -98,6 +110,22 @@ class TestInternalFlight(unittest.TestCase):
         self.assertEqual((self.root / "attempts").read_text().splitlines(),
                          ["export True False", "upload True False"])
         self.assertIn("1.12.5", self.steps[-1]["if"])
+
+    def test_receipt_binds_only_this_upload_to_verified_source(self):
+        self.prepare()
+        digest = hashlib.sha256(f"{SHA}:{UPLOAD}".encode()).hexdigest()
+        path = f"/v1/buildUploads/{UPLOAD}/buildUploadFiles"
+        for delivery in ("", self.env["DELIVERY"]):
+            output = self.check_step("Upload to TestFlight", DELIVERY=delivery, DETAIL=path)
+            self.assertIn(f"Internal upload SHA256 {digest}".encode(), output)
+
+    def test_missing_or_conflicting_receipt_never_retries(self):
+        self.prepare()
+        for delivery in ("", f"Request UUID: {UPLOAD}", f"Delivery UUID: {UPLOAD}x",
+                         f"Delivery UUID: {UPLOAD}\nDelivery UUID: {UPLOAD.replace('a', 'c')}"):
+            self.check_step("Upload to TestFlight", False, DELIVERY=delivery)
+        self.assertEqual((self.root / "attempts").read_text().splitlines(),
+                         ["export True False"] + ["upload True False"] * 4)
 
     def test_original_release_still_uses_verified_ipa(self):
         self.env.update(MARKETING_VERSION="1.12.5", BUILD_NUMBER="202612211035", GITHUB_REF="refs/heads/main")
