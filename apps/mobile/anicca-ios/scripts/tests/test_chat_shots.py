@@ -92,3 +92,57 @@ class ChatShots(unittest.TestCase):
             self.assertIn(piece, script)
         self.assertNotIn("recordVideo", script)
         self.assertNotIn("retry-tests-on-failure", script)
+
+    def test_selected_locales_preserve_failure_and_hide_diagnostics(self):
+        import os
+        import shutil
+        import subprocess
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "scripts").mkdir()
+            script = root / "scripts/capture-chat-shots.sh"
+            shutil.copyfile(APP / "scripts" / script.name, script)
+            env = dict(os.environ, RUNNER_TEMP=folder, PATH=folder + os.pathsep + os.environ["PATH"])
+
+            def tool(name, body):
+                path = root / name
+                path.write_text("#!/bin/bash\n" + body)
+                path.chmod(0o755)
+
+            def run(languages):
+                return subprocess.run(["bash", str(script), languages], env=env,
+                                      capture_output=True, text=True)
+
+            tool("git", "echo revision")
+            tool("xcrun", """echo 'sensitive device details' >&2
+              case "$2" in
+              bootstatus|status_bar|shutdown) echo 'sensitive device details' ;;
+              list) echo '{"runtimes":[{"name":"iOS","identifier":"test"}]}' ;;
+              create) echo "$3" >> devices; echo "$3" ;;
+              delete) echo "$3" >> cleanup ;;
+              esac""")
+            tool("xcodebuild", """echo "$1" >> commands
+                if [[ $1 == test-without-building ]]; then
+                  echo '/Tests/ScreenshotTests.swift:141: error: -[aniccaiosUITests.ChatListingTests testNewChat] : XCTAssertTrue failed - sensitive' >&2
+                  exit 65
+                fi""")
+            if not shutil.which("xcbeautify"):  # The Linux contract job has no Xcode.
+                tool("xcbeautify", """cat >/dev/null
+                    echo '::error file=/Tests/ScreenshotTests.swift,line=141::sensitive'""")
+            for invalid in ("", "en,", ",ja", "de,,es", "de,fr,de", "en,other", "ja\nfr"):
+                self.assertEqual(run(invalid).returncode, 2, invalid)
+            self.assertFalse((root / "commands").exists())
+            result = run("en,es,fr")
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertEqual((root / "commands").read_text().splitlines(),
+                             ["build-for-testing"] + ["test-without-building"] * 3)
+            devices = ["Listing-en", "Listing-es", "Listing-fr"]
+            for log in ("devices", "cleanup"):
+                self.assertEqual((root / log).read_text().splitlines(), devices)
+            self.assertNotIn("sensitive", result.stdout + result.stderr)
+            self.assertIn("ScreenshotTests.swift,line=141::", result.stdout)
+            for lang in ("en", "es", "fr"):
+                self.assertIn(f"Listing assertion ({lang})", result.stdout)
+            self.assertEqual([p.name for p in (root / "listing").iterdir()], ["source.txt"])
