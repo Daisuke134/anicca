@@ -34,3 +34,10 @@
 現在の通話の制御チャネルが `closing` または `closed` になったら、ICE が接続中でも終了を待たず送受信を止め、既存の停止通知を一度だけ実行する。終了処理中の旧チャネルでは `closing` を終了確認とみなさず、従来の終了イベント・閉鎖・タイムアウトを待つ。新しい通話に旧チャネルの通知を適用しない。
 
 [Realtime SDK の5秒猶予](https://github.com/openai/openai-agents-js/pull/1363)は採用しない。[Live の実例](https://github.com/openai/openai-agents-js/blob/0acd86427fb1d77c822f9721c3762077ae877532/examples/live/static/app.js#L422-L429)と同様に切断時は停止する。[初期化失敗時の解放](https://github.com/openai/openai-agents-js/pull/1583)も維持し、再接続は本人操作で同意を再確認する。通話期限の延長や自動再開はしない。
+
+## 12. GPT-Live の通話同意を再確認する
+
+- 同意の照合で 404 や 5xx が返った場合は、今は通話できないと6言語で伝える。アカウントやマイクの設定変更は促さない。通信切断やタイムアウトは接続失敗として区別する。再確認は本人の1タップで GET から始める。
+- [会員の復帰条件](../../../apps/mobile/anicca-ios/README.md#member-requests)が成立した場合だけ同じ Apple Account での再認証を示す。再認証だけでは発信しない。本人の同意がなければ説明と同意操作を示す。端末の設定へ案内するのはマイク拒否を確認したときだけ。
+- 照合中の連打で処理を重ねない。結果が不明な同意変更や発信を自動再送しない。撤回の保留中は照合だけで通話を開始しない。
+- [OpenClaw の許可判定](https://github.com/openclaw/openclaw/blob/f55159feee7bc364131217a2fc276bea43b7fa81/apps/ios/Sources/Voice/TalkModeManager.swift#L967-L1004)、[OpenCode の復帰操作](https://github.com/anomalyco/opencode-mobile/blob/61fa01d115fcbb1ada2a3f7cef82a12cae599c82/ios/OpenCode/Voice/VoiceView.swift#L528-L548)、[LiveKit のエラー区分](https://github.com/livekit-examples/agent-starter-swift/blob/main/VoiceAgent/App/AppView.swift#L98-L109)を参考に、既存の SwiftUI 画面と通信処理で区別する。
