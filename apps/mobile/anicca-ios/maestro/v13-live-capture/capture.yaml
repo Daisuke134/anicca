@@ -17,11 +17,9 @@ appId: ai.anicca.app.ios
 - takeScreenshot: 03-name
 - tapOn: { id: "v13-s01-continue" }
 - extendedWaitUntil: { visible: { id: "v13-s02-continue" }, timeout: 15000 }
+- extendedWaitUntil: { visible: { id: "v13-s02-skip" }, timeout: 15000 }
 - takeScreenshot: 04-notification
-- tapOn: { id: "v13-s02-continue" }
-- tapOn: { text: "許可", optional: true }
-- tapOn: { text: "Allow", optional: true }
-- tapOn: { id: "v13-s02-skip", optional: true }
+- tapOn: { id: "v13-s02-skip", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "v13-choice-25-34" }, timeout: 15000 }
 - takeScreenshot: 06-age
 - tapOn: { id: "v13-choice-25-34" }

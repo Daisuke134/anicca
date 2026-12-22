@@ -32,6 +32,9 @@ def test_localized_capture_keeps_synthetic_name_and_all_checks(tmp_path):
         rendered = original if lang == "ja" else original.with_name(f"capture-{lang}.yaml")
         flow = rendered.read_text(encoding="utf-8")
         assert '- inputText: "Sora"' in flow
+        notice = flow.split("- takeScreenshot: 04-notification", 1)[1].split(
+            '- extendedWaitUntil: { visible: { id: "v13-choice-25-34"', 1)[0]
+        assert notice.strip() == '- tapOn: { id: "v13-s02-skip", retryTapIfNoChange: false }'
         assert f'- assertVisible: {{ text: "(?s){welcome}.*" }}' in flow
         assert flow.count("ANICCA_LANG: " + lang) == 2
         assert re.findall(r"^- \w+", flow, re.M) == re.findall(r"^- \w+", source, re.M)
