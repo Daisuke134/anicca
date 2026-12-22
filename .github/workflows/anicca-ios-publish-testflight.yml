@@ -8,7 +8,7 @@ on:
         required: true
         type: string
       qa_build_number:
-        description: "Device QA build number (1.12.6 internal 202612221835 or store 202612222055)"
+        description: "Device QA build number (1.12.6 internal 202612221835 or store 202612230730)"
         required: true
         type: string
       marketing_version:
@@ -41,7 +41,7 @@ jobs:
 
       - name: Verify release commit
         env:
-          GH_TOKEN: ${{ inputs.qa_build_number == '202612222055' && github.token || '' }}
+          GH_TOKEN: ${{ inputs.qa_build_number == '202612230730' && github.token || '' }}
         run: |
           set -euo pipefail
           [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
@@ -49,17 +49,19 @@ jobs:
           [[ "$EXPECTED_SHA" == "$(git rev-parse HEAD)" ]] || exit 1
           if [[ "$MARKETING_VERSION" == 1.12.6 ]]; then
             case "$BUILD_NUMBER" in
-              202612221835) release_ref=refs/tags/r02-internal-1.12.6-202612221835 ;;
-              202612222055) release_ref=refs/tags/r02-store-1.12.6-202612222055 ;;
+              202612221835) release_ref=refs/tags/r02-internal-1.12.6-202612221835
+                            release_tree=c224d39f58be5429dbf6c3ffbe4c4ca48b97d004 ;;
+              202612230730) release_ref=refs/tags/r02-store-1.12.6-202612230730
+                            release_tree=8a4948ef33db536b95d8718eeb313b1dd29bb125 ;;
               *) exit 1 ;;
             esac
             [[ "$GITHUB_REF" == "$release_ref" ]] || exit 1
             [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_RUN_ATTEMPT" == 1 ]] || exit 1
             [[ "$GITHUB_REPOSITORY" == Daisuke134/anicca && "$GITHUB_WORKFLOW_SHA" == "$EXPECTED_SHA" ]] || exit 1
             [[ "$GITHUB_WORKFLOW_REF" == "$GITHUB_REPOSITORY/.github/workflows/anicca-ios-publish-testflight.yml@$release_ref" ]] || exit 1
-            [[ "$(git rev-parse HEAD:apps/mobile/anicca-ios)" == c224d39f58be5429dbf6c3ffbe4c4ca48b97d004 ]] || exit 1
+            [[ "$(git rev-parse HEAD:apps/mobile/anicca-ios)" == "$release_tree" ]] || exit 1
             [[ "$(git ls-remote --exit-code --refs origin "$release_ref")" == "$EXPECTED_SHA"$'\t'"$release_ref" ]] || exit 1
-            if [[ "$BUILD_NUMBER" == 202612222055 ]]; then
+            if [[ "$BUILD_NUMBER" == 202612230730 ]]; then
               match=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/anicca-ios-publish-testflight.yml/runs?branch=${release_ref#refs/tags/}&event=workflow_dispatch&per_page=1" \
                 --jq 'select(.total_count == 1) | .workflow_runs[] | [.id, .head_sha] | join(":")')
               unset GH_TOKEN
@@ -67,7 +69,7 @@ jobs:
             fi
           else
             [[ "$MARKETING_VERSION" == 1.12.5 && "$GITHUB_REF" != refs/tags/r02-internal-* && "$GITHUB_REF" != refs/tags/r02-store-* &&
-               "$BUILD_NUMBER" != 202612220901 && "$BUILD_NUMBER" != 202612221306 && "$BUILD_NUMBER" != 202612221352 && "$BUILD_NUMBER" != 202612221707 && "$BUILD_NUMBER" != 202612221835 && "$BUILD_NUMBER" != 202612222055 ]] || exit 1
+               "$BUILD_NUMBER" != 202612220901 && "$BUILD_NUMBER" != 202612221306 && "$BUILD_NUMBER" != 202612221352 && "$BUILD_NUMBER" != 202612221707 && "$BUILD_NUMBER" != 202612221835 && "$BUILD_NUMBER" != 202612222055 && "$BUILD_NUMBER" != 202612230730 ]] || exit 1
           fi
           [[ "$BUILD_NUMBER" =~ ^[0-9]{12}$ ]] || exit 1
           [[ "$BUILD_NUMBER" > "202612192034" ]] || exit 1
@@ -156,7 +158,7 @@ jobs:
             cdhash=$(codesign --display --verbose=4 "${apps[0]}" 2>&1 | sed -n 's/^CDHash=//p')
             [[ "$cdhash" =~ ^[a-f0-9]{40}$ ]] || exit 1
             echo "$cdhash" > build/archive.cdhash
-            if [[ "$BUILD_NUMBER" != 202612222055 ]]; then
+            if [[ "$BUILD_NUMBER" != 202612230730 ]]; then
               plutil -insert testFlightInternalTestingOnly -bool YES build/ExportOptions.CI.plist
             fi
             plutil -insert manageAppVersionAndBuildNumber -bool NO build/ExportOptions.CI.plist
@@ -177,7 +179,7 @@ jobs:
 
       - name: Upload to TestFlight
         env:
-          GH_TOKEN: ${{ inputs.qa_build_number == '202612222055' && github.token || '' }}
+          GH_TOKEN: ${{ inputs.qa_build_number == '202612230730' && github.token || '' }}
           ANICCA_RELEASE_PROFILE_SHA256: ${{ secrets.ANICCA_RELEASE_PROFILE_SHA256 }}
         run: |
           set -euo pipefail
@@ -187,7 +189,7 @@ jobs:
           [[ ${#ipas[@]} == 1 ]] || { echo "Expected exactly one IPA"; exit 1; }
           IPA="${ipas[0]}"
           [[ -f "$IPA" && ! -L "$IPA" ]] || exit 1
-          if [[ "$BUILD_NUMBER" == 202612222055 ]]; then
+          if [[ "$BUILD_NUMBER" == 202612230730 ]]; then
             inspected=$(shasum -a 256 "$IPA")
           fi
           python3 - "$IPA" <<'PYTHON'
@@ -253,7 +255,7 @@ jobs:
                   if remaining:
                       sys.exit("Missing signed extension")
               options = plistlib.loads(Path("build/ExportOptions.CI.plist").read_bytes())
-              store = expected["CFBundleVersion"] == "202612222055"
+              store = expected["CFBundleVersion"] == "202612230730"
               audience_ok = ("testFlightInternalTestingOnly" not in options if store
                              else options.get("testFlightInternalTestingOnly") is True)
               if (not audience_ok
@@ -268,15 +270,17 @@ jobs:
           echo "Verified $EXPECTED_SHA version $MARKETING_VERSION build $BUILD_NUMBER"
           if [[ "$MARKETING_VERSION" == 1.12.6 ]]; then
             case "$BUILD_NUMBER" in
-              202612221835) release_ref=refs/tags/r02-internal-1.12.6-202612221835 ;;
-              202612222055) release_ref=refs/tags/r02-store-1.12.6-202612222055 ;;
+              202612221835) release_ref=refs/tags/r02-internal-1.12.6-202612221835
+                            release_tree=c224d39f58be5429dbf6c3ffbe4c4ca48b97d004 ;;
+              202612230730) release_ref=refs/tags/r02-store-1.12.6-202612230730
+                            release_tree=8a4948ef33db536b95d8718eeb313b1dd29bb125 ;;
               *) exit 1 ;;
             esac
             [[ "$GITHUB_REF" == "$release_ref" ]] || exit 1
             [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_RUN_ATTEMPT" == 1 ]] || exit 1
             [[ "$GITHUB_REPOSITORY" == Daisuke134/anicca && "$GITHUB_WORKFLOW_SHA" == "$EXPECTED_SHA" ]] || exit 1
             [[ "$GITHUB_WORKFLOW_REF" == "$GITHUB_REPOSITORY/.github/workflows/anicca-ios-publish-testflight.yml@$release_ref" ]] || exit 1
-            [[ "$(git rev-parse HEAD:apps/mobile/anicca-ios)" == c224d39f58be5429dbf6c3ffbe4c4ca48b97d004 ]] || exit 1
+            [[ "$(git rev-parse HEAD:apps/mobile/anicca-ios)" == "$release_tree" ]] || exit 1
             [[ "$EXPECTED_SHA" == "$GITHUB_SHA" ]] || exit 1
             [[ "$(git ls-remote --exit-code --refs origin "$GITHUB_REF")" == "$EXPECTED_SHA"$'\t'"$GITHUB_REF" ]] || exit 1
             shasum -a 256 -c build/options.sha256
@@ -287,7 +291,7 @@ jobs:
             [[ "$cdhash" == "$(<build/archive.cdhash)" && "$cdhash" =~ ^[a-f0-9]{40}$ ]] || exit 1
             upload_tmp=$(mktemp -d)
             trap 'rm -rf -- "$upload_tmp"' EXIT
-            if [[ "$BUILD_NUMBER" == 202612222055 ]]; then
+            if [[ "$BUILD_NUMBER" == 202612230730 ]]; then
               # A fresh dispatch also has attempt 1. Do not send if this tag has another run.
               match=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/anicca-ios-publish-testflight.yml/runs?branch=${release_ref#refs/tags/}&event=workflow_dispatch&per_page=1" \
                 --jq 'select(.total_count == 1) | .workflow_runs[] | [.id, .head_sha] | join(":")')
@@ -356,7 +360,7 @@ jobs:
             exit 0
           fi
           [[ "$MARKETING_VERSION" == 1.12.5 && "$GITHUB_REF" != refs/tags/r02-internal-* && "$GITHUB_REF" != refs/tags/r02-store-* &&
-             "$BUILD_NUMBER" != 202612220901 && "$BUILD_NUMBER" != 202612221306 && "$BUILD_NUMBER" != 202612221352 && "$BUILD_NUMBER" != 202612221707 && "$BUILD_NUMBER" != 202612221835 && "$BUILD_NUMBER" != 202612222055 ]] || exit 1
+             "$BUILD_NUMBER" != 202612220901 && "$BUILD_NUMBER" != 202612221306 && "$BUILD_NUMBER" != 202612221352 && "$BUILD_NUMBER" != 202612221707 && "$BUILD_NUMBER" != 202612221835 && "$BUILD_NUMBER" != 202612222055 && "$BUILD_NUMBER" != 202612230730 ]] || exit 1
           shasum -a 256 "$IPA"
           xcrun altool --upload-app -f "$IPA" -t ios \
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"

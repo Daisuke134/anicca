@@ -11,7 +11,8 @@ import zipfile
 
 WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/anicca-ios-publish-testflight.yml"
 TAG = "refs/tags/r02-internal-1.12.6-202612221835"
-STORE = "refs/tags/r02-store-1.12.6-202612222055"
+STORE = "refs/tags/r02-store-1.12.6-202612230730"
+STORE_TREE = "8a4948ef33db536b95d8718eeb313b1dd29bb125"
 TREE = "c224d39f58be5429dbf6c3ffbe4c4ca48b97d004"
 SHA = "a" * 40
 UPLOAD = "12345678-abcd-4321-a123-123456789abc"
@@ -129,9 +130,9 @@ class TestInternalFlight(unittest.TestCase):
         self.check_step("Export IPA for App Store Connect")
 
     def use_store(self):
-        self.env.update(BUILD_NUMBER="202612222055", GITHUB_REF=STORE, GITHUB_RUN_ID="123",
+        self.env.update(BUILD_NUMBER="202612230730", GITHUB_REF=STORE, TREE=STORE_TREE, GITHUB_RUN_ID="123",
                         GITHUB_WORKFLOW_REF=f"Daisuke134/anicca/.github/workflows/{WORKFLOW.name}@{STORE}")
-        self.tool("gh", '''[[ "$1" == api && "$2" == "repos/Daisuke134/anicca/actions/workflows/anicca-ios-publish-testflight.yml/runs?branch=r02-store-1.12.6-202612222055&event=workflow_dispatch&per_page=1" ]] || exit 66
+        self.tool("gh", '''[[ "$1" == api && "$2" == "repos/Daisuke134/anicca/actions/workflows/anicca-ios-publish-testflight.yml/runs?branch=r02-store-1.12.6-202612230730&event=workflow_dispatch&per_page=1" ]] || exit 66
         echo "${RUN_MATCH-123:$GITHUB_SHA}"''')
         self.tool("xcrun", '''echo altool >> attempts
         [[ "$*" == "altool --upload-app -f build/ipa/test.ipa -t ios --apiKey fixture --apiIssuer fixture" ]] || exit 67
@@ -156,7 +157,7 @@ class TestInternalFlight(unittest.TestCase):
         self.prepare()
         for change in ({"GITHUB_REF": TAG}, {"GITHUB_REF": "refs/heads/main"},
                        {"GITHUB_WORKFLOW_REF": "other"}, {"GITHUB_WORKFLOW_SHA": "b"*40},
-                       {"BUILD_NUMBER": "202612221835"}, {"BUILD_NUMBER": "202612222056"},
+                       {"BUILD_NUMBER": "202612221835"}, {"BUILD_NUMBER": "202612222055"}, {"TREE": TREE},
                        {"EXPECTED_SHA": "b"*40}, {"REMOTE": "b"*40}, {"TREE": "b"*40},
                        {"RUN_MATCH": ""}, {"RUN_MATCH": f"99:{SHA}"}, {"RUN_MATCH": "123:"+"b"*40},
                        {"GITHUB_RUN_ATTEMPT": "2"}, {"GITHUB_EVENT_NAME": "push"}):
@@ -212,7 +213,7 @@ class TestInternalFlight(unittest.TestCase):
     def test_exact_dispatch_only(self):
         step = "Verify release commit"
         self.check_step(step)
-        for key, value in (("REMOTE", "b"*40), ("TREE", "b"*40),
+        for key, value in (("REMOTE", "b"*40), ("TREE", "b"*40), ("TREE", STORE_TREE),
                            ("TREE", "3a0a69b697baf768fa2724039719bfd987ca56a7"), ("GITHUB_REF", "refs/heads/main"),
                            ("GITHUB_WORKFLOW_REF", "other"), ("GITHUB_WORKFLOW_SHA", "c"*40),
                            ("EXPECTED_SHA", "d"*40), ("GITHUB_RUN_ATTEMPT", "2"),
@@ -285,8 +286,8 @@ class TestInternalFlight(unittest.TestCase):
         self.env.update(MARKETING_VERSION="1.12.5", BUILD_NUMBER="202612211035", GITHUB_REF="refs/heads/main")
         for change in ({"BUILD_NUMBER": "202612220901"}, {"BUILD_NUMBER": "202612221306"},
                        {"BUILD_NUMBER": "202612221352"}, {"BUILD_NUMBER": "202612221707"},
-                       {"BUILD_NUMBER": "202612221835"}, {"BUILD_NUMBER": "202612222055"},
-                       {"GITHUB_REF": STORE},
+                       {"BUILD_NUMBER": "202612221835"}, {"BUILD_NUMBER": "202612230730"},
+                       {"GITHUB_REF": STORE}, {"BUILD_NUMBER": "202612222055"},
                        {"GITHUB_REF": "refs/tags/r02-internal-1.12.6-202612220901"},
                        {"GITHUB_REF": TAG}, {"GITHUB_REF": "refs/tags/r02-internal-future"}):
             with self.subTest(**change):
@@ -295,7 +296,18 @@ class TestInternalFlight(unittest.TestCase):
                 self.prepare()
                 self.check_step("Upload to TestFlight", False, **change)
                 self.env["BUILD_NUMBER"] = "202612211035"
-        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export None None"] * 10)
+        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export None None"] * 11)
+
+    def test_previous_store_tuple_is_retired(self):
+        self.use_store()
+        old = "refs/tags/r02-store-1.12.6-202612222055"
+        self.env.update(BUILD_NUMBER="202612222055", GITHUB_REF=old, TREE=TREE,
+                        GITHUB_WORKFLOW_REF=f"Daisuke134/anicca/.github/workflows/{WORKFLOW.name}@{old}")
+        self.tool("gh", 'echo "123:$GITHUB_SHA"')
+        self.check_step("Verify release commit", False)
+        self.prepare()
+        self.check_step("Upload to TestFlight", False)
+        self.assertNotIn("altool", (self.root / "attempts").read_text())
 
     def test_previous_internal_tuple_is_retired(self):
         for number, tree in (("202612220901", "c2735392755911e045451551cfac1b201b912ac8"),
