@@ -35,6 +35,23 @@ def _validate_likert(name: str, value: int) -> int:
     return value
 
 
+def _question_summary(responses, invited=None):
+    questions: dict[str, dict[str, Any]] = {}
+    for idx, qname in enumerate(SURVEY_QUESTIONS, start=1):
+        dist = {str(k): 0 for k in range(1, 6)}
+        vals = [int(r[idx]) for r in responses]
+        for v in vals:
+            dist[str(v)] += 1
+        mean_val = round(sum(vals) / len(vals), 4) if vals else None
+        questions[qname] = {"n": len(vals), "mean": mean_val, "distribution": dist}
+        if invited:
+            missing = invited - len(vals)
+            questions[qname]["invited_mean_bounds"] = [
+                (sum(vals) + score * missing) / invited for score in (1, 5)
+            ]
+    return questions
+
+
 class ClingingSurveyStore:
     """Zero-dependency SQLite store for voluntary Pillar E clinging-relief surveys."""
 
@@ -185,26 +202,22 @@ class ClingingSurveyStore:
         response_rate = round(n_responded / n_invited, 4) if n_invited else None
         adverse_count = sum(1 for r in responses if int(r[4]) != 0)
 
-        questions: dict[str, dict[str, Any]] = {}
-        for idx, qname in enumerate(SURVEY_QUESTIONS, start=1):
-            dist = {str(k): 0 for k in range(1, 6)}
-            vals = [int(r[idx]) for r in responses]
-            for v in vals:
-                dist[str(v)] += 1
-            mean_val = round(sum(vals) / len(vals), 4) if vals else None
-            questions[qname] = {"n": len(vals), "mean": mean_val, "distribution": dist}
-
         by_arm: dict[str, dict[str, Any]] = {}
         for arm in sorted(VALID_ARMS):
             arm_inv = sum(1 for _, a in invites if a == arm)
             arm_resp = [r for r in responses if r[5] == arm]
             if arm_inv == 0 and not arm_resp:
                 continue
+            missing = arm_inv - len(arm_resp)
+            adverse = sum(1 for r in arm_resp if int(r[4]) != 0)
             by_arm[arm] = {
                 "n_invited": arm_inv,
                 "n_responded": len(arm_resp),
                 "response_rate": round(len(arm_resp) / arm_inv, 4) if arm_inv else None,
-                "adverse_count": sum(1 for r in arm_resp if int(r[4]) != 0),
+                "nonresponse_count": missing,
+                "questions": _question_summary(arm_resp, arm_inv),
+                "adverse_count": adverse,
+                "adverse_fraction_bounds": [adverse / arm_inv, (adverse + missing) / arm_inv],
             }
 
         return {
@@ -215,6 +228,6 @@ class ClingingSurveyStore:
             "nonresponse_count": nonresponse,
             "response_rate": response_rate,
             "adverse_count": adverse_count,
-            "questions": questions,
+            "questions": _question_summary(responses),
             "by_arm": by_arm,
         }
