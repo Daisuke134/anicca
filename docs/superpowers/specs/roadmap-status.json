@@ -205,12 +205,12 @@
       "passes": false,
       "evidence": [
         "anicca#9792 added apps/anicca-aside (code only)",
-        "2026-12-13 JST: Chrome Web Store submission package landed in anicca-ops (see files/roadmap-status-2026-12-13.md); $5 developer fee unpaid and real screenshots still missing",
-        "Founder directive 2026-12-13/14: DROP Chrome Web Store / Anicca Aside; 100% focus on Manager, Model, Animations"
+        "Daisuke134/anicca-products#1211 merged the English and Japanese privacy page and redirect.",
+        "anicca#9882 is a draft store package and demo GIF."
       ],
-      "gap": "DEPRIORITIZED / DROPPED per founder directive 2026-12-13/14 (100% focus on Manager, Model, Animations; do not pay $5 fee or publish Chrome extension).",
+      "gap": "Verify minimal permissions, silence by default, and pause and resume in Chrome. Confirm the approved extension can be installed from the Chrome Web Store and publish a 15-second GIF of the real workflow on X/Product Hunt.",
       "needs": [
-        "dropped-by-founder"
+        "public-post"
       ]
     },
     {
