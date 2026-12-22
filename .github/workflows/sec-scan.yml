@@ -15,25 +15,49 @@ jobs:
   agent-contract:
     name: Agent instruction contract
     runs-on: ubuntu-latest
+    outputs:
+      product_only: ${{ steps.scope.outputs.product_only }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - name: Verify canonical agent instructions and cleanup contract
         run: bash scripts/verify-agent-contract.sh "$GITHUB_WORKSPACE"
 
-  # CI speed (2026-11-17): this was one sequential macos-15 job whose steps
-  # measured (run 44017615514, job total 405s): registry discover 228s,
-  # bounded-storage pytest 90s, all platform contract groups ~55s combined.
-  # The groups are independent, so they now run as parallel shards; the
-  # `loop-control` job below keeps the historical check name
-  # "Loop control contracts (arm64)" and passes only if every shard passes.
-  # The registry discover is itself split in two by file-name range
-  # (test_[a-l]* / test_[m-z]*), whose union is exactly the original
-  # test_*.py set.
-  loop-control-registry-a:
-    name: Loop control registry shard A (a-l)
+      # Compare both sides of renames against the actual merge parent. An
+      # unknown path, parent mismatch, or Git error keeps native tests on.
+      - name: Identify isolated product changes
+        id: scope
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [[ "$(git rev-parse HEAD^1)" == "$BASE_SHA" ]] &&
+             git diff --quiet --no-renames --ignore-submodules=none "$BASE_SHA" HEAD -- . \
+               ':(exclude)apps/mobile/anicca-ios/' \
+               ':(exclude)products/anicca-products/apps/api/' \
+               ':(exclude)docs/app-store/' \
+               ':(exclude,glob)docs/superpowers/specs/*-ios-*.md' \
+               ':(exclude,glob).github/workflows/anicca-ios-*.yml' \
+               ':(exclude).github/workflows/anicca-v13-live-capture.yml' \
+               ':(exclude,glob)tests/test_ios_*.py' \
+               ':(exclude,glob)models/manager/eval/tests/test_v13_capture_*.py'
+          then
+            echo "product_only=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Keep all Darwin checks on one Apple Silicon allocation.
+  loop-control-contracts:
+    name: Loop control native tests
+    needs: agent-contract
+    if: needs.agent-contract.outputs.product_only != 'true'
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
+      - name: Verify macOS runner architecture
+        env:
+          EXPECTED_ARCH: arm64
+        run: test "$(uname -m)" = "$EXPECTED_ARCH"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
@@ -45,34 +69,12 @@ jobs:
         env:
           LIFE_MANAGER_SWAPIN_GATE: "off"
         run: python3 -m unittest discover -s runtime/loop/tests -p 'test_[a-l]*.py' --durations 15
-
-  loop-control-registry-b:
-    name: Loop control registry shard B (m-z)
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.14'
-      - name: Install exact loop contract test dependency
-        run: python3 -m pip install --disable-pip-version-check jsonschema==4.26.0 pytest==9.0.3 websocket-client==1.9.0
       - name: Verify registry, releases, apply fencing, and clean install (shard B)
         # unittest does not load conftest.py; a fresh runner has no swap-in history, and the
         # admission gate defers without one (fail-closed by design), so turn it off here too.
         env:
           LIFE_MANAGER_SWAPIN_GATE: "off"
         run: python3 -m unittest discover -s runtime/loop/tests -p 'test_[m-z]*.py' --durations 15
-
-  loop-control-storage:
-    name: Loop control storage shard
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.14'
-      - name: Install exact loop contract test dependency
-        run: python3 -m pip install --disable-pip-version-check jsonschema==4.26.0 pytest==9.0.3 websocket-client==1.9.0
       - name: Verify bounded storage, real syscall failures, and recurrence
         run: >-
           python3 -m pytest -q
@@ -97,21 +99,6 @@ jobs:
           runtime/loop/__tests__/recovery-apply-plan.test.mjs
           runtime/loop/__tests__/recovery-executor.test.mjs
           runtime/loop/__tests__/recovery-supervisor.test.mjs
-
-  loop-control-contracts:
-    name: Loop control platform contracts shard
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@v4
-      - name: Verify macOS runner architecture
-        env:
-          EXPECTED_ARCH: arm64
-        run: test "$(uname -m)" = "$EXPECTED_ARCH"
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.14'
-      - name: Install exact loop contract test dependency
-        run: python3 -m pip install --disable-pip-version-check jsonschema==4.26.0 pytest==9.0.3 websocket-client==1.9.0
       - name: Verify public Mac bootstrap and Coconala dependency selection
         run: |
           python3 -m unittest scripts.test_mac_bootstrap scripts.test_job_hunter_macos
@@ -204,11 +191,25 @@ jobs:
 
   loop-control:
     name: Loop control contracts (arm64)
-    needs: [loop-control-registry-a, loop-control-registry-b, loop-control-storage, loop-control-contracts, loop-control-functions]
+    needs: [agent-contract, loop-control-contracts, loop-control-functions]
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
-      - name: All loop control shards passed
-        run: echo "registry A/B, storage, platform contracts and standalone functions all passed"
+      - name: Require every applicable contract
+        env:
+          SCOPE: ${{ needs.agent-contract.result }}
+          PRODUCT_ONLY: ${{ needs.agent-contract.outputs.product_only }}
+          NATIVE: ${{ needs.loop-control-contracts.result }}
+          FUNCTIONS: ${{ needs.loop-control-functions.result }}
+        run: |
+          test "$SCOPE" = success
+          test "$FUNCTIONS" = success
+          if [[ "$PRODUCT_ONLY" == true ]]; then
+            test "$NATIVE" = skipped
+            echo "Isolated product PR. Native loop tests still run on main."
+          else
+            test "$NATIVE" = success
+          fi
 
   writer-eval:
     name: Writer EDD receipt grader

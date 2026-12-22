@@ -26856,4 +26856,6 @@ flowchart TD
 
 ## Security Scan の macOS 実行環境
 
-[割り当て前に取り消されたストレージ検査](https://github.com/Daisuke134/anicca/actions/runs/51028223820/job/157587907635)を受け、レジストリ A・B、ストレージ、プラットフォーム契約の4ジョブに[標準の macOS 26 arm64](https://github.com/actions/runner-images/blob/main/README.md)を指定する。ジョブ名、依存関係、arm64 の検証、Python 3.14 と各テスト命令を維持する。対象 PR で4ジョブへの割り当てと集約チェックの成功を確認する。
+[macOS 15 の割り当て失敗](https://github.com/Daisuke134/anicca/actions/runs/51028223820/job/157587907635)が [26 の4並列でも3件再発](https://github.com/Daisuke134/anicca/actions/runs/51052283532)した。[GitHub が報告した容量不足](https://github.com/actions/runner-images/issues/15291#issuecomment-7035028373)に対し、[変更範囲を先に判定する実例](https://github.com/toeverything/AFFiNE/blob/canary/.github/workflows/build-test.yml)に沿って既存の Linux 検査で PR の実マージ差分を調べる。iOS、掲載文、音声 API とその専用テスト・仕様だけの PR では無関係な Loop の Mac を要求しない。混在、未知の変更、比較できない場合、main、手動実行では標準 macOS arm64 1台でレジストリ A・B、ストレージ、プラットフォーム契約を順に実行する。Python 3.14、全試験命令、ARM 確認、既存の Linux 検査と iOS 専用検査を維持する。
+
+合格条件は変更範囲の両分岐、削除・移動・判定失敗時の扱い、実機の全試験と集約結果の照合。集約「Loop control contracts (arm64)」は Linux の成功と、対象時の Mac 成功または対象外の明示的な判定を必要とする。引き続き必須の検査で失敗・未着手・取消を合格と扱わない。
