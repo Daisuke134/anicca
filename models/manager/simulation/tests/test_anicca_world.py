@@ -180,3 +180,34 @@ def test_outreach_pitch_gm_runs_on_same_engine_and_logs_real_vs_synthetic():
     assert res.is_synthetic is True
     assert 0.0 <= res.conversion_prob <= 1.0
     assert len(world.trajectory_log) == 1
+
+
+def test_replaying_real_input_never_produces_observed_outcomes():
+    for master in (ComedyRoomGameMaster(), MobileAppGameMaster(), YouTubeLiveGameMaster(),
+                   SNSMultimodalGameMaster(), OutreachPitchGameMaster()):
+        world = AniccaWorld(entities=_sample_twins(), game_master=master)
+        for kind in ("humor", "none"):
+            outcome = world.step(InterventionAction(
+                kind=kind, channel=master.surface_name, target_id="user_a",
+                content="I spent all day saving time.", is_synthetic=False,
+            ))
+            assert outcome.is_synthetic is True, master.surface_name
+
+
+def test_unsent_material_has_no_attributable_response():
+    for master in (ComedyRoomGameMaster(), SNSMultimodalGameMaster(), OutreachPitchGameMaster()):
+        world = AniccaWorld(entities=_sample_twins(), game_master=master)
+        world.connect("catalyst_friend", "user_a")
+        passes = [
+            world.step(InterventionAction(
+                kind="none", channel=master.surface_name, target_id="user_a",
+                content=text, latency_ms=delay, catalyst_id="catalyst_friend",
+            ))
+            for text, delay in [("", 0), ("I spent all day saving time.", 3100)]
+        ]
+        assert passes[0] == passes[1], master.surface_name
+        result = passes[0]
+        assert result.latency_ok and result.safety_ok and result.is_synthetic
+        assert result.indirect_propagated_signal > 0
+        assert result.benefit_delta == result.discomfort_delta == 0
+        assert result.laugh_prob == result.conversion_prob == 0

@@ -70,7 +70,8 @@ class LLMDigitalTwin:
         """Build a memory-grounded prompt for the underlying user-simulator LLM."""
         recent = self.memories[-5:]
         mem_lines = [
-            f"- [{m.session_id}] kind={m.intervention_kind} clinging:{m.clinging_before:.2f}->{m.clinging_after:.2f} | {m.response_text}"
+            f"- [{m.session_id}] source={'observed' if m.is_real_observation is True else 'simulated'} "
+            f"kind={m.intervention_kind} clinging:{m.clinging_before:.2f}->{m.clinging_after:.2f} | {m.response_text}"
             for m in recent
         ]
         mem_block = "\n".join(mem_lines) if mem_lines else "(no prior sessions)"
@@ -138,7 +139,7 @@ class LLMDigitalTwin:
         observed_clinging_after: float,
         predicted_clinging_after: float | None = None,
         observed_intrusiveness: float | None = None,
-        is_real_observation: bool = True,
+        is_real_observation: bool = False,
         learning_rate: float = 0.25,
     ) -> EpisodicMemoryEntry:
         """Update twin state and episodic memory from an observed outcome diff."""
@@ -155,6 +156,9 @@ class LLMDigitalTwin:
         )
         self.memories.append(entry)
         self.clinging_level = after
+
+        if is_real_observation is not True:
+            return entry
 
         if predicted_clinging_after is not None:
             err = abs(after - _clamp01(predicted_clinging_after))
