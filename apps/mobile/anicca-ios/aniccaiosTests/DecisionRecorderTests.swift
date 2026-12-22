@@ -111,11 +111,13 @@ struct DecisionRecorderTests {
 
     @Test("history hash uses choice ids only, in any order")
     func historyHash() {
-        let a = DecisionRecordBuilder.historyHash(answers: ["sleep": ["57"], "b5_1": ["3", "1"]], priorTurns: 2)
-        let b = DecisionRecordBuilder.historyHash(answers: ["b5_1": ["1", "3"], "sleep": ["57"]], priorTurns: 2)
-        #expect(a == b)
-        #expect(a.count == 64)
-        #expect(a != DecisionRecordBuilder.historyHash(answers: ["sleep": ["57"], "b5_1": ["3", "1"]], priorTurns: 3))
+        let choices = ["sleep": ["57"], "scn_e": ["e0"], "b5_e1": ["3", "1"]]
+        let expected = DecisionRecordBuilder.sha256Hex("v13|b5_e1=1,3;scn_e=e0;sleep=57|turns=2")
+        #expect(DecisionRecordBuilder.historyHash(answers: choices, priorTurns: 2) == expected)
+        #expect(DecisionRecordBuilder.historyHash(answers: choices, priorTurns: 3) != expected)
+        let mixed = ["goal_text": ["fixture"], "unknown": ["57"], "sleep": ["57", "fixture"],
+                     "scn_e": ["e0"], "b5_e1": ["1", "3", "6"], "b5_unknown": ["3"], "morning": ["57"]]
+        #expect(DecisionRecordBuilder.historyHash(answers: mixed, priorTurns: 2) == expected)
     }
 
     @Test("nothing is queued without research consent")
