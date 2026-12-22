@@ -32,16 +32,22 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          if [[ "$(git rev-parse HEAD^1)" == "$BASE_SHA" ]] &&
+          if parent=$(git rev-parse --verify HEAD^1) && [[ "$parent" == "$BASE_SHA" ]] &&
+             head_tree=$(git rev-parse --verify 'HEAD^{tree}') &&
+             base_tree=$(git rev-parse --verify 'HEAD^1^{tree}') &&
+             [[ "$head_tree" != "$base_tree" ]] &&
              git diff --quiet --no-renames --ignore-submodules=none "$BASE_SHA" HEAD -- . \
                ':(exclude)apps/mobile/anicca-ios/' \
-               ':(exclude)products/anicca-products/apps/api/' \
+               ':(exclude)products/anicca-products/apps/api/src/VOICE_RELAY.md' \
+               ':(exclude)products/anicca-products/apps/api/src/routes/manager.js' \
+               ':(exclude)products/anicca-products/apps/api/src/voiceRelay.test.js' \
                ':(exclude)docs/app-store/' \
-               ':(exclude,glob)docs/superpowers/specs/*-ios-*.md' \
+               ':(exclude,glob)docs/superpowers/specs/*-anicca-ios-*.md' \
+               ':(exclude,glob)docs/superpowers/specs/*-ios-capture-result.md' \
                ':(exclude,glob).github/workflows/anicca-ios-*.yml' \
                ':(exclude).github/workflows/anicca-v13-live-capture.yml' \
-               ':(exclude,glob)tests/test_ios_*.py' \
-               ':(exclude,glob)models/manager/eval/tests/test_v13_capture_*.py'
+               ':(exclude)tests/test_ios_internal_testflight.py' \
+               ':(exclude)models/manager/eval/tests/test_v13_capture_locale_contract.py'
           then
             echo "product_only=true" >> "$GITHUB_OUTPUT"
           fi
