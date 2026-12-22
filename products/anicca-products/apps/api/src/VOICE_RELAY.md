@@ -8,9 +8,11 @@ The iOS LiveVoiceSession client uses the following authenticated Manager routes,
 | POST | /manager/voice/live/session | Request a budgeted session |
 | POST | /manager/voice/live/stop | Stop an existing session |
 
-Use the API member verifier with ANICCA_VOICE_MEMBER_JWT_SECRET scoped to these routes. Guest credentials do not authorize voice. Forward the verified member subject and the existing Manager service authorization. Never forward the caller's bearer token or trust a caller-supplied subject header.
+Use the API member verifier with ANICCA_VOICE_MEMBER_JWT_SECRET scoped to these routes. Guest credentials do not authorize voice. Forward the verified member subject with the appropriate Manager authorization. Never forward the caller's bearer token or trust a caller-supplied subject header.
 
 Set ANICCA_VOICE_MEMBER_SUBJECT privately to one verified member UUID. Consent grants and session starts require an exact match with the authenticated subject. An unset, blank or unmatched value returns 503 without contacting Manager. Keep consent reads, withdrawals and stop requests available to every verified member, including after the configured subject changes. The iOS client needs the current revision to withdraw.
+
+Keep MANAGER_SERVICE_TOKEN for withdrawals, stop and all ordinary routes. Use a distinct MANAGER_LIVE_RELAY_TOKEN only for the configured member's consent GET, explicit grant and session start. If the dedicated token is absent, blank, padded or equal to the common token, deny grants and starts locally and report call_available=false. Read consent with the common token in that case and for other verified members. Configure Manager to accept the dedicated token before enabling it on the relay.
 
 Set MANAGER_LIVE_CONSENT to 1 only when consent handling is available. Session creation also requires ANICCA_VOICE_START_ENABLED set to 1. Leave starts disabled until Manager enforces funded per-call, account and global limits and a duration cap. Manager owns budget reservations and consent checks. Forward its rejection unchanged.
 
