@@ -1,0 +1,102 @@
+{
+  "status": "PARTIAL_NO_PROMOTION",
+  "source_repo": "altsoph/lmfaoooo",
+  "source_commit": "6d8cdfff099f6c8573ed050f5fb50eed29ab2157",
+  "blobs": {
+    "task-a-en.pairwise_features.json": "bcf4687631f26ca0b03adc739cfba8a07c7dc8e8",
+    "calibration_results_pairwise_reddit.json": "0c44932d87e94d49e902ee563277e3ccf13d1ac3",
+    "calibration_results_pairwise_scale.json": "658c62abdc1f001e6965722b88917d4d8e94a70e",
+    "calibration_results_pairwise_harena.json": "62d40570837af1b6077195de8e144dd7c44a2f3b"
+  },
+  "model_order": [
+    "reddit",
+    "scale",
+    "harena"
+  ],
+  "result": {
+    "n": 76797,
+    "invalid": 3,
+    "groups": 300,
+    "group_rows_min": 254,
+    "group_rows_max": 256,
+    "duplicate": 0,
+    "self": 0,
+    "reverse": 0,
+    "actual_reverse_feature_mae": null,
+    "actual_reverse_feature_max": null,
+    "models": [
+      {
+        "center_p": 0.6688127142889938,
+        "sum": 24063.295017355245,
+        "max": 0.33762542857640776,
+        "flip_fail": 56303,
+        "centered_fail": 0,
+        "centered_max": 2.220446049250313e-16,
+        "changed": 28309,
+        "positive": 66314,
+        "actual_swap_sum": 0,
+        "actual_swap_fail": 0,
+        "actual_swap_n": 0,
+        "mean_complement_error": 0.3133363935746871,
+        "changed_fraction": 0.3686211700977903,
+        "actual_swap_mean": null,
+        "source_n": 57,
+        "test_n": 18,
+        "test_acc": 0.8333333333333334
+      },
+      {
+        "center_p": 0.5891138378801147,
+        "sum": 9048.573503772202,
+        "max": 0.17822767571599618,
+        "flip_fail": 12259,
+        "centered_fail": 0,
+        "centered_max": 2.220446049250313e-16,
+        "changed": 6071,
+        "positive": 44883,
+        "actual_swap_sum": 0,
+        "actual_swap_fail": 0,
+        "actual_swap_n": 0,
+        "mean_complement_error": 0.11782457001930026,
+        "changed_fraction": 0.07905256715757127,
+        "actual_swap_mean": null,
+        "source_n": 119,
+        "test_n": 36,
+        "test_acc": 0.6388888888888888
+      },
+      {
+        "center_p": 0.5050232968094727,
+        "sum": 517.7332606577608,
+        "max": 0.010046593612365928,
+        "flip_fail": 803,
+        "centered_fail": 0,
+        "centered_max": 2.220446049250313e-16,
+        "changed": 416,
+        "positive": 39176,
+        "actual_swap_sum": 0,
+        "actual_swap_fail": 0,
+        "actual_swap_n": 0,
+        "mean_complement_error": 0.006741581841188598,
+        "changed_fraction": 0.005416878263473834,
+        "actual_swap_mean": null,
+        "source_n": 85,
+        "test_n": 26,
+        "test_acc": 0.7692307692307693
+      }
+    ],
+    "agreement": [
+      0.56700131515554,
+      0.43492584345742674,
+      0.6288006041902678
+    ],
+    "centered_agreement": [
+      0.5060874773754183,
+      0.37079573420836753,
+      0.6324075159185906
+    ],
+    "unanimous": 0.31536388140161725,
+    "centered_unanimous": 0.2546453637511882
+  },
+  "deterministic_replay": true,
+  "note": "Numerical feature artifact only; no source joke text retained or redistributed. Complement 1-x is algebraic counterfactual not new feature extraction. No ground truth labels on English task candidate comparisons; not humor accuracy, no native LLM, training or human ratings. External artifact MIT, source text rights not audited. No new paid compute.",
+  "skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f"
+}
