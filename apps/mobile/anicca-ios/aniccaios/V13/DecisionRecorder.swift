@@ -553,6 +553,9 @@ enum DecisionRecordBuilder {
             request.timeoutInterval = 20
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+            if !owner.hasPrefix("guest:") {
+                request.setValue("account-v2", forHTTPHeaderField: "X-Anicca-Record-Scope")
+            }
             request.httpBody = head.data
             let result = await upload(request)
             guard account() == owner, var latest = state(key) else { return }

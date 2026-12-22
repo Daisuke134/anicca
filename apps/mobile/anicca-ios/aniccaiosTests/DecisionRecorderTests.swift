@@ -569,7 +569,10 @@ struct DecisionRecorderTests {
         again.defaults = d
         connect(again)
         let accepted = ack(queued)
-        again.upload = { _ in accepted }
+        again.upload = { request in
+            #expect(request.value(forHTTPHeaderField: "X-Anicca-Record-Scope") == "account-v2")
+            return accepted
+        }
         await again.flush()
         #expect(again.pending.isEmpty)
         #expect(!again.hasConsent)
@@ -644,7 +647,11 @@ struct DecisionRecorderTests {
             #expect(!refresh)
             return credential
         }
-        r.upload = { _ in attempts += 1; return (401, Data()) }
+        r.upload = { request in
+            #expect(request.value(forHTTPHeaderField: "X-Anicca-Record-Scope") == "account-v2")
+            attempts += 1
+            return (401, Data())
+        }
         await r.flush()
         #expect(attempts == 1 && r.pending == initial)
     }
@@ -693,7 +700,11 @@ struct DecisionRecorderTests {
         var refreshes: [Bool] = []
         var attempts = 0
         r.credential = { _, refresh in refreshes.append(refresh); return refresh ? other : guest }
-        r.upload = { _ in attempts += 1; return attempts == 1 ? (401, Data()) : receipt }
+        r.upload = { request in
+            #expect(request.value(forHTTPHeaderField: "X-Anicca-Record-Scope") == nil)
+            attempts += 1
+            return attempts == 1 ? (401, Data()) : receipt
+        }
         await r.flush()
         #expect(refreshes == [false, true])
         #expect(attempts == 1 && r.pending == initial)
