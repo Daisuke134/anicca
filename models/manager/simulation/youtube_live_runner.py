@@ -50,6 +50,8 @@ class WindowMetrics:
     chat_velocity_per_min: float
     laugh_burst_ratio: float
     sentiment_tension: float
+    laugh_hits: int
+    tension_hits: int
 
 
 @dataclass(frozen=True)
@@ -79,6 +81,11 @@ class LiveDecisionReceipt:
     chat_velocity_per_min: float
     laugh_burst_ratio: float
     is_synthetic: bool
+    window_end_sec: float
+    window_sec: float
+    message_count: int
+    laugh_hits: int
+    tension_hits: int
     # "measured_model_call" when decide_with_model timed the model itself;
     # "caller_supplied" when the latency was handed in from outside.
     latency_source: str = "caller_supplied"
@@ -110,7 +117,7 @@ class RollingChatAggregator:
     def prune(self, now_sec: float) -> list[LiveChatMessage]:
         cutoff = now_sec - self.window_sec
         self._messages = [m for m in self._messages if m.timestamp_sec >= cutoff]
-        return list(self._messages)
+        return [m for m in self._messages if m.timestamp_sec <= now_sec]
 
     def summarize(self, window_id: str, now_sec: float) -> WindowMetrics:
         active = self.prune(now_sec)
@@ -121,6 +128,8 @@ class RollingChatAggregator:
                 window_id=window_id,
                 window_sec=self.window_sec,
                 message_count=0,
+                laugh_hits=0,
+                tension_hits=0,
                 chat_velocity_per_min=0.0,
                 laugh_burst_ratio=0.0,
                 sentiment_tension=0.0,
@@ -136,6 +145,8 @@ class RollingChatAggregator:
             window_id=window_id,
             window_sec=self.window_sec,
             message_count=count,
+            laugh_hits=laugh_hits,
+            tension_hits=tension_hits,
             chat_velocity_per_min=round(velocity, 2),
             laugh_burst_ratio=round(laugh_hits / count, 4),
             sentiment_tension=round(tension_hits / count, 4),
@@ -250,6 +261,18 @@ class YouTubeLiveProductionRunner:
         elapsed_ms: Callable[[], float] | None = None,
     ) -> LiveDecisionReceipt:
         metrics = self.aggregator.summarize(window_id=window_id, now_sec=now_sec)
+        return self._evaluate_snapshot(
+            metrics=metrics, now_sec=now_sec, candidate_text=candidate_text, latency_ms=latency_ms,
+            baseline_retention=baseline_retention, should_intervene_hint=should_intervene_hint,
+            force_pass_reason=force_pass_reason, latency_source=latency_source, elapsed_ms=elapsed_ms,
+        )
+
+    def _evaluate_snapshot(
+        self, *, metrics: WindowMetrics, now_sec: float, candidate_text: str, latency_ms: float,
+        baseline_retention: float, should_intervene_hint: bool | None, force_pass_reason: str | None,
+        latency_source: str, elapsed_ms: Callable[[], float] | None,
+    ) -> LiveDecisionReceipt:
+        window_id = metrics.window_id
         guard = self.guardrail.check(candidate_text)
         if force_pass_reason is not None:
             guard = GuardrailResult(allowed=False, reason=force_pass_reason)
@@ -299,6 +322,11 @@ class YouTubeLiveProductionRunner:
             decision_ms=round(decision_ms, 2) if decision_ms is not None else None,
             chat_velocity_per_min=metrics.chat_velocity_per_min,
             laugh_burst_ratio=metrics.laugh_burst_ratio,
+            window_end_sec=now_sec,
+            window_sec=metrics.window_sec,
+            message_count=metrics.message_count,
+            laugh_hits=metrics.laugh_hits,
+            tension_hits=metrics.tension_hits,
             is_synthetic=self.is_synthetic,
             latency_source=latency_source,
         )
@@ -307,12 +335,15 @@ class YouTubeLiveProductionRunner:
 
     def build_model_prompt(self, *, window_id: str, now_sec: float) -> str:
         """Policy prompt built from window metrics only (no chat text, no author ids)."""
-        m = self.aggregator.summarize(window_id=window_id, now_sec=now_sec)
+        return self._format_prompt(self.aggregator.summarize(window_id=window_id, now_sec=now_sec))
+
+    @staticmethod
+    def _format_prompt(m: WindowMetrics) -> str:
         return (
             "You are the co-host policy for a YouTube Live stream. Respond with strict JSON only: "
             '{"action": "pass", "message": ""} if silence is better, or '
             '{"action": "send", "message": "<one short spoken line under 120 characters>"}.\n'
-            f"window_sec={self.aggregator.window_sec}; message_count={m.message_count}; "
+            f"window_sec={m.window_sec}; message_count={m.message_count}; "
             f"chat_velocity_per_min={m.chat_velocity_per_min}; laugh_burst_ratio={m.laugh_burst_ratio}; "
             f"sentiment_tension={m.sentiment_tension}"
         )
@@ -334,7 +365,8 @@ class YouTubeLiveProductionRunner:
         or a raised error is a pass.
         """
         decision_start = clock()
-        prompt = self.build_model_prompt(window_id=window_id, now_sec=now_sec)
+        metrics = self.aggregator.summarize(window_id=window_id, now_sec=now_sec)
+        prompt = self._format_prompt(metrics)
         started = clock()
         error = None
         raw = ""
@@ -357,8 +389,8 @@ class YouTubeLiveProductionRunner:
                     force_reason = None
                 elif parsed.get("action") == "pass" and not message:
                     force_reason = "model_pass"
-        return self.evaluate_and_act(
-            window_id=window_id,
+        return self._evaluate_snapshot(
+            metrics=metrics,
             now_sec=now_sec,
             candidate_text=message,
             latency_ms=latency_ms,
