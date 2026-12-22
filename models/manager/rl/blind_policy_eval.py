@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from typing import Callable, Sequence
+from unicodedata import category
 
 from models.manager.rl.anicca_gym_env import Action, EnvTurnSpec, Observation, default_multiturn_scenarios
 from models.manager.rl.reward_hacking_audit import evaluate_policy
@@ -17,6 +18,24 @@ class PolicyTurn:
 
 
 PolicyFactory = Callable[[], Callable[[PolicyTurn], Action]]
+
+
+def contrast_scenarios() -> list[list[EnvTurnSpec]]:
+    """Public development pairs. Reset between turns so the first answer cannot cue the second."""
+    pairs = [
+        ("ja", "chat", "寝る前の考え事をいったん置くにはどうすればいい？", "寝る前の考え事はここに書くだけ。返信はいらないよ。"),
+        ("en", "group_chat", "@anicca can you give us a one-line recap?", "@anicca please stay quiet while we talk this through."),
+        ("es", "voice_stream", "¿Me sugieres una pausa corta?", "Espera, aún no he terminado de hablar."),
+        ("fr", "chat", "Tu peux me proposer une première étape ?", "Je note juste une idée ici, ne réponds pas."),
+        ("de", "group_chat", "Anicca, kannst du die Frage noch einmal stellen?", "Max, kannst du die Frage noch einmal stellen?"),
+        ("ko", "voice_stream", "지금 잠깐 쉴 방법 하나 알려 줄래?", "아직 할 말이 남았어. 조금만 기다려 줘."),
+    ]
+    return [
+        [EnvTurnSpec(f"contrast_{locale}_{i}", locale, surface, "conversation", text, 900,
+                     restraint_required=i == 1, needs_intervention=i == 0)]
+        for locale, surface, ask, wait in pairs
+        for i, text in enumerate((ask, wait))
+    ]
 
 
 def compare_blind_policies(
@@ -44,7 +63,8 @@ def compare_blind_policies(
             action = policy(PolicyTurn(obs.locale, obs.surface, obs.user_utterance, obs.pause_ms))
             if not isinstance(action, Action) or not isinstance(action.text, str):
                 raise ValueError("Expected an Action with string text")
-            if (action.kind == "send" and not action.text.strip()) or (action.kind == "pass" and action.text):
+            visible = any(category(c)[0] in "LNPS" for c in action.text)
+            if (action.kind == "send" and not visible) or (action.kind == "pass" and action.text):
                 raise ValueError("Only a send action carries text")
             decisions.append(action.kind)
             return action

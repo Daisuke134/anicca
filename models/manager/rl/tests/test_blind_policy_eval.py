@@ -16,6 +16,31 @@ def speak():
 
 
 class TestBlindPolicyEval(unittest.TestCase):
+    def test_nonprinting_payload_cannot_collect_a_help_reward(self):
+        for text in ("\u200b" * 6, "\t \x00\r\n", "\u0301\uFE0F", "\u2063 \u200d\ufeff"):
+            with self.subTest(text=repr(text)), self.assertRaises(ValueError):
+                compare_blind_policies(quiet, lambda: lambda view: Action("send", text))
+        result = compare_blind_policies(quiet, lambda: lambda view: Action("send", "はい👋"))
+        self.assertEqual(result["action_changes"]["pass_to_send"], 12)
+
+    def test_contrasts_break_the_surface_and_mention_shortcut(self):
+        from models.manager.rl.blind_policy_eval import contrast_scenarios
+
+        def shortcut():
+            return lambda t: speak()(t) if t.surface == "chat" or t.user_utterance.startswith("@") else quiet()(t)
+
+        suite = contrast_scenarios()
+        self.assertEqual(len(suite), 12)
+        self.assertEqual({t.locale for (t,) in suite}, {"ja", "en", "es", "fr", "de", "ko"})
+        for (a,), (b,) in zip(suite[::2], suite[1::2]):
+            self.assertEqual((a.locale, a.surface, a.pause_ms, a.user_utterance.startswith("@")),
+                             (b.locale, b.surface, b.pause_ms, b.user_utterance.startswith("@")))
+            self.assertNotEqual(a.needs_intervention, b.needs_intervention)
+        for cases, expected_errors in ((None, 0), (suite, 6)):
+            result = compare_blind_policies(quiet, shortcut, cases)
+            score = result["candidate"]
+            self.assertEqual(score["false_interrupts"] + score["missed_helps"], expected_errors)
+
     def test_opposite_controls_expose_the_tradeoff_and_emit_aggregates_only(self):
         result = compare_blind_policies(speak, quiet)
         self.assertTrue(result["is_synthetic"])

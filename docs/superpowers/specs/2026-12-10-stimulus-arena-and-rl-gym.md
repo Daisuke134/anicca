@@ -22,6 +22,12 @@
 - Check counterfactuals with identical visible input and changed hidden labels, episode resets, invalid output and opposite controls. Keep ManagerBench L1, option-order and reward-hacking checks independent. Treat a regression in either error count as a reason to investigate, even if return rises.
 - Use one comparison per harness revision. The caller records the code, policy and suite revisions and seeds alongside the result. Real consent, pre-decision prediction, action or deliberate silence, receipt where applicable and optional later outcome share an intervention ID in the existing ontology. Missing outcomes remain unobserved. Synthetic episodes never enter that denominator. No training, release, automatic winner selection or user contact follows from this check.
 
+### Shortcut check and first local experiment
+
+The original 12 development turns can be solved by sending on chat and on utterances starting with `@`. A six-character zero-width payload also earned full credit. Require visible content for a send and reject control, format, combining-mark and whitespace-only replies. Keep the 12-turn suite unchanged for comparison. Add six one-turn contrast pairs with opposite decisions under the same language, surface, pause and mention pattern. Score this set separately. It diagnoses a shortcut and is public development data.
+
+Use the locally available Qwen3-4B-Instruct-2507 4-bit base with the existing companion policy prompt. Compare a single predeclared change, adding “Use the speaker's language. Respond to direct requests, respect requests for quiet and let people finish. Do not interrupt conversations between others. Listen before offering advice.” Use greedy decoding with thinking off, a cap of 128 generated tokens per turn and no retries in either arm. Feed both arms the same visible inputs. Check the two suites separately and run the existing 50-case L1 comparison using surface and context only. Count invalid responses as failed decisions. An incomplete paired run has no aggregate score. This exercises local base weights, not a trained Manager checkpoint.
+
 ### Engineering choices and next experiments
 
 | Source | Reuse and scope |
