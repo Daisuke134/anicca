@@ -64,7 +64,7 @@ jobs:
   build:
     name: Build app (unsigned)
     if: github.event_name != 'workflow_dispatch' || !inputs.run_maestro
-    runs-on: macos-15
+    runs-on: macos-15-intel
     defaults:
       run:
         working-directory: apps/mobile/anicca-ios
@@ -90,9 +90,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: apps/mobile/anicca-ios/.spm-cache
-          key: ${{ runner.os }}-spm-${{ hashFiles('apps/mobile/anicca-ios/aniccaios.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-spm-${{ hashFiles('apps/mobile/anicca-ios/aniccaios.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
           restore-keys: |
-            ${{ runner.os }}-spm-
+            ${{ runner.os }}-${{ runner.arch }}-spm-
 
       - name: Resolve Swift packages
         run: xcodebuild -resolvePackageDependencies -project aniccaios.xcodeproj -scheme aniccaios -clonedSourcePackagesDirPath .spm-cache
@@ -127,7 +127,7 @@ jobs:
   unit-tests:
     name: Unit tests (unsigned)
     if: github.event_name != 'workflow_dispatch' || !inputs.run_maestro
-    runs-on: macos-15
+    runs-on: macos-15-intel
     defaults:
       run:
         working-directory: apps/mobile/anicca-ios
@@ -152,9 +152,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: apps/mobile/anicca-ios/.spm-cache
-          key: ${{ runner.os }}-spm-${{ hashFiles('apps/mobile/anicca-ios/aniccaios.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-spm-${{ hashFiles('apps/mobile/anicca-ios/aniccaios.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
           restore-keys: |
-            ${{ runner.os }}-spm-
+            ${{ runner.os }}-${{ runner.arch }}-spm-
 
       - name: Resolve Swift packages
         run: xcodebuild -resolvePackageDependencies -project aniccaios.xcodeproj -scheme aniccaios -clonedSourcePackagesDirPath .spm-cache
