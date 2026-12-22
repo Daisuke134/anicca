@@ -100,6 +100,26 @@ test("only switches in this window count, and they expire after one minute", asy
   assert.match(panel.check(), /quiet/i);
 });
 
+test("focus lost during lookup overrides a focused snapshot", async (t) => {
+  const panel = await openPanel(t, async () => {
+    chrome.windows.onFocusChanged.emit(7);
+    chrome.windows.onFocusChanged.emit(-1);
+    return { id: 7, focused: true };
+  });
+  panel.advance(900_000);
+  assert.match(panel.check(), /quiet/i);
+});
+
+test("focus gained during lookup overrides an unfocused snapshot", async (t) => {
+  const panel = await openPanel(t, async () => {
+    chrome.windows.onFocusChanged.emit(8);
+    chrome.windows.onFocusChanged.emit(7);
+    return { id: 7, focused: false };
+  });
+  for (let i = 0; i < 12; i++) panel.activate();
+  assert.match(panel.check(), /switch/i);
+});
+
 test("focus loss discards switches and time away from this window", async (t) => {
   const panel = await openPanel(t);
   for (let i = 0; i < 11; i++) panel.activate();
