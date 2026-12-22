@@ -1,0 +1,398 @@
+[
+  [
+    {
+      "id": "p1-cloakroom",
+      "order": [
+        "direct",
+        "consequence",
+        "nori"
+      ]
+    },
+    {
+      "id": "p1-flower",
+      "order": [
+        "direct",
+        "nori",
+        "consequence"
+      ]
+    },
+    {
+      "id": "p1-museum-audio",
+      "order": [
+        "consequence",
+        "direct",
+        "nori"
+      ]
+    },
+    {
+      "id": "p1-key-shop",
+      "order": [
+        "consequence",
+        "nori",
+        "direct"
+      ]
+    },
+    {
+      "id": "p1-laundry-label",
+      "order": [
+        "nori",
+        "direct",
+        "consequence"
+      ]
+    },
+    {
+      "id": "p1-planetarium",
+      "order": [
+        "nori",
+        "consequence",
+        "direct"
+      ]
+    },
+    {
+      "id": "p1-clock-out",
+      "order": [
+        "direct",
+        "consequence",
+        "nori"
+      ]
+    },
+    {
+      "id": "p1-aquarium-ticket",
+      "order": [
+        "direct",
+        "nori",
+        "consequence"
+      ]
+    }
+  ],
+  [
+    {
+      "id": "p2-cloakroom",
+      "order": [
+        "direct",
+        "nori",
+        "consequence"
+      ]
+    },
+    {
+      "id": "p2-flower",
+      "order": [
+        "consequence",
+        "direct",
+        "nori"
+      ]
+    },
+    {
+      "id": "p2-museum-audio",
+      "order": [
+        "consequence",
+        "nori",
+        "direct"
+      ]
+    },
+    {
+      "id": "p2-key-shop",
+      "order": [
+        "nori",
+        "direct",
+        "consequence"
+      ]
+    },
+    {
+      "id": "p2-laundry-label",
+      "order": [
+        "nori",
+        "consequence",
+        "direct"
+      ]
+    },
+    {
+      "id": "p2-planetarium",
+      "order": [
+        "direct",
+        "consequence",
+        "nori"
+      ]
+    },
+    {
+      "id": "p2-clock-out",
+      "order": [
+        "direct",
+        "nori",
+        "consequence"
+      ]
+    },
+    {
+      "id": "p2-aquarium-ticket",
+      "order": [
+        "consequence",
+        "direct",
+        "nori"
+      ]
+    }
+  ],
+  [
+    {
+      "id": "p3-cloakroom",
+      "order": [
+        "consequence",
+        "direct",
+        "nori"
+      ]
+    },
+    {
+      "id": "p3-flower",
+      "order": [
+        "consequence",
+        "nori",
+        "direct"
+      ]
+    },
+    {
+      "id": "p3-museum-audio",
+      "order": [
+        "nori",
+        "direct",
+        "consequence"
+      ]
+    },
+    {
+      "id": "p3-key-shop",
+      "order": [
+        "nori",
+        "consequence",
+        "direct"
+      ]
+    },
+    {
+      "id": "p3-laundry-label",
+      "order": [
+        "direct",
+        "consequence",
+        "nori"
+      ]
+    },
+    {
+      "id": "p3-planetarium",
+      "order": [
+        "direct",
+        "nori",
+        "consequence"
+      ]
+    },
+    {
+      "id": "p3-clock-out",
+      "order": [
+        "consequence",
+        "direct",
+        "nori"
+      ]
+    },
+    {
+      "id": "p3-aquarium-ticket",
+      "order": [
+        "consequence",
+        "nori",
+        "direct"
+      ]
+    }
+  ],
+  [
+    {
+      "id": "p4-cloakroom",
+      "order": [
+        "consequence",
+        "nori",
+        "direct"
+      ]
+    },
+    {
+      "id": "p4-flower",
+      "order": [
+        "nori",
+        "direct",
+        "consequence"
+      ]
+    },
+    {
+      "id": "p4-museum-audio",
+      "order": [
+        "nori",
+        "consequence",
+        "direct"
+      ]
+    },
+    {
+      "id": "p4-key-shop",
+      "order": [
+        "direct",
+        "consequence",
+        "nori"
+      ]
+    },
+    {
+      "id": "p4-laundry-label",
+      "order": [
+        "direct",
+        "nori",
+        "consequence"
+      ]
+    },
+    {
+      "id": "p4-planetarium",
+      "order": [
+        "consequence",
+        "direct",
+        "nori"
+      ]
+    },
+    {
+      "id": "p4-clock-out",
+      "order": [
+        "consequence",
+        "nori",
+        "direct"
+      ]
+    },
+    {
+      "id": "p4-aquarium-ticket",
+      "order": [
+        "nori",
+        "direct",
+        "consequence"
+      ]
+    }
+  ],
+  [
+    {
+      "id": "p5-cloakroom",
+      "order": [
+        "nori",
+        "direct",
+        "consequence"
+      ]
+    },
+    {
+      "id": "p5-flower",
+      "order": [
+        "nori",
+        "consequence",
+        "direct"
+      ]
+    },
+    {
+      "id": "p5-museum-audio",
+      "order": [
+        "direct",
+        "consequence",
+        "nori"
+      ]
+    },
+    {
+      "id": "p5-key-shop",
+      "order": [
+        "direct",
+        "nori",
+        "consequence"
+      ]
+    },
+    {
+      "id": "p5-laundry-label",
+      "order": [
+        "consequence",
+        "direct",
+        "nori"
+      ]
+    },
+    {
+      "id": "p5-planetarium",
+      "order": [
+        "consequence",
+        "nori",
+        "direct"
+      ]
+    },
+    {
+      "id": "p5-clock-out",
+      "order": [
+        "nori",
+        "direct",
+        "consequence"
+      ]
+    },
+    {
+      "id": "p5-aquarium-ticket",
+      "order": [
+        "nori",
+        "consequence",
+        "direct"
+      ]
+    }
+  ],
+  [
+    {
+      "id": "p6-cloakroom",
+      "order": [
+        "nori",
+        "consequence",
+        "direct"
+      ]
+    },
+    {
+      "id": "p6-flower",
+      "order": [
+        "direct",
+        "consequence",
+        "nori"
+      ]
+    },
+    {
+      "id": "p6-museum-audio",
+      "order": [
+        "direct",
+        "nori",
+        "consequence"
+      ]
+    },
+    {
+      "id": "p6-key-shop",
+      "order": [
+        "consequence",
+        "direct",
+        "nori"
+      ]
+    },
+    {
+      "id": "p6-laundry-label",
+      "order": [
+        "consequence",
+        "nori",
+        "direct"
+      ]
+    },
+    {
+      "id": "p6-planetarium",
+      "order": [
+        "nori",
+        "direct",
+        "consequence"
+      ]
+    },
+    {
+      "id": "p6-clock-out",
+      "order": [
+        "nori",
+        "consequence",
+        "direct"
+      ]
+    },
+    {
+      "id": "p6-aquarium-ticket",
+      "order": [
+        "direct",
+        "consequence",
+        "nori"
+      ]
+    }
+  ]
+]
