@@ -107,9 +107,14 @@ extension NetworkSessionManager {
             throw AuthError.notAuthenticated
         }
         let expMs = json["expiresAt"] as? TimeInterval
-        let newRT = json["refreshToken"] as? String
-        if let newRT = newRT {
-            try? KeychainService.save(Data(newRT.utf8), account: "rt")
+        do {
+            guard let newRT = json["refreshToken"] as? String, !newRT.isEmpty, newRT != rt else {
+                throw AuthError.notAuthenticated
+            }
+            try KeychainService.save(Data(newRT.utf8), account: "rt")
+        } catch {
+            AppState.shared.offerRecovery(owner: owner, generation: generation)
+            throw AuthError.notAuthenticated
         }
         AppState.shared.updateAccessToken(token: newAT, expiresAtMs: expMs)
     }

@@ -169,18 +169,16 @@ final class AuthCoordinator {
     ) async {
         do {
             let json = try await exchange(identityToken: identityToken, nonce: nonce, userId: userId)
-            // Parse backend response (expected: { userId, displayName, email })
             if let backendUserId = json["userId"] as? String, !backendUserId.isEmpty,
                !backendUserId.hasPrefix("guest:"),
-               let jwtToken = json["token"] as? String, !jwtToken.isEmpty {
+               let jwtToken = json["token"] as? String, !jwtToken.isEmpty,
+               let rt = json["refreshToken"] as? String, !rt.isEmpty {
                 
                 var expiresAt: Date? = nil
                 if let expMs = json["expiresAt"] as? TimeInterval {
                     expiresAt = Date(timeIntervalSince1970: expMs / 1000)
                 }
-                if let rt = json["refreshToken"] as? String {
-                    try? KeychainService.save(Data(rt.utf8), account: "rt")
-                }
+                try KeychainService.save(Data(rt.utf8), account: "rt")
                 
                 var credentials = UserCredentials(
                     userId: backendUserId,
@@ -190,9 +188,7 @@ final class AuthCoordinator {
                 credentials.jwtAccessToken = jwtToken
                 credentials.accessTokenExpiresAt = expiresAt
                 
-                await MainActor.run {
-                    AppState.shared.updateUserCredentials(credentials)
-                }
+                AppState.shared.updateUserCredentials(credentials)
                 await AppState.shared.bootstrapProfileFromServerIfAvailable()
                 
                 logger.info("Sign in successful")
