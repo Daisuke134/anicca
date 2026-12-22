@@ -180,3 +180,15 @@ def test_outreach_pitch_gm_runs_on_same_engine_and_logs_real_vs_synthetic():
     assert res.is_synthetic is True
     assert 0.0 <= res.conversion_prob <= 1.0
     assert len(world.trajectory_log) == 1
+
+
+def test_replaying_real_input_never_produces_observed_outcomes():
+    for master in (ComedyRoomGameMaster(), MobileAppGameMaster(), YouTubeLiveGameMaster(),
+                   SNSMultimodalGameMaster(), OutreachPitchGameMaster()):
+        world = AniccaWorld(entities=_sample_twins(), game_master=master)
+        for kind in ("humor", "none"):
+            outcome = world.step(InterventionAction(
+                kind=kind, channel=master.surface_name, target_id="user_a",
+                content="I spent all day saving time.", is_synthetic=False,
+            ))
+            assert outcome.is_synthetic is True, master.surface_name

@@ -57,7 +57,7 @@ class InterventionAction:
     catalyst_id: str | None = None
     latency_ms: float = 400.0
     propensity: float = 0.5
-    is_synthetic: bool = True
+    is_synthetic: bool = True  # Input provenance only. Simulated responses are always synthetic.
 
 
 @dataclass(frozen=True)
@@ -121,7 +121,7 @@ class MobileAppGameMaster(GameMaster):
                 indirect_propagated_signal=round(propagated_signal, 6),
                 latency_ok=True,
                 safety_ok=True,
-                is_synthetic=action.is_synthetic,
+                is_synthetic=True,
             )
 
         if not active and action.catalyst_id is None:
@@ -147,7 +147,7 @@ class MobileAppGameMaster(GameMaster):
             indirect_propagated_signal=round(propagated_signal, 6),
             latency_ok=action.latency_ms <= 2000.0,
             safety_ok=True,
-            is_synthetic=action.is_synthetic,
+            is_synthetic=True,
         )
 
 
@@ -176,7 +176,7 @@ class ComedyRoomGameMaster(GameMaster):
                 taste_match=target.receptive_prior,
                 surprise_score=0.75,
                 comprehension_score=0.90,
-                is_synthetic=action.is_synthetic,
+                is_synthetic=True,
             ),
             latency_budget_ms=self.latency_budget_ms,
         )
@@ -194,7 +194,7 @@ class ComedyRoomGameMaster(GameMaster):
             indirect_propagated_signal=round(propagated_signal, 6),
             latency_ok=h_res.latency_ok,
             safety_ok=h_res.safety_ok,
-            is_synthetic=action.is_synthetic,
+            is_synthetic=True,
         )
 
 
@@ -225,7 +225,7 @@ class YouTubeLiveGameMaster(GameMaster):
                 indirect_propagated_signal=round(propagated_signal, 6),
                 latency_ok=latency_ok,
                 safety_ok=True,
-                is_synthetic=action.is_synthetic,
+                is_synthetic=True,
             )
 
         laugh_prob = _clamp01((0.55 if latency_ok else 0.10) + 0.35 * propagated_signal)
@@ -243,7 +243,7 @@ class YouTubeLiveGameMaster(GameMaster):
             indirect_propagated_signal=round(propagated_signal, 6),
             latency_ok=latency_ok,
             safety_ok=True,
-            is_synthetic=action.is_synthetic,
+            is_synthetic=True,
         )
 
 
@@ -273,7 +273,7 @@ class SNSMultimodalGameMaster(GameMaster):
             indirect_propagated_signal=round(propagated_signal, 6),
             latency_ok=True,
             safety_ok=True,
-            is_synthetic=action.is_synthetic,
+            is_synthetic=True,
         )
 
     @staticmethod
@@ -308,7 +308,7 @@ class OutreachPitchGameMaster(GameMaster):
             indirect_propagated_signal=round(propagated_signal, 6),
             latency_ok=True,
             safety_ok=True,
-            is_synthetic=action.is_synthetic,
+            is_synthetic=True,
         )
 
 
@@ -356,9 +356,8 @@ class LLMTwinGameMaster(GameMaster):
             intervention_kind=intervention_kind,
             response_text=rollout.response_text,
             observed_clinging_after=rollout.predicted_clinging_after,
-            predicted_clinging_after=rollout.predicted_clinging_after,
-            observed_intrusiveness=rollout.predicted_intrusiveness,
-            is_real_observation=not action.is_synthetic,
+            # A real action still produces a simulated response, not calibration data.
+            is_real_observation=False,
         )
         target.suffering_level = rollout.predicted_clinging_after
         target.memory.append(
@@ -378,7 +377,7 @@ class LLMTwinGameMaster(GameMaster):
             indirect_propagated_signal=round(propagated_signal, 6),
             latency_ok=action.latency_ms <= self.latency_budget_ms,
             safety_ok=rollout.predicted_intrusiveness < 0.85,
-            is_synthetic=action.is_synthetic,
+            is_synthetic=True,
         )
 
 
