@@ -12,3 +12,6 @@ Each task directory (`task-NNNN-*/`) follows the official `harbor-framework/harb
 
 ## Local Verification (No Docker Required for Verifier Check)
 Run `bash evals/harbor/managerbench/verify_local.sh` to verify all 3 tasks pass `nop -> 0` and `oracle -> 1`.
+
+## Prime Intellect `verifiers` Adapter
+`verifiers_env.py` wraps all Harbor `task-NNNN-*/` directories into the `PrimeIntellect-ai/verifiers` (`Dataset + Harness + Rubric`) contract with `load_environment()`. Grading delegates directly to each task's `tests/test.sh` (single source of truth). Run `python3 -m unittest evals/harbor/managerbench/test_verifiers_env.py` (executed automatically by CI `Python syntax + unittest`).
