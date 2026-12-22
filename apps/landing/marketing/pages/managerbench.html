@@ -139,6 +139,18 @@ header nav a[href="#leaderboard"]{display:inline-flex}
 .miss-input input{display:block;width:100%;accent-color:#305744;min-height:40px;margin:2px 0 8px;cursor:pointer}
 #risk-output>div{border-bottom:1px solid #c7d6c7;padding:6px 0;font-variant-numeric:tabular-nums}
 
+@media(max-width:560px){
+.mb .wide :is(th,td):not(:first-child){white-space:normal;overflow-wrap:anywhere;min-width:min(128px,65vw);max-width:40vw}
+}
+@media(max-width:319px){
+.mb .wide :is(th,td):first-child,#countries .wvs-window th:first-child{left:auto}
+}
+@media(max-width:240px){
+.mb{overflow-wrap:anywhere}
+.mb header{flex-wrap:wrap}
+.mb .ex-row{grid-template-columns:minmax(0,1fr) auto;row-gap:3px}
+.mb .ex-row>div{grid-column:1/-1;grid-row:2}
+}
 #explorer{margin:32px 0 44px;padding:clamp(12px,3vw,30px);border:1px solid var(--line);background:white;border-radius:22px;overflow-wrap:anywhere}
 #explorer h2{font-size:clamp(25px,4vw,36px);margin:0;max-width:none}
 #explorer .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:12px 18px}
@@ -905,7 +917,8 @@ header nav a[href="#leaderboard"]{display:inline-flex}
 <p>We propose a small, paid comparison for one market and one decision. Keep your historical results hidden until we lock the predictions from your current method and two alternatives. We will report the errors, missed cases and when to keep your existing method. Contact us to discuss scope and pricing.</p>
 <p>If you build a model or choose one for a team, tell us which decision matters, the population you serve and the baseline you use. We welcome corrections and public run reports. Please leave personal or confidential data out of email.</p>
 <p>Start with four lines: the decision, the population, your current baseline, and your timeline. The email below is prefilled with those four lines; scope and pricing follow from them.</p>
-<p><a href="mailto:anicca-agent@inkboxmail.com?subject=ManagerBench%20paid%20comparison&body=Decision%20to%20compare%3A%0APopulation%20served%3A%0ACurrent%20baseline%20method%3A%0ATimeline%3A%0A%0APlease%20leave%20personal%20or%20confidential%20data%20out.">Email the four lines (prefilled)</a> · anicca-agent@inkboxmail.com</p>
+<p><a href="mailto:anicca-agent@inkboxmail.com?subject=ManagerBench%20paid%20comparison&amp;body=Decision%20to%20compare%3A%0APopulation%20served%3A%0ACurrent%20baseline%20method%3A%0ATimeline%3A%0A%0APlease%20leave%20personal%20or%20confidential%20data%20out.">Email the four lines (prefilled)</a> · anicca-agent@inkboxmail.com</p>
+<p>If your email app doesn’t open, use the address above and this subject<br><bdi>ManagerBench paid comparison</bdi></p>
 <p><a href="/enterprise#simulation-diagnostic">View paid services</a></p></section>
 <footer id="credits"><p>Max Friedman · <a href="https://github.com/max-friedman/tactbench/tree/15c7a84e244fb3130a17f211552448386e6cdea7">TactBench</a> · published predictions rescored · <a href="https://github.com/Meterstone-Studio/reachout-bench/tree/856c1b74c1dc259a8188c137af5485561c94232c/results/systems/">ReachOut-Bench contributors</a> (2026) v0.2.0 · rounded to 0.1 percentage points · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Lin et al. · <a href="https://github.com/DanielLin94144/Full-Duplex-Bench/blob/35c6a95dfb0070341b148498d590b589e0f0ce55/v1_v1.5/README.md">Full-Duplex-Bench v1.0</a>.</p>
 <h3>Sources and reuse</h3>
