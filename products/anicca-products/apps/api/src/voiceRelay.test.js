@@ -35,7 +35,8 @@ function call(method, op, { prefix = '/api', secret = 'member', claims = {} } = 
 }
 
 it.each(['', '/api'])('reads consent with a verified subject at %s', async prefix => {
-  await call('get', 'consent', { prefix }).expect(200).expect('Cache-Control', 'private, no-store');
+  await call('get', 'consent', { prefix }).expect(200, { ok: true, call_available: false })
+    .expect('Cache-Control', 'private, no-store');
   const [url, options] = upstream.mock.calls[0];
   expect(String(url)).toBe(origin + '/manager/voice/live/consent');
   expect(options).toMatchObject({
@@ -44,6 +45,36 @@ it.each(['', '/api'])('reads consent with a verified subject at %s', async prefi
     },
   });
   expect(options.body).toBeUndefined();
+});
+
+it.each([
+  ['1', '1', '1', member, true],
+  [undefined, '1', '1', member, false],
+  ['0', '1', '1', member, false],
+  ['true', '1', '1', member, false],
+  ['1', '0', '1', member, false],
+  ['1', '1', '0', member, false],
+  ['1', '1', '1', randomUUID(), false],
+  ['1', '1', '1', undefined, false],
+])('reports consent GET availability from both start gates (case %#)', async (header, start, consent, subject, expected) => {
+  vi.stubEnv('ANICCA_VOICE_START_ENABLED', start);
+  vi.stubEnv('MANAGER_LIVE_CONSENT', consent);
+  vi.stubEnv('ANICCA_VOICE_MEMBER_SUBJECT', subject);
+  const headers = header === undefined ? {} : { 'X-Anicca-Voice-Start-Enabled': header };
+  const state = { granted: false, revision: 'current' };
+  upstream.mockResolvedValueOnce(Response.json({ ...state, call_available: !expected }, { headers }));
+  await call('get', 'consent').expect('Cache-Control', 'private, no-store')
+    .expect(200, { ...state, call_available: expected });
+  expect(upstream).toHaveBeenCalledTimes(1);
+});
+
+it('preserves consent errors and withdrawal responses without adding availability', async () => {
+  const rejection = { error: 'denied' };
+  const withdrawal = { granted: false };
+  upstream.mockResolvedValueOnce(Response.json(rejection, { status: 403 }))
+    .mockResolvedValueOnce(Response.json(withdrawal));
+  await call('get', 'consent').expect(403, rejection);
+  await call('put', 'consent').send(withdrawal).expect(200, withdrawal);
 });
 
 it('keeps guests and unverified users out and does not extend access to location', async () => {

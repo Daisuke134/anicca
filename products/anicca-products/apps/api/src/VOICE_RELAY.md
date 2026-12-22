@@ -14,4 +14,6 @@ Set ANICCA_VOICE_MEMBER_SUBJECT privately to one verified member UUID. Consent g
 
 Set MANAGER_LIVE_CONSENT to 1 only when consent handling is available. Session creation also requires ANICCA_VOICE_START_ENABLED set to 1. Leave starts disabled until Manager enforces funded per-call, account and global limits and a duration cap. Manager owns budget reservations and consent checks. Forward its rejection unchanged.
 
+On a 200 consent GET, overwrite any upstream JSON call_available with a boolean. Return true only when this verified member meets the relay's session-start checks and Manager sends X-Anicca-Voice-Start-Enabled equal to 1. Missing or different values mean false. This reports configuration readiness only. It neither grants consent nor reserves a session. Preserve non-200 responses and all write responses unchanged.
+
 Use a single upstream attempt, private non-cacheable responses, cancellation on client disconnect during setup and a 70,000-byte JSON limit for session creation only. Preserve the existing 64 KiB default elsewhere. Do not log request bodies, responses or credentials.
