@@ -224,15 +224,15 @@ jobs:
               -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
               -authenticationKeyID "$ASC_KEY_ID" \
               -authenticationKeyIssuerID "$ASC_ISSUER_ID" >"$upload_tmp/internal-upload.log" 2>&1 || {
-                echo "Internal delivery uncertain. Reconcile with App Store Connect before retrying."
+                echo "Internal delivery uncertain. Do not redispatch or rerun this tag. Reconcile with Apple."
                 exit 1
               }
             if ! python3 - "$upload_tmp" 2>/dev/null <<'PYTHON'
           import hashlib, os, re, sys
           from pathlib import Path
           root = Path(sys.argv[1])
-          receipt = re.compile(
-              rb"(?:\bDelivery UUID:\s*|/buildUploads/)"
+          candidate = re.compile(
+              rb"\bDelivery UUID:\s*"
               rb"([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?![\w-])", re.I)
           ids = set()
           for log in [root / "internal-upload.log", *root.glob("**/*.xcdistributionlogs/**/*.log")]:
@@ -240,14 +240,16 @@ jobs:
                   continue
               with log.open("rb") as stream:
                   for line in stream:
-                      ids.update(value.lower() for value in receipt.findall(line))
+                      ids.update(value.lower() for value in candidate.findall(line))
           if len(ids) != 1:
               sys.exit(1)
           digest = hashlib.sha256(os.environ["EXPECTED_SHA"].encode() + b":" + ids.pop())
-          print("Internal upload SHA256", digest.hexdigest())
+          print("Sender candidate SHA256", digest.hexdigest())
+          print("Signing provenance unverified. Check the exact Apple target, one matching COMPLETE upload "
+                "and its unique related build. Do not redispatch or rerun this tag.")
           PYTHON
             then
-              echo "Upload receipt missing, unreadable or ambiguous. Reconcile with Apple before retrying."
+              echo "Delivery uncertain. Missing or ambiguous candidate. Do not redispatch or rerun this tag. Reconcile with Apple."
               exit 1
             fi
             exit 0

@@ -111,13 +111,25 @@ class TestInternalFlight(unittest.TestCase):
                          ["export True False", "upload True False"])
         self.assertIn("1.12.5", self.steps[-1]["if"])
 
-    def test_receipt_binds_only_this_upload_to_verified_source(self):
+    def test_sender_candidate_requires_separate_apple_verification(self):
         self.prepare()
         digest = hashlib.sha256(f"{SHA}:{UPLOAD}".encode()).hexdigest()
-        path = f"/v1/buildUploads/{UPLOAD}/buildUploadFiles"
         for delivery in ("", self.env["DELIVERY"]):
-            output = self.check_step("Upload to TestFlight", DELIVERY=delivery, DETAIL=path)
-            self.assertIn(f"Internal upload SHA256 {digest}".encode(), output)
+            output = self.check_step("Upload to TestFlight", DELIVERY=delivery, DETAIL=f"Delivery UUID: {UPLOAD}")
+            self.assertIn(f"Sender candidate SHA256 {digest}".encode(), output)
+            self.assertIn(b"Signing provenance unverified", output)
+            self.assertIn(b"Do not redispatch", output)
+
+    def test_lookup_and_failed_request_are_not_delivery_candidates(self):
+        self.prepare()
+        for method in ("GET", "Failed PATCH"):
+            with self.subTest(method=method):
+                output = self.check_step("Upload to TestFlight", False, DELIVERY="",
+                                         DETAIL=f"{method} /v1/buildUploads/{UPLOAD}")
+                self.assertNotIn(b"Sender candidate SHA256", output)
+                self.assertIn(b"Do not redispatch", output)
+        self.assertEqual((self.root / "attempts").read_text().splitlines(),
+                         ["export True False", "upload True False", "upload True False"])
 
     def test_missing_or_conflicting_receipt_never_retries(self):
         self.prepare()
