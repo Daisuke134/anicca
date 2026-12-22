@@ -22,6 +22,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent          # apps/anicca-aside
+LICENSE = ROOT.parents[1] / "LICENSE"
 STORE = ROOT / "store"
 DIST = STORE / "dist"
 
@@ -33,7 +34,7 @@ RUNTIME_FILES = [
     "sidepanel.js",
 ]
 ICONS = {str(size): f"icons/icon-{size}.png" for size in (16, 32, 48, 128)}
-PACKAGE_FILES = sorted([*RUNTIME_FILES, *ICONS.values()])
+PACKAGE_FILES = sorted([LICENSE.name, *RUNTIME_FILES, *ICONS.values()])
 
 REMOTE_CODE_PATTERNS = [
     (re.compile(r"""(?:src|href)\s*=\s*["']https?://"""), "remote <script>/<link> reference"),
@@ -55,6 +56,9 @@ def png_size(path: Path):
 
 def validate():
     errors: list[str] = []
+    if LICENSE.is_symlink() or not LICENSE.is_file() or not LICENSE.read_bytes().strip():
+        errors.append("missing, linked or blank repository LICENSE")
+
     manifest_path = ROOT / "manifest.json"
     manifest = json.loads(manifest_path.read_text())
 
@@ -114,7 +118,8 @@ def build(manifest) -> tuple[Path, str]:
                 info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
                 info.create_system = 3
                 info.external_attr = 0o644 << 16
-                zf.writestr(info, (ROOT / name).read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
+                source = LICENSE if name == LICENSE.name else ROOT / name
+                zf.writestr(info, source.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
         tmp_path.replace(out)
     finally:
         tmp_path.unlink(missing_ok=True)
