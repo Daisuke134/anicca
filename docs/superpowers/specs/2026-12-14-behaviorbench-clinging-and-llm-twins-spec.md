@@ -58,6 +58,7 @@ Just as `benchlm.ai` unifies 750+ general LLM benchmarks with provenance (`Measu
   2. *Timing & Restraint*: Did Anicca step in at the right time without nagging?
   3. *Understanding Over Time*: How well does Anicca understand your patterns?
   *(Publish real `n`, response rate, and distributions — zero synthetic numbers — modeled on Boba's n=290 / 29% survey).*
+- For internal evaluation, report all three 1–5 distributions separately for treatment, control and unassigned invitations. Count retained invitations, including nonrespondents. For each arm, bound each question’s mean by scoring every missing answer first as 1 and then as 5. Bound the adverse fraction analogously with 0 and 1. Leave the observed mean null without responses. Report no arm without invitations. These ranges describe missing data and do not establish causal benefit. Keep local-only responses, the separate four-option iOS instrument and game sessions outside this store. Do not publish small cells or individual rows.
 - **Real Uplift & Consented iOS Decision Records (`R-10`):** Hillstrom RCT baseline (`#9869`) → 100+ consented real iOS decision trajectories (`is_synthetic=False`).
 
 ---
