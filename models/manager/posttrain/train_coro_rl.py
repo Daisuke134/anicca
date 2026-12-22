@@ -1,14 +1,14 @@
 """Contrastive Off-Policy RL (CORO) Trainer & CPU Dry-Run Preflight.
 
-Consumes zero-PII contrastive preference pairs (e.g. from
-`models/manager/simulation/real_prefix_rollout_generator.py`) with:
-- Importance-ratio clipping in `[0.5, 2.0]` for Doubly Robust (DR) stability
-- KL regularization penalty (`beta_kl`) to prevent policy drift from SFT reference
+Consumes pre-authorized, de-identified text preference pairs with:
+- Per-pair importance weights clipped to `[0.5, 2.0]`
+- A squared log-ratio penalty (`beta_kl`) against the frozen reference
 - Fail-closed canary & PII leakage guard
 - Fail-closed RL pre-flight audits (Nibbling reward-hacking, option-order/digit invariance,
   GRPO collapse/standardization guards, Dr. GRPO batch-token loss / truncation separation /
   verifier FP audit, and Sampler-vs-Trainer logprob/router parity)
-- Strict separation of `is_synthetic` lanes (`real_prefix_sim` vs `real_human`)
+- Separate counts for synthetic and real inputs. Provenance, consent and
+  promotion require independent checks. The preflight probes are synthetic.
 """
 from __future__ import annotations
 
@@ -56,6 +56,8 @@ class CoroExample:
 
 
 def clip_importance_ratio(ratio: float, *, low: float = 0.5, high: float = 2.0) -> float:
+    if not all(math.isfinite(x) for x in (ratio, low, high)):
+        raise ValueError("Expected a finite weight and bounds")
     if low <= 0 or high < low:
         raise ValueError("Invalid clipping bounds")
     return max(low, min(high, float(ratio)))
@@ -73,7 +75,9 @@ def compute_coro_step_loss(
     clip_low: float = 0.5,
     clip_high: float = 2.0,
 ) -> dict[str, float]:
-    """Compute clipped off-policy contrastive loss + KL penalty for one pair."""
+    """Compute clipped contrastive loss plus a squared log-ratio penalty for one pair."""
+    if not math.isfinite(beta) or beta <= 0 or not math.isfinite(beta_kl) or beta_kl < 0:
+        raise ValueError("Expected finite beta > 0 and beta_kl >= 0")
     w = clip_importance_ratio(dr_weight, low=clip_low, high=clip_high)
     delta_chosen = chosen_logp - ref_chosen_logp
     delta_rejected = rejected_logp - ref_rejected_logp
@@ -113,11 +117,11 @@ def load_and_validate_coro_jsonl(path: Path) -> list[CoroExample]:
         if not line:
             continue
         row = json.loads(line)
-        prompt = str(row.get("prompt", "")).strip()
-        chosen = str(row.get("chosen", "")).strip()
-        rejected = str(row.get("rejected", "")).strip()
-        if not prompt or not chosen or not rejected:
+        prompt, chosen, rejected = (row.get(k) for k in ("prompt", "chosen", "rejected"))
+        if not all(isinstance(t, str) and t.strip() for t in (prompt, chosen, rejected)):
             raise ValueError(f"Line {idx}: prompt, chosen, and rejected must be non-empty")
+        if not isinstance(row.get("is_synthetic"), bool):
+            raise ValueError(f"Line {idx}: is_synthetic must be an explicit boolean")
         for field_name, val in (("prompt", prompt), ("chosen", chosen), ("rejected", rejected)):
             violation = _check_leakage_or_pii(val)
             if violation is not None:
@@ -129,7 +133,7 @@ def load_and_validate_coro_jsonl(path: Path) -> list[CoroExample]:
                 rejected=rejected,
                 dr_weight=clip_importance_ratio(float(row.get("dr_weight", 1.0))),
                 source_lane=str(row.get("source_lane", "unknown")),
-                is_synthetic=bool(row.get("is_synthetic", True)),
+                is_synthetic=row["is_synthetic"],
                 trace_hash=str(row.get("trace_hash", f"row-{idx}")),
             )
         )
@@ -386,16 +390,13 @@ def _main(argv: Sequence[str] | None = None) -> int:
         print(json.dumps({**plan, "status": "dry_run_validated"}, indent=2))
         return 0
 
-    # GPU execution path (Unsloth / TRL DPOConfig with KL beta)
+    # Keep the optional TRL stack out of the CPU-only dry run.
     import torch
-    from datasets import Dataset
     from peft import LoraConfig
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    from trl import DPOConfig, DPOTrainer
+    from trl import DPOConfig
+    from models.manager.posttrain.coro_trainer import make_trainer
 
-    ds = Dataset.from_list(
-        [{"prompt": e.prompt, "chosen": e.chosen, "rejected": e.rejected} for e in examples]
-    )
     tok = AutoTokenizer.from_pretrained(args.base_model)
     if tok.pad_token_id is None and tok.eos_token_id is not None:
         tok.pad_token_id = tok.eos_token_id
@@ -424,13 +425,7 @@ def _main(argv: Sequence[str] | None = None) -> int:
         save_strategy="epoch",
         report_to="none",
     )
-    trainer = DPOTrainer(
-        model=model,
-        args=dpo_cfg,
-        train_dataset=ds,
-        peft_config=peft_cfg,
-        processing_class=tok,
-    )
+    trainer = make_trainer(model, tok, peft_cfg, examples, dpo_cfg, beta_kl=args.beta_kl)
     trainer.train()
     trainer.save_model(args.output_dir)
     print(json.dumps({**plan, "status": "trained"}, indent=2))
