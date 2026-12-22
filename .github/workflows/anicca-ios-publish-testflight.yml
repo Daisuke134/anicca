@@ -8,7 +8,7 @@ on:
         required: true
         type: string
       qa_build_number:
-        description: "Device QA build number (internal 1.12.6 requires 202612221306)"
+        description: "Device QA build number (internal 1.12.6 requires 202612221352)"
         required: true
         type: string
       marketing_version:
@@ -44,9 +44,9 @@ jobs:
           [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
           [[ "$EXPECTED_SHA" == "$GITHUB_SHA" ]] || exit 1
           [[ "$EXPECTED_SHA" == "$(git rev-parse HEAD)" ]] || exit 1
-          internal_ref=refs/tags/r02-internal-1.12.6-202612221306
+          internal_ref=refs/tags/r02-internal-1.12.6-202612221352
           if [[ "$MARKETING_VERSION" == 1.12.6 ]]; then
-            [[ "$BUILD_NUMBER" == 202612221306 && "$GITHUB_REF" == "$internal_ref" ]] || exit 1
+            [[ "$BUILD_NUMBER" == 202612221352 && "$GITHUB_REF" == "$internal_ref" ]] || exit 1
             [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_RUN_ATTEMPT" == 1 ]] || exit 1
             [[ "$GITHUB_REPOSITORY" == Daisuke134/anicca && "$GITHUB_WORKFLOW_SHA" == "$EXPECTED_SHA" ]] || exit 1
             [[ "$GITHUB_WORKFLOW_REF" == "$GITHUB_REPOSITORY/.github/workflows/anicca-ios-publish-testflight.yml@$internal_ref" ]] || exit 1
@@ -54,7 +54,7 @@ jobs:
             [[ "$(git ls-remote --exit-code --refs origin "$internal_ref")" == "$EXPECTED_SHA"$'\t'"$internal_ref" ]] || exit 1
           else
             [[ "$MARKETING_VERSION" == 1.12.5 && "$GITHUB_REF" != refs/tags/r02-internal-* &&
-               "$BUILD_NUMBER" != 202612220901 && "$BUILD_NUMBER" != 202612221306 ]] || exit 1
+               "$BUILD_NUMBER" != 202612220901 && "$BUILD_NUMBER" != 202612221306 && "$BUILD_NUMBER" != 202612221352 ]] || exit 1
           fi
           [[ "$BUILD_NUMBER" =~ ^[0-9]{12}$ ]] || exit 1
           [[ "$BUILD_NUMBER" > "202612192034" ]] || exit 1
@@ -206,7 +206,7 @@ jobs:
           unset ANICCA_RELEASE_PROFILE_SHA256
           echo "Verified $EXPECTED_SHA version $MARKETING_VERSION build $BUILD_NUMBER"
           if [[ "$MARKETING_VERSION" == 1.12.6 ]]; then
-            [[ "$BUILD_NUMBER" == 202612221306 && "$GITHUB_REF" == refs/tags/r02-internal-1.12.6-202612221306 ]] || exit 1
+            [[ "$BUILD_NUMBER" == 202612221352 && "$GITHUB_REF" == refs/tags/r02-internal-1.12.6-202612221352 ]] || exit 1
             [[ "$EXPECTED_SHA" == "$GITHUB_SHA" ]] || exit 1
             [[ "$(git ls-remote --exit-code --refs origin "$GITHUB_REF")" == "$EXPECTED_SHA"$'\t'"$GITHUB_REF" ]] || exit 1
             shasum -a 256 -c build/options.sha256
@@ -256,7 +256,7 @@ jobs:
             exit 0
           fi
           [[ "$MARKETING_VERSION" == 1.12.5 && "$GITHUB_REF" != refs/tags/r02-internal-* &&
-             "$BUILD_NUMBER" != 202612220901 && "$BUILD_NUMBER" != 202612221306 ]] || exit 1
+             "$BUILD_NUMBER" != 202612220901 && "$BUILD_NUMBER" != 202612221306 && "$BUILD_NUMBER" != 202612221352 ]] || exit 1
           shasum -a 256 "$IPA"
           xcrun altool --upload-app -f "$IPA" -t ios \
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
