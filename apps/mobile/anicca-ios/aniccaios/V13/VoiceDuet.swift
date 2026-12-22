@@ -1,534 +1,401 @@
 import SwiftUI
+import UIKit
+import AVFoundation
+import AuthenticationServices
+import CryptoKit
 
-/// Start once for live turns. Typing and manual playback are optional.
-struct VoiceDuet: View {
-    @Environment(\.scenePhase) private var scenePhase
-    @StateObject private var audio = DuetAudio()
-    @State private var style = DuetStyle.auto
-    @State private var draft = ""
-    @State private var privateCall = false
-    @State private var manual = false
-    @AppStorage(ConsentStore.key) private var consent = false
-    @State private var gate = DuetPolicy()
-    @State private var task: Task<Void, Never>?
-    @State private var notice: String?
-    @FocusState private var typing: Bool
-
-    private func title(_ mode: DuetStyle) -> String {
-        switch mode {
-        case .auto: return L10n.t6(ja: "おまかせ", en: "Anicca picks",
-            es: "Anicca elige", fr: "Anicca choisit",
-            de: "Anicca wählt", ptBR: "A Anicca escolhe")
-        case .comic: return L10n.t6(ja: "漫才・コント", en: "Comedy duo",
-            es: "Dúo cómico", fr: "Duo comique",
-            de: "Comedyduo", ptBR: "Dupla de comédia")
-        case .encourage: return L10n.t6(ja: "背中を押す", en: "Encourage",
-            es: "Animarme", fr: "M’encourager",
-            de: "Mut machen", ptBR: "Me incentivar")
-        case .listen: return L10n.t6(ja: "話を聴く", en: "Listen",
-            es: "Escucharme", fr: "M’écouter",
-            de: "Zuhören", ptBR: "Me ouvir")
-        }
-    }
-
-    private var text: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
+struct MemberRecoveryButton: View {
+    @ObservedObject private var app = AppState.shared
+    @State private var attempt: (AppState.MemberRecovery, String)?
+    @State private var verifying = false
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 18) {
-                MascotView(expression: gate.pending ? "thinking" : "happy", height: 100)
-                if gate.live != .off {
-                    livePanel
-                } else if gate.reply == nil {
-                    composer
-                } else {
-                    response
+        if let recovery = app.memberRecovery {
+            Text(L10n.t6(ja: "同じApple Accountでサインインし直してから、もう一度お試しください。",
+                         en: "Sign in again with the same Apple Account, then retry.",
+                         es: "Vuelve a iniciar sesión con la misma cuenta de Apple e inténtalo de nuevo.",
+                         fr: "Reconnectez-vous avec le même compte Apple, puis réessayez.",
+                         de: "Melde dich mit demselben Apple Account an und versuche es erneut.",
+                         ptBR: "Entre novamente com a mesma Conta Apple e tente de novo."))
+                .font(.footnote)
+            SignInWithAppleButton(.signIn) { request in
+                attempt = (recovery, AuthCoordinator.shared.configureRecovery(request))
+            } onCompletion: { result in
+                guard let (session, nonce) = attempt else { return }
+                attempt = nil
+                verifying = true
+                Task { @MainActor in
+                    defer { verifying = false }
+                    await AuthCoordinator.shared.recover(session, nonce: nonce, result: result)
                 }
-                if let message = audio.errorMessage ?? notice {
-                    Text(message).font(.footnote).foregroundStyle(Theme.ink)
-                }
             }
-            .padding(20)
-        }
-        .scrollDismissesKeyboard(.interactively)
-        // Keep Send above the software keyboard, even with a multiline draft.
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if manual && gate.live == .off && gate.reply == nil {
-                controls
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 8)
-                    .background(Theme.bg)
-            }
-        }
-        .background(Theme.bg.ignoresSafeArea())
-        .navigationTitle(L10n.t6(ja: "声で掛け合う", en: "Talk with Anicca",
-            es: "Hablar con Anicca", fr: "Parler avec Anicca",
-            de: "Mit Anicca sprechen", ptBR: "Falar com a Anicca"))
-        .navigationBarTitleDisplayMode(.inline)
-        .onDisappear { reset() }
-        .onChange(of: consent) { agreed in
-            if !agreed { reset() }
-        }
-        .onChange(of: audio.interruption) { _ in reset(keepDraft: gate.live == .off) }
-        .onChange(of: scenePhase) { phase in
-            if phase == .background { reset() }
-            else if phase == .inactive {
-                // Permission sheets briefly deactivate the scene. Never start capturing while inactive.
-                if audio.busy { privateCall = false }
-                else { reset(keepDraft: gate.live == .off) }
-            }
-        }
-    }
-
-    @ViewBuilder private var composer: some View {
-        Text(L10n.t6(ja: "今日はどんなふうに話そうか？", en: "How can I be here for you?",
-            es: "¿Cómo puedo acompañarte hoy?", fr: "Comment puis-je t’aider aujourd’hui ?",
-            de: "Wie kann ich heute für dich da sein?", ptBR: "Como posso te apoiar hoje?"))
-            .font(.headline).foregroundStyle(Theme.ink)
-        Picker(L10n.t6(ja: "返し方", en: "Response style",
-            es: "Estilo de respuesta", fr: "Style de réponse",
-            de: "Antwortstil", ptBR: "Estilo de resposta"), selection: $style) {
-            ForEach(DuetStyle.allCases, id: \.rawValue) { item in
-                Text(title(item)).tag(item)
-            }
-        }
-        .pickerStyle(.menu)
-        .accessibilityIdentifier("v13-duet-style")
-        .onChange(of: style) { _ in reset(keepDraft: true) }
-        if !gate.pending {
-            Text(L10n.t6(
-                ja: "先に話しかけてね。ひと息ついたら、声で返すよ。",
-                en: "You go first. I’ll answer out loud when you pause.",
-                es: "Empieza tú. Cuando hagas una pausa, te responderé en voz alta.",
-                fr: "À toi de commencer. Quand tu feras une pause, je te répondrai à voix haute.",
-                de: "Fang du an. Wenn du eine Pause machst, antworte ich laut.",
-                ptBR: "Você começa. Quando fizer uma pausa, vou responder em voz alta."))
-                .font(.footnote).foregroundStyle(Theme.grey)
-            Button { startLive() } label: {
-                Label(L10n.t6(ja: "ライブ会話を始める", en: "Start live conversation",
-                    es: "Iniciar conversación", fr: "Lancer la conversation",
-                    de: "Gespräch starten", ptBR: "Iniciar conversa"), systemImage: "waveform")
-                    .frame(maxWidth: .infinity, minHeight: 44)
-            }
-            .buttonStyle(.borderedProminent)
-            .disabled(audio.busy || audio.listening)
-            .accessibilityIdentifier("v13-duet-live-start")
-            Text(L10n.t6(
-                ja: "発話を端末で文字に変換し、直近2往復と一緒にAIに自動送信します。1回30秒まで、送信ごとに利用枠を使います。周囲の声も入ります。全員の同意を得てください。",
-                en: "Each turn uses quota. Up to 30 seconds of on-device dictation and two recent exchanges are sent as text automatically. Get consent from everyone nearby.",
-                es: "El dispositivo transcribe hasta 30 segundos de voz por turno y envía el texto a la IA automáticamente junto con los dos últimos intercambios. Cada envío cuenta para tu límite. El micrófono puede captar otras voces. Pide permiso a todos.",
-                fr: "L’appareil transcrit ta voix pendant 30 secondes maximum par tour et envoie automatiquement le texte à l’IA avec les deux derniers échanges. Chaque envoi compte dans ton quota. Le micro peut capter d’autres voix. Demande l’accord de tout le monde.",
-                de: "Dein Gerät schreibt pro Beitrag bis zu 30 Sekunden mit und sendet den Text mit den letzten zwei Gesprächsrunden automatisch an die KI. Jede Nachricht zählt für dein Limit. Das Mikrofon kann andere Stimmen erfassen. Hol vorher die Zustimmung aller ein.",
-                ptBR: "O aparelho transcreve até 30 segundos de fala por vez e envia o texto à IA automaticamente com as duas últimas trocas de mensagens. Cada envio conta para o limite. O microfone pode captar outras vozes. Peça a permissão de todos."))
-                .font(.footnote).foregroundStyle(Theme.grey)
-            Divider()
-        }
-        DisclosureGroup(L10n.t6(ja: "文字で入力・手動再生", en: "Type and play manually",
-            es: "Texto y reproducción manual", fr: "Saisie et lecture manuelles",
-            de: "Manuell tippen und abspielen", ptBR: "Digitar e reproduzir manualmente"), isExpanded: $manual) {
-            manualControls
-        }
-        .onChange(of: manual) { expanded in
-            if !expanded { reset(keepDraft: true) }
-        }
-    }
-
-    @ViewBuilder private var manualControls: some View {
-        Toggle(isOn: Binding(
-            get: { privateCall },
-            set: { enabled in
-                reset(keepDraft: true)
-                privateCall = enabled
-            }
-        )) {
-            Text(L10n.t6(ja: "手動送信後に返信を読む", en: "Speak replies after manual Send",
-                es: "Leer en voz alta tras el envío manual", fr: "Lire à voix haute après l’envoi manuel",
-                de: "Nach manuellem Senden vorlesen", ptBR: "Ler em voz alta após o envio manual"))
-        }
-        .accessibilityIdentifier("v13-duet-private-call")
-        Text(privateCall
-            ? L10n.t6(
-                ja: "送ると、選ばれた返信が端末から流れます。周りに聞こえないか確認してください。",
-                en: "After Send, the selected reply plays aloud. Check who can hear you.",
-                es: "Tras el envío, se oirá la respuesta elegida. Comprueba quién puede oírla.",
-                fr: "Après l’envoi, la réponse choisie sera lue à voix haute. Vérifie qui peut l’entendre.",
-                de: "Nach dem Senden wird die gewählte Antwort vorgelesen. Achte darauf, wer mithören kann.",
-                ptBR: "Após o envio, a resposta escolhida será lida em voz alta. Veja quem pode ouvir.")
-            : L10n.t6(
-                ja: "手動モード。返信を確認し、再生するか自分で選べます。",
-                en: "Manual mode. Review each reply and choose whether to play it.",
-                es: "Modo manual. Lee la respuesta y decide si quieres escucharla.",
-                fr: "Mode manuel. Lis la réponse et choisis si tu veux l’écouter.",
-                de: "Manueller Modus. Lies die Antwort und entscheide, ob du sie hören möchtest.",
-                ptBR: "Modo manual. Leia a resposta e decida se quer ouvir."))
-            .font(.footnote).foregroundStyle(Theme.grey)
-        TextField(L10n.t6(ja: "話したいことや、お笑いのお題", en: "Your thought or comedy setup",
-            es: "Una idea o el inicio de un chiste", fr: "Une idée ou le début d’une blague",
-            de: "Ein Gedanke oder der Anfang eines Witzes", ptBR: "Uma ideia ou o começo de uma piada"),
-                  text: $draft, axis: .vertical)
-            .lineLimit(2...6).focused($typing)
-            .disabled(gate.pending || audio.busy || audio.listening)
-            .padding(16).background(Theme.card, in: RoundedRectangle(cornerRadius: 18))
-            .accessibilityIdentifier("v13-duet-input")
-            .onChange(of: draft) { _ in
-                notice = nil
-            }
-        if gate.failed {
-            Text(L10n.t6(
-                ja: "返信を受け取れませんでした。同じ内容ならもう一度送れます。",
-                en: "No reply received. Retry the same message without using another turn.",
-                es: "Sin respuesta. Puedes reenviar el mismo mensaje sin gastar otro turno.",
-                fr: "Pas de réponse. Tu peux renvoyer le même message sans utiliser un tour de plus.",
-                de: "Keine Antwort. Wenn du dieselbe Nachricht erneut sendest, zählt sie nicht doppelt.",
-                ptBR: "Sem resposta. Você pode reenviar a mesma mensagem sem gastar outra tentativa."))
-                .font(.footnote).foregroundStyle(Theme.ink)
-        }
-        Text(L10n.t6(
-            ja: "音声は端末内で文字にします（最長30秒）。確認して送ると、この一言・言語・返し方をAIに送ります。YouTubeには送信しません。",
-            en: "Dictation stays on device for up to 30 seconds. Review before sending this line, language and style to the AI. Nothing goes to YouTube.",
-            es: "El dispositivo transcribe tu voz durante un máximo de 30 segundos. Tras revisar y enviar, se comparten el texto, el idioma y el estilo con la IA. No se envía nada a YouTube.",
-            fr: "Ton appareil transcrit ta voix pendant 30 secondes au maximum. Si tu envoies le message après relecture, l’IA reçoit le texte, la langue et le style. Rien n’est envoyé à YouTube.",
-            de: "Dein Gerät wandelt bis zu 30 Sekunden Sprache in Text um. Prüfe ihn vor dem Senden. Die KI erhält den Text, die Sprache und den Antwortstil. An YouTube wird nichts gesendet.",
-            ptBR: "O aparelho transcreve até 30 segundos de fala. Revise antes de enviar. A IA recebe o texto, o idioma e o estilo da resposta. Nada é enviado ao YouTube."))
-            .font(.footnote).foregroundStyle(Theme.grey)
-    }
-
-    private var livePanel: some View {
-        VStack(spacing: 16) {
-            Text(title(style)).font(.caption.bold()).foregroundStyle(Theme.grey)
-            Button(role: .destructive) { reset() } label: {
-                Label(L10n.t6(ja: "ライブ会話を止める", en: "Stop live conversation",
-                    es: "Terminar conversación", fr: "Terminer la conversation",
-                    de: "Gespräch beenden", ptBR: "Encerrar conversa"), systemImage: "stop.fill")
-                    .frame(maxWidth: .infinity, minHeight: 44)
-            }
-            .buttonStyle(.borderedProminent)
-            .accessibilityIdentifier("v13-duet-live-stop")
-            switch gate.live {
-            case .listening:
-                Text(audio.listening ? L10n.t6(ja: "聞いています。どうぞ", en: "Listening. Your turn.",
-                    es: "Te escucho. Adelante.", fr: "Je t’écoute. À toi.",
-                    de: "Ich höre zu. Du bist dran.", ptBR: "Estou ouvindo. Pode falar.")
-                                     : L10n.t6(ja: "マイクを準備中", en: "Getting the mic ready",
-                                         es: "Preparando el micrófono", fr: "Préparation du micro",
-                                         de: "Mikrofon wird vorbereitet", ptBR: "Preparando o microfone"))
-                Text(draft)
-                Text(L10n.t6(
-                    ja: "「通話を終了して」と言うと、通話を止められます。",
-                    en: "Say “end the call” to stop.",
-                    es: "Di «terminar la llamada» para colgar.",
-                    fr: "Dis « raccroche » pour terminer l’appel.",
-                    de: "Sag „Anruf beenden“, um aufzulegen.",
-                    ptBR: "Diga “encerrar a chamada” para desligar."))
-                    .font(.footnote).foregroundStyle(Theme.grey)
-                    .accessibilityIdentifier("v13-duet-end-command")
-            case .waiting:
-                ProgressView(L10n.t6(ja: "返し方を考え中", en: "Considering a reply",
-                    es: "Pensando", fr: "Je réfléchis",
-                    de: "Ich überlege", ptBR: "Pensando"))
-            case .speaking:
-                if case .line(_, let line) = gate.reply { Text(line).font(.title3) }
-            case .off:
-                EmptyView()
-            }
-        }
-        .foregroundStyle(Theme.ink)
-    }
-
-    @ViewBuilder private var controls: some View {
-        if gate.pending {
-            HStack {
-                ProgressView()
-                Text(L10n.t6(ja: "返し方を考え中", en: "Considering a reply",
-                    es: "Pensando", fr: "Je réfléchis",
-                    de: "Ich überlege", ptBR: "Pensando"))
-                Spacer()
-                Button(L10n.t6(ja: "中止", en: "Cancel",
-                    es: "Cancelar", fr: "Annuler",
-                    de: "Abbrechen", ptBR: "Cancelar")) { reset() }
-            }
-        } else {
-            HStack(spacing: 12) {
-                Button {
-                    typing = false
-                    if audio.busy || audio.listening {
-                        audio.stopListening()
-                    } else {
-                        let prefix = draft
-                        audio.listen(lang: L10n.lang) { transcript in
-                            draft = prefix.isEmpty ? transcript : prefix + " " + transcript
-                        }
-                    }
-                } label: {
-                    Label(audio.busy || audio.listening ? L10n.t6(ja: "止める", en: "Stop",
-                        es: "Parar", fr: "Arrêter",
-                        de: "Stopp", ptBR: "Parar") : L10n.t6(ja: "話す", en: "Speak",
-                        es: "Hablar", fr: "Parler",
-                        de: "Sprechen", ptBR: "Falar"),
-                          systemImage: audio.busy || audio.listening ? "stop.fill" : "mic.fill")
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .accessibilityIdentifier("v13-duet-mic")
-                .buttonStyle(.bordered)
-                Button { send() } label: {
-                    Label(gate.failed ? L10n.t6(ja: "再送", en: "Retry",
-                        es: "Reintentar", fr: "Réessayer",
-                        de: "Erneut senden", ptBR: "Reenviar") : L10n.t6(ja: "送る", en: "Send",
-                        es: "Enviar", fr: "Envoyer",
-                        de: "Senden", ptBR: "Enviar"), systemImage: "arrow.up")
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(audio.busy || audio.listening || text.isEmpty)
-                .accessibilityIdentifier("v13-duet-send")
-            }
-        }
-    }
-
-    @ViewBuilder private var response: some View {
-        if let reply = gate.reply {
-            VStack(spacing: 12) {
-                switch reply {
-                case .silence:
-                    Text(L10n.t6(ja: "ここは静かに見守るね。", en: "I'll give you some space.",
-                        es: "Te dejo un momento.", fr: "Je te laisse un peu de temps.",
-                        de: "Ich lasse dir etwas Zeit.", ptBR: "Vou te dar um tempo."))
-                case .line(let selected, let line):
-                    Text(title(selected)).font(.caption.bold()).foregroundStyle(Theme.grey)
-                    Text(line).font(.title3).foregroundStyle(Theme.ink).accessibilityIdentifier("v13-duet-line")
-                    Button {
-                        if audio.speaking {
-                            privateCall = false
-                            audio.stopAll()
-                        } else if gate.reply == reply, scenePhase == .active, ConsentStore.agreed {
-                            notice = nil
-                            audio.speak(line, lang: L10n.lang)
-                        }
-                    } label: {
-                        Label(audio.speaking ? L10n.t6(ja: "読み上げを止める", en: "Stop speaking",
-                            es: "Detener lectura", fr: "Arrêter la lecture",
-                            de: "Vorlesen stoppen", ptBR: "Parar leitura") : L10n.t6(ja: "声に出す", en: "Play voice",
-                            es: "Escuchar", fr: "Écouter",
-                            de: "Vorlesen", ptBR: "Ouvir"),
-                              systemImage: audio.speaking ? "stop.fill" : "speaker.wave.2.fill")
-                            .frame(minHeight: 44)
-                    }
-                    .disabled(audio.busy || audio.listening)
-                    .accessibilityIdentifier("v13-duet-play")
-                }
-                Button(L10n.t6(ja: "次の一言へ", en: "Next turn",
-                    es: "Siguiente turno", fr: "Tour suivant",
-                    de: "Nächste Runde", ptBR: "Próxima fala")) { reset(endCall: false) }
-            }
-            .padding(18).frame(maxWidth: .infinity)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 20))
-        }
-    }
-
-    private func reset(keepDraft: Bool = false, endCall: Bool = true) {
-        typing = false
-        if endCall { privateCall = false }
-        task?.cancel()
-        task = nil
-        gate.cancel()
-        audio.stopAll()
-        if !keepDraft { draft = "" }
-        notice = nil
-    }
-
-    private var quota: (key: String, count: Int, atLimit: Bool) {
-        let day = DateFormatter()
-        day.locale = Locale(identifier: "en_US_POSIX")
-        day.dateFormat = "yyyy-MM-dd"
-        let key = "v13.chat.quota." + day.string(from: Date())
-        let count = UserDefaults.standard.integer(forKey: key)
-        let atLimit = !ChatView.isEntitled() && count >= ChatView.dailyFreeLimit
-        return (key, count, atLimit)
-    }
-
-    private var canContinue: Bool {
-        ConsentStore.agreed && scenePhase == .active && UIApplication.shared.applicationState == .active
-    }
-
-    private func halt(_ message: String) {
-        reset()
-        notice = message
-    }
-
-    private func startLive() {
-        guard canContinue, !gate.pending else {
-            notice = L10n.t6(
-                ja: "AIへの送信には同意が必要です。",
-                en: "Consent is required before sharing with AI.",
-                es: "Necesitamos tu permiso para enviar datos a la IA.",
-                fr: "Ton accord est nécessaire pour envoyer des données à l’IA.",
-                de: "Für den Versand an die KI ist deine Zustimmung nötig.",
-                ptBR: "Precisamos da sua permissão para enviar dados à IA.")
-            return
-        }
-        guard !quota.atLimit else {
-            notice = L10n.t6(ja: "今日の無料枠を使い切りました。", en: "You've reached today's free limit.",
-                es: "Has alcanzado el límite gratuito de hoy.", fr: "Tu as atteint la limite gratuite du jour.",
-                de: "Du hast dein kostenloses Tageslimit erreicht.", ptBR: "Você atingiu o limite gratuito de hoje.")
-            return
-        }
-        reset()
-        if gate.startLive(consent: ConsentStore.agreed, quotaReached: quota.atLimit) { listenLive() }
-    }
-
-    private func listenLive() {
-        guard gate.live == .listening, canContinue else { reset(); return }
-        guard !quota.atLimit else {
-            halt(L10n.t6(ja: "今日の無料枠を使い切りました。", en: "You've reached today's free limit.",
-                es: "Has alcanzado el límite gratuito de hoy.", fr: "Tu as atteint la limite gratuite du jour.",
-                de: "Du hast dein kostenloses Tageslimit erreicht.", ptBR: "Você atingiu o limite gratuito de hoje."))
-            return
-        }
-        draft = ""
-        audio.listen(lang: L10n.lang, onEnd: { line in
-            guard gate.live == .listening else { return }
-            guard canContinue else { reset(); return }
-            guard let line, !line.isEmpty else {
-                // A partial transcript is never a final live turn. Let its
-                // owner edit it locally, without a second recording or send.
-                if !text.isEmpty {
-                    reset(keepDraft: true)
-                    manual = true
-                    notice = L10n.t6(
-                        ja: "途中まで聞き取りました。下書きはまだ送信していません。",
-                        en: "I caught part of that. Your draft hasn't been sent.",
-                        es: "Oí una parte. El borrador no se ha enviado.",
-                        fr: "Je n’ai entendu qu’une partie. Le brouillon n’a pas été envoyé.",
-                        de: "Ich habe nur einen Teil gehört. Dein Entwurf wurde nicht gesendet.",
-                        ptBR: "Ouvi só uma parte. Seu rascunho não foi enviado.")
-                    return
-                }
-                halt(audio.errorMessage ?? L10n.t6(
-                    ja: "声を認識できず、ライブ会話を止めました。",
-                    en: "No clear speech detected. Live conversation stopped.",
-                    es: "La conversación terminó porque no se entendió la voz.",
-                    fr: "La conversation s’est arrêtée, car la voix n’était pas assez claire.",
-                    de: "Das Gespräch wurde beendet, weil keine klare Sprache erkannt wurde.",
-                    ptBR: "A conversa terminou porque não foi possível entender a fala."))
-                return
-            }
-            if DuetPolicy.endsLiveCall(line) {
-                halt(L10n.t6(
-                    ja: "通話を終了しました。", en: "Call ended.",
-                    es: "Llamada finalizada.", fr: "Appel terminé.",
-                    de: "Anruf beendet.", ptBR: "Chamada encerrada."))
-                return
-            }
-            send(liveText: line)
-        }) { transcript in
-            if gate.live == .listening { draft = transcript }
-        }
-    }
-
-    private func send(liveText: String? = nil) {
-        let live = liveText != nil
-        guard !gate.pending, gate.reply == nil, live == (gate.live == .listening) else { return }
-        typing = false
-        audio.stopAll()
-        guard canContinue else {
-            halt(L10n.t6(
-                ja: "AIへの送信には同意が必要です。",
-                en: "Consent is required before sharing with AI.",
-                es: "Necesitamos tu permiso para enviar datos a la IA.",
-                fr: "Ton accord est nécessaire pour envoyer des données à l’IA.",
-                de: "Für den Versand an die KI ist deine Zustimmung nötig.",
-                ptBR: "Precisamos da sua permissão para enviar dados à IA."))
-            return
-        }
-        let input = DuetInput(text: liveText ?? text, style: style, lang: L10n.lang)
-        guard input.text.unicodeScalars.count <= 1000 else {
-            if live { reset() }
-            notice = L10n.t6(ja: "1,000文字以内にしてください。", en: "Keep your message under 1,000 characters.",
-                es: "Usa un máximo de 1000 caracteres.", fr: "Limite ton message à 1 000 caractères.",
-                de: "Verwende höchstens 1.000 Zeichen.", ptBR: "Use no máximo 1.000 caracteres.")
-            return
-        }
-        let (key, count, atLimit) = quota
-        guard let request = gate.begin(input, consent: ConsentStore.agreed, quotaReached: atLimit,
-                                       privateCall: privateCall) else {
-            if live { reset() }
-            if atLimit { notice = L10n.t6(ja: "今日の無料枠を使い切りました。", en: "You've reached today's free limit.",
-                es: "Has alcanzado el límite gratuito de hoy.", fr: "Tu as atteint la limite gratuite du jour.",
-                de: "Du hast dein kostenloses Tageslimit erreicht.", ptBR: "Você atingiu o limite gratuito de hoje.") }
-            return
-        }
-        if live { draft = "" }
-        let interruption = audio.interruption
-        if request.charge { UserDefaults.standard.set(count + 1, forKey: key) }
-        task = Task { @MainActor in
-            let result = await DuetTransport.reply(request.input)
-            guard !Task.isCancelled else { return }
-            guard canContinue, interruption == audio.interruption else {
-                reset()
-                return
-            }
-            let autoplay = gate.finish(request.id, reply: result, canPlay: live || privateCall)
-            if live {
-                guard let result else {
-                    halt(L10n.t6(ja: "返信を受け取れず、ライブ会話を止めました。", en: "No reply received. Live conversation stopped.",
-                        es: "No llegó ninguna respuesta. La conversación terminó.", fr: "Pas de réponse. La conversation s’est arrêtée.",
-                        de: "Keine Antwort erhalten. Das Gespräch wurde beendet.", ptBR: "Sem resposta. A conversa foi encerrada."))
-                    return
-                }
-                if result == .silence { listenLive(); return }
-                guard let autoplay else { reset(); return }
-                audio.speak(autoplay, lang: input.lang) { played in
-                    guard gate.live == .speaking else { return }
-                    guard canContinue, interruption == audio.interruption else { reset(); return }
-                    guard played else {
-                        gate.keepReplyForReplay()
-                        privateCall = false
-                        notice = L10n.t6(
-                            ja: "読み上げが止まりました。もう一度再生できます。",
-                            en: "Playback stopped. You can play this reply again.",
-                            es: "La reproducción se detuvo. Puedes volver a escuchar la respuesta.",
-                            fr: "La lecture s’est arrêtée. Tu peux réécouter cette réponse.",
-                            de: "Die Wiedergabe wurde angehalten. Du kannst die Antwort erneut abspielen.",
-                            ptBR: "A reprodução parou. Você pode ouvir a resposta de novo.")
-                        return
-                    }
-                    // Leave a short gap for the speaker's acoustic tail before opening the mic.
-                    task = Task { @MainActor in
-                        do { try await Task.sleep(nanoseconds: 350_000_000) } catch { return }
-                        guard interruption == audio.interruption, gate.live == .speaking else { return }
-                        gate.playbackEnded()
-                        listenLive()
-                    }
-                }
-            } else {
-                if gate.reply != nil { typing = false; draft = "" }
-                if let autoplay { audio.speak(autoplay, lang: input.lang) }
-            }
+            .frame(height: 50)
+            .disabled(verifying)
+            .accessibilityIdentifier("v13-member-recovery")
         }
     }
 }
 
-private enum DuetTransport {
-    static func reply(_ input: DuetInput) async -> DuetAnswer? {
-        guard let base = ManagerConfig.baseURL, let body = try? input.body() else { return nil }
-        let client = ChatClient(baseURL: base)
-        return await ChatDeadline.run(seconds: 20) {
-            for attempt in 0...1 {
-                guard !Task.isCancelled, let token = await client.token(refresh: attempt == 1),
-                      !Task.isCancelled, await MainActor.run(body: { ConsentStore.agreed && UIApplication.shared.applicationState == .active }) else { return nil }
-                var request = URLRequest(url: base.appendingPathComponent("manager/chat"))
-                request.httpMethod = "POST"
-                request.timeoutInterval = 18
-                request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-                request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
-                request.httpBody = body
-                guard let (data, response) = try? await client.chatSession.data(for: request),
-                      let http = response as? HTTPURLResponse else { return nil }
-                if http.statusCode == 401 && attempt == 0 { continue }
-                guard http.statusCode == 200 else { return nil }
-                return await MainActor.run { DuetPolicy.decode(data) }
+/// The Chat phone presents one conversation. There is no language or model picker.
+struct VoiceDuet: View {
+    @Environment(\.scenePhase) private var scenePhase
+    @ObservedObject private var app = AppState.shared
+    @State private var needsMemberRead = false
+    @StateObject private var live = LiveVoiceSession()
+    @AppStorage(ConsentStore.key) private var aiConsent = false
+    // A durable per-account deny can outlive an interrupted withdrawal. Never
+    // read or migrate the old device-wide affirmative setting.
+    @AppStorage("anicca.voice.withdrawal-hold.live-audio-v1") private var withdrawalHolds = Data()
+    @State private var memberGrant: LiveVoiceMemberGrant?
+    @State private var checking = true
+    @State private var failed = false
+    @State private var presented = false
+    @State private var consentJob: Task<Void, Never>?
+    @State private var withdrawing = false
+    @State private var consentJobID = UUID()
+    @State private var microphoneDenied = AVAudioSession.sharedInstance().recordPermission == .denied
+    @State private var attempted = false
+    @State private var callIntent = UUID()
+    private let autoStart: Bool
+
+    init(autoStart: Bool = false) { self.autoStart = autoStart }
+
+    private enum ConsentAction { case read, grant, revoke }
+
+    private var currentMember: ChatClient.Owner? {
+        guard let owner = ChatClient.currentOwner(), case .member = owner else { return nil }
+        return owner
+    }
+
+    private var canRequest: Bool {
+        aiConsent && ConsentStore.agreed && scenePhase == .active && currentMember != nil
+    }
+    private var hasGrant: Bool {
+        guard let owner = currentMember, let memberGrant, memberGrant.isForCurrentMember else { return false }
+        return !held(owner)
+    }
+    private var canStart: Bool { presented && canRequest && hasGrant }
+
+    private var isRunning: Bool {
+        live.phase == .permission || live.phase == .connecting || live.phase == .connected
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 20) {
+                MascotView(expression: live.phase == .connecting ? "thinking" : "happy", height: 112)
+                // The Apple sheet can move the scene to inactive and reset live.phase to idle.
+                if currentMember != nil, failed || (attempted && hasGrant && !isRunning) {
+                    MemberRecoveryButton()
+                }
+                if currentMember == nil {
+                    Text(L10n.t6(ja: "通話にはサインインが必要です。チャットはそのまま使えます。",
+                                 en: "Sign in to call. You can still chat without signing in.",
+                                 es: "Inicia sesión para llamar. Puedes seguir usando el chat sin iniciar sesión.",
+                                 fr: "Connectez-vous pour appeler. Le chat reste disponible sans connexion.",
+                                 de: "Melde dich zum Telefonieren an. Chatten geht auch ohne Anmeldung.",
+                                 ptBR: "Entre para ligar. Você pode continuar conversando sem entrar."))
+                    SignInWithAppleButton(.signIn) { request in
+                        AuthCoordinator.shared.configure(request)
+                    } onCompletion: { result in
+                        AuthCoordinator.shared.completeSignIn(result: result)
+                    }
+                    .frame(height: 50)
+                    .disabled(app.authStatus == .signingIn)
+                    .overlay { if app.authStatus == .signingIn { ProgressView() } }
+                    .accessibilityIdentifier("v13-duet-sign-in")
+                } else if checking {
+                    Text(checkingLabel).font(.body).foregroundStyle(Theme.ink)
+                } else if failed, let owner = currentMember, !held(owner) {
+                    Text(consentUnavailable).font(.body).foregroundStyle(Theme.ink)
+                    Button(recheckLabel) { runConsent(.read) }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(!canRequest)
+                        .accessibilityIdentifier("v13-duet-live-recheck")
+                } else if !hasGrant {
+                    Text(disclosure).font(.body).foregroundStyle(Theme.ink).multilineTextAlignment(.leading)
+                    if failed || currentMember == nil {
+                        Text(consentUnavailable).font(.body).foregroundStyle(Theme.ink)
+                    }
+                    Button(consentLabel) { runConsent(.grant) }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(!canRequest)
+                        .accessibilityIdentifier("v13-duet-live-start")
+                    if let owner = currentMember, held(owner) {
+                        Button(revokeLabel) { runConsent(.revoke) }
+                            .buttonStyle(.borderless)
+                    }
+                } else if isRunning {
+                    Text(status).font(.headline).foregroundStyle(Theme.ink)
+                    if live.phase == .connected, let start = live.microphoneStart {
+                        TimelineView(.periodic(from: .now, by: 1)) { _ in
+                            Text(verbatim: LiveVoiceSession.elapsedLabel(start: start, now: .now))
+                                .monospacedDigit()
+                                .accessibilityIdentifier("v13-duet-elapsed")
+                        }
+                    }
+                    Button(hangUpLabel) { live.stop() }
+                        .buttonStyle(.borderedProminent)
+                        .accessibilityIdentifier("v13-duet-live-stop")
+                    Button(revokeLabel) { runConsent(.revoke) }
+                        .buttonStyle(.borderless)
+                } else {
+                    if microphoneDenied {
+                        Text(microphoneHelp).font(.body).foregroundStyle(Theme.ink)
+                        Button(settingsLabel) {
+                            attempted = true
+                            if let url = URL(string: UIApplication.openSettingsURLString) {
+                                UIApplication.shared.open(url)
+                            }
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .accessibilityIdentifier("v13-duet-microphone-settings")
+                    } else {
+                        if live.phase != .idle { Text(status).font(.body).foregroundStyle(Theme.ink) }
+                        Button(retryLabel) { runConsent(.read) }
+                            .buttonStyle(.borderedProminent)
+                            .disabled(!canRequest)
+                            .accessibilityIdentifier("v13-duet-live-start")
+                    }
+                    Button(revokeLabel) { runConsent(.revoke) }
+                        .buttonStyle(.borderless)
+                }
             }
-            return nil
+            .padding(24)
+            .frame(maxWidth: 500)
+            .frame(maxWidth: .infinity)
         }
+        .background(Theme.bg.ignoresSafeArea())
+        .navigationTitle(L10n.t6(ja: "アニッチャと通話", en: "Call Anicca", es: "Llama a Anicca",
+                                fr: "Appeler Anicca", de: "Anicca anrufen", ptBR: "Ligar para a Anicca"))
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            presented = true
+            runConsent(.read, initial: true)
+        }
+        .onDisappear {
+            presented = false
+            consentJobID = UUID()
+            // A user-initiated withdrawal must survive sheet dismissal.
+            if !withdrawing { consentJob?.cancel() }
+            memberGrant = nil
+            live.stop()
+        }
+        .onChange(of: aiConsent) { granted in
+            if !granted {
+                if let owner = currentMember { setHeld(true, owner) }
+                consentJobID = UUID()
+                consentJob?.cancel()
+                checking = false
+                memberGrant = nil
+                live.stop()
+            }
+        }
+        .onChange(of: app.authStatus) { _ in
+            consentJobID = UUID()
+            consentJob?.cancel()
+            live.stop()
+            memberGrant = nil
+            attempted = true
+            needsMemberRead = currentMember != nil
+            checking = needsMemberRead
+            refreshAfterLogin()
+        }
+        .onChange(of: live.phase) { phase in
+            if phase == .microphoneDenied { microphoneDenied = true }
+        }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active {
+                microphoneDenied = AVAudioSession.sharedInstance().recordPermission == .denied
+                refreshAfterLogin()
+                beginAutomaticallyIfReady()
+            }
+            // Preserve the initial microphone prompt, but never resume a pending dial after other interruptions.
+            else if phase == .background || live.phase != .permission || AVAudioSession.sharedInstance().recordPermission != .undetermined {
+                // Invalidate pending dials, but let an in-flight withdrawal finish.
+                attempted = true
+                callIntent = UUID()
+                live.stop()
+            }
+        }
+    }
+
+    private func ownerKey(_ owner: ChatClient.Owner) -> String {
+        guard case let .member(id) = owner else { return "" }
+        return SHA256.hash(data: Data(id.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+
+    private func held(_ owner: ChatClient.Owner) -> Bool {
+        guard !withdrawalHolds.isEmpty else { return false }
+        guard let holds = try? JSONDecoder().decode(Set<String>.self, from: withdrawalHolds) else { return true }
+        return holds.contains(ownerKey(owner))
+    }
+
+    private func setHeld(_ held: Bool, _ owner: ChatClient.Owner) {
+        var holds = (try? JSONDecoder().decode(Set<String>.self, from: withdrawalHolds)) ?? []
+        if held { holds.insert(ownerKey(owner)) } else { holds.remove(ownerKey(owner)) }
+        if let data = try? JSONEncoder().encode(holds) { withdrawalHolds = data }
+    }
+
+    private func refreshAfterLogin() {
+        guard presented, needsMemberRead, scenePhase == .active else { return }
+        needsMemberRead = false
+        runConsent(.read, initial: true)
+    }
+
+    private func runConsent(_ action: ConsentAction, initial: Bool = false) {
+        consentJobID = UUID()
+        let jobID = consentJobID
+        let intent = callIntent
+        consentJob?.cancel()
+        if action == .revoke {
+            if let owner = currentMember { setHeld(true, owner) }
+            live.stop()
+        }
+        memberGrant = nil
+        failed = false
+        guard presented, let owner = currentMember, let url = ManagerConfig.baseURL, url.scheme == "https",
+              action == .revoke || canRequest else {
+            checking = false
+            failed = true
+            return
+        }
+        checking = true
+        withdrawing = action == .revoke
+        consentJob = Task { @MainActor in
+            defer { if consentJobID == jobID { checking = false } }
+            let access = LiveVoiceConsentClient(client: ChatClient(baseURL: url), owner: owner)
+            do {
+                let decision: LiveVoiceConsentDecision
+                switch action {
+                case .read: decision = try await access.read()
+                case .grant: decision = try await access.setByUser(true)
+                case .revoke: decision = try await access.setByUser(false)
+                }
+                guard !Task.isCancelled, consentJobID == jobID, presented, currentMember == owner else { return }
+                if action == .revoke { setHeld(false, owner); return }
+                if action == .grant { setHeld(false, owner) }
+                guard decision.granted, !held(owner) else { return }
+                memberGrant = LiveVoiceMemberGrant(owner: owner, decision: decision)
+                guard intent == callIntent else { return }
+                if initial { beginAutomaticallyIfReady() } else { beginCall() }
+            } catch {
+                if !Task.isCancelled, consentJobID == jobID { failed = true }
+            }
+        }
+    }
+
+    private func beginAutomaticallyIfReady() {
+        guard autoStart, !attempted, canStart else { return }
+        beginCall()
+    }
+
+    private func beginCall() {
+        guard canStart, let memberGrant else { return }
+        attempted = true
+        guard !microphoneDenied else { return }
+        live.start(locale: L10n.lang, grant: memberGrant) { hasGrant && ConsentStore.agreed }
+    }
+
+    private var checkingLabel: String {
+        L10n.t6(ja: "通話の許可を確認中", en: "Checking call permission",
+                es: "Comprobando el permiso de llamada", fr: "Vérification de l’accord pour l’appel",
+                de: "Anrufberechtigung wird geprüft", ptBR: "Verificando a permissão de chamada")
+    }
+
+    private var consentUnavailable: String {
+        L10n.t6(ja: "通話の許可を確認できませんでした。アカウントと接続をご確認ください。チャットは引き続き使えます。",
+                en: "We couldn’t verify call permission. Check your account and connection. You can still chat.",
+                es: "No se pudo verificar el permiso de llamada. Revisa tu cuenta y conexión. Puedes seguir chateando.",
+                fr: "Impossible de vérifier ton accord pour l’appel. Vérifie ton compte et ta connexion. Tu peux encore écrire.",
+                de: "Die Anrufberechtigung konnte nicht geprüft werden. Prüfe Konto und Verbindung. Der Chat bleibt verfügbar.",
+                ptBR: "Não foi possível verificar a permissão de chamada. Confira sua conta e conexão. Você ainda pode usar o chat.")
+    }
+
+    private var disclosure: String {
+        L10n.t6(
+            ja: "通話中の音声は、会話に応答するためOpenAIにリアルタイムで送信されます。カメラは使いません。周りの人の声が入ることがあるので、事前に同意を得てください。同意はいつでも取り消せます。",
+            en: "Your microphone audio is sent live to OpenAI for this conversation. The camera stays off. The microphone may pick up people nearby; get their permission first. You can withdraw consent at any time.",
+            es: "El micrófono envía tu audio en directo a OpenAI para esta conversación. La cámara no se usa. Pide permiso a quienes puedan oírse cerca. Puedes retirar tu consentimiento en cualquier momento.",
+            fr: "Le micro transmet ta voix en direct à OpenAI pour cette conversation. La caméra reste éteinte. Demande d’abord l’accord des personnes dont la voix pourrait être captée. Tu peux retirer ton accord à tout moment.",
+            de: "Dein Mikrofonton wird für dieses Gespräch live an OpenAI gesendet. Die Kamera bleibt aus. Hole vorher die Zustimmung aller Personen ein, die zu hören sein könnten. Du kannst deine Einwilligung jederzeit widerrufen.",
+            ptBR: "O áudio do microfone é enviado ao vivo à OpenAI para esta conversa. A câmera fica desligada. Peça primeiro a permissão de quem estiver por perto e puder ser ouvido. Você pode retirar seu consentimento a qualquer momento.")
+    }
+
+    private var consentLabel: String {
+        L10n.t6(ja: "同意して通話", en: "Allow and call", es: "Aceptar y llamar",
+                fr: "Accepter et appeler", de: "Zustimmen und anrufen", ptBR: "Aceitar e ligar")
+    }
+
+    private var hangUpLabel: String {
+        L10n.t6(ja: "通話を終了", en: "End call", es: "Colgar",
+                fr: "Raccrocher", de: "Anruf beenden", ptBR: "Encerrar chamada")
+    }
+
+    private var recheckLabel: String {
+        L10n.t6(ja: "許可を再確認して通話", en: "Check permission and call",
+                es: "Verificar el permiso y llamar", fr: "Vérifier l’accord et appeler",
+                de: "Berechtigung prüfen und anrufen", ptBR: "Verificar permissão e ligar")
+    }
+
+    private var retryLabel: String {
+        L10n.t6(ja: "通話する", en: "Call", es: "Llamar",
+                fr: "Appeler", de: "Anrufen", ptBR: "Ligar")
+    }
+
+    private var revokeLabel: String {
+        L10n.t6(ja: "音声送信への同意を取り消す", en: "Withdraw live-audio consent", es: "Retirar el permiso de audio",
+                fr: "Retirer l’accord audio", de: "Audio-Einwilligung widerrufen", ptBR: "Retirar consentimento de áudio")
+    }
+
+    private var status: String {
+        switch live.phase {
+        case .idle: return ""
+        case .permission:
+            return L10n.t6(ja: "マイクの許可を確認中", en: "Checking microphone access", es: "Comprobando el micrófono",
+                           fr: "Vérification du micro", de: "Mikrofonzugriff wird geprüft", ptBR: "Verificando o microfone")
+        case .connecting:
+            return L10n.t6(ja: "接続中", en: "Connecting", es: "Conectando",
+                           fr: "Connexion", de: "Verbindung wird aufgebaut", ptBR: "Conectando")
+        case .connected:
+            return L10n.t6(ja: "つながりました。話してください", en: "Connected. Go ahead.",
+                           es: "Conectado. Adelante.", fr: "Connecté. À toi.",
+                           de: "Verbunden. Du kannst sprechen.", ptBR: "Conectado. Pode falar.")
+        case .expired:
+            return L10n.t6(ja: "通話時間の上限に達しました。もう一度かけるか、チャットを続けられます。",
+                           en: "This call reached its time limit. You can call again or keep chatting.",
+                           es: "La llamada alcanzó su límite de tiempo. Puedes volver a llamar o seguir chateando.",
+                           fr: "La durée maximale de cet appel est atteinte. Tu peux rappeler ou continuer par écrit.",
+                           de: "Die maximale Anrufdauer ist erreicht. Du kannst erneut anrufen oder weiter chatten.",
+                           ptBR: "A chamada atingiu o limite de tempo. Você pode ligar de novo ou continuar no chat.")
+        case .stopPending:
+            return L10n.t6(ja: "前の通話を終了しています。少し待ってから「通話する」を押してください。",
+                           en: "The previous call is still ending. Wait a moment, then tap Call.",
+                           es: "La llamada anterior aún está terminando. Espera un momento y pulsa Llamar.",
+                           fr: "L’appel précédent se termine. Attends un instant, puis touche Appeler.",
+                           de: "Der vorige Anruf wird beendet. Warte kurz und tippe dann auf „Anrufen“.",
+                           ptBR: "A chamada anterior está terminando. Aguarde um pouco e toque em Ligar.")
+        case .unavailable:
+            return L10n.t6(ja: "今は通話できません。チャットは使えます。", en: "Calls are unavailable right now. You can still chat.",
+                           es: "Las llamadas no están disponibles por ahora. Puedes seguir chateando.",
+                           fr: "Les appels sont indisponibles pour le moment. Tu peux continuer par écrit.",
+                           de: "Anrufe sind gerade nicht möglich. Du kannst weiter chatten.",
+                           ptBR: "Chamadas indisponíveis no momento. Você ainda pode usar o chat.")
+        case .microphoneDenied: return microphoneHelp
+        }
+    }
+
+    private var settingsLabel: String {
+        L10n.t6(ja: "設定を開く", en: "Open Settings", es: "Abrir Ajustes",
+                fr: "Ouvrir Réglages", de: "Einstellungen öffnen", ptBR: "Abrir Ajustes")
+    }
+
+    private var microphoneHelp: String {
+        L10n.t6(ja: "通話にはマイクの許可が必要です。端末の設定で変更できます。",
+                           en: "Calls need microphone access. You can change it in Settings.",
+                           es: "Las llamadas requieren el micrófono. Puedes cambiarlo en Ajustes.",
+                           fr: "Les appels nécessitent le micro. Tu peux l’autoriser dans Réglages.",
+                           de: "Anrufe benötigen Mikrofonzugriff. Du kannst ihn in den Einstellungen erlauben.",
+                           ptBR: "Chamadas precisam do microfone. Você pode permitir nos Ajustes.")
     }
 }

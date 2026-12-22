@@ -11,6 +11,7 @@ final class NetworkSessionManager {
     static var testSession: URLSession? = nil
     #endif
     
+    private var pendingRefresh: (owner: String, generation: UUID, token: Data, id: UUID, task: Task<Void, Error>)?
     private let sessionConfiguration: URLSessionConfiguration
     
     private init() {
@@ -44,32 +45,64 @@ extension NetworkSessionManager {
         guard case .signedIn(let credentials) = AppState.shared.authStatus else {
             throw AuthError.notAuthenticated
         }
+        let generation = AppState.shared.chatGeneration
         let expiring = credentials.accessTokenExpiresAt.map { $0.addingTimeInterval(-60) <= Date() } ?? false
-        if forceRefresh || expiring {
+        let missing = credentials.jwtAccessToken?.isEmpty ?? true
+        if forceRefresh || expiring || missing {
             try await refreshIfNeeded(owner: credentials.userId)
         }
-        guard case let .signedIn(active) = AppState.shared.authStatus,
-              active.userId == credentials.userId else { throw AuthError.notAuthenticated }
-        if let at = (AppState.shared.authStatus).accessToken {
-            request.setValue("Bearer \(at)", forHTTPHeaderField: "Authorization")
-        } else if let at = credentials.jwtAccessToken {
-            request.setValue("Bearer \(at)", forHTTPHeaderField: "Authorization")
-        }
+        guard AppState.shared.chatGeneration == generation,
+              case let .signedIn(active) = AppState.shared.authStatus,
+              active.userId == credentials.userId,
+              let token = active.jwtAccessToken, !token.isEmpty else { throw AuthError.notAuthenticated }
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
     }
     
     private func refreshIfNeeded(owner: String) async throws {
-        guard let rtData = KeychainService.load(account: "rt"),
+        let generation = AppState.shared.chatGeneration
+        guard let rtData = try KeychainService.read(account: "rt"),
               let rt = String(data: rtData, encoding: .utf8),
-              !rt.isEmpty else { return }
+              !rt.isEmpty else {
+            AppState.shared.offerRecovery(owner: owner, generation: generation)
+            throw AuthError.notAuthenticated
+        }
+        if let pending = pendingRefresh, pending.owner == owner,
+           pending.generation == generation, pending.token == rtData {
+            return try await pending.task.value
+        }
+        let id = UUID()
+        let task = Task { @MainActor in
+            defer {
+                if self.pendingRefresh?.id == id { self.pendingRefresh = nil }
+            }
+            guard case let .signedIn(active) = AppState.shared.authStatus,
+                  active.userId == owner, generation == AppState.shared.chatGeneration,
+                  KeychainService.load(account: "rt") == rtData else {
+                throw AuthError.notAuthenticated
+            }
+            try await self.performRefresh(owner: owner, generation: generation, rtData: rtData, rt: rt)
+        }
+        pendingRefresh = (owner, generation, rtData, id, task)
+        try await task.value
+    }
+
+    private func performRefresh(owner: String, generation: UUID, rtData: Data, rt: String) async throws {
         var req = URLRequest(url: AppConfig.proxyBaseURL.appendingPathComponent("auth/refresh"))
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.httpBody = try JSONSerialization.data(withJSONObject: ["refresh_token": rt])
         let (data, response) = try await session.data(for: req)
-        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode),
-              let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { return }
-        guard case let .signedIn(active) = AppState.shared.authStatus, active.userId == owner,
+        guard generation == AppState.shared.chatGeneration,
+              case let .signedIn(active) = AppState.shared.authStatus, active.userId == owner,
               KeychainService.load(account: "rt") == rtData,
+              let http = response as? HTTPURLResponse, http.url == req.url,
+              let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw AuthError.notAuthenticated
+        }
+        if http.statusCode == 401, json["error"] as? String == "invalid_refresh_token" {
+            AppState.shared.offerRecovery(owner: owner, generation: generation)
+        }
+        guard (200..<300).contains(http.statusCode),
               let newAT = json["token"] as? String, !newAT.isEmpty else {
             throw AuthError.notAuthenticated
         }

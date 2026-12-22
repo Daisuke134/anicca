@@ -3,7 +3,7 @@ import XCTest
 /// Release gate for the onboarding that ships: aniccaiosApp shows V13Root
 /// (anicca#9618), so this drives V13 from a fresh install to the chat home.
 /// One normal coordinate tap per action, including blank label padding.
-/// Each case requires a fresh simulator and live RevenueCat configuration plus local StoreKit test products; no route or entitlement bypass.
+/// The first chat test needs a real backend reply. Historical intake cases explicitly opt into diagnostics and use StoreKit products.
 /// Screen ids come from V13/OnboardingView.swift (v13-sNN-<role>, NN = step index in OnboardingConfig.steps),
 /// the same ids the Maestro flow maestro/v13-live-capture/capture.yaml uses.
 final class OnboardingTapE2ETests: XCTestCase {
@@ -22,6 +22,36 @@ final class OnboardingTapE2ETests: XCTestCase {
 
     override func setUpWithError() throws {
         continueAfterFailure = false
+    }
+
+    @MainActor
+    func testFreshInstallGoesToOneChatAndReceivesFirstReply() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-ANICCA_LANG", "en", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        tap(app.buttons["v13-s00-continue"], x: 0.5)
+        let agree = button(in: app, id: "v13-consent-agree", label: "Agree and start")
+        XCTAssertTrue(agree.waitForExistence(timeout: 20), "One welcome tap opens consent, not intake or plans")
+        XCTAssertFalse(app.textFields["v13-s01-input"].exists)
+        XCTAssertFalse(app.textFields["v13-s15-input"].exists)
+        XCTAssertFalse(app.buttons["paywall-close-button"].exists)
+        tap(agree, x: 0.5)
+
+        let composer = app.descendants(matching: .any).matching(identifier: "v13-chat-input").firstMatch
+        let prompt = "Please reply with a short joke about a sleepy cactus."
+        enter(prompt, into: composer)
+        tap(app.buttons["v13-chat-send"], x: 0.5)
+        XCTAssertTrue(app.staticTexts[prompt].waitForExistence(timeout: 15), "The first ordinary turn must send")
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "v13-chat-reply").firstMatch.waitForExistence(timeout: 45),
+                      "The first ordinary turn must receive an actual reply")
+        XCTAssertFalse(app.buttons["paywall-close-button"].exists)
+        XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "v13-chat-limit").firstMatch.exists)
+        XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "v13-chat-offline").firstMatch.exists)
+        tap(app.buttons["v13-chat-add"], x: 0.5)
+        XCTAssertFalse(app.buttons["v13-comedy"].exists)
+        XCTAssertFalse(app.buttons["AI comedian"].exists)
+        XCTAssertFalse(app.buttons["Comedy Duo"].exists)
     }
 
     @MainActor
@@ -51,7 +81,7 @@ final class OnboardingTapE2ETests: XCTestCase {
         // Lowercase -uiTesting suppresses the nondeterministic StoreKit rating prompt.
         // Uppercase UITESTING would disable RevenueCat and is deliberately not used.
         // -ANICCA_LANG pins V13's own strings (L10n) to English, as the Maestro flow pins ja.
-        app.launchArguments = ["-uiTesting", "-ANICCA_LANG", "en", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments = ["-uiTesting", "-ANICCA_DIAGNOSTIC_INTAKE", "true", "-ANICCA_LANG", "en", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
 
         // s00 welcome
@@ -98,11 +128,8 @@ final class OnboardingTapE2ETests: XCTestCase {
 
         // s16 is the real RevenueCat paywall (PaywallFlowContainer). Its container id
         // v13-paywall-real can replace the children's ids, so match id or English label.
-        tap(button(in: app, id: "paywall-entry-continue", label: "Continue"), x: tapX)
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == %@", "Unlimited")).firstMatch.waitForExistence(timeout: 15),
-                      "A single normal tap must advance to the Free vs Premium comparison")
-        tap(button(in: app, id: "paywall-compare-continue", label: "Continue"), x: tapX)
-        tap(button(in: app, id: "paywall-reminder-continue", label: "Start my 3 free days"), x: tapX)
+        // The paywall opens directly on the real RevenueCat plan cards (plans first).
+        XCTAssertFalse(app.buttons["paywall-entry-continue"].exists, "The paywall must open on the plan cards")
         let purchase = app.buttons.matching(NSPredicate(format: "identifier == %@ OR label IN %@", "paywall-plan-cta",
                                                         ["Start For Free", "Subscribe", "Unlock lifetime"])).firstMatch
         XCTAssertTrue(purchase.waitForExistence(timeout: 60), "Configured paywall products must load")

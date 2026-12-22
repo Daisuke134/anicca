@@ -158,3 +158,117 @@ it('does not invite a retry if response headers have arrived', async () => {
   service.mockResolvedValue({ json: async () => { throw new Error('read failed', { cause: { code: 'EAI_AGAIN' } }); } });
   await post().expect(503, { error: 'Manager unavailable', retryable: false });
 });
+
+const claims = {
+  sub: '1b95788d-c4f2-4650-9b85-cc099087919f', iss: 'anicca-proxy', aud: 'anicca-mobile',
+  exp: Math.floor(Date.now() / 1000) + 900,
+};
+
+function member(path, overrides = {}) {
+  const token = signJwtHs256({ ...claims, ...overrides }, 'member-fixture');
+  return request(createMinimalRelay()).post(path).set('Authorization', 'Bearer ' + token).send(body);
+}
+
+it.each(['/api/manager/chat', '/manager/chat'])('accepts an API member on %s only with the chat key', async path => {
+  vi.stubEnv('PROXY_AUTH_JWT_SECRET', '');
+  vi.stubEnv('ANICCA_CHAT_MEMBER_JWT_SECRET', '');
+  await member(path).expect(401);
+  vi.stubEnv('ANICCA_CHAT_MEMBER_JWT_SECRET', 'member-fixture');
+  service.mockImplementation(async () => Response.json({ reply: 'ok' }));
+  await member(path).expect(200, { reply: 'ok' });
+  expect(service).toHaveBeenCalledTimes(1);
+  expect(service.mock.calls[0][1].headers).toMatchObject({
+    'X-Manager-Subject': claims.sub, Authorization: 'Bearer service',
+  });
+  await post(path).expect(200);
+  expect(service.mock.calls[1][1].headers['X-Manager-Subject']).toBe('fixture');
+});
+
+it('keeps other routes and invalid member claims out of chat authorization', async () => {
+  vi.stubEnv('PROXY_AUTH_JWT_SECRET', '');
+  vi.stubEnv('ANICCA_CHAT_MEMBER_JWT_SECRET', 'member-fixture');
+  for (const overrides of [
+    { iss: 'other' }, { aud: 'other' }, { exp: 1 }, { exp: undefined },
+    { sub: undefined }, { sub: 'guest:fixture' }, { sub: ' ' }, { sub: [claims.sub] },
+  ]) await member('/api/manager/chat', overrides).expect(401);
+  for (const path of ['location', 'twin', 'decide']) await member('/api/manager/' + path).expect(401);
+  expect(service).not.toHaveBeenCalled();
+});
+
+it('fails closed on overlapping chat and guest keys', async () => {
+  vi.stubEnv('ANICCA_CHAT_MEMBER_JWT_SECRET', 'member-fixture');
+  vi.stubEnv('PROXY_GUEST_JWT_SECRET', 'member-fixture');
+  await member('/api/manager/chat').expect(503);
+  expect(service).not.toHaveBeenCalled();
+});
+
+it('returns a verified member identity only for a matching API key', async () => {
+  const { verifyApiMember } = await import('./managerChat.js');
+  const req = { headers: { authorization: 'Bearer ' + signJwtHs256(claims, 'member-fixture') } };
+  expect(await verifyApiMember(req, 'member-fixture')).toEqual({
+    sub: claims.sub, raw: claims, tokenType: 'member',
+  });
+  expect(await verifyApiMember(req, '')).toBeNull();
+  expect(await verifyApiMember(req, 'different-fixture')).toBeNull();
+});
+
+it('records only fixed chat response categories after verification on either alias', async () => {
+  const log = vi.spyOn(console, 'info').mockImplementation(() => {});
+  vi.stubEnv('ANICCA_CHAT_MEMBER_JWT_SECRET', 'member-fixture');
+  service.mockResolvedValueOnce(Response.json({ reply: 'private response' }))
+    .mockResolvedValueOnce(Response.json({ degraded: true }))
+    .mockRejectedValueOnce(new Error('private failure'));
+  await member('/manager/chat').expect(200);
+  await post().expect(200);
+  await member('/api/manager/chat').expect(503);
+  await post('/manager/chat', 1).expect(401);
+  await request(createMinimalRelay()).get('/health').expect(200);
+  expect(log.mock.calls).toEqual([
+    ['{"event":"manager_chat","auth":"member","result":"http_200"}'],
+    ['{"event":"manager_chat","auth":"guest","result":"http_200"}'],
+    ['{"event":"manager_chat","auth":"member","result":"non_200"}'],
+    ['{"event":"manager_chat","auth":"unverified","result":"non_200"}'],
+  ]);
+});
+
+it('never counts an interrupted response as HTTP 200', async () => {
+  const log = vi.spyOn(console, 'info').mockImplementation(() => {});
+  const { createManagerChat } = await import('./managerChat.js');
+  const { EventEmitter } = await import('node:events');
+  const token = signJwtHs256({ sub: 'fixture', exp: Date.now() / 1000 + 30 }, 'fixture');
+  const req = { method: 'POST', path: '/chat', headers: { authorization: 'Bearer ' + token }, body };
+  const res = Object.assign(new EventEmitter(), { statusCode: 200, writableFinished: false,
+    status() { return this; }, json() { this.emit('close'); } });
+  service.mockResolvedValueOnce(Response.json({ reply: 'private response' }));
+  await createManagerChat()(req, res);
+  res.emit('close');
+  expect(log.mock.calls).toEqual([['{"event":"manager_chat","auth":"guest","result":"aborted"}']]);
+});
+
+it.each(['/api/manager', '/manager'])('scopes member records and withdrawals at %s', async prefix => {
+  vi.stubEnv('PROXY_AUTH_JWT_SECRET', '');
+  vi.stubEnv('ANICCA_CHAT_MEMBER_JWT_SECRET', 'member-fixture');
+  vi.stubEnv('ANICCA_RECORD_MEMBER_JWT_SECRET', '');
+  const path = prefix + '/decision-records';
+  await member(path).expect(401);
+  vi.stubEnv('ANICCA_RECORD_MEMBER_JWT_SECRET', 'member-fixture');
+  await member(path, { aud: 'other' }).expect(401);
+  await member(path, { exp: 1 }).expect(401);
+  await member(prefix + '/location').expect(401);
+  await member(prefix + '/twin').expect(401);
+  const auth = 'Bearer ' + signJwtHs256(claims, 'member-fixture');
+  await request(createMinimalRelay()).get(path + '/summary').set('Authorization', auth).expect(401);
+  expect(service).not.toHaveBeenCalled();
+  service.mockImplementation(async () => Response.json({ accepted: true }));
+  const withdrawal = { event: 'consent_revoked', case_id: 'case-fixture' };
+  await request(createMinimalRelay()).post(path).set('Authorization', auth).send(withdrawal).expect(200);
+  const [url, options] = service.mock.calls[0];
+  expect(url.pathname).toBe('/manager/decision-records');
+  expect(options.headers).toMatchObject({ 'X-Manager-Subject': claims.sub, Authorization: 'Bearer service' });
+  expect(JSON.parse(options.body)).toEqual(withdrawal);
+  await post(path).expect(200);
+  expect(service.mock.calls[1][1].headers['X-Manager-Subject']).toBe('fixture');
+  vi.stubEnv('ANICCA_RECORD_MEMBER_JWT_SECRET', 'fixture');
+  await member(path).expect(503);
+  expect(service).toHaveBeenCalledTimes(2);
+});

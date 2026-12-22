@@ -35,6 +35,26 @@ subject headers are discarded; only the verified account subject is forwarded.
 Missing configuration, timeout, invalid upstream JSON and redirects fail closed.
 Existing /api routes and APNs scheduling are unchanged.
 
+## Conversation and performance
+
+Use the same `performance.PERFORMANCE_CUE` once in every ChatCompanion system
+message, including ordinary chat, all Duet styles, and explicit one-liner and
+ogiri turns. Keep the constant importable without application dependencies or
+side effects. It guides each candidate within the existing response format.
+Safety, listening, silence, style selection and memory boundaries still apply.
+Explicit comedy and Duet skip stored profile and memory reads. Only ordinary
+chat may look up permitted memories. Duet retains its bounded in-turn context.
+
+Respond to a specific detail. Offer a small optional action and its reason only
+when wanted. In invited comedy, turn one rule of the premise around once and
+leave room for the other person. Treat their correction as the next rule.
+Play phone comedy straight. Ogiri returns only the answer to the given prompt.
+
+The [duo review](../../../comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md)
+and [variety review](../../../comedy/feedback/REVIEW-2026-12-20-VARIETY.md)
+inform this direction. Offline checks verify instructions and response contracts.
+Audience reaction and real call quality require separate evidence.
+
 ## Model words and ManagerBench (2026-11-20)
 
 The default configured-credit engine is now OpenRouter
@@ -95,3 +115,15 @@ replay path never re-calls Jev. `MANAGER_JEV_ENABLED=0` disables selection
 entirely; `MANAGER_JEV_BASE_URL`/`MANAGER_JEV_MODEL` override the endpoint
 for fixtures. Owner-approved rollout: experiment 2026-12-05 ($0.000092 for 3
 cases), integration approved same day.
+
+### Voluntary surface evaluations
+Use the behavioral ontology surface registry for v2 decisions. A game is a surface, mindful_pause is an intervention, and no_send is the comparison. Twitch and comedy_room can report through the same v2 contract. A completed step is engagement only. Anonymous game sessions stay in a separate evaluation journal, never in person counts or training. Compare paired self-reports with missingness and worsening in both arms. The build-time AniccaWorld simulation is synthetic and has no authority to claim observed benefit.
+
+In each arm, `paired_relief.summarize` reports `joint` across the same
+`answered` sessions used for the two means. It is null without complete pairs.
+`both_better` counts sessions with lower pull and lower distress.
+`any_worse` counts each session once if either rating increased.
+`pull_better_distress_worse` and `distress_better_pull_worse` are subsets
+of `any_worse`. Do not add them to that count. Unchanged ratings are neither
+better nor worse. These private diagnostics describe immediate self-reports
+and cannot establish causation or sustained benefit.

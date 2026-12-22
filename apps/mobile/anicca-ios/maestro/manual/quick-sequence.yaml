@@ -5,7 +5,7 @@ name: Three consecutive live quick replies in the same fresh chat
 # Manual opt-in only. Do not launch, dismiss account alerts, type or retry.
 - assertVisible: { id: "v13-chat-input" }
 - assertVisible: { id: "v13-chat-first-message" }
-- assertVisible: { id: "v13-chat-dictate" }
+- assertVisible: { id: "v13-voice-call" }
 - assertNotVisible: { id: "v13-chat-reply" }
 - assertNotVisible: { id: "v13-chat-typing" }
 - assertNotVisible: { id: "v13-chat-offline" }
@@ -29,7 +29,7 @@ name: Three consecutive live quick replies in the same fresh chat
 - assertNotVisible: { id: "v13-chat-offline" }
 - assertNotVisible: { id: "v13-chat-retry" }
 - assertNotVisible: { id: "v13-chat-send" }
-- assertVisible: { id: "v13-chat-dictate" }
+- assertVisible: { id: "v13-voice-call" }
 - takeScreenshot: turn-1
 
 # Turn 2. Match the menu item, never an older bubble with the same label.
@@ -47,7 +47,7 @@ name: Three consecutive live quick replies in the same fresh chat
 - assertNotVisible: { id: "v13-chat-offline" }
 - assertNotVisible: { id: "v13-chat-retry" }
 - assertNotVisible: { id: "v13-chat-send" }
-- assertVisible: { id: "v13-chat-dictate" }
+- assertVisible: { id: "v13-voice-call" }
 - takeScreenshot: turn-2
 
 # Turn 3. Match the menu item, never an older bubble with the same label.
@@ -65,5 +65,5 @@ name: Three consecutive live quick replies in the same fresh chat
 - assertNotVisible: { id: "v13-chat-offline" }
 - assertNotVisible: { id: "v13-chat-retry" }
 - assertNotVisible: { id: "v13-chat-send" }
-- assertVisible: { id: "v13-chat-dictate" }
+- assertVisible: { id: "v13-voice-call" }
 - takeScreenshot: turn-3

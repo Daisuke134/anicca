@@ -1,4 +1,5 @@
 """Check Swift event wiring against the live V13 entry point, offline."""
+import re
 import unittest
 from pathlib import Path
 
@@ -27,7 +28,9 @@ class Measurement(unittest.TestCase):
 
     def test_destinations(self):
         tabs = (APP / 'V13/MainTabsView.swift').read_text()
-        for idx, name in enumerate(['Chat', 'Interview', 'Future', 'Goals', 'Growth']):
+        expected = {0: 'Chat', 1: 'Interview', 2: 'Future', 4: 'Growth'}
+        self.assertEqual([int(i) for i in re.findall(r'\.tag\((\d+)\)', tabs)], list(expected))
+        for idx, name in expected.items():
             self.assertIn(f'case {idx}: screen = .v13{name}', V13)
             self.assertIn(f'.tag({idx})', tabs)
         self.assertIn('V13Analytics.tabViewed(tab)', tabs)
@@ -35,6 +38,21 @@ class Measurement(unittest.TestCase):
         for name in ['Voice', 'Menu', 'Interview']:
             self.assertIn(f'.analyticsScreen(.v13{name},', CHAT)
         self.assertIn('trackScreenViewedIfNeeded', V13)
+
+    def test_public_channels(self):
+        menu = (APP / 'V13/MenuSheet.swift').read_text()
+        for url in ("https://www.twitch.tv/anicca_ai_live",
+                    "https://www.youtube.com/channel/UCFGkrtiSTni-AZ9DUY6Q5EA/streams"):
+            self.assertEqual(menu.count(f'URL(string: "{url}")'), 1, url)
+
+    def test_public_activities_after_streams(self):
+        menu = (APP / 'V13/MenuSheet.swift').read_text()
+        section = menu.split('"v13-menu-youtube"', 1)[1].split('Section(', 1)[0]
+        self.assertIn('L10n.t("https://aniccaai.com/ja#surfaces", "https://aniccaai.com/en#surfaces")', section)
+        self.assertIn('Link(destination: activities)', section)
+        self.assertIn('Label(L10n.t6(', section)
+        for language in ('ja', 'en', 'es', 'fr', 'de', 'ptBR'):
+            self.assertRegex(section, rf'{language}: "[^"]+"')
 
     def test_attempts(self):
         body = CHAT.split("private func deliver(")[1].split("private func retryCard")[0]

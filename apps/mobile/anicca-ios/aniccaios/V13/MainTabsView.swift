@@ -1,10 +1,12 @@
 import SwiftUI
 import UIKit
 
-/// One dock across all five destinations. Keep TabView's independent tab state.
+/// One dock across the four destinations: Home, Interview, Future, Share.
 struct MainTabsView: View {
     @ObservedObject private var account = AppState.shared
+    @ObservedObject private var copy = UICopyStore.shared
     @State private var tab = 0
+    @State private var showVoice = false
     @State private var keyboardVisible = false
 
     var body: some View {
@@ -12,10 +14,9 @@ struct MainTabsView: View {
         // under the dock. Reserve distinct layout space for both hit targets.
         VStack(spacing: 0) {
             TabView(selection: $tab) {
-                ChatView(onGift: { tab = 4 }).id(account.chatGeneration).tag(0).toolbar(.hidden, for: .tabBar)
+                ChatView(showVoice: $showVoice, onGift: { tab = 4 }).id(account.chatGeneration).tag(0).toolbar(.hidden, for: .tabBar)
                 InterviewHomeView().tag(1).toolbar(.hidden, for: .tabBar)
-                FutureSimulationView().tag(2).toolbar(.hidden, for: .tabBar)
-                DailyGoalsView().tag(3).toolbar(.hidden, for: .tabBar)
+                FutureSupportView(onOpenChat: { tab = 0 }).tag(2).toolbar(.hidden, for: .tabBar)
                 GrowthView().tag(4).toolbar(.hidden, for: .tabBar)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -29,7 +30,11 @@ struct MainTabsView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
             keyboardVisible = false
         }
+        .sheet(isPresented: $showVoice, onDismiss: { V13Analytics.tabViewed(0) }) {
+            ChatVoiceSheet(showVoice: $showVoice)
+        }
         .onAppear { V13Analytics.tabViewed(tab) }
+        .task { await copy.refresh() }
         .onChange(of: tab) { selected in
             V13Analytics.tabViewed(selected)
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
@@ -38,11 +43,10 @@ struct MainTabsView: View {
 
     private var dock: some View {
         HStack(spacing: 0) {
-            item(0, "bubble.left", L10n.t6(ja: "ホーム", en: "Home", es: "Inicio", fr: "Accueil", de: "Start", ptBR: "Início"))
-            item(1, "newspaper", L10n.t6(ja: "面談", en: "Interview", es: "Entrevista", fr: "Entretien", de: "Gespräch", ptBR: "Entrevista"))
-            item(2, "lightbulb", L10n.t6(ja: "これから", en: "Future", es: "Futuro", fr: "Futur", de: "Zukunft", ptBR: "Futuro"))
-            item(3, "checkmark.square", L10n.t("今日のゴール", "Today's goals"))
-            item(4, "square.grid.2x2", L10n.t6(ja: "紹介", en: "Share", es: "Invitar", fr: "Partage", de: "Teilen", ptBR: "Indicar"))
+            item(0, "bubble.left", copy.text(UICopyIntent.tabHome, fallback: L10n.t6(ja: "ホーム", en: "Home", es: "Inicio", fr: "Accueil", de: "Start", ptBR: "Início")))
+            item(1, "newspaper", copy.text(UICopyIntent.tabInterview, fallback: L10n.t6(ja: "面談", en: "Interview", es: "Entrevista", fr: "Entretien", de: "Gespräch", ptBR: "Entrevista")))
+            item(2, "lightbulb", copy.text(UICopyIntent.tabFuture, fallback: L10n.t6(ja: "これから", en: "Future", es: "Futuro", fr: "Futur", de: "Zukunft", ptBR: "Futuro")))
+            item(4, "square.grid.2x2", copy.text(UICopyIntent.tabShare, fallback: L10n.t6(ja: "紹介", en: "Share", es: "Invitar", fr: "Partage", de: "Teilen", ptBR: "Indicar")))
         }
         .padding(4)
         .background(.ultraThinMaterial, in: Capsule())
@@ -71,93 +75,11 @@ struct MainTabsView: View {
     }
 }
 
-private struct DailyGoalsView: View {
-    @EnvironmentObject private var state: OnboardingState
-    @State private var doneGoals: Set<Int> = []
-    // ゴール達成の報酬モーメント (既存 Rive living_home.riv の WordChanged トリガーを鳴らす合図)。
-    // チェック時だけ更新し、チェック解除では鳴らさない。
-    @State private var rewardToken: String? = nil
-
-    var body: some View {
-        ScrollView {
-            MascotView(expression: "happy", height: 116,
-                       celebrateToken: rewardToken.map { AnyHashable($0) }, celebrateExpression: "laughing")
-                .padding(.top, 32)
-            goalsCard.padding(20)
-        }
-        .background(Theme.bg.ignoresSafeArea())
-    }
-
-    private var goals: [String] {
-        let custom = state.goal.trimmingCharacters(in: .whitespaces)
-        var g = [L10n.t("布団から出る", "Get out of bed"), L10n.t("水を飲む", "Drink water")]
-        if !custom.isEmpty { g.append(custom) }
-        return g
-    }
-
-    private var goalsCard: some View {
-        card(title: L10n.t("今日のゴール", "Today"), trailing: "\(doneGoals.count)/\(goals.count)") {
-            ForEach(Array(goals.enumerated()), id: \.offset) { i, g in
-                Button { toggleGoal(i) } label: { goalRow(g, done: doneGoals.contains(i)) }
-                    .buttonStyle(.plain)
-                    .accessibilityValue(doneGoals.contains(i) ? L10n.t("達成", "Completed") : L10n.t("未達成", "Not completed"))
-                    .accessibilityIdentifier("v13-goal-\(i)")
-            }
-        }
-    }
-
-    private func toggleGoal(_ i: Int) {
-        let nowDone = !doneGoals.contains(i)
-        if nowDone { doneGoals.insert(i); rewardToken = UUID().uuidString } else { doneGoals.remove(i) }
-        guard nowDone else { return }
-        // 目標達成は、24時間以内に最後に出した介入 (チャット返信か通知) の近い結果として記録する。
-        // 目標文・何番目の目標かは送らない (送るのは completed_step という種類と時刻だけ)。
-        if let c = DecisionRecorder.shared.latestCase(within: 24 * 3600) {
-            DecisionRecorder.shared.record("completed_step", caseId: c)
-        }
-    }
-
-    private func card<Content: View>(title: String, trailing: String?, @ViewBuilder _ content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(title).font(.caption).foregroundStyle(Theme.grey)
-                Spacer()
-                if let trailing {
-                    Text(trailing).font(.caption.bold()).foregroundStyle(Theme.green)
-                        .accessibilityLabel(L10n.t("今日のゴール \(trailing)", "Today's goals \(trailing)"))
-                        .accessibilityIdentifier("v13-header-goals-pill")
-                }
-            }
-            content().font(.subheadline)
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.card)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .shadow(color: .black.opacity(0.05), radius: 3, y: 2)
-    }
-
-    private func goalRow(_ text: String, done: Bool) -> some View {
-        HStack(spacing: 10) {
-            ZStack {
-                Circle().stroke(Theme.green, lineWidth: 2)
-                if done { Circle().fill(Theme.green); Image(systemName: "checkmark").font(.caption.bold()).foregroundStyle(.white) }
-            }
-            .frame(width: 22, height: 22)
-            Text(text).strikethrough(done).foregroundStyle(done ? Theme.grey : Theme.ink)
-            Spacer()
-        }
-        .padding(10)
-        .frame(minHeight: 44)
-        .contentShape(Rectangle())
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.grey.opacity(0.25)))
-    }
-}
-
 /// 面談タブのランディング。アニッチャが面談の意味を説明し、大きなボタンで面談を始める。
 /// 実際の質問フローは InterviewView (全画面カバー)。
 struct InterviewHomeView: View {
     @EnvironmentObject private var state: OnboardingState
+    @ObservedObject private var copy = UICopyStore.shared
     @State private var showInterview = false
 
     var body: some View {
@@ -166,20 +88,30 @@ struct InterviewHomeView: View {
             // タブは何度も開く画面なので待機 (呼吸) だけ。大きな動きは達成の瞬間に取っておく。
             MascotView(expression: "excited", height: 120)
                 .accessibilityIdentifier("v13-ivtab-mascot")
-            Text(L10n.t("面談で、わたしはもっとあなたを知れる", "Interviews help me know you better"))
+            Text(copy.text(UICopyIntent.interviewTitle, fallback: L10n.t6(
+                    ja: "面談で、わたしはもっとあなたを知れる", en: "Interviews help me know you better",
+                    es: "Con una entrevista puedo conocerte mejor", fr: "Un entretien m’aide à mieux te connaître",
+                    de: "Im Gespräch lerne ich dich besser kennen", ptBR: "A entrevista me ajuda a conhecer você melhor")))
                 .padding(.top, 8)
                 .font(.title2.bold())
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Theme.ink)
                 .padding(.horizontal, 24)
-            Text(L10n.t("5問だけの短い面談。答えるほど、あなたのツインが正確になるよ", "A short 5-question interview. Every answer makes your twin more accurate"))
+            Text(copy.text(UICopyIntent.interviewSubtitle, fallback: L10n.t6(
+                    ja: "5問までの短い面談。いつでも閉じられるよ。", en: "A short interview with up to five questions. You can close it whenever you want.",
+                    es: "Una entrevista breve de hasta cinco preguntas. Puedes cerrarla cuando quieras.",
+                    fr: "Un entretien court, avec cinq questions au maximum. Tu peux le fermer quand tu veux.",
+                    de: "Ein kurzes Gespräch mit bis zu fünf Fragen. Du kannst es jederzeit schließen.",
+                    ptBR: "Uma entrevista rápida, com até cinco perguntas. Você pode sair quando quiser.")))
                 .font(.subheadline)
                 .foregroundStyle(Theme.grey)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
                 .padding(.top, 8)
             Spacer()
-            Button { showInterview = true } label: { Text(L10n.t("面談をはじめる", "Start interview")) }
+            Button { showInterview = true } label: { Text(copy.text(UICopyIntent.interviewStart, fallback: L10n.t6(
+                    ja: "面談をはじめる", en: "Start interview", es: "Empezar la entrevista",
+                    fr: "Commencer l’entretien", de: "Gespräch beginnen", ptBR: "Começar a entrevista"))) }
                 .buttonStyle(ChunkyButtonStyle())
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .padding(.horizontal, 24)
@@ -187,6 +119,7 @@ struct InterviewHomeView: View {
                 .accessibilityIdentifier("v13-ivtab-start")
         }
         .background(Theme.bg.ignoresSafeArea())
+        .task { await copy.refresh() }
         .fullScreenCover(isPresented: $showInterview) {
             InterviewView()
                 .environmentObject(state)
@@ -198,16 +131,23 @@ struct InterviewHomeView: View {
 /// グロース・タブ v1: 紹介の導線だけ。機能の実在しない行は置かない (#1615 UI-6)。
 struct GrowthView: View {
     private let storeURL = URL(string: "https://apps.apple.com/jp/app/id6755129214")!
+    @ObservedObject private var copy = UICopyStore.shared
 
     var body: some View {
         VStack(spacing: 0) {
             Spacer()
-            Text(L10n.t("アニッチャを友だちに紹介する", "Share Anicca with a friend"))
+            Text(copy.text(UICopyIntent.growthTitle, fallback: L10n.t6(
+                    ja: "アニッチャを友だちに紹介する", en: "Share Anicca with a friend",
+                    es: "Comparte Anicca con un amigo", fr: "Partage Anicca avec un proche",
+                    de: "Teile Anicca mit Freunden", ptBR: "Compartilhe a Anicca com um amigo")))
                 .font(.title2.bold())
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Theme.ink)
                 .padding(.horizontal, 24)
-            Text(L10n.t("朝が変わるきっかけを、大切な人にも", "Better mornings, for someone you care about"))
+            Text(copy.text(UICopyIntent.growthSubtitle, fallback: L10n.t6(
+                    ja: "朝が変わるきっかけを、大切な人にも", en: "Better mornings, for someone you care about",
+                    es: "Mejores mañanas para alguien que te importa", fr: "De plus belles matinées pour quelqu’un qui compte pour toi",
+                    de: "Ein besserer Start in den Tag für jemanden, der dir wichtig ist", ptBR: "Manhãs melhores para quem é importante para você")))
                 .font(.subheadline)
                 .foregroundStyle(Theme.grey)
                 .multilineTextAlignment(.center)
@@ -229,7 +169,10 @@ struct GrowthView: View {
             .accessibilityHidden(true)
             Spacer()
             ShareLink(item: storeURL) {
-                Text(L10n.t("紹介リンクを送る", "Send invite link"))
+                Text(copy.text(UICopyIntent.growthShare, fallback: L10n.t6(
+                        ja: "紹介リンクを送る", en: "Send invite link",
+                        es: "Enviar enlace de invitación", fr: "Envoyer le lien d’invitation",
+                        de: "Einladungslink senden", ptBR: "Enviar link de convite")))
                     .frame(maxWidth: .infinity, minHeight: 52)
             }
             .buttonStyle(ChunkyButtonStyle())
@@ -238,6 +181,7 @@ struct GrowthView: View {
             .accessibilityIdentifier("v13-growth-share")
         }
         .background(Theme.bg.ignoresSafeArea())
+        .task { await copy.refresh() }
         // 同上: v13-growth-share を潰さないようコンテナには付けない
     }
 }

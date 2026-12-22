@@ -19,5 +19,13 @@ if [ ! -s "$config_file" ]; then
   exit 1
 fi
 
+if [ -n "${CI_XCODE_CLOUD:-}" ]; then
+  checkout=$(git -C "$app_dir" rev-parse --verify HEAD)
+  if [ "${CI_COMMIT:-}" != "$checkout" ]; then
+    printf '%s\n' 'Xcode Cloud source mismatch' >&2
+    exit 1
+  fi
+  printf '\nANICCA_VALIDATION_SHA = %s\n' "$checkout" >> "$config_file"
+fi
 chmod 600 "$config_file"
 mv -f "$config_file" "$config_dir/Production.xcconfig"

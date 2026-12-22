@@ -56,3 +56,15 @@ sole authorship, and historical revenue is not recurring revenue or profit.
 The home routes introduce Manager, ManagerBench and Anicca with three cards. Keep detailed results on /managerbench and /managerbench/ja. Preserve old chart links and both languages. The comparison page ranks models within each task and keeps missing Manager results unranked. Rebuild with python3 apps/landing/marketing/scripts/render-bench.py and run the marketing tests before updating the publisher revision.
 
 The task overview follows search and category filters. Download the complete snapshot from the comparison page or read the embedded managerbench-data JSON. The export preserves task IDs, metric direction, units, samples, sources, notes, configuration names and original ranks. A rank is meaningful only within its task. Source licenses govern reuse. See benchmarks/managerbench/README.md for a local evaluation.
+
+## River game on the homepage
+
+The English and Japanese homepages link to the published Let Go game at #let-go. Show the original river frame from /home/let-go.jpg (landing public assets), the hold and release interaction and the optional play versus wait comparison. Ordinary play and device-only reflection stay separate from evaluation. Never infer relief from completion or media reach. Check both homepages and the immutable release after publication. The 30-second gameplay clip and the original mechanic follow the game's own walkthrough. No conversion baseline is available.
+
+## Stream access
+
+The English and Japanese homepages link directly from the stream pilot card to Twitch, Twitch replays and the YouTube streams tab. The iOS menu also opens the streams tab. Avoid the channel /live redirect because it can send viewers to a stale waiting room. Keep the trailer and pilot status. The links work without an Anicca account or player embeds. Platform access and replay availability may vary. Do not infer live status from the presence of a channel link.
+
+Below Twitch and YouTube, the iOS chat menu links to the published comedy sketch and social post through the homepage activities section. Use https://aniccaai.com/ja#surfaces for Japanese and https://aniccaai.com/en#surfaces for the other five app languages. Localize the label in all six languages. Leave planned audio shows and research out of the invitation.
+
+On /ja only, offer an optional private reflection in the stream card after the viewing links. Start only on request. After ten elapsed minutes, including time in the background, ask whether the viewer returned to what they wanted to do. Offer returned, not yet, felt worse, or decline. Every choice ends the reflection identically. Allow stopping throughout. Reloading resets the timer. Isolate the controls from page analytics in a scripts-only sandbox with inline content and no network access. Do not read or store the choice, send events, change URLs, embed a player, or infer benefit. Verify at mobile widths and check isolation with the publisher scripts applied.

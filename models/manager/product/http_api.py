@@ -80,7 +80,7 @@ def _observed_at(body):
 
 
 def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authenticate_sender=None,
-           companion=None, learning: LearningStore = None, twin=None):
+           companion=None, learning: LearningStore = None, twin=None, habits=None, ui_copy=None):
     if len(pseudonym_key) < 32:
         raise ValueError('server pseudonym key must contain at least 32 bytes')
     api = APIRouter(prefix='/manager')
@@ -181,11 +181,15 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
             comedy = comedy_context(context)
             legacy_style = (legacy_forecast.style_for(context, comedy)
                             if duet is None and isinstance(companion, ChatCompanion) else None)
+            memory_permitted = (
+                body.get('use_memory') is not False
+                and body.get('memory_consent') is not False
+            )
             if duet is not None:
                 context = duet
             elif comedy is not None:
-                context = comedy
-            elif twin is not None:  # per-user twin: recall this subject's own memories only
+                context = dict(comedy)
+            elif twin is not None and memory_permitted:
                 lookup_end = min(deadline, time.monotonic() + CHAT_PERSONALIZATION_SECONDS)
                 try:
                     prof = await _chat_call(lookup_end, twin.profile, owner)
@@ -260,32 +264,78 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
             _log_chat(422, started, getattr(companion, 'model', None), 0, 'invalid')
             raise HTTPException(422, 'invalid chat request')
 
+    def _habits_list(owner):
+        return habits.list(owner) if habits is not None else (twin.habits(owner) if twin is not None else [])
+
     @api.post('/twin')
     async def twin_create(request: Request):
         owner = await subject(request)
-        if twin is None:
+        if twin is None and habits is None:
             raise HTTPException(503, 'twin memory unavailable')
         try:
             body = await request.json()
-            answers = body['answers']
+            if not isinstance(body, dict):
+                raise ValueError('body')
+            from starlette.concurrency import run_in_threadpool
+            signals = body.get('habit_signals')
+            answers = body.get('answers')
+            if signals is not None:
+                if not isinstance(signals, list) or not signals or len(signals) > 3:
+                    raise ValueError('habit_signals')
+                if habits is None:
+                    raise HTTPException(503, 'habit inference unavailable')
+                merged = await run_in_threadpool(habits.infer_and_store, twin, owner, signals)
+                if merged is None:
+                    raise HTTPException(503, 'habit inference unavailable')
+                if not isinstance(answers, dict) or not answers:
+                    profile = await run_in_threadpool(twin.profile, owner) if twin is not None else None
+                    stats = await run_in_threadpool(twin.stats, owner) if twin is not None else {}
+                    return {'profile': profile, 'habits': merged, **stats}
+            if twin is None:
+                raise HTTPException(503, 'twin memory unavailable')
             if not isinstance(answers, dict) or len(answers) > 60:
                 raise ValueError('answers')
             answers = {str(k)[:40]: v for k, v in answers.items()
                        if isinstance(v, (str, int, float)) and k != 'name'}
-            from starlette.concurrency import run_in_threadpool
             profile = await run_in_threadpool(twin.create, owner, answers)
-            return {'profile': profile, **await run_in_threadpool(twin.stats, owner)}
+            return {'profile': profile,
+                    'habits': await run_in_threadpool(_habits_list, owner),
+                    **await run_in_threadpool(twin.stats, owner)}
         except (ValueError, KeyError, TypeError):
             raise HTTPException(422, 'invalid twin answers')
 
     @api.get('/twin')
     async def twin_get(request: Request):
         owner = await subject(request)
-        if twin is None:
+        if twin is None and habits is None:
             raise HTTPException(503, 'twin memory unavailable')
         from starlette.concurrency import run_in_threadpool
+        listed = await run_in_threadpool(_habits_list, owner)
+        if twin is None:
+            return {'profile': None, 'habits': listed}
         return {'profile': await run_in_threadpool(twin.profile, owner),
+                'habits': listed,
                 **await run_in_threadpool(twin.stats, owner)}
+
+    @api.post('/ui-copy')
+    async def ui_copy_route(request: Request):
+        await subject(request)
+        if ui_copy is None:
+            raise HTTPException(503, 'ui copy unavailable')
+        try:
+            body = await request.json()
+            if not isinstance(body, dict):
+                raise ValueError('body')
+            from .ui_copy import clean_intents, clean_locale
+            locale = clean_locale(body.get('locale'))
+            intents = clean_intents(body.get('intents'))
+        except (ValueError, KeyError, TypeError):
+            raise HTTPException(422, 'invalid ui copy request')
+        from starlette.concurrency import run_in_threadpool
+        strings = await run_in_threadpool(ui_copy.strings, locale, intents)
+        if strings is None:
+            raise HTTPException(503, 'ui copy generation unavailable')
+        return {'locale': locale, 'strings': strings, 'model': ui_copy.model}
 
     @api.post('/observations')
     async def observe(request: Request):
@@ -338,7 +388,8 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
 
 
 def create_app(path, pseudonym_key, service_token, generator=None, sender_token=None,
-               selector=None, selector_daily_cap_usd=0.0, companion=None, twin=None):
+               selector=None, selector_daily_cap_usd=0.0, companion=None, twin=None, habits=None,
+               ui_copy=None):
     """Private product service. Only the authenticated proxy supplies subjects.
 
     With a generator configured, decisions are generated per person at
@@ -374,7 +425,8 @@ def create_app(path, pseudonym_key, service_token, generator=None, sender_token=
                                                 selector_daily_cap_usd=selector_daily_cap_usd),
                               authenticate, pseudonym_key,
                               authenticate_sender=authenticate_sender if sender_token else None,
-                              companion=companion, twin=twin,
+                              companion=companion, twin=twin, habits=habits,
+                              ui_copy=ui_copy,
                               learning=LearningStore(str(path) + '.learning.jsonl')))
 
     @app.get('/manager/health')
@@ -439,10 +491,17 @@ def app_from_env():
     # One-to-one chat replies (/manager/chat) reuse the same LLM endpoint and
     # key. MANAGER_CHAT_MODEL overrides the model; defaults to the generator's.
     companion = None
+    habits = None
+    ui_copy = None
     if key:
         from .interventions import ChatCompanion
-        companion = ChatCompanion(base_url, os.environ.get('MANAGER_CHAT_MODEL', model),
-                                  api_key=key)
+        chat_model = os.environ.get('MANAGER_CHAT_MODEL', model)
+        companion = ChatCompanion(base_url, chat_model, api_key=key)
+        from .habits import HabitInference, HabitStore
+        habits = HabitInference(base_url, chat_model, api_key=key,
+                                store=HabitStore(os.environ['MANAGER_STORE_PATH'] + '.habits.sqlite'))
+        from .ui_copy import UICopyGenerator
+        ui_copy = UICopyGenerator(base_url, chat_model, api_key=key)
     return create_app(os.environ['MANAGER_STORE_PATH'],
                       os.environ['MANAGER_PSEUDONYM_KEY'].encode(),
                       os.environ['MANAGER_SERVICE_TOKEN'],
@@ -451,4 +510,6 @@ def app_from_env():
                       selector=selector,
                       selector_daily_cap_usd=cap,
                       companion=companion,
-                      twin=_twin_from_env())
+                      twin=_twin_from_env(),
+                      habits=habits,
+                      ui_copy=ui_copy)

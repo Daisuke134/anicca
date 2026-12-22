@@ -8,19 +8,19 @@
       "source": "pages/en.html",
       "public_route": "/",
       "export_path": "index.html",
-      "sha256": "7f2064dbdc7beb64016fff191187c1a3b315eac84ca061d5481538b621373c33"
+      "sha256": "e95a6e33f3e53c34cd27bb3c457514b2fdd9a06b712d62a254cc1c853ad02f3f"
     },
     {
       "source": "pages/en.html",
       "public_route": "/en",
       "export_path": "en.html",
-      "sha256": "7f2064dbdc7beb64016fff191187c1a3b315eac84ca061d5481538b621373c33"
+      "sha256": "e95a6e33f3e53c34cd27bb3c457514b2fdd9a06b712d62a254cc1c853ad02f3f"
     },
     {
       "source": "pages/ja.html",
       "public_route": "/ja",
       "export_path": "ja.html",
-      "sha256": "3bb3cde45c9d3d5ea0ae0689b924cd9a34b56f43980bd25c9be8e5237b80c9c8"
+      "sha256": "122a5a1eb37263bf46fe36d9aa82459523b022ffff64ce63ac7c84f4de9f9a8f"
     },
     {
       "source": "pages/products-en.html",
@@ -95,13 +95,13 @@
       "source": "pages/about.html",
       "public_route": "/about",
       "export_path": "about.html",
-      "sha256": "13340b15409421eb33357daf1867336a6c51ce6d80a1fba8c2d4dc05201be95a"
+      "sha256": "f1b7a9736e0cc2f4ac74c6ffeaaf110d6a9bf1b0872650f9314cbe7b2e2709f9"
     },
     {
       "source": "pages/about-ja.html",
       "public_route": "/about/ja",
       "export_path": "about/ja.html",
-      "sha256": "04ca62b6d67dadf83600051d9673812b1f12be7ade9edcc88aa9054f8bafc0dd"
+      "sha256": "176d1c9fe011c929db6d16af9c4e999ed9becdc9e23d7aa707d6bf86859aee5f"
     },
     {
       "source": "assets/public-resume.pdf",
@@ -113,13 +113,13 @@
       "source": "pages/managerbench.html",
       "public_route": "/managerbench",
       "export_path": "managerbench.html",
-      "sha256": "5ef846ef0a090dbd473ea5f7767f7049365c5a1bbef11f0a7c023c0a5b063b61"
+      "sha256": "c459ab2a49c1ab4b81c797a8d104a7b7402a9b899e66cf7b4e4f52c3a0cd8164"
     },
     {
       "source": "pages/managerbench-ja.html",
       "public_route": "/managerbench/ja",
       "export_path": "managerbench/ja.html",
-      "sha256": "c4010bdfc413e5a6a2c7e956f62dc58beee90dffcb2b7ea3d3e9028f059158e4"
+      "sha256": "5c8a1511366789e34d46ab0eb889bbbe730285e725942d79f68494b9f1359cd3"
     }
   ]
 }

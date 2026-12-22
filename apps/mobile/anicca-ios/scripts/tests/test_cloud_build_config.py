@@ -27,6 +27,39 @@ class CloudBuildConfigTests(unittest.TestCase):
         self.target.parent.mkdir()
         self.target.write_text("existing production config\n")
 
+    def test_archive_reports_only_missing_names_or_failure_stage(self):
+        import hashlib
+        pre = self.hook.with_name("ci_pre_xcodebuild.sh")
+        shutil.copy2(SCRIPT.with_name(pre.name), pre)
+        config = ("REVENUECAT_API_KEY = fixture-sdk\n"
+                  "REVENUECAT_ENTITLEMENT_ID = fixture-id\n"
+                  "INFOPLIST_KEY_REVENUECAT_API_KEY = $(REVENUECAT_API_KEY)\n"
+                  "INFOPLIST_KEY_REVENUECAT_ENTITLEMENT_ID = $(REVENUECAT_ENTITLEMENT_ID)\n")
+        mapping = "ANICCA_RELEASE_ENTITLEMENT_MAP"
+        profile = "ANICCA_CLOUD_PROFILE_SHA256"
+        env = {"PATH": os.environ["PATH"], "CI_XCODEBUILD_ACTION": "archive"}
+        valid = {mapping: '{"fixture-id":"fixture-pro"}',
+                 profile: hashlib.sha256(b"fixture-sdk\0fixture-id\0fixture-pro").hexdigest()}
+        for settings, message in [
+            ({}, "missing " + mapping + ", " + profile),
+            ({mapping: valid[mapping]}, "missing " + profile),
+            ({**valid, mapping: "private-input"}, "entitlement map"),
+            ({**valid, mapping: '{"fixture-id":null}'}, "entitlement map"),
+            ({**valid, profile: "入力"}, "profile mismatch"),
+            ({**valid, profile: "0" * 64}, "profile mismatch"),
+            (valid, ""),
+        ]:
+            with self.subTest(stage=message):
+                self.target.write_text(config)
+                result = subprocess.run([str(pre)], cwd=self.root, env={**env, **settings},
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode == 0, not message)
+                self.assertEqual(result.stdout, "")
+                self.assertEqual(result.stderr, "Unverified Xcode Cloud subscription configuration: "
+                                 + message + "\n" if message else "")
+                self.assertEqual(self.target.read_text(), config if message else
+                                 config.replace("fixture-id", "fixture-pro"))
+
     def run_hook(self, encoded):
         env = dict(os.environ)
         env.pop(VARIABLE, None)

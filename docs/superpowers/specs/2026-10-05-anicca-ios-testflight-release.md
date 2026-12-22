@@ -1,5 +1,13 @@
 # ANICCA iOS TestFlight and mobile growth
 
+## App Store review
+
+The review workflow serializes submissions for this app. Both submit_review and full_release require an explicit version and numeric build even when invoked directly. Check for an active review, other draft items and a matching editable version before changing the release setting. Verify that the exact iOS build belongs to the requested version and is valid and unexpired before submission. Set MANUAL on that version only and read it back. Never upload metadata, change the app version, or replace review attachments as part of submission. For full_release, check before building and verify the exported IPA against both inputs. Stop if eligibility is uncertain. Never withdraw a review to retry. Keep the review notes and Japanese and US English release notes aligned with App Store Connect for the selected build. Verify actual access before promising voice availability. After submission confirm active review for the same version, build and MANUAL release in App Store Connect before reporting success or considering any retry. Public release is a separate decision.
+
+## Xcode Cloud archive diagnostics
+
+Before archiving, reject missing subscription inputs and invalid profiles without changing the checkout configuration. Report only missing variable names from a fixed list or a fixed validation stage. Never print supplied values or exception text. Keep the existing profile check and the post-archive verification.
+
 ## Goal
 
 Current growth goal and execution order: → `2026-09-25-life-manager-unified-ssot.md`, “Anicca無料集客の現在目標と実行順”. Anicca leads organic acquisition at 1,000 ASC first-time downloads/day on a trailing seven-day average, with no additional advertising/tool/generation spend; the USD 10,000 app MRR and USD 10,000,000 company MRR goals remain unachieved. The earlier 100/day and six-app prerequisite gates in the saved snapshots below are historical and do not override that canonical section. The TestFlight release remains an independent lane; paywall/notification reliability work proceeds alongside distribution.

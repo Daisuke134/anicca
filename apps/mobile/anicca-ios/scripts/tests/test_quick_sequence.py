@@ -61,7 +61,7 @@ class QuickSequence(unittest.TestCase):
             self.assertIn({"assertNotVisible": {"id": "v13-chat-reply", "index": n + 1}}, post)
             for bad in ("typing", "retry", "offline", "send"):
                 self.assertIn({"assertNotVisible": {"id": "v13-chat-" + bad}}, post)
-            self.assertIn({"assertVisible": {"id": "v13-chat-dictate"}}, post)
+            self.assertIn({"assertVisible": {"id": "v13-voice-call"}}, post)
             self.assertIn({"assertNotVisible": {"id": "v13-quick-reply"}}, post)
             label = "^${LOW}$" if n else "^${LATER}$"
             self.assertIn({"assertVisible": {"text": label, "index": max(0, n - 1)}}, post)

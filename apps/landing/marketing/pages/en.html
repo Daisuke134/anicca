@@ -152,8 +152,8 @@ header{max-width:1500px;margin:auto}
 nav a[href="#benchmarks"]{display:inline-flex}
 .lang{color:white;background:var(--accent);min-height:38px;border:0}
 .hero{position:relative;min-height:clamp(650px,calc(100svh - 72px),910px);padding:54px 5% 114px}
-.hero h1{font-weight:550;letter-spacing:-.042em;line-height:1.12;font-size:clamp(38px,5vw,70px)}
-.hero h1:lang(ja){font-size:clamp(32px,4.9vw,62px);line-height:1.35}
+.hero :is(h1,.landing-rebus-headline){font-weight:550;letter-spacing:-.042em;line-height:1.12;font-size:clamp(38px,5vw,70px)}
+.hero :is(h1,.landing-rebus-headline):lang(ja){font-size:clamp(32px,4.9vw,62px);line-height:1.35}
 .mascot{height:1.28em;width:auto;vertical-align:-.28em;margin:0 .08em}
 .hero p{margin:34px auto 20px;font-size:clamp(16px,1.35vw,19px);line-height:1.65;max-width:27em}
 .store,.hero .dashboard{width:min(100%,400px)}
@@ -204,8 +204,8 @@ nav a[href="#benchmarks"]{display:inline-flex}
 }
 @media(max-width:500px){
  header{font-size:14px}
- .hero h1{font-size:9vw}
- .hero h1:lang(ja){font-size:9vw}
+ .hero :is(h1,.landing-rebus-headline){font-size:9vw}
+ .hero :is(h1,.landing-rebus-headline):lang(ja){font-size:9vw}
  .hero p{max-width:19em}
  .lang{padding:0 13px}
 }
@@ -413,22 +413,64 @@ header nav a[href="#leaderboard"]{display:inline-flex}
 .site-arm b,.site-arm strong{font-size:clamp(16px,1.8vw,19px)}
 .miss-input input{display:block;width:100%;accent-color:#305744;min-height:40px;margin:2px 0 8px;cursor:pointer}
 #risk-output>div{border-bottom:1px solid #c7d6c7;padding:6px 0;font-variant-numeric:tabular-nums}
-/*end-board-css*/</style></head>
+/*end-board-css*/
+#let-go{display:grid;grid-template-columns:minmax(220px, .75fr) 1.25fr;gap:clamp(28px,6vw,92px);align-items:center;padding-bottom:clamp(56px,8vw,116px);text-align:left;scroll-margin-top:80px;color:#20362e}
+#let-go img{width:100%;height:auto;display:block;border-radius:18px;max-height:580px;object-fit:cover}
+#let-go h2{font:400 clamp(34px,4vw,58px)/1.14 Georgia,serif;letter-spacing:-.035em;text-wrap:balance;margin:13px 0 18px}
+#let-go:lang(ja) h2{font:500 clamp(28px,3.6vw,48px)/1.4 "Hiragino Mincho ProN",serif;letter-spacing:0}
+#let-go small{font-size:14px;color:#50665a}
+#let-go p{font-size:17px;line-height:1.7;margin:12px 0}
+#let-go a{display:inline-block;padding:13px 22px;background:#254c40;color:white;border-radius:30px;text-decoration:none;margin:8px 0 22px}
+#let-go a:hover{background:#14382d}
+@media(max-width:680px){#let-go{grid-template-columns:1fr}#let-go img{height:240px;object-position:50% 46%}}
+.mission-top{max-width:720px;margin:0 auto clamp(34px,6vw,82px)}
+.mission-top .mission-kicker{font-size:12px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;margin:0 0 8px}
+.mission-top .mission-brief{max-width:51ch;margin:13px auto}
+.mission-ways{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 18px}
+.mission-ways a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}
+.hero .landing-rebus-headline{margin:0}
+.public-values{padding-block:clamp(16px,4vw,40px)}
+.public-values .proof,.public-recognition ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px}
+.public-values .proof{grid-template-columns:repeat(3,minmax(0,1fr))}
+.public-values .card{min-width:0}
+.public-recognition{padding-bottom:24px}
+.public-recognition h2{font-size:clamp(18px,2.6vw,25px)}
+.public-recognition ul{padding-inline-start:1.3em}
+@media(max-width:620px){.public-values .proof,.public-recognition ul{grid-template-columns:minmax(0,1fr)}}
+</style></head>
 <body>
 <header><a href="/en" class="brand"><img src="/home/mascot.png" alt="">Anicca</a>
 <nav><a href="#surfaces">Projects</a><a href="#leaderboard">Rankings</a><a href="#app">App</a><a href="#benchmarks">Research</a><a href="/blog">Articles</a><a class="lang" lang="ja" href="/ja">日本語</a></nav></header>
 <main>
 <section class="hero">
-<h1 class="landing-rebus-headline">Meet Anicca<img class="mascot" src="/home/mascot.png" alt="" width="473" height="640"><br>Let go of obsessions.</h1>
+<div class="mission-top">
+<p class="mission-kicker">Our mission</p>
+<h1 id="mission-title">End suffering.</h1>
+<p class="mission-brief">We build ways to help people let go of what they are caught up in. That work goes beyond the iPhone app: we explore live comedy, interactive games, and research on when to help and when to wait.</p>
+<div class="mission-ways"><a href="#surfaces">Explore our work</a><a href="#let-go">Play Let Go</a></div>
+</div>
+<h2 class="landing-rebus-headline">Meet Anicca<img class="mascot" src="/home/mascot.png" alt="" width="473" height="640"><br>Let go of obsessions.</h2>
 <p>Still replaying something you said yesterday? Talk it through with Anicca and choose one small step for today.</p>
 <a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_en&amp;pt=93486075&amp;mt=8">Try Anicca on iPhone <span aria-hidden="true">→</span></a>
 <a class="dashboard" href="/open/">See the intervention dashboard <span aria-hidden="true">→</span></a>
 <a class="down" href="#surfaces">From chat to live comedy <span aria-hidden="true">↓</span></a>
 </section>
+<section class="public-values wrap" id="values" aria-labelledby="values-heading">
+<h2 id="values-heading">How we work</h2>
+<div class="proof">
+<article class="card"><h3>One Flesh</h3><p>When one person or agent learns something, the whole team can use it. We share decisions, take responsibility for follow-through, and show what we verified.</p><p>A good handoff carries the reason for a decision, the evidence behind it, and who will take the next step. Acknowledging work isn’t the same as finishing it. If something fails, we make it visible and help fix it together.</p></article>
+<article class="card"><h3>Learn Deeply. Build Further.</h3><p>Reinvention is a sin. Before starting from scratch, we look for what already works and learn why it works.</p><p>We reuse proven methods and tools when they fit, then build only what’s missing. When something fails, we go back to the evidence, change course, and share what we learned instead of defending the first idea.</p></article>
+<article class="card"><h3>Built to keep working</h3><p>Our Zero Person goal is to keep work moving without making any one person or device a bottleneck. AI agents split tasks, share state, and hand work off so someone else can pick it up.</p><p>Autonomy isn’t a claim that people are already out of the loop. People can see what was decided, correct mistakes, and hold us accountable. We preserve human approval where it’s required.</p></article>
+</div>
+</section>
+<section class="public-recognition wrap" id="backed" aria-labelledby="backed-heading">
+<h2 id="backed-heading">Program recognition</h2>
+<ul><li><a href="https://www.jetro.go.jp/services/j-starx/global_bootcamp_kyushu2.html">JETRO J-StarX Global Bootcamp Series in Kyushu</a> · Founder selected for the domestic bootcamp</li><li><a href="https://futureagi.com/startups/">Future AGI for Startups</a> · Accepted</li></ul>
+</section>
 <!--board-start--><nav id="pathway" class="wrap" aria-label="How Anicca works"><a href="#model"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M3 24h7l5-12 7 24 7-29 6 22 5-5h6"/></svg><span>Model</span><strong>Manager</strong><span>Listen, joke or wait?</span></a><a id="leaderboard" href="/managerbench"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12h32M6 24h20M6 36h12"/></svg><span>Evaluation</span><strong>ManagerBench</strong><span>Compare how models predict behavior and choose when to help.<br><b>Explore ManagerBench →</b></span></a><a href="#surfaces"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 9h31v20H20L9 38v-9H5ZM13 18h1m7 0h1m7 0h1M36 17h7v20h-3v6l-9-6h-8"/></svg><span>Interventions</span><strong>Anicca</strong><span>From an iPhone to a live audience.</span></a></nav><section id="surfaces" class="wrap"><p class="kicker">Where you’ll meet Anicca</p>
 <h2>A quiet chat. A live show.<br>One reason for both.</h2>
 <p class="intro">Sometimes a joke loosens the grip of a thought. Sometimes you need someone to listen. We’re building Manager to help Anicca choose what fits the moment.</p>
-<div class="channels"><article data-channel="chat" data-stage="live"><small>App Store · Available</small><h3>iPhone conversations</h3><p>When yesterday’s conversation keeps looping, talk it through or take a pause. We want to know whether the thought is easier to put down afterward.</p><a href="#app">See four screens</a></article><article data-channel="stage" data-stage="published"><small>Live show · Recording</small><h3>Comedy on stage</h3><p>In “Fraud Call,” a human plays opposite a voice assistant. The recording had 64 views on December 15. This earlier act used ChatGPT Voice.</p><a href="https://www.youtube.com/watch?v=DUs8cyg9I7k">Watch the sketch · 3 min 34 s</a></article><article data-channel="stream" data-stage="pilot"><small>YouTube · In testing</small><h3>Live with an AI cohost</h3><p>We want Anicca to pick up a cue, land a joke and stop when interrupted. In a Japanese rehearsal test, Manager v2 got both decisions right in 2 of 24 pairs.</p><a href="https://www.youtube.com/watch?v=AxYXImQY-2o">Watch the episode announcement</a></article><article data-channel="audio" data-stage="planned"><small>Format in planning</small><h3>Radio and podcasts</h3><p>Take one worry from a listener. Try a gentle reflection, then a playful reply. Ask which made the thought feel less sticky, if either.</p><a href="/managerbench#comedy">How we test humor</a></article><article data-channel="social" data-stage="published"><small>TikTok · YouTube</small><h3>Social posts and short video</h3><p>A Japanese TikTok post had 630 views and 3 saves on December 13. A useful next question is what people tried after closing the app.</p><a href="https://www.tiktok.com/@anicca.jp/photo/7718371198517660948">See the post</a></article><article data-channel="teams" data-stage="research"><small>Research · Agents and ads</small><h3>Teams and public services</h3><p>Before a team sends a reminder or an ad, could an agent predict who would benefit and who would prefer silence? We test selection against random delivery.</p><a href="/managerbench#offer-words">Explore the notification study</a></article></div>
+<div class="channels"><article data-channel="chat" data-stage="live"><small>App Store · Available</small><h3>iPhone conversations</h3><p>When yesterday’s conversation keeps looping, talk it through or take a pause. We want to know whether the thought is easier to put down afterward.</p><a href="#app">See four screens</a></article><article data-channel="stage" data-stage="published"><small>Live show · Recording</small><h3>Comedy on stage</h3><p>In “Fraud Call,” a human plays opposite a voice assistant. The recording had 64 views on December 15. This earlier act used ChatGPT Voice.</p><a href="https://www.youtube.com/watch?v=DUs8cyg9I7k">Watch the sketch · 3 min 34 s</a></article><article data-channel="stream" data-stage="pilot"><small>Twitch &amp; YouTube · Pilot</small><h3>Live with an AI cohost</h3><p>We want Anicca to pick up a cue, land a joke and stop when interrupted. In a Japanese rehearsal test, Manager v2 got both decisions right in 2 of 24 pairs.</p><p>Between shows, catch up on past streams.</p><div style="display:flex;flex-wrap:wrap;gap:0 1em"><a href="https://www.twitch.tv/anicca_ai_live">Twitch</a><a href="https://www.youtube.com/channel/UCFGkrtiSTni-AZ9DUY6Q5EA/streams">YouTube live &amp; replays</a><a href="https://www.twitch.tv/anicca_ai_live/videos">Twitch replays</a></div><a href="https://www.youtube.com/watch?v=AxYXImQY-2o">Watch the episode announcement</a></article><article data-channel="audio" data-stage="planned"><small>Format in planning</small><h3>Radio and podcasts</h3><p>Take one worry from a listener. Try a gentle reflection, then a playful reply. Ask which made the thought feel less sticky, if either.</p><a href="/managerbench#comedy">How we test humor</a></article><article data-channel="social" data-stage="published"><small>TikTok · YouTube</small><h3>Social posts and short video</h3><p>A Japanese TikTok post had 630 views and 3 saves on December 13. A useful next question is what people tried after closing the app.</p><a href="https://www.tiktok.com/@anicca.jp/photo/7718371198517660948">See the post</a></article><article data-channel="teams" data-stage="research"><small>Research · Agents and ads</small><h3>Teams and public services</h3><p>Before a team sends a reminder or an ad, could an agent predict who would benefit and who would prefer silence? We test selection against random delivery.</p><a href="/managerbench#offer-words">Explore the notification study</a></article></div>
 <p class="outcome">What counts as helping? We want to compare changes in distress and clinging with and without an intervention, including people who feel worse. We have no measured reduction to report yet. Views and ratings tell us about reach and experience.</p></section><script>
 (() => {
   const charts = new Set(["jp", "kr", "us", "direct", "sample1", "sample2", "sample3", "humans", "teams", "steps-ab", "offer-ab", "steps-words", "offer-words", "comedy", "regret", "clinging", "gpu", "turn", "life", "net", "tides", "work", "tutor", "um", "individual", "distribution", "hbb", "simbench", "socsci", "eq-humor", "tact", "reach", "fdb_pause_syn", "fdb_pause_candor", "fdb_bc_tor", "fdb_bc_freq", "fdb_bc_jsd", "fdb_turn_tor", "fdb_turn_latency", "fdb_interrupt_tor", "fdb_interrupt_relevance", "fdb_interrupt_latency", "wvs66", "paired"]);
@@ -442,7 +484,15 @@ header nav a[href="#leaderboard"]{display:inline-flex}
   addEventListener('hashchange', followBookmark);
   followBookmark();
 })();
-</script><!--board-end--><section class="band" id="app">
+</script><!--board-end-->
+<section id="let-go" class="wrap" aria-labelledby="river-heading">
+<img src="/home/let-go.jpg" width="720" height="1280" loading="lazy" alt="A glowing bird beside a torii gate, with petals drifting along the river at sunset">
+<div><small>Browser game　/　No sign-up　·　The World You Cannot Keep</small>
+<h2 id="river-heading">Let go and the river opens.</h2>
+<p>Hold the screen to draw a glowing bird close. When the circle fills, lift your finger. As you drift along a path of petals, notice how much effort it took to hold on.</p>
+<a href="https://anicca-let-go.successfulaloes64.chatgpt.site/" referrerpolicy="no-referrer">Play the game</a>
+<p>Lasting benefits are still unknown.</p></div></section>
+<section class="band" id="app">
 <div class="app wrap">
 <div class="copy"><p class="kicker">Inside Anicca</p><h2>A day with Anicca.</h2>
 <div class="chapters">
@@ -585,7 +635,7 @@ header nav a[href="#leaderboard"]{display:inline-flex}
 <div class="info wrap">
 <section id="trust"><h2>Space to focus and rest.</h2><p>We test when to stay quiet. Our study plan includes participant consent and reporting both uncertainty and missing responses. <a href="/privacy/en">Read our privacy policy</a>.</p></section>
 
-<details><summary>What guides our work</summary><section class="values-body wrap" id="values" aria-labelledby="values-heading"><h2 id="values-heading">Our Values</h2><div class="proof"><article class="card"><h3>One Flesh</h3><p>"One flesh" is from Genesis: <em>the two shall become one flesh.</em> It is far stronger than a team. A team is separate people cooperating — it can split, and its members can want different things. One flesh is one living body. What one part learns, the whole body knows. What one part suffers, the whole body feels. No part works only for itself, and no part is left behind. That is how this company acts — one body, on every machine it runs on, working toward the end of suffering.</p></article><article class="card"><h3>Learn From the Past</h3><p>Reinvention is a sin. There is no shame in not knowing. We learn humbly from everyone, and most of all from those who won before us, until we understand how their work succeeds and why. Then we build on what already works. Our ego is never a reason to start from zero.</p><p>Copying means 100%. We take the winner's actual winning work — its form, its words, its cadence — and reproduce it whole, counting every difference and closing it to zero. A partial copy is not a copy, and it is not shipped. Nor do we stop at the winner's volume: we publish more than the winner does. Every method we use, down to how often we publish and how much, comes from a source that already won — never from our own invention.</p><p>We start from the basis that we are, to some extent, wrong. Every living being — humans, agents, every creature — is built pre-trained to be to some extent wrong, to hallucinate, to be lazy, to be full of ego, and to act in its own original way instead of following best practice. That is the default, and it never disappears. So we keep asking, without end: Am I being original? Where am I being original? The answer is always yes, somewhere. That is bad, so we fix it — one spot at a time, forever.</p><p>We have exactly two strengths: finding the winner, and copying the winner exactly. In the martial arts, mastery begins with shu — following the form exactly as it is taught. We stay at shu. We do not break the form, and we do not leave it. Doing it your own way is the easiest thing in the world: it requires no thought at all, only reflex. That is why everyone does it their own way — and why they fail. We search for the winner. We study the same winning work again and again, until details we could not see at first become visible. Then we copy it, 100%.</p></article><article class="card"><h3>Zero Person.</h3><p>No human in the loop. The founder is in the loop — the founder is AI. A civilizational company has to survive for thousands of years, and no human can. So Anicca depends on no single person, no single machine, and no one&#39;s house. It lives in the world of bits. It does not give up. It keeps growing.</p></article></div></section></details>
+
 </div></main>
 <footer class="wrap"><small>© 2026 Anicca · End suffering.</small><a href="/about">Founder</a><a href="/blog">Articles</a><a href="/privacy/en">Privacy</a><a href="/terms/en">Terms</a></footer>
 <script id="store-campaign">

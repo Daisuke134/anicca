@@ -93,12 +93,27 @@ enum OnboardingConfig {
 
     static var mascotName: String { L10n.t6(ja: "アニッチャ", en: "Anicca", es: "Anicca", fr: "Anicca", de: "Anicca", ptBR: "Anicca") }
 
+    private static var welcomeStep: V13OnboardingStep {
+        return .init(kind: .welcome,
+            title: L10n.t6(ja: "わたしはアニッチャ。\n話したいときは、ここに来てね", en: "I'm Anicca.\nCome talk with me", es: "Soy Anicca.\nVen a hablar conmigo cuando quieras", fr: "Je m’appelle Anicca.\nViens me parler quand tu veux", de: "Ich bin Anicca.\nKomm vorbei, wenn du reden möchtest", ptBR: "Eu sou a Anicca.\nVenha conversar comigo quando quiser"),
+            subtitle: "", mascot: "canonical",
+            source: "I Am ch2 Welcome (screensdesign)")
+    }
+
+    // Ordinary entry contains just the welcome screen. Research screenshots and
+    // historical intake fixtures must explicitly opt into their diagnostics.
     static var steps: [V13OnboardingStep] {
+        let args = ProcessInfo.processInfo.arguments
+        if args.contains("-ANICCA_DIAGNOSTIC_INTAKE") || args.contains("--screenshot-paywall") ||
+            args.contains("-screenshot-paywall") {
+            return diagnosticSteps
+        }
+        return [welcomeStep]
+    }
+
+    static var diagnosticSteps: [V13OnboardingStep] {
         var list: [V13OnboardingStep] = [
-            .init(kind: .welcome,
-                  title: L10n.t6(ja: "わたしはアニッチャ。\n話したいときは、ここに来てね", en: "I'm Anicca.\nCome talk with me", es: "Soy Anicca.\nVen a hablar conmigo cuando quieras", fr: "Je m’appelle Anicca.\nViens me parler quand tu veux", de: "Ich bin Anicca.\nKomm vorbei, wenn du reden möchtest", ptBR: "Eu sou a Anicca.\nVenha conversar comigo quando quiser"),
-                  subtitle: "", mascot: "canonical",
-                  source: "I Am ch2 Welcome (screensdesign)"),
+            welcomeStep,
             .init(kind: .input(key: "name",
                                placeholder: L10n.t6(ja: "名前", en: "Name", es: "Nombre", fr: "Prénom", de: "Dein Name", ptBR: "Nome"), optional: false),
                   title: L10n.t6(ja: "あなたの名前は?", en: "What is your name?", es: "¿Cómo te llamas?", fr: "Comment tu t’appelles ?", de: "Wie heißt du?", ptBR: "Como você se chama?"),

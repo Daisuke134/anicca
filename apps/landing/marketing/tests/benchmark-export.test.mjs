@@ -19,3 +19,24 @@ for (const lang of ['ja','en']) test(lang+' task export preserves the full sourc
   assert.match(html,/id="find-download"/);
   assert.match(html,/benchmarks\/managerbench\/README.md#evaluate-your-own-local-model-on-tactbench/);
 });
+
+for (const lang of ['ja', 'en']) test(lang+' paid comparison opens a localized inquiry and links to paid services', () => {
+  const ja = lang === 'ja';
+  const page = ja ? 'managerbench-ja.html' : 'managerbench.html';
+  const html = readFileSync(new URL('../pages/'+page, import.meta.url), 'utf8');
+  const tools = html.match(/<div class="bench-tools">([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(tools?.includes('<a href="#compare">'+(ja ? '有償比較の見積もり' : 'Get a comparison quote')+'</a>'));
+  const section = html.match(/<section id="compare">([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(section);
+  const href = section.match(/href="(mailto:[^"]+)"/)?.[1];
+  const mail = new URL(href.replaceAll('&amp;', '&'));
+  assert.equal(mail.pathname, 'anicca-agent@inkboxmail.com');
+  assert.ok(section.includes('</a> · '+mail.pathname));
+  assert.equal(mail.searchParams.get('subject'), ja ? 'ManagerBench 有償比較の相談' : 'ManagerBench paid comparison');
+  const lines = mail.searchParams.get('body').split('\n');
+  assert.deepEqual(lines.slice(0, 4), ja
+    ? ['比べたい判断：', '対象とする集団：', '今の比較基準：', '希望時期：']
+    : ['Decision to compare:', 'Population served:', 'Current baseline method:', 'Timeline:']);
+  assert.match(lines.at(-1), ja ? /個人情報や機密データ/ : /personal or confidential data/);
+  assert.ok(section.includes('<a href="/enterprise#simulation-diagnostic">'+(ja ? '有料サービス一覧' : 'View paid services')+'</a>'));
+});

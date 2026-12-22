@@ -1,5 +1,7 @@
 import { lookup } from 'node:dns';
 import { Agent } from 'undici';
+import { jwtVerify } from 'jose';
+import { z } from 'zod';
 import requireAuth from './middleware/requireAuth.js';
 
 const TRANSIENT = new Set(['EAI_AGAIN', 'ETIMEDOUT', 'ETIMEOUT']);
@@ -33,6 +35,37 @@ export function managerLookup(host, resolve = lookup, now = () => performance.no
   };
 }
 
+const memberId = z.string().uuid();
+
+export async function verifyApiMember(req, secret) {
+  const auth = req.headers.authorization || '';
+  if (!secret || !auth.startsWith('Bearer ')) return null;
+  try {
+    const { payload } = await jwtVerify(auth.slice(7).trim(), Buffer.from(secret), {
+      algorithms: ['HS256'], issuer: 'anicca-proxy', audience: 'anicca-mobile',
+      requiredClaims: ['exp', 'sub'],
+    });
+    if (!memberId.safeParse(payload.sub).success) return null;
+    return { sub: payload.sub, raw: payload, tokenType: 'member' };
+  } catch {
+    return null;
+  }
+}
+
+export async function scopedUser(req, res, secret) {
+  if (secret && secret === process.env.PROXY_GUEST_JWT_SECRET) {
+    res.status(503).json({ error: 'Manager unavailable', retryable: false });
+    return null;
+  }
+  const member = await verifyApiMember(req, secret);
+  if (member) return member;
+  // The general API key must never substitute for a route-specific setting.
+  const user = await requireAuth(req, res);
+  if (!user || user.tokenType === 'guest') return user;
+  res.status(401).json({ error: 'Invalid token' });
+  return null;
+}
+
 // ChatClient waits 18 s per request (12 s on older clients). Keep the existing Manager auth and
 // status contract, but never repeat an ambiguous POST after a transport error.
 export function createManagerChat() {
@@ -48,13 +81,19 @@ export function createManagerChat() {
   }
   return async (req, res, next) => {
     if (req.method !== 'POST' || req.path !== '/chat') return next();
+    let auth = 'unverified';
+    res.once('close', () => {
+      const result = !res.writableFinished ? 'aborted' : res.statusCode === 200 ? 'http_200' : 'non_200';
+      console.info(JSON.stringify({ event: 'manager_chat', auth, result }));
+    });
     let response;
     try {
-      const user = await requireAuth(req, res);
+      const user = await scopedUser(req, res, process.env.ANICCA_CHAT_MEMBER_JWT_SECRET);
       if (!user) return;
       if (!Number.isFinite(user.raw?.exp) || user.raw.exp <= Date.now() / 1000) {
         return res.status(401).json({ error: 'Expired or missing token expiry' });
       }
+      auth = user.tokenType === 'member' ? 'member' : 'guest';
       if (!endpoint || !token) return res.status(503).json({ error: 'Manager unavailable', retryable: false });
       response = await fetch(endpoint, {
         method: 'POST',

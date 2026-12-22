@@ -15,17 +15,37 @@ test('home overlay publishes exactly the three approved Values and preserves the
   const code = `import {readFileSync} from 'node:fs';globalThis.fetch=async url=>new Response(readFileSync(${JSON.stringify(root)}+String(url).split('/apps/landing/marketing/')[1]));await import(${JSON.stringify(new URL('../scripts/publish-overlay.mjs', import.meta.url).href)});`;
   const result = spawnSync(process.execPath, ['--input-type=module', '-e', code], {cwd, encoding:'utf8', env:{...process.env, MANAGER_MARKETING_REVISION:'a'.repeat(40)}});
   assert.equal(result.status, 0, result.stderr);
-  for (const path of ['index.html', 'en.html']) {
+  for (const path of ['index.html', 'en.html', 'ja.html']) {
    const html = readFileSync(join(cwd, 'out', path), 'utf8');
+   const ja = path === 'ja.html';
    assert.match(html, /© 2026 Anicca · End suffering\./);
-   assert.match(html, /end of suffering/);
-   const sections = [...html.matchAll(/<section\b[^>]*id="values"[^>]*>([\s\S]*?)<\/section>/g)];
+   const sectionRE = /<section\b[^>]*id="values"[^>]*>([\s\S]*?)<\/section>/g;
+   const sections = [...html.matchAll(sectionRE)];
    assert.equal(sections.length, 1, `${path}: one Values section`);
    const section = sections[0][1];
-   assert.deepEqual([...section.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map(m=>m[1]), ['Our Values']);
-   assert.deepEqual([...section.matchAll(/<h3[^>]*>(.*?)<\/h3>/g)].map(m=>m[1]), ['One Flesh', 'Learn From the Past', 'Zero Person.']);
-   assert.deepEqual([...section.matchAll(/<p[^>]*>(.*?)<\/p>/g)].map(m=>m[1]), ["\"One flesh\" is from Genesis: <em>the two shall become one flesh.</em> It is far stronger than a team. A team is separate people cooperating — it can split, and its members can want different things. One flesh is one living body. What one part learns, the whole body knows. What one part suffers, the whole body feels. No part works only for itself, and no part is left behind. That is how this company acts — one body, on every machine it runs on, working toward the end of suffering.", "Reinvention is a sin. There is no shame in not knowing. We learn humbly from everyone, and most of all from those who won before us, until we understand how their work succeeds and why. Then we build on what already works. Our ego is never a reason to start from zero.", "Copying means 100%. We take the winner's actual winning work — its form, its words, its cadence — and reproduce it whole, counting every difference and closing it to zero. A partial copy is not a copy, and it is not shipped. Nor do we stop at the winner's volume: we publish more than the winner does. Every method we use, down to how often we publish and how much, comes from a source that already won — never from our own invention.", "We start from the basis that we are, to some extent, wrong. Every living being — humans, agents, every creature — is built pre-trained to be to some extent wrong, to hallucinate, to be lazy, to be full of ego, and to act in its own original way instead of following best practice. That is the default, and it never disappears. So we keep asking, without end: Am I being original? Where am I being original? The answer is always yes, somewhere. That is bad, so we fix it — one spot at a time, forever.", "We have exactly two strengths: finding the winner, and copying the winner exactly. In the martial arts, mastery begins with shu — following the form exactly as it is taught. We stay at shu. We do not break the form, and we do not leave it. Doing it your own way is the easiest thing in the world: it requires no thought at all, only reflex. That is why everyone does it their own way — and why they fail. We search for the winner. We study the same winning work again and again, until details we could not see at first become visible. Then we copy it, 100%.", "No human in the loop. The founder is in the loop — the founder is AI. A civilizational company has to survive for thousands of years, and no human can. So Anicca depends on no single person, no single machine, and no one&#39;s house. It lives in the world of bits. It does not give up. It keeps growing."]);
-   assert.doesNotMatch(section, /<a\b/i);
+   const mission = html.indexOf(ja ? 'id="mission-title">苦しみを終わらせる。' : 'id="mission-title">End suffering.');
+   assert.ok(mission >= 0 && mission < sections[0].index && sections[0].index < html.indexOf('id="backed"'));
+   assert.deepEqual([...section.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map(m=>m[1]), [ja ? '私たちの文化' : 'How we work']);
+   assert.deepEqual([...section.matchAll(/<h3[^>]*>(.*?)<\/h3>/g)].map(m=>m[1]), ['One Flesh', 'Learn Deeply. Build Further.', ja ? '特定の人や端末に頼らない' : 'Built to keep working']);
+   const opening = html.slice(0, sections[0].index);
+   assert.ok(opening.lastIndexOf("<details") <= opening.lastIndexOf("</details>"), "values are not inside a disclosure");
+   assert.doesNotMatch(section, /<details\b|<summary\b|aria-expanded=|\bhidden(?:\s|=|>)/i);
+   const cards = [...section.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)];
+   assert.equal(cards.length, 3);
+   for (const [, card] of cards) {
+    const paragraphs = [...card.matchAll(/<p>(.*?)<\/p>/g)].map(m=>m[1]);
+    assert.equal(paragraphs.length, 2, 'describe the principle and how it works');
+    assert.ok(paragraphs.every(p=>p.length >= 35), 'each explanation must be readable in full');
+   }
+   assert.match(section, ja ? /一人が得た学びを全員で使える/ : /the whole team can use it/);
+   assert.match(section, ja ? /受け取っただけで完了にせず/ : /Acknowledging work isn’t the same as finishing it/);
+   assert.match(section, ja ? /再発明は罪/ : /Reinvention is a sin/);
+   assert.match(section, ja ? /証拠を見直して方向を変え/ : /go back to the evidence, change course/);
+   assert.match(section, ja ? /ゼロパーソンは[^。]+目標/ : /Our Zero Person goal/);
+   assert.match(section, ja ? /必要な承認は残します/ : /human approval where it’s required/);
+   assert.match(section, ja ? /使える方法や道具は再利用/ : /reuse proven methods/);
+   assert.match(section, ja ? /人が判断の根拠を確かめ/ : /People can see what was decided, correct mistakes, and hold us accountable/);
+   assert.doesNotMatch(section, /Copying means 100%|founder is AI|創業者はAI|<a\b/i);
   }
  } finally { rmSync(cwd, {recursive:true, force:true}); }
 });

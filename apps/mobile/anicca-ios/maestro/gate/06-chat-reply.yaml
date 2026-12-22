@@ -52,5 +52,5 @@ tags: [e2e-gate]
 - assertVisible: { text: "^Feeling low$" }
 - assertNotVisible: { text: "^Feeling low$", index: 1 }
 - assertNotVisible: { id: "v13-chat-send" }
-- assertVisible: { id: "v13-chat-dictate" }
+- assertVisible: { id: "v13-voice-call" }
 - takeScreenshot: gate-06-chat-reply
