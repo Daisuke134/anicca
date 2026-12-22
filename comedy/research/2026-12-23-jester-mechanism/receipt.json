@@ -1,0 +1,260 @@
+{
+  "train": 1196,
+  "test": 398,
+  "counts": {
+    "train": {
+      "invalid": 0,
+      "dup": 0,
+      "ineligible": 4
+    },
+    "test": {
+      "invalid": 0,
+      "dup": 0,
+      "ineligible": 2
+    }
+  },
+  "metrics": {
+    "constant": {
+      "n": 13085,
+      "nr": 3277,
+      "ties": 158,
+      "nll": 0.6931471805600695,
+      "brier": 0.25,
+      "accuracy": 0.5,
+      "ece": 0.04100114635078334,
+      "rmse": 5.527805889982544
+    },
+    "surface_global": {
+      "n": 13085,
+      "nr": 3277,
+      "ties": 158,
+      "nll": 0.6569393252028698,
+      "brier": 0.23231823937988727,
+      "accuracy": 0.5941153993121895,
+      "ece": 0.03508621181032072,
+      "rmse": 5.33192909544356
+    },
+    "surface_offset": {
+      "n": 13085,
+      "nr": 3277,
+      "ties": 158,
+      "nll": 0.6569393252028698,
+      "brier": 0.23231823937988727,
+      "accuracy": 0.5941153993121895,
+      "ece": 0.03508621181032072,
+      "rmse": 5.221657496232024
+    },
+    "surface_self": {
+      "n": 13085,
+      "nr": 3277,
+      "ties": 158,
+      "nll": 0.662770168652667,
+      "brier": 0.23469340398214664,
+      "accuracy": 0.599847153228888,
+      "ece": 0.03564604165236303,
+      "rmse": 5.184147690726283
+    },
+    "surface_other_1": {
+      "n": 13085,
+      "nr": 3277,
+      "ties": 158,
+      "nll": 0.6687581824396152,
+      "brier": 0.2373862863896213,
+      "accuracy": 0.5962552541077569,
+      "ece": 0.04779865046277208,
+      "rmse": 5.599068413481705
+    },
+    "surface_other_7": {
+      "n": 13085,
+      "nr": 3277,
+      "ties": 158,
+      "nll": 0.6680735931317747,
+      "brier": 0.23699374054697964,
+      "accuracy": 0.5970959113488727,
+      "ece": 0.045564465735676386,
+      "rmse": 5.498456844988634
+    },
+    "surface_other_19": {
+      "n": 13085,
+      "nr": 3277,
+      "ties": 158,
+      "nll": 0.6636637373069814,
+      "brier": 0.23514590891109427,
+      "accuracy": 0.6025983951089033,
+      "ece": 0.04213195921967661,
+      "rmse": 5.527169871908086
+    },
+    "mechanism_global": {
+      "n": 13085,
+      "nr": 3277,
+      "ties": 158,
+      "nll": 0.6771217544635777,
+      "brier": 0.24203505117641283,
+      "accuracy": 0.5992739778372181,
+      "ece": 0.04628504726191196,
+      "rmse": 5.363466139059729
+    },
+    "mechanism_offset": {
+      "n": 13085,
+      "nr": 3277,
+      "ties": 158,
+      "nll": 0.6771217544635777,
+      "brier": 0.24203505117641283,
+      "accuracy": 0.5992739778372181,
+      "ece": 0.04628504726191196,
+      "rmse": 5.277927008746408
+    },
+    "mechanism_self": {
+      "n": 13085,
+      "nr": 3277,
+      "ties": 158,
+      "nll": 0.6703899750521205,
+      "brier": 0.23874576725378877,
+      "accuracy": 0.5899503247993886,
+      "ece": 0.02067902107908514,
+      "rmse": 5.127927780699653
+    },
+    "mechanism_other_1": {
+      "n": 13085,
+      "nr": 3277,
+      "ties": 158,
+      "nll": 0.6822924466358872,
+      "brier": 0.24442370083462564,
+      "accuracy": 0.5733664501337409,
+      "ece": 0.0233565711041413,
+      "rmse": 5.597869962000926
+    },
+    "mechanism_other_7": {
+      "n": 13085,
+      "nr": 3277,
+      "ties": 158,
+      "nll": 0.6837720111576095,
+      "brier": 0.24511281347798183,
+      "accuracy": 0.5683225066870462,
+      "ece": 0.022106412159411733,
+      "rmse": 5.503913620596248
+    },
+    "mechanism_other_19": {
+      "n": 13085,
+      "nr": 3277,
+      "ties": 158,
+      "nll": 0.6826952592238592,
+      "brier": 0.24467884170664128,
+      "accuracy": 0.5646541841803592,
+      "ece": 0.019642617192579866,
+      "rmse": 5.537820283390901
+    },
+    "combined_global": {
+      "n": 13085,
+      "nr": 3277,
+      "ties": 158,
+      "nll": 0.6613474157274859,
+      "brier": 0.23437288865571682,
+      "accuracy": 0.6137562094000765,
+      "ece": 0.02456807092292278,
+      "rmse": 5.245396036973374
+    },
+    "combined_offset": {
+      "n": 13085,
+      "nr": 3277,
+      "ties": 158,
+      "nll": 0.6612962864286853,
+      "brier": 0.23434971307501173,
+      "accuracy": 0.6137179977072984,
+      "ece": 0.024517192928833777,
+      "rmse": 5.184244935951664
+    },
+    "combined_self": {
+      "n": 13085,
+      "nr": 3277,
+      "ties": 158,
+      "nll": 0.6602094146194574,
+      "brier": 0.2336873244992751,
+      "accuracy": 0.6092472296522736,
+      "ece": 0.021616076857066513,
+      "rmse": 5.0602772043093704
+    },
+    "combined_other_1": {
+      "n": 13085,
+      "nr": 3277,
+      "ties": 158,
+      "nll": 0.6755423609386325,
+      "brier": 0.2407521266962923,
+      "accuracy": 0.5899121131066106,
+      "ece": 0.03810708944388762,
+      "rmse": 5.546815188541009
+    },
+    "combined_other_7": {
+      "n": 13085,
+      "nr": 3277,
+      "ties": 158,
+      "nll": 0.6746140570194608,
+      "brier": 0.240204469970344,
+      "accuracy": 0.5940389759266336,
+      "ece": 0.035982834803696635,
+      "rmse": 5.452891898641039
+    },
+    "combined_other_19": {
+      "n": 13085,
+      "nr": 3277,
+      "ties": 158,
+      "nll": 0.6731523075395494,
+      "brier": 0.23971229149350168,
+      "accuracy": 0.5913641574321743,
+      "ece": 0.031369143400875044,
+      "rmse": 5.465217619905186
+    }
+  },
+  "contrasts": {
+    "surface_self minus mechanism_self": [
+      -0.007619806399453477,
+      -0.01786642553399335,
+      0.0037076616725099753
+    ],
+    "surface_self minus combined_self": [
+      0.0025607540332096557,
+      -0.003385226539692636,
+      0.008361690270165395
+    ],
+    "mechanism_global minus mechanism_self": [
+      0.006731779411457195,
+      0.002871386514088428,
+      0.01080017877966861
+    ],
+    "mechanism_offset minus mechanism_self": [
+      0.006731779411457195,
+      0.002604453166516675,
+      0.010773429621936809
+    ],
+    "mechanism_other_1 minus mechanism_self": [
+      0.011902471583766672,
+      0.006587952780991564,
+      0.01740152395125599
+    ],
+    "mechanism_other_7 minus mechanism_self": [
+      0.013382036105489048,
+      0.007999793272753054,
+      0.018988248267853555
+    ],
+    "mechanism_other_19 minus mechanism_self": [
+      0.012305284171738706,
+      0.007202092011411328,
+      0.017740766670894307
+    ]
+  },
+  "repeat_equal": true,
+  "checkpoint_json_roundtrip": true,
+  "checkpoint_persisted": false,
+  "model": "two-stage ridge, 20 first-stage fits + 3x11 second-stage fits",
+  "runtime": "JavaScript executed in tool runtime; independent Node CLI not run",
+  "source": "shyamsundarko/Joke-Recommender-System",
+  "ratings_blob_sha": "44abac46d66ce6eb127e27b1c4761d7677f436ca",
+  "skill_sha": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "rights": "Jester research use with attribution only; mirror equivalence to original not verified. No joke text, rating rows or fitted weights stored in GitHub.",
+  "additional_paid_compute": 0,
+  "publish": false,
+  "independent_human_judge": 0,
+  "independent_LLM_judge": 0,
+  "external_LLM_generation": 0,
+  "limitations": "Single GPT-6.2 annotator, no independent agreement. Tags chosen from text before reading new ratings in this run, but prior familiarity with training jokes and label ambiguity possible. New row range and item IDs relative to last reported study, not project-wide sealed holdout. Intervals conditional on fixed 10 test stimuli, fixed trained model and donor assignments; not corrected for multiplicity."
+}
