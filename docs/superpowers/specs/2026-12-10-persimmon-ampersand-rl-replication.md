@@ -65,6 +65,10 @@ For each pair let c and r be the differences between policy and frozen reference
 
 Verify with two asymmetric synthetic pairs on CPU. Check the value and gradient against the scalar objective, swap the weights, vary the penalty and compare the unit-weight zero-penalty case to standard sigmoid DPO. Use a small local model initialized from a configuration, a real TRL batch and a PEFT reference. Do not download weights, invoke a training job, persist a model or use participant records. Record what the run actually verifies. Trajectory advantages, a dual KL cap, verified data rights, participant consent and the promotion criteria below remain separate work.
 
+For this text-only path, preserve whitespace from JSONL, tokenize the prompt once and encode each completion separately without a second beginning-of-sequence token. Append EOS once when absent. Fail on empty, indistinguishable or truncated pairs. Require an explicit boolean synthetic flag instead of treating a missing value or the string "false" as synthetic. The flag describes provenance and never grants consent.
+
+Count pairs over the entire accumulation window on one process. A two-pair microbatch followed by a one-pair microbatch must produce the same gradient as all three pairs together. Reject unsupported distributed configurations. Verify the CLI parser, boundary example, actual Trainer backward pass without an optimizer step, and invalid coefficients supplied directly to the tensor function.
+
 ### Step 6 — Reality Calibration & Anti-Simulator-Hacking (Spec 3 Gate)
 - Collect consented real outcomes (`apps/mobile/` 4 surfaces + X analytics + Ogiri human votes).
 - Once `real_cases >= 100`, run Spec 3 **Doubly-Robust (AIPW)** uplift evaluation on `participant_benefit` to recalibrate Mini-Persimmon and promote Mini-Ampersand policies only when `DR CI95 lower > 0`.
