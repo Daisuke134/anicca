@@ -92,7 +92,14 @@ jobs:
         run: |
           set -o pipefail
           echo "Archiving Anicca ${MARKETING_VERSION} (build ${BUILD_NUMBER})"
-          KEY_PATH=~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          if [[ "$MARKETING_VERSION" == 1.12.6 ]]; then
+            # Preserve target entitlements without requesting a development certificate.
+            signing=(CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES)
+          else
+            KEY_PATH=~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+            signing=(-allowProvisioningUpdates -authenticationKeyPath "$KEY_PATH"
+                     -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          fi
           xcodebuild archive \
             -project aniccaios.xcodeproj \
             -scheme aniccaios \
@@ -100,10 +107,7 @@ jobs:
             -destination 'generic/platform=iOS' \
             -clonedSourcePackagesDirPath .spm-cache \
             -archivePath "$PWD/build/aniccaios.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$KEY_PATH" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            "${signing[@]}" \
             DEVELOPMENT_TEAM=S5U8UH3JLJ \
             MARKETING_VERSION="${MARKETING_VERSION}" \
             ANICCA_VALIDATION_SHA="$EXPECTED_SHA" \
@@ -195,6 +199,40 @@ jobs:
               for key in (*expected, "REVENUECAT_API_KEY", "REVENUECAT_ENTITLEMENT_ID"):
                   if source.get(key) != info[key]:
                       sys.exit(f"Unexpected signed archive {key}")
+              import subprocess, tempfile
+              # Only the exported IPA carries the Apple distribution signatures.
+              team = "S5U8UH3JLJ"
+              bundle = expected["CFBundleIdentifier"]
+              with tempfile.TemporaryDirectory() as tmp:
+                  subprocess.run(["ditto", "-x", "-k", sys.argv[1], tmp], check=True)
+                  main, = (Path(tmp) / "Payload").glob("*.app")
+                  targets = [main, *(main / "PlugIns").glob("*.appex")]
+                  remaining = {bundle + ".AniccaWidget", bundle + ".AniccaNotificationService"}
+                  for target in targets:
+                      ident = plistlib.loads((target / "Info.plist").read_bytes())["CFBundleIdentifier"]
+                      if target.is_symlink() or (ident != bundle if target == main else ident not in remaining):
+                          sys.exit("Unexpected internal export target")
+                      remaining.discard(ident)
+                      subprocess.run(["codesign", "--verify", "--deep", "--strict",
+                                      "-R=anchor apple generic", target], check=True)
+                      chain = subprocess.check_output(["codesign", "--display", "--verbose=4", target],
+                                                      stderr=subprocess.STDOUT)
+                      if not re.search(rb"^Authority=(Apple|iPhone) Distribution:", chain, re.M):
+                          sys.exit("Missing Apple distribution signature")
+                      signed = plistlib.loads(subprocess.check_output(
+                          ["codesign", "--display", "--entitlements", "-", "--xml", target],
+                          stderr=subprocess.PIPE))
+                      if (signed.get("application-identifier") != f"{team}.{ident}"
+                              or signed.get("com.apple.developer.team-identifier") != team
+                              or signed.get("get-task-allow", False) is not False
+                              or signed.get("com.apple.security.application-groups") != ["group.ai.anicca.app.ios"]):
+                          sys.exit("Unexpected distribution entitlements")
+                      if target == main and (signed.get("aps-environment") != "production"
+                              or signed.get("com.apple.developer.applesignin") != ["Default"]
+                              or signed.get("com.apple.developer.usernotifications.time-sensitive") is not True):
+                          sys.exit("Missing release capabilities")
+                  if remaining:
+                      sys.exit("Missing signed extension")
               options = plistlib.loads(Path("build/ExportOptions.CI.plist").read_bytes())
               if (options.get("testFlightInternalTestingOnly") is not True
                       or options.get("manageAppVersionAndBuildNumber") is not False

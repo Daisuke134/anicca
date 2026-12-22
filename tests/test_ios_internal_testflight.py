@@ -45,7 +45,16 @@ class TestInternalFlight(unittest.TestCase):
           *rev-parse*HEAD) echo "$GITHUB_SHA";;
           *) exit 66;;
         esac''')
-        self.tool("codesign", '''if [[ "$*" == *display* ]]; then echo "CDHash=$CDHASH" >&2; fi''')
+        self.tool("codesign", '''target="${!#}"
+        if [[ "$*" == *entitlements* ]]; then
+          cat "$target/fixture.plist"
+        elif [[ "$*" == *display* ]]; then
+          echo "CDHash=$CDHASH" >&2
+          echo "Authority=${AUTHORITY:-Apple Distribution}: Test (S5U8UH3JLJ)" >&2
+        elif [[ "$*" == *"anchor apple generic"* ]]; then
+          [[ "$UNTRUSTED" != 1 ]] || exit 66
+          basename "$target" >> verified
+        fi''')
         self.tool("xcrun", 'echo altool >> attempts')
         self.tool("xcodebuild", '''if [[ "$1" == -help ]]; then
           [[ ! "$UNSUPPORTED" ]] && echo "testFlightInternalTestingOnly : Bool"
@@ -84,14 +93,53 @@ class TestInternalFlight(unittest.TestCase):
         self.assertNotIn(UPLOAD.encode(), (result.stdout + result.stderr).lower())
         return result.stdout
 
-    def prepare(self):
+    def prepare(self, change_target=None, changes=None):
         info = dict(AniccaValidationSHA=SHA, ANICCA_PROXY_BASE_URL="https://anicca-proxy-production.up.railway.app/api",
                     CFBundleIdentifier="ai.anicca.app.ios", CFBundleShortVersionString=self.env["MARKETING_VERSION"],
                     CFBundleVersion=self.env["BUILD_NUMBER"], REVENUECAT_API_KEY="fixture", REVENUECAT_ENTITLEMENT_ID="demo")
         (self.app / "Info.plist").write_bytes(plistlib.dumps(info))
         with zipfile.ZipFile(self.root / "build/ipa/test.ipa", "w") as ipa:
-            ipa.writestr("Payload/Test.app/Info.plist", plistlib.dumps(info))
+            for suffix in ("", ".AniccaWidget", ".AniccaNotificationService"):
+                bundle = info["CFBundleIdentifier"] + suffix
+                path = "Payload/Test.app" + (f"/PlugIns/{suffix[1:]}.appex" if suffix else "")
+                signed = {"application-identifier": "S5U8UH3JLJ." + bundle,
+                          "com.apple.developer.team-identifier": "S5U8UH3JLJ",
+                          "com.apple.security.application-groups": ["group.ai.anicca.app.ios"]}
+                if not suffix:
+                    signed.update({"aps-environment": "production", "com.apple.developer.applesignin": ["Default"],
+                                   "com.apple.developer.usernotifications.time-sensitive": True})
+                if suffix == change_target:
+                    signed.update(changes)
+                ipa.writestr(path + "/Info.plist", plistlib.dumps(dict(info, CFBundleIdentifier=bundle)))
+                ipa.writestr(path + "/fixture.plist", plistlib.dumps(signed))
         self.check_step("Export IPA for App Store Connect")
+
+    def test_archive_uses_no_apple_account_for_internal_only(self):
+        self.tool("xcodebuild", 'printf "%s\\n" "$@" > archive.args')
+        for version in ("1.12.6", "1.12.5"):
+            self.check_step("Archive Release IPA", MARKETING_VERSION=version)
+            args = (self.root / "archive.args").read_text().splitlines()
+            self.assertEqual(args[0], "archive")
+            for flag in ("-allowProvisioningUpdates", "-authenticationKeyPath", "-authenticationKeyID", "-authenticationKeyIssuerID"):
+                self.assertEqual(flag in args, version == "1.12.5", flag)
+            for flag in ("CODE_SIGN_IDENTITY=-", "AD_HOC_CODE_SIGNING_ALLOWED=YES"):
+                self.assertEqual(flag in args, version == "1.12.6", flag)
+            self.assertNotIn("CODE_SIGNING_ALLOWED=NO", args)
+
+    def test_internal_export_requires_apple_signatures_and_release_entitlements(self):
+        self.prepare()
+        self.check_step("Upload to TestFlight", False, AUTHORITY="Apple Development")
+        self.check_step("Upload to TestFlight", False, UNTRUSTED="1")
+        for target, change in (("", {"aps-environment": "development"}),
+                               ("", {"com.apple.developer.applesignin": []}),
+                               ("", {"com.apple.developer.usernotifications.time-sensitive": False}),
+                               (".AniccaWidget", {"com.apple.security.application-groups": []}),
+                               (".AniccaNotificationService", {"get-task-allow": True}),
+                               (".AniccaNotificationService", {"application-identifier": "unexpected"})):
+            with self.subTest(target=target, change=change):
+                self.prepare(target, change)
+                self.check_step("Upload to TestFlight", False)
+        self.assertNotIn("upload", (self.root / "attempts").read_text())
 
     def test_exact_dispatch_only(self):
         step = "Verify release commit"
@@ -109,6 +157,8 @@ class TestInternalFlight(unittest.TestCase):
         self.check_step("Upload to TestFlight")
         self.assertEqual((self.root / "attempts").read_text().splitlines(),
                          ["export True False", "upload True False"])
+        self.assertCountEqual((self.root / "verified").read_text().splitlines(),
+                              ["Test.app", "AniccaWidget.appex", "AniccaNotificationService.appex"])
         self.assertIn("1.12.5", self.steps[-1]["if"])
 
     def test_sender_candidate_requires_separate_apple_verification(self):
