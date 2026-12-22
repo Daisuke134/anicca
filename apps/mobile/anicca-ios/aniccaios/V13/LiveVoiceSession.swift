@@ -179,7 +179,7 @@ final class LiveVoiceSession: NSObject, ObservableObject, RTCDataChannelDelegate
         try check(id: id, owner: owner, allowsAudio: allowsAudio)
         var request = URLRequest(url: client.baseURL.appendingPathComponent("manager/voice/live/session"))
         request.httpMethod = "POST"
-        request.timeoutInterval = 12
+        request.timeoutInterval = 18
         request.cachePolicy = .reloadIgnoringLocalCacheData
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("Bearer " + credential, forHTTPHeaderField: "Authorization")
@@ -187,7 +187,7 @@ final class LiveVoiceSession: NSObject, ObservableObject, RTCDataChannelDelegate
             "offer_sdp": sdp, "locale": locale, "consent_version": "live-audio-v1"
         ])
         let config = URLSessionConfiguration.ephemeral
-        config.timeoutIntervalForResource = 15
+        config.timeoutIntervalForResource = 18
         config.waitsForConnectivity = false
         let brokerSession = URLSession(configuration: config, delegate: VoiceBrokerNoRedirect(), delegateQueue: nil)
         defer { brokerSession.finishTasksAndInvalidate() }

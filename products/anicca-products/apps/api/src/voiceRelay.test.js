@@ -177,6 +177,21 @@ it('applies the 70000-byte limit only to session setup', async () => {
   expect(upstream).toHaveBeenCalledTimes(1);
 });
 
+it('allows provider creation and stop control to finish only on the session route', async () => {
+  vi.stubEnv('ANICCA_VOICE_START_ENABLED', '1');
+  const deadlines = vi.spyOn(AbortSignal, 'timeout');
+  try {
+    await call('post', 'session').send({}).expect(200);
+    await call('get', 'consent').expect(200);
+    await call('put', 'consent').send({ granted: false }).expect(200);
+    await call('post', 'stop').send({}).expect(200);
+    expect(deadlines.mock.calls.map(([ms]) => ms)).toEqual([15_000, 12_000, 12_000, 12_000]);
+    expect(upstream).toHaveBeenCalledTimes(4);
+  } finally {
+    deadlines.mockRestore();
+  }
+});
+
 it('cancels setup when the client leaves and never starts a replacement call', async () => {
   vi.stubEnv('ANICCA_VOICE_START_ENABLED', '1');
   let pending;

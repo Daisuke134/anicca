@@ -116,7 +116,8 @@ export function voiceRouter(verifyMember) {
       const token = start || grant || (req.method === 'GET' && eligible) ? live : service;
       if (!base || !service) return failure();
       if (res.destroyed && (start || grant || req.method === 'GET')) return;
-      let signal = AbortSignal.timeout(12000);
+      // Session creation allows 8s for the provider, then 5s to attach stop control.
+      let signal = AbortSignal.timeout(start ? 15_000 : 12_000);
       if (start) {
         const client = new AbortController();
         res.once('close', () => {
