@@ -76,7 +76,7 @@ Every decision point on `home`, `push`, `chat`, or `poyo_tap` MUST emit one immu
 | `decision_point_at` | `float` (Unix UTC) | Yes | Timestamp when decision was made |
 | `available` | `bool` | Yes | Whether participant was eligible/available at decision time; `False` rows excluded from OPE |
 | `consent` | `object` | Yes | `{"simulation": bool, "research_data": bool, "consent_version": str}` |
-| `personal_history` | `object` | Yes | Pre-decision provenance only: `{"persona_version": str \| null, "history_hash": str, "prior_turns_count": int}` — **zero raw text/PII** |
+| `personal_history` | `object` | Yes | Pre-decision provenance `{"persona_version": str \| null, "history_hash": str, "prior_turns_count": int}` with **zero raw text/PII**. iOS hashes the persona version, prior turn count and sorted question–answer pairs defined by the onboarding choices, scenarios and interview choices or scales. Exclude free input, unknown keys and values invalid for their question before hashing. |
 | `treatment_assigned` | `bool` | Yes | Binary treatment indicator (`True` = send intervention, `False` = `no-send` control) |
 | `assigned_probability` | `float` | Yes | **Binary treatment propensity** $P(\text{treatment\_assigned} = \text{actual})$. For `q=[0.4, 0.3, 0.3]` with `P(send)=0.7`: `0.7` if sent, `0.3` if no-send. Strictly in `(0, 1]`; stochastic policy clipped to `[0.05, 0.95]` |
 | `policy_mode` | `enum` | Yes | `stochastic` or `deterministic` (if `deterministic`, `assigned_probability == 1.0` and marked non-OPE-eligible) |

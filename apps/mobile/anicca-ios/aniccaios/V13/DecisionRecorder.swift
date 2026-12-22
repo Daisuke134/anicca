@@ -88,9 +88,33 @@ enum DecisionRecordBuilder {
 
     static func recordId(_ parts: [String]) -> String { sha256Hex(parts.joined(separator: "|")) }
 
-    /// 判断直前の状態のハッシュ。選択肢の ID だけを並べ替えて使い、自由入力 (目標文など) は入れない。
+    // 面談の自由記述も answers に入るため、質問ごとに既知の選択肢だけを使う。
+    private static let historyChoices: [String: Set<String>] = {
+        var ids: [String: Set<String>] = [:]
+        for step in OnboardingConfig.diagnosticSteps {
+            switch step.kind {
+            case let .choice(key, _, _, options):
+                ids[key, default: []].formUnion(options.map(\.id))
+            case let .scenario(key, options):
+                for option in options {
+                    ids[key, default: []].insert(option.id)
+                    for (trait, value) in option.values { ids[trait, default: []].insert(value) }
+                }
+            default: break
+            }
+        }
+        for question in InterviewBank.questions where question.kind != .free {
+            ids[question.twinKey, default: []].formUnion(question.options.map(\.id))
+        }
+        return ids
+    }()
+
     static func historyHash(answers: [String: [String]], priorTurns: Int) -> String {
-        let parts = answers.keys.sorted().map { k in k + "=" + (answers[k] ?? []).sorted().joined(separator: ",") }
+        let parts = answers.keys.sorted().compactMap { key -> String? in
+            guard let allowed = historyChoices[key] else { return nil }
+            let values = (answers[key] ?? []).filter(allowed.contains).sorted()
+            return values.isEmpty ? nil : key + "=" + values.joined(separator: ",")
+        }
         return sha256Hex(personaVersion + "|" + parts.joined(separator: ";") + "|turns=\(priorTurns)")
     }
 
