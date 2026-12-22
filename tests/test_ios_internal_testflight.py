@@ -11,7 +11,7 @@ import zipfile
 
 WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/anicca-ios-publish-testflight.yml"
 TAG = "refs/tags/r02-internal-1.12.6-202612221835"
-TREE = "3a0a69b697baf768fa2724039719bfd987ca56a7"
+TREE = "c224d39f58be5429dbf6c3ffbe4c4ca48b97d004"
 SHA = "a" * 40
 UPLOAD = "12345678-abcd-4321-a123-123456789abc"
 
@@ -160,7 +160,8 @@ class TestInternalFlight(unittest.TestCase):
     def test_exact_dispatch_only(self):
         step = "Verify release commit"
         self.check_step(step)
-        for key, value in (("REMOTE", "b"*40), ("TREE", "b"*40), ("GITHUB_REF", "refs/heads/main"),
+        for key, value in (("REMOTE", "b"*40), ("TREE", "b"*40),
+                           ("TREE", "3a0a69b697baf768fa2724039719bfd987ca56a7"), ("GITHUB_REF", "refs/heads/main"),
                            ("GITHUB_WORKFLOW_REF", "other"), ("GITHUB_WORKFLOW_SHA", "c"*40),
                            ("EXPECTED_SHA", "d"*40), ("GITHUB_RUN_ATTEMPT", "2"),
                            ("BUILD_NUMBER", "202612220902"), ("MARKETING_VERSION", "1.12.7"),
@@ -247,7 +248,7 @@ class TestInternalFlight(unittest.TestCase):
         for number, tree in (("202612220901", "c2735392755911e045451551cfac1b201b912ac8"),
                              ("202612221306", "b6db333d26bf5aa71735198607edb7fd3eb47ef6"),
                              ("202612221352", "b6db333d26bf5aa71735198607edb7fd3eb47ef6"),
-                             ("202612221707", TREE)):
+                             ("202612221707", "3a0a69b697baf768fa2724039719bfd987ca56a7")):
             with self.subTest(number=number):
                 previous = f"refs/tags/r02-internal-1.12.6-{number}"
                 self.env.update(BUILD_NUMBER=number, GITHUB_REF=previous,

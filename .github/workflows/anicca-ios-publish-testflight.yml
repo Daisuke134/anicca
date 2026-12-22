@@ -50,7 +50,7 @@ jobs:
             [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_RUN_ATTEMPT" == 1 ]] || exit 1
             [[ "$GITHUB_REPOSITORY" == Daisuke134/anicca && "$GITHUB_WORKFLOW_SHA" == "$EXPECTED_SHA" ]] || exit 1
             [[ "$GITHUB_WORKFLOW_REF" == "$GITHUB_REPOSITORY/.github/workflows/anicca-ios-publish-testflight.yml@$internal_ref" ]] || exit 1
-            [[ "$(git rev-parse HEAD:apps/mobile/anicca-ios)" == 3a0a69b697baf768fa2724039719bfd987ca56a7 ]] || exit 1
+            [[ "$(git rev-parse HEAD:apps/mobile/anicca-ios)" == c224d39f58be5429dbf6c3ffbe4c4ca48b97d004 ]] || exit 1
             [[ "$(git ls-remote --exit-code --refs origin "$internal_ref")" == "$EXPECTED_SHA"$'\t'"$internal_ref" ]] || exit 1
           else
             [[ "$MARKETING_VERSION" == 1.12.5 && "$GITHUB_REF" != refs/tags/r02-internal-* &&
