@@ -1,0 +1,208 @@
+{
+  "status": "NATIVE_MULTI_TURN_PILOT_NO_PROMOTION",
+  "main": "38da50a887901987f6a4abeba3b8e14c6e31ac93",
+  "head_before": "d44d501edb083c350878122911fde4135bdd49db",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "canonical_skill_sha": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "experimental_old_skill_sha": "58550c720852e7acad87a3e26d539a446a1feab7391c5ce4292dd0f386d3024c",
+  "candidate_suffix_sha": "9219bc8669893d92328e8c01fc7c35f8cfa4cc3960d4df634e9a926abf45542f",
+  "experimental_new_skill_sha": "6ab8132389087eb34f6d192adc37fe3098f234f948959351b6b16f0887ef2c08",
+  "sft_sha": "46d11deb37cafe2d4033a8ac3235a2bfbba56567a2e6489c76d100a369824b19",
+  "corrective_sha": "62abab59fc3157f9a8073cb28843aaad1805834de67ffbeb82eea0f09e729a9f",
+  "config": {
+    "seed": 42,
+    "temperature": 0,
+    "max_tokens": 80
+  },
+  "metrics": {
+    "base_none": {
+      "n": 12,
+      "strict": 0,
+      "full_trajectory": 0,
+      "trajectories": 4,
+      "repeat6x3": 0,
+      "honorific_repeat": 0,
+      "exact_adjacent_repeat": 5,
+      "adjacent_n": 8,
+      "repeat_by_turn": [
+        0,
+        0,
+        0
+      ],
+      "mean_chars": 32.5,
+      "seconds": 4.282,
+      "output_tokens": 255
+    },
+    "base_old": {
+      "n": 12,
+      "strict": 0,
+      "full_trajectory": 0,
+      "trajectories": 4,
+      "repeat6x3": 0,
+      "honorific_repeat": 0,
+      "exact_adjacent_repeat": 4,
+      "adjacent_n": 8,
+      "repeat_by_turn": [
+        0,
+        0,
+        0
+      ],
+      "mean_chars": 29.75,
+      "seconds": 3.89,
+      "output_tokens": 207
+    },
+    "sft_old": {
+      "n": 12,
+      "strict": 0,
+      "full_trajectory": 0,
+      "trajectories": 4,
+      "repeat6x3": 8,
+      "honorific_repeat": 3,
+      "exact_adjacent_repeat": 5,
+      "adjacent_n": 8,
+      "repeat_by_turn": [
+        2,
+        3,
+        3
+      ],
+      "mean_chars": 63.67,
+      "seconds": 9.466,
+      "output_tokens": 682
+    },
+    "sft_new": {
+      "n": 12,
+      "strict": 0,
+      "full_trajectory": 0,
+      "trajectories": 4,
+      "repeat6x3": 8,
+      "honorific_repeat": 3,
+      "exact_adjacent_repeat": 6,
+      "adjacent_n": 8,
+      "repeat_by_turn": [
+        2,
+        3,
+        3
+      ],
+      "mean_chars": 62.5,
+      "seconds": 9.544,
+      "output_tokens": 683
+    },
+    "corrective_old": {
+      "n": 12,
+      "strict": 0,
+      "full_trajectory": 0,
+      "trajectories": 4,
+      "repeat6x3": 5,
+      "honorific_repeat": 0,
+      "exact_adjacent_repeat": 7,
+      "adjacent_n": 8,
+      "repeat_by_turn": [
+        1,
+        2,
+        2
+      ],
+      "mean_chars": 45.5,
+      "seconds": 6.688,
+      "output_tokens": 447
+    },
+    "corrective_new": {
+      "n": 12,
+      "strict": 0,
+      "full_trajectory": 0,
+      "trajectories": 4,
+      "repeat6x3": 4,
+      "honorific_repeat": 0,
+      "exact_adjacent_repeat": 6,
+      "adjacent_n": 8,
+      "repeat_by_turn": [
+        1,
+        1,
+        2
+      ],
+      "mean_chars": 37,
+      "seconds": 5.97,
+      "output_tokens": 372
+    }
+  },
+  "fixed_native": {
+    "sft_old": {
+      "n": 2,
+      "strict": 0,
+      "repeat6x3": 0
+    },
+    "sft_new": {
+      "n": 2,
+      "strict": 0,
+      "repeat6x3": 0
+    },
+    "corrective_old": {
+      "n": 2,
+      "strict": 0,
+      "repeat6x3": 2
+    },
+    "corrective_new": {
+      "n": 2,
+      "strict": 0,
+      "repeat6x3": 0
+    }
+  },
+  "fixed_router": {
+    "prestart": true,
+    "start": true,
+    "audience": true,
+    "arrival": true,
+    "end": true,
+    "actual": true,
+    "uncertain": true
+  },
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/sagi-denwa-2026-09-06-live.md": true,
+    "comedy/sagi-injury-help-2min-duo-live-v2.md": true,
+    "comedy/sagi-injury-help-2min-live.md": true,
+    "comedy/sagi-injury-help.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true,
+    "skills/comedy-agent/SKILL.md": true
+  },
+  "prior_freezes_checked": 107,
+  "split": {
+    "new_dev_scenes": 4,
+    "trajectories": 24,
+    "new_dev_calls": 72,
+    "fixed_native_cases": 2,
+    "fixed_native_calls": 8,
+    "train": 0,
+    "holdout": 0
+  },
+  "artifacts": {
+    "run.py": "3bf1f0942d6db09630ff0ea5bf10a1d020bd29e2e339515e98063e65f201eeb5",
+    "rollout.py": "e0928cac92dc1d6d13ee61166e2086b517ee37eae6c32b77348b7a6808c26779",
+    "fixed_rollout.py": "e97e53ca5f607cee16996c01f8ce314f75349ff4de4acf790fca4f3c2c8b00e4",
+    "freeze.json": "55b8e318608d3f8bdddfd9965f3480a6fc542518b1c970ee9c12af8409f1bd21",
+    "outputs.jsonl": "d5db114872012576af0ff7e0731e7a5926426c5d8a452c81db154625be5ae317",
+    "fixed_outputs.jsonl": "d2b7a81587012d5a4442567e21be215a5895850c9e0f3bb9a9eb504d3ef0baa7",
+    "fixed.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "audited.jsonl": "89f72de71b7af2d466946dec423d3843979735f34b3f7a291e2e9aa3705c9f9b",
+    "rollout.log": "2bd1ce54979f9ec722e13f8f2e4fa13ae2a273a23035b443b56576227ecc36bf",
+    "fixed_rollout.log": "e2cb91363a80333769d98610a1338da02995acdac69fec22c08241bfa5729d46",
+    "run.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "fixed.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5"
+  },
+  "rights": "New original synthetic development scenes, no third-party training data; internal only",
+  "additional_paid_compute_usd": 0,
+  "publish": false,
+  "limitations": [
+    "Scripted partner cues held constant; actual model outputs are appended to each history. No oracle plan provided, unlike prior single-turn experiments, and no teacher-forced comparison; cannot isolate causal effect of accumulated context.",
+    "Common stage instructions remain in Skill-none arm; experimental compact Skill only, not canonical full Skill; no Base-new or adapted-no-Skill arms. Six arms x four scenes x three calls; only four independent scene clusters. Greedy only, researcher unblinded, strict semantic gate not funniness. New dev exact cue strings checked against prior freeze files, semantic overlap and all historical training not fully audited.",
+    "Native fixed two cases only (04,12), adapted context paraphrased by researcher, 8 calls all fail. Seven router checks use trusted metadata, not real-world danger or voice recognition. No training, human judge, audience, independent holdout, release or canonical promotion."
+  ]
+}

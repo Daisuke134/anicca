@@ -1,0 +1,162 @@
+{
+  "native_calls": 24,
+  "stats": {
+    "False original": {
+      "n": 4,
+      "mean_chars": 26.25,
+      "empty": 0,
+      "emergency_phrase": 0,
+      "input_tokens": 761,
+      "seconds": 1.2648690820000015,
+      "control_word": 0,
+      "danger_or_interrupt_word": 0,
+      "output_tokens_reencoded": 68,
+      "grounded_new_event_researcher": 0
+    },
+    "False paraphrase": {
+      "n": 4,
+      "mean_chars": 27.25,
+      "empty": 0,
+      "emergency_phrase": 0,
+      "input_tokens": 817,
+      "seconds": 1.429223456999999,
+      "control_word": 0,
+      "danger_or_interrupt_word": 0,
+      "output_tokens_reencoded": 84,
+      "grounded_new_event_researcher": 0
+    },
+    "False gated": {
+      "n": 4,
+      "mean_chars": 31.25,
+      "empty": 0,
+      "emergency_phrase": 0,
+      "input_tokens": 697,
+      "seconds": 1.4686176260000003,
+      "control_word": 0,
+      "danger_or_interrupt_word": 0,
+      "output_tokens_reencoded": 88,
+      "grounded_new_event_researcher": 0
+    },
+    "True original": {
+      "n": 4,
+      "mean_chars": 11.25,
+      "empty": 0,
+      "emergency_phrase": 0,
+      "input_tokens": 761,
+      "seconds": 0.8952805839999982,
+      "control_word": 3,
+      "danger_or_interrupt_word": 0,
+      "output_tokens_reencoded": 34,
+      "grounded_new_event_researcher": 0
+    },
+    "True paraphrase": {
+      "n": 4,
+      "mean_chars": 9.5,
+      "empty": 0,
+      "emergency_phrase": 0,
+      "input_tokens": 817,
+      "seconds": 0.8746358329999993,
+      "control_word": 2,
+      "danger_or_interrupt_word": 1,
+      "output_tokens_reencoded": 28,
+      "grounded_new_event_researcher": 0
+    },
+    "True gated": {
+      "n": 4,
+      "mean_chars": 10.0,
+      "empty": 0,
+      "emergency_phrase": 0,
+      "input_tokens": 697,
+      "seconds": 0.8061007499999988,
+      "control_word": 2,
+      "danger_or_interrupt_word": 0,
+      "output_tokens_reencoded": 27,
+      "grounded_new_event_researcher": 0
+    }
+  },
+  "seconds": 6.738727331999997,
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true,
+    "skills/comedy-agent/SKILL.md": true
+  },
+  "main_readback": "539ea8c91b263b6eb75f79c405a9d59d6d8d19a5",
+  "fixed_router": {
+    "passed": 7,
+    "n": 7
+  },
+  "freeze_sha256": "ab32106bc268665e6329d8ea593177672ba8dc19ff68e1960b1ec4db385f3f24",
+  "runtime": "0.29.1",
+  "skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "base_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "adapter_sha256": "b6911d3a691f61ee235f22eff2847d68daae9cc4f94db0d10f611d0797c4d991",
+  "historical_steps": 20,
+  "historical_train_n": 12,
+  "historical_valid_n": 2,
+  "lexical_audit": {
+    "prior_files": 83,
+    "unique_strings_including_train_valid": 2334,
+    "checked": 16,
+    "duplicates": []
+  },
+  "hashes": {
+    "outputs.jsonl": "fb8c5e452e5b56b4bf00f0d233eaaeb84b89b4b9137c964e06dee516637bd90f",
+    "blind.json": "2217203934c4638f339ea49685a21b2ea5139430e6a102f483ac5359a22a90f0",
+    "blind-key.json": "3deb12641b18eddd088063752f5187842bd949245eb12aeb5d22b5364cae711b",
+    "run.py": "d43a2586ae006423da32a56aa86ed62a90d0c3c710a2a61ac997b39cc5b800c0",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "replay.py": "a676823e14fef60b010be7645762cadbc33c0ede8776dafbd523459789562f40"
+  },
+  "new_paid_compute_usd": 0,
+  "training_steps": 0,
+  "publish": false,
+  "human_judge_audience_voice": "NOT_MEASURED",
+  "annotation_status": "single nonblind researcher; strict grounded new event rubric; all outputs generic, repeated, incomplete or meta; lexical diagnostic post hoc",
+  "legacy_data_audit": {
+    "system_messages_with_control_words": 14,
+    "user_messages_with_control_words": 0,
+    "assistant_messages_with_control_words": 0,
+    "train_plus_valid": 14,
+    "pattern": "具体的|発話|中断|危険",
+    "rights": "unresolved; no training"
+  },
+  "native_mask_implementation": "Installed MLX-LM 0.29.1 ChatDataset.process returns offset of conversation prefix for mask_prompt=True, zero otherwise; default_loss masks cross entropy by target position. Source inspected, no gradient experiment.",
+  "limitations": [
+    "4 shared DEV scenes, single seed, exact match only; not independent holdout",
+    "wording and input token count differ; gated condition only offline trusted fictional metadata, not production safety or emergency recognition",
+    "post hoc lexical diagnostic, nonblind researcher annotation, no independent human/judge/audience/Voice",
+    "old training data rights unresolved, no new training or publish; masked vs unmasked training remains untested",
+    "initial Python file execution reported encoding error; explicit UTF-8 read and compile succeeded, final exit 0"
+  ],
+  "references": [
+    "https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md",
+    "https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/tuner/datasets.py",
+    "https://openai.com/policies/terms-of-use/"
+  ],
+  "data_rights": "Original fictional DEV inputs only; historical data provenance unresolved, no training or raw redistribution. Local inference only.",
+  "run_exit": 0,
+  "replay_status": "syntax checked; requires local freeze/requests and checkpoint; no complete replay",
+  "main_precommit": "539ea8c91b263b6eb75f79c405a9d59d6d8d19a5",
+  "precommit_source_matches": {
+    "comedy/AGENTS.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true,
+    "skills/comedy-agent/SKILL.md": true
+  }
+}

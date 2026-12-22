@@ -1,0 +1,136 @@
+{
+  "status": "NATIVE_AUTHORED_VS_SELF_PREFIX_DEV_NO_PROMOTION",
+  "main_start": "874cdd4aaddc0c1c5fa1ef2440a76de8fedd118f",
+  "main_readback": "874cdd4aaddc0c1c5fa1ef2440a76de8fedd118f",
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "skills/comedy-agent/SKILL.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true
+  },
+  "skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "tree_sha256": "2b44fabf4a6aa5884e49f331cd1f22315da8b8ffab008497f0b7f0a4b635dee7",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "adapter_sha": "4c865aa99cbf5615dd1a3e65bccfdaacb4e6c28cc6891d303780749ac06e0ccc",
+  "runtime": {
+    "mlx": "0.29.3",
+    "mlx_lm": "0.29.1"
+  },
+  "temperature": 0,
+  "seed": 42,
+  "max_tokens": 40,
+  "arm_prompt_sha256": {
+    "self": "127535b88f730293c1c703eebf77c477acab670ca016de69643a712aa70df4cb",
+    "oracle": "127535b88f730293c1c703eebf77c477acab670ca016de69643a712aa70df4cb"
+  },
+  "rights": "new fictional evaluation-only prompts and authored prefix examples; no external corpus or protected dialogue; no learning or public raw outputs; existing adapter internal evaluation only",
+  "overlap": {
+    "files": 69,
+    "strings": 1805,
+    "matches": []
+  },
+  "metrics": {
+    "base_self": {
+      "n": 6,
+      "mean_chars": 38.333333333333336,
+      "nonempty": 6,
+      "retokenized_ge_40": 2,
+      "wall_seconds": 2.9496471240000037,
+      "median_seconds": 0.5100652290000003,
+      "repeat_prefix": 2,
+      "repeat_continuation": 2,
+      "world_marker_hits": 0,
+      "world_marker_hits_excluding_exact_prefix_copy": 0
+    },
+    "base_oracle": {
+      "n": 6,
+      "mean_chars": 22.833333333333332,
+      "nonempty": 6,
+      "retokenized_ge_40": 0,
+      "wall_seconds": 2.194505126000002,
+      "median_seconds": 0.3714746250000003,
+      "repeat_prefix": 2,
+      "repeat_continuation": 1,
+      "world_marker_hits": 6,
+      "world_marker_hits_excluding_exact_prefix_copy": 4
+    },
+    "sft40_self": {
+      "n": 6,
+      "mean_chars": 14.666666666666666,
+      "nonempty": 6,
+      "retokenized_ge_40": 0,
+      "wall_seconds": 1.5869263309999937,
+      "median_seconds": 0.23338656199999797,
+      "repeat_prefix": 4,
+      "repeat_continuation": 3,
+      "world_marker_hits": 0,
+      "world_marker_hits_excluding_exact_prefix_copy": 0
+    },
+    "sft40_oracle": {
+      "n": 6,
+      "mean_chars": 30.166666666666668,
+      "nonempty": 6,
+      "retokenized_ge_40": 1,
+      "wall_seconds": 2.3684194169999966,
+      "median_seconds": 0.32662164599999866,
+      "repeat_prefix": 0,
+      "repeat_continuation": 2,
+      "world_marker_hits": 4,
+      "world_marker_hits_excluding_exact_prefix_copy": 4
+    }
+  },
+  "matched_outputs": {
+    "base": {
+      "same_turns": 0,
+      "n": 6,
+      "same_trajectories": 0,
+      "trajectories": 3
+    },
+    "sft40": {
+      "same_turns": 0,
+      "n": 6,
+      "same_trajectories": 0,
+      "trajectories": 3
+    }
+  },
+  "history_checks": {
+    "passed": 24,
+    "n": 24
+  },
+  "native_calls": 30,
+  "shared_prefixes": 6,
+  "authored_prefixes": 3,
+  "router": {
+    "passed": 7,
+    "n": 7,
+    "note": "isolated trusted metadata tests; no live/integrated guarantee"
+  },
+  "human_labels": 0,
+  "judge": "NOT_RUN",
+  "audience": "NOT_MEASURED",
+  "voice": "NOT_MEASURED",
+  "independent_holdout": "NOT_RUN",
+  "training_steps_this_run": 0,
+  "incremental_paid_compute_usd": 0,
+  "publish_enabled": false,
+  "hashes": {
+    "run.py": "1b2af494d31687f6f3f9bfb3be1fbf0a01cb550e68f2c00a3a30b48021bfacbd",
+    "freeze.json": "8fe9cc8c5e461374a82c7f9afd05e4304833a4fbf83d9376bb9aa3f17887e786",
+    "run.log": "869023e4a21701555f1630e913c35f87329c8c9e884b09365cc129a363bcf228",
+    "run.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "outputs.jsonl": "b33b2a805d55ca988f0bd465baab1260edbfab2d372c445286c608552f8a69ac",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "fixed-canonical.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "finish.py": "0470d8049d706b51233fecc7e914660ef8261b1dc2a9a044a4aa39da71b15f01",
+    "blind-packet.json": "b0a2ce79c4b724b119ae7bee7257a4854daf591e1ff59e6fa20e6d59a6785bbe",
+    "blind-key.json": "ef2ce88d6d18f3f29afce0820f64b65a1c8f89952391a892cd0048507a233722"
+  }
+}

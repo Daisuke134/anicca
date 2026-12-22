@@ -1,0 +1,108 @@
+{
+  "generations": 32,
+  "selectors": 8,
+  "selector_valid": 8,
+  "selected_first": 3,
+  "unique_candidates_per_pool": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+  ],
+  "generator_seconds": 19.880340416999996,
+  "selector_seconds": 6.144185082999997,
+  "generator_input_tokens": 6168,
+  "generator_output_tokens": 623,
+  "selector_input_tokens": 2291,
+  "selector_output_tokens": 16,
+  "length_stops": 0,
+  "fixed_router": 7,
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true,
+    "skills/comedy-agent/SKILL.md": true
+  },
+  "main_readback": "539ea8c91b263b6eb75f79c405a9d59d6d8d19a5",
+  "new_train_steps": 0,
+  "new_paid_compute_usd": 0,
+  "publish": false,
+  "strict_nonblind_researcher": {
+    "first": 0,
+    "selected": 0,
+    "oracle": 2,
+    "sample_pass": 3,
+    "wins": 0,
+    "losses": 0,
+    "ties": 8
+  },
+  "include_borderline_sensitivity": {
+    "first": 1,
+    "selected": 1,
+    "oracle": 4,
+    "sample_pass": 7,
+    "wins": 0,
+    "losses": 0,
+    "ties": 8
+  },
+  "model_digests": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "qwen2.5:1.5b": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b"
+  },
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "canonical_skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "compact_skill_sha256": "e886a5cc9ae786eeba567cfcc30b233d735bfc1730815917c100e64677a4bd6f",
+  "selector_prompt_sha256": "0ac68d0fd02f479784f2aa2494cca2d68b7dbdc09b11e99dac670ff020c9cf9a",
+  "sampling": {
+    "temperature": 0.8,
+    "top_p": 0.9,
+    "top_k": 40,
+    "num_predict": 80,
+    "num_ctx": 4096
+  },
+  "seeds": [
+    42,
+    43,
+    44,
+    45
+  ],
+  "selector_options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 8,
+    "num_ctx": 4096
+  },
+  "prior_freeze_files": 88,
+  "new_strings": 20,
+  "exact_overlap": 0,
+  "artifact_sha256": {
+    "run.py": "f5352332bb06317b0737edd0934df803131eed86e37f8274b9fc52be87105f00",
+    "freeze.json": "38da084eb314df1f83cadd64a0848df6262d0d774eadc1a6e168f61132aaa63d",
+    "outputs.jsonl": "0c5e1bb0693633de3ed0944ea62e28dd649f9e77f8cec14f514ddd2c69619b9a",
+    "selection.json": "234ba9c9319068d61d1b2e2b43b01fc3dd5cdfcea4bfd14fdcea848ab67ae4c7",
+    "annotations.json": "3c2eb574578b84340536985c9d0372f83d279ea13bb8c9c219d8b25d8b14084a",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5"
+  },
+  "rights": "original synthetic fictional DEV, evaluation only, no training, no private or third-party material",
+  "limitations": [
+    "4 shared synthetic DEV settings, 2 generators, 4 seeds, no independent holdout; 88 accessible prior freeze files only, exact matching not semantic/pretraining audit.",
+    "First and selected share same sampled pool; BoN consumes 4 generation calls plus 1 selector vs one generation; not equal inference budgets. Same compact skill in all generations; no full/no-skill or adapters in this cycle.",
+    "Selector is Qwen3-4B for both, self-selection for Qwen3 and cross-model for Qwen2.5, model identity hidden in selection prompt but not independent external judge. One deterministic order per scene, positional bias untested.",
+    "Researcher annotations nonblind/posthoc and not humor or human ratings. Borderline sensitivity shown; oracle is retrospective and unavailable at inference.",
+    "No new training, human/independent judge/audience/voice, no publish. Raw outputs and annotation rationale stored locally; replay depends on earlier local router and repository access, not independently rerun."
+  ]
+}

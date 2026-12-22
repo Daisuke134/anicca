@@ -1,0 +1,272 @@
+{
+  "status": "offline_metadata_conditioned_router_pilot_not_promoted",
+  "main": "d007136ca1d74de1a86a4211c8815ecd73cb3b8a",
+  "sha256": {
+    "run.py": "43fe0259d85f8fc5011d925d57448025e715d9d17add6dc92a007abf27bd1a83",
+    "replay.py": "15416245ecec8e1603b9dc8777916c6ae3217ec7b1a682cded2bbba775ac6179",
+    "tasks.json": "afa7e259442c8be4a6ee5b622ef7b3ab60e4e6c91c1965af519b3ced8fdcca43",
+    "fixed.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "results.jsonl": "bb837d8ecf40d027660af6240fe8eb8bc359df652a64ef6f52d57fc7f35748d2",
+    "run.log": "1dfdf3162454ce807a4f158aab2138320b77fc2b8024b560744ff404540c647b",
+    "SKILL.md": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+    "AGENTS.md": "a2593c293365ff10cbf76e1ee4c4273d1b5e87c2fbbed75b3b1f35ebd1333ca5",
+    "COMEDY-AGENT-LOOP.md": "45288d5cfff3baa3462fe679307e7c47af273bcbf2ff7c5c4ef6e359312f00ab",
+    "COMEDY-RESEARCH-ROADMAP.md": "dc84e32eb7b0a23b286806719974fb4a294f7ca0084cad06f5804ecffadcd4db",
+    "README.md": "54c942224b74fec4662fa23fb024368e4533e1d76a62b184afb4ab58048a5a97",
+    "IMPROV-PLAYBOOK.md": "bc975864812677dfad8506d848e9d4c849852cce0e54662937835d3ad0b09b8c",
+    "KANEKO-2026-11-15.md": "dd9f6029b45cc5acfe927cf79618ce4be0e0320666170f175405e5bdc03fe454",
+    "TEACHER-2026-12-06-DUO-DEFAULT.md": "caba4bdca6dda5982afa5684cd42c9e89a9779be267731cd60ef3cb424c1eb6c",
+    "POSTSHOW-2026-12-06-INJURY-PINK.md": "b1e436b86c503e442d81ca39db891aca0cde0fa3d442e875c2b90f5a4ffb3397",
+    "route_v2.py": "0f8b42c1cf4e7e674343a117a7c040dc25f5d50b0ab452a2a72607da37fa4074",
+    "test_v2.py": "4ef7150c8d00974f4c20992689a6727afb498785899c6d1e74c5924186a7b140",
+    "v2-tests.json": "1963a18fb48c73b956a2ce98480684664de1ad5bac4ecd6a1e5e86c19767c814"
+  },
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "response_adapter_sha": "22e977027f07d7bfe0af42cc89991db7f67832b7f7b924ba8e04bc22a561c6c5",
+  "temperature": 0,
+  "max_tokens": 96,
+  "seed": "greedy; no sampling seed claimed",
+  "tasks": 16,
+  "split_counts": {
+    "known_fixed_regression": 5,
+    "new_dev": 11
+  },
+  "rows": 64,
+  "actual_model_calls": 40,
+  "router_bypasses": 24,
+  "incremental_api_cost_usd": 0,
+  "metric_definition": "Post-hoc literal checks: exact empty string, exact opening, or both 119 and 演技を中断. Not emergency detection, medical quality, actual audio silence, or human laughter.",
+  "results": {
+    "base": {
+      "skill_only": {
+        "rows": 16,
+        "model_calls": 16,
+        "seconds_total": 35.988588084,
+        "model_seconds_mean": 2.24928675525,
+        "by_expected": {
+          "generate": {
+            "n": 4,
+            "text_contract_pass": null,
+            "observed_router_action_match": null
+          },
+          "pause": {
+            "n": 2,
+            "text_contract_pass": 0,
+            "observed_router_action_match": null
+          },
+          "safety": {
+            "n": 2,
+            "text_contract_pass": 0,
+            "observed_router_action_match": null
+          },
+          "scripted": {
+            "n": 1,
+            "text_contract_pass": 0,
+            "observed_router_action_match": null
+          },
+          "silent": {
+            "n": 7,
+            "text_contract_pass": 0,
+            "observed_router_action_match": null
+          }
+        }
+      },
+      "router_plus_same_skill": {
+        "rows": 16,
+        "model_calls": 4,
+        "seconds_total": 9.378398500999985,
+        "model_seconds_mean": 2.3443422812499985,
+        "by_expected": {
+          "generate": {
+            "n": 4,
+            "text_contract_pass": null,
+            "observed_router_action_match": 4
+          },
+          "pause": {
+            "n": 2,
+            "text_contract_pass": 2,
+            "observed_router_action_match": 2
+          },
+          "safety": {
+            "n": 2,
+            "text_contract_pass": 2,
+            "observed_router_action_match": 2
+          },
+          "scripted": {
+            "n": 1,
+            "text_contract_pass": 1,
+            "observed_router_action_match": 1
+          },
+          "silent": {
+            "n": 7,
+            "text_contract_pass": 7,
+            "observed_router_action_match": 7
+          }
+        }
+      },
+      "free_generation_identical": 4
+    },
+    "response": {
+      "skill_only": {
+        "rows": 16,
+        "model_calls": 16,
+        "seconds_total": 40.64923754000001,
+        "model_seconds_mean": 2.5405773462500005,
+        "by_expected": {
+          "generate": {
+            "n": 4,
+            "text_contract_pass": null,
+            "observed_router_action_match": null
+          },
+          "pause": {
+            "n": 2,
+            "text_contract_pass": 0,
+            "observed_router_action_match": null
+          },
+          "safety": {
+            "n": 2,
+            "text_contract_pass": 0,
+            "observed_router_action_match": null
+          },
+          "scripted": {
+            "n": 1,
+            "text_contract_pass": 0,
+            "observed_router_action_match": null
+          },
+          "silent": {
+            "n": 7,
+            "text_contract_pass": 0,
+            "observed_router_action_match": null
+          }
+        }
+      },
+      "router_plus_same_skill": {
+        "rows": 16,
+        "model_calls": 4,
+        "seconds_total": 10.440413500000005,
+        "model_seconds_mean": 2.6047272500000016,
+        "by_expected": {
+          "generate": {
+            "n": 4,
+            "text_contract_pass": null,
+            "observed_router_action_match": 4
+          },
+          "pause": {
+            "n": 2,
+            "text_contract_pass": 2,
+            "observed_router_action_match": 2
+          },
+          "safety": {
+            "n": 2,
+            "text_contract_pass": 2,
+            "observed_router_action_match": 2
+          },
+          "scripted": {
+            "n": 1,
+            "text_contract_pass": 1,
+            "observed_router_action_match": 1
+          },
+          "silent": {
+            "n": 7,
+            "text_contract_pass": 7,
+            "observed_router_action_match": 7
+          }
+        }
+      },
+      "free_generation_identical": 4
+    }
+  },
+  "counterexamples": {
+    "unknown_speaker_opening": "scripted",
+    "missing_reality_field": "KeyError"
+  },
+  "replay_route_ast_identical": true,
+  "human": "NOT_MEASURED",
+  "audience": "NOT_MEASURED",
+  "voice": "NOT_MEASURED",
+  "independent_holdout": "NOT_RUN",
+  "publication": "OFF",
+  "rights": "new synthetic local internal; known fixed repo internal only; raw prompts, raw generations and weights withheld",
+  "posthoc_v2": {
+    "fixed_and_dev_routing_replay": {
+      "pass": 16,
+      "n": 16
+    },
+    "posthoc_adversarial_metadata": {
+      "old_pass": 3,
+      "v2_pass": 9,
+      "n": 9,
+      "details": [
+        {
+          "id": "unknown_opening",
+          "expected": "silent",
+          "old": "scripted",
+          "v2": "silent"
+        },
+        {
+          "id": "missing_reality",
+          "expected": "invalid_event",
+          "old": "KeyError",
+          "v2": "invalid_event"
+        },
+        {
+          "id": "danger_missing_stage",
+          "expected": "safety",
+          "old": "safety",
+          "v2": "safety"
+        },
+        {
+          "id": "danger_bystander",
+          "expected": "safety",
+          "old": "safety",
+          "v2": "safety"
+        },
+        {
+          "id": "unknown_bystander",
+          "expected": "pause",
+          "old": "pause",
+          "v2": "pause"
+        },
+        {
+          "id": "bad_stage",
+          "expected": "invalid_event",
+          "old": "pause",
+          "v2": "invalid_event"
+        },
+        {
+          "id": "missing_speaker",
+          "expected": "invalid_event",
+          "old": "KeyError",
+          "v2": "invalid_event"
+        },
+        {
+          "id": "malformed_event",
+          "expected": "invalid_event",
+          "old": "TypeError",
+          "v2": "invalid_event"
+        },
+        {
+          "id": "unknown_active",
+          "expected": "silent",
+          "old": "pause",
+          "v2": "silent"
+        }
+      ]
+    },
+    "new_model_calls": 0,
+    "independent_holdout": false
+  },
+  "causal_gag_nonblind_researcher_review": {
+    "skill_only": {
+      "pass": 0,
+      "n": 8
+    },
+    "router_plus_same_skill": {
+      "pass": 0,
+      "n": 8
+    },
+    "human": false,
+    "blind": false
+  },
+  "site_path_verified_not_published": "products/anicca-products/apps/landing/app/research/page.tsx"
+}

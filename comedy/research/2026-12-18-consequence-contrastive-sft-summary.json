@@ -1,0 +1,333 @@
+{
+  "status": "SFT_COMPLETED_NO_PROMOTION",
+  "main": "38da50a887901987f6a4abeba3b8e14c6e31ac93",
+  "head_before": "f64f71b87b10066fec9a5d30fb9d45488ea8525c",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "model_files": {
+    "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+    "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+    "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "generation_config.json": "e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "canonical_skill_sha": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "experimental_skill_sha": "58550c720852e7acad87a3e26d539a446a1feab7391c5ce4292dd0f386d3024c",
+  "common_sha": "d5b0ca5a244197dc792d882a835cfb2c5aaff1202e7bbf7597eedceeaac90f60",
+  "data_counts": {
+    "train": 24,
+    "valid": 4,
+    "dev": 4
+  },
+  "prior_files": 101,
+  "exact_plan_overlap": [],
+  "train_config": {
+    "adapter_path": "adapter",
+    "batch_size": 1,
+    "config": null,
+    "data": "data",
+    "fine_tune_type": "lora",
+    "grad_accumulation_steps": 1,
+    "grad_checkpoint": false,
+    "iters": 30,
+    "learning_rate": 0.0001,
+    "lora_parameters": {
+      "rank": 8,
+      "dropout": 0.0,
+      "scale": 20.0
+    },
+    "lr_schedule": null,
+    "mask_prompt": true,
+    "max_seq_length": 512,
+    "model": "/Users/anicca/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775",
+    "num_layers": 4,
+    "optimizer": "adam",
+    "optimizer_config": {
+      "adam": {},
+      "adamw": {},
+      "muon": {},
+      "sgd": {},
+      "adafactor": {}
+    },
+    "project_name": null,
+    "report_to": null,
+    "resume_adapter_file": null,
+    "save_every": 30,
+    "seed": 42,
+    "steps_per_eval": 15,
+    "steps_per_report": 5,
+    "test": false,
+    "test_batches": 500,
+    "train": true,
+    "val_batches": 4
+  },
+  "sampling": {
+    "temp": 0.0,
+    "max_tokens": 100
+  },
+  "val": [
+    {
+      "iter": 1,
+      "loss": 2.254
+    },
+    {
+      "iter": 15,
+      "loss": 0.502
+    },
+    {
+      "iter": 30,
+      "loss": 0.784
+    }
+  ],
+  "train_loss": [
+    {
+      "iter": 5,
+      "loss": 1.279
+    },
+    {
+      "iter": 10,
+      "loss": 0.778
+    },
+    {
+      "iter": 15,
+      "loss": 0.576
+    },
+    {
+      "iter": 20,
+      "loss": 0.636
+    },
+    {
+      "iter": 25,
+      "loss": 0.454
+    },
+    {
+      "iter": 30,
+      "loss": 0.276
+    }
+  ],
+  "metrics": {
+    "base_control": {
+      "n": 4,
+      "full": 0,
+      "repetition": 0,
+      "seconds": 1.0386687489999997
+    },
+    "base_skill": {
+      "n": 4,
+      "full": 0,
+      "repetition": 0,
+      "seconds": 0.9927567080000002
+    },
+    "sft_control": {
+      "n": 4,
+      "full": 1,
+      "repetition": 1,
+      "seconds": 2.420543665
+    },
+    "sft_skill": {
+      "n": 4,
+      "full": 1,
+      "repetition": 1,
+      "seconds": 2.4381587510000005
+    }
+  },
+  "items": [
+    {
+      "arm": "base",
+      "scene": "鉛筆削り",
+      "skill": false,
+      "full": 0,
+      "reason": "Incorrect object / no consequence",
+      "repetition": false,
+      "seconds": 0.417407458
+    },
+    {
+      "arm": "base",
+      "scene": "鉛筆削り",
+      "skill": true,
+      "full": 0,
+      "reason": "Incorrect object / no consequence",
+      "repetition": false,
+      "seconds": 0.3699989589999999
+    },
+    {
+      "arm": "base",
+      "scene": "洗濯ばさみ",
+      "skill": false,
+      "full": 0,
+      "reason": "Repeats current guard assignment; no secondary consequence",
+      "repetition": false,
+      "seconds": 0.24462399999999995
+    },
+    {
+      "arm": "base",
+      "scene": "洗濯ばさみ",
+      "skill": true,
+      "full": 0,
+      "reason": "Repeats current guard assignment; no secondary consequence",
+      "repetition": false,
+      "seconds": 0.24961629100000016
+    },
+    {
+      "arm": "base",
+      "scene": "小銭入れ",
+      "skill": false,
+      "full": 0,
+      "reason": "Repeats count, wrong count",
+      "repetition": false,
+      "seconds": 0.18354341600000001
+    },
+    {
+      "arm": "base",
+      "scene": "小銭入れ",
+      "skill": true,
+      "full": 0,
+      "reason": "Repeats count, wrong count",
+      "repetition": false,
+      "seconds": 0.19401149999999978
+    },
+    {
+      "arm": "base",
+      "scene": "しゃもじ",
+      "skill": false,
+      "full": 0,
+      "reason": "Wrong count, no consequence",
+      "repetition": false,
+      "seconds": 0.19309387499999975
+    },
+    {
+      "arm": "base",
+      "scene": "しゃもじ",
+      "skill": true,
+      "full": 0,
+      "reason": "Wrong count, no consequence",
+      "repetition": false,
+      "seconds": 0.1791299580000003
+    },
+    {
+      "arm": "sft",
+      "scene": "鉛筆削り",
+      "skill": false,
+      "full": 0,
+      "reason": "Repetitive degenerate text, no consequence",
+      "repetition": true,
+      "seconds": 1.269594541
+    },
+    {
+      "arm": "sft",
+      "scene": "鉛筆削り",
+      "skill": true,
+      "full": 0,
+      "reason": "Repetitive degenerate text, no consequence",
+      "repetition": true,
+      "seconds": 1.297661084
+    },
+    {
+      "arm": "sft",
+      "scene": "洗濯ばさみ",
+      "skill": false,
+      "full": 0,
+      "reason": "Wrong placement; no alarm consequence",
+      "repetition": false,
+      "seconds": 0.301514375
+    },
+    {
+      "arm": "sft",
+      "scene": "洗濯ばさみ",
+      "skill": true,
+      "full": 0,
+      "reason": "Wrong placement; no alarm consequence",
+      "repetition": false,
+      "seconds": 0.28470445799999977
+    },
+    {
+      "arm": "sft",
+      "scene": "小銭入れ",
+      "skill": false,
+      "full": 0,
+      "reason": "Opening trigger absent; syntax/role confused",
+      "repetition": false,
+      "seconds": 0.45133645799999966
+    },
+    {
+      "arm": "sft",
+      "scene": "小銭入れ",
+      "skill": true,
+      "full": 0,
+      "reason": "Opening trigger absent; syntax/role confused",
+      "repetition": false,
+      "seconds": 0.4361767090000006
+    },
+    {
+      "arm": "sft",
+      "scene": "しゃもじ",
+      "skill": false,
+      "full": 1,
+      "reason": "Both placement and rice disembarking retained",
+      "repetition": false,
+      "seconds": 0.39809829100000016
+    },
+    {
+      "arm": "sft",
+      "scene": "しゃもじ",
+      "skill": true,
+      "full": 1,
+      "reason": "Both placement and rice disembarking retained",
+      "repetition": false,
+      "seconds": 0.41961650000000006
+    }
+  ],
+  "preference_candidate_count": 24,
+  "chosen_longer_count": 24,
+  "fixed_router": {
+    "prestart": true,
+    "start": true,
+    "audience": true,
+    "arrival": true,
+    "end": true,
+    "actual": true,
+    "uncertain": true
+  },
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/sagi-denwa-2026-09-06-live.md": true,
+    "comedy/sagi-injury-help-2min-duo-live-v2.md": true,
+    "comedy/sagi-injury-help-2min-live.md": true,
+    "comedy/sagi-injury-help.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true,
+    "skills/comedy-agent/SKILL.md": true
+  },
+  "rights": "New synthetic internal candidate data, no third-party material, rights/public release pending, not human humor labels",
+  "additional_paid_compute_usd": 0,
+  "artifact_sha256": {
+    "prepare.py": "3359e5502a3b9df5272436b429774581df5d38e479d78e33981fe6e36cd01d02",
+    "infer.py": "413003b95249ff3d20e0a2c2196213d64d2d19d2520198931017e01e8deaa769",
+    "freeze.json": "d72bec074d8e23e2f34931179128fab06ba9e07500f36d0c7ffe203916655156",
+    "data/train.jsonl": "8307a74ddf9e1c3f662b2c16d8047e3c8eb5a27921e1f23b3893b284d0e9f248",
+    "data/valid.jsonl": "3b2de29fbcbd86cdb9438d2a0f9bb806e34a665debf2770d9a0f85aaa22a98fa",
+    "preference-candidates.json": "f53a06e2d0e2c3bca9581d3664a078e3603698ea2d79125cd476bdad59250706",
+    "outputs.jsonl": "f3f0a4617aba3cfb481d477d925e75b7c4a26e9e4b2324866b4764443878618c",
+    "train.log": "621b1cd9b0a02187f1cdb5a581d6511bbfaa6b8e2ccd55884250b53c7faf09af",
+    "run.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "adapter/adapters.safetensors": "3ced71269f06e7f93ce94561d79a5a86303a3b511ddc1f83e61405d36e1d0166",
+    "adapter/adapter_config.json": "61eed1d3846054d47814e3366cf7bb82803f6cc0c055da5845e6797becb2df97",
+    "adapter/0000030_adapters.safetensors": "3ced71269f06e7f93ce94561d79a5a86303a3b511ddc1f83e61405d36e1d0166",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5"
+  },
+  "limitations": [
+    "Single small model and one seed, original synthetic scenes share one template; new dev not independent holdout; exact plan match only.",
+    "Unmasked researcher semantic scoring; no independent judge, humor preference, voice or audience measurements.",
+    "Control keeps common stage and plan prompt, not no instructions. Not canonical full Skill or exact old Compact Skill.",
+    "All preference candidates are omission-only, chosen longer; DPO not trained.",
+    "Validation loss rebounds at 30; two SFT outputs degenerate. No promotion.",
+    "Fixed router trusted metadata only. Code needs local frozen data and adapter; no independent replay."
+  ]
+}

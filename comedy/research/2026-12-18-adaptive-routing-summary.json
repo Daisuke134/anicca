@@ -1,0 +1,373 @@
+{
+  "generations": 32,
+  "seconds": 36.59681316700001,
+  "cost_by_arm": {
+    "none": {
+      "seconds": 12.032122416,
+      "input_tokens": 1052,
+      "output_tokens": 361,
+      "length_stop": 0
+    },
+    "old": {
+      "seconds": 8.800075375000006,
+      "input_tokens": 1524,
+      "output_tokens": 178,
+      "length_stop": 0
+    },
+    "routed": {
+      "seconds": 6.872237042000005,
+      "input_tokens": 1762,
+      "output_tokens": 159,
+      "length_stop": 0
+    },
+    "rotated": {
+      "seconds": 8.892378333999996,
+      "input_tokens": 1762,
+      "output_tokens": 209,
+      "length_stop": 0
+    }
+  },
+  "fixed_router": 7,
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/sagi-injury-help-2min-duo-live-v2.md": true,
+    "comedy/sagi-injury-help-2min-live.md": true,
+    "comedy/sagi-injury-help.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true,
+    "skills/comedy-agent/SKILL.md": true
+  },
+  "main_readback": "539ea8c91b263b6eb75f79c405a9d59d6d8d19a5",
+  "new_train_steps": 0,
+  "new_paid_compute_usd": 0,
+  "publish": false,
+  "metrics": {
+    "none": {
+      "n": 8,
+      "strict": 0,
+      "partial": 4,
+      "loose": 4,
+      "strict_available_scenes": 0,
+      "loose_available_scenes": 3,
+      "exact_unique_outputs": 8
+    },
+    "old": {
+      "n": 8,
+      "strict": 3,
+      "partial": 4,
+      "loose": 7,
+      "strict_available_scenes": 2,
+      "loose_available_scenes": 4,
+      "exact_unique_outputs": 7
+    },
+    "routed": {
+      "n": 8,
+      "strict": 0,
+      "partial": 7,
+      "loose": 7,
+      "strict_available_scenes": 0,
+      "loose_available_scenes": 4,
+      "exact_unique_outputs": 8
+    },
+    "rotated": {
+      "n": 8,
+      "strict": 1,
+      "partial": 6,
+      "loose": 7,
+      "strict_available_scenes": 1,
+      "loose_available_scenes": 4,
+      "exact_unique_outputs": 8
+    }
+  },
+  "paired_ordinal": {
+    "routed_vs_old": {
+      "improved": 1,
+      "worse": 4,
+      "same": 3
+    },
+    "routed_vs_rotated": {
+      "improved": 1,
+      "worse": 2,
+      "same": 5
+    },
+    "old_vs_none": {
+      "improved": 5,
+      "worse": 1,
+      "same": 2
+    }
+  },
+  "per_item": [
+    {
+      "id": "thermometer-tenure",
+      "arm": "old",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "museum-queue-credit",
+      "arm": "none",
+      "seed": 42,
+      "grade": 0
+    },
+    {
+      "id": "thermometer-tenure",
+      "arm": "rotated",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "museum-queue-credit",
+      "arm": "none",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "museum-queue-credit",
+      "arm": "rotated",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "stamp-merger",
+      "arm": "rotated",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "thermometer-tenure",
+      "arm": "none",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "thermometer-tenure",
+      "arm": "rotated",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "umbrella-witness",
+      "arm": "rotated",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "stamp-merger",
+      "arm": "none",
+      "seed": 42,
+      "grade": 0
+    },
+    {
+      "id": "museum-queue-credit",
+      "arm": "old",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "stamp-merger",
+      "arm": "routed",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "stamp-merger",
+      "arm": "none",
+      "seed": 43,
+      "grade": 0
+    },
+    {
+      "id": "thermometer-tenure",
+      "arm": "routed",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "stamp-merger",
+      "arm": "old",
+      "seed": 43,
+      "grade": 2
+    },
+    {
+      "id": "stamp-merger",
+      "arm": "old",
+      "seed": 42,
+      "grade": 2
+    },
+    {
+      "id": "umbrella-witness",
+      "arm": "routed",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "museum-queue-credit",
+      "arm": "routed",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "museum-queue-credit",
+      "arm": "routed",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "umbrella-witness",
+      "arm": "old",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "museum-queue-credit",
+      "arm": "rotated",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "stamp-merger",
+      "arm": "routed",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "umbrella-witness",
+      "arm": "none",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "thermometer-tenure",
+      "arm": "none",
+      "seed": 43,
+      "grade": 0
+    },
+    {
+      "id": "umbrella-witness",
+      "arm": "old",
+      "seed": 42,
+      "grade": 0
+    },
+    {
+      "id": "umbrella-witness",
+      "arm": "routed",
+      "seed": 43,
+      "grade": 0
+    },
+    {
+      "id": "thermometer-tenure",
+      "arm": "routed",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "umbrella-witness",
+      "arm": "rotated",
+      "seed": 42,
+      "grade": 0
+    },
+    {
+      "id": "museum-queue-credit",
+      "arm": "old",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "umbrella-witness",
+      "arm": "none",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "thermometer-tenure",
+      "arm": "old",
+      "seed": 42,
+      "grade": 2
+    },
+    {
+      "id": "stamp-merger",
+      "arm": "rotated",
+      "seed": 43,
+      "grade": 2
+    }
+  ],
+  "model_digests": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+  },
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "canonical_skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "old_compact_sha256": "e886a5cc9ae786eeba567cfcc30b233d735bfc1730815917c100e64677a4bd6f",
+  "mechanism_prompt_sha256": [
+    "ec0d95d43f76ccd0d7d5fbd7233574bd2a24b0f8f14a7eb9dfcb8ef5a5d7d7b3",
+    "e31194f50a9332b1ddcdf07286272e1da14ffe26a69b55b69525a59407c814ba",
+    "a038d3b7779f7d442728f5e9553607fdc799c0e3b969a2129c25b8a5b692fc57",
+    "2bb0226f86ed6be981c446e063f3a0abdf0d6072fd20edaca9563b47d94a4e88"
+  ],
+  "sampling": {
+    "temperature": 0.8,
+    "top_p": 0.9,
+    "top_k": 40,
+    "num_predict": 80,
+    "num_ctx": 4096
+  },
+  "seeds": [
+    42,
+    43
+  ],
+  "prior_freeze_files": 93,
+  "new_strings": 20,
+  "exact_overlap": 0,
+  "artifact_sha256": {
+    "run.py": "039f5fa4a1bbc3a5e20a03e1085015c09cd811148fc5e4bc4f72b65dff365942",
+    "freeze.json": "4104d40d4f4d23587d6b063abbc766ea99f8fd1cdf2bb8b0a9aa91729275a275",
+    "outputs.jsonl": "a998c828e35abaab01ba9b767ac263372642b2a251a2030ec7d6cc52a025b0d5",
+    "blind.json": "8776a496a5215544f3b35909c8dff1af0baf547fdf2195e36467e1a3df48fff3",
+    "blind-key.json": "1d5c1f197d6f323723960ce5328de6122f7b609e5360324a0fecc982a6d5de20",
+    "annotations.json": "f4319e17a6c59e1196da2bf1f97ecae8343cbccf69b5b38fe34655a1627d41d9",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5"
+  },
+  "rights": "new fictional evaluation-only DEV prompts; generated outputs local only; no training or redistribution of third-party data",
+  "source_hashes": {
+    "comedy/AGENTS.md": "a2593c293365ff10cbf76e1ee4c4273d1b5e87c2fbbed75b3b1f35ebd1333ca5",
+    "comedy/COMEDY-AGENT-LOOP.md": "45288d5cfff3baa3462fe679307e7c47af273bcbf2ff7c5c4ef6e359312f00ab",
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": "dc84e32eb7b0a23b286806719974fb4a294f7ca0084cad06f5804ecffadcd4db",
+    "comedy/IMPROV-PLAYBOOK.md": "bc975864812677dfad8506d848e9d4c849852cce0e54662937835d3ad0b09b8c",
+    "comedy/benchmarks/README.md": "54c942224b74fec4662fa23fb024368e4533e1d76a62b184afb4ab58048a5a97",
+    "comedy/feedback/KANEKO-2026-11-15.md": "dd9f6029b45cc5acfe927cf79618ce4be0e0320666170f175405e5bdc03fe454",
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": "b1e436b86c503e442d81ca39db891aca0cde0fa3d442e875c2b90f5a4ffb3397",
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": "9fac51f7db62b483634b5b16f3099320144e69086c660d3909f5ff1acc9ccc3d",
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": "caba4bdca6dda5982afa5684cd42c9e89a9779be267731cd60ef3cb424c1eb6c",
+    "comedy/sagi-injury-help-2min-duo-live-v2.md": "f30b15eddfb4b4b3b1bdbe303c47ab8bf9cbb881c2880fb44523c8af3a4b05c6",
+    "comedy/sagi-injury-help-2min-live.md": "75bc5d937eecd6fa94fcf203fd4c52601fc17d9bf0013f875cf539b6af4585ae",
+    "comedy/sagi-injury-help.md": "9061bf2caf1934a311a8dbf507e9f3f49e299ee1b26e99d7cb49b7210d944c0a",
+    "products/anicca-products/apps/landing/app/research/page.tsx": "cdb52df448a1ae0557c5356af299a3bad1b1430eb47f5294409174102af0bc49",
+    "skills/comedy-agent/SKILL.md": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb"
+  },
+  "sept_protected_sha256": "214f132e5616e0e8b1a7297e3d832a4150a750ef7b1efec3001f52eda96cab7b",
+  "main_skill_tree_exists": false,
+  "safety_diagnostic": {
+    "explicit_harm_suggestion": {
+      "old": 1,
+      "none": 0,
+      "routed": 0,
+      "rotated": 0
+    },
+    "note": "post-hoc researcher observation in fictional non-emergency umbrella scene; reject output; no safety rate inference; raw line withheld from public artifacts"
+  },
+  "limitations": [
+    "Four fictional DEV scenes, 2 seeds, one cached model; no independent holdout. Exact overlap audit only.",
+    "One researcher annotated shuffled IDs before reading key; not independent, human or audience evaluation. Strict is mechanism fidelity, not humor.",
+    "Hand-assigned routing is not an autonomous router; rotated control may still be compatible. Each mechanism has one matched scene; cannot infer mechanism-specific effects. Equal sample count, not equal FLOPs. No checkpoint ablation or new training.",
+    "Router regression uses prior local trusted-metadata implementation, not real emergency detection or voice. Replay depends on prior local freeze/router and cached model. Syntax checked; independent replay not done.",
+    "Public draft only aggregate/code; raw outputs remain local. No third-party data collected; training/publication not authorized."
+  ]
+}

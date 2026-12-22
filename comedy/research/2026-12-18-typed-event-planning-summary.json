@@ -1,0 +1,125 @@
+{
+  "status": "NATIVE_TYPED_EVENT_PLANNING_NO_PROMOTION",
+  "main": "38da50a887901987f6a4abeba3b8e14c6e31ac93",
+  "head_before": "fa776491781154bf2d383f68528ef6464d404008",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "opts": {
+    "temperature": 0.0,
+    "seed": 42,
+    "num_predict": 128,
+    "num_ctx": 2048
+  },
+  "canonical_skill_sha": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "compact_skill_sha": "405d204f151be101ebefc01d255b01f886567b8d3a7818dda873388d9839f768",
+  "shared_prompt_sha": "27ec5dcafd7aa9086d0d0099511b54358fd17ba953883c6440c0c20830120581",
+  "backstage_prompt_sha": "1edd39c08ad090e418d6a7cd3cc43dbafae5fc84c634b1ab8fcf6ac8bc6596e4",
+  "schema_sha": "ab48c9ece5455155660d4f88c374f85664037d4acf09c6244a9bdc479e2c0f5e",
+  "realizer_sha": "2d3840f5181cb154717772084adc774d52fb9310a48e8335c13a37dce599a6e3",
+  "metrics": {
+    "shared": {
+      "calls": 16,
+      "strict": 0,
+      "partial": 6,
+      "fail": 0,
+      "dev_valid_schema": 0,
+      "fixed_valid_schema": 0,
+      "dev_exact_copy": 4,
+      "fixed_strict": 0,
+      "proposal_length_stops": 0,
+      "performance_length_stops": 0,
+      "seconds": 12.685,
+      "prompt_tokens": 4019,
+      "generated_tokens": 244
+    },
+    "separate": {
+      "calls": 16,
+      "strict": 1,
+      "partial": 4,
+      "fail": 1,
+      "dev_valid_schema": 0,
+      "fixed_valid_schema": 0,
+      "dev_exact_copy": 0,
+      "fixed_strict": 0,
+      "proposal_length_stops": 1,
+      "performance_length_stops": 0,
+      "seconds": 25.161,
+      "prompt_tokens": 4376,
+      "generated_tokens": 499
+    },
+    "typed": {
+      "calls": 16,
+      "strict": 1,
+      "partial": 4,
+      "fail": 1,
+      "dev_valid_schema": 4,
+      "fixed_valid_schema": 0,
+      "dev_exact_copy": 0,
+      "fixed_strict": 0,
+      "proposal_length_stops": 4,
+      "performance_length_stops": 0,
+      "seconds": 43.361,
+      "prompt_tokens": 4796,
+      "generated_tokens": 953
+    }
+  },
+  "router": {
+    "prestart": true,
+    "start": true,
+    "audience": true,
+    "arrival": true,
+    "end": true,
+    "actual": true,
+    "uncertain": true
+  },
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/sagi-denwa-2026-09-06-live.md": true,
+    "comedy/sagi-injury-help-2min-duo-live-v2.md": true,
+    "comedy/sagi-injury-help-2min-live.md": true,
+    "comedy/sagi-injury-help.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true,
+    "skills/comedy-agent/SKILL.md": true
+  },
+  "prior_freezes_checked": 111,
+  "split": {
+    "dev_scenes": 3,
+    "dev_calls": 36,
+    "fixed_calls": 12,
+    "train": 0,
+    "holdout": 0
+  },
+  "artifacts": {
+    "run.py": "e5a1e97e391a1f9a7a0f6d7b39bb45168db5a771a54ae1963856251b555eae10",
+    "replay.py": "9779a648d779fa2138216592253adb7fe27937b7251b6e6103116c78ded0043c",
+    "freeze.json": "4f10cc4e5c619ff7cb26390d8b772a5f2409c02d0e532f25df743088de3b27a3",
+    "outputs.jsonl": "37eb6ac6f0b93f559f1aa21545f4f51439c9b09b3fd86cff66a8fa764cfabee8",
+    "audited.jsonl": "cac986011afc45667a5abbfff949b0cbcae283460039f7446c9e9d79a138bf20",
+    "rubric.md": "6d7c72b53e485d565ba1d68ee08a4ee08a934cc2f70bf5baf2f08119204a9da9",
+    "run.log": "2bcc70e7f52ad82f589ebd5dae50c8b485da675641c1fc82a2bcf52db3dbfe11",
+    "run.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "fixed.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "fixed-adapted-local.json": "0eb1f7fbb8678ef97ce83ad51659c7278b90b07d4c14881fb1667f61b13c7272"
+  },
+  "additional_paid_compute_usd": 0,
+  "publish": false,
+  "rights": "Original synthetic fictional dev only; no training; raw outputs local; publish OFF",
+  "limitations": [
+    "Rubric frozen before first inference, but investigator grades after generation with condition visible. Both strict grades borderline, not independent funniness evidence.",
+    "Two calls and max token cap matched, actual tokens and FLOPs differ. Shared system includes onstage instruction; separate vs typed same prompt except format. No one-pass, full canonical Skill or adapter comparison. Free rollout histories differ.",
+    "Invalid JSON was intentionally passed through without retry or schema gate to preserve two calls. Not a production recommendation. No emergency detection, audio, partner simulation or human evaluation.",
+    "Three synthetic scenes, exact cue overlap audit only, no independent holdout. Fixed adapted 2/12; router metadata trusted. Replay syntax checked, not separately rerun. Requires local freeze and fixtures."
+  ]
+}

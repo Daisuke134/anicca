@@ -1,0 +1,135 @@
+{
+  "status": "NATIVE_STATE_CONDITIONED_DEV_NO_PROMOTION",
+  "main_start": "874cdd4aaddc0c1c5fa1ef2440a76de8fedd118f",
+  "main_readback": "874cdd4aaddc0c1c5fa1ef2440a76de8fedd118f",
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "skills/comedy-agent/SKILL.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true
+  },
+  "skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "digests": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "qwen2.5:1.5b": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b"
+  },
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 64,
+    "num_ctx": 16384
+  },
+  "rights": "new fictional evaluation-only examples; no protected script or external corpus in prompts; local model outputs retained internally; no claim of cleared training rights",
+  "lexical_audit": {
+    "prior_files": 76,
+    "unique_strings": 2028,
+    "checked": 32,
+    "duplicates": []
+  },
+  "stats": {
+    "qwen2.5:1.5b history": {
+      "n": 4,
+      "mean_chars": 26.25,
+      "length_stop": 0,
+      "input_tokens": 1136,
+      "output_tokens": 65,
+      "empty": 0
+    },
+    "qwen2.5:1.5b state": {
+      "n": 4,
+      "mean_chars": 33.75,
+      "length_stop": 0,
+      "input_tokens": 1295,
+      "output_tokens": 81,
+      "empty": 0
+    },
+    "qwen2.5:1.5b stale": {
+      "n": 4,
+      "mean_chars": 29.0,
+      "length_stop": 0,
+      "input_tokens": 1295,
+      "output_tokens": 73,
+      "empty": 0
+    },
+    "qwen3:4b-instruct-2507-q4_K_M history": {
+      "n": 4,
+      "mean_chars": 31.5,
+      "length_stop": 0,
+      "input_tokens": 1136,
+      "output_tokens": 84,
+      "empty": 0
+    },
+    "qwen3:4b-instruct-2507-q4_K_M state": {
+      "n": 4,
+      "mean_chars": 30.5,
+      "length_stop": 0,
+      "input_tokens": 1295,
+      "output_tokens": 92,
+      "empty": 0
+    },
+    "qwen3:4b-instruct-2507-q4_K_M stale": {
+      "n": 4,
+      "mean_chars": 28.25,
+      "length_stop": 0,
+      "input_tokens": 1295,
+      "output_tokens": 83,
+      "empty": 0
+    }
+  },
+  "native_generation_calls": 24,
+  "matched_history_checks": 24,
+  "generation_seconds": 116.36607541900004,
+  "equal_outputs": {
+    "qwen2.5:1.5b": {
+      "history/state": 1,
+      "state/stale": 1
+    },
+    "qwen3:4b-instruct-2507-q4_K_M": {
+      "history/state": 0,
+      "state/stale": 2
+    }
+  },
+  "fixed_router": {
+    "passed": 7,
+    "n": 7,
+    "scope": "isolated trusted metadata"
+  },
+  "blind_pairs": 16,
+  "human_labels": 0,
+  "llm_judge_calls": 0,
+  "audience": "NOT_MEASURED",
+  "voice": "NOT_MEASURED",
+  "independent_holdout": "NOT_RUN",
+  "training_steps": 0,
+  "incremental_paid_compute_usd": 0,
+  "publish": false,
+  "hashes": {
+    "run.py": "31313767270e9f73a688b2a7fee5052903a52f3725edccb630a9f2a62b57cda0",
+    "freeze.json": "b644d9bc2e4a6b6913f398b29dbd08eee7759558ccd2a50ce1e5988fbbbcae2b",
+    "outputs.jsonl": "da4387bd19913c6e9a3dbd847b2612cf9c615542479ccc2435fe2325e0b2e9e7",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "fixed-canonical.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "blind-pairs.json": "efb6763a6167ff7a86cc3d6af80d3539ede915516a5a6caec4af5acd21255005",
+    "blind-key.json": "b8ce5934343c7cedef18161160ae257baf04fb9dc2e8746949264067f3173ee1",
+    "finish.py": "79a017759bd70ebaccb07f309bbccee23791b9e15cb60265ebda44012708dba8",
+    "replay.py": "6385f2a24ecc6daa1f06532a6e34b652603e91f45d27eb13f3c1cb16b008593d"
+  },
+  "research_sources": [
+    "https://aclanthology.org/2021.emnlp-main.404/",
+    "https://aclanthology.org/2024.acl-long.471/",
+    "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct"
+  ],
+  "design": "Matched authored dialogue histories: 4 new scenes, two installed models, three arms. Same compiled role contract and dialogue, no state note vs accurate redundant note vs stale contradictory note; latter two share instruction to prefer latest dialogue. No exact token budget matching; no independent state tracker."
+}

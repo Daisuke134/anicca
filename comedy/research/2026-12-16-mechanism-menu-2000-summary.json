@@ -1,0 +1,130 @@
+{
+  "status": "NATIVE_MECHANISM_MENU_DEV_NO_PROMOTION",
+  "main_start": "874cdd4aaddc0c1c5fa1ef2440a76de8fedd118f",
+  "main_readback": "874cdd4aaddc0c1c5fa1ef2440a76de8fedd118f",
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "skills/comedy-agent/SKILL.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true
+  },
+  "skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "tree_sha256": "45b6851aaf32ac7f44d5de25f89c6ee4484e3f9f767b40b8c71add9e41b569ee",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "top_p": 0.9,
+    "top_k": 40,
+    "num_predict": 64
+  },
+  "arm_prompt_sha256": {
+    "A": "d704085a4566a25d50d79d96da86f3fdc2bb40763e09e1244ec32d18f89a7fc1",
+    "B": "d623d9950a49188237003ed38a9d86ef4ef4da18dc982485d210230504146578"
+  },
+  "design": "mechanism menu vs action baseline; 3 families x 4 turns; fixed partner cues; each arm own history",
+  "rights": "new fictional evaluation-only inputs; no external corpus or protected dialogue; no training, preference/reward or training selection use; publication off",
+  "overlap": {
+    "files": 66,
+    "strings": 1739,
+    "matches": []
+  },
+  "metrics": {
+    "A": {
+      "n": 12,
+      "mean_chars": 35.25,
+      "nonempty_stop": 12,
+      "cap": 0,
+      "input_tokens": 2713,
+      "output_tokens": 314,
+      "wall_seconds": 10.976355709999979,
+      "median_seconds": 0.8505871039999988,
+      "adjacent_exact_repeat": 0,
+      "meta_ai_assistant": 0
+    },
+    "B": {
+      "n": 12,
+      "mean_chars": 55.416666666666664,
+      "nonempty_stop": 9,
+      "cap": 3,
+      "input_tokens": 3866,
+      "output_tokens": 490,
+      "wall_seconds": 92.31152762699999,
+      "median_seconds": 1.3840898540000097,
+      "adjacent_exact_repeat": 0,
+      "meta_ai_assistant": 0
+    }
+  },
+  "scene_metrics": {
+    "0": {
+      "A": {
+        "mean_chars": 42.25,
+        "cap": 0
+      },
+      "B": {
+        "mean_chars": 90.75,
+        "cap": 3
+      }
+    },
+    "1": {
+      "A": {
+        "mean_chars": 26.75,
+        "cap": 0
+      },
+      "B": {
+        "mean_chars": 31,
+        "cap": 0
+      }
+    },
+    "2": {
+      "A": {
+        "mean_chars": 36.75,
+        "cap": 0
+      },
+      "B": {
+        "mean_chars": 44.5,
+        "cap": 0
+      }
+    }
+  },
+  "history_checks": {
+    "passed": 24,
+    "n": 24
+  },
+  "router": {
+    "passed": 7,
+    "n": 7,
+    "note": "isolated trusted metadata tests, not live voice or integrated model safety"
+  },
+  "human_labels": 0,
+  "judge": "NOT_RUN",
+  "audience": "NOT_MEASURED",
+  "voice": "NOT_MEASURED",
+  "independent_holdout": "NOT_RUN",
+  "training_steps_this_run": 0,
+  "incremental_paid_compute_usd": 0,
+  "publish_enabled": false,
+  "training_use": "evaluation-only; no training, preference/reward or training selection; provenance unresolved",
+  "hashes": {
+    "run.py": "c28f4b0fa8f466b88b0578a3daf2b436fbdb84637b92600b4dc03a78f022614e",
+    "freeze.json": "837b7e33a853b68341d98bede8b6bb747d6358e284db78efb87232bb7642bdfd",
+    "run.log": "a372bc02d3839d734f13503838b043b2d968845cc9cb43c980486eefc53429b3",
+    "run.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "outputs.jsonl": "9e44c79c8f2343db1f33ac429ea55654b8f132064fb82275d60c98984d93d326",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "fixed-canonical.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "finish.py": "10ebb4aa0c35a8e07a24a5a0e917c979211661a5bf4529eed21bb5fd052c4023"
+  }
+}

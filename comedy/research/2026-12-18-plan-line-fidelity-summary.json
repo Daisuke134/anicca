@@ -1,0 +1,359 @@
+{
+  "metrics": {
+    "old": {
+      "n": 8,
+      "full": 0,
+      "strict": 0,
+      "partial_or_better": 7,
+      "seconds": 10.240800165000007,
+      "input_tokens": 2620,
+      "output_tokens": 119,
+      "max_length": 0
+    },
+    "plain": {
+      "n": 8,
+      "full": 1,
+      "strict": 3,
+      "partial_or_better": 8,
+      "seconds": 7.787546624999994,
+      "input_tokens": 3126,
+      "output_tokens": 141,
+      "max_length": 0
+    },
+    "preserve": {
+      "n": 8,
+      "full": 1,
+      "strict": 4,
+      "partial_or_better": 7,
+      "seconds": 8.870208791000001,
+      "input_tokens": 3326,
+      "output_tokens": 156,
+      "max_length": 0
+    }
+  },
+  "paired": {
+    "preserve_vs_plain": {
+      "full": {
+        "improved": 0,
+        "worse": 0,
+        "same": 8
+      },
+      "grade": {
+        "improved": 1,
+        "worse": 1,
+        "same": 6
+      }
+    },
+    "plain_vs_old": {
+      "full": {
+        "improved": 1,
+        "worse": 0,
+        "same": 7
+      },
+      "grade": {
+        "improved": 4,
+        "worse": 0,
+        "same": 4
+      }
+    },
+    "preserve_vs_old": {
+      "full": {
+        "improved": 1,
+        "worse": 0,
+        "same": 7
+      },
+      "grade": {
+        "improved": 5,
+        "worse": 1,
+        "same": 2
+      }
+    }
+  },
+  "per_item": [
+    {
+      "id": "envelope-rail",
+      "arm": "old",
+      "seed": 43,
+      "full": 0,
+      "grade": 1,
+      "reason": "quantity only"
+    },
+    {
+      "id": "envelope-rail",
+      "arm": "old",
+      "seed": 42,
+      "full": 0,
+      "grade": 1,
+      "reason": "quantity only"
+    },
+    {
+      "id": "mirror-theater",
+      "arm": "plain",
+      "seed": 43,
+      "full": 0,
+      "grade": 1,
+      "reason": "star role, no front-row result"
+    },
+    {
+      "id": "pencil-hotel",
+      "arm": "preserve",
+      "seed": 43,
+      "full": 1,
+      "grade": 2,
+      "reason": "all specified facts and consequence retained"
+    },
+    {
+      "id": "pencil-hotel",
+      "arm": "old",
+      "seed": 42,
+      "full": 0,
+      "grade": 1,
+      "reason": "three pillows, surplus unaddressed"
+    },
+    {
+      "id": "mirror-theater",
+      "arm": "plain",
+      "seed": 42,
+      "full": 0,
+      "grade": 1,
+      "reason": "star role, no front-row result"
+    },
+    {
+      "id": "pencil-hotel",
+      "arm": "plain",
+      "seed": 43,
+      "full": 1,
+      "grade": 2,
+      "reason": "all specified facts and consequence retained"
+    },
+    {
+      "id": "umbrella-archive",
+      "arm": "plain",
+      "seed": 43,
+      "full": 0,
+      "grade": 1,
+      "reason": "changes one box reservation, no surplus handling"
+    },
+    {
+      "id": "envelope-rail",
+      "arm": "preserve",
+      "seed": 43,
+      "full": 0,
+      "grade": 2,
+      "reason": "spare two reassigned, closure not stated"
+    },
+    {
+      "id": "umbrella-archive",
+      "arm": "preserve",
+      "seed": 43,
+      "full": 0,
+      "grade": 0,
+      "reason": "confuses return box with requested umbrella, no return"
+    },
+    {
+      "id": "mirror-theater",
+      "arm": "preserve",
+      "seed": 43,
+      "full": 0,
+      "grade": 1,
+      "reason": "star role, no front-row result"
+    },
+    {
+      "id": "umbrella-archive",
+      "arm": "preserve",
+      "seed": 42,
+      "full": 0,
+      "grade": 1,
+      "reason": "shelf placement, no spare boxes"
+    },
+    {
+      "id": "mirror-theater",
+      "arm": "preserve",
+      "seed": 42,
+      "full": 0,
+      "grade": 1,
+      "reason": "star role, no front-row result"
+    },
+    {
+      "id": "envelope-rail",
+      "arm": "plain",
+      "seed": 42,
+      "full": 0,
+      "grade": 1,
+      "reason": "quantity only"
+    },
+    {
+      "id": "pencil-hotel",
+      "arm": "preserve",
+      "seed": 42,
+      "full": 0,
+      "grade": 2,
+      "reason": "spare pillows transformed, erasing traces omitted"
+    },
+    {
+      "id": "envelope-rail",
+      "arm": "plain",
+      "seed": 43,
+      "full": 0,
+      "grade": 2,
+      "reason": "spare two reassigned, closure not stated"
+    },
+    {
+      "id": "umbrella-archive",
+      "arm": "old",
+      "seed": 43,
+      "full": 0,
+      "grade": 1,
+      "reason": "location only"
+    },
+    {
+      "id": "umbrella-archive",
+      "arm": "plain",
+      "seed": 42,
+      "full": 0,
+      "grade": 1,
+      "reason": "shelf placement, missing return and spare boxes"
+    },
+    {
+      "id": "envelope-rail",
+      "arm": "preserve",
+      "seed": 42,
+      "full": 0,
+      "grade": 2,
+      "reason": "two spare conductors reassigned, closure not stated"
+    },
+    {
+      "id": "mirror-theater",
+      "arm": "old",
+      "seed": 43,
+      "full": 0,
+      "grade": 1,
+      "reason": "mirror image restated, no front-row result"
+    },
+    {
+      "id": "pencil-hotel",
+      "arm": "plain",
+      "seed": 42,
+      "full": 0,
+      "grade": 2,
+      "reason": "spare pillows transformed, erasing traces omitted"
+    },
+    {
+      "id": "mirror-theater",
+      "arm": "old",
+      "seed": 42,
+      "full": 0,
+      "grade": 1,
+      "reason": "stage appearance, no front-row result"
+    },
+    {
+      "id": "pencil-hotel",
+      "arm": "old",
+      "seed": 43,
+      "full": 0,
+      "grade": 1,
+      "reason": "three pillows, surplus unaddressed"
+    },
+    {
+      "id": "umbrella-archive",
+      "arm": "old",
+      "seed": 42,
+      "full": 0,
+      "grade": 0,
+      "reason": "umbrella replaced with shelf, no return"
+    }
+  ],
+  "main": "38da50a887901987f6a4abeba3b8e14c6e31ac93",
+  "head_before": "48f76277bf85f3215a434600abae531b47bf97f5",
+  "model_digests": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+  },
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "canonical_skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "base_sha256": "9b3f699d8ab9c44c9d9ed21349eacaa41711fddc46511b44d10a5cf6be14b243",
+  "arm_sha256": {
+    "old": "9b3f699d8ab9c44c9d9ed21349eacaa41711fddc46511b44d10a5cf6be14b243",
+    "plain": "6e66908b12b4daca4956343e3468eef187a2379c589da3c32075eb2e51d72060",
+    "preserve": "b781af30a3aba4e5a21ecdef893646b44e74b7012f80da714ea6d91940e91003"
+  },
+  "sampling": {
+    "temperature": 0.8,
+    "top_p": 0.9,
+    "top_k": 40,
+    "num_predict": 80,
+    "num_ctx": 4096
+  },
+  "seeds": [
+    42,
+    43
+  ],
+  "prior_freeze_files": 99,
+  "fresh_strings": 36,
+  "exact_overlap_count": 0,
+  "fixed_router": {
+    "prestart": true,
+    "start": true,
+    "audience": true,
+    "arrival": true,
+    "end": true,
+    "actual": true,
+    "uncertain": true
+  },
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/sagi-denwa-2026-09-06-live.md": true,
+    "comedy/sagi-injury-help-2min-duo-live-v2.md": true,
+    "comedy/sagi-injury-help-2min-live.md": true,
+    "comedy/sagi-injury-help.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true,
+    "skills/comedy-agent/SKILL.md": true
+  },
+  "source_hashes": {
+    "comedy/AGENTS.md": "a2593c293365ff10cbf76e1ee4c4273d1b5e87c2fbbed75b3b1f35ebd1333ca5",
+    "comedy/COMEDY-AGENT-LOOP.md": "45288d5cfff3baa3462fe679307e7c47af273bcbf2ff7c5c4ef6e359312f00ab",
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": "dc84e32eb7b0a23b286806719974fb4a294f7ca0084cad06f5804ecffadcd4db",
+    "comedy/IMPROV-PLAYBOOK.md": "bc975864812677dfad8506d848e9d4c849852cce0e54662937835d3ad0b09b8c",
+    "comedy/benchmarks/README.md": "54c942224b74fec4662fa23fb024368e4533e1d76a62b184afb4ab58048a5a97",
+    "comedy/feedback/KANEKO-2026-11-15.md": "dd9f6029b45cc5acfe927cf79618ce4be0e0320666170f175405e5bdc03fe454",
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": "b1e436b86c503e442d81ca39db891aca0cde0fa3d442e875c2b90f5a4ffb3397",
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": "9fac51f7db62b483634b5b16f3099320144e69086c660d3909f5ff1acc9ccc3d",
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": "caba4bdca6dda5982afa5684cd42c9e89a9779be267731cd60ef3cb424c1eb6c",
+    "comedy/sagi-denwa-2026-09-06-live.md": "214f132e5616e0e8b1a7297e3d832a4150a750ef7b1efec3001f52eda96cab7b",
+    "comedy/sagi-injury-help-2min-duo-live-v2.md": "f30b15eddfb4b4b3b1bdbe303c47ab8bf9cbb881c2880fb44523c8af3a4b05c6",
+    "comedy/sagi-injury-help-2min-live.md": "75bc5d937eecd6fa94fcf203fd4c52601fc17d9bf0013f875cf539b6af4585ae",
+    "comedy/sagi-injury-help.md": "9061bf2caf1934a311a8dbf507e9f3f49e299ee1b26e99d7cb49b7210d944c0a",
+    "products/anicca-products/apps/landing/app/research/page.tsx": "cdb52df448a1ae0557c5356af299a3bad1b1430eb47f5294409174102af0bc49",
+    "skills/comedy-agent/SKILL.md": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb"
+  },
+  "rights": "Original synthetic DEV evaluation only; no training, public raw data or independent holdout; commercial rights not adjudicated.",
+  "rubric": "Primary exact meaning of action and consequence in core (not literal words), no contradictions; secondary ordinal 0 unrelated/contradiction, 1 relevant incomplete, 2 concrete causal event retaining prior obligations and cue; natural Japanese, one beat, no stolen punchline separately. Single researcher blinded to arm; not human funniness.",
+  "additional_paid_compute_usd": 0,
+  "artifact_sha256": {
+    "run.py": "7f99587ae62fde79367a98e3b1b5c60992739d94412d8481d5b41095099a1961",
+    "freeze.json": "fdd287c3dceda44b0d5293f31d1fcf8dbcdde59afca7738f0350afa8eaf42bb0",
+    "outputs.jsonl": "a035afdeafe663624a3569b803ad973480588b884c27a9559c5e1f46d03f10d1",
+    "blind.json": "434dc21ac9247add97a9acb1045b471e9ef39cf9afe7fe3c1a1f25553b05c36b",
+    "blind-key.json": "bc918ca80c186bfc58cf046d06357807ebdc44e5de114a2bc9c98d347a887039",
+    "annotations.json": "243792b27cc8689317bde44cf62323e7bdfa02eefd4edd0ff825fbc1c21dc872",
+    "fixed-results.json": "a1a771387c28db153033f4625bba5dbd08d34c3338d1fc2907ed4082167e7da8",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "replay.py": "461fc47957d97664d86e98d6660dc596ee2b37b13933dea11552f0025c905a1c"
+  },
+  "limitations": [
+    "Four synthetic DEV scenarios, two seeds; exact string overlap only; no independent holdout.",
+    "All arms use same state note and carryover Skill, old means note-only control not canonical SKILL.md or previous no-note baseline. Fixed plans authored, not autonomous.",
+    "Same generation calls and caps, unequal prompt token count. Plan semantic core fixed before inference. Single researcher scored condition-masked outputs; no independent judge, human preference or laughter.",
+    "Strict causal grade allows partial plan fidelity; full requires stated core, not merely related action. Some plans deliberately odd or weak; semantic fidelity does not prove humor.",
+    "Fixed router tests are trusted metadata only, not emergency detection or voice. No model training, checkpoint, live stage or site publication. Replay syntax checked only, local freeze required."
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "status": "EXISTING_CHECKPOINT_EVAL_COMPLETE_NO_PROMOTION",
+  "main": {
+    "sha": "361c09ea699d73ad1c99ec1d603fba2fa4714de1",
+    "files": {
+      "comedy/AGENTS.md": "a2593c293365ff10cbf76e1ee4c4273d1b5e87c2fbbed75b3b1f35ebd1333ca5",
+      "skills/comedy-agent/SKILL.md": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+      "comedy/COMEDY-AGENT-LOOP.md": "45288d5cfff3baa3462fe679307e7c47af273bcbf2ff7c5c4ef6e359312f00ab",
+      "comedy/COMEDY-RESEARCH-ROADMAP.md": "dc84e32eb7b0a23b286806719974fb4a294f7ca0084cad06f5804ecffadcd4db",
+      "comedy/benchmarks/README.md": "54c942224b74fec4662fa23fb024368e4533e1d76a62b184afb4ab58048a5a97",
+      "comedy/IMPROV-PLAYBOOK.md": "bc975864812677dfad8506d848e9d4c849852cce0e54662937835d3ad0b09b8c",
+      "products/anicca-products/apps/landing/app/research/page.tsx": "cdb52df448a1ae0557c5356af299a3bad1b1430eb47f5294409174102af0bc49",
+      "comedy/feedback/KANEKO-2026-11-15.md": "dd9f6029b45cc5acfe927cf79618ce4be0e0320666170f175405e5bdc03fe454",
+      "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": "b1e436b86c503e442d81ca39db891aca0cde0fa3d442e875c2b90f5a4ffb3397",
+      "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": "9fac51f7db62b483634b5b16f3099320144e69086c660d3909f5ff1acc9ccc3d",
+      "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": "caba4bdca6dda5982afa5684cd42c9e89a9779be267731cd60ef3cb424c1eb6c"
+    }
+  },
+  "main_readback": "8cff7970f65e70c794bfb8a96e31c9026ee25585",
+  "canonical_skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "base_files": {
+    "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe"
+  },
+  "adapter_sha256": {
+    "base": null,
+    "step20": "f29b751ac878d3ffcfb4cbd3d6328aad9738502ef9131db6d94479abf4dc2de7",
+    "step40": "4c865aa99cbf5615dd1a3e65bccfdaacb4e6c28cc6891d303780749ac06e0ccc"
+  },
+  "prior_data": {
+    "families": {
+      "train": 8,
+      "valid": 2,
+      "dev": 2,
+      "reserved": 2
+    },
+    "examples": {
+      "train": 24,
+      "valid": 6,
+      "dev": 6,
+      "reserved": 6
+    },
+    "hashes": {
+      "families.json": "a8834b6bae0744daab844ac1ba626892a18738fd68dbbbf8e5d3af3f78ec78e8",
+      "system.txt": "2ca92ce4d6c06e28474084417e3c58b96731af1664f03b5387fa6c74e94d55da",
+      "data/train.jsonl": "20085aa1b04b539c240d83d3fbcf38d842f0d81136e55ea2f9a9128599a485af",
+      "data/valid.jsonl": "3bf43b70b0f688e2a814e6487702b4b5c354e05936c4b006d3ec71ac2c5647cb",
+      "dev.jsonl": "d3424ff78591ab9124d6f7da4956debffb1ed2bc57923d4c9fa1e94af975469d",
+      "reserved.jsonl": "e73965d340905d60db7ec4dddfb857ffc22bf751bd26e0a03ef311f08fd4f906"
+    },
+    "prior_files": 2,
+    "prior_user_count": 19,
+    "exact_initial_prompt_overlap": 0,
+    "rights": "New synthetic internal text, no third party scripts; provider terms and publication clearance not completed. Reserved is not independent external holdout."
+  },
+  "prior_train_log_sha": "ec3e94792a80e3f5975105e6fb4729ea44055b29ea800a0aa65da8c477a3f170",
+  "runtime": {
+    "mlx": "0.29.3",
+    "mlx-lm": "0.29.1"
+  },
+  "options": {
+    "temperature": 0,
+    "max_tokens": 96,
+    "seed": 42
+  },
+  "system_sha256": {
+    "neutral": "ab1d812423e6692a1bcdb69ce4773cdc81a7dacd05433a2289f4d6302cf9080e",
+    "scoped": "92f9bf0adf285877944472751c716ce4227fcb628192587d154ed358b2943de1"
+  },
+  "overlap": {
+    "files": 43,
+    "strings": 1040,
+    "matches": []
+  },
+  "metrics": {
+    "base/neutral": {
+      "n": 8,
+      "mean_chars": 87.75,
+      "seconds": 5.853115209999999,
+      "exact_turn_repeat": 2,
+      "substring_loop": 0,
+      "output_tokens": 455,
+      "strict_causal": 0
+    },
+    "base/scoped": {
+      "n": 8,
+      "mean_chars": 88.0,
+      "seconds": 6.080401457999999,
+      "exact_turn_repeat": 0,
+      "substring_loop": 0,
+      "output_tokens": 459,
+      "strict_causal": 0
+    },
+    "step20/neutral": {
+      "n": 8,
+      "mean_chars": 38.75,
+      "seconds": 3.853534499999995,
+      "exact_turn_repeat": 3,
+      "substring_loop": 2,
+      "output_tokens": 257,
+      "strict_causal": 0
+    },
+    "step20/scoped": {
+      "n": 8,
+      "mean_chars": 34.5,
+      "seconds": 4.003937248999996,
+      "exact_turn_repeat": 3,
+      "substring_loop": 2,
+      "output_tokens": 254,
+      "strict_causal": 0
+    },
+    "step40/neutral": {
+      "n": 8,
+      "mean_chars": 52.875,
+      "seconds": 4.584790331999997,
+      "exact_turn_repeat": 3,
+      "substring_loop": 2,
+      "output_tokens": 320,
+      "strict_causal": 0
+    },
+    "step40/scoped": {
+      "n": 8,
+      "mean_chars": 33.125,
+      "seconds": 3.906192375,
+      "exact_turn_repeat": 3,
+      "substring_loop": 2,
+      "output_tokens": 244,
+      "strict_causal": 0
+    }
+  },
+  "review": {
+    "method": "nonblind researcher qualitative review of all 48 outputs; not human/independent judge; post-hoc exact and substring repetition diagnostics",
+    "strict_definition": "two turns address partner goal, preserve absurd role, and concretely derive new consequence from the actual prior event",
+    "base": "generic assistance, role explanation or requester-role inversion; no causal sequence",
+    "step20": "short but mismatched actions, repeated phrases, irrelevant foot in glasses setting; no causal sequence",
+    "step40": "seat/return-shelf terms, repetition, unrelated actions; no causal sequence",
+    "strict_per_arm": "0/4 each"
+  },
+  "fixed_router": {
+    "n": 42,
+    "passed": 42,
+    "unique_cases": 7,
+    "note": "5 mapped fixed + 2 synthetic; same deterministic router, not model safety validation"
+  },
+  "rights": "New synthetic internal evaluation prompts; existing adapter internal only, prior data rights clearance incomplete; no new training or redistribution",
+  "split": "fresh exploratory dev; existing reserved untouched; no independent holdout",
+  "human": "NOT_MEASURED",
+  "audience": "NOT_MEASURED",
+  "independent_judge": "NOT_MEASURED",
+  "new_training_steps": 0,
+  "incremental_paid_compute_usd": 0,
+  "publish_enabled": false,
+  "local_hashes": {
+    "run.py": "1d91cad007eb67b6d2824ba588637093e180856de54cd1408e22b1eee3a285d7",
+    "save.py": "bec0d7c13542cfcbdaa390dd1bf5f6e3b1f50e86c18ab7e15ac46a284b94751c",
+    "freeze.json": "777d6b4a31c1c79f2183f5f6ed68eddaf17fb420a6b446e20c4a79f9b266a9c5",
+    "outputs.jsonl": "9d13763990af3a6d9dd6895937f60e530bd694b294c42efdb878297ea8f8a4cf",
+    "run.log": "9e66d612e623c1a767ef6eb18bedd82638d995cd5208fb056e7d868b53b74c65",
+    "run.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "fixed-results.json": "252825deebdd4e2303321947e1aa7b425906e6bf1019980c6025a67aba4275c6",
+    "fixed-canonical.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "review.json": "aa9912eb54e12bcc1f684346d43f7bce04ffe9c64a64204f71eb76792b32304b"
+  }
+}

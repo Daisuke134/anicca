@@ -1,0 +1,19 @@
+# Context selection pilot (2026-12-14 JST) — negative generation result
+Main fixed at d007136ca1d74de1a86a4211c8815ecd73cb3b8a. Nine required source files read back, all byte-identical to last cycle; feedback directory contains no newer named feedback than Dec 6. Prior candidate tree read from draft PR #9924. No active skill or script change.
+
+Hypothesis: selecting only role/causal rules rather than the full mixed stage/research document reduces irrelevant format copying and improves correction-conditioned generation. Same user text and tokenizer/chat template; full canonical Skill, neutral role instruction, compact candidate causal instruction. The compact arm is a manually authored abstraction, not automated extraction or equal-length compression. Base and response-only LoRA from mask pilot, same revision, greedy, max 64 tokens. 14 prompts (8 new dev across 4 correction-swap pairs, 4 reused dev, 2 known fixed free-generation regression) x 3 prompts x 2 models = 84 actual MLX generations; exit 0. No training, no paid compute/API, electricity not measured. Source, task, prompt, skill, adapter and raw result hashes recorded. New original synthetic dev has zero normalized exact user-text matches against prior mask train+valid; semantic or repo-wide contamination not audited, no independent holdout.
+
+| Model / prompt | Mean input tokens | Mean generation seconds | Image prefix on new dev /8 | Partner labels /8 | Identical correction pairs /4 |
+|---|---:|---:|---:|---:|---:|
+| base/full | 4666.2 | 1.903 | 0 | 8 | 1 |
+| base/neutral | 92.2 | 0.458 | 0 | 0 | 0 |
+| base/compact | 142.2 | 0.640 | 0 | 6 | 1 |
+| response/full | 4666.2 | 2.103 | 8 | 0 | 4 |
+| response/neutral | 92.2 | 0.461 | 0 | 0 | 0 |
+| response/compact | 142.2 | 0.426 | 0 | 2 | 0 |
+
+Compact reduces mean input tokens by 96.95%, but neutral is even shorter. Full response adapter produced Markdown image prefixes on all 8 new dev prompts, eliminated by both short prompts; full base writes partner labels on all 8, compact base still 6/8. Four of four full response correction pairs produced exactly identical output; compact and neutral 0/4, but unequal outputs do not demonstrate causal understanding. The nonblind researcher LLM review applies a strict conjunction: one AI role line, accept correction, derive new concrete consequence from invariant. All six arms 0/8 new-dev strict passes and 0/2 fixed free-generation passes. One neutral response has an ambiguous new event but fails strict role and continuity. No human preference, audio, actual laughter, safety or live stage evaluation. Fixed regression coverage is only two free-generation cases; router gates not retested here. Existing router and live contract must remain separate and unchanged.
+
+Decision: REJECT promotion; keep compact abstraction as candidate only. Next test structured true chat history vs flattened text with a minimal invariant plus one disjoint original demonstration, freeze length-matched controls and separate holdout. Stronger local model unavailable in HF cache (only Qwen2.5-0.5B-Instruct found); do not claim external model calls. Related prior work: LongLLMLingua (ACL 2024), https://aclanthology.org/2024.acl-long.91/ ; not reproduced and not comedy evidence.
+
+Local run: ~/comedy-cycle-20261214-context-wGODUV/ (run.py, prepare.py, frozen task/prompt files, logs, raw results, summary, source snapshot). Replay script requires that local frozen snapshot and previously trained adapter; raw protected regressions, raw outputs, data and adapter not bundled in public repository because release rights and provider terms are not verified. Code compiled, original run executed; published replay variant not rerun. Site route located read-only at products/anicca-products/apps/landing/app/research/page.tsx; no site publication. publish_enabled=false.
