@@ -40,6 +40,25 @@ class LiveLeaseContractTest(unittest.TestCase):
         self.assertLess(teardown.index("pendingStop = nil"), teardown.index("notify?()"))
         self.assertIn('appendingPathComponent("manager/voice/live/stop")', code)
 
+    @unittest.skipUnless(shutil.which("swift"), "host Swift toolchain not available")
+    def test_start_request_outlasts_relay_but_is_bounded(self):
+        code = SESSION.read_text()
+        start = code.index("var request = URLRequest(", code.index("private func brokerAnswer("))
+        end = code.index("config.waitsForConnectivity", start)
+        probe = r'''
+import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
+struct Client { let baseURL = URL(string: "https://example.invalid")! }
+let client = Client(), sdp = "fixture", locale = "en", credential = "fixture"
+''' + code[start:end] + '''
+print(Int(request.timeoutInterval), Int(config.timeoutIntervalForResource))
+'''
+        result = subprocess.run(["swift", "-"], input=probe, capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "18 18")
+
     @unittest.skipUnless(shutil.which("swiftc"), "host Swift toolchain not available")
     def test_native_monotonic_bound_and_bad_json(self):
         code = SESSION.read_text()
