@@ -58,6 +58,10 @@ Right now, **`ManagerBench` has 0 real Anicca app intervention cases**. All exis
 
 ## 3. Canonical Data Contract (v2 Schema)
 
+iOS sends `X-Anicca-Record-Scope: account-v2` on member uploads from its per-account
+queue, including decisions, observations and consent withdrawals. The relay contract
+is in [MINIMAL_RELAY.md](../../../products/anicca-products/apps/api/MINIMAL_RELAY.md#signed-in-decision-records-and-withdrawal).
+
 ### 3.1 `intervention_decided` Record (`models/manager/product/decision_records.py`)
 
 Every decision point on `home`, `push`, `chat`, or `poyo_tap` MUST emit one immutable, replay-safe record **before** any UI/push delivery occurs.

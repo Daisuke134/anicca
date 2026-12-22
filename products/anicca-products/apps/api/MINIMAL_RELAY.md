@@ -37,6 +37,13 @@ by body parsing before the handler are outside these counts.
 
 ## Signed-in decision records and withdrawal
 
+Member requests must carry exactly one `X-Anicca-Record-Scope: account-v2` header.
+This marks a client with a per-account queue. It is not proof of identity. Require
+the verified member JWT for decisions, observations and withdrawals alike. Reject
+unmarked or mismatched member requests with 401 before forwarding, so a legacy
+device-wide queue cannot be attributed to the signed-in member. Guest uploads,
+including withdrawals, keep their existing authentication and Manager validation.
+
 POST /api/manager/decision-records and /manager/decision-records use the same member
 verification as chat with a separate ANICCA_RECORD_MEMBER_JWT_SECRET reference to
 the API member signing key. Keep this reference unset until the upstream accepts

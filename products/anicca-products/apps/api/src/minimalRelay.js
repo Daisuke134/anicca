@@ -8,10 +8,16 @@ import { createManagerChat, scopedUser, verifyApiMember } from './managerChat.js
 export function createMinimalRelay() {
   const app = express();
   const chat = createManagerChat();
-  const manager = managerRouter((req, res) =>
-    req.method === 'POST' && req.path === '/decision-records'
-      ? scopedUser(req, res, process.env.ANICCA_RECORD_MEMBER_JWT_SECRET)
-      : requireAuth(req, res));
+  const manager = managerRouter(async (req, res) => {
+    if (req.method !== 'POST' || req.path !== '/decision-records') return requireAuth(req, res);
+    const user = await scopedUser(req, res, process.env.ANICCA_RECORD_MEMBER_JWT_SECRET);
+    // A legacy device-wide queue can contain another account's withdrawal.
+    if (user?.tokenType === 'member' && req.get('X-Anicca-Record-Scope') !== 'account-v2') {
+      res.status(401).json({ error: 'Account-scoped queue required' });
+      return null;
+    }
+    return user;
+  });
   app.disable('x-powered-by');
   app.use(['/api/manager/voice/live', '/manager/voice/live'], voiceRouter(verifyApiMember));
   app.use(express.json({ limit: '64kb' }));
