@@ -179,8 +179,8 @@ class TestInternalFlight(unittest.TestCase):
         self.assertEqual((self.root / "attempts").read_text().splitlines(),
                          ["export None False", "altool", "altool"])
 
-    def test_1_12_6_uses_macos_26(self):
-        self.assertEqual(self.runner, "${{ inputs.marketing_version == '1.12.6' && 'macos-26' || 'macos-15' }}")
+    def test_1_12_6_uses_intel_image(self):
+        self.assertEqual(self.runner, "${{ inputs.marketing_version == '1.12.6' && 'macos-15-intel' || 'macos-15' }}")
 
     def test_archive_uses_no_apple_account_for_internal_only(self):
         self.tool("xcodebuild", 'printf "%s\\n" "$@" > archive.args')

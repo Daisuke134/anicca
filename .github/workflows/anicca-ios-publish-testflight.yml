@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   publish_testflight:
-    runs-on: ${{ inputs.marketing_version == '1.12.6' && 'macos-26' || 'macos-15' }}
+    runs-on: ${{ inputs.marketing_version == '1.12.6' && 'macos-15-intel' || 'macos-15' }}
     timeout-minutes: 90
     defaults:
       run:
