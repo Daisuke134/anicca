@@ -14,10 +14,12 @@ test("anicca catalog --json lists company domains and eval commands", () => {
   const data = JSON.parse(out);
   assert.equal(data.ok, true);
   assert.equal(data.cli, "anicca");
-  assert.equal(data.version, "0.2.0");
+  assert.equal(data.version, "0.3.0");
   assert.ok(data.commands.some((c) => c.command === "eval list" && c.available === true));
   assert.ok(data.commands.some((c) => c.command === "outreach audit" && c.available === true));
   assert.ok(data.commands.some((c) => c.command === "mcp manifest" && c.available === true));
+  assert.ok(data.commands.some((c) => c.command === "ops loop" && c.available === true));
+  assert.ok(data.commands.some((c) => c.command === "ops fuel" && c.available === true));
 });
 
 test("anicca eval list --json discovers Harbor ManagerBench tasks and verifiers adapter", () => {

@@ -70,6 +70,38 @@ const REGISTRY = [
   },
   {
     domain: "ops",
+    command: "ops loop",
+    description: "Run Life Manager autonomous loop CLI (legacy lm-loop)",
+    path: "bin/lm-loop",
+    runner: "bash",
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
+    domain: "ops",
+    command: "ops merge",
+    description: "Run merge-when-green automation CLI",
+    path: "bin/merge-when-green",
+    runner: "bash",
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
+    domain: "ops",
+    command: "ops fuel",
+    description: "Run token/compute fuel-watch CLI",
+    path: "bin/fuel-watch.py",
+    runner: "python3",
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
+    domain: "ops",
+    command: "ops effect",
+    description: "Run real-world effect-watch CLI",
+    path: "bin/effect-watch.py",
+    runner: "python3",
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
+    domain: "ops",
     command: "ops status",
     description: "Run CEO status CLI",
     path: "bin/ceo-status.sh",
@@ -176,7 +208,7 @@ function buildMcpManifest() {
     protocol: "mcp",
     server: {
       name: "anicca-company-cli",
-      version: "0.2.0",
+      version: "0.3.0",
       payment_hint: "x402/AP2 ready ($0.01-$0.50/call for external pre-flight checks)",
     },
     tools: getCatalog().map((c) => ({
@@ -303,7 +335,7 @@ export function runCli(argv) {
   const [domain, action, ...rest] = args;
 
   if (!domain || domain === "--help" || domain === "-h" || domain === "help" || domain === "catalog") {
-    printOut({ ok: true, cli: "anicca", version: "0.2.0", commands: getCatalog() }, asJson);
+    printOut({ ok: true, cli: "anicca", version: "0.3.0", commands: getCatalog() }, asJson);
     return 0;
   }
 
