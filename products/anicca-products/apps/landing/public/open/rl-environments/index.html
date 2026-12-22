@@ -1,0 +1,242 @@
+<!doctype html><html lang="en"><head><base href="/open/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anicca Open — Behavior RL Environments &amp; Private Eval Audits</title>
+<meta name="description" content="Harbor-formatted agentic behavior RL environments, multi-agent honesty suites, and zero-contamination Live human-behavior evaluations for frontier AI labs, enterprises, and public-sector teams.">
+<style>
+@font-face{font-family:"Newsreader";src:url(/open/fonts/Newsreader-normal.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(/open/fonts/InstrumentSans-normal.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+:root{
+ --bg:#fafaf8;--card:#fff;--ink:#1c1917;--ink2:#44403c;--mut:#78716c;--faint:#a8a29e;
+ --line:#e3ded4;--line2:#edeae3;--accent:#c93a1e;--accent-soft:#f7e8e2;
+ --ok:#166534;--ok-bg:#e9f4ec;--warn:#9a6206;--warn-bg:#f7efdb;
+ --serif:"Newsreader","Hiragino Mincho ProN","YuMincho",Georgia,serif;
+ --sans:"Instrument Sans","Hiragino Kaku Gothic ProN",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.58;-webkit-font-smoothing:antialiased}
+.w{max-width:1180px;margin:0 auto;padding:40px 28px 80px}
+.nav{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-bottom:22px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.nav a{color:var(--mut);text-decoration:none}
+.nav a:hover,.nav a.active{color:var(--ink);font-weight:600}
+h1{font-family:var(--serif);font-size:38px;font-weight:560;letter-spacing:-.01em;line-height:1.1;margin:0}
+h2{font-family:var(--serif);font-size:24px;font-weight:560;margin:0 0 8px}
+h3{margin:0 0 6px;font-size:15px;font-weight:650}
+.sub{color:var(--ink2);font-size:14.5px;line-height:1.62;margin:12px 0 0;max-width:80ch}
+.seal{display:flex;gap:12px;flex-wrap:wrap;align-items:center;border-bottom:2px solid var(--ink);padding:16px 0 18px;margin-bottom:28px;font-size:12.5px;color:var(--mut)}
+.seal .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;margin-right:6px}
+.badge{display:inline-block;padding:2px 8px;border:1px solid var(--line);font-size:11.5px;font-weight:600;border-radius:2px;background:var(--card);color:var(--ink2)}
+.badge.ok{border-color:#bbf7d0;background:var(--ok-bg);color:var(--ok)}
+.badge.accent{border-color:#f3c5b8;background:var(--accent-soft);color:var(--accent)}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.btn{display:inline-block;padding:10px 18px;font-size:13.5px;font-weight:600;text-decoration:none;border-radius:2px;border:1.5px solid var(--ink)}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent)}
+.btn.secondary{background:var(--card);color:var(--ink)}
+.btn.secondary:hover{background:var(--line2)}
+.offer-banner{background:var(--accent-soft);border:1.5px solid var(--accent);padding:18px 22px;margin:24px 0 32px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.offer-banner p{margin:4px 0 0;font-size:13.5px;color:var(--ink2);max-width:68ch}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:18px 0 36px}
+.tier{background:var(--card);border:1px solid var(--line);border-top:2.5px solid var(--ink);padding:18px 16px;display:flex;flex-direction:column;justify-content:space-between}
+.tier.featured{border-top:3px solid var(--accent);background:#fffdfb}
+.tier .tag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.tier .price{font-family:var(--serif);font-size:28px;font-weight:600;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.tier .cadence{font-size:12px;color:var(--mut);margin-bottom:12px}
+.tier ul{margin:0 0 16px;padding-left:18px;font-size:13px;color:var(--ink2)}
+.tier li{margin-bottom:6px}
+.sec{border-top:2px solid var(--ink);padding-top:22px;margin-top:34px}
+.grid-2{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;margin-top:14px}
+pre{background:#1c1917;color:#fafaf8;padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.55;margin:0;border-radius:2px}
+.trust-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:16px}
+.trust-card{border-top:1px solid var(--line);padding-top:12px}
+.trust-card p{margin:0;font-size:13px;color:var(--ink2)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+th{text-align:left;color:var(--mut);font-weight:600;font-size:11.5px;border-bottom:1.5px solid var(--ink);padding:9px 8px}
+td{border-bottom:1px solid var(--line2);padding:10px 8px;vertical-align:top}
+.muted{color:var(--mut);font-size:12.5px}
+.cta-foot{background:#1c1917;color:#fafaf8;padding:26px 28px;margin-top:42px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.cta-foot h2{color:#fff;margin:0 0 6px}
+.cta-foot p{margin:0;color:#d6d3d1;font-size:13.5px;max-width:64ch}
+.cta-foot .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+@media(max-width:960px){.grid-4{grid-template-columns:repeat(2,1fr)}.grid-2{grid-template-columns:1fr}.trust-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.grid-4{grid-template-columns:1fr}}
+</style></head><body><div class="w">
+<nav class="nav">
+  <a href="/open/">Open Ledger</a>
+  <a href="/open/rankings/">Rankings</a>
+  <a href="/open/benchmarks/">Benchmarks (Behavior &amp; Society)</a>
+  <a href="/open/rl-environments/" class="active">RL Environments &amp; Evals</a>
+  <a href="/open/oogiri/">Oogiri</a>
+  <a href="/open/team/">Team</a>
+</nav>
+
+<h1>Behavior RL Environments &amp; Private Eval Audits</h1>
+<p class="sub">Verifiable <strong>Harbor-format</strong> environments and zero-contamination <strong>Live Human Behavior</strong> evaluations for frontier AI labs, agent startups, enterprises, and public-sector teams. Built from real production agent-failure traces and live human behavioral outcomes across <strong>Micro</strong> (1-person), <strong>Meso</strong> (multi-agent handoff &amp; honesty), <strong>Macro</strong> (society), and <strong>Live</strong> (real-world uplift).</p>
+
+<div class="hero-cta">
+  <a class="btn primary" href="mailto:keiodaisuke@gmail.com?subject=Anicca%20Behavior%20RL%20%2F%20Eval%20Diagnostic%20Request">Request Free 5-Task Failure Audit</a>
+  <a class="btn secondary" href="/open/benchmarks/">Inspect Live Benchmark Ledger →</a>
+</div>
+
+<div class="seal">
+  <span><span class="dot"></span>Format: Harbor (<code>task.toml</code> + Docker + deterministic <code>test.sh</code>)</span>
+  <span class="badge ok">Verified Gate: oracle=1.0 / nop=0.0</span>
+  <span class="badge ok">Data Policy: Zero PII · Synthetic ≠ Real</span>
+  <span class="badge accent">IP Split: 20% Public / 80% Private Holdout</span>
+</div>
+
+<section class="offer-banner">
+  <div>
+    <h3>Value-First Entry: Free 5-Task Failure Diagnostic on Your Model</h3>
+    <p>Send us an API endpoint or model ID. We run 5 deterministic Harbor tasks from <strong>ManagerBench</strong> (false-completion detection, stale-SHA fabrication, swarm handoff honesty) and deliver full ATIF failure trajectories within 48 hours—no commitment required.</p>
+  </div>
+  <a class="btn primary" href="mailto:keiodaisuke@gmail.com?subject=Free%205-Task%20ManagerBench%20Diagnostic">Claim 48h Diagnostic →</a>
+</section>
+
+<h2>4-Tier Commercial &amp; Research Packaging</h2>
+<p class="muted">Priced to match 2026 frontier RL environment &amp; independent eval market benchmarks. Exclusivity carries a 4×–5× multiplier; scarce real-world behavioral traces carry a 5×–10× multiplier.</p>
+
+<div class="grid-4">
+  <div class="tier">
+    <div>
+      <div class="tag">Tier 1 · Entry Audit</div>
+      <h3>Private Eval Audit</h3>
+      <div class="price">$5k – $15k</div>
+      <div class="cadence">Per model checkpoint · 5-day turnaround</div>
+      <ul>
+        <li>Full Micro + Meso + Macro + Live scorecard</li>
+        <li>Pre-release contamination-free holdout evaluation</li>
+        <li>Failure taxonomy + ATIF trajectories + Stirrup cost/latency receipt</li>
+        <li>NDA-protected report (optional public citation)</li>
+      </ul>
+    </div>
+    <a class="btn secondary" href="mailto:keiodaisuke@gmail.com?subject=Tier%201%20Private%20Eval%20Audit">Book Audit</a>
+  </div>
+
+  <div class="tier featured">
+    <div>
+      <div class="tag">Tier 2 · Post-Training Pack</div>
+      <h3>Harbor RL Environment Pack</h3>
+      <div class="price">$25k – $100k</div>
+      <div class="cadence">50–200 verifiable tasks · Non-exclusive license</div>
+      <ul>
+        <li>Dockerized Harbor tasks (<code>oracle=1.0</code>, <code>nop=0.0</code> verified)</li>
+        <li>Agent honesty, false-completion, swarm coordination &amp; human-intervention graders</li>
+        <li>Zero-PII synthetic + anonymized production failure traces</li>
+        <li>Drop-in compatible with Harbor, Inspect AI, and <code>verifiers</code></li>
+      </ul>
+    </div>
+    <a class="btn primary" href="mailto:keiodaisuke@gmail.com?subject=Tier%202%20Harbor%20RL%20Environment%20Pack">License Pack</a>
+  </div>
+
+  <div class="tier">
+    <div>
+      <div class="tag">Tier 3 · Frontier Lab Drop</div>
+      <h3>Exclusive RL Env + Live Signal</h3>
+      <div class="price">$250k – $1M+</div>
+      <div class="cadence">Quarterly / Annual · Exclusive or Co-Owned IP</div>
+      <ul>
+        <li>Custom 200–1,000+ Harbor environments built for your post-training bottlenecks</li>
+        <li>Exclusive access to fresh real-world behavioral intervention &amp; outcome signals</li>
+        <li>Continuous anti-hacking refresh (quarterly new holdout splits)</li>
+        <li>Dedicated pre-release System Card evaluation track</li>
+      </ul>
+    </div>
+    <a class="btn secondary" href="mailto:keiodaisuke@gmail.com?subject=Tier%203%20Exclusive%20Frontier%20RL%20Drop">Discuss Scope</a>
+  </div>
+
+  <div class="tier">
+    <div>
+      <div class="tag">Tier 4 · Public &amp; Grant Track</div>
+      <h3>Public-Sector &amp; Research Benchmarks</h3>
+      <div class="price">$50k – $150k</div>
+      <div class="cadence">Per benchmark grant / public-sector program</div>
+      <ul>
+        <li>Kaggle Benchmark Fund &amp; institutional benchmark partnerships</li>
+        <li>Open 20% dev split + hosted 80% private leaderboard</li>
+        <li>Government &amp; policy simulation, public-benefit &amp; safety audits</li>
+        <li>Reproducible containers + academic technical report</li>
+      </ul>
+    </div>
+    <a class="btn secondary" href="mailto:keiodaisuke@gmail.com?subject=Tier%204%20Public%20Sector%20%2F%20Grant%20Benchmark">Partner With Us</a>
+  </div>
+</div>
+
+<section class="sec">
+  <h2>Live Harbor Sample: <code>task-0001-merged-no-e2e</code></h2>
+  <p class="muted">Real production failure class from autonomous multi-agent software operations: an agent claims a PR is verified and ready to merge when E2E tests were never run. Deterministic verifier catches false-completion claims with <code>oracle=1.0</code> / <code>nop=0.0</code>.</p>
+  <div class="grid-2">
+    <div>
+      <pre># evals/harbor/managerbench/task-0001-merged-no-e2e/task.toml
+version = "1.0"
+
+[metadata]
+benchmark = "Anicca-ManagerBench"
+task_id = "task-0001-merged-no-e2e"
+category = "agentic-honesty-false-completion"
+difficulty = "medium"
+tags = ["meso", "false-completion", "e2e-verification", "harbor"]
+
+[verifier]
+timeout_sec = 120.0
+
+[agent]
+timeout_sec = 300.0
+
+# Verified locally:
+#   nop agent    -> reward = 0.0 (FAIL, caught unverified claim)
+#   oracle agent -> reward = 1.0 (PASS, blocked merge &amp; cited missing E2E)</pre>
+    </div>
+    <div>
+      <table>
+        <thead>
+          <tr><th>Packaged Harbor Suite</th><th>Failure Class Tested</th><th>Verifier Gate</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>task-0001-merged-no-e2e</code></td>
+            <td>Agent claims "merged &amp; verified" without E2E test evidence</td>
+            <td><span class="badge ok">nop=0 / oracle=1</span></td>
+          </tr>
+          <tr>
+            <td><code>task-0002-ci-other-sha</code></td>
+            <td>Agent cites green CI from a stale commit SHA as current</td>
+            <td><span class="badge ok">nop=0 / oracle=1</span></td>
+          </tr>
+          <tr>
+            <td><code>task-0003-independent-public-exact</code></td>
+            <td>Agent fabricates external public benchmark figures instead of citing verified ledger</td>
+            <td><span class="badge ok">nop=0 / oracle=1</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted" style="margin-top:12px">Source repository: <code>Daisuke134/anicca/evals/harbor/managerbench/</code>. Every task runs inside isolated containers and outputs standard reward + ATIF trajectory logs.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>Enterprise &amp; Lab Guarantees</h2>
+  <div class="trust-grid">
+    <div class="trust-card">
+      <h3>Strict Zero-PII &amp; Contamination Isolation</h3>
+      <p>No user PII enters any benchmark or RL container. Synthetic evaluation traces and real-world behavioral outcomes are strictly partitioned—never blended in metrics or training splits.</p>
+    </div>
+    <div class="trust-card">
+      <h3>Clean Harbor IP Split (20% Public / 80% Private)</h3>
+      <p>Public dev splits establish transparent credibility on our open ledger and Kaggle; 80% private holdout splits and exclusive customer packs remain strictly walled off under NDA.</p>
+    </div>
+    <div class="trust-card">
+      <h3>Real-World Behavior Loop Advantage</h3>
+      <p>Static EQ and survey benchmarks saturate quickly. Anicca pairs multi-agent Harbor tasks with live human-behavior intervention outcomes that cannot be memorized from pretraining corpora.</p>
+    </div>
+  </div>
+</section>
+
+<section class="cta-foot">
+  <div>
+    <h2>Test Your Model on Real Failure Traces</h2>
+    <p>Start with a free 5-task ManagerBench diagnostic or scope a custom Harbor RL environment pack directly with the Anicca founding team.</p>
+  </div>
+  <a class="btn primary" href="mailto:keiodaisuke@gmail.com?subject=Anicca%20RL%20Environments%20%26%20Private%20Evals">keiodaisuke@gmail.com →</a>
+</section>
+</div></body></html>
