@@ -117,11 +117,11 @@ def load_and_validate_coro_jsonl(path: Path) -> list[CoroExample]:
         if not line:
             continue
         row = json.loads(line)
-        prompt = str(row.get("prompt", "")).strip()
-        chosen = str(row.get("chosen", "")).strip()
-        rejected = str(row.get("rejected", "")).strip()
-        if not prompt or not chosen or not rejected:
+        prompt, chosen, rejected = (row.get(k) for k in ("prompt", "chosen", "rejected"))
+        if not all(isinstance(t, str) and t.strip() for t in (prompt, chosen, rejected)):
             raise ValueError(f"Line {idx}: prompt, chosen, and rejected must be non-empty")
+        if not isinstance(row.get("is_synthetic"), bool):
+            raise ValueError(f"Line {idx}: is_synthetic must be an explicit boolean")
         for field_name, val in (("prompt", prompt), ("chosen", chosen), ("rejected", rejected)):
             violation = _check_leakage_or_pii(val)
             if violation is not None:
@@ -133,7 +133,7 @@ def load_and_validate_coro_jsonl(path: Path) -> list[CoroExample]:
                 rejected=rejected,
                 dr_weight=clip_importance_ratio(float(row.get("dr_weight", 1.0))),
                 source_lane=str(row.get("source_lane", "unknown")),
-                is_synthetic=bool(row.get("is_synthetic", True)),
+                is_synthetic=row["is_synthetic"],
                 trace_hash=str(row.get("trace_hash", f"row-{idx}")),
             )
         )
