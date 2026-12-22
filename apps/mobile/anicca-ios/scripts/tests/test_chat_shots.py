@@ -23,6 +23,11 @@ class ChatShots(unittest.TestCase):
         for forbidden in ("ANICCA_DIAGNOSTIC_INTAKE", "UITESTING", "addUIInterruptionMonitor",
                           "restorePurchases", "sleep(", "SKTestSession", "launchEnvironment["):
             self.assertNotIn(forbidden, listing)
+        welcome = listing.split('let agree =', 1)[0].split('"v13-s00-continue"', 1)[1]
+        readiness = ("waitForExistence(", r"wait(for: \.isEnabled", r"wait(for: \.isHittable", "welcome.tap()")
+        steps = [welcome.index(step) for step in readiness]
+        self.assertEqual(steps, sorted(steps))
+        self.assertEqual(welcome.count(".tap()"), 1)
         self.assertEqual(listing.count('"v13-chat-send"'), 1)
         markers = ['"15-chat-landing"', '"v13-chat-send"', '"16b-chat-reply"', '"v13-voice-call"']
         positions = [listing.index(marker) for marker in markers]

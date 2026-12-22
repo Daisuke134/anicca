@@ -114,7 +114,15 @@ final class ChatListingTests: XCTestCase {
             add(attachment)
         }
 
-        tap(app.buttons["v13-s00-continue"])
+        let welcome = app.buttons["v13-s00-continue"]
+        guard welcome.waitForExistence(timeout: 30) else {
+            return XCTFail("Welcome button did not appear.")
+        }
+        guard welcome.wait(for: \.isEnabled, toEqual: true, timeout: 30),
+              welcome.wait(for: \.isHittable, toEqual: true, timeout: 30) else {
+            return XCTFail("Welcome button was not ready for a tap.")
+        }
+        welcome.tap()
         let agree = app.buttons.matching(NSPredicate(format: "identifier == %@ OR label == %@",
                                                      "v13-consent-agree", copy.agree)).firstMatch
         XCTAssertTrue(agree.waitForExistence(timeout: 20))

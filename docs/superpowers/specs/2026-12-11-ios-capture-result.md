@@ -12,6 +12,8 @@
 
 [5言語の再実行](https://github.com/Daisuke134/anicca/actions/runs/51111324800/attempts/2)ではドイツ語とブラジルポルトガル語が通り、英語・スペイン語・フランス語は試験名だけが残った。失敗時も [xcbeautify の GitHub Actions 出力](https://github.com/cpisciotta/xcbeautify/blob/b54d5a5359e3ff744293e3d749b122afe3b2d145/README.md#L58-L85) から `ScreenshotTests.swift` の失敗行と対象言語だけを示す。質問・応答・端末情報・失敗本文や生ログは公開しない。整形後も試験失敗を保持し、不合格言語の画像を掲載用に取り出さない。
 
+[Intel撮影](https://github.com/Daisuke134/anicca/actions/runs/51138305365/job/157926931239)でスペイン語とフランス語は通り、英語は最初のボタン操作で止まった。画面を遮った要因は未確定。掲載試験は [通常タップ試験の準備判定](https://github.com/Daisuke134/anicca/blob/3afdf553f9c29fd7eb14dbb39332f8a322205d6b/apps/mobile/anicca-ios/aniccaiosUITests/OnboardingTapE2ETests.swift#L211-L231) と [OpenClaw のチャット試験](https://github.com/openclaw/openclaw/blob/d614c372bb2576e51c9836573624012222cec6eb/apps/ios/UITests/ChatCatalogUITests.swift#L207-L212) を参考に、初回のボタンが存在し、有効で、[画面上で実際に押せる](https://developer.apple.com/documentation/xcuiautomation/xcuielement/ishittable)ことを確認して1回押す。出現待ち、操作準備、操作本体の失敗は行で区別する。アラートには応答しない。新規端末で未取得の英語だけを撮影し、同意・質問1件・応答1件・通話入口・閉じる操作と原寸2枚を検証する。
+
 [Firebase の指定方法](https://github.com/firebase/firebase-ios-sdk/blob/e832d7c23190c9872843169b374c81826f5783cf/scripts/build.sh#L454-L457)で XCTest に言語を渡す。ゲストの初期画面、架空の質問を1回だけ送って実際に新しい空でない返信が1件あること、オフラインや再試行表示がないことを確認する。通話入口からゲスト向けサインイン表示と開始ボタンの不在を確認してチャットへ戻る。研究参加、購入、Apple サインイン、マイクの使用、発信は行わない。
 
 [fastlane の結果取得](https://github.com/fastlane/fastlane/blob/f07ea36d748f66d33f1d30be0b06d260e6ebfc9f/snapshot/lib/snapshot/collector.rb#L35-L44)と同じく、xcresulttool で書き出した添付一覧から名前で2枚を選ぶ。既存の試験件数検査を通過し、各1枚、PNG、原寸1290×2796の場合だけ保存する。ログ、認証情報、テスト結果一式は掲載用の成果物から除く。掲載前に原寸のまま表示、言語、内容、アラート不在を確認する。シミュレーターの結果と TestFlight 実機の音声検証、審査、一般公開は区別する。
