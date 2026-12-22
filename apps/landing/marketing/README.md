@@ -53,7 +53,7 @@ sole authorship, and historical revenue is not recurring revenue or profit.
 
 ## Home and benchmark navigation
 
-The home routes introduce Manager, ManagerBench and Anicca with three cards. Keep detailed results on /managerbench and /managerbench/ja. Preserve old chart links and both languages. The comparison page ranks models within each task and keeps missing Manager results unranked. Rebuild with python3 apps/landing/marketing/scripts/render-bench.py and run the marketing tests before updating the publisher revision.
+The home routes introduce Manager, ManagerBench and Anicca with three cards. Keep detailed results on /managerbench and /managerbench/ja. Preserve old chart links and both languages. The comparison page ranks models within each task and keeps missing Manager results unranked. For article changes, run `python3 apps/landing/marketing/scripts/render-bench.py --articles-only` to update the two comparison pages and their manifest entries. Omit the flag only when also rebuilding the homepage. Run the marketing tests before updating the publisher revision.
 
 The task overview follows search and category filters. Download the complete snapshot from the comparison page or read the embedded managerbench-data JSON. The export preserves task IDs, metric direction, units, samples, sources, notes, configuration names and original ranks. A rank is meaningful only within its task. Source licenses govern reuse. See benchmarks/managerbench/README.md for a local evaluation.
 
