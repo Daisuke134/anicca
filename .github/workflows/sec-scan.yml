@@ -52,17 +52,17 @@ jobs:
             echo "product_only=true" >> "$GITHUB_OUTPUT"
           fi
 
-  # Keep all Darwin checks on one Apple Silicon allocation.
+  # One standard Mac per native run. Test both architectures across PR and main.
   loop-control-contracts:
     name: Loop control native tests
     needs: agent-contract
     if: needs.agent-contract.outputs.product_only != 'true'
-    runs-on: macos-26
+    runs-on: ${{ github.event_name == 'pull_request' && 'macos-15-intel' || 'macos-26' }}
     steps:
       - uses: actions/checkout@v4
       - name: Verify macOS runner architecture
         env:
-          EXPECTED_ARCH: arm64
+          EXPECTED_ARCH: ${{ github.event_name == 'pull_request' && 'x86_64' || 'arm64' }}
         run: test "$(uname -m)" = "$EXPECTED_ARCH"
       - uses: actions/setup-python@v5
         with:
@@ -196,7 +196,7 @@ jobs:
           runtime/loop/tests/test_registry_priority_values.py
 
   loop-control:
-    name: Loop control contracts (arm64)
+    name: Loop control contracts (${{ needs.agent-contract.outputs.product_only == 'true' && 'product-only' || github.event_name == 'pull_request' && 'x86_64' || 'arm64' }})
     needs: [agent-contract, loop-control-contracts, loop-control-functions]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
