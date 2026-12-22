@@ -1,9 +1,5 @@
 # Anicca Unified Eval Harness (Harbor + Inspect AI + Stirrup + Managed Agents) & Benchmark Funding Spec
 
-**Date:** 2026-12-22 JST  
-**Repos:** `Daisuke134/anicca` & `Daisuke134/anicca-ops` (`simulacra-twin` strictly excluded)  
-**Related Issues:** `Daisuke134/anicca-ops#2099` (社内チャット), `Daisuke134/anicca-ops#2963` (ManagerBench / Kaggle Partnership候補)
-
 ---
 
 ## 1. Core Thesis (Anicca's Moat)
@@ -11,7 +7,7 @@ Existing behavioral and agent benchmarks are fragmented across four disconnected
 1. **Micro** (1 person: Twin-2K-500, Centaur/Psych-101, Park 1,000 People, BehaviorBench, Rehearsals' Human Behavior Bench)
 2. **Meso** (2–10 agents: SOTOPIA-RL, GovSim, Full-Press Diplomacy, Public Goods, Collaborative Intelligence, ManagerBench multi-agent handoff)
 3. **Macro** (population/society emergence: SimBench, SocietyBench, TwinMarket, AgentSociety, SocioVerse2, Light Society)
-4. **Live** (zero-contamination real-world outcomes: Anicca app `decision_id` interventions + ForecastBench-style future-resolving tasks)
+4. **Live** (prospective real-world outcomes: Anicca app `decision_id` interventions + ForecastBench-style future-resolving tasks)
 
 Connecting all four levels inside **one standardized Eval Harness** (Harbor-compatible containers + unified receipt JSON + Bayesian IRT stitching + Public/Private split) creates both an uncopyable technical moat and a direct **benchmark-funded revenue & compute flywheel** (Kaggle Benchmark Fund, frontier-lab RL environment & training-data sales).
 
@@ -22,8 +18,8 @@ Connecting all four levels inside **one standardized Eval Harness** (Harbor-comp
 | Layer | Winner Standard (2026) | Current Anicca State (Verified) | Missing Gap to Ship |
 |---|---|---|---|
 | **Fast CI Gate** | Promptfoo | `evals/promptfoo/` active (5 domains + judge calibration + error discovery) | Complete 12-cell human labeling (R-11) |
-| **Harbor Task Format (Kaggle & RL)** | **`harbor-framework/harbor`**: `task.toml`, `instruction.md`, `environment/Dockerfile`, `tests/test.sh` (writes `/logs/verifier/reward.txt` or `.json`, F2P+P2P), `solution/solve.sh` (`oracle=1.0`, `nop=0.0`), **ATIF** trajectories | `#2963` has 8 synthetic cases + 3 scorer acceptance specs (**NOT RUN**, not packaged in Harbor) | Build `evals/harbor/managerbench/` with full Harbor directory layout, pass `harbor run` (`oracle=1.0`, `nop=0.0`) locally |
-| **Agent Eval Abstraction** | **UK AISI Inspect AI** (`Task` / `Solver` / `Scorer` / `Sandbox` + Transcript Viewer) | Ad-hoc scripts under `anicca-ops/team/bench/` | Standardize `Task/Solver/Scorer` interface + ATIF trajectory viewer |
+| **Harbor Task Format (Kaggle & RL)** | **`harbor-framework/harbor`**: `task.toml`, `instruction.md`, `environment/Dockerfile`, `tests/test.sh` (writes `/logs/verifier/reward.txt` or `.json`, F2P+P2P), `solution/solve.sh` (`oracle=1.0`, `nop=0.0`), **ATIF** trajectories | ManagerBench has 8 synthetic cases + 3 scorer acceptance specs (**NOT RUN**, not packaged in Harbor) | Build `evals/harbor/managerbench/` with full Harbor directory layout, pass `harbor run` (`oracle=1.0`, `nop=0.0`) locally |
+| **Agent Eval Abstraction** | **UK AISI Inspect AI** (`Task` / `Solver` / `Scorer` / `Sandbox` + Transcript Viewer) | Ad-hoc scripts for individual benchmarks | Standardize `Task/Solver/Scorer` interface + ATIF trajectory viewer |
 | **Cost & Contamination Receipts** | **Artificial Analysis `Stirrup`**: Cost/Task, TTFT, Cache Hit Rate, Public/Private Split, `<24h` new-model turnaround | `open-benchmarks.json` schema stub; `PUBLIC-PRIVATE-SPLIT.md` has **0** private holdouts | Emit unified receipt JSON (`σ ratio`, `W-distance`, MAE/Spearman, Cost/Task, TTFT, Harness digest) + create 80% private holdout split |
 | **Isolated Cloud Sandbox** | **Gemini API Managed Agents** (`Interactions API`, remote Linux sandbox, `pre/post_tool_execution` hooks, ~135k compaction, egress secret proxy) + Daytona/Modal | Local Mac mini execution (RAM/swap constrained) | Offload long-horizon Meso/Macro Harbor runs to Managed Agents / Daytona / Modal; enforce deterministic guards via hooks |
 | **Cross-Level Stitching** | **Epoch AI Bayesian IRT** (sparse-matrix stitching) | Per-benchmark isolated numbers in `LEADERBOARD.md` | Fit Bayesian IRT across Micro/Meso/Macro/Live without flattening individual axes |
@@ -41,10 +37,11 @@ Connecting all four levels inside **one standardized Eval Harness** (Harbor-comp
   - Build / Apply portal: `https://www.kaggle.com/benchmarks/build`
 - **Critical Competitive Finding:** Kaggle already hosts **Rehearsals' `Human Behavior Bench`** (1,244 U.S. adults, 1,199 tasks: 239 public / 960 private, Gemini 4 Argon 80.6%), which covers **static single-turn survey preference distributions (Micro only)**.
 - **Anicca's Exact Bullseye (RFB Priority #5 — *Agentic Behaviors: Safety, Swarms, Reliability*):**
-  1. *Scheming, deception & reward-hacking traps*: explicitly calls out agents that **"misreport failures as successes"** → exact match to `#2963` ManagerBench (`ack / implemented / verified / shipped / unknown` verification against commit SHAs, CI logs, and independent readbacks).
-  2. *Multi-agent coordination & swarms*: explicitly calls out **"merge conflicts, handoffs, peer manipulation, and oversight checks"** → exact match to `#2963` ownership-ledger handoffs + Anicca Meso simulations.
+  1. *Scheming, deception & reward-hacking traps*: explicitly calls out agents that **"misreport failures as successes"** → exact match to ManagerBench (`ack / implemented / verified / shipped / unknown` verification against commit SHAs, CI logs, and independent readbacks).
+  2. *Multi-agent coordination & swarms*: explicitly calls out **"merge conflicts, handoffs, peer manipulation, and oversight checks"** → exact match to  ownership-ledger handoffs + Anicca Meso simulations.
   3. *Behavioral reliability & scoped execution*: explicitly calls out **"pushing back on false premises, avoiding unrequested edits, holding up across repeated trials"** → exact match to Anicca's silence/restraint & behavioral calibration (`σ ratio`, abstention under missing evidence).
-- **IP & Revenue Flywheel (`Harbor IP split`):** Publish 20% public dev set on Kaggle to make frontier labs optimize for Anicca's domain; keep 80% private holdout + RL rollout environments (`harbor` generates RL rollouts directly) for internal training and frontier-lab data/environment licensing.
+- **Proposed evaluation split.** Use the public 20% for development, tuning, prompt changes and baseline selection. Reserve the private 80% for preregistered evaluation only. Register a frozen hash before use and log each run. Never retry a failed public design on the private set. Exclude private cases, labels and derived trajectories from training, tuning, prompt design and baseline selection. Do not sell them and never license them.
+- **Training and licensing.** Use separate, rights-cleared environments and rollouts disjoint from the evaluation set.
 
 ---
 
@@ -60,7 +57,7 @@ Connecting all four levels inside **one standardized Eval Harness** (Harbor-comp
 
 ## 5. Immediate Execution Checklist (Owner & Team)
 - [ ] Submit **Kaggle Partnerships Track** application on `https://www.kaggle.com/benchmarks/build` (founder sign-off on corporate details).
-- [ ] Package `#2963` ManagerBench into **Harbor format** (`evals/harbor/managerbench/task-0001..0008/`) with `task.toml`, `instruction.md`, `environment/Dockerfile`, `tests/test.sh`, `solution/solve.sh` and verify `oracle=1.0` / `nop=0.0`.
+- [ ] Package ManagerBench into **Harbor format** (`evals/harbor/managerbench/task-0001..0008/`) with `task.toml`, `instruction.md`, `environment/Dockerfile`, `tests/test.sh`, `solution/solve.sh` and verify `oracle=1.0` / `nop=0.0`.
 - [ ] Ship **`/open/benchmarks/`** UI route in `Daisuke134/anicca` landing app fed by `team/bench/open-benchmarks.json`.
 - [ ] Run PoC of **Gemini API Managed Agents** remote Linux sandbox + `pre_tool_execution` / `post_tool_execution` deterministic hooks.
 - [ ] Complete R-10 (`decision_id` 1-to-1 live binding) and R-11 (12-cell human labeling + GTVH/Benign Violation/Suls humor SFT tags).
