@@ -69,6 +69,10 @@ For this text-only path, preserve whitespace from JSONL, tokenize the prompt onc
 
 Count pairs over the entire accumulation window on one process. A two-pair microbatch followed by a one-pair microbatch must produce the same gradient as all three pairs together. Reject unsupported distributed configurations. Verify the CLI parser, boundary example, actual Trainer backward pass without an optimizer step, and invalid coefficients supplied directly to the tensor function.
 
+Local CPU verification uses TRL 1.20.0, Transformers 5.24.1, PyTorch 2.11.0 and PEFT 0.22.0. Run `python -m pytest models/manager/posttrain/tests/test_coro_trainer.py` with these optional dependencies to exercise the trainer, including the split-window backward pass. Skipped optional checks do not establish gradient parity.
+
+A separate offline probe used the Qwen3-4B-Instruct-2507 tokenizer and a tiny randomly initialized Qwen3 with a perturbed adapter. With three synthetic English/Japanese prompts, two of six concatenated inputs changed the prompt prefix. Separate encoding preserved all six. The single batch and 2 + 1 window each gave mean loss 0.8653848 with maximum absolute gradient difference below 8e-9. No optimizer update, saved model, human response or intervention outcome was involved.
+
 ### Step 6 — Reality Calibration & Anti-Simulator-Hacking (Spec 3 Gate)
 - Collect consented real outcomes (`apps/mobile/` 4 surfaces + X analytics + Ogiri human votes).
 - Once `real_cases >= 100`, run Spec 3 **Doubly-Robust (AIPW)** uplift evaluation on `participant_benefit` to recalibrate Mini-Persimmon and promote Mini-Ampersand policies only when `DR CI95 lower > 0`.
