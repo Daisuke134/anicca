@@ -57,6 +57,14 @@
 - Build **Anicca Intervention Gym** simulating multi-day user episodes (`fatigue`, `trust`, `rumination_level`) where `MIMESIS` + `Mini-Persimmon` act as the dynamic user environment.
 - Train **Mini-Ampersand** (`send(action_id)` vs `no_send`) using **CORO/GRPO batch-contrastive trajectory advantage** + dual KL cap so the model learns *when to stay silent* and *which intervention maximizes multi-day suffering reduction*.
 
+#### Pair loss for the existing text trainer (R-12)
+
+The current CLI calculates a weighted probe, then gives only prompt, chosen and rejected strings to stock DPO. Identical text with different weights or penalties therefore follows the same optimization path. Preserve each pair's weight through tokenization, batching and the actual loss. Keep the command, CPU-only dry run, PEFT configuration and output location. Use the existing [TRL 1.20.0 text collator and reference calculation](https://github.com/huggingface/trl/blob/dd872e1bc0a1adae06d3629913d112ba23f679e2/trl/trainer/dpo_trainer.py#L1374-L1415) under Apache-2.0. No new model, corpus or remote run.
+
+For each pair let c and r be the differences between policy and frozen reference log probabilities summed over response tokens for the chosen and rejected answer. Match the existing scalar calculation in float32 and average over pairs. The per-pair loss is `clip(dr_weight, 0.5, 2) * softplus(-beta * (c - r)) + beta_kl * (c² + r²) / 2`. The last term is a squared log-ratio penalty. It provides no bound on KL divergence. Reject nonfinite weights or invalid coefficients. Keep prompt/padding tokens out of both sums and keep pair metadata out of the model input. Abort if the selected backend cannot honor this contract.
+
+Verify with two asymmetric synthetic pairs on CPU. Check the value and gradient against the scalar objective, swap the weights, vary the penalty and compare the unit-weight zero-penalty case to standard sigmoid DPO. Use a small local model initialized from a configuration, a real TRL batch and a PEFT reference. Do not download weights, invoke a training job, persist a model or use participant records. Record what the run actually verifies. Trajectory advantages, a dual KL cap, verified data rights, participant consent and the promotion criteria below remain separate work.
+
 ### Step 6 — Reality Calibration & Anti-Simulator-Hacking (Spec 3 Gate)
 - Collect consented real outcomes (`apps/mobile/` 4 surfaces + X analytics + Ogiri human votes).
 - Once `real_cases >= 100`, run Spec 3 **Doubly-Robust (AIPW)** uplift evaluation on `participant_benefit` to recalibrate Mini-Persimmon and promote Mini-Ampersand policies only when `DR CI95 lower > 0`.
