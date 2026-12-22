@@ -1,0 +1,794 @@
+[
+  {
+    "qid": "P1-01",
+    "panel": 1,
+    "track": "adlib",
+    "family": "queue",
+    "contextIndex": 0,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P1-02",
+    "panel": 1,
+    "track": "adlib",
+    "family": "backup",
+    "contextIndex": 1,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P1-03",
+    "panel": 1,
+    "track": "adlib",
+    "family": "fitness",
+    "contextIndex": 0,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P1-04",
+    "panel": 1,
+    "track": "adlib",
+    "family": "exam",
+    "contextIndex": 1,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P1-05",
+    "panel": 1,
+    "track": "adlib",
+    "family": "luggage",
+    "contextIndex": 0,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P1-06",
+    "panel": 1,
+    "track": "adlib",
+    "family": "speech",
+    "contextIndex": 1,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P1-07",
+    "panel": 1,
+    "track": "reaction",
+    "family": "RA-01",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P1-08",
+    "panel": 1,
+    "track": "reaction",
+    "family": "RA-02",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P1-09",
+    "panel": 1,
+    "track": "reaction",
+    "family": "RA-03",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P1-10",
+    "panel": 1,
+    "track": "reaction",
+    "family": "RA-04",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P1-11",
+    "panel": 1,
+    "track": "reaction",
+    "family": "RA-05",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P1-12",
+    "panel": 1,
+    "track": "reaction",
+    "family": "RA-06",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P1-13",
+    "panel": 1,
+    "track": "reaction",
+    "family": "RA-07",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P1-14",
+    "panel": 1,
+    "track": "reaction",
+    "family": "RA-08",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P1-15",
+    "panel": 1,
+    "track": "episode",
+    "family": "locker",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P1-16",
+    "panel": 1,
+    "track": "episode",
+    "family": "noise",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P1-17",
+    "panel": 1,
+    "track": "episode",
+    "family": "album",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P1-18",
+    "panel": 1,
+    "track": "episode",
+    "family": "expense",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P1-19",
+    "panel": 1,
+    "track": "set",
+    "family": "museum-audio",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P1-20",
+    "panel": 1,
+    "track": "set",
+    "family": "smart-fridge",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P1-21",
+    "panel": 1,
+    "track": "set",
+    "family": "cloud-choir",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P1-22",
+    "panel": 1,
+    "track": "set",
+    "family": "digital-seating",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P2-01",
+    "panel": 2,
+    "track": "adlib",
+    "family": "queue",
+    "contextIndex": 0,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P2-02",
+    "panel": 2,
+    "track": "adlib",
+    "family": "backup",
+    "contextIndex": 1,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P2-03",
+    "panel": 2,
+    "track": "adlib",
+    "family": "fitness",
+    "contextIndex": 0,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P2-04",
+    "panel": 2,
+    "track": "adlib",
+    "family": "exam",
+    "contextIndex": 1,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P2-05",
+    "panel": 2,
+    "track": "adlib",
+    "family": "luggage",
+    "contextIndex": 0,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P2-06",
+    "panel": 2,
+    "track": "adlib",
+    "family": "speech",
+    "contextIndex": 1,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P2-07",
+    "panel": 2,
+    "track": "reaction",
+    "family": "RA-01",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P2-08",
+    "panel": 2,
+    "track": "reaction",
+    "family": "RA-02",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P2-09",
+    "panel": 2,
+    "track": "reaction",
+    "family": "RA-03",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P2-10",
+    "panel": 2,
+    "track": "reaction",
+    "family": "RA-04",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P2-11",
+    "panel": 2,
+    "track": "reaction",
+    "family": "RA-05",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P2-12",
+    "panel": 2,
+    "track": "reaction",
+    "family": "RA-06",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P2-13",
+    "panel": 2,
+    "track": "reaction",
+    "family": "RA-07",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P2-14",
+    "panel": 2,
+    "track": "reaction",
+    "family": "RA-08",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P2-15",
+    "panel": 2,
+    "track": "episode",
+    "family": "locker",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P2-16",
+    "panel": 2,
+    "track": "episode",
+    "family": "noise",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P2-17",
+    "panel": 2,
+    "track": "episode",
+    "family": "album",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P2-18",
+    "panel": 2,
+    "track": "episode",
+    "family": "expense",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P2-19",
+    "panel": 2,
+    "track": "set",
+    "family": "museum-audio",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P2-20",
+    "panel": 2,
+    "track": "set",
+    "family": "smart-fridge",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P2-21",
+    "panel": 2,
+    "track": "set",
+    "family": "cloud-choir",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P2-22",
+    "panel": 2,
+    "track": "set",
+    "family": "digital-seating",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P3-01",
+    "panel": 3,
+    "track": "adlib",
+    "family": "queue",
+    "contextIndex": 1,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P3-02",
+    "panel": 3,
+    "track": "adlib",
+    "family": "backup",
+    "contextIndex": 0,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P3-03",
+    "panel": 3,
+    "track": "adlib",
+    "family": "fitness",
+    "contextIndex": 1,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P3-04",
+    "panel": 3,
+    "track": "adlib",
+    "family": "exam",
+    "contextIndex": 0,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P3-05",
+    "panel": 3,
+    "track": "adlib",
+    "family": "luggage",
+    "contextIndex": 1,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P3-06",
+    "panel": 3,
+    "track": "adlib",
+    "family": "speech",
+    "contextIndex": 0,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P3-07",
+    "panel": 3,
+    "track": "reaction",
+    "family": "RA-01",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P3-08",
+    "panel": 3,
+    "track": "reaction",
+    "family": "RA-02",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P3-09",
+    "panel": 3,
+    "track": "reaction",
+    "family": "RA-03",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P3-10",
+    "panel": 3,
+    "track": "reaction",
+    "family": "RA-04",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P3-11",
+    "panel": 3,
+    "track": "reaction",
+    "family": "RA-05",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P3-12",
+    "panel": 3,
+    "track": "reaction",
+    "family": "RA-06",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P3-13",
+    "panel": 3,
+    "track": "reaction",
+    "family": "RA-07",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P3-14",
+    "panel": 3,
+    "track": "reaction",
+    "family": "RA-08",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P3-15",
+    "panel": 3,
+    "track": "episode",
+    "family": "locker",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P3-16",
+    "panel": 3,
+    "track": "episode",
+    "family": "noise",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P3-17",
+    "panel": 3,
+    "track": "episode",
+    "family": "album",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P3-18",
+    "panel": 3,
+    "track": "episode",
+    "family": "expense",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P3-19",
+    "panel": 3,
+    "track": "set",
+    "family": "museum-audio",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P3-20",
+    "panel": 3,
+    "track": "set",
+    "family": "smart-fridge",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P3-21",
+    "panel": 3,
+    "track": "set",
+    "family": "cloud-choir",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P3-22",
+    "panel": 3,
+    "track": "set",
+    "family": "digital-seating",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P4-01",
+    "panel": 4,
+    "track": "adlib",
+    "family": "queue",
+    "contextIndex": 1,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P4-02",
+    "panel": 4,
+    "track": "adlib",
+    "family": "backup",
+    "contextIndex": 0,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P4-03",
+    "panel": 4,
+    "track": "adlib",
+    "family": "fitness",
+    "contextIndex": 1,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P4-04",
+    "panel": 4,
+    "track": "adlib",
+    "family": "exam",
+    "contextIndex": 0,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P4-05",
+    "panel": 4,
+    "track": "adlib",
+    "family": "luggage",
+    "contextIndex": 1,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P4-06",
+    "panel": 4,
+    "track": "adlib",
+    "family": "speech",
+    "contextIndex": 0,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P4-07",
+    "panel": 4,
+    "track": "reaction",
+    "family": "RA-01",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P4-08",
+    "panel": 4,
+    "track": "reaction",
+    "family": "RA-02",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P4-09",
+    "panel": 4,
+    "track": "reaction",
+    "family": "RA-03",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P4-10",
+    "panel": 4,
+    "track": "reaction",
+    "family": "RA-04",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P4-11",
+    "panel": 4,
+    "track": "reaction",
+    "family": "RA-05",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P4-12",
+    "panel": 4,
+    "track": "reaction",
+    "family": "RA-06",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P4-13",
+    "panel": 4,
+    "track": "reaction",
+    "family": "RA-07",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P4-14",
+    "panel": 4,
+    "track": "reaction",
+    "family": "RA-08",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P4-15",
+    "panel": 4,
+    "track": "episode",
+    "family": "locker",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P4-16",
+    "panel": 4,
+    "track": "episode",
+    "family": "noise",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P4-17",
+    "panel": 4,
+    "track": "episode",
+    "family": "album",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P4-18",
+    "panel": 4,
+    "track": "episode",
+    "family": "expense",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P4-19",
+    "panel": 4,
+    "track": "set",
+    "family": "museum-audio",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P4-20",
+    "panel": 4,
+    "track": "set",
+    "family": "smart-fridge",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  },
+  {
+    "qid": "P4-21",
+    "panel": 4,
+    "track": "set",
+    "family": "cloud-choir",
+    "contextIndex": null,
+    "armA": 1,
+    "armB": 0
+  },
+  {
+    "qid": "P4-22",
+    "panel": 4,
+    "track": "set",
+    "family": "digital-seating",
+    "contextIndex": null,
+    "armA": 0,
+    "armB": 1
+  }
+]
