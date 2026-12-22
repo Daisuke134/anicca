@@ -1,0 +1,129 @@
+"""Offline execution of the dispatch, export and upload shells. No signing or network."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import plistlib
+import subprocess
+import tempfile
+import unittest
+import zipfile
+
+WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/anicca-ios-publish-testflight.yml"
+TAG = "refs/tags/r02-internal-1.12.6-202612220901"
+TREE = "c2735392755911e045451551cfac1b201b912ac8"
+SHA = "a" * 40
+
+
+class TestInternalFlight(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        steps = json.loads(subprocess.check_output([
+            "ruby", "-ryaml", "-rjson", "-e",
+            'puts YAML.load_file(ARGV[0])["jobs"]["publish_testflight"]["steps"].to_json',
+            str(WORKFLOW)]))
+        cls.shell = {s["name"]: s["run"] for s in steps if "run" in s}
+        cls.steps = steps
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.env = dict(PATH=f"{self.root}:/usr/bin:/bin", HOME=str(self.root),
+                        GITHUB_WORKSPACE=str(self.root), GITHUB_SHA=SHA, EXPECTED_SHA=SHA,
+                        GITHUB_REF=TAG, GITHUB_WORKFLOW_SHA=SHA, GITHUB_RUN_ATTEMPT="1",
+                        GITHUB_REPOSITORY="Daisuke134/anicca", GITHUB_EVENT_NAME="workflow_dispatch",
+                        GITHUB_WORKFLOW_REF=f"Daisuke134/anicca/.github/workflows/{WORKFLOW.name}@{TAG}",
+                        MARKETING_VERSION="1.12.6", BUILD_NUMBER="202612220901",
+                        ANICCA_RELEASE_PROFILE_SHA256=hashlib.sha256(b"fixture\0demo").hexdigest(),
+                        ASC_KEY_ID="fixture", ASC_ISSUER_ID="fixture", TREE=TREE,
+                        REMOTE=SHA, CDHASH="b" * 40)
+        self.tool("git", '''case "$*" in
+          *ls-remote*) printf '%s\\t%s\\n' "$REMOTE" "$GITHUB_REF";;
+          *HEAD:apps/mobile/anicca-ios*) echo "$TREE";;
+          *rev-parse*HEAD) echo "$GITHUB_SHA";;
+          *) exit 66;;
+        esac''')
+        self.tool("codesign", '''if [[ "$*" == *display* ]]; then echo "CDHash=$CDHASH" >&2; fi''')
+        self.tool("xcrun", 'echo altool >> attempts')
+        self.tool("xcodebuild", '''if [[ "$1" == -help ]]; then
+          [[ ! "$UNSUPPORTED" ]] && echo "testFlightInternalTestingOnly : Bool"
+          exit 0
+        fi
+        while [[ $# -gt 0 ]]; do
+          if [[ "$1" == -exportOptionsPlist ]]; then
+            python3 -c 'import plistlib,sys; d=plistlib.load(open(sys.argv[1],"rb")); print(d.get("destination","export"),d.get("testFlightInternalTestingOnly"),d.get("manageAppVersionAndBuildNumber"))' "$2" >> attempts
+            exit "${FAIL_EXPORT:-0}"
+          fi
+          shift
+        done
+        exit 67''')
+        self.app = self.root / "build/aniccaios.xcarchive/Products/Applications/Test.app"
+        self.app.mkdir(parents=True)
+        (self.root / "build/ipa").mkdir()
+
+    def tool(self, name, body):
+        path = self.root / name
+        path.write_text("#!/bin/bash\n" + body + "\n")
+        path.chmod(0o700)
+
+    def check_step(self, name, ok=True, **changes):
+        result = subprocess.run(["/bin/bash", "-e", "-c", self.shell[name]],
+                                cwd=self.root, env={**self.env, **changes}, capture_output=True)
+        self.assertEqual(result.returncode == 0, ok, (name, result.returncode, result.stderr[-220:]))
+
+    def prepare(self):
+        info = dict(AniccaValidationSHA=SHA, ANICCA_PROXY_BASE_URL="https://anicca-proxy-production.up.railway.app/api",
+                    CFBundleIdentifier="ai.anicca.app.ios", CFBundleShortVersionString=self.env["MARKETING_VERSION"],
+                    CFBundleVersion=self.env["BUILD_NUMBER"], REVENUECAT_API_KEY="fixture", REVENUECAT_ENTITLEMENT_ID="demo")
+        (self.app / "Info.plist").write_bytes(plistlib.dumps(info))
+        with zipfile.ZipFile(self.root / "build/ipa/test.ipa", "w") as ipa:
+            ipa.writestr("Payload/Test.app/Info.plist", plistlib.dumps(info))
+        self.check_step("Export IPA for App Store Connect")
+
+    def test_exact_dispatch_only(self):
+        step = "Verify release commit"
+        self.check_step(step)
+        for key, value in (("REMOTE", "b"*40), ("TREE", "b"*40), ("GITHUB_REF", "refs/heads/main"),
+                           ("GITHUB_WORKFLOW_REF", "other"), ("GITHUB_WORKFLOW_SHA", "c"*40),
+                           ("EXPECTED_SHA", "d"*40), ("GITHUB_RUN_ATTEMPT", "2"),
+                           ("BUILD_NUMBER", "202612220902"), ("MARKETING_VERSION", "1.12.7"),
+                           ("MARKETING_VERSION", "1.12.5")):
+            with self.subTest(key=key):
+                self.check_step(step, False, **{key: value})
+
+    def test_internal_only(self):
+        self.prepare()
+        self.check_step("Upload to TestFlight")
+        self.assertEqual((self.root / "attempts").read_text().splitlines(),
+                         ["export True False", "upload True False"])
+        self.assertIn("1.12.5", self.steps[-1]["if"])
+
+    def test_original_release_still_uses_verified_ipa(self):
+        self.env.update(MARKETING_VERSION="1.12.5", BUILD_NUMBER="202612211035", GITHUB_REF="refs/heads/main")
+        self.check_step("Verify release commit")
+        self.prepare()
+        self.check_step("Upload to TestFlight")
+        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export None None", "altool"])
+
+    def test_missing_capability_or_changed_evidence_never_sends(self):
+        self.check_step("Export IPA for App Store Connect", False, UNSUPPORTED="1")
+        self.prepare()
+        for change in ({"CDHASH": "e"*40}, {"REMOTE": "e"*40}, {"ANICCA_RELEASE_PROFILE_SHA256": "bad"}):
+            self.check_step("Upload to TestFlight", False, **change)
+        options = self.root / "build/ExportOptions.CI.plist"
+        settings = plistlib.loads(options.read_bytes())
+        settings["testFlightInternalTestingOnly"] = False
+        options.write_bytes(plistlib.dumps(settings))
+        self.check_step("Upload to TestFlight", False)
+        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export True False"])
+
+    def test_no_fallback_after_uncertain_upload(self):
+        self.prepare()
+        self.check_step("Upload to TestFlight", False, FAIL_EXPORT="1")
+        self.assertEqual((self.root / "attempts").read_text().splitlines(),
+                         ["export True False", "upload True False"])
+
+
+if __name__ == "__main__":
+    unittest.main()
