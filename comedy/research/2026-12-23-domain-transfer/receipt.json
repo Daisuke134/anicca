@@ -1,0 +1,285 @@
+{
+  "source": "pln-fing-udelar/semeval-2026-humor-gen",
+  "revision": "f885ead377408ecb34f937467938c8b55deec854",
+  "inputs": [
+    {
+      "path": "scores/a-en.json",
+      "sha": "0da3bbf63956e068959fc88deb67ac10b35152c5",
+      "n": 31
+    },
+    {
+      "path": "scores/a-es.json",
+      "sha": "390f3033300c7c40b47d56d91a9c761cb867fcfa",
+      "n": 16
+    },
+    {
+      "path": "scores/a-zh.json",
+      "sha": "87bb295ce8b4bbc4aec5f17d2f8d190e681a8980",
+      "n": 20
+    },
+    {
+      "path": "scores/b1.json",
+      "sha": "5fec78de96d56555c48c5555361da9470c26dc6e",
+      "n": 11
+    },
+    {
+      "path": "scores/b2.json",
+      "sha": "5294431a031c5ad826c39534c7710ae8553ab4c5",
+      "n": 10
+    }
+  ],
+  "skill_main_sha": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "evaluation": "posthoc aggregate domain transfer; not raw human votes, not independent holdout; same team may use different system per language",
+  "engine": "JavaScript V8; deterministic",
+  "new_cost": "no paid compute requested",
+  "results": [
+    {
+      "tasks": [
+        "a-en",
+        "a-es",
+        "a-zh"
+      ],
+      "n_systems": 14,
+      "folds": [
+        {
+          "task": "a-en",
+          "n": 13,
+          "pick": "mrshu",
+          "pick_delta": -35.465682445400034,
+          "baseline_delta": 0,
+          "oracle_delta": 0,
+          "regret": 35.465682445400034,
+          "baseline_regret": 0,
+          "metrics": {
+            "0": {
+              "mae": 78.4194133930307,
+              "rmse": 92.38394361096836
+            },
+            "1": {
+              "mae": 47.23566334916154,
+              "rmse": 63.15394334153581
+            },
+            "0.5": {
+              "mae": 41.215911007092245,
+              "rmse": 45.86960964587295
+            }
+          },
+          "concordant": 74,
+          "pairs": 91
+        },
+        {
+          "task": "a-es",
+          "n": 13,
+          "pick": "baseline",
+          "pick_delta": 0,
+          "baseline_delta": 0,
+          "oracle_delta": 42.05490955159985,
+          "regret": 42.05490955159985,
+          "baseline_regret": 42.05490955159985,
+          "metrics": {
+            "0": {
+              "mae": 138.35452685619242,
+              "rmse": 164.92089977872845
+            },
+            "1": {
+              "mae": 68.68037820668852,
+              "rmse": 86.60430282547061
+            },
+            "0.5": {
+              "mae": 102.71592995827126,
+              "rmse": 123.41950909756522
+            }
+          },
+          "concordant": 75,
+          "pairs": 91
+        },
+        {
+          "task": "a-zh",
+          "n": 13,
+          "pick": "mrshu",
+          "pick_delta": -8.772746870999981,
+          "baseline_delta": 0,
+          "oracle_delta": 27.984373120999862,
+          "regret": 36.75711999199984,
+          "baseline_regret": 27.984373120999862,
+          "metrics": {
+            "0": {
+              "mae": 76.0843897007308,
+              "rmse": 101.18818214083655
+            },
+            "1": {
+              "mae": 52.7336166449269,
+              "rmse": 62.39192952258766
+            },
+            "0.5": {
+              "mae": 43.476596618836524,
+              "rmse": 55.94031669072202
+            }
+          },
+          "concordant": 66,
+          "pairs": 91
+        }
+      ],
+      "mean_pick_delta": -14.746143105466672,
+      "mean_baseline_regret": 23.346427557533236,
+      "mean_transfer_regret": 38.09257066299991,
+      "mae": {
+        "0": 97.61944331665131,
+        "1": 56.21655273359232,
+        "0.5": 62.469479194733346
+      },
+      "concordance": 0.7875457875457875
+    },
+    {
+      "tasks": [
+        "a-en",
+        "a-es",
+        "a-zh",
+        "b1",
+        "b2"
+      ],
+      "n_systems": 5,
+      "folds": [
+        {
+          "task": "a-en",
+          "n": 4,
+          "pick": "baseline",
+          "pick_delta": 0,
+          "baseline_delta": 0,
+          "oracle_delta": 0,
+          "regret": 0,
+          "baseline_regret": 0,
+          "metrics": {
+            "0": {
+              "mae": 86.72688591279993,
+              "rmse": 94.88843503225851
+            },
+            "1": {
+              "mae": 22.106144302987566,
+              "rmse": 26.488411392236227
+            },
+            "0.5": {
+              "mae": 37.748392162931154,
+              "rmse": 48.58637435686073
+            }
+          },
+          "concordant": 7,
+          "pairs": 10
+        },
+        {
+          "task": "a-es",
+          "n": 4,
+          "pick": "baseline",
+          "pick_delta": 0,
+          "baseline_delta": 0,
+          "oracle_delta": 0,
+          "regret": 0,
+          "baseline_regret": 0,
+          "metrics": {
+            "0": {
+              "mae": 136.75835693685013,
+              "rmse": 148.43365925499901
+            },
+            "1": {
+              "mae": 69.29917400102502,
+              "rmse": 73.46912477834472
+            },
+            "0.5": {
+              "mae": 94.03379706498764,
+              "rmse": 108.63946883434735
+            }
+          },
+          "concordant": 8,
+          "pairs": 10
+        },
+        {
+          "task": "a-zh",
+          "n": 4,
+          "pick": "baseline",
+          "pick_delta": 0,
+          "baseline_delta": 0,
+          "oracle_delta": 0,
+          "regret": 0,
+          "baseline_regret": 0,
+          "metrics": {
+            "0": {
+              "mae": 77.84475570902507,
+              "rmse": 93.26797273614069
+            },
+            "1": {
+              "mae": 70.94062774494375,
+              "rmse": 74.07224340936722
+            },
+            "0.5": {
+              "mae": 37.79778487605936,
+              "rmse": 65.89694154969992
+            }
+          },
+          "concordant": 7,
+          "pairs": 10
+        },
+        {
+          "task": "b1",
+          "n": 4,
+          "pick": "baseline",
+          "pick_delta": 0,
+          "baseline_delta": 0,
+          "oracle_delta": 0,
+          "regret": 0,
+          "baseline_regret": 0,
+          "metrics": {
+            "0": {
+              "mae": 154.10728471875,
+              "rmse": 164.54332473024255
+            },
+            "1": {
+              "mae": 79.25063270996252,
+              "rmse": 103.40032442152875
+            },
+            "0.5": {
+              "mae": 113.55134081962498,
+              "rmse": 130.46415316123435
+            }
+          },
+          "concordant": 6,
+          "pairs": 10
+        },
+        {
+          "task": "b2",
+          "n": 4,
+          "pick": "baseline",
+          "pick_delta": 0,
+          "baseline_delta": 0,
+          "oracle_delta": 12.484078373800003,
+          "regret": 12.484078373800003,
+          "baseline_regret": 12.484078373800003,
+          "metrics": {
+            "0": {
+              "mae": 29.359591821225024,
+              "rmse": 36.71130156145505
+            },
+            "1": {
+              "mae": 90.74176818503126,
+              "rmse": 93.40648451300265
+            },
+            "0.5": {
+              "mae": 33.81210777535312,
+              "rmse": 40.798198768954265
+            }
+          },
+          "concordant": 6,
+          "pairs": 10
+        }
+      ],
+      "mean_pick_delta": 0,
+      "mean_baseline_regret": 2.4968156747600005,
+      "mean_transfer_regret": 2.4968156747600005,
+      "mae": {
+        "0": 96.95937501973003,
+        "1": 66.46766938879003,
+        "0.5": 63.38868453979124
+      },
+      "concordance": 0.68
+    }
+  ]
+}
