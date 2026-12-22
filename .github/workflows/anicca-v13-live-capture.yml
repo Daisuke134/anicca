@@ -13,6 +13,10 @@ on:
         type: string
         description: 'yes = verification-only stand-in StoreKit products so the paywall layout renders (never shipped)'
         default: 'no'
+      store_intel:
+        description: 'Use standard Intel for store chat if no Arm runner acquired the previous job'
+        type: boolean
+        default: false
       store_chat:
         description: 'Capture the normal first chat on main, with paywall_mock=no'
         type: boolean
@@ -160,7 +164,7 @@ jobs:
 
   store-chat:
     if: github.repository == 'Daisuke134/anicca' && github.event_name == 'workflow_dispatch' && inputs.store_chat && github.ref == 'refs/heads/main'
-    runs-on: macos-15
+    runs-on: ${{ inputs.store_intel && 'macos-15-intel' || 'macos-15' }}
     timeout-minutes: 150
     defaults:
       run:

@@ -78,6 +78,12 @@ class ChatShots(unittest.TestCase):
         workflow = (APP.parents[2] / ".github/workflows/anicca-v13-live-capture.yml").read_text()
         self.assertIn("inputs.store_chat", workflow)
         self.assertIn("github.ref == 'refs/heads/main'", workflow)
+        inputs, jobs = workflow.split("\njobs:", 1)
+        self.assertRegex(inputs, r"(?m)^      store_intel:\n(?:        [^\n]+\n)*"
+                                 r"        type: boolean\n        default: false$")
+        diagnostic, listing = jobs.split("\n  store-chat:", 1)
+        self.assertIn("runs-on: macos-15-intel", diagnostic)
+        self.assertIn("runs-on: ${{ inputs.store_intel && 'macos-15-intel' || 'macos-15' }}", listing)
         script = (APP / "scripts/capture-chat-shots.sh").read_text()
         for piece in ("-configuration Release", "-testPlan OnboardingTap", "build-for-testing",
                       "test-without-building", "iPhone-15-Pro-Max", "TEST_RUNNER_ANICCA_LISTING_LOCALE",
