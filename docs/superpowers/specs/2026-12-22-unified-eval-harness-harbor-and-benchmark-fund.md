@@ -64,3 +64,50 @@ Connecting all four levels inside **one standardized Eval Harness** (Harbor-comp
 - [ ] Ship **`/open/benchmarks/`** UI route in `Daisuke134/anicca` landing app fed by `team/bench/open-benchmarks.json`.
 - [ ] Run PoC of **Gemini API Managed Agents** remote Linux sandbox + `pre_tool_execution` / `post_tool_execution` deterministic hooks.
 - [ ] Complete R-10 (`decision_id` 1-to-1 live binding) and R-11 (12-cell human labeling + GTVH/Benign Violation/Suls humor SFT tags).
+
+---
+
+## 6. EQ, Social Intelligence & Human Simulation Competitive Landscape (Dec 2026)
+To build an uncontested **Behavior Monopoly** ("Competition is for losers"), Anicca maps adjacent Emotion AI, Social Intelligence, and Human Simulation players and positions strictly beyond static perception/survey benchmarks:
+
+| Player | Primary Focus & 2026 Signal | What They Measure / Sell | Gap Anicca Owns |
+| --- | --- | --- | --- |
+| **EQ Arena (Liva AI)** (`eqarena.ai/category/listener-bench`) | Speech emotional intelligence & listener evaluation (`Listener Bench`) | Static/clip-level emotional listening & empathy ratings in speech models | Measures *perceived empathy* in clips, not whether human behavior actually changed |
+| **Hume AI** | Empathic voice & expressive TTS (`Octave 2`: ELO 1,046 on Artificial Analysis; 14,142 labeled speech segments across 20+ sources) | Speech emotion recognition & expressive voice APIs | Expressive audio generation/perception, not multi-agent or longitudinal behavior-change outcomes |
+| **Tavus** | Full-duplex conversational video (`Phoenix-4` 1080p/40fps sub-600ms; `Griffin-Lite` Human Interaction Model: 48% 1-min video Turing test, NVIDIA `VideoFDB`) | Real-time video presence & persona APIs for enterprise support/sales | Presence & conversational naturalness, not verified downstream behavior change or RL environment packs |
+| **humans&** | $480M seed (Jan 2026, Anthropic/xAI/Google/OpenAI/Meta alumni) | Foundation models for **human team coordination** | Focused on workplace coordination models; Anicca owns the independent **Micro→Meso→Macro→Live** eval standard & consumer behavior-change loop |
+| **Simile** (Joon Sung Park) | $100M Series A (Feb 2026); claims 85%+ accuracy simulating individual & population behavior | Large-scale population & consumer digital-twin simulation | Survey/static simulation; Anicca binds **Live real-world intervention uplift** + Harbor agentic honesty envs |
+| **Rehearsals** | `Human Behavior Bench` on Kaggle (1,199 tasks: 239 public / 960 private) | Static Micro survey prediction | Static Micro only; lacks Meso multi-agent handoffs, Macro emergence, and Live zero-contamination outcomes |
+
+**Anicca's Structural Moat**: EQ/Voice/Video players test *"Did the AI sound human or empathetic?"* and static simulation players test *"Can the model predict a survey answer?"* Anicca tests and trains **Causal Behavior Change & Multi-Agent Honesty** across Micro → Meso → Macro → Live real-world outcomes that cannot be contaminated or memorized.
+
+---
+
+## 7. Frontier Eval & RL Infrastructure Business Models (Prime Intellect & Vals AI)
+- **Prime Intellect** ($130M Series A at $1B valuation, Jul 2026; >$100M annualized revenue across 6,000+ customers):
+  - **Model**: Open-sources the RL stack (`INTELLECT-4` 284B MoE RLM, `prime-rl`, `verifiers`, `Prime Agent` Model–Harness co-training) to drive massive developer/lab adoption, and monetizes **GPU rentals, managed training, `Prime Inference`, and sandbox compute billing**. Note: Environments Hub cash bounties ($100–$5,000) closed in Nov 2026; open tracks are `RL Residency` and `Prime Sprints` (compute credits).
+  - **Lesson for Anicca**: Open-source the Harbor task spec + 20% public dev split to become the industry standard, while monetizing proprietary high-signal RL environments, private evaluations, and live behavioral data.
+- **Vals AI** ($40M Series A at $400M valuation, Aug 2026; 8× YoY revenue growth):
+  - **4-Pillar Engine**: (1) **Vals Index** + 20+ public leaderboards (Finance, Legal, Tax, Healthcare, Coding, Frontier Risk) creating independent authority; (2) **Vals Smith** (self-serve PLG turning customer GitHub PRs into private coding benchmarks, 120 free credits); (3) **Valkyrie** (open-source AGPL-3.0 cloud eval infra); (4) **Vals Public Sector** (government/policy evals + paid Application Reports).
+  - **Lesson for Anicca**: Mirror Vals' exact 4-pillar architecture for **Human Behavior & Society** (`/open/benchmarks/` authority → Free 5-Task Diagnostic PLG → Harbor open verifier → Private Lab/Enterprise & Public-Sector contracts).
+
+---
+
+## 8. Full-Stack Revenue-Maxing Flywheel & Value-First Outbound Sales Loop
+Every surface Anicca builds feeds the same compounding **Behavior Monopoly**:
+
+1. **Consumer & Live Media Engine (Self-Funding Data + Distribution)**:
+   - App Store subscriptions (Anicca iOS funny companion text/voice), **Twitch Super Chat** / live streaming, live comedy & preaching shows, books, courses, and music.
+   - Generates high-margin consumer cashflow **and** consented, anonymized real-world behavioral intervention traces (humor, timing, restraint, real habit change) that no pure B2B data vendor can buy.
+2. **B2B & Frontier Lab Engine (`/open/rl-environments/`, 4 Tiers)**:
+   - **Tier 1 — Private Eval Audit ($5k–$15k / checkpoint)**: Pre-release Micro→Meso→Macro→Live scorecard + ATIF trajectories.
+   - **Tier 2 — Harbor RL Environment Pack ($25k–$100k, non-exclusive)**: 50–200 Dockerized Harbor tasks (`oracle=1.0` / `nop=0.0`, zero PII).
+   - **Tier 3 — Exclusive Frontier Lab Drop ($250k–$1M+ / quarter or year)**: 200–1,000+ custom environments + exclusive live behavioral signal (4×–5× exclusivity multiplier; 5×–10× scarce data multiplier).
+   - **Tier 4 — Public-Sector & Research Grants ($50k–$150k+)**: Kaggle `$5M Benchmark Fund`, government/policy simulation, and safety audits.
+3. **Value-First High-Signal Outbound Outreach Loop (Zero-HITL Team Execution)**:
+   - **Rule**: Strictly lawful, high-signal, non-spam B2B outreach (never mass-blasting generic pitches).
+   - **Mechanism ("Show, Don't Tell" — Value-First Diagnostic)**:
+     1. Select high-value target accounts: Frontier Lab Post-Training/Eval leads, Agent Startup CTOs, Enterprise AI Governance leads, and Public-Sector/Grant program leads.
+     2. Run their **publicly available API/model** through 3–5 public Harbor `ManagerBench` tasks (false-completion, stale-SHA citation, hallucinated public-benchmark numbers) to capture a real, reproducible ATIF failure trace.
+     3. Send a concise, tailored diagnostic note showing the exact reproducible failure trace + link to `/open/benchmarks/` and `/open/rl-environments/`, offering a free 48-hour 5-task diagnostic or Tier 1–3 engagement.
+     4. Track every target, diagnostic receipt, and reply in `anicca-ops` (no fake metrics, strict opt-out compliance).
