@@ -148,3 +148,22 @@ Prime Intellect ($1B val, >$100M ARR) proved that **Harness + Verifier + Async R
 3. **Agent-to-Agent (A2A) Commerce Playbook ($0.01–$0.50/call, 24/7 Autonomous Revenue)**:
    - **Protocol Stack**: Expose Anicca's **Behavioral What-If Simulator**, **JITAI Intervention Scorer**, and **ManagerBench Honesty Verifier** as an **MCP Server + REST API**, monetized natively via **x402 / AP2** micropayments and verified via **Web Bot Auth / TAP**.
    - **Use Case**: Any autonomous agent (coding, marketing, sales, customer-support, or swarm orchestrator) calls Anicca *before* taking a high-stakes human-facing action to run a 1-second "behavioral what-if & honesty pre-flight check" and pays per call automatically with zero human procurement friction.
+
+---
+
+## 12. Behavioral Intervention Competitors (Deep Map) & Missing Intervention Platforms
+Behavioral intervention is NOT an empty category—it is a fragmented multi-billion-dollar market split across 4 silos that **none** have unified with a frontier RL/Eval harness:
+
+1. **Enterprise In-Flow-of-Work Coaching**: **BetterUp Grow** (5M+ coaching sessions / 200M+ data points; embedded in **Slack, Microsoft Teams, M365 Copilot, Workday**; RCT 7–10× ChatGPT on habit building; SOC 2 Type II + ISO 27001 + ISO 42001; "challenges instead of flatters"), **Boost Health (`BOOST`)** (Japan CBT AI+coach).
+2. **Healthcare / Insurer-Paid Behavior Change**: **Lark Health** (24/7 CBT AI + wearables paid by insurers/Medicare at $0 consumer cost), **Noom / Omada / Virta** (consumer + employer/payer PMPM).
+3. **Government & Policy Nudge Units**: **Behavioural Insights Team (BIT)** (1,700+ projects, 700+ RCTs), **ideas42** (↓36% missed court dates, ↑65% savings), **BEworks** (Hakuhodo DY/kyu), **Irrational Labs**, **The Behavioural Architects**, **Busara Center**.
+4. **Consumer Ambient / Hardware & Messaging**: **Meta Ray-Ban Display / Audio** ($349–$799, WhatsApp hands-free + `Muse` agent).
+
+### Missing Intervention Surfaces Anicca Must Expand Into (Beyond iOS / X / Bluesky / Twitch)
+- **Messaging (High-Frequency Decision Points)**: **LINE** (Japan #1), **WhatsApp** (Global #1), **Discord** (communities/devs), **iMessage / RCS**.
+- **Workplace In-Flow (Enterprise Revenue Surface)**: **Slack**, **Microsoft Teams**, **GitHub PR/Issue bots** (live ManagerBench honesty guardrails!).
+- **Browser & Desktop Friction Interceptors**: **Chrome/Safari Extension + macOS Menu-Bar Companion** (intercepting doomscrolling, procrastination, and impulsive actions at the exact JITAI Decision Point).
+- **Wearables & Ambient Audio/Biometrics**: **Apple Watch / HealthKit / Oura / Whoop** (HRV/sleep/stress triggers for true JITAI) + **CarPlay / Smart Glasses (Meta Ray-Ban Audio/Display)** hands-free voice.
+- **Agent-Native Surface**: **MCP Server + Prime Environments Hub + x402 API** (intervening inside other AI agents before they ship unverified work or send bad human messages).
+
+**Full-Stack Monopoly Thesis**: Every competitor owns *one* silo (e.g., BetterUp = Slack coaching; Lark = insurer health; BIT/ideas42 = manual gov RCTs; Simile/Aaru = static market-research what-if; Prime Intellect = RL compute; Vals = benchmarks). Anicca unifies **Data (multi-surface live interventions) × Eval (Micro→Meso→Macro→Live) × RL Environments (Harbor + `verifiers`) × Interventions (Consumer + Enterprise + Gov + Agent-to-Agent)** into one closed-loop monopoly.
