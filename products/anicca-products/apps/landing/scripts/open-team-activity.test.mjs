@@ -504,6 +504,7 @@ test('renders the timestamped business and loop snapshot without converting miss
     await new Promise(resolve => setImmediate(resolve));
     return elements;
   };
+  delete fixture.registered_loops; // Exercise the row-only registry format.
   const elements = await render(fixture);
 
   assert.ok(urls.some(url => /metrics\.json\?v=/.test(url)), 'the public metrics feed is requested with a cache buster');
@@ -525,6 +526,19 @@ test('renders the timestamped business and loop snapshot without converting miss
   }
   assert.match(elements.get('portfolio-gaps').innerHTML, /No metric gaps listed in this snapshot/);
   assert.doesNotMatch(elements.get('portfolio-gaps').innerHTML, /LINE|contacts|Capafy renewals/);
+
+  const registry = { ...fixture };
+  delete registry.loops;
+  for (const count of [45, 0]) {
+    const published = await render({ ...registry, registered_loops: count });
+    assert.ok(published.get('portfolio-summary').innerHTML.includes(`${count} registered loops`));
+    assert.match(published.get('portfolio-loops').innerHTML, /Loop details unavailable/);
+    assert.doesNotMatch(published.get('portfolio-loops').innerHTML, /Distribution loop|running/i);
+  }
+  for (const count of [undefined, null, -1, 1.5, '45', Number.MAX_SAFE_INTEGER + 1]) {
+    const missing = await render({ ...registry, registered_loops: count });
+    assert.match(missing.get('portfolio-summary').innerHTML, /<strong>no data<\/strong><span class="m">registered loops/);
+  }
 
   const missingSource = structuredClone(fixture);
   delete missingSource.source_updated_at;

@@ -11,6 +11,7 @@ Show the existing business/agent/loop snapshot in the same dashboard, with its e
 ## Requirements
 
 - Read `/open/metrics.json` with a cache-busting URL and render the business, agent, operating-loop, and metric-gap counts plus their detail rows.
+- Display a nonnegative safe integer `registered_loops` as the registry total, including zero. Otherwise count available public loop rows. Show “no data” when neither count nor details are available. A registration does not establish that a process is running. Never reconstruct unpublished details.
 - Show `updated_at` as the export time and `source_updated_at` as the source observation time, each with elapsed age. If `source_updated_at` is absent, say its observation time is unknown; never substitute the export time. Label the feed as a snapshot; do not imply the roster is a live process or that its status is currently running.
 - Preserve null values as “no data”; do not convert missing revenue or metrics to zero.
 - Keep `metrics.json` financial/portfolio fields separate from `data.json` reconciled/observed financial values and from `by_agent` activity receipts.
