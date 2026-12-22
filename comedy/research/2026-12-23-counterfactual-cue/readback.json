@@ -1,0 +1,17 @@
+{
+  "status": "READBACK_STRUCTURAL_ONLY",
+  "commit": "35dd6bed2db11f90821193eb172ce1a697831418",
+  "checks": {
+    "output_text_matches_source": true,
+    "both_conditions_per_case": true,
+    "blind_mapping_matches_outputs": true,
+    "panel_no_repeated_scenario": true,
+    "panel_side_balance": true,
+    "match_counts": true,
+    "same_case_counts": true,
+    "receipt_matches": true
+  },
+  "passed": 8,
+  "total": 8,
+  "notes": "Independent implementation of consistency checks in same JS environment after GitHub readback; not execution of saved CLI nor independent humor rating."
+}
