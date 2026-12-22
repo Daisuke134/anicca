@@ -198,6 +198,10 @@ jobs:
           runtime/loop/tests/test_macos_loop_registry.py::test_interval_revenue_agent_loops_that_pile_up_queued_wakes_declare_coalescing
           runtime/loop/tests/test_money_liveness.py
           runtime/loop/tests/test_registry_priority_values.py
+      - name: Verify offline iOS listing capture and localization
+        run: |
+          python3 -m pytest -q apps/mobile/anicca-ios/scripts/tests/test_chat_shots.py
+          python3 -m pytest -q models/manager/eval/tests/test_v13_capture_locale_contract.py
 
   loop-control:
     name: Loop control contracts (${{ needs.agent-contract.outputs.product_only == 'true' && 'product-only' || github.event_name == 'pull_request' && 'x86_64' || 'arm64' }})

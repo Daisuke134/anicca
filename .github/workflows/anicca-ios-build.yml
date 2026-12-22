@@ -11,6 +11,8 @@ on:
     branches: [main]
     paths:
       - 'apps/mobile/anicca-ios/**'
+      - '!apps/mobile/anicca-ios/scripts/tests/test_chat_shots.py'
+      - '!apps/mobile/anicca-ios/scripts/export-chat-shots.py'
       - '.github/workflows/anicca-ios-build.yml'
   push:
     branches: [muse/hard-paywall-1.9.9]
