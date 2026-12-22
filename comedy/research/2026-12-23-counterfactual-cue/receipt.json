@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-23 JST",
+  "status": "PARTIAL_DEVELOPMENT_STIMULI_ONLY",
+  "main_skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "model": "GPT-6.2 in-chat authored original Japanese candidate pool; exact build/sampling unavailable; no independent API calls",
+  "selector": "deterministic JS, shared 2-clause pool per scene, one selection per condition, open=i%2, conditioned=cue index",
+  "rights": "new fictional in-chat author-generated content, no third-party text or private recordings; repository draft only; final data license review pending",
+  "split": "all new DEV, not training or independent holdout; fixed stage regression not executed",
+  "additional_paid_compute": 0,
+  "metrics": {
+    "scenes": 8,
+    "cue_cases": 16,
+    "realized_texts": 32,
+    "identical_pairs": 8,
+    "distinct_pairs": 8,
+    "open_loop_cue_index_matches": 8,
+    "cue_conditioned_cue_index_matches": 16,
+    "per_panel_distinct_pairs": [
+      4,
+      4
+    ],
+    "per_panel_cases": [
+      8,
+      8
+    ],
+    "human_ratings": 0,
+    "independent_llm_judges": 0,
+    "audience_measurements": 0
+  },
+  "repeat_exact": true,
+  "limitations": [
+    "cue-index alignment is guaranteed by construction; NOT humor, model skill, human preference or semantic inference",
+    "static simulated correction; no live partner or audio",
+    "no old/new canonical skill comparison; baseline is open-loop selector ablation only",
+    "same author wrote candidate pool and cues; no blind evaluation yet",
+    "no full episode: prefix is a condensed setup, not continuous stage transcript"
+  ]
+}
