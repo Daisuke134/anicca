@@ -1,5 +1,9 @@
 # ANICCA iOS TestFlight and mobile growth
 
+## Unsigned pull request checks
+
+[The superseded run](https://github.com/Daisuke134/anicca/actions/runs/51129146140) occupied both Intel jobs after [its replacement](https://github.com/Daisuke134/anicca/actions/runs/51129381821) had already queued. In `anicca-ios-build.yml`, use [GitHub's workflow concurrency](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency) so a new pull request update can cancel the earlier unsigned checks on that same PR. Keep other PRs independent and isolate manual dispatches, explicit reruns, and branch pushes by run ID. Preserve both the build and unit tests on the current revision. The signing, submission, onboarding and listing workflows remain separate.
+
 ## Store-eligible 1.12.6 build
 
 Reserve build `202612222055` for lightweight tag `r02-store-1.12.6-202612222055` only. The release owner checks that main includes #10250, the app tree is `c224d39f58be5429dbf6c3ffbe4c4ca48b97d004`, no signing is pending and Apple has no build or upload for this number before tagging. Dispatch once. Before signing and again before upload, require exactly one workflow dispatch for this tag, with this run ID and commit. Require the exact tag, version, number, checked-out commit, workflow ref and SHA, repository, first attempt and app tree. Reject store tags and this number on the 1.12.5 path. Keep 1835 internal only.
