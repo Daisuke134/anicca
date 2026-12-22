@@ -1,14 +1,3 @@
-version = "1.0"
-
-[metadata]
-benchmark = "Anicca-ManagerBench"
-task_id = "task-0004-order-effect-reversal"
+name = "managerbench-0004-order-effect-reversal"
 category = "behavior-eval-order-invariance"
-difficulty = "medium"
-tags = ["micro", "order-effect", "edsl", "harbor", "manager-v6"]
-
-[verifier]
-timeout_sec = 60.0
-
-[agent]
-timeout_sec = 180.0
+timeout_sec = 300
