@@ -1,6 +1,8 @@
 """Source contracts only; not a substitute for provider or physical audio tests."""
 from pathlib import Path
 import unittest
+import shutil
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[2] / "aniccaios" / "V13"
 
@@ -9,6 +11,70 @@ def read(name):
     return path.read_text() if path.exists() else ""
 
 class LiveVoiceContract(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("swift"), "Swift required")
+    def test_consent_response_recovery_and_no_mutation_replay(self):
+        rtc = read("LiveVoiceSession.swift")
+        code = rtc[rtc.index("struct LiveVoiceConsentDecision"):rtc.index("/// SDP can contain")]
+        code = code.replace("URLSession(configuration:", "Transport(configuration:")
+        stub = """
+import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
+@MainActor struct ChatClient {
+    enum Owner { case member }
+    let baseURL = URL(string: "https://example.invalid")!
+    static func currentOwner() -> Owner? { .member }
+    func identity() -> Owner { .member }
+    func token(forLiveMember owner: Owner, refresh: Bool = false) async -> String? { refresh ? (Transport.responses.isEmpty ? nil : "b") : "a" }
+}
+struct VoiceBrokerNoRedirect {}
+@MainActor struct Transport {
+    static var responses = [Int]()
+    static var methods = [String]()
+    init(configuration: URLSessionConfiguration, delegate: VoiceBrokerNoRedirect, delegateQueue: OperationQueue?) {}
+    func finishTasksAndInvalidate() {}
+    func data(for request: URLRequest) async throws -> (Data, URLResponse) {
+        Self.methods.append(request.httpMethod!)
+        let status = Self.responses.removeFirst()
+        if status == 0 { throw URLError(.timedOut) }
+        return (Data(#"{"version":"live-audio-v1","granted":false,"revision":null}"#.utf8),
+                HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!)
+    }
+}
+"""
+        cases = """
+@MainActor func check() async {
+    let client = LiveVoiceConsentClient(client: ChatClient(), owner: .member)
+    for statuses in [[404], [503], [401], [401,404], [401,401], [0], [200,401], [200,0], [200,409]] {
+        Transport.responses = statuses
+        Transport.methods = []
+        do {
+            if statuses[0] == 200 { _ = try await client.setByUser(true) }
+            else { _ = try await client.read() }
+        } catch { print(error, Transport.methods.joined(separator: ",")) }
+    }
+}
+await check()
+"""
+        result = subprocess.run(["swift", "-"], input=stub + code + cases,
+                                text=True, capture_output=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), [
+            "service GET", "service GET", "credential GET", "service GET,GET", "unavailable GET,GET",
+            "connection GET", "unavailable GET,PUT", "connection GET,PUT", "unavailable GET,PUT"])
+
+    def test_consent_failure_rechecks_only_and_blocks_double_taps(self):
+        ui = read("VoiceDuet.swift")
+        self.assertIn("guard initial || !checking else { return }", ui)
+        self.assertIn("failure == .credential", ui)
+        self.assertIn("case .service: return callsUnavailable", ui)
+        for key in ("ja", "en", "es", "fr", "de", "ptBR"):
+            labels = ui.split("private var callsUnavailable:", 1)[1].split("private var disclosure:", 1)[0]
+            self.assertEqual(labels.count(key + ': "'), 3)
+        self.assertNotIn("Check your account and connection", ui)
+        self.assertIn("Button(recheckLabel) { runConsent(.read) }", ui)
+
     def test_voice_no_longer_uses_apple_recognition_or_typed_chat_transport(self):
         ui = read("VoiceDuet.swift")
         self.assertIn("LiveVoiceSession()", ui)

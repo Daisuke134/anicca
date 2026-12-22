@@ -48,7 +48,7 @@ struct VoiceDuet: View {
     @AppStorage("anicca.voice.withdrawal-hold.live-audio-v1") private var withdrawalHolds = Data()
     @State private var memberGrant: LiveVoiceMemberGrant?
     @State private var checking = true
-    @State private var failed = false
+    @State private var failure: LiveVoiceConsentClient.ConsentError?
     @State private var presented = false
     @State private var consentJob: Task<Void, Never>?
     @State private var withdrawing = false
@@ -85,7 +85,7 @@ struct VoiceDuet: View {
             VStack(spacing: 20) {
                 MascotView(expression: live.phase == .connecting ? "thinking" : "happy", height: 112)
                 // The Apple sheet can move the scene to inactive and reset live.phase to idle.
-                if currentMember != nil, failed || (attempted && hasGrant && !isRunning) {
+                if currentMember != nil, failure == .credential || (attempted && hasGrant && !isRunning) {
                     MemberRecoveryButton()
                 }
                 if currentMember == nil {
@@ -106,7 +106,7 @@ struct VoiceDuet: View {
                     .accessibilityIdentifier("v13-duet-sign-in")
                 } else if checking {
                     Text(checkingLabel).font(.body).foregroundStyle(Theme.ink)
-                } else if failed, let owner = currentMember, !held(owner) {
+                } else if failure != nil, let owner = currentMember, !held(owner) {
                     Text(consentUnavailable).font(.body).foregroundStyle(Theme.ink)
                     Button(recheckLabel) { runConsent(.read) }
                         .buttonStyle(.borderedProminent)
@@ -114,7 +114,7 @@ struct VoiceDuet: View {
                         .accessibilityIdentifier("v13-duet-live-recheck")
                 } else if !hasGrant {
                     Text(disclosure).font(.body).foregroundStyle(Theme.ink).multilineTextAlignment(.leading)
-                    if failed || currentMember == nil {
+                    if failure != nil {
                         Text(consentUnavailable).font(.body).foregroundStyle(Theme.ink)
                     }
                     Button(consentLabel) { runConsent(.grant) }
@@ -244,6 +244,7 @@ struct VoiceDuet: View {
     }
 
     private func runConsent(_ action: ConsentAction, initial: Bool = false) {
+        guard initial || !checking else { return }
         consentJobID = UUID()
         let jobID = consentJobID
         let intent = callIntent
@@ -253,11 +254,11 @@ struct VoiceDuet: View {
             live.stop()
         }
         memberGrant = nil
-        failed = false
+        failure = nil
         guard presented, let owner = currentMember, let url = ManagerConfig.baseURL, url.scheme == "https",
               action == .revoke || canRequest else {
             checking = false
-            failed = true
+            failure = .unavailable
             return
         }
         checking = true
@@ -280,7 +281,8 @@ struct VoiceDuet: View {
                 guard intent == callIntent else { return }
                 if initial { beginAutomaticallyIfReady() } else { beginCall() }
             } catch {
-                if !Task.isCancelled, consentJobID == jobID { failed = true }
+                guard !Task.isCancelled, consentJobID == jobID, currentMember == owner else { return }
+                failure = (error as? LiveVoiceConsentClient.ConsentError) ?? .unavailable
             }
         }
     }
@@ -303,13 +305,32 @@ struct VoiceDuet: View {
                 de: "Anrufberechtigung wird geprüft", ptBR: "Verificando a permissão de chamada")
     }
 
+    private var callsUnavailable: String {
+        L10n.t6(ja: "今は通話できません。チャットは使えます。", en: "Calls are unavailable right now. You can still chat.",
+                es: "Las llamadas no están disponibles por ahora. Puedes seguir chateando.",
+                fr: "Les appels sont indisponibles pour le moment. Tu peux continuer par écrit.",
+                de: "Anrufe sind gerade nicht möglich. Du kannst weiter chatten.",
+                ptBR: "Chamadas indisponíveis no momento. Você ainda pode usar o chat.")
+    }
+
     private var consentUnavailable: String {
-        L10n.t6(ja: "通話の許可を確認できませんでした。アカウントと接続をご確認ください。チャットは引き続き使えます。",
-                en: "We couldn’t verify call permission. Check your account and connection. You can still chat.",
-                es: "No se pudo verificar el permiso de llamada. Revisa tu cuenta y conexión. Puedes seguir chateando.",
-                fr: "Impossible de vérifier ton accord pour l’appel. Vérifie ton compte et ta connexion. Tu peux encore écrire.",
-                de: "Die Anrufberechtigung konnte nicht geprüft werden. Prüfe Konto und Verbindung. Der Chat bleibt verfügbar.",
-                ptBR: "Não foi possível verificar a permissão de chamada. Confira sua conta e conexão. Você ainda pode usar o chat.")
+        switch failure {
+        case .service: return callsUnavailable
+        case .connection:
+            return L10n.t6(ja: "接続できませんでした。通信環境を確認して、もう一度お試しください。",
+                           en: "Couldn’t connect. Check your connection and try again.",
+                           es: "No se pudo conectar. Comprueba tu conexión y vuelve a intentarlo.",
+                           fr: "Connexion impossible. Vérifie ta connexion et réessaie.",
+                           de: "Verbindung fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.",
+                           ptBR: "Não foi possível conectar. Verifique a conexão e tente novamente.")
+        default:
+            return L10n.t6(ja: "通話の許可を確認できませんでした。",
+                           en: "We couldn’t verify call permission.",
+                           es: "No se pudo verificar el permiso de llamada.",
+                           fr: "Impossible de vérifier ton accord pour l’appel.",
+                           de: "Die Anrufberechtigung konnte nicht geprüft werden.",
+                           ptBR: "Não foi possível verificar a permissão de chamada.")
+        }
     }
 
     private var disclosure: String {
@@ -375,12 +396,7 @@ struct VoiceDuet: View {
                            fr: "L’appel précédent se termine. Attends un instant, puis touche Appeler.",
                            de: "Der vorige Anruf wird beendet. Warte kurz und tippe dann auf „Anrufen“.",
                            ptBR: "A chamada anterior está terminando. Aguarde um pouco e toque em Ligar.")
-        case .unavailable:
-            return L10n.t6(ja: "今は通話できません。チャットは使えます。", en: "Calls are unavailable right now. You can still chat.",
-                           es: "Las llamadas no están disponibles por ahora. Puedes seguir chateando.",
-                           fr: "Les appels sont indisponibles pour le moment. Tu peux continuer par écrit.",
-                           de: "Anrufe sind gerade nicht möglich. Du kannst weiter chatten.",
-                           ptBR: "Chamadas indisponíveis no momento. Você ainda pode usar o chat.")
+        case .unavailable: return callsUnavailable
         case .microphoneDenied: return microphoneHelp
         }
     }

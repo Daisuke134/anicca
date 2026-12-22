@@ -400,7 +400,7 @@ struct LiveVoiceMemberGrant {
 struct LiveVoiceConsentClient {
     let client: ChatClient
     let owner: ChatClient.Owner
-    private enum ConsentError: Error { case unavailable }
+    enum ConsentError: Error { case unavailable, credential, connection, service }
 
     func read() async throws -> LiveVoiceConsentDecision { try await send(nil) }
 
@@ -418,7 +418,7 @@ struct LiveVoiceConsentClient {
         guard client.baseURL.scheme == "https", case .member = owner, client.identity() == owner,
               !Task.isCancelled, let token = await client.token(forLiveMember: owner),
               client.identity() == owner, !Task.isCancelled
-        else { throw ConsentError.unavailable }
+        else { throw ConsentError.credential }
         let url = client.baseURL.appendingPathComponent("manager/voice/live/consent")
         var request = URLRequest(url: url)
         request.httpMethod = change == nil ? "GET" : "PUT"
@@ -436,7 +436,11 @@ struct LiveVoiceConsentClient {
         config.waitsForConnectivity = false
         let session = URLSession(configuration: config, delegate: VoiceBrokerNoRedirect(), delegateQueue: nil)
         defer { session.finishTasksAndInvalidate() }
-        var (bytes, response) = try await session.data(for: request)
+        func fetch(_ request: URLRequest) async throws -> (Data, URLResponse) {
+            do { return try await session.data(for: request) }
+            catch { throw ConsentError.connection }
+        }
+        var (bytes, response) = try await fetch(request)
         // Clock skew can leave a locally valid credential expired at the relay.
         // Retry only the read, never a consent mutation or session creation.
         if change == nil, let rejection = response as? HTTPURLResponse,
@@ -444,12 +448,14 @@ struct LiveVoiceConsentClient {
             guard !Task.isCancelled, client.identity() == owner,
                   let renewed = await client.token(forLiveMember: owner, refresh: true),
                   renewed != token, !Task.isCancelled, client.identity() == owner
-            else { throw ConsentError.unavailable }
+            else { throw ConsentError.credential }
             request.setValue("Bearer " + renewed, forHTTPHeaderField: "Authorization")
-            (bytes, response) = try await session.data(for: request)
+            (bytes, response) = try await fetch(request)
         }
         guard !Task.isCancelled, client.identity() == owner, let http = response as? HTTPURLResponse,
-              http.statusCode == 200, http.url == url, bytes.count <= 4096,
+              http.url == url else { throw ConsentError.unavailable }
+        if http.statusCode == 404 || (500...599).contains(http.statusCode) { throw ConsentError.service }
+        guard http.statusCode == 200, bytes.count <= 4096,
               let decision = try? JSONDecoder().decode(LiveVoiceConsentDecision.self, from: bytes), decision.isValid
         else { throw ConsentError.unavailable }
         return decision
