@@ -35,6 +35,10 @@
 
 [Realtime SDK の5秒猶予](https://github.com/openai/openai-agents-js/pull/1363)は採用しない。[Live の実例](https://github.com/openai/openai-agents-js/blob/0acd86427fb1d77c822f9721c3762077ae877532/examples/live/static/app.js#L422-L429)と同様に切断時は停止する。[初期化失敗時の解放](https://github.com/openai/openai-agents-js/pull/1583)も維持し、再接続は本人操作で同意を再確認する。通話期限の延長や自動再開はしない。
 
+### WebRTCで録音や再生を開始できない場合
+
+マイク許可と会員確認の後、接続中と通話中だけ[WebRTC 141の音声開始失敗通知](https://webrtc.googlesource.com/src/+/bc7452c444245f7999be5711b1802e900f25540b/sdk/objc/components/audio/RTCAudioSession.h#103)を受け取る。音声セッションの有効化または音声ユニットの起動に失敗したら、ICEが接続済みでも両方向を止め、既存の停止通知と手動の再確認に戻す。終了時に登録を解除し、重複通知や前の通話に届いた遅延通知は無視する。無効化の失敗や無音を起動失敗とみなさず、音声やエラー本文を記録しない。
+
 ## 12. GPT-Live の通話同意を再確認する
 
 - 同意の照合で 404 や 5xx が返った場合は、今は通話できないと6言語で伝える。アカウントやマイクの設定変更は促さない。通信切断やタイムアウトは接続失敗として区別する。再確認は本人の1タップで GET から始める。

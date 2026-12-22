@@ -186,6 +186,68 @@ await check()
         self.assertLess(rtc.index("events = nil"), rtc.index("notify?()"))
         self.assertIn("Button(retryLabel) { runConsent(.read) }", read("VoiceDuet.swift"))
 
+    @unittest.skipUnless(shutil.which("swift"), "Swift required")
+    def test_audio_start_failures_stop_only_the_observed_call(self):
+        rtc = read("LiveVoiceSession.swift")
+        self.assertTrue("private final class LiveAudioStartObserver" in rtc)
+        observer = rtc[rtc.index("private final class LiveAudioStartObserver"):].split("\n}", 1)[0] + "\n}"
+        failure = rtc[rtc.index("private func fail("):rtc.index("private func teardown(")]
+        self.assertLess(rtc.index("guard await microphoneGranted()"), rtc.index("observeAudioInterruptions(id)"))
+        cleanup = rtc.split("private func teardown(", 1)[1].split("audioInterruptions = nil", 1)[0].split("{", 1)[1]
+        registration = rtc.split("private func observeAudioInterruptions", 1)[1].split("let notifications", 1)[0]
+        registration = registration[registration.index("{") + 1:]
+        probe = """
+import Foundation
+protocol RTCAudioSessionDelegate: AnyObject {}
+class RTCAudioSession {
+    static let instance = RTCAudioSession()
+    static func sharedInstance() -> RTCAudioSession { instance }
+    weak var listener: RTCAudioSessionDelegate?
+    func add(_ observer: RTCAudioSessionDelegate) { listener = observer }
+    func remove(_ observer: RTCAudioSessionDelegate) { if listener === observer { listener = nil } }
+}
+""" + observer + """
+@MainActor private class Probe {
+    enum Phase { case unavailable, stopPending }
+    enum LiveError: Error { case stopPending }
+    var generation = UUID(), stops = 0
+    var audioStartObserver: LiveAudioStartObserver?
+    func observe(_ id: UUID) {
+""" + registration + """
+    }
+""" + failure + """
+    func teardown(phase: Phase) {
+""" + cleanup + """
+        stops += 1
+    }
+}
+func drain() async {
+    await withCheckedContinuation { done in DispatchQueue.main.async { done.resume() } }
+}
+@MainActor func verify() async {
+    let call = Probe(), rtc = RTCAudioSession.sharedInstance(), error = NSError(domain: "test", code: 1)
+    call.observe(call.generation)
+    let first = rtc.listener as! LiveAudioStartObserver
+    first.audioSession(rtc, failedToSetActive: false, error: error)
+    await drain()
+    precondition(call.stops == 0)
+    first.audioSession(rtc, audioUnitStartFailedWithError: error)
+    first.audioSession(rtc, audioUnitStartFailedWithError: error)
+    await drain()
+    precondition(call.stops == 1 && rtc.listener == nil && call.audioStartObserver == nil)
+    call.observe(call.generation)
+    first.audioSession(rtc, failedToSetActive: true, error: error)
+    await drain()
+    precondition(call.stops == 1)
+    (rtc.listener as! LiveAudioStartObserver).audioSession(rtc, failedToSetActive: true, error: error)
+    await drain()
+    precondition(call.stops == 2)
+}
+await verify()
+"""
+        result = subprocess.run(["swift", "-"], input=probe, text=True, capture_output=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_permission_and_identity_can_never_skip_capture_gate(self):
         rtc = read("LiveVoiceSession.swift")
         self.assertLess(rtc.find("guard await microphoneGranted()"), rtc.find("factory.audioTrack"))

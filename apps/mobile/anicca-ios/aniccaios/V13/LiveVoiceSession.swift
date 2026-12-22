@@ -29,6 +29,7 @@ final class LiveVoiceSession: NSObject, ObservableObject, RTCDataChannelDelegate
     }()
     private var run: Task<Void, Never>?
     private var audioInterruptions: AnyCancellable?
+    private var audioStartObserver: LiveAudioStartObserver?
     private var generation = UUID()
     private var pendingStop: (@MainActor () -> Void)?
     private var deadline: ContinuousClock.Instant?
@@ -249,6 +250,10 @@ final class LiveVoiceSession: NSObject, ObservableObject, RTCDataChannelDelegate
     func stop() { teardown(phase: .idle) }
 
     private func observeAudioInterruptions(_ id: UUID) {
+        // The SDK holds delegates weakly. Bind each one to the call that installed it.
+        let observer = LiveAudioStartObserver { [weak self] in self?.fail(id) }
+        audioStartObserver = observer
+        RTCAudioSession.sharedInstance().add(observer)
         let notifications = NotificationCenter.default
         audioInterruptions = notifications.publisher(for: AVAudioSession.interruptionNotification)
             .filter { @Sendable note in
@@ -267,6 +272,10 @@ final class LiveVoiceSession: NSObject, ObservableObject, RTCDataChannelDelegate
 
     private func teardown(phase next: Phase, remoteClosed: Bool = false) {
         generation = UUID()
+        if let audioStartObserver {
+            RTCAudioSession.sharedInstance().remove(audioStartObserver)
+            self.audioStartObserver = nil
+        }
         audioInterruptions = nil
         sessionStarted = false
         deadline = nil
@@ -339,6 +348,22 @@ final class LiveVoiceSession: NSObject, ObservableObject, RTCDataChannelDelegate
             }
             if event == "error" { self.fail(self.generation) }
         }
+    }
+}
+
+private final class LiveAudioStartObserver: NSObject, RTCAudioSessionDelegate {
+    private nonisolated let onFailure: @MainActor @Sendable () -> Void
+
+    init(onFailure: @escaping @MainActor @Sendable () -> Void) {
+        self.onFailure = onFailure
+    }
+
+    nonisolated func audioSession(_ session: RTCAudioSession, failedToSetActive active: Bool, error: Error) {
+        if active { DispatchQueue.main.async(execute: onFailure) }
+    }
+
+    nonisolated func audioSession(_ session: RTCAudioSession, audioUnitStartFailedWithError error: Error) {
+        DispatchQueue.main.async(execute: onFailure)
     }
 }
 
