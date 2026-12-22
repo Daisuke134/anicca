@@ -42,9 +42,13 @@ jobs:
                ':(exclude)products/anicca-products/apps/api/src/routes/manager.js' \
                ':(exclude)products/anicca-products/apps/api/src/voiceRelay.test.js' \
                ':(exclude)docs/app-store/' \
-               ':(exclude,glob)docs/superpowers/specs/*-anicca-ios-*.md' \
-               ':(exclude,glob)docs/superpowers/specs/*-ios-capture-result.md' \
-               ':(exclude,glob).github/workflows/anicca-ios-*.yml' \
+               ':(exclude)docs/superpowers/specs/2026-10-05-anicca-ios-testflight-release.md' \
+               ':(exclude)docs/superpowers/specs/2026-11-06-anicca-ios-product-growth-design.md' \
+               ':(exclude)docs/superpowers/specs/2026-12-11-ios-capture-result.md' \
+               ':(exclude).github/workflows/anicca-ios-build.yml' \
+               ':(exclude).github/workflows/anicca-ios-publish-testflight.yml' \
+               ':(exclude).github/workflows/anicca-ios-submit-appstore.yml' \
+               ':(exclude).github/workflows/anicca-ios-testflight.yml' \
                ':(exclude).github/workflows/anicca-v13-live-capture.yml' \
                ':(exclude)tests/test_ios_internal_testflight.py' \
                ':(exclude)models/manager/eval/tests/test_v13_capture_locale_contract.py'
