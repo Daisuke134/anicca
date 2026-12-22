@@ -81,7 +81,7 @@ def test_llm_twin_game_master_multi_session_evolution_and_social_signal():
             kind="none",
             channel="ios_push",
             target_id="u_target",
-            content="",
+            content="withheld draft",
             is_synthetic=False,
         )
     )
@@ -91,6 +91,7 @@ def test_llm_twin_game_master_multi_session_evolution_and_social_signal():
     assert twin.prediction_errors == []
     assert twin.intrusiveness_sensitivity == sensitivity_before
     # Second prompt must include episodic memory from session 1
+    assert "withheld draft" not in prompts_seen[1]
     assert "step-0001" in prompts_seen[1]
     assert "put my phone down" in prompts_seen[1]
 

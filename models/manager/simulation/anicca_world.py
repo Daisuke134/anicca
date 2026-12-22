@@ -83,6 +83,23 @@ class GameMaster(ABC):
 
     surface_name: str = "generic"
 
+    def _no_exposure(self, action: InterventionAction, propagated_signal: float) -> WorldStepOutcome:
+        """No response attributable to an unsent item. Background signals remain separate."""
+        return WorldStepOutcome(
+            surface=self.surface_name,
+            target_id=action.target_id,
+            catalyst_id=action.catalyst_id,
+            kind=action.kind,
+            benefit_delta=0.0,
+            discomfort_delta=0.0,
+            laugh_prob=0.0,
+            conversion_prob=0.0,
+            indirect_propagated_signal=round(propagated_signal, 6),
+            latency_ok=True,
+            safety_ok=True,
+            is_synthetic=True,
+        )
+
     @abstractmethod
     def resolve(
         self,
@@ -167,6 +184,8 @@ class ComedyRoomGameMaster(GameMaster):
         propagated_signal: float,
     ) -> WorldStepOutcome:
         target = world.get_entity(action.target_id)
+        if action.kind == "none":
+            return self._no_exposure(action, propagated_signal)
         h_res = evaluate_humor_candidate(
             HumorCandidate(
                 prompt=action.prompt or "大喜利お題",
@@ -260,6 +279,8 @@ class SNSMultimodalGameMaster(GameMaster):
         propagated_signal: float,
     ) -> WorldStepOutcome:
         target = world.get_entity(action.target_id)
+        if action.kind == "none":
+            return self._no_exposure(action, propagated_signal)
         conv = _clamp01(0.50 * target.receptive_prior + 0.50 * propagated_signal)
         return WorldStepOutcome(
             surface=self.surface_name,
@@ -292,6 +313,8 @@ class OutreachPitchGameMaster(GameMaster):
         propagated_signal: float,
     ) -> WorldStepOutcome:
         target = world.get_entity(action.target_id)
+        if action.kind == "none":
+            return self._no_exposure(action, propagated_signal)
         concise = 10 <= len(action.content.strip()) <= 320
         conv = _clamp01(
             0.55 * target.receptive_prior + 0.25 * propagated_signal + (0.15 if concise else -0.15)
@@ -346,7 +369,7 @@ class LLMTwinGameMaster(GameMaster):
         rollout = twin.rollout(
             stimulus=stimulus,
             intervention_kind=intervention_kind,
-            candidate_text=action.content,
+            candidate_text="" if intervention_kind == "pass" else action.content,
             require_llm=self.require_llm,
         )
         session_id = f"step-{len(world.trajectory_log) + 1:04d}"
