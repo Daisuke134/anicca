@@ -48,7 +48,18 @@ final class OnboardingTapE2ETests: XCTestCase {
         XCTAssertFalse(app.buttons["paywall-close-button"].exists)
         XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "v13-chat-limit").firstMatch.exists)
         XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "v13-chat-offline").firstMatch.exists)
-        tap(app.buttons["v13-chat-add"], x: 0.5)
+
+        tap(app.buttons["v13-voice-call"], x: 0.5, captureFailure: false)
+        let signIn = app.descendants(matching: .any).matching(identifier: "v13-duet-sign-in").firstMatch
+        XCTAssertTrue(signIn.waitForExistence(timeout: 20))
+        XCTAssertTrue(signIn.isEnabled)
+        XCTAssertTrue(signIn.isHittable)
+        XCTAssertFalse(app.buttons["v13-duet-live-start"].exists)
+        XCTAssertFalse(app.buttons["v13-duet-live-stop"].exists)
+        XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "v13-duet-elapsed").firstMatch.exists)
+        tap(app.navigationBars.buttons["Close"], x: 0.5, captureFailure: false)
+
+        tap(app.buttons["v13-chat-add"], x: 0.5, captureFailure: false)
         XCTAssertFalse(app.buttons["v13-comedy"].exists)
         XCTAssertFalse(app.buttons["AI comedian"].exists)
         XCTAssertFalse(app.buttons["Comedy Duo"].exists)
@@ -209,7 +220,7 @@ final class OnboardingTapE2ETests: XCTestCase {
     }
 
     @MainActor
-    private func tap(_ element: XCUIElement, x: CGFloat,
+    private func tap(_ element: XCUIElement, x: CGFloat, captureFailure: Bool = true,
                      file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(element.waitForExistence(timeout: 30), "Missing \(element)", file: file, line: line)
         // The cold simulator in run 44509771791 computed a valid hit point,
@@ -221,6 +232,11 @@ final class OnboardingTapE2ETests: XCTestCase {
         }
         let expectation = XCTNSPredicateExpectation(predicate: ready, object: nil)
         guard XCTWaiter.wait(for: [expectation], timeout: 30) == .completed else {
+            // The real reply can remain visible behind the guest sheet.
+            guard captureFailure else {
+                XCTFail("Chat CTA never became tappable", file: file, line: line)
+                return
+            }
             let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
             screenshot.name = "untappable-cta"
             screenshot.lifetime = .keepAlways

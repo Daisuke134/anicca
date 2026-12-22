@@ -35,6 +35,19 @@ class OnboardingShipGateContracts(unittest.TestCase):
         self.assertNotIn("-ANICCA_DIAGNOSTIC_INTAKE", ordinary)
         for marker in ["v13-s00-continue", "v13-consent-agree", "v13-chat-send", "v13-chat-reply"]:
             self.assertIn(marker, ordinary)
+        after_reply = ordinary.split("v13-chat-reply", 1)[1]
+        self.assertNotIn("XCTAttachment", after_reply)
+        self.assertEqual([line.strip() for line in after_reply.splitlines() if "tap(" in line], [
+            'tap(app.buttons["v13-voice-call"], x: 0.5, captureFailure: false)',
+            'tap(app.navigationBars.buttons["Close"], x: 0.5, captureFailure: false)',
+            'tap(app.buttons["v13-chat-add"], x: 0.5, captureFailure: false)',
+        ])
+        sheet = after_reply.split("v13-voice-call", 1)[1].split('buttons["Close"]', 1)[0]
+        self.assertIn('v13-duet-sign-in', sheet)
+        self.assertIn('XCTAssertTrue(signIn.isEnabled)', sheet)
+        self.assertIn('XCTAssertTrue(signIn.isHittable)', sheet)
+        for marker in ('v13-duet-live-start', 'v13-duet-live-stop', 'v13-duet-elapsed'):
+            self.assertRegex(sheet, rf'XCTAssertFalse\(.*"{marker}".*\.exists\)')
         self.assertIn("-ANICCA_DIAGNOSTIC_INTAKE", test.split("private func completeOnboarding(", 1)[1])
         for marker in ['v13-s00-continue', 'v13-s01-input', 'v13-s01-continue', 'v13-s02-continue',
                        'Don’t Allow', 'v13-choice-', 'v13-scn-scn_', 'v13-s15-input', 'v13-s15-continue',
@@ -51,8 +64,12 @@ class OnboardingShipGateContracts(unittest.TestCase):
         sources = '\n'.join(p.read_text() for p in (APP / 'aniccaios').rglob('*.swift'))
         static_ids = set(re.findall(r'accessibilityIdentifier\("([^"\\]+)"\)', sources))
         static_ids |= set(re.findall(r'ctaID: "([^"]+)"', sources))
-        # v13-comedy is deliberately absent and referenced by a negative assertion.
-        used = set(re.findall(r'"((?:paywall|v13)-[a-z0-9-]+)"', test)) - {'v13-comedy'}
+        # Only these exact absence checks may reference removed buttons.
+        for absent in ('v13-comedy', 'AI comedian', 'Comedy Duo'):
+            negative = f'XCTAssertFalse(app.buttons["{absent}"].exists)'
+            self.assertIn(negative, test)
+            test = test.replace(negative, '')
+        used = set(re.findall(r'"((?:paywall|v13)-[a-z0-9-]+)"', test))
         used |= set(re.findall(r'app\.(?:buttons|textFields)\["([^"\\]+)"\]', test))
         step_ids = {u for u in used if re.fullmatch(r'v13-s\d{2}-(continue|input|skip)', u)}
         prefixes = {u for u in used if u.endswith('-')}
