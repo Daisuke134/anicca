@@ -189,6 +189,8 @@ struct GrowthView: View {
 }
 
 struct PracticeLog {
+    static let minuteTotals = [0, 15, 30, 60]
+
     struct Day: Codable, Equatable {
         var precepts: [Int: Bool] = [:]
         var deeds: Int?
@@ -307,6 +309,7 @@ struct PracticeView: View {
                     Section {
                         counter(L10n.t6(ja: "善行（回）", en: "Kind acts", es: "Buenas acciones", fr: "Bonnes actions", de: "Gute Taten", ptBR: "Boas ações"), field(\.deeds))
                         counter(L10n.t6(ja: "瞑想（分）", en: "Meditation (min)", es: "Meditación (min)", fr: "Méditation (min)", de: "Meditation (Min.)", ptBR: "Meditação (min)"), field(\.minutes), maximum: 1440)
+                        meditationTotals(field(\.minutes))
                     }
                 }
             }
@@ -325,6 +328,26 @@ struct PracticeView: View {
             entry[keyPath: path] = value
             log?.save(entry, for: selected, current: AppState.shared.chatGeneration)
         })
+    }
+
+    private func meditationTotals(_ minutes: Binding<Int?>) -> some View {
+        let title = minutes.wrappedValue == nil
+            ? L10n.t6(ja: "この日の瞑想の合計を設定", en: "Set daily meditation total",
+                      es: "Fijar el total diario de meditación", fr: "Définir le total de méditation du jour",
+                      de: "Meditationszeit für diesen Tag festlegen", ptBR: "Definir o total diário de meditação")
+            : L10n.t6(ja: "この日の瞑想の合計を変更", en: "Change daily meditation total",
+                      es: "Cambiar el total diario de meditación", fr: "Modifier le total de méditation du jour",
+                      de: "Meditationszeit für diesen Tag ändern", ptBR: "Alterar o total diário de meditação")
+        return Menu(title) {
+            ForEach(PracticeLog.minuteTotals, id: \.self) { total in
+                Button(L10n.t6(ja: "\(total)分", en: "\(total) min", es: "\(total) min",
+                               fr: "\(total) min", de: "\(total) Min.", ptBR: "\(total) min")) {
+                    minutes.wrappedValue = total
+                }
+                .accessibilityIdentifier("v13-practice-minutes-\(total)")
+            }
+        }
+        .accessibilityIdentifier("v13-practice-minutes")
     }
 
     private func counter(_ label: String, _ value: Binding<Int?>, maximum: Int = .max) -> some View {
