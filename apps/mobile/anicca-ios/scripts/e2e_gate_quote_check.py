@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare two Maestro hierarchies. Default: quote text. --goals: V13 goal tap. --habits: read-only inferred habit menu.
+"""Compare two Maestro hierarchies. Default: quote text. --goals: V13 goal tap. --menu: chat settings.
 
 The runner reads the JSON verdict. Neither comparison proves autonomous motion.
 """
@@ -42,26 +42,30 @@ def extract_quote_text(hierarchy: str):
     return _extract(hierarchy, "quote-text")
 
 
-def _present(hierarchy, identifier):
+def _identifiers(hierarchy):
     try:
         if hierarchy.lstrip().startswith("<"):
             nodes = (node.attrib for node in ET.fromstring(hierarchy).iter())
         else:
             nodes = _attributes(json.loads(hierarchy))
-        return any(attrs.get("resource-id") == identifier for attrs in nodes)
+        return {attrs.get("resource-id") for attrs in nodes}
     except (ET.ParseError, ValueError, AttributeError, TypeError):
-        return False
+        return set()
 
 
-def compare_habits(h0, h1):
-    menu = _present(h1, "v13-menu-habits")
-    no_goal = not _present(h1, "v13-menu-goal") and not _present(h1, "v13-menu-goal-save")
-    no_tab3 = not _present(h0, "v13-tab-3") and not _present(h1, "v13-tab-3")
-    passed = bool(menu and no_goal and no_tab3)
-    return {"status": "passed" if passed else "failed", "menu_habits": menu,
-            "manual_goal_field": not no_goal, "fifth_tab_present": not no_tab3,
-            "detail": ("Menu shows read-only inferred habits with no manual goal input and no fifth tab"
-                       if passed else "Expected v13-menu-habits, no v13-menu-goal, and no v13-tab-3")}
+def compare_menu(h0, h1):
+    home, menu = _identifiers(h0), _identifiers(h1)
+    reminders = "v13-menu-reminders" in menu
+    close = "v13-menu-close" in menu
+    habits = bool(menu & {"v13-menu-habits", "v13-menu-habits-empty", "v13-menu-habit-row"})
+    goal = bool(menu & {"v13-menu-goal", "v13-menu-goal-save"})
+    tab3 = "v13-tab-3" in home or "v13-tab-3" in menu
+    passed = "v13-chat-first-message" in home and reminders and close and not (habits or goal or tab3)
+    return {"status": "passed" if passed else "failed", "menu_reminders": reminders,
+            "menu_close": close, "menu_habits": habits, "manual_goal_field": goal,
+            "fifth_tab_present": tab3,
+            "detail": ("Chat menu shows notification settings and close without habits or manual goals"
+                       if passed else "Expected chat home, settings and close without habits, goal fields or fifth tab")}
 
 
 def _goal_count(hierarchy):
@@ -90,10 +94,10 @@ def main() -> int:
     parser.add_argument("t0", type=Path)
     parser.add_argument("t1", type=Path)
     parser.add_argument("--goals", action="store_true")
-    parser.add_argument("--habits", action="store_true")
+    parser.add_argument("--menu", action="store_true")
     args = parser.parse_args()
-    if args.habits:
-        verdict = compare_habits(args.t0.read_text(encoding="utf-8"),
+    if args.menu:
+        verdict = compare_menu(args.t0.read_text(encoding="utf-8"),
                                  args.t1.read_text(encoding="utf-8"))
     else:
         verdict = compare(args.t0.read_text(encoding="utf-8"),

@@ -17,12 +17,14 @@ def screen(*pairs):
     ]})
 
 
-def check(t0, t1, *, goals=False):
+def check(t0, t1, *, goals=False, menu=False):
     with tempfile.TemporaryDirectory() as d:
         paths = [Path(d, name) for name in ("t0", "t1")]
         for path, data in zip(paths, (t0, t1)):
             path.write_text(data)
         args = [sys.executable, SCRIPTS / "e2e_gate_quote_check.py", *paths]
+        if menu:
+            args.append("--menu")
         if goals:
             args.append("--goals")
         return json.loads(subprocess.check_output(args, text=True))
@@ -74,3 +76,19 @@ class HomeGateEvidenceTests(unittest.TestCase):
         for text in ("1 of 4", "1 of 0", "1 of 3 1 of 3", "11 of 3", "1of3"):
             self.assertEqual(check(a, screen((GOALS, text)), goals=True)['status'], 'failed')
         self.assertEqual(check(a, b)['status'], 'failed')
+
+    def test_chat_menu_requires_settings_and_rejects_retired_controls(self):
+        home = screen(("v13-chat-first-message", "Hi"))
+        controls = [("v13-menu-reminders", "Settings"), ("v13-menu-close", "Done")]
+        menu = screen(*controls)
+        self.assertEqual(check(home, menu, menu=True)["status"], "passed")
+        for key in ("v13-menu-habits", "v13-menu-habits-empty", "v13-menu-habit-row",
+                    "v13-menu-goal", "v13-menu-goal-save", "v13-tab-3"):
+            with self.subTest(key=key):
+                self.assertEqual(check(home, screen(*controls, (key, "")), menu=True)["status"], "failed")
+        for bad in ("", "{", screen(), screen(("v13-chat-first-message", "Hi"), ("v13-tab-3", ""))):
+            self.assertEqual(check(bad, menu, menu=True)["status"], "failed")
+        broken = json.loads(menu)
+        broken["children"].append(None)
+        for bad in ("", "{", json.dumps(broken), screen(controls[0]), screen(controls[1])):
+            self.assertEqual(check(home, bad, menu=True)["status"], "failed")
