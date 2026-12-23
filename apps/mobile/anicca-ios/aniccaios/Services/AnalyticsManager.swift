@@ -17,11 +17,13 @@ final class AnalyticsManager {
     private var onboardingAbandonment = OnboardingAbandonmentTracker()
 
     /// Missing legacy/sender metadata is explicit, never a fabricated propensity.
-    func trackInterventionDelivered(deliveryId: String, messageId: String, candidateIDs: [String]?, assignedProbability: Double?, source: String, at date: Date) {
-        track(.interventionDelivered, properties: Self.interventionDeliveryProperties(
+    func trackInterventionDelivered(deliveryId: String, messageId: String, candidateIDs: [String]?, assignedProbability: Double?, source: String, at date: Date, attemptID: UUID? = nil) {
+        var payload = Self.interventionDeliveryProperties(
             deliveryId: deliveryId, messageId: messageId, candidateIDs: candidateIDs,
             assignedProbability: assignedProbability, source: source, at: date
-        ))
+        )
+        if let attemptID { payload["attempt_id"] = attemptID.uuidString }
+        track(.interventionDelivered, properties: payload)
     }
 
     static func interventionDeliveryProperties(deliveryId: String, messageId: String, candidateIDs: [String]?, assignedProbability: Double?, source: String, at date: Date) -> [String: MixpanelType] {
