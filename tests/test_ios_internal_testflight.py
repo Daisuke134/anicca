@@ -12,6 +12,7 @@ import zipfile
 WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/anicca-ios-publish-testflight.yml"
 TAG = "refs/tags/r02-internal-1.12.6-202612232045"
 STORE = "refs/tags/r02-store-1.12.6-202612231015"
+NEXT_STORE = "refs/tags/r02-store-1.12.7-202612232145"
 STORE_TREE = "bb1daaebd0c8cc5a8af1ad93a06482282ab80e44"
 TREE = "72d38f8a174c7c36caf9d10c01ce1fde8cd9dd9e"
 SHA = "a" * 40
@@ -158,9 +159,10 @@ class TestInternalFlight(unittest.TestCase):
                 ipa.writestr(path + "/fixture.plist", plistlib.dumps(signed))
         self.check_step("Export IPA for App Store Connect")
 
-    def use_store(self):
-        self.env.update(BUILD_NUMBER="202612231015", GITHUB_REF=STORE, TREE=STORE_TREE, GITHUB_RUN_ID="123",
-                        GITHUB_WORKFLOW_REF=f"Daisuke134/anicca/.github/workflows/{WORKFLOW.name}@{STORE}")
+    def use_store(self, tag=STORE):
+        self.env.update(MARKETING_VERSION=tag.split("-")[-2], BUILD_NUMBER=tag.split("-")[-1],
+                        GITHUB_REF=tag, TREE=STORE_TREE if tag.endswith("-202612231015") else TREE, GITHUB_RUN_ID="123",
+                        GITHUB_WORKFLOW_REF=f"Daisuke134/anicca/.github/workflows/{WORKFLOW.name}@{tag}")
         self.tool("xcrun", '''echo altool >> attempts
         [[ "$*" == "altool --upload-app -f build/ipa/test.ipa -t ios --apiKey fixture --apiIssuer fixture" ]] || exit 67
         echo "private fixture" >&2
@@ -169,6 +171,13 @@ class TestInternalFlight(unittest.TestCase):
 
     def test_store_upload_uses_inspected_file_without_internal_export(self):
         self.use_store()
+        self.assert_store_upload()
+
+    def test_1_12_7_uses_verified_store_ipa_and_reflection_tree(self):
+        self.use_store(NEXT_STORE)
+        self.assert_store_upload()
+
+    def assert_store_upload(self):
         self.check_step("Verify release commit")
         self.prepare()
         output = self.check_step("Upload to TestFlight")
@@ -197,6 +206,29 @@ class TestInternalFlight(unittest.TestCase):
         self.check_step("Upload to TestFlight", False)
         self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export None False"])
 
+    def test_store_2145_rejects_wrong_tuple_and_retry_before_signing_and_upload(self):
+        self.use_store(NEXT_STORE)
+        self.prepare()
+        helper = self.root / ".github/scripts/verify-unassigned-testflight.sh"
+        helper.parent.mkdir(parents=True)
+        helper.write_text("exit 0")  # Store retries must never defer to the internal exception.
+        for change in (dict(GITHUB_REF=STORE), dict(GITHUB_REF=TAG), dict(TREE=STORE_TREE),
+                       dict(GITHUB_RUN_ATTEMPT="2"), dict(RUN_MATCH=""), dict(REMOTE="e"*40),
+                       dict(GITHUB_WORKFLOW_SHA="b"*40), dict(GITHUB_EVENT_NAME="push"),
+                       dict(MARKETING_VERSION="1.12.6"), dict(MARKETING_VERSION="1.12.5"),
+                       dict(BUILD_NUMBER="202612231015"), dict(BUILD_NUMBER="202612232045")):
+            with self.subTest(**change):
+                self.check_step("Verify release commit", False, **change)
+                self.check_step("Upload to TestFlight", False, **change)
+        for tag in (NEXT_STORE.replace("1.12.7", "1.12.6"), NEXT_STORE.replace("store", "internal"),
+                    TAG.replace("1.12.6", "1.12.7"), STORE.replace("1.12.6", "1.12.7")):
+            with self.subTest(tag=tag):
+                self.use_store(tag)
+                self.check_step("Verify release commit", False)
+                self.prepare()
+                self.check_step("Upload to TestFlight", False)
+        self.assertTrue(all(line.startswith("export ") for line in (self.root / "attempts").read_text().splitlines()))
+
     def test_store_never_retries_or_falls_back(self):
         self.use_store()
         self.prepare()
@@ -207,19 +239,24 @@ class TestInternalFlight(unittest.TestCase):
         self.assertEqual((self.root / "attempts").read_text().splitlines(),
                          ["export None False", "altool", "altool"])
 
-    def test_1_12_6_uses_intel_image(self):
-        self.assertEqual(self.runner, "${{ inputs.marketing_version == '1.12.6' && 'macos-15-intel' || 'macos-15' }}")
+    def test_pinned_versions_use_intel_image_and_sparse_checkout(self):
+        pinned = "(inputs.marketing_version == '1.12.6' || inputs.marketing_version == '1.12.7')"
+        self.assertEqual(self.runner, "${{ " + pinned + " && 'macos-15-intel' || 'macos-15' }}")
+        self.assertIn(pinned + " && '/apps/mobile/anicca-ios/'", self.steps[0]["with"]["sparse-checkout"])
+        for step in self.steps:
+            if step.get("name") in ("Verify release commit", "Upload to TestFlight"):
+                self.assertIn("inputs.qa_build_number == '202612232145'", step["env"]["GH_TOKEN"])
 
     def test_archive_uses_no_apple_account_for_internal_only(self):
         self.tool("xcodebuild", 'printf "%s\\n" "$@" > archive.args')
-        for version in ("1.12.6", "1.12.5"):
+        for version in ("1.12.7", "1.12.6", "1.12.5"):
             self.check_step("Archive Release IPA", MARKETING_VERSION=version)
             args = (self.root / "archive.args").read_text().splitlines()
             self.assertEqual(args[0], "archive")
             for flag in ("-allowProvisioningUpdates", "-authenticationKeyPath", "-authenticationKeyID", "-authenticationKeyIssuerID"):
                 self.assertEqual(flag in args, version == "1.12.5", flag)
             for flag in ("CODE_SIGN_IDENTITY=-", "AD_HOC_CODE_SIGNING_ALLOWED=YES"):
-                self.assertEqual(flag in args, version == "1.12.6", flag)
+                self.assertEqual(flag in args, version != "1.12.5", flag)
             self.assertNotIn("CODE_SIGNING_ALLOWED=NO", args)
 
     def test_only_pinned_internal_archive_compiles_voice(self):
@@ -228,6 +265,9 @@ class TestInternalFlight(unittest.TestCase):
         for change, enabled in (({}, True), ({"GITHUB_REF": STORE}, False),
                                 ({"GITHUB_REF": "refs/heads/main"}, False),
                                 ({"MARKETING_VERSION": "1.12.5"}, False),
+                                ({"MARKETING_VERSION": "1.12.7"}, False),
+                                ({"MARKETING_VERSION": "1.12.7", "BUILD_NUMBER": "202612232145",
+                                  "GITHUB_REF": NEXT_STORE}, False),
                                 ({"BUILD_NUMBER": "202612231015"}, False)):
             with self.subTest(**change):
                 self.check_step("Archive Release IPA", **change)
@@ -417,6 +457,7 @@ class TestInternalFlight(unittest.TestCase):
                        {"BUILD_NUMBER": "202612221835"}, {"BUILD_NUMBER": "202612231015"},
                        {"BUILD_NUMBER": "202612231345"}, {"BUILD_NUMBER": "202612231730"}, {"BUILD_NUMBER": "202612231920"},
                        {"BUILD_NUMBER": "202612232015"}, {"BUILD_NUMBER": "202612232045"},
+                       {"GITHUB_REF": NEXT_STORE}, {"BUILD_NUMBER": "202612232145"},
                        {"GITHUB_REF": STORE}, {"BUILD_NUMBER": "202612222055"},
                        {"BUILD_NUMBER": "202612230730"},
                        {"GITHUB_REF": "refs/tags/r02-internal-1.12.6-202612220901"},
@@ -427,7 +468,7 @@ class TestInternalFlight(unittest.TestCase):
                 self.prepare()
                 self.check_step("Upload to TestFlight", False, **change)
                 self.env["BUILD_NUMBER"] = "202612211035"
-        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export None None"] * 17)
+        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export None None"] * 19)
 
     def test_previous_store_tuple_is_retired(self):
         self.use_store()
