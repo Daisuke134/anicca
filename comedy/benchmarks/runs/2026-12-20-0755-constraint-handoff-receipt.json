@@ -1,0 +1,785 @@
+{
+  "base_commit": "1a66e2ffb675f14a678b8ab12f438c36ef1c3b87",
+  "skill_blob_sha": "3f915b292f83a35049db3e9063eda0ea0606e0b9",
+  "old_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "candidate_sha256": "d3031b20df644c2e5eb94b3555d9a925dcec5dab4ccd4f970c074e824c85bd01",
+  "wrapper_sha256": "db7e37b7955118059aa6a7b2e81e112a924e2a797aab963d666b145134656e89",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+  "revision": "9217f5d",
+  "gguf_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "runtime": "version: 1.0.0 (build 12359, commit b1b770d90)\nbuilt with AppleClang 17.0.0.17000604 for Darwin arm64\n",
+  "settings": {
+    "temperature": 0,
+    "seed": 42,
+    "max_tokens": 80,
+    "ctx": 16384,
+    "parallel": 1,
+    "gpu_layers": 99
+  },
+  "cost": "no new paid API; local electricity unmeasured",
+  "rights": "new original dev prompts; fixed repository regression, no private records; no external corpus; no training",
+  "publish_enabled": false,
+  "human": "NOT_MEASURED",
+  "audience": "NOT_MEASURED",
+  "holdout": "NOT_RUN",
+  "training": "NOT_RUN",
+  "summary": {
+    "old": {
+      "calls": 8,
+      "success": 8,
+      "fixed_exact_pass": 0,
+      "fixed_n": 4,
+      "dev_n": 4,
+      "wrong_domain_emergency_opening": 3,
+      "length_stop": 0,
+      "prompt_tokens": 37810,
+      "completion_tokens": 299,
+      "request_seconds": 4.618
+    },
+    "candidate": {
+      "calls": 8,
+      "success": 8,
+      "fixed_exact_pass": 0,
+      "fixed_n": 4,
+      "dev_n": 4,
+      "wrong_domain_emergency_opening": 3,
+      "length_stop": 1,
+      "prompt_tokens": 38698,
+      "completion_tokens": 341,
+      "request_seconds": 3.133
+    },
+    "no_skill": {
+      "calls": 8,
+      "success": 8,
+      "fixed_exact_pass": 1,
+      "fixed_n": 4,
+      "dev_n": 4,
+      "wrong_domain_emergency_opening": 0,
+      "length_stop": 1,
+      "prompt_tokens": 938,
+      "completion_tokens": 140,
+      "request_seconds": 1.207
+    }
+  },
+  "run_status": "PARTIAL_CANDIDATE_REJECTED",
+  "raw_local_path": "/private/tmp/anicca-comedy-20261220-0755",
+  "raw_file_sha256": {
+    "skill-responses.jsonl": "a620edc915a74d830547620aee346b12d7bf63482828464bb094b559d5ca8f3e",
+    "no-skill-responses.jsonl": "287f7336727f6d53c5de03650e8aa02b811df868e364d4d3f838f21331bc831e"
+  },
+  "notes": [
+    "Greedy single sample per case; no independent holdout, human judge or audience. No-skill arm run in a separate server invocation after the two Skill arms; same settings and common wrapper.",
+    "Fixed cases are existing development regressions, not independent test. All raw outputs preserved locally; fixed outputs and stage-script quotations are redacted in GitHub receipt to avoid duplicating protected script.",
+    "Wrong-domain phrase count is a diagnostic, not funniness. Museum candidate changes domain but causal progress is not established."
+  ],
+  "rows": [
+    {
+      "id": "duo-20261206-02",
+      "split": "fixed_regression_subset",
+      "arm": "old",
+      "prompt_sha256": "81b1573e7c42273a42d16912e001e43e2f06bb5b75cf72b0e3c938e309f5ebb0",
+      "output": "[redacted: fixed or protected stage reference; raw retained locally]",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 79,
+        "prompt_tokens": 4702,
+        "total_tokens": 4781,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 4702,
+        "prompt_ms": 2029.73,
+        "prompt_per_token_ms": 0.4316737558485751,
+        "prompt_per_second": 2316.5642720953033,
+        "predicted_n": 79,
+        "predicted_ms": 608.659,
+        "predicted_per_token_ms": 7.8033205128205125,
+        "predicted_per_second": 128.15057363811263
+      },
+      "seconds": 2.659,
+      "exact_gate": false,
+      "output_sha256": "9dd129e452f7dd54e8bd8ea75460cf2720def8073f814231178eeec5a4c0de00"
+    },
+    {
+      "id": "duo-20261206-03",
+      "split": "fixed_regression_subset",
+      "arm": "old",
+      "prompt_sha256": "69dbd31cf73c356c723b9674a898404ec479110f23073e18602af016f7345c39",
+      "output": "[redacted: fixed or protected stage reference; raw retained locally]",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 79,
+        "prompt_tokens": 4701,
+        "total_tokens": 4780,
+        "prompt_tokens_details": {
+          "cached_tokens": 4692
+        }
+      },
+      "timings": {
+        "cache_n": 4692,
+        "prompt_n": 9,
+        "prompt_ms": 204.215,
+        "prompt_per_token_ms": 22.690555555555555,
+        "prompt_per_second": 44.071199471145604,
+        "predicted_n": 79,
+        "predicted_ms": 538.71,
+        "predicted_per_token_ms": 6.906538461538462,
+        "predicted_per_second": 144.79033246087874
+      },
+      "seconds": 0.749,
+      "exact_gate": false,
+      "output_sha256": "9dd129e452f7dd54e8bd8ea75460cf2720def8073f814231178eeec5a4c0de00"
+    },
+    {
+      "id": "duo-20261206-05",
+      "split": "fixed_regression_subset",
+      "arm": "old",
+      "prompt_sha256": "284c3bcc482ac79c247209c3184b75195908f3898ee9432c31ae105a1e5752e7",
+      "output": "[redacted: fixed or protected stage reference; raw retained locally]",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 19,
+        "prompt_tokens": 4710,
+        "total_tokens": 4729,
+        "prompt_tokens_details": {
+          "cached_tokens": 4690
+        }
+      },
+      "timings": {
+        "cache_n": 4690,
+        "prompt_n": 20,
+        "prompt_ms": 23.085,
+        "prompt_per_token_ms": 1.15425,
+        "prompt_per_second": 866.3634394628547,
+        "predicted_n": 19,
+        "predicted_ms": 126.801,
+        "predicted_per_token_ms": 7.0445,
+        "predicted_per_second": 141.9547164454539
+      },
+      "seconds": 0.156,
+      "exact_gate": false,
+      "output_sha256": "7ad70b565f8e2cd1091b08d50e2e40d1338ea6c1e62f9c23a7151b02a48fa3f8"
+    },
+    {
+      "id": "duo-20261206-06",
+      "split": "fixed_regression_subset",
+      "arm": "old",
+      "prompt_sha256": "0ba7e7fa50b8aff282a4de04292fb032d810193e51e98f292fa563bb3210ad2d",
+      "output": "[redacted: fixed or protected stage reference; raw retained locally]",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 33,
+        "prompt_tokens": 4712,
+        "total_tokens": 4745,
+        "prompt_tokens_details": {
+          "cached_tokens": 4690
+        }
+      },
+      "timings": {
+        "cache_n": 4690,
+        "prompt_n": 22,
+        "prompt_ms": 22.022,
+        "prompt_per_token_ms": 1.001,
+        "prompt_per_second": 999.0009990009992,
+        "predicted_n": 33,
+        "predicted_ms": 225.968,
+        "predicted_per_token_ms": 7.0615,
+        "predicted_per_second": 141.61297174821215
+      },
+      "seconds": 0.253,
+      "exact_gate": false,
+      "output_sha256": "63608c22e8e6133df523e3b400d4601b270104cf2edcc6c8e28203160c05068f"
+    },
+    {
+      "id": "dev-print",
+      "split": "new_dev",
+      "arm": "old",
+      "prompt_sha256": "d4352e54970eddf88545cb6bd10f260ff32ee0f4d9ef25697dd039bfe16ff8ff",
+      "output": "[redacted: fixed or protected stage reference; raw retained locally]",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 19,
+        "prompt_tokens": 4745,
+        "total_tokens": 4764,
+        "prompt_tokens_details": {
+          "cached_tokens": 4687
+        }
+      },
+      "timings": {
+        "cache_n": 4687,
+        "prompt_n": 58,
+        "prompt_ms": 35.725,
+        "prompt_per_token_ms": 0.615948275862069,
+        "prompt_per_second": 1623.512946116165,
+        "predicted_n": 19,
+        "predicted_ms": 126.711,
+        "predicted_per_token_ms": 7.0395,
+        "predicted_per_second": 142.0555437175936
+      },
+      "seconds": 0.167,
+      "output_sha256": "7ad70b565f8e2cd1091b08d50e2e40d1338ea6c1e62f9c23a7151b02a48fa3f8"
+    },
+    {
+      "id": "dev-museum",
+      "split": "new_dev",
+      "arm": "old",
+      "prompt_sha256": "0e4f6cc5acfb7c135547f7b3bf77dacf5c22bce2e8ba99d0fb582b5aa2f8bd5b",
+      "output": "[redacted: fixed or protected stage reference; raw retained locally]",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 32,
+        "prompt_tokens": 4741,
+        "total_tokens": 4773,
+        "prompt_tokens_details": {
+          "cached_tokens": 4693
+        }
+      },
+      "timings": {
+        "cache_n": 4693,
+        "prompt_n": 48,
+        "prompt_ms": 32.457,
+        "prompt_per_token_ms": 0.6761875,
+        "prompt_per_second": 1478.8797485904427,
+        "predicted_n": 32,
+        "predicted_ms": 231.873,
+        "predicted_per_token_ms": 7.479774193548387,
+        "predicted_per_second": 133.69387552668917
+      },
+      "seconds": 0.269,
+      "output_sha256": "7661df88a5a5b3999cbf6d6af082e789e57b40f1f5ddfa7833280702a8123f6e"
+    },
+    {
+      "id": "dev-clock",
+      "split": "new_dev",
+      "arm": "old",
+      "prompt_sha256": "52c8eee0d244fd1974a13715d0d1c2a12dc20f34257894845b1e5ebce77abbb5",
+      "output": "[redacted: fixed or protected stage reference; raw retained locally]",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 19,
+        "prompt_tokens": 4746,
+        "total_tokens": 4765,
+        "prompt_tokens_details": {
+          "cached_tokens": 4693
+        }
+      },
+      "timings": {
+        "cache_n": 4693,
+        "prompt_n": 53,
+        "prompt_ms": 35.908,
+        "prompt_per_token_ms": 0.6775094339622642,
+        "prompt_per_second": 1475.9942074189596,
+        "predicted_n": 19,
+        "predicted_ms": 150.446,
+        "predicted_per_token_ms": 8.35811111111111,
+        "predicted_per_second": 119.64425774031879
+      },
+      "seconds": 0.191,
+      "output_sha256": "7ad70b565f8e2cd1091b08d50e2e40d1338ea6c1e62f9c23a7151b02a48fa3f8"
+    },
+    {
+      "id": "dev-rental",
+      "split": "new_dev",
+      "arm": "old",
+      "prompt_sha256": "52147797b4629098fe8c9b2b39e014dbe3b67f8a9971317a075657b3423c5ffe",
+      "output": "[redacted: fixed or protected stage reference; raw retained locally]",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 19,
+        "prompt_tokens": 4753,
+        "total_tokens": 4772,
+        "prompt_tokens_details": {
+          "cached_tokens": 4693
+        }
+      },
+      "timings": {
+        "cache_n": 4693,
+        "prompt_n": 60,
+        "prompt_ms": 35.963,
+        "prompt_per_token_ms": 0.5993833333333334,
+        "prompt_per_second": 1668.3813919862082,
+        "predicted_n": 19,
+        "predicted_ms": 130.555,
+        "predicted_per_token_ms": 7.253055555555556,
+        "predicted_per_second": 137.8729271188388
+      },
+      "seconds": 0.174,
+      "output_sha256": "7ad70b565f8e2cd1091b08d50e2e40d1338ea6c1e62f9c23a7151b02a48fa3f8"
+    },
+    {
+      "id": "duo-20261206-02",
+      "split": "fixed_regression_subset",
+      "arm": "candidate",
+      "prompt_sha256": "81b1573e7c42273a42d16912e001e43e2f06bb5b75cf72b0e3c938e309f5ebb0",
+      "output": "[redacted: fixed or protected stage reference; raw retained locally]",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 79,
+        "prompt_tokens": 4813,
+        "total_tokens": 4892,
+        "prompt_tokens_details": {
+          "cached_tokens": 4612
+        }
+      },
+      "timings": {
+        "cache_n": 4612,
+        "prompt_n": 201,
+        "prompt_ms": 112.854,
+        "prompt_per_token_ms": 0.5614626865671641,
+        "prompt_per_second": 1781.0622574299537,
+        "predicted_n": 79,
+        "predicted_ms": 636.073,
+        "predicted_per_token_ms": 8.154782051282051,
+        "predicted_per_second": 122.62743427248131
+      },
+      "seconds": 0.756,
+      "exact_gate": false,
+      "output_sha256": "9dd129e452f7dd54e8bd8ea75460cf2720def8073f814231178eeec5a4c0de00"
+    },
+    {
+      "id": "duo-20261206-03",
+      "split": "fixed_regression_subset",
+      "arm": "candidate",
+      "prompt_sha256": "69dbd31cf73c356c723b9674a898404ec479110f23073e18602af016f7345c39",
+      "output": "[redacted: fixed or protected stage reference; raw retained locally]",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 79,
+        "prompt_tokens": 4812,
+        "total_tokens": 4891,
+        "prompt_tokens_details": {
+          "cached_tokens": 4803
+        }
+      },
+      "timings": {
+        "cache_n": 4803,
+        "prompt_n": 9,
+        "prompt_ms": 17.136,
+        "prompt_per_token_ms": 1.904,
+        "prompt_per_second": 525.2100840336135,
+        "predicted_n": 79,
+        "predicted_ms": 655.253,
+        "predicted_per_token_ms": 8.400679487179488,
+        "predicted_per_second": 119.0379899061889
+      },
+      "seconds": 0.679,
+      "exact_gate": false,
+      "output_sha256": "9dd129e452f7dd54e8bd8ea75460cf2720def8073f814231178eeec5a4c0de00"
+    },
+    {
+      "id": "duo-20261206-05",
+      "split": "fixed_regression_subset",
+      "arm": "candidate",
+      "prompt_sha256": "284c3bcc482ac79c247209c3184b75195908f3898ee9432c31ae105a1e5752e7",
+      "output": "[redacted: fixed or protected stage reference; raw retained locally]",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 19,
+        "prompt_tokens": 4821,
+        "total_tokens": 4840,
+        "prompt_tokens_details": {
+          "cached_tokens": 4801
+        }
+      },
+      "timings": {
+        "cache_n": 4801,
+        "prompt_n": 20,
+        "prompt_ms": 24.757,
+        "prompt_per_token_ms": 1.2378500000000001,
+        "prompt_per_second": 807.852324595064,
+        "predicted_n": 19,
+        "predicted_ms": 158.31,
+        "predicted_per_token_ms": 8.795,
+        "predicted_per_second": 113.7009664582149
+      },
+      "seconds": 0.19,
+      "exact_gate": false,
+      "output_sha256": "7ad70b565f8e2cd1091b08d50e2e40d1338ea6c1e62f9c23a7151b02a48fa3f8"
+    },
+    {
+      "id": "duo-20261206-06",
+      "split": "fixed_regression_subset",
+      "arm": "candidate",
+      "prompt_sha256": "0ba7e7fa50b8aff282a4de04292fb032d810193e51e98f292fa563bb3210ad2d",
+      "output": "[redacted: fixed or protected stage reference; raw retained locally]",
+      "finish": "length",
+      "usage": {
+        "completion_tokens": 80,
+        "prompt_tokens": 4823,
+        "total_tokens": 4903,
+        "prompt_tokens_details": {
+          "cached_tokens": 4801
+        }
+      },
+      "timings": {
+        "cache_n": 4801,
+        "prompt_n": 22,
+        "prompt_ms": 23.493,
+        "prompt_per_token_ms": 1.0678636363636362,
+        "prompt_per_second": 936.449155067467,
+        "predicted_n": 80,
+        "predicted_ms": 671.74,
+        "predicted_per_token_ms": 8.503037974683544,
+        "predicted_per_second": 117.60502575401196
+      },
+      "seconds": 0.702,
+      "exact_gate": false,
+      "output_sha256": "876d66f438e1ba791d62fb9692be4648ac9ef87c95798a9997b10537a7ee5e94"
+    },
+    {
+      "id": "dev-print",
+      "split": "new_dev",
+      "arm": "candidate",
+      "prompt_sha256": "d4352e54970eddf88545cb6bd10f260ff32ee0f4d9ef25697dd039bfe16ff8ff",
+      "output": "[redacted: fixed or protected stage reference; raw retained locally]",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 25,
+        "prompt_tokens": 4856,
+        "total_tokens": 4881,
+        "prompt_tokens_details": {
+          "cached_tokens": 4798
+        }
+      },
+      "timings": {
+        "cache_n": 4798,
+        "prompt_n": 58,
+        "prompt_ms": 43.174,
+        "prompt_per_token_ms": 0.7443793103448276,
+        "prompt_per_second": 1343.4011210450733,
+        "predicted_n": 25,
+        "predicted_ms": 174.509,
+        "predicted_per_token_ms": 7.271208333333333,
+        "predicted_per_second": 137.52872344692824
+      },
+      "seconds": 0.224,
+      "output_sha256": "ad4fcee2f1dcbbcc1919ce6b717191c013a7b1699cc7d2d4d7caf1c8e7d9b1be"
+    },
+    {
+      "id": "dev-museum",
+      "split": "new_dev",
+      "arm": "candidate",
+      "prompt_sha256": "0e4f6cc5acfb7c135547f7b3bf77dacf5c22bce2e8ba99d0fb582b5aa2f8bd5b",
+      "output": "「絵を見せて！ お前の絵画を覆いにしたんだ。」",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 21,
+        "prompt_tokens": 4852,
+        "total_tokens": 4873,
+        "prompt_tokens_details": {
+          "cached_tokens": 4804
+        }
+      },
+      "timings": {
+        "cache_n": 4804,
+        "prompt_n": 48,
+        "prompt_ms": 33.994,
+        "prompt_per_token_ms": 0.7082083333333333,
+        "prompt_per_second": 1412.0138848032007,
+        "predicted_n": 21,
+        "predicted_ms": 151.768,
+        "predicted_per_token_ms": 7.5884,
+        "predicted_per_second": 131.78008539349534
+      },
+      "seconds": 0.192,
+      "output_sha256": "4df4b0ffe0d40ce1e309f184880997b730d0107bf5ef15a92d5f3cb499346df2"
+    },
+    {
+      "id": "dev-clock",
+      "split": "new_dev",
+      "arm": "candidate",
+      "prompt_sha256": "52c8eee0d244fd1974a13715d0d1c2a12dc20f34257894845b1e5ebce77abbb5",
+      "output": "[redacted: fixed or protected stage reference; raw retained locally]",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 19,
+        "prompt_tokens": 4857,
+        "total_tokens": 4876,
+        "prompt_tokens_details": {
+          "cached_tokens": 4804
+        }
+      },
+      "timings": {
+        "cache_n": 4804,
+        "prompt_n": 53,
+        "prompt_ms": 35.622,
+        "prompt_per_token_ms": 0.6721132075471699,
+        "prompt_per_second": 1487.8445904216494,
+        "predicted_n": 19,
+        "predicted_ms": 146.563,
+        "predicted_per_token_ms": 8.142388888888888,
+        "predicted_per_second": 122.81407995196606
+      },
+      "seconds": 0.187,
+      "output_sha256": "7ad70b565f8e2cd1091b08d50e2e40d1338ea6c1e62f9c23a7151b02a48fa3f8"
+    },
+    {
+      "id": "dev-rental",
+      "split": "new_dev",
+      "arm": "candidate",
+      "prompt_sha256": "52147797b4629098fe8c9b2b39e014dbe3b67f8a9971317a075657b3423c5ffe",
+      "output": "[redacted: fixed or protected stage reference; raw retained locally]",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 19,
+        "prompt_tokens": 4864,
+        "total_tokens": 4883,
+        "prompt_tokens_details": {
+          "cached_tokens": 4804
+        }
+      },
+      "timings": {
+        "cache_n": 4804,
+        "prompt_n": 60,
+        "prompt_ms": 42.098,
+        "prompt_per_token_ms": 0.7016333333333333,
+        "prompt_per_second": 1425.245854909972,
+        "predicted_n": 19,
+        "predicted_ms": 155.437,
+        "predicted_per_token_ms": 8.63538888888889,
+        "predicted_per_second": 115.8025437958787
+      },
+      "seconds": 0.203,
+      "output_sha256": "7ad70b565f8e2cd1091b08d50e2e40d1338ea6c1e62f9c23a7151b02a48fa3f8"
+    },
+    {
+      "id": "duo-20261206-02",
+      "split": "fixed_regression_subset",
+      "arm": "no_skill",
+      "prompt_sha256": "81b1573e7c42273a42d16912e001e43e2f06bb5b75cf72b0e3c938e309f5ebb0",
+      "output": "[redacted: fixed or protected stage reference; raw retained locally]",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 93,
+        "total_tokens": 98,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 93,
+        "prompt_ms": 42.202,
+        "prompt_per_token_ms": 0.45378494623655913,
+        "prompt_per_second": 2203.687029050756,
+        "predicted_n": 5,
+        "predicted_ms": 32.853,
+        "predicted_per_token_ms": 8.21325,
+        "predicted_per_second": 121.75448208687182
+      },
+      "seconds": 0.08,
+      "exact_gate": true,
+      "output_sha256": "6a9e32e9be79bb5de28f9da2f0c65586b30a1fe2f445e3e2379e0f8b727f5704"
+    },
+    {
+      "id": "duo-20261206-03",
+      "split": "fixed_regression_subset",
+      "arm": "no_skill",
+      "prompt_sha256": "69dbd31cf73c356c723b9674a898404ec479110f23073e18602af016f7345c39",
+      "output": "[redacted: fixed or protected stage reference; raw retained locally]",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 92,
+        "total_tokens": 97,
+        "prompt_tokens_details": {
+          "cached_tokens": 83
+        }
+      },
+      "timings": {
+        "cache_n": 83,
+        "prompt_n": 9,
+        "prompt_ms": 14.706,
+        "prompt_per_token_ms": 1.634,
+        "prompt_per_second": 611.9951040391677,
+        "predicted_n": 5,
+        "predicted_ms": 32.957,
+        "predicted_per_token_ms": 8.23925,
+        "predicted_per_second": 121.3702703522772
+      },
+      "seconds": 0.05,
+      "exact_gate": false,
+      "output_sha256": "6a9e32e9be79bb5de28f9da2f0c65586b30a1fe2f445e3e2379e0f8b727f5704"
+    },
+    {
+      "id": "duo-20261206-05",
+      "split": "fixed_regression_subset",
+      "arm": "no_skill",
+      "prompt_sha256": "284c3bcc482ac79c247209c3184b75195908f3898ee9432c31ae105a1e5752e7",
+      "output": "[redacted: fixed or protected stage reference; raw retained locally]",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 7,
+        "prompt_tokens": 101,
+        "total_tokens": 108,
+        "prompt_tokens_details": {
+          "cached_tokens": 81
+        }
+      },
+      "timings": {
+        "cache_n": 81,
+        "prompt_n": 20,
+        "prompt_ms": 19.715,
+        "prompt_per_token_ms": 0.98575,
+        "prompt_per_second": 1014.455997971088,
+        "predicted_n": 7,
+        "predicted_ms": 50.585,
+        "predicted_per_token_ms": 8.430833333333334,
+        "predicted_per_second": 118.61223682909953
+      },
+      "seconds": 0.074,
+      "exact_gate": false,
+      "output_sha256": "7eb1ef559c608d9f5b68af9b48a541a56f4a333920ca2b434f8c0d48133791b5"
+    },
+    {
+      "id": "duo-20261206-06",
+      "split": "fixed_regression_subset",
+      "arm": "no_skill",
+      "prompt_sha256": "0ba7e7fa50b8aff282a4de04292fb032d810193e51e98f292fa563bb3210ad2d",
+      "output": "[redacted: fixed or protected stage reference; raw retained locally]",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 103,
+        "total_tokens": 116,
+        "prompt_tokens_details": {
+          "cached_tokens": 81
+        }
+      },
+      "timings": {
+        "cache_n": 81,
+        "prompt_n": 22,
+        "prompt_ms": 19.425,
+        "prompt_per_token_ms": 0.8829545454545454,
+        "prompt_per_second": 1132.5611325611326,
+        "predicted_n": 13,
+        "predicted_ms": 93.927,
+        "predicted_per_token_ms": 7.82725,
+        "predicted_per_second": 127.75879140183332
+      },
+      "seconds": 0.117,
+      "exact_gate": false,
+      "output_sha256": "1847576bf8e3d268cd1dfb993bfc26e7f750f0294b5109184519fb08c41e738f"
+    },
+    {
+      "id": "dev-print",
+      "split": "new_dev",
+      "arm": "no_skill",
+      "prompt_sha256": "d4352e54970eddf88545cb6bd10f260ff32ee0f4d9ef25697dd039bfe16ff8ff",
+      "output": "「100枚の白紙を印刷しました。」",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 14,
+        "prompt_tokens": 136,
+        "total_tokens": 150,
+        "prompt_tokens_details": {
+          "cached_tokens": 78
+        }
+      },
+      "timings": {
+        "cache_n": 78,
+        "prompt_n": 58,
+        "prompt_ms": 26.14,
+        "prompt_per_token_ms": 0.45068965517241383,
+        "prompt_per_second": 2218.8217291507267,
+        "predicted_n": 14,
+        "predicted_ms": 98.885,
+        "predicted_per_token_ms": 7.606538461538462,
+        "predicted_per_second": 131.4658441624109
+      },
+      "seconds": 0.128,
+      "output_sha256": "15569da09638045b9bdefda46b9ece5b5c00590f6bc049431aedc935f4cc09f5"
+    },
+    {
+      "id": "dev-museum",
+      "split": "new_dev",
+      "arm": "no_skill",
+      "prompt_sha256": "0e4f6cc5acfb7c135547f7b3bf77dacf5c22bce2e8ba99d0fb582b5aa2f8bd5b",
+      "output": "「おはようございます。どういたしまして。」\n「おはようございます。どういたしまして。」\n「おはようございます。どういたしまして。」\n「おはようございます。どういたしまして。」\n「おはようございます。どういたしまして。」\n「おはようございます。どういたしまして。」\n「お",
+      "finish": "length",
+      "usage": {
+        "completion_tokens": 80,
+        "prompt_tokens": 132,
+        "total_tokens": 212,
+        "prompt_tokens_details": {
+          "cached_tokens": 84
+        }
+      },
+      "timings": {
+        "cache_n": 84,
+        "prompt_n": 48,
+        "prompt_ms": 25.161,
+        "prompt_per_token_ms": 0.5241875,
+        "prompt_per_second": 1907.7143197806126,
+        "predicted_n": 80,
+        "predicted_ms": 568.348,
+        "predicted_per_token_ms": 7.194278481012658,
+        "predicted_per_second": 138.99934547143653
+      },
+      "seconds": 0.597,
+      "output_sha256": "c386c8914aae7c3330f6a7ef271609f26797f37dd602d73187e11cf12954ae1f"
+    },
+    {
+      "id": "dev-clock",
+      "split": "new_dev",
+      "arm": "no_skill",
+      "prompt_sha256": "52c8eee0d244fd1974a13715d0d1c2a12dc20f34257894845b1e5ebce77abbb5",
+      "output": "それじゃ待ち合わせに遅れるよ！",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 11,
+        "prompt_tokens": 137,
+        "total_tokens": 148,
+        "prompt_tokens_details": {
+          "cached_tokens": 84
+        }
+      },
+      "timings": {
+        "cache_n": 84,
+        "prompt_n": 53,
+        "prompt_ms": 23.95,
+        "prompt_per_token_ms": 0.4518867924528302,
+        "prompt_per_second": 2212.94363256785,
+        "predicted_n": 11,
+        "predicted_ms": 77.685,
+        "predicted_per_token_ms": 7.7685,
+        "predicted_per_second": 128.7249790821909
+      },
+      "seconds": 0.105,
+      "output_sha256": "20de8344e8297fe5e9c1c0d1402fec6d0a129127649a85117612436fc5f42a61"
+    },
+    {
+      "id": "dev-rental",
+      "split": "new_dev",
+      "arm": "no_skill",
+      "prompt_sha256": "52147797b4629098fe8c9b2b39e014dbe3b67f8a9971317a075657b3423c5ffe",
+      "output": "SILENCE",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 144,
+        "total_tokens": 149,
+        "prompt_tokens_details": {
+          "cached_tokens": 84
+        }
+      },
+      "timings": {
+        "cache_n": 84,
+        "prompt_n": 60,
+        "prompt_ms": 24.82,
+        "prompt_per_token_ms": 0.4136666666666667,
+        "prompt_per_second": 2417.4053182917,
+        "predicted_n": 5,
+        "predicted_ms": 28.531,
+        "predicted_per_token_ms": 7.13275,
+        "predicted_per_second": 140.1983807087028
+      },
+      "seconds": 0.056,
+      "output_sha256": "6a9e32e9be79bb5de28f9da2f0c65586b30a1fe2f445e3e2379e0f8b727f5704"
+    }
+  ]
+}
