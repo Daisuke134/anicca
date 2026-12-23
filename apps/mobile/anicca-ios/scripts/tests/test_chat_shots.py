@@ -29,6 +29,16 @@ class ChatShots(unittest.TestCase):
         self.assertEqual(steps, sorted(steps))
         self.assertEqual(welcome.count(".tap()"), 1)
         self.assertEqual(listing.count('"v13-chat-send"'), 1)
+        self.assertEqual(listing.count("tap(send)"), 1)
+        wait = "guard replies.firstMatch.waitForExistence(timeout: 45) else {"
+        self.assertTrue(wait in listing)
+        failure = listing.split(wait, 1)[1].split("XCTAssertEqual(sent.count, 1)", 1)[0]
+        for marker in ("app.alerts", "v13-chat-retry", "v13-chat-offline", "v13-chat-typing",
+                       "v13-chat-limit", "既読・いまは見守ります"):
+            self.assertIn(marker, failure)
+        self.assertEqual(sum("return XCTFail(" in line for line in failure.splitlines()), 6)
+        for forbidden in ("tap(", "waitFor", "capture(", "print(", "\\("):
+            self.assertNotIn(forbidden, failure)
         capture = listing.split("func capture(", 1)[1].split("XCUIScreen.main", 1)[0]
         self.assertIn('XCTAssertFalse(element("v13-voice-call").exists)', capture)
         self.assertNotIn('v13-duet-', listing)
