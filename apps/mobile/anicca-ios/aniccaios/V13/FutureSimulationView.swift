@@ -304,6 +304,27 @@ private struct FutureRoutineEditor: View {
     }
 
     var body: some View {
+        VStack(spacing: 0) {
+            if hasAIConsent, preview != nil {
+                // Keep the action out of the scroll content behind the Home tab.
+                Button {
+                    preview = nil
+                } label: {
+                    Label(t("入力を見直す", "Edit details", "Editar datos", "Modifier les réponses",
+                            "Eingaben ändern", "Editar dados"), systemImage: "pencil")
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityIdentifier("v13-future-edit")
+                .padding(.horizontal, 20)
+                .frame(maxWidth: 620)
+                Divider()
+            }
+            content
+        }
+    }
+
+    private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(comparing ? t("二つの暮らし", "Two possible futures", "Dos futuros posibles", "Deux futurs possibles", "Zwei mögliche Wege", "Dois futuros possíveis") : t("今の暮らしを続けたら", "If life continues like this", "Si sigues así", "Si ce rythme continue", "Wenn es so weitergeht", "Se esse ritmo continuar"))
@@ -443,19 +464,6 @@ private struct FutureRoutineEditor: View {
                 Divider()
                 path(entry, showArt: !stories.sharesArtwork)
             }
-            Text(t("しっくりこなければ、習慣や目標を書き直せます。",
-                   "If it feels off, you can change the routine or goal.",
-                   "Si no te convence, puedes cambiar la rutina o el objetivo.",
-                   "Si ça ne te ressemble pas, tu peux modifier ton habitude ou ton objectif.",
-                   "Du kannst deine Gewohnheit oder dein Ziel anpassen, wenn es für dich nicht passt.",
-                   "Se a cena não fizer sentido, você pode mudar a rotina ou o objetivo."))
-                .font(.footnote).foregroundStyle(.secondary)
-            Button(t("入力を見直す", "Edit details", "Editar datos", "Modifier les réponses",
-                     "Eingaben ändern", "Editar dados")) {
-                preview = nil
-            }
-            .frame(minHeight: 44)
-            .accessibilityIdentifier("v13-future-edit")
         }
     }
 
