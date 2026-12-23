@@ -83,7 +83,7 @@ enum V13Analytics {
         let turnID: UUID
         let comedy: Bool
         let retry: Bool
-        private let attemptID = UUID()
+        let attemptID = UUID()
         var properties: [String: MixpanelType] {
             ["turn_id": turnID.uuidString, "attempt_id": attemptID.uuidString,
              "flow": "v13", "is_retry": retry, "surface": comedy ? "comedy" : "chat"]
@@ -108,12 +108,12 @@ enum V13Analytics {
     static func chatClosed() {
         AnalyticsManager.shared.track(.sessionCompleted, properties: ["flow": flow, "surface": "chat"])
     }
-    /// チャットの返答が届いた = v13 の intervention 配信。既存の intervention_delivered 分類に載せる。
-    static func chatReplyDelivered(deliveryId: String) {
+    /// 画面に表示された返信を、成功した送信試行に結び付ける。
+    static func chatReplyDelivered(deliveryId: String, attemptID: UUID) {
         AnalyticsManager.shared.trackInterventionDelivered(
             deliveryId: deliveryId, messageId: deliveryId,
             candidateIDs: nil, assignedProbability: nil,
-            source: "v13_chat", at: Date()
+            source: "v13_chat", at: Date(), attemptID: attemptID
         )
     }
     /// 返答が届いた = 成功。実測レイテンシ(ms)を残し、固まりの実態を計測で可視化する。

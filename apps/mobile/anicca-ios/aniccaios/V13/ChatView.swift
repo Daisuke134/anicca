@@ -260,7 +260,7 @@ struct ChatView: View {
         let proof: ChatDecisionReceipt?
         let priorTurns: Int
     }
-    @State private var unseen: [UUID: PendingExposure] = [:]
+    @State private var unseen: [UUID: (attemptID: UUID, exposure: PendingExposure)] = [:]
     @Environment(\.scenePhase) private var scenePhase
     @State private var chatPresented = false
     @State private var researchReplyID: String?
@@ -996,9 +996,10 @@ struct ChatView: View {
                     stimulusId = nil
                 } else {
                     stimulusId = nil
-                    unseen[message.id] = PendingExposure(
+                    let exposure = PendingExposure(
                         permission: requestPermission, proof: requestPermission == nil ? nil : proof,
                         priorTurns: priorTurns)
+                    unseen[message.id] = (attemptID: attempt.attemptID, exposure: exposure)
                 }
                 messages.append(message)
             case .failure(let reason, let latencyMs):
@@ -1032,8 +1033,8 @@ struct ChatView: View {
         let latest = messages.last?.id == id
         let sid = "chat-\(UUID().uuidString)"
         if latest { stimulusId = sid }
-        V13Analytics.chatReplyDelivered(deliveryId: sid)
-        submitResearchDecision(id, pending: pending)
+        V13Analytics.chatReplyDelivered(deliveryId: sid, attemptID: pending.attemptID)
+        submitResearchDecision(id, pending: pending.exposure)
     }
 
     private func submitResearchDecision(_ id: UUID, pending: PendingExposure) {

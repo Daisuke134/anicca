@@ -66,6 +66,18 @@ class Measurement(unittest.TestCase):
         self.assertIn('"attempt_id"', payload)
         self.assertIn('"turn_id"', payload)
 
+    def test_visible_reply_keeps_its_successful_attempt(self):
+        send = CHAT.split("private func deliver(")[1].split("private func exposureProbe(")[0]
+        reply = send.split("attempt.finish(.reply)")[1].split("case .failure")[0]
+        self.assertEqual(send.count("unseen[message.id] ="), 1)
+        self.assertIn("unseen[message.id] = (attemptID: attempt.attemptID,", reply)
+        self.assertNotIn("chatReplyDelivered(", send)
+        display = CHAT.split("private func recordExposure(")[1].split("private func submitResearchDecision(")[0]
+        self.assertIn("let pending = unseen.removeValue(forKey: id)", display)
+        self.assertIn("chatReplyDelivered(deliveryId: sid, attemptID: pending.attemptID)", display)
+        self.assertIn('source: "v13_chat", at: Date(), attemptID: attemptID', V13)
+        self.assertIn('if let attemptID { payload["attempt_id"] = attemptID.uuidString }', MANAGER)
+
     def test_first_observed_is_not_install(self):
         delegate = (APP / 'AppDelegate.swift').read_text()
         self.assertIn('V13Analytics.recordFirstObservedOpen()', delegate)
