@@ -442,6 +442,26 @@ struct ChatOutbox {
     private(set) var failed: [UUID: ChatTurn] = [:]
     var pending: Int { waiting.count }
 
+    mutating func stopWaiting() {
+        waiting.removeAll()
+        activeComedy = nil
+    }
+
+    mutating func consumeStop(_ text: String) -> Bool {
+        guard !waiting.isEmpty else { return false }
+        let punctuation = CharacterSet(charactersIn: ".。!！¡")
+        switch text.trimmingCharacters(in: .whitespacesAndNewlines.union(punctuation)).lowercased() {
+        case "返信不要", "返信いらない", "返信しないで", "やめて", "ストップ",
+             "stop", "please stop", "no reply", "don't reply", "don’t reply",
+             "para", "no respondas", "arrête", "ne réponds pas",
+             "stopp", "antworte nicht", "pare", "não responda":
+            stopWaiting()
+            return true
+        default:
+            return false
+        }
+    }
+
     mutating func begin(_ turn: ChatTurn) -> Bool {
         if turn.comedy != nil {
             guard waiting.isEmpty else { return false }

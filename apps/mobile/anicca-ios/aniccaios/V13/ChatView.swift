@@ -878,6 +878,11 @@ struct ChatView: View {
         guard editor == nil || editor == composerID else { return }
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard active, !text.isEmpty else { return }   // 返答待ちでも送れる
+        if outbox.consumeStop(text) {
+            composerID = UUID()
+            draft = ""
+            return
+        }
         if quotaReached() { showQuotaNotice = true; return }
         showQuotaNotice = false
         quotaCount()
@@ -1133,6 +1138,17 @@ struct ChatView: View {
                 es: "Anicca está pensando", fr: "Anicca réfléchit",
                 de: "Anicca denkt nach", ptBR: "A Anicca está pensando"))
             Text("…")
+            Button { outbox.stopWaiting() } label: {
+                Image(systemName: "stop.circle.fill")
+                    .font(.title2)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.t6(ja: "返信を停止", en: "Stop replies",
+                es: "Detener respuestas", fr: "Arrêter les réponses",
+                de: "Antworten stoppen", ptBR: "Parar respostas"))
+            .accessibilityIdentifier("v13-chat-stop")
         }
         .font(.footnote).foregroundStyle(.secondary)
         .padding(.horizontal, 14).padding(.vertical, 9)
