@@ -10,6 +10,10 @@
 
 [日本語の診断撮影](https://github.com/Daisuke134/anicca/actions/runs/51081306547)は最初のボタンを確認できず、最終画像に Apple Account のサインインが重なった。この1件から実機でも起きるとは断定できない。旧順の長い診断用問診・課金画面・面談は通常の初回体験に含まれない。掲載用は[成功した通常タップ検査](https://github.com/Daisuke134/anicca/actions/runs/51075606229)の Release と OnboardingTap プランを使い、歓迎画面から同意確認を経て直接チャットに入る。従来の診断・録画と通常タップ4試験は独立に維持する。
 
+[ドイツ語の撮影](https://github.com/Daisuke134/anicca/actions/runs/51232286205)は検査に通ったが、初期画面にログイン要求が写った。掲載用の新規シミュレーターでだけ、[振り返り撮影](https://github.com/Daisuke134/anicca/actions/runs/51322492991)の起動時処理を再利用する。歓迎画面で既知の Apple Account または App Store のサインイン要求が1件だけあるとき、同じ警告内の「Cancel」または「キャンセル」が1件かつ押せることを確認し、一度だけ閉じる。再出現、未知・複数の警告、アプリ内の警告は操作せず失敗とする。表示待ちの中で操作したり、サインインや許可を行ったりしない。
+
+同意ボタンは言語別のラベルを照合し、押せない場合だけ一度スクロールしてから押下可能であることを確認する。2枚とも撮影の直前と添付前にシステムとアプリの警告を検査し、警告があれば保存を中止する。警告の内容や入力値は出力しない。
+
 現行の手動撮影で `store_chat=true`、`paywall_mock=no`、`main` だけを受け付ける。通常タップ検査と同じ標準 macOS 15 で1回だけテスト用にビルドする。[日本語の撮影](https://github.com/Daisuke134/anicca/actions/runs/51104546696) は成功した一方、[残り5言語の初回](https://github.com/Daisuke134/anicca/actions/runs/51111324800/attempts/1) は [GitHubのARM64容量不足](https://github.com/actions/runner-images/issues/15291) により実行機ゼロ・ステップ未開始で終了した。手動撮影で同じ問題が再発したときは、未実行と重複なしを確認し、同じアプリの未取得分だけ `store_intel=true` で[標準 Intel 機](https://github.com/actions/runner-images/blob/main/images/macos/macos-15-Readme.md)へ切り替えられる。選べる実行機はこの2種類だけとし、自動再試行や同時送信をしない。既存の非公開設定がなければ停止する。既存テストプランの StoreKit 設定は課金の検証に使わない。初回の試験は日本語。成功後は `remaining` で残り5言語、または `lang=en,es,fr` のように未取得分だけを1ジョブで順に撮影する。言語は既存6種に限り、重複・空欄・不正な値はビルド前に拒否する。指定言語ごとに新規 iPhone 15 Pro Max シミュレーターを用意し、失敗を記録して次の言語へ進み、一つでも失敗したらジョブを失敗とする。送信の自動再試行はしない。
 
 [5言語の再実行](https://github.com/Daisuke134/anicca/actions/runs/51111324800/attempts/2)ではドイツ語とブラジルポルトガル語が通り、英語・スペイン語・フランス語は試験名だけが残った。言語別の撮影失敗時は、対象言語、固定の工程名、終了値を示す。試験のパイプラインは xcodebuild、xcbeautify、行抽出の各終了値を残す。[xcbeautify の GitHub Actions 出力](https://github.com/cpisciotta/xcbeautify/blob/b54d5a5359e3ff744293e3d749b122afe3b2d145/README.md#L58-L85) から `ScreenshotTests.swift` の失敗行を抽出できる場合のみ行番号を併記する。質問・応答・端末情報・失敗本文や生ログは公開しない。整形後も試験失敗を保持し、不合格言語の画像を掲載用に取り出さない。
