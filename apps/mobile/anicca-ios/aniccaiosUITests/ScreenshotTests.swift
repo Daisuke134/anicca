@@ -120,7 +120,6 @@ final class ChatListingTests: XCTestCase {
                                "-AppleLocale", copy.locale]
         app.launch()
 
-        cancelListingSignInIfNeeded(app)
         func alertsClear() -> Bool {
             !app.alerts.firstMatch.exists &&
                 !XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists
@@ -149,6 +148,7 @@ final class ChatListingTests: XCTestCase {
 
         let welcome = app.buttons["v13-s00-continue"]
         let appeared = welcome.waitForExistence(timeout: 30)
+        if appeared { cancelListingSignInIfNeeded(app) }
         if XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists {
             return XCTFail("System alert visible.")
         }

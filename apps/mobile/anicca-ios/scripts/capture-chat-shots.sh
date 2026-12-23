@@ -29,7 +29,7 @@ echo "Building chat listing tests for $runtime"
 xcodebuild build-for-testing "${test_args[@]}" -destination 'generic/platform=iOS Simulator' -quiet
 
 capture_failed() {
-  echo "::error::Listing ($lang) stage=$1 exit=$2${3:-}"
+  echo "::error::Listing ($lang) stage=$1 exit=$2${3:-} script_line=${BASH_LINENO[0]}"
   exit "$2"
 }
 
@@ -45,7 +45,7 @@ capture() (
   NSUnbufferedIO=YES TEST_RUNNER_ANICCA_LISTING_LOCALE="$lang" xcodebuild test-without-building "${test_args[@]}" \
     -destination "platform=iOS Simulator,id=$udid" -resultBundlePath "$result" 2>&1 |
     xcbeautify --renderer github-actions 2>&1 |
-    sed -nE "s@^::error file=([^,]*/)?ScreenshotTests\.swift,line=([0-9]+)(,|::).*@::error file=apps/mobile/anicca-ios/aniccaiosUITests/ScreenshotTests.swift,line=\2::Listing assertion ($lang)@p" 2>/dev/null ||
+    sed -nE "s@^::error file=([^,]*/)?ScreenshotTests\.swift,line=([0-9]+)(,|::).*@::error file=apps/mobile/anicca-ios/aniccaiosUITests/ScreenshotTests.swift,line=\2::Listing assertion ($lang) stage=test swift_line=\2@p" 2>/dev/null ||
     capture_failed test "$?" " xcodebuild=${PIPESTATUS[0]} xcbeautify=${PIPESTATUS[1]} sed=${PIPESTATUS[2]}"
   xcrun xcresulttool get test-results summary --path "$result" 2>/dev/null > "$work/$lang.json" || capture_failed summary "$?"
   python3 scripts/verify-onboarding-result.py "$work/$lang.json" >/dev/null 2>&1 || capture_failed verify "$?"
