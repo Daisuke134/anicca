@@ -7,6 +7,16 @@ cards, APNs nudges) and is kept because those screens still ship.
 
 ## V13 chat delivery in Mixpanel
 
+Record the first observed open at launch, before a returning user can reach
+chat. StoreKit verification must never hold up the UI. While it runs, defer
+only the V13 launch, onboarding and chat measurements in memory (up to 32).
+Use the original session, event ID and occurrence time when sending them.
+Resolve the store from the verified transaction or sandbox evidence. A
+missing result must never count as production or consume the first-open
+marker. Flush before an identity change, backgrounding or buffer overflow
+so a later user cannot inherit earlier measurements. An observed open can
+be an upgrade or reinstall and is distinct from an App Store download.
+
 For a new non-comedy reply, keep the successful attempt's UUID with its
 bubble until the visibility check below passes. Emit it as `attempt_id` on
 the existing `intervention_delivered` event (`source=v13_chat`) exactly once.
