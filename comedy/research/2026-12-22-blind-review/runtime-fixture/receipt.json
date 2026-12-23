@@ -1,0 +1,70 @@
+{
+  "status": "BROWSER_FIXTURE_TEST_ONLY_NO_HUMOR_PROMOTION",
+  "chromium": "144.0.7559.96",
+  "source_commit": "d721cc80b545b163d8e36d947c69a12034390d99",
+  "source_html_blob": "6aeee6483f1677bc10fe63903e4a88790ac7bd20",
+  "main_skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "fixture_panels": 4,
+  "fixture_items_per_panel": 22,
+  "actual_human_labels": 0,
+  "actual_judge_labels": 0,
+  "new_native_model_outputs": 0,
+  "additional_paid_compute": 0,
+  "results": {
+    "old": {
+      "no_consent_no_questions": true,
+      "panel_locked": false,
+      "withdraw_clears_ratings_and_questions": false,
+      "reconsent_does_not_restore_old_ratings": false,
+      "export_disabled_after_withdrawal": false,
+      "panel_1_partial_export": true,
+      "panel_1_full_export": true,
+      "panel_2_partial_export": true,
+      "panel_2_full_export": true,
+      "panel_3_partial_export": true,
+      "panel_3_full_export": true,
+      "panel_4_partial_export": true,
+      "panel_4_full_export": true,
+      "no_browser_errors": true,
+      "no_network_requests": true
+    },
+    "new": {
+      "no_consent_no_questions": true,
+      "panel_locked": true,
+      "withdraw_clears_ratings_and_questions": true,
+      "reconsent_does_not_restore_old_ratings": true,
+      "export_disabled_after_withdrawal": true,
+      "panel_1_partial_export": true,
+      "panel_1_full_export": true,
+      "panel_2_partial_export": true,
+      "panel_2_full_export": true,
+      "panel_3_partial_export": true,
+      "panel_3_full_export": true,
+      "panel_4_partial_export": true,
+      "panel_4_full_export": true,
+      "no_browser_errors": true,
+      "no_network_requests": true
+    }
+  },
+  "counts": {
+    "old": {
+      "pass": 11,
+      "total": 15
+    },
+    "new": {
+      "pass": 15,
+      "total": 15
+    }
+  },
+  "sha256": {
+    "old.js": "a93ad86bcb855700b63535ee9bc4e1a8e996a4b181deee2b3526732d8c4ae632",
+    "new.js": "675c2e0b334f23212f3a352f0085449174726a0a4ec26c2e75522b101751e172",
+    "test.py": "e7a0d4208ece931b8a458d2ae88a9fad84cee7f1edbd87c10c92ab8082df4c1f"
+  },
+  "limitations": [
+    "Browser ran copied original script and candidate with synthetic UI fixtures, not exact full archived HTML.",
+    "All clicks are automated and never human ratings.",
+    "Withdrawal removes in-memory data only, not downloaded or submitted files.",
+    "No privacy/security guarantee or actual stage/model evaluation."
+  ]
+}
