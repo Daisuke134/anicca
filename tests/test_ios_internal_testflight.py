@@ -13,7 +13,7 @@ WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/anicca-ios-p
 TAG = "refs/tags/r02-internal-1.12.6-202612231345"
 STORE = "refs/tags/r02-store-1.12.6-202612231015"
 STORE_TREE = "bb1daaebd0c8cc5a8af1ad93a06482282ab80e44"
-TREE = "ead8fad5cd9809445ab1c970bb0dba31d9646091"
+TREE = "5eceb764edb314b73b34b6949000978f896cd9c7"
 SHA = "a" * 40
 UPLOAD = "12345678-abcd-4321-a123-123456789abc"
 
@@ -194,6 +194,19 @@ class TestInternalFlight(unittest.TestCase):
             for flag in ("CODE_SIGN_IDENTITY=-", "AD_HOC_CODE_SIGNING_ALLOWED=YES"):
                 self.assertEqual(flag in args, version == "1.12.6", flag)
             self.assertNotIn("CODE_SIGNING_ALLOWED=NO", args)
+
+    def test_only_pinned_internal_archive_compiles_voice(self):
+        self.tool("xcodebuild", 'printf "%s\\n" "$@" > archive.args')
+        setting = "SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) ANICCA_INTERNAL_VOICE"
+        for change, enabled in (({}, True), ({"GITHUB_REF": STORE}, False),
+                                ({"GITHUB_REF": "refs/heads/main"}, False),
+                                ({"MARKETING_VERSION": "1.12.5"}, False),
+                                ({"BUILD_NUMBER": "202612231015"}, False)):
+            with self.subTest(**change):
+                self.check_step("Archive Release IPA", **change)
+                args = (self.root / "archive.args").read_text().splitlines()
+                flags = [a for a in args if a.startswith("SWIFT_ACTIVE_COMPILATION_CONDITIONS=")]
+                self.assertEqual(flags, [setting] if enabled else [])
 
     def test_internal_export_requires_apple_signatures_and_release_entitlements(self):
         self.prepare()

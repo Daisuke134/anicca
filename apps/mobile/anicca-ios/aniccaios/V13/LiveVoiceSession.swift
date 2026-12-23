@@ -2,7 +2,7 @@ import AVFoundation
 import Combine
 import Foundation
 import UIKit
-#if DEBUG
+#if DEBUG || ANICCA_INTERNAL_VOICE
 @preconcurrency import WebRTC
 
 /// Models are selected by the operator on the broker, never by or in the caller's app.
@@ -441,7 +441,7 @@ struct LiveVoiceConsentClient {
     /// Only a direct UI action calls this. Read again immediately before CAS;
     /// never replay an ambiguous or conflicting PUT.
     func setByUser(_ granted: Bool) async throws -> LiveVoiceConsentDecision {
-        #if !DEBUG
+        #if !DEBUG && !ANICCA_INTERNAL_VOICE
         guard !granted else { throw ConsentError.unavailable }
         #endif
         let previous = try await read()

@@ -50,7 +50,7 @@ jobs:
           if [[ "$MARKETING_VERSION" == 1.12.6 ]]; then
             case "$BUILD_NUMBER" in
               202612231345) release_ref=refs/tags/r02-internal-1.12.6-202612231345
-                            release_tree=ead8fad5cd9809445ab1c970bb0dba31d9646091 ;;
+                            release_tree=5eceb764edb314b73b34b6949000978f896cd9c7 ;;
               202612231015) release_ref=refs/tags/r02-store-1.12.6-202612231015
                             release_tree=bb1daaebd0c8cc5a8af1ad93a06482282ab80e44 ;;
               *) exit 1 ;;
@@ -108,6 +108,9 @@ jobs:
           if [[ "$MARKETING_VERSION" == 1.12.6 ]]; then
             # Preserve target entitlements without requesting a development certificate.
             signing=(CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES)
+            if [[ "$BUILD_NUMBER" == 202612231345 && "$GITHUB_REF" == refs/tags/r02-internal-1.12.6-202612231345 ]]; then
+              signing+=('SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) ANICCA_INTERNAL_VOICE')
+            fi
           else
             KEY_PATH=~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
             signing=(-allowProvisioningUpdates -authenticationKeyPath "$KEY_PATH"
@@ -269,7 +272,7 @@ jobs:
           if [[ "$MARKETING_VERSION" == 1.12.6 ]]; then
             case "$BUILD_NUMBER" in
               202612231345) release_ref=refs/tags/r02-internal-1.12.6-202612231345
-                            release_tree=ead8fad5cd9809445ab1c970bb0dba31d9646091 ;;
+                            release_tree=5eceb764edb314b73b34b6949000978f896cd9c7 ;;
               202612231015) release_ref=refs/tags/r02-store-1.12.6-202612231015
                             release_tree=bb1daaebd0c8cc5a8af1ad93a06482282ab80e44 ;;
               *) exit 1 ;;

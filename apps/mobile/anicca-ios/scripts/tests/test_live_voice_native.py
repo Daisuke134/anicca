@@ -40,7 +40,7 @@ struct VoiceBrokerNoRedirect {}
     func data(for request: URLRequest) async throws -> (Data, URLResponse) {
         Self.methods.append(request.httpMethod!)
         if Self.signOut { ChatClient.active = .guest }
-        #if !DEBUG
+        #if !DEBUG && !ANICCA_INTERNAL_VOICE
         if request.httpMethod == "PUT" {
             let body = try JSONSerialization.jsonObject(with: request.httpBody!) as! [String: Any]
             precondition(body["granted"] as? Bool == false)
@@ -92,13 +92,15 @@ struct VoiceBrokerNoRedirect {}
 }
 await check()
 """
-        result = subprocess.run(["swift", "-DDEBUG", "-"], input=stub + code + cases,
-                                text=True, capture_output=True, timeout=60)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.splitlines(), [
-            "service GET", "service GET", "credential GET", "service GET,GET", "unavailable GET,GET",
-            "connection GET", "unavailable GET,PUT", "connection GET,PUT", "unavailable GET,PUT",
-            "true", "true", "false", "true false GET", "false false GET,PUT"])
+        for condition in ("DEBUG", "ANICCA_INTERNAL_VOICE"):
+            with self.subTest(condition=condition):
+                result = subprocess.run(["swift", f"-D{condition}", "-"], input=stub + code + cases,
+                                        text=True, capture_output=True, timeout=60)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.splitlines(), [
+                    "service GET", "service GET", "credential GET", "service GET,GET", "unavailable GET,GET",
+                    "connection GET", "unavailable GET,PUT", "connection GET,PUT", "unavailable GET,PUT",
+                    "true", "true", "false", "true false GET", "false false GET,PUT"])
 
         release = """
 @MainActor func checkRelease() async {
@@ -130,11 +132,12 @@ await checkRelease()
             source = read(name + ".swift")
             self.assertEqual(source.count(marker), 1)
             prefix = source.split(marker)[0]
-            self.assertGreater(prefix.rfind("#if DEBUG"), max(prefix.rfind("#endif"), prefix.rfind("#else")), name)
+            self.assertGreater(prefix.rfind("#if DEBUG || ANICCA_INTERNAL_VOICE"), max(prefix.rfind("#endif"), prefix.rfind("#else")), name)
         menu = read("MenuSheet.swift")
         self.assertIn("VoiceConsentWithdrawal(", menu)
         self.assertIn("case let .member", menu)
-        withdrawal = read("VoiceDuet.swift").split("struct VoiceConsentWithdrawal: View", 1)[1]
+        before, withdrawal = read("VoiceDuet.swift").split("struct VoiceConsentWithdrawal: View", 1)
+        self.assertGreater(before.rfind("#if !DEBUG"), before.rfind("#endif"))
         self.assertIn("ChatClient.currentOwner() == owner", withdrawal)
         self.assertIn("access.setByUser(false)", withdrawal)
         self.assertNotIn("setByUser(true)", withdrawal)

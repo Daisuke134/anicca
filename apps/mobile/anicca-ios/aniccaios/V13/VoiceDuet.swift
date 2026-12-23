@@ -64,7 +64,7 @@ private var revokeLabel: String {
             fr: "Retirer l’accord audio", de: "Audio-Einwilligung widerrufen", ptBR: "Retirar consentimento de áudio")
 }
 
-#if DEBUG
+#if DEBUG || ANICCA_INTERNAL_VOICE
 /// The Chat phone presents one conversation. There is no language or model picker.
 struct VoiceDuet: View {
     @Environment(\.scenePhase) private var scenePhase
@@ -451,8 +451,10 @@ struct VoiceDuet: View {
                            ptBR: "Chamadas precisam do microfone. Você pode permitir nos Ajustes.")
     }
 }
-#else
-/// Release has no dialer. Only an explicit member action reads or withdraws consent.
+#endif
+
+#if !DEBUG
+/// Keep withdrawal available in the member menu even when calling is unavailable.
 struct VoiceConsentWithdrawal: View {
     private let owner: ChatClient.Owner
     private var hold = VoiceWithdrawalHold()
