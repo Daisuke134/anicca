@@ -666,6 +666,7 @@ struct ChatView: View {
                 .accessibilityIdentifier("v13-menu-button")
                 Spacer()
                 HStack(spacing: 4) {
+                    #if DEBUG
                     Button {
                         focused = false
                         showVoice = true
@@ -677,6 +678,7 @@ struct ChatView: View {
                         de: "Mit Anicca sprechen", ptBR: "Falar com a Anicca"))
                     .accessibilityIdentifier("v13-voice-call")
                     .disabled(pending > 0)
+                    #endif
                     Button {
                         focused = false
                         onGift()
@@ -1276,6 +1278,7 @@ struct ReplyBenefitView: View {
     }
 }
 
+#if DEBUG
 /// Kept outside the account-scoped chat history during Apple sign-in.
 struct ChatVoiceSheet: View {
     @Binding var showVoice: Bool
@@ -1294,3 +1297,4 @@ struct ChatVoiceSheet: View {
         }
     }
 }
+#endif
