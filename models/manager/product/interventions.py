@@ -575,6 +575,14 @@ class ChatCompanion:
                 'contacting local emergency services now.')
             from .duet import simulation_prompt
             system += simulation_prompt(duet['duet_style'], context.get('duet_scene'))
+            if context.get('duet_scene') == 'chat' and duet['duet_style'] == 'auto':
+                system += (
+                    ' A brief direct bid for contact, even a repeated one, is a complete ordinary '
+                    'turn. For that case, make both candidates natural brief acknowledgments. '
+                    'If the meaning is unclear, add one gentle optional question without probing '
+                    'for sensitive details. Never assume feelings, effort or prior delivery. '
+                    'Respect consent. Genuine fragments, stop requests, support and danger '
+                    'still take precedence.')
             for key in ('duet_history', 'duet_scene'):
                 if key in context:
                     duet[key] = context[key]

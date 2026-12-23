@@ -144,6 +144,32 @@ def test_chat_and_voice_share_policy_while_private_history_stays_in_this_turn():
     assert client.post('/manager/chat', json=dict(body,duet_history='a'*801)).status_code==422
 
 
+def test_direct_contact_guidance_only_reaches_typed_auto_chat(monkeypatch):
+    systems = []
+
+    def generate(request, timeout):
+        systems.append(json.loads(request.data)['messages'][0]['content'])
+        return io.BytesIO(json.dumps({'choices': [{'message': {'content': json.dumps(_plan())}}]}).encode())
+
+    monkeypatch.setattr('urllib.request.urlopen', generate)
+    companion = ChatCompanion('https://fixture.invalid', 'fixture')
+    storage = Mock()
+    client = _client(companion, storage)
+    for text, history in [('Got a moment?', ''), ('また話せる？', 'U: 雲の話')]:
+        context = {'intervention_channel': 'chat', 'recent_chat': history}
+        result = client.post('/manager/chat', json={'message': text, 'context': context})
+        assert result.json()['choice'] == 'listen'
+        assert 'direct bid for contact' in systems[-1] and 'optional question' in systems[-1]
+        assert text not in systems[-1] and (not history or history not in systems[-1])
+    assert len(systems) == 2 and not storage.mock_calls
+
+    for scene in ('conversation', 'duo', 'solo', 'viewers', 'ad'):
+        companion('Ready?', {'duet_style': 'auto', 'duet_scene': scene})
+    companion.reply('Ready?', {}, legacy_style='auto')
+    assert len(systems) == 8
+    assert all('direct bid for contact' not in system for system in systems[2:])
+
+
 def _comics(state='ordinary'):
     return {'state': state, 'options': [['pass', '', 4, 0], ['comic', 'alt', 3, 1],
                                          ['comic', 'riff', 4, 0]]}
