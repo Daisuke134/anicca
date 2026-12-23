@@ -1,0 +1,5442 @@
+{
+  "date": "2026-12-23 JST",
+  "upstream": "altsoph/lmfaoooo",
+  "sourceBlob": "bcf4687631f26ca0b03adc739cfba8a07c7dc8e8",
+  "ranges": [
+    [
+      96000,
+      100823
+    ],
+    [
+      100800,
+      105623
+    ],
+    [
+      105600,
+      110423
+    ],
+    [
+      110400,
+      115223
+    ],
+    [
+      115200,
+      120023
+    ]
+  ],
+  "skillBlob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "split": "exploratory new groups relative to previous run, not independent human holdout",
+  "rights": "upstream MIT license blob 8f0d5445dcad156de2b601aac098e68b3f95d6a4; no candidate text or feature vectors redistributed; no external dataset training",
+  "settings": "frozen numeric logistic coefficients, complementary feature assumption; degree-normalized soft Borda; 32 deterministic half-edge splits per model/group, shared seeds; no tuning",
+  "runtime": "tool JavaScript V8; repeat identical; no independent Node CLI",
+  "cost": "no additional paid resource requested, service usage cost unmeasured",
+  "humanLabels": 0,
+  "llmJudgeNew": 0,
+  "actualLaughs": "NOT_MEASURED",
+  "stageRegression": "NOT_RUN",
+  "nEdges": 768,
+  "logitEvaluations": 4608,
+  "groups": [
+    "en_2017",
+    "en_2018",
+    "en_2019"
+  ],
+  "models": [
+    {
+      "name": "harena",
+      "sha": "62d40570837af1b6077195de8e144dd7c44a2f3b"
+    },
+    {
+      "name": "reddit",
+      "sha": "0c44932d87e94d49e902ee563277e3ccf13d1ac3"
+    },
+    {
+      "name": "scale",
+      "sha": "658c62abdc1f001e6965722b88917d4d8e94a70e"
+    }
+  ],
+  "results": [
+    {
+      "id": "en_2017",
+      "model": "harena",
+      "candidates": 53,
+      "edges": 256,
+      "degreeMin": 5,
+      "degreeMax": 15,
+      "rawTop": {
+        "i": 48,
+        "n": 5,
+        "score": 0.8912373251780019
+      },
+      "reverseTop": {
+        "i": 48,
+        "n": 5,
+        "score": 0.8874787085289917
+      },
+      "symTop": {
+        "i": 48,
+        "n": 5,
+        "score": 0.8893712245520907
+      },
+      "symReverseTop": {
+        "i": 48,
+        "n": 5,
+        "score": 0.8893712245520907
+      },
+      "rawReverseTop5Overlap": 5,
+      "symReverseTop5Overlap": 5,
+      "rawSymTop5Overlap": 5,
+      "maxSymRankingScoreDelta": 2.220446049250313e-16,
+      "splitSummary": {
+        "raw": {
+          "covered": 32,
+          "meanProxy": 0.7472221632071897,
+          "uniqueWinners": 9,
+          "fullSymTopMatches": 6
+        },
+        "reverse": {
+          "covered": 32,
+          "meanProxy": 0.7381141667097493,
+          "uniqueWinners": 11,
+          "fullSymTopMatches": 6
+        },
+        "sym": {
+          "covered": 32,
+          "meanProxy": 0.7381141667097493,
+          "uniqueWinners": 11,
+          "fullSymTopMatches": 6
+        }
+      },
+      "splits": [
+        {
+          "raw": {
+            "top": 7,
+            "testDegree": 5,
+            "testProxy": 0.8640000838636865
+          },
+          "reverse": {
+            "top": 7,
+            "testDegree": 5,
+            "testProxy": 0.8640000838636865
+          },
+          "sym": {
+            "top": 7,
+            "testDegree": 5,
+            "testProxy": 0.8640000838636865
+          }
+        },
+        {
+          "raw": {
+            "top": 16,
+            "testDegree": 4,
+            "testProxy": 0.6927534173551914
+          },
+          "reverse": {
+            "top": 16,
+            "testDegree": 4,
+            "testProxy": 0.6927534173551914
+          },
+          "sym": {
+            "top": 16,
+            "testDegree": 4,
+            "testProxy": 0.6927534173551914
+          }
+        },
+        {
+          "raw": {
+            "top": 50,
+            "testDegree": 7,
+            "testProxy": 0.6198377337185631
+          },
+          "reverse": {
+            "top": 50,
+            "testDegree": 7,
+            "testProxy": 0.6198377337185631
+          },
+          "sym": {
+            "top": 50,
+            "testDegree": 7,
+            "testProxy": 0.6198377337185631
+          }
+        },
+        {
+          "raw": {
+            "top": 7,
+            "testDegree": 3,
+            "testProxy": 0.8396962837432492
+          },
+          "reverse": {
+            "top": 3,
+            "testDegree": 6,
+            "testProxy": 0.47686746032183763
+          },
+          "sym": {
+            "top": 3,
+            "testDegree": 6,
+            "testProxy": 0.47686746032183763
+          }
+        },
+        {
+          "raw": {
+            "top": 7,
+            "testDegree": 2,
+            "testProxy": 0.8614957243897834
+          },
+          "reverse": {
+            "top": 7,
+            "testDegree": 2,
+            "testProxy": 0.8614957243897834
+          },
+          "sym": {
+            "top": 7,
+            "testDegree": 2,
+            "testProxy": 0.8614957243897834
+          }
+        },
+        {
+          "raw": {
+            "top": 6,
+            "testDegree": 10,
+            "testProxy": 0.7885671512174066
+          },
+          "reverse": {
+            "top": 6,
+            "testDegree": 10,
+            "testProxy": 0.7885671512174066
+          },
+          "sym": {
+            "top": 6,
+            "testDegree": 10,
+            "testProxy": 0.7885671512174066
+          }
+        },
+        {
+          "raw": {
+            "top": 23,
+            "testDegree": 6,
+            "testProxy": 0.6846930054150618
+          },
+          "reverse": {
+            "top": 13,
+            "testDegree": 7,
+            "testProxy": 0.7560659409183798
+          },
+          "sym": {
+            "top": 13,
+            "testDegree": 7,
+            "testProxy": 0.7560659409183798
+          }
+        },
+        {
+          "raw": {
+            "top": 48,
+            "testDegree": 3,
+            "testProxy": 0.8553377661070996
+          },
+          "reverse": {
+            "top": 48,
+            "testDegree": 3,
+            "testProxy": 0.8553377661070996
+          },
+          "sym": {
+            "top": 48,
+            "testDegree": 3,
+            "testProxy": 0.8553377661070996
+          }
+        },
+        {
+          "raw": {
+            "top": 48,
+            "testDegree": 2,
+            "testProxy": 0.8109620343468972
+          },
+          "reverse": {
+            "top": 48,
+            "testDegree": 2,
+            "testProxy": 0.8109620343468972
+          },
+          "sym": {
+            "top": 48,
+            "testDegree": 2,
+            "testProxy": 0.8109620343468972
+          }
+        },
+        {
+          "raw": {
+            "top": 7,
+            "testDegree": 7,
+            "testProxy": 0.8821872121428701
+          },
+          "reverse": {
+            "top": 7,
+            "testDegree": 7,
+            "testProxy": 0.8821872121428701
+          },
+          "sym": {
+            "top": 7,
+            "testDegree": 7,
+            "testProxy": 0.8821872121428701
+          }
+        },
+        {
+          "raw": {
+            "top": 48,
+            "testDegree": 3,
+            "testProxy": 0.8661342200840547
+          },
+          "reverse": {
+            "top": 48,
+            "testDegree": 3,
+            "testProxy": 0.8661342200840547
+          },
+          "sym": {
+            "top": 48,
+            "testDegree": 3,
+            "testProxy": 0.8661342200840547
+          }
+        },
+        {
+          "raw": {
+            "top": 7,
+            "testDegree": 4,
+            "testProxy": 0.8846564856645447
+          },
+          "reverse": {
+            "top": 7,
+            "testDegree": 4,
+            "testProxy": 0.8846564856645447
+          },
+          "sym": {
+            "top": 7,
+            "testDegree": 4,
+            "testProxy": 0.8846564856645447
+          }
+        },
+        {
+          "raw": {
+            "top": 17,
+            "testDegree": 4,
+            "testProxy": 0.6106014334453888
+          },
+          "reverse": {
+            "top": 17,
+            "testDegree": 4,
+            "testProxy": 0.6106014334453888
+          },
+          "sym": {
+            "top": 17,
+            "testDegree": 4,
+            "testProxy": 0.6106014334453888
+          }
+        },
+        {
+          "raw": {
+            "top": 48,
+            "testDegree": 3,
+            "testProxy": 0.8420961005248598
+          },
+          "reverse": {
+            "top": 48,
+            "testDegree": 3,
+            "testProxy": 0.8420961005248598
+          },
+          "sym": {
+            "top": 48,
+            "testDegree": 3,
+            "testProxy": 0.8420961005248598
+          }
+        },
+        {
+          "raw": {
+            "top": 16,
+            "testDegree": 5,
+            "testProxy": 0.7264754987255411
+          },
+          "reverse": {
+            "top": 16,
+            "testDegree": 5,
+            "testProxy": 0.7264754987255411
+          },
+          "sym": {
+            "top": 16,
+            "testDegree": 5,
+            "testProxy": 0.7264754987255411
+          }
+        },
+        {
+          "raw": {
+            "top": 17,
+            "testDegree": 5,
+            "testProxy": 0.6674159093582842
+          },
+          "reverse": {
+            "top": 17,
+            "testDegree": 5,
+            "testProxy": 0.6674159093582842
+          },
+          "sym": {
+            "top": 17,
+            "testDegree": 5,
+            "testProxy": 0.6674159093582842
+          }
+        },
+        {
+          "raw": {
+            "top": 16,
+            "testDegree": 4,
+            "testProxy": 0.6851205789346396
+          },
+          "reverse": {
+            "top": 16,
+            "testDegree": 4,
+            "testProxy": 0.6851205789346396
+          },
+          "sym": {
+            "top": 16,
+            "testDegree": 4,
+            "testProxy": 0.6851205789346396
+          }
+        },
+        {
+          "raw": {
+            "top": 48,
+            "testDegree": 1,
+            "testProxy": 0.7862295863873532
+          },
+          "reverse": {
+            "top": 48,
+            "testDegree": 1,
+            "testProxy": 0.7862295863873532
+          },
+          "sym": {
+            "top": 48,
+            "testDegree": 1,
+            "testProxy": 0.7862295863873532
+          }
+        },
+        {
+          "raw": {
+            "top": 7,
+            "testDegree": 6,
+            "testProxy": 0.8769941338548634
+          },
+          "reverse": {
+            "top": 7,
+            "testDegree": 6,
+            "testProxy": 0.8769941338548634
+          },
+          "sym": {
+            "top": 7,
+            "testDegree": 6,
+            "testProxy": 0.8769941338548634
+          }
+        },
+        {
+          "raw": {
+            "top": 9,
+            "testDegree": 6,
+            "testProxy": 0.6232585719156969
+          },
+          "reverse": {
+            "top": 9,
+            "testDegree": 6,
+            "testProxy": 0.6232585719156969
+          },
+          "sym": {
+            "top": 9,
+            "testDegree": 6,
+            "testProxy": 0.6232585719156969
+          }
+        },
+        {
+          "raw": {
+            "top": 17,
+            "testDegree": 6,
+            "testProxy": 0.7331784379769172
+          },
+          "reverse": {
+            "top": 17,
+            "testDegree": 6,
+            "testProxy": 0.7331784379769172
+          },
+          "sym": {
+            "top": 17,
+            "testDegree": 6,
+            "testProxy": 0.7331784379769172
+          }
+        },
+        {
+          "raw": {
+            "top": 17,
+            "testDegree": 5,
+            "testProxy": 0.6851333688527811
+          },
+          "reverse": {
+            "top": 17,
+            "testDegree": 5,
+            "testProxy": 0.6851333688527811
+          },
+          "sym": {
+            "top": 17,
+            "testDegree": 5,
+            "testProxy": 0.6851333688527811
+          }
+        },
+        {
+          "raw": {
+            "top": 17,
+            "testDegree": 3,
+            "testProxy": 0.4950179105647803
+          },
+          "reverse": {
+            "top": 17,
+            "testDegree": 3,
+            "testProxy": 0.4950179105647803
+          },
+          "sym": {
+            "top": 17,
+            "testDegree": 3,
+            "testProxy": 0.4950179105647803
+          }
+        },
+        {
+          "raw": {
+            "top": 7,
+            "testDegree": 4,
+            "testProxy": 0.8626848021280537
+          },
+          "reverse": {
+            "top": 7,
+            "testDegree": 4,
+            "testProxy": 0.8626848021280537
+          },
+          "sym": {
+            "top": 7,
+            "testDegree": 4,
+            "testProxy": 0.8626848021280537
+          }
+        },
+        {
+          "raw": {
+            "top": 23,
+            "testDegree": 7,
+            "testProxy": 0.7020175560281094
+          },
+          "reverse": {
+            "top": 23,
+            "testDegree": 7,
+            "testProxy": 0.7020175560281094
+          },
+          "sym": {
+            "top": 23,
+            "testDegree": 7,
+            "testProxy": 0.7020175560281094
+          }
+        },
+        {
+          "raw": {
+            "top": 17,
+            "testDegree": 7,
+            "testProxy": 0.7562492058387671
+          },
+          "reverse": {
+            "top": 17,
+            "testDegree": 7,
+            "testProxy": 0.7562492058387671
+          },
+          "sym": {
+            "top": 17,
+            "testDegree": 7,
+            "testProxy": 0.7562492058387671
+          }
+        },
+        {
+          "raw": {
+            "top": 48,
+            "testDegree": 2,
+            "testProxy": 0.9242267312541448
+          },
+          "reverse": {
+            "top": 48,
+            "testDegree": 2,
+            "testProxy": 0.9242267312541448
+          },
+          "sym": {
+            "top": 48,
+            "testDegree": 2,
+            "testProxy": 0.9242267312541448
+          }
+        },
+        {
+          "raw": {
+            "top": 50,
+            "testDegree": 8,
+            "testProxy": 0.6517219435755972
+          },
+          "reverse": {
+            "top": 50,
+            "testDegree": 8,
+            "testProxy": 0.6517219435755972
+          },
+          "sym": {
+            "top": 50,
+            "testDegree": 8,
+            "testProxy": 0.6517219435755972
+          }
+        },
+        {
+          "raw": {
+            "top": 30,
+            "testDegree": 5,
+            "testProxy": 0.5775497670022339
+          },
+          "reverse": {
+            "top": 30,
+            "testDegree": 5,
+            "testProxy": 0.5775497670022339
+          },
+          "sym": {
+            "top": 30,
+            "testDegree": 5,
+            "testProxy": 0.5775497670022339
+          }
+        },
+        {
+          "raw": {
+            "top": 7,
+            "testDegree": 3,
+            "testProxy": 0.8443386461706212
+          },
+          "reverse": {
+            "top": 7,
+            "testDegree": 3,
+            "testProxy": 0.8443386461706212
+          },
+          "sym": {
+            "top": 7,
+            "testDegree": 3,
+            "testProxy": 0.8443386461706212
+          }
+        },
+        {
+          "raw": {
+            "top": 9,
+            "testDegree": 5,
+            "testProxy": 0.554913810904998
+          },
+          "reverse": {
+            "top": 9,
+            "testDegree": 5,
+            "testProxy": 0.554913810904998
+          },
+          "sym": {
+            "top": 9,
+            "testDegree": 5,
+            "testProxy": 0.554913810904998
+          }
+        },
+        {
+          "raw": {
+            "top": 9,
+            "testDegree": 7,
+            "testProxy": 0.6555641111380259
+          },
+          "reverse": {
+            "top": 9,
+            "testDegree": 7,
+            "testProxy": 0.6555641111380259
+          },
+          "sym": {
+            "top": 9,
+            "testDegree": 7,
+            "testProxy": 0.6555641111380259
+          }
+        }
+      ]
+    },
+    {
+      "id": "en_2017",
+      "model": "reddit",
+      "candidates": 53,
+      "edges": 256,
+      "degreeMin": 5,
+      "degreeMax": 15,
+      "rawTop": {
+        "i": 15,
+        "n": 7,
+        "score": 0.7180500912089308
+      },
+      "reverseTop": {
+        "i": 41,
+        "n": 11,
+        "score": 0.7444337248552766
+      },
+      "symTop": {
+        "i": 41,
+        "n": 11,
+        "score": 0.7243774951795449
+      },
+      "symReverseTop": {
+        "i": 41,
+        "n": 11,
+        "score": 0.7243774951795449
+      },
+      "rawReverseTop5Overlap": 2,
+      "symReverseTop5Overlap": 5,
+      "rawSymTop5Overlap": 3,
+      "maxSymRankingScoreDelta": 1.1102230246251565e-16,
+      "splitSummary": {
+        "raw": {
+          "covered": 32,
+          "meanProxy": 0.6059034842490827,
+          "uniqueWinners": 11,
+          "fullSymTopMatches": 0
+        },
+        "reverse": {
+          "covered": 32,
+          "meanProxy": 0.6692521431821699,
+          "uniqueWinners": 10,
+          "fullSymTopMatches": 17
+        },
+        "sym": {
+          "covered": 32,
+          "meanProxy": 0.6598761972373856,
+          "uniqueWinners": 12,
+          "fullSymTopMatches": 15
+        }
+      },
+      "splits": [
+        {
+          "raw": {
+            "top": 15,
+            "testDegree": 4,
+            "testProxy": 0.6748359261120512
+          },
+          "reverse": {
+            "top": 41,
+            "testDegree": 7,
+            "testProxy": 0.7291250628398636
+          },
+          "sym": {
+            "top": 18,
+            "testDegree": 10,
+            "testProxy": 0.6124722872450419
+          }
+        },
+        {
+          "raw": {
+            "top": 15,
+            "testDegree": 5,
+            "testProxy": 0.6070929142628229
+          },
+          "reverse": {
+            "top": 41,
+            "testDegree": 5,
+            "testProxy": 0.7162164875442782
+          },
+          "sym": {
+            "top": 15,
+            "testDegree": 5,
+            "testProxy": 0.6070929142628229
+          }
+        },
+        {
+          "raw": {
+            "top": 14,
+            "testDegree": 7,
+            "testProxy": 0.5701820851028848
+          },
+          "reverse": {
+            "top": 20,
+            "testDegree": 9,
+            "testProxy": 0.6889428787965823
+          },
+          "sym": {
+            "top": 41,
+            "testDegree": 6,
+            "testProxy": 0.7116828147538112
+          }
+        },
+        {
+          "raw": {
+            "top": 20,
+            "testDegree": 8,
+            "testProxy": 0.6624602972886863
+          },
+          "reverse": {
+            "top": 41,
+            "testDegree": 5,
+            "testProxy": 0.7289774514847087
+          },
+          "sym": {
+            "top": 41,
+            "testDegree": 5,
+            "testProxy": 0.7289774514847087
+          }
+        },
+        {
+          "raw": {
+            "top": 24,
+            "testDegree": 10,
+            "testProxy": 0.6263755478927648
+          },
+          "reverse": {
+            "top": 41,
+            "testDegree": 7,
+            "testProxy": 0.7088513361627571
+          },
+          "sym": {
+            "top": 24,
+            "testDegree": 10,
+            "testProxy": 0.6263755478927648
+          }
+        },
+        {
+          "raw": {
+            "top": 15,
+            "testDegree": 2,
+            "testProxy": 0.6488732426514892
+          },
+          "reverse": {
+            "top": 41,
+            "testDegree": 3,
+            "testProxy": 0.6527763059855692
+          },
+          "sym": {
+            "top": 41,
+            "testDegree": 3,
+            "testProxy": 0.6527763059855692
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.545971727876272
+          },
+          "reverse": {
+            "top": 41,
+            "testDegree": 5,
+            "testProxy": 0.7348981715448165
+          },
+          "sym": {
+            "top": 15,
+            "testDegree": 4,
+            "testProxy": 0.5941772949296757
+          }
+        },
+        {
+          "raw": {
+            "top": 39,
+            "testDegree": 4,
+            "testProxy": 0.6535025858282398
+          },
+          "reverse": {
+            "top": 20,
+            "testDegree": 6,
+            "testProxy": 0.6484863763625913
+          },
+          "sym": {
+            "top": 39,
+            "testDegree": 4,
+            "testProxy": 0.6535025858282398
+          }
+        },
+        {
+          "raw": {
+            "top": 26,
+            "testDegree": 7,
+            "testProxy": 0.5089798955446854
+          },
+          "reverse": {
+            "top": 41,
+            "testDegree": 4,
+            "testProxy": 0.7223474761035397
+          },
+          "sym": {
+            "top": 26,
+            "testDegree": 7,
+            "testProxy": 0.5089798955446854
+          }
+        },
+        {
+          "raw": {
+            "top": 14,
+            "testDegree": 4,
+            "testProxy": 0.5048842211235108
+          },
+          "reverse": {
+            "top": 20,
+            "testDegree": 8,
+            "testProxy": 0.6433720838157848
+          },
+          "sym": {
+            "top": 20,
+            "testDegree": 8,
+            "testProxy": 0.6433720838157848
+          }
+        },
+        {
+          "raw": {
+            "top": 2,
+            "testDegree": 7,
+            "testProxy": 0.45129380711700184
+          },
+          "reverse": {
+            "top": 41,
+            "testDegree": 6,
+            "testProxy": 0.7185377154979146
+          },
+          "sym": {
+            "top": 41,
+            "testDegree": 6,
+            "testProxy": 0.7185377154979146
+          }
+        },
+        {
+          "raw": {
+            "top": 15,
+            "testDegree": 4,
+            "testProxy": 0.5941772949296757
+          },
+          "reverse": {
+            "top": 24,
+            "testDegree": 5,
+            "testProxy": 0.5640297915057008
+          },
+          "sym": {
+            "top": 15,
+            "testDegree": 4,
+            "testProxy": 0.5941772949296757
+          }
+        },
+        {
+          "raw": {
+            "top": 24,
+            "testDegree": 8,
+            "testProxy": 0.6286315084163353
+          },
+          "reverse": {
+            "top": 20,
+            "testDegree": 4,
+            "testProxy": 0.6278212527451813
+          },
+          "sym": {
+            "top": 18,
+            "testDegree": 10,
+            "testProxy": 0.6258957931857301
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 4,
+            "testProxy": 0.5546219928987915
+          },
+          "reverse": {
+            "top": 41,
+            "testDegree": 6,
+            "testProxy": 0.7216813901268927
+          },
+          "sym": {
+            "top": 41,
+            "testDegree": 6,
+            "testProxy": 0.7216813901268927
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 6,
+            "testProxy": 0.6246175907745206
+          },
+          "reverse": {
+            "top": 14,
+            "testDegree": 6,
+            "testProxy": 0.5694562180571484
+          },
+          "sym": {
+            "top": 41,
+            "testDegree": 5,
+            "testProxy": 0.7341422293709684
+          }
+        },
+        {
+          "raw": {
+            "top": 15,
+            "testDegree": 5,
+            "testProxy": 0.6508660531518626
+          },
+          "reverse": {
+            "top": 20,
+            "testDegree": 6,
+            "testProxy": 0.6327007931114571
+          },
+          "sym": {
+            "top": 41,
+            "testDegree": 7,
+            "testProxy": 0.7174810631016015
+          }
+        },
+        {
+          "raw": {
+            "top": 20,
+            "testDegree": 9,
+            "testProxy": 0.6684285944417007
+          },
+          "reverse": {
+            "top": 24,
+            "testDegree": 8,
+            "testProxy": 0.6514192272059321
+          },
+          "sym": {
+            "top": 41,
+            "testDegree": 7,
+            "testProxy": 0.7251593784166876
+          }
+        },
+        {
+          "raw": {
+            "top": 39,
+            "testDegree": 5,
+            "testProxy": 0.6566271428736877
+          },
+          "reverse": {
+            "top": 9,
+            "testDegree": 8,
+            "testProxy": 0.6139268693824529
+          },
+          "sym": {
+            "top": 9,
+            "testDegree": 8,
+            "testProxy": 0.6139268693824529
+          }
+        },
+        {
+          "raw": {
+            "top": 39,
+            "testDegree": 6,
+            "testProxy": 0.6500002801579668
+          },
+          "reverse": {
+            "top": 41,
+            "testDegree": 6,
+            "testProxy": 0.7533206376654856
+          },
+          "sym": {
+            "top": 39,
+            "testDegree": 6,
+            "testProxy": 0.6500002801579668
+          }
+        },
+        {
+          "raw": {
+            "top": 15,
+            "testDegree": 6,
+            "testProxy": 0.6595459071107589
+          },
+          "reverse": {
+            "top": 51,
+            "testDegree": 8,
+            "testProxy": 0.44555882839198285
+          },
+          "sym": {
+            "top": 41,
+            "testDegree": 1,
+            "testProxy": 0.7762113125276164
+          }
+        },
+        {
+          "raw": {
+            "top": 14,
+            "testDegree": 7,
+            "testProxy": 0.5605191116325995
+          },
+          "reverse": {
+            "top": 43,
+            "testDegree": 7,
+            "testProxy": 0.46022495414395775
+          },
+          "sym": {
+            "top": 43,
+            "testDegree": 7,
+            "testProxy": 0.46022495414395775
+          }
+        },
+        {
+          "raw": {
+            "top": 15,
+            "testDegree": 5,
+            "testProxy": 0.6508660531518626
+          },
+          "reverse": {
+            "top": 18,
+            "testDegree": 11,
+            "testProxy": 0.6513576757015337
+          },
+          "sym": {
+            "top": 41,
+            "testDegree": 7,
+            "testProxy": 0.7247932801111114
+          }
+        },
+        {
+          "raw": {
+            "top": 14,
+            "testDegree": 4,
+            "testProxy": 0.5745940245147483
+          },
+          "reverse": {
+            "top": 41,
+            "testDegree": 8,
+            "testProxy": 0.7146432319712903
+          },
+          "sym": {
+            "top": 41,
+            "testDegree": 8,
+            "testProxy": 0.7146432319712903
+          }
+        },
+        {
+          "raw": {
+            "top": 15,
+            "testDegree": 5,
+            "testProxy": 0.6508660531518626
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 6,
+            "testProxy": 0.5967219182401836
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 6,
+            "testProxy": 0.5967219182401836
+          }
+        },
+        {
+          "raw": {
+            "top": 39,
+            "testDegree": 7,
+            "testProxy": 0.6726062767384533
+          },
+          "reverse": {
+            "top": 41,
+            "testDegree": 2,
+            "testProxy": 0.7704680708224343
+          },
+          "sym": {
+            "top": 39,
+            "testDegree": 7,
+            "testProxy": 0.6726062767384533
+          }
+        },
+        {
+          "raw": {
+            "top": 15,
+            "testDegree": 5,
+            "testProxy": 0.6777063894289289
+          },
+          "reverse": {
+            "top": 41,
+            "testDegree": 5,
+            "testProxy": 0.7390148472345521
+          },
+          "sym": {
+            "top": 41,
+            "testDegree": 5,
+            "testProxy": 0.7390148472345521
+          }
+        },
+        {
+          "raw": {
+            "top": 37,
+            "testDegree": 8,
+            "testProxy": 0.617822591487647
+          },
+          "reverse": {
+            "top": 20,
+            "testDegree": 8,
+            "testProxy": 0.6680716439863978
+          },
+          "sym": {
+            "top": 37,
+            "testDegree": 8,
+            "testProxy": 0.617822591487647
+          }
+        },
+        {
+          "raw": {
+            "top": 15,
+            "testDegree": 5,
+            "testProxy": 0.641912580668804
+          },
+          "reverse": {
+            "top": 41,
+            "testDegree": 5,
+            "testProxy": 0.7283811870288355
+          },
+          "sym": {
+            "top": 41,
+            "testDegree": 5,
+            "testProxy": 0.7283811870288355
+          }
+        },
+        {
+          "raw": {
+            "top": 14,
+            "testDegree": 7,
+            "testProxy": 0.5523303932287655
+          },
+          "reverse": {
+            "top": 41,
+            "testDegree": 6,
+            "testProxy": 0.7408135425329098
+          },
+          "sym": {
+            "top": 14,
+            "testDegree": 7,
+            "testProxy": 0.5523303932287655
+          }
+        },
+        {
+          "raw": {
+            "top": 39,
+            "testDegree": 5,
+            "testProxy": 0.647012123321456
+          },
+          "reverse": {
+            "top": 37,
+            "testDegree": 8,
+            "testProxy": 0.6280601561872264
+          },
+          "sym": {
+            "top": 39,
+            "testDegree": 5,
+            "testProxy": 0.647012123321456
+          }
+        },
+        {
+          "raw": {
+            "top": 44,
+            "testDegree": 6,
+            "testProxy": 0.512099231397301
+          },
+          "reverse": {
+            "top": 41,
+            "testDegree": 5,
+            "testProxy": 0.7222040933314549
+          },
+          "sym": {
+            "top": 41,
+            "testDegree": 5,
+            "testProxy": 0.7222040933314549
+          }
+        },
+        {
+          "raw": {
+            "top": 32,
+            "testDegree": 5,
+            "testProxy": 0.488608051692509
+          },
+          "reverse": {
+            "top": 41,
+            "testDegree": 6,
+            "testProxy": 0.7236609063180173
+          },
+          "sym": {
+            "top": 41,
+            "testDegree": 6,
+            "testProxy": 0.7236609063180173
+          }
+        }
+      ]
+    },
+    {
+      "id": "en_2017",
+      "model": "scale",
+      "candidates": 53,
+      "edges": 256,
+      "degreeMin": 5,
+      "degreeMax": 15,
+      "rawTop": {
+        "i": 31,
+        "n": 9,
+        "score": 0.9282545184919295
+      },
+      "reverseTop": {
+        "i": 31,
+        "n": 9,
+        "score": 0.9342949963466813
+      },
+      "symTop": {
+        "i": 31,
+        "n": 9,
+        "score": 0.9344854192812233
+      },
+      "symReverseTop": {
+        "i": 31,
+        "n": 9,
+        "score": 0.9344854192812233
+      },
+      "rawReverseTop5Overlap": 4,
+      "symReverseTop5Overlap": 5,
+      "rawSymTop5Overlap": 4,
+      "maxSymRankingScoreDelta": 2.220446049250313e-16,
+      "splitSummary": {
+        "raw": {
+          "covered": 32,
+          "meanProxy": 0.8753698780319408,
+          "uniqueWinners": 3,
+          "fullSymTopMatches": 26
+        },
+        "reverse": {
+          "covered": 32,
+          "meanProxy": 0.9078840730972046,
+          "uniqueWinners": 3,
+          "fullSymTopMatches": 29
+        },
+        "sym": {
+          "covered": 32,
+          "meanProxy": 0.9019925678803504,
+          "uniqueWinners": 4,
+          "fullSymTopMatches": 28
+        }
+      },
+      "splits": [
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.9501732705045174
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.9501732705045174
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.9501732705045174
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 7,
+            "testProxy": 0.9303184410600845
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 7,
+            "testProxy": 0.9303184410600845
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 7,
+            "testProxy": 0.9303184410600845
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 6,
+            "testProxy": 0.9336871016985087
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 6,
+            "testProxy": 0.9336871016985087
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 6,
+            "testProxy": 0.9336871016985087
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 2,
+            "testProxy": 0.9292564045241547
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 2,
+            "testProxy": 0.9292564045241547
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 2,
+            "testProxy": 0.9292564045241547
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.9565073517565659
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.9565073517565659
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.9565073517565659
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.9606928803625947
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.9606928803625947
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.9606928803625947
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 5,
+            "testProxy": 0.9213966357822978
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 5,
+            "testProxy": 0.9213966357822978
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 5,
+            "testProxy": 0.9213966357822978
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.9516600942924082
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.9516600942924082
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.9516600942924082
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 5,
+            "testProxy": 0.9194453949552605
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 5,
+            "testProxy": 0.9194453949552605
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 5,
+            "testProxy": 0.9194453949552605
+          }
+        },
+        {
+          "raw": {
+            "top": 16,
+            "testDegree": 4,
+            "testProxy": 0.6776001085831211
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.9484267929322854
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.9484267929322854
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 5,
+            "testProxy": 0.935272018155805
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 5,
+            "testProxy": 0.935272018155805
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 5,
+            "testProxy": 0.935272018155805
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 7,
+            "testProxy": 0.9303184410600848
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 7,
+            "testProxy": 0.9303184410600848
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 7,
+            "testProxy": 0.9303184410600848
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 6,
+            "testProxy": 0.9419429518047986
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 6,
+            "testProxy": 0.9419429518047986
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 6,
+            "testProxy": 0.9419429518047986
+          }
+        },
+        {
+          "raw": {
+            "top": 16,
+            "testDegree": 5,
+            "testProxy": 0.716963832851245
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 3,
+            "testProxy": 0.951217413442624
+          },
+          "sym": {
+            "top": 16,
+            "testDegree": 5,
+            "testProxy": 0.716963832851245
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 8,
+            "testProxy": 0.9316964659632032
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 8,
+            "testProxy": 0.9316964659632032
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 8,
+            "testProxy": 0.9316964659632032
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 6,
+            "testProxy": 0.9462455745549461
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 6,
+            "testProxy": 0.9462455745549461
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 6,
+            "testProxy": 0.9462455745549461
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 5,
+            "testProxy": 0.9516586696046732
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 5,
+            "testProxy": 0.9516586696046732
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 5,
+            "testProxy": 0.9516586696046732
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.33813871692453157
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 5,
+            "testProxy": 0.9488005591938901
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 5,
+            "testProxy": 0.9488005591938901
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.953285449688677
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.953285449688677
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.953285449688677
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.9474745656863793
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.9474745656863793
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.9474745656863793
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.9501732705045174
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.9501732705045174
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.9501732705045174
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 2,
+            "testProxy": 0.895435051928942
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 2,
+            "testProxy": 0.895435051928942
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 2,
+            "testProxy": 0.895435051928942
+          }
+        },
+        {
+          "raw": {
+            "top": 16,
+            "testDegree": 5,
+            "testProxy": 0.716963832851245
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 2,
+            "testProxy": 0.9639448604579228
+          },
+          "sym": {
+            "top": 16,
+            "testDegree": 5,
+            "testProxy": 0.716963832851245
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 3,
+            "testProxy": 0.9195703542340731
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 6,
+            "testProxy": 0.6268639129753516
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 3,
+            "testProxy": 0.9195703542340731
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 5,
+            "testProxy": 0.9514980255686909
+          },
+          "reverse": {
+            "top": 23,
+            "testDegree": 7,
+            "testProxy": 0.6468917144866538
+          },
+          "sym": {
+            "top": 23,
+            "testDegree": 7,
+            "testProxy": 0.6468917144866538
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 7,
+            "testProxy": 0.9408129474482394
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 7,
+            "testProxy": 0.9408129474482394
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 7,
+            "testProxy": 0.9408129474482394
+          }
+        },
+        {
+          "raw": {
+            "top": 16,
+            "testDegree": 4,
+            "testProxy": 0.6821824225073521
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 3,
+            "testProxy": 0.9572262821199725
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 3,
+            "testProxy": 0.9572262821199725
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.938349428152154
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.938349428152154
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.938349428152154
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 5,
+            "testProxy": 0.5547804357843833
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 5,
+            "testProxy": 0.5547804357843833
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 5,
+            "testProxy": 0.5547804357843833
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.9250435037742524
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.9250435037742524
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 4,
+            "testProxy": 0.9250435037742524
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 5,
+            "testProxy": 0.9359229746658272
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 5,
+            "testProxy": 0.9359229746658272
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 5,
+            "testProxy": 0.9359229746658272
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 2,
+            "testProxy": 0.8773694797885689
+          },
+          "reverse": {
+            "top": 31,
+            "testDegree": 2,
+            "testProxy": 0.8773694797885689
+          },
+          "sym": {
+            "top": 31,
+            "testDegree": 2,
+            "testProxy": 0.8773694797885689
+          }
+        }
+      ]
+    },
+    {
+      "id": "en_2018",
+      "model": "harena",
+      "candidates": 50,
+      "edges": 256,
+      "degreeMin": 6,
+      "degreeMax": 15,
+      "rawTop": {
+        "i": 4,
+        "n": 10,
+        "score": 0.7722888931213482
+      },
+      "reverseTop": {
+        "i": 4,
+        "n": 10,
+        "score": 0.7727077992608884
+      },
+      "symTop": {
+        "i": 4,
+        "n": 10,
+        "score": 0.7725129457658075
+      },
+      "symReverseTop": {
+        "i": 4,
+        "n": 10,
+        "score": 0.7725129457658075
+      },
+      "rawReverseTop5Overlap": 5,
+      "symReverseTop5Overlap": 5,
+      "rawSymTop5Overlap": 5,
+      "maxSymRankingScoreDelta": 1.1102230246251565e-16,
+      "splitSummary": {
+        "raw": {
+          "covered": 32,
+          "meanProxy": 0.6241493805478981,
+          "uniqueWinners": 9,
+          "fullSymTopMatches": 5
+        },
+        "reverse": {
+          "covered": 32,
+          "meanProxy": 0.6179869776577563,
+          "uniqueWinners": 10,
+          "fullSymTopMatches": 5
+        },
+        "sym": {
+          "covered": 32,
+          "meanProxy": 0.6254095431154161,
+          "uniqueWinners": 10,
+          "fullSymTopMatches": 5
+        }
+      },
+      "splits": [
+        {
+          "raw": {
+            "top": 16,
+            "testDegree": 3,
+            "testProxy": 0.6567262664781587
+          },
+          "reverse": {
+            "top": 16,
+            "testDegree": 3,
+            "testProxy": 0.6567262664781587
+          },
+          "sym": {
+            "top": 16,
+            "testDegree": 3,
+            "testProxy": 0.6567262664781587
+          }
+        },
+        {
+          "raw": {
+            "top": 29,
+            "testDegree": 9,
+            "testProxy": 0.2841039579177548
+          },
+          "reverse": {
+            "top": 29,
+            "testDegree": 9,
+            "testProxy": 0.2841039579177548
+          },
+          "sym": {
+            "top": 29,
+            "testDegree": 9,
+            "testProxy": 0.2841039579177548
+          }
+        },
+        {
+          "raw": {
+            "top": 16,
+            "testDegree": 2,
+            "testProxy": 0.6113542712332505
+          },
+          "reverse": {
+            "top": 16,
+            "testDegree": 2,
+            "testProxy": 0.6113542712332505
+          },
+          "sym": {
+            "top": 16,
+            "testDegree": 2,
+            "testProxy": 0.6113542712332505
+          }
+        },
+        {
+          "raw": {
+            "top": 42,
+            "testDegree": 7,
+            "testProxy": 0.5044929796711619
+          },
+          "reverse": {
+            "top": 42,
+            "testDegree": 7,
+            "testProxy": 0.5044929796711619
+          },
+          "sym": {
+            "top": 42,
+            "testDegree": 7,
+            "testProxy": 0.5044929796711619
+          }
+        },
+        {
+          "raw": {
+            "top": 39,
+            "testDegree": 6,
+            "testProxy": 0.6056900028578641
+          },
+          "reverse": {
+            "top": 39,
+            "testDegree": 6,
+            "testProxy": 0.6056900028578641
+          },
+          "sym": {
+            "top": 39,
+            "testDegree": 6,
+            "testProxy": 0.6056900028578641
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.5638879828223328
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.5638879828223328
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.5638879828223328
+          }
+        },
+        {
+          "raw": {
+            "top": 16,
+            "testDegree": 4,
+            "testProxy": 0.7198190891846085
+          },
+          "reverse": {
+            "top": 16,
+            "testDegree": 4,
+            "testProxy": 0.7198190891846085
+          },
+          "sym": {
+            "top": 16,
+            "testDegree": 4,
+            "testProxy": 0.7198190891846085
+          }
+        },
+        {
+          "raw": {
+            "top": 16,
+            "testDegree": 3,
+            "testProxy": 0.6567262664781588
+          },
+          "reverse": {
+            "top": 16,
+            "testDegree": 3,
+            "testProxy": 0.6567262664781588
+          },
+          "sym": {
+            "top": 16,
+            "testDegree": 3,
+            "testProxy": 0.6567262664781588
+          }
+        },
+        {
+          "raw": {
+            "top": 16,
+            "testDegree": 5,
+            "testProxy": 0.7032440983000813
+          },
+          "reverse": {
+            "top": 16,
+            "testDegree": 5,
+            "testProxy": 0.7032440983000813
+          },
+          "sym": {
+            "top": 16,
+            "testDegree": 5,
+            "testProxy": 0.7032440983000813
+          }
+        },
+        {
+          "raw": {
+            "top": 3,
+            "testDegree": 7,
+            "testProxy": 0.7076602589232807
+          },
+          "reverse": {
+            "top": 3,
+            "testDegree": 7,
+            "testProxy": 0.7076602589232807
+          },
+          "sym": {
+            "top": 3,
+            "testDegree": 7,
+            "testProxy": 0.7076602589232807
+          }
+        },
+        {
+          "raw": {
+            "top": 4,
+            "testDegree": 2,
+            "testProxy": 0.6425998664185143
+          },
+          "reverse": {
+            "top": 4,
+            "testDegree": 2,
+            "testProxy": 0.6425998664185143
+          },
+          "sym": {
+            "top": 4,
+            "testDegree": 2,
+            "testProxy": 0.6425998664185143
+          }
+        },
+        {
+          "raw": {
+            "top": 39,
+            "testDegree": 8,
+            "testProxy": 0.6828869653298074
+          },
+          "reverse": {
+            "top": 39,
+            "testDegree": 8,
+            "testProxy": 0.6828869653298074
+          },
+          "sym": {
+            "top": 39,
+            "testDegree": 8,
+            "testProxy": 0.6828869653298074
+          }
+        },
+        {
+          "raw": {
+            "top": 3,
+            "testDegree": 8,
+            "testProxy": 0.7063621108930289
+          },
+          "reverse": {
+            "top": 3,
+            "testDegree": 8,
+            "testProxy": 0.7063621108930289
+          },
+          "sym": {
+            "top": 3,
+            "testDegree": 8,
+            "testProxy": 0.7063621108930289
+          }
+        },
+        {
+          "raw": {
+            "top": 39,
+            "testDegree": 5,
+            "testProxy": 0.5844655684239296
+          },
+          "reverse": {
+            "top": 39,
+            "testDegree": 5,
+            "testProxy": 0.5844655684239296
+          },
+          "sym": {
+            "top": 39,
+            "testDegree": 5,
+            "testProxy": 0.5844655684239296
+          }
+        },
+        {
+          "raw": {
+            "top": 16,
+            "testDegree": 1,
+            "testProxy": 0.4863837060179963
+          },
+          "reverse": {
+            "top": 16,
+            "testDegree": 1,
+            "testProxy": 0.4863837060179963
+          },
+          "sym": {
+            "top": 16,
+            "testDegree": 1,
+            "testProxy": 0.4863837060179963
+          }
+        },
+        {
+          "raw": {
+            "top": 3,
+            "testDegree": 7,
+            "testProxy": 0.7301715067817518
+          },
+          "reverse": {
+            "top": 3,
+            "testDegree": 7,
+            "testProxy": 0.7301715067817518
+          },
+          "sym": {
+            "top": 3,
+            "testDegree": 7,
+            "testProxy": 0.7301715067817518
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.5405413246523024
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.5405413246523024
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.5405413246523024
+          }
+        },
+        {
+          "raw": {
+            "top": 3,
+            "testDegree": 6,
+            "testProxy": 0.6872186118526317
+          },
+          "reverse": {
+            "top": 3,
+            "testDegree": 6,
+            "testProxy": 0.6872186118526317
+          },
+          "sym": {
+            "top": 3,
+            "testDegree": 6,
+            "testProxy": 0.6872186118526317
+          }
+        },
+        {
+          "raw": {
+            "top": 14,
+            "testDegree": 8,
+            "testProxy": 0.5109064585770092
+          },
+          "reverse": {
+            "top": 14,
+            "testDegree": 8,
+            "testProxy": 0.5109064585770092
+          },
+          "sym": {
+            "top": 14,
+            "testDegree": 8,
+            "testProxy": 0.5109064585770092
+          }
+        },
+        {
+          "raw": {
+            "top": 16,
+            "testDegree": 4,
+            "testProxy": 0.7170327340547408
+          },
+          "reverse": {
+            "top": 16,
+            "testDegree": 4,
+            "testProxy": 0.7170327340547408
+          },
+          "sym": {
+            "top": 16,
+            "testDegree": 4,
+            "testProxy": 0.7170327340547408
+          }
+        },
+        {
+          "raw": {
+            "top": 4,
+            "testDegree": 6,
+            "testProxy": 0.7183960236738657
+          },
+          "reverse": {
+            "top": 4,
+            "testDegree": 6,
+            "testProxy": 0.7183960236738657
+          },
+          "sym": {
+            "top": 4,
+            "testDegree": 6,
+            "testProxy": 0.7183960236738657
+          }
+        },
+        {
+          "raw": {
+            "top": 3,
+            "testDegree": 4,
+            "testProxy": 0.6912501629342545
+          },
+          "reverse": {
+            "top": 3,
+            "testDegree": 4,
+            "testProxy": 0.6912501629342545
+          },
+          "sym": {
+            "top": 3,
+            "testDegree": 4,
+            "testProxy": 0.6912501629342545
+          }
+        },
+        {
+          "raw": {
+            "top": 16,
+            "testDegree": 4,
+            "testProxy": 0.6921875586331077
+          },
+          "reverse": {
+            "top": 16,
+            "testDegree": 4,
+            "testProxy": 0.6921875586331077
+          },
+          "sym": {
+            "top": 16,
+            "testDegree": 4,
+            "testProxy": 0.6921875586331077
+          }
+        },
+        {
+          "raw": {
+            "top": 4,
+            "testDegree": 5,
+            "testProxy": 0.7556187407016668
+          },
+          "reverse": {
+            "top": 4,
+            "testDegree": 5,
+            "testProxy": 0.7556187407016668
+          },
+          "sym": {
+            "top": 4,
+            "testDegree": 5,
+            "testProxy": 0.7556187407016668
+          }
+        },
+        {
+          "raw": {
+            "top": 16,
+            "testDegree": 3,
+            "testProxy": 0.6367854147320541
+          },
+          "reverse": {
+            "top": 16,
+            "testDegree": 3,
+            "testProxy": 0.6367854147320541
+          },
+          "sym": {
+            "top": 16,
+            "testDegree": 3,
+            "testProxy": 0.6367854147320541
+          }
+        },
+        {
+          "raw": {
+            "top": 4,
+            "testDegree": 5,
+            "testProxy": 0.7327351686639474
+          },
+          "reverse": {
+            "top": 4,
+            "testDegree": 5,
+            "testProxy": 0.7327351686639474
+          },
+          "sym": {
+            "top": 4,
+            "testDegree": 5,
+            "testProxy": 0.7327351686639474
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.5686692376651864
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.5686692376651864
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.5686692376651864
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 2,
+            "testProxy": 0.47523666261094705
+          },
+          "reverse": {
+            "top": 3,
+            "testDegree": 3,
+            "testProxy": 0.6435211569977324
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 2,
+            "testProxy": 0.47523666261094705
+          }
+        },
+        {
+          "raw": {
+            "top": 34,
+            "testDegree": 8,
+            "testProxy": 0.7068057636294565
+          },
+          "reverse": {
+            "top": 20,
+            "testDegree": 9,
+            "testProxy": 0.3009991745975608
+          },
+          "sym": {
+            "top": 34,
+            "testDegree": 8,
+            "testProxy": 0.7068057636294565
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 2,
+            "testProxy": 0.43304479309162114
+          },
+          "reverse": {
+            "top": 0,
+            "testDegree": 7,
+            "testProxy": 0.4733699952521961
+          },
+          "sym": {
+            "top": 0,
+            "testDegree": 7,
+            "testProxy": 0.4733699952521961
+          }
+        },
+        {
+          "raw": {
+            "top": 4,
+            "testDegree": 3,
+            "testProxy": 0.6283062487617813
+          },
+          "reverse": {
+            "top": 4,
+            "testDegree": 3,
+            "testProxy": 0.6283062487617813
+          },
+          "sym": {
+            "top": 4,
+            "testDegree": 3,
+            "testProxy": 0.6283062487617813
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 4,
+            "testProxy": 0.6314703755664857
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 4,
+            "testProxy": 0.6314703755664857
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 4,
+            "testProxy": 0.6314703755664857
+          }
+        }
+      ]
+    },
+    {
+      "id": "en_2018",
+      "model": "reddit",
+      "candidates": 50,
+      "edges": 256,
+      "degreeMin": 6,
+      "degreeMax": 15,
+      "rawTop": {
+        "i": 47,
+        "n": 8,
+        "score": 0.6980537406170861
+      },
+      "reverseTop": {
+        "i": 43,
+        "n": 13,
+        "score": 0.6643034310608112
+      },
+      "symTop": {
+        "i": 47,
+        "n": 8,
+        "score": 0.6817315658027322
+      },
+      "symReverseTop": {
+        "i": 47,
+        "n": 8,
+        "score": 0.6817315658027322
+      },
+      "rawReverseTop5Overlap": 2,
+      "symReverseTop5Overlap": 5,
+      "rawSymTop5Overlap": 2,
+      "maxSymRankingScoreDelta": 1.6653345369377348e-16,
+      "splitSummary": {
+        "raw": {
+          "covered": 32,
+          "meanProxy": 0.5838862471081282,
+          "uniqueWinners": 11,
+          "fullSymTopMatches": 13
+        },
+        "reverse": {
+          "covered": 32,
+          "meanProxy": 0.6032798888477225,
+          "uniqueWinners": 12,
+          "fullSymTopMatches": 6
+        },
+        "sym": {
+          "covered": 32,
+          "meanProxy": 0.6583006438332525,
+          "uniqueWinners": 3,
+          "fullSymTopMatches": 25
+        }
+      },
+      "splits": [
+        {
+          "raw": {
+            "top": 47,
+            "testDegree": 6,
+            "testProxy": 0.6720675283886592
+          },
+          "reverse": {
+            "top": 29,
+            "testDegree": 9,
+            "testProxy": 0.557940685979568
+          },
+          "sym": {
+            "top": 47,
+            "testDegree": 6,
+            "testProxy": 0.6720675283886592
+          }
+        },
+        {
+          "raw": {
+            "top": 16,
+            "testDegree": 5,
+            "testProxy": 0.5180152761260851
+          },
+          "reverse": {
+            "top": 39,
+            "testDegree": 8,
+            "testProxy": 0.5281344431888249
+          },
+          "sym": {
+            "top": 37,
+            "testDegree": 4,
+            "testProxy": 0.5948365687859221
+          }
+        },
+        {
+          "raw": {
+            "top": 16,
+            "testDegree": 2,
+            "testProxy": 0.4896493474173289
+          },
+          "reverse": {
+            "top": 17,
+            "testDegree": 9,
+            "testProxy": 0.5114034401211531
+          },
+          "sym": {
+            "top": 47,
+            "testDegree": 5,
+            "testProxy": 0.6973306064890018
+          }
+        },
+        {
+          "raw": {
+            "top": 44,
+            "testDegree": 5,
+            "testProxy": 0.47577670982181325
+          },
+          "reverse": {
+            "top": 47,
+            "testDegree": 4,
+            "testProxy": 0.6981647134542914
+          },
+          "sym": {
+            "top": 47,
+            "testDegree": 4,
+            "testProxy": 0.6981647134542914
+          }
+        },
+        {
+          "raw": {
+            "top": 47,
+            "testDegree": 3,
+            "testProxy": 0.6605456019556207
+          },
+          "reverse": {
+            "top": 43,
+            "testDegree": 7,
+            "testProxy": 0.6463636258134889
+          },
+          "sym": {
+            "top": 47,
+            "testDegree": 3,
+            "testProxy": 0.6605456019556207
+          }
+        },
+        {
+          "raw": {
+            "top": 47,
+            "testDegree": 5,
+            "testProxy": 0.6543716384297071
+          },
+          "reverse": {
+            "top": 33,
+            "testDegree": 6,
+            "testProxy": 0.5249983314368252
+          },
+          "sym": {
+            "top": 47,
+            "testDegree": 5,
+            "testProxy": 0.6543716384297071
+          }
+        },
+        {
+          "raw": {
+            "top": 35,
+            "testDegree": 9,
+            "testProxy": 0.4467993286744819
+          },
+          "reverse": {
+            "top": 47,
+            "testDegree": 3,
+            "testProxy": 0.6789803171361616
+          },
+          "sym": {
+            "top": 47,
+            "testDegree": 3,
+            "testProxy": 0.6789803171361616
+          }
+        },
+        {
+          "raw": {
+            "top": 16,
+            "testDegree": 3,
+            "testProxy": 0.4990039347661439
+          },
+          "reverse": {
+            "top": 41,
+            "testDegree": 7,
+            "testProxy": 0.5174881742118523
+          },
+          "sym": {
+            "top": 47,
+            "testDegree": 4,
+            "testProxy": 0.6964635270948603
+          }
+        },
+        {
+          "raw": {
+            "top": 16,
+            "testDegree": 5,
+            "testProxy": 0.5232306389948115
+          },
+          "reverse": {
+            "top": 8,
+            "testDegree": 8,
+            "testProxy": 0.580704683106809
+          },
+          "sym": {
+            "top": 47,
+            "testDegree": 3,
+            "testProxy": 0.6374268385445784
+          }
+        },
+        {
+          "raw": {
+            "top": 47,
+            "testDegree": 5,
+            "testProxy": 0.6804534607055182
+          },
+          "reverse": {
+            "top": 43,
+            "testDegree": 8,
+            "testProxy": 0.6202538475510815
+          },
+          "sym": {
+            "top": 47,
+            "testDegree": 5,
+            "testProxy": 0.6804534607055182
+          }
+        },
+        {
+          "raw": {
+            "top": 16,
+            "testDegree": 4,
+            "testProxy": 0.5293084073263943
+          },
+          "reverse": {
+            "top": 43,
+            "testDegree": 2,
+            "testProxy": 0.6332617119544521
+          },
+          "sym": {
+            "top": 47,
+            "testDegree": 4,
+            "testProxy": 0.6928024592234148
+          }
+        },
+        {
+          "raw": {
+            "top": 37,
+            "testDegree": 5,
+            "testProxy": 0.7028852174876011
+          },
+          "reverse": {
+            "top": 47,
+            "testDegree": 4,
+            "testProxy": 0.6793286691438718
+          },
+          "sym": {
+            "top": 47,
+            "testDegree": 4,
+            "testProxy": 0.6793286691438718
+          }
+        },
+        {
+          "raw": {
+            "top": 16,
+            "testDegree": 5,
+            "testProxy": 0.5180152761260851
+          },
+          "reverse": {
+            "top": 37,
+            "testDegree": 7,
+            "testProxy": 0.6242982561835293
+          },
+          "sym": {
+            "top": 37,
+            "testDegree": 7,
+            "testProxy": 0.6242982561835293
+          }
+        },
+        {
+          "raw": {
+            "top": 40,
+            "testDegree": 7,
+            "testProxy": 0.3840497710132723
+          },
+          "reverse": {
+            "top": 47,
+            "testDegree": 3,
+            "testProxy": 0.6789803171361615
+          },
+          "sym": {
+            "top": 47,
+            "testDegree": 3,
+            "testProxy": 0.6789803171361615
+          }
+        },
+        {
+          "raw": {
+            "top": 47,
+            "testDegree": 3,
+            "testProxy": 0.7234535043536193
+          },
+          "reverse": {
+            "top": 43,
+            "testDegree": 9,
+            "testProxy": 0.6242770538523845
+          },
+          "sym": {
+            "top": 43,
+            "testDegree": 9,
+            "testProxy": 0.6242770538523845
+          }
+        },
+        {
+          "raw": {
+            "top": 47,
+            "testDegree": 7,
+            "testProxy": 0.6822093476433189
+          },
+          "reverse": {
+            "top": 46,
+            "testDegree": 9,
+            "testProxy": 0.532216138262927
+          },
+          "sym": {
+            "top": 37,
+            "testDegree": 6,
+            "testProxy": 0.6296260013500276
+          }
+        },
+        {
+          "raw": {
+            "top": 16,
+            "testDegree": 4,
+            "testProxy": 0.49246363890582
+          },
+          "reverse": {
+            "top": 28,
+            "testDegree": 8,
+            "testProxy": 0.5396850891380366
+          },
+          "sym": {
+            "top": 47,
+            "testDegree": 5,
+            "testProxy": 0.6901533407262976
+          }
+        },
+        {
+          "raw": {
+            "top": 47,
+            "testDegree": 4,
+            "testProxy": 0.6925982446161215
+          },
+          "reverse": {
+            "top": 37,
+            "testDegree": 3,
+            "testProxy": 0.57298451796405
+          },
+          "sym": {
+            "top": 37,
+            "testDegree": 3,
+            "testProxy": 0.57298451796405
+          }
+        },
+        {
+          "raw": {
+            "top": 26,
+            "testDegree": 8,
+            "testProxy": 0.44273299027080715
+          },
+          "reverse": {
+            "top": 43,
+            "testDegree": 5,
+            "testProxy": 0.6473747757400861
+          },
+          "sym": {
+            "top": 47,
+            "testDegree": 2,
+            "testProxy": 0.6999991695831975
+          }
+        },
+        {
+          "raw": {
+            "top": 47,
+            "testDegree": 6,
+            "testProxy": 0.6825497779886662
+          },
+          "reverse": {
+            "top": 43,
+            "testDegree": 7,
+            "testProxy": 0.6664892885079238
+          },
+          "sym": {
+            "top": 47,
+            "testDegree": 6,
+            "testProxy": 0.6825497779886662
+          }
+        },
+        {
+          "raw": {
+            "top": 47,
+            "testDegree": 5,
+            "testProxy": 0.6596272569693562
+          },
+          "reverse": {
+            "top": 8,
+            "testDegree": 11,
+            "testProxy": 0.5542542835356334
+          },
+          "sym": {
+            "top": 47,
+            "testDegree": 5,
+            "testProxy": 0.6596272569693562
+          }
+        },
+        {
+          "raw": {
+            "top": 6,
+            "testDegree": 5,
+            "testProxy": 0.5703201327418276
+          },
+          "reverse": {
+            "top": 37,
+            "testDegree": 6,
+            "testProxy": 0.6291900446192292
+          },
+          "sym": {
+            "top": 47,
+            "testDegree": 4,
+            "testProxy": 0.6582322369145173
+          }
+        },
+        {
+          "raw": {
+            "top": 16,
+            "testDegree": 4,
+            "testProxy": 0.5246100213775708
+          },
+          "reverse": {
+            "top": 37,
+            "testDegree": 5,
+            "testProxy": 0.6458176383867373
+          },
+          "sym": {
+            "top": 43,
+            "testDegree": 2,
+            "testProxy": 0.5636976228296176
+          }
+        },
+        {
+          "raw": {
+            "top": 47,
+            "testDegree": 5,
+            "testProxy": 0.6655479969430171
+          },
+          "reverse": {
+            "top": 28,
+            "testDegree": 9,
+            "testProxy": 0.5168722973221316
+          },
+          "sym": {
+            "top": 47,
+            "testDegree": 5,
+            "testProxy": 0.6655479969430171
+          }
+        },
+        {
+          "raw": {
+            "top": 47,
+            "testDegree": 5,
+            "testProxy": 0.6655479969430169
+          },
+          "reverse": {
+            "top": 8,
+            "testDegree": 11,
+            "testProxy": 0.5759514386475426
+          },
+          "sym": {
+            "top": 47,
+            "testDegree": 5,
+            "testProxy": 0.6655479969430169
+          }
+        },
+        {
+          "raw": {
+            "top": 37,
+            "testDegree": 6,
+            "testProxy": 0.6530066514355671
+          },
+          "reverse": {
+            "top": 47,
+            "testDegree": 6,
+            "testProxy": 0.6825152847227048
+          },
+          "sym": {
+            "top": 47,
+            "testDegree": 6,
+            "testProxy": 0.6825152847227048
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.5542100760670641
+          },
+          "reverse": {
+            "top": 37,
+            "testDegree": 7,
+            "testProxy": 0.6422848373077906
+          },
+          "sym": {
+            "top": 47,
+            "testDegree": 3,
+            "testProxy": 0.6796425278856207
+          }
+        },
+        {
+          "raw": {
+            "top": 31,
+            "testDegree": 10,
+            "testProxy": 0.5582356300908982
+          },
+          "reverse": {
+            "top": 8,
+            "testDegree": 12,
+            "testProxy": 0.572242781943732
+          },
+          "sym": {
+            "top": 37,
+            "testDegree": 6,
+            "testProxy": 0.6362208206747018
+          }
+        },
+        {
+          "raw": {
+            "top": 36,
+            "testDegree": 5,
+            "testProxy": 0.5501691114241536
+          },
+          "reverse": {
+            "top": 20,
+            "testDegree": 9,
+            "testProxy": 0.4673809328384924
+          },
+          "sym": {
+            "top": 47,
+            "testDegree": 3,
+            "testProxy": 0.6328866873909648
+          }
+        },
+        {
+          "raw": {
+            "top": 47,
+            "testDegree": 4,
+            "testProxy": 0.6515321846168287
+          },
+          "reverse": {
+            "top": 37,
+            "testDegree": 6,
+            "testProxy": 0.6403632765182659
+          },
+          "sym": {
+            "top": 47,
+            "testDegree": 4,
+            "testProxy": 0.6515321846168287
+          }
+        },
+        {
+          "raw": {
+            "top": 47,
+            "testDegree": 4,
+            "testProxy": 0.6513279700095355
+          },
+          "reverse": {
+            "top": 37,
+            "testDegree": 7,
+            "testProxy": 0.6415538947731056
+          },
+          "sym": {
+            "top": 47,
+            "testDegree": 4,
+            "testProxy": 0.6513279700095355
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 4,
+            "testProxy": 0.5100452378293907
+          },
+          "reverse": {
+            "top": 47,
+            "testDegree": 6,
+            "testProxy": 0.67320165262828
+          },
+          "sym": {
+            "top": 47,
+            "testDegree": 6,
+            "testProxy": 0.67320165262828
+          }
+        }
+      ]
+    },
+    {
+      "id": "en_2018",
+      "model": "scale",
+      "candidates": 50,
+      "edges": 256,
+      "degreeMin": 6,
+      "degreeMax": 15,
+      "rawTop": {
+        "i": 19,
+        "n": 6,
+        "score": 0.9133173652969697
+      },
+      "reverseTop": {
+        "i": 19,
+        "n": 6,
+        "score": 0.8949604480014218
+      },
+      "symTop": {
+        "i": 19,
+        "n": 6,
+        "score": 0.9079284592408231
+      },
+      "symReverseTop": {
+        "i": 19,
+        "n": 6,
+        "score": 0.9079284592408232
+      },
+      "rawReverseTop5Overlap": 4,
+      "symReverseTop5Overlap": 5,
+      "rawSymTop5Overlap": 5,
+      "maxSymRankingScoreDelta": 2.220446049250313e-16,
+      "splitSummary": {
+        "raw": {
+          "covered": 32,
+          "meanProxy": 0.86566345660592,
+          "uniqueWinners": 5,
+          "fullSymTopMatches": 25
+        },
+        "reverse": {
+          "covered": 32,
+          "meanProxy": 0.8393194616057508,
+          "uniqueWinners": 6,
+          "fullSymTopMatches": 24
+        },
+        "sym": {
+          "covered": 32,
+          "meanProxy": 0.8675018024154821,
+          "uniqueWinners": 5,
+          "fullSymTopMatches": 27
+        }
+      },
+      "splits": [
+        {
+          "raw": {
+            "top": 27,
+            "testDegree": 5,
+            "testProxy": 0.7385640742784052
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.9200597336506178
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.9200597336506178
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.9014555681657193
+          },
+          "reverse": {
+            "top": 39,
+            "testDegree": 8,
+            "testProxy": 0.5069526875382167
+          },
+          "sym": {
+            "top": 39,
+            "testDegree": 8,
+            "testProxy": 0.5069526875382167
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.9138896421049632
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.9138896421049632
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.9138896421049632
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 1,
+            "testProxy": 0.9634112096929068
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 1,
+            "testProxy": 0.9634112096929068
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 1,
+            "testProxy": 0.9634112096929068
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 4,
+            "testProxy": 0.8805708651730042
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 4,
+            "testProxy": 0.8805708651730042
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 4,
+            "testProxy": 0.8805708651730042
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.8635395522186838
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.8635395522186838
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.8635395522186838
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 2,
+            "testProxy": 0.9401523790380018
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 2,
+            "testProxy": 0.9401523790380018
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 2,
+            "testProxy": 0.9401523790380018
+          }
+        },
+        {
+          "raw": {
+            "top": 27,
+            "testDegree": 7,
+            "testProxy": 0.7772729989922657
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 1,
+            "testProxy": 0.9486399540400378
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 1,
+            "testProxy": 0.9486399540400378
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 4,
+            "testProxy": 0.9169444785475162
+          },
+          "reverse": {
+            "top": 32,
+            "testDegree": 3,
+            "testProxy": 0.6622616655292819
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 4,
+            "testProxy": 0.9169444785475162
+          }
+        },
+        {
+          "raw": {
+            "top": 2,
+            "testDegree": 7,
+            "testProxy": 0.676708854290289
+          },
+          "reverse": {
+            "top": 2,
+            "testDegree": 7,
+            "testProxy": 0.676708854290289
+          },
+          "sym": {
+            "top": 2,
+            "testDegree": 7,
+            "testProxy": 0.676708854290289
+          }
+        },
+        {
+          "raw": {
+            "top": 2,
+            "testDegree": 6,
+            "testProxy": 0.6821792710264747
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.9094775984316374
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.9094775984316374
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 4,
+            "testProxy": 0.9305138215029671
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 4,
+            "testProxy": 0.9305138215029671
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 4,
+            "testProxy": 0.9305138215029671
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.9014555681657193
+          },
+          "reverse": {
+            "top": 2,
+            "testDegree": 5,
+            "testProxy": 0.6278021035816383
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.9014555681657193
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.9479053225896368
+          },
+          "reverse": {
+            "top": 2,
+            "testDegree": 5,
+            "testProxy": 0.673887422801702
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.9479053225896368
+          }
+        },
+        {
+          "raw": {
+            "top": 7,
+            "testDegree": 4,
+            "testProxy": 0.8348085143964772
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 5,
+            "testProxy": 0.930744018009567
+          },
+          "sym": {
+            "top": 7,
+            "testDegree": 4,
+            "testProxy": 0.8348085143964772
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 4,
+            "testProxy": 0.9127006910464981
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 4,
+            "testProxy": 0.9127006910464981
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 4,
+            "testProxy": 0.9127006910464981
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.8684633041029736
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.8684633041029736
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.8684633041029736
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.9523173662629626
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.9523173662629626
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.9523173662629626
+          }
+        },
+        {
+          "raw": {
+            "top": 1,
+            "testDegree": 13,
+            "testProxy": 0.6667231513622446
+          },
+          "reverse": {
+            "top": 27,
+            "testDegree": 5,
+            "testProxy": 0.752121774730196
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 2,
+            "testProxy": 0.9475380068644362
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 2,
+            "testProxy": 0.962643647376461
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 2,
+            "testProxy": 0.962643647376461
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 2,
+            "testProxy": 0.962643647376461
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.8963088930419923
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.8963088930419923
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.8963088930419923
+          }
+        },
+        {
+          "raw": {
+            "top": 2,
+            "testDegree": 5,
+            "testProxy": 0.637380155777479
+          },
+          "reverse": {
+            "top": 2,
+            "testDegree": 5,
+            "testProxy": 0.637380155777479
+          },
+          "sym": {
+            "top": 2,
+            "testDegree": 5,
+            "testProxy": 0.637380155777479
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 5,
+            "testProxy": 0.8968319091504064
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 5,
+            "testProxy": 0.8968319091504064
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 5,
+            "testProxy": 0.8968319091504064
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.9138896421049632
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.9138896421049632
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.9138896421049632
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 1,
+            "testProxy": 0.9316648040359656
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 1,
+            "testProxy": 0.9316648040359656
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 1,
+            "testProxy": 0.9316648040359656
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.9014555681657193
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.9014555681657193
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.9014555681657193
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.857881168883993
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.857881168883993
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.857881168883993
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 2,
+            "testProxy": 0.8627577347165352
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 2,
+            "testProxy": 0.8627577347165352
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 2,
+            "testProxy": 0.8627577347165352
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 4,
+            "testProxy": 0.9090078771332808
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 4,
+            "testProxy": 0.9090078771332808
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 4,
+            "testProxy": 0.9090078771332808
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 2,
+            "testProxy": 0.8786309375450058
+          },
+          "reverse": {
+            "top": 16,
+            "testDegree": 5,
+            "testProxy": 0.47098508675115386
+          },
+          "sym": {
+            "top": 16,
+            "testDegree": 5,
+            "testProxy": 0.47098508675115386
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.8913851411577026
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.8913851411577026
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 3,
+            "testProxy": 0.8913851411577026
+          }
+        },
+        {
+          "raw": {
+            "top": 19,
+            "testDegree": 4,
+            "testProxy": 0.891816499342234
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 4,
+            "testProxy": 0.891816499342234
+          },
+          "sym": {
+            "top": 19,
+            "testDegree": 4,
+            "testProxy": 0.891816499342234
+          }
+        }
+      ]
+    },
+    {
+      "id": "en_2019",
+      "model": "harena",
+      "candidates": 51,
+      "edges": 256,
+      "degreeMin": 5,
+      "degreeMax": 15,
+      "rawTop": {
+        "i": 15,
+        "n": 13,
+        "score": 0.8574734558724318
+      },
+      "reverseTop": {
+        "i": 15,
+        "n": 13,
+        "score": 0.8578495647495503
+      },
+      "symTop": {
+        "i": 15,
+        "n": 13,
+        "score": 0.8576721812339785
+      },
+      "symReverseTop": {
+        "i": 15,
+        "n": 13,
+        "score": 0.8576721812339785
+      },
+      "rawReverseTop5Overlap": 5,
+      "symReverseTop5Overlap": 5,
+      "rawSymTop5Overlap": 5,
+      "maxSymRankingScoreDelta": 1.1102230246251565e-16,
+      "splitSummary": {
+        "raw": {
+          "covered": 32,
+          "meanProxy": 0.7592539986597678,
+          "uniqueWinners": 7,
+          "fullSymTopMatches": 13
+        },
+        "reverse": {
+          "covered": 32,
+          "meanProxy": 0.769478205498933,
+          "uniqueWinners": 6,
+          "fullSymTopMatches": 14
+        },
+        "sym": {
+          "covered": 32,
+          "meanProxy": 0.7635588316553419,
+          "uniqueWinners": 7,
+          "fullSymTopMatches": 14
+        }
+      },
+      "splits": [
+        {
+          "raw": {
+            "top": 15,
+            "testDegree": 6,
+            "testProxy": 0.8326687278687261
+          },
+          "reverse": {
+            "top": 15,
+            "testDegree": 6,
+            "testProxy": 0.8326687278687261
+          },
+          "sym": {
+            "top": 15,
+            "testDegree": 6,
+            "testProxy": 0.8326687278687261
+          }
+        },
+        {
+          "raw": {
+            "top": 15,
+            "testDegree": 6,
+            "testProxy": 0.8211991876372299
+          },
+          "reverse": {
+            "top": 15,
+            "testDegree": 6,
+            "testProxy": 0.8211991876372299
+          },
+          "sym": {
+            "top": 15,
+            "testDegree": 6,
+            "testProxy": 0.8211991876372299
+          }
+        },
+        {
+          "raw": {
+            "top": 26,
+            "testDegree": 4,
+            "testProxy": 0.715733010212551
+          },
+          "reverse": {
+            "top": 15,
+            "testDegree": 8,
+            "testProxy": 0.853487666070919
+          },
+          "sym": {
+            "top": 15,
+            "testDegree": 8,
+            "testProxy": 0.853487666070919
+          }
+        },
+        {
+          "raw": {
+            "top": 15,
+            "testDegree": 5,
+            "testProxy": 0.7966276668755843
+          },
+          "reverse": {
+            "top": 15,
+            "testDegree": 5,
+            "testProxy": 0.7966276668755843
+          },
+          "sym": {
+            "top": 15,
+            "testDegree": 5,
+            "testProxy": 0.7966276668755843
+          }
+        },
+        {
+          "raw": {
+            "top": 15,
+            "testDegree": 6,
+            "testProxy": 0.7849899629679354
+          },
+          "reverse": {
+            "top": 15,
+            "testDegree": 6,
+            "testProxy": 0.7849899629679354
+          },
+          "sym": {
+            "top": 15,
+            "testDegree": 6,
+            "testProxy": 0.7849899629679354
+          }
+        },
+        {
+          "raw": {
+            "top": 50,
+            "testDegree": 8,
+            "testProxy": 0.6411720701318702
+          },
+          "reverse": {
+            "top": 50,
+            "testDegree": 8,
+            "testProxy": 0.6411720701318702
+          },
+          "sym": {
+            "top": 50,
+            "testDegree": 8,
+            "testProxy": 0.6411720701318702
+          }
+        },
+        {
+          "raw": {
+            "top": 28,
+            "testDegree": 7,
+            "testProxy": 0.8009090699491056
+          },
+          "reverse": {
+            "top": 28,
+            "testDegree": 7,
+            "testProxy": 0.8009090699491056
+          },
+          "sym": {
+            "top": 28,
+            "testDegree": 7,
+            "testProxy": 0.8009090699491056
+          }
+        },
+        {
+          "raw": {
+            "top": 15,
+            "testDegree": 8,
+            "testProxy": 0.8235148674832831
+          },
+          "reverse": {
+            "top": 15,
+            "testDegree": 8,
+            "testProxy": 0.8235148674832831
+          },
+          "sym": {
+            "top": 15,
+            "testDegree": 8,
+            "testProxy": 0.8235148674832831
+          }
+        },
+        {
+          "raw": {
+            "top": 28,
+            "testDegree": 7,
+            "testProxy": 0.7992644411868474
+          },
+          "reverse": {
+            "top": 28,
+            "testDegree": 7,
+            "testProxy": 0.7992644411868474
+          },
+          "sym": {
+            "top": 28,
+            "testDegree": 7,
+            "testProxy": 0.7992644411868474
+          }
+        },
+        {
+          "raw": {
+            "top": 28,
+            "testDegree": 8,
+            "testProxy": 0.7962113248028062
+          },
+          "reverse": {
+            "top": 28,
+            "testDegree": 8,
+            "testProxy": 0.7962113248028062
+          },
+          "sym": {
+            "top": 28,
+            "testDegree": 8,
+            "testProxy": 0.7962113248028062
+          }
+        },
+        {
+          "raw": {
+            "top": 22,
+            "testDegree": 6,
+            "testProxy": 0.7217670174187498
+          },
+          "reverse": {
+            "top": 22,
+            "testDegree": 6,
+            "testProxy": 0.7217670174187498
+          },
+          "sym": {
+            "top": 22,
+            "testDegree": 6,
+            "testProxy": 0.7217670174187498
+          }
+        },
+        {
+          "raw": {
+            "top": 15,
+            "testDegree": 7,
+            "testProxy": 0.843615375181599
+          },
+          "reverse": {
+            "top": 15,
+            "testDegree": 7,
+            "testProxy": 0.843615375181599
+          },
+          "sym": {
+            "top": 15,
+            "testDegree": 7,
+            "testProxy": 0.843615375181599
+          }
+        },
+        {
+          "raw": {
+            "top": 15,
+            "testDegree": 9,
+            "testProxy": 0.826976902023881
+          },
+          "reverse": {
+            "top": 15,
+            "testDegree": 9,
+            "testProxy": 0.826976902023881
+          },
+          "sym": {
+            "top": 15,
+            "testDegree": 9,
+            "testProxy": 0.826976902023881
+          }
+        },
+        {
+          "raw": {
+            "top": 25,
+            "testDegree": 5,
+            "testProxy": 0.5349010725423128
+          },
+          "reverse": {
+            "top": 25,
+            "testDegree": 5,
+            "testProxy": 0.5349010725423128
+          },
+          "sym": {
+            "top": 25,
+            "testDegree": 5,
+            "testProxy": 0.5349010725423128
+          }
+        },
+        {
+          "raw": {
+            "top": 15,
+            "testDegree": 6,
+            "testProxy": 0.8697242487563445
+          },
+          "reverse": {
+            "top": 15,
+            "testDegree": 6,
+            "testProxy": 0.8697242487563445
+          },
+          "sym": {
+            "top": 15,
+            "testDegree": 6,
+            "testProxy": 0.8697242487563445
+          }
+        },
+        {
+          "raw": {
+            "top": 15,
+            "testDegree": 8,
+            "testProxy": 0.8919058510825912
+          },
+          "reverse": {
+            "top": 15,
+            "testDegree": 8,
+            "testProxy": 0.8919058510825912
+          },
+          "sym": {
+            "top": 15,
+            "testDegree": 8,
+            "testProxy": 0.8919058510825912
+          }
+        },
+        {
+          "raw": {
+            "top": 25,
+            "testDegree": 6,
+            "testProxy": 0.581796928198666
+          },
+          "reverse": {
+            "top": 25,
+            "testDegree": 6,
+            "testProxy": 0.581796928198666
+          },
+          "sym": {
+            "top": 25,
+            "testDegree": 6,
+            "testProxy": 0.581796928198666
+          }
+        },
+        {
+          "raw": {
+            "top": 26,
+            "testDegree": 2,
+            "testProxy": 0.6352627444553124
+          },
+          "reverse": {
+            "top": 28,
+            "testDegree": 6,
+            "testProxy": 0.8246827074502262
+          },
+          "sym": {
+            "top": 26,
+            "testDegree": 2,
+            "testProxy": 0.6352627444553124
+          }
+        },
+        {
+          "raw": {
+            "top": 15,
+            "testDegree": 7,
+            "testProxy": 0.8473055348660518
+          },
+          "reverse": {
+            "top": 15,
+            "testDegree": 7,
+            "testProxy": 0.8473055348660518
+          },
+          "sym": {
+            "top": 15,
+            "testDegree": 7,
+            "testProxy": 0.8473055348660518
+          }
+        },
+        {
+          "raw": {
+            "top": 28,
+            "testDegree": 6,
+            "testProxy": 0.8313703243031788
+          },
+          "reverse": {
+            "top": 28,
+            "testDegree": 6,
+            "testProxy": 0.8313703243031788
+          },
+          "sym": {
+            "top": 28,
+            "testDegree": 6,
+            "testProxy": 0.8313703243031788
+          }
+        },
+        {
+          "raw": {
+            "top": 14,
+            "testDegree": 4,
+            "testProxy": 0.5768953845489091
+          },
+          "reverse": {
+            "top": 14,
+            "testDegree": 4,
+            "testProxy": 0.5768953845489091
+          },
+          "sym": {
+            "top": 14,
+            "testDegree": 4,
+            "testProxy": 0.5768953845489091
+          }
+        },
+        {
+          "raw": {
+            "top": 15,
+            "testDegree": 4,
+            "testProxy": 0.9068277781740548
+          },
+          "reverse": {
+            "top": 15,
+            "testDegree": 4,
+            "testProxy": 0.9068277781740548
+          },
+          "sym": {
+            "top": 15,
+            "testDegree": 4,
+            "testProxy": 0.9068277781740548
+          }
+        },
+        {
+          "raw": {
+            "top": 15,
+            "testDegree": 10,
+            "testProxy": 0.8306315359883231
+          },
+          "reverse": {
+            "top": 15,
+            "testDegree": 10,
+            "testProxy": 0.8306315359883231
+          },
+          "sym": {
+            "top": 15,
+            "testDegree": 10,
+            "testProxy": 0.8306315359883231
+          }
+        },
+        {
+          "raw": {
+            "top": 22,
+            "testDegree": 6,
+            "testProxy": 0.7394873608984395
+          },
+          "reverse": {
+            "top": 22,
+            "testDegree": 6,
+            "testProxy": 0.7394873608984395
+          },
+          "sym": {
+            "top": 22,
+            "testDegree": 6,
+            "testProxy": 0.7394873608984395
+          }
+        },
+        {
+          "raw": {
+            "top": 25,
+            "testDegree": 6,
+            "testProxy": 0.581796928198666
+          },
+          "reverse": {
+            "top": 25,
+            "testDegree": 6,
+            "testProxy": 0.581796928198666
+          },
+          "sym": {
+            "top": 25,
+            "testDegree": 6,
+            "testProxy": 0.581796928198666
+          }
+        },
+        {
+          "raw": {
+            "top": 28,
+            "testDegree": 5,
+            "testProxy": 0.750286095614537
+          },
+          "reverse": {
+            "top": 28,
+            "testDegree": 5,
+            "testProxy": 0.750286095614537
+          },
+          "sym": {
+            "top": 28,
+            "testDegree": 5,
+            "testProxy": 0.750286095614537
+          }
+        },
+        {
+          "raw": {
+            "top": 28,
+            "testDegree": 8,
+            "testProxy": 0.8116457147756858
+          },
+          "reverse": {
+            "top": 28,
+            "testDegree": 8,
+            "testProxy": 0.8116457147756858
+          },
+          "sym": {
+            "top": 28,
+            "testDegree": 8,
+            "testProxy": 0.8116457147756858
+          }
+        },
+        {
+          "raw": {
+            "top": 28,
+            "testDegree": 8,
+            "testProxy": 0.7885497916586659
+          },
+          "reverse": {
+            "top": 28,
+            "testDegree": 8,
+            "testProxy": 0.7885497916586659
+          },
+          "sym": {
+            "top": 28,
+            "testDegree": 8,
+            "testProxy": 0.7885497916586659
+          }
+        },
+        {
+          "raw": {
+            "top": 22,
+            "testDegree": 5,
+            "testProxy": 0.666847786714001
+          },
+          "reverse": {
+            "top": 22,
+            "testDegree": 5,
+            "testProxy": 0.666847786714001
+          },
+          "sym": {
+            "top": 22,
+            "testDegree": 5,
+            "testProxy": 0.666847786714001
+          }
+        },
+        {
+          "raw": {
+            "top": 22,
+            "testDegree": 6,
+            "testProxy": 0.706398320466024
+          },
+          "reverse": {
+            "top": 22,
+            "testDegree": 6,
+            "testProxy": 0.706398320466024
+          },
+          "sym": {
+            "top": 22,
+            "testDegree": 6,
+            "testProxy": 0.706398320466024
+          }
+        },
+        {
+          "raw": {
+            "top": 15,
+            "testDegree": 5,
+            "testProxy": 0.867293829503988
+          },
+          "reverse": {
+            "top": 15,
+            "testDegree": 5,
+            "testProxy": 0.867293829503988
+          },
+          "sym": {
+            "top": 15,
+            "testDegree": 5,
+            "testProxy": 0.867293829503988
+          }
+        },
+        {
+          "raw": {
+            "top": 22,
+            "testDegree": 5,
+            "testProxy": 0.6725511026266425
+          },
+          "reverse": {
+            "top": 22,
+            "testDegree": 5,
+            "testProxy": 0.6725511026266425
+          },
+          "sym": {
+            "top": 22,
+            "testDegree": 5,
+            "testProxy": 0.6725511026266425
+          }
+        }
+      ]
+    },
+    {
+      "id": "en_2019",
+      "model": "reddit",
+      "candidates": 51,
+      "edges": 256,
+      "degreeMin": 5,
+      "degreeMax": 15,
+      "rawTop": {
+        "i": 24,
+        "n": 5,
+        "score": 0.7376829154932445
+      },
+      "reverseTop": {
+        "i": 27,
+        "n": 10,
+        "score": 0.712658009073368
+      },
+      "symTop": {
+        "i": 27,
+        "n": 10,
+        "score": 0.7287224834257706
+      },
+      "symReverseTop": {
+        "i": 27,
+        "n": 10,
+        "score": 0.7287224834257706
+      },
+      "rawReverseTop5Overlap": 2,
+      "symReverseTop5Overlap": 5,
+      "rawSymTop5Overlap": 2,
+      "maxSymRankingScoreDelta": 2.220446049250313e-16,
+      "splitSummary": {
+        "raw": {
+          "covered": 32,
+          "meanProxy": 0.5791307849969143,
+          "uniqueWinners": 11,
+          "fullSymTopMatches": 3
+        },
+        "reverse": {
+          "covered": 32,
+          "meanProxy": 0.6707173905964986,
+          "uniqueWinners": 10,
+          "fullSymTopMatches": 15
+        },
+        "sym": {
+          "covered": 32,
+          "meanProxy": 0.6951803916641869,
+          "uniqueWinners": 5,
+          "fullSymTopMatches": 25
+        }
+      },
+      "splits": [
+        {
+          "raw": {
+            "top": 24,
+            "testDegree": 1,
+            "testProxy": 0.5372261300867743
+          },
+          "reverse": {
+            "top": 27,
+            "testDegree": 6,
+            "testProxy": 0.7203279941827239
+          },
+          "sym": {
+            "top": 27,
+            "testDegree": 6,
+            "testProxy": 0.7203279941827239
+          }
+        },
+        {
+          "raw": {
+            "top": 24,
+            "testDegree": 1,
+            "testProxy": 0.5372261300867743
+          },
+          "reverse": {
+            "top": 27,
+            "testDegree": 2,
+            "testProxy": 0.7357675881972952
+          },
+          "sym": {
+            "top": 27,
+            "testDegree": 2,
+            "testProxy": 0.7357675881972952
+          }
+        },
+        {
+          "raw": {
+            "top": 24,
+            "testDegree": 2,
+            "testProxy": 0.5332707877569727
+          },
+          "reverse": {
+            "top": 29,
+            "testDegree": 4,
+            "testProxy": 0.576409319706906
+          },
+          "sym": {
+            "top": 27,
+            "testDegree": 3,
+            "testProxy": 0.7338692443748501
+          }
+        },
+        {
+          "raw": {
+            "top": 29,
+            "testDegree": 5,
+            "testProxy": 0.6232678144244732
+          },
+          "reverse": {
+            "top": 27,
+            "testDegree": 5,
+            "testProxy": 0.7428480367860248
+          },
+          "sym": {
+            "top": 27,
+            "testDegree": 5,
+            "testProxy": 0.7428480367860248
+          }
+        },
+        {
+          "raw": {
+            "top": 20,
+            "testDegree": 9,
+            "testProxy": 0.515550411508126
+          },
+          "reverse": {
+            "top": 30,
+            "testDegree": 7,
+            "testProxy": 0.5628134769984425
+          },
+          "sym": {
+            "top": 27,
+            "testDegree": 4,
+            "testProxy": 0.7367332879051214
+          }
+        },
+        {
+          "raw": {
+            "top": 29,
+            "testDegree": 5,
+            "testProxy": 0.592641959818937
+          },
+          "reverse": {
+            "top": 27,
+            "testDegree": 4,
+            "testProxy": 0.7315579868426829
+          },
+          "sym": {
+            "top": 29,
+            "testDegree": 5,
+            "testProxy": 0.592641959818937
+          }
+        },
+        {
+          "raw": {
+            "top": 24,
+            "testDegree": 3,
+            "testProxy": 0.5735551144512655
+          },
+          "reverse": {
+            "top": 27,
+            "testDegree": 5,
+            "testProxy": 0.7368921849894546
+          },
+          "sym": {
+            "top": 32,
+            "testDegree": 3,
+            "testProxy": 0.5923186711812138
+          }
+        },
+        {
+          "raw": {
+            "top": 37,
+            "testDegree": 6,
+            "testProxy": 0.6522187236001856
+          },
+          "reverse": {
+            "top": 27,
+            "testDegree": 8,
+            "testProxy": 0.7350643558975828
+          },
+          "sym": {
+            "top": 29,
+            "testDegree": 4,
+            "testProxy": 0.5684528149204708
+          }
+        },
+        {
+          "raw": {
+            "top": 27,
+            "testDegree": 4,
+            "testProxy": 0.7170761753133772
+          },
+          "reverse": {
+            "top": 5,
+            "testDegree": 5,
+            "testProxy": 0.6665325514114546
+          },
+          "sym": {
+            "top": 27,
+            "testDegree": 4,
+            "testProxy": 0.7170761753133772
+          }
+        },
+        {
+          "raw": {
+            "top": 29,
+            "testDegree": 7,
+            "testProxy": 0.6259509787868639
+          },
+          "reverse": {
+            "top": 45,
+            "testDegree": 4,
+            "testProxy": 0.6150318460120006
+          },
+          "sym": {
+            "top": 29,
+            "testDegree": 7,
+            "testProxy": 0.6259509787868639
+          }
+        },
+        {
+          "raw": {
+            "top": 27,
+            "testDegree": 5,
+            "testProxy": 0.7122766139413358
+          },
+          "reverse": {
+            "top": 19,
+            "testDegree": 12,
+            "testProxy": 0.5192384791970305
+          },
+          "sym": {
+            "top": 27,
+            "testDegree": 5,
+            "testProxy": 0.7122766139413358
+          }
+        },
+        {
+          "raw": {
+            "top": 18,
+            "testDegree": 7,
+            "testProxy": 0.6340348578772305
+          },
+          "reverse": {
+            "top": 27,
+            "testDegree": 4,
+            "testProxy": 0.743795725793918
+          },
+          "sym": {
+            "top": 18,
+            "testDegree": 7,
+            "testProxy": 0.6340348578772305
+          }
+        },
+        {
+          "raw": {
+            "top": 27,
+            "testDegree": 5,
+            "testProxy": 0.7191830774414324
+          },
+          "reverse": {
+            "top": 32,
+            "testDegree": 7,
+            "testProxy": 0.6880491853369437
+          },
+          "sym": {
+            "top": 27,
+            "testDegree": 5,
+            "testProxy": 0.7191830774414324
+          }
+        },
+        {
+          "raw": {
+            "top": 24,
+            "testDegree": 2,
+            "testProxy": 0.5902891067100201
+          },
+          "reverse": {
+            "top": 18,
+            "testDegree": 6,
+            "testProxy": 0.6359045147901753
+          },
+          "sym": {
+            "top": 27,
+            "testDegree": 2,
+            "testProxy": 0.748063515838475
+          }
+        },
+        {
+          "raw": {
+            "top": 24,
+            "testDegree": 3,
+            "testProxy": 0.5735551144512655
+          },
+          "reverse": {
+            "top": 27,
+            "testDegree": 8,
+            "testProxy": 0.7350643558975829
+          },
+          "sym": {
+            "top": 32,
+            "testDegree": 6,
+            "testProxy": 0.6682071691457132
+          }
+        },
+        {
+          "raw": {
+            "top": 23,
+            "testDegree": 4,
+            "testProxy": 0.6311583653596033
+          },
+          "reverse": {
+            "top": 27,
+            "testDegree": 6,
+            "testProxy": 0.7381068547299465
+          },
+          "sym": {
+            "top": 27,
+            "testDegree": 6,
+            "testProxy": 0.7381068547299465
+          }
+        },
+        {
+          "raw": {
+            "top": 24,
+            "testDegree": 3,
+            "testProxy": 0.5726014478356048
+          },
+          "reverse": {
+            "top": 45,
+            "testDegree": 7,
+            "testProxy": 0.6349124353908648
+          },
+          "sym": {
+            "top": 27,
+            "testDegree": 5,
+            "testProxy": 0.724057374895556
+          }
+        },
+        {
+          "raw": {
+            "top": 23,
+            "testDegree": 6,
+            "testProxy": 0.6452459054158285
+          },
+          "reverse": {
+            "top": 27,
+            "testDegree": 4,
+            "testProxy": 0.7148646250277725
+          },
+          "sym": {
+            "top": 27,
+            "testDegree": 4,
+            "testProxy": 0.7148646250277725
+          }
+        },
+        {
+          "raw": {
+            "top": 24,
+            "testDegree": 4,
+            "testProxy": 0.56723588467141
+          },
+          "reverse": {
+            "top": 5,
+            "testDegree": 7,
+            "testProxy": 0.6442413590901168
+          },
+          "sym": {
+            "top": 27,
+            "testDegree": 5,
+            "testProxy": 0.7233468059998073
+          }
+        },
+        {
+          "raw": {
+            "top": 23,
+            "testDegree": 5,
+            "testProxy": 0.6831839172436671
+          },
+          "reverse": {
+            "top": 26,
+            "testDegree": 6,
+            "testProxy": 0.46251994995154894
+          },
+          "sym": {
+            "top": 27,
+            "testDegree": 8,
+            "testProxy": 0.7271398047649268
+          }
+        },
+        {
+          "raw": {
+            "top": 24,
+            "testDegree": 3,
+            "testProxy": 0.5382732569485963
+          },
+          "reverse": {
+            "top": 27,
+            "testDegree": 4,
+            "testProxy": 0.7417843636016953
+          },
+          "sym": {
+            "top": 27,
+            "testDegree": 4,
+            "testProxy": 0.7417843636016953
+          }
+        },
+        {
+          "raw": {
+            "top": 30,
+            "testDegree": 8,
+            "testProxy": 0.6022680868874173
+          },
+          "reverse": {
+            "top": 5,
+            "testDegree": 6,
+            "testProxy": 0.6092881104013624
+          },
+          "sym": {
+            "top": 27,
+            "testDegree": 6,
+            "testProxy": 0.7215941493748969
+          }
+        },
+        {
+          "raw": {
+            "top": 40,
+            "testDegree": 5,
+            "testProxy": 0.49571441452845255
+          },
+          "reverse": {
+            "top": 27,
+            "testDegree": 5,
+            "testProxy": 0.7412178533507703
+          },
+          "sym": {
+            "top": 27,
+            "testDegree": 5,
+            "testProxy": 0.7412178533507703
+          }
+        },
+        {
+          "raw": {
+            "top": 24,
+            "testDegree": 3,
+            "testProxy": 0.5726014478356048
+          },
+          "reverse": {
+            "top": 5,
+            "testDegree": 8,
+            "testProxy": 0.6167102026992517
+          },
+          "sym": {
+            "top": 27,
+            "testDegree": 6,
+            "testProxy": 0.7395231331251649
+          }
+        },
+        {
+          "raw": {
+            "top": 40,
+            "testDegree": 3,
+            "testProxy": 0.4761810447324535
+          },
+          "reverse": {
+            "top": 27,
+            "testDegree": 5,
+            "testProxy": 0.7317574085207305
+          },
+          "sym": {
+            "top": 27,
+            "testDegree": 5,
+            "testProxy": 0.7317574085207305
+          }
+        },
+        {
+          "raw": {
+            "top": 24,
+            "testDegree": 4,
+            "testProxy": 0.56723588467141
+          },
+          "reverse": {
+            "top": 29,
+            "testDegree": 5,
+            "testProxy": 0.5972017647267036
+          },
+          "sym": {
+            "top": 27,
+            "testDegree": 4,
+            "testProxy": 0.712077181119827
+          }
+        },
+        {
+          "raw": {
+            "top": 24,
+            "testDegree": 4,
+            "testProxy": 0.5665206347096645
+          },
+          "reverse": {
+            "top": 32,
+            "testDegree": 6,
+            "testProxy": 0.7066358643236584
+          },
+          "sym": {
+            "top": 27,
+            "testDegree": 5,
+            "testProxy": 0.7288940337440021
+          }
+        },
+        {
+          "raw": {
+            "top": 40,
+            "testDegree": 6,
+            "testProxy": 0.4914353531095544
+          },
+          "reverse": {
+            "top": 29,
+            "testDegree": 6,
+            "testProxy": 0.6294409412254317
+          },
+          "sym": {
+            "top": 27,
+            "testDegree": 6,
+            "testProxy": 0.7247830521341604
+          }
+        },
+        {
+          "raw": {
+            "top": 49,
+            "testDegree": 8,
+            "testProxy": 0.4633333954959439
+          },
+          "reverse": {
+            "top": 37,
+            "testDegree": 5,
+            "testProxy": 0.7067951018989193
+          },
+          "sym": {
+            "top": 27,
+            "testDegree": 3,
+            "testProxy": 0.7276457541295454
+          }
+        },
+        {
+          "raw": {
+            "top": 41,
+            "testDegree": 8,
+            "testProxy": 0.34318023806815684
+          },
+          "reverse": {
+            "top": 27,
+            "testDegree": 6,
+            "testProxy": 0.7368582776056707
+          },
+          "sym": {
+            "top": 41,
+            "testDegree": 8,
+            "testProxy": 0.34318023806815684
+          }
+        },
+        {
+          "raw": {
+            "top": 24,
+            "testDegree": 2,
+            "testProxy": 0.5997704816623562
+          },
+          "reverse": {
+            "top": 45,
+            "testDegree": 6,
+            "testProxy": 0.5924929182529454
+          },
+          "sym": {
+            "top": 27,
+            "testDegree": 5,
+            "testProxy": 0.7452170487056105
+          }
+        },
+        {
+          "raw": {
+            "top": 24,
+            "testDegree": 3,
+            "testProxy": 0.5789223644704956
+          },
+          "reverse": {
+            "top": 27,
+            "testDegree": 1,
+            "testProxy": 0.7128308662503452
+          },
+          "sym": {
+            "top": 27,
+            "testDegree": 1,
+            "testProxy": 0.7128308662503452
+          }
+        }
+      ]
+    },
+    {
+      "id": "en_2019",
+      "model": "scale",
+      "candidates": 51,
+      "edges": 256,
+      "degreeMin": 5,
+      "degreeMax": 15,
+      "rawTop": {
+        "i": 39,
+        "n": 9,
+        "score": 0.8234588633233743
+      },
+      "reverseTop": {
+        "i": 39,
+        "n": 9,
+        "score": 0.8004421687665549
+      },
+      "symTop": {
+        "i": 39,
+        "n": 9,
+        "score": 0.8167276553775337
+      },
+      "symReverseTop": {
+        "i": 39,
+        "n": 9,
+        "score": 0.8167276553775338
+      },
+      "rawReverseTop5Overlap": 5,
+      "symReverseTop5Overlap": 5,
+      "rawSymTop5Overlap": 5,
+      "maxSymRankingScoreDelta": 1.1102230246251565e-16,
+      "splitSummary": {
+        "raw": {
+          "covered": 32,
+          "meanProxy": 0.6698291017436945,
+          "uniqueWinners": 8,
+          "fullSymTopMatches": 5
+        },
+        "reverse": {
+          "covered": 32,
+          "meanProxy": 0.7020730125169474,
+          "uniqueWinners": 8,
+          "fullSymTopMatches": 7
+        },
+        "sym": {
+          "covered": 32,
+          "meanProxy": 0.6764060470883988,
+          "uniqueWinners": 8,
+          "fullSymTopMatches": 5
+        }
+      },
+      "splits": [
+        {
+          "raw": {
+            "top": 1,
+            "testDegree": 7,
+            "testProxy": 0.7585397674268195
+          },
+          "reverse": {
+            "top": 1,
+            "testDegree": 7,
+            "testProxy": 0.7585397674268195
+          },
+          "sym": {
+            "top": 1,
+            "testDegree": 7,
+            "testProxy": 0.7585397674268195
+          }
+        },
+        {
+          "raw": {
+            "top": 48,
+            "testDegree": 6,
+            "testProxy": 0.6254609919867437
+          },
+          "reverse": {
+            "top": 48,
+            "testDegree": 6,
+            "testProxy": 0.6254609919867437
+          },
+          "sym": {
+            "top": 48,
+            "testDegree": 6,
+            "testProxy": 0.6254609919867437
+          }
+        },
+        {
+          "raw": {
+            "top": 39,
+            "testDegree": 4,
+            "testProxy": 0.757417783781738
+          },
+          "reverse": {
+            "top": 38,
+            "testDegree": 3,
+            "testProxy": 0.6642042699508787
+          },
+          "sym": {
+            "top": 39,
+            "testDegree": 4,
+            "testProxy": 0.757417783781738
+          }
+        },
+        {
+          "raw": {
+            "top": 1,
+            "testDegree": 5,
+            "testProxy": 0.6801895698919539
+          },
+          "reverse": {
+            "top": 1,
+            "testDegree": 5,
+            "testProxy": 0.6801895698919539
+          },
+          "sym": {
+            "top": 1,
+            "testDegree": 5,
+            "testProxy": 0.6801895698919539
+          }
+        },
+        {
+          "raw": {
+            "top": 1,
+            "testDegree": 7,
+            "testProxy": 0.7425688177125292
+          },
+          "reverse": {
+            "top": 1,
+            "testDegree": 7,
+            "testProxy": 0.7425688177125292
+          },
+          "sym": {
+            "top": 1,
+            "testDegree": 7,
+            "testProxy": 0.7425688177125292
+          }
+        },
+        {
+          "raw": {
+            "top": 1,
+            "testDegree": 5,
+            "testProxy": 0.7515739083034703
+          },
+          "reverse": {
+            "top": 38,
+            "testDegree": 5,
+            "testProxy": 0.7484895625922349
+          },
+          "sym": {
+            "top": 1,
+            "testDegree": 5,
+            "testProxy": 0.7515739083034703
+          }
+        },
+        {
+          "raw": {
+            "top": 39,
+            "testDegree": 6,
+            "testProxy": 0.7753947502102027
+          },
+          "reverse": {
+            "top": 39,
+            "testDegree": 6,
+            "testProxy": 0.7753947502102027
+          },
+          "sym": {
+            "top": 39,
+            "testDegree": 6,
+            "testProxy": 0.7753947502102027
+          }
+        },
+        {
+          "raw": {
+            "top": 38,
+            "testDegree": 5,
+            "testProxy": 0.7045052127367525
+          },
+          "reverse": {
+            "top": 1,
+            "testDegree": 8,
+            "testProxy": 0.7915488103982273
+          },
+          "sym": {
+            "top": 38,
+            "testDegree": 5,
+            "testProxy": 0.7045052127367525
+          }
+        },
+        {
+          "raw": {
+            "top": 38,
+            "testDegree": 3,
+            "testProxy": 0.5641497329590114
+          },
+          "reverse": {
+            "top": 38,
+            "testDegree": 3,
+            "testProxy": 0.5641497329590114
+          },
+          "sym": {
+            "top": 38,
+            "testDegree": 3,
+            "testProxy": 0.5641497329590114
+          }
+        },
+        {
+          "raw": {
+            "top": 38,
+            "testDegree": 5,
+            "testProxy": 0.6682510913551803
+          },
+          "reverse": {
+            "top": 38,
+            "testDegree": 5,
+            "testProxy": 0.6682510913551803
+          },
+          "sym": {
+            "top": 38,
+            "testDegree": 5,
+            "testProxy": 0.6682510913551803
+          }
+        },
+        {
+          "raw": {
+            "top": 39,
+            "testDegree": 6,
+            "testProxy": 0.7806886016016151
+          },
+          "reverse": {
+            "top": 39,
+            "testDegree": 6,
+            "testProxy": 0.7806886016016151
+          },
+          "sym": {
+            "top": 39,
+            "testDegree": 6,
+            "testProxy": 0.7806886016016151
+          }
+        },
+        {
+          "raw": {
+            "top": 1,
+            "testDegree": 5,
+            "testProxy": 0.6828567540426255
+          },
+          "reverse": {
+            "top": 1,
+            "testDegree": 5,
+            "testProxy": 0.6828567540426255
+          },
+          "sym": {
+            "top": 1,
+            "testDegree": 5,
+            "testProxy": 0.6828567540426255
+          }
+        },
+        {
+          "raw": {
+            "top": 22,
+            "testDegree": 7,
+            "testProxy": 0.7251460765771054
+          },
+          "reverse": {
+            "top": 38,
+            "testDegree": 5,
+            "testProxy": 0.7024458573344637
+          },
+          "sym": {
+            "top": 38,
+            "testDegree": 5,
+            "testProxy": 0.7024458573344637
+          }
+        },
+        {
+          "raw": {
+            "top": 39,
+            "testDegree": 5,
+            "testProxy": 0.7839869200337427
+          },
+          "reverse": {
+            "top": 39,
+            "testDegree": 5,
+            "testProxy": 0.7839869200337427
+          },
+          "sym": {
+            "top": 39,
+            "testDegree": 5,
+            "testProxy": 0.7839869200337427
+          }
+        },
+        {
+          "raw": {
+            "top": 1,
+            "testDegree": 1,
+            "testProxy": 0.37440438976875756
+          },
+          "reverse": {
+            "top": 38,
+            "testDegree": 4,
+            "testProxy": 0.7395414037152088
+          },
+          "sym": {
+            "top": 1,
+            "testDegree": 1,
+            "testProxy": 0.37440438976875756
+          }
+        },
+        {
+          "raw": {
+            "top": 38,
+            "testDegree": 6,
+            "testProxy": 0.7295209388533691
+          },
+          "reverse": {
+            "top": 38,
+            "testDegree": 6,
+            "testProxy": 0.7295209388533691
+          },
+          "sym": {
+            "top": 38,
+            "testDegree": 6,
+            "testProxy": 0.7295209388533691
+          }
+        },
+        {
+          "raw": {
+            "top": 38,
+            "testDegree": 4,
+            "testProxy": 0.7008274357374578
+          },
+          "reverse": {
+            "top": 38,
+            "testDegree": 4,
+            "testProxy": 0.7008274357374578
+          },
+          "sym": {
+            "top": 38,
+            "testDegree": 4,
+            "testProxy": 0.7008274357374578
+          }
+        },
+        {
+          "raw": {
+            "top": 1,
+            "testDegree": 4,
+            "testProxy": 0.751846917080405
+          },
+          "reverse": {
+            "top": 38,
+            "testDegree": 5,
+            "testProxy": 0.745570879414606
+          },
+          "sym": {
+            "top": 1,
+            "testDegree": 4,
+            "testProxy": 0.751846917080405
+          }
+        },
+        {
+          "raw": {
+            "top": 24,
+            "testDegree": 4,
+            "testProxy": 0.5870630442391939
+          },
+          "reverse": {
+            "top": 24,
+            "testDegree": 4,
+            "testProxy": 0.5870630442391939
+          },
+          "sym": {
+            "top": 24,
+            "testDegree": 4,
+            "testProxy": 0.5870630442391939
+          }
+        },
+        {
+          "raw": {
+            "top": 38,
+            "testDegree": 6,
+            "testProxy": 0.7151150506331146
+          },
+          "reverse": {
+            "top": 38,
+            "testDegree": 6,
+            "testProxy": 0.7151150506331146
+          },
+          "sym": {
+            "top": 38,
+            "testDegree": 6,
+            "testProxy": 0.7151150506331146
+          }
+        },
+        {
+          "raw": {
+            "top": 24,
+            "testDegree": 3,
+            "testProxy": 0.507727089937701
+          },
+          "reverse": {
+            "top": 38,
+            "testDegree": 5,
+            "testProxy": 0.6974678187545463
+          },
+          "sym": {
+            "top": 38,
+            "testDegree": 5,
+            "testProxy": 0.6974678187545463
+          }
+        },
+        {
+          "raw": {
+            "top": 30,
+            "testDegree": 8,
+            "testProxy": 0.5531900212582823
+          },
+          "reverse": {
+            "top": 38,
+            "testDegree": 3,
+            "testProxy": 0.7013127773579168
+          },
+          "sym": {
+            "top": 30,
+            "testDegree": 8,
+            "testProxy": 0.5531900212582823
+          }
+        },
+        {
+          "raw": {
+            "top": 48,
+            "testDegree": 4,
+            "testProxy": 0.5694076488493158
+          },
+          "reverse": {
+            "top": 42,
+            "testDegree": 7,
+            "testProxy": 0.6128293903056485
+          },
+          "sym": {
+            "top": 42,
+            "testDegree": 7,
+            "testProxy": 0.6128293903056485
+          }
+        },
+        {
+          "raw": {
+            "top": 38,
+            "testDegree": 4,
+            "testProxy": 0.6670746952241693
+          },
+          "reverse": {
+            "top": 38,
+            "testDegree": 4,
+            "testProxy": 0.6670746952241693
+          },
+          "sym": {
+            "top": 38,
+            "testDegree": 4,
+            "testProxy": 0.6670746952241693
+          }
+        },
+        {
+          "raw": {
+            "top": 48,
+            "testDegree": 3,
+            "testProxy": 0.4912270454782573
+          },
+          "reverse": {
+            "top": 17,
+            "testDegree": 5,
+            "testProxy": 0.5132802779710988
+          },
+          "sym": {
+            "top": 48,
+            "testDegree": 3,
+            "testProxy": 0.4912270454782573
+          }
+        },
+        {
+          "raw": {
+            "top": 24,
+            "testDegree": 4,
+            "testProxy": 0.5870630442391939
+          },
+          "reverse": {
+            "top": 24,
+            "testDegree": 4,
+            "testProxy": 0.5870630442391939
+          },
+          "sym": {
+            "top": 24,
+            "testDegree": 4,
+            "testProxy": 0.5870630442391939
+          }
+        },
+        {
+          "raw": {
+            "top": 30,
+            "testDegree": 7,
+            "testProxy": 0.4698712385192034
+          },
+          "reverse": {
+            "top": 30,
+            "testDegree": 7,
+            "testProxy": 0.4698712385192034
+          },
+          "sym": {
+            "top": 30,
+            "testDegree": 7,
+            "testProxy": 0.4698712385192034
+          }
+        },
+        {
+          "raw": {
+            "top": 39,
+            "testDegree": 6,
+            "testProxy": 0.78859710772429
+          },
+          "reverse": {
+            "top": 39,
+            "testDegree": 6,
+            "testProxy": 0.78859710772429
+          },
+          "sym": {
+            "top": 39,
+            "testDegree": 6,
+            "testProxy": 0.78859710772429
+          }
+        },
+        {
+          "raw": {
+            "top": 1,
+            "testDegree": 5,
+            "testProxy": 0.7035644712932665
+          },
+          "reverse": {
+            "top": 1,
+            "testDegree": 5,
+            "testProxy": 0.7035644712932665
+          },
+          "sym": {
+            "top": 1,
+            "testDegree": 5,
+            "testProxy": 0.7035644712932665
+          }
+        },
+        {
+          "raw": {
+            "top": 40,
+            "testDegree": 3,
+            "testProxy": 0.6352119645784341
+          },
+          "reverse": {
+            "top": 39,
+            "testDegree": 4,
+            "testProxy": 0.8489963932157023
+          },
+          "sym": {
+            "top": 40,
+            "testDegree": 3,
+            "testProxy": 0.6352119645784341
+          }
+        },
+        {
+          "raw": {
+            "top": 1,
+            "testDegree": 5,
+            "testProxy": 0.8205721336963145
+          },
+          "reverse": {
+            "top": 39,
+            "testDegree": 3,
+            "testProxy": 0.8698834514170932
+          },
+          "sym": {
+            "top": 1,
+            "testDegree": 5,
+            "testProxy": 0.8205721336963145
+          }
+        },
+        {
+          "raw": {
+            "top": 1,
+            "testDegree": 6,
+            "testProxy": 0.7815170400680119
+          },
+          "reverse": {
+            "top": 39,
+            "testDegree": 6,
+            "testProxy": 0.8199814844310129
+          },
+          "sym": {
+            "top": 1,
+            "testDegree": 6,
+            "testProxy": 0.7815170400680119
+          }
+        }
+      ]
+    }
+  ]
+}
