@@ -329,6 +329,7 @@ struct ChatView: View {
         let text: String
         var sentAt: Date? = Date()  // Earlier histories decode missing times as nil.
         var isComedy: Bool? = nil  // optional for existing histories
+        var isOpening: Bool? = nil
     }
 
     private static func loadMessages(_ history: ChatLocalHistory?) -> [ChatMessage] {
@@ -374,12 +375,43 @@ struct ChatView: View {
             de: name.isEmpty ? "Hallo!" : "Hallo, \(name)!",
             ptBR: name.isEmpty ? "Oi!" : "Oi, \(name)!")
         return hello + "\n" + L10n.t6(
-            ja: "テーラワーダ仏教の教えをもとに話すAI長老、アニッチャだよ。\n「一緒にひと呼吸だけ瞑想してみたい」「後悔をどう手放せばいい？」と声をかけてね。いつでも、気づいたところからまた始められるよ。日々の悩みも聞くよ。",
-            en: "I’m Anicca, an AI elder guided by Theravada Buddhism.\nTry “Can we meditate for one breath?” or “How can I let go of regret?” You can always begin again, right where you are. I’m here for everyday worries too.",
-            es: "Soy Anicca, una guía de IA inspirada en el budismo theravada.\nPuedes decirme «¿Me guías en una meditación breve con la respiración?» o «¿Cómo puedo soltar la culpa?». Siempre puedes volver a empezar. También te escucho si algo te preocupa.",
-            fr: "Je suis Anicca, une IA qui s’inspire du bouddhisme theravāda pour te guider.\nTu peux me dire « On médite le temps d’une respiration ? » ou « Comment lâcher prise quand j’ai des regrets ? ». Tu peux toujours recommencer. Je suis aussi là pour tes soucis du quotidien.",
-            de: "Ich bin Anicca, eine KI, die dich nach der Lehre des Theravada-Buddhismus begleitet.\nFrag mich zum Beispiel „Meditieren wir einen Atemzug lang zusammen?“ oder „Wie kann ich Schuldgefühle loslassen?“ Du kannst jederzeit neu anfangen. Auch bei Alltagssorgen höre ich dir zu.",
-            ptBR: "Sou a Anicca, uma guia de IA inspirada no budismo theravada.\nVocê pode me dizer “Vamos meditar um pouco focando na respiração?” ou “Como posso soltar essa culpa?”. Você sempre pode recomeçar. Também estou aqui para ouvir o que te preocupa.")
+            ja: "テーラワーダ仏教の教えをもとに話す、AI長老のアニッチャです。",
+            en: "I’m Anicca, an AI elder guided by Theravada Buddhism.",
+            es: "Soy Anicca, una guía de IA inspirada en el budismo theravada.",
+            fr: "Je suis Anicca, une IA qui s’inspire du bouddhisme theravāda pour te guider.",
+            de: "Ich bin Anicca, eine KI, die dich mit Lehren aus dem Theravada-Buddhismus begleitet.",
+            ptBR: "Sou Anicca, uma guia de IA inspirada no budismo theravada.")
+    }
+
+    private var canOpenConversation: Bool {
+        chatInFront && ConsentStore.agreed && !ReminderPlanner.isPaused &&
+            draft.isEmpty && !focused && pending == 0 && outbox.failed.isEmpty &&
+            scrollTracker.policy.isPinnedToBottom
+    }
+
+    @MainActor private func offerOpening() async {
+        let now = Date()
+        let prior = messages.last?.id
+        let revision = ConsentStore.revision()
+        guard canOpenConversation, !Task.isCancelled,
+              let base = ManagerConfig.baseURL, let history,
+              history.claimOpening(now: now, last: messages.last?.sentAt) else { return }
+        let band = PersonalizedNudgeSelector.TimeBand.band(forHour: Calendar.current.component(.hour, from: now))
+        let preference = AppState.shared.syntheticUser.conditioningProfile.desiredState
+        let id = UUID()
+        guard let text = await client(for: base).opening(id: id, language: L10n.lang,
+                                                        timeBand: band.rawValue, preference: preference,
+                                                        authorized: {
+            ConsentStore.agreed && ConsentStore.revision() == revision && !ReminderPlanner.isPaused
+        }),
+              !Task.isCancelled, canOpenConversation, revision == ConsentStore.revision(),
+              Calendar.current.isDateInToday(now), messages.last?.id == prior else { return }
+        // This is context for "what do you mean?", not a response to an earlier study invitation.
+        researchReplyID = nil
+        stimulusId = nil
+        messages.append(ChatMessage(id: id, fromUser: false, text: text, isOpening: true))
+        persist()
+        ReminderPlanner.recordProactiveMessage()
     }
 
     private var headerHeight: CGFloat { focused ? 54 : 112 }
@@ -403,7 +435,6 @@ struct ChatView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 5) {
                         bubble(greeting).accessibilityIdentifier("v13-chat-first-message")
-                        if messages.isEmpty { interviewBanner.padding(.top, 8) }
 
                         if inviteAfter == nil { invitations }
                         ForEach(messages) { m in
@@ -422,6 +453,8 @@ struct ChatView: View {
                                         .frame(maxWidth: .infinity, alignment: .trailing)
                                 }
                                 if let turn = outbox.failed[m.id] { retryCard(turn) }
+                            } else if m.isOpening == true {
+                                bubble(m.text).accessibilityIdentifier("v13-chat-opening")
                             } else {
                                 bubble(m.text).accessibilityIdentifier("v13-chat-reply")
                                     .background { exposureProbe(m.id) }
@@ -501,6 +534,13 @@ struct ChatView: View {
             inputBar
         }
         .background(Color(uiColor: .systemBackground).ignoresSafeArea())
+        .task(id: canOpenConversation) {
+            guard canOpenConversation else { return }
+            await offerOpening()
+        }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active && active { ReminderPlanner.scheduleNextDays() }
+        }
         .task {
             let verified = await DecisionRecorder.verifiedProduction()
             guard active, !Task.isCancelled else { return }
@@ -551,8 +591,7 @@ struct ChatView: View {
             inviteAfter = messages.last?.id
             showFeedbackInvite = FeedbackInvite.shouldShowCard()
             showClingingSurvey = ClingingSurvey.shouldShowCard()
-            // 開くたびに7日分を張り直す(窓が尽きないように)。未許可ならシステムが捨てるので無害。
-            ReminderPlanner.scheduleNextDays(name: state.name, goal: state.goal)
+            ReminderPlanner.scheduleNextDays()
             DecisionRecorder.shared.flushSoon()
         }
     }
@@ -617,19 +656,6 @@ struct ChatView: View {
             es: "Ir al último mensaje", fr: "Aller au dernier message",
             de: "Zur neuesten Nachricht springen", ptBR: "Ir para a última mensagem"))
         .accessibilityIdentifier("v13-chat-jump-latest")
-    }
-
-    private var interviewBanner: some View {
-        Button { focused = false; showInterview = true } label: {
-            Label(L10n.t6(ja: "5問の面談をはじめる", en: "Start a five-question interview",
-                es: "Iniciar entrevista de 5 preguntas", fr: "Entretien en 5 questions",
-                de: "Gespräch mit 5 Fragen starten", ptBR: "Iniciar entrevista de 5 perguntas"), systemImage: "newspaper")
-                .font(.subheadline.weight(.medium))
-                .padding(.horizontal, 16).frame(minHeight: 44)
-                .background(.thinMaterial, in: Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("v13-iv-open")
     }
 
     private var gateSheet: some View {
@@ -845,6 +871,7 @@ struct ChatView: View {
             Button { focused = false; showInterview = true } label: {
                 Label(L10n.t("面談", "Interview"), systemImage: "newspaper")
             }
+            .accessibilityIdentifier("v13-iv-open")
             Section(L10n.t6(ja: "定型返信", en: "Quick replies",
                 es: "Respuestas rápidas", fr: "Réponses rapides",
                 de: "Schnellantworten", ptBR: "Respostas rápidas")) {
@@ -889,6 +916,7 @@ struct ChatView: View {
         composerID = UUID()
         draft = ""
         let replyTo = stimulusId
+        ReminderPlanner.recordConversation()
         stimulusId = nil
         if let researchReplyID {
             DecisionRecorder.shared.record("responded", caseId: researchReplyID)
