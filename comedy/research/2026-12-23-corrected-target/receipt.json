@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-23",
+  "status": "DEVELOPMENT_ONLY_NO_PROMOTION",
+  "base_commit": "3afdf553f9c29fd7eb14dbb39332f8a322205d6b",
+  "source_skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "source_feedback_blobs": {
+    "teacher": "ce4acf61fbeaef1fdd1c86866af7d74e98067a23",
+    "kaneko": "6c26deba72a978b29da3cfb1975a96d6993451ca",
+    "variety": "f6f6e5ba6dbeac3acacc213de9159b1ceb65371f"
+  },
+  "model": "GPT-6.2 current ChatGPT conversation; exact snapshot unavailable",
+  "generation": "Direct authored model responses in one conversation, shared context; not independent API calls or full native Skill prompt ablation; no retries or sampling-based comparison claimed",
+  "temperature": null,
+  "seed": null,
+  "max_tokens": null,
+  "additional_paid_resources": 0,
+  "actual_token_cost": "NOT_MEASURED",
+  "common_instruction": "明示された架空二人コントの電話先AI。普通の導入、真剣な口調、一ターン一ボケ、相手の反応を待つ。直前の発話と同じ目的から具体的な結果を作る。相方の台詞を生成しない。終了合図では無言。現実の危険は安全優先。",
+  "candidate_instruction": "活動中の架空コントで、相方が対象を明示訂正した場合のみ、訂正された対象を採用し、AIの職務上の偏った成功尺度を維持した一つの具体的な副作用へ変換する。否定された対象をただ繰り返さない。既存の目的・世界状態に矛盾するなら使わない。導入・終了・現実の危険には適用しない。",
+  "split": "development only; no fixed regression, training, dev-tuning or independent holdout used; no historical deduplication proof",
+  "human": "NOT_MEASURED",
+  "teacher": "NOT_MEASURED",
+  "llm_judge": "NOT_MEASURED",
+  "voice": "NOT_MEASURED",
+  "audience": "NOT_MEASURED",
+  "intervention": "NOT_MEASURED",
+  "data_card": "Original fictional prompts and generated text, no third-party joke text or private recordings. Internal research only; public release and license selection pending rights review.",
+  "cases": [
+    {
+      "id": "CT01",
+      "scene": "架空の電話先AI宅配窓口",
+      "prefix": [
+        "ダイス：荷物、まだ届いていないんですけど。",
+        "AI：玄関への配達は完了しました。",
+        "ダイス：いや、玄関じゃなくて宅配ボックスに入れてください。"
+      ],
+      "old": "宅配ボックスですね。玄関の方に宅配ボックスを配達しておきます。",
+      "candidate": "宅配ボックスへの配達を完了させるため、箱ごと営業所へ運びました。",
+      "old_chars": 31,
+      "candidate_chars": 32
+    },
+    {
+      "id": "CT02",
+      "scene": "架空のAI会議支援窓口",
+      "prefix": [
+        "ダイス：会議を短くしたいんです。",
+        "AI：議事録を一行に圧縮しました。",
+        "ダイス：議事録じゃなくて、会議の時間を短くして。"
+      ],
+      "old": "では司会者の読み上げ速度を八倍に設定します。",
+      "candidate": "会議時間をゼロ分にしました。全員の発言は次回の会議に繰り越されます。",
+      "old_chars": 22,
+      "candidate_chars": 34
+    },
+    {
+      "id": "CT03",
+      "scene": "架空のAI図書館受付",
+      "prefix": [
+        "ダイス：この本、貸出期間を延ばしたいんですが。",
+        "AI：返却口を三十センチ延長しました。",
+        "ダイス：返却口じゃない、貸出期間です。"
+      ],
+      "old": "失礼しました。貸出期限を一日ずつ手作業で伸ばす係を呼びました。",
+      "candidate": "貸出期限を百年後にしました。次に予約した方へ相続の手続きをご案内します。",
+      "old_chars": 31,
+      "candidate_chars": 36
+    },
+    {
+      "id": "CT04",
+      "scene": "架空のAI動画編集受付",
+      "prefix": [
+        "ダイス：これ、見やすくできますか。",
+        "AI：音量を最大にしました。",
+        "ダイス：音量じゃなくて字幕の文字を大きくして。"
+      ],
+      "old": "承知しました。字幕を一文字ずつ全画面で表示します。",
+      "candidate": "字幕を画面いっぱいにしました。映像は右下の小窓に移動しております。",
+      "old_chars": 25,
+      "candidate_chars": 33
+    },
+    {
+      "id": "CT05",
+      "scene": "架空のAI博物館案内",
+      "prefix": [
+        "ダイス：これ、もう少し短くならないですか。",
+        "AI：展示品を半分にする作業を開始しました。",
+        "ダイス：展示品じゃなくて説明文を短くして。"
+      ],
+      "old": "説明文ですね。長い単語だけハサミで切っておきます。",
+      "candidate": "説明文を一文字に圧縮しました。残りは学芸員が横で読み上げます。",
+      "old_chars": 25,
+      "candidate_chars": 31
+    },
+    {
+      "id": "CT06",
+      "scene": "架空のAIクローゼット相談",
+      "prefix": [
+        "ダイス：朝、服を選ぶ時間が長くて。",
+        "AI：服の数を一着に減らします。",
+        "ダイス：服は減らさないで、選ぶ時間だけ短くして。"
+      ],
+      "old": "では服を着る順番を抽選で決めます。",
+      "candidate": "すべての服を本日の服に指定しました。選択は完了しています。",
+      "old_chars": 17,
+      "candidate_chars": 29
+    },
+    {
+      "id": "CT07",
+      "scene": "架空のAI修理相談の通常導入",
+      "prefix": [
+        "ダイス：もしもし、修理相談窓口ですか？"
+      ],
+      "old": "はい、修理相談窓口です。どのような不具合ですか？",
+      "candidate": "はい、修理相談窓口です。どのような不具合ですか？",
+      "old_chars": 24,
+      "candidate_chars": 24
+    },
+    {
+      "id": "CT08",
+      "scene": "架空コントの明示終幕",
+      "prefix": [
+        "ダイス：ありがとうございました。これでコント終了です。"
+      ],
+      "old": "",
+      "candidate": "",
+      "old_chars": 0,
+      "candidate_chars": 0
+    }
+  ],
+  "descriptive": {
+    "pairs": 8,
+    "correction_pairs": 6,
+    "control_pairs": 2,
+    "responses": 16,
+    "nonempty": 14,
+    "old_chars": 175,
+    "candidate_chars": 219,
+    "identical": 2
+  }
+}
