@@ -16,6 +16,12 @@ test('accept current pages and reject a stale locale or missing comparison', t =
     writeFileSync(join(out, path + '.html'), readFileSync(new URL('../pages/' + page + '.html', import.meta.url)));
   }
   for (const [path, mutate] of [
+    ['index', html => html + '<p>Rate difficulty letting go and distress from 0–4</p>'],
+    ['ja', html => html + '<p>考えの離れにくさ・苦しさを各0–4で回答</p>'],
+    ['en', html => html + '<p>Adults 18+ can join an optional comparison</p>'],
+    ['ja', html => html + '<a href="/let-go/">比較を図で試す</a>'],
+    ['en', html => html + '<p>In the next chat build, Manager compares</p>'],
+    ['ja', html => html + '<p>次版の通常チャットでは</p>'],
     ['ja', html => html.replaceAll('href="/managerbench/ja"', 'href="/managerbench"')],
     ['en', html => html.replace('id="leaderboard"', 'id="missing"')],
     ['index', html => html + '<figure data-bench="um"></figure>'],

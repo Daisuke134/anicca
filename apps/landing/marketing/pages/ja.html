@@ -421,14 +421,7 @@ header nav a[href="#leaderboard"]{display:inline-flex}
 #let-go small{font-size:14px;color:#50665a}
 #let-go p{font-size:17px;line-height:1.7;margin:12px 0}
 #let-go a{display:inline-block;padding:13px 22px;background:#254c40;color:white;border-radius:30px;text-decoration:none;margin:8px 0 22px}
-#let-go .guide-link{background:transparent;color:#254c40;text-decoration:underline;text-underline-offset:4px;padding-inline:10px}
-#let-go a:not(.guide-link):hover{background:#14382d}
-#let-go .study{border-top:1px solid #c3cfc6;padding:18px 0}
-#let-go h3{font-size:17px;font-weight:600}
-#let-go .study p{font-size:15px}
-#let-go .compare{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center;font-size:15px}
-#let-go .compare span{padding:10px 6px;background:#f5e6d9;border-radius:8px}
-#let-go .compare b{grid-column:1/-1;background:#e1eee6;padding:10px;border-radius:8px}
+#let-go a:hover{background:#14382d}
 @media(max-width:680px){#let-go{grid-template-columns:1fr}#let-go img{height:240px;object-position:50% 46%}}
 .mission-top{max-width:720px;margin:0 auto clamp(34px,6vw,82px)}
 .mission-top .mission-kicker{font-size:12px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;margin:0 0 8px}
@@ -554,13 +547,8 @@ choices.onclick = event => {
 <div><small>ブラウザゲーム　／　英語・登録不要　·　The World You Cannot Keep</small>
 <h2 id="river-heading">指を離すと、川に道ができる。</h2>
 <p>画面を長押しすると、光る小鳥が近づきます。輪が満ちたら指を離してください。花びらの道を進みながら、つなぎとめようとした指の力に気づけるでしょうか。</p>
-<a href="https://anicca-let-go.successfulaloes64.chatgpt.site/" referrerpolicy="no-referrer">川で遊ぶ</a> <a class="guide-link" href="/let-go/">比較を図で試す</a>
-<div class="study"><h3>遊んだあと、気持ちは変わる？</h3>
-<p>普通に遊ぶだけで回答は送られません。端末内の振り返りとは別に、18歳以上の希望者が任意で比較に参加できます。</p>
-<div class="compare"><b>考えの離れにくさ・苦しさを各0–4で回答</b>
-<span>↙　すぐ遊ぶ</span><span>30秒待つ　↘</span>
-<b>約30秒後に同じ2問に回答</b></div>
-<p>どちらになるかは無作為に決まります。待った人もあとで遊べます。改善・変化なし・悪化と未回答を分けて比べます。日常での効果はまだ分かりません。</p></div></div></section>
+<a href="https://anicca-let-go.successfulaloes64.chatgpt.site/" referrerpolicy="no-referrer">川で遊ぶ</a>
+<p>日常での効果はまだ分かりません。</p></div></section>
 <section class="band" id="app">
 <div class="app wrap">
 <div class="copy"><p class="kicker">アニッチャの実画面</p><h2>考え込んだら。</h2>
@@ -583,7 +571,7 @@ choices.onclick = event => {
 <section class="dark" id="benchmarks"><div class="wrap">
 <p class="kicker">ManagerBench · BehaviorBench</p>
 <h2 id="model">アニッチャはどう返事を選ぶ？</h2>
-<p class="lead">iPhoneのアニッチャはManagerに返答を求めます。次版の通常チャットでは、Managerが返答案2つと沈黙を比較し、助けになるか、負担にならないかを予測します。旧版や一部のコメディには比較を通らない経路があり、公開版の全会話での動作は確認できていません。</p>
+<p class="lead">iPhoneのアニッチャはManagerに返答を求めます。通常チャットの設計では、Managerが返答案2つと沈黙を比較し、助けになるか、負担にならないかを予測します。旧版や一部のコメディには比較を通らない経路があり、公開版の全会話での動作は確認できていません。</p>
 <p class="lead">AniccaWorldで反応をシミュレーションし、ManagerBenchで予測と実際の選択や事前に決めた基準を照合します。評価結果はManagerBenchで確認できます。アプリで苦しさが軽くなったかは別に確かめます。</p><a class="reading-link" href="#library">研究記事とモデルカードを読む ↓</a>
 <div class="chartrow" id="clinging-v2">
 <div><p class="stamp">ClingingBench v2 · <time datetime="2026-12-14">2026-12-14</time></p>

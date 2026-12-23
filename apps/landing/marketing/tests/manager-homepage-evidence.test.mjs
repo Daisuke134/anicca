@@ -20,3 +20,14 @@ for(const locale of ['en','ja']) {
   for (const route of locale==='en'?['/','/en']:['/ja']) assert.equal(manifest.find(m=>m.public_route===route)?.sha256,createHash('sha256').update(html).digest('hex'));
  });
 }
+
+for (const locale of ['en', 'ja']) {
+  test(locale + ': the Manager explanation names the evaluation scope without promising a release', () => {
+    const html = read('pages/' + locale + '.html');
+    const lead = html.match(/<h2 id="model">[^<]+<\/h2>\s*<p class="lead">([^<]+)<\/p>/)?.[1];
+    assert.ok(lead);
+    assert.doesNotMatch(lead, /next (?:chat )?(?:build|version|release)|次版|次期リリース/i);
+    assert.match(lead, locale === 'en' ? /in the chat design/i : /チャットの設計では/);
+    assert.match(lead, locale === 'en' ? /haven’t verified.*App Store/ : /公開版.*確認できていません/);
+  });
+}
