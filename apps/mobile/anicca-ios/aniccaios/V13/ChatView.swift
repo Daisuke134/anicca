@@ -395,14 +395,16 @@ struct ChatView: View {
         let revision = ConsentStore.revision()
         guard canOpenConversation, !Task.isCancelled,
               let base = ManagerConfig.baseURL, let history,
-              history.claimOpening(now: now, last: messages.last?.sentAt) else { return }
+              history.canClaimOpening(now: now, last: messages.last?.sentAt) else { return }
         let band = PersonalizedNudgeSelector.TimeBand.band(forHour: Calendar.current.component(.hour, from: now))
         let preference = AppState.shared.syntheticUser.conditioningProfile.desiredState
         let id = UUID()
         guard let text = await client(for: base).opening(id: id, language: L10n.lang,
                                                         timeBand: band.rawValue, preference: preference,
-                                                        authorized: {
-            ConsentStore.agreed && ConsentStore.revision() == revision && !ReminderPlanner.isPaused
+                                                        authorized: { firstAttempt in
+            guard !Task.isCancelled, canOpenConversation, ConsentStore.revision() == revision,
+                  Calendar.current.isDateInToday(now), messages.last?.id == prior else { return false }
+            return !firstAttempt || history.claimOpening(now: Date(), last: messages.last?.sentAt)
         }),
               !Task.isCancelled, canOpenConversation, revision == ConsentStore.revision(),
               Calendar.current.isDateInToday(now), messages.last?.id == prior else { return }
