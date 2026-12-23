@@ -53,3 +53,13 @@ writes to the verified subject. Never use this reference for summary, location,
 twin or other routes. This only authenticates the caller. The private service
 still validates consent, records and withdrawal. Run the focused chat and voice
 tests before rollout. Removing the reference disables this member path.
+
+The signed-in record scope covers only `v2` decisions and observations (including
+withdrawals) and `voice-report-v1` reports. These formats require the product
+service to verify research consent, a linked decision or a withdrawal as
+appropriate. Reject missing, legacy or unknown schemas with 401 before
+forwarding a member request. Like an unmarked queue, these fall outside the
+member scope. Older clients drop non-withdrawal records on a 422.
+Legacy guest events keep their original authentication and
+format. An account scope marker cannot grant research consent. The separate
+member reference remains unset during offline validation.
