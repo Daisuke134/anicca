@@ -225,9 +225,21 @@ jobs:
           cp Configs/Production.xcconfig Configs/Staging.xcconfig
       - name: Capture the Japanese reflection tab without sending a message
         run: bash scripts/capture-chat-shots.sh ja --practice
-      - uses: actions/upload-artifact@v4
+      - id: practice_upload
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: v13-practice-ja-${{ github.run_id }}
+          path: |
+            apps/mobile/anicca-ios/practice/source.txt
+            apps/mobile/anicca-ios/practice/ja/practice-precepts.png
+            apps/mobile/anicca-ios/practice/ja/practice-counters.png
+          if-no-files-found: error
+          retention-days: 7
+      - if: steps.practice_upload.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: v13-practice-ja-${{ github.run_id }}-retry
           path: |
             apps/mobile/anicca-ios/practice/source.txt
             apps/mobile/anicca-ios/practice/ja/practice-precepts.png

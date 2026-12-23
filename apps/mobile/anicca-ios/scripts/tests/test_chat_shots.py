@@ -221,3 +221,19 @@ class ChatShots(unittest.TestCase):
         self.assertEqual(helper.count(".tap()"), 1)
         for forbidden in ("CONTAINS", "BEGINSWITH", "print(", "debugDescription", "typeText", "Allow"):
             self.assertNotIn(forbidden, helper)
+
+    def test_practice_retries_only_the_failed_upload_once(self):
+        workflow = (APP.parents[2] / ".github/workflows/anicca-v13-live-capture.yml").read_text()
+        job = workflow.split("\n  practice-ja:\n", 1)[1]
+        self.assertEqual(job.count("bash scripts/capture-chat-shots.sh ja --practice"), 1)
+        self.assertEqual(job.count("uses: actions/upload-artifact@v4"), 2)
+        self.assertEqual(job.count("continue-on-error:"), 1)
+        first, retry = job.split("      - if: steps.practice_upload.outcome == 'failure'\n")
+        self.assertIn("id: practice_upload", first)
+        self.assertIn("continue-on-error: true", first)
+        self.assertNotIn("continue-on-error", retry)
+        for step, suffix in ((first, ""), (retry, "-retry")):
+            self.assertIn("name: v13-practice-ja-${{ github.run_id }}" + suffix + "\n", step)
+            paths = step.split("path: |\n")[1].split("if-no-files-found: error")[0]
+            self.assertEqual(paths.split(), ["apps/mobile/anicca-ios/practice/" + path for path in
+                                           ("source.txt", "ja/practice-precepts.png", "ja/practice-counters.png")])
