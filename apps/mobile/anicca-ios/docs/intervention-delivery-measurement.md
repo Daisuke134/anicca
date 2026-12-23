@@ -5,6 +5,17 @@ current V13 app uses to send real, consented intervention data to Manager. The
 **MG-06 Mixpanel** section describes the older pre-V13 screens (feed, quote
 cards, APNs nudges) and is kept because those screens still ship.
 
+## V13 chat delivery in Mixpanel
+
+For a new non-comedy reply, keep the successful attempt's UUID with its
+bubble until the visibility check below passes. Emit it as `attempt_id` on
+the existing `intervention_delivered` event (`source=v13_chat`) exactly once.
+It must match both `chat_attempt_started` and `chat_attempt_finished` with
+`outcome=reply`, including after retry or a later send. Keep the independent
+`chat-` delivery and message IDs equal. Never attach text or research identifiers.
+Silence, failed attempts, unseen replies and restored history produce no delivery.
+This event does not establish consent, reading or benefit.
+
 ## V13 research decision records (anicca#9758, Spec 1 v2)
 
 Code: `aniccaios/V13/DecisionRecorder.swift`. Wire contract: Spec 1 v2
