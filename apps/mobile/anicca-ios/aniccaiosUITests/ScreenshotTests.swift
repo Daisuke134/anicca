@@ -74,6 +74,32 @@ final class ScreenshotTests: XCTestCase {
 
 final class ChatListingTests: XCTestCase {
     @MainActor
+    private func cancelListingSignInIfNeeded(_ app: XCUIApplication) {
+        #if targetEnvironment(simulator)
+        let alerts = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts
+        guard alerts.firstMatch.waitForExistence(timeout: 3) else { return }
+        guard !app.alerts.firstMatch.exists else { return XCTFail("App alert visible.") }
+        guard alerts.count == 1 else { return XCTFail("Multiple system alerts.") }
+        let titles = ["Sign in to Apple Account", "Sign In to Apple Account", "Apple Accountにサインイン",
+                      "Sign In to the App Store", "Sign in to the App Store", "App Storeにサインイン"]
+        let title = NSPredicate(format: "label IN %@", titles as NSArray)
+        // Bind the tap to the matching alert even if SpringBoard replaces it.
+        let alert = alerts.matching(title).firstMatch
+        let signIn = alert.exists ? alert : alerts.containing(title).firstMatch
+        guard signIn.exists else { return XCTFail("Unexpected system alert title.") }
+        let buttons = signIn.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "キャンセル"] as NSArray))
+        guard buttons.count == 1 else { return XCTFail("Expected a single cancel button.") }
+        let cancel = buttons.firstMatch
+        guard cancel.isHittable else { return XCTFail("Cancel unavailable.") }
+        cancel.tap()
+        guard signIn.waitForNonExistence(timeout: 5) else { return XCTFail("Sign-in alert remained.") }
+        guard !alerts.firstMatch.waitForExistence(timeout: 2) else { return XCTFail("System alert returned.") }
+        #else
+        XCTFail("Listing capture requires a simulator.")
+        #endif
+    }
+
+    @MainActor
     func testNewChat() throws {
         continueAfterFailure = false
         guard let lang = ProcessInfo.processInfo.environment["ANICCA_LISTING_LOCALE"] else {
@@ -95,11 +121,17 @@ final class ChatListingTests: XCTestCase {
                                "-AppleLocale", copy.locale]
         app.launch()
 
+        cancelListingSignInIfNeeded(app)
+        func alertsClear() -> Bool {
+            !app.alerts.firstMatch.exists &&
+                !XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists
+        }
         func element(_ id: String) -> XCUIElement {
             app.descendants(matching: .any).matching(identifier: id).firstMatch
         }
         func tap(_ target: XCUIElement) {
             XCTAssertTrue(target.waitForExistence(timeout: 30))
+            guard alertsClear() else { return XCTFail("Alert before tap.") }
             target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         }
         func capture(_ name: String) {
@@ -107,8 +139,9 @@ final class ChatListingTests: XCTestCase {
                 XCTAssertFalse(element(id).exists, id)
             }
             XCTAssertFalse(element("v13-voice-call").exists)
-            XCTAssertFalse(app.alerts.firstMatch.exists)
+            guard alertsClear() else { return XCTFail("Alert before capture.") }
             let png = XCUIScreen.main.screenshot().pngRepresentation
+            guard alertsClear() else { return XCTFail("Alert during capture.") }
             let attachment = XCTAttachment(data: png, uniformTypeIdentifier: "public.png")
             attachment.name = name
             attachment.lifetime = .keepAlways
@@ -135,7 +168,7 @@ final class ChatListingTests: XCTestCase {
             welcome.exists && welcome.isEnabled && welcome.isHittable
         }
         let expectation = XCTNSPredicateExpectation(predicate: ready, object: nil)
-        guard XCTWaiter.wait(for: [expectation], timeout: 30) == .completed else {
+        guard XCTWaiter.wait(for: [expectation], timeout: 30) == .completed, alertsClear() else {
             return XCTFail("Welcome button was not ready for a tap.")
         }
         welcome.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
@@ -143,7 +176,15 @@ final class ChatListingTests: XCTestCase {
                                                      "v13-consent-agree", copy.agree)).firstMatch
         XCTAssertTrue(agree.waitForExistence(timeout: 20))
         XCTAssertEqual(agree.label, copy.agree)
-        tap(agree)
+        guard alertsClear() else { return XCTFail("Alert before consent.") }
+        if !agree.isHittable {
+            app.scrollViews.firstMatch.swipeUp()
+        }
+        guard agree.wait(for: \.isHittable, toEqual: true, timeout: 5),
+              agree.isEnabled, alertsClear() else {
+            return XCTFail("Consent button unavailable.")
+        }
+        agree.tap()
 
         let composer = element("v13-chat-input")
         let replies = app.descendants(matching: .any).matching(identifier: "v13-chat-reply")
@@ -153,6 +194,7 @@ final class ChatListingTests: XCTestCase {
         capture("15-chat-landing")
 
         tap(composer)
+        guard alertsClear() else { return XCTFail("Alert before typing.") }
         composer.typeText(copy.prompt)
         tap(app.buttons["v13-chat-dismiss-keyboard"])
         let send = app.buttons["v13-chat-send"]

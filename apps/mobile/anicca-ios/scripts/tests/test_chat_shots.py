@@ -30,7 +30,7 @@ class ChatShots(unittest.TestCase):
             "app.alerts.firstMatch.exists", "guard appeared", "!frame.isEmpty", "app.frame.contains(frame)",
             "welcome.exists && welcome.isEnabled && welcome.isHittable",
             "XCTNSPredicateExpectation(predicate: ready, object: nil)",
-            "XCTWaiter.wait(for: [expectation], timeout: 30) == .completed",
+            "XCTWaiter.wait(for: [expectation], timeout: 30) == .completed, alertsClear()",
             "welcome.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()",
         )
         self.assertEqual(welcome.count("timeout:"), 2)
@@ -58,6 +58,39 @@ class ChatShots(unittest.TestCase):
                    'tap(app.buttons["v13-menu-button"])', 'tap(app.buttons["v13-menu-close"])',
                    'tap(app.buttons["v13-gift"])', 'element("v13-growth-share").waitForExistence']
         positions = [listing.index(marker) for marker in markers]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_listing_cancels_only_known_simulator_sign_in_before_polling(self):
+        listing = (APP / "aniccaiosUITests/ScreenshotTests.swift").read_text().split("final class ChatListingTests", 1)[1]
+        self.assertEqual(listing.count("cancelListingSignInIfNeeded(app)"), 1)
+        self.assertLess(listing.index("cancelListingSignInIfNeeded(app)"), listing.index("welcome.waitForExistence"))
+        helper = listing.split("private func cancelListingSignInIfNeeded", 1)[1].split("#endif", 1)[0]
+        for piece in ("#if targetEnvironment(simulator)", "alerts.count == 1", "!app.alerts.firstMatch.exists",
+                      '"Sign in to Apple Account"', '"App Storeにサインイン"', 'format: "label IN %@"',
+                      '["Cancel", "キャンセル"]', "signIn.buttons.matching", "buttons.count == 1",
+                      "cancel.isHittable", "cancel.tap()", "signIn.waitForNonExistence",
+                      "!alerts.firstMatch.waitForExistence"):
+            self.assertIn(piece, helper)
+        self.assertEqual(helper.count(".tap()"), 1)
+        self.assertIn("guard alertsClear()", listing.split("tap(composer)", 1)[1].split("composer.typeText", 1)[0])
+        for forbidden in ("while ", "print(", "debugDescription", "CONTAINS", "Allow"):
+            self.assertNotIn(forbidden, helper)
+
+    def test_listing_guards_each_png_and_scrolls_only_if_needed(self):
+        listing = (APP / "aniccaiosUITests/ScreenshotTests.swift").read_text().split("final class ChatListingTests", 1)[1]
+        capture = listing.split("func capture(", 1)[1].split("let welcome =", 1)[0]
+        self.assertEqual(capture.count("guard alertsClear() else"), 2)
+        before, after = capture.split("XCUIScreen.main.screenshot()", 1)
+        self.assertIn("guard alertsClear() else", before)
+        self.assertLess(after.index("guard alertsClear() else"), after.index("XCTAttachment("))
+        clear = listing.split("func alertsClear()", 1)[1].split("}", 1)[0]
+        self.assertIn('!XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists', clear)
+        self.assertIn("!app.alerts.firstMatch.exists", clear)
+        consent = listing.split("let agree =", 1)[1].split("let composer =", 1)[0]
+        self.assertEqual(consent.count("swipeUp()"), 1)
+        steps = ["agree.label, copy.agree", "guard alertsClear()", "if !agree.isHittable", "swipeUp()",
+                 "agree.wait(for: \\.isHittable, toEqual: true", "agree.tap()"]
+        positions = [consent.index(step) for step in steps]
         self.assertEqual(positions, sorted(positions))
 
     def test_recover_only_named_native_pngs(self):
