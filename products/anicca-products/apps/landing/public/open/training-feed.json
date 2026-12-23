@@ -1,0 +1,680 @@
+{
+ "updated_at": "2026-12-19 20:49 JST",
+ "updated_at_iso": "2026-12-19T20:49:43.110921+09:00",
+ "policy": "LIVE_ONLY_NO_DRY_RUNS · ZERO_MOCKS · ZERO_PII",
+ "source_ledgers": [
+  "team/ontology/training-feed.jsonl",
+  "team/data/social-interventions.jsonl",
+  "team/metrics/SIM-GATE-LEDGER.jsonl",
+  "team/ontology/latest.json"
+ ],
+ "totals": {
+  "training_rows": 35,
+  "live_rows": 34,
+  "measured_reactions": 24,
+  "platforms_tracked": 8,
+  "platforms_with_live_closed_loop": 1
+ },
+ "platforms": [
+  {
+   "platform": "x",
+   "name": "X (Twitter)",
+   "ontology_connection": "live",
+   "intervention_loop_state": "LIVE_CLOSED_LOOP",
+   "live_interventions_logged": 34,
+   "measured_reactions": 24,
+   "total_training_rows": 34,
+   "latest_ts_jst": "2026-12-19 20:34:37 JST",
+   "dry_run_allowed": false
+  },
+  {
+   "platform": "bluesky",
+   "name": "Bluesky",
+   "ontology_connection": "live",
+   "intervention_loop_state": "CONNECTED_NO_LIVE_INTERVENTIONS_YET",
+   "live_interventions_logged": 0,
+   "measured_reactions": 0,
+   "total_training_rows": 0,
+   "latest_ts_jst": null,
+   "dry_run_allowed": false
+  },
+  {
+   "platform": "instagram",
+   "name": "Instagram",
+   "ontology_connection": "live",
+   "intervention_loop_state": "CONNECTED_NO_LIVE_INTERVENTIONS_YET",
+   "live_interventions_logged": 0,
+   "measured_reactions": 0,
+   "total_training_rows": 1,
+   "latest_ts_jst": "2026-12-13T12:10:00+09:00",
+   "dry_run_allowed": false
+  },
+  {
+   "platform": "threads",
+   "name": "Threads",
+   "ontology_connection": "live",
+   "intervention_loop_state": "CONNECTED_NO_LIVE_INTERVENTIONS_YET",
+   "live_interventions_logged": 0,
+   "measured_reactions": 0,
+   "total_training_rows": 0,
+   "latest_ts_jst": null,
+   "dry_run_allowed": false
+  },
+  {
+   "platform": "reddit",
+   "name": "Reddit",
+   "ontology_connection": "untracked",
+   "intervention_loop_state": "DISCONNECTED_OR_UNWIRED",
+   "live_interventions_logged": 0,
+   "measured_reactions": 0,
+   "total_training_rows": 0,
+   "latest_ts_jst": null,
+   "dry_run_allowed": false
+  },
+  {
+   "platform": "youtube",
+   "name": "YouTube",
+   "ontology_connection": "live",
+   "intervention_loop_state": "CONNECTED_NO_LIVE_INTERVENTIONS_YET",
+   "live_interventions_logged": 0,
+   "measured_reactions": 0,
+   "total_training_rows": 0,
+   "latest_ts_jst": null,
+   "dry_run_allowed": false
+  },
+  {
+   "platform": "tiktok",
+   "name": "TikTok",
+   "ontology_connection": "live",
+   "intervention_loop_state": "CONNECTED_NO_LIVE_INTERVENTIONS_YET",
+   "live_interventions_logged": 0,
+   "measured_reactions": 0,
+   "total_training_rows": 0,
+   "latest_ts_jst": null,
+   "dry_run_allowed": false
+  },
+  {
+   "platform": "mastodon",
+   "name": "Mastodon",
+   "ontology_connection": "live",
+   "intervention_loop_state": "CONNECTED_NO_LIVE_INTERVENTIONS_YET",
+   "live_interventions_logged": 0,
+   "measured_reactions": 0,
+   "total_training_rows": 0,
+   "latest_ts_jst": null,
+   "dry_run_allowed": false
+  }
+ ],
+ "recent_training_rows": [
+  {
+   "training_id": "rt-20261219-2034-i5",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "@diceai0",
+   "domain": "founder_community",
+   "ts_jst": "2026-12-19 20:34:37 JST",
+   "presim_score": 47.6,
+   "has_measured_reaction": false,
+   "reaction": null,
+   "public_artifact_url": "https://x.com/diceai0/status/2134251050798620879"
+  },
+  {
+   "training_id": "rt-20261219-2033-i4",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "@diceai0",
+   "domain": "indie_ui",
+   "ts_jst": "2026-12-19 20:33:22 JST",
+   "presim_score": 47.6,
+   "has_measured_reaction": false,
+   "reaction": null,
+   "public_artifact_url": "https://x.com/diceai0/status/2134250737458921533"
+  },
+  {
+   "training_id": "rt-20261219-2032-i3",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "@diceai0",
+   "domain": "hard_morning",
+   "ts_jst": "2026-12-19 20:32:10 JST",
+   "presim_score": 47.6,
+   "has_measured_reaction": false,
+   "reaction": null,
+   "public_artifact_url": "https://x.com/diceai0/status/2134250431719363055"
+  },
+  {
+   "training_id": "rt-20261219-2030-i2",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "@diceai0",
+   "domain": "insomnia_loop",
+   "ts_jst": "2026-12-19 20:30:59 JST",
+   "presim_score": 47.6,
+   "has_measured_reaction": false,
+   "reaction": null,
+   "public_artifact_url": "https://x.com/diceai0/status/2134250137807675879"
+  },
+  {
+   "training_id": "rt-20261219-2029-i1",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "@diceai0",
+   "domain": "nervous_system",
+   "ts_jst": "2026-12-19 20:29:56 JST",
+   "presim_score": 47.6,
+   "has_measured_reaction": false,
+   "reaction": null,
+   "public_artifact_url": "https://x.com/diceai0/status/2134249873062887856"
+  },
+  {
+   "training_id": "rt-20261219-1935-i5",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "@diceai0",
+   "domain": "indie_solo",
+   "ts_jst": "2026-12-19 19:35:42 JST",
+   "presim_score": 47.6,
+   "has_measured_reaction": true,
+   "reaction": {
+    "views": 2,
+    "likes": 0,
+    "replies": 0,
+    "checked_at_jst": "2026-12-19 20:26 JST"
+   },
+   "public_artifact_url": "https://x.com/diceai0/status/2134236222516244704"
+  },
+  {
+   "training_id": "rt-20261219-1934-i4",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "@diceai0",
+   "domain": "insomnia_loop",
+   "ts_jst": "2026-12-19 19:34:21 JST",
+   "presim_score": 48,
+   "has_measured_reaction": true,
+   "reaction": {
+    "views": 2,
+    "likes": 0,
+    "replies": 0,
+    "checked_at_jst": "2026-12-19 20:26 JST"
+   },
+   "public_artifact_url": "https://x.com/diceai0/status/2134235880756006959"
+  },
+  {
+   "training_id": "rt-20261219-1932-i3",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "@diceai0",
+   "domain": "insomnia_shift",
+   "ts_jst": "2026-12-19 19:32:59 JST",
+   "presim_score": 51.4,
+   "has_measured_reaction": true,
+   "reaction": {
+    "views": 1,
+    "likes": 0,
+    "replies": 0,
+    "checked_at_jst": "2026-12-19 20:26 JST"
+   },
+   "public_artifact_url": "https://x.com/diceai0/status/2134235536495927612"
+  },
+  {
+   "training_id": "rt-20261219-1931-i2",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "@diceai0",
+   "domain": "insomnia_pressure",
+   "ts_jst": "2026-12-19 19:31:36 JST",
+   "presim_score": 48,
+   "has_measured_reaction": true,
+   "reaction": {
+    "views": 1,
+    "likes": 0,
+    "replies": 0,
+    "checked_at_jst": "2026-12-19 20:26 JST"
+   },
+   "public_artifact_url": "https://x.com/diceai0/status/2134235189320564917"
+  },
+  {
+   "training_id": "rt-20261219-1930-i1",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "@diceai0",
+   "domain": "overwhelm_holiday",
+   "ts_jst": "2026-12-19 19:30:18 JST",
+   "presim_score": 47.6,
+   "has_measured_reaction": true,
+   "reaction": {
+    "views": 1,
+    "likes": 0,
+    "replies": 0,
+    "checked_at_jst": "2026-12-19 20:26 JST"
+   },
+   "public_artifact_url": "https://x.com/diceai0/status/2134234862672597230"
+  },
+  {
+   "training_id": "rt-20261219-1832-i5",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "@diceai0",
+   "domain": "overwhelm_pause",
+   "ts_jst": "2026-12-19 18:32:04 JST",
+   "presim_score": 49.7,
+   "has_measured_reaction": true,
+   "reaction": {
+    "impressions": 4,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0
+   },
+   "public_artifact_url": "https://x.com/diceai0/status/2134220209036927049"
+  },
+  {
+   "training_id": "rt-20261219-1830-i4",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "@diceai0",
+   "domain": "procrastination_start",
+   "ts_jst": "2026-12-19 18:30:52 JST",
+   "presim_score": 50.3,
+   "has_measured_reaction": true,
+   "reaction": {
+    "impressions": 1,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0
+   },
+   "public_artifact_url": "https://x.com/diceai0/status/2134219909316100560"
+  },
+  {
+   "training_id": "rt-20261219-1829-i3",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "@diceai0",
+   "domain": "insomnia_hunger",
+   "ts_jst": "2026-12-19 18:29:40 JST",
+   "presim_score": 53.5,
+   "has_measured_reaction": true,
+   "reaction": {
+    "impressions": 2,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0
+   },
+   "public_artifact_url": "https://x.com/diceai0/status/2134219605149147143"
+  },
+  {
+   "training_id": "rt-20261219-1828-i1",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "@diceai0",
+   "domain": "insomnia_shift",
+   "ts_jst": "2026-12-19 18:28:09 JST",
+   "presim_score": 52,
+   "has_measured_reaction": true,
+   "reaction": {
+    "impressions": 2,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0
+   },
+   "public_artifact_url": "https://x.com/diceai0/status/2134219225585877237"
+  },
+  {
+   "training_id": "rt-20261219-1728-i5",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "@diceai0",
+   "domain": "insomnia_reset",
+   "ts_jst": "2026-12-19 17:28:56 JST",
+   "presim_score": 50,
+   "has_measured_reaction": true,
+   "reaction": {
+    "impressions": 4,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0
+   },
+   "public_artifact_url": "https://x.com/diceai0/status/2134204321927438729"
+  },
+  {
+   "training_id": "rt-20261219-1727-i4",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "@diceai0",
+   "domain": "procrastination_start",
+   "ts_jst": "2026-12-19 17:27:28 JST",
+   "presim_score": 50,
+   "has_measured_reaction": true,
+   "reaction": {
+    "impressions": 2,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0
+   },
+   "public_artifact_url": "https://x.com/diceai0/status/2134203953307070802"
+  },
+  {
+   "training_id": "rt-20261219-1726-i3",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "@diceai0",
+   "domain": "overwhelm_pause",
+   "ts_jst": "2026-12-19 17:26:05 JST",
+   "presim_score": 53.1,
+   "has_measured_reaction": true,
+   "reaction": {
+    "impressions": 2,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0
+   },
+   "public_artifact_url": "https://x.com/diceai0/status/2134203603657040148"
+  },
+  {
+   "training_id": "rt-20261219-1724-i2",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "@diceai0",
+   "domain": "insomnia_loop",
+   "ts_jst": "2026-12-19 17:24:40 JST",
+   "presim_score": 50.5,
+   "has_measured_reaction": true,
+   "reaction": {
+    "impressions": 3,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0
+   },
+   "public_artifact_url": "https://x.com/diceai0/status/2134203247577763862"
+  },
+  {
+   "training_id": "rt-20261219-1723-i1",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "@diceai0",
+   "domain": "insomnia_pressure",
+   "ts_jst": "2026-12-19 17:23:16 JST",
+   "presim_score": 50.9,
+   "has_measured_reaction": true,
+   "reaction": {
+    "impressions": 2,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0
+   },
+   "public_artifact_url": "https://x.com/diceai0/status/2134202896011129209"
+  },
+  {
+   "training_id": "rt-20261219-1631-i5",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "@diceai0",
+   "domain": "finals_overwhelm",
+   "ts_jst": "2026-12-19 16:31:46 JST",
+   "presim_score": 48,
+   "has_measured_reaction": true,
+   "reaction": {
+    "impressions": 2,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0
+   },
+   "public_artifact_url": "https://x.com/diceai0/status/2134189935972561003"
+  },
+  {
+   "training_id": "rt-20261219-1630-i4",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "@diceai0",
+   "domain": "inbox_overwhelm",
+   "ts_jst": "2026-12-19 16:30:35 JST",
+   "presim_score": 47.6,
+   "has_measured_reaction": true,
+   "reaction": {
+    "impressions": 1,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0
+   },
+   "public_artifact_url": "https://x.com/diceai0/status/2134189635513581903"
+  },
+  {
+   "training_id": "rt-20261219-1629-i3",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "@diceai0",
+   "domain": "creative_burnout_focus",
+   "ts_jst": "2026-12-19 16:29:26 JST",
+   "presim_score": 47.6,
+   "has_measured_reaction": true,
+   "reaction": {
+    "impressions": 1,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0
+   },
+   "public_artifact_url": "https://x.com/diceai0/status/2134189347578495142"
+  },
+  {
+   "training_id": "rt-20261219-1628-i2",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "@diceai0",
+   "domain": "bedtime_doomscrolling",
+   "ts_jst": "2026-12-19 16:28:12 JST",
+   "presim_score": 51.4,
+   "has_measured_reaction": true,
+   "reaction": {
+    "impressions": 1,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0
+   },
+   "public_artifact_url": "https://x.com/diceai0/status/2134189037388751006"
+  },
+  {
+   "training_id": "rt-20261219-1628-i1",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "@diceai0",
+   "domain": "insomnia_pressure",
+   "ts_jst": "2026-12-19 16:28:00 JST",
+   "presim_score": 52.1,
+   "has_measured_reaction": true,
+   "reaction": {
+    "impressions": 1,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0
+   },
+   "public_artifact_url": "https://x.com/diceai0/status/2134188987874939367"
+  },
+  {
+   "training_id": "int-20261213-instagram-anicca.en-2100-01",
+   "source_ledger": "team/metrics/SIM-GATE-LEDGER.jsonl",
+   "mode": "LIVE_PREREG",
+   "platform": "instagram",
+   "account": "instagram/anicca.en",
+   "domain": "clinging to today's failure / replaying conversations (obsession)",
+   "ts_jst": "2026-12-13T12:10:00+09:00",
+   "presim_score": 0.5,
+   "has_measured_reaction": false,
+   "reaction": null,
+   "public_artifact_url": null
+  },
+  {
+   "training_id": "si-1",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "anicca",
+   "domain": "general",
+   "ts_jst": null,
+   "presim_score": null,
+   "has_measured_reaction": false,
+   "reaction": null,
+   "public_artifact_url": null
+  },
+  {
+   "training_id": "si-2",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "anicca",
+   "domain": "general",
+   "ts_jst": null,
+   "presim_score": null,
+   "has_measured_reaction": false,
+   "reaction": null,
+   "public_artifact_url": null
+  },
+  {
+   "training_id": "si-3",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "anicca",
+   "domain": "general",
+   "ts_jst": null,
+   "presim_score": null,
+   "has_measured_reaction": false,
+   "reaction": null,
+   "public_artifact_url": null
+  },
+  {
+   "training_id": "si-4",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "anicca",
+   "domain": "general",
+   "ts_jst": null,
+   "presim_score": null,
+   "has_measured_reaction": false,
+   "reaction": null,
+   "public_artifact_url": null
+  },
+  {
+   "training_id": "si-5",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "anicca",
+   "domain": "general",
+   "ts_jst": null,
+   "presim_score": null,
+   "has_measured_reaction": false,
+   "reaction": null,
+   "public_artifact_url": null
+  },
+  {
+   "training_id": "si-6",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "anicca",
+   "domain": "general",
+   "ts_jst": null,
+   "presim_score": null,
+   "has_measured_reaction": true,
+   "reaction": {
+    "views": 1,
+    "likes": 0,
+    "replies": 0
+   },
+   "public_artifact_url": null
+  },
+  {
+   "training_id": "si-7",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "anicca",
+   "domain": "general",
+   "ts_jst": null,
+   "presim_score": null,
+   "has_measured_reaction": true,
+   "reaction": {
+    "views": 1,
+    "likes": 0,
+    "replies": 0
+   },
+   "public_artifact_url": null
+  },
+  {
+   "training_id": "si-8",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "anicca",
+   "domain": "general",
+   "ts_jst": null,
+   "presim_score": null,
+   "has_measured_reaction": true,
+   "reaction": {
+    "views": 1,
+    "likes": 0,
+    "replies": 0
+   },
+   "public_artifact_url": null
+  },
+  {
+   "training_id": "si-9",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "anicca",
+   "domain": "general",
+   "ts_jst": null,
+   "presim_score": null,
+   "has_measured_reaction": true,
+   "reaction": {
+    "views": 2,
+    "likes": 0,
+    "replies": 0
+   },
+   "public_artifact_url": null
+  },
+  {
+   "training_id": "si-10",
+   "source_ledger": "team/data/social-interventions.jsonl",
+   "mode": "LIVE",
+   "platform": "x",
+   "account": "anicca",
+   "domain": "general",
+   "ts_jst": null,
+   "presim_score": null,
+   "has_measured_reaction": true,
+   "reaction": {
+    "views": 4,
+    "likes": 0,
+    "replies": 0
+   },
+   "public_artifact_url": null
+  }
+ ]
+}

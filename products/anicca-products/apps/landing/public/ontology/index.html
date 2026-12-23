@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Anicca Live Ontology &amp; Real-Time Bluesky Intervention Graph</title>
+<meta name="description" content="The most transparent ontology in the world: live Anicca production ontology graph, platform freshness, and real-time Bluesky Jetstream closed-loop intervention monitor. Zero mocks, zero PII." />
+<style>
+  :root {
+    --bg: #0b0d12; --surface: #121620; --surface-2: #181e2c; --border: #252e42;
+    --text: #eef2ff; --muted: #93a0ba; --accent: #6ee7b7; --accent-2: #60a5fa;
+    --warn: #fbbf24; --danger: #f87171; --purple: #c084fc;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.5; }
+  a { color: var(--accent-2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 24px 20px 64px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 24px; }
+  h1 { margin: 0 0 6px; font-size: 1.75rem; letter-spacing: -0.02em; }
+  .sub { margin: 0; color: var(--muted); max-width: 760px; font-size: 0.95rem; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 0.75rem; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; }
+  .dot.live { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .dot.warn { background: var(--warn); }
+  .dot.err { background: var(--danger); }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, .btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; font-size: 0.85rem; cursor: pointer; font-family: var(--sans); display: inline-flex; align-items: center; gap: 6px; }
+  button:hover, .btn:hover { border-color: var(--accent-2); text-decoration: none; }
+  button.primary { background: #133128; border-color: var(--accent); color: var(--accent); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .kpi-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-val { font-family: var(--mono); font-size: 1.5rem; font-weight: 700; margin: 4px 0 2px; }
+  .kpi-sub { font-size: 0.78rem; color: var(--muted); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 360px; gap: 16px; margin-bottom: 24px; }
+  @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 24px; }
+  .card h2 { margin: 0 0 8px; font-size: 1.15rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .card-desc { margin: 0 0 14px; color: var(--muted); font-size: 0.88rem; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  input[type="search"] { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; font-size: 0.85rem; min-width: 220px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .pill { font-family: var(--mono); font-size: 0.74rem; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; user-select: none; opacity: 0.45; }
+  .pill.active { opacity: 1; border-color: var(--accent-2); }
+  .swatch { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  #graph-wrap { position: relative; background: #07090d; border: 1px solid var(--border); border-radius: 10px; height: 560px; overflow: hidden; }
+  #graph-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+  #graph-canvas:active { cursor: grabbing; }
+  .graph-hint { position: absolute; left: 10px; bottom: 10px; font-family: var(--mono); font-size: 0.72rem; color: var(--muted); background: rgba(11,13,18,0.82); padding: 4px 8px; border-radius: 6px; pointer-events: none; }
+  .inspector { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; height: 676px; overflow-y: auto; }
+  .inspector h3 { margin: 0 0 8px; font-size: 1rem; }
+  .kv { font-family: var(--mono); font-size: 0.78rem; margin-bottom: 12px; }
+  .kv div { padding: 4px 0; border-bottom: 1px solid #1c2333; word-break: break-word; }
+  .kv span { color: var(--muted); display: inline-block; min-width: 82px; }
+  .edge-list { list-style: none; padding: 0; margin: 0; font-family: var(--mono); font-size: 0.76rem; }
+  .edge-list li { padding: 6px 8px; border-bottom: 1px solid #1c2333; display: flex; justify-content: space-between; gap: 8px; }
+  .edge-type { color: var(--accent); font-weight: 600; }
+  .pipeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0; }
+  .stage { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .stage-num { font-family: var(--mono); font-size: 0.72rem; color: var(--accent-2); text-transform: uppercase; }
+  .stage-title { font-weight: 600; font-size: 0.95rem; margin: 2px 0 8px; }
+  .stage-stat { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); margin: 3px 0; }
+  .stage-stat strong { color: var(--text); }
+  .log-box { background: #07090d; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-family: var(--mono); font-size: 0.76rem; max-height: 220px; overflow-y: auto; color: #cbd5e1; }
+  .log-row { padding: 3px 0; border-bottom: 1px solid #141925; }
+  .log-row .cls { color: var(--warn); font-weight: 600; }
+  .log-row .gate { color: var(--accent); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: 0.78rem; }
+  th { color: var(--muted); font-weight: 600; }
+  td.name-col { font-family: var(--sans); font-weight: 500; }
+  .tag { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.72rem; background: var(--surface-2); border: 1px solid var(--border); }
+  .tag.live { border-color: var(--accent); color: var(--accent); }
+  .tag.warn { border-color: var(--warn); color: var(--warn); }
+  .tag.dead { border-color: var(--danger); color: var(--danger); }
+  .bars { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .bar-chip { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-family: var(--mono); font-size: 0.76rem; }
+  footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.8rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Anicca Live Ontology, All-Platform Interventions &amp; Incremental Training Feed</h1>
+      <p class="sub">
+        The world&#39;s most transparent live ontology. Every object, link, platform freshness rate, and Bluesky Jetstream intervention telemetry reading on this page comes directly from live production feeds. <strong>Zero mock data. Zero hardcoded triples. Zero PII.</strong>
+      </p>
+      <div class="badges">
+        <span class="badge"><span id="onto-dot" class="dot"></span>Ontology: <span id="onto-updated">loading...</span></span>
+        <span class="badge"><span id="loop-dot" class="dot"></span>Intervention Loop: <span id="loop-updated">loading...</span></span>
+        <span class="badge"><span id="train-dot" class="dot"></span>Training Feed: <span id="train-updated">loading...</span></span>
+        <span class="badge"><span id="ws-dot" class="dot"></span>Live Browser Jetstream: <span id="ws-status">idle</span></span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btn-refresh" type="button">Refresh Live JSON</button>
+      <a class="btn" href="/open/ontology-graph.json" target="_blank" rel="noopener">ontology-graph.json</a>
+      <a class="btn" href="/open/intervention-loop.json" target="_blank" rel="noopener">intervention-loop.json</a>
+      <a class="btn" href="/open/training-feed.json" target="_blank" rel="noopener">training-feed.json</a>
+      <a class="btn" href="/open" target="_blank" rel="noopener">/open Dashboard</a>
+      <a class="btn" href="https://github.com/Daisuke134/anicca-ops-open" target="_blank" rel="noopener">Open Mirror (GitHub)</a>
+    </div>
+  </header>
+  <section class="kpis" id="kpi-strip">
+    <div class="kpi"><div class="kpi-label">Ontology Objects</div><div class="kpi-val" id="k-objects">-</div><div class="kpi-sub" id="k-nodes-sub">loading...</div></div>
+    <div class="kpi"><div class="kpi-label">Ontology Links</div><div class="kpi-val" id="k-links">-</div><div class="kpi-sub" id="k-edges-sub">loading...</div></div>
+    <div class="kpi"><div class="kpi-label">Graph Integrity</div><div class="kpi-val" id="k-integrity">-</div><div class="kpi-sub" id="k-dangling-sub">errors / dangling</div></div>
+    <div class="kpi"><div class="kpi-label">Observation Freshness</div><div class="kpi-val" id="k-fresh">-</div><div class="kpi-sub" id="k-fresh-sub">fresh vs disconnected</div></div>
+    <div class="kpi"><div class="kpi-label">Fully Connected Surfaces</div><div class="kpi-val" id="k-connected">-</div><div class="kpi-sub">sim-gate + id + actual</div></div>
+    <div class="kpi"><div class="kpi-label">Bluesky Signals / min</div><div class="kpi-val" id="k-bsky-spm">-</div><div class="kpi-sub" id="k-bsky-sub">server 60s sample</div></div>
+  </section>
+  <div class="grid-2">
+    <section class="card" style="margin-bottom:0">
+      <h2>
+        <span>Interactive Production Ontology Graph</span>
+        <span style="font-family:var(--mono);font-size:0.78rem;color:var(--muted)" id="graph-count">loading...</span>
+      </h2>
+      <p class="card-desc">Live nodes and aggregate hubs from <code>/open/ontology-graph.json</code> (built from <code>team/ontology/latest.json</code>). Click any node to inspect its live edges; toggle types or search to filter.</p>
+      <div class="toolbar">
+        <input id="node-search" type="search" placeholder="Search node name, id, or status..." />
+        <button id="btn-reset-view" type="button">Reset View</button>
+        <button id="btn-toggle-all" type="button">Toggle All Types</button>
+      </div>
+      <div class="pills" id="type-pills"></div>
+      <div id="graph-wrap">
+        <canvas id="graph-canvas"></canvas>
+        <div class="graph-hint">Drag nodes or canvas | Scroll to zoom | Click node to inspect</div>
+      </div>
+      <div class="bars" id="link-type-bars"></div>
+    </section>
+    <aside class="inspector" id="inspector">
+      <h3>Node Inspector</h3>
+      <p class="card-desc" id="insp-empty">Click any node in the graph to inspect its live ontology attributes and edges.</p>
+      <div id="insp-body" style="display:none">
+        <div class="kv" id="insp-kv"></div>
+        <h3 style="margin-top:12px">Connected Edges (<span id="insp-edge-count">0</span>)</h3>
+        <ul class="edge-list" id="insp-edges"></ul>
+      </div>
+    </aside>
+  </div>
+  <section class="card">
+    <h2>
+      <span>All-Platform Live Interventions Matrix (Live Only · NO DRY RUNS)</span>
+      <span class="tag live" id="mp-summary">loading...</span>
+    </h2>
+    <p class="card-desc">
+      Real-time suffering &amp; obsession interventions tracked across <strong>all platforms</strong> (X, Bluesky, Instagram, Threads, Reddit, YouTube, TikTok, Mastodon). Dry runs are prohibited (<code>dry_run_allowed: false</code>). Disconnected or unwired platforms are shown honestly as 0 until live interventions fire.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Platform</th>
+            <th>Ontology Conn</th>
+            <th>Intervention Loop State</th>
+            <th>Live Interventions</th>
+            <th>Measured Reactions</th>
+            <th>Training Rows</th>
+            <th>Latest Live (JST)</th>
+            <th>Policy</th>
+          </tr>
+        </thead>
+        <tbody id="mp-tbody"><tr><td colspan="8">loading /open/training-feed.json...</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>
+      <span>Incremental Training Data Feed (Ontology Continuous Improvement Ledger)</span>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input id="train-search" type="search" placeholder="Filter by platform, domain, id..." />
+        <a class="btn" href="/open/training-feed.json" target="_blank" rel="noopener">Raw Feed JSON</a>
+      </div>
+    </h2>
+    <p class="card-desc">
+      Every live intervention result and measured user reaction flows into <code>team/ontology/training-feed.jsonl</code> (published to <code>/open/training-feed.json</code>) as incremental training data for recursive self-improvement. Zero synthetic/mock rows; all third-party handles and raw texts stripped.
+    </p>
+    <div class="kpis" style="margin-bottom:14px">
+      <div class="kpi"><div class="kpi-label">Training Rows</div><div class="kpi-val" id="t-rows">-</div><div class="kpi-sub">real production ledger</div></div>
+      <div class="kpi"><div class="kpi-label">Live Interventions</div><div class="kpi-val" id="t-live">-</div><div class="kpi-sub">dry_run: false only</div></div>
+      <div class="kpi"><div class="kpi-label">Measured Reactions</div><div class="kpi-val" id="t-measured">-</div><div class="kpi-sub">joined real outcomes</div></div>
+      <div class="kpi"><div class="kpi-label">Closed-Loop Platforms</div><div class="kpi-val" id="t-closed">-</div><div class="kpi-sub">of 8 target platforms</div></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp (JST)</th>
+            <th>Platform</th>
+            <th>Mode</th>
+            <th>Domain / Dukkha</th>
+            <th>Presim Score</th>
+            <th>Measured Reaction</th>
+            <th>Public Receipt</th>
+          </tr>
+        </thead>
+        <tbody id="train-tbody"><tr><td colspan="7">loading /open/training-feed.json...</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>
+      <span>Bluesky Closed-Loop Real-Time Intervention Demo</span>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button id="btn-ws-toggle" class="primary" type="button">Start Live Jetstream (30s)</button>
+        <button id="btn-ws-stop" type="button" disabled>Stop Stream</button>
+      </div>
+    </h2>
+    <p class="card-desc">
+      Connects directly from your browser to Bluesky&#39;s public Jetstream WebSocket (<code>app.bsky.feed.post</code>) using the exact production classifier (<code>bsky-jetstream-shadow-heuristic-v0</code>), alongside the hourly server snapshot (<code>/open/intervention-loop.json</code>) and live public Anicca Bluesky channels via <code>public.api.bsky.app</code>. <strong>Strict PII policy:</strong> raw post text, DIDs, handles, and URIs of third-party users are never stored or rendered.
+    </p>
+    <div class="pipeline">
+      <div class="stage"><div class="stage-num">Stage 1 · Ingest</div><div class="stage-title">Bluesky Jetstream Firehose</div><div class="stage-stat">Server 60s msgs: <strong id="p-srv-msgs">-</strong></div><div class="stage-stat">Server EN posts: <strong id="p-srv-en">-</strong></div><div class="stage-stat">Browser live msgs: <strong id="p-ws-msgs">0</strong></div><div class="stage-stat">Browser EN posts: <strong id="p-ws-en">0</strong></div></div>
+      <div class="stage"><div class="stage-num">Stage 2 · Ontology Classify</div><div class="stage-title">Dukkha Signal Heuristic v0</div><div class="stage-stat">Server signals: <strong id="p-srv-sig">-</strong></div><div class="stage-stat">Server classes: <strong id="p-srv-cls">-</strong></div><div class="stage-stat">Browser live signals: <strong id="p-ws-sig">0</strong></div><div class="stage-stat">Browser classes: <strong id="p-ws-cls">none yet</strong></div></div>
+      <div class="stage"><div class="stage-num">Stage 3 · Safety &amp; Silence Gate</div><div class="stage-title">Opt-In &amp; Crisis Protection</div><div class="stage-stat">Silence Gate: <strong id="p-gate">-</strong></div><div class="stage-stat">Crisis flagged (srv/ws): <strong id="p-crisis">-</strong></div><div class="stage-stat">Daemon state: <strong id="p-daemon">-</strong></div></div>
+      <div class="stage"><div class="stage-num">Stage 4 · Dispatch</div><div class="stage-title">Anicca Bluesky Channels</div><div class="stage-stat">Auto-replies sent: <strong id="p-replies">-</strong></div><div class="stage-stat">Live public feeds: <strong id="p-bsky-feeds">checking...</strong></div><div class="stage-stat" id="p-bsky-latest" style="font-size:0.74rem"></div></div>
+      <div class="stage"><div class="stage-num">Stage 5 · Closed Loop</div><div class="stage-title">Outcomes &amp; Sim-Gate</div><div class="stage-stat">Real outcomes measured: <strong id="p-outcomes">-</strong></div><div class="stage-stat">Open predictions: <strong id="p-pred-open">-</strong></div><div class="stage-stat">Resolved predictions: <strong id="p-pred-res">-</strong></div><div class="stage-stat">Sim-gate prereg: <strong id="p-simgate">-</strong></div></div>
+    </div>
+    <div class="log-box" id="ws-log"><div class="log-row">Anonymized real-time Jetstream telemetry log ready.</div></div>
+  </section>
+  <section class="card">
+    <h2><span>All Production Platforms &amp; Observation Freshness (<span id="plat-count">0</span>)</span><input id="plat-search" type="search" placeholder="Filter platforms..." /></h2>
+    <p class="card-desc">Every platform tracked in Anicca&#39;s ontology with live channel counts, observation freshness, and disconnection status. Unmeasured stays unmeasured.</p>
+    <div class="table-wrap"><table><thead><tr><th>Platform</th><th>Kind</th><th>Connection</th><th>Channels</th><th>Observations</th><th>Fresh</th><th>Disconnected</th><th>Fresh Rate</th></tr></thead><tbody id="plat-tbody"></tbody></table></div>
+  </section>
+  <footer>
+    <div>Source: <code>/open/ontology-graph.json</code> &amp; <code>/open/intervention-loop.json</code> (Daisuke134/anicca-ops hourly publish).</div>
+    <div>Zero mocks | Zero fabricated triples | Zero PII | Public Bluesky API &amp; Jetstream telemetry only.</div>
+  </footer>
+</div>
+<script>
+(() => {
+  "use strict";
+  const TYPE_COLORS = {
+    Company: "#f8fafc", Product: "#60a5fa", Agent: "#6ee7b7", Platform: "#c084fc",
+    Channel: "#38bdf8", Being: "#f472b6", RevenueStream: "#fbbf24", Tool: "#a78bfa",
+    Modality: "#2dd4bf", Stimulus: "#fb923c", Response: "#34d399",
+    MetricObservation: "#818cf8", Blocker: "#f87171"
+  };
+  const KEYWORDS = [
+    [/\bspiral(?:ing|led)?\b/i, "rumination", 0.7],
+    [/\bcan'?t (?:stop thinking|sleep)\b/i, "rumination", 0.6],
+    [/\boverthink(?:ing)?\b/i, "rumination", 0.5],
+    [/\bpanic attack\b/i, "health_fear", 0.8],
+    [/\banxious\b|\banxiety\b/i, "health_fear", 0.6],
+    [/\boverwhelmed\b/i, "aversion", 0.6],
+    [/\bso stressed\b|\bstressed out\b/i, "aversion", 0.5],
+    [/\bburn(?:ed|t) out\b|\bburnout\b/i, "aversion", 0.6],
+    [/\blonely\b/i, "clinging_to_person", 0.6],
+    [/\bi feel (?:like )?(?:a failure|worthless|useless)\b/i, "self_image", 0.8],
+    [/\bcraving\b|\brelapse[d]?\b/i, "craving", 0.6]
+  ];
+  const CRISIS_RE = /\b(kill myself|end my life|want to die|suicid\w*|self[- ]harm|hurt myself)\b/i;
+  const ANICCA_BSKY_HANDLES = ["aniccaapp.bsky.social", "anicca-affirm.bsky.social", "lifemanagerapp.bsky.social", "lifemanager-jp.bsky.social"];
+  const state = {
+    onto: null, loop: null, train: null, activeTypes: new Set(), search: "", platSearch: "", trainSearch: "",
+    selectedNodeId: null, nodes: [], edges: [], nodeMap: new Map(),
+    cam: { x: 0, y: 0, scale: 1 }, draggingNode: null, panning: false, lastMouse: { x: 0, y: 0 },
+    ws: null, wsTimer: null, wsStats: { msgs: 0, posts: 0, en: 0, signals: 0, crisis: 0, byClass: {} }
+  };
+  const $ = (id) => document.getElementById(id);
+  const fmtNum = (n) => (typeof n === "number" ? n.toLocaleString() : "-");
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+  async function loadLiveData() {
+    const bust = "?t=" + Date.now();
+    try {
+      const [ontoRes, loopRes, trainRes] = await Promise.all([
+        fetch("/open/ontology-graph.json" + bust, { cache: "no-store" }),
+        fetch("/open/intervention-loop.json" + bust, { cache: "no-store" }),
+        fetch("/open/training-feed.json" + bust, { cache: "no-store" })
+      ]);
+      if (!ontoRes.ok) throw new Error("ontology-graph.json HTTP " + ontoRes.status);
+      if (!loopRes.ok) throw new Error("intervention-loop.json HTTP " + loopRes.status);
+      state.onto = await ontoRes.json();
+      state.loop = await loopRes.json();
+      if (trainRes.ok) { state.train = await trainRes.json(); }
+      renderOntology();
+      renderLoop();
+      renderTrainingFeed();
+    } catch (err) {
+      $("onto-updated").textContent = "fetch error: " + err.message;
+      $("onto-dot").className = "dot err";
+    }
+  }
+  function renderOntology() {
+    const d = state.onto; if (!d) return;
+    $("onto-updated").textContent = d.updated_at || "unknown";
+    $("onto-dot").className = "dot live";
+    const t = d.totals || {};
+    $("k-objects").textContent = fmtNum(t.objects);
+    $("k-nodes-sub").textContent = fmtNum((d.nodes || []).length) + " visible nodes/hubs";
+    $("k-links").textContent = fmtNum(t.links);
+    $("k-edges-sub").textContent = fmtNum((d.edges || []).length) + " aggregated edges";
+    $("k-integrity").textContent = String(t.integrity_errors ?? "-") + " / " + String(t.dangling_links ?? "-");
+    const obs = t.observations_by_freshness || {};
+    const fresh = obs.fresh || 0, disc = obs.disconnected || 0, obsTotal = fresh + disc;
+    $("k-fresh").textContent = obsTotal ? Math.round((fresh / obsTotal) * 100) + "%" : "-";
+    $("k-fresh-sub").textContent = fmtNum(fresh) + " fresh | " + fmtNum(disc) + " disconnected";
+    $("k-connected").textContent = fmtNum(t.fully_connected_surfaces ?? 0);
+    const lb = t.links_by_type || {};
+    $("link-type-bars").innerHTML = Object.entries(lb).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
+      "<div class=\"bar-chip\"><span style=\"color:var(--accent)\">" + esc(k) + "</span>: " + fmtNum(v) + "</div>"
+    ).join("");
+    const types = Array.from(new Set((d.nodes || []).map((n) => n.type))).sort();
+    if (state.activeTypes.size === 0) types.forEach((tp) => state.activeTypes.add(tp));
+    const counts = {};
+    (d.nodes || []).forEach((n) => { counts[n.type] = (counts[n.type] || 0) + 1; });
+    $("type-pills").innerHTML = types.map((tp) => {
+      const col = TYPE_COLORS[tp] || "#94a3b8";
+      const active = state.activeTypes.has(tp) ? "active" : "";
+      return "<span class=\"pill " + active + "\" data-type=\"" + esc(tp) + "\"><span class=\"swatch\" style=\"background:" + col + "\"></span>" + esc(tp) + " (" + (counts[tp] || 0) + ")</span>";
+    }).join("");
+    $("type-pills").querySelectorAll(".pill").forEach((el) => {
+      el.addEventListener("click", () => {
+        const tp = el.getAttribute("data-type");
+        if (state.activeTypes.has(tp)) state.activeTypes.delete(tp); else state.activeTypes.add(tp);
+        renderOntology();
+      });
+    });
+    buildGraphLayout();
+    renderPlatforms();
+  }
+  function renderLoop() {
+    const l = state.loop; if (!l) return;
+    $("loop-updated").textContent = (l.status || "?") + " | " + (l.updated_at || "unknown");
+    $("loop-dot").className = l.status === "RUNNING" ? "dot live" : "dot warn";
+    const js = l.jetstream_sample || {};
+    $("k-bsky-spm").textContent = js.signals_per_min != null ? String(js.signals_per_min) : "-";
+    $("k-bsky-sub").textContent = "dukkha/min: " + String(js.dukkha_per_min ?? "-") + " (" + String(js.window_seconds ?? "?") + "s)";
+    $("p-srv-msgs").textContent = fmtNum(js.messages_seen);
+    $("p-srv-en").textContent = fmtNum(js.en_posts_seen);
+    $("p-srv-sig").textContent = fmtNum(js.distress_signals);
+    const byCls = js.by_class || {};
+    $("p-srv-cls").textContent = Object.entries(byCls).map(([k, v]) => k + ":" + v).join(", ") || "none";
+    const iv = l.interventions || {};
+    $("p-gate").textContent = iv.silence_gate ? (iv.silence_gate.startsWith("ON") ? "ON (opt-in only)" : iv.silence_gate) : "-";
+    $("p-crisis").textContent = String(js.crisis_flagged ?? 0) + " / " + String(state.wsStats.crisis);
+    $("p-daemon").textContent = (l.daemon && l.daemon.state) ? l.daemon.state : "-";
+    $("p-replies").textContent = fmtNum(iv.replies_sent ?? 0);
+    $("p-outcomes").textContent = fmtNum(iv.real_outcomes_measured ?? 0);
+    const pr = l.predictions || {};
+    $("p-pred-open").textContent = fmtNum(pr.registry_open);
+    $("p-pred-res").textContent = fmtNum(pr.registry_resolved_recent);
+    $("p-simgate").textContent = fmtNum(pr.sim_gate_preregistrations);
+  }
+  async function loadPublicBlueskyChannels() {
+    const results = await Promise.all(ANICCA_BSKY_HANDLES.map(async (handle) => {
+      try {
+        const r = await fetch("https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=" + encodeURIComponent(handle) + "&limit=1");
+        if (!r.ok) return { handle, ok: false };
+        const data = await r.json();
+        const latest = data.feed && data.feed[0] && data.feed[0].post && data.feed[0].post.record && data.feed[0].post.record.createdAt;
+        return { handle, ok: true, latest: latest ? latest.slice(0, 10) : "0 posts" };
+      } catch (_) { return { handle, ok: false }; }
+    }));
+    const okCount = results.filter((x) => x.ok).length;
+    $("p-bsky-feeds").textContent = okCount + "/" + results.length + " reachable";
+    $("p-bsky-latest").innerHTML = results.map((x) => x.ok
+      ? "<a href=\"https://bsky.app/profile/" + encodeURIComponent(x.handle) + "\" target=\"_blank\" rel=\"noopener\">" + esc(x.handle.replace(".bsky.social", "")) + "</a> (" + esc(x.latest) + ")"
+      : esc(x.handle) + " (err)"
+    ).join(" | ");
+  }
+  function renderTrainingFeed() {
+    const tf = state.train;
+    if (!tf) {
+      $("train-updated").textContent = "feed pending";
+      $("train-dot").className = "dot warn";
+      return;
+    }
+    $("train-updated").textContent = (tf.updated_at || "live") + " (" + fmtNum((tf.totals || {}).training_rows) + " rows)";
+    $("train-dot").className = "dot live";
+    const tot = tf.totals || {};
+    $("t-rows").textContent = fmtNum(tot.training_rows);
+    $("t-live").textContent = fmtNum(tot.live_rows);
+    $("t-measured").textContent = fmtNum(tot.measured_reactions);
+    $("t-closed").textContent = String(tot.platforms_with_live_closed_loop ?? 0) + " / " + String(tot.platforms_tracked ?? 8);
+    $("mp-summary").textContent = String(tot.platforms_with_live_closed_loop ?? 0) + "/" + String(tot.platforms_tracked ?? 8) + " LIVE CLOSED LOOP · NO DRY RUNS";
+
+    const plats = tf.platforms || [];
+    $("mp-tbody").innerHTML = plats.map((p) => {
+      const st = p.intervention_loop_state || "UNKNOWN";
+      const cls = st === "LIVE_CLOSED_LOOP" ? "live" : (st.startsWith("LIVE") ? "warn" : "dead");
+      return "<tr>"
+        + "<td class=\"name-col\">" + esc(p.name) + "</td>"
+        + "<td>" + esc(p.ontology_connection) + "</td>"
+        + "<td><span class=\"tag " + cls + "\">" + esc(st) + "</span></td>"
+        + "<td>" + fmtNum(p.live_interventions_logged) + "</td>"
+        + "<td>" + fmtNum(p.measured_reactions) + "</td>"
+        + "<td>" + fmtNum(p.total_training_rows) + "</td>"
+        + "<td>" + esc(p.latest_ts_jst || "-") + "</td>"
+        + "<td><span class=\"tag live\">LIVE ONLY</span></td>"
+        + "</tr>";
+    }).join("");
+
+    const q = state.trainSearch.trim().toLowerCase();
+    const rows = (tf.recent_training_rows || []).filter((r) =>
+      !q || (r.platform || "").toLowerCase().includes(q) || (r.domain || "").toLowerCase().includes(q) || (r.training_id || "").toLowerCase().includes(q)
+    );
+    $("train-tbody").innerHTML = rows.map((r) => {
+      const rx = r.reaction ? Object.entries(r.reaction).filter(([k]) => !k.startsWith("checked_at")).map(([k, v]) => k + ":" + v).join(" ") : "awaiting readback";
+      const link = r.public_artifact_url ? "<a href=\"" + esc(r.public_artifact_url) + "\" target=\"_blank\" rel=\"noopener\">view post</a>" : esc(r.training_id);
+      return "<tr>"
+        + "<td>" + esc(r.ts_jst || "-") + "</td>"
+        + "<td><span class=\"tag live\">" + esc((r.platform || "").toUpperCase()) + "</span></td>"
+        + "<td>" + esc(r.mode || "-") + "</td>"
+        + "<td class=\"name-col\">" + esc(r.domain || "-") + "</td>"
+        + "<td>" + (r.presim_score != null ? esc(String(r.presim_score)) : "-") + "</td>"
+        + "<td>" + esc(rx) + "</td>"
+        + "<td>" + link + "</td>"
+        + "</tr>";
+    }).join("") || "<tr><td colspan=\"7\">No matching training rows.</td></tr>";
+  }
+  function renderPlatforms() {
+    const d = state.onto; if (!d) return;
+    const q = state.platSearch.trim().toLowerCase();
+    const list = (d.platforms || []).filter((p) => !q || (p.name || "").toLowerCase().includes(q) || (p.kind || "").toLowerCase().includes(q) || (p.connection_status || "").toLowerCase().includes(q));
+    $("plat-count").textContent = String(list.length);
+    $("plat-tbody").innerHTML = list.map((p) => {
+      const rate = p.fresh_rate != null ? Math.round(p.fresh_rate * 100) + "%" : "-";
+      const cls = p.connection_status === "live" ? "live" : (p.connection_status === "partial" ? "warn" : "dead");
+      return "<tr><td class=\"name-col\">" + esc(p.name) + "</td><td>" + esc(p.kind || "-") + "</td><td><span class=\"tag " + cls + "\">" + esc(p.connection_status || "unknown") + "</span></td><td>" + fmtNum(p.channels) + "</td><td>" + fmtNum(p.observations) + "</td><td>" + fmtNum(p.fresh) + "</td><td>" + fmtNum(p.disconnected) + "</td><td>" + rate + "</td></tr>";
+    }).join("");
+  }
+  function buildGraphLayout() {
+    const d = state.onto; if (!d) return;
+    const q = state.search.trim().toLowerCase();
+    const rawNodes = (d.nodes || []).filter((n) => {
+      if (!state.activeTypes.has(n.type)) return false;
+      if (!q) return true;
+      return (n.name || "").toLowerCase().includes(q) || (n.id || "").toLowerCase().includes(q) || (n.status || "").toLowerCase().includes(q);
+    });
+    const keepIds = new Set(rawNodes.map((n) => n.id));
+    const rawEdges = (d.edges || []).filter((e) => keepIds.has(e.from) && keepIds.has(e.to));
+    const ringOrder = ["Company","Product","Being","Agent","Modality","Tool","RevenueStream","Stimulus","Response","MetricObservation","Blocker","Platform","Channel"];
+    const byType = new Map();
+    rawNodes.forEach((n) => { if (!byType.has(n.type)) byType.set(n.type, []); byType.get(n.type).push(n); });
+    const deg = new Map();
+    rawEdges.forEach((e) => { deg.set(e.from, (deg.get(e.from) || 0) + 1); deg.set(e.to, (deg.get(e.to) || 0) + 1); });
+    const placed = [], nodeMap = new Map();
+    const activeRings = ringOrder.filter((tp) => byType.has(tp));
+    byType.forEach((_, tp) => { if (!activeRings.includes(tp)) activeRings.push(tp); });
+    activeRings.forEach((tp, rIdx) => {
+      const grp = byType.get(tp);
+      const radius = tp === "Company" ? 0 : 95 + rIdx * 42 + Math.min(grp.length * 1.4, 90);
+      grp.forEach((n, i) => {
+        const angle = (2 * Math.PI * i) / Math.max(grp.length, 1) + rIdx * 0.37;
+        const existing = state.nodeMap.get(n.id);
+        const obj = Object.assign({}, n, {
+          x: existing ? existing.x : Math.cos(angle) * radius,
+          y: existing ? existing.y : Math.sin(angle) * radius,
+          r: tp === "Company" ? 13 : Math.min(11, 4.5 + Math.sqrt(deg.get(n.id) || 1) * 1.25),
+          color: TYPE_COLORS[tp] || "#94a3b8"
+        });
+        placed.push(obj); nodeMap.set(n.id, obj);
+      });
+    });
+    state.nodes = placed; state.edges = rawEdges; state.nodeMap = nodeMap;
+    $("graph-count").textContent = placed.length + " nodes | " + rawEdges.length + " edges";
+    drawGraph();
+  }
+  function worldToScreen(wx, wy, w, h) {
+    return { x: (wx + state.cam.x) * state.cam.scale + w / 2, y: (wy + state.cam.y) * state.cam.scale + h / 2 };
+  }
+  function drawGraph() {
+    const canvas = $("graph-canvas"); if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+      canvas.width = Math.round(rect.width * dpr); canvas.height = Math.round(rect.height * dpr);
+    }
+    const ctx = canvas.getContext("2d"), w = rect.width, h = rect.height;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    const sel = state.selectedNodeId, selNeighbors = new Set();
+    if (sel) {
+      selNeighbors.add(sel);
+      state.edges.forEach((e) => { if (e.from === sel) selNeighbors.add(e.to); if (e.to === sel) selNeighbors.add(e.from); });
+    }
+    state.edges.forEach((e) => {
+      const a = state.nodeMap.get(e.from), b = state.nodeMap.get(e.to); if (!a || !b) return;
+      const p1 = worldToScreen(a.x, a.y, w, h), p2 = worldToScreen(b.x, b.y, w, h);
+      const isHi = sel && (e.from === sel || e.to === sel);
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+      ctx.strokeStyle = isHi ? "rgba(110, 231, 183, 0.78)" : (sel ? "rgba(148, 163, 184, 0.06)" : "rgba(148, 163, 184, 0.16)");
+      ctx.lineWidth = isHi ? 1.8 : 0.8; ctx.stroke();
+    });
+    state.nodes.forEach((n) => {
+      const p = worldToScreen(n.x, n.y, w, h);
+      const rad = Math.max(3, n.r * Math.sqrt(state.cam.scale));
+      const dimmed = sel && !selNeighbors.has(n.id);
+      ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+      ctx.fillStyle = n.color; ctx.globalAlpha = dimmed ? 0.18 : 0.95; ctx.fill();
+      if (n.id === sel) { ctx.lineWidth = 2.5; ctx.strokeStyle = "#ffffff"; ctx.stroke(); }
+      ctx.globalAlpha = 1;
+      if (!dimmed && (state.cam.scale >= 1.15 || n.r >= 8 || n.id === sel)) {
+        ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.fillStyle = n.id === sel ? "#ffffff" : "rgba(238,242,255,0.82)";
+        ctx.fillText(n.name.slice(0, 28), p.x + rad + 4, p.y + 3);
+      }
+    });
+  }
+  function inspectNode(nodeId) {
+    state.selectedNodeId = nodeId;
+    const n = state.nodeMap.get(nodeId);
+    if (!n) { $("insp-empty").style.display = "block"; $("insp-body").style.display = "none"; drawGraph(); return; }
+    $("insp-empty").style.display = "none"; $("insp-body").style.display = "block";
+    $("insp-kv").innerHTML = [["Name", n.name], ["ID", n.id], ["Type", n.type], ["Status", n.status || "-"], ["Detail", n.detail || "-"]]
+      .map(([k, v]) => "<div><span>" + esc(k) + "</span>" + esc(v) + "</div>").join("");
+    const rel = (state.onto.edges || []).filter((e) => e.from === nodeId || e.to === nodeId);
+    $("insp-edge-count").textContent = String(rel.length);
+    $("insp-edges").innerHTML = rel.slice(0, 80).map((e) => {
+      const dir = e.from === nodeId ? "->" : "<-";
+      const other = e.from === nodeId ? e.to : e.from;
+      return "<li><span class=\"edge-type\">" + dir + " " + esc(e.type) + "</span><span>" + esc(other) + (e.count > 1 ? " x" + e.count : "") + "</span></li>";
+    }).join("") || "<li>No edges in current snapshot</li>";
+    drawGraph();
+  }
+  function hitTestNode(sx, sy) {
+    const canvas = $("graph-canvas"), rect = canvas.getBoundingClientRect();
+    for (let i = state.nodes.length - 1; i >= 0; i--) {
+      const n = state.nodes[i], p = worldToScreen(n.x, n.y, rect.width, rect.height);
+      const rad = Math.max(6, n.r * Math.sqrt(state.cam.scale) + 3);
+      const dx = sx - p.x, dy = sy - p.y;
+      if (dx * dx + dy * dy <= rad * rad) return n;
+    }
+    return null;
+  }
+  function initCanvasEvents() {
+    const canvas = $("graph-canvas");
+    canvas.addEventListener("mousedown", (ev) => {
+      const rect = canvas.getBoundingClientRect();
+      const hit = hitTestNode(ev.clientX - rect.left, ev.clientY - rect.top);
+      state.lastMouse = { x: ev.clientX, y: ev.clientY };
+      if (hit) { state.draggingNode = hit; inspectNode(hit.id); } else { state.panning = true; }
+    });
+    window.addEventListener("mousemove", (ev) => {
+      if (!state.draggingNode && !state.panning) return;
+      const dx = ev.clientX - state.lastMouse.x, dy = ev.clientY - state.lastMouse.y;
+      state.lastMouse = { x: ev.clientX, y: ev.clientY };
+      if (state.draggingNode) { state.draggingNode.x += dx / state.cam.scale; state.draggingNode.y += dy / state.cam.scale; }
+      else if (state.panning) { state.cam.x += dx / state.cam.scale; state.cam.y += dy / state.cam.scale; }
+      drawGraph();
+    });
+    window.addEventListener("mouseup", () => { state.draggingNode = null; state.panning = false; });
+    canvas.addEventListener("wheel", (ev) => {
+      ev.preventDefault();
+      state.cam.scale = Math.max(0.25, Math.min(4.5, state.cam.scale * (ev.deltaY < 0 ? 1.12 : 0.89)));
+      drawGraph();
+    }, { passive: false });
+    window.addEventListener("resize", drawGraph);
+  }
+  function appendWsLog(htmlLine) {
+    const box = $("ws-log"), row = document.createElement("div");
+    row.className = "log-row"; row.innerHTML = htmlLine; box.prepend(row);
+    while (box.children.length > 60) box.removeChild(box.lastChild);
+  }
+  function updateWsUi() {
+    const s = state.wsStats;
+    $("p-ws-msgs").textContent = fmtNum(s.msgs);
+    $("p-ws-en").textContent = fmtNum(s.en);
+    $("p-ws-sig").textContent = fmtNum(s.signals);
+    $("p-ws-cls").textContent = Object.entries(s.byClass).map(([k, v]) => k + ":" + v).join(", ") || "none yet";
+    const srvCrisis = (state.loop && state.loop.jetstream_sample) ? (state.loop.jetstream_sample.crisis_flagged || 0) : 0;
+    $("p-crisis").textContent = String(srvCrisis) + " / " + String(s.crisis);
+  }
+  function stopJetstream(reason) {
+    if (state.wsTimer) { clearTimeout(state.wsTimer); state.wsTimer = null; }
+    if (state.ws) { try { state.ws.close(); } catch (_) {} state.ws = null; }
+    $("ws-status").textContent = reason || "stopped";
+    $("ws-dot").className = "dot";
+    $("btn-ws-toggle").disabled = false;
+    $("btn-ws-stop").disabled = true;
+  }
+  function startJetstream(durationMs) {
+    stopJetstream("restarting");
+    const url = "wss://jetstream2.us-east.bsky.network/subscribe?wantedCollections=app.bsky.feed.post";
+    $("ws-status").textContent = "connecting..."; $("ws-dot").className = "dot warn";
+    $("btn-ws-toggle").disabled = true; $("btn-ws-stop").disabled = false;
+    const ws = new WebSocket(url); state.ws = ws;
+    ws.onopen = () => {
+      $("ws-status").textContent = "streaming (" + Math.round(durationMs / 1000) + "s window)";
+      $("ws-dot").className = "dot live";
+      appendWsLog("[" + new Date().toLocaleTimeString() + "] Connected to Bluesky Jetstream (app.bsky.feed.post). Counting anonymized signals only.");
+      state.wsTimer = setTimeout(() => {
+        appendWsLog("[" + new Date().toLocaleTimeString() + "] Window complete (" + fmtNum(state.wsStats.msgs) + " msgs, " + fmtNum(state.wsStats.en) + " EN posts, " + fmtNum(state.wsStats.signals) + " signals).");
+        stopJetstream("sample complete");
+      }, durationMs);
+    };
+    ws.onmessage = (ev) => {
+      state.wsStats.msgs += 1;
+      try {
+        const msg = JSON.parse(ev.data), c = msg.commit || {};
+        if (msg.kind !== "commit" || c.operation !== "create") return;
+        const rec = c.record || {}, text = rec.text || "";
+        state.wsStats.posts += 1;
+        const langs = rec.langs || [];
+        if (langs.length > 0 && !langs.some((l) => String(l).startsWith("en"))) return;
+        state.wsStats.en += 1;
+        let bestClass = null, bestWeight = 0;
+        for (const [rx, cls, w] of KEYWORDS) { if (rx.test(text) && w > bestWeight) { bestClass = cls; bestWeight = w; } }
+        if (bestClass) {
+          state.wsStats.signals += 1;
+          state.wsStats.byClass[bestClass] = (state.wsStats.byClass[bestClass] || 0) + 1;
+          const isCrisis = CRISIS_RE.test(text);
+          if (isCrisis) state.wsStats.crisis += 1;
+          const gateMsg = isCrisis ? "CRISIS BLOCKED (never a reply target)" : "SILENCE GATE ON (non-opted-in -> 0 replies, shadow counted)";
+          appendWsLog("[" + new Date().toLocaleTimeString() + "] EN post -> <span class=\"cls\">" + esc(bestClass) + "</span> (w=" + bestWeight + ") -> <span class=\"gate\">" + gateMsg + "</span>");
+        }
+        if (state.wsStats.msgs % 15 === 0 || bestClass) updateWsUi();
+      } catch (_) {}
+    };
+    ws.onerror = () => {
+      appendWsLog("[" + new Date().toLocaleTimeString() + "] Jetstream WebSocket error. Server hourly metrics remain live above.");
+      stopJetstream("ws error");
+    };
+  }
+  $("btn-refresh").addEventListener("click", () => { loadLiveData(); loadPublicBlueskyChannels(); });
+  $("node-search").addEventListener("input", (e) => { state.search = e.target.value; buildGraphLayout(); });
+  $("plat-search").addEventListener("input", (e) => { state.platSearch = e.target.value; renderPlatforms(); });
+  $("train-search").addEventListener("input", (e) => { state.trainSearch = e.target.value; renderTrainingFeed(); });
+  $("btn-reset-view").addEventListener("click", () => { state.cam = { x: 0, y: 0, scale: 1 }; drawGraph(); });
+  $("btn-toggle-all").addEventListener("click", () => {
+    if (!state.onto) return;
+    const all = Array.from(new Set((state.onto.nodes || []).map((n) => n.type)));
+    if (state.activeTypes.size === all.length) state.activeTypes.clear(); else all.forEach((t) => state.activeTypes.add(t));
+    renderOntology();
+  });
+  $("btn-ws-toggle").addEventListener("click", () => startJetstream(30000));
+  $("btn-ws-stop").addEventListener("click", () => stopJetstream("paused by user"));
+  initCanvasEvents(); loadLiveData(); loadPublicBlueskyChannels();
+  setInterval(loadLiveData, 60000);
+  setTimeout(() => startJetstream(20000), 800);
+})();
+</script>
+</body>
+</html>
