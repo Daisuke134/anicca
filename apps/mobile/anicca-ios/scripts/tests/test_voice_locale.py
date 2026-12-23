@@ -58,11 +58,12 @@ class VoiceLocaleTests(unittest.TestCase):
         for name, expected in [("consentLabel", "Allow and call"), ("hangUpLabel", "End call"),
                                ("retryLabel", "Call"), ("revokeLabel", "Withdraw live-audio consent")]:
             with self.subTest(name=name):
-                body = re.search(r"private var " + name + r": String \{([\s\S]*?)\n    \}", source)
+                body = re.search(r"private var " + name + r": String \{([\s\S]*?)\n *\}", source)
                 self.assertIsNotNone(body)
                 self.check_control({name: body.group(1)}, name, expected)
         for selector in ("v13-duet-live-start", "v13-duet-live-stop"):
             self.assertIn(selector, controls("VoiceDuet.swift"))
+        self.check_control(controls("VoiceDuet.swift"), "v13-audio-consent-check", "Check audio consent")
 
 if __name__ == "__main__":
     unittest.main()
