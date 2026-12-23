@@ -57,6 +57,8 @@ The home routes introduce Manager, ManagerBench and Anicca with three cards. Kee
 
 The task overview follows search and category filters. Download the complete snapshot from the comparison page or read the embedded managerbench-data JSON. The export preserves task IDs, metric direction, units, samples, sources, notes, configuration names and original ranks. A rank is meaningful only within its task. Source licenses govern reuse. See benchmarks/managerbench/README.md for a local evaluation.
 
+In the English and Japanese ManagerBench `#compare` sections, link to the online quote form at `/inquiry?offer=comparison` with the paid comparison preselected, alongside the existing email option. Verify both generated pages with `tests/benchmark-export.test.mjs`. The form and its submission handler belong to [the landing site](https://github.com/Daisuke134/anicca-products/pull/1277).
+
 On both comparison pages, keep the model name, score and bar legible on narrow screens, including a 320px phone at 200% zoom. People who cannot open a mail link can copy the address and localized subject from the quote section. Display the same subject that the link prefills. Retain the four prompts, privacy reminder and paid services link. This comparison page update keeps the homepage, game and benchmark data unchanged.
 
 ## River game on the homepage
