@@ -188,8 +188,78 @@ def fleet_overlap_summary(snapshot: Sequence[Mapping], *, stale_before: str, top
     }
 
 
+def evaluate_r15_progress(previous_summary: Mapping, current_summary: Mapping) -> dict:
+    """Fail-closed R-15 ratchet: passes only when both open_prs and overlap_share strictly fall."""
+    blockers: list[str] = []
+    if previous_summary.get("is_synthetic") is not False or current_summary.get("is_synthetic") is not False:
+        blockers.append("synthetic_summary_disallowed")
+
+    prev_open = int(previous_summary["open_prs"])
+    curr_open = int(current_summary["open_prs"])
+    prev_overlap = float(previous_summary["overlap_share"])
+    curr_overlap = float(current_summary["overlap_share"])
+
+    if curr_open >= prev_open:
+        blockers.append(f"open_prs_not_falling:{prev_open}->{curr_open}")
+    if curr_overlap >= prev_overlap:
+        blockers.append(f"overlap_share_not_falling:{prev_overlap:.4f}->{curr_overlap:.4f}")
+
+    return {
+        "passes": not blockers,
+        "blockers": blockers,
+        "open_prs_delta": curr_open - prev_open,
+        "overlap_share_delta": round(curr_overlap - prev_overlap, 4),
+    }
+
+
+def stale_pr_cleanup_plan(
+    snapshot: Sequence[Mapping],
+    *,
+    stale_before: str,
+    max_close: int = 50,
+) -> list[dict]:
+    """Deterministically rank stale PRs safest to close first (draft + failing + overlapping + oldest)."""
+    if max_close <= 0:
+        return []
+    owners = _owners_by_file(snapshot)
+    candidates: list[dict] = []
+    for pr in snapshot:
+        created = str(pr.get("created_at", ""))
+        if not created or created >= stale_before:
+            continue
+        num = int(pr["number"])
+        files = list(pr.get("files", ()))
+        overlaps = any(len(owners[p]) > 1 for p in files)
+        draft = bool(pr.get("draft"))
+        failing = bool(pr.get("ci_failing"))
+        candidates.append({
+            "number": num,
+            "head_ref": str(pr.get("head_ref", "")),
+            "created_at": created,
+            "draft": draft,
+            "ci_failing": failing,
+            "overlaps": overlaps,
+        })
+    candidates.sort(
+        key=lambda c: (
+            not c["draft"],
+            not c["ci_failing"],
+            not c["overlaps"],
+            c["created_at"],
+            c["number"],
+        )
+    )
+    return candidates[:max_close]
+
+
 def _github_get_json(url: str):
-    req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json"})
+    req = urllib.request.Request(
+        url,
+        headers={
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "anicca-fleet-overlap/1.0",
+        },
+    )
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if token:
         req.add_header("Authorization", f"Bearer {token}")

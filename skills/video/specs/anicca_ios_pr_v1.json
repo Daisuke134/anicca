@@ -1,0 +1,62 @@
+{
+  "spec_version": "1.0",
+  "title": "Anicca iOS 1.12.4 — 20s Seamless Behavioral Intervention PR Video",
+  "aspect_ratio": "9:16",
+  "locales": ["ja", "en", "es", "fr", "de", "pt-BR"],
+  "reference_id": "kua-memoro-20261208",
+  "source_rule": "RULE PR-VIDEO-ANTI-AI-DIRECTION + RULE NO-MOCK-REAL-UI-ONLY",
+  "scenes": [
+    {
+      "id": "beat_1_hook_lockscreen",
+      "duration_s": 3.0,
+      "capture_source": "real_ui",
+      "camera_angle": "angled",
+      "micro_motion": "subtle_handheld_drift_and_notification_pulse",
+      "tactile_detail": "camera_zoom_on_notification_tap",
+      "direction_note": "Start on real iOS lock screen angled 15 deg with Anicca 1.12.4 app pre-positioned behind; finger taps nudge and camera pushes in."
+    },
+    {
+      "id": "beat_2_voice_input_slide",
+      "duration_s": 3.5,
+      "capture_source": "real_ui",
+      "camera_angle": "front",
+      "transition_in": "slide_reveal",
+      "carried_element": "notification_pill_into_chat_header",
+      "micro_motion": "live_voice_waveform_breathing",
+      "tactile_detail": "mic_button_spring_press",
+      "direction_note": "Slide current card left while live real-UI voice waveform enters seamlessly from right as user speaks late-night worry."
+    },
+    {
+      "id": "beat_3_words_to_twin_card",
+      "duration_s": 4.0,
+      "capture_source": "real_ui",
+      "camera_angle": "closeup",
+      "transition_in": "word_flight",
+      "carried_element": "highlighted_spoken_trigger_words_into_manager_card",
+      "micro_motion": "word_glow_and_card_elevation_spring",
+      "tactile_detail": "card_dial_rock_back_and_forth",
+      "direction_note": "Highlight exact spoken words (trigger, time, next step) and animate each word flying directly into its slot in the real Manager intervention card."
+    },
+    {
+      "id": "beat_4_dynamic_island_deliver",
+      "duration_s": 3.5,
+      "capture_source": "real_ui",
+      "camera_angle": "closeup",
+      "transition_in": "pill_morph",
+      "carried_element": "confirm_button_pill_into_dynamic_island",
+      "micro_motion": "pill_shrink_spring_bounce_into_island",
+      "tactile_detail": "camera_push_on_confirm_tap",
+      "direction_note": "Confirm pill shrinks into a circle and springs seamlessly into Dynamic Island, proving zero-friction delivery."
+    },
+    {
+      "id": "beat_5_outro_pullback",
+      "duration_s": 3.0,
+      "capture_source": "real_ui",
+      "camera_angle": "wide",
+      "transition_in": "camera_push",
+      "carried_element": "dynamic_island_to_app_store_badge_frame",
+      "micro_motion": "smooth_pullback_with_calm_ambient_glow",
+      "direction_note": "Pull back smoothly from live Dynamic Island to real App Store badge ('We simulate behavior to end suffering.')."
+    }
+  ]
+}

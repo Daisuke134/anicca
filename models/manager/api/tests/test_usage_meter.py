@@ -50,6 +50,54 @@ class MeterUnitTest(unittest.TestCase):
         s = usage_meter.summarize(Path(tempfile.mkdtemp()) / "none.jsonl", customer="key_a")
         self.assertEqual(s["requests"], 0)
 
+    def test_summarize_applies_refunds_and_ignores_orphan_refunds(self):
+        path = Path(tempfile.mkdtemp()) / "usage.jsonl"
+        usage_meter.record(path, customer="key_a", model="manager-v1", prompt_tokens=10,
+                           completion_tokens=5, request_id="r1", latency_ms=20)
+        usage_meter.record(path, customer="key_a", model="manager-v1", prompt_tokens=8,
+                           completion_tokens=2, request_id="r2", latency_ms=15)
+        usage_meter.record_refund(path, customer="key_a", request_id="r2", reason="upstream_timeout")
+        # Orphan refund for non-existent request_id is ignored for billable deduction
+        usage_meter.record_refund(path, customer="key_a", request_id="r_unknown", reason="typo")
+
+        s = usage_meter.summarize(path, customer="key_a")
+        self.assertEqual(s["requests"], 2)
+        self.assertEqual(s["refunded_requests"], 1)
+        self.assertEqual(s["billable_requests"], 1)
+        self.assertEqual(s["total_tokens"], 25)
+
+    def test_summarize_rejects_duplicate_completion_fail_closed(self):
+        path = Path(tempfile.mkdtemp()) / "usage.jsonl"
+        usage_meter.record(path, customer="key_a", model="manager-v1", prompt_tokens=10,
+                           completion_tokens=5, request_id="r1", latency_ms=20)
+        usage_meter.record(path, customer="key_a", model="manager-v1", prompt_tokens=10,
+                           completion_tokens=5, request_id="r1", latency_ms=22)
+        with self.assertRaisesRegex(ValueError, "Duplicate completion"):
+            usage_meter.summarize(path, customer="key_a")
+
+    def test_reconcile_usage_catches_missing_unexpected_and_refunded_billing(self):
+        path = Path(tempfile.mkdtemp()) / "usage.jsonl"
+        usage_meter.record(path, customer="key_a", model="manager-prior", prompt_tokens=0,
+                           completion_tokens=0, request_id="r1", latency_ms=5)
+        usage_meter.record(path, customer="key_a", model="manager-prior", prompt_tokens=0,
+                           completion_tokens=0, request_id="r2", latency_ms=5)
+        usage_meter.record(path, customer="key_a", model="manager-prior", prompt_tokens=0,
+                           completion_tokens=0, request_id="r3", latency_ms=5)
+        usage_meter.record_refund(path, customer="key_a", request_id="r3", reason="customer_credit")
+
+        ok = usage_meter.reconcile_usage(path, customer="key_a", billed_request_ids=["r1", "r2"])
+        self.assertTrue(ok["reconciled"])
+        self.assertEqual(ok["net_billable_requests"], 2)
+        self.assertEqual(ok["missing_in_billing"], [])
+        self.assertEqual(ok["unexpected_in_billing"], [])
+        self.assertEqual(ok["refunded_but_billed"], [])
+
+        bad = usage_meter.reconcile_usage(path, customer="key_a", billed_request_ids=["r1", "r3", "r_ghost"])
+        self.assertFalse(bad["reconciled"])
+        self.assertEqual(bad["missing_in_billing"], ["r2"])
+        self.assertEqual(bad["unexpected_in_billing"], ["r_ghost"])
+        self.assertEqual(bad["refunded_but_billed"], ["r3"])
+
 
 class ServerMeteringTest(unittest.TestCase):
     def setUp(self):

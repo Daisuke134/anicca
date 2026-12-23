@@ -320,3 +320,92 @@ The [v2.8 implementation contract](2026-12-14-manager-intervention-learning.md) 
 - Use the ontology to join consent, opportunity, preregistered alternatives, randomized assignment including pass, mature outcomes and independent evaluation. Preserve missingness and keep synthetic branches separate.
 - Compare Tinker/Inkling against existing baselines. Separate simulator, policy and evaluator. Accelerate observation and replay while respecting outcome windows. Internal 30/50-case checks never waive the 100-real-case floor or the sealed R-19 requirements.
 - Start demo preparation and discovery in parallel for Enterprise, Government, Agents and Consumers. Retain §14 calibration and procurement requirements for government contract pitches. External claims require verified evidence.
+
+
+## 16. 2026-12-15 Master Addendum (v2.9): Market Demand Proof, As-Is → To-Be Wiring, All-Models Aggregate Arena, iOS Craft & Grok SDLC
+
+### 16.1 Verified Market Demand & Willingness-to-Pay (Why Buyers Actually Pay)
+1. **Enterprises & Healthcare (Proven $2B+ Demand)**:
+   - **Simile** raised **$100M Series A (Feb 2026)** and **$200M–$210M Series B at $2B valuation (Jul–Sep 2026)**, growing revenue **5x in 5 months** by selling agentic digital twins to Fortune 100s (**CVS Health** ran 400,000 twins to optimize medication adherence interventions; **Deloitte**, **Wealthfront** pay per panel size).
+   - **Why Enterprises Pay for Manager + Interventions Everywhere**: Reactive chatbots wait for users to open an app. Proactive AI agents that monitor telemetry and decide **when to intervene vs. stay silent** reduce churn, prevent fraud, and boost satisfaction (+210 pts in J.D. Power outage outreach) while avoiding notification fatigue and regulatory breaches (GDPR / EU AI Act / TCPA).
+2. **AI Labs & Agent Builders (Proven $3B+ Evals & Post-Training Demand)**:
+   - **Mercor** hit **$3B annualized gross run rate / $20B valuation (Nov 2026)**, **Surge AI** hit **$1.4B revenue / ~$24B valuation**, **Scale AI** hit **$29B valuation**.
+   - **Why Labs & Researchers Pay for Evals & User Simulators**: As Mercor's CEO stated, lab budgets go to *"evals and post-training — tests that measure how well an AI model does a job, and extra training to fix what the tests find."* `humans&` Persimmon proved frontier LLMs score `0%–0.22%` on Multi-User Turing tests, meaning current synthetic RL/eval loops are poisoned by fake-sounding users. Labs and agent builders urgently need **independent, uncontaminated behavior/intervention evals** (BenchLM explicitly excludes Human Behavior Bench from its overall score) plus **realistic user-sim/manager policies** (`send_message` vs `pass`).
+3. **Governments & Public Policy**:
+   - Policy agencies, public health (adherence, mental health, disaster alerts), and defense (Scale AI $500M Pentagon expansion) pay to simulate population-level behavioral response and counterfactual policy effects *before* rolling out interventions.
+4. **Consumers**:
+   - Consumers do NOT want "another chat app to remember to open." They want a calm, ambient partner that **already knows their patterns, simulates consequences before speaking, stays silent when words add friction, and meets them where life actually happens** (lock screen, iOS, voice, calendar, messaging).
+
+### 16.2 Honest As-Is vs. True To-Be (Eliminating "Raw DeepSeek in 1 App")
+- **Honest As-Is (2026-12-15)**:
+  - Interventions currently run on **only 1 channel** (iOS app).
+  - Inside the iOS app, live replies still call raw `DeepSeek v4.1 Flash` directly rather than running **Ontology → Live Twin Simulation → Counterfactual Uplift Manager → Channel Selection**.
+- **Mandatory To-Be Architecture (Every Surface Wired to Real Simulation)**:
+  1. **Unified Behavioral Ontology** (`User State + Traits + Clinging Loops + Channel Context + Historical Outcomes`) stored per consented user.
+  2. **Live Pre-Intervention Twin Simulation**: Before speaking, run fast counterfactual rollouts (`Guided Reframe` vs `Mindful Silence / pass` vs `Catalyst/Indirect`) on the user's twin + ontology — never bypassing directly to an ungrounded base LLM.
+  3. **Manager Policy Engine (`Anicca Manager`)**: Chooses **(a) whether to act (`send` vs `pass`), (b) which intervention framing, and (c) which surface/timing** maximizes long-term calm/goal uplift under notification-fatigue budgets.
+  4. **Interventions Everywhere (Multi-Surface Rollout)**:
+     - Surface 1: **iOS App** (Home, Interview, 30-Day Future Sim, Lock-Screen Widget, VoiceDuet)
+     - Surface 2: **Messaging & Work Channels** (LINE, SMS/iMessage, Slack, Calendar nudges)
+     - Surface 3: **Public / Social / Broadcast** (YouTube Live AI Co-Host, X/SNS comedy & behavioral insights)
+     - Surface 4: **B2B / Agent API** (OpenAI-compatible `Anicca Manager API` on Vercel AI Gateway + Stripe metering for external agents, healthcare/CX enterprises, and researchers)
+  5. **Closed-Loop Outcome Telemetry → Sim-to-Real RSI**: Every real reaction updates the ontology and feeds `R-10 → R-11 → R-12 → R-16 → R-19`.
+
+### 16.3 Public-Benchmarks-First All-Models Aggregate Arena
+- Canonical spec: `docs/superpowers/specs/2026-12-15-public-benchmarks-all-models-aggregate.md`.
+- Connects published external receipts + Inspect AI / Vercel AI Gateway (`humansand/ampersand-v0.1`) / OpenRouter / vLLM runs across **all specialized behavior models** (`Ampersand v0.1`, `Persimmon`, `OSim-8B`, `MIMESIS 4B/9B`, `UserLM-8B`, `Be.FM-1.5-4B`, `Centaur`, `Socrates-Qwen-14B`, `HumanLM-Opinion`, `Jean`), **open models** (`GLM 5.3`, `DeepSeek V4.1 Flash`, `Qwen3`, `Llama 4`, `Nemotron Ultra`, `Kimi K3`), **Frontier LLMs**, and **Anicca Manager** on `aniccaai.com/research/model-comparison`.
+
+### 16.4 iOS Duolingo / Muse-Grade UI/UX & Animation Plan
+- Canonical UI spec: `docs/superpowers/specs/2026-12-14-phone-ui.md` + Rive mascot (`anicca#9740`).
+- **Sprint A (1.12.5/1.12.6 Ship Gate)**: Fix tab-to-composer overlap & 6-locale overflow; pass 6-locale Simulator video/screenshot gate.
+- **Sprint B (Duolingo/Muse Craft)**: Spring choreography + haptics + Rive state machine across Onboarding/Twin Level-Up, Home Living Mascot + Chat Bubbles, 30-Day Future Sim Interactive Curve Morph, and Goal Celebration.
+- **Sprint C (Mechanical Visual QA)**: Automated Simulator Snapshot Visual Regression Gate in CI.
+
+### 16.5 Grok "Reinvent the SDLC Around Superintelligence" 4-Pillar Harness
+1. **Anti-Conflict & Merge Hygiene (`R-15`)**: CI path-claim preflight (`agent_fleet_coordinator.py --check`), additive-only receipts + single compiler, bulk cleanup of stale >7-day PRs (`622 -> <20`, overlap `60.2% -> <10%`).
+2. **Single Fast Verification Harness (`./scripts/verify.sh`, <60s)**: `models/manager/` tests + `evals/promptfoo/` 5-domain suite + mechanical `NO-MOCK-REAL-UI-ONLY` & `is_synthetic_score=False` lint + Playwright/Simulator visual eyes.
+3. **Codebase as Living Memory**: Lean `AGENTS.md` + 1-bug = 1-permanent-regression-test rule.
+4. **Tiered Human Escalation**: 100% autonomous code/eval/compile/visual-verify; human gate only for App Store submit, public SNS post, external outreach, and paid billing/keys.
+
+
+### 16.1B Empirical Proof: Why People Specifically Need Unified Behavior & Simulation Evals (The 2026 Trust Crisis)
+1. **The Gap Between Vendor Claims and Independent 2026 Science**:
+   - Closed vendors self-report `85%–99%` accuracy (Simile) or `89.6%` across 1,000 surveys (Artificial Societies).
+   - Yet four independent 2026 studies exposed severe failure modes in naive synthetic twins:
+     - **Nature Human Behaviour (Oct 2026, 67,201 people / 74 countries)**: Synthetic twins explained only **1.3% of individual variation** and **4.2% of country variation**, agreeing with each other more than with real humans.
+     - **Columbia Business School "Funhouse Mirrors" (2026, Twin-2K-500, 19 pre-registered studies)**: Twin-to-human correlation averaged only **`r = 0.20`**, with **variance collapse in 93.9% of comparisons**, and 500-question twins (`0.748`) barely beat demographic-only twins (`0.746`).
+     - **When Synthetic Users Fail (Jul 2026, GSS & 63-country WVS)**: Models inflated segment gaps **2x–4x**, picked the **wrong target segment in 50%–72% of cases**, and attributed up to **67%** of attitude variance to political leaning vs. **1.5%** in real humans.
+     - **HHAI 2026 & CMU / tau2-bench / Persimmon**: Synthetic users showed artificial consensus (`0.814` vs human `0.189`), LLM judges overestimated realism by **55%**, `tau2-bench` simulators had **16%–47% error rates**, and frontier LLMs scored **0%–0.22%** on Multi-User Turing.
+2. **What Buyers & Researchers Actually Demand From a Unified Eval (6 Concrete Requirements)**:
+   - **Distribution & Variance Collapse Audit** (Wasserstein / JS divergence + Variance Ratio vs. real human spread — never mean-only vanity scores).
+   - **Human Test-Retest Ceiling Denominator** (e.g., `81.72%` human self-consistency in Columbia's panel) shown beside every model score.
+   - **Contamination & Memorization Gate** (sealed unseen studies / exact-match & 13-gram overlap checks).
+   - **Failure-Mode & Segment Decision Map** (explicitly marking where a model is reliable to `Lead`, `Support`, or `Explore` only, including non-Western / Japanese / cultural slices).
+   - **Causal Intervention & Silence (`send` vs `pass`) Uplift Verification** (measuring whether simulated intervention lift matches real RCT/field outcomes, not just static survey answers).
+   - **Cost × Size × Latency Pareto Frontier** (a16z Feb 2026: **81% of enterprises run 3+ model families**; CB Insights: **94% use 2+ providers**).
+
+### 16.1C Why Open-Source & Open-Weights Everything Is Anicca's Decisive Moat
+1. **Neutrality & Industry Standard (The Scale AI Lesson)**: After Meta acquired 49% of Scale AI, OpenAI and Google pulled back because labs refuse to be graded by a closed competitor. Only an **open-source, MIT-licensed, reproducible unified eval** can become the neutral industry standard.
+2. **10x Simulation Unit Economics**: Persistent agentic/population simulation loops multiply token usage **10x–50x** (1M–100M tokens/day). Running 10,000 agentic tasks/day costs **$50K–$80K/day ($18M/yr)** on proprietary APIs vs. **$5K–$8K/day ($1.8M/yr)** on open-weight models; **85% of enterprises** rate open-source AI as important (NVIDIA State of AI 2026).
+3. **Privacy, Healthcare & Sovereign Governance**: Hospitals (HIPAA), banks, and governments (GDPR / EU AI Act / sovereign data) cannot send sensitive patient or citizen behavioral records to closed third-party APIs (like Simile or humans& Ampersand). **Open-weight behavior/manager models + self-hostable evals** are the only deployable architecture for regulated real-world human data.
+4. **Open-Core Distribution Flywheel**: Open-sourcing **Unified Behavior Evals + Open-Weight Anicca Manager + AniccaWorld OSS** makes Anicca the default global standard that researchers, labs, and enterprises adopt and cite — while Anicca monetizes the **consumer ambient app, managed Vercel AI Gateway API, private sealed L4 enterprise audits, and custom Sim-to-Real calibration**.
+
+
+### 16.6 Monorepo SSOT, 5-Category + Layer-2 Sim-to-Real Intervention Taxonomy & Multi-Agent Context/Health Architecture (2026-12-15)
+
+1. **Monorepo Single Source of Truth (`Daisuke134/anicca/COMPANY.md`)**:
+   - `COMPANY.md` lives at the root of the `Daisuke134/anicca` monorepo (not scattered across `anicca-ops/team/applications/`).
+   - Every agent (`Instinct`, `Claude`, `Gemini`, `Codex`, `ChatGPT`, `Dots`, `Pally`, `Fo`, `Pickle`, `Boba`, `Muse`, `Grokbot`) MUST read `/COMPANY.md` for company positioning, verified metrics, contact email (`keiodaisuke@gmail.com`), zero-dissing policy, and Q&A.
+2. **2-Layer Intervention Evaluation & Selection Taxonomy (`BehaviorBench`)**:
+   - **Layer 1 — 5 Intervention Categories** (measuring how effective each intervention modality is per context):
+     1. Humor / Perspective Shift (e.g., `Oogiri-Bench` / `Oogiri-Master`)
+     2. Voice / Acoustic Comfort
+     3. Conversational / Psychological Intervention (reframe, acceptance, letting go)
+     4. Visual / Ambient / UI Intervention (Rive mascot, calming curves, lock-screen surfaces)
+     5. Habit / Behavioral Nudge (including calibrated silence / `pass`)
+   - **Layer 2 — Sim-to-Real Optimal Intervention Selection**:
+     - Head-to-head comparison of `Manager`, `EmPerson`, `OSim`, `Ampersand`, `MIMESIS`, `UserLM`, and frontier LLMs on one concrete question: *When a model simulates candidate interventions for a specific human and picks the #1 best intervention, does that choice actually produce the best real-world outcome?*
+3. **3-Layer Multi-Agent Context Sharing & Health Architecture** (full spec in `anicca-ops/docs/architecture/MULTI-AGENT-CONTEXT-AND-HEALTH-2026-12-15.md`):
+   - **Layer 1 (Unified Context Bus)**: Root `COMPANY.md` + append-only structured `EVENT-LOG.jsonl` (`actor_agent`, `action_type`, `target`, `result`, `contact_email`, `timestamp`) + `STATE-SNAPSHOT.json` injected at session start so zero agents ever ask "was that you?" or drift across stale files.
+   - **Layer 2 (Zero-Drift Submission Guardrails)**: Mandatory `actor_agent` attribution (banning `?`), `keiodaisuke@gmail.com` email lint, zero-dissing lint, and single canonical pitch deck lock.
+   - **Layer 3 (Agent Health & Watchdog)**: Heartbeat TTL, stuck-task auto-reclaim, conflict-free file claims, and automated PR hygiene (`622 -> <20` open PRs).
