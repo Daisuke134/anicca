@@ -1,13 +1,21 @@
 {
   "date": "2026-12-23",
   "status": "PARTIAL_NO_PROMOTION",
+  "failed_attempt": {
+    "range": [
+      1,
+      8000
+    ],
+    "reason": "source sorted by label, all 7719 retained rows negative; logit -Infinity serialized to null; metrics INVALID, no claims; caught on inspecting output; replaced by full source and class/finite guards",
+    "commit": "e10cd73bac3fb0949d75faf68b6bf3aa2bedd830"
+  },
   "source": {
     "repository": "b-turano/scripts_dataset",
     "blob": "12a4bfab709ecd2c6194f334868a40e1af36eac5",
     "metadataBlob": "aa9535b0eba519f88967dcf6f89f02d79ecf7c94",
     "lineRange": [
       1,
-      8000
+      19138
     ],
     "rights": "repository GPL-3.0; source transcripts third-party, numeric features and labels only internal analysis; no raw text/metadata/weights redistribution"
   },
@@ -19,7 +27,7 @@
     "l2": 0.02,
     "bootstrap": 1000,
     "model": "logistic regression, train-only standardization, fixed hyperparameters",
-    "split": "performer-name match, group hash, 60/20/20; last incomplete script removed"
+    "split": "performer-name match, group hash, 60/20/20; full source physical lines"
   },
   "features": [
     "stops",
@@ -37,191 +45,191 @@
     "disconnection",
     "repetition"
   ],
-  "source_rows": 7999,
+  "source_rows": 19137,
   "excluded": {
-    "incomplete": 32,
-    "unmatched": 248,
+    "incomplete": 0,
+    "unmatched": 833,
     "invalid": 0
   },
   "counts": {
-    "rows": 7719,
-    "groups": 53,
-    "scripts": 73,
+    "rows": 18304,
+    "groups": 67,
+    "scripts": 88,
     "train": {
-      "n": 4404,
-      "groups": 31,
-      "scripts": 44
+      "n": 10150,
+      "groups": 40,
+      "scripts": 53
     },
     "dev": {
-      "n": 2036,
-      "groups": 11,
-      "scripts": 14
+      "n": 4001,
+      "groups": 13,
+      "scripts": 17
     },
     "test": {
-      "n": 1279,
-      "groups": 11,
-      "scripts": 15
+      "n": 4153,
+      "groups": 14,
+      "scripts": 18
     }
   },
   "results": {
     "prior": {
       "train": {
-        "n": 4404,
-        "positive": 0,
-        "nll": 0.6931471805599747,
-        "brier": 0.25,
-        "acc": 0,
-        "auc": null,
-        "ece": 0.5
+        "n": 10150,
+        "positive": 0.47448275862068967,
+        "nll": 0.6918443554617698,
+        "brier": 0.24934887039237477,
+        "acc": 0.5255172413793103,
+        "auc": 0.5,
+        "ece": 1.8458710203470268e-14
       },
       "dev": {
-        "n": 2036,
-        "positive": 0,
-        "nll": 0.6931471805599109,
-        "brier": 0.25,
-        "acc": 0,
-        "auc": null,
-        "ece": 0.5
+        "n": 4001,
+        "positive": 0.43739065233691576,
+        "nll": 0.6880551105373609,
+        "brier": 0.24745589393378972,
+        "acc": 0.5626093476630842,
+        "auc": 0.5,
+        "ece": 0.03709210628379026
       },
       "test": {
-        "n": 1279,
-        "positive": 0,
-        "nll": 0.6931471805599231,
-        "brier": 0.25,
-        "acc": 0,
-        "auc": null,
-        "ece": 0.5
+        "n": 4153,
+        "positive": 0.6010113171201541,
+        "nll": 0.7047702242288864,
+        "brier": 0.255806189929621,
+        "acc": 0.3989886828798459,
+        "auc": 0.5,
+        "ece": 0.1265285584994464
       },
       "loss": [
-        6.66133814775094e-16,
-        6.66133814775094e-16
+        0.6918443554617696,
+        0.6918443554617704
       ]
     },
     "phonetic": {
       "train": {
-        "n": 4404,
-        "positive": 0,
-        "nll": 0.6931471805599747,
-        "brier": 0.25,
-        "acc": 0,
-        "auc": null,
-        "ece": 0.5
+        "n": 10150,
+        "positive": 0.47448275862068967,
+        "nll": 0.6089022500589563,
+        "brier": 0.21221640305554748,
+        "acc": 0.6738916256157635,
+        "auc": 0.7379602946745444,
+        "ece": 0.09783365991639707
       },
       "dev": {
-        "n": 2036,
-        "positive": 0,
-        "nll": 0.6931471805599109,
-        "brier": 0.25,
-        "acc": 0,
-        "auc": null,
-        "ece": 0.5
+        "n": 4001,
+        "positive": 0.43739065233691576,
+        "nll": 0.6194045672979168,
+        "brier": 0.21667821171320614,
+        "acc": 0.656835791052237,
+        "auc": 0.7186670051405725,
+        "ece": 0.06829859684083486
       },
       "test": {
-        "n": 1279,
-        "positive": 0,
-        "nll": 0.6931471805599231,
-        "brier": 0.25,
-        "acc": 0,
-        "auc": null,
-        "ece": 0.5
+        "n": 4153,
+        "positive": 0.6010113171201541,
+        "nll": 0.6308376005334859,
+        "brier": 0.22170715531938687,
+        "acc": 0.6388153142306766,
+        "auc": 0.7025384247868406,
+        "ece": 0.15334637692209213
       },
       "loss": [
-        6.66133814775094e-16,
-        6.66133814775094e-16
+        0.6918443554617696,
+        0.6089396030563223
       ]
     },
     "meaning": {
       "train": {
-        "n": 4404,
-        "positive": 0,
-        "nll": 0.6931471805599747,
-        "brier": 0.25,
-        "acc": 0,
-        "auc": null,
-        "ece": 0.5
+        "n": 10150,
+        "positive": 0.47448275862068967,
+        "nll": 0.5891014654718754,
+        "brier": 0.20366923894838554,
+        "acc": 0.6819704433497537,
+        "auc": 0.737591122330639,
+        "ece": 0.05110193114720094
       },
       "dev": {
-        "n": 2036,
-        "positive": 0,
-        "nll": 0.6931471805599109,
-        "brier": 0.25,
-        "acc": 0,
-        "auc": null,
-        "ece": 0.5
+        "n": 4001,
+        "positive": 0.43739065233691576,
+        "nll": 0.6026972739356754,
+        "brier": 0.21023459985793203,
+        "acc": 0.6498375406148463,
+        "auc": 0.7146670051405725,
+        "ece": 0.039726576468315615
       },
       "test": {
-        "n": 1279,
-        "positive": 0,
-        "nll": 0.6931471805599231,
-        "brier": 0.25,
-        "acc": 0,
-        "auc": null,
-        "ece": 0.5
+        "n": 4153,
+        "positive": 0.6010113171201541,
+        "nll": 0.6044431362420505,
+        "brier": 0.20824495367746396,
+        "acc": 0.701420659764026,
+        "auc": 0.72731264410504,
+        "ece": 0.10613945281315049
       },
       "loss": [
-        6.66133814775094e-16,
-        6.66133814775094e-16
+        0.6918443554617696,
+        0.5891264666554873
       ]
     },
     "all": {
       "train": {
-        "n": 4404,
-        "positive": 0,
-        "nll": 0.6931471805599747,
-        "brier": 0.25,
-        "acc": 0,
-        "auc": null,
-        "ece": 0.5
+        "n": 10150,
+        "positive": 0.47448275862068967,
+        "nll": 0.5743985825220483,
+        "brier": 0.19781560689810906,
+        "acc": 0.6977339901477833,
+        "auc": 0.7493453891353282,
+        "ece": 0.04681469172259037
       },
       "dev": {
-        "n": 2036,
-        "positive": 0,
-        "nll": 0.6931471805599109,
-        "brier": 0.25,
-        "acc": 0,
-        "auc": null,
-        "ece": 0.5
+        "n": 4001,
+        "positive": 0.43739065233691576,
+        "nll": 0.5873038527259025,
+        "brier": 0.204013056019838,
+        "acc": 0.6618345413646588,
+        "auc": 0.7307821285777749,
+        "ece": 0.04285804614051553
       },
       "test": {
-        "n": 1279,
-        "positive": 0,
-        "nll": 0.6931471805599231,
-        "brier": 0.25,
-        "acc": 0,
-        "auc": null,
-        "ece": 0.5
+        "n": 4153,
+        "positive": 0.6010113171201541,
+        "nll": 0.5927645532400164,
+        "brier": 0.20349612055821856,
+        "acc": 0.7093667228509511,
+        "auc": 0.7319363365210528,
+        "ece": 0.10325910162719867
       },
       "loss": [
-        6.66133814775094e-16,
-        6.66133814775094e-16
+        0.6918443554617696,
+        0.5744154003616524
       ]
     }
   },
   "diffs": {
     "meaning-phonetic": {
-      "point": 0,
+      "point": -0.026394464291435438,
       "ci": [
-        0,
-        0
+        -0.038921630885870966,
+        -0.014635246064632183
       ]
     },
     "all-phonetic": {
-      "point": 0,
+      "point": -0.0380730472934695,
       "ci": [
-        0,
-        0
+        -0.05164236664097858,
+        -0.028267185003576945
       ]
     },
     "all-prior": {
-      "point": 0,
+      "point": -0.11200567098886993,
       "ci": [
-        0,
-        0
+        -0.14573419234816223,
+        -0.09143122824149048
       ]
     }
   },
-  "elapsed_ms": 5101,
+  "elapsed_ms": 12015,
   "deterministic": true,
-  "checkpoint": "JSON roundtrip in memory; local durable checkpoint not yet verified",
+  "checkpoint": "finite JSON roundtrip in memory; no redistributed weights",
   "publish": false
 }
