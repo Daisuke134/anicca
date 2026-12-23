@@ -732,7 +732,25 @@ struct ChatView: View {
     private var canSend: Bool { !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     private var quickReplies: [String] {
-        [L10n.t("いまから行ってくる", "Doing it now"), L10n.t("あとでやる", "Later"), L10n.t("ちょっとつらい", "Feeling low")]
+        [
+            L10n.t("いまから行ってくる", "Doing it now"),
+            L10n.t("あとでやる", "Later"),
+            L10n.t("ちょっとつらい", "Feeling low"),
+            L10n.t6(
+                ja: "一緒にひと呼吸だけ瞑想してみたい",
+                en: "Can we meditate for one breath?",
+                es: "¿Me guías en una meditación breve con la respiración?",
+                fr: "On médite le temps d’une respiration ?",
+                de: "Meditieren wir einen Atemzug lang zusammen?",
+                ptBR: "Vamos meditar um pouco focando na respiração?"),
+            L10n.t6(
+                ja: "後悔をどう手放せばいい？",
+                en: "How can I let go of regret?",
+                es: "¿Cómo puedo soltar la culpa?",
+                fr: "Comment lâcher prise quand j’ai des regrets ?",
+                de: "Wie kann ich Schuldgefühle loslassen?",
+                ptBR: "Como posso soltar essa culpa?")
+        ]
     }
 
     // The vertical field inserts a newline for Return. A pasted block can contain
@@ -827,7 +845,9 @@ struct ChatView: View {
             Button { focused = false; showInterview = true } label: {
                 Label(L10n.t("面談", "Interview"), systemImage: "newspaper")
             }
-            Section(L10n.t("定型返信", "Quick replies")) {
+            Section(L10n.t6(ja: "定型返信", en: "Quick replies",
+                es: "Respuestas rápidas", fr: "Réponses rapides",
+                de: "Schnellantworten", ptBR: "Respostas rápidas")) {
                 ForEach(quickReplies, id: \.self) { q in
                     Button(q) {
                         guard !canSend, V13ChatSendGate.quickReplyAllowed(pending: pending) else { return }
