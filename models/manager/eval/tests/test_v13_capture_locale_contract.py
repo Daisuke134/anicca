@@ -46,6 +46,21 @@ def test_localized_capture_keeps_synthetic_name_and_all_checks(tmp_path):
         assert re.findall(r"^- \w+", flow, re.M) == re.findall(r"^- \w+", source, re.M)
 
 
+def test_reflection_is_visible_before_interview_or_first_send():
+    flow = CAPTURE_YAML.read_text()
+    home = flow.split("- takeScreenshot: 15-chat-landing", 1)[1]
+    before_interview = home.split('id: "v13-iv-open"', 1)[0]
+    assert 'id: "v13-tab-2"' in before_interview
+    assert 'id: "v13-chat-add"' in before_interview
+    assert "49-iv-banner" not in flow
+    assert "inputText:" not in before_interview
+    markers = ('id: "v13-practice-precept-0"', "57-practice", "瞑想", "善行",
+               "57b-practice-counters", "direction: UP", "58-practice-chat-return",
+               'id: "v13-chat-add"')
+    offsets = [before_interview.index(marker) for marker in markers]
+    assert offsets == sorted(offsets)
+
+
 def test_practice_tab_checks_optional_reflection_and_returns_to_chat_before_share():
     future = CAPTURE_YAML.read_text().split('id: "v13-tab-2"', 1)[1]
     before, after = future.split('id: "v13-practice-open-chat"', 1)

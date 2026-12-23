@@ -94,14 +94,37 @@ appId: ai.anicca.app.ios
 - tapOn: { id: "v13-consent-agree" }
 - extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 15000 }
 - takeScreenshot: 15-chat-landing
-# 初回ホームでは面談バナーがスクロール領域の下端にある。固定のマスコット領域を避けて手前へ出す。
-- swipe:
-    start: "50%,70%"
-    end: "50%,55%"
-    duration: 700
+- tapOn: { id: "v13-tab-2", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-practice-title" }, timeout: 10000 }
+# Gate 10: Reflection is optional and opens without intake.
+- extendedWaitUntil: { visible: { id: "v13-practice-date" }, timeout: 25000 }
+- assertNotVisible: { id: "v13-future-routine" }
+- assertNotVisible: { id: "v13-future-goal" }
+- assertNotVisible: { id: "v13-future-current" }
+- assertNotVisible: { id: "v13-future-preview" }
+- assertNotVisible: { id: "v13-future-arm-mindful_silence" }
+- extendedWaitUntil: { visible: { id: "v13-practice-precept-0" }, timeout: 10000 }
 - waitForAnimationToEnd
-- takeScreenshot: 49-iv-banner
-- tapOn: { id: "v13-iv-open", point: "86%,50%" }
+- takeScreenshot: 57-practice
+- scrollUntilVisible:
+    element:
+      text: "(?s).*(瞑想|Meditation|Meditación|Méditation|Meditação).*"
+    direction: DOWN
+    visibilityPercentage: 95
+- assertVisible: { text: "(?s).*(善行|Kind acts|Buenas acciones|Bonnes actions|Gute Taten|Boas ações).*" }
+- waitForAnimationToEnd
+- takeScreenshot: 57b-practice-counters
+- scrollUntilVisible:
+    element: { id: "v13-practice-open-chat" }
+    direction: UP
+    visibilityPercentage: 95
+- tapOn: { id: "v13-practice-open-chat", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 25000 }
+- takeScreenshot: 58-practice-chat-return
+- tapOn: { id: "v13-chat-add", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-iv-open" }, timeout: 10000 }
+- takeScreenshot: 49-iv-menu
+- tapOn: { id: "v13-iv-open", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "v13-iv-progress" }, timeout: 10000 }
 - takeScreenshot: 50-iv-q1
 - tapOn: { id: "v13-iv-A1-opt4" }
@@ -200,19 +223,6 @@ appId: ai.anicca.app.ios
 - tapOn: { id: "v13-iv-close" }
 - waitForAnimationToEnd
 - extendedWaitUntil: { visible: { id: "v13-ivtab-start" }, timeout: 10000 }
-- tapOn: { id: "v13-tab-2", retryTapIfNoChange: false }
-- extendedWaitUntil: { visible: { id: "v13-practice-title" }, timeout: 10000 }
-# Gate 10: Reflection is optional and opens without intake.
-- extendedWaitUntil: { visible: { id: "v13-practice-date" }, timeout: 25000 }
-- assertNotVisible: { id: "v13-future-routine" }
-- assertNotVisible: { id: "v13-future-goal" }
-- assertNotVisible: { id: "v13-future-current" }
-- assertNotVisible: { id: "v13-future-preview" }
-- assertNotVisible: { id: "v13-future-arm-mindful_silence" }
-- takeScreenshot: 57-practice
-- tapOn: { id: "v13-practice-open-chat", retryTapIfNoChange: false }
-- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 25000 }
-- takeScreenshot: 58-practice-chat-return
 - tapOn: { id: "v13-tab-4" }
 - extendedWaitUntil: { visible: { id: "v13-growth-share" }, timeout: 10000 }
 - takeScreenshot: 56-growth
