@@ -64,6 +64,12 @@ enum V13Analytics {
         ])
     }
 
+    static func chatLimit(_ event: AnalyticsEvent, noticeID: UUID) {
+        AnalyticsManager.shared.track(event, properties: [
+            "flow": flow, "surface": "chat", "limit_notice_id": noticeID.uuidString
+        ])
+    }
+
     static func tabViewed(_ index: Int) {
         let screen: AnalyticsScreenID
         switch index {

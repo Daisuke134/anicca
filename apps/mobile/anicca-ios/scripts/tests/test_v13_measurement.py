@@ -10,6 +10,24 @@ V13 = (APP / "V13/V13Analytics.swift").read_text()
 
 
 class Measurement(unittest.TestCase):
+    def test_limit_notice_and_plan_tap_share_only_the_current_notice(self):
+        self.assertIn('case chatLimitShown = "chat_limit_shown"', MANAGER)
+        self.assertIn('case chatLimitPlansTapped = "chat_limit_plans_tapped"', MANAGER)
+        notice = CHAT.split("private var quotaNotice: some View {")[1].split("private var addMenu:")[0]
+        self.assertEqual(CHAT.count("V13Analytics.chatLimit("), 2)
+        appeared = notice.split(".onAppear {")[1]
+        self.assertLess(appeared.index("guard limitNoticeID == nil"), appeared.index("let id = UUID()"))
+        self.assertIn("limitNoticeID = id", appeared)
+        self.assertIn("V13Analytics.chatLimit(.chatLimitShown, noticeID: id)", appeared)
+        self.assertIn("if !visible { limitNoticeID = nil }", CHAT)
+        button = notice.split("Button {")[1].split("} label:")[0]
+        self.assertIn("if !showGate, let id = limitNoticeID", button)
+        self.assertLess(button.index("V13Analytics.chatLimit(.chatLimitPlansTapped, noticeID: id)"),
+                        button.index("showGate = true"))
+        payload = V13.split("static func chatLimit(")[1].split("\n    }")[0]
+        self.assertEqual(set(re.findall(r'"(\w+)":', payload)), {"flow", "surface", "limit_notice_id"})
+        self.assertIn('"limit_notice_id": noticeID.uuidString', payload)
+
     def test_purchase_origin(self):
         self.assertIn('flowID: "v13-onboarding"', (APP / "V13/OnboardingView.swift").read_text())
         purchase = MANAGER.split('func observePurchase(')[1].split('func ')[0]
