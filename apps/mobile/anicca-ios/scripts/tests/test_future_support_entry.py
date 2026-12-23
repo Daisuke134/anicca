@@ -26,8 +26,13 @@ class FutureSupportEntryTests(unittest.TestCase):
         practice = tabs.split("struct PracticeView: View", 1)[1]
         self.assertIn(r"meditationTotals(field(\.minutes))", practice)
         self.assertIn(r"field(\.minutes), maximum: 1440", practice)
-        self.assertIn("Stepper(value:", practice)
-        self.assertIn("value.wrappedValue = nil", practice)
+        self.assertNotIn("Stepper(", practice)
+        self.assertEqual(practice.count("PracticeCounter("), 2)
+        counter = practice.split("struct PracticeCounter: View", 1)[1]
+        for change in ("value = 0", "value = nil", "value = current + 1", "value = current - 1"):
+            self.assertIn(change, counter)
+        self.assertIn("current < maximum", counter)
+        self.assertIn("current > 0", counter)
         self.assertIn("minutes.wrappedValue == nil", practice)
         self.assertIn("minutes.wrappedValue = total", practice)
 
