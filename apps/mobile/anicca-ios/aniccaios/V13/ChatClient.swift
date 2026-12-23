@@ -311,9 +311,9 @@ struct ChatClient {
     }
 
     /// The home message is a decision, never a fabricated user message.
-    func opening(id: UUID, language: String, timeBand: String, preference: String?,
-                 authorized: @MainActor @Sendable () -> Bool) async -> String? {
-        guard let owner = await identity() else { return nil }
+    @MainActor func opening(id: UUID, language: String, timeBand: String, preference: String?,
+                 authorized: @MainActor (_ firstAttempt: Bool) -> Bool) async -> String? {
+        guard let owner = identity() else { return nil }
         let allowed = ["calm", "confidence", "focus", "self_love", "letting_go"]
         let context = ["source": "daily_home", "language": language, "time_band": timeBand,
                        "desired_state": preference.flatMap { allowed.contains($0) ? $0 : nil } ?? "unknown"]
@@ -324,12 +324,12 @@ struct ChatClient {
         var rejected: String?
         for attempt in 0..<2 {
             guard let token = await credential(for: owner, refresh: attempt > 0),
-                  token != rejected, !Task.isCancelled, await identity() == owner,
-                  await authorized(), !Task.isCancelled else { return nil }
+                  !token.isEmpty, token != rejected else { return nil }
             req.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+            guard !Task.isCancelled, identity() == owner, authorized(attempt == 0) else { return nil }
             guard let (data, response) = try? await chatSession.data(for: req),
                   let status = (response as? HTTPURLResponse)?.statusCode,
-                  !Task.isCancelled, await identity() == owner else { return nil }
+                  !Task.isCancelled, identity() == owner else { return nil }
             if status == 401 && attempt == 0 { rejected = token; continue }
             guard status == 200,
                   let result = try? JSONDecoder().decode(ModelWordDecision.self, from: data),

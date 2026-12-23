@@ -737,14 +737,17 @@ struct ChatLocalHistory: Sendable {
         defaults.set(data, forKey: key)
     }
 
-    /// Reserve before suspending, including decisions to stay silent. A stale
-    /// retry, a second window or an app reopen must not cause a second draw.
-    @MainActor func claimOpening(now: Date, last: Date?, in defaults: UserDefaults = .standard) -> Bool {
+    @MainActor func canClaimOpening(now: Date, last: Date?, in defaults: UserDefaults = .standard) -> Bool {
         let today = Calendar.current.startOfDay(for: now)
-        let slot = key + ".opening"
         if let last, last >= today || now.timeIntervalSince(last) < 300 { return false }
-        if let claimed = defaults.object(forKey: slot) as? Date, claimed >= today { return false }
-        defaults.set(now, forKey: slot)
+        if let claimed = defaults.object(forKey: key + ".opening") as? Date, claimed >= today { return false }
+        return true
+    }
+
+    /// Recheck and reserve together just before dispatch. Silence and lost responses still count.
+    @MainActor func claimOpening(now: Date, last: Date?, in defaults: UserDefaults = .standard) -> Bool {
+        guard canClaimOpening(now: now, last: last, in: defaults) else { return false }
+        defaults.set(now, forKey: key + ".opening")
         return true
     }
 

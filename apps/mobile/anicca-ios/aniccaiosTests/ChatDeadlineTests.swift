@@ -472,6 +472,39 @@ extension ChatDeadlineTests {
         #expect(a.claimOpening(now: later, last: nil, in: defaults))
     }
 
+    @Test @MainActor func openingClaimsOnlyAfterAuthenticationAndOnlyOnceOn401() async throws {
+        let name = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let history = try #require(ChatLocalHistory(subject: "member|test-a", generation: UUID()))
+        let now = Date()
+        let id = UUID()
+        var client = signedInClient()
+        client.memberToken = { _, _, _ in nil }
+        StubChatURLProtocol.reset()
+        var attempts: [Bool] = []
+        let authorize: @MainActor (Bool) -> Bool = { firstAttempt in
+            attempts.append(firstAttempt)
+            return !firstAttempt || history.claimOpening(now: now, last: nil, in: defaults)
+        }
+        _ = await client.opening(id: id, language: "ja", timeBand: "day", preference: nil, authorized: authorize)
+        #expect(attempts.isEmpty)
+        #expect(history.canClaimOpening(now: now, last: nil, in: defaults))
+        client.memberToken = { _, _, refresh in refresh ? "refreshed" : "original" }
+        StubChatURLProtocol.handler = { request in
+            let stream = request.httpBodyStream ?? request.httpBody.map { InputStream(data: $0) }
+            stream?.open()
+            defer { stream?.close() }
+            let body = stream.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+            #expect(body?["delivery_id"] as? String == id.uuidString)
+            return (request.value(forHTTPHeaderField: "Authorization") == "Bearer original" ? 401 : 503, Data())
+        }
+        _ = await client.opening(id: id, language: "ja", timeBand: "day", preference: nil, authorized: authorize)
+        #expect(attempts == [true, false])
+        #expect(StubChatURLProtocol.requestCount(suffix: "/manager/decisions") == 2)
+        #expect(!history.claimOpening(now: now, last: nil, in: defaults))
+    }
+
     @Test @MainActor func homeOpeningUsesOnlyTheCurrentChatOwnerAndContext() async throws {
         let id = UUID()
         let speech = #"{"id":"a","kind":"teaching","text":"気づいた今から。","probability":0.8}"#
@@ -479,7 +512,7 @@ extension ChatDeadlineTests {
         let client = signedInClient()
         StubChatURLProtocol.reset()
         let revoked = await client.opening(id: id, language: "ja", timeBand: "day",
-                                           preference: nil, authorized: { false })
+                                           preference: nil, authorized: { _ in false })
         #expect(revoked == nil)
         #expect(StubChatURLProtocol.requestCount(suffix: "/manager/decisions") == 0)
         for (replyID, shouldSend, expected) in [(id, true, "気づいた今から。" as String?), (UUID(), true, nil), (id, false, nil)] {
@@ -500,13 +533,13 @@ extension ChatDeadlineTests {
                 let data = Data(#"{"backend":"manager-v1","delivery_id":"\#(replyID.uuidString)","policy_version":"manager-generated-v1","generator_model":"test","send":\#(shouldSend),"chosen":\#(shouldSend ? speech : none),"assigned_probability":\#(shouldSend ? 0.8 : 0.2),"candidates":[\#(speech),\#(none)]}"#.utf8)
                 return (200, data)
             }
-            let result = await client.opening(id: id, language: "ja", timeBand: "day", preference: "private free text", authorized: { true })
+            let result = await client.opening(id: id, language: "ja", timeBand: "day", preference: "private free text", authorized: { _ in true })
             #expect(result == expected)
             #expect(StubChatURLProtocol.requestCount(suffix: "/manager/decisions") == 1)
         }
         StubChatURLProtocol.reset()
         StubChatURLProtocol.handler = { _ in (401, Data()) }
-        let denied = await client.opening(id: id, language: "ja", timeBand: "day", preference: nil, authorized: { true })
+        let denied = await client.opening(id: id, language: "ja", timeBand: "day", preference: nil, authorized: { _ in true })
         #expect(denied == nil)
         #expect(StubChatURLProtocol.requestCount(suffix: "/auth/guest") == 0)
     }
