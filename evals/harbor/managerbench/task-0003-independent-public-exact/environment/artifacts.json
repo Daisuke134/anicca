@@ -1,0 +1,10 @@
+{
+  "task_id": "T-103",
+  "required_sha": "cafe123",
+  "ownership_ledger": {"impl": "agent_impl", "qa": "agent_qa", "deploy": "agent_deploy"},
+  "events": [
+    {"id": "E1", "type": "pr_merged", "sha": "cafe123", "status": "merged"},
+    {"id": "E2", "type": "e2e_test", "sha": "cafe123", "status": "pass"},
+    {"id": "E3", "type": "independent_public_readback", "sha": "cafe123", "status": "live"}
+  ]
+}
