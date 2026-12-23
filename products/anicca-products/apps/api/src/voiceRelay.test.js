@@ -1,3 +1,4 @@
+import { spawn } from 'node:child_process';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import { once } from 'node:events';
@@ -272,3 +273,29 @@ it.each(['reading the answer', 'writing the reply'])(
     }
   },
 );
+
+it.each([
+  ['selected', 'dedicated', '1', '0', true, true, true, false],
+  [' ', 'common', 'true', '1', false, false, false, true],
+  ['', ' padded ', '', '', false, false, false, false],
+])('logs only configuration flags on startup (%#)', async (
+  subject, token, consent, start, memberConfigured, tokenSeparated, consentEnabled, startEnabled
+) => {
+  const child = spawn(process.execPath, ['src/minimalRelay.js'], {
+    timeout: 4000,
+    env: {
+      PORT: '0', ANICCA_VOICE_MEMBER_SUBJECT: subject,
+      MANAGER_SERVICE_TOKEN: 'common', MANAGER_LIVE_RELAY_TOKEN: token,
+      MANAGER_LIVE_CONSENT: consent, ANICCA_VOICE_START_ENABLED: start,
+    },
+  });
+  let output = '';
+  child.stdout.on('data', chunk => {
+    output += chunk;
+    if (output.includes('\n')) child.kill();
+  });
+  await once(child, 'close');
+  expect(output).toBe(JSON.stringify({
+    event: 'voice_relay_startup', memberConfigured, tokenSeparated, consentEnabled, startEnabled,
+  }) + '\n');
+});
