@@ -205,3 +205,19 @@ class ChatShots(unittest.TestCase):
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertTrue((root / "practice/exported").exists())
+
+    def test_practice_cancels_only_known_sign_in_once_on_simulator(self):
+        swift = (APP / "aniccaiosUITests/ScreenshotTests.swift").read_text()
+        listing = swift.split("final class ChatListingTests: XCTestCase", 1)[1]
+        self.assertEqual(listing.count("cancelPracticeSignInIfNeeded(welcome)"), 1)
+        gate = listing.split("if practice {", 1)[1].split("}", 1)[0]
+        self.assertIn("cancelPracticeSignInIfNeeded(welcome)", gate)
+        helper = listing.split("private func cancelPracticeSignInIfNeeded", 1)[1].split("#endif", 1)[0]
+        for piece in ("#if targetEnvironment(simulator)", "alerts.count == 1",
+                      '"Sign in to Apple Account"', '"App Storeにサインイン"',
+                      '["Cancel", "キャンセル"]', "buttons.count == 1", "cancel.isHittable",
+                      "waitForNonExistence", "alerts.firstMatch.waitForExistence"):
+            self.assertIn(piece, helper)
+        self.assertEqual(helper.count(".tap()"), 1)
+        for forbidden in ("CONTAINS", "BEGINSWITH", "print(", "debugDescription", "typeText", "Allow"):
+            self.assertNotIn(forbidden, helper)

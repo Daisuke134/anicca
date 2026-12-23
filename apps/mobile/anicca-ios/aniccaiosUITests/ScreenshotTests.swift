@@ -74,6 +74,32 @@ final class ScreenshotTests: XCTestCase {
 
 final class ChatListingTests: XCTestCase {
     @MainActor
+    private func cancelPracticeSignInIfNeeded(_ welcome: XCUIElement) {
+        #if targetEnvironment(simulator)
+        let alerts = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts
+        guard alerts.firstMatch.waitForExistence(timeout: 3) else { return }
+        guard alerts.count == 1 else { return XCTFail("Multiple system alerts.") }
+        let titles = ["Sign in to Apple Account", "Sign In to Apple Account", "Apple Accountにサインイン",
+                      "Sign In to the App Store", "Sign in to the App Store", "App Storeにサインイン"]
+        let title = NSPredicate(format: "label IN %@", titles as NSArray)
+        // Bind the tap to the matching alert even if SpringBoard replaces it.
+        let alert = alerts.matching(title).firstMatch
+        let signIn = alert.exists ? alert : alerts.containing(title).firstMatch
+        guard signIn.exists else { return XCTFail("Unexpected system alert title.") }
+        let buttons = signIn.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "キャンセル"] as NSArray))
+        guard buttons.count == 1 else { return XCTFail("Expected a single cancel button.") }
+        let cancel = buttons.firstMatch
+        guard cancel.isHittable else { return XCTFail("Cancel unavailable.") }
+        cancel.tap()
+        guard signIn.waitForNonExistence(timeout: 5) else { return XCTFail("Sign-in alert remained.") }
+        guard !alerts.firstMatch.waitForExistence(timeout: 2) else { return XCTFail("System alert returned.") }
+        XCTAssertTrue(welcome.waitForExistence(timeout: 10))
+        #else
+        XCTFail("Practice capture requires a simulator.")
+        #endif
+    }
+
+    @MainActor
     func testNewChat() throws {
         continueAfterFailure = false
         guard let lang = ProcessInfo.processInfo.environment["ANICCA_LISTING_LOCALE"] else {
@@ -116,7 +142,13 @@ final class ChatListingTests: XCTestCase {
         }
 
         let welcome = app.buttons["v13-s00-continue"]
-        let appeared = welcome.waitForExistence(timeout: 30)
+        let practice = ProcessInfo.processInfo.environment["ANICCA_PRACTICE_CAPTURE"] == "1"
+        var appeared = welcome.waitForExistence(timeout: 30)
+        if practice {
+            XCTAssertEqual(lang, "ja")
+            cancelPracticeSignInIfNeeded(welcome)
+            appeared = welcome.exists
+        }
         if XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists {
             return XCTFail("System alert visible.")
         }
@@ -150,8 +182,7 @@ final class ChatListingTests: XCTestCase {
         XCTAssertTrue(element("v13-chat-first-message").waitForExistence(timeout: 30))
         XCTAssertTrue(composer.waitForExistence(timeout: 10))
         XCTAssertEqual(replies.count, 0)
-        if ProcessInfo.processInfo.environment["ANICCA_PRACTICE_CAPTURE"] == "1" {
-            XCTAssertEqual(lang, "ja")
+        if practice {
             let tab = app.buttons["v13-tab-2"]
             XCTAssertTrue(tab.wait(for: \.isHittable, toEqual: true, timeout: 10))
             XCTAssertEqual(tab.label, "振り返り")
@@ -163,11 +194,12 @@ final class ChatListingTests: XCTestCase {
 
             app.swipeUp()
             XCTAssertTrue(element("v13-practice-minutes").wait(for: \.isHittable, toEqual: true, timeout: 10))
-            for label in ["善行（回）", "瞑想（分）"] {
+            func visibleCounter(_ label: String) -> Bool {
                 let row = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
-                XCTAssertTrue(row.exists)
-                XCTAssertTrue(app.frame.contains(row.frame))
+                return row.exists && !row.frame.isEmpty && app.frame.contains(row.frame)
             }
+            XCTAssertTrue(visibleCounter("善行（回）"))
+            XCTAssertTrue(visibleCounter("瞑想（分）"))
             XCTAssertFalse(XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists)
             capture("practice-counters")
             return

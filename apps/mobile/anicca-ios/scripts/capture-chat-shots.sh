@@ -15,6 +15,7 @@ for lang in "${languages[@]}"; do
   seen+="$lang,"
 done
 output=listing
+unset TEST_RUNNER_ANICCA_PRACTICE_CAPTURE
 if [[ ${2:-} == --practice ]]; then
   [[ $1 == ja && $# == 2 ]] || invalid
   output=practice
