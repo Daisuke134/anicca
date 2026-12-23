@@ -79,14 +79,14 @@ final class ChatListingTests: XCTestCase {
         guard let lang = ProcessInfo.processInfo.environment["ANICCA_LISTING_LOCALE"] else {
             throw XCTSkip("Listing capture requires a fresh simulator and an explicit locale.")
         }
-        let copy: (locale: String, agree: String, close: String, prompt: String)
+        let copy: (locale: String, agree: String, prompt: String)
         switch lang {
-        case "ja": copy = ("ja_JP", "同意して始める", "閉じる", "同じことを何度も考えちゃう。どうしたらいい？")
-        case "en": copy = ("en_US", "Agree and start", "Close", "I keep going over the same thing. What can I do?")
-        case "es": copy = ("es_ES", "Aceptar y empezar", "Cerrar", "Le doy vueltas a lo mismo. ¿Qué puedo hacer?")
-        case "fr": copy = ("fr_FR", "Accepter et commencer", "Fermer", "Je rumine sans arrêt. Comment faire ?")
-        case "de": copy = ("de_DE", "Zustimmen und starten", "Schließen", "Meine Gedanken kreisen ständig. Was kann ich tun?")
-        case "pt-BR": copy = ("pt_BR", "Aceitar e começar", "Fechar", "Fico pensando na mesma coisa. O que posso fazer?")
+        case "ja": copy = ("ja_JP", "同意して始める", "同じことを何度も考えちゃう。どうしたらいい？")
+        case "en": copy = ("en_US", "Agree and start", "I keep going over the same thing. What can I do?")
+        case "es": copy = ("es_ES", "Aceptar y empezar", "Le doy vueltas a lo mismo. ¿Qué puedo hacer?")
+        case "fr": copy = ("fr_FR", "Accepter et commencer", "Je rumine sans arrêt. Comment faire ?")
+        case "de": copy = ("de_DE", "Zustimmen und starten", "Meine Gedanken kreisen ständig. Was kann ich tun?")
+        case "pt-BR": copy = ("pt_BR", "Aceitar e começar", "Fico pensando na mesma coisa. O que posso fazer?")
         default: return XCTFail("Unsupported listing locale")
         }
 
@@ -106,6 +106,7 @@ final class ChatListingTests: XCTestCase {
             for id in ["v13-chat-retry", "v13-chat-offline", "v13-chat-typing", "v13-chat-limit"] {
                 XCTAssertFalse(element(id).exists, id)
             }
+            XCTAssertFalse(element("v13-voice-call").exists)
             XCTAssertFalse(app.alerts.firstMatch.exists)
             let png = XCUIScreen.main.screenshot().pngRepresentation
             let attachment = XCTAttachment(data: png, uniformTypeIdentifier: "public.png")
@@ -153,12 +154,10 @@ final class ChatListingTests: XCTestCase {
         XCTAssertFalse(send.exists)
         capture("16b-chat-reply")
 
-        tap(app.buttons["v13-voice-call"])
-        let signIn = element("v13-duet-sign-in")
-        XCTAssertTrue(signIn.waitForExistence(timeout: 10))
-        XCTAssertFalse(element("v13-duet-live-start").exists)
-        tap(app.buttons[copy.close])
-        XCTAssertTrue(composer.waitForExistence(timeout: 10))
-        XCTAssertFalse(signIn.exists)
+        tap(app.buttons["v13-menu-button"])
+        tap(app.buttons["v13-menu-close"])
+        XCTAssertTrue(app.buttons["v13-gift"].wait(for: \.isHittable, toEqual: true, timeout: 10))
+        tap(app.buttons["v13-gift"])
+        XCTAssertTrue(element("v13-growth-share").waitForExistence(timeout: 10))
     }
 }

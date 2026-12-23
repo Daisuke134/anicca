@@ -6,7 +6,7 @@ APP = Path(__file__).resolve().parents[2]
 
 
 class ChatShots(unittest.TestCase):
-    def test_fresh_guest_captures_one_reply_before_opening_call(self):
+    def test_fresh_guest_captures_one_reply_without_call_entry(self):
         swift = (APP / "aniccaiosUITests/ScreenshotTests.swift").read_text()
         self.assertIn("final class ChatListingTests: XCTestCase", swift)
         listing = swift.split("final class ChatListingTests: XCTestCase", 1)[1]
@@ -18,7 +18,7 @@ class ChatShots(unittest.TestCase):
             self.assertIn(f'"{locale}"', listing)
         for marker in ("v13-s00-continue", "v13-consent-agree", "v13-chat-first-message",
                        "v13-chat-input", "v13-chat-reply", "v13-chat-retry", "v13-chat-offline",
-                       "v13-chat-typing", "v13-duet-sign-in", "v13-duet-live-start"):
+                       "v13-chat-typing", "v13-chat-limit"):
             self.assertIn(f'"{marker}"', listing)
         for forbidden in ("ANICCA_DIAGNOSTIC_INTAKE", "UITESTING", "addUIInterruptionMonitor",
                           "restorePurchases", "sleep(", "SKTestSession", "launchEnvironment["):
@@ -29,7 +29,12 @@ class ChatShots(unittest.TestCase):
         self.assertEqual(steps, sorted(steps))
         self.assertEqual(welcome.count(".tap()"), 1)
         self.assertEqual(listing.count('"v13-chat-send"'), 1)
-        markers = ['"15-chat-landing"', '"v13-chat-send"', '"16b-chat-reply"', '"v13-voice-call"']
+        capture = listing.split("func capture(", 1)[1].split("XCUIScreen.main", 1)[0]
+        self.assertIn('XCTAssertFalse(element("v13-voice-call").exists)', capture)
+        self.assertNotIn('v13-duet-', listing)
+        markers = ['capture("15-chat-landing")', '"v13-chat-send"', 'capture("16b-chat-reply")',
+                   'tap(app.buttons["v13-menu-button"])', 'tap(app.buttons["v13-menu-close"])',
+                   'tap(app.buttons["v13-gift"])', 'element("v13-growth-share").waitForExistence']
         positions = [listing.index(marker) for marker in markers]
         self.assertEqual(positions, sorted(positions))
 
