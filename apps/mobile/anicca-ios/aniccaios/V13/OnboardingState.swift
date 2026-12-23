@@ -175,6 +175,9 @@ enum ReminderPlanner {
     }
 
     @MainActor static func setPaused(_ paused: Bool) {
+        if paused, let owner = DecisionRecorder.shared.account() {
+            UserDefaults.standard.removeObject(forKey: chatReturnKey(owner))
+        }
         update { $0.setPaused(paused, at: Date()) }
     }
 
@@ -185,21 +188,60 @@ enum ReminderPlanner {
             plan.save(for: owner)
         }
         // 停止直後にバックグラウンドへ移っても、既知の予約は次のTaskを待たずに取り消す。
+        let activeIDs = activeRequests.map(\.identifier)
         if !activeIDs.isEmpty {
             UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: activeIDs)
-            activeIDs = []
         }
         scheduleNextDays()
     }
 
     // MARK: - Notification center
-    private static func owns(_ id: String) -> Bool {
+    static func owns(_ id: String) -> Bool {
         guard id.hasPrefix(idPrefix + "m") || id.hasPrefix(idPrefix + "e") else { return false }
         return UUID(uuidString: String(id.dropFirst(idPrefix.count + 1))) != nil
     }
 
     static func pendingIDs(in identifiers: [String]) -> [String] {
         identifiers.filter { owns($0) }
+    }
+
+    static let openChat = Notification.Name("v13.reminder.openChat")
+
+    // 研究への参加に関係なく、予約に成功した本人だけが通知から戻れる。
+    private static func chatReturnKey(_ owner: String) -> String {
+        "v13.reminderChat." + DecisionRecordBuilder.sha256Hex(owner)
+    }
+
+    @MainActor static func rememberChatReturn(_ id: String, owner: String) {
+        let key = chatReturnKey(owner)
+        var ids = UserDefaults.standard.stringArray(forKey: key) ?? []
+        ids.append(ConsentStore.revision() + "." + id)
+        UserDefaults.standard.set(Array(ids.suffix(16)), forKey: key)
+    }
+
+    @MainActor static func forgetCancelled(_ requests: [UNNotificationRequest], remaining: [String], owner: String) {
+        // 即時取消の対象には配信済みも含まれる。予定時刻を過ぎたものは残す。
+        let cancelled = requests.compactMap { request -> String? in
+            guard owns(request.identifier), !remaining.contains(request.identifier),
+                  let trigger = request.trigger as? UNCalendarNotificationTrigger,
+                  let fire = trigger.nextTriggerDate(), fire > Date() else { return nil }
+            return ConsentStore.revision() + "." + request.identifier
+        }
+        let key = chatReturnKey(owner)
+        guard !cancelled.isEmpty, var ids = UserDefaults.standard.stringArray(forKey: key) else { return }
+        ids.removeAll { cancelled.contains($0) }
+        UserDefaults.standard.set(ids, forKey: key)
+    }
+
+    @MainActor static func consumeChatReturn(_ id: String) -> Bool {
+        guard owns(id), ConsentStore.agreed, let owner = DecisionRecorder.shared.account(),
+              !Schedule.load(for: owner).paused else { return false }
+        let key = chatReturnKey(owner)
+        guard var ids = UserDefaults.standard.stringArray(forKey: key),
+              let index = ids.firstIndex(of: ConsentStore.revision() + "." + id) else { return false }
+        ids.remove(at: index)
+        UserDefaults.standard.set(ids, forKey: key)
+        return true
     }
 
     static func request(for fire: Date, calendar: Calendar) -> UNNotificationRequest {
@@ -217,7 +259,7 @@ enum ReminderPlanner {
         return UNNotificationRequest(identifier: id, content: content, trigger: trigger)
     }
 
-    @MainActor private static var activeIDs: [String] = []
+    @MainActor private static var activeRequests: [UNNotificationRequest] = []
     @MainActor private static var requestedBatch: (Int, DecisionRecorder.SurveyPermission?)?
     @MainActor private static var replacing = false
 
@@ -251,6 +293,10 @@ enum ReminderPlanner {
             let pending = await center.pendingNotificationRequests()
             let ours = pendingIDs(in: pending.map(\.identifier))
             if !ours.isEmpty { center.removePendingNotificationRequests(withIdentifiers: ours) }
+            if let owner = expectedOwner, !ours.isEmpty || !activeRequests.isEmpty {
+                let remaining = ours.isEmpty ? pending : await center.pendingNotificationRequests()
+                forgetCancelled(pending + activeRequests, remaining: remaining.map(\.identifier), owner: owner)
+            }
             let settings = await center.notificationSettings()
             guard requestedBatch == nil, let owner = expectedOwner, owner == DecisionRecorder.shared.account(),
                   revision == ConsentStore.revision() else { continue }
@@ -263,7 +309,8 @@ enum ReminderPlanner {
                                        aiConsent: ConsentStore.agreed, days: count)
             plan.save(for: owner)
             let requests = dates.map { request(for: $0, calendar: calendar) }
-            activeIDs = requests.map(\.identifier)
+            activeRequests = requests
+            let activeIDs = requests.map(\.identifier)
             DecisionRecorder.shared.bindReminders(activeIDs, replacing: ours, permission: permission)
             for (fire, notification) in zip(dates, requests) {
                 guard requestedBatch == nil, DecisionRecorder.shared.account() == owner,
@@ -278,6 +325,7 @@ enum ReminderPlanner {
                 }
                 plan.reserved.append(fire)
                 plan.save(for: owner)
+                rememberChatReturn(notification.identifier, owner: owner)
             }
         }
     }
