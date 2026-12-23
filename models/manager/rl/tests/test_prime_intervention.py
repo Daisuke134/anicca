@@ -21,8 +21,9 @@ class TestInterventionTaskset(unittest.IsolatedAsyncioTestCase):
         return vf.Trace(
             agent=vf.AgentInfo(config=vf.AgentConfig(), trainable=False),
             task=vf.TraceTask.from_task(task),
-            nodes=[vf.MessageNode(message=vf.AssistantMessage(content=result), sampled=True)
-                   for result in results],
+            nodes=[vf.MessageNode(message=vf.UserMessage(content=task.data.prompt))]
+            + [vf.MessageNode(message=vf.AssistantMessage(content=result), parent=0, sampled=True)
+               for result in results],
         )
 
     async def test_both_actions_match_gym_without_showing_the_grader(self):
@@ -48,11 +49,19 @@ class TestInterventionTaskset(unittest.IsolatedAsyncioTestCase):
     async def test_bad_outputs_or_unrelated_trace_never_become_silence(self):
         ask, wait = self.tasks[:2]
         quiet = '{"choice":"pass","reply":""}'
-        for trace in (
+        wrong_data = self.trace(wait, quiet)
+        wrong_data.task.data = ask.data
+        wrong_prompt = self.trace(wait, quiet)
+        wrong_prompt.nodes[0].message = vf.UserMessage(content=ask.data.prompt)
+        for index, trace in enumerate((
+            wrong_data, wrong_prompt,
+            self.trace(wait, quiet).model_copy(update={"is_timeout": True}),
+            self.trace(wait, quiet).model_copy(update={"dropped": "interrupted"}),
+            self.trace(wait, '{"choice":"listen","choice":"pass","reply":""}'),
             self.trace(ask, quiet), self.trace(wait), self.trace(wait, quiet, quiet),
             self.trace(wait, "not JSON"), self.trace(wait, '{"choice":"listen","reply":" "}'),
             self.trace(wait, '{"choice":"pass","reply":"Hi"}'),
             self.trace(wait, '{"choice":"guess","reply":""}'),
-        ):
-            with self.assertRaises(vf.TaskError):
+        )):
+            with self.subTest(case=index), self.assertRaises(vf.TaskError):
                 await wait.score(trace)

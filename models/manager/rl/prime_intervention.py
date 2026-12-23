@@ -18,13 +18,25 @@ def _prompt(turn):
     )
 
 
+def _unique_keys(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("Duplicate response key")
+    return result
+
+
 class InterventionTask(vf.Task[vf.TaskData, vf.State, vf.TaskConfig]):
     @vf.reward(weight=1.0)
     async def intervention(self, trace: vf.Trace) -> float:
         messages = trace.assistant_messages
-        if trace.task.hash != self.hash or len(messages) != 1 or not messages[0].content:
+        prompts = [m.content for m in trace.messages if isinstance(m, vf.UserMessage)]
+        if trace.task != vf.TraceTask.from_task(self) or prompts != [self.data.prompt]:
+            raise ValueError("Trace does not match the intervention prompt")
+        if trace.is_timeout or trace.is_dropped or trace.is_truncated or trace.errors:
+            raise ValueError("Incomplete intervention trace")
+        if len(messages) != 1 or not messages[0].content or messages[0].tool_calls:
             raise ValueError("Expected one response to this task")
-        result = json.loads(messages[0].content)
+        result = json.loads(messages[0].content, object_pairs_hook=_unique_keys)
         if not isinstance(result, dict) or result.keys() != {"choice", "reply"}:
             raise ValueError("Expected only choice and reply")
         choice = result["choice"]
@@ -33,8 +45,9 @@ class InterventionTask(vf.Task[vf.TaskData, vf.State, vf.TaskConfig]):
         action = Action("pass" if choice == "pass" else "send", result["reply"])
         # Resolve hidden labels from the fixed public suite, never from a saved trace.
         turn, = (t for (t,) in contrast_scenarios() if _prompt(t) == self.data.prompt)
-        scores = compare_blind_policies(lambda: lambda _: Action("pass"),
-                                        lambda: lambda _: action, [[turn]])
+        scores = compare_blind_policies(
+            lambda: lambda _: Action("pass"), lambda: lambda _: action, [[turn]]
+        )
         return scores["candidate"]["total_return"]
 
 
