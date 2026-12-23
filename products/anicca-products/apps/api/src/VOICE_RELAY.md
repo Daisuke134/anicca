@@ -23,3 +23,13 @@ Use a single upstream attempt, private non-cacheable responses, cancellation on 
 Only session creation has a 15-second relay deadline. Manager can take 8 seconds to create a session and another 5 seconds to attach the stop control. Allow 2 seconds for the relay and response. iOS allows 18 seconds for this request within its existing 25-second connection limit. Client cancellation still aborts setup. The start request is never repeated automatically. Keep the 12-second relay timeout for reading consent, granting, withdrawing and stopping. The call duration still starts from the original reservation.
 
 If Manager sends a 201 for a new session, finish reading the reply within that same deadline even if the caller leaves. When the downstream connection closes before Node finishes writing the reply, ask Manager to stop the known session once. Use the same verified member, a fresh stop deadline, the normal service credential and only the returned printable session ID. Never create a second session. A client disconnect before upstream acceptance still cancels setup. A completed relay write does not prove receipt by the phone. Manager retains the stop watchdog when no valid ID is available or the stop notification fails.
+
+## Startup diagnostic
+
+When the minimal relay starts listening, emit one JSON line with event
+`voice_relay_startup` and four booleans. `memberConfigured` indicates a nonblank
+member setting. `tokenSeparated` requires a nonblank common token and an unpadded,
+nonempty Live token distinct from it. `consentEnabled` and `startEnabled` report
+the two switches independently (exactly `1`). Never include setting values,
+identifiers or request data. These flags cannot verify a member match, consent,
+upstream availability or remaining budget.
