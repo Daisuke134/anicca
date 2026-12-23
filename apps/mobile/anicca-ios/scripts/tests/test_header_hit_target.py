@@ -23,7 +23,24 @@ class HeaderTarget(unittest.TestCase):
         after = flow.split('id: "v13-menu-button"', 1)[1]
         self.assertIn('retryTapIfNoChange: false', after.split('- extendedWaitUntil:', 1)[0])
         self.assertIn('v13-menu-goal', after.split('assertNotVisible:', 1)[1])
-        for marker in ('v13-menu"', 'v13-menu-habits"',
-                       'v13-chat-input"', 'v13-chat-first-message"'):
+        for marker in ('v13-menu"', 'v13-menu-reminders"',
+                       'v13-menu-close"', 'v13-chat-input"', 'v13-chat-first-message"'):
             self.assertIn(marker, after)
             after = after.split(marker, 1)[1]
+
+    def test_menu_keeps_settings_without_habit_rows_or_refresh(self):
+        menu = (ROOT / "aniccaios/V13/MenuSheet.swift").read_text()
+        for marker in ("v13-menu-habit", "menuHabits", "state.habits", "fetchTwin("):
+            self.assertNotIn(marker, menu)
+        for marker in ("v13-menu-reminders", "UIApplication.openSettingsURLString", "v13-menu-pro",
+                       "v13-menu-feedback", "v13-menu-twitch", "v13-menu-youtube", "v13-menu-close"):
+            self.assertIn(marker, menu)
+
+    def test_all_menu_flows_reject_empty_and_populated_habit_sections(self):
+        for path in ("gate/03b-living-home-words-changed.yaml", "gate/05-settings-round-trip.yaml",
+                     "gb309/proof.yaml", "v13-live-capture/capture.yaml"):
+            with self.subTest(path=path):
+                flow = (ROOT / "maestro" / path).read_text()
+                self.assertIn('id: "v13-menu-reminders"', flow)
+                for marker in ("habits", "habit-row", "habits-empty"):
+                    self.assertIn('- assertNotVisible: { id: "v13-menu-' + marker + '" }', flow)

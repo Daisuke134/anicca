@@ -3,9 +3,9 @@
 #
 # Builds the app from THIS checkout for a fresh iOS simulator, installs
 # it, runs the gate flows in maestro/gate/ in filename order, verifies the
-# V13 goal counter after a tap (two hierarchy snapshots), and writes a machine-readable verdict to
+# V13 chat menu (two hierarchy snapshots), and writes a machine-readable verdict to
 #   $EVIDENCE/gate-result.json
-# Exit code is 0 only if every gate flow passed AND the goal-counter
+# Exit code is 0 only if every gate flow passed AND the chat menu
 # check passed. The e2e-gate checker (tools/e2e-gate) certifies App
 # Store submissions against the record this run produces — a build
 # with no fresh passing gate-result.json cannot be submitted.
@@ -272,7 +272,7 @@ run_flow "02-paywall-plans"
 reboot_sim
 run_flow "03-living-home-words"
 # Compare the home and menu hierarchies around flow 03b: the menu must
-# show only server-inferred habits, with no manual goal field and no fifth tab.
+# show settings and close, with no habits, manual goal field or fifth tab.
 # The dump cap must exceed MAESTRO_DRIVER_STARTUP_TIMEOUT (300s):
 # `maestro hierarchy` cold-starts the XCTest driver.
 run_capped 600 maestro --device "$UDID" hierarchy > "$EVIDENCE/hierarchy-t0.txt" 2>/dev/null \
@@ -280,9 +280,9 @@ run_capped 600 maestro --device "$UDID" hierarchy > "$EVIDENCE/hierarchy-t0.txt"
 run_flow "03b-living-home-words-changed"
 run_capped 600 maestro --device "$UDID" hierarchy > "$EVIDENCE/hierarchy-t1.txt" 2>/dev/null \
   || run_capped 600 maestro hierarchy > "$EVIDENCE/hierarchy-t1.txt" 2>/dev/null || true
-GOALS_JSON=$(python3 scripts/e2e_gate_quote_check.py --habits "$EVIDENCE/hierarchy-t0.txt" "$EVIDENCE/hierarchy-t1.txt" 2>/dev/null || echo '{"status":"failed","detail":"habit menu check crashed"}')
-echo "habit-menu: $GOALS_JSON"
-echo "$GOALS_JSON" | python3 -c "import json,sys; sys.exit(0 if json.load(sys.stdin)['status']=='passed' else 1)" || OVERALL=1
+MENU_JSON=$(python3 scripts/e2e_gate_quote_check.py --menu "$EVIDENCE/hierarchy-t0.txt" "$EVIDENCE/hierarchy-t1.txt" 2>/dev/null || echo '{"status":"failed","detail":"chat menu check crashed"}')
+echo "chat-menu: $MENU_JSON"
+echo "$MENU_JSON" | python3 -c "import json,sys; sys.exit(0 if json.load(sys.stdin)['status']=='passed' else 1)" || OVERALL=1
 reboot_sim
 run_flow "04-poyo-on-home"
 reboot_sim
@@ -294,10 +294,10 @@ run_flow "06-chat-reply"
 FINISHED_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 FLOW_STATUS_CSV=$(IFS=,; echo "${FLOW_STATUS[*]}")
 python3 - "$EVIDENCE" "$STARTED_AT" "$FINISHED_AT" "$VERSION" "$BUILD_NUM" \
-  "$SOURCE_COMMIT" "$MAESTRO_VERSION" "$RUNTIME" "$DEVICE_TYPE" "$FLOW_STATUS_CSV" "$GOALS_JSON" <<'PY'
+  "$SOURCE_COMMIT" "$MAESTRO_VERSION" "$RUNTIME" "$DEVICE_TYPE" "$FLOW_STATUS_CSV" "$MENU_JSON" <<'PY'
 import json, os, sys
 (ev, started, finished, version, build, commit, maestro_v,
- runtime, device_type, flows_csv, goals_json) = sys.argv[1:12]
+ runtime, device_type, flows_csv, menu_json) = sys.argv[1:12]
 flows = []
 for pair in flows_csv.split(","):
     if not pair:
@@ -305,9 +305,9 @@ for pair in flows_csv.split(","):
     name, status = pair.rsplit("=", 1)
     flows.append({"name": name, "status": status})
 try:
-    goals = json.loads(goals_json)
+    menu = json.loads(menu_json)
 except Exception:
-    goals = {"status": "failed", "detail": "unparseable goal-check output"}
+    menu = {"status": "failed", "detail": "unparseable menu-check output"}
 run_url = None
 if os.environ.get("GITHUB_RUN_ID"):
     run_url = "{}/{}/actions/runs/{}".format(
@@ -326,12 +326,14 @@ manifest = {
     "ci_run_url": run_url,
     "flows": flows,
     "extra_checks": [{
-        "name": "v13-habit-menu-readonly",
-        "status": goals.get("status", "failed"),
-        "detail": goals.get("detail", ""),
-        "menu_habits": goals.get("menu_habits"),
-        "manual_goal_field": goals.get("manual_goal_field"),
-        "fifth_tab_present": goals.get("fifth_tab_present"),
+        "name": "v13-chat-menu",
+        "status": menu.get("status", "failed"),
+        "detail": menu.get("detail", ""),
+        "menu_reminders": menu.get("menu_reminders"),
+        "menu_close": menu.get("menu_close"),
+        "menu_habits": menu.get("menu_habits"),
+        "manual_goal_field": menu.get("manual_goal_field"),
+        "fifth_tab_present": menu.get("fifth_tab_present"),
     }],
 }
 with open(f"{ev}/gate-result.json", "w") as f:

@@ -1,9 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// ホームの「≡」から開くメニュー。Manager が会話・音声・面談から推論した習慣の確認表示、リマインド設定、Pro、規約を実際に動かす。
+/// ホームの「≡」から開くメニュー。リマインド設定、Pro、規約を実際に動かす。
 struct V13MenuSheet: View {
-    @EnvironmentObject private var state: OnboardingState
     @ObservedObject private var copy = UICopyStore.shared
     #if !DEBUG
     @ObservedObject private var account = AppState.shared
@@ -21,37 +20,6 @@ struct V13MenuSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    if state.habits.isEmpty {
-                        Text(copy.text(UICopyIntent.menuHabitsEmpty, fallback: L10n.t6(
-                            ja: "表示する習慣はありません", en: "No habits to show",
-                            es: "No hay hábitos para mostrar", fr: "Aucune habitude à afficher",
-                            de: "Keine Gewohnheiten zum Anzeigen", ptBR: "Nenhum hábito para mostrar")))
-                            .font(.footnote)
-                            .foregroundStyle(Theme.grey)
-                            .accessibilityIdentifier("v13-menu-habits-empty")
-                    } else {
-                        ForEach(state.habits) { habit in
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(habit.label)
-                                    .foregroundStyle(Theme.ink)
-                                if let detail = habit.detail, !detail.isEmpty {
-                                    Text(detail)
-                                        .font(.caption)
-                                        .foregroundStyle(Theme.grey)
-                                }
-                            }
-                            .accessibilityElement(children: .combine)
-                            .accessibilityIdentifier("v13-menu-habit-row")
-                        }
-                    }
-                } header: {
-                    Text(copy.text(UICopyIntent.menuHabitsHeader, fallback: L10n.t6(
-                        ja: "習慣", en: "Habits",
-                        es: "Hábitos", fr: "Habitudes",
-                        de: "Gewohnheiten", ptBR: "Hábitos")))
-                        .accessibilityIdentifier("v13-menu-habits")
-                }
                 Section {
                     Button {
                         if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
@@ -168,21 +136,12 @@ struct V13MenuSheet: View {
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(copy.text(UICopyIntent.menuClose, fallback: L10n.t6(ja: "閉じる", en: "Done", es: "Listo", fr: "Terminé", de: "Fertig", ptBR: "Concluído"))) { dismiss() }.accessibilityIdentifier("v13-menu-close") } }
             .onAppear {
                 V13Analytics.menuOpened()
-                Task { await copy.refresh(); await refreshHabits() }
+                Task { await copy.refresh() }
             }
             .sheet(isPresented: $showFeedbackSheet) {
                 V13FeedbackSheet(surface: "menu")
             }
         }
         .accessibilityIdentifier("v13-menu")
-    }
-
-    /// サーバーのツイン (オントロジー) に保存された推論習慣を読み戻す。手入力は廃止した。
-    private func refreshHabits() async {
-        guard let base = ManagerConfig.baseURL else { return }
-        guard let rb = await ChatClient(baseURL: base).fetchTwin() else { return }
-        if let habits = HabitOntologyCoding.decodeHabits(from: rb) {
-            await MainActor.run { state.habits = habits }
-        }
     }
 }
