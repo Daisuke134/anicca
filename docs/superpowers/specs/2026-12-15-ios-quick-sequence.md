@@ -49,4 +49,12 @@ maestro --device "$EN_SIM" test -e CONFIRM_SILENCE_RESUME=yes maestro/manual/sil
 
 mainから ios-chat-outcomes.yml を手動起動し、英語の three-replies または silence-resume の一方だけを指定する。実行ごとに新品のシミュレーターを作る。既存のGate 02で初回案内から購入せずにチャットへ進み、研究同意はオフを確認する。送信前に失敗した場合も自動再試行しない。同じ実行の再実行を禁止する。
 
-どちらも同じ判定器でJUnitと画像を照合する。前者は3枚、後者は explicit-pass と resumed-reply の2枚を要求し、相互代用しない。失敗・見送り未観測を成功にしない。ソース、版、検査名と検証済みハッシュのみを残し、画像・会話・ビルドログを公開しない。診断専用で、提出用の証明とは分ける。
+どちらも同じ判定器でJUnitと画像を照合する。Maestroの単一の成功ケースについて、name が選択したフローの検査名、file の末尾がそのYAMLファイル名に一致することを要求する。画像を改名しても別試験の記録は受理しない。前者は3枚、後者は explicit-pass と resumed-reply の2枚を要求し、相互代用しない。失敗・見送り未観測を成功にしない。ソース、版、検査名と検証済みハッシュのみを残し、画像・会話・ビルドログを公開しない。診断専用で、提出用の証明とは分ける。
+
+macOS標準のBash 3.2は、空配列の展開で送信前に終了しても成功を返すことがある。
+両シナリオで必須の送信引数を配列に含める。検証済みJSONの存在を次の独立した
+ステップで確認し、記録がなければ失敗とする。開始マーカーだけでは合格にしない。
+
+## シミュレーターのソース識別
+
+#10090 の AniccaValidationSHA 対応を先に統合する。Actions ではチェックアウトしたコミットと GITHUB_SHA の一致を検査し、同じ値をビルド設定 ANICCA_VALIDATION_SHA に渡す。インストール前に完成した .app の Info.plist を読み、欠落や不一致があれば送信前に停止する。これで Mixpanel 受信を同じソースに限定できる。同じSHAの別実行を区別するため、ANICCA_VALIDATION_RUN に GITHUB_RUN_ID と GITHUB_RUN_ATTEMPT をピリオドで連結して渡す。両方とも先頭ゼロなしのASCII正整数とし、完成したアプリの AniccaValidationRun がこの文字列と一致しない場合もインストール前に停止する。受信側で SHA と validation_run、時間窓、単一セッションを照合する。

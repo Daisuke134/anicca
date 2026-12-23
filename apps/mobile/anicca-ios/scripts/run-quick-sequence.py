@@ -28,6 +28,14 @@ def verify(out, *, silence=False):
                 node.get("result", "").strip().lower() not in {"", "passed", "success", "completed"} or
                 any(node.get(k, "0") != "0" for k in ("errors", "failures", "skipped", "disabled"))):
             raise ValueError("Incomplete Maestro run")
+    case = next(root.iter("testcase"))
+    flow = FLOW.with_name("silence-resume.yaml") if silence else FLOW
+    # Both pinned flows use an unquoted, top-level name in the first YAML document.
+    header = flow.read_text().split("\n---\n", 1)[0]
+    titles = [line[6:] for line in header.splitlines() if line.startswith("name: ")]
+    if (case.get("status") != "SUCCESS" or Path(case.get("file", "")).name != flow.name
+            or titles != [case.get("name")]):
+        raise ValueError("Expected a successful run of the selected Maestro flow")
     hashes = {}
     seen = set()
     size = None
