@@ -351,9 +351,9 @@ import UserNotifications
 @MainActor
 final class ReminderRequestTests: XCTestCase {
     func testOwnPendingRequestsOnlyAndUniqueDeliveryIDs() async {
-        let unrelated = ["daily-other", "trial-expiring", "anicca-daily-setting"]
-        XCTAssertEqual(ReminderPlanner.pendingIDs(in: unrelated + ["anicca-dmold", "anicca-deold"]),
-                       ["anicca-dmold", "anicca-deold"])
+        let unrelated = ["daily-other", "trial-expiring", "anicca-daily-setting", "anicca-device-setting"]
+        let old = ["anicca-dm" + UUID().uuidString, "anicca-de" + UUID().uuidString]
+        XCTAssertEqual(ReminderPlanner.pendingIDs(in: unrelated + old), old)
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(identifier: "Asia/Tokyo")!
         for hour in [8, 20] {

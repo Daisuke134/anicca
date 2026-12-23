@@ -112,41 +112,91 @@ enum ReminderPlanner {
                  ptBR: "Se surgir um pensamento, que tal deixar que ele passe sem ir atrás dele?")]
     }
 
-    // ChatView と VoiceDuet は送信時にこの日別カウンタを更新する。開封や画面表示は含めない。
-    private static func latestUse(now: Date, calendar: Calendar, defaults: UserDefaults) -> Date? {
-        let day = DateFormatter()
-        day.locale = Locale(identifier: "en_US_POSIX")
-        day.timeZone = calendar.timeZone
-        day.dateFormat = "yyyy-MM-dd"
-        let today = calendar.startOfDay(for: now)
-        for offset in 0..<windowDays {
-            guard let date = calendar.date(byAdding: .day, value: -offset, to: today) else { continue }
-            if defaults.integer(forKey: "v13.chat.quota." + day.string(from: date)) > 0 { return date }
+    struct Schedule: Codable, Equatable {
+        var paused = false
+        var lastUse: Date?
+        var proactive: Date?
+        var reserved: [Date] = []
+
+        private static func key(_ owner: String) -> String {
+            "v13.reminders." + DecisionRecordBuilder.sha256Hex(owner)
         }
-        return nil
+
+        static func load(for owner: String, in defaults: UserDefaults = .standard) -> Schedule {
+            guard let data = defaults.data(forKey: key(owner)) else { return Schedule() }
+            return (try? JSONDecoder().decode(Schedule.self, from: data)) ?? Schedule(paused: true)
+        }
+
+        func save(for owner: String, in defaults: UserDefaults = .standard) {
+            if let data = try? JSONEncoder().encode(self) { defaults.set(data, forKey: Self.key(owner)) }
+        }
+
+        mutating func conversation(at now: Date) {
+            lastUse = now
+            reserved = []
+        }
+
+        func fireDates(now: Date, calendar: Calendar, authorized: Bool, days: Int = windowDays) -> [Date] {
+            guard authorized, !paused, days > 0, let used = lastUse, used <= now,
+                  let cutoff = calendar.date(byAdding: .day, value: windowDays,
+                                             to: calendar.startOfDay(for: used)) else { return [] }
+            // 予約時刻の経過は追加の通知を控えるためだけに使う。配信実績にはしない。
+            let elapsed = reserved.filter { $0 <= now }
+            var result: [Date] = []
+            for offset in 0..<min(days, windowDays) {
+                let count = elapsed.count + result.count
+                guard count < 2, let day = calendar.date(byAdding: .day, value: offset, to: now),
+                      day < cutoff else { break }
+                guard !calendar.isDate(day, inSameDayAs: used),
+                      !calendar.isDate(day, inSameDayAs: proactive ?? used),
+                      !elapsed.contains(where: { calendar.isDate(day, inSameDayAs: $0) }) else { continue }
+                let hour = count == 0 && (offset > 0 || calendar.component(.hour, from: now) < 8) ? 8 : 20
+                if let fire = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day),
+                   fire > now, fire < cutoff { result.append(fire) }
+            }
+            return result
+        }
     }
 
-    static func fireDates(now: Date, calendar: Calendar, defaults: UserDefaults,
-                          authorized: Bool, days: Int = windowDays) -> [Date] {
-        // 時刻は保存されないため利用日を1日目と数える。開き直しても期限は動かさない。
-        guard authorized, days > 0,
-              let used = latestUse(now: now, calendar: calendar, defaults: defaults),
-              let cutoff = calendar.date(byAdding: .day, value: windowDays, to: used) else { return [] }
-        var result: [Date] = []
-        for offset in 0..<min(days, windowDays) {
-            guard let date = calendar.date(byAdding: .day, value: offset, to: now) else { continue }
-            for hour in [8, 20] {
-                guard let fire = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: date),
-                      fire > now, fire < cutoff else { continue }
-                result.append(fire)
-            }
+    @MainActor static var isPaused: Bool {
+        guard let owner = DecisionRecorder.shared.account() else { return true }
+        return Schedule.load(for: owner).paused
+    }
+
+    @MainActor static func recordConversation() {
+        update { $0.conversation(at: Date()) }
+    }
+
+    @MainActor static func recordProactiveMessage() {
+        update { $0.proactive = Date() }
+    }
+
+    @MainActor static func setPaused(_ paused: Bool) {
+        update { $0.paused = paused }
+    }
+
+    @MainActor private static func update(_ change: (inout Schedule) -> Void) {
+        if let owner = DecisionRecorder.shared.account() {
+            var plan = Schedule.load(for: owner)
+            change(&plan)
+            plan.save(for: owner)
         }
-        return result
+        // 停止直後にバックグラウンドへ移っても、既知の予約は次のTaskを待たずに取り消す。
+        if !activeIDs.isEmpty {
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: activeIDs)
+            activeIDs = []
+        }
+        scheduleNextDays()
     }
 
     // MARK: - Notification center
+    private static func owns(_ id: String) -> Bool {
+        guard id.hasPrefix(idPrefix + "m") || id.hasPrefix(idPrefix + "e") else { return false }
+        return UUID(uuidString: String(id.dropFirst(idPrefix.count + 1))) != nil
+    }
+
     static func pendingIDs(in identifiers: [String]) -> [String] {
-        identifiers.filter { $0.hasPrefix(idPrefix) }
+        identifiers.filter { owns($0) }
     }
 
     static func request(for fire: Date, calendar: Calendar) -> UNNotificationRequest {
@@ -164,26 +214,17 @@ enum ReminderPlanner {
         return UNNotificationRequest(identifier: id, content: content, trigger: trigger)
     }
 
-    @MainActor private static var observedUse: Date?
+    @MainActor private static var activeIDs: [String] = []
     @MainActor private static var requestedBatch: (Int, DecisionRecorder.SurveyPermission?)?
     @MainActor private static var replacing = false
 
-    // 初回送信は画面の表示後。利用日が変わった時だけ再予約し、同日の書き込みには反応しない。
-    @MainActor private static let observer = NotificationCenter.default.addObserver(
-        forName: UserDefaults.didChangeNotification, object: UserDefaults.standard, queue: nil
-    ) { _ in
-        Task { @MainActor in
-            let used = latestUse(now: Date(), calendar: .current, defaults: .standard)
-            guard used != observedUse else { return }
-            observedUse = used
-            await replace(days: windowDays)
-        }
-    }
+    @MainActor private static let observer = AppState.shared.$authStatus.dropFirst().map { _ in () }
+        .merge(with: NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange).map { _ in () })
+        .sink { scheduleNextDays() }
 
     nonisolated static func scheduleNextDays(days: Int = windowDays, name _: String = "", goal _: String = "") {
         Task { @MainActor in
             _ = observer
-            observedUse = latestUse(now: Date(), calendar: .current, defaults: .standard)
             await replace(days: days)
         }
     }
@@ -201,15 +242,28 @@ enum ReminderPlanner {
             let ours = pendingIDs(in: pending.map(\.identifier))
             if !ours.isEmpty { center.removePendingNotificationRequests(withIdentifiers: ours) }
             let settings = await center.notificationSettings()
+            guard requestedBatch == nil, let owner = DecisionRecorder.shared.account() else { continue }
             let calendar = Calendar.current
-            let dates = fireDates(now: Date(), calendar: calendar, defaults: .standard,
-                                  authorized: settings.authorizationStatus == .authorized, days: count)
+            let now = Date()
+            var plan = Schedule.load(for: owner)
+            plan.reserved.removeAll { $0 > now }
+            let dates = plan.fireDates(now: now, calendar: calendar,
+                                       authorized: settings.authorizationStatus == .authorized, days: count)
+            plan.save(for: owner)
             let requests = dates.map { request(for: $0, calendar: calendar) }
-            DecisionRecorder.shared.bindReminders(requests.map(\.identifier), replacing: ours, permission: permission)
+            activeIDs = requests.map(\.identifier)
+            DecisionRecorder.shared.bindReminders(activeIDs, replacing: ours, permission: permission)
             for (fire, notification) in zip(dates, requests) {
-                guard requestedBatch == nil else { break }
+                guard requestedBatch == nil, DecisionRecorder.shared.account() == owner else { break }
                 guard fire > Date() else { continue }
-                try? await center.add(notification)
+                do { try await center.add(notification) } catch { continue }
+                guard requestedBatch == nil, DecisionRecorder.shared.account() == owner,
+                      Schedule.load(for: owner) == plan else {
+                    center.removePendingNotificationRequests(withIdentifiers: [notification.identifier])
+                    break
+                }
+                plan.reserved.append(fire)
+                plan.save(for: owner)
             }
         }
     }
@@ -218,7 +272,7 @@ enum ReminderPlanner {
     static func logDeliveredOnOpen(record: @escaping (String, Date, Bool) -> Void) {
         let center = UNUserNotificationCenter.current()
         center.getDeliveredNotifications { delivered in
-            let ours = delivered.filter { $0.request.identifier.hasPrefix(idPrefix) }
+            let ours = delivered.filter { owns($0.request.identifier) }
             guard !ours.isEmpty else { return }
             var log = UserDefaults.standard.stringArray(forKey: logKey) ?? []
             let iso = ISO8601DateFormatter()
