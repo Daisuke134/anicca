@@ -9,11 +9,42 @@ struct V13MenuSheet: View {
     @ObservedObject private var account = AppState.shared
     #endif
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     let onOpenPro: () -> Void
     @State private var showFeedbackSheet = false
 
     @State private var proactive = false
     @State private var askingForNotifications = false
+    @State private var authorization: UNAuthorizationStatus?
+
+    private func permissionText(_ status: UNAuthorizationStatus) -> String {
+        switch status {
+        case .authorized:
+            return L10n.t6(ja: "iOSで許可済み", en: "Allowed in iOS",
+                           es: "Permitidas en iOS", fr: "Autorisées dans iOS",
+                           de: "In iOS erlaubt", ptBR: "Permitidas no iOS")
+        case .notDetermined:
+            return L10n.t6(ja: "iOSの許可は未選択", en: "iOS permission not requested yet",
+                           es: "Permiso de iOS aún sin solicitar", fr: "Autorisation iOS pas encore demandée",
+                           de: "iOS-Erlaubnis noch nicht angefragt", ptBR: "Permissão do iOS ainda não solicitada")
+        case .denied:
+            return L10n.t6(ja: "iOSの設定でオフ", en: "Off in iOS Settings",
+                           es: "Desactivadas en Ajustes de iOS", fr: "Désactivées dans les réglages iOS",
+                           de: "In den iOS-Einstellungen deaktiviert", ptBR: "Desativadas nos Ajustes do iOS")
+        case .provisional:
+            return L10n.t6(ja: "iOSで仮許可", en: "Provisional permission in iOS",
+                           es: "Permiso provisional en iOS", fr: "Autorisation provisoire dans iOS",
+                           de: "In iOS vorläufig erlaubt", ptBR: "Permissão provisória no iOS")
+        case .ephemeral:
+            return L10n.t6(ja: "iOSで期間限定の許可", en: "Time-limited permission in iOS",
+                           es: "Permiso temporal en iOS", fr: "Autorisation temporaire dans iOS",
+                           de: "In iOS zeitlich begrenzt erlaubt", ptBR: "Permissão temporária no iOS")
+        @unknown default:
+            return L10n.t6(ja: "iOSの許可状態は不明", en: "iOS permission unknown",
+                           es: "Permiso de iOS desconocido", fr: "Autorisation iOS inconnue",
+                           de: "iOS-Berechtigung unbekannt", ptBR: "Permissão do iOS desconhecida")
+        }
+    }
 
     @MainActor private func notificationSettings() async {
         guard !askingForNotifications else { return }
@@ -58,10 +89,22 @@ struct V13MenuSheet: View {
                     Button {
                         Task { await notificationSettings() }
                     } label: {
-                        Label(copy.text(UICopyIntent.menuReminders, fallback: L10n.t6(
-                            ja: "通知設定", en: "Notification settings",
-                            es: "Ajustes de notificaciones", fr: "Réglages des notifications",
-                            de: "Mitteilungseinstellungen", ptBR: "Ajustes de notificações")), systemImage: "bell")
+                        Label {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(copy.text(UICopyIntent.menuReminders, fallback: L10n.t6(
+                                    ja: "通知設定", en: "Notification settings",
+                                    es: "Ajustes de notificaciones", fr: "Réglages des notifications",
+                                    de: "Mitteilungseinstellungen", ptBR: "Ajustes de notificações")))
+                                if let authorization {
+                                    Text(permissionText(authorization))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                        } icon: {
+                            Image(systemName: "bell")
+                        }
                     }
                     .disabled(!proactive || askingForNotifications)
                     .accessibilityIdentifier("v13-menu-reminders")
@@ -162,6 +205,12 @@ struct V13MenuSheet: View {
                         Text(version).foregroundStyle(Theme.grey)
                     }
                 }
+            }
+            .task(id: scenePhase == .active && !askingForNotifications) {
+                guard scenePhase == .active, !askingForNotifications else { return }
+                let settings = await UNUserNotificationCenter.current().notificationSettings()
+                guard !Task.isCancelled else { return }
+                authorization = settings.authorizationStatus
             }
             .navigationTitle(copy.text(UICopyIntent.menuTitle, fallback: L10n.t6(
                 ja: "メニュー", en: "Menu",

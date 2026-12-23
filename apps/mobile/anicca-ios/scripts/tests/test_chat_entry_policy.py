@@ -70,6 +70,25 @@ class ChatEntryPolicyTests(unittest.TestCase):
         self.assertGreaterEqual(action.count('generation == AppState.shared.chatGeneration'), 2)
         self.assertIn('ConsentStore.agreed', action)
 
+    def test_notification_status_reads_without_prompt_and_refreshes_after_settings(self):
+        menu = (APP / "aniccaios/V13/MenuSheet.swift").read_text()
+        self.assertIn(".task(id: scenePhase == .active && !askingForNotifications)", menu)
+        task = menu.split(".task(id:", 1)[1].split("\n            }", 1)[0]
+        self.assertIn("await UNUserNotificationCenter.current().notificationSettings()", task)
+        self.assertIn("guard !Task.isCancelled", task)
+        self.assertIn("authorization = settings.authorizationStatus", task)
+        self.assertNotRegex(task, r"requestAuthorization|scheduleNextDays|UIApplication|await notificationSettings\(")
+        self.assertEqual(menu.count('accessibilityIdentifier("v13-menu-reminders")'), 1)
+        self.assertIn("Text(permissionText(authorization))", menu)
+        mapping = menu.split("func permissionText(", 1)[1].split("\n    }", 1)[0]
+        for status in ("authorized", "denied", "notDetermined", "provisional", "ephemeral"):
+            self.assertIn(f"case .{status}:", mapping)
+        for locale in ("ja", "en", "es", "fr", "de", "ptBR"):
+            labels = re.findall(f'{locale}: "([^"]+)"', mapping)
+            self.assertEqual(len(set(labels)), 6)
+            if locale != "ja":
+                self.assertNotRegex("".join(labels), r"[ぁ-んァ-ヶ一-龯]")
+
     def test_capped_typed_send_keeps_composer_and_does_not_open_plans(self):
         self.assertNotIn("showGate = true", self.send)
         self.assertIn("if quotaReached() { showQuotaNotice = true; return }", self.send)
