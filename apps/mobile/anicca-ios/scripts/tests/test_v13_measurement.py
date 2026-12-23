@@ -103,6 +103,20 @@ class Measurement(unittest.TestCase):
         self.assertIn('case firstObservedOpen = "first_observed_open"', MANAGER)
         self.assertNotIn('case firstObservedOpen = "install"', MANAGER)
 
+    def test_launch_events_keep_occurrence_order_and_identity(self):
+        delegate = (APP / 'AppDelegate.swift').read_text()
+        self.assertLess(delegate.index('V13Analytics.recordFirstObservedOpen()'),
+                        delegate.index('await AnalyticsManager.shared.resolveStoreEnvironment()'))
+        self.assertNotIn('defaults.set(true', V13.split('func recordFirstObservedOpen()')[1].split('enum PaywallStage')[0])
+        self.assertIn('defer { flushLaunchEvents() }', MANAGER)
+        self.assertIn('merged["time"] = merged["event_timestamp"]', MANAGER)
+        for start, boundary in (('func identify(', 'Mixpanel.mainInstance().identify('),
+                                ('func reset()', 'Mixpanel.mainInstance().reset()')):
+            self.assertIn('flushLaunchEvents()', MANAGER.split(start, 1)[1].split(boundary, 1)[0])
+        for start, end in (('func suspendCurrentScreenVisit()', 'screenVisits.suspend()'),
+                           ('func track(_ event:', 'private static func isLaunchMeasurement')):
+            self.assertNotIn('flushLaunchEvents()', MANAGER.split(start, 1)[1].split(end, 1)[0])
+
 
 if __name__ == "__main__":
     unittest.main()
