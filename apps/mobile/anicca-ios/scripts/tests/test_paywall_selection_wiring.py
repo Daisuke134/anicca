@@ -77,7 +77,7 @@ class PaywallSelectionWiringTests(unittest.TestCase):
         self.assertIn(".disabled(selectedPackage == nil || isPurchasing)", self.source)
         self.assertRegex(
             self.source,
-            r"private func purchase\(\)\s*\{\s*guard let package = selectedPackage else \{ return \}",
+            r"private func purchase\(\)\s*\{\s*guard !isPurchasing, let package = selectedPackage else \{ return \}",
         )
         self.assertIn("Button { purchase() } label:", self.source)
 
@@ -177,24 +177,29 @@ class PaywallSelectionWiringTests(unittest.TestCase):
         )[0]
         analytics = ANALYTICS.read_text(encoding="utf-8")
         observer = analytics.split("func observePurchase(", 1)[1].split("func updateSKANConversionValue", 1)[0]
-        self.assertIn("AnalyticsManager.shared.observePurchase(package: package, transaction: result.transaction, customerInfo: result.customerInfo, flowID: flowID)", purchase)
+        self.assertIn("AnalyticsManager.shared.observePurchase(package: package, transaction: result.transaction, customerInfo: result.customerInfo, flowID: flowID, attemptID: attemptID)", purchase)
         self.assertIn("guard purchaseObservations.record(transaction?.transactionIdentifier)", observer)
         self.assertIn("let entitlement = customerInfo.entitlements[AppConfig.revenueCatEntitlementId]", observer)
-        self.assertIn("let isTrial = entitlement?.isActive == true && entitlement?.periodType == .trial", observer)
+        self.assertIn("let matchesProduct = entitlement?.productIdentifier == package.storeProduct.productIdentifier", observer)
+        self.assertIn("let isActive = matchesProduct && entitlement?.isActive == true", observer)
+        self.assertIn("let isTrial = isActive && entitlement?.periodType == .trial", observer)
+        self.assertIn('isTrial ? "trial" : (isActive ? "active" : "unknown")', observer)
         self.assertIn('"flow_id": flowID', observer)
         self.assertIn('track(.onboardingPaywallPurchased, properties: ["flow_id": flowID])', observer)
-        self.assertIn('trackTrialStarted(productId: package.storeProduct.productIdentifier, flowID: flowID)', observer)
+        self.assertIn('trackTrialStarted(productId: package.storeProduct.productIdentifier, flowID: flowID, attemptID: attemptID)', observer)
 
     def test_purchase_trial_and_restore_events_carry_their_flow_id(self):
         analytics = ANALYTICS.read_text(encoding="utf-8")
         for name in (
-            "trackTrialStarted", "trackPurchaseStarted", "trackPurchaseResult",
+            "trackPurchasePreflight", "trackTrialStarted", "trackPurchaseStarted", "trackPurchaseResult",
             "trackRestoreStarted", "trackRestoreResult",
         ):
             method = re.search(rf"(?s)func {name}\((.*?)\)\s*\{{(.*?)\n    \}}", analytics)
             self.assertIsNotNone(method, f"Missing analytics helper {name}")
             self.assertIn("flowID: String", method.group(1), name)
             self.assertIn('"flow_id": flowID', method.group(2), name)
+            if not name.startswith("trackRestore"):
+                self.assertIn('"purchase_attempt_id": attemptID.uuidString', method.group(2), name)
 
     def test_settings_purchase_is_not_counted_as_onboarding_conversion(self):
         settings = SETTINGS.read_text(encoding="utf-8")
@@ -216,11 +221,17 @@ class PaywallSelectionWiringTests(unittest.TestCase):
         retention = RETENTION_SHEET.read_text(encoding="utf-8")
         legacy = LEGACY_PAYWALL.read_text(encoding="utf-8")
         for source, call in (
-            (self.source, "observePurchase(package: package, transaction: result.transaction, customerInfo: result.customerInfo, flowID: flowID)"),
-            (retention, "observePurchase(package: pkg, transaction: result.transaction, customerInfo: result.customerInfo, flowID: flowID)"),
+            (self.source, "observePurchase(package: package, transaction: result.transaction, customerInfo: result.customerInfo, flowID: flowID, attemptID: attemptID)"),
+            (retention, "observePurchase(package: pkg, transaction: result.transaction, customerInfo: result.customerInfo, flowID: flowID, attemptID: attemptID)"),
         ):
             self.assertIn(call, source)
             self.assertNotIn("track(.onboardingPaywallPurchased)", source)
+            self.assertEqual(source.count("let attemptID = UUID()"), 1)
+            for name, count in (("trackPurchaseStarted", 1), ("trackPurchaseResult", 3), ("observePurchase", 1)):
+                calls = source.split("AnalyticsManager.shared." + name + "(")[1:]
+                self.assertEqual(len(calls), count)
+                for call in calls:
+                    self.assertIn("attemptID: attemptID", call.split(")", 1)[0])
         self.assertIn("PaywallVariantBView(", legacy)
         self.assertIn('flowID: "legacy_paywall"', legacy)
         self.assertNotIn("Purchases.shared.purchase", legacy)
