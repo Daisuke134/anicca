@@ -8,7 +8,7 @@ on:
         required: true
         type: string
       qa_build_number:
-        description: "Device QA build number (1.12.6 internal 202612231345 or store 202612231015)"
+        description: "Device QA build number (1.12.6 internal 202612231730 or store 202612231015)"
         required: true
         type: string
       marketing_version:
@@ -41,7 +41,7 @@ jobs:
 
       - name: Verify release commit
         env:
-          GH_TOKEN: ${{ (inputs.qa_build_number == '202612231015' || inputs.qa_build_number == '202612231345') && github.token || '' }}
+          GH_TOKEN: ${{ (inputs.qa_build_number == '202612231015' || inputs.qa_build_number == '202612231730') && github.token || '' }}
         run: |
           set -euo pipefail
           [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
@@ -49,8 +49,8 @@ jobs:
           [[ "$EXPECTED_SHA" == "$(git rev-parse HEAD)" ]] || exit 1
           if [[ "$MARKETING_VERSION" == 1.12.6 ]]; then
             case "$BUILD_NUMBER" in
-              202612231345) release_ref=refs/tags/r02-internal-1.12.6-202612231345
-                            release_tree=5eceb764edb314b73b34b6949000978f896cd9c7 ;;
+              202612231730) release_ref=refs/tags/r02-internal-1.12.6-202612231730
+                            release_tree=5e8c6cf03f06aa6becea5cfc9670b20c0e200bd8 ;;
               202612231015) release_ref=refs/tags/r02-store-1.12.6-202612231015
                             release_tree=bb1daaebd0c8cc5a8af1ad93a06482282ab80e44 ;;
               *) exit 1 ;;
@@ -67,7 +67,7 @@ jobs:
             [[ "$match" == "$GITHUB_RUN_ID:$EXPECTED_SHA" ]] || exit 1
           else
             [[ "$MARKETING_VERSION" == 1.12.5 && "$GITHUB_REF" != refs/tags/r02-internal-* && "$GITHUB_REF" != refs/tags/r02-store-* &&
-               "$BUILD_NUMBER" != 202612220901 && "$BUILD_NUMBER" != 202612221306 && "$BUILD_NUMBER" != 202612221352 && "$BUILD_NUMBER" != 202612221707 && "$BUILD_NUMBER" != 202612221835 && "$BUILD_NUMBER" != 202612222055 && "$BUILD_NUMBER" != 202612230730 && "$BUILD_NUMBER" != 202612231015 && "$BUILD_NUMBER" != 202612231345 ]] || exit 1
+               "$BUILD_NUMBER" != 202612220901 && "$BUILD_NUMBER" != 202612221306 && "$BUILD_NUMBER" != 202612221352 && "$BUILD_NUMBER" != 202612221707 && "$BUILD_NUMBER" != 202612221835 && "$BUILD_NUMBER" != 202612222055 && "$BUILD_NUMBER" != 202612230730 && "$BUILD_NUMBER" != 202612231015 && "$BUILD_NUMBER" != 202612231345 && "$BUILD_NUMBER" != 202612231730 ]] || exit 1
           fi
           [[ "$BUILD_NUMBER" =~ ^[0-9]{12}$ ]] || exit 1
           [[ "$BUILD_NUMBER" > "202612192034" ]] || exit 1
@@ -108,7 +108,7 @@ jobs:
           if [[ "$MARKETING_VERSION" == 1.12.6 ]]; then
             # Preserve target entitlements without requesting a development certificate.
             signing=(CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES)
-            if [[ "$BUILD_NUMBER" == 202612231345 && "$GITHUB_REF" == refs/tags/r02-internal-1.12.6-202612231345 ]]; then
+            if [[ "$BUILD_NUMBER" == 202612231730 && "$GITHUB_REF" == refs/tags/r02-internal-1.12.6-202612231730 ]]; then
               signing+=('SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) ANICCA_INTERNAL_VOICE')
             fi
           else
@@ -180,7 +180,7 @@ jobs:
 
       - name: Upload to TestFlight
         env:
-          GH_TOKEN: ${{ (inputs.qa_build_number == '202612231015' || inputs.qa_build_number == '202612231345') && github.token || '' }}
+          GH_TOKEN: ${{ (inputs.qa_build_number == '202612231015' || inputs.qa_build_number == '202612231730') && github.token || '' }}
           ANICCA_RELEASE_PROFILE_SHA256: ${{ secrets.ANICCA_RELEASE_PROFILE_SHA256 }}
         run: |
           set -euo pipefail
@@ -271,8 +271,8 @@ jobs:
           echo "Verified $EXPECTED_SHA version $MARKETING_VERSION build $BUILD_NUMBER"
           if [[ "$MARKETING_VERSION" == 1.12.6 ]]; then
             case "$BUILD_NUMBER" in
-              202612231345) release_ref=refs/tags/r02-internal-1.12.6-202612231345
-                            release_tree=5eceb764edb314b73b34b6949000978f896cd9c7 ;;
+              202612231730) release_ref=refs/tags/r02-internal-1.12.6-202612231730
+                            release_tree=5e8c6cf03f06aa6becea5cfc9670b20c0e200bd8 ;;
               202612231015) release_ref=refs/tags/r02-store-1.12.6-202612231015
                             release_tree=bb1daaebd0c8cc5a8af1ad93a06482282ab80e44 ;;
               *) exit 1 ;;
@@ -409,7 +409,7 @@ jobs:
             exit 0
           fi
           [[ "$MARKETING_VERSION" == 1.12.5 && "$GITHUB_REF" != refs/tags/r02-internal-* && "$GITHUB_REF" != refs/tags/r02-store-* &&
-             "$BUILD_NUMBER" != 202612220901 && "$BUILD_NUMBER" != 202612221306 && "$BUILD_NUMBER" != 202612221352 && "$BUILD_NUMBER" != 202612221707 && "$BUILD_NUMBER" != 202612221835 && "$BUILD_NUMBER" != 202612222055 && "$BUILD_NUMBER" != 202612230730 && "$BUILD_NUMBER" != 202612231015 && "$BUILD_NUMBER" != 202612231345 ]] || exit 1
+             "$BUILD_NUMBER" != 202612220901 && "$BUILD_NUMBER" != 202612221306 && "$BUILD_NUMBER" != 202612221352 && "$BUILD_NUMBER" != 202612221707 && "$BUILD_NUMBER" != 202612221835 && "$BUILD_NUMBER" != 202612222055 && "$BUILD_NUMBER" != 202612230730 && "$BUILD_NUMBER" != 202612231015 && "$BUILD_NUMBER" != 202612231345 && "$BUILD_NUMBER" != 202612231730 ]] || exit 1
           shasum -a 256 "$IPA"
           xcrun altool --upload-app -f "$IPA" -t ios \
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
