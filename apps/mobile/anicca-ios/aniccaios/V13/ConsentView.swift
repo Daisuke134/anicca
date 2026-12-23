@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 
 /// 最初のチャット前に出すAI送信の同意画面(ガイドライン 5.1.2)。
 /// 同意するまで、チャット・ツイン同期・会話の送信は一切行わない。
@@ -37,6 +38,9 @@ struct AIConsentView: View {
 private struct AccountConsentView: View {
     let generation: UUID
     let onAgree: () -> Void
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var canRequestReminders = false
+    @State private var wantsReminders = false
     @State private var declined = false
     @State private var researchOptIn = ResearchConsent.agreed
 
@@ -86,6 +90,14 @@ private struct AccountConsentView: View {
                 }
                 .font(.subheadline)
                 Text(L10n.t6(
+                    ja: "同意後は、アニッチャから話しかけることがあります。そのひとことを作るためにAIに送るのは、言語、端末での時間帯（朝・昼・夕・夜）、選んだ希望の区分（未選択なら「指定なし」）だけです。",
+                    en: "After you agree, Anicca may speak first. For that opening, we send the AI only your language, the time of day on your device and the preference you chose (unspecified if you skipped it).",
+                    es: "Si aceptas, Anicca puede iniciar la conversación. Para ese primer mensaje solo enviamos a la IA tu idioma, el momento del día según tu dispositivo y la preferencia que elegiste (sin especificar si no elegiste ninguna).",
+                    fr: "Avec ton accord, Anicca peut ouvrir la conversation. Pour ce premier message, nous envoyons à l’IA uniquement ta langue, le moment de la journée selon ton appareil et ton choix de préférence (« non précisé » si tu n’as rien choisi).",
+                    de: "Nach deiner Zustimmung kann Anicca das Gespräch beginnen. Für diese erste Nachricht senden wir der KI nur deine Sprache, die Tageszeit auf deinem Gerät und deinen gewählten Wunsch (ohne Auswahl „nicht angegeben“).",
+                    ptBR: "Se você aceitar, a Anicca pode iniciar a conversa. Para essa primeira mensagem, enviamos à IA apenas seu idioma, o período do dia no aparelho e o tipo de preferência que você escolheu (não informado se não escolheu)."))
+                    .font(.subheadline).foregroundStyle(Theme.ink)
+                Text(L10n.t6(
                     ja: "登録した名前・年齢・性別は送りません。同意するまでAIには送信しません。",
                     en: "Your profile name, age and gender are excluded. Nothing is sent to the AI until you agree.",
                     es: "No enviamos el nombre, la edad ni el género de tu perfil. No se envía nada a la IA sin tu permiso.",
@@ -93,6 +105,20 @@ private struct AccountConsentView: View {
                     de: "Name, Alter und Geschlecht aus deinem Profil bleiben außen vor. Ohne deine Zustimmung wird nichts an die KI gesendet.",
                     ptBR: "Não enviamos o nome, a idade nem o gênero do seu perfil. Nada é enviado à IA sem sua permissão."))
                     .font(.footnote).foregroundStyle(Theme.grey)
+                if canRequestReminders {
+                    Toggle(isOn: $wantsReminders) {
+                        Text(L10n.t6(
+                            ja: "リマインダーの通知を受け取る（任意）",
+                            en: "Receive reminder notifications (optional)",
+                            es: "Recibir notificaciones de recordatorio (opcional)",
+                            fr: "Recevoir des notifications de rappel (facultatif)",
+                            de: "Benachrichtigungen zur Erinnerung erhalten (freiwillig)",
+                            ptBR: "Receber notificações de lembrete (opcional)"))
+                            .font(.subheadline.bold()).foregroundStyle(Theme.ink)
+                    }
+                    .tint(Theme.green)
+                    .accessibilityIdentifier("v13-consent-reminders")
+                }
                 ResearchConsentToggle(selection: $researchOptIn)
                 if declined {
                     Text(L10n.t6(
@@ -109,6 +135,14 @@ private struct AccountConsentView: View {
                     ConsentStore.agree()
                     if researchOptIn != ResearchConsent.agreed {
                         ResearchConsent.set(researchOptIn)
+                    }
+                    if canRequestReminders && wantsReminders {
+                        Task {
+                            guard generation == AppState.shared.chatGeneration, ConsentStore.agreed,
+                                  await NotificationScheduler.shared.requestAuthorizationIfNeeded(),
+                                  generation == AppState.shared.chatGeneration, ConsentStore.agreed else { return }
+                            ReminderPlanner.scheduleNextDays(name: "", goal: "")
+                        }
                     }
                     V13Analytics.consentAgreed()
                     onAgree()
@@ -151,6 +185,12 @@ private struct AccountConsentView: View {
         .background(Theme.bg.ignoresSafeArea())
         .accessibilityIdentifier("v13-consent")
         .onAppear { V13Analytics.consentViewed() }
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            let settings = await UNUserNotificationCenter.current().notificationSettings()
+            guard !Task.isCancelled else { return }
+            canRequestReminders = settings.authorizationStatus == .notDetermined
+        }
     }
 
     private func bullet(_ text: String) -> some View {
