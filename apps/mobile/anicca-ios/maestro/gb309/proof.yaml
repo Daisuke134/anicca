@@ -1,4 +1,4 @@
-# GB-309 proof: production build shows exactly 4 tabs (Home / Interview / Future / Share),
+# GB-309 proof: production build shows exactly 4 tabs (Home / Interview / Practice / Share),
 # and no habit section or manual goal input after chatting.
 appId: ai.anicca.app.ios
 ---
@@ -82,9 +82,9 @@ appId: ai.anicca.app.ios
 - assertNotVisible: { id: "v13-tab-3" }
 - takeScreenshot: gb309-02-tabs-interview
 - tapOn: { id: "v13-tab-2" }
-- extendedWaitUntil: { visible: { id: "v13-future-routine" }, timeout: 10000 }
+- extendedWaitUntil: { visible: { id: "v13-practice-date" }, timeout: 10000 }
 - assertNotVisible: { id: "v13-tab-3" }
-- takeScreenshot: gb309-03-tabs-future
+- takeScreenshot: gb309-03-tabs-practice
 - tapOn: { id: "v13-tab-4" }
 - extendedWaitUntil: { visible: { id: "v13-growth-share" }, timeout: 10000 }
 - assertNotVisible: { id: "v13-tab-3" }

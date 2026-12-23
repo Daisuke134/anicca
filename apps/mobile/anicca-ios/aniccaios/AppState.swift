@@ -396,6 +396,7 @@ final class AppState: ObservableObject {
     
     // Guideline 5.1.1(v)対応: アカウント削除時の完全な状態リセット
     func signOutAndWipe() {
+        PracticeLog.erase(for: ChatClient.currentOwner())
         ChatLocalHistory.active()?.erase()
         ClingingSurvey.erase(for: authStatus)
         chatGeneration = UUID()    // Also invalidate a signed-out guest deleting local data.

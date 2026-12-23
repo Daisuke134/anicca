@@ -18,32 +18,50 @@ class ChatEntryPolicyTests(unittest.TestCase):
         self.assertNotIn('key: "goal"', self.ordinary_steps)
         self.assertNotIn(".paywall(index:", self.ordinary_steps)
 
-    def test_first_bubble_invites_practice_in_all_six_languages(self):
+    def test_the_elder_starts_in_chat_without_a_question_catalog(self):
         greeting = self.chat.split("private var greeting: String {", 1)[1].split("private var headerHeight", 1)[0]
-        for locale, ai, tradition, breath, letting_go in (
-            ("ja", "AI", "テーラワーダ", "ひと呼吸", "手放"),
-            ("en", "AI", "Theravada", "breath", "let go"),
-            ("es", "IA", "theravada", "respir", "soltar"),
-            ("fr", "IA", "theravāda", "respir", "lâcher"),
-            ("de", "KI", "Theravada", "Atemzug", "loslassen"),
-            ("ptBR", "IA", "theravada", "respir", "soltar"),
+        for locale, ai, tradition in (
+            ("ja", "AI長老", "テーラワーダ"), ("en", "AI", "Theravada"),
+            ("es", "IA", "theravada"), ("fr", "IA", "theravāda"),
+            ("de", "KI", "Theravada"), ("ptBR", "IA", "theravada"),
         ):
             with self.subTest(locale=locale):
                 line = greeting.rsplit(f'{locale}: "', 1)[1].split('"', 1)[0]
-                for word in (ai, tradition, breath, letting_go):
-                    self.assertIn(word, line)
+                self.assertIn(ai, line)
+                self.assertIn(tradition, line)
+                self.assertNotRegex(line, r"[?？]")
+        self.assertIn("InterviewView()", self.chat)
+        self.assertIn("await offerOpening()", self.chat)
+        opening = self.chat.split("func offerOpening()", 1)[1].split("\n    }", 1)[0]
+        self.assertIn("ConsentStore.revision()", opening)
+        self.assertIn("messages.append(ChatMessage", opening)
+        self.assertIn("fromUser: false", opening)
+        self.assertIn("persist()", opening)
+        client = (APP / "aniccaios/V13/ChatClient.swift").read_text().split("func opening(", 1)[1]
+        self.assertLess(client.index("await credential("), client.index("await authorized()"))
+        self.assertLess(client.index("await authorized()"), client.index("chatSession.data(for: req)"))
+        self.assertNotRegex(opening, r"quotaCount|\.reply\(|submit\(|\.recordConversation\(")
+        self.assertIn('ctx["recent_chat"] = recent', self.send)
 
-    def test_quick_replies_append_the_two_greeting_examples(self):
+    def test_practice_examples_are_still_available_in_the_plus_menu(self):
         replies = self.chat.split("private var quickReplies:", 1)[1].split("\n    }", 1)[0]
-        greeting = self.chat.split("private var greeting:", 1)[1].split("\n    }", 1)[0]
         self.assertEqual(re.findall(r'L10n.t\("([^"]+)"', replies), ["いまから行ってくる", "あとでやる", "ちょっとつらい"])
         self.assertLess(replies.rfind("L10n.t("), replies.find("L10n.t6("))
         for locale in ("ja", "en", "es", "fr", "de", "ptBR"):
             with self.subTest(locale=locale):
-                examples = re.findall(f'{locale}: "([^"]+)"', replies)
-                self.assertEqual(len(set(examples)), 2)
-                line = greeting.rsplit(f'{locale}: "', 1)[1].split('"', 1)[0]
-                self.assertLess(line.index(examples[0]), line.index(examples[1]))
+                self.assertEqual(len(set(re.findall(f'{locale}: "([^"]+)"', replies))), 2)
+
+    def test_pause_and_optional_permission_work_before_the_first_send(self):
+        menu = (APP / "aniccaios/V13/MenuSheet.swift").read_text()
+        self.assertIn('accessibilityIdentifier("v13-menu-proactive")', menu)
+        self.assertIn('ReminderPlanner.setPaused(!enabled)', menu)
+        self.assertIn('!ReminderPlanner.isPaused', self.chat)
+        action = menu.split('private func notificationSettings()', 1)[1].split('\n    }', 1)[0]
+        self.assertLess(action.index('== .notDetermined'), action.index('requestAuthorizationIfNeeded()'))
+        self.assertLess(action.index('requestAuthorizationIfNeeded()'), action.index('scheduleNextDays('))
+        self.assertIn('UIApplication.openSettingsURLString', action)
+        self.assertGreaterEqual(action.count('generation == AppState.shared.chatGeneration'), 2)
+        self.assertIn('ConsentStore.agreed', action)
 
     def test_capped_typed_send_keeps_composer_and_does_not_open_plans(self):
         self.assertNotIn("showGate = true", self.send)

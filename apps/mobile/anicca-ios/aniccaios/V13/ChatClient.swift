@@ -310,6 +310,36 @@ struct ChatClient {
         return nil
     }
 
+    /// The home message is a decision, never a fabricated user message.
+    func opening(id: UUID, language: String, timeBand: String, preference: String?,
+                 authorized: @MainActor @Sendable () -> Bool) async -> String? {
+        guard let owner = await identity() else { return nil }
+        let allowed = ["calm", "confidence", "focus", "self_love", "letting_go"]
+        let context = ["source": "daily_home", "language": language, "time_band": timeBand,
+                       "desired_state": preference.flatMap { allowed.contains($0) ? $0 : nil } ?? "unknown"]
+        var req = URLRequest(url: baseURL.appendingPathComponent("manager/decisions"))
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try? JSONSerialization.data(withJSONObject: ["delivery_id": id.uuidString, "context": context])
+        var rejected: String?
+        for attempt in 0..<2 {
+            guard let token = await credential(for: owner, refresh: attempt > 0),
+                  token != rejected, !Task.isCancelled, await identity() == owner,
+                  await authorized(), !Task.isCancelled else { return nil }
+            req.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+            guard let (data, response) = try? await chatSession.data(for: req),
+                  let status = (response as? HTTPURLResponse)?.statusCode,
+                  !Task.isCancelled, await identity() == owner else { return nil }
+            if status == 401 && attempt == 0 { rejected = token; continue }
+            guard status == 200,
+                  let result = try? JSONDecoder().decode(ModelWordDecision.self, from: data),
+                  result.isValid(for: id.uuidString), result.send,
+                  ["teaching", "question"].contains(result.chosen.kind) else { return nil }
+            return result.chosen.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return nil
+    }
+
     /// ロケールを渡して Manager モデルが実行時に生成する UI 文言を取得する (固定翻訳なし)。
     func fetchUICopy(locale: String, intents: [String]) async -> [String: String]? {
         guard let owner = await identity(), !intents.isEmpty else { return nil }

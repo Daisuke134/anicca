@@ -51,13 +51,27 @@ for name in CommandLine.arguments.dropFirst() { print(DuetLocale.identifier(name
         self.assertEqual(src.count("recorder.withdrawResearch("), 1)
         self.assertIn("recorder.withdrawResearch(for: request.owner)", src.split(".destructive(", 1)[1])
 
+    def test_reminders_are_optional_and_only_requested_after_agreement(self):
+        src = (V13 / "ConsentView.swift").read_text().split("private struct AccountConsentView")[1]
+        self.assertIn("@State private var wantsReminders = false", src)
+        self.assertIn("settings.authorizationStatus == .notDetermined", src)
+        self.assertIn("Toggle(isOn: $wantsReminders)", src)
+        self.assertIn('.accessibilityIdentifier("v13-consent-reminders")', src)
+        self.assertEqual(src.count("requestAuthorizationIfNeeded()"), 1)
+        agreement = src.split("ConsentStore.agree()", 1)[1].split("} label:", 1)[0]
+        self.assertIn("if canRequestReminders && wantsReminders", agreement)
+        granted = agreement.split("await NotificationScheduler.shared.requestAuthorizationIfNeeded(),", 1)[1]
+        self.assertIn("generation == AppState.shared.chatGeneration", granted)
+        self.assertIn("ConsentStore.agreed else { return }", granted)
+        self.assertIn('ReminderPlanner.scheduleNextDays(name: "", goal: "")', granted)
+
     def test_visible_consent_and_audio_errors_are_localized(self):
         consent = (V13 / "ConsentView.swift").read_text()
         audio = (V13 / "DuetAudio.swift").read_text()
         for control in ["v13-consent-agree", "v13-consent-decline", "v13-research-consent"]:
             self.assertIn(f'.accessibilityIdentifier("{control}")', consent)
         for scope, labels, count in [
-            ("consent", re.findall(CALL, consent), 19),
+            ("consent", re.findall(CALL, consent), 21),
             ("audio errors", re.findall(AUDIO, audio), 4),
         ]:
             with self.subTest(scope=scope):
@@ -88,6 +102,13 @@ for locale in CommandLine.arguments.dropFirst() {
         self.assertEqual(len(rows), len(LOCALES))
         for row, (locale, (agree, decline, optional, history)) in zip(rows, LOCALES.items()):
             with self.subTest(locale=locale):
+                disclosure, reminders = {
+                    "ja-JP": ("未選択", "通知"), "en-US": ("unspecified", "notifications"),
+                    "es-ES": ("sin especificar", "notificaciones"), "fr-FR": ("non précisé", "notifications"),
+                    "de-DE": ("nicht angegeben", "Benachrichtigungen"), "pt_BR": ("não informado", "notificações"),
+                }[locale]
+                self.assertTrue(any(disclosure in text for text in row))
+                self.assertTrue(any(reminders in text for text in row))
                 self.assertIn(agree, row)
                 self.assertIn(decline, row)
                 self.assertTrue(any(optional in text for text in row))
