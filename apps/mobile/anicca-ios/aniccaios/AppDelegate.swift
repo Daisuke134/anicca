@@ -165,7 +165,15 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
                     appVersion: AppConfig.appVersion,
                     appBuild: AppConfig.appBuild
                 )
-                QuoteNavigationCoordinator.shared.request(quoteID: quoteID, alertBody: alertBody, deliveryId: deliveryId)
+                let id = response.notification.request.identifier
+                if ReminderPlanner.owns(id) {
+                    if response.actionIdentifier == UNNotificationDefaultActionIdentifier,
+                       ReminderPlanner.consumeChatReturn(id) {
+                        NotificationCenter.default.post(name: ReminderPlanner.openChat, object: nil)
+                    }
+                } else {
+                    QuoteNavigationCoordinator.shared.request(quoteID: quoteID, alertBody: alertBody, deliveryId: deliveryId)
+                }
             }
             completionHandler()
         }

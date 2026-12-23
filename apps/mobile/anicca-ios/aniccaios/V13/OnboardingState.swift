@@ -175,6 +175,9 @@ enum ReminderPlanner {
     }
 
     @MainActor static func setPaused(_ paused: Bool) {
+        if paused, let owner = DecisionRecorder.shared.account() {
+            UserDefaults.standard.removeObject(forKey: chatReturnKey(owner))
+        }
         update { $0.setPaused(paused, at: Date()) }
     }
 
@@ -193,13 +196,38 @@ enum ReminderPlanner {
     }
 
     // MARK: - Notification center
-    private static func owns(_ id: String) -> Bool {
+    static func owns(_ id: String) -> Bool {
         guard id.hasPrefix(idPrefix + "m") || id.hasPrefix(idPrefix + "e") else { return false }
         return UUID(uuidString: String(id.dropFirst(idPrefix.count + 1))) != nil
     }
 
     static func pendingIDs(in identifiers: [String]) -> [String] {
         identifiers.filter { owns($0) }
+    }
+
+    static let openChat = Notification.Name("v13.reminder.openChat")
+
+    // 研究への参加に関係なく、予約に成功した本人だけが通知から戻れる。
+    private static func chatReturnKey(_ owner: String) -> String {
+        "v13.reminderChat." + DecisionRecordBuilder.sha256Hex(owner)
+    }
+
+    @MainActor static func rememberChatReturn(_ id: String, owner: String) {
+        let key = chatReturnKey(owner)
+        var ids = UserDefaults.standard.stringArray(forKey: key) ?? []
+        ids.append(ConsentStore.revision() + "." + id)
+        UserDefaults.standard.set(Array(ids.suffix(16)), forKey: key)
+    }
+
+    @MainActor static func consumeChatReturn(_ id: String) -> Bool {
+        guard owns(id), ConsentStore.agreed, let owner = DecisionRecorder.shared.account(),
+              !Schedule.load(for: owner).paused else { return false }
+        let key = chatReturnKey(owner)
+        guard var ids = UserDefaults.standard.stringArray(forKey: key),
+              let index = ids.firstIndex(of: ConsentStore.revision() + "." + id) else { return false }
+        ids.remove(at: index)
+        UserDefaults.standard.set(ids, forKey: key)
+        return true
     }
 
     static func request(for fire: Date, calendar: Calendar) -> UNNotificationRequest {
@@ -278,6 +306,7 @@ enum ReminderPlanner {
                 }
                 plan.reserved.append(fire)
                 plan.save(for: owner)
+                rememberChatReturn(notification.identifier, owner: owner)
             }
         }
     }

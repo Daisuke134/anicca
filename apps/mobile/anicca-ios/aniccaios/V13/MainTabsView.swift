@@ -24,6 +24,8 @@ struct MainTabsView: View {
                 dock.fixedSize(horizontal: false, vertical: true)
             }
         }
+        // 起動時に購読前なら、初期タブがすでにチャット。
+        .onReceive(NotificationCenter.default.publisher(for: ReminderPlanner.openChat)) { _ in tab = 0 }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
             keyboardVisible = true
         }
