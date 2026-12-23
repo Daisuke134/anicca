@@ -1,0 +1,31 @@
+{
+  "main": "3b4d361e5302a4ae2d56043f53c1eef3472624e1",
+  "skill_sha": "182e81e7f011999232675d1710bc2d60a1f8b36e81958a81c1197ac1ff432cbc",
+  "model": "Qwen2.5-1.5B-Instruct Q4_K_M",
+  "model_sha": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "runtime": "version: 1.0.0 (build 12359, commit b1b770d90)\nbuilt with AppleClang 17.0.0.17000604 for Darwin arm64\n",
+  "arms": [
+    [
+      "greedy",
+      0,
+      42
+    ],
+    [
+      "sample42",
+      0.8,
+      42
+    ],
+    [
+      "sample43",
+      0.8,
+      43
+    ]
+  ],
+  "max_tokens": 80,
+  "top_p": 0.95,
+  "top_k": 40,
+  "cache_prompt": false,
+  "rights": "original fictional dev prompts; no external data or personal records; not independent holdout",
+  "hypothesis": "sampling increases creative action or specific contradiction vs greedy; report both seeds independently, no best-of selection",
+  "publish": false
+}

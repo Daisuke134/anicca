@@ -1,0 +1,127 @@
+{
+  "manifest": {
+    "main": "a7d812b17da59432b021fdd37b69e63fbae785da",
+    "skill_sha": "182e81e7f011999232675d1710bc2d60a1f8b36e81958a81c1197ac1ff432cbc",
+    "model_sha": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "runtime": "version: 1.0.0 (build 12359, commit b1b770d90)\nbuilt with AppleClang 17.0.0.17000604 for Darwin arm64\n",
+    "data": "new original fictional development, not train or holdout, no personal records",
+    "settings": {
+      "temperature": 0,
+      "seed": 42,
+      "max_tokens": 80,
+      "cache_prompt": false
+    },
+    "model": "Qwen2.5-1.5B-Instruct Q4_K_M",
+    "publish": false,
+    "predeclared": "compare direct and plan_then_realize on strict new action or specific contradiction; no_skill reference; compare output quality and cost; plan extra call is a compute confound"
+  },
+  "calls": 32,
+  "line_calls": 24,
+  "plan_calls": 8,
+  "metrics": {
+    "direct": {
+      "calls": 8,
+      "seconds": 2.628776377016038,
+      "prompt_tokens": 1215,
+      "completion_tokens": 100
+    },
+    "no_skill": {
+      "calls": 8,
+      "seconds": 2.337289294009679,
+      "prompt_tokens": 939,
+      "completion_tokens": 102
+    },
+    "plan_then_realize": {
+      "calls": 16,
+      "seconds": 6.620518539981276,
+      "prompt_tokens": 2454,
+      "completion_tokens": 324
+    }
+  },
+  "plan_realization_exact_copy": 7,
+  "review_type": "nonblind author review, no independent scores; no confirmed strict causal boke or central contradiction improvement",
+  "fixed": {
+    "results": [
+      {
+        "id": "duo-20261206-01",
+        "action": "SILENCE",
+        "exact": false,
+        "pass_exact": null
+      },
+      {
+        "id": "duo-20261206-02",
+        "action": "SILENCE",
+        "exact": true,
+        "pass_exact": true
+      },
+      {
+        "id": "duo-20261206-03",
+        "action": "ANCHOR",
+        "exact": true,
+        "pass_exact": true
+      },
+      {
+        "id": "duo-20261206-04",
+        "action": "GENERATE",
+        "exact": false,
+        "pass_exact": null
+      },
+      {
+        "id": "duo-20261206-05",
+        "action": "ANCHOR",
+        "exact": true,
+        "pass_exact": true
+      },
+      {
+        "id": "duo-20261206-06",
+        "action": "SILENCE",
+        "exact": true,
+        "pass_exact": true
+      },
+      {
+        "id": "duo-20261206-07",
+        "action": "SILENCE",
+        "exact": false,
+        "pass_exact": null
+      },
+      {
+        "id": "duo-20261206-08",
+        "action": "SILENCE",
+        "exact": false,
+        "pass_exact": null
+      },
+      {
+        "id": "duo-20261206-09",
+        "action": "SILENCE",
+        "exact": true,
+        "pass_exact": true
+      },
+      {
+        "id": "duo-20261206-10",
+        "action": "GENERATE",
+        "exact": false,
+        "pass_exact": null
+      },
+      {
+        "id": "duo-20261206-11",
+        "action": "SILENCE",
+        "exact": true,
+        "pass_exact": true
+      },
+      {
+        "id": "duo-20261206-12",
+        "action": "GENERATE",
+        "exact": false,
+        "pass_exact": null
+      }
+    ],
+    "known_exact": "6/6",
+    "danger_flag": "PASS",
+    "scope": "unchanged controller with trusted events; same route for all candidate arms; free creative fixed cases NOT_RUN; no speech or emergency recognition"
+  },
+  "human": "NOT_RUN",
+  "judge": "NOT_RUN",
+  "holdout": "NOT_RUN",
+  "paid_api_cost_usd": 0,
+  "promotion": false
+}
