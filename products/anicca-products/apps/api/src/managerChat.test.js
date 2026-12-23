@@ -272,6 +272,11 @@ it.each(['/api/manager', '/manager'])('scopes member records and withdrawals at 
   await submit(auth, withdrawal).expect(401);
   await submit(auth, withdrawal).set(marker, 'device-v1').expect(401);
   await submit(auth, withdrawal).set(marker, [scope, scope]).expect(401);
+  for (const schema_version of [undefined, 'v1', 'unknown']) {
+    const legacy = { ...decision, record: { schema_version, surface: 'chat' } };
+    await submit(auth, legacy).expect(401);
+    await submit(auth, legacy).set(marker, scope).expect(401);
+  }
   expect(service).not.toHaveBeenCalled();
   await submit(auth, withdrawal).set(marker, scope).expect(200);
   await submit(auth, decision).set(marker, scope).expect(200);
@@ -287,7 +292,12 @@ it.each(['/api/manager', '/manager'])('scopes member records and withdrawals at 
   service.mockResolvedValueOnce(Response.json({ detail: 'invalid decision record' }, { status: 422 }));
   await submit(guest, body).set(marker, scope).expect(422, { detail: 'invalid decision record' });
   expect(service.mock.calls[3][1].headers['X-Manager-Subject']).toBe('guest:device');
+  const report = { ...decision, record: { schema_version: 'voice-report-v1' } };
+  await submit(auth, report).set(marker, scope).expect(200);
+  await submit(guest, { ...decision, record: { schema_version: 'v1' } }).expect(200);
+  expect(service.mock.calls[4][1].headers['X-Manager-Subject']).toBe(claims.sub);
+  expect(service.mock.calls[5][1].headers['X-Manager-Subject']).toBe('guest:device');
   vi.stubEnv('ANICCA_RECORD_MEMBER_JWT_SECRET', 'fixture');
   await member(path).set(marker, scope).expect(503);
-  expect(service).toHaveBeenCalledTimes(4);
+  expect(service).toHaveBeenCalledTimes(6);
 });
