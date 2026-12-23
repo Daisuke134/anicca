@@ -71,6 +71,9 @@ class ChatShots(unittest.TestCase):
                       "cancel.isHittable", "cancel.tap()", "signIn.waitForNonExistence",
                       "!alerts.firstMatch.waitForExistence"):
             self.assertIn(piece, helper)
+        self.assertNotIn(".containing(", helper)
+        self.assertIn("let signIn = alerts.matching(title).firstMatch", helper)
+        self.assertLess(helper.index("guard signIn.exists else"), helper.index("signIn.buttons.matching"))
         self.assertEqual(helper.count(".tap()"), 1)
         self.assertIn("guard alertsClear()", listing.split("tap(composer)", 1)[1].split("composer.typeText", 1)[0])
         for forbidden in ("while ", "print(", "debugDescription", "CONTAINS", "Allow"):

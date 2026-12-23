@@ -84,8 +84,7 @@ final class ChatListingTests: XCTestCase {
                       "Sign In to the App Store", "Sign in to the App Store", "App Storeにサインイン"]
         let title = NSPredicate(format: "label IN %@", titles as NSArray)
         // Bind the tap to the matching alert even if SpringBoard replaces it.
-        let alert = alerts.matching(title).firstMatch
-        let signIn = alert.exists ? alert : alerts.containing(title).firstMatch
+        let signIn = alerts.matching(title).firstMatch
         guard signIn.exists else { return XCTFail("Unexpected system alert title.") }
         let buttons = signIn.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "キャンセル"] as NSArray))
         guard buttons.count == 1 else { return XCTFail("Expected a single cancel button.") }
