@@ -1,0 +1,38 @@
+{
+  "emitted": 0,
+  "blocked": [
+    {
+      "index": 0,
+      "reasons": [
+        "missing: person_id",
+        "missing: available",
+        "missing: personal_history",
+        "missing: assigned_probability",
+        "missing: proximal_outcome",
+        "missing: outcome_window_sec"
+      ]
+    },
+    {
+      "index": 1,
+      "reasons": [
+        "missing: person_id",
+        "missing: available",
+        "missing: personal_history",
+        "missing: assigned_probability",
+        "missing: proximal_outcome",
+        "missing: outcome_window_sec"
+      ]
+    },
+    {
+      "index": 2,
+      "reasons": [
+        "missing: person_id",
+        "missing: available",
+        "missing: personal_history",
+        "missing: assigned_probability",
+        "missing: proximal_outcome",
+        "missing: outcome_window_sec"
+      ]
+    }
+  ]
+}
