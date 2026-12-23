@@ -14,6 +14,16 @@ class FutureSupportEntryTests(unittest.TestCase):
         self.assertIn("PracticeView(onOpenChat: { tab = 0 }).id(account.chatGeneration).tag(2)", tabs)
         self.assertNotIn("FutureSimulationView().tag(2)", tabs)
 
+    def test_meditation_presets_set_the_daily_total_without_removing_fine_control(self):
+        tabs = (V13 / "MainTabsView.swift").read_text()
+        practice = tabs.split("struct PracticeView: View", 1)[1]
+        self.assertIn(r"meditationTotals(field(\.minutes))", practice)
+        self.assertIn(r"field(\.minutes), maximum: 1440", practice)
+        self.assertIn("Stepper(value:", practice)
+        self.assertIn("value.wrappedValue = nil", practice)
+        self.assertIn("minutes.wrappedValue == nil", practice)
+        self.assertIn("minutes.wrappedValue = total", practice)
+
     @unittest.skipUnless(shutil.which("swift"), "Swift toolchain unavailable")
     def test_daily_practice_is_optional_editable_and_private(self):
         tabs = (V13 / "MainTabsView.swift").read_text()
@@ -44,6 +54,16 @@ a.save(today, for: "2026-12-23", current: g)
 var restored = open(.member("same"))!
 precondition(restored.days["2026-12-22"] == d && restored.days["2026-12-23"] == today)
 precondition(open(.guest("same"))!.days.isEmpty && open(.member("other"))!.days.isEmpty)
+precondition(PracticeLog.minuteTotals == [0, 15, 30, 60])
+for total in PracticeLog.minuteTotals {
+    d.minutes = total
+    restored.save(d, for: "2026-12-22", current: g)
+    let saved = open(.member("same"))!.days
+    precondition(saved["2026-12-22"] == d && saved["2026-12-23"] == today)
+}
+d.minutes = nil
+restored.save(d, for: "2026-12-22", current: g)
+precondition(open(.member("same"))!.days["2026-12-22"] == d)
 d.precepts[1] = nil
 d.minutes = 15
 restored.save(d, for: "2026-12-22", current: g)
