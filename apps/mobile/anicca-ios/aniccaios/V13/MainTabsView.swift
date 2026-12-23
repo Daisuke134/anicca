@@ -360,8 +360,11 @@ struct PracticeView: View {
 
     private var totals: some View {
         VStack(alignment: .leading, spacing: 12) {
-            counter(L10n.t6(ja: "善行（回）", en: "Kind acts", es: "Buenas acciones", fr: "Bonnes actions", de: "Gute Taten", ptBR: "Boas ações"), field(\.deeds))
-            counter(L10n.t6(ja: "瞑想（分）", en: "Meditation (min)", es: "Meditación (min)", fr: "Méditation (min)", de: "Meditation (Min.)", ptBR: "Meditação (min)"), field(\.minutes), maximum: 1440)
+            PracticeCounter(label: L10n.t6(ja: "善行（回）", en: "Kind acts", es: "Buenas acciones", fr: "Bonnes actions", de: "Gute Taten", ptBR: "Boas ações"),
+                            value: field(\.deeds), maximum: .max, empty: unknown)
+            Divider()
+            PracticeCounter(label: L10n.t6(ja: "瞑想（分）", en: "Meditation (min)", es: "Meditación (min)", fr: "Méditation (min)", de: "Meditation (Min.)", ptBR: "Meditação (min)"),
+                            value: field(\.minutes), maximum: 1440, empty: unknown)
             meditationTotals(field(\.minutes))
         }
         .padding(16)
@@ -397,23 +400,58 @@ struct PracticeView: View {
         }
         .accessibilityIdentifier("v13-practice-minutes")
     }
+}
 
-    @ViewBuilder
-    private func counter(_ label: String, _ value: Binding<Int?>, maximum: Int = .max) -> some View {
-        Stepper(value: Binding(get: { value.wrappedValue ?? 0 },
-                               set: { value.wrappedValue = $0 }), in: 0...maximum) {
-            VStack(alignment: .leading) {
+private struct PracticeCounter: View {
+    let label: String
+    @Binding var value: Int?
+    let maximum: Int
+    let empty: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
                 Text(label)
-                Text(value.wrappedValue.map(String.init) ?? unknown).foregroundStyle(.secondary)
+                Spacer()
+                Text(value.map(String.init) ?? empty)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
             }
-        }
-        .accessibilityValue(value.wrappedValue.map(String.init) ?? unknown)
-        if value.wrappedValue != nil {
-            Button { value.wrappedValue = nil } label: {
-                Image(systemName: "xmark.circle").frame(width: 44, height: 44)
+            .accessibilityElement(children: .combine)
+
+            HStack(spacing: 8) {
+                Button {
+                    if let current = value, current > 0 { value = current - 1 }
+                } label: {
+                    Image(systemName: "minus.circle").frame(width: 44, height: 44)
+                }
+                .disabled((value ?? 0) <= 0)
+                .accessibilityLabel(label + " −1")
+
+                Button {
+                    let current = value ?? 0
+                    if current < maximum { value = current + 1 }
+                } label: {
+                    Image(systemName: "plus.circle").frame(width: 44, height: 44)
+                }
+                .disabled((value ?? 0) >= maximum)
+                .accessibilityLabel(label + " ＋1")
+
+                Spacer(minLength: 0)
+                if value == nil {
+                    let zero = L10n.t6(ja: "0を記録", en: "Record 0", es: "Registrar 0", fr: "Noter 0", de: "0 eintragen", ptBR: "Registrar 0")
+                    Button { value = 0 } label: {
+                        Text(zero).font(.subheadline).frame(minHeight: 44)
+                    }
+                    .accessibilityLabel(label + " " + zero)
+                } else {
+                    Button { value = nil } label: {
+                        Image(systemName: "xmark.circle").frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel(L10n.t6(ja: "記録を消す", en: "Clear entry", es: "Borrar registro", fr: "Effacer la saisie", de: "Eintrag löschen", ptBR: "Apagar registro") + " " + label)
+                }
             }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(L10n.t6(ja: "記録を消す", en: "Clear entry", es: "Borrar registro", fr: "Effacer la saisie", de: "Eintrag löschen", ptBR: "Apagar registro") + " " + label)
+            .font(.title2)
         }
     }
 }
