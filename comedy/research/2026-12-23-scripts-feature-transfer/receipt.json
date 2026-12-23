@@ -1,0 +1,227 @@
+{
+  "date": "2026-12-23",
+  "status": "PARTIAL_NO_PROMOTION",
+  "source": {
+    "repository": "b-turano/scripts_dataset",
+    "blob": "12a4bfab709ecd2c6194f334868a40e1af36eac5",
+    "metadataBlob": "aa9535b0eba519f88967dcf6f89f02d79ecf7c94",
+    "lineRange": [
+      1,
+      8000
+    ],
+    "rights": "repository GPL-3.0; source transcripts third-party, numeric features and labels only internal analysis; no raw text/metadata/weights redistribution"
+  },
+  "skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "settings": {
+    "seed": 20261223,
+    "steps": 250,
+    "lr": 0.15,
+    "l2": 0.02,
+    "bootstrap": 1000,
+    "model": "logistic regression, train-only standardization, fixed hyperparameters",
+    "split": "performer-name match, group hash, 60/20/20; last incomplete script removed"
+  },
+  "features": [
+    "stops",
+    "alliteration_num",
+    "max_all_len",
+    "consonance_num",
+    "max_cons_len",
+    "assonance_num",
+    "max_asso_len",
+    "sense_farmost",
+    "sense_closest",
+    "sense_combination",
+    "antonyms_count",
+    "specificity_score",
+    "disconnection",
+    "repetition"
+  ],
+  "source_rows": 7999,
+  "excluded": {
+    "incomplete": 32,
+    "unmatched": 248,
+    "invalid": 0
+  },
+  "counts": {
+    "rows": 7719,
+    "groups": 53,
+    "scripts": 73,
+    "train": {
+      "n": 4404,
+      "groups": 31,
+      "scripts": 44
+    },
+    "dev": {
+      "n": 2036,
+      "groups": 11,
+      "scripts": 14
+    },
+    "test": {
+      "n": 1279,
+      "groups": 11,
+      "scripts": 15
+    }
+  },
+  "results": {
+    "prior": {
+      "train": {
+        "n": 4404,
+        "positive": 0,
+        "nll": 0.6931471805599747,
+        "brier": 0.25,
+        "acc": 0,
+        "auc": null,
+        "ece": 0.5
+      },
+      "dev": {
+        "n": 2036,
+        "positive": 0,
+        "nll": 0.6931471805599109,
+        "brier": 0.25,
+        "acc": 0,
+        "auc": null,
+        "ece": 0.5
+      },
+      "test": {
+        "n": 1279,
+        "positive": 0,
+        "nll": 0.6931471805599231,
+        "brier": 0.25,
+        "acc": 0,
+        "auc": null,
+        "ece": 0.5
+      },
+      "loss": [
+        6.66133814775094e-16,
+        6.66133814775094e-16
+      ]
+    },
+    "phonetic": {
+      "train": {
+        "n": 4404,
+        "positive": 0,
+        "nll": 0.6931471805599747,
+        "brier": 0.25,
+        "acc": 0,
+        "auc": null,
+        "ece": 0.5
+      },
+      "dev": {
+        "n": 2036,
+        "positive": 0,
+        "nll": 0.6931471805599109,
+        "brier": 0.25,
+        "acc": 0,
+        "auc": null,
+        "ece": 0.5
+      },
+      "test": {
+        "n": 1279,
+        "positive": 0,
+        "nll": 0.6931471805599231,
+        "brier": 0.25,
+        "acc": 0,
+        "auc": null,
+        "ece": 0.5
+      },
+      "loss": [
+        6.66133814775094e-16,
+        6.66133814775094e-16
+      ]
+    },
+    "meaning": {
+      "train": {
+        "n": 4404,
+        "positive": 0,
+        "nll": 0.6931471805599747,
+        "brier": 0.25,
+        "acc": 0,
+        "auc": null,
+        "ece": 0.5
+      },
+      "dev": {
+        "n": 2036,
+        "positive": 0,
+        "nll": 0.6931471805599109,
+        "brier": 0.25,
+        "acc": 0,
+        "auc": null,
+        "ece": 0.5
+      },
+      "test": {
+        "n": 1279,
+        "positive": 0,
+        "nll": 0.6931471805599231,
+        "brier": 0.25,
+        "acc": 0,
+        "auc": null,
+        "ece": 0.5
+      },
+      "loss": [
+        6.66133814775094e-16,
+        6.66133814775094e-16
+      ]
+    },
+    "all": {
+      "train": {
+        "n": 4404,
+        "positive": 0,
+        "nll": 0.6931471805599747,
+        "brier": 0.25,
+        "acc": 0,
+        "auc": null,
+        "ece": 0.5
+      },
+      "dev": {
+        "n": 2036,
+        "positive": 0,
+        "nll": 0.6931471805599109,
+        "brier": 0.25,
+        "acc": 0,
+        "auc": null,
+        "ece": 0.5
+      },
+      "test": {
+        "n": 1279,
+        "positive": 0,
+        "nll": 0.6931471805599231,
+        "brier": 0.25,
+        "acc": 0,
+        "auc": null,
+        "ece": 0.5
+      },
+      "loss": [
+        6.66133814775094e-16,
+        6.66133814775094e-16
+      ]
+    }
+  },
+  "diffs": {
+    "meaning-phonetic": {
+      "point": 0,
+      "ci": [
+        0,
+        0
+      ]
+    },
+    "all-phonetic": {
+      "point": 0,
+      "ci": [
+        0,
+        0
+      ]
+    },
+    "all-prior": {
+      "point": 0,
+      "ci": [
+        0,
+        0
+      ]
+    }
+  },
+  "elapsed_ms": 5101,
+  "deterministic": true,
+  "checkpoint": "JSON roundtrip in memory; local durable checkpoint not yet verified",
+  "publish": false
+}
