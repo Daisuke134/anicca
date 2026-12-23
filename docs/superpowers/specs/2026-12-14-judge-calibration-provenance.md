@@ -25,3 +25,12 @@ the held-out split has never been inspected.
 
 Keep the source journal and labels read-only, including when output is an
 alias of either file. Reject duplicated JSON fields before parsing a verdict.
+
+## Keep test scores sealed during collection
+
+Check the human label counts across all 12 cells (three modes, dev and
+test, pass and fail) before computing any test scores. If even one cell
+is short, return `insufficient` (CLI exit 2). For every mode, report only
+`n_pass` and `n_fail` under `test` and omit the mode's `passes` verdict.
+Keep dev diagnostics and per-mode sample sufficiency available. Once all
+cells qualify, report the existing test metrics and verdicts unchanged.
