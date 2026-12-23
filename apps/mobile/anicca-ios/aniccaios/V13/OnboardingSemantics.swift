@@ -1,5 +1,41 @@
 import Foundation
 
+/// A one-line intervention for the hours when the first session happens:
+/// a sleepless night (22:00–04:59) or a hard morning (05:00–10:59).
+enum FirstSessionLine {
+    enum Kind: String { case night, morning }
+
+    static func kind(forHour hour: Int) -> Kind? {
+        switch hour {
+        case 22, 23, 0, 1, 2, 3, 4: return .night
+        case 5, 6, 7, 8, 9, 10: return .morning
+        default: return nil
+        }
+    }
+
+    static func text(forHour hour: Int) -> String? {
+        guard let kind = kind(forHour: hour) else { return nil }
+        switch kind {
+        case .night:
+            return L10n.t6(
+                ja: "眠れない夜は、何も直さなくていい。ひと呼吸だけ。",
+                en: "Can't sleep? You don't have to fix anything tonight. One breath is enough.",
+                es: "¿No puedes dormir? Esta noche no tienes que arreglar nada. Basta con una respiración.",
+                fr: "Tu n'arrives pas à dormir ? Ce soir, tu n'as rien à réparer. Une respiration suffit.",
+                de: "Kannst du nicht schlafen? Heute Nacht musst du nichts lösen. Ein Atemzug reicht.",
+                ptBR: "Não consegue dormir? Esta noite você não precisa resolver nada. Uma respiração basta.")
+        case .morning:
+            return L10n.t6(
+                ja: "つらい朝は、次の3分だけでいい。",
+                en: "Hard morning? You only need the next three minutes.",
+                es: "¿Mañana difícil? Solo necesitas los próximos tres minutos.",
+                fr: "Matin difficile ? Tu n'as besoin que des trois prochaines minutes.",
+                de: "Schwerer Morgen? Du brauchst nur die nächsten drei Minuten.",
+                ptBR: "Manhã difícil? Você só precisa dos próximos três minutos.")
+        }
+    }
+}
+
 /// オンボーディングの選択肢IDを、言語に依存しない意味値へ変換する。
 /// サーバー(models/manager/product/twin_memory.py の SEMANTIC)と同じ語彙に合わせ、
 /// ID("ow3" など)や日本語の表示文字列("5-7時間")をそのまま送らない。
