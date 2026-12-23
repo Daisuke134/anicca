@@ -398,6 +398,7 @@ struct ChatView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            header
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 5) {
@@ -435,7 +436,7 @@ struct ChatView: View {
                         Color.clear.frame(height: 1).id("bottom")
                     }
                     .padding(.horizontal, 16)
-                    .padding(.top, headerHeight + 10)
+                    .padding(.top, 10)
                     .padding(.bottom, 8)
                     .background {
                         GeometryReader { geo in
@@ -497,7 +498,6 @@ struct ChatView: View {
                     applyScroll(scrollTracker.onKeyboardOrFocus(focused: active), with: proxy)
                 }
             }
-            .overlay(alignment: .top) { header }
             inputBar
         }
         .background(Color(uiColor: .systemBackground).ignoresSafeArea())
@@ -989,7 +989,7 @@ struct ChatView: View {
         if unseen[id] != nil {
             GeometryReader { geo in
                 let visible = ChatExposure.visible(geo.frame(in: .named(Self.scrollSpaceName)),
-                    header: headerHeight, height: scrollTracker.viewportHeight, foreground: chatInFront)
+                    header: 0, height: scrollTracker.viewportHeight, foreground: chatInFront)
                 Color.clear
                     .onAppear { if visible { recordExposure(id) } }
                     .onChange(of: visible) { if $0 { recordExposure(id) } }

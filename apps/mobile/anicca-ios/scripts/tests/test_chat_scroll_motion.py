@@ -60,6 +60,18 @@ class ChatScrollMotionContracts(unittest.TestCase):
         self.assertIn("scrollTracker.updateViewportHeight(", self.source)
         self.assertIn("v13-chat-jump-latest", self.source)
 
+    def test_history_starts_below_fixed_header(self):
+        history = self.source.split("struct ChatView: View {", 1)[1].split("var body: some View {", 1)[1].split("inputBar", 1)[0]
+        self.assertRegex(history, r"VStack\(spacing: 0\)\s*\{\s*header\s+ScrollViewReader")
+        self.assertNotIn(".overlay(alignment: .top) { header }", history)
+        self.assertNotIn("headerHeight", history)
+        self.assertIn(".padding(.top, 10)", history)
+
+    def test_bubble_exposure_uses_the_scroll_viewport_only(self):
+        probe = self.source.split("private func exposureProbe(", 1)[1].split("private func recordExposure(", 1)[0]
+        self.assertIn("geo.frame(in: .named(Self.scrollSpaceName))", probe)
+        self.assertIn("header: 0, height: scrollTracker.viewportHeight, foreground: chatInFront", probe)
+
     def test_swift_unit_tests_are_registered_in_xcode_project(self):
         self.assertTrue(SCROLL_TESTS.is_file())
         pbx = PBXPROJ.read_text(encoding="utf-8")
@@ -213,6 +225,8 @@ enum ChatScrollPolicy {
 let m1 = UUID(), m2 = UUID(), m3 = UUID()
 var p = ChatScrollPolicy()
 let reply = CGRect(x: 0, y: 100, width: 180, height: 40)
+precondition(ChatExposure.visible(reply.offsetBy(dx: 0, dy: -120), header: 0, height: 600, foreground: true))
+precondition(!ChatExposure.visible(reply.offsetBy(dx: 0, dy: -121), header: 0, height: 600, foreground: true))
 precondition(ChatExposure.visible(reply, header: 120, height: 600, foreground: true))
 precondition(!ChatExposure.visible(reply, header: 120, height: 600, foreground: false))
 precondition(!ChatExposure.visible(reply, header: 121, height: 600, foreground: true))
