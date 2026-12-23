@@ -62,16 +62,25 @@ iOS sends `X-Anicca-Record-Scope: account-v2` on member uploads from its per-acc
 queue, including decisions, observations and consent withdrawals. The relay contract
 is in [MINIMAL_RELAY.md](../../../products/anicca-products/apps/api/MINIMAL_RELAY.md#signed-in-decision-records-and-withdrawal).
 
-A member who explicitly switches local research consent from on to off may
-have records on another device. With no local cases, queue one v2
-`consent_revoked` event using the reserved `case_id` `account-withdrawal`.
-Omit `delivery_id`. The authenticated owner determines the scope. This
-marker creates no decision, delivery, outcome or history entry. Keep it
-until a matching receipt and keep enrollment closed after acknowledgment.
-During an authentication transition, preserve the withdrawal for the last
-identified participant and send only with that participant's credentials.
-Default off, repeated off, an unknown owner and a guest with no cases
-create no marker. Existing case-specific withdrawals remain unchanged.
+For members, the optional research switch controls collection on this
+device. Turning it off stops local recording and discards unsent study
+data. It never creates or cancels a withdrawal. Default off does not
+establish whether the account has records elsewhere.
+
+Offer a separate account-wide withdrawal in the menu even on a fresh
+install with the switch off. Explain in all six locales that the request
+applies across devices once received and cannot be undone. Allow cancel.
+Only an explicit confirmation for the same signed-in member and login
+generation can queue it. Guests and unresolved identities cannot use this
+action. Preserve guest case withdrawals. Distinguish pending delivery from
+confirmed withdrawal, keep pending requests until matching acknowledgment,
+and block re-enrollment in either state.
+
+With local cases, keep the existing case-specific withdrawal events.
+Without them, a confirmed member withdrawal queues one v2
+`consent_revoked` event with reserved `case_id` `account-withdrawal`
+and no `delivery_id`. Only the authenticated owner determines the scope.
+The marker creates no decision, delivery, outcome or history entry.
 
 ### 3.1 `intervention_decided` Record (`models/manager/product/decision_records.py`)
 
