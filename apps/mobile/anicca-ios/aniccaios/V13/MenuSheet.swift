@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import UserNotifications
 
 /// ホームの「≡」から開くメニュー。リマインド設定、Pro、規約を実際に動かす。
 struct V13MenuSheet: View {
@@ -11,6 +12,28 @@ struct V13MenuSheet: View {
     let onOpenPro: () -> Void
     @State private var showFeedbackSheet = false
 
+    @State private var proactive = false
+    @State private var askingForNotifications = false
+
+    @MainActor private func notificationSettings() async {
+        guard !askingForNotifications else { return }
+        askingForNotifications = true
+        defer { askingForNotifications = false }
+        let generation = AppState.shared.chatGeneration
+        let revision = ConsentStore.revision()
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        guard generation == AppState.shared.chatGeneration, revision == ConsentStore.revision() else { return }
+        if settings.authorizationStatus == .notDetermined {
+            guard ConsentStore.agreed, !ReminderPlanner.isPaused,
+                  await NotificationScheduler.shared.requestAuthorizationIfNeeded(),
+                  generation == AppState.shared.chatGeneration, revision == ConsentStore.revision(),
+                  ConsentStore.agreed, !ReminderPlanner.isPaused else { return }
+            ReminderPlanner.scheduleNextDays()
+        } else if let url = URL(string: UIApplication.openSettingsURLString) {
+            UIApplication.shared.open(url)
+        }
+    }
+
     private var version: String {
         let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "-"
         let b = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "-"
@@ -21,14 +44,26 @@ struct V13MenuSheet: View {
         NavigationStack {
             List {
                 Section {
+                    Toggle(isOn: Binding(get: { proactive }, set: { enabled in
+                        ReminderPlanner.setPaused(!enabled)
+                        proactive = !ReminderPlanner.isPaused
+                    })) {
+                        Text(L10n.t6(
+                            ja: "アニッチャからの声かけ", en: "Let Anicca check in",
+                            es: "Dejar que Anicca me escriba", fr: "Autoriser Anicca à m’écrire",
+                            de: "Anicca darf mich ansprechen", ptBR: "Permitir que Anicca me chame"))
+                    }
+                    .onAppear { proactive = !ReminderPlanner.isPaused }
+                    .accessibilityIdentifier("v13-menu-proactive")
                     Button {
-                        if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
+                        Task { await notificationSettings() }
                     } label: {
                         Label(copy.text(UICopyIntent.menuReminders, fallback: L10n.t6(
                             ja: "通知設定", en: "Notification settings",
                             es: "Ajustes de notificaciones", fr: "Réglages des notifications",
                             de: "Mitteilungseinstellungen", ptBR: "Ajustes de notificações")), systemImage: "bell")
                     }
+                    .disabled(!proactive || askingForNotifications)
                     .accessibilityIdentifier("v13-menu-reminders")
                     Button {
                         dismiss(); onOpenPro()

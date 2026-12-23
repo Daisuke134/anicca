@@ -51,6 +51,18 @@ class ChatEntryPolicyTests(unittest.TestCase):
             with self.subTest(locale=locale):
                 self.assertEqual(len(set(re.findall(f'{locale}: "([^"]+)"', replies))), 2)
 
+    def test_pause_and_optional_permission_work_before_the_first_send(self):
+        menu = (APP / "aniccaios/V13/MenuSheet.swift").read_text()
+        self.assertIn('accessibilityIdentifier("v13-menu-proactive")', menu)
+        self.assertIn('ReminderPlanner.setPaused(!enabled)', menu)
+        self.assertIn('!ReminderPlanner.isPaused', self.chat)
+        action = menu.split('private func notificationSettings()', 1)[1].split('\n    }', 1)[0]
+        self.assertLess(action.index('== .notDetermined'), action.index('requestAuthorizationIfNeeded()'))
+        self.assertLess(action.index('requestAuthorizationIfNeeded()'), action.index('scheduleNextDays('))
+        self.assertIn('UIApplication.openSettingsURLString', action)
+        self.assertGreaterEqual(action.count('generation == AppState.shared.chatGeneration'), 2)
+        self.assertIn('ConsentStore.agreed', action)
+
     def test_capped_typed_send_keeps_composer_and_does_not_open_plans(self):
         self.assertNotIn("showGate = true", self.send)
         self.assertIn("if quotaReached() { showQuotaNotice = true; return }", self.send)
