@@ -18,7 +18,7 @@ Reuse the 1.12.6 runner, archive, export and all three distribution signature an
 
 Ship 1.12.6 build `202612231345` to existing internal testers on lightweight tag `r02-internal-1.12.6-202612231345`. Leave the submitted build `202612231015`, its store listing and its review untouched. The old 1.12.5 release is withdrawn.
 
-- Verify that [#10299](https://github.com/Daisuke134/anicca/pull/10299), [#10303](https://github.com/Daisuke134/anicca/pull/10303) and [#10304](https://github.com/Daisuke134/anicca/pull/10304) reached main. Pin the reviewed iOS tree in both signing checks and in the offline test before tagging.
+- Verify that [#10299](https://github.com/Daisuke134/anicca/pull/10299), [#10303](https://github.com/Daisuke134/anicca/pull/10303) and [#10304](https://github.com/Daisuke134/anicca/pull/10304) reached main. Pin the expected iOS tree `ead8fad5cd9809445ab1c970bb0dba31d9646091` in both signing checks and the offline test. Verify the merged tree matches before tagging.
 - Check the first chat greeting, the two optional practice questions, and the existing consented local reminders in all six languages. Reminders use local copy. Open chat to get a generated response. The Release build keeps calling hidden. Verify a live conversation separately before offering voice.
 - Allow a single manual dispatch on this tag. At checkout and just before sending, match this run and commit to the tag's only dispatch. Match the remote tag, workflow, checkout and embedded validation commit. Reject a different version, number, tree, attempt or signature.
 - Retire `202612221835` and keep every previous internal number reserved. Reject all reserved numbers, including `202612231345`, and both 1.12.6 tag prefixes in the 1.12.5 path.
