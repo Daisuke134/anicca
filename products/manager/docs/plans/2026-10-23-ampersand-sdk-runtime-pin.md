@@ -79,3 +79,14 @@ the current sparse working view omits `skills/`; sparse settings were not
 changed. Mandatory macOS CI still needs to validate the integrated head. This
 test-only correction does not claim to reproduce or explain the actual CI
 signal timing on Darwin.
+
+### Terminal fixture startup on macOS
+
+[Run 51308958962](https://github.com/Daisuke134/anicca/actions/runs/51308958962/job/158503143741)
+returned 124 with a parent TERM marker but no owned child identity in three
+timeout cases. In the terminal fixture, publish complete child identities
+atomically and wait for both after releasing the exec gate, before the
+one-second timeout starts. Keep the five-second end-to-end bound, the actual
+signals, and all session, ownership, exit and cleanup checks. Reproduce with
+a fixture parent that takes longer than one second to launch the children.
+The runtime and its independent deadline tests stay unchanged.
