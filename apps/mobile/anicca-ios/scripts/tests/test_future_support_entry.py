@@ -14,6 +14,13 @@ class FutureSupportEntryTests(unittest.TestCase):
         self.assertIn("PracticeView(onOpenChat: { tab = 0 }).id(account.chatGeneration).tag(2)", tabs)
         self.assertNotIn("FutureSimulationView().tag(2)", tabs)
 
+    def test_reflection_renders_without_form_list_cells(self):
+        source = (V13 / "MainTabsView.swift").read_text().split("struct PracticeView: View", 1)[1]
+        self.assertNotIn("Form {", source)
+        self.assertIn("ScrollView {", source)
+        for control in ("v13-practice-date", "v13-practice-precept-", "v13-practice-open-chat"):
+            self.assertIn(control, source)
+
     def test_meditation_presets_set_the_daily_total_without_removing_fine_control(self):
         tabs = (V13 / "MainTabsView.swift").read_text()
         practice = tabs.split("struct PracticeView: View", 1)[1]

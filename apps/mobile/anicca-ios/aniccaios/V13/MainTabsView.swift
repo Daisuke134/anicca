@@ -270,54 +270,102 @@ struct PracticeView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    Button(action: onOpenChat) {
-                        Label(L10n.t6(ja: "チャットに戻る", en: "Back to chat", es: "Volver al chat", fr: "Retour au chat", de: "Zurück zum Chat", ptBR: "Voltar à conversa"), systemImage: "bubble.left")
-                    }
-                    .accessibilityIdentifier("v13-practice-open-chat")
-                    DatePicker(L10n.t6(ja: "日付", en: "Date", es: "Fecha", fr: "Date", de: "Datum", ptBR: "Data"),
-                               selection: Binding(get: { date }, set: { selectedDate = Calendar.current.isDateInToday($0) ? nil : $0 }),
-                               in: ...today, displayedComponents: .date)
-                        .accessibilityIdentifier("v13-practice-date")
-                    if let days = log?.days, !days.isEmpty {
-                        Menu(L10n.t6(ja: "記録した日", en: "Recorded days", es: "Días registrados", fr: "Jours enregistrés", de: "Erfasste Tage", ptBR: "Dias registrados")) {
-                            ForEach(days.keys.sorted(by: >), id: \.self) { saved in
-                                Button(saved) { if let value = Self.dayFormat.date(from: saved) { selectedDate = Calendar.current.isDateInToday(value) ? nil : value } }
-                            }
-                        }
-                    }
-                } header: {
-                    Text(L10n.t6(ja: "振り返り", en: "Reflection", es: "Reflexión", fr: "Réflexion", de: "Rückblick", ptBR: "Reflexão"))
-                        .font(.title2.bold()).foregroundStyle(Theme.ink).textCase(nil)
-                        .accessibilityIdentifier("v13-practice-title")
-                } footer: {
-                    Text(L10n.t6(ja: "書けるところだけで大丈夫。記録はこの端末にだけ残ります。", en: "Skip any item. Entries stay on this device.", es: "Puedes omitir lo que quieras. Todo se guarda en este dispositivo.", fr: "Tout est facultatif. Vos notes restent sur cet appareil.", de: "Alles ist freiwillig. Deine Einträge bleiben auf diesem Gerät.", ptBR: "Tudo é opcional. Os registros ficam neste dispositivo."))
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(L10n.t6(ja: "振り返り", en: "Reflection", es: "Reflexión", fr: "Réflexion", de: "Rückblick", ptBR: "Reflexão"))
+                    .font(.title2.bold())
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("v13-practice-title")
+                Text(L10n.t6(ja: "書けるところだけで大丈夫。記録はこの端末にだけ残ります。", en: "Skip any item. Entries stay on this device.", es: "Puedes omitir lo que quieras. Todo se guarda en este dispositivo.", fr: "Tout est facultatif. Vos notes restent sur cet appareil.", de: "Alles ist freiwillig. Deine Einträge bleiben auf diesem Gerät.", ptBR: "Tudo é opcional. Os registros ficam neste dispositivo."))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Button(action: onOpenChat) {
+                    Label(L10n.t6(ja: "チャットに戻る", en: "Back to chat", es: "Volver al chat", fr: "Retour au chat", de: "Zurück zum Chat", ptBR: "Voltar à conversa"), systemImage: "bubble.left")
                 }
+                .accessibilityIdentifier("v13-practice-open-chat")
+                dateSelection
                 if log != nil {
-                    Section(L10n.t6(ja: "五戒", en: "Five precepts", es: "Cinco preceptos", fr: "Cinq préceptes", de: "Fünf Übungsregeln", ptBR: "Cinco preceitos")) {
-                        ForEach(precepts.indices, id: \.self) { index in
-                            Picker(precepts[index], selection: field(\.precepts[index])) {
-                                Text(unknown).tag(nil as Bool?)
-                                Text(L10n.t6(ja: "守れた", en: "I kept it", es: "Lo seguí", fr: "Respecté", de: "Eingehalten", ptBR: "Segui")).tag(true as Bool?)
-                                Text(L10n.t6(ja: "難しかった", en: "It was hard", es: "Fue difícil", fr: "C’était difficile", de: "Es war schwer", ptBR: "Foi difícil")).tag(false as Bool?)
-                            }
-                            .accessibilityIdentifier("v13-practice-precept-\(index)")
-                        }
-                    }
-                    Section {
-                        counter(L10n.t6(ja: "善行（回）", en: "Kind acts", es: "Buenas acciones", fr: "Bonnes actions", de: "Gute Taten", ptBR: "Boas ações"), field(\.deeds))
-                        counter(L10n.t6(ja: "瞑想（分）", en: "Meditation (min)", es: "Meditación (min)", fr: "Méditation (min)", de: "Meditation (Min.)", ptBR: "Meditação (min)"), field(\.minutes), maximum: 1440)
-                        meditationTotals(field(\.minutes))
+                    preceptRows
+                    totals
+                }
+            }
+            .padding(20)
+        }
+        .background(Theme.bg.ignoresSafeArea())
+        .environment(\.colorScheme, .light)
+        .onAppear { today = Date() }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in today = Date() }
+    }
+
+    private var dateSelection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            DatePicker(L10n.t6(ja: "日付", en: "Date", es: "Fecha", fr: "Date", de: "Datum", ptBR: "Data"),
+                       selection: Binding(get: { date }, set: { selectedDate = Calendar.current.isDateInToday($0) ? nil : $0 }),
+                       in: ...today, displayedComponents: .date)
+                .datePickerStyle(.compact)
+                .accessibilityIdentifier("v13-practice-date")
+            if let days = log?.days, !days.isEmpty {
+                Menu(L10n.t6(ja: "記録した日", en: "Recorded days", es: "Días registrados", fr: "Jours enregistrés", de: "Erfasste Tage", ptBR: "Dias registrados")) {
+                    ForEach(days.keys.sorted(by: >), id: \.self) { saved in
+                        Button(saved) { if let value = Self.dayFormat.date(from: saved) { selectedDate = Calendar.current.isDateInToday(value) ? nil : value } }
                     }
                 }
             }
-            .onAppear { today = Date() }
-            .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in today = Date() }
-            .scrollContentBackground(.hidden)
-            .background(Theme.bg)
         }
+    }
+
+    private var preceptRows: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(L10n.t6(ja: "五戒", en: "Five precepts", es: "Cinco preceptos", fr: "Cinq préceptes", de: "Fünf Übungsregeln", ptBR: "Cinco preceitos"))
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.bottom, 6)
+            ForEach(precepts.indices, id: \.self) { index in
+                if index > 0 { Divider() }
+                preceptRow(index)
+                    .frame(minHeight: 50)
+                    .padding(.vertical, 2)
+            }
+        }
+        .padding(16)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18))
+    }
+
+    private func preceptRow(_ index: Int) -> some View {
+        let selection = field(\.precepts[index])
+        let kept = L10n.t6(ja: "守れた", en: "I kept it", es: "Lo seguí", fr: "Respecté", de: "Eingehalten", ptBR: "Segui")
+        let difficult = L10n.t6(ja: "難しかった", en: "It was hard", es: "Fue difícil", fr: "C’était difficile", de: "Es war schwer", ptBR: "Foi difícil")
+        let answer = selection.wrappedValue.map { $0 ? kept : difficult } ?? unknown
+        return Menu {
+            Button(kept) { selection.wrappedValue = true }
+            Button(difficult) { selection.wrappedValue = false }
+            Button(unknown) { selection.wrappedValue = nil }
+        } label: {
+            HStack {
+                Text(precepts[index])
+                    .foregroundStyle(Theme.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 6)
+                Text(answer).font(.subheadline)
+                Image(systemName: "chevron.up.chevron.down").font(.caption)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(precepts[index])
+        .accessibilityValue(answer)
+        .accessibilityIdentifier("v13-practice-precept-\(index)")
+    }
+
+    private var totals: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            counter(L10n.t6(ja: "善行（回）", en: "Kind acts", es: "Buenas acciones", fr: "Bonnes actions", de: "Gute Taten", ptBR: "Boas ações"), field(\.deeds))
+            counter(L10n.t6(ja: "瞑想（分）", en: "Meditation (min)", es: "Meditación (min)", fr: "Méditation (min)", de: "Meditation (Min.)", ptBR: "Meditação (min)"), field(\.minutes), maximum: 1440)
+            meditationTotals(field(\.minutes))
+        }
+        .padding(16)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18))
     }
 
     private func field<T>(_ path: WritableKeyPath<PracticeLog.Day, T>) -> Binding<T> {
@@ -350,23 +398,22 @@ struct PracticeView: View {
         .accessibilityIdentifier("v13-practice-minutes")
     }
 
+    @ViewBuilder
     private func counter(_ label: String, _ value: Binding<Int?>, maximum: Int = .max) -> some View {
-        HStack {
-            Stepper(value: Binding(get: { value.wrappedValue ?? 0 },
-                                   set: { value.wrappedValue = $0 }), in: 0...maximum) {
-                VStack(alignment: .leading) {
-                    Text(label)
-                    Text(value.wrappedValue.map(String.init) ?? unknown).foregroundStyle(.secondary)
-                }
+        Stepper(value: Binding(get: { value.wrappedValue ?? 0 },
+                               set: { value.wrappedValue = $0 }), in: 0...maximum) {
+            VStack(alignment: .leading) {
+                Text(label)
+                Text(value.wrappedValue.map(String.init) ?? unknown).foregroundStyle(.secondary)
             }
-            .accessibilityValue(value.wrappedValue.map(String.init) ?? unknown)
-            if value.wrappedValue != nil {
-                Button { value.wrappedValue = nil } label: {
-                    Image(systemName: "xmark.circle").frame(width: 44, height: 44)
-                }
-                .buttonStyle(.borderless)
-                .accessibilityLabel(L10n.t6(ja: "記録を消す", en: "Clear entry", es: "Borrar registro", fr: "Effacer la saisie", de: "Eintrag löschen", ptBR: "Apagar registro") + " " + label)
+        }
+        .accessibilityValue(value.wrappedValue.map(String.init) ?? unknown)
+        if value.wrappedValue != nil {
+            Button { value.wrappedValue = nil } label: {
+                Image(systemName: "xmark.circle").frame(width: 44, height: 44)
             }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(L10n.t6(ja: "記録を消す", en: "Clear entry", es: "Borrar registro", fr: "Effacer la saisie", de: "Eintrag löschen", ptBR: "Apagar registro") + " " + label)
         }
     }
 }
