@@ -379,7 +379,7 @@ class TestInternalFlight(unittest.TestCase):
                 self.prepare()
                 self.check_step("Upload to TestFlight", False, **change)
                 self.env["BUILD_NUMBER"] = "202612211035"
-        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export None None"] * 13)
+        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export None None"] * 14)
 
     def test_previous_store_tuple_is_retired(self):
         self.use_store()
