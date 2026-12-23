@@ -22,21 +22,31 @@ import Foundation
 import FoundationNetworking
 #endif
 @MainActor struct ChatClient {
-    enum Owner { case member }
+    enum Owner { case member, guest }
+    static var active = Owner.member
     let baseURL = URL(string: "https://example.invalid")!
     static func currentOwner() -> Owner? { .member }
-    func identity() -> Owner { .member }
+    func identity() -> Owner { Self.active }
     func token(forLiveMember owner: Owner, refresh: Bool = false) async -> String? { refresh ? (Transport.responses.isEmpty ? nil : "b") : "a" }
 }
 struct VoiceBrokerNoRedirect {}
 @MainActor struct Transport {
     static var responses = [Int]()
     static var paused = false
+    static var signOut = false
     static var methods = [String]()
     init(configuration: URLSessionConfiguration, delegate: VoiceBrokerNoRedirect, delegateQueue: OperationQueue?) {}
     func finishTasksAndInvalidate() {}
     func data(for request: URLRequest) async throws -> (Data, URLResponse) {
         Self.methods.append(request.httpMethod!)
+        if Self.signOut { ChatClient.active = .guest }
+        #if !DEBUG
+        if request.httpMethod == "PUT" {
+            let body = try JSONSerialization.jsonObject(with: request.httpBody!) as! [String: Any]
+            precondition(body["granted"] as? Bool == false)
+            precondition(body["expected_revision"] as? String == String(repeating: "a", count: 32))
+        }
+        #endif
         let status = Self.responses.removeFirst()
         if status == 0 { throw URLError(.timedOut) }
         let body: String
@@ -82,13 +92,55 @@ struct VoiceBrokerNoRedirect {}
 }
 await check()
 """
-        result = subprocess.run(["swift", "-"], input=stub + code + cases,
+        result = subprocess.run(["swift", "-DDEBUG", "-"], input=stub + code + cases,
                                 text=True, capture_output=True, timeout=60)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.splitlines(), [
             "service GET", "service GET", "credential GET", "service GET,GET", "unavailable GET,GET",
             "connection GET", "unavailable GET,PUT", "connection GET,PUT", "unavailable GET,PUT",
             "true", "true", "false", "true false GET", "false false GET,PUT"])
+
+        release = """
+@MainActor func checkRelease() async {
+    let client = LiveVoiceConsentClient(client: ChatClient(), owner: .member)
+    for (grant, paused, signOut) in [(true, false, false), (false, false, false),
+                                     (false, true, false), (false, true, true), (false, true, false)] {
+        Transport.paused = paused
+        Transport.signOut = signOut
+        Transport.responses = [200, 200]
+        Transport.methods = []
+        do {
+            let result = try await client.setByUser(grant)
+            print(result.granted, Transport.methods.joined(separator: ","))
+        } catch { print(error, Transport.methods.count) }
+    }
+}
+await checkRelease()
+"""
+        result = subprocess.run(["swift", "-"], input=stub + code + release,
+                                text=True, capture_output=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), [
+            "unavailable 0", "false GET", "false GET,PUT", "unavailable 1", "credential 0"])
+
+    def test_release_only_offers_existing_member_withdrawal(self):
+        for name, marker in [("ChatView", "showVoice = true"), ("ChatView", "struct ChatVoiceSheet"),
+                             ("MainTabsView", "ChatVoiceSheet("), ("VoiceDuet", "struct VoiceDuet:"),
+                             ("LiveVoiceSession", "final class LiveVoiceSession:")]:
+            source = read(name + ".swift")
+            self.assertEqual(source.count(marker), 1)
+            prefix = source.split(marker)[0]
+            self.assertGreater(prefix.rfind("#if DEBUG"), max(prefix.rfind("#endif"), prefix.rfind("#else")), name)
+        menu = read("MenuSheet.swift")
+        self.assertIn("VoiceConsentWithdrawal(", menu)
+        self.assertIn("case let .member", menu)
+        withdrawal = read("VoiceDuet.swift").split("struct VoiceConsentWithdrawal: View", 1)[1]
+        self.assertIn("ChatClient.currentOwner() == owner", withdrawal)
+        self.assertIn("access.setByUser(false)", withdrawal)
+        self.assertNotIn("setByUser(true)", withdrawal)
+        self.assertNotIn(".onAppear", withdrawal)
+        self.assertNotIn(".task", withdrawal)
+        self.assertIn("MemberRecoveryButton()", read("ChatView.swift"))
 
     def test_paused_recheck_cannot_dial(self):
         ui = read("VoiceDuet.swift")

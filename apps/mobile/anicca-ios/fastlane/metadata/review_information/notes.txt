@@ -1,13 +1,9 @@
-Anicca 1.12.5 for iPhone (build 202612211035)
+Anicca 1.12.6 for iPhone (build 202612231015)
 
-Anicca is a wellness and personal productivity companion. Its replies are AI-generated. It does not provide medical care.
+This version focuses on text chat. The AI offers everyday reflections and does not provide medical care. The unavailable call button from the previous build has been removed.
 
-Text chat and purchases
-On a fresh install, tap “Get started”. Review “Before you chat” and choose “Agree and start” to enter the app. You can try text chat without signing in or purchasing a subscription. The free allowance is five messages per day.
+On a fresh install, tap “Get started”. Read the AI data disclosure on “Before you chat” and tap “Agree and start” to try chat. You can send up to five messages per day without signing in or buying anything. Try “I'm still thinking about a conversation at work. How could I put it into words tomorrow?” and then ask a follow-up. An explicit request for no reply can be acknowledged silently.
 
-From chat, open the top-left menu and choose “View Pro plans” to see localized prices or restore purchases. Close the subscription screen to return to the app. The menu also offers optional feedback.
+Open the top-left chat menu and select “View Pro plans” for the monthly and annual subscription options, localized prices and purchase restoration. Close the screen to return to the chat. Feedback and research participation are optional.
 
-Live voice is currently unavailable
-This build displays a phone icon at the top right of chat. The voice feature requires Sign in with Apple. The server is not accepting live calls. After sign-in the permission check may display “We couldn’t verify call permission.” This is a service limitation. Granting microphone access or purchasing a subscription will not resolve it. Tap “Close” to return to text chat.
-
-The voice flow is designed to request separate consent to send microphone audio to OpenAI and to request iOS microphone permission before the first call. The optional research setting is independent of chat and voice consent.
+There is no calling or microphone capture in this release. A previously signed-in member can still check and withdraw prior audio consent under “Data use” in the menu. You do not need an account for the guest chat flow.

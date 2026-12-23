@@ -2,6 +2,7 @@ import AVFoundation
 import Combine
 import Foundation
 import UIKit
+#if DEBUG
 @preconcurrency import WebRTC
 
 /// Models are selected by the operator on the broker, never by or in the caller's app.
@@ -383,6 +384,8 @@ struct LiveVoiceLease: Decodable {
     }
 }
 
+#endif
+
 /// Private gateway response under the existing signed member identity. Local
 /// flags or cached migration data cannot satisfy this decision.
 struct LiveVoiceConsentDecision: Decodable {
@@ -438,7 +441,11 @@ struct LiveVoiceConsentClient {
     /// Only a direct UI action calls this. Read again immediately before CAS;
     /// never replay an ambiguous or conflicting PUT.
     func setByUser(_ granted: Bool) async throws -> LiveVoiceConsentDecision {
+        #if !DEBUG
+        guard !granted else { throw ConsentError.unavailable }
+        #endif
         let previous = try await read()
+        if !granted && !previous.granted { return previous }
         // A pause blocks new grants, never withdrawal. Return the GET so the UI
         // can still offer withdrawal when another client already granted consent.
         if granted && previous.callAvailable == false { return previous }
