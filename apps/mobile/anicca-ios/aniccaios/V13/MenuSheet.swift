@@ -30,7 +30,7 @@ struct V13MenuSheet: View {
                   ConsentStore.agreed, !ReminderPlanner.isPaused else { return }
             ReminderPlanner.scheduleNextDays()
         } else if let url = URL(string: UIApplication.openSettingsURLString) {
-            UIApplication.shared.open(url)
+            _ = await UIApplication.shared.open(url)
         }
     }
 
