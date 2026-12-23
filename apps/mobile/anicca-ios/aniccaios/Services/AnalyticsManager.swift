@@ -41,8 +41,14 @@ final class AnalyticsManager {
     }
 
     private var verifiedStore: String?
+    private var launchEvents: [(AnalyticsEvent, [String: MixpanelType])]?
+
+    func beginLaunchMeasurement() {
+        launchEvents = []
+    }
 
     func resolveStoreEnvironment() async {
+        defer { flushLaunchEvents() }
         #if !DEBUG && !targetEnvironment(simulator)
         guard #available(iOS 16.0, *),
               let result = try? await AppTransaction.shared,
@@ -111,6 +117,7 @@ final class AnalyticsManager {
     
     /// ユーザーIDを設定（ログイン時に呼び出し）
     func identify(userId: String) {
+        flushLaunchEvents()
         Mixpanel.mainInstance().identify(distinctId: userId)
         logger.info("Mixpanel identified user: \(userId, privacy: .private(mask: .hash))")
     }
@@ -131,6 +138,7 @@ final class AnalyticsManager {
     
     /// ログアウト時にリセット
     func reset() {
+        flushLaunchEvents()
         Mixpanel.mainInstance().reset()
         screenVisits.resetSession()
         logger.info("Mixpanel reset")
@@ -149,8 +157,43 @@ final class AnalyticsManager {
         }
         merged["event_id"] = UUID().uuidString
         merged["event_timestamp"] = Int(Date().timeIntervalSince1970 * 1_000)
+        if let count = launchEvents?.count, count < 32, Self.isLaunchMeasurement(event, merged) {
+            // The SDK otherwise records the time of the flush, which can be seconds later.
+            merged["time"] = merged["event_timestamp"]
+            launchEvents?.append((event, merged))
+            return
+        }
         Mixpanel.mainInstance().track(event: event.rawValue, properties: merged)
         logger.debug("Tracked event: \(event.rawValue, privacy: .public)")
+    }
+
+    private static func isLaunchMeasurement(_ event: AnalyticsEvent, _ p: [String: MixpanelType]) -> Bool {
+        if event == .interventionDelivered { return p["source"] as? String == "v13_chat" }
+        guard p["flow_version"] as? String == "v13" else { return false }
+        switch event {
+        case .firstObservedOpen, .onboardingStarted, .onboardingStepViewed, .onboardingStepCompleted,
+             .onboardingCompleted, .onboardingPaywallArrived, .screenViewed, .screenExited,
+             .talkTabOpened, .sessionStarted, .sessionCompleted, .chatAttemptStarted, .chatAttemptFinished,
+             .chatReplyLatency, .chatReplyFailed:
+            return true
+        default: return false
+        }
+    }
+
+    private func flushLaunchEvents() {
+        guard let pending = launchEvents else { return }
+        launchEvents = nil
+        let store = context
+        for (event, original) in pending {
+            var properties = original
+            properties["app_environment"] = store["app_environment"]
+            properties["validation_sha"] = store["validation_sha"]
+            if event == .firstObservedOpen {
+                guard let environment = store["app_environment"] as? String, environment != "unknown" else { continue }
+                UserDefaults.standard.set(true, forKey: V13Analytics.firstObservedOpenKey)
+            }
+            Mixpanel.mainInstance().track(event: event.rawValue, properties: properties)
+        }
     }
 
     func trackScreenViewed(screenID: AnalyticsScreenID, flowID: String, screenInstanceID: String = UUID().uuidString) {

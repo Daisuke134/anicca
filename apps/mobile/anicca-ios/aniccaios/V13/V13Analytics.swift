@@ -47,13 +47,12 @@ enum V13Analytics {
         AnalyticsManager.shared.track(.onboardingStepCompleted, properties: ["flow": flow, "step": "ai_consent"])
     }
 
-    /// Includes upgrades and reinstalls. Store downloads are measured separately.
+    static let firstObservedOpenKey = "analytics.v13.firstObservedOpen"
+
+    /// Includes upgrades and reinstalls. Only mark it after resolving the environment.
     static func recordFirstObservedOpen() {
-        let key = "analytics.v13.firstObservedOpen"
-        let defaults = UserDefaults.standard
-        guard !defaults.bool(forKey: key) else { return }
+        guard !UserDefaults.standard.bool(forKey: firstObservedOpenKey) else { return }
         AnalyticsManager.shared.track(.firstObservedOpen, properties: ["flow": flow])
-        defaults.set(true, forKey: key)
     }
 
     enum PaywallStage: String { case entry, compare, reminder, plans }

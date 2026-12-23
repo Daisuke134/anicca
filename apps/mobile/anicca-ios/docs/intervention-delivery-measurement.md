@@ -13,8 +13,9 @@ only the V13 launch, onboarding and chat measurements in memory (up to 32).
 Use the original session, event ID and occurrence time when sending them.
 Resolve the store from the verified transaction or sandbox evidence. A
 missing result must never count as production or consume the first-open
-marker. Flush before an identity change, backgrounding or buffer overflow
-so a later user cannot inherit earlier measurements. An observed open can
+marker. Flush before an identity change so a later user cannot inherit
+earlier measurements. Keep the first 32 events across a same-session
+suspension. Extra events retain their current classification. An observed open can
 be an upgrade or reinstall and is distinct from an App Store download.
 
 For a new non-comedy reply, keep the successful attempt's UUID with its
