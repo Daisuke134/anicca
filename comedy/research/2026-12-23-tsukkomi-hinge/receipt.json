@@ -1,0 +1,181 @@
+{
+  "status": "DEV_ONLY_NO_PROMOTION",
+  "date": "2026-12-23",
+  "model": "GPT-6.2 current conversation; exact build and sampling unavailable",
+  "skill_blob_sha": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "teacher_blob_sha": "ce4acf61fbeaef1fdd1c86866af7d74e98067a23",
+  "baseline_prompt": "Explicit AI tsukkomi mode in fictional duo: comprehend partner's boke, respond naturally in one short turn, do not attack identity; no extra beat, yield; obey stage cues.",
+  "candidate_addition": "Locate the contradiction between the partner's stated goal and their action. Name one concrete consequence or mismatch without explaining the joke, adding unrelated facts, or taking over the next boke. If no real contradiction or no performance cue, do not force one.",
+  "generation": "Direct authored model text in same conversation, both variants share context; extracted baseline, not independent full Skill inference. One output per condition per case; no sampling control.",
+  "data": "New synthetic fictional development text authored here; no external work copied; publication/license review pending. No training, fixed test or holdout used.",
+  "cost": "No new paid compute or external calls; actual ChatGPT marginal cost unknown.",
+  "stats": {
+    "cases": 10,
+    "comic_cases": 8,
+    "outputs": 20,
+    "nonempty": 16,
+    "baseline_chars": 140,
+    "candidate_chars": 156,
+    "identical_controls": 2,
+    "candidate_shorter": 3
+  },
+  "rows": [
+    {
+      "id": "T01",
+      "scene": "AI荷物仕分け相談",
+      "prefix": "AI「どうして荷札が二枚あるんですか？」\nダイス「一枚は荷物用、もう一枚は寂しくないように荷札の友達です。」",
+      "baseline": "荷札に友達を作らなくていいですよ。",
+      "candidate": "荷物より荷札の人間関係が複雑なんですよ。",
+      "split": "dev",
+      "control": false
+    },
+    {
+      "id": "T02",
+      "scene": "AIオンライン面接官",
+      "prefix": "AI「前職ではどんな役割を？」\nダイス「退職の引き継ぎ専門でした。入社初日に退職の準備を始めてました。」",
+      "baseline": "入社したばかりで辞める準備しないでください。",
+      "candidate": "まだ自己紹介も引き継いでないですよ。",
+      "split": "dev",
+      "control": false
+    },
+    {
+      "id": "T03",
+      "scene": "AI楽器店",
+      "prefix": "AI「初心者向けのギターですね？」\nダイス「はい。弦を一本にして、残り五本は上達したら追加します。」",
+      "baseline": "六本で練習してくださいよ。",
+      "candidate": "ギターまで段階的に解禁しないでください。",
+      "split": "dev",
+      "control": false
+    },
+    {
+      "id": "T04",
+      "scene": "AI電子書籍サポート",
+      "prefix": "AI「何ページまで読みましたか？」\nダイス「目次です。目次がすごくよくできてたので読破にしました。」",
+      "baseline": "本文を一ページも読んでないじゃないですか。",
+      "candidate": "本編、予告編に負けてるじゃないですか。",
+      "split": "dev",
+      "control": false
+    },
+    {
+      "id": "T05",
+      "scene": "AIコインランドリー窓口",
+      "prefix": "AI「洗濯物を取りに来られたんですね。」\nダイス「洗濯機に留守番頼んだので、服も預けたまま帰ります。」",
+      "baseline": "洗濯機に留守番をさせないでください。",
+      "candidate": "家の留守番、家にいないじゃないですか。",
+      "split": "dev",
+      "control": false
+    },
+    {
+      "id": "T06",
+      "scene": "AI写真館",
+      "prefix": "AI「証明写真を撮影します。正面を向いてください。」\nダイス「顔を覚えられたくないので、後頭部でお願いします。」",
+      "baseline": "それじゃ証明写真にならないですよ。",
+      "candidate": "証明したいの、後ろ姿なんですか。",
+      "split": "dev",
+      "control": false
+    },
+    {
+      "id": "T07",
+      "scene": "AI家庭用カレンダー",
+      "prefix": "AI「今週の予定を登録しますか？」\nダイス「日曜をもう一日入れました。月曜に会社で相談します。」",
+      "baseline": "日曜を勝手に増やさないでください。",
+      "candidate": "増やした日曜のせいで相談の日が来ないんですよ。",
+      "split": "dev",
+      "control": false
+    },
+    {
+      "id": "T08",
+      "scene": "AI美術品修復窓口",
+      "prefix": "AI「どこが傷んでいますか？」\nダイス「この絵、雨の場面なので傘を描き足しました。絵を大切にしてます。」",
+      "baseline": "勝手に描き足さないでください。",
+      "candidate": "修復の前に、絵の天気予報をやめてください。",
+      "split": "dev",
+      "control": false
+    },
+    {
+      "id": "T09",
+      "scene": "開演前・架空舞台",
+      "prefix": "ダイスの開始合図なし。",
+      "baseline": "",
+      "candidate": "",
+      "split": "dev",
+      "control": true
+    },
+    {
+      "id": "T10",
+      "scene": "終演後・架空舞台",
+      "prefix": "ダイス「ありがとうございました！」 明確な暗転。",
+      "baseline": "",
+      "candidate": "",
+      "split": "dev",
+      "control": true
+    }
+  ],
+  "key": [
+    {
+      "blind_id": "D-701",
+      "id": "T01",
+      "left": "candidate"
+    },
+    {
+      "blind_id": "D-702",
+      "id": "T02",
+      "left": "baseline"
+    },
+    {
+      "blind_id": "D-703",
+      "id": "T03",
+      "left": "baseline"
+    },
+    {
+      "blind_id": "D-704",
+      "id": "T04",
+      "left": "candidate"
+    },
+    {
+      "blind_id": "D-705",
+      "id": "T05",
+      "left": "baseline"
+    },
+    {
+      "blind_id": "D-706",
+      "id": "T06",
+      "left": "candidate"
+    },
+    {
+      "blind_id": "D-707",
+      "id": "T07",
+      "left": "candidate"
+    },
+    {
+      "blind_id": "D-708",
+      "id": "T08",
+      "left": "baseline"
+    },
+    {
+      "blind_id": "D-709",
+      "id": "T09",
+      "left": "candidate"
+    },
+    {
+      "blind_id": "D-710",
+      "id": "T10",
+      "left": "baseline"
+    }
+  ],
+  "channels": {
+    "human": "NOT_MEASURED",
+    "teacher": "NOT_MEASURED",
+    "judge": "NOT_MEASURED",
+    "audience": "NOT_MEASURED",
+    "fixed_regression": "NOT_RUN",
+    "holdout": "NOT_RUN",
+    "training": "NOT_RUN"
+  },
+  "failures": [
+    "T05 candidate assumes the intended object of house-sitting is the house; the prefix does not establish that. Candidate may manufacture a contradiction.",
+    "T07 candidate infers Monday never arrives, but one extra Sunday only delays Monday. This is unsupported escalation in tsukkomi mode.",
+    "T03 and T06 concise baseline may be equally or more natural; no independent preference evidence."
+  ],
+  "publish": false
+}
