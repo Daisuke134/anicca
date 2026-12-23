@@ -127,6 +127,7 @@ class ChatShots(unittest.TestCase):
 
             tool("git", "echo revision")
             tool("xcrun", """echo 'sensitive device details' >&2
+              if [[ $2 == bootstatus && $3 == Listing-de ]]; then exit 17; fi
               case "$2" in
               bootstatus|status_bar|shutdown) echo 'sensitive device details' ;;
               list) echo '{"runtimes":[{"name":"iOS","identifier":"test"}]}' ;;
@@ -135,23 +136,30 @@ class ChatShots(unittest.TestCase):
               esac""")
             tool("xcodebuild", """echo "$1" >> commands
                 if [[ $1 == test-without-building ]]; then
+                  if [[ $TEST_RUNNER_ANICCA_LISTING_LOCALE == ja ]]; then
+                    echo 'sensitive failure without a source location' >&2
+                    exit 70
+                  fi
                   echo '/Tests/ScreenshotTests.swift:141: error: -[aniccaiosUITests.ChatListingTests testNewChat] : XCTAssertTrue failed - sensitive' >&2
                   exit 65
                 fi""")
             if not shutil.which("xcbeautify"):  # The Linux contract job has no Xcode.
-                tool("xcbeautify", """cat >/dev/null
+                tool("xcbeautify", """grep -q ScreenshotTests.swift || exit 0
                     echo '::error file=/Tests/ScreenshotTests.swift,line=141::sensitive'""")
             for invalid in ("", "en,", ",ja", "de,,es", "de,fr,de", "en,other", "ja\nfr"):
                 self.assertEqual(run(invalid).returncode, 2, invalid)
             self.assertFalse((root / "commands").exists())
-            result = run("en,es,fr")
+            result = run("en,ja,de,es,fr")
             self.assertEqual(result.returncode, 1, result.stderr)
             self.assertEqual((root / "commands").read_text().splitlines(),
-                             ["build-for-testing"] + ["test-without-building"] * 3)
-            devices = ["Listing-en", "Listing-es", "Listing-fr"]
+                             ["build-for-testing"] + ["test-without-building"] * 4)
+            devices = ["Listing-en", "Listing-ja", "Listing-de", "Listing-es", "Listing-fr"]
             for log in ("devices", "cleanup"):
                 self.assertEqual((root / log).read_text().splitlines(), devices)
             self.assertNotIn("sensitive", result.stdout + result.stderr)
+            self.assertNotIn("Listing assertion (ja)", result.stdout)
+            self.assertIn("Listing (ja) stage=test exit=70 xcodebuild=70 xcbeautify=0 sed=0", result.stdout)
+            self.assertIn("Listing (de) stage=bootstatus exit=17", result.stdout)
             self.assertIn("ScreenshotTests.swift,line=141::", result.stdout)
             for lang in ("en", "es", "fr"):
                 self.assertIn(f"Listing assertion ({lang})", result.stdout)
