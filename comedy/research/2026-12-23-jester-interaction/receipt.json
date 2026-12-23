@@ -1,0 +1,135 @@
+{
+  "source": "BerkeleyAutomation/jester master CSV Dataset 1",
+  "split": {
+    "prior": "1001-1300",
+    "fit": "1301-1600",
+    "test": "1601-2000",
+    "prior_users": 300,
+    "fit_users": 298,
+    "test_users": 400,
+    "fit_queries": 18660,
+    "query_items": 90
+  },
+  "settings": {
+    "support": [
+      5,
+      7,
+      8,
+      13,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "steps": 150,
+    "lr": 0.5,
+    "l2": 0.05,
+    "bootstrap": 2000,
+    "seed": 20261223,
+    "positive": "rating > 0",
+    "other": "cyclic next test row",
+    "feature": "gauge half mean and contrast"
+  },
+  "trace": [
+    {
+      "step": 0,
+      "shared_nll": 0.6244354620424508
+    },
+    {
+      "step": 149,
+      "shared_nll": 0.6113525038898849
+    }
+  ],
+  "itrace": [
+    {
+      "step": 0,
+      "interaction_nll": 0.6113502957720379
+    },
+    {
+      "step": 149,
+      "interaction_nll": 0.6024895667165306
+    }
+  ],
+  "metrics": {
+    "prior": {
+      "n": 24038,
+      "nll": 0.6275105504764336,
+      "brier": 0.2184938208690384,
+      "accuracy": 0.6530493385473001,
+      "person_auc": 0.660592401362258,
+      "ndcg10": 0.7929941462114803,
+      "top1_positive": 0.8325,
+      "top1_rating": 3.8214999999999986,
+      "rating_regret": 4.055475
+    },
+    "shared": {
+      "n": 24038,
+      "nll": 0.6152888512780847,
+      "brier": 0.21309183421479266,
+      "accuracy": 0.6646143605957234,
+      "person_auc": 0.660592401362258,
+      "ndcg10": 0.7929941462114803,
+      "top1_positive": 0.8325,
+      "top1_rating": 3.8214999999999986,
+      "rating_regret": 4.055475
+    },
+    "interaction": {
+      "n": 24038,
+      "nll": 0.6082810328822483,
+      "brier": 0.2099543970871374,
+      "accuracy": 0.6734337299276146,
+      "person_auc": 0.6616133329779685,
+      "ndcg10": 0.7929125849096345,
+      "top1_positive": 0.825,
+      "top1_rating": 3.7847999999999944,
+      "rating_regret": 4.092175000000001
+    },
+    "other": {
+      "n": 24038,
+      "nll": 0.6297709087570914,
+      "brier": 0.21952994297595968,
+      "accuracy": 0.6523837257675348,
+      "person_auc": 0.6598359727127974,
+      "ndcg10": 0.7896750642262829,
+      "top1_positive": 0.7975,
+      "top1_rating": 3.4281499999999996,
+      "rating_regret": 4.448825000000003
+    }
+  },
+  "ci_names": [
+    "interaction-shared NLL",
+    "interaction-shared NDCG10",
+    "interaction-shared top1 rating",
+    "interaction-other NLL"
+  ],
+  "ci": [
+    [
+      -0.009349490301740149,
+      -0.004942474252073614
+    ],
+    [
+      -0.003340380139237875,
+      0.0032688396400371023
+    ],
+    [
+      -0.28407499999999963,
+      0.2195249999999973
+    ],
+    [
+      -0.029553393914650172,
+      -0.014255018356546745
+    ]
+  ],
+  "changed_top1": 119,
+  "shared_changed_top1": 0,
+  "checkpoint": "JSON memory roundtrip only; no weights redistributed",
+  "new_people_rows": true,
+  "new_items": false,
+  "independent_holdout": false,
+  "input_blob_sha": "c13bbb4f1bd37f89b3194b1f22bca70d570cd955",
+  "elapsed_ms": 3699,
+  "skill_blob_sha": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "runtime": "JavaScript isolate CPU; no external paid compute"
+}
