@@ -99,6 +99,7 @@ struct DecisionRecorderTests {
         #expect(DecisionRecordBuilder.event("delivered", caseId: "c", at: Date()) == nil)
         #expect(DecisionRecordBuilder.event("goal_done", caseId: "c", at: Date()) == nil)
         #expect(DecisionRecordBuilder.event("shown", caseId: "", at: Date()) == nil)
+        #expect(DecisionRecordBuilder.event("shown", caseId: "account-withdrawal", at: Date()) == nil)
         for name in ["shown", "responded", "completed_step", "consent_revoked",
                      "notification_delivered", "notification_opened", "app_opened", "dismissed"] {
             let body = try #require(DecisionRecordBuilder.event(name, caseId: "c", at: Date(timeIntervalSince1970: 10)))
@@ -174,6 +175,8 @@ struct DecisionRecorderTests {
     @Test("unbound, revoked and superseded reservations never become attributable")
     func reminderReservationLifetime() {
         let (r, _) = freshRecorder()
+        // An empty guest session can opt in again without a member withdrawal.
+        r.account = { "guest:device-A" }
         let t = Date(timeIntervalSince1970: 1_765_300_000)
         r.bindReminders(["unconsented"], permission: r.surveyPermission)
         r.setConsent(true, at: t)
@@ -673,6 +676,47 @@ struct DecisionRecorderTests {
         #expect(d.array(forKey: "anicca.decisionrecords.unbound-withdrawals") as? [Data] == [retained])
     }
 
+    @Test("only explicit member withdrawal survives an empty local history and account changes")
+    func emptyMemberWithdrawal() async throws {
+        for switching in [false, true] {
+            let (r, _) = freshRecorder()
+            r.account = { nil }
+            r.setConsent(false)
+            r.account = { "member-A" }
+            #expect(!r.hasConsent)
+            r.setConsent(false)
+            #expect(r.pending.isEmpty && !r.researchWithdrawn)
+            r.setConsent(true)
+            if switching { r.account = { nil } }
+            r.setConsent(false)
+            r.account = { "member-B" }
+            r.setConsent(false)
+            #expect(r.pending.isEmpty && !r.researchWithdrawn)
+            r.account = { "member-A" }
+            let body = try #require(r.pending.first)
+            let envelope = try decode(body)
+            let row = try #require(envelope["record"] as? [String: Any])
+            #expect(Set(row.keys) == ["schema_version", "case_id", "event", "observed_at"])
+            #expect(row["schema_version"] as? String == "v2")
+            #expect(row["case_id"] as? String == "account-withdrawal")
+            #expect(row["event"] as? String == "consent_revoked")
+            #expect(r.latestCase(within: 60) == nil)
+            r.setConsent(false)
+            #expect(r.pending == [body])
+            connect(r)
+            let receipt = ack(body)
+            r.upload = { request in
+                #expect(request.value(forHTTPHeaderField: "X-Anicca-Record-Scope") == "account-v2")
+                #expect(request.httpBody == body)
+                return receipt
+            }
+            await r.flush()
+            r.setConsent(false)
+            r.setConsent(true)
+            #expect(r.pending.isEmpty && r.researchWithdrawn && !r.hasConsent)
+        }
+    }
+
     @Test("turning off during sign-in suspends and withdraws the previously active consent")
     func revokeDuringSignIn() async {
         let (r, _) = freshRecorder()
@@ -760,7 +804,7 @@ struct DecisionRecorderTests {
         #expect(restarted.hasConsent)
         restarted.setConsent(false)
         restarted.setConsent(true)
-        #expect(restarted.hasConsent)
+        #expect(!restarted.hasConsent && restarted.researchWithdrawn)
     }
 
     @Test("upgrade drains only the withdrawal in a mixed legacy queue")
