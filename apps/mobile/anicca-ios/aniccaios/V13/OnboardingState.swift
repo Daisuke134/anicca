@@ -86,7 +86,7 @@ final class OnboardingState: ObservableObject {
 }
 
 
-/// 許可に加えて本人の利用がある場合だけ、朝夜の時刻を端末内に予約する。
+/// 通知許可とAI同意があれば、まだ発言していない本人にも朝夜の枠を予約する。
 /// 反応記録は従来どおり研究データへの同意がある場合だけ DecisionRecorder に渡す。
 enum ReminderPlanner {
     static let idPrefix = "anicca-d"
@@ -136,30 +136,33 @@ enum ReminderPlanner {
             reserved = []
         }
 
-        func fireDates(now: Date, calendar: Calendar, authorized: Bool, days: Int = windowDays) -> [Date] {
-            guard authorized, !paused, days > 0, let used = lastUse, used <= now,
-                  let cutoff = calendar.date(byAdding: .day, value: windowDays,
-                                             to: calendar.startOfDay(for: used)) else { return [] }
+        mutating func setPaused(_ stop: Bool, at now: Date) {
+            paused = stop
+            if !stop { conversation(at: now) }
+        }
+
+        func fireDates(now: Date, calendar: Calendar, authorized: Bool, aiConsent: Bool,
+                       days: Int = windowDays) -> [Date] {
+            guard authorized, aiConsent, !paused, days > 0 else { return [] }
+            let quiet = [lastUse, proactive].compactMap { $0 }
+            guard quiet.allSatisfy({ $0 <= now }) else { return [] }
             // 予約時刻の経過は追加の通知を控えるためだけに使う。配信実績にはしない。
             let elapsed = reserved.filter { $0 <= now }
             var result: [Date] = []
             for offset in 0..<min(days, windowDays) {
                 let count = elapsed.count + result.count
-                guard count < 2, let day = calendar.date(byAdding: .day, value: offset, to: now),
-                      day < cutoff else { break }
-                guard !calendar.isDate(day, inSameDayAs: used),
-                      !calendar.isDate(day, inSameDayAs: proactive ?? used),
-                      !elapsed.contains(where: { calendar.isDate(day, inSameDayAs: $0) }) else { continue }
+                guard count < 2, let day = calendar.date(byAdding: .day, value: offset, to: now) else { break }
+                guard !(quiet + elapsed).contains(where: { calendar.isDate(day, inSameDayAs: $0) }) else { continue }
                 let hour = count == 0 && (offset > 0 || calendar.component(.hour, from: now) < 8) ? 8 : 20
                 if let fire = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day),
-                   fire > now, fire < cutoff { result.append(fire) }
+                   fire > now, calendar.isDate(day, inSameDayAs: fire) { result.append(fire) }
             }
             return result
         }
     }
 
     @MainActor static var isPaused: Bool {
-        guard let owner = DecisionRecorder.shared.account() else { return true }
+        guard ConsentStore.agreed, let owner = DecisionRecorder.shared.account() else { return true }
         return Schedule.load(for: owner).paused
     }
 
@@ -172,7 +175,7 @@ enum ReminderPlanner {
     }
 
     @MainActor static func setPaused(_ paused: Bool) {
-        update { $0.paused = paused }
+        update { $0.setPaused(paused, at: Date()) }
     }
 
     @MainActor private static func update(_ change: (inout Schedule) -> Void) {
@@ -218,9 +221,14 @@ enum ReminderPlanner {
     @MainActor private static var requestedBatch: (Int, DecisionRecorder.SurveyPermission?)?
     @MainActor private static var replacing = false
 
-    @MainActor private static let observer = AppState.shared.$authStatus.dropFirst().map { _ in () }
-        .merge(with: NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange).map { _ in () })
-        .sink { scheduleNextDays() }
+    // アカウント変更だけでは新しい本人の予約を作らず、チャット表示を待つ。
+    @MainActor private static let observer = AppState.shared.$authStatus.removeDuplicates().dropFirst()
+        .map { _ in 0 }
+        .merge(with: NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange).map { _ in windowDays })
+        .merge(with: NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification, object: UserDefaults.standard)
+            .receive(on: DispatchQueue.main)
+            .map { _ in ConsentStore.agreed }.removeDuplicates().filter { !$0 }.map { _ in 0 })
+        .sink { scheduleNextDays(days: $0) }
 
     nonisolated static func scheduleNextDays(days: Int = windowDays, name _: String = "", goal _: String = "") {
         Task { @MainActor in
@@ -238,26 +246,32 @@ enum ReminderPlanner {
         let center = UNUserNotificationCenter.current()
         while let (count, permission) = requestedBatch {
             requestedBatch = nil
+            let expectedOwner = DecisionRecorder.shared.account()
+            let revision = ConsentStore.revision()
             let pending = await center.pendingNotificationRequests()
             let ours = pendingIDs(in: pending.map(\.identifier))
             if !ours.isEmpty { center.removePendingNotificationRequests(withIdentifiers: ours) }
             let settings = await center.notificationSettings()
-            guard requestedBatch == nil, let owner = DecisionRecorder.shared.account() else { continue }
+            guard requestedBatch == nil, let owner = expectedOwner, owner == DecisionRecorder.shared.account(),
+                  revision == ConsentStore.revision() else { continue }
             let calendar = Calendar.current
             let now = Date()
             var plan = Schedule.load(for: owner)
             plan.reserved.removeAll { $0 > now }
             let dates = plan.fireDates(now: now, calendar: calendar,
-                                       authorized: settings.authorizationStatus == .authorized, days: count)
+                                       authorized: settings.authorizationStatus == .authorized,
+                                       aiConsent: ConsentStore.agreed, days: count)
             plan.save(for: owner)
             let requests = dates.map { request(for: $0, calendar: calendar) }
             activeIDs = requests.map(\.identifier)
             DecisionRecorder.shared.bindReminders(activeIDs, replacing: ours, permission: permission)
             for (fire, notification) in zip(dates, requests) {
-                guard requestedBatch == nil, DecisionRecorder.shared.account() == owner else { break }
+                guard requestedBatch == nil, DecisionRecorder.shared.account() == owner,
+                      ConsentStore.agreed, revision == ConsentStore.revision() else { break }
                 guard fire > Date() else { continue }
                 do { try await center.add(notification) } catch { continue }
                 guard requestedBatch == nil, DecisionRecorder.shared.account() == owner,
+                      ConsentStore.agreed, revision == ConsentStore.revision(),
                       Schedule.load(for: owner) == plan else {
                     center.removePendingNotificationRequests(withIdentifiers: [notification.identifier])
                     break
