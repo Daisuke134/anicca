@@ -91,34 +91,32 @@ def _v2_outcome(decision, events, now, window_sec):
     )
     score = float(latest['benefit_score']) if latest else None
     exposed = delivered_at is not None and latest is not None and latest['observed_at'] >= delivered_at
-    engagement, status = _v2_engagement(in_window, treated, delivered_at, now < end)
+    reactions = {
+        e['event'] for e in in_window
+        if not treated or (delivered_at is not None and e['observed_at'] >= delivered_at)
+    }
+    engagement, status = _v2_engagement(reactions, treated, delivered_at, now < end)
     return {
         'proximal_engagement': engagement,
         'outcome_status': status,
+        'behavior_observed': bool(reactions & (POSITIVE_EVENTS | ENGAGED | NEGATIVE_EVENTS)),
         'participant_benefit': score,
         'delivery_confirmed': delivered_at is not None,
         'post_exposure_benefit': score if exposed else None,
     }
 
 
-def _v2_engagement(in_window, treated, delivered_at, window_open):
+def _v2_engagement(reactions, treated, delivered_at, window_open):
     if treated and delivered_at is None:
         return None, 'delivery_unconfirmed'
     if window_open:
         return None, 'window_open'
-    if not treated:
-        in_window_names = {e['event'] for e in in_window}
-        if in_window_names & POSITIVE_EVENTS:
-            return 1.0, 'control_observed'
-        if in_window_names & ENGAGED:
-            return 0.5, 'control_observed'
-        return 0.0, 'control_observed'
-
-    reactions = {e['event'] for e in in_window if e['observed_at'] >= delivered_at}
     if reactions & POSITIVE_EVENTS:
-        return 1.0, 'responded_in_window'
+        return 1.0, 'responded_in_window' if treated else 'control_observed'
     if reactions & ENGAGED:
-        return 0.5, 'engaged_in_window'
+        return 0.5, 'engaged_in_window' if treated else 'control_observed'
+    if not treated:
+        return 0.0, 'control_observed'
     if reactions & NEGATIVE_EVENTS:
         return 0.0, 'skipped_after_delivery'
     return 0.0, 'no_reaction_after_delivery'

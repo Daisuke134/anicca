@@ -25,6 +25,57 @@ class R10CountTest(unittest.TestCase):
     def _ingest(self, owner, body):
         ingest(self.path, owner, body)
 
+    def test_scorable_silence_display_and_reply_are_distinct(self):
+        for i, case in enumerate(('silent', 'shown', 'answered'), 1):
+            sent = i > 1
+            self._ingest('owner', _v2_decision(_rid(i), case, is_synthetic=False,
+                         treatment_assigned=sent, chosen_action_id='cand_a' if sent else 'no_send',
+                         delivery_id='deliv-001' if sent else None))
+        self._ingest('owner', _v2_event(_rid(4), 'shown', 'shown', T0 + 2))
+        self._ingest('owner', _v2_event(_rid(5), 'answered', 'responded', T0 + 3))
+        self._ingest('owner', _v2_event(_rid(6), 'answered', 'shown', T0 + 2))
+        end = T0 + WINDOW_SEC
+        cases = export_journal_cases(self.path, now=end, include_synthetic=False)['cases']
+        self.assertEqual({c['case_id']: c['behavior_observed'] for c in cases},
+                         {'silent': False, 'shown': False, 'answered': True})
+        r = count_journal(self.path, now=end)
+        self.assertEqual(r.linked_to_outcome, 3)
+        send, control = r.followup_by_arm['send'], r.followup_by_arm['no_send']
+        self.assertEqual((send.scorable, send.behavior_observed, send.people_with_behavior), (2, 1, 1))
+        self.assertEqual((control.scorable, control.behavior_observed, control.people_with_behavior), (1, 0, 0))
+        early = count_journal(self.path, now=T0 + 3).followup_by_arm['send']
+        self.assertEqual((early.scorable, early.behavior_observed), (0, 1))
+        self.assertEqual((early.scorable_with_behavior, send.scorable_with_behavior), (0, 1))
+
+    def test_behavior_uses_event_time_and_linkage_not_rating(self):
+        self._ingest('owner', _v2_decision(_rid(1), 'test', is_synthetic=False))
+        for i, (name, delay, kwargs) in enumerate([
+            ('responded', 1, {}), ('shown', 2, {}),
+            ('benefit_check', 3, {'benefit_score': 1}),
+            ('saved', 4, {'delivery_id': 'wrong'}),
+            ('responded', WINDOW_SEC + 1, {}),
+        ], 2):
+            self._ingest('owner', _v2_event(_rid(i), 'test', name, T0 + delay, **kwargs))
+        arm = count_journal(self.path, now=T0 + WINDOW_SEC + 5).followup_by_arm['send']
+        self.assertEqual((arm.scorable, arm.benefit_observed, arm.behavior_observed), (1, 1, 0))
+
+    def test_behavior_deduplicates_people_and_honors_withdrawal(self):
+        for i, case in enumerate(('first', 'second')):
+            self._ingest('owner', _v2_decision(_rid(10+i), case, is_synthetic=False,
+                         treatment_assigned=False, chosen_action_id='no_send', delivery_id=None))
+            for j, event in enumerate(('skipped', 'saved')[:i+1]):
+                body = _v2_event(_rid(20+2*i+j), case, event, T0 + WINDOW_SEC, delivery_id=None)
+                self._ingest('owner', body)
+                self._ingest('owner', body)
+        def observed(at):
+            arm = count_journal(self.path, now=at).followup_by_arm['no_send']
+            return arm.behavior_observed, arm.people_with_behavior
+        self.assertEqual(observed(T0 + WINDOW_SEC - 1), (0, 0))
+        self.assertEqual(observed(T0 + WINDOW_SEC), (2, 1))
+        self._ingest('owner', _v2_event(_rid(30), 'second', 'consent_revoked',
+                                        T0 + WINDOW_SEC + 1, delivery_id=None))
+        self.assertEqual(observed(T0 + WINDOW_SEC), (0, 0))
+
     def test_orphan_callbacks_are_diagnostic_until_the_right_decision_arrives(self):
         self._ingest('p1', _v2_decision(_rid(1), 'chat', is_synthetic=False))
         self._ingest('p2', _v2_decision(_rid(2), 'push', is_synthetic=False))
