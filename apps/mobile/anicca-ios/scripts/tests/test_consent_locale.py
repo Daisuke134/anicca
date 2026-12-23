@@ -42,13 +42,22 @@ for name in CommandLine.arguments.dropFirst() { print(DuetLocale.identifier(name
         expected = [key.replace("_", "-") for key in LOCALES]
         self.assertEqual(out.splitlines(), expected + ["es-ES", "pt-BR", "en-US"])
 
+    def test_member_withdrawal_needs_a_separate_current_login_confirmation(self):
+        src = (V13 / "ConsentView.swift").read_text()
+        self.assertIn('accessibilityIdentifier("v13-research-withdraw")', src)
+        self.assertIn("selection == nil, let owner = recorder.memberWithdrawalScope", src)
+        self.assertIn("request.id == account.chatGeneration", src)
+        self.assertIn("secondaryButton: .cancel", src)
+        self.assertEqual(src.count("recorder.withdrawResearch("), 1)
+        self.assertIn("recorder.withdrawResearch(for: request.owner)", src.split(".destructive(", 1)[1])
+
     def test_visible_consent_and_audio_errors_are_localized(self):
         consent = (V13 / "ConsentView.swift").read_text()
         audio = (V13 / "DuetAudio.swift").read_text()
         for control in ["v13-consent-agree", "v13-consent-decline", "v13-research-consent"]:
             self.assertIn(f'.accessibilityIdentifier("{control}")', consent)
         for scope, labels, count in [
-            ("consent", re.findall(CALL, consent), 15),
+            ("consent", re.findall(CALL, consent), 19),
             ("audio errors", re.findall(AUDIO, audio), 4),
         ]:
             with self.subTest(scope=scope):

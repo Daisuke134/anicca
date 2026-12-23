@@ -342,24 +342,38 @@ enum DecisionRecordBuilder {
         return SurveyPermission(owner: key, revision: consentRevision)
     }
 
+    var memberWithdrawalScope: String? {
+        guard let key = scope, lastIdentifiedScope?.isMember == true,
+              let value = state(key), value.withdrawn != true else { return nil }
+        return key
+    }
+
+    func withdrawResearch(for owner: String, at: Date = Date()) {
+        guard memberWithdrawalScope == owner else { return }
+        updateConsent(false, key: owner, withdraw: true, at: at)
+    }
+
     func setConsent(_ on: Bool, at: Date = Date()) {
+        // A member switch controls this device. Preserve guest case withdrawals.
+        let currentKey = scope
+        guard let key = currentKey ?? (on ? nil : lastIdentifiedScope?.key) else { return }
+        let guest = currentKey != nil && lastIdentifiedScope?.isMember == false
+        updateConsent(on, key: key, withdraw: !on && guest, at: at)
+    }
+
+    private func updateConsent(_ on: Bool, key: String, withdraw: Bool, at: Date) {
+        guard var value = state(key), value.withdrawn != true else { return }
         consentRevision = UUID()
         retireLegacyQueue()
-        // 認証切替中は直前の同意の停止だけを許す。本人が確定するまで送信しない。
-        guard let key = scope ?? (on ? nil : lastIdentifiedScope?.key), var value = state(key) else { return }
         if on {
-            guard value.withdrawn != true else { return }
             if !value.consent || value.consentSince == nil {
                 value.consentSince = at.timeIntervalSince1970
             }
-        } else {
-            value.consentSince = nil
-            value.reminderIDs = nil
-            value.lastOmittedDecisionAt = nil
-            value.queue.removeAll { !$0.withdrawal }
-            // Another device may hold this member's cases. Never invent a delivery.
+        } else if withdraw {
             var ids = value.cases.map(\.id)
-            if ids.isEmpty && value.consent && lastIdentifiedScope?.isMember == true {
+            value = State()
+            // Another device may hold this member's cases. Never invent a delivery.
+            if ids.isEmpty && lastIdentifiedScope?.isMember == true {
                 ids.append(DecisionRecordBuilder.accountWithdrawalID)
             }
             for id in ids {
@@ -369,7 +383,8 @@ enum DecisionRecordBuilder {
                 }
             }
             if !value.queue.isEmpty { value.withdrawn = true }
-            value.cases.removeAll()
+        } else {
+            value = State()
         }
         value.consent = on
         // 同意状態と送信待ちを一括で更新する。上限や再同意で撤回を追い出さない。
@@ -618,6 +633,7 @@ enum DecisionRecordBuilder {
             } else if code != 422 || head.withdrawal {
                 return
             }
+            if head.withdrawal { objectWillChange.send() }
             latest.queue.removeFirst()
             if code == 422,
                let parent = (try? JSONDecoder().decode(Envelope.self, from: head.data))?.record,
