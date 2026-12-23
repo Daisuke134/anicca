@@ -1,0 +1,31 @@
+{
+  "base_commit": "1a66e2ffb675f14a678b8ab12f438c36ef1c3b87",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+  "revision_reported_previous": "9217f5d",
+  "gguf_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "runtime": "version: 1.0.0 (build 12359, commit b1b770d90)\nbuilt with AppleClang 17.0.0.17000604 for Darwin arm64\n",
+  "settings": {
+    "temperature": 0,
+    "seed": 42,
+    "max_tokens": 80,
+    "ctx": 16384,
+    "parallel": 1,
+    "gpu_layers": 99,
+    "cache_prompt": false
+  },
+  "prompt_sha256": {
+    "old": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+    "core": "a83e2d42a0755149667504b05a3730c27b6853df1c613260726ec725d593d91f",
+    "duo": "db69034bdf28eabcb548e11746ff8d162fdc672f8dd4dbcc1f8f7091855cd535",
+    "trio": "817d9066bb0ecbe8f793466ffddfbc5202c8595e30816976b41b69aadeab4c96",
+    "wrapper": "db7e37b7955118059aa6a7b2e81e112a924e2a797aab963d666b145134656e89"
+  },
+  "route": "oracle metadata from explicitly selected stage; no router accuracy measured",
+  "rights": "repo fixed internal regressions, six original dev items; no external corpus; no training or release clearance",
+  "publish_enabled": false,
+  "human": "NOT_MEASURED",
+  "audience": "NOT_MEASURED",
+  "holdout": "NOT_RUN",
+  "training": "NOT_RUN",
+  "cost": "no paid API; local electricity unmeasured"
+}
