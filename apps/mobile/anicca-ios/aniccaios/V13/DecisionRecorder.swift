@@ -737,8 +737,20 @@ struct ChatLocalHistory: Sendable {
         defaults.set(data, forKey: key)
     }
 
+    /// Reserve before suspending, including decisions to stay silent. A stale
+    /// retry, a second window or an app reopen must not cause a second draw.
+    @MainActor func claimOpening(now: Date, last: Date?, in defaults: UserDefaults = .standard) -> Bool {
+        let today = Calendar.current.startOfDay(for: now)
+        let slot = key + ".opening"
+        if let last, last >= today || now.timeIntervalSince(last) < 300 { return false }
+        if let claimed = defaults.object(forKey: slot) as? Date, claimed >= today { return false }
+        defaults.set(now, forKey: slot)
+        return true
+    }
+
     func erase(_ defaults: UserDefaults = .standard) {
         defaults.removeObject(forKey: key)
+        defaults.removeObject(forKey: key + ".opening")
         defaults.removeObject(forKey: "v13.chat.messages")
     }
 }

@@ -477,12 +477,17 @@ extension ChatDeadlineTests {
         let speech = #"{"id":"a","kind":"teaching","text":"気づいた今から。","probability":0.8}"#
         let none = #"{"id":"c","kind":"none","text":"","probability":0.2}"#
         let client = signedInClient()
+        StubChatURLProtocol.reset()
+        let revoked = await client.opening(id: id, language: "ja", timeBand: "day",
+                                           preference: nil, authorized: { false })
+        #expect(revoked == nil)
+        #expect(StubChatURLProtocol.requestCount(suffix: "/manager/decisions") == 0)
         for (replyID, shouldSend, expected) in [(id, true, "気づいた今から。" as String?), (UUID(), true, nil), (id, false, nil)] {
             StubChatURLProtocol.reset()
             StubChatURLProtocol.handler = { request in
                 #expect(request.url?.path == "/api/manager/decisions")
                 #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer original")
-                if let stream = request.httpBodyStream {
+                if let stream = request.httpBodyStream ?? request.httpBody.map({ InputStream(data: $0) }) {
                     stream.open()
                     defer { stream.close() }
                     let payload = try? JSONSerialization.jsonObject(with: stream) as? [String: Any]
@@ -495,13 +500,13 @@ extension ChatDeadlineTests {
                 let data = Data(#"{"backend":"manager-v1","delivery_id":"\#(replyID.uuidString)","policy_version":"manager-generated-v1","generator_model":"test","send":\#(shouldSend),"chosen":\#(shouldSend ? speech : none),"assigned_probability":\#(shouldSend ? 0.8 : 0.2),"candidates":[\#(speech),\#(none)]}"#.utf8)
                 return (200, data)
             }
-            let result = await client.opening(id: id, language: "ja", timeBand: "day", preference: "private free text")
+            let result = await client.opening(id: id, language: "ja", timeBand: "day", preference: "private free text", authorized: { true })
             #expect(result == expected)
             #expect(StubChatURLProtocol.requestCount(suffix: "/manager/decisions") == 1)
         }
         StubChatURLProtocol.reset()
         StubChatURLProtocol.handler = { _ in (401, Data()) }
-        let denied = await client.opening(id: id, language: "ja", timeBand: "day", preference: nil)
+        let denied = await client.opening(id: id, language: "ja", timeBand: "day", preference: nil, authorized: { true })
         #expect(denied == nil)
         #expect(StubChatURLProtocol.requestCount(suffix: "/auth/guest") == 0)
     }

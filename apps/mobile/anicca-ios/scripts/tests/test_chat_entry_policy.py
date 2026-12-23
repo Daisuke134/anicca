@@ -37,6 +37,9 @@ class ChatEntryPolicyTests(unittest.TestCase):
         self.assertIn("messages.append(ChatMessage", opening)
         self.assertIn("fromUser: false", opening)
         self.assertIn("persist()", opening)
+        client = (APP / "aniccaios/V13/ChatClient.swift").read_text().split("func opening(", 1)[1]
+        self.assertLess(client.index("await credential("), client.index("await authorized()"))
+        self.assertLess(client.index("await authorized()"), client.index("chatSession.data(for: req)"))
         self.assertNotRegex(opening, r"quotaCount|\.reply\(|submit\(|\.recordConversation\(")
         self.assertIn('ctx["recent_chat"] = recent', self.send)
 
