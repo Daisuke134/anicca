@@ -366,20 +366,20 @@ struct ChatView: View {
 
     private var greeting: String {
         let name = state.name.trimmingCharacters(in: .whitespacesAndNewlines)
-        if name.isEmpty {
-            return L10n.t6(ja: "こんにちは。アニッチャだよ。話したいことがあれば、聞かせてね。",
-                en: "Hi, I’m Anicca. Tell me what’s on your mind.",
-                es: "Hola, soy Anicca. Cuéntame qué tienes en mente.",
-                fr: "Salut, je suis Anicca. Dis-moi ce qui te passe par la tête.",
-                de: "Hallo, ich bin Anicca. Erzähl mir, was dir durch den Kopf geht.",
-                ptBR: "Oi, eu sou a Anicca. Me conta o que está na sua cabeça.")
-        }
-        return L10n.t6(ja: "こんにちは、\(name)。アニッチャだよ。話したいことがあれば、聞かせてね。",
-            en: "Hi, \(name). I’m Anicca. Tell me what’s on your mind.",
-            es: "Hola, \(name). Soy Anicca. Cuéntame qué tienes en mente.",
-            fr: "Salut, \(name). Je suis Anicca. Dis-moi ce qui te passe par la tête.",
-            de: "Hallo, \(name). Ich bin Anicca. Erzähl mir, was dir durch den Kopf geht.",
-            ptBR: "Oi, \(name). Eu sou a Anicca. Me conta o que está na sua cabeça.")
+        let hello = L10n.t6(
+            ja: name.isEmpty ? "こんにちは。" : "こんにちは、\(name)。",
+            en: name.isEmpty ? "Hi!" : "Hi, \(name)!",
+            es: name.isEmpty ? "¡Hola!" : "¡Hola, \(name)!",
+            fr: name.isEmpty ? "Bonjour !" : "Bonjour, \(name) !",
+            de: name.isEmpty ? "Hallo!" : "Hallo, \(name)!",
+            ptBR: name.isEmpty ? "Oi!" : "Oi, \(name)!")
+        return hello + "\n" + L10n.t6(
+            ja: "テーラワーダ仏教の教えをもとに話すAI長老、アニッチャだよ。\n「一緒にひと呼吸だけ瞑想してみたい」「後悔をどう手放せばいい？」と声をかけてね。いつでも、気づいたところからまた始められるよ。日々の悩みも聞くよ。",
+            en: "I’m Anicca, an AI elder guided by Theravada Buddhism.\nTry “Can we meditate for one breath?” or “How can I let go of regret?” You can always begin again, right where you are. I’m here for everyday worries too.",
+            es: "Soy Anicca, una guía de IA inspirada en el budismo theravada.\nPuedes decirme «¿Me guías en una meditación breve con la respiración?» o «¿Cómo puedo soltar la culpa?». Siempre puedes volver a empezar. También te escucho si algo te preocupa.",
+            fr: "Je suis Anicca, une IA qui s’inspire du bouddhisme theravāda pour te guider.\nTu peux me dire « On médite le temps d’une respiration ? » ou « Comment lâcher prise quand j’ai des regrets ? ». Tu peux toujours recommencer. Je suis aussi là pour tes soucis du quotidien.",
+            de: "Ich bin Anicca, eine KI, die dich nach der Lehre des Theravada-Buddhismus begleitet.\nFrag mich zum Beispiel „Meditieren wir einen Atemzug lang zusammen?“ oder „Wie kann ich Schuldgefühle loslassen?“ Du kannst jederzeit neu anfangen. Auch bei Alltagssorgen höre ich dir zu.",
+            ptBR: "Sou a Anicca, uma guia de IA inspirada no budismo theravada.\nVocê pode me dizer “Vamos meditar um pouco focando na respiração?” ou “Como posso soltar essa culpa?”. Você sempre pode recomeçar. Também estou aqui para ouvir o que te preocupa.")
     }
 
     private var headerHeight: CGFloat { focused ? 54 : 112 }

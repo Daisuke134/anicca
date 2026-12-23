@@ -17,6 +17,21 @@ class ChatEntryPolicyTests(unittest.TestCase):
         self.assertNotIn('key: "goal"', self.ordinary_steps)
         self.assertNotIn(".paywall(index:", self.ordinary_steps)
 
+    def test_first_bubble_invites_practice_in_all_six_languages(self):
+        greeting = self.chat.split("private var greeting: String {", 1)[1].split("private var headerHeight", 1)[0]
+        for locale, ai, tradition, breath, letting_go in (
+            ("ja", "AI", "テーラワーダ", "ひと呼吸", "手放"),
+            ("en", "AI", "Theravada", "breath", "let go"),
+            ("es", "IA", "theravada", "respir", "soltar"),
+            ("fr", "IA", "theravāda", "respir", "lâcher"),
+            ("de", "KI", "Theravada", "Atemzug", "loslassen"),
+            ("ptBR", "IA", "theravada", "respir", "soltar"),
+        ):
+            with self.subTest(locale=locale):
+                line = greeting.rsplit(f'{locale}: "', 1)[1].split('"', 1)[0]
+                for word in (ai, tradition, breath, letting_go):
+                    self.assertIn(word, line)
+
     def test_capped_typed_send_keeps_composer_and_does_not_open_plans(self):
         self.assertNotIn("showGate = true", self.send)
         self.assertIn("if quotaReached() { showQuotaNotice = true; return }", self.send)
