@@ -19,3 +19,5 @@ Keep transaction identifiers local to deduplication. A missing or repeated trans
 Record `chat_limit_shown` when a blocked send first displays the free-message limit notice. Keep one in-memory `limit_notice_id` (random UUID) while that notice persists, including repeated sends and returns from the plans sheet. Record `chat_limit_plans_tapped` for each distinct selection of View plans from that notice. Exclude plans opened from the menu. The notice has no independent close action.
 
 Use the existing analytics context with only `flow=v13`, `surface=chat` and `limit_notice_id` as event-specific properties. Do not include messages, drafts, account or subscription details. These events measure notice display and navigation. They establish neither a rendered price nor a purchase. Keep the existing quota, draft and purchase behavior.
+
+When a returning user opens the app already at the daily limit, apply the same bounded launch queue and StoreKit environment check to both events as to opening chat. Preserve their original times and order.
