@@ -13,7 +13,7 @@ WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/anicca-ios-p
 TAG = "refs/tags/r02-internal-1.12.6-202612231730"
 STORE = "refs/tags/r02-store-1.12.6-202612231015"
 STORE_TREE = "bb1daaebd0c8cc5a8af1ad93a06482282ab80e44"
-TREE = "20a93ee4c93cf6499d04731d05c230c6bfad1934"
+TREE = "5e8c6cf03f06aa6becea5cfc9670b20c0e200bd8"
 SHA = "a" * 40
 UPLOAD = "12345678-abcd-4321-a123-123456789abc"
 

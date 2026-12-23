@@ -50,7 +50,7 @@ jobs:
           if [[ "$MARKETING_VERSION" == 1.12.6 ]]; then
             case "$BUILD_NUMBER" in
               202612231730) release_ref=refs/tags/r02-internal-1.12.6-202612231730
-                            release_tree=20a93ee4c93cf6499d04731d05c230c6bfad1934 ;;
+                            release_tree=5e8c6cf03f06aa6becea5cfc9670b20c0e200bd8 ;;
               202612231015) release_ref=refs/tags/r02-store-1.12.6-202612231015
                             release_tree=bb1daaebd0c8cc5a8af1ad93a06482282ab80e44 ;;
               *) exit 1 ;;
@@ -272,7 +272,7 @@ jobs:
           if [[ "$MARKETING_VERSION" == 1.12.6 ]]; then
             case "$BUILD_NUMBER" in
               202612231730) release_ref=refs/tags/r02-internal-1.12.6-202612231730
-                            release_tree=20a93ee4c93cf6499d04731d05c230c6bfad1934 ;;
+                            release_tree=5e8c6cf03f06aa6becea5cfc9670b20c0e200bd8 ;;
               202612231015) release_ref=refs/tags/r02-store-1.12.6-202612231015
                             release_tree=bb1daaebd0c8cc5a8af1ad93a06482282ab80e44 ;;
               *) exit 1 ;;
