@@ -1,7 +1,6 @@
-# E2E GATE 03 (part B) — V13 menu shows only server-inferred habits.
-# The manual goal input and the fifth Goals tab are removed (RULE PROACTIVE-AUTO-HABIT-INFERENCE).
+# E2E GATE 03b — chat menu without habit rows or goal input.
 appId: ai.anicca.app.ios
-name: Gate 03b menu shows inferred habits without manual goal input
+name: Gate 03b chat menu shows notification settings
 tags: [e2e-gate]
 ---
 - launchApp:
@@ -28,8 +27,12 @@ tags: [e2e-gate]
 - tapOn: { id: "v13-menu-button", retryTapIfNoChange: false }
 - extendedWaitUntil:
     visible:
-      id: "v13-menu-habits"
+      id: "v13-menu-reminders"
     timeout: 15000
+- assertVisible: { id: "v13-menu-close" }
+- assertNotVisible: { id: "v13-menu-habits" }
+- assertNotVisible: { id: "v13-menu-habits-empty" }
+- assertNotVisible: { id: "v13-menu-habit-row" }
 - assertNotVisible: { id: "v13-menu-goal" }
 - assertNotVisible: { id: "v13-menu-goal-save" }
-- takeScreenshot: "gate-03-habits-readonly"
+- takeScreenshot: "gate-03-chat-menu"
