@@ -48,10 +48,58 @@ class InterventionTask(vf.Task[vf.TaskData, vf.State, vf.TaskConfig]):
         scores = compare_blind_policies(
             lambda: lambda _: Action("pass"), lambda: lambda _: action, [[turn]]
         )
-        return scores["candidate"]["total_return"]
+        candidate = scores["candidate"]
+        trace.record_metrics({
+            "false_interrupt": candidate["false_interrupts"],
+            "missed_help": candidate["missed_helps"],
+        })
+        return candidate["total_return"]
 
 
 class InterventionTaskset(vf.Taskset[InterventionTask, vf.TasksetConfig]):
+    def _cases(self):
+        for (turn,) in contrast_scenarios():
+            yield InterventionTask(vf.TaskData(prompt=_prompt(turn)), self.config.task), turn
+
     def load(self):
-        return [InterventionTask(vf.TaskData(prompt=_prompt(turn)), self.config.task)
-                for (turn,) in contrast_scenarios()]
+        return [task for task, _ in self._cases()]
+
+
+async def score_manager_chat(post_chat):
+    """Score the synthetic typed-chat subset. The caller owns transport and authentication."""
+    results = []
+    for task, turn in InterventionTaskset(vf.TasksetConfig())._cases():
+        if turn.surface != "chat":
+            continue
+        data = await post_chat({
+            "message": turn.user_utterance,
+            "context": {"intervention_channel": "chat", "lang": turn.locale},
+            "supports_explicit_pass": True,
+        })
+        if not isinstance(data, dict) or data.get("degraded", False) is not False:
+            raise ValueError("Expected a complete Manager chat response")
+        if data.get("simulated") is not True:
+            if data.get("simulated") is not False or data != {
+                "choice": "pass", "reply": "", "backend": "request", "simulated": False,
+            }:
+                raise ValueError("Invalid explicit silence")
+        answer = {k: data.get(k) for k in ("choice", "reply")}
+        trace = vf.Trace(
+            agent=vf.AgentInfo(config=vf.AgentConfig(), trainable=False),
+            task=vf.TraceTask.from_task(task),
+            nodes=[
+                vf.MessageNode(message=vf.UserMessage(content=task.data.prompt)),
+                vf.MessageNode(message=vf.AssistantMessage(content=json.dumps(answer)),
+                               parent=0, sampled=True),
+            ],
+        )
+        await task.score(trace)
+        results.append({
+            "turn_id": turn.turn_id, "locale": turn.locale, "choice": answer["choice"],
+            "simulated": data["simulated"], "reward": trace.reward,
+            "false_interrupt": bool(trace.metrics["false_interrupt"]),
+            "missed_help": bool(trace.metrics["missed_help"]),
+        })
+    if not results:
+        raise ValueError("No synthetic chat turns")
+    return results

@@ -42,8 +42,10 @@ class TestInterventionTaskset(unittest.IsolatedAsyncioTestCase):
                     await task.score(trace)
                     gym = AniccaMultiTurnEnv([turn])
                     gym.reset()
-                    expected = gym.step(Action("pass" if not reply else "send", reply))[1]
+                    _, expected, _, _, info = gym.step(Action("pass" if not reply else "send", reply))
                     self.assertEqual(trace.reward, expected)
+                    self.assertEqual(trace.metrics["false_interrupt"], info["false_interrupt"])
+                    self.assertEqual(trace.metrics["missed_help"], info["missed_help"])
                     self.assertFalse(trace.errors)
 
     async def test_bad_outputs_or_unrelated_trace_never_become_silence(self):
@@ -65,3 +67,56 @@ class TestInterventionTaskset(unittest.IsolatedAsyncioTestCase):
         )):
             with self.subTest(case=index), self.assertRaises(vf.TaskError):
                 await wait.score(trace)
+
+    async def test_score_only_chat_through_the_client_contract(self):
+        from models.manager.rl.prime_intervention import score_manager_chat
+
+        calls = []
+        receipt = {"case_id": "must-stay-private"}
+        responses = [
+            {"choice": "listen", "reply": "一つだけ書いてみて。", "simulated": True,
+             "backend": "fixture", "manager_receipt": receipt},
+            {"choice": "pass", "reply": "", "backend": "request", "simulated": False},
+            {"choice": "pass", "reply": "", "backend": "fixture", "simulated": True},
+            {"choice": "encourage", "reply": "Oui, volontiers.", "backend": "fixture", "simulated": True},
+        ]
+
+        async def post(body):
+            calls.append(body)
+            return responses[len(calls) - 1]
+
+        results = await score_manager_chat(post)
+        turns = [t for (t,) in contrast_scenarios() if t.surface == "chat"]
+        self.assertEqual(calls, [
+            {"message": t.user_utterance, "context": {"intervention_channel": "chat", "lang": t.locale},
+             "supports_explicit_pass": True} for t in turns
+        ])
+        self.assertEqual(len(results), 4)
+        self.assertNotIn("must-stay-private", json.dumps(results))
+        for row, turn, data in zip(results, turns, responses, strict=True):
+            env = AniccaMultiTurnEnv([turn])
+            env.reset()
+            action = Action("pass" if data["choice"] == "pass" else "send", data["reply"])
+            _, reward, _, _, info = env.step(action)
+            self.assertEqual(row, {
+                "turn_id": turn.turn_id, "locale": turn.locale, "choice": data["choice"],
+                "simulated": data["simulated"], "reward": reward,
+                "false_interrupt": info["false_interrupt"], "missed_help": info["missed_help"],
+            })
+
+    async def test_failed_chat_is_never_credited_as_silence(self):
+        from models.manager.rl.prime_intervention import score_manager_chat
+        from unittest.mock import AsyncMock
+
+        quiet = {"choice": "pass", "reply": "", "backend": "request", "simulated": False}
+        for bad in (None, {}, dict(quiet, simulated=0), dict(quiet, manager_receipt={}),
+                    dict(quiet, backend="model"), dict(quiet, simulated=True, degraded=True),
+                    dict(quiet, simulated=True, degraded=0), dict(quiet, reply="still talking")):
+            post = AsyncMock(return_value=bad)
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                await score_manager_chat(post)
+            post.assert_awaited_once()
+        post = AsyncMock(side_effect=[quiet, TimeoutError()])
+        with self.assertRaises(TimeoutError):
+            await score_manager_chat(post)
+        self.assertEqual(post.await_count, 2)
