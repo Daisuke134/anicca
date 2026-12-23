@@ -1,0 +1,20 @@
+// Original analysis; obtain source files from https://github.com/altsoph/lmfaoooo at blob SHAs in receipt. Do not redistribute candidate text.
+const fs=require('node:fs');
+const ranges=[[96000,100823],[100800,105623],[105600,110423],[110400,115223],[115200,120023]],ids=["en_2017","en_2018","en_2019"],names=["harena","reddit","scale"];
+function parseRanges(chunks){const all=new Map();for(const s of chunks)for(const x of s.matchAll(/^    \{\r?\n[\s\S]*?^    \}(?:,)?$/gm)){const z=JSON.parse(x[0].replace(/,$/,""));all.set(JSON.stringify([z.id,z.opt1,z.opt2,z.merged_decomposition]),z)}return [...all.values()]}
+function analyze(models,rows,ids){
+ const sig=z=>1/(1+Math.exp(-z)), avg=x=>x.length?x.reduce((a,b)=>a+b,0)/x.length:null;
+ const out=[];
+ for(const id of ids){const rs=rows.filter(r=>r.id===id);const items=[...new Set(rs.flatMap(r=>[r.opt1,r.opt2]))];const index=new Map(items.map((v,i)=>[v,i]));if(rs.length!==256)throw Error("row count changed");if(rs.some(r=>r.merged_decomposition.length!==17||r.merged_decomposition.some(v=>!Number.isFinite(v)||v<0||v>1)))throw Error("bad features");
+ const edges=rs.map(r=>({a:index.get(r.opt1),b:index.get(r.opt2),x:r.merged_decomposition}));const unique=new Set(edges.map(e=>[e.a,e.b].sort((a,b)=>a-b).join(",")));if(unique.size!==edges.length||edges.some(e=>e.a===e.b))throw Error("duplicate/self comparison");
+ const degree=items.map((_,i)=>edges.filter(e=>e.a===i||e.b===i).length);
+ const rank=(es,key)=>{const sum=items.map(()=>0),n=items.map(()=>0);for(const e of es){sum[e.a]+=e[key];sum[e.b]+=1-e[key];n[e.a]++;n[e.b]++}return sum.map((s,i)=>({i,n:n[i],score:n[i]?s/n[i]:null})).filter(r=>r.n).sort((a,b)=>b.score-a.score||a.i-b.i)};
+ const overlap=(a,b,k)=>a.slice(0,k).filter(x=>b.slice(0,k).some(y=>y.i===x.i)).length;
+ for(const m of models){const logit=x=>m.b+m.indices.reduce((s,j,k)=>s+m.w[k]*(m.mean?(x[j]-m.mean[k])/m.sd[k]:x[j]),0);const ee=edges.map(e=>{let a=logit(e.x),b=logit(e.x.map(v=>1-v));return {...e,raw:sig(a),reverse:1-sig(b),sym:sig((a-b)/2),symrev:1-sig((b-a)/2)}});
+ const r=rank(ee,"raw"),v=rank(ee,"reverse"),s=rank(ee,"sym"),sr=rank(ee,"symrev");
+ let splits=[];for(let seed=1;seed<=32;seed++){let state=seed;const rand=()=>{state=(Math.imul(1664525,state)+1013904223)>>>0;return state/4294967296};const shuffled=ee.slice();for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}const tr=shuffled.slice(0,128),te=shuffled.slice(128),record={};for(const key of ["raw","reverse","sym"]){const top=rank(tr,key)[0];let ps=te.filter(e=>e.a===top.i||e.b===top.i).map(e=>e.a===top.i?e.sym:1-e.sym);record[key]={top:top.i,testDegree:ps.length,testProxy:avg(ps)}}splits.push(record)}
+ const splitSummary=Object.fromEntries(["raw","reverse","sym"].map(k=>{const t=splits.map(x=>x[k]);return [k,{covered:t.filter(x=>x.testDegree).length,meanProxy:avg(t.filter(x=>x.testDegree).map(x=>x.testProxy)),uniqueWinners:new Set(t.map(x=>x.top)).size,fullSymTopMatches:t.filter(x=>x.top===s[0].i).length}]}));
+ out.push({id,model:m.name,candidates:items.length,edges:ee.length,degreeMin:Math.min(...degree),degreeMax:Math.max(...degree),rawTop:r[0],reverseTop:v[0],symTop:s[0],symReverseTop:sr[0],rawReverseTop5Overlap:overlap(r,v,5),symReverseTop5Overlap:overlap(s,sr,5),rawSymTop5Overlap:overlap(r,s,5),maxSymRankingScoreDelta:Math.max(...s.map(z=>Math.abs(z.score-sr.find(y=>y.i===z.i).score))),splitSummary,splits});
+ }}return {nEdges:ids.length*256,logitEvaluations:ids.length*256*models.length*2,groups:ids,models:models.map(m=>({name:m.name,sha:m.sha})),results:out}}
+const models=names.map(name=>{const m=JSON.parse(fs.readFileSync('calibration_results_pairwise_'+name+'.json','utf8')).models.LogisticRegression;return {name,indices:m.feature_selection.selected_indices,w:m.final_model.weights,b:m.final_model.bias,mean:m.final_model.scaler?.mean,sd:m.final_model.scaler?.scale}});
+const lines=fs.readFileSync('task-a-en.pairwise_features.json','utf8').split(/\r?\n/);const chunks=ranges.map(([a,b])=>lines.slice(a-1,b).join('\n'));console.log(JSON.stringify(analyze(models,parseRanges(chunks),ids),null,2));
