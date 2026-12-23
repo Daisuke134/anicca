@@ -34,9 +34,10 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         let analyticsUserID = SubscriptionManager.shared.isConfigured ? Purchases.shared.appUserID : nil
         if let analyticsUserID { AnalyticsManager.shared.identify(userId: analyticsUserID) }
 
+        AnalyticsManager.shared.beginLaunchMeasurement()
+        V13Analytics.recordFirstObservedOpen()
         let launchEnvironment = Task { @MainActor in
             await AnalyticsManager.shared.resolveStoreEnvironment()
-            V13Analytics.recordFirstObservedOpen()
         }
 
         // Singular SDK: Install attribution + SKAN 管理（ATT なし、IDFV + SKAN 運用）
