@@ -22,7 +22,7 @@
 
 ## 診断用のチャット撮影と「振り返り」タブ
 
-[Maestro の診断実行](https://github.com/Daisuke134/anicca/actions/runs/51287257467) は Apple サインインの警告で止まった。専用ブランチ `work/r02-xcpractice-1822-1223` の手動実行で `lang=practice-ja`、`store_chat=false`、`paywall_mock=no` を指定し、通常の Release と OnboardingTap の新規日本語ゲストで検証する。初回チャットで送信せずに `v13-tab-2` をタップし、五戒の上部と、上へスワイプした後の善行・瞑想の下部を撮る。値は変更せず、認証・購入・警告への応答は行わない。試験1件の成功と原寸 PNG の検査後、専用成果物に SHA と `practice-precepts.png`、`practice-counters.png` だけを取り出す。掲載用の画像と混ぜず、表示内容は画像で確認する。
+[Maestro の診断実行](https://github.com/Daisuke134/anicca/actions/runs/51287257467) は Apple サインインの警告で止まった。専用ブランチ `work/r02-xcpractice-1822-1223` の手動実行で `lang=practice-ja`、`store_chat=false`、`paywall_mock=no` を指定し、通常の Release と OnboardingTap の新規日本語ゲストで検証する。初回チャットで送信せずに `v13-tab-2` をタップし、五戒の上部と、上へスワイプした後の善行・瞑想の下部を撮る。値は変更せず、認証・購入は行わない。[初回テスト](https://github.com/Daisuke134/anicca/actions/runs/51297937211/job/158465374348)は歓迎画面でシステム警告を検出した。診断専用の新規シミュレーターでだけ、Maestro の画像で確認した Apple Account サインインまたは App Store サインインの見出しが日英の許可リストに完全一致したときに限り、警告内の「キャンセル」または「Cancel」を一度だけ押す。未知の警告、再表示、閉じられない場合は失敗行だけを返し、画面や警告文を出力しない。試験1件の成功と原寸 PNG の検査後、専用成果物に SHA と `practice-precepts.png`、`practice-counters.png` だけを取り出す。掲載用の画像と混ぜず、表示内容は画像で確認する。
 
 診断用の通知案内では全6言語でオンにするボタンと「あとで」を確認し、画像を残したら「あとで」を一度だけ押して年齢選択に進む。アプリから通知許可を求めず、OSの許可ダイアログの表示言語に依存しない。通知許可の検証はこの撮影の対象外。
 
