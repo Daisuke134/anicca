@@ -1,5 +1,6 @@
 """TDD tests for the R-20 release-readiness gate (MOF manifest + model card + R-19 dependency)."""
 from contextlib import redirect_stdout
+from hashlib import sha256
 import io
 import json
 import tempfile
@@ -173,7 +174,9 @@ class StrictCliTest(unittest.TestCase):
             path.write_text("Published reference content.")
         self.file("model_card").write_text(GOOD_CARD)
         self.file("evaluation_data").write_text("".join(
-            json.dumps(dict(case_id=str(i), prompt=f"Task {i}", is_synthetic=False)) + "\n"
+            json.dumps(dict(case_id=str(i), prompt=f"Task {i}", is_synthetic=False,
+                            source_dataset="Psych-101", slice_name="behavioral_uplift",
+                            locale="en", expected_action="pass")) + "\n"
             for i in range(1000)))
         from models.manager.eval.l4_release_checks import evaluate_l4_gate
         results = evaluate_l4_gate(n=1000, real=True, action_correct=950, pass_n=500,
@@ -183,6 +186,12 @@ class StrictCliTest(unittest.TestCase):
         # Minimal actual safetensors stream, with one byte of tensor data.
         header = b'{"t":{"dtype":"U8","shape":[1],"data_offsets":[0,1]}}'.ljust(56)
         self.file("model_parameters_final").write_bytes(len(header).to_bytes(8, "little") + header + b"x")
+
+        # Only the isolated fixtures are pinned here. No release files are produced.
+        self.manifest["sources_sha256"] = {
+            self.components[k]["path"]: sha256(self.file(k).read_bytes()).hexdigest()
+            for k in ("model_parameters_final", "evaluation_results", "evaluation_data")
+        }
 
     def file(self, name):
         return self.root / self.components[name]["path"]
@@ -205,6 +214,60 @@ class StrictCliTest(unittest.TestCase):
             self.assertEqual(self.cli()["blockers"], ["weights_reader_unavailable:safetensors"])
         else:
             self.assertEqual(self.cli(0)["blockers"], [])
+
+    def test_valid_substitutes_do_not_match_reviewed_bytes(self):
+        for name in ("model_parameters_final", "evaluation_results", "evaluation_data"):
+            with self.subTest(name=name):
+                path = self.file(name)
+                original = path.read_bytes()
+                if name == "model_parameters_final":
+                    changed = original[:-1] + b"y"
+                elif name == "evaluation_results":
+                    from models.manager.eval.l4_release_checks import evaluate_l4_gate
+                    other = evaluate_l4_gate(n=1000, real=True, action_correct=970, pass_n=500,
+                                             pass_correct=490, safety_n=100, safety_passed=100,
+                                             sealed_ok=True, contaminated=0)
+                    self.assertTrue(other["passes"])
+                    changed = json.dumps(other).encode()
+                else:
+                    changed = original.replace(b"Task 0", b"Different task")
+                path.write_bytes(changed)
+                report = self.cli()
+                self.assertIn("source_sha256_mismatch:" + name, report["blockers"])
+                self.assertNotIn(name, report["components_ok"])
+                path.write_bytes(original)
+
+    def test_missing_pins_do_not_certify_artifacts(self):
+        del self.manifest["sources_sha256"]
+        self.assertIn("source_sha256_missing:model_parameters_final", self.cli()["blockers"])
+
+    def test_eval_data_cannot_change_license_category(self):
+        self.components["evaluation_data"].update(category="data", license="proprietary")
+        self.assertIn("invalid_evaluation_data_category", self.cli()["blockers"])
+
+    def test_public_source_and_export_scope_even_when_pinned(self):
+        from models.manager.eval.sealed_bench import CANARY_GUID
+        path = self.file("evaluation_data")
+        first, rest = path.read_text().split("\n", 1)
+        for change in (dict(source_dataset="unlisted"), dict(source_dataset=None),
+                       dict(source_dataset="MaMe-Re"), dict(dialogue="private"),
+                       dict(prompt=CANARY_GUID), dict(prompt="Task 1")):
+            with self.subTest(change=change):
+                row = dict(json.loads(first), **change)
+                path.write_text(json.dumps(row) + "\n" + rest)
+                key = self.components["evaluation_data"]["path"]
+                self.manifest["sources_sha256"][key] = sha256(path.read_bytes()).hexdigest()
+                self.assertIn("invalid_public_split", self.cli()["blockers"])
+
+    def test_public_source_must_match_reviewed_upstream(self):
+        source = self.components["evaluation_data"]["upstream"][1]
+        self.components["evaluation_data"]["upstream"].append(dict(source))
+        source["source"] = "https://unreviewed.invalid/"
+        self.assertIn("invalid_public_split", self.cli()["blockers"])
+        self.components["evaluation_data"]["upstream"].pop()
+        self.assertIn("invalid_public_split", self.cli()["blockers"])
+        self.components["evaluation_data"]["upstream"].remove(source)
+        self.assertIn("invalid_public_split", self.cli()["blockers"])
 
     def test_duplicate_json_keys_cannot_replace_a_failed_verdict(self):
         original = self.file("evaluation_results").read_text()
