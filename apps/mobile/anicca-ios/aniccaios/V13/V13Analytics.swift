@@ -69,7 +69,7 @@ enum V13Analytics {
         switch index {
         case 0: screen = .v13Chat
         case 1: screen = .v13Interview
-        case 2: screen = .v13Future
+        case 2: screen = .v13Practice
         case 3: screen = .v13Goals
         case 4: screen = .v13Growth
         default: return

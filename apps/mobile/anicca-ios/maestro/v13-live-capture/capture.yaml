@@ -201,18 +201,18 @@ appId: ai.anicca.app.ios
 - waitForAnimationToEnd
 - extendedWaitUntil: { visible: { id: "v13-ivtab-start" }, timeout: 10000 }
 - tapOn: { id: "v13-tab-2", retryTapIfNoChange: false }
-- extendedWaitUntil: { visible: { id: "v13-future-title" }, timeout: 10000 }
-# Gate 10: FutureSupportView no longer asks for a routine or goal.
-- extendedWaitUntil: { visible: { id: "v13-future-guided-support" }, timeout: 25000 }
+- extendedWaitUntil: { visible: { id: "v13-practice-title" }, timeout: 10000 }
+# Gate 10: Reflection is optional and opens without intake.
+- extendedWaitUntil: { visible: { id: "v13-practice-date" }, timeout: 25000 }
 - assertNotVisible: { id: "v13-future-routine" }
 - assertNotVisible: { id: "v13-future-goal" }
 - assertNotVisible: { id: "v13-future-current" }
 - assertNotVisible: { id: "v13-future-preview" }
 - assertNotVisible: { id: "v13-future-arm-mindful_silence" }
-- takeScreenshot: 57-future-support
-- tapOn: { id: "v13-future-open-chat", retryTapIfNoChange: false }
+- takeScreenshot: 57-practice
+- tapOn: { id: "v13-practice-open-chat", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 25000 }
-- takeScreenshot: 58-future-chat-return
+- takeScreenshot: 58-practice-chat-return
 - tapOn: { id: "v13-tab-4" }
 - extendedWaitUntil: { visible: { id: "v13-growth-share" }, timeout: 10000 }
 - takeScreenshot: 56-growth
