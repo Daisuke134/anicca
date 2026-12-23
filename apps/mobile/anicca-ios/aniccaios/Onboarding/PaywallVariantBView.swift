@@ -626,11 +626,12 @@ struct PaywallVariantBView: View {
         Task { @MainActor in
             let currentStorefront = isLifetimePackage ? await Storefront.current : nil
             let currentPackages = appState.cachedOffering?.availablePackages ?? []
+            let revisionIsCurrent = PaywallOfferingSelection.isUnchangedStorefrontRevision(
+                startingRevision: purchaseStorefrontRevision,
+                currentRevision: appState.storefrontRevision
+            )
             let storefrontIsCurrent = !isLifetimePackage || (
-                PaywallOfferingSelection.isUnchangedStorefrontRevision(
-                    startingRevision: purchaseStorefrontRevision,
-                    currentRevision: appState.storefrontRevision
-                ) && PaywallStorefrontEligibility.sameStorefront(
+                revisionIsCurrent && PaywallStorefrontEligibility.sameStorefront(
                     first: currentStorefront?.countryCode,
                     second: appState.currentStorefrontCountryCode
                 )
@@ -643,8 +644,10 @@ struct PaywallVariantBView: View {
                 offeringCountryCode: appState.cachedOfferingStorefrontCountryCode
             )
             guard canPurchase else {
+                let countriesKnown = currentStorefront?.countryCode.isEmpty == false && appState.currentStorefrontCountryCode?.isEmpty == false
+                let storefrontChanged = !revisionIsCurrent || (countriesKnown && !storefrontIsCurrent)
                 let reason = !packageIsCurrent ? "package_changed"
-                    : (storefrontIsCurrent ? "storefront_unverified" : "storefront_changed")
+                    : (storefrontChanged ? "storefront_changed" : "storefront_unverified")
                 AnalyticsManager.shared.trackPurchasePreflight(
                     productID: package.storeProduct.productIdentifier, flowID: flowID,
                     attemptID: attemptID, blockedReason: reason

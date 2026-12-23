@@ -128,6 +128,9 @@ class PaywallSelectionWiringTests(unittest.TestCase):
         self.assertIn("let purchaseStorefrontRevision = appState.storefrontRevision", purchase)
         self.assertIn("isUnchangedStorefrontRevision(", purchase)
         self.assertIn("appState.currentStorefrontCountryCode", purchase)
+        self.assertIn("currentStorefront?.countryCode.isEmpty == false && appState.currentStorefrontCountryCode?.isEmpty == false", purchase)
+        self.assertIn("let storefrontChanged = !revisionIsCurrent || (countriesKnown && !storefrontIsCurrent)", purchase)
+        self.assertIn('storefrontChanged ? "storefront_changed" : "storefront_unverified"', purchase)
         self.assertIn("Task { @MainActor in", purchase)
         self.assertNotIn("await MainActor.run", purchase)
 
