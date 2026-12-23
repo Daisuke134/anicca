@@ -40,8 +40,10 @@ class ExactR02UIGuard(unittest.TestCase):
         for tab in (0, 1, 2, 4):
             self.assertIn(f'.tag({tab})', tabs)
         self.assertNotIn('.tag(3)', tabs)
-        self.assertIn("FutureSupportView(onOpenChat:", tabs)
-        for intent in ("tabHome", "tabInterview", "tabFuture", "tabShare",
+        self.assertIn("PracticeView(onOpenChat:", tabs)
+        self.assertIn('item(2, "leaf", L10n.t6(', tabs)
+        self.assertNotIn("UICopyIntent.tabFuture", tabs)
+        for intent in ("tabHome", "tabInterview", "tabShare",
                        "interviewTitle", "interviewSubtitle", "interviewStart",
                        "growthTitle", "growthSubtitle", "growthShare"):
             self.assertIn(f'copy.text(UICopyIntent.{intent}, fallback: L10n.t6(', tabs)

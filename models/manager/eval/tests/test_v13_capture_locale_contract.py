@@ -46,10 +46,10 @@ def test_localized_capture_keeps_synthetic_name_and_all_checks(tmp_path):
         assert re.findall(r"^- \w+", flow, re.M) == re.findall(r"^- \w+", source, re.M)
 
 
-def test_future_tab_checks_current_guidance_and_returns_to_chat_before_share():
+def test_practice_tab_checks_optional_reflection_and_returns_to_chat_before_share():
     future = CAPTURE_YAML.read_text().split('id: "v13-tab-2"', 1)[1]
-    before, after = future.split('id: "v13-future-open-chat"', 1)
-    assert 'visible: { id: "v13-future-guided-support" }' in before
+    before, after = future.split('id: "v13-practice-open-chat"', 1)
+    assert 'visible: { id: "v13-practice-date" }' in before
     for field in ("routine", "goal", "current", "preview"):
         assert f'- assertNotVisible: {{ id: "v13-future-{field}" }}' in before
     assert after.index('visible: { id: "v13-chat-input" }') < after.index('id: "v13-tab-4"')

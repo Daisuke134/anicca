@@ -517,7 +517,7 @@ enum AnalyticsEvent: String {
 enum AnalyticsScreenID: String, CaseIterable {
     case v13Chat = "v13.chat"
     case v13Interview = "v13.interview"
-    case v13Future = "v13.future"
+    case v13Practice = "v13.practice"
     case v13Goals = "v13.goals"
     case v13Growth = "v13.growth"
     case v13Menu = "v13.menu"
