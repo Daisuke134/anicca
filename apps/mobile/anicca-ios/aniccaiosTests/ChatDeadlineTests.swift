@@ -97,7 +97,7 @@ struct ChatDeadlineTests {
         #expect(box.pending == 1)
         #expect(box.failed == [failed.id: failed])
         box.stopWaiting()
-        for text in ["やめて", "ストップ", " STOP! ", "no reply", "no respondas", "ne réponds pas", "antworte nicht", "não responda"] {
+        for text in ["停止", "返事不要", "do not reply", "やめて", "ストップ", " STOP! ", "no reply", "no respondas", "ne réponds pas", "antworte nicht", "não responda"] {
             let joke = ComedyFormat.ogiri.turn(lang: "ja")
             _ = box.begin(joke)
             let stopped = box.consumeStop(text)

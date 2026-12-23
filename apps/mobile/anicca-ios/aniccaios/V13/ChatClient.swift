@@ -451,8 +451,8 @@ struct ChatOutbox {
         guard !waiting.isEmpty else { return false }
         let punctuation = CharacterSet(charactersIn: ".。!！¡")
         switch text.trimmingCharacters(in: .whitespacesAndNewlines.union(punctuation)).lowercased() {
-        case "返信不要", "返信いらない", "返信しないで", "やめて", "ストップ",
-             "stop", "please stop", "no reply", "don't reply", "don’t reply",
+        case "停止", "返事不要", "返信不要", "返信いらない", "返信しないで", "やめて", "ストップ",
+             "stop", "please stop", "no reply", "do not reply", "don't reply", "don’t reply",
              "para", "no respondas", "arrête", "ne réponds pas",
              "stopp", "antworte nicht", "pare", "não responda":
             stopWaiting()
