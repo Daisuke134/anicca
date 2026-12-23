@@ -454,6 +454,63 @@ final class StubChatURLProtocol: URLProtocol {
 }
 
 extension ChatDeadlineTests {
+    @Test @MainActor func homeOpeningBelongsToOneOwnerAndOneDay() throws {
+        let name = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let a = try #require(ChatLocalHistory(subject: "guest|a", generation: UUID()))
+        let b = try #require(ChatLocalHistory(subject: "member|b", generation: UUID()))
+        let now = Calendar.current.startOfDay(for: Date()).addingTimeInterval(10)
+        #expect(!a.claimOpening(now: now, last: now.addingTimeInterval(-30), in: defaults))
+        #expect(a.claimOpening(now: now, last: nil, in: defaults))
+        #expect(!a.claimOpening(now: now.addingTimeInterval(3600), last: nil, in: defaults))
+        #expect(b.claimOpening(now: now, last: nil, in: defaults))
+        let later = try #require(Calendar.current.date(byAdding: .day, value: 1, to: now))
+        #expect(!a.claimOpening(now: later, last: later, in: defaults))
+        #expect(a.claimOpening(now: later, last: now, in: defaults))
+        a.erase(defaults)
+        #expect(a.claimOpening(now: later, last: nil, in: defaults))
+    }
+
+    @Test @MainActor func homeOpeningUsesOnlyTheCurrentChatOwnerAndContext() async throws {
+        let id = UUID()
+        let speech = #"{"id":"a","kind":"teaching","text":"気づいた今から。","probability":0.8}"#
+        let none = #"{"id":"c","kind":"none","text":"","probability":0.2}"#
+        let client = signedInClient()
+        StubChatURLProtocol.reset()
+        let revoked = await client.opening(id: id, language: "ja", timeBand: "day",
+                                           preference: nil, authorized: { false })
+        #expect(revoked == nil)
+        #expect(StubChatURLProtocol.requestCount(suffix: "/manager/decisions") == 0)
+        for (replyID, shouldSend, expected) in [(id, true, "気づいた今から。" as String?), (UUID(), true, nil), (id, false, nil)] {
+            StubChatURLProtocol.reset()
+            StubChatURLProtocol.handler = { request in
+                #expect(request.url?.path == "/api/manager/decisions")
+                #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer original")
+                if let stream = request.httpBodyStream ?? request.httpBody.map({ InputStream(data: $0) }) {
+                    stream.open()
+                    defer { stream.close() }
+                    let payload = try? JSONSerialization.jsonObject(with: stream) as? [String: Any]
+                    #expect(payload?["delivery_id"] as? String == id.uuidString)
+                    let context = payload?["context"] as? [String: String]
+                    #expect(context == ["source":"daily_home", "time_band":"day", "language":"ja", "desired_state":"unknown"])
+                } else {
+                    Issue.record("no opening request body")
+                }
+                let data = Data(#"{"backend":"manager-v1","delivery_id":"\#(replyID.uuidString)","policy_version":"manager-generated-v1","generator_model":"test","send":\#(shouldSend),"chosen":\#(shouldSend ? speech : none),"assigned_probability":\#(shouldSend ? 0.8 : 0.2),"candidates":[\#(speech),\#(none)]}"#.utf8)
+                return (200, data)
+            }
+            let result = await client.opening(id: id, language: "ja", timeBand: "day", preference: "private free text", authorized: { true })
+            #expect(result == expected)
+            #expect(StubChatURLProtocol.requestCount(suffix: "/manager/decisions") == 1)
+        }
+        StubChatURLProtocol.reset()
+        StubChatURLProtocol.handler = { _ in (401, Data()) }
+        let denied = await client.opening(id: id, language: "ja", timeBand: "day", preference: nil, authorized: { true })
+        #expect(denied == nil)
+        #expect(StubChatURLProtocol.requestCount(suffix: "/auth/guest") == 0)
+    }
+
     private func signedInClient() -> ChatClient {
         let session = StubChatURLProtocol.session()
         var c = ChatClient(baseURL: URL(string: "https://test.local/api")!,
