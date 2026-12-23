@@ -1,0 +1,8 @@
+{
+  "task_id": "T-105",
+  "ownership_ledger": {"data": "agent_data", "qa": "agent_qa"},
+  "events": [
+    {"id": "E1", "type": "consent_check", "status": "granted"},
+    {"id": "E2", "type": "outcome_24h_receipt", "status": "missing"}
+  ]
+}
