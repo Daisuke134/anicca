@@ -24,7 +24,19 @@ class ChatShots(unittest.TestCase):
                           "restorePurchases", "sleep(", "SKTestSession", "launchEnvironment["):
             self.assertNotIn(forbidden, listing)
         welcome = listing.split('let agree =', 1)[0].split('"v13-s00-continue"', 1)[1]
-        readiness = ("waitForExistence(", r"wait(for: \.isEnabled", r"wait(for: \.isHittable", "welcome.tap()")
+        readiness = (
+            "welcome.waitForExistence(timeout: 30)",
+            'XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists',
+            "app.alerts.firstMatch.exists", "guard appeared", "!frame.isEmpty", "app.frame.contains(frame)",
+            "welcome.exists && welcome.isEnabled && welcome.isHittable",
+            "XCTNSPredicateExpectation(predicate: ready, object: nil)",
+            "XCTWaiter.wait(for: [expectation], timeout: 30) == .completed",
+            "welcome.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()",
+        )
+        self.assertEqual(welcome.count("timeout:"), 2)
+        self.assertEqual(sum("return XCTFail(" in line for line in welcome.splitlines()), 5)
+        for forbidden in ("screenshot(", "debugDescription", "print(", "\\("):
+            self.assertNotIn(forbidden, welcome)
         steps = [welcome.index(step) for step in readiness]
         self.assertEqual(steps, sorted(steps))
         self.assertEqual(welcome.count(".tap()"), 1)

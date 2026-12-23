@@ -116,14 +116,29 @@ final class ChatListingTests: XCTestCase {
         }
 
         let welcome = app.buttons["v13-s00-continue"]
-        guard welcome.waitForExistence(timeout: 30) else {
+        let appeared = welcome.waitForExistence(timeout: 30)
+        if XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists {
+            return XCTFail("System alert visible.")
+        }
+        if app.alerts.firstMatch.exists {
+            return XCTFail("App alert visible.")
+        }
+        guard appeared else {
             return XCTFail("Welcome button did not appear.")
         }
-        guard welcome.wait(for: \.isEnabled, toEqual: true, timeout: 30),
-              welcome.wait(for: \.isHittable, toEqual: true, timeout: 30) else {
+        let frame = welcome.frame
+        guard !frame.isEmpty, app.frame.contains(frame) else {
+            return XCTFail("Welcome button is not fully on screen.")
+        }
+        // Match the normal onboarding tap without describing the element during polling.
+        let ready = NSPredicate { _, _ in
+            welcome.exists && welcome.isEnabled && welcome.isHittable
+        }
+        let expectation = XCTNSPredicateExpectation(predicate: ready, object: nil)
+        guard XCTWaiter.wait(for: [expectation], timeout: 30) == .completed else {
             return XCTFail("Welcome button was not ready for a tap.")
         }
-        welcome.tap()
+        welcome.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let agree = app.buttons.matching(NSPredicate(format: "identifier == %@ OR label == %@",
                                                      "v13-consent-agree", copy.agree)).firstMatch
         XCTAssertTrue(agree.waitForExistence(timeout: 20))
