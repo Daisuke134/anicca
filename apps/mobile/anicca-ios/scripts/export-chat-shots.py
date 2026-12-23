@@ -1,4 +1,4 @@
-"""Copy only the two App Store originals from a passed XCTest's exported attachments."""
+"""Copy only the requested pair of originals from a passed XCTest's exported attachments."""
 import json
 import re
 import shutil
@@ -7,10 +7,11 @@ import sys
 from pathlib import Path
 
 
-def export(folder, out):
+def export(folder, out, *, practice=False):
     manifest = json.loads((folder / "manifest.json").read_text())
     images = {}
-    for name in ("15-chat-landing", "16b-chat-reply"):
+    names = ("practice-precepts", "practice-counters") if practice else ("15-chat-landing", "16b-chat-reply")
+    for name in names:
         # xcresulttool naming used by fastlane snapshot's result-bundle collector.
         matches = [item["exportedFileName"] for test in manifest for item in test["attachments"]
                    if re.fullmatch(name + r"_\d+_[\da-fA-F-]{36}\.png",
@@ -31,4 +32,4 @@ def export(folder, out):
 
 
 if __name__ == "__main__":
-    export(Path(sys.argv[1]), Path(sys.argv[2]))
+    export(Path(sys.argv[1]), Path(sys.argv[2]), practice=sys.argv[3:] == ["--practice"])

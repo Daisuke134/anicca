@@ -14,10 +14,18 @@ for lang in "${languages[@]}"; do
   [[ $seen != *",$lang,"* ]] || invalid
   seen+="$lang,"
 done
+output=listing
+if [[ ${2:-} == --practice ]]; then
+  [[ $1 == ja && $# == 2 ]] || invalid
+  output=practice
+  export TEST_RUNNER_ANICCA_PRACTICE_CAPTURE=1
+elif [[ $# != 1 ]]; then
+  invalid
+fi
 command -v xcbeautify >/dev/null || { echo 'Missing xcbeautify' >&2; exit 1; }
 work=$(mktemp -d "${RUNNER_TEMP:?}/chat-listing.XXXXXXXX")
-mkdir listing
-git rev-parse HEAD > listing/source.txt
+mkdir "$output"
+git rev-parse HEAD > "$output/source.txt"
 runtime=$(xcrun simctl list runtimes available --json 2>/dev/null | python3 -c '
 import json, sys
 print([x["identifier"] for x in json.load(sys.stdin)["runtimes"] if x["name"].startswith("iOS")][-1])')
@@ -50,7 +58,9 @@ capture() (
   xcrun xcresulttool get test-results summary --path "$result" 2>/dev/null > "$work/$lang.json" || capture_failed summary "$?"
   python3 scripts/verify-onboarding-result.py "$work/$lang.json" >/dev/null 2>&1 || capture_failed verify "$?"
   xcrun xcresulttool export attachments --path "$result" --output-path "$work/$lang" >/dev/null 2>&1 || capture_failed attachments "$?"
-  python3 scripts/export-chat-shots.py "$work/$lang" "listing/$lang" >/dev/null 2>&1 || capture_failed export "$?"
+  set -- "$work/$lang" "$output/$lang"
+  if [[ $output == practice ]]; then set -- "$@" --practice; fi
+  python3 scripts/export-chat-shots.py "$@" >/dev/null 2>&1 || capture_failed export "$?"
 )
 
 status=0

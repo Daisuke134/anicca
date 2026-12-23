@@ -82,11 +82,17 @@ class ChatShots(unittest.TestCase):
             folder = Path(base)
             images = []
             correct = png(1290)
-            for name in (*names, "unrelated"):
+            practice = ("practice-precepts", "practice-counters")
+            for name in (*names, *practice, "unrelated"):
                 path = folder / f"{uuid4()}.png"
                 path.write_bytes(correct)
                 images.append({"suggestedHumanReadableName": f"{name}_1_{uuid4()}.png",
                                "exportedFileName": path.name})
+            (folder / "manifest.json").write_text(json.dumps([{"attachments": images}]))
+            output = folder / "practice"
+            subprocess.run([sys.executable, APP / "scripts/export-chat-shots.py", folder, output,
+                            "--practice"], check=True)
+            self.assertEqual({p.name for p in output.iterdir()}, {f"{n}.png" for n in practice})
             cases = {"valid": images, "missing": images[1:], "duplicate": images + images[:1],
                      "escape": [dict(images[0], exportedFileName="../outside"), images[1]],
                      "wrong": images}
@@ -186,3 +192,16 @@ class ChatShots(unittest.TestCase):
             for lang in ("en", "es", "fr"):
                 self.assertIn(f"Listing assertion ({lang})", result.stdout)
             self.assertEqual([p.name for p in (root / "listing").iterdir()], ["source.txt"])
+
+            tool("xcodebuild", """if [[ $1 == test-without-building ]]; then
+                [[ $TEST_RUNNER_ANICCA_LISTING_LOCALE == ja && $TEST_RUNNER_ANICCA_PRACTICE_CAPTURE == 1 ]] || exit 65
+              fi""")
+            tool("xcbeautify", "cat")
+            tool("python3", """if [[ $1 == scripts/export-chat-shots.py ]]; then
+                [[ $3 == practice/ja && $4 == --practice ]] || exit 1
+                touch practice/exported
+              elif [[ $1 == -c ]]; then echo test; fi""")
+            result = subprocess.run(["bash", str(script), "ja", "--practice"], env=env,
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertTrue((root / "practice/exported").exists())

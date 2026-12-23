@@ -32,7 +32,7 @@ permissions:
 
 jobs:
   capture:
-    if: ${{ !inputs.store_chat }}
+    if: ${{ !inputs.store_chat && inputs.lang != 'practice-ja' }}
     runs-on: macos-15-intel
     timeout-minutes: 90
     defaults:
@@ -197,5 +197,40 @@ jobs:
             apps/mobile/anicca-ios/listing/source.txt
             apps/mobile/anicca-ios/listing/*/15-chat-landing.png
             apps/mobile/anicca-ios/listing/*/16b-chat-reply.png
+          if-no-files-found: error
+          retention-days: 7
+
+  practice-ja:
+    if: github.repository == 'Daisuke134/anicca' && github.event_name == 'workflow_dispatch' && !inputs.store_chat && inputs.lang == 'practice-ja' && github.ref == 'refs/heads/work/r02-xcpractice-1822-1223'
+    runs-on: ${{ inputs.store_intel && 'macos-15-intel' || 'macos-15' }}
+    timeout-minutes: 150
+    defaults:
+      run:
+        working-directory: apps/mobile/anicca-ios
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: apps/mobile/anicca-ios
+      - name: Require the actual Release configuration
+        env:
+          ANICCA_PRODUCTION_XCCONFIG_B64: ${{ secrets.ANICCA_E2E_XCCONFIG_B64 }}
+          MOCK: ${{ inputs.paywall_mock }}
+        run: |
+          set -euo pipefail
+          test "$MOCK" = no
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          bash ci_scripts/ci_post_clone.sh
+          cp Configs/Production.xcconfig Configs/Staging.xcconfig
+      - name: Capture the Japanese reflection tab without sending a message
+        run: bash scripts/capture-chat-shots.sh ja --practice
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v13-practice-ja-${{ github.run_id }}
+          path: |
+            apps/mobile/anicca-ios/practice/source.txt
+            apps/mobile/anicca-ios/practice/ja/practice-precepts.png
+            apps/mobile/anicca-ios/practice/ja/practice-counters.png
           if-no-files-found: error
           retention-days: 7

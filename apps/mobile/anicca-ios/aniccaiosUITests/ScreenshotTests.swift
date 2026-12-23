@@ -150,6 +150,28 @@ final class ChatListingTests: XCTestCase {
         XCTAssertTrue(element("v13-chat-first-message").waitForExistence(timeout: 30))
         XCTAssertTrue(composer.waitForExistence(timeout: 10))
         XCTAssertEqual(replies.count, 0)
+        if ProcessInfo.processInfo.environment["ANICCA_PRACTICE_CAPTURE"] == "1" {
+            XCTAssertEqual(lang, "ja")
+            let tab = app.buttons["v13-tab-2"]
+            XCTAssertTrue(tab.wait(for: \.isHittable, toEqual: true, timeout: 10))
+            XCTAssertEqual(tab.label, "振り返り")
+            tab.tap()
+            XCTAssertTrue(element("v13-practice-precept-0").wait(for: \.isHittable, toEqual: true, timeout: 10))
+            XCTAssertTrue(element("v13-practice-date").exists)
+            XCTAssertFalse(XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists)
+            capture("practice-precepts")
+
+            app.swipeUp()
+            XCTAssertTrue(element("v13-practice-minutes").wait(for: \.isHittable, toEqual: true, timeout: 10))
+            for label in ["善行（回）", "瞑想（分）"] {
+                let row = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
+                XCTAssertTrue(row.exists)
+                XCTAssertTrue(app.frame.contains(row.frame))
+            }
+            XCTAssertFalse(XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists)
+            capture("practice-counters")
+            return
+        }
         capture("15-chat-landing")
 
         tap(composer)
