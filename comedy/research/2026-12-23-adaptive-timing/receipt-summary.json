@@ -1,0 +1,224 @@
+{
+  "status": "SYNTHETIC_DEV_NO_PROMOTION",
+  "engine": "eSpeak 1.48.15",
+  "script_sha256": "bd228f1cd8a4df527b1383a4bff7b431c6261a30d7f37e9678c9f7de53105235",
+  "rate": 22050,
+  "frame_ms": 20,
+  "rms_threshold": 180,
+  "skill_sha_main": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "elapsed_s": 2.633,
+  "repeat_identical": true,
+  "rendered_wavs": 96,
+  "scene_order": [
+    "parcel",
+    "choir",
+    "aquarium",
+    "elevator",
+    "bakery",
+    "calendar",
+    "ticket",
+    "clock"
+  ],
+  "policy_order": [
+    "fixed150",
+    "fixed650",
+    "cue150",
+    "cue_late",
+    "cue_missing",
+    "cue_early"
+  ],
+  "partner_end_ms": [
+    2460,
+    3120,
+    3680,
+    3620,
+    3140,
+    3660,
+    3280,
+    3880
+  ],
+  "start_ms": [
+    [
+      2620,
+      3120,
+      2620,
+      3260,
+      null,
+      2620
+    ],
+    [
+      1880,
+      3780,
+      3280,
+      3920,
+      null,
+      1880
+    ],
+    [
+      1500,
+      2000,
+      3840,
+      4480,
+      null,
+      1500
+    ],
+    [
+      1640,
+      2140,
+      3780,
+      4420,
+      null,
+      1640
+    ],
+    [
+      1480,
+      3800,
+      3300,
+      3940,
+      null,
+      1480
+    ],
+    [
+      1940,
+      2440,
+      3820,
+      4460,
+      null,
+      1940
+    ],
+    [
+      1860,
+      3940,
+      3440,
+      4080,
+      null,
+      1860
+    ],
+    [
+      1740,
+      2240,
+      4040,
+      4680,
+      null,
+      1740
+    ]
+  ],
+  "overlap_active_ms": [
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      960,
+      0,
+      0,
+      0,
+      0,
+      960
+    ],
+    [
+      1320,
+      1340,
+      0,
+      0,
+      0,
+      1320
+    ],
+    [
+      640,
+      1060,
+      0,
+      0,
+      0,
+      640
+    ],
+    [
+      1260,
+      0,
+      0,
+      0,
+      0,
+      1260
+    ],
+    [
+      800,
+      880,
+      0,
+      0,
+      0,
+      800
+    ],
+    [
+      1260,
+      0,
+      0,
+      0,
+      0,
+      1260
+    ],
+    [
+      420,
+      880,
+      0,
+      0,
+      0,
+      420
+    ]
+  ],
+  "human": "NOT_MEASURED",
+  "teacher": "NOT_MEASURED",
+  "judge": "NOT_MEASURED",
+  "audience": "NOT_MEASURED",
+  "skill_ablation": "NOT_RUN",
+  "fixed_stage": "NOT_RUN",
+  "holdout": "NOT_RUN",
+  "additional_paid_compute": 0,
+  "summary": {
+    "fixed150": {
+      "n": 8,
+      "early": 7,
+      "no_reply": 0,
+      "overlap_ms": 6660,
+      "mean_non_early_delay_ms": 160
+    },
+    "fixed650": {
+      "n": 8,
+      "early": 4,
+      "no_reply": 0,
+      "overlap_ms": 4160,
+      "mean_non_early_delay_ms": 660
+    },
+    "cue150": {
+      "n": 8,
+      "early": 0,
+      "no_reply": 0,
+      "overlap_ms": 0,
+      "mean_non_early_delay_ms": 160
+    },
+    "cue_late": {
+      "n": 8,
+      "early": 0,
+      "no_reply": 0,
+      "overlap_ms": 0,
+      "mean_non_early_delay_ms": 800
+    },
+    "cue_missing": {
+      "n": 8,
+      "early": 0,
+      "no_reply": 8,
+      "overlap_ms": 0,
+      "mean_non_early_delay_ms": null
+    },
+    "cue_early": {
+      "n": 8,
+      "early": 7,
+      "no_reply": 0,
+      "overlap_ms": 6660,
+      "mean_non_early_delay_ms": 160
+    }
+  }
+}
