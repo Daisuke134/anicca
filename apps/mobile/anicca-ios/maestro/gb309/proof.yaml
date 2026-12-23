@@ -1,5 +1,5 @@
 # GB-309 proof: production build shows exactly 4 tabs (Home / Interview / Practice / Share),
-# no manual goal input, and habits inferred by the Manager from a chat message.
+# and no habit section or manual goal input after chatting.
 appId: ai.anicca.app.ios
 ---
 - launchApp:
@@ -100,10 +100,15 @@ appId: ai.anicca.app.ios
 - extendedWaitUntil: { visible: { id: "v13-chat-reply", text: '(?s).*\S.*' }, timeout: 30000 }
 - takeScreenshot: gb309-05-chat-habit-signal
 - tapOn: { id: "v13-chat-dismiss-keyboard", optional: true }
-# 3. Menu: inferred habits are shown for confirmation only, no manual goal field.
+# 3. Menu: the habit signal must not surface a habit section.
 - tapOn: { id: "v13-menu-button" }
-- extendedWaitUntil: { visible: { id: "v13-menu-habits" }, timeout: 15000 }
+- extendedWaitUntil: { visible: { id: "v13-menu-reminders" }, timeout: 15000 }
+- assertVisible: { id: "v13-menu-close" }
+- assertNotVisible: { id: "v13-menu-habits" }
+- assertNotVisible: { id: "v13-menu-habits-empty" }
+- assertNotVisible: { id: "v13-menu-habit-row" }
 - assertNotVisible: { id: "v13-menu-goal" }
 - assertNotVisible: { id: "v13-menu-goal-save" }
-- extendedWaitUntil: { visible: { id: "v13-menu-habit-row" }, timeout: 45000 }
-- takeScreenshot: gb309-06-inferred-habits
+- takeScreenshot: gb309-06-chat-menu
+- tapOn: { id: "v13-menu-close", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 15000 }

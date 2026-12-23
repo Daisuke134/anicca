@@ -28,10 +28,14 @@ class ChatReturn(unittest.TestCase):
         send = VIEW[start:VIEW.index('let replyTo = stimulusId', start)]
         marker = '\n'.join(line.replace('@State ', '') for line in VIEW.splitlines()
                            if '@State private var composerID' in line)
+        client = (ROOT / "aniccaios/V13/ChatClient.swift").read_text()
+        outbox = client[client.index("enum ComedyFormat:"):]
         test = r'''
 import Foundation
+''' + outbox + r'''
 struct Binding<T> { let get: () -> T; let set: (T) -> Void }
 final class Probe {
+    var outbox = ChatOutbox()
     var active = true, focused = true, showQuotaNotice = false, limited = false
     var count = 0, draft = "こんにちは"
     func quotaReached() -> Bool { limited }
@@ -60,6 +64,25 @@ for keyFirst in [true,false] {
     old.set("こんにちは\n")
     if !keyFirst { enter() }
     if p.count != 1 || !p.draft.isEmpty { print("stale input or duplicate send"); exit(1) }
+    let stopped = Probe()
+    stopped.limited = true
+    _ = stopped.outbox.begin(ChatTurn(text: "先の質問", context: [:], replyTo: nil))
+    stopped.edit("返信不要？")
+    stopped.enter()
+    precondition(stopped.showQuotaNotice && stopped.draft == "返信不要？" && stopped.outbox.pending == 1)
+    stopped.edit("返信不要")
+    let field = stopped.field(), sendStop = stopped.submitter()
+    if keyFirst { sendStop() } else { field.set("返信不要\n") }
+    precondition(stopped.outbox.pending == 0 && stopped.draft.isEmpty)
+    stopped.limited = false
+    stopped.edit("次の下書き")
+    if keyFirst { field.set("返信不要\n") } else { sendStop() }
+    precondition(stopped.count == 0 && stopped.draft == "次の下書き")
+    let idle = Probe()
+    idle.limited = true
+    idle.edit("返信不要")
+    idle.enter()
+    precondition(idle.showQuotaNotice && idle.count == 0 && idle.draft == "返信不要")
     p.edit("次の下書き")
     old.set("こんにちは")
     enter()

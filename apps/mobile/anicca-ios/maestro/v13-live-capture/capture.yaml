@@ -168,9 +168,14 @@ appId: ai.anicca.app.ios
 - tapOn: { id: "v13-menu-button" }
 - extendedWaitUntil: { visible: { id: "v13-menu" }, timeout: 10000 }
 - takeScreenshot: 40-menu-open
-- extendedWaitUntil: { visible: { id: "v13-menu-habits" }, timeout: 10000 }
+- extendedWaitUntil: { visible: { id: "v13-menu-reminders" }, timeout: 10000 }
+- assertVisible: { id: "v13-menu-close" }
+- assertNotVisible: { id: "v13-menu-habits" }
+- assertNotVisible: { id: "v13-menu-habits-empty" }
+- assertNotVisible: { id: "v13-menu-habit-row" }
 - assertNotVisible: { id: "v13-menu-goal" }
-- takeScreenshot: 41-menu-habits-inferred
+- assertNotVisible: { id: "v13-menu-goal-save" }
+- takeScreenshot: 41-menu-reminders
 - tapOn: { id: "v13-menu-close", retryTapIfNoChange: false }
 - extendedWaitUntil: { notVisible: { id: "v13-menu" }, timeout: 10000 }
 - extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 10000 }
