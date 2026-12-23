@@ -62,6 +62,17 @@ iOS sends `X-Anicca-Record-Scope: account-v2` on member uploads from its per-acc
 queue, including decisions, observations and consent withdrawals. The relay contract
 is in [MINIMAL_RELAY.md](../../../products/anicca-products/apps/api/MINIMAL_RELAY.md#signed-in-decision-records-and-withdrawal).
 
+A member who explicitly switches local research consent from on to off may
+have records on another device. With no local cases, queue one v2
+`consent_revoked` event using the reserved `case_id` `account-withdrawal`.
+Omit `delivery_id`. The authenticated owner determines the scope. This
+marker creates no decision, delivery, outcome or history entry. Keep it
+until a matching receipt and keep enrollment closed after acknowledgment.
+During an authentication transition, preserve the withdrawal for the last
+identified participant and send only with that participant's credentials.
+Default off, repeated off, an unknown owner and a guest with no cases
+create no marker. Existing case-specific withdrawals remain unchanged.
+
 ### 3.1 `intervention_decided` Record (`models/manager/product/decision_records.py`)
 
 Every decision point on `home`, `push`, `chat`, or `poyo_tap` MUST emit one immutable, replay-safe record **before** any UI/push delivery occurs.
