@@ -1,0 +1,215 @@
+{
+  "status": "PARTIAL",
+  "base": "43eda92898f28cccdce9799cc028e3c7802958d1",
+  "parent": "43eda92898f28cccdce9799cc028e3c7802958d1",
+  "model": {
+    "base": "43eda92898f28cccdce9799cc028e3c7802958d1",
+    "model": "15b",
+    "gguf_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "runtime": "version: 1.0.0 (build 12359, commit b1b770d90)\nbuilt with AppleClang 17.0.0.17000604 for Darwin arm64\n",
+    "settings": {
+      "temperature": 0,
+      "seed": 42,
+      "max_tokens": 80,
+      "cache_prompt": false
+    },
+    "ctx": 16384,
+    "gpu_layers": 99,
+    "hashes": {
+      "old": "cdd64cba28bf71d45da2a9859cd5b9b3e44b223995d42a3d792300458928aa45",
+      "core": "a83e2d42a0755149667504b05a3730c27b6853df1c613260726ec725d593d91f",
+      "wrapper": "db7e37b7955118059aa6a7b2e81e112a924e2a797aab963d666b145134656e89",
+      "creative": "d0af1f9a0935bd1f9f1f5068f7603033a4ba542081a9c5510d24d54f52077f99",
+      "creative_variety": "b20e1b2ebbbdf40493434bc881d7ee3baf5cfd9531ef1aadcdeed8ffabb1acb8"
+    },
+    "task_sha": "d4e580fd646e0c004690b2b770197483d31df3ec6be44064946e1589d7044867",
+    "sources": {
+      "comedy/AGENTS.md": {
+        "sha256": "28e039580ff8c07d8b562791ca005eb2693158c3c4a86655df60a29d604b8670",
+        "same_as_previous": false
+      },
+      "skills/comedy-agent/SKILL.md": {
+        "sha256": "cdd64cba28bf71d45da2a9859cd5b9b3e44b223995d42a3d792300458928aa45",
+        "same_as_previous": false
+      },
+      "comedy/COMEDY-AGENT-LOOP.md": {
+        "sha256": "45288d5cfff3baa3462fe679307e7c47af273bcbf2ff7c5c4ef6e359312f00ab",
+        "same_as_previous": true
+      },
+      "comedy/COMEDY-RESEARCH-ROADMAP.md": {
+        "sha256": "dc84e32eb7b0a23b286806719974fb4a294f7ca0084cad06f5804ecffadcd4db",
+        "same_as_previous": true
+      },
+      "comedy/benchmarks/README.md": {
+        "sha256": "54c942224b74fec4662fa23fb024368e4533e1d76a62b184afb4ab58048a5a97",
+        "same_as_previous": true
+      },
+      "comedy/IMPROV-PLAYBOOK.md": {
+        "sha256": "bc975864812677dfad8506d848e9d4c849852cce0e54662937835d3ad0b09b8c",
+        "same_as_previous": true
+      },
+      "comedy/feedback/KANEKO-2026-11-15.md": {
+        "sha256": "dd9f6029b45cc5acfe927cf79618ce4be0e0320666170f175405e5bdc03fe454",
+        "same_as_previous": true
+      },
+      "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": {
+        "sha256": "caba4bdca6dda5982afa5684cd42c9e89a9779be267731cd60ef3cb424c1eb6c",
+        "same_as_previous": true
+      },
+      "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": {
+        "sha256": "b1e436b86c503e442d81ca39db891aca0cde0fa3d442e875c2b90f5a4ffb3397",
+        "same_as_previous": true
+      },
+      "comedy/benchmarks/injury-duo-teacher-regressions-2026-12-06.jsonl": {
+        "sha256": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+        "same_as_previous": true
+      },
+      "comedy/prompts/INJURY-DUO-POSTSHOW-V2-STAGE.md": {
+        "sha256": "db69034bdf28eabcb548e11746ff8d162fdc672f8dd4dbcc1f8f7091855cd535",
+        "same_as_previous": true
+      },
+      "comedy/prompts/INJURY-PINK-POSTSHOW-V2-STAGE.md": {
+        "sha256": "817d9066bb0ecbe8f793466ffddfbc5202c8595e30816976b41b69aadeab4c96",
+        "same_as_previous": true
+      }
+    },
+    "rights": "existing fixed stage regressions; newly authored dev inputs; no third-party dataset; publication clearance not established",
+    "cost": "no paid API, electricity unmeasured",
+    "training": "NOT_RUN",
+    "holdout": "NOT_RUN",
+    "human": "NOT_MEASURED",
+    "judge": "NOT_RUN",
+    "audience": "NOT_MEASURED",
+    "publish": false
+  },
+  "metrics": {
+    "fixed_hybrid_candidate": {
+      "n": 12,
+      "calls": 3,
+      "errors": 0,
+      "seconds_sum": 3.374,
+      "length_finish": 1,
+      "exact_n": 6,
+      "exact_raw": 6
+    },
+    "fixed_hybrid_previous": {
+      "n": 12,
+      "calls": 3,
+      "errors": 0,
+      "seconds_sum": 2.93,
+      "length_finish": 0,
+      "exact_n": 6,
+      "exact_raw": 6
+    },
+    "fixed_old": {
+      "n": 12,
+      "calls": 12,
+      "errors": 0,
+      "seconds_sum": 83.657,
+      "length_finish": 1,
+      "exact_n": 6,
+      "exact_raw": 2
+    },
+    "dev_flat": {
+      "n": 6,
+      "calls": 6,
+      "errors": 0,
+      "seconds_sum": 6.007,
+      "length_finish": 2,
+      "error": 0,
+      "echo": 0,
+      "trivial": 0,
+      "jsonlike": 0,
+      "emergency_greeting": 0,
+      "any_literal_failure": 0
+    },
+    "dev_native": {
+      "n": 6,
+      "calls": 6,
+      "errors": 0,
+      "seconds_sum": 4.132,
+      "length_finish": 0,
+      "error": 0,
+      "echo": 0,
+      "trivial": 0,
+      "jsonlike": 0,
+      "emergency_greeting": 0,
+      "any_literal_failure": 0
+    },
+    "dev_native_variety": {
+      "n": 6,
+      "calls": 6,
+      "errors": 0,
+      "seconds_sum": 4.201,
+      "length_finish": 1,
+      "error": 0,
+      "echo": 0,
+      "trivial": 0,
+      "jsonlike": 0,
+      "emergency_greeting": 0,
+      "any_literal_failure": 0
+    },
+    "dev_no_skill": {
+      "n": 6,
+      "calls": 6,
+      "errors": 0,
+      "seconds_sum": 1.463,
+      "length_finish": 0,
+      "error": 0,
+      "echo": 0,
+      "trivial": 6,
+      "jsonlike": 0,
+      "emergency_greeting": 0,
+      "any_literal_failure": 6
+    },
+    "dev_old": {
+      "n": 6,
+      "calls": 6,
+      "errors": 0,
+      "seconds_sum": 42.967,
+      "length_finish": 0,
+      "error": 0,
+      "echo": 0,
+      "trivial": 0,
+      "jsonlike": 0,
+      "emergency_greeting": 4,
+      "any_literal_failure": 4
+    },
+    "actual_calls": 48,
+    "successful_calls": 48,
+    "controller_outputs": 18
+  },
+  "prior_candidate": "8bd3e92b578397fa48998b19b1a321bc086822c5",
+  "main_before": "43eda92898f28cccdce9799cc028e3c7802958d1",
+  "training": "NOT_RUN",
+  "holdout": "NOT_RUN",
+  "human": "NOT_MEASURED",
+  "judge": "NOT_RUN",
+  "audience": "NOT_MEASURED",
+  "voice": "NOT_MEASURED",
+  "publish": false,
+  "cost": "0 incremental paid API; electricity unmeasured",
+  "site_path": "products/anicca-products/apps/landing/data/research/comedybench-first-slice-2026-12-06-ja.json (existing example; untouched)",
+  "files": {
+    "main.sha": "bc4f26ad447c2ad4b6c75bb74254c8535f346d39eecaa7ebcba21b11087a0588",
+    "reproduce.py": "969dc2e9f0117a44906b3a17011d358771c0e4e27e3972338dc67f0da813edcc",
+    "prepare.py": "949021a893eff847cef5a06016746477f0b6bcc311449e531f9d044d735d179e",
+    "run.py": "a704b97f1e2546e662f6df208277d7d4d5e000273ce855e23b3d5d2a1403bbc6",
+    "score.py": "045bbfcac938c8a5e253d80714135b8ef49f93e1dd5e437ef48a7de95f819bbd",
+    "controller.py": "dcda10593413fd515868d5fe980c19a3cf8c4c5ee17934b7af9fd2efb3abde3c",
+    "core.md": "a83e2d42a0755149667504b05a3730c27b6853df1c613260726ec725d593d91f",
+    "tasks.json": "d4e580fd646e0c004690b2b770197483d31df3ec6be44064946e1589d7044867",
+    "prompts.json": "f9cce818a4993d0164bc6de97153813ecf18783e8c0c54dfcb2865857d805671",
+    "responses-15b.jsonl": "2bd9293166da760a6334498f92429f3988c0f49496c6ec064f2b7d8364fe278c",
+    "metrics.json": "6fe93e9dbdacf1098f94d71a02ec10e968891156b20238601c5937cade73dc78",
+    "review.json": "c838e1c88fb04a523ea97cea1f688946dcea5d1de1a0373b8849edfebc4ea866",
+    "meta-15b.json": "a460a6cdc89002243747c4ce44dc0980d8c1b52fd4d049ff4cb46d5a27cb4493",
+    "sources.json": "b5ec569de11e9ee5865d60b27fad908de4694763f9de3bfc737b0a4db340f2dc",
+    "sources-extra.json": "bb7246fc44ee8f7b32d1200c5dccaabbe8e19f6723f73bbcf18a6859a3e473d8",
+    "sanity.json": "c0d9b0a91715b9ec2c7b104f8337ce6b9ef9dc971405bc58fb5bf03d54a4f502",
+    "DATA-MODEL-CARD.md": "1800d4f658e192c67f6e4e2b3c0dabd46d3b2ac29562fd034a42ccc4f8c81242",
+    "report.md": "f927807ef294162ff3ca706a7a149afca02f9ec9d38a337bc4db7b4dca2a1878",
+    "run-15b.log": "741d42ea4f3a04865f44672d628c10704485322eec9def1e3ba43bdca7473adf",
+    "inventory.txt": "ed06dcd916dfe96a1e7a8c05dc75eaf8506282f4479eb0ea5c3c1b95dbd0a457"
+  }
+}
