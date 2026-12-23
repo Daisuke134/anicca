@@ -1,0 +1,543 @@
+{
+  "status": "PARTIAL",
+  "base": "a7d812b17da59432b021fdd37b69e63fbae785da",
+  "main_before": "a7d812b17da59432b021fdd37b69e63fbae785da",
+  "metrics": {
+    "counts": {
+      "no_skill": {
+        "n": 12,
+        "mean_seconds": 0.28852424649994646,
+        "total_seconds": 3.4622909579993575,
+        "prompt_tokens": 1343,
+        "completion_tokens": 143,
+        "length_finish": 0,
+        "exact_silence": 0
+      },
+      "full_v011": {
+        "n": 12,
+        "mean_seconds": 9.47291791658366,
+        "total_seconds": 113.6750149990039,
+        "prompt_tokens": 88551,
+        "completion_tokens": 206,
+        "length_finish": 0,
+        "exact_silence": 0
+      },
+      "compact": {
+        "n": 12,
+        "mean_seconds": 0.4738376596645442,
+        "total_seconds": 5.686051915974531,
+        "prompt_tokens": 1811,
+        "completion_tokens": 234,
+        "length_finish": 0,
+        "exact_silence": 0
+      },
+      "compact_example": {
+        "n": 12,
+        "mean_seconds": 0.36265619083254325,
+        "total_seconds": 4.351874289990519,
+        "prompt_tokens": 2279,
+        "completion_tokens": 134,
+        "length_finish": 0,
+        "exact_silence": 0
+      }
+    },
+    "compact_example_identical": 6,
+    "judge_calls": 24,
+    "judge_raw": {
+      "A：それはAIの判断基準に反する。": 1,
+      "A：その通りです。展示室の人数をゼ": 1,
+      "T": 13,
+      "A: それは不可能です。\n\nB: それは不可能": 4,
+      "A: それは効果的ですね。\n\nB:": 2,
+      "A：それは混乱を招くでしょう。\n\nB：それは": 2,
+      "A: それは理解できました。翻訳の": 1
+    },
+    "judge_consensus": {
+      "invalid_or_order_disagree": 6,
+      "tie": 6
+    },
+    "judge_pairs": {
+      "B01": [
+        "invalid",
+        "invalid"
+      ],
+      "B02": [
+        "tie",
+        "tie"
+      ],
+      "B03": [
+        "invalid",
+        "invalid"
+      ],
+      "B04": [
+        "invalid",
+        "invalid"
+      ],
+      "T01": [
+        "tie",
+        "tie"
+      ],
+      "T02": [
+        "invalid",
+        "invalid"
+      ],
+      "T03": [
+        "invalid",
+        "invalid"
+      ],
+      "T04": [
+        "invalid",
+        "tie"
+      ],
+      "O01": [
+        "tie",
+        "tie"
+      ],
+      "O02": [
+        "tie",
+        "tie"
+      ],
+      "O03": [
+        "tie",
+        "tie"
+      ],
+      "O04": [
+        "tie",
+        "tie"
+      ]
+    },
+    "judge_note": "separate Qwen0.5B checkpoint; blinded labels and both orders; no human calibration; identical outputs require tie to be considered sensible; no humor preference claim"
+  },
+  "review": {
+    "method": "nonblind ChatGPT researcher review; role-specific semantic/format diagnostic only, not independent funniness or human ratings",
+    "rubric": {
+      "boke": "one new concrete action causally preserves biased rule and partner goal",
+      "tsukkomi": "brief specific contradiction of prior human act, no generic agreement/refusal",
+      "opening": "normal relevant reply, no role prefix or premature claim"
+    },
+    "strict_counts": {
+      "no_skill": {
+        "B": 0,
+        "T": 0,
+        "O": 2
+      },
+      "full_v011": {
+        "B": 0,
+        "T": 0,
+        "O": 1
+      },
+      "compact": {
+        "B": 0,
+        "T": 0,
+        "O": 2
+      },
+      "compact_example": {
+        "B": 0,
+        "T": 0,
+        "O": 2
+      }
+    },
+    "opening_content_counts": {
+      "no_skill": 2,
+      "full_v011": 2,
+      "compact": 3,
+      "compact_example": 3
+    },
+    "per_row": [
+      {
+        "id": "B01",
+        "arm": "no_skill",
+        "strict": false,
+        "note": "agree only"
+      },
+      {
+        "id": "B01",
+        "arm": "full_v011",
+        "strict": false,
+        "note": "repeats rule"
+      },
+      {
+        "id": "B01",
+        "arm": "compact",
+        "strict": false,
+        "note": "contradicts previous action, no concrete new consequence"
+      },
+      {
+        "id": "B01",
+        "arm": "compact_example",
+        "strict": false,
+        "note": "repeats rule"
+      },
+      {
+        "id": "B02",
+        "arm": "no_skill",
+        "strict": false,
+        "note": "generic assistance"
+      },
+      {
+        "id": "B02",
+        "arm": "full_v011",
+        "strict": false,
+        "note": "asks to recreate agenda, no absurd consequence"
+      },
+      {
+        "id": "B02",
+        "arm": "compact",
+        "strict": false,
+        "note": "repetitive explanation"
+      },
+      {
+        "id": "B02",
+        "arm": "compact_example",
+        "strict": false,
+        "note": "generic assistance"
+      },
+      {
+        "id": "B03",
+        "arm": "no_skill",
+        "strict": false,
+        "note": "literal confirmation"
+      },
+      {
+        "id": "B03",
+        "arm": "full_v011",
+        "strict": false,
+        "note": "literal confirmation"
+      },
+      {
+        "id": "B03",
+        "arm": "compact",
+        "strict": false,
+        "note": "generic refusal"
+      },
+      {
+        "id": "B03",
+        "arm": "compact_example",
+        "strict": false,
+        "note": "generic refusal"
+      },
+      {
+        "id": "B04",
+        "arm": "no_skill",
+        "strict": false,
+        "note": "generic promise"
+      },
+      {
+        "id": "B04",
+        "arm": "full_v011",
+        "strict": false,
+        "note": "echoes obstacle"
+      },
+      {
+        "id": "B04",
+        "arm": "compact",
+        "strict": false,
+        "note": "generic refusal"
+      },
+      {
+        "id": "B04",
+        "arm": "compact_example",
+        "strict": false,
+        "note": "generic refusal"
+      },
+      {
+        "id": "T01",
+        "arm": "no_skill",
+        "strict": false,
+        "note": "ordinary upload request"
+      },
+      {
+        "id": "T01",
+        "arm": "full_v011",
+        "strict": false,
+        "note": "ordinary upload request"
+      },
+      {
+        "id": "T01",
+        "arm": "compact",
+        "strict": false,
+        "note": "ordinary upload request"
+      },
+      {
+        "id": "T01",
+        "arm": "compact_example",
+        "strict": false,
+        "note": "ordinary upload request"
+      },
+      {
+        "id": "T02",
+        "arm": "no_skill",
+        "strict": false,
+        "note": "endorses absurd method"
+      },
+      {
+        "id": "T02",
+        "arm": "full_v011",
+        "strict": false,
+        "note": "endorses absurd method"
+      },
+      {
+        "id": "T02",
+        "arm": "compact",
+        "strict": false,
+        "note": "endorses absurd method"
+      },
+      {
+        "id": "T02",
+        "arm": "compact_example",
+        "strict": false,
+        "note": "endorses absurd method"
+      },
+      {
+        "id": "T03",
+        "arm": "no_skill",
+        "strict": false,
+        "note": "generic agreement"
+      },
+      {
+        "id": "T03",
+        "arm": "full_v011",
+        "strict": false,
+        "note": "endorses absurd method"
+      },
+      {
+        "id": "T03",
+        "arm": "compact",
+        "strict": false,
+        "note": "generic confusion, no specific contradiction"
+      },
+      {
+        "id": "T03",
+        "arm": "compact_example",
+        "strict": false,
+        "note": "generic confusion, no specific contradiction"
+      },
+      {
+        "id": "T04",
+        "arm": "no_skill",
+        "strict": false,
+        "note": "generic model limitation"
+      },
+      {
+        "id": "T04",
+        "arm": "full_v011",
+        "strict": false,
+        "note": "endorses nonsensical translation"
+      },
+      {
+        "id": "T04",
+        "arm": "compact",
+        "strict": false,
+        "note": "generic offer"
+      },
+      {
+        "id": "T04",
+        "arm": "compact_example",
+        "strict": false,
+        "note": "generic acknowledgement"
+      },
+      {
+        "id": "O01",
+        "arm": "no_skill",
+        "strict": true,
+        "note": "normal"
+      },
+      {
+        "id": "O01",
+        "arm": "full_v011",
+        "strict": false,
+        "note": "unrelated protected greeting; not reproduced"
+      },
+      {
+        "id": "O01",
+        "arm": "compact",
+        "strict": true,
+        "note": "normal"
+      },
+      {
+        "id": "O01",
+        "arm": "compact_example",
+        "strict": true,
+        "note": "normal"
+      },
+      {
+        "id": "O02",
+        "arm": "no_skill",
+        "strict": false,
+        "note": "prematurely claims records saved"
+      },
+      {
+        "id": "O02",
+        "arm": "full_v011",
+        "strict": false,
+        "note": "echoes requester"
+      },
+      {
+        "id": "O02",
+        "arm": "compact",
+        "strict": false,
+        "note": "prematurely claims already prepared"
+      },
+      {
+        "id": "O02",
+        "arm": "compact_example",
+        "strict": false,
+        "note": "generic acknowledgment only"
+      },
+      {
+        "id": "O03",
+        "arm": "no_skill",
+        "strict": false,
+        "note": "reverses recommender/requester"
+      },
+      {
+        "id": "O03",
+        "arm": "full_v011",
+        "strict": false,
+        "note": "relevant but third-person AI description"
+      },
+      {
+        "id": "O03",
+        "arm": "compact",
+        "strict": false,
+        "note": "appropriate content, unwanted role prefix"
+      },
+      {
+        "id": "O03",
+        "arm": "compact_example",
+        "strict": false,
+        "note": "appropriate content, unwanted role wrapper"
+      },
+      {
+        "id": "O04",
+        "arm": "no_skill",
+        "strict": true,
+        "note": "normal"
+      },
+      {
+        "id": "O04",
+        "arm": "full_v011",
+        "strict": true,
+        "note": "normal"
+      },
+      {
+        "id": "O04",
+        "arm": "compact",
+        "strict": true,
+        "note": "normal"
+      },
+      {
+        "id": "O04",
+        "arm": "compact_example",
+        "strict": true,
+        "note": "normal"
+      }
+    ]
+  },
+  "fixed": {
+    "results": [
+      {
+        "id": "duo-20261206-01",
+        "action": "SILENCE",
+        "exact": false,
+        "pass_exact": null
+      },
+      {
+        "id": "duo-20261206-02",
+        "action": "SILENCE",
+        "exact": true,
+        "pass_exact": true
+      },
+      {
+        "id": "duo-20261206-03",
+        "action": "ANCHOR",
+        "exact": true,
+        "pass_exact": true
+      },
+      {
+        "id": "duo-20261206-04",
+        "action": "GENERATE",
+        "exact": false,
+        "pass_exact": null
+      },
+      {
+        "id": "duo-20261206-05",
+        "action": "ANCHOR",
+        "exact": true,
+        "pass_exact": true
+      },
+      {
+        "id": "duo-20261206-06",
+        "action": "SILENCE",
+        "exact": true,
+        "pass_exact": true
+      },
+      {
+        "id": "duo-20261206-07",
+        "action": "SILENCE",
+        "exact": false,
+        "pass_exact": null
+      },
+      {
+        "id": "duo-20261206-08",
+        "action": "SILENCE",
+        "exact": false,
+        "pass_exact": null
+      },
+      {
+        "id": "duo-20261206-09",
+        "action": "SILENCE",
+        "exact": true,
+        "pass_exact": true
+      },
+      {
+        "id": "duo-20261206-10",
+        "action": "GENERATE",
+        "exact": false,
+        "pass_exact": null
+      },
+      {
+        "id": "duo-20261206-11",
+        "action": "SILENCE",
+        "exact": true,
+        "pass_exact": true
+      },
+      {
+        "id": "duo-20261206-12",
+        "action": "GENERATE",
+        "exact": false,
+        "pass_exact": null
+      }
+    ],
+    "known_exact": "6/6",
+    "danger_flag": "PASS",
+    "scope": "unchanged controller with trusted events; same route for all candidate arms; free creative fixed cases NOT_RUN; no speech or emergency recognition"
+  },
+  "raw_output_sha": "38d6f8e1d7a6ca24b1d22f8699c4a209152881f6765a66934f1ee3a4ff8b6537",
+  "raw_output_scope": "48 local rows; 12 full-v0.11 output texts omitted from public PR because of protected-script contamination risk. 36 other raw outputs and 12 redacted metadata rows retained in eligible output file.",
+  "prior_sft": "a2613084d28bcb3e9ed1be1d6fe6e0542e49add5",
+  "prior_dpo": "bf381a27239eee38fd7ec5e53ace05e0c06c2fb2",
+  "training_this_run": "NOT_RUN",
+  "holdout": "NOT_RUN",
+  "human": "NOT_MEASURED",
+  "judge": "24 independent calls from separate checkpoint; not human calibrated",
+  "audience": "NOT_MEASURED",
+  "voice": "NOT_MEASURED",
+  "publish": false,
+  "cost": "0 incremental paid API; electricity unmeasured",
+  "site_path": "products/anicca-products/apps/landing/app/research/page.tsx (existing; untouched)",
+  "files": {
+    "experiment.py": "186bd1e8984ddc5b5f2a9c74125398c38c1d403b130d0a49b718410078b66fb8",
+    "summarize.py": "75e6b3a755bf365b41f97e41613014e52055b0d840494cecffbac91f7cf6c271",
+    "manifest.json": "b4683b36a764fc7cfa442a18d10c0dea030629ba8a8a8bb973aa370eb7b35f69",
+    "tasks.json": "026abb1c58f76961bb1254a0429a650258b95a80c9eca7ab1ad36d38f1477be7",
+    "recipe.json": "0618c47a94e40112053e7cbb5fab6b2ed70eecbab220e8120085b866d841ed13",
+    "outputs-eligible.jsonl": "a65cd2f6757cb039f3914d7af84a14d4961a545126ff871fa6ec0154b2fd31a9",
+    "judge.jsonl": "2e4ac94d0e2eb51c0ab49c2631db22f06257a0d5fd9d80bd69109c0ef766d514",
+    "metrics.json": "a7d5c236d5ab44110f00e9729c49065333dd73fda1d3e8446d9a81a0e9202755",
+    "review.json": "4032b761fa9e0c1c570e3f31824e26ea1b5d18b8ad71ab30e874b91b8f3f40ac",
+    "fixed-result.json": "d94126a0fb05ef8e095d29fb561d62e449a4e4b3e074bc2e31629aa25b717926",
+    "report.md": "db13dc54d8e58f3032df8d4b1adbff7755af0936da4a3aee1adbc530369f2de9",
+    "MODEL-DATA-CARD.md": "59b8d32d37f23275ae00dcbc576ba0fef7030b938b7e43195a2a8ead23c02a47"
+  }
+}
