@@ -60,10 +60,11 @@ class ChatShots(unittest.TestCase):
         positions = [listing.index(marker) for marker in markers]
         self.assertEqual(positions, sorted(positions))
 
-    def test_listing_cancels_only_known_simulator_sign_in_before_polling(self):
+    def test_listing_checks_known_simulator_sign_in_after_welcome_appears(self):
         listing = (APP / "aniccaiosUITests/ScreenshotTests.swift").read_text().split("final class ChatListingTests", 1)[1]
         self.assertEqual(listing.count("cancelListingSignInIfNeeded(app)"), 1)
-        self.assertLess(listing.index("cancelListingSignInIfNeeded(app)"), listing.index("welcome.waitForExistence"))
+        welcome = listing.split("let appeared = welcome.waitForExistence(timeout: 30)", 1)[1]
+        self.assertIn("if appeared { cancelListingSignInIfNeeded(app) }", welcome.split("if XCUIApplication", 1)[0])
         helper = listing.split("private func cancelListingSignInIfNeeded", 1)[1].split("#endif", 1)[0]
         for piece in ("#if targetEnvironment(simulator)", "alerts.count == 1", "!app.alerts.firstMatch.exists",
                       '"Sign in to Apple Account"', '"App Storeにサインイン"', 'format: "label IN %@"',
@@ -219,6 +220,8 @@ class ChatShots(unittest.TestCase):
             self.assertIn("Listing (ja) stage=test exit=70 xcodebuild=70 xcbeautify=0 sed=0", result.stdout)
             self.assertIn("Listing (de) stage=bootstatus exit=17", result.stdout)
             self.assertIn("ScreenshotTests.swift,line=141::", result.stdout)
+            for lang in ("en", "ja", "de", "es", "fr"):
+                self.assertRegex(result.stdout, rf"Listing \({lang}\) stage=\w+ [^\n]*script_line=[1-9]\d*")
             for lang in ("en", "es", "fr"):
-                self.assertIn(f"Listing assertion ({lang})", result.stdout)
+                self.assertIn(f"Listing assertion ({lang}) stage=test swift_line=141", result.stdout)
             self.assertEqual([p.name for p in (root / "listing").iterdir()], ["source.txt"])
