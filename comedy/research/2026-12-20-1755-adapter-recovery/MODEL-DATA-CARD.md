@@ -1,0 +1,2 @@
+# Model/data card (draft)
+Qwen2.5-0.5B-Instruct GGUF with two recovered experimental MLX LoRA adapters from Dec 18, upstream Apache-2.0. Exact hashes, settings, revision limits in manifest. Original fictional development prompts and local generated responses only; no third-party dataset or personal records; no human labels; not independent holdout. No weights uploaded, no production change or site release. New artifact release licensing pending.

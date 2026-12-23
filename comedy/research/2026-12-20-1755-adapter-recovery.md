@@ -1,0 +1,10 @@
+# Archived Comedy SFT/DPO runtime recovery (2026-12-20)
+PARTIAL; NO PROMOTION; publish=false.
+
+Disk below 1 GiB; native HF base absent. Reused cached official Qwen2.5-0.5B-Instruct GGUF. Two archived Dec 18 adapters matched original SHA256. Converted 56 F32 tensors each (28 projections, four layers). MLX scale 20 and rank 8 => GGUF alpha 160. Random linear-delta max absolute errors 4.61936e-7 and 2.98023e-7; matmul warnings were observed, finite close outputs asserted. This is not full native runtime equivalence. The llama.cpp adapter API verified loaded scales; 4/4 exact replays, scale zero matched base and scale one matched adapted for one dev cue per adapter.
+
+Six original fictional dev tasks × base/SFT/DPO × compact role-specific instruction off/on = 36 actual generations, with matched input SHA within instruction arm. Four additional verification calls. All six conditions 0/6 strict in nonblind researcher review; one partial SFT-on contradiction (T2). DPO repeated incoherent phrases and mixed languages. No independent judge, human ratings or laughter; no holdout or new training. Known controller re-run 6/6 exact plus trusted danger flag; no creative fixed model regression, speech recognition or Voice. No quality improvement or promotion.
+
+Rights: fictional original inputs only, no external corpus/private transcripts/protected scripts or weights uploaded. Qwen Apache-2.0 upstream https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF ; converter reference https://github.com/ggml-org/llama.cpp/blob/master/convert_lora_to_gguf.py ; Oogiri builder code MIT does not transfer to data https://github.com/CyberAgentAILab/oogiri-dataset-builder . No new paid API, electricity unmeasured. Site source products/anicca-products/apps/landing/app/research/page.tsx verified, publish OFF.
+
+Next: native or stronger compatible base with capacity verified, scenario-family-disjoint evaluation and independent blinded ratings. Keep single-turn, pair, episode, personalization and intervention separate. Do not promote the failed adapters. Immediate chat feedback to candidate evidence remains subject to rights.
