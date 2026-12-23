@@ -603,6 +603,7 @@ struct ChatView: View {
     @MainActor static var isEntitled: @MainActor () -> Bool = { AppState.shared.subscriptionInfo.isEntitled }   // 既存アプリのRevenueCat権利
     @State private var showGate = false
     @State private var showQuotaNotice = false
+    @State private var limitNoticeID: UUID?
     @State private var showMenu = false
     @State private var showInterview = false
     // 使い始めて数日の人に一度だけ「感想を聞かせて」をお願いする (FeedbackInvite.swift)
@@ -798,8 +799,9 @@ struct ChatView: View {
     }
 
     private var inputBar: some View {
-        VStack(spacing: 3) {
-            if showQuotaNotice && quotaReached() { quotaNotice }
+        let limitVisible = showQuotaNotice && quotaReached()
+        return VStack(spacing: 3) {
+            if limitVisible { quotaNotice }
             HStack(alignment: .bottom, spacing: 0) {
                 addMenu
                 if focused {
@@ -842,6 +844,9 @@ struct ChatView: View {
         }
         .padding(.horizontal, 15)
         .padding(.vertical, 9)
+        .onChange(of: limitVisible) { visible in
+            if !visible { limitNoticeID = nil }
+        }
     }
 
     private var quotaNotice: some View {
@@ -856,6 +861,9 @@ struct ChatView: View {
                 .accessibilityIdentifier("v13-chat-limit")
             Button {
                 dismissKeyboard()
+                if !showGate, let id = limitNoticeID {
+                    V13Analytics.chatLimit(.chatLimitPlansTapped, noticeID: id)
+                }
                 showGate = true
             } label: {
                 Text(L10n.t6(ja: "プランを見る", en: "View plans", es: "Ver planes",
@@ -866,6 +874,12 @@ struct ChatView: View {
             .accessibilityIdentifier("v13-chat-limit-plans")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .onAppear {
+            guard limitNoticeID == nil else { return }
+            let id = UUID()
+            limitNoticeID = id
+            V13Analytics.chatLimit(.chatLimitShown, noticeID: id)
+        }
     }
 
     private var addMenu: some View {
