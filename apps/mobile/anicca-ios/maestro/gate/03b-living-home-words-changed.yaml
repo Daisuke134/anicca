@@ -1,8 +1,6 @@
-# E2E GATE 03 (part B) — V13 living home responds to completing a daily
-# goal, updating the visible goals count from zero to one and firing
-# the Rive WordChanged reward trigger (snapshot T1).
+# E2E GATE 03b — chat menu without habit rows or goal input.
 appId: ai.anicca.app.ios
-name: Gate 03b living home words after wait (T1)
+name: Gate 03b chat menu shows notification settings
 tags: [e2e-gate]
 ---
 - launchApp:
@@ -24,19 +22,17 @@ tags: [e2e-gate]
 - runFlow: _gate_ensure_home.yaml
 - extendedWaitUntil:
     visible:
-      id: "v13-tab-3"
+      id: "v13-menu-button"
     timeout: 60000
-- tapOn: { id: "v13-tab-3" }
+- tapOn: { id: "v13-menu-button", retryTapIfNoChange: false }
 - extendedWaitUntil:
     visible:
-      id: "v13-goal-0"
-    timeout: 30000
-- tapOn:
-    id: "v13-goal-0"
-    retryTapIfNoChange: false
-- waitForAnimationToEnd:
-    timeout: 3000
-- extendedWaitUntil:
-    visible: { id: "v13-header-goals-pill", text: ".*1/[0-9]+.*" }
-    timeout: 10000
-- takeScreenshot: "gate-03-home-t1"
+      id: "v13-menu-reminders"
+    timeout: 15000
+- assertVisible: { id: "v13-menu-close" }
+- assertNotVisible: { id: "v13-menu-habits" }
+- assertNotVisible: { id: "v13-menu-habits-empty" }
+- assertNotVisible: { id: "v13-menu-habit-row" }
+- assertNotVisible: { id: "v13-menu-goal" }
+- assertNotVisible: { id: "v13-menu-goal-save" }
+- takeScreenshot: "gate-03-chat-menu"

@@ -287,7 +287,9 @@ class PaywallSelectionWiringTests(unittest.TestCase):
         self.assertIn("PaywallPlanPresentation.folded", self.source)
         self.assertIn('accessibilityIdentifier("paywall-other-plans")', self.source)
         self.assertIn("AnalyticsManager.shared.track(.paywallOtherPlansExpanded", self.source)
-        self.assertIn("PaywallTrustLine.localizationKey(trialEligible: hasTrialEligibility)", self.source)
+        # No free-trial copy on the paywall (owner rule): always the cancel-anytime line.
+        self.assertIn("PaywallTrustLine.cancelAnytimeKey", self.source)
+        self.assertNotIn("paywall_b_cta_trial", self.source)
         self.assertIn('accessibilityIdentifier("paywall-trust-line")', self.source)
         self.assertIn('accessibilityIdentifier("paywall-plan-cta")', self.source)
         cta = self.source.index('accessibilityIdentifier("paywall-plan-cta")')

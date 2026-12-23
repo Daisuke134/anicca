@@ -2,6 +2,8 @@
 
 [Explore the task leaderboards](https://aniccaai.com/managerbench) · [日本語](https://aniccaai.com/managerbench/ja) · [Run a local model](#evaluate-your-own-local-model-on-tactbench)
 
+**Work with Anicca** — [Compare two messages in simulation and plan an optional, consent-based test](https://aniccaai.com/enterprise?utm_source=github&utm_medium=referral&utm_campaign=paid_services&utm_content=managerbench#simulation-diagnostic). [Compare your current AI with two alternatives](https://aniccaai.com/managerbench?utm_source=github&utm_medium=referral&utm_campaign=paid_services&utm_content=managerbench#compare). For an ontology quote, use the same contact and tell us which event you want to link to which outcome. Please leave personal and confidential data out of your inquiry.
+
 Choose the behavior you need to predict or influence. Compare models within
 the same task, split, metric and protocol. Each chart links to its source.
 Published scores, our own replications and product checks have different
@@ -52,6 +54,14 @@ It checks Boolean invariants (row identity, denominator, provenance and source
 SHA-256) plus scalar budgets for quality, elapsed time and estimated cost. The
 judge version is recorded in every report. It is a frozen-receipt replay, not a
 fresh inference run; the full suite stays async on schedule/manual dispatch.
+
+The [ManagerBench workflow](../../.github/workflows/managerbench-smoke-gate.yml)
+also runs the [intervention checks](../../models/manager/rl/README.md) in a
+separate Ubuntu job on matching pull requests, scheduled runs and manual runs.
+It installs `verifiers==0.5.2` on Python 3.13 and runs `models/manager/rl/tests`.
+A missing SDK, an empty suite or a skipped test fails that job. The checks
+score synthetic replies and silence without credentials, user data or model
+inference. They do not contribute to the frozen benchmark scores.
 
 The MG-06 uplift evaluation (prior / random / T-learner / base model /
 Manager v0, Qini AUC with bootstrap CIs, scoring dtype pinned to fp32)

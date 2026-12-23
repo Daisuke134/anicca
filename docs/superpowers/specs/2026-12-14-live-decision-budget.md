@@ -29,3 +29,7 @@ silence with one token. This requires a tokenizer with single-token YES and
 NO (tested with Qwen3 4B Instruct 2507). A truncated choice fails validation.
 These policies change inputs, decoding, CPU thread counts and the task.
 Differences in speed cannot be attributed to a single factor.
+
+### 判断前のチャット反応
+
+配信判断ごとに window_id と、判断前の集計終了秒、窓幅、投稿件数、笑い表現を含む件数、質問・緊張表現を含む件数を残す。送信と見送りで同じ定義を使う。区間は両端を含み、未来の投稿は次の窓まで保留する。同じ投稿内の複数の同種表現は1件。異種の重なりは許す。モデル入力と記録は同じ集計を使い、生成中に届いた投稿を遡って加えない。本文と投稿者IDは出力しない。投稿0件の窓は反応率の評価から除く。これは発話前の文脈であり、発話後の笑いや本人の便益とは別に扱う。

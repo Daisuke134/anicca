@@ -135,8 +135,26 @@ struct InterviewView: View {
 
     private var header: some View {
         HStack {
+            if !done {
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Theme.ink)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(L10n.t6(
+                    ja: "面談を閉じる", en: "Close interview", es: "Cerrar entrevista",
+                    fr: "Fermer l’entretien", de: "Gespräch schließen", ptBR: "Fechar entrevista"
+                )))
+                .accessibilityIdentifier("v13-iv-exit")
+            }
             ProgressView(value: Double(min(index, questions.count)), total: Double(max(questions.count, 1)))
                 .tint(Theme.green)
+                .accessibilityIdentifier("v13-iv-progress")
             Text(L10n.t("面談", "Interview"))
                 .font(.subheadline.bold())
                 .foregroundStyle(Theme.grey)
@@ -144,7 +162,6 @@ struct InterviewView: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
-        .accessibilityIdentifier("v13-iv-progress")
     }
 
     @ViewBuilder
@@ -296,6 +313,22 @@ struct InterviewView: View {
         return a
     }
 
+    /// 面談の回答 (自由記述) から習慣推論へ渡すテキストを作る。名前は含めない。
+    static func habitSignalText(from answers: [String: [String]], texts: [String: String]) -> String {
+        var parts: [String] = []
+        for key in answers.keys.sorted() {
+            for v in answers[key] ?? [] {
+                let t = v.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !t.isEmpty { parts.append(t) }
+            }
+        }
+        for key in texts.keys.sorted() where key != "name" {
+            let t = (texts[key] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            if !t.isEmpty { parts.append(t) }
+        }
+        return String(parts.joined(separator: "\n").prefix(2000))
+    }
+
     /// 回答をサーバーのツインに保存し、読み戻して件数を検証する (本人指示 12/9 23:27)。
     /// 戻り値: (保存成功か, 画面に出す検証メッセージ)。失敗は呼び出し側が pendingSyncKey に記録して次回再送。
     private func syncTwin() async -> (Bool, String?) {
@@ -304,6 +337,11 @@ struct InterviewView: View {
         let client = ChatClient(baseURL: base)
         let ok = await client.createTwin(answers: a)
         guard ok else { return (false, nil) }
+        let signal = Self.habitSignalText(from: state.answers, texts: state.texts)
+        if !signal.isEmpty,
+           let habits = await client.inferHabits(source: "interview", text: signal, locale: L10n.lang) {
+            await MainActor.run { state.habits = habits }
+        }
         // 保存検証: 実際に読み戻して件数を確認する
         // GET /twin は stats をトップレベルに展開する (backend http_api.py twin_get: {profile, **stats})
         if let rb = await client.fetchTwin() {

@@ -8,31 +8,31 @@
       "source": "pages/en.html",
       "public_route": "/",
       "export_path": "index.html",
-      "sha256": "3a0da4f79d8293a8f4b653c6d00a757918bdeedc0bd31790ee7736f8af9b70d0"
+      "sha256": "7e5009d8186893457688f2e694634e94933aa5afaa731515d6b4e58754e86e09"
     },
     {
       "source": "pages/en.html",
       "public_route": "/en",
       "export_path": "en.html",
-      "sha256": "3a0da4f79d8293a8f4b653c6d00a757918bdeedc0bd31790ee7736f8af9b70d0"
+      "sha256": "7e5009d8186893457688f2e694634e94933aa5afaa731515d6b4e58754e86e09"
     },
     {
       "source": "pages/ja.html",
       "public_route": "/ja",
       "export_path": "ja.html",
-      "sha256": "8cee264fb06cf97c4467eb4dcbc3865e538b07304da0f9b93cb95d9c1df67c36"
+      "sha256": "a9c9c6d2608200b5a788e4c45065f96a7e3fbccbe92d24dc2b0a3d65dc9c9013"
     },
     {
       "source": "pages/products-en.html",
       "public_route": "/dais",
       "export_path": "dais.html",
-      "sha256": "1d1a15a540d83ad4abcc44029307412b2d554a75f9a7682165d56f6620223aee"
+      "sha256": "155ea72bc6229af7fdbc04b49fd2632cafd56473f805781dffe3916d9ddf9498"
     },
     {
       "source": "pages/products.html",
       "public_route": "/dais/ja",
       "export_path": "dais/ja.html",
-      "sha256": "4b4fd01750d064694f728c5d1e71fb6fe585a05161ecd19740133a500e361b46"
+      "sha256": "df06c42dd09be9c201bea767e834ad1e7a025a7fe952b40cad8cea65a45449f1"
     },
     {
       "source": "pages/life-manager-en.html",
@@ -95,13 +95,13 @@
       "source": "pages/about.html",
       "public_route": "/about",
       "export_path": "about.html",
-      "sha256": "13340b15409421eb33357daf1867336a6c51ce6d80a1fba8c2d4dc05201be95a"
+      "sha256": "f1b7a9736e0cc2f4ac74c6ffeaaf110d6a9bf1b0872650f9314cbe7b2e2709f9"
     },
     {
       "source": "pages/about-ja.html",
       "public_route": "/about/ja",
       "export_path": "about/ja.html",
-      "sha256": "04ca62b6d67dadf83600051d9673812b1f12be7ade9edcc88aa9054f8bafc0dd"
+      "sha256": "176d1c9fe011c929db6d16af9c4e999ed9becdc9e23d7aa707d6bf86859aee5f"
     },
     {
       "source": "assets/public-resume.pdf",
@@ -113,13 +113,13 @@
       "source": "pages/managerbench.html",
       "public_route": "/managerbench",
       "export_path": "managerbench.html",
-      "sha256": "6794c1c2da758f3a4f63f7c3bb548ab5a10591f9500c4e9207cb51a545b1f231"
+      "sha256": "599df19ec09f046259923013f5a02076277ecbae04eb4155c50feef01e4fd967"
     },
     {
       "source": "pages/managerbench-ja.html",
       "public_route": "/managerbench/ja",
       "export_path": "managerbench/ja.html",
-      "sha256": "fa6094a6fa33040090899dc89541b16f0ddcf2f7cd68b60bf7c039e914a50869"
+      "sha256": "14e4d0403eff5746463278e86dba070bf5e5ee5cd16e8f21ffea79d53b6aaff2"
     }
   ]
 }

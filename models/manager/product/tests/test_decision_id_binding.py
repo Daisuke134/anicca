@@ -1,0 +1,127 @@
+"""TDD tests for P1 1-to-1 Decision-ID -> Delivery -> Open -> Action/Relief Binding Audit."""
+from __future__ import annotations
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from models.manager.product.decision_records import audit_id_binding_join_rate, ingest
+
+
+def _decision_body(
+    record_id: str,
+    case_id: str,
+    *,
+    treatment_assigned: bool = True,
+    is_synthetic: bool = False,
+    decision_point_at: float = 1700000000.0,
+) -> dict:
+    return {
+        'record_id': record_id,
+        'record': {
+            'schema_version': 'v2',
+            'case_id': case_id,
+            'surface': 'push',
+            'decision_point_at': decision_point_at,
+            'available': True,
+            'consent': {
+                'simulation': True,
+                'research_data': True,
+                'consent_version': 'v1',
+            },
+            'personal_history': {
+                'persona_version': 'p1',
+                'history_hash': 'h' * 16,
+                'prior_turns_count': 2,
+            },
+            'treatment_assigned': treatment_assigned,
+            'delivery_id': f'del-{case_id}' if treatment_assigned else None,
+            'policy_mode': 'stochastic',
+            'assigned_probability': 0.5,
+            'candidate_ids': ['nudge_a', 'no_send'],
+            'candidate_probabilities': {'nudge_a': 0.5, 'no_send': 0.5},
+            'chosen_action_id': 'nudge_a' if treatment_assigned else 'no_send',
+            'intervention_type': 'push_nudge',
+            'policy_version': 'manager-v2',
+            'backend': 'manager-v1',
+            'fallback': False,
+            'is_synthetic': is_synthetic,
+        },
+    }
+
+
+def _event_body(
+    record_id: str,
+    case_id: str,
+    event: str,
+    observed_at: float,
+    *,
+    benefit_score: float | None = None,
+    is_synthetic: bool = False,
+) -> dict:
+    rec = {
+        'schema_version': 'v2',
+        'case_id': case_id,
+        'event': event,
+        'observed_at': observed_at,
+        'delivery_id': f'del-{case_id}',
+    }
+    if event == 'benefit_check':
+        rec['is_synthetic'] = is_synthetic
+        rec['benefit_score'] = benefit_score
+    return {'record_id': record_id, 'record': rec}
+
+
+class TestDecisionIdBinding(unittest.TestCase):
+    def test_clean_binding_separates_treated_control_synthetic_and_revoked(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            j = Path(tmp) / 'journal.jsonl'
+            t0 = 1700000000.0
+            # Treated real case -> delivered, opened, completed_step in 24h window
+            ingest(j, 'u1', _decision_body('a' * 64, 'c1', treatment_assigned=True, is_synthetic=False, decision_point_at=t0))
+            ingest(j, 'u1', _event_body('b' * 64, 'c1', 'notification_delivered', t0 + 10))
+            ingest(j, 'u1', _event_body('c' * 64, 'c1', 'notification_opened', t0 + 60))
+            ingest(j, 'u1', _event_body('d' * 64, 'c1', 'completed_step', t0 + 300))
+
+            # No-send control real case -> benefit_check >= 0.6
+            ingest(j, 'u2', _decision_body('e' * 64, 'c2', treatment_assigned=False, is_synthetic=False, decision_point_at=t0))
+            ingest(j, 'u2', _event_body('f' * 64, 'c2', 'benefit_check', t0 + 3600, benefit_score=0.8, is_synthetic=False))
+
+            # Synthetic decision -> must be excluded
+            ingest(j, 'u3', _decision_body('1' * 64, 'c3', treatment_assigned=True, is_synthetic=True, decision_point_at=t0))
+
+            # Revoked real case -> must be excluded
+            ingest(j, 'u4', _decision_body('2' * 64, 'c4', treatment_assigned=True, is_synthetic=False, decision_point_at=t0))
+            ingest(j, 'u4', _event_body('3' * 64, 'c4', 'consent_revoked', t0 + 100))
+
+            report = audit_id_binding_join_rate(j, min_delivery_binding_rate=0.9, max_orphan_event_rate=0.05)
+            self.assertTrue(report['passed'])
+            self.assertEqual(report['treated_decisions'], 1)
+            self.assertEqual(report['no_send_control_decisions'], 1)
+            self.assertEqual(report['delivered_count'], 1)
+            self.assertEqual(report['opened_count'], 1)
+            self.assertEqual(report['action_or_relief_count'], 1)
+            self.assertEqual(report['no_send_action_or_relief_count'], 1)
+            self.assertEqual(report['delivery_binding_rate'], 1.0)
+            self.assertEqual(report['orphan_events'], 0)
+            self.assertEqual(report['synthetic_excluded'], 1)
+            self.assertEqual(report['revoked_excluded'], 1)
+
+    def test_orphan_events_and_zero_delivery_binding_fail_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            j = Path(tmp) / 'broken.jsonl'
+            t0 = 1700000000.0
+            ingest(j, 'u1', _decision_body('a' * 64, 'c1', treatment_assigned=True, is_synthetic=False, decision_point_at=t0))
+            # Orphan outcome for mismatched user/case (simulates 835 sent -> 0 matched user IDs)
+            ingest(j, 'u_mismatch', _event_body('b' * 64, 'c_missing', 'notification_delivered', t0 + 30))
+
+            report = audit_id_binding_join_rate(j, min_delivery_binding_rate=0.5, max_orphan_event_rate=0.05)
+            self.assertFalse(report['passed'])
+            self.assertEqual(report['delivered_count'], 0)
+            self.assertEqual(report['delivery_binding_rate'], 0.0)
+            self.assertEqual(report['orphan_events'], 1)
+            self.assertEqual(report['orphan_event_rate'], 1.0)
+
+
+if __name__ == '__main__':
+    unittest.main()

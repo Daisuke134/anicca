@@ -7,5 +7,5 @@
 /* App display name */
 "CFBundleDisplayName" = "アニッチャ";
 
-"NSMicrophoneUsageDescription" = "マイクを押すと最長30秒間、声で入力できます。音声は端末の外に送りません。";
+"NSMicrophoneUsageDescription" = "許可すると、アニッチャは会話に応答するために、通話中のマイク音声をリアルタイムでOpenAIに送信します。";
 "NSSpeechRecognitionUsageDescription" = "声をこの端末内で文字に変換します。AIに送る前に文章を確認・編集できます。";

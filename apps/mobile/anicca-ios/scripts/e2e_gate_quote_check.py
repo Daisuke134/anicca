@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare two Maestro hierarchies. Default: quote text. --goals: V13 goal tap.
+"""Compare two Maestro hierarchies. Default: quote text. --goals: V13 goal tap. --menu: chat settings.
 
 The runner reads the JSON verdict. Neither comparison proves autonomous motion.
 """
@@ -42,6 +42,32 @@ def extract_quote_text(hierarchy: str):
     return _extract(hierarchy, "quote-text")
 
 
+def _identifiers(hierarchy):
+    try:
+        if hierarchy.lstrip().startswith("<"):
+            nodes = (node.attrib for node in ET.fromstring(hierarchy).iter())
+        else:
+            nodes = _attributes(json.loads(hierarchy))
+        return {attrs.get("resource-id") for attrs in nodes}
+    except (ET.ParseError, ValueError, AttributeError, TypeError):
+        return set()
+
+
+def compare_menu(h0, h1):
+    home, menu = _identifiers(h0), _identifiers(h1)
+    reminders = "v13-menu-reminders" in menu
+    close = "v13-menu-close" in menu
+    habits = bool(menu & {"v13-menu-habits", "v13-menu-habits-empty", "v13-menu-habit-row"})
+    goal = bool(menu & {"v13-menu-goal", "v13-menu-goal-save"})
+    tab3 = "v13-tab-3" in home or "v13-tab-3" in menu
+    passed = "v13-chat-first-message" in home and reminders and close and not (habits or goal or tab3)
+    return {"status": "passed" if passed else "failed", "menu_reminders": reminders,
+            "menu_close": close, "menu_habits": habits, "manual_goal_field": goal,
+            "fifth_tab_present": tab3,
+            "detail": ("Chat menu shows notification settings and close without habits or manual goals"
+                       if passed else "Expected chat home, settings and close without habits, goal fields or fifth tab")}
+
+
 def _goal_count(hierarchy):
     label = _extract(hierarchy, "v13-header-goals-pill")
     # SwiftUI may expose the localized accessibility label or just the count.
@@ -68,9 +94,14 @@ def main() -> int:
     parser.add_argument("t0", type=Path)
     parser.add_argument("t1", type=Path)
     parser.add_argument("--goals", action="store_true")
+    parser.add_argument("--menu", action="store_true")
     args = parser.parse_args()
-    verdict = compare(args.t0.read_text(encoding="utf-8"),
-                      args.t1.read_text(encoding="utf-8"), goals=args.goals)
+    if args.menu:
+        verdict = compare_menu(args.t0.read_text(encoding="utf-8"),
+                                 args.t1.read_text(encoding="utf-8"))
+    else:
+        verdict = compare(args.t0.read_text(encoding="utf-8"),
+                          args.t1.read_text(encoding="utf-8"), goals=args.goals)
     print(json.dumps(verdict, ensure_ascii=False))
     return 0
 

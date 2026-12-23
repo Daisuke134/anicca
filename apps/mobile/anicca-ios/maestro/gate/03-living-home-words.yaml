@@ -1,5 +1,5 @@
 # E2E GATE 03 (part A) — V13 living home shows mascot header and initial
-# intervention words, then measure the starting goal count (T0).
+# intervention words, and verifies there is no fifth Goals tab.
 appId: ai.anicca.app.ios
 name: Gate 03 living home shows words (T0)
 tags: [e2e-gate]
@@ -32,8 +32,4 @@ tags: [e2e-gate]
 - assertVisible:
     id: "v13-chat-first-message"
 - takeScreenshot: "gate-03-home-t0"
-- tapOn: { id: "v13-tab-3" }
-- extendedWaitUntil:
-    visible: { id: "v13-header-goals-pill", text: ".*0/[0-9]+.*" }
-    timeout: 10000
-- takeScreenshot: "gate-03-goals-t0"
+- assertNotVisible: { id: "v13-tab-3" }

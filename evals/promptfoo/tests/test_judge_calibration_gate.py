@@ -164,6 +164,24 @@ class GateTest(unittest.TestCase):
                 with self.assertRaises(LabelError):
                     evaluate_gate(rows, journal=journal)
 
+    def test_one_short_cell_seals_every_test_score_even_if_another_mode_fails(self):
+        rows = [r for mode in FAILURE_MODES for r in _rows(mode, 200, 200, judge_wrong_fail=200)]
+        with tempfile.TemporaryDirectory() as directory:
+            journal = _fixture_journal(directory, rows)
+            for split in ('dev', 'test'):
+                with self.subTest(split=split):
+                    cell = [r for r in rows if r['failure_mode'] == 'safety' and r['human_pass']
+                            and assign_split(r['trace_id']) == split]
+                    rest = [r for r in rows if r not in cell]
+                    report = evaluate_gate(rest + cell[:29], journal=journal)
+                    self.assertEqual(report['verdict'], 'insufficient')
+                    self.assertTrue(report['modes']['humor']['enough_labels'])
+                    for mode in report['modes'].values():
+                        self.assertEqual(set(mode['test']), {'n_pass', 'n_fail'})
+                        self.assertNotIn('passes', mode)
+                        self.assertEqual(mode['dev']['tnr'], 0)
+                    self.assertEqual(evaluate_gate(rest + cell[:30], journal=journal)['verdict'], 'fail')
+
     def test_test_only_sampling_is_insufficient_without_dev(self):
         rows = [r for mode in FAILURE_MODES for r in _rows(mode, 200, 200)]
         with tempfile.TemporaryDirectory() as directory:

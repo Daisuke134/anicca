@@ -1,0 +1,422 @@
+{"tick": 0, "kind": "born", "msg": "a town of 10 people begins at dawn, in spring", "people": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]}
+{"tick": 0, "kind": "founder", "msg": "Rosa, 23, set in their ways, tight-fisted, with 12 grain and 3 coins", "who": 0}
+{"tick": 0, "kind": "founder", "msg": "Hana, 51, curious, independent, with 12 grain and 4 coins", "who": 1}
+{"tick": 0, "kind": "founder", "msg": "Ada, 27, curious, calm, with 6 grain and 10 coins", "who": 2}
+{"tick": 0, "kind": "founder", "msg": "Sven, 21, tight-fisted, traditional, with 10 grain and 7 coins", "who": 3}
+{"tick": 0, "kind": "founder", "msg": "Jonas, 43, curious, sociable, with 5 grain and 4 coins", "who": 4}
+{"tick": 0, "kind": "founder", "msg": "Mei, 56, solitary, independent, with 7 grain and 15 coins", "who": 5}
+{"tick": 0, "kind": "founder", "msg": "Finn, 24, independent, calm, with 9 grain and 13 coins", "who": 6}
+{"tick": 0, "kind": "founder", "msg": "Chen, 64, set in their ways, hot-headed, with 6 grain and 15 coins", "who": 7}
+{"tick": 0, "kind": "founder", "msg": "Noor, 62, independent, curious, with 11 grain and 10 coins", "who": 8}
+{"tick": 0, "kind": "founder", "msg": "Dov, 26, traditional, generous, with 5 grain and 7 coins", "who": 9}
+{"tick": 0, "kind": "season", "msg": "spring of year 1: 10 people, 0 customs, 83 grain in store, mean trust +0.03", "season": "spring", "year": 1}
+{"tick": 8, "kind": "manager_quiet", "msg": "Rosa pauses instead of talk (predicted dukkha delta +0.000)", "who": 0, "avoided": "talk", "pred_delta": 0.0}
+{"tick": 23, "kind": "manager_quiet", "msg": "Chen pauses instead of talk (predicted dukkha delta +0.000)", "who": 7, "avoided": "talk", "pred_delta": 0.0}
+{"tick": 29, "kind": "propose", "msg": "Hana proposes a custom: 'gather at the market at dusk' (c1)", "who": 1, "custom": 1, "parent": null, "do": "gather", "when": "dusk", "where": "market", "amount": 1, "by_model": false}
+{"tick": 29, "kind": "say", "msg": "Hana: \"What if we gather at the market at dusk?\"", "who": 1, "to": null, "topic": "propose"}
+{"tick": 29, "kind": "adopt", "msg": "Hana keeps 'gather at the market at dusk' now (c1, 1 keep it)", "who": 1, "custom": 1, "source": null}
+{"tick": 29, "kind": "adopt", "msg": "Ada keeps 'gather at the market at dusk' now (c1, 2 keep it)", "who": 2, "custom": 1, "source": 1}
+{"tick": 29, "kind": "spread", "msg": "Ada takes it up at once (c1)", "custom": 1, "n": 1}
+{"tick": 34, "kind": "propose", "msg": "Jonas proposes a custom: 'gather at the well at dusk' (c2)", "who": 4, "custom": 2, "parent": null, "do": "gather", "when": "dusk", "where": "well", "amount": 1, "by_model": false}
+{"tick": 34, "kind": "say", "msg": "Jonas: \"What if we gather at the well at dusk?\"", "who": 4, "to": null, "topic": "propose"}
+{"tick": 34, "kind": "adopt", "msg": "Jonas keeps 'gather at the well at dusk' now (c2, 1 keep it)", "who": 4, "custom": 2, "source": null}
+{"tick": 34, "kind": "adopt", "msg": "Noor keeps 'gather at the well at dusk' now (c2, 2 keep it)", "who": 8, "custom": 2, "source": 4}
+{"tick": 34, "kind": "spread", "msg": "Noor takes it up at once (c2)", "custom": 2, "n": 1}
+{"tick": 37, "kind": "propose", "msg": "Finn proposes a custom: 'rest from the fields on rest days' (c3)", "who": 6, "custom": 3, "parent": null, "do": "rest", "when": "restday", "where": "home", "amount": 3, "by_model": false}
+{"tick": 37, "kind": "say", "msg": "Finn: \"Listen. From now on, let's rest from the fields on rest days.\"", "who": 6, "to": null, "topic": "propose"}
+{"tick": 37, "kind": "adopt", "msg": "Finn keeps 'rest from the fields on rest days' now (c3, 1 keep it)", "who": 6, "custom": 3, "source": null}
+{"tick": 37, "kind": "adopt", "msg": "Rosa keeps 'rest from the fields on rest days' now (c3, 2 keep it)", "who": 0, "custom": 3, "source": 6}
+{"tick": 37, "kind": "spread", "msg": "Rosa takes it up at once (c3)", "custom": 3, "n": 1}
+{"tick": 47, "kind": "manager_quiet", "msg": "Dov pauses instead of talk (predicted dukkha delta +0.000)", "who": 9, "avoided": "talk", "pred_delta": 0.0}
+{"tick": 47, "kind": "adopt", "msg": "Ada keeps 'gather at the well at dusk' now (c2, 3 keep it)", "who": 2, "custom": 2, "source": null}
+{"tick": 51, "kind": "manager_quiet", "msg": "Hana pauses instead of talk (predicted dukkha delta +0.000)", "who": 1, "avoided": "talk", "pred_delta": 0.0}
+{"tick": 74, "kind": "manager_quiet", "msg": "Chen pauses instead of talk (predicted dukkha delta +0.000)", "who": 7, "avoided": "talk", "pred_delta": 0.0}
+{"tick": 90, "kind": "record", "msg": "Noor is the richest anyone has been: 10 coins and 16 grain", "who": 8}
+{"tick": 95, "kind": "adopt", "msg": "Chen keeps 'gather at the well at dusk' now (c2, 4 keep it)", "who": 7, "custom": 2, "source": 8}
+{"tick": 97, "kind": "adopt", "msg": "Hana keeps 'gather at the well at dusk' now (c2, 5 keep it)", "who": 1, "custom": 2, "source": 2}
+{"tick": 97, "kind": "adopt", "msg": "Finn keeps 'gather at the well at dusk' now (c2, 6 keep it)", "who": 6, "custom": 2, "source": 4}
+{"tick": 109, "kind": "record", "msg": "4 people at the well at once, the most yet ('gather at the well at dusk')", "custom": 2, "n": 4}
+{"tick": 114, "kind": "majority", "msg": "most of the town keeps 'gather at the well at dusk' now: 6 of 10 (c2)", "custom": 2, "n": 6, "population": 10}
+{"tick": 157, "kind": "record", "msg": "5 people at the well at once, the most yet ('gather at the well at dusk')", "custom": 2, "n": 5}
+{"tick": 169, "kind": "adopt", "msg": "Sven keeps 'gather at the market at dusk' now (c1, 3 keep it)", "who": 3, "custom": 1, "source": 1}
+{"tick": 186, "kind": "record", "msg": "Noor is the richest anyone has been: 10 coins and 24 grain", "who": 8}
+{"tick": 186, "kind": "season", "msg": "summer of year 1: 10 people, 3 customs, most kept: 'gather at the well at dusk' (6 of 10), 129 grain in store, mean trust +0.03", "season": "summer", "year": 1}
+{"tick": 205, "kind": "adopt", "msg": "Dov keeps 'gather at the well at dusk' now (c2, 7 keep it)", "who": 9, "custom": 2, "source": 8}
+{"tick": 226, "kind": "propose", "msg": "Noor proposes a custom: 'bring a grain to the granary in autumn' (c4)", "who": 8, "custom": 4, "parent": null, "do": "store", "when": "autumn", "where": "granary", "amount": 1, "by_model": false}
+{"tick": 226, "kind": "say", "msg": "Noor: \"Listen. From now on, let's bring a grain to the granary in autumn.\"", "who": 8, "to": null, "topic": "propose"}
+{"tick": 226, "kind": "adopt", "msg": "Noor keeps 'bring a grain to the granary in autumn' now (c4, 1 keep it)", "who": 8, "custom": 4, "source": null}
+{"tick": 229, "kind": "record", "msg": "6 people at the well at once, the most yet ('gather at the well at dusk')", "custom": 2, "n": 6}
+{"tick": 264, "kind": "propose", "msg": "Finn proposes a custom: 'share grain at the well at dawn' (c5)", "who": 6, "custom": 5, "parent": null, "do": "share", "when": "dawn", "where": "well", "amount": 1, "by_model": false}
+{"tick": 264, "kind": "say", "msg": "Finn: \"What if we share grain at the well at dawn?\"", "who": 6, "to": null, "topic": "propose"}
+{"tick": 264, "kind": "adopt", "msg": "Finn keeps 'share grain at the well at dawn' now (c5, 1 keep it)", "who": 6, "custom": 5, "source": null}
+{"tick": 264, "kind": "adopt", "msg": "Rosa keeps 'share grain at the well at dawn' now (c5, 2 keep it)", "who": 0, "custom": 5, "source": 6}
+{"tick": 264, "kind": "adopt", "msg": "Sven keeps 'share grain at the well at dawn' now (c5, 3 keep it)", "who": 3, "custom": 5, "source": 6}
+{"tick": 264, "kind": "spread", "msg": "Rosa, Sven take it up at once (c5)", "custom": 5, "n": 2}
+{"tick": 267, "kind": "arrive", "msg": "Quinn (traditional, sociable) walks in on the east road with 6 grain", "who": 10}
+{"tick": 282, "kind": "record", "msg": "11 people live here, the most yet", "n": 11}
+{"tick": 290, "kind": "adopt", "msg": "Quinn keeps 'bring a grain to the granary in autumn' now (c4, 2 keep it)", "who": 10, "custom": 4, "source": 8}
+{"tick": 297, "kind": "adopt", "msg": "Ada keeps 'rest from the fields on rest days' now (c3, 3 keep it)", "who": 2, "custom": 3, "source": 0}
+{"tick": 303, "kind": "adopt", "msg": "Jonas keeps 'rest from the fields on rest days' now (c3, 4 keep it)", "who": 4, "custom": 3, "source": null}
+{"tick": 303, "kind": "adopt", "msg": "Noor keeps 'rest from the fields on rest days' now (c3, 5 keep it)", "who": 8, "custom": 3, "source": 4}
+{"tick": 316, "kind": "adopt", "msg": "Jonas keeps 'share grain at the well at dawn' now (c5, 4 keep it)", "who": 4, "custom": 5, "source": 3}
+{"tick": 317, "kind": "adopt", "msg": "Sven keeps 'rest from the fields on rest days' now (c3, 6 keep it)", "who": 3, "custom": 3, "source": 0}
+{"tick": 321, "kind": "adopt", "msg": "Dov keeps 'share grain at the well at dawn' now (c5, 5 keep it)", "who": 9, "custom": 5, "source": 6}
+{"tick": 324, "kind": "adopt", "msg": "Rosa keeps 'gather at the well at dusk' now (c2, 8 keep it)", "who": 0, "custom": 2, "source": 6}
+{"tick": 330, "kind": "majority", "msg": "most of the town keeps 'rest from the fields on rest days' now: 6 of 11 (c3)", "custom": 3, "n": 6, "population": 11}
+{"tick": 342, "kind": "propose", "msg": "Ada proposes a custom: 'greet everyone we pass' (c6)", "who": 2, "custom": 6, "parent": null, "do": "greet", "when": "always", "where": "anywhere", "amount": 1, "by_model": false}
+{"tick": 342, "kind": "say", "msg": "Ada: \"Listen. From now on, let's greet everyone we pass.\"", "who": 2, "to": null, "topic": "propose"}
+{"tick": 342, "kind": "adopt", "msg": "Ada keeps 'greet everyone we pass' now (c6, 1 keep it)", "who": 2, "custom": 6, "source": null}
+{"tick": 342, "kind": "adopt", "msg": "Noor keeps 'greet everyone we pass' now (c6, 2 keep it)", "who": 8, "custom": 6, "source": 2}
+{"tick": 342, "kind": "adopt", "msg": "Chen keeps 'greet everyone we pass' now (c6, 3 keep it)", "who": 7, "custom": 6, "source": 2}
+{"tick": 342, "kind": "spread", "msg": "Noor, Chen take it up at once (c6)", "custom": 6, "n": 2}
+{"tick": 348, "kind": "record", "msg": "7 people at the well at once, the most yet ('gather at the well at dusk')", "custom": 2, "n": 7}
+{"tick": 349, "kind": "record", "msg": "8 people at the well at once, the most yet ('gather at the well at dusk')", "custom": 2, "n": 8}
+{"tick": 378, "kind": "circles", "msg": "circles of friends now: Jonas, Finn, Noor", "circles": [[4, 6, 8]]}
+{"tick": 378, "kind": "season", "msg": "autumn of year 1: 11 people, 6 customs, most kept: 'gather at the well at dusk' (8 of 11), 196 grain in store, mean trust +0.07", "season": "autumn", "year": 1}
+{"tick": 383, "kind": "propose", "msg": "Hana proposes a custom: 'bring 2 grain to the granary in autumn' (c7)", "who": 1, "custom": 7, "parent": null, "do": "store", "when": "autumn", "where": "granary", "amount": 2, "by_model": false}
+{"tick": 383, "kind": "say", "msg": "Hana: \"Listen. From now on, let's bring 2 grain to the granary in autumn.\"", "who": 1, "to": null, "topic": "propose"}
+{"tick": 383, "kind": "adopt", "msg": "Hana keeps 'bring 2 grain to the granary in autumn' now (c7, 1 keep it)", "who": 1, "custom": 7, "source": null}
+{"tick": 392, "kind": "propose", "msg": "Rosa proposes a custom: 'share grain in the square on market days' (c8)", "who": 0, "custom": 8, "parent": null, "do": "share", "when": "marketday", "where": "square", "amount": 1, "by_model": false}
+{"tick": 392, "kind": "say", "msg": "Rosa: \"Listen. From now on, let's share grain in the square on market days.\"", "who": 0, "to": null, "topic": "propose"}
+{"tick": 392, "kind": "adopt", "msg": "Rosa keeps 'share grain in the square on market days' now (c8, 1 keep it)", "who": 0, "custom": 8, "source": null}
+{"tick": 392, "kind": "adopt", "msg": "Finn keeps 'share grain in the square on market days' now (c8, 2 keep it)", "who": 6, "custom": 8, "source": 0}
+{"tick": 392, "kind": "adopt", "msg": "Sven keeps 'share grain in the square on market days' now (c8, 3 keep it)", "who": 3, "custom": 8, "source": 0}
+{"tick": 392, "kind": "adopt", "msg": "Jonas keeps 'share grain in the square on market days' now (c8, 4 keep it)", "who": 4, "custom": 8, "source": 0}
+{"tick": 392, "kind": "spread", "msg": "Finn, Sven, Jonas take it up at once (c8)", "custom": 8, "n": 3}
+{"tick": 393, "kind": "adopt", "msg": "Finn keeps 'bring a grain to the granary in autumn' now (c4, 3 keep it)", "who": 6, "custom": 4, "source": null}
+{"tick": 408, "kind": "adopt", "msg": "Ada keeps 'share grain at the well at dawn' now (c5, 6 keep it)", "who": 2, "custom": 5, "source": 0}
+{"tick": 411, "kind": "arrive", "msg": "Luca (calm, idle) walks in on the east road with 6 grain", "who": 11}
+{"tick": 411, "kind": "propose", "msg": "Quinn proposes a custom: 'share grain at the well on rest days' (c9)", "who": 10, "custom": 9, "parent": null, "do": "share", "when": "restday", "where": "well", "amount": 1, "by_model": false}
+{"tick": 411, "kind": "say", "msg": "Quinn: \"What if we share grain at the well on rest days?\"", "who": 10, "to": null, "topic": "propose"}
+{"tick": 411, "kind": "adopt", "msg": "Quinn keeps 'share grain at the well on rest days' now (c9, 1 keep it)", "who": 10, "custom": 9, "source": null}
+{"tick": 420, "kind": "adopt", "msg": "Dov keeps 'greet everyone we pass' now (c6, 4 keep it)", "who": 9, "custom": 6, "source": 8}
+{"tick": 421, "kind": "adopt", "msg": "Sven keeps 'gather at the well at dusk' now (c2, 9 keep it)", "who": 3, "custom": 2, "source": 2}
+{"tick": 426, "kind": "record", "msg": "'gather at the market at dusk' has lasted 16 days, the longest yet (c1)", "custom": 1, "days": 16}
+{"tick": 426, "kind": "circles", "msg": "circles of friends now: Rosa, Jonas, Finn, Chen, Noor", "circles": [[0, 4, 6, 7, 8]]}
+{"tick": 426, "kind": "record", "msg": "12 people live here, the most yet", "n": 12}
+{"tick": 432, "kind": "propose", "msg": "Luca proposes a custom: 'bring 2 grain to the granary at dusk' (c10, a variant of 'bring 2 grain to the granary in autumn' (c7))", "who": 11, "custom": 10, "parent": 7, "do": "store", "when": "dusk", "where": "granary", "amount": 2, "by_model": false}
+{"tick": 432, "kind": "say", "msg": "Luca: \"Listen. From now on, let's bring 2 grain to the granary at dusk.\"", "who": 11, "to": null, "topic": "propose"}
+{"tick": 432, "kind": "adopt", "msg": "Luca keeps 'bring 2 grain to the granary at dusk' now (c10, 1 keep it)", "who": 11, "custom": 10, "source": null}
+{"tick": 433, "kind": "adopt", "msg": "Luca keeps 'share grain at the well at dawn' now (c5, 7 keep it)", "who": 11, "custom": 5, "source": 2}
+{"tick": 435, "kind": "adopt", "msg": "Edda keeps 'share grain at the market on rest days' now (c11, 1 keep it)", "who": 12, "custom": 11, "source": null}
+{"tick": 435, "kind": "arrive", "msg": "Edda (traditional, solitary) walks in on the east road with 4 grain, bringing a custom from home: 'share grain at the market on rest days' (c11)", "who": 12}
+{"tick": 435, "kind": "propose", "msg": "Dov proposes a custom: 'bring a grain to the granary on market days' (c12, a variant of 'bring a grain to the granary in autumn' (c4))", "who": 9, "custom": 12, "parent": 4, "do": "store", "when": "marketday", "where": "granary", "amount": 1, "by_model": false}
+{"tick": 435, "kind": "say", "msg": "Dov: \"What if we bring a grain to the granary on market days?\"", "who": 9, "to": null, "topic": "propose"}
+{"tick": 435, "kind": "adopt", "msg": "Dov keeps 'bring a grain to the granary on market days' now (c12, 1 keep it)", "who": 9, "custom": 12, "source": null}
+{"tick": 450, "kind": "majority", "msg": "most of the town keeps 'share grain at the well at dawn' now: 7 of 13 (c5)", "custom": 5, "n": 7, "population": 13}
+{"tick": 450, "kind": "record", "msg": "13 people live here, the most yet", "n": 13}
+{"tick": 456, "kind": "adopt", "msg": "Edda keeps 'share grain at the well at dawn' now (c5, 8 keep it)", "who": 12, "custom": 5, "source": 6}
+{"tick": 474, "kind": "drop", "msg": "Hana gives up 'bring 2 grain to the granary in autumn' (c7): nobody else keeps it", "who": 1, "custom": 7}
+{"tick": 474, "kind": "abandon", "msg": "nobody keeps 'bring 2 grain to the granary in autumn' any more (c7, lived 3 days, at most 1 kept it)", "custom": 7}
+{"tick": 483, "kind": "adopt", "msg": "Yara keeps 'give every newcomer a grain' now (c13, 1 keep it)", "who": 13, "custom": 13, "source": null}
+{"tick": 483, "kind": "arrive", "msg": "Yara (independent, set in their ways) walks in on the east road with 4 grain, bringing a custom from home: 'give every newcomer a grain' (c13)", "who": 13}
+{"tick": 494, "kind": "adopt", "msg": "Hana keeps 'give every newcomer a grain' now (c13, 2 keep it)", "who": 1, "custom": 13, "source": null}
+{"tick": 494, "kind": "adopt", "msg": "Jonas keeps 'give every newcomer a grain' now (c13, 3 keep it)", "who": 4, "custom": 13, "source": 1}
+{"tick": 498, "kind": "drop", "msg": "Quinn gives up 'share grain at the well on rest days' (c9): nobody else keeps it", "who": 10, "custom": 9}
+{"tick": 498, "kind": "abandon", "msg": "nobody keeps 'share grain at the well on rest days' any more (c9, lived 3 days, at most 1 kept it)", "custom": 9}
+{"tick": 498, "kind": "circles", "msg": "circles of friends now: Rosa, Jonas, Finn, Chen, Noor, Dov", "circles": [[0, 4, 6, 7, 8, 9]]}
+{"tick": 498, "kind": "record", "msg": "14 people live here, the most yet", "n": 14}
+{"tick": 498, "kind": "record", "msg": "the granary holds 20 grain, the most yet", "n": 20}
+{"tick": 504, "kind": "adopt", "msg": "Quinn keeps 'greet everyone we pass' now (c6, 5 keep it)", "who": 10, "custom": 6, "source": 8}
+{"tick": 505, "kind": "say", "msg": "Hana to Yara: \"Welcome, Yara. Take this.\"", "who": 1, "to": 13, "topic": "welcome"}
+{"tick": 509, "kind": "adopt", "msg": "Edda keeps 'bring 2 grain to the granary at dusk' now (c10, 2 keep it)", "who": 12, "custom": 10, "source": 11}
+{"tick": 528, "kind": "adopt", "msg": "Yara keeps 'share grain at the well at dawn' now (c5, 9 keep it)", "who": 13, "custom": 5, "source": 6}
+{"tick": 546, "kind": "drop", "msg": "Dov gives up 'bring a grain to the granary on market days' (c12): nobody else keeps it", "who": 9, "custom": 12}
+{"tick": 546, "kind": "abandon", "msg": "nobody keeps 'bring a grain to the granary on market days' any more (c12, lived 4 days, at most 1 kept it)", "custom": 12}
+{"tick": 546, "kind": "circles", "msg": "circles of friends now: Rosa, Ada, Jonas, Finn, Chen, Noor, Dov", "circles": [[0, 2, 4, 6, 7, 8, 9]]}
+{"tick": 546, "kind": "record", "msg": "the granary holds 30 grain, the most yet", "n": 30}
+{"tick": 554, "kind": "propose", "msg": "Luca proposes a custom: 'give every newcomer 2 grain' (c14, a variant of 'give every newcomer a grain' (c13))", "who": 11, "custom": 14, "parent": 13, "do": "welcome", "when": "newcomer", "where": "anywhere", "amount": 2, "by_model": false}
+{"tick": 554, "kind": "say", "msg": "Luca: \"What if we give every newcomer 2 grain?\"", "who": 11, "to": null, "topic": "propose"}
+{"tick": 554, "kind": "adopt", "msg": "Luca keeps 'give every newcomer 2 grain' now (c14, 1 keep it)", "who": 11, "custom": 14, "source": null}
+{"tick": 570, "kind": "season", "msg": "winter of year 1: 14 people, 11 customs, most kept: 'gather at the well at dusk' (9 of 14), 219 grain in store, mean trust +0.07", "season": "winter", "year": 1}
+{"tick": 577, "kind": "adopt", "msg": "Hana keeps 'greet everyone we pass' now (c6, 6 keep it)", "who": 1, "custom": 6, "source": 7}
+{"tick": 581, "kind": "adopt", "msg": "Edda keeps 'share grain in the square on market days' now (c8, 5 keep it)", "who": 12, "custom": 8, "source": 3}
+{"tick": 582, "kind": "adopt", "msg": "Ada keeps 'share grain in the square on market days' now (c8, 6 keep it)", "who": 2, "custom": 8, "source": 3}
+{"tick": 589, "kind": "adopt", "msg": "Edda keeps 'gather at the well at dusk' now (c2, 10 keep it)", "who": 12, "custom": 2, "source": 9}
+{"tick": 594, "kind": "circles", "msg": "circles of friends now: Rosa, Ada, Sven, Jonas, Finn, Chen, Noor, Dov", "circles": [[0, 2, 3, 4, 6, 7, 8, 9]]}
+{"tick": 636, "kind": "adopt", "msg": "Quinn keeps 'gather at the well at dusk' now (c2, 11 keep it)", "who": 10, "custom": 2, "source": 8}
+{"tick": 637, "kind": "record", "msg": "10 people at the well at once, the most yet ('gather at the well at dusk')", "custom": 2, "n": 10}
+{"tick": 657, "kind": "propose", "msg": "Ada proposes a custom: 'bring a grain to the granary at dusk' (c15, a variant of 'bring a grain to the granary in autumn' (c4))", "who": 2, "custom": 15, "parent": 4, "do": "store", "when": "dusk", "where": "granary", "amount": 1, "by_model": false}
+{"tick": 657, "kind": "say", "msg": "Ada: \"Listen. From now on, let's bring a grain to the granary at dusk.\"", "who": 2, "to": null, "topic": "propose"}
+{"tick": 657, "kind": "adopt", "msg": "Ada keeps 'bring a grain to the granary at dusk' now (c15, 1 keep it)", "who": 2, "custom": 15, "source": null}
+{"tick": 657, "kind": "adopt", "msg": "Mei keeps 'bring a grain to the granary at dusk' now (c15, 2 keep it)", "who": 5, "custom": 15, "source": 2}
+{"tick": 657, "kind": "spread", "msg": "Mei takes it up at once (c15)", "custom": 15, "n": 1}
+{"tick": 671, "kind": "manager_release", "msg": "Sven releases 1 surplus grain to hungry Luca (predicted delta -0.418)", "who": 3, "target": 11, "amount": 1, "pred_delta": -0.4176}
+{"tick": 671, "kind": "say", "msg": "Sven to Luca: \"Take 1 grain, Luca. I have enough.\"", "who": 3, "to": 11, "topic": "share"}
+{"tick": 676, "kind": "propose", "msg": "Finn proposes a custom: 'rest from the fields on market days' (c16, a variant of 'rest from the fields on rest days' (c3))", "who": 6, "custom": 16, "parent": 3, "do": "rest", "when": "marketday", "where": "home", "amount": 3, "by_model": false}
+{"tick": 676, "kind": "say", "msg": "Finn: \"Listen. From now on, let's rest from the fields on market days.\"", "who": 6, "to": null, "topic": "propose"}
+{"tick": 676, "kind": "adopt", "msg": "Finn keeps 'rest from the fields on market days' now (c16, 1 keep it)", "who": 6, "custom": 16, "source": null}
+{"tick": 685, "kind": "adopt", "msg": "Luca keeps 'gather at the well at dusk' now (c2, 12 keep it)", "who": 11, "custom": 2, "source": 0}
+{"tick": 685, "kind": "adopt", "msg": "Quinn keeps 'share grain in the square on market days' now (c8, 7 keep it)", "who": 10, "custom": 8, "source": 4}
+{"tick": 690, "kind": "circles", "msg": "circles of friends now: Rosa, Hana, Ada, Sven, Jonas, Finn, Chen, Noor, Dov", "circles": [[0, 1, 2, 3, 4, 6, 7, 8, 9]]}
+{"tick": 695, "kind": "manager_release", "msg": "Jonas releases 1 surplus grain to hungry Edda (predicted delta -0.418)", "who": 4, "target": 12, "amount": 1, "pred_delta": -0.4185}
+{"tick": 695, "kind": "say", "msg": "Jonas to Edda: \"Take 1 grain, Edda. I have enough.\"", "who": 4, "to": 12, "topic": "share"}
+{"tick": 695, "kind": "manager_release", "msg": "Chen releases 2 surplus grain to hungry Luca (predicted delta -0.660)", "who": 7, "target": 11, "amount": 2, "pred_delta": -0.6597}
+{"tick": 695, "kind": "say", "msg": "Chen to Luca: \"Take 2 grain, Luca. I have enough.\"", "who": 7, "to": 11, "topic": "share"}
+{"tick": 708, "kind": "adopt", "msg": "Dov keeps 'rest from the fields on rest days' now (c3, 7 keep it)", "who": 9, "custom": 3, "source": 8}
+{"tick": 708, "kind": "adopt", "msg": "Dov keeps 'share grain in the square on market days' now (c8, 8 keep it)", "who": 9, "custom": 8, "source": 6}
+{"tick": 709, "kind": "propose", "msg": "Jonas proposes a custom: 'bring 2 grain to the granary in autumn' (c17, a variant of 'bring 2 grain to the granary at dusk' (c10))", "who": 4, "custom": 17, "parent": 10, "do": "store", "when": "autumn", "where": "granary", "amount": 2, "by_model": false}
+{"tick": 709, "kind": "say", "msg": "Jonas: \"Listen. From now on, let's bring 2 grain to the granary in autumn.\"", "who": 4, "to": null, "topic": "propose"}
+{"tick": 709, "kind": "adopt", "msg": "Jonas keeps 'bring 2 grain to the granary in autumn' now (c17, 1 keep it)", "who": 4, "custom": 17, "source": null}
+{"tick": 709, "kind": "adopt", "msg": "Dov keeps 'bring 2 grain to the granary in autumn' now (c17, 2 keep it)", "who": 9, "custom": 17, "source": 4}
+{"tick": 709, "kind": "adopt", "msg": "Finn keeps 'bring 2 grain to the granary in autumn' now (c17, 3 keep it)", "who": 6, "custom": 17, "source": 4}
+{"tick": 709, "kind": "adopt", "msg": "Noor keeps 'bring 2 grain to the granary in autumn' now (c17, 4 keep it)", "who": 8, "custom": 17, "source": 4}
+{"tick": 709, "kind": "adopt", "msg": "Chen keeps 'bring 2 grain to the granary in autumn' now (c17, 5 keep it)", "who": 7, "custom": 17, "source": 4}
+{"tick": 709, "kind": "adopt", "msg": "Quinn keeps 'bring 2 grain to the granary in autumn' now (c17, 6 keep it)", "who": 10, "custom": 17, "source": 4}
+{"tick": 709, "kind": "spread", "msg": "Dov, Finn, Noor, Chen, Quinn take it up at once (c17)", "custom": 17, "n": 5}
+{"tick": 714, "kind": "drop", "msg": "Luca gives up 'give every newcomer 2 grain' (c14): nobody else keeps it", "who": 11, "custom": 14}
+{"tick": 714, "kind": "majority", "msg": "most of the town keeps 'share grain in the square on market days' now: 8 of 14 (c8)", "custom": 8, "n": 8, "population": 14}
+{"tick": 714, "kind": "abandon", "msg": "nobody keeps 'give every newcomer 2 grain' any more (c14, lived 6 days, at most 1 kept it)", "custom": 14}
+{"tick": 733, "kind": "adopt", "msg": "Rosa keeps 'bring 2 grain to the granary in autumn' now (c17, 7 keep it)", "who": 0, "custom": 17, "source": 7}
+{"tick": 735, "kind": "manager_release", "msg": "Noor releases 1 surplus grain to hungry Luca (predicted delta -0.432)", "who": 8, "target": 11, "amount": 1, "pred_delta": -0.4318}
+{"tick": 735, "kind": "say", "msg": "Noor to Luca: \"Take 1 grain, Luca. I have enough.\"", "who": 8, "to": 11, "topic": "share"}
+{"tick": 735, "kind": "manager_release", "msg": "Hana releases 2 surplus grain to hungry Luca (predicted delta -0.647)", "who": 1, "target": 11, "amount": 2, "pred_delta": -0.6468}
+{"tick": 735, "kind": "say", "msg": "Hana to Luca: \"Take 2 grain, Luca. I have enough.\"", "who": 1, "to": 11, "topic": "share"}
+{"tick": 738, "kind": "drop", "msg": "Edda gives up 'share grain at the market on rest days' (c11): nobody else keeps it", "who": 12, "custom": 11}
+{"tick": 738, "kind": "abandon", "msg": "nobody keeps 'share grain at the market on rest days' any more (c11, lived 12 days, at most 1 kept it)", "custom": 11}
+{"tick": 738, "kind": "circles", "msg": "circles of friends now: Rosa, Hana, Ada, Sven, Jonas, Finn, Chen, Noor, Dov, Quinn, Edda", "circles": [[0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 12]]}
+{"tick": 751, "kind": "adopt", "msg": "Luca keeps 'share grain in the square on market days' now (c8, 9 keep it)", "who": 11, "custom": 8, "source": 9}
+{"tick": 751, "kind": "adopt", "msg": "Yara keeps 'share grain in the square on market days' now (c8, 10 keep it)", "who": 13, "custom": 8, "source": 0}
+{"tick": 762, "kind": "record", "msg": "the granary holds 40 grain, the most yet", "n": 40}
+{"tick": 762, "kind": "season", "msg": "spring of year 2: 14 people, 12 customs, most kept: 'gather at the well at dusk' (12 of 14), 88 grain in store, mean trust +0.16", "season": "spring", "year": 2}
+{"tick": 781, "kind": "adopt", "msg": "Noor keeps 'share grain in the square on market days' now (c8, 11 keep it)", "who": 8, "custom": 8, "source": 4}
+{"tick": 796, "kind": "hunger", "msg": "Yara has run out of food (0 grain, 3 coins)", "who": 13}
+{"tick": 799, "kind": "propose", "msg": "Finn proposes a custom: 'share grain at the well at dawn' (c18)", "who": 6, "custom": 18, "parent": null, "do": "share", "when": "dawn", "where": "well", "amount": 2, "by_model": false}
+{"tick": 799, "kind": "say", "msg": "Finn: \"Listen. From now on, let's share grain at the well at dawn.\"", "who": 6, "to": null, "topic": "propose"}
+{"tick": 799, "kind": "adopt", "msg": "Finn keeps 'share grain at the well at dawn' now (c18, 1 keep it)", "who": 6, "custom": 18, "source": null}
+{"tick": 807, "kind": "adopt", "msg": "Edda keeps 'rest from the fields on rest days' now (c3, 8 keep it)", "who": 12, "custom": 3, "source": 2}
+{"tick": 808, "kind": "hunger", "msg": "Ada has run out of food (0 grain, 19 coins)", "who": 2}
+{"tick": 809, "kind": "hunger", "msg": "Finn has run out of food (0 grain, 4 coins)", "who": 6}
+{"tick": 810, "kind": "record", "msg": "'gather at the market at dusk' has lasted 32 days, the longest yet (c1)", "custom": 1, "days": 32}
+{"tick": 819, "kind": "propose", "msg": "Sven proposes a custom: 'gather in the square at dusk' (c19, a variant of 'gather at the market at dusk' (c1))", "who": 3, "custom": 19, "parent": 1, "do": "gather", "when": "dusk", "where": "square", "amount": 1, "by_model": false}
+{"tick": 819, "kind": "say", "msg": "Sven: \"Here's an idea: we gather in the square at dusk.\"", "who": 3, "to": null, "topic": "propose"}
+{"tick": 819, "kind": "adopt", "msg": "Sven keeps 'gather in the square at dusk' now (c19, 1 keep it)", "who": 3, "custom": 19, "source": null}
+{"tick": 825, "kind": "manager_quiet", "msg": "Rosa pauses instead of talk (predicted dukkha delta +0.000)", "who": 0, "avoided": "talk", "pred_delta": 0.0}
+{"tick": 830, "kind": "hunger", "msg": "Quinn has run out of food (0 grain, 10 coins)", "who": 10}
+{"tick": 838, "kind": "leave", "msg": "Ada leaves town on the east road: to find food elsewhere", "who": 2}
+{"tick": 840, "kind": "leave", "msg": "Sven leaves town on the east road: to find food elsewhere", "who": 3}
+{"tick": 843, "kind": "death", "msg": "Yara dies of hunger at 34, after 15 days in town; Hana inherits 0 grain and 3 coins", "who": 13, "cause": "hunger"}
+{"tick": 858, "kind": "majority", "msg": "most of the town keeps 'bring 2 grain to the granary in autumn' now: 7 of 11 (c17)", "custom": 17, "n": 7, "population": 11}
+{"tick": 858, "kind": "abandon", "msg": "nobody keeps 'gather in the square at dusk' any more (c19, lived 1 day, at most 1 kept it)", "custom": 19}
+{"tick": 858, "kind": "circles", "msg": "circles of friends now: Rosa, Hana, Jonas, Finn, Chen, Noor, Dov, Quinn, Edda", "circles": [[0, 1, 4, 6, 7, 8, 9, 10, 12]]}
+{"tick": 868, "kind": "hunger", "msg": "Dov has run out of food (0 grain, 16 coins)", "who": 9}
+{"tick": 875, "kind": "hunger", "msg": "Quinn has run out of food (0 grain, 10 coins)", "who": 10}
+{"tick": 876, "kind": "adopt", "msg": "Rosa keeps 'bring 2 grain to the granary at dusk' now (c10, 3 keep it)", "who": 0, "custom": 10, "source": 12}
+{"tick": 885, "kind": "hunger", "msg": "Jonas has run out of food (0 grain, 4 coins)", "who": 4}
+{"tick": 896, "kind": "hunger", "msg": "Mei has run out of food (0 grain, 15 coins)", "who": 5}
+{"tick": 896, "kind": "propose", "msg": "Finn proposes a custom: 'gather in the square at dusk' (c20, a variant of 'gather at the market at dusk' (c1))", "who": 6, "custom": 20, "parent": 1, "do": "gather", "when": "dusk", "where": "square", "amount": 1, "by_model": false}
+{"tick": 896, "kind": "say", "msg": "Finn: \"What if we gather in the square at dusk?\"", "who": 6, "to": null, "topic": "propose"}
+{"tick": 896, "kind": "adopt", "msg": "Finn keeps 'gather in the square at dusk' now (c20, 1 keep it)", "who": 6, "custom": 20, "source": null}
+{"tick": 906, "kind": "drop", "msg": "Finn gives up 'rest from the fields on market days' (c16): nobody else keeps it", "who": 6, "custom": 16}
+{"tick": 906, "kind": "abandon", "msg": "nobody keeps 'rest from the fields on market days' any more (c16, lived 9 days, at most 1 kept it)", "custom": 16}
+{"tick": 915, "kind": "death", "msg": "Dov dies of hunger at 27, after 38 days in town; Finn inherits 0 grain and 16 coins", "who": 9, "cause": "hunger"}
+{"tick": 918, "kind": "hunger", "msg": "Noor has run out of food (0 grain, 10 coins)", "who": 8}
+{"tick": 922, "kind": "death", "msg": "Quinn dies of hunger at 37, after 27 days in town; Noor inherits 0 grain and 10 coins", "who": 10, "cause": "hunger"}
+{"tick": 923, "kind": "propose", "msg": "Noor proposes a custom: 'share grain at the market at dawn' (c21)", "who": 8, "custom": 21, "parent": null, "do": "share", "when": "dawn", "where": "market", "amount": 3, "by_model": false}
+{"tick": 923, "kind": "say", "msg": "Noor: \"Listen. From now on, let's share grain at the market at dawn.\"", "who": 8, "to": null, "topic": "propose"}
+{"tick": 923, "kind": "adopt", "msg": "Noor keeps 'share grain at the market at dawn' now (c21, 1 keep it)", "who": 8, "custom": 21, "source": null}
+{"tick": 924, "kind": "hunger", "msg": "Hana has run out of food (0 grain, 7 coins)", "who": 1}
+{"tick": 930, "kind": "circles", "msg": "circles of friends now: Rosa, Hana, Jonas, Finn, Chen, Noor, Edda", "circles": [[0, 1, 4, 6, 7, 8, 12]]}
+{"tick": 931, "kind": "hunger", "msg": "Jonas has run out of food (0 grain, 4 coins)", "who": 4}
+{"tick": 938, "kind": "hunger", "msg": "Edda has run out of food (0 grain, 1 coins)", "who": 12}
+{"tick": 940, "kind": "hunger", "msg": "Rosa has run out of food (0 grain, 6 coins)", "who": 0}
+{"tick": 943, "kind": "death", "msg": "Mei dies of hunger at 57, after 39 days in town; Luca inherits 0 grain and 15 coins", "who": 5, "cause": "hunger"}
+{"tick": 947, "kind": "manager_release", "msg": "Luca releases 1 surplus grain to hungry Rosa (predicted delta -0.397)", "who": 11, "target": 0, "amount": 1, "pred_delta": -0.3967}
+{"tick": 947, "kind": "say", "msg": "Luca to Rosa: \"Take 1 grain, Rosa. I have enough.\"", "who": 11, "to": 0, "topic": "share"}
+{"tick": 954, "kind": "drop", "msg": "Finn gives up 'share grain at the well at dawn' (c18): nobody else keeps it", "who": 6, "custom": 18}
+{"tick": 954, "kind": "abandon", "msg": "nobody keeps 'bring a grain to the granary at dusk' any more (c15, lived 12 days, at most 2 kept it)", "custom": 15}
+{"tick": 954, "kind": "abandon", "msg": "nobody keeps 'share grain at the well at dawn' any more (c18, lived 6 days, at most 1 kept it)", "custom": 18}
+{"tick": 954, "kind": "circles", "msg": "circles of friends now: Rosa, Hana, Jonas, Finn, Chen, Noor, Luca, Edda", "circles": [[0, 1, 4, 6, 7, 8, 11, 12]]}
+{"tick": 954, "kind": "season", "msg": "summer of year 2: 8 people, 12 customs, most kept: 'gather at the well at dusk' (8 of 8), 39 grain in store, mean trust +0.37", "season": "summer", "year": 2}
+{"tick": 965, "kind": "adopt", "msg": "Hana keeps 'share grain in the square on market days' now (c8, 7 keep it)", "who": 1, "custom": 8, "source": 12}
+{"tick": 978, "kind": "drop", "msg": "Hana gives up 'gather at the market at dusk' (c1): nobody else keeps it", "who": 1, "custom": 1}
+{"tick": 978, "kind": "drop", "msg": "Finn gives up 'gather in the square at dusk' (c20): nobody else keeps it", "who": 6, "custom": 20}
+{"tick": 978, "kind": "abandon", "msg": "nobody keeps 'gather at the market at dusk' any more (c1, lived 39 days, at most 3 kept it)", "custom": 1}
+{"tick": 978, "kind": "abandon", "msg": "nobody keeps 'gather in the square at dusk' any more (c20, lived 3 days, at most 1 kept it)", "custom": 20}
+{"tick": 996, "kind": "adopt", "msg": "Rosa keeps 'bring a grain to the granary in autumn' now (c4, 3 keep it)", "who": 0, "custom": 4, "source": 6}
+{"tick": 1026, "kind": "drop", "msg": "Noor gives up 'share grain at the market at dawn' (c21): nobody else keeps it", "who": 8, "custom": 21}
+{"tick": 1026, "kind": "abandon", "msg": "nobody keeps 'share grain at the market at dawn' any more (c21, lived 4 days, at most 1 kept it)", "custom": 21}
+{"tick": 1033, "kind": "propose", "msg": "Finn proposes a custom: 'gather at the market at dusk' (c22, a variant of 'gather at the well at dusk' (c2))", "who": 6, "custom": 22, "parent": 2, "do": "gather", "when": "dusk", "where": "market", "amount": 1, "by_model": false}
+{"tick": 1033, "kind": "say", "msg": "Finn: \"What if we gather at the market at dusk?\"", "who": 6, "to": null, "topic": "propose"}
+{"tick": 1033, "kind": "adopt", "msg": "Finn keeps 'gather at the market at dusk' now (c22, 1 keep it)", "who": 6, "custom": 22, "source": null}
+{"tick": 1035, "kind": "arrive", "msg": "Goran (set in their ways, hard-working) walks in on the east road with 6 grain", "who": 14}
+{"tick": 1036, "kind": "adopt", "msg": "Noor keeps 'gather at the market at dusk' now (c22, 2 keep it)", "who": 8, "custom": 22, "source": null}
+{"tick": 1037, "kind": "say", "msg": "Hana to Goran: \"You'll like it here, Goran.\"", "who": 1, "to": 14, "topic": "welcome"}
+{"tick": 1037, "kind": "say", "msg": "Jonas to Goran: \"Welcome, Goran. Take this.\"", "who": 4, "to": 14, "topic": "welcome"}
+{"tick": 1059, "kind": "adopt", "msg": "Wren keeps 'gather at the market at dusk' now (c22, 3 keep it)", "who": 15, "custom": 22, "source": null}
+{"tick": 1059, "kind": "arrive", "msg": "Wren (solitary, idle) walks in on the east road with 6 grain, bringing a custom from home: 'gather at the market at dusk' (c22)", "who": 15}
+{"tick": 1061, "kind": "say", "msg": "Jonas to Wren: \"You'll like it here, Wren.\"", "who": 4, "to": 15, "topic": "welcome"}
+{"tick": 1062, "kind": "say", "msg": "Hana to Wren: \"Welcome, Wren. Take this.\"", "who": 1, "to": 15, "topic": "welcome"}
+{"tick": 1082, "kind": "adopt", "msg": "Wren keeps 'bring 2 grain to the granary in autumn' now (c17, 6 keep it)", "who": 15, "custom": 17, "source": 7}
+{"tick": 1089, "kind": "adopt", "msg": "Noor keeps 'share grain at the well at dawn' now (c5, 6 keep it)", "who": 8, "custom": 5, "source": 6}
+{"tick": 1116, "kind": "adopt", "msg": "Wren keeps 'bring a grain to the granary in autumn' now (c4, 4 keep it)", "who": 15, "custom": 4, "source": 6}
+{"tick": 1131, "kind": "arrive", "msg": "Kaia (independent, solitary) walks in on the east road with 2 grain", "who": 16}
+{"tick": 1133, "kind": "say", "msg": "Jonas to Kaia: \"Welcome to town, Kaia.\"", "who": 4, "to": 16, "topic": "welcome"}
+{"tick": 1146, "kind": "season", "msg": "autumn of year 2: 11 people, 10 customs, most kept: 'gather at the well at dusk' (8 of 11), 157 grain in store, mean trust +0.24", "season": "autumn", "year": 2}
+{"tick": 1154, "kind": "say", "msg": "Hana to Kaia: \"Welcome to town, Kaia.\"", "who": 1, "to": 16, "topic": "welcome"}
+{"tick": 1189, "kind": "adopt", "msg": "Goran keeps 'gather at the well at dusk' now (c2, 9 keep it)", "who": 14, "custom": 2, "source": 7}
+{"tick": 1189, "kind": "adopt", "msg": "Edda keeps 'bring 2 grain to the granary in autumn' now (c17, 7 keep it)", "who": 12, "custom": 17, "source": 6}
+{"tick": 1218, "kind": "record", "msg": "the granary holds 63 grain, the most yet", "n": 63}
+{"tick": 1236, "kind": "adopt", "msg": "Chen keeps 'rest from the fields on rest days' now (c3, 6 keep it)", "who": 7, "custom": 3, "source": 0}
+{"tick": 1238, "kind": "propose", "msg": "Luca proposes a custom: 'close the market in winter' (c23)", "who": 11, "custom": 23, "parent": null, "do": "no_trade", "when": "winter", "where": "market", "amount": 2, "by_model": false}
+{"tick": 1238, "kind": "say", "msg": "Luca: \"Listen. From now on, let's close the market in winter.\"", "who": 11, "to": null, "topic": "propose"}
+{"tick": 1238, "kind": "adopt", "msg": "Luca keeps 'close the market in winter' now (c23, 1 keep it)", "who": 11, "custom": 23, "source": null}
+{"tick": 1260, "kind": "adopt", "msg": "Luca keeps 'rest from the fields on rest days' now (c3, 7 keep it)", "who": 11, "custom": 3, "source": 12}
+{"tick": 1261, "kind": "adopt", "msg": "Jonas keeps 'bring 2 grain to the granary at dusk' now (c10, 4 keep it)", "who": 4, "custom": 10, "source": 0}
+{"tick": 1274, "kind": "propose", "msg": "Hana proposes a custom: 'share grain at the well in winter' (c24)", "who": 1, "custom": 24, "parent": null, "do": "share", "when": "winter", "where": "well", "amount": 1, "by_model": false}
+{"tick": 1274, "kind": "say", "msg": "Hana: \"What if we share grain at the well in winter?\"", "who": 1, "to": null, "topic": "propose"}
+{"tick": 1274, "kind": "adopt", "msg": "Hana keeps 'share grain at the well in winter' now (c24, 1 keep it)", "who": 1, "custom": 24, "source": null}
+{"tick": 1280, "kind": "adopt", "msg": "Finn keeps 'give every newcomer a grain' now (c13, 3 keep it)", "who": 6, "custom": 13, "source": null}
+{"tick": 1290, "kind": "record", "msg": "the granary holds 79 grain, the most yet", "n": 79}
+{"tick": 1308, "kind": "adopt", "msg": "Hana keeps 'rest from the fields on rest days' now (c3, 8 keep it)", "who": 1, "custom": 3, "source": 8}
+{"tick": 1314, "kind": "record", "msg": "the granary holds 97 grain, the most yet", "n": 97}
+{"tick": 1323, "kind": "adopt", "msg": "Bram keeps 'gather at the well at dawn' now (c25, 1 keep it)", "who": 17, "custom": 25, "source": null}
+{"tick": 1323, "kind": "arrive", "msg": "Bram (calm, generous) walks in on the east road with 4 grain, bringing a custom from home: 'gather at the well at dawn' (c25)", "who": 17}
+{"tick": 1324, "kind": "say", "msg": "Hana to Bram: \"You'll like it here, Bram.\"", "who": 1, "to": 17, "topic": "welcome"}
+{"tick": 1333, "kind": "adopt", "msg": "Bram keeps 'gather at the well at dusk' now (c2, 10 keep it)", "who": 17, "custom": 2, "source": 12}
+{"tick": 1338, "kind": "drop", "msg": "Luca gives up 'close the market in winter' (c23): nobody else keeps it", "who": 11, "custom": 23}
+{"tick": 1338, "kind": "abandon", "msg": "nobody keeps 'close the market in winter' any more (c23, lived 4 days, at most 1 kept it)", "custom": 23}
+{"tick": 1338, "kind": "season", "msg": "winter of year 2: 12 people, 12 customs, most kept: 'gather at the well at dusk' (10 of 12), 194 grain in store, mean trust +0.23", "season": "winter", "year": 2}
+{"tick": 1343, "kind": "say", "msg": "Finn to Bram: \"Welcome to town, Bram.\"", "who": 6, "to": 17, "topic": "welcome"}
+{"tick": 1345, "kind": "adopt", "msg": "Kaia keeps 'bring 2 grain to the granary in autumn' now (c17, 8 keep it)", "who": 16, "custom": 17, "source": null}
+{"tick": 1345, "kind": "adopt", "msg": "Luca keeps 'bring 2 grain to the granary in autumn' now (c17, 9 keep it)", "who": 11, "custom": 17, "source": 16}
+{"tick": 1349, "kind": "adopt", "msg": "Luca keeps 'give every newcomer a grain' now (c13, 4 keep it)", "who": 11, "custom": 13, "source": null}
+{"tick": 1386, "kind": "drop", "msg": "Hana gives up 'share grain at the well in winter' (c24): nobody else keeps it", "who": 1, "custom": 24}
+{"tick": 1386, "kind": "abandon", "msg": "nobody keeps 'share grain at the well in winter' any more (c24, lived 4 days, at most 1 kept it)", "custom": 24}
+{"tick": 1396, "kind": "adopt", "msg": "Noor keeps 'bring 2 grain to the granary at dusk' now (c10, 5 keep it)", "who": 8, "custom": 10, "source": 12}
+{"tick": 1399, "kind": "adopt", "msg": "Luca keeps 'greet everyone we pass' now (c6, 4 keep it)", "who": 11, "custom": 6, "source": 7}
+{"tick": 1422, "kind": "adopt", "msg": "Goran keeps 'share grain in the square on market days' now (c8, 8 keep it)", "who": 14, "custom": 8, "source": 12}
+{"tick": 1429, "kind": "adopt", "msg": "Goran keeps 'bring 2 grain to the granary in autumn' now (c17, 10 keep it)", "who": 14, "custom": 17, "source": 16}
+{"tick": 1434, "kind": "circles", "msg": "circles of friends now: Rosa, Hana, Jonas, Finn, Chen, Noor, Luca, Edda, Goran", "circles": [[0, 1, 4, 6, 7, 8, 11, 12, 14]]}
+{"tick": 1448, "kind": "adopt", "msg": "Noor keeps 'give every newcomer a grain' now (c13, 5 keep it)", "who": 8, "custom": 13, "source": null}
+{"tick": 1450, "kind": "hunger", "msg": "Luca has run out of food (0 grain, 1 coins)", "who": 11}
+{"tick": 1474, "kind": "hunger", "msg": "Bram has run out of food (0 grain, 3 coins)", "who": 17}
+{"tick": 1479, "kind": "hunger", "msg": "Finn has run out of food (0 grain, 17 coins)", "who": 6}
+{"tick": 1490, "kind": "adopt", "msg": "Kaia keeps 'bring a grain to the granary in autumn' now (c4, 5 keep it)", "who": 16, "custom": 4, "source": 15}
+{"tick": 1518, "kind": "adopt", "msg": "Jonas keeps 'greet everyone we pass' now (c6, 5 keep it)", "who": 4, "custom": 6, "source": null}
+{"tick": 1518, "kind": "adopt", "msg": "Goran keeps 'greet everyone we pass' now (c6, 6 keep it)", "who": 14, "custom": 6, "source": 4}
+{"tick": 1519, "kind": "propose", "msg": "Bram proposes a custom: 'share grain in the square on market days' (c26, a variant of 'share grain in the square on market days' (c8))", "who": 17, "custom": 26, "parent": 8, "do": "share", "when": "marketday", "where": "square", "amount": 3, "by_model": false}
+{"tick": 1519, "kind": "say", "msg": "Bram: \"Here's an idea: we share grain in the square on market days.\"", "who": 17, "to": null, "topic": "propose"}
+{"tick": 1519, "kind": "adopt", "msg": "Bram keeps 'share grain in the square on market days' now (c26, 1 keep it)", "who": 17, "custom": 26, "source": null}
+{"tick": 1521, "kind": "death", "msg": "Bram dies of hunger at 27, after 8 days in town; Hana inherits 0 grain and 3 coins", "who": 17, "cause": "hunger"}
+{"tick": 1521, "kind": "adopt", "msg": "Hana keeps 'bring 2 grain to the granary in autumn' now (c17, 11 keep it)", "who": 1, "custom": 17, "source": null}
+{"tick": 1525, "kind": "adopt", "msg": "Chen keeps 'bring 2 grain to the granary at dusk' now (c10, 6 keep it)", "who": 7, "custom": 10, "source": 11}
+{"tick": 1525, "kind": "adopt", "msg": "Wren keeps 'bring 2 grain to the granary at dusk' now (c10, 7 keep it)", "who": 15, "custom": 10, "source": 8}
+{"tick": 1530, "kind": "majority", "msg": "most of the town keeps 'greet everyone we pass' now: 6 of 11 (c6)", "custom": 6, "n": 6, "population": 11}
+{"tick": 1530, "kind": "majority", "msg": "most of the town keeps 'bring 2 grain to the granary at dusk' now: 7 of 11 (c10)", "custom": 10, "n": 7, "population": 11}
+{"tick": 1530, "kind": "abandon", "msg": "nobody keeps 'gather at the well at dawn' any more (c25, lived 8 days, at most 1 kept it)", "custom": 25}
+{"tick": 1530, "kind": "abandon", "msg": "nobody keeps 'share grain in the square on market days' any more (c26, lived 0 days, at most 0 kept it)", "custom": 26}
+{"tick": 1530, "kind": "season", "msg": "spring of year 3: 11 people, 10 customs, most kept: 'bring 2 grain to the granary in autumn' (11 of 11), 87 grain in store, mean trust +0.36", "season": "spring", "year": 3}
+{"tick": 1533, "kind": "hunger", "msg": "Finn has run out of food (0 grain, 17 coins)", "who": 6}
+{"tick": 1560, "kind": "hunger", "msg": "Jonas has run out of food (0 grain, 1 coins)", "who": 4}
+{"tick": 1561, "kind": "propose", "msg": "Edda proposes a custom: 'gather at the graveyard when someone dies' (c27)", "who": 12, "custom": 27, "parent": null, "do": "mourn", "when": "death", "where": "graveyard", "amount": 1, "by_model": false}
+{"tick": 1561, "kind": "say", "msg": "Edda: \"Listen. From now on, let's gather at the graveyard when someone dies.\"", "who": 12, "to": null, "topic": "propose"}
+{"tick": 1561, "kind": "adopt", "msg": "Edda keeps 'gather at the graveyard when someone dies' now (c27, 1 keep it)", "who": 12, "custom": 27, "source": null}
+{"tick": 1573, "kind": "hunger", "msg": "Chen has run out of food (0 grain, 15 coins)", "who": 7}
+{"tick": 1575, "kind": "hunger", "msg": "Kaia has run out of food (0 grain, 23 coins)", "who": 16}
+{"tick": 1578, "kind": "record", "msg": "'gather at the well at dusk' has lasted 64 days, the longest yet (c2)", "custom": 2, "days": 64}
+{"tick": 1580, "kind": "hunger", "msg": "Finn has run out of food (0 grain, 17 coins)", "who": 6}
+{"tick": 1585, "kind": "hunger", "msg": "Noor has run out of food (0 grain, 3 coins)", "who": 8}
+{"tick": 1596, "kind": "adopt", "msg": "Luca keeps 'bring a grain to the granary in autumn' now (c4, 6 keep it)", "who": 11, "custom": 4, "source": 0}
+{"tick": 1597, "kind": "adopt", "msg": "Edda keeps 'bring a grain to the granary in autumn' now (c4, 7 keep it)", "who": 12, "custom": 4, "source": 11}
+{"tick": 1601, "kind": "hunger", "msg": "Hana has run out of food (0 grain, 4 coins)", "who": 1}
+{"tick": 1602, "kind": "majority", "msg": "most of the town keeps 'bring a grain to the granary in autumn' now: 7 of 11 (c4)", "custom": 4, "n": 7, "population": 11}
+{"tick": 1603, "kind": "hunger", "msg": "Wren has run out of food (0 grain, 4 coins)", "who": 15}
+{"tick": 1620, "kind": "hunger", "msg": "Kaia has run out of food (0 grain, 23 coins)", "who": 16}
+{"tick": 1620, "kind": "death", "msg": "Chen dies of hunger at 66, after 67 days in town; Hana inherits 0 grain and 15 coins", "who": 7, "cause": "hunger"}
+{"tick": 1622, "kind": "propose", "msg": "Hana proposes a custom: 'gather at the market on rest days' (c28, a variant of 'gather at the market at dusk' (c22))", "who": 1, "custom": 28, "parent": 22, "do": "gather", "when": "restday", "where": "market", "amount": 1, "by_model": false}
+{"tick": 1622, "kind": "say", "msg": "Hana: \"Here's an idea: we gather at the market on rest days.\"", "who": 1, "to": null, "topic": "propose"}
+{"tick": 1622, "kind": "adopt", "msg": "Hana keeps 'gather at the market on rest days' now (c28, 1 keep it)", "who": 1, "custom": 28, "source": null}
+{"tick": 1622, "kind": "adopt", "msg": "Kaia keeps 'gather at the market on rest days' now (c28, 2 keep it)", "who": 16, "custom": 28, "source": 1}
+{"tick": 1622, "kind": "spread", "msg": "Kaia takes it up at once (c28)", "custom": 28, "n": 1}
+{"tick": 1626, "kind": "circles", "msg": "circles of friends now: Rosa, Hana, Jonas, Finn, Noor, Luca, Edda, Goran", "circles": [[0, 1, 4, 6, 8, 11, 12, 14]]}
+{"tick": 1629, "kind": "hunger", "msg": "Finn has run out of food (0 grain, 17 coins)", "who": 6}
+{"tick": 1636, "kind": "hunger", "msg": "Luca has run out of food (0 grain, 1 coins)", "who": 11}
+{"tick": 1643, "kind": "hunger", "msg": "Goran has run out of food (0 grain, 37 coins)", "who": 14}
+{"tick": 1648, "kind": "death", "msg": "Hana dies of hunger at 54, after 68 days in town; Finn inherits 0 grain and 19 coins", "who": 1, "cause": "hunger"}
+{"tick": 1650, "kind": "drop", "msg": "Edda gives up 'gather at the graveyard when someone dies' (c27): nobody else keeps it", "who": 12, "custom": 27}
+{"tick": 1650, "kind": "abandon", "msg": "nobody keeps 'gather at the graveyard when someone dies' any more (c27, lived 3 days, at most 1 kept it)", "custom": 27}
+{"tick": 1650, "kind": "circles", "msg": "circles of friends now: Rosa, Jonas, Finn, Noor, Luca, Edda, Goran", "circles": [[0, 4, 6, 8, 11, 12, 14]]}
+{"tick": 1650, "kind": "death", "msg": "Wren dies of hunger at 32, after 24 days in town; Noor inherits 0 grain and 4 coins", "who": 15, "cause": "hunger"}
+{"tick": 1667, "kind": "death", "msg": "Kaia dies of hunger at 37, after 22 days in town; Jonas inherits 0 grain and 23 coins", "who": 16, "cause": "hunger"}
+{"tick": 1674, "kind": "majority", "msg": "most of the town keeps 'give every newcomer a grain' now: 4 of 7 (c13)", "custom": 13, "n": 4, "population": 7}
+{"tick": 1674, "kind": "abandon", "msg": "nobody keeps 'gather at the market on rest days' any more (c28, lived 2 days, at most 2 kept it)", "custom": 28}
+{"tick": 1680, "kind": "hunger", "msg": "Luca has run out of food (0 grain, 1 coins)", "who": 11}
+{"tick": 1690, "kind": "death", "msg": "Goran dies of hunger at 27, after 27 days in town; Jonas inherits 0 grain and 37 coins", "who": 14, "cause": "hunger"}
+{"tick": 1694, "kind": "hunger", "msg": "Noor has run out of food (0 grain, 7 coins)", "who": 8}
+{"tick": 1698, "kind": "circles", "msg": "circles of friends now: Rosa, Jonas, Finn, Noor, Luca, Edda", "circles": [[0, 4, 6, 8, 11, 12]]}
+{"tick": 1698, "kind": "record", "msg": "Jonas is the richest anyone has been: 61 coins and 7 grain", "who": 4}
+{"tick": 1722, "kind": "season", "msg": "summer of year 3: 6 people, 10 customs, most kept: 'gather at the well at dusk' (6 of 6), 71 grain in store, mean trust +0.73", "season": "summer", "year": 3}
+{"tick": 1732, "kind": "adopt", "msg": "Jonas keeps 'bring a grain to the granary in autumn' now (c4, 6 keep it)", "who": 4, "custom": 4, "source": 11}
+{"tick": 1803, "kind": "propose", "msg": "Luca proposes a custom: 'close the market on rest days' (c29)", "who": 11, "custom": 29, "parent": null, "do": "no_trade", "when": "restday", "where": "market", "amount": 3, "by_model": false}
+{"tick": 1803, "kind": "say", "msg": "Luca: \"Here's an idea: we close the market on rest days.\"", "who": 11, "to": null, "topic": "propose"}
+{"tick": 1803, "kind": "adopt", "msg": "Luca keeps 'close the market on rest days' now (c29, 1 keep it)", "who": 11, "custom": 29, "source": null}
+{"tick": 1827, "kind": "arrive", "msg": "Yusuf (generous, curious) walks in on the east road with 2 grain", "who": 18}
+{"tick": 1828, "kind": "say", "msg": "Noor to Yusuf: \"Welcome, Yusuf. Take this.\"", "who": 8, "to": 18, "topic": "welcome"}
+{"tick": 1828, "kind": "say", "msg": "Finn to Yusuf: \"You'll like it here, Yusuf.\"", "who": 6, "to": 18, "topic": "welcome"}
+{"tick": 1829, "kind": "say", "msg": "Luca to Yusuf: \"Welcome, Yusuf. Take this.\"", "who": 11, "to": 18, "topic": "welcome"}
+{"tick": 1829, "kind": "say", "msg": "Jonas to Yusuf: \"Welcome, Yusuf. Take this.\"", "who": 4, "to": 18, "topic": "welcome"}
+{"tick": 1875, "kind": "arrive", "msg": "Zara (independent, idle) walks in on the east road with 2 grain", "who": 19}
+{"tick": 1884, "kind": "say", "msg": "Finn to Zara: \"Welcome to town, Zara.\"", "who": 6, "to": 19, "topic": "welcome"}
+{"tick": 1885, "kind": "adopt", "msg": "Yusuf keeps 'gather at the well at dusk' now (c2, 7 keep it)", "who": 18, "custom": 2, "source": 4}
+{"tick": 1890, "kind": "fade", "msg": "'greet everyone we pass' has lost its hold: 3 of 8 still keep it (c6)", "custom": 6, "n": 3, "population": 8}
+{"tick": 1899, "kind": "adopt", "msg": "Vera keeps 'rest from the fields on rest days' now (c3, 7 keep it)", "who": 20, "custom": 3, "source": null}
+{"tick": 1899, "kind": "arrive", "msg": "Vera (set in their ways, solitary) walks in on the east road with 6 grain, bringing a custom from home: 'rest from the fields on rest days' (c3)", "who": 20}
+{"tick": 1900, "kind": "say", "msg": "Noor to Vera: \"You'll like it here, Vera.\"", "who": 8, "to": 20, "topic": "welcome"}
+{"tick": 1902, "kind": "say", "msg": "Luca to Vera: \"Welcome, Vera. Take this.\"", "who": 11, "to": 20, "topic": "welcome"}
+{"tick": 1902, "kind": "say", "msg": "Jonas to Vera: \"Welcome to town, Vera.\"", "who": 4, "to": 20, "topic": "welcome"}
+{"tick": 1914, "kind": "season", "msg": "autumn of year 3: 9 people, 11 customs, most kept: 'gather at the well at dusk' (7 of 9), 172 grain in store, mean trust +0.35", "season": "autumn", "year": 3}
+{"tick": 1922, "kind": "say", "msg": "Finn to Vera: \"You'll like it here, Vera.\"", "who": 6, "to": 20, "topic": "welcome"}
+{"tick": 1930, "kind": "adopt", "msg": "Zara keeps 'rest from the fields on rest days' now (c3, 8 keep it)", "who": 19, "custom": 3, "source": 20}
+{"tick": 1938, "kind": "drop", "msg": "Luca gives up 'close the market on rest days' (c29): nobody else keeps it", "who": 11, "custom": 29}
+{"tick": 1938, "kind": "abandon", "msg": "nobody keeps 'close the market on rest days' any more (c29, lived 5 days, at most 1 kept it)", "custom": 29}
+{"tick": 1950, "kind": "propose", "msg": "Rosa proposes a custom: 'share grain at the market at dawn' (c30, a variant of 'share grain at the well at dawn' (c5))", "who": 0, "custom": 30, "parent": 5, "do": "share", "when": "dawn", "where": "market", "amount": 1, "by_model": false}
+{"tick": 1950, "kind": "say", "msg": "Rosa: \"Here's an idea: we share grain at the market at dawn.\"", "who": 0, "to": null, "topic": "propose"}
+{"tick": 1950, "kind": "adopt", "msg": "Rosa keeps 'share grain at the market at dawn' now (c30, 1 keep it)", "who": 0, "custom": 30, "source": null}
+{"tick": 1962, "kind": "record", "msg": "the granary holds 108 grain, the most yet", "n": 108}
+{"tick": 1971, "kind": "arrive", "msg": "Kofi (idle, traditional) walks in on the east road with 6 grain", "who": 21}
+{"tick": 1973, "kind": "say", "msg": "Finn to Kofi: \"You'll like it here, Kofi.\"", "who": 6, "to": 21, "topic": "welcome"}
+{"tick": 1973, "kind": "say", "msg": "Luca to Kofi: \"Welcome, Kofi. Take this.\"", "who": 11, "to": 21, "topic": "welcome"}
+{"tick": 1975, "kind": "propose", "msg": "Kofi proposes a custom: 'give every newcomer 2 grain' (c31, a variant of 'give every newcomer a grain' (c13))", "who": 21, "custom": 31, "parent": 13, "do": "welcome", "when": "newcomer", "where": "anywhere", "amount": 2, "by_model": false}
+{"tick": 1975, "kind": "say", "msg": "Kofi: \"What if we give every newcomer 2 grain?\"", "who": 21, "to": null, "topic": "propose"}
+{"tick": 1975, "kind": "adopt", "msg": "Kofi keeps 'give every newcomer 2 grain' now (c31, 1 keep it)", "who": 21, "custom": 31, "source": null}
+{"tick": 1976, "kind": "say", "msg": "Jonas to Kofi: \"Welcome, Kofi. Take this.\"", "who": 4, "to": 21, "topic": "welcome"}
+{"tick": 1978, "kind": "say", "msg": "Noor to Kofi: \"Welcome to town, Kofi.\"", "who": 8, "to": 21, "topic": "welcome"}
+{"tick": 1996, "kind": "adopt", "msg": "Zara keeps 'gather at the well at dusk' now (c2, 8 keep it)", "who": 19, "custom": 2, "source": 0}
+{"tick": 2005, "kind": "adopt", "msg": "Kofi keeps 'gather at the well at dusk' now (c2, 9 keep it)", "who": 21, "custom": 2, "source": 0}
+{"tick": 2034, "kind": "record", "msg": "the granary holds 129 grain, the most yet", "n": 129}
+{"tick": 2058, "kind": "drop", "msg": "Kofi gives up 'give every newcomer 2 grain' (c31): nobody else keeps it", "who": 21, "custom": 31}
+{"tick": 2058, "kind": "abandon", "msg": "nobody keeps 'give every newcomer 2 grain' any more (c31, lived 3 days, at most 1 kept it)", "custom": 31}
+{"tick": 2067, "kind": "adopt", "msg": "Kofi keeps 'rest from the fields on rest days' now (c3, 9 keep it)", "who": 21, "custom": 3, "source": 20}
+{"tick": 2098, "kind": "adopt", "msg": "Edda keeps 'give every newcomer a grain' now (c13, 5 keep it)", "who": 12, "custom": 13, "source": null}
+{"tick": 2106, "kind": "season", "msg": "winter of year 3: 10 people, 11 customs, most kept: 'gather at the well at dusk' (9 of 10), 211 grain in store, mean trust +0.32", "season": "winter", "year": 3}
+{"tick": 2130, "kind": "drop", "msg": "Rosa gives up 'share grain at the market at dawn' (c30): nobody else keeps it", "who": 0, "custom": 30}
+{"tick": 2130, "kind": "abandon", "msg": "nobody keeps 'share grain at the market at dawn' any more (c30, lived 7 days, at most 1 kept it)", "custom": 30}
+{"tick": 2138, "kind": "manager_release", "msg": "Zara releases 2 surplus grain to hungry Rosa (predicted delta -0.661)", "who": 19, "target": 0, "amount": 2, "pred_delta": -0.6609}
+{"tick": 2138, "kind": "say", "msg": "Zara to Rosa: \"Take 2 grain, Rosa. I have enough.\"", "who": 19, "to": 0, "topic": "share"}
+{"tick": 2149, "kind": "adopt", "msg": "Finn keeps 'bring 2 grain to the granary at dusk' now (c10, 6 keep it)", "who": 6, "custom": 10, "source": 12}
+{"tick": 2170, "kind": "adopt", "msg": "Vera keeps 'gather at the well at dusk' now (c2, 10 keep it)", "who": 20, "custom": 2, "source": null}
+{"tick": 2172, "kind": "adopt", "msg": "Yusuf keeps 'rest from the fields on rest days' now (c3, 10 keep it)", "who": 18, "custom": 3, "source": 20}
+{"tick": 2213, "kind": "propose", "msg": "Jonas proposes a custom: 'rest from the fields on market days' (c32, a variant of 'rest from the fields on rest days' (c3))", "who": 4, "custom": 32, "parent": 3, "do": "rest", "when": "marketday", "where": "home", "amount": 3, "by_model": false}
+{"tick": 2213, "kind": "say", "msg": "Jonas: \"Listen. From now on, let's rest from the fields on market days.\"", "who": 4, "to": null, "topic": "propose"}
+{"tick": 2213, "kind": "adopt", "msg": "Jonas keeps 'rest from the fields on market days' now (c32, 1 keep it)", "who": 4, "custom": 32, "source": null}
+{"tick": 2213, "kind": "adopt", "msg": "Yusuf keeps 'rest from the fields on market days' now (c32, 2 keep it)", "who": 18, "custom": 32, "source": 4}
+{"tick": 2213, "kind": "spread", "msg": "Yusuf takes it up at once (c32)", "custom": 32, "n": 1}
+{"tick": 2222, "kind": "propose", "msg": "Rosa proposes a custom: 'share grain at the market at dawn' (c33, a variant of 'share grain at the well at dawn' (c5))", "who": 0, "custom": 33, "parent": 5, "do": "share", "when": "dawn", "where": "market", "amount": 1, "by_model": false}
+{"tick": 2222, "kind": "say", "msg": "Rosa: \"Listen. From now on, let's share grain at the market at dawn.\"", "who": 0, "to": null, "topic": "propose"}
+{"tick": 2222, "kind": "adopt", "msg": "Rosa keeps 'share grain at the market at dawn' now (c33, 1 keep it)", "who": 0, "custom": 33, "source": null}
+{"tick": 2222, "kind": "adopt", "msg": "Edda keeps 'share grain at the market at dawn' now (c33, 2 keep it)", "who": 12, "custom": 33, "source": 0}
+{"tick": 2222, "kind": "spread", "msg": "Edda takes it up at once (c33)", "custom": 33, "n": 1}
+{"tick": 2233, "kind": "adopt", "msg": "Vera keeps 'share grain at the well at dawn' now (c5, 7 keep it)", "who": 20, "custom": 5, "source": 6}
+{"tick": 2258, "kind": "hunger", "msg": "Rosa has run out of food (0 grain, 0 coins)", "who": 0}
+{"tick": 2259, "kind": "hunger", "msg": "Luca has run out of food (0 grain, 1 coins)", "who": 11}
+{"tick": 2260, "kind": "adopt", "msg": "Kofi keeps 'bring 2 grain to the granary in autumn' now (c17, 7 keep it)", "who": 21, "custom": 17, "source": 12}
+{"tick": 2260, "kind": "adopt", "msg": "Yusuf keeps 'bring 2 grain to the granary in autumn' now (c17, 8 keep it)", "who": 18, "custom": 17, "source": 12}
+{"tick": 2263, "kind": "adopt", "msg": "Kofi keeps 'share grain in the square on market days' now (c8, 7 keep it)", "who": 21, "custom": 8, "source": 11}
+{"tick": 2269, "kind": "adopt", "msg": "Zara keeps 'bring 2 grain to the granary at dusk' now (c10, 7 keep it)", "who": 19, "custom": 10, "source": 4}
+{"tick": 2274, "kind": "circles", "msg": "circles of friends now: Rosa, Jonas, Finn, Noor, Luca, Edda, Yusuf", "circles": [[0, 4, 6, 8, 11, 12, 18]]}
+{"tick": 2275, "kind": "hunger", "msg": "Finn has run out of food (0 grain, 21 coins)", "who": 6}
+{"tick": 2283, "kind": "adopt", "msg": "Yusuf keeps 'bring a grain to the granary in autumn' now (c4, 7 keep it)", "who": 18, "custom": 4, "source": 12}
+{"tick": 2292, "kind": "adopt", "msg": "Rosa keeps 'give every newcomer a grain' now (c13, 6 keep it)", "who": 0, "custom": 13, "source": 12}
+{"tick": 2298, "kind": "season", "msg": "spring of year 4: 10 people, 12 customs, most kept: 'gather at the well at dusk' (10 of 10), 121 grain in store, mean trust +0.43", "season": "spring", "year": 4}
+{"tick": 2302, "kind": "leave", "msg": "Rosa leaves town on the east road: to find food elsewhere", "who": 0}

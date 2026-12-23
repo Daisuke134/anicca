@@ -7,16 +7,22 @@ available, so the GPU run is one command once compute exists:
    ``<<choice>>``. Each choice becomes a prompt/completion pair so the loss is
    on the choice only (TRL SFTTrainer ``completion_only_loss``), matching the
    Centaur recipe and ``choice_mask_dataset.build_choice_masked_labels``.
-2. ``QLoRAPlan``: QLoRA settings from Dettmers et al. 2023 (4-bit NF4, double
+2. ``build_permutation_augmented_pairs`` & ``compute_order_flip_rate``:
+   Deterministic option-order permutation augmentation and paired invariance
+   measurement to eliminate position bias before GPU spend (v6 failed with
+   87.6%–89.8% option-order flip).
+3. ``QLoRAPlan``: QLoRA settings from Dettmers et al. 2023 (4-bit NF4, double
    quantization, bf16 compute, LoRA on all linear layers, paged AdamW) and the
    TRL SFTTrainer docs (adapter learning rate around 1e-4..2e-4,
    ``quantization_config`` + ``peft_config``).
-3. ``dr_weighted_coro_targets``: Stage 2 sample weights = CORO/GRPO group
+4. ``dr_weighted_coro_targets``: Stage 2 sample weights = CORO/GRPO group
    advantage (``intervention_gym.compute_coro_group_advantages``) times a
    clipped importance weight pi_new/pi_logged, so logged real decisions are
    reweighted off-policy without exploding variance.
-4. ``preflight``: refuses to start a run when the data-rights lane, the plan or
-   the real-data count would make the result unusable.
+5. ``PreGpuDiagnostics`` & ``preflight``: refuses to start a GPU run when the
+   data-rights lane, the plan, the real-data count, or pre-GPU v6 diagnostics
+   (order flip, choice NLL collapse, OOD class coverage, router non-zero rate)
+   would make the result unusable.
 
 No model is downloaded and nothing is trained here.
 """
@@ -56,6 +62,115 @@ def split_choice_text(text: str) -> list[dict[str, str]]:
     if not pairs:
         raise ValueError('No <<choice>> span found; refusing unmasked SFT example')
     return pairs
+
+
+def build_permutation_augmented_pairs(
+    prompt_prefix: str,
+    options: Sequence[tuple[str, str]],
+    chosen_label: str,
+    *,
+    prompt_suffix: str = '\nChoice: ',
+) -> list[dict[str, str]]:
+    """Generate cyclic option-order permutations preserving the semantic target.
+
+    Given ``options = [(label_0, desc_0), (label_1, desc_1), ...]``, each
+    cyclic shift rotates which description is assigned to each fixed slot label
+    so every option appears in every slot across the training batch. The target
+    completion is remapped to the slot label holding ``chosen_label``'s
+    original description, preventing QLoRA SFT from memorizing slot position.
+    """
+    if len(options) < 2:
+        raise ValueError('At least 2 options are required for permutation augmentation')
+    labels = [lbl.strip() for lbl, _ in options]
+    descs = [desc.strip() for _, desc in options]
+    if any(not lbl for lbl in labels) or any(not desc for desc in descs):
+        raise ValueError('Option labels and descriptions must be non-empty')
+    if len(set(labels)) != len(labels):
+        raise ValueError('Option labels must be unique')
+    target_key = chosen_label.strip()
+    if target_key not in labels:
+        raise ValueError(f'chosen_label {chosen_label!r} not found in options')
+
+    orig_idx = labels.index(target_key)
+    semantic_target = descs[orig_idx]
+    n = len(options)
+    out: list[dict[str, str]] = []
+    for shift in range(n):
+        rotated_descs = descs[shift:] + descs[:shift]
+        option_lines = '\n'.join(f'{lbl}: {desc}' for lbl, desc in zip(labels, rotated_descs))
+        remapped_idx = (orig_idx - shift) % n
+        remapped_label = labels[remapped_idx]
+        prefix = prompt_prefix.rstrip('\n')
+        prompt = f'{prefix}\n{option_lines}{prompt_suffix}' if prefix else f'{option_lines}{prompt_suffix}'
+        out.append(
+            {
+                'prompt': prompt,
+                'completion': remapped_label,
+                'permutation_id': str(shift),
+                'semantic_target': semantic_target,
+            }
+        )
+    return out
+
+
+def compute_order_flip_rate(
+    original_semantic_preds: Sequence[str],
+    swapped_semantic_preds: Sequence[str],
+) -> float:
+    """Return fraction of paired evaluations whose semantic prediction flipped."""
+    if not original_semantic_preds:
+        raise ValueError('Prediction sequences must be non-empty')
+    if len(original_semantic_preds) != len(swapped_semantic_preds):
+        raise ValueError('original_semantic_preds and swapped_semantic_preds must have the same length')
+    flips = sum(1 for a, b in zip(original_semantic_preds, swapped_semantic_preds) if a != b)
+    return flips / len(original_semantic_preds)
+
+
+@dataclass(frozen=True)
+class PreGpuDiagnostics:
+    """Small-scale diagnostic receipt required before spending paid GPU compute.
+
+    Directly guards against the Manager v6 failure modes (87.6%–89.8%
+    option-order flip, NLL 3.007 discrimination collapse, 0%–33.3% OOD class
+    coverage, and 0% router activation).
+    """
+
+    order_flip_rate: float
+    heldout_choice_nll: float
+    uniform_baseline_nll: float
+    ood_class_coverage: float
+    router_nonzero_rate: float
+    max_order_flip_rate: float = 0.15
+    min_ood_class_coverage: float = 0.80
+
+    def validate(self) -> list[str]:
+        problems: list[str] = []
+        if not math.isfinite(self.order_flip_rate) or not (0.0 <= self.order_flip_rate <= 1.0):
+            problems.append(f'order_flip_rate out of range: {self.order_flip_rate}')
+        elif self.order_flip_rate > self.max_order_flip_rate:
+            problems.append(
+                f'order_flip_rate {self.order_flip_rate:.3f} exceeds pre-GPU cap {self.max_order_flip_rate:.3f}'
+            )
+        if not math.isfinite(self.heldout_choice_nll) or self.heldout_choice_nll < 0.0:
+            problems.append(f'heldout_choice_nll invalid: {self.heldout_choice_nll}')
+        elif not math.isfinite(self.uniform_baseline_nll) or self.uniform_baseline_nll <= 0.0:
+            problems.append(f'uniform_baseline_nll invalid: {self.uniform_baseline_nll}')
+        elif self.heldout_choice_nll >= self.uniform_baseline_nll:
+            problems.append(
+                f'discrimination collapse: heldout_choice_nll {self.heldout_choice_nll:.3f} '
+                f'>= uniform baseline {self.uniform_baseline_nll:.3f}'
+            )
+        if not math.isfinite(self.ood_class_coverage) or not (0.0 <= self.ood_class_coverage <= 1.0):
+            problems.append(f'ood_class_coverage out of range: {self.ood_class_coverage}')
+        elif self.ood_class_coverage < self.min_ood_class_coverage:
+            problems.append(
+                f'ood_class_coverage {self.ood_class_coverage:.3f} below pre-GPU floor {self.min_ood_class_coverage:.3f}'
+            )
+        if not math.isfinite(self.router_nonzero_rate) or not (0.0 <= self.router_nonzero_rate <= 1.0):
+            problems.append(f'router_nonzero_rate out of range: {self.router_nonzero_rate}')
+        elif self.router_nonzero_rate <= 0.0:
+            problems.append('router_nonzero_rate is 0.0 (router inactive; refuse GPU spend)')
+        return problems
 
 
 @dataclass(frozen=True)
@@ -178,6 +293,7 @@ def preflight(
     *,
     gpu_available: bool = False,
     min_real_cases_for_stage2: int = 100,
+    v6_diagnostics: PreGpuDiagnostics | None = None,
 ) -> Preflight:
     plan = plan or QLoRAPlan()
     report = assemble_lane(lane, sources)
@@ -191,6 +307,8 @@ def preflight(
         blockers.append(
             f'Stage 2 DR-weighted RL needs >= {min_real_cases_for_stage2} consented real cases; have {real_rows} (R-10)'
         )
+    if v6_diagnostics is not None:
+        blockers.extend(v6_diagnostics.validate())
     if not gpu_available:
         blockers.append('no GPU allocated (R-12 needs paid or granted GPU compute)')
     return Preflight(

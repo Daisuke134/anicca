@@ -1,5 +1,6 @@
 """V13 chat and voice labels attached to the controls used by Maestro."""
 from pathlib import Path
+import plistlib
 import re
 import unittest
 
@@ -37,19 +38,32 @@ class VoiceLocaleTests(unittest.TestCase):
         self.check_control(chat, "v13-chat-retry", "Couldn't get a reply just now.", "Retry")
         self.assertIn("v13-chat-offline", chat)
 
-    def test_live_and_manual_actions(self):
-        voice = controls("VoiceDuet.swift")
-        for selector, labels in [
-            ("v13-duet-live-start", ["Start live conversation"]),
-            ("v13-duet-live-stop", ["Stop live conversation"]),
-            ("v13-duet-mic", ["Stop", "Speak"]),
-            ("v13-duet-send", ["Retry", "Send"]),
-            ("v13-duet-play", ["Stop speaking", "Play voice"]),
-        ]:
-            with self.subTest(selector=selector):
-                self.check_control(voice, selector, *labels)
-        self.assertIn("v13-duet-input", voice)
+    def test_microphone_prompt_discloses_live_audio_destination(self):
+        key = "NSMicrophoneUsageDescription"
+        fallback = plistlib.loads((VIEWS.parent / "Info.plist").read_bytes())[key]
+        for lang, live in {"en": "in real time", "ja": "リアルタイム", "es": "en tiempo real",
+                           "fr": "en temps réel", "de": "in Echtzeit", "pt-BR": "em tempo real"}.items():
+            with self.subTest(lang=lang):
+                path = VIEWS.parent / "Resources" / f"{lang}.lproj" / "InfoPlist.strings"
+                values = re.findall(rf'^"{key}"\s*=\s*"([^"]+)";', path.read_text(), re.M)
+                self.assertEqual(len(values), 1)
+                if lang == "en":
+                    self.assertEqual(fallback, values[0])
+                self.assertIn("OpenAI", values[0])
+                self.assertIn(live, values[0])
+                self.assertNotIn("30", values[0])
 
+    def test_native_voice_actions_are_localized(self):
+        source = (VIEWS / "VoiceDuet.swift").read_text(encoding="utf-8")
+        for name, expected in [("consentLabel", "Allow and call"), ("hangUpLabel", "End call"),
+                               ("retryLabel", "Call"), ("revokeLabel", "Withdraw live-audio consent")]:
+            with self.subTest(name=name):
+                body = re.search(r"private var " + name + r": String \{([\s\S]*?)\n *\}", source)
+                self.assertIsNotNone(body)
+                self.check_control({name: body.group(1)}, name, expected)
+        for selector in ("v13-duet-live-start", "v13-duet-live-stop"):
+            self.assertIn(selector, controls("VoiceDuet.swift"))
+        self.check_control(controls("VoiceDuet.swift"), "v13-audio-consent-check", "Check audio consent")
 
 if __name__ == "__main__":
     unittest.main()

@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from models.manager.product.http_api import router
 from models.manager.product.interventions import ChatCompanion
+from models.manager.product.performance import PERFORMANCE_CUE
 
 
 def _client(companion, storage):
@@ -54,6 +55,7 @@ def test_duet_uses_only_setup_style_and_language(monkeypatch, caplog, style, foc
     assert not storage.mock_calls
     system, user = calls[0]
     assert ChatCompanion.SYSTEM in system['content']
+    assert system['content'].count(PERFORMANCE_CUE) == 1
     assert focus in system['content'].lower()
     assert 'without pressure' in system['content'] and 'skip humor' in system['content']
     assert user['content'].endswith(body['duet_text'])

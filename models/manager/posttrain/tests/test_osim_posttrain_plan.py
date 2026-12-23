@@ -1,9 +1,12 @@
-"""R-12 pre-GPU tests: data-rights lanes, QLoRA plan, choice pairs, DR-weighted CORO."""
+"""R-12 pre-GPU tests: data-rights lanes, QLoRA plan, choice pairs, DR-weighted CORO, v6 pre-GPU gate."""
 import unittest
 from dataclasses import replace
 
 from models.manager.posttrain.osim_posttrain_plan import (
+    PreGpuDiagnostics,
     QLoRAPlan,
+    build_permutation_augmented_pairs,
+    compute_order_flip_rate,
     dr_weighted_coro_targets,
     preflight,
     split_choice_text,
@@ -63,6 +66,38 @@ class ChoicePairsTest(unittest.TestCase):
             split_choice_text('press << >>')
 
 
+class PermutationAugmentationTest(unittest.TestCase):
+    def test_cyclic_permutations_remap_target_label_while_preserving_semantic_target(self):
+        pairs = build_permutation_augmented_pairs(
+            'User is overwhelmed at 2am.',
+            [('A', 'Send gentle check-in'), ('B', 'Stay silent'), ('C', 'Play short joke')],
+            'B',
+        )
+        self.assertEqual(len(pairs), 3)
+        self.assertEqual([p['completion'] for p in pairs], ['B', 'A', 'C'])
+        self.assertTrue(all(p['semantic_target'] == 'Stay silent' for p in pairs))
+        self.assertIn('A: Stay silent', pairs[1]['prompt'])
+        self.assertIn('C: Stay silent', pairs[2]['prompt'])
+
+    def test_refuses_invalid_options_or_unknown_chosen_label(self):
+        with self.assertRaises(ValueError):
+            build_permutation_augmented_pairs('ctx', [('A', 'Only one')], 'A')
+        with self.assertRaises(ValueError):
+            build_permutation_augmented_pairs('ctx', [('A', 'One'), ('A', 'Dup')], 'A')
+        with self.assertRaises(ValueError):
+            build_permutation_augmented_pairs('ctx', [('A', 'One'), ('B', 'Two')], 'Z')
+
+    def test_compute_order_flip_rate(self):
+        self.assertAlmostEqual(
+            compute_order_flip_rate(['silent', 'checkin', 'joke', 'silent'], ['silent', 'joke', 'joke', 'checkin']),
+            0.5,
+        )
+        with self.assertRaises(ValueError):
+            compute_order_flip_rate([], [])
+        with self.assertRaises(ValueError):
+            compute_order_flip_rate(['a'], ['a', 'b'])
+
+
 class QLoRAPlanTest(unittest.TestCase):
     def test_default_plan_follows_qlora_recipe(self):
         plan = QLoRAPlan()
@@ -108,6 +143,45 @@ class PreflightTest(unittest.TestCase):
     def test_plan_base_must_match_rights_checked_base(self):
         pf = preflight('commercial', plan=QLoRAPlan(base_model='some/other-model'), gpu_available=True)
         self.assertTrue(any('rights-checked base' in b for b in pf.blockers))
+
+    def test_v6_failure_diagnostics_block_gpu_spend(self):
+        real = replace(SOURCES[-1], rows_available=120)
+        bad_v6 = PreGpuDiagnostics(
+            order_flip_rate=0.88,
+            heldout_choice_nll=3.007,
+            uniform_baseline_nll=1.099,
+            ood_class_coverage=0.333,
+            router_nonzero_rate=0.0,
+        )
+        pf = preflight(
+            'commercial',
+            sources=SOURCES[:-1] + (real,),
+            gpu_available=True,
+            v6_diagnostics=bad_v6,
+        )
+        self.assertFalse(pf.ok)
+        self.assertEqual(len(pf.blockers), 4)
+        self.assertTrue(any('order_flip_rate' in b for b in pf.blockers))
+        self.assertTrue(any('discrimination collapse' in b for b in pf.blockers))
+        self.assertTrue(any('ood_class_coverage' in b for b in pf.blockers))
+        self.assertTrue(any('router_nonzero_rate' in b for b in pf.blockers))
+
+    def test_clean_v6_diagnostics_pass_pre_gpu_gate(self):
+        real = replace(SOURCES[-1], rows_available=120)
+        good_v6 = PreGpuDiagnostics(
+            order_flip_rate=0.06,
+            heldout_choice_nll=0.72,
+            uniform_baseline_nll=1.099,
+            ood_class_coverage=0.92,
+            router_nonzero_rate=0.85,
+        )
+        pf = preflight(
+            'commercial',
+            sources=SOURCES[:-1] + (real,),
+            gpu_available=True,
+            v6_diagnostics=good_v6,
+        )
+        self.assertTrue(pf.ok, pf.blockers)
 
 
 if __name__ == '__main__':

@@ -8,6 +8,7 @@ appId: ai.anicca.app.ios
     arguments:
       uiTesting: "true"
       ANICCA_LANG: en
+      ANICCA_DIAGNOSTIC_INTAKE: "true"
 - repeat:
     times: 5
     commands:

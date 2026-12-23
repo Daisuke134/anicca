@@ -58,6 +58,7 @@ Just as `benchlm.ai` unifies 750+ general LLM benchmarks with provenance (`Measu
   2. *Timing & Restraint*: Did Anicca step in at the right time without nagging?
   3. *Understanding Over Time*: How well does Anicca understand your patterns?
   *(Publish real `n`, response rate, and distributions — zero synthetic numbers — modeled on Boba's n=290 / 29% survey).*
+- For internal evaluation, report all three 1–5 distributions separately for treatment, control and unassigned invitations. Count retained invitations, including nonrespondents. For each arm, bound each question’s mean by scoring every missing answer first as 1 and then as 5. Bound the adverse fraction analogously with 0 and 1. Leave the observed mean null without responses. Report no arm without invitations. These ranges describe missing data and do not establish causal benefit. Keep local-only responses, the separate four-option iOS instrument and game sessions outside this store. Do not publish small cells or individual rows.
 - **Real Uplift & Consented iOS Decision Records (`R-10`):** Hillstrom RCT baseline (`#9869`) → 100+ consented real iOS decision trajectories (`is_synthetic=False`).
 
 ---
@@ -94,3 +95,11 @@ The public comparison unit is a complete 18-scenario run, three decisions per do
 ### ClingingBench v2 aggregation
 
 Apply the same r3 publication rules independently to v2 (60 decisions, ten per domain). Infer the suite from each receipt, verify its size and domain scores against the corresponding case set, and reject a mix of v1 and v2 even when the prompt and decoding settings match. Label both the JSON and Markdown boards with the suite and denominator.
+
+### AniccaWorld の予測と観測の境界
+
+実在する介入を再生する場合も、各 GameMaster が計算した結果は合成として扱う。お笑いの笑いの確率、配信の反応、アプリ上の変化、営業の成約確率を実測件数に入れない。LLM の予測は仮想セッションの状態と記憶を進める。実測の予測誤差と介入への敏感さを更新できるのは、独立に取得した実測と明示された入力だけ。実測なしの平均絶対誤差は未定義とする。
+
+### 見送りとの比較
+
+Comedy・SNS・営業で同じ状況で見送る場合、候補の内容や発話遅延で結果が変わらないこと。Comedy・SNS・営業は未提示の候補に帰属する笑い・共有・成約・便益・不快の増分をゼロとする。これは仮想的な比較基準で、自然に起きる笑いや苦しさの実測値ではない。社会グラフの背景信号を別に保持する。アプリと配信は既存の自然変化を残す。LLM の見送りでは状況と過去の記憶だけを使い、提示しなかった原稿を除く。

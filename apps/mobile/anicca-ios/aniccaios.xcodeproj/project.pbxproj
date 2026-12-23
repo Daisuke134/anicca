@@ -47,6 +47,7 @@
 		F29A0962172B02EC2AF48600 /* NotificationHotfixTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76CE63902F0DC6A555FFB103 /* NotificationHotfixTests.swift */; };
 		FEBAE36E43A36F64C5743079 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E1FFFD13F67306F87B5AA845 /* Foundation.framework */; };
 		SUBINF1234567890ABCDEF /* SubscriptionInfoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = SUBINF9876543210FEDCBA /* SubscriptionInfoTests.swift */; };
+		E7121900F573200000000002 /* FutureSavedContextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7121900F573200000000001 /* FutureSavedContextTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -135,6 +136,7 @@
 		F2F62BCCEA8A47732527243D /* TestURLProtocol.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TestURLProtocol.swift; sourceTree = "<group>"; };
 		FE5786A433C595C56594222F /* aniccaiosUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = aniccaiosUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		SUBINF9876543210FEDCBA /* SubscriptionInfoTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SubscriptionInfoTests.swift; sourceTree = "<group>"; };
+		E7121900F573200000000001 /* FutureSavedContextTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FutureSavedContextTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -310,6 +312,7 @@
 				D65F6D43EDB935AF0AB2C0DD /* BetaDistributionTests.swift */,
 				CD701234567890ABCDEF0002 /* ChatDeadlineTests.swift */,
 				C51216001147000000000002 /* ChatScrollPolicyTests.swift */,
+				E7121900F573200000000001 /* FutureSavedContextTests.swift */,
 				88497BECBC635C3BB2A4F5F9 /* NudgeStatsManagerTests.swift */,
 				134D591FFF1E0B40CA405490 /* Info.plist */,
 				D79CF80F4A02460444C7B3A5 /* ProblemNotificationSchedulerTests.swift */,
@@ -604,6 +607,7 @@
 				A2A557539B41673D5F86B4DD /* BetaDistributionTests.swift in Sources */,
 				CD701234567890ABCDEF0001 /* ChatDeadlineTests.swift in Sources */,
 				C51216001147000000000001 /* ChatScrollPolicyTests.swift in Sources */,
+				E7121900F573200000000002 /* FutureSavedContextTests.swift in Sources */,
 				2FE5F42A07D6CA9CCE447F06 /* NudgeStatsManagerTests.swift in Sources */,
 				95CE51F76BE712E891E85F2A /* ProblemNotificationSchedulerTests.swift in Sources */,
 				45F4B36D3BD1661C39BFB1A8 /* PushTokenServiceTests.swift in Sources */,
@@ -1437,6 +1441,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 9HV2TS77KM;
 				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = ("$(inherited)", "$(PROJECT_DIR)/aniccaios/WebRTCShims");
 				INFOPLIST_FILE = aniccaiosTests/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				PRODUCT_BUNDLE_IDENTIFIER = com.anicca.ios.tests;
@@ -1456,6 +1461,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 9HV2TS77KM;
 				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = ("$(inherited)", "$(PROJECT_DIR)/aniccaios/WebRTCShims");
 				INFOPLIST_FILE = aniccaiosTests/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				PRODUCT_BUNDLE_IDENTIFIER = com.anicca.ios.tests;
@@ -1490,6 +1496,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 9HV2TS77KM;
 				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = ("$(inherited)", "$(PROJECT_DIR)/aniccaios/WebRTCShims");
 				INFOPLIST_FILE = aniccaiosTests/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				PRODUCT_BUNDLE_IDENTIFIER = com.anicca.ios.tests;
@@ -1509,6 +1516,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 9HV2TS77KM;
 				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = ("$(inherited)", "$(PROJECT_DIR)/aniccaios/WebRTCShims");
 				INFOPLIST_FILE = aniccaiosTests/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				PRODUCT_BUNDLE_IDENTIFIER = com.anicca.ios.tests;

@@ -70,9 +70,29 @@ def test_clinging_survey_store_tracks_denominators_distributions_arms_and_exclud
             understanding_over_time=3,
         )
 
+    treatment = summary["by_arm"]["treatment"]
+    control = summary["by_arm"]["control"]
+    assert treatment["nonresponse_count"] == 1
+    assert treatment["adverse_fraction_bounds"] == [0, .5]
+    assert control["adverse_fraction_bounds"] == [1, 1]
+    relief = treatment["questions"]["overall_clinging_relief"]
+    assert relief["mean"] == 5 and relief["n"] == 1
+    assert relief["distribution"] == {"1": 0, "2": 0, "3": 0, "4": 0, "5": 1}
+    assert relief["invited_mean_bounds"] == [3, 5]
+    assert treatment["questions"]["timing_and_restraint"]["invited_mean_bounds"] == [2.5, 4.5]
+    assert control["questions"]["understanding_over_time"]["invited_mean_bounds"] == [2, 2]
+
     # Withdrawal / deletion removes subject completely
     store.delete_subject("u3")
     after = store.summarize()
     assert after["n_invited"] == 2
     assert after["n_responded"] == 1
     assert after["adverse_count"] == 0
+
+    assert "control" not in after["by_arm"]
+    store.record_invite("u4", invite_id="inv-4", arm="unassigned", app_version="1.12.4")
+    unanswered = store.summarize()["by_arm"]["unassigned"]
+    assert unanswered["adverse_fraction_bounds"] == [0, 1]
+    for question in unanswered["questions"].values():
+        assert question["mean"] is None and question["n"] == 0
+        assert question["invited_mean_bounds"] == [1, 5]

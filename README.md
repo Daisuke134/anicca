@@ -6,6 +6,8 @@
 
 This repository is the public flagship of **Anicca**, an open company working to end suffering through behavior intervention. Everything we can open lives here — product code, research, and evaluations. Credentials, raw operations records, and customer data are never published in this repository; they stay in a separate private operations repository.
 
+**Work with Anicca** — [Compare two messages in simulation and plan an optional, consent-based test](https://aniccaai.com/enterprise?utm_source=github&utm_medium=referral&utm_campaign=paid_services&utm_content=readme_en#simulation-diagnostic). [Compare your current AI with two alternatives](https://aniccaai.com/managerbench?utm_source=github&utm_medium=referral&utm_campaign=paid_services&utm_content=readme_en#compare). For an ontology quote, use the same contact and tell us which event you want to link to which outcome. Please leave personal and confidential data out of your inquiry.
+
 - **Bible**: **One Bible** — https://github.com/Daisuke134/anicca-ops/blob/main/team/BIBLE.md
 - **Company**: Anicca, the OpenAI of behavior
 - **Model**: **Manager** — a model that learns how people respond to a stimulus (a notification, a message, a deliverable) and chooses the input most likely to produce the response people actually want. https://huggingface.co/anicca-agent/manager-v0

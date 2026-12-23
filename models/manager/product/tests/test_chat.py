@@ -8,6 +8,8 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from models.manager.product.performance import PERFORMANCE_CUE
+
 
 def _app(tmp_path, companion, **services):
     from models.manager.product.http_api import router
@@ -111,6 +113,8 @@ def test_chat_companion_parses_openai_response(monkeypatch):
     assert companion('元気ない', {'mood': 'low'}) == 'がんばったね'
     msgs = seen['body']['messages']
     assert msgs[0]['role'] == 'system' and msgs[1]['role'] == 'user'
+    assert 0 < len(PERFORMANCE_CUE.split()) <= 150
+    assert msgs[0]['content'].count(PERFORMANCE_CUE) == 1
     assert '元気ない' in msgs[1]['content']
 
 
@@ -286,6 +290,10 @@ def test_comedy_is_one_turn_without_memory(tmp_path, monkeypatch, fmt, lang, mes
     assert system['role'] == 'system'
     assert ChatCompanion.SYSTEM in system['content']
     assert instruction in system['content']
+    if fmt == 'ogiri':
+        assert 'answer only' in system['content']
+        assert 'ogiri setup' not in system['content']
+    assert system['content'].count(PERFORMANCE_CUE) == 1
     assert 'everyday objects' in system['content']
     assert 'Never tease' in system['content']
     assert 'sensitive topics' in system['content']

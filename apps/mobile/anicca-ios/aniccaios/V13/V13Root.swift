@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// v13 のルート(オンボーディング→AI同意→3タブ: ホーム/面談/グロース)。
+/// v13 のルート(オンボーディング→AI同意→4タブ: ホーム/面談/これから/紹介)。
 struct V13Root: View {
     @StateObject private var state = OnboardingState()
     // 同意するまでチャット(とツイン同期)を開かない。同意は端末に保存する。

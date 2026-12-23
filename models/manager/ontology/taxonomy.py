@@ -13,6 +13,9 @@ SURFACES = frozenset({
     'push',
     'chat',
     'poyo_tap',
+    'game',
+    'twitch',
+    'comedy_room',
 })
 
 INTERVENTION_TYPES = frozenset({

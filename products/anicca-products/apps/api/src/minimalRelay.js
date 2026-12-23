@@ -1,21 +1,51 @@
-// DB不要の最小中継(Render無料枠用)。v13アプリのチャットだけを Manager に中継する。
-// 公開ルート: GET /health, POST /api/auth/guest, /api/manager/{chat,decide,outcomes,health}。
-// 起動時に DB・マイグレーション・Prisma は使わない。既存の server.js と既存ルートは変更しない。
-// 環境変数: PROXY_GUEST_JWT_SECRET / MANAGER_PRODUCT_URL / MANAGER_SERVICE_TOKEN / PORT
+// Database-free relay. See MINIMAL_RELAY.md and src/VOICE_RELAY.md.
 import express from 'express';
+import { z } from 'zod';
 import guestAuthRouter from './routes/auth/guest.js';
-import managerRouter from './routes/manager.js';
-import { createManagerChat } from './managerChat.js';
+import requireAuth from './middleware/requireAuth.js';
+import { managerRouter, voiceRouter } from './routes/manager.js';
+import { createManagerChat, scopedUser, verifyApiMember } from './managerChat.js';
+
+const dailyHome = z.object({
+  delivery_id: z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i),
+  context: z.object({
+    source: z.literal('daily_home'),
+    language: z.enum(['ja', 'en', 'es', 'fr', 'de', 'pt-BR']),
+    time_band: z.enum(['morning', 'day', 'evening', 'night']),
+    desired_state: z.enum(['calm', 'confidence', 'focus', 'self_love', 'letting_go', 'unknown']),
+  }).strict(),
+}).strict();
 
 export function createMinimalRelay() {
   const app = express();
   const chat = createManagerChat();
+  const manager = managerRouter(async (req, res) => {
+    if (req.method === 'POST' && req.path === '/decisions') {
+      const user = await scopedUser(req, res, process.env.ANICCA_CHAT_MEMBER_JWT_SECRET);
+      if (!user || user.tokenType === 'guest') return user;
+      if (!['/api/manager/decisions', '/manager/decisions'].includes(req.originalUrl)
+          || !dailyHome.safeParse(req.body).success) {
+        res.status(403).json({ error: 'Daily home decision required' });
+        return null;
+      }
+      return user;
+    }
+    if (req.method !== 'POST' || req.path !== '/decision-records') return requireAuth(req, res);
+    const user = await scopedUser(req, res, process.env.ANICCA_RECORD_MEMBER_JWT_SECRET);
+    // A legacy device-wide queue can contain another account's withdrawal.
+    if (user?.tokenType === 'member' && req.get('X-Anicca-Record-Scope') !== 'account-v2') {
+      res.status(401).json({ error: 'Account-scoped queue required' });
+      return null;
+    }
+    return user;
+  });
   app.disable('x-powered-by');
+  app.use(['/api/manager/voice/live', '/manager/voice/live'], voiceRouter(verifyApiMember));
   app.use(express.json({ limit: '64kb' }));
   app.get('/health', (_req, res) => res.json({ ok: true, service: 'anicca-minimal-relay' }));
   for (const prefix of ['', '/api']) {
     app.use(prefix + '/auth/guest', guestAuthRouter);
-    app.use(prefix + '/manager', chat, managerRouter);
+    app.use(prefix + '/manager', chat, manager);
   }
   app.use((_req, res) => res.sendStatus(404));
   return app;
@@ -23,5 +53,14 @@ export function createMinimalRelay() {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const port = Number(process.env.PORT || 3000);
-  createMinimalRelay().listen(port, () => console.log(`minimal relay on :${port}`));
+  createMinimalRelay().listen(port, () => {
+    const { MANAGER_SERVICE_TOKEN: service, MANAGER_LIVE_RELAY_TOKEN: live } = process.env;
+    console.log(JSON.stringify({
+      event: 'voice_relay_startup',
+      memberConfigured: !!process.env.ANICCA_VOICE_MEMBER_SUBJECT?.trim(),
+      tokenSeparated: !!service?.trim() && !!live && live === live.trim() && live !== service,
+      consentEnabled: process.env.MANAGER_LIVE_CONSENT === '1',
+      startEnabled: process.env.ANICCA_VOICE_START_ENABLED === '1',
+    }));
+  });
 }

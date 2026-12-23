@@ -104,9 +104,10 @@ function makeMarketingGoHandler({
     if (event.httpMethod !== "GET" && !(appProduct && event.httpMethod === "HEAD"))
       return { statusCode: 405, headers: { allow: "GET" }, body: "Method Not Allowed" };
     if (appProduct) {
-      const ct = String(event.queryStringParameters?.ct ?? "");
-      if (!ct.trim())
-        return { statusCode: 400, headers: { "cache-control": "no-store" }, body: "Campaign token required" };
+      // Links shared without ?ct= (bios, copied URLs, old posts) must still reach the
+      // App Store instead of dying on HTTP 400. Attribute them to a default campaign.
+      const requestedCt = String(event.queryStringParameters?.ct ?? "").trim();
+      const ct = requestedCt || appProduct.slug + "_go_direct";
       const configuredProviderToken = appProduct.providerToken || providerToken;
       if (!configuredProviderToken || typeof capturePostHog !== "function")
         return { statusCode: 503, headers: { "cache-control": "no-store" }, body: "Attribution unavailable" };

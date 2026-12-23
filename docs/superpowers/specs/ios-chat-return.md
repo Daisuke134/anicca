@@ -33,3 +33,5 @@ on the changed binary and a signed phone check remain necessary.
 ## Chat history and motion
 
 When the reader has scrolled away from the bottom, preserve their position as messages arrive. Honor Reduce Motion for scrolling and dismissal. Type-check the actual SwiftUI motion helper as well as the pure scroll policy. Build and unit jobs in run 49718375206 stopped at the animation call before exercising the app.
+
+Keep the mascot and name in a fixed row above the scrolling history in both keyboard states. Leave 10 pt above the first bubble inside the history. Measure bubble exposure from the scroll viewport’s own top edge (y = 0) to its measured bottom. Keep the foreground checks and the existing threshold of 20 pt or the full bubble for shorter replies. Preserve the header controls, composer and scroll policy.

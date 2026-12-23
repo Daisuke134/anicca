@@ -29,7 +29,6 @@ final class AuthCoordinator {
             return
         }
         
-        request.requestedScopes = [.fullName, .email]
         request.nonce = hashedNonce
     }
     
@@ -65,13 +64,13 @@ final class AuthCoordinator {
         switch result {
         case .success(let authorization):
             handleAuthorization(authorization)
-        case .failure(let error):
+        case .failure:
             // 既にサインイン済みなら無視（AuthorizationError 1000 などの後着エラー対策）
             if case .signedIn = AppState.shared.authStatus {
                 signInCompletion?(true)
                 return
             }
-            logger.error("Apple sign in failed: \(error.localizedDescription, privacy: .public)")
+            logger.error("Apple sign in failed")
             AppState.shared.setAuthStatus(.signedOut)
             signInCompletion?(false)
         }
@@ -119,13 +118,27 @@ final class AuthCoordinator {
         }
     }
     
-    private func verifyWithBackend(
-        identityToken: String,
-        nonce: String,
-        userId: String,
-        displayName: String,
-        email: String?
-    ) async {
+    // Recovery owns its nonce and never enters the signed-out login flow.
+    func configureRecovery(_ request: ASAuthorizationAppleIDRequest) -> String {
+        let nonce = randomNonceString()
+        request.nonce = sha256Base64(nonce)
+        return nonce
+    }
+
+    func recover(_ recovery: AppState.MemberRecovery, nonce: String,
+                 result: Result<ASAuthorization, Error>) async {
+        guard AppState.shared.memberRecovery == recovery,
+              case let .success(authorization) = result,
+              let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
+              let data = credential.identityToken, let identity = String(data: data, encoding: .utf8),
+              let json = try? await exchange(identityToken: identity, nonce: nonce, userId: credential.user),
+              let member = json["userId"] as? String, let token = json["token"] as? String,
+              let refresh = json["refreshToken"] as? String else { return }
+        AppState.shared.renew(recovery, member: member, token: token, refresh: refresh,
+                              expiresAt: json["expiresAt"] as? TimeInterval)
+    }
+
+    private func exchange(identityToken: String, nonce: String, userId: String) async throws -> [String: Any] {
         let url = AppConfig.appleAuthURL
         
         var request = URLRequest(url: url)
@@ -138,32 +151,34 @@ final class AuthCoordinator {
             "user_id": userId
         ]
         
+        request.httpBody = try JSONSerialization.data(withJSONObject: payload)
+        let (data, response) = try await warmSession.data(for: request)
+        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode),
+              let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw URLError(.badServerResponse)
+        }
+        return json
+    }
+
+    private func verifyWithBackend(
+        identityToken: String,
+        nonce: String,
+        userId: String,
+        displayName: String,
+        email: String?
+    ) async {
         do {
-            request.httpBody = try JSONSerialization.data(withJSONObject: payload)
-            
-            let (data, response) = try await warmSession.data(for: request)
-            
-            guard let httpResponse = response as? HTTPURLResponse,
-                  (200..<300).contains(httpResponse.statusCode) else {
-                logger.error("Auth backend returned error status")
-                await MainActor.run {
-                    AppState.shared.setAuthStatus(.signedOut)
-                }
-                return
-            }
-            
-            // Parse backend response (expected: { userId, displayName, email })
-            if let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-               let backendUserId = json["userId"] as? String {
+            let json = try await exchange(identityToken: identityToken, nonce: nonce, userId: userId)
+            if let backendUserId = json["userId"] as? String, !backendUserId.isEmpty,
+               !backendUserId.hasPrefix("guest:"),
+               let jwtToken = json["token"] as? String, !jwtToken.isEmpty,
+               let rt = json["refreshToken"] as? String, !rt.isEmpty {
                 
-                let jwtToken = json["token"] as? String
                 var expiresAt: Date? = nil
                 if let expMs = json["expiresAt"] as? TimeInterval {
                     expiresAt = Date(timeIntervalSince1970: expMs / 1000)
                 }
-                if let rt = json["refreshToken"] as? String {
-                    try? KeychainService.save(Data(rt.utf8), account: "rt")
-                }
+                try KeychainService.save(Data(rt.utf8), account: "rt")
                 
                 var credentials = UserCredentials(
                     userId: backendUserId,
@@ -173,12 +188,10 @@ final class AuthCoordinator {
                 credentials.jwtAccessToken = jwtToken
                 credentials.accessTokenExpiresAt = expiresAt
                 
-                await MainActor.run {
-                    AppState.shared.updateUserCredentials(credentials)
-                }
+                AppState.shared.updateUserCredentials(credentials)
                 await AppState.shared.bootstrapProfileFromServerIfAvailable()
                 
-                logger.info("Sign in successful for user: \(backendUserId, privacy: .public)")
+                logger.info("Sign in successful")
                 signInCompletion?(true)
             } else {
                 logger.error("Invalid backend response format")
@@ -188,7 +201,7 @@ final class AuthCoordinator {
                 signInCompletion?(false)
             }
         } catch {
-            logger.error("Failed to verify with backend: \(error.localizedDescription, privacy: .public)")
+            logger.error("Failed to verify with backend")
             await MainActor.run {
                 AppState.shared.setAuthStatus(.signedOut)
             }

@@ -81,7 +81,18 @@ def test_joint_release_uses_seal_and_independent_surface_decisions():
                 policy_version='v-test', is_synthetic_evidence=False, training_texts=['independent corpus'], twin_variance_ratio=1.0,
                 promptfoo_pass_rate=1.0, redteam_failures=0, **COUNTS)
     gate = promotion_gate.evaluate_r19_release
+    for missing, group in (('push', 'ios'), ('comedy', 'comedy'), ('youtube_live', 'youtube_live')):
+        remaining = [d for d in decisions if d['surface'] != missing]
+        hold = gate(**{**args, 'decisions': remaining})
+        assert not hold['eligible'] and hold['blockers'] == [f'{group}:insufficient_real_cases']
     assert gate(**args)['eligible']
+    for alias in ('home', 'chat', 'poyo_tap'):
+        mixed = [dict(decisions[0], surface=alias)] + decisions[1:]
+        assert gate(**{**args, 'decisions': mixed})['eligible']
+    for other in ('ios', 'twitch', 'comedy_room', 'game', 'bluesky_stream', 'voice_stream', 'browser_aside'):
+        mixed = [dict(decisions[0], surface=other)] + decisions[1:]
+        hold = gate(**{**args, 'decisions': mixed})
+        assert not hold['eligible'] and hold['blockers'] == ['unsupported_surface_or_unlinked_outcome']
     for change in (
         dict(decisions=None), dict(is_synthetic_evidence=None), dict(policy_version='other'),
         dict(decisions=[dict(decisions[0], outcome_status='delivery_unconfirmed')] + decisions[1:]),

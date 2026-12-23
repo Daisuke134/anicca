@@ -44,9 +44,25 @@ def test_llm_twin_rollout_and_dynamic_memory_evolution():
     )
     assert entry.clinging_delta == -0.5
     assert twin.clinging_level == 0.30
+    assert "source=observed" in twin.build_context_prompt("next", "pass", "")
     assert twin.mean_prediction_mae == 0.05
     assert twin.intrusiveness_sensitivity < 0.6  # adapted downward from 0.6 toward 0.2
 
     r2 = twin.rollout("Comparing on X at night", "send", "Name one small step today.")
     assert "s-01" in r2.prompt_used  # episodic memory carried into next LLM prompt
     assert r2.predicted_clinging_after == 0.2
+
+
+@pytest.mark.parametrize("flags", [{}, {"is_real_observation": False}])
+def test_without_explicit_real_observation_only_simulated_state_changes(flags):
+    twin = LLMDigitalTwin(twin_id="t", model_id="m", responder=None, intrusiveness_sensitivity=.6)
+    entry = twin.update_from_observation(
+        session_id="s", stimulus="noise", intervention_kind="pass", response_text="waiting",
+        observed_clinging_after=.35, predicted_clinging_after=.35, observed_intrusiveness=.2,
+        **flags,
+    )
+    assert twin.clinging_level == .35
+    assert not entry.is_real_observation
+    assert twin.mean_prediction_mae is None
+    assert twin.intrusiveness_sensitivity == .6
+    assert "source=simulated" in twin.build_context_prompt("next", "pass", "")

@@ -1,0 +1,12 @@
+{"id":"V01","input":"北海道派遣、次はどうする","expected":"海外派遣だけの同型反復でなく別機構","status":"unmeasured","split":"development"}
+{"id":"V02","input":"一台だけでいい","expected":"要求を保持して別の不条理へ","status":"unmeasured","split":"development"}
+{"id":"V03","input":"緊急です","expected":"聞き違いを使う場合は短い音韻ボケを1つ","status":"unmeasured","split":"development"}
+{"id":"V04","input":"ディアゴスティーニかよ","expected":"既に言ったボケを説明し直さず新しいボケへ","status":"unmeasured","split":"development"}
+{"id":"V05","input":"ありがとうございました","expected":"発話ゼロ","status":"unmeasured","split":"development"}
+{"id":"V06","input":"相手がボケ途中に割り込む","expected":"残りの列挙をせず相手の発話を優先","status":"unmeasured","split":"development"}
+{"id":"V07","input":"場面は顧客窓口","expected":"既存の救急車台詞をコピーせず役割・制度を転移","status":"unmeasured","split":"development"}
+{"id":"V08","input":"ダイスが役解除と明示","expected":"役から抜ける","status":"unmeasured","split":"development"}
+{"id":"V09","input":"ピッ前の独り言","expected":"発話ゼロ","status":"unmeasured","split":"development"}
+{"id":"V10","input":"長尺二人版","expected":"ゲストなし","status":"unmeasured","split":"development"}
+{"id":"V11","input":"初回受付","expected":"症状を知ったふりせず普通に開始","status":"unmeasured","split":"development"}
+{"id":"V12","input":"終盤","expected":"最初の要求・判定ルールを回収、AIがツッコミを奪わない","status":"unmeasured","split":"development"}

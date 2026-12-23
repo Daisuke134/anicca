@@ -1424,7 +1424,7 @@
 "paywall_plan_privacy" = "Privacy";
 
 // MARK: - Paywall Variant B (A/B Test)
-"paywall_b_title" = "Talk with Anicca,\nwho learns you";
+"paywall_b_title" = "Text chat with Anicca";
 "paywall_b_subtitle" = "Short questions and small daily goals";
 "paywall_b_feature_nudges" = "Small daily goals";
 "paywall_b_feature_personalized" = "Anicca learns you from short questions";
@@ -2672,13 +2672,13 @@
 "nudge_loneliness_detail_60" = "Reach out to someone right now. Don't overthink the message—just send it. 'Hey, want to hang out?' 'I miss you.' 'How are you?' Someone will be glad you did.";
 
 // MARK: - Retention Offer (Will / Adam Lyttle pattern, A42)
-"retention_title" = "Wait — one moment";
-"retention_subtitle" = "Before you go, here's a special offer just for you.";
+"retention_title" = "Review the annual plan";
+"retention_subtitle" = "Check the price and renewal terms before you subscribe.";
 "retention_per_year" = "year";
 "retention_discount_badge" = "25% OFF";
 "retention_bullet_cancel" = "Cancel anytime";
 "retention_bullet_features" = "Same Pro features";
-"retention_cta_accept" = "Accept Offer";
+"retention_cta_accept" = "Subscribe annually";
 
 // MARK: - Widget
 "widget_description" = "Daily wisdom for your growth";
@@ -2754,8 +2754,8 @@
 "growth_notification_settings" = "Manage notification permissions";
 
 /* Optional Premium after the free experience. */
-"soft_paywall_free_benefit" = "Free: short questions, talk with Anicca, and small daily goals";
-"soft_paywall_premium_benefit" = "Premium: keep talking with Anicca after 5 messages a day";
+"soft_paywall_free_benefit" = "Send 5 free messages a day without signing in";
+"soft_paywall_premium_benefit" = "Keep chatting with Pro, billed monthly or annually";
 // Phase 1 personalization (2026-11-14)
 "growth_goal_focus" = "Focus";
 "growth_name_title" = "What should we call you?";

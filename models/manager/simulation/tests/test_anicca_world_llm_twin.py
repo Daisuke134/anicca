@@ -53,6 +53,7 @@ def test_llm_twin_game_master_multi_session_evolution_and_social_signal():
     world = AniccaWorld(entities=[target, catalyst], game_master=LLMTwinGameMaster(), hour_of_day=23)
     world.connect("u_friend", "u_target", weight=0.7)
 
+    sensitivity_before = twin.intrusiveness_sensitivity
     out1 = world.step(
         InterventionAction(
             kind="reflection",
@@ -71,21 +72,26 @@ def test_llm_twin_game_master_multi_session_evolution_and_social_signal():
     assert out1.indirect_propagated_signal > 0.0
     assert target.suffering_level == pytest.approx(0.55, abs=1e-6)
     assert len(twin.memories) == 1
-    assert twin.memories[0].is_real_observation is True
+    assert twin.mean_prediction_mae is None
+    assert twin.memories[0].is_real_observation is False
+    assert out1.is_synthetic is True
 
     out2 = world.step(
         InterventionAction(
             kind="none",
             channel="ios_push",
             target_id="u_target",
-            content="",
+            content="withheld draft",
             is_synthetic=False,
         )
     )
     assert out2.benefit_delta == pytest.approx(0.25, abs=1e-6)
     assert target.suffering_level == pytest.approx(0.30, abs=1e-6)
     assert len(twin.memories) == 2
+    assert twin.prediction_errors == []
+    assert twin.intrusiveness_sensitivity == sensitivity_before
     # Second prompt must include episodic memory from session 1
+    assert "withheld draft" not in prompts_seen[1]
     assert "step-0001" in prompts_seen[1]
     assert "put my phone down" in prompts_seen[1]
 

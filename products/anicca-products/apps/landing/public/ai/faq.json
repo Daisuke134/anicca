@@ -97,7 +97,7 @@
       "name": "Free Version Vs. Premium Version",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Anicca is free to download, with optional in-app purchases. You can start your daily affirmation practice without paying anything. Premium is available in three plans: Weekly for $6.99, Yearly for $59.99, or a one-time Lifetime purchase for $59.99. Prices are in USD and may vary by region."
+        "text": "Anicca is free to download, with optional in-app purchases. You can start your daily affirmation practice without paying anything. Premium is available in three plans: Weekly for $7.99, Annual for $59.99 (Best value, 3-day free trial), or a one-time Lifetime purchase for $149.99 (U.S. App Store, checked December 19, 2026). Monthly is not offered. Prices are in USD and may vary by region."
       }
     },
     {
@@ -122,6 +122,14 @@
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "Your purchase is tied to your Apple ID, not to a single device. Make sure you are signed in to the App Store with the same Apple ID you used for the original purchase. Install Anicca on the new device, open the app, and your premium status is restored through your Apple ID. A Lifetime purchase is restored the same way, because it is also recorded against your Apple ID."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is Anicca?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Anicca is a daily affirmation app for iPhone. It sends one short affirmation at the time you pick. It is a support tool, not a medical treatment. App Store: https://apps.apple.com/app/id6755129214 More: https://aniccaai.com"
       }
     },
     {
@@ -212,7 +220,7 @@
     },
     {
       "question": "Free Version Vs. Premium Version",
-      "answer": "Anicca is free to download, with optional in-app purchases. You can start your daily affirmation practice without paying anything. Premium is available in three plans: Weekly for $6.99, Yearly for $59.99, or a one-time Lifetime purchase for $59.99. Prices are in USD and may vary by region."
+      "answer": "Anicca is free to download, with optional in-app purchases. You can start your daily affirmation practice without paying anything. Premium is available in three plans: Weekly for $7.99, Annual for $59.99 (Best value, 3-day free trial), or a one-time Lifetime purchase for $149.99 (U.S. App Store, checked December 19, 2026). Monthly is not offered. Prices are in USD and may vary by region."
     },
     {
       "question": "How do I receive affirmations every day?",
@@ -225,6 +233,10 @@
     {
       "question": "How do I restore my purchase on a new device?",
       "answer": "Your purchase is tied to your Apple ID, not to a single device. Make sure you are signed in to the App Store with the same Apple ID you used for the original purchase. Install Anicca on the new device, open the app, and your premium status is restored through your Apple ID. A Lifetime purchase is restored the same way, because it is also recorded against your Apple ID."
+    },
+    {
+      "question": "What is Anicca?",
+      "answer": "Anicca is a daily affirmation app for iPhone. It sends one short affirmation at the time you pick. It is a support tool, not a medical treatment. App Store: https://apps.apple.com/app/id6755129214 More: https://aniccaai.com"
     },
     {
       "question": "What is Thankful?",

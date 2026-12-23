@@ -63,6 +63,12 @@ struct ChatClient {
     }
 
     @MainActor
+    func token(forLiveMember owner: Owner, refresh: Bool = false) async -> String? {
+        guard case .member = owner else { return nil }
+        return await credential(for: owner, refresh: refresh)
+    }
+
+    @MainActor
     private func credential(for owner: Owner, refresh: Bool) async -> String? {
         guard !Task.isCancelled, identity() == owner else { return nil }
         if case let .member(id) = owner {
@@ -110,15 +116,15 @@ struct ChatClient {
         let latencyMs = Int(elapsed.seconds * 1000 + elapsed.attoseconds / 1_000_000_000_000_000)
         guard let attempt else { return .failure(reason: "timeout", latencyMs: latencyMs) }   // 総待ちの期限でキャンセルされた
         switch attempt {
-        case .silence: return .silence
-        case .reply(let r): return .success(reply: r, latencyMs: latencyMs)
+        case .silence(let proof): return .silence(proof)
+        case .reply(let r, let proof): return .success(reply: r, latencyMs: latencyMs, receipt: proof)
         case .failure(let reason): return .failure(reason: reason, latencyMs: latencyMs)
         }
     }
 
     private enum ChatSendResult: Sendable {
-        case reply(String)
-        case silence
+        case reply(String, ChatDecisionReceipt?)
+        case silence(ChatDecisionReceipt?)
         case http(Int, retryable: Bool?)
         case decode
         case transport
@@ -139,9 +145,9 @@ struct ChatClient {
             if Task.isCancelled { return nil }
             guard await identity() == owner else { return .failure("no_token") }
             switch result {
-            case .silence: return .silence
-            case .reply(let r):
-                return .reply(r)
+            case .silence(let proof): return .silence(proof)
+            case .reply(let r, let proof):
+                return .reply(r, proof)
             case .http(let code, let retryable):
                 if code == 401 && !refreshedToken {
                     guard let fresh = await credential(for: owner, refresh: true) else { return .failure("no_token") }
@@ -189,7 +195,9 @@ struct ChatClient {
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+        let typedChat = context["intervention_channel"] == "chat"
         var payload: [String: Any] = ["message": message, "context": context]
+        if typedChat { payload["supports_explicit_pass"] = true }
         if let rid = replyToDeliveryId { payload["reply_to_delivery_id"] = rid }   // 刺激への返答であることをManagerに伝える(#1385。未知の項目は無視される)
         req.httpBody = try? JSONSerialization.data(withJSONObject: payload)
         let data: Data
@@ -215,15 +223,26 @@ struct ChatClient {
             guard let degraded = Self.jsonBool(flag) else { return .decode }
             if degraded { return .degraded }
         }
-        if context["intervention_channel"] == "chat" {
-            guard Self.jsonBool(obj["simulated"]) == true, let choice = obj["choice"] as? String else { return .decode }
-            if choice == "pass" { return .silence }
+        var proof: ChatDecisionReceipt?
+        if typedChat {
+            guard let simulated = Self.jsonBool(obj["simulated"]), let choice = obj["choice"] as? String else { return .decode }
+            if !simulated {
+                // A user's explicit request for silence is never a research decision.
+                guard obj.count == 4, choice == "pass", obj["backend"] as? String == "request",
+                      obj["reply"] as? String == "" else { return .decode }
+                return .silence(nil)
+            }
+            proof = ChatDecisionReceipt.parse(obj["manager_receipt"], choice: choice, backend: obj["backend"] as? String)
+            if choice == "pass" {
+                guard let reply = obj["reply"] as? String, reply.isEmpty else { return .decode }
+                return .silence(proof)
+            }
             guard ["comic", "listen", "encourage"].contains(choice) else { return .decode }
         }
         guard let r = obj["reply"] as? String, !r.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return .decode
         }
-        return .reply(r)
+        return .reply(r, proof)
     }
 
     /// ツイン保存の総待ち時間の上限(秒)。コールドスタートや障害時に面談完了画面が固まり続けないよう打ち切る。
@@ -285,6 +304,67 @@ struct ChatClient {
         return false
     }
 
+    /// Habit inference from conversation is paused until we can verify a
+    /// purpose-specific, revocable opt-in on the server. Do not do any I/O here.
+    func inferHabits(source: String, text: String, locale: String) async -> [InferredHabit]? {
+        return nil
+    }
+
+    /// The home message is a decision, never a fabricated user message.
+    @MainActor func opening(id: UUID, language: String, timeBand: String, preference: String?,
+                 authorized: @MainActor (_ firstAttempt: Bool) -> Bool) async -> String? {
+        guard let owner = identity() else { return nil }
+        let allowed = ["calm", "confidence", "focus", "self_love", "letting_go"]
+        let context = ["source": "daily_home", "language": language, "time_band": timeBand,
+                       "desired_state": preference.flatMap { allowed.contains($0) ? $0 : nil } ?? "unknown"]
+        var req = URLRequest(url: baseURL.appendingPathComponent("manager/decisions"))
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try? JSONSerialization.data(withJSONObject: ["delivery_id": id.uuidString, "context": context])
+        var rejected: String?
+        for attempt in 0..<2 {
+            guard let token = await credential(for: owner, refresh: attempt > 0),
+                  !token.isEmpty, token != rejected else { return nil }
+            req.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+            guard !Task.isCancelled, identity() == owner, authorized(attempt == 0) else { return nil }
+            guard let (data, response) = try? await chatSession.data(for: req),
+                  let status = (response as? HTTPURLResponse)?.statusCode,
+                  !Task.isCancelled, identity() == owner else { return nil }
+            if status == 401 && attempt == 0 { rejected = token; continue }
+            guard status == 200,
+                  let result = try? JSONDecoder().decode(ModelWordDecision.self, from: data),
+                  result.isValid(for: id.uuidString), result.send,
+                  ["teaching", "question"].contains(result.chosen.kind) else { return nil }
+            return result.chosen.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return nil
+    }
+
+    /// ロケールを渡して Manager モデルが実行時に生成する UI 文言を取得する (固定翻訳なし)。
+    func fetchUICopy(locale: String, intents: [String]) async -> [String: String]? {
+        guard let owner = await identity(), !intents.isEmpty else { return nil }
+        var rejected: String?
+        for attempt in 0..<2 {
+            guard let t = await credential(for: owner, refresh: attempt > 0) else { return nil }
+            if case .member = owner, t == rejected { return nil }
+            var req = URLRequest(url: baseURL.appendingPathComponent("manager/ui-copy"))
+            req.httpMethod = "POST"
+            req.timeoutInterval = 25
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            req.setValue("Bearer " + t, forHTTPHeaderField: "Authorization")
+            req.httpBody = try? JSONSerialization.data(withJSONObject: ["locale": locale, "intents": intents])
+            guard let (data, resp) = try? await session.data(for: req),
+                  let code = (resp as? HTTPURLResponse)?.statusCode else { return nil }
+            guard await identity() == owner else { return nil }
+            if code == 401 && attempt == 0 { rejected = t; continue }
+            guard code == 200,
+                  let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let strings = obj["strings"] as? [String: String] else { return nil }
+            return strings
+        }
+        return nil
+    }
+
     /// 保存の読み戻し (保存検証用): サーバーに保存されたツインの profile と stats (記憶件数等) を返す。
     /// 401 は同じ本人として1回だけ再試行する。200以外・通信失敗は nil。
     func fetchTwin() async -> [String: Any]? {
@@ -311,15 +391,15 @@ struct ChatClient {
 
 /// 返答の結果。成功は返信本文と実測レイテンシ(ms)、失敗は理由と実測レイテンシ。
 enum ChatReplyOutcome: Sendable, Equatable {
-    case silence
-    case success(reply: String, latencyMs: Int)
+    case silence(ChatDecisionReceipt?)
+    case success(reply: String, latencyMs: Int, receipt: ChatDecisionReceipt?)
     case failure(reason: String, latencyMs: Int)
 }
 
 /// replyAttempts の中間結果。nil(戻り値)はキャンセル(期限切れ)だけを表す。
 enum ChatAttempt: Sendable, Equatable {
-    case reply(String)
-    case silence
+    case reply(String, ChatDecisionReceipt?)
+    case silence(ChatDecisionReceipt?)
     case failure(String)
 }
 
@@ -391,6 +471,26 @@ struct ChatOutbox {
     private var activeComedy: UUID?
     private(set) var failed: [UUID: ChatTurn] = [:]
     var pending: Int { waiting.count }
+
+    mutating func stopWaiting() {
+        waiting.removeAll()
+        activeComedy = nil
+    }
+
+    mutating func consumeStop(_ text: String) -> Bool {
+        guard !waiting.isEmpty else { return false }
+        let punctuation = CharacterSet(charactersIn: ".。!！¡")
+        switch text.trimmingCharacters(in: .whitespacesAndNewlines.union(punctuation)).lowercased() {
+        case "停止", "返事不要", "返信不要", "返信いらない", "返信しないで", "やめて", "ストップ",
+             "stop", "please stop", "no reply", "do not reply", "don't reply", "don’t reply",
+             "para", "no respondas", "arrête", "ne réponds pas",
+             "stopp", "antworte nicht", "pare", "não responda":
+            stopWaiting()
+            return true
+        default:
+            return false
+        }
+    }
 
     mutating func begin(_ turn: ChatTurn) -> Bool {
         if turn.comedy != nil {

@@ -246,38 +246,91 @@ final class ReminderPlannerTests: XCTestCase {
         run(defaults)
     }
 
-    func testPermissionAndOpenedScreenAloneDoNotEarnReminders() async {
+    func testLegacyQuotaDoesNotTransferConversationDayToAnotherOwner() async {
         withDefaults { defaults in
-            defaults.set(7, forKey: "v13.chat.quota.2026-03-07") // future
-            defaults.set(0, forKey: "v13.chat.quota.2026-03-06")
-            defaults.set(["opened"], forKey: ReminderPlanner.logKey)
-            let now = when(6, 7)
-            XCTAssertTrue(ReminderPlanner.fireDates(now: now, calendar: calendar,
-                defaults: defaults, authorized: true).isEmpty)
             defaults.set(1, forKey: "v13.chat.quota.2026-03-06")
-            XCTAssertTrue(ReminderPlanner.fireDates(now: now, calendar: calendar,
-                defaults: defaults, authorized: false).isEmpty)
-            XCTAssertTrue(ReminderPlanner.fireDates(now: now, calendar: calendar,
-                defaults: defaults, authorized: true, days: -1).isEmpty)
+            defaults.set(["opened"], forKey: ReminderPlanner.logKey)
+            var first = ReminderPlanner.Schedule()
+            first.conversation(at: when(6, 7))
+            first.save(for: "A", in: defaults)
+            let other = ReminderPlanner.Schedule.load(for: "B", in: defaults)
+            XCTAssertEqual(other.fireDates(now: when(6, 7), calendar: calendar, authorized: true, aiConsent: true),
+                           [when(6, 8), when(7, 20)])
+            XCTAssertTrue(first.fireDates(now: when(6, 7), calendar: calendar, authorized: false, aiConsent: true).isEmpty)
+            XCTAssertTrue(first.fireDates(now: when(6, 7), calendar: calendar, authorized: true, aiConsent: true, days: -1).isEmpty)
+            XCTAssertTrue(first.fireDates(now: when(5, 7), calendar: calendar, authorized: true, aiConsent: true).isEmpty)
         }
     }
 
-    func testFiveLocalDaysAcrossDSTNeverGrowOnReopen() async {
+    func testBeforeFirstSendOnlyTwoOpportunitiesEvenAcrossRelaunch() async {
         withDefaults { defaults in
-            defaults.set(1, forKey: "v13.chat.quota.2026-03-06")
-            @MainActor func fires(_ now: Date) -> [Date] {
-                ReminderPlanner.fireDates(now: now, calendar: calendar, defaults: defaults,
-                                          authorized: true, days: 99)
-            }
-            let expected = (6...10).flatMap { [when($0, 8), when($0, 20)] }
-            XCTAssertEqual(fires(when(6, 7)), expected)
-            XCTAssertEqual(fires(when(6, 8)), Array(expected.dropFirst()))
-            XCTAssertEqual(fires(when(10, 9)), [when(10, 20)])
-            XCTAssertTrue(fires(when(10, 20)).isEmpty)
-            XCTAssertTrue(fires(when(11, 7)).isEmpty)
-            defaults.set(1, forKey: "v13.chat.quota.2026-03-11")
-            XCTAssertEqual(fires(when(11, 7)), (11...15).flatMap { [when($0, 8), when($0, 20)] })
+            var plan = ReminderPlanner.Schedule()
+            XCTAssertTrue(plan.fireDates(now: when(6, 9), calendar: calendar, authorized: false, aiConsent: true).isEmpty)
+            XCTAssertTrue(plan.fireDates(now: when(6, 9), calendar: calendar, authorized: true, aiConsent: false).isEmpty)
+            XCTAssertEqual(plan.fireDates(now: when(6, 9), calendar: calendar, authorized: true, aiConsent: true),
+                           [when(6, 20), when(7, 20)])
+            plan.proactive = when(6, 10)
+            plan.reserved = plan.fireDates(now: when(6, 10), calendar: calendar, authorized: true, aiConsent: true)
+            XCTAssertEqual(plan.reserved, [when(7, 8), when(8, 20)])
+            plan.save(for: "visitor", in: defaults)
+            var restored = ReminderPlanner.Schedule.load(for: "visitor", in: defaults)
+            XCTAssertEqual(restored.fireDates(now: when(7, 9), calendar: calendar, authorized: true, aiConsent: true),
+                           [when(8, 20)])
+            XCTAssertTrue(restored.fireDates(now: when(20, 7), calendar: calendar, authorized: true, aiConsent: true).isEmpty)
+            restored.setPaused(false, at: when(20, 7))
+            XCTAssertEqual(restored.fireDates(now: when(20, 7), calendar: calendar, authorized: true, aiConsent: true),
+                           [when(21, 8), when(22, 20)])
         }
+    }
+
+    func testTwoOpportunitiesAcrossDSTNeverGrowOnReopen() async {
+        var plan = ReminderPlanner.Schedule()
+        plan.conversation(at: when(6, 7))
+        @MainActor func fires(_ now: Date) -> [Date] {
+            plan.fireDates(now: now, calendar: calendar, authorized: true, aiConsent: true, days: 99)
+        }
+        let expected = [when(7, 8), when(8, 20)]
+        XCTAssertEqual(fires(when(6, 7)), expected)
+        XCTAssertEqual(fires(when(11, 7)), [when(11, 8), when(12, 20)])
+        XCTAssertTrue(plan.fireDates(now: when(6, 7), calendar: calendar, authorized: true, aiConsent: true, days: 1).isEmpty)
+        plan.reserved = expected
+        XCTAssertEqual(fires(when(6, 20)), expected)
+        XCTAssertEqual(fires(when(7, 8)), [when(8, 20)])
+        XCTAssertTrue(fires(when(8, 20)).isEmpty)
+        XCTAssertTrue(fires(when(9, 7)).isEmpty)
+        plan.conversation(at: when(9, 7))
+        XCTAssertEqual(fires(when(9, 8)), [when(10, 8), when(11, 20)])
+        plan.proactive = when(10, 7)
+        XCTAssertEqual(fires(when(10, 7)), [when(11, 8), when(12, 20)])
+    }
+
+    func testPauseSurvivesConversationAndRestartUntilExplicitResume() async {
+        withDefaults { defaults in
+            var plan = ReminderPlanner.Schedule()
+            plan.conversation(at: when(6, 7))
+            plan.reserved = [when(7, 8), when(8, 20)]
+            plan.setPaused(true, at: when(6, 8))
+            plan.save(for: "A", in: defaults)
+            var restored = ReminderPlanner.Schedule.load(for: "A", in: defaults)
+            restored.conversation(at: when(7, 6))
+            XCTAssertTrue(restored.fireDates(now: when(7, 7), calendar: calendar, authorized: true, aiConsent: true).isEmpty)
+            XCTAssertFalse(ReminderPlanner.Schedule.load(for: "B", in: defaults).paused)
+            restored.setPaused(false, at: when(7, 7))
+            XCTAssertEqual(restored.fireDates(now: when(7, 7), calendar: calendar, authorized: true, aiConsent: true),
+                           [when(8, 8), when(9, 20)])
+        }
+    }
+
+    func testTimeZoneChangeAndEarlierOpportunityCannotRepeatToday() async {
+        var tokyo = calendar
+        tokyo.timeZone = TimeZone(identifier: "Asia/Tokyo")!
+        var plan = ReminderPlanner.Schedule()
+        plan.conversation(at: when(6, 19)) // Tokyo 7th, noon
+        plan.reserved = [when(7, 8)] // Tokyo 8th, 01:00
+        let result = plan.fireDates(now: when(7, 9), calendar: tokyo, authorized: true, aiConsent: true)
+        XCTAssertEqual(result.count, 1)
+        XCTAssertEqual(result.map { tokyo.component(.day, from: $0) }, [9])
+        XCTAssertEqual(result.map { tokyo.component(.hour, from: $0) }, [20])
     }
 
     func testAllSixLocalesOfferOptionalCheckIns() async {
@@ -292,8 +345,8 @@ final class ReminderPlannerTests: XCTestCase {
             mornings.insert(morning)
             evenings.insert(evening)
             if lang == "ja" {
-                XCTAssertEqual(morning, "おはよう。ひと息ついてみる？")
-                XCTAssertEqual(evening, "今夜、話したくなったらここにいるよ。")
+                XCTAssertEqual(morning, "今、何をしていますか？ よければ、ひと呼吸だけ感じてみませんか。")
+                XCTAssertEqual(evening, "浮かんだ考えを、追いかけずに見送ってみませんか。")
             } else {
                 XCTAssertNil((morning + evening).range(of: "[ぁ-んァ-ヶ一-龠]", options: .regularExpression))
             }
@@ -320,9 +373,9 @@ import UserNotifications
 @MainActor
 final class ReminderRequestTests: XCTestCase {
     func testOwnPendingRequestsOnlyAndUniqueDeliveryIDs() async {
-        let unrelated = ["daily-other", "trial-expiring"]
-        XCTAssertEqual(ReminderPlanner.pendingIDs(in: unrelated + ["anicca-dmold", "anicca-deold"]),
-                       ["anicca-dmold", "anicca-deold"])
+        let unrelated = ["daily-other", "trial-expiring", "anicca-daily-setting", "anicca-device-setting"]
+        let old = ["anicca-dm" + UUID().uuidString, "anicca-de" + UUID().uuidString]
+        XCTAssertEqual(ReminderPlanner.pendingIDs(in: unrelated + old), old)
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(identifier: "Asia/Tokyo")!
         for hour in [8, 20] {
@@ -331,6 +384,8 @@ final class ReminderRequestTests: XCTestCase {
             let other = ReminderPlanner.request(for: fire, calendar: cal)
             XCTAssertNotEqual(request.identifier, other.identifier)
             XCTAssertTrue(request.identifier.hasPrefix(hour == 8 ? "anicca-dm" : "anicca-de"))
+            let expected = hour == 8 ? ReminderPlanner.morningPool(name: "", goal: "") : ReminderPlanner.eveningPool(name: "", goal: "")
+            XCTAssertEqual(request.content.body, expected.first)
             XCTAssertTrue(request.content.userInfo.isEmpty)
             let trigger = request.trigger as? UNCalendarNotificationTrigger
             XCTAssertEqual(trigger?.repeats, false)

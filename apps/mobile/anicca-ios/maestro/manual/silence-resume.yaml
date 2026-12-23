@@ -5,7 +5,7 @@ name: English explicit pass followed by a fresh reply
 # Manual only. Use a fresh, consented English simulator guest.
 - assertVisible: { id: "v13-chat-input" }
 - assertVisible: { id: "v13-chat-first-message" }
-- assertVisible: { id: "v13-chat-dictate" }
+- assertVisible: { id: "v13-voice-call" }
 - assertNotVisible: { id: "v13-chat-send" }
 - assertNotVisible: { id: "v13-chat-typing" }
 - assertNotVisible: { id: "v13-chat-offline" }
@@ -29,7 +29,7 @@ name: English explicit pass followed by a fresh reply
 - assertNotVisible: { id: "v13-chat-offline" }
 - assertNotVisible: { id: "v13-chat-retry" }
 - assertNotVisible: { id: "v13-chat-send" }
-- assertVisible: { id: "v13-chat-dictate" }
+- assertVisible: { id: "v13-voice-call" }
 - assertNotVisible: { id: "v13-chat-reply" }
 - takeScreenshot: explicit-pass
 
@@ -48,5 +48,5 @@ name: English explicit pass followed by a fresh reply
 - assertNotVisible: { id: "v13-chat-offline" }
 - assertNotVisible: { id: "v13-chat-retry" }
 - assertNotVisible: { id: "v13-chat-send" }
-- assertVisible: { id: "v13-chat-dictate" }
+- assertVisible: { id: "v13-voice-call" }
 - takeScreenshot: resumed-reply

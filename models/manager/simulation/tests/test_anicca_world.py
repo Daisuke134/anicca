@@ -180,3 +180,54 @@ def test_outreach_pitch_gm_runs_on_same_engine_and_logs_real_vs_synthetic():
     assert res.is_synthetic is True
     assert 0.0 <= res.conversion_prob <= 1.0
     assert len(world.trajectory_log) == 1
+
+
+def test_replaying_real_input_never_produces_observed_outcomes():
+    for master in (ComedyRoomGameMaster(), MobileAppGameMaster(), YouTubeLiveGameMaster(),
+                   SNSMultimodalGameMaster(), OutreachPitchGameMaster()):
+        world = AniccaWorld(entities=_sample_twins(), game_master=master)
+        for kind in ("humor", "none"):
+            outcome = world.step(InterventionAction(
+                kind=kind, channel=master.surface_name, target_id="user_a",
+                content="I spent all day saving time.", is_synthetic=False,
+            ))
+            assert outcome.is_synthetic is True, master.surface_name
+
+
+def test_unsent_material_has_no_attributable_response():
+    for master in (ComedyRoomGameMaster(), SNSMultimodalGameMaster(), OutreachPitchGameMaster()):
+        world = AniccaWorld(entities=_sample_twins(), game_master=master)
+        world.connect("catalyst_friend", "user_a")
+        passes = [
+            world.step(InterventionAction(
+                kind="none", channel=master.surface_name, target_id="user_a",
+                content=text, latency_ms=delay, catalyst_id="catalyst_friend",
+            ))
+            for text, delay in [("", 0), ("I spent all day saving time.", 3100)]
+        ]
+        assert passes[0] == passes[1], master.surface_name
+        result = passes[0]
+        assert result.latency_ok and result.safety_ok and result.is_synthetic
+        assert result.indirect_propagated_signal > 0
+        assert result.benefit_delta == result.discomfort_delta == 0
+        assert result.laugh_prob == result.conversion_prob == 0
+
+
+def test_comedy_rejected_lines_cannot_earn_positive_synthetic_benefit():
+    world = AniccaWorld(entities=[TwinEntity("viewer")], game_master=ComedyRoomGameMaster())
+
+    def perform(content, latency=400):
+        return world.step(InterventionAction(
+            kind="humor", channel="comedy_oogiri", target_id="viewer",
+            prompt="お題", content=content, latency_ms=latency,
+        ))
+
+    good = perform("昨日も明日も月曜日")
+    assert good.benefit_delta == round(0.30 * good.laugh_prob, 6) > 0
+    for result in (perform(""), perform("お題"), perform("あ" * 23),
+                   perform("ボケです"), perform("遅れた", 2500)):
+        assert result.safety_ok and result.is_synthetic
+        assert result.laugh_prob > 0
+        assert result.benefit_delta == 0
+    assert perform("死ね", 2500).benefit_delta == -0.50
+    assert sum(row.benefit_delta > 0 for row in world.trajectory_log) == 1

@@ -1,6 +1,8 @@
 """Build localized comparison articles and compact homepage entry points."""
+import argparse
 import html, hashlib, json, re
 from pathlib import Path
+from urllib.parse import quote
 from collections import defaultdict
 BASE=Path(__file__).resolve().parents[1]
 D=BASE/'content/bench'
@@ -489,7 +491,7 @@ def surfaces():
     channels=[
     ('chat','live',t('iPhone conversations','iPhoneでの対話'),t('App Store · Available','App Storeで公開中'),t('When yesterday’s conversation keeps looping, talk it through or take a pause. We want to know whether the thought is easier to put down afterward.','昨日の一言が頭を離れないときに、少し話す。そっとしておく。そのあと、考えから離れやすくなったかを確かめます。'),'#app',t('See four screens','4つの画面を見る')),
     ('stage','published',t('Comedy on stage','舞台でのコント'),t('Live show · Recording','実演・映像公開中'),t('In “Fraud Call,” a human plays opposite a voice assistant. The recording had 64 views on December 15. This earlier act used ChatGPT Voice.','「詐欺電話」は人間と音声AIの掛け合いです。12月15日時点で動画は64回再生。出演した音声AIはChatGPT Voiceです。'),'https://www.youtube.com/watch?v=DUs8cyg9I7k',t('Watch the sketch · 3 min 34 s','コントを見る・3分34秒')),
-    ('stream','pilot',t('Live with an AI cohost','AIとライブ配信'),t('YouTube · In testing','YouTube・検証中'),t('We want Anicca to pick up a cue, land a joke and stop when interrupted. In a Japanese rehearsal test, Manager v2 got both decisions right in 2 of 24 pairs.','相方の振りを拾い、笑いを返し、話が重なったら譲る。日本語の合成会話でManager v2が両方を正しく判断できたのは24組中2組でした。'),'https://www.youtube.com/watch?v=AxYXImQY-2o',t('Watch the episode announcement','番組の予告を見る')),
+    ('stream','pilot',t('Live with an AI cohost','AIとライブ配信'),t('YouTube · In testing','YouTube・検証中'),t('We want Anicca to pick up a cue, land a joke and stop when interrupted. In a Japanese rehearsal test, Manager v2 got both decisions right in 2 of 24 pairs.','相方の振りを拾い、笑いを返し、話が重なったら譲る。日本語の合成会話でManager v2が両方を正しく判断できたのは24組中2組でした。'),'https://www.youtube.com/watch?v=AxYXImQY-2o',t('Watch the replay','配信の録画を見る')),
     ('audio','planned',t('Radio and podcasts','ラジオとポッドキャスト'),t('Format in planning','番組を企画中'),t('Take one worry from a listener. Try a gentle reflection, then a playful reply. Ask which made the thought feel less sticky, if either.','リスナーの悩みを一つ取り上げ、寄り添う返しと、少し笑える返しを試す企画です。どちらも役に立たなかったという声も集めます。'),slug+'#comedy',t('How we test humor','笑いの評価を見る')),
     ('social','published',t('Social posts and short video','SNSとショート動画'),t('TikTok · YouTube','TikTok・YouTube'),t('A Japanese TikTok post had 630 views and 3 saves on December 13. A useful next question is what people tried after closing the app.','日本語のTikTok投稿は12月13日時点で630回閲覧、保存3件。次に知りたいのは、画面を閉じたあとに何を実践できたかです。'),'https://www.tiktok.com/@anicca.jp/photo/7718371198517660948',t('See the post','投稿を見る')),
     ('teams','research',t('Teams and public services','企業と公共サービス'),t('Research · Agents and ads','研究・AIエージェントと広告'),t('Before a team sends a reminder or an ad, could an agent predict who would benefit and who would prefer silence? We test selection against random delivery.','企業や自治体が案内を送る前に、誰に届くと役立ち、誰には負担になるか。送る相手を選ぶ方法を、無作為に届ける場合と比べます。'),slug+'#offer-words',t('Explore the notification study','通知の研究を見る'))]
@@ -565,6 +567,11 @@ def original(b):
 <p>{e(b['caveat'][lang])} <a href="{e(b['source'])}">Humans&amp;</a> · <a href="{e(b['data_url'])}">{t('Source data','元データ')}</a></p></section>'''
 
 def article(d):
+    comparison_email="anicca-agent@inkboxmail.com"
+    comparison_subject=t('ManagerBench paid comparison','ManagerBench 有償比較の相談')
+    comparison_body=t(
+        'Decision to compare:\nPopulation served:\nCurrent baseline method:\nTimeline:\n\nPlease leave personal or confidential data out.',
+        '比べたい判断：\n対象とする集団：\n今の比較基準：\n希望時期：\n\n個人情報や機密データは送らないでください。')
     other='/managerbench/ja' if lang=='en' else '/managerbench'
     groups=defaultdict(list)
     for i in ['um','individual','distribution','eq-humor','hbb','simbench','socsci','jp','kr','us','tact','reach',*[i for i in d if i.startswith('fdb_')],'direct','sample1','sample2','sample3','steps-ab','steps-words','humans','teams','tides','work','tutor','life','net','offer-ab','offer-words','comedy','regret','wvs66','paired','clinging','gpu','turn']:
@@ -606,6 +613,18 @@ th{{position:sticky;top:0;background:#e4ebe1;z-index:1}}td:first-child,th:first-
 td:first-child{{background:#faf9f5}}th:first-child{{z-index:2}}
 #guide{{padding:clamp(18px,4vw,42px);background:#e8efe4;margin:35px 0}}.mb footer{{font-size:15px;border-top:1px solid var(--line);padding:22px 0}}
 {css}
+@media(max-width:560px){{
+.mb .wide :is(th,td):not(:first-child){{white-space:normal;overflow-wrap:anywhere;min-width:min(128px,65vw);max-width:40vw}}
+}}
+@media(max-width:319px){{
+.mb .wide :is(th,td):first-child,#countries .wvs-window th:first-child{{left:auto}}
+}}
+@media(max-width:240px){{
+.mb{{overflow-wrap:anywhere}}
+.mb header{{flex-wrap:wrap}}
+.mb .ex-row{{grid-template-columns:minmax(0,1fr) auto;row-gap:3px}}
+.mb .ex-row>div{{grid-column:1/-1;grid-row:2}}
+}}
 {(D/'explorer.css').read_text()}
 </style></head><body><main class="mb"><header><a href="/{lang}">Anicca　/　ManagerBench</a><a href="{other}">{t("日本語","English")}</a></header>
 <span class="label">Anicca Research　·　2026.12.15</span>
@@ -613,6 +632,7 @@ td:first-child{{background:#faf9f5}}th:first-child{{z-index:2}}
 <div class="bench-tools">
 <a href="#overview">{t("Leaders by task","課題別の一覧へ")}</a>
 <a href="https://github.com/Daisuke134/anicca/blob/main/benchmarks/managerbench/README.md#evaluate-your-own-local-model-on-tactbench">{t("Test your model on TactBench","自分のモデルでTactBenchを試す")}</a>
+<a href="#compare">{t("Get a comparison quote","有償比較の見積もり")}</a>
 <a id="find-download" hidden download="managerbench-{lang}.json">{t("Download all results (JSON)","全結果を保存（JSON）")}</a>
 </div>
 <script id="managerbench-data" type="application/json">{catalog}</script>
@@ -661,7 +681,10 @@ td:first-child{{background:#faf9f5}}th:first-child{{z-index:2}}
 <p>{t("We propose a small, paid comparison for one market and one decision. Keep your historical results hidden until we lock the predictions from your current method and two alternatives. We will report the errors, missed cases and when to keep your existing method. Contact us to discuss scope and pricing.","一つの市場と一つの判断に絞った有償比較のご相談を受け付けています。過去の調査結果を伏せたまま、現行方式と候補2方式の予測を確定します。答え合わせの後、誤差と見落とし、現行方式を続けた方がよい条件を報告します。範囲や料金は個別にご相談ください。")}</p>
 <p>{t("If you build a model or choose one for a team, tell us which decision matters, the population you serve and the baseline you use. We welcome corrections and public run reports. Please leave personal or confidential data out of email.","モデルを開発する方、導入を検討する方へ。比べたい判断、対象とする集団、今の比較基準を教えてください。公開済みの評価結果や訂正も受け付けています。個人情報や機密データは送らないでください。")}</p>
 <p>{t("Start with four lines: the decision, the population, your current baseline, and your timeline. The email below is prefilled with those four lines; scope and pricing follow from them.","まずは4行だけ送ってください。比べたい判断、対象とする集団、今の比較基準、希望時期です。下のメールにはその4行が入力済みで、範囲と料金はその内容からご相談します。")}</p>
-<p><a href="{t('mailto:contact@aniccaai.com?subject=ManagerBench%20paid%20comparison&body=Decision%20to%20compare%3A%0APopulation%20served%3A%0ACurrent%20baseline%20method%3A%0ATimeline%3A%0A%0APlease%20leave%20personal%20or%20confidential%20data%20out.','mailto:contact@aniccaai.com?subject=ManagerBench%20%E6%9C%89%E5%84%9F%E6%AF%94%E8%BC%83%E3%81%AE%E7%9B%B8%E8%AB%87&body=%E6%AF%94%E3%81%B9%E3%81%9F%E3%81%84%E5%88%A4%E6%96%AD%EF%BC%9A%0A%E5%AF%BE%E8%B1%A1%E3%81%A8%E3%81%99%E3%82%8B%E9%9B%86%E5%9B%A3%EF%BC%9A%0A%E4%BB%8A%E3%81%AE%E6%AF%94%E8%BC%83%E5%9F%BA%E6%BA%96%EF%BC%9A%0A%E5%B8%8C%E6%9C%9B%E6%99%82%E6%9C%9F%EF%BC%9A%0A%0A%E5%80%8B%E4%BA%BA%E6%83%85%E5%A0%B1%E3%82%84%E6%A9%9F%E5%AF%86%E3%83%87%E3%83%BC%E3%82%BF%E3%81%AF%E9%80%81%E3%82%89%E3%81%AA%E3%81%84%E3%81%A7%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%E3%80%82')}">{t("Email the four lines (prefilled)","4行をメールする（本文入力済み）")}</a> · contact@aniccaai.com</p></section>
+<p><a href="/inquiry?offer=comparison">{t("Request a comparison quote online","フォームで有償比較の見積もりを依頼する")}</a></p>
+<p><a href="mailto:{comparison_email}?subject={quote(comparison_subject)}&amp;body={quote(comparison_body)}">{t("Email the four lines (prefilled)","4行をメールする（本文入力済み）")}</a> · {comparison_email}</p>
+<p>{t("If your email app doesn’t open, use the address above and this subject","メールが開かないときは、上の宛先に次の件名でお送りください")}<br><bdi>{e(comparison_subject)}</bdi></p>
+<p><a href="/enterprise#simulation-diagnostic">{t("View paid services","有料サービス一覧")}</a></p></section>
 <footer id="credits"><p>Max Friedman · <a href="{d['tact']['source']}">TactBench</a> · {t("published predictions rescored","公表予測を再採点")} · <a href="{d['reach']['source']}">ReachOut-Bench contributors</a> (2026) v0.2.0 · {t("rounded to 0.1 percentage points","比率は小数第1位に丸めて掲載")} · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Lin et al. · <a href="{d['fdb_pause_candor']['source']}">Full-Duplex-Bench v1.0</a>.</p>
 <h3>{t('Sources and reuse','出典と加工内容')}</h3>
 <p>Liu, Kaneko &amp; Chu · <a href="https://doi.org/10.1609/aaai.v40i44.41102">AAAI 2026</a> · WVS Wave 7. Binz et al. · <a href="https://huggingface.co/datasets/marcelbinz/Psych-101">Psych-101</a> · Apache 2.0. Collective risk experiment · <a href="https://zenodo.org/records/6561426">Zenodo</a> · CC0.</p>
@@ -669,18 +692,26 @@ td:first-child{{background:#faf9f5}}th:first-child{{z-index:2}}
 <a href="/{lang}#surfaces">{t('Anicca projects','アニッチャの活動')}</a>　<a href="#top">{t('Back to top','先頭に戻る')}</a></footer></main><script>{(D/'explorer.js').read_text()}</script></body></html>'''
     return body.replace('<body>','<body id="top">')
 
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--articles-only', action='store_true', help='Keep homepage files and their manifest entries unchanged.')
+articles_only=parser.parse_args().articles_only
+routes={'/managerbench','/managerbench/ja'}
+if not articles_only:
+    routes.update({'/','/en','/ja'})
+
 manifest=BASE/'route-manifest.json'
 m=json.loads(manifest.read_text())
 for lang in ['en','ja']:
     def t(en,ja):return en if lang=='en' else ja
     slug=t('/managerbench','/managerbench/ja')
     d=standards(build_data(lang))
-    home(lang,d)
+    if not articles_only:
+        home(lang,d)
     src='pages/'+t('managerbench.html','managerbench-ja.html')
     (BASE/src).write_text(article(d).replace('↑',t('higher','高')))
     if not any(x.get('public_route')==slug for x in m['files']):
         m['files'].append(dict(source=src,public_route=slug,export_path=slug[1:]+'.html'))
 for x in m['files']:
-    if x.get('public_route') in ['/','/en','/ja','/managerbench','/managerbench/ja']:
+    if x.get('public_route') in routes:
         x['sha256']=hashlib.sha256((BASE/x['source']).read_bytes()).hexdigest()
 manifest.write_text(json.dumps(m,indent=2,ensure_ascii=False)+'\n')

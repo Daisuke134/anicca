@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from hashlib import sha256
 import math
 import json
 import re
@@ -172,33 +173,58 @@ def _l4_ok(result: dict) -> bool:
             and metrics["action_ci_low"] <= metrics["action_accuracy"])
 
 
-def _public_split_ok(path: Path) -> bool:
-    seen = set()
-    with path.open(encoding="utf-8") as stream:
-        for line in stream:
-            row = _load_json(line)
-            if not isinstance(row, dict):
-                return False
-            case = row.get("case_id")
-            if (not isinstance(case, str) or not case.strip() or case.strip() in seen
-                    or not isinstance(row.get("prompt"), str) or not row["prompt"].strip()
-                    or row.get("is_synthetic") is not False or row.get("is_synthetic_score", False) is not False
-                    or row.get("source_dataset") == "synthetic_template"):
-                return False
-            seen.add(case.strip())
-    return len(seen) >= 1000
+def _public_split_ok(path: Path, component: dict) -> bool:
+    from models.manager.eval.benchmark_builder import BenchmarkCase, build_managerbench_v2
+    from models.manager.eval.sealed_bench import contains_canary
+
+    # The restricted MaMe-Re source columns cannot be verified from a free-text prompt.
+    reviewed = next((c for c in load_manifest()["components"] if c["name"] == "evaluation_data"), {})
+    declared = component.get("upstream")
+    if not isinstance(declared, list) or not all(isinstance(up, dict) for up in declared):
+        return False
+    sources = {up["name"] for up in reviewed.get("upstream", [])
+               if up["name"] in ("Twin-2K-500", "Psych-101")
+               and [entry for entry in declared if entry.get("name") == up["name"]] == [up]}
+    rows = []
+    try:
+        with path.open(encoding="utf-8") as stream:
+            for line in stream:
+                row = _load_json(line)
+                if (not isinstance(row, dict) or row.get("source_dataset") not in sources
+                        or contains_canary(json.dumps(row).lower())):
+                    return False
+                rows.append(row)
+        # Reuse the real-trace contract. Reject undeclared columns and any
+        # prompt that would change during redaction instead of exporting it.
+        if len(rows) < 1000:
+            return False
+        cases = build_managerbench_v2(target_size=len(rows), real_traces=rows)
+        return all(BenchmarkCase(**row) == case for row, case in zip(rows, cases))
+    except (TypeError, ValueError):
+        return False
+
+
+def _pin_error(name: str, path: Path, raw: str, pins: dict) -> str | None:
+    expected = pins.get(raw) if isinstance(pins, dict) else None
+    if not isinstance(expected, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", expected):
+        return f"source_sha256_missing:{name}"
+    digest = sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    if digest.hexdigest() != expected.lower():
+        return f"source_sha256_mismatch:{name}"
+    return None
 
 
 def _artifact_error(name: str, c: dict, path: Path) -> str | None:
     if name == "model_parameters_final":
-        if c.get("category") != "weights":
-            return "invalid_weight_category"
         return _weights_error(path, c.get("format"))
     if name == "evaluation_results":
         if not _l4_ok(_load_json(path.read_text(encoding="utf-8"))):
             return "invalid_l4_results"
     elif name == "evaluation_data":
-        if not _public_split_ok(path):
+        if not _public_split_ok(path, c):
             return "invalid_public_split"
     elif name in {"model_card", "data_card", "technical_report", "research_paper", "open_dashboard"}:
         text = path.read_text(encoding="utf-8")
@@ -225,12 +251,29 @@ def evaluate_release_readiness(
 
     for name, c in comps.items():
         ok = True
+        if name == "model_parameters_final" and c.get("category") != "weights":
+            blockers.append("invalid_weight_category")
+            ok = False
+        if name == "evaluation_data" and c.get("category") != "eval_data":
+            blockers.append("invalid_evaluation_data_category")
+            ok = False
         lic = c.get("license", "")
         allowed = ACCEPTABLE_BY_CATEGORY.get(c.get("category", ""), set())
         if allowed is not None and lic not in allowed:
             blockers.append(f"license_not_acceptable:{name}:{c.get('category')}:{lic}")
             ok = False
-        for up in c.get("upstream", []):
+        upstream = c.get("upstream", [])
+        derived = name in ("model_parameters_final", "evaluation_data")
+        if derived and (not isinstance(upstream, list) or not upstream):
+            blockers.append(f"upstream_invalid:{name}")
+            ok = False
+            upstream = []
+        for up in upstream:
+            if derived and (not isinstance(up, dict) or not isinstance(up.get("name"), str)
+                            or not up["name"].strip() or not isinstance(up.get("license"), str)):
+                blockers.append(f"upstream_invalid:{name}")
+                ok = False
+                continue
             if up.get("license") not in PERMISSIVE_UPSTREAM:
                 blockers.append(f"upstream_license_incompatible:{name}:{up.get('name')}:{up.get('license')}")
                 ok = False
@@ -255,6 +298,11 @@ def evaluate_release_readiness(
                 continue
             files[name] = path
             if inspect_artifacts:
+                if name in ("model_parameters_final", "evaluation_results", "evaluation_data"):
+                    pin_error = _pin_error(name, path, raw, manifest.get("sources_sha256"))
+                    if pin_error:
+                        blockers.append(pin_error)
+                        ok = False
                 error = _artifact_error(name, c, path)
                 if error:
                     blockers.append(error)

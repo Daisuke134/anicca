@@ -1,6 +1,4 @@
-# E2E GATE 05 — V13 menu/settings round-trip: open the menu sheet from
-# the home, update the saved goal, close the sheet, and land back on the
-# V13 living home with chat input and first message intact.
+# E2E GATE 05 — open settings once and return to chat.
 appId: ai.anicca.app.ios
 name: Gate 05 settings round-trip
 tags: [e2e-gate]
@@ -33,21 +31,18 @@ tags: [e2e-gate]
     visible:
       id: "v13-menu"
     timeout: 15000
-- tapOn:
-    id: "v13-menu-goal"
-- eraseText: 40
-- inputText: "Sleep before midnight"
-- tapOn:
-    id: "v13-menu-goal-save"
-    retryTapIfNoChange: false
-- tapOn:
-    text: "Done"
-    optional: true
-    retryTapIfNoChange: false
-- tapOn:
-    text: "閉じる"
-    optional: true
-    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: "v13-menu-reminders"
+    timeout: 10000
+- assertVisible: { id: "v13-menu-close" }
+- assertNotVisible: { id: "v13-menu-habits" }
+- assertNotVisible: { id: "v13-menu-habits-empty" }
+- assertNotVisible: { id: "v13-menu-habit-row" }
+- assertNotVisible: { id: "v13-menu-goal" }
+- assertNotVisible: { id: "v13-menu-goal-save" }
+- tapOn: { id: "v13-menu-close", retryTapIfNoChange: false }
+- extendedWaitUntil: { notVisible: { id: "v13-menu" }, timeout: 10000 }
 - repeat:
     times: 5
     commands:

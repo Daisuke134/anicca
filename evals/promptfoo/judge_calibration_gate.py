@@ -14,7 +14,8 @@ judge prompt, and only the held-out test split is scored here. The gate passes
 when, for every failure mode, dev and test each have 30 or more human Pass
 and Fail labels and held-out test TPR and TNR are both >= 0.85 (spec v2.7 §13.2
 R-11 and the Judge Calibration row). Wilson 95% intervals are reported next to
-each rate.
+each rate. Until every mode has enough labels, test reports contain
+only human label counts and no per-mode verdicts.
 
 Rows must declare labeler_kind="human" and use only allowed fields.
 Operators must supply independently collected labels and a trusted journal.
@@ -126,12 +127,16 @@ def _check_source(rows: list[dict], journal: Path | None) -> None:
         raise LabelError('batch includes traces outside the current consented real journal export')
 
 
+def _label_counts(rows: list[dict]) -> dict:
+    n_pass = sum(r['human_pass'] for r in rows)
+    return {'n_pass': n_pass, 'n_fail': len(rows) - n_pass}
+
+
 def _split_stats(rows: list[dict]) -> dict:
     human = [r['human_pass'] for r in rows]
     judge = [r['judge_pass'] for r in rows]
-    n_pass = sum(human)
-    n_fail = len(human) - n_pass
-    out = {'n_pass': n_pass, 'n_fail': n_fail}
+    out = _label_counts(rows)
+    n_pass, n_fail = out['n_pass'], out['n_fail']
     if not rows:
         out.update(tpr=None, tnr=None)
         return out
@@ -147,17 +152,22 @@ def evaluate_gate(rows: list[dict], *, journal: Path | None = None,
     _validate(rows)
     if rows:
         _check_source(rows, journal)
-    modes, verdicts = {}, []
+    modes, held_out = {}, {}
     for mode in FAILURE_MODES:
         mine = [r for r in rows if r['failure_mode'] == mode]
         by = {s: [r for r in mine if assign_split(r['trace_id']) == s] for s, _ in SPLITS}
-        dev, test = _split_stats(by['dev']), _split_stats(by['test'])
+        held_out[mode] = by['test']
+        dev, test = _split_stats(by['dev']), _label_counts(by['test'])
         enough = all(min(split['n_pass'], split['n_fail']) >= min_per_class for split in (dev, test))
-        ok = enough and test['tpr'] >= threshold and test['tnr'] >= threshold
-        verdicts.append('pass' if ok else ('insufficient' if not enough else 'fail'))
         modes[mode] = {'labels': len(mine), 'train': len(by['train']), 'dev': dev, 'test': test,
-                       'enough_labels': enough, 'passes': ok}
-    verdict = 'pass' if all(v == 'pass' for v in verdicts) else ('fail' if 'fail' in verdicts else 'insufficient')
+                       'enough_labels': enough}
+    verdict = 'insufficient'
+    if all(m['enough_labels'] for m in modes.values()):
+        for mode, result in modes.items():
+            test = _split_stats(held_out[mode])
+            result['test'] = test
+            result['passes'] = test['tpr'] >= threshold and test['tnr'] >= threshold
+        verdict = 'pass' if all(m['passes'] for m in modes.values()) else 'fail'
     return {'verdict': verdict, 'threshold': threshold, 'min_per_class_on_test': min_per_class,
             'min_per_class_on_dev': min_per_class,
             'source_check': 'consented_v2_journal' if rows else 'no_labels',

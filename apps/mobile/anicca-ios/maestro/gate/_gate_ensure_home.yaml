@@ -13,7 +13,14 @@ appId: ai.anicca.app.ios
     when:
       visible:
         id: "v13-s00-continue"
-    file: _gate_onboarding_to_paywall.yaml
+    commands:
+      - tapOn:
+          id: "v13-s00-continue"
+          retryTapIfNoChange: false
+      - extendedWaitUntil:
+          visible:
+            id: "v13-consent-agree"
+          timeout: 20000
 - runFlow:
     when:
       visible:
