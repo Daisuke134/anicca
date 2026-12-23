@@ -147,7 +147,21 @@ final class ChatListingTests: XCTestCase {
         tap(send)
         let sent = app.staticTexts.matching(NSPredicate(format: "label == %@", copy.prompt))
         XCTAssertTrue(sent.firstMatch.waitForExistence(timeout: 15))
-        XCTAssertTrue(replies.firstMatch.waitForExistence(timeout: 45))
+        guard replies.firstMatch.waitForExistence(timeout: 45) else {
+            // The listing job reports only the source line. Keep each failure on its own line.
+            if app.alerts.firstMatch.exists { return XCTFail("Alert visible.") }
+            if element("v13-chat-retry").exists || element("v13-chat-offline").exists {
+                return XCTFail("Retry offered.")
+            }
+            if element("v13-chat-typing").exists { return XCTFail("Still typing.") }
+            if element("v13-chat-limit").exists { return XCTFail("Limit visible.") }
+            let quiet = ["既読・いまは見守ります", "Read · giving you space", "Leído · Te doy tu espacio",
+                         "Lu · Je te laisse un peu de temps", "Gelesen · Ich lasse dir Zeit", "Lido · Vou te dar um tempo"]
+            if app.staticTexts.matching(NSPredicate(format: "label IN %@", quiet as NSArray)).firstMatch.exists {
+                return XCTFail("Quiet status visible.")
+            }
+            return XCTFail("Reply missing without a known status.")
+        }
         XCTAssertEqual(sent.count, 1)
         XCTAssertEqual(replies.count, 1)
         XCTAssertFalse(replies.firstMatch.label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

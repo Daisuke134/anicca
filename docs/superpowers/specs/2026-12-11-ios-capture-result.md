@@ -6,6 +6,8 @@
 
 ## 通常の初回チャットを掲載候補にする
 
+掲載用チャットでは、送信した質問を端末に表示してから返信要素を45秒待つ。期限内に返信がなければ、警告、再送案内、入力中、利用上限、見守り表示、その他を別々の失敗行で区別する。画面の状態だけを示し、通信の成否や無言の理由は推定しない。質問や画面の文面を診断に含めず、再送・追加撮影・待機延長は行わない。
+
 [日本語の診断撮影](https://github.com/Daisuke134/anicca/actions/runs/51081306547)は最初のボタンを確認できず、最終画像に Apple Account のサインインが重なった。この1件から実機でも起きるとは断定できない。旧順の長い診断用問診・課金画面・面談は通常の初回体験に含まれない。掲載用は[成功した通常タップ検査](https://github.com/Daisuke134/anicca/actions/runs/51075606229)の Release と OnboardingTap プランを使い、歓迎画面から同意確認を経て直接チャットに入る。従来の診断・録画と通常タップ4試験は独立に維持する。
 
 現行の手動撮影で `store_chat=true`、`paywall_mock=no`、`main` だけを受け付ける。通常タップ検査と同じ標準 macOS 15 で1回だけテスト用にビルドする。[日本語の撮影](https://github.com/Daisuke134/anicca/actions/runs/51104546696) は成功した一方、[残り5言語の初回](https://github.com/Daisuke134/anicca/actions/runs/51111324800/attempts/1) は [GitHubのARM64容量不足](https://github.com/actions/runner-images/issues/15291) により実行機ゼロ・ステップ未開始で終了した。手動撮影で同じ問題が再発したときは、未実行と重複なしを確認し、同じアプリの未取得分だけ `store_intel=true` で[標準 Intel 機](https://github.com/actions/runner-images/blob/main/images/macos/macos-15-Readme.md)へ切り替えられる。選べる実行機はこの2種類だけとし、自動再試行や同時送信をしない。既存の非公開設定がなければ停止する。既存テストプランの StoreKit 設定は課金の検証に使わない。初回の試験は日本語。成功後は `remaining` で残り5言語、または `lang=en,es,fr` のように未取得分だけを1ジョブで順に撮影する。言語は既存6種に限り、重複・空欄・不正な値はビルド前に拒否する。指定言語ごとに新規 iPhone 15 Pro Max シミュレーターを用意し、失敗を記録して次の言語へ進み、一つでも失敗したらジョブを失敗とする。送信の自動再試行はしない。
