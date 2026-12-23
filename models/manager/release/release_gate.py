@@ -230,7 +230,18 @@ def evaluate_release_readiness(
         if allowed is not None and lic not in allowed:
             blockers.append(f"license_not_acceptable:{name}:{c.get('category')}:{lic}")
             ok = False
-        for up in c.get("upstream", []):
+        upstream = c.get("upstream", [])
+        derived = name in ("model_parameters_final", "evaluation_data")
+        if derived and (not isinstance(upstream, list) or not upstream):
+            blockers.append(f"upstream_invalid:{name}")
+            ok = False
+            upstream = []
+        for up in upstream:
+            if derived and (not isinstance(up, dict) or not isinstance(up.get("name"), str)
+                            or not up["name"].strip() or not isinstance(up.get("license"), str)):
+                blockers.append(f"upstream_invalid:{name}")
+                ok = False
+                continue
             if up.get("license") not in PERMISSIVE_UPSTREAM:
                 blockers.append(f"upstream_license_incompatible:{name}:{up.get('name')}:{up.get('license')}")
                 ok = False

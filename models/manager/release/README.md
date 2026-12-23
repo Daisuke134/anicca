@@ -14,6 +14,11 @@ with `inspect_artifacts=True` to apply the CLI checks as well.
 
 - R-19 must occur once with a JSON boolean `true`. Duplicate JSON keys and
   duplicate component names cannot override a failed check.
+- The final weights and public evaluation data in this release derive from
+  third-party sources listed in `mof.json`. For each of these components,
+  `upstream` must be a nonempty list of objects with a nonblank source name
+  and a permitted license string. The gate checks declared entries only.
+  Reviewers must still confirm the list covers all sources and usage terms.
 - Component paths must be nonempty regular files inside the repository.
   Component URLs, including the dashboard URL in the current plan, remain
   unverified offline. Use a local release snapshot for offline review and

@@ -211,6 +211,23 @@ class StrictCliTest(unittest.TestCase):
         self.file("evaluation_results").write_text('{"passes":false,' + original[1:])
         self.assertNotIn("evaluation_results", self.cli()["components_ok"])
 
+    def test_derived_components_require_named_licensed_upstreams(self):
+        for name in ("model_parameters_final", "evaluation_data"):
+            component = self.components[name]
+            valid = component.pop("upstream")
+            with self.subTest(name=name, case="missing"):
+                self.assertIn("upstream_invalid:" + name, self.cli()["blockers"])
+            for bad in (None, [], {}, [None], [{"name": " ", "license": "MIT"}],
+                        [valid[0], {"name": "other", "license": ["MIT"]}]):
+                with self.subTest(name=name, upstream=bad):
+                    component["upstream"] = bad
+                    report = self.cli()
+                    self.assertIn("upstream_invalid:" + name, report["blockers"])
+                    self.assertNotIn(name, report["components_ok"])
+            component["upstream"] = [None, {"name": "other", "license": "UNKNOWN"}]
+            self.assertIn(f"upstream_license_incompatible:{name}:other:UNKNOWN", self.cli()["blockers"])
+            component["upstream"] = valid
+
     def test_license_checks_survive_missing_artifacts(self):
         self.file("model_parameters_final").unlink()
         self.components["model_parameters_final"]["upstream"][0]["license"] = "UNKNOWN"
