@@ -4,12 +4,12 @@ Render free tier: Root Directory `products/anicca-products/apps/api`
 Build: `npm install --omit=dev --ignore-scripts`
 Start: `node src/minimalRelay.js`
 Env: PROXY_GUEST_JWT_SECRET, MANAGER_PRODUCT_URL, MANAGER_SERVICE_TOKEN (PORT is set by Render)
-Routes: GET /health, POST /api/auth/guest, POST /api/manager/{chat,decide,outcomes}, GET /api/manager/health
+Routes: GET /health, POST /api/auth/guest, POST /api/manager/{chat,decisions,decide,outcomes}, GET /api/manager/health
 Local round trip (fake upstream): guest token -> chat 200 echo; no token 401; unknown path 404.
 
 ## Signed-in chat
 
-Only POST /api/manager/chat and its /manager/chat alias use ANICCA_CHAT_MEMBER_JWT_SECRET.
+POST /api/manager/chat, its /manager/chat alias and the daily home request below use ANICCA_CHAT_MEMBER_JWT_SECRET.
 Configure it as a reference to the API's member signing key, distinct from the guest key.
 Keep PROXY_AUTH_JWT_SECRET unset on this minimal relay. Changing that shared setting would also
 enable members on unrelated routes. The full API keeps its existing settings.
@@ -18,6 +18,20 @@ Accept the API's HS256 access token for issuer anicca-proxy and audience anicca-
 with an unexpired exp and a UUID sub. Forward only the verified subject with the relay's
 service authentication. Preserve guest chat and reject member requests without the chat setting.
 Run the focused tests with npx vitest run src/managerChat.test.js.
+
+## Signed-in daily home decision
+
+Allow verified chat members to POST exactly `/api/manager/decisions` or `/manager/decisions` without a query.
+Require only `delivery_id` (UUID v4) and `context` with exactly these fields:
+
+- `source` = `daily_home`
+- `language` = `ja`, `en`, `es`, `fr`, `de` or `pt-BR`
+- `time_band` = `morning`, `day`, `evening` or `night`
+- `desired_state` = `calm`, `confidence`, `focus`, `self_love`, `letting_go` or `unknown`
+
+Reject other member payloads, including profiles. Keep guest decisions under existing guest authentication.
+Never issue a guest token on member failure. This grant excludes `/decide`, observations and research uploads.
+Manager persists the assignment under the verified subject and delivery ID. Reuse the ID and context on retry.
 
 ## Anonymous chat response counts
 
