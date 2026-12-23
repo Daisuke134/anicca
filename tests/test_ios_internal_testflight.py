@@ -10,7 +10,7 @@ import unittest
 import zipfile
 
 WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/anicca-ios-publish-testflight.yml"
-TAG = "refs/tags/r02-internal-1.12.6-202612232015"
+TAG = "refs/tags/r02-internal-1.12.6-202612232045"
 STORE = "refs/tags/r02-store-1.12.6-202612231015"
 STORE_TREE = "bb1daaebd0c8cc5a8af1ad93a06482282ab80e44"
 TREE = "72d38f8a174c7c36caf9d10c01ce1fde8cd9dd9e"
@@ -39,7 +39,7 @@ class TestInternalFlight(unittest.TestCase):
                         GITHUB_REF=TAG, GITHUB_RUN_ID="123", GITHUB_WORKFLOW_SHA=SHA, GITHUB_RUN_ATTEMPT="1",
                         GITHUB_REPOSITORY="Daisuke134/anicca", GITHUB_EVENT_NAME="workflow_dispatch",
                         GITHUB_WORKFLOW_REF=f"Daisuke134/anicca/.github/workflows/{WORKFLOW.name}@{TAG}",
-                        MARKETING_VERSION="1.12.6", BUILD_NUMBER="202612232015",
+                        MARKETING_VERSION="1.12.6", BUILD_NUMBER="202612232045",
                         ANICCA_RELEASE_PROFILE_SHA256=hashlib.sha256(b"fixture\0demo").hexdigest(),
                         ASC_KEY_ID="fixture", ASC_ISSUER_ID="fixture", TREE=TREE,
                         DELIVERY=f"Delivery UUID: {UPLOAD.upper()}", REMOTE=SHA, CDHASH="b" * 40)
@@ -184,7 +184,7 @@ class TestInternalFlight(unittest.TestCase):
         self.prepare()
         for change in ({"GITHUB_REF": TAG}, {"GITHUB_REF": "refs/heads/main"},
                        {"GITHUB_WORKFLOW_REF": "other"}, {"GITHUB_WORKFLOW_SHA": "b"*40},
-                       {"BUILD_NUMBER": "202612232015"}, {"BUILD_NUMBER": "202612222055"}, {"TREE": TREE},
+                       {"BUILD_NUMBER": "202612232045"}, {"BUILD_NUMBER": "202612222055"}, {"TREE": TREE},
                        {"EXPECTED_SHA": "b"*40}, {"REMOTE": "b"*40}, {"TREE": "b"*40},
                        {"RUN_MATCH": ""}, {"RUN_MATCH": f"99:{SHA}"}, {"RUN_MATCH": "123:"+"b"*40},
                        {"GITHUB_RUN_ATTEMPT": "2"}, {"GITHUB_EVENT_NAME": "push"}):
@@ -269,6 +269,53 @@ class TestInternalFlight(unittest.TestCase):
                 self.check_step("Verify release commit", False, RUN_MATCH=match)
                 self.check_step("Upload to TestFlight", False, RUN_MATCH=match)
         self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export True False"])
+
+    def test_only_unassigned_internal_job_may_retry_once(self):
+        helper = Path(".github/scripts/verify-unassigned-testflight.sh")
+        self.assertIn(str(helper), self.steps[0]["with"]["sparse-checkout"])
+        dest = self.root / helper
+        dest.parent.mkdir(parents=True)
+        dest.write_bytes((WORKFLOW.parents[2] / helper).read_bytes())
+        self.prepare()
+        self.tool("gh", '''case "$2" in
+          repos/Daisuke134/anicca/actions/runs/123/attempts/1/jobs) cat "$HOME/jobs.json";;
+          repos/Daisuke134/anicca/check-runs/42/annotations) cat "$HOME/reason.json";;
+          repos/Daisuke134/anicca/actions/workflows/*) echo "${RUN_MATCH-123:$GITHUB_SHA}";;
+          *) exit 66;;
+        esac''')
+        job = dict(id=42, run_id=123, run_attempt=1, head_sha=SHA, head_branch=TAG.removeprefix("refs/tags/"),
+                   name="publish_testflight", status="completed", conclusion="cancelled", steps=[],
+                   labels=["macos-15-intel"], runner_id=0, runner_name="", runner_group_id=0,
+                   runner_group_name="", check_run_url="https://api.github.com/repos/Daisuke134/anicca/check-runs/42")
+        note = dict(annotation_level="failure",
+                    message="The job was not acquired by Runner of type hosted even after multiple attempts")
+        jobs = self.root / "jobs.json"
+        reason = self.root / "reason.json"
+        reason.write_text(json.dumps([note]))
+        first = dict(total_count=1, jobs=[job])
+        self.env.update(GITHUB_RUN_ATTEMPT="2")
+        steps = ("Verify release commit", "Upload to TestFlight")
+        for change in (dict(steps=[{"name": "upload"}]), dict(runner_id=23), dict(status="in_progress"),
+                       dict(conclusion="failure"), dict(run_id=456), dict(head_sha="b" * 40),
+                       dict(run_attempt=2), dict(head_branch="main"), dict(check_run_url="other")):
+            jobs.write_text(json.dumps(dict(first, jobs=[dict(job, **change)])))
+            for step in steps:
+                with self.subTest(change=change, step=step):
+                    self.check_step(step, False)
+        jobs.write_text(json.dumps(dict(first, total_count=2)))
+        self.check_step(steps[0], False)
+        jobs.write_text(json.dumps(first))
+        for notes in ([], [dict(note, message="manually cancelled")], [note, note]):
+            reason.write_text(json.dumps(notes))
+            for step in steps:
+                self.check_step(step, False)
+        reason.write_text(json.dumps([note]))
+        for step in steps:
+            self.check_step(step, False, GITHUB_RUN_ATTEMPT="3")
+            self.check_step(step, False, RUN_MATCH="")
+            self.check_step(step)
+        self.assertEqual((self.root / "attempts").read_text().splitlines(),
+                         ["export True False", "upload True False"])
 
     def test_internal_only(self):
         self.prepare()
@@ -369,7 +416,7 @@ class TestInternalFlight(unittest.TestCase):
                        {"BUILD_NUMBER": "202612221352"}, {"BUILD_NUMBER": "202612221707"},
                        {"BUILD_NUMBER": "202612221835"}, {"BUILD_NUMBER": "202612231015"},
                        {"BUILD_NUMBER": "202612231345"}, {"BUILD_NUMBER": "202612231730"}, {"BUILD_NUMBER": "202612231920"},
-                       {"BUILD_NUMBER": "202612232015"},
+                       {"BUILD_NUMBER": "202612232015"}, {"BUILD_NUMBER": "202612232045"},
                        {"GITHUB_REF": STORE}, {"BUILD_NUMBER": "202612222055"},
                        {"BUILD_NUMBER": "202612230730"},
                        {"GITHUB_REF": "refs/tags/r02-internal-1.12.6-202612220901"},
@@ -380,7 +427,7 @@ class TestInternalFlight(unittest.TestCase):
                 self.prepare()
                 self.check_step("Upload to TestFlight", False, **change)
                 self.env["BUILD_NUMBER"] = "202612211035"
-        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export None None"] * 16)
+        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export None None"] * 17)
 
     def test_previous_store_tuple_is_retired(self):
         self.use_store()
@@ -404,7 +451,8 @@ class TestInternalFlight(unittest.TestCase):
                              ("202612221835", "c224d39f58be5429dbf6c3ffbe4c4ca48b97d004"),
                              ("202612231345", "5eceb764edb314b73b34b6949000978f896cd9c7"),
                              ("202612231730", "5e8c6cf03f06aa6becea5cfc9670b20c0e200bd8"),
-                             ("202612231920", "7f061341f3a894cf8fc1bde09c5fa467ec640f48")):
+                             ("202612231920", "7f061341f3a894cf8fc1bde09c5fa467ec640f48"),
+                             ("202612232015", TREE)):
             with self.subTest(number=number):
                 previous = f"refs/tags/r02-internal-1.12.6-{number}"
                 self.env.update(BUILD_NUMBER=number, GITHUB_REF=previous,
@@ -413,7 +461,7 @@ class TestInternalFlight(unittest.TestCase):
                 self.check_step("Verify release commit", False)
                 self.prepare()
                 self.check_step("Upload to TestFlight", False)
-        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export True False"] * 8)
+        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export True False"] * 9)
 
     def test_original_release_still_uses_verified_ipa(self):
         self.env.update(MARKETING_VERSION="1.12.5", BUILD_NUMBER="202612211035", GITHUB_REF="refs/heads/main")
