@@ -666,7 +666,7 @@ struct ChatView: View {
                 .accessibilityIdentifier("v13-menu-button")
                 Spacer()
                 HStack(spacing: 4) {
-                    #if DEBUG
+                    #if DEBUG || ANICCA_INTERNAL_VOICE
                     Button {
                         focused = false
                         showVoice = true
@@ -1298,7 +1298,7 @@ struct ReplyBenefitView: View {
     }
 }
 
-#if DEBUG
+#if DEBUG || ANICCA_INTERNAL_VOICE
 /// Kept outside the account-scoped chat history during Apple sign-in.
 struct ChatVoiceSheet: View {
     @Binding var showVoice: Bool

@@ -10,10 +10,10 @@ import unittest
 import zipfile
 
 WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/anicca-ios-publish-testflight.yml"
-TAG = "refs/tags/r02-internal-1.12.6-202612221835"
+TAG = "refs/tags/r02-internal-1.12.6-202612231345"
 STORE = "refs/tags/r02-store-1.12.6-202612231015"
 STORE_TREE = "bb1daaebd0c8cc5a8af1ad93a06482282ab80e44"
-TREE = "c224d39f58be5429dbf6c3ffbe4c4ca48b97d004"
+TREE = "5eceb764edb314b73b34b6949000978f896cd9c7"
 SHA = "a" * 40
 UPLOAD = "12345678-abcd-4321-a123-123456789abc"
 
@@ -36,13 +36,15 @@ class TestInternalFlight(unittest.TestCase):
         self.root = Path(temp.name)
         self.env = dict(PATH=f"{self.root}:/usr/bin:/bin", HOME=str(self.root),
                         GITHUB_WORKSPACE=str(self.root), GITHUB_SHA=SHA, EXPECTED_SHA=SHA,
-                        GITHUB_REF=TAG, GITHUB_WORKFLOW_SHA=SHA, GITHUB_RUN_ATTEMPT="1",
+                        GITHUB_REF=TAG, GITHUB_RUN_ID="123", GITHUB_WORKFLOW_SHA=SHA, GITHUB_RUN_ATTEMPT="1",
                         GITHUB_REPOSITORY="Daisuke134/anicca", GITHUB_EVENT_NAME="workflow_dispatch",
                         GITHUB_WORKFLOW_REF=f"Daisuke134/anicca/.github/workflows/{WORKFLOW.name}@{TAG}",
-                        MARKETING_VERSION="1.12.6", BUILD_NUMBER="202612221835",
+                        MARKETING_VERSION="1.12.6", BUILD_NUMBER="202612231345",
                         ANICCA_RELEASE_PROFILE_SHA256=hashlib.sha256(b"fixture\0demo").hexdigest(),
                         ASC_KEY_ID="fixture", ASC_ISSUER_ID="fixture", TREE=TREE,
                         DELIVERY=f"Delivery UUID: {UPLOAD.upper()}", REMOTE=SHA, CDHASH="b" * 40)
+        self.tool("gh", '''[[ "$1" == api && "$2" == "repos/Daisuke134/anicca/actions/workflows/anicca-ios-publish-testflight.yml/runs?branch=${GITHUB_REF#refs/tags/}&event=workflow_dispatch&per_page=1" ]] || exit 66
+        echo "${RUN_MATCH-123:$GITHUB_SHA}"''')
         self.tool("git", '''case "$*" in
           *ls-remote*) printf '%s\\t%s\\n' "$REMOTE" "$GITHUB_REF";;
           *HEAD:apps/mobile/anicca-ios*) echo "$TREE";;
@@ -132,8 +134,6 @@ class TestInternalFlight(unittest.TestCase):
     def use_store(self):
         self.env.update(BUILD_NUMBER="202612231015", GITHUB_REF=STORE, TREE=STORE_TREE, GITHUB_RUN_ID="123",
                         GITHUB_WORKFLOW_REF=f"Daisuke134/anicca/.github/workflows/{WORKFLOW.name}@{STORE}")
-        self.tool("gh", '''[[ "$1" == api && "$2" == "repos/Daisuke134/anicca/actions/workflows/anicca-ios-publish-testflight.yml/runs?branch=r02-store-1.12.6-202612231015&event=workflow_dispatch&per_page=1" ]] || exit 66
-        echo "${RUN_MATCH-123:$GITHUB_SHA}"''')
         self.tool("xcrun", '''echo altool >> attempts
         [[ "$*" == "altool --upload-app -f build/ipa/test.ipa -t ios --apiKey fixture --apiIssuer fixture" ]] || exit 67
         echo "private fixture" >&2
@@ -157,7 +157,7 @@ class TestInternalFlight(unittest.TestCase):
         self.prepare()
         for change in ({"GITHUB_REF": TAG}, {"GITHUB_REF": "refs/heads/main"},
                        {"GITHUB_WORKFLOW_REF": "other"}, {"GITHUB_WORKFLOW_SHA": "b"*40},
-                       {"BUILD_NUMBER": "202612221835"}, {"BUILD_NUMBER": "202612222055"}, {"TREE": TREE},
+                       {"BUILD_NUMBER": "202612231345"}, {"BUILD_NUMBER": "202612222055"}, {"TREE": TREE},
                        {"EXPECTED_SHA": "b"*40}, {"REMOTE": "b"*40}, {"TREE": "b"*40},
                        {"RUN_MATCH": ""}, {"RUN_MATCH": f"99:{SHA}"}, {"RUN_MATCH": "123:"+"b"*40},
                        {"GITHUB_RUN_ATTEMPT": "2"}, {"GITHUB_EVENT_NAME": "push"}):
@@ -195,6 +195,19 @@ class TestInternalFlight(unittest.TestCase):
                 self.assertEqual(flag in args, version == "1.12.6", flag)
             self.assertNotIn("CODE_SIGNING_ALLOWED=NO", args)
 
+    def test_only_pinned_internal_archive_compiles_voice(self):
+        self.tool("xcodebuild", 'printf "%s\\n" "$@" > archive.args')
+        setting = "SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) ANICCA_INTERNAL_VOICE"
+        for change, enabled in (({}, True), ({"GITHUB_REF": STORE}, False),
+                                ({"GITHUB_REF": "refs/heads/main"}, False),
+                                ({"MARKETING_VERSION": "1.12.5"}, False),
+                                ({"BUILD_NUMBER": "202612231015"}, False)):
+            with self.subTest(**change):
+                self.check_step("Archive Release IPA", **change)
+                args = (self.root / "archive.args").read_text().splitlines()
+                flags = [a for a in args if a.startswith("SWIFT_ACTIVE_COMPILATION_CONDITIONS=")]
+                self.assertEqual(flags, [setting] if enabled else [])
+
     def test_internal_export_requires_apple_signatures_and_release_entitlements(self):
         self.prepare()
         self.check_step("Upload to TestFlight", False, AUTHORITY="Apple Development")
@@ -221,6 +234,14 @@ class TestInternalFlight(unittest.TestCase):
                            ("MARKETING_VERSION", "1.12.5")):
             with self.subTest(key=key):
                 self.check_step(step, False, **{key: value})
+
+    def test_internal_rejects_ambiguous_or_different_dispatch(self):
+        self.prepare()
+        for match in ("", f"999:{SHA}", "123:" + "b" * 40):
+            with self.subTest(match=match):
+                self.check_step("Verify release commit", False, RUN_MATCH=match)
+                self.check_step("Upload to TestFlight", False, RUN_MATCH=match)
+        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export True False"])
 
     def test_internal_only(self):
         self.prepare()
@@ -287,6 +308,7 @@ class TestInternalFlight(unittest.TestCase):
         for change in ({"BUILD_NUMBER": "202612220901"}, {"BUILD_NUMBER": "202612221306"},
                        {"BUILD_NUMBER": "202612221352"}, {"BUILD_NUMBER": "202612221707"},
                        {"BUILD_NUMBER": "202612221835"}, {"BUILD_NUMBER": "202612231015"},
+                       {"BUILD_NUMBER": "202612231345"},
                        {"GITHUB_REF": STORE}, {"BUILD_NUMBER": "202612222055"},
                        {"BUILD_NUMBER": "202612230730"},
                        {"GITHUB_REF": "refs/tags/r02-internal-1.12.6-202612220901"},
@@ -297,7 +319,7 @@ class TestInternalFlight(unittest.TestCase):
                 self.prepare()
                 self.check_step("Upload to TestFlight", False, **change)
                 self.env["BUILD_NUMBER"] = "202612211035"
-        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export None None"] * 12)
+        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export None None"] * 13)
 
     def test_previous_store_tuple_is_retired(self):
         self.use_store()
@@ -317,7 +339,8 @@ class TestInternalFlight(unittest.TestCase):
         for number, tree in (("202612220901", "c2735392755911e045451551cfac1b201b912ac8"),
                              ("202612221306", "b6db333d26bf5aa71735198607edb7fd3eb47ef6"),
                              ("202612221352", "b6db333d26bf5aa71735198607edb7fd3eb47ef6"),
-                             ("202612221707", "3a0a69b697baf768fa2724039719bfd987ca56a7")):
+                             ("202612221707", "3a0a69b697baf768fa2724039719bfd987ca56a7"),
+                             ("202612221835", "c224d39f58be5429dbf6c3ffbe4c4ca48b97d004")):
             with self.subTest(number=number):
                 previous = f"refs/tags/r02-internal-1.12.6-{number}"
                 self.env.update(BUILD_NUMBER=number, GITHUB_REF=previous,
@@ -326,7 +349,7 @@ class TestInternalFlight(unittest.TestCase):
                 self.check_step("Verify release commit", False)
                 self.prepare()
                 self.check_step("Upload to TestFlight", False)
-        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export True False"] * 4)
+        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export True False"] * 5)
 
     def test_original_release_still_uses_verified_ipa(self):
         self.env.update(MARKETING_VERSION="1.12.5", BUILD_NUMBER="202612211035", GITHUB_REF="refs/heads/main")
