@@ -282,6 +282,7 @@ it.each([
   subject, token, consent, start, memberConfigured, tokenSeparated, consentEnabled, startEnabled
 ) => {
   const child = spawn(process.execPath, ['src/minimalRelay.js'], {
+    cwd: new URL('../', import.meta.url),
     timeout: 4000,
     env: {
       PORT: '0', ANICCA_VOICE_MEMBER_SUBJECT: subject,
