@@ -13,6 +13,9 @@ class Measurement(unittest.TestCase):
     def test_limit_notice_and_plan_tap_share_only_the_current_notice(self):
         self.assertIn('case chatLimitShown = "chat_limit_shown"', MANAGER)
         self.assertIn('case chatLimitPlansTapped = "chat_limit_plans_tapped"', MANAGER)
+        launch = MANAGER.split("private static func isLaunchMeasurement")[1].split("default:")[0]
+        for event in (".chatLimitShown", ".chatLimitPlansTapped"):
+            self.assertIn(event, launch)
         notice = CHAT.split("private var quotaNotice: some View {")[1].split("private var addMenu:")[0]
         self.assertEqual(CHAT.count("V13Analytics.chatLimit("), 2)
         appeared = notice.split(".onAppear {")[1]

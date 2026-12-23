@@ -174,7 +174,7 @@ final class AnalyticsManager {
         case .firstObservedOpen, .onboardingStarted, .onboardingStepViewed, .onboardingStepCompleted,
              .onboardingCompleted, .onboardingPaywallArrived, .screenViewed, .screenExited,
              .talkTabOpened, .sessionStarted, .sessionCompleted, .chatAttemptStarted, .chatAttemptFinished,
-             .chatReplyLatency, .chatReplyFailed:
+             .chatReplyLatency, .chatReplyFailed, .chatLimitShown, .chatLimitPlansTapped:
             return true
         default: return false
         }
