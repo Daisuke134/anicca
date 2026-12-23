@@ -13,6 +13,14 @@ class ReminderChatReturn(unittest.TestCase):
         planner = PLANNER[PLANNER.index("enum ReminderPlanner {"):PLANNER.index("    static func request(for fire:")]
         source = """
 import Foundation
+struct UNNotificationRequest {
+    let identifier: String
+    let trigger: Any?
+}
+struct UNCalendarNotificationTrigger {
+    let fire: Date
+    func nextTriggerDate() -> Date? { fire }
+}
 enum DecisionRecordBuilder { static func sha256Hex(_ value: String) -> String { value } }
 enum L10n {
     static func t6(ja: String, en: String, es: String, fr: String, de: String, ptBR: String) -> String { ja }
@@ -28,7 +36,7 @@ final class DecisionRecorder {
 }
 """ + planner.replace("UserDefaults = .standard", "UserDefaults = store").replace(
             "UserDefaults.standard", "store").replace("UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: activeIDs)", "") + """
-    @MainActor static var activeIDs = [String]()
+    @MainActor static var activeRequests = [UNNotificationRequest]()
     static func scheduleNextDays() {}
 }
 let suite = UUID().uuidString
@@ -40,6 +48,16 @@ typealias R = ReminderPlanner
 MainActor.assumeIsolated {
     R.rememberChatReturn(morning, owner: "A")
     R.rememberChatReturn(evening, owner: "A")
+    for _ in 0..<20 {
+        let cancelled = "anicca-dm" + UUID().uuidString
+        R.rememberChatReturn(cancelled, owner: "A")
+        let future = UNCalendarNotificationTrigger(fire: Date().addingTimeInterval(3600))
+        let past = UNCalendarNotificationTrigger(fire: Date().addingTimeInterval(-60))
+        R.forgetCancelled([.init(identifier: cancelled, trigger: future),
+                           .init(identifier: morning, trigger: past),
+                           .init(identifier: evening, trigger: future)], remaining: [evening], owner: "A")
+        precondition(!R.consumeChatReturn(cancelled))
+    }
     store = UserDefaults(suiteName: suite)!
     R.rememberChatReturn("anicca-daily-setting", owner: "A")
     precondition(!R.consumeChatReturn("anicca-daily-setting"))
@@ -51,6 +69,8 @@ MainActor.assumeIsolated {
     precondition(!R.consumeChatReturn("anicca-dm" + UUID().uuidString))
     precondition(R.consumeChatReturn(morning))
     precondition(!R.consumeChatReturn(morning))
+    precondition(R.consumeChatReturn(evening))
+    R.rememberChatReturn(evening, owner: "A")
     R.setPaused(true)
     precondition(!R.consumeChatReturn(evening))
     R.setPaused(false)
