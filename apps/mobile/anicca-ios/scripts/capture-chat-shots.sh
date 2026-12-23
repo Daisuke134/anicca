@@ -28,23 +28,29 @@ test_args=(-project aniccaios.xcodeproj -scheme aniccaios -testPlan OnboardingTa
 echo "Building chat listing tests for $runtime"
 xcodebuild build-for-testing "${test_args[@]}" -destination 'generic/platform=iOS Simulator' -quiet
 
+capture_failed() {
+  echo "::error::Listing ($lang) stage=$1 exit=$2${3:-}"
+  exit "$2"
+}
+
 capture() (
   set -euo pipefail
   lang=$1
   result="$work/$lang.xcresult"
-  udid=$(xcrun simctl create "Listing-$lang" com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro-Max "$runtime" 2>/dev/null)
-  trap 'xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true; xcrun simctl delete "$udid" >/dev/null 2>&1' EXIT
-  xcrun simctl bootstatus "$udid" -b >/dev/null 2>&1
-  xcrun simctl status_bar "$udid" override --time '9:41' --batteryState charged --batteryLevel 100 >/dev/null 2>&1
+  udid=$(xcrun simctl create "Listing-$lang" com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro-Max "$runtime" 2>/dev/null) || capture_failed create "$?"
+  trap 'xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true; xcrun simctl delete "$udid" >/dev/null 2>&1 || capture_failed delete "$?"' EXIT
+  xcrun simctl bootstatus "$udid" -b >/dev/null 2>&1 || capture_failed bootstatus "$?"
+  xcrun simctl status_bar "$udid" override --time '9:41' --batteryState charged --batteryLevel 100 >/dev/null 2>&1 || capture_failed status_bar "$?"
   # Allow only source locations through. Preserve xcodebuild's status via pipefail.
   NSUnbufferedIO=YES TEST_RUNNER_ANICCA_LISTING_LOCALE="$lang" xcodebuild test-without-building "${test_args[@]}" \
     -destination "platform=iOS Simulator,id=$udid" -resultBundlePath "$result" 2>&1 |
     xcbeautify --renderer github-actions 2>&1 |
-    sed -nE "s@^::error file=([^,]*/)?ScreenshotTests\.swift,line=([0-9]+)(,|::).*@::error file=apps/mobile/anicca-ios/aniccaiosUITests/ScreenshotTests.swift,line=\2::Listing assertion ($lang)@p"
-  xcrun xcresulttool get test-results summary --path "$result" > "$work/$lang.json"
-  python3 scripts/verify-onboarding-result.py "$work/$lang.json"
-  xcrun xcresulttool export attachments --path "$result" --output-path "$work/$lang"
-  python3 scripts/export-chat-shots.py "$work/$lang" "listing/$lang"
+    sed -nE "s@^::error file=([^,]*/)?ScreenshotTests\.swift,line=([0-9]+)(,|::).*@::error file=apps/mobile/anicca-ios/aniccaiosUITests/ScreenshotTests.swift,line=\2::Listing assertion ($lang)@p" 2>/dev/null ||
+    capture_failed test "$?" " xcodebuild=${PIPESTATUS[0]} xcbeautify=${PIPESTATUS[1]} sed=${PIPESTATUS[2]}"
+  xcrun xcresulttool get test-results summary --path "$result" 2>/dev/null > "$work/$lang.json" || capture_failed summary "$?"
+  python3 scripts/verify-onboarding-result.py "$work/$lang.json" >/dev/null 2>&1 || capture_failed verify "$?"
+  xcrun xcresulttool export attachments --path "$result" --output-path "$work/$lang" >/dev/null 2>&1 || capture_failed attachments "$?"
+  python3 scripts/export-chat-shots.py "$work/$lang" "listing/$lang" >/dev/null 2>&1 || capture_failed export "$?"
 )
 
 status=0
