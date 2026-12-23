@@ -11,8 +11,8 @@ import zipfile
 
 WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/anicca-ios-publish-testflight.yml"
 TAG = "refs/tags/r02-internal-1.12.6-202612221835"
-STORE = "refs/tags/r02-store-1.12.6-202612230730"
-STORE_TREE = "8a4948ef33db536b95d8718eeb313b1dd29bb125"
+STORE = "refs/tags/r02-store-1.12.6-202612231015"
+STORE_TREE = "bb1daaebd0c8cc5a8af1ad93a06482282ab80e44"
 TREE = "c224d39f58be5429dbf6c3ffbe4c4ca48b97d004"
 SHA = "a" * 40
 UPLOAD = "12345678-abcd-4321-a123-123456789abc"
@@ -130,9 +130,9 @@ class TestInternalFlight(unittest.TestCase):
         self.check_step("Export IPA for App Store Connect")
 
     def use_store(self):
-        self.env.update(BUILD_NUMBER="202612230730", GITHUB_REF=STORE, TREE=STORE_TREE, GITHUB_RUN_ID="123",
+        self.env.update(BUILD_NUMBER="202612231015", GITHUB_REF=STORE, TREE=STORE_TREE, GITHUB_RUN_ID="123",
                         GITHUB_WORKFLOW_REF=f"Daisuke134/anicca/.github/workflows/{WORKFLOW.name}@{STORE}")
-        self.tool("gh", '''[[ "$1" == api && "$2" == "repos/Daisuke134/anicca/actions/workflows/anicca-ios-publish-testflight.yml/runs?branch=r02-store-1.12.6-202612230730&event=workflow_dispatch&per_page=1" ]] || exit 66
+        self.tool("gh", '''[[ "$1" == api && "$2" == "repos/Daisuke134/anicca/actions/workflows/anicca-ios-publish-testflight.yml/runs?branch=r02-store-1.12.6-202612231015&event=workflow_dispatch&per_page=1" ]] || exit 66
         echo "${RUN_MATCH-123:$GITHUB_SHA}"''')
         self.tool("xcrun", '''echo altool >> attempts
         [[ "$*" == "altool --upload-app -f build/ipa/test.ipa -t ios --apiKey fixture --apiIssuer fixture" ]] || exit 67
@@ -286,8 +286,9 @@ class TestInternalFlight(unittest.TestCase):
         self.env.update(MARKETING_VERSION="1.12.5", BUILD_NUMBER="202612211035", GITHUB_REF="refs/heads/main")
         for change in ({"BUILD_NUMBER": "202612220901"}, {"BUILD_NUMBER": "202612221306"},
                        {"BUILD_NUMBER": "202612221352"}, {"BUILD_NUMBER": "202612221707"},
-                       {"BUILD_NUMBER": "202612221835"}, {"BUILD_NUMBER": "202612230730"},
+                       {"BUILD_NUMBER": "202612221835"}, {"BUILD_NUMBER": "202612231015"},
                        {"GITHUB_REF": STORE}, {"BUILD_NUMBER": "202612222055"},
+                       {"BUILD_NUMBER": "202612230730"},
                        {"GITHUB_REF": "refs/tags/r02-internal-1.12.6-202612220901"},
                        {"GITHUB_REF": TAG}, {"GITHUB_REF": "refs/tags/r02-internal-future"}):
             with self.subTest(**change):
@@ -296,17 +297,20 @@ class TestInternalFlight(unittest.TestCase):
                 self.prepare()
                 self.check_step("Upload to TestFlight", False, **change)
                 self.env["BUILD_NUMBER"] = "202612211035"
-        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export None None"] * 11)
+        self.assertEqual((self.root / "attempts").read_text().splitlines(), ["export None None"] * 12)
 
     def test_previous_store_tuple_is_retired(self):
         self.use_store()
-        old = "refs/tags/r02-store-1.12.6-202612222055"
-        self.env.update(BUILD_NUMBER="202612222055", GITHUB_REF=old, TREE=TREE,
-                        GITHUB_WORKFLOW_REF=f"Daisuke134/anicca/.github/workflows/{WORKFLOW.name}@{old}")
         self.tool("gh", 'echo "123:$GITHUB_SHA"')
-        self.check_step("Verify release commit", False)
-        self.prepare()
-        self.check_step("Upload to TestFlight", False)
+        for number, tree in (("202612222055", TREE),
+                             ("202612230730", "8a4948ef33db536b95d8718eeb313b1dd29bb125")):
+            with self.subTest(number=number):
+                old = f"refs/tags/r02-store-1.12.6-{number}"
+                self.env.update(BUILD_NUMBER=number, GITHUB_REF=old, TREE=tree,
+                                GITHUB_WORKFLOW_REF=f"Daisuke134/anicca/.github/workflows/{WORKFLOW.name}@{old}")
+                self.check_step("Verify release commit", False)
+                self.prepare()
+                self.check_step("Upload to TestFlight", False)
         self.assertNotIn("altool", (self.root / "attempts").read_text())
 
     def test_previous_internal_tuple_is_retired(self):
