@@ -32,5 +32,14 @@ export function createMinimalRelay() {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const port = Number(process.env.PORT || 3000);
-  createMinimalRelay().listen(port, () => console.log(`minimal relay on :${port}`));
+  createMinimalRelay().listen(port, () => {
+    const { MANAGER_SERVICE_TOKEN: service, MANAGER_LIVE_RELAY_TOKEN: live } = process.env;
+    console.log(JSON.stringify({
+      event: 'voice_relay_startup',
+      memberConfigured: !!process.env.ANICCA_VOICE_MEMBER_SUBJECT?.trim(),
+      tokenSeparated: !!service?.trim() && !!live && live === live.trim() && live !== service,
+      consentEnabled: process.env.MANAGER_LIVE_CONSENT === '1',
+      startEnabled: process.env.ANICCA_VOICE_START_ENABLED === '1',
+    }));
+  });
 }
