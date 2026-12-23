@@ -69,6 +69,44 @@ struct ChatDeadlineTests {
         let outcome = await client.reply(to: "no reply", context: ["intervention_channel":"chat"])
         guard case .silence = outcome else { Issue.record("expected deliberate pass"); return }
     }
+    @Test func explicitStop() {
+        var box = ChatOutbox()
+        let failed = ChatTurn(text: "retry", context: [:], replyTo: nil)
+        let first = ChatTurn(text: "first", context: [:], replyTo: nil)
+        let second = ChatTurn(text: "second", context: [:], replyTo: nil)
+        let next = ChatTurn(text: "next", context: [:], replyTo: nil)
+        _ = box.begin(failed)
+        box.finish(failed, failed: true)
+        let idle = box.consumeStop("stop")
+        #expect(!idle)
+        _ = box.begin(first)
+        _ = box.begin(second)
+        for text in ["「返信不要」", "やめて？", "stop?", "stop smoking", "no reply yet", "“stop”"] {
+            let consumed = box.consumeStop(text)
+            #expect(!consumed)
+        }
+        #expect(box.pending == 2)
+        let consumed = box.consumeStop("返信不要。")
+        #expect(consumed)
+        #expect(box.pending == 0)
+        _ = box.begin(next)
+        let late = box.canContinue(first, active: true)
+        let queued = box.canContinue(second, active: true)
+        let staleFailure = box.finish(first, failed: true)
+        #expect(!late && !queued && !staleFailure)
+        #expect(box.pending == 1)
+        #expect(box.failed == [failed.id: failed])
+        box.stopWaiting()
+        for text in ["停止", "返事不要", "do not reply", "やめて", "ストップ", " STOP! ", "no reply", "no respondas", "ne réponds pas", "antworte nicht", "não responda"] {
+            let joke = ComedyFormat.ogiri.turn(lang: "ja")
+            _ = box.begin(joke)
+            let stopped = box.consumeStop(text)
+            let stale = box.canContinue(joke, active: true)
+            #expect(stopped && !stale)
+            #expect(box.pending == 0)
+        }
+    }
+
     @Test func newSupportSupersedesComedyEvenOnRetry() {
         var box = ChatOutbox()
         let comedy = ComedyFormat.ogiri.turn(lang: "ja")

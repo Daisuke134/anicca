@@ -5,6 +5,9 @@ import UIKit
 struct V13MenuSheet: View {
     @EnvironmentObject private var state: OnboardingState
     @ObservedObject private var copy = UICopyStore.shared
+    #if !DEBUG
+    @ObservedObject private var account = AppState.shared
+    #endif
     @Environment(\.dismiss) private var dismiss
     let onOpenPro: () -> Void
     @State private var showFeedbackSheet = false
@@ -121,6 +124,11 @@ struct V13MenuSheet: View {
                     de: "Datennutzung", ptBR: "Uso de dados"))) {
                     ResearchConsentToggle()
                         .listRowInsets(EdgeInsets())
+                    #if !DEBUG
+                    if case .signedIn = account.authStatus, case let .member(id)? = ChatClient.currentOwner() {
+                        VoiceConsentWithdrawal(owner: .member(id)).id(id)
+                    }
+                    #endif
                 }
                 Section(copy.text(UICopyIntent.menuAbout, fallback: L10n.t6(
                     ja: "アプリについて", en: "About",

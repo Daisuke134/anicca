@@ -80,3 +80,4 @@ f57d4733150d902729e9d6cdba2f3f58f437f1ec:comedy/research/2026-12-21-0055-balance
 f57d4733150d902729e9d6cdba2f3f58f437f1ec:comedy/research/2026-12-21-0055-balanced/prior-manifest.json:generic-api-key:35
 f57d4733150d902729e9d6cdba2f3f58f437f1ec:comedy/research/2026-12-21-0055-balanced/prior-manifest.json:generic-api-key:36
 f57d4733150d902729e9d6cdba2f3f58f437f1ec:comedy/research/2026-12-21-0055-balanced/prior-manifest.json:generic-api-key:38
+326a68ca3512758ccc2c499631f3ad2d87be72aa:comedy/research/2026-12-23-length-matched-nori/local-replay-receipt.json:generic-api-key:11

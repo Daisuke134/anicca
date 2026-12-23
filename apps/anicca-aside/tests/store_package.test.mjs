@@ -1,8 +1,9 @@
 import { execFileSync } from "node:child_process";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -58,4 +59,27 @@ test("the extension asks only for sidePanel and no page access", () => {
 
 test("the store builder validates the current extension without packaging it", () => {
   execFileSync("python3", ["store/build_store_zip.py", "--check"], { cwd: ROOT });
+});
+
+test("the store ZIP requires and includes the repository LICENSE verbatim", (t) => {
+  const repo = mkdtempSync(join(tmpdir(), "aside-store-"));
+  t.after(() => rmSync(repo, { recursive: true, force: true }));
+  const cwd = join(repo, "apps", "anicca-aside");
+  cpSync(ROOT, cwd, { recursive: true, filter: path => path !== join(ROOT, "store/dist") });
+  const license = join(repo, "LICENSE");
+  const source = join(ROOT, "../../LICENSE");
+  const build = (...args) => execFileSync("python3", ["store/build_store_zip.py", ...args], { cwd });
+  const rejectsLicense = () => assert.throws(() => build("--check"), error => /LICENSE/.test(error.stdout));
+  rejectsLicense();
+  symlinkSync(source, license);
+  rejectsLicense();
+  rmSync(license);
+  writeFileSync(license, "  \n");
+  rejectsLicense();
+  cpSync(source, license);
+  build();
+  const zip = join(cwd, "store/dist", `anicca-aside-${manifest.version}.zip`);
+  const entry = execFileSync("python3", ["-c",
+    "import sys, zipfile; sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read('LICENSE'))", zip]);
+  assert.deepEqual(entry, readFileSync(source));
 });

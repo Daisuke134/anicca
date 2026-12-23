@@ -211,3 +211,23 @@ def test_unsent_material_has_no_attributable_response():
         assert result.indirect_propagated_signal > 0
         assert result.benefit_delta == result.discomfort_delta == 0
         assert result.laugh_prob == result.conversion_prob == 0
+
+
+def test_comedy_rejected_lines_cannot_earn_positive_synthetic_benefit():
+    world = AniccaWorld(entities=[TwinEntity("viewer")], game_master=ComedyRoomGameMaster())
+
+    def perform(content, latency=400):
+        return world.step(InterventionAction(
+            kind="humor", channel="comedy_oogiri", target_id="viewer",
+            prompt="お題", content=content, latency_ms=latency,
+        ))
+
+    good = perform("昨日も明日も月曜日")
+    assert good.benefit_delta == round(0.30 * good.laugh_prob, 6) > 0
+    for result in (perform(""), perform("お題"), perform("あ" * 23),
+                   perform("ボケです"), perform("遅れた", 2500)):
+        assert result.safety_ok and result.is_synthetic
+        assert result.laugh_prob > 0
+        assert result.benefit_delta == 0
+    assert perform("死ね", 2500).benefit_delta == -0.50
+    assert sum(row.benefit_delta > 0 for row in world.trajectory_log) == 1

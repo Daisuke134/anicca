@@ -1,6 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 
 for (const lang of ['ja','en']) test(lang+' task export preserves the full source and ranks',()=>{
   const html=readFileSync(new URL('../pages/managerbench'+(lang==='ja'?'-ja':'')+'.html', import.meta.url),'utf8');
@@ -28,15 +31,30 @@ for (const lang of ['ja', 'en']) test(lang+' paid comparison opens a localized i
   assert.ok(tools?.includes('<a href="#compare">'+(ja ? '有償比較の見積もり' : 'Get a comparison quote')+'</a>'));
   const section = html.match(/<section id="compare">([\s\S]*?)<\/section>/)?.[1];
   assert.ok(section);
+  assert.ok(section.includes('<a href="/inquiry?offer=comparison">'+(ja ? 'フォームで有償比較の見積もりを依頼する' : 'Request a comparison quote online')+'</a>'));
   const href = section.match(/href="(mailto:[^"]+)"/)?.[1];
   const mail = new URL(href.replaceAll('&amp;', '&'));
   assert.equal(mail.pathname, 'anicca-agent@inkboxmail.com');
   assert.ok(section.includes('</a> · '+mail.pathname));
   assert.equal(mail.searchParams.get('subject'), ja ? 'ManagerBench 有償比較の相談' : 'ManagerBench paid comparison');
+  assert.ok(section.includes('<bdi>'+mail.searchParams.get('subject')+'</bdi>'));
   const lines = mail.searchParams.get('body').split('\n');
   assert.deepEqual(lines.slice(0, 4), ja
     ? ['比べたい判断：', '対象とする集団：', '今の比較基準：', '希望時期：']
     : ['Decision to compare:', 'Population served:', 'Current baseline method:', 'Timeline:']);
   assert.match(lines.at(-1), ja ? /個人情報や機密データ/ : /personal or confidential data/);
   assert.ok(section.includes('<a href="/enterprise#simulation-diagnostic">'+(ja ? '有料サービス一覧' : 'View paid services')+'</a>'));
+});
+
+test('article-only rebuild needs no homepage and reproduces both pages and the manifest', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'managerbench-'));
+  t.after(() => rmSync(dir, {recursive:true, force:true}));
+  for (const item of ['scripts/render-bench.py', 'content/bench', 'route-manifest.json']) {
+    cpSync(new URL('../'+item, import.meta.url), join(dir,item), {recursive:true});
+  }
+  mkdirSync(join(dir,'pages'));
+  execFileSync('python3', ['scripts/render-bench.py','--articles-only'], {cwd:dir});
+  for (const item of ['pages/managerbench.html','pages/managerbench-ja.html','route-manifest.json']) {
+    assert.ok(readFileSync(join(dir,item)).equals(readFileSync(new URL('../'+item, import.meta.url))), item);
+  }
 });

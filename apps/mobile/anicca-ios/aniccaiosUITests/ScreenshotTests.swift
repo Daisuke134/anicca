@@ -71,3 +71,122 @@ final class ScreenshotTests: XCTestCase {
         add(attachment)
     }
 }
+
+final class ChatListingTests: XCTestCase {
+    @MainActor
+    func testNewChat() throws {
+        continueAfterFailure = false
+        guard let lang = ProcessInfo.processInfo.environment["ANICCA_LISTING_LOCALE"] else {
+            throw XCTSkip("Listing capture requires a fresh simulator and an explicit locale.")
+        }
+        let copy: (locale: String, agree: String, prompt: String)
+        switch lang {
+        case "ja": copy = ("ja_JP", "同意して始める", "同じことを何度も考えちゃう。どうしたらいい？")
+        case "en": copy = ("en_US", "Agree and start", "I keep going over the same thing. What can I do?")
+        case "es": copy = ("es_ES", "Aceptar y empezar", "Le doy vueltas a lo mismo. ¿Qué puedo hacer?")
+        case "fr": copy = ("fr_FR", "Accepter et commencer", "Je rumine sans arrêt. Comment faire ?")
+        case "de": copy = ("de_DE", "Zustimmen und starten", "Meine Gedanken kreisen ständig. Was kann ich tun?")
+        case "pt-BR": copy = ("pt_BR", "Aceitar e começar", "Fico pensando na mesma coisa. O que posso fazer?")
+        default: return XCTFail("Unsupported listing locale")
+        }
+
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-ANICCA_LANG", lang, "-AppleLanguages", "(\(lang))",
+                               "-AppleLocale", copy.locale]
+        app.launch()
+
+        func element(_ id: String) -> XCUIElement {
+            app.descendants(matching: .any).matching(identifier: id).firstMatch
+        }
+        func tap(_ target: XCUIElement) {
+            XCTAssertTrue(target.waitForExistence(timeout: 30))
+            target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+        func capture(_ name: String) {
+            for id in ["v13-chat-retry", "v13-chat-offline", "v13-chat-typing", "v13-chat-limit"] {
+                XCTAssertFalse(element(id).exists, id)
+            }
+            XCTAssertFalse(element("v13-voice-call").exists)
+            XCTAssertFalse(app.alerts.firstMatch.exists)
+            let png = XCUIScreen.main.screenshot().pngRepresentation
+            let attachment = XCTAttachment(data: png, uniformTypeIdentifier: "public.png")
+            attachment.name = name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+
+        let welcome = app.buttons["v13-s00-continue"]
+        let appeared = welcome.waitForExistence(timeout: 30)
+        if XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists {
+            return XCTFail("System alert visible.")
+        }
+        if app.alerts.firstMatch.exists {
+            return XCTFail("App alert visible.")
+        }
+        guard appeared else {
+            return XCTFail("Welcome button did not appear.")
+        }
+        let frame = welcome.frame
+        guard !frame.isEmpty, app.frame.contains(frame) else {
+            return XCTFail("Welcome button is not fully on screen.")
+        }
+        // Match the normal onboarding tap without describing the element during polling.
+        let ready = NSPredicate { _, _ in
+            welcome.exists && welcome.isEnabled && welcome.isHittable
+        }
+        let expectation = XCTNSPredicateExpectation(predicate: ready, object: nil)
+        guard XCTWaiter.wait(for: [expectation], timeout: 30) == .completed else {
+            return XCTFail("Welcome button was not ready for a tap.")
+        }
+        welcome.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let agree = app.buttons.matching(NSPredicate(format: "identifier == %@ OR label == %@",
+                                                     "v13-consent-agree", copy.agree)).firstMatch
+        XCTAssertTrue(agree.waitForExistence(timeout: 20))
+        XCTAssertEqual(agree.label, copy.agree)
+        tap(agree)
+
+        let composer = element("v13-chat-input")
+        let replies = app.descendants(matching: .any).matching(identifier: "v13-chat-reply")
+        XCTAssertTrue(element("v13-chat-first-message").waitForExistence(timeout: 30))
+        XCTAssertTrue(composer.waitForExistence(timeout: 10))
+        XCTAssertEqual(replies.count, 0)
+        capture("15-chat-landing")
+
+        tap(composer)
+        composer.typeText(copy.prompt)
+        tap(app.buttons["v13-chat-dismiss-keyboard"])
+        let send = app.buttons["v13-chat-send"]
+        guard composer.value as? String == copy.prompt else {
+            return XCTFail("The composed question did not match the listing locale.")
+        }
+        tap(send)
+        let sent = app.staticTexts.matching(NSPredicate(format: "label == %@", copy.prompt))
+        XCTAssertTrue(sent.firstMatch.waitForExistence(timeout: 15))
+        guard replies.firstMatch.waitForExistence(timeout: 45) else {
+            // The listing job reports only the source line. Keep each failure on its own line.
+            if app.alerts.firstMatch.exists { return XCTFail("Alert visible.") }
+            if element("v13-chat-retry").exists || element("v13-chat-offline").exists {
+                return XCTFail("Retry offered.")
+            }
+            if element("v13-chat-typing").exists { return XCTFail("Still typing.") }
+            if element("v13-chat-limit").exists { return XCTFail("Limit visible.") }
+            let quiet = ["既読・いまは見守ります", "Read · giving you space", "Leído · Te doy tu espacio",
+                         "Lu · Je te laisse un peu de temps", "Gelesen · Ich lasse dir Zeit", "Lido · Vou te dar um tempo"]
+            if app.staticTexts.matching(NSPredicate(format: "label IN %@", quiet as NSArray)).firstMatch.exists {
+                return XCTFail("Quiet status visible.")
+            }
+            return XCTFail("Reply missing without a known status.")
+        }
+        XCTAssertEqual(sent.count, 1)
+        XCTAssertEqual(replies.count, 1)
+        XCTAssertFalse(replies.firstMatch.label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        XCTAssertFalse(send.exists)
+        capture("16b-chat-reply")
+
+        tap(app.buttons["v13-menu-button"])
+        tap(app.buttons["v13-menu-close"])
+        XCTAssertTrue(app.buttons["v13-gift"].wait(for: \.isHittable, toEqual: true, timeout: 10))
+        tap(app.buttons["v13-gift"])
+        XCTAssertTrue(element("v13-growth-share").waitForExistence(timeout: 10))
+    }
+}

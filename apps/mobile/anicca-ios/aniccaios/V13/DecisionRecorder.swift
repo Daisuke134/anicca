@@ -9,7 +9,7 @@ import StoreKit
 // 送り先: 中継の POST /manager/decision-records (Spec 1 v2 スキーマ、サーバー側で ID は仮名化される)。
 //
 // 守ること (docs/superpowers/specs/2026-12-10-micro-intervention-loop.md §3):
-// - 研究データへの任意の同意 (ResearchConsent) がオンのときだけ送る。既定はオフ。チャットの同意とは別。
+// - 撤回以外は研究データへの任意の同意 (ResearchConsent) がオンのときだけ送る。既定はオフ。チャットの同意とは別。
 // - 本文・目標文・名前など個人情報は送らない。送るのは種類・時刻・ランダムID・ハッシュだけ。研究用の返信評価は明示的に送った場合だけ数値を含む。
 // - 返信は吹き出しの表示確認時に記録し、署名付き pass は表示なしで記録する。1.0 はサーバーで返信と沈黙を選ぶ確率を示さない。
 // - 面: chat (ホームのチャット返信) と push (朝夜の端末内リマインダー)。ぽよタップは V13 に判断点がまだないので対象外。
@@ -88,9 +88,33 @@ enum DecisionRecordBuilder {
 
     static func recordId(_ parts: [String]) -> String { sha256Hex(parts.joined(separator: "|")) }
 
-    /// 判断直前の状態のハッシュ。選択肢の ID だけを並べ替えて使い、自由入力 (目標文など) は入れない。
+    // 面談の自由記述も answers に入るため、質問ごとに既知の選択肢だけを使う。
+    private static let historyChoices: [String: Set<String>] = {
+        var ids: [String: Set<String>] = [:]
+        for step in OnboardingConfig.diagnosticSteps {
+            switch step.kind {
+            case let .choice(key, _, _, options):
+                ids[key, default: []].formUnion(options.map(\.id))
+            case let .scenario(key, options):
+                for option in options {
+                    ids[key, default: []].insert(option.id)
+                    for (trait, value) in option.values { ids[trait, default: []].insert(value) }
+                }
+            default: break
+            }
+        }
+        for question in InterviewBank.questions where question.kind != .free {
+            ids[question.twinKey, default: []].formUnion(question.options.map(\.id))
+        }
+        return ids
+    }()
+
     static func historyHash(answers: [String: [String]], priorTurns: Int) -> String {
-        let parts = answers.keys.sorted().map { k in k + "=" + (answers[k] ?? []).sorted().joined(separator: ",") }
+        let parts = answers.keys.sorted().compactMap { key -> String? in
+            guard let allowed = historyChoices[key] else { return nil }
+            let values = (answers[key] ?? []).filter(allowed.contains).sorted()
+            return values.isEmpty ? nil : key + "=" + values.joined(separator: ",")
+        }
         return sha256Hex(personaVersion + "|" + parts.joined(separator: ";") + "|turns=\(priorTurns)")
     }
 
@@ -148,16 +172,22 @@ enum DecisionRecordBuilder {
     static let allowedEvents: Set<String> = ["shown", "responded", "completed_step", "consent_revoked",
                                              "notification_delivered", "notification_opened", "app_opened", "dismissed"]
 
+    static let accountWithdrawalID = "account-withdrawal"
+
     static func event(_ name: String, caseId: String, at: Date) -> [String: Any]? {
         guard allowedEvents.contains(name), !caseId.isEmpty else { return nil }
         let t = epoch(at)
-        let record: [String: Any] = [
+        var record: [String: Any] = [
             "schema_version": schemaVersion,
             "case_id": caseId,
-            "delivery_id": caseId,
             "event": name,
             "observed_at": t,
         ]
+        if caseId == accountWithdrawalID {
+            guard name == "consent_revoked" else { return nil }
+        } else {
+            record["delivery_id"] = caseId
+        }
         return ["record_id": recordId(["event", caseId, name, String(format: "%.3f", t)]), "record": record]
     }
 
@@ -265,11 +295,11 @@ enum DecisionRecordBuilder {
         defaults.removeObject(forKey: "anicca.decisionrecords.cases.v1")
     }
 
-    private var lastIdentifiedScope: String?
+    private var lastIdentifiedScope: (key: String, isMember: Bool)?
     private var scope: String? {
         guard let subject = account(), !subject.isEmpty else { return nil }
         let key = "anicca.decisionrecords.v2." + DecisionRecordBuilder.sha256Hex(subject)
-        lastIdentifiedScope = key
+        lastIdentifiedScope = (key, !subject.hasPrefix("guest:"))
         return key
     }
 
@@ -312,33 +342,51 @@ enum DecisionRecordBuilder {
         return SurveyPermission(owner: key, revision: consentRevision)
     }
 
+    var memberWithdrawalScope: String? {
+        guard let key = scope, lastIdentifiedScope?.isMember == true,
+              let value = state(key), value.withdrawn != true else { return nil }
+        return key
+    }
+
+    func withdrawResearch(for owner: String, at: Date = Date()) {
+        guard memberWithdrawalScope == owner else { return }
+        updateConsent(false, key: owner, withdraw: true, at: at)
+    }
+
     func setConsent(_ on: Bool, at: Date = Date()) {
+        // A member switch controls this device. Preserve guest case withdrawals.
+        let currentKey = scope
+        guard let key = currentKey ?? (on ? nil : lastIdentifiedScope?.key) else { return }
+        let guest = currentKey != nil && lastIdentifiedScope?.isMember == false
+        updateConsent(on, key: key, withdraw: !on && guest, at: at)
+    }
+
+    private func updateConsent(_ on: Bool, key: String, withdraw: Bool, at: Date) {
+        guard var value = state(key), value.withdrawn != true else { return }
         consentRevision = UUID()
         retireLegacyQueue()
-        // 認証切替中は直前の同意の停止だけを許す。本人が確定するまで送信しない。
-        guard let key = scope ?? (on ? nil : lastIdentifiedScope), var value = state(key) else { return }
         if on {
-            guard value.withdrawn != true else { return }
             if !value.consent || value.consentSince == nil {
                 value.consentSince = at.timeIntervalSince1970
             }
-        } else {
-            value.consentSince = nil
-            value.reminderIDs = nil
-            value.lastOmittedDecisionAt = nil
-        }
-        value.consent = on
-        if !on {
-            value.queue.removeAll { !$0.withdrawal }
-            for c in value.cases {
-                if let event = DecisionRecordBuilder.event("consent_revoked", caseId: c.id, at: at),
+        } else if withdraw {
+            var ids = value.cases.map(\.id)
+            value = State()
+            // Another device may hold this member's cases. Never invent a delivery.
+            if ids.isEmpty && lastIdentifiedScope?.isMember == true {
+                ids.append(DecisionRecordBuilder.accountWithdrawalID)
+            }
+            for id in ids {
+                if let event = DecisionRecordBuilder.event("consent_revoked", caseId: id, at: at),
                    let data = DecisionRecordBuilder.encode(event) {
                     value.queue.append(Entry(id: UUID(), data: data, withdrawal: true))
                 }
             }
             if !value.queue.isEmpty { value.withdrawn = true }
-            value.cases.removeAll()
+        } else {
+            value = State()
         }
+        value.consent = on
         // 同意状態と送信待ちを一括で更新する。上限や再同意で撤回を追い出さない。
         save(value, key)
         flushSoon()
@@ -553,6 +601,9 @@ enum DecisionRecordBuilder {
             request.timeoutInterval = 20
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+            if !owner.hasPrefix("guest:") {
+                request.setValue("account-v2", forHTTPHeaderField: "X-Anicca-Record-Scope")
+            }
             request.httpBody = head.data
             let result = await upload(request)
             guard account() == owner, var latest = state(key) else { return }
@@ -582,6 +633,7 @@ enum DecisionRecordBuilder {
             } else if code != 422 || head.withdrawal {
                 return
             }
+            if head.withdrawal { objectWillChange.send() }
             latest.queue.removeFirst()
             if code == 422,
                let parent = (try? JSONDecoder().decode(Envelope.self, from: head.data))?.record,

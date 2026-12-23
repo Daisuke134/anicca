@@ -2,6 +2,8 @@
 
 Opening the panel starts a local session. Only a visible panel in the focused window counts time on the current tab and recent tab switches. **Check now** is the only way to request a suggestion.
 
+If focus changes while Chrome is identifying the panel’s window, the latest focus event takes precedence over the initial window snapshot. Counting starts only after the window is identified. If the lookup fails, the panel stays quiet.
+
 **Pause counting** clears the current suggestion and both counters. Switching tabs, changing focus or hiding and showing the panel cannot resume counting. **Resume counting** starts fresh. Closing the panel discards the session. No browsing content, counters or preferences are stored or transmitted.
 
 Run `node --test tests/*.test.mjs` from this directory. These tests cover local behavior and the permissions in the manifest. They do not establish Chrome Web Store distribution.
@@ -20,4 +22,4 @@ Use the same browser language for the suggestion, counting status, pause and res
 
 Run `python3 store/build_store_zip.py --check` to validate without writing files. Run `python3 store/build_store_zip.py` to create a versioned ZIP and SHA-256 checksum under `store/dist/`. Keep both out of Git. With unchanged inputs and the same toolchain, repeated builds must produce identical bytes.
 
-The ZIP contains only the manifest, background worker, intervention policy, panel HTML and JavaScript, and the 16, 32, 48 and 128 pixel PNG icons. It retains the sidePanel-only permission and disables incognito access. Building the ZIP does not submit it to the Chrome Web Store.
+The ZIP contains only the manifest, background worker, intervention policy, panel HTML and JavaScript, the 16, 32, 48 and 128 pixel PNG icons, and a byte-for-byte copy of the repository’s MIT notice as `LICENSE` at the ZIP root. Both validation and packaging reject a missing, symlinked or blank repository `LICENSE`. It retains the sidePanel-only permission and disables incognito access. Building the ZIP does not submit it to the Chrome Web Store.

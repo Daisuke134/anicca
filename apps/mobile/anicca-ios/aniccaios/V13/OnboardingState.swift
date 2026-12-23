@@ -95,16 +95,21 @@ enum ReminderPlanner {
 
     // 既存の呼び出し形式は保つが、ロック画面に自由入力を挿入しない。
     static func morningPool(name _: String, goal _: String) -> [String] {
-        [L10n.t6(ja: "おはよう。ひと息ついてみる？", en: "Good morning. A moment to pause?",
-                 es: "Buenos días. ¿Hacemos una pausa?", fr: "Bonjour. Une petite pause ?",
-                 de: "Guten Morgen. Lust auf eine kurze Pause?", ptBR: "Bom dia. Que tal uma pausa?")]
+        [L10n.t6(ja: "今、何をしていますか？ よければ、ひと呼吸だけ感じてみませんか。",
+                 en: "What are you doing right now? If you like, feel one breath.",
+                 es: "¿Qué haces ahora? Si quieres, siente una sola respiración.",
+                 fr: "Que fais-tu en ce moment ? Si tu veux, sens l’air entrer et sortir une fois.",
+                 de: "Was machst du gerade? Wenn du magst, spür einen einzigen Atemzug.",
+                 ptBR: "O que você está fazendo agora? Se quiser, sinta uma só respiração.")]
     }
 
     static func eveningPool(name _: String, goal _: String) -> [String] {
-        [L10n.t6(ja: "今夜、話したくなったらここにいるよ。", en: "I'm here if you'd like to talk tonight.",
-                 es: "Aquí estoy si te apetece hablar esta noche.", fr: "Je suis là si tu veux parler ce soir.",
-                 de: "Wenn du heute Abend reden möchtest, bin ich da.",
-                 ptBR: "Estou aqui se quiser conversar hoje à noite.")]
+        [L10n.t6(ja: "浮かんだ考えを、追いかけずに見送ってみませんか。",
+                 en: "When a thought comes up, would you like to let it pass without following it?",
+                 es: "Si surge un pensamiento, ¿te gustaría dejarlo pasar sin seguirlo?",
+                 fr: "Si une pensée surgit, veux-tu la laisser passer sans la suivre ?",
+                 de: "Wenn ein Gedanke auftaucht, magst du ihn vorbeiziehen lassen, ohne ihm zu folgen?",
+                 ptBR: "Se surgir um pensamento, que tal deixar que ele passe sem ir atrás dele?")]
     }
 
     // ChatView と VoiceDuet は送信時にこの日別カウンタを更新する。開封や画面表示は含めない。

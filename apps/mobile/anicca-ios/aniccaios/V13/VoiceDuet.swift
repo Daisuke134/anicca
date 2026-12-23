@@ -36,6 +36,35 @@ struct MemberRecoveryButton: View {
     }
 }
 
+private struct VoiceWithdrawalHold: DynamicProperty {
+    // A durable per-account deny can outlive an interrupted withdrawal. Never
+    // read or migrate the old device-wide affirmative setting.
+    @AppStorage("anicca.voice.withdrawal-hold.live-audio-v1") private var withdrawalHolds = Data()
+
+    private func ownerKey(_ owner: ChatClient.Owner) -> String {
+        guard case let .member(id) = owner else { return "" }
+        return SHA256.hash(data: Data(id.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+
+    func held(_ owner: ChatClient.Owner) -> Bool {
+        guard !withdrawalHolds.isEmpty else { return false }
+        guard let holds = try? JSONDecoder().decode(Set<String>.self, from: withdrawalHolds) else { return true }
+        return holds.contains(ownerKey(owner))
+    }
+
+    func setHeld(_ held: Bool, _ owner: ChatClient.Owner) {
+        var holds = (try? JSONDecoder().decode(Set<String>.self, from: withdrawalHolds)) ?? []
+        if held { holds.insert(ownerKey(owner)) } else { holds.remove(ownerKey(owner)) }
+        if let data = try? JSONEncoder().encode(holds) { withdrawalHolds = data }
+    }
+}
+
+private var revokeLabel: String {
+    L10n.t6(ja: "音声送信への同意を取り消す", en: "Withdraw live-audio consent", es: "Retirar el permiso de audio",
+            fr: "Retirer l’accord audio", de: "Audio-Einwilligung widerrufen", ptBR: "Retirar consentimento de áudio")
+}
+
+#if DEBUG || ANICCA_INTERNAL_VOICE
 /// The Chat phone presents one conversation. There is no language or model picker.
 struct VoiceDuet: View {
     @Environment(\.scenePhase) private var scenePhase
@@ -43,9 +72,7 @@ struct VoiceDuet: View {
     @State private var needsMemberRead = false
     @StateObject private var live = LiveVoiceSession()
     @AppStorage(ConsentStore.key) private var aiConsent = false
-    // A durable per-account deny can outlive an interrupted withdrawal. Never
-    // read or migrate the old device-wide affirmative setting.
-    @AppStorage("anicca.voice.withdrawal-hold.live-audio-v1") private var withdrawalHolds = Data()
+    private var hold = VoiceWithdrawalHold()
     @State private var memberGrant: LiveVoiceMemberGrant?
     // Non-nil only while paused. The last GET still determines withdrawal eligibility.
     @State private var pausedGrant: Bool?
@@ -234,22 +261,8 @@ struct VoiceDuet: View {
         }
     }
 
-    private func ownerKey(_ owner: ChatClient.Owner) -> String {
-        guard case let .member(id) = owner else { return "" }
-        return SHA256.hash(data: Data(id.utf8)).map { String(format: "%02x", $0) }.joined()
-    }
-
-    private func held(_ owner: ChatClient.Owner) -> Bool {
-        guard !withdrawalHolds.isEmpty else { return false }
-        guard let holds = try? JSONDecoder().decode(Set<String>.self, from: withdrawalHolds) else { return true }
-        return holds.contains(ownerKey(owner))
-    }
-
-    private func setHeld(_ held: Bool, _ owner: ChatClient.Owner) {
-        var holds = (try? JSONDecoder().decode(Set<String>.self, from: withdrawalHolds)) ?? []
-        if held { holds.insert(ownerKey(owner)) } else { holds.remove(ownerKey(owner)) }
-        if let data = try? JSONEncoder().encode(holds) { withdrawalHolds = data }
-    }
+    private func held(_ owner: ChatClient.Owner) -> Bool { hold.held(owner) }
+    private func setHeld(_ value: Bool, _ owner: ChatClient.Owner) { hold.setHeld(value, owner) }
 
     private func refreshAfterLogin() {
         guard presented, needsMemberRead, scenePhase == .active else { return }
@@ -392,11 +405,6 @@ struct VoiceDuet: View {
                 fr: "Appeler", de: "Anrufen", ptBR: "Ligar")
     }
 
-    private var revokeLabel: String {
-        L10n.t6(ja: "音声送信への同意を取り消す", en: "Withdraw live-audio consent", es: "Retirar el permiso de audio",
-                fr: "Retirer l’accord audio", de: "Audio-Einwilligung widerrufen", ptBR: "Retirar consentimento de áudio")
-    }
-
     private var status: String {
         switch live.phase {
         case .idle: return ""
@@ -443,3 +451,68 @@ struct VoiceDuet: View {
                            ptBR: "Chamadas precisam do microfone. Você pode permitir nos Ajustes.")
     }
 }
+#endif
+
+#if !DEBUG
+/// Keep withdrawal available in the member menu even when calling is unavailable.
+struct VoiceConsentWithdrawal: View {
+    private let owner: ChatClient.Owner
+    private var hold = VoiceWithdrawalHold()
+    @State private var checking = false
+    @State private var granted: Bool?
+    @State private var failed = false
+
+    init(owner: ChatClient.Owner) { self.owner = owner }
+
+    var body: some View {
+        if checking {
+            ProgressView()
+        } else if granted == false {
+            Text(L10n.t6(ja: "音声送信への同意はありません", en: "No active audio consent",
+                es: "No hay consentimiento de audio activo", fr: "Aucun accord audio actif",
+                de: "Keine aktive Audio-Einwilligung", ptBR: "Sem consentimento de áudio ativo"))
+        } else if granted == true {
+            Button(revokeLabel, role: .destructive) { update(withdraw: true) }
+                .accessibilityIdentifier("v13-audio-withdraw")
+        } else {
+            Button(L10n.t6(ja: "音声送信への同意を確認", en: "Check audio consent",
+                es: "Consultar el consentimiento de audio", fr: "Vérifier l’accord audio",
+                de: "Audio-Einwilligung prüfen", ptBR: "Verificar consentimento de áudio")) {
+                update(withdraw: false)
+            }
+            .accessibilityIdentifier("v13-audio-consent-check")
+            if failed {
+                Text(L10n.t6(ja: "同意の状態を確認できませんでした。", en: "Couldn’t verify audio consent.",
+                    es: "No se pudo verificar el consentimiento.", fr: "Impossible de vérifier l’accord.",
+                    de: "Einwilligung konnte nicht geprüft werden.", ptBR: "Não foi possível verificar o consentimento."))
+                MemberRecoveryButton()
+            }
+        }
+    }
+
+    private func update(withdraw: Bool) {
+        guard !checking, ChatClient.currentOwner() == owner, !withdraw || granted == true else { return }
+        if withdraw { hold.setHeld(true, owner) }
+        guard let url = ManagerConfig.baseURL, url.scheme == "https" else {
+            granted = nil
+            failed = true
+            return
+        }
+        checking = true
+        failed = false
+        Task { @MainActor in
+            defer { checking = false }
+            let access = LiveVoiceConsentClient(client: ChatClient(baseURL: url), owner: owner)
+            do {
+                let decision = withdraw ? try await access.setByUser(false) : try await access.read()
+                guard ChatClient.currentOwner() == owner else { return }
+                granted = decision.granted
+                if withdraw && !decision.granted { hold.setHeld(false, owner) }
+            } catch {
+                granted = nil
+                failed = true
+            }
+        }
+    }
+}
+#endif

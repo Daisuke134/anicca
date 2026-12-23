@@ -2,6 +2,7 @@ import AVFoundation
 import Combine
 import Foundation
 import UIKit
+#if DEBUG || ANICCA_INTERNAL_VOICE
 @preconcurrency import WebRTC
 
 /// Models are selected by the operator on the broker, never by or in the caller's app.
@@ -179,7 +180,7 @@ final class LiveVoiceSession: NSObject, ObservableObject, RTCDataChannelDelegate
         try check(id: id, owner: owner, allowsAudio: allowsAudio)
         var request = URLRequest(url: client.baseURL.appendingPathComponent("manager/voice/live/session"))
         request.httpMethod = "POST"
-        request.timeoutInterval = 12
+        request.timeoutInterval = 18
         request.cachePolicy = .reloadIgnoringLocalCacheData
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("Bearer " + credential, forHTTPHeaderField: "Authorization")
@@ -187,7 +188,7 @@ final class LiveVoiceSession: NSObject, ObservableObject, RTCDataChannelDelegate
             "offer_sdp": sdp, "locale": locale, "consent_version": "live-audio-v1"
         ])
         let config = URLSessionConfiguration.ephemeral
-        config.timeoutIntervalForResource = 15
+        config.timeoutIntervalForResource = 18
         config.waitsForConnectivity = false
         let brokerSession = URLSession(configuration: config, delegate: VoiceBrokerNoRedirect(), delegateQueue: nil)
         defer { brokerSession.finishTasksAndInvalidate() }
@@ -383,6 +384,8 @@ struct LiveVoiceLease: Decodable {
     }
 }
 
+#endif
+
 /// Private gateway response under the existing signed member identity. Local
 /// flags or cached migration data cannot satisfy this decision.
 struct LiveVoiceConsentDecision: Decodable {
@@ -438,7 +441,11 @@ struct LiveVoiceConsentClient {
     /// Only a direct UI action calls this. Read again immediately before CAS;
     /// never replay an ambiguous or conflicting PUT.
     func setByUser(_ granted: Bool) async throws -> LiveVoiceConsentDecision {
+        #if !DEBUG && !ANICCA_INTERNAL_VOICE
+        guard !granted else { throw ConsentError.unavailable }
+        #endif
         let previous = try await read()
+        if !granted && !previous.granted { return previous }
         // A pause blocks new grants, never withdrawal. Return the GET so the UI
         // can still offer withdrawal when another client already granted consent.
         if granted && previous.callAvailable == false { return previous }

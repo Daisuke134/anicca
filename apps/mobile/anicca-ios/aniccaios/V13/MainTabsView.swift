@@ -30,9 +30,11 @@ struct MainTabsView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
             keyboardVisible = false
         }
+        #if DEBUG || ANICCA_INTERNAL_VOICE
         .sheet(isPresented: $showVoice, onDismiss: { V13Analytics.tabViewed(0) }) {
             ChatVoiceSheet(showVoice: $showVoice)
         }
+        #endif
         .onAppear { V13Analytics.tabViewed(tab) }
         .task { await copy.refresh() }
         .onChange(of: tab) { selected in

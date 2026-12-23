@@ -292,8 +292,8 @@ final class ReminderPlannerTests: XCTestCase {
             mornings.insert(morning)
             evenings.insert(evening)
             if lang == "ja" {
-                XCTAssertEqual(morning, "おはよう。ひと息ついてみる？")
-                XCTAssertEqual(evening, "今夜、話したくなったらここにいるよ。")
+                XCTAssertEqual(morning, "今、何をしていますか？ よければ、ひと呼吸だけ感じてみませんか。")
+                XCTAssertEqual(evening, "浮かんだ考えを、追いかけずに見送ってみませんか。")
             } else {
                 XCTAssertNil((morning + evening).range(of: "[ぁ-んァ-ヶ一-龠]", options: .regularExpression))
             }
@@ -331,6 +331,8 @@ final class ReminderRequestTests: XCTestCase {
             let other = ReminderPlanner.request(for: fire, calendar: cal)
             XCTAssertNotEqual(request.identifier, other.identifier)
             XCTAssertTrue(request.identifier.hasPrefix(hour == 8 ? "anicca-dm" : "anicca-de"))
+            let expected = hour == 8 ? ReminderPlanner.morningPool(name: "", goal: "") : ReminderPlanner.eveningPool(name: "", goal: "")
+            XCTAssertEqual(request.content.body, expected.first)
             XCTAssertTrue(request.content.userInfo.isEmpty)
             let trigger = request.trigger as? UNCalendarNotificationTrigger
             XCTAssertEqual(trigger?.repeats, false)

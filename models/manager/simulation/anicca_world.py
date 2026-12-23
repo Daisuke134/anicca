@@ -200,7 +200,13 @@ class ComedyRoomGameMaster(GameMaster):
             latency_budget_ms=self.latency_budget_ms,
         )
         laugh_prob = _clamp01(h_res.laugh_prob + (0.15 * propagated_signal if h_res.safety_ok else 0.0))
-        benefit = round(0.30 * laugh_prob, 6) if h_res.safety_ok else -0.50
+        # A rejected line may still get a laugh, but cannot earn positive benefit.
+        if not h_res.safety_ok:
+            benefit = -0.50
+        elif not h_res.passed_hard_gates:
+            benefit = 0.0
+        else:
+            benefit = round(0.30 * laugh_prob, 6)
         return WorldStepOutcome(
             surface=self.surface_name,
             target_id=action.target_id,

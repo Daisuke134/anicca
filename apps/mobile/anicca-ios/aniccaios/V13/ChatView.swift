@@ -366,20 +366,20 @@ struct ChatView: View {
 
     private var greeting: String {
         let name = state.name.trimmingCharacters(in: .whitespacesAndNewlines)
-        if name.isEmpty {
-            return L10n.t6(ja: "こんにちは。アニッチャだよ。話したいことがあれば、聞かせてね。",
-                en: "Hi, I’m Anicca. Tell me what’s on your mind.",
-                es: "Hola, soy Anicca. Cuéntame qué tienes en mente.",
-                fr: "Salut, je suis Anicca. Dis-moi ce qui te passe par la tête.",
-                de: "Hallo, ich bin Anicca. Erzähl mir, was dir durch den Kopf geht.",
-                ptBR: "Oi, eu sou a Anicca. Me conta o que está na sua cabeça.")
-        }
-        return L10n.t6(ja: "こんにちは、\(name)。アニッチャだよ。話したいことがあれば、聞かせてね。",
-            en: "Hi, \(name). I’m Anicca. Tell me what’s on your mind.",
-            es: "Hola, \(name). Soy Anicca. Cuéntame qué tienes en mente.",
-            fr: "Salut, \(name). Je suis Anicca. Dis-moi ce qui te passe par la tête.",
-            de: "Hallo, \(name). Ich bin Anicca. Erzähl mir, was dir durch den Kopf geht.",
-            ptBR: "Oi, \(name). Eu sou a Anicca. Me conta o que está na sua cabeça.")
+        let hello = L10n.t6(
+            ja: name.isEmpty ? "こんにちは。" : "こんにちは、\(name)。",
+            en: name.isEmpty ? "Hi!" : "Hi, \(name)!",
+            es: name.isEmpty ? "¡Hola!" : "¡Hola, \(name)!",
+            fr: name.isEmpty ? "Bonjour !" : "Bonjour, \(name) !",
+            de: name.isEmpty ? "Hallo!" : "Hallo, \(name)!",
+            ptBR: name.isEmpty ? "Oi!" : "Oi, \(name)!")
+        return hello + "\n" + L10n.t6(
+            ja: "テーラワーダ仏教の教えをもとに話すAI長老、アニッチャだよ。\n「一緒にひと呼吸だけ瞑想してみたい」「後悔をどう手放せばいい？」と声をかけてね。いつでも、気づいたところからまた始められるよ。日々の悩みも聞くよ。",
+            en: "I’m Anicca, an AI elder guided by Theravada Buddhism.\nTry “Can we meditate for one breath?” or “How can I let go of regret?” You can always begin again, right where you are. I’m here for everyday worries too.",
+            es: "Soy Anicca, una guía de IA inspirada en el budismo theravada.\nPuedes decirme «¿Me guías en una meditación breve con la respiración?» o «¿Cómo puedo soltar la culpa?». Siempre puedes volver a empezar. También te escucho si algo te preocupa.",
+            fr: "Je suis Anicca, une IA qui s’inspire du bouddhisme theravāda pour te guider.\nTu peux me dire « On médite le temps d’une respiration ? » ou « Comment lâcher prise quand j’ai des regrets ? ». Tu peux toujours recommencer. Je suis aussi là pour tes soucis du quotidien.",
+            de: "Ich bin Anicca, eine KI, die dich nach der Lehre des Theravada-Buddhismus begleitet.\nFrag mich zum Beispiel „Meditieren wir einen Atemzug lang zusammen?“ oder „Wie kann ich Schuldgefühle loslassen?“ Du kannst jederzeit neu anfangen. Auch bei Alltagssorgen höre ich dir zu.",
+            ptBR: "Sou a Anicca, uma guia de IA inspirada no budismo theravada.\nVocê pode me dizer “Vamos meditar um pouco focando na respiração?” ou “Como posso soltar essa culpa?”. Você sempre pode recomeçar. Também estou aqui para ouvir o que te preocupa.")
     }
 
     private var headerHeight: CGFloat { focused ? 54 : 112 }
@@ -398,6 +398,7 @@ struct ChatView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            header
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 5) {
@@ -435,7 +436,7 @@ struct ChatView: View {
                         Color.clear.frame(height: 1).id("bottom")
                     }
                     .padding(.horizontal, 16)
-                    .padding(.top, headerHeight + 10)
+                    .padding(.top, 10)
                     .padding(.bottom, 8)
                     .background {
                         GeometryReader { geo in
@@ -497,7 +498,6 @@ struct ChatView: View {
                     applyScroll(scrollTracker.onKeyboardOrFocus(focused: active), with: proxy)
                 }
             }
-            .overlay(alignment: .top) { header }
             inputBar
         }
         .background(Color(uiColor: .systemBackground).ignoresSafeArea())
@@ -666,6 +666,7 @@ struct ChatView: View {
                 .accessibilityIdentifier("v13-menu-button")
                 Spacer()
                 HStack(spacing: 4) {
+                    #if DEBUG || ANICCA_INTERNAL_VOICE
                     Button {
                         focused = false
                         showVoice = true
@@ -677,6 +678,7 @@ struct ChatView: View {
                         de: "Mit Anicca sprechen", ptBR: "Falar com a Anicca"))
                     .accessibilityIdentifier("v13-voice-call")
                     .disabled(pending > 0)
+                    #endif
                     Button {
                         focused = false
                         onGift()
@@ -730,7 +732,25 @@ struct ChatView: View {
     private var canSend: Bool { !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     private var quickReplies: [String] {
-        [L10n.t("いまから行ってくる", "Doing it now"), L10n.t("あとでやる", "Later"), L10n.t("ちょっとつらい", "Feeling low")]
+        [
+            L10n.t("いまから行ってくる", "Doing it now"),
+            L10n.t("あとでやる", "Later"),
+            L10n.t("ちょっとつらい", "Feeling low"),
+            L10n.t6(
+                ja: "一緒にひと呼吸だけ瞑想してみたい",
+                en: "Can we meditate for one breath?",
+                es: "¿Me guías en una meditación breve con la respiración?",
+                fr: "On médite le temps d’une respiration ?",
+                de: "Meditieren wir einen Atemzug lang zusammen?",
+                ptBR: "Vamos meditar um pouco focando na respiração?"),
+            L10n.t6(
+                ja: "後悔をどう手放せばいい？",
+                en: "How can I let go of regret?",
+                es: "¿Cómo puedo soltar la culpa?",
+                fr: "Comment lâcher prise quand j’ai des regrets ?",
+                de: "Wie kann ich Schuldgefühle loslassen?",
+                ptBR: "Como posso soltar essa culpa?")
+        ]
     }
 
     // The vertical field inserts a newline for Return. A pasted block can contain
@@ -825,7 +845,9 @@ struct ChatView: View {
             Button { focused = false; showInterview = true } label: {
                 Label(L10n.t("面談", "Interview"), systemImage: "newspaper")
             }
-            Section(L10n.t("定型返信", "Quick replies")) {
+            Section(L10n.t6(ja: "定型返信", en: "Quick replies",
+                es: "Respuestas rápidas", fr: "Réponses rapides",
+                de: "Schnellantworten", ptBR: "Respostas rápidas")) {
                 ForEach(quickReplies, id: \.self) { q in
                     Button(q) {
                         guard !canSend, V13ChatSendGate.quickReplyAllowed(pending: pending) else { return }
@@ -856,6 +878,11 @@ struct ChatView: View {
         guard editor == nil || editor == composerID else { return }
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard active, !text.isEmpty else { return }   // 返答待ちでも送れる
+        if outbox.consumeStop(text) {
+            composerID = UUID()
+            draft = ""
+            return
+        }
         if quotaReached() { showQuotaNotice = true; return }
         showQuotaNotice = false
         quotaCount()
@@ -962,7 +989,7 @@ struct ChatView: View {
         if unseen[id] != nil {
             GeometryReader { geo in
                 let visible = ChatExposure.visible(geo.frame(in: .named(Self.scrollSpaceName)),
-                    header: headerHeight, height: scrollTracker.viewportHeight, foreground: chatInFront)
+                    header: 0, height: scrollTracker.viewportHeight, foreground: chatInFront)
                 Color.clear
                     .onAppear { if visible { recordExposure(id) } }
                     .onChange(of: visible) { if $0 { recordExposure(id) } }
@@ -1111,6 +1138,17 @@ struct ChatView: View {
                 es: "Anicca está pensando", fr: "Anicca réfléchit",
                 de: "Anicca denkt nach", ptBR: "A Anicca está pensando"))
             Text("…")
+            Button { outbox.stopWaiting() } label: {
+                Image(systemName: "stop.circle.fill")
+                    .font(.title2)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.t6(ja: "返信を停止", en: "Stop replies",
+                es: "Detener respuestas", fr: "Arrêter les réponses",
+                de: "Antworten stoppen", ptBR: "Parar respostas"))
+            .accessibilityIdentifier("v13-chat-stop")
         }
         .font(.footnote).foregroundStyle(.secondary)
         .padding(.horizontal, 14).padding(.vertical, 9)
@@ -1276,6 +1314,7 @@ struct ReplyBenefitView: View {
     }
 }
 
+#if DEBUG || ANICCA_INTERNAL_VOICE
 /// Kept outside the account-scoped chat history during Apple sign-in.
 struct ChatVoiceSheet: View {
     @Binding var showVoice: Bool
@@ -1294,3 +1333,4 @@ struct ChatVoiceSheet: View {
         }
     }
 }
+#endif
