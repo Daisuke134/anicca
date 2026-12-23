@@ -297,6 +297,7 @@ jobs:
               --jq 'select(.total_count == 1) | .workflow_runs[] | [.id, .head_sha] | join(":")')
             unset GH_TOKEN
             [[ "$match" == "$GITHUB_RUN_ID:$EXPECTED_SHA" ]] || exit 1
+            sender_pid=
             if [[ "$BUILD_NUMBER" == 202612231015 ]]; then
               [[ "$(shasum -a 256 "$IPA")" == "$inspected" ]] || exit 1
               echo "Verified IPA SHA256 ${inspected%% *}"
@@ -313,13 +314,15 @@ jobs:
                 -allowProvisioningUpdates \
                 -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
                 -authenticationKeyID "$ASC_KEY_ID" \
-                -authenticationKeyIssuerID "$ASC_ISSUER_ID" >"$upload_tmp/sender.log" 2>&1 || {
+                -authenticationKeyIssuerID "$ASC_ISSUER_ID" >"$upload_tmp/sender.log" 2>&1 &
+              sender_pid=$!
+              wait "$sender_pid" || {
                   echo "Internal delivery uncertain. Do not redispatch or rerun this tag. Reconcile with Apple."
                   exit 1
                 }
             fi
-            if ! python3 - "$upload_tmp" 2>/dev/null <<'PYTHON'
-          import hashlib, os, re, sys
+            if ! python3 - "$upload_tmp" "$sender_pid" 2>/dev/null <<'PYTHON'
+          import hashlib, os, re, stat, subprocess, sys
           from pathlib import Path
           root = Path(sys.argv[1])
           candidate = re.compile(
@@ -335,16 +338,61 @@ jobs:
                       if entry.is_file():
                           yield entry
 
+          def declared_logs(pid):
+              # Xcode can use the Darwin user temp directory despite TMPDIR.
+              sender = root / "sender.log"
+              marker = b"IDEDistributionLogging _createLoggingBundleAtPath:"
+              with sender.open("rb") as stream:
+                  declarations = [line for line in stream if marker in line]
+              if not declarations:
+                  return
+              line, = declarations
+              match = re.fullmatch(
+                  rb'\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+ xcodebuild\[(\d+):\d+\] \[MT\] '
+                  rb'IDEDistribution: -\[IDEDistributionLogging _createLoggingBundleAtPath:\]: '
+                  rb'Created bundle at path "(/[^"\r\n]+\.xcdistributionlogs)"\.\r?\n?', line)
+              if not match or match[1] != pid.encode():
+                  sys.exit(1)
+              bundle = Path(os.fsdecode(match[2]))
+              temp = Path(subprocess.check_output(["getconf", "DARWIN_USER_TEMP_DIR"], text=True).strip())
+              if not temp.is_absolute() or bundle.parent not in (temp, temp.resolve(), root, root.resolve()):
+                  sys.exit(1)
+              start = sender.stat().st_birthtime
+              def fresh(fd):
+                  info = os.fstat(fd)
+                  if info.st_uid != os.getuid() or info.st_birthtime <= start:
+                      sys.exit(1)
+                  return info
+              flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+              directory = os.open(bundle, flags | os.O_DIRECTORY)
+              try:
+                  fresh(directory)
+                  for name in os.listdir(directory):
+                      if name.endswith(".log"):
+                          with os.fdopen(os.open(name, flags, dir_fd=directory), "rb") as stream:
+                              info = fresh(stream.fileno())
+                              if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                                  sys.exit(1)
+                              yield stream
+              finally:
+                  os.close(directory)
+
           ids = set()
           distribution_logs = "absent"
+          def collect(stream):
+              for line in stream:
+                  match = candidate.fullmatch(line)
+                  if match:
+                      ids.add(match[1].lower())
           for log in upload_logs(root):
               if log.parent != root:
                   distribution_logs = "present"
               with log.open("rb") as stream:
-                  for line in stream:
-                      match = candidate.fullmatch(line)
-                      if match:
-                          ids.add(match[1].lower())
+                  collect(stream)
+          if sys.argv[2]:
+              for stream in declared_logs(sys.argv[2]):
+                  distribution_logs = "present"
+                  collect(stream)
           count = ("none", "one", "multiple")[min(len(ids), 2)]
           print(f"distribution_logs={distribution_logs} candidates={count}")
           if len(ids) != 1:

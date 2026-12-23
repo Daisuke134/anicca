@@ -61,6 +61,7 @@ class TestInternalFlight(unittest.TestCase):
           [[ "$UNTRUSTED" != 1 ]] || exit 66
           basename "$target" >> verified
         fi''')
+        self.tool("getconf", '[[ "$1" == DARWIN_USER_TEMP_DIR ]] || exit 66; echo "$HOME/"')
         self.tool("xcrun", 'echo altool >> attempts')
         self.tool("xcodebuild", '''if [[ "$1" == -help ]]; then
           [[ ! "$UNSUPPORTED" ]] && echo "testFlightInternalTestingOnly : Bool"
@@ -72,6 +73,32 @@ class TestInternalFlight(unittest.TestCase):
             if [[ "$2" == *InternalUpload.plist ]]; then
               echo "private fixture"
               echo "$DELIVERY"
+              if [[ -n "$DECLARED" ]]; then
+                bundle="$HOME/$DECLARED.xcdistributionlogs"
+                pid=$$
+                case "$DECLARED" in
+                  wrongpid) pid=0 ;;
+                  outside) bundle="$HOME/sub/other.xcdistributionlogs" ;;
+                  traversal) bundle="$HOME/sub/../other.xcdistributionlogs" ;;
+                  private) bundle="${TMPDIR}private.xcdistributionlogs" ;;
+                esac
+                mkdir -p "$bundle"
+                log="$bundle/IDEDistribution.verbose.log"
+                if [[ "$DECLARED" == symlink ]]; then
+                  ln -s "$HOME/private" "$log"
+                elif [[ "$DECLARED" == hardlink ]]; then
+                  ln "$HOME/private" "$log"
+                elif [[ "$DECLARED" == stale_file ]]; then
+                  mv "$HOME/private" "$log"
+                else
+                  echo "$RECEIPT" > "$log"
+                fi
+                announce() {
+                  echo '2026-12-06 20:48:36.785 xcodebuild['"$pid"':349160] [MT] IDEDistribution: -[IDEDistributionLogging _createLoggingBundleAtPath:]: Created bundle at path "'"$1"'".'
+                }
+                announce "$bundle"
+                if [[ "$DECLARED" == duplicate ]]; then announce "$HOME/other.xcdistributionlogs"; fi
+              fi
               if [[ -n "$TMPDIR" ]]; then
                 logs="$TMPDIR/test.xcdistributionlogs"
                 if [[ "$LINKS" == 1 ]]; then
@@ -260,6 +287,39 @@ class TestInternalFlight(unittest.TestCase):
             self.assertIn(f"Sender candidate SHA256 {digest}".encode(), output)
             self.assertIn(b"Signing provenance unverified", output)
             self.assertIn(b"Do not redispatch", output)
+
+    def test_only_the_fresh_bundle_declared_by_this_xcode_process(self):
+        self.prepare()
+        receipt = f"Delivery UUID: {UPLOAD}"
+        unrelated = self.root / "other.xcdistributionlogs"
+        unrelated.mkdir()
+        (unrelated / "other.log").write_text(receipt.replace("abcd", "cdab"))
+        for name in ("fresh", "private"):
+            output = self.check_step("Upload to TestFlight", DECLARED=name, DELIVERY="", RECEIPT=receipt)
+            self.assertIn(b"distribution_logs=present candidates=one", output)
+            self.assertNotIn(str(self.root).encode(), output)
+            self.assertIn(hashlib.sha256(f"{SHA}:{UPLOAD}".encode()).hexdigest().encode(), output)
+        self.assertEqual((self.root / "attempts").read_text().splitlines(),
+                         ["export True False", "upload True False", "upload True False"])
+
+    def test_ambiguous_or_unrelated_declarations_never_produce_a_candidate(self):
+        self.prepare()
+        (self.root / "stale.xcdistributionlogs").mkdir()
+        (self.root / "linked.xcdistributionlogs").symlink_to(self.root / "stale.xcdistributionlogs")
+        (self.root / "sub").mkdir()
+        cases = ["wrongpid", "outside", "traversal", "duplicate", "stale", "linked",
+                 "symlink", "hardlink", "stale_file", "conflict"]
+        for case in cases:
+            with self.subTest(case=case):
+                receipt = f"Delivery UUID: {UPLOAD}"
+                (self.root / "private").write_text(receipt)
+                output = self.check_step("Upload to TestFlight", False, DECLARED=case,
+                                         RECEIPT=receipt, DELIVERY=receipt.replace("abcd", "cdab"))
+                self.assertNotIn(b"Sender candidate SHA256", output)
+                self.assertNotIn(str(self.root).encode(), output)
+                self.assertIn(b"Do not redispatch", output)
+        self.assertEqual((self.root / "attempts").read_text().splitlines(),
+                         ["export True False"] + ["upload True False"] * len(cases))
 
     def test_receipt_requires_a_standalone_line(self):
         self.prepare()
