@@ -31,7 +31,10 @@ from .learning_store import RELIEF_VALUES, RETENTION_SECONDS
 def _time(value):
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
-    value = float(value)
+    try:
+        value = float(value)
+    except OverflowError:  # an integer beyond float range is not a time
+        return None
     return value if math.isfinite(value) else None
 
 

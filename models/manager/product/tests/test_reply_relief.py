@@ -154,3 +154,12 @@ def test_export_has_no_text_option(tmp_path):
     import inspect
     from models.manager.product import export_relief_pairs
     assert 'with_text' not in inspect.signature(export_relief_pairs.export).parameters
+
+
+def test_export_skips_oversized_integer_times_without_truncating_output(tmp_path):
+    from models.manager.product.export_relief_pairs import export
+    huge = {'id': 'a' * 32, 'owner': 'o1', 'tags': [], 'at': 10 ** 400,
+            'outcome': {'relief': 'better', 'at': 10 ** 400}}
+    path = _raw_store(tmp_path, [huge])
+    counts = export(path, str(tmp_path / 'out.jsonl'), now=150.0)
+    assert counts['labelled'] == 0 and counts['skipped_invalid'] == 1
