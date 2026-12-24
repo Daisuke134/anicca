@@ -64,7 +64,7 @@ def _fixed_cue_ok(body, page, *, require_csp=True):
         return False
 
 
-def _workflow_bound_to_candidate(value, candidate_sha, committed_at):
+def _workflow_bound_to_candidate(value, candidate_sha, committed_at, *, event='workflow_dispatch'):
     """Accept only the current fixed Pages workflow's completed exact run."""
     if type(value) is not dict or type(value.get('workflow_runs')) is not list:
         return False
@@ -82,7 +82,7 @@ def _workflow_bound_to_candidate(value, candidate_sha, committed_at):
             continue
         if (run.get('workflow_id') == int(PAGES_WORKFLOW_ID) and
                 run.get('path') == PAGES_WORKFLOW_PATH and
-                run.get('event') == 'workflow_dispatch' and
+                run.get('event') == event and
                 run.get('head_branch') == 'gh-pages' and
                 type(repository) is dict and repository.get('full_name') == REPOSITORY and
                 run.get('head_sha') == candidate_sha and
@@ -450,11 +450,99 @@ def collect_owned_delivery(key, journal, observed_at=None, *, get=None,
                 proof_level='P0' if get is not None else 'P2')
 
 
+# Read-only bridge for the single audited transition across the repository rename.
+# Never substitute the demo commit for a Manager release or rollback receipt.
+_DEMO_HEAD = '4cd97f8e79c6af08c65b2c63ace42f43606532d8'
+_PRE_RENAME_RELEASE = 'faf18b39207be69af89d9b10389a294731288a20'
+_PRE_RENAME_PARENT = 'c6d5de029e91142ef3e0c965f4ef800d37a0f515'
+_PRE_RENAME_EFFECT_SHA256 = 'e3e0cf661bb45c27a45c4de149ea6aeb8db32cfa2c77696cbeb892a4e97ebc99'
+_PRE_RENAME_PACKET = '498aa1052456f4281dba5c3855a2181d316f8cd8f21b78ec9a76242ea2028a14'
+_PRE_RENAME_MANIFEST = 'bd670bee1cdb6dda2cd90f35352ba1b820eb181650521759e578fa4b8ac83dff'
+
+
+def _verify_adjacent_demo(read):
+    """Bind the unchanged subtree, both workflows and current public bytes."""
+    from hashlib import sha256
+    from .digital_handoff import _manifest
+    api = f'https://api.github.com/repos/{REPOSITORY}/'
+
+    def fetch(path):
+        return json.loads(read(api + path))
+
+    trees = []
+    for sha, parent, event in ((_PRE_RENAME_RELEASE, _PRE_RENAME_PARENT, 'workflow_dispatch'),
+                               (_DEMO_HEAD, _PRE_RENAME_RELEASE, 'push')):
+        commit = fetch('git/commits/' + sha)
+        if commit['sha'] != sha or [p['sha'] for p in commit['parents']] != [parent]:
+            raise ValueError('unexpected release chain')
+        tree = fetch('git/trees/' + sha)
+        entry, = [e for e in tree['tree'] if e['path'] == 'manager-support']
+        if (tree['truncated'] is not False or entry['type'] != 'tree' or
+                entry['mode'] != '040000' or not _HEX_SHA.fullmatch(entry['sha'])):
+            raise ValueError('unverified subtree')
+        trees.append(entry['sha'])
+        timestamp = datetime.fromisoformat(commit['committer']['date'].replace('Z', '+00:00'))
+        _aware(timestamp)
+        runs = fetch(f'actions/workflows/{PAGES_WORKFLOW_ID}/runs?head_sha={sha}&per_page=10')
+        if not _workflow_bound_to_candidate(runs, sha, timestamp, event=event):
+            raise ValueError('missing Pages run')
+    if trees[0] != trees[1]:
+        raise ValueError('Manager subtree changed')
+
+    def current_deployment():
+        deployment, = fetch('deployments?environment=github-pages&per_page=1')
+        if (deployment['sha'] != _DEMO_HEAD or deployment['environment'] != 'github-pages'
+                or type(deployment['id']) is not int or deployment['id'] <= 0):
+            raise ValueError('wrong deployment')
+        statuses = fetch(f"deployments/{deployment['id']}/statuses")
+        if (not isinstance(statuses, list) or not statuses or statuses[0]['state'] != 'success'
+                or statuses[0]['environment_url'] != PUBLIC_BASE.removesuffix('manager-support/')):
+            raise ValueError('deployment unavailable')
+        return deployment['id']
+
+    deployment_id = current_deployment()
+    raw = read(PUBLIC_BASE + 'manifest.json')
+    if sha256(raw).hexdigest() != _PRE_RENAME_MANIFEST:
+        raise ValueError('manifest changed')
+    manifest = _manifest(json.loads(raw))
+    verify_readback(manifest, {name: read(PUBLIC_BASE+name) for name in manifest['files']})
+    if current_deployment() != deployment_id:
+        raise ValueError('deployment changed during readback')
+    target = fetch('git/ref/heads/gh-pages')
+    if (target['ref'] != 'refs/heads/gh-pages' or target['object']['type'] != 'commit'
+            or target['object']['sha'] != _DEMO_HEAD):
+        raise ValueError('target moved')
+    return manifest
+
+
+def _observe_adjacent_demo(journal, read, unknown, *, native):
+    from hashlib import sha256
+    from .digital_handoff import digest
+    key = _PRE_RENAME_EFFECT_SHA256
+    record = journal.record(key)
+    saved = journal.delivery_record(key)
+    if (record is None or record.key != key or record.status != 'PRESENT' or record.dispatch
+            or record.receipt_ref != _PRE_RENAME_RELEASE or record.expected_parent != _PRE_RENAME_PARENT
+            or sha256(record.packet_json.encode()).hexdigest() != _PRE_RENAME_PACKET):
+        raise ValueError('unbound historical packet')
+    packet = json.loads(record.packet_json)
+    binding = dict(effect_key=key, receipt_ref=record.receipt_ref, candidate_sha256=packet['candidate_sha256'])
+    if (not isinstance(saved, dict) or saved.get('status') != 'VERIFIED' or saved.get('proof_level') != 'P2'
+            or any(saved.get(k) != v for k, v in binding.items())):
+        raise ValueError('missing historical delivery')
+    manifest = _verify_adjacent_demo(read)
+    if manifest != packet['candidate'] or digest(manifest) != packet['candidate_sha256']:
+        raise ValueError('served release changed')
+    evidence = dict(unknown, **binding, status='VERIFIED', reason='UNCHANGED_MANAGER_SUBTREE',
+                    observed_head=_DEMO_HEAD, proof_level='P2' if native else 'P0')
+    return dict(kind='candidate', effect_key=key, receipt_ref=record.receipt_ref, evidence=evidence)
+
+
 def collect_current_owned_delivery(journal, observed_at=None, *, get=None):
     """Observe only the saved occurrence named by the current Pages target SHA.
 
     Historical delivery rows remain immutable facts. This bounded current-SHA
-    lookup is the monitoring cursor; it never scans or reopens older releases.
+    lookup also recognizes one independently audited, unchanged subtree.
     """
     from scripts.phase06_kernel_release import public_get
     observed_at=observed_at or datetime.now(timezone.utc);_aware(observed_at)
@@ -549,6 +637,8 @@ def collect_current_owned_delivery(journal, observed_at=None, *, get=None):
             evidence=collect_owned_rollback_delivery(rollback.key,journal,observed_at,get=read)
             return {'kind':'rollback','effect_key':rollback.key,
                     'receipt_ref':rollback.receipt_ref,'evidence':evidence}
+        if current_sha == _DEMO_HEAD:
+            return _observe_adjacent_demo(journal, read, unknown, native=get is None)
         return {'kind':'unmatched','evidence':dict(unknown,reason='CURRENT_TARGET_NOT_SAVED_RECEIPT')}
     except (ValueError,KeyError,TypeError,OSError,AttributeError):
         return {'kind':'unmatched','evidence':unknown}

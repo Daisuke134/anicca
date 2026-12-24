@@ -237,9 +237,10 @@
         "anicca#9793 added agent_fleet_coordinator.py",
         "anicca#9802 feeds it real open-PR snapshots and adds a --check preflight (253 open PRs, 63% overlap on 2026-12-11)",
         "anicca#9805 (merged 2026-12-12) makes the overlap preflight a rule in AGENTS.md; baseline at merge: 251 open PRs, 62.6% overlapping",
-        "2026-12-13 JST re-measure: open 622, older than 7 days 556, 16 closed in the pass, duplicate/overlap rate 139/231 = 60.2% (previous 62.9%)"
+        "2026-12-13 JST re-measure: open 622, older than 7 days 556, 16 closed in the pass, duplicate/overlap rate 139/231 = 60.2% (previous 62.9%)",
+        "2026-12-24 JST re-measure (fleet_overlap on main 12a2a46d, is_synthetic=false; receipts: https://github.com/Daisuke134/anicca-ops/blob/dae4c58c49d5c752d5512707241a02f7b5bb0a3b/team/metrics/r15-open-pr-snapshot-20261224.json and https://github.com/Daisuke134/anicca-ops/blob/dae4c58c49d5c752d5512707241a02f7b5bb0a3b/team/metrics/r15-overlap-summary-20261224.json): open PRs 322 (fleet_overlap counted 251 on 2026-12-12; the 2026-12-13 figure 622 counted open items, not only PRs, so it is not comparable), drafts 168, CI failing 97, opened before 2026-12-01 175; overlapping 199/322 = 61.8% (62.6% on 2026-12-12). Every open PR's files were compared blob-by-blob with main 12a2a46d: 2 PRs (#8811, #5118) were already fully in main and were closed with a comment; 29 more are partly in main. Busiest shared files: comedy/COMEDY-SKILL-TREE.md 31 PRs, docs/team/BOARD.md 25, the unified SSOT spec 21. Recomputed without them, overlap is 168/322 without the comedy file and 160/322 without all three, so these files explain 39 of the 199 overlapping PRs and the rest is spread across many files."
       ],
-      "gap": "Overlap fell to 60.2% (139/231, from 62.9%) but open items are 622 with 556 older than 7 days; 16 were closed in the 2026-12-13 pass. Passes only when open count and overlap both keep falling on re-measure.",
+      "gap": "Open PRs rose to 322 (from 251 by the same fleet_overlap count) while overlap stayed near 62% (61.8%), so this does not pass. The busiest shared files explain only 39 of 199 overlapping PRs (the comedy skill-tree file alone 31); most overlap is spread across many files. Passes only when open count and overlap both keep falling on re-measure.",
       "needs": []
     },
     {

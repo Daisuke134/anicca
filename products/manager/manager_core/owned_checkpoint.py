@@ -64,7 +64,7 @@ def github_state_transport(payload):
         raise CheckpointUnavailable('private state transition unavailable; reconcile only') from None
 
 
-def _database_bytes(db):
+def _database_bytes(db, *, revision=0):
     """SQLite Backup API includes committed WAL transactions."""
     with TemporaryDirectory() as tmp:
         target = Path(tmp)/'snapshot.sqlite'
@@ -74,13 +74,23 @@ def _database_bytes(db):
         with sqlite3.connect(Path(db).resolve().as_uri()+'?mode=ro',uri=True) as source, \
              sqlite3.connect(target) as destination:
             source.backup(destination,pages=64,progress=bounded_backup)
-        _validate_database(target)
+        _validate_database(target, revision=revision)
         raw = target.read_bytes()
     if len(raw)>MAX_SNAPSHOT: raise ValueError('checkpoint size limit exceeded')
     return raw
 
 
-def _validate_database(path):
+# Revision 101: ten completed releases and matching P2 deliveries independently
+# reconciled with GitHub. This pin grants no authority to send or roll back.
+_HISTORICAL_RELEASES_SHA256 = 'cb5e7b9c4b48241fb9127ad4bc97802123dcf8b23a81ab05ad430c4be97794f9'
+
+
+def _history_digest(fields):
+    # Fixed-width field hashes keep the boundaries unambiguous.
+    return sha256(''.join(sha256(s.encode()).hexdigest() for s in fields).encode()).hexdigest()
+
+
+def _validate_database(path, *, revision=0):
     with sqlite3.connect(path.as_uri()+'?mode=ro', uri=True) as db:
         if db.execute('PRAGMA quick_check').fetchall() != [('ok',)]:
             raise ValueError('invalid SQLite checkpoint')
@@ -91,15 +101,28 @@ def _validate_database(path):
         if db.execute('SELECT id,stopped FROM control').fetchall() not in ([(1,0)], [(1,1)]):
             raise ValueError('invalid owner control state')
         from .digital_handoff import validate_intent
-        for key, packet, parent, status, receipt in db.execute(
-                'SELECT key,packet_json,expected_parent,status,receipt_ref FROM owned_effects'):
-            packet = json.loads(packet); validate_intent(packet)
+        history = []
+        for key, raw, parent, status, receipt in db.execute(
+                'SELECT key,packet_json,expected_parent,status,receipt_ref FROM owned_effects ORDER BY key'):
+            packet = json.loads(raw)
+            if isinstance(packet, dict) and packet.get('repository') == 'Daisuke134/life-manager':
+                if status != 'PRESENT' or 'owned_deliveries' not in tables:
+                    raise ValueError('unresolved historical release')
+                delivery, = db.execute('SELECT status,evidence_json FROM owned_deliveries WHERE key=?', (key,))
+                if delivery[0] != 'VERIFIED':
+                    raise ValueError('unverified historical delivery')
+                history.append(_history_digest((key, raw, parent, status, receipt, *delivery)))
+            else:
+                validate_intent(packet)
             if key != packet['effect_key'] or not re.fullmatch('[0-9a-f]{40}', parent):
                 raise ValueError('invalid saved occurrence binding')
             if status not in ('DISPATCHING','ALREADY_PRESENT_UNRECONCILED','PRESENT'):
                 raise ValueError('invalid saved occurrence status')
             if (status == 'PRESENT') != (isinstance(receipt,str) and bool(re.fullmatch('[0-9a-f]{40}',receipt))):
                 raise ValueError('invalid saved provider receipt')
+        if (history or revision >= 101) and (len(history) != 10 or
+                        sha256(''.join(history).encode()).hexdigest() != _HISTORICAL_RELEASES_SHA256):
+            raise ValueError('historical release set changed')
         if 'owned_rollbacks' in tables:
             from .outbox import validate_owned_rollback
             rollback_columns={row[1] for row in db.execute('PRAGMA table_info(owned_rollbacks)')}
@@ -202,7 +225,7 @@ class PrivateCheckpoint:
             # Validate before installing or allowing CycleStore to create tables.
             with TemporaryDirectory() as tmp:
                 scratch=Path(tmp)/'checkpoint.sqlite'; scratch.write_bytes(raw)
-                _validate_database(scratch)
+                _validate_database(scratch, revision=value['revision'])
             root.mkdir(parents=True,exist_ok=True,mode=0o700)
             self.db=root/'cycle.sqlite'
             fd=os.open(self.db,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
@@ -219,7 +242,8 @@ class PrivateCheckpoint:
     def save(self):
         if self.db is None or self.broken: raise CheckpointUnavailable('active private session required')
         try:
-            _validate_database(self.db); raw=_database_bytes(self.db)
+            _validate_database(self.db, revision=self.revision)
+            raw=_database_bytes(self.db, revision=self.revision+1)
             checksum=sha256(raw).hexdigest()
             value,_=self._transition('checkpoint',revision=self.revision,
                 sha256=checksum,snapshot=base64.b64encode(raw).decode())
