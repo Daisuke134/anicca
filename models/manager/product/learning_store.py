@@ -9,9 +9,12 @@ import json
 import os
 import re
 import time
+import uuid
 
 RETENTION_SECONDS = 180 * 24 * 3600  # 180 days (provisional, owner-approved)
 MAX_TEXT = 2000
+# What the person said after a reply: did they feel lighter, the same, or worse.
+RELIEF_VALUES = ('better', 'same', 'worse')
 
 _PATTERNS = [
     re.compile(r'[\w.+-]+@[\w-]+\.[\w.]+'),                       # email
@@ -60,7 +63,7 @@ class LearningStore:
         os.replace(tmp, self.path)
 
     def append(self, owner, message, reply, tags, at=None):
-        """Store one exchange. Returns True only when a row was written."""
+        """Store one exchange. Returns its sample id only when a row was written."""
         at = time.time() if at is None else at
         m = mask(message)
         r = mask(reply)
@@ -68,10 +71,31 @@ class LearningStore:
             return False
         rows = [x for x in self._read()
                 if at - float(x.get('at', 0)) <= RETENTION_SECONDS]
-        rows.append({'owner': owner, 'message': m, 'reply': r,
+        sample_id = uuid.uuid4().hex
+        rows.append({'id': sample_id, 'owner': owner, 'message': m, 'reply': r,
                      'tags': sorted(tags or []), 'at': at})
         self._write(rows)
-        return True
+        return sample_id
+
+    def record_outcome(self, owner, sample_id, relief, at=None):
+        """Attach the person's own relief answer to one of their stored replies.
+
+        Only the owner of the sample may label it, only once (the first answer
+        stands), and only with a value in RELIEF_VALUES. Returns True when written.
+        """
+        if relief not in RELIEF_VALUES or not owner or not isinstance(sample_id, str):
+            return False
+        at = time.time() if at is None else at
+        rows = [x for x in self._read()
+                if at - float(x.get('at', 0)) <= RETENTION_SECONDS]
+        for row in rows:
+            if row.get('id') == sample_id and row.get('owner') == owner:
+                if 'outcome' in row:
+                    return False
+                row['outcome'] = {'relief': relief, 'at': at}
+                self._write(rows)
+                return True
+        return False
 
     def delete(self, owner):
         rows = [x for x in self._read() if x.get('owner') != owner]
