@@ -199,3 +199,47 @@ jobs:
             apps/mobile/anicca-ios/listing/*/16b-chat-reply.png
           if-no-files-found: error
           retention-days: 7
+
+  elder-offline-qa-r5:
+    if: github.repository == 'Daisuke134/anicca' && github.event_name == 'workflow_dispatch' && inputs.store_chat && github.ref == 'refs/tags/r02-qa-elder-1.12.9-20261225-r5' && inputs.lang == 'ja,en' && inputs.paywall_mock == 'no'
+    name: Elder offline QA r5 (${{ matrix.lang }})
+    runs-on: macos-15
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        lang: [ja, en]
+    defaults:
+      run:
+        working-directory: apps/mobile/anicca-ios
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: apps/mobile/anicca-ios
+      - name: Verify isolated runtime source and non-production config
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_WORKFLOW_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD:apps/mobile/anicca-ios)" = 0231fed281319d1e4b3e6c17238c66f3d5e7abe7
+          cp Configs/Production.xcconfig.example Configs/Production.xcconfig
+          cp Configs/Staging.xcconfig.example Configs/Staging.xcconfig
+      - name: Capture actual local candidate screens
+        env:
+          CAPTURE_LANG: ${{ matrix.lang }}
+        run: |
+          case "$CAPTURE_LANG" in ja|en) ;; *) exit 2;; esac
+          bash scripts/capture-offline-screens.sh "$CAPTURE_LANG"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-elder-qa-r5-${{ matrix.lang }}-${{ github.run_id }}
+          path: |
+            apps/mobile/anicca-ios/listing-offline/source.txt
+            apps/mobile/anicca-ios/listing-offline/*/*.png
+          if-no-files-found: error
+          retention-days: 7
