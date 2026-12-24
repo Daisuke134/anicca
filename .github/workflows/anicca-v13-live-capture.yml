@@ -163,7 +163,7 @@ jobs:
           retention-days: 7
 
   store-chat:
-    if: github.repository == 'Daisuke134/anicca' && github.event_name == 'workflow_dispatch' && inputs.store_chat && github.ref == 'refs/heads/main'
+    if: github.repository == 'Daisuke134/anicca' && github.event_name == 'workflow_dispatch' && inputs.store_chat && (github.ref == 'refs/heads/main' || github.ref == 'refs/tags/r02-qa-gallery-1.12.8-202612241450')
     runs-on: ${{ inputs.store_intel && 'macos-15-intel' || 'macos-15' }}
     timeout-minutes: 150
     defaults:
@@ -179,15 +179,23 @@ jobs:
         env:
           ANICCA_PRODUCTION_XCCONFIG_B64: ${{ secrets.ANICCA_E2E_XCCONFIG_B64 }}
           MOCK: ${{ inputs.paywall_mock }}
+          LISTING_LANG: ${{ inputs.lang }}
         run: |
           set -euo pipefail
           test "$MOCK" = no
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          if [[ "$GITHUB_REF" == refs/tags/r02-qa-gallery-1.12.8-202612241450 ]]; then
+            test "$LISTING_LANG" = ja,en
+            # Exact published app tree, excluding only the test harness and scripts.
+            gallery_tree=$(git ls-tree HEAD:apps/mobile/anicca-ios | awk -F '\t' '$2 != "aniccaiosUITests" && $2 != "scripts"' | shasum -a 256 | awk '{print $1}')
+            test "$gallery_tree" = 807a6f920844294cd56993d02ec32c3cadc89eabccc3d708a8cae1d2655fa668
+          fi
           bash ci_scripts/ci_post_clone.sh
           cp Configs/Production.xcconfig Configs/Staging.xcconfig
       - name: Test fresh chat and export the originals
         env:
           LISTING_LANG: ${{ inputs.lang }}
+          ANICCA_LISTING_MODE: ${{ github.ref == 'refs/tags/r02-qa-gallery-1.12.8-202612241450' && 'no-send' || 'reply' }}
         run: bash scripts/capture-chat-shots.sh "$LISTING_LANG"
       - uses: actions/upload-artifact@v4
         if: always()
@@ -197,5 +205,9 @@ jobs:
             apps/mobile/anicca-ios/listing/source.txt
             apps/mobile/anicca-ios/listing/*/15-chat-landing.png
             apps/mobile/anicca-ios/listing/*/16b-chat-reply.png
+            apps/mobile/anicca-ios/listing/*/17b-practice-detail.png
+            apps/mobile/anicca-ios/listing/*/17-reflection.png
+            apps/mobile/anicca-ios/listing/*/18-menu.png
+            apps/mobile/anicca-ios/listing/*/19-share.png
           if-no-files-found: error
           retention-days: 7

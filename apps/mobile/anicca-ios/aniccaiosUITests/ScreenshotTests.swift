@@ -85,7 +85,10 @@ final class ChatListingTests: XCTestCase {
         let title = NSPredicate(format: "label IN %@", titles as NSArray)
         // Bind the tap to the matching alert even if SpringBoard replaces it.
         let signIn = alerts.matching(title).firstMatch
-        guard signIn.exists else { return XCTFail("Unexpected system alert title.") }
+        guard signIn.exists else {
+            diagnoseUnexpectedListingAlert(alerts.firstMatch)
+            return
+        }
         let buttons = signIn.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "キャンセル"] as NSArray))
         guard buttons.count == 1 else { return XCTFail("Expected a single cancel button.") }
         let cancel = buttons.firstMatch
@@ -98,12 +101,39 @@ final class ChatListingTests: XCTestCase {
         #endif
     }
 
+    // Fixed diagnostic categories only; no arbitrary dialog acceptance, raw text,
+    // screenshot, or tap. The runner publishes the assertion source line only.
+    @MainActor
+    private func diagnoseUnexpectedListingAlert(_ alert: XCUIElement) {
+        let accountTitles = ["Sign in to Apple Account", "Sign In to Apple Account", "Apple Accountにサインイン"]
+        let storeTitles = ["Sign In to the App Store", "Sign in to the App Store", "App Storeにサインイン"]
+        let legacyAccountTitles = ["Sign In to Apple ID", "Sign in to Apple ID", "Apple IDにサインイン",
+                                   "Apple ID Verification", "Apple IDの確認"]
+        let legacyStoreTitles = ["Sign In to iTunes Store", "Sign in to iTunes Store", "iTunes Storeにサインイン"]
+        let signInRequiredTitles = ["Sign In Required", "Sign-in Required", "サインインが必要です"]
+        func childHas(_ titles: [String]) -> Bool {
+            alert.staticTexts.matching(NSPredicate(format: "label IN %@", titles as NSArray)).count > 0
+        }
+        if childHas(accountTitles) { return XCTFail("Diagnostic category: known account child title.") }
+        if childHas(storeTitles) { return XCTFail("Diagnostic category: known store child title.") }
+        if legacyAccountTitles.contains(alert.label) { return XCTFail("Diagnostic category: legacy account root title.") }
+        if legacyStoreTitles.contains(alert.label) { return XCTFail("Diagnostic category: legacy store root title.") }
+        if signInRequiredTitles.contains(alert.label) { return XCTFail("Diagnostic category: sign-in-required root title.") }
+        if childHas(legacyAccountTitles) { return XCTFail("Diagnostic category: legacy account child title.") }
+        if childHas(legacyStoreTitles) { return XCTFail("Diagnostic category: legacy store child title.") }
+        if childHas(signInRequiredTitles) { return XCTFail("Diagnostic category: sign-in-required child title.") }
+        if alert.label.isEmpty { return XCTFail("Diagnostic category: empty root title.") }
+        return XCTFail("Diagnostic category: unrecognized system alert; no action.")
+    }
+
     @MainActor
     func testNewChat() throws {
         continueAfterFailure = false
         guard let lang = ProcessInfo.processInfo.environment["ANICCA_LISTING_LOCALE"] else {
             throw XCTSkip("Listing capture requires a fresh simulator and an explicit locale.")
         }
+        let mode = ProcessInfo.processInfo.environment["ANICCA_LISTING_MODE"] ?? "reply"
+        guard ["reply", "no-send"].contains(mode), mode != "no-send" || ["ja", "en"].contains(lang) else { return XCTFail("Unsupported listing mode.") }
         let copy: (locale: String, agree: String, prompt: String)
         switch lang {
         case "ja": copy = ("ja_JP", "同意して始める", "同じことを何度も考えちゃう。どうしたらいい？")
@@ -116,8 +146,15 @@ final class ChatListingTests: XCTestCase {
         }
 
         let app = XCUIApplication()
-        app.launchArguments = ["-uiTesting", "-ANICCA_LANG", lang, "-AppleLanguages", "(\(lang))",
+        app.launchArguments = ["-ANICCA_LANG", lang, "-AppleLanguages", "(\(lang))",
                                "-AppleLocale", copy.locale]
+        if mode == "no-send" {
+            // Use the shipped ManagerConfig fail-closed path in disposable simulator only.
+            // No UI_TEST_DEVICE_ID shared backend identity; no fabricated responses.
+            app.launchEnvironment["V13_MANAGER_BASE_URL"] = "offline-gallery-no-manager"
+        } else {
+            app.launchArguments.insert("-uiTesting", at: 0)
+        }
         app.launch()
 
         cancelListingSignInIfNeeded(app)
@@ -192,42 +229,66 @@ final class ChatListingTests: XCTestCase {
         XCTAssertEqual(replies.count, 0)
         capture("15-chat-landing")
 
-        tap(composer)
-        guard alertsClear() else { return XCTFail("Alert before typing.") }
-        composer.typeText(copy.prompt)
-        tap(app.buttons["v13-chat-dismiss-keyboard"])
-        let send = app.buttons["v13-chat-send"]
-        guard composer.value as? String == copy.prompt else {
-            return XCTFail("The composed question did not match the listing locale.")
-        }
-        tap(send)
-        let sent = app.staticTexts.matching(NSPredicate(format: "label == %@", copy.prompt))
-        XCTAssertTrue(sent.firstMatch.waitForExistence(timeout: 15))
-        guard replies.firstMatch.waitForExistence(timeout: 45) else {
-            // The listing job reports only the source line. Keep each failure on its own line.
-            if app.alerts.firstMatch.exists { return XCTFail("Alert visible.") }
-            if element("v13-chat-retry").exists || element("v13-chat-offline").exists {
-                return XCTFail("Retry offered.")
+        if mode == "reply" {
+            tap(composer)
+            guard alertsClear() else { return XCTFail("Alert before typing.") }
+            composer.typeText(copy.prompt)
+            tap(app.buttons["v13-chat-dismiss-keyboard"])
+            let send = app.buttons["v13-chat-send"]
+            guard composer.value as? String == copy.prompt else {
+                return XCTFail("The composed question did not match the listing locale.")
             }
-            if element("v13-chat-typing").exists { return XCTFail("Still typing.") }
-            if element("v13-chat-limit").exists { return XCTFail("Limit visible.") }
-            let quiet = ["既読・いまは見守ります", "Read · giving you space", "Leído · Te doy tu espacio",
-                         "Lu · Je te laisse un peu de temps", "Gelesen · Ich lasse dir Zeit", "Lido · Vou te dar um tempo"]
-            if app.staticTexts.matching(NSPredicate(format: "label IN %@", quiet as NSArray)).firstMatch.exists {
-                return XCTFail("Quiet status visible.")
+            tap(send)
+            let sent = app.staticTexts.matching(NSPredicate(format: "label == %@", copy.prompt))
+            XCTAssertTrue(sent.firstMatch.waitForExistence(timeout: 15))
+            guard replies.firstMatch.waitForExistence(timeout: 45) else {
+                // The listing job reports only the source line. Keep each failure on its own line.
+                if app.alerts.firstMatch.exists { return XCTFail("Alert visible.") }
+                if element("v13-chat-retry").exists || element("v13-chat-offline").exists {
+                    return XCTFail("Retry offered.")
+                }
+                if element("v13-chat-typing").exists { return XCTFail("Still typing.") }
+                if element("v13-chat-limit").exists { return XCTFail("Limit visible.") }
+                let quiet = ["既読・いまは見守ります", "Read · giving you space", "Leído · Te doy tu espacio",
+                             "Lu · Je te laisse un peu de temps", "Gelesen · Ich lasse dir Zeit", "Lido · Vou te dar um tempo"]
+                if app.staticTexts.matching(NSPredicate(format: "label IN %@", quiet as NSArray)).firstMatch.exists {
+                    return XCTFail("Quiet status visible.")
+                }
+                return XCTFail("Reply missing without a known status.")
             }
-            return XCTFail("Reply missing without a known status.")
+            XCTAssertEqual(sent.count, 1)
+            XCTAssertEqual(replies.count, 1)
+            XCTAssertFalse(replies.firstMatch.label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            XCTAssertFalse(send.exists)
+            capture("16b-chat-reply")
         }
-        XCTAssertEqual(sent.count, 1)
-        XCTAssertEqual(replies.count, 1)
-        XCTAssertFalse(replies.firstMatch.label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-        XCTAssertFalse(send.exists)
-        capture("16b-chat-reply")
+
+        if mode == "no-send" {
+            tap(element("v13-tab-2"))
+            XCTAssertTrue(element("v13-practice-title").waitForExistence(timeout: 10))
+            XCTAssertTrue(element("v13-practice-date").waitForExistence(timeout: 10))
+            capture("17-reflection")
+            // Only the disposable simulator's local practice log. No prompt or share is sent.
+            tap(element("v13-practice-minutes"))
+            XCTAssertTrue(element("v13-practice-minutes-15").waitForExistence(timeout: 10))
+            tap(element("v13-practice-minutes-15"))
+            XCTAssertTrue(element("v13-practice-title").waitForExistence(timeout: 10))
+            let updatedLabel = lang == "ja" ? "この日の瞑想の合計を変更" : "Change daily meditation total"
+            XCTAssertTrue(element("v13-practice-minutes").wait(for: \.label, toEqual: updatedLabel, timeout: 10))
+            capture("17b-practice-detail")
+            tap(element("v13-practice-open-chat"))
+            XCTAssertTrue(composer.waitForExistence(timeout: 10))
+        }
 
         tap(app.buttons["v13-menu-button"])
+        if mode == "no-send" {
+            XCTAssertTrue(element("v13-menu-proactive").waitForExistence(timeout: 10))
+            capture("18-menu")
+        }
         tap(app.buttons["v13-menu-close"])
         XCTAssertTrue(app.buttons["v13-gift"].wait(for: \.isHittable, toEqual: true, timeout: 10))
         tap(app.buttons["v13-gift"])
         XCTAssertTrue(element("v13-growth-share").waitForExistence(timeout: 10))
+        if mode == "no-send" { capture("19-share") }
     }
 }
