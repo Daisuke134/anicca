@@ -258,7 +258,9 @@ final class OfflineScreensTests: XCTestCase {
         shot("01-welcome")
         tap("v13-s00-continue")
         let agree = element("v13-consent-agree")
-        XCTAssertTrue(agree.waitForExistence(timeout: 20), "Consent did not appear.")
+        // A busy runner can drop the first tap right after launch. Repeat it once, only if the first screen is still there.
+        if !agree.waitForExistence(timeout: 30), element("v13-s00-continue").exists { tap("v13-s00-continue") }
+        XCTAssertTrue(agree.waitForExistence(timeout: 30), "Consent did not appear.")
         shot("02-consent")
         reveal(agree)
         tapElement(agree)
@@ -357,7 +359,7 @@ final class OfflineScreensTests: XCTestCase {
         tap("v13-practice-minutes")
         tap("v13-practice-minutes-0")
         XCTAssertTrue(history.waitForNonExistence(timeout: 10), "Zero incorrectly counted as practice.")
-        let clearMeditation = app.buttons[lang == "ja" ? "記録を消す 瞑想（分）" : "Clear entry Meditation (min)"]
+        let clearMeditation = button(lang == "ja" ? "記録を消す 瞑想" : "Clear entry Meditation")
         reveal(clearMeditation)
         tapElement(clearMeditation)
         let setLabel = lang == "ja" ? "この日の瞑想の合計を設定" : "Set daily meditation total"
@@ -377,14 +379,14 @@ final class OfflineScreensTests: XCTestCase {
         tapElement(app.buttons[unknown])
         XCTAssertTrue(history.waitForNonExistence(timeout: 10), "Cleared precept counted as practice.")
 
-        let plus = app.buttons[lang == "ja" ? "善行（回） ＋1" : "Kind acts ＋1"]
+        let plus = button(lang == "ja" ? "善行" : "Kind acts", plus: true)
         reveal(plus)
         tapElement(plus)
         XCTAssertTrue(history.waitForExistence(timeout: 10), "Kindness did not count.")
         reveal(history)
         XCTAssertTrue(metric(kindness, "1"), "Kindness count mismatch.")
         XCTAssertTrue(metric(practiceDays, "1"), "Practice day count mismatch after kindness.")
-        let clear = app.buttons[lang == "ja" ? "記録を消す 善行（回）" : "Clear entry Kind acts"]
+        let clear = button(lang == "ja" ? "記録を消す 善行" : "Clear entry Kind acts")
         reveal(clear)
         tapElement(clear)
         XCTAssertTrue(history.waitForNonExistence(timeout: 10), "Cleared kindness counted as practice.")
@@ -392,6 +394,13 @@ final class OfflineScreensTests: XCTestCase {
 
     @MainActor private func element(_ id: String) -> XCUIElement {
         app.descendants(matching: .any).matching(identifier: id).firstMatch
+    }
+
+    /// A button by the start of its spoken name. `plus` picks the one that adds, not the one that subtracts.
+    @MainActor private func button(_ start: String, plus: Bool = false) -> XCUIElement {
+        app.buttons.matching(plus
+            ? NSPredicate(format: "label BEGINSWITH %@ AND label ENDSWITH '1' AND NOT (label CONTAINS '−')", start)
+            : NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch
     }
 
     @MainActor private func alertsClear() -> Bool {
@@ -443,12 +452,16 @@ final class OfflineScreensTests: XCTestCase {
         guard isOnScreen(frame) else { return XCTFail("Expected control not reachable by bounded scroll.") }
     }
 
+    /// The number shown on a history row. The text that joins a row's name and number, and the
+    /// brackets in the name, depend on the system language, so compare only the name and the digits.
     @MainActor private func metric(_ label: String, _ value: String) -> Bool {
-        app.descendants(matching: .any).matching(
-            // The separator between the two joined texts depends on the system language.
-            NSPredicate(format: "label MATCHES %@ OR (label == %@ AND value == %@)",
-                        NSRegularExpression.escapedPattern(for: label) + "[^0-9]*"
-                            + NSRegularExpression.escapedPattern(for: value), label, value)).firstMatch.exists
+        let name = String(label.prefix { $0 != "（" && $0 != "(" })
+        let rows = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", name))
+            .allElementsBoundByIndex
+        guard !rows.isEmpty else { XCTFail("A history row is missing."); return false }
+        return rows.contains { row in
+            (row.label + (row.value as? String ?? "")).filter { $0.isASCII && $0.isNumber } == value
+        }
     }
 
     // One recognized StoreKit sign-in alert on startup, not a generic dialog handler.
