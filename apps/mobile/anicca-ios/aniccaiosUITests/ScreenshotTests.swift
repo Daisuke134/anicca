@@ -181,9 +181,32 @@ final class ChatListingTests: XCTestCase {
         } else {
             app.launchArguments.insert("-uiTesting", at: 0)
         }
+        func stage(_ name: String) {
+            guard mode == "no-send" else { return }
+            // Fixed markers carry no text, screenshots or account data.
+            let attachment = XCTAttachment(string: "qa")
+            attachment.name = "qa-stage-" + name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        stage("before-launch")
         app.launch()
-
+        stage("launched")
+        if mode == "no-send" {
+            // One bounded wait for the actual entry screen OR a system alert.
+            // The same single strict startup guard handles only recognized sign-in.
+            let ready = NSPredicate { _, _ in
+                app.buttons["v13-s00-continue"].exists ||
+                XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists
+            }
+            let startup = XCTNSPredicateExpectation(predicate: ready, object: nil)
+            guard XCTWaiter.wait(for: [startup], timeout: 40) == .completed else {
+                return XCTFail("Startup screen or system alert unavailable.")
+            }
+        }
+        stage("startup-ready")
         cancelListingSignInIfNeeded(app, strictQA: mode == "no-send")
+        stage("startup-clear")
         func alertsClear() -> Bool {
             !app.alerts.firstMatch.exists &&
                 !XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists
@@ -194,6 +217,11 @@ final class ChatListingTests: XCTestCase {
         func tap(_ target: XCUIElement) {
             XCTAssertTrue(target.waitForExistence(timeout: 30))
             guard alertsClear() else { return XCTFail("Alert before tap.") }
+            if mode == "no-send" {
+                guard target.wait(for: \.isHittable, toEqual: true, timeout: 5), alertsClear() else {
+                    return XCTFail("QA control not hittable.")
+                }
+            }
             target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         }
         func capture(_ name: String) {
@@ -208,6 +236,7 @@ final class ChatListingTests: XCTestCase {
             attachment.name = name
             attachment.lifetime = .keepAlways
             add(attachment)
+            stage("captured-" + name)
         }
 
         let welcome = app.buttons["v13-s00-continue"]
@@ -233,7 +262,9 @@ final class ChatListingTests: XCTestCase {
         guard XCTWaiter.wait(for: [expectation], timeout: 30) == .completed, alertsClear() else {
             return XCTFail("Welcome button was not ready for a tap.")
         }
+        if mode == "no-send" { capture("01-welcome") }
         welcome.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        stage("welcome-tapped")
         let agree = app.buttons.matching(NSPredicate(format: "identifier == %@ OR label == %@",
                                                      "v13-consent-agree", copy.agree)).firstMatch
         XCTAssertTrue(agree.waitForExistence(timeout: 20))
@@ -247,6 +278,7 @@ final class ChatListingTests: XCTestCase {
             return XCTFail("Consent button unavailable.")
         }
         agree.tap()
+        stage("consent-tapped")
 
         let composer = element("v13-chat-input")
         let replies = app.descendants(matching: .any).matching(identifier: "v13-chat-reply")
