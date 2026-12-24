@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Zero-dependency Streamable HTTP MCP (Model Context Protocol) JSON-RPC 2.0 server
- * with optional x402 HTTP 402 paywall gating for paid diagnostic tools.
+ * with optional x402 HTTP 402 paywall gating + settlement for paid diagnostic tools.
  *
  * Endpoints:
  *   GET  /healthz              -> liveness & tool inventory
@@ -14,7 +14,7 @@
  */
 
 import http from "node:http";
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -30,6 +30,10 @@ export const SERVER_INFO = {
 
 const MAX_BODY_BYTES = 256 * 1024;
 const DEFAULT_PAID_PRICE_USDC_ATOMIC = "50000"; // $0.05 USDC (6 decimals)
+// Same asset as the live aniccaai.com x402 seller (products/anicca-products/apps/landing/netlify/functions/_x402.js):
+// the x402 "exact" scheme needs the token contract address and its EIP-712 name/version, not a ticker.
+const USDC_BASE = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+const USDC_EIP712 = { name: "USD Coin", version: "2" };
 
 // Safe allowlist of deterministic, non-destructive CLI tools exposed over MCP HTTP.
 export const TOOL_RUNNERS = {
@@ -53,14 +57,14 @@ export const TOOL_RUNNERS = {
   },
   anicca_outreach_audit: {
     description:
-      "Run Value-First ManagerBench diagnostic package for a target model/verdict file (offline/deterministic, zero-PII)",
+      "Run Value-First ManagerBench diagnostic package for a target model (offline/deterministic, zero-PII)",
     tier: "paid",
     priceUsdcAtomic: DEFAULT_PAID_PRICE_USDC_ATOMIC,
     inputSchema: {
       type: "object",
       properties: {
+        // No `verdicts` path over HTTP: a caller-chosen server path lets anyone read files on the host.
         target: { type: "string", description: "Target org or model identifier" },
-        verdicts: { type: "string", description: "Optional path to verdicts JSON" },
       },
       required: ["target"],
     },
@@ -68,11 +72,7 @@ export const TOOL_RUNNERS = {
       if (typeof args.target !== "string" || !args.target.trim()) {
         throw new Error("Parameter 'target' must be a non-empty string");
       }
-      const cliArgs = ["outreach", "audit", "--target", args.target.trim(), "--json"];
-      if (typeof args.verdicts === "string" && args.verdicts.trim()) {
-        cliArgs.push("--verdicts", args.verdicts.trim());
-      }
-      return cliArgs;
+      return ["outreach", "audit", "--target", args.target.trim(), "--json"];
     },
   },
   anicca_mcp_manifest: {
@@ -83,24 +83,43 @@ export const TOOL_RUNNERS = {
   },
 };
 
+// Async so one slow tool call does not block every other HTTP request for up to 30 s.
 function runCli(args) {
-  const out = execFileSync(process.execPath, [CLI_PATH, ...args], {
-    cwd: REPO_ROOT,
-    encoding: "utf8",
-    timeout: 30_000,
-    maxBuffer: 4 * 1024 * 1024,
+  return new Promise((resolve, reject) => {
+    execFile(
+      process.execPath,
+      [CLI_PATH, ...args],
+      { cwd: REPO_ROOT, encoding: "utf8", timeout: 30_000, maxBuffer: 4 * 1024 * 1024 },
+      (err, stdout) => (err ? reject(err) : resolve(String(stdout).trim()))
+    );
   });
-  return out.trim();
+}
+
+// MCP Streamable HTTP: servers MUST validate Origin to stop DNS rebinding
+// (https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#security-warning).
+// Requests without Origin (server-to-server agents) pass; browser origins must be allow-listed.
+function originAllowed(req, allowedOrigins) {
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  return allowedOrigins.includes(origin);
+}
+
+function corsHeaders(req, allowedOrigins) {
+  const origin = req.headers.origin;
+  if (!origin || !allowedOrigins.includes(origin)) return {};
+  return {
+    "Access-Control-Allow-Origin": origin,
+    Vary: "Origin",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Payment, Mcp-Protocol-Version",
+    "Access-Control-Expose-Headers": "X-Payment-Required, X-Payment-Response",
+  };
 }
 
 function sendJson(res, statusCode, payload, extraHeaders = {}) {
   const body = JSON.stringify(payload);
   res.writeHead(statusCode, {
     "Content-Type": "application/json; charset=utf-8",
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Payment",
-    "Access-Control-Expose-Headers": "X-Payment-Required",
     ...extraHeaders,
   });
   res.end(body);
@@ -147,8 +166,10 @@ function buildPaymentRequirement(toolName, spec, options) {
         maxAmountRequired: spec.priceUsdcAtomic || DEFAULT_PAID_PRICE_USDC_ATOMIC,
         resource: `/mcp#${toolName}`,
         description: spec.description,
+        mimeType: "application/json",
         payTo: options.x402PayTo,
         maxTimeoutSeconds: 60,
+        extra: USDC_EIP712,
       },
     ],
   };
@@ -162,30 +183,44 @@ export function createMcpHttpServer(userOptions = {}) {
         : process.env.ANICCA_X402_ENABLED === "1",
     x402PayTo: userOptions.x402PayTo || process.env.ANICCA_X402_PAY_TO || "",
     x402Network: userOptions.x402Network || process.env.ANICCA_X402_NETWORK || "base",
-    x402Asset: userOptions.x402Asset || process.env.ANICCA_X402_ASSET || "USDC",
+    x402Asset: userOptions.x402Asset || process.env.ANICCA_X402_ASSET || USDC_BASE,
+    allowedOrigins:
+      userOptions.allowedOrigins ||
+      (process.env.ANICCA_MCP_ALLOWED_ORIGINS || "")
+        .split(",")
+        .map((o) => o.trim())
+        .filter(Boolean),
     // Fail-closed default when x402 is enabled without an explicit verifier callback.
     verifyPayment:
       typeof userOptions.verifyPayment === "function"
         ? userOptions.verifyPayment
         : async () => ({ valid: false, reason: "no_payment_verifier_configured" }),
+    // Settle only after the tool succeeded, like the live seller; without a settler a paid call is refused.
+    settlePayment:
+      typeof userOptions.settlePayment === "function"
+        ? userOptions.settlePayment
+        : async () => ({ success: false, reason: "no_payment_settler_configured" }),
     cliRunner: typeof userOptions.cliRunner === "function" ? userOptions.cliRunner : runCli,
   };
 
   return http.createServer(async (req, res) => {
     const url = new URL(req.url || "/", "http://127.0.0.1");
+    const cors = corsHeaders(req, options.allowedOrigins);
+    const reply = (status, payload, extra = {}) => sendJson(res, status, payload, { ...cors, ...extra });
+
+    if (!originAllowed(req, options.allowedOrigins)) {
+      sendJson(res, 403, { ok: false, error: "Origin not allowed" });
+      return;
+    }
 
     if (req.method === "OPTIONS") {
-      res.writeHead(204, {
-        "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Payment",
-      });
+      res.writeHead(204, cors);
       res.end();
       return;
     }
 
     if (req.method === "GET" && url.pathname === "/healthz") {
-      sendJson(res, 200, {
+      reply(200, {
         ok: true,
         server: SERVER_INFO.name,
         version: SERVER_INFO.version,
@@ -197,7 +232,7 @@ export function createMcpHttpServer(userOptions = {}) {
     }
 
     if (req.method === "GET" && url.pathname === "/.well-known/mcp.json") {
-      sendJson(res, 200, {
+      reply(200, {
         protocolVersion: PROTOCOL_VERSION,
         serverInfo: SERVER_INFO,
         transport: "streamable-http",
@@ -225,17 +260,27 @@ export function createMcpHttpServer(userOptions = {}) {
         rpc = await readJsonBody(req);
       } catch (err) {
         if (err.jsonRpcCode === -32700) {
-          sendJson(res, 400, {
+          reply(400, {
             jsonrpc: "2.0",
             id: null,
             error: { code: -32700, message: "Parse error" },
           });
         } else {
-          sendJson(res, err.statusCode || 400, {
+          reply(err.statusCode || 400, {
             ok: false,
             error: String(err?.message || err),
           });
         }
+        return;
+      }
+
+      if (Array.isArray(rpc)) {
+        // JSON-RPC batching was removed from MCP in 2025-06-18; answer instead of silently dropping it.
+        reply(400, {
+          jsonrpc: "2.0",
+          id: null,
+          error: { code: -32600, message: "Batch requests are not supported" },
+        });
         return;
       }
 
@@ -247,7 +292,7 @@ export function createMcpHttpServer(userOptions = {}) {
       }
 
       if (method === "initialize") {
-        sendJson(res, 200, {
+        reply(200, {
           jsonrpc: "2.0",
           id,
           result: {
@@ -260,7 +305,7 @@ export function createMcpHttpServer(userOptions = {}) {
       }
 
       if (method === "ping") {
-        sendJson(res, 200, { jsonrpc: "2.0", id, result: {} });
+        reply(200, { jsonrpc: "2.0", id, result: {} });
         return;
       }
 
@@ -270,7 +315,7 @@ export function createMcpHttpServer(userOptions = {}) {
           description: spec.description,
           inputSchema: spec.inputSchema,
         }));
-        sendJson(res, 200, { jsonrpc: "2.0", id, result: { tools } });
+        reply(200, { jsonrpc: "2.0", id, result: { tools } });
         return;
       }
 
@@ -278,7 +323,7 @@ export function createMcpHttpServer(userOptions = {}) {
         const toolName = params?.name;
         const spec = TOOL_RUNNERS[toolName];
         if (!spec) {
-          sendJson(res, 200, {
+          reply(200, {
             jsonrpc: "2.0",
             id,
             error: { code: -32602, message: `Unknown or disabled MCP tool: ${String(toolName)}` },
@@ -290,7 +335,7 @@ export function createMcpHttpServer(userOptions = {}) {
           const paymentHeader = req.headers["x-payment"];
           const requirement = buildPaymentRequirement(toolName, spec, options);
           if (!paymentHeader || typeof paymentHeader !== "string") {
-            sendJson(res, 402, requirement, {
+            reply(402, requirement, {
               "X-Payment-Required": Buffer.from(JSON.stringify(requirement)).toString("base64"),
             });
             return;
@@ -300,8 +345,7 @@ export function createMcpHttpServer(userOptions = {}) {
             params,
           });
           if (!verification?.valid) {
-            sendJson(
-              res,
+            reply(
               402,
               { ...requirement, verificationReason: verification?.reason || "invalid_payment" },
               {
@@ -312,31 +356,58 @@ export function createMcpHttpServer(userOptions = {}) {
           }
         }
 
+        let output;
         try {
           const cliArgs = spec.buildArgs(params?.arguments || {});
-          const output = options.cliRunner(cliArgs);
-          sendJson(res, 200, {
+          output = await options.cliRunner(cliArgs);
+        } catch (err) {
+          // Do not return stderr/stack: it leaks host paths and file contents to remote callers.
+          const message = err && err.code === undefined && !err.stderr ? String(err.message || err) : "Tool execution failed";
+          process.stderr.write(`${JSON.stringify({ event: "mcp_tool_error", tool: toolName, error: String(err?.message || err) })}\n`);
+          reply(200, {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              content: [{ type: "text", text: JSON.stringify({ ok: false, error: message }) }],
+              isError: true,
+            },
+          });
+          return;
+        }
+
+        const extra = {};
+        if (options.x402Enabled && spec.tier === "paid") {
+          const requirement = buildPaymentRequirement(toolName, spec, options);
+          const settled = await options.settlePayment(req.headers["x-payment"], requirement, { toolName, params });
+          if (!settled?.success) {
+            reply(
+              402,
+              { ...requirement, settlementReason: settled?.reason || "settlement_failed" },
+              {
+                "X-Payment-Required": Buffer.from(JSON.stringify(requirement)).toString("base64"),
+              }
+            );
+            return;
+          }
+          extra["X-Payment-Response"] = Buffer.from(JSON.stringify(settled)).toString("base64");
+        }
+
+        reply(
+          200,
+          {
             jsonrpc: "2.0",
             id,
             result: {
               content: [{ type: "text", text: output }],
               isError: false,
             },
-          });
-        } catch (err) {
-          sendJson(res, 200, {
-            jsonrpc: "2.0",
-            id,
-            result: {
-              content: [{ type: "text", text: JSON.stringify({ ok: false, error: String(err?.message || err) }) }],
-              isError: true,
-            },
-          });
-        }
+          },
+          extra
+        );
         return;
       }
 
-      sendJson(res, 200, {
+      reply(200, {
         jsonrpc: "2.0",
         id,
         error: { code: -32601, message: `Method not found: ${String(method)}` },
@@ -344,7 +415,7 @@ export function createMcpHttpServer(userOptions = {}) {
       return;
     }
 
-    sendJson(res, 404, { ok: false, error: "Not found" });
+    reply(404, { ok: false, error: "Not found" });
   });
 }
 

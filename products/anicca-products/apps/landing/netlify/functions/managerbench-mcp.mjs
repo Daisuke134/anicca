@@ -1,5 +1,5 @@
-// Remote MCP (stateless Streamable HTTP, JSON responses) for Anicca ManagerBench.
-// Deployed live on Netlify Functions at /.netlify/functions/managerbench-mcp and /api/managerbench/mcp.
+// Remote MCP (stateless Streamable HTTP, JSON responses) for Anicca ManagerBench (free public 20% slice).
+// Deployed on Netlify Functions at /.netlify/functions/managerbench-mcp and /api/managerbench/mcp.
 
 const SERVER = { name: 'anicca-managerbench-mcp', version: '0.1.0' };
 const PROTOCOL = '2025-06-18';
@@ -70,14 +70,6 @@ export const tools = [
     },
     annotations: RO,
   },
-  {
-    name: 'managerbench_x402_endpoint',
-    title: 'Get live x402 paid diagnostic endpoint',
-    description:
-      'Return the live x402 Base USDC endpoint and Prime Environments Hub metadata for paid ManagerBench audits.',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-    annotations: RO,
-  },
 ];
 
 function callTool(name, args = {}) {
@@ -117,20 +109,6 @@ function callTool(name, args = {}) {
     return { content: [{ type: 'text', text: JSON.stringify(out) }], structuredContent: out, isError: false };
   }
 
-  if (name === 'managerbench_x402_endpoint') {
-    const out = {
-      ok: true,
-      x402_url: 'https://aniccaai.com/.netlify/functions/x402-managerbench',
-      discovery_url: 'https://aniccaai.com/.well-known/x402',
-      network: 'eip155:8453',
-      asset: 'USDC',
-      price_usdc: '0.05',
-      benchmarks_url: 'https://aniccaai.com/open/benchmarks/',
-      rl_environments_url: 'https://aniccaai.com/open/rl-environments/',
-    };
-    return { content: [{ type: 'text', text: JSON.stringify(out) }], structuredContent: out, isError: false };
-  }
-
   return null;
 }
 
@@ -145,7 +123,7 @@ export function rpc(msg) {
         capabilities: { tools: {} },
         serverInfo: SERVER,
         instructions:
-          'Deterministic ManagerBench evaluation server (zero LLM judge). Use managerbench_list_tasks and managerbench_grade_verdict.',
+          'Deterministic ManagerBench public 20% evaluation server (zero LLM judge). Use managerbench_list_tasks and managerbench_grade_verdict.',
       });
     case 'ping':
       return ok({});
@@ -167,7 +145,6 @@ const CORS = {
 };
 
 export async function handle(request) {
-  const url = new URL(request.url);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   if (request.method === 'GET') {
     return Response.json(
@@ -195,10 +172,14 @@ export async function handle(request) {
       { status: 400, headers: CORS }
     );
   }
-  const res = Array.isArray(msg) ? msg.map(rpc).filter(Boolean) : rpc(msg);
-  if (res === null || (Array.isArray(res) && !res.length)) {
-    return new Response(null, { status: 202, headers: CORS });
+  if (Array.isArray(msg)) {
+    return Response.json(
+      { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Batch requests are not supported' } },
+      { status: 400, headers: CORS }
+    );
   }
+  const res = rpc(msg);
+  if (res === null) return new Response(null, { status: 202, headers: CORS });
   return Response.json(res, { headers: CORS });
 }
 
