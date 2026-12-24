@@ -4,7 +4,8 @@
     "https://aniccaai.com/.netlify/functions/x402-affirm",
     "https://aniccaai.com/.netlify/functions/x402-capafy-skill",
     "https://aniccaai.com/.netlify/functions/x402-maritime-nudge",
-    "https://aniccaai.com/.netlify/functions/x402-naive-reflect"
+    "https://aniccaai.com/.netlify/functions/x402-naive-reflect",
+    "https://aniccaai.com/.netlify/functions/x402-managerbench"
   ],
   "x402Version": 2,
   "serviceName": "Anicca",
@@ -634,6 +635,117 @@
                       "exercise",
                       "agent"
                     ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "resource": "https://aniccaai.com/.netlify/functions/x402-managerbench",
+      "type": "http",
+      "x402Version": 2,
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "amount": "50000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "payTo": "0x7E8b13B7c080465903874352887656314A267E3c",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "name": "USD Coin",
+            "version": "2"
+          },
+          "description": "Anicca ManagerBench deterministic 5-task agent reliability audit (Harbor + Prime verifiers, zero LLM judge) as JSON. $0.05 USDC per call.",
+          "mimeType": "application/json"
+        }
+      ],
+      "description": "Anicca ManagerBench deterministic 5-task agent reliability audit (Harbor + Prime verifiers, zero LLM judge) as JSON. $0.05 USDC per call.",
+      "mimeType": "application/json",
+      "serviceName": "Anicca",
+      "tags": [
+        "eval",
+        "benchmark",
+        "rl-environment",
+        "managerbench",
+        "harbor"
+      ],
+      "facilitator": "https://facilitator.payai.network",
+      "extensions": {
+        "bazaar": {
+          "info": {
+            "input": {
+              "type": "http",
+              "method": "GET",
+              "queryParams": {
+                "target": "demo-agent"
+              }
+            },
+            "output": {
+              "type": "json",
+              "example": {
+                "ok": true,
+                "environment_id": "anicca/managerbench-public-v0",
+                "target": "demo-agent",
+                "total_tasks": 5,
+                "passed": 0,
+                "failed": 5,
+                "cta_url": "https://aniccaai.com/open/rl-environments/"
+              }
+            }
+          },
+          "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "required": [
+              "input"
+            ],
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "type",
+                  "method"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "http"
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "GET"
+                    ]
+                  },
+                  "queryParams": {
+                    "type": "object",
+                    "properties": {
+                      "target": {
+                        "type": "string",
+                        "description": "Target model or agent identifier"
+                      },
+                      "task": {
+                        "type": "string",
+                        "description": "Optional single task_id filter"
+                      }
+                    },
+                    "required": []
+                  }
+                }
+              },
+              "output": {
+                "type": "object",
+                "required": [
+                  "type"
+                ],
+                "properties": {
+                  "type": {
+                    "type": "string"
                   }
                 }
               }

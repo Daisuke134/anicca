@@ -324,3 +324,15 @@
   [headers.values]
     Content-Type = "image/jpeg"
     Cache-Control = "public, max-age=31536000, immutable"
+
+[functions.x402-managerbench]
+  node_bundler = "esbuild"
+
+[functions.managerbench-mcp]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/managerbench/mcp"
+  to = "/.netlify/functions/managerbench-mcp"
+  status = 200
+  force = true
