@@ -11,11 +11,15 @@ Prints the counts as JSON.
 import json
 import os
 import sys
+import time
 
-from .learning_store import RELIEF_VALUES
+from .learning_store import RELIEF_VALUES, RETENTION_SECONDS
 
 
-def export(store_path, out_path):
+def export(store_path, out_path, now=None):
+    if os.path.realpath(store_path) == os.path.realpath(out_path):
+        raise ValueError('output must not be the learning store itself')
+    now = time.time() if now is None else now
     rows = []
     if os.path.exists(store_path):
         with open(store_path, encoding='utf-8') as f:
@@ -24,9 +28,12 @@ def export(store_path, out_path):
                 if not line:
                     continue
                 try:
-                    rows.append(json.loads(line))
+                    row = json.loads(line)
                 except ValueError:
                     continue
+                # The store purges lazily on writes; never export past retention.
+                if now - float(row.get('at', 0)) <= RETENTION_SECONDS:
+                    rows.append(row)
     counts = {'samples': len(rows), 'labelled': 0, **{v: 0 for v in RELIEF_VALUES}}
     people = set()
     with open(out_path, 'w', encoding='utf-8') as out:

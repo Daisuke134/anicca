@@ -64,7 +64,7 @@ def test_export_keeps_only_labelled_pairs_and_counts_them(tmp_path):
     learning.record_outcome('o1', a, 'better', at=20.0)
     learning.record_outcome('o2', b, 'worse', at=21.0)
     out = tmp_path / 'pairs.jsonl'
-    counts = export(learning.path, str(out))
+    counts = export(learning.path, str(out), now=30.0)
     assert counts == {'samples': 3, 'labelled': 2, 'better': 1, 'same': 0, 'worse': 1,
                       'people': 2, 'is_synthetic': False}
     rows = [json.loads(l) for l in open(out, encoding='utf-8')]
@@ -77,3 +77,45 @@ def test_export_of_a_missing_store_is_all_zero(tmp_path):
     from models.manager.product.export_relief_pairs import export
     counts = export(str(tmp_path / 'none.jsonl'), str(tmp_path / 'out.jsonl'))
     assert counts['samples'] == 0 and counts['labelled'] == 0
+
+
+def test_export_skips_rows_past_retention(tmp_path):
+    from models.manager.product.export_relief_pairs import export
+    from models.manager.product.learning_store import RETENTION_SECONDS
+    learning = LearningStore(str(tmp_path / 'l.jsonl'))
+    old = learning.append('o1', 'm1', 'r1', [], at=1000.0)
+    learning.record_outcome('o1', old, 'better', at=1001.0)
+    counts = export(learning.path, str(tmp_path / 'out.jsonl'), now=1000.0 + RETENTION_SECONDS + 1)
+    assert counts['samples'] == 0 and counts['labelled'] == 0
+
+
+def test_export_refuses_to_overwrite_its_input(tmp_path):
+    import pytest
+    from models.manager.product.export_relief_pairs import export
+    learning = LearningStore(str(tmp_path / 'l.jsonl'))
+    learning.append('o1', 'm1', 'r1', [])
+    with pytest.raises(ValueError):
+        export(learning.path, learning.path)
+    assert len(_rows(learning.path)) == 1
+
+
+def test_concurrent_answers_keep_exactly_one(tmp_path):
+    import threading
+    learning = LearningStore(str(tmp_path / 'l.jsonl'))
+    sid = learning.append('o1', 'hi', 'ok', [])
+    results = []
+    barrier = threading.Barrier(8)
+
+    def answer(value):
+        barrier.wait()
+        results.append((value, learning.record_outcome('o1', sid, value)))
+
+    threads = [threading.Thread(target=answer, args=(v,))
+               for v in ['better', 'worse', 'same', 'better', 'worse', 'same', 'better', 'worse']]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    winners = [v for v, ok in results if ok]
+    assert len(winners) == 1
+    assert _rows(learning.path)[0]['outcome']['relief'] == winners[0]
