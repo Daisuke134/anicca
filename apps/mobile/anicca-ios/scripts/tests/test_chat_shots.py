@@ -62,8 +62,8 @@ class ChatShots(unittest.TestCase):
 
     def test_listing_cancels_only_known_simulator_sign_in_before_polling(self):
         listing = (APP / "aniccaiosUITests/ScreenshotTests.swift").read_text().split("final class ChatListingTests", 1)[1]
-        self.assertEqual(listing.count("cancelListingSignInIfNeeded(app)"), 1)
-        self.assertLess(listing.index("cancelListingSignInIfNeeded(app)"), listing.index("welcome.waitForExistence"))
+        self.assertEqual(listing.count('cancelListingSignInIfNeeded(app, strictQA: mode == "no-send")'), 1)
+        self.assertLess(listing.index('cancelListingSignInIfNeeded(app, strictQA: mode == "no-send")' ), listing.index("welcome.waitForExistence"))
         helper = listing.split("private func cancelListingSignInIfNeeded", 1)[1].split("#endif", 1)[0]
         for piece in ("#if targetEnvironment(simulator)", "alerts.count == 1", "!app.alerts.firstMatch.exists",
                       '"Sign in to Apple Account"', '"App Storeにサインイン"', 'format: "label IN %@"',
@@ -72,7 +72,7 @@ class ChatShots(unittest.TestCase):
                       "!alerts.firstMatch.waitForExistence"):
             self.assertIn(piece, helper)
         self.assertNotIn(".containing(", helper)
-        self.assertIn("let signIn = alerts.matching(title).firstMatch", helper)
+        self.assertIn("var signIn = alerts.matching(title).firstMatch", helper)
         self.assertLess(helper.index("guard signIn.exists else"), helper.index("signIn.buttons.matching"))
         self.assertEqual(helper.count(".tap()"), 1)
         self.assertIn("guard alertsClear()", listing.split("tap(composer)", 1)[1].split("composer.typeText", 1)[0])
@@ -83,7 +83,12 @@ class ChatShots(unittest.TestCase):
         listing = (APP / "aniccaiosUITests/ScreenshotTests.swift").read_text()
         diag = listing.split("private func diagnoseUnexpectedListingAlert", 1)[1].split("func testNewChat", 1)[0]
         self.assertIn("Diagnostic category: unrecognized system alert; no action.", diag)
-        self.assertEqual(diag.count("return XCTFail("), 10)
+        helper = listing.split("private func cancelListingSignInIfNeeded", 1)[1].split("private func diagnoseUnexpectedListingAlert", 1)[0]
+        self.assertIn("titles.contains(firstLine)", helper)
+        self.assertIn('firstLine + "\\n"', helper)
+        self.assertIn("signIn.buttons.count == 2, buttons.count == 1, login.count == 1", helper)
+        self.assertIn("unknown title with sign-in pair; no action.", diag)
+        self.assertEqual(diag.count("return XCTFail("), 12)
         for forbidden in ("tap(", "screenshot(", "debugDescription", "print(", "XCTAttachment(", "\\("):
             self.assertNotIn(forbidden, diag)
         src = listing.split("func testNewChat", 1)[1]
@@ -192,9 +197,9 @@ class ChatShots(unittest.TestCase):
         workflow = (APP.parents[2] / ".github/workflows/anicca-v13-live-capture.yml").read_text()
         self.assertIn("inputs.store_chat", workflow)
         self.assertIn("github.ref == 'refs/heads/main'", workflow)
-        self.assertIn("refs/tags/r02-qa-gallery-1.12.8-202612241450-r2", workflow)
+        self.assertIn("refs/tags/r02-qa-gallery-1.12.8-202612241450-ja-r3", workflow)
         self.assertIn("807a6f920844294cd56993d02ec32c3cadc89eabccc3d708a8cae1d2655fa668", workflow)
-        self.assertIn('test "$LISTING_LANG" = ja,en', workflow)
+        self.assertIn('test "$LISTING_LANG" = ja', workflow)
         self.assertIn("&& 'no-send' || 'reply'", workflow)
         inputs, jobs = workflow.split("\njobs:", 1)
         self.assertRegex(inputs, r"(?m)^      store_intel:\n(?:        [^\n]+\n)*"

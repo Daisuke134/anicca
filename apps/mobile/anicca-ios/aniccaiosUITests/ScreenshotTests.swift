@@ -74,7 +74,7 @@ final class ScreenshotTests: XCTestCase {
 
 final class ChatListingTests: XCTestCase {
     @MainActor
-    private func cancelListingSignInIfNeeded(_ app: XCUIApplication) {
+    private func cancelListingSignInIfNeeded(_ app: XCUIApplication, strictQA: Bool) {
         #if targetEnvironment(simulator)
         let alerts = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts
         guard alerts.firstMatch.waitForExistence(timeout: 3) else { return }
@@ -84,12 +84,28 @@ final class ChatListingTests: XCTestCase {
                       "Sign In to the App Store", "Sign in to the App Store", "App Storeにサインイン"]
         let title = NSPredicate(format: "label IN %@", titles as NSArray)
         // Bind the tap to the matching alert even if SpringBoard replaces it.
-        let signIn = alerts.matching(title).firstMatch
+        // On disposable offline QA only, an alert's accessible root can combine
+        // a recognized title and body. Bind the tap to the exact title + newline.
+        // Never match a substring or accept an unknown title.
+        var signIn = alerts.matching(title).firstMatch
+        if strictQA && !signIn.exists,
+           let firstLine = alerts.firstMatch.label.split(whereSeparator: \.isNewline).first.map(String.init),
+           titles.contains(firstLine) {
+            let composite = alerts.matching(NSPredicate(format: "label BEGINSWITH %@", firstLine + "\n"))
+            if composite.count == 1 { signIn = composite.firstMatch }
+        }
         guard signIn.exists else {
             diagnoseUnexpectedListingAlert(alerts.firstMatch)
             return
         }
         let buttons = signIn.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "キャンセル"] as NSArray))
+        if strictQA {
+            let login = signIn.buttons.matching(NSPredicate(format: "label IN %@", ["Sign In", "Sign in", "サインイン"] as NSArray))
+            guard signIn.buttons.count == 2, buttons.count == 1, login.count == 1,
+                  alerts.count == 1, !app.alerts.firstMatch.exists else {
+                return XCTFail("Recognized title, unexpected button topology.")
+            }
+        }
         guard buttons.count == 1 else { return XCTFail("Expected a single cancel button.") }
         let cancel = buttons.firstMatch
         guard cancel.isHittable else { return XCTFail("Cancel unavailable.") }
@@ -123,6 +139,16 @@ final class ChatListingTests: XCTestCase {
         if childHas(legacyStoreTitles) { return XCTFail("Diagnostic category: legacy store child title.") }
         if childHas(signInRequiredTitles) { return XCTFail("Diagnostic category: sign-in-required child title.") }
         if alert.label.isEmpty { return XCTFail("Diagnostic category: empty root title.") }
+        // Topology only. No unknown label or screenshot leaves the simulator.
+        let cancelCount = alert.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "キャンセル"] as NSArray)).count
+        let signInCount = alert.buttons.matching(NSPredicate(format: "label IN %@", ["Sign In", "Sign in", "サインイン"] as NSArray)).count
+        let okCount = alert.buttons.matching(NSPredicate(format: "label IN %@", ["OK"] as NSArray)).count
+        if alert.buttons.count == 2, cancelCount == 1, signInCount == 1 {
+            return XCTFail("Diagnostic topology: unknown title with sign-in pair; no action.")
+        }
+        if alert.buttons.count == 1, okCount == 1 {
+            return XCTFail("Diagnostic topology: unknown title with single OK; no action.")
+        }
         return XCTFail("Diagnostic category: unrecognized system alert; no action.")
     }
 
@@ -157,7 +183,7 @@ final class ChatListingTests: XCTestCase {
         }
         app.launch()
 
-        cancelListingSignInIfNeeded(app)
+        cancelListingSignInIfNeeded(app, strictQA: mode == "no-send")
         func alertsClear() -> Bool {
             !app.alerts.firstMatch.exists &&
                 !XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists
