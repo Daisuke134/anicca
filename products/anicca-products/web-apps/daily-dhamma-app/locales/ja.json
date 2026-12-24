@@ -10,7 +10,7 @@
     },
     "slide3": {
       "title": "毎日マインドフルに過ごす",
-      "subtitle": "通知を有効にすることで、毎朝の法句経と日中のマインドフルネスリマインダーの受信に同意します。\n\nいつでも設定から無効にできます。"
+      "subtitle": "通知を有効にすることで、毎朝の経典の言葉と日中のマインドフルネスリマインダーの受信に同意します。\n\nいつでも設定から無効にできます。"
     },
     "continue": "次へ",
     "enableNotifications": "通知を有効にする",
@@ -109,13 +109,13 @@
       "appearance": "外観",
       "notifications": "通知",
       "stayPresent": "今この瞬間への通知",
-      "morningVerse": "朝の法句経",
+      "morningVerse": "朝の経典の言葉",
       "about": "について",
       "legal": "法的情報"
     },
     "darkMode": "ダークモード",
     "enableNotifications": "通知を有効にする",
-    "notificationsHint": "毎朝の法句経とマインドフルネスリマインダーを受け取ります",
+    "notificationsHint": "毎朝の経典の言葉とマインドフルネスリマインダーを受け取ります",
     "dailyFrequency": "1日の頻度",
     "frequencyHint": "1日何回マインドフルネスリマインダーを受け取るか",
     "notificationTime": "朝の時刻",

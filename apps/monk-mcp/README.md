@@ -4,6 +4,7 @@ Read-only Buddhist teachings database exposed over MCP (stateless Streamable HTT
 
 - Tools: `search_teachings`, `get_teaching`, `daily_dhamma` (all `readOnlyHint: true`).
 - Data: `data/teachings.json`. Seed = full Dhammapada (423 verses), Bhikkhu Sujato translation, CC0 via SuttaCentral bilara-data. Rebuild with `npm run build-data`.
+- Quote check: `node scripts/check-quotes.mjs quotes.json` checks that every quote is found word for word in `data/teachings.json` or `data/passages.json` (14 other suttas, same translator and license). Run it before a quote goes on an app, shirt, video or post; `not_found` means it can't be presented as the Buddha's words.
 - Run locally: `npm run dev` → `http://localhost:8787/mcp`. Test: `npm test`.
 - Deploy (free): `npx wrangler deploy` (Cloudflare Workers free plan). `src/server.mjs` exports `{ fetch }`, so it also runs on Vercel/Netlify/Deno edge.
 
