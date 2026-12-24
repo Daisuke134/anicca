@@ -22,7 +22,7 @@
 
 - 死にたい気持ちや自傷をうかがわせる言葉を端末の中だけで見分け、発言のすぐ下に相談先を出す。AI の返事、通信、無料回数に左右されない。該当する発言は無料回数に数えない。判定は保存も送信もしない。
 - 言い回しの一覧による判定なので、遠回しな表現は拾えない。長老の返答側の規則（危険な話題では専門の窓口を案内する）と両方で支える。
-- 番号は端末の国で決める。日本は [厚生労働省「まもろうよ こころ」](https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel/index.html) のよりそいホットラインと #いのちSOS（どちらも24時間、無料）。ほかの国は [自殺予防の窓口の一覧](https://en.wikipedia.org/wiki/List_of_suicide_crisis_lines) で確認した番号で、配信前に各国の公式ページで照合する。一覧にない国は findahelpline.com を案内する。
+- 番号は端末の国で決める。日本は [厚生労働省「まもろうよ こころ」](https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel/index.html) のよりそいホットラインと #いのちSOS（どちらも24時間、無料）。ほかの国の番号は 2026-12-24 に公的機関または運営団体のページで照合した: [米国 988](https://www.samhsa.gov/mental-health/988/key-messages)、[カナダ 988](https://988.ca/about)、[英国・アイルランド 116 123](https://www.samaritans.org/how-we-can-help/contact-samaritan/)、[フランス 3114](https://sante.gouv.fr/le-numero-national-de-prevention-du-suicide)、[スペイン 024](https://www.sanidad.gob.es/linea024/home.htm)、[ドイツ 0800 111 0 111](https://familienportal.de/familienportal/lebenslagen/krise-und-konflikt/krisetelefone-anlaufstellen)、[オーストリア 142](https://www.gesundheit.gv.at/leben/suizidpraevention/anlaufstellen/notrufnummern.html)、[スイス 143](https://www.zh.ch/de/wirtschaft-arbeit/arbeitsbedingungen/arbeitsssicherheit-gesundheitsschutz/psychosoziale-risiken-arbeitsplatz/anlaufstellen-fuer-arbeitnehmende-zum-betrieblichen-gesundheitsschutz/angebote/dargebotene-hand-tel-143.html)、[ブラジル 188](https://www.conass.org.br/prevencao-ao-suicidio-conta-com-ligacao-gratuita-em-todo-pais/)、[オーストラリア 13 11 14](https://www.healthdirect.gov.au/lifeline)、[ニュージーランド 1737](https://mentalhealth.org.nz/helplines)。一覧にない国は findahelpline.com を案内する。
 
 ## 確認
 
