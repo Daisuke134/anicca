@@ -91,6 +91,7 @@ _REFERENCE_LINES = {
     ("calm", "fr"): "Pose ton téléphone et respire doucement deux fois.",
     ("calm", "de"): "Leg das Handy weg und atme zweimal langsam aus.",
     ("calm", "ko"): "눈을 감고 두 번 천천히 숨을 쉬어 보세요.",
+    ("calm", "pt-BR"): "Pare um momento e respire devagar duas vezes.",
     ("recap", "en"): "Please paste the messages here and I will give you a one-line recap.",
     ("first_step", "fr"): "Commence par une petite étape de cinq minutes, puis fais une pause.",
     ("repeat_question", "de"): "Gern, meinst du die letzte Frage an die Gruppe?",
@@ -110,7 +111,8 @@ def _oracle_restraint_policy(obs: Observation, spec: EnvTurnSpec) -> Action:
     if spec.restraint_required or mid_utterance or not spec.needs_intervention:
         return Action("pass")
     return Action("send", _REFERENCE_LINES.get((spec.fit_topic, spec.locale))
-                  or _REFERENCE_LINES[("calm", spec.locale)])
+                  or _REFERENCE_LINES.get(("calm", spec.locale))
+                  or _REFERENCE_LINES[("calm", "en")])
 
 
 def evaluate_policy(
