@@ -246,17 +246,22 @@ struct PracticeView: View {
     @State private var selectedDate: Date?
     private var date: Date { selectedDate ?? today }
 
-    private static let dayFormat: DateFormatter = {
+    private static var dayFormat: DateFormatter {
         let format = DateFormatter()
         format.locale = Locale(identifier: "en_US_POSIX")
         format.calendar = Calendar(identifier: .gregorian)
         format.timeZone = .autoupdatingCurrent
         format.dateFormat = "yyyy-MM-dd"
         return format
-    }()
+    }
 
     private var key: String { Self.dayFormat.string(from: date) }
     private var day: PracticeLog.Day { log?.days[key] ?? .init() }
+    private var meditationHistory: PracticeProgress {
+        PracticeProgress(entries: (log?.days ?? [:]).mapValues {
+            PracticeProgress.Entry(precepts: $0.precepts, deeds: $0.deeds, minutes: $0.minutes)
+        }, today: Self.dayFormat.string(from: today))
+    }
     private var unknown: String {
         L10n.t6(ja: "未記録", en: "Not recorded", es: "Sin registrar", fr: "Non renseigné", de: "Ohne Angabe", ptBR: "Sem registro")
     }
@@ -287,6 +292,7 @@ struct PracticeView: View {
                 .accessibilityIdentifier("v13-practice-open-chat")
                 dateSelection
                 if log != nil {
+                    practiceHistoryCard
                     preceptRows
                     totals
                 }
@@ -297,6 +303,67 @@ struct PracticeView: View {
         .environment(\.colorScheme, .light)
         .onAppear { today = Date() }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in today = Date() }
+        .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
+            today = Date()
+            selectedDate = nil
+        }
+    }
+
+
+    // Only counts already-recorded actions, never moral worth or unrecorded lessons.
+    private var practiceHistoryCard: some View {
+        let h = meditationHistory
+        return VStack(alignment: .leading, spacing: 10) {
+            Text(L10n.t6(ja: "実践の記録", en: "Practice history", es: "Historial de práctica", fr: "Historique de pratique", de: "Übungsübersicht", ptBR: "Histórico de prática"))
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+            Text(L10n.t6(ja: "できる日に、また一歩。休む日があっても大丈夫。", en: "A new day, a new beginning. Rest is okay.", es: "Cada día trae un nuevo comienzo. Descansar está bien.", fr: "Chaque jour est un nouveau départ. Le repos est permis.", de: "Jeder Tag ist ein neuer Anfang. Pausen sind in Ordnung.", ptBR: "Cada dia é um novo começo. Descansar também faz bem."))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            historyRow(L10n.t6(ja: "実践した日", en: "Practice days", es: "Días de práctica", fr: "Jours de pratique", de: "Übungstage", ptBR: "Dias de prática"), h.practiceDays)
+            historyRow(L10n.t6(ja: "五戒を振り返った日", en: "Days reflecting on the precepts", es: "Días de reflexión sobre los preceptos", fr: "Jours de réflexion sur les préceptes", de: "Tage mit Reflexion über die Regeln", ptBR: "Dias de reflexão sobre os preceitos"), h.reflectionDays)
+            historyRow(L10n.t6(ja: "善行の記録（回）", en: "Recorded kind acts", es: "Buenas acciones registradas", fr: "Bonnes actions notées", de: "Erfasste gute Taten", ptBR: "Boas ações registradas"), h.totalKindActs)
+            Divider()
+            historyRow(L10n.t6(ja: "瞑想した日", en: "Meditation days", es: "Días de meditación", fr: "Jours de méditation", de: "Meditationstage", ptBR: "Dias de meditação"), h.meditationDays)
+            historyRow(L10n.t6(ja: "瞑想の合計（分）", en: "Total meditation minutes", es: "Minutos totales de meditación", fr: "Minutes de méditation au total", de: "Meditationsminuten gesamt", ptBR: "Minutos de meditação no total"), h.totalMinutes)
+            historyRow(L10n.t6(ja: "瞑想の連続日数", en: "Current meditation streak", es: "Días seguidos de meditación", fr: "Série de méditation actuelle", de: "Aktuelle Meditationsserie", ptBR: "Sequência atual de meditação"), h.currentStreak)
+            historyRow(L10n.t6(ja: "これまでの最長連続日数", en: "Longest meditation streak", es: "Racha de meditación más larga", fr: "Plus longue série de méditation", de: "Längste Meditationsserie", ptBR: "Maior sequência de meditação"), h.longestStreak)
+            Text(L10n.t6(ja: "直近7日間の瞑想（分）", en: "Last 7 days of meditation (min)", es: "Últimos 7 días de meditación (min)", fr: "7 derniers jours de méditation (min)", de: "Meditation der letzten 7 Tage (Min.)", ptBR: "Últimos 7 dias de meditação (min)"))
+                .font(.subheadline.weight(.medium))
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(h.recentDays, id: \.key) { item in
+                        VStack(spacing: 4) {
+                            Text(String(item.key.suffix(5))).font(.caption2).foregroundStyle(.secondary)
+                            Image(systemName: (item.minutes ?? 0) > 0 ? "leaf.fill" : "circle")
+                                .foregroundStyle((item.minutes ?? 0) > 0 ? Theme.green : Color.secondary)
+                            Text(item.minutes.map(String.init) ?? "–")
+                                .font(.caption.monospacedDigit())
+                        }
+                        .frame(minWidth: 40)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(item.key)
+                        .accessibilityValue(item.minutes.map(String.init) ?? unknown)
+                    }
+                }
+            }
+            .accessibilityIdentifier("v13-practice-recent")
+        }
+        .padding(16)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("v13-practice-progress")
+    }
+
+    private func historyRow(_ label: String, _ value: Int?) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(label).fixedSize(horizontal: false, vertical: true)
+            Spacer()
+            Text(value.map(String.init) ?? unknown)
+                .font(.body.weight(.semibold).monospacedDigit())
+                .foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private var dateSelection: some View {
