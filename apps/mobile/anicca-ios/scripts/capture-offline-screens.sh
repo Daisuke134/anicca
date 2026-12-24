@@ -20,24 +20,43 @@ test_args=(-project aniccaios.xcodeproj -scheme aniccaios -testPlan OnboardingTa
            -configuration Release -derivedDataPath "$work/build"
            -only-testing:aniccaiosUITests/OfflineScreensTests/testScreens
            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO
-           INFOPLIST_KEY_ANICCA_PROXY_BASE_URL=http://127.0.0.1:9)
+           MARKETING_VERSION=1.12.9 CURRENT_PROJECT_VERSION=202612241700
+           INFOPLIST_KEY_ANICCA_PROXY_BASE_URL=http://127.0.0.1:9
+           INFOPLIST_KEY_POSTHOG_API_KEY=offline-qa-unassigned
+           INFOPLIST_KEY_MIXPANEL_TOKEN=REPLACE_ME INFOPLIST_KEY_REVENUECAT_API_KEY=REPLACE_ME)
 echo "Building for $runtime"
-xcodebuild build-for-testing "${test_args[@]}" -destination 'generic/platform=iOS Simulator' -quiet
+xcodebuild build-for-testing "${test_args[@]}" -destination 'generic/platform=iOS Simulator' -quiet > "$work/build.log" 2>&1 || { echo "::error::Offline build failed."; exit 1; }
+app_plists=()
+for plist in "$work"/build/Build/Products/*-iphonesimulator/*.app/Info.plist; do
+  [[ -f "$plist" ]] || continue
+  [[ "$(plutil -extract CFBundleIdentifier raw "$plist" 2>/dev/null)" == "ai.anicca.app.ios" ]] || continue
+  app_plists+=("$plist")
+done
+[[ ${#app_plists[@]} == 1 ]] || exit 1
+app_plist="${app_plists[0]}"
+[[ "$(plutil -extract ANICCA_PROXY_BASE_URL raw "$app_plist")" == "http://127.0.0.1:9" ]] || exit 1
+[[ "$(plutil -extract POSTHOG_API_KEY raw "$app_plist")" == "offline-qa-unassigned" ]] || exit 1
+[[ "$(plutil -extract MIXPANEL_TOKEN raw "$app_plist")" == "REPLACE_ME" ]] || exit 1
+[[ "$(plutil -extract REVENUECAT_API_KEY raw "$app_plist")" == "REPLACE_ME" ]] || exit 1
 
 status=0
 for lang in "${languages[@]}"; do
   echo "Capturing $lang"
   result="$work/$lang.xcresult"
   udid=$(xcrun simctl create "Screens-$lang" com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro-Max "$runtime")
+  trap 'xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true; xcrun simctl delete "$udid" >/dev/null 2>&1 || true' EXIT
   xcrun simctl bootstatus "$udid" -b >/dev/null
   xcrun simctl status_bar "$udid" override --time '9:41' --batteryState charged --batteryLevel 100
   code=0
   TEST_RUNNER_ANICCA_SCREENS_LOCALE="$lang" xcodebuild test-without-building "${test_args[@]}" \
     -destination "platform=iOS Simulator,id=$udid" -resultBundlePath "$result" > "$work/$lang.log" 2>&1 || code=$?
+  # Publish only assertion source line numbers, never raw test failure text.
+  sed -nE 's@^.*ScreenshotTests\.swift:([0-9]+):.*error:.*@::error file=apps/mobile/anicca-ios/aniccaiosUITests/ScreenshotTests.swift,line=\1::Offline assertion@p' "$work/$lang.log"
   xcrun xcresulttool get test-results summary --path "$result" > "$work/$lang.json" 2>/dev/null || true
   xcrun xcresulttool export attachments --path "$result" --output-path "$work/$lang" >/dev/null 2>&1 || true
   python3 scripts/export-offline-screens.py "$work/$lang" "$out/$lang" "$work/$lang.json" "$code" || status=1
   xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true
   xcrun simctl delete "$udid" >/dev/null 2>&1 || true
+  trap - EXIT
 done
 exit "$status"
