@@ -66,11 +66,27 @@ def test_export_keeps_only_labelled_pairs_and_counts_them(tmp_path):
     out = tmp_path / 'pairs.jsonl'
     counts = export(learning.path, str(out), now=30.0)
     assert counts == {'samples': 3, 'labelled': 2, 'better': 1, 'same': 0, 'worse': 1,
-                      'people': 2, 'is_synthetic': False}
+                      'people': 2, 'with_text': False, 'is_synthetic': False}
     rows = [json.loads(l) for l in open(out, encoding='utf-8')]
     assert [r['relief'] for r in rows] == ['better', 'worse']
-    assert rows[0] == {'id': a, 'person': 'o1', 'message': 'm1', 'reply': 'r1', 'relief': 'better',
-                       'tags': ['lang'], 'at': 10.0, 'labelled_at': 20.0}
+    # Default export is outcome-only: no message, no reply, no store pseudonym.
+    assert rows[0] == {'id': a, 'person': 'p1', 'relief': 'better', 'tags': ['lang'],
+                       'at': 10.0, 'labelled_at': 20.0}
+    assert rows[1]['person'] == 'p2'
+    assert 'o1' not in out.read_text() and 'm1' not in out.read_text()
+
+
+def test_export_with_text_adds_masked_text_but_never_the_pseudonym(tmp_path):
+    from models.manager.product.export_relief_pairs import export
+    learning = LearningStore(str(tmp_path / 'l.jsonl'))
+    a = learning.append('o1', 'mail a@b.co', 'r1', [], at=10.0)
+    learning.record_outcome('o1', a, 'same', at=20.0)
+    out = tmp_path / 'pairs.jsonl'
+    counts = export(learning.path, str(out), now=30.0, with_text=True)
+    assert counts['with_text'] is True
+    row = json.loads(out.read_text())
+    assert row['message'] == 'mail [MASKED]' and row['reply'] == 'r1'
+    assert row['person'] == 'p1' and 'o1' not in out.read_text()
 
 
 def test_export_of_a_missing_store_is_all_zero(tmp_path):
