@@ -66,27 +66,16 @@ def test_export_keeps_only_labelled_pairs_and_counts_them(tmp_path):
     out = tmp_path / 'pairs.jsonl'
     counts = export(learning.path, str(out), now=30.0)
     assert counts == {'samples': 3, 'labelled': 2, 'better': 1, 'same': 0, 'worse': 1,
-                      'people': 2, 'with_text': False, 'is_synthetic': False}
+                      'people': 2, 'skipped_invalid': 0, 'is_synthetic': False}
     rows = [json.loads(l) for l in open(out, encoding='utf-8')]
     assert [r['relief'] for r in rows] == ['better', 'worse']
     # Default export is outcome-only: no message, no reply, no store pseudonym.
-    assert rows[0] == {'id': a, 'person': 'p1', 'relief': 'better', 'tags': ['lang'],
+    # The store's sample id never leaves the store either: ids are local to this export.
+    assert rows[0] == {'id': 'r1', 'person': 'p1', 'relief': 'better', 'tags': ['lang'],
                        'at': 10.0, 'labelled_at': 20.0}
+    assert a not in out.read_text() and b not in out.read_text()
     assert rows[1]['person'] == 'p2'
     assert 'o1' not in out.read_text() and 'm1' not in out.read_text()
-
-
-def test_export_with_text_adds_masked_text_but_never_the_pseudonym(tmp_path):
-    from models.manager.product.export_relief_pairs import export
-    learning = LearningStore(str(tmp_path / 'l.jsonl'))
-    a = learning.append('o1', 'mail a@b.co', 'r1', [], at=10.0)
-    learning.record_outcome('o1', a, 'same', at=20.0)
-    out = tmp_path / 'pairs.jsonl'
-    counts = export(learning.path, str(out), now=30.0, with_text=True)
-    assert counts['with_text'] is True
-    row = json.loads(out.read_text())
-    assert row['message'] == 'mail [MASKED]' and row['reply'] == 'r1'
-    assert row['person'] == 'p1' and 'o1' not in out.read_text()
 
 
 def test_export_of_a_missing_store_is_all_zero(tmp_path):
@@ -135,3 +124,33 @@ def test_concurrent_answers_keep_exactly_one(tmp_path):
     winners = [v for v, ok in results if ok]
     assert len(winners) == 1
     assert _rows(learning.path)[0]['outcome']['relief'] == winners[0]
+
+
+def _raw_store(tmp_path, rows):
+    path = tmp_path / 'l.jsonl'
+    path.write_text(''.join(json.dumps(r) + '\n' for r in rows), encoding='utf-8')
+    return str(path)
+
+
+def test_export_fails_closed_on_bad_times_and_missing_owner(tmp_path):
+    from models.manager.product.export_relief_pairs import export
+    ok = {'id': 'a' * 32, 'owner': 'o1', 'message': 'm', 'reply': 'r', 'tags': [], 'at': 100.0,
+          'outcome': {'relief': 'better', 'at': 110.0}}
+    bad = [
+        dict(ok, id='b' * 32, at=200.0, outcome={'relief': 'same', 'at': 210.0}),    # sample in the future
+        dict(ok, id='c' * 32, outcome={'relief': 'same', 'at': 90.0}),              # answered before the reply
+        dict(ok, id='d' * 32, outcome={'relief': 'same', 'at': 160.0}),             # answered in the future
+        dict(ok, id='e' * 32, at='soon'),                                           # malformed time
+        dict(ok, id='f' * 32, at=float('nan')),                                     # non-finite time
+        dict({k: v for k, v in ok.items() if k != 'owner'}, id='0' * 32),           # no owner
+    ]
+    path = _raw_store(tmp_path, [ok] + bad)
+    counts = export(path, str(tmp_path / 'out.jsonl'), now=150.0)
+    assert counts['labelled'] == 1 and counts['skipped_invalid'] == 6
+    assert [json.loads(l)['relief'] for l in open(tmp_path / 'out.jsonl')] == ['better']
+
+
+def test_export_has_no_text_option(tmp_path):
+    import inspect
+    from models.manager.product import export_relief_pairs
+    assert 'with_text' not in inspect.signature(export_relief_pairs.export).parameters
