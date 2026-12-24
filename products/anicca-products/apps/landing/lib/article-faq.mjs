@@ -75,8 +75,12 @@ export function sectionPairs(post) {
 }
 
 // { pairs, visible }: visible=true means the page must render the pairs as a Q&A block.
+// no_derived_faq: a root how-to route (app/<slug>/page.tsx) that authors its own
+// curated FAQ must set this so the blog renderer does not derive a second, weaker
+// FAQ from section headings (which produced two FAQPage blocks on
+// /affirmation-wallpaper-iphone and /affirmation-practice-iphone, 2026-11-30).
 export function articleFaq(post) {
-  if (post.access_model) return { pairs: [], visible: false };
+  if (post.access_model || post.no_derived_faq) return { pairs: [], visible: false };
   const md = post.markdown || '';
   const inline = questionPairs(md);
   if (inline.length >= 2) return { pairs: inline, visible: false };

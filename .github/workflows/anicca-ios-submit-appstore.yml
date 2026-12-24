@@ -6,11 +6,13 @@ on:
       marketing_version:
         description: "App Store version to submit (e.g. 1.12.4)"
         required: true
-        default: "1.12.4"
       build_number:
-        description: "Optional specific TestFlight build number (leave blank to auto-pick latest)"
-        required: false
-        default: ""
+        description: "Exact TestFlight build number for manual release"
+        required: true
+
+concurrency:
+  group: anicca-ios-app-store-review
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -46,11 +48,9 @@ jobs:
           fi
           fastlane --version
 
-      - name: Submit latest TestFlight build for App Store Review
+      - name: Submit selected build for review with manual release
         run: |
           set -euo pipefail
-          if [ -n "${BUILD_NUMBER}" ]; then
-            fastlane ios submit_review version:"${MARKETING_VERSION}" build_number:"${BUILD_NUMBER}"
-          else
-            fastlane ios submit_review version:"${MARKETING_VERSION}"
-          fi
+          [[ "$MARKETING_VERSION" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]]
+          [[ "$BUILD_NUMBER" =~ ^[0-9]+$ ]]
+          fastlane ios submit_review version:"${MARKETING_VERSION}" build_number:"${BUILD_NUMBER}"

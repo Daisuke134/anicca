@@ -1285,3 +1285,61 @@ apps/mobile/anicca-ios/aniccaios/Config.swift:generic-api-key:65
 # is used to store JSON notification novelty history, not authenticate a service.
 # Full-history finding only; no exception for later commits.
 d93b8427e22cfd2c1f4db68d79769bc1c863a0d7:apps/mobile/anicca-ios/aniccaios/Notifications/NotificationNovelty.swift:generic-api-key:162
+
+# Historical local UserDefaults boolean key. See 2026-12-14 security baseline addendum.
+2612d146da4bdc953e027220c6ba7ececec10b33:apps/mobile/anicca-ios/aniccaios/V13/ClingingSurvey.swift:generic-api-key:34
+
+# P24.01 historical tokenizer file digests, adjudicated in the 2026-12-14 baseline addendum.
+9a75c51c590c72a83ef2fca50e63069ef3db2a74:files/eval/managerbench/p24_01_env/native_token_provenance/receipt.json:generic-api-key:1
+
+# Blind review packet SHA-256, one historical finding. See 2026-12-15 security baseline addendum.
+5c53e3ac6f40b1690c2c48f861f39f4625b47124:comedy/research/2026-12-15-mechanism-conditioned-summary.json:generic-api-key:167
+
+# Follow-up order-swapped evaluation packet SHA-256. See 2026-12-15 baseline addendum.
+2265ad034a50e82f36d44e99a34bdeca8a4dbb47:comedy/research/2026-12-15-order-swapped-judge-summary.json:generic-api-key:167
+
+# Cross-model blind evaluation packet digest. See 2026-12-15 baseline addendum.
+a4dece111423dd2be38ef3cce420c32d73963771:comedy/research/2026-12-15-cross-model-judge-summary.json:generic-api-key:158
+
+# Verified Qwen tokenizer checksums in two pinned SFT summaries. See the 2026-12-15 baseline.
+4ddabd2469215badc144736ff06365f716997d10:comedy/research/2026-12-15-full-skill-sft-factorial-summary.json:generic-api-key:7
+4ddabd2469215badc144736ff06365f716997d10:comedy/research/2026-12-15-full-skill-sft-factorial-summary.json:generic-api-key:9
+659ea269a6a5802ec021b854698a6678ac8aef5b:comedy/research/2026-12-15-scope-isolation-sft-summary.json:generic-api-key:7
+659ea269a6a5802ec021b854698a6678ac8aef5b:comedy/research/2026-12-15-scope-isolation-sft-summary.json:generic-api-key:9
+
+# Review manifest checksums only. See docs/superpowers/specs/2026-12-15-comedy-digest.md
+5b9078371b230935ffe40cb63a087a538ec63e94:comedy/research/2026-12-16-feedback-action-0355-summary.json:generic-api-key:133
+5b9078371b230935ffe40cb63a087a538ec63e94:comedy/research/2026-12-16-feedback-action-0355-summary.json:generic-api-key:135
+66a9bced640f5b89c03a9b2d58117442a9b65e2e:comedy/research/2026-12-16-private-event-proposal-0455-summary.json:generic-api-key:119
+66a9bced640f5b89c03a9b2d58117442a9b65e2e:comedy/research/2026-12-16-private-event-proposal-0455-summary.json:generic-api-key:121
+ab7da198db324aaae029e4c54adc9aabe1b789f8:comedy/research/2026-12-16-adapter-transfer-0655-summary.json:generic-api-key:109
+ab7da198db324aaae029e4c54adc9aabe1b789f8:comedy/research/2026-12-16-adapter-transfer-0655-summary.json:generic-api-key:111
+c099f56305006ebcc5a17e16198e177e704ca44e:comedy/research/2026-12-16-goal-institution-transfer-0055-summary.json:generic-api-key:150
+ca8b2c6c07b0f5bc49a96f0a227621ee1e572fc9:comedy/research/2026-12-16-refusal-recovery-0155-summary.json:generic-api-key:97
+ee50b60a410d3ae8d1c324bd3638ec13c2323f2b:comedy/research/2026-12-16-cross-model-recovery-0255-summary.json:generic-api-key:204
+f3016f1690e81acbaea1a56f048ebc10ecb5b145:comedy/research/2026-12-16-budget-matched-0555-summary.json:generic-api-key:120
+f3016f1690e81acbaea1a56f048ebc10ecb5b145:comedy/research/2026-12-16-budget-matched-0555-summary.json:generic-api-key:122
+
+# Verified blind scoring artifact checksums. See docs/superpowers/specs/2026-12-15-comedy-digest.md
+1d99121e75c3b402b65aac0fdece8b0495f58cbd:comedy/research/2026-12-16-prefix-sensitivity-2257-summary.json:generic-api-key:134
+42c93b0f88f08674249f2651bc86e5471219a3a5:comedy/research/2026-12-16-shared-prefix-recovery-2156-summary.json:generic-api-key:126
+4bd6406acabedbdd0014a7742705d3195aeca349:comedy/research/2026-12-17-context-scope-summary.json:generic-api-key:161
+61d7acbe490cb15b1bd96eae583c549e0df1366c:comedy/research/2026-12-17-autoplan-0258-summary.json:generic-api-key:183
+8bdc3dc9cb4b15f0e234866dd877edb109b3ea39:comedy/research/2026-12-17-persona-pool-0358-summary.json:generic-api-key:154
+9ade23fd6e3a5b366336c81633e2d2f7ad3a9c17:comedy/research/2026-12-17-state-conditioned-summary.json:generic-api-key:124
+9aea16138b4fdb94afe6b3969ac099dbdcf0f171:comedy/research/2026-12-17-abstraction-0055-summary.json:generic-api-key:153
+b28423a0bc58793062b01b4a6a500d867567b3a1:comedy/research/2026-12-17-compiled-context-summary.json:generic-api-key:161
+bca501d941eab5cf5686cd2846e96964e58c2bfb:comedy/research/2026-12-16-demo-alignment-2355-summary.json:generic-api-key:154
+e75e992d7f161a5585fc2e5e2238af184ae9b6e0:comedy/research/2026-12-17-plan-realization-0156-summary.json:generic-api-key:211
+f465f3f2a95160427d166ad2fbcb3dc1c734dfe3:comedy/research/2026-12-16-free-rollout-transfer-2056-summary.json:generic-api-key:171
+a7dfbd2510c4bc85bf5da45ffe1a1ec02f5c4280:comedy/research/2026-12-17-autonomous-state-tracker-summary.json:generic-api-key:143
+9c04b5b2540d4b7634739110aa44ff660fe6aa1b:comedy/research/2026-12-17-action-consequence-summary.json:generic-api-key:83
+c9612b8504473e35623b037f98b967f7020e78bc:comedy/research/2026-12-17-consequence-realization-summary.json:generic-api-key:147
+83c6809b89aa6f3e282450a9b774fc42c87ae674:comedy/research/2026-12-17-semantic-realization-summary.json:generic-api-key:91
+827f89fd83e45f6ee4e0dc222b95bdcb7fec4b40:comedy/research/2026-12-17-role-binding-summary.json:generic-api-key:77
+1bf75e61f82ca00888909d95735d0ab1aa8a60e7:comedy/research/2026-12-17-checkpoint-ablation-summary.json:generic-api-key:119
+1bf75e61f82ca00888909d95735d0ab1aa8a60e7:comedy/research/2026-12-17-checkpoint-ablation-summary.json:generic-api-key:151
+1bf75e61f82ca00888909d95735d0ab1aa8a60e7:comedy/research/2026-12-17-checkpoint-ablation-summary.json:generic-api-key:153
+9699dda961f4d75d2e7b689dfbde29a7a5fe2c6e:comedy/research/2026-12-17-control-echo-summary.json:generic-api-key:113
+8d951cc8fc062d40a8f353532ffca726bfe903fe:comedy/research/2026-12-17-public-domain-mask-summary.json:generic-api-key:71
+8d951cc8fc062d40a8f353532ffca726bfe903fe:comedy/research/2026-12-17-public-domain-mask-summary.json:generic-api-key:73

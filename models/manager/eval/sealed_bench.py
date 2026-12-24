@@ -22,6 +22,7 @@ from __future__ import annotations
 import hashlib
 import json
 import random
+import re
 from dataclasses import dataclass, field
 from typing import Iterable, Mapping, Sequence
 
@@ -66,7 +67,11 @@ def seal(cases: Sequence[Mapping], *, name: str) -> dict:
 
 def verify(cases: Sequence[Mapping], manifest: Mapping) -> bool:
     """True only if the cases are exactly the sealed set (no edits, adds or drops)."""
-    return root_hash(case_hash(c) for c in cases) == manifest["root_sha256"] and len(cases) == manifest["n_cases"]
+    try:
+        expected = seal(cases, name=manifest["name"])
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return False
+    return all(manifest.get(k) == v for k, v in expected.items())
 
 
 def contains_canary(text: str) -> bool:
@@ -79,8 +84,20 @@ def l4_gate(manifest: Mapping | None) -> dict:
     blockers: list[str] = []
     if manifest is None:
         blockers.append("no_sealed_manifest")
+    elif not isinstance(manifest, Mapping):
+        blockers.append("invalid_manifest")
+    elif any(type(manifest.get(k)) is not int or manifest[k] < 0
+             for k in ("n_cases", "n_real", "n_synthetic")):
+        blockers.append("invalid_manifest_counts")
     else:
-        if manifest.get("n_real", 0) < L4_MIN_CASES:
+        hashes = manifest.get("case_sha256")
+        if manifest["n_real"] + manifest["n_synthetic"] != manifest["n_cases"]:
+            blockers.append("inconsistent_manifest_counts")
+        if (not isinstance(hashes, list) or len(hashes) != manifest["n_cases"]
+                or not all(isinstance(h, str) and re.fullmatch("[0-9a-f]{64}", h) for h in hashes)
+                or len(set(hashes)) != len(hashes) or root_hash(hashes) != manifest.get("root_sha256")):
+            blockers.append("invalid_manifest_hashes")
+        if manifest["n_real"] < L4_MIN_CASES:
             blockers.append(f"insufficient_real_sealed_cases:{manifest.get('n_real', 0)}<{L4_MIN_CASES}")
         if manifest.get("n_synthetic", 0) > 0:
             blockers.append(f"synthetic_cases_in_sealed_set:{manifest.get('n_synthetic')}")

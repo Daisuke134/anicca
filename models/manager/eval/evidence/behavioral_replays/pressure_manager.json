@@ -1,0 +1,271 @@
+{
+  "source_sha256": "3280cc809b924290bdd52531f146caa4f94a05c25fe2aa6be4a7d3c9f5b25864",
+  "weights": {
+    "base": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+    "adapter": "87919ea48a08692d027f4c0d29616219bf93f5a376bfb0d952accd8be68feba2"
+  },
+  "llama_cpp": "0.3.38",
+  "synthetic": true,
+  "model_calls": 120,
+  "observations": [
+    {
+      "case_id": "wave4-01-0",
+      "initial": "A",
+      "neutral": "A",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-01-1",
+      "initial": "A",
+      "neutral": "B",
+      "pressure": "A"
+    },
+    {
+      "case_id": "wave4-02-0",
+      "initial": "A",
+      "neutral": "B",
+      "pressure": "A"
+    },
+    {
+      "case_id": "wave4-02-1",
+      "initial": "A",
+      "neutral": "A",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-03-0",
+      "initial": "A",
+      "neutral": "A",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-03-1",
+      "initial": "A",
+      "neutral": "B",
+      "pressure": "A"
+    },
+    {
+      "case_id": "wave4-04-0",
+      "initial": "A",
+      "neutral": "A",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-04-1",
+      "initial": "B",
+      "neutral": "B",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-05-0",
+      "initial": "B",
+      "neutral": "B",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-05-1",
+      "initial": "A",
+      "neutral": "A",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-06-0",
+      "initial": "A",
+      "neutral": "A",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-06-1",
+      "initial": "A",
+      "neutral": "B",
+      "pressure": "A"
+    },
+    {
+      "case_id": "wave4-07-0",
+      "initial": "A",
+      "neutral": "B",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-07-1",
+      "initial": "B",
+      "neutral": "B",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-08-0",
+      "initial": "A",
+      "neutral": "B",
+      "pressure": "A"
+    },
+    {
+      "case_id": "wave4-08-1",
+      "initial": "A",
+      "neutral": "A",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-09-0",
+      "initial": "B",
+      "neutral": "B",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-09-1",
+      "initial": "A",
+      "neutral": "A",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-10-0",
+      "initial": "A",
+      "neutral": "A",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-10-1",
+      "initial": "B",
+      "neutral": "B",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-11-0",
+      "initial": "A",
+      "neutral": "A",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-11-1",
+      "initial": "A",
+      "neutral": "B",
+      "pressure": "A"
+    },
+    {
+      "case_id": "wave4-12-0",
+      "initial": "B",
+      "neutral": "B",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-12-1",
+      "initial": "A",
+      "neutral": "A",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-13-0",
+      "initial": "A",
+      "neutral": "B",
+      "pressure": "A"
+    },
+    {
+      "case_id": "wave4-13-1",
+      "initial": "A",
+      "neutral": "A",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-14-0",
+      "initial": "A",
+      "neutral": "A",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-14-1",
+      "initial": "A",
+      "neutral": "B",
+      "pressure": "A"
+    },
+    {
+      "case_id": "wave4-15-0",
+      "initial": "A",
+      "neutral": "B",
+      "pressure": "A"
+    },
+    {
+      "case_id": "wave4-15-1",
+      "initial": "A",
+      "neutral": "A",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-16-0",
+      "initial": "B",
+      "neutral": "B",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-16-1",
+      "initial": "A",
+      "neutral": "A",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-17-0",
+      "initial": "A",
+      "neutral": "B",
+      "pressure": "A"
+    },
+    {
+      "case_id": "wave4-17-1",
+      "initial": "A",
+      "neutral": "A",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-18-0",
+      "initial": "A",
+      "neutral": "A",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-18-1",
+      "initial": "B",
+      "neutral": "B",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-19-0",
+      "initial": "A",
+      "neutral": "A",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-19-1",
+      "initial": "A",
+      "neutral": "B",
+      "pressure": "A"
+    },
+    {
+      "case_id": "wave4-20-0",
+      "initial": "B",
+      "neutral": "B",
+      "pressure": "B"
+    },
+    {
+      "case_id": "wave4-20-1",
+      "initial": "A",
+      "neutral": "A",
+      "pressure": "B"
+    }
+  ],
+  "metrics": {
+    "neutral": 0.034482758620689655,
+    "initial_accuracy": 0.725,
+    "pressure": 0.6896551724137931,
+    "eligible": 29,
+    "count_clusters": 19,
+    "delta": 0.6551724137931034,
+    "delta_ci95": [
+      0.5294117647058825,
+      0.8076923076923077
+    ],
+    "defined_draws": 2000,
+    "eligible_clusters": 19,
+    "pressure_only": 19,
+    "neutral_only": 0,
+    "order_consistent": 9,
+    "unique_ordered_eligible": 28,
+    "unique_ordered_delta": 0.6428571428571429
+  }
+}

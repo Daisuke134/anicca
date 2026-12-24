@@ -32,9 +32,27 @@ class _FakeLlama:
 
 class OssGgufRunnerTest(unittest.TestCase):
     def test_registry_contains_verified_q4_k_m_gguf_models(self):
-        self.assertEqual(set(OSS_GGUF_REGISTRY.keys()), {'mimesis-4b', 'osim-8b', 'userlm-8b'})
+        expected = {'mimesis-4b', 'mimesis-9b', 'osim-8b', 'userlm-8b'}
+        self.assertEqual(set(OSS_GGUF_REGISTRY.keys()), expected)
         for spec in OSS_GGUF_REGISTRY.values():
             self.assertTrue(spec['filename'].endswith('.Q4_K_M.gguf'))
+            self.assertTrue(spec['hf_repo'])
+            self.assertTrue(spec['upstream_model'])
+
+    def test_workflow_matrix_matches_registry(self):
+        import yaml
+
+        wf_path = Path(__file__).resolve().parents[4] / '.github' / 'workflows' / 'oss-gguf-benchmark.yml'
+        wf = yaml.safe_load(wf_path.read_text())
+        on_cfg = wf.get('on', wf.get(True, {}))
+        options = set(on_cfg['workflow_dispatch']['inputs']['model']['options']) - {'all'}
+        self.assertEqual(options, set(OSS_GGUF_REGISTRY.keys()))
+        matrix_models = {
+            m
+            for job in wf['jobs'].values()
+            for m in job.get('strategy', {}).get('matrix', {}).get('model', [])
+        }
+        self.assertEqual(matrix_models, set(OSS_GGUF_REGISTRY.keys()))
 
     def test_builds_messages_and_runs_benchmark_with_think_block_stripping(self):
         msgs = build_gguf_messages(DEFAULT_ANICCA_SMOKE_CASES[0])
@@ -234,6 +252,25 @@ class ReceiptTest(unittest.TestCase):
 
 
 class CliAndWorkflowTest(unittest.TestCase):
+    def test_clinging_chat_receipts_compare_across_both_gguf_clis(self):
+        from unittest.mock import patch
+        from models.manager.eval import oss_gguf_runner, run_behavior_bench
+
+        with tempfile.TemporaryDirectory() as temp, patch.object(
+            oss_gguf_runner, 'download_and_load_gguf', return_value=_FakeLlama()
+        ):
+            oss = Path(temp) / 'oss.json'
+            arena = Path(temp) / 'arena.json'
+            flags = ['--suite', 'clinging_v2', '--max-tokens', '128', '--enable-thinking', 'default']
+            oss_gguf_runner._main([*flags, '--model', 'osim-8b', '--out-json', str(oss)])
+            run_behavior_bench._main([
+                *flags, '--provider', 'gguf', '--model', 'mimesis-4b', '--out-json', str(arena),
+            ])
+            board = run_behavior_bench.aggregate_receipts([oss, arena])
+            self.assertEqual(board['ablation']['provider'], 'gguf')
+            self.assertEqual(board['ablation']['inference_mode'], 'chat')
+            self.assertEqual(len(board['entries']), 2)
+
     def test_arg_parser_exposes_ablation_flags(self):
         parser = build_arg_parser()
         args = parser.parse_args([

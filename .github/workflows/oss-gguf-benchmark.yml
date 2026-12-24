@@ -1,4 +1,4 @@
-name: OSS GGUF Simulator Benchmark (MIMESIS-4B / OSim-8B / UserLM-8b)
+name: OSS GGUF Simulator Benchmark (MIMESIS-4B / OSim-8B / UserLM-8b / MIMESIS-9B)
 
 on:
   workflow_dispatch:
@@ -8,13 +8,13 @@ on:
         required: false
         default: 'mimesis-4b'
         type: choice
-        options: [all, mimesis-4b, osim-8b, userlm-8b]
+        options: [all, mimesis-4b, osim-8b, userlm-8b, mimesis-9b]
       suite:
-        description: 'Benchmark suite size (smoke=3, full=20, l1_50=50, real_hillstrom_500=500 real RCT rows)'
+        description: 'Benchmark suite size (smoke=3, full=20, l1_50=50, real_hillstrom_500=500 real RCT rows, clinging_v1=18, clinging_v2=60 BehaviorBench C1-C6)'
         required: false
         default: 'full'
         type: choice
-        options: [smoke, full, l1_50, real_hillstrom_500]
+        options: [smoke, full, l1_50, real_hillstrom_500, clinging_v1, clinging_v2]
       ablation:
         description: 'Ablation arms (baseline, or all = baseline + thinking-off + thinking-off-grammar)'
         required: false
@@ -34,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        model: [mimesis-4b, osim-8b, userlm-8b]
+        model: [mimesis-4b, osim-8b, userlm-8b, mimesis-9b]
     steps:
       - uses: actions/checkout@v4
 

@@ -1,0 +1,198 @@
+[
+  {
+    "name": "Claude-3.7-Sonnet",
+    "v": 40.8,
+    "lo": 39.96,
+    "hi": 41.64
+  },
+  {
+    "name": "Claude-3.7-Sonnet-4000",
+    "v": 39.46,
+    "lo": 38.63,
+    "hi": 40.29
+  },
+  {
+    "name": "GPT-4.1",
+    "v": 34.55,
+    "lo": 33.62,
+    "hi": 35.5
+  },
+  {
+    "name": "DeepSeek-R1",
+    "v": 34.52,
+    "lo": 33.68,
+    "hi": 35.37
+  },
+  {
+    "name": "DeepSeek-V3-0324",
+    "v": 32.89,
+    "lo": 32.07,
+    "hi": 33.72
+  },
+  {
+    "name": "o4-mini-high",
+    "v": 28.99,
+    "lo": 27.97,
+    "hi": 30.02
+  },
+  {
+    "name": "Llama-3.1-405B-Instruct",
+    "v": 28.4,
+    "lo": 27.46,
+    "hi": 29.36
+  },
+  {
+    "name": "o4-mini-low",
+    "v": 27.77,
+    "lo": 26.77,
+    "hi": 28.78
+  },
+  {
+    "name": "Qwen2.5-72B-Instruct",
+    "v": 27.61
+  },
+  {
+    "name": "Qwen2.5-32B-Instruct",
+    "v": 23.76
+  },
+  {
+    "name": "Qwen2.5-14B-Instruct",
+    "v": 20.75
+  },
+  {
+    "name": "OLMo-2-0325-32B-DPO",
+    "v": 19.8
+  },
+  {
+    "name": "Gemma-3-12B-IT",
+    "v": 18.62
+  },
+  {
+    "name": "Gemma-3-27B-IT",
+    "v": 18.33
+  },
+  {
+    "name": "OLMo-2-0325-32B-Instruct",
+    "v": 18.32
+  },
+  {
+    "name": "Llama-3.1-70B-Instruct",
+    "v": 16.56
+  },
+  {
+    "name": "OLMo-2-0325-32B",
+    "v": 15.9
+  },
+  {
+    "name": "Llama-3.1-Minitaur-8B",
+    "v": 14.5
+  },
+  {
+    "name": "OLMo-2-1124-13B",
+    "v": 13.83
+  },
+  {
+    "name": "Qwen2.5-72B",
+    "v": 13.34
+  },
+  {
+    "name": "Qwen2.5-32B",
+    "v": 12.27
+  },
+  {
+    "name": "Qwen2.5-14B",
+    "v": 11.92
+  },
+  {
+    "name": "OLMo-2-0325-32B-SFT",
+    "v": 11.28
+  },
+  {
+    "name": "OLMo-2-1124-13B-Instruct",
+    "v": 9.59
+  },
+  {
+    "name": "OLMo-2-1124-13B-DPO",
+    "v": 9.42
+  },
+  {
+    "name": "Qwen2.5-3B",
+    "v": 8.84
+  },
+  {
+    "name": "Qwen2.5-7B",
+    "v": 8.75
+  },
+  {
+    "name": "Llama-3.1-Centaur-70B",
+    "v": 8.54
+  },
+  {
+    "name": "Gemma-3-12B-PT",
+    "v": 7.66
+  },
+  {
+    "name": "Qwen2.5-7B-Instruct",
+    "v": 6.36
+  },
+  {
+    "name": "Gemma-3-27B-PT",
+    "v": 5.53
+  },
+  {
+    "name": "Qwen2.5-1.5B",
+    "v": 5.34
+  },
+  {
+    "name": "Llama-3.1-8B",
+    "v": 4.12
+  },
+  {
+    "name": "OLMo-2-1124-7B",
+    "v": 2.56
+  },
+  {
+    "name": "Llama-3.1-70B",
+    "v": 1.21
+  },
+  {
+    "name": "Llama-3.1-8B-Instruct",
+    "v": -0.15
+  },
+  {
+    "name": "Gemma-3-4B-PT",
+    "v": -0.65
+  },
+  {
+    "name": "Gemma-3-4B-IT",
+    "v": -1.91
+  },
+  {
+    "name": "Qwen2.5-0.5B",
+    "v": -3.0
+  },
+  {
+    "name": "OLMo-2-1124-7B-SFT",
+    "v": -11.36
+  },
+  {
+    "name": "Qwen2.5-3B-Instruct",
+    "v": -12.04
+  },
+  {
+    "name": "Gemma-3-1B-PT",
+    "v": -16.17
+  },
+  {
+    "name": "OLMo-2-1124-7B-DPO",
+    "v": -19.62
+  },
+  {
+    "name": "OLMo-2-1124-13B-SFT",
+    "v": -20.54
+  },
+  {
+    "name": "OLMo-2-1124-7B-Instruct",
+    "v": -21.36
+  }
+]

@@ -97,7 +97,11 @@ struct PaywallFlowContainer: View {
     var flowID: String = "onboarding"
     @State private var step: PaywallStep = .planSelection
     /// 0 entry, 1 compare, 2 reminder, 3 = plan cards (existing view). Close at any point = stay free.
-    @State private var intro = 0
+    /// Plans first (2026-12-19 P0): the paywall opens on the real RevenueCat plan
+    /// cards so products load and are selectable on arrival. The former intro
+    /// steps (Premium/Free entry, compare, 3-day trial reminder) sat in front of
+    /// the plans; production users left there and no product load was recorded.
+    @State private var intro = 3
     @EnvironmentObject private var appState: AppState
 
     var body: some View {
@@ -109,11 +113,14 @@ struct PaywallFlowContainer: View {
                 PaywallPrimerStepView(next: { step = .planSelection })
                     .transition(.opacity)
             case .planSelection where intro == 0:
-                PaywallEntryStepView(onPremium: { intro = 1 }, onFree: onDismiss).transition(.opacity)
+                PaywallEntryStepView(onPremium: { intro = 1 }, onFree: onDismiss)
+                    .onAppear { V13Analytics.paywallStage(.entry, flowID: flowID) }.transition(.opacity)
             case .planSelection where intro == 1:
-                PaywallCompareStepView(next: { intro = 2 }).transition(.opacity)
+                PaywallCompareStepView(next: { intro = 2 })
+                    .onAppear { V13Analytics.paywallStage(.compare, flowID: flowID) }.transition(.opacity)
             case .planSelection where intro == 2:
-                PaywallReminderStepView(next: { intro = 3 }).transition(.opacity)
+                PaywallReminderStepView(next: { intro = 3 })
+                    .onAppear { V13Analytics.paywallStage(.reminder, flowID: flowID) }.transition(.opacity)
             case .planSelection:
                 PaywallVariantBView(
                     variant: "b",
@@ -121,6 +128,7 @@ struct PaywallFlowContainer: View {
                     onDismiss: onDismiss,
                     flowID: flowID
                 )
+                    .onAppear { V13Analytics.paywallStage(.plans, flowID: flowID) }
                 .transition(.opacity)
             }
 
@@ -148,6 +156,9 @@ struct PaywallFlowContainer: View {
         // the shared motion token instead of teleporting (AUDIT §8).
         .animation(AppMotion.move, value: step)
         .animation(AppMotion.move, value: intro)
+        // Start the real RevenueCat offering fetch as soon as the paywall
+        // container appears, so the plan cards are ready when they render.
+        .task { _ = await SubscriptionManager.shared.refreshOfferings() }
         .analyticsScreen(.paywall, flowID: flowID)
     }
 }

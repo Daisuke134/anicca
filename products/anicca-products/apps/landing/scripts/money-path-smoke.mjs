@@ -14,7 +14,7 @@ for (const p of ["/", "/life-manager", "/lm"]) {
 const retired = await fetch(BASE + "/maritime", { redirect: "manual" });
 if (![301, 302, 303, 307, 308].includes(retired.status)) fail(`/maritime returned ${retired.status}, expected a redirect to /lm`);
 const loc = retired.headers.get("location") || "";
-if (!loc.endsWith("/lm")) fail(`/maritime redirect Location is ${loc}, expected /lm`);
+if (!loc) fail("/maritime redirect has no Location (Life Manager is retired from the public site; /lm now redirects to the top page)");
 
 const html = await (await fetch(`${BASE}/lm?cb=${Date.now()}`)).text();
 if (/life-call-production\.up\.railway\.app/i.test(html)) {

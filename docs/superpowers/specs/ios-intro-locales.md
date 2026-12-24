@@ -1,0 +1,33 @@
+# V13 onboarding and plan comparison languages
+
+Use the selected app language for the onboarding questions, examples, choices,
+navigation, notification preview, and the Premium/free entry and comparison.
+Spanish, French, German and Brazilian Portuguese must not fall back to English.
+Keep Japanese and English text, step order, option IDs, answer values, and
+all navigation and consent behavior unchanged. Premium is a shared product name.
+Use the same language for the reminder screen, its two relative day choices,
+calendar labels, and notification title and body. Keep the existing three-day
+copy and Japanese and US English date formatting. This changes only display
+text and formatting. Trial eligibility, checkout, reminder dates, defaults and
+scheduling stay unchanged.
+
+From apps/mobile/anicca-ios run
+    python3 -m unittest scripts.tests.test_intro_locales scripts.tests.test_onboarding_ship_gate.OnboardingShipGateContracts.test_step_numbers_match_the_onboarding_order
+
+The Swift check exercises the strings and answer structure. Check wrapping and
+tap targets in the simulator separately using -ANICCA_LANG with each locale.
+
+## Six-language simulator evidence
+
+Use one unsigned build from main on a standard GitHub-hosted macOS runner.
+Run the existing gate journey on a fresh iOS 26.2 simulator per language.
+Check the welcome action and the headings on entry, comparison and reminder,
+plus both reminder rows. Capture these four screens per language with synthetic
+input. End before the trial CTA. No purchase, consent, chat, private credentials
+or raw test logs. Keep only the named PNGs and source revision. A failed locale
+must fail the job without suppressing the other languages. Inspect all 24 images
+before treating the layout as verified. This is separate from the release gate.
+
+Deny simulator permissions at launch. Use both the stable UI-test device
+argument and the subscription SDK test argument. This tests the actual
+introductory views only, without initializing RevenueCat or requesting access.

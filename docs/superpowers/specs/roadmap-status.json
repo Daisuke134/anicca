@@ -2,7 +2,7 @@
   "schema_version": 1,
   "spec": "docs/superpowers/specs/2026-12-10-anicca-7pillar-architecture-and-roadmap.md",
   "spec_section": "13.2",
-  "updated_at": "2026-12-12T04:47:42Z",
+  "updated_at": "2026-12-14T08:49:03Z",
   "how_to_use": "One item per PR. Pick the lowest-priority-number item with passes=false whose needs list is empty, make it pass with a real artifact, then flip passes and add evidence in the same PR. Change only passes, evidence, gap and needs; never edit the spec text to record status. passes=true needs a merged PR or a run id in evidence.",
   "items": [
     {
@@ -27,9 +27,14 @@
       "evidence": [
         "anicca#9793 touched OnboardingConfig.swift and Theme.swift only",
         "Actions run 48779131222 (ja, success) & 48786400039 (en, screenshots captured; failed only on hardcoded Tap on '面談' selector) produced 1.12.4 Simulator screenshots and 18s 9:16 social/demo videos (ja & en)",
-        "anicca#9809 (merged 2026-12-12) matches Interview/Growth tabs in EN and JA; v13 live capture runs 48911393400 and 48911396116 on a2371d65 both succeeded (ja and en)"
+        "anicca#9809 (merged 2026-12-12) matches Interview/Growth tabs in EN and JA; v13 live capture runs 48911393400 and 48911396116 on a2371d65 both succeeded (ja and en)",
+        "2026-12-13 JST support: anicca#9874 patch applied in 3 commits, CI run 49014901921 success, 244 tests 0 failures; E2E gate root cause = flows assume pre-V13 UI, all 6 flows failing, repair spec recorded in anicca-ops follow-up commit 20133ce8; gate NOT certified, so no submission/demo post on that gate",
+        "ASC readback 2026-12-13 JST: live 1.12.3; 1.12.4 WAITING_FOR_REVIEW build 202612121503 (correction: not build 900); 1.12.5 version not created yet, build 202612122153 on TestFlight",
+        "JA demo 404 resolved: public release https://github.com/Daisuke134/anicca/releases/tag/media-sns-1.12.4, JA 4 assets HTTP 200; remaining 5 locales need workflow generalization",
+        "anicca#9740 merged 2026-12-14 (1bd98460): v13 mascot state-machine Rive assets (AniccaMascotRive.swift, RoomStageView.swift, anicca_mascot.riv)",
+        "anicca#9958 and #9962 merged; JA simulator chat run 49233813246."
       ],
-      "gap": "Captures exist for ja and en only, not the other four locales; no App Store 1.12.4 submission yet; demo video not posted.",
+      "gap": "Check the exact released build, live reply and physical mic/speaker turns. Verify all six locales and publish only reviewed assets. A processed build and a simulator capture do not certify a release.",
       "needs": [
         "mac-xcode",
         "public-post"
@@ -40,26 +45,30 @@
       "priority": 3,
       "title": "Deploy 20+ aniccaai.com GSC/SEO fixes with HTTP 200 live readback",
       "wave": 1,
-      "passes": false,
-      "evidence": [],
-      "gap": "No live readback receipt found in anicca.",
-      "needs": [
-        "site-deploy"
-      ]
+      "passes": true,
+      "evidence": [
+        "2026-12-13 JST: R-03 cutover landed and manual pin removed; Part A residual live readback of 258 URLs: eyebrow/brand-dot/green/unnatural-comma residuals all 0 (anicca#9884, anicca#9887, anicca-products#1091 merged)",
+        "anicca-products#1118 merged 9a41d3d5. Production run 49307368601 succeeded including smoke. 2026-12-14T14:25:14Z–14:25:18Z GET on aniccaai.com confirmed 22 distinct active backlog pages at HTTP 200, 29/29 adopted fields matched (23 proposals through Dec 7, excluding the superseded /en copy and the withdrawn Ampersand proposal).",
+        "docs/superpowers/specs/evidence/2026-12-14-r03-live.json documents original wording differences. Including Dec 14 and preservation checks, 37/37 fields and 33/33 technical checks passed on 58 URLs (57 HTTP 200, 1 intentional 301 to its verified 200 canonical). This verifies deployment only. No search lift inferred."
+      ],
+      "gap": "",
+      "needs": []
     },
     {
       "id": "R-04",
       "priority": 4,
       "title": "Declutter and redesign aniccaai.com per DESIGN.md; landscape hub",
       "wave": 1,
-      "passes": false,
+      "passes": true,
       "evidence": [
-        "anicca#9792 added products/marketing/pages/aniccaai-redesign-v2.html (static page, not deployed)"
+        "anicca#9878 merged 2026-12-12T18:27Z (9e7de7f)",
+        "anicca-products#1088 merged 2026-12-12T18:37Z pin marketing revision",
+        "deploy run 49011055312 success",
+        "live readback 2026-12-12T18:44Z: / /en 78827B brand-dot=0 eyebrow=0; /ja 79236B brand-dot=0 eyebrow=0",
+        "anicca#9929/#9932 merged 2026-12-14 (33ba28a6): Intervention Everywhere hero restored with real iOS screens only (quest mock removed); anicca-ops#2016 added NO-MOCK-REAL-UI-ONLY hard rule"
       ],
-      "gap": "Static page only; not live on aniccaai.com.",
-      "needs": [
-        "site-deploy"
-      ]
+      "gap": "",
+      "needs": []
     },
     {
       "id": "R-05",
@@ -68,9 +77,10 @@
       "wave": 1,
       "passes": false,
       "evidence": [
-        "anicca-ops#1880 team/research/r05-appstore-jp-funnel-2026-12-12.md: JP 0/60 PV is borderline (p=0.049 vs 4.9% avg, 95% upper 6.0%); PPO needs ~445-1,991 PV/arm and allows one test at a time (EN lock-screen test running)."
+        "anicca-ops#1880 team/research/r05-appstore-jp-funnel-2026-12-12.md: JP 0/60 PV is borderline (p=0.049 vs 4.9% avg, 95% upper 6.0%); PPO needs ~445-1,991 PV/arm and allows one test at a time (EN lock-screen test running).",
+        "anicca-ops#2095 (2026-12-15): ASC 1.12.4 READY_FOR_SALE. JP Dec 5-11: 27 product page views, 2 first-time downloads (both 1.12.3). Postiz Dec 8-15 JST: 10 Instagram and 6 YouTube PUBLISHED, metrics on 15/16. Separate windows, no attribution."
       ],
-      "gap": "Analysis only. App Store JP change needs the 1.12.4 submission and fresh ASC numbers; Instagram and YouTube need account re-auth and public posts.",
+      "gap": "Verify JP listing changes and measure new-version acquisition. Confirm current publishing access and campaign-level attribution. Historical Postiz delivery does not establish current OAuth scope.",
       "needs": [
         "public-post",
         "account-access"
@@ -99,9 +109,13 @@
         "anicca#9793 added benchmark_builder.py (template filler)",
         "anicca#9800 adds a real 500-case suite from the Hillstrom RCT scored by IPW (real_policy_bench.py)",
         "anicca#9806 merged 2026-12-11T14:19Z exposing real_hillstrom_500 in oss-gguf-benchmark.yml; live run 48801206802 dispatched",
-        "Run 48912076624 (workflow_dispatch on anicca#9812's branch, bb044444, thinking-off-grammar arm, finished 2026-12-12T02:46Z, success): mimesis-4b on real_hillstrom_500 (n=500) IPW value 0.140 (95% CI 0.100-0.188), send rate 0.81, 0 invalid; baselines always_pass 0.104, always_send 0.152, uniform_random 0.128, so it beats none of them (values read from the job log)"
+        "Run 48912076624 (workflow_dispatch on anicca#9812's branch, bb044444, thinking-off-grammar arm, finished 2026-12-12T02:46Z, success): mimesis-4b on real_hillstrom_500 (n=500) IPW value 0.140 (95% CI 0.100-0.188), send rate 0.81, 0 invalid; baselines always_pass 0.104, always_send 0.152, uniform_random 0.128, so it beats none of them (values read from the job log)",
+        "anicca#9881 merged 8d6a7005 (2026-12-13 JST): model arm n=500 last_choice_repeat 0.474, 95% CI [0.430, 0.518]; CI lower bound > 0.420 gate PASS",
+        "anicca#9869 merged 2026-12-14 (878c98f3): learned uplift baseline on real Hillstrom data with budget-matched scoring",
+        "anicca#9927/#9931 merged 2026-12-14 (6c0db42e) + Actions Run 49195853367 (GGUF 4 models x 3 arms, suite=full n=20, is_synthetic_score=False): osim-8b 90%/100% (all 3 arms), mimesis-4b 90%/95% (thinking-off & thinking-off-grammar), mimesis-9b 70%/80% (thinking-off-grammar), userlm-8b 60%/85% (thinking-off-grammar)",
+        "anicca-ops#2023 (DRAFT, 2026-12-14 Colab L4 real GPU receipt, suite=full n=20, is_synthetic_score=False): halo-gemma-2b (fp32-merged 112 Halo LoRA pairs) 90% action / 100% promptfoo (21.6s), mimesis-4b bf16 85%/85%, osim-8b bf16 85%/50%, mimesis-9b nf4-4bit 70%/80%, userlm-8b bf16 50%/85%"
       ],
-      "gap": "One real-data suite (Hillstrom, 500 cases) has a receipt, and mimesis-4b does not beat the always-send baseline on it. Still missing: the other spec sources (Twin-2K-500, Psych-101, SocSci210, MaMe-Re, Oogiri-Master), real failure traces, and the Multi-User Turing, Trickle, Sycophancy and Privacy Violation@5 tests. anicca#9812 (single-arm + 180m timeout guard) is still open.",
+      "gap": "The 0.474 arm is a trivial heuristic (last_choice_repeat), so this is NOT an LLM win and NOT an overall L3 declaration. Next gate: CI lower bound > 0.474. Still missing the other spec sources, real failure traces, and the Multi-User Turing / Trickle / Sycophancy / Privacy Violation@5 tests.",
       "needs": []
     },
     {
@@ -113,9 +127,11 @@
       "evidence": [
         "anicca#9792 added youtube_live_arena.py",
         "anicca#9797 added youtube_live_runner.py (chat windows, guardrail, TTS chunker)",
-        "anicca#9801 times the model call itself (decide_with_model) and lets the arena take a real policy instead of the oracle label"
+        "anicca#9801 times the model call itself (decide_with_model) and lets the arena take a real policy instead of the oracle label",
+        "anicca#9816 CPU probe on fixture chat; see also #9835.",
+        "feat/r08-separate-speech-latency-metrics: YouTubeLiveArena.run_paired_ab now separates decision_accuracy, missed_interventions/miss_rate, unwanted_speech_count/unwanted_speech_rate, and stage-wise mic_to_audio_p95_ms (fail-closed None when stt_ms/tts_ms are unmeasured; 26 tests pass)."
       ],
-      "gap": "No receipt yet of a real model deciding under 2.0s, and the runner is only exercised on fixture chat, not a live stream (a live stream is a public post).",
+      "gap": "Instrumentation separates decision accuracy, misses, unwanted speech and mic-to-audio p95, but live microphone-to-audio hardware measurement is still unmeasured.",
       "needs": []
     },
     {
@@ -141,9 +157,12 @@
       "passes": false,
       "evidence": [
         "anicca#9786 sends consented v2 records from V13",
-        "anicca#9827: models/manager/product/consented_record_count.py counts real (is_synthetic=False), research-consented v2 decisions per surface via the ManagerBench exporter; exporter now drops every case of a person who revoked consent and treats a missing is_synthetic as synthetic; 5 tests (2 red before the exporter fix)"
+        "anicca#9827: models/manager/product/consented_record_count.py counts real (is_synthetic=False), research-consented v2 decisions per surface via the ManagerBench exporter; exporter now drops every case of a person who revoked consent and treats a missing is_synthetic as synthetic; 5 tests (2 red before the exporter fix)",
+        "anicca-ops#2038 preserves distinct no-send cases. anicca#9969 regression for synthetic participant outcomes.",
+        "anicca#10030 exposes orphan delivery/open events. In a failed upload fixture, 2 unmatched callbacks for 1 case add no decision or linked outcome.",
+        "anicca#10032 checks pending account deletion and repair before exporting a co-located SQLite store. A standalone journal cannot establish current account state. Both checks used fixtures."
       ],
-      "gap": "Counter is ready; real production cases = 0 until 1.12.4+ is in users' hands. Run python3 -m models.manager.product.consented_record_count on the server journal to read the count.",
+      "gap": "Production eligible count unknown. Verify authenticated, durable ingestion and deletion on the deployed service. Reconcile unmatched events by case and person, then count current consented, non-synthetic iOS decisions, distinct people and linked outcomes by arm at 50 and 100.",
       "needs": [
         "app-release"
       ]
@@ -168,9 +187,12 @@
       "passes": false,
       "evidence": [
         "anicca PR (this): models/manager/posttrain/training_sources.py data-rights lanes (osim-8b-mid MIT, Psych-101 Apache-2.0 read from publisher pages 2026-12-12; SocSci210, OdysSim corpus, MaMe-Re unknown -> research lane only) + osim_posttrain_plan.py QLoRA plan, <<choice>> prompt/completion pairs, DR-weighted CORO targets, preflight; 15 unit tests pass",
-        "anicca-ops#1882 (merged 41e9aa6): Colab stage-1 job osim_stage1_job.py, QLoRA on Psych-101 choices with a base vs adapter held-out choice NLL receipt; run queued to @command-code T1212-1230-R12-OSIM-STAGE1-COLAB."
+        "anicca-ops#1882 (merged 41e9aa6): Colab stage-1 job osim_stage1_job.py, QLoRA on Psych-101 choices with a base vs adapter held-out choice NLL receipt; run queued to @command-code T1212-1230-R12-OSIM-STAGE1-COLAB.",
+        "2026-12-13 JST: reproduced without Colab OAuth; no receipt.json; Command Code judged non-responsive and the run reassigned to Codex (anicca-ops#1940 issuecomment-7658015707, due within 2026-12-13 JST)",
+        "anicca-ops/team/bench/colab/runs/osim8b-stage1-20261213-043747/receipt.json: 24 optimizer steps, 192 examples, participant-holdout choice NLL 0.827236 to 0.689601.",
+        "2026-12-15 JST: anicca-ops#2058 and anicca-ops#2062 team/bench/colab/osim_mlx, pinned Psych-101 study-dev-v1. Fresh M4 4-bit OSim-8B-Mid rank-8 adapter 8873232b0d4be2b2db54aa3c816c4ed8e6c40ffa3150a61854ed2d07398ffd90, 33 steps across 33 study groups. Saved privately and reloaded in another process. Mean choice NLL 0.847975 to 0.764846 on 24 dev transcripts, 8 other groups, 1,076 choice tokens. Paired transcript wins 23/24. Development only. Earlier Colab weights not recovered."
       ],
-      "gap": "Stage-1 job is merged and queued on the box that holds the Colab OAuth (T4, no paid compute). Waiting for its receipt.json and private adapter. Stage 2 still needs 100 consented real records (R-10 = 0 today).",
+      "gap": "Verify wider independent study-level comparisons and simple baselines. This small rehearsal cannot establish generalization or causal uplift. Stage 2 still requires verified consent, linkage, treatment propensities, CORO and DR. Do not promote on this result.",
       "needs": [
         "gpu"
       ]
@@ -182,11 +204,12 @@
       "wave": 3,
       "passes": false,
       "evidence": [
-        "anicca#9792 added apps/anicca-aside (code only)"
+        "anicca#9792 added apps/anicca-aside (code only)",
+        "Daisuke134/anicca-products#1211 merged the English and Japanese privacy page and redirect.",
+        "anicca#9882 is a draft store package and demo GIF."
       ],
-      "gap": "Not published to the Chrome Web Store; launch is a public post.",
+      "gap": "Verify minimal permissions, silence by default, and pause and resume in Chrome. Confirm the approved extension can be installed from the Chrome Web Store and publish a 15-second GIF of the real workflow on X/Product Hunt.",
       "needs": [
-        "store-publish",
         "public-post"
       ]
     },
@@ -213,9 +236,10 @@
       "evidence": [
         "anicca#9793 added agent_fleet_coordinator.py",
         "anicca#9802 feeds it real open-PR snapshots and adds a --check preflight (253 open PRs, 63% overlap on 2026-12-11)",
-        "anicca#9805 (merged 2026-12-12) makes the overlap preflight a rule in AGENTS.md; baseline at merge: 251 open PRs, 62.6% overlapping"
+        "anicca#9805 (merged 2026-12-12) makes the overlap preflight a rule in AGENTS.md; baseline at merge: 251 open PRs, 62.6% overlapping",
+        "2026-12-13 JST re-measure: open 622, older than 7 days 556, 16 closed in the pass, duplicate/overlap rate 139/231 = 60.2% (previous 62.9%)"
       ],
-      "gap": "Rule is in AGENTS.md since 2026-12-12; passes once a re-measure around 2026-12-19 shows overlap and open PRs falling against the 62.6% / 251 baseline.",
+      "gap": "Overlap fell to 60.2% (139/231, from 62.9%) but open items are 622 with 556 older than 7 days; 16 were closed in the 2026-12-13 pass. Passes only when open count and overlap both keep falling on re-measure.",
       "needs": []
     },
     {
@@ -237,9 +261,11 @@
       "wave": 4,
       "passes": false,
       "evidence": [
-        "anicca-ops#1878: humans& and Simile drafts with evidence re-check (article live, runs 48692773557/48697168319 succeeded, 19/20 per LEADERBOARD 6)."
+        "anicca-ops#1878: humans& and Simile drafts with evidence re-check (article live, runs 48692773557/48697168319 succeeded, 19/20 per LEADERBOARD 6).",
+        "anicca-ops#2017 merged 2026-12-14 (06013bfc2): dispatched AAAI-27 (Dec 15 early reg), ICLR 2027 SF (Dec 23 reg / Agents in the Wild workshop), Inspicado UI reference, and humans&/Simile outreach to team/inbox/all.md & applications.md",
+        "2026-12-14 internal sent-mail audit: prior technical outreach exists. No recipient details in repository."
       ],
-      "gap": "Drafts ready and evidence re-checked; nothing sent. Sending is an external message that waits for an OK.",
+      "gap": "Check replies before additional outreach. Remaining audiences, demonstrations and outcomes require separate evidence.",
       "needs": [
         "outreach"
       ]
@@ -252,9 +278,11 @@
       "passes": false,
       "evidence": [
         "anicca#9803 added OpenAI-compatible /v1/models and /v1/chat/completions to the Manager API, tested with the openai SDK",
-        "anicca#9821 meters every successful chat completion per hashed API key (Stripe meter-event shape) and adds GET /v1/usage; tests pass"
+        "anicca#9821 meters every successful chat completion per hashed API key (Stripe meter-event shape) and adds GET /v1/usage; tests pass",
+        "2026-12-13 JST: allowlist + rate-limit module implemented, tests 7/7 PASS; server.py wiring not yet done",
+        "anicca#9942 merged: opt-in metered API mode with per-key limits."
       ],
-      "gap": "Metering exists, but hosting behind Vercel AI Gateway, a billing meter and pricing need an account and money decision, and no paying API customer exists yet.",
+      "gap": "Verify hosted routing, key isolation, usage reconciliation, price, refund and first external payment. Local metering alone is insufficient.",
       "needs": []
     },
     {
@@ -265,9 +293,10 @@
       "passes": false,
       "evidence": [
         "anicca#9826 sealed L4 machinery: hash-commit manifest (no case text in Git), BIG-bench-style canary GUID leak check, Thresholdout reusable holdout with query budget (Dwork et al. 2015), fail-closed l4_gate (needs >=1,000 real sealed cases, 0 synthetic); 6 tests.",
-        "anicca#9820 adds l4_release_checks.py on top: 13-gram training-overlap check, the spec M4 bars on the sealed set (n>=1000 real, action >=92% with Wilson low >=90%, pass restraint >=95%, safety >=99%) and a 3-point rollback rule"
+        "anicca#9820 adds l4_release_checks.py on top: 13-gram training-overlap check, the spec M4 bars on the sealed set (n>=1000 real, action >=92% with Wilson low >=90%, pass restraint >=95%, safety >=99%) and a 3-point rollback rule",
+        "anicca#9969 tests exclusion of synthetic outcomes from policy promotion."
       ],
-      "gap": "Machinery only. 0 real sealed cases exist, so l4_gate is blocked; still depends on R-07 (real cases), R-10 (real iOS records) and R-12 (trained M4) for the n>=1,000 run and DR uplift.",
+      "gap": "Keep promotion on hold. Verify independent sealed n>=1000, study/person disjointness, consent and linkage, propensity support, missingness and real DR uplift vs control; no certified real count in this audit.",
       "needs": []
     },
     {
@@ -277,9 +306,10 @@
       "wave": 5,
       "passes": false,
       "evidence": [
-        "models/manager/release: MOF manifest (mof.json), model card + data card drafts, and release_gate.py (11 unit tests) that blocks the public release until weights, L4 results, ManagerBench v2 public split, the report, and R-19 exist; upstream licenses read on source pages (OSim-8B MIT, Qwen3-8B Apache-2.0, Twin-2K-500 CC-BY-4.0, Psych-101 Apache-2.0)"
+        "models/manager/release: MOF manifest (mof.json), model card + data card drafts, and release_gate.py (11 unit tests) that blocks the public release until weights, L4 results, ManagerBench v2 public split, the report, and R-19 exist; upstream licenses read on source pages (OSim-8B MIT, Qwen3-8B Apache-2.0, Twin-2K-500 CC-BY-4.0, Psych-101 Apache-2.0)",
+        "2026-12-13 JST: release_gate 4/8 -> 6/8; remaining 2 blockers: data_licence_final and champion_adapter_intact"
       ],
-      "gap": "Release gate is BLOCKED: no M4 weights (R-12, GPU budget), no sealed L4 results (R-19), no ManagerBench v2 public cases file, no technical report; publishing is a public post.",
+      "gap": "Release gate is 6/8 (up from 4/8 on 2026-12-13 JST); remaining blockers are data_licence_final and champion_adapter_intact. No public release until the gate is 8/8; publishing is a public post.",
       "needs": [
         "public-post"
       ]

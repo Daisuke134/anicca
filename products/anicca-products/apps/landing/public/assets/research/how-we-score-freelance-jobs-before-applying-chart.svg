@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420">
+<rect width="900" height="420" fill="#ffffff"/>
+<text x="30" y="40" font-family="sans-serif" font-size="22" fill="#111111" font-weight="bold">Our proposal funnel, measured (21-25 Nov 2026)</text>
+<rect x="30" y="80" width="640" height="36" fill="#14213d"/><text x="30" y="70" font-family="sans-serif" font-size="16" fill="#111111">Lancers proposals under management: 630</text>
+<rect x="30" y="150" width="96" height="36" fill="#fca311"/><text x="140" y="174" font-family="sans-serif" font-size="16" fill="#111111">Deadline-watchdog items in latest scan: 42 (of 43 matched)</text>
+<rect x="30" y="220" width="30" height="36" fill="#2a9d8f"/><text x="70" y="244" font-family="sans-serif" font-size="16" fill="#111111">Orders from that funnel: 2 — escrowed &#165;32,500, not yet revenue</text>
+<rect x="30" y="290" width="16" height="36" fill="#e63946"/><text x="56" y="314" font-family="sans-serif" font-size="16" fill="#111111">Fastest documented purchase reply: 8 minutes (Coconala, 28 Oct 2026)</text>
+<text x="30" y="390" font-family="sans-serif" font-size="14" fill="#555555">Sources: client-work revenue sweep (21 Nov 2026) and fast-response log, read 25 Nov 2026.</text>
+</svg>

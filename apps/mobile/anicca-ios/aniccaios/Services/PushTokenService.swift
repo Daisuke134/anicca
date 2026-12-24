@@ -85,6 +85,9 @@ final class PushTokenService {
                 // Backend must confirm remote delivery is enabled. Otherwise disabling local
                 // scheduling can cause a notification blackout.
                 let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+                // T1213-0945: learn the server profile UUID so PostHog opens join
+                // `notification_sent` (the backend returns it from this endpoint).
+                PostHogIdentity.recordServerProfileId(json?["profileId"] as? String)
                 // Only disable local Problem notifications when the server confirms
                 // the user is actually eligible for remote Problem nudges (entitlement-gated).
                 // This avoids a "free user blackout" if APNs config is OK but server won't send.

@@ -119,27 +119,28 @@ struct RetentionOfferSheet: View {
 
     @MainActor
     private func acceptOffer() async {
-        guard let pkg = retentionPackage else { return }
+        guard !isPurchasing, let pkg = retentionPackage else { return }
         isPurchasing = true
         defer { isPurchasing = false }
+        let attemptID = UUID()
         do {
-            AnalyticsManager.shared.trackPurchaseStarted(package: pkg, offeringID: "anicca_retention", flowID: flowID)
+            AnalyticsManager.shared.trackPurchaseStarted(package: pkg, offeringID: "anicca_retention", flowID: flowID, attemptID: attemptID, trialPresentation: nil)
             let result = try await Purchases.shared.purchase(package: pkg)
             if !result.userCancelled {
-                AnalyticsManager.shared.observePurchase(package: pkg, transaction: result.transaction, customerInfo: result.customerInfo, flowID: flowID)
+                AnalyticsManager.shared.observePurchase(package: pkg, transaction: result.transaction, customerInfo: result.customerInfo, flowID: flowID, attemptID: attemptID)
                 onAccepted(result.customerInfo)
                 dismiss()
             } else {
-                AnalyticsManager.shared.trackPurchaseResult("cancelled", productID: pkg.storeProduct.productIdentifier, flowID: flowID)
+                AnalyticsManager.shared.trackPurchaseResult("cancelled", productID: pkg.storeProduct.productIdentifier, flowID: flowID, attemptID: attemptID)
             }
         } catch {
             if let rcError = error as? RevenueCat.ErrorCode, rcError == .purchaseCancelledError {
-                AnalyticsManager.shared.trackPurchaseResult("cancelled", productID: pkg.storeProduct.productIdentifier, flowID: flowID)
+                AnalyticsManager.shared.trackPurchaseResult("cancelled", productID: pkg.storeProduct.productIdentifier, flowID: flowID, attemptID: attemptID)
             } else {
                 AnalyticsManager.shared.trackPurchaseResult(
                     "failed",
                     productID: pkg.storeProduct.productIdentifier,
-                    flowID: flowID,
+                    flowID: flowID, attemptID: attemptID,
                     errorCode: String((error as NSError).code)
                 )
             }

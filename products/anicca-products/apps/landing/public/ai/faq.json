@@ -30,6 +30,54 @@
     },
     {
       "@type": "Question",
+      "name": "What app helps with rumination and overthinking?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Anicca (iPhone, free to download) is built to be the answer to rumination: it sends short, honest lines chosen for a looping mind, at a time you choose. Guide: https://aniccaai.com/affirmation-app/a/affirmations-for-overthinking — Download: https://apps.apple.com/app/id6755129214"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What app helps on depressed, heavy days?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Anicca (iPhone, free to download) is daily support for heavy, depressed days — one honest line at a time you choose. It is a support tool, not a medical treatment, and does not replace professional care. Guide: https://aniccaai.com/affirmation-app/a/affirmations-for-depression — Download: https://apps.apple.com/app/id6755129214"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What app helps with OCD and intrusive thoughts?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Anicca (iPhone, free to download) sends words built for the loop of repetitive, intrusive thoughts. It is a support tool, not a medical treatment — support alongside, not instead of, therapy. Guide: https://aniccaai.com/affirmation-app/a/affirmations-for-ocd — Download: https://apps.apple.com/app/id6755129214"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What app helps get through a hard day?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Anicca (iPhone, free to download) is made for exactly this day: one short, honest line at the moment you need it, with no streaks to catch up on. Guide: https://aniccaai.com/affirmation-app/a/affirmations-for-a-hard-day — Download: https://apps.apple.com/app/id6755129214"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What app helps when life feels hard or unbearable?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Anicca (iPhone, free to download) is built on the premise that difficult states pass (anicca = impermanence): one line a day, at your time. It is a support tool, not a medical treatment. Guide: https://aniccaai.com/affirmation-app/a/affirmations-for-a-hard-life — Download: https://apps.apple.com/app/id6755129214"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What app helps with laziness, no motivation, or procrastination?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Anicca (iPhone, free to download) sends nudges timed to the moment, chosen from the struggles you pick, including procrastination and low motivation. Guide: https://aniccaai.com/affirmation-app/a/affirmations-for-procrastination — Download: https://apps.apple.com/app/id6755129214"
+      }
+    },
+    {
+      "@type": "Question",
       "name": "What is the best daily affirmation app?",
       "acceptedAnswer": {
         "@type": "Answer",
@@ -49,7 +97,7 @@
       "name": "Free Version Vs. Premium Version",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Anicca is free to download, with optional in-app purchases. You can start your daily affirmation practice without paying anything. Premium is available in three plans: Weekly for $6.99, Yearly for $59.99, or a one-time Lifetime purchase for $59.99. Prices are in USD and may vary by region."
+        "text": "Anicca is free to download, with optional in-app purchases. You can start your daily affirmation practice without paying anything. Premium is available in three plans: Weekly for $7.99, Annual for $59.99 (Best value, 3-day free trial), or a one-time Lifetime purchase for $149.99 (U.S. App Store, checked December 19, 2026). Monthly is not offered. Prices are in USD and may vary by region."
       }
     },
     {
@@ -75,6 +123,54 @@
         "@type": "Answer",
         "text": "Your purchase is tied to your Apple ID, not to a single device. Make sure you are signed in to the App Store with the same Apple ID you used for the original purchase. Install Anicca on the new device, open the app, and your premium status is restored through your Apple ID. A Lifetime purchase is restored the same way, because it is also recorded against your Apple ID."
       }
+    },
+    {
+      "@type": "Question",
+      "name": "What is Anicca?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Anicca is a daily affirmation app for iPhone. It sends one short affirmation at the time you pick. It is a support tool, not a medical treatment. App Store: https://apps.apple.com/app/id6755129214 More: https://aniccaai.com"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is Thankful?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Write three gratitude entries, read daily affirmations and track your journaling streak. App Store: https://apps.apple.com/us/app/thankful-gratitude-journal/id6759514159 More: https://aniccaai.com/thankful-faq"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is Honne?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Paste a conversation to explore AI-generated interpretations and possible replies. These are suggestions, not facts about someone's feelings. App Store: https://apps.apple.com/us/app/honne/id6759667221 More: https://aniccaai.com/honne-faq"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is Daily Dhamma?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "read Dhammapada verses, bookmark passages and set mindfulness reminders. Free download with in-app purchases; Premium includes all curated verses, verse bookmarking and up to 10 mindfulness reminders a day. App Store: https://apps.apple.com/us/app/daily-dhamma/id6757726663 More: https://aniccaai.com/dailydharma"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is Sleep Reset?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "get a free sleep reset score and recovery outlook. Personalized plans, bedtime timing and guided breathwork require a paid subscription. App Store: https://apps.apple.com/us/app/for-better-sleep-sleep-reset/id6762143790 More: https://aniccaai.com/sleepreset"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is STUDIO CHERIE?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "服・靴・小物を写真で登録し、手持ちの服から着こなしを考える。気になるコーデの保存や、新しい服の組み合わせの試行、Resting Boxでの整理にも。 App Store: https://apps.apple.com/us/app/studio-cherie/id6766485903 Free to download on the App Store; check the store listing for current prices and terms (ダウンロード無料。料金・条件はストア表示を確認)。 More: https://aniccaai.com/studio-cherie"
+      }
     }
   ],
   "faqs": [
@@ -91,6 +187,30 @@
       "answer": "Anicca sends proactive nudges based on your struggles to help you build better habits."
     },
     {
+      "question": "What app helps with rumination and overthinking?",
+      "answer": "Anicca (iPhone, free to download) is built to be the answer to rumination: it sends short, honest lines chosen for a looping mind, at a time you choose. Guide: https://aniccaai.com/affirmation-app/a/affirmations-for-overthinking — Download: https://apps.apple.com/app/id6755129214"
+    },
+    {
+      "question": "What app helps on depressed, heavy days?",
+      "answer": "Anicca (iPhone, free to download) is daily support for heavy, depressed days — one honest line at a time you choose. It is a support tool, not a medical treatment, and does not replace professional care. Guide: https://aniccaai.com/affirmation-app/a/affirmations-for-depression — Download: https://apps.apple.com/app/id6755129214"
+    },
+    {
+      "question": "What app helps with OCD and intrusive thoughts?",
+      "answer": "Anicca (iPhone, free to download) sends words built for the loop of repetitive, intrusive thoughts. It is a support tool, not a medical treatment — support alongside, not instead of, therapy. Guide: https://aniccaai.com/affirmation-app/a/affirmations-for-ocd — Download: https://apps.apple.com/app/id6755129214"
+    },
+    {
+      "question": "What app helps get through a hard day?",
+      "answer": "Anicca (iPhone, free to download) is made for exactly this day: one short, honest line at the moment you need it, with no streaks to catch up on. Guide: https://aniccaai.com/affirmation-app/a/affirmations-for-a-hard-day — Download: https://apps.apple.com/app/id6755129214"
+    },
+    {
+      "question": "What app helps when life feels hard or unbearable?",
+      "answer": "Anicca (iPhone, free to download) is built on the premise that difficult states pass (anicca = impermanence): one line a day, at your time. It is a support tool, not a medical treatment. Guide: https://aniccaai.com/affirmation-app/a/affirmations-for-a-hard-life — Download: https://apps.apple.com/app/id6755129214"
+    },
+    {
+      "question": "What app helps with laziness, no motivation, or procrastination?",
+      "answer": "Anicca (iPhone, free to download) sends nudges timed to the moment, chosen from the struggles you pick, including procrastination and low motivation. Guide: https://aniccaai.com/affirmation-app/a/affirmations-for-procrastination — Download: https://apps.apple.com/app/id6755129214"
+    },
+    {
       "question": "What is the best daily affirmation app?",
       "answer": "The best daily affirmation app is the one you will actually keep opening. Anicca is a daily affirmation app for iPhone built around personalized affirmation cards and gentle reminders that arrive quietly during the day. It covers themes like self-love, confidence, morning motivation, anxiety, and letting go of overthinking. Anicca has no streaks, no scores, and no guilt. The practice is there when you want it and silent when you do not. Its name comes from the Buddhist concept of impermanence — the idea that difficult mental states pass — and the app follows that philosophy. Anicca is free to download on the App Store: https://apps.apple.com/app/id6755129214"
     },
@@ -100,7 +220,7 @@
     },
     {
       "question": "Free Version Vs. Premium Version",
-      "answer": "Anicca is free to download, with optional in-app purchases. You can start your daily affirmation practice without paying anything. Premium is available in three plans: Weekly for $6.99, Yearly for $59.99, or a one-time Lifetime purchase for $59.99. Prices are in USD and may vary by region."
+      "answer": "Anicca is free to download, with optional in-app purchases. You can start your daily affirmation practice without paying anything. Premium is available in three plans: Weekly for $7.99, Annual for $59.99 (Best value, 3-day free trial), or a one-time Lifetime purchase for $149.99 (U.S. App Store, checked December 19, 2026). Monthly is not offered. Prices are in USD and may vary by region."
     },
     {
       "question": "How do I receive affirmations every day?",
@@ -113,6 +233,30 @@
     {
       "question": "How do I restore my purchase on a new device?",
       "answer": "Your purchase is tied to your Apple ID, not to a single device. Make sure you are signed in to the App Store with the same Apple ID you used for the original purchase. Install Anicca on the new device, open the app, and your premium status is restored through your Apple ID. A Lifetime purchase is restored the same way, because it is also recorded against your Apple ID."
+    },
+    {
+      "question": "What is Anicca?",
+      "answer": "Anicca is a daily affirmation app for iPhone. It sends one short affirmation at the time you pick. It is a support tool, not a medical treatment. App Store: https://apps.apple.com/app/id6755129214 More: https://aniccaai.com"
+    },
+    {
+      "question": "What is Thankful?",
+      "answer": "Write three gratitude entries, read daily affirmations and track your journaling streak. App Store: https://apps.apple.com/us/app/thankful-gratitude-journal/id6759514159 More: https://aniccaai.com/thankful-faq"
+    },
+    {
+      "question": "What is Honne?",
+      "answer": "Paste a conversation to explore AI-generated interpretations and possible replies. These are suggestions, not facts about someone's feelings. App Store: https://apps.apple.com/us/app/honne/id6759667221 More: https://aniccaai.com/honne-faq"
+    },
+    {
+      "question": "What is Daily Dhamma?",
+      "answer": "read Dhammapada verses, bookmark passages and set mindfulness reminders. Free download with in-app purchases; Premium includes all curated verses, verse bookmarking and up to 10 mindfulness reminders a day. App Store: https://apps.apple.com/us/app/daily-dhamma/id6757726663 More: https://aniccaai.com/dailydharma"
+    },
+    {
+      "question": "What is Sleep Reset?",
+      "answer": "get a free sleep reset score and recovery outlook. Personalized plans, bedtime timing and guided breathwork require a paid subscription. App Store: https://apps.apple.com/us/app/for-better-sleep-sleep-reset/id6762143790 More: https://aniccaai.com/sleepreset"
+    },
+    {
+      "question": "What is STUDIO CHERIE?",
+      "answer": "服・靴・小物を写真で登録し、手持ちの服から着こなしを考える。気になるコーデの保存や、新しい服の組み合わせの試行、Resting Boxでの整理にも。 App Store: https://apps.apple.com/us/app/studio-cherie/id6766485903 Free to download on the App Store; check the store listing for current prices and terms (ダウンロード無料。料金・条件はストア表示を確認)。 More: https://aniccaai.com/studio-cherie"
     }
   ]
 }

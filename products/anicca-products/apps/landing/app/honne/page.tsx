@@ -80,7 +80,7 @@ export default function HonneLandingEn() {
     <JsonLd data={honneFaqLd} />
     <JsonLd data={honneWebPageLd} />
     <nav className="honne-nav honne-wrap" aria-label="Honne navigation">
-      <a href="/honne" className="honne-brand"><Image src="/honne/app-icon.png" alt="" width={36} height={36} />Honne</a>
+      <a href="/honne" className="honne-brand"><Image src="/honne/app-icon.png" alt="Honne app icon" width={36} height={36} />Honne</a>
       <div className="honne-nav-links"><a href="#how-it-works">How it works</a><a href="#inside">Inside the app</a><a href="#plans">Free &amp; Premium</a><a href="#questions">FAQs</a><a href="/honne/ja" lang="ja">日本語</a></div>
     </nav>
     <section className="honne-hero honne-wrap" aria-labelledby="honne-title">

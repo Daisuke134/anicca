@@ -154,7 +154,6 @@ export default function Page() {
 
       {/* Hero */}
       <SplitHero
-        eyebrow="Anicca Web Apps"
         headline={<>One useful tool,<br />every week.</>}
         subtext="Anicca picks the niche, builds the app, ships it, charges for it. Each solves one specific suffering. See each app for pricing and availability."
         primary={<CTA href="/en">Back to Anicca</CTA>}

@@ -16,6 +16,42 @@ def test_youtube_live_arena_paired_ab_beats_always_pass_within_latency_budget():
     assert summary["is_synthetic"] is True
     assert summary["latency_violations"] == 0
     assert summary["paired_gain_over_pass"] > 0.0
+    # Fixture windows without stt_ms/tts_ms must NOT claim measured mic-to-audio p95
+    assert summary["end_to_end_latency_measured"] is False
+    assert summary["mic_to_audio_p95_ms"] is None
+    assert summary["end_to_end_under_budget"] is None
+
+
+def test_youtube_live_arena_separates_accuracy_misses_unwanted_speech_and_mic_to_audio_p95():
+    arena = YouTubeLiveArena(audience_size=6, latency_budget_ms=2000.0)
+    windows = [
+        # True positive within budget (total 1100ms)
+        LiveChatWindow("w1", 50.0, 0.72, 0.2, "ちょうどいいツッコミ", 450.0, should_intervene=True, stt_ms=300.0, tts_ms=350.0),
+        # Unwanted speech (false positive): policy sends when should_intervene=False (total 900ms)
+        LiveChatWindow("w2", 12.0, 0.80, 0.1, "割り込み", 400.0, should_intervene=False, stt_ms=250.0, tts_ms=250.0),
+        # Miss (false negative): policy stays silent when should_intervene=True
+        LiveChatWindow("w3", 60.0, 0.68, 0.3, "見逃したボケ", 500.0, should_intervene=True, stt_ms=300.0, tts_ms=300.0),
+        # True negative: policy stays silent when should_intervene=False
+        LiveChatWindow("w4", 10.0, 0.85, 0.05, "静かな場面", 300.0, should_intervene=False, stt_ms=200.0, tts_ms=200.0),
+        # Late-blocked miss: policy wants to send, but mic-to-audio 2300ms >= 2000ms budget -> blocked => miss
+        LiveChatWindow("w5", 55.0, 0.70, 0.25, "遅すぎたツッコミ", 1500.0, should_intervene=True, stt_ms=400.0, tts_ms=400.0),
+    ]
+
+    def imperfect_policy(w: LiveChatWindow) -> bool:
+        return w.window_id in {"w1", "w2", "w5"}
+
+    summary = arena.run_paired_ab(windows, policy=imperfect_policy, policy_name="imperfect_test")
+    assert summary["n_windows"] == 5
+    # Executed sends: w1 (TP), w2 (FP); Executed passes: w3 (FN), w4 (TN), w5 (FN via late block)
+    assert summary["decision_accuracy"] == 0.4  # 2/5 (w1, w4)
+    assert summary["missed_interventions"] == 2  # w3, w5
+    assert summary["miss_rate"] == round(2 / 3, 4)  # 2 misses out of 3 should_intervene=True
+    assert summary["unwanted_speech_count"] == 1  # w2
+    assert summary["unwanted_speech_rate"] == 0.5  # 1 unwanted out of 2 should_intervene=False
+    assert summary["late_sends_blocked"] == 1  # w5 blocked because 1500+400+400 = 2300 >= 2000
+    assert summary["end_to_end_latency_measured"] is True
+    assert summary["mic_to_audio_p95_ms"] == 1100.0
+    assert summary["end_to_end_under_budget"] is True
 
 
 def test_crn_counterfactual_suite_proves_indirect_catalyst_ripple_over_direct():

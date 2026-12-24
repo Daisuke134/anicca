@@ -1,5 +1,5 @@
 ---
-version: alpha
+version: 2026-12-14
 name: Anicca-Muse-design-analysis
 reference_catalog: https://github.com/VoltAgent/awesome-design-md
 reference_systems:
@@ -9,9 +9,9 @@ reference_systems:
 description: >
   Anicca's public marketing design system follows the VoltAgent/awesome-design-md
   specification, fusing Meta's Optimistic monochrome product clarity (muse.ai) with
-  Apple's gallery-first restraint. A stark #FCFCFC canvas alternates with a pure
-  #111112 obsidian cinema video stage. UI chrome is strictly monochrome (#000000
-  primary pill CTAs, #F5F5F7 neutral cards, #E9EAEB borders) with a single
+  Apple's gallery-first restraint. A stark #FCFCFC canvas alternates with a
+  #f3f2ed evidence section. Use blue (#0064d4
+  primary pill CTAs, #F5F5F7 neutral cards, #E9EAEB borders) with
   interactive blue (#0064E0 light / #4B93FF dark) reserved for links and focus
   rings. Zero decorative green gradients, zero neon badges, zero chrome clutter.
 
@@ -24,7 +24,7 @@ colors:
   stage-card: "#1a1a1d"
   stage-hairline: "rgba(255, 255, 255, 0.12)"
   ink: "#111112"
-  ink-button: "#000000"
+  ink-button: "#0064d4"
   on-ink-button: "#ffffff"
   ink-secondary: "#444950"
   ink-muted: "#5d6c7b"
@@ -59,48 +59,34 @@ motion:
 
 # Anicca Marketing Design System (`DESIGN.md`)
 
-## Overview
-Anicca's landing pages (`/`, `/en`, `/ja`) adopt the **VoltAgent/awesome-design-md** specification, benchmarked directly against `https://muse.ai` (Meta) and `apple.com`. The page reads like a calm, high-contrast museum gallery: pure white/off-white canvas (`#FCFCFC`), crisp black typography (`#111112`), generous breathing room, and a single dark obsidian video cinema stage (`#111112`) that lets real iOS product walkthroughs speak without decorative noise.
+## Image-first home, EN and JA
 
-## Colors
-- **Light Canvas & Surfaces**: `#FCFCFC` page background (flat, no radial color washes), `#FFFFFF` elevated cards, `#F5F5F7` bento cards, `#E9EAEB` hover surface.
-- **Dark Cinema Stage**: `#111112` stage container, `#1A1A1D` video tiles, `rgba(255,255,255,0.12)` subtle borders, `#FFFFFF` active chapter pill & active card ring.
-- **Typography Ink**: `#111112` primary ink, `#5D6C7B` muted secondary copy, `rgba(247,248,250,0.70)` dark-stage secondary copy.
-- **Interactive Accent**: `#0064E0` on light surfaces and `#4B93FF` on dark surfaces — used strictly for inline links, focus outlines, and subtle status cues. **Never** use green/neon card borders, green background glows, or green pill fills.
+Reference inspection on 2026-12-14 covered the Muse homepage, Boba's user survey, Ampersand's collaboration evaluation and Persimmon's behavioral tests. [Daily checklist](../../../docs/superpowers/specs/2026-12-14-home-design-evals.md) and [evidence contract](../../../docs/superpowers/specs/2026-12-14-product-evidence.md) apply together.
 
-## Typography
-- System geometric sans (`SF Pro Display` / `Inter` / `Hiragino Sans` / `Noto Sans JP`) with tight negative tracking (`-0.045em` display, `-0.04em` section headings).
-- Japanese pages (`html:lang(ja)`) use `word-break: auto-phrase` and slightly taller line-height (`1.22`) without fixed narrow character traps.
+- Keep one clear promise about loosening fixation, a concrete everyday example, the original mascot and one primary App Store action in the hero. No simulated testimonial or unsupported efficacy claim.
+- Use a light, spacious walkthrough with four localized, full-aspect product stills. Chapter links work without scripts. No autoplay or video request on page load. The optional MP4 link follows the stills.
+- Keep the voluntary study inside the app. Show simulated figures as simulations.
+- Use a warm reading surface for measurement. Use labeled bars with a shared zero, comparable scales within each chart, sample size, date, source and a plain-language limitation. Never equate a prediction error with relief.
+- Check 320–1440px and 200% zoom, keyboard, no JavaScript, focus and reduced motion. Update all three route hashes and inspect images after the next production deployment cycle.
+- Run node --test apps/landing/marketing/tests/*.test.mjs from repository root. Report pre-existing failures separately. Do not change a historical test to make a new design pass.
 
-## Layout
-- Single centered container `min(100% - 40px, 1120px)`.
-- Vertical rhythm: Sticky frosted glass header (`68px`) → Centered Rebus Hero → Obsidian 4-Up Cinema Stage (`9:16` native MP4 walkthroughs) → 2-Column Neutral Bento Grid → 3-Column Editorial Cards → Collapsible Values → Monochrome Closing CTA & Minimal Footer.
+## Product and research, December 15 JST
 
-## Elevation & Depth
-- Light chrome stays flat with `1px solid rgba(0,0,0,0.09)` hairlines; shadows appear only on primary CTAs (`0 10px 26px rgba(0,0,0,0.14)`), editorial card hover (`0 16px 42px rgba(0,0,0,0.07)`), and the dark cinema stage (`0 32px 84px rgba(0,0,0,0.22)`).
+A visitor can see four real screens by scrolling, go directly to a chapter, open the App Store or choose a walkthrough. Keep the hero centered with one blue action, open spacing and real Anicca artwork. No questionnaire, seven-day prompts, study recruitment or future release placeholders belong on the public home. Preserve dated reviews separately. Never infer relief from ratings or scenario accuracy.
 
-## Shapes
-- Buttons & pills: `999px` full pill radius (`min-height: 54px` primary CTA, `44px` touch floor on nav/chapters).
-- Stage & closing CTA container: `32px` radius (`--radius-2xl`).
-- Bento & editorial cards: `24px` radius (`--radius-xl`).
-- Video cards & device frames: `22px` / `18px` radius.
+Use a warm reading surface for research. Lead with a comparable decision task. Offer a shareable Manager model card and two illustrated studies with methods, denominators, limitations and source links. Keep the historical visit experiment collapsed and explicitly report missing GPT responses. Use original figures and Anicca assets. Check 320, 390, 768 and 1440 px widths in both languages, reduced motion, keyboard navigation, links, tracking and hashes before publishing.
 
-## Components
-1. **Muse Rebus Hero (`.landing-rebus-headline`)**: Inline circular `.mascot` avatar (`1.12em`, neutral `#F5F5F7` circle with `rgba(0,0,0,0.10)` hairline, spring hover) + staggered word-by-word rotating phrase (`.landing-rebus-phrase` / `.rebus-word`).
-2. **Primary & Secondary Pill CTAs**: `#000000` solid pill (`.store`) paired with `#FFFFFF` hairlined secondary pill (`.btn-ghost`).
-3. **Obsidian Cinema Walkthrough Stage (`.ux-showcase`)**: 4 interactive `.chapter-btn` pills (`aria-pressed="true"` renders pure `#FFFFFF` pill with `#111112` ink) synced to 4 same-origin H.264 MP4s (`-en.mp4` on `/en`, `-ja.mp4` on `/ja`).
-4. **Neutral Bento Grid & Editorial Row**: `#F5F5F7` monochrome cards with uppercase `#5D6C7B` kickers.
+### Matched GPU comparison, December 15 JST
 
-## Do's and Don'ts
-- **Do**: Keep all chrome monochrome (`#FCFCFC`, `#F5F5F7`, `#111112`, `#000000`); animate only GPU-composited `transform` and `opacity`; verify `/en` serves only `-en.mp4` and `/ja` serves only `-ja.mp4`; honor `prefers-reduced-motion: reduce`.
-- **Don't**: Never add green/neon background washes, green borders (`#1F9D58`, `#6EE7A0`, `#86EFAC`, `#DDF2E4`, `#F4FCF6`), upward/external arrow glyphs, or GitHub Release MP4 URLs.
+Keep the existing CPU ranking intact. Directly after it, show Manager v4 and its
+unadapted Qwen3-4B base on a separate scale with the same 60 English v2 scenarios.
+Show decisions and median inference in each language, no claim about relief or
+end-to-end calls. Expand to inspect six categories. NVIDIA L4 denotes the hardware.
+An independent 1,000-case evaluation is still outstanding. Reconcile the two
+receipts with the summary before publishing. Check phone and desktop widths.
 
-## Responsive Behavior
-- `<= 960px`: 4-column video grid collapses to 2 columns; 3-column editorial row stacks to 1 column.
-- `<= 680px`: 2-column bento grid and video grid stack to 1 column; secondary nav links collapse cleanly while keeping locale switcher accessible.
+## 2026-12-15 · One conversation across settings
 
-## Iteration Guide
-- Every visual update must (1) update `pages/en.html` and `pages/ja.html`, (2) recompute SHA-256 digests in `route-manifest.json`, (3) pass all landing contract tests (`node --test`), and (4) be visually verified via rendered screenshots before merging.
+Keep the iPhone action. Put the open platform story and a visual task leaderboard ahead of the long walkthrough, with direct, shareable links to both language versions of the benchmark article. Show the limits of current client support, role of Manager and its two replies plus silence, and what counts as real relief. Cover stage comedy, live streams, social, radio, podcasts, private chat, independent agents, ads, public services and companies. Use a dated metric with explicit units, or name the missing test. Never assign a host's performance to the app. Replace the old mixed-language review policy with faithful labelled translations pinned to the same original dates and storefront.
 
-## Known Gaps
-- `Optimistic VF` custom webfont is proprietary to Meta; system `SF Pro Display` / `Inter` / `Hiragino Sans` provides the closest zero-latency geometric substitute.
+Publish one ranking per comparable task and protocol. Show all entrants in the measured field, ties, sample, direction, source, leading result and failures. Keep outside reports and unmatched systems separate. Do not backfill missing results. Validate open navigation on mobile, route integrity and review provenance before releasing either locale.

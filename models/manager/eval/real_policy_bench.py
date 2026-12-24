@@ -28,15 +28,16 @@ ICML) and the Open Bandit Pipeline (Saito et al. 2021, arXiv:2008.07146):
 
 with a percentile bootstrap 95% CI. Every arm is compared with the same three
 baselines on the same rows: always-pass, always-send and uniform random.
-A policy is reported as better than a baseline only when its CI lower bound
-is above that baseline's point value.
+Compare fixed actions by bootstrapping their paired differences on the same
+rows. These exploratory intervals are not a simultaneous test or a release gate.
 """
 from __future__ import annotations
 
 import hashlib
 import json
+import math
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Callable, Iterable, Mapping, Sequence
 
@@ -53,8 +54,8 @@ class RealPolicyCase:
     """One logged decision from a randomized experiment.
 
     `surface` and `context` match `simulator_benchmark.BenchmarkCase`, so the
-    existing model adapters can be reused unchanged. There is deliberately no
-    `expected_action`: the score comes from the logged outcome, not a label.
+    existing model adapters can be reused unchanged. Only these two attributes are passed to the adapter.
+    There is deliberately no `expected_action`: the score comes from the logged outcome, not a label.
     """
 
     case_id: str
@@ -68,6 +69,14 @@ class RealPolicyCase:
     is_synthetic: bool = False
 
 
+@dataclass(frozen=True, slots=True)
+class PolicyInput:
+    """Only pre-decision information crosses the adapter boundary."""
+
+    surface: str
+    context: str
+
+
 def file_sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with Path(path).open("rb") as fh:
@@ -78,18 +87,29 @@ def file_sha256(path: Path) -> str:
 
 def render_hillstrom_context(history: Mapping[str, object]) -> str:
     """Plain-language decision context for one Hillstrom customer."""
+    # Do not interpolate arbitrary text (or nested records) from alternate
+    # sources into the prompt. Ignore extra fields outside the allowlist.
+    recency = history.get("recency")
+    amount = history.get("history")
+    area = history.get("zip_code")
+    channel = history.get("channel")
+    if (type(recency) is not int or not 1 <= recency <= 12
+            or type(amount) not in (int, float) or amount < 0 or not math.isfinite(amount)
+            or type(area) is not str or area not in ("Surburban", "Suburban", "Urban", "Rural")
+            or type(channel) is not str or channel not in ("Multichannel", "Web", "Phone")
+            or any(type(history.get(k)) is not int or history[k] not in (0, 1)
+                   for k in ("mens", "womens", "newbie"))):
+        raise ValueError("invalid Hillstrom pre-decision attributes")
     bought = [
-        label
-        for key, label in (("mens", "men's"), ("womens", "women's"))
-        if int(history.get(key, 0) or 0) == 1
+        label for key, label in (("mens", "men's"), ("womens", "women's")) if history[key]
     ]
     bought_text = " and ".join(bought) + " merchandise" if bought else "no tracked merchandise category"
-    newbie = "a new customer (first purchase in the last 12 months)" if int(history.get("newbie", 0) or 0) else "a returning customer"
+    newbie = "a new customer (first purchase in the last 12 months)" if history["newbie"] else "a returning customer"
     return (
-        f"Online shop customer: {newbie}; last purchase {history.get('recency')} months ago; "
-        f"spent ${float(history.get('history', 0.0)):.2f} in the past year on {bought_text}; "
-        f"lives in a {str(history.get('zip_code', '')).lower().replace('surburban', 'suburban')} area; "
-        f"buys via {str(history.get('channel', '')).lower()}. "
+        f"Online shop customer: {newbie}; last purchase {recency} months ago; "
+        f"spent ${amount:.2f} in the past year on {bought_text}; "
+        f"lives in a {area.lower().replace('surburban', 'suburban')} area; "
+        f"buys via {channel.lower()}. "
         "Decide whether to send this person a promotional e-mail featuring women's products today "
         "(send) or send nothing (pass). The goal is that they visit the shop's website within two weeks."
     )
@@ -181,18 +201,38 @@ def bootstrap_ci95(
     seed: int = 0,
 ) -> tuple[float, float]:
     """Percentile bootstrap 95% CI of the IPW value (resampling cases)."""
-    if not cases:
+    return _mean_ci95(_contributions(actions, cases), n_boot=n_boot, seed=seed)
+
+
+def _contributions(actions, cases):
+    if len(actions) != len(cases) or any(a not in ACTIONS for a in actions):
+        raise ValueError("expected one valid action per row")
+    return [(1.0 / c.propensity) * c.outcome if a == c.logged_action else 0.0
+            for a, c in zip(actions, cases)]
+
+
+def _mean_ci95(rows, *, n_boot, seed):
+    if not rows:
         return (0.0, 0.0)
+    if n_boot < 1:
+        raise ValueError("n_boot must be positive")
+    # The same seed, row count and loop yield identical row indices for
+    # marginal values and differences. Do not redraw random policy actions.
     rng = random.Random(seed)
-    n = len(cases)
-    values = []
-    for _ in range(n_boot):
-        idx = [rng.randrange(n) for _ in range(n)]
-        values.append(ipw_policy_value([actions[i] for i in idx], [cases[i] for i in idx])["ipw"])
+    n = len(rows)
+    values = [sum(rows[rng.randrange(n)] for _ in range(n)) / n for _ in range(n_boot)]
     values.sort()
     lo = values[int(0.025 * (n_boot - 1))]
     hi = values[int(0.975 * (n_boot - 1))]
     return (round(lo, 4), round(hi, 4))
+
+
+def _paired(candidate, baseline, *, n_boot, seed):
+    differences = [a - b for a, b in zip(candidate, baseline, strict=True)]
+    return {
+        "delta": round(sum(differences) / len(differences), 4) if differences else 0.0,
+        "ci95": list(_mean_ci95(differences, n_boot=n_boot, seed=seed)),
+    }
 
 
 def baseline_actions(cases: Sequence[RealPolicyCase], *, seed: int = 0) -> dict[str, list[str]]:
@@ -230,7 +270,7 @@ def _action_from_output(output: object) -> str | None:
 
 def run_real_policy_benchmark(
     cases: Sequence[RealPolicyCase],
-    adapters: Mapping[str, Callable[[RealPolicyCase], Mapping[str, object]] | None],
+    adapters: Mapping[str, Callable[[PolicyInput], Mapping[str, object]] | None],
     *,
     n_boot: int = 1000,
     seed: int = 0,
@@ -241,9 +281,16 @@ def run_real_policy_benchmark(
     'pass' (the companion's silent default) and is reported in
     `invalid_outputs`, so a broken model cannot look good by skipping cases.
     """
+    # Snapshot the scorer's data before callbacks can mutate the caller's
+    # sequence. This is an interface boundary, not an untrusted-code sandbox.
+    cases = tuple(replace(case) for case in cases)
+    if any(type(c.surface) is not str or type(c.context) is not str for c in cases):
+        raise ValueError("policy inputs must be plain strings")
+    fixed = baseline_actions(cases, seed=seed)
+    contributions = {name: _contributions(acts, cases) for name, acts in fixed.items()}
     baselines = {
         name: score_policy(acts, cases, n_boot=n_boot, seed=seed)
-        for name, acts in baseline_actions(cases, seed=seed).items()
+        for name, acts in fixed.items()
     }
     arms: dict[str, dict | None] = {}
     for name, adapter in adapters.items():
@@ -254,7 +301,7 @@ def run_real_policy_benchmark(
         invalid = 0
         for case in cases:
             try:
-                parsed = _action_from_output(adapter(case))
+                parsed = _action_from_output(adapter(PolicyInput(case.surface, case.context)))
             except Exception:  # noqa: BLE001 - a crashing case is scored, not hidden
                 parsed = None
             if parsed is None:
@@ -263,13 +310,25 @@ def run_real_policy_benchmark(
             actions.append(parsed)
         scored = score_policy(actions, cases, n_boot=n_boot, seed=seed)
         scored["invalid_outputs"] = invalid
+        candidate = _contributions(actions, cases)
+        scored["paired"] = {
+            base: _paired(candidate, rows, n_boot=n_boot, seed=seed)
+            for base, rows in contributions.items()
+        }
         scored["beats"] = {
-            base: scored["ci95"][0] > stats["ipw_value"] for base, stats in baselines.items()
+            base: invalid == 0 and comparison["ci95"][0] > 0
+            for base, comparison in scored["paired"].items()
         }
         arms[name] = scored
     return {
         "suite": "real_hillstrom_500",
         "scoring": "IPW off-policy value, percentile bootstrap 95% CI",
+        "comparison": {
+            "method": "Paired IPW difference (arm minus fixed baseline), row bootstrap",
+            "seed": seed,
+            "n_boot": n_boot,
+            "beats": "paired lower 95% bound > 0 and zero invalid outputs, exploratory only",
+        },
         "n_cases": len(cases),
         "is_synthetic": any(c.is_synthetic for c in cases),
         "baselines": baselines,
@@ -279,7 +338,7 @@ def run_real_policy_benchmark(
 
 def render_real_policy_markdown(summary: Mapping[str, object]) -> str:
     lines = [
-        f"Real-data send/pass benchmark ({summary['suite']}, n={summary['n_cases']}, IPW value = visit rate the policy would get)",
+        f"Real-data send/pass benchmark ({summary['suite']}, n={summary['n_cases']}, IPW estimate of visit rate)",
         "",
         "| arm | IPW value | 95% CI | send rate | invalid | beats pass / send / random |",
         "|---|---:|---|---:|---:|---|",
@@ -297,6 +356,21 @@ def render_real_policy_markdown(summary: Mapping[str, object]) -> str:
         lines.append(
             f"| {name} | {stats['ipw_value']:.4f} | {stats['ci95'][0]:.4f}-{stats['ci95'][1]:.4f} | {stats['send_rate']:.2f} | {stats['invalid_outputs']} | {flags} |"
         )
+    if "comparison" in summary:
+        lines.extend([
+            "",
+            "Exploratory paired IPW differences on the same rows (arm minus fixed baseline).",
+            "A flag requires a positive lower bound and zero invalid outputs. No model promotion.",
+            "",
+            "| arm | baseline | difference | paired 95% CI |",
+            "|---|---|---:|---:|",
+        ])
+        for name, stats in dict(summary["arms"]).items():
+            if stats is None:
+                continue
+            for base, pair in stats["paired"].items():
+                lo, hi = pair["ci95"]
+                lines.append(f"| {name} | {base} | {pair['delta']:+.4f} | [{lo:+.4f}, {hi:+.4f}] |")
     return "\n".join(lines)
 
 

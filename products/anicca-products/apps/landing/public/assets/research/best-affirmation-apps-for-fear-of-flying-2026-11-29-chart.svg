@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-label="Bar chart, log scale, of US App Store rating counts checked 29 November 2026">
+<rect width="1200" height="620" fill="#1E2A38"/>
+<text x="40" y="52" font-family="Georgia,serif" font-size="28" fill="#F5EFE2">US App Store ratings, 29 Nov 2026 (log scale)</text>
+<text x="40" y="132" font-family="Georgia,serif" font-size="22" fill="#F5EFE2">I am</text><rect x="240" y="110" width="760" height="26" fill="#E8B04B"/><text x="1012" y="132" font-family="Georgia,serif" font-size="20" fill="#B9C9D8">740,938</text>
+<text x="40" y="194" font-family="Georgia,serif" font-size="22" fill="#F5EFE2">Gratitude</text><rect x="240" y="172" width="602" height="26" fill="#E8B04B"/><text x="854" y="194" font-family="Georgia,serif" font-size="20" fill="#B9C9D8">45,000</text>
+<text x="40" y="256" font-family="Georgia,serif" font-size="22" fill="#F5EFE2">Mantra</text><rect x="240" y="234" width="587" height="26" fill="#E8B04B"/><text x="839" y="256" font-family="Georgia,serif" font-size="20" fill="#B9C9D8">34,518</text>
+<text x="40" y="318" font-family="Georgia,serif" font-size="22" fill="#F5EFE2">Innertune</text><rect x="240" y="296" width="529" height="26" fill="#E8B04B"/><text x="781" y="318" font-family="Georgia,serif" font-size="20" fill="#B9C9D8">12,327</text>
+<text x="40" y="380" font-family="Georgia,serif" font-size="22" fill="#F5EFE2">ThinkUp</text><rect x="240" y="358" width="501" height="26" fill="#E8B04B"/><text x="753" y="380" font-family="Georgia,serif" font-size="20" fill="#B9C9D8">7,525</text>
+<text x="40" y="442" font-family="Georgia,serif" font-size="22" fill="#F5EFE2">Believe</text><rect x="240" y="420" width="333" height="26" fill="#E8B04B"/><text x="585" y="442" font-family="Georgia,serif" font-size="20" fill="#B9C9D8">379</text>
+<text x="40" y="504" font-family="Georgia,serif" font-size="22" fill="#F5EFE2">Anicca (US)</text><rect x="240" y="482" width="8" height="26" fill="#E8B04B"/><text x="260" y="504" font-family="Georgia,serif" font-size="20" fill="#B9C9D8">1</text>
+<text x="40" y="580" font-family="Georgia,serif" font-size="18" fill="#B9C9D8">Source: US App Store listings / Apple iTunes Search API, checked 29 November 2026. Rating count is not a measure of effectiveness.</text>
+</svg>

@@ -22,7 +22,7 @@ export function generateMetadata({ params }: { params: { slug: string } }) {
     title: `${g.title}｜Life Manager`,
     description: g.description,
     keywords: g.keywords,
-    alternates: { canonical: url },
+    alternates: { canonical: url, types: { 'application/rss+xml': 'https://aniccaai.com/feed.xml' } },
     openGraph: { title: g.title, description: g.description, url, locale: 'ja_JP', type: 'article' },
   };
 }
@@ -80,7 +80,7 @@ export default function Page({ params }: { params: { slug: string } }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <article lang="ja" className="mx-auto max-w-3xl px-4 pb-24 pt-12 font-noto-sans-jp md:pt-20">
         <p className="font-mono text-xs tracking-[0.2em] text-[hsl(var(--gold))]">
-          <Link href="/lm/ja">Life Manager</Link> · ガイド · {g.date}
+          <Link href="/lm/ja">Life Manager</Link> · ガイド · <time dateTime={g.date}>{g.date}</time>
         </p>
         <h1 className="mt-5 font-display text-3xl font-semibold leading-[1.3] text-[hsl(var(--text-primary))] md:text-5xl">{g.title}</h1>
         <p className="mt-7 text-base leading-8 text-[hsl(var(--text-secondary))] md:text-lg">{g.lead}</p>
@@ -127,6 +127,10 @@ export default function Page({ params }: { params: { slug: string } }) {
             ))}
           </ul>
         </section>
+
+        <p className="mt-10 text-sm">
+          <Link href="/about" className="text-[hsl(var(--text-primary))] underline-offset-4 hover:text-[hsl(var(--gold))] hover:underline">About Anicca</Link>
+        </p>
       </article>
     </LaunchFrame>
   );

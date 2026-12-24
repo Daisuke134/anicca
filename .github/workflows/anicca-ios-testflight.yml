@@ -1,0 +1,77 @@
+name: Anicca iOS TestFlight (fastlane)
+
+# Prepared 2026-12-16 for use once GitHub Actions hosted minutes return
+# (account free minutes + storage are exhausted and usage-blocked until the
+# 2027-01-01 reset; budgets stay $0 and are not changed by this file).
+# Manual-only on purpose: do NOT add push/schedule triggers until quota is
+# back. Until then, Xcode Cloud (App Store Connect > Xcode Cloud > aniccaios >
+# "Default" workflow, builds on every push to main) is the primary
+# build-to-TestFlight pipeline and consumes no GitHub minutes.
+#
+# Required repository secrets (Settings > Secrets and variables > Actions):
+#   APPSTORE_API_KEY_ID       App Store Connect API key ID
+#   APPSTORE_ISSUER_ID        App Store Connect issuer ID
+#   APPSTORE_API_PRIVATE_KEY  Full .p8 private key text (-----BEGIN PRIVATE KEY----- ...)
+# The key needs the App Manager role (or higher) so xcodebuild can create
+# signing assets with -allowProvisioningUpdates.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testflight:
+    name: Build signed IPA and upload to TestFlight
+    runs-on: macos-15
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: apps/mobile/anicca-ios
+    env:
+      APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+      APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate xcconfig files from examples
+        run: |
+          cp Configs/Production.xcconfig.example Configs/Production.xcconfig
+          cp Configs/Staging.xcconfig.example Configs/Staging.xcconfig
+
+      - name: Write App Store Connect API key file
+        env:
+          APPSTORE_API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        run: |
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          printf '%s' "$APPSTORE_API_PRIVATE_KEY" > "$HOME/.appstoreconnect/private_keys/AuthKey_${APPSTORE_API_KEY_ID}.p8"
+          chmod 600 "$HOME/.appstoreconnect/private_keys/AuthKey_${APPSTORE_API_KEY_ID}.p8"
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+
+      - name: Build signed IPA (fastlane ci_build)
+        run: bundle exec fastlane ci_build
+
+      - name: Upload IPA to TestFlight
+        uses: Apple-Actions/upload-testflight-build@v3
+        with:
+          app-type: ios
+          ipa-path: apps/mobile/anicca-ios/build/ci/export/aniccaios.ipa
+          api-key-id: ${{ secrets.APPSTORE_API_KEY_ID }}
+          issuer-id: ${{ secrets.APPSTORE_ISSUER_ID }}
+          api-private-key: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+
+      - name: Preserve build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-testflight-logs-${{ github.sha }}
+          path: |
+            apps/mobile/anicca-ios/build/ci/**/*.log
+            apps/mobile/anicca-ios/fastlane/fastlane.log
+          if-no-files-found: warn

@@ -75,3 +75,10 @@ commits = [
   "2f81b92375124783d193a3d1c567979a85a839fa",
   "72f8d82dbb3fe9b6d8aae3589a0a3d9f27c080c9",
 ]
+
+[[allowlists]]
+description = "Sealed AES-256-GCM ciphertext in mobile-sim.js (R-03 cutover sync): SEALED_KEY/SEALED_OR_KEY are encrypted blobs, decryption key derives from LM_UID_SECRET env; no plaintext credential in repo. Path+rule limited."
+targetRules = ["generic-api-key"]
+paths = [
+  '''products/anicca-products/apps/landing/netlify/functions/mobile-sim\.js''',
+]

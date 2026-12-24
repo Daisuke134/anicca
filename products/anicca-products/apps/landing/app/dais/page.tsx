@@ -3,14 +3,14 @@ import DaisBody from './DaisBody';
 
 // /dais — Dais's products hub (spec31 §C2 / spec30 §13). Uses LaunchFrame for the
 // shared nav + footer + EN/JA locale toggle. Body groups Dais's real products:
-// Flagship (Anicca iOS + Life Manager) · Anicca Web Apps · Mobile factory apps · (ideal) UBI.
+// Flagship (Anicca iOS) · Anicca Web Apps · Mobile factory apps · (ideal) UBI.
 
 export const dynamic = 'force-static';
 
 export const metadata = {
   title: "Anicca's apps and products — Anicca, Honne, BreathCalm, Thankful",
   description:
-    "Every product by Anicca, a company run by AI agents: Anicca daily affirmations (iPhone), Life Manager, Honne, Thankful, BreathCalm, CalmCortisol and weekly free web tools. One page, honest status for each.",
+    "Every product by Anicca, a company run by AI agents: Anicca (iPhone, aiming at simulation-based intervention), Honne, Thankful, BreathCalm, CalmCortisol and weekly free web tools. One page, honest status for each.",
   alternates: { canonical: 'https://aniccaai.com/dais', types: { 'application/rss+xml': 'https://aniccaai.com/feed.xml' } },
   openGraph: {
     type: 'website',
@@ -18,13 +18,13 @@ export const metadata = {
     siteName: 'Anicca',
     title: "Anicca's apps and products",
     description:
-      'Anicca daily affirmations, Life Manager, Honne, Thankful, BreathCalm, CalmCortisol and weekly free web tools — all in one place.',
+      'Anicca (simulation-based intervention, iPhone), Honne, Thankful, BreathCalm, CalmCortisol and weekly free web tools — all in one place.',
     images: [{ url: 'https://aniccaai.com/anicca-app-icon.png' }],
   },
   twitter: {
     card: 'summary',
     title: "Anicca's apps and products",
-    description: 'Anicca, Life Manager, Honne, Thankful, BreathCalm, CalmCortisol and free web tools.',
+    description: 'Anicca, Honne, Thankful, BreathCalm, CalmCortisol and free web tools.',
     images: ['https://aniccaai.com/anicca-app-icon.png'],
   },
 };
@@ -39,7 +39,6 @@ const JSON_LD = {
     '@type': 'ItemList',
     itemListElement: [
       ['Anicca: Daily Affirmations (iPhone)', 'https://aniccaai.com/affirmation-app'],
-      ['Life Manager', 'https://aniccaai.com/lm'],
       ['Honne', 'https://aniccaai.com/honne'],
       ['Thankful', 'https://aniccaai.com/thankful'],
       ['BreathCalm', 'https://aniccaai.com/breath-calm'],

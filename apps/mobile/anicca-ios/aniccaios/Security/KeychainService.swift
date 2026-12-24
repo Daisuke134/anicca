@@ -8,7 +8,11 @@ enum KeychainService {
             kSecAttrAccount as String: account,
             kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         ]
-        SecItemDelete(query as CFDictionary)
+        let update = SecItemUpdate(query as CFDictionary, [kSecValueData as String: value] as CFDictionary)
+        if update == errSecSuccess { return }
+        guard update == errSecItemNotFound else {
+            throw NSError(domain: NSOSStatusErrorDomain, code: Int(update))
+        }
         var attributes = query
         attributes[kSecValueData as String] = value
         let status = SecItemAdd(attributes as CFDictionary, nil)
@@ -18,6 +22,10 @@ enum KeychainService {
     }
     
     static func load(account: String) -> Data? {
+        try? read(account: account)
+    }
+
+    static func read(account: String) throws -> Data? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrAccount as String: account,
@@ -26,8 +34,11 @@ enum KeychainService {
         ]
         var result: AnyObject?
         let status = SecItemCopyMatching(query as CFDictionary, &result)
-        guard status == errSecSuccess else { return nil }
-        return result as? Data
+        if status == errSecItemNotFound { return nil }
+        guard status == errSecSuccess, let data = result as? Data else {
+            throw NSError(domain: NSOSStatusErrorDomain, code: Int(status))
+        }
+        return data
     }
     
     static func delete(account: String) {

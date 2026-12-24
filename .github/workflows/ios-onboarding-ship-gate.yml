@@ -41,15 +41,54 @@ jobs:
           fi
           echo "runtime=${ONBOARDING_SIM_RUNTIME:-auto} device=${ONBOARDING_SIM_DEVICE_TYPE:-auto}"
       - name: Full onboarding with single normal taps
-        run: bash apps/mobile/anicca-ios/scripts/onboarding-ship-gate.sh
+        id: gate
+        timeout-minutes: 58
+        working-directory: apps/mobile/anicca-ios
+        run: |
+          [[ ! -e build/onboarding-gate && ! -L build/onboarding-gate ]] || exit 1
+          echo "fresh=true" >> "$GITHUB_OUTPUT"
+          bash scripts/onboarding-ship-gate.sh
+      - name: Record onboarding evidence
+        id: evidence
+        if: always() && steps.gate.outputs.fresh == 'true'
+        working-directory: apps/mobile/anicca-ios
+        env:
+          GATE_OUTCOME: ${{ steps.gate.outcome }}
+        run: |
+          set -euo pipefail
+          receipt() { printf '%s\n' "$1" | tee -a "$GITHUB_STEP_SUMMARY"; }
+          receipt "### Onboarding tests: $GATE_OUTCOME ($GITHUB_SHA, run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT)"
+          shopt -s nullglob
+          runs=(build/onboarding-gate/*/)
+          test "${#runs[@]}" -eq 1
+          run=${runs[0]%/}
+          [[ ! -L "$run" && -f "$run/source.txt" && ! -L "$run/source.txt" ]] || exit 1
+          test "$(head -n 1 "$run/source.txt")" = "$GITHUB_SHA"
+          stage=$(mktemp -d "$RUNNER_TEMP/onboarding.XXXXXXXX")
+          mv "$run/source.txt" "$stage/"
+          failed=0
+          for case in testFreshInstallGoesToOneChatAndReceivesFirstReply testFullOnboardingCenterTaps testFullOnboardingLeadingPaddingTaps testFullOnboardingTrailingPaddingTaps; do
+            for file in "$run/$case"{.log,.json,.xcresult}; do
+              if [[ ! -L "$file" && ( -f "$file" || ( "$file" == *.xcresult && -d "$file" ) ) ]]; then
+                links=$(find "$file" -type l -print -quit)
+                [[ -z "$links" ]] && mv "$file" "$stage/"
+              fi
+            done
+            if [[ -s "$stage/$case.log" && -s "$stage/$case.xcresult/Info.plist" ]] &&
+               python3 scripts/verify-onboarding-result.py "$stage/$case.json" >/dev/null 2>&1; then
+              digest=$(shasum -a 256 "$stage/$case.json")
+              receipt "- $case verified, JSON SHA-256 ${digest%% *}"
+            else
+              receipt "- $case missing or invalid evidence"
+              failed=1
+            fi
+          done
+          echo "path=$stage" >> "$GITHUB_OUTPUT"
+          exit "$failed"
       - name: Preserve results including failures
-        if: always()
+        if: always() && steps.evidence.outputs.path != ''
         uses: actions/upload-artifact@v4
         with:
           name: onboarding-normal-taps-${{ github.sha }}
-          if-no-files-found: warn
-          path: |
-            apps/mobile/anicca-ios/build/onboarding-gate/**/source.txt
-            apps/mobile/anicca-ios/build/onboarding-gate/**/*.log
-            apps/mobile/anicca-ios/build/onboarding-gate/**/*.json
-            apps/mobile/anicca-ios/build/onboarding-gate/**/*.xcresult
+          if-no-files-found: error
+          path: ${{ steps.evidence.outputs.path }}

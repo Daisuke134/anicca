@@ -1,0 +1,125 @@
+"""Check Swift event wiring against the live V13 entry point, offline."""
+import re
+import unittest
+from pathlib import Path
+
+APP = Path(__file__).resolve().parents[2] / "aniccaios"
+MANAGER = (APP / "Services/AnalyticsManager.swift").read_text()
+CHAT = (APP / "V13/ChatView.swift").read_text()
+V13 = (APP / "V13/V13Analytics.swift").read_text()
+
+
+class Measurement(unittest.TestCase):
+    def test_limit_notice_and_plan_tap_share_only_the_current_notice(self):
+        self.assertIn('case chatLimitShown = "chat_limit_shown"', MANAGER)
+        self.assertIn('case chatLimitPlansTapped = "chat_limit_plans_tapped"', MANAGER)
+        launch = MANAGER.split("private static func isLaunchMeasurement")[1].split("default:")[0]
+        for event in (".chatLimitShown", ".chatLimitPlansTapped"):
+            self.assertIn(event, launch)
+        notice = CHAT.split("private var quotaNotice: some View {")[1].split("private var addMenu:")[0]
+        self.assertEqual(CHAT.count("V13Analytics.chatLimit("), 2)
+        appeared = notice.split(".onAppear {")[1]
+        self.assertLess(appeared.index("guard limitNoticeID == nil"), appeared.index("let id = UUID()"))
+        self.assertIn("limitNoticeID = id", appeared)
+        self.assertIn("V13Analytics.chatLimit(.chatLimitShown, noticeID: id)", appeared)
+        self.assertIn("if !visible { limitNoticeID = nil }", CHAT)
+        button = notice.split("Button {")[1].split("} label:")[0]
+        self.assertIn("if !showGate, let id = limitNoticeID", button)
+        self.assertLess(button.index("V13Analytics.chatLimit(.chatLimitPlansTapped, noticeID: id)"),
+                        button.index("showGate = true"))
+        payload = V13.split("static func chatLimit(")[1].split("\n    }")[0]
+        self.assertEqual(set(re.findall(r'"(\w+)":', payload)), {"flow", "surface", "limit_notice_id"})
+        self.assertIn('"limit_notice_id": noticeID.uuidString', payload)
+
+    def test_purchase_origin(self):
+        self.assertIn('flowID: "v13-onboarding"', (APP / "V13/OnboardingView.swift").read_text())
+        purchase = MANAGER.split('func observePurchase(')[1].split('func ')[0]
+        self.assertIn('flowID == "v13-onboarding"', purchase)
+        self.assertNotIn('v13-chat-gate', purchase)
+        self.assertEqual(purchase.count('track(.onboardingPaywallPurchased,'), 1)
+        self.assertIn('if isTrial { trackTrialStarted', purchase)
+        self.assertIn('guard purchaseObservations.record(', purchase)
+
+    def test_offering_and_steps(self):
+        paywall = (APP / "Onboarding/PaywallVariantBView.swift").read_text()
+        self.assertIn('"flow_id": flowID', paywall.split('track(.onboardingPaywallOfferingLoadResult,')[1].split(')')[0])
+        screens = (APP / "Onboarding/OnboardingBibleViews.swift").read_text()
+        for stage in ('entry', 'compare', 'reminder', 'plans'):
+            self.assertEqual(screens.count('paywallStage(.' + stage + ','), 1)
+
+    def test_destinations(self):
+        tabs = (APP / 'V13/MainTabsView.swift').read_text()
+        expected = {0: 'Chat', 1: 'Interview', 2: 'Practice', 4: 'Growth'}
+        self.assertEqual([int(i) for i in re.findall(r'\.tag\((\d+)\)', tabs)], list(expected))
+        for idx, name in expected.items():
+            self.assertIn(f'case {idx}: screen = .v13{name}', V13)
+            self.assertIn(f'.tag({idx})', tabs)
+        self.assertIn('V13Analytics.tabViewed(tab)', tabs)
+        self.assertIn('V13Analytics.tabViewed(selected)', tabs)
+        for name in ['Voice', 'Menu', 'Interview']:
+            self.assertIn(f'.analyticsScreen(.v13{name},', CHAT)
+        self.assertIn('trackScreenViewedIfNeeded', V13)
+
+    def test_public_channels(self):
+        menu = (APP / 'V13/MenuSheet.swift').read_text()
+        for url in ("https://www.twitch.tv/anicca_ai_live",
+                    "https://www.youtube.com/channel/UCFGkrtiSTni-AZ9DUY6Q5EA/streams"):
+            self.assertEqual(menu.count(f'URL(string: "{url}")'), 1, url)
+
+    def test_public_activities_after_streams(self):
+        menu = (APP / 'V13/MenuSheet.swift').read_text()
+        section = menu.split('"v13-menu-youtube"', 1)[1].split('Section(', 1)[0]
+        self.assertIn('L10n.t("https://aniccaai.com/ja#surfaces", "https://aniccaai.com/en#surfaces")', section)
+        self.assertIn('Link(destination: activities)', section)
+        self.assertIn('Label(L10n.t6(', section)
+        for language in ('ja', 'en', 'es', 'fr', 'de', 'ptBR'):
+            self.assertRegex(section, rf'{language}: "[^"]+"')
+
+    def test_attempts(self):
+        body = CHAT.split("private func deliver(")[1].split("private func retryCard")[0]
+        self.assertLess(body.index("outbox.begin(turn)"), body.index("V13Analytics.beginAttempt"))
+        for outcome in ("silence", "reply", "failure", "unconfigured"):
+            self.assertEqual(body.count(f'attempt.finish(.{outcome})'), 1)
+        self.assertEqual(body.count('attempt.finish(.interrupted)'), 2)
+        payload = V13.split("struct Attempt {")[1].split("static func chatOpened")[0]
+        for unsafe in ["turn.text", "context", "draft", "recent_chat", "userId", "turn.replyTo"]:
+            self.assertNotIn(unsafe, payload)
+        self.assertIn('"attempt_id"', payload)
+        self.assertIn('"turn_id"', payload)
+
+    def test_visible_reply_keeps_its_successful_attempt(self):
+        send = CHAT.split("private func deliver(")[1].split("private func exposureProbe(")[0]
+        reply = send.split("attempt.finish(.reply)")[1].split("case .failure")[0]
+        self.assertEqual(send.count("unseen[message.id] ="), 1)
+        self.assertIn("unseen[message.id] = (attemptID: attempt.attemptID,", reply)
+        self.assertNotIn("chatReplyDelivered(", send)
+        display = CHAT.split("private func recordExposure(")[1].split("private func submitResearchDecision(")[0]
+        self.assertIn("let pending = unseen.removeValue(forKey: id)", display)
+        self.assertIn("chatReplyDelivered(deliveryId: sid, attemptID: pending.attemptID)", display)
+        self.assertIn('source: "v13_chat", at: Date(), attemptID: attemptID', V13)
+        self.assertIn('if let attemptID { payload["attempt_id"] = attemptID.uuidString }', MANAGER)
+
+    def test_first_observed_is_not_install(self):
+        delegate = (APP / 'AppDelegate.swift').read_text()
+        self.assertIn('V13Analytics.recordFirstObservedOpen()', delegate)
+        self.assertIn('UserDefaults.standard', V13)
+        self.assertIn('case firstObservedOpen = "first_observed_open"', MANAGER)
+        self.assertNotIn('case firstObservedOpen = "install"', MANAGER)
+
+    def test_launch_events_keep_occurrence_order_and_identity(self):
+        delegate = (APP / 'AppDelegate.swift').read_text()
+        self.assertLess(delegate.index('V13Analytics.recordFirstObservedOpen()'),
+                        delegate.index('await AnalyticsManager.shared.resolveStoreEnvironment()'))
+        self.assertNotIn('defaults.set(true', V13.split('func recordFirstObservedOpen()')[1].split('enum PaywallStage')[0])
+        self.assertIn('defer { flushLaunchEvents() }', MANAGER)
+        self.assertIn('merged["time"] = merged["event_timestamp"]', MANAGER)
+        for start, boundary in (('func identify(', 'Mixpanel.mainInstance().identify('),
+                                ('func reset()', 'Mixpanel.mainInstance().reset()')):
+            self.assertIn('flushLaunchEvents()', MANAGER.split(start, 1)[1].split(boundary, 1)[0])
+        for start, end in (('func suspendCurrentScreenVisit()', 'screenVisits.suspend()'),
+                           ('func track(_ event:', 'private static func isLaunchMeasurement')):
+            self.assertNotIn('flushLaunchEvents()', MANAGER.split(start, 1)[1].split(end, 1)[0])
+
+
+if __name__ == "__main__":
+    unittest.main()

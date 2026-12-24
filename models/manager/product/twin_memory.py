@@ -19,6 +19,9 @@ FACTORS = {
     'openness': (('b5_o1', False), ('b5_o2', True)),
 }
 PROFILE_KIND = 'twin_profile'
+EPISODIC_DIFF_KIND = 'episodic_diff'
+BELIEF_STATE_KIND = 'belief_state'
+_STRUCTURED_KINDS = frozenset({PROFILE_KIND, EPISODIC_DIFF_KIND, BELIEF_STATE_KIND})
 
 # App option ids -> plain meaning, so the profile text is readable by the model.
 SEMANTIC = {
@@ -133,7 +136,7 @@ class TwinMemory:
 
     def recall(self, subject, query, limit=5):
         res = self._items(self.m.search(query, filters={'user_id': subject}, limit=limit))
-        return [r['memory'] for r in res if (r.get('metadata') or {}).get('kind') != PROFILE_KIND]
+        return [r['memory'] for r in res if (r.get('metadata') or {}).get('kind') not in _STRUCTURED_KINDS]
 
     def remember(self, subject, user_message, reply=None):
         """Called only when the user consented to learning."""
@@ -152,6 +155,148 @@ class TwinMemory:
 
     def delete(self, subject):
         self.m.delete_all(user_id=subject)
+
+    def belief_state(self, subject):
+        for it in self._all(subject):
+            if (it.get('metadata') or {}).get('kind') == BELIEF_STATE_KIND:
+                return json.loads(it['memory'])
+        return None
+
+    def episodic_diffs(self, subject, limit=20):
+        from models.manager.simulation.llm_twin import EpisodicMemoryEntry
+        entries = []
+        for it in self._all(subject):
+            if (it.get('metadata') or {}).get('kind') == EPISODIC_DIFF_KIND:
+                d = json.loads(it['memory'])
+                entries.append(EpisodicMemoryEntry(
+                    session_id=str(d['session_id']),
+                    stimulus=str(d['stimulus']),
+                    intervention_kind=str(d['intervention_kind']),
+                    response_text=str(d['response_text']),
+                    clinging_before=float(d['clinging_before']),
+                    clinging_after=float(d['observed_clinging_after']),
+                    is_real_observation=bool(d.get('is_real_observation', False)),
+                ))
+        return entries[-limit:]
+
+    def record_intervention_diff(
+        self,
+        subject,
+        *,
+        session_id: str,
+        stimulus: str,
+        intervention_kind: str,
+        response_text: str,
+        clinging_before: float,
+        predicted_clinging_after: float,
+        observed_clinging_after: float,
+        is_real_observation: bool = False,
+    ):
+        diff_record, next_belief = _build_diff_and_belief(
+            prev_belief=self.belief_state(subject),
+            session_id=session_id,
+            stimulus=stimulus,
+            intervention_kind=intervention_kind,
+            response_text=response_text,
+            clinging_before=clinging_before,
+            predicted_clinging_after=predicted_clinging_after,
+            observed_clinging_after=observed_clinging_after,
+            is_real_observation=is_real_observation,
+        )
+        self.m.add(json.dumps(diff_record, sort_keys=True, ensure_ascii=False),
+                   user_id=subject, infer=False, metadata={'kind': EPISODIC_DIFF_KIND})
+        for it in self._all(subject):
+            if (it.get('metadata') or {}).get('kind') == BELIEF_STATE_KIND:
+                self.m.delete(it['id'])
+        self.m.add(json.dumps(next_belief, sort_keys=True, ensure_ascii=False),
+                   user_id=subject, infer=False, metadata={'kind': BELIEF_STATE_KIND})
+        return next_belief
+
+    def hydrate_llm_twin(self, subject, *, model_id: str, responder=None, limit: int = 20):
+        return _hydrate_twin_object(
+            subject=subject,
+            model_id=model_id,
+            responder=responder,
+            profile=self.profile(subject),
+            belief=self.belief_state(subject),
+            memories=self.episodic_diffs(subject, limit=limit),
+        )
+
+
+def _clamp01(v: float) -> float:
+    return max(0.0, min(1.0, float(v)))
+
+
+def _build_diff_and_belief(
+    *,
+    prev_belief: dict | None,
+    session_id: str,
+    stimulus: str,
+    intervention_kind: str,
+    response_text: str,
+    clinging_before: float,
+    predicted_clinging_after: float,
+    observed_clinging_after: float,
+    is_real_observation: bool,
+) -> tuple[dict, dict]:
+    cb = _clamp01(clinging_before)
+    pred = _clamp01(predicted_clinging_after)
+    obs = _clamp01(observed_clinging_after)
+    abs_err = round(abs(pred - obs), 6)
+
+    prev_n = int((prev_belief or {}).get('n_observations', 0))
+    prev_real = int((prev_belief or {}).get('n_real_observations', 0))
+    prev_mae = float((prev_belief or {}).get('mean_abs_error', 0.0))
+    prev_clinging = float((prev_belief or {}).get('clinging_level', cb))
+    prev_errors = list((prev_belief or {}).get('recent_errors', []))
+
+    n_obs = prev_n + 1
+    n_real = prev_real + (1 if is_real_observation else 0)
+    mean_abs_error = round(((prev_mae * prev_n) + abs_err) / n_obs, 6)
+    alpha = 0.5 if prev_n == 0 else 0.35
+    clinging_level = round(_clamp01((1.0 - alpha) * prev_clinging + alpha * obs), 4)
+    # Epistemic uncertainty shrinks as observations accumulate (1 / sqrt(n + 1))
+    uncertainty = round(1.0 / ((n_obs + 1) ** 0.5), 4)
+    recent_errors = (prev_errors + [abs_err])[-50:]
+
+    diff_record = {
+        'session_id': str(session_id),
+        'stimulus': str(stimulus)[:500],
+        'intervention_kind': str(intervention_kind),
+        'response_text': str(response_text)[:500],
+        'clinging_before': cb,
+        'predicted_clinging_after': pred,
+        'observed_clinging_after': obs,
+        'abs_error': abs_err,
+        'is_real_observation': bool(is_real_observation),
+    }
+    next_belief = {
+        'clinging_level': clinging_level,
+        'n_observations': n_obs,
+        'n_real_observations': n_real,
+        'mean_abs_error': mean_abs_error,
+        'uncertainty': uncertainty,
+        'last_session_id': str(session_id),
+        'recent_errors': recent_errors,
+    }
+    return diff_record, next_belief
+
+
+def _hydrate_twin_object(*, subject: str, model_id: str, responder, profile, belief, memories):
+    from models.manager.simulation.llm_twin import LLMDigitalTwin
+
+    summary = json.dumps(profile, sort_keys=True, ensure_ascii=False) if profile else ''
+    clinging_level = float((belief or {}).get('clinging_level', 0.5))
+    errors = [float(e) for e in (belief or {}).get('recent_errors', [])]
+    return LLMDigitalTwin(
+        twin_id=subject,
+        model_id=model_id,
+        responder=responder,
+        profile_summary=summary,
+        clinging_level=clinging_level,
+        memories=list(memories),
+        prediction_errors=errors,
+    )
 
 
 class LocalTwinMemory:
@@ -220,8 +365,8 @@ class LocalTwinMemory:
     def recall(self, subject, query, limit=5):
         with self._lock:
             rows = self._conn.execute(
-                "SELECT memory FROM twin_items WHERE subject = ? AND kind != ? ORDER BY id DESC LIMIT 200",
-                (subject, PROFILE_KIND),
+                "SELECT memory FROM twin_items WHERE subject = ? AND kind NOT IN (?, ?, ?) ORDER BY id DESC LIMIT 200",
+                (subject, PROFILE_KIND, EPISODIC_DIFF_KIND, BELIEF_STATE_KIND),
             ).fetchall()
         memories = [r[0] for r in rows]
         if not query or not memories:
@@ -246,6 +391,87 @@ class LocalTwinMemory:
             )
             self._conn.commit()
 
+    def belief_state(self, subject):
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT memory FROM twin_items WHERE subject = ? AND kind = ? ORDER BY id DESC LIMIT 1",
+                (subject, BELIEF_STATE_KIND),
+            ).fetchone()
+        return json.loads(row[0]) if row else None
+
+    def episodic_diffs(self, subject, limit=20):
+        from models.manager.simulation.llm_twin import EpisodicMemoryEntry
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT memory FROM twin_items WHERE subject = ? AND kind = ? ORDER BY id ASC",
+                (subject, EPISODIC_DIFF_KIND),
+            ).fetchall()
+        entries = []
+        for (raw,) in rows[-limit:]:
+            d = json.loads(raw)
+            entries.append(EpisodicMemoryEntry(
+                session_id=str(d['session_id']),
+                stimulus=str(d['stimulus']),
+                intervention_kind=str(d['intervention_kind']),
+                response_text=str(d['response_text']),
+                clinging_before=float(d['clinging_before']),
+                clinging_after=float(d['observed_clinging_after']),
+                is_real_observation=bool(d.get('is_real_observation', False)),
+            ))
+        return entries
+
+    def record_intervention_diff(
+        self,
+        subject,
+        *,
+        session_id: str,
+        stimulus: str,
+        intervention_kind: str,
+        response_text: str,
+        clinging_before: float,
+        predicted_clinging_after: float,
+        observed_clinging_after: float,
+        is_real_observation: bool = False,
+    ):
+        import time
+        diff_record, next_belief = _build_diff_and_belief(
+            prev_belief=self.belief_state(subject),
+            session_id=session_id,
+            stimulus=stimulus,
+            intervention_kind=intervention_kind,
+            response_text=response_text,
+            clinging_before=clinging_before,
+            predicted_clinging_after=predicted_clinging_after,
+            observed_clinging_after=observed_clinging_after,
+            is_real_observation=is_real_observation,
+        )
+        now = time.time()
+        with self._lock:
+            self._conn.execute(
+                "INSERT INTO twin_items(subject, kind, memory, created_at) VALUES (?, ?, ?, ?)",
+                (subject, EPISODIC_DIFF_KIND, json.dumps(diff_record, sort_keys=True, ensure_ascii=False), now),
+            )
+            self._conn.execute(
+                "DELETE FROM twin_items WHERE subject = ? AND kind = ?",
+                (subject, BELIEF_STATE_KIND),
+            )
+            self._conn.execute(
+                "INSERT INTO twin_items(subject, kind, memory, created_at) VALUES (?, ?, ?, ?)",
+                (subject, BELIEF_STATE_KIND, json.dumps(next_belief, sort_keys=True, ensure_ascii=False), now),
+            )
+            self._conn.commit()
+        return next_belief
+
+    def hydrate_llm_twin(self, subject, *, model_id: str, responder=None, limit: int = 20):
+        return _hydrate_twin_object(
+            subject=subject,
+            model_id=model_id,
+            responder=responder,
+            profile=self.profile(subject),
+            belief=self.belief_state(subject),
+            memories=self.episodic_diffs(subject, limit=limit),
+        )
+
     def stats(self, subject):
         with self._lock:
             total = self._conn.execute(
@@ -262,3 +488,115 @@ class LocalTwinMemory:
         with self._lock:
             self._conn.execute("DELETE FROM twin_items WHERE subject = ?", (subject,))
             self._conn.commit()
+
+
+import re as _re
+
+_MEM_EMAIL_RE = _re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}')
+_MEM_PHONE_RE = _re.compile(
+    r'(?<!\d)(?:\+\d{1,3}[\s.-]?\d{1,4}[\s.-]?\d{3,4}[\s.-]?\d{3,4}|\(?\d{2,4}\)?[\s.-]\d{3,4}[\s.-]\d{4})(?!\d)'
+)
+
+
+def _contains_pii(text):
+    if not isinstance(text, str):
+        return False
+    return bool(_MEM_EMAIL_RE.search(text) or _MEM_PHONE_RE.search(text))
+
+
+def recall_permitted_memories(
+    twin,
+    subject,
+    query,
+    *,
+    memory_consent,
+    limit=5,
+    max_chars=200,
+):
+    """Fail-closed consent-gated long-term memory recall with PII scrubbing.
+
+    Never touches `twin` unless `memory_consent is True`. Drops any recalled snippet
+    containing email or phone PII before constructing `context_patch`.
+    """
+    if memory_consent is not True:
+        return {
+            'memory_used': False,
+            'reason': 'consent_not_granted',
+            'profile': None,
+            'memories': [],
+            'pii_redacted_count': 0,
+            'context_patch': {},
+        }
+    if twin is None:
+        return {
+            'memory_used': False,
+            'reason': 'twin_unavailable',
+            'profile': None,
+            'memories': [],
+            'pii_redacted_count': 0,
+            'context_patch': {},
+        }
+
+    prof = twin.profile(subject)
+    raw_mems = twin.recall(subject, query, limit) or []
+    clean_mems = []
+    pii_redacted = 0
+    for item in raw_mems:
+        text = str(item)
+        if _contains_pii(text):
+            pii_redacted += 1
+            continue
+        clean_mems.append(text[:max_chars])
+
+    patch = {}
+    if prof:
+        patch['twin_profile'] = json.dumps(prof, ensure_ascii=False, sort_keys=True)
+    if clean_mems:
+        patch['twin_memories'] = ' | '.join(clean_mems)
+
+    return {
+        'memory_used': bool(patch),
+        'reason': 'ok' if patch else 'empty_memory',
+        'profile': prof,
+        'memories': clean_mems,
+        'pii_redacted_count': pii_redacted,
+        'context_patch': patch,
+    }
+
+
+def build_memory_ablation_arms(
+    base_context,
+    *,
+    twin,
+    subject,
+    query,
+    memory_consent,
+    limit=5,
+):
+    """Construct paired no-memory vs with-memory context arms for identical-input eval."""
+    clean_base = dict(base_context or {})
+    clean_base.pop('name', None)
+    clean_base.pop('twin_profile', None)
+    clean_base.pop('twin_memories', None)
+
+    recalled = recall_permitted_memories(
+        twin,
+        subject,
+        query,
+        memory_consent=memory_consent,
+        limit=limit,
+    )
+    with_memory = dict(clean_base)
+    if recalled['profile']:
+        for k in [k for k in with_memory if k.startswith('b5_') or k in ('risk', 'loss')]:
+            with_memory.pop(k, None)
+    with_memory.update(recalled['context_patch'])
+
+    return {
+        'query': str(query),
+        'memory_consent': bool(memory_consent is True),
+        'memory_used': recalled['memory_used'],
+        'pii_redacted_count': recalled['pii_redacted_count'],
+        'no_memory_arm': clean_base,
+        'with_memory_arm': with_memory,
+    }

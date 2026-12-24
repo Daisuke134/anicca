@@ -8,12 +8,22 @@ disagree. On top of it this adds only what R-10 asks for:
 * per-surface counts over the four v2 surfaces (home, push, chat, poyo_tap);
 * ``linked_to_outcome``: real cases whose outcome is observed (not
   ``window_open`` / ``delivery_unconfirmed``);
-* ``passes`` = real consented cases >= 100.
+* unique pseudonymous person IDs and explicitly conflicting delivery events;
+* unmatched events and distinct person/case pairs without any decision.
+  These diagnostics never count toward consented volume or outcomes.
+* scored benefit follow-up by assigned arm, separate from engagement. Missing
+  means the observation window closed without a score, including when no
+  survey was offered. A zero score is observed. Pending windows are separate.
+* ``passes`` = real consented cases >= 100 (volume only, never proof of benefit).
 
 Notification totals are never used as a stand-in (board #1863 R-10 row).
 Read-only: it never writes to the journal.
 
-Usage::
+The CLI requires a readable v2 source. In the product service environment::
+
+    python3 -m models.manager.product.consented_record_count --ios
+
+For a dedicated journal::
 
     python3 -m models.manager.product.consented_record_count --journal ~/.anicca/manager_decisions.jsonl
 """
@@ -22,14 +32,27 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
+import time
 from dataclasses import asdict, dataclass, field
 
 from models.manager.product.decision_records import _V2_SURFACES
-from models.manager.product.export_cases import export_journal_cases
+from models.manager.product.export_cases import WINDOW_SEC, export_journal_cases
 
 R10_FIRST_TARGET = 50
 R10_PASS_TARGET = 100
 _UNOBSERVED = {'window_open', 'delivery_unconfirmed'}
+
+
+@dataclass
+class ArmFollowup:
+    decisions: int = 0
+    delivery_unconfirmed: int = 0
+    benefit_observed: int = 0
+    benefit_pending: int = 0
+    benefit_missing: int = 0
+    delivery_confirmed: int = 0
+    post_exposure_benefit_observed: int = 0
 
 
 @dataclass
@@ -40,6 +63,14 @@ class R10Count:
     excluded: dict[str, int] = field(default_factory=dict)
     first_target: int = R10_FIRST_TARGET
     pass_target: int = R10_PASS_TARGET
+    unique_people: int = 0
+    mismatched_delivery_events: int = 0
+    conflicting_decisions: int = 0
+    unmatched_cases: int = 0
+    unmatched_events: int = 0
+    followup_by_arm: dict[str, ArmFollowup] = field(default_factory=lambda: {
+        'send': ArmFollowup(), 'no_send': ArmFollowup(),
+    })
 
     @property
     def passes(self) -> bool:
@@ -51,29 +82,67 @@ class R10Count:
         return d
 
 
-def count_journal(path: str | os.PathLike, now: float | None = None) -> R10Count:
-    exported = export_journal_cases(path, now=now, include_synthetic=False)
+def count_journal(path: str | os.PathLike, now: float | None = None,
+                  *, require_decisions: bool = False) -> R10Count:
+    now = time.time() if now is None else now
+    exported = export_journal_cases(path, now=now, include_synthetic=False,
+                                    require_decisions=require_decisions)
     real = [c for c in exported['cases'] if c['is_synthetic'] is False]
-    by_surface = {s: 0 for s in sorted(_V2_SURFACES)}
-    for c in real:
-        by_surface[c['surface']] = by_surface.get(c['surface'], 0) + 1
     counts = exported['counts']
-    return R10Count(
+    result = R10Count(
         real_consented=len(real),
-        by_surface=by_surface,
+        by_surface={s: 0 for s in sorted(_V2_SURFACES)},
+        unique_people=len({c['person_id'] for c in real}),
+        mismatched_delivery_events=counts['mismatched_delivery_events'],
+        conflicting_decisions=counts['conflicting_decisions'],
+        unmatched_events=counts['unmatched_events'],
+        unmatched_cases=counts['unmatched_cases'],
         linked_to_outcome=sum(1 for c in real if c['outcome_status'] not in _UNOBSERVED),
         excluded={k: v for k, v in counts.items() if k.startswith('excluded_')},
     )
+    for c in real:
+        result.by_surface[c['surface']] += 1
+        arm = result.followup_by_arm['send' if c['treatment_assigned'] else 'no_send']
+        arm.decisions += 1
+        if c['outcome_status'] == 'delivery_unconfirmed':
+            arm.delivery_unconfirmed += 1
+        if c['delivery_confirmed']:
+            arm.delivery_confirmed += 1
+        if c['post_exposure_benefit'] is not None:
+            arm.post_exposure_benefit_observed += 1
+        if c['participant_benefit'] is not None:
+            arm.benefit_observed += 1
+        elif now < c['decision_point_at'] + WINDOW_SEC:
+            arm.benefit_pending += 1
+        else:
+            arm.benefit_missing += 1
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description='R-10 consented real v2 record count')
-    ap.add_argument(
-        '--journal',
-        default=os.environ.get('MANAGER_DECISION_JOURNAL', os.path.expanduser('~/.anicca/manager_decisions.jsonl')),
-    )
+    sources = ap.add_mutually_exclusive_group()
+    sources.add_argument('--journal', help='Read only this explicit v2 journal')
+    sources.add_argument('--ios', action='store_true', help='Use the product service MANAGER_STORE_PATH')
     args = ap.parse_args(argv)
-    print(json.dumps(count_journal(args.journal).as_dict(), ensure_ascii=False, sort_keys=True))
+    store = os.environ.get('MANAGER_STORE_PATH')
+    journal = os.environ.get('MANAGER_DECISION_JOURNAL')
+    if args.journal is not None:
+        source, path = 'explicit_journal', args.journal
+    elif store and (args.ios or not journal):
+        source, path = 'ios_store', store + '.decision-records.jsonl'
+    elif journal and not store and not args.ios:
+        source, path = 'decision_journal', journal
+    else:
+        print('R-10 source unavailable or ambiguous. Set MANAGER_STORE_PATH for --ios or supply --journal.', file=sys.stderr)
+        return 2
+    try:
+        counts = count_journal(path, require_decisions=True).as_dict()
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError):
+        # No exception text: malformed rows and paths may contain participant identifiers.
+        print('R-10 unavailable. Check journal access, v2 decisions and schema.', file=sys.stderr)
+        return 2
+    print(json.dumps(dict(source=source, **counts), ensure_ascii=False, sort_keys=True))
     return 0
 
 

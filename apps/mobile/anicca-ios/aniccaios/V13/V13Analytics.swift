@@ -3,7 +3,7 @@ import Mixpanel
 
 /// v13 フローの計測配線 (本人指示 12/10 13:06: v13 も既存と同じイベント分類で計測する)。
 /// 既存の AnalyticsEvent 分類をそのまま使い、property の flow="v13" で旧フローと区別する。
-/// 回答内容・チャット本文・自由記述フィードバック本文は一切送らない (プライバシー保護方針と同じ)。
+/// チャット本文・自由記述は送らない。3問の選択回答は本人が今回の共有を選んだ場合のみ。
 @MainActor
 enum V13Analytics {
     static let flow = "v13"
@@ -40,10 +40,70 @@ enum V13Analytics {
     }
 
     static func consentViewed() {
+        AnalyticsManager.shared.trackScreenViewedIfNeeded(screenID: .v13Consent, flowID: "v13-consent")
         AnalyticsManager.shared.track(.onboardingStepViewed, properties: ["flow": flow, "step": "ai_consent"])
     }
     static func consentAgreed() {
         AnalyticsManager.shared.track(.onboardingStepCompleted, properties: ["flow": flow, "step": "ai_consent"])
+    }
+
+    static let firstObservedOpenKey = "analytics.v13.firstObservedOpen"
+
+    /// Includes upgrades and reinstalls. Only mark it after resolving the environment.
+    static func recordFirstObservedOpen() {
+        guard !UserDefaults.standard.bool(forKey: firstObservedOpenKey) else { return }
+        AnalyticsManager.shared.track(.firstObservedOpen, properties: ["flow": flow])
+    }
+
+    enum PaywallStage: String { case entry, compare, reminder, plans }
+    static func paywallStage(_ stage: PaywallStage, flowID: String) {
+        guard flowID.hasPrefix("v13-") else { return }
+        AnalyticsManager.shared.track(.paywallStageViewed, properties: [
+            "flow_id": flowID, "stage": stage.rawValue
+        ])
+    }
+
+    static func chatLimit(_ event: AnalyticsEvent, noticeID: UUID) {
+        AnalyticsManager.shared.track(event, properties: [
+            "flow": flow, "surface": "chat", "limit_notice_id": noticeID.uuidString
+        ])
+    }
+
+    static func tabViewed(_ index: Int) {
+        let screen: AnalyticsScreenID
+        switch index {
+        case 0: screen = .v13Chat
+        case 1: screen = .v13Interview
+        case 2: screen = .v13Practice
+        case 3: screen = .v13Goals
+        case 4: screen = .v13Growth
+        default: return
+        }
+        AnalyticsManager.shared.trackScreenViewedIfNeeded(screenID: screen, flowID: "v13-tabs")
+    }
+
+    @MainActor
+    struct Attempt {
+        enum Outcome: String { case reply, silence, failure, unconfigured, interrupted }
+        let turnID: UUID
+        let comedy: Bool
+        let retry: Bool
+        let attemptID = UUID()
+        var properties: [String: MixpanelType] {
+            ["turn_id": turnID.uuidString, "attempt_id": attemptID.uuidString,
+             "flow": "v13", "is_retry": retry, "surface": comedy ? "comedy" : "chat"]
+        }
+        func finish(_ outcome: Outcome) {
+            var payload = properties
+            payload["outcome"] = outcome.rawValue
+            AnalyticsManager.shared.track(.chatAttemptFinished, properties: payload)
+        }
+    }
+
+    static func beginAttempt(turnID: UUID, comedy: Bool, retry: Bool) -> Attempt {
+        let attempt = Attempt(turnID: turnID, comedy: comedy, retry: retry)
+        AnalyticsManager.shared.track(.chatAttemptStarted, properties: attempt.properties)
+        return attempt
     }
 
     static func chatOpened() {
@@ -53,13 +113,22 @@ enum V13Analytics {
     static func chatClosed() {
         AnalyticsManager.shared.track(.sessionCompleted, properties: ["flow": flow, "surface": "chat"])
     }
-    /// チャットの返答が届いた = v13 の intervention 配信。既存の intervention_delivered 分類に載せる。
-    static func chatReplyDelivered(deliveryId: String) {
+    /// 画面に表示された返信を、成功した送信試行に結び付ける。
+    static func chatReplyDelivered(deliveryId: String, attemptID: UUID) {
         AnalyticsManager.shared.trackInterventionDelivered(
             deliveryId: deliveryId, messageId: deliveryId,
             candidateIDs: nil, assignedProbability: nil,
-            source: "v13_chat", at: Date()
+            source: "v13_chat", at: Date(), attemptID: attemptID
         )
+    }
+    /// 返答が届いた = 成功。実測レイテンシ(ms)を残し、固まりの実態を計測で可視化する。
+    static func chatReplyLatency(latencyMs: Int) {
+        AnalyticsManager.shared.track(.chatReplyLatency, properties: ["flow": flow, "latency_ms": latencyMs])
+    }
+    /// 返答が失敗/期限切れ。理由(timeout / http_<code> / decode / no_token)と実測レイテンシを残す。
+    /// サイレントな失敗を PostHog/Mixpanel で見えるようにし、オーナーに聞かなくても分かるようにする。
+    static func chatReplyFailed(reason: String, latencyMs: Int) {
+        AnalyticsManager.shared.track(.chatReplyFailed, properties: ["flow": flow, "reason": reason, "latency_ms": latencyMs])
     }
 
     static func interviewOpened() {
@@ -88,5 +157,23 @@ enum V13Analytics {
     static func feedbackSkipped(surface: String) {
         let p: [String: MixpanelType] = ["flow": flow, "surface": surface]
         AnalyticsManager.shared.track(.feedbackFormSkipped, properties: p)
+    }
+
+    static func clingingSurveySubmitted(
+        _ response: ClingingSurveyResponse,
+        permission: DecisionRecorder.SurveyPermission,
+        surface: String
+    ) {
+        guard permission.allows(current: DecisionRecorder.shared.surveyPermission,
+                                synthetic: response.isSynthetic) else { return }
+        let p: [String: MixpanelType] = [
+            "flow": flow,
+            "survey_kind": "clinging_v1",
+            "overall": response.overall,
+            "clinging_relief": response.clingingRelief,
+            "silence_awareness": response.silenceAwareness,
+            "surface": surface,
+        ]
+        AnalyticsManager.shared.track(.feedbackFormSubmitted, properties: p)
     }
 }

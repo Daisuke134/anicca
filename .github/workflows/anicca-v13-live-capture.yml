@@ -6,11 +6,21 @@ on:
   workflow_dispatch:
     inputs:
       lang:
-        description: 'Simulator language (ja or en)'
+        type: string
+        description: 'Simulator language (ja, en, es, fr, de, pt-BR) or remaining (non-ja store chat only)'
         default: 'ja'
       paywall_mock:
+        type: string
         description: 'yes = verification-only stand-in StoreKit products so the paywall layout renders (never shipped)'
         default: 'no'
+      store_intel:
+        description: 'Use standard Intel for store chat if no Arm runner acquired the previous job'
+        type: boolean
+        default: false
+      store_chat:
+        description: 'Capture the normal first chat on main, with paywall_mock=no'
+        type: boolean
+        default: false
   push:
     branches: [feat/v13-into-live-app]
     paths:
@@ -22,7 +32,8 @@ permissions:
 
 jobs:
   capture:
-    runs-on: macos-15
+    if: ${{ !inputs.store_chat }}
+    runs-on: macos-15-intel
     timeout-minutes: 90
     defaults:
       run:
@@ -33,10 +44,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Install Maestro
+      - name: Install the pinned official Maestro CLI
         run: |
-          curl -Ls "https://get.maestro.mobile.dev" | bash
-          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --location https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.14.0/maestro.zip -o maestro.zip
+          echo '8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  maestro.zip' | shasum -a 256 -c -
+          unzip -q maestro.zip
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
       - name: Build configuration (private values if the secret exists, else example placeholders)
         env:
           ANICCA_PRODUCTION_XCCONFIG_B64: ${{ secrets.ANICCA_E2E_XCCONFIG_B64 }}
@@ -58,35 +73,56 @@ jobs:
           set -o pipefail
           xcodebuild build -project aniccaios.xcodeproj -scheme aniccaios \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || { grep -E "error:" build.log | head -30; exit 1; }
+            CODE_SIGNING_ALLOWED=NO > build.log 2>&1
           APP=$(find build/Build/Products -maxdepth 2 -name '*.app' | grep -i iphonesimulator | head -1)
           echo "APP=$APP" >> "$GITHUB_ENV"
-      - name: Boot Japanese simulator and install
+      - name: Boot localized simulator and install
+        env:
+          LANG_CODE: ${{ github.event.inputs.lang || 'ja' }}
         run: |
-          export PATH="$HOME/.maestro/bin:$PATH"
-          SIM=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone [0-9A-Za-z ]+' | sed 's/ *$//')
-          UDID=$(xcrun simctl list devices available | grep -m1 "$SIM" | grep -oE '[0-9A-F-]{36}')
-          xcrun simctl boot "$UDID" || true
+          set -euo pipefail
+          RUNTIME=$(xcrun simctl list runtimes available --json | python3 -c "import json,sys; print([r['identifier'] for r in json.load(sys.stdin)['runtimes'] if r['name'].startswith('iOS')][-1])")
+          UDID=$(xcrun simctl create StoreCapture com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro-Max "$RUNTIME")
           xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array ${{ github.event.inputs.lang || 'ja' }}
-          xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string ${{ (github.event.inputs.lang == 'en') && 'en_US' || 'ja_JP' }}
+          case "$LANG_CODE" in
+            en) LOCALE_CODE="en_US" ;;
+            es) LOCALE_CODE="es_ES" ;;
+            fr) LOCALE_CODE="fr_FR" ;;
+            de) LOCALE_CODE="de_DE" ;;
+            pt|pt-BR|pt_BR) LANG_CODE="pt-BR"; LOCALE_CODE="pt_BR" ;;
+            ja) LOCALE_CODE="ja_JP" ;;
+            *) echo "::error::Unsupported capture language"; exit 1 ;;
+          esac
+          xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array "$LANG_CODE"
+          xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string "$LOCALE_CODE"
           xcrun simctl status_bar "$UDID" override --time '9:41' --batteryState charged --batteryLevel 100 || true
           xcrun simctl install "$UDID" "$APP"
-          if [ "${{ github.event.inputs.lang }}" = "en" ]; then
-            xcrun simctl spawn "$UDID" defaults write ai.anicca.app.ios ANICCA_LANG en
-          fi
+          xcrun simctl spawn "$UDID" defaults write ai.anicca.app.ios ANICCA_LANG "$LANG_CODE"
+          echo "LANG_CODE=$LANG_CODE" >> "$GITHUB_ENV"
           echo "UDID=$UDID" >> "$GITHUB_ENV"
       - name: Run capture flow
         run: |
           set -o pipefail
-          export PATH="$HOME/.maestro/bin:$PATH"
           mkdir -p out
           FLOW=../maestro/v13-live-capture/capture.yaml
-          if [ "${{ github.event.inputs.lang }}" = "en" ]; then
-            sed -e '/assertVisible/d' -e 's/ANICCA_LANG: ja/ANICCA_LANG: en/' -e 's/ダイス/Daisuke/; s/朝ちゃんと起きたい/Wake up on time/; s/こんにちは/Hello/' maestro/v13-live-capture/capture.yaml > maestro/v13-live-capture/capture-en.yaml
-            FLOW=../maestro/v13-live-capture/capture-en.yaml
+          if [ "$LANG_CODE" != "ja" ]; then
+            case "$LANG_CODE" in
+              es) GOAL_TXT="Despertar a tiempo"; HI_TXT="Hola"; WELCOME="Soy Anicca" ;;
+              fr) GOAL_TXT="Me lever a l heure"; HI_TXT="Bonjour"; WELCOME="Je m’appelle Anicca" ;;
+              de) GOAL_TXT="Puenktlich aufstehen"; HI_TXT="Hallo"; WELCOME="Ich bin Anicca" ;;
+              pt-BR) GOAL_TXT="Acordar no horario"; HI_TXT="Ola"; WELCOME="Eu sou a Anicca" ;;
+              en) GOAL_TXT="Wake up on time"; HI_TXT="Hello"; WELCOME="I'm Anicca" ;;
+              *) exit 1 ;;
+            esac
+            sed -e "s/ANICCA_LANG: ja/ANICCA_LANG: ${LANG_CODE}/g" \
+                -e "s/わたしはアニッチャ/${WELCOME}/g" \
+                -e "s/朝ちゃんと起きたい/${GOAL_TXT}/g" \
+                -e "s/こんにちは/${HI_TXT}/g" \
+                maestro/v13-live-capture/capture.yaml > "maestro/v13-live-capture/capture-${LANG_CODE}.yaml"
+            FLOW="../maestro/v13-live-capture/capture-${LANG_CODE}.yaml"
           fi
-          cp build.log config-source.txt out/ || true
+          cp config-source.txt out/
+          git rev-parse HEAD > out/source.txt
           xcrun simctl io "$UDID" recordVideo --codec h264 out/capture.mp4 > out/record.log 2>&1 &
           REC=$!
           finish_recording() {
@@ -104,9 +140,62 @@ jobs:
               capture_status=$screenshot_status
             fi
           }
+          echo "$capture_status" > out/status.txt
           exit "$capture_status"
+      - name: Verify original App Store capture dimensions
+        run: |
+          set -euo pipefail
+          for file in out/15-chat-landing.png out/16b-chat-reply.png; do
+            size=$(sips -g pixelWidth -g pixelHeight "$file")
+            grep -Eq 'pixelWidth: 1290$' <<< "$size"
+            grep -Eq 'pixelHeight: 2796$' <<< "$size"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v13-live-capture
-          path: apps/mobile/anicca-ios/out
+          name: v13-live-capture-${{ github.event.inputs.lang || 'ja' }}
+          path: |
+            apps/mobile/anicca-ios/out/*.png
+            apps/mobile/anicca-ios/out/capture.mp4
+            apps/mobile/anicca-ios/out/config-source.txt
+            apps/mobile/anicca-ios/out/source.txt
+            apps/mobile/anicca-ios/out/status.txt
+          retention-days: 7
+
+  store-chat:
+    if: github.repository == 'Daisuke134/anicca' && github.event_name == 'workflow_dispatch' && inputs.store_chat && github.ref == 'refs/heads/main'
+    runs-on: ${{ inputs.store_intel && 'macos-15-intel' || 'macos-15' }}
+    timeout-minutes: 150
+    defaults:
+      run:
+        working-directory: apps/mobile/anicca-ios
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: apps/mobile/anicca-ios
+      - name: Require the actual Release configuration
+        env:
+          ANICCA_PRODUCTION_XCCONFIG_B64: ${{ secrets.ANICCA_E2E_XCCONFIG_B64 }}
+          MOCK: ${{ inputs.paywall_mock }}
+        run: |
+          set -euo pipefail
+          test "$MOCK" = no
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          bash ci_scripts/ci_post_clone.sh
+          cp Configs/Production.xcconfig Configs/Staging.xcconfig
+      - name: Test fresh chat and export the originals
+        env:
+          LISTING_LANG: ${{ inputs.lang }}
+        run: bash scripts/capture-chat-shots.sh "$LISTING_LANG"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v13-store-chat-${{ github.run_id }}
+          path: |
+            apps/mobile/anicca-ios/listing/source.txt
+            apps/mobile/anicca-ios/listing/*/15-chat-landing.png
+            apps/mobile/anicca-ios/listing/*/16b-chat-reply.png
+          if-no-files-found: error
+          retention-days: 7

@@ -73,7 +73,7 @@ def _v2_decision(
     return {'record_id': record_id, 'record': record}
 
 
-def _v2_event(record_id, case_id, event, observed_at, delivery_id='deliv-001', benefit_score=None):
+def _v2_event(record_id, case_id, event, observed_at, delivery_id='deliv-001', benefit_score=None, is_synthetic=False):
     rec = {
         'schema_version': 'v2',
         'case_id': case_id,
@@ -83,6 +83,7 @@ def _v2_event(record_id, case_id, event, observed_at, delivery_id='deliv-001', b
     }
     if benefit_score is not None:
         rec['benefit_score'] = benefit_score
+        rec['is_synthetic'] = is_synthetic
     return {'record_id': record_id, 'record': rec}
 
 
@@ -214,7 +215,7 @@ class Gate4ProxyVsBenefitAndControlTest(unittest.TestCase):
 
             ingest(journal, 'u2', _v2_decision('4' * 64, 'c-ben', delivery_id='d-ben'))
             ingest(journal, 'u2', _v2_event('5' * 64, 'c-ben', 'notification_delivered', T0 + 5, delivery_id='d-ben'))
-            ingest(journal, 'u2', _v2_event('6' * 64, 'c-ben', 'benefit_check', T0 + 300, delivery_id='d-ben', benefit_score=0.8))
+            ingest(journal, 'u2', _v2_event('6' * 64, 'c-ben', 'benefit_check', T0 + 300, delivery_id='d-ben', benefit_score=0.8, is_synthetic=True))
 
             ingest(journal, 'u3', _v2_decision('7' * 64, 'c-ctrl', treatment_assigned=False, assigned_probability=0.3, chosen_action_id='no_send', delivery_id=None))
 

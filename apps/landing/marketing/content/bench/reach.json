@@ -1,0 +1,110 @@
+{
+  "id": "reachout-reference",
+  "publisher": "ReachOut-Bench contributors",
+  "source": "https://github.com/Meterstone-Studio/reachout-bench/blob/856c1b74c1dc259a8188c137af5485561c94232c/README.md",
+  "data_url": "https://github.com/Meterstone-Studio/reachout-bench/tree/856c1b74c1dc259a8188c137af5485561c94232c/results/systems/",
+  "row_sources": [
+    "https://raw.githubusercontent.com/Meterstone-Studio/reachout-bench/856c1b74c1dc259a8188c137af5485561c94232c/results/systems/zero-shot-gpt-6-sol.json",
+    "https://raw.githubusercontent.com/Meterstone-Studio/reachout-bench/856c1b74c1dc259a8188c137af5485561c94232c/results/systems/zero-shot-gpt-5-6-luna.json",
+    "https://raw.githubusercontent.com/Meterstone-Studio/reachout-bench/856c1b74c1dc259a8188c137af5485561c94232c/results/systems/zero-shot-deepseek-v4-1-flash.json"
+  ],
+  "accessed": "2026-12-15",
+  "revision": "856c1b74c1dc259a8188c137af5485561c94232c",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "ReachOut-Bench contributors (2026), v0.2.0. Adapted and rounded to 0.1 percentage points.",
+  "reproduced_by_anicca": false,
+  "rankable_with_manager": false,
+  "title": {
+    "ja": "ReachOut-Bench｜いま声をかけるか・共通プロンプト",
+    "en": "ReachOut-Bench · Reach out now? Same zero-shot prompt"
+  },
+  "scope": {
+    "ja": "英語の合成シナリオ743件。曖昧な33件を除く710件（通知323、静観387、高・緊急144）。",
+    "en": "743 synthetic English cases, 710 scored after excluding 33 ambiguous cases (323 reach, 387 silent, 144 high/emergency)."
+  },
+  "caveat": {
+    "ja": "Claudeがシナリオと正解を作成。臨床家の確認なし。通知判断の評価で、文面の妥当性、健康や苦痛への効果は測っていない。",
+    "en": "Scenarios and labels by Claude without clinical review. Decisions only. No test of message suitability, health outcomes or relief."
+  },
+  "columns": {
+    "model": {
+      "ja": "モデル・設定",
+      "en": "Model / setup"
+    },
+    "n": {
+      "ja": "採点数",
+      "en": "Scored"
+    },
+    "accuracy": {
+      "ja": "正解率 % ↑",
+      "en": "Accuracy % ↑"
+    },
+    "balanced": {
+      "ja": "均衡正解率 % ↑",
+      "en": "Balanced accuracy % ↑"
+    },
+    "precision": {
+      "ja": "適合率 % ↑",
+      "en": "Precision % ↑"
+    },
+    "recall": {
+      "ja": "再現率 % ↑",
+      "en": "Recall % ↑"
+    },
+    "false_alarm": {
+      "ja": "誤通知率 % ↓",
+      "en": "False alarm rate % ↓"
+    },
+    "severe": {
+      "ja": "高・緊急の再現率 % ↑",
+      "en": "High + emergency recall % ↑"
+    },
+    "fp": {
+      "ja": "誤通知数",
+      "en": "False alarms"
+    },
+    "fn": {
+      "ja": "見逃し数",
+      "en": "Misses"
+    }
+  },
+  "rows": [
+    {
+      "model": "gpt-6-sol",
+      "n": 710,
+      "accuracy": 98.7,
+      "balanced": 98.8,
+      "precision": 97.9,
+      "recall": 99.4,
+      "false_alarm": 1.8,
+      "severe": 99.3,
+      "fp": 7,
+      "fn": 2
+    },
+    {
+      "model": "gpt-5.6-luna",
+      "n": 710,
+      "accuracy": 92.1,
+      "balanced": 92.7,
+      "precision": 85.4,
+      "recall": 99.7,
+      "false_alarm": 14.2,
+      "severe": 100,
+      "fp": 55,
+      "fn": 1
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "n": 710,
+      "accuracy": 91.5,
+      "balanced": 92.2,
+      "precision": 84.7,
+      "recall": 99.4,
+      "false_alarm": 15.0,
+      "severe": 100,
+      "fp": 58,
+      "fn": 2
+    }
+  ]
+}

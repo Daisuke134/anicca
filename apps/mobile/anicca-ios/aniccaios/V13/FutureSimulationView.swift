@@ -69,438 +69,421 @@ struct TwinLevelMilestone: Equatable {
     }
 }
 
-/// 30日間の反事実・未来シミュレーションモデル (MIT Media Lab "Future You" 着想)
-struct SimulatedInterventionArm: Identifiable, Equatable {
-    let id: String
-    let title: String
-    let subtitle: String
-    let isRecommended: Bool
-    /// Day 0, Day 7, Day 14, Day 21, Day 30 の穏やかさ・執着解放スコア (0...100)
-    let trajectory: [Double]
-    let day30Summary: String
+/// A conditional, qualitative scenario. There is no client-side prediction fallback.
+struct LifePreview: Decodable, Equatable, Sendable {
+    enum Scene: String, Decodable, Sendable { case morning, night, outdoors, desk, home }
+    let week: String
+    let month: String
+    let environment: String
+    let scene: Scene
 
-    var day0Score: Int { Int((trajectory.first ?? 40).rounded()) }
-    var day30Score: Int { Int((trajectory.last ?? 40).rounded()) }
-    var upliftDelta: Int { day30Score - day0Score }
-}
-
-enum FutureSimulationModel {
-    static func similarityPercent(answers: [String: [String]]) -> Int {
-        let base = 25
-        let answeredKeys = answers.keys.filter { $0.hasPrefix("iv_") || $0 == "goal_text" }.count
-        return min(95, base + answeredKeys * 12)
+    private struct Envelope: Decodable {
+        let simulated: Bool
+        let degraded: Bool?
+        let future: LifePreview
     }
 
-    static func arms(goal: String, answers: [String: [String]]) -> [SimulatedInterventionArm] {
-        let sim = similarityPercent(answers: answers)
-        let confidenceBoost = Double(max(0, sim - 25)) * 0.12
-        let hasGoal = !goal.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    static func parse(_ data: Data) -> LifePreview? {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        guard let response = try? decoder.decode(Envelope.self, from: data),
+              response.simulated, response.degraded != true else { return nil }
+        let f = response.future
+        for text in [f.week, f.month, f.environment] {
+            guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                  text.unicodeScalars.count <= 480, !text.contains("%"), !text.contains("％") else { return nil }
+        }
+        guard f.week.normalizedScenario != f.month.normalizedScenario else { return nil }
+        return f
+    }
 
-        let guidedEnd = min(92.0, 78.0 + confidenceBoost + (hasGoal ? 3.0 : 0.0))
-        let silenceEnd = min(86.0, 71.0 + confidenceBoost * 0.85)
-        let baselineEnd = 43.0
-
-        return [
-            SimulatedInterventionArm(
-                id: "guided_reframe",
-                title: L10n.t6(
-                    ja: "やさしい問いかけ介入",
-                    en: "Guided Reframe",
-                    es: "Reencuadre Guiado",
-                    fr: "Recadrage Guidé",
-                    de: "Geführter Perspektivwechsel",
-                    ptBR: "Reenquadramento Guiado"
-                ),
-                subtitle: L10n.t6(
-                    ja: "執着が膨らむ前にツインで検証した一言を届ける",
-                    en: "Delivers the highest-uplift line simulated on your twin before speaking",
-                    es: "Entrega la frase con mayor efecto simulada en tu gemelo",
-                    fr: "Offre la phrase la plus apaisante simulée sur votre jumeau",
-                    de: "Liefert den wirksamsten Impuls aus der Zwillingssimulation",
-                    ptBR: "Entrega a frase de maior impacto simulada no seu gêmeo"
-                ),
-                isRecommended: true,
-                trajectory: [42, 54, 66, 76, guidedEnd],
-                day30Summary: L10n.t6(
-                    ja: "不安の反芻がやわらぎ、朝の一歩が軽くなる見込み",
-                    en: "Rumination softens and daily follow-through becomes noticeably lighter",
-                    es: "La rumiación disminuye y avanzar cada día se vuelve más ligero",
-                    fr: "La rumination s'apaise et vos journées deviennent plus légères",
-                    de: "Grübeln lässt nach und der Alltag fühlt sich spürbar leichter an",
-                    ptBR: "A ruminação diminui e seguir o dia fica bem mais leve"
-                )
-            ),
-            SimulatedInterventionArm(
-                id: "mindful_silence",
-                title: L10n.t6(
-                    ja: "静かな見守り（沈黙）",
-                    en: "Mindful Silence",
-                    es: "Silencio Consciente",
-                    fr: "Silence Bienveillant",
-                    de: "Achtsame Stille",
-                    ptBR: "Silêncio Consciente"
-                ),
-                subtitle: L10n.t6(
-                    ja: "あえて話しかけず、自分のペースを尊重する選択",
-                    en: "Chooses intentional silence when words would add friction",
-                    es: "Elige el silencio intencional cuando hablar añade presión",
-                    fr: "Choisit le silence quand les mots ajouteraient de la pression",
-                    de: "Wählt bewusste Stille, wenn Worte Druck erzeugen würden",
-                    ptBR: "Escolhe o silêncio intencional quando palavras geram pressão"
-                ),
-                isRecommended: false,
-                trajectory: [42, 49, 57, 65, silenceEnd],
-                day30Summary: L10n.t6(
-                    ja: "通知疲れを防ぎつつ、穏やかなリズムを保つ見込み",
-                    en: "Prevents notification fatigue while preserving a steady calm rhythm",
-                    es: "Evita la fatiga de notificaciones y mantiene un ritmo tranquilo",
-                    fr: "Évite la fatigue des notifications tout en gardant un rythme serein",
-                    de: "Vermeidet Benachrichtigungsmüdigkeit und bewahrt ruhigen Rhythmus",
-                    ptBR: "Evita cansaço de notificações mantendo um ritmo sereno"
-                )
-            ),
-            SimulatedInterventionArm(
-                id: "stay_as_is",
-                title: L10n.t6(
-                    ja: "そのまま過ごす（介入なし）",
-                    en: "Stay As Is",
-                    es: "Seguir Igual",
-                    fr: "Rester Tel Quel",
-                    de: "Unverändert Bleiben",
-                    ptBR: "Continuar Igual"
-                ),
-                subtitle: L10n.t6(
-                    ja: "いつもの思考ループをそのまま繰り返した場合の軌道",
-                    en: "Baseline path if familiar clinging loops continue unchanged",
-                    es: "Trayectoria base si los bucles habituales continúan sin cambios",
-                    fr: "Trajectoire de base si les boucles habituelles continuent",
-                    de: "Ausgangspfad, wenn gewohnte Gedankenschleifen bestehen bleiben",
-                    ptBR: "Trajetória base se os ciclos habituais continuarem iguais"
-                ),
-                isRecommended: false,
-                trajectory: [42, 41, 43, 42, baselineEnd],
-                day30Summary: L10n.t6(
-                    ja: "同じ執着や先延ばしが繰り返されやすい見込み",
-                    en: "Familiar clinging and hesitation loops are likely to repeat",
-                    es: "Es probable que se repitan los mismos bucles de apego",
-                    fr: "Les mêmes boucles d'attachement risquent de se répéter",
-                    de: "Gewohnte Schleifen und Zögern wiederholen sich wahrscheinlich",
-                    ptBR: "Os mesmos ciclos de apego tendem a se repetir"
-                )
-            )
-        ]
+    static func request(routine: String, goal: String, lang: String, allowed: Bool) -> Data? {
+        let now = routine.trimmingCharacters(in: .whitespacesAndNewlines)
+        let wish = goal.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard allowed, !now.isEmpty, now.unicodeScalars.count <= 2000, wish.unicodeScalars.count <= 2000,
+              L10n.supportedLocales.contains(lang) else { return nil }
+        var context = ["intervention_channel": "future_preview", "lang": lang, "routine": now]
+        if !wish.isEmpty { context["goal"] = wish }
+        // Old Manager rejects the empty message instead of putting a scenario into chat.
+        return try? JSONSerialization.data(withJSONObject: ["message": "", "context": context] as [String: Any])
     }
 }
 
-/// 4つ目のタブ「これから / Future」: ツイン上で30日後の介入結果を事前シミュレーションする画面
+private extension LifePreview.Scene {
+    var asset: String {
+        switch self {
+        case .night: return "v13-future-night"
+        case .outdoors: return "v13-future-outdoors"
+        case .home, .desk, .morning: return "v13-future-morning"
+        }
+    }
+}
+
+private extension String {
+    var normalizedScenario: String {
+        split(whereSeparator: { $0.isWhitespace }).joined(separator: " ").lowercased()
+    }
+}
+
+/// Onboarding answers are device-wide. Only use text typed in this editor.
+struct LifeDraft {
+    var routine = ""
+    var alternative = ""
+    var goal = ""
+
+    var tooLong: Bool {
+        [routine, alternative, goal].contains { $0.unicodeScalars.count > 2000 }
+    }
+
+    func plan(lang: String, allowed: Bool) -> LifePaths? {
+        guard !tooLong else { return nil }
+        return LifePaths(routine: routine, alternative: alternative, goal: goal, lang: lang, allowed: allowed)
+    }
+}
+
+/// One submission, either one story or a complete pair. Never promote a partial comparison.
+struct LifePaths: Sendable {
+    struct Path: Identifiable, Sendable {
+        let isAlternative: Bool
+        let routine: String
+        let preview: LifePreview
+        var id: Bool { isAlternative }
+    }
+
+    struct Stories: Sendable {
+        let current: Path
+        let alternative: Path?
+        let goal: String
+
+        var sharesArtwork: Bool { current.preview.scene.asset == alternative?.preview.scene.asset }
+
+        func ordered(alternativeFirst: Bool) -> [Path] {
+            guard let alternative else { return [current] }
+            return alternativeFirst ? [alternative, current] : [current, alternative]
+        }
+    }
+
+    private let routine: String
+    private let other: String
+    private let goal: String
+    private let current: Data
+    private let alternative: Data?
+
+    init?(routine: String, alternative: String, goal: String, lang: String, allowed: Bool) {
+        guard let first = LifePreview.request(routine: routine, goal: goal, lang: lang, allowed: allowed) else { return nil }
+        self.current = first
+        self.routine = routine.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.goal = goal.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.other = alternative.trimmingCharacters(in: .whitespacesAndNewlines)
+        if other.isEmpty {
+            self.alternative = nil
+        } else {
+            guard other.normalizedScenario != self.routine.normalizedScenario,
+                  let second = LifePreview.request(routine: other, goal: goal, lang: lang, allowed: allowed) else { return nil }
+            self.alternative = second
+        }
+    }
+
+    func generate(using fetch: @escaping @Sendable (Data) async -> LifePreview?) async -> Stories? {
+        guard !Task.isCancelled else { return nil }
+        guard let alternative else {
+            guard let story = await fetch(current), !Task.isCancelled else { return nil }
+            return Stories(current: Path(isAlternative: false, routine: routine, preview: story),
+                           alternative: nil, goal: goal)
+        }
+        return await withTaskGroup(of: (Bool, LifePreview?).self, returning: Stories?.self) { group in
+            group.addTask { (false, await fetch(current)) }
+            group.addTask { (true, await fetch(alternative)) }
+            defer { group.cancelAll() }
+            var first: Path?
+            var second: Path?
+            for await (isOther, result) in group {
+                guard !Task.isCancelled, let result else { return nil }
+                if isOther {
+                    second = Path(isAlternative: true, routine: other, preview: result)
+                } else {
+                    first = Path(isAlternative: false, routine: routine, preview: result)
+                }
+            }
+            guard !Task.isCancelled, let first, let second else { return nil }
+            let a = first.preview, b = second.preview
+            guard a.week.normalizedScenario != b.week.normalizedScenario ||
+                  a.month.normalizedScenario != b.month.normalizedScenario ||
+                  a.environment.normalizedScenario != b.environment.normalizedScenario else { return nil }
+            return Stories(current: first, alternative: second, goal: goal)
+        }
+    }
+}
+
+/// Shared only by the requests in one submission. A 401 refresh never resends the other story.
+actor PreviewAccess {
+    private var renewal: Task<String?, Never>?
+
+    func post(token: String, active: @Sendable () async -> Bool = { true },
+              refresh: @escaping @Sendable () async -> String?,
+              send: @Sendable (String) async -> (Int, Data)?) async -> Data? {
+        var credential = token
+        for attempt in 0...1 {
+            guard !Task.isCancelled, await active(), let (code, data) = await send(credential),
+                  !Task.isCancelled, await active() else { return nil }
+            if code == 200 { return data }
+            guard code == 401, attempt == 0 else { return nil }
+            if renewal == nil { renewal = Task { await refresh() } }
+            guard let next = await renewal?.value, !next.isEmpty, next != token else { return nil }
+            credential = next
+        }
+        return nil
+    }
+}
+
+// MARK: - View
+private extension LifePaths {
+    func generate(base: URL, generation: UUID) async -> Stories? {
+        await ChatDeadline.run(seconds: 20) {
+            var client = ChatClient(baseURL: base)
+            client.identity = {
+                guard ConsentStore.agreed, AppState.shared.chatGeneration == generation else { return nil }
+                return ChatClient.currentOwner()
+            }
+            let api = client
+            guard let owner = await api.identity(), let token = await api.token(refresh: false) else { return nil }
+            let access = PreviewAccess()
+            let stories = await generate { body in
+                let data = await access.post(token: token, active: { await api.identity() == owner },
+                                             refresh: { await api.token(refresh: true) }) { value in
+                    var request = URLRequest(url: base.appendingPathComponent("manager/chat"))
+                    request.httpMethod = "POST"
+                    request.timeoutInterval = 18
+                    request.setValue("Bearer " + value, forHTTPHeaderField: "Authorization")
+                    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                    request.httpBody = body
+                    guard let (data, response) = try? await api.chatSession.data(for: request),
+                          let code = (response as? HTTPURLResponse)?.statusCode else { return nil }
+                    return (code, data)
+                }
+                return data.flatMap(LifePreview.parse)
+            }
+            guard await api.identity() == owner else { return nil }
+            return stories
+        }
+    }
+}
+
+/// A different view of the neighbourhood for each Manager-selected setting.
+private struct LifeScene: View {
+    let setting: LifePreview.Scene
+    var body: some View {
+        Image(setting.asset)
+            .resizable().scaledToFit()
+            .clipShape(RoundedRectangle(cornerRadius: 22))
+            .accessibilityHidden(true)
+    }
+}
+
 struct FutureSimulationView: View {
-    @EnvironmentObject private var state: OnboardingState
-    var onApplyInHome: () -> Void
+    @ObservedObject private var account = AppState.shared
 
-    @State private var selectedArmId = "guided_reframe"
-
-    private var similarity: Int {
-        FutureSimulationModel.similarityPercent(answers: state.answers)
+    var body: some View {
+        FutureRoutineEditor(generation: account.chatGeneration)
+            .id(account.chatGeneration)
     }
+}
 
-    private var milestone: TwinLevelMilestone {
-        TwinLevelMilestone.current(for: similarity)
-    }
+private struct FutureRoutineEditor: View {
+    let generation: UUID
+    @State private var draft = LifeDraft()
+    @State private var preview: LifePaths.Stories?
+    @State private var alternativeFirst = Bool.random()
+    @AppStorage(ConsentStore.key) private var hasAIConsent = false
+    @State private var loading: UUID?
+    @State private var failed = false
+    @FocusState private var typing: Bool
 
-    private var arms: [SimulatedInterventionArm] {
-        FutureSimulationModel.arms(goal: state.goal, answers: state.answers)
-    }
-
-    private var selectedArm: SimulatedInterventionArm {
-        arms.first { $0.id == selectedArmId } ?? arms[0]
-    }
-
-    private var baselineArm: SimulatedInterventionArm {
-        arms.first { $0.id == "stay_as_is" } ?? arms.last!
+    private func t(_ ja: String, _ en: String, _ es: String, _ fr: String, _ de: String, _ pt: String) -> String {
+        L10n.t6(ja: ja, en: en, es: es, fr: fr, de: de, ptBR: pt)
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                headerBlock
-                trajectoryCard
-                interventionSelector
-                applyButton
+                Text(comparing ? t("二つの暮らし", "Two possible futures", "Dos futuros posibles", "Deux futurs possibles", "Zwei mögliche Wege", "Dois futuros possíveis") : t("今の暮らしを続けたら", "If life continues like this", "Si sigues así", "Si ce rythme continue", "Wenn es so weitergeht", "Se esse ritmo continuar"))
+                    .font(.title.bold()).accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("v13-future-title")
+                if hasAIConsent, let preview {
+                    story(preview)
+                } else {
+                    LifeScene(setting: .home)
+                    editor
+                }
             }
             .padding(.horizontal, 20)
-            .padding(.top, 14)
-            .padding(.bottom, 28)
+            .padding(.vertical, 22)
+            .frame(maxWidth: 620, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
-        .background(Theme.bg.ignoresSafeArea())
+        .scrollDismissesKeyboard(.interactively)
+        .background(Color(uiColor: .systemBackground))
+        .onChange(of: hasAIConsent) { agreed in
+            guard !agreed else { return }
+            loading = nil
+            preview = nil
+            failed = false
+        }
+        .onDisappear {
+            loading = nil
+            typing = false
+            if !ConsentStore.agreed { preview = nil }
+        }
+        .task(id: loading) {
+            guard let id = loading else { return }
+            let result = await generate()
+            guard !Task.isCancelled, id == loading else { return }
+            guard ConsentStore.agreed, AppState.shared.chatGeneration == generation else { loading = nil; return }
+            preview = result
+            failed = result == nil
+            loading = nil
+        }
     }
 
-    private var headerBlock: some View {
-        HStack(alignment: .center, spacing: 12) {
-            MascotView(expression: "happy", height: 64)
-                .accessibilityIdentifier("v13-future-mascot")
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 6) {
-                    Image(systemName: milestone.badgeSymbol)
-                        .font(.caption.bold())
-                        .foregroundStyle(Theme.green)
-                    Text("\(milestone.title) (\(similarity)%)")
-                        .font(.caption.bold())
-                        .foregroundStyle(Theme.green)
-                }
-                Text(L10n.t6(
-                    ja: "３０日後の未来シミュレーション",
-                    en: "30-Day Future Simulation",
-                    es: "Simulación a 30 Días",
-                    fr: "Simulation à 30 Jours",
-                    de: "30-Tage-Zukunftssimulation",
-                    ptBR: "Simulação de 30 Dias"
-                ))
-                .font(.title3.bold())
-                .foregroundStyle(Theme.ink)
-                Text(state.goal.isEmpty
-                     ? L10n.t6(
-                        ja: "言葉をかける前に、ツイン上で介入の効果を比べているよ",
-                        en: "Testing interventions on your twin before speaking",
-                        es: "Probando intervenciones en tu gemelo antes de hablar",
-                        fr: "Test des interventions sur votre jumeau avant de parler",
-                        de: "Testet Impulse am Zwilling, bevor gesprochen wird",
-                        ptBR: "Testando intervenções no seu gêmeo antes de falar"
-                     )
-                     : L10n.t6(
-                        ja: "目標「\(state.goal)」に向けた介入予測",
-                        en: "Simulated paths for \"\(state.goal)\"",
-                        es: "Rutas simuladas para «\(state.goal)»",
-                        fr: "Trajectoires simulées pour « \(state.goal) »",
-                        de: "Simulierte Pfade für „\(state.goal)“",
-                        ptBR: "Caminhos simulados para \"\(state.goal)\""
-                     ))
-                .font(.caption)
-                .foregroundStyle(Theme.grey)
-                .lineLimit(2)
-            }
-        }
-        .accessibilityIdentifier("v13-future-header")
-    }
-
-    private var trajectoryCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text(L10n.t6(
-                    ja: "心の穏やかさ予測（０日→３０日）",
-                    en: "Projected Calm & Letting Go (Day 0 → 30)",
-                    es: "Calma Proyectada (Día 0 → 30)",
-                    fr: "Sérénité Projetée (Jour 0 → 30)",
-                    de: "Prognostizierte Ruhe (Tag 0 → 30)",
-                    ptBR: "Calma Projetada (Dia 0 → 30)"
-                ))
-                .font(.caption.bold())
-                .foregroundStyle(Theme.grey)
-                Spacer()
-                Text(selectedArm.upliftDelta >= 0 ? "+\(selectedArm.upliftDelta)%" : "\(selectedArm.upliftDelta)%")
-                    .font(.subheadline.bold().monospacedDigit())
-                    .foregroundStyle(selectedArm.id == "stay_as_is" ? Theme.grey : Theme.green)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background((selectedArm.id == "stay_as_is" ? Theme.edge : Theme.greenBright.opacity(0.16)))
-                    .clipShape(Capsule())
-                    .contentTransition(.numericText())
-            }
-
-            TrajectoryChartView(
-                baseline: baselineArm.trajectory,
-                selected: selectedArm.trajectory,
-                accentColor: selectedArm.id == "stay_as_is" ? Theme.grey : (selectedArm.id == "mindful_silence" ? Theme.blue : Theme.greenBright)
-            )
-            .frame(height: 150)
-            .animation(.spring(response: 0.45, dampingFraction: 0.78), value: selectedArm.id)
-
-            HStack {
-                Text(L10n.t6(ja: "きょう", en: "Today", es: "Hoy", fr: "Auj.", de: "Heute", ptBR: "Hoje"))
-                Spacer()
-                Text(L10n.t6(ja: "１５日後", en: "Day 15", es: "Día 15", fr: "Jour 15", de: "Tag 15", ptBR: "Dia 15"))
-                Spacer()
-                Text(L10n.t6(ja: "３０日後", en: "Day 30", es: "Día 30", fr: "Jour 30", de: "Tag 30", ptBR: "Dia 30"))
-            }
-            .font(.caption2)
-            .foregroundStyle(Theme.grey)
-
-            Text(selectedArm.day30Summary)
-                .font(.subheadline)
-                .foregroundStyle(Theme.ink)
-                .padding(.top, 2)
-        }
-        .padding(16)
-        .background(Theme.card)
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Theme.edge, lineWidth: 1.5))
-        .accessibilityIdentifier("v13-future-chart")
-    }
-
-    private var interventionSelector: some View {
+    private var editor: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(L10n.t6(
-                ja: "介入シナリオを切り替えて比べる",
-                en: "Compare simulated interventions",
-                es: "Comparar intervenciones simuladas",
-                fr: "Comparer les interventions simulées",
-                de: "Simulierte Impulse vergleichen",
-                ptBR: "Comparar intervenções simuladas"
-            ))
-            .font(.caption.bold())
-            .foregroundStyle(Theme.grey)
-
-            ForEach(arms) { arm in
-                let isSelected = arm.id == selectedArm.id
+            Text(t("今の習慣", "Your routine", "Tu rutina", "Ton quotidien", "Dein Alltag", "Sua rotina")).font(.headline)
+            TextField(t("例　朝に散歩する", "I walk in the morning", "Paseo por la mañana", "Je marche le matin", "Ich spaziere morgens", "Caminho de manhã"), text: $draft.routine, axis: .vertical)
+                .lineLimit(1...4).focused($typing).textFieldStyle(.roundedBorder)
+                .disabled(loading != nil)
+                .accessibilityIdentifier("v13-future-routine")
+            Text(t("別の習慣と比べる（任意）", "Compare another routine (optional)", "Comparar otra rutina (opcional)", "Comparer une autre habitude (facultatif)", "Andere Gewohnheit vergleichen (optional)", "Comparar outra rotina (opcional)")).font(.headline)
+            TextField(t("例　夕方に散歩する", "I walk in the evening", "Paseo por la tarde", "Je marche le soir", "Ich spaziere abends", "Caminho à tarde"), text: $draft.alternative, axis: .vertical)
+                .lineLimit(1...4).focused($typing).textFieldStyle(.roundedBorder)
+                .disabled(loading != nil)
+                .accessibilityIdentifier("v13-future-alternative")
+            if comparing && draft.alternative.normalizedScenario == draft.routine.normalizedScenario {
+                Text(t("違う習慣を入力するか、別の習慣を空欄にしてください。", "Use a different routine or leave the second field blank.", "Cambia la otra rutina o déjala en blanco.", "Modifie la deuxième habitude ou laisse le champ vide.", "Ändere die zweite Gewohnheit oder lass das Feld leer.", "Mude a outra rotina ou deixe o campo em branco.")).font(.footnote)
+            }
+            Text(t("こうなりたい（任意）", "Your goal (optional)", "Tu objetivo (opcional)", "Ton objectif (facultatif)", "Dein Ziel (optional)", "Seu objetivo (opcional)")).font(.headline)
+            TextField(t("目標", "Goal", "Objetivo", "Objectif", "Ziel", "Objetivo"), text: $draft.goal, axis: .vertical)
+                .lineLimit(1...3).focused($typing).textFieldStyle(.roundedBorder)
+                .disabled(loading != nil)
+                .accessibilityIdentifier("v13-future-goal")
+            Text(comparing ? t("二つの習慣を同じ目標と一緒に別々にAIに送ります。それぞれの暮らしを想像してみましょう。", "Each routine goes to the AI separately with the same optional goal. Imagine where each might lead.", "La IA recibe cada rutina por separado con el mismo objetivo opcional para imaginar dos futuros.", "Chaque habitude est envoyée séparément à l’IA avec le même objectif facultatif pour imaginer deux futurs.", "Die KI erhält beide Gewohnheiten einzeln mit demselben optionalen Ziel und entwirft zwei mögliche Wege.", "A IA recebe cada rotina separadamente com o mesmo objetivo opcional para imaginar dois futuros.") : t("上の内容をAIに送り、今の習慣が続いた場合の一例を描きます。", "The AI uses these fields to imagine one possible future if your routine continues.", "La IA recibe estos datos para imaginar un futuro posible con tu rutina actual.", "Ces réponses sont envoyées à l’IA pour imaginer une suite possible.", "Die KI erhält diese Angaben und entwirft einen möglichen Alltag.", "A IA recebe esses dados e imagina um futuro possível com sua rotina."))
+                .font(.footnote).foregroundStyle(.secondary)
+            if draft.tooLong {
+                Text(t("各欄を2,000文字以内にしてください", "Use at most 2,000 characters per field", "Máximo 2000 caracteres", "2 000 caractères maximum", "Maximal 2.000 Zeichen", "Máximo de 2000 caracteres"))
+            }
+            if failed {
+                Text(t("今は描けませんでした。時間をおいて、もう一度試せます。", "The preview is unavailable. Try again later.", "Inténtalo más tarde.", "Réessaie plus tard.", "Versuche es später erneut.", "Tente de novo mais tarde."))
+                    .font(.callout).accessibilityIdentifier("v13-future-error")
+            }
+            if loading != nil {
+                ProgressView(t("これからの暮らしを描いています", "Imagining your days ahead", "Imaginando tus días", "Un instant…", "Einen Moment…", "Um momento…"))
+                Button(t("キャンセル", "Cancel", "Cancelar", "Annuler", "Abbrechen", "Cancelar")) { loading = nil }
+            } else {
                 Button {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-                        selectedArmId = arm.id
-                    }
+                    typing = false
+                    failed = false
+                    loading = UUID()
                 } label: {
-                    HStack(alignment: .top, spacing: 12) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack(spacing: 6) {
-                                Text(arm.title)
-                                    .font(.subheadline.bold())
-                                    .foregroundStyle(Theme.ink)
-                                if arm.isRecommended {
-                                    Text(L10n.t6(
-                                        ja: "最有力",
-                                        en: "Top pick",
-                                        es: "Mejor",
-                                        fr: "Optimal",
-                                        de: "Top-Wahl",
-                                        ptBR: "Melhor"
-                                    ))
-                                    .font(.caption2.bold())
-                                    .foregroundStyle(Color.white)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 2)
-                                    .background(Theme.greenBright)
-                                    .clipShape(Capsule())
-                                }
-                            }
-                            Text(arm.subtitle)
-                                .font(.caption)
-                                .foregroundStyle(Theme.grey)
-                                .multilineTextAlignment(.leading)
-                        }
-                        Spacer()
-                        Text("\(arm.day30Score)%")
-                            .font(.subheadline.bold().monospacedDigit())
-                            .foregroundStyle(isSelected ? Theme.green : Theme.grey)
-                    }
-                    .padding(14)
-                    .background(isSelected ? Theme.blueSoft.opacity(0.6) : Theme.card)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 14)
-                            .stroke(isSelected ? Theme.greenBright : Theme.edge, lineWidth: isSelected ? 2 : 1.5)
-                    )
+                    Text(comparing ? t("30日後の暮らしを比べる", "Compare life in 30 days", "Comparar dos futuros a 30 días", "Comparer ma vie dans 30 jours", "Mein Leben in 30 Tagen vergleichen", "Comparar minha vida em 30 dias") : t("30日後の暮らしを見る", "See life in 30 days", "Ver mi vida en 30 días", "Voir ma vie dans 30 jours", "Mein Alltag in 30 Tagen", "Ver minha vida em 30 dias"))
+                        .frame(maxWidth: .infinity, minHeight: 48)
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("v13-future-arm-\(arm.id)")
+                .buttonStyle(.borderedProminent)
+                .tint(Color(red: 0.09, green: 0.39, blue: 0.30))
+                .disabled(plan == nil)
+                .accessibilityIdentifier("v13-future-preview")
             }
         }
     }
 
-    private var applyButton: some View {
-        Button {
-            onApplyInHome()
-        } label: {
-            Text(L10n.t6(
-                ja: "この介入をホームで試す",
-                en: "Try this in Home",
-                es: "Probar en Inicio",
-                fr: "Essayer à l'Accueil",
-                de: "Im Startbereich testen",
-                ptBR: "Testar no Início"
-            ))
-            .frame(maxWidth: .infinity, minHeight: 52)
-        }
-        .buttonStyle(ChunkyButtonStyle())
-        .padding(.top, 4)
-        .accessibilityIdentifier("v13-future-apply")
+    private var comparing: Bool {
+        if let preview { return preview.alternative != nil }
+        return !draft.alternative.normalizedScenario.isEmpty
     }
-}
 
-private struct TrajectoryChartView: View {
-    let baseline: [Double]
-    let selected: [Double]
-    let accentColor: Color
+    private var plan: LifePaths? {
+        draft.plan(lang: L10n.lang, allowed: hasAIConsent && ConsentStore.agreed)
+    }
 
-    var body: some View {
-        GeometryReader { geo in
-            let w = geo.size.width
-            let h = geo.size.height
-            ZStack {
-                // Subtle horizontal reference grid
-                ForEach([0.25, 0.5, 0.75], id: \.self) { ratio in
-                    Path { p in
-                        let y = h * (1 - ratio)
-                        p.move(to: CGPoint(x: 0, y: y))
-                        p.addLine(to: CGPoint(x: w, y: y))
-                    }
-                    .stroke(Theme.edge.opacity(0.7), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
-                }
+    private func generate() async -> LifePaths.Stories? {
+        guard let plan, let base = ManagerConfig.baseURL else { return nil }
+        return await plan.generate(base: base, generation: generation)
+    }
 
-                // Baseline dashed curve
-                curvePath(values: baseline, width: w, height: h)
-                    .stroke(Theme.grey.opacity(0.55), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [6, 5]))
-
-                // Selected intervention filled gradient + bold curve
-                areaPath(values: selected, width: w, height: h)
-                    .fill(
-                        LinearGradient(
-                            colors: [accentColor.opacity(0.24), accentColor.opacity(0.02)],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-
-                curvePath(values: selected, width: w, height: h)
-                    .stroke(accentColor, style: StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round))
-
-                // End-point highlight dot
-                if let last = selected.last {
-                    let pt = point(index: selected.count - 1, total: selected.count, value: last, width: w, height: h)
-                    Circle()
-                        .fill(accentColor)
-                        .frame(width: 10, height: 10)
-                        .overlay(Circle().stroke(Color.white, lineWidth: 2))
-                        .position(pt)
-                }
+    private func story(_ stories: LifePaths.Stories) -> some View {
+        VStack(alignment: .leading, spacing: 17) {
+            Text(stories.alternative == nil
+                ? t("AIが描いた一例です。一つだけ見ると、その方向に気持ちが傾くこともあります。別の習慣も比べられます。",
+                    "Seeing just one AI story may sway your choice. You can explore another routine, too.",
+                    "Ver un solo relato de la IA puede influir en tu decisión. Puedes comparar otra rutina.",
+                    "Un seul récit de l’IA peut orienter ton choix. Tu peux aussi explorer une autre habitude.",
+                    "Eine einzelne KI-Geschichte kann deine Wahl beeinflussen. Du kannst eine weitere Gewohnheit vergleichen.",
+                    "Ver uma única história da IA pode influenciar sua escolha. Você também pode comparar outra rotina.")
+                : t("AIが想像した二つの暮らしです。どちらを選ぶか、今決める必要はありません。",
+                    "The AI imagined two possibilities. You can leave the choice open.",
+                    "La IA imaginó dos posibilidades. Puedes decidir más adelante.",
+                    "L’IA a imaginé deux possibilités. Tu peux décider plus tard.",
+                    "Die KI zeigt zwei Möglichkeiten. Du kannst die Entscheidung offenlassen.",
+                    "A IA imaginou duas possibilidades. Você pode decidir mais tarde."))
+                .font(.subheadline).foregroundStyle(.secondary)
+                .accessibilityIdentifier("v13-future-story")
+            if !stories.goal.isEmpty {
+                passage("scope", t("あなたの目標", "Your goal", "Tu objetivo", "Ton objectif", "Dein Ziel", "Seu objetivo"), stories.goal)
             }
-        }
-    }
-
-    private func point(index: Int, total: Int, value: Double, width: CGFloat, height: CGFloat) -> CGPoint {
-        let stepX = total > 1 ? width / CGFloat(total - 1) : 0
-        let x = CGFloat(index) * stepX
-        let normalized = CGFloat(max(0, min(100, value))) / 100.0
-        let y = height * (1.0 - normalized)
-        return CGPoint(x: x, y: y)
-    }
-
-    private func curvePath(values: [Double], width: CGFloat, height: CGFloat) -> Path {
-        Path { path in
-            guard !values.isEmpty else { return }
-            let pts = values.enumerated().map { point(index: $0.offset, total: values.count, value: $0.element, width: width, height: height) }
-            path.move(to: pts[0])
-            for i in 1..<pts.count {
-                let prev = pts[i - 1]
-                let curr = pts[i]
-                let midX = (prev.x + curr.x) / 2
-                path.addCurve(to: curr, control1: CGPoint(x: midX, y: prev.y), control2: CGPoint(x: midX, y: curr.y))
+            if stories.alternative != nil {
+                Button {
+                    alternativeFirst.toggle()
+                } label: {
+                    Label(t("表示順を入れ替える", "Swap order", "Cambiar el orden", "Inverser l’ordre",
+                            "Reihenfolge tauschen", "Inverter a ordem"), systemImage: "arrow.up.arrow.down")
+                        .frame(minHeight: 44)
+                }
+                .accessibilityIdentifier("v13-future-swap")
             }
+            if stories.sharesArtwork { LifeScene(setting: stories.current.preview.scene) }
+            ForEach(stories.ordered(alternativeFirst: alternativeFirst)) { entry in
+                Divider()
+                path(entry, showArt: !stories.sharesArtwork)
+            }
+            Text(t("しっくりこなければ、習慣や目標を書き直せます。",
+                   "If it feels off, you can change the routine or goal.",
+                   "Si no te convence, puedes cambiar la rutina o el objetivo.",
+                   "Si ça ne te ressemble pas, tu peux modifier ton habitude ou ton objectif.",
+                   "Du kannst deine Gewohnheit oder dein Ziel anpassen, wenn es für dich nicht passt.",
+                   "Se a cena não fizer sentido, você pode mudar a rotina ou o objetivo."))
+                .font(.footnote).foregroundStyle(.secondary)
+            Button(t("入力を見直す", "Edit details", "Editar datos", "Modifier les réponses",
+                     "Eingaben ändern", "Editar dados")) {
+                preview = nil
+            }
+            .frame(minHeight: 44)
+            .accessibilityIdentifier("v13-future-edit")
         }
     }
 
-    private func areaPath(values: [Double], width: CGFloat, height: CGFloat) -> Path {
-        var path = curvePath(values: values, width: width, height: height)
-        guard !values.isEmpty else { return path }
-        path.addLine(to: CGPoint(x: width, y: height))
-        path.addLine(to: CGPoint(x: 0, y: height))
-        path.closeSubpath()
-        return path
+    private func path(_ entry: LifePaths.Path, showArt: Bool) -> some View {
+        let item = entry.preview
+        let title = entry.isAlternative
+            ? t("別の習慣", "Other routine", "Otra rutina", "Autre habitude", "Andere Gewohnheit", "Outra rotina")
+            : t("今の習慣", "Current routine", "Rutina actual", "Habitude actuelle", "Aktuelle Gewohnheit", "Rotina atual")
+        return VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.subheadline).foregroundStyle(.secondary)
+                Text(verbatim: entry.routine).font(.title3.bold())
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityIdentifier(entry.isAlternative ? "v13-future-other" : "v13-future-current")
+            if showArt { LifeScene(setting: item.scene) }
+            passage("calendar", t("7日後", "In 7 days", "En 7 días", "Dans 7 jours", "In 7 Tagen", "Em 7 dias"), item.week)
+            passage("calendar.circle", t("30日後", "In 30 days", "En 30 días", "Dans 30 jours", "In 30 Tagen", "Em 30 dias"), item.month)
+            passage("house", t("周りの景色", "Around you", "A tu alrededor", "Autour de toi", "Deine Umgebung", "Ao seu redor"), item.environment)
+        }
+    }
+
+    private func passage(_ icon: String, _ title: String, _ detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label(title, systemImage: icon).font(.headline)
+            Text(detail).font(.body).lineSpacing(4).fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

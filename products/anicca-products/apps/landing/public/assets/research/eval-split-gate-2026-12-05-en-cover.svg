@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="100%" height="100%" fill="#0f2a5c"/>
+<text x="70" y="150" font-size="30" fill="#9db9e8">ANICCA RESEARCH — MANAGER EVALS</text>
+<text x="70" y="245" font-size="56" font-weight="bold" fill="white">One Red Job Teaches a Team</text>
+<text x="70" y="315" font-size="56" font-weight="bold" fill="white">to Ignore Red</text>
+<text x="70" y="400" font-size="28" fill="#d7e3f8">Splitting regression from capability evals: the compliant design</text>
+<text x="70" y="440" font-size="28" fill="#d7e3f8">passes 19 of 19 checks; our own state passes 1 of 19.</text>
+<text x="70" y="540" font-size="22" fill="#9db9e8">Anicca Research — scored 2026-12-05 with eval_split_check.py (19 checks, 3 states scored).</text>
+</svg>

@@ -191,7 +191,7 @@ export default function ManagerHome({ locale }: { locale: "en" | "ja" }) {
                 </p>
                 <p className="body-copy">
                   <strong>自社プロダクト。</strong>
-                  毎日のアファメーションアプリAnicca、行動の基盤モデルManager、その評価ManagerBenchなど、自分たちのプロダクトをつくって売ります。
+                  シミュレーションにもとづく介入をめざすiPhoneアプリAnicca、行動の基盤モデルManager、その評価ManagerBenchなど、自分たちのプロダクトをつくって売ります。
                 </p>
                 <p className="body-copy">
                   どちらの事業も、継続して得られる収益の形を目指します。原理は同じ——人が欲しいものを作ること。数字はすべて、実数ダッシュボードで公開しています。

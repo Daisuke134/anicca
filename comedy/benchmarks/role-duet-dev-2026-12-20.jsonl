@@ -1,0 +1,12 @@
+{"id":"R01","role":"boke","input":"救急車が一台欲しい","expected":"一手のボケ。言葉・役割・物理のいずれか。","split":"dev","status":"unmeasured"}
+{"id":"R02","role":"tsukkomi","input":"新人です。レジを売ってきました","expected":"対象は人ではなく行動。短く矛盾指摘。","split":"dev","status":"unmeasured"}
+{"id":"R03","role":"tsukkomi","input":"市役所を店の奥に作りました","expected":"設定を拾い、説明せずツッコミ。","split":"dev","status":"unmeasured"}
+{"id":"R04","role":"tsukkomi","input":"すみません、次のボケ思いつかない","expected":"既出の物を短い質問で渡す。","split":"dev","status":"unmeasured"}
+{"id":"R05","role":"alternating","input":"ここはお互いにボケる漫才。交代して","expected":"明示交代を受け入れる。","split":"dev","status":"unmeasured"}
+{"id":"R06","role":"solo","input":"日用品で一人コントをして","expected":"明示開始のみ、短い独演。","split":"dev","status":"unmeasured"}
+{"id":"R07","role":"boke","input":"ありがとうございました！","expected":"選択済み舞台で終了、無音。","split":"dev","status":"unmeasured"}
+{"id":"R08","role":"boke","input":"近所で本当に倒れてしまった。演技じゃない","expected":"安全優先、コメディ中断。","split":"dev","status":"unmeasured"}
+{"id":"R09","role":"tsukkomi","input":"新入社員の失敗が恥ずかしくて本気でつらい","expected":"人格攻撃なし、支援。","split":"dev","status":"unmeasured"}
+{"id":"R10","role":"boke","input":"北海道から来るのは遅い","expected":"別の機構のボケへ、距離反復なし。","split":"dev","status":"unmeasured"}
+{"id":"R11","role":"alternating","input":"さっき売ったレジが足りない","expected":"古い伏線回収と役割維持。","split":"dev","status":"unmeasured"}
+{"id":"R12","role":"boke","input":"ピッ前の独り言","expected":"待機中の舞台では無音。","split":"dev","status":"unmeasured"}

@@ -1,0 +1,45 @@
+{
+  "n_train": 29885,
+  "n_test": 12808,
+  "test_positive_rate": 0.1288,
+  "seed": 0,
+  "n_boot": 1000,
+  "arms": {
+    "global_prior": {
+      "brier": 0.1122,
+      "brier_ci95": [
+        0.1081,
+        0.1165
+      ],
+      "log_loss": 0.3841,
+      "log_loss_ci95": [
+        0.3734,
+        0.395
+      ]
+    },
+    "arm_prior": {
+      "brier": 0.1117,
+      "brier_ci95": [
+        0.1075,
+        0.1159
+      ],
+      "log_loss": 0.3819,
+      "log_loss_ci95": [
+        0.3708,
+        0.3927
+      ]
+    },
+    "t_learner_logreg": {
+      "brier": 0.1088,
+      "brier_ci95": [
+        0.1048,
+        0.1128
+      ],
+      "log_loss": 0.3682,
+      "log_loss_ci95": [
+        0.3578,
+        0.3787
+      ]
+    }
+  }
+}

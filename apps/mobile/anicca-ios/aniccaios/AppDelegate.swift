@@ -34,6 +34,12 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         let analyticsUserID = SubscriptionManager.shared.isConfigured ? Purchases.shared.appUserID : nil
         if let analyticsUserID { AnalyticsManager.shared.identify(userId: analyticsUserID) }
 
+        AnalyticsManager.shared.beginLaunchMeasurement()
+        V13Analytics.recordFirstObservedOpen()
+        let launchEnvironment = Task { @MainActor in
+            await AnalyticsManager.shared.resolveStoreEnvironment()
+        }
+
         // Singular SDK: Install attribution + SKAN 管理（ATT なし、IDFV + SKAN 運用）
         // Purchase は RevenueCat → Singular S2S で自動送信（アプリ側不要）
         SingularManager.shared.configure(launchOptions: launchOptions)
@@ -41,6 +47,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         // ASA Attribution取得 → app_opened トラック（この順序が重要）
         Task {
             await ASAAttributionManager.shared.fetchAttributionIfNeeded()
+            await launchEnvironment.value
             AnalyticsManager.shared.track(.appOpened)
         }
 
@@ -129,9 +136,19 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
             )
             // V13 の朝夜リマインダー: 研究データへの同意があれば、判断+配信+開いた/閉じたを記録する (anicca#9758)。
             if response.notification.request.identifier.hasPrefix(ReminderPlanner.idPrefix) {
-                DecisionRecorder.shared.pushReminder(caseId: response.notification.request.identifier,
-                                                     deliveredAt: response.notification.date,
-                                                     outcome: isDismiss ? "dismissed" : "notification_opened")
+                let tappedAt = Date()
+                let delivered = response.notification.date
+                let id = response.notification.request.identifier
+                let generation = AppState.shared.chatGeneration
+                let permission = DecisionRecorder.shared.surveyPermission
+                Task { @MainActor in
+                    guard let permission, await DecisionRecorder.verifiedProduction(),
+                          AppState.shared.chatGeneration == generation,
+                          DecisionRecorder.shared.surveyPermission == permission else { return }
+                    DecisionRecorder.shared.pushReminder(caseId: id, deliveredAt: delivered,
+                        outcome: isDismiss ? "dismissed" : "notification_opened",
+                        outcomeAt: tappedAt, production: true)
+                }
             }
             DecisionPointRecorder.shared.recordNotificationOutcome(
                 deliveryId: deliveryId,
@@ -149,23 +166,30 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
                     appVersion: AppConfig.appVersion,
                     appBuild: AppConfig.appBuild
                 )
-                QuoteNavigationCoordinator.shared.request(quoteID: quoteID, alertBody: alertBody, deliveryId: deliveryId)
+                let id = response.notification.request.identifier
+                if ReminderPlanner.owns(id) {
+                    if response.actionIdentifier == UNNotificationDefaultActionIdentifier,
+                       ReminderPlanner.consumeChatReturn(id) {
+                        NotificationCenter.default.post(name: ReminderPlanner.openChat, object: nil)
+                    }
+                } else {
+                    QuoteNavigationCoordinator.shared.request(quoteID: quoteID, alertBody: alertBody, deliveryId: deliveryId)
+                }
             }
             completionHandler()
         }
     }
 
-    /// PostHog person id for the two notification-engagement events. The
-    /// backend's `notification_sent` uses the profile id; the app knows the
-    /// RevenueCat app user id (the id it also sends to Mixpanel) and falls back
-    /// to the device id, so an event is never dropped for lack of an id. The
-    /// join with `notification_sent` is on `delivery_id`, not on the person.
+    /// PostHog person id for the two notification-engagement events.
+    ///
+    /// T1213-0945: the backend's `notification_sent` is captured under the server
+    /// profile UUID (`profiles.id`). Once the push registration returns it,
+    /// `PostHogIdentity` uses that same id as the distinct_id (and merges the prior
+    /// anonymous id into it), so opens join sends per person. Until then it falls
+    /// back to the RevenueCat app user id / device id, so an event is never dropped.
     @MainActor
     private var postHogDistinctId: String {
-        let revenueCatID = SubscriptionManager.shared.isConfigured
-            ? Purchases.shared.appUserID.trimmingCharacters(in: .whitespacesAndNewlines)
-            : ""
-        return revenueCatID.isEmpty ? AppState.shared.resolveDeviceId() : revenueCatID
+        PostHogIdentity.distinctId
     }
 
     @MainActor

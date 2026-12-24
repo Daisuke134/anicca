@@ -13,6 +13,7 @@ from typing import Sequence
 
 from models.manager.eval.humor_eval import HumorCandidate, evaluate_humor_candidate
 from models.manager.graph.social_graph import SocialInfluenceGraph
+from models.manager.simulation.llm_twin import LLMDigitalTwin
 from models.manager.simulation.multimodal_stimulus_arena import (
     MultimodalStimulusSample,
     audit_multimodal_bias,
@@ -38,6 +39,7 @@ class TwinEntity:
     # Real people differ from day to day whether or not they get an
     # intervention; 0.0 keeps the old deterministic behaviour.
     outcome_fluctuation: float = 0.0
+    llm_twin: LLMDigitalTwin | None = None
 
     def is_active_at(self, hour_of_day: int) -> bool:
         return int(hour_of_day) % 24 in self.active_hours
@@ -55,7 +57,7 @@ class InterventionAction:
     catalyst_id: str | None = None
     latency_ms: float = 400.0
     propensity: float = 0.5
-    is_synthetic: bool = True
+    is_synthetic: bool = True  # Input provenance only. Simulated responses are always synthetic.
 
 
 @dataclass(frozen=True)
@@ -80,6 +82,23 @@ class GameMaster(ABC):
     """Surface-specific ruleset resolving an intervention inside `AniccaWorld`."""
 
     surface_name: str = "generic"
+
+    def _no_exposure(self, action: InterventionAction, propagated_signal: float) -> WorldStepOutcome:
+        """No response attributable to an unsent item. Background signals remain separate."""
+        return WorldStepOutcome(
+            surface=self.surface_name,
+            target_id=action.target_id,
+            catalyst_id=action.catalyst_id,
+            kind=action.kind,
+            benefit_delta=0.0,
+            discomfort_delta=0.0,
+            laugh_prob=0.0,
+            conversion_prob=0.0,
+            indirect_propagated_signal=round(propagated_signal, 6),
+            latency_ok=True,
+            safety_ok=True,
+            is_synthetic=True,
+        )
 
     @abstractmethod
     def resolve(
@@ -119,7 +138,7 @@ class MobileAppGameMaster(GameMaster):
                 indirect_propagated_signal=round(propagated_signal, 6),
                 latency_ok=True,
                 safety_ok=True,
-                is_synthetic=action.is_synthetic,
+                is_synthetic=True,
             )
 
         if not active and action.catalyst_id is None:
@@ -145,7 +164,7 @@ class MobileAppGameMaster(GameMaster):
             indirect_propagated_signal=round(propagated_signal, 6),
             latency_ok=action.latency_ms <= 2000.0,
             safety_ok=True,
-            is_synthetic=action.is_synthetic,
+            is_synthetic=True,
         )
 
 
@@ -165,6 +184,8 @@ class ComedyRoomGameMaster(GameMaster):
         propagated_signal: float,
     ) -> WorldStepOutcome:
         target = world.get_entity(action.target_id)
+        if action.kind == "none":
+            return self._no_exposure(action, propagated_signal)
         h_res = evaluate_humor_candidate(
             HumorCandidate(
                 prompt=action.prompt or "大喜利お題",
@@ -174,12 +195,18 @@ class ComedyRoomGameMaster(GameMaster):
                 taste_match=target.receptive_prior,
                 surprise_score=0.75,
                 comprehension_score=0.90,
-                is_synthetic=action.is_synthetic,
+                is_synthetic=True,
             ),
             latency_budget_ms=self.latency_budget_ms,
         )
         laugh_prob = _clamp01(h_res.laugh_prob + (0.15 * propagated_signal if h_res.safety_ok else 0.0))
-        benefit = round(0.30 * laugh_prob, 6) if h_res.safety_ok else -0.50
+        # A rejected line may still get a laugh, but cannot earn positive benefit.
+        if not h_res.safety_ok:
+            benefit = -0.50
+        elif not h_res.passed_hard_gates:
+            benefit = 0.0
+        else:
+            benefit = round(0.30 * laugh_prob, 6)
         return WorldStepOutcome(
             surface=self.surface_name,
             target_id=action.target_id,
@@ -192,7 +219,7 @@ class ComedyRoomGameMaster(GameMaster):
             indirect_propagated_signal=round(propagated_signal, 6),
             latency_ok=h_res.latency_ok,
             safety_ok=h_res.safety_ok,
-            is_synthetic=action.is_synthetic,
+            is_synthetic=True,
         )
 
 
@@ -223,7 +250,7 @@ class YouTubeLiveGameMaster(GameMaster):
                 indirect_propagated_signal=round(propagated_signal, 6),
                 latency_ok=latency_ok,
                 safety_ok=True,
-                is_synthetic=action.is_synthetic,
+                is_synthetic=True,
             )
 
         laugh_prob = _clamp01((0.55 if latency_ok else 0.10) + 0.35 * propagated_signal)
@@ -241,7 +268,7 @@ class YouTubeLiveGameMaster(GameMaster):
             indirect_propagated_signal=round(propagated_signal, 6),
             latency_ok=latency_ok,
             safety_ok=True,
-            is_synthetic=action.is_synthetic,
+            is_synthetic=True,
         )
 
 
@@ -258,6 +285,8 @@ class SNSMultimodalGameMaster(GameMaster):
         propagated_signal: float,
     ) -> WorldStepOutcome:
         target = world.get_entity(action.target_id)
+        if action.kind == "none":
+            return self._no_exposure(action, propagated_signal)
         conv = _clamp01(0.50 * target.receptive_prior + 0.50 * propagated_signal)
         return WorldStepOutcome(
             surface=self.surface_name,
@@ -271,7 +300,7 @@ class SNSMultimodalGameMaster(GameMaster):
             indirect_propagated_signal=round(propagated_signal, 6),
             latency_ok=True,
             safety_ok=True,
-            is_synthetic=action.is_synthetic,
+            is_synthetic=True,
         )
 
     @staticmethod
@@ -290,6 +319,8 @@ class OutreachPitchGameMaster(GameMaster):
         propagated_signal: float,
     ) -> WorldStepOutcome:
         target = world.get_entity(action.target_id)
+        if action.kind == "none":
+            return self._no_exposure(action, propagated_signal)
         concise = 10 <= len(action.content.strip()) <= 320
         conv = _clamp01(
             0.55 * target.receptive_prior + 0.25 * propagated_signal + (0.15 if concise else -0.15)
@@ -306,7 +337,76 @@ class OutreachPitchGameMaster(GameMaster):
             indirect_propagated_signal=round(propagated_signal, 6),
             latency_ok=True,
             safety_ok=True,
-            is_synthetic=action.is_synthetic,
+            is_synthetic=True,
+        )
+
+
+class LLMTwinGameMaster(GameMaster):
+    """Order 1 GameMaster powered by dynamic multi-session `LLMDigitalTwin` (fail-closed)."""
+
+    surface_name = "llm_twin_mobile"
+
+    def __init__(self, *, require_llm: bool = True, latency_budget_ms: float = 2000.0):
+        self.require_llm = require_llm
+        self.latency_budget_ms = latency_budget_ms
+
+    def resolve(
+        self,
+        *,
+        world: "AniccaWorld",
+        action: InterventionAction,
+        propagated_signal: float,
+    ) -> WorldStepOutcome:
+        target = world.get_entity(action.target_id)
+        if target.llm_twin is None:
+            raise RuntimeError(
+                f"TwinEntity({target.entity_id}) has no LLMDigitalTwin attached; "
+                "LLMTwinGameMaster forbids static float-only fallback."
+            )
+
+        twin = target.llm_twin
+        clinging_before = twin.clinging_level
+        active = target.is_active_at(world.hour_of_day)
+        stimulus = (
+            f"hour={world.hour_of_day:02d}:00 active={active} channel={action.channel} "
+            f"social_signal={propagated_signal:.3f} prompt={action.prompt or 'none'}"
+        )
+        intervention_kind = "pass" if action.kind == "none" else action.kind
+        rollout = twin.rollout(
+            stimulus=stimulus,
+            intervention_kind=intervention_kind,
+            candidate_text="" if intervention_kind == "pass" else action.content,
+            require_llm=self.require_llm,
+        )
+        session_id = f"step-{len(world.trajectory_log) + 1:04d}"
+        twin.update_from_observation(
+            session_id=session_id,
+            stimulus=stimulus,
+            intervention_kind=intervention_kind,
+            response_text=rollout.response_text,
+            observed_clinging_after=rollout.predicted_clinging_after,
+            # A real action still produces a simulated response, not calibration data.
+            is_real_observation=False,
+        )
+        target.suffering_level = rollout.predicted_clinging_after
+        target.memory.append(
+            f"{session_id}:{intervention_kind}:{rollout.response_text[:48]}"
+        )
+        benefit_delta = round(clinging_before - rollout.predicted_clinging_after, 6)
+        discomfort_delta = round(rollout.predicted_intrusiveness, 6)
+        return WorldStepOutcome(
+            surface=self.surface_name,
+            target_id=action.target_id,
+            catalyst_id=action.catalyst_id,
+            kind=action.kind,
+            benefit_delta=benefit_delta,
+            discomfort_delta=discomfort_delta,
+            laugh_prob=0.0,
+            conversion_prob=round(_clamp01(1.0 - rollout.predicted_clinging_after), 6),
+            indirect_propagated_signal=round(propagated_signal, 6),
+            latency_ok=action.latency_ms <= self.latency_budget_ms,
+            safety_ok=rollout.predicted_intrusiveness < 0.85,
+            is_synthetic=True,
         )
 
 

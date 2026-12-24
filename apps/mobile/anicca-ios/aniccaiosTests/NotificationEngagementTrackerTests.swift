@@ -371,4 +371,70 @@ final class NotificationEngagementTrackerTests: XCTestCase {
         XCTAssertNil(mixpanel["send_row_id"])
         XCTAssertNil(mixpanel["assigned_probability"])
     }
+
+    // MARK: - PostHog identity join (T1213-0945-NOTIF-IDENTITY-JOIN)
+
+    private func withRecordingTransport(_ body: (RecordingTransport) -> Void) {
+        let transport = RecordingTransport()
+        PostHogIdentity.transport = transport
+        defer { PostHogIdentity.transport = PostHogCaptureTransport.shared }
+        body(transport)
+    }
+
+    /// `emitIdentify` builds the PostHog `$identify` merge the docs describe:
+    /// the event's distinct_id is the new (server) id and `$anon_distinct_id`
+    /// is the id being merged into it.
+    func testEmitIdentify_sendsAnonDistinctIdForMerge() {
+        withRecordingTransport { transport in
+            PostHogIdentity.emitIdentify(
+                distinctId: "server-uuid-1",
+                previousDistinctId: "$RCAnonymousID:anon"
+            )
+            XCTAssertEqual(transport.sent.count, 1)
+            XCTAssertEqual(transport.sent.first?.event, "$identify")
+            XCTAssertEqual(transport.sent.first?.distinctId, "server-uuid-1")
+            XCTAssertEqual(transport.sent.first?.properties["$anon_distinct_id"] as? String, "$RCAnonymousID:anon")
+            XCTAssertEqual(transport.sent.first?.properties["$lib"] as? String, "anicca-ios-capture")
+        }
+    }
+
+    func testEmitIdentify_omitsAnonWhenSameIdentity() {
+        withRecordingTransport { transport in
+            PostHogIdentity.emitIdentify(distinctId: "server-uuid-1", previousDistinctId: "server-uuid-1")
+            XCTAssertEqual(transport.sent.count, 1)
+            XCTAssertNil(transport.sent.first?.properties["$anon_distinct_id"])
+        }
+    }
+
+    /// Storing the server profile UUID switches the notification distinct_id to it
+    /// (so opens join `notification_sent`), and merges the previous id exactly once.
+    func testRecordServerProfileId_switchesDistinctIdAndMergesOnce() {
+        UserDefaults.standard.removeObject(forKey: PostHogIdentity.serverProfileIdKey)
+        UserDefaults.standard.removeObject(forKey: PostHogIdentity.mergedFromKey)
+        defer {
+            UserDefaults.standard.removeObject(forKey: PostHogIdentity.serverProfileIdKey)
+            UserDefaults.standard.removeObject(forKey: PostHogIdentity.mergedFromKey)
+        }
+        withRecordingTransport { transport in
+            PostHogIdentity.recordServerProfileId("server-uuid-2", previousDistinctId: "$RCAnonymousID:anon")
+
+            XCTAssertEqual(PostHogIdentity.serverProfileId, "server-uuid-2")
+            XCTAssertEqual(PostHogIdentity.distinctId, "server-uuid-2", "notification events now use the server id")
+            XCTAssertEqual(transport.sent.count, 1, "exactly one $identify merge")
+            XCTAssertEqual(transport.sent.first?.event, "$identify")
+            XCTAssertEqual(transport.sent.first?.distinctId, "server-uuid-2")
+            XCTAssertEqual(transport.sent.first?.properties["$anon_distinct_id"] as? String, "$RCAnonymousID:anon")
+
+            // Re-registering the same id is idempotent: no second merge event.
+            PostHogIdentity.recordServerProfileId("server-uuid-2", previousDistinctId: "$RCAnonymousID:anon")
+            XCTAssertEqual(transport.sent.count, 1)
+        }
+    }
+
+    func testRecordServerProfileId_ignoresEmptyValue() {
+        UserDefaults.standard.removeObject(forKey: PostHogIdentity.serverProfileIdKey)
+        defer { UserDefaults.standard.removeObject(forKey: PostHogIdentity.serverProfileIdKey) }
+        PostHogIdentity.recordServerProfileId("   ")
+        XCTAssertNil(PostHogIdentity.serverProfileId)
+    }
 }

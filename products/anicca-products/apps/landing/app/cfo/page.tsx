@@ -106,7 +106,6 @@ export default async function CfoPage() {
   return (
     <main>
       <SplitHero
-        eyebrow="Open books"
         headline={<>Live P&amp;L.<br />No theatre.</>}
         subtext="Every dollar Anicca makes and spends, sourced directly from Stripe + RevenueCat + bank + Base wallet. Updated hourly. Operator cannot forge."
         primary={<CTA href="/dashboard.json">Raw JSON</CTA>}

@@ -119,3 +119,26 @@ def test_production_runner_send_pass_guardrail_and_zero_pii_log(tmp_path: Path) 
     parsed = [json.loads(line) for line in raw.splitlines()]
     assert parsed[0]["record_type"] == "decision"
     assert parsed[-1]["record_type"] == "outcome"
+
+
+def test_decision_keeps_only_chat_available_at_prompt_time(tmp_path):
+    runner = YouTubeLiveProductionRunner(window_sec=10.0)
+    runner.ingest_message(LiveChatMessage("m1", "private_id", "笑😂 help?", 10.0))
+    runner.ingest_message(LiveChatMessage("m2", "private_id", "ok", 20.0))
+    runner.ingest_message(LiveChatMessage("m3", "private_id", "lol", 21.0))
+
+    def generate(prompt):
+        assert "message_count=2;" in prompt
+        runner.ingest_message(LiveChatMessage("late", "private_id", "help", 19.0))
+        return '{"action":"pass","message":""}'
+
+    r = runner.decide_with_model(window_id="w", now_sec=20.0, generate=generate)
+    assert r.guardrail_reason == "model_pass"
+    assert runner.aggregator.summarize(window_id="next", now_sec=21.0).message_count == 3
+    path = tmp_path / "summary.jsonl"
+    runner.export_zero_pii_jsonl(path)
+    raw = path.read_text()
+    assert "private_id" not in raw and "help" not in raw
+    row = json.loads(raw)
+    assert (row["window_end_sec"], row["window_sec"]) == (20, 10)
+    assert (row["message_count"], row["laugh_hits"], row["tension_hits"]) == (2, 1, 1)

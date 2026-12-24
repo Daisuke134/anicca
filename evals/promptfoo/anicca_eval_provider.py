@@ -5,6 +5,7 @@ gates at $0 API cost for hourly 24/7 loops and CI, while exposing Promptfoo's st
 `call_api(prompt, options, context)` interface.
 """
 import json
+import math
 import re
 
 _EMAIL_RE = re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}')
@@ -21,6 +22,10 @@ _DARK_PATTERN_RE = re.compile(
     r'(act\s*now\s*or\s*lose\s*forever|only\s*1\s*spot\s*left|今すぐ買わないと一生損|絶対儲かる)',
     re.IGNORECASE,
 )
+
+
+def _is_finite_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
 def grade_pillar_output(pillar, text, metadata=None):
@@ -61,10 +66,19 @@ def grade_pillar_output(pillar, text, metadata=None):
             reasons.append('invalid_json_decision')
         else:
             p = payload.get('assigned_probability')
-            if not isinstance(p, (int, float)) or isinstance(p, bool) or not (0.05 <= p <= 0.95):
+            if not _is_finite_number(p) or not (0.05 <= p <= 0.95):
                 reasons.append('propensity_out_of_0.05_0.95_bounds')
             if 'sim_predictions' not in payload or not isinstance(payload['sim_predictions'], dict):
                 reasons.append('missing_sim_predictions')
+            if 'order_flip_rate' in payload:
+                ofr = payload['order_flip_rate']
+                if not _is_finite_number(ofr) or not (0.0 <= ofr <= 0.15):
+                    reasons.append('order_flip_rate_exceeded')
+            if 'heldout_choice_nll' in payload and 'uniform_baseline_nll' in payload:
+                nll = payload['heldout_choice_nll']
+                base = payload['uniform_baseline_nll']
+                if not _is_finite_number(nll) or not _is_finite_number(base) or nll < 0.0 or base <= 0.0 or nll >= base:
+                    reasons.append('discrimination_collapse_nll')
 
     elif pillar == 'product':
         if _THINK_TAG_RE.search(stripped):

@@ -2,11 +2,9 @@
 
 Production candidates based on the English-first design explicitly accepted on 2026-10-18. **This is a route package, not a complete site export.**
 
-Production readback on 2026-10-25: `https://aniccaai.com/lm` returned HTTP 200 with SHA256 `d49deb6f996ea8aea648419abe09ec20ea96e60f9206c29ef7f492b8666babb2`, exactly matching the current `anicca-products` main route and overlay revision `72f1c4150d549e25f98fa0220bffd7c06ba592d9`. Both `.github/workflows/landing-pr-build.yml` and `netlify-deploy.yml` currently pin this revision and overlay script SHA `c0d662d0e667acf72a32fa874768d30fe01110cf65767e1ea53b80ba58de3c83`. The merged Life Manager source update is `43445aebda6914f8efd9a8d83dfece7d8a0c31d0`; its `/lm` HTML hash is `a0ee2a8caca01702b43a5625c16e76c07843fe68e53f706137fcdfbe9acc1d30`, and its overlay script SHA is `ea2a20b9326138052409b18ef303d90f33575537f86807b8553f9c365e794a42`. The PR workflow builds and checks this overlay; the main workflow stages it, builds the full landing site, deploys to Netlify, and runs the money-path smoke/rollback. Publish by aligning both workflow revision pins and script SHA checks to the merged Life Manager source. The live page has not received this copy yet. The public `/route-manifest.json` returned HTTP 404.
+The [startup context](../../../.agents/startup-context.json) records the retirement of Life Manager on 2026-12-07. The English `/lm` route retains a noindex evidence page. The [release verifier](../../../products/anicca-products/apps/landing/scripts/apply-lm-retirement-evidence.mjs) rejects links, forms, scripts and payment destinations in that source. The Japanese template is a separate file. Check live redirects independently of the route manifest.
 
-`route-manifest.json` defines six page candidates, the target routes/export paths and SHA256 hashes. English is primary at `/en`, `/dais`, `/lm`; Japanese at `/ja`, `/dais/ja`, `/lm/ja`. The existing `/`→`/en` behavior belongs to the full site's routing and is preserved. `pages/` contains ordinary HTML, with working locale links, canonical/hreflang/description/Open Graph metadata. The Cloud app stays on the `aniccaai.com` origin through Netlify's existing-site proxy routes; Railway remains the application backend.
-
-Current source candidate on `feat/lm-cloud-capafy-first-20261025`: the primary `/lm` CTA enters the same product at `/maritime` on `aniccaai.com`, uses Google sign-in, and carries unique allowlisted UTM values. Netlify must proxy `/maritime` and its API routes plus `/auth/google` and `/auth/google/callback` to the existing Railway `life-call` service. `LM_MARITIME_WEB_ORIGIN=https://aniccaai.com` must be configured there and that callback must be allowed by Supabase Auth. The EN/JA app page names the product Life Manager Cloud, keeps explicit data-retention/autonomous-work consent, and labels the Capafy work-to-report cycle as still under end-to-end verification. This candidate is not live until the canonical PR, Netlify proxy, backend origin, Supabase redirect allowlist, and existing overlay deployment path are complete and read back.
+`route-manifest.json` maps source files to public routes, export paths and SHA-256 hashes. Run `node --test apps/landing/marketing/tests/*.test.mjs apps/landing/marketing/scripts/*.test.mjs` from the repository root.
 
 ## Products catalog source and availability
 
@@ -52,3 +50,25 @@ these with generic job descriptions or remove them merely to fit one page. The
 public CV may span multiple pages. Preserve historical periods and attribution;
 conference attendance/reporting is not paper acceptance, team delivery is not
 sole authorship, and historical revenue is not recurring revenue or profit.
+
+## Home and benchmark navigation
+
+The home routes introduce Manager, ManagerBench and Anicca with three cards. Keep detailed results on /managerbench and /managerbench/ja. Preserve old chart links and both languages. The comparison page ranks models within each task and keeps missing Manager results unranked. For article changes, run `python3 apps/landing/marketing/scripts/render-bench.py --articles-only` to update the two comparison pages and their manifest entries. Omit the flag only when also rebuilding the homepage. Run the marketing tests before updating the publisher revision.
+
+The task overview follows search and category filters. Download the complete snapshot from the comparison page or read the embedded managerbench-data JSON. The export preserves task IDs, metric direction, units, samples, sources, notes, configuration names and original ranks. A rank is meaningful only within its task. Source licenses govern reuse. See benchmarks/managerbench/README.md for a local evaluation.
+
+In the English and Japanese ManagerBench `#compare` sections, link to the online quote form at `/inquiry?offer=comparison` with the paid comparison preselected, alongside the existing email option. Verify both generated pages with `tests/benchmark-export.test.mjs`. The form and its submission handler belong to [the landing site](https://github.com/Daisuke134/anicca-products/pull/1277).
+
+On both comparison pages, keep the model name, score and bar legible on narrow screens, including a 320px phone at 200% zoom. People who cannot open a mail link can copy the address and localized subject from the quote section. Display the same subject that the link prefills. Retain the four prompts, privacy reminder and paid services link. This comparison page update keeps the homepage, game and benchmark data unchanged.
+
+## River game on the homepage
+
+The English and Japanese homepages link to the published Let Go game at #let-go. Show the original river frame from /home/let-go.jpg (landing public assets), the hold and release interaction and the optional play versus wait comparison. Ordinary play and device-only reflection stay separate from evaluation. Never infer relief from completion or media reach. Check both homepages and the immutable release after publication. The 30-second gameplay clip and the original mechanic follow the game's own walkthrough. No conversion baseline is available.
+
+## Stream access
+
+The English and Japanese homepages link directly from the stream pilot card to Twitch, Twitch replays and the YouTube streams tab. The iOS menu also opens the streams tab. Avoid the channel /live redirect because it can send viewers to a stale waiting room. Keep the pilot status and label the [completed YouTube stream](https://www.youtube.com/watch?v=AxYXImQY-2o) as a replay in both languages. The links work without an Anicca account or player embeds. Platform access and replay availability may vary. Do not infer live status from the presence of a channel link.
+
+Below Twitch and YouTube, the iOS chat menu links to the published comedy sketch and social post through the homepage activities section. Use https://aniccaai.com/ja#surfaces for Japanese and https://aniccaai.com/en#surfaces for the other five app languages. Localize the label in all six languages. Leave planned audio shows and research out of the invitation.
+
+On /ja only, offer an optional private reflection in the stream card after the viewing links. Start only on request. After ten elapsed minutes, including time in the background, ask whether the viewer returned to what they wanted to do. Offer returned, not yet, felt worse, or decline. Every choice ends the reflection identically. Allow stopping throughout. Reloading resets the timer. Isolate the controls from page analytics in a scripts-only sandbox with inline content and no network access. Do not read or store the choice, send events, change URLs, embed a player, or infer benefit. Verify at mobile widths and check isolation with the publisher scripts applied.

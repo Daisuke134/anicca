@@ -28,7 +28,8 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.repository == 'Daisuke134/anicca'
+    # See docs/superpowers/specs/2026-12-15-landing-publisher.md before changing owners.
+    if: github.repository == 'Daisuke134/anicca' && vars.ANICCA_LANDING_OWNER == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -68,7 +69,7 @@ jobs:
         env:
           MANAGER_BLOG_REVISION: 357212f82ac46fc9a147eed36a29dc70c0c37700
           # Reviewed content pin; installer and module revision remain independently pinned.
-          MANAGER_BLOG_CONTENT_REVISION: 70c259cb8fab42aad9b65ecf7be431b07c76bc80
+          MANAGER_BLOG_CONTENT_REVISION: d1df6179eea99cca28b4ab599ba28b1075a7a509
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --location "https://raw.githubusercontent.com/Daisuke134/life-manager/$MANAGER_BLOG_REVISION/apps/landing/manager-blog/scripts/install.mjs" -o /tmp/manager-blog-install.mjs
@@ -105,11 +106,12 @@ jobs:
         run: |
           set -euo pipefail
           node "$GITHUB_WORKSPACE/apps/landing/marketing/scripts/publish-overlay.mjs"
+          node "$GITHUB_WORKSPACE/apps/landing/marketing/scripts/check-home-release.mjs"
 
       - name: Apply canonical products catalog routes only
         working-directory: products/anicca-products/apps/landing
         env:
-          MANAGER_PRODUCTS_REVISION: b9162393963b6ef1ed37652895dba97976652835
+          MANAGER_PRODUCTS_REVISION: ${{ github.sha }}
         run: node scripts/apply-products-overlay.mjs
 
       - uses: actions/setup-node@v4

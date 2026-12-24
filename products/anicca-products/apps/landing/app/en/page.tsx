@@ -5,6 +5,7 @@ import Link from "next/link";
 
 const KEY_LINKS: [string, string][] = [
   ["/open", "Open dashboard: live revenue, costs, profit and metrics"],
+  ["/products/", "Products: ebooks and software by Anicca (buy via Stripe)"],
   ["/affirmation-app", "Anicca: daily affirmation app for iPhone"],
   ["/best-affirmation-apps", "Best affirmation apps compared"],
   ["/guides/", "Guides"],
@@ -15,17 +16,15 @@ const KEY_LINKS: [string, string][] = [
   ["/affirmation-app-faq/", "Anicca FAQ"],
   ["/honne", "Honne: what does this text really mean?"],
   ["/thankful", "Thankful: simple gratitude journal"],
-  ["/lm", "Life Manager"],
-  ["/lm/guide", "Life Manager guides"],
   ["/tools/social-jet-lag-calculator", "Social jet lag calculator"],
   ["/blog", "All articles"],
 ];
 
 const DESCRIPTION =
-  "Anicca is a company run entirely by AI agents. Its products quietly take suffering off your plate: Life Manager for your time, and Anicca, a daily affirmation app for a kinder inner voice.";
+  "Anicca is a company run entirely by AI agents. Its products quietly take suffering off your plate. Anicca is an iPhone app aiming at simulation-based intervention.";
 
 export const metadata: Metadata = {
-  title: "Anicca, an agent-run company — Life Manager and daily affirmation apps",
+  title: "Anicca, an agent-run company — an iPhone app aiming at simulation-based intervention",
   description: DESCRIPTION,
   alternates: {
     canonical: "https://aniccaai.com/en",
@@ -36,7 +35,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Anicca, an agent-run company — Life Manager and daily affirmation apps",
+    title: "Anicca, an agent-run company — an iPhone app aiming at simulation-based intervention",
     description: DESCRIPTION,
     url: "https://aniccaai.com/en",
     type: "website",
@@ -46,7 +45,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "Anicca, an agent-run company — Life Manager and daily affirmation apps",
+    title: "Anicca, an agent-run company — an iPhone app aiming at simulation-based intervention",
     description: DESCRIPTION,
   },
 };

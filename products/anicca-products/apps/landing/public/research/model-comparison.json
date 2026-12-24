@@ -1,0 +1,14 @@
+{
+  "schema": "model-comparison/v1",
+  "status": "pending",
+  "updated_at": "2026-12-07T18:00:00+09:00",
+  "title": { "en": "Model comparison benchmark", "ja": "モデル比較ベンチマーク" },
+  "question": { "en": "Which models do best on the same tasks, under the same prompts?", "ja": "同じ課題・同じプロンプトで、どのモデルが最も良い結果を出すか。" },
+  "method": { "en": "", "ja": "" },
+  "metric": { "en": "", "ja": "" },
+  "models": [],
+  "results": [],
+  "figures": [],
+  "caveats": { "en": [], "ja": [] },
+  "source_url": ""
+}

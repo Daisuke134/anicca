@@ -52,6 +52,35 @@ class IOSDecisionRecordContractTest(unittest.TestCase):
         self.assertEqual(case['surface'], 'push')
         self.assertFalse(case['is_synthetic'])
 
+    def test_strict_readout_recognizes_uuidv4_numeric_groups_and_withdrawals(self):
+        for prefix in ("chat-", "anicca-dm", "anicca-de"):
+            with self.subTest(prefix=prefix), tempfile.TemporaryDirectory() as d:
+                key = "chat_decision" if prefix == "chat-" else "push_decision"
+                value = prefix + "43163A9D-2334-4533-8456-678B61AA1312"
+                decision, withdrawal = json.loads(json.dumps([FIXTURE[key], FIXTURE["consent_revoked"]]))
+                for body in (decision, withdrawal):
+                    body["record"].update(case_id=value, delivery_id=value)
+                path = self._journal(d, [decision])
+                before = export_journal_cases(path, now=T_AFTER_WINDOW, require_decisions=True)
+                self.assertEqual(before["counts"]["real_cases"], 1)
+                self._journal(d, [withdrawal])
+                after = export_journal_cases(path, now=T_AFTER_WINDOW, require_decisions=True)
+                self.assertEqual(after["counts"]["real_cases"], 0)
+                self.assertEqual(after["counts"]["excluded_no_consent"], 1)
+
+    def test_uuidv4_exception_only_covers_exact_v13_ids(self):
+        for key, value in [
+            ("case_id", "anicca-dx43163A9D-2334-4533-8456-678B61AA1312"),
+            ("delivery_id", "anicca-de43163A9D-2334-3533-8456-678B61AA1312"),
+            ("case_id", "anicca-dm43163A9D-2334-4533-7456-678B61AA1312"),
+            ("backend", "chat-43163A9D-2334-4533-8456-678B61AA1312"),
+        ]:
+            body = json.loads(json.dumps(FIXTURE["push_decision"]))
+            body["record"][key] = value
+            with self.subTest(key=key, value=value), tempfile.TemporaryDirectory() as d:
+                with self.assertRaisesRegex(ValueError, "pii"):
+                    self._journal(d, [body])
+
     def test_replay_is_idempotent(self):
         with tempfile.TemporaryDirectory() as d:
             bodies = [FIXTURE['chat_decision'], *FIXTURE['events']]

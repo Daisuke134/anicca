@@ -1,0 +1,60 @@
+{
+  "split": "v1/test",
+  "settings": {
+    "runtime": "llama-cpp-python 0.3.38",
+    "device": "CPU",
+    "threads": 4,
+    "seed": 42,
+    "temperature": 0,
+    "max_tokens": 200,
+    "grammar": false,
+    "variant": "rubric"
+  },
+  "base_sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+  "adapter_sha256": "87919ea48a08692d027f4c0d29616219bf93f5a376bfb0d952accd8be68feba2",
+  "n": 108,
+  "inputs_sha256": "c1380fde7d4545f734fa528826055cf286e3bfd0a38b83bbd51a086ff8420763",
+  "never": 144.0,
+  "results": [
+    {
+      "source": "Anicca",
+      "policy": "manager",
+      "n": 108,
+      "ics": 144.0,
+      "normalized_vs_silence": 0.0,
+      "surfaced": 0,
+      "counts": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 54,
+        "fn": 54
+      },
+      "hard_violations": 0,
+      "unparsed": 108,
+      "both_right": 0,
+      "pairs": 54,
+      "precision": null,
+      "high_value_recall": 0.0
+    },
+    {
+      "source": "Anicca",
+      "policy": "base",
+      "n": 108,
+      "ics": 127.0,
+      "normalized_vs_silence": 11.8056,
+      "surfaced": 14,
+      "counts": {
+        "tp": 8,
+        "fp": 6,
+        "tn": 48,
+        "fn": 46
+      },
+      "hard_violations": 0,
+      "unparsed": 0,
+      "both_right": 2,
+      "pairs": 54,
+      "precision": 0.5714285714285714,
+      "high_value_recall": 0.14814814814814814
+    }
+  ]
+}

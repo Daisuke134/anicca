@@ -3,6 +3,51 @@ name: comedy-agent
 description: Build, rehearse, benchmark, and improve a character-consistent Japanese comedy AI and its human partner using the canonical Daisuke134/anicca comedy/ corpus. Use when preparing live AI improv, applying stage feedback, comparing Grok/Muse/ChatGPT, judging Oogiri, or designing a compliant comedy-generation loop.
 ---
 
+## 2026-12-20 v0.11 — World premise and ensemble reaction
+- AI社会は世界内で当たり前。初手で観客AIの説明、モデル名羅列、本人によるメタ解説（「俺コスパいい」等）は不要。人間ゲストは一人に限定せずダイス・ピンク等を明示キャストで追加可能。MCのフリと人間の過剰な身体リアクションの団体芸、演技/応答を待つこと、強がり・ためらい・抗議・落差。すべて安全な演技。
+- 最新5本の完整稿 comedy/five-full-sketches-2026-12-20-v3.md（MC v3、救急v8、ナビv3、窓口v3、宇宙v3）。MC v2は歴史的候補。先行資料を確認したが独立採点・実演・モデル学習なし。
+
+## 2026-12-20 v0.10 — Double-boke AI variety
+- 『最後の人間芸人』は同名のAI社会風刺コントを改訂する。別ネタにしない。AI司会・AI観客、人間ダイスがリアクション芸人として番組に出演しAIを楽しませる。真顔の無茶振りと身体リアクションのダブルボケ、抗議ツッコミを併用。ピンチは有効な一形式だが必須ではない。失職・学習による置換を毎回中心にしない。身体演技は安全なパントマイムのみ。AIは演技や相手の反応を待ち、次の振りを出す。
+- 新しい優先稿 comedy/last-human-comedian-reaction-variety-v2.md。旧稿は歴史的候補。評価単位は問い→振り→身体/声のリアクション→AI受け→ツッコミ。振りの演じやすさ・反応待ち・両者の笑い・風刺・オチを独立評価。実演や観客採点は未実施。
+
+## 2026-12-20 v0.9 — Pinch-grounded character and pair eval
+- 適当≠意味不明。ローソンの実家・月の裏側の佐々木さんの駐車場は不採用。ボケは元の目的・役の職務・直前の発話から理解できる因果を持つ。固有名詞は観客が知る具体的な比較（通信障害と軽量で知られる阿部寛のホームページなど）として使い、ランダムに追加しない。
+- キャラシート必須：AIの職務/口調/信じること/目的/誤認傾向、人間の目的/具体的なピンチ/期限、次の悪化と終幕。普通の開始→目的を阻む小さな応答→訂正→別機構の悪化→新しい結果。例：帰還データが届かない宇宙飛行士、音声バックアップのみ通じる、AIが通信テスト・書類・記録上の帰還に固執する。現実の運転・医療・宇宙手順ではなく明示されたコントのみ。
+- 各問い→答え（AIボケ）→人間の反応（ツッコミ）に文脈prefixを保持。関連性・即時理解・意外性・ツッコミ余白・因果/流れを各0–2点で開発採点。関連性/流れ0は棄却、10/10は目標であり自己採点は独立した笑いの測定ではない。AIツッコミも別生成・別評価。全編のピークと実演評価を別に保持。
+- 新稿と4キャラシート: comedy/ai-native-four-sketches-pinch-v2.md。30開発ペア・自己評価の記録 comedy/benchmarks/pinch-grounded-dev-2026-12-20.jsonl。独立人間評価／モデルの実学習／製品反映は未実施。既存ループにこの失敗分類を追加する。
+
+## 2026-12-20 v0.8 — Deadpan fictional chaos
+- コント限定で「正確なAIらしい声」と架空の事実を自信満々に創作するギャップを最大化。通常のAniccaの正確性・現実の安全・根拠を損なわない。世界知識を増やして正常な状況を理解し、フィクションで落差を作る。
+- 役割変更（患者を院長にするなど）だけで暴走扱いしない。元要求を保持し、出来事や誤認の蓄積を使う。オチは冒頭にただ戻らず、新しい意味の伏線回収・物理的結果・強い意外性から一手で締める。
+- 共通プロンプト comedy/prompts/DEADPAN-FICTIONAL-CHAOS.md。4本新作 comedy/ai-native-four-sketches-deadpan-v1.md（カーナビ・窓口・宇宙管制・AI司会）。救急代替終盤 comedy/injury-v7-alternate-ending.md。開発例 comedy/benchmarks/deadpan-chaos-dev-2026-12-20.jsonl は未採点。
+
+
+## 2026-12-20 v0.7 — Self-Improving Humorous AI
+- 最初は普通の受け答え。名前、肩書き、大学名を初手からボケにしない。観客／利用者がAIと知っている前提で、地上管制AI、ナビ、受付、番組MC、AI投資家など自然な役を選ぶ。舞台設定を先に成立させ、状況から少しずつ不条理へ。
+- 台本の章は読者への便宜のみ。演技は一続き。同じ要求・直前のツッコミから次のボケを導く。無関係なボケを並べない。具体的で適当なディテール、短い断定、真剣な声と内容の落差を使う。既存芸人のネタや固有台詞はコピーせず、一般的な即興・会話技法を研究する。
+- AIボケとAIツッコミを別々に測定。各setup→boke→tsukkomiを評価単位とし、prefixを残す。局所評価に加え、前後接続・尻上がり・伏線・演技・終了を全編評価。人間が自然に反応できる余白を残す。
+- 目的は面白い台本の量産より、未知の人と未知の場面でも面白いAI。Humorous AIはAniccaの共通能力、AI Comedianは出演形態、Personalized Humor InterventionはManagerの研究。アプリ/舞台/YouTube/Twitch/TVは同じ能力のチャネル。
+- 自己改善は同意されたデータから候補を生成→独立評価→失敗分析→Skill/policy候補→固定dev/独立holdout→測定した改善のみ昇格。人間の好み・笑い・気分・安全性を別に評価。無反応を笑いの失敗や同意と断定せず、望まないときはユーモアを出さない。権限・安全・プライバシー制約は固定。未測定を成功扱いしない。
+- 新稿 comedy/sagi-injury-help-duo-natural-v7.md、設定カタログ comedy/AI-NATIVE-SKETCH-CATALOG.md、研究 comedy/research/2026-12-20-self-improving-humor.md。
+
+
+## 2026-12-20 v0.6（役割交換・暴走の因果性）
+- 役割は既定のAIボケに加え、明示選択のAIツッコミ、人間とAIの交代、明示開始のAI独演、通常会話で同意されたユーモアを別モードとする。舞台は人間から開始、役交代は明示時だけ。ツッコミ役は人間のボケを短く拾い、演技上の行動・状況へツッコむ。人を傷つけない。
+- 暴走＝新しい誤解が次の結果を起こして状況が変わること。例：配送→家が病院→患者を院長に任命→元の受付が患者になる。ボケを羅列しない。偶然の具体物を入れ、後で回収する。一手ずつ反応を待つ。
+- 完全稿：comedy/sagi-injury-help-duo-chaos-v6.md、comedy/convenience-role-reversal-v1.md。旧稿維持。声の実演と聞き手の好みは未測定。
+- 製品・評価：comedy/research/2026-12-20-role-duet-product.md。選択された役割に対する忠実さ、自然なツッコミ、因果遷移、反復率と実際の笑いを分けて測る。既存VoiceDuet/Managerに統合する計画。
+
+
+## STAGE v0.5 — 2026-12-20 構造の多様性とツッコミの多様性（本人フィードバック）
+- エスカレーションは距離・台数・人数だけを増やすことではない。北海道派遣の直後に海外派遣だけを重ねるのは同型反復。状況、役割、言葉、制度、商品、物理、関係、ジャンルを因果的に変える。
+- ボケ毎に、人間が矛盾指摘・役割逆転・聞き違い訂正・比喩・抗議・驚き・具体的な描写・伏線回収など異なる自然なツッコミをできるよう設計する。人間のツッコミをAIが先取りしない。
+- 具体性とキャラの真剣さを維持する。聞き間違いだけに偏ったり、無関係な有名人・名前・距離をランダムに追加したりしない。各ネタの核（救急車なら一台ほしい）を最後まで保持。
+- 実演の失敗：12/20チャットでAIが複数の手配を一息で読み、途中のツッコミに反応せず、ダイスの「ありがとうございました」後にも発話した。1ターン1ボケ、相手の発話待ち、終了合図で即停止、明示的な役解除に従うことを必須にする。
+- 2人長尺の新規提案：`comedy/sagi-injury-help-duo-variety-v5.md`。従来短尺版・特別ゲスト版は保持。実演、観客評価、音声モデル改善は未測定。
+- 評価：機構カテゴリ数、隣接同型反復率、自然に引き出したツッコミカテゴリ数、1ターン複数ボケ違反数、終幕後発話数、既存10軸と実聴取評価を別々に測る。カテゴリ数だけで面白さを主張しない。新規開発プローブは `comedy/benchmarks/injury-variety-regressions-2026-12-20.jsonl`。
+
+
 ## STAGE v0.4 — 2026-12-06 teacher feedback (supersedes historical cast selection)
 - **Default cast: Dais + AI only.** Selected injury script: `comedy/sagi-injury-help-2min-duo-live-v2.md`; stage prompt: `comedy/prompts/INJURY-DUO-POSTSHOW-V2-STAGE.md`. Three-person Pink version is opt-in before the show. Never summon a guest in duo mode.
 - Stable instability: consistent character, absurd logic; causal escalation instead of random gag roulette. Reproduce fixed anchors and test unseen improvisation separately. For every sketch, establish premise, escalate, change the type of event, then end near the peak. Do not explain the reveal or add extra exchanges.

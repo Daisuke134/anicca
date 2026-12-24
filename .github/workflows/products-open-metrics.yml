@@ -3,10 +3,9 @@ name: open-metrics
 # Rebuilds aniccaai.com/open metrics.json from anicca-ops team files (read via deploy key secret
 # ANICCA_OPS_DEPLOY_KEY) + read-only RevenueCat / Postiz / Stripe.
 # Secrets are used only on schedule / workflow_dispatch (never pull_request).
-# CUTOVER: schedule is DISARMED until anicca-products workflows are disabled (item 5);
-# remove the comment markers on the schedule lines at cutover.
+# CUTOVER DONE 2026-12-13 (R-03, anicca-ops#1866): anicca-products workflows disabled, schedule armed.
 on:
-  # schedule: [{cron: "10 */3 * * *"}]  # ARM AT CUTOVER
+  schedule: [{cron: "10 */3 * * *"}]
   workflow_dispatch: {}
 permissions: {contents: write, actions: write, pull-requests: write}
 concurrency: {group: open-metrics, cancel-in-progress: false}
@@ -72,7 +71,7 @@ jobs:
           OPEN_STRIPE_METRICS: "${{ runner.temp }}/stripe-metrics.json"
         run: |
           python3 ops/team/scripts/open/build_open_metrics.py metrics.json
-          python3 -c "import datetime as dt,json;d=json.load(open('metrics.json'));assert d['contract_work']['platforms'] and d['businesses'] and d['agents'];p=d['post_metrics'];assert p['status']!='unavailable' and p['observed_at'],'Postiz collection missing';age=dt.datetime.now(dt.timezone.utc)-dt.datetime.fromisoformat(p['observed_at']).astimezone(dt.timezone.utc);assert dt.timedelta(0)<=age<dt.timedelta(hours=6),f'Postiz feed stale: {age}';r=d['revenuecat_charts'];assert r['observed_at'] and len(r['projects'])==5;assert any(c.get('status')=='observed' for p in r['projects'] for c in p.get('charts',{}).values()), 'RevenueCat returned no observed chart data'"
+          python3 -c "import datetime as dt,json;d=json.load(open('metrics.json'));assert d['contract_work']['platforms'] and d['businesses'] and 'agents' not in d;p=d['post_metrics'];assert p['status']!='unavailable' and p['observed_at'],'Postiz collection missing';age=dt.datetime.now(dt.timezone.utc)-dt.datetime.fromisoformat(p['observed_at']).astimezone(dt.timezone.utc);assert dt.timedelta(0)<=age<dt.timedelta(hours=6),f'Postiz feed stale: {age}';r=d['revenuecat_charts'];assert r['observed_at'] and len(r['projects'])==5;assert any(c.get('status')=='observed' for p in r['projects'] for c in p.get('charts',{}).values()), 'RevenueCat returned no observed chart data'"
       - name: Publish if changed (bot branch + PR; main is protected)
         working-directory: site
         env: {GH_TOKEN: "${{ github.token }}"}

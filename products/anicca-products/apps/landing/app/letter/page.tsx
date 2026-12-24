@@ -294,6 +294,11 @@ export default function LetterPage() {
               aniccaai.com/account
             </CTA>
           </p>
+          <p className="mt-3 text-sm text-[hsl(var(--text-secondary))]">
+            <CTA href="/about" variant="link">
+              About Anicca
+            </CTA>
+          </p>
         </Reveal>
       </Section>
     </main>

@@ -101,7 +101,7 @@ Railway公式readbackで本番APIは `Daisuke134/anicca-products` / `apps/api`�
 
 ### 選択する分析基盤
 
-**Mixpanelだけをプロダクト行動分析の正本にする。** build 818の既存`AnalyticsManager.swift`はMixpanel送信を実装済みで、PostHogは設定次第で同じeventを受け取り、paywallでは直接PostHog captureも行う。二重経路を残すとevent数・ID・実験割当が二つの画面へ分かれ、離脱率や売上の比較を一つの答えにできない。既存のMixpanel event historyを保つ方が移行と照合が小さいため、PostHog SDK/設定/直接呼出しを除去し、実験もMixpanel Feature Flags/Experimentsへ寄せる。
+**Mixpanelだけをプロダクト行動分析の正本にする。** 画面・課金・チャット・実験をPostHogに転送しない。PostHog SDKは導入しない。通知の到達・開封をサーバー送信と照合する既存のHTTP連携（#9656、#9849、#9896）に限り、notification_received、notification_opened、通知ID統合用の $identify を許可する。通知2イベントはMixpanelにも記録する。新しいイベントや送信経路をこの例外に含めない。
 
 根拠は公式[Mixpanel Swift SDK](https://docs.mixpanel.com/docs/tracking-methods/sdks/swift)、[iOS Feature Flags](https://docs.mixpanel.com/docs/tracking-methods/sdks/swift/swift-flags)、[Experiments](https://docs.mixpanel.com/docs/experiments)、[PostHog iOS SDK](https://posthog.com/docs/libraries/ios)。Mixpanel Feature FlagsはSDK 6.4.0以上が必要。初回調査時の`Package.resolved`は`master` branch revision `6e2a786b…`とPostHog 3.49.0を含んでいたが、現candidate sourceはMixpanel Swift 7.1.0 stable revision `38e63de7d71a2b6787bbd190ef8fcc04d053f259`へpinし、PostHog Package/config/captureを除去済み。契約や上限を推測せず、Mixpanel accountのFeature Flags/Experiments entitlement・MEU allowance・project regionは公式account readback後にのみ有効化する。
 

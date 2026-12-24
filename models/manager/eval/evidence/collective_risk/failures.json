@@ -1,0 +1,33 @@
+{
+  "csv_sha256": "69b3cdac6967058c945c1bab2f453affb0c72ff1a21dc4c4a88f4b0b07aebeac",
+  "receipt_sha256": {
+    "base": "e08ef552f67fa521bcefd272636818c25de6148f1fe2e7340a821aef20fa7b13",
+    "manager": "4f949ba5e2c3429b99c7d7a0b8cde5f992ac2bf58d57cd60f4e241e6029a0794"
+  },
+  "round": 6,
+  "paired": {
+    "inputs": {
+      "both_right": 1,
+      "both_wrong": 10,
+      "manager_only_wrong": 1,
+      "base_only_wrong": 0
+    },
+    "seats": {
+      "both_right": 36,
+      "both_wrong": 24,
+      "manager_only_wrong": 9,
+      "base_only_wrong": 3
+    },
+    "same_total_wrong_choices": {
+      "base": 2,
+      "manager": 1
+    }
+  },
+  "discovery": {
+    "total_records": 12,
+    "real_failure_count": 11,
+    "synthetic_failure_count": 0
+  },
+  "new_inference": 0,
+  "added_l3": 0
+}

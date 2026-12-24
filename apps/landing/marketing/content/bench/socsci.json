@@ -1,0 +1,62 @@
+[
+  {
+    "name": "GPT-4o Base",
+    "v": 0.174
+  },
+  {
+    "name": "GPT-4o + Few-shot (5)",
+    "v": 0.161
+  },
+  {
+    "name": "GPT-4o + Reasoning",
+    "v": 0.169
+  },
+  {
+    "name": "LLaMA3-8B Base",
+    "v": 0.219
+  },
+  {
+    "name": "LLaMA3-8B + Few-shot (5)",
+    "v": 0.212
+  },
+  {
+    "name": "LLaMA3-8B + Reasoning",
+    "v": 0.174
+  },
+  {
+    "name": "LLaMA3-8B + SFT",
+    "v": 0.153
+  },
+  {
+    "name": "LLaMA3-8B + SFT w/ Reasoning",
+    "v": 0.165
+  },
+  {
+    "name": "LLaMA3-8B + DPO",
+    "v": 0.185
+  },
+  {
+    "name": "Qwen2.5-14B Base",
+    "v": 0.205
+  },
+  {
+    "name": "Qwen2.5-14B + Few-shot (5)",
+    "v": 0.196
+  },
+  {
+    "name": "Qwen2.5-14B + Reasoning",
+    "v": 0.166
+  },
+  {
+    "name": "Qwen2.5-14B + SFT",
+    "v": 0.151
+  },
+  {
+    "name": "Qwen2.5-14B + SFT w/ Reasoning",
+    "v": 0.164
+  },
+  {
+    "name": "Qwen2.5-14B + DPO",
+    "v": 0.181
+  }
+]

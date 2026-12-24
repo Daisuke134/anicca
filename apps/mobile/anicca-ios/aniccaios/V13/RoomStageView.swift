@@ -3,13 +3,17 @@ import SwiftUI
 /// ホーム上部のマスコット・ステージ v2 (本人指示 12/9 23:27: 枠付き部屋イラストを廃止し、
 /// Duolingo/Finch の型 = フルブリードのキャラクター + 進捗に寄せる)。
 /// 背景は既存の Rive アンビエント (living_home.riv、実際に動く Rive ステートマシン) を全面に、
-/// 中央に大きなアニッチャ (呼吸・まばたき・達成時のジャンプ)、右上に今日の進捗ピル (Duolingo のストリーク帯の型)。
+/// 中央に大きなアニッチャ (緩やかな上下動)、右上に今日の進捗ピル (Duolingo のストリーク帯の型)。
 struct RoomStageView: View {
     var done: Int = 0
     var total: Int = 0
     /// ゴール達成時に変わるトークン。変更で既存 Rive の WordChanged トリガーが鳴り、
-    /// マスコットが excited の顔で一度跳ねる (報酬モーメント。本人指示 12/9 23:25 の「既存Riveでアニメ」)。
+    /// マスコットが一瞬 excited になる (報酬モーメント。本人指示 12/9 23:25 の「既存Riveでアニメ」)。
     var rewardToken: String? = nil
+    /// マスコットの状態 (0=待機 1=喜ぶ 2=考える 3=励ます)。4=ゴール達成は rewardToken から自動で鳴る
+    var mascotState: Int = 0
+    @State private var celebrating = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -39,9 +43,14 @@ struct RoomStageView: View {
                     Spacer()
                 }
             }
-            // 待機は呼吸とまばたきだけ。ゴール達成 (rewardToken の変化) で一度だけ跳ねて、
-            // 着地で潰れ、軽い触覚を返す (MascotView の出典参照)。
-            MascotView(expression: "happy", height: 132, celebrateToken: rewardToken)
+            // Rive マスコット (状態別モーション。本人指示 12/10 12:18)。報酬モーメントは 4=ゴール達成、普段は mascotState
+            AniccaMascotRive(mascotState: celebrating ? 4 : mascotState)
+                .frame(height: 132)
+                .onChange(of: rewardToken) { _ in
+                    guard !reduceMotion else { return }
+                    celebrating = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { celebrating = false }
+                }
                 .padding(.bottom, 14)
         }
         .frame(height: 208)

@@ -7,22 +7,6 @@ protocol ManagerClient {
 }
 // 介入の結果の記録は DecisionRecorder (POST /manager/decision-records、研究データへの同意制) に一本化した (anicca#9758)。
 
-/// 結線確認用のスタブ(モデル担当のスタブと同じ固定候補)。本番の判断ではない。
-struct StubManagerClient: ManagerClient {
-    func decide(_ scene: ManagerScene) async -> ManagerDecision? {
-        let id = "stub-" + UUID().uuidString
-        return ManagerDecision(
-            deliveryId: id,
-            candidates: [
-                ManagerCandidate(id: "c1", kind: "text", text: L10n.t("今日もここにいるよ", "I'm here today too"), imageTag: nil, pPred: nil),
-                ManagerCandidate(id: "c0", kind: "none", text: nil, imageTag: nil, pPred: nil)
-            ],
-            chosenId: "c1", assignedProbability: nil,
-            policyVersion: "stub-0", backend: "stub",
-            generatedAt: ISO8601DateFormatter().string(from: Date()))
-    }
-}
-
 /// HTTP 版。baseURL は ManagerConfig で設定(未設定なら呼ばない)。サービス認証のトークンはアプリに置かない:
 /// アプリは自社の中継(認証つき)だけを呼ぶ。応答 8 秒で打ち切り。
 struct HTTPManagerClient: ManagerClient {
@@ -46,14 +30,12 @@ struct HTTPManagerClient: ManagerClient {
 }
 
 enum ManagerConfig {
-    /// 暫定: staging の中継に接続。本番URLが決まったら差し替える。
-    /// V13専用の中継URL。既存の proxyBaseURL(auth/apple, realtime)とは分ける。
-    /// 未設定(nil)のときはチャットは呼び出さず、画面は「つながらない」と正直に表示する。URL確定後にここへ設定する。
-    static var defaultURLString: String? = "https://anicca-production.up.railway.app/api"
+    /// The release app authenticates against production. Never forward that identity to a QA relay.
+    static let defaultURLString = "https://anicca-production.up.railway.app/api"
     static var baseURL: URL? {
-        if let e = ProcessInfo.processInfo.environment["V13_MANAGER_BASE_URL"], let u = URL(string: e) { return u }
-        if let s = defaultURLString, let u = URL(string: s) { return u }
-        return nil
+        if let override = ProcessInfo.processInfo.environment["V13_MANAGER_BASE_URL"],
+           override != defaultURLString { return nil }
+        return URL(string: defaultURLString)
     }
     static func make() -> ManagerClient? {
         guard let u = baseURL else { return nil }

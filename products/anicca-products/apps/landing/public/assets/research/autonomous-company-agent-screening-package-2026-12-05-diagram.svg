@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="300" viewBox="0 0 920 300">
+<rect width="100%" height="100%" fill="white"/>
+<text x="24" y="38" font-size="22" font-weight="bold" fill="#111">Five legs converge on one cover sheet</text>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#555"/></marker></defs>
+<rect x="24" y="60" width="230" height="78" rx="8" fill="#eef3fb" stroke="#2563eb" stroke-width="1.5"/>
+<text x="139.0" y="90" text-anchor="middle" font-size="16" fill="#111">Legs 1–3: registry,</text>
+<text x="139.0" y="112" text-anchor="middle" font-size="16" fill="#111">seal, financials</text>
+<rect x="24" y="170" width="230" height="78" rx="8" fill="#eef3fb" stroke="#2563eb" stroke-width="1.5"/>
+<text x="139.0" y="200" text-anchor="middle" font-size="16" fill="#111">Legs 4–5: plan,</text>
+<text x="139.0" y="222" text-anchor="middle" font-size="16" fill="#111">guarantor</text>
+<rect x="330" y="115" width="230" height="78" rx="8" fill="#eef3fb" stroke="#2563eb" stroke-width="1.5"/>
+<text x="445.0" y="145" text-anchor="middle" font-size="16" fill="#111">Cover sheet</text>
+<text x="445.0" y="167" text-anchor="middle" font-size="16" fill="#111">index + issue dates</text>
+<rect x="636" y="115" width="230" height="78" rx="8" fill="#eef3fb" stroke="#2563eb" stroke-width="1.5"/>
+<text x="751.0" y="145" text-anchor="middle" font-size="16" fill="#111">One-pass broker check</text>
+<text x="751.0" y="167" text-anchor="middle" font-size="16" fill="#111">filed: 0</text>
+<line x1="254" y1="99.0" x2="326" y2="154.0" stroke="#555" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="254" y1="209.0" x2="326" y2="154.0" stroke="#555" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="560" y1="154.0" x2="632" y2="154.0" stroke="#555" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="24" y="286" font-size="14" fill="#666">Assembly: this article's package index, 2026-12-05.</text>
+</svg>

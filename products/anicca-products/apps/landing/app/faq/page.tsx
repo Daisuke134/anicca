@@ -9,7 +9,7 @@ import type { Metadata } from 'next';
 // Organization logo in public/ai/summary.json). The Q&A copy below is
 // NOT touched (§11.F verbatim rule).
 const FAQ_DESCRIPTION =
-  "Anicca is a company run entirely by AI agents. Its products quietly take suffering off your plate: Life Manager for your time, and Anicca, a daily affirmation app for a kinder inner voice.";
+  "Anicca is a company run entirely by AI agents. Its products quietly take suffering off your plate. Anicca is an iPhone app aiming at simulation-based intervention.";
 
 export const metadata: Metadata = {
   title: 'FAQ | Anicca',

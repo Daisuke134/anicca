@@ -1,0 +1,98 @@
+name: Six-language iOS introduction
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: ios-six-intro-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    if: github.repository == 'Daisuke134/anicca' && github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/mobile/anicca-ios
+    env:
+      MAESTRO_CLI_NO_ANALYTICS: '1'
+      MAESTRO_CLI_NO_UPDATE_CHECK: '1'
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: '360000'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: apps/mobile/anicca-ios
+      - name: Validate the six journeys
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 -m unittest scripts.tests.test_six_intro scripts.tests.test_intro_locales
+          mkdir "$RUNNER_TEMP/flows" "$RUNNER_TEMP/screens"
+          python3 scripts/six_intro.py "$RUNNER_TEMP/flows"
+      - name: Install the pinned official CLI and check syntax
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --location https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.14.0/maestro.zip -o maestro.zip
+          echo '8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  maestro.zip' | shasum -a 256 -c -
+          unzip -q maestro.zip
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+          export JAVA_HOME="$JAVA_HOME_17_arm64"
+          test -x "$JAVA_HOME/bin/java"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          xcode=/Applications/Xcode_26.2.app
+          test -d "$xcode/Contents/Developer"
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/maestro/bin/maestro" check-syntax "$RUNNER_TEMP"/flows/*.yaml
+      - name: Build once with the sample configuration
+        timeout-minutes: 75
+        run: |
+          set -euo pipefail
+          cp Configs/Production.xcconfig.example Configs/Production.xcconfig
+          cp Configs/Production.xcconfig.example Configs/Staging.xcconfig
+          xcodebuild build -project aniccaios.xcodeproj -scheme aniccaios -configuration Release \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/build.log" 2>&1
+          echo "$GITHUB_SHA" > "$RUNNER_TEMP/screens/source.txt"
+      - name: Check each locale independently
+        run: |
+          set -euo pipefail
+          capture() (
+            set -euo pipefail
+            lang=$1
+            mkdir "$RUNNER_TEMP/$lang"
+            cd "$RUNNER_TEMP/$lang"
+            udid=$(xcrun simctl create "Intro-$lang" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max com.apple.CoreSimulator.SimRuntime.iOS-26-2)
+            trap 'xcrun simctl shutdown "$udid" || true; xcrun simctl delete "$udid"' EXIT
+            xcrun simctl bootstatus "$udid" -b
+            xcrun simctl install "$udid" "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/aniccaios.app"
+            maestro --device "$udid" test "$RUNNER_TEMP/flows/$lang.yaml" --test-output-dir . --debug-output "$RUNNER_TEMP/debug-$lang"
+            for stage in welcome entry compare reminder; do
+              shot=$(find . -type f -name "$lang-$stage.png")
+              test -s "$shot"
+              cp "$shot" "$RUNNER_TEMP/screens/"
+            done
+          )
+          result=0
+          for locale in ja en es fr de pt-BR; do
+            echo "Starting $locale"
+            capture "$locale" > "$RUNNER_TEMP/$locale.log" 2>&1 &
+            if wait "$!"; then
+              echo "$locale passed"
+            else
+              echo "::error::$locale failed"
+              result=1
+            fi
+          done
+          exit "$result"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: intro-${{ github.sha }}
+          path: ${{ runner.temp }}/screens/
+          if-no-files-found: error
+          retention-days: 7

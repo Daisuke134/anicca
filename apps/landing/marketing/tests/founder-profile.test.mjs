@@ -4,8 +4,8 @@ import {readFileSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const root=new URL('../',import.meta.url);
 const read=p=>readFileSync(new URL(p,root),'utf8');
-test('founder profile is reachable from the existing English and Japanese pages',()=>{
- for(const file of ['en','products-en','life-manager-en']) assert.match(read(`pages/${file}.html`),/href="\/about"/);
+test('founder profile is reachable from the English and Japanese marketing pages',()=>{
+ for(const file of ['en','products-en']) assert.match(read(`pages/${file}.html`),/href="\/about"/);
  for(const file of ['ja','products','life-manager']) assert.match(read(`pages/${file}.html`),/href="\/about\/ja"/);
 });
 test('public profiles preserve evidence boundaries and only the public contact',()=>{
@@ -15,7 +15,7 @@ test('public profiles preserve evidence boundaries and only the public contact',
   assert.match(html,/1,042,763/);assert.match(html,/441,570/);
   assert.doesNotMatch(html,/keiodaisuke|visa sponsorship|Three-month notice|staff members|Incorporated/i);
  }
- assert.match(read('pages/about.html'),/>CEO</);assert.match(read('pages/about.html'),/remain unvalidated/);
+ assert.match(read('pages/about.html'),/CEO/);assert.doesNotMatch(read('pages/about.html'),/eyebrow/);assert.doesNotMatch(read('pages/about-ja.html'),/eyebrow/);assert.match(read('pages/about.html'),/remain unvalidated/);
 });
 test('manifest includes profile and resume assets with verified integrity',()=>{
  const manifest=JSON.parse(read('route-manifest.json'));

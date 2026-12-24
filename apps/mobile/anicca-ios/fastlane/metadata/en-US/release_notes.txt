@@ -1,6 +1,1 @@
-Version 1.12.4 brings a refreshed daily experience with your personal AI companion:
-- New 4-tab Future Simulation view showing how daily choices shape your next 30 days
-- Twin Level-Up progression (Lv.1–4) as Anicca learns what actually helps you
-- Faster, smoother Home chat and Interview check-ins in 6 languages
-- New 1-tap in-app feedback sheet so you can share thoughts directly with the team
-- Improved layout spacing and stability across all iPhone screen sizes
+Getting started is simpler. Once you agree to AI chat, you can go straight to the conversation. When a new reply arrives while you’re reading earlier messages, the chat keeps your place. Open the Home menu and tap “View Pro plans” to see plans and prices.

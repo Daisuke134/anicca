@@ -33,7 +33,9 @@ test('Thankful preserves canonical identity, registry icon and real destinations
  for(const href of ['/blog/gratitude-journal-repeating-yourself','/blog/c/thankful','/thankful/privacy/en','/thankful/terms','mailto:keiodaisuke@gmail.com','/dais'])assert.ok(html.includes(`href="${href}"`));
  for(const [,anchor] of html.matchAll(/href="#([^"]+)"/g))assert.ok(html.includes(`id="${anchor}"`));
  assert.doesNotMatch(html,/anicca-app-icon|\/workspace\/|[↗⬆↑]/u);
- const ld=JSON.parse(html.match(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)[1]);
+ const json=JSON.parse(html.match(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)[1]);
+ const ld=(Array.isArray(json)?json:[json]).find(item=>item['@type']==='SoftwareApplication');
+ assert.ok(ld,'app-specific structured data');
  assert.equal(ld.name,'Thankful');assert.equal(ld.url,'https://aniccaai.com/thankful');assert.equal(ld.offers,undefined);
 });
 test('Thankful uses exact owned images with correct dimensions and no fabricated saved entries',()=>{

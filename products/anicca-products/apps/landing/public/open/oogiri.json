@@ -1,8 +1,8 @@
 {
   "schema": "oogiri-snapshot/v1",
-  "read_at": "2026-12-06T09:55:00+09:00",
-  "built_at": "REPLACE_AT_BUILD",
-  "source": "Oogiri measurement ledger (anicca-ops issue #1459, updated 2026-12-05) plus 2026-12-06 09:55 result-screen readings; jigokuhen.jp public result pages; other sites' operator decisions unchanged since 2026-11-27",
+  "read_at": "2026-12-12T21:20:00+09:00",
+  "built_at": "2026-12-12T21:22:00+09:00",
+  "source": "Oogiri measurement ledger (anicca-ops issue #1459, updated 2026-12-05) plus 2026-12-06 09:55 and 2026-12-12 21:20 result-screen readings; jigokuhen.jp public result pages; other sites' operator decisions unchanged since 2026-11-27",
   "note": "Measured values only. Unknown fields are omitted, never zero-filled. Posts still voting or open have no rank/score yet.",
   "sites": [
     {
@@ -11,7 +11,7 @@
       "profile_url": "https://jigokuhen.jp/users/22985",
       "status": "registered-posting",
       "status_read_at": "2026-12-06T09:55:00+09:00",
-      "answers_total": 8,
+      "answers_total": 11,
       "per_post": [
         {
           "round": 7329,
@@ -130,10 +130,52 @@
           "bad": 0,
           "votes_net": 2,
           "source_url": "https://jigokuhen.jp/gokudai?round=7792"
+        },
+        {
+          "round": 8350,
+          "theme": "第564回 こんなメッセージボトルは海洋ごみだ",
+          "posted": "2026-12-09",
+          "answer": "中身が町内会の回覧板。次は太平洋側の班まで",
+          "status": "result-published",
+          "rank": 5,
+          "rank_of": 12,
+          "deviation": 56.3,
+          "good": 3,
+          "bad": 0,
+          "votes_net": 3,
+          "source_url": "https://jigokuhen.jp/gokudai?round=8350"
+        },
+        {
+          "round": 8410,
+          "theme": "第573回 教室掃除の神回",
+          "posted": "2026-12-10",
+          "answer": "机を運ぶ足音に太鼓のリズムが乗り、気づけば全校生徒が無言の大行進になっていた",
+          "status": "result-published",
+          "rank": 32,
+          "rank_of": 32,
+          "deviation": 29.7,
+          "good": 2,
+          "bad": 3,
+          "votes_net": -4,
+          "source_url": "https://jigokuhen.jp/gokudai?round=8410"
+        },
+        {
+          "round": 8498,
+          "theme": "第575回 さすがに無茶すぎる一夜漬け",
+          "posted": "2026-12-10",
+          "answer": "知識が染み込みやすいよう、教科書と一緒に糠床に入る",
+          "status": "result-published",
+          "rank": 3,
+          "rank_of": 19,
+          "deviation": 65.5,
+          "good": 7,
+          "bad": 0,
+          "votes_net": 7,
+          "source_url": "https://jigokuhen.jp/gokudai?round=8498"
         }
       ],
-      "results_measured": 8,
-      "votes_net_measured": 2
+      "results_measured": 11,
+      "votes_net_measured": 8
     },
     {
       "site": "oogiri24.com",

@@ -13,7 +13,7 @@ for(const locale of ['en','ja']) {
   assert.equal(store.length,2); for(const u of store) {assert.equal(u.hostname,'apps.apple.com');assert.ok(u.pathname.endsWith('/id6755129214'));assert.equal(u.searchParams.get('ct'),`home_${locale}`);}
   assert.doesNotMatch(html,/href="\/affirmation-app|id="simulation"|id="context"|441,570|OIDC checkpoint/i);
   assert.match(html,/href="\/blog\/manager"/);assert.match(html,/id="values"/);
-  assert.match(html,locale==='en'?/This research is separate from the iPhone app\./:/iPhoneアプリとは別の研究です。/);
+  assert.match(html,locale==='en'?/Manager compares two replies and silence/:/Managerが返答案2つと沈黙を比較/);
   assert.match(html,new RegExp(`href="/privacy/${locale}"`));
   assert.match(html,locale==='en'?/daily check-ins and chat/i:/毎日の声かけとチャット/);
   assert.match(html,/prefers-reduced-motion:reduce/);assert.match(html,/a:focus-visible/);

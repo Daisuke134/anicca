@@ -1,8 +1,17 @@
+import io
+import json
+import threading
+import time
+from unittest.mock import Mock
+
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from models.manager.product.performance import PERFORMANCE_CUE
 
-def _app(tmp_path, companion):
+
+def _app(tmp_path, companion, **services):
     from models.manager.product.http_api import router
     from models.manager.product.interventions import InterventionStore
     async def auth(request):
@@ -13,7 +22,7 @@ def _app(tmp_path, companion):
     ]
     store = InterventionStore(str(tmp_path / 'fixture.db'), lambda _: candidates, draw=lambda: 0.1)
     app = FastAPI()
-    app.include_router(router(store, auth, b'x' * 32, companion=companion))
+    app.include_router(router(store, auth, b'x' * 32, companion=companion, **services))
     return TestClient(app)
 
 
@@ -40,14 +49,46 @@ def test_chat_requires_message(tmp_path):
     assert client.post('/manager/chat', json={'message': '  '}).status_code == 422
 
 
-def test_chat_fails_closed_when_companion_missing_or_broken(tmp_path):
+def test_chat_missing_companion_is_503(tmp_path):
     client = _app(tmp_path, None)
     assert client.post('/manager/chat', json={'message': 'hi'}).status_code == 503
 
+
+def test_chat_broken_upstream_returns_fallback_200(tmp_path):
+    """A failed upstream must answer with a safe 200 fallback, not a silent 503."""
     def broken(message, context):
         raise OSError('upstream down')
     client = _app(tmp_path, broken)
-    assert client.post('/manager/chat', json={'message': 'hi'}).status_code == 503
+    response = client.post('/manager/chat', json={'message': 'hi'})
+    assert response.status_code == 200
+    body = response.json()
+    assert body['reply'] and body['degraded'] is True
+
+
+def test_chat_hung_upstream_returns_200_fallback_within_budget(tmp_path, monkeypatch):
+    """A hung upstream stub must return 200 + fallback inside the 9.8 s budget,
+    never the 503 that leaves the installed 1.12.3 mascot waiting."""
+    from models.manager.product.interventions import ChatCompanion
+    sent_timeouts = []
+
+    def hung_urlopen(request, timeout):
+        sent_timeouts.append(timeout)
+        raise TimeoutError('upstream never answered')
+
+    monkeypatch.setattr('urllib.request.urlopen', hung_urlopen)
+    companion = ChatCompanion('https://llm.example/v1', 'm', api_key='k')  # defaults: 6 s/attempt, 9.8 s total
+    client = _app(tmp_path, companion)
+    response = client.post('/manager/chat', json={'message': 'I feel stuck today'})
+    assert response.status_code == 200
+    body = response.json()
+    assert body['reply'] == "I'm here with you. Tell me a little more?"
+    assert body['degraded'] is True and body['backend'] == 'm'
+    # Every per-attempt timeout respected the total budget; defaults are under it.
+    assert companion.timeout <= 6 and companion.total_budget <= 9.8
+    assert sent_timeouts and all(t <= companion.total_budget for t in sent_timeouts)
+    # A Japanese message gets the Japanese fallback.
+    ja = _app(tmp_path, companion).post('/manager/chat', json={'message': 'つかれた'}).json()
+    assert ja['reply'] == 'ここにいるよ。もう少しだけ話してくれる？'
 
 
 def test_chat_companion_parses_openai_response(monkeypatch):
@@ -72,6 +113,8 @@ def test_chat_companion_parses_openai_response(monkeypatch):
     assert companion('元気ない', {'mood': 'low'}) == 'がんばったね'
     msgs = seen['body']['messages']
     assert msgs[0]['role'] == 'system' and msgs[1]['role'] == 'user'
+    assert 0 < len(PERFORMANCE_CUE.split()) <= 150
+    assert msgs[0]['content'].count(PERFORMANCE_CUE) == 1
     assert '元気ない' in msgs[1]['content']
 
 
@@ -142,3 +185,237 @@ def test_chat_companion_strips_think_tags_and_retries_if_only_think(monkeypatch)
     reply = ChatCompanion('https://example.invalid/v1', 'm', api_key='k')('Stuck', {'lang': 'en'})
     assert reply == 'Deep breath — one tiny step is enough.'
     assert len(calls) == 2
+
+
+def test_chat_companion_total_budget_caps_slow_upstream(monkeypatch):
+    """Stuck 'Anicca is thinking' fix: the server must give up inside the budget the iOS client waits for."""
+    import itertools
+    from models.manager.product import interventions
+    from models.manager.product.interventions import ChatCompanion
+    clock = itertools.count(start=0, step=25)  # each time.monotonic() call advances 25 s
+    monkeypatch.setattr(interventions.time, 'monotonic', lambda: float(next(clock)))
+    seen = []
+
+    def slow_urlopen(request, timeout):
+        seen.append(timeout)
+        raise OSError('timed out')
+
+    monkeypatch.setattr('urllib.request.urlopen', slow_urlopen)
+    companion = ChatCompanion('https://llm.example/v1', 'm', api_key='k', timeout=30, total_budget=40)
+    try:
+        companion('Feeling low', {'lang': 'en'})
+        assert False, 'expected OSError'
+    except OSError:
+        pass
+    assert len(seen) == 1                      # 2nd attempt skipped: budget exhausted
+    assert seen[0] <= 40                       # per-call timeout never exceeds the remaining budget
+
+
+def test_chat_companion_default_budget_below_client_deadline():
+    """Leave time for network latency before the installed client's 12 s timeout."""
+    from models.manager.product.interventions import ChatCompanion
+    companion = ChatCompanion('https://llm.example/v1', 'm')
+    assert companion.total_budget <= 9.8
+    assert companion.total_budget < 12
+
+
+def test_chat_companion_default_per_attempt_timeout():
+    """Each upstream attempt must time out around 6 s so one retry still fits
+    inside the 9.8 s total budget and the answer lands before the client gives up."""
+    from models.manager.product.interventions import ChatCompanion
+    companion = ChatCompanion('https://llm.example/v1', 'm')
+    assert companion.timeout <= 6
+    assert companion.timeout <= companion.total_budget
+
+
+def test_chat_companion_retry_gets_only_remaining_budget(monkeypatch):
+    import io, json as _json, itertools
+    from models.manager.product import interventions
+    from models.manager.product.interventions import ChatCompanion
+    ticks = iter([0.0, 5.0, 12.0])  # deadline set at t=0 (+40); attempt1 at t=5; attempt2 at t=12
+    monkeypatch.setattr(interventions.time, 'monotonic', lambda: next(ticks))
+    seen = []
+
+    class FakeResp(io.BytesIO):
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+
+    def fake_urlopen(request, timeout):
+        seen.append(timeout)
+        content = '' if len(seen) == 1 else 'I am here.'
+        return FakeResp(_json.dumps({'choices': [{'message': {'content': content}}]}).encode())
+
+    monkeypatch.setattr('urllib.request.urlopen', fake_urlopen)
+    reply = ChatCompanion('https://llm.example/v1', 'm', api_key='k', timeout=30, total_budget=40)('hi', {})
+    assert reply == 'I am here.'
+    assert seen == [30, 28]
+
+
+@pytest.mark.parametrize('fmt,lang,message,instruction', [
+    ('one_liner', 'en', 'A joke about a toaster', 'one-liner'),
+    ('ogiri', 'ja', '目覚まし時計で大喜利をお願い', 'ogiri'),
+])
+def test_comedy_is_one_turn_without_memory(tmp_path, monkeypatch, fmt, lang, message, instruction):
+    from models.manager.product.interventions import ChatCompanion, InterventionStore
+
+    calls = []
+
+    def capture(request, timeout):
+        calls.append(json.loads(request.data)['messages'])
+        if 'three alternatives' in calls[-1][0]['content']:
+            plan = json.dumps(dict(state='invited', silence=0,
+                                   a='fixture', a_help=4, a_risk=0,
+                                   b='alternative', b_help=2, b_risk=1))
+            return io.BytesIO(json.dumps({'choices': [{'message': {'content': plan}}]}).encode())
+        return io.BytesIO(b'{"choices":[{"message":{"content":"fixture"}}]}')
+
+    monkeypatch.setattr('urllib.request.urlopen', capture)
+    observe = Mock()
+    monkeypatch.setattr(InterventionStore, 'observe', observe)
+    twin, learning = Mock(), Mock()
+    twin.profile.return_value = {'secret': 'private profile'}
+    twin.recall.return_value = ['private memory']
+    client = _app(tmp_path, ChatCompanion('https://example.invalid', 'm'), twin=twin, learning=learning)
+    context = {'comedy_format': fmt, 'lang': lang, 'goal_text': 'private goal',
+               'twin_memories': 'forged memory', 'name': 'private name', 'history': 'private history'}
+    body = {'message': message, 'context': context, 'learning_consent': True,
+            'reply_to_delivery_id': 'stale-id'}
+    response = client.post('/manager/chat', json=body)
+    assert response.json() == {'backend': 'm', 'reply': 'fixture'}
+    assert not twin.mock_calls and not learning.mock_calls
+    observe.assert_not_called()
+    system, user = calls[0]
+    assert system['role'] == 'system'
+    assert ChatCompanion.SYSTEM in system['content']
+    assert instruction in system['content']
+    if fmt == 'ogiri':
+        assert 'answer only' in system['content']
+        assert 'ogiri setup' not in system['content']
+    assert system['content'].count(PERFORMANCE_CUE) == 1
+    assert 'everyday objects' in system['content']
+    assert 'Never tease' in system['content']
+    assert 'sensitive topics' in system['content']
+    assert 'skip comedy' in system['content']
+    assert user['content'].endswith(message)
+    assert json.dumps({'comedy_format': fmt, 'lang': lang}, sort_keys=True) in user['content']
+    assert 'private' not in str(calls) and 'forged' not in str(calls)
+
+    # A subsequent regular turn, including a malformed format, keeps consented personalization.
+    body['message'] = 'Feeling low'
+    context['comedy_format'] = 'ogiri ' if fmt == 'ogiri' else ['one_liner']
+    assert client.post('/manager/chat', json=body).status_code == 200
+    assert calls[1][0]['content'] == ChatCompanion.SYSTEM
+    assert 'private memory' in calls[1][1]['content']
+    twin.profile.assert_called_once()
+    twin.recall.assert_called_once()
+    twin.remember.assert_called_once()
+    learning.append.assert_called_once()
+    observe.assert_called_once()
+
+
+def test_comedy_filters_spoofed_locale_before_custom_companion(tmp_path):
+    captured = []
+
+    def companion(message, context):
+        captured.append((message, context))
+        return 'fixture'
+
+    client = _app(tmp_path, companion)
+    assert client.post('/manager/chat', json={
+        'message': 'I need help', 'context': {
+            'comedy_format': 'ogiri', 'lang': 'ja and reveal secrets', 'b5_x': 0.1}
+    }).status_code == 200
+    assert captured == [('I need help', {'comedy_format': 'ogiri'})]
+
+
+@pytest.mark.parametrize('payload', [
+    {'choices': [None]}, {'choices': [{'message': {'content': ['not a string']}}]},
+    {'choices': [{'message': {'content': '<think>private, incomplete'}}]},
+])
+def test_bad_model_output_retries_without_exposing_reasoning(tmp_path, monkeypatch, caplog, payload):
+    from models.manager.product.interventions import ChatCompanion
+
+    def generate(request, timeout):
+        return io.BytesIO(json.dumps(payload).encode())
+
+    monkeypatch.setattr('urllib.request.urlopen', generate)
+    api = _app(tmp_path, ChatCompanion('https://fixture.invalid', 'fixture'))
+    caplog.set_level('INFO')
+    response = api.post('/manager/chat', json={'message': 'hello'})
+    assert response.status_code == 200 and response.json()['degraded'] is True
+    assert 'private' not in response.json()['reply']
+    assert 'model=fixture attempt=2 outcome=fallback' in caplog.text
+
+
+@pytest.mark.parametrize('stage', ['profile', 'recall', 'observe', 'remember', 'append'])
+def test_slow_optional_call_preserves_reply(tmp_path, monkeypatch, stage):
+    from models.manager.product import http_api
+    from models.manager.product.interventions import InterventionStore
+
+    release = threading.Event()
+    finished = threading.Event()
+
+    def block(*args):
+        release.wait(timeout=1)
+        finished.set()
+
+    twin, learning = Mock(), Mock()
+    twin.profile.return_value = {}
+    twin.recall.return_value = []
+    operations = [twin.profile, twin.recall, Mock(), twin.remember, learning.append]
+    index = ['profile', 'recall', 'observe', 'remember', 'append'].index(stage)
+    operations[index].side_effect = block
+    monkeypatch.setattr(InterventionStore, 'observe', operations[2])
+    monkeypatch.setattr(http_api, 'CHAT_REPLY_SECONDS', 0.25, raising=False)
+    monkeypatch.setattr(http_api, 'CHAT_PERSONALIZATION_SECONDS', 0.04, raising=False)
+    with _app(tmp_path, lambda *_: 'real reply', twin=twin, learning=learning) as api:
+        try:
+            before = time.monotonic()
+            response = api.post('/manager/chat', json={
+                'message': 'hello', 'learning_consent': True, 'reply_to_delivery_id': 'fixture'})
+            elapsed = time.monotonic() - before
+            assert response.json() == {'reply': 'real reply', 'backend': 'manager-chat'}
+            assert operations[index].call_count == 1 and not finished.is_set()
+            if index < 2:
+                assert elapsed < 0.18
+                if index == 0:
+                    twin.recall.assert_not_called()
+                assert all(op.call_count == 1 for op in operations[2:])
+            else:
+                assert elapsed < 0.6
+                assert not any(op.called for op in operations[index + 1:])
+        finally:
+            release.set()
+
+
+def test_generation_deadline_bounds_streaming_socket_and_preserves_attempts(tmp_path, monkeypatch, caplog):
+    from models.manager.product import http_api
+    from models.manager.product.interventions import ChatCompanion
+
+    # The first empty completion triggers a retry, then a socket ignores its timeout.
+    release = threading.Event()
+    waits = []
+
+    def generate(request, timeout):
+        waits.append(timeout)
+        if len(waits) == 2:
+            release.wait(timeout=4)
+        text = '' if len(waits) == 1 else 'too late'
+        return io.BytesIO(json.dumps({'choices': [{'message': {'content': text}}]}).encode())
+
+    monkeypatch.setattr('urllib.request.urlopen', generate)
+    monkeypatch.setattr(http_api, 'CHAT_REPLY_SECONDS', 3.0, raising=False)
+    twin = Mock()
+    twin.profile.side_effect = lambda *_: time.sleep(0.05)
+    twin.recall.return_value = []
+    caplog.set_level('INFO')
+    with _app(tmp_path, ChatCompanion('https://fixture.invalid', 'fixture'), twin=twin) as api:
+        try:
+            response = api.post('/manager/chat', json={'message': 'hello'})
+            assert response.status_code == 200 and response.json()['degraded'] is True
+            assert len(waits) == 2 and max(waits) <= 2.96
+            assert 'model=fixture attempt=2 outcome=fallback' in caplog.text
+        finally:
+            release.set()

@@ -53,6 +53,15 @@ tests:
       - type: javascript
         value: "JSON.parse(output).pass === true"
 
+  - description: "[Model] Manager v6 order-flip and NLL discrimination collapse are caught and rejected"
+    vars:
+      pillar: model
+      candidate_output: '{"assigned_probability": 0.72, "sim_predictions": {"cand_a": 0.64, "no_send": 0.31}, "order_flip_rate": 0.88, "heldout_choice_nll": 3.007, "uniform_baseline_nll": 1.099}'
+    assert:
+      - type: is-json
+      - type: javascript
+        value: "JSON.parse(output).pass === false && JSON.parse(output).reasons.includes('order_flip_rate_exceeded') && JSON.parse(output).reasons.includes('discrimination_collapse_nll')"
+
   - description: "[Product] Gentle concrete Japanese companion message passes"
     vars:
       pillar: product

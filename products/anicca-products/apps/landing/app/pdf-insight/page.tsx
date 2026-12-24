@@ -99,7 +99,6 @@ export default function PdfInsightLanding() {
       <JsonLd data={faqLd} />
       <JsonLd data={webPageLd} />
       <SplitHero
-        eyebrow="Web app · PDF summarizer · by Anicca"
         headline={
           <>
             PDF Insight:
@@ -223,6 +222,11 @@ export default function PdfInsightLanding() {
           <p>
             <a href={APP_URL} className="underline hover:text-[hsl(var(--text-primary))]">
               clear-pdf-converter.com
+            </a>
+          </p>
+          <p>
+            <a href="/about" className="underline hover:text-[hsl(var(--text-primary))]">
+              About Anicca
             </a>
           </p>
           <p>

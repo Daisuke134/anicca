@@ -8,7 +8,7 @@ unit: apply `20261022_private_checkpoint.sql` and deploy the complete
 
 The function verifies GitHub Actions OIDC tokens itself with the pinned
 GitHub issuer, the fixed project audience, and claims for repository
-`Daisuke134/life-manager`, the `main` ref, GitHub-hosted runners, and the
+`Daisuke134/anicca`, the `main` ref, GitHub-hosted runners, and the
 trusted `manager-phase06-service.yml` workflow. That function must be deployed
 with Supabase JWT verification disabled (`verify_jwt=false`): Supabase's
 default JWT check does not accept this GitHub token, and the function performs

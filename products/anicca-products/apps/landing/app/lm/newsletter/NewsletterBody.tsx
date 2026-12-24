@@ -144,9 +144,6 @@ export default function NewsletterBody() {
             <div className="pointer-events-none absolute -right-24 top-4 h-72 w-72 rounded-full bg-[hsl(var(--gold)/0.08)] blur-3xl" />
             <div className="relative grid gap-10 lg:grid-cols-[1.4fr_0.6fr] lg:items-end">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[hsl(var(--gold))]">
-                  {t.eyebrow}
-                </p>
                 <h1 className="mt-5 max-w-3xl font-display text-4xl font-semibold leading-[1.02] tracking-[-0.04em] text-[hsl(var(--text-primary))] md:text-6xl">
                   {t.h1}
                 </h1>

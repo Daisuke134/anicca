@@ -1,0 +1,111 @@
+name: iOS English chat outcomes
+on:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: One live sequence per fresh guest
+        type: choice
+        required: true
+        options: [three-replies, silence-resume]
+
+permissions:
+  contents: read
+concurrency:
+  group: ios-chat-outcomes
+  cancel-in-progress: false
+
+jobs:
+  diagnose:
+    if: github.repository == 'Daisuke134/anicca' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: macos-15
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/mobile/anicca-ios
+    env:
+      MAESTRO_CLI_NO_ANALYTICS: '1'
+      MAESTRO_CLI_NO_UPDATE_CHECK: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: apps/mobile/anicca-ios
+      - name: Install the pinned official CLI and check syntax
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --location https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.14.0/maestro.zip -o maestro.zip
+          echo '8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  maestro.zip' | shasum -a 256 -c -
+          unzip -q maestro.zip
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+          export JAVA_HOME="$JAVA_HOME_17_arm64"
+          test -x "$JAVA_HOME/bin/java"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          xcode=/Applications/Xcode_26.2.app
+          test -d "$xcode/Contents/Developer"
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+          cd "$GITHUB_WORKSPACE/apps/mobile/anicca-ios"
+          "$RUNNER_TEMP/maestro/bin/maestro" check-syntax maestro/gate/02-paywall-plans.yaml maestro/manual/{quick-sequence,silence-resume}.yaml
+      - name: Materialize existing E2E configuration
+        env:
+          ANICCA_PRODUCTION_XCCONFIG_B64: ${{ secrets.ANICCA_E2E_XCCONFIG_B64 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$ANICCA_PRODUCTION_XCCONFIG_B64"
+          bash ci_scripts/ci_post_clone.sh >/dev/null 2>&1
+          cp Configs/Production.xcconfig Configs/Staging.xcconfig
+      - name: Build the unsigned simulator app
+        timeout-minutes: 75
+        run: |
+          set -euo pipefail
+          echo BUILD_START
+          xcodebuild build -project aniccaios.xcodeproj -scheme aniccaios -configuration Release \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO > /dev/null 2>&1
+          echo BUILD_OK
+      - name: Run one live chat sequence and verify its evidence locally
+        timeout-minutes: 35
+        env:
+          SCENARIO: ${{ inputs.scenario }}
+        run: |
+          set -euo pipefail
+          umask 077
+          exec 3>&1 >/dev/null 2>&1
+          echo SIMULATOR_START >&3
+          runtime=com.apple.CoreSimulator.SimRuntime.iOS-26-2
+          udid=$(xcrun simctl create ChatOutcome com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max "$runtime")
+          [[ "$udid" =~ ^[0-9A-Fa-f-]{36}$ ]]
+          trap 'xcrun simctl shutdown "$udid" || true; xcrun simctl delete "$udid"' EXIT
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/aniccaios.app"
+          case "$SCENARIO" in
+            three-replies) flags=() ;;
+            silence-resume) flags=(--silence-resume) ;;
+            *) exit 1 ;;
+          esac
+          python3 -m venv "$RUNNER_TEMP/verify"
+          py="$RUNNER_TEMP/verify/bin/python"
+          "$py" -m pip install --only-binary=:all: Pillow
+          # Keep the Gate 02 checks and add an opt-out assertion before accepting AI processing.
+          setup=maestro/gate/chat-setup.yaml
+          "$py" - "$setup" <<'PY'
+          from pathlib import Path
+          import sys
+          source = Path("maestro/gate/02-paywall-plans.yaml").read_text()
+          accept = '- tapOn:\n    id: "v13-consent-agree"'
+          if source.count(accept) != 1:
+              raise SystemExit(1)
+          guard = '- assertVisible: { id: "v13-research-consent", checked: false }\n'
+          Path(sys.argv[1]).write_text(source.replace(accept, guard + accept))
+          PY
+          export MAESTRO_DRIVER_STARTUP_TIMEOUT=330000
+          echo SETUP_START >&3
+          maestro --device "$udid" test "$setup" --debug-output "$RUNNER_TEMP/setup"
+          echo CHAT_START >&3
+          "$py" scripts/run-quick-sequence.py --lang en --udid "$udid" \
+            --out "$RUNNER_TEMP/chat" --send-live "${flags[@]}"
+          echo "Verified $SCENARIO on $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/chat/verified.json" >> "$GITHUB_STEP_SUMMARY"
+          echo CHAT_VERIFIED >&3

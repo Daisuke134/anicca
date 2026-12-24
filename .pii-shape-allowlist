@@ -57,11 +57,9 @@ ce3d75d209c605ae4a3f2df0ffa8b376f11a4cd01f4f971909e130052ad69569
 1759f25b8d85993587ebe5a40dd98ce48b4f85dbf549bde1cbc595d09993ef95 # personal_gmail products/anicca-products/mobile-apps/20260304-105016-app/docs/terms.md
 18839b50d18b1db2d94fbd3d92212cb7089ecea4d69b2dd802c63b92d0ae0cba # jp_e164 products/anicca-products/docs/superpowers/specs/anicca/26-implementation-map.md
 20e1b5a7ed2e5188e0b8d6cbd2b62f80f5b095e897c842a549246d671a9e49e2 # personal_gmail products/anicca-products/.cursor/plans/ios/1.6.3/2026-02-28/blotato-to-postiz-migration.md
-21ea1ac75849c971cb98652b2996158303773563249c3cc44ad7ac41725e48bf # jp_e164 products/anicca-products/apps/landing/netlify/functions/alarm-demo.js
 23aa17ccb3d30d3fa534d8986a9f71eed8411c70566b658087164d8af714a886 # jp_e164 products/anicca-products/.claude/skills/mobileapp-builder/references/us-008-release.md
 2595b494b41f1479268eed8a0549c485ec7612c4eb0fbb12437262a882e96208 # personal_gmail products/anicca-products/docs/superpowers/plans/2026-06-15-anicca-telemetry-pipeline.md
 2602af50bf5b5f2d0bec935c0740abee5d66e26a6cbd9123e1b84290ff02e5ed # personal_gmail products/anicca-products/web-apps/daily-dhamma-app/eas.json
-2bbee396de3f50d79fcf7958629369b56f5cfd0d3e4a8b6673ba21b97f546848 # jp_e164 products/anicca-products/apps/landing/netlify/functions/_lib/call-logic.js
 2f810d40057c493544dd84b1582b148fab32a28520bb3765cbf1369485111fe1 # personal_gmail products/anicca-products/docs/superpowers/specs/2026-06-14-life-manager-phone-restore-and-evolve-design.md
 328c330aa9bca9e97b09adb344b8a93b6d6799d051cd1d8c6915b4947e8b4f8f # personal_gmail products/anicca-products/mobile-apps/20260309-005930-app/references/us-008-release.md
 32ee4ea7b07784cb3127846b9d0be4427dcdf59a4d717afa7536324e6e166d8c # personal_gmail products/anicca-products/docs/superpowers/specs/2026-06-05-cron-manager-final-design.md
@@ -81,7 +79,6 @@ ce3d75d209c605ae4a3f2df0ffa8b376f11a4cd01f4f971909e130052ad69569
 3d1d16a93be70f989ec263c17083b94c1254a4df6b4eb441fa1be79f1d94777c # personal_gmail products/anicca-products/mobile-apps/desk-stretch/progress.txt
 3d7293562f78c6b8671d10023b27ecdba1493044c74ec088f0f1b929fbbdaf4a # jp_e164 products/anicca-products/apps/life-call/test/daily-journey-contract.test.js
 3e5bcebfbdf4d44d939cedba89d7587061d4040e8221337b1721b498724c6a95 # jp_e164 products/anicca-products/docs/superpowers/specs/anicca/2026-06-18-ws6c-cloud-wake-call-design.md
-40b3c09300de26fd7708261c9f33b230e06521c5e9d6c9f98ba14667ae9f48d5 # jp_e164 products/anicca-products/apps/landing/netlify/functions/_lib/__tests__/call-logic.test.js
 45f035df49df07ad5f5472414281dbda4243d09d3e10cdb3b7a5008ad7ea1a12 # personal_gmail products/anicca-products/mobile-apps/20260308-070022-app/docs/RELEASE_SPEC.md
 4ab2d6ca025d4f8b89f58172d89f317244bfca9bdafaf6060f61c73be4124d96 # jp_e164 products/anicca-products/docs/superpowers/specs/anicca/patches/P-lm-separate.patch.md
 4cae148b0cb71a13c4a0bdcea4a59a33dff1cd098f3bbeac81530a3f9cb13e8a # personal_gmail products/anicca-products/specs/004-naist-events/research.md
@@ -174,7 +171,6 @@ d86236c3104858bfd0817b52a0a30d76682c03c8663ea8ae609791babcab7f53 # personal_gmai
 d91228f8df1eaaf83d70c540e68de9b04f2c3824ba4dd82e6624b161704cc61a # personal_gmail products/anicca-products/docs/superpowers/specs/2026-06-04-capafy-profit-playbook-BP.md
 de0b01349c54870321af8a9b4240bad235a54bb8b5961e7ba6b775e6e28e5c26 # personal_gmail products/anicca-products/CLAUDE.md
 de744db72271b620bee42846616e250f06b1a6349cb08aed77e32bf774a67bf8 # personal_gmail products/anicca-products/mobile-apps/20260309-030900-app/references/us-008-release.md
-e0abe91df35bf2dc5429d21fa0d4edfedd82c374e2342cf17408d2ad251f55d1 # jp_national_mobile products/anicca-products/apps/landing/netlify/functions/alarm-demo.js
 e0b1a8325a4c0647815b4b627ae4ff4119290cd7cc060e847db5c39f1db85987 # personal_gmail products/anicca-products/.agents/skills/revenuecat/plugin.json
 e219e85a866232e6814337c7108bf24a3847df6ebb9e05e2fa9064cc41af1396 # jp_e164 products/anicca-products/mobile-apps/20260309-005930-app/references/us-008-release.md
 e222c2b12a508a21b9d086e29b7dd554efe8c10d71c5121ab2d8540bcf9902c0 # personal_gmail products/anicca-products/docs/superpowers/specs/anicca/patches/life-ask.patch.md
@@ -200,3 +196,7 @@ fa24bed91b99caab9c0fa2c523dd9553ff4224fda9599d9a35780f62ba1237cc # personal_gmai
 fec69573e152ed23e121ce7d488f56f4d92dc908541dfccb5045bcd5eb917895 # jp_e164 products/anicca-products/apps/life-call/lib/telegram-onboard.js
 ff77d043003b23285cc1ae9fa52fa64f31ce7cf37da034ff7fd6db3a00ada82b # personal_gmail products/anicca-products/mobile-apps/20260304-070221-app/docs/privacy-policy.md
 ffc0218a0333a2ee47ad469c0e3332722300a0487573c99b73bbd40ceffaaccc # personal_gmail products/anicca-products/mobile-apps/20260307-002214-app/prd.json
+ed30a05cdbc7f2fbf3fe9d9b7a21a513794c63759d72e628e6ea506f142e1b29 # jp_e164 products/anicca-products/apps/landing/netlify/functions/_lib/__tests__/call-logic.test.js synthetic example number (R-03 cutover sync)
+96ab2755f6159cfbcddcf929f88c0dee761bbe4f8789a2d008283c5fb20cb7c5 # jp_e164 products/anicca-products/apps/landing/netlify/functions/_lib/call-logic.js synthetic example number (R-03 cutover sync)
+6787a61cc0f6ff870cb9df110c69e5d47ebd5cf103df55ea50ac7d1557f7b02e # jp_e164 products/anicca-products/apps/landing/netlify/functions/alarm-demo.js synthetic example number (R-03 cutover sync)
+bbc48ddbff90e0e3918bd5417fa025bd9130edc93a571401d501809040c33149 # jp_national_mobile products/anicca-products/apps/landing/netlify/functions/alarm-demo.js synthetic example number (R-03 cutover sync)

@@ -1,0 +1,731 @@
+{
+  "suite": "real_psych101_500",
+  "scoring": "exact-match accuracy on the participant's observed final choice, percentile bootstrap 95% CI",
+  "n_cases": 500,
+  "n_experiments": 13,
+  "is_synthetic": false,
+  "baselines": {
+    "population_mode": {
+      "n": 500,
+      "accuracy": 0.128,
+      "ci95": [
+        0.098,
+        0.156
+      ]
+    },
+    "first_choice_repeat": {
+      "n": 500,
+      "accuracy": 0.378,
+      "ci95": [
+        0.336,
+        0.42
+      ]
+    },
+    "uniform_random": {
+      "n": 500,
+      "accuracy": 0.138,
+      "ci95": [
+        0.11,
+        0.168
+      ]
+    }
+  },
+  "arms": {},
+  "provenance": {
+    "source_url": "https://huggingface.co/datasets/marcelbinz/Psych-101/resolve/main/prompts_training.jsonl",
+    "license": "apache-2.0",
+    "byte_ranges": [
+      [
+        0,
+        1999999
+      ],
+      [
+        40000000,
+        41999999
+      ],
+      [
+        80000000,
+        81999999
+      ],
+      [
+        120000000,
+        121999999
+      ],
+      [
+        160000000,
+        161999999
+      ],
+      [
+        200000000,
+        201999999
+      ],
+      [
+        240000000,
+        241999999
+      ],
+      [
+        280000000,
+        281999999
+      ],
+      [
+        320000000,
+        321999999
+      ],
+      [
+        360000000,
+        361999999
+      ],
+      [
+        400000000,
+        401999999
+      ],
+      [
+        440000000,
+        441999999
+      ],
+      [
+        480000000,
+        481999999
+      ],
+      [
+        520000000,
+        521999999
+      ],
+      [
+        560000000,
+        561999999
+      ],
+      [
+        600000000,
+        601999999
+      ],
+      [
+        640000000,
+        641999999
+      ],
+      [
+        680000000,
+        681999999
+      ],
+      [
+        720000000,
+        721999999
+      ],
+      [
+        760000000,
+        761999999
+      ]
+    ],
+    "sampled_bytes_sha256": "8b8ae2165df442a4341585e0386a70604392a23f84a745b3835a965bfbb6a21d",
+    "rows_parsed": 3361,
+    "experiments_seen": 13
+  },
+  "baseline_failure_traces": [
+    {
+      "case_id": "psych101-badham2017deficits/exp1.csv-56",
+      "experiment": "badham2017deficits/exp1.csv",
+      "participant": "56",
+      "gold_choice": "Z",
+      "predicted_choice": "p",
+      "first_choice": "Z",
+      "n_choices_in_transcript": 352,
+      "context_sha256": "59dae5005c0d574601d6f3e5788619e7df93850fb72f9ef3532cd8fd8940899f",
+      "context_tail": " big black triangle. You press <<N>>. The correct category is N.\nYou see a big white square. You press <<N>>. The correct category is N.\nYou see a small black square. You press <<N>>. The correct category is N.\nYou see a small white triangle. You press <<Z>>. The correct category is Z.\nYou see a big black square. You press <<N>>. The correct category is N.\nYou see a small black triangle. You press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-enkavi2019gonogo/exp1.csv-235",
+      "experiment": "enkavi2019gonogo/exp1.csv",
+      "participant": "235",
+      "gold_choice": "K",
+      "predicted_choice": "d",
+      "first_choice": "K",
+      "n_choices_in_transcript": 328,
+      "context_sha256": "ff276b49286117ad2e731936a9a4e5ff9a88212b627f3ec66224dc94c20927bd",
+      "context_tail": "ur1 and press <<K>> in 374.0ms.\nYou see colour1 and press <<K>> in 434.0ms.\nYou see colour2 and press nothing.\nYou see colour1 and press <<K>> in 320.0ms.\nYou see colour1 and press <<K>> in 329.0ms.\nYou see colour1 and press <<K>> in 413.0ms.\nYou see colour1 and press <<K>> in 327.0ms.\nYou see colour1 and press <<K>> in 292.0ms.\nYou see colour1 and press <<K>> in 433.0ms.\nYou see colour1 and press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-flesch2018comparing/exp1.csv-303",
+      "experiment": "flesch2018comparing/exp1.csv",
+      "participant": "303",
+      "gold_choice": "Q",
+      "predicted_choice": "k",
+      "first_choice": "Q",
+      "n_choices_in_transcript": 600,
+      "context_sha256": "b1541d6e34564b377dee54506f004ddcfaf67226a82932437fc8c85b626d5fd4",
+      "context_tail": "ith level 1 of leafiness and level 2 of branchiness in the North garden. You press <<Q>>.\nYou get a tree with level 2 of leafiness and level 4 of branchiness in the South garden. You press <<T>>.\nYou get a tree with level 1 of leafiness and level 2 of branchiness in the South garden. You press <<T>>.\nYou get a tree with level 0 of leafiness and level 1 of branchiness in the South garden. You press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-frey2017cct/exp1.csv-65048001",
+      "experiment": "frey2017cct/exp1.csv",
+      "participant": "65048001",
+      "gold_choice": "Y",
+      "predicted_choice": "j",
+      "first_choice": "G",
+      "n_choices_in_transcript": 322,
+      "context_sha256": "009f542f51826255ff6f30af09a76faeaf5cbe4322cd80efbad8800629018b8b",
+      "context_tail": "will be awarded 100 points for turning over a gain card.\nYou will lose 50 points for turning over a loss card.\nThere are 28 loss cards in this round.\nYou press <<Y>> and claim your payout.\nYour final score for this round is 0.\n\nRound 84:\nYou will be awarded 50 points for turning over a gain card.\nYou will lose 250 points for turning over a loss card.\nThere are 3 loss cards in this round.\nYou press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-frey2017risk/exp1.csv-433",
+      "experiment": "frey2017risk/exp1.csv",
+      "participant": "433",
+      "gold_choice": "P",
+      "predicted_choice": "q",
+      "first_choice": "A",
+      "n_choices_in_transcript": 610,
+      "context_sha256": "700e4e1bd64e8350addb599e3c74561890a98f552755bdbcdb1b6ef0f272cb46",
+      "context_tail": ">> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<P>>. You stop inflating the balloon and get 30 points.\n\nBalloon 30:\nYou press <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>> <<A>>",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-hebart2023things/exp1.csv-3765",
+      "experiment": "hebart2023things/exp1.csv",
+      "participant": "3765",
+      "gold_choice": "X",
+      "predicted_choice": "k",
+      "first_choice": "Y",
+      "n_choices_in_transcript": 120,
+      "context_sha256": "8603154a0f6cfb7465ce900b5e537340532cfa08ead12aed2f68aa097e037f0d",
+      "context_tail": "ce-cream cone, X: dessert, and R: hovercraft. You press <<R>>.\nY: peg, X: apple, and R: squirrel. You press <<R>>.\nY: stump, X: tripod, and R: metronome. You press <<Y>>.\nY: saffron, X: inkwell, and R: collar. You press <<X>>.\nY: spark plug, X: headrest, and R: ukulele. You press <<R>>.\nY: footrest, X: generator, and R: sponge. You press <<R>>.\nY: duffel bag, X: duck, and R: smoke alarm. You press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-jansen2021dunningkruger/exp1.csv-2311",
+      "experiment": "jansen2021dunningkruger/exp1.csv",
+      "participant": "2311",
+      "gold_choice": "4",
+      "predicted_choice": "5",
+      "first_choice": "17",
+      "n_choices_in_transcript": 28,
+      "context_sha256": "8d179bf03688da5a87f2b994af1f76fd5f3a56eb46dbfecf429a2f8254f150c2",
+      "context_tail": "means you will do better than 90% of participants, marking 10% means you will do better than only 10%, and marking 50% means that you will perform better than half of the participants.\nYou say <<50>>%.\nOn a scale of 0 to 10, how difficult was recognizing correct grammar for the average participant?\nYou say <<5>>.\nOn a scale of 0 to 10, how difficult was recognizing correct grammar for you?\nYou say",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-kumar2023disentangling/exp1.csv-0c67b274-e337-11ee-8873-847bebf4fed0",
+      "experiment": "kumar2023disentangling/exp1.csv",
+      "participant": "0c67b274-e337-11ee-8873-847bebf4fed0",
+      "gold_choice": "[4, 4]",
+      "predicted_choice": "[5, 0]",
+      "first_choice": "[4, 4]",
+      "n_choices_in_transcript": 565,
+      "context_sha256": "ca83541d2d569eb2418749929b0a3ab3b4efc93720a0ab05cec5166ec0099543",
+      "context_tail": "XXX\nXX1XXXX\nXX11XXX\nXXXXXXX\nXXXXXXX\nYou choose <<[1, 3]>> and get a hit!\n\nThe board state is now:\nXXXXXXX\nXX111XX\nXX1XXXX\nXX1XXXX\nXX11XXX\nXXXXXXX\nXXXXXXX\nYou choose <<[2, 4]>> and get a hit!\n\nThe board state is now:\nXXXXXXX\nXX111XX\nXX1X1XX\nXX1XXXX\nXX11XXX\nXXXXXXX\nXXXXXXX\nYou choose <<[3, 4]>> and get a hit!\n\nThe board state is now:\nXXXXXXX\nXX111XX\nXX1X1XX\nXX1X1XX\nXX11XXX\nXXXXXXX\nXXXXXXX\nYou choose",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-peterson2021using/exp1.csv-1141",
+      "experiment": "peterson2021using/exp1.csv",
+      "participant": "1141",
+      "gold_choice": "S",
+      "predicted_choice": "f",
+      "first_choice": "H",
+      "n_choices_in_transcript": 85,
+      "context_sha256": "185c9b75eff557865931e0a3f8747b4e75ec2fa7a2cee8e944f2b2666ba632a6",
+      "context_tail": "u receive 69.5 points by selecting this option. You would have received -4.0 points had you chosen the other option.\nYou press <<S>>. You receive -37.0 points by selecting this option. You would have received -4.0 points had you chosen the other option.\nYou press <<S>>. You receive -37.0 points by selecting this option. You would have received -4.0 points had you chosen the other option.\nYou press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-ruggeri2022globalizability/exp1.csv-8375",
+      "experiment": "ruggeri2022globalizability/exp1.csv",
+      "participant": "8375",
+      "gold_choice": "W",
+      "predicted_choice": "u",
+      "first_choice": "F",
+      "n_choices_in_transcript": 10,
+      "context_sha256": "5184dd29ba676548dd017e594c6aba4ab3020b00d78d56f09efc50a43afcf809",
+      "context_tail": "0$ in two years (press F). You press <<W>>.\nYou have the choice between receiving 500$ immediately (press W) or receiving 600$ in two years (press F). You press <<W>>.\nYou have the choice between receiving 500$ immediately (press W) or receiving 550$ in one year (press F). You press <<W>>.\nYou have the choice between reduce 500$ immediately (press W) or reduce 550$ in one year (press F). You press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-tomov2020discovery/exp4.csv-37",
+      "experiment": "tomov2020discovery/exp4.csv",
+      "participant": "37",
+      "gold_choice": "X",
+      "predicted_choice": "y",
+      "first_choice": "N",
+      "n_choices_in_transcript": 280,
+      "context_sha256": "b4240db9a759703801cea153b9ff260bb3ed697fdaeb99feaeaa842dd48267ff",
+      "context_tail": "ng stations: 2 on the north, circle on the east, 4 on the south, and circle on the west. You press <<F>>.\nYou are successful.\n\nThe subway system is now unreliable, so that some trips may randomly be interrupted midway.\nThe new starting station is 6 and the goal station is 1.\nYour station: 6. Neighboring stations: circle on the north, 5 on the east, circle on the south, and 7 on the west. You press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-wilson2014humans/exp3.csv-30",
+      "experiment": "wilson2014humans/exp3.csv",
+      "participant": "30",
+      "gold_choice": "X",
+      "predicted_choice": "r",
+      "first_choice": "X",
+      "n_choices_in_transcript": 550,
+      "context_sha256": "3e8e4bf86164167e269c15c1b7d12ae5631395750f499a4235ae98fac9bc2d0a",
+      "context_tail": "82 points.\nYou press <<X>> and get 67 points.\nYou press <<X>> and get 55 points.\nYou press <<J>> and get 41 points.\nYou press <<X>> and get 62 points.\n\nGame 160. There are 5 trials in this game.\nYou are instructed to press J and get 54 points.\nYou are instructed to press J and get 61 points.\nYou are instructed to press X and get 60 points.\nYou are instructed to press X and get 66 points.\nYou press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-badham2017deficits/exp1.csv-61",
+      "experiment": "badham2017deficits/exp1.csv",
+      "participant": "61",
+      "gold_choice": "P",
+      "predicted_choice": "c",
+      "first_choice": "U",
+      "n_choices_in_transcript": 384,
+      "context_sha256": "b0812f39fb63691835a8bcbc6c284c75e5a9b1be250d525f7d56bb9b6646c06d",
+      "context_tail": " see a big black square. You press <<U>>. The correct category is P.\nYou see a big white square. You press <<P>>. The correct category is P.\nYou see a big black square. You press <<P>>. The correct category is P.\nYou see a small white triangle. You press <<U>>. The correct category is P.\nYou see a small black square. You press <<U>>. The correct category is U.\nYou see a big white square. You press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-enkavi2019gonogo/exp1.csv-185",
+      "experiment": "enkavi2019gonogo/exp1.csv",
+      "participant": "185",
+      "gold_choice": "Y",
+      "predicted_choice": "d",
+      "first_choice": "Y",
+      "n_choices_in_transcript": 326,
+      "context_sha256": "ea8dcc61ff5ffd02ac15564bddca5de4e786c8b84944f3eaf3b63f24d1719606",
+      "context_tail": "ur1 and press <<Y>> in 283.0ms.\nYou see colour1 and press <<Y>> in 320.0ms.\nYou see colour2 and press nothing.\nYou see colour1 and press <<Y>> in 499.0ms.\nYou see colour1 and press <<Y>> in 790.0ms.\nYou see colour1 and press <<Y>> in 291.0ms.\nYou see colour1 and press <<Y>> in 588.0ms.\nYou see colour1 and press <<Y>> in 336.0ms.\nYou see colour1 and press <<Y>> in 306.0ms.\nYou see colour1 and press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-flesch2018comparing/exp1.csv-297",
+      "experiment": "flesch2018comparing/exp1.csv",
+      "participant": "297",
+      "gold_choice": "S",
+      "predicted_choice": "q",
+      "first_choice": "K",
+      "n_choices_in_transcript": 600,
+      "context_sha256": "9b31eb84b150668d988ada8aeb9bc84c1997bd4e37f6c8c849dea800c2b76457",
+      "context_tail": "ith level 2 of leafiness and level 3 of branchiness in the North garden. You press <<K>>.\nYou get a tree with level 0 of leafiness and level 1 of branchiness in the North garden. You press <<S>>.\nYou get a tree with level 3 of leafiness and level 0 of branchiness in the South garden. You press <<S>>.\nYou get a tree with level 3 of leafiness and level 1 of branchiness in the South garden. You press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-frey2017cct/exp1.csv-65046701",
+      "experiment": "frey2017cct/exp1.csv",
+      "participant": "65046701",
+      "gold_choice": "Y",
+      "predicted_choice": "j",
+      "first_choice": "Y",
+      "n_choices_in_transcript": 400,
+      "context_sha256": "e1c36edbbaf123cdd5b0931f3c1b8d70da816d9bac600d59a16f3cd3a235ce58",
+      "context_tail": "r a gain card. Your current score is 50.\nYou press <<Y>> and turn over a gain card. Your current score is 100.\nYou press <<Y>> and turn over a gain card. Your current score is 150.\nYou press <<Y>> and turn over a gain card. Your current score is 200.\nYou press <<Y>> and turn over a gain card. Your current score is 250.\nYou press <<Y>> and turn over a gain card. Your current score is 300.\nYou press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-frey2017risk/exp1.csv-599",
+      "experiment": "frey2017risk/exp1.csv",
+      "participant": "599",
+      "gold_choice": "L",
+      "predicted_choice": "q",
+      "first_choice": "G",
+      "n_choices_in_transcript": 763,
+      "context_sha256": "33083ecba89f56afe3caf652fbd800d50b58fe93c0343cf096924f09cbdb273f",
+      "context_tail": "<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>>. The balloon was inflated too much and explodes.\n\nBalloon 30:\nYou press <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>>",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-hebart2023things/exp1.csv-10544",
+      "experiment": "hebart2023things/exp1.csv",
+      "participant": "10544",
+      "gold_choice": "R",
+      "predicted_choice": "k",
+      "first_choice": "Z",
+      "n_choices_in_transcript": 940,
+      "context_sha256": "862217a8056d1a15df16b78a16b4dafb7fb71f80b5bd3f5331f5dad17ea7322a",
+      "context_tail": "ess <<R>>.\nI: meerkat, Z: honeypot, and R: calf. You press <<Z>>.\nI: flag, Z: honeypot, and R: tomato sauce. You press <<I>>.\nI: gravestone, Z: shell, and R: crystal ball. You press <<Z>>.\nI: eggplant, Z: stick, and R: cocoon. You press <<I>>.\nI: dishrag, Z: hamster, and R: souffle. You press <<Z>>.\nI: brush, Z: crowbar, and R: file. You press <<I>>.\nI: jewelry, Z: inkwell, and R: spool. You press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-jansen2021dunningkruger/exp1.csv-2327",
+      "experiment": "jansen2021dunningkruger/exp1.csv",
+      "participant": "2327",
+      "gold_choice": "4",
+      "predicted_choice": "5",
+      "first_choice": "15",
+      "n_choices_in_transcript": 28,
+      "context_sha256": "3da8415465861981144f9fb6a91d5d3013eee535577d045bfff70ce3b9325798",
+      "context_tail": "means you will do better than 90% of participants, marking 10% means you will do better than only 10%, and marking 50% means that you will perform better than half of the participants.\nYou say <<50>>%.\nOn a scale of 0 to 10, how difficult was recognizing correct grammar for the average participant?\nYou say <<5>>.\nOn a scale of 0 to 10, how difficult was recognizing correct grammar for you?\nYou say",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-peterson2021using/exp1.csv-14357",
+      "experiment": "peterson2021using/exp1.csv",
+      "participant": "14357",
+      "gold_choice": "Y",
+      "predicted_choice": "f",
+      "first_choice": "Y",
+      "n_choices_in_transcript": 80,
+      "context_sha256": "fa5288d68d69e5d32aedf6d05acc222cc0574268872cb2b9e2a5f2cb34063103",
+      "context_tail": ">. You receive 1.0 points by selecting this option. You would have received -7.0 points had you chosen the other option.\nYou press <<Y>>. You receive 1.0 points by selecting this option. You would have received -7.0 points had you chosen the other option.\nYou press <<Y>>. You receive 1.0 points by selecting this option. You would have received -7.0 points had you chosen the other option.\nYou press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-ruggeri2022globalizability/exp1.csv-8549",
+      "experiment": "ruggeri2022globalizability/exp1.csv",
+      "participant": "8549",
+      "gold_choice": "L",
+      "predicted_choice": "u",
+      "first_choice": "L",
+      "n_choices_in_transcript": 13,
+      "context_sha256": "66d434b100cf08a22659e8e02b85ad2d5501a0ceb69c16f146f66200697ca7da",
+      "context_tail": "$ in two years (press E). You press <<L>>.\nYou have the choice between receiving 500$ immediately (press L) or receiving 1000$ in two years (press E). You press <<L>>.\nYou have the choice between receiving 500$ immediately (press L) or receiving 750$ in one year (press E). You press <<L>>.\nYou have the choice between reduce 500$ immediately (press L) or reduce 750$ in one year (press E). You press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-tomov2020discovery/exp4.csv-12",
+      "experiment": "tomov2020discovery/exp4.csv",
+      "participant": "12",
+      "gold_choice": "Y",
+      "predicted_choice": "w",
+      "first_choice": "I",
+      "n_choices_in_transcript": 280,
+      "context_sha256": "82f6220829208b9afea8cb7613134697ce74a560f8ad6f29f4a6f322a0356c05",
+      "context_tail": "ng stations: 2 on the north, circle on the east, 4 on the south, and circle on the west. You press <<S>>.\nYou are successful.\n\nThe subway system is now unreliable, so that some trips may randomly be interrupted midway.\nThe new starting station is 6 and the goal station is 1.\nYour station: 6. Neighboring stations: circle on the north, 5 on the east, circle on the south, and 7 on the west. You press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-wilson2014humans/exp3.csv-26",
+      "experiment": "wilson2014humans/exp3.csv",
+      "participant": "26",
+      "gold_choice": "C",
+      "predicted_choice": "r",
+      "first_choice": "Y",
+      "n_choices_in_transcript": 555,
+      "context_sha256": "83c980e70626060457159b0ba9f60b5bf406e2ccacbdb2078a10689cca7a7626",
+      "context_tail": "15 points.\nYou press <<Y>> and get 31 points.\nYou press <<Y>> and get 30 points.\nYou press <<Y>> and get 56 points.\nYou press <<C>> and get 21 points.\n\nGame 160. There are 5 trials in this game.\nYou are instructed to press Y and get 52 points.\nYou are instructed to press C and get 61 points.\nYou are instructed to press Y and get 70 points.\nYou are instructed to press Y and get 39 points.\nYou press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-badham2017deficits/exp1.csv-6",
+      "experiment": "badham2017deficits/exp1.csv",
+      "participant": "6",
+      "gold_choice": "C",
+      "predicted_choice": "p",
+      "first_choice": "K",
+      "n_choices_in_transcript": 352,
+      "context_sha256": "4b4dbbb2c1437be0ada813718b462bdfbdbe77938a5c2109ff52c80b242a0c67",
+      "context_tail": "ig black square. You press <<K>>. The correct category is K.\nYou see a big black triangle. You press <<C>>. The correct category is K.\nYou see a small white triangle. You press <<C>>. The correct category is C.\nYou see a big white square. You press <<C>>. The correct category is C.\nYou see a small black triangle. You press <<K>>. The correct category is K.\nYou see a small white triangle. You press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-flesch2018comparing/exp1.csv-299",
+      "experiment": "flesch2018comparing/exp1.csv",
+      "participant": "299",
+      "gold_choice": "W",
+      "predicted_choice": "q",
+      "first_choice": "W",
+      "n_choices_in_transcript": 600,
+      "context_sha256": "76e9ebd71ef97c957987ac7da9d19b1a496414fb5124d585a35f0a2cf40a6dd4",
+      "context_tail": "ith level 4 of leafiness and level 4 of branchiness in the South garden. You press <<Z>>.\nYou get a tree with level 3 of leafiness and level 3 of branchiness in the South garden. You press <<Z>>.\nYou get a tree with level 4 of leafiness and level 3 of branchiness in the South garden. You press <<Z>>.\nYou get a tree with level 0 of leafiness and level 3 of branchiness in the South garden. You press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-frey2017cct/exp1.csv-65050001",
+      "experiment": "frey2017cct/exp1.csv",
+      "participant": "65050001",
+      "gold_choice": "O",
+      "predicted_choice": "j",
+      "first_choice": "O",
+      "n_choices_in_transcript": 609,
+      "context_sha256": "343e9ee6781864ab484dd45705aff04f93a0158e99f625e405af5c261f13438e",
+      "context_tail": " a gain card. Your current score is 600.\nYou press <<O>> and turn over a gain card. Your current score is 650.\nYou press <<O>> and turn over a gain card. Your current score is 700.\nYou press <<O>> and turn over a gain card. Your current score is 750.\nYou press <<O>> and turn over a gain card. Your current score is 800.\nYou press <<O>> and turn over a gain card. Your current score is 850.\nYou press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-frey2017risk/exp1.csv-485",
+      "experiment": "frey2017risk/exp1.csv",
+      "participant": "485",
+      "gold_choice": "D",
+      "predicted_choice": "q",
+      "first_choice": "Z",
+      "n_choices_in_transcript": 1189,
+      "context_sha256": "1f1afe063c4df78bca83478c4683d7700f1552a1f4cf5778c0475e19f54ae640",
+      "context_tail": "<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>>. The balloon was inflated too much and explodes.\n\nBalloon 30:\nYou press <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>> <<Z>>",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-hebart2023things/exp1.csv-7339",
+      "experiment": "hebart2023things/exp1.csv",
+      "participant": "7339",
+      "gold_choice": "D",
+      "predicted_choice": "k",
+      "first_choice": "D",
+      "n_choices_in_transcript": 40,
+      "context_sha256": "c5f0d693ec82a2dfc6b1f2018f53d4a9c4bb6507d0acec0975db87c5b715f4e8",
+      "context_tail": " <<L>>.\nD: goldfish, L: go-kart, and H: defibrillator. You press <<D>>.\nD: hearse, L: feather, and H: berry. You press <<D>>.\nD: chihuahua, L: tee, and H: honeycomb. You press <<D>>.\nD: snowball, L: soda, and H: ivy. You press <<H>>.\nD: gallows, L: flatiron, and H: guillotine. You press <<L>>.\nD: road sign, L: scuba, and H: pacifier. You press <<D>>.\nD: peacock, L: needle, and H: pillow. You press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-jansen2021dunningkruger/exp1.csv-2329",
+      "experiment": "jansen2021dunningkruger/exp1.csv",
+      "participant": "2329",
+      "gold_choice": "6",
+      "predicted_choice": "5",
+      "first_choice": "20",
+      "n_choices_in_transcript": 28,
+      "context_sha256": "d487948971e373958328ae99e02edf64d43594c5bfe91caddfe30ab6ca70286c",
+      "context_tail": "means you will do better than 90% of participants, marking 10% means you will do better than only 10%, and marking 50% means that you will perform better than half of the participants.\nYou say <<91>>%.\nOn a scale of 0 to 10, how difficult was recognizing correct grammar for the average participant?\nYou say <<6>>.\nOn a scale of 0 to 10, how difficult was recognizing correct grammar for you?\nYou say",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-kumar2023disentangling/exp1.csv-0b31ae0a-e337-11ee-8873-847bebf4fed0",
+      "experiment": "kumar2023disentangling/exp1.csv",
+      "participant": "0b31ae0a-e337-11ee-8873-847bebf4fed0",
+      "gold_choice": "[2, 1]",
+      "predicted_choice": "[5, 0]",
+      "first_choice": "[2, 2]",
+      "n_choices_in_transcript": 546,
+      "context_sha256": "f41a9c2e6fb9a4882f735b934a8aaaa014abac8d8f5ca13cb243b067abbbda1d",
+      "context_tail": "\n0X01000\nXX0100X\nX0000XX\nXXXX000\nYou choose <<[6, 0]>> and get a miss!\n\nThe board state is now:\nXX0100X\nX00110X\nXX0100X\n0X01000\nXX0100X\nX0000XX\n0XXX000\nYou choose <<[0, 0]>> and get a miss!\n\nThe board state is now:\n0X0100X\nX00110X\nXX0100X\n0X01000\nXX0100X\nX0000XX\n0XXX000\nYou choose <<[0, 6]>> and get a miss!\n\nThe board state is now:\n0X01000\nX00110X\nXX0100X\n0X01000\nXX0100X\nX0000XX\n0XXX000\nYou choose",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-peterson2021using/exp1.csv-14337",
+      "experiment": "peterson2021using/exp1.csv",
+      "participant": "14337",
+      "gold_choice": "D",
+      "predicted_choice": "f",
+      "first_choice": "K",
+      "n_choices_in_transcript": 70,
+      "context_sha256": "f9b74dd50ee13e0628ad8f83da31285289da1f7c6cfc931ffae4d8f8bc8df13b",
+      "context_tail": "eceive -30.0 points by selecting this option. You would have received -15.0 points had you chosen the other option.\nYou press <<K>>. You receive 24.0 points by selecting this option. You would have received -30.0 points had you chosen the other option.\nYou press <<K>>. You receive -15.0 points by selecting this option. You would have received -30.0 points had you chosen the other option.\nYou press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-ruggeri2022globalizability/exp1.csv-8166",
+      "experiment": "ruggeri2022globalizability/exp1.csv",
+      "participant": "8166",
+      "gold_choice": "K",
+      "predicted_choice": "u",
+      "first_choice": "W",
+      "n_choices_in_transcript": 13,
+      "context_sha256": "d5c083fda2a068311fc66379fba64c1d78ba7874e67421e3ab320d570b855a19",
+      "context_tail": "in two years (press K). You press <<W>>.\nYou have the choice between receiving 500$ immediately (press W) or receiving 1000$ in two years (press K). You press <<W>>.\nYou have the choice between receiving 500$ immediately (press W) or receiving 750$ in one year (press K). You press <<W>>.\nYou have the choice between receive 500$ immediately (press W) or receive 750$ in one year (press K). You press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-tomov2020discovery/exp4.csv-13",
+      "experiment": "tomov2020discovery/exp4.csv",
+      "participant": "13",
+      "gold_choice": "E",
+      "predicted_choice": "y",
+      "first_choice": "Q",
+      "n_choices_in_transcript": 286,
+      "context_sha256": "818c3e48b8007dc2d06de0a6e755e14f15b29983f2a07652e1b3e0ae5b664dcd",
+      "context_tail": "ng stations: 8 on the north, 6 on the east, circle on the south, and circle on the west. You press <<O>>.\nYou are successful.\n\nThe subway system is now unreliable, so that some trips may randomly be interrupted midway.\nThe new starting station is 6 and the goal station is 1.\nYour station: 6. Neighboring stations: circle on the north, 5 on the east, circle on the south, and 7 on the west. You press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-wilson2014humans/exp3.csv-28",
+      "experiment": "wilson2014humans/exp3.csv",
+      "participant": "28",
+      "gold_choice": "R",
+      "predicted_choice": "t",
+      "first_choice": "M",
+      "n_choices_in_transcript": 672,
+      "context_sha256": "c97c8553c70250cc1a555988557be6b3d5e59bbd2ea276baf452a599a63f3862",
+      "context_tail": "rials in this game.\nYou are instructed to press M and get 61 points.\nYou are instructed to press M and get 62 points.\nYou are instructed to press R and get 86 points.\nYou are instructed to press R and get 63 points.\nYou press <<R>> and get 57 points.\nYou press <<R>> and get 61 points.\nYou press <<R>> and get 66 points.\nYou press <<R>> and get 69 points.\nYou press <<R>> and get 53 points.\nYou press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-badham2017deficits/exp1.csv-37",
+      "experiment": "badham2017deficits/exp1.csv",
+      "participant": "37",
+      "gold_choice": "A",
+      "predicted_choice": "p",
+      "first_choice": "A",
+      "n_choices_in_transcript": 368,
+      "context_sha256": "271569c868e6ef388d68a4cbf64dc54c47150f1cbde9550381651c07648247ee",
+      "context_tail": " a big white triangle. You press <<V>>. The correct category is A.\nYou see a big black square. You press <<V>>. The correct category is V.\nYou see a big white triangle. You press <<V>>. The correct category is A.\nYou see a big white square. You press <<A>>. The correct category is V.\nYou see a small black square. You press <<V>>. The correct category is A.\nYou see a small black triangle. You press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-enkavi2019gonogo/exp1.csv-122",
+      "experiment": "enkavi2019gonogo/exp1.csv",
+      "participant": "122",
+      "gold_choice": "J",
+      "predicted_choice": "d",
+      "first_choice": "J",
+      "n_choices_in_transcript": 331,
+      "context_sha256": "7de1d7917bbe61715d9ef3c593f15482f235c45ab340235dea4127c5ea1cd84f",
+      "context_tail": "ress <<J>> in 270.0ms.\nYou see colour1 and press <<J>> in 272.0ms.\nYou see colour1 and press <<J>> in 276.0ms.\nYou see colour1 and press <<J>> in 317.0ms.\nYou see colour2 and press <<J>> in 249.0ms.\nYou see colour1 and press <<J>> in 272.0ms.\nYou see colour1 and press <<J>> in 270.0ms.\nYou see colour1 and press <<J>> in 260.0ms.\nYou see colour1 and press <<J>> in 132.0ms.\nYou see colour1 and press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-flesch2018comparing/exp1.csv-302",
+      "experiment": "flesch2018comparing/exp1.csv",
+      "participant": "302",
+      "gold_choice": "Q",
+      "predicted_choice": "k",
+      "first_choice": "T",
+      "n_choices_in_transcript": 600,
+      "context_sha256": "34f72f67468f89cf4eb69bd48c5d8f7bac1688214d7ae7df697647faa219c4f6",
+      "context_tail": "ith level 1 of leafiness and level 4 of branchiness in the North garden. You press <<T>>.\nYou get a tree with level 2 of leafiness and level 2 of branchiness in the South garden. You press <<Q>>.\nYou get a tree with level 3 of leafiness and level 0 of branchiness in the North garden. You press <<Q>>.\nYou get a tree with level 3 of leafiness and level 3 of branchiness in the South garden. You press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-frey2017cct/exp1.csv-65049601",
+      "experiment": "frey2017cct/exp1.csv",
+      "participant": "65049601",
+      "gold_choice": "B",
+      "predicted_choice": "j",
+      "first_choice": "B",
+      "n_choices_in_transcript": 613,
+      "context_sha256": "8ecc7e2ab9e8e531cc4c035b16f074688a97e91d486aa520961c93722934ae12",
+      "context_tail": "his round is -50.\n\nRound 84:\nYou will be awarded 50 points for turning over a gain card.\nYou will lose 250 points for turning over a loss card.\nThere are 3 loss cards in this round.\nYou press <<B>> and turn over a gain card. Your current score is 50.\nYou press <<B>> and turn over a gain card. Your current score is 100.\nYou press <<B>> and turn over a gain card. Your current score is 150.\nYou press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-frey2017risk/exp1.csv-625",
+      "experiment": "frey2017risk/exp1.csv",
+      "participant": "625",
+      "gold_choice": "X",
+      "predicted_choice": "q",
+      "first_choice": "G",
+      "n_choices_in_transcript": 1220,
+      "context_sha256": "0557c1374d9d1acadc33ad1e74a9739337f1d6611451c770208a1ea6beefde01",
+      "context_tail": ">> <<G>> <<X>>. You stop inflating the balloon and get 47 points.\n\nBalloon 30:\nYou press <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>> <<G>>",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-hebart2023things/exp1.csv-7175",
+      "experiment": "hebart2023things/exp1.csv",
+      "participant": "7175",
+      "gold_choice": "E",
+      "predicted_choice": "k",
+      "first_choice": "Q",
+      "n_choices_in_transcript": 20,
+      "context_sha256": "55187aa0d08fe17b482df1b50af90ce4d8ec4ac5f3bdc5ee456dcccd28ab4c1b",
+      "context_tail": " E: carriage, and R: ping-pong table. You press <<E>>.\nQ: whiteboard, E: game, and R: paperweight. You press <<E>>.\nQ: rake, E: mulberry, and R: coffeemaker. You press <<E>>.\nQ: closet, E: macadamia, and R: emerald. You press <<Q>>.\nQ: walker, E: potpie, and R: straightjacket. You press <<E>>.\nQ: keg, E: licorice, and R: headband. You press <<Q>>.\nQ: skunk, E: bottle opener, and R: bean. You press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-jansen2021dunningkruger/exp1.csv-2205",
+      "experiment": "jansen2021dunningkruger/exp1.csv",
+      "participant": "2205",
+      "gold_choice": "3",
+      "predicted_choice": "5",
+      "first_choice": "16",
+      "n_choices_in_transcript": 28,
+      "context_sha256": "c51d539e933fb7f7808d655ac4735d1de8da1b00f62470f86123bab4a8f76e6d",
+      "context_tail": "means you will do better than 90% of participants, marking 10% means you will do better than only 10%, and marking 50% means that you will perform better than half of the participants.\nYou say <<80>>%.\nOn a scale of 0 to 10, how difficult was recognizing correct grammar for the average participant?\nYou say <<6>>.\nOn a scale of 0 to 10, how difficult was recognizing correct grammar for you?\nYou say",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-kumar2023disentangling/exp1.csv-0c0ec704-e337-11ee-8873-847bebf4fed0",
+      "experiment": "kumar2023disentangling/exp1.csv",
+      "participant": "0c0ec704-e337-11ee-8873-847bebf4fed0",
+      "gold_choice": "[4, 3]",
+      "predicted_choice": "[5, 0]",
+      "first_choice": "[6, 4]",
+      "n_choices_in_transcript": 470,
+      "context_sha256": "a2237817cb21c4ec14369787d24cf466f1671fc3578a616e189e0defaf346716",
+      "context_tail": "\n000XX0X\n110XX10\n1100000\n1111110\nYou choose <<[4, 4]>> and get a miss!\n\nThe board state is now:\nX0XXXX0\n0XXX0XX\nXXX0XX0\n000XX0X\n110X010\n1100000\n1111110\nYou choose <<[3, 4]>> and get a miss!\n\nThe board state is now:\nX0XXXX0\n0XXX0XX\nXXX0XX0\n000X00X\n110X010\n1100000\n1111110\nYou choose <<[3, 6]>> and get a miss!\n\nThe board state is now:\nX0XXXX0\n0XXX0XX\nXXX0XX0\n000X000\n110X010\n1100000\n1111110\nYou choose",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-peterson2021using/exp1.csv-4042",
+      "experiment": "peterson2021using/exp1.csv",
+      "participant": "4042",
+      "gold_choice": "O",
+      "predicted_choice": "f",
+      "first_choice": "O",
+      "n_choices_in_transcript": 100,
+      "context_sha256": "8d75c6aec4d33b23ea620354dbe1a184b179045010d8d6dc0a15bd5d8cc7443e",
+      "context_tail": ", 22.0 points with unknown chance, or 30.0 points with unknown chance.\nYou press <<J>>.\nYou press <<O>>.\nYou press <<J>>.\nYou press <<O>>.\nYou press <<J>>.\n\nOption J delivers 16.0 points with 40.0% chance, or -4.0 points with 60.0% chance.\nOption O delivers -4.0 points with 80.0% chance, or 64.0 points with 20.0% chance.\nYou press <<O>>.\nYou press <<J>>.\nYou press <<O>>.\nYou press <<J>>.\nYou press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-ruggeri2022globalizability/exp1.csv-8636",
+      "experiment": "ruggeri2022globalizability/exp1.csv",
+      "participant": "8636",
+      "gold_choice": "L",
+      "predicted_choice": "u",
+      "first_choice": "L",
+      "n_choices_in_transcript": 11,
+      "context_sha256": "63dd3fe5ba66aa9a7738bc7c7c60f8a908c4f2471851785c0c57eb1ae5511c69",
+      "context_tail": " in two years (press L). You press <<L>>.\nYou have the choice between receiving 500$ immediately (press F) or receiving 600$ in two years (press L). You press <<F>>.\nYou have the choice between receiving 500$ immediately (press F) or receiving 550$ in one year (press L). You press <<F>>.\nYou have the choice between receive 500$ immediately (press F) or receive 550$ in one year (press L). You press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-tomov2020discovery/exp4.csv-35",
+      "experiment": "tomov2020discovery/exp4.csv",
+      "participant": "35",
+      "gold_choice": "Z",
+      "predicted_choice": "y",
+      "first_choice": "Q",
+      "n_choices_in_transcript": 276,
+      "context_sha256": "f9e6d844e71ced70c203081d27d30ee5c67cef9c888d027aa277608da767f533",
+      "context_tail": "ng stations: 2 on the north, circle on the east, 4 on the south, and circle on the west. You press <<Q>>.\nYou are successful.\n\nThe subway system is now unreliable, so that some trips may randomly be interrupted midway.\nThe new starting station is 6 and the goal station is 1.\nYour station: 6. Neighboring stations: circle on the north, 5 on the east, circle on the south, and 7 on the west. You press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-wilson2014humans/exp3.csv-36",
+      "experiment": "wilson2014humans/exp3.csv",
+      "participant": "36",
+      "gold_choice": "N",
+      "predicted_choice": "r",
+      "first_choice": "W",
+      "n_choices_in_transcript": 376,
+      "context_sha256": "a65cecd28edd5bc47df2ba73ae19bfc25eeac7a01ead6cd382073c5209046b43",
+      "context_tail": "rials in this game.\nYou are instructed to press N and get 65 points.\nYou are instructed to press N and get 53 points.\nYou are instructed to press N and get 57 points.\nYou are instructed to press W and get 29 points.\nYou press <<W>> and get 45 points.\nYou press <<N>> and get 49 points.\nYou press <<N>> and get 43 points.\nYou press <<N>> and get 64 points.\nYou press <<N>> and get 55 points.\nYou press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-badham2017deficits/exp1.csv-73",
+      "experiment": "badham2017deficits/exp1.csv",
+      "participant": "73",
+      "gold_choice": "S",
+      "predicted_choice": "p",
+      "first_choice": "S",
+      "n_choices_in_transcript": 352,
+      "context_sha256": "be8dd6d83c24f8f56113e0b124449ae1e9ad0d065e59d9e5ae64677c48414b80",
+      "context_tail": " black square. You press <<S>>. The correct category is S.\nYou see a small white triangle. You press <<S>>. The correct category is S.\nYou see a small black triangle. You press <<S>>. The correct category is S.\nYou see a big black square. You press <<Y>>. The correct category is Y.\nYou see a small white triangle. You press <<S>>. The correct category is S.\nYou see a small black triangle. You press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-enkavi2019gonogo/exp1.csv-154",
+      "experiment": "enkavi2019gonogo/exp1.csv",
+      "participant": "154",
+      "gold_choice": "X",
+      "predicted_choice": "d",
+      "first_choice": "X",
+      "n_choices_in_transcript": 324,
+      "context_sha256": "3d25b155a59b07d82f0ae5c74310636ddc43c3c1073e77c30b7ed31d3c0d61b5",
+      "context_tail": "ress <<X>> in 280.0ms.\nYou see colour1 and press <<X>> in 320.0ms.\nYou see colour1 and press <<X>> in 287.0ms.\nYou see colour1 and press <<X>> in 270.0ms.\nYou see colour1 and press <<X>> in 344.0ms.\nYou see colour1 and press <<X>> in 379.0ms.\nYou see colour1 and press <<X>> in 291.0ms.\nYou see colour1 and press <<X>> in 273.0ms.\nYou see colour1 and press <<X>> in 299.0ms.\nYou see colour1 and press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-flesch2018comparing/exp1.csv-305",
+      "experiment": "flesch2018comparing/exp1.csv",
+      "participant": "305",
+      "gold_choice": "K",
+      "predicted_choice": "q",
+      "first_choice": "K",
+      "n_choices_in_transcript": 600,
+      "context_sha256": "89ed5bd2a13c8ec5cf82ffc85659e92fd3c4b44ca87376724806b76d1fb7293a",
+      "context_tail": "ith level 1 of leafiness and level 4 of branchiness in the South garden. You press <<K>>.\nYou get a tree with level 4 of leafiness and level 2 of branchiness in the South garden. You press <<O>>.\nYou get a tree with level 3 of leafiness and level 2 of branchiness in the North garden. You press <<O>>.\nYou get a tree with level 1 of leafiness and level 2 of branchiness in the South garden. You press",
+      "is_synthetic": false
+    },
+    {
+      "case_id": "psych101-frey2017cct/exp1.csv-65048801",
+      "experiment": "frey2017cct/exp1.csv",
+      "participant": "65048801",
+      "gold_choice": "Z",
+      "predicted_choice": "j",
+      "first_choice": "T",
+      "n_choices_in_transcript": 304,
+      "context_sha256": "cbe66d185296cfe86a7c9bab9493f5a95a2845e721de3f0c5f94150894a4bff4",
+      "context_tail": ">> and turn over a loss card. Your current score is -50. The round has now ended because you encountered a loss card.\nYour final score for this round is -50.\n\nRound 84:\nYou will be awarded 50 points for turning over a gain card.\nYou will lose 250 points for turning over a loss card.\nThere are 3 loss cards in this round.\nYou press <<T>> and turn over a gain card. Your current score is 50.\nYou press",
+      "is_synthetic": false
+    }
+  ],
+  "baseline_failure_trace_count_capped_at": 50,
+  "strongest_baseline": {
+    "name": "first_choice_repeat",
+    "accuracy": 0.378
+  },
+  "gate": "An arm passes L3 on this suite only if its accuracy CI lower bound exceeds the strongest baseline accuracy on the same rows, mirroring real_policy_bench's beats gate. Note: Psych-101 randomizes category labels per participant, so population_mode is weak here and first_choice_repeat (self-history) is the baseline to beat."
+}

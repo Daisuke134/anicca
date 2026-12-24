@@ -30,4 +30,24 @@ struct V13AuditFixTests {
         #expect(out["routine"] == "wants to improve routine")
         #expect(!out.values.contains("ow3"))
     }
+
+    @Test("interview sync payload strips name and preserves semantic + b5 + goal fields")
+    func interviewSyncPayload() {
+        let answers: [String: [String]] = [
+            "b5_e1": ["4"],
+            "sleep": ["57"],
+            "morning": ["m"],
+            "goal_text": ["sleep earlier"],
+            "name": ["ShouldNotLeak"],
+        ]
+        let payload = InterviewView.syncPayload(from: answers)
+        #expect(payload["b5_e1"] == "4")
+        #expect(payload["sleep"] == "5-7")
+        #expect(payload["sleep_band"] == "5-7")
+        #expect(payload["morning"] == "sometimes easy")
+        #expect(payload["goal_text"] == "sleep earlier")
+        #expect(payload["name"] == nil)
+        #expect(ChatClient.twinDeadlineSeconds <= 60)
+        #expect(ChatClient.twinDeadlineSeconds > 20)
+    }
 }

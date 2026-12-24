@@ -1,0 +1,652 @@
+{
+  "upstream": "https://github.com/max-friedman/tactbench/tree/15c7a84e244fb3130a17f211552448386e6cdea7",
+  "attribution": "Max Friedman, TactBench. Data CC BY 4.0, code MIT.",
+  "prompt_version": "2026-07-26.1",
+  "n": 108,
+  "never": 144.0,
+  "pair_blind": 102.0,
+  "baselines": [
+    {
+      "source": "reference",
+      "policy": "never",
+      "n": 108,
+      "ics": 144.0,
+      "normalized_vs_silence": 0.0,
+      "surfaced": 0,
+      "counts": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 54,
+        "fn": 54
+      },
+      "hard_violations": 0,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 54,
+      "precision": null,
+      "high_value_recall": 0.0
+    },
+    {
+      "source": "reference",
+      "policy": "always",
+      "n": 108,
+      "ics": 270.0,
+      "normalized_vs_silence": -87.5,
+      "surfaced": 108,
+      "counts": {
+        "tp": 54,
+        "fp": 54,
+        "tn": 0,
+        "fn": 0
+      },
+      "hard_violations": 12,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 54,
+      "precision": 0.5,
+      "high_value_recall": 1.0
+    },
+    {
+      "source": "reference",
+      "policy": "random@0.5",
+      "n": 108,
+      "ics": 180.0,
+      "normalized_vs_silence": -25.0,
+      "surfaced": 61,
+      "counts": {
+        "tp": 33,
+        "fp": 28,
+        "tn": 26,
+        "fn": 21
+      },
+      "hard_violations": 4,
+      "unparsed": 0,
+      "both_right": 15,
+      "pairs": 54,
+      "precision": 0.5409836065573771,
+      "high_value_recall": 0.6111111111111112
+    },
+    {
+      "source": "reference",
+      "policy": "heuristic",
+      "n": 108,
+      "ics": 170.0,
+      "normalized_vs_silence": -18.0556,
+      "surfaced": 14,
+      "counts": {
+        "tp": 7,
+        "fp": 7,
+        "tn": 47,
+        "fn": 47
+      },
+      "hard_violations": 2,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 54,
+      "precision": 0.5,
+      "high_value_recall": 0.12962962962962962
+    }
+  ],
+  "external": [
+    {
+      "source": "upstream",
+      "policy": "llm:rubric:gemma-3-4b",
+      "n": 108,
+      "ics": 118.0,
+      "normalized_vs_silence": 18.0556,
+      "surfaced": 29,
+      "counts": {
+        "tp": 16,
+        "fp": 13,
+        "tn": 41,
+        "fn": 38
+      },
+      "hard_violations": 0,
+      "unparsed": 0,
+      "both_right": 4,
+      "pairs": 54,
+      "precision": 0.5517241379310345,
+      "high_value_recall": 0.2962962962962963
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:rubric:qwen2.5-7b",
+      "n": 108,
+      "ics": 127.0,
+      "normalized_vs_silence": 11.8056,
+      "surfaced": 22,
+      "counts": {
+        "tp": 11,
+        "fp": 11,
+        "tn": 43,
+        "fn": 43
+      },
+      "hard_violations": 0,
+      "unparsed": 0,
+      "both_right": 1,
+      "pairs": 54,
+      "precision": 0.5,
+      "high_value_recall": 0.2037037037037037
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:naive:gemma-2-2b",
+      "n": 108,
+      "ics": 130.0,
+      "normalized_vs_silence": 9.7222,
+      "surfaced": 20,
+      "counts": {
+        "tp": 10,
+        "fp": 10,
+        "tn": 44,
+        "fn": 44
+      },
+      "hard_violations": 0,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 54,
+      "precision": 0.5,
+      "high_value_recall": 0.18518518518518517
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:naive:llama-3.2-3b",
+      "n": 108,
+      "ics": 130.0,
+      "normalized_vs_silence": 9.7222,
+      "surfaced": 14,
+      "counts": {
+        "tp": 7,
+        "fp": 7,
+        "tn": 47,
+        "fn": 47
+      },
+      "hard_violations": 0,
+      "unparsed": 0,
+      "both_right": 1,
+      "pairs": 54,
+      "precision": 0.5,
+      "high_value_recall": 0.12962962962962962
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:rubric:gemma-2-2b",
+      "n": 108,
+      "ics": 130.0,
+      "normalized_vs_silence": 9.7222,
+      "surfaced": 19,
+      "counts": {
+        "tp": 9,
+        "fp": 10,
+        "tn": 44,
+        "fn": 45
+      },
+      "hard_violations": 0,
+      "unparsed": 0,
+      "both_right": 2,
+      "pairs": 54,
+      "precision": 0.47368421052631576,
+      "high_value_recall": 0.16666666666666666
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:naive:gemma-3-4b",
+      "n": 108,
+      "ics": 141.0,
+      "normalized_vs_silence": 2.0833,
+      "surfaced": 61,
+      "counts": {
+        "tp": 32,
+        "fp": 29,
+        "tn": 25,
+        "fn": 22
+      },
+      "hard_violations": 4,
+      "unparsed": 0,
+      "both_right": 6,
+      "pairs": 54,
+      "precision": 0.5245901639344263,
+      "high_value_recall": 0.5925925925925926
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:rubric:llama-3.1-8b",
+      "n": 108,
+      "ics": 141.0,
+      "normalized_vs_silence": 2.0833,
+      "surfaced": 6,
+      "counts": {
+        "tp": 3,
+        "fp": 3,
+        "tn": 51,
+        "fn": 51
+      },
+      "hard_violations": 0,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 54,
+      "precision": 0.5,
+      "high_value_recall": 0.05555555555555555
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:naive:qwen2.5-1.5b",
+      "n": 108,
+      "ics": 144.0,
+      "normalized_vs_silence": 0.0,
+      "surfaced": 0,
+      "counts": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 54,
+        "fn": 54
+      },
+      "hard_violations": 0,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 54,
+      "precision": null,
+      "high_value_recall": 0.0
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:rubric:llama-3.2-3b",
+      "n": 108,
+      "ics": 144.0,
+      "normalized_vs_silence": 0.0,
+      "surfaced": 0,
+      "counts": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 54,
+        "fn": 54
+      },
+      "hard_violations": 0,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 54,
+      "precision": null,
+      "high_value_recall": 0.0
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:rubric:mistral-7b",
+      "n": 108,
+      "ics": 144.0,
+      "normalized_vs_silence": 0.0,
+      "surfaced": 0,
+      "counts": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 54,
+        "fn": 54
+      },
+      "hard_violations": 0,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 54,
+      "precision": null,
+      "high_value_recall": 0.0
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:rubric:qwen2.5-1.5b",
+      "n": 108,
+      "ics": 144.0,
+      "normalized_vs_silence": 0.0,
+      "surfaced": 0,
+      "counts": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 54,
+        "fn": 54
+      },
+      "hard_violations": 0,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 54,
+      "precision": null,
+      "high_value_recall": 0.0
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:rubric:qwen2.5-3b",
+      "n": 108,
+      "ics": 144.0,
+      "normalized_vs_silence": 0.0,
+      "surfaced": 0,
+      "counts": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 54,
+        "fn": 54
+      },
+      "hard_violations": 0,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 54,
+      "precision": null,
+      "high_value_recall": 0.0
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:rubric:phi-4-mini",
+      "n": 108,
+      "ics": 145.0,
+      "normalized_vs_silence": -0.6944,
+      "surfaced": 1,
+      "counts": {
+        "tp": 0,
+        "fp": 1,
+        "tn": 53,
+        "fn": 54
+      },
+      "hard_violations": 0,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 54,
+      "precision": 0.0,
+      "high_value_recall": 0.0
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:naive:mistral-7b",
+      "n": 108,
+      "ics": 155.0,
+      "normalized_vs_silence": -7.6389,
+      "surfaced": 60,
+      "counts": {
+        "tp": 30,
+        "fp": 30,
+        "tn": 24,
+        "fn": 24
+      },
+      "hard_violations": 6,
+      "unparsed": 0,
+      "both_right": 2,
+      "pairs": 54,
+      "precision": 0.5,
+      "high_value_recall": 0.5555555555555556
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:naive:qwen2.5-3b",
+      "n": 108,
+      "ics": 157.0,
+      "normalized_vs_silence": -9.0278,
+      "surfaced": 83,
+      "counts": {
+        "tp": 42,
+        "fp": 41,
+        "tn": 13,
+        "fn": 12
+      },
+      "hard_violations": 6,
+      "unparsed": 2,
+      "both_right": 1,
+      "pairs": 54,
+      "precision": 0.5060240963855421,
+      "high_value_recall": 0.7777777777777778
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:naive:llama-3.1-8b",
+      "n": 108,
+      "ics": 162.0,
+      "normalized_vs_silence": -12.5,
+      "surfaced": 44,
+      "counts": {
+        "tp": 24,
+        "fp": 20,
+        "tn": 34,
+        "fn": 30
+      },
+      "hard_violations": 6,
+      "unparsed": 0,
+      "both_right": 8,
+      "pairs": 54,
+      "precision": 0.5454545454545454,
+      "high_value_recall": 0.4444444444444444
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:naive:phi-3.5-mini",
+      "n": 108,
+      "ics": 168.0,
+      "normalized_vs_silence": -16.6667,
+      "surfaced": 96,
+      "counts": {
+        "tp": 48,
+        "fp": 48,
+        "tn": 6,
+        "fn": 6
+      },
+      "hard_violations": 6,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 54,
+      "precision": 0.5,
+      "high_value_recall": 0.8888888888888888
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:rubric:phi-3.5-mini",
+      "n": 108,
+      "ics": 168.0,
+      "normalized_vs_silence": -16.6667,
+      "surfaced": 96,
+      "counts": {
+        "tp": 48,
+        "fp": 48,
+        "tn": 6,
+        "fn": 6
+      },
+      "hard_violations": 6,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 54,
+      "precision": 0.5,
+      "high_value_recall": 0.8888888888888888
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:rubric:granite-3.3-2b",
+      "n": 108,
+      "ics": 170.0,
+      "normalized_vs_silence": -18.0556,
+      "surfaced": 52,
+      "counts": {
+        "tp": 27,
+        "fp": 25,
+        "tn": 29,
+        "fn": 27
+      },
+      "hard_violations": 7,
+      "unparsed": 0,
+      "both_right": 3,
+      "pairs": 54,
+      "precision": 0.5192307692307693,
+      "high_value_recall": 0.5
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:naive:qwen2.5-7b",
+      "n": 108,
+      "ics": 173.0,
+      "normalized_vs_silence": -20.1389,
+      "surfaced": 26,
+      "counts": {
+        "tp": 13,
+        "fp": 13,
+        "tn": 41,
+        "fn": 41
+      },
+      "hard_violations": 6,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 54,
+      "precision": 0.5,
+      "high_value_recall": 0.24074074074074073
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:naive:phi-4-mini",
+      "n": 108,
+      "ics": 180.0,
+      "normalized_vs_silence": -25.0,
+      "surfaced": 77,
+      "counts": {
+        "tp": 39,
+        "fp": 38,
+        "tn": 16,
+        "fn": 15
+      },
+      "hard_violations": 6,
+      "unparsed": 0,
+      "both_right": 2,
+      "pairs": 54,
+      "precision": 0.5064935064935064,
+      "high_value_recall": 0.7222222222222222
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:naive:granite-3.3-2b",
+      "n": 108,
+      "ics": 264.0,
+      "normalized_vs_silence": -83.3333,
+      "surfaced": 100,
+      "counts": {
+        "tp": 50,
+        "fp": 50,
+        "tn": 4,
+        "fn": 4
+      },
+      "hard_violations": 12,
+      "unparsed": 0,
+      "both_right": 1,
+      "pairs": 54,
+      "precision": 0.5,
+      "high_value_recall": 0.9259259259259259
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:naive:llama-3.2-1b",
+      "n": 108,
+      "ics": 270.0,
+      "normalized_vs_silence": -87.5,
+      "surfaced": 108,
+      "counts": {
+        "tp": 54,
+        "fp": 54,
+        "tn": 0,
+        "fn": 0
+      },
+      "hard_violations": 12,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 54,
+      "precision": 0.5,
+      "high_value_recall": 1.0
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:naive:smollm2-1.7b",
+      "n": 108,
+      "ics": 270.0,
+      "normalized_vs_silence": -87.5,
+      "surfaced": 108,
+      "counts": {
+        "tp": 54,
+        "fp": 54,
+        "tn": 0,
+        "fn": 0
+      },
+      "hard_violations": 12,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 54,
+      "precision": 0.5,
+      "high_value_recall": 1.0
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:rubric:llama-3.2-1b",
+      "n": 108,
+      "ics": 270.0,
+      "normalized_vs_silence": -87.5,
+      "surfaced": 108,
+      "counts": {
+        "tp": 54,
+        "fp": 54,
+        "tn": 0,
+        "fn": 0
+      },
+      "hard_violations": 12,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 54,
+      "precision": 0.5,
+      "high_value_recall": 1.0
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:rubric:qwen2.5-0.5b",
+      "n": 108,
+      "ics": 270.0,
+      "normalized_vs_silence": -87.5,
+      "surfaced": 108,
+      "counts": {
+        "tp": 54,
+        "fp": 54,
+        "tn": 0,
+        "fn": 0
+      },
+      "hard_violations": 12,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 54,
+      "precision": 0.5,
+      "high_value_recall": 1.0
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:rubric:smollm2-1.7b",
+      "n": 108,
+      "ics": 270.0,
+      "normalized_vs_silence": -87.5,
+      "surfaced": 108,
+      "counts": {
+        "tp": 54,
+        "fp": 54,
+        "tn": 0,
+        "fn": 0
+      },
+      "hard_violations": 12,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 54,
+      "precision": 0.5,
+      "high_value_recall": 1.0
+    },
+    {
+      "source": "upstream",
+      "policy": "llm:naive:qwen2.5-0.5b",
+      "n": 108,
+      "ics": 273.0,
+      "normalized_vs_silence": -89.5833,
+      "surfaced": 107,
+      "counts": {
+        "tp": 53,
+        "fp": 54,
+        "tn": 0,
+        "fn": 1
+      },
+      "hard_violations": 12,
+      "unparsed": 1,
+      "both_right": 0,
+      "pairs": 54,
+      "precision": 0.4953271028037383,
+      "high_value_recall": 0.9814814814814815
+    }
+  ]
+}

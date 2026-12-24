@@ -1,0 +1,164 @@
+{
+  "arm": "history_extra_trees_v1_study_holdout",
+  "bootstrap_family_repeats": 20000,
+  "bootstrap_seed": 1214,
+  "by_task": {
+    "badham2017deficits/exp1.csv": {
+      "full": 39,
+      "held": 36,
+      "held_only": 16,
+      "n": 43,
+      "novel": 0,
+      "repeat": 25,
+      "repeat_only": 5,
+      "training": 2791
+    },
+    "enkavi2019gonogo/exp1.csv": {
+      "full": 43,
+      "held": 43,
+      "held_only": 0,
+      "n": 43,
+      "novel": 0,
+      "repeat": 43,
+      "repeat_only": 0,
+      "training": 2725
+    },
+    "flesch2018comparing/exp1.csv": {
+      "full": 10,
+      "held": 10,
+      "held_only": 4,
+      "n": 19,
+      "novel": 0,
+      "repeat": 8,
+      "repeat_only": 2,
+      "training": 2803
+    },
+    "frey2017cct/exp1.csv": {
+      "full": 9,
+      "held": 27,
+      "held_only": 1,
+      "n": 36,
+      "novel": 0,
+      "repeat": 26,
+      "repeat_only": 0,
+      "training": 2638
+    },
+    "frey2017risk/exp1.csv": {
+      "full": 37,
+      "held": 10,
+      "held_only": 3,
+      "n": 42,
+      "novel": 0,
+      "repeat": 7,
+      "repeat_only": 0,
+      "training": 2638
+    },
+    "hebart2023things/exp1.csv": {
+      "full": 18,
+      "held": 16,
+      "held_only": 12,
+      "n": 42,
+      "novel": 0,
+      "repeat": 11,
+      "repeat_only": 7,
+      "training": 2270
+    },
+    "jansen2021dunningkruger/exp1.csv": {
+      "full": 12,
+      "held": 12,
+      "held_only": 0,
+      "n": 42,
+      "novel": 17,
+      "repeat": 12,
+      "repeat_only": 0,
+      "training": 2645
+    },
+    "krueger2022identifying/exp1.csv": {
+      "full": 40,
+      "held": 1,
+      "held_only": 1,
+      "n": 42,
+      "novel": 0,
+      "repeat": 0,
+      "repeat_only": 0,
+      "training": 2716
+    },
+    "kumar2023disentangling/exp1.csv": {
+      "full": 0,
+      "held": 0,
+      "held_only": 0,
+      "n": 32,
+      "novel": 0,
+      "repeat": 0,
+      "repeat_only": 0,
+      "training": 2803
+    },
+    "peterson2021using/exp1.csv": {
+      "full": 38,
+      "held": 37,
+      "held_only": 0,
+      "n": 42,
+      "novel": 0,
+      "repeat": 37,
+      "repeat_only": 0,
+      "training": 2141
+    },
+    "ruggeri2022globalizability/exp1.csv": {
+      "full": 31,
+      "held": 28,
+      "held_only": 1,
+      "n": 42,
+      "novel": 3,
+      "repeat": 29,
+      "repeat_only": 2,
+      "training": 1696
+    },
+    "tomov2020discovery/exp4.csv": {
+      "full": 19,
+      "held": 16,
+      "held_only": 7,
+      "n": 42,
+      "novel": 0,
+      "repeat": 14,
+      "repeat_only": 5,
+      "training": 2802
+    },
+    "wilson2014humans/exp3.csv": {
+      "full": 14,
+      "held": 14,
+      "held_only": 7,
+      "n": 33,
+      "novel": 0,
+      "repeat": 25,
+      "repeat_only": 18,
+      "training": 2803
+    }
+  },
+  "group_wins_ties_losses_vs_repeat": [
+    6,
+    4,
+    2
+  ],
+  "hits": {
+    "last_choice_repeat": 237,
+    "same_studies_allowed": 310,
+    "study_blocked": 250
+  },
+  "macro_accuracy": {
+    "last_choice_repeat": 0.46962,
+    "same_studies_allowed": 0.60077,
+    "study_blocked": 0.4901
+  },
+  "macro_delta_95pct": [
+    -0.060367,
+    0.087531
+  ],
+  "n": 500,
+  "n_groups": 12,
+  "protocol": "Exclude the target experiment directory, joining frey2017*. Weight families equally for macro scores. Paired family bootstrap of study_blocked minus last_choice_repeat. Small exploratory sample.",
+  "sample_sha256": "8b8ae2165df442a4341585e0386a70604392a23f84a745b3835a965bfbb6a21d",
+  "scope": "Reused development rows, not sealed. No LLM, human benefit or causal claim.",
+  "sklearn": "1.8.0",
+  "suite": "real_psych101_500",
+  "train": 2803
+}

@@ -17,11 +17,13 @@ final class AnalyticsManager {
     private var onboardingAbandonment = OnboardingAbandonmentTracker()
 
     /// Missing legacy/sender metadata is explicit, never a fabricated propensity.
-    func trackInterventionDelivered(deliveryId: String, messageId: String, candidateIDs: [String]?, assignedProbability: Double?, source: String, at date: Date) {
-        track(.interventionDelivered, properties: Self.interventionDeliveryProperties(
+    func trackInterventionDelivered(deliveryId: String, messageId: String, candidateIDs: [String]?, assignedProbability: Double?, source: String, at date: Date, attemptID: UUID? = nil) {
+        var payload = Self.interventionDeliveryProperties(
             deliveryId: deliveryId, messageId: messageId, candidateIDs: candidateIDs,
             assignedProbability: assignedProbability, source: source, at: date
-        ))
+        )
+        if let attemptID { payload["attempt_id"] = attemptID.uuidString }
+        track(.interventionDelivered, properties: payload)
     }
 
     static func interventionDeliveryProperties(deliveryId: String, messageId: String, candidateIDs: [String]?, assignedProbability: Double?, source: String, at date: Date) -> [String: MixpanelType] {
@@ -38,12 +40,48 @@ final class AnalyticsManager {
         return properties
     }
 
+    private var verifiedStore: String?
+    private var launchEvents: [(AnalyticsEvent, [String: MixpanelType])]?
+
+    func beginLaunchMeasurement() {
+        launchEvents = []
+    }
+
+    func resolveStoreEnvironment() async {
+        defer { flushLaunchEvents() }
+        #if !DEBUG && !targetEnvironment(simulator)
+        guard #available(iOS 16.0, *),
+              let result = try? await AppTransaction.shared,
+              case .verified(let transaction) = result else { return }
+        if transaction.environment == .production { verifiedStore = "production" }
+        if transaction.environment == .sandbox { verifiedStore = "sandbox" }
+        #endif
+    }
+
+    static func analyticsEnvironment(receiptName: String?, verifiedStore: String?, simulator: Bool) -> String {
+        if simulator { return "simulator" }
+        if receiptName == "sandboxReceipt" || verifiedStore == "sandbox" { return "sandbox" }
+        return verifiedStore == "production" ? "production" : "unknown"
+    }
+
+    static func validationSHA(environment: String, value: Any?) -> String? {
+        guard environment == "simulator" || environment == "sandbox",
+              let sha = value as? String, sha.utf8.count == 40,
+              sha.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }) else { return nil }
+        return sha
+    }
+
     private var context: [String: MixpanelType] {
         #if targetEnvironment(simulator)
-        let environment = "simulator"
+        let simulator = true
         #else
-        let environment = Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt" ? "sandbox" : "production"
+        let simulator = false
         #endif
+        let environment = Self.analyticsEnvironment(
+            receiptName: Bundle.main.appStoreReceiptURL?.lastPathComponent,
+            verifiedStore: verifiedStore,
+            simulator: simulator
+        )
         var values: [String: MixpanelType] = [
             "app_id": "ai.anicca.app.ios",
             "app_version": AppConfig.appVersion,
@@ -56,6 +94,9 @@ final class AnalyticsManager {
             "device_region_code": Locale.current.region?.identifier ?? "unknown",
             "storefront_country_code": AppState.shared.currentStorefrontCountryCode ?? "unknown",
         ]
+        if let sha = Self.validationSHA(environment: environment, value: Bundle.main.object(forInfoDictionaryKey: "AniccaValidationSHA")) {
+            values["validation_sha"] = sha
+        }
         return values
     }
     
@@ -76,6 +117,7 @@ final class AnalyticsManager {
     
     /// ユーザーIDを設定（ログイン時に呼び出し）
     func identify(userId: String) {
+        flushLaunchEvents()
         Mixpanel.mainInstance().identify(distinctId: userId)
         logger.info("Mixpanel identified user: \(userId, privacy: .private(mask: .hash))")
     }
@@ -96,6 +138,7 @@ final class AnalyticsManager {
     
     /// ログアウト時にリセット
     func reset() {
+        flushLaunchEvents()
         Mixpanel.mainInstance().reset()
         screenVisits.resetSession()
         logger.info("Mixpanel reset")
@@ -106,11 +149,51 @@ final class AnalyticsManager {
     /// 汎用イベントトラッキング
     func track(_ event: AnalyticsEvent, properties: [String: MixpanelType]? = nil) {
         var merged = properties ?? [:]
+        merged.removeValue(forKey: "validation_sha")
         merged.merge(context) { _, contextValue in contextValue }
+        if (merged["flow"] as? String) == "v13" ||
+            (merged["flow_id"] as? String)?.hasPrefix("v13-") == true {
+            merged["flow_version"] = "v13"
+        }
         merged["event_id"] = UUID().uuidString
         merged["event_timestamp"] = Int(Date().timeIntervalSince1970 * 1_000)
+        if let count = launchEvents?.count, count < 32, Self.isLaunchMeasurement(event, merged) {
+            // The SDK otherwise records the time of the flush, which can be seconds later.
+            merged["time"] = merged["event_timestamp"]
+            launchEvents?.append((event, merged))
+            return
+        }
         Mixpanel.mainInstance().track(event: event.rawValue, properties: merged)
         logger.debug("Tracked event: \(event.rawValue, privacy: .public)")
+    }
+
+    private static func isLaunchMeasurement(_ event: AnalyticsEvent, _ p: [String: MixpanelType]) -> Bool {
+        if event == .interventionDelivered { return p["source"] as? String == "v13_chat" }
+        guard p["flow_version"] as? String == "v13" else { return false }
+        switch event {
+        case .firstObservedOpen, .onboardingStarted, .onboardingStepViewed, .onboardingStepCompleted,
+             .onboardingCompleted, .onboardingPaywallArrived, .screenViewed, .screenExited,
+             .talkTabOpened, .sessionStarted, .sessionCompleted, .chatAttemptStarted, .chatAttemptFinished,
+             .chatReplyLatency, .chatReplyFailed, .chatLimitShown, .chatLimitPlansTapped:
+            return true
+        default: return false
+        }
+    }
+
+    private func flushLaunchEvents() {
+        guard let pending = launchEvents else { return }
+        launchEvents = nil
+        let store = context
+        for (event, original) in pending {
+            var properties = original
+            properties["app_environment"] = store["app_environment"]
+            properties["validation_sha"] = store["validation_sha"]
+            if event == .firstObservedOpen {
+                guard let environment = store["app_environment"] as? String, environment != "unknown" else { continue }
+                UserDefaults.standard.set(true, forKey: V13Analytics.firstObservedOpenKey)
+            }
+            Mixpanel.mainInstance().track(event: event.rawValue, properties: properties)
+        }
     }
 
     func trackScreenViewed(screenID: AnalyticsScreenID, flowID: String, screenInstanceID: String = UUID().uuidString) {
@@ -244,25 +327,47 @@ final class AnalyticsManager {
     // MARK: - Convenience Methods
 
     /// トライアル開始
-    func trackTrialStarted(productId: String, flowID: String) {
+    func trackTrialStarted(productId: String, flowID: String, attemptID: UUID) {
         track(.trialStarted, properties: [
             "product_id": productId,
             "flow_id": flowID,
+            "purchase_attempt_id": attemptID.uuidString,
         ])
+    }
+
+    func trackPurchasePreflight(productID: String, flowID: String, attemptID: UUID, blockedReason: String? = nil) {
+        var properties: [String: MixpanelType] = [
+            "product_id": productID,
+            "flow_id": flowID,
+            "purchase_attempt_id": attemptID.uuidString,
+        ]
+        if let blockedReason {
+            properties["reason"] = blockedReason
+            track(.purchaseBlocked, properties: properties)
+        } else {
+            track(.purchaseRequested, properties: properties)
+        }
     }
 
     /// 購入開始。product_id だけでは分析側で「どのプランのカードが押されたか」を
     /// 即座に読めなかった (2026-11-10 ファネル分析の計装欠陥) ため、パッケージ・
     /// プラン種別・オファリング・トライアル有無を明示プロパティとして併記する。
-    func trackPurchaseStarted(package: Package, offeringID: String?, flowID: String) {
-        track(.purchaseStarted, properties: [
+    func trackPurchaseStarted(package: Package, offeringID: String?, flowID: String, attemptID: UUID, trialPresentation: PaywallTrialPresentation?) {
+        var properties: [String: MixpanelType] = [
             "product_id": package.storeProduct.productIdentifier,
             "package_id": package.identifier,
             "plan_name": Self.planName(for: package.packageType),
             "offering_id": offeringID ?? "unknown",
-            "has_trial": package.storeProduct.introductoryDiscount != nil,
+            "has_trial": package.storeProduct.introductoryDiscount?.paymentMode == .freeTrial,
+            "trial_presentation": trialPresentation?.rawValue ?? "unknown",
             "flow_id": flowID,
-        ])
+            "purchase_attempt_id": attemptID.uuidString,
+        ]
+        if let billing = PaywallDisclosure.billingPrice(package.storeProduct.price, currency: package.storeProduct.currencyCode) {
+            properties["price_micros"] = billing.micros
+            properties["currency_code"] = billing.code
+        }
+        track(.purchaseStarted, properties: properties)
     }
 
     /// プラン種別を分析で読める安定した文字列にする。
@@ -295,11 +400,12 @@ final class AnalyticsManager {
         Purchases.shared.trackCustomPaywallImpression()
     }
 
-    func trackPurchaseResult(_ result: String, productID: String, flowID: String, errorCode: String? = nil) {
+    func trackPurchaseResult(_ result: String, productID: String, flowID: String, attemptID: UUID, errorCode: String? = nil) {
         var properties: [String: MixpanelType] = [
             "product_id": productID,
             "result": result,
             "flow_id": flowID,
+            "purchase_attempt_id": attemptID.uuidString,
         ]
         if let errorCode { properties["error_code"] = errorCode }
         track(.purchaseResult, properties: properties)
@@ -317,23 +423,30 @@ final class AnalyticsManager {
     }
     
     /// 購入完了
-    func observePurchase(package: Package, transaction: StoreTransaction?, customerInfo: CustomerInfo, flowID: String) {
-        guard purchaseObservations.record(transaction?.transactionIdentifier) else { return }
+    func observePurchase(package: Package, transaction: StoreTransaction?, customerInfo: CustomerInfo, flowID: String, attemptID: UUID) {
+        guard purchaseObservations.record(transaction?.transactionIdentifier) else {
+            trackPurchaseResult("unverified", productID: package.storeProduct.productIdentifier,
+                                flowID: flowID, attemptID: attemptID)
+            return
+        }
         let entitlement = customerInfo.entitlements[AppConfig.revenueCatEntitlementId]
-        let isTrial = entitlement?.isActive == true && entitlement?.periodType == .trial
+        let matchesProduct = entitlement?.productIdentifier == package.storeProduct.productIdentifier
+        let isActive = matchesProduct && entitlement?.isActive == true
+        let isTrial = isActive && entitlement?.periodType == .trial
         var properties: [String: MixpanelType] = [
             "product_id": package.storeProduct.productIdentifier,
             "result": "success",
-            "entitlement_state": isTrial ? "trial" : (entitlement?.isActive == true ? "active" : "unknown"),
+            "entitlement_state": isTrial ? "trial" : (isActive ? "active" : "unknown"),
             "flow_id": flowID,
+            "purchase_attempt_id": attemptID.uuidString,
         ]
         if let currency = package.storeProduct.currencyCode { properties["currency"] = currency }
 
         track(.purchaseResult, properties: properties)
-        if flowID == "onboarding" || flowID == "legacy_paywall" {
+        if flowID == "onboarding" || flowID == "legacy_paywall" || flowID == "v13-onboarding" {
             track(.onboardingPaywallPurchased, properties: ["flow_id": flowID])
         }
-        if isTrial { trackTrialStarted(productId: package.storeProduct.productIdentifier, flowID: flowID) }
+        if isTrial { trackTrialStarted(productId: package.storeProduct.productIdentifier, flowID: flowID, attemptID: attemptID) }
         // Actual amounts/renewals/refunds are reconciled from RevenueCat and Apple.
         updateSKANConversionValue(3)
     }
@@ -374,6 +487,12 @@ final class AnalyticsManager {
 // MARK: - Analytics Events
 
 enum AnalyticsEvent: String {
+    case firstObservedOpen = "first_observed_open"
+    case paywallStageViewed = "paywall_stage_viewed"
+    case chatLimitShown = "chat_limit_shown"
+    case chatLimitPlansTapped = "chat_limit_plans_tapped"
+    case chatAttemptStarted = "chat_attempt_started"
+    case chatAttemptFinished = "chat_attempt_finished"
     case screenViewed = "screen_viewed"
     case screenExited = "screen_exited"
     case firstAffirmationViewed = "first_affirmation_viewed"
@@ -394,6 +513,8 @@ enum AnalyticsEvent: String {
     case notificationPrimingViewed = "notification_priming_viewed"
     case interventionDelivered = "intervention_delivered"
     case nudgeDecisionMade = "nudge_decision_made"
+    case purchaseRequested = "purchase_requested"
+    case purchaseBlocked = "purchase_blocked"
     case purchaseStarted = "purchase_started"
     case purchaseResult = "purchase_result"
     case restoreStarted = "restore_started"
@@ -431,6 +552,7 @@ enum AnalyticsEvent: String {
 
     // Paywall funnel
     case paywallShown = "paywall_shown"
+    case paywallDisclosureVisible = "paywall_disclosure_visible"
     case paywallOtherPlansExpanded = "paywall_other_plans_expanded"
     case paywallPrimerViewed = "paywall_primer_viewed"
     case paywallPlanSelectionViewed = "paywall_plan_selection_viewed"
@@ -459,6 +581,10 @@ enum AnalyticsEvent: String {
     case talkTabOpened = "talk_tab_opened"
     case settingsOpened = "settings_opened"
 
+    // Chat reliability (V13): a silent spinner is a bug, so failures and reply latency are measured.
+    case chatReplyLatency = "chat_reply_latency"
+    case chatReplyFailed = "chat_reply_failed"
+
     // Nudge
     case nudgeTapped = "nudge_tapped"
     case nudgeIgnored = "nudge_ignored"
@@ -468,6 +594,14 @@ enum AnalyticsEvent: String {
 }
 
 enum AnalyticsScreenID: String, CaseIterable {
+    case v13Chat = "v13.chat"
+    case v13Interview = "v13.interview"
+    case v13Practice = "v13.practice"
+    case v13Goals = "v13.goals"
+    case v13Growth = "v13.growth"
+    case v13Menu = "v13.menu"
+    case v13Voice = "v13.voice"
+    case v13Consent = "v13.consent"
     case onboardingFocusCategories = "onboarding.focus_categories"
     case onboardingMicroPreview = "onboarding.micro_preview"
     case onboardingThemeChoice = "onboarding.theme_choice"

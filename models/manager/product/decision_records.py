@@ -6,6 +6,8 @@ import os
 import re
 from pathlib import Path
 
+from models.manager.ontology.taxonomy import SURFACES as _TAXONOMY_SURFACES
+
 _LEGACY_EVENTS = {
     'notification_delivered', 'notification_opened', 'app_opened',
     'responded', 'skipped', 'saved', 'shared', 'shown', 'thumbs_up', 'thumbs_down',
@@ -13,7 +15,7 @@ _LEGACY_EVENTS = {
 _V2_EVENTS = _LEGACY_EVENTS | {
     'completed_step', 'dismissed', 'benefit_check', 'consent_revoked',
 }
-_V2_SURFACES = {'home', 'push', 'chat', 'poyo_tap'}
+_V2_SURFACES = set(_TAXONOMY_SURFACES) | {'bluesky_stream', 'youtube_live', 'voice_stream', 'browser_aside'}
 _V2_POLICY_MODES = {'stochastic', 'deterministic'}
 _FORBIDDEN_PII_KEYS = {
     'message_text', 'text', 'raw_text', 'body', 'content', 'prompt', 'response_text',
@@ -44,8 +46,17 @@ def _check_no_pii(obj):
             raise ValueError('pii detected in record value')
 
 
+_IOS_CASE = re.compile(
+    r'(?:chat-|anicca-d[me])[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}',
+    re.I | re.ASCII,
+)
+
+
 def _validate_v2_record(record):
-    _check_no_pii(record)
+    # Valid V13 UUIDs can contain digit-only groups resembling a phone number.
+    _check_no_pii({k: v for k, v in record.items() if not (
+        k in ('case_id', 'delivery_id') and isinstance(v, str) and _IOS_CASE.fullmatch(v)
+    )})
     case_id = record.get('case_id')
     if not isinstance(case_id, str) or not case_id:
         raise ValueError('missing case_id')
@@ -58,6 +69,8 @@ def _validate_v2_record(record):
         delivery_id = record.get('delivery_id')
         if delivery_id is not None and (not isinstance(delivery_id, str) or not delivery_id):
             raise ValueError('invalid delivery_id')
+        if record['event'] == 'benefit_check' and type(record.get('is_synthetic')) is not bool:
+            raise ValueError('benefit_check requires boolean is_synthetic')
         if 'benefit_score' in record and record['benefit_score'] is not None:
             score = record['benefit_score']
             if not _is_finite_number(score) or not 0.0 <= score <= 1.0:
@@ -203,7 +216,161 @@ def ingest(path, owner, body):
                 if existing != row:
                     raise ValueError('conflicting replay')
                 return {'accepted': True, 'record_id': record_id}
+            # A new transport ID cannot replace an assignment after observing its outcome.
+            if (record.get('schema_version') == existing.get('schema_version') == 'v2'
+                    and 'event' not in record and 'event' not in existing
+                    and existing['person_id'] == owner and existing.get('case_id') == record['case_id']):
+                if {k: v for k, v in existing.items() if k != 'record_id'} != record:
+                    raise ValueError('conflicting case assignment')
+                return {'accepted': True, 'record_id': record_id}
         journal.write(json.dumps(row, sort_keys=True, allow_nan=False) + '\n')
         journal.flush()
         os.fsync(journal.fileno())
     return {'accepted': True, 'record_id': record_id}
+
+
+def summarize(path):
+    """One linked in-window participant rating per treated case.
+
+    Preserve historical real_* totals by assignment, including failed sends.
+    Report confirmed exposure separately. Neither measures causal relief.
+    """
+    from .export_cases import export_journal_cases
+    result = export_journal_cases(path)
+    treated = [c for c in result['cases'] if c['treatment_assigned']]
+    rated = [c for c in treated if c['participant_benefit'] is not None]
+    positive = [c for c in rated if c['participant_benefit'] >= 0.6]
+    after_delivery = [c['post_exposure_benefit'] for c in treated if c['post_exposure_benefit'] is not None]
+    return {
+        'measurement_basis': 'send_assignment',
+        'delivery_confirmed': sum(c['delivery_confirmed'] for c in treated),
+        'post_exposure_benefit_observed': len(after_delivery),
+        'post_exposure_benefit_at_least_0_6': sum(score >= 0.6 for score in after_delivery),
+        'real_decisions_total': len(treated),
+        'real_outcomes_measured': len(rated),
+        'real_suffering_reduced_count': len(positive),
+        'real_suffering_reduced_rate': round(len(positive)/len(rated), 4) if rated else None,
+        'real_unique_people_measured': len({c['person_id'] for c in rated}),
+        'real_unique_people_reduced': len({c['person_id'] for c in positive}),
+        'synthetic_excluded_count': result['counts']['synthetic_rows_excluded'],
+        'revoked_excluded_count': result['counts']['revoked_rows_excluded'],
+        'measure': 'participant_benefit_at_least_0.6',
+    }
+
+
+def audit_id_binding_join_rate(
+    path,
+    *,
+    window_seconds: float = 86400.0,
+    min_delivery_binding_rate: float = 0.0,
+    max_orphan_event_rate: float = 0.05,
+):
+    """Audit 1-to-1 (person_id, case_id) binding across decision -> delivery -> open -> action/benefit.
+
+    Strictly separates `treatment_assigned=True` vs `no_send` control (`treatment_assigned=False`),
+    excludes `is_synthetic=True` and `consent_revoked` subjects/cases, and flags orphan outcome
+    events that fail to join any recorded decision (e.g. broken push/social ID plumbing).
+    """
+    journal_path = Path(path)
+    if not journal_path.exists():
+        raise FileNotFoundError(f'decision journal not found: {journal_path}')
+
+    decisions = {}
+    events = []
+    revoked_cases = set()
+    synthetic_excluded = 0
+
+    for raw_line in journal_path.read_text(encoding='utf-8').splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        row = json.loads(line)
+        if row.get('schema_version') != 'v2':
+            continue
+        person_id = row.get('person_id')
+        case_id = row.get('case_id')
+        if not isinstance(person_id, str) or not isinstance(case_id, str):
+            continue
+        key = (person_id, case_id)
+
+        if 'event' in row:
+            if row['event'] == 'consent_revoked':
+                revoked_cases.add(key)
+                continue
+            if row.get('is_synthetic') is True:
+                synthetic_excluded += 1
+                continue
+            events.append((key, row))
+        else:
+            if row.get('is_synthetic') is not False:
+                synthetic_excluded += 1
+                continue
+            decisions[key] = row
+
+    revoked_excluded = 0
+    for key in list(decisions.keys()):
+        if key in revoked_cases:
+            decisions.pop(key, None)
+            revoked_excluded += 1
+
+    treated_keys = {k for k, d in decisions.items() if d.get('treatment_assigned') is True}
+    no_send_keys = {k for k, d in decisions.items() if d.get('treatment_assigned') is False}
+
+    delivered_keys = set()
+    opened_keys = set()
+    action_or_relief_keys = set()
+    orphan_events = 0
+    in_window_events = 0
+    out_of_window_events = 0
+
+    for key, ev in events:
+        if key in revoked_cases:
+            revoked_excluded += 1
+            continue
+        decision = decisions.get(key)
+        if decision is None:
+            orphan_events += 1
+            continue
+        dt = float(ev['observed_at']) - float(decision['decision_point_at'])
+        if dt < 0 or dt > window_seconds:
+            out_of_window_events += 1
+            continue
+        in_window_events += 1
+        ev_type = ev['event']
+        if ev_type == 'notification_delivered':
+            delivered_keys.add(key)
+        elif ev_type in ('notification_opened', 'app_opened'):
+            opened_keys.add(key)
+        elif ev_type == 'completed_step':
+            action_or_relief_keys.add(key)
+        elif ev_type == 'benefit_check':
+            score = ev.get('benefit_score')
+            if isinstance(score, (int, float)) and not isinstance(score, bool) and float(score) >= 0.6:
+                action_or_relief_keys.add(key)
+
+    total_events_checked = in_window_events + out_of_window_events + orphan_events
+    orphan_rate = (orphan_events / total_events_checked) if total_events_checked > 0 else 0.0
+    treated_count = len(treated_keys)
+    treated_delivered = len(treated_keys & delivered_keys)
+    delivery_binding_rate = (treated_delivered / treated_count) if treated_count > 0 else 0.0
+
+    passed = (
+        orphan_rate <= max_orphan_event_rate
+        and (treated_count == 0 or delivery_binding_rate >= min_delivery_binding_rate)
+    )
+    return {
+        'passed': passed,
+        'window_seconds': window_seconds,
+        'treated_decisions': treated_count,
+        'no_send_control_decisions': len(no_send_keys),
+        'delivered_count': treated_delivered,
+        'opened_count': len(treated_keys & opened_keys),
+        'action_or_relief_count': len(treated_keys & action_or_relief_keys),
+        'no_send_action_or_relief_count': len(no_send_keys & action_or_relief_keys),
+        'delivery_binding_rate': round(delivery_binding_rate, 6),
+        'orphan_events': orphan_events,
+        'orphan_event_rate': round(orphan_rate, 6),
+        'out_of_window_events': out_of_window_events,
+        'synthetic_excluded': synthetic_excluded,
+        'revoked_excluded': revoked_excluded,
+    }

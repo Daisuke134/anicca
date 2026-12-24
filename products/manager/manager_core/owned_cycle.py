@@ -432,6 +432,9 @@ def run_owned_cycle(config,state_store,*,host=None,now=None):
                 return result('UNKNOWN',None,
                               reason=rollback.get('reason','ROLLBACK_RECONCILIATION_PENDING'),
                               receipt_ref=rollback.get('receipt_ref'))
+            # The bounded reconciler reports its last row, not the whole queue.
+            if state_store.journal.pending_rollbacks(limit=1):
+                return result('UNKNOWN',None,reason='ROLLBACK_RECONCILIATION_PENDING')
         pending=bool(state_store.journal.pending_records(limit=1))
         delivery=_recover_owned_deliveries(state_store,host,now,
             allow_rollback=(not platform and not pending))

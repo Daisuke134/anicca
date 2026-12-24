@@ -106,6 +106,9 @@ describe('POST /api/mobile/push/token', () => {
     expect(res.status).toBe(200);
     expect(res.body.ok).toBe(true);
     expect(res.body.remoteDeliveryEnabled).toBe(false);
+    // T1213-0945: the app needs this id to identify PostHog with the same
+    // distinct_id the APNs sender uses for `notification_sent`.
+    expect(res.body.profileId).toBe('00000000-0000-0000-0000-000000000001');
     expect(prismaMock.pushToken.upsert).toHaveBeenCalledTimes(1);
   });
 

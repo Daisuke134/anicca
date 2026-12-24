@@ -11,7 +11,38 @@ final class AppState: ObservableObject {
     
     private let logger = Logger(subsystem: "com.anicca.ios", category: "AppState")
 
-    @Published private(set) var authStatus: AuthStatus = .signedOut
+    struct MemberRecovery: Equatable {
+        let owner: String
+        let generation: UUID
+        let id = UUID()
+    }
+
+    @Published private(set) var memberRecovery: MemberRecovery?
+
+    func offerRecovery(owner: String, generation: UUID) {
+        guard generation == chatGeneration, case let .signedIn(member) = authStatus,
+              member.userId == owner, memberRecovery == nil else { return }
+        memberRecovery = MemberRecovery(owner: owner, generation: generation)
+    }
+
+    func renew(_ recovery: MemberRecovery, member: String, token: String, refresh: String,
+               expiresAt: TimeInterval?) {
+        guard memberRecovery == recovery, recovery.generation == chatGeneration,
+              case let .signedIn(current) = authStatus, current.userId == recovery.owner,
+              member == recovery.owner, !token.isEmpty, !refresh.isEmpty else { return }
+        do { try KeychainService.save(Data(refresh.utf8), account: "rt") }
+        catch { return }
+        updateAccessToken(token: token, expiresAtMs: expiresAt)
+    }
+
+    private(set) var chatGeneration = UUID()
+    @Published private(set) var authStatus: AuthStatus = .signedOut {
+        didSet {
+            memberRecovery = nil
+            // AuthStatus equality ignores credential refreshes within a member.
+            if oldValue != authStatus { chatGeneration = UUID() }
+        }
+    }
     @Published private(set) var userProfile: UserProfile = UserProfile()
     @Published private(set) var subscriptionInfo: SubscriptionInfo = .free
     
@@ -365,6 +396,10 @@ final class AppState: ObservableObject {
     
     // Guideline 5.1.1(v)対応: アカウント削除時の完全な状態リセット
     func signOutAndWipe() {
+        PracticeLog.erase(for: ChatClient.currentOwner())
+        ChatLocalHistory.active()?.erase()
+        ClingingSurvey.erase(for: authStatus)
+        chatGeneration = UUID()    // Also invalidate a signed-out guest deleting local data.
         authStatus = .signedOut
         userProfile = UserProfile()
         clearSyntheticUser()

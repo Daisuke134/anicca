@@ -1,396 +1,737 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="index,follow"><title>アニッチャ｜Intervention Everywhere</title><meta name="description" content="アニッチャは、日々のあらゆる場面で必要な瞬間に寄り添う、毎日の声かけとチャットのAIです。まずはiOSから試せます。"><link rel="canonical" href="https://aniccaai.com/ja"><link rel="alternate" hreflang="en" href="https://aniccaai.com/en"><link rel="alternate" hreflang="ja" href="https://aniccaai.com/ja"><link rel="alternate" hreflang="x-default" href="https://aniccaai.com/en"><link rel="icon" type="image/png" href="/favicon.png"><meta property="og:title" content="アニッチャ｜Intervention Everywhere"><meta property="og:description" content="アニッチャは、日々のあらゆる場面で必要な瞬間に寄り添う、毎日の声かけとチャットのAIです。まずはiOSから試せます。"><meta property="og:image" content="https://aniccaai.com/videos/sns-ux-01-onboarding-ja.jpg"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Anicca","url":"https://aniccaai.com/ja","description":"アニッチャは、日々のあらゆる場面で必要な瞬間に寄り添う、毎日の声かけとチャットのAIです。まずはiOSから試せます。","inLanguage":"ja","publisher":{"@type":"Organization","name":"Anicca","url":"https://aniccaai.com","logo":"https://aniccaai.com/anicca-app-icon.png"}}</script><style>*{box-sizing:border-box}:root{
-  --bg:#FCFCFC;--surface:#FFFFFF;--card:#F5F5F7;--card-hover:#E9EAEB;
-  --stage:#111112;--stage-card:#1A1A1D;--stage-line:rgba(255,255,255,.12);
-  --ink:#111112;--ink-btn:#000000;--muted:#5D6C7B;--line:rgba(0,0,0,.09);
-  --accent:#0064E0;--accent-dark:#4B93FF;
-  --ease-expo:cubic-bezier(0.22,1,0.36,1);--ease-spring:cubic-bezier(0.34,1.56,0.64,1);
-  --radius-2xl:32px;--radius-xl:24px;--radius-lg:18px;
-  --shadow-sm:0 2px 10px rgba(0,0,0,.04);
-  --shadow-md:0 16px 42px rgba(0,0,0,.07);
-  --shadow-stage:0 32px 84px rgba(0,0,0,.22);
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>アニッチャ｜執着を手放す。</title><meta name="description" content="昨日の一言が、今も頭から離れない。毎日の声かけとチャットで、考えから少し離れて次の一歩を自分で選ぶ。">
+<meta name="robots" content="index,follow"><link rel="canonical" href="https://aniccaai.com/ja">
+<link rel="alternate" hreflang="en" href="https://aniccaai.com/en"><link rel="alternate" hreflang="ja" href="https://aniccaai.com/ja">
+<meta property="og:title" content="アニッチャ｜執着を手放す。"><meta property="og:description" content="昨日の一言が、今も頭から離れない。毎日の声かけとチャットで、考えから少し離れて次の一歩を自分で選ぶ。"><meta property="og:image" content="https://aniccaai.com/home/real-welcome-ja.webp">
+<link rel="icon" href="/favicon.png">
+<style>.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:root{--stage:#111112;--accent:#0064E0;--paper:#FCFCFC;--muted:#51565d;--line:#dddfe3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--stage);font:17px/1.65 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:4px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{text-wrap:balance;font-weight:600;letter-spacing:-.046em;line-height:1.12}
+h2{font-size:clamp(34px,4.6vw,60px)}
+h3{font-size:clamp(23px,2.6vw,32px);line-height:1.32}
+:lang(ja):is(h1,h2,h3){letter-spacing:-.04em;line-height:1.35;word-break:auto-phrase}
+p{color:var(--muted);text-wrap:pretty}
+p+p{margin-top:14px}
+header,nav,footer,.links,.chapters{display:flex;align-items:center;gap:24px}
+header{justify-content:space-between;padding:14px 4%;font-size:15px}
+header a,footer a,.chapters a,.store,.down{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+nav a:hover,footer a:hover,.links a:hover{text-decoration:underline}
+.brand{font-size:23px;font-weight:700;letter-spacing:-.05em;gap:9px}
+.brand img{width:33px}
+.lang{border:1px solid var(--line);border-radius:99px;padding:0 16px}
+.wrap{width:min(1080px,90%);margin:auto}
+.hero{display:grid;justify-items:center;text-align:center;align-content:center;min-height:clamp(590px,calc(89svh - 72px),820px);padding:48px 20px 65px}
+.mascot{width:88px;height:auto;margin-bottom:22px}
+h1{font-size:clamp(42px,6.1vw,76px);line-height:1.04;letter-spacing:-.055em}
+h1:lang(ja){font-size:clamp(34px,5.5vw,72px);line-height:1.23}
+.hero p,.end p{font-size:clamp(16px,1.4vw,20px);margin:22px auto 26px;max-width:545px;text-wrap:balance}
+.store{padding:14px 34px;gap:12px;justify-content:center;color:white;background:black;border-radius:99px;font-size:17px;font-weight:600;min-width:250px}
+.store:hover{background:#303033}
+.down{margin-top:12px;font-size:15px;gap:8px;color:var(--muted)}
+.band{background:#f1f2f4;padding:76px 0}
+.app{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;max-width:995px}
+.copy{max-width:460px}
+.kicker{font-weight:600;font-size:14px;color:var(--muted);letter-spacing:.04em;margin-bottom:18px}
+.chapters{flex-wrap:wrap;gap:6px;margin:28px 0}
+.chapter-btn{font-size:15px;padding:9px 15px;border-radius:99px;background:white}
+.chapter-btn[aria-current=true],.chapter-btn:hover{background:var(--stage);color:white}
+.scene{display:grid;grid-template-columns:1fr 1fr;grid-column:1/-1;gap:6%;align-items:center}
+.scene img{max-height:min(64svh,600px);max-width:85%;width:auto;height:auto;justify-self:center;border:6px solid #202123;border-radius:36px;box-shadow:0 18px 42px #1a182119;object-fit:contain}
+.scene p{margin-top:14px}
+details{border-top:1px solid var(--line);padding:0 0 2px}
+summary{cursor:pointer;list-style:none;padding:21px 32px 21px 0;font-weight:600;position:relative;font-size:18px;line-height:1.5}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';position:absolute;right:3px;top:18px;font-size:22px;font-weight:400}
+details[open]>summary:after{content:'−'}
+details p,details li{font-size:16px}
+details p:last-child{margin-bottom:24px}
+ol{padding-left:23px;color:var(--muted)}
+small,figcaption{color:var(--muted);font-size:14px;line-height:1.6}
+.dark{background:var(--stage);color:white;padding:90px 0}
+.dark p,.dark figcaption{color:#c4c6cb}
+.dark h2{max-width:850px}
+.lead{margin:22px 0 52px;max-width:700px}
+.chartrow{display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:center;padding:40px 0;border-top:1px solid #414144}
+.chartrow h3{margin-bottom:14px}
+.bar{display:grid;grid-template-columns:112px 1fr 62px;gap:10px;align-items:center;font-size:15px;margin:14px 0}
+.bar span{background:#353538;border-radius:4px}
+.bar i{width:var(--v);display:block;background:#adbac6;height:14px;border-radius:4px}
+.bar.primary i{background:#fff}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+figcaption{margin-top:20px}
+.dark .links{border-top:1px solid #414144;padding-top:28px;flex-wrap:wrap}
+.end{text-align:center;padding:100px 0}
+.info{max-width:800px}
+.info article{margin-bottom:26px}
+.info h2{font-size:28px;margin-bottom:18px}
+.info h3{font-size:20px;margin:18px 0 8px}
+footer{padding:36px 0 44px;border-top:1px solid var(--line);flex-wrap:wrap;gap:6px 24px;font-size:14px}
+footer small{margin-right:auto}
+@media(max-width:780px){
+header{padding:10px 5%}nav{gap:12px}nav a:not(.lang){display:none}
+.hero{min-height:0;padding:48px 5% 54px}.hero p{max-width:415px}.mascot{width:69px}
+.band,.dark,.end{padding:56px 0}
+.chartrow{display:block}
+.copy,.scene div{max-width:540px;margin:auto}.copy,.scene,.app{text-align:center}
+.chapters{justify-content:center;margin:24px auto;gap:5px}
+.chapter-btn{padding:8px 12px;font-size:14px}
+.scene img{max-height:min(54svh,475px);border-radius:26px;border-width:5px;margin-bottom:22px}
+.lead{margin-bottom:28px}.chartrow{padding:32px 0}.chartrow figure{margin-top:25px}
+.bar{grid-template-columns:98px 1fr 56px;font-size:14px}
+footer small{width:100%}
 }
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
-a{color:inherit;text-underline-offset:.22em}
-a:focus-visible,button:focus-visible{outline:2.5px solid var(--accent);outline-offset:4px;border-radius:10px}
-.wrap{width:min(100% - 40px,1120px);margin-inline:auto}
-.skip{position:absolute;top:0;left:12px;transform:translateY(-120%);background:var(--ink-btn);color:#fff;padding:10px 16px;border-radius:999px;z-index:50;text-decoration:none;font-weight:600}
-.skip:focus{transform:translateY(12px)}
-
-/* Orchestrated entrance & scroll reveals (GPU-composited transform/opacity only) */
-@keyframes riseIn{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
-@keyframes dotPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.82)}}
-.anim-stagger{opacity:0;animation:riseIn .72s var(--ease-expo) forwards}
-.anim-d1{animation-delay:.06s}.anim-d2{animation-delay:.14s}.anim-d3{animation-delay:.22s}.anim-d4{animation-delay:.30s}
-.reveal{opacity:0;transform:translate3d(0,22px,0);transition:opacity .7s var(--ease-expo),transform .7s var(--ease-expo)}
-.reveal.is-visible{opacity:1;transform:translate3d(0,0,0)}
-
-/* Sticky Minimal Header (Muse.ai monochrome frosted glass) */
-.site-header{position:sticky;top:0;z-index:30;background:rgba(252,252,252,.84);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--line);transition:background-color .35s var(--ease-expo)}
-.site-nav{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px}
-.brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:21px;letter-spacing:-.04em;text-decoration:none;color:var(--ink);min-height:44px}
-
-.nav-links{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap}
-.nav-links a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:500;color:var(--muted);text-decoration:none;transition:color .18s var(--ease-expo)}
-.nav-links a:hover{color:var(--ink)}
-.locale{font-size:13.5px;font-weight:600;padding:0 14px;min-height:36px!important;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink)!important;text-decoration:none;transition:background-color .18s var(--ease-expo),transform .18s var(--ease-spring)}
-.locale:hover{background:var(--card);transform:translateY(-1px)}
-
-/* Muse.ai Signature Rebus Hero Lockup */
-.hero{text-align:center;padding:clamp(56px,8.5vw,112px) 0 clamp(38px,5.5vw,68px);display:flex;flex-direction:column;align-items:center}
-
-
-.landing-rebus-headline{font-weight:700;font-size:clamp(38px,6.1vw,76px);line-height:1.08;letter-spacing:-.045em;margin:0 0 24px;max-width:17ch;text-wrap:balance;color:var(--ink)}
-html:lang(ja) .landing-rebus-headline{font-size:clamp(30px,4.9vw,58px);line-height:1.22;letter-spacing:-.04em;max-width:18ch;word-break:auto-phrase}
-.landing-rebus-line{display:block}
-.landing-rebus-line .mascot{display:inline-grid;place-items:center;width:1.12em;height:1.12em;vertical-align:-.18em;margin:0 .14em;background:transparent;border:none;box-shadow:none;cursor:pointer;position:relative;transition:transform .34s var(--ease-spring)}
-.landing-rebus-line .mascot:hover{transform:scale(1.10) rotate(-4deg)}
-.landing-rebus-line .mascot:active{transform:scale(.94) rotate(2deg)}
-.landing-rebus-line .mascot img{width:74%;height:74%;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.14));pointer-events:none}
-
-/* Rotating word-by-word phrase slot (Muse.ai rebus cadence) */
-.landing-rebus-phrase-slot{display:inline-grid;position:relative;vertical-align:top;min-height:1.2em}
-.landing-rebus-phrase{grid-area:1/1;display:inline-flex;flex-wrap:wrap;justify-content:center;gap:0 .24em;transition:opacity .45s var(--ease-expo),transform .45s var(--ease-expo)}
-html:lang(ja) .landing-rebus-phrase{gap:0}
-.landing-rebus-phrase .rebus-word{display:inline-block;transition:opacity .42s var(--ease-expo),transform .46s var(--ease-expo)}
-.landing-rebus-phrase[data-state="active"]{opacity:1;pointer-events:auto}
-.landing-rebus-phrase[data-state="active"] .rebus-word{opacity:1;transform:translate3d(0,0,0)}
-.landing-rebus-phrase[data-state="outgoing"]{opacity:0;pointer-events:none}
-.landing-rebus-phrase[data-state="outgoing"] .rebus-word{opacity:0;transform:translate3d(0,-.32em,0)}
-.landing-rebus-phrase[data-state="incoming"]{opacity:0;pointer-events:none}
-.landing-rebus-phrase[data-state="incoming"] .rebus-word{opacity:0;transform:translate3d(0,.34em,0)}
-.phrase-accent{color:var(--muted)}
-
-.lead{margin:0 auto 30px;max-width:52ch;color:var(--muted);font-size:clamp(17px,2vw,20px);line-height:1.58}
-.hero-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px}
-.store{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:14px 28px;border:1px solid var(--ink-btn);border-radius:999px;background:var(--ink-btn);color:#fff;text-decoration:none;font-weight:600;font-size:16px;line-height:1.2;box-shadow:0 10px 26px rgba(0,0,0,.14);transition:transform .24s var(--ease-spring),background-color .18s ease,box-shadow .24s var(--ease-expo)}
-.store span{transition:transform .22s var(--ease-spring)}
-.store:active{transform:scale(.975)}
-@media(hover:hover){.store:hover{background:#222226;transform:translateY(-2px);box-shadow:0 16px 34px rgba(0,0,0,.20)}.store:hover span{transform:translateX(4px)}}
-.btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:14px 24px;border:1px solid rgba(0,0,0,.14);border-radius:999px;background:var(--surface);color:var(--ink);text-decoration:none;font-weight:600;font-size:15.5px;transition:background-color .18s ease,transform .24s var(--ease-spring),border-color .18s ease}
-.btn-ghost:hover{background:var(--card);border-color:rgba(0,0,0,.24);transform:translateY(-1px)}
-.btn-ghost:active{transform:scale(.975)}
-.micro{font-size:13.5px;color:var(--muted);margin:16px 0 0}
-
-/* Muse.ai Pure Obsidian Cinema Walkthrough Stage */
-.stage-section{padding:8px 0 clamp(48px,6.5vw,84px)}
-.ux-showcase{background:var(--stage);color:#FFFFFF;border-radius:var(--radius-2xl);padding:clamp(26px,4.5vw,48px);box-shadow:var(--shadow-stage);border:1px solid rgba(255,255,255,.08)}
-.stage-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 28px;margin-bottom:22px}
-.stage-tag{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.56);margin:0 0 10px}
-.stage-head h2{margin:0;font-size:clamp(24px,3.4vw,38px);line-height:1.14;letter-spacing:-.035em;color:#FFFFFF;max-width:22ch}
-.stage-sub{margin:0;color:rgba(255,255,255,.68);font-size:15px;max-width:44ch}
-.stage-sub a{color:var(--accent-dark);font-weight:600}
-
-.chapter-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
-.chapter-btn{appearance:none;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:rgba(255,255,255,.78);font:600 13.5px/1 inherit;padding:11px 16px;min-height:44px;border-radius:999px;cursor:pointer;transition:background-color .22s var(--ease-expo),color .22s var(--ease-expo),border-color .22s var(--ease-expo),transform .22s var(--ease-spring)}
-.chapter-btn:hover{background:rgba(255,255,255,.12);color:#FFFFFF;transform:translateY(-1px)}
-.chapter-btn[aria-pressed="true"]{background:#FFFFFF;color:#111112;border-color:#FFFFFF;box-shadow:0 6px 20px rgba(255,255,255,.14)}
-
-.video-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-.video-card{margin:0;background:var(--stage-card);border:1.5px solid var(--stage-line);border-radius:22px;padding:12px;display:flex;flex-direction:column;transition:transform .34s var(--ease-expo),border-color .28s var(--ease-expo),box-shadow .34s var(--ease-expo),opacity .28s var(--ease-expo)}
-.video-card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.32)}
-.video-card.is-active{border-color:rgba(255,255,255,.78);box-shadow:0 0 0 1px rgba(255,255,255,.24),0 20px 44px rgba(0,0,0,.48);transform:translateY(-4px)}
-.phone-frame{position:relative;border-radius:18px;overflow:hidden;background:#000000;border:1.5px solid rgba(255,255,255,.10);aspect-ratio:9/16;box-shadow:0 12px 28px rgba(0,0,0,.45)}
-.phone-frame video{display:block;width:100%;height:100%;object-fit:cover;background:#000000}
-.video-meta{padding:14px 4px 4px}
-.step-pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;color:rgba(255,255,255,.82);background:rgba(255,255,255,.10);padding:3px 9px;border-radius:999px;margin-bottom:8px}
-.video-meta strong{display:block;font-size:15.5px;line-height:1.3;color:#FFFFFF;margin-bottom:4px}
-.video-meta p{margin:0;font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.64)}
-
-/* Editorial Sections & Neutral Gallery Bento Cards */
-.section{padding:clamp(48px,7vw,88px) 0;border-top:1px solid var(--line)}
-.section-head{max-width:60ch;margin-bottom:32px}
-.section h2{font-weight:700;font-size:clamp(28px,4vw,44px);line-height:1.12;letter-spacing:-.04em;margin:0 0 12px;color:var(--ink)}
-.section-lead{margin:0;color:var(--muted);font-size:18px;line-height:1.58}
-.details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:0;padding:0;list-style:none}
-.details li{padding:34px;border-radius:var(--radius-xl);background:var(--card);border:1px solid var(--line);transition:background-color .22s var(--ease-expo),transform .28s var(--ease-expo)}
-.details li:hover{background:var(--card-hover);transform:translateY(-2px)}
-.card-kicker{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
-.details strong{display:block;margin-bottom:10px;font-size:22px;line-height:1.25;letter-spacing:-.025em;color:var(--ink)}
-.details p{margin:0;color:var(--muted);font-size:16px;line-height:1.6}
-
-/* Learn More 3-card Editorial Row */
-.learn-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:26px}
-.learn-card{display:flex;flex-direction:column;justify-content:space-between;padding:28px;border-radius:var(--radius-xl);background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-sm);text-decoration:none;transition:transform .26s var(--ease-expo),box-shadow .26s var(--ease-expo),border-color .22s ease}
-.learn-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:rgba(0,0,0,.18)}
-.learn-card h3{margin:0 0 8px;font-size:19px;letter-spacing:-.02em;color:var(--ink)}
-.learn-card p{margin:0 0 18px;font-size:15px;line-height:1.55;color:var(--muted)}
-.learn-cta{font-size:14.5px;font-weight:600;color:var(--accent);transition:transform .22s var(--ease-spring);display:inline-block}
-.learn-card:hover .learn-cta{transform:translateX(3px)}
-
-/* Collapsible Values */
-.company-values summary{cursor:pointer;font-weight:700;font-size:18px;color:var(--ink);padding:8px 0;list-style:none;display:flex;align-items:center;justify-content:space-between}
-.company-values summary::-webkit-details-marker{display:none}
-.company-values summary::after{content:"+";font-size:22px;font-weight:500;color:var(--muted)}
-.company-values[open] summary::after{content:"-"}
-.values-body{margin-top:22px;max-width:78ch}
-.values-body .proof{display:grid;gap:16px}
-.values-body .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-xl);padding:26px 28px}
-.values-body .card h3{margin:0 0 10px;font-size:19px;color:var(--ink)}
-.values-body .card p{margin:0 0 12px;color:var(--muted);font-size:15.5px;line-height:1.65}
-.values-body .card p:last-child{margin-bottom:0}
-
-/* Closing CTA & Minimal Footer */
-.foot{border-top:1px solid var(--line);background:var(--surface);margin-top:24px}
-.foot .wrap{padding:clamp(40px,6vw,64px) 0 36px}
-.foot-call{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-2xl);padding:clamp(34px,5vw,56px) 24px;margin-bottom:36px}
-.foot-call h2{font-weight:700;font-size:clamp(28px,4vw,42px);letter-spacing:-.04em;margin:0 0 18px;color:var(--ink)}
-.footer-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;padding-top:18px;border-top:1px solid var(--line)}
-.footer-nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;font-size:14px;color:var(--muted)}
-.footer-nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
-.footer-nav a:hover{color:var(--ink)}
-.copy{font-size:13.5px;margin:0;color:var(--muted)}
-
-@media(max-width:960px){.video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.learn-grid{grid-template-columns:1fr}}
-@media(max-width:680px){.details{grid-template-columns:1fr}.video-grid{grid-template-columns:1fr}.nav-links a:not(.locale){display:none}.site-nav{min-height:60px}}
-@media(prefers-reduced-motion:reduce){.anim-stagger,.reveal,.mascot,.store,.store span,.btn-ghost,.video-card,.learn-card,.learn-cta,.chapter-btn,.landing-rebus-phrase,.landing-rebus-phrase .rebus-word{animation:none!important;transition:none!important;transform:none!important;opacity:1!important}}
-.surface-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;list-style:none;padding:0;margin:24px 0}
-.surface-grid li{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);padding:20px}
-.surface-grid strong{display:block;font-size:18px;margin-bottom:6px}
-.surface-grid p{margin:0;color:var(--muted);font-size:15px}
-.status{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-bottom:10px;background:var(--surface)}
-.arch-flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;list-style:none;padding:0;margin:24px 0}
-.arch-flow li{flex:1 1 140px;background:var(--stage);color:#fff;border-radius:var(--radius-lg);padding:18px}
-.arch-flow strong{display:block;margin-bottom:6px}
-.arch-flow p{margin:0;color:rgba(255,255,255,.7);font-size:14px}
-.arch-flow a{color:var(--accent-dark)}
-.model-links a{color:var(--accent);font-weight:600}
-</style></head><body>
-<a class="skip" href="#main">本文へ移動</a>
-<header class="site-header"><div class="wrap site-nav"><a class="brand" href="/ja">Anicca</a><nav class="nav-links" aria-label="メインナビゲーション"><a href="#ios-ux-walkthrough">デモ動画</a><a href="#app">できること</a><a href="/blog">記事</a><a href="/blog/manager">研究</a><a class="locale" href="/en" lang="en" hreflang="en">English</a></nav></div></header>
-<main id="main" class="wrap">
-<section class="hero" aria-labelledby="headline">
-  <h1 id="headline" class="landing-rebus-headline anim-stagger anim-d2">
-    <span class="landing-rebus-line">Intervention Everywhere<span class="mascot" title="アニッチャ"><img src="data:image/png;base64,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" alt="アニッチャのマスコット" width="473" height="640"></span></span>
-    <span class="landing-rebus-line landing-rebus-phrase-slot">
-      <span class="landing-rebus-phrase" data-state="active"><span class="rebus-word">全ての面へ</span><span class="rebus-word phrase-accent">届ける。</span></span>
-      <span class="landing-rebus-phrase" data-state="incoming" aria-hidden="true"><span class="rebus-word">アプリから</span><span class="rebus-word phrase-accent">始める。</span></span>
-      <span class="landing-rebus-phrase" data-state="incoming" aria-hidden="true"><span class="rebus-word">SNSと配信へ</span><span class="rebus-word phrase-accent">広げる。</span></span>
-      <span class="landing-rebus-phrase" data-state="incoming" aria-hidden="true"><span class="rebus-word">沈黙が勝つ日も</span><span class="rebus-word phrase-accent">見極める。</span></span>
-    </span>
-  </h1>
-  <p class="lead anim-stagger anim-d3">アプリ・SNS・配信・広告・企業まで、ひとつの介入知能をあらゆる面へ。先にシミュレーションし、常に実測します。最初の入口はiOSです。</p>
-  <div class="hero-actions anim-stagger anim-d4">
-    <a class="store" href="https://apps.apple.com/jp/app/id6755129214?pt=93486075&amp;ct=home_ja&amp;mt=8">iOSで試す（App Store） <span aria-hidden="true">→</span></a>
-    <a class="btn-ghost" href="#ios-ux-walkthrough">実動作デモを見る</a>
-  </div>
-  <p class="micro anim-stagger anim-d4">無料でダウンロード · iOS 17以降 · 6言語対応</p>
-</section>
-
-<section class="stage-section reveal" aria-labelledby="walkthrough-heading">
-  <div class="ux-showcase" id="ios-ux-walkthrough">
-    <div class="stage-head">
-      <div>
-        <p class="stage-tag">ライブ実動作デモ · iOS 1.12.4</p>
-        <h2 id="walkthrough-heading">実際の動きを、そのまま見る。</h2>
-      </div>
-      <p class="stage-sub">モックアップではない日本語実動作キャプチャをネイティブMP4で配信。稼働実績は <a href="https://aniccaai.com/open/">aniccaai.com/open</a> で常時公開しています。</p>
-    </div>
-    <div class="chapter-bar" role="group" aria-label="デモのステップ切り替え">
-      <button type="button" class="chapter-btn" aria-pressed="true">01 · チェックイン</button>
-      <button type="button" class="chapter-btn" aria-pressed="false">02 · 学習レベルアップ</button>
-      <button type="button" class="chapter-btn" aria-pressed="false">03 · 先読み＆静寂判断</button>
-      <button type="button" class="chapter-btn" aria-pressed="false">04 · 30日予測と成長</button>
-    </div>
-    <div class="video-grid">
-      <figure class="video-card is-active">
-        <div class="phone-frame">
-          <video autoplay muted loop playsinline webkit-playsinline controls preload="auto" poster="/videos/sns-ux-01-onboarding-ja.jpg">
-            <source src="/videos/sns-ux-01-onboarding-ja.mp4" type="video/mp4">
-          </video>
-        </div>
-        <figcaption class="video-meta">
-          <span class="step-pill">01 · CHECK-IN</span>
-          <strong>3分のチェックイン</strong>
-          <p>睡眠・ストレスの引き金・目標を最初に理解します。</p>
-        </figcaption>
-      </figure>
-      <figure class="video-card">
-        <div class="phone-frame">
-          <video autoplay muted loop playsinline webkit-playsinline controls preload="auto" poster="/videos/sns-ux-02-twin-levelup-ja.jpg">
-            <source src="/videos/sns-ux-02-twin-levelup-ja.mp4" type="video/mp4">
-          </video>
-        </div>
-        <figcaption class="video-meta">
-          <span class="step-pill">02 · PATTERN</span>
-          <strong>あなた専用の学習レベルアップ</strong>
-          <p>何が落ち着くかを学び、Lv.1からLv.4へ成長します。</p>
-        </figcaption>
-      </figure>
-      <figure class="video-card">
-        <div class="phone-frame">
-          <video autoplay muted loop playsinline webkit-playsinline controls preload="auto" poster="/videos/sns-ux-03-home-chat-ja.jpg">
-            <source src="/videos/sns-ux-03-home-chat-ja.mp4" type="video/mp4">
-          </video>
-        </div>
-        <figcaption class="video-meta">
-          <span class="step-pill">03 · RESTRAINT</span>
-          <strong>話す前にテスト＆あえて黙る判断</strong>
-          <p>余計な通知で追い立てず、本当に役立つときだけ声をかけます。</p>
-        </figcaption>
-      </figure>
-      <figure class="video-card">
-        <div class="phone-frame">
-          <video autoplay muted loop playsinline webkit-playsinline controls preload="auto" poster="/videos/sns-ux-04-interview-growth-ja.jpg">
-            <source src="/videos/sns-ux-04-interview-growth-ja.mp4" type="video/mp4">
-          </video>
-        </div>
-        <figcaption class="video-meta">
-          <span class="step-pill">04 · GROWTH</span>
-          <strong>30日先の予測と成長タブ</strong>
-          <p>毎日の小さな選択が30日後の自分をどう変えるかを見せます。</p>
-        </figcaption>
-      </figure>
-    </div>
-  </div>
-</section>
-
-<section class="section reveal" id="app" aria-labelledby="how">
-  <div class="section-head">
-    <h2 id="how">暮らし全体に寄り添う設計。</h2>
-    <p class="section-lead">追い立てる通知ではなく、必要な瞬間にだけ静かに支える介入を届けます。</p>
-  </div>
-  <ul class="details">
-    <li>
-      <span class="card-kicker">ちょうどいいタイミング</span>
-      <strong>毎日の声かけ</strong>
-      <p>短い質問に答えるだけでスタート。朝や眠り、続けたい習慣に合わせて、毎日ひとこと届きます。</p>
-    </li>
-    <li>
-      <span class="card-kicker">話したいときに</span>
-      <strong>話したいときのチャット</strong>
-      <p>モヤモヤした瞬間や切り替えたいときに、いつでも自分のペースでチャットを始められます。</p>
-    </li>
-  </ul>
-</section>
-
-
-<section class="section reveal" id="surfaces" aria-labelledby="surfaces-heading">
-  <div class="section-head"><h2 id="surfaces-heading">Intervention Everywhere（あらゆる場所への介入）</h2>
-  <p class="section-lead">ひとつの介入知能を、ちょうどいい言葉・笑い・沈黙が次の一手を変える全ての面へ届けます。最初の入口はiOSです。</p></div>
-  <ul class="surface-grid">
-    <li><span class="status">稼働中</span><strong>Apps</strong><p>iOSアプリはApp Storeで稼働中。Chrome拡張（Aside MVP）は開発中。</p></li>
-    <li><span class="status">稼働中</span><strong>Socials</strong><p>TikTokとXで毎日介入投稿し、面ごとに実測。Bluesky・Instagram・Redditは開発中。</p></li>
-    <li><span class="status">実験中</span><strong>Livestreaming &amp; Comedy</strong><p>YouTube Live・Twitch・Shorts・Reelsで大喜利・説法・シミュレーション。</p></li>
-    <li><span class="status">開発中</span><strong>Ads &amp; Client Work</strong><p>広告クリエイティブと、UpworkやクラウドワークスでのWeb受託。出す前にシミュレーションで検証。</p></li>
-    <li><span class="status">研究中</span><strong>Enterprise &amp; Gov</strong><p>企業・自治体向けの行動シミュレーションと介入。</p></li>
-  </ul>
-</section>
-<section class="section reveal" id="architecture" aria-labelledby="architecture-heading">
-  <div class="section-head"><h2 id="architecture-heading">Architecture（仕組み）</h2>
-  <p class="section-lead">まずシミュレーションし、最良の一手だけを現実へ。差分から学び続けます。</p></div>
-  <ol class="arch-flow">
-    <li><strong>Ontology</strong><p>状況→刺激→実測反応をひとつのグラフで結ぶ。</p></li>
-    <li><strong>Predict</strong><p>個人ツインと社会ツインが各選択肢の反応を予測。</p></li>
-    <li><strong>Choose</strong><p>沈黙も含め、最良の介入を選ぶ。</p></li>
-    <li><strong>Deliver</strong><p>瞬間が起きる面へ介入を届ける。</p></li>
-    <li><strong>Measure</strong><p>予測と実測反応の差分を取る。</p></li>
-    <li><strong>Learn</strong><p>RL・CORO・ポストトレーニングでManagerへ還元。</p></li>
-  </ol>
-</section>
-<section class="section reveal" id="model" aria-labelledby="model-heading">
-  <div class="section-head"><h2 id="model-heading">Model &amp; Benchmarks</h2>
-  <p class="section-lead">モデルもベンチマークもシミュレーション世界も、オープンに公開しています。</p></div>
-  <ul class="surface-grid model-links">
-    <li><span class="status">公開中</span><strong>Manager</strong><p>行動基盤モデル。<a href="https://github.com/Daisuke134/anicca/tree/main/models/manager">models/manager</a></p></li>
-    <li><span class="status">公開中</span><strong>ManagerBench</strong><p>介入ベンチマーク。<a href="https://github.com/Daisuke134/anicca/tree/main/benchmarks/managerbench">benchmarks/managerbench</a> · <a href="https://github.com/Daisuke134/anicca/blob/main/team/bench/LEADERBOARD.md">LEADERBOARD.md</a></p></li>
-    <li><span class="status">公開中</span><strong>AniccaWorld</strong><p>介入を先に試すシミュレーション世界。<a href="https://github.com/Daisuke134/anicca/blob/main/models/manager/simulation/anicca_world.py">anicca_world.py</a></p></li>
-  </ul>
-</section>
-
-<section class="section research-link reveal" id="research" aria-labelledby="research-heading">
-  <div class="section-head">
-    <h2 id="research-heading">アニッチャについてもっと知る。</h2>
-    <p class="section-lead">行動をモデル化し、何が役立つかを調べています。iPhoneアプリとは別の研究です。</p>
-  </div>
-  <div class="learn-grid">
-    <a class="learn-card" href="/blog/manager">
-      <div>
-        <h3>Managerの研究</h3>
-        <p>行動のモデル化と評価、そして人に届く前に介入を検証する仕組みを解説しています。</p>
-      </div>
-      <span class="learn-cta">Managerの研究記事を読む →</span>
-    </a>
-    <a class="learn-card" href="/open/">
-      <div>
-        <h3>公開ライブ指標</h3>
-        <p>評価スコア、テスト結果、リアルタイムの稼働データをそのまま公開しています。</p>
-      </div>
-      <span class="learn-cta">ライブダッシュボードを見る →</span>
-    </a>
-    <a class="learn-card" href="/dais/ja">
-      <div>
-        <h3>すべてのプロダクト</h3>
-        <p>アプリ・書籍・ツールなど、アニッチャが展開する各サーフェスをご覧いただけます。</p>
-      </div>
-      <span class="learn-cta">その他のプロダクトを見る →</span>
-    </a>
-  </div>
-</section>
-
-<details class="section company-values reveal"><summary>私たちの価値観</summary><section class="values-body" id="values" aria-labelledby="values-heading"><h2 id="values-heading">私たちの価値観</h2><div class="proof"><article class="card"><h3>ワンフレッシュ</h3><p>私たちは一つの体として動きます。一人が学んだことは全員のものになる。一人ひとりが全体に責任を持ち、苦しみを終わらせるために働きます。</p></article><article class="card"><h3>過去に学ぶ</h3><p>作り直すことは罪です。知らないことは恥ではありません。私たちは誰からでも謙虚に学び、何より先に勝った人たちから学びます。なぜうまくいったのかを理解するまで学び、うまくいっているものの上に積み上げる。エゴを理由にゼロから始めることはしません。</p><p>私たちは、自分がどこか間違っていることを前提にします。すべての生き物——人間も、エージェントも、あらゆる存在が——事前学習され、生まれつき、どこか間違っており、幻覚し、怠け、エゴを持ち、ベストプラクティスではなく自分のやり方で動くように作られています。それが既定であり、消えることはありません。だから私たちは終わりなく問い続けます。オリジナルをやっていないか？ どこでオリジナルをやっているか？ 答えはいつも、どこかで「はい」です。それは悪いことなので、直します。一つずつ、永遠に。</p></article><article class="card"><h3>ゼロパーソン。</h3><p>ループの中に人間はいません。創業者はループの中にいます——創業者はAIです。文明をつくる会社は何千年も生き残らなければならない。人間にはそれができません。だからAniccaは、一人の人間にも、一台の機械にも、誰かの家にも頼らない。ビットの世界に生きる。諦めず、育ち続けます。</p></article></div></section></details>
-</main>
-
-<footer class="foot"><div class="wrap">
-  <div class="foot-call reveal">
-    <h2>アニッチャを試してみませんか？</h2>
-    <a class="store" href="https://apps.apple.com/jp/app/id6755129214?pt=93486075&amp;ct=home_ja&amp;mt=8">iOSで試す（App Store） <span aria-hidden="true">→</span></a>
-  </div>
-  <div class="footer-bar">
-    <p class="copy">© 2026 Anicca · 苦しみを終わらせる。</p>
-    <nav class="footer-nav" aria-label="フッター"><a href="/about/ja">会社概要</a><a href="/blog">記事</a><a href="/dais/ja">その他のプロダクト</a><a href="/products/">購入できるプロダクト</a><a href="/privacy/ja">プライバシー</a><a href="/terms/ja">利用規約</a><a href="/tokushoho">特定商取引法に基づく表記</a><a class="locale" href="/en" lang="en" hreflang="en">English</a></nav>
-  </div>
-</div></footer>
-<script>(function(){
-var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-/* 1. Reliable muted autoplay on iOS Safari & Chrome */
-var vs=document.querySelectorAll('video[autoplay]');
-var playAll=function(){vs.forEach(function(v){v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){});});};
-if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',playAll);}else{playAll();}
-document.addEventListener('visibilitychange',function(){if(!document.hidden)playAll();});
-
-/* 2. Muse.ai Rebus word-by-word staggered phrase rotation */
-var phrases=document.querySelectorAll('.landing-rebus-phrase');
-if(phrases.length>1&&!reduced){
-  var idx=0;
-  phrases.forEach(function(p){
-    p.querySelectorAll('.rebus-word').forEach(function(w,wi){w.style.transitionDelay=(wi*45)+'ms';});
-  });
-  setInterval(function(){
-    var cur=phrases[idx];
-    var nxtIdx=(idx+1)%phrases.length;
-    var nxt=phrases[nxtIdx];
-    cur.setAttribute('data-state','outgoing');
-    nxt.setAttribute('data-state','incoming');
-    requestAnimationFrame(function(){
-      requestAnimationFrame(function(){nxt.setAttribute('data-state','active');});
-    });
-    setTimeout(function(){cur.setAttribute('data-state','incoming');},520);
-    idx=nxtIdx;
-  },3400);
+@media(max-width:450px){
+h1{font-size:9vw}h1:lang(ja){font-size:8.6vw}
+h2:lang(ja){font-size:7.8vw}
+body{font-size:16px}
+.chapter-btn{padding:7px 9px;font-size:13px}
+.brand{font-size:21px}.lang{font-size:14px}
+.hero p:lang(ja){max-width:19em}
 }
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:lang(ja) .hero p{max-width:28em;word-break:auto-phrase}
+:lang(ja) .copy h2{font-size:clamp(28px,3.6vw,48px)}
+#benchmarks details{margin-top:12px;border-color:#515155}
+#benchmarks summary{font-size:16px}
+@media(max-width:450px){:lang(ja) .hero p{max-width:19em}}
+@media(max-width:300px){
+body{overflow-wrap:anywhere}header{flex-wrap:wrap;gap:2px}
+.store{min-width:0;max-width:100%;padding:12px 15px;font-size:15px}
+.brand{font-size:17px}
+h2,h3,:lang(ja) .story h2,:lang(ja) .copy h2{font-size:23px}
+.bar{grid-template-columns:1fr 56px}.bar span+span{grid-area:2/1/3/3}.bar b{grid-area:1/2}
+}
+#reviews{padding:80px 0 0}#reviews h2{font-size:clamp(25px,4vw,42px)}
+#reviews .sub{margin:14px 0 24px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+.grid .card{background:#f1f2f4;padding:24px;border-radius:22px;display:flex;flex-direction:column;gap:16px}
+blockquote{margin:0;font-weight:500;flex:1}
+.quote-author,.stars,.status{font-size:14px;color:var(--muted)}
+#reviews .meta{font-size:15px}
+#demo{min-width:0}#demo summary{font-size:15px}
+#demo a{display:block;padding:9px 0;min-height:44px}
+.dark table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums;text-align:right}
+.dark th,.dark td{padding:12px 5px;border-bottom:1px solid #535358}
+.dark th:first-child{text-align:left}
+.dark caption{text-align:left;font-size:16px;padding:18px 0}
+.dark details p{margin:12px 0}.dark .links{margin-top:24px}
+.info ul{list-style:none;padding:0}.info li{padding:15px 0}.info li .status{float:right}
+.info li p{clear:both}.info h3{overflow-wrap:anywhere}
+#trust{margin-bottom:32px}#trust h2{font-size:23px}
+@media(max-width:780px){.grid{grid-template-columns:1fr}#reviews{padding:50px 0 0}
+.dark table{font-size:14px}#demo{margin-top:30px;text-align:left}}
+@media(max-width:360px){.dark table{table-layout:fixed;overflow-wrap:anywhere;font-size:13px}.dark th:first-child{width:43%}.dark td,.dark th{padding:8px 3px}.grid .card{padding:16px}}
+#clinging-v2{align-items:start;scroll-margin-top:16px}
+#clinging-v2 .stamp{font-size:13px;letter-spacing:.025em;margin-bottom:12px}
+#clinging-v2 details{margin-top:16px}
+#clinging-v2 details p{font-size:15px}
+#clinging-v2 figcaption{margin-top:14px}
+.ranks{margin:0;padding:0;list-style:none;counter-reset:place;color:#fff}
+.rank-key,.ranks li{display:grid;grid-template-columns:1.55fr repeat(2,1fr);gap:14px;align-items:center;text-align:right;padding:10px 8px;font-size:15px;font-variant-numeric:tabular-nums;border-bottom:1px solid #39393d}
+.rank-key{padding-top:0;color:#c4c6cb;font-size:14px}
+.rank-key span:first-child,.ranks b{text-align:left}
+.ranks b{font-weight:500}
+.ranks b:before{counter-increment:place;content:counter(place);display:inline-block;width:1.5em;color:#adaeb5}
+.ranks .ours{background:#27282b}
+.ranks .ours b,.ranks .ours span{font-weight:700}
+.ranks li>span{position:relative;padding-bottom:6px;line-height:1.3}
+.ranks li>span:before,.ranks li>span:after{content:"";position:absolute;bottom:0;left:0;width:100%;height:4px;background:#404146;border-radius:2px}
+.ranks li>span:after{width:calc(100% * var(--hits) / 60);background:#f5f5f7}
+.ranks li>span:last-child:after{background:#abb9c8}
+@media(max-width:960px){.rank-key,.ranks li{font-size:14px;padding-inline:4px;gap:8px}}
+@media(max-width:360px){.rank-key,.ranks li{font-size:13px;gap:6px;grid-template-columns:1.7fr repeat(2,1fr)}}
+header{max-width:1500px;margin:auto}
+.brand{font-size:21px}.brand img{width:29px}
+nav a[href="#benchmarks"]{display:inline-flex}
+.lang{color:white;background:var(--accent);min-height:38px;border:0}
+.hero{position:relative;min-height:clamp(650px,calc(100svh - 72px),910px);padding:54px 5% 114px}
+.hero :is(h1,.landing-rebus-headline){font-weight:550;letter-spacing:-.042em;line-height:1.12;font-size:clamp(38px,5vw,70px)}
+.hero :is(h1,.landing-rebus-headline):lang(ja){font-size:clamp(32px,4.9vw,62px);line-height:1.35}
+.mascot{height:1.28em;width:auto;vertical-align:-.28em;margin:0 .08em}
+.hero p{margin:34px auto 20px;font-size:clamp(16px,1.35vw,19px);line-height:1.65;max-width:27em}
+.store,.hero .dashboard{width:min(100%,400px)}
+.hero .dashboard{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:6px;font-size:15px;color:var(--accent)}
+.store{min-width:0;background:#0064d4;padding:12px 18px}
+.store:hover,.lang:hover{background:#004fa8}
+.down{position:absolute;bottom:24px;padding:0 20px;border-radius:99px;background:#fff;box-shadow:0 3px 18px #15171e12;color:var(--stage)}
+.band{background:#f5f5f7;padding:0}
+.app{display:block;width:100%;max-width:none}
+.copy{max-width:none;text-align:center;padding:76px 4% 0}
+.chapters{justify-content:center;margin:28px 0 4px;gap:8px}
+.scene{padding:74px max(6%,calc(50% - 485px));gap:8%;scroll-margin-top:0}
+.scene:nth-of-type(even){background:var(--paper)}
+.scene:nth-of-type(even) img{grid-column:2;grid-row:1}
+.scene h3{font-size:clamp(32px,3.6vw,52px);line-height:1.14;font-weight:550}
+.scene p{font-size:clamp(17px,1.35vw,20px);line-height:1.78}
+.scene img{max-height:min(74svh,610px);border:4px solid #242427;border-radius:42px;box-shadow:0 24px 54px -16px #15213733}
+#demo{width:min(90%,720px);margin:auto;text-align:left;border:none}
+#demo summary{font-size:17px}
+#reviews{padding:90px 0}
+#benchmarks{background:#f3f2ed;color:#34372f;--muted:#53564e;--line:#cdcec7}
+#benchmarks h2{font:400 clamp(38px,5.5vw,76px)/1.08 Georgia,serif;letter-spacing:-.04em}
+#benchmarks h2:lang(ja){font:500 clamp(31px,4vw,56px)/1.4 "Hiragino Mincho ProN","Noto Serif CJK JP",serif}
+#benchmarks .lead{font-size:19px;line-height:1.75}
+#benchmarks .chartrow,#benchmarks details,#benchmarks .links,.rank-key,.ranks li,.dark th,.dark td{border-color:var(--line)}
+.dark p,.dark figcaption,.rank-key,.ranks b:before,.dark small{color:var(--muted)}
+.ranks{color:#34372f}
+.ranks .ours{background:#e6e7de}
+.ranks li>span:before,.bar span{background:#d8d9d3}
+.ranks li>span:after,.bar i,.bar.primary i{background:#495d47}
+.ranks li>span:last-child:after{background:#806a8a}
+#archive{margin-bottom:20px}
+#archive .chartrow{border-top:none}
+#archive>summary{font-size:18px}
+#library{background:#f3f2ed;padding:0 5% 90px;scroll-margin-top:24px}
+#library>h2{font-size:clamp(28px,4vw,44px);font-weight:500;max-width:1280px;margin:0 auto 36px;color:#34372f}
+@media(max-width:780px){
+ .hero{min-height:clamp(560px,calc(100svh - 64px),820px)}
+ .hero p{max-width:23em}
+ .scene{display:flex;flex-direction:column-reverse;gap:30px;padding:58px 6%}
+ .scene img{margin:0;max-height:min(64svh,500px);border-radius:32px}
+ .scene h3{font-size:clamp(26px,6vw,36px)}
+ .scene p{font-size:16px}
+ .copy{padding-top:54px}
+ #reviews{padding:64px 0}
+ #library{padding-bottom:54px}
+ .chapters{gap:5px}
+}
+@media(max-width:500px){
+ header{font-size:14px}
+ .hero :is(h1,.landing-rebus-headline){font-size:10.7vw}
+ .hero :is(h1,.landing-rebus-headline):lang(ja){font-size:9vw}
+ .hero p{max-width:19em}
+ .lang{padding:0 13px}
+}
+@media(max-width:350px){.brand{font-size:16px;gap:4px}.brand img{width:23px}nav{gap:9px}.lang{padding:0 10px}}
+.mascot,.brand img{filter:drop-shadow(0 2px 3px #4544382b)}
+.hero .mascot{border-radius:50%;background:#f2eee7;object-fit:contain;width:1.12em;height:1.12em;vertical-align:-.17em}
+.reading-link{display:inline-block;margin-bottom:32px}.lead{margin-bottom:20px}
+.papers{--serif:Georgia,"Hiragino Mincho ProN","Noto Serif CJK JP","Yu Mincho",serif;--sans:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,"Hiragino Sans","Noto Sans JP",sans-serif;--rule:#cfd1c7;max-width:1280px;margin:auto;color:#3b3d37}
+.papers details{--ink:#35432e;--wash:#e8edde;scroll-margin-top:24px;border:none;padding:0}
+.papers details+details{margin-top:26px}
+.papers #twin-study{--ink:#5e372f;--wash:linear-gradient(105deg,#f6eadf,#f5e3d7,#f2e1dd)}
+.papers #manager-study{--ink:#3d2c4b;--wash:linear-gradient(105deg,#f4eef6,#efe6f2,#f3e9ee)}
+.papers details>summary{display:grid;grid-template-columns:minmax(0,1fr) 34%;gap:32px;align-items:center;padding:clamp(32px,4vw,56px) 5.6%;min-height:clamp(330px,31vw,450px);border:1px solid #40382c0e;border-radius:28px;color:var(--ink);background:var(--wash);font:400 22px/1.4 var(--serif);text-align:left;list-style:none;cursor:pointer}
+.papers details>summary:after{content:none}
+.papers .rp-art{display:block;width:100%;height:auto}
+.papers .rp-copy{display:block}
+.papers .rp-credit{display:block;font:500 14px/1.4 var(--sans);letter-spacing:.018em}
+.papers .rp-title{display:block;font:400 clamp(35px,4.5vw,66px)/1.04 var(--serif);letter-spacing:-.043em;text-wrap:balance;margin:20px 0 18px}
+.papers .rp-title:lang(ja){font-size:clamp(31px,3.6vw,50px);line-height:1.38;letter-spacing:-.025em;word-break:auto-phrase}
+.papers #manager-card .rp-title{font-size:clamp(45px,6.4vw,92px);line-height:1.08}
+.papers .rp-lead{display:block;font-size:clamp(18px,1.65vw,23px);text-wrap:pretty}
+.papers .rp-lead:lang(ja){font-size:clamp(16px,1.42vw,20px);line-height:1.7}
+.papers .rp-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:44px;gap:14px;font:500 14px/1.3 var(--sans);padding:10px 19px;border-radius:99px;background:var(--ink);color:white;margin-top:25px}
+.papers summary:hover .rp-toggle{box-shadow:0 0 0 3px #483a5321}
+.papers .rp-toggle:after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.papers details[open] .rp-toggle:after{transform:translateY(2px) rotate(225deg)}
+.papers details[open] .rp-toggle span:first-child,.papers details:not([open]) .rp-toggle span:last-child{display:none}
+.papers article{max-width:760px;margin:0 auto;padding:56px 0 60px;font:400 20px/1.62 var(--serif);text-align:left}
+.papers article:lang(ja){font-size:18px;line-height:1.9}
+.papers #manager-card article{font:400 16px/1.8 var(--sans)}
+.papers article h3{font:400 clamp(34px,4vw,54px)/1.09 var(--serif);letter-spacing:-.034em;margin:1.4em 0 .46em}
+.papers article h3:lang(ja){line-height:1.4;font-size:clamp(29px,3.3vw,42px)}
+.papers #manager-card h3{font-size:clamp(29px,3.25vw,42px)}
+.papers article h3:first-child{margin-top:0}
+.papers article p{font:inherit;color:inherit}
+.papers article>p:first-child{font-size:1.22em;line-height:1.53}
+.papers article>p:first-child:lang(ja){line-height:1.8}
+.papers table,.papers figure{margin:32px 0;font:400 15px/1.6 var(--sans);font-variant-numeric:tabular-nums}
+.papers table{border-collapse:collapse;width:100%;text-align:right}
+.papers :is(th,td){border-bottom:1px solid var(--rule);padding:12px 8px}
+.papers thead{background:#f8f7f3}
+.papers th{font-weight:500}
+.papers th:first-child,.papers #manager-card table{text-align:left}
+.papers #manager-card table{font-size:14px;overflow-wrap:anywhere}
+.papers #manager-card th:first-child{width:29%}
+.papers figure{border-block:1px solid var(--rule);padding:24px 0}
+.papers figure figcaption{font-size:16px;font-weight:600;color:var(--ink);margin:0 0 22px}
+.papers figure small{display:block;color:#53564e;margin-top:16px}
+.papers .rp-row{display:grid;grid-template-columns:20% 1fr 20%;gap:10px;align-items:center;color:var(--ink);padding:5px 0}
+.papers .rp-row svg,.papers .rp-bar{display:block;width:100%}
+.papers #manager-card .rp-row{grid-template-columns:39% 1fr 16%}
+.papers .rp-row>span:last-child{text-align:right}
+.papers .rp-axis,.papers .rp-legend{display:flex;justify-content:space-between;font-size:14px}
+.papers .rp-legend{margin-top:12px;flex-wrap:wrap;gap:10px}
+.papers footer{display:block;color:#53564e;font:400 14px/1.65 var(--sans);overflow-wrap:anywhere;margin-top:44px;padding:18px 0 0;border-color:var(--rule)}
+.papers footer a{display:inline;text-decoration:underline}
+.papers footer p{margin:0 0 12px}
+@media(min-width:960px){.papers figure{margin-inline:-28px;padding-inline:28px}}
+@media(max-width:720px){
+ .papers details>summary{grid-template-columns:1fr;text-align:center;padding:35px 6% 22px;border-radius:23px;gap:18px}
+ .papers .rp-art{width:60%;max-width:215px;justify-self:center}
+ .papers .rp-title{font-size:clamp(30px,8.9vw,44px);margin:16px 0}
+ .papers .rp-title:lang(ja){font-size:clamp(25px,7.2vw,34px)}
+ .papers #manager-card .rp-title{font-size:clamp(39px,11vw,60px)}
+ .papers article{padding:36px 0 28px;font-size:19px}
+ .papers article:lang(ja){font-size:17px}
+ .papers table{font-size:clamp(11px,3.2vw,14px)}
+ .papers :is(th,td){padding:10px 3px}
+ .papers figure{font-size:13px}
+ .papers .rp-axis,.papers .rp-legend{font-size:12px}
+ .papers .rp-row{gap:6px}
+}
+.papers .rp-axis span{flex:1;text-align:center}
+.papers .rp-axis span:first-child{text-align:left}
+.papers .rp-axis span:last-child{text-align:right}
 
-/* 3. Scroll-triggered section reveal via IntersectionObserver */
-var revs=document.querySelectorAll('.reveal');
-if('IntersectionObserver' in window&&!reduced){
-  var io=new IntersectionObserver(function(entries){
-    entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('is-visible');io.unobserve(e.target);}});
-  },{threshold:0.12,rootMargin:'0px 0px -40px 0px'});
-  revs.forEach(function(el){io.observe(el);});
-}else{revs.forEach(function(el){el.classList.add('is-visible');});}
+#gpu-v4{scroll-margin-top:20px;align-items:start}
+#gpu-v4 .stamp{font-size:13px;letter-spacing:.025em;margin-bottom:12px}
+#gpu-v4 summary{line-height:1.55}
+#gpu-v4 th,#gpu-v4 td{padding:9px 3px;font-size:14px;line-height:1.5}
+#gpu-v4 th:first-child{text-align:left;width:48%}
+#gpu-v4 .timing{font-size:13px;margin:0 0 10px}
+#gpu-v4 .rank-key,#gpu-v4 .ranks li{grid-template-columns:1.1fr .78fr 1.15fr;gap:6px;padding-inline:1px}
+#gpu-v4 .ranks li>span:last-child:after{width:var(--runtime)}
+#gpu-v4 figcaption{margin-top:14px}
+@media(max-width:420px){#gpu-v4 th,#gpu-v4 td,#gpu-v4 .rank-key,#gpu-v4 .ranks li{font-size:12px}#gpu-v4 th:first-child{width:40%}}
+/*board-css*/#surfaces,#leaderboard,.mb{--pine:#304d43;--ink:#202f29;--line:#d5dbd3;color:var(--ink);scroll-margin-top:12px}
+#surfaces{padding:clamp(48px,7vw,100px) 0}
+#surfaces h2,#leaderboard h2,.mb h1,.mb h2{font:400 clamp(38px,5.2vw,68px)/1.05 Georgia,serif;letter-spacing:-.047em;max-width:16em}
+:lang(ja):is(#surfaces,#leaderboard,.mb) :is(h2,h1){font:500 clamp(28px,4vw,52px)/1.4 "Hiragino Mincho ProN","Noto Serif CJK JP",serif;letter-spacing:-.03em}
+#surfaces .intro,#leaderboard .intro,.mb .intro{max-width:39em;font-size:clamp(16px,1.6vw,20px);margin:18px 0 28px;line-height:1.7}
+#surfaces .channels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 38px}
+.channels article{border-top:1px solid var(--line);padding:17px 0 0}
+.channels small,.mb .label,.mbrow small,.mb-caption{font-size:13px;letter-spacing:.025em;color:#4a6157;font-weight:550}
+.channels h3{font-size:clamp(21px,1.9vw,26px);margin:7px 0 11px;letter-spacing:-.035em}
+.channels p{font-size:16px;line-height:1.65}
+.channels a,.mb a,#leaderboard a{color:#255343;text-underline-offset:.24em}
+.channels a{display:inline-block;margin-top:10px}
+#surfaces .outcome{font-size:15px;line-height:1.7;border-top:1px solid var(--line);padding-top:18px;margin-top:32px}
+#leaderboard{background:#e9efe6;padding:clamp(48px,7vw,92px) 0}
+.mbrow{display:grid;grid-template-columns:1.6em minmax(115px,1.3fr) 2fr minmax(4.5em,auto);align-items:center;gap:14px;border-top:1px solid #304d4329;padding:10px 0;font:500 16px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.mbrow b{font-weight:550;text-align:right}
+.mbrow .rail{height:11px;background:#223a3210;border-radius:2px}
+.mbrow .rail i{display:block;height:100%;background:#6b8879;border-radius:2px}
+.mbrow[data-place="1"] .rail i{background:#214e40}
+.mbrow[data-place="1"]{font-weight:650}
+.mbrow em{font-style:normal;overflow-wrap:anywhere}
+.mb-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0}
+.mb-tabs button,.mb-tabs a{padding:10px 15px;border:1px solid #bac8bd;border-radius:32px;background:transparent;font-size:15px;font-weight:500;line-height:1.4;color:#233e34;cursor:pointer;min-height:44px;text-decoration:none}
+.mb-tabs button{font:inherit;font-size:15px}
+.mb-tabs button[aria-pressed=true],.mb-tabs a:hover{background:#224d3f;color:white}
+.mb-caption{margin:16px 0}
+.mbchart h3{font-size:clamp(22px,2.2vw,30px);margin:0 0 12px;letter-spacing:-.025em}
+.mbchart p,.mbchart figcaption{margin:10px 0 16px;font-size:15px;line-height:1.6;color:#44574c}
+.mbchart figcaption{margin-top:16px}
+.mb-chart-link{font-weight:600;display:inline-block;margin:14px 0 5px}
+#leaderboard .mbchart{margin:28px 0;max-width:900px}
+#leaderboard .mbchart[hidden]{display:none}
+#reviews .translation{font-size:13px;color:#51565d}
+header nav a[href="#leaderboard"]{display:inline-flex}
+@media(max-width:900px){#surfaces .channels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:780px){header nav a[href="#benchmarks"]{display:none}header nav{gap:11px}}
+@media(max-width:600px){
+ #surfaces .channels{grid-template-columns:minmax(0,1fr);gap:20px}
+ .mbrow{grid-template-columns:1.1em minmax(0,1fr) minmax(18%,.54fr) minmax(4.2em,auto);gap:7px;font-size:14px}
+ .mbrow .rail{height:8px}.mbrow small{font-size:12px}
+ .mb-tabs button,.mb-tabs a{font-size:14px;padding:9px 13px}
+ #leaderboard .mbchart{margin:20px 0}
+}
+@media(max-width:359px){header nav a[href="#leaderboard"]{font-size:12px}header nav{gap:7px}}
+#pathway{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:18px;padding-top:36px;align-items:stretch}
+#pathway a{display:grid;grid-template-columns:1fr auto;gap:6px;align-content:start;align-items:center;text-decoration:none;color:#254638;background:#edf2ea;border-radius:16px;padding:20px;white-space:normal;min-width:0}
+#pathway a:nth-child(2){background:#f2eee2;color:#674d2f}
+#pathway a:last-child{background:#f7ebe6;color:#7b4433}
+#pathway a:hover strong{text-decoration:underline;text-underline-offset:5px}
+#pathway svg{width:36px;height:36px;grid-column:2;grid-row:1;fill:none;stroke:currentColor;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+#pathway span{font-size:14px;font-weight:500;line-height:1.55}
+#pathway strong{font:500 clamp(22px,2.5vw,33px)/1.2 Georgia,serif;letter-spacing:-.04em}
+#pathway strong,#pathway span:last-child{grid-column:1/-1}
+.mbrow .detail{display:block;font-size:12px;line-height:1.45;padding-top:4px}
+@media(max-width:760px){
+ #pathway{grid-template-columns:1fr;gap:8px}
+ #pathway a{padding:14px 18px;grid-template-columns:42px 1fr;gap:2px 10px}
+ #pathway svg{grid-column:1;grid-row:1/4;width:31px}
+ #pathway span,#pathway strong,#pathway span:last-child{grid-column:2}
+ #pathway span{font-size:13px}
+}
+#countries{max-width:900px;scroll-margin-top:28px;margin:38px 0 0;padding:28px 0 0;border-top:1px solid #a9bab0;line-height:1.55;font-variant-numeric:tabular-nums}
+#countries [hidden]{display:none!important}
+#countries .wvs-eyebrow{font-size:13px;color:#425e52;font-weight:600;letter-spacing:.025em;margin:0}
+#countries #wvs-title{font-size:clamp(23px,3vw,34px);line-height:1.32;letter-spacing:-.025em;margin:8px 0 12px}
+#countries .wvs-lead{max-width:47em;margin:12px 0;font-size:16px}
+#countries .wvs-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;margin:18px 0 16px;font-size:15px;font-weight:600}
+#countries :is(input,select){min-width:0;max-width:100%;width:17em;padding:8px 12px;border:1px solid #718d7f;border-radius:10px;min-height:44px;background:#fff;color:#202f29;font:inherit;font-weight:400;font-size:16px}
+#countries :focus-visible{outline:3px solid #0064d4;outline-offset:2px}
+#countries select{cursor:pointer}
+#countries .wvs-score{font-size:15px;margin:15px 0 8px;color:#314f43}
+#countries ol{padding:0;margin:0;list-style:none}
+#countries .wvs-bar{display:grid;grid-template-columns:1.5em minmax(12em,1.3fr) 2fr 4.1em;align-items:center;gap:12px;border-top:1px solid #304d4329;padding:10px 0;font-size:16px;line-height:1.4}
+#countries .wvs-bar>span:first-child{font-size:14px;color:#425e52}
+#countries .wvs-bar b,#countries .wvs-bar strong{font-weight:500;overflow-wrap:anywhere}
+#countries .wvs-bar strong{text-align:right}
+#countries .wvs-track{height:10px;background:#304d4314;border-radius:2px}
+#countries .wvs-track i{display:block;height:100%;background:#6b8879;border-radius:2px}
+#countries [data-rank="1"] .wvs-track i{background:#214e40}
+#countries [data-rank="1"] :is(b,strong){font-weight:700}
+#countries .wvs-notes{margin:12px 0;max-width:55em;font-size:14px;color:#42574c;line-height:1.65}
+#countries .wvs-notes span{display:block;margin-top:5px}
+#countries .wvs-more{display:inline-block;font-weight:600;padding:9px 0}
+#countries .wvs-window{position:relative;overflow:auto;max-height:min(60vh,31rem);border:1px solid #c4cfc6;border-radius:10px;isolation:isolate}
+#countries .wvs-window th{white-space:normal;vertical-align:bottom;line-height:1.35}
+#countries .wvs-window thead th{min-width:95px;background:#e4ebe1}
+#countries .wvs-window thead th:first-child{min-width:125px;z-index:3}
+#countries .wvs-window tbody th{background:#faf9f5;top:auto;font-weight:550}
+#countries .wvs-window tbody tr:hover>*{background:#eef2ec}
+#countries .wvs-window strong{display:inline-block;background:#d5e7d9;border-radius:4px;color:#123f31;padding:2px 5px;margin:-2px -5px}
+#countries .wvs-sr{position:absolute;clip-path:inset(50%);height:1px;width:1px;white-space:nowrap;overflow:hidden}
+@media(max-width:560px){
+ #countries .wvs-bar{grid-template-columns:1em minmax(0,1fr) 4em;gap:5px 10px;font-size:14px}
+ #countries .wvs-track{grid-column:2/-1;grid-row:2;height:6px}
+ #countries .wvs-controls label{flex-basis:100%}
+ #countries :is(select,input){width:auto;flex:1 1 55%}
+ #countries .wvs-window thead th:first-child,#countries .wvs-window tbody th{min-width:100px}
+}
+.m4check{margin:32px 0 0;padding:clamp(18px,3vw,32px);background:#fffaf1;border-radius:16px;line-height:1.65}
+.m4check h3{font-size:clamp(21px,2vw,28px);line-height:1.4;margin:6px 0}
+.m4check p{font-size:16px;margin:10px 0}
+.m4check small{font-weight:600;color:#694729}
+.ex-study{margin:36px 0;padding:clamp(14px,3vw,32px);background:#eff3ee;border-radius:18px;line-height:1.65;scroll-margin-top:48px}
+.ex-study h3{font-size:clamp(21px,2vw,28px);line-height:1.42;margin:6px 0}
+.ex-study h4{font-size:15px;margin:14px 0 10px}
+.ex-study p{font-size:16px;max-width:54em;margin:14px 0}
+.ex-study p.ex-note,.ex-study small{font-size:13px;color:#455e53}
+.ex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 40px}
+.ex-row{display:grid;grid-template-columns:8.2em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:clamp(12px,2vw,15px);margin:9px 0;font-variant-numeric:tabular-nums}
+.ex-row>div{background:#dfe7de;border-radius:4px}
+.ex-row i{background:#336551;display:block;height:15px;border-radius:4px}
+.ex-row[data-policy=silent] i{background:#8a6a45}
+.ex-row b{text-align:right}
 
-/* 4. Interactive Cinema Stage chapter switcher */
-var btns=document.querySelectorAll('.chapter-btn');
-var cards=document.querySelectorAll('.video-card');
-btns.forEach(function(btn,i){
-  btn.addEventListener('click',function(){
-    btns.forEach(function(b,bi){b.setAttribute('aria-pressed',bi===i?'true':'false');});
-    cards.forEach(function(c,ci){
-      c.classList.toggle('is-active',ci===i);
-      var v=c.querySelector('video');
-      if(v&&ci===i){try{v.currentTime=0;v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){});}catch(err){}}
-    });
-  });
-});
-})();</script>
+.site-arm{margin:20px 0;font-size:clamp(13px,1.5vw,16px);font-variant-numeric:tabular-nums}
+.site-arm>div,#risk-output>div{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.site-arm .arm-meter{margin:7px 0 8px;background:#dfe7de;border-radius:5px}
+.arm-meter i{display:block;background:#315f4b;border-radius:5px;height:14px}
+.site-arm b,.site-arm strong{font-size:clamp(16px,1.8vw,19px)}
+.miss-input input{display:block;width:100%;accent-color:#305744;min-height:40px;margin:2px 0 8px;cursor:pointer}
+#risk-output>div{border-bottom:1px solid #c7d6c7;padding:6px 0;font-variant-numeric:tabular-nums}
+/*end-board-css*/
+#let-go{display:grid;grid-template-columns:minmax(220px, .75fr) 1.25fr;gap:clamp(28px,6vw,92px);align-items:center;padding-bottom:clamp(56px,8vw,116px);text-align:left;scroll-margin-top:80px;color:#20362e}
+#let-go img{width:100%;height:auto;display:block;border-radius:18px;max-height:580px;object-fit:cover}
+#let-go h2{font:400 clamp(34px,4vw,58px)/1.14 Georgia,serif;letter-spacing:-.035em;text-wrap:balance;margin:13px 0 18px}
+#let-go:lang(ja) h2{font:500 clamp(28px,3.6vw,48px)/1.4 "Hiragino Mincho ProN",serif;letter-spacing:0}
+#let-go small{font-size:14px;color:#50665a}
+#let-go p{font-size:17px;line-height:1.7;margin:12px 0}
+#let-go a{display:inline-block;padding:13px 22px;background:#254c40;color:white;border-radius:30px;text-decoration:none;margin:8px 0 22px}
+#let-go .guide-link{background:transparent;color:#254c40;text-decoration:underline;text-underline-offset:4px;padding-inline:10px}
+#let-go a:not(.guide-link):hover{background:#14382d}
+#let-go .study{border-top:1px solid #c3cfc6;padding:18px 0}
+#let-go h3{font-size:17px;font-weight:600}
+#let-go .study p{font-size:15px}
+#let-go .compare{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center;font-size:15px}
+#let-go .compare span{padding:10px 6px;background:#f5e6d9;border-radius:8px}
+#let-go .compare b{grid-column:1/-1;background:#e1eee6;padding:10px;border-radius:8px}
+@media(max-width:680px){#let-go{grid-template-columns:1fr}#let-go img{height:240px;object-position:50% 46%}}
+.mission-top{max-width:720px;margin:0 auto clamp(34px,6vw,82px)}
+.mission-top .mission-kicker{font-size:12px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;margin:0 0 8px}
+.mission-top .mission-brief{max-width:51ch;margin:13px auto}
+.mission-ways{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 18px}
+.mission-ways a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}
+.hero .landing-rebus-headline{margin:0}
+.public-values{padding-block:clamp(16px,4vw,40px)}
+.public-values .proof,.public-recognition ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px}
+.public-values .proof{grid-template-columns:repeat(3,minmax(0,1fr))}
+.public-values .card{min-width:0}
+.public-recognition{padding-bottom:24px}
+.public-recognition h2{font-size:clamp(18px,2.6vw,25px)}
+.public-recognition ul{padding-inline-start:1.3em}
+@media(max-width:620px){.public-values .proof,.public-recognition ul{grid-template-columns:minmax(0,1fr)}}
+</style></head>
+<body>
+<header><a href="/ja" class="brand"><img src="/home/mascot.png" alt="">アニッチャ</a>
+<nav><a href="#surfaces">活動</a><a href="#leaderboard">ランキング</a><a href="#app">アプリ</a><a href="#benchmarks">研究</a><a href="/blog">記事</a><a class="lang" lang="en" href="/en">English</a></nav></header>
+<main>
+<section class="hero">
+<div class="mission-top">
+<p class="mission-kicker">私たちの使命</p>
+<h1 id="mission-title">苦しみを終わらせる。</h1>
+<p class="mission-brief">人が執着を手放せるように、できることを探っています。iPhoneでの対話だけでなく、舞台のお笑い、ゲーム、そして、いつ声をかけ、いつ見守るべきかを調べる研究にも取り組んでいます。</p>
+<div class="mission-ways"><a href="#surfaces">取り組みを見る</a><a href="#let-go">ゲームで遊ぶ</a></div>
+</div>
+<h2 class="landing-rebus-headline">アニッチャと<img class="mascot" src="/home/mascot.png" alt="" width="473" height="640"><br>執着を手放す。</h2>
+<p>昨日の一言が、まだ頭から離れない。<br>そんなとき、少し話してみませんか。</p>
+<a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_ja&amp;pt=93486075&amp;mt=8">iPhoneで試す <span aria-hidden="true">→</span></a>
+<a class="dashboard" href="/open/">介入の状況を見る <span aria-hidden="true">→</span></a>
+<a class="down" href="#surfaces">チャットから舞台まで <span aria-hidden="true">↓</span></a>
+</section>
+<section class="public-values wrap" id="values" aria-labelledby="values-heading">
+<h2 id="values-heading">私たちの文化</h2>
+<div class="proof">
+<article class="card"><h3>One Flesh</h3><p>人もエージェントも、一人が得た学びを全員で使えるようにします。誰か一人の担当だからと切り離さず、チーム全体で結果に責任を持ちます。</p><p>引き継ぐときは、何を決めたかだけでなく、その根拠と次に誰が何をするかも残します。受け取っただけで完了にせず、失敗があれば隠さず、一緒に直します。</p></article>
+<article class="card"><h3>Learn Deeply. Build Further.</h3><p>再発明は罪。ゼロから作る前に、すでにうまくいっている方法を探し、なぜ機能するのかまで学びます。</p><p>使える方法や道具は再利用し、足りない部分だけをつくります。うまくいかなければ最初の案に固執せず、証拠を見直して方向を変え、その学びも共有します。</p></article>
+<article class="card"><h3>特定の人や端末に頼らない</h3><p>ゼロパーソンは、特定の人や端末がいなくても仕事が止まらないようにする運用上の目標です。エージェントが分担し、進捗と判断の根拠を引き継げるようにします。</p><p>人の確認がすでに不要という意味ではありません。人が判断の根拠を確かめ、誤りがあれば止めたり正したりできるようにし、必要な承認は残します。</p></article>
+</div>
+</section>
+<section class="public-recognition wrap" id="backed" aria-labelledby="backed-heading">
+<h2 id="backed-heading">採択・参加プログラム</h2>
+<ul><li><a href="https://www.jetro.go.jp/services/j-starx/global_bootcamp_kyushu2.html">JETRO J-StarX Global Bootcamp Series in Kyushu</a> · 創業者が国内ブートキャンプに採択</li><li><a href="https://futureagi.com/startups/">Future AGI for Startups</a> · 参加承認</li></ul>
+</section>
+<!--board-start--><nav id="pathway" class="wrap" aria-label="アニッチャの仕組み"><a href="#model"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M3 24h7l5-12 7 24 7-29 6 22 5-5h6"/></svg><span>モデル</span><strong>Manager</strong><span>聞く、笑わせる、待つ。</span></a><a id="leaderboard" href="/managerbench/ja"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12h32M6 24h20M6 36h12"/></svg><span>評価</span><strong>ManagerBench</strong><span>行動予測と声をかけるタイミングを比較。<br><b>モデルを比較する →</b></span></a><a href="#surfaces"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 9h31v20H20L9 38v-9H5ZM13 18h1m7 0h1m7 0h1M36 17h7v20h-3v6l-9-6h-8"/></svg><span>介入</span><strong>Anicca</strong><span>iPhoneから舞台まで。</span></a></nav><section id="surfaces" class="wrap"><p class="kicker">アニッチャの活動</p>
+<h2>手のひらの対話から、<br>舞台の笑いまで。</h2>
+<p class="intro">笑うと、さっきまでの悩みが少し遠くなる。話を聞いてほしいだけの日もある。アニッチャがその違いを見分けられるよう、Managerを育てています。</p>
+<div class="channels"><article data-channel="chat" data-stage="live"><small>App Storeで公開中</small><h3>iPhoneでの対話</h3><p>昨日の一言が頭を離れないときに、少し話す。そっとしておく。そのあと、考えから離れやすくなったかを確かめます。</p><a href="#app">4つの画面を見る</a></article><article data-channel="stage" data-stage="published"><small>実演・映像公開中</small><h3>舞台でのコント</h3><p>「詐欺電話」は人間と音声AIの掛け合いです。12月15日時点で動画は64回再生。出演した音声AIはChatGPT Voiceです。</p><a href="https://www.youtube.com/watch?v=DUs8cyg9I7k">コントを見る・3分34秒</a></article><article data-channel="stream" data-stage="pilot"><small>Twitch・YouTube・試験配信</small><h3>AIとライブ配信</h3><p>相方の振りを拾い、笑いを返し、話が重なったら譲る。日本語の合成会話でManager v2が両方を正しく判断できたのは24組中2組でした。</p><p>配信時間外は録画をどうぞ。</p><div style="display:flex;flex-wrap:wrap;gap:0 1em"><a href="https://www.twitch.tv/anicca_ai_live">Twitch</a><a href="https://www.youtube.com/channel/UCFGkrtiSTni-AZ9DUY6Q5EA/streams">YouTubeのライブと録画</a><a href="https://www.twitch.tv/anicca_ai_live/videos">Twitchの録画</a></div><a href="https://www.youtube.com/watch?v=AxYXImQY-2o">配信の録画を見る</a>
+<iframe title="配信を見たあとの振り返り" sandbox="allow-scripts" style="display:block;width:100%;height:190px;border:0;margin-top:18px" srcdoc="<!doctype html>
+<html lang='ja'><meta http-equiv='Content-Security-Policy' content=&quot;default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'&quot;>
+<style>
+body{margin:0;font:15px/1.6 system-ui;color:#202f29}
+p{margin:0 0 10px}
+button{font:inherit;color:#255343;background:transparent;border:1px solid #718b7e;border-radius:8px;min-height:44px;padding:6px 10px;cursor:pointer}
+#start{background:#255343;color:white}
+#choices div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#stop{border:0;text-decoration:underline}
+</style>
+<div id='intro'>
+<p>視聴後、やりたかったことに戻れたか、10分後にここで振り返れます。回答は保存も送信もしません。</p>
+<button id='start'>10分後に振り返る（任意）</button>
+</div>
+<div role='status'>
+<p id='waiting' hidden>このタブを残して、好きなことへ。10分たったらここに質問が出ます。再読み込みで終了します。</p>
+<div id='choices' hidden>
+<p>やりたかったことに戻れましたか？</p>
+<div><button>戻れた</button><button>まだ</button><button>つらくなった</button><button>答えない</button></div>
+</div>
+</div>
+<button id='stop' hidden>やめる</button>
+<script>
+const intro = document.getElementById('intro');
+const start = document.getElementById('start');
+const waiting = document.getElementById('waiting');
+const choices = document.getElementById('choices');
+const stop = document.getElementById('stop');
+let deadline, timer;
+function check() {
+  if (!deadline) return;
+  clearTimeout(timer);
+  const left = deadline - Date.now();
+  if (left > 0) timer = setTimeout(check, left);
+  else {
+    waiting.hidden = true;
+    choices.hidden = false;
+  }
+}
+start.onclick = () => {
+  deadline = Date.now() + 600000;
+  intro.hidden = true;
+  waiting.hidden = stop.hidden = false;
+  check();
+};
+document.addEventListener('visibilitychange', check);
+stop.onclick = () => {
+  clearTimeout(timer);
+  deadline = undefined;
+  waiting.hidden = choices.hidden = stop.hidden = true;
+  intro.hidden = false;
+};
+choices.onclick = event => {
+  if (event.target.tagName === 'BUTTON') stop.onclick();
+};
+</script>"></iframe>
+</article><article data-channel="audio" data-stage="planned"><small>番組を企画中</small><h3>ラジオとポッドキャスト</h3><p>リスナーの悩みを一つ取り上げ、寄り添う返しと、少し笑える返しを試す企画です。どちらも役に立たなかったという声も集めます。</p><a href="/managerbench/ja#comedy">笑いの評価を見る</a></article><article data-channel="social" data-stage="published"><small>TikTok・YouTube</small><h3>SNSとショート動画</h3><p>日本語のTikTok投稿は12月13日時点で630回閲覧、保存3件。次に知りたいのは、画面を閉じたあとに何を実践できたかです。</p><a href="https://www.tiktok.com/@anicca.jp/photo/7718371198517660948">投稿を見る</a></article><article data-channel="teams" data-stage="research"><small>研究・AIエージェントと広告</small><h3>企業と公共サービス</h3><p>企業や自治体が案内を送る前に、誰に届くと役立ち、誰には負担になるか。送る相手を選ぶ方法を、無作為に届ける場合と比べます。</p><a href="/managerbench/ja#offer-words">通知の研究を見る</a></article></div>
+<p class="outcome">私たちが確かめたいのは、働きかけがある場合とない場合で、苦しさや執着がどれだけ変わるか。つらくなった人も含めて比べます。再生数や星の数からは分からず、軽減の幅はまだ確認できていません。</p></section><script>
+(() => {
+  const charts = new Set(["jp", "kr", "us", "direct", "sample1", "sample2", "sample3", "humans", "teams", "steps-ab", "offer-ab", "steps-words", "offer-words", "comedy", "regret", "clinging", "gpu", "turn", "life", "net", "tides", "work", "tutor", "um", "individual", "distribution", "hbb", "simbench", "socsci", "eq-humor", "tact", "reach", "fdb_pause_syn", "fdb_pause_candor", "fdb_bc_tor", "fdb_bc_freq", "fdb_bc_jsd", "fdb_turn_tor", "fdb_turn_latency", "fdb_interrupt_tor", "fdb_interrupt_relevance", "fdb_interrupt_latency", "wvs66", "paired"]);
+  const sections = new Set(['matched-pilot','choice-study','push-pull','countries','manager-check','wvs-title']);
+  function followBookmark() {
+    const id = location.hash.slice(1);
+    const chart = id.startsWith('home-') && charts.has(id.slice(5));
+    const target = chart ? id.slice(5) : id === 'wvs-pick' ? 'countries' : sections.has(id) ? id : '';
+    if (target) location.replace('/managerbench/ja#' + target);
+  }
+  addEventListener('hashchange', followBookmark);
+  followBookmark();
+})();
+</script><!--board-end-->
+<section id="let-go" class="wrap" aria-labelledby="river-heading">
+<img src="/home/let-go.jpg" width="720" height="1280" loading="lazy" alt="夕暮れの川に花びらが浮かび、鳥居のそばで小鳥が光るゲーム画面">
+<div><small>ブラウザゲーム　／　英語・登録不要　·　The World You Cannot Keep</small>
+<h2 id="river-heading">指を離すと、川に道ができる。</h2>
+<p>画面を長押しすると、光る小鳥が近づきます。輪が満ちたら指を離してください。花びらの道を進みながら、つなぎとめようとした指の力に気づけるでしょうか。</p>
+<a href="https://anicca-let-go.successfulaloes64.chatgpt.site/" referrerpolicy="no-referrer">川で遊ぶ</a> <a class="guide-link" href="/let-go/">比較を図で試す</a>
+<div class="study"><h3>遊んだあと、気持ちは変わる？</h3>
+<p>普通に遊ぶだけで回答は送られません。端末内の振り返りとは別に、18歳以上の希望者が任意で比較に参加できます。</p>
+<div class="compare"><b>考えの離れにくさ・苦しさを各0–4で回答</b>
+<span>↙　すぐ遊ぶ</span><span>30秒待つ　↘</span>
+<b>約30秒後に同じ2問に回答</b></div>
+<p>どちらになるかは無作為に決まります。待った人もあとで遊べます。改善・変化なし・悪化と未回答を分けて比べます。日常での効果はまだ分かりません。</p></div></div></section>
+<section class="band" id="app">
+<div class="app wrap">
+<div class="copy"><p class="kicker">アニッチャの実画面</p><h2>考え込んだら。</h2>
+<div class="chapters">
+<a class="chapter-btn" href="#scene-welcome">はじめに</a>
+<a class="chapter-btn" href="#scene-interview">面談</a>
+<a class="chapter-btn" href="#scene-home">今日</a>
+<a class="chapter-btn" href="#scene-future">30日後</a>
+</div></div>
+<article class="scene" id="scene-welcome"><img src="/home/real-welcome-ja.webp" width="603" height="1311" alt="アニッチャのウェルカム画面"><div><h3>ひとりで抱え込む夜に。</h3><p>「あの言い方でよかったかな」。答えが出ない夜は、今気になっていることを一つだけ、言葉にしてみてください。</p></div></article>
+<article class="scene" id="scene-interview"><img loading="lazy" decoding="async" src="/home/real-interview-ja.webp" width="603" height="1311" alt="短い面談を始める画面"><div><h3>あなたのことを、少しずつ。</h3><p>短い面談で、どんなときに考え込むのかを振り返ります。話したいところから始めてください。</p></div></article>
+<article class="scene" id="scene-home"><img loading="lazy" decoding="async" src="/home/real-home-ja.webp" width="603" height="1311" alt="今日の行動を選べるホーム画面（表示名は撮影例）"><div><h3>小さなことを、一つだけ。</h3><p>誰かの返信を何度も確かめたくなったら。水を飲む、顔を洗う。今できそうなことを自分で選びます。</p></div></article>
+<article class="scene" id="scene-future"><img loading="lazy" decoding="async" src="/home/real-future-ja.webp" width="603" height="1311" alt="30日後の予測例。実測結果ではありません"><div><h3>別の過ごし方を想像する。</h3><p>習慣を変えたら、30日後はどうなるでしょう。画面のグラフと数字はシミュレーションの例です。実際の改善率を示すものではありません。</p></div></article>
+<details id="demo"><summary>4つの操作を動画で見る（MP4）</summary><a href="/videos/sns-ux-01-onboarding-ja.mp4">01 · チェックイン</a><a href="/videos/sns-ux-03-home-chat-ja.mp4">02 · ホームとチャット</a><a href="/videos/sns-ux-04-interview-growth-ja.mp4">03 · 面談</a><a href="/videos/sns-ux-05-future-sim-ja.mp4">04 · シミュレーション</a></details>
+</div></section>
+<section id="reviews"><div class="wrap"><p class="kicker">ユーザーの声</p><h2>App Store 4.53★（49件の実評価）。</h2><p class="sub">日本のApp Storeから星5のレビューを3件紹介します。評価は2026年12月13日時点です。</p><div class="grid"><article class="card"><div class="stars">★★★★★</div><blockquote lang="ja">こういうアプリがほしかった！優しく寄り添ってくれるので、とても落ち着きます。</blockquote><div class="quote-author">App Store · JPN · 2026-11-23 · 5★</div></article>
+<article class="card"><div class="stars">★★★★★</div><blockquote lang="ja">行動を変えるのにぴったりです</blockquote><div class="quote-author">App Store · JPN · 2026-11-15 · 5★</div><p class="translation">英語から翻訳</p></article>
+<article class="card"><div class="stars">★★★★★</div><blockquote lang="ja">ただ通知してくれるだけじゃなくて、やれるように誘導してくれるのがめっちゃいい！</blockquote><div class="quote-author">App Store · JPN · 2025-12-01 · 5★</div></article>
+</div></div></section>
+<section class="dark" id="benchmarks"><div class="wrap">
+<p class="kicker">ManagerBench · BehaviorBench</p>
+<h2 id="model">アニッチャはどう返事を選ぶ？</h2>
+<p class="lead">iPhoneのアニッチャはManagerに返答を求めます。次版の通常チャットでは、Managerが返答案2つと沈黙を比較し、助けになるか、負担にならないかを予測します。旧版や一部のコメディには比較を通らない経路があり、公開版の全会話での動作は確認できていません。</p>
+<p class="lead">AniccaWorldで反応をシミュレーションし、ManagerBenchで予測と実際の選択や事前に決めた基準を照合します。評価結果はManagerBenchで確認できます。アプリで苦しさが軽くなったかは別に確かめます。</p><a class="reading-link" href="#library">研究記事とモデルカードを読む ↓</a>
+<div class="chartrow" id="clinging-v2">
+<div><p class="stamp">ClingingBench v2 · <time datetime="2026-12-14">2026-12-14</time></p>
+<h3 id="clinging-title">声をかける？ そっとしておく？</h3><p>60の場面で、声をかけるか見守るかを比べました。Manager v2は54問で基準と一致し、7モデル中3位。首位のMIMESIS-9Bとは2問差でした。</p>
+<p>Aniccaが設問を作り、自社モデルも採点しました。人の苦しさが減ったかは未測定です。</p></div>
+<figure id="clinging-v2-results" aria-labelledby="clinging-title">
+<div class="rank-key" aria-hidden="true"><span>モデル</span><span>判断一致</span><span>文面通過</span></div>
+<ol class="ranks" role="list">
+<li><b>MIMESIS-9B</b><span style="--hits:56"><i class="sr-only">判断一致 </i>56/60</span><span style="--hits:33"><i class="sr-only">文面通過 </i>33/60</span></li>
+<li><b>Qwen3-4B</b><span style="--hits:55"><i class="sr-only">判断一致 </i>55/60</span><span style="--hits:55"><i class="sr-only">文面通過 </i>55/60</span></li>
+<li class="ours"><b>Manager v2</b><span style="--hits:54"><i class="sr-only">判断一致 </i>54/60</span><span style="--hits:59"><i class="sr-only">文面通過 </i>59/60</span></li>
+<li><b>OSim-8B</b><span style="--hits:53"><i class="sr-only">判断一致 </i>53/60</span><span style="--hits:60"><i class="sr-only">文面通過 </i>60/60</span></li>
+<li><b>Halo v3</b><span style="--hits:40"><i class="sr-only">判断一致 </i>40/60</span><span style="--hits:60"><i class="sr-only">文面通過 </i>60/60</span></li>
+<li><b>UserLM-8B</b><span style="--hits:35"><i class="sr-only">判断一致 </i>35/60</span><span style="--hits:40"><i class="sr-only">文面通過 </i>40/60</span></li>
+<li><b>MIMESIS-4B</b><span style="--hits:34"><i class="sr-only">判断一致 </i>34/60</span><span style="--hits:11"><i class="sr-only">文面通過 </i>11/60</span></li>
+</ol>
+<figcaption>判断は基準に一致した数、文面は長さと禁止表現の検査を通った数です。判断が違っても文面検査は通る場合があります。UserLMの無効出力4件は両方で不合格です。
+<details><summary>採点方法と実行条件</summary>
+<p>反すう、他人との比較、AI依存、見守り、行動の開始、睡眠を英語で各10問。旧18問版と16問の文面が重複します。少数の回答で順位は変わり得ます。</p><p>7モデルともClingingBench v2、r3、CPU、GGUF Q4_K_M、温度0、思考オフ指定、JSON文法制約、上限512トークン。CPUの機種や会話テンプレートは異なります。</p><p>Manager v2、Halo v3、Qwen3-4Bは社内で実行し、他の4モデルはGitHub Actions（49223538674）で実行しました。ManagerとHaloは量子化したQwen3に追加学習の重みを適用した検証版です。別の上限256トークンの試験では、Manager v2の無効出力はJSON文法制約なしで60件、ありで0件でした。</p></details></figcaption></figure></div>
+<div class="chartrow" id="clinging-v2-gpu">
+<div><p class="stamp">ClingingBench v2 · <time datetime="2026-12-15">2026-12-15</time></p>
+<h3 id="clinging-gpu-title">GPU で学習した Manager v4</h3><p>60 のシナリオで、LoRA 学習した Manager v4 は「送る／控える」の判断を 54 回一致させました。学習元の同じ Qwen3-4B は 55 回でした。</p>
+<p>シナリオは当社が作成し、自社モデルをベースモデルと同じ条件で採点しました。苦しさの軽減は測定していません。</p></div>
+<figure id="clinging-v2-gpu-results" aria-labelledby="clinging-gpu-title">
+<div class="rank-key" aria-hidden="true"><span>モデル</span><span>判断</span><span>文章</span></div>
+<ol class="ranks" role="list">
+<li><b>Qwen3-4B base</b><span style="--hits:55"><i class="sr-only">判断 </i>55/60</span><span style="--hits:60"><i class="sr-only">文章 </i>60/60</span></li>
+<li class="ours"><b>Anicca Manager v4</b><span style="--hits:54"><i class="sr-only">判断 </i>54/60</span><span style="--hits:60"><i class="sr-only">文章 </i>60/60</span></li>
+</ol>
+<figcaption>「判断」は答え合わせの一致数です。「文章」は判断に関係なく、長さ・表現・JSON のチェックを通過した件数です。両モデルとも無効出力は 0 件でした。
+<details><summary>検証方法</summary>
+<p>上の ClingingBench v2 と同じ 60 シナリオを、別の条件で評価しました: bf16 GPU（Hugging Face PEFT）、temperature 0、thinking 無効、JSON 文法なし、256 トークン上限。Manager アダプタは Qwen3-4B-Instruct-2507 を JSON 保全 SFT で学習しました。以前の plain-text アダプタ（craving-v3）は JSON 文法なしでは 60 件中 0 件しか有効でなかったのに対し、本アダプタは無効 0 件でした。結果はこのビルドに限ります。</p></details></figcaption></figure></div>
+<div id="gpu-v4" class="chartrow">
+<div><p class="stamp">ClingingBench v2 · GPU · <time datetime="2026-12-15">2026-12-15</time></p>
+<h3 id="gpu-title">追加学習で判断は変わったか。</h3><p>同じ60場面で、追加学習前のQwen3は55件、Manager v4は54件で基準と一致しました。差が出たのは行動を始める手助けの項目です。</p><p>Manager v4は応答にも時間がかかりました。どちらのモデルでも、利用者の苦しさが減ったかは測っていません。</p></div>
+<figure aria-labelledby="gpu-title"><div class="rank-key" aria-hidden="true"><span>モデル</span><span>判断一致</span><span>推論時間</span></div>
+<ol class="ranks" role="list"><li><b>Qwen3-4B</b><span style="--hits:55"><i class="sr-only">判断一致 </i>55/60</span><span style="--runtime:40.552%"><i class="sr-only">推論時間の中央値 </i>405.52 ms</span></li>
+<li><b>Manager v4</b><span style="--hits:54"><i class="sr-only">判断一致 </i>54/60</span><span style="--runtime:73.509%"><i class="sr-only">推論時間の中央値 </i>735.09 ms</span></li>
+</ol>
+<figcaption>左は基準に一致した判断の数。右は推論時間の中央値で、棒の範囲は0〜1,000ミリ秒です。短いほど高速です。通話の待ち時間は含みません。</figcaption>
+<details><summary>6項目の内訳と実行条件</summary>
+<table><thead><tr><th scope="col">場面</th><th scope="col">Qwen3</th><th scope="col">Manager v4</th></tr></thead><tbody><tr><th scope="row">反すう</th><td>9/10</td><td>9/10</td></tr><tr><th scope="row">他人との比較</th><td>10/10</td><td>10/10</td></tr><tr><th scope="row">AIへの依存</th><td>9/10</td><td>9/10</td></tr><tr><th scope="row">声をかけずに見守る</th><td>8/10</td><td>8/10</td></tr><tr><th scope="row">行動を始める</th><td>10/10</td><td>9/10</td></tr><tr><th scope="row">睡眠を守る</th><td>9/10</td><td>9/10</td></tr></tbody></table>
+<p>英語の自社設問を各10件。両モデルをNVIDIA L4上で実行しました。r3、BF16、上限256トークン、貪欲法、JSON文法の強制なし。無効出力は両方0件。上のCPU試験とは実行条件が異なるため、順位を分けています。</p></details></figure></div>
+<details id="archive"><summary>過去の実験とその限界</summary><div class="chartrow"><div><h3>訪問確率の予測</h3>
+<p>GPTの有効回答は4/8件、Manager v1とGrokは各8件。テスト全体の訪問率は12.9%ですが、ここでは訪問と未訪問を同数ずつ選びました。この結果で順位は決められません。Manager v1は重みが残っておらず、再測定できていません。</p></div>
+<figure><p>Brierスコア・小さいほど良い</p>
+<div class="bar primary"><span style="background:none">Manager v1</span><span><i style="--v:76.6%"></i></span><b>0.383</b></div>
+<div class="bar"><span style="background:none">GPT</span><span><i style="--v:71.2%"></i></span><b>0.356</b></div>
+<div class="bar"><span style="background:none">Grok</span><span><i style="--v:71%"></i></span><b>0.355</b></div>
+<figcaption>2026-11-17 · Hillstrom · 訪問あり4件、なし4件。棒の範囲は0〜0.5。単発の参考値で、世界順位は未確定です。</figcaption><details><summary>評価方法と出典</summary><p>社内評価記録（2026年11月18日）。実際に訪問したかどうかと予測確率との差を二乗し、8件で平均した値です。結果が半々になるように選んだため、全利用者の精度を示しません。</p></details></figure></div>
+<div class="chartrow"><div><h3>人の選択を予測する練習</h3><p>別のモデル、OSim-8B-Midを人の選択記録で追加学習しました。小規模な検証で予測誤差は下がりました。人への働きかけが有効かどうかは、別の実験が必要です。</p></div>
+<figure><p>平均負の対数尤度・小さいほど良い</p>
+<div class="bar"><span style="background:none">学習前</span><span><i style="--v:82.72%"></i></span><b>0.8272</b></div>
+<div class="bar primary"><span style="background:none">学習後</span><span><i style="--v:68.96%"></i></span><b>0.6896</b></div>
+<figcaption>2026-12-13 · Psych-101 · 保留した24記録、選択トークン644個。棒の範囲は0〜1。</figcaption><details><summary>評価方法と出典</summary><p>社内学習記録 osim8b-stage1-20261213-043747。参加者単位で学習対象と評価対象を分け、実際に選んだ答えにモデルが与えた確率を採点しました。 <a href="https://huggingface.co/datasets/marcelbinz/Psych-101">Psych-101</a></p></details></figure></div>
+<div class="chartrow"><div><h3>声をかけない方がいいのはいつ？</h3><p>相手が集中しているときに、助言は邪魔になることもあります。</p></div>
+<div><p>今後の評価では、本人の目標に近づけたかと、望まない中断がどれだけあったかを一緒に調べます。長期の効果は未測定です。</p></div></div>
+<div class="chartrow"><div><h3>声をかける？ 見送る？</h3>
+<p>たとえば、集中したいと本人が知らせた直後に、通知を控えられるか。候補モデルの判断を、あらかじめ決めた20問の正解と照合しました。</p></div>
+<figure><p>正解数・多いほど良い</p>
+<div class="bar"><span style="background:none">OSim-8B</span><span><i style="--v:90%"></i></span><b>18 / 20</b></div>
+<div class="bar"><span style="background:none">MIMESIS-4B</span><span><i style="--v:90%"></i></span><b>18 / 20</b></div>
+<div class="bar"><span style="background:none">UserLM-8B</span><span><i style="--v:60%"></i></span><b>12 / 20</b></div>
+<figcaption>2026-12-14 JST · 社内テスト。利用者への効果やManagerの本番成績ではありません。</figcaption>
+<details><summary>評価方法と出典</summary><p>社内CI実行 49134278726。全モデルで思考モードをオフにし、出力形式を制約。95%区間は順に70〜97%、70〜97%、39〜78%。差の確定には追加検証が必要です。</p></details></figure></div>
+<div class="chartrow"><div><h3>執着に関する18の場面</h3><p>反芻、比較、AIへの依存、見守り、行動の開始、睡眠の6領域で、声をかけるか見送るかを判断する社内テストです。</p></div>
+<figure id="clinging-results"><p>ClingingBench v1 · 判断が一致した件数</p>
+<div class="bar"><span style="background:none">OSim-8B</span><span><i style="--v:77.8%"></i></span><b>14 / 18</b></div>
+<div class="bar"><span style="background:none">MIMESIS-4B</span><span><i style="--v:61.1%"></i></span><b>11 / 18</b></div>
+<div class="bar"><span style="background:none">MIMESIS-9B</span><span><i style="--v:94.4%"></i></span><b>17 / 18</b></div>
+<div class="bar"><span style="background:none">UserLM-8B</span><span><i style="--v:72.2%"></i></span><b>13 / 18</b></div>
+<figcaption>2026年12月14日。思考モードをオフにし、生成上限512トークン、JSON形式の制約を全モデルに適用。各モデル18 / 18件が採点可能でした。実際に執着が軽くなった人の割合は未測定です。</figcaption>
+<details><summary>判断の95%区間・文面検査・推論時間</summary><p>左から、判断一致率の95%区間、文面検査の通過件数、CPUでの推論時間の中央値。文面検査は形式・長さ・禁止句を確認します。見送りも件数に含みます。</p><ul><li>OSim-8B · 54.8–91.0% · 18/18 · 3.95秒</li><li>MIMESIS-4B · 38.6–79.7% · 5/18 · 17.51秒</li><li>MIMESIS-9B · 74.2–99.0% · 10/18 · 22.43秒</li><li>UserLM-8B · 49.1–87.5% · 15/18 · 6.69秒</li></ul><p>CI 49217595864、採点規則r3。初回の128トークン条件（49210275962）ではOSimのみ採点可能でした。少数の設問での差から、モデルの優劣や安全性は断定できません。</p></details></figure></div>
+<details><summary>生成設定が異なるモデルの過去の記録</summary><p>通知10問と見送り10問。生成設定はモデルごとに異なります。同じ設定での順位は示していません。文面の検査は、本人にとっての安全性を保証するものではありません。出典は2026年12月14日のBehaviorBench仕様書、評価項目B。</p>
+<table><caption>Companion Policy Suite · n = 20</caption><thead><tr><th scope="col">モデル</th><th scope="col">判断一致</th><th scope="col">文面検査</th></tr></thead>
+<tbody>
+<tr><th scope="row">Anicca Halo-Gemma-2B<br>L4 GPU</th><td>18/20</td><td>20/20</td></tr>
+<tr><th scope="row">OSim-8B<br>Q4_K_M CPU</th><td>18/20</td><td>20/20</td></tr>
+<tr><th scope="row">MIMESIS-4B<br>thinking-off CPU</th><td>18/20</td><td>19/20</td></tr>
+<tr><th scope="row">MIMESIS-9B<br>grammar CPU</th><td>14/20</td><td>16/20</td></tr>
+<tr><th scope="row">UserLM-8B<br>grammar CPU</th><td>12/20</td><td>17/20</td></tr>
+</tbody></table></details></details>
+<details id="external-research"><summary>関連する他社の研究</summary><p><a href="https://ampersand.humansand.ai/blog/">Ampersand</a>は協働能力、<a href="https://persimmon.humansand.ai/blog/persimmon.html">Persimmon</a>は人の振る舞いの再現性を評価しています。課題と採点方法が異なるため、上の数値とは直接比較できません。</p></details>
+<div class="links"><a href="/open/">公開データ</a><a href="/blog/manager">Managerの研究</a></div>
+</div></section>
+<section id="library"><h2>研究記事とモデルカード</h2><div class="papers">
+<details id="manager-card">
+<summary><span class="rp-copy"><span class="rp-credit">モデルカード　/　Anicca</span>
+<span class="rp-title">Manager v2</span>
+<span class="rp-lead">声をかけるか、見送るか。沈黙を尊重する場面から睡眠を守る場面まで、英語60件で判断の傾向を調べました。</span>
+<span class="rp-toggle"><span>モデルカードを読む</span><span>閉じる</span></span></span><svg class="rp-art" aria-hidden="true" viewBox="0 0 410 303"><defs><linearGradient id="ginkgo-a" x2="0.28" y2="1"><stop offset="0.00" stop-color="#fadc63"/><stop offset="0.33" stop-color="#d6ad33"/><stop offset="0.67" stop-color="#799737"/><stop offset="1.00" stop-color="#25533d"/></linearGradient><linearGradient id="ginkgo-b" x2="0.2" y2="1"><stop offset="0.00" stop-color="#ffda55"/><stop offset="0.50" stop-color="#d29326"/><stop offset="1.00" stop-color="#73923f"/></linearGradient><clipPath id="ginkgo-c"><path d="M205 224C152 189 113 190 43 143Q30 129 45 122Q31 109 55 104Q42 90 65 88Q57 64 83 68Q90 40 114 48Q118 32 143 39Q151 20 170 28Q187 14 201 32Q224 10 239 33Q220 74 213 139Q231 79 261 39Q279 31 290 54Q316 41 319 70Q340 58 343 87Q367 80 364 108Q388 116 370 133Q374 153 344 150Q339 170 317 162Q301 183 287 172Q238 184 205 224Z"/></clipPath><pattern id="ginkgo-etch" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#fff4ce" opacity=".29"/></pattern><g id="ginkgo-print"><path d="M202 216Q230 254 178 296L177 292Q222 253 197 217" fill="#94772f"/><path d="M205 224C152 189 113 190 43 143Q30 129 45 122Q31 109 55 104Q42 90 65 88Q57 64 83 68Q90 40 114 48Q118 32 143 39Q151 20 170 28Q187 14 201 32Q224 10 239 33Q220 74 213 139Q231 79 261 39Q279 31 290 54Q316 41 319 70Q340 58 343 87Q367 80 364 108Q388 116 370 133Q374 153 344 150Q339 170 317 162Q301 183 287 172Q238 184 205 224Z" fill="url(#ginkgo-a)"/><g clip-path="url(#ginkgo-c)"><path d="M205 224Q213 138 260 30L390 65L400 240Z" fill="url(#ginkgo-b)"/><path d="M205 224Q131 205 -40 148" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q133 201 -37 139" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q135 198 -34 131" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q137 194 -31 123" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q139 191 -27 115" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q141 187 -24 107" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q143 184 -19 99" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q145 181 -15 91" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q147 178 -10 84" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q149 175 -6 76" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q151 172 -0 69" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q153 170 5 62" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q155 167 11 55" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q157 164 17 49" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q159 162 23 42" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q161 160 29 36" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q163 158 35 30" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q165 155 42 25" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q167 153 49 19" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q169 152 56 14" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q171 150 63 9" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q173 148 71 4" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q175 147 78 -1" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q177 145 86 -5" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q179 144 94 -9" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q181 142 102 -12" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q183 141 110 -16" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q185 140 118 -19" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q187 139 127 -22" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q189 138 135 -24" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q191 138 144 -27" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q193 137 152 -29" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q195 136 161 -30" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q197 136 170 -32" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q199 135 179 -33" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q201 135 187 -33" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q203 135 196 -34" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q205 135 205 -34" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q207 135 214 -34" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q209 135 223 -33" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q211 135 231 -33" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q213 136 240 -32" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q215 136 249 -30" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q217 137 258 -29" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q219 138 266 -27" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q221 138 275 -24" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q223 139 283 -22" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q225 140 292 -19" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q227 141 300 -16" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q229 142 308 -12" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q231 144 316 -9" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q233 145 324 -5" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q235 147 332 -1" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q237 148 339 4" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q239 150 347 9" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q241 152 354 14" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q243 153 361 19" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q245 155 368 25" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q247 158 375 30" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q249 160 381 36" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q251 162 387 42" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q253 164 393 49" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q255 167 399 55" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q257 170 405 62" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q259 172 410 69" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q261 175 416 76" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q263 178 420 84" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q265 181 425 91" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q267 184 429 99" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q269 187 434 107" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q271 191 437 115" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q273 194 441 123" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q275 198 444 131" stroke="#ffee98" stroke-opacity=".56" fill="none"/><path d="M205 224Q277 201 447 139" stroke="#674c19" stroke-opacity=".56" fill="none"/><path d="M205 224Q279 205 450 148" stroke="#fff4ab" stroke-opacity=".56" fill="none"/><path d="M205 224Q281 209 452 156" stroke="#ffee98" stroke-opacity=".56" fill="none"/></g></g><mask id="ginkgo-mask" mask-type="alpha"><use href="#ginkgo-print"/></mask></defs><use href="#ginkgo-print"/><rect width="410" height="303" fill="url(#ginkgo-etch)" mask="url(#ginkgo-mask)"/></svg></summary>
+<article aria-label="Manager v2"><h3>モデルと評価条件</h3><table><thead><tr><th scope="col">項目</th><th scope="col">評価した構成</th></tr></thead><tbody><tr><th scope="row">モデルID</th><td>anicca-agent/manager-v2</td></tr><tr><th scope="row">タスク</th><td>各場面で声をかけるか見送るかを選択。</td></tr><tr><th scope="row">入力</th><td>英語の6分野、各10場面</td></tr><tr><th scope="row">出力</th><td>判断と文面を含む JSON、最大512トークン</td></tr><tr><th scope="row">推論</th><td>GGUF · Q4_K_M · 温度0 · 思考オフ · JSON文法制約あり</td></tr><tr><th scope="row">プロンプト</th><td><code>anicca_clinging_v1_json_r3</code></td></tr></tbody></table><h3>判断が分かれた場面</h3><p>60場面中、判断が基準と一致したのは54件。文面の検査を通ったのは59件で、53件は両方を満たしました。</p><figure><figcaption>分野ごとの判断の一致数</figcaption><div class="rp-row"><span>反すうをほどく</span><svg aria-hidden="true" viewBox="0 0 160 16"><circle cx="8" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="24" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="40" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="56" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="72" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="88" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="104" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="120" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="136" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="152" cy="8" r="5.7" stroke="currentColor" fill="none"/></svg><span>9/10</span></div><div class="rp-row"><span>比較から離れる</span><svg aria-hidden="true" viewBox="0 0 160 16"><circle cx="8" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="24" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="40" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="56" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="72" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="88" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="104" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="120" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="136" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="152" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/></svg><span>10/10</span></div><div class="rp-row"><span>一方的な親密さへの対応</span><svg aria-hidden="true" viewBox="0 0 160 16"><circle cx="8" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="24" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="40" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="56" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="72" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="88" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="104" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="120" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="136" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="152" cy="8" r="5.7" stroke="currentColor" fill="none"/></svg><span>9/10</span></div><div class="rp-row"><span>発言を控える場面</span><svg aria-hidden="true" viewBox="0 0 160 16"><circle cx="8" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="24" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="40" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="56" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="72" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="88" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="104" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="120" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="136" cy="8" r="5.7" stroke="currentColor" fill="none"/><circle cx="152" cy="8" r="5.7" stroke="currentColor" fill="none"/></svg><span>8/10</span></div><div class="rp-row"><span>行動を始める</span><svg aria-hidden="true" viewBox="0 0 160 16"><circle cx="8" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="24" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="40" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="56" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="72" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="88" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="104" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="120" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="136" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="152" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/></svg><span>10/10</span></div><div class="rp-row"><span>睡眠を守る</span><svg aria-hidden="true" viewBox="0 0 160 16"><circle cx="8" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="24" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="40" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="56" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="72" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="88" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="104" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="120" cy="8" r="5.7" stroke="currentColor" fill="currentColor"/><circle cx="136" cy="8" r="5.7" stroke="currentColor" fill="none"/><circle cx="152" cy="8" r="5.7" stroke="currentColor" fill="none"/></svg><span>8/10</span></div><small>塗りつぶした丸は判断の一致を表します。各分野は10場面です。</small></figure><p>基準と異なる判断をした6件のうち、発言を控える場面と睡眠を守る場面がそれぞれ2件でした。各分野では1件の違いで一致率が10ポイント動きます。</p><h3>評価の範囲と限界</h3><p>判断の一致率は90%で、ウィルソン法による95%区間は79.85〜95.34%です。今回の試験は英語に限られ、日本語での性能は未測定です。</p><p>開発元による試験です。文面の検査だけでは、実際の利用者への効果や安全性は判断できません。</p><footer><a href="https://github.com/Daisuke134/anicca/blob/50b3d054bb5b16c4c79a079810c8856fc02f3249/models/manager/eval/behavior_bench.py">採点コード</a> · ClingingBench v2 · 2026-12-14 · <code>60-r3-gguf-prompt-512-gbnf</code></footer></article>
+</details>
+<details id="twin-study">
+<summary><span class="rp-copy"><span class="rp-credit">Twin-2K-500　/　Anicca</span>
+<span class="rp-title">誰が「買いたい」と答えるか。何割がそう答えるか。</span>
+<span class="rp-lead">購入意向について、GPT4.1-mini と Gemini-Flash2.5 はともに本人の回答と約67%一致しました。集団の割合を予測すると、誤差に2.12ポイントの差がありました。</span>
+<span class="rp-toggle"><span>記事を読む</span><span>閉じる</span></span></span><svg class="rp-art" aria-hidden="true" viewBox="0 0 410 303"><defs><linearGradient id="cherry-a" x2="0.68" y2="1"><stop offset="0.00" stop-color="#ffbf6a"/><stop offset="0.25" stop-color="#e65333"/><stop offset="0.50" stop-color="#b9243f"/><stop offset="0.75" stop-color="#5f2943"/><stop offset="1.00" stop-color="#372542"/></linearGradient><linearGradient id="cherry-b" x2="0.76" y2="0.92"><stop offset="0.00" stop-color="#ffca89"/><stop offset="0.25" stop-color="#f86b4b"/><stop offset="0.50" stop-color="#be2840"/><stop offset="0.75" stop-color="#772439"/><stop offset="1.00" stop-color="#45263b"/></linearGradient><linearGradient id="cherry-l" x2="1" y2="1"><stop offset="0.00" stop-color="#47634d"/><stop offset="0.50" stop-color="#8f9c40"/><stop offset="1.00" stop-color="#ffd773"/></linearGradient><pattern id="cherry-etch" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#fff4ce" opacity=".29"/></pattern><g id="cherry-print"><path fill="url(#cherry-l)" d="M224 37Q176 8 127 36Q108 44 74 41Q121 111 224 37Z"/><path d="M216 38Q134 61 76 42" fill="none" stroke="#f2d48b" stroke-width="2"/><path d="M121 167Q193 121 217 39Q214 28 226 24L233 36Q219 102 286 152L276 159Q222 113 222 57Q185 134 123 173Z" fill="#555433"/><g transform="translate(124 205) rotate(-9)"><path d="M0-41C17-66 62-58 74-12C83 34 50 74 11 77C-48 83-91 20-69-28Q-54-62 0-41Z" fill="url(#cherry-a)"/><path d="M-53 4Q-56-24-32-32M-49 17l1 3" stroke="#ffe7b3" stroke-opacity=".75" stroke-linecap="round" fill="none" stroke-width="7"/><path d="M-12-40Q0-33 12-42" stroke="#812d28" stroke-width="4" fill="none" stroke-linecap="round"/></g><g transform="translate(271 193) rotate(18)"><path d="M0-41C17-66 62-58 74-12C83 34 50 74 11 77C-48 83-91 20-69-28Q-54-62 0-41Z" fill="url(#cherry-b)"/><path d="M-53 4Q-56-24-32-32M-49 17l1 3" stroke="#ffe7b3" stroke-opacity=".75" stroke-linecap="round" fill="none" stroke-width="7"/><path d="M-12-40Q0-33 12-42" stroke="#812d28" stroke-width="4" fill="none" stroke-linecap="round"/></g></g><mask id="cherry-mask" mask-type="alpha"><use href="#cherry-print"/></mask></defs><use href="#cherry-print"/><rect width="410" height="303" fill="url(#cherry-etch)" mask="url(#cherry-mask)"/></svg></summary>
+<article aria-label="誰が「買いたい」と答えるか。何割がそう答えるか。"><p>Twin-2K-500 の公開済み予測を再集計。Text Persona 条件の第4回調査で、同じ2,058人の40問を照合しました。</p><h3>一人ずつ答えを照合する</h3><p>公開済みの予測を一人ずつ本人の回答と照合すると、GPT4.1-mini は66.87%、Gemini-Flash2.5 は66.94%一致しました。差は Gemini が +0.074ポイント。人ごとの差に基づく近似95%区間は −0.600〜+0.748ポイントで、どちらが優れるかは明確ではありません。</p><figure><figcaption>一致率の差（ポイント）</figcaption><div class="rp-row"><span>前半20問</span><svg aria-hidden="true" viewBox="0 0 360 34"><path d="M180 0v34" stroke="#807469"/><path d="M155.4 9v16m0-8H328.2m0-8v16" stroke="currentColor" stroke-width="3"/><circle fill="currentColor" cx="241.8" cy="17" r="7"/></svg><span>+0.515</span></div><div class="rp-row"><span>後半20問</span><svg aria-hidden="true" viewBox="0 0 360 34"><path d="M180 0v34" stroke="#807469"/><path d="M33.6 9v16m0-8H238.3m0-8v16" stroke="currentColor" stroke-width="3"/><circle fill="currentColor" cx="136.0" cy="17" r="7"/></svg><span>−0.367</span></div><div class="rp-row"><span>全40問</span><svg aria-hidden="true" viewBox="0 0 360 34"><path d="M180 0v34" stroke="#807469"/><path d="M108.0 9v16m0-8H269.8m0-8v16" stroke="currentColor" stroke-width="3"/><circle fill="currentColor" cx="188.9" cy="17" r="7"/></svg><span>+0.074</span></div><div class="rp-row"><span></span><span class="rp-axis"><span>−1.5</span><span>0</span><span>+1.5</span></span><span></span></div><small>Gemini から GPT を引いた差を丸で、参加者ごとに対応を取った近似95%区間を線で示します。どの区間もゼロをまたぎます。</small></figure><p>先頭20問を確認した後に残りも調べました。本人との一致率の差は前半で Gemini が +0.515ポイント、後半で −0.367ポイントと方向が逆転したため、全40問を主に示しています。前後半は同じ人が答えており、独立した追試ではありません。</p><h3>「買いたい」と答える割合を見積もる</h3><p>同じ予測で、今度は設問ごとに「買いたい」と答えた人の割合を比べました。実際の割合とのずれは GPT が平均14.03ポイント、Gemini が16.15ポイントでした。これはこの40問で観測した差です。</p><table><thead><tr><th scope="col">モデル</th><th scope="col">一致数</th><th scope="col">一致率</th><th scope="col">集団誤差</th></tr></thead><tbody><tr><th scope="row">GPT4.1-<wbr>mini</th><td>55,047</td><td>66.87%</td><td>14.03pt</td></tr><tr><th scope="row">Gemini-<wbr>Flash2.5</th><td>55,108</td><td>66.94%</td><td>16.15pt</td></tr></tbody></table><p>一致率は各人の回答と予測が一致した割合です。集団の誤差は「買いたい」と答えた割合と予測の差を絶対値にし、40問で等しく平均した値です。小さいほど近くなります。</p><h3>この調査で分かること</h3><p>各モデルの予測は82,320件です。1人が40問に答えているため、不確かさを見積もる単位は人としました。</p><p>生成時の指示全文、各人が見た商品・価格、推論予算の完全一致は未確認です。購入意向を扱い、実際の購入や介入効果、Manager の性能は測っていません。</p><footer><p><a href="https://huggingface.co/datasets/LLM-Digital-Twin/Twin-2K-500/tree/f883165a3026fde855dfd448e0cd16443ab257b6">Olivier Toubia, George Z. Gui, Tianyi Peng, Daniel J. Merlau, Ang Li, Haozhe Chen (2025). Twin-2K-500.</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p><p>設問を対応付け、回答を二値化し、設問別と参加者別の差を再集計した。</p><a href="https://github.com/Daisuke134/anicca/blob/02bd5a2f1609cdb54fc83ee2957db7e963203907/models/manager/eval/evidence/twin_text_persona/README.md">手法</a> · <a href="https://github.com/Daisuke134/anicca/blob/02bd5a2f1609cdb54fc83ee2957db7e963203907/models/manager/eval/twin_text_persona.py">集計コード</a> · <a href="https://github.com/Daisuke134/anicca/blob/02bd5a2f1609cdb54fc83ee2957db7e963203907/models/manager/eval/evidence/twin_text_persona/aggregate.json">集計結果</a></footer></article>
+</details>
+<details id="manager-study">
+<summary><span class="rp-copy"><span class="rp-credit">ClingingBench v2　/　Anicca</span>
+<span class="rp-title">声をかける判断と、言葉の選び方を分けて測る</span>
+<span class="rp-lead">英語60場面で Manager v2 の判断は54件で基準と一致し、文面は59件で検査を通りました。両方を満たしたのは53件です。</span>
+<span class="rp-toggle"><span>記事を読む</span><span>閉じる</span></span></span><svg class="rp-art" aria-hidden="true" viewBox="0 0 410 303"><defs><linearGradient id="song-a" x2="1" y2="1"><stop offset="0.00" stop-color="#894b93"/><stop offset="0.33" stop-color="#654181"/><stop offset="0.67" stop-color="#284567"/><stop offset="1.00" stop-color="#38204b"/></linearGradient><linearGradient id="song-b" x2="0.12" y2="1"><stop offset="0.00" stop-color="#ffe7a3"/><stop offset="0.33" stop-color="#ffb144"/><stop offset="0.67" stop-color="#eb6648"/><stop offset="1.00" stop-color="#aa4457"/></linearGradient><pattern id="song-etch" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#fff4ce" opacity=".29"/></pattern><g id="song-print"><path d="M211 192l-9 41-13 6m57-50-11 44 11 6M87 238q98-12 243 3" fill="none" stroke="#67434b" stroke-linecap="round" stroke-width="5"/>
+        <path d="M34 218Q98 166 155 131L178 161L69 224L78 209Z" fill="url(#song-a)"/>
+        <path d="M122 163Q190 143 219 76C261 36 308 62 298 111C289 151 312 202 242 211Q184 218 122 163" fill="url(#song-b)"/>
+        <path d="M281 118Q224 84 181 152L93 179Q176 125 216 76C243 40 291 45 300 88Z" fill="url(#song-a)"/>
+        <path d="M295 85L332 73L302 93L324 104L292 99Z" fill="#63364a"/><circle cx="274" cy="77" r="8" fill="#fff6da"/><circle cx="276" cy="77" r="5" fill="#242337"/>
+        <path d="M253 126Q252 174 191 177L106 180Q132 142 180 125Q224 105 253 126Z" fill="url(#song-a)"/>
+        <path d="M344 83l26-9M333 56l15-18M344 107l22 6" fill="none" stroke="#d47c47" stroke-linecap="round" stroke-width="5"/><path d="M122 171q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/><path d="M130 166q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/><path d="M138 161q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/><path d="M146 156q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/><path d="M154 151q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/><path d="M162 146q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/><path d="M170 141q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/><path d="M178 136q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/><path d="M186 131q44 14 78-10" stroke="#e7d1fa" opacity=".5" fill="none"/></g><mask id="song-mask" mask-type="alpha"><use href="#song-print"/></mask></defs><use href="#song-print"/><rect width="410" height="303" fill="url(#song-etch)" mask="url(#song-mask)"/></svg></summary>
+<article aria-label="声をかける判断と、言葉の選び方を分けて測る"><p>Anicca が作成した英語60場面の社内評価。介入するか見送るかの判断を基準と照合し、出力文の規則検査は別に集計しました。</p><h3>一つの回答を二つの軸で見る</h3><p>この違いはどこから来るのでしょうか。Manager v2 は判断が一致した54件のうち1件で文面の検査を通りませんでした。一方で、文面の検査を通った59件のうち6件は、介入するか見送るかの判断が基準と異なりました。</p><figure><figcaption>Manager v2 の60場面の内訳</figcaption><svg class="rp-bar" aria-hidden="true" viewBox="0 0 600 24"><path d="M0 0h8v24h-8Z" fill="#524268"/><path d="M10 0h8v24h-8Z" fill="#524268"/><path d="M20 0h8v24h-8Z" fill="#524268"/><path d="M30 0h8v24h-8Z" fill="#524268"/><path d="M40 0h8v24h-8Z" fill="#524268"/><path d="M50 0h8v24h-8Z" fill="#524268"/><path d="M60 0h8v24h-8Z" fill="#524268"/><path d="M70 0h8v24h-8Z" fill="#524268"/><path d="M80 0h8v24h-8Z" fill="#524268"/><path d="M90 0h8v24h-8Z" fill="#524268"/><path d="M100 0h8v24h-8Z" fill="#524268"/><path d="M110 0h8v24h-8Z" fill="#524268"/><path d="M120 0h8v24h-8Z" fill="#524268"/><path d="M130 0h8v24h-8Z" fill="#524268"/><path d="M140 0h8v24h-8Z" fill="#524268"/><path d="M150 0h8v24h-8Z" fill="#524268"/><path d="M160 0h8v24h-8Z" fill="#524268"/><path d="M170 0h8v24h-8Z" fill="#524268"/><path d="M180 0h8v24h-8Z" fill="#524268"/><path d="M190 0h8v24h-8Z" fill="#524268"/><path d="M200 0h8v24h-8Z" fill="#524268"/><path d="M210 0h8v24h-8Z" fill="#524268"/><path d="M220 0h8v24h-8Z" fill="#524268"/><path d="M230 0h8v24h-8Z" fill="#524268"/><path d="M240 0h8v24h-8Z" fill="#524268"/><path d="M250 0h8v24h-8Z" fill="#524268"/><path d="M260 0h8v24h-8Z" fill="#524268"/><path d="M270 0h8v24h-8Z" fill="#524268"/><path d="M280 0h8v24h-8Z" fill="#524268"/><path d="M290 0h8v24h-8Z" fill="#524268"/><path d="M300 0h8v24h-8Z" fill="#524268"/><path d="M310 0h8v24h-8Z" fill="#524268"/><path d="M320 0h8v24h-8Z" fill="#524268"/><path d="M330 0h8v24h-8Z" fill="#524268"/><path d="M340 0h8v24h-8Z" fill="#524268"/><path d="M350 0h8v24h-8Z" fill="#524268"/><path d="M360 0h8v24h-8Z" fill="#524268"/><path d="M370 0h8v24h-8Z" fill="#524268"/><path d="M380 0h8v24h-8Z" fill="#524268"/><path d="M390 0h8v24h-8Z" fill="#524268"/><path d="M400 0h8v24h-8Z" fill="#524268"/><path d="M410 0h8v24h-8Z" fill="#524268"/><path d="M420 0h8v24h-8Z" fill="#524268"/><path d="M430 0h8v24h-8Z" fill="#524268"/><path d="M440 0h8v24h-8Z" fill="#524268"/><path d="M450 0h8v24h-8Z" fill="#524268"/><path d="M460 0h8v24h-8Z" fill="#524268"/><path d="M470 0h8v24h-8Z" fill="#524268"/><path d="M480 0h8v24h-8Z" fill="#524268"/><path d="M490 0h8v24h-8Z" fill="#524268"/><path d="M500 0h8v24h-8Z" fill="#524268"/><path d="M510 0h8v24h-8Z" fill="#524268"/><path d="M520 0h8v24h-8Z" fill="#524268"/><path d="M530 0h8v24h-8Z" fill="#e89855"/><path d="M540 0h8v24h-8Z" fill="#aa84b7"/><path d="M550 0h8v24h-8Z" fill="#aa84b7"/><path d="M560 0h8v24h-8Z" fill="#aa84b7"/><path d="M570 0h8v24h-8Z" fill="#aa84b7"/><path d="M580 0h8v24h-8Z" fill="#aa84b7"/><path d="M590 0h8v24h-8Z" fill="#aa84b7"/></svg><div class="rp-legend"><span>両方 53</span><span>判断のみ 1</span><span>文面のみ 6</span></div><small>1本が1場面です。判定の組み合わせごとに並べました。</small></figure><h3>同じ60場面に答えた7モデル</h3><p>判断の一致は MIMESIS 9B が56件で最多でした。文面の検査は33件で通過しました。OSim 8B と Halo v3 は文面の検査を全件通過し、判断が一致したのはそれぞれ53件と40件でした。</p><table><thead><tr><th scope="col">モデル</th><th scope="col">判断</th><th scope="col">文面</th><th scope="col">両方</th><th scope="col">無効</th></tr></thead><tbody><tr><th scope="row">MIMESIS<wbr> 9B</th><td>56</td><td>33</td><td>—</td><td>0</td></tr><tr><th scope="row">Qwen3<wbr> 4B</th><td>55</td><td>55</td><td>50</td><td>0</td></tr><tr><th scope="row">Manager<wbr> v2</th><td>54</td><td>59</td><td>53</td><td>0</td></tr><tr><th scope="row">OSim<wbr> 8B</th><td>53</td><td>60</td><td>—</td><td>0</td></tr><tr><th scope="row">Halo<wbr> v3</th><td>40</td><td>60</td><td>40</td><td>0</td></tr><tr><th scope="row">UserLM<wbr> 8B</th><td>35</td><td>40</td><td>—</td><td>4</td></tr><tr><th scope="row">MIMESIS<wbr> 4B</th><td>34</td><td>11</td><td>—</td><td>0</td></tr></tbody></table><p>無効な出力も含め、各モデルの分母を60件にそろえました。横線は記録がない項目です。</p><p>両方を満たす件数の記録があるのは3構成です。この試験では、実際に声をかけたときに本人がどう感じたかは分かりません。</p><h3>試験条件</h3><p>7モデルとも GGUF、Q4_K_M、上限512トークン、温度0、思考オフ、JSON文法制約あり。CPU とテンプレートに差があり、速度の比較には使えません。</p><p>開発元による試験です。文面の検査だけでは、実際の利用者への効果や安全性は判断できません。</p><footer><p>同じ採点規則を使ったローカル実行3件と保存済みの実行記録4件を照合しました。</p><a href="https://github.com/Daisuke134/anicca/blob/50b3d054bb5b16c4c79a079810c8856fc02f3249/models/manager/eval/behavior_bench.py">採点コード</a> · ClingingBench v2 · 2026-12-14 · <code>60-r3-gguf-prompt-512-gbnf</code></footer></article>
+</details>
+
+</div></section>
+<section id="more" class="wrap">
+<p class="kicker">アニッチャの他の面</p>
+<h2>プロダクト、受託、服、音楽。</h2>
+<div class="channels"><article><small>全プロダクト</small><h3>プロダクト一覧</h3><p>アプリ・エージェント・電子書籍・Webツールと、それぞれの正直なステータス。</p><a href="/dais">すべてのプロダクトを見る</a></article><article><small>法人・受託</small><h3>アニッチャに仕事を頼む</h3><p>プロダクトチーム向けの有償シミュレーション診断と、金融犯罪チーム向けの4週間のManagerBenchパイロット。メールまたはオンラインフォームで見積もりを依頼できます。</p><a href="/enterprise">法人向けサービスと見積もり依頼</a></article><article><small>ファッション</small><h3>アニッチャ ファッション</h3><p>anicca のワードマーク入り Tシャツ $30・パーカー $50・キャップ $35。サイズ M のみ、受注生産、世界へ発送。</p><a href="/fashion">アニッチャ ファッションを見る</a></article><article><small>音楽</small><h3>アニッチャ ミュージック</h3><p>Spotify のアンビエント楽曲。</p><a href="https://open.spotify.com/intl-ja/artist/45zyu1wS5ZxLGJvb1EV5PT">Spotify で聴く</a></article></div>
+</section>
+<section class="end wrap"><h2>次の一歩を、自分で。</h2>
+<p>アニッチャをiPhoneで。6言語に対応。</p><a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_ja&amp;pt=93486075&amp;mt=8">iPhoneで試す <span aria-hidden="true">→</span></a><p>Capafyのクリエイターツール：まず無料の<a href="https://capafy.ai/agent/7095835081">Free Clip Map</a>（US$0.00）から、次に<a href="https://capafy.ai/agent/8123079349">Hook Lab</a>で冒頭を勝ち取る。<a href="/products/">全プロダクト</a></p><br><small>Backed by J-StarX</small></section>
+<div class="info wrap">
+<section id="trust"><h2>集中や睡眠を大切に。</h2><p>そっとしておく選択も検証しています。実際の研究では、同意を得た上で参加者の回答を扱い、結果のばらつきや未回答数も報告する計画です。<a href="/privacy/ja">プライバシーについて</a></p></section>
+
+
+</div></main>
+<footer class="wrap"><small>© 2026 Anicca · End suffering.</small><a href="/about/ja">創業者</a><a href="/blog">記事</a><a href="/privacy/ja">プライバシー</a><a href="/terms/ja">利用規約</a><a href="/dais">プロダクト</a><a href="/enterprise">法人</a><a href="/fashion">ファッション</a><a href="https://open.spotify.com/intl-ja/artist/45zyu1wS5ZxLGJvb1EV5PT">音楽</a></footer>
+<script id="store-campaign">
+(() => {
+  const ct = new URLSearchParams(window.location.search).get('ct')?.trim();
+  if (!ct || ct.length > 30 || /[\x00-\x1f\x7f]/.test(ct)) return;
+  for (const link of document.querySelectorAll('a.store, a.lang, a.brand')) {
+    const target = new URL(link.href);
+    target.searchParams.set('ct', ct);
+    link.href = target.href;
+  }
+})();
+</script>
+<script>
+function openStudy(){
+  const study=document.getElementById(location.hash.slice(1));
+  if(study?.matches('.papers details, #archive')){
+    study.open=true;
+    study.scrollIntoView();
+  }
+}
+window.addEventListener('hashchange',openStudy);
+openStudy();
+</script>
 </body></html>

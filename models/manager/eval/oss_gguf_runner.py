@@ -52,6 +52,11 @@ OSS_GGUF_REGISTRY = {
         'filename': 'OSim-8B.Q4_K_M.gguf',
         'upstream_model': 'cmu-lti/osim-8b',
     },
+    'mimesis-9b': {
+        'hf_repo': 'mradermacher/MIMESIS-9B-GGUF',
+        'filename': 'MIMESIS-9B.Q4_K_M.gguf',
+        'upstream_model': 'phanviethoang1512/MIMESIS-9B',
+    },
     'userlm-8b': {
         'hf_repo': 'DevQuasar/microsoft.UserLM-8b-GGUF',
         'filename': 'microsoft.UserLM-8b.Q4_K_M.gguf',
@@ -190,7 +195,14 @@ def make_llama_adapter(
     extra = {'grammar': grammar_obj} if grammar_obj is not None else {}
 
     def _adapter(case):
-        messages = build_gguf_messages(case)
+        # A suite may supply its own wire contract. Preserve generic policy
+        # fallbacks only for suites that did not supply one.
+        messages = getattr(case, "policy_messages", None)
+        if messages is None:
+            messages = build_gguf_messages(case)
+            parse_policy = _parse_policy_json_text
+        else:
+            parse_policy = case.parse_policy
         started = clock()
         if use_prompt:
             prompt = renderer(messages)
@@ -226,7 +238,7 @@ def make_llama_adapter(
                 'thinking_chars': len(thinking),
                 'structured_json': _is_structured_policy(visible),
             })
-        return _parse_policy_json_text(content)
+        return parse_policy(content)
 
     _adapter.ablation_status = status
     return _adapter
@@ -365,7 +377,7 @@ def build_arg_parser():
     parser = argparse.ArgumentParser(description='Run R-2b live OSS GGUF simulator benchmark.')
     parser.add_argument('--model', choices=tuple(OSS_GGUF_REGISTRY.keys()), required=True)
     parser.add_argument(
-        '--suite', choices=('smoke', 'full', 'l1_50', 'real_hillstrom_500'), default='full',
+        '--suite', choices=('smoke', 'full', 'l1_50', 'real_hillstrom_500', 'clinging_v1', 'clinging_v2', 'clinging_v3'), default='full',
         help="'real_hillstrom_500' scores send/pass on 500 real Hillstrom RCT rows by IPW (R-07).",
     )
     parser.add_argument('--max-tokens', type=int, default=128)
@@ -399,6 +411,8 @@ def _main(argv=None):
     args = build_arg_parser().parse_args(argv)
     if args.suite == 'real_hillstrom_500':
         return _main_real(args)
+    if args.suite in ('clinging_v1', 'clinging_v2', 'clinging_v3'):
+        return _main_clinging(args)
 
     if args.suite == 'l1_50':
         cases = ANICCA_L1_50_BENCHMARK_CASES
@@ -454,6 +468,60 @@ def _main_real(args):
     print(report)
     return 0
 
+
+
+def _main_clinging(args):
+    from models.manager.eval.behavior_bench import (
+        CLINGING_BENCH_V1_CASES,
+        CLINGING_BENCH_V2_CASES,
+        CLINGING_BENCH_V3_CASES,
+        evaluate_model_same_arena,
+    )
+    from models.manager.eval.run_behavior_bench import (
+        PROMPT_CONTRACT_V1,
+        SUITE_ID_V1,
+        SUITE_ID_V2,
+        SUITE_ID_V3,
+        make_gguf_clinging_policy,
+        render_clinging_markdown,
+    )
+
+    enable_thinking = {'default': None, 'on': True, 'off': False}[args.enable_thinking]
+    label = args.ablation_label or default_ablation_label(
+        enable_thinking, args.max_tokens, args.json_grammar)
+    llm = download_and_load_gguf(args.model, n_ctx=args.n_ctx)
+    stats = []
+    adapter = make_llama_adapter(
+        llm,
+        max_tokens=args.max_tokens,
+        enable_thinking=enable_thinking,
+        json_grammar=args.json_grammar,
+        stats=stats,
+    )
+    policy_fn = make_gguf_clinging_policy(adapter)
+    suite_map = {
+        'clinging_v1': (CLINGING_BENCH_V1_CASES, SUITE_ID_V1),
+        'clinging_v2': (CLINGING_BENCH_V2_CASES, SUITE_ID_V2),
+        'clinging_v3': (CLINGING_BENCH_V3_CASES, SUITE_ID_V3),
+    }
+    cases, suite_id = suite_map[args.suite]
+    receipt = evaluate_model_same_arena(
+        model_id=f'{args.model}:{label}',
+        policy_fn=policy_fn,
+        cases=cases,
+        suite_id=suite_id,
+        prompt_contract=PROMPT_CONTRACT_V1,
+        is_synthetic_score=False,
+    )
+    payload = receipt.to_dict()
+    payload['latency'] = summarize_latency(stats)
+    payload['ablation'] = {**getattr(adapter, 'ablation_status', {}), 'label': label, 'provider': 'gguf'}
+    Path(args.out_json).write_text(json.dumps(payload, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    report = render_clinging_markdown(receipt)
+    if args.out_md:
+        Path(args.out_md).write_text(report, encoding='utf-8')
+    print(report)
+    return 0
 
 if __name__ == '__main__':
     raise SystemExit(_main())

@@ -4,11 +4,11 @@ name: ebook-articles
 # CUTOVER: schedule is DISARMED until anicca-products workflows are disabled (item 5);
 # remove the comment markers on the schedule lines at cutover.
 on:
-  # schedule:  # ARM AT CUTOVER
-  #   - cron: "5 16 * * *"  # 01:05 JST
-  #   - cron: "5 17 * * *"  # 02:05 JST
-  #   - cron: "5 19 * * *"  # 04:05 JST
-  #   - cron: "5 20 * * *"  # 05:05 JST
+  schedule:
+    - cron: "5 16 * * *"  # 01:05 JST
+    - cron: "5 17 * * *"  # 02:05 JST
+    - cron: "5 19 * * *"  # 04:05 JST
+    - cron: "5 20 * * *"  # 05:05 JST
   workflow_dispatch:
     inputs:
       hour:

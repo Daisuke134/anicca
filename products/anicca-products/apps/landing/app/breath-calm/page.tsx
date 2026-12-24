@@ -57,7 +57,6 @@ export default function BreathCalmLanding() {
     <main className="min-h-screen bg-[hsl(var(--background))]">
       <JsonLd data={breathCalmLd} />
       <SplitHero
-        eyebrow="Available on iOS"
         headline={
           <>
             Reset Anxiety<br />in 6 Minutes

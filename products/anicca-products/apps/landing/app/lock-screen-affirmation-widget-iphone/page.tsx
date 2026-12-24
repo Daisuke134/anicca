@@ -64,6 +64,9 @@ export default async function LockScreenAffirmationWidgetHowToPage() {
   return (
     <>
       {content}
+      <p style={{ maxWidth: "42rem", margin: "0 auto", padding: "0 1rem", textAlign: "center" }}>
+        Published <time dateTime="2026-11-24">November 24, 2026</time>.
+      </p>
       <footer style={{ padding: "2rem 1rem", textAlign: "center" }}>
         <Link href="/home-screen-affirmation-widget-iphone">
           How to add an affirmation widget to your iPhone Home Screen →
@@ -79,6 +82,14 @@ export default async function LockScreenAffirmationWidgetHowToPage() {
         <br />
         <Link href="/affirmation-notifications-iphone">
           How to set up affirmation notifications on your iPhone →
+        </Link>
+        <br />
+        <Link href="/affirmation-wallpaper-iphone">
+          How to set an affirmation as your iPhone wallpaper →
+        </Link>
+        <br />
+        <Link href="/affirmation-practice-iphone">
+          How to practice affirmations on your iPhone →
         </Link>
         <br />
         <Link href="/about">About Anicca →</Link>

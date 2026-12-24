@@ -561,6 +561,35 @@ class OwnedCycleCLITests(unittest.TestCase):
             self.assertFalse((runner_temp / 'manager-owned-state').exists())
 
 
+    def test_startup_failure_logs_fixed_stage_only(self):
+        import io
+        from contextlib import redirect_stderr
+        with tempfile.TemporaryDirectory() as tmp:
+            ctx = dict(runner_temp=tmp, run_id='11', attempt='1', source_sha='a'*40)
+            for stage, target in [('private_root', '_private_fresh_root'),
+                                  ('shadow_settings', '_catalog_shadow_settings'),
+                                  ('checkpoint_init', 'PrivateCheckpoint'),
+                                  ('checkpoint_acquire', 'PrivateCheckpoint.acquire')]:
+                err = io.StringIO()
+                with self.subTest(stage=stage), redirect_stderr(err), \
+                     patch.object(cli, '_check_main_context', return_value=ctx), \
+                     patch.object(cli, '_catalog_shadow_settings', return_value=None), \
+                     patch.object(cli, 'PrivateCheckpoint') as checkpoint, \
+                     patch.object(cli, 'run_owned_cycle') as cycle:
+                    if target.endswith('.acquire'):
+                        checkpoint.return_value.acquire.side_effect = ValueError('private marker')
+                        code, summary = cli.run_once(Path(tmp)/'new', 'pages')
+                        checkpoint.return_value.release.assert_not_called()
+                    else:
+                        with patch.object(cli, target, side_effect=ValueError('private marker')):
+                            code, summary = cli.run_once(Path(tmp)/'new', 'pages')
+                    cycle.assert_not_called()
+                    self.assertEqual(code, 2)
+                    self.assertEqual(summary['authentication'], 'NOT_PROVEN')
+                    self.assertIsNone(summary['writes'])
+                    self.assertNotIn('private marker', json.dumps(summary))
+                    self.assertEqual(err.getvalue(), f'owned cycle startup failed at {stage}\n')
+
     def test_checkpoint_failure_never_releases_or_claims_zero_writes(self):
         events = []
         class Checkpoint:

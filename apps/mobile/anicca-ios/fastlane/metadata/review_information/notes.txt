@@ -1,8 +1,9 @@
-Version 1.12.4 - App Review Notes
+Anicca 1.12.6 for iPhone (build 202612231015)
 
-No demo account, sign-in, or paid entitlement is required to test the full app or locate in-app purchases.
+This version focuses on text chat. The AI offers everyday reflections and does not provide medical care. The unavailable call button from the previous build has been removed.
 
-1. Fresh install flow: Tap Get Started on the welcome screen and complete the brief onboarding check-in (goal, preferences, notification permission). Before any AI request is sent, the app presents an explicit AI data-sharing consent screen.
-2. In-App Purchases (Anicca Pro): At the end of onboarding, the subscription screen opens automatically. You can also open it anytime from Home by tapping the top-left menu icon (≡) -> "Anicca Pro". Plans are loaded dynamically from StoreKit with localized pricing and include a Restore Purchases action and a close button to continue free.
-3. Non-medical positioning: Anicca is a general wellness and personal productivity companion, not a medical device or clinical therapy service.
-4. In-app feedback: Users can submit optional 1-tap feedback from the menu ("Send feedback to the makers"). No free-text note content or PII is sent to analytics.
+On a fresh install, tap “Get started”. Read the AI data disclosure on “Before you chat” and tap “Agree and start” to try chat. You can send up to five messages per day without signing in or buying anything. Try “I'm still thinking about a conversation at work. How could I put it into words tomorrow?” and then ask a follow-up. An explicit request for no reply can be acknowledged silently.
+
+Open the top-left chat menu and select “View Pro plans” for the monthly and annual subscription options, localized prices and purchase restoration. Close the screen to return to the chat. Feedback and research participation are optional.
+
+There is no calling or microphone capture in this release. A previously signed-in member can still check and withdraw prior audio consent under “Data use” in the menu. You do not need an account for the guest chat flow.

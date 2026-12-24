@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Anicca Simulation Lab</title>
+<style>
+:root{--bg:#0e1116;--card:#171b22;--line:#262c36;--tx:#e8ebf0;--mu:#8b94a3;--ac:#7cc4a0;--wa:#e0b45a;--bad:#d9776f;--c1:#7cc4a0;--c2:#6fa8dc;--c3:#e0b45a;--c4:#c88fd0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Inter","Hiragino Sans",sans-serif}
+header{padding:22px 28px 6px}h1{font-size:22px;margin:0;font-weight:650}.sub{color:var(--mu);margin-top:4px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:14px 28px}.tab{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:99px;padding:7px 14px;cursor:pointer;font-size:13px}.tab.on{border-color:var(--ac);color:var(--ac)}
+main{display:grid;grid-template-columns:340px 1fr;gap:16px;padding:6px 28px 28px;align-items:start}@media(max-width:1000px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin:0 0 10px;font-weight:600}
+label{display:block;font-size:12px;color:var(--mu);margin:12px 0 4px}
+textarea,input[type=number]{width:100%;background:#0e1116;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}textarea{min-height:64px;resize:vertical}
+button.go{width:100%;margin-top:16px;background:var(--ac);color:#0b1a12;border:0;border-radius:8px;padding:12px;font-weight:650;font-size:15px;cursor:pointer}button:disabled{opacity:.5;cursor:wait}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.ag{border:1px solid var(--line);border-radius:8px;padding:10px;background:#12161c;min-height:100px}.ag b{font-size:13px}.ag .m{color:var(--mu);font-size:11px}
+.chip{display:inline-block;font-size:11px;border-radius:99px;padding:1px 9px;margin-top:6px;border:1px solid var(--line);color:var(--mu)}
+.th{font-size:12px;font-style:italic;margin-top:6px;color:#c4cad4}
+.opt{margin:8px 0}.opt .top{display:flex;justify-content:space-between;font-size:13px}.opt .tr{height:14px;background:#0e1116;border-radius:4px;margin-top:3px;overflow:hidden}.opt .tr i{display:block;height:100%;transition:width .4s}
+.big{font-size:30px;font-weight:650}.row{display:flex;gap:24px;flex-wrap:wrap}.note{font-size:11px;color:var(--mu);margin-top:8px}.tag{color:var(--wa)}
+table{border-collapse:collapse;width:100%;font-size:12px}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{color:var(--mu);font-weight:500}
+.q{border-left:2px solid var(--line);padding-left:10px;margin:8px 0;font-size:13px}.q small{color:var(--mu)}
+.log{font:11px/1.45 ui-monospace,Menlo,monospace;color:#aab2bf;max-height:180px;overflow:auto;white-space:pre-wrap}
+.ag{animation:pop .35s ease-out}@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.chip.think{animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.35}}.hm td.c{text-align:center;font-weight:600}.banner{background:#1d2418;border:1px solid #3a4a2a;border-radius:8px;padding:8px 12px;font-size:12px;color:#c9d6b3;margin:0 28px 4px}
+@media(max-width:600px){header{padding:16px 14px 4px}.tabs{padding:10px 14px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.tab{white-space:nowrap;flex:0 0 auto}main{padding:6px 14px 20px}.banner{margin:0 14px 4px}.roster{grid-template-columns:1fr}table{display:block;overflow-x:auto}.big{font-size:24px}.row{gap:14px}}
+</style></head><body>
+<header><h1>Anicca Simulation Lab <a href="ja.html" style="font-size:12px;color:var(--ac);text-decoration:none;margin-left:8px">日本語</a></h1><div class="sub">Simulate how people react to anything, before you spend the budget. 広告・商品・価格・店舗UX・キャンペーンを、公開前にシミュレーション。</div></header>
+<div class="banner">All respondents here are <b>synthetic personas played by AI (simulated)</b>. Results are directional, not measured behavior of real people.</div>
+<div class="tabs" id="tabs"></div>
+<main>
+<section>
+<div class="card">
+<h2>1 · Audience (one line = one target group; several lines = compare groups)</h2><textarea id="aud"></textarea>
+<h2 style="margin-top:16px">2 · Question</h2><textarea id="q" style="min-height:48px"></textarea>
+<h2 style="margin-top:16px">3 · Options to test (one per line)</h2><textarea id="opts" style="min-height:130px"></textarea>
+<label>Simulated people (N, max 12)</label><input id="n" type="number" min="2" max="12" value="10">
+<button class="go" id="go">Run simulation</button>
+<div class="note">Edit anything above: it is your own scenario. Each run builds a fresh panel.</div>
+</div>
+<div class="card"><h2>Run log</h2><div class="log" id="log">—</div></div>
+</section>
+<section>
+<div class="card"><h2>Results</h2>
+<div class="row"><div><div class="note">Simulated people</div><div class="big" id="kn">–</div></div><div><div class="note">Average interest (1–5)</div><div class="big" id="ki">–</div></div><div><div class="note">Say yes to at least one option</div><div class="big" id="ky">–</div></div></div>
+<div id="bars" style="margin-top:12px"></div>
+<div id="seg"></div><div id="quotes"></div>
+<div class="note" id="caveat">Press "Run simulation". Small N is noisy: read shares as direction, not as a forecast.</div></div>
+<div class="card"><h2>The simulated panel</h2><div class="roster" id="roster"><div class="note">No run yet.</div></div></div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id),COL=['var(--c1)','var(--c2)','var(--c3)','var(--c4)'];
+const SC=[
+{k:'ad',t:'Ad creative pre-test',a:'Women and men aged 25–39 living in Tokyo, working full-time, who use Instagram and YouTube daily and shop online for skincare at least monthly.',q:'Which ad headline would make you stop scrolling and tap through?',o:['In 7 days your skin feels different. Free sample.','The skincare that dermatologists quietly use. ¥1,980 first month.','Stop wasting money on skincare that does nothing.','Made in Japan, 3 ingredients, no marketing. Try it.']},
+{k:'concept',t:'Product concept',a:'Japanese adults aged 20–45 who buy ready-to-drink beverages at convenience stores at least twice a week.',q:'Which new drink would you try first?',o:['Yuzu sparkling, slim can, ¥170','Matcha latte, bottle, ¥210','Cold-brew coffee with oat milk, ¥230']},
+{k:'price',t:'Pricing',a:'Japanese freelancers and small-business owners aged 28–50 who already pay for at least one SaaS tool.',q:'Which plan would you choose for an invoicing app?',o:['Free, with ads and 5 invoices a month','¥480 a month, unlimited invoices','¥4,800 a year, unlimited invoices plus support']},
+{k:'ux',t:'Store UX',a:'Japanese smartphone shoppers aged 18–55 who buy clothing on their phone at least monthly.',q:'Which checkout would you rather use?',o:['One page, guest checkout, pay with Apple Pay or card','Create an account first, then a 3-step checkout with coupon points','Chat with a stylist bot, then buy inside the chat']},
+{k:'camp',t:'Campaign idea',a:'University students and early-career workers aged 19–26 in Japan who follow music and short video.',q:'Which campaign would make you join in or share?',o:['Post a 10-second clip with our song, top 10 clips get concert tickets','Weekly livestream where fans vote on the next product','Collab with a popular creator, limited-edition merchandise drop']},
+{k:'multi',t:'Multi-strategy × target groups',a:'Women aged 25–34 in Tokyo, office workers\nMen aged 25–39 in Tokyo, gadget and skincare curious\nWomen aged 40–54 in Osaka, homemakers and part-time workers',q:'Which campaign makes you want to buy this new skincare serum?',o:['Influencer unboxing on Instagram, ¥2,980','Dermatologist-endorsed TV spot, ¥3,980','Free 7-day sample by mail, then ¥2,980','Convenience-store exclusive, ¥1,980 mini size']},
+{k:'custom',t:'Your own question',a:'Describe any group of people here.',q:'Ask anything you want to test.',o:['Option A','Option B']}];
+let cur=SC[0];
+$('tabs').innerHTML=SC.map((s,i)=>`<button class="tab ${i?'':'on'}" data-i="${i}">${s.t}</button>`).join('')+'<a class="tab" href="nudge.html" style="text-decoration:none">App notification timing (live policy)</a>';
+function load(s){cur=s;$('aud').value=s.a;$('q').value=s.q;$('opts').value=s.o.join('\n')}
+load(SC[0]);
+$('tabs').onclick=e=>{const b=e.target.closest('button.tab');if(!b)return;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');load(SC[+b.dataset.i])};
+const log=m=>{const l=$('log');l.textContent=(l.textContent==='—'?'':l.textContent)+new Date().toLocaleTimeString()+'  '+m+'\n';l.scrollTop=l.scrollHeight};
+const hpal=v=>`rgba(124,196,160,${(0.08+v*0.8).toFixed(2)})`;
+const esc=s=>String(s).replace(/[<>&]/g,'');
+async function post(b){const r=await fetch('/.netlify/functions/sim-panel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});return r.json()}
+async function runSingle(){
+ const btn=$('go');btn.disabled=true;$('log').textContent='—';
+ const options=$('opts').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,4),audience=$('aud').value.trim(),question=$('q').value.trim(),n=Math.max(2,Math.min(12,+$('n').value||10));
+ if(options.length<2||!audience||!question){log('Need an audience, a question and at least 2 options.');btn.disabled=false;return}
+ log(`building ${n} synthetic people for the audience…`);$('roster').innerHTML='<div class="note">Building panel…</div>';
+ const pr=await post({mode:'personas',audience,n});
+ if(!pr.ok){log('panel failed: '+pr.error);btn.disabled=false;return}
+ const ps=pr.personas;log(`panel ready: ${ps.length} people`);
+ $('roster').innerHTML=ps.map((p,i)=>`<div class="ag" id="a${i}"><b>${esc(p.name)}, ${p.age||'?'}</b><div class="m">${esc(p.job)} · ${esc(p.segment)}<br>${esc(p.bio)}</div><span class="chip">thinking…</span><div class="th"></div></div>`).join('');
+ const res=[];
+ await Promise.all(ps.map(async(p,i)=>{
+  const el=$('a'+i),chip=el.querySelector('.chip');
+  try{const r=await post({mode:'respond',persona:p,question,options});
+   if(!r.ok){chip.textContent='no answer ('+r.error+')';log(`${p.name}: ${r.error}`);return}
+   chip.textContent=r.choice?`simulated: picks ${String.fromCharCode(64+r.choice)} · interest ${r.interest}/5`:`simulated: none appeal · interest ${r.interest}/5`;
+   if(r.choice)chip.style.color=COL[r.choice-1];el.querySelector('.th').textContent='“'+r.reason+'”';
+   log(`${p.name} (${p.segment}) -> ${r.choice?String.fromCharCode(64+r.choice):'none'}, interest ${r.interest}`);res.push({p,r});
+  }catch(e){chip.textContent='error';log(p.name+': '+e)}}));
+ const N=res.length||1,cnt=options.map((_,i)=>res.filter(z=>z.r.choice===i+1).length),none=res.filter(z=>!z.r.choice).length;
+ $('kn').textContent=res.length;$('ki').textContent=(res.reduce((s,z)=>s+z.r.interest,0)/N).toFixed(1);$('ky').textContent=Math.round((N-none)/N*100)+'%';
+ const top=Math.max(...cnt);
+ $('bars').innerHTML=options.map((o,i)=>`<div class="opt"><div class="top"><span><b>${String.fromCharCode(65+i)}</b> ${esc(o)}${cnt[i]===top&&top>0?' ★':''}</span><span>${Math.round(cnt[i]/N*100)}% (${cnt[i]})</span></div><div class="tr"><i style="width:${cnt[i]/N*100}%;background:${COL[i]}"></i></div></div>`).join('')+`<div class="note">No option appeals: ${Math.round(none/N*100)}% (${none})</div>`;
+ const segs={};res.forEach(z=>{(segs[z.p.segment]=segs[z.p.segment]||[]).push(z.r.choice)});
+ $('seg').innerHTML='<h2 style="margin-top:16px">By segment</h2><table><tr><th>Segment</th><th>People</th>'+options.map((_,i)=>`<th>${String.fromCharCode(65+i)}</th>`).join('')+'<th>None</th></tr>'+Object.entries(segs).map(([s,a])=>`<tr><td>${esc(s)}</td><td>${a.length}</td>${options.map((_,i)=>`<td>${a.filter(c=>c===i+1).length}</td>`).join('')}<td>${a.filter(c=>!c).length}</td></tr>`).join('')+'</table>';
+ $('quotes').innerHTML='<h2 style="margin-top:16px">In their words (simulated)</h2>'+res.slice(0,5).map(z=>`<div class="q">“${esc(z.r.reason)}”<br><small>${esc(z.p.name)}, ${z.p.age||'?'} · ${esc(z.p.segment)}</small></div>`).join('');
+ $('caveat').innerHTML=`Simulated panel of ${res.length}. <span class="tag">Directional only</span>: not measured behavior of real people. Validate the winner with a small live test before scaling spend.`;
+ log('done');btn.disabled=false}
+
+async function runMulti(lines){
+ const btn=$('go');btn.disabled=true;$('log').textContent='—';
+ const options=$('opts').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,4),question=$('q').value.trim(),segs=lines.slice(0,4),PER=4;
+ if(options.length<2){log('Need at least 2 options.');btn.disabled=false;return}
+ log(`${segs.length} target groups × ${PER} simulated people × ${options.length} strategies`);$('roster').innerHTML='';$('bars').innerHTML='';$('seg').innerHTML='';$('quotes').innerHTML='';
+ const all=[];
+ await Promise.all(segs.map(async(sg,si)=>{
+  const pr=await post({mode:'personas',audience:sg,n:PER});
+  if(!pr.ok){log(`group ${si+1}: panel failed (${pr.error})`);return}
+  await Promise.all(pr.personas.map(async p=>{
+   const id='m'+si+'_'+Math.random().toString(36).slice(2,7);
+   $('roster').insertAdjacentHTML('beforeend',`<div class="ag" id="${id}"><b>${esc(p.name)}, ${p.age||'?'}</b><div class="m">Group ${si+1} · ${esc(p.job)}<br>${esc(p.bio)}</div><span class="chip think">thinking…</span><div class="th"></div></div>`);
+   const el=$(id),chip=el.querySelector('.chip');
+   try{const r=await post({mode:'respond',persona:p,question,options});
+    chip.classList.remove('think');
+    if(!r.ok){chip.textContent='no answer';return}
+    chip.textContent=r.choice?`simulated: picks ${String.fromCharCode(64+r.choice)} · interest ${r.interest}/5`:`simulated: none appeal · ${r.interest}/5`;
+    if(r.choice)chip.style.color=COL[r.choice-1];el.querySelector('.th').textContent='“'+r.reason+'”';
+    log(`G${si+1} ${p.name} -> ${r.choice?String.fromCharCode(64+r.choice):'none'} (${r.interest}/5)`);all.push({si,p,r});
+    render();
+   }catch(e){chip.textContent='error'}}));
+ }));
+ function render(){
+  const N=all.length||1;
+  $('kn').textContent=all.length;$('ki').textContent=(all.reduce((s,z)=>s+z.r.interest,0)/N).toFixed(1);$('ky').textContent=Math.round(all.filter(z=>z.r.choice).length/N*100)+'%';
+  const tot=options.map((_,i)=>all.filter(z=>z.r.choice===i+1).length),top=Math.max(...tot);
+  $('bars').innerHTML='<h2>Which strategy wins overall</h2>'+options.map((o,i)=>`<div class="opt"><div class="top"><span><b>${String.fromCharCode(65+i)}</b> ${esc(o)}${tot[i]===top&&top>0?' ★':''}</span><span>${Math.round(tot[i]/N*100)}% (${tot[i]})</span></div><div class="tr"><i style="width:${tot[i]/N*100}%;background:${COL[i]}"></i></div></div>`).join('');
+  let h='<h2 style="margin-top:16px">Strategy × target group (people choosing each, simulated)</h2><table class="hm"><tr><th>Target group</th>'+options.map((_,i)=>`<th>${String.fromCharCode(65+i)}</th>`).join('')+'<th>Best</th></tr>';
+  segs.forEach((sg,si)=>{const g=all.filter(z=>z.si===si),n=g.length||1,c=options.map((_,i)=>g.filter(z=>z.r.choice===i+1).length),m=Math.max(...c);
+   h+=`<tr><td>${si+1}. ${esc(sg.slice(0,48))}</td>${c.map(v=>`<td class="c" style="background:${hpal(v/n)}">${v}</td>`).join('')}<td>${m>0?String.fromCharCode(65+c.indexOf(m)):'–'}</td></tr>`});
+  $('seg').innerHTML=h+'</table>';
+  $('quotes').innerHTML='<h2 style="margin-top:16px">In their words (simulated)</h2>'+all.slice(-4).map(z=>`<div class="q">“${esc(z.r.reason)}”<br><small>${esc(z.p.name)} · group ${z.si+1}</small></div>`).join('');
+  $('caveat').innerHTML=`Simulated panel of ${all.length} (${PER} per group). <span class="tag">Illustrative, directional only</span>: concept demo, not measured behavior of real people.`;
+ }
+ log('done');btn.disabled=false}
+$('go').onclick=()=>{const lines=$('aud').value.split('\n').map(x=>x.trim()).filter(Boolean);lines.length>1?runMulti(lines):runSingle()};
+</script></body></html>

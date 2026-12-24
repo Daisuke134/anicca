@@ -1423,7 +1423,7 @@
 "paywall_plan_privacy" = "プライバシー";
 
 // MARK: - Paywall Variant B (A/B Test)
-"paywall_b_title" = "アニッチャと話そう。\n短い質問であなたを知る";
+"paywall_b_title" = "アニッチャと文字でチャット";
 "paywall_b_subtitle" = "短い質問と、小さな毎日のゴール";
 "paywall_b_feature_nudges" = "小さな毎日のゴール";
 "paywall_b_feature_personalized" = "短い質問で、アニッチャがあなたを知る";
@@ -2688,13 +2688,13 @@
 "nudge_loneliness_detail_60" = "今すぐ誰かに連絡しろ。メッセージを考えすぎるな——送るだけ。「遊ばない？」「会いたいよ」「元気？」喜ぶ人がいるから。";
 
 // MARK: - Retention Offer (Will / Adam Lyttle pattern, A42)
-"retention_title" = "ちょっと待って";
-"retention_subtitle" = "去る前に、特別なオファーがあります。";
+"retention_title" = "年額プランの確認";
+"retention_subtitle" = "お申し込み前に、料金と自動更新の条件をご確認ください。";
 "retention_per_year" = "年";
 "retention_discount_badge" = "25%オフ";
 "retention_bullet_cancel" = "いつでもキャンセル可能";
 "retention_bullet_features" = "プロ機能はそのまま";
-"retention_cta_accept" = "オファーを受け取る";
+"retention_cta_accept" = "年額プランに申し込む";
 
 // MARK: - Widget
 "widget_description" = "毎日届く、あなたへの言葉";
@@ -2770,8 +2770,8 @@
 "growth_notification_settings" = "通知の許可設定を開く";
 
 /* Optional Premium after the free experience. */
-"soft_paywall_free_benefit" = "無料：短い質問、アニッチャと話す、小さな毎日のゴール";
-"soft_paywall_premium_benefit" = "プレミアム：1日5通を超えて、アニッチャと話せる";
+"soft_paywall_free_benefit" = "サインインなしで1日5通まで無料";
+"soft_paywall_premium_benefit" = "Pro（月額・年額）なら6通目以降も送れます";
 // Phase 1 personalization (2026-11-14)
 "growth_goal_focus" = "集中";
 "growth_name_title" = "なんと呼べばいいですか？";

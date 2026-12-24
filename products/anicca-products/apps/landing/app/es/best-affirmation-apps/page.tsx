@@ -6,7 +6,7 @@ const D = {
   title: "¿Cuál es la mejor app de afirmaciones para iPhone en 2026? 6 comparadas con honestidad",
   desc: "¿Cuál es la mejor app de afirmaciones para iPhone en 2026? Comparamos I am, Innertune, Mantra, Selfpause, ThinkUp y Anicca con valoraciones actuales de App Store, para quién es cada una y un veredicto claro.",
   h1: "¿Cuál es la mejor app de afirmaciones para iPhone en 2026?",
-  shortAnswer: "I am es la opción segura para la mayoría: 740.938 valoraciones en App Store con un 4,8, comprobadas el 29 de noviembre de 2026. Si quieres oír tu propia voz, elige ThinkUp o Selfpause. Si sueles olvidar abrir las apps, prueba Anicca — Daily Affirmations, que envía una línea breve en el momento en que sueles pasarlo mal. Anicca es nueva: una valoración en App Store, versión 1.11.2.",
+  shortAnswer: "I am es la opción segura para la mayoría: 740.938 valoraciones en App Store con un 4,8, comprobadas el 29 de noviembre de 2026. Si quieres oír tu propia voz, elige ThinkUp o Selfpause. Si sueles olvidar abrir las apps, prueba Anicca, que busca intervenir por simulación y decide las palabras y el momento por ti. Anicca es nueva: una valoración en App Store, versión 1.11.2.",
   appsHeading: "¿Qué apps de afirmaciones merece la pena comparar en 2026?",
   appsLead: "Estas seis siguen apareciendo primero en App Store y en Google para “affirmation app”. Las valoraciones se leyeron en la API pública iTunes Lookup de Apple el 29 de noviembre de 2026. Cambian, así que léelas como una foto de ese día, no como un ranking eterno.",
   apps: [
@@ -49,12 +49,12 @@ const D = {
       name: "Anicca — Daily Affirmations",
       url: "https://apps.apple.com/app/id6755129214?pt=93486075&ct=seo_best_affirm_es&mt=8",
       best: "La mejor si olvidas abrir las apps",
-      why: "En lugar de esperar a que la abras, Anicca te pregunta qué te cuesta y te envía una línea breve y concreta por notificación en esos momentos. Sin rachas ni feed. El 29 de noviembre de 2026: versión 1.11.2, iOS 16.6 o posterior, 1 valoración en App Store con un 5,0. Es mucho más pequeña que I am o Innertune; está en esta lista porque resuelve otro problema, no porque sea la más grande.",
+      why: "Anicca no es una biblioteca que se hojea: busca la intervención basada en simulación (la persona adecuada, en el momento y por el medio adecuados). Según las notas de la versión actual en App Store, el modelo elige las palabras del día a partir de tus respuestas de incorporación y Anicca decide cuándo enviar la notificación. Sin rachas ni feed. El 29 de noviembre de 2026: versión 1.11.2, iOS 16.6 o posterior, 1 valoración en App Store con un 5,0. Es mucho más pequeña que I am o Innertune; está en esta lista porque resuelve otro problema, no porque sea la más grande.",
       note: "Descarga gratuita. Anicca Premium cuesta 59,99 USD al año en EE. UU., con 3 días de prueba. Los precios locales, otros planes y las condiciones de renovación aparecen en la pantalla de compra. Solo iPhone. Divulgación: la hacemos nosotros.",
     },
   ],
   verdictHeading: "Anicca, I am o ThinkUp: ¿cuál te conviene?",
-  verdict: "Elige I am si quieres la opción contrastada, con la biblioteca más grande y más reseñas. Elige ThinkUp si la práctica solo funciona cuando oyes tu propia voz. Elige Anicca si ya sabes que no abrirás otra app: está hecha para alcanzarte en el momento en que sueles pasarlo mal, y todavía es muy nueva. Una semana con cada una es una prueba más justa que cualquier lista, incluida esta.",
+  verdict: "Elige I am si quieres la opción contrastada, con la biblioteca más grande y más reseñas. Elige ThinkUp si la práctica solo funciona cuando oyes tu propia voz. Elige Anicca si ya sabes que no abrirás otra app: decide por ti las palabras y el momento y te las envía por notificación, y todavía es muy nueva. Una semana con cada una es una prueba más justa que cualquier lista, incluida esta.",
   compareLinksIntro: "Comparaciones más largas, con fuentes:",
   methodHeading: "¿Cómo elegimos estas apps de afirmaciones?",
   method: [
@@ -76,7 +76,7 @@ const D = {
     ],
     [
       "¿Cuál es la diferencia entre Anicca e I am?",
-      "I am es la referencia de la categoría: 740.938 valoraciones, una biblioteca grande y widgets de pantalla de bloqueo, actualizada el 27 de noviembre de 2026. Anicca es una app de iPhone mucho más pequeña y nueva (versión 1.11.2, una valoración) que envía una línea breve en el momento en que sueles pasarlo mal, sin rachas. Elige I am por escala y pulido; elige Anicca si olvidas abrir las apps. Comparación completa: /compare/anicca-vs-i-am/.",
+      "I am es la referencia de la categoría: 740.938 valoraciones, una biblioteca grande y widgets de pantalla de bloqueo, actualizada el 27 de noviembre de 2026. Anicca es una app de iPhone mucho más pequeña y nueva (versión 1.11.2, una valoración) que elige las palabras y el momento por ti y los envía por notificación, sin rachas. Elige I am por escala y pulido; elige Anicca si olvidas abrir las apps. Comparación completa: /compare/anicca-vs-i-am/.",
     ],
     [
       "¿Cuánto cuesta Anicca?",

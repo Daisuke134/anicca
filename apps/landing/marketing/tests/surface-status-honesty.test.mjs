@@ -1,22 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-// R-04 follow-up (anicca-ops#1851): a surface is labelled Live only if it runs today.
-// Source: team/ACCOUNTS-SCOREBOARD.md in anicca-ops (2026-12-13): Instagram accounts disabled,
-// Bluesky accounts have no posts, no Reddit account, client work has no delivered job.
-const LIVE={en:'Live',ja:'稼働中'};
-for (const locale of ['en','ja']) {
- test(`${locale}: Intervention Everywhere labels only running surfaces as live`,()=>{
-  const html=read(`pages/${locale}.html`);
-  const sec=html.match(/<section[^>]*id="surfaces"[\s\S]*?<\/section>/)?.[0]||'';
-  assert.ok(sec,'surfaces section');
-  const cards=[...sec.matchAll(/<li><span class="status">([^<]*)<\/span><strong>([^<]*)<\/strong><p>([^<]*)<\/p><\/li>/g)];
-  assert.equal(cards.length,5);
-  const live=cards.filter(c=>c[1]===LIVE[locale]).map(c=>c[2]);
-  assert.deepEqual(live,['Apps','Socials']);
-  const socials=cards.find(c=>c[2]==='Socials')[3];
-  const liveClause=socials.split(locale==='en'?'.':'。')[0];
-  for (const notLive of ['Bluesky','Instagram','Reddit']) assert.doesNotMatch(liveClause,new RegExp(notLive));
+for(const lang of ['en','ja']){
+ const h=readFileSync(new URL('../pages/'+lang+'.html',import.meta.url),'utf8');
+ test(lang+' channels show different statuses and separate reach from outcomes',()=>{
+  const body=h.split('id="surfaces"')[1].split('</section>')[0];
+  const channels=Array.from(body.matchAll(/data-channel="([^"]+)" data-stage="([^"]+)"/g),m=>m.slice(1));
+  assert.deepEqual(channels,[['chat','live'],['stage','published'],['stream','pilot'],['audio','planned'],['social','published'],['teams','research']]);
+  for(const id of ['DUs8cyg9I7k','AxYXImQY-2o','7718371198517660948'])assert.ok(body.includes(id));
+  assert.match(body,lang==='en'?/Radio and podcasts/:/ラジオとポッドキャスト/);
+  assert.match(body,lang==='en'?/distress/:/苦しさ/);
  });
 }

@@ -11,7 +11,7 @@ export const metadata = {
     'Explore monk profiles and research candidates, including evidence-reviewed video avatars like Yang Mun. Compare followers, sampled video views, products, and reported revenue, with dates and sources.',
   openGraph: { title: 'AI Monk Database', images: ['https://aniccaai.com/assets/ai-monk-profiles/yang-mun-youtube.jpg'] },
   twitter: { card: 'summary_large_image', title: 'AI Monk Database', images: ['https://aniccaai.com/assets/ai-monk-profiles/yang-mun-youtube.jpg'] },
-  alternates: { canonical: 'https://aniccaai.com/ai-monk-database' },
+  alternates: { canonical: 'https://aniccaai.com/ai-monk-database', types: { 'application/rss+xml': 'https://aniccaai.com/feed.xml' } },
 };
 
 export default function AiMonkDatabasePage() {
@@ -66,6 +66,7 @@ export default function AiMonkDatabasePage() {
         profileImages={Object.fromEntries(profileImages.profiles.filter((profile) => profile.local_asset).map((profile) => [profile.account_id, profile.local_asset!]))}
       />
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8"><MediaFooter /></div>
+      <p className="mx-auto max-w-[1280px] px-5 pt-4 text-sm sm:px-8"><a href="/about" className="underline">About Anicca</a></p>
     </main>
   );
 }

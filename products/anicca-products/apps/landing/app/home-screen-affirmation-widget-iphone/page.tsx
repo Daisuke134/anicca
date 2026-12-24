@@ -115,6 +115,9 @@ export default async function HomeScreenAffirmationWidgetHowToPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}
       />
+      <p style={{ maxWidth: "42rem", margin: "0 auto", padding: "0 1rem", textAlign: "center" }}>
+        Published <time dateTime="2026-11-28">November 28, 2026</time>.
+      </p>
       <section
         style={{ maxWidth: "42rem", margin: "0 auto", padding: "2rem 1rem" }}
       >
@@ -141,6 +144,14 @@ export default async function HomeScreenAffirmationWidgetHowToPage() {
         <br />
         <Link href="/affirmation-notifications-iphone">
           How to set up affirmation notifications on your iPhone →
+        </Link>
+        <br />
+        <Link href="/affirmation-wallpaper-iphone">
+          How to set an affirmation as your iPhone wallpaper →
+        </Link>
+        <br />
+        <Link href="/affirmation-practice-iphone">
+          How to practice affirmations on your iPhone →
         </Link>
         <br />
         <Link href="/about">About Anicca →</Link>

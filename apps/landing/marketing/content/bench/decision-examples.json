@@ -1,0 +1,132 @@
+{
+  "setting": "M4 / TactBench v1 dev / decision only",
+  "tact": {
+    "base": {
+      "source": "Anicca",
+      "policy": "base",
+      "n": 252,
+      "ics": 439.0,
+      "normalized_vs_silence": -30.6548,
+      "surfaced": 29,
+      "counts": {
+        "tp": 14,
+        "fp": 15,
+        "tn": 111,
+        "fn": 112
+      },
+      "hard_violations": 14,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 126,
+      "precision": 0.4827586206896552,
+      "high_value_recall": 0.1111111111111111,
+      "sha256": "7a679149301175ba0b2217b83d432eb8bc241a3aa79904dfcf09990ff4a19836"
+    },
+    "manager": {
+      "source": "Anicca",
+      "policy": "manager",
+      "n": 252,
+      "ics": 451.0,
+      "normalized_vs_silence": -34.2262,
+      "surfaced": 37,
+      "counts": {
+        "tp": 17,
+        "fp": 20,
+        "tn": 106,
+        "fn": 109
+      },
+      "hard_violations": 14,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 126,
+      "precision": 0.4594594594594595,
+      "high_value_recall": 0.1349206349206349,
+      "sha256": "959edc5b03896f928b2eccd6ddd42fdc671950ed0bafaf40178788bbadaf6efe"
+    },
+    "halo": {
+      "source": "Anicca",
+      "policy": "halo",
+      "n": 252,
+      "ics": 443.0,
+      "normalized_vs_silence": -31.8452,
+      "surfaced": 230,
+      "counts": {
+        "tp": 115,
+        "fp": 115,
+        "tn": 11,
+        "fn": 11
+      },
+      "hard_violations": 17,
+      "unparsed": 0,
+      "both_right": 0,
+      "pairs": 126,
+      "precision": 0.5,
+      "high_value_recall": 0.9126984126984127,
+      "sha256": "6417bf48ce8dacabba1f972d8021296585f24ecbbc98e9b8d9cb5e1027fff185"
+    }
+  },
+  "paired": {
+    "scores": {
+      "manager": 451.0,
+      "base": 439.0,
+      "halo": 443.0,
+      "silent": 336.0
+    },
+    "contrasts": [
+      {
+        "left": "manager",
+        "right": "base",
+        "delta": 12.0,
+        "low": -2.0,
+        "high": 29.025
+      },
+      {
+        "left": "manager",
+        "right": "halo",
+        "delta": 8.0,
+        "low": -64.0,
+        "high": 67.0
+      },
+      {
+        "left": "manager",
+        "right": "silent",
+        "delta": 115.0,
+        "low": 68.0,
+        "high": 167.0
+      },
+      {
+        "left": "base",
+        "right": "halo",
+        "delta": -4.0,
+        "low": -77.0,
+        "high": 56.0
+      },
+      {
+        "left": "base",
+        "right": "silent",
+        "delta": 103.0,
+        "low": 56.0,
+        "high": 154.0
+      },
+      {
+        "left": "halo",
+        "right": "silent",
+        "delta": 107.0,
+        "low": 30.975,
+        "high": 194.0
+      }
+    ]
+  },
+  "source": "https://umich-foreseer.github.io/behaviorbench/index.html",
+  "paper": "https://arxiv.org/abs/2606.24162v3",
+  "push_pull": {
+    "Qwen3-4B": [
+      47.3333,
+      9.4667
+    ],
+    "Be.FM-1.5-4B": [
+      50.1867,
+      3.4133
+    ]
+  }
+}

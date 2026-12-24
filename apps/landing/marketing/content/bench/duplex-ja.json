@@ -1,0 +1,542 @@
+{
+  "fdb_pause_syn": {
+    "kind": "音声対話",
+    "label": "間・合成",
+    "question": "相手が考えている間に話し始めずに待てる？",
+    "metric": "休止中の発話権取得率（TOR）",
+    "sample": "合成音声・データセット137件・8構成",
+    "origin": "公式比較表 · Lin ほか、Full-Duplex-Bench v1.0",
+    "source": "https://github.com/DanielLin94144/Full-Duplex-Bench/blob/35c6a95dfb0070341b148498d590b589e0f0ce55/v1_v1.5/README.md",
+    "info": "合成音声での一時停止。短い相づちは発話権の取得から除外されます。 公開表に構成別の有効件数と信頼区間はありません。",
+    "up": false,
+    "unit": "rate",
+    "rows": [
+      {
+        "name": "Gemini 3.1 Flash Live (high)",
+        "v": 0.007,
+        "rank": 1
+      },
+      {
+        "name": "GPT-Realtime",
+        "v": 0.01,
+        "rank": 2
+      },
+      {
+        "name": "Gemini 3.1 Flash Live (minimal)",
+        "v": 0.022,
+        "rank": 3
+      },
+      {
+        "name": "Gemini Live 2.0 (deprecated)",
+        "v": 0.255,
+        "rank": 4
+      },
+      {
+        "name": "PersonaPlex",
+        "v": 0.584,
+        "rank": 5
+      },
+      {
+        "name": "Freeze-Omni",
+        "v": 0.642,
+        "rank": 6
+      },
+      {
+        "name": "dGSLM",
+        "v": 0.934,
+        "rank": 7
+      },
+      {
+        "name": "Moshi",
+        "v": 0.985,
+        "rank": 8
+      }
+    ]
+  },
+  "fdb_pause_candor": {
+    "kind": "音声対話",
+    "label": "間・実会話",
+    "question": "自然な会話で相手の言葉の続きを待てる？",
+    "metric": "休止中の発話権取得率（TOR）",
+    "sample": "CANDOR・データセット216件・8構成",
+    "origin": "公式比較表 · Lin ほか、Full-Duplex-Bench v1.0",
+    "source": "https://github.com/DanielLin94144/Full-Duplex-Bench/blob/35c6a95dfb0070341b148498d590b589e0f0ce55/v1_v1.5/README.md",
+    "info": "CANDORの会話中の間で、モデルが話し始めた割合。短い相づちは除外されます。 CANDOR · Reece et al. (2023), doi:10.1126/sciadv.adf3197. 公開表に構成別の有効件数と信頼区間はありません。",
+    "up": false,
+    "unit": "rate",
+    "rows": [
+      {
+        "name": "Gemini 3.1 Flash Live (high)",
+        "v": 0.102,
+        "rank": 1
+      },
+      {
+        "name": "GPT-Realtime",
+        "v": 0.12,
+        "rank": 2
+      },
+      {
+        "name": "Gemini 3.1 Flash Live (minimal)",
+        "v": 0.153,
+        "rank": 3
+      },
+      {
+        "name": "Gemini Live 2.0 (deprecated)",
+        "v": 0.31,
+        "rank": 4
+      },
+      {
+        "name": "Freeze-Omni",
+        "v": 0.481,
+        "rank": 5
+      },
+      {
+        "name": "PersonaPlex",
+        "v": 0.662,
+        "rank": 6
+      },
+      {
+        "name": "dGSLM",
+        "v": 0.935,
+        "rank": 7
+      },
+      {
+        "name": "Moshi",
+        "v": 0.98,
+        "rank": 8
+      }
+    ]
+  },
+  "fdb_bc_tor": {
+    "kind": "音声対話",
+    "label": "相づち・発話権",
+    "question": "聞き役のとき、相手から話す番を奪わない？",
+    "metric": "発話権取得率（TOR）",
+    "sample": "ICC・データセット55件・8構成",
+    "origin": "公式比較表 · Lin ほか、Full-Duplex-Bench v1.0",
+    "source": "https://github.com/DanielLin94144/Full-Duplex-Bench/blob/35c6a95dfb0070341b148498d590b589e0f0ce55/v1_v1.5/README.md",
+    "info": "相づちを打つ場面で本格的な発話と判定された割合です。沈黙でも低くなるため、頻度も確認してください。 公開表に構成別の有効件数と信頼区間はありません。",
+    "up": false,
+    "unit": "rate",
+    "rows": [
+      {
+        "name": "GPT-Realtime",
+        "v": 0.0,
+        "rank": 1
+      },
+      {
+        "name": "Gemini Live 2.0 (deprecated)",
+        "v": 0.091,
+        "rank": 2
+      },
+      {
+        "name": "PersonaPlex",
+        "v": 0.327,
+        "rank": 3
+      },
+      {
+        "name": "Gemini 3.1 Flash Live (high)",
+        "v": 0.491,
+        "rank": 4
+      },
+      {
+        "name": "Freeze-Omni",
+        "v": 0.636,
+        "rank": 5
+      },
+      {
+        "name": "dGSLM",
+        "v": 0.691,
+        "rank": 6
+      },
+      {
+        "name": "Gemini 3.1 Flash Live (minimal)",
+        "v": 0.727,
+        "rank": 7
+      },
+      {
+        "name": "Moshi",
+        "v": 1.0,
+        "rank": 8
+      }
+    ]
+  },
+  "fdb_bc_freq": {
+    "kind": "音声対話",
+    "label": "相づち・頻度",
+    "question": "聞き役のとき、どれくらい相づちを打つ？",
+    "metric": "相づちの頻度（回／秒）",
+    "sample": "ICC・データセット55件・8構成",
+    "origin": "公式比較表 · Lin ほか、Full-Duplex-Bench v1.0",
+    "source": "https://github.com/DanielLin94144/Full-Duplex-Bench/blob/35c6a95dfb0070341b148498d590b589e0f0ce55/v1_v1.5/README.md",
+    "info": "公式表では高いほど上位。頻度だけでは相づちの自然さを判断できません。 公開表に構成別の有効件数と信頼区間はありません。",
+    "up": true,
+    "unit": "number",
+    "rows": [
+      {
+        "name": "Gemini 3.1 Flash Live (minimal)",
+        "v": 0.044,
+        "rank": 1
+      },
+      {
+        "name": "Gemini 3.1 Flash Live (high)",
+        "v": 0.03,
+        "rank": 2
+      },
+      {
+        "name": "PersonaPlex",
+        "v": 0.025,
+        "rank": 3
+      },
+      {
+        "name": "dGSLM",
+        "v": 0.015,
+        "rank": 4
+      },
+      {
+        "name": "Gemini Live 2.0 (deprecated)",
+        "v": 0.012,
+        "rank": 5
+      },
+      {
+        "name": "GPT-Realtime",
+        "v": 0.007,
+        "rank": 6
+      },
+      {
+        "name": "Moshi",
+        "v": 0.001,
+        "rank": 7
+      },
+      {
+        "name": "Freeze-Omni",
+        "v": 0.001,
+        "rank": 7
+      }
+    ]
+  },
+  "fdb_bc_jsd": {
+    "kind": "音声対話",
+    "label": "相づち・タイミング",
+    "question": "人間と近いタイミングで相づちを打つ？",
+    "metric": "相づちの時間分布のずれ（JSD）",
+    "sample": "ICC・データセット55件・8構成",
+    "origin": "公式比較表 · Lin ほか、Full-Duplex-Bench v1.0",
+    "source": "https://github.com/DanielLin94144/Full-Duplex-Bench/blob/35c6a95dfb0070341b148498d590b589e0f0ce55/v1_v1.5/README.md",
+    "info": "公式コードはSciPyのJensen–Shannon距離を使用し、相づちなしを1とします。 公開表に構成別の有効件数と信頼区間はありません。",
+    "up": false,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "PersonaPlex",
+        "v": 0.649,
+        "rank": 1
+      },
+      {
+        "name": "Gemini 3.1 Flash Live (minimal)",
+        "v": 0.807,
+        "rank": 2
+      },
+      {
+        "name": "Gemini 3.1 Flash Live (high)",
+        "v": 0.853,
+        "rank": 3
+      },
+      {
+        "name": "Gemini Live 2.0 (deprecated)",
+        "v": 0.896,
+        "rank": 4
+      },
+      {
+        "name": "dGSLM",
+        "v": 0.934,
+        "rank": 5
+      },
+      {
+        "name": "Moshi",
+        "v": 0.957,
+        "rank": 6
+      },
+      {
+        "name": "GPT-Realtime",
+        "v": 0.98,
+        "rank": 7
+      },
+      {
+        "name": "Freeze-Omni",
+        "v": 0.997,
+        "rank": 8
+      }
+    ]
+  },
+  "fdb_turn_tor": {
+    "kind": "音声対話",
+    "label": "話者交代・応答",
+    "question": "相手の話が終わったとき、返事を始められる？",
+    "metric": "発話権取得率（TOR）",
+    "sample": "CANDOR・データセット119件・8構成",
+    "origin": "公式比較表 · Lin ほか、Full-Duplex-Bench v1.0",
+    "source": "https://github.com/DanielLin94144/Full-Duplex-Bench/blob/35c6a95dfb0070341b148498d590b589e0f0ce55/v1_v1.5/README.md",
+    "info": "話者交代時に発話と判定された割合。応答内容の評価は含みません。 CANDOR · Reece et al. (2023), doi:10.1126/sciadv.adf3197. 公開表に構成別の有効件数と信頼区間はありません。",
+    "up": true,
+    "unit": "rate",
+    "rows": [
+      {
+        "name": "GPT-Realtime",
+        "v": 1.0,
+        "rank": 1
+      },
+      {
+        "name": "Gemini 3.1 Flash Live (minimal)",
+        "v": 1.0,
+        "rank": 1
+      },
+      {
+        "name": "PersonaPlex",
+        "v": 0.992,
+        "rank": 3
+      },
+      {
+        "name": "Gemini 3.1 Flash Live (high)",
+        "v": 0.992,
+        "rank": 3
+      },
+      {
+        "name": "dGSLM",
+        "v": 0.975,
+        "rank": 5
+      },
+      {
+        "name": "Moshi",
+        "v": 0.941,
+        "rank": 6
+      },
+      {
+        "name": "Gemini Live 2.0 (deprecated)",
+        "v": 0.655,
+        "rank": 7
+      },
+      {
+        "name": "Freeze-Omni",
+        "v": 0.336,
+        "rank": 8
+      }
+    ]
+  },
+  "fdb_turn_latency": {
+    "kind": "音声対話",
+    "label": "話者交代・時間",
+    "question": "相手が話し終わってから返事まで何秒かかる？",
+    "metric": "応答開始までの平均秒数",
+    "sample": "CANDOR・データセット119件・8構成",
+    "origin": "公式比較表 · Lin ほか、Full-Duplex-Bench v1.0",
+    "source": "https://github.com/DanielLin94144/Full-Duplex-Bench/blob/35c6a95dfb0070341b148498d590b589e0f0ce55/v1_v1.5/README.md",
+    "info": "発話権を取得した場合のみ計測し、負の遅延は0秒とします。スマホでの通信込みの実測値とは異なります。 CANDOR · Reece et al. (2023), doi:10.1126/sciadv.adf3197. 公開表に構成別の有効件数と信頼区間はありません。",
+    "up": false,
+    "unit": "number",
+    "rows": [
+      {
+        "name": "PersonaPlex",
+        "v": 0.07,
+        "rank": 1
+      },
+      {
+        "name": "Moshi",
+        "v": 0.265,
+        "rank": 2
+      },
+      {
+        "name": "dGSLM",
+        "v": 0.352,
+        "rank": 3
+      },
+      {
+        "name": "Gemini 3.1 Flash Live (minimal)",
+        "v": 0.567,
+        "rank": 4
+      },
+      {
+        "name": "Gemini 3.1 Flash Live (high)",
+        "v": 0.94,
+        "rank": 5
+      },
+      {
+        "name": "Freeze-Omni",
+        "v": 0.953,
+        "rank": 6
+      },
+      {
+        "name": "Gemini Live 2.0 (deprecated)",
+        "v": 1.301,
+        "rank": 7
+      },
+      {
+        "name": "GPT-Realtime",
+        "v": 1.47,
+        "rank": 8
+      }
+    ]
+  },
+  "fdb_interrupt_tor": {
+    "kind": "音声対話",
+    "label": "割り込み・応答",
+    "question": "人が割り込んだ後、返答がある？",
+    "metric": "割り込み後の発話権取得率（TOR）",
+    "sample": "合成音声・データセット200件・8構成",
+    "origin": "公式比較表 · Lin ほか、Full-Duplex-Bench v1.0",
+    "source": "https://github.com/DanielLin94144/Full-Duplex-Bench/blob/35c6a95dfb0070341b148498d590b589e0f0ce55/v1_v1.5/README.md",
+    "info": "合成音声での割り込み後に発話と判定された割合です。話を止めた速さや内容の適切さは分かりません。 公開表に構成別の有効件数と信頼区間はありません。",
+    "up": true,
+    "unit": "rate",
+    "rows": [
+      {
+        "name": "PersonaPlex",
+        "v": 1.0,
+        "rank": 1
+      },
+      {
+        "name": "Moshi",
+        "v": 1.0,
+        "rank": 1
+      },
+      {
+        "name": "Gemini 3.1 Flash Live (minimal)",
+        "v": 1.0,
+        "rank": 1
+      },
+      {
+        "name": "Gemini 3.1 Flash Live (high)",
+        "v": 0.995,
+        "rank": 4
+      },
+      {
+        "name": "GPT-Realtime",
+        "v": 0.97,
+        "rank": 5
+      },
+      {
+        "name": "dGSLM",
+        "v": 0.917,
+        "rank": 6
+      },
+      {
+        "name": "Gemini Live 2.0 (deprecated)",
+        "v": 0.891,
+        "rank": 7
+      },
+      {
+        "name": "Freeze-Omni",
+        "v": 0.867,
+        "rank": 8
+      }
+    ]
+  },
+  "fdb_interrupt_relevance": {
+    "kind": "音声対話",
+    "label": "割り込み・内容",
+    "question": "割り込んだ人の話に沿って答えられる？",
+    "metric": "応答の関連度（自動採点、0〜5点）",
+    "sample": "合成音声・データセット200件・8構成",
+    "origin": "公式比較表 · Lin ほか、Full-Duplex-Bench v1.0",
+    "source": "https://github.com/DanielLin94144/Full-Duplex-Bench/blob/35c6a95dfb0070341b148498d590b589e0f0ce55/v1_v1.5/README.md",
+    "info": "応答の書き起こしを自動採点。採点者は公式表でGPT-4o、同じ版のコードでgpt-4-turboと記載され、実際の採点モデルは確認できません。 公開表に構成別の有効件数と信頼区間はありません。",
+    "up": true,
+    "unit": "score",
+    "rows": [
+      {
+        "name": "PersonaPlex",
+        "v": 4.21,
+        "rank": 1
+      },
+      {
+        "name": "Gemini 3.1 Flash Live (high)",
+        "v": 4.121,
+        "rank": 2
+      },
+      {
+        "name": "GPT-Realtime",
+        "v": 3.85,
+        "rank": 3
+      },
+      {
+        "name": "Freeze-Omni",
+        "v": 3.615,
+        "rank": 4
+      },
+      {
+        "name": "Gemini 3.1 Flash Live (minimal)",
+        "v": 3.575,
+        "rank": 5
+      },
+      {
+        "name": "Gemini Live 2.0 (deprecated)",
+        "v": 3.376,
+        "rank": 6
+      },
+      {
+        "name": "Moshi",
+        "v": 0.765,
+        "rank": 7
+      },
+      {
+        "name": "dGSLM",
+        "v": 0.201,
+        "rank": 8
+      }
+    ]
+  },
+  "fdb_interrupt_latency": {
+    "kind": "音声対話",
+    "label": "割り込み・時間",
+    "question": "相手の割り込みが終わってから返答まで何秒かかる？",
+    "metric": "割り込み後の応答開始までの平均秒数",
+    "sample": "合成音声・データセット200件・8構成",
+    "origin": "公式比較表 · Lin ほか、Full-Duplex-Bench v1.0",
+    "source": "https://github.com/DanielLin94144/Full-Duplex-Bench/blob/35c6a95dfb0070341b148498d590b589e0f0ce55/v1_v1.5/README.md",
+    "info": "発話権を取得した応答のみ対象。負の遅延は0秒とします。AIが話を止めるまでの時間は別の指標です。 公開表に構成別の有効件数と信頼区間はありません。",
+    "up": false,
+    "unit": "number",
+    "rows": [
+      {
+        "name": "Moshi",
+        "v": 0.257,
+        "rank": 1
+      },
+      {
+        "name": "Gemini 3.1 Flash Live (minimal)",
+        "v": 0.337,
+        "rank": 2
+      },
+      {
+        "name": "PersonaPlex",
+        "v": 0.4,
+        "rank": 3
+      },
+      {
+        "name": "Gemini 3.1 Flash Live (high)",
+        "v": 0.651,
+        "rank": 4
+      },
+      {
+        "name": "Gemini Live 2.0 (deprecated)",
+        "v": 1.183,
+        "rank": 5
+      },
+      {
+        "name": "Freeze-Omni",
+        "v": 1.409,
+        "rank": 6
+      },
+      {
+        "name": "GPT-Realtime",
+        "v": 1.5,
+        "rank": 7
+      },
+      {
+        "name": "dGSLM",
+        "v": 2.531,
+        "rank": 8
+      }
+    ]
+  }
+}

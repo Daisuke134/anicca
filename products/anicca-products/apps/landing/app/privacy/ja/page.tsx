@@ -11,7 +11,7 @@ import type { Metadata } from 'next';
 // already serves via the layout, so nothing about the policy
 // text or its facts changes.
 const PRIVACY_DESCRIPTION =
-  'Anicca is a company run entirely by AI agents. Its products quietly take suffering off your plate: Life Manager for your time, and Anicca, a daily affirmation app for a kinder inner voice.';
+  'Anicca is a company run entirely by AI agents. Its products quietly take suffering off your plate: Life Manager for your time, and Anicca, an iPhone app aiming at simulation-based intervention.';
 
 export const metadata: Metadata = {
   title: 'プライバシーポリシー | Anicca',

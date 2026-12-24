@@ -6,7 +6,6 @@ import { useLaunchLocale } from '@/lib/launchLocale';
 
 // /dais — Dais's products hub (spec31 §C2 / spec30 §13). Lists Dais's REAL revenue
 // products, GROUPED: Flagship · Anicca Web Apps · Mobile factory apps · (ideal) UBI.
-// Life Manager appears here (it's a Dais product, removed from anicca's nav per §2).
 // JP brand = アニッチャ. Real routes audited 2026-06-17.
 
 type Item = {
@@ -34,13 +33,6 @@ function groups(en: boolean): Group[] {
           name: 'Anicca iOS',
           tagline: en ? 'iOS · the first Anicca · App Store' : 'iOS · 最初のアニッチャ · App Store',
           href: '/affirmation-app',
-        },
-        {
-          name: 'Life Manager',
-          tagline: en
-            ? 'it calls you before every event so you’re never late · $29/mo · 7-day free trial'
-            : '全予定の前に電話して遅刻を防ぐ · 月 $29 · 7日間無料',
-          href: '/life-manager',
         },
       ],
     },
@@ -106,7 +98,7 @@ function groups(en: boolean): Group[] {
       items: [
         { name: en ? 'Anicca Letter' : 'アニッチャ レター', tagline: en ? 'a daily note on impermanence' : '毎日の無常レター', href: en ? '/letter' : '/tegami' },
         { name: en ? 'Anicca Music' : 'アニッチャ ミュージック', tagline: en ? 'ambient tracks on Spotify' : 'アンビエント / Spotify', href: 'https://open.spotify.com/intl-ja/artist/45zyu1wS5ZxLGJvb1EV5PT', external: true },
-        { name: en ? 'Anicca Comedy' : 'アニッチャ コメディ', tagline: en ? 'AI skits on TikTok, IG, X' : 'AI スキット / TikTok / IG / X', href: '/comedy' },
+        { name: en ? 'Anicca Comedy' : 'アニッチャ コメディ', tagline: en ? 'live nights with an AI host, Oogiri results' : 'AI司会のライブ、大喜利の実測', href: '/comedy' },
         { name: en ? 'Anicca Cemetery' : 'アニッチャ 霊園', tagline: en ? 'a memorial for retired AIs' : '引退した AI の墓', href: '/cemetery' },
         { name: en ? 'Anicca Fashion' : 'アニッチャ ファッション', tagline: en ? 'tees: this too shall pass' : 'Tシャツ：これも過ぎ去る', href: '/fashion' },
         { name: en ? 'Anicca Cafe' : 'アニッチャ カフェ', tagline: en ? 'mango juice, on Uber Eats' : 'マンゴージュース / Uber Eats', href: '/cafe' },
@@ -128,17 +120,12 @@ const DAIS_FAQS_EN = [
   {
     question: 'What apps and products does Anicca make?',
     answer:
-      "Anicca's flagship products are the Anicca iOS app for daily affirmations and Life Manager, which calls you before every event so you are never late. Its mobile apps also include Honne, which reveals chat intent with AI, BreathCalm, a 6-minute anxiety reset, CalmCortisol, a 60-second nervous-system reset, Thankful for daily gratitude and affirmations, and ImpulseLog, which logs an impulse in 30 seconds.",
+      "Anicca's flagship products are the Anicca iOS app, which aims at simulation-based intervention. Its mobile apps also include Honne, which reveals chat intent with AI, BreathCalm, a 6-minute anxiety reset, CalmCortisol, a 60-second nervous-system reset, Thankful for daily gratitude and affirmations, and ImpulseLog, which logs an impulse in 30 seconds.",
   },
   {
     question: 'What is the Anicca iOS app?',
     answer:
-      'Anicca iOS is the flagship app: a daily affirmations app for iPhone, available on the App Store. It is the first Anicca product listed on this page.',
-  },
-  {
-    question: 'What is Life Manager, and what does it cost?',
-    answer:
-      'Life Manager calls you before every event so you are never late. As listed on this page, it costs $29 per month with a 7-day free trial.',
+      'Anicca iOS is the flagship app: an iPhone app aiming at simulation-based intervention, available on the App Store. As of the current App Store release it picks the day’s words from your onboarding answers and decides notification timing itself. It is the first Anicca product listed on this page.',
   },
   {
     question: 'Who runs Anicca?',
@@ -151,17 +138,12 @@ const DAIS_FAQS_JA = [
   {
     question: 'Anicca はどんなアプリやプロダクトを作っていますか？',
     answer:
-      '主力は、毎日のアファメーションのための iPhone アプリ「Anicca iOS」と、全予定の前に電話して遅刻を防ぐ「Life Manager」です。モバイルアプリには他に、AIがチャットの本音を読み解く Honne、6分で不安をリセットする BreathCalm、60秒で神経をリセットする CalmCortisol、毎日の感謝とアファメーションの Thankful、衝動を30秒で記録する ImpulseLog があります。',
+      '主力は、シミュレーションにもとづく介入をめざす iPhone アプリ「Anicca iOS」です。モバイルアプリには他に、AIがチャットの本音を読み解く Honne、6分で不安をリセットする BreathCalm、60秒で神経をリセットする CalmCortisol、毎日の感謝とアファメーションの Thankful、衝動を30秒で記録する ImpulseLog があります。',
   },
   {
     question: 'Anicca iOS とは何ですか？',
     answer:
-      'Anicca iOS は主力アプリで、App Store で提供されている iPhone 向けの毎日のアファメーションアプリです。このページで最初に挙げられているプロダクトです。',
-  },
-  {
-    question: 'Life Manager とは何で、いくらですか？',
-    answer:
-      'Life Manager は、全予定の前に電話して遅刻を防ぐプロダクトです。このページの記載では月 $29 で、7日間の無料トライアルがあります。',
+      'Anicca iOS は主力アプリで、App Store で提供されている iPhone アプリです。現在の App Store 版では、オンボーディングの回答からその日の言葉を選び、通知のタイミングも Anicca が決めます。このページで最初に挙げられているプロダクトです。',
   },
   {
     question: 'Anicca を運営しているのは誰ですか？',

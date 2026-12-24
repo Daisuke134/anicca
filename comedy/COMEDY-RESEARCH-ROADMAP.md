@@ -1,3 +1,6 @@
+## 2026-12-20 Humorous AI v0.7
+- [救急車 v7 普通の導入・連続展開](./sagi-injury-help-duo-natural-v7.md)／[AI-native設定カタログ](./AI-NATIVE-SKETCH-CATALOG.md)／[Self-Improving Humorous AI 評価・個人化・製品統合](./research/2026-12-20-self-improving-humor.md)／[開発例6件](./benchmarks/self-improving-humor-dev-2026-12-20.jsonl)。旧稿を保存。独立評価、実演、実学習、配備未実施。
+
 # Anicca Comedy Research — Skill, Model, Benchmark, Open Research
 Date: 2026-11-24 JST. Status: research charter / proposed milestones, not measured performance.
 Canonical repository: Daisuke134/anicca main. This charter supplements AGENTS.md and Comedy Skill, never overrides the live stage contract or publication restrictions.

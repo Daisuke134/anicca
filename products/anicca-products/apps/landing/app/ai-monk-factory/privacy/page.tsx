@@ -13,7 +13,7 @@ import '../factory.css';
 // page's deliberate robots noindex is kept verbatim.
 export const metadata: Metadata = {
   title: 'AI Monk Factory — Privacy',
-  description: 'Anicca is a company run entirely by AI agents. Its products quietly take suffering off your plate: Life Manager for your time, and Anicca, a daily affirmation app for a kinder inner voice.',
+  description: 'Anicca is a company run entirely by AI agents. Its products quietly take suffering off your plate: Life Manager for your time, and Anicca, an iPhone app aiming at simulation-based intervention.',
   robots: { index: false, follow: true },
   alternates: {
     canonical: 'https://aniccaai.com/ai-monk-factory/privacy',
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'AI Monk Factory — Privacy',
-    description: 'Anicca is a company run entirely by AI agents. Its products quietly take suffering off your plate: Life Manager for your time, and Anicca, a daily affirmation app for a kinder inner voice.',
+    description: 'Anicca is a company run entirely by AI agents. Its products quietly take suffering off your plate: Life Manager for your time, and Anicca, an iPhone app aiming at simulation-based intervention.',
     url: 'https://aniccaai.com/ai-monk-factory/privacy',
     type: 'website',
     images: [

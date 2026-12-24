@@ -1,0 +1,170 @@
+[
+  {
+    "name": "Be.FM-1.5-70B",
+    "um": 0.8,
+    "individual": 0.707,
+    "distribution": 0.893
+  },
+  {
+    "name": "Gemini 3.1 Pro · high",
+    "um": 0.795,
+    "individual": 0.825,
+    "distribution": 0.765
+  },
+  {
+    "name": "Be.FM-1.5-4B",
+    "um": 0.787,
+    "individual": 0.62,
+    "distribution": 0.955
+  },
+  {
+    "name": "Claude Opus 5",
+    "um": 0.76,
+    "individual": 0.862,
+    "distribution": 0.658
+  },
+  {
+    "name": "GPT 4.1",
+    "um": 0.666,
+    "individual": 0.69,
+    "distribution": 0.642
+  },
+  {
+    "name": "GLM-5.2",
+    "um": 0.653,
+    "individual": 0.689,
+    "distribution": 0.617
+  },
+  {
+    "name": "Claude Opus 4.6 · high",
+    "um": 0.629,
+    "individual": 0.768,
+    "distribution": 0.49
+  },
+  {
+    "name": "Claude Sonnet 4.6 · high",
+    "um": 0.599,
+    "individual": 0.68,
+    "distribution": 0.519
+  },
+  {
+    "name": "GPT 5.6 Sol",
+    "um": 0.586,
+    "individual": 0.702,
+    "distribution": 0.469
+  },
+  {
+    "name": "GPT 5.4 · high",
+    "um": 0.584,
+    "individual": 0.667,
+    "distribution": 0.502
+  },
+  {
+    "name": "GPT 5.6 Terra",
+    "um": 0.563,
+    "individual": 0.648,
+    "distribution": 0.477
+  },
+  {
+    "name": "Be.FM-1-70B",
+    "um": 0.508,
+    "individual": 0.222,
+    "distribution": 0.794
+  },
+  {
+    "name": "DeepSeek V3.2",
+    "um": 0.506,
+    "individual": 0.444,
+    "distribution": 0.568
+  },
+  {
+    "name": "GPT 5.4 · none",
+    "um": 0.503,
+    "individual": 0.636,
+    "distribution": 0.37
+  },
+  {
+    "name": "HY3 · high",
+    "um": 0.487,
+    "individual": 0.53,
+    "distribution": 0.444
+  },
+  {
+    "name": "Centaur-70B",
+    "um": 0.451,
+    "individual": 0.202,
+    "distribution": 0.7
+  },
+  {
+    "name": "Gemini 3.1 Flash · minimal",
+    "um": 0.442,
+    "individual": 0.519,
+    "distribution": 0.366
+  },
+  {
+    "name": "Be.FM-1-8B",
+    "um": 0.435,
+    "individual": 0.187,
+    "distribution": 0.683
+  },
+  {
+    "name": "Claude Haiku 4.5",
+    "um": 0.421,
+    "individual": 0.448,
+    "distribution": 0.395
+  },
+  {
+    "name": "GPT 5.4 mini · high",
+    "um": 0.418,
+    "individual": 0.527,
+    "distribution": 0.309
+  },
+  {
+    "name": "GPT 5.4 mini · none",
+    "um": 0.408,
+    "individual": 0.466,
+    "distribution": 0.35
+  },
+  {
+    "name": "Llama3.3-70B",
+    "um": 0.391,
+    "individual": 0.444,
+    "distribution": 0.337
+  },
+  {
+    "name": "OSim-8B",
+    "um": 0.363,
+    "individual": 0.451,
+    "distribution": 0.276
+  },
+  {
+    "name": "Socrates-Qwen-14B-DPO",
+    "um": 0.307,
+    "individual": 0.387,
+    "distribution": 0.226
+  },
+  {
+    "name": "Socrates-Qwen-14B-SFT",
+    "um": 0.288,
+    "individual": 0.069,
+    "distribution": 0.506
+  },
+  {
+    "name": "Qwen3-4B",
+    "um": 0.269,
+    "individual": 0.354,
+    "distribution": 0.185
+  },
+  {
+    "name": "Socrates-Llama3-8B-SFT",
+    "um": 0.203,
+    "individual": 0.04,
+    "distribution": 0.366
+  },
+  {
+    "name": "Socrates-Llama3-8B-DPO",
+    "um": 0.176,
+    "individual": 0.215,
+    "distribution": 0.136
+  }
+]
