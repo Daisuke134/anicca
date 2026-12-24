@@ -306,12 +306,30 @@ final class OfflineScreensTests: XCTestCase {
         tap("v13-practice-minutes-15")
         XCTAssertTrue(history.waitForExistence(timeout: 10), "The history did not appear.")
         reveal(history)
+        shot("31-reflection-history")
+        reveal(recent)
+        shot("32-reflection-calendar")
+        reveal(element("v13-practice-open-chat"))
+        tap("v13-practice-open-chat")
+
+        // Daily words, without saving
+        tap("v13-daily-invite-open")
+        XCTAssertTrue(element("v13-daily-theme-anger").waitForExistence(timeout: 10), "Daily words did not open.")
+        shot("20-daily-words")
+        tap("v13-daily-theme-anger")
+        reveal(element("v13-daily-save"))
+        shot("21-daily-words-preview")
+        reveal(element("v13-daily-close"))
+        tap("v13-daily-close")
+        XCTAssertTrue(element("v13-daily").waitForNonExistence(timeout: 15), "Daily preview did not close.")
+
+        // Every picture is taken. Now check that the history counts only what was entered.
+        tap("v13-tab-2")
+        XCTAssertTrue(history.waitForExistence(timeout: 10), "The history was lost after leaving the tab.")
         XCTAssertTrue(metric(practiceDays, "1"), "Practice day count mismatch.")
         XCTAssertTrue(metric(meditationDays, "1"), "Meditation days mismatch.")
         XCTAssertTrue(metric(totalMinutes, "15"), "Meditation minutes mismatch.")
         XCTAssertTrue(metric(currentStreak, "1"), "Meditation streak mismatch.")
-        shot("31-reflection-history")
-        reveal(recent)
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .current
         let formatter = DateFormatter()
@@ -328,10 +346,9 @@ final class OfflineScreensTests: XCTestCase {
             let day = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", key)).firstMatch
             XCTAssertTrue(day.exists, "A calendar day is missing.")
         }
-        shot("32-reflection-calendar")
 
         // Explicit zero is a real local entry but is not a practiced day.
-        reveal(element("v13-practice-minutes"), towardTop: true)
+        reveal(element("v13-practice-minutes"))
         tap("v13-practice-minutes")
         tap("v13-practice-minutes-0")
         XCTAssertTrue(history.waitForNonExistence(timeout: 10), "Zero incorrectly counted as practice.")
@@ -343,14 +360,14 @@ final class OfflineScreensTests: XCTestCase {
         XCTAssertFalse(history.exists, "Cleared history is visible.")
 
         let precept = element("v13-practice-precept-0")
-        reveal(precept, towardTop: true)
+        reveal(precept)
         tapElement(precept)
         tapElement(app.buttons[lang == "ja" ? "難しかった" : "It was hard"])
         XCTAssertTrue(history.waitForExistence(timeout: 10), "Reflecting on difficulty did not count.")
         reveal(history)
         XCTAssertTrue(metric(reflectionDays, "1"), "Reflection day count mismatch.")
         XCTAssertTrue(metric(practiceDays, "1"), "Practice day count mismatch after reflection.")
-        reveal(precept, towardTop: true)
+        reveal(precept)
         tapElement(precept)
         tapElement(app.buttons[unknown])
         XCTAssertTrue(history.waitForNonExistence(timeout: 10), "Cleared precept counted as practice.")
@@ -363,22 +380,9 @@ final class OfflineScreensTests: XCTestCase {
         XCTAssertTrue(metric(kindness, "1"), "Kindness count mismatch.")
         XCTAssertTrue(metric(practiceDays, "1"), "Practice day count mismatch after kindness.")
         let clear = app.buttons[lang == "ja" ? "記録を消す 善行（回）" : "Clear entry Kind acts"]
-        reveal(clear, towardTop: true)
+        reveal(clear)
         tapElement(clear)
         XCTAssertTrue(history.waitForNonExistence(timeout: 10), "Cleared kindness counted as practice.")
-        reveal(element("v13-practice-open-chat"), towardTop: true)
-        tap("v13-practice-open-chat")
-
-        // Last, so a failure in the list costs no other screen
-        tap("v13-daily-invite-open")
-        XCTAssertTrue(element("v13-daily-theme-anger").waitForExistence(timeout: 10), "Daily words did not open.")
-        shot("20-daily-words")
-        tap("v13-daily-theme-anger")
-        reveal(element("v13-daily-save"))
-        shot("21-daily-words-preview")
-        reveal(element("v13-daily-close"), towardTop: true)
-        tap("v13-daily-close")
-        XCTAssertTrue(element("v13-daily").waitForNonExistence(timeout: 15), "Daily preview did not close.")
     }
 
     @MainActor private func element(_ id: String) -> XCUIElement {
@@ -391,41 +395,53 @@ final class OfflineScreensTests: XCTestCase {
 
     @MainActor private func tap(_ id: String) { tapElement(element(id)) }
 
-    // isHittable is false for rows of a SwiftUI Form that a person can press, so check the
-    // position instead. Each reason has its own line because the runner prints only lines.
+    // Never ask for isHittable here: while a view moves, XCTest can fail to compute it and
+    // records that as a test failure. Compare positions from snapshots, which only throw.
+    @MainActor private func position(_ target: XCUIElement) -> CGRect? {
+        guard let frame = try? target.snapshot().frame, !frame.isEmpty else { return nil }
+        return frame
+    }
+
     @MainActor private func tapElement(_ target: XCUIElement) {
         guard target.waitForExistence(timeout: 20) else { return XCTFail("Expected control is missing.") }
         guard alertsClear() else { return XCTFail("Unexpected alert before a tap.") }
-        // Lets a sheet or menu finish moving. Not required: see above.
-        _ = target.wait(for: \.isHittable, toEqual: true, timeout: 3)
-        guard isOnScreen(target) else { return XCTFail("Expected control is off screen.") }
+        var last = position(target)
+        for _ in 0..<15 {   // wait until a sheet, menu or tab has stopped moving
+            RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+            let now = position(target)
+            if now != nil, now == last { break }
+            last = now
+        }
+        guard let last, isOnScreen(last) else { return XCTFail("Expected control is off screen.") }
         target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
     /// The center is on the screen, clear of the status bar and the tab bar when `clear` is set.
-    @MainActor private func isOnScreen(_ target: XCUIElement, clear: Bool = false) -> Bool {
-        guard target.exists, !target.frame.isEmpty else { return false }
-        let screen = app.frame, frame = target.frame
+    @MainActor private func isOnScreen(_ frame: CGRect, clear: Bool = false) -> Bool {
+        let screen = app.frame
         return frame.midX > screen.minX && frame.midX < screen.maxX
             && frame.midY > screen.minY + (clear ? 60 : 0) && frame.midY < screen.maxY - (clear ? 120 : 0)
     }
 
-    @MainActor private func reveal(_ target: XCUIElement, towardTop: Bool = false) {
-        for _ in 0..<6 {
-            if isOnScreen(target, clear: true) { return }
+    /// Scrolls by about a third of the screen, toward the control when its position is known.
+    @MainActor private func reveal(_ target: XCUIElement) {
+        for _ in 0..<15 {
+            let frame = position(target)
+            if let frame, isOnScreen(frame, clear: true) { return }
             guard alertsClear() else { return XCTFail("Unexpected alert during scroll.") }
-            if towardTop { app.swipeDown() } else { app.swipeUp() }
+            let below = frame.map { $0.midY > app.frame.midY } ?? true
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: below ? 0.65 : 0.35))
+            let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: below ? 0.35 : 0.65))
+            from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .default, thenHoldForDuration: 0.1)
         }
-        guard target.exists else { return XCTFail("Expected control is missing after scrolling.") }
-        guard isOnScreen(target) else { return XCTFail("Expected control not reachable by bounded scroll.") }
+        guard let frame = position(target) else { return XCTFail("Expected control is missing after scrolling.") }
+        guard isOnScreen(frame) else { return XCTFail("Expected control not reachable by bounded scroll.") }
     }
 
     @MainActor private func metric(_ label: String, _ value: String) -> Bool {
-        let joined = [label + ", " + value, label + " " + value]
-        let combined = app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", joined as NSArray))
-        if combined.firstMatch.exists { return true }
-        let row = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
-        return row.exists && row.value as? String == value
+        app.descendants(matching: .any).matching(
+            NSPredicate(format: "(label BEGINSWITH %@ AND label ENDSWITH %@) OR (label == %@ AND value == %@)",
+                        label, " " + value, label, value)).firstMatch.exists
     }
 
     // One recognized StoreKit sign-in alert on startup, not a generic dialog handler.
