@@ -1,19 +1,26 @@
-"""Export consented chat replies that carry the person's own relief answer.
+"""Export the relief answers people gave on their own consented replies.
 
 Each output line is one reply and what its person said afterwards
-(better / same / worse), for measuring how often a reply left someone feeling
-lighter and for training. Unlabelled replies are not exported.
+(better / same / worse), for measuring how often a reply left someone
+feeling lighter. Unlabelled replies are not exported.
 
-By default a line carries only the outcome, tags and times: no message, no
-reply and no store pseudonym. `person` is an index local to this export
-(p1, p2, ...) so splits can still be made by person. `--with-text` adds the
-already-masked message and reply, for training runs that need them.
+A line carries only the outcome, tags and times. It never carries the
+message, the reply, the store's pseudonym or the store's sample id: `id`
+(r1, r2, ...) and `person` (p1, p2, ...) are local to this export, so
+splits by person still work but lines cannot be joined back to the store.
+Exporting text needs its own purpose consent and an approved destination,
+which do not exist yet, so this tool has no text option.
+
+Rows with a missing owner, a malformed or non-finite time, a sample time in
+the future or past retention, or an answer time outside [sample time, now]
+are skipped and counted, never exported (fail closed).
 An immediate self-report is not a measured symptom change or a causal effect.
 
-Usage: python3 -m models.manager.product.export_relief_pairs <learning.jsonl> <out.jsonl> [--with-text]
+Usage: python3 -m models.manager.product.export_relief_pairs <learning.jsonl> <out.jsonl>
 Prints the counts as JSON.
 """
 import json
+import math
 import os
 import sys
 import time
@@ -21,7 +28,32 @@ import time
 from .learning_store import RELIEF_VALUES, RETENTION_SECONDS
 
 
-def export(store_path, out_path, now=None, with_text=False):
+def _time(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    try:
+        value = float(value)
+    except OverflowError:  # an integer beyond float range is not a time
+        return None
+    return value if math.isfinite(value) else None
+
+
+def _valid(row, now):
+    if not row.get('owner') or not row.get('id'):
+        return None
+    at = _time(row.get('at'))
+    outcome = row.get('outcome')
+    if at is None or not isinstance(outcome, dict):
+        return None
+    labelled_at = _time(outcome.get('at'))
+    relief = outcome.get('relief')
+    if (relief not in RELIEF_VALUES or labelled_at is None
+            or not 0 <= now - at <= RETENTION_SECONDS or not at <= labelled_at <= now):
+        return None
+    return at, labelled_at, relief
+
+
+def export(store_path, out_path, now=None):
     if os.path.realpath(store_path) == os.path.realpath(out_path):
         raise ValueError('output must not be the learning store itself')
     now = time.time() if now is None else now
@@ -36,35 +68,36 @@ def export(store_path, out_path, now=None, with_text=False):
                     row = json.loads(line)
                 except ValueError:
                     continue
-                # The store purges lazily on writes; never export past retention.
-                if now - float(row.get('at', 0)) <= RETENTION_SECONDS:
+                if isinstance(row, dict):
                     rows.append(row)
-    counts = {'samples': len(rows), 'labelled': 0, **{v: 0 for v in RELIEF_VALUES}}
+    counts = {'samples': 0, 'labelled': 0, **{v: 0 for v in RELIEF_VALUES}, 'skipped_invalid': 0}
     people = {}
     with open(out_path, 'w', encoding='utf-8') as out:
         for row in rows:
-            outcome = row.get('outcome')
-            relief = outcome.get('relief') if isinstance(outcome, dict) else None
-            if relief not in RELIEF_VALUES or not row.get('id'):
+            at = _time(row.get('at'))
+            if at is not None and now - at > RETENTION_SECONDS:
+                continue  # past retention: the store would have purged it
+            counts['samples'] += 1
+            if 'outcome' not in row:
                 continue
+            checked = _valid(row, now)
+            if checked is None:
+                counts['skipped_invalid'] += 1
+                continue
+            at, labelled_at, relief = checked
             counts['labelled'] += 1
             counts[relief] += 1
-            person = people.setdefault(row.get('owner'), f'p{len(people) + 1}')
-            line = {'id': row['id'], 'person': person, 'relief': relief,
-                    'tags': row.get('tags', []), 'at': row.get('at'),
-                    'labelled_at': outcome.get('at')}
-            if with_text:
-                line['message'] = row.get('message')
-                line['reply'] = row.get('reply')
-            out.write(json.dumps(line, ensure_ascii=False) + '\n')
+            person = people.setdefault(row['owner'], f'p{len(people) + 1}')
+            out.write(json.dumps({'id': f"r{counts['labelled']}", 'person': person,
+                                  'relief': relief, 'tags': row.get('tags', []),
+                                  'at': at, 'labelled_at': labelled_at},
+                                 ensure_ascii=False) + '\n')
     counts['people'] = len(people)
-    counts['with_text'] = bool(with_text)
     counts['is_synthetic'] = False
     return counts
 
 
 if __name__ == '__main__':
-    args = [a for a in sys.argv[1:] if a != '--with-text']
-    if len(args) != 2 or len(sys.argv) - 1 - len(args) > 1:
-        sys.exit('usage: export_relief_pairs <learning.jsonl> <out.jsonl> [--with-text]')
-    print(json.dumps(export(args[0], args[1], with_text='--with-text' in sys.argv), sort_keys=True))
+    if len(sys.argv) != 3:
+        sys.exit('usage: export_relief_pairs <learning.jsonl> <out.jsonl>')
+    print(json.dumps(export(sys.argv[1], sys.argv[2]), sort_keys=True))
