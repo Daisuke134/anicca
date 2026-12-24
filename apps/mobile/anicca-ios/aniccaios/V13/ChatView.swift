@@ -756,12 +756,15 @@ struct ChatView: View {
             .buttonStyle(.plain)
             .padding(.horizontal, 15)
             VStack(spacing: -5) {
+                // The art sits high in its square canvas. Center the drawn body and keep
+                // room for the breathing and look-around, so the sprout is never cut.
                 MascotView(expression: pending > 0 ? "sleepy" : "happy",
-                           height: focused ? 43 : 73, mood: pending > 0 ? .waiting : .idle)
+                           height: focused ? 37 : 64, mood: pending > 0 ? .waiting : .idle)
+                    .offset(y: focused ? 2.5 : 4.4)
                     .frame(width: focused ? 45 : 78, height: focused ? 45 : 78)
                     .background(Color(uiColor: .secondarySystemBackground), in: Circle())
                     .clipShape(Circle())
-                    .overlay(Circle().stroke(.white.opacity(0.8), lineWidth: 3))
+                    .overlay(Circle().stroke(.primary.opacity(0.14), lineWidth: 0.7))
                     .zIndex(1)
                 if !focused {
                     Text(L10n.t("アニッチャ", "Anicca"))
@@ -778,13 +781,9 @@ struct ChatView: View {
         }
         .foregroundStyle(Color.primary)
         .frame(maxWidth: .infinity, minHeight: headerHeight, alignment: .top)
-        .background(alignment: .top) {
-            Rectangle().fill(.ultraThinMaterial).frame(height: 52)
-                .mask(LinearGradient(colors: [.black, .black.opacity(0.8), .clear],
-                                     startPoint: .top, endPoint: .bottom))
-                .allowsHitTesting(false)
-        }
-        .padding(.top, 3)
+        // Messages scroll below the header, never under it, so the header shares the
+        // screen background. A material band here drew a gray edge under the status bar.
+        .padding(.top, 8)
     }
 
     // MARK: input
