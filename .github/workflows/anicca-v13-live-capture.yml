@@ -199,3 +199,38 @@ jobs:
             apps/mobile/anicca-ios/listing/*/16b-chat-reply.png
           if-no-files-found: error
           retention-days: 7
+
+  elder-offline-qa:
+    if: github.repository == 'Daisuke134/anicca' && github.event_name == 'workflow_dispatch' && inputs.store_chat && github.ref == 'refs/tags/r02-qa-elder-1.12.9-20261224-r2' && inputs.lang == 'ja,en' && inputs.paywall_mock == 'no'
+    runs-on: macos-15-intel
+    timeout-minutes: 100
+    defaults:
+      run:
+        working-directory: apps/mobile/anicca-ios
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: apps/mobile/anicca-ios
+      - name: Verify isolated runtime source and non-production config
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_WORKFLOW_SHA" = "$GITHUB_SHA"
+          gallery_tree=$(git ls-tree --full-tree HEAD:apps/mobile/anicca-ios | awk -F '\t' '$2 != "aniccaiosUITests" && $2 != "scripts"' | shasum -a 256 | awk '{print $1}')
+          test "$gallery_tree" = 0b6b10a32ea4f5c8f4bd2d5f4faa840b5e8776d8368bfe80edefa16a99a170d4
+          cp Configs/Production.xcconfig.example Configs/Production.xcconfig
+          cp Configs/Staging.xcconfig.example Configs/Staging.xcconfig
+      - name: Capture actual local candidate screens
+        run: bash scripts/capture-offline-screens.sh ja,en
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-elder-qa-${{ github.run_id }}
+          path: |
+            apps/mobile/anicca-ios/listing-offline/source.txt
+            apps/mobile/anicca-ios/listing-offline/*/*.png
+          if-no-files-found: error
+          retention-days: 7
