@@ -282,6 +282,11 @@ final class OfflineScreensTests: XCTestCase {
         tap("v13-ivtab-start")
         XCTAssertTrue(element("v13-iv-next").waitForExistence(timeout: 10), "The first question did not appear.")
         XCTAssertFalse(element("v13-iv-next").isEnabled, "An answer is already selected.")
+        let gauge = app.descendants(matching: .any).matching(NSPredicate(
+            format: "label MATCHES %@", (lang == "ja" ? "答えた質問" : "Questions answered") + " [0-9]+/16")).firstMatch
+        XCTAssertTrue(gauge.exists, "The answered count is missing.")
+        XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(
+            format: "label CONTAINS %@", lang == "ja" ? "類似度" : "similarity")).firstMatch.exists, "An unmeasured score is shown.")
         shot("51-interview-question")
         tap("v13-iv-exit")
         XCTAssertTrue(element("v13-iv-exit").waitForNonExistence(timeout: 10), "The interview did not close.")
@@ -440,8 +445,10 @@ final class OfflineScreensTests: XCTestCase {
 
     @MainActor private func metric(_ label: String, _ value: String) -> Bool {
         app.descendants(matching: .any).matching(
-            NSPredicate(format: "(label BEGINSWITH %@ AND label ENDSWITH %@) OR (label == %@ AND value == %@)",
-                        label, " " + value, label, value)).firstMatch.exists
+            // The separator between the two joined texts depends on the system language.
+            NSPredicate(format: "label MATCHES %@ OR (label == %@ AND value == %@)",
+                        NSRegularExpression.escapedPattern(for: label) + "[^0-9]*"
+                            + NSRegularExpression.escapedPattern(for: value), label, value)).firstMatch.exists
     }
 
     // One recognized StoreKit sign-in alert on startup, not a generic dialog handler.
