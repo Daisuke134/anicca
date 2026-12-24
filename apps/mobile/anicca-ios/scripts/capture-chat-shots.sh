@@ -27,7 +27,7 @@ test_args=(-project aniccaios.xcodeproj -scheme aniccaios -testPlan OnboardingTa
            -configuration Release -derivedDataPath "$work/build"
            -only-testing:aniccaiosUITests/ChatListingTests/testNewChat
            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO)
-if [[ "${GITHUB_REF:-}" == refs/tags/r02-qa-gallery-1.12.8-202612241450 ]]; then
+if [[ "${GITHUB_REF:-}" == refs/tags/r02-qa-gallery-1.12.8-202612241450-r2 ]]; then
   [[ "$mode" == no-send ]] || exit 2
   test_args+=(MARKETING_VERSION=1.12.8 CURRENT_PROJECT_VERSION=202612241450 INFOPLIST_KEY_ANICCA_PROXY_BASE_URL=http://127.0.0.1:9)
 fi

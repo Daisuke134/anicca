@@ -192,7 +192,7 @@ class ChatShots(unittest.TestCase):
         workflow = (APP.parents[2] / ".github/workflows/anicca-v13-live-capture.yml").read_text()
         self.assertIn("inputs.store_chat", workflow)
         self.assertIn("github.ref == 'refs/heads/main'", workflow)
-        self.assertIn("refs/tags/r02-qa-gallery-1.12.8-202612241450", workflow)
+        self.assertIn("refs/tags/r02-qa-gallery-1.12.8-202612241450-r2", workflow)
         self.assertIn("807a6f920844294cd56993d02ec32c3cadc89eabccc3d708a8cae1d2655fa668", workflow)
         self.assertIn('test "$LISTING_LANG" = ja,en', workflow)
         self.assertIn("&& 'no-send' || 'reply'", workflow)
