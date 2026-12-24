@@ -2,6 +2,7 @@
 import json
 import re
 import runpy
+import struct
 import subprocess
 import sys
 import tempfile
@@ -12,17 +13,17 @@ from uuid import uuid4
 APP = Path(__file__).resolve().parents[2]
 SCRIPT = APP / "scripts/export-offline-screens.py"
 NAMES = runpy.run_path(str(SCRIPT))["NAMES"]
+SWIFT = (APP / "aniccaiosUITests/ScreenshotTests.swift").read_text().split("final class OfflineScreensTests", 1)[1]
+HEADER = b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sII", 13, b"IHDR", 1290, 2796)
 
 
 class OfflineScreens(unittest.TestCase):
     def test_the_test_and_the_export_name_the_same_screens(self):
-        swift = (APP / "aniccaiosUITests/OfflineScreensTests.swift").read_text()
-        self.assertEqual(tuple(re.findall(r'shot\("([^"]+)"\)', swift)), NAMES)
+        self.assertEqual(tuple(re.findall(r'shot\("([^"]+)"\)', SWIFT)), NAMES)
 
     def test_nothing_reaches_a_server(self):
-        swift = (APP / "aniccaiosUITests/OfflineScreensTests.swift").read_text()
-        self.assertIn('launchEnvironment["V13_MANAGER_BASE_URL"] = "offline-screens"', swift)
-        self.assertNotIn("-uiTesting", swift)  # would share one backend identity
+        self.assertIn('launchEnvironment["V13_MANAGER_BASE_URL"] = "offline-screens"', SWIFT)
+        self.assertNotIn("-uiTesting", SWIFT)  # would share one backend identity
         script = (APP / "scripts/capture-offline-screens.sh").read_text()
         self.assertIn("INFOPLIST_KEY_ANICCA_PROXY_BASE_URL=http://127.0.0.1:9", script)
         self.assertIn("-configuration Release", script)
@@ -34,7 +35,7 @@ class OfflineScreens(unittest.TestCase):
             assets = []
             for name in names:
                 file = folder / f"{uuid4()}.png"
-                file.write_bytes(name.encode())
+                file.write_bytes(HEADER + name.encode())
                 assets.append({"suggestedHumanReadableName": f"{name}_0_{uuid4()}.png", "exportedFileName": file.name})
             (folder / "manifest.json").write_text(json.dumps([{"attachments": assets}]))
             report = Path(base) / "ja.json"
@@ -51,7 +52,8 @@ class OfflineScreens(unittest.TestCase):
         run, kept = self.run_export(NAMES[:3], "65", {"passedTests": 0, "failedTests": 1,
                                                        "testFailures": [{"failureText": "Daily words\ndid not open."}]})
         self.assertEqual((run.returncode, kept), (1, sorted(NAMES[:3])))
-        self.assertIn("::error::Offline screens (ja): Daily words did not open.; missing: 20-daily-words", run.stdout)
+        self.assertIn(f"missing: {', '.join(NAMES[3:])}", run.stdout)
+        self.assertNotIn("Daily words", run.stdout)  # the runner prints assertion lines, not raw text
 
     def test_a_missing_screen_fails_even_when_the_test_passed(self):
         run, _ = self.run_export(NAMES[1:], "0", {"passedTests": 1, "failedTests": 0})

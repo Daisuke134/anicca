@@ -231,3 +231,230 @@ final class ChatListingTests: XCTestCase {
         XCTAssertTrue(element("v13-growth-share").waitForExistence(timeout: 10))
     }
 }
+
+
+/// Real screens of the Release app on a disposable simulator, in Japanese and English.
+/// QA manager is off, the proxy is loopback, no account login, prompt, notification grant, purchase or share. Run by scripts/capture-offline-screens.sh.
+final class OfflineScreensTests: XCTestCase {
+    private var app: XCUIApplication!
+    private var springboard: XCUIApplication { XCUIApplication(bundleIdentifier: "com.apple.springboard") }
+
+    @MainActor
+    func testScreens() throws {
+        continueAfterFailure = false
+        guard let lang = ProcessInfo.processInfo.environment["ANICCA_SCREENS_LOCALE"],
+              let locale = ["ja": "ja_JP", "en": "en_US"][lang] else {
+            throw XCTSkip("Screen capture requires a fresh simulator and an explicit locale.")
+        }
+        app = XCUIApplication()
+        app.launchArguments = ["-ANICCA_LANG", lang, "-AppleLanguages", "(\(lang))", "-AppleLocale", locale]
+        // Any value other than the production address turns the manager off (ManagerConfig).
+        app.launchEnvironment["V13_MANAGER_BASE_URL"] = "offline-screens"
+        app.launch()
+
+        // First screen
+        XCTAssertTrue(element("v13-s00-continue").waitForExistence(timeout: 60), "Welcome did not appear.")
+        cancelStoreSignIn()
+        shot("01-welcome")
+        tap("v13-s00-continue")
+        let agree = element("v13-consent-agree")
+        XCTAssertTrue(agree.waitForExistence(timeout: 20), "Consent did not appear.")
+        shot("02-consent")
+        reveal(agree)
+        tapElement(agree)
+
+        // Chat with the header
+        XCTAssertTrue(element("v13-chat-first-message").waitForExistence(timeout: 30), "Chat did not open.")
+        XCTAssertFalse(element("v13-voice-call").exists, "The unreleased call button is visible.")
+        shot("10-chat")
+
+        // Menu
+        tap("v13-menu-button")
+        XCTAssertTrue(element("v13-menu-daily").waitForExistence(timeout: 10), "The menu has no daily word row.")
+        shot("40-menu")
+        tap("v13-menu-close")
+        XCTAssertTrue(element("v13-menu-close").waitForNonExistence(timeout: 10), "The menu did not close.")
+
+        // Reflection: initial input, then actual local history. No behavior score.
+        tap("v13-tab-2")
+        XCTAssertTrue(element("v13-practice-title").waitForExistence(timeout: 10), "Reflection did not open.")
+        let history = element("v13-practice-progress")
+        let recent = element("v13-practice-recent")
+        XCTAssertFalse(history.exists, "An empty history is visible.")
+        shot("30-reflection")
+        let practiceDays = lang == "ja" ? "実践した日" : "Practice days"
+        let reflectionDays = lang == "ja" ? "五戒を振り返った日" : "Days reflecting on the precepts"
+        let kindness = lang == "ja" ? "善行の記録（回）" : "Recorded kind acts"
+        let meditationDays = lang == "ja" ? "瞑想した日" : "Meditation days"
+        let totalMinutes = lang == "ja" ? "瞑想の合計（分）" : "Total meditation minutes"
+        let currentStreak = lang == "ja" ? "瞑想の連続日数" : "Current meditation streak"
+        let unknown = lang == "ja" ? "未記録" : "Not recorded"
+
+        reveal(element("v13-practice-minutes"))
+        tap("v13-practice-minutes")
+        tap("v13-practice-minutes-15")
+        XCTAssertTrue(history.waitForExistence(timeout: 10), "The history did not appear.")
+        reveal(history)
+        XCTAssertTrue(metric(practiceDays, "1"), "Practice day count mismatch.")
+        XCTAssertTrue(metric(meditationDays, "1"), "Meditation days mismatch.")
+        XCTAssertTrue(metric(totalMinutes, "15"), "Meditation minutes mismatch.")
+        XCTAssertTrue(metric(currentStreak, "1"), "Meditation streak mismatch.")
+        shot("31-reflection-history")
+        reveal(recent)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        let today = Date()
+        for offset in -6...0 {
+            guard let date = calendar.date(byAdding: .day, value: offset, to: today) else {
+                return XCTFail("Cannot derive seven local dates.")
+            }
+            let key = formatter.string(from: date)
+            let day = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", key)).firstMatch
+            XCTAssertTrue(day.exists, "A calendar day is missing.")
+        }
+        shot("32-reflection-calendar")
+
+        // Explicit zero is a real local entry but is not a practiced day.
+        reveal(element("v13-practice-minutes"), towardTop: true)
+        tap("v13-practice-minutes")
+        tap("v13-practice-minutes-0")
+        XCTAssertTrue(history.waitForNonExistence(timeout: 10), "Zero incorrectly counted as practice.")
+        let clearMeditation = app.buttons[lang == "ja" ? "記録を消す 瞑想（分）" : "Clear entry Meditation (min)"]
+        reveal(clearMeditation)
+        tapElement(clearMeditation)
+        let setLabel = lang == "ja" ? "この日の瞑想の合計を設定" : "Set daily meditation total"
+        XCTAssertTrue(element("v13-practice-minutes").wait(for: \.label, toEqual: setLabel, timeout: 10), "Clear did not restore unrecorded state.")
+        XCTAssertFalse(history.exists, "Cleared history is visible.")
+
+        let precept = element("v13-practice-precept-0")
+        reveal(precept, towardTop: true)
+        tapElement(precept)
+        tapElement(app.buttons[lang == "ja" ? "難しかった" : "It was hard"])
+        XCTAssertTrue(history.waitForExistence(timeout: 10), "Reflecting on difficulty did not count.")
+        reveal(history)
+        XCTAssertTrue(metric(reflectionDays, "1"), "Reflection day count mismatch.")
+        XCTAssertTrue(metric(practiceDays, "1"), "Practice day count mismatch after reflection.")
+        reveal(precept, towardTop: true)
+        tapElement(precept)
+        tapElement(app.buttons[unknown])
+        XCTAssertTrue(history.waitForNonExistence(timeout: 10), "Cleared precept counted as practice.")
+
+        let plus = app.buttons[lang == "ja" ? "善行（回） ＋1" : "Kind acts ＋1"]
+        reveal(plus)
+        tapElement(plus)
+        XCTAssertTrue(history.waitForExistence(timeout: 10), "Kindness did not count.")
+        reveal(history)
+        XCTAssertTrue(metric(kindness, "1"), "Kindness count mismatch.")
+        XCTAssertTrue(metric(practiceDays, "1"), "Practice day count mismatch after kindness.")
+        let clear = app.buttons[lang == "ja" ? "記録を消す 善行（回）" : "Clear entry Kind acts"]
+        reveal(clear, towardTop: true)
+        tapElement(clear)
+        XCTAssertTrue(history.waitForNonExistence(timeout: 10), "Cleared kindness counted as practice.")
+        reveal(element("v13-practice-open-chat"), towardTop: true)
+        tap("v13-practice-open-chat")
+
+        // Last, so a failure in the list costs no other screen
+        tap("v13-daily-invite-open")
+        XCTAssertTrue(element("v13-daily-theme-anger").waitForExistence(timeout: 10), "Daily words did not open.")
+        shot("20-daily-words")
+        tap("v13-daily-theme-anger")
+        reveal(element("v13-daily-save"))
+        shot("21-daily-words-preview")
+        reveal(element("v13-daily-close"), towardTop: true)
+        tap("v13-daily-close")
+        XCTAssertTrue(element("v13-daily").waitForNonExistence(timeout: 15), "Daily preview did not close.")
+    }
+
+    @MainActor private func element(_ id: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: id).firstMatch
+    }
+
+    @MainActor private func alertsClear() -> Bool {
+        !app.alerts.firstMatch.exists && !springboard.alerts.firstMatch.exists
+    }
+
+    @MainActor private func tap(_ id: String) { tapElement(element(id)) }
+
+    // isHittable is false for rows of a SwiftUI Form that a person can press, so check the
+    // position instead. Each reason has its own line because the runner prints only lines.
+    @MainActor private func tapElement(_ target: XCUIElement) {
+        guard target.waitForExistence(timeout: 20) else { return XCTFail("Expected control is missing.") }
+        guard alertsClear() else { return XCTFail("Unexpected alert before a tap.") }
+        // Lets a sheet or menu finish moving. Not required: see above.
+        _ = target.wait(for: \.isHittable, toEqual: true, timeout: 3)
+        guard isOnScreen(target) else { return XCTFail("Expected control is off screen.") }
+        target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    }
+
+    /// The center is on the screen, clear of the status bar and the tab bar when `clear` is set.
+    @MainActor private func isOnScreen(_ target: XCUIElement, clear: Bool = false) -> Bool {
+        guard target.exists, !target.frame.isEmpty else { return false }
+        let screen = app.frame, frame = target.frame
+        return frame.midX > screen.minX && frame.midX < screen.maxX
+            && frame.midY > screen.minY + (clear ? 60 : 0) && frame.midY < screen.maxY - (clear ? 120 : 0)
+    }
+
+    @MainActor private func reveal(_ target: XCUIElement, towardTop: Bool = false) {
+        for _ in 0..<6 {
+            if isOnScreen(target, clear: true) { return }
+            guard alertsClear() else { return XCTFail("Unexpected alert during scroll.") }
+            if towardTop { app.swipeDown() } else { app.swipeUp() }
+        }
+        guard target.exists else { return XCTFail("Expected control is missing after scrolling.") }
+        guard isOnScreen(target) else { return XCTFail("Expected control not reachable by bounded scroll.") }
+    }
+
+    @MainActor private func metric(_ label: String, _ value: String) -> Bool {
+        let joined = [label + ", " + value, label + " " + value]
+        let combined = app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", joined as NSArray))
+        if combined.firstMatch.exists { return true }
+        let row = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+        return row.exists && row.value as? String == value
+    }
+
+    // One recognized StoreKit sign-in alert on startup, not a generic dialog handler.
+    @MainActor private func cancelStoreSignIn() {
+        #if targetEnvironment(simulator)
+        let alerts = springboard.alerts
+        guard alerts.firstMatch.waitForExistence(timeout: 3) else { return }
+        guard alerts.count == 1, !app.alerts.firstMatch.exists else { return XCTFail("Unexpected alert topology.") }
+        let titles = ["Sign in to Apple Account", "Sign In to Apple Account", "Apple Accountにサインイン",
+                      "Sign In to the App Store", "Sign in to the App Store", "App Storeにサインイン"]
+        let exact = NSPredicate(format: "label IN %@", titles as NSArray)
+        var signIn = alerts.matching(exact).firstMatch
+        if !signIn.exists, let first = alerts.firstMatch.label.split(whereSeparator: \.isNewline).first.map(String.init),
+           titles.contains(first) {
+            let composite = alerts.matching(NSPredicate(format: "label BEGINSWITH %@", first + "\n"))
+            if composite.count == 1 { signIn = composite.firstMatch }
+        }
+        guard signIn.exists else { return XCTFail("Unknown system alert, no action.") }
+        let cancel = signIn.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "キャンセル"] as NSArray))
+        let login = signIn.buttons.matching(NSPredicate(format: "label IN %@", ["Sign In", "Sign in", "サインイン"] as NSArray))
+        guard signIn.buttons.count == 2, cancel.count == 1, login.count == 1, alerts.count == 1,
+              !app.alerts.firstMatch.exists, cancel.firstMatch.isHittable else {
+            return XCTFail("Unexpected sign-in button topology, no action.")
+        }
+        cancel.firstMatch.tap()
+        guard signIn.waitForNonExistence(timeout: 5), !alerts.firstMatch.waitForExistence(timeout: 2) else {
+            return XCTFail("Sign-in alert remained or returned.")
+        }
+        #else
+        XCTFail("Offline QA requires simulator.")
+        #endif
+    }
+
+    @MainActor private func shot(_ name: String) {
+        guard alertsClear() else { return XCTFail("Unexpected alert before capture.") }
+        let png = XCUIScreen.main.screenshot().pngRepresentation
+        guard alertsClear() else { return XCTFail("Unexpected alert during capture.") }
+        let attachment = XCTAttachment(data: png, uniformTypeIdentifier: "public.png")
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}
