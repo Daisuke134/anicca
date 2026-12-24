@@ -21,7 +21,7 @@ class ChatShots(unittest.TestCase):
                        "v13-chat-typing", "v13-chat-limit"):
             self.assertIn(f'"{marker}"', listing)
         for forbidden in ("ANICCA_DIAGNOSTIC_INTAKE", "UITESTING", "addUIInterruptionMonitor",
-                          "restorePurchases", "sleep(", "SKTestSession", "launchEnvironment["):
+                          "restorePurchases", "sleep(", "SKTestSession"):
             self.assertNotIn(forbidden, listing)
         welcome = listing.split('let agree =', 1)[0].split('"v13-s00-continue"', 1)[1]
         readiness = (
@@ -79,6 +79,23 @@ class ChatShots(unittest.TestCase):
         self.assertIn("guard alertsClear()", listing.split("tap(composer)", 1)[1].split("composer.typeText", 1)[0])
         for forbidden in ("while ", "print(", "debugDescription", "CONTAINS", "Allow"):
             self.assertNotIn(forbidden, helper)
+
+    def test_diagnostic_only_uses_fixed_categories_and_no_tap(self):
+        listing = (APP / "aniccaiosUITests/ScreenshotTests.swift").read_text()
+        diag = listing.split("private func diagnoseUnexpectedListingAlert", 1)[1].split("func testNewChat", 1)[0]
+        self.assertIn("Diagnostic category: unrecognized system alert; no action.", diag)
+        self.assertEqual(diag.count("return XCTFail("), 10)
+        for forbidden in ("tap(", "screenshot(", "debugDescription", "print(", "XCTAttachment(", "\\("):
+            self.assertNotIn(forbidden, diag)
+        src = listing.split("func testNewChat", 1)[1]
+        self.assertIn('if mode == "reply" {', src)
+        self.assertIn('if mode == "no-send" {', src)
+        self.assertIn('app.launchEnvironment["V13_MANAGER_BASE_URL"] = "offline-gallery-no-manager"', src)
+        self.assertIn('capture("17b-practice-detail")', src)
+        self.assertIn('capture("17-reflection")', src)
+        self.assertIn('capture("18-menu")', src)
+        self.assertIn('capture("19-share")', src)
+        self.assertNotIn('tap(element("v13-growth-share"))', src)
 
     def test_listing_guards_each_png_and_scrolls_only_if_needed(self):
         listing = (APP / "aniccaiosUITests/ScreenshotTests.swift").read_text().split("final class ChatListingTests", 1)[1]
@@ -143,10 +160,43 @@ class ChatShots(unittest.TestCase):
                         self.assertNotEqual(run.returncode, 0)
                         self.assertFalse(out.exists())
 
+    def test_no_send_exports_all_five_without_reply(self):
+        import json
+        import struct
+        import subprocess
+        import sys
+        import tempfile
+        from uuid import uuid4
+        names = ("15-chat-landing", "17-reflection", "17b-practice-detail", "18-menu", "19-share")
+        # Exporter validates the original PNG header; this synthetic fixture is not UI.
+        header = b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sII", 13, b"IHDR", 1290, 2796)
+        with tempfile.TemporaryDirectory() as base:
+            folder = Path(base)
+            assets = []
+            for n in (*names, "16b-chat-reply"):
+                fp = folder / f"{uuid4()}.png"
+                fp.write_bytes(header)
+                assets.append({"suggestedHumanReadableName": f"{n}_1_{uuid4()}.png",
+                               "exportedFileName": fp.name})
+            for case, selected in (("valid", assets), ("missing", assets[1:]), ("duplicate", assets + assets[:1])):
+                (folder / "manifest.json").write_text(json.dumps([{"attachments": selected}]))
+                out = folder / case
+                proc = subprocess.run([sys.executable, APP / "scripts/export-chat-shots.py",
+                                       folder, out, "no-send"], capture_output=True)
+                self.assertEqual(proc.returncode == 0, case == "valid")
+                if case == "valid":
+                    self.assertEqual(sorted(x.name for x in out.iterdir()), sorted(n + ".png" for n in names))
+                else:
+                    self.assertFalse(out.exists())
+
     def test_only_explicit_listing_dispatch_uses_native_release(self):
         workflow = (APP.parents[2] / ".github/workflows/anicca-v13-live-capture.yml").read_text()
         self.assertIn("inputs.store_chat", workflow)
         self.assertIn("github.ref == 'refs/heads/main'", workflow)
+        self.assertIn("refs/tags/r02-qa-gallery-1.12.8-202612241450-r2", workflow)
+        self.assertIn("807a6f920844294cd56993d02ec32c3cadc89eabccc3d708a8cae1d2655fa668", workflow)
+        self.assertIn('test "$LISTING_LANG" = ja,en', workflow)
+        self.assertIn("&& 'no-send' || 'reply'", workflow)
         inputs, jobs = workflow.split("\njobs:", 1)
         self.assertRegex(inputs, r"(?m)^      store_intel:\n(?:        [^\n]+\n)*"
                                  r"        type: boolean\n        default: false$")

@@ -14,6 +14,8 @@ for lang in "${languages[@]}"; do
   [[ $seen != *",$lang,"* ]] || invalid
   seen+="$lang,"
 done
+mode="${ANICCA_LISTING_MODE:-reply}"
+case "$mode" in reply|no-send) ;; *) invalid ;; esac
 command -v xcbeautify >/dev/null || { echo 'Missing xcbeautify' >&2; exit 1; }
 work=$(mktemp -d "${RUNNER_TEMP:?}/chat-listing.XXXXXXXX")
 mkdir listing
@@ -25,6 +27,10 @@ test_args=(-project aniccaios.xcodeproj -scheme aniccaios -testPlan OnboardingTa
            -configuration Release -derivedDataPath "$work/build"
            -only-testing:aniccaiosUITests/ChatListingTests/testNewChat
            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO)
+if [[ "${GITHUB_REF:-}" == refs/tags/r02-qa-gallery-1.12.8-202612241450-r2 ]]; then
+  [[ "$mode" == no-send ]] || exit 2
+  test_args+=(MARKETING_VERSION=1.12.8 CURRENT_PROJECT_VERSION=202612241450 INFOPLIST_KEY_ANICCA_PROXY_BASE_URL=http://127.0.0.1:9)
+fi
 echo "Building chat listing tests for $runtime"
 xcodebuild build-for-testing "${test_args[@]}" -destination 'generic/platform=iOS Simulator' -quiet
 
@@ -42,7 +48,7 @@ capture() (
   xcrun simctl bootstatus "$udid" -b >/dev/null 2>&1 || capture_failed bootstatus "$?"
   xcrun simctl status_bar "$udid" override --time '9:41' --batteryState charged --batteryLevel 100 >/dev/null 2>&1 || capture_failed status_bar "$?"
   # Allow only source locations through. Preserve xcodebuild's status via pipefail.
-  NSUnbufferedIO=YES TEST_RUNNER_ANICCA_LISTING_LOCALE="$lang" xcodebuild test-without-building "${test_args[@]}" \
+  NSUnbufferedIO=YES TEST_RUNNER_ANICCA_LISTING_LOCALE="$lang" TEST_RUNNER_ANICCA_LISTING_MODE="$mode" xcodebuild test-without-building "${test_args[@]}" \
     -destination "platform=iOS Simulator,id=$udid" -resultBundlePath "$result" 2>&1 |
     xcbeautify --renderer github-actions 2>&1 |
     sed -nE "s@^::error file=([^,]*/)?ScreenshotTests\.swift,line=([0-9]+)(,|::).*@::error file=apps/mobile/anicca-ios/aniccaiosUITests/ScreenshotTests.swift,line=\2::Listing assertion ($lang) stage=test swift_line=\2@p" 2>/dev/null ||
@@ -50,7 +56,7 @@ capture() (
   xcrun xcresulttool get test-results summary --path "$result" 2>/dev/null > "$work/$lang.json" || capture_failed summary "$?"
   python3 scripts/verify-onboarding-result.py "$work/$lang.json" >/dev/null 2>&1 || capture_failed verify "$?"
   xcrun xcresulttool export attachments --path "$result" --output-path "$work/$lang" >/dev/null 2>&1 || capture_failed attachments "$?"
-  python3 scripts/export-chat-shots.py "$work/$lang" "listing/$lang" >/dev/null 2>&1 || capture_failed export "$?"
+  python3 scripts/export-chat-shots.py "$work/$lang" "listing/$lang" "$mode" >/dev/null 2>&1 || capture_failed export "$?"
 )
 
 status=0
