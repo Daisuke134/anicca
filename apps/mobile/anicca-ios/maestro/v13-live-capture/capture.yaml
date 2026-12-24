@@ -94,6 +94,17 @@ appId: ai.anicca.app.ios
 - tapOn: { id: "v13-consent-agree" }
 - extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 15000 }
 - takeScreenshot: 15-chat-landing
+- tapOn: { id: "v13-daily-invite-open", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-daily-theme-anger" }, timeout: 10000 }
+- takeScreenshot: 60-daily-words
+- tapOn: { id: "v13-daily-theme-anger" }
+- scrollUntilVisible:
+    element: { id: "v13-daily-save" }
+    direction: DOWN
+- takeScreenshot: 61-daily-words-preview
+- tapOn: { id: "v13-daily-close", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 10000 }
+- tapOn: { id: "v13-daily-invite-close", retryTapIfNoChange: false }
 - tapOn: { id: "v13-tab-2", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "v13-practice-title" }, timeout: 10000 }
 # Gate 10: Reflection is optional and opens without intake.

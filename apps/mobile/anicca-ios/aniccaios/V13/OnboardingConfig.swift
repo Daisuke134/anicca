@@ -95,8 +95,8 @@ enum OnboardingConfig {
 
     private static var welcomeStep: V13OnboardingStep {
         return .init(kind: .welcome,
-            title: L10n.t6(ja: "わたしはアニッチャ。\n話したいときは、ここに来てね", en: "I'm Anicca.\nCome talk with me", es: "Soy Anicca.\nVen a hablar conmigo cuando quieras", fr: "Je m’appelle Anicca.\nViens me parler quand tu veux", de: "Ich bin Anicca.\nKomm vorbei, wenn du reden möchtest", ptBR: "Eu sou a Anicca.\nVenha conversar comigo quando quiser"),
-            subtitle: "", mascot: "canonical",
+            title: L10n.t6(ja: "わたしはアニッチャ。\n仏教の教えで話す、AI長老です", en: "I'm Anicca,\nan AI elder guided by Buddhism", es: "Soy Anicca,\nuna guía de IA inspirada en el budismo", fr: "Je m’appelle Anicca,\nune IA inspirée du bouddhisme", de: "Ich bin Anicca,\neine KI, geleitet vom Buddhismus", ptBR: "Eu sou a Anicca,\numa guia de IA inspirada no budismo"),
+            subtitle: L10n.t6(ja: "悩みも、ふとした疑問も、ここで話せます。\n毎日ひとこと、あなたに合わせて届けます。", en: "Talk through a worry or ask me anything.\nI can also send you a word each day.", es: "Cuéntame lo que te preocupa o pregunta lo que quieras.\nTambién puedo enviarte unas palabras cada día.", fr: "Confie-moi un souci ou pose-moi une question.\nJe peux aussi t’envoyer un mot chaque jour.", de: "Erzähl mir, was dich beschäftigt, oder frag mich etwas.\nIch kann dir auch jeden Tag ein Wort schicken.", ptBR: "Conte o que preocupa você ou pergunte o que quiser.\nTambém posso enviar uma mensagem por dia."), mascot: "canonical",
             source: "I Am ch2 Welcome (screensdesign)")
     }
 
