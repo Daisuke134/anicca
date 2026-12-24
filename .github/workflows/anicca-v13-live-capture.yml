@@ -211,3 +211,38 @@ jobs:
             apps/mobile/anicca-ios/listing/*/19-share.png
           if-no-files-found: error
           retention-days: 7
+
+  ja-offline-recovery:
+    if: github.repository == 'Daisuke134/anicca' && github.event_name == 'workflow_dispatch' && inputs.store_chat && github.ref == 'refs/tags/r02-qa-gallery-1.12.8-202612241450-ja-r4' && inputs.lang == 'ja' && inputs.paywall_mock == 'no'
+    runs-on: macos-15-intel
+    timeout-minutes: 85
+    defaults:
+      run:
+        working-directory: apps/mobile/anicca-ios
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: apps/mobile/anicca-ios
+      - name: Verify exact submitted 1.12.8 runtime and isolated configuration
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_WORKFLOW_SHA" = "$GITHUB_SHA"
+          gallery_tree=$(git ls-tree --full-tree HEAD:apps/mobile/anicca-ios | awk -F '\t' '$2 != "aniccaiosUITests" && $2 != "scripts"' | shasum -a 256 | awk '{print $1}')
+          test "$gallery_tree" = 807a6f920844294cd56993d02ec32c3cadc89eabccc3d708a8cae1d2655fa668
+          cp Configs/Production.xcconfig.example Configs/Production.xcconfig
+          cp Configs/Staging.xcconfig.example Configs/Staging.xcconfig
+      - name: Capture JA authentic local gallery
+        run: bash scripts/capture-ja-recovery.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ja-recovery-${{ github.run_id }}
+          path: |
+            apps/mobile/anicca-ios/listing/source.txt
+            apps/mobile/anicca-ios/listing/ja/*.png
+          if-no-files-found: error
+          retention-days: 7
