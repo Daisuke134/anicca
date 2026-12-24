@@ -23,7 +23,7 @@ class ChatShots(unittest.TestCase):
         for forbidden in ("ANICCA_DIAGNOSTIC_INTAKE", "UITESTING", "addUIInterruptionMonitor",
                           "restorePurchases", "sleep(", "SKTestSession"):
             self.assertNotIn(forbidden, listing)
-        welcome = listing.split('let agree =', 1)[0].split('"v13-s00-continue"', 1)[1]
+        welcome = listing.split('let agree =', 1)[0].split('let welcome = app.buttons["v13-s00-continue"]', 1)[1]
         readiness = (
             "welcome.waitForExistence(timeout: 30)",
             'XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists',
