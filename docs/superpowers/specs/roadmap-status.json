@@ -32,7 +32,8 @@
         "ASC readback 2026-12-13 JST: live 1.12.3; 1.12.4 WAITING_FOR_REVIEW build 202612121503 (correction: not build 900); 1.12.5 version not created yet, build 202612122153 on TestFlight",
         "JA demo 404 resolved: public release https://github.com/Daisuke134/anicca/releases/tag/media-sns-1.12.4, JA 4 assets HTTP 200; remaining 5 locales need workflow generalization",
         "anicca#9740 merged 2026-12-14 (1bd98460): v13 mascot state-machine Rive assets (AniccaMascotRive.swift, RoomStageView.swift, anicca_mascot.riv)",
-        "anicca#9958 and #9962 merged; JA simulator chat run 49233813246."
+        "anicca#9958 and #9962 merged; JA simulator chat run 49233813246.",
+        "2026-12-24 JST: 1.12.7 (build 2145) READY_FOR_DISTRIBUTION in App Store Connect, submitted 00:28 JST (anicca-ops#3469 issuecomment-8020257182); the public US App Store page shows 1.12.7."
       ],
       "gap": "Check the exact released build, live reply and physical mic/speaker turns. Verify all six locales and publish only reviewed assets. A processed build and a simulator capture do not certify a release.",
       "needs": [
@@ -78,7 +79,8 @@
       "passes": false,
       "evidence": [
         "anicca-ops#1880 team/research/r05-appstore-jp-funnel-2026-12-12.md: JP 0/60 PV is borderline (p=0.049 vs 4.9% avg, 95% upper 6.0%); PPO needs ~445-1,991 PV/arm and allows one test at a time (EN lock-screen test running).",
-        "anicca-ops#2095 (2026-12-15): ASC 1.12.4 READY_FOR_SALE. JP Dec 5-11: 27 product page views, 2 first-time downloads (both 1.12.3). Postiz Dec 8-15 JST: 10 Instagram and 6 YouTube PUBLISHED, metrics on 15/16. Separate windows, no attribution."
+        "anicca-ops#2095 (2026-12-15): ASC 1.12.4 READY_FOR_SALE. JP Dec 5-11: 27 product page views, 2 first-time downloads (both 1.12.3). Postiz Dec 8-15 JST: 10 Instagram and 6 YouTube PUBLISHED, metrics on 15/16. Separate windows, no attribution.",
+        "2026-12-24 JST: live version is 1.12.7. First-time downloads 3 in Dec 15-21, before 1.12.7 went live, so they say nothing about it (anicca-ops team/metrics/PROGRESS-2026-12-24.md)."
       ],
       "gap": "Verify JP listing changes and measure new-version acquisition. Confirm current publishing access and campaign-level attribution. Historical Postiz delivery does not establish current OAuth scope.",
       "needs": [
