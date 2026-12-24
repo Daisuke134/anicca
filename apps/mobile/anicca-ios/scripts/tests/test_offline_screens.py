@@ -28,6 +28,16 @@ class OfflineScreens(unittest.TestCase):
         self.assertIn("INFOPLIST_KEY_ANICCA_PROXY_BASE_URL=http://127.0.0.1:9", script)
         self.assertIn("-configuration Release", script)
 
+    def test_only_a_run_without_any_picture_is_repeated_once(self):
+        script = (APP / "scripts/capture-offline-screens.sh").read_text()
+        self.assertIn("for attempt in 1 2; do", script)
+        self.assertIn("[[ $code != 0 && $pictures == 0 && $attempt == 1 ]] || break", script)
+        self.assertEqual(subprocess.run(["bash", "-n", APP / "scripts/capture-offline-screens.sh"]).returncode, 0)
+
+    def test_scrolled_reflection_rows_stay_below_the_clock(self):
+        view = (APP / "aniccaios/V13/MainTabsView.swift").read_text().split('"v13-practice-title"', 1)[1]
+        self.assertIn(".safeAreaInset(edge: .top, spacing: 0)", view.split(".background(Theme.bg.ignoresSafeArea())", 1)[0])
+
     def run_export(self, names, code, summary):
         with tempfile.TemporaryDirectory() as base:
             folder = Path(base) / "in"

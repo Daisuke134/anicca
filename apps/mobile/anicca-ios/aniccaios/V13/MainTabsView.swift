@@ -300,6 +300,10 @@ struct PracticeView: View {
             }
             .padding(20)
         }
+        // Scrolled rows stay below the clock instead of running through it.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            Color.clear.frame(height: 0).background(Theme.bg.ignoresSafeArea(edges: .top))
+        }
         .background(Theme.bg.ignoresSafeArea())
         .environment(\.colorScheme, .light)
         .onAppear { today = Date() }

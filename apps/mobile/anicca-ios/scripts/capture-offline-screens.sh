@@ -41,22 +41,30 @@ app_plist="${app_plists[0]}"
 
 status=0
 for lang in "${languages[@]}"; do
-  echo "Capturing $lang"
-  result="$work/$lang.xcresult"
-  udid=$(xcrun simctl create "Screens-$lang" com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro-Max "$runtime")
-  trap 'xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true; xcrun simctl delete "$udid" >/dev/null 2>&1 || true' EXIT
-  xcrun simctl bootstatus "$udid" -b >/dev/null
-  xcrun simctl status_bar "$udid" override --time '9:41' --batteryState charged --batteryLevel 100
-  code=0
-  TEST_RUNNER_ANICCA_SCREENS_LOCALE="$lang" xcodebuild test-without-building "${test_args[@]}" \
-    -destination "platform=iOS Simulator,id=$udid" -resultBundlePath "$result" > "$work/$lang.log" 2>&1 || code=$?
-  # Publish only assertion source line numbers, never raw test failure text.
-  sed -nE 's@^.*ScreenshotTests\.swift:([0-9]+):.*error:.*@::error file=apps/mobile/anicca-ios/aniccaiosUITests/ScreenshotTests.swift,line=\1::Offline assertion@p' "$work/$lang.log"
-  xcrun xcresulttool get test-results summary --path "$result" > "$work/$lang.json" 2>/dev/null || true
-  xcrun xcresulttool export attachments --path "$result" --output-path "$work/$lang" >/dev/null 2>&1 || true
-  python3 scripts/export-offline-screens.py "$work/$lang" "$out/$lang" "$work/$lang.json" "$code" || status=1
-  xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true
-  xcrun simctl delete "$udid" >/dev/null 2>&1 || true
-  trap - EXIT
+  # A fresh runner's first simulator can stall before the test starts. Retry only when
+  # not one picture was taken; a failure inside the test is never repeated.
+  for attempt in 1 2; do
+    echo "Capturing $lang (attempt $attempt)"
+    run="$work/$lang-$attempt"
+    result="$run.xcresult"
+    udid=$(xcrun simctl create "Screens-$lang-$attempt" com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro-Max "$runtime")
+    trap 'xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true; xcrun simctl delete "$udid" >/dev/null 2>&1 || true' EXIT
+    xcrun simctl bootstatus "$udid" -b >/dev/null
+    xcrun simctl status_bar "$udid" override --time '9:41' --batteryState charged --batteryLevel 100
+    code=0
+    TEST_RUNNER_ANICCA_SCREENS_LOCALE="$lang" xcodebuild test-without-building "${test_args[@]}" \
+      -destination "platform=iOS Simulator,id=$udid" -resultBundlePath "$result" > "$run.log" 2>&1 || code=$?
+    # Publish only assertion source line numbers, never raw test failure text.
+    sed -nE 's@^.*ScreenshotTests\.swift:([0-9]+):.*error:.*@::error file=apps/mobile/anicca-ios/aniccaiosUITests/ScreenshotTests.swift,line=\1::Offline assertion@p' "$run.log"
+    xcrun xcresulttool get test-results summary --path "$result" > "$run.json" 2>/dev/null || true
+    xcrun xcresulttool export attachments --path "$result" --output-path "$run" >/dev/null 2>&1 || true
+    xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true
+    xcrun simctl delete "$udid" >/dev/null 2>&1 || true
+    trap - EXIT
+    pictures=$({ find "$run" -name '*.png' 2>/dev/null || true; } | wc -l | tr -d ' ')
+    echo "::notice::Offline screens ($lang) attempt=$attempt exit=$code pictures=$pictures seconds=$SECONDS"
+    [[ $code != 0 && $pictures == 0 && $attempt == 1 ]] || break
+  done
+  python3 scripts/export-offline-screens.py "$run" "$out/$lang" "$run.json" "$code" || status=1
 done
 exit "$status"
