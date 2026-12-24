@@ -286,6 +286,12 @@ final class ChatListingTests: XCTestCase {
         XCTAssertTrue(composer.waitForExistence(timeout: 10))
         XCTAssertEqual(replies.count, 0)
         capture("15-chat-landing")
+        if mode == "no-send", ProcessInfo.processInfo.environment["ANICCA_LISTING_INTERVIEW_ONLY"] == "1" {
+            tap(element("v13-tab-1"))
+            XCTAssertTrue(element("v13-ivtab-start").waitForExistence(timeout: 10))
+            capture("20-interview")
+            return
+        }
 
         if mode == "reply" {
             tap(composer)
@@ -347,6 +353,12 @@ final class ChatListingTests: XCTestCase {
         XCTAssertTrue(app.buttons["v13-gift"].wait(for: \.isHittable, toEqual: true, timeout: 10))
         tap(app.buttons["v13-gift"])
         XCTAssertTrue(element("v13-growth-share").waitForExistence(timeout: 10))
-        if mode == "no-send" { capture("19-share") }
+        if mode == "no-send" {
+            capture("19-share")
+            // Landing only: do not press Start or answer any question.
+            tap(element("v13-tab-1"))
+            XCTAssertTrue(element("v13-ivtab-start").waitForExistence(timeout: 10))
+            capture("20-interview")
+        }
     }
 }

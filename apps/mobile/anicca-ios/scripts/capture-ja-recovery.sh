@@ -1,8 +1,8 @@
 #!/bin/bash
-# Source-identical 1.12.8 JA only; one new simulator, no user's account, no provider prompt.
+# Source-identical 1.12.8 JA first, then EN interview; isolated fresh simulators, no user's account, no provider prompt.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-[[ "${GITHUB_REF:-}" == refs/tags/r02-qa-gallery-1.12.8-202612241450-ja-r4 ]] || exit 2
+[[ "${GITHUB_REF:-}" == refs/tags/r02-qa-gallery-1.12.8-202612241450-ja-r5 ]] || exit 2
 work=$(mktemp -d "${RUNNER_TEMP:?}/ja-recovery.XXXXXXXX")
 mkdir listing
 git rev-parse HEAD > listing/source.txt
@@ -32,17 +32,27 @@ plist="${app_plists[0]}"
 [[ "$(plutil -extract MIXPANEL_TOKEN raw "$plist")" == REPLACE_ME ]]
 [[ "$(plutil -extract REVENUECAT_API_KEY raw "$plist")" == REPLACE_ME ]]
 echo "JA non-production app verified; fresh simulator"
-udid=$(xcrun simctl create Listing-JA-Recovery com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro-Max "$runtime" 2>/dev/null)
-trap 'xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true; xcrun simctl delete "$udid" >/dev/null 2>&1 || true' EXIT
-xcrun simctl bootstatus "$udid" -b >/dev/null 2>&1
-xcrun simctl status_bar "$udid" override --time '9:41' --batteryState charged --batteryLevel 100 >/dev/null 2>&1
-result="$work/ja.xcresult"
-code=0
-echo "JA test-without-building"
-TEST_RUNNER_ANICCA_LISTING_LOCALE=ja TEST_RUNNER_ANICCA_LISTING_MODE=no-send xcodebuild test-without-building "${test_args[@]}" \
-  -destination "platform=iOS Simulator,id=$udid" -resultBundlePath "$result" > "$work/ja.log" 2>&1 || code=$?
-# Never publish raw XCTest logs or alert labels; allow only numeric source lines.
-sed -nE 's@^.*ScreenshotTests\.swift:([0-9]+):.*error:.*@::error file=apps/mobile/anicca-ios/aniccaiosUITests/ScreenshotTests.swift,line=\1::JA assertion@p' "$work/ja.log"
-xcrun xcresulttool get test-results summary --path "$result" > "$work/ja.json" 2>/dev/null || true
-xcrun xcresulttool export attachments --path "$result" --output-path "$work/ja" >/dev/null 2>&1 || true
-python3 scripts/export-ja-recovery.py "$work/ja" listing/ja "$work/ja.json" "$code"
+udid=""
+trap 'if [[ -n "$udid" ]]; then xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true; xcrun simctl delete "$udid" >/dev/null 2>&1 || true; fi' EXIT
+failed=0
+for locale in ja en; do
+  udid=$(xcrun simctl create "Listing-Recovery-$locale" com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro-Max "$runtime" 2>/dev/null)
+  xcrun simctl bootstatus "$udid" -b >/dev/null 2>&1
+  xcrun simctl status_bar "$udid" override --time '9:41' --batteryState charged --batteryLevel 100 >/dev/null 2>&1
+  result="$work/$locale.xcresult"
+  code=0
+  interview_only=0
+  [[ "$locale" != en ]] || interview_only=1
+  echo "$locale test-without-building"
+  TEST_RUNNER_ANICCA_LISTING_LOCALE="$locale" TEST_RUNNER_ANICCA_LISTING_MODE=no-send TEST_RUNNER_ANICCA_LISTING_INTERVIEW_ONLY="$interview_only" xcodebuild test-without-building "${test_args[@]}" \
+    -destination "platform=iOS Simulator,id=$udid" -resultBundlePath "$result" > "$work/$locale.log" 2>&1 || code=$?
+  # Never publish raw XCTest logs or alert labels; allow only numeric source lines.
+  sed -nE 's@^.*ScreenshotTests\.swift:([0-9]+):.*error:.*@::error file=apps/mobile/anicca-ios/aniccaiosUITests/ScreenshotTests.swift,line=\1::QA assertion@p' "$work/$locale.log"
+  xcrun xcresulttool get test-results summary --path "$result" > "$work/$locale.json" 2>/dev/null || true
+  xcrun xcresulttool export attachments --path "$result" --output-path "$work/$locale" >/dev/null 2>&1 || true
+  python3 scripts/export-ja-recovery.py "$work/$locale" "listing/$locale" "$work/$locale.json" "$code" "$locale" || failed=1
+  xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true
+  xcrun simctl delete "$udid" >/dev/null 2>&1 || true
+  udid=""
+done
+exit "$failed"

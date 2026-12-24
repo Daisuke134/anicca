@@ -73,6 +73,23 @@ class JARestore(unittest.TestCase):
         self.assertIn("export-ja-recovery.py", script)
         workflow = (APP.parents[2] / ".github/workflows/anicca-v13-live-capture.yml").read_text()
         job = workflow.split("  ja-offline-recovery:", 1)[1]
-        self.assertIn("r02-qa-gallery-1.12.8-202612241450-ja-r4", job)
+        self.assertIn("r02-qa-gallery-1.12.8-202612241450-ja-r5", job)
         self.assertIn("807a6f920844294cd56993d02ec32c3cadc89eabccc3d708a8cae1d2655fa668", job)
         self.assertNotIn("secrets.", job)
+
+    def test_en_interview_only_contract(self):
+        self.assertIn("20-interview", recovery.NAMES)
+        self.assertNotIn('tap(element("v13-ivtab-start"))', (APP / "aniccaiosUITests/ScreenshotTests.swift").read_text())
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            assets = []
+            for name in ("15-chat-landing", "20-interview"):
+                f = root / (str(uuid.uuid4()) + ".png")
+                f.write_bytes(b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sII", 13, b"IHDR", 1290, 2796))
+                assets.append({"suggestedHumanReadableName": name + "_1_" + str(uuid.uuid4()) + ".png",
+                               "exportedFileName": f.name})
+            (root / "manifest.json").write_text(json.dumps([{"attachments": assets}]))
+            summary = root / "summary.json"
+            summary.write_text(json.dumps({"passedTests": 1, "failedTests": 0}))
+            self.assertEqual(recovery.main(str(root), str(root / "en"), str(summary), "0", "en"), 0)
+            self.assertEqual(sorted(x.name for x in (root / "en").iterdir()), ["15-chat-landing.png", "20-interview.png"])

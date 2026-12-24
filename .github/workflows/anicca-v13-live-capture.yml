@@ -213,9 +213,9 @@ jobs:
           retention-days: 7
 
   ja-offline-recovery:
-    if: github.repository == 'Daisuke134/anicca' && github.event_name == 'workflow_dispatch' && inputs.store_chat && github.ref == 'refs/tags/r02-qa-gallery-1.12.8-202612241450-ja-r4' && inputs.lang == 'ja' && inputs.paywall_mock == 'no'
+    if: github.repository == 'Daisuke134/anicca' && github.event_name == 'workflow_dispatch' && inputs.store_chat && github.ref == 'refs/tags/r02-qa-gallery-1.12.8-202612241450-ja-r5' && inputs.lang == 'ja' && inputs.paywall_mock == 'no'
     runs-on: macos-15-intel
-    timeout-minutes: 85
+    timeout-minutes: 115
     defaults:
       run:
         working-directory: apps/mobile/anicca-ios
@@ -235,7 +235,7 @@ jobs:
           test "$gallery_tree" = 807a6f920844294cd56993d02ec32c3cadc89eabccc3d708a8cae1d2655fa668
           cp Configs/Production.xcconfig.example Configs/Production.xcconfig
           cp Configs/Staging.xcconfig.example Configs/Staging.xcconfig
-      - name: Capture JA authentic local gallery
+      - name: Capture JA authentic local gallery, then EN interview
         run: bash scripts/capture-ja-recovery.sh
       - uses: actions/upload-artifact@v4
         if: always()
@@ -244,5 +244,6 @@ jobs:
           path: |
             apps/mobile/anicca-ios/listing/source.txt
             apps/mobile/anicca-ios/listing/ja/*.png
+            apps/mobile/anicca-ios/listing/en/*.png
           if-no-files-found: error
           retention-days: 7
