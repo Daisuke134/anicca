@@ -292,9 +292,10 @@ struct PracticeView: View {
                 .accessibilityIdentifier("v13-practice-open-chat")
                 dateSelection
                 if log != nil {
-                    practiceHistoryCard
                     preceptRows
                     totals
+                    // Today's entries come first; a history of zeros says nothing yet.
+                    if meditationHistory.practiceDays > 0 { practiceHistoryCard }
                 }
             }
             .padding(20)
