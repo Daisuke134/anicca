@@ -275,6 +275,17 @@ final class OfflineScreensTests: XCTestCase {
         tap("v13-menu-close")
         XCTAssertTrue(element("v13-menu-close").waitForNonExistence(timeout: 10), "The menu did not close.")
 
+        // Interview: the first question only. Nothing is answered, saved or synced.
+        tap("v13-tab-1")
+        XCTAssertTrue(element("v13-ivtab-start").waitForExistence(timeout: 10), "Interview did not open.")
+        shot("50-interview")
+        tap("v13-ivtab-start")
+        XCTAssertTrue(element("v13-iv-next").waitForExistence(timeout: 10), "The first question did not appear.")
+        XCTAssertFalse(element("v13-iv-next").isEnabled, "An answer is already selected.")
+        shot("51-interview-question")
+        tap("v13-iv-exit")
+        XCTAssertTrue(element("v13-iv-exit").waitForNonExistence(timeout: 10), "The interview did not close.")
+
         // Reflection: initial input, then actual local history. No behavior score.
         tap("v13-tab-2")
         XCTAssertTrue(element("v13-practice-title").waitForExistence(timeout: 10), "Reflection did not open.")
