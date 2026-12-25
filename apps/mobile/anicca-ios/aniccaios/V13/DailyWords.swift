@@ -80,9 +80,9 @@ struct DailyWordPlan: Codable, Equatable {
 
     var theme: DailyWordTheme = .any
     /// 0時からの分。小さい順で、重複なし。
-    private(set) var minutes: [Int] = DailyWordPlan.defaults(count: 1)
+    private(set) var minutes: [Int] = DailyWordPlan.defaults(count: 3)
 
-    init(theme: DailyWordTheme = .any, minutes: [Int] = DailyWordPlan.defaults(count: 1)) {
+    init(theme: DailyWordTheme = .any, minutes: [Int] = DailyWordPlan.defaults(count: 3)) {
         self.theme = theme
         self.minutes = Self.normalized(minutes)
     }
@@ -118,7 +118,11 @@ struct DailyWordPlan: Codable, Equatable {
         DecisionRecorder.shared.account().flatMap { load(for: $0) }
     }
 
-    /// その時刻に届ける言葉。1日の最初の1通は選んだ気がかりの言葉、残りは共通の言葉。
+    /// 夜の最後の1通は、五戒・善行・瞑想の振り返りに使う。
+    static let eveningStart = 17 * 60
+
+    /// その時刻に届ける言葉。最初の1通は選んだ気がかりの教え、夕方以降の最後の1通は振り返り、
+    /// 間の時刻は「いま、気づいていますか」と共通の言葉を交互に出す。
     /// 日付と枠だけで決まるので、予約を作り直しても同じ日の文は変わらない。どの回数でも7日は同じ文を出さない。
     func word(at fire: Date, calendar: Calendar, seed: Int, in words: [DailyWord] = DailyWord.all) -> DailyWord? {
         var plain = Calendar(identifier: .gregorian)
@@ -133,9 +137,13 @@ struct DailyWordPlan: Codable, Equatable {
         if slot == 0 {
             pool = theme == .any ? Self.mixed(words) : words.filter { $0.theme == theme.rawValue }
             index = day + seed
+        } else if slot == minutes.count - 1, minute >= Self.eveningStart {
+            pool = words.filter { $0.theme == "review" }
+            index = day + seed
         } else {
-            pool = words.filter { $0.theme == "common" }
-            index = day * max(1, minutes.count - 1) + slot - 1 + seed
+            pool = Self.interleaved(["aware", "common"], words)
+            let evening = (minutes.last ?? 0) >= Self.eveningStart
+            index = day * max(1, minutes.count - (evening ? 2 : 1)) + slot - 1 + seed
         }
         guard !pool.isEmpty else { return nil }
         return pool[((index % pool.count) + pool.count) % pool.count]
@@ -143,7 +151,11 @@ struct DailyWordPlan: Codable, Equatable {
 
     /// テーマを選んでいない人には、日ごとに違うテーマの言葉を順に出す。
     private static func mixed(_ words: [DailyWord]) -> [DailyWord] {
-        let groups = DailyWordTheme.allCases.map { theme in words.filter { $0.theme == theme.rawValue } }
+        interleaved(DailyWordTheme.allCases.map(\.rawValue), words)
+    }
+
+    private static func interleaved(_ themes: [String], _ words: [DailyWord]) -> [DailyWord] {
+        let groups = themes.map { theme in words.filter { $0.theme == theme } }
         let longest = groups.map(\.count).max() ?? 0
         return (0..<longest).flatMap { row in groups.compactMap { row < $0.count ? $0[row] : nil } }
     }
@@ -219,12 +231,12 @@ struct DailyWordsView: View {
             Form {
                 Section {
                     Text(L10n.t6(
-                        ja: "あなたの気がかりに合わせて、仏教の教えをもとにしたひとことを毎日届けます。",
-                        en: "Every day, a short word based on Buddhist teachings, matched to what is on your mind.",
-                        es: "Cada día, unas palabras basadas en enseñanzas budistas, según lo que te preocupa.",
-                        fr: "Chaque jour, un mot inspiré des enseignements bouddhistes, selon ce qui te préoccupe.",
-                        de: "Jeden Tag ein kurzes Wort nach buddhistischen Lehren, passend zu dem, was dich beschäftigt.",
-                        ptBR: "Todo dia, uma mensagem curta baseada em ensinamentos budistas, conforme o que preocupa você."))
+                        ja: "朝は気がかりに合わせた教え、昼は「いま、気づいていますか」、夜は五戒・善行・瞑想の振り返り。仏教の教えをもとに、こちらから声をかけます。",
+                        en: "A teaching for what is on your mind in the morning, “Are you aware right now?” at midday, and a look back at precepts, kind acts and meditation in the evening.",
+                        es: "Por la mañana, una enseñanza sobre lo que te preocupa; a mediodía, «¿Estás presente ahora?»; por la noche, un repaso de preceptos, buenas acciones y meditación.",
+                        fr: "Le matin, un enseignement selon ce qui te préoccupe. À midi, « Es-tu présent, là ? ». Le soir, un retour sur les préceptes, les bonnes actions et la méditation.",
+                        de: "Morgens eine Lehre zu dem, was dich beschäftigt, mittags „Bist du gerade achtsam?“, abends ein Rückblick auf Regeln, gute Taten und Meditation.",
+                        ptBR: "De manhã, um ensinamento sobre o que preocupa você; ao meio-dia, “Você está presente agora?”; à noite, uma revisão de preceitos, boas ações e meditação."))
                         .font(.subheadline)
                 }
                 Section(L10n.t6(

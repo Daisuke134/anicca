@@ -221,6 +221,20 @@ enum ReminderPlanner {
     static let openChat = Notification.Name("v13.reminder.openChat")
     /// 本人が押した通知の文。チャットに長老の発言として残し、「どういう意味？」と続けて聞けるようにする。
     @MainActor static var openedWord: String?
+    @MainActor static var openedID: String?
+
+    /// 通知の識別子に入っているUUIDを、そのままチャットの発言の番号に使う。同じ通知を二度書かないため。
+    static func messageID(_ id: String) -> UUID? {
+        owns(id) ? UUID(uuidString: String(id.dropFirst(idPrefix.count + 1))) : nil
+    }
+
+    /// いまの本人に、いまの同意のもとで予約した通知か。consumeChatReturn と違い、印は使い切らない。
+    @MainActor static func isMine(_ id: String) -> Bool {
+        guard owns(id), ConsentStore.agreed, let owner = DecisionRecorder.shared.account(),
+              !Schedule.load(for: owner).paused else { return false }
+        return (UserDefaults.standard.stringArray(forKey: chatReturnKey(owner)) ?? [])
+            .contains(ConsentStore.revision() + "." + id)
+    }
 
     // 研究への参加に関係なく、予約に成功した本人だけが通知から戻れる。
     private static func chatReturnKey(_ owner: String) -> String {
@@ -272,6 +286,22 @@ enum ReminderPlanner {
         // DecisionRecorder がこのIDを配信ごとの識別子として使う。同じ時刻でも端末間で共有しない。
         let id = idPrefix + (morning ? "m" : "e") + UUID().uuidString
         return UNNotificationRequest(identifier: id, content: content, trigger: trigger)
+    }
+
+    struct DeliveredWord: Equatable {
+        let id: UUID
+        let text: String
+        let date: Date
+    }
+
+    /// 押されないまま通知センターに残っている自分の通知。古い順で、多くても直近7件。
+    @MainActor static func deliveredWords() async -> [DeliveredWord] {
+        let delivered = await UNUserNotificationCenter.current().deliveredNotifications()
+        return Array(delivered.compactMap { notification -> DeliveredWord? in
+            guard isMine(notification.request.identifier),
+                  let id = messageID(notification.request.identifier) else { return nil }
+            return DeliveredWord(id: id, text: notification.request.content.body, date: notification.date)
+        }.sorted { $0.date < $1.date }.suffix(7))
     }
 
     @MainActor private static var activeRequests: [UNNotificationRequest] = []

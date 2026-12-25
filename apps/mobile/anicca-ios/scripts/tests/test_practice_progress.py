@@ -57,6 +57,15 @@ check(invalid.currentStreak == 0, "invalid minutes never practice")
 check(PracticeProgress(entries:["2026-12-24":e(10)],today:"not a date").recentDays.isEmpty, "invalid today fails closed")
 let overflow = PracticeProgress(entries:["2026-12-23":e(nil,Int.max),"2026-12-24":e(nil,1)],today:"2026-12-24")
 check(overflow.totalKindActs == nil, "unknown overflow not inflated")
+// Each practice keeps its own run. A precept day needs all five kept, one difficult answer is not enough.
+let kept = Dictionary(uniqueKeysWithValues: (0..<5).map { ($0, true) })
+var hard = kept; hard[3] = false
+func full(_ precepts: [Int:Bool], _ aware: Int?) -> PracticeProgress.Entry { .init(precepts: precepts, deeds: 1, minutes: nil, aware: aware) }
+let runs = PracticeProgress(entries: ["2026-12-21":full(kept,1),"2026-12-22":full(hard,0),"2026-12-23":full(kept,2),"2026-12-24":full([0:true],nil)], today:"2026-12-24").streaks
+check(runs[.precepts]!.current == 1 && runs[.precepts]!.longest == 1 && !runs[.precepts]!.doneToday, "kept days")
+check(runs[.precepts]!.week == [false,false,false,true,false,true,false], "week dots")
+check(runs[.deeds]!.current == 4 && runs[.deeds]!.doneToday, "kind acts run")
+check(runs[.aware]!.current == 1 && runs[.meditation]!.current == 0, "separate runs")
 print("practice-progress actual Swift checks passed")
 '''
 
@@ -81,7 +90,7 @@ class PracticeProgressContract(unittest.TestCase):
     def test_reflection_is_wired_without_new_storage_or_moral_score(self):
         source = (APP / "aniccaios/V13/MainTabsView.swift").read_text()
         self.assertIn("meditationHistory", source)
-        self.assertIn("PracticeProgress.Entry", source)
+        self.assertIn("PracticeStreakBoard(streaks: meditationHistory.streaks)", source)
         self.assertIn("v13-practice-progress", source)
         self.assertIn("v13-practice-recent", source)
         self.assertIn("NSSystemTimeZoneDidChange", source)

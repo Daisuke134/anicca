@@ -1,0 +1,68 @@
+import XCTest
+@testable import aniccaios
+
+@MainActor
+final class PracticeTodayTests: XCTestCase {
+    func testTheRightQuestionForTheHour() {
+        var day = PracticeLog.Day()
+        XCTAssertEqual(PracticeCheckIn.due(hour: 12, day: day), .aware)
+        XCTAssertEqual(PracticeCheckIn.due(hour: 20, day: day), .review)
+        XCTAssertNil(PracticeCheckIn.due(hour: 1, day: day))
+        day.aware = 1
+        XCTAssertNil(PracticeCheckIn.due(hour: 12, day: day))
+        day.precepts = [0: true, 1: true, 2: true, 3: false, 4: true]
+        day.deeds = 0
+        XCTAssertEqual(PracticeCheckIn.due(hour: 20, day: day), .review)
+        day.minutes = 0
+        XCTAssertNil(PracticeCheckIn.due(hour: 20, day: day), "A difficult precept and a zero are complete answers.")
+    }
+
+    func testMinutesStayWithinADay() {
+        XCTAssertEqual(PracticeCheckIn.adding(5, to: nil), 5)
+        XCTAssertEqual(PracticeCheckIn.adding(60, to: 1_430), 1440)
+    }
+
+    func testOlderRecordsStillOpen() throws {
+        let old = Data(#"{"2026-12-24":{"precepts":[0,true],"minutes":15}}"#.utf8)
+        let days = try JSONDecoder().decode([String: PracticeLog.Day].self, from: old)
+        XCTAssertEqual(days["2026-12-24"]?.minutes, 15)
+        XCTAssertNil(days["2026-12-24"]?.aware)
+    }
+
+    func testClosedQuestionStaysClosedForThatDayAndOwnerOnly() throws {
+        let suite = "practice-today-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let generation = UUID()
+        let log = try XCTUnwrap(PracticeLog(owner: .member("A"), generation: generation, defaults: defaults))
+        log.close("aware", on: "2026-12-25", current: UUID())
+        XCTAssertFalse(log.isClosed("aware", on: "2026-12-25"))
+        log.close("aware", on: "2026-12-25", current: generation)
+        XCTAssertTrue(log.isClosed("aware", on: "2026-12-25"))
+        XCTAssertFalse(log.isClosed("review", on: "2026-12-25"))
+        XCTAssertFalse(log.isClosed("aware", on: "2026-12-26"))
+        let other = try XCTUnwrap(PracticeLog(owner: .member("B"), generation: generation, defaults: defaults))
+        XCTAssertFalse(other.isClosed("aware", on: "2026-12-25"))
+        PracticeLog.erase(for: .member("A"), defaults: defaults)
+        XCTAssertFalse(log.isClosed("aware", on: "2026-12-25"))
+    }
+
+    func testANotificationKeepsOneChatIdentity() {
+        let id = UUID()
+        XCTAssertEqual(ReminderPlanner.messageID("anicca-dm" + id.uuidString), id)
+        XCTAssertEqual(ReminderPlanner.messageID("anicca-de" + id.uuidString), id)
+        XCTAssertNil(ReminderPlanner.messageID("anicca-daily-setting"))
+    }
+
+    func testSevenDaysInARowForEveryPractice() {
+        let kept = Dictionary(uniqueKeysWithValues: (0..<5).map { ($0, true) })
+        let days = Dictionary(uniqueKeysWithValues: (18...24).map {
+            ("2026-12-\($0)", PracticeLog.Day(precepts: kept, deeds: 1, minutes: 60, aware: 1))
+        })
+        let streaks = PracticeProgress(days: days, today: "2026-12-25").streaks
+        for kind in PracticeProgress.Kind.allCases {
+            XCTAssertEqual(streaks[kind]?.current, 7, kind.rawValue)
+            XCTAssertEqual(streaks[kind]?.doneToday, false)
+        }
+    }
+}

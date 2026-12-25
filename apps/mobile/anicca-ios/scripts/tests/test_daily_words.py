@@ -18,12 +18,21 @@ class DailyWords(unittest.TestCase):
 
     def test_enough_words_for_a_week_without_repeats(self):
         count = Counter(word["theme"] for word in self.words)
-        # One themed word a day, plus at most two shared words a day.
-        self.assertEqual(count, {**{theme: 7 for theme in THEMES}, "common": 14})
+        # One themed word, a midday question or shared word, and an evening look back each day.
+        self.assertEqual(count, {**{theme: 7 for theme in THEMES}, "common": 14, "aware": 7, "review": 7})
         self.assertEqual(len({word["id"] for word in self.words}), len(self.words))
         enum = self.swift.split("enum DailyWordTheme", 1)[1].split("var id:", 1)[0]
         for theme in THEMES:
             self.assertIn(theme, enum)
+        # The person picks a worry. The other groups are chosen by the time of day.
+        for group in ("aware", "review", "common"):
+            self.assertNotIn(group, enum)
+            self.assertIn(f'"{group}"', self.swift)
+
+    def test_evening_words_cover_all_three_practices(self):
+        evening = " ".join(word["ja"] for word in self.words if word["theme"] == "review")
+        for practice in ("五戒", "善い", "瞑想"):
+            self.assertIn(practice, evening)
 
     def test_every_word_is_complete_and_short_in_each_language(self):
         for locale in LOCALES:

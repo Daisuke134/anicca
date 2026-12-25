@@ -80,7 +80,7 @@ enum DecisionRecordBuilder {
     static let personaVersion = "v13"
     static let chatPolicyVersion = "v13-chat-companion"
     static let pushCandidate = "local_reminder"
-    static let pushPolicyVersion = "v13-daily-words-1"
+    static let pushPolicyVersion = "v13-daily-words-2"
 
     static func sha256Hex(_ s: String) -> String {
         SHA256.hash(data: Data(s.utf8)).map { String(format: "%02x", $0) }.joined()

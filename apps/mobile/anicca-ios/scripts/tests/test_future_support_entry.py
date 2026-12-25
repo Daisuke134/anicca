@@ -27,7 +27,7 @@ class FutureSupportEntryTests(unittest.TestCase):
         self.assertIn(r"meditationTotals(field(\.minutes))", practice)
         self.assertIn(r"field(\.minutes), maximum: 1440", practice)
         self.assertNotIn("Stepper(", practice)
-        self.assertEqual(practice.count("PracticeCounter("), 2)
+        self.assertEqual(practice.count("PracticeCounter("), 3)  # kind acts, minutes, awareness
         counter = practice.split("struct PracticeCounter: View", 1)[1]
         for change in ("value = 0", "value = nil", "value = current + 1", "value = current - 1"):
             self.assertIn(change, counter)

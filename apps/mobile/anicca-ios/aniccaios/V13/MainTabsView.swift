@@ -14,7 +14,7 @@ struct MainTabsView: View {
         // under the dock. Reserve distinct layout space for both hit targets.
         VStack(spacing: 0) {
             TabView(selection: $tab) {
-                ChatView(showVoice: $showVoice, onGift: { tab = 4 }).id(account.chatGeneration).tag(0).toolbar(.hidden, for: .tabBar)
+                ChatView(showVoice: $showVoice, onGift: { tab = 4 }, onPractice: { tab = 2 }).id(account.chatGeneration).tag(0).toolbar(.hidden, for: .tabBar)
                 InterviewHomeView().tag(1).toolbar(.hidden, for: .tabBar)
                 PracticeView(onOpenChat: { tab = 0 }).id(account.chatGeneration).tag(2).toolbar(.hidden, for: .tabBar)
                 GrowthView().tag(4).toolbar(.hidden, for: .tabBar)
@@ -197,7 +197,12 @@ struct PracticeLog {
         var precepts: [Int: Bool] = [:]
         var deeds: Int?
         var minutes: Int?
+        /// 「いま、気づいた」を押した回数。以前の記録には無いので任意。
+        var aware: Int?
     }
+
+    /// 保存した直後に知らせる。チャットと振り返りの両方が同じ記録を見せるため。
+    static let changed = Notification.Name("v13.practice.changed")
 
     private let generation: UUID
     private let defaults: UserDefaults
@@ -215,7 +220,10 @@ struct PracticeLog {
     }
 
     static func erase(for owner: ChatClient.Owner?, defaults: UserDefaults = .standard) {
-        if let key = storageKey(for: owner) { defaults.removeObject(forKey: key) }
+        if let key = storageKey(for: owner) {
+            defaults.removeObject(forKey: key)
+            defaults.removeObject(forKey: key + ".closed")
+        }
     }
 
     init?(owner: ChatClient.Owner?, generation: UUID, defaults: UserDefaults = .standard) {
@@ -236,6 +244,19 @@ struct PracticeLog {
         days[date] = day == Day() ? nil : day
         if days.isEmpty { defaults.removeObject(forKey: key) }
         else if let data = try? JSONEncoder().encode(days) { defaults.set(data, forKey: key) }
+        // 保存の途中で読み直さないよう、次の実行に回す。
+        DispatchQueue.main.async { NotificationCenter.default.post(name: Self.changed, object: nil) }
+    }
+
+    /// 今日もう閉じた声かけ。「2026-12-25.aware」の形で、その日の分だけ残す。
+    func isClosed(_ name: String, on date: String) -> Bool {
+        (defaults.stringArray(forKey: key + ".closed") ?? []).contains(date + "." + name)
+    }
+
+    func close(_ name: String, on date: String, current: UUID) {
+        guard current == generation else { return }
+        let today = (defaults.stringArray(forKey: key + ".closed") ?? []).filter { $0.hasPrefix(date + ".") }
+        defaults.set(today + [date + "." + name], forKey: key + ".closed")
     }
 }
 
@@ -246,7 +267,7 @@ struct PracticeView: View {
     @State private var selectedDate: Date?
     private var date: Date { selectedDate ?? today }
 
-    private static var dayFormat: DateFormatter {
+    static var dayFormat: DateFormatter {
         let format = DateFormatter()
         format.locale = Locale(identifier: "en_US_POSIX")
         format.calendar = Calendar(identifier: .gregorian)
@@ -258,9 +279,7 @@ struct PracticeView: View {
     private var key: String { Self.dayFormat.string(from: date) }
     private var day: PracticeLog.Day { log?.days[key] ?? .init() }
     private var meditationHistory: PracticeProgress {
-        PracticeProgress(entries: (log?.days ?? [:]).mapValues {
-            PracticeProgress.Entry(precepts: $0.precepts, deeds: $0.deeds, minutes: $0.minutes)
-        }, today: Self.dayFormat.string(from: today))
+        PracticeProgress(days: log?.days ?? [:], today: Self.dayFormat.string(from: today))
     }
     private var unknown: String {
         L10n.t6(ja: "未記録", en: "Not recorded", es: "Sin registrar", fr: "Non renseigné", de: "Ohne Angabe", ptBR: "Sem registro")
@@ -292,6 +311,7 @@ struct PracticeView: View {
                 .accessibilityIdentifier("v13-practice-open-chat")
                 dateSelection
                 if log != nil {
+                    PracticeStreakBoard(streaks: meditationHistory.streaks)
                     preceptRows
                     totals
                     // Today's entries come first; a history of zeros says nothing yet.
@@ -306,7 +326,8 @@ struct PracticeView: View {
         }
         .background(Theme.bg.ignoresSafeArea())
         .environment(\.colorScheme, .light)
-        .onAppear { today = Date() }
+        .onAppear { today = Date(); reload() }
+        .onReceive(NotificationCenter.default.publisher(for: PracticeLog.changed)) { _ in reload() }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in today = Date() }
         .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
             today = Date()
@@ -314,6 +335,10 @@ struct PracticeView: View {
         }
     }
 
+
+    private func reload() {
+        log = PracticeLog(owner: ChatClient.currentOwner(), generation: AppState.shared.chatGeneration)
+    }
 
     // Only counts already-recorded actions, never moral worth or unrecorded lessons.
     private var practiceHistoryCard: some View {
@@ -400,6 +425,19 @@ struct PracticeView: View {
                     .frame(minHeight: 50)
                     .padding(.vertical, 2)
             }
+            if !(0..<5).allSatisfy({ day.precepts[$0] != nil }) {
+                Divider()
+                Button {
+                    field(\.precepts).wrappedValue = Dictionary(uniqueKeysWithValues: (0..<5).map { ($0, day.precepts[$0] ?? true) })
+                } label: {
+                    Label(PracticeCopy.allKept, systemImage: "checkmark.circle")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .foregroundStyle(Theme.green)
+                .accessibilityIdentifier("v13-practice-all-kept")
+            }
         }
         .padding(16)
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 18))
@@ -440,6 +478,8 @@ struct PracticeView: View {
             PracticeCounter(label: L10n.t6(ja: "瞑想（分）", en: "Meditation (min)", es: "Meditación (min)", fr: "Méditation (min)", de: "Meditation (Min.)", ptBR: "Meditação (min)"),
                             value: field(\.minutes), maximum: 1440, empty: unknown)
             meditationTotals(field(\.minutes))
+            Divider()
+            PracticeCounter(label: PracticeCopy.awareCount, value: field(\.aware), maximum: .max, empty: unknown)
         }
         .padding(16)
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 18))

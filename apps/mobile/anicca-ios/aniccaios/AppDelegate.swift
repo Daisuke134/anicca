@@ -165,6 +165,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
                 if ReminderPlanner.owns(id) {
                     if response.actionIdentifier == UNNotificationDefaultActionIdentifier,
                        ReminderPlanner.consumeChatReturn(id) {
+                        ReminderPlanner.openedID = id
                         ReminderPlanner.openedWord = alertBody
                         NotificationCenter.default.post(name: ReminderPlanner.openChat, object: nil)
                     }

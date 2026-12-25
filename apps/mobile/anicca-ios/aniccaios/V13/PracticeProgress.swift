@@ -6,6 +6,19 @@ struct PracticeProgress {
         let precepts: [Int: Bool]
         let deeds: Int?
         let minutes: Int?
+        /// Times the person tapped "I'm aware now" during the day.
+        var aware: Int? = nil
+    }
+
+    /// Four things a day can hold. Precepts count only when all five were answered as kept.
+    enum Kind: String, CaseIterable { case aware, precepts, deeds, meditation }
+
+    struct Streak: Equatable {
+        let current: Int
+        let longest: Int
+        let doneToday: Bool
+        /// Oldest first, today last.
+        let week: [Bool]
     }
 
     struct RecentDay: Equatable {
@@ -22,6 +35,7 @@ struct PracticeProgress {
     let currentStreak: Int
     let longestStreak: Int
     let recentDays: [RecentDay]
+    let streaks: [Kind: Streak]
 
     init(entries: [String: Entry], today: String) {
         // Stored keys are civil Gregorian days, not UTC event timestamps.
@@ -45,21 +59,27 @@ struct PracticeProgress {
         var deedValues: [Int] = []
         var reflections: Set<Date> = []
         var practiced: Set<Date> = []
+        var done: [Kind: Set<Date>] = [:]
         if let lastDay {
             for (key, entry) in entries {
                 guard let date = civil(key), date <= lastDay else { continue }
                 if let minutes = entry.minutes, (0...1440).contains(minutes) {
                     minutesByDate[date] = minutes
-                    if minutes > 0 { practiced.insert(date) }
+                    if minutes > 0 { practiced.insert(date); done[.meditation, default: []].insert(date) }
                 }
                 if let deeds = entry.deeds, deeds >= 0 {
                     deedValues.append(deeds)
-                    if deeds > 0 { practiced.insert(date) }
+                    if deeds > 0 { practiced.insert(date); done[.deeds, default: []].insert(date) }
                 }
                 // Both true and false count as reflecting; never measure adherence.
                 if entry.precepts.keys.contains(where: { (0..<5).contains($0) }) {
                     reflections.insert(date)
                     practiced.insert(date)
+                }
+                if (0..<5).allSatisfy({ entry.precepts[$0] == true }) { done[.precepts, default: []].insert(date) }
+                if let aware = entry.aware, aware > 0 {
+                    practiced.insert(date)
+                    done[.aware, default: []].insert(date)
                 }
             }
         }
@@ -79,32 +99,37 @@ struct PracticeProgress {
         reflectionDays = reflections.count
         practiceDays = practiced.count
 
-        let meditated = Set(minutesByDate.compactMap { $0.value > 0 ? $0.key : nil })
-        meditationDays = meditated.count
-        var best = 0
-        var run = 0
-        var previous: Date?
-        for date in meditated.sorted() {
-            if let previous, calendar.date(byAdding: .day, value: 1, to: previous) == date {
-                run += 1
-            } else {
-                run = 1
+        func streak(_ days: Set<Date>) -> Streak {
+            var best = 0
+            var run = 0
+            var previous: Date?
+            for date in days.sorted() {
+                if let previous, calendar.date(byAdding: .day, value: 1, to: previous) == date {
+                    run += 1
+                } else {
+                    run = 1
+                }
+                best = max(best, run)
+                previous = date
             }
-            best = max(best, run)
-            previous = date
-        }
-        longestStreak = best
-
-        var consecutive = 0
-        if let lastDay {
+            guard let lastDay else { return Streak(current: 0, longest: best, doneToday: false, week: []) }
+            var consecutive = 0
             // Today remains open for practice; explicit zero is not a moral failure.
-            var cursor: Date? = meditated.contains(lastDay) ? lastDay : calendar.date(byAdding: .day, value: -1, to: lastDay)
-            while let date = cursor, meditated.contains(date) {
+            var cursor: Date? = days.contains(lastDay) ? lastDay : calendar.date(byAdding: .day, value: -1, to: lastDay)
+            while let date = cursor, days.contains(date) {
                 consecutive += 1
                 cursor = calendar.date(byAdding: .day, value: -1, to: date)
             }
+            let week = (-6...0).map { delta in
+                calendar.date(byAdding: .day, value: delta, to: lastDay).map(days.contains) ?? false
+            }
+            return Streak(current: consecutive, longest: best, doneToday: days.contains(lastDay), week: week)
         }
-        currentStreak = consecutive
+        streaks = Dictionary(uniqueKeysWithValues: Kind.allCases.map { ($0, streak(done[$0] ?? [])) })
+        let meditation = streak(done[.meditation] ?? [])
+        meditationDays = done[.meditation]?.count ?? 0
+        longestStreak = meditation.longest
+        currentStreak = meditation.current
 
         recentDays = lastDay.map { today in
             (-6...0).compactMap { delta in

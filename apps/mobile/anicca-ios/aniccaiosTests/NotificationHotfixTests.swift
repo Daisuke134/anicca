@@ -328,7 +328,7 @@ final class ReminderPlannerTests: XCTestCase {
     }
 
     func testWordsFollowTheThemeAndDoNotRepeatWithinAWeek() async {
-        XCTAssertEqual(DailyWord.all.count, 49)
+        XCTAssertEqual(DailyWord.all.count, 63)
         for theme in DailyWordTheme.allCases {
             for count in DailyWordPlan.countChoices {
                 let plan = DailyWordPlan(theme: theme, minutes: DailyWordPlan.defaults(count: count))
@@ -337,7 +337,8 @@ final class ReminderPlannerTests: XCTestCase {
                     for (slot, minute) in plan.minutes.enumerated() {
                         let word = plan.word(at: at(day, minute), calendar: calendar, seed: 12_345)
                         XCTAssertEqual(word, plan.word(at: at(day, minute), calendar: calendar, seed: 12_345))
-                        if slot > 0 { XCTAssertEqual(word?.theme, "common") }
+                        if slot > 0, minute >= DailyWordPlan.eveningStart { XCTAssertEqual(word?.theme, "review") }
+                        else if slot > 0 { XCTAssertTrue(["aware", "common"].contains(word?.theme)) }
                         else if theme != .any { XCTAssertEqual(word?.theme, theme.rawValue) }
                         else { XCTAssertNotEqual(word?.theme, "common") }
                         seen.append(word?.id ?? "")
@@ -347,6 +348,14 @@ final class ReminderPlannerTests: XCTestCase {
                 XCTAssertEqual(Set(seen).count, seen.count, "\(theme) \(count)")
             }
         }
+        for minutes in [[480, 720, 900], [480, 1080, 1290], [1200]] {
+            let plan = DailyWordPlan(theme: .worry, minutes: minutes)
+            let ids = (1...7).flatMap { day in plan.minutes.compactMap { plan.word(at: at(day, $0), calendar: calendar, seed: 5)?.id } }
+            XCTAssertEqual(ids.count, minutes.count * 7)
+            XCTAssertEqual(Set(ids).count, ids.count, "\(minutes)")
+        }
+        // Without a choice of their own, a person hears from the elder morning, midday and evening.
+        XCTAssertEqual(DailyWordPlan().minutes, DailyWordPlan.defaults(count: 3))
         let worry = DailyWordPlan(theme: .worry)
         XCTAssertNotEqual(worry.word(at: at(3, 480), calendar: calendar, seed: 0),
                           worry.word(at: at(3, 480), calendar: calendar, seed: 1))
