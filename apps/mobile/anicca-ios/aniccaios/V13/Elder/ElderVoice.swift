@@ -8,7 +8,7 @@ import UIKit
 @MainActor
 final class ElderVoice: ObservableObject {
     static let shared = ElderVoice()
-    static let enabledKey = "v13.elder.voice"
+    nonisolated static let enabledKey = "v13.elder.voice"
 
     private var player: AVAudioPlayer?
     private var chime: AVAudioPlayer?
