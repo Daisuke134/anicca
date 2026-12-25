@@ -16,7 +16,7 @@ const WORLD_ACTION = 'claim-ubi';
 const GATE_ON = Boolean(WORLD_APP_ID && WORLD_RP_ID);
 
 // spec32: /income = the front door for "receive basic income". Apply ABOVE THE FOLD,
-// email-first (simplest), wallet = instant (today's demo). No bank details are taken.
+// email-first (simplest) or wallet. No bank details are taken and no payment is promised.
 // No iOS logo. Roadmap incl reach-everyone (gov/charity/direct) + animals/aliens.
 // No subscription, no "unconditional", no fixed %. anicca never takes money — it gives.
 
@@ -180,8 +180,8 @@ function ApplyForm() {
         <p className="text-lg font-semibold text-[hsl(var(--text-primary))]">You're in line.</p>
         <p className="mt-2 text-sm leading-relaxed text-[hsl(var(--text-secondary))]">
           As Anicca earns, people come off the waitlist in order — it's a queue, not a lottery.
-          When your turn comes you'll get an email: "From today, money reaches you." No fixed
-          amount is promised; you receive a real share of what the swarm actually earned.
+          There is no money to pay out right now. Being in line does not promise a payment, an
+          amount or a date.
         </p>
       </div>
     );
@@ -232,7 +232,7 @@ function ApplyForm() {
         </label>
         <label className="flex items-start gap-2 text-sm text-[hsl(var(--text-secondary))]">
           <input type="radio" name="method" checked={method === 'wallet'} onChange={() => setMethod('wallet')} className="mt-1" />
-          <span><strong className="text-[hsl(var(--text-primary))]">Crypto wallet — instant.</strong> Paste a USDC (Base) address; money arrives in seconds. For people who know crypto.</span>
+          <span><strong className="text-[hsl(var(--text-primary))]">Crypto wallet.</strong> Paste a USDC (Base) address. For people who know crypto.</span>
         </label>
       </fieldset>
 
@@ -313,12 +313,11 @@ export default function Page() {
                 Anicca Basic Income
               </p>
               <h1 className="mt-3 font-display text-[34px] leading-tight text-[hsl(var(--text-primary))] sm:text-[48px]">
-                An AI that earns its own money — and gives you a share.
+                An idea: an AI that shares what it earns.
               </h1>
               <p className="mt-4 max-w-[46ch] text-[16px] leading-relaxed text-[hsl(var(--text-secondary))]">
-                No human keeps it alive. It pays for its own compute, earns on its own, and sends a
-                share of what's left to people. That's why this doesn't run dry. Sign up with your
-                email and join the line.
+                There is no money to pay out right now. You can join the list with your email. Signing
+                up does not promise a payment, an amount or a date.
               </p>
             </div>
           </Reveal>
@@ -335,11 +334,10 @@ export default function Page() {
           <ol className="mt-5 list-decimal space-y-3 pl-6 text-[15px] leading-relaxed text-[hsl(var(--text-primary))]">
             <li>Sign up with your email (30 seconds). Pick how you want to receive it.</li>
             <li>You join the line. As Anicca earns more, people come off the waitlist <strong>in order</strong> — a queue, not a lottery. The line exists only so it can actually pay everyone it lets in.</li>
-            <li>When your turn comes, you get an email: "From today, money reaches you." Then it arrives on its own.</li>
+            <li>There is no money to pay out right now. If that changes and your turn comes, we will email you.</li>
           </ol>
           <p className="mt-4 text-sm text-[hsl(var(--text-secondary))]">
-            No fixed amount is promised — earnings move day to day, so you receive a real share of what
-            the swarm actually earned. We show you exactly what arrived.
+            Signing up does not promise a payment, an amount or a date.
           </p>
         </Reveal>
       </Section>
@@ -353,19 +351,18 @@ export default function Page() {
           </p>
           <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3 md:[grid-auto-flow:dense]">
             <div className="rounded-card border border-[hsl(var(--border))] bg-[hsl(var(--surface-elevated))] p-6">
-              <p className="font-mono text-[12px] text-[hsl(var(--gold))]">Crypto wallet · works today</p>
+              <p className="font-mono text-[12px] text-[hsl(var(--gold))]">Crypto wallet</p>
               <p className="mt-3 text-[15px] leading-relaxed text-[hsl(var(--text-secondary))]">
-                Enter your Base address above. Anicca sends real USDC in seconds. See it in your own
-                wallet app or on basescan.org. Cash out through your own exchange whenever you like.
+                If a payment is ever made, it would go to your Base address. You would see it in your
+                own wallet app or on basescan.org.
               </p>
             </div>
             <div className="rounded-card border border-[hsl(var(--border))] p-6">
               <p className="font-mono text-[12px] text-[hsl(var(--gold))]">Email · no wallet needed</p>
               <p className="mt-3 text-[15px] leading-relaxed text-[hsl(var(--text-secondary))]">
-                Enter your email. Anicca makes a wallet tied to that email and sends there. Come back to{' '}
+                If a payment is ever made, it would go to a wallet tied to your email. You would open{' '}
                 <Link href="/income/wallet" className="text-[hsl(var(--gold))] underline">aniccaai.com/income/wallet</Link>,
-                sign in with the same email, type the code from your inbox, and your money is right there
-                to keep or move out.
+                and sign in with the same email.
               </p>
             </div>
           </div>

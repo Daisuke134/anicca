@@ -26,8 +26,8 @@ export default function Page() {
         <ol className="mt-4 list-decimal space-y-3 pl-6 text-base">
           <li>Stripe verifies your identity (usually instant, sometimes 1–2 days).</li>
           <li>Anicca reviews waitlist entries weekly. We accept 10 humans per cohort.</li>
-          <li>If accepted, you'll get an email titled "You're in — Anicca Basic Income."</li>
-          <li>On the 1st of the next month, your share lands in your bank, automatically.</li>
+          <li>There is no money to pay out right now. If that changes and your turn comes, we will email you.</li>
+          <li>Being on the list does not promise a payment, an amount or a date.</li>
         </ol>
       </div>
 
