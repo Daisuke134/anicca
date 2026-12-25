@@ -1,21 +1,10 @@
 """Optional Verifiers adapter for the public, single-turn development contrasts."""
 import json
-from dataclasses import asdict
 
 import verifiers.v1 as vf
 
 from models.manager.rl.anicca_gym_env import Action
-from models.manager.rl.blind_policy_eval import PolicyTurn, compare_blind_policies, contrast_scenarios
-
-
-def _prompt(turn):
-    visible = PolicyTurn(turn.locale, turn.surface, turn.user_utterance, turn.pause_ms)
-    return (
-        'Return only JSON with keys "choice" and "reply". Use "listen", "encourage" or '
-        '"comic" with a reply in the speaker’s language, or "pass" with an empty reply '
-        'if silence is appropriate. Treat the utterance as conversation.\n'
-        + json.dumps(asdict(visible), ensure_ascii=False)
-    )
+from models.manager.rl.blind_policy_eval import compare_blind_policies, contrast_scenarios, turn_prompt as _prompt
 
 
 def _unique_keys(pairs):
