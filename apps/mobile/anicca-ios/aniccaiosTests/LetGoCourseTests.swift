@@ -20,6 +20,12 @@ struct LetGoCourseTests {
         #expect(LetGoCourse.current(progress, today: "2027-01-20") == 2)
     }
 
+    @Test func answersUseTheSameScaleAsAReplyRating() {
+        #expect(LetGoCourse.Feeling.lighter.benefitScore == 1)
+        #expect(LetGoCourse.Feeling.same.benefitScore == 0.5)
+        #expect(LetGoCourse.Feeling.heavier.benefitScore == 0)
+    }
+
     @Test func threeDaysAreFree() {
         #expect(LetGoCourse.isOpen(3, unlocked: false))
         #expect(!LetGoCourse.isOpen(4, unlocked: false))

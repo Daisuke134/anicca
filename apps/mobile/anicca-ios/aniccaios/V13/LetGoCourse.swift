@@ -21,7 +21,18 @@ struct LetGoCourse {
         func copy(_ language: String) -> Copy? { text[language] ?? text["en"] }
     }
 
-    enum Feeling: String, Codable { case lighter, same, heavier }
+    enum Feeling: String, Codable {
+        case lighter, same, heavier
+
+        /// The same scale as "how did you feel after this reply" (`ReplyBenefit.Rating`), so both can be read together.
+        var benefitScore: Double {
+            switch self {
+            case .lighter: return ReplyBenefit.Rating.lighter.rawValue
+            case .same: return ReplyBenefit.Rating.same.rawValue
+            case .heavier: return ReplyBenefit.Rating.worse.rawValue
+            }
+        }
+    }
 
     struct Progress: Codable, Equatable {
         /// Course day to the local civil date it was finished on ("2027-01-10").
@@ -76,6 +87,15 @@ struct LetGoCourse {
             return progress.trouble[14] == nil ? 14 : nil
         }
         return progress.finished[7] != nil && progress.finished[8] == nil && progress.trouble[7] == nil ? 7 : nil
+    }
+
+    /// Today as the course sees it. Debug builds can look ahead with `-letGoDaysAhead 3`.
+    static func today() -> String {
+        var now = Date()
+        #if DEBUG
+        now += Double(UserDefaults.standard.integer(forKey: "letGoDaysAhead")) * 86_400
+        #endif
+        return day(now)
     }
 
     static func day(_ date: Date, calendar: Calendar = .current) -> String {

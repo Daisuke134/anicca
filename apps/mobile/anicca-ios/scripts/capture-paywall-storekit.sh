@@ -19,16 +19,29 @@ if [ -z "$SIM" ]; then
 fi
 echo "simulator=$SIM proof=$PROOF_DIR"
 
+# Film the whole run, so the flow can be watched and not only seen in stills.
+UDID=$(xcrun simctl list devices available | grep -F "${SIM} (" | head -1 | grep -oE '[0-9A-F-]{36}')
+xcrun simctl boot "$UDID" 2>/dev/null || true
+xcrun simctl bootstatus "$UDID"
+xcrun simctl io "$UDID" recordVideo --codec h264 --force "$PROOF_DIR/flow.mp4" &
+FILM=$!
+
 set +e
 xcodebuild test \
   -project aniccaios.xcodeproj \
   -scheme aniccaios \
-  -destination "platform=iOS Simulator,name=${SIM}" \
+  -destination "platform=iOS Simulator,id=${UDID}" \
+  -parallel-testing-enabled NO \
+  -only-testing:aniccaiosTests/LetGoCourseTests \
+  -only-testing:aniccaiosUITests/LetGoStoreKitTests \
   -only-testing:aniccaiosUITests/PaywallStoreKitScreenshotTests \
   -resultBundlePath "$PROOF_DIR/PaywallStoreKit.xcresult" \
   CODE_SIGNING_ALLOWED=NO
 status=$?
 set -e
+kill -INT "$FILM" 2>/dev/null || true
+wait "$FILM" 2>/dev/null || true
+cp -f "$PROOF_DIR/flow.mp4" paywall-proof/ 2>/dev/null || true
 cp -f "$PROOF_DIR"/*.png paywall-proof/ 2>/dev/null || true
 echo "xcodebuild status=$status"
 exit "$status"

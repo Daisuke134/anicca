@@ -94,6 +94,9 @@ class ScreenTests(unittest.TestCase):
         self.assertIn("findahelpline.com", self.view)
         analytics = read("V13/V13Analytics.swift").split("func letGoDayFinished", 1)[1].split("static func menuOpened", 1)[0]
         self.assertIsNone(re.search(r"note|feeling|trouble", analytics))
+        shared = read("V13/V13Analytics.swift").split("func letGoBenefitShared", 1)[1].split("static func menuOpened", 1)[0]
+        self.assertIn("permission.allows(", shared)
+        self.assertIsNone(re.search(r"note", shared))
         self.assertIn('".letGo"', read("V13/ClingingSurvey.swift"))
 
 

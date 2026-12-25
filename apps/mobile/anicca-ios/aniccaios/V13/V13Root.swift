@@ -6,6 +6,14 @@ struct V13Root: View {
     // 同意するまでチャット(とツイン同期)を開かない。同意は端末に保存する。
     @State private var consented = ConsentStore.agreed
     var body: some View {
+        #if DEBUG
+        if CommandLine.arguments.contains("--let-go") { LetGoView() } else { root }
+        #else
+        root
+        #endif
+    }
+
+    private var root: some View {
         ZStack {
             Theme.bg.ignoresSafeArea()
             if state.step < OnboardingConfig.steps.count {

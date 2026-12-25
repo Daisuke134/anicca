@@ -1,4 +1,5 @@
 import RevenueCat
+import StoreKit
 import SwiftUI
 import UIKit
 
@@ -26,9 +27,12 @@ final class LetGoStore: ObservableObject {
 }
 
 /// One payment, no renewal. The price always comes from the App Store.
+/// Apple's own record decides whether the rest is open, so a person who paid is never locked out by our server.
 @MainActor
 final class LetGoPurchase: ObservableObject {
     static let productID = "ai.anicca.letgo14"
+    /// Granted by us in RevenueCat, free of charge, to people who write that they cannot pay.
+    static let freeEntitlement = "letgo14"
     @Published private(set) var product: StoreProduct?
     @Published private(set) var unlocked = false
     @Published private(set) var busy = false
@@ -37,7 +41,7 @@ final class LetGoPurchase: ObservableObject {
     func load() async {
         guard Purchases.isConfigured else { return }
         product = await Purchases.shared.products([Self.productID]).first
-        if let info = try? await Purchases.shared.customerInfo() { apply(info) }
+        await refresh(try? await Purchases.shared.customerInfo())
     }
 
     func buy() async {
@@ -46,21 +50,42 @@ final class LetGoPurchase: ObservableObject {
         defer { busy = false }
         do {
             let result = try await Purchases.shared.purchase(product: product)
-            if !result.userCancelled { apply(result.customerInfo) }
+            if !result.userCancelled { await refresh(result.customerInfo) }
         } catch let error as RevenueCat.ErrorCode where error == .purchaseCancelledError {
             // A no is a no: nothing else is offered.
-        } catch { failed = true }
+        } catch {
+            await refresh(nil)
+            failed = !unlocked
+        }
     }
 
     func restore() async {
         guard !busy else { return }
         busy = true; failed = false
         defer { busy = false }
-        do { apply(try await Purchases.shared.restorePurchases()) } catch { failed = true }
+        await refresh(try? await Purchases.shared.restorePurchases())
+        failed = !unlocked
     }
 
-    private func apply(_ info: CustomerInfo) {
-        unlocked = info.nonSubscriptions.contains { $0.productIdentifier == Self.productID }
+    private func refresh(_ info: CustomerInfo?) async {
+        if info?.entitlements.active[Self.freeEntitlement] != nil { unlocked = true; return }
+        for await result in StoreKit.Transaction.currentEntitlements {
+            if case .verified(let transaction) = result, transaction.productID == Self.productID,
+               transaction.revocationDate == nil { unlocked = true; return }
+        }
+        unlocked = false
+    }
+
+    /// The person writes to us; the ID lets us open the rest for them without asking anything else.
+    static var freeRequest: URL? {
+        var mail = URLComponents()
+        mail.scheme = "mailto"
+        mail.path = "anicca-agent@inkboxmail.com"
+        mail.queryItems = [
+            .init(name: "subject", value: "14 days of letting go"),
+            .init(name: "body", value: "ID: " + (Purchases.isConfigured ? Purchases.shared.appUserID : "-")),
+        ]
+        return mail.url
     }
 }
 
@@ -70,12 +95,15 @@ struct LetGoView: View {
     @StateObject private var store = LetGoStore()
     @StateObject private var purchase = LetGoPurchase()
     @State private var days: [LetGoCourse.Day] = []
-    @State private var today = LetGoCourse.day(Date())
+    @State private var today = LetGoCourse.today()
     @State private var trouble = 5.0
     @State private var note = ""
     @State private var endsAt: Date?
     @State private var secondsLeft: Int?
     @State private var want: String?
+    @State private var production = false
+    /// The answer just given, until the person shares it or closes the screen.
+    @State private var unshared: (day: Int, feeling: LetGoCourse.Feeling, permission: DecisionRecorder.SurveyPermission)?
 
     private let clock = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
@@ -102,10 +130,11 @@ struct LetGoView: View {
         .accessibilityIdentifier("let-go")
         .task {
             days = (try? LetGoCourse.load()) ?? []
+            production = await DecisionRecorder.verifiedProduction()
             await purchase.load()
         }
         .onChange(of: scenePhase) { phase in
-            if phase == .active { today = LetGoCourse.day(Date()) }
+            if phase == .active { today = LetGoCourse.today() }
         }
         .onReceive(clock) { _ in
             guard let endsAt else { return }
@@ -203,12 +232,13 @@ struct LetGoView: View {
     private func feeling(_ value: LetGoCourse.Feeling, _ label: String, _ number: Int) -> some View {
         Button {
             let written = note.trimmingCharacters(in: .whitespacesAndNewlines)
-            today = LetGoCourse.day(Date())
+            today = LetGoCourse.today()
             store.update {
                 if !written.isEmpty { $0.notes[number] = written }
                 LetGoCourse.finish(number, feeling: value, today: today, in: &$0)
             }
             V13Analytics.letGoDayFinished(number)
+            unshared = production ? DecisionRecorder.shared.surveyPermission.map { (number, value, $0) } : nil
             note = ""; secondsLeft = nil; endsAt = nil
         } label: {
             Text(label)
@@ -236,6 +266,17 @@ struct LetGoView: View {
                 Text(L10n.t("役に立った練習を一つだけ、持っていってください。", "Take the one practice that helped, and leave the rest."))
             } else {
                 Text(L10n.t("続きは、次に来られる日に。間があいても、続きから始められます。", "Carry on whenever you next can. A gap changes nothing."))
+            }
+            if let answer = unshared {
+                Text(L10n.t("よければ、いまの答えを研究に送れます。送るのは、何日目か、軽い・同じ・重いのどれか、時刻、分析用IDと端末情報だけです。書いた言葉は送りません。Mixpanelに保存されます。",
+                            "If you like, you can share this answer for our research. It sends the day number, lighter, same or heavier, the time, an analytics ID and device details. What you wrote is not sent. It is stored in Mixpanel."))
+                    .font(AstryxTokens.font.supporting).foregroundStyle(AstryxTokens.color.textSecondary)
+                Button(L10n.t("この答えを送る", "Share this answer")) {
+                    V13Analytics.letGoBenefitShared(day: answer.day, score: answer.feeling.benefitScore, permission: answer.permission)
+                    unshared = nil
+                }
+                .buttonStyle(AstryxButtonStyle())
+                .accessibilityIdentifier("let-go-share")
             }
         }
         .accessibilityIdentifier("let-go-resting")
@@ -293,7 +334,7 @@ struct LetGoView: View {
                 Text(L10n.t("うまくいきませんでした。お支払いが済んでいれば「購入を復元」で戻せます。", "That did not go through. If you were charged, use Restore purchase."))
                     .font(AstryxTokens.font.supporting)
             }
-            if let mail = URL(string: "mailto:anicca-agent@inkboxmail.com?subject=14%20days%20of%20letting%20go") {
+            if let mail = LetGoPurchase.freeRequest {
                 Link(L10n.t("払うのが難しいときは、連絡してください。無料で渡します", "If you cannot pay, write to us and it is free"), destination: mail)
                     .font(AstryxTokens.font.supporting)
                     .accessibilityIdentifier("let-go-free")

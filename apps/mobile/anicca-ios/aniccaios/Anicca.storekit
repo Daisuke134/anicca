@@ -31,6 +31,26 @@
       "productID": "ai.anicca.app.ios.lifetime",
       "referenceName": "Anicca Lifetime",
       "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "1500",
+      "familyShareable": false,
+      "internalID": "ANB0005G",
+      "localizations": [
+        {
+          "description": "Days 4 to 14. One payment, no renewal.",
+          "displayName": "14 days of letting go",
+          "locale": "en_US"
+        },
+        {
+          "description": "4\u65e5\u76ee\u304b\u308914\u65e5\u76ee\u307e\u3067\u30021\u56de\u3060\u3051\u306e\u652f\u6255\u3044\u3002",
+          "displayName": "\u624b\u653e\u305914\u65e5",
+          "locale": "ja"
+        }
+      ],
+      "productID": "ai.anicca.letgo14",
+      "referenceName": "Let go 14 (local test price, not approved)",
+      "type": "NonConsumable"
     }
   ],
   "settings": {

@@ -146,6 +146,16 @@ enum V13Analytics {
         AnalyticsManager.shared.track(.letGoWant, properties: ["flow": flow, "want": id])
     }
 
+    /// Sent only when the person in the study taps to share this one answer. What they wrote is never included.
+    static func letGoBenefitShared(day: Int, score: Double, permission: DecisionRecorder.SurveyPermission) {
+        guard permission.allows(current: DecisionRecorder.shared.surveyPermission, synthetic: false) else { return }
+        let p: [String: MixpanelType] = [
+            "flow": flow, "survey_kind": "let_go_benefit_v1", "event": "benefit_check",
+            "day": day, "benefit_score": score, "surface": "let_go",
+        ]
+        AnalyticsManager.shared.track(.feedbackFormSubmitted, properties: p)
+    }
+
     static func menuOpened() {
         AnalyticsManager.shared.track(.settingsOpened, properties: ["flow": flow])
     }

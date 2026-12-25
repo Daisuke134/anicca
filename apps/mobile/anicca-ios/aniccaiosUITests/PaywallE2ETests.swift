@@ -312,3 +312,95 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
         try shot.pngRepresentation.write(to: dir.appendingPathComponent("\(name).png"))
     }
 }
+
+/// Walks "14 days of letting go" on the real screens: the first answer, three free days, the price and the purchase.
+/// The price comes from `Anicca.storekit` and is a local test price.
+final class LetGoStoreKitTests: XCTestCase {
+    private var session: SKTestSession?
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        let storekit = try SKTestSession(configurationFileNamed: "Anicca")
+        storekit.resetToDefaultState()
+        storekit.disableDialogs = true
+        storekit.clearTransactions()
+        storekit.storefront = "JPN"
+        session = storekit
+    }
+
+    override func tearDownWithError() throws { session = nil }
+
+    @MainActor
+    func testThreeFreeDaysThenOnePaymentJA() throws { try walk(lang: "ja", locale: "ja_JP", buys: true) }
+
+    @MainActor
+    func testANoIsANoEN() throws { try walk(lang: "en", locale: "en_US", buys: false) }
+
+    @MainActor
+    private func walk(lang: String, locale: String, buys: Bool) throws {
+        var app = launch(lang, locale, daysAhead: 0, reset: true)
+        XCTAssertTrue(app.sliders["let-go-trouble"].waitForExistence(timeout: 40), app.debugDescription)
+        app.sliders["let-go-trouble"].adjust(toNormalizedSliderPosition: 0.7)
+        try shoot("let-go-\(lang)-1-before")
+        tap("let-go-answer", in: app)
+
+        for day in 1...3 {
+            if day > 1 { app = launch(lang, locale, daysAhead: day - 1) }
+            XCTAssertTrue(app.buttons["let-go-start"].waitForExistence(timeout: 40), "day \(day). \(app.debugDescription)")
+            if day == 1 {
+                try shoot("let-go-\(lang)-2-day1")
+                tap("let-go-start", in: app)
+                sleep(2)
+                try shoot("let-go-\(lang)-3-timer")
+            }
+            tap("let-go-feeling-lighter", in: app)
+            XCTAssertFalse(app.buttons["let-go-start"].waitForExistence(timeout: 3), "one day at a time")
+            if day == 1 { try shoot("let-go-\(lang)-4-rest") }
+        }
+
+        app = launch(lang, locale, daysAhead: 3)
+        XCTAssertTrue(app.buttons["let-go-buy"].waitForExistence(timeout: 40), app.debugDescription)
+        XCTAssertTrue(app.buttons["let-go-buy"].label.contains("1,500"), app.buttons["let-go-buy"].label)
+        XCTAssertTrue(app.buttons["let-go-not-now"].exists)
+        try shoot("let-go-\(lang)-5-offer")
+        tap("let-go-want-an_end", in: app)
+        guard buys else {
+            tap("let-go-not-now", in: app)
+            XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 2), "a no must not open anything else")
+            return
+        }
+        tap("let-go-buy", in: app)
+        XCTAssertTrue(app.buttons["let-go-start"].waitForExistence(timeout: 60), "paid, but day 4 did not open. \(app.debugDescription)")
+        try shoot("let-go-\(lang)-6-day4")
+
+        app = launch(lang, locale, daysAhead: 3)
+        XCTAssertTrue(app.buttons["let-go-start"].waitForExistence(timeout: 40), "the purchase was forgotten after a restart")
+    }
+
+    @MainActor
+    private func launch(_ lang: String, _ locale: String, daysAhead: Int, reset: Bool = false) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = (reset ? ["-resetOnLaunch"] : []) + [
+            "--let-go", "-letGoDaysAhead", "\(daysAhead)",
+            "-anicca.device.v1", "6F9619FF-8B86-4011-B42D-00C04FC964FF",
+            "-ANICCA_LANG", lang, "-AppleLanguages", "(\(lang))", "-AppleLocale", locale,
+        ]
+        app.launch()
+        return app
+    }
+
+    @MainActor
+    private func tap(_ id: String, in app: XCUIApplication) {
+        let button = app.buttons[id]
+        XCTAssertTrue(button.waitForExistence(timeout: 10), "missing \(id). \(app.debugDescription)")
+        for _ in 0..<5 where !button.isHittable { app.swipeUp() }
+        button.tap()
+    }
+
+    @MainActor
+    private func shoot(_ name: String) throws {
+        let dir = URL(fileURLWithPath: ProcessInfo.processInfo.environment["PAYWALL_PROOF_DIR"] ?? "/tmp/anicca-paywall-proof", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try XCUIScreen.main.screenshot().pngRepresentation.write(to: dir.appendingPathComponent("\(name).png"))
+    }
+}
