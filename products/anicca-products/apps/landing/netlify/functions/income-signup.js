@@ -36,6 +36,10 @@ async function supabaseInsert(table, row) {
 }
 
 exports.handler = async (event) => {
+  // Paused: we do not earn enough to pay a basic income, so we take no one's details for it.
+  if (process.env.INCOME_SIGNUPS_OPEN !== '1') {
+    return { statusCode: 410, body: JSON.stringify({ error: 'Basic income sign-ups are paused.' }) };
+  }
   if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'method not allowed' };
   if (!SUPABASE_URL || !SUPABASE_SERVICE) {
     return { statusCode: 500, body: JSON.stringify({ error: 'missing config' }) };
@@ -45,10 +49,6 @@ exports.handler = async (event) => {
     body = JSON.parse(event.body || '{}');
   } catch {
     return { statusCode: 400, body: JSON.stringify({ error: 'invalid json' }) };
-  }
-  // We take no bank details: refused before any identity claim or database write.
-  if (body.method === 'bank' || body.bank) {
-    return { statusCode: 410, body: JSON.stringify({ error: 'We do not accept bank details.' }) };
   }
   const email = (body.email || '').trim().toLowerCase();
   const method = ['email', 'wallet', 'bank', 'card'].includes(body.method) ? body.method : 'email';

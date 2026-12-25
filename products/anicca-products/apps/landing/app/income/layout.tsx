@@ -1,16 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
-// GEO parity (audit 2026-11-25 23:00: /income scored 75/100 with
-// G-CANONICAL fail — no rel=canonical — and no visible /about link).
-// app/income/page.tsx is a client component, so it cannot export
-// metadata; this server layout carries it. Title and description are
-// the page's own Service schema words, kept verbatim. Canonical is
-// this page's own real URL; the RSS type and og:image mirror
-// app/layout.tsx (the real /feed.xml and the real app icon, 1024x1024).
 const INCOME_TITLE = "Anicca Basic Income";
 const INCOME_DESCRIPTION =
-  "A live basic income funded by an autonomous AI that earns its own way. No human in the loop, so it does not run dry. Sign up with your email; receive to email or a crypto wallet.";
+  "Sign-ups for Anicca Basic Income are paused. Anicca does not earn enough to pay one today.";
 
 export const metadata: Metadata = {
   title: INCOME_TITLE,
