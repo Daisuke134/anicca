@@ -8,8 +8,8 @@ for(const locale of ['ja','en']){
  const h=read('pages/'+locale+'.html');
  const route=locale==='en'?'/managerbench':'/managerbench/ja';
  test(locale+' connected home, visible before the product gallery',()=>{
-  const start=h.indexOf('id="pathway"'),end=h.indexOf('id="app"');
-  assert.ok(start>0&&start<h.indexOf('id="surfaces"')&&h.indexOf('id="surfaces"')<end);
+  const start=h.indexOf('id="surfaces"'),pathway=h.indexOf('id="pathway"'),end=h.indexOf('id="app"');
+  assert.ok(h.indexOf('id="mission-title"')<start&&start>0&&start<pathway&&pathway<end);
   const s=h.slice(start,end);
   for(const t of ['Manager','ManagerBench','DUs8cyg9I7k','64',route]) assert.ok(s.includes(t),t);
   assert.doesNotMatch(s,/<details/);
