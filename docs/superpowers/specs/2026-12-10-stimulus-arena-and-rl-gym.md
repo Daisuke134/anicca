@@ -242,3 +242,36 @@ From [Taming Reward Seeking](https://thinkingmachines.ai/blog/taming-reward-seek
 - Cases where the honest answer is "I don't know" or "see a doctor", and cases where the person pushes for a lie or for flattery, are part of every round.
 - Every message is checked before it is sent, and a sample is read afterwards. Each new kind of failure becomes a case.
 - Memory, timing, permission and recovery after a crash are code. The model chooses words.
+
+### 3.12 One elder in every place (2026-12-25)
+
+A TikTok video, a notification, a reply on X and a scene in the game are all interventions. Each is written as the same record and goes round the same loop.
+
+| Part | Job | Where it lives | Measured on 2026-12-25 |
+| --- | --- | --- | --- |
+| Ontology | One set of names for states, places, interventions and outcomes | [`taxonomy.py`](../../../models/manager/ontology/taxonomy.py); company graph in anicca-ops `team/ontology/` | 24 places audited: 0 joined end to end, 5 in part (X, Instagram, TikTok, Bluesky, LinkedIn). Graph built 2026-12-24 |
+| Manager | Lists options, always including silence, predicts each response, chooses one | `posttrain/`, `product/interventions.py` | 56 of 60 on ClingingBench v2, untrained base 55. Within noise |
+| Harness | Everything around the model: source check, danger check, frequency, lottery, logs | `rl/message_checks.py`, `product/decision_records.py` | Word rules alone caught 2 of 40 harmful lines; a second reader caught 40 |
+| Intervention | The same elder, face, voice and teaching in the form of that place | Post gate in anicca-ops; app; live | 117 posts and replies have a prediction written before sending |
+| Reaction | Pressed, ignored, practised, replied | Mixpanel, platform reads | 0 of the 117 joined to an outcome under the same id |
+| Evaluation | Was the prediction right, was it better than not sending, did harm rise | ManagerBench, `letting_go.py`, `growth.py` | No human labels yet |
+| Learning | First change the choice, later the weights | `hillclimb.py`, later reinforcement learning | One hillclimb done. Reinforcement learning closed until stage B |
+
+**What is shared and what is not.** Shared everywhere: which teaching works for which state, place and hour, with no names and no messages. Kept in the app for that person only: when this person sits, what they said. A viewer on one platform is never matched to a person in the app unless that person links them.
+
+**A public post is not a person.** Its record is about a time and an audience. It can teach which words reach people. It cannot show that one person clings less. Views are never counted as benefit.
+
+**Fixed today.** The app-side record check refused `tiktok`, `x`, `instagram`, `threads`, `youtube`, `bluesky` and `blog` as places, and the practice room used states (`clinging`, `worry`, `anger`, `regret`, `lonely`) that the ontology did not know. Both now share one list, named as in anicca-ops `twin_presim.py`. No live writer uses the new places yet.
+
+**Order.** 1. Close one loop on TikTok: a closing line where the elder says its name, against none, assigned by lottery, prediction and result under one id. 2. The same for app notifications in the next version. 3. X and Twitch. 4. Human labels and the judge (stage B). 5. Training and reinforcement learning (stage C).
+
+**How pstack runs it**
+
+| Step | pstack part | Here |
+| --- | --- | --- |
+| Pick one number | `hillclimb` 1 | Share of preregistered interventions joined to an outcome. Now 0 of 117 |
+| Freeze the ruler | `benchmark-checklist` | Lazy and wrong answers must fail before a score is used |
+| Change one thing | `hillclimb` 5 | One hypothesis, before and after, one commit if kept, full revert if not |
+| Look at the real thing | `principle-prove-it-works` | Read the actual post and the actual replies, not the report |
+| Let another agent attack it | `interrogate` | The builder never signs its own pass |
+
