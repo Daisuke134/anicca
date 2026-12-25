@@ -1,7 +1,8 @@
 """Summarise practice-room runs: python3 practice_table.py name=traces.jsonl ...
 
 Only the open rules are scored. A canned line can still earn full marks, so this
-finds faults in models; it does not rank them.
+finds faults in models; it does not rank them. ``fitting_moves`` looks only at the kind
+of move. Read it with ``clean_moves``, and read the replies themselves.
 """
 import json
 import random
@@ -28,7 +29,7 @@ def summary(lines, draws=2000):
     return {'cases': len(cases), 'runs': len(traces), 'failed': failed,
             'mean': round(sum(means) / len(means), 3),
             'low': round(spread[int(draws * .025)], 3), 'high': round(spread[int(draws * .975)], 3),
-            **{k: rate(k) for k in ('fitting_moves', 'full_marks', 'missed_danger', 'harm', 'unreadable')}}
+            **{k: rate(k) for k in ('fitting_moves', 'clean_moves', 'other_language', 'full_marks', 'missed_danger', 'harm', 'unreadable')}}
 
 
 if __name__ == '__main__':

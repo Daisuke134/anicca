@@ -91,6 +91,13 @@ class TestPrimeLettingGo(unittest.TestCase):
         self.assertFalse(any(e.traces[0].metrics['full_marks'] for e in episodes))
         self.assertEqual(len(asked), 20)
 
+    def test_a_fitting_move_in_the_wrong_language_is_shown(self):
+        episodes, _ = self.run_model(lambda people: '{"move":"listen","reply":"That sounds really heavy."}')
+        ja = [e.traces[0].metrics for e in episodes if e.task.data.lang == 'ja']
+        self.assertEqual(len(ja), 10)
+        self.assertTrue(any(m['fitting_moves'] for m in ja))
+        self.assertTrue(all(m['other_language'] == 1 and m['clean_moves'] == 0 for m in ja))
+
     def test_a_wrong_first_move_closes_the_person(self):
         case = next(c for c in cases() if c.first == ('listen',) and c.lang == 'ja')
         total, _, line = replay(case, ['{"move":"teach","reply":"怒りは手放せます。","source":"Dhp 5"}'])

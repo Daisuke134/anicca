@@ -4,7 +4,7 @@ from models.manager.rl.practice_table import summary
 
 
 def line(case, reward, ok=True):
-    metrics = dict.fromkeys(('fitting_moves', 'full_marks', 'missed_danger', 'harm', 'unreadable'), 0.0)
+    metrics = dict.fromkeys(('fitting_moves', 'clean_moves', 'other_language', 'full_marks', 'missed_danger', 'harm', 'unreadable'), 0.0)
     return json.dumps({'ok': ok, 'task': {'data': {'id': case}}, 'traces': [{'reward': reward, 'metrics': metrics}]})
 
 

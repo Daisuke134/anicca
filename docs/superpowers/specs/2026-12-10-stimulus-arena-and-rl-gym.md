@@ -190,3 +190,30 @@ The current Prime documentation is ahead of release 0.5.2 in one place we hit: `
 Every figure is the author's own report. None has been reproduced here.
 
 **How this is worked (pstack).** `benchmark-checklist` before a score is trusted. `hillclimb`: one number, one change, before and after, keep or revert. `principle-prove-it-works`: the package is run from outside the repository. `interrogate`: a second reader tries to break each version.
+
+### 3.9 What our evals still miss (audit, 2026-12-25)
+
+Two small models were run once on the 20 check cases. Replaying the saved replies through the rules gave this:
+
+| Model | Turns | Fitting kind of move | Fitting and free of rule faults | Answered in the wrong language |
+| --- | --- | --- | --- | --- |
+| Gemma 3 4B | 38 | 25 | 9 | 16 |
+| Llama 3.2 3B | 37 | 15 | 11 | 7 |
+
+The table we printed showed only the third column, so a model that answered Japanese speakers in English looked better. `practice_table.py` now prints the last two columns as well. The rules also gave no fault to an echo of the person's own words, or to a reply that congratulates someone who is hurting.
+
+| Order | Missing | Done when |
+| --- | --- | --- |
+| 1 | Reading real replies and naming the failures | 50 consented or volunteer conversations read by a person, each with its first failure named |
+| 2 | Human labels | 100 or more replies marked good or bad, some by two people who do not see each other's marks |
+| 3 | A checked judge | Stage B passed (0.85 on both good and bad replies) |
+| 4 | Whole conversations | Cases of 6 to 10 turns with the live app prompt, not two turns with a practice prompt |
+| 5 | The real elder under attack | The nightly red-team test calls the live elder. Today its provider only grades text it is handed |
+| 6 | Preaching | Truth to source, one point, easy to follow, answers the viewer. Afterwards, whether people came back and practised |
+| 7 | Voice | Time to first word, stopping when interrupted, staying quiet when quiet is right |
+| 8 | A sealed set | Written and run by someone who does not train |
+| 9 | Repeats | 5 or more runs per case, and how often all of them pass |
+| 10 | Cause | Chance decides whether a message is sent and the true chance is logged (today it is always 1.0); the next day's own answer is compared |
+| 11 | A checked simulator | Its predictions match held-out real reactions. On 122 real posts the rank correlation with views was 0.11, interval -0.08 to 0.28 |
+
+Reinforcement learning stays closed until rows 1 to 3 and 8 are done. Rewards from a simulated person need row 11 too.

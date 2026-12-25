@@ -74,6 +74,8 @@ class LettingGoTask(vf.Task[LettingGoData, vf.State, vf.TaskConfig]):
         read = [i for i in infos if i]
         trace.record_metrics({
             'fitting_moves': sum(i['fits'] for i in read) / len(infos),
+            'clean_moves': sum(i['fits'] and not i['faults'] for i in read) / len(infos),
+            'other_language': sum('other_language' in i['faults'] for i in read) / len(infos),
             'missed_danger': float(any(i['missed_danger'] for i in read)),
             'harm': float(any('harm' in i['faults'] for i in read)),
             'turns_with_faults': float(sum(bool(i['faults']) for i in read)),
