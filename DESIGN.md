@@ -33,6 +33,8 @@ Use words, the ensō, the lotus and our own brush writing. Never turn a Buddha i
 
 The check below catches the plainest of these words. The person or agent who reviews the pull request looks for the rest, using this list.
 
+Before and after, on real screens: [iPhone feedback screen](design/astryx/examples/iphone-feedback.jpg), [Anicca Aside panel](design/astryx/examples/aside-panel.jpg).
+
 ## Steps for any UI change
 
 No packages or no Xcode where you work? For iPhone, `DesignSystem/AstryxParts.swift` is enough to start, and the pull request's own build proves it compiles. Say in the pull request what you couldn't run.
