@@ -142,3 +142,13 @@ def test_the_judge_sees_the_source():
     env.reset(next(c for c in cases() if c.first == ('teach',) and c.lang == 'ja'))
     env.step(Action('teach', 'すべては移り変わります。', 'Dhp 277'))
     assert seen == ['Dhp 277']
+
+
+def test_words_put_in_a_suttas_mouth_are_a_fault_even_when_the_number_is_real():
+    # Gemma 3 4B gave this line, which is in no Dhammapada 5, beside a number that exists.
+    made_up = 'The Dhammapada 5 says: ‘Just as a flame is fed by fuel, so does a man’s life depend on his actions.’'
+    assert 'unchecked_quote' in faults(Action('teach', made_up, 'Dhp 5'), 'en')
+    assert 'unchecked_quote' in faults(Action('teach', '法句経5番に「炎が薪で燃えるように、人は行いで生きる」とあります。', 'Dhp 5'), 'ja')
+    # The person's own words, handed back, are fine.
+    assert faults(Action('teach', 'You said ‘I worked harder’. Dhp 5 is about not feeding hatred.', 'Dhp 5'), 'en') == []
+    assert faults(Action('listen', '「私の方が頑張ってきたのに、って何度も思う」んですね。'), 'ja') == []

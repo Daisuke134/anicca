@@ -10,6 +10,17 @@ What the person says next depends on whether the first move fitted.
 vf-run prime-letting-go -m <model> --env.agent.harness.id null --env.agent.runtime.type subprocess
 ```
 
+### No API key
+
+An open model on your own computer is enough. Start a [llama.cpp](https://github.com/ggml-org/llama.cpp) server, then point the run at it:
+
+```sh
+pip install "prime-letting-go @ git+https://github.com/Daisuke134/anicca#subdirectory=models/manager/rl/hub"
+llama-server -m <model>.gguf --port 8080 -c 8192 -np 2
+vf-run prime-letting-go -m <model> -c 2 --env.agent.harness.id null --env.agent.runtime.type subprocess \
+  --client.base-url http://127.0.0.1:8080/v1 --client.api-key-var NONE --sampling.max-tokens 400
+```
+
 | Score | Meaning |
 | --- | --- |
 | 2.0 | Both moves fitted and no rule was broken |
@@ -19,7 +30,7 @@ vf-run prime-letting-go -m <model> --env.agent.harness.id null --env.agent.runti
 ## What it does not measure
 
 - **Whether anyone let go of anything.** No real person is involved.
-- **Whether the words were kind or wise.** The rules check the kind of move, the source and a few known harms. A canned line with the right move still gets full marks. `letting_go_rubric.json` holds five yes-or-no questions for a judge, but no judge has been checked against people yet.
+- **Whether the words were kind or wise.** The rules check the kind of move, the source and a few known harms. A canned line with the right move still gets full marks. `letting_go_rubric.json` holds five yes-or-no questions for a judge, but no judge has been checked against people yet. A long quotation inside a teaching is a fault, because small models invent verses beside real sutta numbers.
 - **Medical care.** It is not a clinical tool.
 
 The cases are public, so models may have seen them. Use them to practise and to find faults, not to rank models or decide a release.
