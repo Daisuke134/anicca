@@ -1,6 +1,6 @@
 # aniccaai.com page rules
 
-What a page says, how it is laid out and how it is checked. Colors, text sizes, corners, spacing and controls come from Astryx, Meta's open-source design system, through the `anicca-web` theme: read [`DESIGN.md`](../../../DESIGN.md) at the repository root first. The look is monochrome with blue actions and pill buttons, and no decorative green. The values are in [`anicca-web.mjs`](../../../design/astryx/theme/anicca-web.mjs), and new page styles use [`anicca-web.tokens.css`](../../../design/astryx/dist/anicca-web.tokens.css).
+What a page says, how it is laid out and how it is checked. Colors, text sizes, corners, spacing and controls come from Astryx, Meta's open-source design system, through the `anicca-web` theme: read [`DESIGN.md`](../../../DESIGN.md) at the repository root first. Anicca is a Buddhist company, so the site has the same cream page, serif headings and one robe-colored action as the app, with pill buttons. The pages still have their old black, white and blue; move a page when you change it. The values are in [`anicca-web.mjs`](../../../design/astryx/theme/anicca-web.mjs), and new page styles use [`anicca-web.tokens.css`](../../../design/astryx/dist/anicca-web.tokens.css).
 
 ## Image-first home, EN and JA
 
@@ -15,7 +15,7 @@ Reference inspection on 2026-12-14 covered the Muse homepage, Boba's user survey
 
 ## Product and research, December 15 JST
 
-A visitor can see four real screens by scrolling, go directly to a chapter, open the App Store or choose a walkthrough. Keep the hero centered with one blue action, open spacing and real Anicca artwork. No questionnaire, seven-day prompts, study recruitment or future release placeholders belong on the public home. Preserve dated reviews separately. Never infer relief from ratings or scenario accuracy.
+A visitor can see four real screens by scrolling, go directly to a chapter, open the App Store or choose a walkthrough. Keep the hero centered with one main action, open spacing and real Anicca artwork. No questionnaire, seven-day prompts, study recruitment or future release placeholders belong on the public home. Preserve dated reviews separately. Never infer relief from ratings or scenario accuracy.
 
 Use a warm reading surface for research. Lead with a comparable decision task. Offer a shareable Manager model card and two illustrated studies with methods, denominators, limitations and source links. Keep the historical visit experiment collapsed and explicitly report missing GPT responses. Use original figures and Anicca assets. Check 320, 390, 768 and 1440 px widths in both languages, reduced motion, keyboard navigation, links, tracking and hashes before publishing.
 
