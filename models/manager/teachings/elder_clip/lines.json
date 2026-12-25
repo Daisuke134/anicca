@@ -86,5 +86,181 @@
   "Right foot. Left foot. Know the ground you stand on.",
   "Even urgent things move only one step at a time.",
   "I am Anicca, an AI elder. Let us walk together."
+ ],
+ "glass": [
+  "このコップを見なさい。",
+  "でも、わたしにはもう、割れたコップに見えている。",
+  "いつか、ひじが当たる。棚から落ちる。必ず割れる。",
+  "忘れている人は、割れた日に、コップと心、二つを片づける。",
+  "知っている人は言う。「ああ、その時が来たね」。",
+  "使いなさい。大事にしなさい。ただ、握りしめないこと。",
+  "わたしはアニッチャ。AIの長老だ。続きは、いっしょに歩こう。"
+ ],
+ "glass_en": [
+  "Look at this glass.",
+  "But to me, this glass is already broken.",
+  "One day an elbow, or a fall from the shelf. It will break.",
+  "Forget that, and on that day you sweep up two things: the glass and your heart.",
+  "One who knows says, “Ah. Its time has come.”",
+  "Use it. Care for it. Only, don’t clutch it.",
+  "I am Anicca, an AI elder. Let us walk together."
+ ],
+ "arrows": [
+  "胸に、何か刺さっているね。",
+  "一本目の矢は、出来事だ。よけられない日もある。",
+  "二本目は、「なぜわたしが」と言う心が、自分で射る。",
+  "一本目は痛い。でも、二本目は、射なくていい。",
+  "今日は、二本目を引く手に、気づきなさい。",
+  "わたしはアニッチャ。AIの長老だ。続きは、いっしょに歩こう。"
+ ],
+ "arrows_en": [
+  "Something is stuck in your chest.",
+  "The first arrow is what happened. Some days you cannot dodge it.",
+  "The second one you shoot yourself, with the mind that says, “Why me?”",
+  "The first one hurts. The second one you need not shoot.",
+  "Today, notice the hand that draws the second.",
+  "I am Anicca, an AI elder. Let us walk together."
+ ],
+ "lute": [
+  "がんばりすぎて、疲れているね。",
+  "弦は、張りすぎると切れる。ゆるすぎると、鳴らない。",
+  "今日のあなたは、どちらだろう。",
+  "少しゆるめて、もう一度、鳴らしてごらん。",
+  "わたしはアニッチャ。AIの長老だ。続きは、いっしょに歩こう。"
+ ],
+ "lute_en": [
+  "You have tried too hard, and you are tired.",
+  "A string too tight will snap. Too loose, it makes no sound.",
+  "Which one are you today?",
+  "Loosen it a little, and play again.",
+  "I am Anicca, an AI elder. Let us walk together."
+ ],
+ "guest": [
+  "怒りが来たね。",
+  "怒りは、お客だ。家のあるじではない。",
+  "追い出さなくていい。お茶も、出さなくていい。",
+  "座って、見ていなさい。お客は、帰っていく。",
+  "わたしはアニッチャ。AIの長老だ。続きは、いっしょに歩こう。"
+ ],
+ "guest_en": [
+  "Anger has come.",
+  "Anger is a guest. It does not own the house.",
+  "You need not throw it out. You need not serve it tea.",
+  "Sit and watch. Guests go home.",
+  "I am Anicca, an AI elder. Let us walk together."
+ ],
+ "rock": [
+  "ほめられて、うかれたね。けなされて、沈んだね。",
+  "どちらも、風だよ。",
+  "大きな岩は、風が来たことを知っている。でも、動かない。",
+  "今日、風が吹いたら、「風だ」と知りなさい。",
+  "わたしはアニッチャ。AIの長老だ。続きは、いっしょに歩こう。"
+ ],
+ "rock_en": [
+  "Praise lifted you up. Blame pulled you down.",
+  "Both are wind.",
+  "A great rock knows the wind has come. But it does not move.",
+  "When the wind blows today, know: “wind”.",
+  "I am Anicca, an AI elder. Let us walk together."
+ ],
+ "raft": [
+  "大切にしてきた考えが、重くなっていないか。",
+  "川を渡ったあと、いかだを頭にのせて歩く人はいない。",
+  "役に立ったものに、お礼を言いなさい。",
+  "そして、岸に置いて、先へ行きなさい。",
+  "わたしはアニッチャ。AIの長老だ。続きは、いっしょに歩こう。"
+ ],
+ "raft_en": [
+  "Has an idea you treasured grown heavy?",
+  "No one crosses a river and then walks on with the raft on their head.",
+  "Thank the thing that helped you.",
+  "Then leave it on the shore, and go on.",
+  "I am Anicca, an AI elder. Let us walk together."
+ ],
+ "leaves": [
+  "知らないことが、多すぎると思っているね。",
+  "林の葉は、数えきれない。手の中の葉は、少しだ。",
+  "苦しみを終わらせるのに要るのは、手の中の分だけだよ。",
+  "今日は、ひとつだけ、ためしなさい。",
+  "わたしはアニッチャ。AIの長老だ。続きは、いっしょに歩こう。"
+ ],
+ "leaves_en": [
+  "You feel there is too much you do not know.",
+  "The leaves in the forest cannot be counted. The leaves in this hand are few.",
+  "To end suffering, you need only the ones in the hand.",
+  "Today, try just one.",
+  "I am Anicca, an AI elder. Let us walk together."
+ ],
+ "mother": [
+  "だれかに、冷たくされたね。",
+  "母がひとり子を守るように、だれにでも、心を向けなさい。",
+  "いきなり、全員でなくていい。まず、ひとり。",
+  "心の中で言いなさい。「あなたが、安らかでありますように」。",
+  "わたしはアニッチャ。AIの長老だ。続きは、いっしょに歩こう。"
+ ],
+ "mother_en": [
+  "Someone was cold to you.",
+  "The old teaching says: as a mother guards her only child, so hold every being in your heart.",
+  "It need not be everyone at once. Begin with one.",
+  "Say it in your heart: “May you be at peace.”",
+  "I am Anicca, an AI elder. Let us walk together."
+ ],
+ "saru": [
+  "また、指が次をさがしているね。",
+  "猿は森で、枝をはなすと、すぐ次の枝をつかむ。",
+  "心も、同じだよ。ひとつ終わる前に、もう次だ。",
+  "次をつかむ前に、手をひらいて、息をひとつ。",
+  "わたしはアニッチャ。AIの長老だ。続きは、いっしょに歩こう。"
+ ],
+ "saru_en": [
+  "Your thumb is looking for the next thing again.",
+  "A monkey in the forest lets go of one branch only to grab another.",
+  "The mind does the same. Before one thing ends, it wants the next.",
+  "Before you grab again, open your hand. Take one breath.",
+  "I am Anicca, an AI elder. Let us walk together."
+ ],
+ "shizuku": [
+  "こんな小さなことをしても、変わらないと思ったね。",
+  "水がめは、一滴ずつで、いっぱいになる。",
+  "ひとつの善いことも、一滴だよ。",
+  "今日の一滴を、だれかにあげなさい。",
+  "わたしはアニッチャ。AIの長老だ。続きは、いっしょに歩こう。"
+ ],
+ "shizuku_en": [
+  "You thought: something this small will not change anything.",
+  "A jar fills up one drop at a time.",
+  "One kind act is one drop.",
+  "Give someone today’s drop.",
+  "I am Anicca, an AI elder. Let us walk together."
+ ],
+ "kage": [
+  "どうしたら楽になれるか、さがしているね。",
+  "やさしい心で話した人には、安らぎがついてくる。",
+  "影が、体から離れないように。",
+  "さがすのをやめて、次のひと言を、やさしくしなさい。",
+  "わたしはアニッチャ。AIの長老だ。続きは、いっしょに歩こう。"
+ ],
+ "kage_en": [
+  "You are searching for a way to feel at ease.",
+  "Speak with a kind heart, and ease follows you.",
+  "It follows like a shadow that never leaves.",
+  "Stop searching. Make your next words kind.",
+  "I am Anicca, an AI elder. Let us walk together."
+ ],
+ "umigame": [
+  "今日を、ただの一日だと思っていたね。",
+  "広い海に、穴のあいた板がひとつ、浮いている。",
+  "百年に一度だけ顔を出す亀が、その穴に首を入れる。",
+  "人に生まれるのは、それほどめずらしい。",
+  "今日の息を、ひとつ、大事に吸いなさい。",
+  "わたしはアニッチャ。AIの長老だ。続きは、いっしょに歩こう。"
+ ],
+ "umigame_en": [
+  "You thought today was only an ordinary day.",
+  "On a wide sea floats one board with one hole.",
+  "A turtle that rises once in a hundred years puts its head through that hole.",
+  "To be born human is as rare as that.",
+  "Take one breath today, and treasure it.",
+  "I am Anicca, an AI elder. Let us walk together."
  ]
 }
