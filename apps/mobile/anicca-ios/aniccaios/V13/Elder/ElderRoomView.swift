@@ -13,7 +13,6 @@ struct ElderRoomView: View {
 
     @StateObject private var record = ElderRecord()
     @Environment(\.scenePhase) private var scenePhase
-    @AppStorage(ElderVoice.enabledKey) private var voice = true
     @State private var act: Act?
     @State private var opened: String?
     @State private var noticed = false
@@ -70,7 +69,7 @@ struct ElderRoomView: View {
 
     private var home: some View {
         ElderStage(scene: ElderScene(hour: hour), face: opened == nil ? ElderScript.lines[homeLine]?.face ?? "happy" : "happy",
-                   text: opened ?? ElderScript.text(homeLine)) {
+                   text: opened ?? ElderScript.text(homeLine), speaker: false) {
             VStack(spacing: AstryxTokens.space.s3) {
                 topBar
                 tracker
@@ -92,34 +91,19 @@ struct ElderRoomView: View {
         .task(id: homeLine + (opened ?? "")) {
             // 開いた瞬間に声が出て驚かせないよう、一呼吸おく。
             try? await Task.sleep(nanoseconds: 600_000_000)
-            if !Task.isCancelled, act == nil, opened == nil { ElderVoice.shared.say(homeLine) }
+            guard !Task.isCancelled, act == nil, opened == nil else { return }
+            ElderVoice.shared.say(homeLine)
+            if !noticed { V13Analytics.offered(offer.rawValue) }
         }
     }
 
     private var topBar: some View {
         HStack(spacing: AstryxTokens.space.s2) {
-            round("line.3.horizontal", ui("menu"), "elder-menu") { showMenu = true }
+            ElderRound(icon: "line.3.horizontal", label: ui("menu"), id: "elder-menu") { showMenu = true }
             Spacer()
-            round("bubble.left", ui("talk"), "elder-talk") { open(3) }
-            round(voice ? "speaker.wave.2" : "speaker.slash", ui(voice ? "voiceoff" : "voiceon"), "elder-voice") {
-                voice.toggle()
-                if !voice { ElderVoice.shared.hush() }
-            }
+            ElderRound(icon: "bubble.left", label: ui("talk"), id: "elder-talk") { open(3) }
+            ElderSpeaker()
         }
-    }
-
-    private func round(_ icon: String, _ label: String, _ id: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: icon)
-                .font(AstryxTokens.font.label)
-                .foregroundStyle(ElderInk.words)
-                .frame(width: AstryxTokens.size.touch, height: AstryxTokens.size.touch)
-                .background(ElderInk.shade, in: Circle())
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-        .accessibilityIdentifier(id)
     }
 
     /// 今日の四つ。押せば、その修行に入れる。

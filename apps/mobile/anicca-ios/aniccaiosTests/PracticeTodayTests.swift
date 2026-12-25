@@ -1,3 +1,4 @@
+import AVFoundation
 import XCTest
 @testable import aniccaios
 
@@ -15,6 +16,28 @@ final class PracticeTodayTests: XCTestCase {
         XCTAssertEqual(PracticeCheckIn.due(hour: 20, day: day), .review)
         day.minutes = 0
         XCTAssertNil(PracticeCheckIn.due(hour: 20, day: day), "A difficult precept and a zero are complete answers.")
+    }
+
+    /// 声が主役。消音スイッチで黙る種類の音にしない（TestFlight で声が聞こえなかった不具合）。
+    func testTheElderIsHeardWithTheSilentSwitchOn() throws {
+        try XCTSkipUnless(ElderVoice.speaks, "This language has no voice.")
+        UserDefaults.standard.removeObject(forKey: ElderVoice.enabledKey)
+        ElderVoice.shared.say("first.hello")
+        XCTAssertEqual(AVAudioSession.sharedInstance().category, .playback)
+        ElderVoice.shared.toggle()
+        XCTAssertFalse(ElderVoice.isEnabled)
+        ElderVoice.shared.toggle()
+        XCTAssertTrue(ElderVoice.isEnabled)
+        ElderVoice.shared.hush()
+    }
+
+    func testEverySpokenLineHasItsVoiceInTheApp() {
+        for lang in ["ja", "en"] {
+            for id in ElderScript.lines.keys where !id.hasPrefix("ui.") {
+                let name = "elder_\(lang)_" + id.replacingOccurrences(of: ".", with: "_")
+                XCTAssertNotNil(Bundle.main.url(forResource: name, withExtension: "m4a"), name)
+            }
+        }
     }
 
     func testMinutesStayWithinADay() {

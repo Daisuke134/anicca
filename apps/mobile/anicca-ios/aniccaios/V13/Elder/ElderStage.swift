@@ -11,6 +11,8 @@ struct ElderStage<Center: View, Footer: View>: View {
     var deep = false
     var glass = 0
     var ring: Double?
+    /// 声のボタンを右上に出す。ホームは自分で並べ、座っている間は出さない。
+    var speaker = true
     @ViewBuilder var center: Center
     @ViewBuilder var footer: Footer
 
@@ -48,6 +50,9 @@ struct ElderStage<Center: View, Footer: View>: View {
                 }
             }
             .frame(width: space.size.width, height: space.size.height)
+            .overlay(alignment: .topTrailing) {
+                if speaker { ElderSpeaker().padding(.horizontal, AstryxTokens.space.s3).padding(.top, AstryxTokens.space.s2) }
+            }
         }
         .background(scene.ground.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
@@ -56,9 +61,44 @@ struct ElderStage<Center: View, Footer: View>: View {
 
 extension ElderStage where Center == EmptyView {
     init(scene: ElderScene = .now, face: String, text: String, note: String? = nil, deep: Bool = false,
-         glass: Int = 0, ring: Double? = nil, @ViewBuilder footer: () -> Footer) {
-        self.init(scene: scene, face: face, text: text, note: note, deep: deep, glass: glass, ring: ring,
+         glass: Int = 0, ring: Double? = nil, speaker: Bool = true, @ViewBuilder footer: () -> Footer) {
+        self.init(scene: scene, face: face, text: text, note: note, deep: deep, glass: glass, ring: ring, speaker: speaker,
                   center: { EmptyView() }, footer: footer)
+    }
+}
+
+/// 部屋の上に置く丸いボタン。
+struct ElderRound: View {
+    let icon: String
+    let label: String
+    let id: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(AstryxTokens.font.label)
+                .foregroundStyle(ElderInk.words)
+                .frame(width: AstryxTokens.size.touch, height: AstryxTokens.size.touch)
+                .background(ElderInk.shade, in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityIdentifier(id)
+    }
+}
+
+/// 声を出す・止める。声のない言語では出さない。
+struct ElderSpeaker: View {
+    @AppStorage(ElderVoice.enabledKey) private var voice = true
+
+    var body: some View {
+        if ElderVoice.speaks {
+            ElderRound(icon: voice ? "speaker.wave.2" : "speaker.slash", label: ui(voice ? "voiceoff" : "voiceon"), id: "elder-voice") {
+                ElderVoice.shared.toggle()
+            }
+        }
     }
 }
 

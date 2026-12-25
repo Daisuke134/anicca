@@ -381,10 +381,10 @@ struct ChatView: View {
         return hello + "\n" + L10n.t6(
             ja: "テーラワーダ仏教の教えをもとに話す、AI長老のアニッチャです。",
             en: "I’m Anicca, an AI elder guided by Theravada Buddhism.",
-            es: "Soy Anicca, una guía de IA inspirada en el budismo theravada.",
-            fr: "Je suis Anicca, une IA qui s’inspire du bouddhisme theravāda pour te guider.",
-            de: "Ich bin Anicca, eine KI, die dich mit Lehren aus dem Theravada-Buddhismus begleitet.",
-            ptBR: "Sou Anicca, uma guia de IA inspirada no budismo theravada.")
+            es: "Soy Anicca, un anciano de IA inspirado en el budismo theravada.",
+            fr: "Je suis Anicca, un ancien, une IA qui s’inspire du bouddhisme theravāda pour te guider.",
+            de: "Ich bin Anicca, ein KI-Ältester, der dich mit Lehren aus dem Theravada-Buddhismus begleitet.",
+            ptBR: "Sou Anicca, um ancião de IA inspirado no budismo theravada.")
     }
 
     private var canOpenConversation: Bool {

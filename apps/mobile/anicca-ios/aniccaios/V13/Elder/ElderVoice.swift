@@ -12,11 +12,15 @@ final class ElderVoice: ObservableObject {
 
     private var player: AVAudioPlayer?
     private var chime: AVAudioPlayer?
+    private var lineID: String?
 
-    static var isEnabled: Bool { UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true }
+    nonisolated static var isEnabled: Bool { UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true }
+
+    /// 声があるのは日本語と英語。
+    nonisolated static var speaks: Bool { ["ja", "en"].contains(L10n.lang) }
 
     nonisolated static func url(_ id: String) -> URL? {
-        guard ["ja", "en"].contains(L10n.lang) else { return nil }
+        guard speaks else { return nil }
         return Bundle.main.url(forResource: "elder_\(L10n.lang)_" + id.replacingOccurrences(of: ".", with: "_"), withExtension: "m4a")
     }
 
@@ -30,10 +34,26 @@ final class ElderVoice: ObservableObject {
         max(3, 1.6 + Double(text.count) * (L10n.lang == "ja" ? 0.15 : 0.07))
     }
 
-    /// 話す。次の文へ移るまでに待つ秒を返す。消音スイッチには従い、ほかの音楽は止めない。
+    /// 声が主役なので、消音スイッチが入っていても話す。止めるのは画面のスピーカーのボタン。ほかの音楽は止めない。
+    private func start(_ sound: AVAudioPlayer) {
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, options: .mixWithOthers)
+        try? session.setActive(true)
+        sound.play()
+    }
+
+    /// 声を出す・止める。出す時は、いまの文を言い直す。
+    func toggle() {
+        let on = !Self.isEnabled
+        UserDefaults.standard.set(on, forKey: Self.enabledKey)
+        if on, let lineID { say(lineID) } else { hush() }
+    }
+
+    /// 話す。次の文へ移るまでに待つ秒を返す。
     @discardableResult
     func say(_ id: String) -> Double {
         hush()
+        lineID = id
         let text = ElderScript.text(id)
         if UIAccessibility.isVoiceOverRunning {
             UIAccessibility.post(notification: .announcement, argument: text)
@@ -42,9 +62,8 @@ final class ElderVoice: ObservableObject {
         guard Self.isEnabled, let url = Self.url(id), let sound = try? AVAudioPlayer(contentsOf: url) else {
             return Self.reading(text) + 0.6
         }
-        try? AVAudioSession.sharedInstance().setCategory(.ambient, options: .mixWithOthers)
         player = sound
-        sound.play()
+        start(sound)
         return max(sound.duration + 0.9, 2)
     }
 
@@ -61,10 +80,10 @@ final class ElderVoice: ObservableObject {
     func drop() { play("elder_drop") }
 
     private func play(_ name: String) {
-        guard Self.isEnabled, let url = Bundle.main.url(forResource: name, withExtension: "m4a") else { return }
-        try? AVAudioSession.sharedInstance().setCategory(.ambient, options: .mixWithOthers)
-        chime = try? AVAudioPlayer(contentsOf: url)
-        chime?.play()
+        guard Self.isEnabled, let url = Bundle.main.url(forResource: name, withExtension: "m4a"),
+              let sound = try? AVAudioPlayer(contentsOf: url) else { return }
+        chime = sound
+        start(sound)
     }
 }
 

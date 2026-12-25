@@ -560,6 +560,7 @@ enum AnalyticsEvent: String {
 
     // Onboarding funnel (v3 — spec-185 Bible-compliant 20-step)
     case onboardingPaywallArrived = "onboarding_paywall_arrived"
+    case elderOffer = "elder_offer"
     case elderPractice = "elder_practice"
     case onboardingStarted = "onboarding_started"
     case onboardingStepCompleted = "onboarding_step_completed"

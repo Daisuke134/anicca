@@ -40,7 +40,7 @@ struct ElderSitView: View {
             } else {
                 ElderStage(scene: scene, face: "blink", text: sitting.lineID.map(ElderScript.text) ?? ui("t." + plan.kind),
                            note: sitting.lineID == nil ? "\(plan.minutes) \(ui("minutes"))" : nil,
-                           deep: true, ring: sitting.elapsed / sitting.total) {
+                           deep: true, ring: sitting.elapsed / sitting.total, speaker: false) {
                     VStack(spacing: AstryxTokens.space.s2) {
                         Text(remaining)
                             .font(AstryxTokens.font.label.monospacedDigit())

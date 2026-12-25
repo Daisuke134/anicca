@@ -72,7 +72,17 @@ enum V13Analytics {
     /// どの修行をしたかだけを数える。話した内容、選んだ悩み、守れなかった戒は送らない。
     enum Practice: String { case sermon, aware, sit, walk, deed, mirror }
     static func practiced(_ practice: Practice) {
-        AnalyticsManager.shared.track(.elderPractice, properties: ["flow": flow, "practice": practice.rawValue])
+        AnalyticsManager.shared.track(.elderPractice, properties: ["flow": flow, "practice": practice.rawValue, "voice": elderVoice])
+    }
+
+    /// 長老がホームで何をすすめたか。`elder_practice` と並べると、すすめた言葉で人が本当に動いた割合がわかる。
+    /// すすめの種類と、声か字かだけを送る。
+    static func offered(_ offer: String) {
+        AnalyticsManager.shared.track(.elderOffer, properties: ["flow": flow, "offer": offer, "voice": elderVoice])
+    }
+
+    private static var elderVoice: String {
+        !ElderVoice.speaks ? "text_only" : ElderVoice.isEnabled ? "on" : "off"
     }
 
     static func tabViewed(_ index: Int) {
