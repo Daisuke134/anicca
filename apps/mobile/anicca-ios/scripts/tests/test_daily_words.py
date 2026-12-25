@@ -77,7 +77,7 @@ class CrisisHelp(unittest.TestCase):
         self.assertNotRegex(crisis, r"URLSession|UserDefaults|Analytics")
         send = chat.split("private func send(editor:", 1)[1].split("private func submit(", 1)[0]
         self.assertLess(send.index("CrisisSupport.matches(text)"), send.index("quotaReached()"))
-        self.assertIn("if !crisis { quotaCount() }", send)
+        self.assertIn("if !urgent { quotaCount() }", send)
         self.assertLess(send.index("crisisMessageID = turn.id"), send.index("submit(turn)"))
         for number in ("0120-279-338", "0120-061-338", '"988"', "116 123"):
             self.assertIn(number, crisis)
