@@ -3,15 +3,46 @@
 Every screen Anicca makes is designed with **[Astryx](https://github.com/meta/astryx)**, Meta's open-source design system (MIT, beta): the iPhone app, websites, web apps, browser extensions and games. This file says how, for each kind of screen. It replaces every earlier design rule in Anicca's repositories, including the token tables that used to be here.
 
 - **Where Anicca's look lives:** `design/astryx/theme/anicca.mjs` (app, extension, games) and `design/astryx/theme/anicca-web.mjs` (aniccaai.com). Colors, text sizes, corners and spacing are defined there and nowhere else. To change the look, change the theme and run `npm run build` in `design/astryx`.
+- **What it has to feel like:** a Buddhist company. See [A Buddhist company](#a-buddhist-company).
 - **What stops a change that skips this:** `python3 design/astryx/gate.py`. See [The check](#the-check).
 
+## A Buddhist company
+
+Anicca is a Buddhist company, and people should see and feel that on every screen. The company rule is `RULE CORE-BUDDHIST-INTERVENTIONS`, at the top of [`team/RULES.md`](https://github.com/Daisuke134/anicca-ops/blob/main/team/RULES.md), and the brand plan is [`BUDDHIST-BRAND-PLAN.md`](https://github.com/Daisuke134/anicca-ops/blob/main/team/brand/BUDDHIST-BRAND-PLAN.md). The precepts themselves are written there, once. This section is what they mean for a screen.
+
+**How it looks**
+
+| Part | What | Why |
+|---|---|---|
+| The one thing to press | `accent`, the ochre of a forest monk's robe, with dark text | One robe-colored thing on a quiet page shows where to go. Don't use it for decoration. |
+| Headings | `--anicca-color-heading`, the deep green of a forest monastery, in a serif face | Calm, and close to how the teachings are printed |
+| Page | Cream paper, a lot of empty space, one idea per screen | Space is part of the practice |
+| Mark | The ensō (円相), an open brush circle | It is already Anicca's logo in the app |
+| A teaching | The words, then its source (text and number) and the translator, always visible | People can check it |
+| Mascot | A friendly face at the door. It never stands in for a monk or the Buddha. | It is art, not the teaching |
+
+Use words, the ensō, the lotus and our own brush writing. Never turn a Buddha image, his footprint or the Dhamma wheel into decoration, a button, a loading sign or a joke, and never put sacred words where feet go. Bright green is for the app icon and the mascot's scenery only. Use only pictures we made or have the right to use, and never a Shinto shrine: that is another religion.
+
+**What a screen never does**
+
+- **Hurry, frighten or shame anyone.** No countdowns, no "3 left", "last chance", red badges to pull people back, or "you'll lose your streak". Count days of practice if it helps, and say nothing when a day is missed.
+- **Deceive.** No invented reviews, numbers, scarcity or discounts, no ad that looks like advice, no AI that passes for a monk or a person, and no "the Buddha said" without a source that was checked.
+- **Make leaving hard.** Price, renewal date and how to cancel are on the same screen as the button that starts paying. "No thanks" is as easy to find as "yes" and never insults the person. Closing always works.
+- **Feed craving.** No endless scroll, autoplay to the next thing, or random rewards. A finished practice ends, and the person can put the phone down.
+- **Promise a cure.** Say what the practice is and what was measured.
+
+The check below catches the plainest of these words. The person or agent who reviews the pull request looks for the rest, using this list.
+
 ## Steps for any UI change
+
+No packages or no Xcode where you work? For iPhone, `DesignSystem/AstryxParts.swift` is enough to start, and the pull request's own build proves it compiles. Say in the pull request what you couldn't run.
 
 1. **Find the part.** `cd design/astryx && npm ci`, then `npx astryx search "<what the screen does>"`, `npx astryx build "<the page>"` (picks one of 58 page templates) and `npx astryx component <Name>`. This works for every kind of screen: on iPhone or in a game you read the anatomy, states and accessibility notes and draw them yourself.
 2. **Read the one or two design rules that apply** in [`docs/design`](https://github.com/meta/astryx/tree/main/docs/design): color emphasis, control rhythm, spatial hierarchy, typography, user states, system states, non-text contrast, motion, reduced motion. For AI replies, thinking and tool use, read agentic states.
 3. **Build it** the way the table below says for that kind of screen.
 4. **Run the check:** `python3 design/astryx/gate.py`.
-5. **Look at it.** Put before and after pictures in the pull request, in light and dark, and name the Astryx parts and rules you used.
+5. **Read it as the person would,** against [What a screen never does](#a-buddhist-company). If one line fits, change the screen.
+6. **Look at it.** Put before and after pictures in the pull request, in light and dark, and name the Astryx parts and rules you used.
 
 [Mobbin](https://mobbin.com) and other products are still good places to learn what a flow should do. The parts and values come from Astryx.
 
@@ -67,7 +98,11 @@ Astryx's own Swift package says "Nothing here is supported for production apps",
 | Chat | Same anatomy, drawn with `AstryxTokens` | `Chat`, agentic states |
 | Mascot, illustrations, Rive files | Anicca's own art. Record the reason. | |
 
-Need a part that isn't in `DesignSystem/AstryxParts.swift`? Add it there, so the next screen can use it. `V13/Theme.swift`, `AppTheme.swift` and `ChunkyButtonStyle` stay only for old screens. Text on the green accent is always `onAccent` (dark): white on `#58CC02` is 2.1:1, and small text needs 4.5:1.
+Need a part that isn't in `DesignSystem/AstryxParts.swift`? Add it there, so the next screen can use it.
+
+**Changing something old screens share.** `V13/Theme.swift`, `AppTheme.swift` and `ChunkyButtonStyle` are for old screens only, and new screens don't use them. To change how they look, keep the name and make it draw the Astryx value or part. Wrap a style as `PrimitiveButtonStyle` with `Button(configuration).buttonStyle(AstryxButtonStyle(…))`; calling its `makeBody` yourself loses the disabled and reduced-motion states. Then read every place that uses it, because the check sees only the lines you change, not the white label or spinner your new color made unreadable.
+
+ Text on the accent is always `onAccent` (dark): white on it is 2.2:1, and small text needs 4.5:1.
 
 Before every App Store submission:
 
@@ -96,12 +131,13 @@ It reads only the lines a change adds. It stops the change when those lines:
 - type a color, text size, corner or spacing by hand;
 - add a screen or page that doesn't use Astryx at all;
 - use a raw control in a React app that has Astryx, or start a React app without it;
-- add a kind of screen that has no row above.
+- add a kind of screen that has no row above;
+- use words that rush, frighten or shame people, such as "last chance", "only 3 left", "don't break your streak" or 期間限定, in a screen or in the iPhone app's text files.
 
 When Astryx really has no answer, write why in the code. The check prints every reason, so reviewers see them:
 
 ```swift
-// astryx-exception: the logo has its own fixed green
+// astryx-exception: the app icon has its own fixed green
 // astryx-exception-file: hand-drawn leaf, the numbers are the drawing      (first 15 lines, whole file)
 ```
 
@@ -115,7 +151,7 @@ Where it runs by itself:
 | `anicca-products` | Pull requests that touch the site, inside `.github/scripts/test_publish.py`. |
 | `anicca-ops` | Every change from the worker loop, inside `team/scripts/agent_loop.py`, and before a push where the hooks are installed. |
 
-It can't see everything: Tailwind's own step classes (`p-6`, `text-lg`), CSS values split over several lines, colors drawn on a canvas, and screens built by Python all pass. The rule still covers them, so reviewers look for these.
+It can't see everything: Tailwind's own step classes (`p-6`, `text-lg`), CSS values split over several lines, colors drawn on a canvas, screens built by Python, and pushy words in other phrasings or languages all pass. The rule still covers them, so reviewers look for these.
 
 `npm run check` in `design/astryx` fails when a generated file no longer matches the theme, or when a text or border color is too faint to read (WCAG 2.2 AA, both themes, light and dark).
 
