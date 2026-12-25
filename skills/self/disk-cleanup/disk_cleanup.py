@@ -618,6 +618,18 @@ def _pushed_and_stale(
                         deadline=deadline, clock=clock)
     if upstream is None or re.fullmatch(r"[0-9a-f]{40,64}", upstream.stdout.strip()) is None:
         return False
+    # A local tracking ref can survive remote deletion or rewrite.
+    upstream_ref = _run_git(worktree, "rev-parse", "--symbolic-full-name", "@{upstream}",
+                            deadline=deadline, clock=clock)
+    if upstream_ref is None or not upstream_ref.stdout.strip().startswith("refs/remotes/origin/"):
+        return False
+    remote_ref = "refs/heads/" + upstream_ref.stdout.strip()[len("refs/remotes/origin/"):]
+    if not re.fullmatch(r"refs/heads/[A-Za-z0-9_./-]+", remote_ref) or remote_ref.endswith("/"):
+        return False
+    fresh = _run_git(worktree, "ls-remote", "--exit-code", "origin", remote_ref,
+                     deadline=deadline, clock=clock)
+    if fresh is None or fresh.stdout.split() != [upstream.stdout.strip(), remote_ref]:
+        return False
     ahead = _run_git(worktree, "rev-list", "--count", "@{upstream}..HEAD", deadline=deadline, clock=clock)
     if ahead is None or ahead.stdout.strip() != "0":
         return False
@@ -2047,6 +2059,10 @@ class HostDiskGovernor:
 
         for item in candidates:
             path = Path(item["path"]).expanduser()
+            if (os.environ.get("LIFE_MANAGER_DISK_WORKTREE_MODE", "enabled") != "enabled"
+                    and item.get("owner") in {"zombie-worktree", "worktree-dependencies"}):
+                preserve("worktree_cleanup_disabled")
+                continue
             if deadline is not None and self.clock() >= deadline:
                 preserve("probe-budget-exhausted", stage="before_candidate")
                 continue
@@ -2364,7 +2380,8 @@ class HostDiskGovernor:
         # after it never ran, so no worktree was ever retired. The other families keep the rest.
         worktree_deadline = (None if deadline is None
                              else self.clock() + WORKTREE_PROOF_SHARE * max(0.0, deadline - self.clock()))
-        candidates.extend(self._worktree_candidates(deadline=worktree_deadline))
+        if os.environ.get("LIFE_MANAGER_DISK_WORKTREE_MODE", "enabled") == "enabled":
+            candidates.extend(self._worktree_candidates(deadline=worktree_deadline))
         if expired():
             return candidates
         cache = _darwin_clang_cache(self.home)
