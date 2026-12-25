@@ -476,6 +476,22 @@ struct ChatView: View {
         practice = log
     }
 
+    @ViewBuilder private var streakStrip: some View {
+        if !focused, let practice {
+            PracticeStreakStrip(streaks: PracticeProgress(days: practice.days, today: today).streaks, onOpen: onPractice)
+        }
+    }
+
+    @ViewBuilder private var checkInCard: some View {
+        if let kind = practiceCheckIn, crisisMessageID == nil, let practice {
+            PracticeCheckInCard(kind: kind, day: practice.days[today] ?? .init(),
+                                streaks: PracticeProgress(days: practice.days, today: today).streaks,
+                                record: { change in recordPractice(change) },
+                                onDetails: onPractice, onClose: { closeCheckIn() })
+                .padding(.vertical, 6)
+        }
+    }
+
     @MainActor private func closeCheckIn() {
         if let kind = practiceCheckIn { practice?.close(kind.rawValue, on: today, current: AppState.shared.chatGeneration) }
         performMotion { practiceCheckIn = nil }
@@ -498,9 +514,7 @@ struct ChatView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            if !focused, let practice {
-                PracticeStreakStrip(streaks: PracticeProgress(days: practice.days, today: today).streaks, onOpen: onPractice)
-            }
+            streakStrip
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 5) {
@@ -537,13 +551,7 @@ struct ChatView: View {
                             if inviteAfter == m.id { invitations }
                         }
                         if pending > 0 { typing }
-                        if let kind = practiceCheckIn, crisisMessageID == nil, let practice {
-                            PracticeCheckInCard(kind: kind, day: practice.days[today] ?? .init(),
-                                                streaks: PracticeProgress(days: practice.days, today: today).streaks,
-                                                record: { change in recordPractice(change) },
-                                                onDetails: onPractice, onClose: { closeCheckIn() })
-                                .padding(.vertical, 6)
-                        }
+                        checkInCard
                         Color.clear.frame(height: 1).id("bottom")
                     }
                     .padding(.horizontal, 16)
