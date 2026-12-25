@@ -1,57 +1,19 @@
-"""Speak lines.json with a local VOICEVOX engine: ``python3 voice.py OUT [URL]``.
+"""Speak lines.json in the elder's one voice: ``python3 voice.py OUT [NAME ...]``.
 
-Voice 53 is VOICEVOX:麒ヶ島宗麟; every video must keep that credit. Writes OUT/<clip><n>.mp3 and OUT/v.json.
+The voice was designed from a written description with Qwen3-TTS (Apache-2.0), not copied from a person.
+elder.flac is that voice. Every language is cloned from it, so the elder sounds like one person everywhere.
+Needs ``pip install qwen-tts`` and ffmpeg. Writes OUT/<clip><n>.mp3 and OUT/v.json.
 """
-import io
 import json
 import os
 import subprocess
 import sys
-import urllib.parse
-import urllib.request
-import wave
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# spoken form, where the written form would be misread.
-SAY = {
-    "今日": "きょう",
-    "昨日": "きのう",
-    "AIの": "エーアイの",
-    "歩こう": "あるこう",
-    "何かを": "なにかを",
-    "足もと": "あしもと",
-    "蝶": "ちょう",
-    "踏んで": "ふんで",
-    "開いたね": "ひらいたね",
-    "伏せて": "ふせて",
-    "得よう": "えよう",
-    "叱ら": "しから",
-    "その手": "そのて",
-    "座り": "すわり",
-    "寝る": "ねる",
-    "人と": "ひとと",
-    "口まで": "くちまで",
-    "口の中": "くちのなか",
-    "一言": "ひとこと",
-    "一歩": "いっぽ",
-    "舟": "ふね",
-    "炭": "すみ",
-    "冷めて": "さめて",
-    "焼ける": "やける",
-    "何に": "なにに",
-    "先に": "さきに",
-    "足は": "あしは",
-    "右足": "みぎあし",
-    "左足": "ひだりあし",
-    "地面": "じめん"
-}
-
-
-def call(url, path, body=None, **query):
-    data = b'' if body is None else json.dumps(body).encode()
-    request = urllib.request.Request(f'{url}{path}?{urllib.parse.urlencode(query)}', data=data,
-                                     headers={'Content-Type': 'application/json'})
-    return urllib.request.urlopen(request, timeout=120).read()
+SAID = ('言い返す言葉が、もう口まで来ているね。熱い炭を、投げようとしている。先に焼けるのは、その手だよ。'
+        '息をひとつ。手を、ひらいてごらん。')
+# spoken form, where the written form would be misread
+SAY = {'AI': 'エーアイ', '一言': 'ひとこと', '冷めて': 'さめて', '何に、': 'なにに、', '伏せて': 'ふせて'}
 
 
 def spoken(text):
@@ -60,27 +22,45 @@ def spoken(text):
     return text
 
 
+def limit(text):
+    """Most sound tokens a line may take (12.5 a second), so a run that never ends is cut off."""
+    return int(12.5 * (4 + len(text) * .42))
+
+
 def main():
-    out, url = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else 'http://127.0.0.1:50021'
+    import soundfile
+    import torch
+    from qwen_tts import Qwen3TTSModel
+
+    out, names = sys.argv[1], sys.argv[2:]
     os.makedirs(out, exist_ok=True)
     with open(f'{HERE}/lines.json', encoding='utf-8') as f:
         clips = json.load(f)
+    model = Qwen3TTSModel.from_pretrained(os.environ.get('ELDER_VOICE_MODEL', 'Qwen/Qwen3-TTS-12Hz-1.7B-Base'),
+                                          device_map='cuda' if torch.cuda.is_available() else 'cpu',
+                                          dtype=torch.bfloat16)
+    voice = model.create_voice_clone_prompt(ref_audio=f'{HERE}/elder.flac', ref_text=SAID)
+    path = f'{out}/v.json'
     seconds = {}
-    for name, lines in clips.items():
-        for n, text in enumerate(lines):
-            q = json.loads(call(url, '/audio_query', text=spoken(text), speaker=53))
-            q.update(speedScale=.92, intonationScale=1.12, pauseLengthScale=1.45, prePhonemeLength=.12,
-                     postPhonemeLength=.35, outputSamplingRate=44100, volumeScale=1.1)
-            sound = call(url, '/synthesis', q, speaker=53)
-            subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', '-', '-af',
-                            'equalizer=f=220:t=q:w=1:g=2,equalizer=f=6500:t=q:w=1:g=-3,'
-                            'aecho=0.9:0.5:28|47:0.10|0.06,loudnorm=I=-18:TP=-2',
-                            '-ar', '44100', '-ac', '1', '-b:a', '64k', f'{out}/{name}{n}.mp3'], input=sound, check=True)
-            with wave.open(io.BytesIO(sound)) as w:
-                seconds.setdefault(name, []).append(round(w.getnframes() / w.getframerate(), 1))
-            print(name, n, q['kana'])
-    with open(f'{out}/v.json', 'w') as f:
-        json.dump(seconds, f)
+    if os.path.exists(path):
+        with open(path) as f:
+            seconds = json.load(f)
+    for name in names or clips:
+        lines = [spoken(text) for text in clips[name]]
+        torch.manual_seed(5)
+        sounds, rate = model.generate_voice_clone(text=lines, language=['Japanese'] * len(lines),
+                                                  voice_clone_prompt=voice,
+                                                  max_new_tokens=max(map(limit, lines)))
+        seconds[name] = []
+        for n, sound in enumerate(sounds):
+            soundfile.write(f'{out}/{name}{n}.wav', sound, rate)
+            subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', f'{out}/{name}{n}.wav', '-af',
+                            'loudnorm=I=-18:TP=-2', '-ar', '44100', '-ac', '1', '-b:a', '80k',
+                            f'{out}/{name}{n}.mp3'], check=True)
+            seconds[name].append(round(len(sound) / rate, 1))
+        print(name, seconds[name], flush=True)
+        with open(path, 'w') as f:
+            json.dump(seconds, f)
 
 
 if __name__ == '__main__':
