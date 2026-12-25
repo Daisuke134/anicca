@@ -28,6 +28,7 @@ DIST = STORE / "dist"
 
 RUNTIME_FILES = [
     "manifest.json",
+    "anicca.tokens.css",
     "background.js",
     "intervention_policy.js",
     "sidepanel.html",
