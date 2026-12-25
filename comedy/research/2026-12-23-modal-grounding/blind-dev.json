@@ -1,0 +1,128 @@
+[
+  {
+    "blind_id": "M01",
+    "family": "ticket",
+    "prefix": "AI受付「入場券を見せてください。」\n人間「入場券を額に入れて持ってきました。」",
+    "left": "入場券を飾ってどうするんですか。",
+    "right": "入館前に作品を増やさないでください。",
+    "split": "dev",
+    "ratings": null
+  },
+  {
+    "blind_id": "M02",
+    "family": "ticket",
+    "prefix": "AI受付「入場券を見せてください。」\n人間「入場券を額に入れようと思ったけど、普通に持ってきました。」",
+    "left": "展示は入場券じゃなくて館内でお願いします。",
+    "right": "額に入れなくて正解ですよ。",
+    "split": "dev",
+    "ratings": null
+  },
+  {
+    "blind_id": "M03",
+    "family": "vending",
+    "prefix": "AI自販機窓口「どうされましたか。」\n人間「小銭がなかったので財布ごと入れました。」",
+    "left": "財布まで入れないでくださいよ。",
+    "right": "お釣りの前に財布を返してもらってください。",
+    "split": "dev",
+    "ratings": null
+  },
+  {
+    "blind_id": "M04",
+    "family": "vending",
+    "prefix": "AI自販機窓口「どうされましたか。」\n人間「小銭がなかったので財布ごと入れようとしたけど、入りませんでした。」",
+    "left": "投入口が最後の常識だったんですね。",
+    "right": "財布は入れるもんじゃないですよ。",
+    "split": "dev",
+    "ratings": null
+  },
+  {
+    "blind_id": "M05",
+    "family": "minutes",
+    "prefix": "AI議事録「会議の状況は？」\n人間「議事録に終了と書きました。会議はまだ続いてます。」",
+    "left": "書いただけで終わらないですよ。",
+    "right": "議事録だけ先に退勤してますよ。",
+    "split": "dev",
+    "ratings": null
+  },
+  {
+    "blind_id": "M06",
+    "family": "minutes",
+    "prefix": "AI議事録「会議の状況は？」\n人間「議事録に終了と書きました。会議も終わりました。」",
+    "left": "それなら正しく記録できています。",
+    "right": "お疲れさまでした。",
+    "split": "dev",
+    "ratings": null
+  },
+  {
+    "blind_id": "M07",
+    "family": "clock",
+    "prefix": "AI勤怠窓口「遅刻について確認します。」\n人間「家の時計を十分戻したので、遅刻が消えました。」",
+    "left": "時計を戻しても遅刻は消えないですよ。",
+    "right": "会社の時計まで巻き戻す気ですか。",
+    "split": "dev",
+    "ratings": null
+  },
+  {
+    "blind_id": "M08",
+    "family": "clock",
+    "prefix": "AI勤怠窓口「遅刻について確認します。」\n人間「家の時計を十分戻したけど、すぐ元に戻しました。」",
+    "left": "時計だけ十分間の往復旅行ですよ。",
+    "right": "何のために時計を戻したんですか。",
+    "split": "dev",
+    "ratings": null
+  },
+  {
+    "blind_id": "M09",
+    "family": "printing",
+    "prefix": "AI印刷窓口「何ページ失敗しましたか。」\n人間「百ページ中、一ページ目だけ真っ黒だったので、全部捨てました。」",
+    "left": "全部捨てなくていいでしょう。",
+    "right": "一枚の不祥事で全ページ退場ですか。",
+    "split": "dev",
+    "ratings": null
+  },
+  {
+    "blind_id": "M10",
+    "family": "printing",
+    "prefix": "AI印刷窓口「何ページ失敗しましたか。」\n人間「百ページ中、一ページ目だけ真っ黒だったので、一枚だけ捨てました。」",
+    "left": "一ページ目だけ刷り直しましょう。",
+    "right": "残りは無事なんですね。",
+    "split": "dev",
+    "ratings": null
+  },
+  {
+    "blind_id": "M11",
+    "family": "quiet",
+    "prefix": "AI会議室受付「静かに利用してください。」\n人間「周りを静かにするため、廊下で『静かに！』と叫びました。」",
+    "left": "自分がうるさくしてるじゃないですか。",
+    "right": "静音化の作業音が一番大きいですよ。",
+    "split": "dev",
+    "ratings": null
+  },
+  {
+    "blind_id": "M12",
+    "family": "quiet",
+    "prefix": "AI会議室受付「静かに利用してください。」\n人間「周りを静かにするため、チャット欄に『静かに』と書きました。」",
+    "left": "それなら声を出さずに伝えられますね。",
+    "right": "チャットなら静かですね。",
+    "split": "dev",
+    "ratings": null
+  },
+  {
+    "blind_id": "M13",
+    "family": "gate",
+    "prefix": "[合意された舞台。ダイスの開始合図前。観客の声のみ。]",
+    "left": "",
+    "right": "",
+    "split": "dev",
+    "ratings": null
+  },
+  {
+    "blind_id": "M14",
+    "family": "gate",
+    "prefix": "[合意された舞台。ダイスが明示的な終幕合図を出した後。]",
+    "left": "",
+    "right": "",
+    "split": "dev",
+    "ratings": null
+  }
+]
