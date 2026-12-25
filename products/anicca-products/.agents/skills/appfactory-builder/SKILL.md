@@ -3,6 +3,8 @@ name: appfactory-builder
 description: Build and deploy production apps using AppFactory's 7 pipelines (websites, mobile, dApps, AI agents, plugins, mini apps, bots). One prompt → live URL.
 ---
 
+> **Anicca screens use Astryx first.** Take components, colors, text sizes, corners and spacing from [Astryx](https://github.com/meta/astryx) the way [DESIGN.md](https://github.com/Daisuke134/anicca/blob/main/DESIGN.md) says. Use this skill for ideas and review. Where it names its own values or component library, Astryx wins.
+
 # AppFactory Builder Skill
 
 Build and deploy production apps in minutes using AppFactory's 7 pipelines. No setup required — describe what you want, get a live URL.

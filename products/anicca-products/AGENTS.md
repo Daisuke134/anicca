@@ -12,6 +12,8 @@
 
 Canonical rules: https://github.com/Daisuke134/anicca-ops/blob/main/team/RULES.md
 
+- **RULE ASTRYX-DESIGN (2026-12-25, owner direction, HARD):** every UI or UX change by any agent, on any surface (iPhone app, website, web app, extension, game), uses [Astryx](https://github.com/meta/astryx), Meta's open-source design system. Read [DESIGN.md](https://github.com/Daisuke134/anicca/blob/main/DESIGN.md) for that kind of screen first, and run `python3 design/astryx/gate.py` before you open the pull request.
+
 このドキュメントは、iOSプロアクティブエージェント開発のためのガイドです。
 
 ---

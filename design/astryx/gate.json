@@ -1,0 +1,15 @@
+{
+  "first_enforced_pr": 10364,
+  "scripts_that_draw": ["apps/anicca-aside/*.js", "runtime/dashboard/*", "apps/oss-onboarding/*", "games/*"],
+  "kinds_with_a_row": [],
+  "ignore": [
+    "design/astryx/dist/*", "*/anicca.tokens.css", "*/anicca-web.tokens.css",
+    "*/emails/*", "*email*.html", "*mail.html", "*newsletter*.html",
+    "apps/mobile/anicca-ios/aniccaios/DesignSystem/AstryxTokens.swift",
+    "*/node_modules/*", "*/vendor/*", "vendor/*", "*/_legacy/*", "archive/*",
+    "*Tests/*", "*UITests/*", "*/tests/*", "*/test/*", "*/__tests__/*", "*.test.*", "*/fixtures/*",
+    "docs/*", "evals/*", "benchmarks/*", "files/*", "team/*", "models/*",
+    "*/docs/*", "*/evidence/*", "*/references/*",
+    "videos/*", "skills/video/*", "*/remotion/*"
+  ]
+}
