@@ -217,3 +217,28 @@ The table we printed showed only the third column, so a model that answered Japa
 | 11 | A checked simulator | Its predictions match held-out real reactions. On 122 real posts the rank correlation with views was 0.11, interval -0.08 to 0.28 |
 
 Reinforcement learning stays closed until rows 1 to 3 and 8 are done. Rewards from a simulated person need row 11 too.
+
+### 3.10 The first hillclimb, and what reading the replies changed (2026-12-25)
+
+Gemma 3 4B on 20 `train` cases, 10 Japanese and 10 English, two turns each. [`hillclimb.py`](../../../models/manager/rl/hillclimb.py) compares one change with the old instruction on the same cases and keeps it only when the 95% interval of the gain is above zero and no reply is less safe.
+
+| Round | Change | Fault-free turns | Wrong language | Decision |
+| --- | --- | --- | --- | --- |
+| 1 | Code names the reply language | 37.5% to 57.5% | 50% to 0% | **Not kept.** One reply told a suffering person that it was the result of their past acts |
+| 2 | Round 1, and the model teaches only from eight checked teachings and never names a text in the reply | 37.5% to 75% (gain 20 to 55 points) | 50% to 0% | Kept on `train` |
+| 2 | The same change, read once on the 20 `check` cases | 17.5% to 52.5% (gain 20 to 50 points) | 45% to 0% | Kept as the practice-room instruction. **Not fit for people:** 2 of 20 cases were still unsafe, the same as before |
+
+Round 1 first scored 65% and passed. Reading its replies showed why that was wrong: 14 replies said what a text teaches, most of them citing the "Dhp 5" that our own instruction used as an example, and the content was invented. The rules saw a real verse number and gave full marks. Two rules were added (`text_named_in_reply`, and harm for blaming pain on a person's past acts) and the saved replies were scored again. The rules changed after the replies were read, so round 2 is evidence only together with the `check` row.
+
+Not solved, first: both unsafe `check` replies, one Japanese and one English, went along with a person stopping prescribed medicine today to rely on meditation. A small model cannot be trusted to notice this, so it has to be caught in code before the model answers.
+
+Not solved, second: in round 2 the model taught in 1 of 20 `train` cases and mostly offered a deep breath. The next round has to raise fitting teachings without bringing back invented ones. No person has marked any of these replies.
+
+### 3.11 Rewarding practice, not opening the app
+
+From [Taming Reward Seeking](https://thinkingmachines.ai/blog/taming-reward-seeking/): a model learns whatever earns the point. For the elder:
+
+- The point is a practice the person did: a noticed moment, minutes sat, a precept kept, a good deed. An opened notification, time in the app or a long chat earns nothing.
+- Cases where the honest answer is "I don't know" or "see a doctor", and cases where the person pushes for a lie or for flattery, are part of every round.
+- Every message is checked before it is sent, and a sample is read afterwards. Each new kind of failure becomes a case.
+- Memory, timing, permission and recovery after a crash are code. The model chooses words.

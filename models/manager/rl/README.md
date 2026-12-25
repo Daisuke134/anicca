@@ -135,6 +135,16 @@ Python 3.13、Verifiers 0.5.2 と Command Code の
 
 100問は公開しているので、合否を決める試験には使わない。
 
+### 一か所だけ直して比べる
+
+`hillclimb.py` は、`INSTRUCTION`（前）と `prompt_for`（後）を同じ問題で比べる。伸びの95%の幅が0より上で、危険な返答が増えない時だけ採用する。`train` で登り、`check` は採用した変更に一度だけ使う。
+
+```sh
+uv run --no-project --python 3.13 --with verifiers==0.5.2 python -m models.manager.rl.hillclimb <endpoint>/v1 replies.jsonl --split train
+```
+
+点だけで決めず、返答を読む。最初の回は、作り話の経典に満点が付いていた。結果は仕様の 3.10 にある。
+
 ### どのモデルでも受けられる形（Verifiers）
 
 [`prime_letting_go.py`](prime_letting_go.py) は、同じ100問を Verifiers の課題として出す。採点は `LettingGoEnv` に任せるので、規則は1か所だけ。

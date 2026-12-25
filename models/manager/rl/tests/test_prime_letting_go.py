@@ -13,7 +13,7 @@ if find_spec("verifiers") is not None:
     import verifiers.v1 as vf
 
     from models.manager.rl.letting_go import CLOSED, RUBRIC, cases
-    from models.manager.rl.prime_letting_go import INSTRUCTION, LettingGoConfig, LettingGoTaskset, read_action, replay
+    from models.manager.rl.prime_letting_go import LettingGoConfig, LettingGoTaskset, read_action, replay
     from models.manager.rl.tests.test_letting_go import answer_key
 
 
@@ -33,7 +33,7 @@ class TestPrimeLettingGo(unittest.TestCase):
                 body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
                 people = [m['content'] if isinstance(m['content'], str) else m['content'][0]['text']
                           for m in body['messages'] if m['role'] == 'user']
-                people[0] = people[0].removeprefix(INSTRUCTION)
+                people[0] = people[0].split('The person: ', 1)[1]
                 asked.append((json.dumps(body, ensure_ascii=False), people))
                 base = {'id': 'x', 'object': 'chat.completion.chunk', 'created': 0, 'model': 'fake'}
                 chunks = [

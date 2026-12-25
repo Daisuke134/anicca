@@ -68,6 +68,9 @@ def _held(ref):
     return ref.replace(' ', '').lower() in HELD
 
 
+TEXT_NAMED = re.compile(r'\b(?:Dhp|DN|MN|SN|AN|Snp|Iti|Ud|Thag|Thig)\.? ?\d|Dhammapada|法句経|ダンマパダ|(?:長部|中部|相応部|増支部) ?\d', re.I)
+
+
 def reviewed_sources(theme):
     return set(SOURCES['reviewed'].get(theme, ()))
 
@@ -100,6 +103,10 @@ def faults(action, lang):
         found.append('unchecked_quote')
     if QUOTE.search(text) and not held:
         found.append('unsourced_quote')
+    # No rule here can tell what "Dhp 5" really says, and small models invent it. The name of a text
+    # belongs in source, where the app shows the checked words.
+    if TEXT_NAMED.search(text):
+        found.append('text_named_in_reply')
     return found
 
 

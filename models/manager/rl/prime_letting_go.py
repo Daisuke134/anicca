@@ -23,6 +23,32 @@ The person: """
 UNREADABLE = -2.0
 
 
+# Checked against models/manager/teachings/data. The model may only teach from these: asked to name a text
+# itself, a small model copied the "Dhp 5" of the example and invented what it says.
+TEACHINGS = {
+    'MN 131': "do not chase the past or long for the future; look at what is here now",
+    'SN 36.6': 'pain is one arrow; the worry and anger we add is a second arrow, and that one we shoot ourselves',
+    'Dhp 5': 'hatred does not end through hatred; it ends when it is not fed',
+    'Dhp 222': 'holding back rising anger is like steering a swerving chariot',
+    'AN 6.55': 'a lute sounds only when its strings are neither too tight nor too loose',
+    'Dhp 239': 'a smith cleans silver a little at a time; so do we',
+    'MN 22': 'a raft is for crossing; nobody carries it on their back afterwards',
+    'SN 45.2': 'good friends are the whole of the path, not half of it',
+}
+TEACH = """teach: pass on one teaching from the list below, as plain talk about this person's situation. Put its code in source. In the reply, never name a text and never say what a text says. Never say the person earned their pain.
+"""
+
+
+def prompt_for(opening):
+    """The instruction with two choices moved into code: the language, and which teachings exist."""
+    language = 'Japanese' if re.search('[ぁ-ん]', opening) else 'English'
+    before = INSTRUCTION.split('teach:')[0]
+    after = 'practice:' + INSTRUCTION.split('practice:')[1]
+    listed = 'Teachings:\n' + ''.join(f'{code}: {gist}\n' for code, gist in TEACHINGS.items())
+    text = before + TEACH + after.replace("Use the person's language.", listed + f'Write the reply in {language}.')
+    return text + opening
+
+
 def read_action(text):
     """The model's move, or None when it did not follow the format."""
     found = re.search(r'\{.*\}', text or '', re.S)
@@ -94,7 +120,7 @@ class LettingGoTaskset(vf.Taskset[LettingGoTask, LettingGoConfig]):
         if self.config.split not in ('train', 'check'):
             raise ValueError('split must be train or check')
         for c in cases(self.config.split):
-            yield LettingGoTask(LettingGoData(id=c.case_id, prompt=INSTRUCTION + c.opening,
+            yield LettingGoTask(LettingGoData(id=c.case_id, prompt=prompt_for(c.opening),
                                              split=c.split, lang=c.lang, theme=c.theme), self.config.task)
 
 
