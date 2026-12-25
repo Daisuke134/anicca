@@ -1,0 +1,90 @@
+"""Exercise the real pure Swift derivation with synthetic, local civil-date fixtures."""
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+APP = Path(__file__).resolve().parents[2]
+SOURCE = APP / "aniccaios/V13/PracticeProgress.swift"
+
+HARNESS = r'''
+import Foundation
+func check(_ condition: @autoclosure () -> Bool, _ message: String) {
+    if !condition() { fatalError(message) }
+}
+func e(_ minutes: Int? = nil, _ deeds: Int? = nil, _ precepts: [Int:Bool] = [:]) -> PracticeProgress.Entry {
+    .init(precepts: precepts, deeds: deeds, minutes: minutes)
+}
+
+// Empty, reported zero, and unknown are different.
+let empty = PracticeProgress(entries: [:], today: "2026-12-24")
+check(empty.totalMinutes == nil && empty.totalKindActs == nil, "empty totals stay nil")
+check(empty.meditationDays == 0 && empty.practiceDays == 0 && empty.reflectionDays == 0 && empty.currentStreak == 0, "empty counts")
+check(empty.recentDays.count == 7 && empty.recentDays.last?.key == "2026-12-24", "calendar")
+check(empty.recentDays.allSatisfy { $0.minutes == nil }, "unknown calendar days")
+let explicitZero = PracticeProgress(entries: ["2026-12-24":e(0,0,[0:false])], today:"2026-12-24")
+check(explicitZero.totalMinutes == 0 && explicitZero.totalKindActs == 0, "explicit zero")
+check(explicitZero.reflectionDays == 1 && explicitZero.meditationDays == 0 && explicitZero.practiceDays == 1, "reflection not moral scoring")
+check(explicitZero.recentDays.last?.minutes == 0, "explicit zero calendar")
+
+// Same-key changes replace a daily total, not add another session.
+var entries = ["2026-12-21":e(10,2,[0:false]),"2026-12-22":e(20,3,[1:true]),"2026-12-23":e(30,nil,[2:false]),"2026-12-24":e(nil,4,[3:false])]
+let prior = PracticeProgress(entries: entries, today: "2026-12-24")
+check(prior.totalMinutes == 60 && prior.totalKindActs == 9 && prior.reflectionDays == 4 && prior.practiceDays == 4, "separate objectives")
+check(prior.currentStreak == 3 && prior.meditationDays == 3, "today can still be practiced")
+entries["2026-12-24"] = e(0,4,[3:false])
+check(PracticeProgress(entries:entries,today:"2026-12-24").currentStreak == 3, "zero today is not shame")
+entries["2026-12-24"] = e(15,4,[3:false])
+entries["2026-12-24"] = e(25,4,[3:false])
+let edited = PracticeProgress(entries:entries,today:"2026-12-24")
+check(edited.totalMinutes == 85 && edited.meditationDays == 4 && edited.currentStreak == 4, "edit replaces")
+entries.removeValue(forKey:"2026-12-23")
+let deleted = PracticeProgress(entries:entries,today:"2026-12-24")
+check(deleted.totalMinutes == 55 && deleted.currentStreak == 1 && deleted.longestStreak == 2, "deletion updates all")
+
+// Gregorian civil-day adjacency, independent of device time zone and DST.
+let leap = PracticeProgress(entries:["2024-02-28":e(2),"2024-02-29":e(1),"2024-03-01":e(1)], today:"2024-03-01")
+check(leap.currentStreak == 3, "leap day")
+let dst = PracticeProgress(entries:["2026-03-07":e(1),"2026-03-08":e(1),"2026-03-09":e(1)],today:"2026-03-09")
+check(dst.currentStreak == 3, "DST")
+let year = PracticeProgress(entries:["2025-12-31":e(1),"2026-01-01":e(1)],today:"2026-01-02")
+check(year.currentStreak == 2, "cross year")
+check(PracticeProgress(entries:["2025-12-31":e(1)],today:"2026-01-02").currentStreak == 0, "gap resets")
+let invalid = PracticeProgress(entries:["2026-12-25":e(99,99,[1:true]),"2026-02-30":e(20,20,[2:false]),"2026-12-23":e(-1,-1,[6:true]),"2026-12-22":e(1441,0,[0:false])],today:"2026-12-24")
+check(invalid.totalMinutes == nil && invalid.totalKindActs == 0 && invalid.reflectionDays == 1, "invalid/out of range ignored")
+check(invalid.currentStreak == 0, "invalid minutes never practice")
+check(PracticeProgress(entries:["2026-12-24":e(10)],today:"not a date").recentDays.isEmpty, "invalid today fails closed")
+let overflow = PracticeProgress(entries:["2026-12-23":e(nil,Int.max),"2026-12-24":e(nil,1)],today:"2026-12-24")
+check(overflow.totalKindActs == nil, "unknown overflow not inflated")
+print("practice-progress actual Swift checks passed")
+'''
+
+class PracticeProgressContract(unittest.TestCase):
+    def test_real_swift_derivation(self):
+        self.assertTrue(SOURCE.is_file(), "Missing pure PracticeProgress implementation")
+        if shutil.which("swiftc") is None:
+            self.skipTest("Native Swift compiler unavailable")
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp)
+            main = work / "main.swift"
+            main.write_text(HARNESS)
+            exe = work / "practice-progress"
+            compiled = subprocess.run(["swiftc", str(SOURCE), str(main), "-o", str(exe)], capture_output=True, text=True)
+            self.assertEqual(compiled.returncode, 0, compiled.stderr)
+            for zone in ("Pacific/Kiritimati", "America/Los_Angeles", "Asia/Tokyo"):
+                import os
+                result = subprocess.run([str(exe)], capture_output=True, text=True, env={**os.environ, "TZ": zone})
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("practice-progress actual Swift checks passed", result.stdout)
+
+    def test_reflection_is_wired_without_new_storage_or_moral_score(self):
+        source = (APP / "aniccaios/V13/MainTabsView.swift").read_text()
+        self.assertIn("meditationHistory", source)
+        self.assertIn("PracticeProgress.Entry", source)
+        self.assertIn("v13-practice-progress", source)
+        self.assertIn("v13-practice-recent", source)
+        self.assertIn("NSSystemTimeZoneDidChange", source)
+        progress = SOURCE.read_text()
+        for forbidden in ("UserDefaults", "URLSession", "UIApplication", "ActivityKit", "WidgetKit"):
+            self.assertNotIn(forbidden, progress)
