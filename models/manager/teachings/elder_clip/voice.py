@@ -14,7 +14,7 @@ SAID = ('言い返す言葉が、もう口まで来ているね。熱い炭を�
         '息をひとつ。手を、ひらいてごらん。')
 # spoken form, where the written form would be misread
 SAY = {'AI': 'エーアイ', '一言': 'ひとこと', '冷めて': 'さめて', '何に、': 'なにに、', '伏せて': 'ふせて',
-       '追う人': 'おう人'}
+       '追う人': 'おう人', 'Anicca': 'Ahneecha', 'an AI': 'an A.I.'}
 
 
 def spoken(text):
@@ -25,7 +25,7 @@ def spoken(text):
 
 def limit(text):
     """Most sound tokens a line may take (12.5 a second), so a run that never ends is cut off."""
-    return int(12.5 * (4 + len(text) * .42))
+    return int(12.5 * (4 + len(text) * (.12 if text.isascii() else .42)))
 
 
 def main():
@@ -49,7 +49,7 @@ def main():
     for name in names or clips:
         lines = [spoken(text) for text in clips[name]]
         torch.manual_seed(5)
-        sounds, rate = model.generate_voice_clone(text=lines, language=['Japanese'] * len(lines),
+        sounds, rate = model.generate_voice_clone(text=lines, language=['English' if name.endswith('_en') else 'Japanese'] * len(lines),
                                                   voice_clone_prompt=voice,
                                                   max_new_tokens=max(map(limit, lines)))
         seconds[name] = []

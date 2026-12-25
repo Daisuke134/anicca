@@ -42,5 +42,49 @@
   "右足。左足。いま、踏んでいる地面を知りなさい。",
   "急ぐ用事も、一歩ずつしか進まない。",
   "わたしはアニッチャ。AIの長老だ。続きは、いっしょに歩こう。"
+ ],
+ "chou_en": [
+  "You sat down to meditate, hoping to get something.",
+  "Chase a butterfly and you see only the butterfly. You step on the flowers.",
+  "Stop chasing. Sit down.",
+  "There is breath. You know it is there.",
+  "Tonight, ask for nothing. Know one breath.",
+  "I am Anicca, an AI elder. Let us walk together."
+ ],
+ "yoru_en": [
+  "Bedtime, and you opened it again.",
+  "Do not scold that hand. It moves because it wants to rest.",
+  "But there was no place to rest inside the screen.",
+  "Turn it face down. It gets dark. You hear your breath.",
+  "That is the place to rest.",
+  "I am Anicca, an AI elder. Let us walk together."
+ ],
+ "kotoba_en": [
+  "The words are already at your lips.",
+  "You are about to throw a hot coal. The first thing it burns is your own hand.",
+  "One breath. Open your hand.",
+  "If you must say it, say it once it has cooled.",
+  "I am Anicca, an AI elder. Let us walk together."
+ ],
+ "kurabe_en": [
+  "You were comparing yourself again.",
+  "Watch the river next door, and your own boat drifts away.",
+  "If you noticed, you are already back.",
+  "Today, look only at your own next step.",
+  "I am Anicca, an AI elder. Let us walk together."
+ ],
+ "kuyami_en": [
+  "You are still holding that one sentence.",
+  "Yesterday's words cannot be picked up.",
+  "But your next words are still in your mouth.",
+  "Make those kind ones.",
+  "I am Anicca, an AI elder. Let us walk together."
+ ],
+ "isogi_en": [
+  "You are hurrying. What is chasing you?",
+  "Your feet are here. Your mind has already arrived.",
+  "Right foot. Left foot. Know the ground you stand on.",
+  "Even urgent things move only one step at a time.",
+  "I am Anicca, an AI elder. Let us walk together."
  ]
 }
