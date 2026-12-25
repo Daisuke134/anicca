@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 import UIKit
 import UserNotifications
@@ -12,6 +13,7 @@ struct V13MenuSheet: View {
     @Environment(\.scenePhase) private var scenePhase
     let onOpenPro: () -> Void
     @State private var showFeedbackSheet = false
+    @State private var showManagePlan = false
 
     @State private var proactive = false
     @State private var askingForNotifications = false
@@ -125,6 +127,15 @@ struct V13MenuSheet: View {
                         }
                     }
                     .accessibilityIdentifier("v13-menu-pro")
+                    // Shown to everyone: leaving must never be harder to find than joining.
+                    Button { showManagePlan = true } label: {
+                        Label(L10n.t6(
+                            ja: "プランの確認・解約", en: "Manage or cancel plan",
+                            es: "Gestionar o cancelar el plan", fr: "Gérer ou résilier l’offre",
+                            de: "Abo verwalten oder kündigen", ptBR: "Gerenciar ou cancelar o plano"),
+                              systemImage: "creditcard")
+                    }
+                    .accessibilityIdentifier("v13-menu-manage-plan")
                 }
                 Section {
                     Button {
@@ -222,6 +233,7 @@ struct V13MenuSheet: View {
                 V13Analytics.menuOpened()
                 Task { await copy.refresh() }
             }
+            .manageSubscriptionsSheet(isPresented: $showManagePlan)
             .sheet(isPresented: $showFeedbackSheet) {
                 V13FeedbackSheet(surface: "menu")
             }

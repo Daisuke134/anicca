@@ -17,7 +17,6 @@ ONBOARDING = APP_ROOT / "aniccaios/Onboarding/OnboardingFlowView.swift"
 ANALYTICS = APP_ROOT / "aniccaios/Services/AnalyticsManager.swift"
 PAYWALL_CONTAINER = APP_ROOT / "aniccaios/Onboarding/OnboardingBibleViews.swift"
 SETTINGS = APP_ROOT / "aniccaios/Views/Feed/SettingsSheet.swift"
-RETENTION_SHEET = APP_ROOT / "aniccaios/Onboarding/RetentionOfferSheet.swift"
 LEGACY_PAYWALL = APP_ROOT / "aniccaios/Onboarding/PlanSelectionStepView.swift"
 
 
@@ -220,12 +219,10 @@ class PaywallSelectionWiringTests(unittest.TestCase):
             "Duplicate or missing transactions must stop before the onboarding conversion event",
         )
 
-    def test_purchase_and_retention_callers_share_transaction_dedup_and_flow_scope(self):
-        retention = RETENTION_SHEET.read_text(encoding="utf-8")
+    def test_purchase_uses_transaction_dedup_and_flow_scope(self):
         legacy = LEGACY_PAYWALL.read_text(encoding="utf-8")
         for source, call in (
             (self.source, "observePurchase(package: package, transaction: result.transaction, customerInfo: result.customerInfo, flowID: flowID, attemptID: attemptID)"),
-            (retention, "observePurchase(package: pkg, transaction: result.transaction, customerInfo: result.customerInfo, flowID: flowID, attemptID: attemptID)"),
         ):
             self.assertIn(call, source)
             self.assertNotIn("track(.onboardingPaywallPurchased)", source)

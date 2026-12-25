@@ -41,13 +41,6 @@ name: StoreKit purchase cancel and restore
     timeout: 15000
 - takeScreenshot: "sandbox-purchase-authentication"
 - tapOn: "キャンセル|Cancel"
-- runFlow:
-    when:
-      visible:
-        id: "retention-accept"
-    commands:
-      - swipe:
-          direction: DOWN
 - extendedWaitUntil:
     visible:
       id: "paywall-plan-cta"

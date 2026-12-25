@@ -34,7 +34,7 @@ const MONK_FAQS = [
   {
     question: 'How do I get the book, and what does it cost?',
     answer:
-      'The book is a PDF with instant delivery and lifetime access. It is $10.99 at the limited-time release pricing shown on this page, reduced from $16.99. After purchase, the download link is shown on this page and also emailed to you.',
+      'The book is a PDF with instant delivery and lifetime access. It costs $10.99. After purchase, the download link is shown on this page and also emailed to you.',
   },
   {
     question: 'Is there anything free I can try first?',
@@ -180,12 +180,9 @@ export default function MonkPage() {
               </div>
             </div>
             <p className="text-sm text-[hsl(var(--text-secondary))]">by Anicca</p>
-            <p className="text-xs uppercase tracking-[0.3em] text-[hsl(var(--text-secondary))]">Limited-Time Offer</p>
             <div className="flex items-baseline gap-2">
-              <span className="line-through text-sm text-[hsl(var(--text-secondary))]">$16.99</span>
               <span className="text-2xl font-medium text-[hsl(var(--text-primary))]">$10.99</span>
             </div>
-            <p className="text-xs text-[hsl(var(--text-secondary))] -mt-1">Limited-time release pricing</p>
             <BuyButton label="Get Instant Access →" />
             <p className="text-xs text-[hsl(var(--text-secondary))]">PDF · instant delivery · lifetime access</p>
           </div>

@@ -19,7 +19,6 @@ CALLERS = {
     "push_registration": APP / "Services" / "PushTokenService.swift",
     "active_paywall": APP / "Onboarding" / "PaywallVariantBView.swift",
     "legacy_paywall": APP / "Onboarding" / "PlanSelectionStepView.swift",
-    "retention_offer": APP / "Onboarding" / "RetentionOfferSheet.swift",
 }
 
 
@@ -175,7 +174,7 @@ def main() -> int:
         "onboarding.bedtime", "onboarding.wake_time",
         "onboarding.processing", "onboarding.first_affirmation",
         "onboarding.comparison", "onboarding.notifications", "paywall",
-        "paywall.retention_offer", "feed", "feed.collections", "feed.saved",
+        "feed", "feed.collections", "feed.saved",
         "feed.reminders", "feed.themes", "feed.settings", "settings.subscription",
     }
     inventory_source = manager
@@ -195,7 +194,6 @@ def main() -> int:
         "push_registration": ("notificationRegistrationResult",),
         "active_paywall": ("trackPurchaseStarted", "trackRestoreStarted", "trackRestoreResult"),
         "legacy_paywall": ("PaywallVariantBView(", 'flowID: "legacy_paywall"', "onPurchaseSuccess: onPurchaseSuccess"),
-        "retention_offer": ("trackPurchaseStarted", "trackPurchaseResult"),
     }
     missing_callers = {
         name: [marker for marker in markers if marker not in CALLERS[name].read_text()]

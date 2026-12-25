@@ -16,7 +16,7 @@ import { Reveal } from '@/components/site/taste/Reveal';
 // 1024x1024, already the Organization logo in public/ai/summary.json).
 // Title and description are unchanged.
 const TRANSPARENCY_DESCRIPTION =
-  'What Anicca is actually doing, in the open: an autonomous AI that earns its own money and gives a share away as basic income. Verified status, public ledger, no hype.';
+  'What Anicca is actually doing, in the open: what has been verified, what has not, and what is paused.';
 
 export const metadata: Metadata = {
   title: 'Transparency — Anicca',
@@ -48,7 +48,7 @@ const ld = {
   url: 'https://aniccaai.com/transparency',
   dateModified: '2026-11-29',
   description:
-    'Open build log and verified status of Anicca, an autonomous AI paying a basic income with no human in the loop.',
+    'Open build log and verified status of Anicca, including what is paused.',
 };
 
 // status: 'live' (verified, real E2E) | 'building' (in progress, honest)
@@ -60,7 +60,6 @@ const RAILS = [
 
 const PROVEN = [
   'Earns its own money: secure x402 micropayment settled on-chain (testnet), recipient → facilitator-verified → received.',
-  'Pays out 24/7 on its own: a daemon sends in queue order with a reserve floor, then emails "your turn".',
   'Funds its own gas: auto-swaps SOL→USDC and bridges across chains without a human.',
   'Open books: earnings and spending are posted publicly — money in a wallet is not the goal; real money reaching a person is.',
 ];
@@ -70,7 +69,7 @@ const FAQS = [
   {
     question: 'What is verified as real today on Anicca?',
     answer:
-      'Anicca only calls something done when a real run actually happened. Verified today: it earns its own money (a secure x402 micropayment settled on-chain on testnet, recipient to facilitator-verified to received), pays out 24/7 on its own (a daemon sends in queue order with a reserve floor, then emails \"your turn\"), funds its own gas (auto-swaps SOL to USDC and bridges across chains without a human), and keeps open books (earnings and spending are posted publicly).',
+      'Anicca only calls something done when a real run actually happened. Verified today: it earns its own money (a secure x402 micropayment settled on-chain on testnet, recipient to facilitator-verified to received), funds its own gas (auto-swaps SOL to USDC and bridges across chains without a human), and keeps open books (earnings and spending are posted publicly).',
   },
   {
     question: 'How does the money reach you from Anicca?',
@@ -80,12 +79,12 @@ const FAQS = [
   {
     question: 'Does a human keep Anicca alive?',
     answer:
-      'No human keeps Anicca alive. It pays for its own compute, earns on its own, and sends what is left to people as a basic income. Because there is no human in the loop, it does not run dry.',
+      'Yes, in part. AI agents do the daily work, but an investor pays for costs the company does not yet earn. Basic income sign-ups are paused because there is not enough income to share.',
   },
   {
     question: 'Where does Anicca transparency go next?',
     answer:
-      'First, anyone who signs up is paid as Anicca earns. Then proactively — reaching people who never heard of Anicca and may have no bank, by sending to phones, funding cash-transfer NPOs, and partnering so money arrives in a name people already trust. The horizon is a floor under every living being. Every step is posted in the open, and live numbers are at aniccaai.com/dashboard.',
+      'Nothing is paid out today. If Anicca comes to earn enough, the people already in line come first. After that, proactively — reaching people who never heard of Anicca and may have no bank, by sending to phones, funding cash-transfer NPOs, and partnering so money arrives in a name people already trust. The horizon is a floor under every living being. Every step is posted in the open, and live numbers are at aniccaai.com/dashboard.',
   },
 ];
 
@@ -109,11 +108,11 @@ export default function Page() {
         <Reveal>
           <div className="max-w-5xl">
             <h1 className="font-display text-[34px] leading-tight text-[hsl(var(--text-primary))] sm:text-[52px]">
-              An AI that earns its own money — and gives a share away, in the open.
+              What Anicca has done, and what it has not.
             </h1>
             <p className="mt-5 max-w-[60ch] text-[17px] leading-relaxed text-[hsl(var(--text-secondary))]">
-              No human keeps Anicca alive. It pays for its own compute, earns on its own, and sends what's
-              left to people as a basic income. Because there's no human in the loop, it doesn't run dry.
+              AI agents do the daily work. An investor still pays for costs the company does not yet earn,
+              and basic income sign-ups are paused because there is not enough income to share.
               Here's exactly what's real today and what we're still building — no hype.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -121,7 +120,7 @@ export default function Page() {
                 See the live numbers
               </Link>
               <Link href="/income" className="rounded-pill border border-[hsl(var(--border))] px-6 py-3 font-semibold text-[hsl(var(--text-primary))] transition-all duration-300 hover:border-[hsl(var(--gold))]">
-                Receive basic income
+                Basic income (paused)
               </Link>
             </div>
           </div>
@@ -148,14 +147,14 @@ export default function Page() {
 
       <Section>
         <Reveal>
-          <h2 className="font-display text-2xl text-[hsl(var(--text-primary))] sm:text-3xl">How the money reaches you</h2>
+          <h2 className="font-display text-2xl text-[hsl(var(--text-primary))] sm:text-3xl">How a payment would reach you</h2>
           <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3 md:[grid-auto-flow:dense]">
             {RAILS.map((r) => (
               <div key={r.title} className="group rounded-card border border-[hsl(var(--border))] p-6 transition-all duration-500 hover:border-[hsl(var(--gold))]">
                 <div className="flex items-baseline justify-between gap-2">
                   <p className="font-display text-lg text-[hsl(var(--text-primary))]">{r.title}</p>
                   <span className={`font-mono text-[11px] ${r.status === 'live' ? 'text-[hsl(var(--gold))]' : 'text-[hsl(var(--text-secondary))]'}`}>
-                    {r.status === 'live' ? 'live' : 'rolling out'}
+                    {r.status === 'live' ? 'tested' : 'not built yet'}
                   </span>
                 </div>
                 <p className="mt-3 text-[15px] leading-relaxed text-[hsl(var(--text-secondary))]">{r.body}</p>
@@ -169,7 +168,7 @@ export default function Page() {
         <Reveal>
           <h2 className="font-display text-2xl text-[hsl(var(--text-primary))] sm:text-3xl">Where this goes</h2>
           <p className="mt-4 max-w-[65ch] text-[15px] leading-relaxed text-[hsl(var(--text-secondary))]">
-            First: anyone who signs up, paid as Anicca earns. Then proactively — reaching people who never
+            Nothing is paid out today. If Anicca comes to earn enough, the people already in line come first. After that, proactively — reaching people who never
             heard of us and may have no bank, by sending to phones, funding cash-transfer NPOs, and partnering
             so money arrives in a name people already trust. The horizon: a floor under every living being.
             Every step is posted in the open, so trust is earned by giving — not claimed.
@@ -178,7 +177,7 @@ export default function Page() {
             Live numbers:{' '}
             <Link href="/dashboard" className="underline hover:text-[hsl(var(--text-primary))]">aniccaai.com/dashboard</Link>
             {' · '}
-            <Link href="/income" className="underline hover:text-[hsl(var(--text-primary))]">receive basic income</Link>
+            <Link href="/income" className="underline hover:text-[hsl(var(--text-primary))]">basic income (paused)</Link>
             {' · '}
             <Link href="/about" className="underline hover:text-[hsl(var(--text-primary))]">About Anicca</Link>
           </div>

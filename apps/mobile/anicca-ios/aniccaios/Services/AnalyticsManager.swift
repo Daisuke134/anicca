@@ -635,7 +635,6 @@ enum AnalyticsScreenID: String, CaseIterable {
     case onboardingComparison = "onboarding.comparison"
     case onboardingNotifications = "onboarding.notifications"
     case paywall = "paywall"
-    case retentionOffer = "paywall.retention_offer"
     case feed = "feed"
     case feedCollections = "feed.collections"
     case feedSaved = "feed.saved"

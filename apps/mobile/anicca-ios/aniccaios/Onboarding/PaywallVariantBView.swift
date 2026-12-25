@@ -19,9 +19,6 @@ struct PaywallVariantBView: View {
     @State private var selectedPackage: Package?
     @State private var isPurchasing = false
     @State private var errorMessage: String?
-    @State private var hasShownRetention = false
-    @State private var didAcceptRetention = false
-    @State private var showRetention = false
     @State private var showReloadAfterTimeout = false
     @State private var trackedOfferingLoadOutcomes: Set<String> = []
     @State private var eligibility: [String: IntroEligibility] = [:]
@@ -117,17 +114,6 @@ struct PaywallVariantBView: View {
                 trackOfferingLoadResult(updatedLoad)
             }
         }
-        .sheet(isPresented: $showRetention, onDismiss: {
-            if !didAcceptRetention {
-                AnalyticsManager.shared.trackScreenViewed(screenID: .paywall, flowID: flowID)
-            }
-        }) {
-            RetentionOfferSheet(flowID: flowID) { customerInfo in
-                didAcceptRetention = true
-                showRetention = false
-                onPurchaseSuccess(customerInfo)
-            }
-        }
     }
 
     private struct DisclosureBounds: PreferenceKey {
@@ -146,7 +132,7 @@ struct PaywallVariantBView: View {
                                  price: package.storeProduct.price, currency: package.storeProduct.currencyCode,
                                  frame: proxy[anchor],
                                  viewport: CGRect(origin: .zero, size: proxy.size),
-                                 active: scenePhase == .active, covered: showRetention || isPurchasing)
+                                 active: scenePhase == .active, covered: isPurchasing)
     }
 
     private func recordDisclosure(_ item: PaywallDisclosure?) {
@@ -671,20 +657,12 @@ struct PaywallVariantBView: View {
                 } else {
                     AnalyticsManager.shared.trackPurchaseResult("cancelled", productID: package.storeProduct.productIdentifier, flowID: flowID, attemptID: attemptID)
                     isPurchasing = false
-                    if !hasShownRetention {
-                        hasShownRetention = true
-                        showRetention = true
-                    }
                 }
             } catch {
                 isPurchasing = false
                 if let rcError = error as? RevenueCat.ErrorCode,
                    rcError == .purchaseCancelledError {
                     AnalyticsManager.shared.trackPurchaseResult("cancelled", productID: package.storeProduct.productIdentifier, flowID: flowID, attemptID: attemptID)
-                    if !hasShownRetention {
-                        hasShownRetention = true
-                        showRetention = true
-                    }
                 } else {
                     AnalyticsManager.shared.trackPurchaseResult(
                         "failed",

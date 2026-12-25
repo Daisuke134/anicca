@@ -1309,10 +1309,6 @@
 "paywall_b_plan_yearly" = "Abonnement annuel";
 "paywall_b_plan_monthly" = "Abonnement mensuel";
 "paywall_b_plan_weekly" = "Abonnement hebdomadaire";
-"retention_title" = "Abonnement annuel";
-"retention_subtitle" = "Vérifiez le prix et les conditions de renouvellement avant de vous abonner.";
-"retention_bullet_features" = "Les mêmes fonctionnalités Pro";
-"retention_cta_accept" = "Souscrire pour un an";
 "paywall_plan_cta_subscribe" = "S’abonner";
 "paywall_plan_price_yearly" = "%@/an";
 "paywall_plan_privacy" = "Confidentialité";
@@ -1434,7 +1430,6 @@
 "paywall_conditional_trial_disclosure" = "Si vous êtes éligible, %@ gratuits, puis %@. Renouvellement automatique. Résiliation à tout moment.";
 "paywall_subscription_disclosure" = "%@. Renouvellement automatique. Résiliation à tout moment.";
 "paywall_lifetime_disclosure" = "%@ en un paiement. Sans abonnement ni renouvellement.";
-"retention_renewal_disclosure" = "%@ par an. Renouvellement automatique. Résiliation à tout moment.";
 "paywall_cta_lifetime" = "Débloquer à vie";
 
 /* Round 2: adaptive onboarding questions */

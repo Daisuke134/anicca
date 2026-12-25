@@ -1,0 +1,282 @@
+[
+ {
+  "day": 1,
+  "phase": "notice",
+  "ref": "MN 118",
+  "minutes": 5,
+  "text": {
+   "ja": {
+    "title": "息に戻る場所をつくる",
+    "meaning": "考えが止まらなくても、息はいつもここにあります。止めるのではなく、戻る場所を一つ持ちます。",
+    "practice": "楽に座り、息が入る、出るを感じます。考えに気づいたら、心の中で「考えていた」と言って、次の息に戻ります。何度戻ってもかまいません。",
+    "question": "いま、頭の中でくり返していることは何ですか。ひとことで。"
+   },
+   "en": {
+    "title": "Make a place to return to",
+    "meaning": "Thoughts may not stop, but the breath is always here. You are not stopping anything, only keeping one place to come back to.",
+    "practice": "Sit comfortably and feel the breath come in and go out. When you notice you were thinking, say “thinking” to yourself and return to the next breath. Return as many times as you need.",
+    "question": "What has been going around in your head? A few words."
+   }
+  }
+ },
+ {
+  "day": 2,
+  "phase": "notice",
+  "ref": "SN 36.6",
+  "minutes": 5,
+  "text": {
+   "ja": {
+    "title": "二本の矢を分ける",
+    "meaning": "つらい出来事が一本目の矢。それをくり返し思い返す痛みが二本目の矢。一本目は選べなくても、二本目には気づけます。",
+    "practice": "最近の小さな出来事を一つ選びます。「起きたこと」と「あとから足したこと」を分けて言葉にし、残りの時間は息を感じます。",
+    "question": "あとから足していたものは何でしたか。"
+   },
+   "en": {
+    "title": "Tell the two arrows apart",
+    "meaning": "What happened is the first arrow. The pain of going over it again is the second. You may not choose the first, but you can notice the second.",
+    "practice": "Pick one small recent event. Put into words what happened, and separately what you added afterwards. Spend the rest of the time with the breath.",
+    "question": "What had you added?"
+   }
+  }
+ },
+ {
+  "day": 3,
+  "phase": "notice",
+  "ref": "MN 10",
+  "minutes": 5,
+  "text": {
+   "ja": {
+    "title": "体で気づく",
+    "meaning": "心配は、頭より先に体に出ることがあります。肩、おなか、のど。体に気づくと、考えの外に一歩出られます。",
+    "practice": "頭から足まで、ゆっくり注意を動かします。固いところがあったら、変えようとせず、三回の息のあいだ、そこを感じます。",
+    "question": "くり返す考えがあるとき、体のどこに出ますか。"
+   },
+   "en": {
+    "title": "Notice it in the body",
+    "meaning": "Worry often shows in the body before the mind. Shoulders, stomach, throat. Noticing it there is one step outside the thought.",
+    "practice": "Move your attention slowly from head to feet. Where something is tight, do not fix it. Feel it for three breaths.",
+    "question": "When the thought comes around, where do you feel it?"
+   }
+  }
+ },
+ {
+  "day": 4,
+  "phase": "allow",
+  "ref": "MN 10",
+  "minutes": 5,
+  "text": {
+   "ja": {
+    "title": "名前をつけて、そのままにする",
+    "meaning": "「不安がある」と気づくことと、不安そのものになることは違います。名前をつけると、少し間ができます。",
+    "practice": "浮かんだ気持ちに名前をつけます。不安、怒り、後悔、さみしさ。「不安がある」と静かに言い、追い払わずに息と一緒にいます。",
+    "question": "今日いちばん多く出てきた名前は何でしたか。"
+   },
+   "en": {
+    "title": "Name it and let it be",
+    "meaning": "Noticing “worry is here” is different from becoming the worry. A name makes a little space.",
+    "practice": "Give each feeling a name as it comes: worry, anger, regret, loneliness. Say quietly “worry is here” and stay with the breath without pushing it away.",
+    "question": "Which name came up most today?"
+   }
+  }
+ },
+ {
+  "day": 5,
+  "phase": "allow",
+  "ref": "MN 131",
+  "minutes": 5,
+  "text": {
+   "ja": {
+    "title": "昨日と明日から、ここへ",
+    "meaning": "過ぎたことはもう終わり、これから先のことはまだ来ていません。いま手が届くのは、目の前のことだけです。",
+    "practice": "考えが浮かんだら「昨日のこと」「明日のこと」「いまのこと」に分けます。分けたら、いま聞こえる音を三つ数えます。",
+    "question": "考えは、昨日と明日のどちらに多く行きましたか。"
+   },
+   "en": {
+    "title": "Back from yesterday and tomorrow",
+    "meaning": "The past is over and the future has not arrived. What you can reach is what is in front of you.",
+    "practice": "When a thought comes, sort it: yesterday, tomorrow, or now. Then count three sounds you can hear.",
+    "question": "Did your mind go more to yesterday or to tomorrow?"
+   }
+  }
+ },
+ {
+  "day": 6,
+  "phase": "allow",
+  "ref": "SN 22.59",
+  "minutes": 5,
+  "text": {
+   "ja": {
+    "title": "考えは、あなたの全部ではない",
+    "meaning": "考えも気持ちも、呼ばなくても来て、頼まなくても去ります。思いどおりにならないものを、自分のすべてだと思わなくて大丈夫です。",
+    "practice": "浮かんだ考えの頭に「いま、こういう考えがある」とつけてみます。考えが来て、去るまでを、ただ見ています。",
+    "question": "去っていった考えはありましたか。"
+   },
+   "en": {
+    "title": "A thought is not all of you",
+    "meaning": "Thoughts and feelings come without being called and go without being asked. What you cannot command need not be the whole of you.",
+    "practice": "Put “there is a thought that…” in front of each thought. Watch it come, and watch it go.",
+    "question": "Was there one that left on its own?"
+   }
+  }
+ },
+ {
+  "day": 7,
+  "phase": "look",
+  "ref": "AN 5.198",
+  "minutes": 5,
+  "text": {
+   "ja": {
+    "title": "半分まで来た自分へのことば",
+    "meaning": "よいことばは、時にかない、本当で、やさしく、役に立ち、思いやりがあります。自分にかけることばも同じです。",
+    "practice": "この一週間を思い出し、できたことを一つ見つけます。友だちに言うように、自分に短いことばをかけます。",
+    "question": "自分にかけたことばを書いてください。"
+   },
+   "en": {
+    "title": "Words to yourself at halfway",
+    "meaning": "Good words are timely, true, gentle, useful and kind. That holds for the words you give yourself.",
+    "practice": "Think back over the week and find one thing you did. Say something short to yourself, as you would to a friend.",
+    "question": "Write down what you said to yourself."
+   }
+  }
+ },
+ {
+  "day": 8,
+  "phase": "release",
+  "ref": "MN 19",
+  "minutes": 5,
+  "text": {
+   "ja": {
+    "title": "育てたい考えを選ぶ",
+    "meaning": "考えることは、心のくせになります。くり返しを増やす考えと、心を軽くする考えを、やさしく見分けます。",
+    "practice": "浮かんだ考えに「続けると重くなる」「続けると軽くなる」のどちらかをつけます。重くなるほうは、終わりまで付き合わなくて大丈夫です。",
+    "question": "軽くなる考えは、どんな考えでしたか。"
+   },
+   "en": {
+    "title": "Choose which thoughts to feed",
+    "meaning": "What we think about becomes the mind’s habit. Gently tell the thoughts that keep the loop going from those that lighten it.",
+    "practice": "Mark each thought “heavier if I go on” or “lighter if I go on”. You do not need to follow the heavy ones to the end.",
+    "question": "What was one that felt lighter?"
+   }
+  }
+ },
+ {
+  "day": 9,
+  "phase": "release",
+  "ref": "MN 20",
+  "minutes": 5,
+  "text": {
+   "ja": {
+    "title": "別のものに目を向ける",
+    "meaning": "くり返す考えには、いくつかの向き合い方があります。別のことに心を向ける。その考えの重さを見る。放っておく。",
+    "practice": "同じ考えが戻ってきたら、感謝できる人を一人思い浮かべます。それでも戻ったら、「あとでいい」と言って、次の息へ。",
+    "question": "今日は、どの向き合い方が合いましたか。"
+   },
+   "en": {
+    "title": "Turn toward something else",
+    "meaning": "There is more than one way to meet a thought that keeps returning: turn to something good, see what it costs, or leave it alone.",
+    "practice": "When the same thought returns, picture someone you are grateful to. If it returns again, say “later” and take the next breath.",
+    "question": "Which way suited you today?"
+   }
+  }
+ },
+ {
+  "day": 10,
+  "phase": "release",
+  "ref": "MN 20",
+  "minutes": 5,
+  "text": {
+   "ja": {
+    "title": "「どうして」を一度おろす",
+    "meaning": "答えの出ない「どうして」は、歩き疲れた足に似ています。急いで歩く人は、ゆっくり歩くことも、立ち止まることもできます。",
+    "practice": "くり返している「どうして」を一つ選びます。答えを探さず、「この問いを、いまはおろす」と言って、手のひらを上に向けて開きます。",
+    "question": "おろした問いは何でしたか。"
+   },
+   "en": {
+    "title": "Put one “why” down",
+    "meaning": "A “why” with no answer is like tired legs. Someone walking fast can also walk slowly, or stop.",
+    "practice": "Pick one “why” you keep asking. Do not look for the answer. Say “I am putting this down for now” and open your hands, palms up.",
+    "question": "Which question did you put down?"
+   }
+  }
+ },
+ {
+  "day": 11,
+  "phase": "release",
+  "ref": "MN 61",
+  "minutes": 5,
+  "text": {
+   "ja": {
+    "title": "後悔を、次の一歩に変える",
+    "meaning": "したことを思い返すのは、自分を責めるためではなく、次を選ぶためです。気づいたら、小さく直せば十分です。",
+    "practice": "後悔を一つ思い出し、「次は、こうする」を一つだけ決めます。いま直せることなら、今日のうちに小さく一つ。決めたら、息に戻ります。",
+    "question": "次にすることを一つ書いてください。"
+   },
+   "en": {
+    "title": "Turn regret into one next step",
+    "meaning": "We look back at what we did to choose what comes next, not to punish ourselves. Noticing and one small repair is enough.",
+    "practice": "Recall one regret and settle on a single “next time, I will…”. If something can be mended today, do one small thing. Then return to the breath.",
+    "question": "Write the one thing you will do next."
+   }
+  }
+ },
+ {
+  "day": 12,
+  "phase": "kind",
+  "ref": "AN 5.161",
+  "minutes": 5,
+  "text": {
+   "ja": {
+    "title": "怒っている相手から離れる練習",
+    "meaning": "怒りを手放す道は一つではありません。思いやれる日もあれば、いまは考えないでおく日もあります。無理に許さなくて大丈夫です。",
+    "practice": "思い浮かべてもつらすぎない人を選びます。「この人も、苦しみから離れたい人だ」と一度だけ言います。つらければ、自分に向けて言います。",
+    "question": "いまの自分に合う距離は、どのくらいですか。"
+   },
+   "en": {
+    "title": "Stepping back from anger",
+    "meaning": "There is more than one way to let go of anger. Some days you can wish someone well, and some days you leave them out of your mind. You do not have to force forgiveness.",
+    "practice": "Choose someone who is not too painful to picture. Say once, “this person also wants to be free of pain.” If that is too much, say it for yourself.",
+    "question": "What distance suits you right now?"
+   }
+  }
+ },
+ {
+  "day": 13,
+  "phase": "kind",
+  "ref": "AN 11.15",
+  "minutes": 5,
+  "text": {
+   "ja": {
+    "title": "やさしい気持ちで一日を終える",
+    "meaning": "思いやりの心は、眠りと目覚めを楽にすると伝えられてきました。眠る前の五分を、心配ではなく、やさしさに使います。",
+    "practice": "「私が安らかでありますように」。次に、大切な人へ。最後に、名前を知らない誰かへ。声に出さなくて大丈夫です。",
+    "question": "だれの顔が浮かびましたか。"
+   },
+   "en": {
+    "title": "End the day with kindness",
+    "meaning": "A heart of goodwill has long been said to make sleeping and waking easier. Give the last five minutes to kindness instead of worry.",
+    "practice": "“May I be at ease.” Then for someone you love. Then for someone whose name you do not know. You need not say it aloud.",
+    "question": "Whose face came to mind?"
+   }
+  }
+ },
+ {
+  "day": 14,
+  "phase": "kind",
+  "ref": "MN 22",
+  "minutes": 5,
+  "text": {
+   "ja": {
+    "title": "いかだを岸に置く",
+    "meaning": "川を渡ったいかだは、担いで歩かなくていい。この14日も同じです。役に立ったことだけを持って、先へ行ってください。",
+    "practice": "初日と同じように、五分、息とともに座ります。明日からも使いたい練習を一つ選びます。毎日でなくて大丈夫です。",
+    "question": "持っていく練習を一つ書いてください。"
+   },
+   "en": {
+    "title": "Leave the raft on the shore",
+    "meaning": "Once a raft has carried you across, you need not carry it on your back. The same goes for these 14 days. Take what helped and walk on.",
+    "practice": "Sit with the breath for five minutes, as on the first day. Choose one practice you want to keep. It does not have to be daily.",
+    "question": "Write the one practice you are taking with you."
+   }
+  }
+ }
+]

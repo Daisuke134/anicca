@@ -8,10 +8,10 @@ import Foundation
 import CoreGraphics
 // Read local resources directly so a development-language fallback cannot hide a missing key.
 var labels = Set(["paywall_no_payment_now_cancel", "paywall_cancel_anytime_settings"])
-for view in ["PaywallVariantBView", "RetentionOfferSheet"] {
+for view in ["PaywallVariantBView"] {
     let source = try String(contentsOfFile: "aniccaios/Onboarding/\(view).swift", encoding: .utf8)
     for key in source.components(separatedBy: "\"") where
-        key.range(of: "^(paywall|soft_paywall|retention|common)_[a-z_]+$", options: .regularExpression) != nil {
+        key.range(of: "^(paywall|soft_paywall|common)_[a-z_]+$", options: .regularExpression) != nil {
         labels.insert(key)
     }
 }
@@ -30,7 +30,7 @@ for locale in ["en", "ja", "fr", "es", "de", "pt-BR"] {
     }
     precondition(Set(["yearly", "monthly", "weekly"].map { strings["paywall_b_plan_" + $0]! }).count == 3)
     precondition(strings["paywall_plan_cta_subscribe"] != strings["paywall_b_cta_trial"])
-    for key in ["paywall_plan_price_yearly", "retention_renewal_disclosure"] {
+    for key in ["paywall_plan_price_yearly"] {
         precondition(strings[key]!.components(separatedBy: "%@").count == 2, "\(locale) \(key)")
     }
 }

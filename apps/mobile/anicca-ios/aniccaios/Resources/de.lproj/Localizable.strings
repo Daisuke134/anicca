@@ -1309,10 +1309,6 @@
 "paywall_b_plan_yearly" = "Jahresabo";
 "paywall_b_plan_monthly" = "Monatsabo";
 "paywall_b_plan_weekly" = "Wochenabo";
-"retention_title" = "Jahresabo prüfen";
-"retention_subtitle" = "Prüfe vor dem Abschluss den Preis und die Bedingungen für die Verlängerung.";
-"retention_bullet_features" = "Dieselben Pro-Funktionen";
-"retention_cta_accept" = "Jahresabo abschließen";
 "paywall_plan_cta_subscribe" = "Abonnieren";
 "paywall_plan_price_yearly" = "%@/Jahr";
 "paywall_plan_privacy" = "Datenschutz";
@@ -1434,7 +1430,6 @@
 "paywall_conditional_trial_disclosure" = "Bei Berechtigung %@ kostenlos, danach %@. Automatische Verlängerung. Jederzeit kündbar.";
 "paywall_subscription_disclosure" = "%@. Automatische Verlängerung. Jederzeit kündbar.";
 "paywall_lifetime_disclosure" = "%@ einmalig. Kein Abo und keine Verlängerung.";
-"retention_renewal_disclosure" = "%@ pro Jahr. Automatische Verlängerung. Jederzeit kündbar.";
 "paywall_cta_lifetime" = "Dauerhaft freischalten";
 
 /* Round 2: adaptive onboarding questions */
