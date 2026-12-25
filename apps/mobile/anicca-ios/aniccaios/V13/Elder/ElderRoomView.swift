@@ -19,6 +19,7 @@ struct ElderRoomView: View {
     @State private var noticed = false
     @State private var showMenu = false
     @State private var showPlans = false
+    @State private var plansAfterMenu = false
     /// 値段を先に見せる（メニューから）か、道の話から始める（十日目・座ったあと）か。
     @State private var plansFirst = true
     @State private var hour = Calendar.current.component(.hour, from: Date())
@@ -34,11 +35,14 @@ struct ElderRoomView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: ReminderPlanner.openChat)) { _ in readOpenedWord() }
         .onDisappear { ElderVoice.shared.hush() }
-        .sheet(isPresented: $showMenu) {
-            V13MenuSheet(onOpenPro: {
-                plansFirst = true
-                showPlans = true
-            }, onOpenTab: open, onLearned: { act = .learned })
+        .sheet(isPresented: $showMenu, onDismiss: {
+            // メニューが閉じきってから開く。重ねると、値段の画面が出ないことがある。
+            guard plansAfterMenu else { return }
+            plansAfterMenu = false
+            plansFirst = true
+            showPlans = true
+        }) {
+            V13MenuSheet(onOpenPro: { plansAfterMenu = true }, onOpenTab: open, onLearned: { act = .learned })
         }
         .fullScreenCover(isPresented: $showPlans) {
             PaywallFlowContainer(onPurchaseSuccess: { _ in showPlans = false }, onDismiss: { showPlans = false },
@@ -85,7 +89,6 @@ struct ElderRoomView: View {
                 .buttonStyle(ElderButtonStyle(quiet: true))
             }
         }
-        .accessibilityIdentifier("elder-home")
         .task(id: homeLine + (opened ?? "")) {
             // 開いた瞬間に声が出て驚かせないよう、一呼吸おく。
             try? await Task.sleep(nanoseconds: 600_000_000)

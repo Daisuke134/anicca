@@ -398,10 +398,12 @@ enum ReminderPlanner {
                                        aiConsent: ConsentStore.agreed, minutes: words.minutes, days: bellDays)
             plan.save(for: owner)
             let seed = DailyWordPlan.seed(for: owner)
-            let planned = dates.compactMap { fire in
+            let bells: [(Date, UNNotificationRequest)] = dates.compactMap { fire in
                 words.word(at: fire, calendar: calendar, seed: seed).map { (fire, request(for: fire, calendar: calendar, word: $0)) }
-            } + (authorized && ConsentStore.agreed && !plan.paused && count > 0
-                 ? awayRequests(after: now, from: bellDays, minute: words.minutes.first ?? 480, calendar: calendar) : [])
+            }
+            let calls: [(Date, UNNotificationRequest)] = authorized && ConsentStore.agreed && !plan.paused && count > 0
+                ? awayRequests(after: now, from: bellDays, minute: words.minutes.first ?? 480, calendar: calendar) : []
+            let planned = bells + calls
             let requests = planned.map { $0.1 }
             activeRequests = requests
             let activeIDs = requests.map(\.identifier)

@@ -16,30 +16,20 @@ class ChatShots(unittest.TestCase):
         self.assertIn(".keepAlways", listing)
         for locale in ("ja", "en", "es", "fr", "de", "pt-BR"):
             self.assertIn(f'"{locale}"', listing)
-        for marker in ("v13-s00-continue", "v13-consent-agree", "v13-chat-first-message",
+        for marker in ("elder-words", "elder-talk", "v13-consent-agree", "v13-chat-first-message",
                        "v13-chat-input", "v13-chat-reply", "v13-chat-retry", "v13-chat-offline",
                        "v13-chat-typing", "v13-chat-limit"):
             self.assertIn(f'"{marker}"', listing)
         for forbidden in ("ANICCA_DIAGNOSTIC_INTAKE", "UITESTING", "addUIInterruptionMonitor",
                           "restorePurchases", "sleep(", "SKTestSession", "launchEnvironment["):
             self.assertNotIn(forbidden, listing)
-        welcome = listing.split('let agree =', 1)[0].split('"v13-s00-continue"', 1)[1]
-        readiness = (
-            "welcome.waitForExistence(timeout: 30)",
-            'XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists',
-            "app.alerts.firstMatch.exists", "guard appeared", "!frame.isEmpty", "app.frame.contains(frame)",
-            "welcome.exists && welcome.isEnabled && welcome.isHittable",
-            "XCTNSPredicateExpectation(predicate: ready, object: nil)",
-            "XCTWaiter.wait(for: [expectation], timeout: 30) == .completed, alertsClear()",
-            "welcome.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()",
-        )
-        self.assertEqual(welcome.count("timeout:"), 2)
-        self.assertEqual(sum("return XCTFail(" in line for line in welcome.splitlines()), 5)
-        for forbidden in ("screenshot(", "debugDescription", "print(", "\\("):
-            self.assertNotIn(forbidden, welcome)
-        steps = [welcome.index(step) for step in readiness]
+        opening = listing.split('let agree =', 1)[0].split('let appeared =', 1)[1]
+        steps = [opening.index(step) for step in (
+            'element("elder-words").waitForExistence(timeout: 60)', "cancelListingSignInIfNeeded(app)",
+            "guard alertsClear() else", "guard appeared else", "ElderFirstMinute.pass(app)")]
         self.assertEqual(steps, sorted(steps))
-        self.assertEqual(welcome.count(".tap()"), 1)
+        for forbidden in ("screenshot(", "debugDescription", "print(", "\\("):
+            self.assertNotIn(forbidden, opening)
         self.assertEqual(listing.count('"v13-chat-send"'), 1)
         self.assertEqual(listing.count("tap(send)"), 1)
         wait = "guard replies.firstMatch.waitForExistence(timeout: 45) else {"
@@ -63,8 +53,8 @@ class ChatShots(unittest.TestCase):
     def test_listing_checks_known_simulator_sign_in_after_welcome_appears(self):
         listing = (APP / "aniccaiosUITests/ScreenshotTests.swift").read_text().split("final class ChatListingTests", 1)[1]
         self.assertEqual(listing.count("cancelListingSignInIfNeeded(app)"), 1)
-        welcome = listing.split("let appeared = welcome.waitForExistence(timeout: 30)", 1)[1]
-        self.assertIn("if appeared { cancelListingSignInIfNeeded(app) }", welcome.split("if XCUIApplication", 1)[0])
+        opening = listing.split("let appeared =", 1)[1].split("ElderFirstMinute.pass(app)", 1)[0]
+        self.assertIn("if appeared { cancelListingSignInIfNeeded(app) }", opening)
         helper = listing.split("private func cancelListingSignInIfNeeded", 1)[1].split("#endif", 1)[0]
         for piece in ("#if targetEnvironment(simulator)", "alerts.count == 1", "!app.alerts.firstMatch.exists",
                       '"Sign in to Apple Account"', '"App Storeにサインイン"', 'format: "label IN %@"',
@@ -82,7 +72,7 @@ class ChatShots(unittest.TestCase):
 
     def test_listing_guards_each_png_and_scrolls_only_if_needed(self):
         listing = (APP / "aniccaiosUITests/ScreenshotTests.swift").read_text().split("final class ChatListingTests", 1)[1]
-        capture = listing.split("func capture(", 1)[1].split("let welcome =", 1)[0]
+        capture = listing.split("func capture(", 1)[1].split("let appeared =", 1)[0]
         self.assertEqual(capture.count("guard alertsClear() else"), 2)
         before, after = capture.split("XCUIScreen.main.screenshot()", 1)
         self.assertIn("guard alertsClear() else", before)

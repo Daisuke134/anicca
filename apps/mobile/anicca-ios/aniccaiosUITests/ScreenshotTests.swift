@@ -146,31 +146,11 @@ final class ChatListingTests: XCTestCase {
             add(attachment)
         }
 
-        let welcome = app.buttons["v13-s00-continue"]
-        let appeared = welcome.waitForExistence(timeout: 30)
+        let appeared = element("elder-words").waitForExistence(timeout: 60)
         if appeared { cancelListingSignInIfNeeded(app) }
-        if XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists {
-            return XCTFail("System alert visible.")
-        }
-        if app.alerts.firstMatch.exists {
-            return XCTFail("App alert visible.")
-        }
-        guard appeared else {
-            return XCTFail("Welcome button did not appear.")
-        }
-        let frame = welcome.frame
-        guard !frame.isEmpty, app.frame.contains(frame) else {
-            return XCTFail("Welcome button is not fully on screen.")
-        }
-        // Match the normal onboarding tap without describing the element during polling.
-        let ready = NSPredicate { _, _ in
-            welcome.exists && welcome.isEnabled && welcome.isHittable
-        }
-        let expectation = XCTNSPredicateExpectation(predicate: ready, object: nil)
-        guard XCTWaiter.wait(for: [expectation], timeout: 30) == .completed, alertsClear() else {
-            return XCTFail("Welcome button was not ready for a tap.")
-        }
-        welcome.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        guard alertsClear() else { return XCTFail("Alert visible.") }
+        guard appeared else { return XCTFail("The elder did not appear.") }
+        ElderFirstMinute.pass(app)
         let agree = app.buttons.matching(NSPredicate(format: "identifier == %@ OR label == %@",
                                                      "v13-consent-agree", copy.agree)).firstMatch
         XCTAssertTrue(agree.waitForExistence(timeout: 20))
@@ -185,6 +165,7 @@ final class ChatListingTests: XCTestCase {
         }
         agree.tap()
 
+        tap(element("elder-talk"))
         let composer = element("v13-chat-input")
         let replies = app.descendants(matching: .any).matching(identifier: "v13-chat-reply")
         XCTAssertTrue(element("v13-chat-first-message").waitForExistence(timeout: 30))
@@ -252,18 +233,38 @@ final class OfflineScreensTests: XCTestCase {
         app.launchEnvironment["V13_MANAGER_BASE_URL"] = "offline-screens"
         app.launch()
 
-        // First screen
-        XCTAssertTrue(element("v13-s00-continue").waitForExistence(timeout: 60), "Welcome did not appear.")
+        // First minute: two breaths, two answers, the path before any price
+        XCTAssertTrue(element("elder-words").waitForExistence(timeout: 60), "The elder did not appear.")
         cancelStoreSignIn()
         shot("01-welcome")
-        tap("v13-s00-continue")
+        ElderFirstMinute.pass(app) { name in shot(name == "worry" ? "03-worry" : "04-path") }
         let agree = element("v13-consent-agree")
-        // A busy runner can drop the first tap right after launch. Repeat it once, only if the first screen is still there.
-        if !agree.waitForExistence(timeout: 30), element("v13-s00-continue").exists { tap("v13-s00-continue") }
         XCTAssertTrue(agree.waitForExistence(timeout: 30), "Consent did not appear.")
         shot("02-consent")
         reveal(agree)
         tapElement(agree)
+
+        // The elder's room, then each practice that opens from it
+        XCTAssertTrue(element("elder-main").waitForExistence(timeout: 30), "The elder's room did not open.")
+        shot("05-home")
+        tap("elder-tile-aware")
+        shot("06-noticed")
+        tap("elder-tile-deed")
+        XCTAssertTrue(element("elder-deed-another").waitForExistence(timeout: 10), "The good deed did not open.")
+        shot("07-deed")
+        tap("elder-deed-later")
+        tap("elder-next")
+        tap("elder-jar")
+        XCTAssertTrue(element("elder-close").waitForExistence(timeout: 10), "The jar did not open.")
+        shot("08-jar")
+        tap("elder-close")
+        tap("elder-tile-sit")
+        XCTAssertTrue(element("elder-sit-stop").waitForExistence(timeout: 20), "The sit did not start.")
+        shot("09-sit")
+        tap("elder-sit-stop")
+        tap("elder-next")
+        XCTAssertTrue(element("elder-main").waitForExistence(timeout: 15), "Stopping the sit did not lead home.")
+        tap("elder-talk")
 
         // Chat with the header
         XCTAssertTrue(element("v13-chat-first-message").waitForExistence(timeout: 30), "Chat did not open.")
@@ -298,8 +299,12 @@ final class OfflineScreensTests: XCTestCase {
         XCTAssertTrue(element("v13-practice-title").waitForExistence(timeout: 10), "Reflection did not open.")
         let history = element("v13-practice-progress")
         let recent = element("v13-practice-recent")
-        XCTAssertFalse(history.exists, "An empty history is visible.")
+        XCTAssertTrue(history.waitForExistence(timeout: 10), "The first noticed breath was not recorded.")
         shot("30-reflection")
+        let clearAwareness = button(lang == "ja" ? "記録を消す 気づき" : "Clear entry Moments of awareness")
+        reveal(clearAwareness)
+        tapElement(clearAwareness)
+        XCTAssertTrue(history.waitForNonExistence(timeout: 10), "An empty history is visible.")
         let practiceDays = lang == "ja" ? "実践した日" : "Practice days"
         let reflectionDays = lang == "ja" ? "五戒を振り返った日" : "Days reflecting on the precepts"
         let kindness = lang == "ja" ? "善行の記録（回）" : "Recorded kind acts"

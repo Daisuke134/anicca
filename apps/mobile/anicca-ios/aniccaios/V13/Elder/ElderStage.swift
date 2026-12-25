@@ -49,9 +49,7 @@ struct ElderStage<Center: View, Footer: View>: View {
             .frame(width: space.size.width, height: space.size.height)
         }
         .background(scene.ground.ignoresSafeArea())
-        .background(alignment: .top) { EmptyView() }
         .environment(\.colorScheme, .dark)
-        .statusBarHidden(false)
     }
 }
 
@@ -173,7 +171,6 @@ struct ElderTalk: View {
     var scene: ElderScene = .now
     let ids: [String]
     var glasses: [Int] = []
-    var faces: [String: String] = [:]
     let button: String
     let onDone: () -> Void
     @State private var index = 0

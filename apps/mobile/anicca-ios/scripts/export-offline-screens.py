@@ -6,7 +6,8 @@ import struct
 import sys
 from pathlib import Path
 
-NAMES = ("01-welcome", "02-consent", "10-chat", "40-menu", "50-interview", "51-interview-question",
+NAMES = ("01-welcome", "03-worry", "04-path", "02-consent", "05-home", "06-noticed", "07-deed", "08-jar", "09-sit",
+         "10-chat", "40-menu", "50-interview", "51-interview-question",
          "30-reflection", "31-reflection-history", "32-reflection-calendar", "20-daily-words", "21-daily-words-preview")
 
 def export(folder, out):

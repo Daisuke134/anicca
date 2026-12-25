@@ -63,7 +63,7 @@ for language in CommandLine.arguments.dropFirst() {
         self.assertEqual(len(rows), len(START))
         (ja, schema), (en, _) = rows[:2]
         positions = [i for i, text in enumerate(ja) if text != en[i]]
-        self.assertEqual(len(positions), 69 + 13)
+        self.assertEqual(len(positions), 70 + 13)
         for lang, (labels, answers) in zip(START, rows):
             with self.subTest(lang=lang):
                 self.assertIn(START[lang], labels)

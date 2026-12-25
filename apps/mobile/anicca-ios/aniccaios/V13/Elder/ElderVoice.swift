@@ -15,18 +15,18 @@ final class ElderVoice: ObservableObject {
 
     static var isEnabled: Bool { UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true }
 
-    static func url(_ id: String) -> URL? {
+    nonisolated static func url(_ id: String) -> URL? {
         guard ["ja", "en"].contains(L10n.lang) else { return nil }
         return Bundle.main.url(forResource: "elder_\(L10n.lang)_" + id.replacingOccurrences(of: ".", with: "_"), withExtension: "m4a")
     }
 
     /// 声のある文は声の長さ、ない文は読む長さ。
-    static func length(_ id: String) -> Double {
+    nonisolated static func length(_ id: String) -> Double {
         if let url = url(id), let sound = try? AVAudioPlayer(contentsOf: url), sound.duration > 0 { return sound.duration }
         return reading(ElderScript.text(id))
     }
 
-    static func reading(_ text: String) -> Double {
+    nonisolated static func reading(_ text: String) -> Double {
         max(3, 1.6 + Double(text.count) * (L10n.lang == "ja" ? 0.15 : 0.07))
     }
 
@@ -138,8 +138,7 @@ final class ElderSitting: ObservableObject {
         guard let source = try? await asset.loadTracks(withMediaType: .audio).first,
               let range = try? await source.load(.timeRange) else { return }
         let at = CMTime(seconds: second, preferredTimescale: 600)
-        // 前の音の終わりから次の音までは、音のない区間として入る。
-        if at > track.timeRange.end { track.insertEmptyTimeRange(CMTimeRange(start: track.timeRange.end, end: at)) }
+        // 前の音の終わりより後ろに置くと、その間は音のない区間になる。
         try? track.insertTimeRange(range, of: source, at: at)
     }
 

@@ -33,7 +33,7 @@ class OnboardingShipGateContracts(unittest.TestCase):
         # Historical onboarding is a diagnostic; default must send immediately.
         ordinary = test.split("func testFreshInstallGoesToOneChatAndReceivesFirstReply()", 1)[1].split("func testFullOnboardingCenterTaps()", 1)[0]
         self.assertNotIn("-ANICCA_DIAGNOSTIC_INTAKE", ordinary)
-        for marker in ["v13-s00-continue", "v13-consent-agree", "v13-chat-send", "v13-chat-reply"]:
+        for marker in ["ElderFirstMinute.pass(app)", "v13-consent-agree", "elder-main", "elder-talk", "v13-chat-send", "v13-chat-reply"]:
             self.assertIn(marker, ordinary)
         self.assertIn("-ANICCA_DIAGNOSTIC_INTAKE", test.split("private func completeOnboarding(", 1)[1])
         for marker in ['v13-s00-continue', 'v13-s01-input', 'v13-s01-continue', 'v13-s02-continue',
@@ -54,6 +54,8 @@ class OnboardingShipGateContracts(unittest.TestCase):
         # v13-comedy is deliberately absent and referenced by a negative assertion.
         used = set(re.findall(r'"((?:paywall|v13)-[a-z0-9-]+)"', test)) - {'v13-comedy'}
         used |= set(re.findall(r'app\.(?:buttons|textFields)\["([^"\\]+)"\]', test))
+        # These two are button labels in the same negative assertion, not ids.
+        used -= {'AI comedian', 'Comedy Duo', 'v13-comedy'}
         step_ids = {u for u in used if re.fullmatch(r'v13-s\d{2}-(continue|input|skip)', u)}
         prefixes = {u for u in used if u.endswith('-')}
         for missing in sorted(used - static_ids - step_ids - prefixes):
@@ -83,19 +85,18 @@ class OnboardingShipGateContracts(unittest.TestCase):
         for value in re.findall(r'(?:age|gender|sleepHours|morning|overwhelm|support|routine): "([^"]+)"', test):
             self.assertIn(value, options)
 
-    def test_close_and_relaunch_assert_the_chat_home(self):
+    def test_close_and_relaunch_assert_the_home(self):
         test = (APP / 'aniccaiosUITests/OnboardingTapE2ETests.swift').read_text()
-        chat = (APP / 'aniccaios/V13/ChatView.swift').read_text()
-        identifiers = set(re.findall(r'accessibilityIdentifier\("([^"\n]+)"\)', chat))
+        home = (APP / 'aniccaios/V13/Elder/ElderRoomView.swift').read_text()
+        identifiers = set(re.findall(r'accessibilityIdentifier\("([^"\n]+)"\)', home))
         after_close = test.split('label: "Close"), x: 0.5)', 1)[1]
         arrival, relaunch = after_close.split('app.terminate()', 1)
         for stage in (arrival, relaunch):
             with self.subTest(stage='relaunch' if stage == relaunch else 'close'):
                 targets = re.findall(
-                    r'XCTAssertTrue\(app.descendants\(matching: \.any\)'
-                    r'\.matching\(identifier: "([^"]+)"\)\.firstMatch'
+                    r'XCTAssertTrue\(app\.buttons\["([^"]+)"\]'
                     r'\.waitForExistence\(timeout: 20\)', stage)
-                self.assertEqual(targets, ['v13-chat-input'])
+                self.assertEqual(targets, ['elder-main'])
                 self.assertTrue(set(targets) <= identifiers)
                 self.assertIn('XCTAssertFalse(app.buttons["paywall-close-button"].exists)', stage)
                 self.assertIn('XCTAssertFalse(app.buttons["v13-s00-continue"].exists)', stage)

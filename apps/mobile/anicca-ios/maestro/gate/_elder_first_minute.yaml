@@ -1,0 +1,59 @@
+# Subflow: the first minute with the elder, up to the consent screen. Never run directly.
+appId: ai.anicca.app.ios
+---
+- extendedWaitUntil:
+    visible:
+      id: "elder-next"
+    timeout: 60000
+- tapOn:
+    id: "elder-next"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: "elder-next"
+    timeout: 60000
+- tapOn:
+    id: "elder-next"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: "elder-pick-none"
+    timeout: 60000
+- tapOn:
+    id: "elder-pick-none"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: "elder-next"
+    timeout: 60000
+- tapOn:
+    id: "elder-next"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: "elder-pick-never"
+    timeout: 60000
+- tapOn:
+    id: "elder-pick-never"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: "elder-next"
+    timeout: 60000
+- tapOn:
+    id: "elder-next"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: "elder-next"
+    timeout: 60000
+- tapOn:
+    id: "elder-next"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: "paywall-entry-free"
+    timeout: 60000
+- tapOn:
+    id: "paywall-entry-free"
+    retryTapIfNoChange: false

@@ -19,7 +19,7 @@ HEADER = b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sII", 13, b"IHDR", 1290, 2796)
 
 class OfflineScreens(unittest.TestCase):
     def test_the_test_and_the_export_name_the_same_screens(self):
-        self.assertEqual(tuple(re.findall(r'shot\("([^"]+)"\)', SWIFT)), NAMES)
+        self.assertEqual(tuple(re.findall(r'"(\d\d-[a-z-]+)"', SWIFT)), NAMES)
 
     def test_nothing_reaches_a_server(self):
         self.assertIn('launchEnvironment["V13_MANAGER_BASE_URL"] = "offline-screens"', SWIFT)
