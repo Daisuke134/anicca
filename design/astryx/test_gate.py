@@ -33,6 +33,7 @@ struct Good: View {
 }
 """
 PAGE = "<html><head>{head}</head><body><p{attr}>Hello</p></body></html>\n"
+LINK = '<link rel="stylesheet" href="anicca.tokens.css"><style>p{color:var(--color-text-primary);margin:var(--spacing-4) 0}</style>'
 PINS = {"react-dom": "19.2.0", "@astryxdesign/core": "0.7.35"}
 
 
@@ -131,6 +132,14 @@ class Gate(unittest.TestCase):
         self.write("site/new.html", PAGE.format(head="<style>p{color:var(--color-brand)}</style>", attr=""))
         self.stops("new screen that does not use Astryx")
 
+    def test_words_that_push_people(self) -> None:
+        for number, text in enumerate(("Last chance to join", "Don’t break your streak!", "Only 3 left", "Offer ends tonight",
+                                       "No thanks, I don't want to feel better", "期間限定の早割り価格", "連続記録が途切れます")):
+            self.write(f"site/{number}.html", PAGE.format(head=LINK, attr="").replace("Hello", text))
+        self.write("App/ja.lproj/Localizable.strings", '"a" = "お見逃しなく";\n')
+        code, out = self.gate("--base", "main")
+        self.assertEqual((code, out.count("words that push people")), (1, 8), out)
+
     def test_reason_too_short_to_mean_anything(self) -> None:
         self.write("site/old.html", PAGE.format(head="<style>p{color:#123456;margin:17px}</style>\n<!-- astryx-exception: brand -->\n<hr style='color:#f00'>", attr=""))
         self.stops("#f00")
@@ -145,8 +154,7 @@ class Gate(unittest.TestCase):
         self.passes("files=1")
 
     def test_page_on_astryx(self) -> None:
-        head = '<link rel="stylesheet" href="anicca.tokens.css"><style>p{color:var(--color-text-primary);margin:var(--spacing-4) 0}</style>'
-        self.write("site/new.html", PAGE.format(head=head, attr=""))
+        self.write("site/new.html", PAGE.format(head=LINK, attr=""))
         self.passes("files=1")
 
     def test_react_screen_on_astryx(self) -> None:
@@ -171,6 +179,13 @@ class Gate(unittest.TestCase):
     def test_recorded_reason_for_a_file(self) -> None:
         self.write(APP + "Leaf.swift", "// astryx-exception-file: hand-drawn leaf, the numbers are the drawing\n" + OLD_SCREEN.replace("Old", "Leaf"))
         self.passes("hand-drawn leaf")
+
+    def test_words_that_only_sound_like_pushing(self) -> None:
+        text = ("No need to hurry. Your trial ends on 31 December. You practiced 3 days in a row. "
+                "iOSで期間限定の許可 今だけに気づく いつでもやめられます")
+        self.write("site/new.html", PAGE.format(head=LINK, attr="").replace("Hello", text))
+        self.write("App/ja.lproj/Localizable.strings", f'"a" = "{text}";\n')
+        self.passes("files=2")
 
     def test_words_that_look_like_colors(self) -> None:
         self.write("site/old.html", PAGE.format(head="<style>p{color:#123456;margin:17px}</style>\n<p>See PR #803 and #1412. Note: Order #123456</p>"
@@ -230,7 +245,9 @@ class Gate(unittest.TestCase):
         git = ["git", "-C", str(tree)]
         subprocess.run([*git, "add", "-A"], check=True)
         subprocess.run([*git, "commit", "-qm", "page"], check=True)
-        done = subprocess.run([*git, "push", "-q", "origin", "work"], capture_output=True, text=True)
+        # A push from a person's machine, also when this test itself runs in GitHub Actions.
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GITHUB_")}
+        done = subprocess.run([*git, "push", "-q", "origin", "work"], capture_output=True, text=True, env=env)
         self.assertNotEqual(done.returncode, 0)
         self.assertIn("#abcdef", done.stdout + done.stderr)
 

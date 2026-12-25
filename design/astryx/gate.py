@@ -9,6 +9,9 @@ Reads only the lines a change adds, so screens that already exist never fail.
 In GitHub Actions the base comes from the event. What each message means and what to use instead:
 DESIGN.md, "The check". Exit 0 = pass, 1 = fix or record a reason, 2 = the check could not run.
 
+It also stops words that rush, frighten or shame people (DESIGN.md, "A Buddhist company"), in screens and
+in the app's text files.
+
 When Astryx has no answer (a drawing, a brand asset, a platform rule), write the reason in the code:
   // astryx-exception: <reason>        on the line, or the line above
   // astryx-exception-file: <reason>   in the first 15 lines, for a whole file
@@ -31,6 +34,7 @@ MARKUP = {".html", ".htm", ".vue", ".svelte"}
 REACT = {".tsx", ".jsx"}
 SCRIPT = {".js", ".mjs", ".ts"}
 UNMAPPED = {".kt", ".dart"}
+WORDS = {".strings", ".xcstrings"}  # the words of the iPhone app
 WEB = STYLE | MARKUP | REACT | SCRIPT
 
 PALETTE = "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose"
@@ -46,7 +50,7 @@ COLOR_CSS = r"(?:--[\w-]+|(?:[\w-]+-)?color|background(?:-image)?|border(?:-(?:t
 COLOR_JS = r"(?:\w*[cC]olor|background(?:Image)?|border(?:Top|Right|Bottom|Left)?|outline|fill|stroke|boxShadow|textShadow)"
 SPACE_CSS = r"(?:padding|margin|gap|row-gap|column-gap)(?:-(?:top|right|bottom|left|inline|block)(?:-(?:start|end))?)?"
 
-COLOR, TYPE, SHAPE, GAP = "color", "text size", "corner", "spacing"
+COLOR, TYPE, SHAPE, GAP, PUSHY = "color", "text size", "corner", "spacing", "words that push people"
 SWIFT_RULES = [
     (COLOR, re.compile(r"\b(?:Color|UIColor)\(\s*(?:$|\.sRGB|\.displayP3|red:|white:|hue:|hex:|displayP3Red:)|(?<![\w(])red:\s*[\d.]+|#colorLiteral")),
     (COLOR, re.compile(rf"\bColor\.(?:{NAMED})\b|\.(?:foregroundStyle|foregroundColor|background|tint|fill|stroke)\([^)]{{0,300}}?(?<![\w)])\.(?:{NAMED})\b")),
@@ -62,6 +66,14 @@ WEB_RULES = [
     (SHAPE, re.compile(rf"(?<![\w-])border(?:-\w+-\w+)?-radius\s*:\s*{VALUE}(?<![\w.#-]){NUMBER}|\bborderRadius\s*[:=]\s*[{{'\"]*{NUMBER}|(?<![\w-])rounded(?:-\w+)?-\[\d")),
     (GAP, re.compile(rf"(?<![\w-]){SPACE_CSS}\s*:\s*{VALUE}{LENGTH}|\b(?:padding|margin|gap)\w*\s*:\s*['\"]?{NUMBER}(?:px|rem|em)?['\"]?\s*[,}}]|(?<![\w-])(?:[pm][trblxyse]?|gap)-\[\d")),
 ]
+# Words that push people by hurry, fear or shame. Only the plain cases; a reviewer looks for the rest.
+PRESSURE = re.compile(
+    r"\b(?:last chance|limited[- ]time (?:offer|deal|price|pricing|only|discount|release)|act (?:now|fast)|don['’]t miss out"
+    r"|hurry(?=!|,| up| before)|only \d+ (?:left|spots?|seats?)|(?:offer|deal|price|discount|sale) (?:ends|expires)"
+    r"|(?:lose|losing|break|breaking) your streak|no thanks, I (?:don['’]t|hate|prefer|['’]d rather)"
+    r"|última oportunidad|última chance|dernière chance|letzte chance)\b"
+    r"|期間限定(?!の許可)|本日限り|残りわずか|お急ぎ|お見逃しなく|ラストチャンス|最後のチャンス|まもなく終了"
+    r"|今だけの?(?:お得|特別|価格|割引|限定|無料)|連続記録が(?:途切|消え|失)", re.I)
 HREF = re.compile(r"""(?:href|id|for|data-[\w-]+|aria-[\w-]+)=["'{]*#[\w-]*|url\(#[\w-]+\)""")
 RAW_PART = re.compile(r"<(button|input|select|textarea|dialog)\b")
 VARIABLE = re.compile(r"var\(\s*(--[\w-]+)")
@@ -80,6 +92,7 @@ FIX = {
     TYPE: "use a text role: var(--text-…-size) or AstryxTokens.font.…",
     SHAPE: "use a corner role: var(--radius-…) or AstryxTokens.radius.…",
     GAP: "use a spacing step: var(--spacing-…) or AstryxTokens.space.…",
+    PUSHY: "say what is true and let them choose (DESIGN.md, \"A Buddhist company\")",
 }
 
 
@@ -140,7 +153,7 @@ def is_ui(path: str, config: dict) -> bool:
         return False
     if suffix in SCRIPT:  # most scripts draw nothing; the folders that do are listed
         return any(fnmatch.fnmatch(path, pattern) for pattern in config["scripts_that_draw"])
-    return suffix == ".swift" or suffix in WEB or suffix in UNMAPPED
+    return suffix == ".swift" or suffix in WEB or suffix in UNMAPPED or suffix in WORDS
 
 
 def changes(repo: Path, base: str, head: str | None):
@@ -269,10 +282,11 @@ def check(repo: Path, base: str, head: str | None, config: dict) -> tuple[list[s
                 problems.append(f"{path}: this kind of screen has no row in DESIGN.md yet. Add the row, and {suffix} "
                                 "to kinds_with_a_row in design/astryx/gate.json.")
             continue
-        if added[path][0] and suffix not in SCRIPT and (draws is None or draws.search(whole)) and not uses_astryx(whole, tokens):
+        if added[path][0] and suffix not in SCRIPT | WORDS and (draws is None or draws.search(whole)) and not uses_astryx(whole, tokens):
             if suffix not in REACT or "className" in whole or "style=" in whole:
                 problems.append(f"{path}: new screen that does not use Astryx. See the row for this kind of screen in DESIGN.md.")
-        rules = SWIFT_RULES if suffix == ".swift" else WEB_RULES
+        rules = SWIFT_RULES if suffix == ".swift" else [] if suffix in WORDS else WEB_RULES
+        rules = [*rules, (PUSHY, PRESSURE)]
         parts = suffix in REACT and app_uses_astryx(repo, head, path)
         code = without_comments(rows, suffix)
         # Editing the words on an old line keeps its old values; only values the change brings in count.
@@ -297,7 +311,8 @@ def check(repo: Path, base: str, head: str | None, config: dict) -> tuple[list[s
                 continue
             for kind, typed in found.items():
                 fix = FIX.get(kind, "use the Astryx component (npx astryx search)")
-                problems.append(f"{path}:{number}: {kind} typed by hand ({typed[:60]}); {fix}")
+                what = kind if kind == PUSHY else f"{kind} typed by hand"
+                problems.append(f"{path}:{number}: {what} ({typed[:60]}); {fix}")
     return problems, exceptions, seen
 
 

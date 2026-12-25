@@ -3,29 +3,29 @@
  * var(--radius-…) and var(--text-…). React screens use dist/anicca-web.css with Astryx components. */
 :root {
   color-scheme: light dark;
-  --color-accent: light-dark(#0064D4, #4B93FF);
-  --color-accent-muted: light-dark(#E5F0FC, #1B2B42);
-  --color-on-accent: light-dark(#FFFFFF, #111112);
+  --color-accent: #E6A23C;
+  --color-accent-muted: light-dark(#FBE9CB, #44321A);
+  --color-on-accent: #1F212B;
   --color-neutral: light-dark(#0000000F, #ffffff1A);
-  --color-background-surface: light-dark(#FFFFFF, #1A1A1D);
-  --color-background-body: light-dark(#FCFCFC, #111112);
+  --color-background-surface: light-dark(#FFFFFF, #1A241D);
+  --color-background-body: light-dark(#FEF9F1, #121A15);
   --color-overlay: light-dark(#00000080, #000000CC);
   --color-overlay-hover: light-dark(#0000000D, #ffffff0D);
   --color-overlay-pressed: light-dark(#0000001A, #ffffff1A);
-  --color-background-muted: light-dark(#F3F2ED, #1A1A1D);
-  --color-text-primary: light-dark(#111112, #FCFCFC);
-  --color-text-secondary: light-dark(#444950, #A8ADB5);
+  --color-background-muted: light-dark(#F6F0E5, #1A241D);
+  --color-text-primary: light-dark(#1F212B, #F1F4EC);
+  --color-text-secondary: light-dark(#606370, #A9B0A6);
   --color-text-disabled: light-dark(#919191, #525252);
-  --color-text-accent: light-dark(#0064D4, #4B93FF);
+  --color-text-accent: light-dark(#8A4F12, #F0BC6B);
   --color-on-dark: #ffffff;
   --color-on-light: #111111;
-  --color-icon-accent: light-dark(#0064D4, #4B93FF);
-  --color-icon-primary: light-dark(#111112, #FCFCFC);
-  --color-icon-secondary: light-dark(#5D6C7B, #A8ADB5);
+  --color-icon-accent: light-dark(#8A4F12, #F0BC6B);
+  --color-icon-primary: light-dark(#1F212B, #F1F4EC);
+  --color-icon-secondary: light-dark(#606370, #A9B0A6);
   --color-icon-disabled: light-dark(#919191, #525252);
-  --color-background-card: light-dark(#F5F5F7, #1A1A1D);
-  --color-background-popover: light-dark(#FFFFFF, #1A1A1D);
-  --color-background-inverted: light-dark(#111112, #FCFCFC);
+  --color-background-card: light-dark(#FFFFFF, #1F2A22);
+  --color-background-popover: light-dark(#FFFFFF, #1F2A22);
+  --color-background-inverted: light-dark(#1B3B2B, #F1F4EC);
   --color-background-error-inverted: light-dark(#af1320, #be4e49);
   --color-info: light-dark(#0074e2, #6d9cfe);
   --color-info-muted: light-dark(#b9d7ff, #88bcff3D);
@@ -57,7 +57,7 @@
   --color-on-error-muted: light-dark(#76000c, #ffaea7);
   --color-border: light-dark(#1F212B1F, #FFFFFF1F);
   --color-border-emphasized: light-dark(#1F212B33, #FFFFFF33);
-  --color-border-control: light-dark(#80868E, #7C828A);
+  --color-border-control: light-dark(#858075, #7E8A80);
   --color-skeleton: light-dark(#d4d4d4, #525252);
   --color-track: light-dark(#c6c6c6, #5e5e5e);
   --color-shadow: light-dark(#0000001A, #0000004D);
@@ -123,7 +123,7 @@
   --border-width: 1px;
   --focus-outline-width: 2px;
   --focus-outline-style: solid;
-  --focus-outline-color: light-dark(#0064D4, #4B93FF);
+  --focus-outline-color: light-dark(#B0681A, #F0BC6B);
   --focus-outline-offset: 3px;
   --radius-none: 0px;
   --radius-inner: 8px;
@@ -136,8 +136,8 @@
   --shadow-low: 0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 25%)), 0 4px 8px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 40%)), inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 8%));
   --shadow-med: 0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 35%)), 0 4px 12px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 50%)), inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 12%));
   --shadow-high: 0 4px 6px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 50%)), 0 12px 24px light-dark(oklch(0 0 0 / 15%), oklch(0 0 0 / 70%)), inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 15%));
-  --shadow-inset-hover: inset 0px 0px 0px 2px #2E8B574D;
-  --shadow-inset-selected: inset 0px 0px 0px 2px #2E8B5780;
+  --shadow-inset-hover: inset 0px 0px 0px 2px #B0681A4D;
+  --shadow-inset-selected: inset 0px 0px 0px 2px #B0681A80;
   --shadow-inset-success: inset 0px 0px 0px 2px #2f7d334D;
   --shadow-inset-warning: inset 0px 0px 0px 2px #f8d36a4D;
   --shadow-inset-error: inset 0px 0px 0px 2px #de47454D;
@@ -157,7 +157,7 @@
   --ease-exit: cubic-bezier(0.3, 0, 0.6, 0.6);
   --font-family-body: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
   --font-family-code: ui-monospace, "SF Mono", Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  --font-family-heading: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  --font-family-heading: Georgia, "Hiragino Mincho ProN", "Noto Serif JP", "Times New Roman", serif;
   --font-size-4xs: 0.3125rem;
   --font-size-3xs: 0.4375rem;
   --font-size-2xs: 0.5rem;
@@ -274,7 +274,7 @@
   --color-data-gray-1: #e2e2e2;
   --astryx-theme-neutral-color-status-fill-accent: light-dark(#0074e2, #6d9cfe);
   --anicca-color-accent-edge: transparent;
-  --anicca-color-selected-border: light-dark(#0064D4, #4B93FF);
-  --anicca-color-heading: light-dark(#111112, #FCFCFC);
+  --anicca-color-selected-border: light-dark(#B0681A, #F0BC6B);
+  --anicca-color-heading: light-dark(#1B3B2B, #F1F4EC);
   --anicca-size-touch: 44px;
 }

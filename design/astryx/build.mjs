@@ -163,11 +163,11 @@ ${['fast', 'medium', 'slow'].map((d) => `    static let ${d}: Double = ${parseFl
   /// Astryx's text roles on Apple's text styles, so words grow with the person's text size.
   /// The pairs are the ones Astryx's own CSS uses (--_dynamic-type-*).
   enum font {
-    static let display = Font.largeTitle
-    static let heading1 = Font.title.weight(.semibold)
-    static let heading2 = Font.title2.weight(.semibold)
-    static let heading3 = Font.title3.weight(.semibold)
-    static let heading4 = Font.headline
+    static let display = Font.system(.largeTitle, design: .serif)
+    static let heading1 = Font.system(.title, design: .serif, weight: .semibold)
+    static let heading2 = Font.system(.title2, design: .serif, weight: .semibold)
+    static let heading3 = Font.system(.title3, design: .serif, weight: .semibold)
+    static let heading4 = Font.system(.headline, design: .serif)
     static let body = Font.body
     static let label = Font.body.weight(.medium)
     static let supporting = Font.footnote
