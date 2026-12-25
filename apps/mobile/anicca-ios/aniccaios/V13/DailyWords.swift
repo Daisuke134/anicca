@@ -175,13 +175,11 @@ struct DailyWordsView: View {
     @State private var authorization: UNAuthorizationStatus?
     @State private var saving = false
     private let generation = AppState.shared.chatGeneration
-    private let onDone: () -> Void
 
-    @MainActor init(onDone: @escaping () -> Void = {}) {
+    @MainActor init() {
         let plan = DailyWordPlan.current ?? DailyWordPlan()
         _theme = State(initialValue: plan.theme)
         _minutes = State(initialValue: plan.minutes)
-        self.onDone = onDone
     }
 
     private var plan: DailyWordPlan { DailyWordPlan(theme: theme, minutes: minutes) }
@@ -222,7 +220,6 @@ struct DailyWordsView: View {
         authorization = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
         guard granted else { return }   // 許可がないときは画面を残し、設定への行き方を見せる
         ReminderPlanner.scheduleNextDays()
-        onDone()
         dismiss()
     }
 
@@ -338,58 +335,5 @@ struct DailyWordsView: View {
             }
         }
         .accessibilityIdentifier("v13-daily")
-    }
-}
-
-/// まだ選んでいない人に、チャットの中で一度だけ案内する。閉じたら出さない。
-enum DailyWordsInvite {
-    private static let closedKey = "v13.dailyWords.inviteClosed"
-
-    @MainActor static func shouldShow(_ defaults: UserDefaults = .standard) -> Bool {
-        !defaults.bool(forKey: closedKey) && DecisionRecorder.shared.account() != nil && DailyWordPlan.current == nil
-    }
-
-    static func close(_ defaults: UserDefaults = .standard) { defaults.set(true, forKey: closedKey) }
-}
-
-struct DailyWordsInviteCard: View {
-    let onOpen: () -> Void
-    let onClose: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top) {
-                Text(L10n.t6(
-                    ja: "毎日、あなたの気がかりに合わせたひとことを届けましょうか。",
-                    en: "Shall I send you a word each day, matched to what is on your mind?",
-                    es: "¿Te envío cada día unas palabras según lo que te preocupa?",
-                    fr: "Veux-tu recevoir chaque jour un mot selon ce qui te préoccupe ?",
-                    de: "Soll ich dir jeden Tag ein Wort schicken, passend zu dem, was dich beschäftigt?",
-                    ptBR: "Quer receber todo dia uma mensagem conforme o que preocupa você?"))
-                    .font(.subheadline.bold())
-                    .foregroundStyle(Theme.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                Button(action: onClose) {
-                    Image(systemName: "xmark").font(.caption.bold()).foregroundStyle(Theme.grey)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(L10n.t6(ja: "閉じる", en: "Close", es: "Cerrar", fr: "Fermer", de: "Schließen", ptBR: "Fechar"))
-                .accessibilityIdentifier("v13-daily-invite-close")
-            }
-            Button(action: onOpen) {
-                Text(L10n.t6(ja: "テーマと時刻を選ぶ", en: "Choose a theme and time", es: "Elegir tema y hora",
-                             fr: "Choisir le thème et l’heure", de: "Thema und Uhrzeit wählen", ptBR: "Escolher tema e horário"))
-                    .font(.subheadline.bold())
-            }
-            .buttonStyle(ChunkyButtonStyle())
-            .accessibilityIdentifier("v13-daily-invite-open")
-        }
-        .padding(12)
-        .background(Theme.card)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.edge, lineWidth: 1))
     }
 }

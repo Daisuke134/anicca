@@ -320,7 +320,8 @@ final class OfflineScreensTests: XCTestCase {
         tap("v13-practice-open-chat")
 
         // Daily words, without saving
-        tap("v13-daily-invite-open")
+        tap("v13-menu-button")
+        tap("v13-menu-daily")
         XCTAssertTrue(element("v13-daily-theme-anger").waitForExistence(timeout: 10), "Daily words did not open.")
         shot("20-daily-words")
         tap("v13-daily-theme-anger")
@@ -329,6 +330,8 @@ final class OfflineScreensTests: XCTestCase {
         reveal(element("v13-daily-close"))
         tap("v13-daily-close")
         XCTAssertTrue(element("v13-daily").waitForNonExistence(timeout: 15), "Daily preview did not close.")
+        tap("v13-menu-close")
+        XCTAssertTrue(element("v13-menu-close").waitForNonExistence(timeout: 10), "The menu did not close.")
 
         // Every picture is taken. Now check that the history counts only what was entered.
         tap("v13-tab-2")

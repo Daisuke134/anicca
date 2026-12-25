@@ -657,9 +657,6 @@ struct ChatView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: ReminderPlanner.openChat)) { _ in showOpenedWord() }
         .sheet(isPresented: $showGate, onDismiss: { V13Analytics.tabViewed(0) }) { gateSheet }
-        .sheet(isPresented: $showDailyWords) {
-            DailyWordsView { performMotion { showDailyInvite = false } }
-        }
         .sheet(isPresented: $showMenu, onDismiss: { V13Analytics.tabViewed(0) }) {
             V13MenuSheet(onOpenPro: { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showGate = true } })
                 .analyticsScreen(.v13Menu, flowID: "v13-chat-sheet")
@@ -692,7 +689,6 @@ struct ChatView: View {
             showOpenedWord()
             refreshPractice(offer: true)
             crisisMessageID = messages.last { $0.fromUser && $0.isComedy != true && CrisisSupport.matches($0.text) }?.id
-            showDailyInvite = DailyWordsInvite.shouldShow()
             showFeedbackInvite = FeedbackInvite.shouldShowCard()
             showClingingSurvey = ClingingSurvey.shouldShowCard()
             ReminderPlanner.scheduleNextDays()
@@ -708,11 +704,8 @@ struct ChatView: View {
     @State private var limitNoticeID: UUID?
     @State private var showMenu = false
     @State private var showInterview = false
-    // 毎日のひとことをまだ選んでいない人への案内 (DailyWords.swift)
-    @State private var showDailyInvite = false
     // 相談先の案内は、いちばん新しい該当の発言の下に1枚だけ出す (CrisisSupport.swift)
     @State private var crisisMessageID: UUID?
-    @State private var showDailyWords = false
     // 使い始めて数日の人に一度だけ「感想を聞かせて」をお願いする (FeedbackInvite.swift)
     @State private var showFeedbackInvite = false
     // 7日間利用後に一度だけBoba式3問執着軽減サーベイを尋ねる (ClingingSurvey.swift)
@@ -729,12 +722,7 @@ struct ChatView: View {
         UserDefaults.standard.set(UserDefaults.standard.integer(forKey: k) + 1, forKey: k)
     }
     @ViewBuilder private var invitations: some View {
-        if showDailyInvite {
-            DailyWordsInviteCard(onOpen: { focused = false; showDailyWords = true }, onClose: {
-                DailyWordsInvite.close()
-                performMotion { showDailyInvite = false }
-            })
-        } else if showFeedbackInvite {
+        if showFeedbackInvite {
             FeedbackInviteCard(showSheet: $showFeedbackSheet) {
                 showFeedbackSheet = false
                 FeedbackInvite.close()
@@ -1141,7 +1129,7 @@ struct ChatView: View {
 
     private var chatInFront: Bool {
         active && chatPresented && scenePhase == .active &&
-            !showGate && !showVoice && !showMenu && !showInterview && !showDailyWords &&
+            !showGate && !showVoice && !showMenu && !showInterview &&
             !showFeedbackSheet && !showSurveySheet
     }
 

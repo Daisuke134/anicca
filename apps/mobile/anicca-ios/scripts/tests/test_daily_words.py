@@ -64,6 +64,11 @@ class DailyWords(unittest.TestCase):
         self.assertLess(save.index("plan.save(for: owner)"), save.index("requestAuthorizationIfNeeded()"))
         self.assertLess(save.index("guard granted"), save.index("scheduleNextDays()"))
 
+    def test_chat_never_asks_the_person_to_choose(self):
+        chat = (V13 / "ChatView.swift").read_text()
+        self.assertNotIn("DailyWordsInvite", chat + self.swift)
+        self.assertNotIn("DailyWordsView", chat)
+
 
 class CrisisHelp(unittest.TestCase):
     def test_help_is_on_device_and_never_behind_the_free_limit(self):
