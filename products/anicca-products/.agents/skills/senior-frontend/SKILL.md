@@ -3,6 +3,8 @@ name: senior-frontend
 description: Comprehensive frontend development skill for building modern, performant web applications using ReactJS, NextJS, TypeScript, Tailwind CSS. Includes component scaffolding, performance optimization, bundle analysis, and UI best practices. Use when developing frontend features, optimizing performance, implementing UI/UX designs, managing state, or reviewing frontend code.
 ---
 
+> **Anicca screens use Astryx first.** Take components, colors, text sizes, corners and spacing from [Astryx](https://github.com/meta/astryx) the way [DESIGN.md](https://github.com/Daisuke134/anicca/blob/main/DESIGN.md) says. Use this skill for ideas and review. Where it names its own values or component library, Astryx wins.
+
 # Senior Frontend
 
 Complete toolkit for senior frontend with modern tools and best practices.

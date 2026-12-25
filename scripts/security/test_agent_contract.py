@@ -17,7 +17,7 @@ HYPERFRAMES = Path("skills/video/hyperframes/capafy-o13-review")
 
 class AgentContractTests(unittest.TestCase):
     def run_gate(self, root: Path) -> subprocess.CompletedProcess[str]:
-        environment = {key: value for key, value in os.environ.items() if key != "LIFE_MANAGER_REPO"}
+        environment = {key: value for key, value in os.environ.items() if key != "LIFE_MANAGER_REPO" and not key.startswith("GITHUB_")}
         return subprocess.run(
             ["bash", str(SCRIPT), str(root)],
             capture_output=True,
@@ -37,12 +37,16 @@ Use Astra Advisor orchestration when available.
 Use Ponytail for the smallest implementation.
 Remove that exact worktree without force.
 Before branching run python3 -m models.manager.simulation.fleet_overlap --check <path>.
+UI changes use Astryx; run python3 design/astryx/gate.py.
 """,
             encoding="utf-8",
         )
         overlap = root / "models" / "manager" / "simulation" / "fleet_overlap.py"
         overlap.parent.mkdir(parents=True)
         overlap.write_text("# R-15 overlap preflight\n", encoding="utf-8")
+        gate = root / "design" / "astryx" / "gate.py"
+        gate.parent.mkdir(parents=True)
+        gate.write_text("# Astryx check\n", encoding="utf-8")
         (root / "CLAUDE.md").write_text("@AGENTS.md\n", encoding="utf-8")
         control_room = root / CONTROL_ROOM
         control_room.parent.mkdir(parents=True)
@@ -86,6 +90,39 @@ Before branching run python3 -m models.manager.simulation.fleet_overlap --check 
             result = self.run_gate(root)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("R-15 overlap preflight module missing", result.stderr)
+        finally:
+            shutil.rmtree(root)
+
+    def test_missing_astryx_rule_fails(self):
+        root = self.fixture()
+        try:
+            agents = root / "AGENTS.md"
+            agents.write_text(agents.read_text(encoding="utf-8").replace("design/astryx/gate.py", ""), encoding="utf-8")
+            result = self.run_gate(root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Astryx design rule missing", result.stderr)
+        finally:
+            shutil.rmtree(root)
+
+    def test_ui_change_without_astryx_fails(self):
+        root = self.fixture()
+        try:
+            shutil.copy(ROOT / "design/astryx/gate.py", root / "design/astryx/gate.py")
+            shutil.copy(ROOT / "design/astryx/gate.json", root / "design/astryx/gate.json")
+
+            def git(*args):
+                subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                                "-c", "commit.gpgsign=false", *args], check=True, capture_output=True)
+
+            git("init", "-q", "-b", "main")
+            git("add", "-A")
+            git("commit", "-qm", "start")
+            result = self.run_gate(root)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            (root / "page.html").write_text("<body style='color:#123456'>Hello</body>\n", encoding="utf-8")
+            result = self.run_gate(root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("a UI change does not use Astryx", result.stderr)
         finally:
             shutil.rmtree(root)
 

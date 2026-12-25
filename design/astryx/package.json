@@ -1,0 +1,22 @@
+{
+  "name": "@anicca/astryx-theme",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Anicca's Astryx themes and the token files every surface reads.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "astryx": "astryx",
+    "build": "node build.mjs",
+    "check": "node build.mjs --check"
+  },
+  "devDependencies": {
+    "@astryxdesign/cli": "0.7.35",
+    "@astryxdesign/core": "0.7.35",
+    "@astryxdesign/theme-neutral": "0.7.35",
+    "@stylexjs/stylex": "0.19.0",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  }
+}

@@ -95,11 +95,13 @@ Dais "want/think/feel" — only following the researched answer counts (= HARD R
 
 3 か所同期: ① ここ (project) ② global `~/.claude/CLAUDE.md` HARD RULE 0.37 ③ memory `feedback_vsdd_default_engineering_method`. [[feedback_superpowers_is_hard_rule_zero]]
 
-## HARD RULE 0.38 — FRONTEND = 必ず taste skill を使う (Dais 2026-06-18)
+## HARD RULE 0.38 — UI・UX = 必ず Astryx を使う (成田さん 2026-12-25)
 
-**Dais verbatim**: "whenever you write frontend ... you use this skill" — `npx skills add https://github.com/Leonxlnx/taste-skill`（= 既設の `gpt-tasteskill` / name `gpt-taste`）。
+すべての画面（iPhone アプリ、Webサイト、Webアプリ、拡張機能、ゲーム）を **[Astryx](https://github.com/meta/astryx)**（Meta が公開している無料のデザインシステム。画面の部品と、色・文字・余白・動きのルールの一式）で作る。書く前に [DESIGN.md](https://github.com/Daisuke134/anicca/blob/main/DESIGN.md) で、その種類の画面での使い方を読む。React の部品をそのまま使えない画面の扱いもそこにある。
 
-★ 任意の frontend / UI を書く・直す前に **必ず `Skill` で `gpt-tasteskill` を起動** ★（AWWWARDS級: Python乱択でレイアウト固定回避・AIDA・2-3行 hero・gapless bento・GSAP/motion・cheap meta-label 禁止・section大余白）。書いた後は **出力 UI を実ブラウザ(agent-browser/camofox)で検証**（taste 基準 + VSDD §17）。「文字だけ並べた UI」= 違反。landing(`apps/landing`)・mobile・any web 全部対象。3か所同期: ここ + global CLAUDE.md + memory `feedback_frontend_always_taste_skill`。
+PR の前に `python3 design/astryx/gate.py`。色・文字サイズ・角丸・余白の手打ちと、Astryx を使わない新しい画面を止める。使えない理由があるときはコードに `astryx-exception: 理由` と書く。書いた後は実際の画面を開いて確かめる（VSDD §17）。
+
+2026-06-18 の「frontend は taste skill を使う」（`gpt-tasteskill`）は、構成の案を出すときに使ってよい。部品・色・文字・余白・動きが Astryx と食い違うときは Astryx に従う。
 
 ## 根本原則
 
