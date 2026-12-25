@@ -7,8 +7,8 @@ import UIKit
 
 enum AstryxTokens {
   enum color {
-    static let accent = dynamic(0x58CC02FF, 0x58CC02FF)  // --color-accent
-    static let accentMuted = dynamic(0xE6F6D8FF, 0x24401FFF)  // --color-accent-muted
+    static let accent = dynamic(0xE6A23CFF, 0xE6A23CFF)  // --color-accent
+    static let accentMuted = dynamic(0xFBE9CBFF, 0x44321AFF)  // --color-accent-muted
     static let onAccent = dynamic(0x1F212BFF, 0x1F212BFF)  // --color-on-accent
     static let neutral = dynamic(0x0000000F, 0xFFFFFF1A)  // --color-neutral
     static let backgroundSurface = dynamic(0xFFFFFFFF, 0x1A241DFF)  // --color-background-surface
@@ -20,10 +20,10 @@ enum AstryxTokens {
     static let textPrimary = dynamic(0x1F212BFF, 0xF1F4ECFF)  // --color-text-primary
     static let textSecondary = dynamic(0x606370FF, 0xA9B0A6FF)  // --color-text-secondary
     static let textDisabled = dynamic(0x919191FF, 0x525252FF)  // --color-text-disabled
-    static let textAccent = dynamic(0x1F7A4AFF, 0x8FD98AFF)  // --color-text-accent
+    static let textAccent = dynamic(0x8A4F12FF, 0xF0BC6BFF)  // --color-text-accent
     static let onDark = dynamic(0xFFFFFFFF, 0xFFFFFFFF)  // --color-on-dark
     static let onLight = dynamic(0x111111FF, 0x111111FF)  // --color-on-light
-    static let iconAccent = dynamic(0x1F7A4AFF, 0x8FD98AFF)  // --color-icon-accent
+    static let iconAccent = dynamic(0x8A4F12FF, 0xF0BC6BFF)  // --color-icon-accent
     static let iconPrimary = dynamic(0x1F212BFF, 0xF1F4ECFF)  // --color-icon-primary
     static let iconSecondary = dynamic(0x606370FF, 0xA9B0A6FF)  // --color-icon-secondary
     static let iconDisabled = dynamic(0x919191FF, 0x525252FF)  // --color-icon-disabled
@@ -106,8 +106,8 @@ enum AstryxTokens {
     static let borderYellow = dynamic(0xE3C36CFF, 0xC29900FF)  // --color-border-yellow
     static let iconYellow = dynamic(0x4B3900FF, 0xE2B623FF)  // --color-icon-yellow
     static let textYellow = dynamic(0x4B3900FF, 0xEEC448FF)  // --color-text-yellow
-    static let accentEdge = dynamic(0x58A700FF, 0x58A700FF)  // --anicca-color-accent-edge
-    static let selectedBorder = dynamic(0x2E8B57FF, 0x8FD98AFF)  // --anicca-color-selected-border
+    static let accentEdge = dynamic(0xB0681AFF, 0xB0681AFF)  // --anicca-color-accent-edge
+    static let selectedBorder = dynamic(0xB0681AFF, 0xF0BC6BFF)  // --anicca-color-selected-border
     static let heading = dynamic(0x1B3B2BFF, 0xF1F4ECFF)  // --anicca-color-heading
 
     private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -163,13 +163,22 @@ enum AstryxTokens {
   /// Astryx's text roles on Apple's text styles, so words grow with the person's text size.
   /// The pairs are the ones Astryx's own CSS uses (--_dynamic-type-*).
   enum font {
-    static let display = Font.largeTitle
-    static let heading1 = Font.title.weight(.semibold)
-    static let heading2 = Font.title2.weight(.semibold)
-    static let heading3 = Font.title3.weight(.semibold)
-    static let heading4 = Font.headline
+    static var display: Font { heading(.largeTitle, .regular) }
+    static var heading1: Font { heading(.title1, .semibold) }
+    static var heading2: Font { heading(.title2, .semibold) }
+    static var heading3: Font { heading(.title3, .semibold) }
+    static var heading4: Font { heading(.headline, .semibold) }
     static let body = Font.body
     static let label = Font.body.weight(.medium)
     static let supporting = Font.footnote
+
+    /// Apple's serif for Latin letters and Mincho for Japanese, which the serif design alone doesn't give.
+    private static func heading(_ style: UIFont.TextStyle, _ weight: UIFont.Weight) -> Font {
+      let base = UIFontDescriptor.preferredFontDescriptor(withTextStyle: style)
+        .addingAttributes([.traits: [UIFontDescriptor.TraitKey.weight: weight]])
+      let mincho = UIFontDescriptor(name: weight == .regular ? "HiraMinProN-W3" : "HiraMinProN-W6", size: 0)
+      let serif = (base.withDesign(.serif) ?? base).addingAttributes([.cascadeList: [mincho]])
+      return Font(UIFont(descriptor: serif, size: 0))
+    }
   }
 }

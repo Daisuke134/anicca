@@ -1350,6 +1350,7 @@ struct ReplyBenefitView: View {
                 es: "Enviar valoración para investigación", fr: "Envoyer cet avis pour la recherche",
                 de: "Bewertung für die Forschung senden", ptBR: "Enviar avaliação para pesquisa"))
                 .font(.headline)
+                .foregroundStyle(AstryxTokens.color.onAccent)
                 .padding(12)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(selection == nil ? Theme.edge : Theme.greenBright, in: RoundedRectangle(cornerRadius: 14))

@@ -45,7 +45,7 @@ struct PaywallBody: View {
                     }
                     .padding(10)
                     .frame(maxWidth: .infinity)
-                    .background(Theme.green.opacity(0.12))
+                    .background(Theme.greenBright.opacity(0.2))
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
                 .padding(16)

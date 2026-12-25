@@ -276,7 +276,7 @@ struct PaywallVariantBView: View {
             Button { purchase() } label: {
                 Group {
                     if isPurchasing {
-                        ProgressView().tint(.white)
+                        ProgressView().tint(AstryxTokens.color.onAccent)
                     } else {
                         Text(String(localized: selectedPackage?.packageType == .lifetime
                             ? "paywall_cta_lifetime"

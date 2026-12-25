@@ -320,7 +320,7 @@ struct V13ClingingSurveySheet: View {
                              es: "Guardar solo en este dispositivo", fr: "Enregistrer sur cet appareil uniquement",
                              de: "Nur auf diesem Gerät speichern", ptBR: "Salvar só neste dispositivo"))
                     .font(.headline)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(canSubmit ? AstryxTokens.color.onAccent : AstryxTokens.color.onDark)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 13)
                     .background(canSubmit ? Theme.greenBright : Theme.grey)
@@ -371,7 +371,7 @@ struct V13ClingingSurveySheet: View {
                     } label: {
                         Text(label(item))
                             .font(.caption.bold())
-                            .foregroundStyle(active ? .white : Theme.ink)
+                            .foregroundStyle(Theme.ink)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
                             .padding(.horizontal, 8)
@@ -465,7 +465,7 @@ struct ClingingSurveyCard: View {
             } label: {
                 Text(L10n.t("3問に答える", "Answer 3 questions"))
                     .font(.subheadline.bold())
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AstryxTokens.color.onAccent)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 9)
                     .background(Theme.greenBright)

@@ -109,7 +109,7 @@ struct PaywallEntryStepView: View {
                 Text(sub).font(.system(size: 13)).foregroundStyle(Theme.grey)
             }
             .frame(maxWidth: .infinity, alignment: .leading).padding(18)
-            .background(RoundedRectangle(cornerRadius: 16).fill(selected ? Theme.green.opacity(0.12) : .white))
+            .background(RoundedRectangle(cornerRadius: 16).fill(selected ? Theme.greenBright.opacity(0.2) : .white))
             .overlay(RoundedRectangle(cornerRadius: 16).stroke(selected ? Theme.green : Theme.edge, lineWidth: selected ? 3 : 2))
             .overlay(alignment: .topTrailing) {
                 if let badge {
@@ -193,7 +193,7 @@ struct PaywallReminderStepView: View {
                 Text(PaywallIntro.dayLabel(daysBefore: d)).font(.system(size: 17, weight: .bold)).foregroundStyle(Theme.ink)
             }
             .padding(18)
-            .background(RoundedRectangle(cornerRadius: 16).fill(selected ? Theme.green.opacity(0.12) : .white))
+            .background(RoundedRectangle(cornerRadius: 16).fill(selected ? Theme.greenBright.opacity(0.2) : .white))
             .overlay(RoundedRectangle(cornerRadius: 16).stroke(selected ? Theme.green : Theme.edge, lineWidth: selected ? 3 : 2))
         }
         .buttonStyle(.plain).accessibilityIdentifier("paywall-reminder-\(d)")
