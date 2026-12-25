@@ -36,6 +36,19 @@ python3 -m pytest -q apps/mobile/anicca-ios/scripts/tests/test_store_keywords.py
 
 `aso_keyword_carry.py`（anicca-ops）は `meditation` や `瞑想` が消えたと知らせる。サブタイトルに残っているので意図どおり。英語の `reflection` は `buddha`、`dharma`、`letting go` に場所を譲った。
 
+## 編集できる時にすぐ入れる手順
+
+[App Store Connect CLI](https://github.com/rorkai/App-Store-Connect-CLI) の `localizations upload` を使う。`next/` のファイルには `keywords` しか入っていないので、ほかの欄は送らない。`VERSION_ID` は、編集できる状態の版の ID。
+
+```sh
+python3 apps/mobile/anicca-ios/scripts/store_keywords.py docs/app-store/next docs/app-store/1.12.7-info   # 12地域すべて ok
+asc localizations upload --version "VERSION_ID" --path docs/app-store/next --dry-run                       # 12地域、keywords だけが変わる
+asc localizations upload --version "VERSION_ID" --path docs/app-store/next
+asc localizations list --version "VERSION_ID"                                                              # 読み戻して next/ と比べる
+```
+
+`--dry-run` に `keywords` 以外の変更が出たら、入れずに止める。名前かサブタイトルを変えた版では、2つ目の引数をその版の app-info のフォルダに替えて検査し直す。
+
 ## 反映と判定
 
 1. App Store Connect の書き手1人が、審査に出す前の下書きで `keywords` だけを上書きし、読み戻す。提出を待たせない。間に合わなければ次の版に入れる。
