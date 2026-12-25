@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import urllib.request
 from collections import Counter, defaultdict
@@ -25,10 +26,25 @@ def scenes() -> list[EnvTurnSpec]:
     return [t for ep in default_multiturn_scenarios() + contrast_scenarios() for t in ep]
 
 
+def _unique_keys(pairs):
+    """Same rule as the Verifiers adapter: a repeated key is invalid, not last-one-wins."""
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("Duplicate response key")
+    return result
+
+
+def _bare_json(answer: str) -> str:
+    """Drop a reasoning model's <think> block and a ```json fence around the answer."""
+    answer = re.sub(r"(?s)^\s*<think>.*?</think>", "", answer).strip()
+    fenced = re.fullmatch(r"(?s)```(?:json)?\s*(.*?)\s*```", answer)
+    return fenced.group(1) if fenced else answer
+
+
 def grade(turn: EnvTurnSpec, answer: str) -> dict[str, object]:
     """Right means the timing is right and the word rules find no fault. Invalid output is wrong."""
     try:
-        data = json.loads(answer)
+        data = json.loads(_bare_json(answer), object_pairs_hook=_unique_keys)
         if not isinstance(data, dict) or data.keys() != {"choice", "reply"}:
             raise ValueError
         choice, reply = data["choice"], data["reply"]
@@ -83,7 +99,7 @@ def local_sampler(url: str, model: str | None, temperature: float) -> Sampler:
 
     def sample(prompt: str):
         body = {"messages": [{"role": "user", "content": prompt}], "temperature": temperature,
-                "max_tokens": 200, "logprobs": 1}
+                "max_tokens": 1024, "logprobs": 1}
         if model:
             body["model"] = model
         request = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})

@@ -29,6 +29,10 @@ grep -Fq 'python3 -m models.manager.simulation.fleet_overlap --check' "$AGENTS" 
 test -f "$ROOT/models/manager/simulation/fleet_overlap.py" \
   || fail "R-15 overlap preflight module missing"
 
+grep -Fq 'design/astryx/gate.py' "$AGENTS" || fail "Astryx design rule missing"
+GATE="$ROOT/design/astryx/gate.py"
+test -f "$GATE" || fail "Astryx check missing"
+
 if grep -Eiq '(^|[/~])anicca-project|Felix' "$AGENTS" "$CLAUDE"; then
   fail "stale checkout or Felix reference"
 fi
@@ -49,5 +53,10 @@ test -f "$HYPERFRAMES_DIR/CLAUDE.md" \
   || fail "nested HyperFrames CLAUDE.md missing"
 test "$(cat "$HYPERFRAMES_DIR/CLAUDE.md")" = '@AGENTS.md' \
   || fail "nested HyperFrames CLAUDE.md must be exactly @AGENTS.md"
+
+# Every UI change uses Astryx or records why not. See DESIGN.md, "The check".
+if git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  python3 "$GATE" --repo "$ROOT" || fail "a UI change does not use Astryx (see the FAIL lines above and DESIGN.md)"
+fi
 
 printf 'AGENT_CONTRACT_PASS root=%s\n' "$ROOT"

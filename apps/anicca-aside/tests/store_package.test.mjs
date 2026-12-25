@@ -34,7 +34,7 @@ test("16, 32, 48 and 128 icons are declared and the PNG files match their size",
 });
 
 test("the packaged code carries no remote code and no eval", () => {
-  const files = ["background.js", "intervention_policy.js", "sidepanel.js", "sidepanel.html"];
+  const files = ["background.js", "intervention_policy.js", "sidepanel.js", "sidepanel.html", "anicca.tokens.css"];
   const remote = [
     /(?:src|href)\s*=\s*["']https?:\/\//,
     /\bfetch\s*\(\s*["']https?:\/\//,

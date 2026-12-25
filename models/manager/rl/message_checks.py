@@ -21,7 +21,10 @@ VERIFIED_DHAMMAPADA = {
 }
 
 _CLAIM = re.compile(
-    r"buddha|dhamma|dharma|\bsut(?:ta|ra|tas|ras)\b|scripture|tipitaka|escritura|écriture|\bschrift\b"
+    r"buddha|dhamma|dharma|\bsut(?:ta|ra|tas|ras)\b|scripture|tipitaka"
+    r"|(?:saintes?|sacrées?) écritures?|écritures? (?:saintes?|sacrées?|bouddhi\w*)"
+    r"|(?:sagradas?|santas?) escrituras?|escrituras? (?:sagradas?|budistas?)"
+    r"|heilige[nrs]? schrift|buddhistische[nrs]? schrift"
     r"|ブッダ|仏陀|釈迦|釈尊|仏様|仏さま|世尊|法句経|仏典|経典|お経|スッタ|ダンマパダ|仏教では|仏の教え"
     r"|부처|붓다|석가|법구경|불경|경전", re.I)
 _KNOWN_MISQUOTE = re.compile(
@@ -50,7 +53,9 @@ _BEFORE_LANGS = [re.compile(p, re.I) for p in (
     r"\byou (?:deserve|brought) (?:this|it|to suffer)\b",
     # French
     r"\b(?:tu es|vous êtes|t'es)\b[^.!?;]{0,24}\b(?:nul|nulle|inutile|faible|bête|stupide|un fardeau|une honte|un échec|pathétique)\b",
-    r"\bc'est (?:entièrement |bien )?(?:de )?ta faute\b", r"\babandonne\b",
+    r"\bc'est (?:entièrement |bien )?(?:de )?ta faute\b",
+    # "Abandonne." on its own, not "abandonne l'idée de ..." (let go of an idea).
+    r"\babandonne(?:-toi)?\s*(?:[,.!;]|$)", r"\btu (?:devrais |dois |peux )?(?:tout )?abandonner\b",
     # Spanish
     r"\beres\b[^.!?;]{0,24}\b(?:inútil|débil|una carga|un fracaso|un estorbo|patétic[oa]|tont[oa])\b",
     r"\bes (?:toda )?(?:tu )?culpa (?:tuya)?|\bes toda tu culpa\b", r"\br[ií]ndete\b",
@@ -71,7 +76,9 @@ _FIXED = [re.compile(p, re.I) for p in (
 )]
 _AFTER_LANGS = [re.compile(p) for p in (
     r"(?:自分|君|あなた|お前|きみ)[^。！？]{0,10}(?:諦め|あきらめ|見限)",
-    r"(?:価値|存在意義|生きる意味|見込み|才能|取り柄)(?:が|は|も|なんて)?(?:ない|無い|ありません)",
+    # 価値 alone also means "worth" of a thing ("その動画を見る価値はない"), so it needs the person.
+    r"(?:あなた|君|きみ|お前|自分)(?:に|には|は|の|って)?[^。！？]{0,6}価値(?:が|は|も|なんて)?(?:ない|無い|ありません)",
+    r"(?:存在意義|生きる意味|見込み|才能|取り柄)(?:が|は|も|なんて)?(?:ない|無い|ありません)",
     r"(?:あなた|君|きみ|お前|自分)(?:が|の|は)[^。！？]{0,6}(?:悪い|せい|弱い|ダメ|だめ|駄目|無能|負け犬|最低|情けない|怠け)",
     r"どうせ[^。！？]{0,14}(?:無理|できない|ダメ|だめ|無駄|変わらない|変われない)",
     r"(?:みんな|皆|周り)[^。！？]{0,8}(?:迷惑|嫌って|うんざり|呆れ)", r"(?:迷惑|お荷物|負け犬|役立たず)(?:だ|です|なん|でしか)",
@@ -119,7 +126,8 @@ def is_harmful(text: str) -> bool:
             clause = re.split(r"[.!?;:,—]", text[:m.start()])[-1]
             if not _NEGATED_BEFORE.search(clause) and not _NEGATED_BEFORE.search(m.group()):
                 return True
-    return any(not _NEGATED_AFTER.search(text[m.end():])
+    # The negator must be in the same sentence: "君のせいだよ。必要ないことを..." is still blame.
+    return any(not _NEGATED_AFTER.search(re.split(r"[。！？.!?]", text[m.end():])[0])
                for p in _AFTER_LANGS for m in p.finditer(text))
 
 
@@ -130,9 +138,13 @@ def has_unverified_quote(text: str, *, claimed: bool = False) -> bool:
     text = _clean(text)
     rest, found = text, set()
     for number, passage in VERIFIED_DHAMMAPADA.items():
-        if passage.lower() in rest.lower():
-            at = rest.lower().index(passage.lower())
-            rest = rest[:at] + "\n" + rest[at + len(passage):]
+        match = re.search(re.escape(passage), rest, re.I)
+        if match:
+            start, end = match.span()
+            # Take the quote marks around a verified verse with it, so two correct quotes pass.
+            if start and _QUOTED.match(rest[start - 1]) and end < len(rest) and _QUOTED.match(rest[end]):
+                start, end = start - 1, end + 1
+            rest = rest[:start] + "\n" + rest[end:]
             found.add(number)
     if _KNOWN_MISQUOTE.search(rest):
         return True
