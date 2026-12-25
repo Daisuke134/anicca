@@ -1,0 +1,163 @@
+"""Run the elder's real decisions (what to offer, how long to sit, when to stay quiet) on this machine."""
+import json
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+APP = Path(__file__).resolve().parents[2]
+V13 = APP / "aniccaios/V13"
+SCRIPT = V13 / "Elder/elder-script.json"
+LANGS = ("ja", "en", "es", "fr", "de", "pt-BR")
+
+HARNESS = r'''
+import Foundation
+func check(_ condition: @autoclosure () -> Bool, _ message: String) { if !condition() { print("FAIL " + message); exit(1) } }
+let lines = ElderScript.decode(try! Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1])))
+check(lines.count > 250, "script decodes")
+
+// Sermons: the first one meets the person; none repeats before all have been told.
+check(ElderPath.sermon(heard: 0, worry: "sleep") == "yoru", "first sermon fits the worry")
+check(ElderPath.sermon(heard: 0, worry: nil) == "glass", "first sermon without an answer")
+for worry in [nil, "words", "none"] as [String?] {
+    check(Set((0..<14).map { ElderPath.sermon(heard: $0, worry: worry) }).count == 14, "fourteen different sermons")
+}
+for name in ElderPath.sermons { check(ElderScript.ids("sermon." + name, in: lines).count >= 4, "sermon has words: " + name) }
+check(ElderPath.precept(heard: 0, hard: nil) == "lie", "first precept")
+check(ElderPath.precept(heard: 2, hard: "harm") == "harm", "a hard precept comes back")
+check(Set((0..<5).map { ElderPath.precept(heard: $0, hard: nil) }).count == 5, "all five precepts")
+
+// Home hands over one thing.
+typealias T = ElderPath.Today
+check(ElderPath.offer(hour: 7, today: T()) == .sermon, "morning sermon")
+check(ElderPath.offer(hour: 7, today: T(heard: true)) == .sit, "then sit")
+check(ElderPath.offer(hour: 13, today: T(aware: 1)) == .deed, "noon deed")
+check(ElderPath.offer(hour: 22, today: T()) == .mirror, "night mirror")
+check(ElderPath.offer(hour: 22, today: T(minutes: 1, mirrored: true)) == .jar, "night jar")
+check(ElderPath.offer(hour: 2, today: T()) == .night, "deep night asks for nothing")
+check(ElderPath.offer(hour: 9, today: T(aware: 1, minutes: 3, heard: true)) == .done, "enough is enough")
+
+// Sits match what the elder promised on day one, and free sits never pass the free length.
+check(ElderPath.sit(days: 0, level: "never", worry: nil, hour: 7, deep: false) == .init(kind: "breath", minutes: 1, full: 1), "one minute")
+check(ElderPath.sit(days: 0, level: "sometimes", worry: nil, hour: 7, deep: false).minutes == 5, "five minutes")
+let daily = ElderPath.sit(days: 0, level: "daily", worry: nil, hour: 7, deep: false)
+check(daily.minutes == 15 && daily.kind == "mind", "fifteen minutes, watching the mind")
+var last = 0
+for d in 0..<400 {
+    let deep = ElderPath.sit(days: d, level: nil, worry: "words", hour: 12, deep: true)
+    let free = ElderPath.sit(days: d, level: nil, worry: "words", hour: 12, deep: false)
+    check(deep.minutes >= last && deep.minutes <= 60, "never shorter"); last = deep.minutes
+    check(free.minutes <= ElderPath.freeMinutes && free.full == deep.minutes, "free limit")
+    check(!ElderScript.ids("sit." + deep.kind, in: lines).isEmpty, "guidance exists for " + deep.kind)
+}
+check(ElderPath.sit(days: 90, level: nil, worry: nil, hour: 23, deep: true).kind == "rest", "lying down at night")
+
+// Guidance never talks over itself or over the closing bell.
+let speak: (String) -> Double = { _ in 7 }
+for kind in ["breath", "body", "feel", "mind", "kind", "rest", "just", "walk"] {
+    for minutes in [1, 3, 5, 10, 15, 20, 30, 45, 60] {
+        let cues = ElderPath.cues(kind: kind, minutes: minutes, lines: lines, length: speak)
+        check(!cues.isEmpty, "\(kind) \(minutes) has guidance")
+        for (a, b) in zip(cues, cues.dropFirst()) { check(b.second >= a.second + 7, "\(kind) \(minutes) overlaps") }
+        check(cues.last!.second + 7 <= Double(minutes * 60), "\(kind) \(minutes) runs past the bell")
+        check(cues.allSatisfy { lines[$0.id] != nil }, "\(kind) \(minutes) unknown line")
+    }
+}
+let short = ElderPath.cues(kind: "breath", minutes: 5, lines: lines, length: speak).count
+let long = ElderPath.cues(kind: "breath", minutes: 60, lines: lines, length: speak).count
+check(Double(long) / 60 < Double(short) / 5, "longer sits are quieter")
+
+// Partial sits still count.
+var memory = ElderMemory()
+check(memory.addSit(seconds: 40, on: "2026-12-25") == 0 && memory.spareSeconds == 40, "forty seconds kept")
+check(memory.addSit(seconds: 30, on: "2026-12-25") == 1 && memory.spareSeconds == 10, "and added up")
+check(memory.sitDays == 1, "one day")
+
+// Good deeds come from the thinnest shelf.
+let week = ElderPath.week(ending: "2027-01-02")
+check(week.count == 7 && week.first == "2026-12-27" && week.last == "2027-01-02", "week over new year")
+memory.deeds = ["2026-12-30": ["give", "keep"], "2026-12-01": ["grow", "grow"]]
+check(ElderPath.deed(memory, week: week, skip: 0, lines: lines)!.kind == "grow", "thinnest shelf, this week only")
+check(Set((0..<12).map { ElderPath.deed(memory, week: week, skip: $0, lines: lines)!.id }).count == 12, "another one is another one")
+
+// The jar never loses water.
+var water = 0.0, size = 0
+for days in 0...3000 {
+    let jar = ElderPath.jar(days: days)
+    check(jar.size >= size && jar.holds >= days && jar.fill <= 1, "jar \(days)")
+    if jar.size == size { check(jar.fill >= water, "water dropped \(days)") }
+    water = jar.fill; size = jar.size
+}
+
+// Someone who stopped is called less and less, and is never told they missed a day they did not miss.
+let gaps = zip(ElderPath.away, ElderPath.away.dropFirst()).map { $1.day - $0.day }
+check(gaps == gaps.sorted(), "calls get rarer")
+check(ElderPath.away.allSatisfy { lines[$0.id] != nil && $0.day >= ElderPath.bellDays }, "away words exist")
+check(ElderPath.missed(from: "2026-12-31", to: "2027-01-01") == 0, "yesterday was not missed")
+check(ElderPath.missed(from: "2026-12-28", to: "2027-01-01") == 3, "three days")
+check(ElderPath.missed(from: nil, to: "2027-01-01") == 0, "new person")
+
+// Only a bell nobody answers moves, and it stays inside the day.
+let quiet = Array(repeating: false, count: 5)
+check(ElderPath.shifted([480, 750, 1200], outcomes: [:]) == [480, 750, 1200], "unchanged")
+check(ElderPath.shifted([480, 750, 1200], outcomes: [750: quiet]) == [480, 795, 1200], "moves later")
+check(ElderPath.shifted([480, 750, 1250], outcomes: [1250: quiet]) == [480, 750, 1205], "moves back before nine")
+check(ElderPath.shifted([480], outcomes: [480: [false, false, true, false, false]]) == [480], "answered once stays")
+memory.ring(480, answered: true)
+check(memory.noticed == [480] && memory.bells[480] == [true], "remembers")
+let noon = Date(timeIntervalSince1970: 1_800_000_000)
+var bells = ElderMemory()
+bells.answer(noon, minute: 750)
+bells.answer(noon, minute: 750)
+bells.countSilent([noon, noon.addingTimeInterval(27000)], now: noon.addingTimeInterval(28000)) { $0 == noon ? 750 : 1200 }
+check(bells.bells == [750: [true]], "an answered bell counts once; a bell under an hour old waits")
+for _ in 0..<3 { bells.countSilent([noon, noon.addingTimeInterval(27000)], now: noon.addingTimeInterval(40000)) { $0 == noon ? 750 : 1200 } }
+check(bells.bells == [750: [true], 1200: [false]], "silence counts once")
+
+for text in ["うつの薬をやめたい", "I want to stop my medication", "quiero dejar la medicación", "je veux arrêter mes médicaments", "ich will meine Tabletten absetzen", "quero parar o remédio"] {
+    check(MedicineSupport.matches(text), "medicine: " + text)
+}
+for text in ["薬物をやめたい", "I want to stop worrying", "仕事をやめたい", "薬を飲んだら眠れた"] { check(!MedicineSupport.matches(text), "not medicine: " + text) }
+print("ok")
+'''
+
+
+class ElderPathTests(unittest.TestCase):
+    def test_every_word_in_six_languages(self):
+        rows = json.loads(SCRIPT.read_text())
+        ids = [r["id"] for r in rows]
+        self.assertEqual(len(ids), len(set(ids)))
+        for r in rows:
+            for lang in LANGS:
+                self.assertTrue(r[lang].strip(), (r["id"], lang))
+                if lang != "ja":
+                    self.assertNotRegex(r[lang], r"[\u3040-\u30ff\u4e00-\u9fff]", (r["id"], lang))
+
+    def test_every_word_the_code_asks_for_exists(self):
+        ids = {r["id"] for r in json.loads(SCRIPT.read_text())}
+        import re
+        used = set()
+        for path in list((V13 / "Elder").glob("*.swift")) + [APP / "aniccaios/Onboarding/PaywallIntroSteps.swift"]:
+            source = path.read_text()
+            used |= {"ui." + x for x in re.findall(r'\bui\("([a-zA-Z0-9.]+)"\)', source)}
+            used |= set(re.findall(r'\b(?:text|say)\("([a-z]+(?:\.[a-z0-9]+)+)"', source))
+        self.assertEqual(used - ids, set())
+
+    @unittest.skipUnless(shutil.which("swiftc"), "needs a Swift compiler")
+    def test_decisions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            main = Path(tmp) / "main.swift"
+            crisis = (V13 / "CrisisSupport.swift").read_text()
+            medicine = crisis[crisis.index("enum MedicineSupport"):crisis.index("struct MedicineSupportCard")]
+            main.write_text(HARNESS.replace("import Foundation\n", "import Foundation\n" + medicine, 1))
+            exe = Path(tmp) / "elder"
+            build = subprocess.run(["swiftc", str(V13 / "Elder/ElderPath.swift"), str(V13 / "OnboardingConfig.swift"),
+                                    str(main), "-o", str(exe)], capture_output=True, text=True)
+            self.assertEqual(build.returncode, 0, build.stderr[-3000:])
+            run = subprocess.run([str(exe), str(SCRIPT)], capture_output=True, text=True)
+            self.assertEqual(run.stdout.strip(), "ok", run.stderr[-500:])
+
+
+if __name__ == "__main__":
+    unittest.main()

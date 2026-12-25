@@ -1,0 +1,317 @@
+import Foundation
+
+/// 長老のことば。台本は elder-script.json の一か所。画面にも通知にも声にも、同じ文を使う。
+struct ElderLine: Codable, Equatable, Identifiable {
+    let id: String
+    let face: String
+    let ref: String
+    let ja, en, es, fr, de, ptBR: String
+
+    enum CodingKeys: String, CodingKey {
+        case id, face, ref, ja, en, es, fr, de
+        case ptBR = "pt-BR"
+    }
+
+    var text: String { L10n.t6(ja: ja, en: en, es: es, fr: fr, de: de, ptBR: ptBR) }
+}
+
+enum ElderScript {
+    static let lines: [String: ElderLine] = {
+        guard let url = Bundle.main.url(forResource: "elder-script", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return [:] }
+        return decode(data)
+    }()
+
+    static func decode(_ data: Data) -> [String: ElderLine] {
+        let rows = (try? JSONDecoder().decode([ElderLine].self, from: data)) ?? []
+        return Dictionary(rows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    static func text(_ id: String) -> String { lines[id]?.text ?? "" }
+    static func ui(_ id: String) -> String { text("ui." + id) }
+
+    /// `sermon.glass` なら `sermon.glass.1`、`.2` … を順に返す。
+    static func ids(_ prefix: String, in lines: [String: ElderLine] = ElderScript.lines) -> [String] {
+        var found: [String] = []
+        while lines["\(prefix).\(found.count + 1)"] != nil { found.append("\(prefix).\(found.count + 1)") }
+        return found
+    }
+}
+
+/// 本人の反応から覚えたこと。この端末にだけ、本人ごとに置く。サーバーには送らない。
+struct ElderMemory: Codable, Equatable {
+    var worry: String?
+    var level: String?
+    var place: String?
+    /// 直近の夜に「難しかった」と答えた戒。
+    var hardPrecept: String?
+    /// 通知のボタンを押した時刻（0時からの分）。新しいものが後ろ。
+    var noticed: [Int] = []
+    /// 鐘の時刻ごとの、直近の結果（押した・押さなかった）。
+    var bells: [Int: [Bool]] = [:]
+    /// 返事をした鐘の時刻と、どこまで数えたか。
+    var answered: [Date] = []
+    var bellsCounted: Date?
+    var sermonsHeard = 0
+    var sermonDay: String?
+    /// 日付ごとの、行った善いことの種類。
+    var deeds: [String: [String]] = [:]
+    var deedTurn = 0
+    /// 1分に満たない座った秒。次に足す。
+    var spareSeconds = 0
+    var sitDays = 0
+    var lastSitDay: String?
+    var firstDay: String?
+    var lastDay: String?
+    var hardDay: String?
+    var offeredTen = false
+    var greetedHundred = false
+
+    mutating func addSit(seconds: Int, on day: String) -> Int {
+        let total = spareSeconds + max(0, seconds)
+        spareSeconds = total % 60
+        if seconds >= 30, lastSitDay != day { sitDays += 1; lastSitDay = day }
+        return total / 60
+    }
+
+    mutating func ring(_ minute: Int, answered: Bool) {
+        bells[minute] = Array(((bells[minute] ?? []) + [answered]).suffix(5))
+        if answered { noticed = Array((noticed + [minute]).suffix(20)) }
+    }
+
+    mutating func answer(_ bell: Date, minute: Int) {
+        guard !answered.contains(where: { abs($0.timeIntervalSince(bell)) < 120 }) else { return }
+        answered = Array((answered + [bell]).suffix(20))
+        ring(minute, answered: true)
+    }
+
+    /// 鳴ってから一時間たっても返事のない鐘を、一度だけ数える。
+    mutating func countSilent(_ rung: [Date], now: Date, minute: (Date) -> Int) {
+        let until = now.addingTimeInterval(-3600)
+        for bell in rung where bell <= until && bell > (bellsCounted ?? .distantPast) {
+            if !answered.contains(where: { abs($0.timeIntervalSince(bell)) < 120 }) { ring(minute(bell), answered: false) }
+        }
+        bellsCounted = max(bellsCounted ?? .distantPast, until)
+    }
+}
+
+/// 長老が次に何をするか。時刻、その日の記録、覚えたことだけで決まる。画面を持たないので、そのまま試験できる。
+enum ElderPath {
+    static let precepts = ["harm", "take", "body", "lie", "cloud"]
+    static let deedKinds = ["give", "keep", "grow"]
+    static let sermons = ["glass", "arrows", "kurabe", "lute", "kotoba", "guest", "kuyami",
+                          "rock", "isogi", "raft", "chou", "leaves", "yoru", "mother"]
+
+    // MARK: 今日の説法と戒
+
+    /// 最初の一本は、最初の日に押した重さに合わせる。その後は、全部を一巡するまで同じ話をしない。
+    static func sermon(heard: Int, worry: String?) -> String {
+        let opening = ["words": "arrows", "work": "lute", "future": "isogi", "blame": "mother", "sleep": "yoru", "none": "chou"]
+        let first = worry.flatMap { opening[$0] } ?? "glass"
+        let order = [first] + sermons.filter { $0 != first }
+        return order[((heard % order.count) + order.count) % order.count]
+    }
+
+    /// 前の夜に難しかった戒があれば、それ。なければ順番に。
+    static func precept(heard: Int, hard: String?) -> String {
+        if let hard, precepts.contains(hard) { return hard }
+        return precepts[(((heard + 3) % 5) + 5) % 5]
+    }
+
+    // MARK: ホームで渡す一つ
+
+    enum Offer: String { case sermon, sit, aware, deed, mirror, walk, jar, night, done }
+
+    struct Today: Equatable {
+        var aware = 0
+        var minutes = 0
+        var deeds = 0
+        var mirrored = false
+        var heard = false
+    }
+
+    static func offer(hour: Int, today: Today) -> Offer {
+        switch hour {
+        case 0..<4: return .night
+        case 4..<11:
+            if !today.heard { return .sermon }
+            if today.minutes == 0 { return .sit }
+            return today.aware == 0 ? .aware : .done
+        case 11..<17:
+            if today.aware == 0 { return .aware }
+            if today.deeds == 0 { return .deed }
+            return today.minutes == 0 ? .walk : .done
+        case 17..<21:
+            if today.minutes == 0 { return .sit }
+            if today.deeds == 0 { return .deed }
+            return today.mirrored ? .jar : .mirror
+        default:
+            if !today.mirrored { return .mirror }
+            return today.minutes == 0 ? .sit : .jar
+        }
+    }
+
+    // MARK: 座る長さと種類
+
+    static let freeMinutes = 15
+
+    struct Sit: Equatable {
+        let kind: String
+        let minutes: Int
+        /// 深い修行に入れば座れる長さ。いまの長さと同じなら案内しない。
+        let full: Int
+    }
+
+    static func sit(days: Int, level: String?, worry: String?, hour: Int, deep: Bool) -> Sit {
+        let start = ["sometimes": 7, "daily": 30][level ?? ""] ?? 0
+        let n = start + max(0, days)
+        let full: Int
+        switch n {
+        case ..<3: full = 1
+        case ..<7: full = 3
+        case ..<14: full = 5
+        case ..<30: full = 10
+        case ..<45: full = 15
+        case ..<60: full = 20
+        case ..<90: full = 30
+        case ..<180: full = 45
+        default: full = 60
+        }
+        let minutes = deep ? full : min(full, freeMinutes)
+        if hour >= 21 || hour < 4 { return Sit(kind: "rest", minutes: min(10, minutes), full: min(10, minutes)) }
+        let order: [String]
+        switch n {
+        case ..<7: order = ["breath"]
+        case ..<14: order = ["breath", "body"]
+        case ..<30: order = ["body", "feel", "breath"]
+        case ..<60: order = ["mind", "breath", "body", "kind", "feel"]
+        default: order = ["mind", "just", "body", "kind", "feel", "just"]
+        }
+        var kind = order[n % order.count]
+        // 人の言葉に傷ついている人、自分を責める人には、慈しみを多めに。
+        if ["words", "blame"].contains(worry ?? ""), n >= 3, n % 3 == 0 { kind = "kind" }
+        return Sit(kind: kind, minutes: minutes, full: full)
+    }
+
+    struct Cue: Equatable {
+        let second: Double
+        let id: String
+    }
+
+    /// 導きのことばを置く時刻。長く座るほど言葉の間をあけ、静けさを増やす。
+    /// `length` は、その文を話すのにかかる秒。声と声が重ならないように使う。
+    static func cues(kind: String, minutes: Int, lines: [String: ElderLine], length: (String) -> Double) -> [Cue] {
+        let total = Double(minutes * 60)
+        let closing = total - 25
+        var result: [Cue] = []
+        var at = 4.0
+        let gap = minutes <= 1 ? 3.0 : minutes <= 5 ? 9.0 : 18.0
+        for id in ElderScript.ids(kind == "walk" ? "walk" : "sit." + kind, in: lines) {
+            let end = at + length(id)
+            guard end < (minutes <= 1 ? total - 4 : closing) else { break }
+            result.append(Cue(second: at, id: id))
+            at = end + gap
+        }
+        let back = ElderScript.ids("back", in: lines)
+        let quiet = minutes <= 1 ? 7.0 : minutes <= 5 ? 45.0 : minutes <= 15 ? 100.0 : 240.0
+        var turn = 0
+        at += quiet - gap
+        while !back.isEmpty {
+            // 横になる人を、足の話で起こさない。
+            let id = back[turn % (kind == "rest" || kind == "walk" ? min(3, back.count) : back.count)]
+            let end = at + length(id)
+            guard end < (minutes <= 1 ? total - 4 : closing - 10) else { break }
+            result.append(Cue(second: at, id: id))
+            at = end + quiet
+            turn += 1
+        }
+        if minutes >= 3, kind != "rest", lines["sit.soon"] != nil { result.append(Cue(second: closing, id: "sit.soon")) }
+        return result
+    }
+
+    // MARK: 善いこと
+
+    /// 今週いちばん少ない棚から、まだ渡していない順に一つ。`skip` は「別のにして」を押した回数。
+    static func deed(_ memory: ElderMemory, week: [String], skip: Int, lines: [String: ElderLine]) -> (kind: String, id: String)? {
+        let done = week.flatMap { memory.deeds[$0] ?? [] }
+        let order = deedKinds.enumerated().sorted { a, b in
+            let x = done.filter { $0 == a.element }.count, y = done.filter { $0 == b.element }.count
+            return x == y ? a.offset < b.offset : x < y
+        }.map(\.element)
+        let kind = order[((skip % 3) + 3) % 3]
+        let ids = ElderScript.ids("deed." + kind, in: lines)
+        guard !ids.isEmpty else { return nil }
+        return (kind, ids[(memory.deedTurn + skip / 3) % ids.count])
+    }
+
+    // MARK: 水がめ
+
+    /// 修行した日の合計は減らない。いっぱいになったら、水はそのままで、器だけが大きくなる。
+    static func jar(days: Int) -> (size: Int, holds: Int, fill: Double) {
+        let steps = [7, 30, 100, 365, 1000]
+        var size = steps.firstIndex { days <= $0 } ?? steps.count
+        var holds = size < steps.count ? steps[size] : 0
+        if holds == 0 {
+            holds = ((days + 999) / 1000) * 1000
+            size = steps.count - 1 + holds / 1000 - 1
+        }
+        return (size, holds, min(1, Double(max(0, days)) / Double(holds)))
+    }
+
+    // MARK: 来ない日
+
+    /// 最後に開いた日から数えて、静かに声をかける日と、その日の文。離れるほど間をあける。
+    /// 開いた日とその翌日はいつもの鐘。「昨日は会えなかったね」は、丸一日来なかった人にだけ言う。
+    static let away: [(day: Int, id: String)] = [(2, "away.1"), (4, "away.3"), (8, "away.7"), (15, "away.14"), (31, "away.30"), (61, "home.aware"), (91, "home.sit")]
+    static let bellDays = 2
+
+    static func missed(from last: String?, to today: String) -> Int {
+        let calendar = civil
+        guard let last, let a = date(last), let b = date(today),
+              let days = calendar.dateComponents([.day], from: a, to: b).day else { return 0 }
+        return max(0, days - 1)
+    }
+
+    // MARK: 鐘の時刻
+
+    /// 最初の日に押した重さを、朝の言葉の題に変える。
+    static func theme(for worry: String?) -> String {
+        ["words": "anger", "work": "worry", "future": "worry", "blame": "regret", "sleep": "worry"][worry ?? ""] ?? "any"
+    }
+
+    /// 五回続けて返事のない鐘だけ、45分ずらす。朝8時より前と夜9時より後には動かさない。
+    static func shifted(_ minutes: [Int], outcomes: [Int: [Bool]]) -> [Int] {
+        minutes.map { minute in
+            let recent = outcomes[minute] ?? []
+            guard recent.count >= 5, !recent.contains(true) else { return minute }
+            let later = minute + 45
+            let moved = later <= 21 * 60 && !minutes.contains(where: { $0 > minute && $0 - later < 60 }) ? later : minute - 45
+            return moved >= 8 * 60 && moved <= 21 * 60 && !minutes.contains(moved) ? moved : minute
+        }.sorted()
+    }
+
+    // MARK: 日付
+
+    private static var civil: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        return calendar
+    }
+
+    private static func date(_ key: String) -> Date? {
+        let parts = key.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        return civil.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+    }
+
+    /// その日で終わる七日分の日付。
+    static func week(ending today: String) -> [String] {
+        guard let end = date(today) else { return [today] }
+        return (0..<7).reversed().compactMap { back in
+            civil.date(byAdding: .day, value: -back, to: end).map {
+                let c = civil.dateComponents([.year, .month, .day], from: $0)
+                return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+            }
+        }
+    }
+}

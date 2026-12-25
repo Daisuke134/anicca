@@ -11,7 +11,7 @@ V13 = APP / "aniccaios" / "V13"
 class FutureSupportEntryTests(unittest.TestCase):
     def test_future_tab_does_not_enter_legacy_editor(self):
         tabs = (V13 / "MainTabsView.swift").read_text()
-        self.assertIn("PracticeView(onOpenChat: { tab = 0 }).id(account.chatGeneration).tag(2)", tabs)
+        self.assertIn("PracticeView(onOpenChat: { tab = 3 }).id(account.chatGeneration).tag(2)", tabs)
         self.assertNotIn("FutureSimulationView().tag(2)", tabs)
 
     def test_reflection_renders_without_form_list_cells(self):
@@ -44,6 +44,7 @@ class FutureSupportEntryTests(unittest.TestCase):
 import Foundation
 enum ChatClient { enum Owner { case guest(String), member(String) } }
 enum DecisionRecordBuilder { static func sha256Hex(_ s: String) -> String { s } }
+enum ElderMemory { static func erase(for owner: ChatClient.Owner?, defaults: UserDefaults) {} }
 """ + store + """
 let suite = UUID().uuidString
 let defaults = UserDefaults(suiteName: suite)!

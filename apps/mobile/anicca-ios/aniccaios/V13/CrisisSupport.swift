@@ -52,6 +52,45 @@ enum CrisisSupport {
     }
 }
 
+/// 処方された薬を自分の考えだけでやめる話には、教えより先に医師か薬剤師への相談を出す。これも端末の中だけで見分ける。
+enum MedicineSupport {
+    private static let medicine = [
+        "薬", "medication", "medicine", "my meds", "my pills", "antidepress", "lithium",
+        "medicación", "medicamento", "pastillas", "antidepres",
+        "médicament", "cachets", "antidépress", "medikament", "tabletten",
+        "remédio", "medicação", "comprimido"
+    ]
+    private static let stopping = [
+        "やめ", "止め", "辞め", "飲まない", "飲みたくない", "飲んでいない", "飲んでない", "減らし", "減らそ",
+        "stop", "quit", "come off", "coming off", "off my", "skipping", "not taking", "don't want to take", "cut down",
+        "dejar", "dejé", "dejando", "suspender", "no tomar", "no quiero tomar",
+        "arrêter", "arrête", "arrêté", "stopper", "ne plus prendre", "ne veux plus",
+        "absetzen", "abgesetzt", "aufhören", "nicht mehr nehmen", "weglassen",
+        "parar", "parei", "largar", "deixar de tomar", "não quero tomar"
+    ]
+    /// 違法な薬物をやめたい人を、引き止めてはいけない。
+    private static let other = ["薬物", "麻薬", "醒剤", "危険ドラッグ"]
+
+    static func matches(_ text: String) -> Bool {
+        let plain = text.lowercased().replacingOccurrences(of: "’", with: "'")
+        return !other.contains { plain.contains($0) } && medicine.contains { plain.contains($0) }
+            && stopping.contains { plain.contains($0) }
+    }
+}
+
+struct MedicineSupportCard: View {
+    var body: some View {
+        Label(ElderScript.ui("medstop"), systemImage: "cross.case")
+            .font(AstryxTokens.font.label)
+            .foregroundStyle(AstryxTokens.color.textPrimary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .astryxCard()
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("v13-medicine-card")
+    }
+}
+
 struct CrisisSupportCard: View {
     private let lines = CrisisSupport.lines(region: Locale.current.region?.identifier)
 

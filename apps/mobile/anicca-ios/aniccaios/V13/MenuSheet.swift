@@ -11,6 +11,9 @@ struct V13MenuSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     let onOpenPro: () -> Void
+    /// 長老の部屋から開いた時だけ、ほかの画面への入口を出す。
+    var onOpenTab: ((Int) -> Void)?
+    var onLearned: (() -> Void)?
     @State private var showFeedbackSheet = false
     @State private var showDailyWords = false
 
@@ -72,9 +75,26 @@ struct V13MenuSheet: View {
         return "\(v) (\(b))"
     }
 
+    private func destination(_ title: String, _ icon: String, _ id: String, action: @escaping () -> Void) -> some View {
+        Button {
+            dismiss()
+            action()
+        } label: { Label(title, systemImage: icon) }
+        .accessibilityIdentifier("v13-menu-\(id)")
+    }
+
     var body: some View {
         NavigationStack {
             List {
+                if let onOpenTab {
+                    Section {
+                        destination(ElderScript.ui("talk"), "bubble.left", "talk") { onOpenTab(3) }
+                        destination(L10n.t6(ja: "振り返り", en: "Reflection", es: "Reflexión", fr: "Réflexion", de: "Rückblick", ptBR: "Reflexão"), "leaf", "practice") { onOpenTab(2) }
+                        destination(L10n.t6(ja: "面談", en: "Interview", es: "Entrevista", fr: "Entretien", de: "Gespräch", ptBR: "Entrevista"), "newspaper", "interview") { onOpenTab(1) }
+                        if let onLearned { destination(ElderScript.ui("learned"), "book.closed", "learned", action: onLearned) }
+                        destination(L10n.t6(ja: "紹介", en: "Share", es: "Invitar", fr: "Partage", de: "Teilen", ptBR: "Indicar"), "square.grid.2x2", "share") { onOpenTab(4) }
+                    }
+                }
                 Section {
                     Toggle(isOn: Binding(get: { proactive }, set: { enabled in
                         ReminderPlanner.setPaused(!enabled)

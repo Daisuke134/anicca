@@ -37,9 +37,9 @@ class ExactR02UIGuard(unittest.TestCase):
 
     def test_four_tabs_and_localized_fallbacks_do_not_depend_on_a_paid_model(self):
         tabs, copy = (self.read(n) for n in ("MainTabsView", "UICopy"))
-        for tab in (0, 1, 2, 4):
+        for tab in (0, 1, 2, 3, 4):
             self.assertIn(f'.tag({tab})', tabs)
-        self.assertNotIn('.tag(3)', tabs)
+        self.assertIn('ElderRoomView(open: { tab = $0 }).id(account.chatGeneration).tag(0)', tabs)
         self.assertIn("PracticeView(onOpenChat:", tabs)
         self.assertIn('item(2, "leaf", L10n.t6(', tabs)
         self.assertNotIn("UICopyIntent.tabFuture", tabs)

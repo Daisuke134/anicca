@@ -69,13 +69,19 @@ enum V13Analytics {
         ])
     }
 
+    /// どの修行をしたかだけを数える。話した内容、選んだ悩み、守れなかった戒は送らない。
+    enum Practice: String { case sermon, aware, sit, walk, deed, mirror }
+    static func practiced(_ practice: Practice) {
+        AnalyticsManager.shared.track(.elderPractice, properties: ["flow": flow, "practice": practice.rawValue])
+    }
+
     static func tabViewed(_ index: Int) {
         let screen: AnalyticsScreenID
         switch index {
-        case 0: screen = .v13Chat
+        case 0: screen = .v13Home
         case 1: screen = .v13Interview
         case 2: screen = .v13Practice
-        case 3: screen = .v13Goals
+        case 3: screen = .v13Chat
         case 4: screen = .v13Growth
         default: return
         }

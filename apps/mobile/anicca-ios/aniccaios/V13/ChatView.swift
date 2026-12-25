@@ -530,6 +530,7 @@ struct ChatView: View {
                             if m.fromUser {
                                 userBubble(m.text)
                                 if m.id == crisisMessageID { CrisisSupportCard().padding(.vertical, 6) }
+                                if m.id == medicineMessageID, m.id != crisisMessageID { MedicineSupportCard().padding(.vertical, AstryxTokens.space.s1_5) }
                                 if quietTurns.contains(m.id) {
                                     Text(L10n.t6(ja: "既読・いまは見守ります", en: "Read · giving you space",
                                         es: "Leído · Te doy tu espacio", fr: "Lu · Je te laisse un peu de temps",
@@ -689,6 +690,7 @@ struct ChatView: View {
             showOpenedWord()
             refreshPractice(offer: true)
             crisisMessageID = messages.last { $0.fromUser && $0.isComedy != true && CrisisSupport.matches($0.text) }?.id
+            medicineMessageID = messages.last { $0.fromUser && $0.isComedy != true && MedicineSupport.matches($0.text) }?.id
             showFeedbackInvite = FeedbackInvite.shouldShowCard()
             showClingingSurvey = ClingingSurvey.shouldShowCard()
             ReminderPlanner.scheduleNextDays()
@@ -706,6 +708,7 @@ struct ChatView: View {
     @State private var showInterview = false
     // 相談先の案内は、いちばん新しい該当の発言の下に1枚だけ出す (CrisisSupport.swift)
     @State private var crisisMessageID: UUID?
+    @State private var medicineMessageID: UUID?
     // 使い始めて数日の人に一度だけ「感想を聞かせて」をお願いする (FeedbackInvite.swift)
     @State private var showFeedbackInvite = false
     // 7日間利用後に一度だけBoba式3問執着軽減サーベイを尋ねる (ClingingSurvey.swift)
@@ -1051,6 +1054,7 @@ struct ChatView: View {
         if !recent.isEmpty { ctx["recent_chat"] = recent }
         let turn = ChatTurn(text: text, context: ctx, replyTo: replyTo)
         if crisis { crisisMessageID = turn.id }
+        if MedicineSupport.matches(text) { medicineMessageID = turn.id }
         submit(turn)
     }
 

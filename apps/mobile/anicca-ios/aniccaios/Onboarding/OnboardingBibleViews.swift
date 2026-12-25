@@ -94,15 +94,26 @@ struct RatingPrePromptStepView: View {
 struct PaywallFlowContainer: View {
     let onPurchaseSuccess: (CustomerInfo) -> Void
     let onDismiss: () -> Void
-    var flowID: String = "onboarding"
+    let flowID: String
     @State private var step: PaywallStep = .planSelection
     /// 0 entry, 1 compare, 2 reminder, 3 = plan cards (existing view). Close at any point = stay free.
     /// Plans first (2026-12-19 P0): the paywall opens on the real RevenueCat plan
     /// cards so products load and are selectable on arrival. The former intro
     /// steps (Premium/Free entry, compare, 3-day trial reminder) sat in front of
     /// the plans; production users left there and no product load was recorded.
-    @State private var intro = 3
+    /// The first run and the elder's own invitation open on the path instead
+    /// (2026-12-25, owner: follow Duolingo). `paywallStage` counts where people leave.
+    @State private var intro: Int
+    @State private var trialDays: Int?
     @EnvironmentObject private var appState: AppState
+
+    init(onPurchaseSuccess: @escaping (CustomerInfo) -> Void, onDismiss: @escaping () -> Void,
+         flowID: String = "onboarding", plansFirst: Bool = true) {
+        self.onPurchaseSuccess = onPurchaseSuccess
+        self.onDismiss = onDismiss
+        self.flowID = flowID
+        _intro = State(initialValue: plansFirst ? 3 : 0)
+    }
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -113,13 +124,13 @@ struct PaywallFlowContainer: View {
                 PaywallPrimerStepView(next: { step = .planSelection })
                     .transition(.opacity)
             case .planSelection where intro == 0:
-                PaywallEntryStepView(onPremium: { intro = 1 }, onFree: onDismiss)
+                PaywallEntryStepView(hasTrial: trialDays != nil, onPremium: { intro = 1 }, onFree: onDismiss)
                     .onAppear { V13Analytics.paywallStage(.entry, flowID: flowID) }.transition(.opacity)
             case .planSelection where intro == 1:
-                PaywallCompareStepView(next: { intro = 2 })
+                PaywallCompareStepView(next: { intro = trialDays == nil ? 3 : 2 })
                     .onAppear { V13Analytics.paywallStage(.compare, flowID: flowID) }.transition(.opacity)
             case .planSelection where intro == 2:
-                PaywallReminderStepView(next: { intro = 3 })
+                PaywallReminderStepView(trialDays: trialDays ?? PaywallIntro.noticeDays, next: { intro = 3 })
                     .onAppear { V13Analytics.paywallStage(.reminder, flowID: flowID) }.transition(.opacity)
             case .planSelection:
                 PaywallVariantBView(
@@ -158,7 +169,10 @@ struct PaywallFlowContainer: View {
         .animation(AppMotion.move, value: intro)
         // Start the real RevenueCat offering fetch as soon as the paywall
         // container appears, so the plan cards are ready when they render.
-        .task { _ = await SubscriptionManager.shared.refreshOfferings() }
+        .task {
+            _ = await SubscriptionManager.shared.refreshOfferings()
+            if intro < 3 { trialDays = await PaywallIntro.trialDays(in: appState.cachedOffering) }
+        }
         .analyticsScreen(.paywall, flowID: flowID)
     }
 }

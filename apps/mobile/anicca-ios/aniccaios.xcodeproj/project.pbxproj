@@ -160,6 +160,20 @@
 			);
 			target = 8400344C2EE52C5100A2F44C /* AniccaWidgetExtension */;
 		};
+		84E1DE012F0D222200C0FFEE /* Exceptions for "AniccaWidget" folder in "aniccaios" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				ElderPracticeAttributes.swift,
+			);
+			target = 8471AE7A2EB783E1002CECAA /* aniccaios */;
+		};
+		84E1DE022F0D222200C0FFEE /* Exceptions for "aniccaios" folder in "AniccaWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				DesignSystem/AstryxTokens.swift,
+			);
+			target = 8400344C2EE52C5100A2F44C /* AniccaWidgetExtension */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -167,6 +181,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				84F1C0DE2F0D111100C0FFEE /* Exceptions for "AniccaWidget" folder in "AniccaWidgetExtension" target */,
+				84E1DE012F0D222200C0FFEE /* Exceptions for "AniccaWidget" folder in "aniccaios" target */,
 			);
 			path = AniccaWidget;
 			sourceTree = "<group>";
@@ -175,6 +190,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				8471AF782EB7B8AF002CECAA /* Exceptions for "aniccaios" folder in "aniccaios" target */,
+				84E1DE022F0D222200C0FFEE /* Exceptions for "aniccaios" folder in "AniccaWidgetExtension" target */,
 			);
 			path = aniccaios;
 			sourceTree = "<group>";

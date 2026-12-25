@@ -560,6 +560,7 @@ enum AnalyticsEvent: String {
 
     // Onboarding funnel (v3 — spec-185 Bible-compliant 20-step)
     case onboardingPaywallArrived = "onboarding_paywall_arrived"
+    case elderPractice = "elder_practice"
     case onboardingStarted = "onboarding_started"
     case onboardingStepCompleted = "onboarding_step_completed"
     case onboardingStepViewed = "onboarding_step_viewed"
@@ -628,6 +629,7 @@ enum AnalyticsEvent: String {
 }
 
 enum AnalyticsScreenID: String, CaseIterable {
+    case v13Home = "v13.home"
     case v13Chat = "v13.chat"
     case v13Interview = "v13.interview"
     case v13Practice = "v13.practice"

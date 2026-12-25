@@ -282,10 +282,45 @@ enum ReminderPlanner {
         content.title = L10n.t("アニッチャ", "Anicca")
         content.body = word.text
         content.sound = .default
+        content.categoryIdentifier = bellCategory
         let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
         // DecisionRecorder がこのIDを配信ごとの識別子として使う。同じ時刻でも端末間で共有しない。
         let id = idPrefix + (morning ? "m" : "e") + UUID().uuidString
         return UNNotificationRequest(identifier: id, content: content, trigger: trigger)
+    }
+
+    static let bellCategory = "ELDER_BELL"
+    enum BellAction: String { case noticed = "ELDER_NOTICED", later = "ELDER_LATER" }
+
+    /// 開かない日が続いた人への声かけ。離れるほど間をあけ、九十日で終わる。開けば予約は作り直される。
+    static func awayRequests(after now: Date, from firstDay: Int, minute: Int, calendar: Calendar) -> [(Date, UNNotificationRequest)] {
+        ElderPath.away.compactMap { away in
+            guard away.day >= firstDay, let line = ElderScript.lines[away.id],
+                  let day = calendar.date(byAdding: .day, value: away.day, to: now),
+                  let fire = calendar.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: day) else { return nil }
+            let word = DailyWord(id: line.id, theme: "away", ref: line.ref, ja: line.ja, en: line.en,
+                                 es: line.es, fr: line.fr, de: line.de, ptBR: line.ptBR)
+            return (fire, request(for: fire, calendar: calendar, word: word))
+        }
+    }
+
+    /// 通知のボタン。「いま、気づいた」はアプリを開かずに記録し、「あとで」は一時間後にもう一度鳴らす。
+    @MainActor static func answerBell(_ action: BellAction?, id: String, text: String, deliveredAt: Date) async {
+        guard isMine(id), let owner = DecisionRecorder.shared.account() else { return }
+        let calendar = Calendar.current
+        if action == .later {
+            let words = DailyWord(id: id, theme: "later", ref: "", ja: text, en: text, es: text, fr: text, de: text, ptBR: text)
+            let again = request(for: Date().addingTimeInterval(3600), calendar: calendar, word: words)
+            if (try? await UNUserNotificationCenter.current().add(again)) != nil { rememberChatReturn(again.identifier, owner: owner) }
+            return
+        }
+        let minute = calendar.component(.hour, from: deliveredAt) * 60 + calendar.component(.minute, from: deliveredAt)
+        ElderRecord.remember { $0.answer(deliveredAt, minute: minute) }
+        guard action == .noticed else { return }
+        ElderRecord.practice { $0.aware = min(999, ($0.aware ?? 0) + 1) }
+        V13Analytics.practiced(.aware)
+        // 開かずに答える人の鐘が、二日で止まらないように作り直す。
+        scheduleNextDays()
     }
 
     struct DeliveredWord: Equatable {
@@ -349,15 +384,24 @@ enum ReminderPlanner {
             let now = Date()
             var plan = Schedule.load(for: owner)
             plan.reserved.removeAll { $0 > now || now.timeIntervalSince($0) > 172_800 }
-            let words = DailyWordPlan.load(for: owner) ?? DailyWordPlan()
-            let dates = plan.fireDates(now: now, calendar: calendar,
-                                       authorized: settings.authorizationStatus == .authorized,
-                                       aiConsent: ConsentStore.agreed, minutes: words.minutes, days: count)
+            // 本人が時刻を決めていれば、そのまま。決めていなければ、返事のない鐘だけ長老が少し動かす。
+            let chosen = DailyWordPlan.load(for: owner)
+            let person = ChatClient.currentOwner()
+            var memory = ElderMemory.load(for: person)
+            memory.countSilent(plan.reserved, now: now) { calendar.component(.hour, from: $0) * 60 + calendar.component(.minute, from: $0) }
+            memory.save(for: person)
+            let words = chosen ?? DailyWordPlan(theme: DailyWordTheme(rawValue: ElderPath.theme(for: memory.worry)) ?? .any,
+                                                minutes: ElderPath.shifted(DailyWordPlan.defaults(count: 3), outcomes: memory.bells))
+            let authorized = settings.authorizationStatus == .authorized
+            let bellDays = chosen == nil ? min(count, ElderPath.bellDays) : count
+            let dates = plan.fireDates(now: now, calendar: calendar, authorized: authorized,
+                                       aiConsent: ConsentStore.agreed, minutes: words.minutes, days: bellDays)
             plan.save(for: owner)
             let seed = DailyWordPlan.seed(for: owner)
             let planned = dates.compactMap { fire in
                 words.word(at: fire, calendar: calendar, seed: seed).map { (fire, request(for: fire, calendar: calendar, word: $0)) }
-            }
+            } + (authorized && ConsentStore.agreed && !plan.paused && count > 0
+                 ? awayRequests(after: now, from: bellDays, minute: words.minutes.first ?? 480, calendar: calendar) : [])
             let requests = planned.map { $0.1 }
             activeRequests = requests
             let activeIDs = requests.map(\.identifier)

@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// One dock across the four destinations: Home, Interview, Practice, Share.
+/// Home is the elder's room. Chat, interview, practice and share open from its menu; the dock leads back home.
 struct MainTabsView: View {
     @ObservedObject private var account = AppState.shared
     @ObservedObject private var copy = UICopyStore.shared
@@ -14,17 +14,18 @@ struct MainTabsView: View {
         // under the dock. Reserve distinct layout space for both hit targets.
         VStack(spacing: 0) {
             TabView(selection: $tab) {
-                ChatView(showVoice: $showVoice, onGift: { tab = 4 }, onPractice: { tab = 2 }).id(account.chatGeneration).tag(0).toolbar(.hidden, for: .tabBar)
+                ElderRoomView(open: { tab = $0 }).id(account.chatGeneration).tag(0).toolbar(.hidden, for: .tabBar)
+                ChatView(showVoice: $showVoice, onGift: { tab = 4 }, onPractice: { tab = 2 }).id(account.chatGeneration).tag(3).toolbar(.hidden, for: .tabBar)
                 InterviewHomeView().tag(1).toolbar(.hidden, for: .tabBar)
-                PracticeView(onOpenChat: { tab = 0 }).id(account.chatGeneration).tag(2).toolbar(.hidden, for: .tabBar)
+                PracticeView(onOpenChat: { tab = 3 }).id(account.chatGeneration).tag(2).toolbar(.hidden, for: .tabBar)
                 GrowthView().tag(4).toolbar(.hidden, for: .tabBar)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            if !keyboardVisible {
+            if !keyboardVisible, tab != 0 {
                 dock.fixedSize(horizontal: false, vertical: true)
             }
         }
-        // 起動時に購読前なら、初期タブがすでにチャット。
+        // 通知を押した人は、まず長老の部屋へ。長老がその文をもう一度言う。
         .onReceive(NotificationCenter.default.publisher(for: ReminderPlanner.openChat)) { _ in tab = 0 }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
             keyboardVisible = true
@@ -33,7 +34,7 @@ struct MainTabsView: View {
             keyboardVisible = false
         }
         #if DEBUG || ANICCA_INTERNAL_VOICE
-        .sheet(isPresented: $showVoice, onDismiss: { V13Analytics.tabViewed(0) }) {
+        .sheet(isPresented: $showVoice, onDismiss: { V13Analytics.tabViewed(3) }) {
             ChatVoiceSheet(showVoice: $showVoice)
         }
         #endif
@@ -47,7 +48,8 @@ struct MainTabsView: View {
 
     private var dock: some View {
         HStack(spacing: 0) {
-            item(0, "bubble.left", copy.text(UICopyIntent.tabHome, fallback: L10n.t6(ja: "ホーム", en: "Home", es: "Inicio", fr: "Accueil", de: "Start", ptBR: "Início")))
+            item(0, "house", copy.text(UICopyIntent.tabHome, fallback: L10n.t6(ja: "ホーム", en: "Home", es: "Inicio", fr: "Accueil", de: "Start", ptBR: "Início")))
+            item(3, "bubble.left", L10n.t6(ja: "話す", en: "Talk", es: "Hablar", fr: "Parler", de: "Sprechen", ptBR: "Conversar"))
             item(1, "newspaper", copy.text(UICopyIntent.tabInterview, fallback: L10n.t6(ja: "面談", en: "Interview", es: "Entrevista", fr: "Entretien", de: "Gespräch", ptBR: "Entrevista")))
             item(2, "leaf", L10n.t6(ja: "振り返り", en: "Reflection", es: "Reflexión", fr: "Réflexion", de: "Rückblick", ptBR: "Reflexão"))
             item(4, "square.grid.2x2", copy.text(UICopyIntent.tabShare, fallback: L10n.t6(ja: "紹介", en: "Share", es: "Invitar", fr: "Partage", de: "Teilen", ptBR: "Indicar")))
@@ -209,7 +211,7 @@ struct PracticeLog {
     private let key: String
     private(set) var days: [String: Day]
 
-    private static func storageKey(for owner: ChatClient.Owner?) -> String? {
+    static func storageKey(for owner: ChatClient.Owner?) -> String? {
         let subject: String
         switch owner {
         case .member(let id): subject = "member|" + id
@@ -223,6 +225,7 @@ struct PracticeLog {
         if let key = storageKey(for: owner) {
             defaults.removeObject(forKey: key)
             defaults.removeObject(forKey: key + ".closed")
+            ElderMemory.erase(for: owner, defaults: defaults)
         }
     }
 

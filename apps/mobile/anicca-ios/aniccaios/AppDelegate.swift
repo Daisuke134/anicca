@@ -163,6 +163,8 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
                 )
                 let id = response.notification.request.identifier
                 if ReminderPlanner.owns(id) {
+                    await ReminderPlanner.answerBell(ReminderPlanner.BellAction(rawValue: response.actionIdentifier), id: id,
+                                                     text: alertBody, deliveredAt: response.notification.date)
                     if response.actionIdentifier == UNNotificationDefaultActionIdentifier,
                        ReminderPlanner.consumeChatReturn(id) {
                         ReminderPlanner.openedID = id

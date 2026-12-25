@@ -260,6 +260,7 @@ final class SubscriptionManager: NSObject {
 extension SubscriptionManager: PurchasesDelegate {
     func purchases(_ purchases: Purchases, receivedUpdated customerInfo: CustomerInfo) {
         print("[RevenueCat] Delegate received update. Active entitlements: \(customerInfo.entitlements.active.keys)")
+        RenewalNotice.update(customerInfo)
         
         Task { @MainActor in
             let subscription = SubscriptionInfo(info: customerInfo)
