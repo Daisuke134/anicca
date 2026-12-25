@@ -158,7 +158,7 @@ struct ElderJarArt: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var wave = false
 
-    struct Body: Shape {
+    struct Silhouette: Shape {
         func path(in r: CGRect) -> Path {
             func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: r.minX + x / 200 * r.width, y: r.minY + y / 190 * r.height) }
             var path = Path()
@@ -200,9 +200,9 @@ struct ElderJarArt: View {
     var body: some View {
         GeometryReader { g in
             ZStack {
-                Body().fill(ElderInk.hollow)
-                Water(level: fill, shift: wave ? 1 : 0).fill(ElderInk.water).clipShape(Body())
-                Body().stroke(ElderInk.clayEdge, lineWidth: g.size.width * 0.045)
+                Silhouette().fill(ElderInk.hollow)
+                Water(level: fill, shift: wave ? 1 : 0).fill(ElderInk.water).clipShape(Silhouette())
+                Silhouette().stroke(ElderInk.clayEdge, lineWidth: g.size.width * 0.045)
                 Ellipse().fill(Color(red: 0.878, green: 0.651, blue: 0.471))
                     .frame(width: g.size.width * 0.44, height: g.size.height * 0.095).position(x: g.size.width / 2, y: g.size.height * 0.21)
                 Ellipse().fill(ElderInk.hollow)
