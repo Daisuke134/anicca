@@ -20,7 +20,7 @@ test_args=(-project aniccaios.xcodeproj -scheme aniccaios -testPlan OnboardingTa
            -configuration Release -derivedDataPath "$work/build"
            -only-testing:aniccaiosUITests/OfflineScreensTests/testScreens
            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO
-           MARKETING_VERSION=1.12.9 CURRENT_PROJECT_VERSION=202612241700
+           MARKETING_VERSION=1.13.0 CURRENT_PROJECT_VERSION=202612260900
            INFOPLIST_KEY_ANICCA_PROXY_BASE_URL=http://127.0.0.1:9
            INFOPLIST_KEY_POSTHOG_API_KEY=offline-qa-unassigned
            INFOPLIST_KEY_MIXPANEL_TOKEN=REPLACE_ME INFOPLIST_KEY_REVENUECAT_API_KEY=REPLACE_ME)
