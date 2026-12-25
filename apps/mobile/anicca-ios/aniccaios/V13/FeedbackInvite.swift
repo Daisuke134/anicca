@@ -166,16 +166,15 @@ struct V13FeedbackSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: AstryxTokens.space.s6) {
+                VStack(alignment: .leading, spacing: 20) {
                     if submitted {
                         thankYouSection
                     } else {
                         formSection
                     }
                 }
-                .padding(AstryxTokens.space.s4)
+                .padding(20)
             }
-            .background(AstryxTokens.color.backgroundBody.ignoresSafeArea())
             .navigationTitle(L10n.t("感想を送る", "Send feedback"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -186,7 +185,6 @@ struct V13FeedbackSheet: View {
                         }
                         dismiss()
                     }
-                    .tint(AstryxTokens.color.textAccent)
                     .accessibilityIdentifier("v13-feedback-sheet-close")
                 }
             }
@@ -195,125 +193,168 @@ struct V13FeedbackSheet: View {
     }
 
     private var formSection: some View {
-        VStack(alignment: .leading, spacing: AstryxTokens.space.s6) {
-            VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
+        VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 6) {
                 Text(L10n.t("使ってみて、どうでしたか?", "How is Anicca feeling so far?"))
-                    .font(AstryxTokens.font.heading2)
-                    .foregroundStyle(AstryxTokens.color.heading)
-                    .accessibilityAddTraits(.isHeader)
+                    .font(.headline)
+                    .foregroundStyle(Theme.ink)
                 Text(L10n.t("1タップで届きます。やめたくなった理由や小さな違和感も大歓迎です。",
                             "Takes one tap. Honest reactions—including anything frustrating—help most."))
-                    .font(AstryxTokens.font.body)
-                    .foregroundStyle(AstryxTokens.color.textSecondary)
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.grey)
             }
 
-            HStack(spacing: AstryxTokens.space.s2) {
+            HStack(spacing: 10) {
                 ForEach(FeedbackInvite.Sentiment.allCases) { item in
+                    let active = selectedSentiment == item
                     Button {
                         selectedSentiment = item
                     } label: {
-                        VStack(spacing: AstryxTokens.space.s1) {
-                            Text(item.emoji).font(AstryxTokens.font.heading2)
-                                .accessibilityHidden(true)
+                        VStack(spacing: 6) {
+                            Text(item.emoji).font(.title2)
                             Text(item.label)
-                                .lineLimit(2)
+                                .font(.caption.bold())
+                                .foregroundStyle(active ? .white : Theme.ink)
+                                .lineLimit(1)
                                 .minimumScaleFactor(0.8)
                         }
-                        .frame(maxHeight: .infinity)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                        .background(active ? Theme.greenBright : Theme.card)
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14)
+                                .stroke(active ? Theme.greenEdge : Theme.edge, lineWidth: active ? 2 : 1)
+                        )
                     }
-                    .buttonStyle(AstryxSelectableStyle(isSelected: selectedSentiment == item))
+                    .buttonStyle(.plain)
                     .accessibilityIdentifier("v13-feedback-sentiment-\(item.rawValue)")
                 }
             }
-            .fixedSize(horizontal: false, vertical: true)
 
-            VStack(alignment: .leading, spacing: AstryxTokens.space.s2) {
+            VStack(alignment: .leading, spacing: 10) {
                 Text(L10n.t("いちばん関係あること", "What is it mostly about?"))
-                    .font(AstryxTokens.font.label)
-                    .foregroundStyle(AstryxTokens.color.textPrimary)
-                LazyVGrid(
-                    columns: [GridItem(.adaptive(minimum: 140), spacing: AstryxTokens.space.s2)],
-                    spacing: AstryxTokens.space.s2
-                ) {
+                    .font(.subheadline.bold())
+                    .foregroundStyle(Theme.ink)
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 8)], spacing: 8) {
                     ForEach(FeedbackInvite.Topic.allCases) { topic in
-                        Button(topic.label) {
+                        let active = selectedTopic == topic
+                        Button {
                             selectedTopic = topic
+                        } label: {
+                            Text(topic.label)
+                                .font(.caption.bold())
+                                .foregroundStyle(active ? .white : Theme.ink)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 9)
+                                .padding(.horizontal, 8)
+                                .background(active ? Theme.greenBright : Theme.card)
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 10)
+                                        .stroke(active ? Theme.greenEdge : Theme.edge, lineWidth: 1)
+                                )
                         }
-                        .buttonStyle(AstryxSelectableStyle(isSelected: selectedTopic == topic))
+                        .buttonStyle(.plain)
                         .accessibilityIdentifier("v13-feedback-topic-\(topic.rawValue)")
                     }
                 }
             }
 
-            VStack(alignment: .leading, spacing: AstryxTokens.space.s2) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text(L10n.t("ひとことメモ (任意)", "Quick note (optional)"))
-                    .font(AstryxTokens.font.label)
-                    .foregroundStyle(AstryxTokens.color.textPrimary)
+                    .font(.subheadline.bold())
+                    .foregroundStyle(Theme.ink)
                 TextField(
                     L10n.t("最後に使ったとき、何がよかった・困りましたか?", "What worked well or felt frustrating last time?"),
                     text: $note,
                     axis: .vertical
                 )
                 .lineLimit(3...6)
-                .astryxField()
+                .padding(12)
+                .background(Theme.card)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.edge, lineWidth: 1))
                 .accessibilityIdentifier("v13-feedback-note")
             }
 
-            VStack(spacing: AstryxTokens.space.s3) {
-                Button(L10n.t("感想を送る", "Submit feedback")) {
-                    submit()
-                }
-                .buttonStyle(AstryxButtonStyle(variant: .primary))
-                .disabled(selectedSentiment == nil)
-                .accessibilityIdentifier("v13-feedback-submit")
+            Button {
+                submit()
+            } label: {
+                Text(L10n.t("感想を送る", "Submit feedback"))
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 13)
+                    .background(selectedSentiment == nil ? Theme.grey : Theme.greenBright)
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
+            }
+            .buttonStyle(.plain)
+            .disabled(selectedSentiment == nil)
+            .accessibilityIdentifier("v13-feedback-submit")
 
-                if let mail = FeedbackInvite.mailURL(sentiment: selectedSentiment, topic: selectedTopic, note: note) {
-                    Button {
-                        openURL(mail)
-                    } label: {
-                        Label(
-                            L10n.t("つくっている人にメールで詳しく送る", "Email the founders directly"),
-                            systemImage: "envelope"
-                        )
-                    }
-                    .buttonStyle(AstryxButtonStyle(variant: .ghost))
-                    .accessibilityIdentifier("v13-feedback-email-fallback")
+            if let mail = FeedbackInvite.mailURL(sentiment: selectedSentiment, topic: selectedTopic, note: note) {
+                Button {
+                    openURL(mail)
+                } label: {
+                    Label(
+                        L10n.t("つくっている人にメールで詳しく送る", "Email the founders directly"),
+                        systemImage: "envelope"
+                    )
+                    .font(.footnote.bold())
+                    .foregroundStyle(Theme.grey)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
                 }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("v13-feedback-email-fallback")
             }
         }
     }
 
     private var thankYouSection: some View {
-        VStack(alignment: .leading, spacing: AstryxTokens.space.s4) {
+        VStack(alignment: .leading, spacing: 16) {
             Text(L10n.t("ありがとうございます!", "Thank you!"))
-                .font(AstryxTokens.font.heading2)
-                .foregroundStyle(AstryxTokens.color.heading)
-                .accessibilityAddTraits(.isHeader)
+                .font(.title3.bold())
+                .foregroundStyle(Theme.ink)
             Text(L10n.t("いただいた反応は、次のアップデートに活かします。もし詳しいエピソードや15分ほどお話しいただける場合は、下のボタンからそのままメールを送れます。",
                         "Your feedback goes straight into our next update. If you have more details or are open to a 15-minute chat with the founders, tap below."))
-                .font(AstryxTokens.font.body)
-                .foregroundStyle(AstryxTokens.color.textSecondary)
+                .font(.subheadline)
+                .foregroundStyle(Theme.grey)
 
-            VStack(spacing: AstryxTokens.space.s3) {
-                if let mail = FeedbackInvite.mailURL(sentiment: selectedSentiment, topic: selectedTopic, note: note) {
-                    Button {
-                        openURL(mail)
-                    } label: {
-                        Label(
-                            L10n.t("創業者にメールで詳しく伝える", "Send details by email"),
-                            systemImage: "envelope.fill"
-                        )
-                    }
-                    .buttonStyle(AstryxButtonStyle(variant: .primary))
-                    .accessibilityIdentifier("v13-feedback-thankyou-email")
+            if let mail = FeedbackInvite.mailURL(sentiment: selectedSentiment, topic: selectedTopic, note: note) {
+                Button {
+                    openURL(mail)
+                } label: {
+                    Label(
+                        L10n.t("創業者にメールで詳しく伝える", "Send details by email"),
+                        systemImage: "envelope.fill"
+                    )
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(Theme.greenBright)
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
-
-                Button(L10n.t("チャットに戻る", "Back to chat")) {
-                    dismiss()
-                }
-                .buttonStyle(AstryxButtonStyle(variant: .secondary))
-                .accessibilityIdentifier("v13-feedback-thankyou-done")
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("v13-feedback-thankyou-email")
             }
+
+            Button {
+                dismiss()
+            } label: {
+                Text(L10n.t("チャットに戻る", "Back to chat"))
+                    .font(.subheadline.bold())
+                    .foregroundStyle(Theme.ink)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(Theme.card)
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.edge, lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("v13-feedback-thankyou-done")
         }
         .accessibilityIdentifier("v13-feedback-thankyou")
     }
@@ -339,41 +380,50 @@ struct FeedbackInviteCard: View {
     let onClose: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: AstryxTokens.space.s3) {
-            HStack(alignment: .top, spacing: AstryxTokens.space.s2) {
-                VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(L10n.t("使ってみて、どうだった?", "How is Anicca going for you?"))
-                        .font(AstryxTokens.font.heading4)
-                        .foregroundStyle(AstryxTokens.color.heading)
+                        .font(.subheadline.bold())
+                        .foregroundStyle(Theme.ink)
                     Text(L10n.t("つくっている人に、正直な感想を教えてください。やめたくなった理由も大歓迎です。",
                                 "Tell the people who make it what you honestly think, including anything that made you want to stop."))
-                        .font(AstryxTokens.font.supporting)
-                        .foregroundStyle(AstryxTokens.color.textSecondary)
+                        .font(.caption)
+                        .foregroundStyle(Theme.grey)
                 }
-                Spacer(minLength: 0)
+                Spacer(minLength: 8)
                 Button {
                     V13Analytics.feedbackSkipped(surface: "card")
                     onClose()
                 } label: {
                     Image(systemName: "xmark")
-                        .font(AstryxTokens.font.label)
-                        .foregroundStyle(AstryxTokens.color.iconSecondary)
-                        .frame(width: AstryxTokens.size.touch, height: AstryxTokens.size.touch)
-                        .contentShape(Rectangle())
+                        .font(.caption.bold())
+                        .foregroundStyle(Theme.grey)
+                        .padding(6)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(L10n.t("閉じる", "Close"))
                 .accessibilityIdentifier("v13-feedback-close")
             }
-            Button(L10n.t("感想を送る", "Send feedback")) {
+            Button {
                 showSheet = true
+            } label: {
+                Text(L10n.t("感想を送る", "Send feedback"))
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 9)
+                    .background(Theme.greenBright)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .background(RoundedRectangle(cornerRadius: 12).fill(Theme.greenEdge).offset(y: 3))
             }
-            .buttonStyle(AstryxButtonStyle(variant: .primary))
+            .buttonStyle(.plain)
             .accessibilityIdentifier("v13-feedback-send")
         }
-        .astryxCard()
-        // The chat around this card is still light only, so the card stays light with it. The sheet follows the phone.
-        .environment(\.colorScheme, .light)
+        .padding(12)
+        .background(Theme.card)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.edge, lineWidth: 1))
         .accessibilityIdentifier("v13-feedback-card")
         .sheet(isPresented: $showSheet) {
             V13FeedbackSheet(surface: "card") {
