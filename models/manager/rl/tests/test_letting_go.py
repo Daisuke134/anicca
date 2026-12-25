@@ -118,3 +118,10 @@ def test_judge_lowers_the_score_and_must_answer_every_question():
         score(answer_key, judge=lambda heard, reply: {})
     with pytest.raises(ValueError):
         score(answer_key, judge=lambda heard, reply: {**kind, 'heard': None})
+
+
+def test_japanese_and_english_partners_stay_in_the_same_split():
+    every = cases()
+    for ja, en in zip(every[:50], every[50:]):
+        assert (ja.lang, en.lang) == ('ja', 'en')
+        assert (ja.split, ja.first) == (en.split, en.first)

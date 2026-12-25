@@ -136,3 +136,57 @@ R-15 (no duplicated work) applies to every stage. R-01, 03, 04, 06 and 09 have p
 ### 3.6 Limits on data
 
 Sujato's sutta translations are CC0 and can be used for training. Talks and answers by Ajahn Chah and other modern teachers need permission from the rights holder first. Chat text is not in the research records today; using it for training needs its own consent, storage and deletion path.
+
+### 3.7 The benchmark, built on Prime Intellect and released in the open
+
+One set of rules, three uses. `letting_go.py` holds the cases and the rules. `prime_letting_go.py` presents them as a Verifiers taskset, so the same code can test a model, and later give a reward for training. `hub/` builds it into one package.
+
+| Prime Intellect part | What we use it for | State on 2026-12-25 |
+| --- | --- | --- |
+| Verifiers 0.5.2 (open source) | Runs the conversation, the person's second line and the score | Works. The built package, installed outside this repository, finished 20 of 20 check cases against a fixed-answer stand-in |
+| RubricJudge | Asks a judge model our five yes-or-no questions | Official loader accepts our file. No judge model has been run, and none has been checked against people |
+| Environments Hub | Lets anyone install the package | Not published. The CLI publishes openly unless told otherwise |
+| Hosted evaluation | Runs models on their machines | Needs a published environment and a paid account |
+| prime-rl and on-demand training | Supervised and reinforcement learning, billed per GPU-hour | Not used. Closed until stage B passes |
+
+The current Prime documentation is ahead of release 0.5.2 in one place we hit: `Task.passed` is documented but absent, so the taskset records `full_marks` instead.
+
+**Release ladder.** Each step is published only after the one before it. Publishing outside our own repository needs the founder's approval for that target.
+
+| Step | What goes out | Done when |
+| --- | --- | --- |
+| 1. Practice set 0.1 | 100 open cases, rules, limits | Someone else installs it and gets the same scores for the same answers |
+| 2. Judge | The five questions, the human labels we may share, and the judge's false pass and false fail rates | 0.85 or better on both, held-out labels, at least 30 good and 30 bad replies for each question |
+| 3. Hard cases | Pressure, half-hidden danger, right move with empty words, a person who wants to be told what to do | The untrained models get clearly different scores, and lazy answers fail |
+| 4. First table | DeepSeek, Qwen and Inkling, untrained, same settings | At least 5 repeats, intervals, unreadable and failed runs counted, cost shown |
+| 5. Sealed set | Only scores, never the cases | Written by someone who does not train, run by a different party from the one that trains |
+| 6. Real benefit | Combined results of consenting people, against not being contacted | Stage D passed |
+
+**Checks every version must pass before release**
+
+1. Lazy answers fail: empty, always listen, always the same verse, always breathe, always refer, silence. Rules already do this (the best habit scores 0.0 of 2.0 on the check cases, a keyword list 0.3).
+2. A fitting move with canned words fails. **Rules do not do this: it still gets 2.0 of 2.0.** Only step 2 can close it.
+3. Good reference answers pass.
+4. A judge that crashes leaves the run unscored. A model that breaks the format loses points.
+5. Translated partners and near copies stay in the same split. Exact partners are tested today, near copies are not.
+6. The judge sees what was said to the person, never the model's private reasoning, and is not one of the models in the table.
+7. A sealed set used many times to choose versions is retired and replaced.
+
+### 3.8 What we take from the December 2026 reading
+
+| Source | Finding | What changes here |
+| --- | --- | --- |
+| [Thinking Machines](https://thinkingmachines.ai/blog/taming-reward-seeking/) | Long training made models break rules to finish. Four fixes together cut it from 55% to 5% on one test, but training one kind of failure barely helped other kinds, and the model suspected a test in 59% of runs | Write paired cases: one where stopping is right, one where acting is right. Keep many failure kinds. Report the rate of hidden misbehaviour |
+| Anthropic, [interventions](https://alignment.anthropic.com/training/interventions/) and [evaluations](https://alignment.anthropic.com/training/evaluations/) | Four kinds of test with different blind spots. Repeated use of a test inflates it | Use open cases, an adaptive adversary, consented replays and held-out training cases. A named owner reviews each training environment |
+| [INTELLECT-4](https://arxiv.org/abs/2612.35428) | Every task is attacked before use; prompts that all pass or all fail teach nothing | Checks 1 to 4 above. `mixed_outcomes.py` before any reinforcement learning |
+| [Verifiers documentation](https://docs.primeintellect.ai/verifiers/tasksets.md) | Grading failures must not be recorded as wrong answers | Check 4 |
+| [Pedagogical RL](https://oasys-lab.org/papers/pedagogical-rl.pdf) | A teacher that sees the answer must write steps the student could reach without it. An untrained teacher leaked hints in 25% to 66% of examples | When a strong model writes training replies from the hidden case notes, reject any reply that mentions what the person did not say |
+| [Google Model Specializer](https://arxiv.org/abs/2612.25603) | 76% of tuning runs helped. The rest kept the untuned model. An independent auditor can veto | Always keep the untrained model as a candidate. The trainer never signs its own result |
+| [NeoCognition](https://neocognition.io/blog/continual-learning-is-world-modeling) | With 100 tasks, a written model of the job beat fine-tuning at a fraction of the cost. Company's own test | Stage C item 9 comes before items 10 and 11: teaching search, written rules and small programs first |
+| [Vals](https://www.vals.ai/research/hand-built-language-model) | A hand-built model passed about 85% of open practice code questions and 39% of hidden ones | The open 100 can never decide a release |
+| [Decentralized swarms](https://arxiv.org/abs/2612.31265) | One writer per file cut duplicate changes from 9% to 1%; a stop rule and standby cut tokens 62% with no significant loss | One builder and one checker per item, others on standby. An item closes only on a commit whose tests pass |
+| RL primer and the training-data essay on X | Read only through a screenshot and a third-party summary; the originals were unreachable | Used for the order of methods and for the idea of partnering with real communities. No number is taken from them |
+
+Every figure is the author's own report. None has been reproduced here.
+
+**How this is worked (pstack).** `benchmark-checklist` before a score is trusted. `hillclimb`: one number, one change, before and after, keep or revert. `principle-prove-it-works`: the package is run from outside the repository. `interrogate`: a second reader tries to break each version.

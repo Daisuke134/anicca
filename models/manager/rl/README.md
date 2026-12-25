@@ -134,3 +134,16 @@ Python 3.13、Verifiers 0.5.2 と Command Code の
 差がつくのは言葉の中身なので、次は判定役と難しい問題が要る。
 
 100問は公開しているので、合否を決める試験には使わない。
+
+### どのモデルでも受けられる形（Verifiers）
+
+[`prime_letting_go.py`](prime_letting_go.py) は、同じ100問を Verifiers の課題として出す。採点は `LettingGoEnv` に任せるので、規則は1か所だけ。
+[`hub/`](hub/README.md) は、これを1つのパッケージにする。**まだどこにも公開していない。**
+
+```sh
+uv build --wheel -o /tmp/hub models/manager/rl/hub
+uv run --no-project --python 3.13 --with /tmp/hub/*.whl vf-run prime-letting-go -m <model> \
+  --env.agent.harness.id null --env.agent.runtime.type subprocess --client.base-url <endpoint>/v1
+```
+
+形式を守らない答えは -2 点。通信や採点の失敗は点にせず、失敗として残す。判定役はまだつないでいない。

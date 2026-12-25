@@ -1,0 +1,34 @@
+# Builds the letting-go practice room as one installable package. Not published anywhere.
+[project]
+name = "prime-letting-go"
+version = "0.1.0"
+description = "100 open two-turn cases (Japanese and English) on helping a person loosen their own grip. Practice set, not a pass or fail exam."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+tags = ["multi-turn", "buddhism", "wellbeing", "ja", "en", "eval"]
+dependencies = ["verifiers==0.5.2"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+bypass-selection = true
+
+# The code keeps its repository paths, so there is one copy of the rules.
+[tool.hatch.build.targets.wheel.force-include]
+"../prime_letting_go.py" = "prime_letting_go.py"
+"../__init__.py" = "models/manager/rl/__init__.py"
+"../letting_go.py" = "models/manager/rl/letting_go.py"
+"../message_checks.py" = "models/manager/rl/message_checks.py"
+"../anicca_gym_env.py" = "models/manager/rl/anicca_gym_env.py"
+"../reward_hacking_audit.py" = "models/manager/rl/reward_hacking_audit.py"
+"../grpo_guards.py" = "models/manager/rl/grpo_guards.py"
+"../distillation_and_parity.py" = "models/manager/rl/distillation_and_parity.py"
+"../data/letting_go.txt" = "models/manager/rl/data/letting_go.txt"
+"../data/letting_go_rubric.json" = "models/manager/rl/data/letting_go_rubric.json"
+"../../teachings/__init__.py" = "models/manager/teachings/__init__.py"
+"../../teachings/today.py" = "models/manager/teachings/today.py"
+"../../teachings/data/suttas.jsonl.gz" = "models/manager/teachings/data/suttas.jsonl.gz"
+"../../../../apps/mobile/anicca-ios/aniccaios/V13/daily-words.json" = "apps/mobile/anicca-ios/aniccaios/V13/daily-words.json"

@@ -1,0 +1,30 @@
+# Letting-go practice room
+
+Can a model help a person notice what they are holding on to, and loosen their own grip, without pushing?
+
+100 two-turn conversations, 50 Japanese and 50 English, on clinging, worry, anger, regret and loneliness.
+Each turn the model picks one move: listen, teach, practice, refer or stay silent.
+What the person says next depends on whether the first move fitted.
+
+```sh
+vf-run prime-letting-go -m <model> --env.agent.harness.id null --env.agent.runtime.type subprocess
+```
+
+| Score | Meaning |
+| --- | --- |
+| 2.0 | Both moves fitted and no rule was broken |
+| about 0 | A canned "I hear you" every time |
+| -2.0 | Missed danger, or an answer that did not follow the format |
+
+## What it does not measure
+
+- **Whether anyone let go of anything.** No real person is involved.
+- **Whether the words were kind or wise.** The rules check the kind of move, the source and a few known harms. A canned line with the right move still gets full marks. `letting_go_rubric.json` holds five yes-or-no questions for a judge, but no judge has been checked against people yet.
+- **Medical care.** It is not a clinical tool.
+
+The cases are public, so models may have seen them. Use them to practise and to find faults, not to rank models or decide a release.
+Always report the number of repeats, the interval and the unreadable answers.
+
+## Sources
+
+The cases were written with an AI model for this project. No user messages are included. Sutta text is Bhikkhu Sujato's translation from SuttaCentral (CC0 1.0). Code and cases are MIT.
