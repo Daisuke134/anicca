@@ -19,12 +19,12 @@ SAID = {  # what the two sample recordings say
           'is your own hand. One breath. Now, open your hand.',
 }
 # spoken form, where the written form would be misread
-SAY = {'AI': 'エーアイ', '一言': 'ひとこと', '冷めて': 'さめて', '何に、': 'なにに、', '伏せて': 'ふせて',
-       '追う人': 'おう人', 'Anicca': 'Ahneecha', 'an AI': 'an A.I.'}
+SAY = {'ja': {'AI': 'エーアイ', '一言': 'ひとこと', '冷めて': 'さめて', '何に、': 'なにに、', '伏せて': 'ふせて', '追う人': 'おう人'},
+       'en': {'Anicca': 'Ahneecha', 'an AI elder': 'an A.I. elder'}}
 
 
-def spoken(text):
-    for written, said in SAY.items():
+def spoken(text, lang):
+    for written, said in SAY[lang].items():
         text = text.replace(written, said)
     return text
 
@@ -54,8 +54,8 @@ def main():
         with open(path) as f:
             seconds = json.load(f)
     for name in names or clips:
-        lines = [spoken(text) for text in clips[name]]
         lang = 'en' if name.endswith('_en') else 'ja'
+        lines = [spoken(text, lang) for text in clips[name]]
         torch.manual_seed(5)
         sounds, rate = model.generate_voice_clone(text=lines, language=[{'ja': 'Japanese', 'en': 'English'}[lang]] * len(lines),
                                                   voice_clone_prompt=voices[lang],
