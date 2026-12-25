@@ -346,7 +346,7 @@ struct PracticeView: View {
     // Only counts already-recorded actions, never moral worth or unrecorded lessons.
     private var practiceHistoryCard: some View {
         let h = meditationHistory
-        return VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: AstryxTokens.space.s3) {
             Text(L10n.t6(ja: "実践の記録", en: "Practice history", es: "Historial de práctica", fr: "Historique de pratique", de: "Übungsübersicht", ptBR: "Histórico de prática"))
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
@@ -364,9 +364,9 @@ struct PracticeView: View {
             Text(L10n.t6(ja: "直近7日間の瞑想（分）", en: "Last 7 days of meditation (min)", es: "Últimos 7 días de meditación (min)", fr: "7 derniers jours de méditation (min)", de: "Meditation der letzten 7 Tage (Min.)", ptBR: "Últimos 7 dias de meditação (min)"))
                 .font(.subheadline.weight(.medium))
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
+                HStack(spacing: AstryxTokens.space.s2) {
                     ForEach(h.recentDays, id: \.key) { item in
-                        VStack(spacing: 4) {
+                        VStack(spacing: AstryxTokens.space.s1) {
                             Text(String(item.key.suffix(5))).font(.caption2).foregroundStyle(.secondary)
                             Image(systemName: (item.minutes ?? 0) > 0 ? "leaf.fill" : "circle")
                                 .foregroundStyle((item.minutes ?? 0) > 0 ? Theme.green : Color.secondary)
@@ -382,8 +382,8 @@ struct PracticeView: View {
             }
             .accessibilityIdentifier("v13-practice-recent")
         }
-        .padding(16)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18))
+        .padding(AstryxTokens.space.s4)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: AstryxTokens.radius.container))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("v13-practice-progress")
     }

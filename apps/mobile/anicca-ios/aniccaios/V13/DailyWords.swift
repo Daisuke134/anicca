@@ -280,7 +280,7 @@ struct DailyWordsView: View {
                                          fr: "D’après : ", de: "Nach: ", ptBR: "Baseado em: ") + preview.source)
                                 .font(.caption).foregroundStyle(.secondary)
                         }
-                        .padding(.vertical, 4)
+                        .padding(.vertical, AstryxTokens.space.s1)
                     }
                 }
                 Section {
@@ -308,7 +308,7 @@ struct DailyWordsView: View {
                     .buttonStyle(ChunkyButtonStyle())
                     .disabled(saving)
                     .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 12, trailing: 0))
+                    .listRowInsets(EdgeInsets(top: AstryxTokens.space.s2, leading: 0, bottom: AstryxTokens.space.s3, trailing: 0))
                     .accessibilityIdentifier("v13-daily-save")
                 } footer: {
                     Text(L10n.t6(

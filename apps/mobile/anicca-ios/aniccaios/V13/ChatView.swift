@@ -488,7 +488,7 @@ struct ChatView: View {
                                 streaks: PracticeProgress(days: practice.days, today: today).streaks,
                                 record: { change in recordPractice(change) },
                                 onDetails: onPractice, onClose: { closeCheckIn() })
-                .padding(.vertical, 6)
+                .padding(.vertical, AstryxTokens.space.s1_5)
         }
     }
 
@@ -529,7 +529,7 @@ struct ChatView: View {
                             }
                             if m.fromUser {
                                 userBubble(m.text)
-                                if m.id == crisisMessageID { CrisisSupportCard().padding(.vertical, 6) }
+                                if m.id == crisisMessageID { CrisisSupportCard().padding(.vertical, AstryxTokens.space.s1_5) }
                                 if m.id == medicineMessageID, m.id != crisisMessageID { MedicineSupportCard().padding(.vertical, AstryxTokens.space.s1_5) }
                                 if quietTurns.contains(m.id) {
                                     Text(L10n.t6(ja: "既読・いまは見守ります", en: "Read · giving you space",
@@ -856,7 +856,7 @@ struct ChatView: View {
         .frame(maxWidth: .infinity, minHeight: headerHeight, alignment: .top)
         // Messages scroll below the header, never under it, so the header shares the
         // screen background. A material band here drew a gray edge under the status bar.
-        .padding(.top, 8)
+        .padding(.top, AstryxTokens.space.s2)
     }
 
     // MARK: input

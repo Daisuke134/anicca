@@ -95,7 +95,7 @@ struct CrisisSupportCard: View {
     private let lines = CrisisSupport.lines(region: Locale.current.region?.identifier)
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AstryxTokens.space.s3) {
             Text(L10n.t6(
                 ja: "話してくれて、ありがとう。いま、人の声で話を聞いてくれるところがあります。",
                 en: "Thank you for telling me. There are people who can listen to you right now.",
@@ -140,7 +140,7 @@ struct CrisisSupportCard: View {
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(uiColor: .secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .clipShape(RoundedRectangle(cornerRadius: AstryxTokens.radius.container))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("v13-crisis-card")
     }

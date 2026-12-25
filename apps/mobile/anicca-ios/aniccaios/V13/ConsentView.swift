@@ -91,7 +91,7 @@ private struct AccountConsentView: View {
                     ptBR: "Também guardamos suas respostas no nosso servidor para personalizar a conversa. Seu nome, idade e gênero não são enviados à IA."))
                     .font(.subheadline).foregroundStyle(Theme.ink)
                 DisclosureGroup {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: AstryxTokens.space.s2) {
                         Text(L10n.t6(
                             ja: "性格はビッグファイブの質問、睡眠や気分は朝の過ごし方なども含む初期設定での回答です。同意するまでAIには送信しません。",
                             en: "Personality means the Big Five questions. Sleep and mood include your setup answers, such as mornings. Nothing is sent to the AI until you agree.",
@@ -110,7 +110,7 @@ private struct AccountConsentView: View {
                             .font(.footnote).foregroundStyle(Theme.ink)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 8)
+                    .padding(.top, AstryxTokens.space.s2)
                 } label: {
                     Text(L10n.t6(
                         ja: "くわしく見る", en: "More detail",
@@ -301,7 +301,7 @@ struct ResearchConsentToggle: View {
                     ptBR: "Estudamos respostas e metas atingidas após mensagens da Anicca. Enviamos tipo de evento, horário, ID, consentimento, número de turnos, um hash das suas escolhas e desse número, versão do app e como a resposta foi escolhida. Não incluímos seu nome nem o texto de mensagens ou metas. Tudo funciona com a opção desativada. Desativar interrompe o registro neste aparelho. Se tiver uma conta, você pode sair do estudo em todos os aparelhos pelo menu."))
                     .font(.footnote).foregroundStyle(Theme.grey)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 4)
+                    .padding(.top, AstryxTokens.space.s1)
             } label: {
                 Text(L10n.t6(
                     ja: "送る内容とやめ方", en: "What we send and how to stop",

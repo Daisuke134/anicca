@@ -78,7 +78,7 @@ struct PracticeStreakStrip: View {
                 ForEach(PracticeProgress.Kind.allCases, id: \.self) { kind in
                     let streak = streaks[kind]
                     let done = streak?.doneToday == true
-                    HStack(spacing: 5) {
+                    HStack(spacing: AstryxTokens.space.s1) {
                         Image(systemName: PracticeCopy.icon(kind) + (done ? ".fill" : ""))
                         Text("\(streak?.current ?? 0)").monospacedDigit()
                     }
@@ -90,7 +90,7 @@ struct PracticeStreakStrip: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, AstryxTokens.space.s4)
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(PracticeProgress.Kind.allCases.map { kind in
@@ -105,10 +105,10 @@ struct PracticeStreakBoard: View {
     let streaks: [PracticeProgress.Kind: PracticeProgress.Streak]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: AstryxTokens.space.s3) {
             ForEach(PracticeProgress.Kind.allCases, id: \.self) { kind in
                 if let streak = streaks[kind] {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: AstryxTokens.space.s1_5) {
                         HStack {
                             Label(PracticeCopy.name(kind), systemImage: PracticeCopy.icon(kind))
                                 .font(.subheadline.weight(.semibold))
@@ -117,7 +117,7 @@ struct PracticeStreakBoard: View {
                                 .font(.subheadline.weight(.bold).monospacedDigit())
                                 .foregroundStyle(streak.current > 0 ? Theme.green : Color.secondary)
                         }
-                        HStack(spacing: 6) {
+                        HStack(spacing: AstryxTokens.space.s1_5) {
                             ForEach(streak.week.indices, id: \.self) { index in
                                 Capsule()
                                     .fill(streak.week[index] ? Theme.greenBright : Theme.edge)
@@ -131,8 +131,8 @@ struct PracticeStreakBoard: View {
                 }
             }
         }
-        .padding(16)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18))
+        .padding(AstryxTokens.space.s4)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: AstryxTokens.radius.container))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("v13-streak-board")
     }
@@ -147,17 +147,17 @@ struct PracticeCheckInCard: View {
     let onClose: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: AstryxTokens.space.s3) {
             switch kind {
             case .aware: aware
             case .review: review
             }
         }
         .foregroundStyle(Theme.ink)
-        .padding(14)
+        .padding(AstryxTokens.space.s3)
         .background(Theme.card)
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Theme.edge, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: AstryxTokens.radius.container))
+        .overlay(RoundedRectangle(cornerRadius: AstryxTokens.radius.container).stroke(Theme.edge, lineWidth: 1))
         .environment(\.colorScheme, .light)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("v13-checkin-\(kind.rawValue)")
@@ -193,7 +193,7 @@ struct PracticeCheckInCard: View {
                              de: "Jetzt bin ich da", ptBR: "Estou presente"))
             }
             .buttonStyle(ChunkyButtonStyle())
-            .padding(.bottom, 4)
+            .padding(.bottom, AstryxTokens.space.s1)
             .accessibilityIdentifier("v13-checkin-aware")
         } else {
             title(L10n.t6(ja: "おかえりなさい。", en: "Welcome back.", es: "Qué bueno que volviste.", fr: "Te revoilà.",
@@ -209,7 +209,7 @@ struct PracticeCheckInCard: View {
             if (0..<5).allSatisfy({ day.precepts[$0] != nil }) {
                 done
             } else {
-                HStack(spacing: 8) {
+                HStack(spacing: AstryxTokens.space.s2) {
                     // 「難しかった」と答えた戒は書きかえない。
                     pill(PracticeCopy.allKept, id: "kept") {
                         record { entry in for index in 0..<5 where entry.precepts[index] == nil { entry.precepts[index] = true } }
@@ -221,7 +221,7 @@ struct PracticeCheckInCard: View {
         }
         Divider()
         row(.deeds) {
-            HStack(spacing: 8) {
+            HStack(spacing: AstryxTokens.space.s2) {
                 Text("\(day.deeds ?? 0)").font(.headline.monospacedDigit())
                 pill("＋1", id: "deed") { record { $0.deeds = ($0.deeds ?? 0) + 1 } }
                 if day.deeds == nil { pill(none, id: "deed-zero") { record { $0.deeds = 0 } } }
@@ -229,7 +229,7 @@ struct PracticeCheckInCard: View {
         }
         Divider()
         row(.meditation) {
-            HStack(spacing: 8) {
+            HStack(spacing: AstryxTokens.space.s2) {
                 Text(L10n.t6(ja: "\(day.minutes ?? 0)分", en: "\(day.minutes ?? 0) min", es: "\(day.minutes ?? 0) min",
                              fr: "\(day.minutes ?? 0) min", de: "\(day.minutes ?? 0) Min.", ptBR: "\(day.minutes ?? 0) min"))
                     .font(.headline.monospacedDigit())
@@ -246,7 +246,7 @@ struct PracticeCheckInCard: View {
                          de: "Fertig für heute", ptBR: "Por hoje é só"))
         }
         .buttonStyle(ChunkyButtonStyle())
-        .padding(.bottom, 4)
+        .padding(.bottom, AstryxTokens.space.s1)
         .accessibilityIdentifier("v13-checkin-done")
     }
 
@@ -261,7 +261,7 @@ struct PracticeCheckInCard: View {
     }
 
     private func row<Content: View>(_ kind: PracticeProgress.Kind, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: AstryxTokens.space.s1_5) {
             HStack {
                 Label(PracticeCopy.name(kind), systemImage: PracticeCopy.icon(kind)).font(.subheadline.weight(.semibold))
                 Spacer(minLength: 8)
@@ -282,7 +282,7 @@ struct PracticeCheckInCard: View {
         Button(action: action) {
             Text(text).font(.subheadline.weight(.semibold))
                 .lineLimit(1).minimumScaleFactor(0.75)
-                .padding(.horizontal, 12).frame(minWidth: 44, minHeight: 44)
+                .padding(.horizontal, AstryxTokens.space.s3).frame(minWidth: 44, minHeight: 44)
                 .background(Theme.blueSoft, in: Capsule())
         }
         .buttonStyle(PillButtonStyle())
