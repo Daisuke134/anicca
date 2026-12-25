@@ -1030,9 +1030,11 @@ struct ChatView: View {
         }
         // 死にたい気持ちを打ち明けた人を、無料回数で止めない。
         let crisis = CrisisSupport.matches(text)
-        if !crisis && quotaReached() { showQuotaNotice = true; return }
+        // 処方された薬をやめる話も同じ。値段の案内より先に、相談先を出す。
+        let urgent = crisis || MedicineSupport.matches(text)
+        if !urgent && quotaReached() { showQuotaNotice = true; return }
         showQuotaNotice = false
-        if !crisis { quotaCount() }
+        if !urgent { quotaCount() }
         composerID = UUID()
         draft = ""
         let replyTo = stimulusId

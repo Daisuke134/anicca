@@ -30,6 +30,10 @@ class ChatReturn(unittest.TestCase):
                            if '@State private var composerID' in line)
         client = (ROOT / "aniccaios/V13/ChatClient.swift").read_text()
         outbox = client[client.index("enum ComedyFormat:"):]
+        safety = (ROOT / "aniccaios/V13/CrisisSupport.swift").read_text()
+        for name in ("CrisisSupport", "MedicineSupport"):
+            body = safety[safety.index(f"enum {name}"):]
+            outbox += body[:body.index("\n}\n") + 3]
         test = r'''
 import Foundation
 ''' + outbox + r'''
@@ -52,6 +56,13 @@ let inactive = Probe()
 inactive.active = false
 inactive.enter()
 precondition(inactive.count == 0 && inactive.draft == "こんにちは")
+for urgent in ["死にたい", "うつの薬をやめたい"] {
+    let person = Probe()
+    person.limited = true
+    person.draft = urgent
+    person.enter()
+    precondition(!person.showQuotaNotice && person.count == 0 && person.draft.isEmpty, "a plan notice came before help")
+}
 let repeated = Probe()
 let oldField = repeated.field()
 oldField.set("こんにちは\n")
