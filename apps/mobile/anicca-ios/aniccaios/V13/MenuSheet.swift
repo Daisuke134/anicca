@@ -216,6 +216,12 @@ struct V13MenuSheet: View {
                         de: "Die Antworten von Anicca werden von KI erstellt.", ptBR: "A IA gera as respostas da Anicca.")))
                         .font(.footnote).foregroundStyle(Theme.grey)
                         .accessibilityIdentifier("v13-menu-sources")
+                    // 日本語の声を使う条件：この名前を、アプリの中で読めるようにしておく。
+                    Text(L10n.t6(ja: "長老の声もAIです。日本語の声：VOICEVOX:麒ヶ島宗麟", en: "The elder’s voice is AI too. Japanese voice: VOICEVOX (Kigashima Sourin)",
+                                 es: "La voz del anciano también es IA. Voz japonesa: VOICEVOX (Kigashima Sourin)", fr: "La voix de l’ancien est aussi une IA. Voix japonaise : VOICEVOX (Kigashima Sourin)",
+                                 de: "Auch die Stimme des Ältesten ist KI. Japanische Stimme: VOICEVOX (Kigashima Sourin)", ptBR: "A voz do ancião também é IA. Voz japonesa: VOICEVOX (Kigashima Sourin)"))
+                        .font(.footnote).foregroundStyle(Theme.grey)
+                        .accessibilityIdentifier("v13-menu-voice")
                 }
                 Section {
                     Link(copy.text(UICopyIntent.menuPrivacy, fallback: L10n.t6(

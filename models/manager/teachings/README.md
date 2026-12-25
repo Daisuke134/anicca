@@ -26,4 +26,4 @@
 1. `python3 elder_clip/voice.py OUT kurabe kurabe_en`：声を作る。名前の最後が `_en` なら英語。
 2. `node elder_clip/render.js OUT kurabe`：絵と声を一本にする。
 
-声は `voices/ja.flac` と `voices/en.flac`（2026-12-25 に成田さんが選んだ「マスコットB」）。Qwen3-TTS で文章の説明から作った、実在しない声。`voices/reserve-monk-ja.flac` は予備の老僧。
+声は `voices/ja.flac` と `voices/en.flac`（2026-12-25 に成田さんが選んだ「マスコットB」）。Qwen3-TTS で文章の説明から作った、実在しない声。`voices/reserve-monk-ja.flac` は予備の老僧。AIで作ったことは、動画の画面ではなく投稿の説明文に書く。アプリと、これから作る動画の声は、最初の老僧。`elder_clip/app_voice.py` が作る（日本語は VOICEVOX:麒ヶ島宗麟、英語は `voices/app-en.flac`）。

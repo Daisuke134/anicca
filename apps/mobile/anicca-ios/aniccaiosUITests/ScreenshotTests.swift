@@ -293,6 +293,7 @@ final class OfflineScreensTests: XCTestCase {
         shot("09-sit")
         tap("elder-sit-stop")
         tap("elder-next")
+        tap("elder-close")   // every practice ends at the water jar
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 15), "Stopping the sit did not lead home.")
         tap("elder-talk")
 
@@ -428,6 +429,63 @@ final class OfflineScreensTests: XCTestCase {
         reveal(clear)
         tapElement(clear)
         XCTAssertTrue(history.waitForNonExistence(timeout: 10), "Cleared kindness counted as practice.")
+
+        // Back in the elder's room: the five mirrors, one of them hard, and the day's first drop
+        tap("v13-tab-0")
+        tap("elder-tile-precepts")
+        tap("elder-next")
+        for index in 0..<5 {
+            XCTAssertTrue(element("elder-mirror-kept").waitForExistence(timeout: 10), "A mirror is missing.")
+            if index == 0 { shot("11-precepts") }
+            tap(index == 1 ? "elder-mirror-hard" : "elder-mirror-kept")
+            tap("elder-next")
+        }
+        tap("elder-next")
+        XCTAssertTrue(element("elder-jar-days").waitForExistence(timeout: 10), "The mirrors did not lead to the jar.")
+        XCTAssertTrue(element("elder-jar-days").label.hasSuffix(" 1"), "The first drop did not count.")
+        shot("12-first-drop")
+        tap("elder-close")
+
+        // A good deed done. The jar stays at one drop for one day.
+        tap("elder-tile-deed")
+        tap("elder-deed-done")
+        tap("elder-next")
+        XCTAssertTrue(element("elder-jar-days").waitForExistence(timeout: 10), "The deed did not lead to the jar.")
+        XCTAssertTrue(element("elder-jar-days").label.hasSuffix(" 1"), "A second practice added a second drop.")
+        tap("elder-close")
+
+        // A hard moment: safety first, then home
+        tap("elder-hard")
+        XCTAssertTrue(element("elder-hard-help").waitForExistence(timeout: 10), "Help is missing.")
+        shot("13-hard")
+        tap("elder-hard-safe")
+        tap("elder-close")
+
+        // What the elder learned, from the menu. Forgetting removes it.
+        tap("elder-menu")
+        reveal(element("v13-menu-voice"))
+        tap("v13-menu-learned")
+        XCTAssertTrue(element("elder-forget-hard").waitForExistence(timeout: 10), "The hard precept was not remembered.")
+        shot("14-learned")
+        tap("elder-forget-hard")
+        XCTAssertTrue(element("elder-forget-hard").waitForNonExistence(timeout: 10), "Forgetting did not work.")
+        tap("elder-close")
+
+        // The one thing handed over now depends on the hour: a sermon in the morning, a walk or a sit later.
+        XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "The elder's room did not return.")
+        if element("elder-main").label == (lang == "ja" ? "聞く" : "Listen") {
+            tap("elder-main")
+            let end = element("elder-later")
+            for _ in 0..<20 where !end.exists {
+                let next = element("elder-next").exists ? element("elder-next") : element("elder-skip")
+                if next.waitForExistence(timeout: 10) { next.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+                RunLoop.current.run(until: Date().addingTimeInterval(0.6))
+            }
+            XCTAssertTrue(end.waitForExistence(timeout: 10), "The sermon did not reach its precept.")
+            tap("elder-later")
+            tap("elder-close")
+            XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "The sermon did not lead home.")
+        }
     }
 
     @MainActor private func element(_ id: String) -> XCUIElement {

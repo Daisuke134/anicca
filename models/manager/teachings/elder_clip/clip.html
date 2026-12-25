@@ -4,8 +4,7 @@
 #h{position:absolute;left:40px;right:90px;top:120px;font-size:27px;color:#f6c65b;line-height:1.4}
 #s{position:absolute;left:40px;right:60px;top:205px;font-size:41px;line-height:1.5;white-space:pre-line;word-break:auto-phrase;text-wrap:balance}
 #m{position:absolute;left:50%;bottom:130px;width:250px;transform-origin:50% 100%}#pr{position:absolute;font-size:0}
-#c{position:absolute;left:40px;top:88px;font:700 15px "Zen Maru Gothic";color:#ffffffc0}
-.x{position:absolute}</style><div id=bg></div><div id=sh></div><div id=h></div><div id=s></div><div id=pr></div><img id=m><div id=c>AIの長老 アニッチャ　声もAI（VOICEVOX:麒ヶ島宗麟）</div>
+.x{position:absolute}</style><div id=bg></div><div id=sh></div><div id=h></div><div id=s></div><div id=pr></div><img id=m>
 <script>
 const C={chou:{bg:'outdoors',h:'答えを探すほど、\n気づきは逃げる',f:['happy','sad','blink','blink','happy','laughing'],s:['瞑想して、\n何かを\n得ようとしたね。','蝶を追う人は、\n蝶しか見ていない。\n足もとの花を、\n踏んでいる。','追うのをやめて、\n座りなさい。','いま、息がある。\nそれを、知っている。','今夜は、\n何も求めないで、\nひとつだけ\n知りなさい。','わたしはアニッチャ。\nAIの長老だ。\nいっしょに歩こう。']},
 yoru:{bg:'night',h:'寝る前に、また\n開いてしまう人へ',f:['happy','happy','sad','blink','blink','laughing'],s:['夜、寝る前に、\nまた開いたね。','その手を、\n叱らなくていい。\n休みたくて、\n動いている。','でも、画面の中に、\n休む場所は\nなかっただろう。','伏せてごらん。\n暗くなる。\n息が、聞こえる。','休む場所は、\nそこだよ。','わたしはアニッチャ。\nAIの長老だ。\nいっしょに歩こう。']},
@@ -25,7 +24,7 @@ Object.assign(EN,{"glass": {"h": "When you are afraid\nof losing something", "s"
 // end of more talks
 const[n,en]=new URLSearchParams(location.search).get('n').split('_'),k=en?{...C[n],...EN[n]}:C[n],$=i=>document.getElementById(i);let D,A=[];const P={};
 for(const f of ['happy','sad','blink','laughing'])(P[f]=new Image).src=`art/${f}.webp`;
-$('bg').style.backgroundImage=`url(art/${k.bg}.webp)`;$('bg').style.backgroundPosition=(k.bg=='outdoors'?-253:-411)+'px 0';$('bg').style.transformOrigin=k.bg=='outdoors'?'270px 870px':'270px 812px';$('m').style.bottom=k.bg=='outdoors'?'84px':'142px';$('m').style.width='270px';$('h').style.whiteSpace='pre-line';$('h').textContent=k.h;if(en){$('c').textContent='Anicca, an AI elder. Voice made with AI';$('s').style.fontSize='37px';$('s').style.lineHeight=1.4}
+$('bg').style.backgroundImage=`url(art/${k.bg}.webp)`;$('bg').style.backgroundPosition=(k.bg=='outdoors'?-253:-411)+'px 0';$('bg').style.transformOrigin=k.bg=='outdoors'?'270px 870px':'270px 812px';$('m').style.bottom=k.bg=='outdoors'?'84px':'142px';$('m').style.width='270px';$('h').style.whiteSpace='pre-line';$('h').textContent=k.h;if(en){$('s').style.fontSize='37px';$('s').style.lineHeight=1.4}
 $('pr').innerHTML=!'chou yoru'.includes(n)?'':n=='chou'?'<svg id=bf class=x width=70 viewBox="0 0 70 50"><g fill="#f6c65b"><path id=w1 d="M34 26Q8-6 4 14q-2 16 28 16Q6 34 14 44q12 6 20-16z"/><path id=w2 d="M36 26Q62-6 66 14q2 16-28 16 26 4 18 14-12 6-20-16z"/></g><rect x="33" y="16" width="4" height="22" rx="2" fill="#3c2a20"/></svg>':'<svg id=ph class=x width=96 viewBox="0 0 96 170"><rect width="96" height="170" rx="16" fill="#15171c"/><rect id=sc x="6" y="6" width="84" height="158" rx="11" fill="#cfe6ff"/></svg>';
 window.init=(durs)=>{let t=.25;D=durs;A=durs.map(d=>{const a=t;t+=d+.55;return a});return t+.5};
 window.at=t=>{let i=0;while(i<k.s.length-1&&t>=A[i+1]-.15)i++;const u=t-A[i],talk=u>0&&u<D[i]-.4,o=Math.min(1,Math.max(0,(u+.15)/.35));

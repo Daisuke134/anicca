@@ -1,4 +1,4 @@
-"""Speak lines.json in the elder's one voice: ``python3 voice.py OUT [NAME ...]``. Names ending in _en are English.
+"""Speak lines.json in the small mascot's voice: ``python3 voice.py OUT [NAME ...]``. Names ending in _en are English.
 
 The founder chose this voice on 2026-12-25: a small, light, slightly husky creature who is secretly old and wise.
 It was designed from that description with Qwen3-TTS (Apache-2.0), not copied from a person. voices/ja.flac and
