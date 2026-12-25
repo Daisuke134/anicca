@@ -42,10 +42,6 @@ async function supabaseInsert(table, row) {
 }
 
 exports.handler = async (event) => {
-  // Paused: we do not earn enough to pay a basic income, so we take no one's details for it.
-  if (process.env.INCOME_SIGNUPS_OPEN !== '1') {
-    return { statusCode: 410, body: JSON.stringify({ error: 'Basic income sign-ups are paused.' }) };
-  }
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: 'method not allowed' };
   }
