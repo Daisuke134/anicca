@@ -7,6 +7,8 @@ metadata:
   argument-hint: <file-or-pattern>
 ---
 
+> **Anicca screens use Astryx first.** Take components, colors, text sizes, corners and spacing from [Astryx](https://github.com/meta/astryx) the way [DESIGN.md](https://github.com/Daisuke134/anicca/blob/main/DESIGN.md) says. Use this skill for ideas and review. Where it names its own values or component library, Astryx wins.
+
 # Web Interface Guidelines
 
 Review files for compliance with Web Interface Guidelines.

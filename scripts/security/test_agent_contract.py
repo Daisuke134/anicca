@@ -17,7 +17,7 @@ HYPERFRAMES = Path("skills/video/hyperframes/capafy-o13-review")
 
 class AgentContractTests(unittest.TestCase):
     def run_gate(self, root: Path) -> subprocess.CompletedProcess[str]:
-        environment = {key: value for key, value in os.environ.items() if key != "LIFE_MANAGER_REPO"}
+        environment = {key: value for key, value in os.environ.items() if key != "LIFE_MANAGER_REPO" and not key.startswith("GITHUB_")}
         return subprocess.run(
             ["bash", str(SCRIPT), str(root)],
             capture_output=True,

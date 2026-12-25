@@ -1,5 +1,5 @@
 {
-  "first_enforced_pr": 10363,
+  "first_enforced_pr": 10364,
   "scripts_that_draw": ["apps/anicca-aside/*.js", "runtime/dashboard/*.js", "games/*"],
   "ignore": [
     "design/astryx/dist/*", "*.tokens.css",

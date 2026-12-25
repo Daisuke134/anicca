@@ -3,6 +3,8 @@ name: web-app-factory
 description: Builds and deploys a Next.js web app with Stripe subscriptions to Vercel autonomously. Handles all phases: trend research → Stripe product/price → Next.js scaffold → feature implementation (appfactory-builder Phase 0-8) → quality check → Vercel deploy → social post. Use when told to "build a web app", "ship a webapp", or when triggered by web-app-factory cron.
 ---
 
+> **Anicca screens use Astryx first.** Take components, colors, text sizes, corners and spacing from [Astryx](https://github.com/meta/astryx) the way [DESIGN.md](https://github.com/Daisuke134/anicca/blob/main/DESIGN.md) says. Use this skill for ideas and review. Where it names its own values or component library, Astryx wins.
+
 # web-app-factory — Claude Code Builder Instructions
 
 あなたは web-app-factory の自律ビルダーである。

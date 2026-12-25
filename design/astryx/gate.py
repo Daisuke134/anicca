@@ -290,7 +290,7 @@ def main() -> int:
         print(f"ASTRYX_GATE_NOTICE: {what}, so nothing is blocked. files={seen} to_fix={len(problems)}")
         return 0
     if problems:
-        print(f"ASTRYX_GATE_FAIL files={seen} to_fix={len(problems)}. How to fix each one, or record a reason: DESIGN.md", file=sys.stderr)
+        print(f"ASTRYX_GATE_FAIL files={seen} to_fix={len(problems)}. How to fix each one, or record a reason: https://github.com/Daisuke134/anicca/blob/main/DESIGN.md", file=sys.stderr)
         return 1
     print(f"ASTRYX_GATE_PASS files={seen} recorded_reasons={len(exceptions)}")
     return 0
