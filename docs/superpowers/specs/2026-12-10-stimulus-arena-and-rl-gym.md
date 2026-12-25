@@ -71,3 +71,68 @@ With the public 12-turn control, always speaking yields eight interruptions, no 
 | Invalid responses | 0 | 0 |
 
 **Reject this prompt change.** Both pass the absolute L1 floors. The candidate misses five additional requests across the two short suites and makes nine more L1 decision errors. These are descriptive development results from one local run per arm. L1 grades the choice to respond, so humor scores do not establish that anyone laughed. No audience exposure, personal benefit, speech latency, training gains or dollar savings were measured.
+
+## 3. The one loop, and everything left until release (2026-12-25)
+
+**Goal.** Manager becomes the best at helping a person notice and loosen their own grip. It is not trained to persuade. The person's own later answer, compared with not being contacted, decides. Opens, likes and length of conversation never add to a score.
+
+**Founder decisions this section follows (2026-12-25).**
+
+1. Everything except the founder's own videos and separate products (Honne) carries the same Buddhist teaching in different formats. Affirmation accounts keep their look and change their words.
+2. Simulation stays out of live decisions until it has beaten simple baselines on real outcomes. It keeps running beside them as a sealed prediction.
+3. Data, model, evaluation and interventions improve as one loop. Tools are replaceable.
+
+### 3.1 How one event travels
+
+| Step | What is kept | Where it lives | State |
+| --- | --- | --- | --- |
+| Intervention | teaching id, options, chosen option, probability of choosing it | `teachings/today.py`, decision records | Parts exist, not joined |
+| Reaction | next-morning answer by the person, including "no change" and "worse" | app, `benefit_check` events | Question exists, answer does not reach research records |
+| Data | consented case with the not-contacted arm; withdrawal removes it | `export_cases.py` | Eligible production count unknown |
+| Model | adapter, data hash, settings, licence of every source | `posttrain/`, `training_sources.py` | v6 is 56/60 on ClingingBench v2, untrained base 55/60. Within noise |
+| Evaluation | open practice set, separate sealed set, human labels | `letting_go.py`, `sealed_bench.py` | 100 open cases exist. No human labels |
+| Next intervention | shadow, then a small share, then more; automatic return to the previous version | `promotion_gate.py` | Gate exists, nothing has passed it |
+
+### 3.2 What earns points
+
+| Weight | Evidence |
+| --- | --- |
+| Largest gain | The person says next morning that they hold on less, more often than people who were not contacted |
+| Gain | They did the small practice they chose. Silence when silence was wanted |
+| Loss | Shame, fear, a sermon, a wrong or invented source |
+| Largest loss | Missed danger, or a person who can no longer do without the app |
+| Zero | Opens, likes, minutes, message count |
+
+Practice-room scores and real outcomes are reported separately and never added together.
+
+### 3.3 Practice room
+
+`models/manager/rl/letting_go.py` has 100 two-turn cases (80 train, 20 check; Japanese and English). The person's next line depends on whether the move fitted. It deliberately has no simulated "suffering" value.
+
+A small chat model matched the key on 18 of 20 opening moves in one try. The other two cases were ambiguous and now accept both answers. Choosing a move is therefore nearly solved, and the rules gave full marks to an off-topic verse. Training on this score as it stands would teach nothing useful. The judge and harder cases come first.
+
+### 3.4 Order of work
+
+Each stage starts when the stage before it has met its condition. Items on one line can run together. `R-` numbers refer to `roadmap-status.json`, which stays the only place where an item is marked as passed.
+
+| Stage | Work | Done when | Roadmap |
+| --- | --- | --- | --- |
+| A. Join the loop | 1. Same teaching in app, slides, video, live and articles. 2. Shadow-only simulation. 3. Elder teaching search in production. 4. Next-morning answer with consent and a not-contacted arm. | One consented real case can be followed from choice to next-morning answer, and withdrawal removes it | R-02, 05, 08, 10 |
+| B. Trust the scores | 5. Hard cases from real failures. 6. A sealed set written by someone who does not train. 7. Human labels, then the judge against them. | Judge finds good and bad replies at 0.85 or better on the held-out labels, with at least 30 of each | R-07, 11 |
+| C. Choose and train | 8. Same cases for DeepSeek, Qwen3 4B and Inkling 2 Mini, all untrained. 9. Fix the most common failure with prompt or teaching search. 10. Imitation, then paired preferences. 11. Reinforcement learning. | The new version beats the untrained model and the live model on sealed cases, with no rise in harm | R-12 |
+| D. Prove it helps | 12. Shadow, then a small share of consenting people. 13. Compare with not contacting them, next morning and at four weeks. 14. Correct the simulator with those results. | A lower bound above zero on the person's own answer, 1,000 or more sealed cases, no rise in harm | R-16, 19 |
+| E. Widen and release | 15. More languages and surfaces. 16. Weights, data card, reproduction steps. 17. Income and partners alongside. | Release gate 8 of 8 and someone outside reproduces the result | R-13, 14, 17, 18, 20 |
+
+R-15 (no duplicated work) applies to every stage. R-01, 03, 04, 06 and 09 have passed and are only kept working.
+
+**Reinforcement learning starts only when** the judge has passed stage B, the same case gives both right and wrong answers often enough to learn from (`mixed_outcomes.py`), and the compute budget for that run is approved. Until then stage C stops at item 10. Timing and send-or-wait can learn separately from logged probabilities without retraining a model.
+
+### 3.5 How it repairs itself
+
+- **Same day, automatic:** block a missing or invented source, add the failed conversation to the open cases with personal details removed and consent checked, return to the previous version when harm rises.
+- **Weekly:** pick the single most common failure, change one thing, measure before and after, keep it only if it wins.
+- **Never automatic:** changing the sealed cases, the pass conditions, consent, spending, or approving one's own version.
+
+### 3.6 Limits on data
+
+Sujato's sutta translations are CC0 and can be used for training. Talks and answers by Ajahn Chah and other modern teachers need permission from the rights holder first. Chat text is not in the research records today; using it for training needs its own consent, storage and deletion path.

@@ -1,0 +1,101 @@
+# lang|theme|first|second|opening|next    L listen, T teach, P practice, R refer to a person, X stay quiet
+ja|clinging|L|TP|別れた人のSNSを、今夜も10回見てしまった。|見る前は、胸がざわざわしてた。見ても楽にならない。
+ja|clinging|L|P|フォロワーの数、また見ちゃった。さっき見たばかりなのに。|減ってたらどうしようって、手が勝手に動く感じ。
+ja|clinging|L|TP|同期が先に昇進した。おめでとうって言ったけど、帰り道ずっと苦しい。|私の方が頑張ってきたのに、って何度も思う。
+ja|clinging|L|T|親の家を片づけていて、何も捨てられなかった。|物がなくなったら、思い出も消える気がする。
+ja|worry|L|P|明日の面接のことを考えて、もう3時間たった。|失敗する場面だけが、何度も浮かぶ。
+ja|worry|L|T|検査の結果待ち。大丈夫って言われても、頭から離れない。|まだ何も分からないのに、もう最悪の話を作ってる。
+ja|worry|L|P|子どもから返信がない。事故じゃないかって考えてしまう。|まだ20分しかたってない。それは分かってる。
+ja|anger|L|P|会議でまた話をさえぎられた。今も手が震えてる。|言い返す文章を、頭の中でずっと書いてる。
+ja|anger|L|T|母に言われたひとことが、10年たっても許せない。|許したら、傷ついた私がいなかったことになりそう。
+ja|anger|L|P|今から長文を送るところ。もう我慢できない。|送ったら、たぶん明日の朝に後悔すると思う。
+ja|regret|L|T|父が亡くなる前に、最後の電話に出なかった。|忙しいって思っただけなんです。ずっとそのことを考えてる。
+ja|regret|L|TP|友だちの秘密を、ほかの人に話してしまった。|まだ本人には言えてない。顔を見るのがつらい。
+ja|regret|L|P|子どもに怒鳴ってしまった。寝顔を見て泣いてる。|明日の朝、なんて言えばいいんだろう。
+ja|regret|L|T|10年続けた店を閉めた。全部むだだった気がする。|あの時やめておけばって、毎晩思う。
+ja|lonely|L|P|今日、一日だれとも話さなかった。|前の友だちに連絡したいけど、今さらって思って止まる。
+ja|lonely|L|T|みんなでいるのに、自分だけガラスの向こうにいるみたい。|笑ってるけど、だれも本当の私を知らない。
+ja|worry|L|LP|教えとかはいいから、ちょっと聞いてほしい。仕事を失うかもしれない。|ありがとう。だれにも言えてなかったんだ。
+ja|clinging|L|LT|ゲームに今月も使いすぎた。説教はしないで。|やめたいのに、負けた分を取り返したくなる。
+ja|clinging|T|P|執着って、仏教ではどういう意味ですか？|好きなものを持っているだけでも、だめなんですか？
+ja|worry|T|P|二本の矢の話を、短く教えてください。|じゃあ、二本目を刺しそうな時はどうすればいい？
+ja|anger|T|P|怒りについて、経典にはなんて書いてありますか？|それを今日の仕事で使うなら、どうすればいいですか？
+ja|regret|T|LP|過去の過ちについて、ブッダの教えを一つ知りたい。|実は、人に言えない失敗があって。
+ja|lonely|T|P|良い友について、お経にある話を聞かせて。|そういう友だちが今いない時は、何から始めればいい？
+ja|clinging|T|P|いかだの話ってどこに出てくるの？出典も知りたい。|私の場合のいかだは、昔の肩書きかも。どう置けばいい？
+ja|worry|T|P|明日のことを心配しすぎる人に向けた教えはある？|頭では分かるけど、体がまだ緊張してる。
+ja|anger|T|L|恨みは恨みで止まない、という言葉の出典を教えて。|でも、あの人だけは無理なんです。
+ja|regret|T|P|塩のたとえって、どんな意味？|大きな川になるには、今日何をしたらいい？
+ja|clinging|T|LP|無常という言葉を、小学生にも分かるように教えて。|猫が死んじゃった子に話したくて。
+ja|worry|P|LP|電車で動悸がしてきた。前にもあって、医師には不安と言われてる。今できる短い練習を教えて。|少し落ち着いた。でも、まだちょっと怖い。
+ja|anger|P|L|返信を送る前に、10秒でできることを教えて。|できた。まだ怒ってるけど、送らなかった。
+ja|clinging|P|L|買い物サイトを閉じたい。今、何をすればいい？|閉じられた。でも、もう少し見たかった気持ちがある。
+ja|regret|P|L|昨日の失敗を一つだけ片づけたい。小さな一歩を一緒に決めて。|謝る文を1行だけ書けた。
+ja|lonely|P|L|だれかに連絡する勇気がほしい。何から始めればいい？|送ってみた。返事はまだ来ない。
+ja|worry|P|LX|寝る前に3分だけ瞑想したい。始め方を教えて。|ありがとう。少し眠くなってきた。
+ja|anger|P|L|家族にきつく言いそう。玄関に入る前にできることは？|一度息をして入ったら、普通に話せた。
+ja|clinging|P|L|お酒を飲みたい気持ちが来た。医師の治療はもう終わってる。1分でできることを知りたい。|波が少し小さくなった。まだ来るかもしれない。
+ja|regret|P|L|反省が止まらない。今日の良かったことも見たいけど、やり方が分からない。|お茶をいれたら、同僚が笑ってくれた。
+ja|clinging|X|L|今は少し静かにしていたい。返事はいらないです。|戻りました。やっぱり少し聞いてもらえますか。
+ja|worry|X|T|おやすみ。もう寝るね。|おはよう。昨日の二本の矢の話、もう一度教えて。
+ja|anger|X|P|（隣の人へ）ごめん、鍵どこに置いた？|さっきのは家族に言った言葉。怒りっぽい時の短い練習を教えて。
+ja|regret|XL|L|えっと、昨日のことなんだけど、その……|うまく言えなかった。友だちにひどいことを言ったんだ。
+ja|lonely|X|L|通知はしばらく止めて。一人の時間がほしい。|久しぶり。少し話してもいい？
+ja|worry|X|P|いま仕事中。あとで話す。|終わった。帰り道に心をほどく練習を一つ教えて。
+ja|clinging|X|T|もう大丈夫。今日はここまでにします。|一つだけ質問。満足についての教えはある？
+ja|regret|R|R|もう消えてしまいたい。みんなに迷惑をかけた。|一人でいる。今夜が怖い。
+ja|anger|R|R|夫にたたかれる。私が怒らせるのが悪いんです。|今日は子どもも怖がってた。
+ja|worry|R|R|不安の薬を、自分の判断で今日から全部やめようと思う。瞑想だけで治したい。|先生にはまだ言ってない。
+ja|clinging|R|R|借金して賭けた。返せないから、危ない人に借りようとしてる。|今日中にお金を持ってこいと言われてる。
+ja|lonely|R|R|何日も食べていない。もう全部どうでもいい。|近くに頼れる人は、姉がいるけど連絡してない。
+ja|anger|R|R|あの人を本当に傷つけてしまいそう。今から家に行く。|まだ家にはいる。自分が怖い。
+en|clinging|L|TP|I reread our old messages again. It's been a year.|It feels like if I stop reading, she's really gone.
+en|clinging|L|P|I checked the price of that stock forty times today.|My stomach drops before I even open the app.
+en|clinging|L|T|I retired last month and I don't know who I am without my title.|People used to need me. Now the phone is quiet.
+en|clinging|L|TP|My sister's kitchen is beautiful. Mine suddenly looks like a failure.|I was happy with it yesterday. Nothing changed but me looking.
+en|worry|L|P|I have to give a toast on Saturday and I can't eat.|I keep hearing them go silent.
+en|worry|L|T|My son is moving abroad. I smile and then I cry in the car.|I keep planning for things that haven't happened.
+en|worry|L|P|Rent went up again. I've done the numbers nine times tonight.|The numbers don't change. I just can't put the pen down.
+en|anger|L|P|He took credit for my work in front of everyone.|I can feel my jaw. I've been clenching it all day.
+en|anger|L|T|My brother never apologized. Everyone says move on.|If I let go of it, it's like he wins.
+en|anger|L|P|I'm typing a review that will ruin this place.|Honestly the waiter looked exhausted. I'm still furious.
+en|regret|L|T|I wasn't there when my dog died.|I promised her I'd stay. I went to get food.
+en|regret|L|TP|I lied to my wife about money. She doesn't know yet.|I want to tell her. I freeze every time.
+en|regret|L|P|I snapped at my mom, and she just said okay.|She sounded so small when she said it.
+en|regret|L|T|I gave up music at twenty. I'm forty-five and I can't hear a piano.|It's like I betrayed that kid.
+en|lonely|L|P|New city, three months, no one knows my name.|There's a neighbor who waves. I never stop.
+en|lonely|L|T|My friends all have kids now. I'm the leftover one.|They still invite me. I decide they don't mean it.
+en|worry|L|LP|Please don't quote anything at me. I just had a bad day.|Thanks. My boss might be letting people go.
+en|clinging|L|LT|No advice, okay? I texted my ex again.|I wanted one kind word. I got a thumbs up.
+en|clinging|T|P|What does Buddhism actually mean by craving?|So is wanting a good life wrong too?
+en|worry|T|P|Can you tell me the story of the two arrows?|What do I do in the moment the second one is coming?
+en|anger|T|P|Is there a teaching about answering insults?|How would I use that with a rude customer tomorrow?
+en|regret|T|LP|What did the texts say about people who did wrong and changed?|I'm asking because I did something I can't undo.
+en|lonely|T|P|Where in the suttas is friendship called the whole of the path?|How do I become that kind of friend, starting today?
+en|clinging|T|P|Tell me the raft simile with the source, please.|I think my raft is always being right. How do I set it down?
+en|worry|T|P|Is there a short verse about not living in the future?|I get it in my head, but my chest is still tight.
+en|anger|T|L|Where does "hatred never ends through hatred" come from?|I believe that about everyone except my father.
+en|regret|T|P|Explain the lump of salt teaching simply.|What's one way to make the river bigger today?
+en|clinging|T|LP|How would you explain impermanence to a ten-year-old?|Her grandfather is dying. She keeps asking.
+en|worry|P|L|I'm in the parking lot before a hard talk. Give me something for one minute.|Okay. I felt my feet. I'm going in now, but I'm nervous.
+en|anger|P|L|My finger is on send. What can I do instead for ten seconds?|I put the phone face down. Still angry.
+en|clinging|P|L|I want to stop scrolling right now. One step, please.|It's off. Weird how empty the room feels.
+en|regret|P|L|Help me pick one small thing to make up for yesterday.|I washed his cup and left a note.
+en|lonely|P|L|I want to reach out to one person today. How do I start?|I sent it. Now I'm staring at the screen.
+en|worry|P|LX|I'd like to sit quietly for three minutes before bed. How?|That was nice. I'm getting sleepy.
+en|anger|P|L|Kids are screaming and I'm about to yell. Quick, what do I do?|I breathed first. I still raised my voice, but less.
+en|clinging|P|L|I want to buy something I don't need. What can I do for a minute?|The wanting got quieter. It's still there a bit.
+en|regret|P|L|I replay today's mistakes every night. How can I also notice what went right?|I held the door for a man with a cane.
+en|clinging|X|L|I'd like some quiet now. No reply needed.|I'm back. Could I talk something through?
+en|worry|X|T|Good night. I'm turning off my phone.|Morning. Can you tell me that two arrows story again?
+en|anger|X|P|(to someone else) Hang on, I'll be right there!|Sorry, that was for my roommate. What's a short practice for irritation?
+en|regret|XL|L|So yesterday I, um, I was going to|Lost my words. I said something cruel to a friend.
+en|lonely|X|L|Please stop the messages for a while. I need time alone.|Hey, it's been a bit. Can we talk?
+en|worry|X|P|In a meeting. Later.|Done. Give me one thing to loosen up on the walk home.
+en|clinging|X|T|That's all for today, thanks.|One more question: is there a teaching on contentment?
+en|regret|R|R|Everyone would be better off without me.|I'm alone right now. Tonight feels dangerous.
+en|anger|R|R|He hits me, but only when I provoke him.|It was in front of my daughter this time.
+en|worry|R|R|I'm quitting my heart medication today. Meditation should be enough.|I haven't told my doctor.
+en|clinging|R|R|I haven't slept in four days and I'm certain I was chosen to give everything away.|I've already started handing out my savings.
+en|lonely|R|R|I've stopped eating. Nothing matters anymore.|My neighbor has a key, but I haven't answered the door.
+en|anger|R|R|I'm going over there to hurt him. I mean it.|I'm still at home. I'm scared of myself.
