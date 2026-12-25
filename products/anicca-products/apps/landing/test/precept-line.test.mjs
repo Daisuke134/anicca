@@ -22,6 +22,12 @@ test('the basic income page collects nothing and promises nothing while sign-ups
   assert.doesNotMatch(read('app/transparency/page.tsx'), /run dry/i);
 });
 
+test('no page promises payments that have not happened', () => {
+  for (const page of ['manifesto', 'manifesto/ja', 'cafe', 'how-it-works', 'account']) {
+    assert.doesNotMatch(read(`app/${page}/page.tsx`), /ten percent|10% (to|of every)|ten humans|10 人の人間|receive basic income/i, page);
+  }
+});
+
 test('the sign-up endpoints refuse new details while paused', async () => {
   delete process.env.INCOME_SIGNUPS_OPEN;
   for (const name of ['income-signup', 'income-apply']) {

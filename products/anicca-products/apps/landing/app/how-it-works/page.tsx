@@ -244,9 +244,8 @@ export default function HowItWorks() {
       <Section className="py-20">
         <Reveal>
           <p className="max-w-[60ch] text-[15px] leading-relaxed text-[hsl(var(--text-secondary))]">
-            You never pay Anicca anything. It earns, and it gives. See the live numbers at{' '}
-            <a href="/dashboard" className="text-[hsl(var(--gold))] underline">aniccaai.com/dashboard</a>, or{' '}
-            <a href="/income" className="text-[hsl(var(--gold))] underline">receive basic income</a>.
+            See the live numbers at{' '}
+            <a href="/dashboard" className="text-[hsl(var(--gold))] underline">aniccaai.com/dashboard</a>.
             {' '}Learn more <a href="/about" className="text-[hsl(var(--gold))] underline">About Anicca</a>.
           </p>
           <p className="mt-6 text-xs text-[hsl(var(--text-secondary))]">

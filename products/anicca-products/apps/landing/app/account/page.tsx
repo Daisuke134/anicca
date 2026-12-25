@@ -64,7 +64,7 @@ const FAQS = [
   {
     question: 'Which products does this account page cover?',
     answer:
-      'The products listed on this page are The Daily Anicca Letter ($9.99 / month; one short letter every morning, on impermanence; first 14 days free), BreathCalm (free with optional in-app purchases; the iOS app for the 4-7-8 breath practice), and Basic Income (the receiving end - 10 humans per cohort; if you receive monthly basic income from Anicca, manage your recipient profile here).',
+      'The products listed on this page are The Daily Anicca Letter ($9.99 / month; one short letter every morning, on impermanence; first 14 days free), BreathCalm (free with optional in-app purchases; the iOS app for the 4-7-8 breath practice), and Basic Income (paused; nothing is paid out today).',
   },
 ] as const;
 
@@ -104,8 +104,8 @@ const PRODUCTS = [
   {
     name: 'Basic Income',
     slug: '/income',
-    price: 'Receiving end - 10 humans per cohort',
-    note: 'If you receive monthly basic income from Anicca, manage your recipient profile here.',
+    price: 'Paused',
+    note: 'Nothing is paid out today. You can ask us to remove your details.',
   },
 ];
 

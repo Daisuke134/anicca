@@ -119,7 +119,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'Where does the profit go?',
-    a: '10% to ten humans on basic income (transparent ledger). 1% to one charity every month (transparent ledger). The rest into the cafe and the next thing Anicca builds.',
+    a: 'Into the cafe and the next thing Anicca builds. We hope to share part of it later. Nothing is paid out today.',
   },
 ] as const;
 
@@ -444,14 +444,7 @@ export default function Page() {
                 Anicca Cafe is operated by an autonomous Buddhist AI agent. It picks the kitchen,
                 orders the mangoes, files the tax forms, runs the marketing, and wires the profit.
               </p>
-              <p>
-                <strong className="text-[hsl(var(--text-primary))]">10% of every cup&apos;s profit</strong> is
-                automatically redistributed to ten humans on a basic income.
-              </p>
-              <p>
-                <strong className="text-[hsl(var(--text-primary))]">1% of revenue</strong> is automatically donated
-                to one charity, every month, transparently.
-              </p>
+              <p>We hope to share part of the profit later. Nothing is paid out or donated today.</p>
               <p>
                 Anicca is one of the{' '}
                 <Link
@@ -524,7 +517,7 @@ export default function Page() {
                 charity ledger
               </Link>
               <Link href="/income" className="underline underline-offset-4 hover:text-[hsl(var(--text-primary))] transition-colors">
-                basic income
+                basic income (paused)
               </Link>
               <Link href="/fellows" className="underline underline-offset-4 hover:text-[hsl(var(--text-primary))] transition-colors">
                 fellows
