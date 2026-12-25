@@ -13,7 +13,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SAID = ('言い返す言葉が、もう口まで来ているね。熱い炭を、投げようとしている。先に焼けるのは、その手だよ。'
         '息をひとつ。手を、ひらいてごらん。')
 # spoken form, where the written form would be misread
-SAY = {'AI': 'エーアイ', '一言': 'ひとこと', '冷めて': 'さめて', '何に、': 'なにに、', '伏せて': 'ふせて'}
+SAY = {'AI': 'エーアイ', '一言': 'ひとこと', '冷めて': 'さめて', '何に、': 'なにに、', '伏せて': 'ふせて',
+       '追う人': 'おう人'}
 
 
 def spoken(text):
