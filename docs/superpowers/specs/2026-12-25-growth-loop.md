@@ -97,3 +97,30 @@ DAU は左の合計、WAU は at_risk_week まで、MAU は at_risk_month まで
 5. SNSの返信を同じ番号でつなぐ
 6. 反応で、練習問題と相手役のまねが当たるかを確かめる
 7. 当たると示せてから、Manager の訓練に使う
+
+## 毎日ひとつ、会社に問う
+
+2026-12-25 の成田さんの指示。「していないこと、使っていない道具、測っていない数字は何か」を毎日問う。
+
+新しいループは作らない。anicca-ops の `team/BEST-PRACTICE-REGISTRY.md`（36分野）と、その更新ループを動かし直す。2026-12-25 に読んだ時点で、表の最後の確認日は12月12日、証拠の記録は12月2日の12行で終わっていた。
+
+`models/manager/product/company_question.py` がすること。
+
+- 14の問いから、だれも答えていないもの、次に長く待ったものを一つ選ぶ。一日一つ。
+- 答えは、出典、数字、変えたことの三つがそろった時だけ数える。測れない数字は `UNKNOWN: 理由` と書く。
+- 二日以上だれも確かめていなければ `stopped` を返す。
+
+毎日動かす担当は未定。日程表への登録もまだ。
+
+## 次に試す道具
+
+| 道具 | 使う所 | 利用条件 |
+| --- | --- | --- |
+| [fojin](https://github.com/xr843/fojin) | 説法の出典を出す前に確かめる | Apache-2.0 |
+| [app-store-preflight-skills](https://github.com/truongduy2611/app-store-preflight-skills) | 次の版を審査に出す前 | MIT |
+| [OpenCreator](https://github.com/krillinai/OpenCreator) | 説法の動画を英語から順に吹き替える | Apache-2.0 |
+| [tripitaka-mcp](https://github.com/dhamma-seeker/tripitaka-mcp) | パーリ語の経典を引く | GitHubで判定できない。確かめるまで使わない |
+
+説明と利用条件だけを見た。中身は試していない。一つずつ本物の仕事で前後を比べ、良くならなければ外す。
+
+[LLM-jp-4.2 8B](https://llmc.nii.ac.jp/llm-jp/blog/llm-jp-4-2-8b/) は長老の候補。総合67.14（前の版55.45、Qwen3.5-9B 67.02）。寄り添う会話の点数は記事にない。いまの長老と同じ試験で勝つまで替えない。
