@@ -199,11 +199,8 @@ struct OnboardingView: View {
                     nextButton(L10n.t6(ja: "無料オファーを見る", en: "See my FREE offer",
                                        es: "Ver mi oferta gratuita", fr: "Voir mon offre gratuite", de: "Mein Gratisangebot ansehen", ptBR: "Ver minha oferta grátis"))
                 }
-                Button(index == 3
-                       ? L10n.t6(ja: "この1回限りのオファーをスキップ", en: "Skip this one-time offer",
-                                 es: "Omitir esta oferta única", fr: "Passer cette offre unique", de: "Einmaliges Angebot überspringen", ptBR: "Pular esta oferta única")
-                       : L10n.t6(ja: "いまはスキップ", en: "Skip",
-                                 es: "Omitir", fr: "Passer", de: "Überspringen", ptBR: "Pular")) { state.advance() }
+                Button(L10n.t6(ja: "いまはスキップ", en: "Skip",
+                               es: "Omitir", fr: "Passer", de: "Überspringen", ptBR: "Pular")) { state.advance() }
                     .font(.subheadline).foregroundStyle(Theme.grey)
                     .accessibilityIdentifier(axId("skip"))
             }

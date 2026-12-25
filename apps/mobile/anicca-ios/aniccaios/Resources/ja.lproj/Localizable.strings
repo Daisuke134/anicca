@@ -1501,7 +1501,7 @@
 "nudge_staying_up_late_notification_57" = "免疫系は寝ている間に働く。";
 "nudge_staying_up_late_notification_58" = "スマホは別の部屋。頭は枕の上。";
 "nudge_staying_up_late_notification_59" = "勝者は寝る。敗者はスクロールする。";
-"nudge_staying_up_late_notification_60" = "最後のチャンス。置け。";
+"nudge_staying_up_late_notification_60" = "今日はここまで。そっと置こう。";
 "nudge_staying_up_late_detail_22" = "今読んでるもの、見てるもの、明日には意味がない。でも今夜失う睡眠は集中力、気分、健康に確実に影響する。スマホを片付けろ。";
 "nudge_staying_up_late_detail_23" = "枕はジャッジしない。ワイファイも要らない。ベッドに行って横になれ。明日は今夜目を閉じた時に始まる。";
 "nudge_staying_up_late_detail_24" = "未来の自分がこの瞬間を見ている。寝た自分に感謝するか、寝なかった自分に怒るか。画面オフ、目を閉じろ。";
@@ -1520,7 +1520,7 @@
 "nudge_staying_up_late_detail_37" = "休息は無駄な時間じゃない。筋肉が再建され、免疫が強化され、創造力が充電される。睡眠は何かをしている。やれ。";
 "nudge_staying_up_late_detail_38" = "全てのアプリを閉じろ。アラームをセット。スマホを部屋の向こうに。布団に入れ。3回深呼吸。自由だ。";
 "nudge_staying_up_late_detail_39" = "夜更かしのたびにコルチゾールが上がる。体はスコアをつけている。ストレス増、免疫低下、老化加速。代償を払うのをやめろ。今寝ろ。";
-"nudge_staying_up_late_detail_40" = "寝るべきだと知るためにこの通知は要らなかった。もう知ってる。難しいのは知っていることを実行すること。今実行しろ。";
+"nudge_staying_up_late_detail_40" = "もう遅いことは、きっと分かっている。難しいのは、分かっていることを行うこと。今夜は、ここで置いてみよう。";
 "nudge_staying_up_late_detail_41" = "トップパフォーマーは睡眠を守る。アスリート、シーイーオー、外科医。全員が睡眠が基盤だと知っている。堅い地盤の上に明日を築け。";
 "nudge_staying_up_late_detail_42" = "スマホは注意を抽出するように設計されている。ベッドはお前を回復させるために設計されている。本当にお前のことを考えている方を選べ。";
 "nudge_staying_up_late_detail_43" = "鼻から6秒ずつ3回深呼吸。心拍数が下がるのを感じろ。副交感神経が「寝ていい」と言っている。";

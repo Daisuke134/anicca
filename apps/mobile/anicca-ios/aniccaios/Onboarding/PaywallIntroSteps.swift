@@ -70,7 +70,7 @@ private struct IntroScaffold<Content: View>: View {
 
 struct PaywallEntryStepView: View {
     enum Choice { case premium, free }
-    @State private var choice: Choice = .premium
+    @State private var choice: Choice?  // the person picks; nothing is chosen for them
     let onPremium: () -> Void
     let onFree: () -> Void
 
@@ -96,6 +96,7 @@ struct PaywallEntryStepView: View {
                 Text(L10n.t6(ja: "続ける", en: "Continue", es: "Continuar", fr: "Continuer", de: "Weiter", ptBR: "Continuar")).font(.system(size: 17, weight: .bold)).frame(maxWidth: .infinity).frame(height: 52)
             }
             .buttonStyle(ChunkyButtonStyle())
+            .disabled(choice == nil)
             .accessibilityIdentifier("paywall-entry-continue")
             .padding(.horizontal, 24).padding(.bottom, 24)
         }

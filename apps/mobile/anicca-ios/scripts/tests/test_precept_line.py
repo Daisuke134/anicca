@@ -25,6 +25,15 @@ class PaywallTests(unittest.TestCase):
         for path in ("V13/PaywallBody.swift", "Onboarding/PaywallVariantBView.swift"):
             self.assertIsNone(re.search(r"One-time offer|1回限り|50%|countdown|strikethrough", read(path), re.I), path)
 
+    def test_onboarding_and_notifications_do_not_hurry_anyone(self):
+        hurry = re.compile(r"one-time offer|1回限り|last chance|最後のチャンス|今実行しろ", re.I)
+        for path in ("V13/OnboardingView.swift", "Resources/ja.lproj/Localizable.strings",
+                     "Resources/en.lproj/Localizable.strings"):
+            self.assertIsNone(hurry.search(read(path)), path)
+
+    def test_no_plan_is_chosen_for_the_person(self):
+        self.assertIn("@State private var choice: Choice?", read("Onboarding/PaywallIntroSteps.swift"))
+
     def test_menu_leads_straight_to_apples_cancel_screen(self):
         menu = read("V13/MenuSheet.swift")
         self.assertIn(".manageSubscriptionsSheet(isPresented: $showManagePlan)", menu)
