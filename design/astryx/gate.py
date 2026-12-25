@@ -34,37 +34,47 @@ UNMAPPED = {".kt", ".dart"}
 WEB = STYLE | MARKUP | REACT | SCRIPT
 
 PALETTE = "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose"
-NAMED = "white|black|red|green|blue|gray|orange|yellow|pink|purple|teal|mint|cyan|indigo|brown"
+NAMED = "white|black|red|green|blue|gray|grey|orange|yellow|pink|purple|teal|mint|cyan|indigo|brown|gold|silver|navy|maroon|olive|lime|crimson|tomato|coral|beige|ivory"
 NUMBER = r"(?:[2-9]|[1-9]\d)\d*(?:\.\d+)?"  # 0 and 1 (none, hairline) are fine
-SPACE = r"(?:padding|margin|gap|row-gap|column-gap)(?:-(?:top|right|bottom|left|inline|block)(?:-(?:start|end))?)?"
+LENGTH = rf"(?<![\w.#-]){NUMBER}(?:px|rem|em|pt|vw|vh)\b"
+VALUE = r"[^;{}\"'`<>]{0,300}?"  # one CSS value, never past its end, so long lines stay fast
+END = r"(?=\s*(?:[;}\"'`<>!]|$))"
+HEX = r"#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])"
+MIXED_COLOR = rf"(?:{HEX}|\b(?:rgba?|hsla?|oklch|oklab|hwb)\(\s*[\d.])"
+TYPED_COLOR = rf"(?:{MIXED_COLOR}|(?<![\w-])(?:{NAMED})(?![\w(-]))"
+COLOR_CSS = r"(?:--[\w-]+|(?:[\w-]+-)?color|background(?:-image)?|border(?:-(?:top|right|bottom|left|inline|block))?|outline|fill|stroke|(?:box|text)-shadow)"
+COLOR_JS = r"(?:\w*[cC]olor|background(?:Image)?|border(?:Top|Right|Bottom|Left)?|outline|fill|stroke|boxShadow|textShadow)"
+SPACE_CSS = r"(?:padding|margin|gap|row-gap|column-gap)(?:-(?:top|right|bottom|left|inline|block)(?:-(?:start|end))?)?"
 
 COLOR, TYPE, SHAPE, GAP = "color", "text size", "corner", "spacing"
 SWIFT_RULES = [
-    (COLOR, re.compile(r"\b(?:Color|UIColor)\(\s*(?:\.sRGB|\.displayP3|red:|white:|hue:|hex:|displayP3Red:)|#colorLiteral")),
-    (COLOR, re.compile(rf"\bColor\.(?:{NAMED})\b|\.(?:foregroundStyle|foregroundColor|background|tint|fill|stroke)\([^)]*(?<![\w)])\.(?:{NAMED})\b")),
+    (COLOR, re.compile(r"\b(?:Color|UIColor)\(\s*(?:$|\.sRGB|\.displayP3|red:|white:|hue:|hex:|displayP3Red:)|(?<![\w(])red:\s*[\d.]+|#colorLiteral")),
+    (COLOR, re.compile(rf"\bColor\.(?:{NAMED})\b|\.(?:foregroundStyle|foregroundColor|background|tint|fill|stroke)\([^)]{{0,300}}?(?<![\w)])\.(?:{NAMED})\b")),
     (TYPE, re.compile(r"\.system\(\s*size:|\bFont\.custom\(|\.font\(\s*\.custom\(|UIFont\.\w*[sS]ystemFont\(ofSize:")),
     (SHAPE, re.compile(rf"cornerRadius(?::\s*|\(\s*){NUMBER}|cornerSize:\s*CGSize\(\s*width:\s*{NUMBER}")),
-    (GAP, re.compile(rf"\.padding\((?:[^()]*,\s*)?{NUMBER}\s*\)|\bspacing:\s*{NUMBER}")),
+    (GAP, re.compile(rf"\.padding\((?:[^()]{{0,200}},\s*)?{NUMBER}\s*\)|\bspacing:\s*{NUMBER}|\bEdgeInsets\([^)]{{0,200}}?:\s*{NUMBER}")),
 ]
 WEB_RULES = [
-    (COLOR, re.compile(r"(?<![\w&/#-])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])|\b(?:rgba?|hsla?|oklch|oklab|hwb)\(\s*[\d.]")),
+    (COLOR, re.compile(rf"(?<![\w-]){COLOR_CSS}\s*:\s*{VALUE}{TYPED_COLOR}{VALUE}{END}")),
+    (COLOR, re.compile(rf"\b{COLOR_JS}\s*(?::\s*[\"'`][^\"'`]{{0,300}}?{TYPED_COLOR}|=\s*\{{?\s*[\"'`][^\"'`]{{0,300}}?{MIXED_COLOR})|[\"'`]#(?:[0-9a-fA-F]{{8}}|[0-9a-fA-F]{{6}})[\"'`]")),
     (COLOR, re.compile(rf"(?<![\w-])(?:bg|text|border|ring|fill|stroke|from|to|via|shadow|outline|accent|decoration|divide)-(?:(?:{PALETTE})-\d{{2,3}}|white|black|\[#)")),
-    (TYPE, re.compile(r"font-size\s*:\s*[\d.]|fontSize\s*[:=]\s*[{'\"]*\d|(?<![\w-])font\s*:[^;{]*\d(?:px|rem|em|pt)|(?<![\w-])text-\[\d")),
-    (SHAPE, re.compile(rf"border(?:-\w+-\w+)?-radius\s*:\s*{NUMBER}|borderRadius\s*[:=]\s*[{{'\"]*{NUMBER}|(?<![\w-])rounded(?:-\w+)?-\[\d")),
-    (GAP, re.compile(rf"(?<![\w-]){SPACE}\s*:[^;{{}}]*?(?<![\w.#-]){NUMBER}(?:px|rem)|\b(?:padding|margin|gap)\w*\s*:\s*['\"]?{NUMBER}(?:px|rem)?['\"]?\s*[,}}]|(?<![\w-])(?:[pm][trblxyse]?|gap)-\[\d")),
+    (TYPE, re.compile(rf"(?<![\w-])font-size\s*:\s*{VALUE}[\d.]+(?:px|rem|em|pt|vw|%)|\bfontSize\s*[:=]\s*[{{'\"]*\d|(?<![\w-])font\s*:\s*{VALUE}{LENGTH}|(?<![\w-])text-\[\d")),
+    (SHAPE, re.compile(rf"(?<![\w-])border(?:-\w+-\w+)?-radius\s*:\s*{VALUE}(?<![\w.#-]){NUMBER}|\bborderRadius\s*[:=]\s*[{{'\"]*{NUMBER}|(?<![\w-])rounded(?:-\w+)?-\[\d")),
+    (GAP, re.compile(rf"(?<![\w-]){SPACE_CSS}\s*:\s*{VALUE}{LENGTH}|\b(?:padding|margin|gap)\w*\s*:\s*['\"]?{NUMBER}(?:px|rem|em)?['\"]?\s*[,}}]|(?<![\w-])(?:[pm][trblxyse]?|gap)-\[\d")),
 ]
 HREF = re.compile(r"""(?:href|id|for|data-[\w-]+|aria-[\w-]+)=["'{]*#[\w-]*|url\(#[\w-]+\)""")
 RAW_PART = re.compile(r"<(button|input|select|textarea|dialog)\b")
-USES_ASTRYX = re.compile(
-    r"@astryxdesign/|AstryxTokens\.|anicca(?:-web)?(?:\.tokens)?\.css"
-    r"|var\(--(?:anicca-)?(?:color|spacing|radius|text|font|shadow|duration|ease|size|focus)-"
-)
+VARIABLE = re.compile(r"var\(\s*(--[\w-]+)")
 DRAWS = {
     ".swift": re.compile(r"\bsome View\b|:\s*\w*ButtonStyle\b|:\s*UIViewController\b"),
     ".html": re.compile(r"<body\b", re.I),
+    ".vue": re.compile(r"<template\b", re.I),
+    ".kt": re.compile(r"@Composable\b|\bsetContentView\(|\bandroid\.view\b"),
+    ".dart": re.compile(r"\bWidget\s+build\("),
 }
 EXCEPTION = re.compile(r"astryx-exception:\s*(.+)")
 FILE_EXCEPTION = re.compile(r"astryx-exception-file:\s*(.+)")
+GUIDE = "https://github.com/Daisuke134/anicca/blob/main/DESIGN.md"
 FIX = {
     COLOR: "use a color role: var(--color-…) or AstryxTokens.color.…",
     TYPE: "use a text role: var(--text-…-size) or AstryxTokens.font.…",
@@ -78,7 +88,9 @@ class CannotRun(Exception):
 
 
 def git(repo: Path, *args: str) -> str:
-    done = subprocess.run(["git", "-C", str(repo), *args], capture_output=True)
+    # Inside a git hook, GIT_DIR and friends point somewhere else, most of all in a linked worktree.
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    done = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, env=env)
     if done.returncode:
         raise CannotRun(f"git {args[0]}: {done.stderr.decode(errors='replace').strip()[:300]}")
     return done.stdout.decode(errors="replace")
@@ -108,10 +120,14 @@ def range_to_check(repo: Path, base: str | None) -> tuple[str, str | None]:
         return parents[0], "HEAD"
     for main in ("origin/main", "github/main", "main"):
         try:
-            return git(repo, "merge-base", "HEAD", main).strip(), None
+            git(repo, "rev-parse", "--verify", "--quiet", f"{main}^{{commit}}")
         except CannotRun:
             continue
-    raise CannotRun("no main branch to compare with; pass --base")
+        try:
+            return git(repo, "merge-base", "HEAD", main).strip(), None
+        except CannotRun:
+            raise CannotRun(f"this clone is too shallow to compare with {main}; run: git fetch --unshallow") from None
+    raise CannotRun("no main branch to compare with; run: git fetch origin main:refs/remotes/origin/main")
 
 
 def ignored(path: str, config: dict) -> bool:
@@ -130,7 +146,8 @@ def is_ui(path: str, config: dict) -> bool:
 def changes(repo: Path, base: str, head: str | None):
     """Added lines per file as {path: (is_new_file, [(line_number, text)])}, removed lines per file, all removed lines."""
     revs = [base] + ([head] if head else [])
-    text = git(repo, "-c", "core.quotepath=off", "diff", "--no-ext-diff", "--no-color", "-U0", "-M", *revs, "--")
+    text = git(repo, "-c", "core.quotepath=off", "diff", "--no-ext-diff", "--no-color", "-U0", "-M",
+               "--src-prefix=a/", "--dst-prefix=b/", *revs, "--")
     added: dict[str, tuple[bool, list[tuple[int, str]]]] = {}
     removed: Counter[str] = Counter()
     removed_in: dict[str, list[str]] = {}
@@ -170,12 +187,34 @@ def read(repo: Path, head: str | None, path: str) -> str:
     return (repo / path).read_text(errors="replace")
 
 
+def token_names() -> set[str]:
+    """Every Astryx variable Anicca's themes define, from the token files next to this script."""
+    files = [*HERE.glob("*.tokens.css"), *HERE.glob("dist/*.tokens.css")]
+    return {name for file in files for name in re.findall(r"^\s*(--[\w-]+):", file.read_text(), re.M)}
+
+
+def uses_astryx(text: str, tokens: set[str]) -> bool:
+    return "@astryxdesign/" in text or "AstryxTokens." in text or not tokens.isdisjoint(VARIABLE.findall(text))
+
+
+def without_comments(rows: list[str], suffix: str) -> list[str]:
+    """The same lines with comments blanked. A block that never closes is not a comment (globs, "image/*")."""
+    marks = [("/*", "*/")] + ([("<!--", "-->")] if suffix in MARKUP else [])
+    text = "\n".join(rows)
+    for start, end in marks:
+        pattern = rf"(?<![^\s;{{}}()>,]){re.escape(start)}.*?{re.escape(end)}"
+        text = re.sub(pattern, lambda hit: re.sub(r"[^\n]", " ", hit.group(0)), text, flags=re.S)
+    if suffix not in STYLE:
+        text = re.sub(r"(?<![^\s;{}(),])//[^\n]*", "", text)
+    return text.split("\n")
+
+
 def dependencies(text: str) -> set[str]:
     try:
         package = json.loads(text)
     except ValueError:
         return set()
-    return {name for key in ("dependencies", "devDependencies", "peerDependencies") for name in package.get(key) or {}}
+    return set(package.get("dependencies") or {})
 
 
 def app_uses_astryx(repo: Path, head: str | None, path: str) -> bool:
@@ -203,6 +242,7 @@ def reason(match: re.Match | None) -> str | None:
 def check(repo: Path, base: str, head: str | None, config: dict) -> tuple[list[str], list[str], int]:
     added, removed_in, removed = changes(repo, base, head)
     problems, exceptions, seen = [], [], 0
+    tokens = token_names()
 
     for path, (_, lines) in sorted(added.items()):
         if Path(path).name == "package.json" and lines and not ignored(path, config):
@@ -223,15 +263,18 @@ def check(repo: Path, base: str, head: str | None, config: dict) -> tuple[list[s
         if why:
             exceptions.append(f"{path}: {why}")
             continue
-        if suffix in UNMAPPED and added[path][0]:
-            problems.append(f"{path}: this kind of screen has no row in DESIGN.md yet. Add the row in the same pull request.")
-            continue
         draws = DRAWS.get(suffix)
-        if added[path][0] and suffix not in SCRIPT and (draws is None or draws.search(whole)) and not USES_ASTRYX.search(whole):
+        if suffix in UNMAPPED:
+            if added[path][0] and draws.search(whole) and suffix not in config.get("kinds_with_a_row", []):
+                problems.append(f"{path}: this kind of screen has no row in DESIGN.md yet. Add the row, and {suffix} "
+                                "to kinds_with_a_row in design/astryx/gate.json.")
+            continue
+        if added[path][0] and suffix not in SCRIPT and (draws is None or draws.search(whole)) and not uses_astryx(whole, tokens):
             if suffix not in REACT or "className" in whole or "style=" in whole:
                 problems.append(f"{path}: new screen that does not use Astryx. See the row for this kind of screen in DESIGN.md.")
         rules = SWIFT_RULES if suffix == ".swift" else WEB_RULES
         parts = suffix in REACT and app_uses_astryx(repo, head, path)
+        code = without_comments(rows, suffix)
         # Editing the words on an old line keeps its old values; only values the change brings in count.
         old = Counter(value for text in removed_in.get(path, []) for value in values(text, rules, parts))
         for number, text in lines:
@@ -239,10 +282,8 @@ def check(repo: Path, base: str, head: str | None, config: dict) -> tuple[list[s
             if removed[stripped] > 0:  # moved, not written
                 removed[stripped] -= 1
                 continue
-            if stripped.startswith(("//", "/*", "*", "<!--")) and not EXCEPTION.search(text):
-                continue
             found = {}
-            for value in values(text, rules, parts):
+            for value in values(code[number - 1], rules, parts):
                 if old[value] > 0:
                     old[value] -= 1
                 else:
@@ -290,7 +331,7 @@ def main() -> int:
         print(f"ASTRYX_GATE_NOTICE: {what}, so nothing is blocked. files={seen} to_fix={len(problems)}")
         return 0
     if problems:
-        print(f"ASTRYX_GATE_FAIL files={seen} to_fix={len(problems)}. How to fix each one, or record a reason: https://github.com/Daisuke134/anicca/blob/main/DESIGN.md", file=sys.stderr)
+        print(f"ASTRYX_GATE_FAIL files={seen} to_fix={len(problems)}. How to fix each one, or record a reason: {GUIDE}", file=sys.stderr)
         return 1
     print(f"ASTRYX_GATE_PASS files={seen} recorded_reasons={len(exceptions)}")
     return 0

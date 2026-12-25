@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -92,7 +94,7 @@ class Gate(unittest.TestCase):
 
     def test_changed_value_in_an_old_page(self) -> None:
         self.write("site/old.html", PAGE.format(head="<style>p{color:#654321;margin:17px}</style>", attr=""))
-        self.stops("color typed by hand (#654321)")
+        self.stops("color typed by hand (color:#654321)")
 
     def test_raw_button_where_the_app_has_astryx(self) -> None:
         self.write("web/package.json", json.dumps({"dependencies": PINS}))
@@ -104,8 +106,30 @@ class Gate(unittest.TestCase):
         self.stops("new React app without @astryxdesign/core")
 
     def test_kind_of_screen_with_no_row_yet(self) -> None:
-        self.write("android/Main.kt", "fun Main() {}\n")
-        self.stops("Add the row in the same pull request")
+        self.write("android/Main.kt", "@Composable fun Main() {}\n")
+        self.stops("no row in DESIGN.md yet")
+
+    def test_ways_to_type_a_value_by_hand(self) -> None:
+        for css in ("color:white", "background:linear-gradient(red, #000)", "box-shadow:0 1px 2px rgba(0,0,0,.2)",
+                    "padding:2em", "margin:0 5vw", "font:16px serif", "border-radius:9px", "--brand:#58CC02"):
+            with self.subTest(css):
+                self.write("site/old.html", PAGE.format(head="<style>p{color:#123456;margin:17px}</style>", attr=f' style="{css}"'))
+                self.stops("typed by hand")
+
+    def test_ways_to_type_a_value_by_hand_in_swift(self) -> None:
+        for code in ("Color(\n  red: 0.1, green: 0.2, blue: 0.3)", "Text(x).padding(EdgeInsets(top: 17, leading: 0, bottom: 0, trailing: 0))",
+                     "x.clipShape(RoundedRectangle(cornerRadius: 9))", "Text(x).font(.custom(\"Inter\", size: 13))"):
+            with self.subTest(code):
+                self.write(APP + "Old.swift", OLD_SCREEN + code + "\n")
+                self.stops("typed by hand")
+
+    def test_star_rule_is_not_a_comment(self) -> None:
+        self.write("site/a.css", "/* var(--color-accent) */\n* {color:var(--color-accent);margin:17px}\n")
+        self.stops("site/a.css:2", "spacing")
+
+    def test_own_variable_is_not_astryx(self) -> None:
+        self.write("site/new.html", PAGE.format(head="<style>p{color:var(--color-brand)}</style>", attr=""))
+        self.stops("new screen that does not use Astryx")
 
     def test_reason_too_short_to_mean_anything(self) -> None:
         self.write("site/old.html", PAGE.format(head="<style>p{color:#123456;margin:17px}</style>\n<!-- astryx-exception: brand -->\n<hr style='color:#f00'>", attr=""))
@@ -148,10 +172,76 @@ class Gate(unittest.TestCase):
         self.write(APP + "Leaf.swift", "// astryx-exception-file: hand-drawn leaf, the numbers are the drawing\n" + OLD_SCREEN.replace("Old", "Leaf"))
         self.passes("hand-drawn leaf")
 
+    def test_words_that_look_like_colors(self) -> None:
+        self.write("site/old.html", PAGE.format(head="<style>p{color:#123456;margin:17px}</style>\n<p>See PR #803 and #1412. Note: Order #123456</p>"
+                                                "\n<a href='#fee'>Fee</a><!-- color:#803803 -->", attr=""))
+        self.write("site/a.css", "#add{color:var(--color-accent)}\n#face .x:hover #fee{gap:0} /* see #803, margin:17px */\n")
+        self.write("web/App.tsx", 'import {Text} from "@astryxdesign/core/Text";\n'
+                                  'const go = "#fee"; // see #803\nexport const A = () => <Text>Order #1234</Text>;\n')
+        self.passes()
+
+    def test_files_that_are_not_screens(self) -> None:
+        self.write("server/Main.kt", "fun main() { println(1) }\n")
+        self.write("web/Empty.vue", "<script>export default {}</script>\n")
+        self.write("lib/package.json", json.dumps({"devDependencies": {"react-dom": "19.2.0"}}))
+        self.passes()
+
+    def test_unclosed_comment_mark_hides_nothing(self) -> None:
+        self.write("site/old.html", PAGE.format(head="<style>p{color:#123456;margin:17px}</style>\n<input accept='image/*'>\n<p style='color:#abcdef'>", attr=""))
+        self.stops("#abcdef")
+
+    def test_long_line_is_fast(self) -> None:
+        self.write("site/old.html", PAGE.format(head="", attr="") + "<p style='margin:0'>x</p>" * 40000)
+        start = time.monotonic()
+        self.passes()
+        self.assertLess(time.monotonic() - start, 20)
+
     def test_code_that_draws_nothing(self) -> None:
         self.write(APP + "Store.swift", "import Foundation\nstruct Store { let limit = 17 }\n")
         self.write("server/index.js", "const padding = {padding: 17};\n")
         self.passes()
+
+    # where it runs: hooks, worktrees and clones
+
+    def test_hook_checks_only_what_is_pushed(self) -> None:
+        self.git("checkout", "-qb", "work")
+        self.write("notes.md", "words")
+        self.commit("words")
+        self.write("site/new.html", PAGE.format(head="", attr=" style='color:#abcdef'"))  # someone else's open work
+        code, out = self.gate("--head", "HEAD")
+        self.assertEqual(code, 0, out)
+        self.commit("page")
+        code, out = self.gate("--head", "HEAD")
+        self.assertEqual(code, 1, out)
+
+    def test_push_hook_in_a_worktree(self) -> None:
+        here = self.repo / "design/astryx"
+        shutil.copytree(GATE.parent, here, ignore=shutil.ignore_patterns("node_modules"))
+        self.commit("add the check")
+        hook = self.repo / ".git/hooks/pre-push"
+        hook.write_text("#!/bin/sh\nexec python3 design/astryx/gate.py --head HEAD\n")
+        hook.chmod(0o755)
+        self.git("init", "-q", "--bare", str(self.repo / "remote.git"))
+        self.git("remote", "add", "origin", str(self.repo / "remote.git"))
+        self.git("push", "-q", "origin", "main")
+        tree = self.repo / "tree"
+        self.git("worktree", "add", "-q", "-b", "work", str(tree))
+        (tree / "site/new.html").write_text(PAGE.format(head="", attr=" style='color:#abcdef'"))
+        git = ["git", "-C", str(tree)]
+        subprocess.run([*git, "add", "-A"], check=True)
+        subprocess.run([*git, "commit", "-qm", "page"], check=True)
+        done = subprocess.run([*git, "push", "-q", "origin", "work"], capture_output=True, text=True)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("#abcdef", done.stdout + done.stderr)
+
+    def test_clone_too_shallow_to_compare_is_not_a_pass(self) -> None:
+        self.git("checkout", "-q", "--orphan", "other")
+        self.commit("other history")
+        self.git("update-ref", "refs/remotes/origin/main", "main")
+        self.git("branch", "-qf", "main", "other")
+        code, out = self.gate()
+        self.assertEqual(code, 2, out)
+        self.assertIn("too shallow", out)
 
     # inside GitHub Actions: shallow merge checkout, and pull requests from before the rule
 

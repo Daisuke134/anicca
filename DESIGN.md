@@ -3,7 +3,7 @@
 Every screen Anicca makes is designed with **[Astryx](https://github.com/meta/astryx)**, Meta's open-source design system (MIT, beta): the iPhone app, websites, web apps, browser extensions and games. This file says how, for each kind of screen. It replaces every earlier design rule in Anicca's repositories, including the token tables that used to be here.
 
 - **Where Anicca's look lives:** `design/astryx/theme/anicca.mjs` (app, extension, games) and `design/astryx/theme/anicca-web.mjs` (aniccaai.com). Colors, text sizes, corners and spacing are defined there and nowhere else. To change the look, change the theme and run `npm run build` in `design/astryx`.
-- **What stops a change that skips this:** `python3 design/astryx/gate.py`. It runs on every pull request. See [The check](#the-check).
+- **What stops a change that skips this:** `python3 design/astryx/gate.py`. See [The check](#the-check).
 
 ## Steps for any UI change
 
@@ -24,7 +24,8 @@ Every screen Anicca makes is designed with **[Astryx](https://github.com/meta/as
 | **Web, no React** | `apps/landing/marketing`, `apps/anicca-aside`, `apps/oss-onboarding`, `runtime/dashboard`, pages under `public/` | The token file plus the component's anatomy. See [Web, no React](#web-no-react). |
 | **aniccaai.com pages in Next.js** | `anicca-products/apps/landing` | React 18, so Astryx components can't run yet. Same as Web, no React. See [Moving aniccaai.com to components](#moving-aniccaaicom-to-components). |
 | **Games** | `anicca-ops/games`, `anicca-ops/products` | See [Games](#games). |
-| **Anything not listed** (Android, watch, TV) | | Add a row here in the same pull request. The check stops Kotlin and Dart screens until there is one. |
+| **Anything not listed** (Android, watch, TV) | | Add a row here, and the file type to `kinds_with_a_row` in `design/astryx/gate.json`. The check stops new Kotlin and Dart screens until then. |
+| **Email** | | Copy the theme's values into the email, because mail apps don't read CSS variables. Not checked. |
 
 Old screens are left alone until someone changes them. When you change one, the lines you write use Astryx. Rebuilding a whole old screen is a separate decision.
 
@@ -33,17 +34,19 @@ Old screens are left alone until someone changes them. When you change one, the 
 Pin the versions in `design/astryx/package.json`. Astryx is in beta and can change between releases.
 
 ```sh
-npm install @astryxdesign/core@0.7.35 react@19.2.0 react-dom@19.2.0
+npm install @astryxdesign/core@0.7.35 @astryxdesign/theme-neutral@0.7.35 react@19.2.0 react-dom@19.2.0
 npm install --save-dev @astryxdesign/cli@0.7.35
 npx astryx template <name> src/App.tsx    # start from a template, not an empty page
 ```
 
+Copy Anicca's theme from `design/astryx/dist/` into `src/astryx/`: `anicca.css`, `anicca.css.d.ts`, `anicca.js`, `anicca.d.ts` and `anicca.variants.d.ts`.
+
 ```tsx
 import '@astryxdesign/core/reset.css';
 import '@astryxdesign/core/astryx.css';
-import './astryx/anicca.css';               // copy of design/astryx/dist/anicca.css
+import './astryx/anicca.css';
 import {Theme} from '@astryxdesign/core/theme';
-import {aniccaTheme} from './astryx/anicca'; // copy of design/astryx/dist/anicca.js and anicca.d.ts
+import {aniccaTheme} from './astryx/anicca';
 ```
 
 Wrap the app in `<Theme theme={aniccaTheme}>` (`aniccaWebTheme` for aniccaai.com). Use Astryx's `Button`, `TextInput`, `Dialog` and so on, never raw `<button>`, `<input>`, `<select>`, `<textarea>` or `<dialog>`. Run `npx astryx doctor` before the pull request.
@@ -102,7 +105,17 @@ When Astryx really has no answer, write why in the code. The check prints every 
 // astryx-exception-file: hand-drawn leaf, the numbers are the drawing      (first 15 lines, whole file)
 ```
 
-"No time" or "same as before" is not a reason. Pull requests older than the rule only get a notice. It runs inside `scripts/verify-agent-contract.sh`, which GitHub runs on every pull request. Its tests are in `design/astryx/test_gate.py`.
+"No time" or "same as before" is not a reason. Its tests are in `design/astryx/test_gate.py`.
+
+Where it runs by itself:
+
+| Repository | When |
+|---|---|
+| `anicca` | Every pull request, inside `scripts/verify-agent-contract.sh`. Ones opened before the rule only get a notice. |
+| `anicca-products` | Pull requests that touch the site, inside `.github/scripts/test_publish.py`. |
+| `anicca-ops` | Every change from the worker loop, inside `team/scripts/agent_loop.py`, and before a push where the hooks are installed. |
+
+It can't see everything: Tailwind's own step classes (`p-6`, `text-lg`), CSS values split over several lines, colors drawn on a canvas, and screens built by Python all pass. The rule still covers them, so reviewers look for these.
 
 `npm run check` in `design/astryx` fails when a generated file no longer matches the theme, or when a text or border color is too faint to read (WCAG 2.2 AA, both themes, light and dark).
 
