@@ -45,18 +45,19 @@ jobs:
           sparse-checkout: apps/mobile/anicca-ios
       - name: Only the frozen 1.13.0 app
         run: test "$(git rev-parse HEAD:apps/mobile/anicca-ios)" = 119244a2e5278bd6c4c29223ee83aad312352be1
-      - name: Probe a 0.6s settle before the elder-next tap (QA-only, test source not committed)
+      - name: Probe the mirror.open elder-next tap (QA-only, test source not committed)
         run: |
           python3 - <<'PY'
           p = 'aniccaiosUITests/ScreenshotTests.swift'
           s = open(p, encoding='utf-8').read()
-          old = '        tap("elder-tile-precepts")\n        tap("elder-next")\n'
-          new = '        tap("elder-tile-precepts")\n        RunLoop.current.run(until: Date().addingTimeInterval(0.6))\n        tap("elder-next")\n'
+          old = '        tap("elder-tile-precepts")\n        tap("elder-next")\n        for index in 0..<5 {\n'
+          new = '        tap("elder-tile-precepts")\n        RunLoop.current.run(until: Date().addingTimeInterval(0.6))\n        tap("elder-next")\n        RunLoop.current.run(until: Date().addingTimeInterval(1.0))\n        print("PROBE r4 after-tap1 kept=\\(element("elder-mirror-kept").exists) hard=\\(element("elder-mirror-hard").exists) next=\\(element("elder-next").exists) words=\\(element("elder-words").label) frame=\\(String(describing: try? element("elder-next").snapshot().frame))")\n        if !element("elder-mirror-kept").exists {\n            let probeButton = element("elder-next")\n            print("PROBE r4 hittable=\\(probeButton.isHittable)")\n            if probeButton.isHittable { probeButton.tap() }\n            RunLoop.current.run(until: Date().addingTimeInterval(1.0))\n            print("PROBE r4 after-tap2-element kept=\\(element("elder-mirror-kept").exists) next=\\(element("elder-next").exists) words=\\(element("elder-words").label)")\n        }\n        if !element("elder-mirror-kept").exists {\n            let probeButton = element("elder-next")\n            if probeButton.exists { probeButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }\n            RunLoop.current.run(until: Date().addingTimeInterval(1.0))\n            print("PROBE r4 after-tap3-coordinate kept=\\(element("elder-mirror-kept").exists) next=\\(element("elder-next").exists) words=\\(element("elder-words").label)")\n        }\n        for index in 0..<5 {\n'
           if s.count(old) != 1:
-              raise SystemExit('precepts pair count: %d' % s.count(old))
+              raise SystemExit('precepts block count: %d' % s.count(old))
           open(p, 'w', encoding='utf-8').write(s.replace(old, new))
-          print('patched: 0.6s settle before elder-next')
+          print('patched: mirror.open elder-next probe (3 taps + echo)')
           PY
+
       - name: Tap through the whole app, no backend and no secrets
         run: |
           set -o pipefail
