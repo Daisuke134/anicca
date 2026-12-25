@@ -65,6 +65,11 @@ class OfflineScreens(unittest.TestCase):
         self.assertIn(f"missing: {', '.join(NAMES[3:])}", run.stdout)
         self.assertNotIn("Daily words", run.stdout)  # the runner prints assertion lines, not raw text
 
+    def test_a_failure_keeps_the_last_screen_apart_from_the_named_ones(self):
+        run, kept = self.run_export(NAMES[:2] + ("failure-screen",), "65", {"passedTests": 0, "failedTests": 1})
+        self.assertEqual((run.returncode, kept), (1, sorted(NAMES[:2] + ("failure-screen",))))
+        self.assertIn('screen.name = "failure-screen"', SWIFT)
+
     def test_a_missing_screen_fails_even_when_the_test_passed(self):
         run, _ = self.run_export(NAMES[1:], "0", {"passedTests": 1, "failedTests": 0})
         self.assertEqual(run.returncode, 1)

@@ -15,11 +15,12 @@ enum ElderScene: Equatable {
 
     static var now: ElderScene { ElderScene(hour: Calendar.current.component(.hour, from: Date())) }
 
+    /// 長老を描いていない絵。前に立つ長老は ElderFace だけなので、背景には描かない。
     var image: String {
         switch self {
-        case .morning: return "v13-future-morning"
-        case .outdoors: return "v13-future-outdoors"
-        case .night: return "v13-future-night"
+        case .morning: return "elder-room-morning"
+        case .outdoors: return "elder-room-outdoors"
+        case .night: return "elder-room-night"
         }
     }
 

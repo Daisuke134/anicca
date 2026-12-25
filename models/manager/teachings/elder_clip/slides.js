@@ -1,5 +1,5 @@
 // [FEED=1] node slides.js OUT [NAME…]: the same teachings as still slides for TikTok photo posts. Slide 1 is the opening line; who speaks and that it is AI stand in the caption, not on the picture. FEED=1 makes 4:5 slides for Instagram and LinkedIn.
-const {chromium}=require('playwright'),fs=require('fs'),R=require('path').resolve(process.argv[2])+'/',T=['kurabe','isogi','kotoba','chou','kuyami','yoru','glass','arrows','lute','guest','rock','raft','leaves','mother','saru','shizuku','kage','umigame'];
+const {chromium}=require('playwright'),fs=require('fs'),R=require('path').resolve(process.argv[2])+'/',T=['kurabe','isogi','kotoba','chou','kuyami','yoru','glass','arrows','lute','guest','rock','raft','leaves','mother','saru','shizuku','kage','umigame','toshi','hachi','kagami'];
 const FEED=!!process.env.FEED,CSS='body{height:675px}#h{top:58px;font-size:24px}#s{top:136px!important;font-size:33px!important;line-height:1.42!important}#bf,#ph{display:none}';
 (async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files']}),N=process.argv.length>3?process.argv.slice(3):T.flatMap(n=>[n,n+'_en']);
 await Promise.all([0,1].map(async w=>{const p=await b.newPage({viewport:{width:540,height:FEED?675:960},deviceScaleFactor:2});p.on('pageerror',e=>console.log(e.message));

@@ -250,6 +250,19 @@ final class OfflineScreensTests: XCTestCase {
     private var app: XCUIApplication!
     private var springboard: XCUIApplication { XCUIApplication(bundleIdentifier: "com.apple.springboard") }
 
+    /// What the phone showed when a check failed. The app has no account and no server here, so nothing private is in it.
+    @MainActor override func tearDown() async throws {
+        guard let app, testRun?.hasSucceeded == false else { return }
+        let screen = XCTAttachment(data: XCUIScreen.main.screenshot().pngRepresentation, uniformTypeIdentifier: "public.png")
+        screen.name = "failure-screen"
+        let tree = XCTAttachment(string: "state \(app.state.rawValue)\n" + (app.state == .runningForeground ? app.debugDescription : ""))
+        tree.name = "failure-tree"
+        for item in [screen, tree] {
+            item.lifetime = .keepAlways
+            add(item)
+        }
+    }
+
     @MainActor
     func testScreens() throws {
         continueAfterFailure = false

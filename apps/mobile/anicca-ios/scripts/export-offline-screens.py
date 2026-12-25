@@ -29,6 +29,13 @@ def export(folder, out):
         found[name] = source
     out.mkdir(parents=True, exist_ok=False)
     for name, source in found.items(): shutil.copyfile(source, out / f"{name}.png")
+    # Only a failed run has these: the last screen and its element tree, to see why it stopped.
+    for test in tests:
+        for item in test.get("attachments", []):
+            name = re.match(r"failure-(screen|tree)_", item.get("suggestedHumanReadableName") or "")
+            source = folder / Path(item.get("exportedFileName") or "").name
+            if name and source.is_file() and not source.is_symlink():
+                shutil.copyfile(source, out / f"failure-{name[1]}{'.png' if name[1] == 'screen' else '.txt'}")
     return [name for name in NAMES if name not in found]
 
 def main(folder, out, summary, code):

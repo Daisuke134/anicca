@@ -24,6 +24,7 @@ struct ElderStage<Center: View, Footer: View>: View {
                     .frame(width: space.size.width, height: space.size.height - ground + space.safeAreaInsets.top)
                     .clipped()
                     .frame(maxHeight: .infinity, alignment: .top)
+                    .offset(y: -space.safeAreaInsets.top)   // 時計の下まで空を続ける
                     .accessibilityHidden(true)
                 VStack(spacing: AstryxTokens.space.s0) {
                     ZStack(alignment: .bottom) {
