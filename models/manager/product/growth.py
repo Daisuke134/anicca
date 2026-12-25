@@ -21,9 +21,16 @@ STEPS = ('started', 'first_practice', 'notification_allowed', 'returned_next_day
 MIN_TO_NAME_A_LEAK = 30
 
 
-def read_export(lines, tz_hours=9):
-    """{person: {event: {day}}} for the live iPhone app only."""
-    zone, people = timezone(timedelta(hours=tz_hours)), {}
+def read_export(lines, tz_hours=9, left_out=None):
+    """{person: {event: {day}}} for people outside the company on the live iPhone app.
+
+    A person counts only when the app says the phone never ran a test build. Older versions do not
+    say, so they are left out and counted in ``left_out`` instead of being guessed. ``started`` is
+    kept only when Apple's first download date is within a day of the first opening screen, so an
+    update or a reinstall is never read as a new person.
+    """
+    zone, people, first = timezone(timedelta(hours=tz_hours)), {}, {}
+    out = {'tester': set(), 'unknown': set()} if left_out is None else left_out
     for line in lines:
         if not line.strip():
             continue
@@ -31,13 +38,24 @@ def read_export(lines, tz_hours=9):
         p = row['properties']
         if p.get('app_id') != APP or p.get('app_environment') != 'production' or not p.get('distinct_id'):
             continue
+        who = p['distinct_id']
+        if p.get('ran_test_build') is not False or not p.get('first_download_day'):
+            out.setdefault('tester' if p.get('ran_test_build') else 'unknown', set()).add(who)
+            continue
+        first[who] = date.fromisoformat(p['first_download_day'])
         day = datetime.fromtimestamp(p['time'], zone).date()
         name = row['event']
         if name == 'notification_permission_result':
             if p.get('result') != 'allowed':
                 continue
             name = 'notification_allowed'
-        people.setdefault(p['distinct_id'], {}).setdefault(name, set()).add(day)
+        people.setdefault(who, {}).setdefault(name, set()).add(day)
+    for who in out.get('tester', ()):  # one test run marks everything the person ever did
+        people.pop(who, None)
+    for who, events in people.items():
+        days = events.get('onboarding_started')
+        if days and abs((min(days) - first[who]).days) > 1:
+            del events['onboarding_started']
     return people
 
 
@@ -89,6 +107,24 @@ def reached(events):
     return next((n for n, ok in enumerate(done) if not ok), len(done))
 
 
+def key_numbers(opened, practised, today):
+    """The numbers the winners watch. ``None`` means too few people to say, never zero."""
+    o, p = people_by_state(opened, today), people_by_state(practised, today)
+    three = sum(sum(0 <= (today - d).days < 7 for d in days) >= 3 for days in practised)
+    return {'practised_3_days_this_week': three, 'day': o['day'], 'week': o['week'], 'month': o['month'],
+            'day_of_month': round(o['day'] / o['month'], 3) if o['month'] else None,
+            'current_came_back': return_rates(opened, today)['current']['rate'], 'practised_today': p['day']}
+
+
+def against_apple(new_people, first_downloads, within=.2):
+    """Apple's first downloads are the truth. A large gap means our own count is broken."""
+    if first_downloads is None:
+        return {'state': 'unknown'}
+    gap = abs(new_people - first_downloads)
+    return {'state': 'agrees' if gap <= max(1, first_downloads * within) else 'broken',
+            'ours': new_people, 'apple': first_downloads}
+
+
 def first_week(people, today):
     """Only people whose first nine days are complete, so a late arrival is not read as a loss."""
     ripe = [e for e in people.values()
@@ -120,14 +156,15 @@ def today_work(steps, new_per_week, unmeasured=()):
             'lost': lost, 'of': a['people'], 'people_for_a_split_test': need, 'weeks_for_a_split_test': weeks}
 
 
-def report(people, today):
+def report(people, today, first_downloads=None):
     opened = [set().union(*(e.get(n, set()) for n in OPENED | PRACTISED)) for e in people.values()]
     practised = [set().union(*(e.get(n, set()) for n in PRACTISED)) for e in people.values()]
     seen = set().union(*(e.keys() for e in people.values())) if people else set()
     needed = {'onboarding_started', 'practice_done'}
     steps = first_week(people, today)
     new = sum(1 for e in people.values() if any(0 <= (today - d).days < 7 for d in e.get('onboarding_started', ())))
-    return {'day': today.isoformat(), 'opened': people_by_state(opened, today),
+    return {'day': today.isoformat(), 'key': key_numbers(opened, practised, today), 'apple': against_apple(new, first_downloads),
+            'opened': people_by_state(opened, today),
             'practised': people_by_state(practised, today), 'practice_return': return_rates(practised, today),
             'first_week': steps, 'new_this_week': new, 'today': today_work(steps, new, sorted(needed - seen))}
 
@@ -135,4 +172,8 @@ def report(people, today):
 if __name__ == '__main__':
     a = argparse.ArgumentParser(description=__doc__)
     a.add_argument('--day', type=date.fromisoformat, required=True, help='the last complete day')
-    print(json.dumps(report(read_export(sys.stdin), a.parse_args().day), indent=1))
+    a.add_argument('--first-downloads', type=int, help="Apple's count for the same seven days")
+    args, out = a.parse_args(), {}
+    result = report(read_export(sys.stdin, left_out=out), args.day, args.first_downloads)
+    result['left_out'] = {k: len(v) for k, v in out.items()}
+    print(json.dumps(result, indent=1))

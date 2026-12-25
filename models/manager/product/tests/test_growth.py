@@ -2,7 +2,7 @@
 from datetime import date, timedelta
 import json
 
-from models.manager.product.growth import (first_week, people_by_state, people_needed, read_export, report,
+from models.manager.product.growth import (against_apple, first_week, people_by_state, people_needed, read_export, report,
                                            return_rates, state, today_work)
 
 T = date(2026, 12, 25)
@@ -38,7 +38,8 @@ def test_return_rate_follows_people_from_one_day_to_the_next():
 
 def test_export_keeps_only_the_live_app_and_uses_local_days():
     def line(**p):
-        base = {'app_id': 'ai.anicca.app.ios', 'app_environment': 'production', 'distinct_id': 'a', 'time': 1798128000}
+        base = {'app_id': 'ai.anicca.app.ios', 'app_environment': 'production', 'distinct_id': 'a', 'time': 1798128000,
+                'ran_test_build': False, 'first_download_day': '2026-12-24'}
         return json.dumps({'event': 'app_opened', 'properties': {**base, **p}})
     people = read_export([line(), line(distinct_id='b', app_environment='sandbox'), line(distinct_id='c', app_id='x'), ''])
     assert people == {'a': {'app_opened': {date(2026, 12, 25)}}}   # 16:00 UTC is already the 25th in Tokyo
@@ -59,7 +60,8 @@ def test_only_a_yes_counts_as_allowing_notifications():
     def answer(result):
         return json.dumps({'event': 'notification_permission_result', 'properties': {
             'app_id': 'ai.anicca.app.ios', 'app_environment': 'production', 'distinct_id': result,
-            'time': 1798128000, 'result': result}})
+            'time': 1798128000, 'result': result,
+            'ran_test_build': False, 'first_download_day': '2026-12-24'}})
     assert set(read_export([answer('allowed'), answer('denied'), answer('skipped')])) == {'allowed'}
 
 
@@ -81,3 +83,31 @@ def test_report_never_holds_a_person_and_says_what_is_not_sent():
     text = json.dumps(report({'secret-id': {'app_opened': ago(0), 'onboarding_started': ago(0)}}, T))
     assert 'secret-id' not in text
     assert json.loads(text)['today']['steps'] == ['practice_done']
+
+
+def test_testers_unknowns_and_reinstalls_are_never_new_people():
+    def line(who, day='2026-12-24', tester=False, event='onboarding_started'):
+        p = {'app_id': 'ai.anicca.app.ios', 'app_environment': 'production', 'distinct_id': who, 'time': 1798128000}
+        if tester is not None:
+            p['ran_test_build'] = tester
+        return json.dumps({'event': event, 'properties': {**p, **({'first_download_day': day} if day else {})}})
+    out = {}
+    people = read_export([line('new'), line('back', '2026-03-01'), line('back', '2026-03-01', event='app_opened'),
+                          line('us', tester=True), line('was_us'), line('was_us', tester=True),
+                          line('old_app', None, None)], left_out=out)
+    assert set(people) == {'new', 'back'}
+    assert 'onboarding_started' in people['new'] and 'onboarding_started' not in people['back']
+    assert {k: len(v) for k, v in out.items()} == {'tester': 2, 'unknown': 1}
+    assert report(people, T)['new_this_week'] == 1
+
+
+def test_our_count_is_checked_against_apple():
+    assert against_apple(12, 3)['state'] == 'broken'
+    assert against_apple(4, 3)['state'] == against_apple(110, 100)['state'] == 'agrees'
+    assert against_apple(12, None) == {'state': 'unknown'}
+
+
+def test_key_numbers_count_three_days_of_practice_not_opens():
+    k = report({'sits': {'practice_done': ago(0, 2, 5)}, 'opens': {'app_opened': ago(0, 1, 2, 3)},
+                'left': {'app_opened': ago(20)}}, T)['key']
+    assert (k['practised_3_days_this_week'], k['day'], k['week'], k['month']) == (1, 2, 2, 3)
