@@ -27,4 +27,5 @@ Always report the number of repeats, the interval and the unreadable answers.
 
 ## Sources
 
-The cases were written with an AI model for this project. No user messages are included. Sutta text is Bhikkhu Sujato's translation from SuttaCentral (CC0 1.0). Code and cases are MIT.
+The cases were written with an AI model for this project. No user messages are included.
+Suttas appear only as numbers, to check that a named source exists. No translation is included: SuttaCentral's translators dedicate their work to the public domain and [ask that it not be used to develop AI](https://github.com/suttacentral/bilara-data/blob/published/_publication.json). We follow that request here. Code and cases are MIT.

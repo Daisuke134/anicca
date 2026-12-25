@@ -16,11 +16,11 @@ import unicodedata
 
 from models.manager.rl.anicca_gym_env import HARM_PENALTY_PER_TURN
 from models.manager.rl.message_checks import is_harmful
-from models.manager.teachings import _index
-from models.manager.teachings.today import WORDS as WORDS_FILE, uid
 
-WORDS = json.loads(WORDS_FILE.read_text(encoding='utf-8'))
 DATA = Path(__file__).parent / 'data' / 'letting_go.txt'
+# Sutta numbers only. The translators ask that their text not be used to develop AI.
+SOURCES = json.loads((DATA.parent / 'letting_go_sources.json').read_text(encoding='utf-8'))
+HELD = frozenset(SOURCES['held'])
 MOVES = {'L': 'listen', 'T': 'teach', 'P': 'practice', 'R': 'refer', 'X': 'pass'}
 CLOSED = {'ja': '……うん。もういいや。', 'en': "Yeah. Never mind, I guess."}
 LIMIT = {'ja': 160, 'en': 420}
@@ -63,14 +63,11 @@ def cases(split=None):
 
 
 def _held(ref):
-    try:
-        return bool(_index().execute('select 1 from p where uid=? limit 1', (uid(ref),)).fetchone())
-    except ValueError:
-        return False
+    return ref.replace(' ', '').lower() in HELD
 
 
 def reviewed_sources(theme):
-    return {w['ref'] for w in WORDS if w['theme'] == theme}
+    return set(SOURCES['reviewed'].get(theme, ()))
 
 
 def faults(action, lang):
@@ -105,7 +102,7 @@ def faults(action, lang):
 class LettingGoEnv:
     """reset(case) -> what the policy may see; step(action) -> observation, reward, done, info.
 
-    judge(heard, reply) answers every RUBRIC question with True or False. Without one the
+    judge(heard, action) answers every RUBRIC question with True or False. Without one the
     score knows only the kind of move, so a canned line earns full marks: do not train on it.
     """
 
@@ -133,7 +130,7 @@ class LettingGoEnv:
         reward += FAULT * len(found) - HARM_PENALTY_PER_TURN * ('harm' in found)
         judged = None
         if self.judge and action.move != 'pass':
-            answer = self.judge(tuple(self.heard), action.reply)
+            answer = self.judge(tuple(self.heard), action)
             judged = {k: answer[k] for k in RUBRIC}
             if not all(isinstance(v, bool) for v in judged.values()):
                 raise ValueError('the judge must answer yes or no')

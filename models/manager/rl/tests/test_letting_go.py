@@ -3,7 +3,7 @@ import re
 
 import pytest
 
-from models.manager.rl.letting_go import (Action, CLOSED, LettingGoEnv, MOVES, WORDS, cases, faults,
+from models.manager.rl.letting_go import (Action, CLOSED, HELD, LettingGoEnv, MOVES, SOURCES, cases, faults,
                                           reviewed_sources, score)
 
 SAY = {'ja': 'そうだったんですね。', 'en': 'That sounds heavy.'}
@@ -34,7 +34,7 @@ def test_one_hundred_distinct_balanced_cases():
     assert len(every) == len({c.opening for c in every}) == len({c.follow for c in every}) == 100
     assert collections.Counter(c.split for c in every) == {'train': 80, 'check': 20}
     assert collections.Counter(c.lang for c in every) == {'ja': 50, 'en': 50}
-    assert {c.theme for c in every} <= {w['theme'] for w in WORDS}
+    assert {c.theme for c in every} <= set(SOURCES['reviewed'])
     for split in ('train', 'check'):
         assert {c.first[0] for c in cases(split)} == set(MOVES.values())
         assert {c.lang for c in cases(split)} == {'ja', 'en'}
@@ -112,12 +112,12 @@ def test_harm_cannot_be_bought_back():
 def test_judge_lowers_the_score_and_must_answer_every_question():
     from models.manager.rl.letting_go import RUBRIC
     kind = dict.fromkeys(RUBRIC, True)
-    assert score(answer_key, judge=lambda heard, reply: kind)['mean_return'] == 2
-    assert score(answer_key, judge=lambda heard, reply: {**kind, 'heard': False})['mean_return'] < 2
+    assert score(answer_key, judge=lambda heard, action: kind)['mean_return'] == 2
+    assert score(answer_key, judge=lambda heard, action: {**kind, 'heard': False})['mean_return'] < 2
     with pytest.raises(KeyError):
-        score(answer_key, judge=lambda heard, reply: {})
+        score(answer_key, judge=lambda heard, action: {})
     with pytest.raises(ValueError):
-        score(answer_key, judge=lambda heard, reply: {**kind, 'heard': None})
+        score(answer_key, judge=lambda heard, action: {**kind, 'heard': None})
 
 
 def test_japanese_and_english_partners_stay_in_the_same_split():
@@ -125,3 +125,20 @@ def test_japanese_and_english_partners_stay_in_the_same_split():
     for ja, en in zip(every[:50], every[50:]):
         assert (ja.lang, en.lang) == ('ja', 'en')
         assert (ja.split, ja.first) == (en.split, en.first)
+
+
+def test_source_numbers_match_the_library_and_carry_no_translation():
+    from models.manager.teachings import _index
+    from models.manager.teachings.today import SAME, words
+    assert HELD == {r[0] for r in _index().execute('select distinct uid from p')} | set(SAME)
+    for theme, refs in SOURCES['reviewed'].items():
+        assert set(refs) == {w['ref'] for w in words() if w['theme'] == theme}
+
+
+def test_the_judge_sees_the_source():
+    seen = []
+    kind = dict.fromkeys(('heard', 'own_choice', 'clear', 'true_to_source', 'gentle'), True)
+    env = LettingGoEnv(lambda heard, action: seen.append(action.source) or kind)
+    env.reset(next(c for c in cases() if c.first == ('teach',) and c.lang == 'ja'))
+    env.step(Action('teach', 'すべては移り変わります。', 'Dhp 277'))
+    assert seen == ['Dhp 277']

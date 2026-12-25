@@ -135,7 +135,7 @@ R-15 (no duplicated work) applies to every stage. R-01, 03, 04, 06 and 09 have p
 
 ### 3.6 Limits on data
 
-Sujato's sutta translations are CC0 and can be used for training. Talks and answers by Ajahn Chah and other modern teachers need permission from the rights holder first. Chat text is not in the research records today; using it for training needs its own consent, storage and deletion path.
+Sujato's sutta translations are CC0, so the law allows any use. The translator [asks that they not be used](https://github.com/suttacentral/bilara-data/blob/published/_publication.json) in AI training data, to develop AI, or in technology derived from AI. An earlier version of this section missed that request. We do not train on that text, and the practice room and its package hold sutta numbers only. The elder's teaching search (`teachings/`) still contains the text, so it stays out of production until the founder decides: ask the translator, or use the Pali and translations whose copyright has expired. Talks and answers by Ajahn Chah and other modern teachers need permission from the rights holder first. Chat text is not in the research records today; using it for training needs its own consent, storage and deletion path.
 
 ### 3.7 The benchmark, built on Prime Intellect and released in the open
 
