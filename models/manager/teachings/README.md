@@ -23,7 +23,7 @@
 
 `elder_clip/` が、台本（`lines.json`）から1080×1920の動画を作る。
 
-1. `python3 elder_clip/voice.py OUT`：長老の声で台本を読む。声の見本は `elder.flac`。Qwen3-TTS で作った声で、実在の人の声ではない。
-2. `node elder_clip/render.js OUT kurabe`：絵と声を一本にする。
+1. `python3 elder_clip/voice.py OUT`：日本語。VOICEVOX:麒ヶ島宗麟（2026-12-25 に成田さんが「いまはこれ」と決めた声）。画面のクレジットは消さない。
+2. `node elder_clip/render.js OUT kurabe`：絵と声を一本にする。英語は `kurabe_en`。
 
-声の候補はもう一つあり、成田さんが一つに決めるまで、いまの声は仮。
+`voices/japanese-3.flac` は、取っておく三番の声（Qwen3-TTS で作った、実在しない老僧）。`designed_voice.py` で使う。英語の声はまだ決まっていない。
