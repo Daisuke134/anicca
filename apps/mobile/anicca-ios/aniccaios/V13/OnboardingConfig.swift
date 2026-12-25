@@ -74,6 +74,8 @@ enum OnboardingConfig {
     // MARK: 未決事項(Issueで決定。決まるまで変数のまま)
     static var includeUnder18Option = true      // Issue: 18歳未満の扱い
     static var includeGenderQuestion = true     // Issue: 性別収集の要否・法務
+    /// 「手放す14日」。価格の承認と App Store の商品ができるまで、利用者には出さない。
+    static var showLetGoCourse = false
     static var showPaywall = true               // ソフトペイウォール(スキップ可)
 
     /// Big Five 1特性ぶんの場面質問。key は b5_<trait>1(正方向)と b5_<trait>2(逆転項目)に同時に値を入れる。

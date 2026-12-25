@@ -150,7 +150,7 @@ enum ClingingSurvey {
 
     static func erase(for status: AuthStatus, defaults: UserDefaults = .standard) {
         if let store = Store(for: status, defaults: defaults) {
-            for suffix in [".activeDays", ".closed", ".response"] {
+            for suffix in [".activeDays", ".closed", ".response", ".letGo"] {
                 defaults.removeObject(forKey: store.key + suffix)
             }
         }

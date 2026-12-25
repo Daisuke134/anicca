@@ -138,6 +138,14 @@ enum V13Analytics {
         AnalyticsManager.shared.track(.sessionCompleted, properties: ["flow": flow, "surface": "interview"])
     }
 
+    /// Only the day number. What the person wrote and how they felt stay on the device.
+    static func letGoDayFinished(_ day: Int) {
+        AnalyticsManager.shared.track(.letGoDayFinished, properties: ["flow": flow, "day": day])
+    }
+    static func letGoWant(_ id: String) {
+        AnalyticsManager.shared.track(.letGoWant, properties: ["flow": flow, "want": id])
+    }
+
     static func menuOpened() {
         AnalyticsManager.shared.track(.settingsOpened, properties: ["flow": flow])
     }

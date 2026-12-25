@@ -29,6 +29,8 @@ struct LetGoCourse {
         /// How much repeating thoughts troubled the person over the last 24 hours, 0...10.
         var trouble: [Int: Int] = [:]
         var feelings: [Int: Feeling] = [:]
+        /// What the person wrote for each day. Never sent anywhere.
+        var notes: [Int: String] = [:]
     }
 
     static let freeDays = 3
@@ -63,6 +65,31 @@ struct LetGoCourse {
         guard checkpoints.contains(checkpoint), (0...10).contains(trouble),
               progress.trouble[checkpoint] == nil else { return }
         progress.trouble[checkpoint] = trouble
+    }
+
+    /// The question to ask now, or nil. Asked before day 1, after days 7 and 14, and two weeks after the last day.
+    static func dueCheckpoint(_ progress: Progress, today: String) -> Int? {
+        if progress.trouble[0] == nil, progress.finished.isEmpty { return 0 }
+        if let last = progress.finished[14] {
+            if let end = date(last), let now = date(today),
+               now.timeIntervalSince(end) >= 14 * 86_400 - 1, progress.trouble[28] == nil { return 28 }
+            return progress.trouble[14] == nil ? 14 : nil
+        }
+        return progress.finished[7] != nil && progress.finished[8] == nil && progress.trouble[7] == nil ? 7 : nil
+    }
+
+    static func day(_ date: Date, calendar: Calendar = .current) -> String {
+        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
+    private static func date(_ day: String) -> Date? {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "UTC")
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.date(from: day)
     }
 
     /// Two heavier days in a row: suggest pausing and show where to get help.

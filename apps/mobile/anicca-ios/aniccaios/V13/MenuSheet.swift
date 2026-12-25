@@ -14,6 +14,7 @@ struct V13MenuSheet: View {
     let onOpenPro: () -> Void
     @State private var showFeedbackSheet = false
     @State private var showManagePlan = false
+    @State private var showLetGo = false
 
     @State private var proactive = false
     @State private var askingForNotifications = false
@@ -76,6 +77,14 @@ struct V13MenuSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                if OnboardingConfig.showLetGoCourse {
+                    Section {
+                        Button { showLetGo = true } label: {
+                            Label(L10n.t("手放す14日", "14 days of letting go"), systemImage: "leaf")
+                        }
+                        .accessibilityIdentifier("v13-menu-let-go")
+                    }
+                }
                 Section {
                     Toggle(isOn: Binding(get: { proactive }, set: { enabled in
                         ReminderPlanner.setPaused(!enabled)
@@ -234,6 +243,7 @@ struct V13MenuSheet: View {
                 Task { await copy.refresh() }
             }
             .manageSubscriptionsSheet(isPresented: $showManagePlan)
+            .sheet(isPresented: $showLetGo) { LetGoView() }
             .sheet(isPresented: $showFeedbackSheet) {
                 V13FeedbackSheet(surface: "menu")
             }

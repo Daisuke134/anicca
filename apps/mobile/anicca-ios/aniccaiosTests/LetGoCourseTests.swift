@@ -44,4 +44,18 @@ struct LetGoCourseTests {
         progress.feelings[4] = .heavier
         #expect(LetGoCourse.shouldSuggestPause(progress))
     }
+
+    @Test func checkpointsAreAskedOnceAtTheRightTime() {
+        var progress = LetGoCourse.Progress()
+        #expect(LetGoCourse.dueCheckpoint(progress, today: "2027-01-01") == 0)
+        LetGoCourse.record(trouble: 6, at: 0, in: &progress)
+        #expect(LetGoCourse.dueCheckpoint(progress, today: "2027-01-01") == nil)
+        for day in 1...7 { progress.finished[day] = "2027-01-0\(day)" }
+        #expect(LetGoCourse.dueCheckpoint(progress, today: "2027-01-07") == 7)
+        for day in 8...14 { progress.finished[day] = String(format: "2027-01-%02d", day) }
+        #expect(LetGoCourse.dueCheckpoint(progress, today: "2027-01-14") == 14)
+        LetGoCourse.record(trouble: 4, at: 14, in: &progress)
+        #expect(LetGoCourse.dueCheckpoint(progress, today: "2027-01-27") == nil)
+        #expect(LetGoCourse.dueCheckpoint(progress, today: "2027-01-28") == 28)
+    }
 }

@@ -64,5 +64,29 @@ class CourseTests(unittest.TestCase):
         self.assertNotRegex(source, r"(?i)streak|reset\(")
 
 
+class ScreenTests(unittest.TestCase):
+    def setUp(self):
+        self.view = read("V13/LetGoView.swift")
+
+    def test_hidden_until_the_price_is_approved(self):
+        self.assertIn("static var showLetGoCourse = false", read("V13/OnboardingConfig.swift"))
+        self.assertIn("if OnboardingConfig.showLetGoCourse {", read("V13/MenuSheet.swift"))
+
+    def test_price_comes_from_the_store_and_a_no_ends_there(self):
+        self.assertIsNone(re.search(r"¥\d|\$\d+\.\d\d|\d円", self.view))
+        self.assertIn("product.localizedPriceString", self.view)
+        self.assertIn("自動更新はありません", self.view)
+        self.assertIn("let-go-not-now", self.view)
+        self.assertIn("無料で渡します", self.view)
+
+    def test_help_is_never_behind_payment_and_answers_stay_on_the_device(self):
+        content = self.view.split("private var content", 1)[1].split("// MARK: Check-in", 1)[0]
+        self.assertLess(content.index("pause"), content.index("offer"))
+        self.assertIn("findahelpline.com", self.view)
+        analytics = read("V13/V13Analytics.swift").split("func letGoDayFinished", 1)[1].split("static func menuOpened", 1)[0]
+        self.assertIsNone(re.search(r"note|feeling|trouble", analytics))
+        self.assertIn('".letGo"', read("V13/ClingingSurvey.swift"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -580,6 +580,8 @@ enum AnalyticsEvent: String {
     // Engagement
     case talkTabOpened = "talk_tab_opened"
     case settingsOpened = "settings_opened"
+    case letGoDayFinished = "let_go_day_finished"
+    case letGoWant = "let_go_want"
 
     // Chat reliability (V13): a silent spinner is a bug, so failures and reply latency are measured.
     case chatReplyLatency = "chat_reply_latency"
