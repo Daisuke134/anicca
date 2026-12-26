@@ -324,7 +324,7 @@ struct ElderRoomView: View {
         awaitingBuild = false
         let memory = record.memory
         let today = ElderRecord.dayKey()
-        guard act == nil, opened == nil, !showMenu, !showPlans, !plansAfterMenu,
+        guard act == nil, opened == nil, stoppedLine == nil, !showMenu, !showPlans, !plansAfterMenu,
               phase == .active, !RenewalNotice.scheduledToday(), RenewalNotice.due() == nil,
               let first = memory.firstDay, let worry = memory.worry,
               ElderFirstMinuteView.worries.contains(worry), let owner = ChatClient.currentOwner(),
@@ -346,7 +346,7 @@ struct ElderRoomView: View {
         readOpenedWord()
         let missed = record.arrive()
         if missed >= 3 { opened = nil }
-        guard act == nil, opened == nil, !showMenu, !showPlans, !plansAfterMenu else { return }
+        guard act == nil, opened == nil, stoppedLine == nil, !showMenu, !showPlans, !plansAfterMenu else { return }
         #if DEBUG || ELDER_SCENES
         // 何日も先に出る場面を、通しテストで写真に撮るための入口。製品には入らない。
         if let scene = UserDefaults.standard.string(forKey: "elderScene") {

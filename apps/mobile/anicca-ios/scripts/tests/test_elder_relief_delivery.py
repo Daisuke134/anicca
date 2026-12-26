@@ -108,6 +108,17 @@ precondition(a.elderTestBuild == nil)
         self.assertLess(ask.index("checkingElderBuild"), ask.index("act = .relief"))
         self.assertIn("!RenewalNotice.scheduledToday()", ask)
 
+    def test_stopping_blocks_automatic_screens_but_not_explicit_notifications(self):
+        ask = ROOM.split("private func askIfDue(")[1].split("private func arrive(")[0]
+        arrive = ROOM.split("private func arrive(")[1].split("#if DEBUG")[0]
+        for route in (arrive, ask):
+            with self.subTest(route=route.splitlines()[0]):
+                self.assertIn("stoppedLine == nil", route.split("else { return }")[0])
+        for action in ("flushSoon()", "readOpenedWord()", "record.arrive()"):
+            self.assertLess(arrive.index(action), arrive.index("guard act"))
+        opened = ROOM.split("private func readOpenedWord()")[1].split("private func markMoneyDay")[0]
+        self.assertLess(opened.index("stoppedLine = nil"), opened.index("opened = word"))
+
     def test_foreground_uses_incoming_phase_before_claiming_a_visit(self):
         self.assertIn("if phase == .active { arrive(phase) }", ROOM)
         arrive = ROOM.split("private func arrive(_ phase: ScenePhase)")[1].split("struct ElderTracker")[0]
