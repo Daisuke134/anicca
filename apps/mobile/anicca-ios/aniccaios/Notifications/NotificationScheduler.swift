@@ -126,7 +126,18 @@ final class NotificationScheduler {
             options: [.customDismissAction]
         )
 
-        center.setNotificationCategories([nudgeCategory, problemNudgeCategory])
+        // 長老の鐘。「いま、気づいた」はアプリを開かずに一回と数える。
+        let bell = UNNotificationCategory(
+            identifier: ReminderPlanner.bellCategory,
+            actions: [
+                UNNotificationAction(identifier: ReminderPlanner.BellAction.noticed.rawValue, title: ElderScript.ui("aware")),
+                UNNotificationAction(identifier: ReminderPlanner.BellAction.later.rawValue, title: ElderScript.ui("later"))
+            ],
+            intentIdentifiers: [],
+            options: [.customDismissAction]
+        )
+
+        center.setNotificationCategories([nudgeCategory, problemNudgeCategory, bell])
     }
 
     // v1.8.7: local daily-affirmation scheduling removed. Affirmations are delivered

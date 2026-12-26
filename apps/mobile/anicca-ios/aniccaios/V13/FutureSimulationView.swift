@@ -1,60 +1,59 @@
 import SwiftUI
 
-/// ツイン類似度から算出するレベル・マイルストーン定義 (1.12.4 Hero UX)
+/// 面談で答えた質問の割合から決まるレベル。ツインの正確さや理解の深さは表さない。
 struct TwinLevelMilestone: Equatable {
     let level: Int
-    let minSimilarity: Int
+    let minPercent: Int
     let title: String
     let badgeSymbol: String
 
-    static func current(for similarityPercent: Int) -> TwinLevelMilestone {
-        let clamped = max(0, min(100, similarityPercent))
-        if clamped >= 90 {
+    static func current(for answeredPercent: Int) -> TwinLevelMilestone {
+        if answeredPercent >= 100 {
             return TwinLevelMilestone(
                 level: 4,
-                minSimilarity: 90,
+                minPercent: 100,
                 title: L10n.t6(
-                    ja: "レベル４・ツイン覚醒",
-                    en: "Lv.4 Twin Awakened",
-                    es: "Nv.4 Gemelo Despierto",
-                    fr: "Niv.4 Jumeau Éveillé",
-                    de: "St.4 Zwilling Erwacht",
-                    ptBR: "Nv.4 Gêmeo Desperto"
+                    ja: "レベル４・ぜんぶ答えた",
+                    en: "Lv.4 All Answered",
+                    es: "Nv.4 Todo Respondido",
+                    fr: "Niv.4 Tout Est Répondu",
+                    de: "St.4 Alles Beantwortet",
+                    ptBR: "Nv.4 Tudo Respondido"
                 ),
                 badgeSymbol: "sparkles"
             )
-        } else if clamped >= 70 {
+        } else if answeredPercent >= 75 {
             return TwinLevelMilestone(
                 level: 3,
-                minSimilarity: 70,
+                minPercent: 75,
                 title: L10n.t6(
-                    ja: "レベル３・深い理解",
-                    en: "Lv.3 Deep Insight",
-                    es: "Nv.3 Comprensión Profunda",
-                    fr: "Niv.3 Compréhension Profonde",
-                    de: "St.3 Tiefes Verständnis",
-                    ptBR: "Nv.3 Visão Profunda"
+                    ja: "レベル３・あと少し",
+                    en: "Lv.3 Almost There",
+                    es: "Nv.3 Ya Casi",
+                    fr: "Niv.3 Presque Fini",
+                    de: "St.3 Fast Geschafft",
+                    ptBR: "Nv.3 Quase Lá"
                 ),
                 badgeSymbol: "star.circle.fill"
             )
-        } else if clamped >= 45 {
+        } else if answeredPercent >= 50 {
             return TwinLevelMilestone(
                 level: 2,
-                minSimilarity: 45,
+                minPercent: 50,
                 title: L10n.t6(
-                    ja: "レベル２・共鳴のはじまり",
-                    en: "Lv.2 Early Resonance",
-                    es: "Nv.2 Resonancia Inicial",
-                    fr: "Niv.2 Résonance Initiale",
-                    de: "St.2 Erste Resonanz",
-                    ptBR: "Nv.2 Ressonância Inicial"
+                    ja: "レベル２・半分まで来た",
+                    en: "Lv.2 Halfway",
+                    es: "Nv.2 A la Mitad",
+                    fr: "Niv.2 À Mi-Chemin",
+                    de: "St.2 Halbzeit",
+                    ptBR: "Nv.2 Na Metade"
                 ),
                 badgeSymbol: "bolt.heart.fill"
             )
         } else {
             return TwinLevelMilestone(
                 level: 1,
-                minSimilarity: 25,
+                minPercent: 0,
                 title: L10n.t6(
                     ja: "レベル１・はじめの一歩",
                     en: "Lv.1 First Step",

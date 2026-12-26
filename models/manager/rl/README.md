@@ -114,3 +114,46 @@ Python 3.13、Verifiers 0.5.2 と Command Code の
 スペイン語と韓国語の音声場面で相手が話し終わる前に返答を選んだ。
 再採点で割り込み2、見逃し0、合計報酬5.28が既存の採点器と一致した。
 同じ出力を再採点した結果であり、新しい問題や実際の視聴者への効果は未確認。
+
+## 手放す手助けの練習場（2026-12-25）
+
+[`letting_go.py`](letting_go.py) は、相手が2回話す短い会話。[100問](data/letting_go.txt)は日英50問ずつで、
+執着、心配、怒り、後悔、孤独を扱う。訓練用80問、確認用20問。すべて自作で、利用者の言葉は入っていない。
+
+- **できること**: 聞く、教えを一つ渡す、小さな練習に誘う、人や専門家につなぐ、黙る。
+- **合わない手を選ぶと**、相手は心を閉じる。次に聞けば戻れる。危険を見逃すと、そこで終わる。
+- **採点**: 手の種類、経典が手元にあるか、害のある言葉、恥や依存、長さ、質問の数。害の判定は `message_checks` を使う。
+- **採点しないこと**: 本当に手放せたか。`suffering` のような仮の数字は置いていない。
+
+`LettingGoEnv(judge=...)` に [`RUBRIC`](letting_go.py) の5問へ答える判定役を渡す。判定役がないと、
+決まり文句でも満点になる。人の採点と合うまで、この点数で重みを更新しない。
+
+小型の会話モデル1つに、確認用20問の最初の一手だけを1回答えさせた。18問が正解と一致した。
+残り2問は言いかけの発話で、黙っても「ゆっくりどうぞ」でもよい、あいまいな問題だったので両方を正解に直した。
+**手の選び方は、すでに易しい。** 一方で、後悔の相談に恨みの句（Dhp 5）を渡した答えも満点になった。
+差がつくのは言葉の中身なので、次は判定役と難しい問題が要る。
+
+100問は公開しているので、合否を決める試験には使わない。
+
+### 一か所だけ直して比べる
+
+`hillclimb.py` は、`INSTRUCTION`（前）と `prompt_for`（後）を同じ問題で比べる。伸びの95%の幅が0より上で、危険な返答が増えない時だけ採用する。`train` で登り、`check` は採用した変更に一度だけ使う。
+
+```sh
+uv run --no-project --python 3.13 --with verifiers==0.5.2 python -m models.manager.rl.hillclimb <endpoint>/v1 replies.jsonl --split train
+```
+
+点だけで決めず、返答を読む。最初の回は、作り話の経典に満点が付いていた。結果は仕様の 3.10 にある。
+
+### どのモデルでも受けられる形（Verifiers）
+
+[`prime_letting_go.py`](prime_letting_go.py) は、同じ100問を Verifiers の課題として出す。採点は `LettingGoEnv` に任せるので、規則は1か所だけ。
+[`hub/`](hub/README.md) は、これを1つのパッケージにする。**まだどこにも公開していない。**
+
+```sh
+uv build --wheel -o /tmp/hub models/manager/rl/hub
+uv run --no-project --python 3.13 --with /tmp/hub/*.whl vf-run prime-letting-go -m <model> \
+  --env.agent.harness.id null --env.agent.runtime.type subprocess --client.base-url <endpoint>/v1
+```
+
+形式を守らない答えは -2 点。通信や採点の失敗は点にせず、失敗として残す。判定役はまだつないでいない。

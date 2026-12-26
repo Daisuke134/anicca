@@ -16,7 +16,6 @@ struct InterviewView: View {
     // 保存検証 (本人指示 12/9 23:27): 保存の成否と読み戻しの結果を画面に正直に出す
     @State private var saveOK = false
     @State private var verifiedStats: String? = nil
-    @State private var learnedCount = 0
     private static let pendingSyncKey = "v13.iv.pendingSync"
 
     private var question: InterviewQuestion? {
@@ -27,7 +26,7 @@ struct InterviewView: View {
         VStack(spacing: 0) {
             header
             mascot
-            similarityGauge
+            answeredGauge
             Spacer()
             if done {
                 Text(L10n.t("ありがとう!教えてくれたこと、ちゃんと覚えたよ", "Thanks! I've remembered what you told me"))
@@ -89,16 +88,11 @@ struct InterviewView: View {
             .accessibilityIdentifier("v13-iv-mascot")
     }
 
-    /// リアルタイム・ツイン類似度ゲージ (回答ごとにアニメーションしながら上昇)
-    private var similarityPercent: Int {
-        let base = 25
-        let answeredKeys = state.answers.keys.filter { $0.hasPrefix("iv_") || $0 == "goal_text" }.count
-        let progress = max(answeredKeys, learnedCount)
-        return min(95, base + progress * 12)
-    }
-
-    private var similarityGauge: some View {
-        let pct = similarityPercent
+    /// 全問のうち何問に答えたか。ツインの正確さは測っていないので、似ている度合いは出さない。
+    private var answeredGauge: some View {
+        let answered = InterviewBank.answeredCount(state.answers)
+        let total = InterviewBank.questions.count
+        let pct = answered * 100 / total
         let milestone = TwinLevelMilestone.current(for: pct)
         return VStack(spacing: 6) {
             HStack(spacing: 6) {
@@ -110,7 +104,7 @@ struct InterviewView: View {
                     .foregroundStyle(Theme.ink)
                     .animation(.spring(response: 0.4, dampingFraction: 0.75), value: milestone.level)
                 Spacer()
-                Text("\(L10n.t("ツイン類似度", "Twin similarity")) \(pct)%")
+                Text("\(L10n.t6(ja: "答えた質問", en: "Questions answered", es: "Preguntas respondidas", fr: "Questions répondues", de: "Beantwortete Fragen", ptBR: "Perguntas respondidas")) \(answered)/\(total)")
                     .font(.caption.bold().monospacedDigit())
                     .foregroundStyle(Theme.green)
                     .contentTransition(.numericText())
@@ -122,7 +116,7 @@ struct InterviewView: View {
                         .frame(height: 8)
                     Capsule()
                         .fill(Theme.greenBright)
-                        .frame(width: max(12, geo.size.width * CGFloat(pct) / 100.0), height: 8)
+                        .frame(width: geo.size.width * CGFloat(pct) / 100.0, height: 8)
                         .animation(.spring(response: 0.45, dampingFraction: 0.75), value: pct)
                 }
             }
@@ -130,7 +124,7 @@ struct InterviewView: View {
         }
         .padding(.horizontal, 28)
         .padding(.top, 10)
-        .accessibilityIdentifier("v13-iv-similarity-gauge")
+        .accessibilityIdentifier("v13-iv-answered-gauge")
     }
 
     private var header: some View {
@@ -242,15 +236,14 @@ struct InterviewView: View {
     private func record(_ q: InterviewQuestion) {
         switch q.kind {
         case .choice:
-            if let i = selected { state.answers[q.twinKey] = [q.options[i].id]; learnedCount += 1 }
+            if let i = selected { state.answers[q.twinKey] = [q.options[i].id] }
         case .scale:
-            if let i = selected { state.answers[q.twinKey] = [String(i + 1)]; learnedCount += 1 }
+            if let i = selected { state.answers[q.twinKey] = [String(i + 1)] }
         case .free:
             let t = freeText.trimmingCharacters(in: .whitespacesAndNewlines)
             if !t.isEmpty {
                 state.answers[q.twinKey] = [t]
                 if q.twinKey == "goal_text" { state.texts["goal"] = t }
-                learnedCount += 1
             }
         }
         selected = nil
