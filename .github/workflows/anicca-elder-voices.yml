@@ -37,6 +37,7 @@ jobs:
         run: |
           python app_lines.py ${{ matrix.lang }} 0 1 /tmp/lines.json again.json
           python app_voice.py ${{ matrix.lang }} /tmp/lines.json /tmp/out
+          shopt -s nullglob  # a language with nothing to say again is fine
           for f in /tmp/out/*.wav; do ffmpeg -loglevel error -y -i "$f" -af loudnorm=I=-18:TP=-2 -ar 24000 -ac 1 -b:a 48k "${f%.wav}.m4a"; done
       - uses: actions/upload-artifact@v4
         if: always()
