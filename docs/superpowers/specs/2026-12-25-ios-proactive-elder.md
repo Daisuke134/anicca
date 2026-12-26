@@ -279,3 +279,7 @@
 ## 確認
 
 `scripts/tests/test_practice_today.py`、`test_practice_progress.py`、`test_daily_words.py`、`aniccaiosTests/PracticeTodayTests.swift`、`NotificationHotfixTests.swift`。実機での通知の到着と画面の見え方は別に確認する。
+
+### 法話の最後に出す出典
+
+日英の画面試験で、時刻と練習回数に左右されず、法話の後に戒と「次へ」が見えるところまで進む。guest、chou、yoru は台本の出典が空なので、戒の下に出典や途中の行番号を出さない。arrows には「SN 36.6」を出す。4枚とも実際の画面を残す。直接開く入口と注記を探す識別子は試験用ビルドだけに設ける。通常の導線、法話の本文・音声・順序は変えない。
