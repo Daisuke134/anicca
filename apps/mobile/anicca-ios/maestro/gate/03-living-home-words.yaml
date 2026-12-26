@@ -1,5 +1,5 @@
 # E2E GATE 03 (part A) — V13 living home shows mascot header and initial
-# intervention words, and verifies there is no fifth Goals tab.
+# intervention words, and verifies the dock has Talk (tab 3) and no sixth tab.
 appId: ai.anicca.app.ios
 name: Gate 03 living home shows words (T0)
 tags: [e2e-gate]
@@ -32,4 +32,5 @@ tags: [e2e-gate]
 - assertVisible:
     id: "v13-chat-first-message"
 - takeScreenshot: "gate-03-home-t0"
-- assertNotVisible: { id: "v13-tab-3" }
+- assertVisible: { id: "v13-tab-3" }
+- assertNotVisible: { id: "v13-tab-5" }

@@ -78,15 +78,15 @@ class HomeGateEvidenceTests(unittest.TestCase):
         self.assertEqual(check(a, b)['status'], 'failed')
 
     def test_chat_menu_requires_settings_and_rejects_retired_controls(self):
-        home = screen(("v13-chat-first-message", "Hi"))
+        home = screen(("v13-chat-first-message", "Hi"), *((f"v13-tab-{n}", "") for n in range(5)))
         controls = [("v13-menu-reminders", "Settings"), ("v13-menu-close", "Done")]
         menu = screen(*controls)
         self.assertEqual(check(home, menu, menu=True)["status"], "passed")
         for key in ("v13-menu-habits", "v13-menu-habits-empty", "v13-menu-habit-row",
-                    "v13-menu-goal", "v13-menu-goal-save", "v13-tab-3"):
+                    "v13-menu-goal", "v13-menu-goal-save", "v13-tab-5"):
             with self.subTest(key=key):
                 self.assertEqual(check(home, screen(*controls, (key, "")), menu=True)["status"], "failed")
-        for bad in ("", "{", screen(), screen(("v13-chat-first-message", "Hi"), ("v13-tab-3", ""))):
+        for bad in ("", "{", screen(), screen(("v13-chat-first-message", "Hi"), ("v13-tab-5", ""))):
             self.assertEqual(check(bad, menu, menu=True)["status"], "failed")
         broken = json.loads(menu)
         broken["children"].append(None)

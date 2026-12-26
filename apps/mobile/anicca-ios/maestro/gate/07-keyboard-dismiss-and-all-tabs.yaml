@@ -18,12 +18,12 @@ tags: [e2e-gate]
 - tapOn: { id: "v13-chat-input", retryTapIfNoChange: false }
 - inputText: "Checking tabs"
 - extendedWaitUntil: { visible: { id: "v13-chat-dismiss-keyboard" }, timeout: 5000 }
-# 2. Dismiss keyboard via the inline button and verify all 4 dock tabs are visible.
+# 2. Dismiss keyboard via the inline button and verify all 5 dock tabs are visible.
 - tapOn: { id: "v13-chat-dismiss-keyboard", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "v13-tab-0" }, timeout: 5000 }
 - assertVisible: { id: "v13-tab-1" }
 - assertVisible: { id: "v13-tab-2" }
-- assertNotVisible: { id: "v13-tab-3" }
+- assertVisible: { id: "v13-tab-3" }
 - assertVisible: { id: "v13-tab-4" }
 # 3. Round-trip every tab so none can be trapped behind the keyboard.
 - tapOn: { id: "v13-tab-1", retryTapIfNoChange: false }

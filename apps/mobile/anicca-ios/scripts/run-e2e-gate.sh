@@ -272,7 +272,7 @@ run_flow "02-paywall-plans"
 reboot_sim
 run_flow "03-living-home-words"
 # Compare the home and menu hierarchies around flow 03b: the menu must
-# show settings and close, with no habits, manual goal field or fifth tab.
+# show settings and close, with no habits, manual goal field or unexpected tab.
 # The dump cap must exceed MAESTRO_DRIVER_STARTUP_TIMEOUT (300s):
 # `maestro hierarchy` cold-starts the XCTest driver.
 run_capped 600 maestro --device "$UDID" hierarchy > "$EVIDENCE/hierarchy-t0.txt" 2>/dev/null \
@@ -333,7 +333,7 @@ manifest = {
         "menu_close": menu.get("menu_close"),
         "menu_habits": menu.get("menu_habits"),
         "manual_goal_field": menu.get("manual_goal_field"),
-        "fifth_tab_present": menu.get("fifth_tab_present"),
+        "unexpected_tab": menu.get("unexpected_tab"),
     }],
 }
 with open(f"{ev}/gate-result.json", "w") as f:

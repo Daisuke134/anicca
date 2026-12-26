@@ -16,6 +16,8 @@ appId: ai.anicca.app.ios
       notVisible:
         id: "elder-main"
     file: _elder_first_minute.yaml
+- waitForAnimationToEnd:
+    timeout: 3000
 - runFlow:
     when:
       visible:

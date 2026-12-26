@@ -13,6 +13,13 @@ tags: [e2e-gate]
     text: "Cancel"
     optional: true
 - runFlow: _elder_first_minute.yaml
+- extendedWaitUntil:
+    visible:
+      id: "paywall-entry-free"
+    timeout: 60000
+- tapOn:
+    id: "paywall-entry-free"
+    retryTapIfNoChange: false
 - assertNotVisible: { id: "v13-s01-input" }
 - assertNotVisible: { id: "v13-s15-input" }
 - assertNotVisible: { id: "paywall-close-button" }

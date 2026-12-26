@@ -16,7 +16,7 @@ class GateRunnerTests(unittest.TestCase):
         for status in ("passed", "failed"):
             verdict = json.dumps(dict(status=status, menu_reminders=status == "passed",
                                       menu_close=True, menu_habits=False,
-                                      manual_goal_field=False, fifth_tab_present=False))
+                                      manual_goal_field=False, unexpected_tab=False))
             with tempfile.TemporaryDirectory() as d:
                 args = [d, "start", "end", "1.12.5", "123", "sha", "cli", "runtime",
                         "device", "03b-living-home-words-changed=passed", verdict]
@@ -30,6 +30,6 @@ class GateRunnerTests(unittest.TestCase):
                 self.assertTrue(row["menu_close"])
                 self.assertFalse(row["menu_habits"])
                 self.assertFalse(row["manual_goal_field"])
-                self.assertFalse(row["fifth_tab_present"])
+                self.assertFalse(row["unexpected_tab"])
                 self.assertNotIn("t0_quote", row)
         self.assertIn("--menu", source.split("scripts/e2e_gate_quote_check.py", 1)[1].splitlines()[0])
