@@ -188,6 +188,12 @@ class ElderPathTests(unittest.TestCase):
             used |= set(re.findall(r'\b(?:text|say)\("([a-z]+(?:\.[a-z0-9]+)+)"', source))
         self.assertEqual(used - ids, set())
 
+    def test_every_line_has_a_voice_in_every_language(self):
+        spoken = [x["id"] for x in json.loads(SCRIPT.read_text()) if not x["id"].startswith(("ui.", "w.", "l."))]
+        want = {f"elder_{lang}_{x.replace('.', '_')}.m4a" for x in spoken for lang in LANGS}
+        have = {f.name for f in (V13 / "Elder/Voice").glob("elder_*_*.m4a")}
+        self.assertEqual((sorted(want - have)[:5], sorted(have - want)[:5]), ([], []))
+
     @unittest.skipUnless(shutil.which("swiftc"), "needs a Swift compiler")
     def test_decisions(self):
         with tempfile.TemporaryDirectory() as tmp:
