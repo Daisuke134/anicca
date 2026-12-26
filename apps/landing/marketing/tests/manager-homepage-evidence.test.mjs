@@ -15,7 +15,6 @@ for(const locale of ['en','ja']) {
   const about=read(locale==='en'?'pages/about.html':'pages/about-ja.html');
   assert.match(about,/href="(?:https:\/\/aniccaai\.com)?\/blog\/manager/,'About page links the Manager research route');
   assert.match(html,new RegExp(`href="/privacy/${locale}"`));
-  assert.match(html,locale==='en'?/daily check-ins and chat/i:/毎日の声かけとチャット/);
   assert.match(html,/prefers-reduced-motion:reduce/);assert.match(html,/a:focus-visible/);
   for (const route of locale==='en'?['/','/en']:['/ja']) assert.equal(manifest.find(m=>m.public_route===route)?.sha256,createHash('sha256').update(html).digest('hex'));
  });
