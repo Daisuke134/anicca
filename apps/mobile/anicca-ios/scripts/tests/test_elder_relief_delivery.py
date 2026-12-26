@@ -17,9 +17,19 @@ class ElderDelivery(unittest.TestCase):
         self.assertLess(resolve.index("checkingElderBuild = false"), resolve.index("post(name: Self.elderBuildResolved"))
         self.assertIn('verifiedStore == "sandbox"', ANALYTICS)
         self.assertIn("AnalyticsManager.elderBuildResolved", ROOM)
-        ask = ROOM.split("private func askIfDue()")[1].split("private func arrive()")[0]
+        ask = ROOM.split("private func askIfDue(")[1].split("private func arrive(")[0]
         self.assertLess(ask.index("checkingElderBuild"), ask.index("act = .relief"))
         self.assertIn("!RenewalNotice.scheduledToday()", ask)
+
+    def test_foreground_uses_incoming_phase_before_claiming_a_visit(self):
+        self.assertIn("if phase == .active { arrive(phase) }", ROOM)
+        arrive = ROOM.split("private func arrive(_ phase: ScenePhase)")[1].split("struct ElderTracker")[0]
+        self.assertIn("guard phase == .active", arrive)
+        self.assertEqual(arrive.count("askIfDue(phase)"), 2)
+        self.assertIn("private func askIfDue(_ phase: ScenePhase)", ROOM)
+        self.assertIn("if $0 == .active { show($0) }", VIEW)
+        self.assertIn("private func show(_ phase: ScenePhase)", VIEW)
+        self.assertIn("guard phase == .active, !response.isClosed", VIEW)
 
     def test_no_extra_answer_fields_or_identity_drift(self):
         self.assertIn("ChatClient.currentOwner() == owner", VIEW)

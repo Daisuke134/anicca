@@ -401,6 +401,7 @@ final class OfflineScreensTests: XCTestCase {
             let scene = String(name.dropFirst(3))
             app.terminate()
             app.launchArguments = ["-ANICCA_LANG", lang, "-AppleLanguages", "(\(lang))", "-AppleLocale", locale, "-elderScene", scene]
+            app.launchEnvironment["V13_MANAGER_BASE_URL"] = "offline-screens"
             app.launch()
             XCTAssertTrue(element(ready).waitForExistence(timeout: 60), "The scene did not open: \(scene)")
             shot(name)

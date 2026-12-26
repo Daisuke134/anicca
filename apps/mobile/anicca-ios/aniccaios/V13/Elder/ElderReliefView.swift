@@ -61,11 +61,11 @@ struct ElderReliefView: View {
                 .disabled(!presented || response.isClosed)
             }
         }
-        .onAppear(perform: show)
-        .onChange(of: phase) { if $0 == .active { show() } else { share = false } }
+        .onAppear { show(phase) }
+        .onChange(of: phase) { if $0 == .active { show($0) } else { share = false } }
     }
 
-    private func show() {
+    private func show(_ phase: ScenePhase) {
         guard phase == .active, !response.isClosed else { return }
         guard visit.current(ElderMemory.load(for: visit.owner)),
               !RenewalNotice.scheduledToday(), RenewalNotice.due() == nil else {

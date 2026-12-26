@@ -29,13 +29,13 @@ struct ElderRoomView: View {
         }
         .environmentObject(record)
         .animation(.easeInOut(duration: AstryxTokens.duration.medium), value: act)
-        .onAppear(perform: arrive)
+        .onAppear { arrive(scenePhase) }
         .onChange(of: scenePhase) { phase in
-            if phase == .active { arrive() } else if phase == .background { ElderVoice.shared.hush() }
+            if phase == .active { arrive(phase) } else if phase == .background { ElderVoice.shared.hush() }
         }
         .onReceive(NotificationCenter.default.publisher(for: ReminderPlanner.openChat)) { _ in readOpenedWord() }
         .onReceive(NotificationCenter.default.publisher(for: AnalyticsManager.elderBuildResolved)) { _ in
-            if awaitingBuild { askIfDue() }
+            if awaitingBuild { askIfDue(scenePhase) }
         }
         .onDisappear { ElderVoice.shared.hush() }
         .sheet(isPresented: $showMenu, onDismiss: {
@@ -183,7 +183,7 @@ struct ElderRoomView: View {
             MonthView(record: record) {
                 record.remember { $0.monthShown = true }
                 finish()
-                askIfDue()
+                askIfDue(scenePhase)
             }
         case .relief(let visit):
             ElderReliefView(record: record, visit: visit) { needsSupport in
@@ -276,12 +276,12 @@ struct ElderRoomView: View {
         }
     }
 
-    private func askIfDue() {
+    private func askIfDue(_ phase: ScenePhase) {
         awaitingBuild = false
         let memory = record.memory
         let today = ElderRecord.dayKey()
         guard act == nil, opened == nil, !showMenu, !showPlans, !plansAfterMenu,
-              scenePhase == .active, !RenewalNotice.scheduledToday(), RenewalNotice.due() == nil,
+              phase == .active, !RenewalNotice.scheduledToday(), RenewalNotice.due() == nil,
               let first = memory.firstDay, let worry = memory.worry,
               ElderFirstMinuteView.worries.contains(worry), let owner = ChatClient.currentOwner(),
               let milestone = (memory.relief ?? ElderRelief()).due(
@@ -294,7 +294,7 @@ struct ElderRoomView: View {
                             firstDay: first, worry: worry, milestone: milestone, today: today))
     }
 
-    private func arrive() {
+    private func arrive(_ phase: ScenePhase) {
         hour = Calendar.current.component(.hour, from: Date())
         record.reload()
         ReminderPlanner.scheduleNextDays()
@@ -314,7 +314,7 @@ struct ElderRoomView: View {
             case "plans": showPlans = true
             #if targetEnvironment(simulator)
             case "relief", "reliefskip":
-                guard scenePhase == .active,
+                guard phase == .active,
                       ProcessInfo.processInfo.environment["V13_MANAGER_BASE_URL"] == "offline-screens",
                       let first = Calendar.current.date(byAdding: .day, value: scene == "relief" ? -6 : -29, to: Date()) else { return }
                 record.remember {
@@ -323,7 +323,7 @@ struct ElderRoomView: View {
                     $0.hardDay = nil
                     $0.relief = nil
                 }
-                askIfDue()
+                askIfDue(phase)
             #endif
             default: break
             }
@@ -350,7 +350,7 @@ struct ElderRoomView: View {
         } else if day >= 30, memory.monthShown != true, MonthView.rows(record).contains(where: { $0.last > 0 }) {
             act = .month
         } else {
-            askIfDue()
+            askIfDue(phase)
         }
     }
 }
