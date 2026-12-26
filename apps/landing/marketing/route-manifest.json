@@ -8,19 +8,19 @@
       "source": "pages/en.html",
       "public_route": "/",
       "export_path": "index.html",
-      "sha256": "7e5009d8186893457688f2e694634e94933aa5afaa731515d6b4e58754e86e09"
+      "sha256": "98b47edc2ffb00058bd2ec74c432da441e0d2a6daa4a984af1ef917dab042760"
     },
     {
       "source": "pages/en.html",
       "public_route": "/en",
       "export_path": "en.html",
-      "sha256": "7e5009d8186893457688f2e694634e94933aa5afaa731515d6b4e58754e86e09"
+      "sha256": "98b47edc2ffb00058bd2ec74c432da441e0d2a6daa4a984af1ef917dab042760"
     },
     {
       "source": "pages/ja.html",
       "public_route": "/ja",
       "export_path": "ja.html",
-      "sha256": "a9c9c6d2608200b5a788e4c45065f96a7e3fbccbe92d24dc2b0a3d65dc9c9013"
+      "sha256": "2dbaef2ee5b029f9501dbbfb4d2e86c1c94df59f6ceb885e138488b15f851fb3"
     },
     {
       "source": "pages/products-en.html",
@@ -95,13 +95,13 @@
       "source": "pages/about.html",
       "public_route": "/about",
       "export_path": "about.html",
-      "sha256": "f1b7a9736e0cc2f4ac74c6ffeaaf110d6a9bf1b0872650f9314cbe7b2e2709f9"
+      "sha256": "15a5e6c9809a1d0304ab4f74304b503233c4d956e7c0eeac7d5c242b30379261"
     },
     {
       "source": "pages/about-ja.html",
       "public_route": "/about/ja",
       "export_path": "about/ja.html",
-      "sha256": "176d1c9fe011c929db6d16af9c4e999ed9becdc9e23d7aa707d6bf86859aee5f"
+      "sha256": "be5cbe15aa8fc356a3841e0a51fd82e1746a3e4f391654810ed2658cd3323633"
     },
     {
       "source": "assets/public-resume.pdf",
