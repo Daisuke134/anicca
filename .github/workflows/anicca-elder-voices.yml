@@ -1,0 +1,43 @@
+name: Anicca elder voices
+# The elder's voice in the languages that only have text. Free: public repository, ordinary Linux runners, open model.
+on:
+  push:
+    branches: [claude/elder-voices-six]
+permissions:
+  contents: read
+jobs:
+  speak:
+    name: ${{ matrix.lang }} ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4]
+        lang: [es, fr, de, pt-BR]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          sparse-checkout: |
+            models/manager/teachings/elder_clip
+            apps/mobile/anicca-ios/aniccaios/V13/Elder
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg sox
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q qwen-tts soundfile faster-whisper
+      - name: Speak
+        working-directory: models/manager/teachings/elder_clip
+        run: |
+          python app_lines.py ${{ matrix.lang }} ${{ matrix.shard }} 5 /tmp/lines.json
+          python app_voice.py ${{ matrix.lang }} /tmp/lines.json /tmp/out
+          python app_lines.py check ${{ matrix.lang }} /tmp/lines.json /tmp/out
+          for f in /tmp/out/*.wav; do ffmpeg -loglevel error -y -i "$f" -af loudnorm=I=-18:TP=-2 -ar 24000 -ac 1 -b:a 48k "${f%.wav}.m4a"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-${{ matrix.lang }}-${{ matrix.shard }}
+          path: |
+            /tmp/out/*.m4a
+            /tmp/out/heard.json

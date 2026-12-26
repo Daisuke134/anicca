@@ -1,8 +1,8 @@
-"""Speak the elder in the app and in new videos: ``python3 app_voice.py ja|en IN.json OUT``. IN.json is ``{"name": "text"}``.
+"""Speak the elder in the app and in new videos: ``python3 app_voice.py ja|en|es|fr|de|pt-BR IN.json OUT``. IN.json is ``{"name": "text"}``.
 
 The founder decided on 2026-12-25: the app and every new video use the first old monk (this file). The small mascot
 (voice.py) is liked too and stays; videos already scheduled with it go out. Japanese is VOICEVOX speaker 53, credited in the app menu as "VOICEVOX:麒ヶ島宗麟"; run its engine
-on port 50021 first. English is cloned with Qwen3-TTS (Apache-2.0) from voices/app-en.flac, a voice designed from a
+on port 50021 first. The other languages are the same monk: cloned with Qwen3-TTS (Apache-2.0) from voices/app-en.flac, a voice designed from a
 written description and not copied from a person. Needs ffmpeg. Existing files in OUT are kept, so a stopped run goes on.
 """
 import json
@@ -55,7 +55,15 @@ def japanese(lines, out):
         print(name, query['kana'], flush=True)  # read this: a wrong reading shows here
 
 
-def english(lines, out):
+LANGUAGES = {'en': 'English', 'es': 'Spanish', 'fr': 'French', 'de': 'German', 'pt-BR': 'Portuguese'}
+NAME = {'en': 'Ahneecha', 'es': 'Anicha', 'fr': 'Anitcha', 'de': 'Anitscha', 'pt-BR': 'Anitcha'}  # how Anicca is said
+
+
+def spoken(text, lang):
+    return voice.spoken(text, 'en') if lang == 'en' else text.replace('Anicca', NAME[lang])
+
+
+def cloned(lines, out, lang):
     import soundfile
     import torch
     from qwen_tts import Qwen3TTSModel
@@ -67,11 +75,11 @@ def english(lines, out):
     names = sorted(lines, key=lambda name: len(lines[name]))
     for start in range(0, len(names), 6):
         batch = names[start:start + 6]
-        texts = [voice.spoken(lines[name], 'en') for name in batch]
+        texts = [spoken(lines[name], lang) for name in batch]
         torch.manual_seed(5)
-        sounds, rate = model.generate_voice_clone(text=texts, language=['English'] * len(batch),
+        sounds, rate = model.generate_voice_clone(text=texts, language=[LANGUAGES[lang]] * len(batch),
                                                   voice_clone_prompt=prompt,
-                                                  max_new_tokens=max(map(voice.limit, texts)))
+                                                  max_new_tokens=max(int(12.5 * (4 + len(t) * .12)) for t in texts))
         for name, sound in zip(batch, sounds):
             soundfile.write(f'{out}/{name}.wav', sound, rate)
             print(name, flush=True)
@@ -82,7 +90,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     with open(source, encoding='utf-8') as f:
         lines = {k: v for k, v in json.load(f).items() if not os.path.exists(f'{out}/{k}.wav')}
-    {'ja': japanese, 'en': english}[lang](lines, out)
+    japanese(lines, out) if lang == 'ja' else cloned(lines, out, lang)
 
 
 if __name__ == '__main__':
