@@ -38,7 +38,7 @@ for name in CommandLine.arguments.dropFirst() { print(DuetLocale.identifier(name
     def test_notifications_are_asked_only_after_yes_come(self):
         src = (V13 / "Elder/ElderFirstMinuteView.swift").read_text()
         self.assertEqual(src.count("requestAuthorizationIfNeeded()"), 1)
-        promise = src.split("case .promise:", 1)[1]
+        promise = src.split("case .promise(let line):", 1)[1]
         self.assertIn('button: ui("yes")', promise)
         self.assertIn("ReminderPlanner.scheduleNextDays()", promise)
         self.assertIn('declineButton: ui("notnow"), onDecline: {', promise)

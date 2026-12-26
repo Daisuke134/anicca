@@ -157,34 +157,34 @@
   "id": "level.never",
   "face": "laughing",
   "ref": "",
-  "ja": "では、明日は一分から。わたしが、ずっと隣で話しているよ。",
-  "en": "Then one minute tomorrow. I will be talking beside you all the way.",
-  "es": "Entonces mañana, un minuto. Estaré a tu lado, hablándote todo el rato.",
-  "fr": "Alors demain, une minute. Je serai à tes côtés et je te parlerai tout du long.",
-  "de": "Dann morgen eine Minute. Ich bin neben dir und spreche die ganze Zeit mit dir.",
-  "pt-BR": "Então amanhã, um minuto. Vou estar ao seu lado, falando com você o tempo todo."
+  "ja": "では、まずは一分から。わたしが、ずっと隣で話しているよ。",
+  "en": "Then let us start with one minute. I will be talking beside you all the way.",
+  "es": "Entonces empecemos con un minuto. Estaré a tu lado, hablándote todo el rato.",
+  "fr": "Alors commençons par une minute. Je serai à tes côtés et je te parlerai tout du long.",
+  "de": "Dann beginnen wir mit einer Minute. Ich bin neben dir und spreche die ganze Zeit mit dir.",
+  "pt-BR": "Então vamos começar com um minuto. Vou estar ao seu lado, falando com você o tempo todo."
  },
  {
   "id": "level.sometimes",
   "face": "laughing",
   "ref": "",
-  "ja": "では、明日は五分。言葉を減らして、静けさを増やそう。",
-  "en": "Then five minutes tomorrow, with fewer words and more quiet.",
-  "es": "Entonces mañana, cinco minutos, con menos palabras y más silencio.",
-  "fr": "Alors demain, cinq minutes, avec moins de mots et plus de silence.",
-  "de": "Dann morgen fünf Minuten, mit weniger Worten und mehr Stille.",
-  "pt-BR": "Então amanhã, cinco minutos, com menos palavras e mais silêncio."
+  "ja": "では、五分から。言葉を減らして、静けさを増やそう。",
+  "en": "Then let us start with five minutes, with fewer words and more quiet.",
+  "es": "Entonces empecemos con cinco minutos, con menos palabras y más silencio.",
+  "fr": "Alors commençons par cinq minutes, avec moins de mots et plus de silence.",
+  "de": "Dann beginnen wir mit fünf Minuten, mit weniger Worten und mehr Stille.",
+  "pt-BR": "Então vamos começar com cinco minutos, com menos palavras e mais silêncio."
  },
  {
   "id": "level.daily",
   "face": "laughing",
   "ref": "",
-  "ja": "では、明日は十五分。心を見る瞑想から始めよう。",
-  "en": "Then fifteen minutes tomorrow. Let us start by watching the mind.",
-  "es": "Entonces mañana, quince minutos. Empecemos observando la mente.",
-  "fr": "Alors demain, quinze minutes. Commençons par observer l’esprit.",
-  "de": "Dann morgen fünfzehn Minuten. Beginnen wir damit, den Geist zu betrachten.",
-  "pt-BR": "Então amanhã, quinze minutos. Vamos começar observando a mente."
+  "ja": "では、十五分。心を見る瞑想から始めよう。",
+  "en": "Then fifteen minutes. Let us start by watching the mind.",
+  "es": "Entonces quince minutos. Empecemos observando la mente.",
+  "fr": "Alors quinze minutes. Commençons par observer l’esprit.",
+  "de": "Dann fünfzehn Minuten. Beginnen wir damit, den Geist zu betrachten.",
+  "pt-BR": "Então, quinze minutos. Vamos começar observando a mente."
  },
  {
   "id": "first.promise",
@@ -196,6 +196,17 @@
   "fr": "Demain matin, c’est moi qui viendrai à toi. Attends-moi.",
   "de": "Morgen früh komme ich zu dir. Warte auf mich.",
   "pt-BR": "Amanhã de manhã, eu vou até você. Espere por mim."
+ },
+ {
+  "id": "first.promise.today",
+  "face": "laughing",
+  "ref": "",
+  "ja": "今日のうちに、もう一度、会いに来る。待っていなさい。",
+  "en": "Later today, I will come to you again. Wait for me.",
+  "es": "Hoy mismo volveré a buscarte. Espérame.",
+  "fr": "Plus tard aujourd’hui, je reviendrai à toi. Attends-moi.",
+  "de": "Heute komme ich noch einmal zu dir. Warte auf mich.",
+  "pt-BR": "Ainda hoje, eu volto até você. Espere por mim."
  },
  {
   "id": "ask.place",
