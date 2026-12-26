@@ -17,6 +17,21 @@ func check(_ condition: @autoclosure () -> Bool, _ message: String) { if !condit
 let lines = ElderScript.decode(try! Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1])))
 check(lines.count > 250, "script decodes")
 
+// Coming back does not tell us why the person stayed away.
+for worry in [nil, "words", "none", "blame", "unknown"] as [String?] {
+    let welcome = ElderScript.returnLines(worry: worry)
+    let expected = worry == "blame" ? ["return.1", "worry.blame.1", "return.3"] : ["return.1", "return.3"]
+    check(welcome == expected && welcome.allSatisfy { lines[$0] != nil }, "welcome after time away")
+}
+let original = try! JSONEncoder().encode(ElderMemory())
+var old = try! JSONDecoder().decode(ElderMemory.self, from: original)
+check(old.relief == nil, "old memory needs no migration")
+old.relief = ElderRelief()
+old.relief?.moneyDay = "2026-01-01"
+let stored = try! JSONEncoder().encode(old)
+let next = try! JSONDecoder().decode(ElderMemory.self, from: stored)
+check(next.relief?.moneyDay == "2026-01-01", "saved check-in state survives a restart")
+
 // Sermons: the first one meets the person; none repeats before all have been told.
 check(ElderPath.sermon(heard: 0, worry: "sleep") == "yoru", "first sermon fits the worry")
 check(ElderPath.sermon(heard: 0, worry: nil) == "glass", "first sermon without an answer")
@@ -110,6 +125,13 @@ check(sums.first == 3 && sums.last == 12, "week one against week four")
 for worry in [nil, "words", "work", "future", "blame", "sleep", "none"] as [String?] { check(lines[ElderPath.nightLine(worry)] != nil, "night words") }
 check(ElderPath.sit(days: 0, level: nil, worry: "words", hour: 23, deep: false).kind == "kind", "kindness for anger at night")
 let five = ElderPath.Sit(kind: "breath", minutes: 5, full: 5)
+let walking = ElderPath.Sit(kind: "walk", minutes: 5, full: 5)
+for plan in [five, walking, ElderPath.Sit(kind: "body", minutes: 15, full: 30)] {
+    check(plan.endLine(stopped: true, canContinue: true) == "home.aware.done", "stopping must not ask for more")
+}
+check(five.endLine(stopped: false, canContinue: true) == "sit.more", "completed five minutes")
+check(five.endLine(stopped: false, canContinue: false) == "sit.end", "completed sit")
+check(walking.endLine(stopped: false, canContinue: false) == "walk.end", "completed walk")
 check(ElderPath.canGoOn(five, deep: false), "five more")
 check(!ElderPath.canGoOn(.init(kind: "breath", minutes: 5, full: 5, more: true), deep: true), "asked once")
 check(!ElderPath.canGoOn(.init(kind: "body", minutes: 15, full: 15), deep: false), "never past the free length")
@@ -118,6 +140,8 @@ check(!ElderPath.canGoOn(.init(kind: "walk", minutes: 5, full: 5), deep: true), 
 // Someone who stopped is called less and less, and is never told they missed a day they did not miss.
 let gaps = zip(ElderPath.away, ElderPath.away.dropFirst()).map { $1.day - $0.day }
 check(gaps == gaps.sorted(), "calls get rarer")
+check(ElderPath.away.filter { $0.day == 4 }.map { $0.id } == ["sermon.chou.4"], "day four offers a breath without blame")
+check(!ElderPath.away.contains { $0.id == "away.3" }, "do not label someone's absence")
 check(ElderPath.away.allSatisfy { lines[$0.id] != nil && $0.day >= ElderPath.bellDays }, "away words exist")
 check(ElderPath.missed(from: "2026-12-31", to: "2027-01-01") == 0, "yesterday was not missed")
 check(ElderPath.missed(from: "2026-12-28", to: "2027-01-01") == 3, "three days")
@@ -202,7 +226,7 @@ class ElderPathTests(unittest.TestCase):
             medicine = crisis[crisis.index("enum MedicineSupport"):crisis.index("struct MedicineSupportCard")]
             main.write_text(HARNESS.replace("import Foundation\n", "import Foundation\n" + medicine, 1))
             exe = Path(tmp) / "elder"
-            build = subprocess.run(["swiftc", str(V13 / "Elder/ElderPath.swift"), str(V13 / "OnboardingConfig.swift"),
+            build = subprocess.run(["swiftc", str(V13 / "Elder/ElderPath.swift"), str(V13 / "Elder/ElderRelief.swift"), str(V13 / "OnboardingConfig.swift"),
                                     str(main), "-o", str(exe)], capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr[-3000:])
             run = subprocess.run([str(exe), str(SCRIPT)], capture_output=True, text=True)

@@ -273,6 +273,27 @@
   "picture": "54-renew"
  },
  {
+  "scene": "七日と三十日",
+  "what": "初日に選んだことを振り返り、4択かスキップを選べる",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "ElderReliefView(",
+  "picture": "58-relief"
+ },
+ {
+  "scene": "七日と三十日",
+  "what": "重くなったときはつらい時の画面へ進む",
+  "file": "V13/Elder/ElderReliefView.swift",
+  "proof": "onDone(answer == .heavier)",
+  "picture": "59-relief-reply"
+ },
+ {
+  "scene": "七日と三十日",
+  "what": "答えずに部屋に戻れる",
+  "file": "V13/Elder/ElderReliefView.swift",
+  "proof": "elder-relief-skip",
+  "picture": "60-reliefskip"
+ },
+ {
   "scene": "心が離れる前に",
   "what": "予定表とアプリの使い方から、先に声をかける",
   "file": "",

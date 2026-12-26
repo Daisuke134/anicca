@@ -44,6 +44,9 @@ final class ElderVoice: ObservableObject {
         sound.play()
     }
 
+    /// 中止直後は自動再生せず、本人が声をオンにしたときだけ今の文を読む。
+    func prepareForReplay(_ id: String) { lineID = id }
+
     /// 声を出す・止める。出す時は、いまの文を言い直す。
     func toggle() {
         let on = !Self.isEnabled

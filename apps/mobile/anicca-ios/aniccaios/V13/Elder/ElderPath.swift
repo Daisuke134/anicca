@@ -30,6 +30,11 @@ enum ElderScript {
     static func text(_ id: String) -> String { lines[id]?.text ?? "" }
     static func ui(_ id: String) -> String { text("ui." + id) }
 
+    // 休んだ理由は決めつけない。以前に自分を責めると答えた人の時だけ、その悩みに触れる。
+    static func returnLines(worry: String?) -> [String] {
+        worry == "blame" ? ["return.1", "worry.blame.1", "return.3"] : ["return.1", "return.3"]
+    }
+
     /// `sermon.glass` なら `sermon.glass.1`、`.2` … を順に返す。
     static func ids(_ prefix: String, in lines: [String: ElderLine] = ElderScript.lines) -> [String] {
         var found: [String] = []
@@ -70,6 +75,7 @@ struct ElderMemory: Codable, Equatable {
     var pathShown: Int?
     var learnedShown: Bool?
     var monthShown: Bool?
+    var relief: ElderRelief?
 
     mutating func addSit(seconds: Int, on day: String) -> Int {
         let total = spareSeconds + max(0, seconds)
@@ -186,6 +192,12 @@ enum ElderPath {
         let full: Int
         /// 「もう五分」で足した一座。続けて何度も聞かない。
         var more = false
+
+        func endLine(stopped: Bool, canContinue: Bool) -> String {
+            if stopped { return "home.aware.done" }
+            if kind == "walk" { return "walk.end" }
+            return canContinue && minutes == 5 ? "sit.more" : "sit.end"
+        }
     }
 
     static func sit(days: Int, level: String?, worry: String?, hour: Int, deep: Bool) -> Sit {
@@ -329,7 +341,7 @@ enum ElderPath {
 
     /// 最後に開いた日から数えて、静かに声をかける日と、その日の文。離れるほど間をあける。
     /// 開いた日とその翌日はいつもの鐘。「昨日は会えなかったね」は、丸一日来なかった人にだけ言う。
-    static let away: [(day: Int, id: String)] = [(2, "away.1"), (4, "away.3"), (8, "away.7"), (15, "away.14"), (31, "away.30"), (61, "home.aware"), (91, "home.sit")]
+    static let away: [(day: Int, id: String)] = [(2, "away.1"), (4, "sermon.chou.4"), (8, "away.7"), (15, "away.14"), (31, "away.30"), (61, "home.aware"), (91, "home.sit")]
     static let bellDays = 2
 
     static func missed(from last: String?, to today: String) -> Int {

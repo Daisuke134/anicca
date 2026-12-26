@@ -88,8 +88,8 @@ enum V13Analytics {
 
     /// 長老がホームで何をすすめたか。`elder_practice` と並べると、すすめた言葉で人が本当に動いた割合がわかる。
     /// すすめの種類と、声か字かだけを送る。
-    static func offered(_ offer: String) {
-        AnalyticsManager.shared.track(.elderOffer, properties: ["flow": flow, "offer": offer, "voice": elderVoice])
+    static func offered(_ offer: String, textOnly: Bool = false) {
+        AnalyticsManager.shared.track(.elderOffer, properties: ["flow": flow, "offer": offer, "voice": textOnly ? "text_only" : elderVoice])
     }
 
     private static var elderVoice: String {

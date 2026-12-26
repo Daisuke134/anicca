@@ -41,13 +41,32 @@ final class AnalyticsManager {
     }
 
     private var verifiedStore: String?
+    private var identifiedID: String?
     private var launchEvents: [(AnalyticsEvent, [String: MixpanelType])]?
 
+    static let elderBuildResolved = Notification.Name("anicca.elder.buildResolved")
+    private(set) var checkingElderBuild = false
+
+    private var validationCandidate: String? {
+        #if DEBUG || targetEnvironment(simulator)
+        return nil
+        #else
+        return Self.elderTrialSHA(Bundle.main.infoDictionary ?? [:])
+        #endif
+    }
+
     func beginLaunchMeasurement() {
+        checkingElderBuild = validationCandidate != nil
         launchEvents = []
     }
 
     func resolveStoreEnvironment() async {
+        defer {
+            if checkingElderBuild {
+                checkingElderBuild = false
+                NotificationCenter.default.post(name: Self.elderBuildResolved, object: nil)
+            }
+        }
         defer { flushLaunchEvents() }
         #if !DEBUG && !targetEnvironment(simulator)
         guard #available(iOS 16.0, *),
@@ -101,6 +120,24 @@ final class AnalyticsManager {
         return sha
     }
 
+    /// 一般のTestFlightにもSHAが入る。参加者向けの一つの署名済みビルドに限る。
+    static func elderTrialSHA(_ info: [String: Any]) -> String? {
+        guard let sha = validationSHA(environment: "sandbox", value: info["AniccaValidationSHA"]),
+              let version = info["CFBundleShortVersionString"] as? String,
+              let build = info["CFBundleVersion"] as? String,
+              !version.isEmpty, !build.isEmpty,
+              info["AniccaElderReliefTrial"] as? String == "\(version):\(build):\(sha)" else { return nil }
+        return sha
+    }
+
+    /// 振り返りの試験は、Appleが検証したサンドボックスと指定の版がそろった時だけ。
+    var elderTestBuild: String? {
+        guard verifiedStore == "sandbox", let candidate = validationCandidate,
+              case let .member(owner)? = ChatClient.currentOwner(),
+              identifiedID == owner, Mixpanel.mainInstance().distinctId == owner else { return nil }
+        return candidate
+    }
+
     private var context: [String: MixpanelType] {
         #if targetEnvironment(simulator)
         let simulator = true
@@ -150,6 +187,7 @@ final class AnalyticsManager {
     /// ユーザーIDを設定（ログイン時に呼び出し）
     func identify(userId: String) {
         flushLaunchEvents()
+        identifiedID = userId
         Mixpanel.mainInstance().identify(distinctId: userId)
         logger.info("Mixpanel identified user: \(userId, privacy: .private(mask: .hash))")
     }
@@ -171,6 +209,7 @@ final class AnalyticsManager {
     /// ログアウト時にリセット
     func reset() {
         flushLaunchEvents()
+        identifiedID = nil
         Mixpanel.mainInstance().reset()
         screenVisits.resetSession()
         logger.info("Mixpanel reset")
