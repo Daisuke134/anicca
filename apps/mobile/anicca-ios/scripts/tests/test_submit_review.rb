@@ -26,6 +26,9 @@ module Spaceship
         App.instance.steps << [:read, app_store_version_id]
         target = App.instance.editable.dup
         target.app_version_state = App.instance.review_state if App.instance.submission
+        if App.instance.submission && App.instance.post_release_type
+          target.release_type = App.instance.post_release_type
+        end
         raise "wrong version" unless target.id == app_store_version_id
         target
       end
@@ -37,6 +40,7 @@ end
 class ReviewLane
   attr_reader :lanes, :submission, :steps
   attr_accessor :ipa_build, :review_state, :candidates, :content_rights_declaration, :ignore_update
+  attr_accessor :post_release_type
   attr_reader :uploaded
   Candidate = Struct.new(:version, :app_version, :processing_state, :expired, :uses_non_exempt_encryption, :platform, :id)
 
@@ -105,6 +109,71 @@ class SubmitReviewTest < Minitest::Test
     %w[marketing_version build_number].each do |key|
       assert_equal true, inputs.fetch(key).fetch("required")
       refute inputs.fetch(key).key?("default")
+    end
+  end
+
+  def test_workflow_selects_and_validates_release_before_key_installation
+    workflow = YAML.load_file(File.expand_path("../../../../../.github/workflows/anicca-ios-submit-appstore.yml", __dir__))
+    choice = (workflow["on"] || workflow[true]).dig("workflow_dispatch", "inputs", "release_type")
+    assert_equal "choice", choice.fetch("type")
+    assert_equal "MANUAL", choice.fetch("default")
+    assert_equal %w[MANUAL AFTER_APPROVAL], choice.fetch("options")
+    job = workflow.dig("jobs", "submit_app_store")
+    assert_equal '${{ inputs.release_type }}', job.dig("env", "RELEASE_TYPE")
+    steps = job.fetch("steps")
+    assert_equal ".", steps.first["working-directory"] # App directory does not exist before checkout.
+    validation = steps.first.fetch("run")
+    env = {"MARKETING_VERSION" => "2.0.0", "BUILD_NUMBER" => "999"}
+    %w[MANUAL AFTER_APPROVAL].each do |value|
+      assert system(env.merge("RELEASE_TYPE" => value), "bash", "-c", validation)
+    end
+    ["", "PENDING", "MANUAL "].each do |value|
+      refute system(env.merge("RELEASE_TYPE" => value), "bash", "-c", validation)
+    end
+    assert_includes steps.last.fetch("run"), 'release_type:"${RELEASE_TYPE}"'
+  end
+
+  def test_release_choice_applies_to_the_selected_version_in_both_lanes
+    [:submit_review, :full_release].each do |lane|
+      %w[MANUAL AFTER_APPROVAL].each do |choice|
+        runner = ReviewLane.new
+        automatic = choice == "AFTER_APPROVAL"
+        initial = automatic ? "MANUAL" : "AFTER_APPROVAL"
+        runner.editable = Version.new("2.0.0", initial, "PREPARE_FOR_SUBMISSION", "999")
+        runner.lanes.fetch(lane).call(version: "2.0.0", build_number: 999, release_type: choice)
+        assert_equal [[:lookup, "app-id", "2.0.0", "999", "IOS"],
+                      [:update, "version-id", {release_type: choice}],
+                      [:read, "version-id"], :submit, [:read, "version-id"]], runner.steps.last(5)
+        assert_equal automatic, runner.submission[:automatic_release]
+        assert_equal false, runner.submission[:reject_if_possible]
+      end
+    end
+  end
+
+  def test_invalid_release_type_stops_before_authentication_or_build
+    [:submit_review, :full_release].each do |lane|
+      [nil, "", " ", "manual", "AFTER_APPROVAL ", "SCHEDULED", true].each do |choice|
+        runner = ReviewLane.new
+        runner.editable = Version.new("2.0.0", "MANUAL", "PREPARE_FOR_SUBMISSION", "999")
+        assert_raises(RuntimeError) do
+          runner.lanes.fetch(lane).call(version: "2.0.0", build_number: 999, release_type: choice)
+        end
+        assert_empty runner.steps
+      end
+    end
+  end
+
+  def test_after_approval_requires_matching_readback_before_and_after_delivery
+    [true, false].each do |before|
+      runner = ReviewLane.new
+      runner.editable = Version.new("2.0.0", "MANUAL", "PREPARE_FOR_SUBMISSION", "999")
+      runner.ignore_update = before
+      runner.post_release_type = "MANUAL"
+      error = assert_raises(RuntimeError) do
+        runner.lanes.fetch(:submit_review).call(version: "2.0.0", build_number: 999, release_type: "AFTER_APPROVAL")
+      end
+      assert_match(/AFTER_APPROVAL/, error.message)
+      assert_equal (before ? 0 : 1), runner.steps.count(:submit)
     end
   end
 
