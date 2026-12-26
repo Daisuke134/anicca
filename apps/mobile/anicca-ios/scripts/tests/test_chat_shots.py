@@ -9,7 +9,7 @@ class ChatShots(unittest.TestCase):
     def test_fresh_guest_captures_one_reply_without_call_entry(self):
         swift = (APP / "aniccaiosUITests/ScreenshotTests.swift").read_text()
         self.assertIn("final class ChatListingTests: XCTestCase", swift)
-        listing = swift.split("final class ChatListingTests: XCTestCase", 1)[1]
+        listing = swift.split("final class ChatListingTests: XCTestCase", 1)[1].split("final class OfflineScreensTests", 1)[0]
         self.assertIn("func testNewChat()", listing)
         self.assertIn('"ANICCA_LISTING_LOCALE"', listing)
         self.assertIn("XCUIScreen.main.screenshot().pngRepresentation", listing)

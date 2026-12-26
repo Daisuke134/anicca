@@ -113,31 +113,13 @@ final class OnboardingState: ObservableObject {
 }
 
 
-/// 通知許可とAI同意があれば、まだ発言していない本人にも朝夜の枠を予約する。
+/// 通知許可とAI同意があれば、本人が選んだ時刻に毎日のひとこと (DailyWords.swift) を予約する。
 /// 反応記録は従来どおり研究データへの同意がある場合だけ DecisionRecorder に渡す。
 enum ReminderPlanner {
     static let idPrefix = "anicca-d"
     static let logKey = "v13.reaction.log"
-    nonisolated private static let windowDays = 5
-
-    // 既存の呼び出し形式は保つが、ロック画面に自由入力を挿入しない。
-    static func morningPool(name _: String, goal _: String) -> [String] {
-        [L10n.t6(ja: "今、何をしていますか？ よければ、ひと呼吸だけ感じてみませんか。",
-                 en: "What are you doing right now? If you like, feel one breath.",
-                 es: "¿Qué haces ahora? Si quieres, siente una sola respiración.",
-                 fr: "Que fais-tu en ce moment ? Si tu veux, sens l’air entrer et sortir une fois.",
-                 de: "Was machst du gerade? Wenn du magst, spür einen einzigen Atemzug.",
-                 ptBR: "O que você está fazendo agora? Se quiser, sinta uma só respiração.")]
-    }
-
-    static func eveningPool(name _: String, goal _: String) -> [String] {
-        [L10n.t6(ja: "浮かんだ考えを、追いかけずに見送ってみませんか。",
-                 en: "When a thought comes up, would you like to let it pass without following it?",
-                 es: "Si surge un pensamiento, ¿te gustaría dejarlo pasar sin seguirlo?",
-                 fr: "Si une pensée surgit, veux-tu la laisser passer sans la suivre ?",
-                 de: "Wenn ein Gedanke auftaucht, magst du ihn vorbeiziehen lassen, ohne ihm zu folgen?",
-                 ptBR: "Se surgir um pensamento, que tal deixar que ele passe sem ir atrás dele?")]
-    }
+    /// アプリを開くたびに作り直す。開かない日が続けば、この日数で自然に止まる。
+    nonisolated private static let windowDays = 14
 
     struct Schedule: Codable, Equatable {
         var paused = false
@@ -168,8 +150,9 @@ enum ReminderPlanner {
             if !stop { conversation(at: now) }
         }
 
+        /// 選んだ時刻に毎日。現地の1日に出すのは選んだ回数まで。話した直後1時間の枠だけは控える。
         func fireDates(now: Date, calendar: Calendar, authorized: Bool, aiConsent: Bool,
-                       days: Int = windowDays) -> [Date] {
+                       minutes: [Int] = DailyWordPlan.defaults(count: 1), days: Int = windowDays) -> [Date] {
             guard authorized, aiConsent, !paused, days > 0 else { return [] }
             let quiet = [lastUse, proactive].compactMap { $0 }
             guard quiet.allSatisfy({ $0 <= now }) else { return [] }
@@ -177,12 +160,15 @@ enum ReminderPlanner {
             let elapsed = reserved.filter { $0 <= now }
             var result: [Date] = []
             for offset in 0..<min(days, windowDays) {
-                let count = elapsed.count + result.count
-                guard count < 2, let day = calendar.date(byAdding: .day, value: offset, to: now) else { break }
-                guard !(quiet + elapsed).contains(where: { calendar.isDate(day, inSameDayAs: $0) }) else { continue }
-                let hour = count == 0 && (offset > 0 || calendar.component(.hour, from: now) < 8) ? 8 : 20
-                if let fire = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day),
-                   fire > now, calendar.isDate(day, inSameDayAs: fire) { result.append(fire) }
+                guard let day = calendar.date(byAdding: .day, value: offset, to: now) else { break }
+                var count = elapsed.filter { calendar.isDate($0, inSameDayAs: day) }.count
+                for minute in minutes where count < minutes.count {
+                    guard let fire = calendar.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: day),
+                          fire > now, calendar.isDate(day, inSameDayAs: fire),
+                          !quiet.contains(where: { fire.timeIntervalSince($0) < 3600 }) else { continue }
+                    result.append(fire)
+                    count += 1
+                }
             }
             return result
         }
@@ -233,6 +219,8 @@ enum ReminderPlanner {
     }
 
     static let openChat = Notification.Name("v13.reminder.openChat")
+    /// 本人が押した通知の文。チャットに長老の発言として残し、「どういう意味？」と続けて聞けるようにする。
+    @MainActor static var openedWord: String?
 
     // 研究への参加に関係なく、予約に成功した本人だけが通知から戻れる。
     private static func chatReturnKey(_ owner: String) -> String {
@@ -243,7 +231,7 @@ enum ReminderPlanner {
         let key = chatReturnKey(owner)
         var ids = UserDefaults.standard.stringArray(forKey: key) ?? []
         ids.append(ConsentStore.revision() + "." + id)
-        UserDefaults.standard.set(Array(ids.suffix(16)), forKey: key)
+        UserDefaults.standard.set(Array(ids.suffix(64)), forKey: key)
     }
 
     @MainActor static func forgetCancelled(_ requests: [UNNotificationRequest], remaining: [String], owner: String) {
@@ -271,14 +259,14 @@ enum ReminderPlanner {
         return true
     }
 
-    static func request(for fire: Date, calendar: Calendar) -> UNNotificationRequest {
+    static func request(for fire: Date, calendar: Calendar, word: DailyWord) -> UNNotificationRequest {
         var components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
         components.calendar = calendar
         components.timeZone = calendar.timeZone
-        let morning = components.hour == 8
+        let morning = (components.hour ?? 0) < 12
         let content = UNMutableNotificationContent()
         content.title = L10n.t("アニッチャ", "Anicca")
-        content.body = morning ? morningPool(name: "", goal: "")[0] : eveningPool(name: "", goal: "")[0]
+        content.body = word.text
         content.sound = .default
         let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
         // DecisionRecorder がこのIDを配信ごとの識別子として使う。同じ時刻でも端末間で共有しない。
@@ -330,16 +318,21 @@ enum ReminderPlanner {
             let calendar = Calendar.current
             let now = Date()
             var plan = Schedule.load(for: owner)
-            plan.reserved.removeAll { $0 > now }
+            plan.reserved.removeAll { $0 > now || now.timeIntervalSince($0) > 172_800 }
+            let words = DailyWordPlan.load(for: owner) ?? DailyWordPlan()
             let dates = plan.fireDates(now: now, calendar: calendar,
                                        authorized: settings.authorizationStatus == .authorized,
-                                       aiConsent: ConsentStore.agreed, days: count)
+                                       aiConsent: ConsentStore.agreed, minutes: words.minutes, days: count)
             plan.save(for: owner)
-            let requests = dates.map { request(for: $0, calendar: calendar) }
+            let seed = DailyWordPlan.seed(for: owner)
+            let planned = dates.compactMap { fire in
+                words.word(at: fire, calendar: calendar, seed: seed).map { (fire, request(for: fire, calendar: calendar, word: $0)) }
+            }
+            let requests = planned.map { $0.1 }
             activeRequests = requests
             let activeIDs = requests.map(\.identifier)
             DecisionRecorder.shared.bindReminders(activeIDs, replacing: ours, permission: permission)
-            for (fire, notification) in zip(dates, requests) {
+            for (fire, notification) in planned {
                 guard requestedBatch == nil, DecisionRecorder.shared.account() == owner,
                       ConsentStore.agreed, revision == ConsentStore.revision() else { break }
                 guard fire > Date() else { continue }

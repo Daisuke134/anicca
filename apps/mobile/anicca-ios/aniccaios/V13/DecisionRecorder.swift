@@ -80,7 +80,7 @@ enum DecisionRecordBuilder {
     static let personaVersion = "v13"
     static let chatPolicyVersion = "v13-chat-companion"
     static let pushCandidate = "local_reminder"
-    static let pushPolicyVersion = "v13-local-reminder-0800-2000"
+    static let pushPolicyVersion = "v13-daily-words-1"
 
     static func sha256Hex(_ s: String) -> String {
         SHA256.hash(data: Data(s.utf8)).map { String(format: "%02x", $0) }.joined()
@@ -160,7 +160,7 @@ enum DecisionRecordBuilder {
                  aiConsent: aiConsent, appVersion: appVersion)
     }
 
-    /// 朝 8 時・夜 8 時の端末内リマインダー通知を出す判断 (ReminderPlanner)。決まった時刻に毎回出す。
+    /// 端末内の毎日のひとことを出す判断 (ReminderPlanner)。本人が選んだ時刻に毎回出す。
     static func pushDecision(caseId: String, at: Date, historyHash: String,
                              aiConsent: Bool, appVersion: String) -> [String: Any] {
         decision(surface: "push", caseId: caseId, at: at, candidate: pushCandidate, policyVersion: pushPolicyVersion,

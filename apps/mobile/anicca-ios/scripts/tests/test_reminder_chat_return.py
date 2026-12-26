@@ -21,6 +21,7 @@ struct UNCalendarNotificationTrigger {
     let fire: Date
     func nextTriggerDate() -> Date? { fire }
 }
+enum DailyWordPlan { static func defaults(count: Int) -> [Int] { [480] } }
 enum DecisionRecordBuilder { static func sha256Hex(_ value: String) -> String { value } }
 enum L10n {
     static func t6(ja: String, en: String, es: String, fr: String, de: String, ptBR: String) -> String { ja }
@@ -97,6 +98,7 @@ MainActor.assumeIsolated {
         opened = delegate.split("if !isDismiss {", 1)[1].split("completionHandler()", 1)[0]
         self.assertIn("response.actionIdentifier == UNNotificationDefaultActionIdentifier", opened)
         self.assertIn("ReminderPlanner.consumeChatReturn", opened)
-        self.assertIn("post(name: ReminderPlanner.openChat", opened)
+        self.assertLess(opened.index("ReminderPlanner.consumeChatReturn"), opened.index("ReminderPlanner.openedWord = alertBody"))
+        self.assertLess(opened.index("ReminderPlanner.openedWord = alertBody"), opened.index("post(name: ReminderPlanner.openChat"))
         self.assertIn("QuoteNavigationCoordinator.shared.request", opened)
         self.assertIn(".onReceive(NotificationCenter.default.publisher(for: ReminderPlanner.openChat)) { _ in tab = 0 }", tabs)

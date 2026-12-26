@@ -39,7 +39,8 @@ struct OnboardingView: View {
 
     private var onboardingBody: some View {
         VStack(spacing: 0) {
-            header
+            // 1画面だけの入口に、進み具合や点数は出さない。
+            if OnboardingConfig.steps.count > 1 { header }
             Spacer()
             mascot
             Text(step.title)
@@ -51,6 +52,8 @@ struct OnboardingView: View {
                 Text(step.subtitle)
                     .font(.subheadline)
                     .foregroundStyle(Theme.grey)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 24)
                     .padding(.top, 6)
             }
             content

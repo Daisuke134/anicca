@@ -1,0 +1,48 @@
+"""Only named native screenshots; no raw test failure contents leave the runner."""
+import json
+import re
+import shutil
+import struct
+import sys
+from pathlib import Path
+
+NAMES = ("01-welcome", "02-consent", "10-chat", "40-menu", "50-interview", "51-interview-question",
+         "30-reflection", "31-reflection-history", "32-reflection-calendar", "20-daily-words", "21-daily-words-preview")
+
+def export(folder, out):
+    manifest = folder / "manifest.json"
+    if not manifest.is_file(): return list(NAMES)
+    tests = json.loads(manifest.read_text())
+    found = {}
+    for name in NAMES:
+        matches = [item.get("exportedFileName") or "" for test in tests for item in test.get("attachments", [])
+                   if re.fullmatch(name + r"_\d+_[\da-fA-F-]{36}\.png", item.get("suggestedHumanReadableName") or "")]
+        if not matches: continue
+        if len(matches) != 1 or Path(matches[0]).name != matches[0]: raise ValueError("Invalid named attachment")
+        source = folder / matches[0]
+        if source.is_symlink() or not source.is_file() or source in found.values(): raise ValueError("Invalid attachment")
+        with source.open("rb") as stream: header = stream.read(24)
+        if header != b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sII", 13, b"IHDR", 1290, 2796):
+            raise ValueError("Unexpected native screenshot dimensions")
+        found[name] = source
+    out.mkdir(parents=True, exist_ok=False)
+    for name, source in found.items(): shutil.copyfile(source, out / f"{name}.png")
+    return [name for name in NAMES if name not in found]
+
+def main(folder, out, summary, code):
+    lang = Path(out).name
+    try:
+        missing = export(Path(folder), Path(out))
+        report = json.loads(Path(summary).read_text())
+    except (OSError, ValueError, TypeError, KeyError):
+        print(f"::error::Offline screens ({lang}): export or summary invalid.")
+        return 1
+    passed = code == "0" and report.get("passedTests") == 1 and not report.get("failedTests")
+    if passed and not missing:
+        print(f"{lang}: all {len(NAMES)} native screens captured")
+        return 0
+    print(f"::error::Offline screens ({lang}): test did not pass or set incomplete; missing: {', '.join(missing) or 'none'}")
+    return 1
+
+if __name__ == "__main__":
+    sys.exit(main(*sys.argv[1:5]))

@@ -12,6 +12,7 @@ struct V13MenuSheet: View {
     @Environment(\.scenePhase) private var scenePhase
     let onOpenPro: () -> Void
     @State private var showFeedbackSheet = false
+    @State private var showDailyWords = false
 
     @State private var proactive = false
     @State private var askingForNotifications = false
@@ -86,6 +87,15 @@ struct V13MenuSheet: View {
                     }
                     .onAppear { proactive = !ReminderPlanner.isPaused }
                     .accessibilityIdentifier("v13-menu-proactive")
+                    Button { showDailyWords = true } label: {
+                        Label(L10n.t6(
+                            ja: "毎日のひとこと（テーマと時刻）", en: "Daily word (theme and time)",
+                            es: "Palabra del día (tema y hora)", fr: "Mot du jour (thème et heure)",
+                            de: "Wort des Tages (Thema und Uhrzeit)", ptBR: "Palavra do dia (tema e horário)"),
+                              systemImage: "text.bubble")
+                    }
+                    .disabled(!proactive)
+                    .accessibilityIdentifier("v13-menu-daily")
                     Button {
                         Task { await notificationSettings() }
                     } label: {
@@ -222,6 +232,7 @@ struct V13MenuSheet: View {
                 V13Analytics.menuOpened()
                 Task { await copy.refresh() }
             }
+            .sheet(isPresented: $showDailyWords) { DailyWordsView() }
             .sheet(isPresented: $showFeedbackSheet) {
                 V13FeedbackSheet(surface: "menu")
             }

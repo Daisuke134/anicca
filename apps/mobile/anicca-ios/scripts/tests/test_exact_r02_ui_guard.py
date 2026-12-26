@@ -58,7 +58,7 @@ class ExactR02UIGuard(unittest.TestCase):
         self.assertIn('v13-iv-close', inter)
         self.assertNotIn('showComedy', chat)
         self.assertNotIn('dictation.stopAll()', chat)
-        self.assertIn('if quotaReached() { showQuotaNotice = true; return }', chat)
+        self.assertIn('if !crisis && quotaReached() { showQuotaNotice = true; return }', chat)
         self.assertIn('.accessibilityIdentifier("v13-chat-send")', chat)
 
 

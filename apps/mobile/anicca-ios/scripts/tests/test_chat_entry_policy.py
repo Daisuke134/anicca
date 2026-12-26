@@ -91,12 +91,12 @@ class ChatEntryPolicyTests(unittest.TestCase):
 
     def test_capped_typed_send_keeps_composer_and_does_not_open_plans(self):
         self.assertNotIn("showGate = true", self.send)
-        self.assertIn("if quotaReached() { showQuotaNotice = true; return }", self.send)
+        self.assertIn("if !crisis && quotaReached() { showQuotaNotice = true; return }", self.send)
         before, after = self.send.split("if outbox.consumeStop(text) {")
         stop, normal = after.split("}", 1)
         self.assertNotIn('draft = ""', before)
         self.assertEqual(" ".join(stop.split()), 'composerID = UUID() draft = "" return')
-        self.assertLess(normal.index("if quotaReached()"), normal.index('draft = ""'))
+        self.assertLess(normal.index("quotaReached()"), normal.index('draft = ""'))
         self.assertIn('accessibilityIdentifier("v13-chat-limit")', self.chat)
 
     def test_typed_comedy_stays_in_one_chat_with_no_format_picker(self):

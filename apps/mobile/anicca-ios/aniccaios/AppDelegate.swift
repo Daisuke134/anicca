@@ -1,4 +1,3 @@
-// v1.8.2 — Singular SDK 再統合 + RevenueCat→Singular→TikTok SAN
 import UIKit
 import UserNotifications
 import OSLog
@@ -39,10 +38,6 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         let launchEnvironment = Task { @MainActor in
             await AnalyticsManager.shared.resolveStoreEnvironment()
         }
-
-        // Singular SDK: Install attribution + SKAN 管理（ATT なし、IDFV + SKAN 運用）
-        // Purchase は RevenueCat → Singular S2S で自動送信（アプリ側不要）
-        SingularManager.shared.configure(launchOptions: launchOptions)
 
         // ASA Attribution取得 → app_opened トラック（この順序が重要）
         Task {
@@ -170,6 +165,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
                 if ReminderPlanner.owns(id) {
                     if response.actionIdentifier == UNNotificationDefaultActionIdentifier,
                        ReminderPlanner.consumeChatReturn(id) {
+                        ReminderPlanner.openedWord = alertBody
                         NotificationCenter.default.post(name: ReminderPlanner.openChat, object: nil)
                     }
                 } else {

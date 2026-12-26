@@ -397,7 +397,7 @@ struct ChatView: View {
               let base = ManagerConfig.baseURL, let history,
               history.canClaimOpening(now: now, last: messages.last?.sentAt) else { return }
         let band = PersonalizedNudgeSelector.TimeBand.band(forHour: Calendar.current.component(.hour, from: now))
-        let preference = AppState.shared.syntheticUser.conditioningProfile.desiredState
+        let preference = DailyWordPlan.current?.theme.preference ?? AppState.shared.syntheticUser.conditioningProfile.desiredState
         let id = UUID()
         guard let text = await client(for: base).opening(id: id, language: L10n.lang,
                                                         timeBand: band.rawValue, preference: preference,
@@ -412,6 +412,18 @@ struct ChatView: View {
         researchReplyID = nil
         stimulusId = nil
         messages.append(ChatMessage(id: id, fromUser: false, text: text, isOpening: true))
+        persist()
+        ReminderPlanner.recordProactiveMessage()
+    }
+
+    /// 通知を押して来た本人に、その文を長老の発言として見せる。続けて意味を聞けば recent_chat に入る。
+    @MainActor private func showOpenedWord() {
+        guard active, ConsentStore.agreed, let word = ReminderPlanner.openedWord else { return }
+        ReminderPlanner.openedWord = nil
+        guard messages.last?.text != word else { return }
+        researchReplyID = nil
+        stimulusId = nil
+        messages.append(ChatMessage(fromUser: false, text: word, isOpening: true))
         persist()
         ReminderPlanner.recordProactiveMessage()
     }
@@ -447,6 +459,7 @@ struct ChatView: View {
                             }
                             if m.fromUser {
                                 userBubble(m.text)
+                                if m.id == crisisMessageID { CrisisSupportCard().padding(.vertical, 6) }
                                 if quietTurns.contains(m.id) {
                                     Text(L10n.t6(ja: "既読・いまは見守ります", en: "Read · giving you space",
                                         es: "Leído · Te doy tu espacio", fr: "Lu · Je te laisse un peu de temps",
@@ -561,7 +574,11 @@ struct ChatView: View {
                 }
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: ReminderPlanner.openChat)) { _ in showOpenedWord() }
         .sheet(isPresented: $showGate, onDismiss: { V13Analytics.tabViewed(0) }) { gateSheet }
+        .sheet(isPresented: $showDailyWords) {
+            DailyWordsView { performMotion { showDailyInvite = false } }
+        }
         .sheet(isPresented: $showMenu, onDismiss: { V13Analytics.tabViewed(0) }) {
             V13MenuSheet(onOpenPro: { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showGate = true } })
                 .analyticsScreen(.v13Menu, flowID: "v13-chat-sheet")
@@ -591,6 +608,9 @@ struct ChatView: View {
             V13Analytics.chatOpened()
             // Keep invitations below existing history, but above messages sent after opening.
             inviteAfter = messages.last?.id
+            showOpenedWord()
+            crisisMessageID = messages.last { $0.fromUser && $0.isComedy != true && CrisisSupport.matches($0.text) }?.id
+            showDailyInvite = DailyWordsInvite.shouldShow()
             showFeedbackInvite = FeedbackInvite.shouldShowCard()
             showClingingSurvey = ClingingSurvey.shouldShowCard()
             ReminderPlanner.scheduleNextDays()
@@ -606,6 +626,11 @@ struct ChatView: View {
     @State private var limitNoticeID: UUID?
     @State private var showMenu = false
     @State private var showInterview = false
+    // 毎日のひとことをまだ選んでいない人への案内 (DailyWords.swift)
+    @State private var showDailyInvite = false
+    // 相談先の案内は、いちばん新しい該当の発言の下に1枚だけ出す (CrisisSupport.swift)
+    @State private var crisisMessageID: UUID?
+    @State private var showDailyWords = false
     // 使い始めて数日の人に一度だけ「感想を聞かせて」をお願いする (FeedbackInvite.swift)
     @State private var showFeedbackInvite = false
     // 7日間利用後に一度だけBoba式3問執着軽減サーベイを尋ねる (ClingingSurvey.swift)
@@ -622,7 +647,12 @@ struct ChatView: View {
         UserDefaults.standard.set(UserDefaults.standard.integer(forKey: k) + 1, forKey: k)
     }
     @ViewBuilder private var invitations: some View {
-        if showFeedbackInvite {
+        if showDailyInvite {
+            DailyWordsInviteCard(onOpen: { focused = false; showDailyWords = true }, onClose: {
+                DailyWordsInvite.close()
+                performMotion { showDailyInvite = false }
+            })
+        } else if showFeedbackInvite {
             FeedbackInviteCard(showSheet: $showFeedbackSheet) {
                 showFeedbackSheet = false
                 FeedbackInvite.close()
@@ -726,12 +756,15 @@ struct ChatView: View {
             .buttonStyle(.plain)
             .padding(.horizontal, 15)
             VStack(spacing: -5) {
+                // The art sits high in its square canvas. Center the drawn body and keep
+                // room for the breathing and look-around, so the sprout is never cut.
                 MascotView(expression: pending > 0 ? "sleepy" : "happy",
-                           height: focused ? 43 : 73, mood: pending > 0 ? .waiting : .idle)
+                           height: focused ? 37 : 64, mood: pending > 0 ? .waiting : .idle)
+                    .offset(y: focused ? 2.5 : 4.4)
                     .frame(width: focused ? 45 : 78, height: focused ? 45 : 78)
                     .background(Color(uiColor: .secondarySystemBackground), in: Circle())
                     .clipShape(Circle())
-                    .overlay(Circle().stroke(.white.opacity(0.8), lineWidth: 3))
+                    .overlay(Circle().stroke(.primary.opacity(0.14), lineWidth: 0.7))
                     .zIndex(1)
                 if !focused {
                     Text(L10n.t("アニッチャ", "Anicca"))
@@ -748,13 +781,9 @@ struct ChatView: View {
         }
         .foregroundStyle(Color.primary)
         .frame(maxWidth: .infinity, minHeight: headerHeight, alignment: .top)
-        .background(alignment: .top) {
-            Rectangle().fill(.ultraThinMaterial).frame(height: 52)
-                .mask(LinearGradient(colors: [.black, .black.opacity(0.8), .clear],
-                                     startPoint: .top, endPoint: .bottom))
-                .allowsHitTesting(false)
-        }
-        .padding(.top, 3)
+        // Messages scroll below the header, never under it, so the header shares the
+        // screen background. A material band here drew a gray edge under the status bar.
+        .padding(.top, 8)
     }
 
     // MARK: input
@@ -926,9 +955,11 @@ struct ChatView: View {
             draft = ""
             return
         }
-        if quotaReached() { showQuotaNotice = true; return }
+        // 死にたい気持ちを打ち明けた人を、無料回数で止めない。
+        let crisis = CrisisSupport.matches(text)
+        if !crisis && quotaReached() { showQuotaNotice = true; return }
         showQuotaNotice = false
-        quotaCount()
+        if !crisis { quotaCount() }
         composerID = UUID()
         draft = ""
         let replyTo = stimulusId
@@ -948,7 +979,9 @@ struct ChatView: View {
         var ctx = ["lang": L10n.lang, "intervention_channel": "chat"]
         let recent = String(recentChat().unicodeScalars.suffix(700))
         if !recent.isEmpty { ctx["recent_chat"] = recent }
-        submit(ChatTurn(text: text, context: ctx, replyTo: replyTo))
+        let turn = ChatTurn(text: text, context: ctx, replyTo: replyTo)
+        if crisis { crisisMessageID = turn.id }
+        submit(turn)
     }
 
     private func submit(_ turn: ChatTurn) {
@@ -1026,7 +1059,7 @@ struct ChatView: View {
 
     private var chatInFront: Bool {
         active && chatPresented && scenePhase == .active &&
-            !showGate && !showVoice && !showMenu && !showInterview &&
+            !showGate && !showVoice && !showMenu && !showInterview && !showDailyWords &&
             !showFeedbackSheet && !showSurveySheet
     }
 
