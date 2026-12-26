@@ -33,7 +33,7 @@ struct ElderSitView: View {
     var body: some View {
         Group {
             if sitting.phase == .finished {
-                ElderStage(scene: scene, face: ElderScript.lines[endLine]?.face ?? "laughing", text: ElderScript.text(endLine)) {
+                ElderStage(scene: scene, face: ElderScript.lines[endLine]?.face ?? "laughing", text: ElderScript.text(endLine), joy: early ? nil : ElderJoy(tile: 1)) {
                     VStack(spacing: AstryxTokens.space.s3) {
                         if plan.full > plan.minutes {
                             Button(ui("d.try"), action: onDeep).buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-deep")
@@ -107,7 +107,8 @@ struct ElderDeedView: View {
 
     var body: some View {
         if let answer {
-            ElderTalk(ids: [answer], button: ui("next")) { onDone(answer == "deed.done") }
+            ElderTalk(ids: [answer], button: ui("next"), onDone: { onDone(answer == "deed.done") },
+                      joy: answer == "deed.done" ? ElderJoy(tile: 2) : nil, tracker: ElderTracker(record: record))
         } else if let deed = ElderPath.deed(record.memory, week: week, skip: skip, lines: ElderScript.lines) {
             ElderStage(face: ElderScript.lines[deed.id]?.face ?? "happy", text: ElderScript.text(deed.id), note: ui("g." + deed.kind)) {
                 VStack(spacing: AstryxTokens.space.s3) {
@@ -124,6 +125,7 @@ struct ElderDeedView: View {
                         }
                         record.practice { $0.deeds = min(999, ($0.deeds ?? 0) + 1) }
                         V13Analytics.practiced(.deed)
+                        ElderVoice.shared.bell()
                         answer = "deed.done"
                     }
                     .buttonStyle(ElderButtonStyle())
@@ -147,14 +149,17 @@ struct ElderMirrorView: View {
 
     var body: some View {
         if index < 0 {
-            ElderTalk(ids: ["mirror.open"], button: ui("look")) { index = 0 }
+            ElderTalk(ids: ["mirror.open"], button: ui("look"), onDone: { index = 0 }, flows: true)
         } else if index >= ElderPath.precepts.count {
-            ElderTalk(ids: [hard.isEmpty ? "mirror.all" : "mirror.some"], button: ui("next"), onDone: onDone)
+            ElderTalk(ids: [hard.isEmpty ? "mirror.all" : "mirror.some"], button: ui("next"), onDone: onDone,
+                      joy: ElderJoy(tile: 3), tracker: ElderTracker(record: record))
+                .onAppear { ElderVoice.shared.bell() }
         } else if let reply {
-            ElderTalk(ids: [reply], button: ui("next")) {
+            ElderTalk(ids: [reply], button: ui("next"), onDone: {
                 self.reply = nil
                 index += 1
-            }
+            }, flows: true)
+            .overlay(alignment: .top) { steps(index + 1) }
             .id(reply)
         } else {
             let id = "mirror.\(name).ask"
@@ -167,8 +172,15 @@ struct ElderMirrorView: View {
                 }
             }
             .id(id)
+            .overlay(alignment: .top) { steps(index) }
             .task(id: id) { ElderVoice.shared.say(id) }
         }
+    }
+
+    private func steps(_ done: Int) -> some View {
+        ElderSteps(done: done, all: ElderPath.precepts.count)
+            .padding(.horizontal, AstryxTokens.space.s5)
+            .padding(.top, AstryxTokens.space.s12 + AstryxTokens.space.s3)
     }
 
     private func answer(kept: Bool) {
@@ -176,6 +188,7 @@ struct ElderMirrorView: View {
         record.practice { $0.precepts[current] = kept }
         if !kept { hard.append(key) }
         reply = "mirror.\(key)." + (kept ? "kept" : "hard")
+        if kept { ElderVoice.shared.drop() }
         if current == ElderPath.precepts.count - 1 {
             record.remember { $0.hardPrecept = hard.first }
             V13Analytics.practiced(.mirror)
@@ -200,6 +213,19 @@ struct ElderJarView: View {
         return days > 1 && ElderPath.jar(days: days).size > ElderPath.jar(days: days - 1).size ? "jar.full" : "jar.more"
     }
 
+    private var row: Int { progress.streaks.values.map(\.current).max() ?? 0 }
+    /// 七つの点。七日続くと、また一つ目から灯る。
+    private var week: Int { row == 0 ? 0 : (row - 1) % 7 + 1 }
+    /// 今日の一滴になった修行。
+    private var today: String {
+        let day = record.day
+        return [((day.aware ?? 0) > 0, L10n.t6(ja: "気づき", en: "Noticing", es: "Notar", fr: "Remarquer", de: "Bemerken", ptBR: "Notar")),
+                ((day.minutes ?? 0) > 0, L10n.t6(ja: "瞑想", en: "Sitting", es: "Sentada", fr: "Assise", de: "Sitzen", ptBR: "Sentar")),
+                ((day.deeds ?? 0) > 0, L10n.t6(ja: "善行", en: "Good deed", es: "Buena acción", fr: "Bonne action", de: "Gute Tat", ptBR: "Boa ação")),
+                (!day.precepts.isEmpty, L10n.t6(ja: "五戒", en: "Precepts", es: "Preceptos", fr: "Préceptes", de: "Vorsätze", ptBR: "Preceitos"))]
+            .filter { $0.0 }.map { $0.1 }.joined(separator: L10n.lang == "ja" ? "、" : ", ")
+    }
+
     var body: some View {
         let days = progress.practiceDays
         let jar = ElderPath.jar(days: dropping && !landed ? max(0, days - 1) : days)
@@ -210,14 +236,21 @@ struct ElderJarView: View {
                 .font(AstryxTokens.font.heading2.monospacedDigit())
                 .accessibilityLabel("\(ui("days")) \(days)")
                 .accessibilityIdentifier("elder-jar-days")
+                .modifier(ElderPop(value: landed))
+            ElderSteps(done: dropping && !landed ? week - 1 : week, all: 7, numbers: true)
             HStack(spacing: AstryxTokens.space.s2) {
                 ElderCard(title: ui("days"), detail: "\(days)")
-                ElderCard(title: ui("inrow"), detail: "\(progress.streaks.values.map(\.current).max() ?? 0)", lit: practisedToday)
+                ElderCard(title: ui("inrow"), detail: "\(row)", lit: practisedToday)
+            }
+            if !today.isEmpty {
+                ElderCard(title: L10n.t6(ja: "今日の一滴", en: "Today’s drop", es: "La gota de hoy", fr: "La goutte du jour", de: "Der Tropfen von heute", ptBR: "A gota de hoje"),
+                          detail: today, lit: true)
             }
             shelf
         } footer: {
             Button(ui("close"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-close")
         }
+        .overlay { if dropping, landed { ElderJoy() } }
         .task {
             ElderVoice.shared.say(line)
             guard dropping else { return }
@@ -234,10 +267,16 @@ struct ElderJarView: View {
         let done = ElderPath.week(ending: ElderRecord.dayKey()).flatMap { record.memory.deeds[$0] ?? [] }
         return VStack(alignment: .leading, spacing: AstryxTokens.space.s2) {
             Text(ui("week")).font(AstryxTokens.font.supporting).foregroundStyle(ElderInk.soft)
-            HStack(spacing: AstryxTokens.space.s2) {
-                ForEach(ElderPath.deedKinds, id: \.self) { kind in
-                    ElderCard(title: ui("g." + kind), detail: "\(done.filter { $0 == kind }.count)")
+            ForEach(ElderPath.deedKinds, id: \.self) { kind in
+                let count = done.filter { $0 == kind }.count
+                HStack(spacing: AstryxTokens.space.s3) {
+                    Text(ui("g." + kind)).frame(maxWidth: .infinity, alignment: .leading)
+                    ElderSteps(done: min(count, 7), all: 7).frame(maxWidth: .infinity)
+                    Text("\(count)").monospacedDigit()
                 }
+                .font(AstryxTokens.font.label)
+                .foregroundStyle(ElderInk.words)
+                .accessibilityElement(children: .combine)
             }
         }
     }

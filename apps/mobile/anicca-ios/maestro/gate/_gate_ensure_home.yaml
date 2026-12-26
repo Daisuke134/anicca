@@ -12,7 +12,7 @@ appId: ai.anicca.app.ios
 - runFlow:
     when:
       visible:
-        id: "elder-skip|elder-next"
+        id: "elder-words"
       notVisible:
         id: "elder-main"
     file: _elder_first_minute.yaml

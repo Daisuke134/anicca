@@ -129,7 +129,7 @@ final class OnboardingTapE2ETests: XCTestCase {
 
         // Closing the paywall finishes onboarding without a purchase. This old intake never met the elder,
         // so the elder's room opens with the first minute.
-        XCTAssertTrue(app.buttons["elder-next"].waitForExistence(timeout: 60), "Onboarding must open the elder's room")
+        XCTAssertTrue(app.staticTexts["elder-words"].waitForExistence(timeout: 60), "Onboarding must open the elder's room")
         XCTAssertFalse(app.buttons["paywall-close-button"].exists)
         XCTAssertFalse(app.buttons["v13-s00-continue"].exists)
         XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "v13-consent").firstMatch.exists)
@@ -141,7 +141,7 @@ final class OnboardingTapE2ETests: XCTestCase {
         app.terminate()
         app.launchArguments = ["-ANICCA_LANG", "en", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
-        XCTAssertTrue(app.buttons["elder-next"].waitForExistence(timeout: 60),
+        XCTAssertTrue(app.staticTexts["elder-words"].waitForExistence(timeout: 60),
                       "Completion must persist across a normal relaunch")
         XCTAssertFalse(app.buttons["paywall-close-button"].exists)
         XCTAssertFalse(app.buttons["v13-s00-continue"].exists)

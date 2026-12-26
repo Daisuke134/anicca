@@ -96,9 +96,9 @@ class OnboardingShipGateContracts(unittest.TestCase):
         for stage in (arrival, relaunch):
             with self.subTest(stage='relaunch' if stage == relaunch else 'close'):
                 targets = re.findall(
-                    r'XCTAssertTrue\(app\.buttons\["([^"]+)"\]'
+                    r'XCTAssertTrue\(app\.staticTexts\["([^"]+)"\]'
                     r'\.waitForExistence\(timeout: 60\)', stage)
-                self.assertEqual(targets, ['elder-next'])
+                self.assertEqual(targets, ['elder-words'])
                 self.assertTrue(set(targets) <= identifiers)
                 self.assertIn('XCTAssertFalse(app.buttons["paywall-close-button"].exists)', stage)
                 self.assertIn('XCTAssertFalse(app.buttons["v13-s00-continue"].exists)', stage)

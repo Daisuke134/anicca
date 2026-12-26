@@ -77,6 +77,10 @@ struct ElderFace: View {
     var deep = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var breathing = false
+    @State private var lift: CGFloat = 0
+
+    /// 息の半分の長さ。見本と同じで、4.6秒で吸い、4.6秒で吐く。言葉もこの長さで替わる。
+    static let halfBreath = 4.6
 
     private var state: Int? { ["happy": 0, "sleepy": 2, "laughing": 3, "excited": 4][face] }
 
@@ -90,10 +94,74 @@ struct ElderFace: View {
                 Image("v13-" + face).resizable().scaledToFit()
             }
         }
-        .scaleEffect(x: 1, y: breathing ? (deep ? 1.05 : 1.018) : 1, anchor: .bottom)
-        .animation(reduceMotion ? nil : .easeInOut(duration: deep ? 4.4 : 3.6).repeatForever(autoreverses: true), value: breathing)
+        .scaleEffect(x: breathing ? (deep ? 1.14 : 1.015) : 1, y: breathing ? (deep ? 1.14 : 0.985) : 1, anchor: .bottom)
+        .animation(reduceMotion ? nil : .easeInOut(duration: deep ? Self.halfBreath : 3.6).repeatForever(autoreverses: true), value: breathing)
+        .offset(y: lift)
         .onAppear { breathing = !reduceMotion }
+        .task(id: face) {
+            // うれしい顔の時は、ひとつ跳ねる。
+            guard !reduceMotion, ["excited", "laughing"].contains(face) else { return }
+            withAnimation(.easeOut(duration: 0.18)) { lift = -30 }
+            try? await Task.sleep(nanoseconds: 180_000_000)
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.5)) { lift = 0 }
+        }
         .accessibilityHidden(true)
+    }
+}
+
+/// 修行がひとつできた時の動き。鐘の輪が広がり、しずくがはじけ、一滴が上の記録へ飛ぶ。
+struct ElderJoy: View {
+    /// 飛んでいく先の記録。0から順に、気づき、瞑想、善行、五戒。nil なら飛ばない。
+    var tile: Int?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var out = false
+    @State private var landed = false
+
+    var body: some View {
+        GeometryReader { g in
+            let from = CGPoint(x: g.size.width / 2, y: g.size.height * 0.44)
+            if !reduceMotion {
+                Circle().stroke(ElderInk.words, lineWidth: 3).frame(width: 60, height: 60)
+                    .scaleEffect(out ? 5 : 0.4).opacity(out ? 0 : 0.9).position(from)
+                    .animation(.easeOut(duration: 1.8), value: out)
+                ForEach(0..<12, id: \.self) { i in
+                    let angle = Double(i) / 12 * 2 * .pi, reach = Double(90 + i % 3 * 38)
+                    Image(systemName: "drop.fill").foregroundStyle(ElderInk.water)
+                        .offset(x: out ? cos(angle) * reach : 0, y: out ? sin(angle) * reach - 30 : 0)
+                        .opacity(out ? 0 : 1).position(from)
+                        .animation(.easeOut(duration: 1), value: out)
+                }
+                if let tile {
+                    Image(systemName: "drop.fill").font(.title).foregroundStyle(ElderInk.water)
+                        .position(x: landed ? g.size.width * [0.14, 0.38, 0.62, 0.86][tile] : from.x, y: landed ? g.size.height * 0.11 : from.y)
+                        .opacity(landed ? 0 : 1)
+                        .animation(.easeIn(duration: 0.7), value: landed)
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .task {
+            try? await Task.sleep(nanoseconds: 60_000_000)
+            out = true
+            landed = true
+        }
+    }
+}
+
+/// 数が増えた時に、一度だけふくらむ。
+struct ElderPop<Value: Equatable>: ViewModifier {
+    let value: Value
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var big = false
+
+    func body(content: Content) -> some View {
+        content.scaleEffect(big ? 1.16 : 1)
+            .onChange(of: value) { _ in
+                guard !reduceMotion else { return }
+                withAnimation(.easeOut(duration: 0.15).delay(0.6)) { big = true }
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.5).delay(0.8)) { big = false }
+            }
     }
 }
 

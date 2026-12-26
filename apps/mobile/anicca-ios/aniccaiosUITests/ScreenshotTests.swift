@@ -17,17 +17,13 @@ enum ElderFirstMinute {
         func press(_ button: XCUIElement) {
             button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         }
-        // The words move on by themselves, so wait for the last line instead of racing it.
-        press(wait("elder-next", 60))
-        press(wait("elder-next"))
-        let worry = wait("elder-pick-none")
+        // The greeting, the breath and the first drop play by themselves, up to the first question.
+        let worry = wait("elder-pick-none", 120)
         seen("worry")
         press(worry)
-        press(wait("elder-next", 60))
-        press(wait("elder-pick-never"))
-        press(wait("elder-next"))
+        press(wait("elder-pick-never", 120))
         // "Yes, come" asks iOS for notifications. The capture never grants them.
-        press(wait("elder-notnow"))
+        press(wait("elder-notnow", 60))
         let free = wait("paywall-entry-free")
         seen("path")
         press(free)
@@ -281,6 +277,16 @@ final class OfflineScreensTests: XCTestCase {
         XCTAssertTrue(element("elder-words").waitForExistence(timeout: 60), "The elder did not appear.")
         cancelStoreSignIn()
         shot("01-welcome")
+        // The elder breathes, then the first drop is counted, with nothing tapped.
+        let breath = app.staticTexts.matching(NSPredicate(
+            format: "identifier == 'elder-words' AND (label BEGINSWITH %@ OR label BEGINSWITH %@)",
+            lang == "ja" ? "吸って" : "Breathe in", lang == "ja" ? "吐いて" : "And out")).firstMatch
+        XCTAssertTrue(breath.waitForExistence(timeout: 90), "The first breath did not start by itself.")
+        shot("02-breath")
+        let counted = app.descendants(matching: .any).matching(NSPredicate(
+            format: "identifier == 'elder-tile-aware' AND label ENDSWITH ' 1'")).firstMatch
+        XCTAssertTrue(counted.waitForExistence(timeout: 60), "The first breath was not counted.")
+        shot("10-drop")
         ElderFirstMinute.pass(app) { name in shot(name == "worry" ? "03-worry" : "04-path") }
         // The elder's room, then each practice that opens from it
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 30), "The elder's room did not open.")
@@ -331,12 +337,11 @@ final class OfflineScreensTests: XCTestCase {
 
         // Back in the elder's room: the five mirrors, one of them hard, and the day's first drop
         tap("elder-tile-precepts")
-        tap("elder-next")
         for index in 0..<5 {
-            XCTAssertTrue(element("elder-mirror-kept").waitForExistence(timeout: 10), "A mirror is missing.")
+            XCTAssertTrue(element("elder-mirror-kept").waitForExistence(timeout: 60), "A mirror is missing.")
             if index == 0 { shot("11-precepts") }
             tap(index == 1 ? "elder-mirror-hard" : "elder-mirror-kept")
-            tap("elder-next")
+            XCTAssertTrue(element("elder-mirror-kept").waitForNonExistence(timeout: 10), "A mirror did not answer.")
         }
         tap("elder-next")
         XCTAssertTrue(element("elder-jar-days").waitForExistence(timeout: 10), "The mirrors did not lead to the jar.")
@@ -389,20 +394,21 @@ final class OfflineScreensTests: XCTestCase {
         }
 
         // Scenes that come days or months later, opened directly (DEBUG builds only)
-        let later = [("path", "elder-next"), ("ten", "elder-ten-plan"), ("month", "elder-next"),
-                     ("vessels", "elder-next"), ("renew", "elder-renew-stop"), ("plans", "paywall-entry-continue")]
-        for (index, scene) in later.enumerated() {
+        let later = [("50-path", "elder-next"), ("51-ten", "elder-ten-plan"), ("52-month", "elder-next"),
+                     ("53-vessels", "elder-next"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue")]
+        for (name, ready) in later {
+            let scene = String(name.dropFirst(3))
             app.terminate()
-            app.launchArguments = ["-ANICCA_LANG", lang, "-AppleLanguages", "(\(lang))", "-AppleLocale", locale, "-elderScene", scene.0]
+            app.launchArguments = ["-ANICCA_LANG", lang, "-AppleLanguages", "(\(lang))", "-AppleLocale", locale, "-elderScene", scene]
             app.launch()
-            XCTAssertTrue(element(scene.1).waitForExistence(timeout: 60), "The scene did not open: \(scene.0)")
-            shot("5\(index)-\(scene.0)")
-            if scene.0 == "ten" {
+            XCTAssertTrue(element(ready).waitForExistence(timeout: 60), "The scene did not open: \(scene)")
+            shot(name)
+            if scene == "ten" {
                 tap("elder-ten-plan")
                 XCTAssertTrue(element("elder-ten-try").waitForExistence(timeout: 10), "The thirty days did not open.")
                 shot("56-thirty-days")
             }
-            if scene.0 == "plans" {
+            if scene == "plans" {
                 tap("paywall-entry-continue")
                 XCTAssertTrue(element("paywall-compare-continue").waitForExistence(timeout: 10), "The table did not open.")
                 shot("57-compare")

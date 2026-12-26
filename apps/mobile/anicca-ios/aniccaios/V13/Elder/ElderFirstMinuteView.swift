@@ -13,27 +13,33 @@ struct ElderFirstMinuteView: View {
     static let worries = ["words", "work", "future", "blame", "sleep", "none"]
     static let levels = ["never", "sometimes", "daily"]
 
+    private var tracker: ElderTracker { ElderTracker(record: record) }
+
     var body: some View {
         Group {
             switch moment {
             case .hello:
-                ElderTalk(ids: ["first.hello", "first.breath"], button: ui("next")) { moment = .breathing(0) }
+                ElderTalk(ids: ["first.hello", "first.breath"], button: ui("next"), onDone: { moment = .breathing(0) }, flows: true,
+                          tracker: tracker, walksIn: true)
             case .breathing(let count):
                 let id = count % 2 == 0 ? "first.in" : "first.out"
-                ElderStage(face: "blink", text: ElderScript.text(id), deep: true) { Color.clear.frame(height: AstryxTokens.size.touch) }
+                ElderStage(face: "blink", text: ElderScript.text(id), deep: true, center: {
+                    tracker.padding(.horizontal, AstryxTokens.space.s3).padding(.top, AstryxTokens.space.s12)
+                }, footer: { Color.clear.frame(height: AstryxTokens.size.touch) })
                     .task(id: count) {
                         ElderVoice.shared.say(id)
-                        try? await Task.sleep(nanoseconds: 4_000_000_000)
+                        try? await Task.sleep(nanoseconds: UInt64(ElderFace.halfBreath * 1_000_000_000))
                         guard !Task.isCancelled else { return }
                         moment = count < 1 ? .breathing(count + 1) : .drop
                     }
             case .drop:
-                ElderTalk(ids: ["first.drop"], button: ui("next")) { moment = .worry }
+                ElderTalk(ids: ["first.drop"], button: ui("next"), onDone: { moment = .worry }, flows: true,
+                          joy: ElderJoy(tile: 0), tracker: tracker)
                     .onAppear {
                         guard !noticed else { return }
                         noticed = true
                         record.notice()
-                        ElderVoice.shared.drop()
+                        ElderVoice.shared.bell()
                     }
             case .worry:
                 ElderAsk(id: "ask.worry", choices: Self.worries.map { ($0, ui("w." + $0)) }) { key in
@@ -48,7 +54,7 @@ struct ElderFirstMinuteView: View {
                     moment = .answer(["level." + key], after: 1)
                 }
             case .answer(let ids, let after):
-                ElderTalk(ids: ids, button: ui("next")) { moment = after == 0 ? .level : .promise }
+                ElderTalk(ids: ids, button: ui("next"), onDone: { moment = after == 0 ? .level : .promise }, flows: true)
                     .id(ids)
             case .promise:
                 ElderTalk(ids: ["first.promise"], button: ui("yes"), onDone: {

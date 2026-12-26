@@ -19,7 +19,6 @@ struct ElderRoomView: View {
     @State private var showMenu = false
     @State private var showPlans = false
     @State private var plansAfterMenu = false
-    /// 値段を先に見せる（メニューから）か、道の話から始める（十日目・座ったあと）か。
     @State private var hour = Calendar.current.component(.hour, from: Date())
 
     var body: some View {
@@ -69,7 +68,7 @@ struct ElderRoomView: View {
 
     private var home: some View {
         ElderStage(scene: ElderScene(hour: hour), face: opened == nil ? ElderScript.lines[homeLine]?.face ?? "happy" : "happy",
-                   text: opened ?? ElderScript.text(homeLine), speaker: false) {
+                   text: opened ?? ElderScript.text(homeLine), speaker: false, joy: noticed ? ElderJoy(tile: 0) : nil, walksIn: true) {
             VStack(spacing: AstryxTokens.space.s3) {
                 topBar
                 tracker
@@ -105,40 +104,15 @@ struct ElderRoomView: View {
         }
     }
 
-    /// 今日の四つ。押せば、その修行に入れる。
     private var tracker: some View {
-        let day = record.day
-        let kept = day.precepts.values.filter { $0 }.count
-        return HStack(spacing: AstryxTokens.space.s1_5) {
-            tile("aware", L10n.t6(ja: "気づき", en: "Noticed", es: "Notado", fr: "Remarqué", de: "Bemerkt", ptBR: "Notou"),
-                 (day.aware ?? 0) > 0 ? "\(day.aware ?? 0)" : nil) { notice() }
-            tile("sit", L10n.t6(ja: "瞑想", en: "Sit", es: "Sentada", fr: "Assise", de: "Sitzen", ptBR: "Sentar"),
-                 (day.minutes ?? 0) > 0 ? "\(day.minutes ?? 0)\(L10n.lang == "ja" ? "" : " ")\(ui("minutes"))" : nil) { act = .sit(plan) }
-            tile("deed", L10n.t6(ja: "善行", en: "Good", es: "Bien", fr: "Bien", de: "Gutes", ptBR: "Bem"),
-                 (day.deeds ?? 0) > 0 ? "\(day.deeds ?? 0)" : nil) { act = .deed }
-            tile("precepts", L10n.t6(ja: "五戒", en: "Precepts", es: "Preceptos", fr: "Préceptes", de: "Vorsätze", ptBR: "Preceitos"),
-                 day.precepts.isEmpty ? nil : "\(kept)/5") { act = .mirror }
-        }
-    }
-
-    private func tile(_ id: String, _ title: String, _ value: String?, action: @escaping () -> Void) -> some View {
-        let shape = RoundedRectangle(cornerRadius: AstryxTokens.radius.element)
-        return Button(action: action) {
-            VStack(spacing: AstryxTokens.space.s0_5) {
-                Text(title).font(AstryxTokens.font.supporting).lineLimit(1).minimumScaleFactor(0.6)
-                Text(value ?? "–").font(AstryxTokens.font.heading4.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.6)
+        ElderTracker(record: record) { id in
+            switch id {
+            case "aware": notice()
+            case "sit": act = .sit(plan)
+            case "deed": act = .deed
+            default: act = .mirror
             }
-            .foregroundStyle(value == nil ? ElderInk.words : ElderInk.onLamp)
-            .frame(maxWidth: .infinity, minHeight: AstryxTokens.size.touch)
-            .padding(.vertical, AstryxTokens.space.s1)
-            .background(shape.fill(value == nil ? ElderInk.shade : ElderInk.lamp))
-            .contentShape(shape)
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityLabel("\(title) \(value ?? "0")")
-        .accessibilityIdentifier("elder-tile-\(id)")
     }
 
     @ViewBuilder private var mainButton: some View {
@@ -321,6 +295,49 @@ struct ElderRoomView: View {
         } else if day >= 30, memory.monthShown != true, MonthView.rows(record).contains(where: { $0.last > 0 }) {
             act = .month
         }
+    }
+}
+
+/// 今日の四つ。ホームでは、押せばその修行に入れる。
+struct ElderTracker: View {
+    @ObservedObject var record: ElderRecord
+    var onTap: ((String) -> Void)?
+
+    var body: some View {
+        let day = record.day
+        let kept = day.precepts.values.filter { $0 }.count
+        HStack(spacing: AstryxTokens.space.s1_5) {
+            tile("aware", L10n.t6(ja: "気づき", en: "Noticed", es: "Notado", fr: "Remarqué", de: "Bemerkt", ptBR: "Notou"),
+                 (day.aware ?? 0) > 0 ? "\(day.aware ?? 0)" : nil)
+            tile("sit", L10n.t6(ja: "瞑想", en: "Sit", es: "Sentada", fr: "Assise", de: "Sitzen", ptBR: "Sentar"),
+                 (day.minutes ?? 0) > 0 ? "\(day.minutes ?? 0)\(L10n.lang == "ja" ? "" : " ")\(ui("minutes"))" : nil)
+            tile("deed", L10n.t6(ja: "善行", en: "Good", es: "Bien", fr: "Bien", de: "Gutes", ptBR: "Bem"),
+                 (day.deeds ?? 0) > 0 ? "\(day.deeds ?? 0)" : nil)
+            tile("precepts", L10n.t6(ja: "五戒", en: "Precepts", es: "Preceptos", fr: "Préceptes", de: "Vorsätze", ptBR: "Preceitos"),
+                 day.precepts.isEmpty ? nil : "\(kept)/5")
+        }
+    }
+
+    private func tile(_ id: String, _ title: String, _ value: String?) -> some View {
+        let shape = RoundedRectangle(cornerRadius: AstryxTokens.radius.element)
+        return Button { onTap?(id) } label: {
+            VStack(spacing: AstryxTokens.space.s0_5) {
+                Text(title).font(AstryxTokens.font.supporting).lineLimit(1).minimumScaleFactor(0.6)
+                Text(value ?? "–").font(AstryxTokens.font.heading4.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.6)
+            }
+            .foregroundStyle(value == nil ? ElderInk.words : ElderInk.onLamp)
+            .frame(maxWidth: .infinity, minHeight: AstryxTokens.size.touch)
+            .padding(.vertical, AstryxTokens.space.s1)
+            .background(shape.fill(value == nil ? ElderInk.shade : ElderInk.lamp))
+            .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .allowsHitTesting(onTap != nil)
+        .modifier(ElderPop(value: value))
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(onTap == nil ? [] : .isButton)
+        .accessibilityLabel("\(title) \(value ?? "0")")
+        .accessibilityIdentifier("elder-tile-\(id)")
     }
 }
 
