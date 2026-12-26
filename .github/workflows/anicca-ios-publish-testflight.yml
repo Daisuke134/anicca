@@ -8,11 +8,11 @@ on:
         required: true
         type: string
       qa_build_number:
-        description: "Build number (1.12.7 store 202612232145, 1.12.6 internal 202612232045 or store 202612231015)"
+        description: "Build number (1.13.0 store 202612261300, 202612261100, 202612260500 or 202612260300, 1.12.9 store 202612250100, 1.12.8 store 202612241450, 1.12.7 store 202612232145, 1.12.6 internal 202612232045 or store 202612231015)"
         required: true
         type: string
       marketing_version:
-        description: "Version (1.12.5 or pinned 1.12.6 / 1.12.7)"
+        description: "Version (1.12.5 or pinned 1.12.6 / 1.12.7 / 1.12.8 / 1.12.9 / 1.13.0)"
         required: true
         type: string
 
@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   publish_testflight:
-    runs-on: ${{ (inputs.marketing_version == '1.12.6' || inputs.marketing_version == '1.12.7') && 'macos-15-intel' || 'macos-15' }}
+    runs-on: ${{ (inputs.marketing_version == '1.12.6' || inputs.marketing_version == '1.12.7' || inputs.marketing_version == '1.12.8' || inputs.marketing_version == '1.12.9' || inputs.marketing_version == '1.13.0') && 'macos-15-intel' || 'macos-15' }}
     timeout-minutes: 90
     defaults:
       run:
@@ -38,21 +38,35 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
-            ${{ (inputs.marketing_version == '1.12.6' || inputs.marketing_version == '1.12.7') && '/apps/mobile/anicca-ios/' || '' }}
+            ${{ (inputs.marketing_version == '1.12.6' || inputs.marketing_version == '1.12.7' || inputs.marketing_version == '1.12.8' || inputs.marketing_version == '1.12.9' || inputs.marketing_version == '1.13.0') && '/apps/mobile/anicca-ios/' || '' }}
             ${{ inputs.qa_build_number == '202612232045' && '/.github/scripts/verify-unassigned-testflight.sh' || '' }}
           sparse-checkout-cone-mode: false
 
       - name: Verify release commit
         env:
-          GH_TOKEN: ${{ (inputs.qa_build_number == '202612232145' || inputs.qa_build_number == '202612231015' || inputs.qa_build_number == '202612232045') && github.token || '' }}
+          GH_TOKEN: ${{ (inputs.qa_build_number == '202612261830' || inputs.qa_build_number == '202612261730' || inputs.qa_build_number == '202612261300' || inputs.qa_build_number == '202612261100' || inputs.qa_build_number == '202612260500' || inputs.qa_build_number == '202612260300' || inputs.qa_build_number == '202612250100' || inputs.qa_build_number == '202612241450' || inputs.qa_build_number == '202612232145' || inputs.qa_build_number == '202612231015' || inputs.qa_build_number == '202612232045') && github.token || '' }}
         run: |
           set -euo pipefail
           [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
           [[ "$EXPECTED_SHA" == "$GITHUB_SHA" ]] || exit 1
           [[ "$EXPECTED_SHA" == "$(git rev-parse HEAD)" ]] || exit 1
-          if [[ "$MARKETING_VERSION" == 1.12.6 || "$MARKETING_VERSION" == 1.12.7 ]]; then
+          if [[ "$MARKETING_VERSION" == 1.12.6 || "$MARKETING_VERSION" == 1.12.7 || "$MARKETING_VERSION" == 1.12.8 || "$MARKETING_VERSION" == 1.12.9 || "$MARKETING_VERSION" == 1.13.0 ]]; then
             case "$MARKETING_VERSION:$BUILD_NUMBER" in
-              1.12.7:202612232145|1.12.6:202612232045)
+              1.13.0:202612261830)
+                release_tree=ec8d258f3595d86d229d531b32d7cb0f3c92873c ;;
+              1.13.0:202612261730)
+                release_tree=147899a672c500379c816592523eb5f82b57a388 ;;
+              1.13.0:202612261300)
+                release_tree=260499c39ef543fb8a29941251be8cca81a9d544 ;;
+              1.13.0:202612261100)
+                release_tree=9d062ca9a2e285719827078a6e1eb6f50721f95e ;;
+              1.13.0:202612260500)
+                release_tree=119244a2e5278bd6c4c29223ee83aad312352be1 ;;
+              1.13.0:202612260300)
+                release_tree=e9dfb7aa329ebe71117ff84d0e9e913dcf26bffd ;;
+              1.12.9:202612250100)
+                release_tree=0231fed281319d1e4b3e6c17238c66f3d5e7abe7 ;;
+              1.12.8:202612241450|1.12.7:202612232145|1.12.6:202612232045)
                 release_tree=72d38f8a174c7c36caf9d10c01ce1fde8cd9dd9e ;;
               1.12.6:202612231015)
                 release_tree=bb1daaebd0c8cc5a8af1ad93a06482282ab80e44 ;;
@@ -77,7 +91,7 @@ jobs:
             [[ "$match" == "$GITHUB_RUN_ID:$EXPECTED_SHA" ]] || exit 1
           else
             [[ "$MARKETING_VERSION" == 1.12.5 && "$GITHUB_REF" != refs/tags/r02-internal-* && "$GITHUB_REF" != refs/tags/r02-store-* &&
-               "$BUILD_NUMBER" != 202612220901 && "$BUILD_NUMBER" != 202612221306 && "$BUILD_NUMBER" != 202612221352 && "$BUILD_NUMBER" != 202612221707 && "$BUILD_NUMBER" != 202612221835 && "$BUILD_NUMBER" != 202612222055 && "$BUILD_NUMBER" != 202612230730 && "$BUILD_NUMBER" != 202612231015 && "$BUILD_NUMBER" != 202612231345 && "$BUILD_NUMBER" != 202612231730 && "$BUILD_NUMBER" != 202612231920 && "$BUILD_NUMBER" != 202612232015 && "$BUILD_NUMBER" != 202612232045 && "$BUILD_NUMBER" != 202612232145 ]] || exit 1
+               "$BUILD_NUMBER" != 202612220901 && "$BUILD_NUMBER" != 202612221306 && "$BUILD_NUMBER" != 202612221352 && "$BUILD_NUMBER" != 202612221707 && "$BUILD_NUMBER" != 202612221835 && "$BUILD_NUMBER" != 202612222055 && "$BUILD_NUMBER" != 202612230730 && "$BUILD_NUMBER" != 202612231015 && "$BUILD_NUMBER" != 202612231345 && "$BUILD_NUMBER" != 202612231730 && "$BUILD_NUMBER" != 202612231920 && "$BUILD_NUMBER" != 202612232015 && "$BUILD_NUMBER" != 202612232045 && "$BUILD_NUMBER" != 202612232145 && "$BUILD_NUMBER" != 202612241450 && "$BUILD_NUMBER" != 202612250100 && "$BUILD_NUMBER" != 202612260300 && "$BUILD_NUMBER" != 202612260500 && "$BUILD_NUMBER" != 202612261830 && "$BUILD_NUMBER" != 202612261730 && "$BUILD_NUMBER" != 202612261300 && "$BUILD_NUMBER" != 202612261100 ]] || exit 1
           fi
           [[ "$BUILD_NUMBER" =~ ^[0-9]{12}$ ]] || exit 1
           [[ "$BUILD_NUMBER" > "202612192034" ]] || exit 1
@@ -115,7 +129,7 @@ jobs:
         run: |
           set -o pipefail
           echo "Archiving Anicca ${MARKETING_VERSION} (build ${BUILD_NUMBER})"
-          if [[ "$MARKETING_VERSION" == 1.12.6 || "$MARKETING_VERSION" == 1.12.7 ]]; then
+          if [[ "$MARKETING_VERSION" == 1.12.6 || "$MARKETING_VERSION" == 1.12.7 || "$MARKETING_VERSION" == 1.12.8 || "$MARKETING_VERSION" == 1.12.9 || "$MARKETING_VERSION" == 1.13.0 ]]; then
             # Preserve target entitlements without requesting a development certificate.
             signing=(CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES)
             if [[ "$MARKETING_VERSION" == 1.12.6 && "$BUILD_NUMBER" == 202612232045 && "$GITHUB_REF" == refs/tags/r02-internal-1.12.6-202612232045 ]]; then
@@ -159,7 +173,7 @@ jobs:
           </dict>
           </plist>
           PLIST
-          if [[ "$MARKETING_VERSION" == 1.12.6 || "$MARKETING_VERSION" == 1.12.7 ]]; then
+          if [[ "$MARKETING_VERSION" == 1.12.6 || "$MARKETING_VERSION" == 1.12.7 || "$MARKETING_VERSION" == 1.12.8 || "$MARKETING_VERSION" == 1.12.9 || "$MARKETING_VERSION" == 1.13.0 ]]; then
             set -eu
             help=$(xcodebuild -help 2>&1)
             grep -Eq '^[[:space:]]*testFlightInternalTestingOnly[[:space:]]*:[[:space:]]*Bool' <<<"$help" || exit 1
@@ -169,7 +183,7 @@ jobs:
             cdhash=$(codesign --display --verbose=4 "${apps[0]}" 2>&1 | sed -n 's/^CDHash=//p')
             [[ "$cdhash" =~ ^[a-f0-9]{40}$ ]] || exit 1
             echo "$cdhash" > build/archive.cdhash
-            if [[ "$BUILD_NUMBER" != 202612231015 && "$BUILD_NUMBER" != 202612232145 ]]; then
+            if [[ "$BUILD_NUMBER" != 202612231015 && "$BUILD_NUMBER" != 202612232145 && "$BUILD_NUMBER" != 202612241450 && "$BUILD_NUMBER" != 202612250100 && "$BUILD_NUMBER" != 202612260300 && "$BUILD_NUMBER" != 202612260500 && "$BUILD_NUMBER" != 202612261830 && "$BUILD_NUMBER" != 202612261730 && "$BUILD_NUMBER" != 202612261300 && "$BUILD_NUMBER" != 202612261100 ]]; then
               plutil -insert testFlightInternalTestingOnly -bool YES build/ExportOptions.CI.plist
             fi
             plutil -insert manageAppVersionAndBuildNumber -bool NO build/ExportOptions.CI.plist
@@ -190,7 +204,7 @@ jobs:
 
       - name: Upload to TestFlight
         env:
-          GH_TOKEN: ${{ (inputs.qa_build_number == '202612232145' || inputs.qa_build_number == '202612231015' || inputs.qa_build_number == '202612232045') && github.token || '' }}
+          GH_TOKEN: ${{ (inputs.qa_build_number == '202612261830' || inputs.qa_build_number == '202612261730' || inputs.qa_build_number == '202612261300' || inputs.qa_build_number == '202612261100' || inputs.qa_build_number == '202612260500' || inputs.qa_build_number == '202612260300' || inputs.qa_build_number == '202612250100' || inputs.qa_build_number == '202612241450' || inputs.qa_build_number == '202612232145' || inputs.qa_build_number == '202612231015' || inputs.qa_build_number == '202612232045') && github.token || '' }}
           ANICCA_RELEASE_PROFILE_SHA256: ${{ secrets.ANICCA_RELEASE_PROFILE_SHA256 }}
         run: |
           set -euo pipefail
@@ -200,7 +214,7 @@ jobs:
           [[ ${#ipas[@]} == 1 ]] || { echo "Expected exactly one IPA"; exit 1; }
           IPA="${ipas[0]}"
           [[ -f "$IPA" && ! -L "$IPA" ]] || exit 1
-          if [[ "$BUILD_NUMBER" == 202612231015 || "$BUILD_NUMBER" == 202612232145 ]]; then
+          if [[ "$BUILD_NUMBER" == 202612231015 || "$BUILD_NUMBER" == 202612232145 || "$BUILD_NUMBER" == 202612241450 || "$BUILD_NUMBER" == 202612250100 || "$BUILD_NUMBER" == 202612260300 || "$BUILD_NUMBER" == 202612260500 || "$BUILD_NUMBER" == 202612261830 || "$BUILD_NUMBER" == 202612261730 || "$BUILD_NUMBER" == 202612261300 || "$BUILD_NUMBER" == 202612261100 ]]; then
             inspected=$(shasum -a 256 "$IPA")
           fi
           python3 - "$IPA" <<'PYTHON'
@@ -224,7 +238,7 @@ jobs:
           profile = hashlib.sha256("\0".join(v.strip() for v in values).encode()).hexdigest()
           if not hmac.compare_digest(profile, os.environ.get("ANICCA_RELEASE_PROFILE_SHA256", "")):
               sys.exit("Unverified RevenueCat release profile")
-          if expected["CFBundleShortVersionString"] in ("1.12.6", "1.12.7"):
+          if expected["CFBundleShortVersionString"] in ("1.12.6", "1.12.7", "1.12.8", "1.12.9", "1.13.0"):
               from pathlib import Path
               app, = Path("build/aniccaios.xcarchive/Products/Applications").glob("*.app")
               source = plistlib.loads((app / "Info.plist").read_bytes())
@@ -266,7 +280,7 @@ jobs:
                   if remaining:
                       sys.exit("Missing signed extension")
               options = plistlib.loads(Path("build/ExportOptions.CI.plist").read_bytes())
-              store = expected["CFBundleVersion"] in ("202612231015", "202612232145")
+              store = expected["CFBundleVersion"] in ("202612231015", "202612232145", "202612241450", "202612250100", "202612260300", "202612260500", "202612261100", "202612261300", "202612261730", "202612261830")
               audience_ok = ("testFlightInternalTestingOnly" not in options if store
                              else options.get("testFlightInternalTestingOnly") is True)
               if (not audience_ok
@@ -279,9 +293,23 @@ jobs:
           PYTHON
           unset ANICCA_RELEASE_PROFILE_SHA256
           echo "Verified $EXPECTED_SHA version $MARKETING_VERSION build $BUILD_NUMBER"
-          if [[ "$MARKETING_VERSION" == 1.12.6 || "$MARKETING_VERSION" == 1.12.7 ]]; then
+          if [[ "$MARKETING_VERSION" == 1.12.6 || "$MARKETING_VERSION" == 1.12.7 || "$MARKETING_VERSION" == 1.12.8 || "$MARKETING_VERSION" == 1.12.9 || "$MARKETING_VERSION" == 1.13.0 ]]; then
             case "$MARKETING_VERSION:$BUILD_NUMBER" in
-              1.12.7:202612232145|1.12.6:202612232045)
+              1.13.0:202612261830)
+                release_tree=ec8d258f3595d86d229d531b32d7cb0f3c92873c ;;
+              1.13.0:202612261730)
+                release_tree=147899a672c500379c816592523eb5f82b57a388 ;;
+              1.13.0:202612261300)
+                release_tree=260499c39ef543fb8a29941251be8cca81a9d544 ;;
+              1.13.0:202612261100)
+                release_tree=9d062ca9a2e285719827078a6e1eb6f50721f95e ;;
+              1.13.0:202612260500)
+                release_tree=119244a2e5278bd6c4c29223ee83aad312352be1 ;;
+              1.13.0:202612260300)
+                release_tree=e9dfb7aa329ebe71117ff84d0e9e913dcf26bffd ;;
+              1.12.9:202612250100)
+                release_tree=0231fed281319d1e4b3e6c17238c66f3d5e7abe7 ;;
+              1.12.8:202612241450|1.12.7:202612232145|1.12.6:202612232045)
                 release_tree=72d38f8a174c7c36caf9d10c01ce1fde8cd9dd9e ;;
               1.12.6:202612231015)
                 release_tree=bb1daaebd0c8cc5a8af1ad93a06482282ab80e44 ;;
@@ -426,7 +454,7 @@ jobs:
             exit 0
           fi
           [[ "$MARKETING_VERSION" == 1.12.5 && "$GITHUB_REF" != refs/tags/r02-internal-* && "$GITHUB_REF" != refs/tags/r02-store-* &&
-             "$BUILD_NUMBER" != 202612220901 && "$BUILD_NUMBER" != 202612221306 && "$BUILD_NUMBER" != 202612221352 && "$BUILD_NUMBER" != 202612221707 && "$BUILD_NUMBER" != 202612221835 && "$BUILD_NUMBER" != 202612222055 && "$BUILD_NUMBER" != 202612230730 && "$BUILD_NUMBER" != 202612231015 && "$BUILD_NUMBER" != 202612231345 && "$BUILD_NUMBER" != 202612231730 && "$BUILD_NUMBER" != 202612231920 && "$BUILD_NUMBER" != 202612232015 && "$BUILD_NUMBER" != 202612232045 && "$BUILD_NUMBER" != 202612232145 ]] || exit 1
+             "$BUILD_NUMBER" != 202612220901 && "$BUILD_NUMBER" != 202612221306 && "$BUILD_NUMBER" != 202612221352 && "$BUILD_NUMBER" != 202612221707 && "$BUILD_NUMBER" != 202612221835 && "$BUILD_NUMBER" != 202612222055 && "$BUILD_NUMBER" != 202612230730 && "$BUILD_NUMBER" != 202612231015 && "$BUILD_NUMBER" != 202612231345 && "$BUILD_NUMBER" != 202612231730 && "$BUILD_NUMBER" != 202612231920 && "$BUILD_NUMBER" != 202612232015 && "$BUILD_NUMBER" != 202612232045 && "$BUILD_NUMBER" != 202612232145 && "$BUILD_NUMBER" != 202612241450 && "$BUILD_NUMBER" != 202612250100 && "$BUILD_NUMBER" != 202612260300 && "$BUILD_NUMBER" != 202612260500 && "$BUILD_NUMBER" != 202612261830 && "$BUILD_NUMBER" != 202612261730 && "$BUILD_NUMBER" != 202612261300 && "$BUILD_NUMBER" != 202612261100 ]] || exit 1
           shasum -a 256 "$IPA"
           xcrun altool --upload-app -f "$IPA" -t ios \
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
