@@ -1,7 +1,9 @@
 name: Anicca v13 live-app capture
 
-# Screenshots of the live app's v13 flow (onboarding -> real RevenueCat paywall -> chat).
-# No purchase is made. Runs on workflow_dispatch, or on a push that touches this file / the flow.
+# QA-only r5: same frozen 1.13.0 app (subtree 119244a2), same r4 probe patch on the test source
+# at run time. The only change: after the capture script, the test run log's PROBE lines are
+# appended to capture.log (which is uploaded) so the probe result from r4 becomes readable.
+# ja only (the r4 failure was identical in en). App code and PR #10369 untouched.
 on:
   workflow_dispatch:
     inputs:
@@ -63,11 +65,18 @@ jobs:
           set -o pipefail
           sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
           for c in Production Staging; do cp Configs/$c.xcconfig.example Configs/$c.xcconfig; done
-          scripts/capture-offline-screens.sh ja,en 2>&1 | tee capture.log
+          code=0
+          scripts/capture-offline-screens.sh ja 2>&1 | tee capture.log || code=$?
+          for f in "${RUNNER_TEMP:-/tmp}"/offline-screens.*/*/run.log; do
+            [ -f "$f" ] || continue
+            echo "=== run.log: $f" >> capture.log
+            grep -a -E "PROBE|Test Case|elder-|OfflineScreens" "$f" | tail -n 400 >> capture.log || true
+          done
+          exit "$code"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: offline-screens-1.13.0
+          name: offline-screens-1.13.0-r5
           path: |
             apps/mobile/anicca-ios/capture.log
             apps/mobile/anicca-ios/listing-offline/
