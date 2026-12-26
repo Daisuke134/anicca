@@ -287,7 +287,7 @@ enum ReminderPlanner {
         let content = UNMutableNotificationContent()
         content.title = L10n.t("アニッチャ", "Anicca")
         content.body = word.text
-        content.sound = .default
+        content.sound = bellSound
         content.categoryIdentifier = bellCategory
         let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
         // DecisionRecorder がこのIDを配信ごとの識別子として使う。同じ時刻でも端末間で共有しない。
@@ -295,6 +295,8 @@ enum ReminderPlanner {
         return UNNotificationRequest(identifier: id, content: content, trigger: trigger)
     }
 
+    /// 長老の鐘。
+    static let bellSound = UNNotificationSound(named: UNNotificationSoundName("elder_bell.caf"))
     static let bellCategory = "ELDER_BELL"
     enum BellAction: String { case noticed = "ELDER_NOTICED", later = "ELDER_LATER" }
 
@@ -304,10 +306,12 @@ enum ReminderPlanner {
             guard away.day >= firstDay, let line = ElderScript.lines[away.id],
                   let day = calendar.date(byAdding: .day, value: away.day, to: now),
                   let fire = calendar.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: day) else { return nil }
-            let word = DailyWord(id: line.id, theme: "away", ref: line.ref, ja: line.ja, en: line.en,
-                                 es: line.es, fr: line.fr, de: line.de, ptBR: line.ptBR)
-            return (fire, request(for: fire, calendar: calendar, word: word))
+            return (fire, request(for: fire, calendar: calendar, word: word(line, theme: "away")))
         }
+    }
+
+    private static func word(_ line: ElderLine, theme: String) -> DailyWord {
+        DailyWord(id: line.id, theme: theme, ref: line.ref, ja: line.ja, en: line.en, es: line.es, fr: line.fr, de: line.de, ptBR: line.ptBR)
     }
 
     /// 通知のボタン。「いま、気づいた」はアプリを開かずに記録し、「あとで」は一時間後にもう一度鳴らす。
@@ -401,12 +405,20 @@ enum ReminderPlanner {
                                        minutes: words.minutes, days: bellDays)
             plan.save(for: owner)
             let seed = DailyWordPlan.seed(for: owner)
-            let bells: [(Date, UNNotificationRequest)] = dates.compactMap { fire in
-                words.word(at: fire, calendar: calendar, seed: seed).map { (fire, request(for: fire, calendar: calendar, word: $0)) }
-            }
+            // 時刻を自分で決めた人にも、来ない日の声かけは届ける。同じ時刻の鐘は、声かけに替える。
             let calls: [(Date, UNNotificationRequest)] = authorized && !plan.paused && count > 0
-                ? awayRequests(after: now, from: bellDays, minute: words.minutes.first ?? 480, calendar: calendar) : []
-            let planned = bells + calls
+                ? awayRequests(after: now, from: chosen == nil ? bellDays : 0, minute: words.minutes.first ?? 480, calendar: calendar) : []
+            let bells: [(Date, UNNotificationRequest)] = dates.compactMap { fire in
+                guard !calls.contains(where: { $0.0 == fire }) else { return nil }
+                let minute = calendar.component(.hour, from: fire) * 60 + calendar.component(.minute, from: fire)
+                let noon = chosen == nil && minute != words.minutes.first && minute != words.minutes.last
+                let day = Int((calendar.startOfDay(for: fire).timeIntervalSinceReferenceDate / 86_400).rounded())
+                let bell = noon ? ElderPath.noonBell(day: day, place: memory.place).flatMap { ElderScript.lines[$0] } : nil
+                return (bell.map { word($0, theme: "bell") } ?? words.word(at: fire, calendar: calendar, seed: seed))
+                    .map { (fire, request(for: fire, calendar: calendar, word: $0)) }
+            }
+            // iPhoneが預かる予約は64まで。あふれると、来ない日の声かけが消える。
+            let planned = bells.prefix(55) + calls
             let requests = planned.map { $0.1 }
             activeRequests = requests
             let activeIDs = requests.map(\.identifier)

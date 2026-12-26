@@ -1,9 +1,16 @@
 [
  {
   "scene": "はじめて開く",
-  "what": "長老が横から歩いて入ってくる",
+  "what": "声と鐘あり・音なしを、最初に選ぶ",
   "file": "V13/Elder/ElderFirstMinuteView.swift",
-  "proof": "walksIn: true",
+  "proof": "case .start:\n                ElderStart",
+  "picture": "00-start"
+ },
+ {
+  "scene": "はじめて開く",
+  "what": "長老がその場でひと跳ねして出てくる",
+  "file": "V13/Elder/ElderFirstMinuteView.swift",
+  "proof": "hopsIn: true",
   "picture": "01-welcome"
  },
  {

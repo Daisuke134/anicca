@@ -4,7 +4,7 @@ import UIKit
 /// ホーム。長老が、いまの時刻と今日の記録を見て、することを一つだけ渡す。
 struct ElderRoomView: View {
     private enum Act: Equatable {
-        case first, back, hundred, vessels, place, ten, stay, path, month
+        case first, back, hundred, vessels, place, ten, stay, joined, path, month
         case renew(trial: Bool)
         case sermon(String), sit(ElderPath.Sit), deed, mirror, jar(dropping: Bool), hard, learned
     }
@@ -43,7 +43,7 @@ struct ElderRoomView: View {
         }
         .fullScreenCover(isPresented: $showPlans) {
             // 選ぶ、比べる、知らせる日、値段。どこから開いても同じ順（2026-12-25 成田さん）
-            PaywallFlowContainer(onPurchaseSuccess: { _ in showPlans = false }, onDismiss: { showPlans = false },
+            PaywallFlowContainer(onPurchaseSuccess: { _ in leavePlans(.joined) }, onDismiss: { leavePlans(.stay) },
                                  flowID: "v13-elder", plansFirst: false)
         }
     }
@@ -67,9 +67,14 @@ struct ElderRoomView: View {
         }
     }
 
+    /// 通知の文が台本にあれば、その声と顔で迎える。
+    private var openedID: String? {
+        opened.flatMap { word in ElderScript.lines.keys.first { !$0.hasPrefix("ui.") && ElderScript.text($0) == word } }
+    }
+
     private var home: some View {
-        ElderStage(scene: ElderScene(hour: hour), face: opened == nil ? ElderScript.lines[homeLine]?.face ?? "happy" : "happy",
-                   text: opened ?? ElderScript.text(homeLine), speaker: false, joy: noticed ? ElderJoy(tile: 0) : nil, walksIn: true) {
+        ElderStage(scene: ElderScene(hour: hour), face: ElderScript.lines[opened == nil ? homeLine : openedID ?? ""]?.face ?? "happy",
+                   text: opened ?? ElderScript.text(homeLine), speaker: false, joy: noticed ? ElderJoy(tile: 0) : nil, hopsIn: true) {
             VStack(spacing: AstryxTokens.space.s3) {
                 topBar
                 tracker
@@ -79,8 +84,12 @@ struct ElderRoomView: View {
         } footer: {
             VStack(spacing: AstryxTokens.space.s4) {
                 mainButton
+                if hour < 12, opened == nil, !noticed, record.memory.sermonDay == ElderRecord.dayKey() {
+                    Button(ui("again")) { act = .sermon(ElderPath.sermon(heard: max(0, record.memory.sermonsHeard - 1), worry: record.memory.worry)) }
+                        .buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-again")
+                }
                 HStack(spacing: AstryxTokens.space.s2) {
-                    Button { act = .jar(dropping: false) } label: { Label(ui("jar"), systemImage: "drop.fill") }
+                    Button { act = .jar(dropping: false) } label: { Label(jarLabel, systemImage: "drop.fill") }
                         .accessibilityIdentifier("elder-jar")
                     Button(ui("hardnow")) { act = .hard }
                         .accessibilityIdentifier("elder-hard")
@@ -91,10 +100,19 @@ struct ElderRoomView: View {
         .task(id: homeLine + (opened ?? "")) {
             // 開いた瞬間に声が出て驚かせないよう、一呼吸おく。
             try? await Task.sleep(nanoseconds: 600_000_000)
-            guard !Task.isCancelled, act == nil, opened == nil else { return }
+            guard !Task.isCancelled, act == nil else { return }
+            if opened != nil {
+                if let openedID { ElderVoice.shared.say(openedID) }
+                return
+            }
             ElderVoice.shared.say(homeLine)
             if !noticed { V13Analytics.offered(offer.rawValue) }
         }
+    }
+
+    private var jarLabel: String {
+        let days = record.progress.practiceDays
+        return days == 0 ? ui("jar") : "\(ui("jar")) \(L10n.lang == "ja" ? dayCount(days) : "\(days)")"
     }
 
     private var topBar: some View {
@@ -148,8 +166,7 @@ struct ElderRoomView: View {
     private func notice() {
         record.notice()
         V13Analytics.practiced(.aware)
-        UIImpactFeedbackGenerator(style: .soft).impactOccurred()
-        ElderVoice.shared.drop()
+        ElderVoice.shared.bell()
         opened = nil
         noticed = true
     }
@@ -162,15 +179,20 @@ struct ElderRoomView: View {
             ElderFirstMinuteView(record: record) { finish() }
         case .back:
             ElderTalk(ids: ElderScript.ids("return"), button: ui("next")) { finish() }
+                .onAppear { ElderVoice.shared.bell() }
         case .hundred:
-            ElderTalk(ids: ElderScript.ids("hundred"), button: ui("next")) {
+            ElderTalk(ids: ElderScript.ids("hundred"), button: ui("next"), onDone: {
                 record.remember { $0.greetedHundred = true }
                 self.act = .vessels
-            }
+            }, joy: ElderJoy())
+            .onAppear { ElderVoice.shared.bell() }
         case .vessels:
             VesselsView(days: record.progress.practiceDays, onDone: finish)
         case .stay:
             ElderTalk(ids: ["offer.stay"], button: ui("next"), onDone: finish)
+        case .joined:
+            ElderTalk(ids: ["renew.on"], button: ui("next"), onDone: finish, joy: ElderJoy())
+                .onAppear { ElderVoice.shared.bell() }
         case .path:
             PathView(step: ElderPath.pathStep(days: record.memory.sitDays, level: record.memory.level), onDone: afterPractice)
         case .month:
@@ -188,7 +210,7 @@ struct ElderRoomView: View {
                 if wantsDeep { finish(); deepen() } else { self.act = .stay }
             }
         case .sermon(let name):
-            SermonView(record: record, name: name) { self.act = .jar(dropping: false) } onSit: { self.act = .sit(plan) }
+            SermonView(record: record, name: name, onDone: finish)
         case .sit(let plan):
             ElderSitView(plan: plan, record: record, onDeep: {
                 finish()
@@ -245,10 +267,19 @@ struct ElderRoomView: View {
         showPlans = true
     }
 
+    private func leavePlans(_ next: Act) {
+        guard showPlans else { return }
+        showPlans = false
+        act = next
+    }
+
     private func readOpenedWord() {
         guard let word = ReminderPlanner.openedWord else { return }
-        // 座っている人を、鐘の文で中断しない。
+        // 一度見せたら消す。残すと、アプリへ戻るたびに同じ文が出る。
+        ReminderPlanner.openedWord = nil
+        // 座っている人と、久しぶりに帰ってきた人を、鐘の文で中断しない。
         if case .sit = act { return }
+        if act == .back { return }
         act = nil
         noticed = false
         opened = word
@@ -261,6 +292,7 @@ struct ElderRoomView: View {
         DecisionRecorder.shared.flushSoon() // 前の版で出した撤回を、サーバーへ届ける
         readOpenedWord()
         let missed = record.arrive()
+        if missed >= 3 { opened = nil }
         guard act == nil, opened == nil else { return }
         #if DEBUG || ELDER_SCENES
         // 何日も先に出る場面を、通しテストで写真に撮るための入口。製品には入らない。
@@ -285,7 +317,7 @@ struct ElderRoomView: View {
             act = .back
         } else if let trial = RenewalNotice.due() {
             act = .renew(trial: trial)
-        } else if day >= 100, !memory.greetedHundred {
+        } else if record.progress.practiceDays >= 100, !memory.greetedHundred {
             act = .hundred
         } else if day >= 2, memory.place == nil, memory.level != nil {
             act = .place
@@ -297,6 +329,12 @@ struct ElderRoomView: View {
             act = .month
         }
     }
+}
+
+/// 「8日」のような、日の数。
+func dayCount(_ days: Int) -> String {
+    L10n.t6(ja: "\(days)日", en: days == 1 ? "1 day" : "\(days) days", es: days == 1 ? "1 día" : "\(days) días", fr: days == 1 ? "1 jour" : "\(days) jours",
+            de: days == 1 ? "1 Tag" : "\(days) Tage", ptBR: days == 1 ? "1 dia" : "\(days) dias")
 }
 
 /// 今日の四つ。ホームでは、押せばその修行に入れる。
@@ -342,45 +380,31 @@ struct ElderTracker: View {
     }
 }
 
-/// 朝の説法。話のあと、今日の戒を一つ渡す。
+/// 朝の説法。話の終わりに、今日の戒を一つ、声で渡す。
 private struct SermonView: View {
     @ObservedObject var record: ElderRecord
     let name: String
     let onDone: () -> Void
-    let onSit: () -> Void
-    @State private var finished = false
-
-    private var lines: [String] { ElderScript.ids("sermon." + name) }
 
     var body: some View {
-        if finished {
-            let precept = ElderPath.precept(heard: record.memory.sermonsHeard, hard: record.memory.hardPrecept)
-            ElderPanel(title: ui("d.today")) {
-                ElderCard(title: ElderScript.lines[lines.last ?? ""]?.ref ?? "", detail: ElderScript.text(lines.last ?? ""))
-                ElderCard(title: L10n.t6(ja: "今日の戒", en: "Today’s precept", es: "El precepto de hoy", fr: "Le précepte du jour", de: "Der Vorsatz für heute", ptBR: "O preceito de hoje"),
-                          detail: ui("s." + precept), lit: true)
-            } footer: {
-                Button(ui("later"), action: onDone).buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-later")
-                Button(ui("sit"), action: onSit).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-next")
-            }
-        } else {
-            ElderTalk(ids: lines, glasses: name == "glass" ? glasses : [], button: ui("next")) {
-                let key = ElderRecord.dayKey()
-                if record.memory.sermonDay != key {
-                    record.remember {
-                        $0.sermonDay = key
-                        $0.sermonsHeard += 1
-                    }
-                    V13Analytics.practiced(.sermon)
+        let lines = ElderScript.ids("sermon." + name)
+        let precept = ElderPath.precept(heard: record.memory.sermonsHeard, hard: record.memory.hardPrecept)
+        ElderTalk(ids: lines + ["precept." + precept], glasses: name == "glass" ? glasses : [], button: ui("next"), onDone: {
+            let key = ElderRecord.dayKey()
+            if record.memory.sermonDay != key {
+                record.remember {
+                    $0.sermonDay = key
+                    $0.sermonsHeard += 1
                 }
-                finished = true
+                V13Analytics.practiced(.sermon)
             }
-        }
+            onDone()
+        }, endNote: ElderScript.lines[lines.last ?? ""]?.ref)
     }
 
     /// コップの話だけ、話に合わせて器がひび割れ、割れる。「使いなさい」で、また手に戻る。
     private var glasses: [Int] {
-        [1, 1, 2, 3, 3, 3, 1, 1, 1]
+        [1, 1, 2, 2, 3, 3, 1, 1, 1]
     }
 }
 
@@ -414,7 +438,7 @@ private struct TenView: View {
 
     private var days: some View {
         ElderPanel(title: ui("d.ten"), text: ElderScript.text("offer.ten")) {
-            ElderCard(title: ui("d.tendays"), detail: "\(record.progress.practiceDays)")
+            ElderCard(title: ui("d.tendays"), detail: dayCount(record.progress.practiceDays))
             ElderCard(title: ui("d.tenmin"), detail: "\(record.progress.totalMinutes ?? 0)")
             ElderCard(title: ui("d.tenaware"), detail: "\(record.days.values.reduce(0) { $0 + ($1.aware ?? 0) })")
             if let worry = record.memory.worry {
@@ -475,7 +499,7 @@ private struct VesselsView: View {
         ElderPanel(title: ui("vessels"), text: ElderScript.text("hundred.sea")) {
             ForEach(Array(["7", "100", "300", "1000", ui("nocount")].enumerated()), id: \.offset) { index, size in
                 let here = index == ElderPath.vessel(days: days)
-                ElderCard(title: ui("v.\(index + 1)"), detail: size + (here ? "  " + ui("here") : ""), lit: here)
+                ElderCard(title: ui("v.\(index + 1)"), detail: (Int(size).map(dayCount) ?? size) + (here ? "  " + ui("here") : ""), lit: here)
             }
         } footer: {
             Button(ui("next"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-next")
@@ -551,7 +575,7 @@ private struct RenewView: View {
         case nil:
             ElderPanel(title: ui("renew.ask"), text: ElderScript.text(line)) {
                 if !trial {
-                    ElderCard(title: ui("d.tendays"), detail: "\(record.progress.practiceDays)")
+                    ElderCard(title: ui("d.tendays"), detail: dayCount(record.progress.practiceDays))
                     ElderCard(title: ui("d.tenmin"), detail: "\(record.progress.totalMinutes ?? 0)")
                 }
             } footer: {

@@ -19,13 +19,15 @@ struct ElderStage<Center: View, Footer: View>: View {
     var speaker = true
     /// 修行がひとつできた時だけ渡す。
     var joy: ElderJoy?
-    /// 開いてすぐの時と、鐘から来た時は、長老が横から歩いて入ってくる。
-    var walksIn = false
+    /// 開いてすぐの時と、鐘から来た時は、長老がその場でひと跳ねして出てくる。
+    var hopsIn = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var drift = false
     @State private var arrived = false
     @ViewBuilder var center: Center
     @ViewBuilder var footer: Footer
+
+    private var lands: Bool { hopsIn && !arrived && !reduceMotion }
 
     var body: some View {
         GeometryReader { space in
@@ -50,17 +52,17 @@ struct ElderStage<Center: View, Footer: View>: View {
                         center
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                         HStack(alignment: .bottom, spacing: AstryxTokens.space.s2) {
-                            if glass > 0 {
-                                ElderGlass(state: glass).frame(width: space.size.width * 0.3)
-                            }
                             ZStack {
                                 if let ring { ElderRing(progress: ring).padding(-AstryxTokens.space.s6) }
                                 ElderFace(face: face, deep: deep)
                             }
                             .frame(width: space.size.width * (glass > 0 ? 0.42 : 0.46))
-                            .offset(x: walksIn && !arrived && !reduceMotion ? -space.size.width : 0)
-                            .animation(.easeOut(duration: 1.1), value: arrived)
+                            .scaleEffect(x: lands ? 1.04 : 1, y: lands ? 0.88 : 1, anchor: .bottom)
+                            .animation(.spring(response: 0.5, dampingFraction: 0.35), value: arrived)
                             .onAppear { arrived = true }
+                            if glass > 0 {
+                                ElderGlass(state: glass).frame(width: space.size.width * 0.42)
+                            }
                         }
                         .animation(.easeInOut(duration: AstryxTokens.duration.medium), value: glass > 0)
                     }
@@ -93,8 +95,8 @@ struct ElderCount: View {
 
 extension ElderStage where Center == ElderCount {
     init(scene: ElderScene = .now, face: String, text: String, note: String? = nil, tag: String? = nil, steps: Int? = nil, deep: Bool = false,
-         glass: Int = 0, ring: Double? = nil, speaker: Bool = true, joy: ElderJoy? = nil, walksIn: Bool = false, @ViewBuilder footer: () -> Footer) {
-        self.init(scene: scene, face: face, text: text, note: note, tag: tag, steps: steps, deep: deep, glass: glass, ring: ring, speaker: speaker, joy: joy, walksIn: walksIn,
+         glass: Int = 0, ring: Double? = nil, speaker: Bool = true, joy: ElderJoy? = nil, hopsIn: Bool = false, @ViewBuilder footer: () -> Footer) {
+        self.init(scene: scene, face: face, text: text, note: note, tag: tag, steps: steps, deep: deep, glass: glass, ring: ring, speaker: speaker, joy: joy, hopsIn: hopsIn,
                   center: { ElderCount() }, footer: footer)
     }
 }
@@ -288,8 +290,10 @@ struct ElderTalk: View {
     /// 話し終わると、押さなくても次へ進む。画面を押せば、待たずに進む。
     var flows = false
     var joy: ElderJoy?
-    var walksIn = false
+    var hopsIn = false
     var steps: Int?
+    /// 最後の一行の下に出す、教えの出典。
+    var endNote: String?
     @State private var index = 0
     @State private var left = false
 
@@ -301,8 +305,8 @@ struct ElderTalk: View {
 
     var body: some View {
         ElderStage(scene: scene, face: ElderScript.lines[id]?.face ?? "happy", text: ElderScript.text(id),
-                   note: ids.count > 2 && !isLast ? "\(index + 1) / \(ids.count)" : nil, steps: steps,
-                   glass: glasses.indices.contains(index) ? glasses[index] : 0, joy: joy, walksIn: walksIn) {
+                   note: isLast ? endNote : ids.count > 2 ? "\(index + 1) / \(ids.count)" : nil, steps: steps,
+                   glass: glasses.indices.contains(index) ? glasses[index] : 0, joy: joy, hopsIn: hopsIn) {
             if goesOn {
                 Color.clear.frame(height: AstryxTokens.size.touch)
             } else if isLast {

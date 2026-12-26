@@ -4,7 +4,7 @@ import Combine
 import MediaPlayer
 import UIKit
 
-/// 長老の声。声は日本語と英語の一つだけ。ほかの言語と、まだ声のない文は、字だけで出す。
+/// 長老の声。声のない言語と、まだ声のない文は、字だけで出す。
 @MainActor
 final class ElderVoice: ObservableObject {
     static let shared = ElderVoice()
@@ -13,11 +13,13 @@ final class ElderVoice: ObservableObject {
     private var player: AVAudioPlayer?
     private var chime: AVAudioPlayer?
     private var lineID: String?
+    /// 声が出ている間だけ true。長老の体がゆれる。
+    @Published private(set) var speaking = false
 
     nonisolated static var isEnabled: Bool { UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true }
 
-    /// 声があるのは日本語と英語。
-    nonisolated static var speaks: Bool { ["ja", "en"].contains(L10n.lang) }
+    /// その言語の声が、アプリに入っているか。
+    nonisolated static let speaks = Bundle.main.url(forResource: "elder_\(L10n.lang)_first_hello", withExtension: "m4a") != nil
 
     nonisolated static func url(_ id: String) -> URL? {
         guard speaks else { return nil }
@@ -64,12 +66,18 @@ final class ElderVoice: ObservableObject {
         }
         player = sound
         start(sound)
+        speaking = true
+        Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(sound.duration * 1_000_000_000))
+            if self?.player === sound { self?.speaking = false }
+        }
         return max(sound.duration + 0.9, 2)
     }
 
     func hush() {
         player?.stop()
         player = nil
+        if speaking { speaking = false }
     }
 
     func bell() {
@@ -140,7 +148,10 @@ final class ElderSitting: ObservableObject {
             Task { @MainActor in self?.tick(time.seconds) }
         }
         observe()
+        // 「音なし」を選んだ人には、座る間も鳴らさない。時間と言葉はそのまま進む。
+        player.volume = ElderVoice.isEnabled ? 1 : 0
         player.play()
+        UIImpactFeedbackGenerator(style: .soft).impactOccurred()
         UIApplication.shared.isIdleTimerDisabled = true
         phase = .running
         announce()

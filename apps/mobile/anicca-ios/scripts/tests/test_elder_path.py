@@ -123,6 +123,15 @@ check(ElderPath.missed(from: "2026-12-31", to: "2027-01-01") == 0, "yesterday wa
 check(ElderPath.missed(from: "2026-12-28", to: "2027-01-01") == 3, "three days")
 check(ElderPath.missed(from: nil, to: "2027-01-01") == 0, "new person")
 
+// The noon bell asks one of its four questions every other day. The place someone spends the day in gets its own twice.
+check(ElderPath.noonBells.allSatisfy { lines[$0] != nil }, "noon bells exist")
+for place in [nil, "work", "school", "family", "alone"] as [String?] {
+    let turn = (0..<8).map { ElderPath.noonBell(day: $0, place: place) }
+    check(Set(turn.compactMap { $0 }).count == 4, "all four in eight days")
+    check((0..<8).allSatisfy { turn[$0] == nil || turn[$0] != turn[($0 + 1) % 8] }, "never the same two days in a row")
+    check(turn.compactMap { $0 }.count == (place == nil ? 4 : 5), "the place changes the bells")
+}
+
 // Only a bell nobody answers moves, and it stays inside the day.
 let quiet = Array(repeating: false, count: 5)
 check(ElderPath.shifted([480, 750, 1200], outcomes: [:]) == [480, 750, 1200], "unchanged")

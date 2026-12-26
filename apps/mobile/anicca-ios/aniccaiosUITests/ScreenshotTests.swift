@@ -17,6 +17,9 @@ enum ElderFirstMinute {
         func press(_ button: XCUIElement) {
             button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         }
+        // Nothing starts until the first screen is answered. The walk test has already answered it.
+        let start = app.buttons.matching(identifier: "elder-start-voice").firstMatch
+        if start.waitForExistence(timeout: 5) { press(start) }
         // The greeting, the breath and the first drop play by themselves, up to the first question.
         let worry = wait("elder-pick-none", 120)
         seen("worry")
@@ -276,6 +279,10 @@ final class OfflineScreensTests: XCTestCase {
         // First minute: two breaths, two answers, the path before any price
         XCTAssertTrue(element("elder-words").waitForExistence(timeout: 60), "The elder did not appear.")
         cancelStoreSignIn()
+        XCTAssertTrue(element("elder-start-quiet").exists, "The first screen has no silent start.")
+        shot("00-start")
+        tap("elder-start-voice")
+        XCTAssertTrue(element("elder-tile-aware").waitForExistence(timeout: 10), "The elder did not walk in.")
         shot("01-welcome")
         // The elder breathes, then the first drop is counted, with nothing tapped.
         let breath = app.staticTexts.matching(NSPredicate(
@@ -378,8 +385,9 @@ final class OfflineScreensTests: XCTestCase {
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "The elder's room did not return.")
         if element("elder-main").label == (lang == "ja" ? "聞く" : "Listen") {
             tap("elder-main")
-            let end = element("elder-later")
-            for _ in 0..<20 where !end.exists {
+            let end = element("elder-main")
+            XCTAssertTrue(element("elder-skip").waitForExistence(timeout: 10), "The sermon did not start.")
+            for _ in 0..<24 where !end.exists {
                 // The skip button turns into the next one when the elder stops speaking. Tap the place, not the button:
                 // a button that goes away in the middle of a tap fails the test.
                 if let frame = position(element("elder-next")) ?? position(element("elder-skip")) {
@@ -387,10 +395,7 @@ final class OfflineScreensTests: XCTestCase {
                 }
                 RunLoop.current.run(until: Date().addingTimeInterval(0.6))
             }
-            XCTAssertTrue(end.waitForExistence(timeout: 10), "The sermon did not reach its precept.")
-            tap("elder-later")
-            tap("elder-close")
-            XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "The sermon did not lead home.")
+            XCTAssertTrue(end.waitForExistence(timeout: 10), "The sermon did not lead home.")
         }
 
         // Scenes that come days or months later, opened directly (only the test build has this door)

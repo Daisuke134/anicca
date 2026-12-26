@@ -144,6 +144,7 @@ struct ElderFace: View {
             }
         .scaleEffect(x: breathing ? (deep ? 1.14 : 1.015) : 1, y: breathing ? (deep ? 1.14 : 0.985) : 1, anchor: .bottom)
         .animation(reduceMotion ? nil : .easeInOut(duration: deep ? Self.halfBreath : 3.6).repeatForever(autoreverses: true), value: breathing)
+        .modifier(ElderSway())
         .offset(y: lift)
         .task {
             // 置き場所が決まってから息を始める。同時だと、場所の移動までくり返して、長老が浮いて見える。
@@ -161,10 +162,25 @@ struct ElderFace: View {
     }
 }
 
+/// 声が出ている間だけ、体が小さくゆれる。
+struct ElderSway: ViewModifier {
+    @ObservedObject var voice = ElderVoice.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        let sways = voice.speaking && !reduceMotion
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !sways)) { time in
+            content.rotationEffect(.degrees(sways ? sin(time.date.timeIntervalSinceReferenceDate * 7) * 1.2 : 0), anchor: .bottom)
+        }
+    }
+}
+
 /// 修行がひとつできた時の動き。鐘の輪が広がり、しずくがはじけ、一滴が上の記録へ飛ぶ。
 struct ElderJoy: View {
     /// 飛んでいく先の記録。0から順に、気づき、瞑想、善行、五戒。nil なら飛ばない。
     var tile: Int?
+    /// 始まりの鐘と、途中でやめた時は、輪だけ。
+    var drops = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var out = false
     @State private var landed = false
@@ -176,7 +192,7 @@ struct ElderJoy: View {
                 Circle().stroke(ElderInk.words, lineWidth: 3).frame(width: 60, height: 60)
                     .scaleEffect(out ? 5 : 0.4).opacity(out ? 0 : 0.9).position(from)
                     .animation(.easeOut(duration: 1.8), value: out)
-                ForEach(0..<12, id: \.self) { i in
+                ForEach(0..<(drops ? 12 : 0), id: \.self) { i in
                     let angle = Double(i) / 12 * 2 * .pi, reach = Double(90 + i % 3 * 38)
                     Image(systemName: "drop.fill").foregroundStyle(ElderInk.water)
                         .offset(x: out ? cos(angle) * reach : 0, y: out ? sin(angle) * reach - 30 : 0)
