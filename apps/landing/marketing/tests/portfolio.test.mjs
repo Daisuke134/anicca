@@ -32,7 +32,7 @@ for(const [file,status] of [['products-en.html','Free'],['products.html','無料
  assert.ok(card.includes(status),'free availability is stated in the page locale');
  assert.ok(card.includes('href="/ai-monk-database"'),'card links to the public database route');
 });
-test('Articles stays reachable from every home and portfolio locale',()=>{
+test('primary nav exposes Articles on all home and portfolio locales',()=>{
  for(const file of ['en.html','ja.html','products-en.html','products.html']){
   const html=read(`pages/${file}`);
   assert.match(html,/<a\b[^>]*href="\/blog"[^>]*>(?:Articles|記事)</,file+' must link Articles');
