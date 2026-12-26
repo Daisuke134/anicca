@@ -51,6 +51,10 @@ for lang in "${languages[@]}"; do
     trap 'xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true; xcrun simctl delete "$udid" >/dev/null 2>&1 || true' EXIT
     xcrun simctl bootstatus "$udid" -b >/dev/null
     xcrun simctl status_bar "$udid" override --time '9:41' --batteryState charged --batteryLevel 100
+    # The opening minutes as a video: a still picture cannot show whether the motion plays.
+    xcrun simctl io "$udid" recordVideo --codec h264 "$run.mp4" >/dev/null 2>&1 &
+    video=$!
+    (sleep 420; kill -INT "$video" 2>/dev/null || true) >/dev/null 2>&1 &
     code=0
     TEST_RUNNER_ANICCA_SCREENS_LOCALE="$lang" xcodebuild test-without-building "${test_args[@]}" \
       -destination "platform=iOS Simulator,id=$udid" -resultBundlePath "$result" > "$run.log" 2>&1 || code=$?
@@ -58,6 +62,8 @@ for lang in "${languages[@]}"; do
     sed -nE 's@^.*ScreenshotTests\.swift:([0-9]+):.*error:.*@::error file=apps/mobile/anicca-ios/aniccaiosUITests/ScreenshotTests.swift,line=\1::Offline assertion@p' "$run.log"
     xcrun xcresulttool get test-results summary --path "$result" > "$run.json" 2>/dev/null || true
     xcrun xcresulttool export attachments --path "$result" --output-path "$run" >/dev/null 2>&1 || true
+    kill -INT "$video" 2>/dev/null || true
+    wait "$video" 2>/dev/null || true
     xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true
     xcrun simctl delete "$udid" >/dev/null 2>&1 || true
     trap - EXIT
@@ -66,5 +72,6 @@ for lang in "${languages[@]}"; do
     [[ $code != 0 && $pictures == 0 && $attempt == 1 ]] || break
   done
   python3 scripts/export-offline-screens.py "$run" "$out/$lang" "$run.json" "$code" || status=1
+  cp "$run.mp4" "$out/$lang/motion.mp4" 2>/dev/null || echo "::warning::No video for $lang"
 done
 exit "$status"

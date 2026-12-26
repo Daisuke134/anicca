@@ -1,0 +1,77 @@
+name: Anicca elder walk
+
+# Walks through the whole app like a person, on every pull request that changes a screen, and compares it with the
+# approved experience (scripts/tests/elder-checklist.json). Leaves every picture, and a video of the motion.
+# Nobody starts it. No server, no purchase, no secrets.
+on:
+  pull_request:
+    paths:
+      - 'apps/mobile/anicca-ios/aniccaios/**'
+      - 'apps/mobile/anicca-ios/aniccaiosUITests/ScreenshotTests.swift'
+      - 'apps/mobile/anicca-ios/scripts/*offline-screens*'
+      - 'apps/mobile/anicca-ios/scripts/tests/*elder*'
+      - '.github/workflows/anicca-elder-walk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: elder-walk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checklist:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: apps/mobile/anicca-ios
+      - run: |
+          python3 apps/mobile/anicca-ios/scripts/tests/test_elder_checklist.py
+          python3 apps/mobile/anicca-ios/scripts/tests/test_offline_screens.py
+
+  walk:
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [ja, en]
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/mobile/anicca-ios
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: apps/mobile/anicca-ios
+      - name: Walk through the whole app
+        run: |
+          set -o pipefail
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          for c in Production Staging; do cp Configs/$c.xcconfig.example Configs/$c.xcconfig; done
+          code=0
+          scripts/capture-offline-screens.sh ${{ matrix.lang }} 2>&1 | tee capture.log || code=$?
+          for f in "${RUNNER_TEMP:-/tmp}"/offline-screens.*/*.log; do
+            [ -f "$f" ] || continue
+            echo "=== $f" >> capture.log
+            case "$f" in
+              */build.log) grep -a -E "error:|error |failed" "$f" | tail -n 60 >> capture.log || true ;;
+              *) grep -a -E "Test Case|elder-|OfflineScreens" "$f" | tail -n 400 >> capture.log || true ;;
+            esac
+          done
+          grep -a -E "error:" capture.log | head -20 || true
+          exit "$code"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: elder-walk-${{ matrix.lang }}
+          path: |
+            apps/mobile/anicca-ios/capture.log
+            apps/mobile/anicca-ios/listing-offline/
+          if-no-files-found: warn
+          retention-days: 14
