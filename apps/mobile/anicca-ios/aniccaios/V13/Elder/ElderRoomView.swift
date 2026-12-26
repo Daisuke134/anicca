@@ -15,6 +15,7 @@ struct ElderRoomView: View {
     @State private var act: Act?
     @State private var opened: String?
     @State private var noticed = false
+    @State private var stoppedLine: String?
     /// 「もう五分」で同じ瞑想を続ける時、新しい一座として始めるための番号。
     @State private var sitting = 0
     @State private var showMenu = false
@@ -64,6 +65,7 @@ struct ElderRoomView: View {
     }
 
     private var homeLine: String {
+        if let stoppedLine { return stoppedLine }
         if noticed { return "home.aware.done" }
         switch offer {
         case .sermon: return "home.morning"
@@ -90,7 +92,7 @@ struct ElderRoomView: View {
         } footer: {
             VStack(spacing: AstryxTokens.space.s4) {
                 mainButton
-                if hour < 12, opened == nil, !noticed, record.memory.sermonDay == ElderRecord.dayKey() {
+                if hour < 12, opened == nil, !noticed, stoppedLine == nil, record.memory.sermonDay == ElderRecord.dayKey() {
                     Button(ui("again")) { act = .sermon(ElderPath.sermon(heard: max(0, record.memory.sermonsHeard - 1), worry: record.memory.worry)) }
                         .buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-again")
                 }
@@ -103,7 +105,8 @@ struct ElderRoomView: View {
                 .buttonStyle(ElderButtonStyle(faint: true))
             }
         }
-        .task(id: homeLine + (opened ?? "")) {
+        .task(id: stoppedLine == nil ? homeLine + (opened ?? "") : nil) {
+            guard stoppedLine == nil else { return }
             // 開いた瞬間に声が出て驚かせないよう、一呼吸おく。
             try? await Task.sleep(nanoseconds: 600_000_000)
             guard !Task.isCancelled, act == nil else { return }
@@ -143,8 +146,8 @@ struct ElderRoomView: View {
     @ViewBuilder private var mainButton: some View {
         if opened != nil {
             main(ui("aware")) { notice() }
-        } else if noticed {
-            main(ui("next")) { noticed = false }
+        } else if noticed || stoppedLine != nil {
+            main(ui("next")) { noticed = false; stoppedLine = nil }
         } else {
             switch offer {
             case .sermon: main(ui("listen")) { act = .sermon(ElderPath.sermon(heard: record.memory.sermonsHeard, worry: record.memory.worry)) }
@@ -174,6 +177,7 @@ struct ElderRoomView: View {
         V13Analytics.practiced(.aware)
         ElderVoice.shared.bell()
         opened = nil
+        stoppedLine = nil
         noticed = true
     }
 
@@ -252,6 +256,7 @@ struct ElderRoomView: View {
 
     private func finish() {
         ElderVoice.shared.hush()
+        stoppedLine = nil
         noticed = false
         opened = nil
         act = nil
@@ -270,9 +275,16 @@ struct ElderRoomView: View {
 
     /// 段が変わった時だけ、瞑想の道を見せる。途中でやめた日と、歩いた日には出さない。
     private func afterSit(_ sit: ElderPath.Sit, early: Bool) {
+        if early {
+            finish()
+            let line = sit.endLine(stopped: true, canContinue: false)
+            stoppedLine = line
+            ElderVoice.shared.prepareForReplay(line)
+            return
+        }
         let memory = record.memory
         let step = ElderPath.pathStep(days: memory.sitDays, level: memory.level)
-        guard !early, sit.kind != "walk", step > (memory.pathShown ?? -1) else { return afterPractice() }
+        guard sit.kind != "walk", step > (memory.pathShown ?? -1) else { return afterPractice() }
         record.remember { $0.pathShown = step }
         act = .path
     }
@@ -296,6 +308,7 @@ struct ElderRoomView: View {
         if act == .back { return }
         act = nil
         noticed = false
+        stoppedLine = nil
         opened = word
     }
 

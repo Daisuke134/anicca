@@ -192,6 +192,12 @@ enum ElderPath {
         let full: Int
         /// 「もう五分」で足した一座。続けて何度も聞かない。
         var more = false
+
+        func endLine(stopped: Bool, canContinue: Bool) -> String {
+            if stopped { return "home.aware.done" }
+            if kind == "walk" { return "walk.end" }
+            return canContinue && minutes == 5 ? "sit.more" : "sit.end"
+        }
     }
 
     static func sit(days: Int, level: String?, worry: String?, hour: Int, deep: Bool) -> Sit {

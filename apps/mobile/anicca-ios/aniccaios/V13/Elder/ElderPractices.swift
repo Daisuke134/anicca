@@ -23,17 +23,15 @@ struct ElderSitView: View {
     }
 
     private var scene: ElderScene { plan.kind == "walk" ? .outdoors : .now }
-    private var goesOn: Bool { !early && onMore != nil }
-    private var endLine: String {
-        if early { return "sit.early" }
-        if plan.kind == "walk" { return "walk.end" }
-        return goesOn && plan.minutes == 5 ? "sit.more" : "sit.end"
-    }
+    private var goesOn: Bool { onMore != nil }
 
     var body: some View {
         Group {
-            if sitting.phase == .finished {
-                ElderStage(scene: scene, face: ElderScript.lines[endLine]?.face ?? "laughing", text: ElderScript.text(endLine), joy: early ? ElderJoy(drops: false) : ElderJoy(tile: 1)) {
+            if early {
+                Color.clear
+            } else if sitting.phase == .finished {
+                let endLine = plan.endLine(stopped: false, canContinue: goesOn)
+                ElderStage(scene: scene, face: ElderScript.lines[endLine]?.face ?? "laughing", text: ElderScript.text(endLine), joy: ElderJoy(tile: 1)) {
                     VStack(spacing: AstryxTokens.space.s3) {
                         if plan.full > plan.minutes {
                             Button(ui("d.try"), action: onDeep).buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-deep")
@@ -41,13 +39,13 @@ struct ElderSitView: View {
                         if goesOn, let onMore {
                             Button(ui("more5"), action: onMore).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-more")
                         }
-                        Button(ui(goesOn ? "enough" : "next")) { onDone(early) }
+                        Button(ui(goesOn ? "enough" : "next")) { onDone(false) }
                             .buttonStyle(ElderButtonStyle(quiet: goesOn)).accessibilityIdentifier("elder-next")
                     }
                 }
                 .task {
                     // 終わりの鐘の余韻を待ってから話す。
-                    if !early { try? await Task.sleep(nanoseconds: 4_000_000_000) }
+                    try? await Task.sleep(nanoseconds: 4_000_000_000)
                     if !Task.isCancelled { ElderVoice.shared.say(endLine) }
                 }
             } else {
@@ -64,9 +62,10 @@ struct ElderSitView: View {
                             Button(ui(sitting.paused ? "goon" : "pauseit")) { sitting.paused ? sitting.resume() : sitting.pause() }
                                 .accessibilityIdentifier("elder-sit-pause")
                             Button(ui("stop")) {
+                                guard !early else { return }
                                 early = true
                                 count(sitting.stop())
-                                ElderVoice.shared.bell()
+                                onDone(true)
                             }
                             .accessibilityIdentifier("elder-sit-stop")
                         }

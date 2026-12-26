@@ -125,6 +125,13 @@ check(sums.first == 3 && sums.last == 12, "week one against week four")
 for worry in [nil, "words", "work", "future", "blame", "sleep", "none"] as [String?] { check(lines[ElderPath.nightLine(worry)] != nil, "night words") }
 check(ElderPath.sit(days: 0, level: nil, worry: "words", hour: 23, deep: false).kind == "kind", "kindness for anger at night")
 let five = ElderPath.Sit(kind: "breath", minutes: 5, full: 5)
+let walking = ElderPath.Sit(kind: "walk", minutes: 5, full: 5)
+for plan in [five, walking, ElderPath.Sit(kind: "body", minutes: 15, full: 30)] {
+    check(plan.endLine(stopped: true, canContinue: true) == "home.aware.done", "stopping must not ask for more")
+}
+check(five.endLine(stopped: false, canContinue: true) == "sit.more", "completed five minutes")
+check(five.endLine(stopped: false, canContinue: false) == "sit.end", "completed sit")
+check(walking.endLine(stopped: false, canContinue: false) == "walk.end", "completed walk")
 check(ElderPath.canGoOn(five, deep: false), "five more")
 check(!ElderPath.canGoOn(.init(kind: "breath", minutes: 5, full: 5, more: true), deep: true), "asked once")
 check(!ElderPath.canGoOn(.init(kind: "body", minutes: 15, full: 15), deep: false), "never past the free length")

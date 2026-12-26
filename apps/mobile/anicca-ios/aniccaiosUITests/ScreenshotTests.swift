@@ -313,9 +313,12 @@ final class OfflineScreensTests: XCTestCase {
         XCTAssertTrue(element("elder-sit-stop").waitForExistence(timeout: 20), "The sit did not start.")
         shot("09-sit")
         tap("elder-sit-stop")
-        tap("elder-next")
-        tap("elder-close")   // every practice ends at the water jar
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 15), "Stopping the sit did not lead home.")
+        let stopped = lang == "ja" ? "それでいい。用がなければ、もう閉じていいよ。" : "That is enough. If you need nothing, you may close me now."
+        let acknowledgment = app.staticTexts.matching(NSPredicate(
+            format: "identifier == 'elder-words' AND label == %@", stopped)).firstMatch
+        XCTAssertTrue(acknowledgment.waitForExistence(timeout: 10))
+        XCTAssertFalse(element("elder-more").exists || element("elder-deep").exists)
 
         // Menu. The elder speaks first: there is no chat to open.
         XCTAssertFalse(element("elder-talk").exists, "The retired chat button is visible.")
