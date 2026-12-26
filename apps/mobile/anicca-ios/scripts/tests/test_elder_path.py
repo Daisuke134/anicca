@@ -81,6 +81,13 @@ memory.deeds = ["2026-12-30": ["give", "keep"], "2026-12-01": ["grow", "grow"]]
 check(ElderPath.deed(memory, week: week, skip: 0, lines: lines)!.kind == "grow", "thinnest shelf, this week only")
 check(Set((0..<12).map { ElderPath.deed(memory, week: week, skip: $0, lines: lines)!.id }).count == 12, "another one is another one")
 
+// A Japanese line may only turn between phrases.
+let joiner: Character = "\u{2060}"
+let spoken = ElderPath.phrased("できたね。いま、あなたは息に気づいた。", lang: "ja")
+check(spoken.split(whereSeparator: { $0 == joiner }).count > 5 && String(spoken.filter { $0 != joiner }) == "できたね。いま、あなたは息に気づいた。", "words kept")
+check(spoken.contains("た\u{2060}。") && spoken.contains("は息") && spoken.contains("。い"), "phrases")
+check(ElderPath.phrased("One breath.", lang: "en") == "One breath.", "English untouched")
+
 // The jar never loses water.
 var water = 0.0, size = 0
 for days in 0...3000 {

@@ -66,6 +66,23 @@ enum ElderFont {
     }
 }
 
+/// 丸い字は細いものしか iPhone に入っていない。日本語だけ、少しずらして重ね、見本と同じ太さにする。
+private struct ElderThick: ViewModifier {
+    let by: CGFloat
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if L10n.lang == "ja" {
+            content.offset(x: -by).overlay { content.offset(x: by).accessibilityHidden(true).allowsHitTesting(false) }
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    func elderThick(_ by: CGFloat = 0.4) -> some View { modifier(ElderThick(by: by)) }
+}
+
 /// 部屋の中のボタン。すすむ＝灯りの色、ほかの道＝白、いつでもある入口＝うすい色。
 struct ElderButtonStyle: ButtonStyle {
     var quiet = false
@@ -78,6 +95,7 @@ struct ElderButtonStyle: ButtonStyle {
         configuration.label
             .font(ElderFont.label)
             .multilineTextAlignment(.center)
+            .elderThick()
             .foregroundStyle(faint ? ElderInk.words : ElderInk.onLamp)
             .padding(.horizontal, AstryxTokens.space.s4)
             .padding(.vertical, AstryxTokens.space.s2)

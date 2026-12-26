@@ -185,7 +185,7 @@
   "scene": "水がめ",
   "what": "一滴が落ち、数がふくらむ",
   "file": "V13/Elder/ElderPractices.swift",
-  "proof": "ElderFont.huge).modifier(ElderPop(value: landed)",
+  "proof": "ElderFont.huge).elderThick(1.3).modifier(ElderPop(value: landed)",
   "picture": "12-first-drop"
  },
  {

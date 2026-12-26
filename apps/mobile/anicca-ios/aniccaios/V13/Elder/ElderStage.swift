@@ -146,6 +146,7 @@ struct ElderWords<Footer: View>: View {
 
     /// 日本語は、句読点までのまとまりが、話すように順に出る。場所は先に取るので、文字は動かない。
     private var pieces: [String] {
+        let text = ElderPath.phrased(text, lang: L10n.lang)
         guard L10n.lang == "ja", !reduceMotion else { return [text] }
         var pieces = [""]
         for letter in text {
@@ -159,7 +160,7 @@ struct ElderWords<Footer: View>: View {
         VStack(spacing: AstryxTokens.space.s3) {
             if let steps { ElderSteps(done: steps, all: 5) }
             if let tag {
-                Text(tag).font(ElderFont.small).foregroundStyle(ElderInk.onLamp)
+                Text(tag).font(ElderFont.small).elderThick().foregroundStyle(ElderInk.onLamp)
                     .padding(.horizontal, AstryxTokens.space.s3).padding(.vertical, AstryxTokens.space.s1)
                     .background(Capsule().fill(ElderInk.words))
             }
@@ -193,6 +194,7 @@ struct ElderWords<Footer: View>: View {
                 .multilineTextAlignment(.center)
                 .lineSpacing(AstryxTokens.space.s2)
                 .fixedSize(horizontal: false, vertical: true)
+                .elderThick()
                 .accessibilityLabel(text)
                 .id(text)
                 .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: AstryxTokens.space.s3)))
@@ -218,8 +220,8 @@ struct ElderCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
-            Text(title).font(ElderFont.small).foregroundStyle(ElderInk.words)
-            Text(detail).font(ElderFont.label).foregroundStyle(ElderInk.glow)
+            Text(title).font(ElderFont.small).foregroundStyle(ElderInk.words).elderThick()
+            Text(detail).font(ElderFont.label).foregroundStyle(ElderInk.glow).elderThick()
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -243,18 +245,22 @@ struct ElderPanel<Content: View, Footer: View>: View {
         VStack(spacing: AstryxTokens.space.s4) {
             ScrollView {
                 VStack(spacing: AstryxTokens.space.s3) {
-                    Text(title)
+                    Text(ElderPath.phrased(title, lang: L10n.lang))
                         .font(ElderFont.title)
                         .multilineTextAlignment(.center)
+                        .elderThick()
+                        .accessibilityLabel(title)
                         .padding(.vertical, AstryxTokens.space.s4)
                         .accessibilityAddTraits(.isHeader)
                     content
                     if !text.isEmpty {
-                        Text(text)
+                        Text(ElderPath.phrased(text, lang: L10n.lang))
                             .font(ElderFont.words)
                             .multilineTextAlignment(.center)
                             .lineSpacing(AstryxTokens.space.s1)
                             .fixedSize(horizontal: false, vertical: true)
+                            .elderThick()
+                            .accessibilityLabel(text)
                             .padding(.top, AstryxTokens.space.s4)
                     }
                 }
@@ -349,7 +355,7 @@ struct ElderSteps: View {
                         .frame(width: AstryxTokens.space.s8, height: AstryxTokens.space.s8)
                         .background(Circle().fill(lit ? ElderInk.water : ElderInk.veil))
                 } else {
-                    Capsule().fill(lit ? ElderInk.lamp : ElderInk.veil).frame(height: AstryxTokens.space.s2)
+                    Capsule().fill(lit ? ElderInk.lamp : ElderInk.words.opacity(0.3)).frame(height: AstryxTokens.space.s2)
                 }
             }
         }

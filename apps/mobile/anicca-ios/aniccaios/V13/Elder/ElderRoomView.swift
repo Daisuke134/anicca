@@ -226,7 +226,7 @@ struct ElderRoomView: View {
     private func afterPractice() {
         let key = "v13.elder.dropped"
         let today = ElderRecord.dayKey()
-        let practised = record.progress.streaks.values.contains { $0.doneToday }
+        let practised = record.progress.practice.doneToday
         let first = practised && UserDefaults.standard.string(forKey: key) != today
         if first { UserDefaults.standard.set(today, forKey: key) }
         act = .jar(dropping: first)
@@ -323,8 +323,8 @@ struct ElderTracker: View {
         let shape = RoundedRectangle(cornerRadius: AstryxTokens.radius.element)
         return Button { onTap?(id) } label: {
             VStack(spacing: AstryxTokens.space.s0_5) {
-                Text(title).font(ElderFont.small).lineLimit(1).minimumScaleFactor(0.6)
-                Text(value ?? "–").font(ElderFont.count.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.6)
+                Text(title).font(ElderFont.small).elderThick().lineLimit(1).minimumScaleFactor(0.6)
+                Text(value ?? "–").font(ElderFont.count.monospacedDigit()).elderThick().lineLimit(1).minimumScaleFactor(0.6)
             }
             .foregroundStyle(ElderInk.onLamp)
             .frame(maxWidth: .infinity, minHeight: AstryxTokens.size.touch)
@@ -523,9 +523,14 @@ private struct MonthView: View {
     private func bar(_ name: String, _ value: Int, of top: Int, lit: Bool) -> some View {
         HStack(spacing: AstryxTokens.space.s2) {
             Text(name).font(ElderFont.small)
-            ProgressView(value: Double(value), total: Double(max(top, 1)))
-                .tint(lit ? ElderInk.lamp : ElderInk.soft)
-                .accessibilityHidden(true)
+            GeometryReader { space in
+                Capsule().fill(ElderInk.veil).overlay(alignment: .leading) {
+                    Capsule().fill(lit ? ElderInk.lamp : ElderInk.soft)
+                        .frame(width: value == 0 ? 0 : max(space.size.height, space.size.width * Double(value) / Double(max(top, 1))))
+                }
+            }
+            .frame(height: AstryxTokens.space.s5)
+            .accessibilityHidden(true)
             Text("\(value)").font(ElderFont.label.monospacedDigit())
         }
     }

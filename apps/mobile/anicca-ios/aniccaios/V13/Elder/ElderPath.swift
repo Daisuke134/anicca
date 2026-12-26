@@ -155,6 +155,26 @@ enum ElderPath {
         }
     }
 
+    // MARK: 言葉の切れ目
+
+    /// 日本語の行が、語の途中で変わらないようにする。変わってよいのは、句読点のあとと、ひらがなから漢字・カタカナ・かぎかっこへ移る所だけ。
+    static func phrased(_ text: String, lang: String) -> String {
+        guard lang == "ja" else { return text }
+        func isHiragana(_ letter: Character) -> Bool { letter.unicodeScalars.allSatisfy { (0x3041...0x309F).contains($0.value) } }
+        var result = ""
+        var last: Character?
+        for letter in text {
+            if let last {
+                let ends = "、。？！…」 ".contains(last)
+                let starts = isHiragana(last) && !isHiragana(letter) && !"、。？！…」ー".contains(letter)
+                if !(ends || starts) { result.append("\u{2060}") }
+            }
+            result.append(letter)
+            last = letter
+        }
+        return result
+    }
+
     // MARK: 座る長さと種類
 
     static let freeMinutes = 15

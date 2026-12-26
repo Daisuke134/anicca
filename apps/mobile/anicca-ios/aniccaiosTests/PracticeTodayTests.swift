@@ -40,6 +40,19 @@ final class PracticeTodayTests: XCTestCase {
         }
     }
 
+    /// The water jar counts days with any practice. An honest "that was hard" is practice too, and a rest day takes nothing away.
+    func testAnyPracticeKeepsTheDaysInARow() {
+        func progress(_ days: [String: PracticeProgress.Entry], _ today: String) -> PracticeProgress { PracticeProgress(entries: days, today: today) }
+        let sat = PracticeProgress.Entry(precepts: [:], deeds: nil, minutes: 1)
+        let gave = PracticeProgress.Entry(precepts: [:], deeds: 1, minutes: nil)
+        let honest = PracticeProgress.Entry(precepts: [0: true, 1: false], deeds: nil, minutes: nil)
+        XCTAssertTrue(progress(["2026-12-21": honest], "2026-12-21").practice.doneToday)
+        XCTAssertEqual(progress(["2026-12-21": sat, "2026-12-22": gave, "2026-12-23": honest], "2026-12-23").practice.current, 3)
+        let rested = progress(["2026-12-21": sat, "2026-12-23": gave], "2026-12-23")
+        XCTAssertEqual(rested.practice.current, 1)
+        XCTAssertEqual(rested.practiceDays, 2)
+    }
+
     func testMinutesStayWithinADay() {
         XCTAssertEqual(PracticeCheckIn.adding(5, to: nil), 5)
         XCTAssertEqual(PracticeCheckIn.adding(60, to: 1_430), 1440)

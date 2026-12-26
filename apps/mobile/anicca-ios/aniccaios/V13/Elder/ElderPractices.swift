@@ -198,7 +198,7 @@ struct ElderJarView: View {
     @State private var landed = false
 
     private var progress: PracticeProgress { record.progress }
-    private var practisedToday: Bool { progress.streaks.values.contains { $0.doneToday } }
+    private var practisedToday: Bool { progress.practice.doneToday }
     /// 今日はじめての一滴だけが落ちる。二度目の修行で水は増えない。
     private var line: String {
         let days = progress.practiceDays
@@ -206,7 +206,7 @@ struct ElderJarView: View {
         return days > 1 && ElderPath.jar(days: days).size > ElderPath.jar(days: days - 1).size ? "jar.full" : "jar.more"
     }
 
-    private var row: Int { progress.streaks.values.map(\.current).max() ?? 0 }
+    private var row: Int { progress.practice.current }
     /// 七つの点。七日続くと、また一つ目から灯る。
     private var week: Int { row == 0 ? 0 : (row - 1) % 7 + 1 }
     /// 今日の一滴になった修行。
@@ -226,8 +226,8 @@ struct ElderJarView: View {
             ElderJarArt(fill: jar.fill, falling: dropping && !landed)
                 .frame(maxWidth: 220 + CGFloat(min(jar.size, 6)) * 14)
             VStack(spacing: AstryxTokens.space.s0) {
-                Text("\(dropping && !landed ? max(0, row - 1) : row)").font(ElderFont.huge).modifier(ElderPop(value: landed))
-                Text(ui("inrow")).font(ElderFont.count)
+                Text("\(dropping && !landed ? max(0, row - 1) : row)").font(ElderFont.huge).elderThick(1.3).modifier(ElderPop(value: landed))
+                Text(ui("inrow")).font(ElderFont.count).elderThick()
             }
             .accessibilityElement(children: .combine)
             ElderSteps(done: dropping && !landed ? week - 1 : week, all: 7, numbers: true)

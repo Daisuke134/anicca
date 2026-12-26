@@ -36,6 +36,8 @@ struct PracticeProgress {
     let longestStreak: Int
     let recentDays: [RecentDay]
     let streaks: [Kind: Streak]
+    /// Days with any practice, whatever the kind. An honest "that was hard" counts too.
+    let practice: Streak
 
     init(entries: [String: Entry], today: String) {
         // Stored keys are civil Gregorian days, not UTC event timestamps.
@@ -125,6 +127,7 @@ struct PracticeProgress {
             }
             return Streak(current: consecutive, longest: best, doneToday: days.contains(lastDay), week: week)
         }
+        practice = streak(practiced)
         streaks = Dictionary(uniqueKeysWithValues: Kind.allCases.map { ($0, streak(done[$0] ?? [])) })
         let meditation = streak(done[.meditation] ?? [])
         meditationDays = done[.meditation]?.count ?? 0
