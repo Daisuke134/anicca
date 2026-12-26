@@ -4,7 +4,7 @@ Production candidates based on the English-first design explicitly accepted on 2
 
 The [startup context](../../../.agents/startup-context.json) records the retirement of Life Manager on 2026-12-07. The English `/lm` route retains a noindex evidence page. The [release verifier](../../../products/anicca-products/apps/landing/scripts/apply-lm-retirement-evidence.mjs) rejects links, forms, scripts and payment destinations in that source. The Japanese template is a separate file. Check live redirects independently of the route manifest.
 
-`route-manifest.json` maps source files to public routes, export paths and SHA-256 hashes. Run `node --test apps/landing/marketing/tests/*.test.mjs apps/landing/marketing/scripts/*.test.mjs` from the repository root.
+`route-manifest.json` maps source files to public routes, export paths and SHA-256 hashes. Run `node apps/landing/marketing/scripts/verify-home-contracts.mjs` from the repository root.
 
 ## Products catalog source and availability
 
@@ -30,7 +30,7 @@ addresses, application answers, confidential customer details, or credentials he
 For an authorized update, reconcile the latest verified accomplishments with their
 public evidence and preserve qualifications and unresolved outcomes. Update both
 language entries, regenerate the HTML and PDF, visually inspect the PDF, then run
-`node --test tests/*.test.mjs`. The renderer refreshes all route-manifest hashes.
+`node scripts/verify-home-contracts.mjs`. The renderer refreshes all route-manifest hashes.
 The PDF is deterministic for the same factual input and renderer dependencies.
 Do not use a new scheduler: maintain these artifacts in the existing reviewed
 website/content-update workflow. Changing a resume or profile does not authorize
@@ -82,3 +82,9 @@ On /ja only, offer an optional private reflection in the stream card after the v
 ## Release checks for the app homepage
 
 Check each active contract against its owner. The home routes offer two App Store links for one product and preserve the campaign through the language switch. The pages show real screenshots, the Buddhist practice, reviews of the previous version and the FAQ. The comparison data and its evidence belong to the dedicated ManagerBench routes. Check every retained route and document separately. A test that expects the old research dashboard, game or stream card in the app homepage conflicts with the current publication check. Preserve regression coverage for disclosures, language, attribution and working links. Keep the old chart destinations on the comparison pages.
+
+The dashboard home and the app home have incompatible calls to action. The original dashboard expects a research link above the fold. The published app template rejects that link. Running the old command against both the previous app home (`a7bd02405`) and the preview produces the same 52 failures. This is a record of the disagreement, never a failure allowance.
+
+- Run all original tests at the last matching dashboard source `6f0d5b30abcf00ffcfb98f61b65dc2d8bc3dab7a`. Keep the original files intact. The fixed version must be available for the check.
+- Bind only the dashboard-specific cases to that release. Route the shared checks in mixed files and every new test to the candidate. Keep byte checks, all comparison and portfolio pages, public media, consent and link handling under test. Test the current contact points, meaningful screenshots, local navigation and store attribution on the candidate, including links in the footer.
+- Both versions must pass. Reject unexpected tests assigned to the previous version, a missing baseline, a broken app route and a stale exported page. The current export check uses the same app-first requirements as the products publisher. Do not deploy an archived page.

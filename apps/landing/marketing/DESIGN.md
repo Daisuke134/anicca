@@ -2,18 +2,15 @@
 
 What a page says, how it is laid out and how it is checked. Colors, text sizes, corners, spacing and controls come from Astryx, Meta's open-source design system, through the `anicca-web` theme: read [`DESIGN.md`](../../../DESIGN.md) at the repository root first. Anicca is a Buddhist company, so the site has the same cream page, serif headings and one robe-colored action as the app, with pill buttons. The pages still have their old black, white and blue; move a page when you change it. The values are in [`anicca-web.mjs`](../../../design/astryx/theme/anicca-web.mjs), and new page styles use [`anicca-web.tokens.css`](../../../design/astryx/dist/anicca-web.tokens.css).
 
-## Image-first home, EN and JA
+## App home, EN and JA
 
-Reference inspection on 2026-12-14 covered the Muse homepage, Boba's user survey, Ampersand's collaboration evaluation and Persimmon's behavioral tests. [Daily checklist](../../../docs/superpowers/specs/2026-12-14-home-design-evals.md) and [evidence contract](../../../docs/superpowers/specs/2026-12-14-product-evidence.md) apply together.
+Keep the welcome page focused on Buddhist practice and one iPhone app. Make the preview version visible before the first install link while the store offers an older version. Show three real localized stills, always preserve the full aspect ratio, and keep all three accessible at phone widths. Use a single campaign through both install links and language changes. Provide working keyboard focus and reduced motion. Leave survey recruitment, autoplay, game teasers and sales of consulting services outside this page.
 
-- Keep one clear promise about loosening fixation, a concrete everyday example, the original mascot and one primary App Store action in the hero. No simulated testimonial or unsupported efficacy claim.
-- Use a light, spacious walkthrough with four localized, full-aspect product stills. Chapter links work without scripts. No autoplay or video request on page load. The optional MP4 link follows the stills.
-- Keep the voluntary study inside the app. Show simulated figures as simulations.
-- Use a warm reading surface for measurement. Use labeled bars with a shared zero, comparable scales within each chart, sample size, date, source and a plain-language limitation. Never equate a prediction error with relief.
-- Check 320–1440px and 200% zoom, keyboard, no JavaScript, focus and reduced motion. Update all three route hashes and inspect images after the next production deployment cycle.
-- Run node --test apps/landing/marketing/tests/*.test.mjs from repository root. Report pre-existing failures separately. Do not change a historical test to make a new design pass.
+Keep the app's existing `#surfaces` destination in the footer. Keep old research bookmarks pointing to real evidence on the separate comparison page. Never equate a prediction error or a click with relief.
 
-## Product and research, December 15 JST
+Check 320–1440px, zoom, keyboard, no JavaScript and reduced motion. Verify each exported hash and inspect the images after deployment. [Release checks](README.md#release-checks-for-the-app-homepage) define which design owns each test. Keep historical tests unchanged and run them on the design they describe. Apply all shared checks, all new checks and the active publication gate to the release candidate. Report both results separately.
+
+## Earlier dashboard design and research references
 
 A visitor can see four real screens by scrolling, go directly to a chapter, open the App Store or choose a walkthrough. Keep the hero centered with one main action, open spacing and real Anicca artwork. No questionnaire, seven-day prompts, study recruitment or future release placeholders belong on the public home. Preserve dated reviews separately. Never infer relief from ratings or scenario accuracy.
 
