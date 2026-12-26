@@ -11,6 +11,8 @@ appId: ai.anicca.app.ios
 # (run 51961829491: gate 07 had no such step and could not see the button behind it).
 - repeat:
     times: 5
+    while:
+      visible: "Cancel"
     commands:
       - tapOn:
           text: "Cancel"
