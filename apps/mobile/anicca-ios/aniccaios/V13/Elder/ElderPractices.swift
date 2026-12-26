@@ -226,7 +226,7 @@ struct ElderJarView: View {
         let jar = ElderPath.jar(days: dropping && !landed ? max(0, days - 1) : days)
         ElderPanel(title: ui("jar"), text: ElderScript.text(line)) {
             ElderJarArt(fill: jar.fill, falling: dropping && !landed)
-                .frame(maxWidth: 220 + CGFloat(min(jar.size, 6)) * 14)
+                .frame(maxWidth: 200 + CGFloat(min(jar.size, 6)) * 14)
             VStack(spacing: AstryxTokens.space.s0) {
                 Text("\(dropping && !landed ? max(0, row - 1) : row)").font(ElderFont.huge).elderThick(1.3).modifier(ElderPop(value: landed))
                 Text(ui("inrow")).font(ElderFont.count).elderThick()

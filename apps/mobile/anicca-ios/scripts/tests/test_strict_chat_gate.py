@@ -11,7 +11,7 @@ APP = Path(__file__).resolve().parents[2]
 GATE = APP / "maestro/gate"
 CAPTURE = APP / "maestro/v13-live-capture"
 RUNNER = (APP / "scripts/run-e2e-gate.sh").read_text()
-LAST = "05-settings-round-trip"
+LAST = "07-only-the-elders-room"
 
 
 
@@ -25,6 +25,7 @@ class ChatGateTests(unittest.TestCase):
 
     def test_manifest_records_every_flow_including_a_failed_one(self):
         names = re.findall(r'^run_flow "([^"]+)"', RUNNER, re.MULTILINE)
+        self.assertEqual(names, sorted(flow.stem for flow in GATE.glob("[0-9]*.yaml")))
         writer = RUNNER.split("# --- 4. Verdict", 1)[1].split("<<'PY'\n", 1)[1].split("\nPY\n", 1)[0]
         with tempfile.TemporaryDirectory() as tmp:
             for status in ("passed", "failed"):

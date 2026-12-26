@@ -158,6 +158,16 @@ print("ok")
 
 
 class ElderPathTests(unittest.TestCase):
+    def test_modern_examples_do_not_claim_a_sutta_for_the_whole_story(self):
+        examples = ("sermon.yoru", "bell.open", "sermon.guest", "deed.done",
+                    "jar.full", "sit.kind", "sit.just", "sermon.chou")
+        rows = json.loads(SCRIPT.read_text())
+        for key in examples:
+            lines = [r for r in rows if r["id"] == key or r["id"].startswith(key + ".")]
+            self.assertTrue(lines, key)
+            for line in lines:
+                self.assertEqual(line["ref"], "", line["id"])
+
     def test_every_word_in_six_languages(self):
         rows = json.loads(SCRIPT.read_text())
         ids = [r["id"] for r in rows]

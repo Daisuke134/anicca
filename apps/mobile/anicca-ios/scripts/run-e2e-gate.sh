@@ -257,6 +257,8 @@ reboot_sim
 run_flow "04-poyo-on-home"
 reboot_sim
 run_flow "05-settings-round-trip"
+reboot_sim
+run_flow "07-only-the-elders-room"
 
 # --- 4. Verdict ------------------------------------------------------
 FINISHED_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")

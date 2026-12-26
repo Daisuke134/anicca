@@ -541,7 +541,7 @@
  {
   "id": "sermon.guest.1",
   "face": "sad",
-  "ref": "AN 1.51",
+  "ref": "",
   "ja": "怒りが来たね。",
   "en": "Anger has come.",
   "es": "Ha llegado el enojo.",
@@ -552,7 +552,7 @@
  {
   "id": "sermon.guest.2",
   "face": "happy",
-  "ref": "AN 1.51",
+  "ref": "",
   "ja": "怒りは、お客だ。家のあるじではない。",
   "en": "Anger is a guest. It does not own the house.",
   "es": "El enojo es un huésped. No es el dueño de la casa.",
@@ -563,7 +563,7 @@
  {
   "id": "sermon.guest.3",
   "face": "blink",
-  "ref": "AN 1.51",
+  "ref": "",
   "ja": "追い出さなくていい。お茶も、出さなくていい。",
   "en": "You need not throw it out. You need not serve it tea.",
   "es": "No hace falta echarlo. Tampoco servirle té.",
@@ -574,7 +574,7 @@
  {
   "id": "sermon.guest.4",
   "face": "laughing",
-  "ref": "AN 1.51",
+  "ref": "",
   "ja": "座って、見ていなさい。お客は、帰っていく。",
   "en": "Sit and watch. Guests go home.",
   "es": "Siéntate y mira. Los huéspedes se marchan.",
@@ -761,7 +761,7 @@
  {
   "id": "sermon.chou.1",
   "face": "happy",
-  "ref": "DN 22",
+  "ref": "",
   "ja": "瞑想して、何かを得ようとしたね。",
   "en": "You sat down to meditate, hoping to get something.",
   "es": "Te sentaste a meditar con ganas de conseguir algo.",
@@ -772,7 +772,7 @@
  {
   "id": "sermon.chou.2",
   "face": "blink",
-  "ref": "DN 22",
+  "ref": "",
   "ja": "蝶を追う人は、蝶しか見ていない。足もとの花を、踏んでいる。",
   "en": "Chase a butterfly and you see only the butterfly. You step on the flowers.",
   "es": "Quien persigue una mariposa solo ve la mariposa. Y pisa las flores a sus pies.",
@@ -783,7 +783,7 @@
  {
   "id": "sermon.chou.3",
   "face": "happy",
-  "ref": "DN 22",
+  "ref": "",
   "ja": "追うのをやめて、座りなさい。",
   "en": "Stop chasing. Sit down.",
   "es": "Deja de perseguir. Siéntate.",
@@ -794,7 +794,7 @@
  {
   "id": "sermon.chou.4",
   "face": "blink",
-  "ref": "DN 22",
+  "ref": "",
   "ja": "いま、息がある。それを、知っている。",
   "en": "There is breath. You know it is there.",
   "es": "Ahora hay respiración. Y sabes que está ahí.",
@@ -805,7 +805,7 @@
  {
   "id": "sermon.chou.5",
   "face": "laughing",
-  "ref": "DN 22",
+  "ref": "",
   "ja": "今夜は、何も求めないで、ひとつだけ知りなさい。",
   "en": "Tonight, ask for nothing. Know one breath.",
   "es": "Esta noche, no pidas nada. Solo conoce una respiración.",
@@ -860,7 +860,7 @@
  {
   "id": "sermon.yoru.1",
   "face": "happy",
-  "ref": "SN 47.20",
+  "ref": "",
   "ja": "夜、寝る前に、また開いたね。",
   "en": "Bedtime, and you opened it again.",
   "es": "Antes de dormir, lo has vuelto a abrir.",
@@ -871,7 +871,7 @@
  {
   "id": "sermon.yoru.2",
   "face": "sad",
-  "ref": "SN 47.20",
+  "ref": "",
   "ja": "その手を、叱らなくていい。休みたくて、動いている。",
   "en": "Do not scold that hand. It moves because it wants to rest.",
   "es": "No regañes a esa mano. Se mueve porque quiere descansar.",
@@ -882,7 +882,7 @@
  {
   "id": "sermon.yoru.3",
   "face": "blink",
-  "ref": "SN 47.20",
+  "ref": "",
   "ja": "でも、画面の中に、休む場所はなかっただろう。",
   "en": "But there was no place to rest inside the screen.",
   "es": "Pero dentro de la pantalla no había dónde descansar, ¿verdad?",
@@ -893,7 +893,7 @@
  {
   "id": "sermon.yoru.4",
   "face": "blink",
-  "ref": "SN 47.20",
+  "ref": "",
   "ja": "伏せてごらん。暗くなる。息が、聞こえる。",
   "en": "Turn it face down. It gets dark. You hear your breath.",
   "es": "Ponlo boca abajo. Se hace la oscuridad. Se oye tu respiración.",
@@ -904,7 +904,7 @@
  {
   "id": "sermon.yoru.5",
   "face": "laughing",
-  "ref": "SN 47.20",
+  "ref": "",
   "ja": "休む場所は、そこだよ。",
   "en": "That is the place to rest.",
   "es": "Ese es el lugar de descanso.",
@@ -1124,7 +1124,7 @@
  {
   "id": "bell.open",
   "face": "happy",
-  "ref": "SN 47.20",
+  "ref": "",
   "ja": "いま、何のために電話を開いた？ わけがないなら、それが渇きだよ。見つけたね。もう閉じていい。",
   "en": "Why did you open this phone just now? If there was no reason, that is craving. You found it. You may close it.",
   "es": "¿Para qué has abierto el teléfono ahora? Si no había motivo, eso es la sed del deseo. Ya la encontraste. Puedes cerrar.",
@@ -1333,7 +1333,7 @@
  {
   "id": "sit.kind.1",
   "face": "blink",
-  "ref": "AN 9.1",
+  "ref": "",
   "ja": "今日は、慈しみの瞑想だ。まず自分に言いなさい。「わたしが、安らかでありますように」。",
   "en": "Today, the meditation of kindness. Say it to yourself first: “May I be at peace.”",
   "es": "Hoy, la meditación de la bondad. Dilo primero para ti: «Que yo esté en paz.»",
@@ -1344,7 +1344,7 @@
  {
   "id": "sit.kind.2",
   "face": "blink",
-  "ref": "AN 9.1",
+  "ref": "",
   "ja": "次に、大切な人をひとり。「あなたが、安らかでありますように」。",
   "en": "Next, one person you love. “May you be at peace.”",
   "es": "Ahora, alguien a quien quieras. «Que estés en paz.»",
@@ -1355,7 +1355,7 @@
  {
   "id": "sit.kind.3",
   "face": "blink",
-  "ref": "AN 9.1",
+  "ref": "",
   "ja": "それから、すれちがっただけの人にも。同じ言葉を。",
   "en": "Then someone you only passed by. The same words.",
   "es": "Después, alguien con quien solo te cruzaste. Las mismas palabras.",
@@ -1388,7 +1388,7 @@
  {
   "id": "sit.just.1",
   "face": "blink",
-  "ref": "DN 22",
+  "ref": "",
   "ja": "今日は、ただ座ろう。何も、見つけなくていい。",
   "en": "Today, just sit. There is nothing to find.",
   "es": "Hoy, solo sentarse. No hay nada que encontrar.",
@@ -1663,7 +1663,7 @@
  {
   "id": "deed.done",
   "face": "laughing",
-  "ref": "AN 7.62",
+  "ref": "",
   "ja": "胸は広くなった？ 狭くなった？ その感じを、覚えておきなさい。",
   "en": "Did your heart open or tighten? Remember how that felt.",
   "es": "¿Se te ensanchó el pecho o se te encogió? Recuerda esa sensación.",
@@ -1905,7 +1905,7 @@
  {
   "id": "jar.full",
   "face": "excited",
-  "ref": "AN 8.19",
+  "ref": "",
   "ja": "水がめが、いっぱいになったね。もっと大きい水がめに、移しておいた。水は、減っていないよ。",
   "en": "Your jar is full. I have moved the water to a bigger one. None of it was lost.",
   "es": "Tu cántaro se ha llenado. He pasado el agua a uno más grande. No se ha perdido nada.",

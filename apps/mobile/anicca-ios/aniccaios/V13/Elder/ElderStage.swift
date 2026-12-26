@@ -266,7 +266,7 @@ struct ElderPanel<Content: View, Footer: View>: View {
                             .padding(.top, AstryxTokens.space.s4)
                     }
                 }
-                .padding(.top, AstryxTokens.space.s8)
+                .padding(.top, AstryxTokens.space.s4)
             }
             VStack(spacing: AstryxTokens.space.s3) { footer }
         }
