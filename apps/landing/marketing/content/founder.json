@@ -1,11 +1,11 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-26",
   "name": "Daisuke Narita",
   "email": "contact@aniccaai.com",
   "en": {
     "role": "CEO",
-    "intro": "I am the CEO of Anicca, a company run end to end by AI agents. The mission is to investigate how technology can help reduce suffering. The agents build the apps and run evaluation, releases and marketing. My own background connects research on attention with population simulation, evaluation and useful everyday products.",
-    "ownership": "As CEO I set the mission and the direction. AI agents run product work, evaluation, releases and marketing. My track record spans enterprise AI deployment, research communication and independently shipped products.",
+    "intro": "I am Daisuke Narita, the solo founder of Anicca, a Buddhist company. I have lived with OCD and clinging since around 2016 — at least ten years of suffering that became this company. I began building technology to end clinging with MW_detection (EEG mind-wandering detection, 2023-11-22), then NF_MUSE / Pavlov (neurofeedback, 2024-01-21), then Everfocus (YC Fall 24 / F25), and now Anicca. The mission is to end clinging and end suffering, under the umbrella of Buddhism.",
+    "ownership": "As founder I set the mission and the direction, and I am the first person the product has to work for: the pain it treats is the pain I have lived. That founder-market fit — the story and the suffering itself — is Anicca's core differentiation.",
     "sections": [
       {
         "title": "Professional achievements and research experience",
