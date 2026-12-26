@@ -81,6 +81,11 @@ private struct ElderThick: ViewModifier {
 
 extension View {
     func elderThick(_ by: CGFloat = 0.4) -> some View { modifier(ElderThick(by: by)) }
+
+    /// 重ねた字と、切れ目のしるしを、読み上げでは一つの文にする。
+    func elderRead(_ text: String) -> some View {
+        accessibilityElement(children: .ignore).accessibilityLabel(text).accessibilityAddTraits(.isStaticText)
+    }
 }
 
 /// 部屋の中のボタン。すすむ＝灯りの色、ほかの道＝白、いつでもある入口＝うすい色。
