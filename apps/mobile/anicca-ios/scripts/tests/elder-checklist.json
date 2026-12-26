@@ -57,6 +57,20 @@
  },
  {
   "scene": "全部の場面",
+  "what": "長老は、いつも床に立つ",
+  "file": "V13/Elder/ElderStage.swift",
+  "proof": "alignment: .bottom)   // 長老はいつも床に立つ",
+  "picture": "03-worry"
+ },
+ {
+  "scene": "全部の場面",
+  "what": "今日の四つの数が、どの場面でも同じ場所に出る",
+  "file": "V13/Elder/ElderStage.swift",
+  "proof": "struct ElderCount",
+  "picture": "13-hard"
+ },
+ {
+  "scene": "全部の場面",
   "what": "言葉が、話すように順に出る",
   "file": "V13/Elder/ElderStage.swift",
   "proof": "private var pieces",
