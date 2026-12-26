@@ -1,6 +1,6 @@
-# E2E GATE 03b — chat menu without habit rows or goal input.
+# E2E GATE 03b — the elder's menu without habit rows or goal input.
 appId: ai.anicca.app.ios
-name: Gate 03b chat menu shows notification settings
+name: Gate 03b menu shows notification settings
 tags: [e2e-gate]
 ---
 - launchApp:
@@ -20,19 +20,18 @@ tags: [e2e-gate]
     optional: true
     retryTapIfNoChange: false
 - runFlow: _gate_ensure_home.yaml
-- extendedWaitUntil:
-    visible:
-      id: "v13-menu-button"
-    timeout: 60000
-- tapOn: { id: "v13-menu-button", retryTapIfNoChange: false }
-- extendedWaitUntil:
-    visible:
+- extendedWaitUntil: { visible: { id: "elder-menu" }, timeout: 30000 }
+- tapOn: { id: "elder-menu", retryTapIfNoChange: false }
+- scrollUntilVisible:
+    element:
       id: "v13-menu-reminders"
+    direction: DOWN
     timeout: 15000
+- assertNotVisible: { id: "v13-menu-talk" }
 - assertVisible: { id: "v13-menu-close" }
 - assertNotVisible: { id: "v13-menu-habits" }
 - assertNotVisible: { id: "v13-menu-habits-empty" }
 - assertNotVisible: { id: "v13-menu-habit-row" }
 - assertNotVisible: { id: "v13-menu-goal" }
 - assertNotVisible: { id: "v13-menu-goal-save" }
-- takeScreenshot: "gate-03-chat-menu"
+- takeScreenshot: "gate-03-menu"

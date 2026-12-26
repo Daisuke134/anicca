@@ -1,0 +1,41 @@
+"""The release command pins exactly one new source, never a used number, and stops when the workflow changed shape."""
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import ship  # noqa: E402
+
+WORKFLOW = """if: inputs.marketing_version == '1.13.0'
+  token: inputs.qa_build_number == '202612261300'
+              1.13.0:202612261300)
+                release_tree=old ;;
+  [[ "$BUILD_NUMBER" != 202612261300 ]]
+  [[ "$BUILD_NUMBER" == 202612261300 ]]
+  store = ("202612261300")
+              1.13.0:202612261300)
+                release_tree=old ;;
+"""
+
+
+class Ship(unittest.TestCase):
+    def test_a_new_build_is_added_everywhere_and_the_old_one_stays(self):
+        text = ship.allow(WORKFLOW, "1.13.0", "202612261700", "new")
+        self.assertEqual(text.count("202612261700"), WORKFLOW.count("202612261300"))
+        self.assertEqual(text.count("202612261300"), WORKFLOW.count("202612261300"))
+        self.assertEqual(text.count("release_tree=new"), 2)
+
+    def test_a_used_number_an_unknown_version_and_a_changed_workflow_stop(self):
+        for text, version, build in [(WORKFLOW, "1.13.0", "202612261300"), (WORKFLOW, "1.14.0", "202612261700"),
+                                     (WORKFLOW.replace("==", "="), "1.13.0", "202612261700")]:
+            with self.assertRaises(SystemExit):
+                ship.allow(text, version, build, "new")
+
+    def test_the_store_may_not_call_the_elder_a_guide(self):
+        for words in ("Anicca – Buddhist AI Guide", "Chat with an elder", "チャットと瞑想"):
+            self.assertTrue(ship.STALE.search(words))
+        self.assertFalse(ship.STALE.search("Anicca – Buddhist AI Elder"))
+
+
+if __name__ == "__main__":
+    unittest.main()

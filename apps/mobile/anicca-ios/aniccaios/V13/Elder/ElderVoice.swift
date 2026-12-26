@@ -1,0 +1,275 @@
+import ActivityKit
+import AVFoundation
+import Combine
+import MediaPlayer
+import UIKit
+
+/// 長老の声。声は日本語と英語の一つだけ。ほかの言語と、まだ声のない文は、字だけで出す。
+@MainActor
+final class ElderVoice: ObservableObject {
+    static let shared = ElderVoice()
+    nonisolated static let enabledKey = "v13.elder.voice"
+
+    private var player: AVAudioPlayer?
+    private var chime: AVAudioPlayer?
+    private var lineID: String?
+
+    nonisolated static var isEnabled: Bool { UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true }
+
+    /// 声があるのは日本語と英語。
+    nonisolated static var speaks: Bool { ["ja", "en"].contains(L10n.lang) }
+
+    nonisolated static func url(_ id: String) -> URL? {
+        guard speaks else { return nil }
+        return Bundle.main.url(forResource: "elder_\(L10n.lang)_" + id.replacingOccurrences(of: ".", with: "_"), withExtension: "m4a")
+    }
+
+    /// 声のある文は声の長さ、ない文は読む長さ。
+    nonisolated static func length(_ id: String) -> Double {
+        if let url = url(id), let sound = try? AVAudioPlayer(contentsOf: url), sound.duration > 0 { return sound.duration }
+        return reading(ElderScript.text(id))
+    }
+
+    nonisolated static func reading(_ text: String) -> Double {
+        max(3, 1.6 + Double(text.count) * (L10n.lang == "ja" ? 0.15 : 0.07))
+    }
+
+    /// 声が主役なので、消音スイッチが入っていても話す。止めるのは画面のスピーカーのボタン。ほかの音楽は止めない。
+    private func start(_ sound: AVAudioPlayer) {
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, options: .mixWithOthers)
+        try? session.setActive(true)
+        sound.play()
+    }
+
+    /// 声を出す・止める。出す時は、いまの文を言い直す。
+    func toggle() {
+        let on = !Self.isEnabled
+        UserDefaults.standard.set(on, forKey: Self.enabledKey)
+        if on, let lineID { say(lineID) } else { hush() }
+    }
+
+    /// 話す。次の文へ移るまでに待つ秒を返す。
+    @discardableResult
+    func say(_ id: String) -> Double {
+        hush()
+        lineID = id
+        let text = ElderScript.text(id)
+        if UIAccessibility.isVoiceOverRunning {
+            UIAccessibility.post(notification: .announcement, argument: text)
+            return Self.reading(text) + 2
+        }
+        guard Self.isEnabled, let url = Self.url(id), let sound = try? AVAudioPlayer(contentsOf: url) else {
+            return Self.reading(text) + 0.6
+        }
+        player = sound
+        start(sound)
+        return max(sound.duration + 0.9, 2)
+    }
+
+    func hush() {
+        player?.stop()
+        player = nil
+    }
+
+    func bell() {
+        UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+        play("elder_bell")
+    }
+
+    func drop() { play("elder_drop") }
+
+    private func play(_ name: String) {
+        guard Self.isEnabled, let url = Bundle.main.url(forResource: name, withExtension: "m4a"),
+              let sound = try? AVAudioPlayer(contentsOf: url) else { return }
+        chime = sound
+        start(sound)
+    }
+}
+
+/// 座る・歩く時間。始まりの鐘、導き、静けさ、終わりの鐘を一本の音につないで流す。
+/// 一本の音なので、画面を消しても、別のアプリに移っても、鐘の時刻がずれない。
+@MainActor
+final class ElderSitting: ObservableObject {
+    enum Phase { case preparing, running, finished }
+
+    @Published private(set) var phase = Phase.preparing
+    @Published private(set) var elapsed = 0.0
+    @Published private(set) var lineID: String?
+    @Published private(set) var paused = false
+
+    let kind: String
+    let minutes: Int
+    let cues: [ElderPath.Cue]
+    var total: Double { Double(minutes * 60) }
+
+    private var player: AVPlayer?
+    private var observer: Any?
+    private var signals: Set<AnyCancellable> = []
+    private var commands: [(MPRemoteCommand, Any)] = []
+    private var activity: Activity<ElderPracticeAttributes>?
+
+    init(kind: String, minutes: Int) {
+        self.kind = kind
+        self.minutes = minutes
+        cues = ElderPath.cues(kind: kind, minutes: minutes, lines: ElderScript.lines, length: ElderVoice.length)
+    }
+
+    func begin() async {
+        guard phase == .preparing, player == nil else { return }
+        ElderVoice.shared.hush()
+        let composition = AVMutableComposition()
+        // 鐘の余韻に声が重なるので、鐘と声は別の線に置く。
+        guard let chimes = composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid),
+              let track = composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) else { return }
+        await Self.place("elder_bell", at: 0, in: chimes)
+        for cue in cues {
+            guard let url = ElderVoice.url(cue.id) else { continue }
+            await Self.place(url, at: cue.second, in: track)
+        }
+        await Self.place("elder_bell", at: total, in: chimes)
+        guard !Task.isCancelled, phase == .preparing else { return }
+
+        // 自分で始めた瞑想なので、消音スイッチが入っていても鐘を鳴らす。
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .spokenAudio)
+        try? session.setActive(true)
+        let player = AVPlayer(playerItem: AVPlayerItem(asset: composition))
+        self.player = player
+        observer = player.addPeriodicTimeObserver(forInterval: CMTime(value: 1, timescale: 4), queue: .main) { [weak self] time in
+            Task { @MainActor in self?.tick(time.seconds) }
+        }
+        observe()
+        player.play()
+        UIApplication.shared.isIdleTimerDisabled = true
+        phase = .running
+        announce()
+        startActivity()
+    }
+
+    private static func place(_ name: String, at second: Double, in track: AVMutableCompositionTrack) async {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "m4a") else { return }
+        await place(url, at: second, in: track)
+    }
+
+    private static func place(_ url: URL, at second: Double, in track: AVMutableCompositionTrack) async {
+        let asset = AVURLAsset(url: url)
+        guard let source = try? await asset.loadTracks(withMediaType: .audio).first,
+              let range = try? await source.load(.timeRange) else { return }
+        let at = CMTime(seconds: second, preferredTimescale: 600)
+        // 前の音の終わりより後ろに置くと、その間は音のない区間になる。
+        try? track.insertTimeRange(range, of: source, at: at)
+    }
+
+    private func tick(_ seconds: Double) {
+        guard phase == .running, seconds.isFinite else { return }
+        elapsed = min(total, max(elapsed, seconds))
+        let current = cues.last { $0.second <= seconds }?.id
+        if current != lineID {
+            lineID = current
+            if let current, UIAccessibility.isVoiceOverRunning, ElderVoice.url(current) == nil {
+                UIAccessibility.post(notification: .announcement, argument: ElderScript.text(current))
+            }
+        }
+        if seconds >= total { finish() }
+    }
+
+    private func observe() {
+        NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] note in
+                guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+                      let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
+                Task { @MainActor in
+                    // 電話が来たら止まり、終わったら同じ所から続ける。
+                    if type == .began { self?.pause() } else { self?.resume() }
+                }
+            }
+            .store(in: &signals)
+        let center = MPRemoteCommandCenter.shared()
+        commands = [
+            (center.playCommand, center.playCommand.addTarget { [weak self] _ in Task { @MainActor in self?.resume() }; return .success }),
+            (center.pauseCommand, center.pauseCommand.addTarget { [weak self] _ in Task { @MainActor in self?.pause() }; return .success })
+        ]
+    }
+
+    func pause() {
+        guard phase == .running, !paused else { return }
+        player?.pause()
+        paused = true
+        announce()
+        updateActivity()
+    }
+
+    func resume() {
+        guard phase == .running, paused else { return }
+        try? AVAudioSession.sharedInstance().setActive(true)
+        player?.play()
+        paused = false
+        announce()
+        updateActivity()
+    }
+
+    /// 途中で終える。座った秒はそのまま返す。
+    func stop() -> Int {
+        let seconds = Int(elapsed)
+        release(silence: true)
+        phase = .finished
+        return seconds
+    }
+
+    private func finish() {
+        elapsed = total
+        phase = .finished
+        // 終わりの鐘は最後まで鳴らす。
+        release(silence: false)
+    }
+
+    private func release(silence: Bool) {
+        if let observer { player?.removeTimeObserver(observer) }
+        observer = nil
+        if silence { player?.pause(); player = nil }
+        signals.removeAll()
+        commands.forEach { $0.0.removeTarget($0.1) }
+        commands = []
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+        UIApplication.shared.isIdleTimerDisabled = false
+        endActivity()
+    }
+
+    private func announce() {
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = [
+            MPMediaItemPropertyTitle: ElderScript.ui("t." + kind),
+            MPMediaItemPropertyArtist: L10n.t("アニッチャ", "Anicca"),
+            MPMediaItemPropertyPlaybackDuration: total,
+            MPNowPlayingInfoPropertyElapsedPlaybackTime: elapsed,
+            MPNowPlayingInfoPropertyPlaybackRate: paused ? 0.0 : 1.0
+        ]
+    }
+
+    // MARK: ロック画面とダイナミックアイランド（歩く時だけ。座る時は目を閉じている）
+
+    private var activityState: ElderPracticeAttributes.ContentState {
+        .init(endsAt: Date().addingTimeInterval(total - elapsed), left: paused ? Int(total - elapsed) : nil)
+    }
+
+    private func startActivity() {
+        guard kind == "walk", ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        let state = activityState
+        activity = try? Activity.request(
+            attributes: ElderPracticeAttributes(title: ElderScript.ui("t.walk"), line: ElderScript.text("walk.2")),
+            content: .init(state: state, staleDate: state.endsAt.addingTimeInterval(60)))
+    }
+
+    private func updateActivity() {
+        let state = activityState
+        guard let activity else { return }
+        Task { await activity.update(.init(state: state, staleDate: state.left == nil ? state.endsAt.addingTimeInterval(60) : nil)) }
+    }
+
+    private func endActivity() {
+        guard let activity else { return }
+        self.activity = nil
+        Task { await activity.end(nil, dismissalPolicy: .immediate) }
+    }
+}

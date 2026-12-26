@@ -11,14 +11,14 @@ V13 = APP / "aniccaios" / "V13"
 class FutureSupportEntryTests(unittest.TestCase):
     def test_future_tab_does_not_enter_legacy_editor(self):
         tabs = (V13 / "MainTabsView.swift").read_text()
-        self.assertIn("PracticeView(onOpenChat: { tab = 0 }).id(account.chatGeneration).tag(2)", tabs)
         self.assertNotIn("FutureSimulationView().tag(2)", tabs)
+        self.assertNotIn("TabView(", tabs)
 
     def test_reflection_renders_without_form_list_cells(self):
         source = (V13 / "MainTabsView.swift").read_text().split("struct PracticeView: View", 1)[1]
         self.assertNotIn("Form {", source)
         self.assertIn("ScrollView {", source)
-        for control in ("v13-practice-date", "v13-practice-precept-", "v13-practice-open-chat"):
+        for control in ("v13-practice-date", "v13-practice-precept-"):
             self.assertIn(control, source)
 
     def test_meditation_presets_set_the_daily_total_without_removing_fine_control(self):
@@ -27,7 +27,7 @@ class FutureSupportEntryTests(unittest.TestCase):
         self.assertIn(r"meditationTotals(field(\.minutes))", practice)
         self.assertIn(r"field(\.minutes), maximum: 1440", practice)
         self.assertNotIn("Stepper(", practice)
-        self.assertEqual(practice.count("PracticeCounter("), 2)
+        self.assertEqual(practice.count("PracticeCounter("), 3)  # kind acts, minutes, awareness
         counter = practice.split("struct PracticeCounter: View", 1)[1]
         for change in ("value = 0", "value = nil", "value = current + 1", "value = current - 1"):
             self.assertIn(change, counter)
@@ -44,6 +44,7 @@ class FutureSupportEntryTests(unittest.TestCase):
 import Foundation
 enum ChatClient { enum Owner { case guest(String), member(String) } }
 enum DecisionRecordBuilder { static func sha256Hex(_ s: String) -> String { s } }
+enum ElderMemory { static func erase(for owner: ChatClient.Owner?, defaults: UserDefaults) {} }
 """ + store + """
 let suite = UUID().uuidString
 let defaults = UserDefaults(suiteName: suite)!

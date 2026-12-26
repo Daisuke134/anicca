@@ -1,0 +1,29 @@
+# Gate 07: the app is only the elder's room. No chat, interview, reflection page, share page or tab bar.
+appId: ai.anicca.app.ios
+name: Gate 07 only the elder's room, and the menu leads back to it
+tags: [e2e-gate]
+---
+- launchApp:
+    arguments:
+      uiTesting: "true"
+      ANICCA_LANG: en
+- runFlow: _gate_ensure_home.yaml
+- assertNotVisible: { id: "v13-tab-0" }
+- assertNotVisible: { id: "elder-talk" }
+- assertVisible: { id: "elder-jar" }
+- assertVisible: { id: "elder-hard" }
+- tapOn: { id: "elder-menu", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-menu-learned" }, timeout: 5000 }
+- assertNotVisible: { id: "v13-menu-talk" }
+- assertNotVisible: { id: "v13-menu-interview" }
+- assertNotVisible: { id: "v13-menu-practice" }
+- assertNotVisible: { id: "v13-menu-share" }
+- scrollUntilVisible:
+    element:
+      id: "v13-menu-voice"
+    direction: DOWN
+    timeout: 15000
+- assertNotVisible: { id: "v13-research-consent" }
+- tapOn: { id: "v13-menu-close", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "elder-main" }, timeout: 5000 }
+- takeScreenshot: gate-07-only-the-elders-room

@@ -1,0 +1,79 @@
+"""The offline capture never reaches the live chat, and keeps what it took before a failure."""
+import json
+import re
+import runpy
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from uuid import uuid4
+
+APP = Path(__file__).resolve().parents[2]
+SCRIPT = APP / "scripts/export-offline-screens.py"
+NAMES = runpy.run_path(str(SCRIPT))["NAMES"]
+SWIFT = (APP / "aniccaiosUITests/ScreenshotTests.swift").read_text().split("final class OfflineScreensTests", 1)[1]
+HEADER = b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sII", 13, b"IHDR", 1290, 2796)
+
+
+class OfflineScreens(unittest.TestCase):
+    def test_the_test_and_the_export_name_the_same_screens(self):
+        self.assertEqual(tuple(re.findall(r'"(\d\d-[a-z-]+)"', SWIFT)), NAMES)
+
+    def test_nothing_reaches_a_server(self):
+        self.assertIn('launchEnvironment["V13_MANAGER_BASE_URL"] = "offline-screens"', SWIFT)
+        self.assertNotIn("-uiTesting", SWIFT)  # would share one backend identity
+        script = (APP / "scripts/capture-offline-screens.sh").read_text()
+        self.assertIn("INFOPLIST_KEY_ANICCA_PROXY_BASE_URL=http://127.0.0.1:9", script)
+        self.assertIn("-configuration Release", script)
+
+    def test_only_a_run_without_any_picture_is_repeated_once(self):
+        script = (APP / "scripts/capture-offline-screens.sh").read_text()
+        self.assertIn("for attempt in 1 2; do", script)
+        self.assertIn("[[ $code != 0 && $pictures == 0 && $attempt == 1 ]] || break", script)
+        self.assertEqual(subprocess.run(["bash", "-n", APP / "scripts/capture-offline-screens.sh"]).returncode, 0)
+
+    def test_scrolled_reflection_rows_stay_below_the_clock(self):
+        view = (APP / "aniccaios/V13/MainTabsView.swift").read_text().split('"v13-practice-title"', 1)[1]
+        self.assertIn(".safeAreaInset(edge: .top, spacing: 0)", view.split(".background(Theme.bg.ignoresSafeArea())", 1)[0])
+
+    def run_export(self, names, code, summary):
+        with tempfile.TemporaryDirectory() as base:
+            folder = Path(base) / "in"
+            folder.mkdir()
+            assets = []
+            for name in names:
+                file = folder / f"{uuid4()}.png"
+                file.write_bytes(HEADER + name.encode())
+                assets.append({"suggestedHumanReadableName": f"{name}_0_{uuid4()}.png", "exportedFileName": file.name})
+            (folder / "manifest.json").write_text(json.dumps([{"attachments": assets}]))
+            report = Path(base) / "ja.json"
+            report.write_text(json.dumps(summary))
+            out = Path(base) / "ja"
+            run = subprocess.run([sys.executable, SCRIPT, folder, out, report, code], capture_output=True, text=True)
+            return run, sorted(p.stem for p in out.iterdir())
+
+    def test_a_full_pass(self):
+        run, kept = self.run_export(NAMES, "0", {"passedTests": 1, "failedTests": 0})
+        self.assertEqual((run.returncode, kept), (0, sorted(NAMES)), run.stdout)
+
+    def test_a_failure_keeps_earlier_screens_and_names_the_reason(self):
+        run, kept = self.run_export(NAMES[:3], "65", {"passedTests": 0, "failedTests": 1,
+                                                       "testFailures": [{"failureText": "Daily words\ndid not open."}]})
+        self.assertEqual((run.returncode, kept), (1, sorted(NAMES[:3])))
+        self.assertIn(f"missing: {', '.join(NAMES[3:])}", run.stdout)
+        self.assertNotIn("Daily words", run.stdout)  # the runner prints assertion lines, not raw text
+
+    def test_a_failure_keeps_the_last_screen_apart_from_the_named_ones(self):
+        run, kept = self.run_export(NAMES[:2] + ("failure-screen",), "65", {"passedTests": 0, "failedTests": 1})
+        self.assertEqual((run.returncode, kept), (1, sorted(NAMES[:2] + ("failure-screen",))))
+        self.assertIn('screen.name = "failure-screen"', SWIFT)
+
+    def test_a_missing_screen_fails_even_when_the_test_passed(self):
+        run, _ = self.run_export(NAMES[1:], "0", {"passedTests": 1, "failedTests": 0})
+        self.assertEqual(run.returncode, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

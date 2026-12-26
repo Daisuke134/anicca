@@ -2,6 +2,9 @@ import SwiftUI
 
 struct OnboardingView: View {
     @EnvironmentObject private var state: OnboardingState
+    @StateObject private var elder = ElderRecord()
+    /// 最初の一分のあと、深い修行を一度だけ案内する。閉じれば無料のまま進む。
+    @State private var offering = false
 
     private var step: V13OnboardingStep {
         // Clamp: after the last step state.step briefly equals steps.count before RootView swaps to ChatView.
@@ -19,6 +22,19 @@ struct OnboardingView: View {
                                      onDismiss: { state.advance() },
                                      flowID: "v13-onboarding")
                     .background(Color.clear.accessibilityIdentifier("v13-paywall-real"))
+            } else if case .welcome = step.kind, OnboardingConfig.steps.count == 1 {
+                if offering {
+                    PaywallFlowContainer(onPurchaseSuccess: { _ in state.advance() },
+                                         onDismiss: { state.advance() },
+                                         flowID: "v13-onboarding", plansFirst: false)
+                } else {
+                    ElderFirstMinuteView(record: elder) {
+                        if ChatView.isEntitled() { state.advance() } else {
+                            offering = true
+                            V13Analytics.onboardingPaywallArrived()
+                        }
+                    }
+                }
             } else {
                 onboardingBody
             }
@@ -39,7 +55,8 @@ struct OnboardingView: View {
 
     private var onboardingBody: some View {
         VStack(spacing: 0) {
-            header
+            // 1画面だけの入口に、進み具合や点数は出さない。
+            if OnboardingConfig.steps.count > 1 { header }
             Spacer()
             mascot
             Text(step.title)
@@ -51,6 +68,8 @@ struct OnboardingView: View {
                 Text(step.subtitle)
                     .font(.subheadline)
                     .foregroundStyle(Theme.grey)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 24)
                     .padding(.top, 6)
             }
             content

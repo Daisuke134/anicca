@@ -59,13 +59,14 @@ def compare_menu(h0, h1):
     close = "v13-menu-close" in menu
     habits = bool(menu & {"v13-menu-habits", "v13-menu-habits-empty", "v13-menu-habit-row"})
     goal = bool(menu & {"v13-menu-goal", "v13-menu-goal-save"})
-    tab3 = "v13-tab-3" in home or "v13-tab-3" in menu
-    passed = "v13-chat-first-message" in home and reminders and close and not (habits or goal or tab3)
+    # The app is one room. Any tab is a retired one.
+    tab = any(str(i).startswith("v13-tab-") for i in home | menu)
+    passed = "elder-main" in home and reminders and close and not (habits or goal or tab)
     return {"status": "passed" if passed else "failed", "menu_reminders": reminders,
             "menu_close": close, "menu_habits": habits, "manual_goal_field": goal,
-            "fifth_tab_present": tab3,
-            "detail": ("Chat menu shows notification settings and close without habits or manual goals"
-                       if passed else "Expected chat home, settings and close without habits, goal fields or fifth tab")}
+            "unexpected_tab": tab,
+            "detail": ("The menu shows notification settings and close without habits or manual goals"
+                       if passed else "Expected the elder's room, settings and close without habits, goal fields or an unexpected tab")}
 
 
 def _goal_count(hierarchy):

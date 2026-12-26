@@ -67,7 +67,7 @@ jobs:
           stage=$(mktemp -d "$RUNNER_TEMP/onboarding.XXXXXXXX")
           mv "$run/source.txt" "$stage/"
           failed=0
-          for case in testFreshInstallGoesToOneChatAndReceivesFirstReply testFullOnboardingCenterTaps testFullOnboardingLeadingPaddingTaps testFullOnboardingTrailingPaddingTaps; do
+          for case in testFreshInstallOpensTheElderWithoutChat testFullOnboardingCenterTaps testFullOnboardingLeadingPaddingTaps testFullOnboardingTrailingPaddingTaps; do
             for file in "$run/$case"{.log,.json,.xcresult}; do
               if [[ ! -L "$file" && ( -f "$file" || ( "$file" == *.xcresult && -d "$file" ) ) ]]; then
                 links=$(find "$file" -type l -print -quit)

@@ -60,4 +60,13 @@ struct InterviewBankLocalizationTests {
             for label in InterviewQuestion.scaleLabelsEn { #expect(!hasJapanese(label)) }
         }
     }
+
+    @Test("progress counts only questions that were answered")
+    func answeredCount() {
+        #expect(Set(InterviewBank.questions.map(\.twinKey)).count == InterviewBank.questions.count)
+        #expect(InterviewBank.answeredCount([:]) == 0)
+        #expect(InterviewBank.answeredCount(["sleep": ["79"], "goal_text": [""], "morning": [], "name": ["x"]]) == 1)
+        let all = Dictionary(uniqueKeysWithValues: InterviewBank.questions.map { ($0.twinKey, ["1"]) })
+        #expect(InterviewBank.answeredCount(all) == InterviewBank.questions.count)
+    }
 }

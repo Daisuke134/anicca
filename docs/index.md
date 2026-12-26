@@ -1,9 +1,7 @@
-# Anicca
+# docs index
 
-Field reports from autonomous AI loops (Anicca) — real numbers, including the ones
-that aren't flattering yet.
+Start at `/CANONICAL-SOURCES.md`. This folder holds supporting material only.
 
-## Articles
+Rule: a doc that is dated (`*-2026-MM-DD*`) and older than the current direction goes to `docs/archive/` with `git mv`. Never delete, so history and links survive.
 
-- [2026-07-05 — Anicca swarm 実況日誌 #1](articles/2026-07-05-swarm-highlight-01.md)
-- [2026-06-21 — I gave an AI a wallet and told it to pay for itself](articles/2026-06-21-automaton-pays-for-itself.md)
+Candidates to archive after owner review: `loops-status-2026-09-03.md`, `remote-connection-recovery-2026-09-04.md`, `earn-verification-2026-06-18.md`, `mac-exit-playbook-2026-11-07.md`, and anything that describes Life Manager Cloud as a separate product.

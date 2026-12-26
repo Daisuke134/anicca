@@ -1,4 +1,4 @@
-# E2E GATE 05 — open settings once and return to chat.
+# E2E GATE 05 — open settings once and return to the elder's room.
 appId: ai.anicca.app.ios
 name: Gate 05 settings round-trip
 tags: [e2e-gate]
@@ -20,21 +20,18 @@ tags: [e2e-gate]
     optional: true
     retryTapIfNoChange: false
 - runFlow: _gate_ensure_home.yaml
-- extendedWaitUntil:
-    visible:
-      id: "v13-chat-input"
-    timeout: 30000
-- tapOn:
-    id: "v13-menu-button"
-    retryTapIfNoChange: false
+- extendedWaitUntil: { visible: { id: "elder-menu" }, timeout: 30000 }
+- tapOn: { id: "elder-menu", retryTapIfNoChange: false }
 - extendedWaitUntil:
     visible:
       id: "v13-menu"
     timeout: 15000
-- extendedWaitUntil:
-    visible:
+- scrollUntilVisible:
+    element:
       id: "v13-menu-reminders"
-    timeout: 10000
+    direction: DOWN
+    timeout: 15000
+- assertNotVisible: { id: "v13-menu-talk" }
 - assertVisible: { id: "v13-menu-close" }
 - assertNotVisible: { id: "v13-menu-habits" }
 - assertNotVisible: { id: "v13-menu-habits-empty" }
@@ -53,8 +50,35 @@ tags: [e2e-gate]
           timeout: 1500
 - extendedWaitUntil:
     visible:
-      id: "v13-chat-input"
+      id: "elder-main"
     timeout: 20000
 - assertVisible:
-    id: "v13-chat-first-message"
+    id: "elder-words"
 - takeScreenshot: "gate-05-settings-round-trip"
+# The plans, opened from the menu, follow the decided order: choose, compare,
+# (reminder, only when the store gives this person free days), price.
+- tapOn: { id: "elder-menu", retryTapIfNoChange: false }
+- scrollUntilVisible:
+    element:
+      id: "v13-menu-pro"
+    direction: DOWN
+    timeout: 15000
+- tapOn: { id: "v13-menu-pro", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "paywall-entry-continue" }, timeout: 20000 }
+- assertVisible: { id: "paywall-entry-free" }
+- takeScreenshot: "gate-05-plans-1-choose"
+- tapOn: { id: "paywall-entry-continue", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "paywall-compare-continue" }, timeout: 20000 }
+- assertVisible: { id: "paywall-compare-free" }
+- takeScreenshot: "gate-05-plans-2-compare"
+- tapOn: { id: "paywall-compare-continue", retryTapIfNoChange: false }
+- tapOn: { id: "paywall-reminder-continue", optional: true, retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "paywall-plan-cta" }, timeout: 60000 }
+- takeScreenshot: "gate-05-plans-3-price"
+- scrollUntilVisible:
+    element:
+      id: "paywall-stay-free"
+    direction: DOWN
+    timeout: 15000
+- tapOn: { id: "paywall-stay-free", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "elder-main" }, timeout: 20000 }

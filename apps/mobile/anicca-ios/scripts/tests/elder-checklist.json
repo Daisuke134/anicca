@@ -1,0 +1,275 @@
+[
+ {
+  "scene": "はじめて開く",
+  "what": "長老が横から歩いて入ってくる",
+  "file": "V13/Elder/ElderFirstMinuteView.swift",
+  "proof": "walksIn: true",
+  "picture": "01-welcome"
+ },
+ {
+  "scene": "はじめて開く",
+  "what": "あいさつから息まで、押さなくても進む",
+  "file": "V13/Elder/ElderFirstMinuteView.swift",
+  "proof": "moment = .breathing(0) }, flows: true",
+  "picture": "02-breath"
+ },
+ {
+  "scene": "はじめて開く",
+  "what": "吸う・吐くに合わせて、長老の体がふくらむ",
+  "file": "V13/Elder/ElderArt.swift",
+  "proof": "deep ? 1.14",
+  "picture": "02-breath"
+ },
+ {
+  "scene": "はじめて開く",
+  "what": "息のあと、鐘が鳴り、輪が広がり、しずくがはじける",
+  "file": "V13/Elder/ElderArt.swift",
+  "proof": "struct ElderJoy",
+  "picture": "10-drop"
+ },
+ {
+  "scene": "はじめて開く",
+  "what": "一滴が上の「気づき」へ飛び、数がふくらむ",
+  "file": "V13/Elder/ElderFirstMinuteView.swift",
+  "proof": "ElderJoy(tile: 0)",
+  "picture": "10-drop"
+ },
+ {
+  "scene": "はじめて開く",
+  "what": "悩みを押すと、長老の言葉が変わる",
+  "file": "V13/Elder/ElderFirstMinuteView.swift",
+  "proof": "\"worry.\" + key",
+  "picture": "03-worry"
+ },
+ {
+  "scene": "はじめて開く",
+  "what": "瞑想の経験を聞く",
+  "file": "V13/Elder/ElderFirstMinuteView.swift",
+  "proof": "\"ask.level\"",
+  "picture": ""
+ },
+ {
+  "scene": "はじめて開く",
+  "what": "「明日の朝も来ていいかい」と聞いてから、通知の許可",
+  "file": "V13/Elder/ElderFirstMinuteView.swift",
+  "proof": "first.promise",
+  "picture": ""
+ },
+ {
+  "scene": "全部の場面",
+  "what": "長老は、いつも床に立つ",
+  "file": "V13/Elder/ElderStage.swift",
+  "proof": "alignment: .bottom)   // 長老はいつも床に立つ",
+  "picture": "03-worry"
+ },
+ {
+  "scene": "全部の場面",
+  "what": "今日の四つの数が、どの場面でも同じ場所に出る",
+  "file": "V13/Elder/ElderStage.swift",
+  "proof": "struct ElderCount",
+  "picture": "13-hard"
+ },
+ {
+  "scene": "全部の場面",
+  "what": "言葉が、話すように順に出る",
+  "file": "V13/Elder/ElderStage.swift",
+  "proof": "private var pieces",
+  "picture": ""
+ },
+ {
+  "scene": "全部の場面",
+  "what": "うれしい時、長老が跳ねる",
+  "file": "V13/Elder/ElderArt.swift",
+  "proof": "lift = -30",
+  "picture": ""
+ },
+ {
+  "scene": "全部の場面",
+  "what": "背景がゆっくり動く",
+  "file": "V13/Elder/ElderStage.swift",
+  "proof": "drift ? 1.07",
+  "picture": ""
+ },
+ {
+  "scene": "全部の場面",
+  "what": "長老の声（日本語と英語）",
+  "file": "V13/Elder/ElderVoice.swift",
+  "proof": "func say",
+  "picture": ""
+ },
+ {
+  "scene": "朝の説法",
+  "what": "割れるコップの話と、今日の戒",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "struct SermonView",
+  "picture": ""
+ },
+ {
+  "scene": "いる場所",
+  "what": "いちばん長くいる場所を聞き、修行を変える",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "case .place",
+  "picture": ""
+ },
+ {
+  "scene": "ホーム",
+  "what": "時刻に合わせて、することを一つだけ渡す",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "ElderPath.offer(hour",
+  "picture": "05-home"
+ },
+ {
+  "scene": "ホーム",
+  "what": "気づき・瞑想・善行・五戒の四つの数",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "struct ElderTracker",
+  "picture": "06-noticed"
+ },
+ {
+  "scene": "気づきの鐘",
+  "what": "通知を長く押すと「いま、気づいた」のボタン",
+  "file": "Notifications/NotificationScheduler.swift",
+  "proof": "BellAction.noticed",
+  "picture": ""
+ },
+ {
+  "scene": "座る",
+  "what": "鐘、導き、残り時間の輪",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "struct ElderSitView",
+  "picture": "09-sit"
+ },
+ {
+  "scene": "座る",
+  "what": "もう五分",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "elder-more",
+  "picture": ""
+ },
+ {
+  "scene": "座る",
+  "what": "瞑想の道",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "PathView(step",
+  "picture": "50-path"
+ },
+ {
+  "scene": "歩く",
+  "what": "アプリを閉じても、画面の上の黒い島に出る",
+  "file": "V13/Elder/ElderVoice.swift",
+  "proof": "ElderPracticeAttributes",
+  "picture": ""
+ },
+ {
+  "scene": "善いこと",
+  "what": "長老が選んで渡す。「別のにして」",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "elder-deed-another",
+  "picture": "07-deed"
+ },
+ {
+  "scene": "善いこと",
+  "what": "今週の三つの棒",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "ElderSteps(done: min(count, 7)",
+  "picture": "08-jar"
+ },
+ {
+  "scene": "五戒",
+  "what": "一問ずつの鏡と、進み棒",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "steps: index",
+  "picture": "11-precepts"
+ },
+ {
+  "scene": "水がめ",
+  "what": "一滴が落ち、数がふくらむ",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "ElderFont.huge).elderThick(1.3).modifier(ElderPop(value: landed)",
+  "picture": "12-first-drop"
+ },
+ {
+  "scene": "水がめ",
+  "what": "続いた日の一から七の点",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "all: 7, numbers: true",
+  "picture": "12-first-drop"
+ },
+ {
+  "scene": "水がめ",
+  "what": "今日の一滴が、どの修行だったか",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "今日の一滴",
+  "picture": "12-first-drop"
+ },
+ {
+  "scene": "いま、つらい",
+  "what": "安全かを先に聞き、助けにつなぐ",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "struct ElderHardView",
+  "picture": "13-hard"
+ },
+ {
+  "scene": "覚えたこと",
+  "what": "覚えたことを見せ、一つずつ消せる",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "struct ElderLearnedView",
+  "picture": "14-learned"
+ },
+ {
+  "scene": "三つの説き方",
+  "what": "悩みごとに、説き方を変える",
+  "file": "V13/Elder/ElderPath.swift",
+  "proof": "worry",
+  "picture": ""
+ },
+ {
+  "scene": "離れた時",
+  "what": "責めずに迎える",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "case .back",
+  "picture": ""
+ },
+ {
+  "scene": "十日目",
+  "what": "その人の十日と、次の三十日",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "TenView",
+  "picture": "51-ten"
+ },
+ {
+  "scene": "プラン",
+  "what": "選ぶ、比べる、知らせる日、値段",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "PaywallFlowContainer",
+  "picture": "55-plans"
+ },
+ {
+  "scene": "三十日",
+  "what": "一週目と四週目をくらべる",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "MonthView(record",
+  "picture": "52-month"
+ },
+ {
+  "scene": "百日",
+  "what": "器が大きくなっていく",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "VesselsView(days",
+  "picture": "53-vessels"
+ },
+ {
+  "scene": "更新の前",
+  "what": "続けるか止めるかを同じ大きさで聞く",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "RenewView(record",
+  "picture": "54-renew"
+ },
+ {
+  "scene": "心が離れる前に",
+  "what": "予定表とアプリの使い方から、先に声をかける",
+  "file": "",
+  "proof": "",
+  "picture": ""
+ }
+]
