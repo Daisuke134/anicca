@@ -31,6 +31,10 @@ struct ElderRelief: Codable, Equatable {
         private(set) var answer: Answer?
         private(set) var isClosed = false
 
+        func shareable(optedIn: Bool, offeredBuild: String?, currentBuild: String?) -> Bool {
+            optedIn && answer != nil && offeredBuild != nil && offeredBuild == currentBuild
+        }
+
         mutating func submit(_ choice: Answer?) -> Bool {
             guard !isClosed else { return false }
             isClosed = true

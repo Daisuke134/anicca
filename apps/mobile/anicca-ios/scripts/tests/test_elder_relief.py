@@ -44,6 +44,10 @@ for choice in ElderRelief.Answer.allCases.map(Optional.some) + [nil] {
     precondition(!response.isClosed && response.submit(choice))
     precondition(response.isClosed && !response.submit(.lighter) && !response.submit(nil))
     precondition(response.answer == choice)
+    precondition(!response.shareable(optedIn: false, offeredBuild: "a", currentBuild: "a"))
+    precondition(!response.shareable(optedIn: true, offeredBuild: nil, currentBuild: nil))
+    precondition(!response.shareable(optedIn: true, offeredBuild: "a", currentBuild: "b"))
+    precondition(response.shareable(optedIn: true, offeredBuild: "a", currentBuild: "a") == (choice != nil))
 }
 '''
 
