@@ -30,9 +30,20 @@ jobs:
           node-version: '20'
           cache: npm
           cache-dependency-path: products/anicca-products/apps/landing/package-lock.json
-      - name: Verify marketing sources and route manifest
+      - name: Check out the previous dashboard contracts
+        uses: actions/checkout@v4
+        with:
+          ref: 6f0d5b30abcf00ffcfb98f61b65dc2d8bc3dab7a
+          path: .home-dashboard
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /apps/landing/marketing/
+            /scripts/startup-context/
+            /.agents/startup-context.json
+      - name: Verify marketing sources and route manifest for both designs
         working-directory: .
-        run: node --test apps/landing/marketing/tests/*.test.mjs apps/landing/marketing/scripts/*.test.mjs
+        run: node apps/landing/marketing/scripts/verify-home-contracts.mjs .home-dashboard
       # Next.js incremental build cache: `next build` reuses compiled pages
       # for unchanged source, cutting the build step (measured 154s cold on
       # run 44010899199) on repeat PR builds. Keyed on lockfile + source so
