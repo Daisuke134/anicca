@@ -5,13 +5,20 @@ struct ElderFirstMinuteView: View {
     @ObservedObject var record: ElderRecord
     let onDone: () -> Void
 
-    private enum Moment: Equatable { case hello, breathing(Int), drop, worry, level, promise, answer([String], after: Int) }
+    private enum Moment: Equatable { case hello, breathing(Int), drop, worry, level, promise(String), answer([String], after: Int) }
     @State private var moment = Moment.hello
     @State private var noticed = false
     @State private var asking = false
 
     static let worries = ["words", "work", "future", "blame", "sleep", "none"]
     static let levels = ["never", "sometimes", "daily"]
+
+    /// 今日の鐘がまだ残っていれば「今日のうちに」、もう鳴り終わっていれば「明日の朝」。
+    static func promise(at now: Date = Date()) -> String {
+        let time = Calendar.current.dateComponents([.hour, .minute], from: now)
+        let minute = (time.hour ?? 0) * 60 + (time.minute ?? 0)
+        return DailyWordPlan.defaults(count: 3).contains { $0 > minute + 5 } ? "first.promise.today" : "first.promise"
+    }
 
     var body: some View {
         Group {
@@ -49,10 +56,10 @@ struct ElderFirstMinuteView: View {
                     moment = .answer(["level." + key], after: 1)
                 }
             case .answer(let ids, let after):
-                ElderTalk(ids: ids, button: ui("next"), onDone: { moment = after == 0 ? .level : .promise }, flows: true)
+                ElderTalk(ids: ids, button: ui("next"), onDone: { moment = after == 0 ? .level : .promise(Self.promise()) }, flows: true)
                     .id(ids)
-            case .promise:
-                ElderTalk(ids: ["first.promise"], button: ui("yes"), onDone: {
+            case .promise(let line):
+                ElderTalk(ids: [line], button: ui("yes"), onDone: {
                     // 「うん、来て」と言った人にだけ、通知の許可を聞く。
                     guard !asking else { return }
                     asking = true
