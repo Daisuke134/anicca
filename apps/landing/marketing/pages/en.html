@@ -1,12 +1,14 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Anicca | Let go of obsessions.</title><meta name="description" content="Still replaying something you said yesterday? Anicca helps you step back and choose what to do next with daily check-ins and chat.">
+<title>Anicca | Learn to let go, one teaching a day</title><meta name="description" content="Open Anicca and an AI elder speaks first: a short talk in the morning, a bell at midday, one minute of sitting, the five precepts and one good deed. A daily Buddhist practice app for iPhone.">
 <meta name="robots" content="index,follow"><link rel="canonical" href="https://aniccaai.com/en">
 <link rel="alternate" hreflang="en" href="https://aniccaai.com/en"><link rel="alternate" hreflang="ja" href="https://aniccaai.com/ja">
-<meta property="og:title" content="Anicca | Let go of obsessions."><meta property="og:description" content="Still replaying something you said yesterday? Anicca helps you step back and choose what to do next with daily check-ins and chat."><meta property="og:image" content="https://aniccaai.com/home/real-welcome-en.webp"><meta property="og:locale" content="en_US">
+<meta property="og:title" content="Anicca | Learn to let go, one teaching a day"><meta property="og:description" content="Open Anicca and an AI elder speaks first: a short talk in the morning, a bell at midday, one minute of sitting, the five precepts and one good deed. A daily Buddhist practice app for iPhone."><meta property="og:image" content="https://aniccaai.com/home/app-1130-en-1.webp"><meta property="og:locale" content="en_US">
 <link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/buddhism/anicca-web.tokens.css">
 <style>
+html{color-scheme:light}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#111112;background:#fcfcfc;line-height:1.6}
 a{color:#0064e0}header{display:flex;justify-content:space-between;align-items:center;max-width:1080px;margin:0 auto;padding:16px 20px}
 .brand{display:flex;gap:8px;align-items:center;color:#111;text-decoration:none;font-weight:700;font-size:20px}.brand img{width:32px;height:32px}
@@ -25,7 +27,8 @@ section{padding:56px 0 8px;text-align:center}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:left;margin-top:24px}
 .card{border:1px solid #dddfe3;border-radius:20px;padding:22px;background:#fff}
 .card h3{margin:0 0 8px}.card p{margin:0;color:#33383f}
-.n{display:inline-flex;width:28px;height:28px;border-radius:50%;background:#111;color:#fff;align-items:center;justify-content:center;font-weight:700;margin-bottom:10px}
+#version-note{margin:0 auto var(--spacing-4);max-width:34em}
+.n{display:inline-flex;min-width:var(--spacing-11);height:var(--spacing-7);padding:0 var(--spacing-3);border-radius:var(--radius-full);background:var(--color-on-light);color:var(--color-on-dark);align-items:center;justify-content:center;font-weight:700;margin-bottom:var(--spacing-3)}
 .stars{color:#e8a100;letter-spacing:2px}blockquote{margin:8px 0;font-size:17px}.who{color:#51565d;font-size:13px}
 .narrow{max-width:720px;margin:0 auto;padding:0 20px}.narrow p{color:#33383f}
 details{border-top:1px solid #dddfe3;padding:16px 4px;text-align:left}summary{font-weight:700;cursor:pointer}
@@ -33,51 +36,69 @@ details p{color:#33383f;margin:8px 0 0}
 .final{padding:64px 20px;text-align:center}
 footer{border-top:1px solid #dddfe3;margin-top:48px;padding:24px 20px;display:flex;flex-wrap:wrap;gap:14px;justify-content:center;color:#51565d;font-size:14px}
 footer a{color:#51565d}
-@media(max-width:680px){.grid{grid-template-columns:1fr}.shots img{width:48%}.shots img:last-child{display:none}nav a:not(.lang){display:none}}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
-a:focus-visible{outline:2px solid #0064e0;outline-offset:2px}
-</style></head><body>
+#surfaces{display:flex;gap:var(--spacing-3);flex-wrap:wrap;justify-content:center}
+a:focus-visible,summary:focus-visible,.shots:focus-visible{outline:3px solid var(--color-text-accent);outline-offset:4px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media(max-width:680px){.grid{grid-template-columns:1fr}.shots{justify-content:flex-start;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:var(--spacing-5);padding-bottom:var(--spacing-3)}.shots img{flex:0 0 auto;width:59%;scroll-snap-align:start}h1{word-break:auto-phrase;text-wrap:balance}h2{word-break:auto-phrase;text-wrap:balance}nav a:not(.lang){display:none}}
+main section.wrap,main section.narrow{padding-top:calc(2 * var(--spacing-7))}</style></head><body>
 <header><a href="/en" class="brand"><img src="/home/mascot.png" alt="">Anicca</a>
-<nav><a href="#app">App</a><a href="#buddhism">Buddhism</a><a href="#faq">FAQ</a><a class="lang" lang="ja" href="/ja">日本語</a></nav></header>
+<nav><a href="#app">App</a><a href="#buddhism">Buddhism</a><a href="#faq">FAQ</a><a href="/blog">Articles</a><a class="lang" lang="ja" href="/ja">日本語</a></nav></header>
 <main>
 <section class="hero">
-<p class="kicker">The Buddhist app for hard days</p>
-<h1>End suffering.</h1>
-<p class="lead">Meet Anicca. Let go of obsessions. When a thought will not leave you alone, talk it through and choose one small step for today.</p>
+<p class="kicker">A daily Buddhist practice app</p>
+<h1>Learn to let go, one teaching a day.</h1>
+<p class="lead">Open Anicca and an AI elder speaks first. He hands you one small practice, and that is all.</p>
+<p class="sub" id="version-note">Preview of Anicca 1.13.0. The App Store still offers the previous version.</p>
 <a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_en&amp;pt=93486075&amp;mt=8">Try Anicca on iPhone →</a>
-<p class="sub">Free to download · iOS 17 or later · 6 languages · ★4.53 (49 App Store ratings)</p>
-<div class="shots"><img src="/home/real-welcome-en.webp" width="603" height="1311" alt="Anicca welcome screen"><img src="/home/real-home-en.webp" width="603" height="1311" alt="Anicca home screen with suggested actions"><img src="/home/real-interview-en.webp" width="603" height="1311" alt="Invitation to start a short interview in Anicca"></div>
+<p class="sub">Free to download · iOS 16.6 or later · 6 languages · ★4.53 (49 ratings on the Japanese App Store)</p>
+<div class="shots" tabindex="0" role="region" aria-label="Anicca app screenshots"><img src="/home/app-1130-en-1.webp" width="520" height="1127" alt="Morning talk: the elder tells the story of the broken glass"><img src="/home/app-1130-en-2.webp" width="520" height="1127" alt="The bell: a notification asks why you opened your phone"><img src="/home/app-1130-en-3.webp" width="520" height="1127" alt="Sitting by the river with the elder"></div>
 </section>
-<section id="app" class="wrap"><p class="kicker">How Anicca works</p><h2>One thought at a time.</h2>
+<section id="app" class="wrap"><p class="kicker">Your day with Anicca</p><h2>The elder gives you one thing at a time.</h2>
 <div class="grid">
-<article class="card"><span class="n">1</span><h3>Say what is stuck</h3><p>Still replaying something you said yesterday? Name the one thing still on your mind.</p></article>
-<article class="card"><span class="n">2</span><h3>See the clinging</h3><p>Anicca helps you notice what you are holding on to — and what it costs you.</p></article>
-<article class="card"><span class="n">3</span><h3>Take one small step</h3><p>A glass of water, a short walk, one honest message. You choose what feels possible today.</p></article>
-</div></section>
+<article class="card"><span class="n">AM</span><h3>Hear a short talk</h3><p>“To me, this glass is already broken.” The elder tells you a short story out loud.</p></article>
+<article class="card"><span class="n">Day</span><h3>A bell brings you back</h3><p>“Why did you open this phone just now?” A small nudge to notice.</p></article>
+<article class="card"><span class="n">PM</span><h3>Look back at the five precepts</h3><p>On good days and hard days, a quiet look at how it went.</p></article>
+</div><p class="lead" style="margin-top:var(--spacing-6)">Sitting starts at one minute. There is walking meditation and one good deed a day, too. Each day you practice, a drop falls into your water jar.</p></section>
 <section id="buddhism" class="narrow"><p class="kicker">Rooted in Buddhism</p><h2>Dukkha ends when clinging loosens.</h2>
-<p>Buddhism teaches that suffering (<em>dukkha</em>) arises from clinging (<em>upādāna</em>) to what is impermanent (<em>anicca</em>) — the First Noble Truth (<a href="https://suttacentral.net/sn56.11/en/sujato">SN 56.11</a>). Anicca turns that teaching into a daily practice: notice the grip, soften it, act with compassion (<em>karuṇā</em>). Affirmations are one intervention among many. <a href="/buddhism/">Read the Buddhist root →</a></p></section>
-<section id="reviews" class="wrap"><p class="kicker">Real user feedback</p><h2>4.53★ across 49 App Store ratings.</h2>
+<p>Buddhism teaches that suffering (<em>dukkha</em>) arises from clinging (<em>upādāna</em>) to what is impermanent (<em>anicca</em>) — the second noble truth (<a href="https://suttacentral.net/sn56.11/en/sujato">SN 56.11</a>). Anicca turns that teaching into a daily practice: notice the grip, soften it, act with compassion (<em>karuṇā</em>). <a href="/buddhism/">Read the Buddhist root →</a></p></section>
+<section id="reviews" class="wrap"><p class="kicker">From people who used the earlier version</p><h2>4.53★ across 49 ratings on the Japanese App Store.</h2>
 <div class="grid">
 <article class="card"><div class="stars">★★★★★</div><blockquote>This is just the app I wanted! It’s so gentle and supportive that I feel much calmer.</blockquote><p class="who">App Store · Japan · 2026-11-23 · translated from Japanese</p></article>
 <article class="card"><div class="stars">★★★★★</div><blockquote>Great for changing your behaviors</blockquote><p class="who">App Store · Japan · 2026-11-15</p></article>
 <article class="card"><div class="stars">★★★★★</div><blockquote>I love that it does more than send reminders. It helps me actually follow through!</blockquote><p class="who">App Store · Japan · 2025-12-01 · translated from Japanese</p></article>
 </div></section>
-<section class="narrow"><p class="kicker">Free, with optional Premium</p><h2>Start free. Upgrade only if it helps.</h2>
-<p>Downloading Anicca and the core check-in are free. Anicca Premium is optional and adds deeper daily support. No streaks to lose, nothing to catch up on when you miss a day.</p></section>
+<section class="narrow"><p class="kicker">Free, with optional Premium</p><h2>The core practices are free.</h2>
+<p>Talks, bells, the five precepts, good deeds and sits of up to 15 minutes are free. An optional paid plan is there if you want to sit longer.</p></section>
 <section class="narrow"><p class="kicker">Why Anicca exists</p><h2>Built from ten years of pain.</h2>
 <p>Anicca is a Buddhist company founded by Daisuke Narita, a solo founder who has lived with OCD and clinging since around 2016. He began building technology to end clinging in November 2023 — EEG mind-wandering detection, then neurofeedback, then Everfocus — and now Anicca. It has to work for its own founder first.</p></section>
 <section id="faq" class="narrow"><p class="kicker">FAQ</p><h2>Questions, answered.</h2>
-<details><summary>What is Anicca?</summary><p>A Buddhist iPhone app for hard days. When obsessions and rumination will not let go, Anicca talks it through with you and helps you choose one small step.</p></details>
-<details><summary>Is it free?</summary><p>Yes, free to download with a free core check-in. Premium is optional.</p></details>
-<details><summary>Is this a meditation app?</summary><p>Not only. Meditation is one practice; Anicca intervenes in the moment — a word, a small action, or silence — rooted in Buddhist teaching on dukkha and clinging.</p></details>
-<details><summary>What languages and devices?</summary><p>iPhone (iOS 17 or later), in 6 languages including English and Japanese.</p></details>
-<details><summary>Does it replace therapy or medical care?</summary><p>No. Anicca is a self-care companion, not a medical device or a substitute for professional care.</p></details>
+<details><summary>What is Anicca?</summary><p>An iPhone app for practicing letting go, one small thing a day. You don’t have to choose what to do. The elder comes to you.</p></details>
+<details><summary>Is the elder a real monk?</summary><p>No. He is an AI character, and his voice is made with AI. He is not a monk or the Buddha.</p></details>
+<details><summary>Is this a religion?</summary><p>No. The practices come from Buddhist teachings, but Anicca is not a religious organization. Anyone can use it.</p></details>
+<details><summary>Is it free?</summary><p>Talks, bells, precepts, good deeds and sits of up to 15 minutes are free. The paid plan is optional.</p></details>
+<details><summary>What languages and devices?</summary><p>iPhone with iOS 16.6 or later, in English, Japanese and four other languages.</p></details>
+<details><summary>Does it replace therapy or medical care?</summary><p>No. If things stay hard, please talk to a doctor or a helpline.</p></details>
 </section>
-<section class="final"><h2>Let go of obsessions.</h2><p class="lead">Start where suffering is.</p>
+<section class="final"><h2>Today’s drop is waiting.</h2><p class="lead">Start with one minute.</p>
 <a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_en&amp;pt=93486075&amp;mt=8">Try Anicca on iPhone →</a>
-<p class="sub">Free to download · iOS 17 or later · 6 languages</p></section>
+<p class="sub">Free to download · iOS 16.6 or later · 6 languages</p></section>
 </main>
-<footer><span>© 2026 Anicca · End suffering.</span><a href="/buddhism/">Buddhism</a><a href="/letting-go-of-clinging/">Letting go of clinging</a><a href="/about">Founder</a><a href="/blog">Articles</a><a href="/open/">Open dashboard</a><a href="/privacy/en">Privacy</a><a href="/terms/en">Terms</a><a class="lang" lang="ja" href="/ja">日本語</a></footer>
+<footer><span>© 2026 Anicca · End suffering.</span><a href="/buddhism/">Buddhism</a><a href="/letting-go-of-clinging/">Letting go of clinging</a><a href="/about">Founder</a><a href="/blog">Articles</a><a href="/open/">Open dashboard</a><a href="/privacy/en">Privacy</a><a href="/terms/en">Terms</a><a class="lang" lang="ja" href="/ja">日本語</a>
+<span id="surfaces"><a href="https://www.youtube.com/watch?v=DUs8cyg9I7k">Watch a sketch</a><a href="https://www.tiktok.com/@anicca.jp/photo/7718371198517660948">TikTok</a></span></footer>
+<script>
+(() => {
+  const charts = new Set(["jp", "kr", "us", "direct", "sample1", "sample2", "sample3", "humans", "teams", "steps-ab", "offer-ab", "steps-words", "offer-words", "comedy", "regret", "clinging", "gpu", "turn", "life", "net", "tides", "work", "tutor", "um", "individual", "distribution", "hbb", "simbench", "socsci", "eq-humor", "tact", "reach", "fdb_pause_syn", "fdb_pause_candor", "fdb_bc_tor", "fdb_bc_freq", "fdb_bc_jsd", "fdb_turn_tor", "fdb_turn_latency", "fdb_interrupt_tor", "fdb_interrupt_relevance", "fdb_interrupt_latency", "wvs66", "paired"]);
+  const sections = new Set(['matched-pilot','choice-study','push-pull','countries','manager-check','wvs-title']);
+  function followBookmark() {
+    const id = location.hash.slice(1);
+    const chart = id.startsWith('home-') && charts.has(id.slice(5));
+    const target = id === 'clinging-v2' ? 'clinging' : id === 'gpu-v4' ? 'gpu' : chart ? id.slice(5) : id === 'wvs-pick' ? 'countries' : sections.has(id) ? id : '';
+    if (target) location.replace('/managerbench#' + target);
+  }
+  addEventListener('hashchange', followBookmark);
+  followBookmark();
+})();
+</script>
 <script id="store-campaign">
 (() => {
   const ct = new URLSearchParams(window.location.search).get('ct')?.trim();
