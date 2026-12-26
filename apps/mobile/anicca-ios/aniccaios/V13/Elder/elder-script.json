@@ -3749,5 +3749,115 @@
   "fr": "Commencer en silence",
   "de": "Lautlos beginnen",
   "pt-BR": "Começar em silêncio"
+ },
+ {
+  "id": "ui.push.bell.open",
+  "face": "",
+  "ref": "",
+  "ja": "いま、何のために電話を開いた？ わけがないなら、閉じていい。",
+  "en": "Why did you open this phone? If no reason, you may close it.",
+  "es": "¿Para qué abriste el teléfono? Si no hay motivo, ciérralo.",
+  "fr": "Pourquoi as-tu ouvert ce téléphone ? Sans raison, ferme-le.",
+  "de": "Warum hast du das Handy geöffnet? Ohne Grund darfst du es schließen.",
+  "pt-BR": "Por que abriu o telefone? Se não há motivo, pode fechar."
+ },
+ {
+  "id": "ui.push.bell.taste",
+  "face": "",
+  "ref": "",
+  "ja": "ひと口目の味は、わかった？ 帰っておいで。口の中へ。",
+  "en": "Did you taste the first bite? Come back, into the mouth.",
+  "es": "¿Saboreaste el primer bocado? Vuelve, a la boca.",
+  "fr": "As-tu goûté la première bouchée ? Reviens, dans la bouche.",
+  "de": "Hast du den ersten Bissen geschmeckt? Komm zurück in den Mund.",
+  "pt-BR": "Sentiu o gosto da primeira garfada? Volte para a boca."
+ },
+ {
+  "id": "ui.push.bell.speech",
+  "face": "",
+  "ref": "",
+  "ja": "言い返す前に、息をひとつ。それは本当か。いま言う時か。",
+  "en": "Before you answer back, one breath. Is it true? Is it time?",
+  "es": "Antes de replicar, respira. ¿Es cierto? ¿Es el momento?",
+  "fr": "Avant de répliquer, un souffle. Est-ce vrai ? Est-ce le moment ?",
+  "de": "Vor der Widerrede ein Atemzug. Ist es wahr? Ist es Zeit?",
+  "pt-BR": "Antes de retrucar, respire. É verdade? É a hora?"
+ },
+ {
+  "id": "ui.push.bell.walk",
+  "face": "",
+  "ref": "",
+  "ja": "足は歩いているのに、心はもう家にいる。右足。左足。",
+  "en": "Your feet walk, but your mind is home already. Right. Left.",
+  "es": "Tus pies andan; tu mente ya está en casa. Derecho. Izquierdo.",
+  "fr": "Tes pieds marchent, ton esprit est déjà rentré. Droite. Gauche.",
+  "de": "Die Füße gehen, der Geist ist schon zu Hause. Rechts. Links.",
+  "pt-BR": "Os pés andam; a mente já está em casa. Direito. Esquerdo."
+ },
+ {
+  "id": "ui.push.away.3",
+  "face": "",
+  "ref": "",
+  "ja": "三日、座っていないね。怠け心は、どんな顔で来た？",
+  "en": "Three days without sitting. What face did laziness wear?",
+  "es": "Tres días sin sentarte. ¿Con qué cara vino la pereza?",
+  "fr": "Trois jours sans t’asseoir. Quel visage avait la paresse ?",
+  "de": "Drei Tage nicht gesessen. Mit welchem Gesicht kam die Trägheit?",
+  "pt-BR": "Três dias sem sentar. Com que cara veio a preguiça?"
+ },
+ {
+  "id": "ui.push.away.7",
+  "face": "",
+  "ref": "",
+  "ja": "長く座るのは、忘れていい。息をひとつ。それで今日は終わり。",
+  "en": "Forget long sittings. One breath, now. That is today, done.",
+  "es": "Olvida las sentadas largas. Una respiración. Con eso basta hoy.",
+  "fr": "Oublie les longues assises. Un souffle. C’est tout pour aujourd’hui.",
+  "de": "Vergiss langes Sitzen. Ein Atemzug. Das reicht für heute.",
+  "pt-BR": "Esqueça as sentadas longas. Uma respiração. Por hoje, é só."
+ },
+ {
+  "id": "ui.push.away.14",
+  "face": "",
+  "ref": "",
+  "ja": "座る話は、しばらくやめよう。このごろ、何が重い？",
+  "en": "Let us leave sitting aside. What has been heavy lately?",
+  "es": "Dejemos lo de sentarse. ¿Qué te pesa estos días?",
+  "fr": "Laissons l’assise de côté. Qu’est-ce qui te pèse ces jours-ci ?",
+  "de": "Lassen wir das Sitzen. Was ist gerade schwer?",
+  "pt-BR": "Vamos deixar a sentada de lado. O que anda pesando?"
+ },
+ {
+  "id": "ui.push.away.30",
+  "face": "",
+  "ref": "",
+  "ja": "声をかけるのは、月に一度にするよ。戸は、いつも開いている。",
+  "en": "I will call once a month now. The door is always open.",
+  "es": "Desde ahora te llamaré una vez al mes. La puerta está abierta.",
+  "fr": "Je t’appellerai une fois par mois. La porte reste ouverte.",
+  "de": "Ich rufe jetzt einmal im Monat. Die Tür ist immer offen.",
+  "pt-BR": "Vou chamar uma vez por mês. A porta está sempre aberta."
+ },
+ {
+  "id": "ui.push.offer.ending",
+  "face": "",
+  "ref": "",
+  "ja": "もうすぐ、無料の日が終わる。やめても、道は歩ける。",
+  "en": "Your free days end soon. If you stop, you can still walk.",
+  "es": "Tus días gratis acaban pronto. Si lo dejas, el camino sigue.",
+  "fr": "Tes jours gratuits finissent. Si tu arrêtes, le chemin reste.",
+  "de": "Deine freien Tage enden bald. Auch ohne geht der Weg weiter.",
+  "pt-BR": "Os dias grátis acabam logo. Se parar, o caminho continua."
+ },
+ {
+  "id": "ui.push.offer.renew",
+  "face": "",
+  "ref": "",
+  "ja": "もうすぐ、一年分の更新だ。続けるかい。",
+  "en": "Your year renews soon. Shall we go on?",
+  "es": "Tu año se renueva pronto. ¿Seguimos?",
+  "fr": "Ton année se renouvelle bientôt. On continue ?",
+  "de": "Dein Jahr verlängert sich bald. Machen wir weiter?",
+  "pt-BR": "Seu ano renova em breve. Vamos continuar?"
  }
 ]

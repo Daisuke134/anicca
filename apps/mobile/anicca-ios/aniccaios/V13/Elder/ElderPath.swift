@@ -29,6 +29,8 @@ enum ElderScript {
 
     static func text(_ id: String) -> String { lines[id]?.text ?? "" }
     static func ui(_ id: String) -> String { text("ui." + id) }
+    /// 通知で出す文。声で話す文が長い時は、枠におさまる短い文を使う。
+    static func notice(_ id: String) -> ElderLine? { lines["ui.push." + id] ?? lines[id] }
 
     /// `sermon.glass` なら `sermon.glass.1`、`.2` … を順に返す。
     static func ids(_ prefix: String, in lines: [String: ElderLine] = ElderScript.lines) -> [String] {
