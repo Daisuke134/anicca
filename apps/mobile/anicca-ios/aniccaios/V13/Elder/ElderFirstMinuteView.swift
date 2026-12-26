@@ -13,19 +13,14 @@ struct ElderFirstMinuteView: View {
     static let worries = ["words", "work", "future", "blame", "sleep", "none"]
     static let levels = ["never", "sometimes", "daily"]
 
-    private var tracker: ElderTracker { ElderTracker(record: record) }
-
     var body: some View {
         Group {
             switch moment {
             case .hello:
-                ElderTalk(ids: ["first.hello", "first.breath"], button: ui("next"), onDone: { moment = .breathing(0) }, flows: true,
-                          tracker: tracker, walksIn: true)
+                ElderTalk(ids: ["first.hello", "first.breath"], button: ui("next"), onDone: { moment = .breathing(0) }, flows: true, walksIn: true)
             case .breathing(let count):
                 let id = count % 2 == 0 ? "first.in" : "first.out"
-                ElderStage(face: "blink", text: ElderScript.text(id), deep: true, center: {
-                    tracker.padding(.horizontal, AstryxTokens.space.s3).padding(.top, AstryxTokens.space.s12)
-                }, footer: { Color.clear.frame(height: AstryxTokens.size.touch) })
+                ElderStage(face: "blink", text: ElderScript.text(id), deep: true) { Color.clear.frame(height: AstryxTokens.size.touch) }
                     .task(id: count) {
                         ElderVoice.shared.say(id)
                         try? await Task.sleep(nanoseconds: UInt64(ElderFace.halfBreath * 1_000_000_000))
@@ -34,7 +29,7 @@ struct ElderFirstMinuteView: View {
                     }
             case .drop:
                 ElderTalk(ids: ["first.drop"], button: ui("next"), onDone: { moment = .worry }, flows: true,
-                          joy: ElderJoy(tile: 0), tracker: tracker)
+                          joy: ElderJoy(tile: 0))
                     .onAppear {
                         guard !noticed else { return }
                         noticed = true
@@ -73,6 +68,7 @@ struct ElderFirstMinuteView: View {
                 })
             }
         }
+        .environmentObject(record)
         .transition(.opacity)
         .animation(.easeInOut(duration: AstryxTokens.duration.medium), value: moment)
     }

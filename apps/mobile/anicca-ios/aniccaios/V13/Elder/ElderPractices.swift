@@ -108,28 +108,29 @@ struct ElderDeedView: View {
     var body: some View {
         if let answer {
             ElderTalk(ids: [answer], button: ui("next"), onDone: { onDone(answer == "deed.done") },
-                      joy: answer == "deed.done" ? ElderJoy(tile: 2) : nil, tracker: ElderTracker(record: record))
+                      joy: answer == "deed.done" ? ElderJoy(tile: 2) : nil)
         } else if let deed = ElderPath.deed(record.memory, week: week, skip: skip, lines: ElderScript.lines) {
             ElderStage(face: ElderScript.lines[deed.id]?.face ?? "happy", text: ElderScript.text(deed.id), tag: ui("g." + deed.kind)) {
                 VStack(spacing: AstryxTokens.space.s3) {
                     HStack(spacing: AstryxTokens.space.s2) {
-                        Button(ui("another")) { skip += 1 }.accessibilityIdentifier("elder-deed-another")
-                        Button(ui("later")) { answer = "deed.later" }.accessibilityIdentifier("elder-deed-later")
-                    }
-                    .buttonStyle(ElderButtonStyle(quiet: true))
-                    Button(ui("done")) {
-                        let key = ElderRecord.dayKey()
-                        record.remember {
-                            $0.deeds[key, default: []].append(deed.kind)
-                            $0.deedTurn += 1
+                        Button(ui("done")) {
+                            let key = ElderRecord.dayKey()
+                            record.remember {
+                                $0.deeds[key, default: []].append(deed.kind)
+                                $0.deedTurn += 1
+                            }
+                            record.practice { $0.deeds = min(999, ($0.deeds ?? 0) + 1) }
+                            V13Analytics.practiced(.deed)
+                            ElderVoice.shared.bell()
+                            answer = "deed.done"
                         }
-                        record.practice { $0.deeds = min(999, ($0.deeds ?? 0) + 1) }
-                        V13Analytics.practiced(.deed)
-                        ElderVoice.shared.bell()
-                        answer = "deed.done"
+                        .buttonStyle(ElderButtonStyle())
+                        .accessibilityIdentifier("elder-deed-done")
+                        Button(ui("another")) { skip += 1 }
+                            .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-deed-another")
                     }
-                    .buttonStyle(ElderButtonStyle())
-                    .accessibilityIdentifier("elder-deed-done")
+                    Button(ui("later")) { answer = "deed.later" }
+                        .buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-deed-later")
                 }
             }
             .task(id: deed.id) { ElderVoice.shared.say(deed.id) }
@@ -152,7 +153,7 @@ struct ElderMirrorView: View {
             ElderTalk(ids: ["mirror.open"], button: ui("look"), onDone: { index = 0 }, flows: true)
         } else if index >= ElderPath.precepts.count {
             ElderTalk(ids: [hard.isEmpty ? "mirror.all" : "mirror.some"], button: ui("next"), onDone: onDone,
-                      joy: ElderJoy(tile: 3), tracker: ElderTracker(record: record))
+                      joy: ElderJoy(tile: 3))
                 .onAppear { ElderVoice.shared.bell() }
         } else if let reply {
             ElderTalk(ids: [reply], button: ui("next"), onDone: {
@@ -164,10 +165,10 @@ struct ElderMirrorView: View {
             let id = "mirror.\(name).ask"
             ElderStage(face: "happy", text: ElderScript.text(id), note: name == "cloud" ? ui("medicine") : ui("s." + name), steps: index) {
                 HStack(spacing: AstryxTokens.space.s2) {
-                    Button(ui("hard")) { answer(kept: false) }
-                        .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-mirror-hard")
                     Button(ui("kept")) { answer(kept: true) }
                         .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-mirror-kept")
+                    Button(ui("hard")) { answer(kept: false) }
+                        .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-mirror-hard")
                 }
             }
             .id(id)
@@ -286,8 +287,8 @@ struct ElderHardView: View {
             case nil:
                 ElderStage(face: "sad", text: ElderScript.text("hard.ask")) {
                     HStack(spacing: AstryxTokens.space.s2) {
-                        Button(ui("safe")) { safe = true }.buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-hard-safe")
-                        Button(ui("help")) { safe = false }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-hard-help")
+                        Button(ui("safe")) { safe = true }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-hard-safe")
+                        Button(ui("help")) { safe = false }.buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-hard-help")
                     }
                 }
                 .task { ElderVoice.shared.say("hard.ask") }

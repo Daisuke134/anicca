@@ -25,6 +25,7 @@ struct ElderRoomView: View {
         ZStack {
             if let act { stage(act).transition(.opacity) } else { home.transition(.opacity) }
         }
+        .environmentObject(record)
         .animation(.easeInOut(duration: AstryxTokens.duration.medium), value: act)
         .onAppear(perform: arrive)
         .onChange(of: scenePhase) { phase in
@@ -261,7 +262,7 @@ struct ElderRoomView: View {
         readOpenedWord()
         let missed = record.arrive()
         guard act == nil, opened == nil else { return }
-        #if DEBUG
+        #if DEBUG || ELDER_SCENES
         // 何日も先に出る場面を、通しテストで写真に撮るための入口。製品には入らない。
         if let scene = UserDefaults.standard.string(forKey: "elderScene") {
             switch scene {

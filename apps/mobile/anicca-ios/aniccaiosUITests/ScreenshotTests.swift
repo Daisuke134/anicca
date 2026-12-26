@@ -393,7 +393,7 @@ final class OfflineScreensTests: XCTestCase {
             XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "The sermon did not lead home.")
         }
 
-        // Scenes that come days or months later, opened directly (DEBUG builds only)
+        // Scenes that come days or months later, opened directly (only the test build has this door)
         let later = [("50-path", "elder-next"), ("51-ten", "elder-ten-plan"), ("52-month", "elder-next"),
                      ("53-vessels", "elder-next"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue")]
         for (name, ready) in later {

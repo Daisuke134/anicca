@@ -64,7 +64,7 @@ struct ElderStage<Center: View, Footer: View>: View {
                         }
                         .animation(.easeInOut(duration: AstryxTokens.duration.medium), value: glass > 0)
                     }
-                    .frame(height: max(0, space.size.height - ground))
+                    .frame(height: max(0, space.size.height - ground), alignment: .bottom)   // 長老はいつも床に立つ
                     ElderWords(text: text, note: note, tag: tag, steps: steps) { footer }
                         .frame(height: ground)
                 }
@@ -80,11 +80,22 @@ struct ElderStage<Center: View, Footer: View>: View {
     }
 }
 
-extension ElderStage where Center == EmptyView {
+/// 今日の四つの数。どの場面でも、同じ場所に出る。
+struct ElderCount: View {
+    @EnvironmentObject private var record: ElderRecord
+
+    var body: some View {
+        ElderTracker(record: record)
+            .padding(.horizontal, AstryxTokens.space.s3)
+            .padding(.top, AstryxTokens.space.s2 + AstryxTokens.size.touch + AstryxTokens.space.s3)
+    }
+}
+
+extension ElderStage where Center == ElderCount {
     init(scene: ElderScene = .now, face: String, text: String, note: String? = nil, tag: String? = nil, steps: Int? = nil, deep: Bool = false,
          glass: Int = 0, ring: Double? = nil, speaker: Bool = true, joy: ElderJoy? = nil, walksIn: Bool = false, @ViewBuilder footer: () -> Footer) {
         self.init(scene: scene, face: face, text: text, note: note, tag: tag, steps: steps, deep: deep, glass: glass, ring: ring, speaker: speaker, joy: joy, walksIn: walksIn,
-                  center: { EmptyView() }, footer: footer)
+                  center: { ElderCount() }, footer: footer)
     }
 }
 
@@ -271,7 +282,6 @@ struct ElderTalk: View {
     /// 話し終わると、押さなくても次へ進む。画面を押せば、待たずに進む。
     var flows = false
     var joy: ElderJoy?
-    var tracker: ElderTracker?
     var walksIn = false
     var steps: Int?
     @State private var index = 0
@@ -287,8 +297,6 @@ struct ElderTalk: View {
         ElderStage(scene: scene, face: ElderScript.lines[id]?.face ?? "happy", text: ElderScript.text(id),
                    note: ids.count > 2 && !isLast ? "\(index + 1) / \(ids.count)" : nil, steps: steps,
                    glass: glasses.indices.contains(index) ? glasses[index] : 0, joy: joy, walksIn: walksIn) {
-            tracker.padding(.horizontal, AstryxTokens.space.s3).padding(.top, AstryxTokens.space.s12)
-        } footer: {
             if goesOn {
                 Color.clear.frame(height: AstryxTokens.size.touch)
             } else if isLast {

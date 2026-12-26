@@ -20,6 +20,8 @@ test_args=(-project aniccaios.xcodeproj -scheme aniccaios -testPlan OnboardingTa
            -configuration Release -derivedDataPath "$work/build"
            -only-testing:aniccaiosUITests/OfflineScreensTests/testScreens
            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO
+           # The door to scenes that come days later. Only this test build has it.
+           'OTHER_SWIFT_FLAGS=$(inherited) -D ELDER_SCENES'
            MARKETING_VERSION=1.13.0 CURRENT_PROJECT_VERSION=202612260900
            INFOPLIST_KEY_ANICCA_PROXY_BASE_URL=http://127.0.0.1:9
            INFOPLIST_KEY_POSTHOG_API_KEY=offline-qa-unassigned
