@@ -10,20 +10,14 @@ struct MainTabsView: View {
     @State private var keyboardVisible = false
 
     var body: some View {
-        // TabView may ignore a parent's safeAreaInset, placing the text field
-        // under the dock. Reserve distinct layout space for both hit targets.
-        VStack(spacing: 0) {
-            TabView(selection: $tab) {
-                ElderRoomView(open: { tab = $0 }).id(account.chatGeneration).tag(0).noSystemTabBar()
-                ChatView(showVoice: $showVoice, onGift: { tab = 4 }, onPractice: { tab = 2 }).id(account.chatGeneration).tag(3).noSystemTabBar()
-                InterviewHomeView().tag(1).noSystemTabBar()
-                PracticeView(onOpenChat: { tab = 3 }).id(account.chatGeneration).tag(2).noSystemTabBar()
-                GrowthView().tag(4).noSystemTabBar()
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            if !keyboardVisible, tab != 0 {
-                dock.fixedSize(horizontal: false, vertical: true)
-            }
+        // The TabView must never change size. When it shrank for the dock, its container kept the
+        // short height back home, and buttons below that edge could be seen but not pressed.
+        TabView(selection: $tab) {
+            ElderRoomView(open: { tab = $0 }).id(account.chatGeneration).tag(0).noSystemTabBar()
+            docked(ChatView(showVoice: $showVoice, onGift: { tab = 4 }, onPractice: { tab = 2 }).id(account.chatGeneration)).tag(3).noSystemTabBar()
+            docked(InterviewHomeView()).tag(1).noSystemTabBar()
+            docked(PracticeView(onOpenChat: { tab = 3 }).id(account.chatGeneration)).tag(2).noSystemTabBar()
+            docked(GrowthView()).tag(4).noSystemTabBar()
         }
         // 通知を押した人は、まず長老の部屋へ。長老がその文をもう一度言う。
         .onReceive(NotificationCenter.default.publisher(for: ReminderPlanner.openChat)) { _ in tab = 0 }
@@ -43,6 +37,17 @@ struct MainTabsView: View {
         .onChange(of: tab) { selected in
             V13Analytics.tabViewed(selected)
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        }
+    }
+
+    /// TabView may ignore a parent's safeAreaInset, placing the text field under the dock.
+    /// Reserve distinct layout space for both hit targets, inside the tab.
+    private func docked(_ content: some View) -> some View {
+        VStack(spacing: 0) {
+            content.frame(maxWidth: .infinity, maxHeight: .infinity)
+            if !keyboardVisible {
+                dock.fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
