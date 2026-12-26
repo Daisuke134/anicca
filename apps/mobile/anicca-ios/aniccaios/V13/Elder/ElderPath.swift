@@ -335,7 +335,7 @@ enum ElderPath {
 
     /// 最後に開いた日から数えて、静かに声をかける日と、その日の文。離れるほど間をあける。
     /// 開いた日とその翌日はいつもの鐘。「昨日は会えなかったね」は、丸一日来なかった人にだけ言う。
-    static let away: [(day: Int, id: String)] = [(2, "away.1"), (4, "away.3"), (8, "away.7"), (15, "away.14"), (31, "away.30"), (61, "home.aware"), (91, "home.sit")]
+    static let away: [(day: Int, id: String)] = [(2, "away.1"), (4, "sermon.chou.4"), (8, "away.7"), (15, "away.14"), (31, "away.30"), (61, "home.aware"), (91, "home.sit")]
     static let bellDays = 2
 
     static func missed(from last: String?, to today: String) -> Int {

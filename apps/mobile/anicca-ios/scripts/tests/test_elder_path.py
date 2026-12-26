@@ -133,6 +133,8 @@ check(!ElderPath.canGoOn(.init(kind: "walk", minutes: 5, full: 5), deep: true), 
 // Someone who stopped is called less and less, and is never told they missed a day they did not miss.
 let gaps = zip(ElderPath.away, ElderPath.away.dropFirst()).map { $1.day - $0.day }
 check(gaps == gaps.sorted(), "calls get rarer")
+check(ElderPath.away.filter { $0.day == 4 }.map { $0.id } == ["sermon.chou.4"], "day four offers a breath without blame")
+check(!ElderPath.away.contains { $0.id == "away.3" }, "do not label someone's absence")
 check(ElderPath.away.allSatisfy { lines[$0.id] != nil && $0.day >= ElderPath.bellDays }, "away words exist")
 check(ElderPath.missed(from: "2026-12-31", to: "2027-01-01") == 0, "yesterday was not missed")
 check(ElderPath.missed(from: "2026-12-28", to: "2027-01-01") == 3, "three days")
