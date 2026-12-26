@@ -1903,6 +1903,17 @@
   "pt-BR": "Hoje não há nenhuma gota. Mesmo assim, a água reunida não diminuiu. Sente-se agora, e ela vira uma gota."
  },
  {
+  "id": "jar.empty",
+  "face": "happy",
+  "ref": "",
+  "ja": "いま、水がめは空だね。空だから、これから入る。いま座れば、それが最初の一滴になる。",
+  "en": "Your jar is empty. Because it is empty, there is room. Sit now, and that is the first drop.",
+  "es": "Tu cántaro está vacío. Por eso hay sitio. Si te sientas ahora, esa será la primera gota.",
+  "fr": "Ta jarre est vide. C’est pour cela qu’il y a de la place. Assieds-toi maintenant, et voilà la première goutte.",
+  "de": "Dein Krug ist leer. Darum ist Platz darin. Setz dich jetzt, und das ist der erste Tropfen.",
+  "pt-BR": "O seu jarro está vazio. Por isso há espaço. Sente-se agora, e essa será a primeira gota."
+ },
+ {
   "id": "jar.full",
   "face": "excited",
   "ref": "",
@@ -2037,13 +2048,13 @@
  {
   "id": "return.3",
   "face": "happy",
-  "ref": "Dhp 172",
-  "ja": "水がめの水は、減っていないよ。今日は、息をひとつ。そこから始めよう。",
-  "en": "The water in your jar has not gone down. One breath today. Begin there.",
-  "es": "El agua de tu cántaro no ha bajado. Hoy, una respiración. Empecemos por ahí.",
-  "fr": "L’eau de ta jarre n’a pas baissé. Aujourd’hui, une respiration. Commençons par là.",
-  "de": "Das Wasser in deinem Krug ist nicht weniger geworden. Heute ein Atemzug. Fang dort an.",
-  "pt-BR": "A água do seu jarro não diminuiu. Hoje, uma respiração. Comece por aí."
+  "ref": "",
+  "ja": "水がめは、空になった。でも、歩いた道は消えないよ。今日は、息をひとつ。そこから始めよう。",
+  "en": "Your jar is empty now. But the path you walked is not gone. One breath today. Begin there.",
+  "es": "Tu cántaro está vacío. Pero el camino que anduviste no se borra. Hoy, una respiración. Empecemos por ahí.",
+  "fr": "Ta jarre est vide. Mais le chemin parcouru ne s’efface pas. Aujourd’hui, une respiration. Commençons par là.",
+  "de": "Dein Krug ist jetzt leer. Doch der Weg, den du gegangen bist, bleibt. Heute ein Atemzug. Fang dort an.",
+  "pt-BR": "O seu jarro está vazio. Mas o caminho que você andou não se apaga. Hoje, uma respiração. Comece por aí."
  },
  {
   "id": "offer.first",

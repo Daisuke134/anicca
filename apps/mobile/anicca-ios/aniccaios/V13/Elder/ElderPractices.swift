@@ -192,7 +192,7 @@ struct ElderMirrorView: View {
     }
 }
 
-/// 水がめ。修行した日が一滴になる。来ない日も、水は減らない。
+/// 水がめ。つづいた日が一滴ずつたまる。一日あくと空に戻る。修行した日の合計だけは残る。
 struct ElderJarView: View {
     @ObservedObject var record: ElderRecord
     let dropping: Bool
@@ -202,11 +202,7 @@ struct ElderJarView: View {
     private var progress: PracticeProgress { record.progress }
     private var practisedToday: Bool { progress.practice.doneToday }
     /// 今日はじめての一滴だけが落ちる。二度目の修行で水は増えない。
-    private var line: String {
-        let days = progress.practiceDays
-        guard practisedToday else { return "jar.none" }
-        return days > 1 && ElderPath.jar(days: days).size > ElderPath.jar(days: days - 1).size ? "jar.full" : "jar.more"
-    }
+    private var line: String { ElderPath.jarLine(row: row, today: practisedToday) }
 
     private var row: Int { progress.practice.current }
     /// 七つの点。七日続くと、また一つ目から灯る。
@@ -224,7 +220,7 @@ struct ElderJarView: View {
     var body: some View {
         let days = progress.practiceDays
         let shown = dropping && !landed ? max(0, row - 1) : row
-        let jar = ElderPath.jar(days: dropping && !landed ? max(0, days - 1) : days)
+        let jar = ElderPath.jar(days: shown)
         ElderPanel(title: ui("jar"), text: ElderScript.text(line)) {
             ElderJarArt(fill: jar.fill, falling: dropping && !landed)
                 .frame(maxWidth: 200 + CGFloat(min(jar.size, 6)) * 14)
@@ -234,7 +230,7 @@ struct ElderJarView: View {
             }
             .accessibilityElement(children: .combine)
             ElderSteps(done: dropping && !landed ? week - 1 : week, all: 7, numbers: true)
-            Text("\(ui("days")) \(days) / \(jar.holds)")
+            Text("\(ui("days")) \(days)")
                 .font(ElderFont.label.monospacedDigit())
                 .accessibilityLabel("\(ui("days")) \(days)")
                 .accessibilityIdentifier("elder-jar-days")

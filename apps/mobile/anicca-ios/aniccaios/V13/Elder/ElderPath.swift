@@ -299,7 +299,12 @@ enum ElderPath {
 
     // MARK: 水がめ
 
-    /// 修行した日の合計は減らない。いっぱいになったら、水はそのままで、器だけが大きくなる。
+    /// つづいた日が水になる。一日あくと空に戻る。つづいて、いっぱいになったら、器だけが大きくなる。
+    static func jarLine(row: Int, today: Bool) -> String {
+        guard today else { return row == 0 ? "jar.empty" : "jar.none" }
+        return row > 1 && jar(days: row).size > jar(days: row - 1).size ? "jar.full" : "jar.more"
+    }
+
     static func jar(days: Int) -> (size: Int, holds: Int, fill: Double) {
         let steps = [7, 100, 300, 1000]   // 椀、水がめ、井戸、川。その先は海
         var size = steps.firstIndex { days <= $0 } ?? steps.count

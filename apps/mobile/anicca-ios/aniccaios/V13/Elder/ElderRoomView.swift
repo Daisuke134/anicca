@@ -111,7 +111,7 @@ struct ElderRoomView: View {
     }
 
     private var jarLabel: String {
-        let days = record.progress.practiceDays
+        let days = record.progress.practice.current
         return days == 0 ? ui("jar") : "\(ui("jar")) \(L10n.lang == "ja" ? dayCount(days) : "\(days)")"
     }
 
@@ -187,7 +187,7 @@ struct ElderRoomView: View {
             }, joy: ElderJoy())
             .onAppear { ElderVoice.shared.bell() }
         case .vessels:
-            VesselsView(days: record.progress.practiceDays, onDone: finish)
+            VesselsView(days: record.progress.practice.current, onDone: finish)
         case .stay:
             ElderTalk(ids: ["offer.stay"], button: ui("next"), onDone: finish)
         case .joined:
@@ -318,7 +318,7 @@ struct ElderRoomView: View {
             act = .back
         } else if let trial = RenewalNotice.due() {
             act = .renew(trial: trial)
-        } else if record.progress.practiceDays >= 100, !memory.greetedHundred {
+        } else if record.progress.practice.current >= 100, !memory.greetedHundred {
             act = .hundred
         } else if day >= 2, memory.place == nil, memory.level != nil {
             act = .place
