@@ -1,7 +1,7 @@
 import Combine
 import Foundation
 
-/// 今日の記録と、長老が覚えたこと。記録は PracticeLog、覚えたことは ElderMemory に、どちらもこの端末の中だけに置く。
+/// 今日の記録と、長老が覚えたこと。記録は PracticeLog、覚えたことは ElderMemory に、どちらもこの端末に置く。押した答えと修行の種類は計測にも送る。
 @MainActor
 final class ElderRecord: ObservableObject {
     @Published private(set) var days: [String: PracticeLog.Day] = [:]

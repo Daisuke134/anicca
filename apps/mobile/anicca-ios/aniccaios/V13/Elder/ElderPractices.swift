@@ -166,6 +166,7 @@ struct ElderMirrorView: View {
         if current == ElderPath.precepts.count - 1 {
             record.remember { $0.hardPrecept = hard.first }
             V13Analytics.practiced(.mirror)
+            V13Analytics.answered("precepts_kept", String(ElderPath.precepts.count - hard.count))
         }
     }
 }

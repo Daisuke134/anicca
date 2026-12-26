@@ -38,11 +38,13 @@ struct ElderFirstMinuteView: View {
             case .worry:
                 ElderAsk(id: "ask.worry", choices: Self.worries.map { ($0, ui("w." + $0)) }) { key in
                     record.remember { $0.worry = key }
+                    V13Analytics.answered("worry", key)
                     moment = .answer(ElderScript.ids("worry." + key), after: 0)
                 }
             case .level:
                 ElderAsk(id: "ask.level", choices: Self.levels.map { ($0, ui("l." + $0)) }) { key in
                     record.remember { $0.level = key }
+                    V13Analytics.answered("level", key)
                     moment = .answer(["level." + key], after: 1)
                 }
             case .answer(let ids, let after):

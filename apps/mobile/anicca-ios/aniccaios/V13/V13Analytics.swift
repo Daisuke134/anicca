@@ -69,10 +69,16 @@ enum V13Analytics {
         ])
     }
 
-    /// どの修行をしたかだけを数える。話した内容、選んだ悩み、守れなかった戒は送らない。
+    /// どの修行をしたかを数える。
     enum Practice: String { case sermon, aware, sit, walk, deed, mirror }
     static func practiced(_ practice: Practice) {
         AnalyticsManager.shared.track(.elderPractice, properties: ["flow": flow, "practice": practice.rawValue, "voice": elderVoice])
+    }
+
+    /// 長老の問いに押した答え（悩み、経験、いる場所、守れた戒の数）。守れなかった戒の名前は送らない。
+    /// 送るものを増やす時は、先にストアの文、プライバシーポリシー、App Store の申告を直す。
+    static func answered(_ question: String, _ answer: String) {
+        AnalyticsManager.shared.track(.elderAnswer, properties: ["flow": flow, "question": question, "answer": answer])
     }
 
     /// 「明日の朝、会いに行く」への答え。

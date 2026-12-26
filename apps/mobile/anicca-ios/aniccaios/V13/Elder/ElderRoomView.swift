@@ -326,6 +326,7 @@ private struct PlaceView: View {
         } else {
             ElderAsk(id: "ask.place", choices: ["work", "school", "family", "alone"].map { ($0, ui("p." + $0)) }) { key in
                 record.remember { $0.place = key }
+                V13Analytics.answered("place", key)
                 picked = key
             }
         }

@@ -562,6 +562,7 @@ enum AnalyticsEvent: String {
     case onboardingPaywallArrived = "onboarding_paywall_arrived"
     case elderOffer = "elder_offer"
     case elderPractice = "elder_practice"
+    case elderAnswer = "elder_answer"
     case onboardingStarted = "onboarding_started"
     case onboardingStepCompleted = "onboarding_step_completed"
     case onboardingStepViewed = "onboarding_step_viewed"

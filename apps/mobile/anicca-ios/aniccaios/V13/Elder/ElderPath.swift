@@ -38,7 +38,7 @@ enum ElderScript {
     }
 }
 
-/// 本人の反応から覚えたこと。この端末にだけ、本人ごとに置く。サーバーには送らない。
+/// 本人の反応から覚えたこと。この端末に、本人ごとに置く。押した答えは V13Analytics.answered でも送る。
 struct ElderMemory: Codable, Equatable {
     var worry: String?
     var level: String?

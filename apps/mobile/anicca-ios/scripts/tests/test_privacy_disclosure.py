@@ -46,6 +46,16 @@ class PrivacyDisclosureTests(unittest.TestCase):
         purposes = lambda name: {p.removeprefix(prefix + "Purpose") for p in rows[name][prefix + "Purposes"]}
         self.assertEqual(purposes("PurchaseHistory"), {"Analytics", "AppFunctionality"})
         self.assertIn("DeveloperAdvertising", purposes("AdvertisingData"))
+        # The answers people tap (worry, experience, place, number of precepts kept) go to analytics.
+        for name in ("Health", "OtherUserContent"):
+            self.assertIn("Analytics", purposes(name))
+
+    def test_tapped_answers_are_collected_but_never_the_name_of_a_broken_precept(self):
+        calls = "".join(path.read_text() for path in (APP / "V13/Elder").glob("*.swift"))
+        self.assertEqual(sorted(re.findall(r'V13Analytics\.answered\("(\w+)"', calls)), ["level", "place", "precepts_kept", "worry"])
+        self.assertIn('answered("precepts_kept", String(ElderPath.precepts.count - hard.count))', calls)
+        for path in (ROOT.parents[2] / "docs/app-store/1.13.0").glob("*.strings"):
+            self.assertNotRegex(path.read_text(), r"記録はこの端末に残ります|records stay on this device", path.name)
 
 
 if __name__ == "__main__":
