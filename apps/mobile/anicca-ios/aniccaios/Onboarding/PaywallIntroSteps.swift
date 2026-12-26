@@ -55,6 +55,13 @@ enum RenewalNotice {
         return store.bool(forKey: Saved.trial)
     }
 
+    /// 更新案内の予定日は、通知前の朝も回答後も振り返りを出さない。
+    static func scheduledToday(now: Date = Date(), in store: UserDefaults = .standard) -> Bool {
+        guard let end = store.object(forKey: Saved.end) as? Date, let ask = store.object(forKey: Saved.ask) as? Date,
+              ask < end, now < end else { return false }
+        return Calendar.current.isDate(ask, inSameDayAs: now)
+    }
+
     static func answered(in store: UserDefaults = .standard) {
         store.set(store.object(forKey: Saved.end) as? Date, forKey: Saved.answered)
     }

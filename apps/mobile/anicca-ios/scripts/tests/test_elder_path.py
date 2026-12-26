@@ -17,6 +17,21 @@ func check(_ condition: @autoclosure () -> Bool, _ message: String) { if !condit
 let lines = ElderScript.decode(try! Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1])))
 check(lines.count > 250, "script decodes")
 
+// Coming back does not tell us why the person stayed away.
+for worry in [nil, "words", "none", "blame", "unknown"] as [String?] {
+    let welcome = ElderScript.returnLines(worry: worry)
+    let expected = worry == "blame" ? ["return.1", "worry.blame.1", "return.3"] : ["return.1", "return.3"]
+    check(welcome == expected && welcome.allSatisfy { lines[$0] != nil }, "welcome after time away")
+}
+let original = try! JSONEncoder().encode(ElderMemory())
+var old = try! JSONDecoder().decode(ElderMemory.self, from: original)
+check(old.relief == nil, "old memory needs no migration")
+old.relief = ElderRelief()
+old.relief?.moneyDay = "2026-01-01"
+let stored = try! JSONEncoder().encode(old)
+let next = try! JSONDecoder().decode(ElderMemory.self, from: stored)
+check(next.relief?.moneyDay == "2026-01-01", "saved check-in state survives a restart")
+
 // Sermons: the first one meets the person; none repeats before all have been told.
 check(ElderPath.sermon(heard: 0, worry: "sleep") == "yoru", "first sermon fits the worry")
 check(ElderPath.sermon(heard: 0, worry: nil) == "glass", "first sermon without an answer")
@@ -177,7 +192,7 @@ class ElderPathTests(unittest.TestCase):
             medicine = crisis[crisis.index("enum MedicineSupport"):crisis.index("struct MedicineSupportCard")]
             main.write_text(HARNESS.replace("import Foundation\n", "import Foundation\n" + medicine, 1))
             exe = Path(tmp) / "elder"
-            build = subprocess.run(["swiftc", str(V13 / "Elder/ElderPath.swift"), str(V13 / "OnboardingConfig.swift"),
+            build = subprocess.run(["swiftc", str(V13 / "Elder/ElderPath.swift"), str(V13 / "Elder/ElderRelief.swift"), str(V13 / "OnboardingConfig.swift"),
                                     str(main), "-o", str(exe)], capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr[-3000:])
             run = subprocess.run([str(exe), str(SCRIPT)], capture_output=True, text=True)

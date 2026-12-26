@@ -30,6 +30,11 @@ enum ElderScript {
     static func text(_ id: String) -> String { lines[id]?.text ?? "" }
     static func ui(_ id: String) -> String { text("ui." + id) }
 
+    // 休んだ理由は決めつけない。以前に自分を責めると答えた人の時だけ、その悩みに触れる。
+    static func returnLines(worry: String?) -> [String] {
+        worry == "blame" ? ["return.1", "worry.blame.1", "return.3"] : ["return.1", "return.3"]
+    }
+
     /// `sermon.glass` なら `sermon.glass.1`、`.2` … を順に返す。
     static func ids(_ prefix: String, in lines: [String: ElderLine] = ElderScript.lines) -> [String] {
         var found: [String] = []
@@ -70,6 +75,7 @@ struct ElderMemory: Codable, Equatable {
     var pathShown: Int?
     var learnedShown: Bool?
     var monthShown: Bool?
+    var relief: ElderRelief?
 
     mutating func addSit(seconds: Int, on day: String) -> Int {
         let total = spareSeconds + max(0, seconds)

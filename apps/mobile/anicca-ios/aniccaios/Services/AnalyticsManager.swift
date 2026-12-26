@@ -43,11 +43,29 @@ final class AnalyticsManager {
     private var verifiedStore: String?
     private var launchEvents: [(AnalyticsEvent, [String: MixpanelType])]?
 
+    static let elderBuildResolved = Notification.Name("anicca.elder.buildResolved")
+    private(set) var checkingElderBuild = false
+
+    private var validationCandidate: String? {
+        #if DEBUG || targetEnvironment(simulator)
+        return nil
+        #else
+        return Self.validationSHA(environment: "sandbox", value: Bundle.main.object(forInfoDictionaryKey: "AniccaValidationSHA"))
+        #endif
+    }
+
     func beginLaunchMeasurement() {
+        checkingElderBuild = validationCandidate != nil
         launchEvents = []
     }
 
     func resolveStoreEnvironment() async {
+        defer {
+            if checkingElderBuild {
+                checkingElderBuild = false
+                NotificationCenter.default.post(name: Self.elderBuildResolved, object: nil)
+            }
+        }
         defer { flushLaunchEvents() }
         #if !DEBUG && !targetEnvironment(simulator)
         guard #available(iOS 16.0, *),
@@ -99,6 +117,12 @@ final class AnalyticsManager {
               let sha = value as? String, sha.utf8.count == 40,
               sha.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }) else { return nil }
         return sha
+    }
+
+    /// 振り返りの試験は、Appleが検証したサンドボックスと指定の版がそろった時だけ。
+    var elderTestBuild: String? {
+        guard verifiedStore == "sandbox" else { return nil }
+        return validationCandidate
     }
 
     private var context: [String: MixpanelType] {
