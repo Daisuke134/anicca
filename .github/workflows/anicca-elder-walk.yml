@@ -23,15 +23,17 @@ concurrency:
 jobs:
   checklist:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          sparse-checkout: apps/mobile/anicca-ios
-      - run: |
-          python3 apps/mobile/anicca-ios/scripts/tests/test_elder_checklist.py
-          python3 apps/mobile/anicca-ios/scripts/tests/test_offline_screens.py
+          sparse-checkout: |
+            apps/mobile/anicca-ios
+            .github
+      # Every test, not a chosen few: some were red unseen because nothing ran them. Two need a Mac and are skipped here.
+      - run: pip install --quiet --break-system-packages pyyaml pillow && python3 -m unittest discover -s scripts/tests
+        working-directory: apps/mobile/anicca-ios
 
   walk:
     strategy:

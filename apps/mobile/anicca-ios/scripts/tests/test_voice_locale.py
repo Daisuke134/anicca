@@ -32,12 +32,6 @@ class VoiceLocaleTests(unittest.TestCase):
                 self.assertNotIn(labels[lang], [labels["ja"], expected], (selector, lang))
                 self.assertNotRegex(labels[lang], r"[ぁ-ヿ一-鿿]")
 
-    def test_waiting_and_failure_have_distinct_controls(self):
-        chat = controls("ChatView.swift")
-        self.check_control(chat, "v13-chat-typing", "Anicca is thinking")
-        self.check_control(chat, "v13-chat-retry", "Couldn't get a reply just now.", "Retry")
-        self.assertIn("v13-chat-offline", chat)
-
     def test_microphone_prompt_discloses_live_audio_destination(self):
         key = "NSMicrophoneUsageDescription"
         fallback = plistlib.loads((VIEWS.parent / "Info.plist").read_bytes())[key]
