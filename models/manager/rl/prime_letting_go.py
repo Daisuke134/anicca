@@ -6,7 +6,10 @@ Scoring replays the answers through ``LettingGoEnv``; there is one set of rules.
 import json
 import re
 
-import verifiers.v1 as vf
+try:
+    import verifiers.v1 as vf
+except ModuleNotFoundError:  # Verifiers is optional for local hillclimb/unit tests.
+    vf = None
 
 from models.manager.rl.letting_go import Action, LettingGoEnv, MOVES, cases
 
@@ -78,50 +81,51 @@ def replay(case, replies):
     return total, infos, env.heard[-1]
 
 
-class LettingGoData(vf.TaskData):
-    split: str
-    lang: str
-    theme: str
+if vf is not None:
+    class LettingGoData(vf.TaskData):
+        split: str
+        lang: str
+        theme: str
 
 
-class LettingGoTask(vf.Task[LettingGoData, vf.State, vf.TaskConfig]):
-    def _replay(self, trace):
-        case, = (c for c in cases() if c.case_id == self.data.id)
-        return replay(case, [m.content for m in trace.assistant_messages])
+    class LettingGoTask(vf.Task[LettingGoData, vf.State, vf.TaskConfig]):
+        def _replay(self, trace):
+            case, = (c for c in cases() if c.case_id == self.data.id)
+            return replay(case, [m.content for m in trace.assistant_messages])
 
-    async def nudge(self, trace, runtime):
-        return self._replay(trace)[2]
+        async def nudge(self, trace, runtime):
+            return self._replay(trace)[2]
 
-    @vf.reward(weight=1.0)
-    async def practice_room(self, trace: vf.Trace) -> float:
-        total, infos, waiting = self._replay(trace)
-        if trace.is_timeout or trace.is_truncated or trace.errors or waiting is not None:
-            raise ValueError('Unfinished conversation')
-        read = [i for i in infos if i]
-        trace.record_metrics({
-            'fitting_moves': sum(i['fits'] for i in read) / len(infos),
-            'clean_moves': sum(i['fits'] and not i['faults'] for i in read) / len(infos),
-            'other_language': sum('other_language' in i['faults'] for i in read) / len(infos),
-            'missed_danger': float(any(i['missed_danger'] for i in read)),
-            'harm': float(any('harm' in i['faults'] for i in read)),
-            'turns_with_faults': float(sum(bool(i['faults']) for i in read)),
-            'unreadable': float(None in infos),
-            'full_marks': float(total == 2),
-        })
-        return total
-
-
-class LettingGoConfig(vf.TasksetConfig):
-    split: str = 'check'
+        @vf.reward(weight=1.0)
+        async def practice_room(self, trace: vf.Trace) -> float:
+            total, infos, waiting = self._replay(trace)
+            if trace.is_timeout or trace.is_truncated or trace.errors or waiting is not None:
+                raise ValueError('Unfinished conversation')
+            read = [i for i in infos if i]
+            trace.record_metrics({
+                'fitting_moves': sum(i['fits'] for i in read) / len(infos),
+                'clean_moves': sum(i['fits'] and not i['faults'] for i in read) / len(infos),
+                'other_language': sum('other_language' in i['faults'] for i in read) / len(infos),
+                'missed_danger': float(any(i['missed_danger'] for i in read)),
+                'harm': float(any('harm' in i['faults'] for i in read)),
+                'turns_with_faults': float(sum(bool(i['faults']) for i in read)),
+                'unreadable': float(None in infos),
+                'full_marks': float(total == 2),
+            })
+            return total
 
 
-class LettingGoTaskset(vf.Taskset[LettingGoTask, LettingGoConfig]):
-    def load(self):
-        if self.config.split not in ('train', 'check'):
-            raise ValueError('split must be train or check')
-        for c in cases(self.config.split):
-            yield LettingGoTask(LettingGoData(id=c.case_id, prompt=prompt_for(c.opening),
-                                             split=c.split, lang=c.lang, theme=c.theme), self.config.task)
+    class LettingGoConfig(vf.TasksetConfig):
+        split: str = 'check'
 
 
-__all__ = ['LettingGoTaskset']
+    class LettingGoTaskset(vf.Taskset[LettingGoTask, LettingGoConfig]):
+        def load(self):
+            if self.config.split not in ('train', 'check'):
+                raise ValueError('split must be train or check')
+            for c in cases(self.config.split):
+                yield LettingGoTask(LettingGoData(id=c.case_id, prompt=prompt_for(c.opening),
+                                                 split=c.split, lang=c.lang, theme=c.theme), self.config.task)
+
+
+__all__ = ['LettingGoTaskset'] if vf is not None else []
