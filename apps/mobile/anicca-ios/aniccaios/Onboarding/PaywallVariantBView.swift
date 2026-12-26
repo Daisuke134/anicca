@@ -183,7 +183,7 @@ struct PaywallVariantBView: View {
             legalLinks
         }
         .padding(.horizontal, AstryxTokens.space.s5)
-        .padding(.top, 56)
+        .padding(.top, AstryxTokens.space.s12)
         .padding(.bottom, 16)
     }
 

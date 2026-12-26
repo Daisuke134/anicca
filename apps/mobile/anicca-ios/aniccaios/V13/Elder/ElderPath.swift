@@ -66,6 +66,10 @@ struct ElderMemory: Codable, Equatable {
     var hardDay: String?
     var offeredTen = false
     var greetedHundred = false
+    /// 瞑想の道を、どの段まで見せたか。
+    var pathShown: Int?
+    var learnedShown: Bool?
+    var monthShown: Bool?
 
     mutating func addSit(seconds: Int, on day: String) -> Int {
         let total = spareSeconds + max(0, seconds)
@@ -160,11 +164,12 @@ enum ElderPath {
         let minutes: Int
         /// 深い修行に入れば座れる長さ。いまの長さと同じなら案内しない。
         let full: Int
+        /// 「もう五分」で足した一座。続けて何度も聞かない。
+        var more = false
     }
 
     static func sit(days: Int, level: String?, worry: String?, hour: Int, deep: Bool) -> Sit {
-        let start = ["sometimes": 7, "daily": 30][level ?? ""] ?? 0
-        let n = start + max(0, days)
+        let n = walked(days: days, level: level)
         let full: Int
         switch n {
         case ..<3: full = 1
@@ -178,7 +183,11 @@ enum ElderPath {
         default: full = 60
         }
         let minutes = deep ? full : min(full, freeMinutes)
-        if hour >= 21 || hour < 4 { return Sit(kind: "rest", minutes: min(10, minutes), full: min(10, minutes)) }
+        if hour >= 21 || hour < 4 {
+            // 同じ「眠れない」でも、怒りには慈しみ、考えすぎには呼吸、疲れた人には横になる瞑想（AN 9.1、6.55）。
+            let kind = ["words": "kind", "future": "breath", "work": "breath"][worry ?? ""] ?? "rest"
+            return Sit(kind: kind, minutes: min(10, minutes), full: min(10, minutes))
+        }
         let order: [String]
         switch n {
         case ..<7: order = ["breath"]
@@ -191,6 +200,30 @@ enum ElderPath {
         // 人の言葉に傷ついている人、自分を責める人には、慈しみを多めに。
         if ["words", "blame"].contains(worry ?? ""), n >= 3, n % 3 == 0 { kind = "kind" }
         return Sit(kind: kind, minutes: minutes, full: full)
+    }
+
+    /// 座った日の数に、はじめから慣れていた分を足す。長さも道の段も、この数で決まる。
+    static func walked(days: Int, level: String?) -> Int {
+        (["sometimes": 7, "daily": 30][level ?? ""] ?? 0) + max(0, days)
+    }
+
+    /// 瞑想の道の五段。`until` は、その段が終わる `walked` の数。
+    static let path: [(until: Int, kind: String, from: Int, to: Int)] = [
+        (7, "breath", 1, 3), (14, "body", 5, 5), (30, "feel", 10, 10), (60, "mind", 15, 20), (.max, "just", 30, 60)]
+
+    static func pathStep(days: Int, level: String?) -> Int {
+        let n = walked(days: days, level: level)
+        return path.firstIndex { n < $0.until } ?? path.count - 1
+    }
+
+    /// 座り終えたあとに足せる分。無料の長さと一時間は越えない。歩く瞑想と横になる瞑想では聞かない。
+    static func canGoOn(_ sit: Sit, deep: Bool) -> Bool {
+        !sit.more && sit.kind != "walk" && sit.kind != "rest" && sit.minutes >= 5 && sit.minutes + 5 <= (deep ? 60 : freeMinutes)
+    }
+
+    /// 夜ふけにかける言葉。重いものによって、説き方を変える。
+    static func nightLine(_ worry: String?) -> String {
+        ["words": "night.anger", "blame": "night.blame", "future": "worry.future.1", "work": "worry.future.1"][worry ?? ""] ?? "home.night"
     }
 
     struct Cue: Equatable {
@@ -248,7 +281,7 @@ enum ElderPath {
 
     /// 修行した日の合計は減らない。いっぱいになったら、水はそのままで、器だけが大きくなる。
     static func jar(days: Int) -> (size: Int, holds: Int, fill: Double) {
-        let steps = [7, 30, 100, 365, 1000]
+        let steps = [7, 100, 300, 1000]   // 椀、水がめ、井戸、川。その先は海
         var size = steps.firstIndex { days <= $0 } ?? steps.count
         var holds = size < steps.count ? steps[size] : 0
         if holds == 0 {
@@ -256,6 +289,20 @@ enum ElderPath {
             size = steps.count - 1 + holds / 1000 - 1
         }
         return (size, holds, min(1, Double(max(0, days)) / Double(holds)))
+    }
+
+    /// いま、どの器か。0が椀、4が海。
+    static func vessel(days: Int) -> Int { [7, 100, 300, 1000].firstIndex { days <= $0 } ?? 4 }
+
+    // MARK: 30日
+
+    /// 歩きはじめの一週間と、四週目の合計。
+    static func month(from first: String, value: (String) -> Int) -> (first: Int, last: Int) {
+        guard let start = date(first) else { return (0, 0) }
+        func sum(_ range: Range<Int>) -> Int {
+            range.compactMap { civil.date(byAdding: .day, value: $0, to: start).map(key) }.reduce(0) { $0 + value($1) }
+        }
+        return (sum(0..<7), sum(21..<28))
     }
 
     // MARK: 来ない日
@@ -308,10 +355,12 @@ enum ElderPath {
     static func week(ending today: String) -> [String] {
         guard let end = date(today) else { return [today] }
         return (0..<7).reversed().compactMap { back in
-            civil.date(byAdding: .day, value: -back, to: end).map {
-                let c = civil.dateComponents([.year, .month, .day], from: $0)
-                return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
-            }
+            civil.date(byAdding: .day, value: -back, to: end).map(key)
         }
+    }
+
+    private static func key(_ date: Date) -> String {
+        let c = civil.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 }

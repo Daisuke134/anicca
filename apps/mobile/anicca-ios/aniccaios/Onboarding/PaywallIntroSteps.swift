@@ -44,17 +44,36 @@ enum PaywallIntro {
 /// お金がかかる前に、必ず知らせる。買った人の本当の期限から決めるので、買っていない人には届かない。
 enum RenewalNotice {
     static let id = "paywall-trial-reminder"
+    private static let endKey = "v13.renewal.end", askKey = "v13.renewal.ask", trialKey = "v13.renewal.trial"
+    private static let answeredKey = "v13.renewal.answered"
+
+    /// 知らせた日から期限までの間に開いた人へ、一度だけ聞く。true は無料の日の終わり、false は一年の更新。
+    static func due(now: Date = Date(), in store: UserDefaults = .standard) -> Bool? {
+        guard let end = store.object(forKey: endKey) as? Date, let ask = store.object(forKey: askKey) as? Date,
+              ask <= now, now < end, store.object(forKey: answeredKey) as? Date != end else { return nil }
+        return store.bool(forKey: trialKey)
+    }
+
+    static func answered(in store: UserDefaults = .standard) {
+        store.set(store.object(forKey: endKey) as? Date, forKey: answeredKey)
+    }
 
     static func update(_ info: CustomerInfo) {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [id])
+        let store = UserDefaults.standard
+        store.removeObject(forKey: endKey)
         guard let plan = info.entitlements.active.values.first, plan.willRenew, let end = plan.expirationDate else { return }
         let trial = plan.periodType == .trial
         let yearly = (plan.latestPurchaseDate.map { end.timeIntervalSince($0) } ?? 0) > 300 * 86_400
         guard trial || yearly else { return }
         let calendar = Calendar.current
         guard let day = calendar.date(byAdding: .day, value: trial ? -PaywallIntro.noticeDays : -7, to: end),
-              let fire = calendar.date(bySettingHour: 10, minute: 0, second: 0, of: day), fire > Date() else { return }
+              let fire = calendar.date(bySettingHour: 10, minute: 0, second: 0, of: day) else { return }
+        store.set(end, forKey: endKey)
+        store.set(fire, forKey: askKey)
+        store.set(trial, forKey: trialKey)
+        guard fire > Date() else { return }
         let content = UNMutableNotificationContent()
         content.title = L10n.t("アニッチャ", "Anicca")
         content.body = ElderScript.text(trial ? "offer.ending" : "offer.renew")
@@ -67,11 +86,14 @@ enum RenewalNotice {
 
 /// 有料の案内4枚だけの色と形。見本「長老と歩く道」の値と同じ（2026-12-26 成田さん「これが正しい」）。
 enum PaywallLook {
-    static let ground = Color(red: 0.106, green: 0.231, blue: 0.169)   // #1b3b2b
-    static let card = Color.white.opacity(0.12)                        // #ffffff1f
-    static let glow = Color(red: 0.969, green: 0.812, blue: 0.525)     // #f7cf86
-    static let snowEdge = Color(red: 0.725, green: 0.702, blue: 0.651) // #b9b3a6
-    static let rule = Color.white.opacity(0.18)
+    // astryx-exception: the green of the price screens in the sample the owner approved on 2026-12-26
+    static let ground = Color(red: 0.106, green: 0.231, blue: 0.169)
+    // astryx-exception: the light gold of the same approved sample
+    static let glow = Color(red: 0.969, green: 0.812, blue: 0.525)
+    // astryx-exception: the lower edge of the white "stay free" button in the same sample
+    static let snowEdge = Color(red: 0.725, green: 0.702, blue: 0.651)
+    static let card = ElderInk.words.opacity(0.12)
+    static let rule = ElderInk.words.opacity(0.18)
 }
 
 /// すすむ＝灯りの色、無料のまま＝白。大きさは同じ。
@@ -79,7 +101,8 @@ struct PaywallButtonStyle: ButtonStyle {
     var free = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    func makeBody(configuration: Configuration) -> some View {
+    // RevenueCat にも Configuration があるので、SwiftUI の方を名指しする。
+    func makeBody(configuration: ButtonStyleConfiguration) -> some View {
         let down = configuration.isPressed && !reduceMotion
         configuration.label
             .font(.system(.body, design: .rounded).weight(.heavy))
@@ -88,7 +111,7 @@ struct PaywallButtonStyle: ButtonStyle {
             .padding(.horizontal, AstryxTokens.space.s4)
             .padding(.vertical, AstryxTokens.space.s3)
             .frame(maxWidth: .infinity, minHeight: 52)
-            .background(Capsule().fill(free ? Color.white : ElderInk.lamp))
+            .background(Capsule().fill(free ? ElderInk.words : ElderInk.lamp))
             .offset(y: down ? 4 : 0)
             .background(Capsule().fill(free ? PaywallLook.snowEdge : ElderInk.lampEdge).offset(y: 5))
             .contentShape(Capsule())
@@ -134,7 +157,7 @@ struct PaywallPage<Picture: View, Content: View, Extra: View>: View {
                 extra
             }
             .padding(.horizontal, AstryxTokens.space.s5)
-            .padding(.top, 56)
+            .padding(.top, AstryxTokens.space.s12)
             .padding(.bottom, AstryxTokens.space.s6)
         }
         .foregroundStyle(ElderInk.words)

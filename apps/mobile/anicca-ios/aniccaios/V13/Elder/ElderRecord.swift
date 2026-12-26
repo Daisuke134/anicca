@@ -20,6 +20,13 @@ final class ElderRecord: ObservableObject {
     func reload() {
         days = Self.log()?.days ?? [:]
         memory = ElderMemory.load(for: ChatClient.currentOwner())
+        Self.showOutside(days)
+    }
+
+    private static func showOutside(_ days: [String: PracticeLog.Day]) {
+        let key = dayKey(), today = days[key] ?? .init()
+        ElderWidgetStore.save(day: key, aware: today.aware ?? 0, deeds: today.deeds ?? 0,
+                              days: PracticeProgress(days: days, today: key).practiceDays)
     }
 
     private static func log() -> PracticeLog? {
@@ -43,6 +50,7 @@ final class ElderRecord: ObservableObject {
         var day = log.days[key] ?? .init()
         change(&day)
         log.save(day, for: key, current: AppState.shared.chatGeneration)
+        showOutside(log.days)
     }
 
     static func remember(_ change: (inout ElderMemory) -> Void) {

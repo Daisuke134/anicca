@@ -6,20 +6,29 @@ struct ElderSitView: View {
     @ObservedObject var record: ElderRecord
     let plan: ElderPath.Sit
     let onDeep: () -> Void
-    let onDone: () -> Void
+    /// もう五分。足せない長さの時は nil。
+    let onMore: (() -> Void)?
+    let onDone: (_ early: Bool) -> Void
     @State private var early = false
     @State private var counted = false
 
-    init(plan: ElderPath.Sit, record: ElderRecord, onDeep: @escaping () -> Void, onDone: @escaping () -> Void) {
+    init(plan: ElderPath.Sit, record: ElderRecord, onDeep: @escaping () -> Void, onMore: (() -> Void)?,
+         onDone: @escaping (_ early: Bool) -> Void) {
         _sitting = StateObject(wrappedValue: ElderSitting(kind: plan.kind, minutes: plan.minutes))
         self.record = record
         self.plan = plan
         self.onDeep = onDeep
+        self.onMore = onMore
         self.onDone = onDone
     }
 
     private var scene: ElderScene { plan.kind == "walk" ? .outdoors : .now }
-    private var endLine: String { early ? "sit.early" : plan.kind == "walk" ? "walk.end" : "sit.end" }
+    private var goesOn: Bool { !early && onMore != nil }
+    private var endLine: String {
+        if early { return "sit.early" }
+        if plan.kind == "walk" { return "walk.end" }
+        return goesOn && plan.minutes == 5 ? "sit.more" : "sit.end"
+    }
 
     var body: some View {
         Group {
@@ -29,7 +38,11 @@ struct ElderSitView: View {
                         if plan.full > plan.minutes {
                             Button(ui("d.try"), action: onDeep).buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-deep")
                         }
-                        Button(ui("next"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-next")
+                        if goesOn, let onMore {
+                            Button(ui("more5"), action: onMore).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-more")
+                        }
+                        Button(ui(goesOn ? "enough" : "next")) { onDone(early) }
+                            .buttonStyle(ElderButtonStyle(quiet: goesOn)).accessibilityIdentifier("elder-next")
                     }
                 }
                 .task {

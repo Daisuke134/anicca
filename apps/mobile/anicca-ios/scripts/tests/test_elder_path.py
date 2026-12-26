@@ -90,6 +90,24 @@ for days in 0...3000 {
     water = jar.fill; size = jar.size
 }
 
+// The path, the vessels, the first month and the night words follow the same numbers as the sits.
+check((0...4).map { ElderPath.path[$0].kind }.allSatisfy { !ElderScript.ids("sit." + $0, in: lines).isEmpty }, "path kinds exist")
+for n in 0..<400 {
+    let step = ElderPath.path[ElderPath.pathStep(days: n, level: nil)]
+    let full = ElderPath.sit(days: n, level: nil, worry: nil, hour: 12, deep: true).full
+    check(full >= step.from && full <= step.to, "path says \(step.from)-\(step.to), sit gives \(full) on \(n)")
+}
+check([7, 8, 100, 101, 1001].map { ElderPath.vessel(days: $0) } == [0, 1, 1, 2, 4], "vessels")
+let sums = ElderPath.month(from: "2026-12-26") { ["2026-12-26": 1, "2027-01-01": 2, "2027-01-02": 50, "2027-01-16": 4, "2027-01-22": 8, "2027-01-23": 90][$0] ?? 0 }
+check(sums.first == 3 && sums.last == 12, "week one against week four")
+for worry in [nil, "words", "work", "future", "blame", "sleep", "none"] as [String?] { check(lines[ElderPath.nightLine(worry)] != nil, "night words") }
+check(ElderPath.sit(days: 0, level: nil, worry: "words", hour: 23, deep: false).kind == "kind", "kindness for anger at night")
+let five = ElderPath.Sit(kind: "breath", minutes: 5, full: 5)
+check(ElderPath.canGoOn(five, deep: false), "five more")
+check(!ElderPath.canGoOn(.init(kind: "breath", minutes: 5, full: 5, more: true), deep: true), "asked once")
+check(!ElderPath.canGoOn(.init(kind: "body", minutes: 15, full: 15), deep: false), "never past the free length")
+check(!ElderPath.canGoOn(.init(kind: "walk", minutes: 5, full: 5), deep: true), "not on a walk")
+
 // Someone who stopped is called less and less, and is never told they missed a day they did not miss.
 let gaps = zip(ElderPath.away, ElderPath.away.dropFirst()).map { $1.day - $0.day }
 check(gaps == gaps.sorted(), "calls get rarer")

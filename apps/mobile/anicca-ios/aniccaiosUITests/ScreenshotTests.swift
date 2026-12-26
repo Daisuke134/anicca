@@ -387,6 +387,27 @@ final class OfflineScreensTests: XCTestCase {
             tap("elder-close")
             XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "The sermon did not lead home.")
         }
+
+        // Scenes that come days or months later, opened directly (DEBUG builds only)
+        let later = [("path", "elder-next"), ("ten", "elder-ten-plan"), ("month", "elder-next"),
+                     ("vessels", "elder-next"), ("renew", "elder-renew-stop"), ("plans", "paywall-entry-continue")]
+        for (index, scene) in later.enumerated() {
+            app.terminate()
+            app.launchArguments = ["-ANICCA_LANG", lang, "-AppleLanguages", "(\(lang))", "-AppleLocale", locale, "-elderScene", scene.0]
+            app.launch()
+            XCTAssertTrue(element(scene.1).waitForExistence(timeout: 60), "The scene did not open: \(scene.0)")
+            shot("5\(index)-\(scene.0)")
+            if scene.0 == "ten" {
+                tap("elder-ten-plan")
+                XCTAssertTrue(element("elder-ten-try").waitForExistence(timeout: 10), "The thirty days did not open.")
+                shot("56-thirty-days")
+            }
+            if scene.0 == "plans" {
+                tap("paywall-entry-continue")
+                XCTAssertTrue(element("paywall-compare-continue").waitForExistence(timeout: 10), "The table did not open.")
+                shot("57-compare")
+            }
+        }
     }
 
     @MainActor private func element(_ id: String) -> XCUIElement {
