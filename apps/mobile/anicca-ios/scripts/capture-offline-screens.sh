@@ -69,7 +69,8 @@ for lang in "${languages[@]}"; do
     xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true
     xcrun simctl delete "$udid" >/dev/null 2>&1 || true
     trap - EXIT
-    pictures=$({ find "$run" -name '*.png' 2>/dev/null || true; } | wc -l | tr -d ' ')
+    # Named screens only: the picture of the failure itself is not one of them.
+    pictures=$({ grep -oE '"[0-9]{2}-[a-z-]+_[0-9]+_[^"]*[.]png"' "$run/manifest.json" 2>/dev/null || true; } | wc -l | tr -d ' ')
     echo "::notice::Offline screens ($lang) attempt=$attempt exit=$code pictures=$pictures seconds=$SECONDS"
     [[ $code != 0 && $pictures == 0 && $attempt == 1 ]] || break
   done

@@ -21,6 +21,19 @@ class OfflineScreens(unittest.TestCase):
     def test_the_test_and_the_export_name_the_same_screens(self):
         self.assertEqual(tuple(re.findall(r'"(\d\d-[a-z-]+)"', SWIFT)), NAMES)
 
+    def test_a_stall_before_the_first_screen_is_tried_again(self):
+        """The picture taken as proof of a failure is not a screen of the app."""
+        script = (APP / "scripts/capture-offline-screens.sh").read_text()
+        count = next(line.strip() for line in script.splitlines() if line.strip().startswith("pictures="))
+        with tempfile.TemporaryDirectory() as folder:
+            for names, expected in [((), "0"), (("failure-screen",), "0"), (("00-start", "failure-screen"), "1")]:
+                items = [{"suggestedHumanReadableName": f"{n}_0_{uuid4()}.png", "exportedFileName": f"{n}.png"} for n in names]
+                (Path(folder) / "manifest.json").write_text(json.dumps([{"attachments": items}], indent=2))
+                for n in names: (Path(folder) / f"{n}.png").touch()
+                out = subprocess.run(["bash", "-euo", "pipefail", "-c", f'run="{folder}"; {count}; echo "$pictures"'],
+                                     capture_output=True, text=True)
+                self.assertEqual(out.stdout.strip(), expected, names)
+
     def test_nothing_reaches_a_server(self):
         self.assertIn('launchEnvironment["V13_MANAGER_BASE_URL"] = "offline-screens"', SWIFT)
         self.assertNotIn("-uiTesting", SWIFT)  # would share one backend identity
