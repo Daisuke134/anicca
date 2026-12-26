@@ -62,7 +62,7 @@ class ChatScrollMotionContracts(unittest.TestCase):
 
     def test_history_starts_below_fixed_header(self):
         history = self.source.split("struct ChatView: View {", 1)[1].split("var body: some View {", 1)[1].split("inputBar", 1)[0]
-        self.assertRegex(history, r"VStack\(spacing: 0\)\s*\{\s*header\s+ScrollViewReader")
+        self.assertRegex(history, r"VStack\(spacing: 0\)\s*\{\s*header\s+streakStrip\s+ScrollViewReader")
         self.assertNotIn(".overlay(alignment: .top) { header }", history)
         self.assertNotIn("headerHeight", history)
         self.assertIn(".padding(.top, 10)", history)

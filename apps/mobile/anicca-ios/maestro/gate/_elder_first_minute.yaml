@@ -1,0 +1,39 @@
+# Subflow: the first minute with the elder, up to the last question. It plays by itself between the taps. A fresh install then sees the paywall
+# entry; someone who onboarded the old way lands straight in the room. Never run directly.
+appId: ai.anicca.app.ios
+---
+# Nothing starts until the first screen is answered.
+- extendedWaitUntil:
+    visible:
+      id: "elder-words"
+    timeout: 60000
+- runFlow:
+    when:
+      visible:
+        id: "elder-start-voice"
+    commands:
+      - tapOn:
+          id: "elder-start-voice"
+          retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: "elder-pick-none"
+    timeout: 120000
+- tapOn:
+    id: "elder-pick-none"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: "elder-pick-never"
+    timeout: 120000
+- tapOn:
+    id: "elder-pick-never"
+    retryTapIfNoChange: false
+# "Yes, come" would raise the iOS notification alert.
+- extendedWaitUntil:
+    visible:
+      id: "elder-notnow"
+    timeout: 120000
+- tapOn:
+    id: "elder-notnow"
+    retryTapIfNoChange: false

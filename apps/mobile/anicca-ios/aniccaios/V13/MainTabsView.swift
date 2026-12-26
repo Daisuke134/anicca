@@ -1,83 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// One dock across the four destinations: Home, Interview, Practice, Share.
-struct MainTabsView: View {
-    @ObservedObject private var account = AppState.shared
-    @ObservedObject private var copy = UICopyStore.shared
-    @State private var tab = 0
-    @State private var showVoice = false
-    @State private var keyboardVisible = false
-
-    var body: some View {
-        // TabView may ignore a parent's safeAreaInset, placing the text field
-        // under the dock. Reserve distinct layout space for both hit targets.
-        VStack(spacing: 0) {
-            TabView(selection: $tab) {
-                ChatView(showVoice: $showVoice, onGift: { tab = 4 }).id(account.chatGeneration).tag(0).toolbar(.hidden, for: .tabBar)
-                InterviewHomeView().tag(1).toolbar(.hidden, for: .tabBar)
-                PracticeView(onOpenChat: { tab = 0 }).id(account.chatGeneration).tag(2).toolbar(.hidden, for: .tabBar)
-                GrowthView().tag(4).toolbar(.hidden, for: .tabBar)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            if !keyboardVisible {
-                dock.fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        // 起動時に購読前なら、初期タブがすでにチャット。
-        .onReceive(NotificationCenter.default.publisher(for: ReminderPlanner.openChat)) { _ in tab = 0 }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
-            keyboardVisible = true
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
-            keyboardVisible = false
-        }
-        #if DEBUG || ANICCA_INTERNAL_VOICE
-        .sheet(isPresented: $showVoice, onDismiss: { V13Analytics.tabViewed(0) }) {
-            ChatVoiceSheet(showVoice: $showVoice)
-        }
-        #endif
-        .onAppear { V13Analytics.tabViewed(tab) }
-        .task { await copy.refresh() }
-        .onChange(of: tab) { selected in
-            V13Analytics.tabViewed(selected)
-            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-        }
-    }
-
-    private var dock: some View {
-        HStack(spacing: 0) {
-            item(0, "bubble.left", copy.text(UICopyIntent.tabHome, fallback: L10n.t6(ja: "ホーム", en: "Home", es: "Inicio", fr: "Accueil", de: "Start", ptBR: "Início")))
-            item(1, "newspaper", copy.text(UICopyIntent.tabInterview, fallback: L10n.t6(ja: "面談", en: "Interview", es: "Entrevista", fr: "Entretien", de: "Gespräch", ptBR: "Entrevista")))
-            item(2, "leaf", L10n.t6(ja: "振り返り", en: "Reflection", es: "Reflexión", fr: "Réflexion", de: "Rückblick", ptBR: "Reflexão"))
-            item(4, "square.grid.2x2", copy.text(UICopyIntent.tabShare, fallback: L10n.t6(ja: "紹介", en: "Share", es: "Invitar", fr: "Partage", de: "Teilen", ptBR: "Indicar")))
-        }
-        .padding(4)
-        .background(.ultraThinMaterial, in: Capsule())
-        .overlay(Capsule().stroke(.primary.opacity(0.10), lineWidth: 0.7))
-        .shadow(color: .black.opacity(0.06), radius: 7, y: 3)
-        .padding(.horizontal, 20)
-        .padding(.bottom, 1)
-        .background(Color(uiColor: .systemBackground))
-        .accessibilityElement(children: .contain)
-
-    }
-
-    private func item(_ index: Int, _ icon: String, _ label: String) -> some View {
-        Button { tab = index } label: {
-            Image(systemName: icon)
-                .font(.system(size: 21, weight: .medium))
-                .foregroundStyle(Color.primary)
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .background(Color.primary.opacity(tab == index ? 0.075 : 0), in: Capsule())
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-        .accessibilityAddTraits(tab == index ? .isSelected : [])
-        .accessibilityIdentifier("v13-tab-\(index)")
-    }
-}
+// ponytail: these three pages have no way in since 1.13.0. PracticeLog below is live. Delete the pages after 1.13.0 ships.
 
 /// 面談タブのランディング。アニッチャが面談の意味を説明し、大きなボタンで面談を始める。
 /// 実際の質問フローは InterviewView (全画面カバー)。
@@ -197,14 +121,19 @@ struct PracticeLog {
         var precepts: [Int: Bool] = [:]
         var deeds: Int?
         var minutes: Int?
+        /// 「いま、気づいた」を押した回数。以前の記録には無いので任意。
+        var aware: Int?
     }
+
+    /// 保存した直後に知らせる。チャットと振り返りの両方が同じ記録を見せるため。
+    static let changed = Notification.Name("v13.practice.changed")
 
     private let generation: UUID
     private let defaults: UserDefaults
     private let key: String
     private(set) var days: [String: Day]
 
-    private static func storageKey(for owner: ChatClient.Owner?) -> String? {
+    static func storageKey(for owner: ChatClient.Owner?) -> String? {
         let subject: String
         switch owner {
         case .member(let id): subject = "member|" + id
@@ -215,7 +144,11 @@ struct PracticeLog {
     }
 
     static func erase(for owner: ChatClient.Owner?, defaults: UserDefaults = .standard) {
-        if let key = storageKey(for: owner) { defaults.removeObject(forKey: key) }
+        if let key = storageKey(for: owner) {
+            defaults.removeObject(forKey: key)
+            defaults.removeObject(forKey: key + ".closed")
+            ElderMemory.erase(for: owner, defaults: defaults)
+        }
     }
 
     init?(owner: ChatClient.Owner?, generation: UUID, defaults: UserDefaults = .standard) {
@@ -236,27 +169,42 @@ struct PracticeLog {
         days[date] = day == Day() ? nil : day
         if days.isEmpty { defaults.removeObject(forKey: key) }
         else if let data = try? JSONEncoder().encode(days) { defaults.set(data, forKey: key) }
+        // 保存の途中で読み直さないよう、次の実行に回す。
+        DispatchQueue.main.async { NotificationCenter.default.post(name: Self.changed, object: nil) }
+    }
+
+    /// 今日もう閉じた声かけ。「2026-12-25.aware」の形で、その日の分だけ残す。
+    func isClosed(_ name: String, on date: String) -> Bool {
+        (defaults.stringArray(forKey: key + ".closed") ?? []).contains(date + "." + name)
+    }
+
+    func close(_ name: String, on date: String, current: UUID) {
+        guard current == generation else { return }
+        let today = (defaults.stringArray(forKey: key + ".closed") ?? []).filter { $0.hasPrefix(date + ".") }
+        defaults.set(today + [date + "." + name], forKey: key + ".closed")
     }
 }
 
 struct PracticeView: View {
-    let onOpenChat: () -> Void
     @State private var log = PracticeLog(owner: ChatClient.currentOwner(), generation: AppState.shared.chatGeneration)
     @State private var today = Date()
     @State private var selectedDate: Date?
     private var date: Date { selectedDate ?? today }
 
-    private static let dayFormat: DateFormatter = {
+    static var dayFormat: DateFormatter {
         let format = DateFormatter()
         format.locale = Locale(identifier: "en_US_POSIX")
         format.calendar = Calendar(identifier: .gregorian)
         format.timeZone = .autoupdatingCurrent
         format.dateFormat = "yyyy-MM-dd"
         return format
-    }()
+    }
 
     private var key: String { Self.dayFormat.string(from: date) }
     private var day: PracticeLog.Day { log?.days[key] ?? .init() }
+    private var meditationHistory: PracticeProgress {
+        PracticeProgress(days: log?.days ?? [:], today: Self.dayFormat.string(from: today))
+    }
     private var unknown: String {
         L10n.t6(ja: "未記録", en: "Not recorded", es: "Sin registrar", fr: "Non renseigné", de: "Ohne Angabe", ptBR: "Sem registro")
     }
@@ -281,22 +229,91 @@ struct PracticeView: View {
                 Text(L10n.t6(ja: "書けるところだけで大丈夫。記録はこの端末にだけ残ります。", en: "Skip any item. Entries stay on this device.", es: "Puedes omitir lo que quieras. Todo se guarda en este dispositivo.", fr: "Tout est facultatif. Vos notes restent sur cet appareil.", de: "Alles ist freiwillig. Deine Einträge bleiben auf diesem Gerät.", ptBR: "Tudo é opcional. Os registros ficam neste dispositivo."))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                Button(action: onOpenChat) {
-                    Label(L10n.t6(ja: "チャットに戻る", en: "Back to chat", es: "Volver al chat", fr: "Retour au chat", de: "Zurück zum Chat", ptBR: "Voltar à conversa"), systemImage: "bubble.left")
-                }
-                .accessibilityIdentifier("v13-practice-open-chat")
                 dateSelection
                 if log != nil {
+                    PracticeStreakBoard(streaks: meditationHistory.streaks)
                     preceptRows
                     totals
+                    // Today's entries come first; a history of zeros says nothing yet.
+                    if meditationHistory.practiceDays > 0 { practiceHistoryCard }
                 }
             }
             .padding(20)
         }
+        // Scrolled rows stay below the clock instead of running through it.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            Color.clear.frame(height: 0).background(Theme.bg.ignoresSafeArea(edges: .top))
+        }
         .background(Theme.bg.ignoresSafeArea())
         .environment(\.colorScheme, .light)
-        .onAppear { today = Date() }
+        .onAppear { today = Date(); reload() }
+        .onReceive(NotificationCenter.default.publisher(for: PracticeLog.changed)) { _ in reload() }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in today = Date() }
+        .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
+            today = Date()
+            selectedDate = nil
+        }
+    }
+
+
+    private func reload() {
+        log = PracticeLog(owner: ChatClient.currentOwner(), generation: AppState.shared.chatGeneration)
+    }
+
+    // Only counts already-recorded actions, never moral worth or unrecorded lessons.
+    private var practiceHistoryCard: some View {
+        let h = meditationHistory
+        return VStack(alignment: .leading, spacing: AstryxTokens.space.s3) {
+            Text(L10n.t6(ja: "実践の記録", en: "Practice history", es: "Historial de práctica", fr: "Historique de pratique", de: "Übungsübersicht", ptBR: "Histórico de prática"))
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+            Text(L10n.t6(ja: "できる日に、また一歩。休む日があっても大丈夫。", en: "A new day, a new beginning. Rest is okay.", es: "Cada día trae un nuevo comienzo. Descansar está bien.", fr: "Chaque jour est un nouveau départ. Le repos est permis.", de: "Jeder Tag ist ein neuer Anfang. Pausen sind in Ordnung.", ptBR: "Cada dia é um novo começo. Descansar também faz bem."))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            historyRow(L10n.t6(ja: "実践した日", en: "Practice days", es: "Días de práctica", fr: "Jours de pratique", de: "Übungstage", ptBR: "Dias de prática"), h.practiceDays)
+            historyRow(L10n.t6(ja: "五戒を振り返った日", en: "Days reflecting on the precepts", es: "Días de reflexión sobre los preceptos", fr: "Jours de réflexion sur les préceptes", de: "Tage mit Reflexion über die Regeln", ptBR: "Dias de reflexão sobre os preceitos"), h.reflectionDays)
+            historyRow(L10n.t6(ja: "善行の記録（回）", en: "Recorded kind acts", es: "Buenas acciones registradas", fr: "Bonnes actions notées", de: "Erfasste gute Taten", ptBR: "Boas ações registradas"), h.totalKindActs)
+            Divider()
+            historyRow(L10n.t6(ja: "瞑想した日", en: "Meditation days", es: "Días de meditación", fr: "Jours de méditation", de: "Meditationstage", ptBR: "Dias de meditação"), h.meditationDays)
+            historyRow(L10n.t6(ja: "瞑想の合計（分）", en: "Total meditation minutes", es: "Minutos totales de meditación", fr: "Minutes de méditation au total", de: "Meditationsminuten gesamt", ptBR: "Minutos de meditação no total"), h.totalMinutes)
+            historyRow(L10n.t6(ja: "瞑想の連続日数", en: "Current meditation streak", es: "Días seguidos de meditación", fr: "Série de méditation actuelle", de: "Aktuelle Meditationsserie", ptBR: "Sequência atual de meditação"), h.currentStreak)
+            historyRow(L10n.t6(ja: "これまでの最長連続日数", en: "Longest meditation streak", es: "Racha de meditación más larga", fr: "Plus longue série de méditation", de: "Längste Meditationsserie", ptBR: "Maior sequência de meditação"), h.longestStreak)
+            Text(L10n.t6(ja: "直近7日間の瞑想（分）", en: "Last 7 days of meditation (min)", es: "Últimos 7 días de meditación (min)", fr: "7 derniers jours de méditation (min)", de: "Meditation der letzten 7 Tage (Min.)", ptBR: "Últimos 7 dias de meditação (min)"))
+                .font(.subheadline.weight(.medium))
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: AstryxTokens.space.s2) {
+                    ForEach(h.recentDays, id: \.key) { item in
+                        VStack(spacing: AstryxTokens.space.s1) {
+                            Text(String(item.key.suffix(5))).font(.caption2).foregroundStyle(.secondary)
+                            Image(systemName: (item.minutes ?? 0) > 0 ? "leaf.fill" : "circle")
+                                .foregroundStyle((item.minutes ?? 0) > 0 ? Theme.green : Color.secondary)
+                            Text(item.minutes.map(String.init) ?? "–")
+                                .font(.caption.monospacedDigit())
+                        }
+                        .frame(minWidth: 40)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(item.key)
+                        .accessibilityValue(item.minutes.map(String.init) ?? unknown)
+                    }
+                }
+            }
+            .accessibilityIdentifier("v13-practice-recent")
+        }
+        .padding(AstryxTokens.space.s4)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: AstryxTokens.radius.container))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("v13-practice-progress")
+    }
+
+    private func historyRow(_ label: String, _ value: Int?) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(label).fixedSize(horizontal: false, vertical: true)
+            Spacer()
+            Text(value.map(String.init) ?? unknown)
+                .font(.body.weight(.semibold).monospacedDigit())
+                .foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private var dateSelection: some View {
@@ -327,6 +344,19 @@ struct PracticeView: View {
                 preceptRow(index)
                     .frame(minHeight: 50)
                     .padding(.vertical, 2)
+            }
+            if !(0..<5).allSatisfy({ day.precepts[$0] != nil }) {
+                Divider()
+                Button {
+                    field(\.precepts).wrappedValue = Dictionary(uniqueKeysWithValues: (0..<5).map { ($0, day.precepts[$0] ?? true) })
+                } label: {
+                    Label(PracticeCopy.allKept, systemImage: "checkmark.circle")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .foregroundStyle(Theme.green)
+                .accessibilityIdentifier("v13-practice-all-kept")
             }
         }
         .padding(16)
@@ -368,6 +398,8 @@ struct PracticeView: View {
             PracticeCounter(label: L10n.t6(ja: "瞑想（分）", en: "Meditation (min)", es: "Meditación (min)", fr: "Méditation (min)", de: "Meditation (Min.)", ptBR: "Meditação (min)"),
                             value: field(\.minutes), maximum: 1440, empty: unknown)
             meditationTotals(field(\.minutes))
+            Divider()
+            PracticeCounter(label: PracticeCopy.awareCount, value: field(\.aware), maximum: .max, empty: unknown)
         }
         .padding(16)
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 18))

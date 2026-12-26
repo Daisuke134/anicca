@@ -1324,7 +1324,7 @@
 "paywall_b_feature_personalized" = "A Anicca aprende você com perguntas curtas";
 "paywall_b_feature_nudges" = "Pequenas metas do dia";
 "paywall_b_subtitle" = "Perguntas curtas e pequenas metas do dia";
-"paywall_b_title" = "Converse por texto com a Anicca";
+"paywall_b_title" = "Sentar mais a fundo";
 "paywall_plan_cta_trial" = "Começar grátis";
 "paywall_plan_cta_no_trial" = "Começar jornada";
 "paywall_plan_trust_trial" = "3 dias grátis, depois %@. Cancele quando quiser.";
@@ -1400,8 +1400,6 @@
 "growth_notification_settings" = "Gerenciar permissões de notificação";
 
 /* Optional Premium after the free experience. */
-"soft_paywall_free_benefit" = "Envie 5 mensagens grátis por dia sem fazer login";
-"soft_paywall_premium_benefit" = "Continue conversando com o plano Pro mensal ou anual";
 // Phase 1 personalization (2026-11-14)
 "growth_goal_focus" = "Foco";
 "growth_name_title" = "Como devemos te chamar?";

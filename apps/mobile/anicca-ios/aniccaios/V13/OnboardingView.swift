@@ -2,6 +2,11 @@ import SwiftUI
 
 struct OnboardingView: View {
     @EnvironmentObject private var state: OnboardingState
+    @StateObject private var elder = ElderRecord()
+    /// 最初の一分のあと、深い修行を一度だけ案内する。閉じれば無料のまま進む。
+    @State private var offering = false
+    /// 案内を閉じた人、始めた人への、長老のひとこと。
+    @State private var reply: String?
 
     private var step: V13OnboardingStep {
         // Clamp: after the last step state.step briefly equals steps.count before RootView swaps to ChatView.
@@ -19,6 +24,24 @@ struct OnboardingView: View {
                                      onDismiss: { state.advance() },
                                      flowID: "v13-onboarding")
                     .background(Color.clear.accessibilityIdentifier("v13-paywall-real"))
+            } else if case .welcome = step.kind, OnboardingConfig.steps.count == 1 {
+                if let reply {
+                    ElderTalk(ids: [reply], button: ui("next"), onDone: { state.advance() }, flows: true,
+                              joy: reply == "renew.on" ? ElderJoy() : nil)
+                        .environmentObject(elder)
+                        .onAppear { if reply == "renew.on" { ElderVoice.shared.bell() } }
+                } else if offering {
+                    PaywallFlowContainer(onPurchaseSuccess: { _ in reply = "renew.on" },
+                                         onDismiss: { if reply == nil { reply = "offer.stay" } },
+                                         flowID: "v13-onboarding", plansFirst: false)
+                } else {
+                    ElderFirstMinuteView(record: elder) {
+                        if ChatView.isEntitled() { state.advance() } else {
+                            offering = true
+                            V13Analytics.onboardingPaywallArrived()
+                        }
+                    }
+                }
             } else {
                 onboardingBody
             }
@@ -39,7 +62,8 @@ struct OnboardingView: View {
 
     private var onboardingBody: some View {
         VStack(spacing: 0) {
-            header
+            // 1画面だけの入口に、進み具合や点数は出さない。
+            if OnboardingConfig.steps.count > 1 { header }
             Spacer()
             mascot
             Text(step.title)
@@ -51,6 +75,8 @@ struct OnboardingView: View {
                 Text(step.subtitle)
                     .font(.subheadline)
                     .foregroundStyle(Theme.grey)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 24)
                     .padding(.top, 6)
             }
             content

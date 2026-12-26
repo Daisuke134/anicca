@@ -11,7 +11,9 @@ struct V13MenuSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     let onOpenPro: () -> Void
+    var onLearned: (() -> Void)?
     @State private var showFeedbackSheet = false
+    @State private var showDailyWords = false
 
     @State private var proactive = false
     @State private var askingForNotifications = false
@@ -55,10 +57,10 @@ struct V13MenuSheet: View {
         let settings = await UNUserNotificationCenter.current().notificationSettings()
         guard generation == AppState.shared.chatGeneration, revision == ConsentStore.revision() else { return }
         if settings.authorizationStatus == .notDetermined {
-            guard ConsentStore.agreed, !ReminderPlanner.isPaused,
+            guard !ReminderPlanner.isPaused,
                   await NotificationScheduler.shared.requestAuthorizationIfNeeded(),
                   generation == AppState.shared.chatGeneration, revision == ConsentStore.revision(),
-                  ConsentStore.agreed, !ReminderPlanner.isPaused else { return }
+                  !ReminderPlanner.isPaused else { return }
             ReminderPlanner.scheduleNextDays()
         } else if let url = URL(string: UIApplication.openSettingsURLString) {
             _ = await UIApplication.shared.open(url)
@@ -71,9 +73,20 @@ struct V13MenuSheet: View {
         return "\(v) (\(b))"
     }
 
+    private func destination(_ title: String, _ icon: String, _ id: String, action: @escaping () -> Void) -> some View {
+        Button {
+            dismiss()
+            action()
+        } label: { Label(title, systemImage: icon) }
+        .accessibilityIdentifier("v13-menu-\(id)")
+    }
+
     var body: some View {
         NavigationStack {
             List {
+                if let onLearned {
+                    Section { destination(ElderScript.ui("learned"), "book.closed", "learned", action: onLearned) }
+                }
                 Section {
                     Toggle(isOn: Binding(get: { proactive }, set: { enabled in
                         ReminderPlanner.setPaused(!enabled)
@@ -86,6 +99,15 @@ struct V13MenuSheet: View {
                     }
                     .onAppear { proactive = !ReminderPlanner.isPaused }
                     .accessibilityIdentifier("v13-menu-proactive")
+                    Button { showDailyWords = true } label: {
+                        Label(L10n.t6(
+                            ja: "毎日のひとこと（テーマと時刻）", en: "Daily word (theme and time)",
+                            es: "Palabra del día (tema y hora)", fr: "Mot du jour (thème et heure)",
+                            de: "Wort des Tages (Thema und Uhrzeit)", ptBR: "Palavra do dia (tema e horário)"),
+                              systemImage: "text.bubble")
+                    }
+                    .disabled(!proactive)
+                    .accessibilityIdentifier("v13-menu-daily")
                     Button {
                         Task { await notificationSettings() }
                     } label: {
@@ -164,28 +186,33 @@ struct V13MenuSheet: View {
                         .accessibilityIdentifier("v13-menu-activities")
                     }
                 }
-                Section(copy.text(UICopyIntent.menuData, fallback: L10n.t6(
-                    ja: "データの利用", en: "Data use",
-                    es: "Uso de datos", fr: "Utilisation des données",
-                    de: "Datennutzung", ptBR: "Uso de dados"))) {
-                    ResearchConsentToggle()
-                        .listRowInsets(EdgeInsets())
-                    #if !DEBUG
-                    if case .signedIn = account.authStatus, case let .member(id)? = ChatClient.currentOwner() {
+                // 研究用の送信は 1.13.0 で終わり。使い方の計測は、設定なしで全員に入る（プライバシーポリシー 3 と 5）。
+                #if !DEBUG
+                if case .signedIn = account.authStatus, case let .member(id)? = ChatClient.currentOwner() {
+                    Section(copy.text(UICopyIntent.menuData, fallback: L10n.t6(
+                        ja: "データの利用", en: "Data use",
+                        es: "Uso de datos", fr: "Utilisation des données",
+                        de: "Datennutzung", ptBR: "Uso de dados"))) {
                         VoiceConsentWithdrawal(owner: .member(id)).id(id)
                     }
-                    #endif
                 }
+                #endif
                 Section(copy.text(UICopyIntent.menuAbout, fallback: L10n.t6(
                     ja: "アプリについて", en: "About",
                     es: "Acerca de", fr: "À propos",
                     de: "Über die App", ptBR: "Sobre o app"))) {
-                    Text(copy.text(UICopyIntent.menuSources, fallback: L10n.t6(
-                        ja: "アニッチャの返信はAIが生成します。", en: "AI generates Anicca’s replies.",
-                        es: "La IA genera las respuestas de Anicca.", fr: "Les réponses d’Anicca sont générées par l’IA.",
-                        de: "Die Antworten von Anicca werden von KI erstellt.", ptBR: "A IA gera as respostas da Anicca.")))
+                    Text(L10n.t6(
+                        ja: "アニッチャは、仏の教えで話すAIの長老です。", en: "Anicca is an AI elder who speaks from the Buddha’s teachings.",
+                        es: "Anicca es un anciano de IA que habla desde las enseñanzas de Buda.", fr: "Anicca est un ancien, une IA qui parle à partir des enseignements du Bouddha.",
+                        de: "Anicca ist ein KI-Ältester, der aus den Lehren Buddhas spricht.", ptBR: "Anicca é um ancião de IA que fala a partir dos ensinamentos de Buda."))
                         .font(.footnote).foregroundStyle(Theme.grey)
                         .accessibilityIdentifier("v13-menu-sources")
+                    // 日本語の声を使う条件：この名前を、アプリの中で読めるようにしておく。
+                    Text(L10n.t6(ja: "長老の声もAIです。日本語の声：VOICEVOX:麒ヶ島宗麟", en: "The elder’s voice is AI too. Japanese voice: VOICEVOX (Kigashima Sourin)",
+                                 es: "La voz del anciano también es IA. Voz japonesa: VOICEVOX (Kigashima Sourin)", fr: "La voix de l’ancien est aussi une IA. Voix japonaise : VOICEVOX (Kigashima Sourin)",
+                                 de: "Auch die Stimme des Ältesten ist KI. Japanische Stimme: VOICEVOX (Kigashima Sourin)", ptBR: "A voz do ancião também é IA. Voz japonesa: VOICEVOX (Kigashima Sourin)"))
+                        .font(.footnote).foregroundStyle(Theme.grey)
+                        .accessibilityIdentifier("v13-menu-voice")
                 }
                 Section {
                     Link(copy.text(UICopyIntent.menuPrivacy, fallback: L10n.t6(
@@ -222,6 +249,7 @@ struct V13MenuSheet: View {
                 V13Analytics.menuOpened()
                 Task { await copy.refresh() }
             }
+            .sheet(isPresented: $showDailyWords) { DailyWordsView() }
             .sheet(isPresented: $showFeedbackSheet) {
                 V13FeedbackSheet(surface: "menu")
             }
