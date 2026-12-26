@@ -68,7 +68,8 @@ class ChatEntryPolicyTests(unittest.TestCase):
         self.assertLess(action.index('requestAuthorizationIfNeeded()'), action.index('scheduleNextDays('))
         self.assertIn('UIApplication.openSettingsURLString', action)
         self.assertGreaterEqual(action.count('generation == AppState.shared.chatGeneration'), 2)
-        self.assertIn('ConsentStore.agreed', action)
+        # Bells are written on the phone. They wait for iOS permission, not for AI consent.
+        self.assertNotIn('ConsentStore.agreed', action)
 
     def test_notification_status_reads_without_prompt_and_refreshes_after_settings(self):
         menu = (APP / "aniccaios/V13/MenuSheet.swift").read_text()

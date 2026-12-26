@@ -2376,17 +2376,6 @@
   "pt-BR": "Preciso de ajuda"
  },
  {
-  "id": "ui.talk",
-  "face": "",
-  "ref": "",
-  "ja": "長老に話す",
-  "en": "Talk to the elder",
-  "es": "Hablar con Anicca",
-  "fr": "Parler à Anicca",
-  "de": "Mit Anicca sprechen",
-  "pt-BR": "Falar com Anicca"
- },
- {
   "id": "ui.menu",
   "face": "",
   "ref": "",
@@ -3122,39 +3111,6 @@
   "fr": "Jusqu’à 1 h",
   "de": "Bis 1 Stunde",
   "pt-BR": "Até 1 hora"
- },
- {
-  "id": "ui.d.r4",
-  "face": "",
-  "ref": "",
-  "ja": "長老と話す",
-  "en": "Talking with the elder",
-  "es": "Hablar con Anicca",
-  "fr": "Parler avec Anicca",
-  "de": "Mit Anicca sprechen",
-  "pt-BR": "Conversar com Anicca"
- },
- {
-  "id": "ui.d.r4f",
-  "face": "",
-  "ref": "",
-  "ja": "1日5回",
-  "en": "5 a day",
-  "es": "5 al día",
-  "fr": "5 par jour",
-  "de": "5 am Tag",
-  "pt-BR": "5 por dia"
- },
- {
-  "id": "ui.d.r4d",
-  "face": "",
-  "ref": "",
-  "ja": "何度でも",
-  "en": "Any time",
-  "es": "Sin límite",
-  "fr": "À volonté",
-  "de": "Jederzeit",
-  "pt-BR": "Sem limite"
  },
  {
   "id": "ui.d.remind",

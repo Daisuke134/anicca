@@ -44,10 +44,11 @@ appId: ai.anicca.app.ios
 - tapOn:
     id: "elder-next"
     retryTapIfNoChange: false
+# "Yes, come" would raise the iOS notification alert.
 - extendedWaitUntil:
     visible:
-      id: "elder-next"
+      id: "elder-notnow"
     timeout: 60000
 - tapOn:
-    id: "elder-next"
+    id: "elder-notnow"
     retryTapIfNoChange: false

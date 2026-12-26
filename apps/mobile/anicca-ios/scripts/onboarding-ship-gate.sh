@@ -30,7 +30,7 @@ trap cleanup EXIT
 } > "$run_dir/source.txt"
 cd "$app_dir"
 # Fresh OS/keychain/notification state for each case; never erase a user's simulator.
-for test_case in testFreshInstallGoesToOneChatAndReceivesFirstReply testFullOnboardingCenterTaps testFullOnboardingLeadingPaddingTaps testFullOnboardingTrailingPaddingTaps; do
+for test_case in testFreshInstallOpensTheElderWithoutChat testFullOnboardingCenterTaps testFullOnboardingLeadingPaddingTaps testFullOnboardingTrailingPaddingTaps; do
   sim_id="$(xcrun simctl create "Anicca onboarding gate $$" "$ONBOARDING_SIM_DEVICE_TYPE" "$ONBOARDING_SIM_RUNTIME")"
   xcrun simctl boot "$sim_id"
   xcrun simctl bootstatus "$sim_id" -b

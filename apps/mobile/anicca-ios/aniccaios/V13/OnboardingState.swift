@@ -157,9 +157,9 @@ enum ReminderPlanner {
         }
 
         /// 選んだ時刻に毎日。現地の1日に出すのは選んだ回数まで。話した直後1時間の枠だけは控える。
-        func fireDates(now: Date, calendar: Calendar, authorized: Bool, aiConsent: Bool,
+        func fireDates(now: Date, calendar: Calendar, authorized: Bool,
                        minutes: [Int] = DailyWordPlan.defaults(count: 1), days: Int = windowDays) -> [Date] {
-            guard authorized, aiConsent, !paused, days > 0 else { return [] }
+            guard authorized, !paused, days > 0 else { return [] }
             let quiet = [lastUse, proactive].compactMap { $0 }
             guard quiet.allSatisfy({ $0 <= now }) else { return [] }
             // 予約時刻の経過は追加の通知を控えるためだけに使う。配信実績にはしない。
@@ -181,7 +181,7 @@ enum ReminderPlanner {
     }
 
     @MainActor static var isPaused: Bool {
-        guard ConsentStore.agreed, let owner = DecisionRecorder.shared.account() else { return true }
+        guard let owner = DecisionRecorder.shared.account() else { return true }
         return Schedule.load(for: owner).paused
     }
 
@@ -236,7 +236,7 @@ enum ReminderPlanner {
 
     /// いまの本人に、いまの同意のもとで予約した通知か。consumeChatReturn と違い、印は使い切らない。
     @MainActor static func isMine(_ id: String) -> Bool {
-        guard owns(id), ConsentStore.agreed, let owner = DecisionRecorder.shared.account(),
+        guard owns(id), let owner = DecisionRecorder.shared.account(),
               !Schedule.load(for: owner).paused else { return false }
         return (UserDefaults.standard.stringArray(forKey: chatReturnKey(owner)) ?? [])
             .contains(ConsentStore.revision() + "." + id)
@@ -269,7 +269,7 @@ enum ReminderPlanner {
     }
 
     @MainActor static func consumeChatReturn(_ id: String) -> Bool {
-        guard owns(id), ConsentStore.agreed, let owner = DecisionRecorder.shared.account(),
+        guard owns(id), let owner = DecisionRecorder.shared.account(),
               !Schedule.load(for: owner).paused else { return false }
         let key = chatReturnKey(owner)
         guard var ids = UserDefaults.standard.stringArray(forKey: key),
@@ -353,9 +353,6 @@ enum ReminderPlanner {
     @MainActor private static let observer = AppState.shared.$authStatus.removeDuplicates().dropFirst()
         .map { _ in 0 }
         .merge(with: NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange).map { _ in windowDays })
-        .merge(with: NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification, object: UserDefaults.standard)
-            .receive(on: DispatchQueue.main)
-            .map { _ in ConsentStore.agreed }.removeDuplicates().filter { !$0 }.map { _ in 0 })
         .sink { scheduleNextDays(days: $0) }
 
     nonisolated static func scheduleNextDays(days: Int = windowDays, name _: String = "", goal _: String = "") {
@@ -401,13 +398,13 @@ enum ReminderPlanner {
             let authorized = settings.authorizationStatus == .authorized
             let bellDays = chosen == nil ? min(count, ElderPath.bellDays) : count
             let dates = plan.fireDates(now: now, calendar: calendar, authorized: authorized,
-                                       aiConsent: ConsentStore.agreed, minutes: words.minutes, days: bellDays)
+                                       minutes: words.minutes, days: bellDays)
             plan.save(for: owner)
             let seed = DailyWordPlan.seed(for: owner)
             let bells: [(Date, UNNotificationRequest)] = dates.compactMap { fire in
                 words.word(at: fire, calendar: calendar, seed: seed).map { (fire, request(for: fire, calendar: calendar, word: $0)) }
             }
-            let calls: [(Date, UNNotificationRequest)] = authorized && ConsentStore.agreed && !plan.paused && count > 0
+            let calls: [(Date, UNNotificationRequest)] = authorized && !plan.paused && count > 0
                 ? awayRequests(after: now, from: bellDays, minute: words.minutes.first ?? 480, calendar: calendar) : []
             let planned = bells + calls
             let requests = planned.map { $0.1 }
@@ -416,11 +413,11 @@ enum ReminderPlanner {
             DecisionRecorder.shared.bindReminders(activeIDs, replacing: ours, permission: permission)
             for (fire, notification) in planned {
                 guard requestedBatch == nil, DecisionRecorder.shared.account() == owner,
-                      ConsentStore.agreed, revision == ConsentStore.revision() else { break }
+                      revision == ConsentStore.revision() else { break }
                 guard fire > Date() else { continue }
                 do { try await center.add(notification) } catch { continue }
                 guard requestedBatch == nil, DecisionRecorder.shared.account() == owner,
-                      ConsentStore.agreed, revision == ConsentStore.revision(),
+                      revision == ConsentStore.revision(),
                       Schedule.load(for: owner) == plan else {
                     center.removePendingNotificationRequests(withIdentifiers: [notification.identifier])
                     break

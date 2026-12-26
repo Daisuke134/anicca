@@ -30,24 +30,8 @@ appId: ai.anicca.app.ios
           text: "許可しない|Don't Allow|Don’t Allow"
           optional: true
           retryTapIfNoChange: false
-- runFlow:
-    when:
-      visible:
-        id: "v13-consent-agree"
-    commands:
-      - tapOn:
-          id: "v13-consent-agree"
-          retryTapIfNoChange: false
 - tapOn:
     text: "許可しない|Don't Allow|Don’t Allow"
     optional: true
     retryTapIfNoChange: false
-# The home is the elder's room. These gates check the chat, one tap away.
-- runFlow:
-    when:
-      visible:
-        id: "elder-talk"
-    commands:
-      - tapOn:
-          id: "elder-talk"
-          retryTapIfNoChange: false
+- extendedWaitUntil: { visible: { id: "elder-main" }, timeout: 30000 }

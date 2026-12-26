@@ -31,15 +31,15 @@ class OnboardingShipGateContracts(unittest.TestCase):
             self.assertNotIn(forbidden, test)
         self.assertIn('continueAfterFailure = false', test)
         # Historical onboarding is a diagnostic; default must send immediately.
-        ordinary = test.split("func testFreshInstallGoesToOneChatAndReceivesFirstReply()", 1)[1].split("func testFullOnboardingCenterTaps()", 1)[0]
+        ordinary = test.split("func testFreshInstallOpensTheElderWithoutChat()", 1)[1].split("func testFullOnboardingCenterTaps()", 1)[0]
         self.assertNotIn("-ANICCA_DIAGNOSTIC_INTAKE", ordinary)
-        for marker in ["ElderFirstMinute.pass(app)", "v13-consent-agree", "elder-main", "elder-talk", "v13-chat-send", "v13-chat-reply"]:
+        for marker in ["ElderFirstMinute.pass(app)", "elder-main", "elder-talk", "v13-chat-input", "v13-menu-talk"]:
             self.assertIn(marker, ordinary)
         self.assertIn("-ANICCA_DIAGNOSTIC_INTAKE", test.split("private func completeOnboarding(", 1)[1])
         for marker in ['v13-s00-continue', 'v13-s01-input', 'v13-s01-continue', 'v13-s02-continue',
                        'Don’t Allow', 'v13-choice-', 'v13-scn-scn_', 'v13-s15-input', 'v13-s15-continue',
                        'paywall-entry-continue',
-                       'paywall-plan-cta', 'paywall-close-button', 'v13-consent-agree', 'v13-chat-input']:
+                       'paywall-plan-cta', 'paywall-close-button', 'v13-chat-input']:
             self.assertIn(marker, test)
 
     def test_gate_drives_the_root_the_app_actually_shows(self):
@@ -51,11 +51,13 @@ class OnboardingShipGateContracts(unittest.TestCase):
         sources = '\n'.join(p.read_text() for p in (APP / 'aniccaios').rglob('*.swift'))
         static_ids = set(re.findall(r'accessibilityIdentifier\("([^"\\]+)"\)', sources))
         static_ids |= set(re.findall(r'ctaID: "([^"]+)"', sources))
-        # v13-comedy is deliberately absent and referenced by a negative assertion.
+        static_ids |= {f'v13-menu-{row}' for row in re.findall(r'destination\(.*"([a-z]+)"[,)]', sources)}
+        # These are deliberately absent and referenced by negative assertions.
         used = set(re.findall(r'"((?:paywall|v13)-[a-z0-9-]+)"', test)) - {'v13-comedy'}
         used |= set(re.findall(r'app\.(?:buttons|textFields)\["([^"\\]+)"\]', test))
         # These two are button labels in the same negative assertion, not ids.
-        used -= {'AI comedian', 'Comedy Duo', 'v13-comedy'}
+        used -= {'AI comedian', 'Comedy Duo', 'v13-comedy', 'v13-menu-talk', 'v13-menu-interview',
+                 'v13-menu-practice', 'v13-menu-share', 'v13-consent'}
         step_ids = {u for u in used if re.fullmatch(r'v13-s\d{2}-(continue|input|skip)', u)}
         prefixes = {u for u in used if u.endswith('-')}
         for missing in sorted(used - static_ids - step_ids - prefixes):
@@ -87,7 +89,7 @@ class OnboardingShipGateContracts(unittest.TestCase):
 
     def test_close_and_relaunch_assert_the_home(self):
         test = (APP / 'aniccaiosUITests/OnboardingTapE2ETests.swift').read_text()
-        home = (APP / 'aniccaios/V13/Elder/ElderRoomView.swift').read_text()
+        home = (APP / 'aniccaios/V13/Elder/ElderStage.swift').read_text()
         identifiers = set(re.findall(r'accessibilityIdentifier\("([^"\n]+)"\)', home))
         after_close = test.split('label: "Close"), x: 0.5)', 1)[1]
         arrival, relaunch = after_close.split('app.terminate()', 1)
@@ -95,8 +97,8 @@ class OnboardingShipGateContracts(unittest.TestCase):
             with self.subTest(stage='relaunch' if stage == relaunch else 'close'):
                 targets = re.findall(
                     r'XCTAssertTrue\(app\.buttons\["([^"]+)"\]'
-                    r'\.waitForExistence\(timeout: 20\)', stage)
-                self.assertEqual(targets, ['elder-main'])
+                    r'\.waitForExistence\(timeout: 60\)', stage)
+                self.assertEqual(targets, ['elder-next'])
                 self.assertTrue(set(targets) <= identifiers)
                 self.assertIn('XCTAssertFalse(app.buttons["paywall-close-button"].exists)', stage)
                 self.assertIn('XCTAssertFalse(app.buttons["v13-s00-continue"].exists)', stage)

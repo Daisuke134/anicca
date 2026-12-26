@@ -10,16 +10,11 @@ APP = ROOT / "aniccaios"
 
 
 class PrivacyDisclosureTests(unittest.TestCase):
-    def test_what_is_sent_and_where_stays_visible_above_the_button(self):
-        src = (APP / "V13/ConsentView.swift").read_text().split("struct ResearchConsentToggle")[0]
-        folded = src[src.index("DisclosureGroup {"):src.index('.accessibilityIdentifier("v13-consent-details")')]
-        visible = src.split('accessibilityIdentifier("v13-consent-agree")')[0].replace(folded, "")
-        for text in ["AIと話す前に", "私たちのサーバー経由でAIの提供元に送ります", "あなたが書いたメッセージと直近の会話",
-                     "目標・性格・睡眠・気分などの回答", "私たちのサーバーにも保存します", "名前・年齢・性別はAIに送りません"]:
-            self.assertIn(text, visible)
-            self.assertNotIn(text, folded)
-        self.assertIn("同意後は、アニッチャから話しかけることがあります", folded)
-        self.assertNotIn("エーアイ", src)
+    def test_no_ai_consent_screen_because_nothing_goes_to_an_ai(self):
+        self.assertNotIn("AIConsentView", (APP / "V13/V13Root.swift").read_text())
+        # Every sender still checks consent, and no screen grants it any more.
+        granted = [path.name for path in APP.rglob("*.swift") if "ConsentStore.agree(" in path.read_text()]
+        self.assertEqual(granted, [])
 
     def test_research_summary_is_visible_and_the_full_text_is_one_tap_away(self):
         src = (APP / "V13/ConsentView.swift").read_text().split("struct ResearchConsentToggle")[1]

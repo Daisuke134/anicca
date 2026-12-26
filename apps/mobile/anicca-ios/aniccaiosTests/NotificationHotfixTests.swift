@@ -252,18 +252,17 @@ final class ReminderPlannerTests: XCTestCase {
 
     func testOneWordEveryDayForTwoWeeksWithoutAReply() async {
         let plan = ReminderPlanner.Schedule()
-        XCTAssertEqual(plan.fireDates(now: when(6, 7), calendar: calendar, authorized: true, aiConsent: true),
+        XCTAssertEqual(plan.fireDates(now: when(6, 7), calendar: calendar, authorized: true),
                        (6...19).map { when($0, 8) }) // crosses the DST change on the 8th
-        XCTAssertTrue(plan.fireDates(now: when(6, 7), calendar: calendar, authorized: false, aiConsent: true).isEmpty)
-        XCTAssertTrue(plan.fireDates(now: when(6, 7), calendar: calendar, authorized: true, aiConsent: false).isEmpty)
-        XCTAssertTrue(plan.fireDates(now: when(6, 7), calendar: calendar, authorized: true, aiConsent: true, days: -1).isEmpty)
+        XCTAssertTrue(plan.fireDates(now: when(6, 7), calendar: calendar, authorized: false).isEmpty)
+        XCTAssertTrue(plan.fireDates(now: when(6, 7), calendar: calendar, authorized: true, days: -1).isEmpty)
     }
 
     func testChosenTimesAreKeptAndNeverExceedTheChosenCount() async {
         var plan = ReminderPlanner.Schedule()
         let minutes = [7 * 60 + 15, 21 * 60 + 30]
         @MainActor func fires(_ now: Date, _ days: Int = 2) -> [Date] {
-            plan.fireDates(now: now, calendar: calendar, authorized: true, aiConsent: true, minutes: minutes, days: days)
+            plan.fireDates(now: now, calendar: calendar, authorized: true, minutes: minutes, days: days)
         }
         XCTAssertEqual(fires(when(10, 6)), [at(10, 435), at(10, 1290), at(11, 435), at(11, 1290)])
         plan.reserved = [at(10, 435)]
@@ -272,7 +271,7 @@ final class ReminderPlannerTests: XCTestCase {
         XCTAssertTrue(fires(when(10, 9), 1).isEmpty)
         XCTAssertEqual(fires(when(10, 9)), [at(11, 435), at(11, 1290)])
         // 42 at most, below iOS's limit of 64 pending requests.
-        XCTAssertEqual(ReminderPlanner.Schedule().fireDates(now: when(6, 1), calendar: calendar, authorized: true, aiConsent: true,
+        XCTAssertEqual(ReminderPlanner.Schedule().fireDates(now: when(6, 1), calendar: calendar, authorized: true,
             minutes: DailyWordPlan.defaults(count: 3), days: 99).count, 42)
     }
 
@@ -280,15 +279,15 @@ final class ReminderPlannerTests: XCTestCase {
         var plan = ReminderPlanner.Schedule()
         plan.conversation(at: at(10, 7 * 60 + 30))
         let both = [8 * 60, 20 * 60]
-        XCTAssertEqual(plan.fireDates(now: at(10, 451), calendar: calendar, authorized: true, aiConsent: true, minutes: both, days: 1),
+        XCTAssertEqual(plan.fireDates(now: at(10, 451), calendar: calendar, authorized: true, minutes: both, days: 1),
                        [when(10, 20)])
         plan.proactive = when(10, 19)
-        XCTAssertEqual(plan.fireDates(now: when(10, 19), calendar: calendar, authorized: true, aiConsent: true, minutes: both, days: 1),
+        XCTAssertEqual(plan.fireDates(now: when(10, 19), calendar: calendar, authorized: true, minutes: both, days: 1),
                        [when(10, 20)])
         plan.proactive = at(10, 19 * 60 + 1)
-        XCTAssertTrue(plan.fireDates(now: at(10, 1142), calendar: calendar, authorized: true, aiConsent: true, minutes: both, days: 1).isEmpty)
+        XCTAssertTrue(plan.fireDates(now: at(10, 1142), calendar: calendar, authorized: true, minutes: both, days: 1).isEmpty)
         // A clock moved back must not produce a burst.
-        XCTAssertTrue(plan.fireDates(now: when(9, 7), calendar: calendar, authorized: true, aiConsent: true).isEmpty)
+        XCTAssertTrue(plan.fireDates(now: when(9, 7), calendar: calendar, authorized: true).isEmpty)
     }
 
     func testPauseSurvivesConversationAndRestartUntilExplicitResume() async {
@@ -298,10 +297,10 @@ final class ReminderPlannerTests: XCTestCase {
             plan.save(for: "A", in: defaults)
             var restored = ReminderPlanner.Schedule.load(for: "A", in: defaults)
             restored.conversation(at: when(7, 6))
-            XCTAssertTrue(restored.fireDates(now: when(7, 7), calendar: calendar, authorized: true, aiConsent: true).isEmpty)
+            XCTAssertTrue(restored.fireDates(now: when(7, 7), calendar: calendar, authorized: true).isEmpty)
             XCTAssertFalse(ReminderPlanner.Schedule.load(for: "B", in: defaults).paused)
             restored.setPaused(false, at: when(7, 6))
-            XCTAssertEqual(restored.fireDates(now: when(7, 6), calendar: calendar, authorized: true, aiConsent: true, days: 2),
+            XCTAssertEqual(restored.fireDates(now: when(7, 6), calendar: calendar, authorized: true, days: 2),
                            [when(7, 8), when(8, 8)])
         }
     }
@@ -311,7 +310,7 @@ final class ReminderPlannerTests: XCTestCase {
         tokyo.timeZone = TimeZone(identifier: "Asia/Tokyo")!
         var plan = ReminderPlanner.Schedule()
         plan.reserved = [when(6, 8)] // Tokyo 7th, 01:00
-        let result = plan.fireDates(now: when(6, 9), calendar: tokyo, authorized: true, aiConsent: true, days: 2)
+        let result = plan.fireDates(now: when(6, 9), calendar: tokyo, authorized: true, days: 2)
         XCTAssertEqual(result.map { tokyo.component(.day, from: $0) }, [8])
         XCTAssertEqual(result.map { tokyo.component(.hour, from: $0) }, [8])
     }

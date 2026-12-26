@@ -11,16 +11,14 @@ V13 = APP / "aniccaios" / "V13"
 class FutureSupportEntryTests(unittest.TestCase):
     def test_future_tab_does_not_enter_legacy_editor(self):
         tabs = (V13 / "MainTabsView.swift").read_text()
-        self.assertIn("docked(PracticeView(onOpenChat: { tab = 3 }).id(account.chatGeneration)).tag(2)", tabs)
         self.assertNotIn("FutureSimulationView().tag(2)", tabs)
-        # A TabView that shrinks for the dock keeps the short height back home and swallows taps.
-        self.assertNotIn("tab != 0", tabs)
+        self.assertNotIn("TabView(", tabs)
 
     def test_reflection_renders_without_form_list_cells(self):
         source = (V13 / "MainTabsView.swift").read_text().split("struct PracticeView: View", 1)[1]
         self.assertNotIn("Form {", source)
         self.assertIn("ScrollView {", source)
-        for control in ("v13-practice-date", "v13-practice-precept-", "v13-practice-open-chat"):
+        for control in ("v13-practice-date", "v13-practice-precept-"):
             self.assertIn(control, source)
 
     def test_meditation_presets_set_the_daily_total_without_removing_fine_control(self):

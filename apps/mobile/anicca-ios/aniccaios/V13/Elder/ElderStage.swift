@@ -214,6 +214,8 @@ struct ElderTalk: View {
     var glasses: [Int] = []
     let button: String
     let onDone: () -> Void
+    var declineButton: String?
+    var onDecline: () -> Void = {}
     @State private var index = 0
 
     private var id: String { ids[min(index, ids.count - 1)] }
@@ -225,6 +227,9 @@ struct ElderTalk: View {
                    glass: glasses.indices.contains(index) ? glasses[index] : 0) {
             if isLast {
                 Button(button, action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-next")
+                if let declineButton {
+                    Button(declineButton, action: onDecline).buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-notnow")
+                }
             } else {
                 Button(ui("next")) { advance() }.buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-skip")
             }

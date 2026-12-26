@@ -1,117 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Home is the elder's room. Chat, interview, practice and share open from its menu; the dock leads back home.
-struct MainTabsView: View {
-    @ObservedObject private var account = AppState.shared
-    @ObservedObject private var copy = UICopyStore.shared
-    @State private var tab = 0
-    @State private var showVoice = false
-    @State private var keyboardVisible = false
-
-    var body: some View {
-        // The TabView must never change size. When it shrank for the dock, its container kept the
-        // short height back home, and buttons below that edge could be seen but not pressed.
-        TabView(selection: $tab) {
-            ElderRoomView(open: { tab = $0 }).id(account.chatGeneration).tag(0).noSystemTabBar()
-            docked(ChatView(showVoice: $showVoice, onGift: { tab = 4 }, onPractice: { tab = 2 }).id(account.chatGeneration)).tag(3).noSystemTabBar()
-            docked(InterviewHomeView()).tag(1).noSystemTabBar()
-            docked(PracticeView(onOpenChat: { tab = 3 }).id(account.chatGeneration)).tag(2).noSystemTabBar()
-            docked(GrowthView()).tag(4).noSystemTabBar()
-        }
-        // 通知を押した人は、まず長老の部屋へ。長老がその文をもう一度言う。
-        .onReceive(NotificationCenter.default.publisher(for: ReminderPlanner.openChat)) { _ in tab = 0 }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
-            keyboardVisible = true
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
-            keyboardVisible = false
-        }
-        #if DEBUG || ANICCA_INTERNAL_VOICE
-        .sheet(isPresented: $showVoice, onDismiss: { V13Analytics.tabViewed(3) }) {
-            ChatVoiceSheet(showVoice: $showVoice)
-        }
-        #endif
-        .onAppear { V13Analytics.tabViewed(tab) }
-        .task { await copy.refresh() }
-        .onChange(of: tab) { selected in
-            V13Analytics.tabViewed(selected)
-            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-        }
-    }
-
-    /// TabView may ignore a parent's safeAreaInset, placing the text field under the dock.
-    /// Reserve distinct layout space for both hit targets, inside the tab.
-    private func docked(_ content: some View) -> some View {
-        VStack(spacing: 0) {
-            content.frame(maxWidth: .infinity, maxHeight: .infinity)
-            if !keyboardVisible {
-                dock.fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
-
-    private var dock: some View {
-        HStack(spacing: 0) {
-            item(0, "house", copy.text(UICopyIntent.tabHome, fallback: L10n.t6(ja: "ホーム", en: "Home", es: "Inicio", fr: "Accueil", de: "Start", ptBR: "Início")))
-            item(3, "bubble.left", L10n.t6(ja: "話す", en: "Talk", es: "Hablar", fr: "Parler", de: "Sprechen", ptBR: "Conversar"))
-            item(1, "newspaper", copy.text(UICopyIntent.tabInterview, fallback: L10n.t6(ja: "面談", en: "Interview", es: "Entrevista", fr: "Entretien", de: "Gespräch", ptBR: "Entrevista")))
-            item(2, "leaf", L10n.t6(ja: "振り返り", en: "Reflection", es: "Reflexión", fr: "Réflexion", de: "Rückblick", ptBR: "Reflexão"))
-            item(4, "square.grid.2x2", copy.text(UICopyIntent.tabShare, fallback: L10n.t6(ja: "紹介", en: "Share", es: "Invitar", fr: "Partage", de: "Teilen", ptBR: "Indicar")))
-        }
-        .padding(4)
-        .background(.ultraThinMaterial, in: Capsule())
-        .overlay(Capsule().stroke(.primary.opacity(0.10), lineWidth: 0.7))
-        .shadow(color: .black.opacity(0.06), radius: 7, y: 3)
-        .padding(.horizontal, 20)
-        .padding(.bottom, 1)
-        .background(Color(uiColor: .systemBackground))
-        .accessibilityElement(children: .contain)
-
-    }
-
-    private func item(_ index: Int, _ icon: String, _ label: String) -> some View {
-        Button { tab = index } label: {
-            Image(systemName: icon)
-                .font(.system(size: 21, weight: .medium))
-                .foregroundStyle(Color.primary)
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .background(Color.primary.opacity(tab == index ? 0.075 : 0), in: Capsule())
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-        .accessibilityAddTraits(tab == index ? .isSelected : [])
-        .accessibilityIdentifier("v13-tab-\(index)")
-    }
-}
-
-/// The system tab bar is hidden, but after a tab switch it can still sit over the bottom of the
-/// screen and take the taps meant for our own buttons. Turn its touches off as well.
-private struct TabBarTouchesOff: UIViewControllerRepresentable {
-    final class Controller: UIViewController {
-        override func viewDidAppear(_ animated: Bool) {
-            super.viewDidAppear(animated)
-            guard let tabs = tabBarController else { return }
-            var bar: UIView? = tabs.tabBar
-            // The bar may sit in a wrapper of its own. Never touch a view that holds a tab's content.
-            while let view = bar, view !== tabs.view, !tabs.children.contains(where: { $0.viewIfLoaded?.isDescendant(of: view) == true }) {
-                view.isUserInteractionEnabled = false
-                bar = view.superview
-            }
-        }
-    }
-
-    func makeUIViewController(context: Context) -> Controller { Controller() }
-    func updateUIViewController(_ controller: Controller, context: Context) {}
-}
-
-private extension View {
-    func noSystemTabBar() -> some View {
-        toolbar(.hidden, for: .tabBar)
-            .background(TabBarTouchesOff().frame(width: 0, height: 0).accessibilityHidden(true))
-    }
-}
+// ponytail: these three pages have no way in since 1.13.0. PracticeLog below is live. Delete the pages after 1.13.0 ships.
 
 /// 面談タブのランディング。アニッチャが面談の意味を説明し、大きなボタンで面談を始める。
 /// 実際の質問フローは InterviewView (全画面カバー)。
@@ -296,7 +186,6 @@ struct PracticeLog {
 }
 
 struct PracticeView: View {
-    let onOpenChat: () -> Void
     @State private var log = PracticeLog(owner: ChatClient.currentOwner(), generation: AppState.shared.chatGeneration)
     @State private var today = Date()
     @State private var selectedDate: Date?
@@ -340,10 +229,6 @@ struct PracticeView: View {
                 Text(L10n.t6(ja: "書けるところだけで大丈夫。記録はこの端末にだけ残ります。", en: "Skip any item. Entries stay on this device.", es: "Puedes omitir lo que quieras. Todo se guarda en este dispositivo.", fr: "Tout est facultatif. Vos notes restent sur cet appareil.", de: "Alles ist freiwillig. Deine Einträge bleiben auf diesem Gerät.", ptBR: "Tudo é opcional. Os registros ficam neste dispositivo."))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                Button(action: onOpenChat) {
-                    Label(L10n.t6(ja: "チャットに戻る", en: "Back to chat", es: "Volver al chat", fr: "Retour au chat", de: "Zurück zum Chat", ptBR: "Voltar à conversa"), systemImage: "bubble.left")
-                }
-                .accessibilityIdentifier("v13-practice-open-chat")
                 dateSelection
                 if log != nil {
                     PracticeStreakBoard(streaks: meditationHistory.streaks)

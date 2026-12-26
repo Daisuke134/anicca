@@ -26,7 +26,8 @@ enum ElderFirstMinute {
         press(wait("elder-next", 60))
         press(wait("elder-pick-never"))
         press(wait("elder-next"))
-        press(wait("elder-next"))
+        // "Yes, come" asks iOS for notifications. The capture never grants them.
+        press(wait("elder-notnow"))
         let free = wait("paywall-entry-free")
         seen("path")
         press(free)
@@ -281,12 +282,6 @@ final class OfflineScreensTests: XCTestCase {
         cancelStoreSignIn()
         shot("01-welcome")
         ElderFirstMinute.pass(app) { name in shot(name == "worry" ? "03-worry" : "04-path") }
-        let agree = element("v13-consent-agree")
-        XCTAssertTrue(agree.waitForExistence(timeout: 30), "Consent did not appear.")
-        shot("02-consent")
-        reveal(agree)
-        tapElement(agree)
-
         // The elder's room, then each practice that opens from it
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 30), "The elder's room did not open.")
         shot("05-home")
@@ -308,68 +303,20 @@ final class OfflineScreensTests: XCTestCase {
         tap("elder-next")
         tap("elder-close")   // every practice ends at the water jar
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 15), "Stopping the sit did not lead home.")
-        tap("elder-talk")
 
-        // Chat with the header
-        XCTAssertTrue(element("v13-chat-first-message").waitForExistence(timeout: 30), "Chat did not open.")
-        XCTAssertFalse(element("v13-voice-call").exists, "The unreleased call button is visible.")
-        shot("10-chat")
-
-        // Menu
-        tap("v13-menu-button")
+        // Menu. The elder speaks first: there is no chat to open.
+        XCTAssertFalse(element("elder-talk").exists, "The retired chat button is visible.")
+        tap("elder-menu")
         XCTAssertTrue(element("v13-menu-daily").waitForExistence(timeout: 10), "The menu has no daily word row.")
+        XCTAssertFalse(element("v13-menu-talk").exists, "The retired chat row is visible.")
         shot("40-menu")
-        tap("v13-menu-close")
-        XCTAssertTrue(element("v13-menu-close").waitForNonExistence(timeout: 10), "The menu did not close.")
 
-        // Interview: the first question only. Nothing is answered, saved or synced.
-        tap("v13-tab-1")
-        XCTAssertTrue(element("v13-ivtab-start").waitForExistence(timeout: 10), "Interview did not open.")
-        shot("50-interview")
-        tap("v13-ivtab-start")
-        XCTAssertTrue(element("v13-iv-next").waitForExistence(timeout: 10), "The first question did not appear.")
-        XCTAssertFalse(element("v13-iv-next").isEnabled, "An answer is already selected.")
-        let gauge = app.descendants(matching: .any).matching(NSPredicate(
-            format: "label MATCHES %@", (lang == "ja" ? "答えた質問" : "Questions answered") + " [0-9]+/16")).firstMatch
-        XCTAssertTrue(gauge.exists, "The answered count is missing.")
-        XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(
-            format: "label CONTAINS %@", lang == "ja" ? "類似度" : "similarity")).firstMatch.exists, "An unmeasured score is shown.")
-        shot("51-interview-question")
-        tap("v13-iv-exit")
-        XCTAssertTrue(element("v13-iv-exit").waitForNonExistence(timeout: 10), "The interview did not close.")
-
-        // Reflection: initial input, then actual local history. No behavior score.
-        tap("v13-tab-2")
-        XCTAssertTrue(element("v13-practice-title").waitForExistence(timeout: 10), "Reflection did not open.")
-        let history = element("v13-practice-progress")
-        let recent = element("v13-practice-recent")
-        XCTAssertTrue(history.waitForExistence(timeout: 10), "The first noticed breath was not recorded.")
-        shot("30-reflection")
-        let clearAwareness = button(lang == "ja" ? "記録を消す 気づき" : "Clear entry Moments of awareness")
-        reveal(clearAwareness)
-        tapElement(clearAwareness)
-        XCTAssertTrue(history.waitForNonExistence(timeout: 10), "An empty history is visible.")
-        let practiceDays = lang == "ja" ? "実践した日" : "Practice days"
-        let reflectionDays = lang == "ja" ? "五戒を振り返った日" : "Days reflecting on the precepts"
-        let kindness = lang == "ja" ? "善行の記録（回）" : "Recorded kind acts"
-        let meditationDays = lang == "ja" ? "瞑想した日" : "Meditation days"
-        let totalMinutes = lang == "ja" ? "瞑想の合計（分）" : "Total meditation minutes"
-        let currentStreak = lang == "ja" ? "瞑想の連続日数" : "Current meditation streak"
-        let unknown = lang == "ja" ? "未記録" : "Not recorded"
-
-        reveal(element("v13-practice-minutes"))
-        tap("v13-practice-minutes")
-        tap("v13-practice-minutes-15")
-        XCTAssertTrue(history.waitForExistence(timeout: 10), "The history did not appear.")
-        reveal(history)
-        shot("31-reflection-history")
-        reveal(recent)
-        shot("32-reflection-calendar")
-        reveal(element("v13-practice-open-chat"))
-        tap("v13-practice-open-chat")
+        for gone in ["v13-menu-practice", "v13-menu-interview", "v13-menu-share", "v13-tab-0", "v13-consent"] {
+            XCTAssertFalse(element(gone).exists, "A retired screen can still be opened: \(gone)")
+        }
 
         // Daily words, without saving
-        tap("v13-menu-button")
+        reveal(element("v13-menu-daily"))
         tap("v13-menu-daily")
         XCTAssertTrue(element("v13-daily-theme-anger").waitForExistence(timeout: 10), "Daily words did not open.")
         shot("20-daily-words")
@@ -382,69 +329,7 @@ final class OfflineScreensTests: XCTestCase {
         tap("v13-menu-close")
         XCTAssertTrue(element("v13-menu-close").waitForNonExistence(timeout: 10), "The menu did not close.")
 
-        // Every picture is taken. Now check that the history counts only what was entered.
-        tap("v13-tab-2")
-        XCTAssertTrue(history.waitForExistence(timeout: 10), "The history was lost after leaving the tab.")
-        XCTAssertTrue(metric(practiceDays, "1"), "Practice day count mismatch.")
-        XCTAssertTrue(metric(meditationDays, "1"), "Meditation days mismatch.")
-        XCTAssertTrue(metric(totalMinutes, "15"), "Meditation minutes mismatch.")
-        XCTAssertTrue(metric(currentStreak, "1"), "Meditation streak mismatch.")
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = .current
-        let formatter = DateFormatter()
-        formatter.calendar = calendar
-        formatter.timeZone = calendar.timeZone
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyy-MM-dd"
-        let today = Date()
-        for offset in -6...0 {
-            guard let date = calendar.date(byAdding: .day, value: offset, to: today) else {
-                return XCTFail("Cannot derive seven local dates.")
-            }
-            let key = formatter.string(from: date)
-            let day = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", key)).firstMatch
-            XCTAssertTrue(day.exists, "A calendar day is missing.")
-        }
-
-        // Explicit zero is a real local entry but is not a practiced day.
-        reveal(element("v13-practice-minutes"))
-        tap("v13-practice-minutes")
-        tap("v13-practice-minutes-0")
-        XCTAssertTrue(history.waitForNonExistence(timeout: 10), "Zero incorrectly counted as practice.")
-        let clearMeditation = button(lang == "ja" ? "記録を消す 瞑想" : "Clear entry Meditation")
-        reveal(clearMeditation)
-        tapElement(clearMeditation)
-        let setLabel = lang == "ja" ? "この日の瞑想の合計を設定" : "Set daily meditation total"
-        XCTAssertTrue(element("v13-practice-minutes").wait(for: \.label, toEqual: setLabel, timeout: 10), "Clear did not restore unrecorded state.")
-        XCTAssertFalse(history.exists, "Cleared history is visible.")
-
-        let precept = element("v13-practice-precept-0")
-        reveal(precept)
-        tapElement(precept)
-        tapElement(app.buttons[lang == "ja" ? "難しかった" : "It was hard"])
-        XCTAssertTrue(history.waitForExistence(timeout: 10), "Reflecting on difficulty did not count.")
-        reveal(history)
-        XCTAssertTrue(metric(reflectionDays, "1"), "Reflection day count mismatch.")
-        XCTAssertTrue(metric(practiceDays, "1"), "Practice day count mismatch after reflection.")
-        reveal(precept)
-        tapElement(precept)
-        tapElement(app.buttons[unknown])
-        XCTAssertTrue(history.waitForNonExistence(timeout: 10), "Cleared precept counted as practice.")
-
-        let plus = button(lang == "ja" ? "善行" : "Kind acts", plus: true)
-        reveal(plus)
-        tapElement(plus)
-        XCTAssertTrue(history.waitForExistence(timeout: 10), "Kindness did not count.")
-        reveal(history)
-        XCTAssertTrue(metric(kindness, "1"), "Kindness count mismatch.")
-        XCTAssertTrue(metric(practiceDays, "1"), "Practice day count mismatch after kindness.")
-        let clear = button(lang == "ja" ? "記録を消す 善行" : "Clear entry Kind acts")
-        reveal(clear)
-        tapElement(clear)
-        XCTAssertTrue(history.waitForNonExistence(timeout: 10), "Cleared kindness counted as practice.")
-
         // Back in the elder's room: the five mirrors, one of them hard, and the day's first drop
-        tap("v13-tab-0")
         tap("elder-tile-precepts")
         tap("elder-next")
         for index in 0..<5 {
@@ -476,7 +361,7 @@ final class OfflineScreensTests: XCTestCase {
 
         // What the elder learned, from the menu. Forgetting removes it.
         tap("elder-menu")
-        reveal(element("v13-menu-voice"))
+        reveal(element("v13-menu-learned"))
         tap("v13-menu-learned")
         XCTAssertTrue(element("elder-forget-hard").waitForExistence(timeout: 10), "The hard precept was not remembered.")
         shot("14-learned")

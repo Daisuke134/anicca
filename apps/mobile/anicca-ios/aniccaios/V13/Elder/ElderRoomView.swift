@@ -3,9 +3,6 @@ import UIKit
 
 /// ホーム。長老が、いまの時刻と今日の記録を見て、することを一つだけ渡す。
 struct ElderRoomView: View {
-    /// ほかのタブを開く。番号は MainTabsView のタブ。
-    let open: (Int) -> Void
-
     private enum Act: Equatable {
         case first, back, hundred, place, ten
         case sermon(String), sit(ElderPath.Sit), deed, mirror, jar(dropping: Bool), hard, learned
@@ -41,7 +38,7 @@ struct ElderRoomView: View {
             plansFirst = true
             showPlans = true
         }) {
-            V13MenuSheet(onOpenPro: { plansAfterMenu = true }, onOpenTab: open, onLearned: { act = .learned })
+            V13MenuSheet(onOpenPro: { plansAfterMenu = true }, onLearned: { act = .learned })
         }
         .fullScreenCover(isPresented: $showPlans) {
             PaywallFlowContainer(onPurchaseSuccess: { _ in showPlans = false }, onDismiss: { showPlans = false },
@@ -101,7 +98,6 @@ struct ElderRoomView: View {
         HStack(spacing: AstryxTokens.space.s2) {
             ElderRound(icon: "line.3.horizontal", label: ui("menu"), id: "elder-menu") { showMenu = true }
             Spacer()
-            ElderRound(icon: "bubble.left", label: ui("talk"), id: "elder-talk") { open(3) }
             ElderSpeaker()
         }
     }

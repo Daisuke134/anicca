@@ -25,35 +25,24 @@ final class OnboardingTapE2ETests: XCTestCase {
     }
 
     @MainActor
-    func testFreshInstallGoesToOneChatAndReceivesFirstReply() {
+    func testFreshInstallOpensTheElderWithoutChat() {
         let app = XCUIApplication()
         app.launchArguments = ["-uiTesting", "-ANICCA_LANG", "en", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
 
         ElderFirstMinute.pass(app)
-        let agree = button(in: app, id: "v13-consent-agree", label: "Agree and start")
-        XCTAssertTrue(agree.waitForExistence(timeout: 20), "The first minute ends on consent, not intake or plans")
         XCTAssertFalse(app.textFields["v13-s01-input"].exists)
         XCTAssertFalse(app.textFields["v13-s15-input"].exists)
         XCTAssertFalse(app.buttons["paywall-close-button"].exists)
-        tap(agree, x: 0.5)
-
-        XCTAssertTrue(app.buttons["elder-main"].waitForExistence(timeout: 20), "Consent must open the elder's room")
-        tap(app.buttons.matching(identifier: "elder-talk").firstMatch, x: 0.5)
-        let composer = app.descendants(matching: .any).matching(identifier: "v13-chat-input").firstMatch
-        let prompt = "Please reply with a short joke about a sleepy cactus."
-        enter(prompt, into: composer)
-        tap(app.buttons["v13-chat-send"], x: 0.5)
-        XCTAssertTrue(app.staticTexts[prompt].waitForExistence(timeout: 15), "The first ordinary turn must send")
-        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "v13-chat-reply").firstMatch.waitForExistence(timeout: 45),
-                      "The first ordinary turn must receive an actual reply")
-        XCTAssertFalse(app.buttons["paywall-close-button"].exists)
-        XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "v13-chat-limit").firstMatch.exists)
-        XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "v13-chat-offline").firstMatch.exists)
-        tap(app.buttons["v13-chat-add"], x: 0.5)
-        XCTAssertFalse(app.buttons["v13-comedy"].exists)
-        XCTAssertFalse(app.buttons["AI comedian"].exists)
-        XCTAssertFalse(app.buttons["Comedy Duo"].exists)
+        XCTAssertTrue(app.buttons["elder-main"].waitForExistence(timeout: 20), "The first minute must open the elder's room")
+        // The elder speaks first. There is no chat.
+        XCTAssertFalse(app.buttons.matching(identifier: "elder-talk").firstMatch.exists)
+        XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "v13-chat-input").firstMatch.exists)
+        tap(app.buttons.matching(identifier: "elder-menu").firstMatch, x: 0.5)
+        XCTAssertTrue(app.buttons["v13-menu-learned"].waitForExistence(timeout: 15), "The menu did not open")
+        for gone in ["v13-menu-talk", "v13-menu-interview", "v13-menu-practice", "v13-menu-share"] {
+            XCTAssertFalse(app.buttons[gone].exists, "\(gone) is retired")
+        }
     }
 
     @MainActor
@@ -138,11 +127,9 @@ final class OnboardingTapE2ETests: XCTestCase {
         XCTAssertTrue(purchase.isEnabled, "An unloaded product is not a passing gate")
         tap(button(in: app, id: "paywall-close-button", label: "Close"), x: 0.5)
 
-        // Closing the paywall finishes onboarding without a purchase; AI consent comes before the first chat.
-        let agree = button(in: app, id: "v13-consent-agree", label: "Agree and start")
-        expose(agree, in: app)
-        tap(agree, x: tapX)
-        XCTAssertTrue(app.buttons["elder-main"].waitForExistence(timeout: 20), "Consent must open the elder's room")
+        // Closing the paywall finishes onboarding without a purchase. This old intake never met the elder,
+        // so the elder's room opens with the first minute.
+        XCTAssertTrue(app.buttons["elder-next"].waitForExistence(timeout: 60), "Onboarding must open the elder's room")
         XCTAssertFalse(app.buttons["paywall-close-button"].exists)
         XCTAssertFalse(app.buttons["v13-s00-continue"].exists)
         XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "v13-consent").firstMatch.exists)
@@ -154,8 +141,8 @@ final class OnboardingTapE2ETests: XCTestCase {
         app.terminate()
         app.launchArguments = ["-ANICCA_LANG", "en", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
-        XCTAssertTrue(app.buttons["elder-main"].waitForExistence(timeout: 20),
-                      "Completion and consent must persist across a normal relaunch")
+        XCTAssertTrue(app.buttons["elder-next"].waitForExistence(timeout: 60),
+                      "Completion must persist across a normal relaunch")
         XCTAssertFalse(app.buttons["paywall-close-button"].exists)
         XCTAssertFalse(app.buttons["v13-s00-continue"].exists)
         XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "v13-consent").firstMatch.exists)

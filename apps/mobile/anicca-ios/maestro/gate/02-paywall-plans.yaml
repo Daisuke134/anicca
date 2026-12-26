@@ -2,7 +2,7 @@
 # the real RevenueCat plan screen (plans first, no intro steps) and enforces the 1.12.1+
 # PaywallPlanDisplay contract: Annual (default, Best Value badge, 3-day free
 # trial timeline) and Monthly are visible; Weekly and Lifetime are hidden.
-# The paywall is dismissible without a purchase and leads to the elder's room and chat.
+# The paywall is dismissible without a purchase and leads to the elder's room.
 appId: ai.anicca.app.ios
 name: Gate 02 paywall plans annual and monthly, no weekly or lifetime
 tags: [e2e-gate]
@@ -58,23 +58,12 @@ tags: [e2e-gate]
 - tapOn:
     id: "paywall-close-button"
     retryTapIfNoChange: false
-- extendedWaitUntil:
-    visible:
-      id: "v13-consent"
-    timeout: 20000
-- tapOn:
-    id: "v13-consent-agree"
-    retryTapIfNoChange: false
-# The old question intake never met the elder, so the room greets this person first. Chat is one tap away.
+# The old question intake never met the elder, so the room greets this person first.
 - runFlow: _elder_first_minute.yaml
 - extendedWaitUntil:
     visible:
       id: "elder-main"
     timeout: 20000
-- tapOn:
-    id: "elder-talk"
-    retryTapIfNoChange: false
-- extendedWaitUntil:
-    visible:
-      id: "v13-chat-input"
-    timeout: 20000
+# There is no chat in the app.
+- assertNotVisible: { id: "elder-talk" }
+- assertNotVisible: { id: "v13-chat-input" }

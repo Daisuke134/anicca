@@ -1,4 +1,4 @@
-# E2E GATE 01: ordinary fresh install meets the elder, then consent, then the room and chat, without intake or plans.
+# E2E GATE 01: ordinary fresh install meets the elder, then the room, without consent, intake or plans.
 appId: ai.anicca.app.ios
 name: Gate 01 onboarding completes, first words appear
 tags: [e2e-gate]
@@ -23,28 +23,12 @@ tags: [e2e-gate]
 - assertNotVisible: { id: "v13-s01-input" }
 - assertNotVisible: { id: "v13-s15-input" }
 - assertNotVisible: { id: "paywall-close-button" }
-- extendedWaitUntil:
-    visible:
-      id: "v13-consent"
-    timeout: 20000
-- tapOn:
-    id: "v13-consent-agree"
-    retryTapIfNoChange: false
+- assertNotVisible: { id: "v13-consent" }
 - extendedWaitUntil:
     visible:
       id: "elder-main"
     timeout: 20000
-- tapOn:
-    id: "elder-talk"
-    retryTapIfNoChange: false
-- extendedWaitUntil:
-    visible:
-      id: "v13-chat-input"
-    timeout: 20000
-- extendedWaitUntil:
-    visible:
-      id: "v13-chat-first-message"
-    timeout: 30000
-- assertVisible:
-    id: "v13-chat-first-message"
+# There is no chat in the app.
+- assertNotVisible: { id: "elder-talk" }
+- assertNotVisible: { id: "v13-chat-input" }
 - takeScreenshot: "gate-01-first-words"

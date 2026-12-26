@@ -90,7 +90,7 @@ struct PaywallCompareStepView: View {
 
     private var rows: [(String, String, String)] {
         [(ui("d.r1"), "✓", "✓"), (ui("d.r2"), "✓", "✓"),
-         (ui("d.r3"), ui("d.r3f"), ui("d.r3d")), (ui("d.r4"), ui("d.r4f"), ui("d.r4d"))]
+         (ui("d.r3"), ui("d.r3f"), ui("d.r3d"))]
     }
 
     var body: some View {

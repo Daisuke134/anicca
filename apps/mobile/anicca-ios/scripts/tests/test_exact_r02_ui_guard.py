@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Source integration guard; the companion simulator test is runtime evidence."""
 from pathlib import Path
+import re
 import unittest
 
 APP = Path(__file__).resolve().parents[2]
@@ -35,16 +36,20 @@ class ExactR02UIGuard(unittest.TestCase):
         self.assertEqual(voice.count("live.start("), 1)
         self.assertIn("grant: memberGrant) { hasGrant && ConsentStore.agreed }", voice)
 
-    def test_four_tabs_and_localized_fallbacks_do_not_depend_on_a_paid_model(self):
+    def test_one_room_and_localized_fallbacks_do_not_depend_on_a_paid_model(self):
         tabs, copy = (self.read(n) for n in ("MainTabsView", "UICopy"))
-        for tab in (0, 1, 2, 3, 4):
-            self.assertIn(f'.tag({tab})', tabs)
-        self.assertIn('ElderRoomView(open: { tab = $0 }).id(account.chatGeneration).tag(0)', tabs)
-        self.assertIn("PracticeView(onOpenChat:", tabs)
-        self.assertIn('item(2, "leaf", L10n.t6(', tabs)
+        # "Walking with the elder": after the first minute the app is one room (2026-12-26).
+        root, menu, room = (self.read(n) for n in ("V13Root", "MenuSheet", "Elder/ElderRoomView"))
+        self.assertIn("ElderRoomView()", root)
+        for gone in ("MainTabsView", "AIConsentView", "ChatView(", "InterviewHomeView(", "PracticeView(", "GrowthView("):
+            for name, source in (("root", root), ("menu", menu), ("room", room)):
+                self.assertNotIn(gone, source, name)
+        self.assertNotIn("TabView(", tabs)
+        self.assertEqual(re.findall(r'"([a-z]+)", action: onLearned|destination\(L10n', menu), ["learned"])
+        self.assertNotIn("elder-talk", room)
+        self.assertNotIn('"ui.talk"', (V13 / "Elder/elder-script.json").read_text(encoding="utf-8"))
         self.assertNotIn("UICopyIntent.tabFuture", tabs)
-        for intent in ("tabHome", "tabInterview", "tabShare",
-                       "interviewTitle", "interviewSubtitle", "interviewStart",
+        for intent in ("interviewTitle", "interviewSubtitle", "interviewStart",
                        "growthTitle", "growthSubtitle", "growthShare"):
             self.assertIn(f'copy.text(UICopyIntent.{intent}, fallback: L10n.t6(', tabs)
         self.assertIn('text(_ intent: String, fallback: @autoclosure', copy)

@@ -11,8 +11,6 @@ struct V13MenuSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     let onOpenPro: () -> Void
-    /// 長老の部屋から開いた時だけ、ほかの画面への入口を出す。
-    var onOpenTab: ((Int) -> Void)?
     var onLearned: (() -> Void)?
     @State private var showFeedbackSheet = false
     @State private var showDailyWords = false
@@ -59,10 +57,10 @@ struct V13MenuSheet: View {
         let settings = await UNUserNotificationCenter.current().notificationSettings()
         guard generation == AppState.shared.chatGeneration, revision == ConsentStore.revision() else { return }
         if settings.authorizationStatus == .notDetermined {
-            guard ConsentStore.agreed, !ReminderPlanner.isPaused,
+            guard !ReminderPlanner.isPaused,
                   await NotificationScheduler.shared.requestAuthorizationIfNeeded(),
                   generation == AppState.shared.chatGeneration, revision == ConsentStore.revision(),
-                  ConsentStore.agreed, !ReminderPlanner.isPaused else { return }
+                  !ReminderPlanner.isPaused else { return }
             ReminderPlanner.scheduleNextDays()
         } else if let url = URL(string: UIApplication.openSettingsURLString) {
             _ = await UIApplication.shared.open(url)
@@ -86,14 +84,8 @@ struct V13MenuSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                if let onOpenTab {
-                    Section {
-                        destination(ElderScript.ui("talk"), "bubble.left", "talk") { onOpenTab(3) }
-                        destination(L10n.t6(ja: "振り返り", en: "Reflection", es: "Reflexión", fr: "Réflexion", de: "Rückblick", ptBR: "Reflexão"), "leaf", "practice") { onOpenTab(2) }
-                        destination(L10n.t6(ja: "面談", en: "Interview", es: "Entrevista", fr: "Entretien", de: "Gespräch", ptBR: "Entrevista"), "newspaper", "interview") { onOpenTab(1) }
-                        if let onLearned { destination(ElderScript.ui("learned"), "book.closed", "learned", action: onLearned) }
-                        destination(L10n.t6(ja: "紹介", en: "Share", es: "Invitar", fr: "Partage", de: "Teilen", ptBR: "Indicar"), "square.grid.2x2", "share") { onOpenTab(4) }
-                    }
+                if let onLearned {
+                    Section { destination(ElderScript.ui("learned"), "book.closed", "learned", action: onLearned) }
                 }
                 Section {
                     Toggle(isOn: Binding(get: { proactive }, set: { enabled in
@@ -210,10 +202,10 @@ struct V13MenuSheet: View {
                     ja: "アプリについて", en: "About",
                     es: "Acerca de", fr: "À propos",
                     de: "Über die App", ptBR: "Sobre o app"))) {
-                    Text(copy.text(UICopyIntent.menuSources, fallback: L10n.t6(
-                        ja: "アニッチャの返信はAIが生成します。", en: "AI generates Anicca’s replies.",
-                        es: "La IA genera las respuestas de Anicca.", fr: "Les réponses d’Anicca sont générées par l’IA.",
-                        de: "Die Antworten von Anicca werden von KI erstellt.", ptBR: "A IA gera as respostas da Anicca.")))
+                    Text(L10n.t6(
+                        ja: "アニッチャは、仏の教えで話すAIの長老です。", en: "Anicca is an AI elder who speaks from the Buddha’s teachings.",
+                        es: "Anicca es un anciano de IA que habla desde las enseñanzas de Buda.", fr: "Anicca est un ancien, une IA qui parle à partir des enseignements du Bouddha.",
+                        de: "Anicca ist ein KI-Ältester, der aus den Lehren Buddhas spricht.", ptBR: "Anicca é um ancião de IA que fala a partir dos ensinamentos de Buda."))
                         .font(.footnote).foregroundStyle(Theme.grey)
                         .accessibilityIdentifier("v13-menu-sources")
                     // 日本語の声を使う条件：この名前を、アプリの中で読めるようにしておく。

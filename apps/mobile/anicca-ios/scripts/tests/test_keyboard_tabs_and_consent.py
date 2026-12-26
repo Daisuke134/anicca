@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CHAT_VIEW = ROOT / "aniccaios" / "V13" / "ChatView.swift"
 CONSENT_VIEW = ROOT / "aniccaios" / "V13" / "ConsentView.swift"
 RECORDER = ROOT / "aniccaios" / "V13" / "DecisionRecorder.swift"
-GATE_07 = ROOT / "maestro" / "gate" / "07-keyboard-dismiss-and-all-tabs.yaml"
+GATE_07 = ROOT / "maestro" / "gate" / "07-only-the-elders-room.yaml"
 
 
 class KeyboardTabsAndConsentTest(unittest.TestCase):
@@ -25,38 +25,19 @@ class KeyboardTabsAndConsentTest(unittest.TestCase):
 
     def test_consent_view_uses_saved_opt_in_and_supports_revocation(self):
         src = CONSENT_VIEW.read_text(encoding="utf-8")
-        self.assertIn("@State private var researchOptIn = ResearchConsent.agreed", src)
-        self.assertIn("ResearchConsentToggle(selection: $researchOptIn)", src)
-        self.assertIn("if researchOptIn != ResearchConsent.agreed {", src)
-        self.assertIn("ResearchConsent.set(researchOptIn)", src)
+        self.assertIn("struct ResearchConsentToggle: View", src)
+        self.assertNotIn("AIConsentView", src)
         # Disabling research consent in menu must continue working and queue withdrawals
         rec = RECORDER.read_text(encoding="utf-8")
         self.assertIn("var hasConsent: Bool { current?.consent == true }", rec)
         self.assertIn("guard let key = scope, state(key)?.consent == true", rec)
         self.assertIn("withdrawal", rec)
 
-    def test_maestro_gate_07_covers_keyboard_dismiss_and_all_four_tabs(self):
-        self.assertTrue(GATE_07.exists(), "Gate 07 Maestro flow must exist")
+    def test_maestro_gate_07_finds_only_the_elders_room(self):
         flow = GATE_07.read_text(encoding="utf-8")
-        for tab, destination in ((1, "v13-ivtab-start"), (2, "v13-practice-title"),
-                                 (4, "v13-growth-share"), (0, "elder-main")):
-            after = flow.split(f'tapOn: {{ id: "v13-tab-{tab}"', 1)[1].split("- tapOn:", 1)[0]
-            self.assertIn(f'visible: {{ id: "{destination}"', after)
+        for gone in ("elder-talk", "v13-tab-0", "v13-menu-talk", "v13-menu-interview", "v13-menu-practice", "v13-menu-share"):
+            self.assertIn(f'assertNotVisible: {{ id: "{gone}" }}', flow)
         self.assertIn('assertVisible: { id: "v13-research-consent", checked: false }', flow)
-        self.assertNotIn('tapOn: { id: "v13-growth-share"', flow)
-        self.assertIn('assertVisible: { id: "v13-tab-3" }', flow)
-        for marker in (
-            "v13-chat-input",
-            "v13-chat-dismiss-keyboard",
-            "v13-tab-0",
-            "v13-tab-1",
-            "v13-tab-2",
-            "v13-tab-4",
-            "v13-ivtab-start",
-            "v13-menu-button",
-            "v13-research-consent",
-        ):
-            self.assertIn(marker, flow)
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@ struct ElderFirstMinuteView: View {
     private enum Moment: Equatable { case hello, breathing(Int), drop, worry, level, promise, answer([String], after: Int) }
     @State private var moment = Moment.hello
     @State private var noticed = false
+    @State private var asking = false
 
     static let worries = ["words", "work", "future", "blame", "sleep", "none"]
     static let levels = ["never", "sometimes", "daily"]
@@ -48,7 +49,15 @@ struct ElderFirstMinuteView: View {
                 ElderTalk(ids: ids, button: ui("next")) { moment = after == 0 ? .level : .promise }
                     .id(ids)
             case .promise:
-                ElderTalk(ids: ["first.promise"], button: ui("yes"), onDone: onDone)
+                ElderTalk(ids: ["first.promise"], button: ui("yes"), onDone: {
+                    // 「うん、来て」と言った人にだけ、通知の許可を聞く。
+                    guard !asking else { return }
+                    asking = true
+                    Task { @MainActor in
+                        if await NotificationScheduler.shared.requestAuthorizationIfNeeded() { ReminderPlanner.scheduleNextDays() }
+                        onDone()
+                    }
+                }, declineButton: ui("notnow"), onDecline: onDone)
             }
         }
         .transition(.opacity)
