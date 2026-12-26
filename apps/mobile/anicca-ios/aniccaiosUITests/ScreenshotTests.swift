@@ -375,8 +375,11 @@ final class OfflineScreensTests: XCTestCase {
             tap("elder-main")
             let end = element("elder-later")
             for _ in 0..<20 where !end.exists {
-                let next = element("elder-next").exists ? element("elder-next") : element("elder-skip")
-                if next.waitForExistence(timeout: 10) { next.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+                // The skip button turns into the next one when the elder stops speaking. Tap the place, not the button:
+                // a button that goes away in the middle of a tap fails the test.
+                if let frame = position(element("elder-next")) ?? position(element("elder-skip")) {
+                    app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY)).tap()
+                }
                 RunLoop.current.run(until: Date().addingTimeInterval(0.6))
             }
             XCTAssertTrue(end.waitForExistence(timeout: 10), "The sermon did not reach its precept.")
