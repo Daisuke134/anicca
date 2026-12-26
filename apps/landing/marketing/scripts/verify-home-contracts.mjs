@@ -1,7 +1,7 @@
 // The dashboard and app home have mutually exclusive hero CTAs. Keep the
 // dashboard tests intact. All shared and new cases also run on the candidate.
 import {execFileSync} from 'node:child_process';
-import {mkdtempSync, readdirSync, rmSync} from 'node:fs';
+import {mkdtempSync, readdirSync, readFileSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -77,24 +77,36 @@ try {
     execFileSync('tar',['-xf','-','-C',fixture],{input:archive});
   }
   const previous = files(fixture);
-  console.log('Dashboard home · full suite · '+dashboard);
-  const passed = verify(fixture, previous);
-  for (const title of dashboardCases) {
-    assert.equal(passed.filter(name => name===title).length,1,'Missing archived contract: '+title);
-  }
-  console.log('Dashboard passed '+passed.length+' including '+dashboardCases.length+' dashboard-only cases');
-  const exact = [...new Set(dashboardCases.flatMap(title => [title,title.trimEnd()]))].map(name => name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
   const live = files(root);
-  for (const file of previous) assert.ok(live.includes(file), 'Missing shared test file: '+file);
-  const shared = previous;
+  const archived = [];
+  let shared = 0;
+  for (const file of previous) {
+    assert.ok(live.includes(file), 'Missing test file: '+file);
+    const titles = verify(fixture, [file]);
+    archived.push(...titles);
+    const expected = titles.filter(title => !dashboardCases.includes(title));
+    const legacy = titles.filter(title => dashboardCases.includes(title));
+    // A changed file runs in full even when an old title has been reused.
+    // Only exact copies of the old suite may use the old design split.
+    const same = readFileSync(join(root,file)).equals(readFileSync(join(fixture,file)));
+    const options = [];
+    if (same && legacy.length) {
+      const exact = [...new Set(legacy.flatMap(name => [name,name.trimEnd()]))]
+        .map(name => name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
+      options.push('--test-name-pattern=^(?!<root>$)(?!(?:'+exact+')$).+');
+    }
+    const ran = verify(root, [file], options);
+    assert.equal(ran.length, new Set(ran).size, 'Duplicate test title in '+file);
+    for (const title of expected) assert.ok(ran.includes(title), file+' did not check '+title);
+    shared += expected.length;
+  }
+  for (const title of dashboardCases) {
+    assert.equal(archived.filter(name => name===title).length,1,'Missing or ambiguous archived case: '+title);
+  }
+  console.log('Dashboard passed '+archived.length+' at '+dashboard+' including '+dashboardCases.length+' dashboard-only cases');
+  console.log('App home passed all '+shared+' shared cases');
   const current = live.filter(file => !previous.includes(file));
   assert.ok(current.length > 0);
-  const candidate = verify(root, shared, ['--test-name-pattern=^(?!<root>$)(?!(?:'+exact+')$).+']);
-  const expected = passed.filter(title => !dashboardCases.includes(title));
-  for (const title of expected) {
-    assert.ok(candidate.includes(title), 'Missing shared case on app home: '+title);
-  }
-  console.log('App home passed all '+expected.length+' shared cases');
   const added = verify(root, current);
   assert.ok(added.length > 0);
   console.log('App home passed '+added.length+' current cases');
