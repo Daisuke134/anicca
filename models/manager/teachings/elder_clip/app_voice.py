@@ -16,6 +16,7 @@ import voice
 
 ENGINE = os.environ.get('VOICEVOX_URL', 'http://127.0.0.1:50021')
 SPEAKER = 53
+CLEAR, TRIES = .93, 6  # a line is spoken again until it is heard as written, at most this often
 # a little warmth and a small room, then even loudness
 ROOM = ('equalizer=f=220:t=q:w=1:g=2,equalizer=f=6500:t=q:w=1:g=-3,aecho=0.9:0.5:28|47:0.10|0.06,'
         'loudnorm=I=-18:TP=-2')
@@ -63,26 +64,50 @@ def spoken(text, lang):
     return voice.spoken(text, 'en') if lang == 'en' else text.replace('Anicca', NAME[lang])
 
 
+def number(cpuinfo):
+    """Half precision only where the processor has it: without it one shard ran three hours instead of ten minutes."""
+    return 'bfloat16' if 'avx512_bf16' in cpuinfo else 'float32'
+
+
 def cloned(lines, out, lang):
     import soundfile
     import torch
     from qwen_tts import Qwen3TTSModel
 
+    from app_lines import ear
+
+    cpuinfo = open('/proc/cpuinfo').read() if os.path.exists('/proc/cpuinfo') else ''
     model = Qwen3TTSModel.from_pretrained(os.environ.get('ELDER_VOICE_MODEL', 'Qwen/Qwen3-TTS-12Hz-0.6B-Base'),
                                           device_map='cuda' if torch.cuda.is_available() else 'cpu',
-                                          dtype=torch.bfloat16)
-    prompt = model.create_voice_clone_prompt(ref_audio=f'{voice.HERE}/voices/app-en.flac', ref_text=voice.SAID['en'])
-    names = sorted(lines, key=lambda name: len(lines[name]))
-    for start in range(0, len(names), 6):
-        batch = names[start:start + 6]
-        texts = [spoken(lines[name], lang) for name in batch]
-        torch.manual_seed(5)
-        sounds, rate = model.generate_voice_clone(text=texts, language=[LANGUAGES[lang]] * len(batch),
-                                                  voice_clone_prompt=prompt,
-                                                  max_new_tokens=max(int(12.5 * (4 + len(t) * .12)) for t in texts))
-        for name, sound in zip(batch, sounds):
-            soundfile.write(f'{out}/{name}.wav', sound, rate)
-            print(name, flush=True)
+                                          dtype=torch.bfloat16 if torch.cuda.is_available() else getattr(torch, number(cpuinfo)))
+    ref = dict(ref_audio=f'{voice.HERE}/voices/app-en.flac', ref_text=voice.SAID['en'])
+    # The reference speaks English. When a line comes out with its accent, only the voice itself is taken from it.
+    prompts = [model.create_voice_clone_prompt(**ref), model.create_voice_clone_prompt(**ref, x_vector_only_mode=True)]
+    hear, best = ear(lang), {}
+    todo = sorted(lines, key=lambda name: len(lines[name]))
+    for attempt in range(TRIES):
+        for start in range(0, len(todo), 6):
+            batch = todo[start:start + 6]
+            texts = [spoken(lines[name], lang) for name in batch]
+            torch.manual_seed(5 + attempt)
+            sounds, rate = model.generate_voice_clone(text=texts, language=[LANGUAGES[lang]] * len(batch),
+                                                      voice_clone_prompt=prompts[attempt % 2],
+                                                      max_new_tokens=max(int(12.5 * (4 + len(t) * .12)) for t in texts))
+            for name, sound in zip(batch, sounds):
+                soundfile.write(f'{out}/{name}.try.wav', sound, rate)
+                result = hear(f'{out}/{name}.try.wav', lines[name], spoken(lines[name], lang))
+                if name not in best or result['same'] > best[name]['same']:
+                    best[name] = dict(result, attempt=attempt)
+                    os.replace(f'{out}/{name}.try.wav', f'{out}/{name}.wav')
+                else:
+                    os.remove(f'{out}/{name}.try.wav')
+                print(attempt, best[name]['same'], name, '|', lines[name], '|', best[name]['heard'], flush=True)
+        todo = [name for name in todo if best[name]['same'] < CLEAR]
+        if not todo:
+            break
+    with open(f'{out}/heard.json', 'w', encoding='utf-8') as f:
+        json.dump(best, f, ensure_ascii=False, indent=1)
+    print('still unclear', todo)
 
 
 def main():

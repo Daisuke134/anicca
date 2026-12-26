@@ -1,6 +1,6 @@
 """Lines the app needs a voice for: ``python3 app_lines.py LANG SHARD OF OUT.json``. Shard 0 is the sample people hear first.
 
-``python3 app_lines.py check LANG IN.json WAVS`` writes down what was heard, so a wrong or cut-off line shows.
+A fifth argument names a file ``{"fr": ["first_in"]}``: only those lines are taken.
 """
 import difflib
 import json
@@ -20,22 +20,27 @@ def lines(lang, shard, of):
     return {x['id'].replace('.', '_'): x[lang] for x in chosen}
 
 
-def check(lang, source, folder):
+def ear(lang):
+    """Hears a sound file and says how close it is to the text, 0 to 1. The name may be written the way it is said."""
     from faster_whisper import WhisperModel
     model = WhisperModel('small', device='cpu', compute_type='int8')
-    plain = lambda text: re.sub(r'[^\w ]', '', text.lower())
-    result = {}
-    for name, text in json.loads(Path(source).read_text()).items():
-        heard = ' '.join(s.text for s in model.transcribe(f'{folder}/{name}.wav', language=lang[:2])[0]).strip()
-        result[name] = {'text': text, 'heard': heard,
-                        'same': round(difflib.SequenceMatcher(None, plain(text), plain(heard)).ratio(), 2)}
-        print(result[name]['same'], name, '|', text, '|', heard, flush=True)
-    Path(folder, 'heard.json').write_text(json.dumps(result, ensure_ascii=False, indent=1))
+
+    def hear(path, text, said=''):
+        heard = ' '.join(s.text for s in model.transcribe(path, language=lang[:2])[0]).strip()
+        return {'text': text, 'heard': heard, 'same': max(close(text, heard), close(said or text, heard))}
+    return hear
+
+
+def close(text, heard):
+    plain = lambda s: ' '.join(re.sub(r'[^\w ]', ' ', s.lower()).split())
+    return round(difflib.SequenceMatcher(None, plain(text), plain(heard)).ratio(), 2)
 
 
 if __name__ == '__main__':
-    if sys.argv[1] == 'check':
-        check(*sys.argv[2:5])
-    else:
-        lang, shard, of, out = sys.argv[1:5]
-        Path(out).write_text(json.dumps(lines(lang, int(shard), int(of)), ensure_ascii=False))
+    lang, shard, of, out = sys.argv[1:5]
+    chosen = lines(lang, int(shard), int(of))
+    if len(sys.argv) > 5:  # only the lines named in this file, shared out evenly
+        again = sorted(json.loads(Path(sys.argv[5]).read_text())[lang])
+        every = {k: v for s in range(int(of)) for k, v in lines(lang, s, int(of)).items()}
+        chosen = {name: every[name] for name in again[int(shard)::int(of)]}
+    Path(out).write_text(json.dumps(chosen, ensure_ascii=False))
