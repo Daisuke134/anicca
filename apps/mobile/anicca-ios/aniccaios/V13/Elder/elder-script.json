@@ -3712,10 +3712,10 @@
   "ref": "",
   "ja": "声と鐘ありで始める",
   "en": "Start with voice and bell",
-  "es": "Empezar con la campana",
-  "fr": "Commencer avec la cloche",
-  "de": "Mit Glocke beginnen",
-  "pt-BR": "Começar com o sino"
+  "es": "Empezar con voz y campana",
+  "fr": "Commencer avec la voix et la cloche",
+  "de": "Mit Stimme und Glocke beginnen",
+  "pt-BR": "Começar com voz e sino"
  },
  {
   "id": "ui.start.quiet",
