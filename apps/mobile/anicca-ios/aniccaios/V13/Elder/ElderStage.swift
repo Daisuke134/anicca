@@ -195,7 +195,7 @@ struct ElderWords<Footer: View>: View {
                 .lineSpacing(AstryxTokens.space.s2)
                 .fixedSize(horizontal: false, vertical: true)
                 .elderThick()
-                .accessibilityLabel(text)
+                .elderRead(text)
                 .id(text)
                 .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: AstryxTokens.space.s3)))
                 .accessibilityIdentifier("elder-words")
@@ -249,7 +249,7 @@ struct ElderPanel<Content: View, Footer: View>: View {
                         .font(ElderFont.title)
                         .multilineTextAlignment(.center)
                         .elderThick()
-                        .accessibilityLabel(title)
+                        .elderRead(title)
                         .padding(.vertical, AstryxTokens.space.s4)
                         .accessibilityAddTraits(.isHeader)
                     content
@@ -260,7 +260,7 @@ struct ElderPanel<Content: View, Footer: View>: View {
                             .lineSpacing(AstryxTokens.space.s1)
                             .fixedSize(horizontal: false, vertical: true)
                             .elderThick()
-                            .accessibilityLabel(text)
+                            .elderRead(text)
                             .padding(.top, AstryxTokens.space.s4)
                     }
                 }
