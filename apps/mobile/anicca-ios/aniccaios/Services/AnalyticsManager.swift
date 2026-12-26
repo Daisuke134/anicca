@@ -41,6 +41,7 @@ final class AnalyticsManager {
     }
 
     private var verifiedStore: String?
+    private var identifiedID: String?
     private var launchEvents: [(AnalyticsEvent, [String: MixpanelType])]?
 
     static let elderBuildResolved = Notification.Name("anicca.elder.buildResolved")
@@ -131,8 +132,10 @@ final class AnalyticsManager {
 
     /// 振り返りの試験は、Appleが検証したサンドボックスと指定の版がそろった時だけ。
     var elderTestBuild: String? {
-        guard verifiedStore == "sandbox" else { return nil }
-        return validationCandidate
+        guard verifiedStore == "sandbox", let candidate = validationCandidate,
+              case let .member(owner)? = ChatClient.currentOwner(),
+              identifiedID == owner, Mixpanel.mainInstance().distinctId == owner else { return nil }
+        return candidate
     }
 
     private var context: [String: MixpanelType] {
@@ -184,6 +187,7 @@ final class AnalyticsManager {
     /// ユーザーIDを設定（ログイン時に呼び出し）
     func identify(userId: String) {
         flushLaunchEvents()
+        identifiedID = userId
         Mixpanel.mainInstance().identify(distinctId: userId)
         logger.info("Mixpanel identified user: \(userId, privacy: .private(mask: .hash))")
     }
@@ -205,6 +209,7 @@ final class AnalyticsManager {
     /// ログアウト時にリセット
     func reset() {
         flushLaunchEvents()
+        identifiedID = nil
         Mixpanel.mainInstance().reset()
         screenVisits.resetSession()
         logger.info("Mixpanel reset")

@@ -49,6 +49,53 @@ precondition(Trial.elderTrialSHA(malformed) == nil)
         self.assertIn("Self.elderTrialSHA(Bundle.main.infoDictionary", ANALYTICS)
         self.assertIn("Text(ElderReliefCopy.trialNotice)", VIEW)
 
+    @unittest.skipUnless(shutil.which("swift"), "Swift runtime is unavailable")
+    def test_stale_analytics_owner_never_allows_sharing(self):
+        prop = ANALYTICS[ANALYTICS.index("    var elderTestBuild:"):ANALYTICS.index("    private var context:")]
+        fixture = """import Foundation
+enum ChatClient {
+    enum Owner { case member(String), guest(String) }
+    static var current: Owner?
+    static func currentOwner() -> Owner? { current }
+}
+enum Mixpanel {
+    static var id = ""
+    static func mainInstance() -> (distinctId: String, unused: Bool) { (id, false) }
+}
+struct Analytics {
+    var verifiedStore: String? = "sandbox"
+    var validationCandidate: String? = "trial"
+    var identifiedID: String? = "one"
+""" + prop + """
+}
+var a = Analytics()
+Mixpanel.id = "one"
+ChatClient.current = .guest("one")
+precondition(a.elderTestBuild == nil)
+ChatClient.current = nil
+precondition(a.elderTestBuild == nil)
+ChatClient.current = .member("two")
+precondition(a.elderTestBuild == nil)
+Mixpanel.id = "two"
+precondition(a.elderTestBuild == nil)
+a.identifiedID = "two"
+precondition(a.elderTestBuild == "trial")
+Mixpanel.id = "one"
+precondition(a.elderTestBuild == nil)
+Mixpanel.id = "two"
+a.verifiedStore = "production"
+precondition(a.elderTestBuild == nil)
+a.verifiedStore = "sandbox"
+a.identifiedID = nil
+precondition(a.elderTestBuild == nil)
+"""
+        with tempfile.TemporaryDirectory() as folder:
+            script = Path(folder) / "main.swift"
+            script.write_text(fixture)
+            subprocess.run(["swift", str(script)], check=True, capture_output=True)
+        self.assertIn("identifiedID = userId", ANALYTICS.split("func identify(userId:")[1].split("func setUserProperties")[0])
+        self.assertIn("identifiedID = nil", ANALYTICS.split("func reset()")[1].split("func track(")[0])
+
     def test_wait_only_for_candidate_and_recheck_conditions_when_store_finishes(self):
         begin = ANALYTICS.split("func beginLaunchMeasurement()")[1].split("func resolveStoreEnvironment")[0]
         self.assertIn("checkingElderBuild = validationCandidate != nil", begin)
