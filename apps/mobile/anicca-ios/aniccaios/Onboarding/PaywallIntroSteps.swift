@@ -44,25 +44,26 @@ enum PaywallIntro {
 /// お金がかかる前に、必ず知らせる。買った人の本当の期限から決めるので、買っていない人には届かない。
 enum RenewalNotice {
     static let id = "paywall-trial-reminder"
-    private static let endKey = "v13.renewal.end", askKey = "v13.renewal.ask", trialKey = "v13.renewal.trial"
-    private static let answeredKey = "v13.renewal.answered"
+    private enum Saved {
+        static let end = "v13.renewal.end", ask = "v13.renewal.ask", trial = "v13.renewal.trial", answered = "v13.renewal.answered"
+    }
 
     /// 知らせた日から期限までの間に開いた人へ、一度だけ聞く。true は無料の日の終わり、false は一年の更新。
     static func due(now: Date = Date(), in store: UserDefaults = .standard) -> Bool? {
-        guard let end = store.object(forKey: endKey) as? Date, let ask = store.object(forKey: askKey) as? Date,
-              ask <= now, now < end, store.object(forKey: answeredKey) as? Date != end else { return nil }
-        return store.bool(forKey: trialKey)
+        guard let end = store.object(forKey: Saved.end) as? Date, let ask = store.object(forKey: Saved.ask) as? Date,
+              ask <= now, now < end, store.object(forKey: Saved.answered) as? Date != end else { return nil }
+        return store.bool(forKey: Saved.trial)
     }
 
     static func answered(in store: UserDefaults = .standard) {
-        store.set(store.object(forKey: endKey) as? Date, forKey: answeredKey)
+        store.set(store.object(forKey: Saved.end) as? Date, forKey: Saved.answered)
     }
 
     static func update(_ info: CustomerInfo) {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [id])
         let store = UserDefaults.standard
-        store.removeObject(forKey: endKey)
+        store.removeObject(forKey: Saved.end)
         guard let plan = info.entitlements.active.values.first, plan.willRenew, let end = plan.expirationDate else { return }
         let trial = plan.periodType == .trial
         let yearly = (plan.latestPurchaseDate.map { end.timeIntervalSince($0) } ?? 0) > 300 * 86_400
@@ -70,9 +71,9 @@ enum RenewalNotice {
         let calendar = Calendar.current
         guard let day = calendar.date(byAdding: .day, value: trial ? -PaywallIntro.noticeDays : -7, to: end),
               let fire = calendar.date(bySettingHour: 10, minute: 0, second: 0, of: day) else { return }
-        store.set(end, forKey: endKey)
-        store.set(fire, forKey: askKey)
-        store.set(trial, forKey: trialKey)
+        store.set(end, forKey: Saved.end)
+        store.set(fire, forKey: Saved.ask)
+        store.set(trial, forKey: Saved.trial)
         guard fire > Date() else { return }
         let content = UNMutableNotificationContent()
         content.title = L10n.t("アニッチャ", "Anicca")
