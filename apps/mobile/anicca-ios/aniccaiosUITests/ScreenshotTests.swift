@@ -405,12 +405,18 @@ final class OfflineScreensTests: XCTestCase {
             app.launch()
         }
         let later = [("50-path", "elder-next"), ("51-ten", "elder-ten-plan"), ("52-month", "elder-next"),
-                     ("53-vessels", "elder-next"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue")]
+                     ("53-vessels", "elder-next"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"),
+                     ("58-broken", "elder-jar-days")]
         for (name, ready) in later {
             let scene = String(name.dropFirst(3))
             openScene(scene)
             XCTAssertTrue(element(ready).waitForExistence(timeout: 60), "The scene did not open: \(scene)")
             shot(name)
+            if scene == "broken" {
+                // Three days were missed: the row is zero, the total stays.
+                XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '0' AND (label CONTAINS 'つづいた' OR label CONTAINS 'in a row')")).firstMatch.exists, "The row did not go back to zero.")
+                XCTAssertTrue(element("elder-jar-days").label.hasSuffix(" 1"), "The practised days were lost.")
+            }
             if scene == "ten" {
                 tap("elder-ten-plan")
                 XCTAssertTrue(element("elder-ten-try").waitForExistence(timeout: 10), "The thirty days did not open.")

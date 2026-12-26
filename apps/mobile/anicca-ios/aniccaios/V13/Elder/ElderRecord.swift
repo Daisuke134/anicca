@@ -19,6 +19,16 @@ final class ElderRecord: ObservableObject {
 
     func reload() {
         days = Self.log()?.days ?? [:]
+        #if DEBUG || ELDER_SCENES
+        // 通しテストの写真用。いまの記録を三日前へずらし、あいだがあいた人の水がめを見せる。保存はしない。
+        if UserDefaults.standard.string(forKey: "elderScene") == "broken" {
+            days = Dictionary(days.compactMap { key, day in
+                PracticeView.dayFormat.date(from: key)
+                    .flatMap { Calendar.current.date(byAdding: .day, value: -3, to: $0) }
+                    .map { (Self.dayKey($0), day) }
+            }, uniquingKeysWith: { first, _ in first })
+        }
+        #endif
         memory = ElderMemory.load(for: ChatClient.currentOwner())
         Self.showOutside(days)
     }
