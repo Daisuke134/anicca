@@ -19,9 +19,11 @@ check(lines.count > 250, "script decodes")
 
 // Coming back does not tell us why the person stayed away.
 for worry in [nil, "words", "none", "blame", "unknown"] as [String?] {
-    let welcome = ElderScript.returnLines(worry: worry)
+    let welcome = ElderScript.returnLines(worry: worry, streak: 0)
     let expected = worry == "blame" ? ["return.1", "worry.blame.1", "return.3"] : ["return.1", "return.3"]
     check(welcome == expected && welcome.allSatisfy { lines[$0] != nil }, "welcome after time away")
+    let continuing = ElderScript.returnLines(worry: worry, streak: 1)
+    check(continuing == Array(expected.dropLast()), "no jar message when practice continued via notifications")
 }
 let original = try! JSONEncoder().encode(ElderMemory())
 var old = try! JSONDecoder().decode(ElderMemory.self, from: original)

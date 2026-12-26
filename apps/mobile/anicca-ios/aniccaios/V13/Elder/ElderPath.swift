@@ -31,8 +31,11 @@ enum ElderScript {
     static func ui(_ id: String) -> String { text("ui." + id) }
 
     // 休んだ理由は決めつけない。以前に自分を責めると答えた人の時だけ、その悩みに触れる。
-    static func returnLines(worry: String?) -> [String] {
-        worry == "blame" ? ["return.1", "worry.blame.1", "return.3"] : ["return.1", "return.3"]
+    static func returnLines(worry: String?, streak: Int) -> [String] {
+        var ids = ["return.1"]
+        if worry == "blame" { ids.append("worry.blame.1") }
+        if streak == 0 { ids.append("return.3") }
+        return ids
     }
 
     /// `sermon.glass` なら `sermon.glass.1`、`.2` … を順に返す。
