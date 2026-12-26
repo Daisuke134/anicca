@@ -17,7 +17,6 @@ struct ElderRoomView: View {
     @State private var showPlans = false
     @State private var plansAfterMenu = false
     /// 値段を先に見せる（メニューから）か、道の話から始める（十日目・座ったあと）か。
-    @State private var plansFirst = true
     @State private var hour = Calendar.current.component(.hour, from: Date())
 
     var body: some View {
@@ -35,14 +34,14 @@ struct ElderRoomView: View {
             // メニューが閉じきってから開く。重ねると、値段の画面が出ないことがある。
             guard plansAfterMenu else { return }
             plansAfterMenu = false
-            plansFirst = true
             showPlans = true
         }) {
             V13MenuSheet(onOpenPro: { plansAfterMenu = true }, onLearned: { act = .learned })
         }
         .fullScreenCover(isPresented: $showPlans) {
+            // 選ぶ、比べる、知らせる日、値段。どこから開いても同じ順（2026-12-25 成田さん）
             PaywallFlowContainer(onPurchaseSuccess: { _ in showPlans = false }, onDismiss: { showPlans = false },
-                                 flowID: "v13-elder", plansFirst: plansFirst)
+                                 flowID: "v13-elder", plansFirst: false)
         }
     }
 
@@ -236,7 +235,6 @@ struct ElderRoomView: View {
     }
 
     private func deepen() {
-        plansFirst = false
         showPlans = true
     }
 

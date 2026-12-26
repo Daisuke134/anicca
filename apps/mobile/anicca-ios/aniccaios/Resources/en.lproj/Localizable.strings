@@ -1424,7 +1424,7 @@
 "paywall_plan_privacy" = "Privacy";
 
 // MARK: - Paywall Variant B (A/B Test)
-"paywall_b_title" = "Text chat with Anicca";
+"paywall_b_title" = "Sit deeper";
 "paywall_b_subtitle" = "Short questions and small daily goals";
 "paywall_b_feature_nudges" = "Small daily goals";
 "paywall_b_feature_personalized" = "Anicca learns you from short questions";
@@ -2754,8 +2754,7 @@
 "growth_notification_settings" = "Manage notification permissions";
 
 /* Optional Premium after the free experience. */
-"soft_paywall_free_benefit" = "Send 5 free messages a day without signing in";
-"soft_paywall_premium_benefit" = "Keep chatting with Pro, billed monthly or annually";
+"soft_paywall_premium_benefit" = "Deep practice, monthly or annual: sits up to 1 hour";
 // Phase 1 personalization (2026-11-14)
 "growth_goal_focus" = "Focus";
 "growth_name_title" = "What should we call you?";

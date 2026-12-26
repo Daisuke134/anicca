@@ -150,7 +150,7 @@ struct PaywallFlowContainer: View {
                 Button(action: onDismiss) {
                     Image(systemName: "xmark")
                         .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(ElderInk.words)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                         .accessibilityIdentifier("paywall-close-button")
