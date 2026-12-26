@@ -214,6 +214,7 @@ enum ChatScrollPolicy {
         self.assertEqual(run.returncode, 0, run.stderr)
 
     @unittest.skipUnless(shutil.which("swift"), "Swift toolchain unavailable")
+    @unittest.skipUnless(sys.platform == "darwin", "Uses Apple frameworks")
     def test_swift_policy_standalone_execution(self):
         start = self.source.index("enum ChatScrollCommand:")
         end = self.source.index("@MainActor\nfinal class ChatScrollTracker:")

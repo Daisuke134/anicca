@@ -395,3 +395,9 @@ history baseline. Keep the current-tree scan, future edits and every
 other historical finding subject to the existing rules. Verify both
 original findings, their absence with the baseline, a new occurrence
 that still fails, and the full history job on GitHub.
+
+## iOS 更新日の試験
+
+[履歴検査の指摘](https://github.com/Daisuke134/anicca/actions/runs/51987433709/job/160737744049) は、74e587d11 の `test_elder_renewal_day.py` 20行目。日時を隔離した UserDefaults に置く設定名で、アカウントの認証には使わない。判定済みの 7ecc90391 と同じパスの Git オブジェクトは両方とも `10694c12cace111ed931189b6df150182379b61d`。本体の `RenewalNotice.Saved` で予定日を読み書きする用途とも照合した。
+
+既存の履歴に追加するのはこのコミット、パス、検出規則、行番号の一致する1件だけとする。作業中のファイル、新しいコミット、その他の履歴への検査は維持する。変更前は当該コミットで1件を検出。更新後も上記の2件以外に同じ記述を置いた場合に通過させない。

@@ -10,7 +10,8 @@ NAMES = ("00-start", "01-welcome", "02-breath", "10-drop", "03-worry", "04-path"
          "40-menu", "20-daily-words", "21-daily-words-preview",
          "11-precepts", "12-first-drop", "13-hard", "14-learned",
          "50-path", "51-ten", "52-month", "53-vessels", "54-renew", "55-plans", "58-relief", "60-reliefskip",
-         "59-relief-reply", "56-thirty-days", "57-compare")
+         "59-relief-reply", "56-thirty-days", "57-compare",
+         "60-guest", "61-chou", "62-yoru", "63-arrows")
 
 def export(folder, out):
     manifest = folder / "manifest.json"

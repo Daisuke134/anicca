@@ -355,6 +355,7 @@ struct ElderRoomView: View {
             case "ten": act = .ten
             case "month": act = .month
             case "vessels": act = .vessels
+            case "guest", "chou", "yoru", "arrows": act = .sermon(scene)
             case "renew": act = .renew(trial: false)
             case "plans": showPlans = true
             #if targetEnvironment(simulator)

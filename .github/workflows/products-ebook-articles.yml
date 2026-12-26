@@ -61,7 +61,7 @@ jobs:
           git config user.name "Anicca Agent"
           git config user.email "anicca@aniccaai.com"
           git add "${{ steps.compose.outputs.path }}"
-          branch="bot/ebook-articles-${GITHUB_RUN_ID}"
+          branch="bot/ebook-articles-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           git checkout -b "$branch"
           git commit -m "feat(capafy-distribute): publish free article ${{ steps.compose.outputs.slug }}"
           git push origin "HEAD:${branch}"

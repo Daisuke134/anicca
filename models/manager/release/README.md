@@ -34,8 +34,11 @@ with `inspect_artifacts=True` to apply the CLI checks as well.
   Missing pins block inspection. Never generate expected hashes from the files
   being checked. Keep the manifest under independent review.
 - Evaluation results remain the aggregate from
-  `models.manager.eval.l4_release_checks.evaluate_l4_gate`. Keep the sealed
-  holdout, personal records and training logs out of the public split.
+  `models.manager.eval.l4_release_checks.evaluate_l4_gate`. Preserve the full
+  JSON precision. The action accuracy must equal an integer number of correct
+  actions divided by the case count. The reported 95% lower bound must match
+  `wilson_low` for those counts. Keep the sealed holdout, personal records and
+  training logs out of the public split.
 - The public split requires at least 1,000 distinct real ManagerBench v2
   cases. Check the existing `BenchmarkCase` fields and builder validation,
   including prompt redaction and duplicate checks. Reject extra columns and

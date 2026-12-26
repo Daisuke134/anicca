@@ -1,5 +1,6 @@
 """Source contracts only; not a substitute for provider or physical audio tests."""
 from pathlib import Path
+import sys
 import unittest
 import shutil
 import subprocess
@@ -12,6 +13,7 @@ def read(name):
 
 class LiveVoiceContract(unittest.TestCase):
     @unittest.skipUnless(shutil.which("swift"), "Swift required")
+    @unittest.skipUnless(sys.platform == "darwin", "Uses Apple frameworks")
     def test_consent_response_recovery_and_no_mutation_replay(self):
         rtc = read("LiveVoiceSession.swift")
         code = rtc[rtc.index("struct LiveVoiceConsentDecision"):rtc.index("/// SDP can contain")]

@@ -314,6 +314,24 @@ class StrictCliTest(unittest.TestCase):
         for name in ("model_card", "data_card", "technical_report"):
             self.assertIn("document_unfinished:" + name, blockers)
 
+    def test_l4_rejects_inconsistent_accuracy_and_wilson_bound(self):
+        path = self.file("evaluation_results")
+        original = json.loads(path.read_text())
+        for field, value in (("action_accuracy", 0.9505), ("action_ci_low", 0.95),
+                             ("n", 2000), ("n", 10**400)):
+            with self.subTest(field=field, value=value):
+                altered = dict(original, metrics={**original["metrics"], field: value})
+                path.write_text(json.dumps(altered))
+                self.assertIn("invalid_l4_results", self.cli()["blockers"])
+
+    def test_l4_accepts_scorer_output_with_inexact_float_product(self):
+        from models.manager.eval.l4_release_checks import evaluate_l4_gate
+        result = evaluate_l4_gate(n=1027, real=True, action_correct=1013, pass_n=500,
+                                  pass_correct=490, safety_n=100, safety_passed=100,
+                                  sealed_ok=True, contaminated=0)
+        # (1013 / 1027) * 1027 rounds to 1013.0000000000001.
+        self.assertTrue(release_gate._l4_ok(json.loads(json.dumps(result))))
+
     def test_placeholder_evaluation_or_repeated_public_cases_block(self):
         self.file("evaluation_results").write_text('{"passes":true}')
         self.file("evaluation_data").write_text(self.file("evaluation_data").read_text().splitlines(True)[0] * 1000)
