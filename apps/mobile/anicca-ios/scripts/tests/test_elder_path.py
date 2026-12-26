@@ -185,6 +185,14 @@ class ElderPathTests(unittest.TestCase):
                 if lang != "ja":
                     self.assertNotRegex(r[lang], r"[\u3040-\u30ff\u4e00-\u9fff]", (r["id"], lang))
 
+    def test_first_visit_answers_and_today_promise_have_recordings(self):
+        for lang in ("ja", "en"):
+            for key in ("level.never", "level.sometimes", "level.daily", "first.promise.today"):
+                with self.subTest(lang=lang, key=key):
+                    clip = SCRIPT.parent / "Voice" / f"elder_{lang}_{key.replace('.', '_')}.m4a"
+                    self.assertTrue(clip.is_file(), clip.name)
+                    self.assertEqual(clip.read_bytes()[4:8], b"ftyp", clip.name)
+
     def test_every_word_the_code_asks_for_exists(self):
         ids = {r["id"] for r in json.loads(SCRIPT.read_text())}
         import re
