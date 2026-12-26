@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 RES = Path(__file__).resolve().parents[2] / "aniccaios/Resources"
-KEYS = ("paywall_b_title", "soft_paywall_premium_benefit")
+KEYS = ("paywall_b_title",)
 LANGS = ("ja", "en", "es", "fr", "de", "pt-BR")
 CHAT = re.compile(r"chat|チャット|通まで|通目|messag|mensaje|mensage|nachricht|écrit|weiterschreib|convers", re.I)
 
@@ -24,7 +24,11 @@ class PaywallCopyTests(unittest.TestCase):
         for old in ("AppBackground(", "AppTheme", "ChunkyButtonStyle", "design: .serif", "RetentionOfferSheet"):
             self.assertNotIn(old, price)
         self.assertIn('ui("d.free"), action: onDismiss', price)
-        self.assertIn("ElderScene.now.ground", price)
+        self.assertIn("PaywallLook.ground", price)
+        steps = (app / "Onboarding/PaywallIntroSteps.swift").read_text(encoding="utf-8")
+        page = steps.split("struct PaywallPage", 1)[1].split("struct PaywallEntryStepView", 1)[0]
+        self.assertLess(page.index("PaywallButtonStyle()"), page.index("PaywallButtonStyle(free: true)"))
+        self.assertEqual(steps.count("PaywallPage(title:"), 3)  # choose, compare, reminder: "stay free" on each
         room = (app / "V13/Elder/ElderRoomView.swift").read_text(encoding="utf-8")
         self.assertIn("plansFirst: false", room)
         self.assertNotIn("plansFirst = true", room)

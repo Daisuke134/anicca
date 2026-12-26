@@ -124,13 +124,13 @@ struct PaywallFlowContainer: View {
                 PaywallPrimerStepView(next: { step = .planSelection })
                     .transition(.opacity)
             case .planSelection where intro == 0:
-                PaywallEntryStepView(hasTrial: trialDays != nil, onPremium: { intro = 1 }, onFree: onDismiss)
+                PaywallEntryStepView(trialDays: trialDays, onPremium: { intro = 1 }, onFree: onDismiss)
                     .onAppear { V13Analytics.paywallStage(.entry, flowID: flowID) }.transition(.opacity)
             case .planSelection where intro == 1:
-                PaywallCompareStepView(next: { intro = trialDays == nil ? 3 : 2 })
+                PaywallCompareStepView(next: { intro = trialDays == nil ? 3 : 2 }, onFree: onDismiss)
                     .onAppear { V13Analytics.paywallStage(.compare, flowID: flowID) }.transition(.opacity)
             case .planSelection where intro == 2:
-                PaywallReminderStepView(trialDays: trialDays ?? PaywallIntro.noticeDays, next: { intro = 3 })
+                PaywallReminderStepView(trialDays: trialDays ?? PaywallIntro.noticeDays, next: { intro = 3 }, onFree: onDismiss)
                     .onAppear { V13Analytics.paywallStage(.reminder, flowID: flowID) }.transition(.opacity)
             case .planSelection:
                 PaywallVariantBView(

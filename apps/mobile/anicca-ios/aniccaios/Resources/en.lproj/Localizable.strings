@@ -2754,7 +2754,6 @@
 "growth_notification_settings" = "Manage notification permissions";
 
 /* Optional Premium after the free experience. */
-"soft_paywall_premium_benefit" = "Deep practice, monthly or annual: sits up to 1 hour";
 // Phase 1 personalization (2026-11-14)
 "growth_goal_focus" = "Focus";
 "growth_name_title" = "What should we call you?";

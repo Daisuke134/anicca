@@ -2770,7 +2770,6 @@
 "growth_notification_settings" = "通知の許可設定を開く";
 
 /* Optional Premium after the free experience. */
-"soft_paywall_premium_benefit" = "深い修行（月額・年額）なら、瞑想は1時間まで";
 // Phase 1 personalization (2026-11-14)
 "growth_goal_focus" = "集中";
 "growth_name_title" = "なんと呼べばいいですか？";

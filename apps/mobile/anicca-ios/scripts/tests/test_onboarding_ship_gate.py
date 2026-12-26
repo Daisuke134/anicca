@@ -50,7 +50,7 @@ class OnboardingShipGateContracts(unittest.TestCase):
         test = (APP / 'aniccaiosUITests/OnboardingTapE2ETests.swift').read_text()
         sources = '\n'.join(p.read_text() for p in (APP / 'aniccaios').rglob('*.swift'))
         static_ids = set(re.findall(r'accessibilityIdentifier\("([^"\\]+)"\)', sources))
-        static_ids |= set(re.findall(r'ctaID: "([^"]+)"', sources))
+        static_ids |= set(re.findall(r'(?:ctaID|goID|freeID): "([^"]+)"', sources))
         static_ids |= {f'v13-menu-{row}' for row in re.findall(r'destination\(.*"([a-z]+)"[,)]', sources)}
         # These are deliberately absent and referenced by negative assertions.
         used = set(re.findall(r'"((?:paywall|v13)-[a-z0-9-]+)"', test)) - {'v13-comedy'}

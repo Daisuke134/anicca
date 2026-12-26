@@ -1,7 +1,6 @@
 # E2E GATE 02 — the V13 soft paywall after onboarding opens directly on
 # the real RevenueCat plan screen (plans first, no intro steps) and enforces the 1.12.1+
-# PaywallPlanDisplay contract: Annual (default, Best Value badge, 3-day free
-# trial timeline) and Monthly are visible; Weekly and Lifetime are hidden.
+# PaywallPlanDisplay contract: Annual (selected first) and Monthly are visible; Weekly and Lifetime are hidden.
 # The paywall is dismissible without a purchase and leads to the elder's room.
 appId: ai.anicca.app.ios
 name: Gate 02 paywall plans annual and monthly, no weekly or lifetime
@@ -19,8 +18,6 @@ tags: [e2e-gate]
     timeout: 60000
 - assertVisible:
     id: "paywall-plan-annual"
-- assertVisible:
-    id: "paywall-plan-badge-best-value"
 - assertVisible:
     id: "paywall-plan-monthly"
 - assertNotVisible:

@@ -5,18 +5,21 @@ import UserNotifications
 /// 深い修行の案内: 入口（ためす・無料のまま）→ 無料との表 → 終わる前に知らせる日 → 値段。
 /// 順番は Duolingo と同じ。どこで閉じても、無料のまま続けられる。
 enum PaywallIntro {
-    /// 終わる何日前に知らせるか。
-    static let noticeDays = 2
+    static let noticeKey = "paywall_notice_days"
+    /// 終わる何日前に知らせるか。知らせる日の画面で、2日前か3日前を選べる。
+    static var noticeDays: Int { UserDefaults.standard.integer(forKey: noticeKey) == 3 ? 3 : 2 }
 
-    static func date(after days: Int, from now: Date = Date(), calendar: Calendar = .current) -> Date {
-        calendar.date(byAdding: .day, value: days, to: now) ?? now
+    /// 見本と同じ「七日間」。日数はストアから来るので、ここでは読み方だけを決める。
+    static func spelled(_ days: Int) -> String {
+        guard L10n.lang == "ja" else { return "\(days)" }
+        let f = NumberFormatter()
+        f.locale = Locale(identifier: "ja_JP")
+        f.numberStyle = .spellOut
+        return f.string(from: days as NSNumber) ?? "\(days)"
     }
 
-    static func dayLabel(after days: Int, from now: Date = Date()) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: L10n.lang == "ja" ? "ja_JP" : L10n.lang == "en" ? "en_US" : L10n.lang)
-        f.setLocalizedDateFormatFromTemplate("MMMd")
-        return f.string(from: date(after: days, from: now))
+    static func inDays(_ days: Int) -> String {
+        L10n.t6(ja: "\(days)日後", en: "In \(days) days", es: "En \(days) días", fr: "Dans \(days) jours", de: "In \(days) Tagen", ptBR: "Em \(days) dias")
     }
 
     /// ストアが実際にこの人へ出す無料期間の日数。出ない人、確かめられない人には nil。日数をコードに書かない。
@@ -62,89 +65,195 @@ enum RenewalNotice {
     }
 }
 
+/// 有料の案内4枚だけの色と形。見本「長老と歩く道」の値と同じ（2026-12-26 成田さん「これが正しい」）。
+enum PaywallLook {
+    static let ground = Color(red: 0.106, green: 0.231, blue: 0.169)   // #1b3b2b
+    static let card = Color.white.opacity(0.12)                        // #ffffff1f
+    static let glow = Color(red: 0.969, green: 0.812, blue: 0.525)     // #f7cf86
+    static let snowEdge = Color(red: 0.725, green: 0.702, blue: 0.651) // #b9b3a6
+    static let rule = Color.white.opacity(0.18)
+}
+
+/// すすむ＝灯りの色、無料のまま＝白。大きさは同じ。
+struct PaywallButtonStyle: ButtonStyle {
+    var free = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        let down = configuration.isPressed && !reduceMotion
+        configuration.label
+            .font(.system(.body, design: .rounded).weight(.heavy))
+            .multilineTextAlignment(.center)
+            .foregroundStyle(ElderInk.onLamp)
+            .padding(.horizontal, AstryxTokens.space.s4)
+            .padding(.vertical, AstryxTokens.space.s3)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(Capsule().fill(free ? Color.white : ElderInk.lamp))
+            .offset(y: down ? 4 : 0)
+            .background(Capsule().fill(free ? PaywallLook.snowEdge : ElderInk.lampEdge).offset(y: 5))
+            .contentShape(Capsule())
+            .animation(reduceMotion ? nil : .easeOut(duration: AstryxTokens.duration.fast), value: configuration.isPressed)
+    }
+}
+
+/// 4枚に共通の並び: 絵、題、中身、長老の言葉、すすむ、無料のまま。
+struct PaywallPage<Picture: View, Content: View, Extra: View>: View {
+    let title: String
+    var words = ""
+    let go: String
+    let goID: String
+    let freeID: String
+    let onGo: () -> Void
+    let onFree: () -> Void
+    @ViewBuilder var picture: Picture
+    @ViewBuilder var content: Content
+    @ViewBuilder var extra: Extra
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: AstryxTokens.space.s4) {
+                picture
+                Text(title)
+                    .font(.system(.title2, design: .rounded).weight(.heavy))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                content
+                if !words.isEmpty {
+                    Text(words)
+                        .font(.system(.body, design: .rounded).weight(.bold))
+                        .multilineTextAlignment(.center)
+                        .lineSpacing(AstryxTokens.space.s1_5)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                VStack(spacing: AstryxTokens.space.s4) {
+                    Button(go, action: onGo).buttonStyle(PaywallButtonStyle()).accessibilityIdentifier(goID)
+                    Button(ui("d.free"), action: onFree).buttonStyle(PaywallButtonStyle(free: true)).accessibilityIdentifier(freeID)
+                }
+                .padding(.top, AstryxTokens.space.s1)
+                extra
+            }
+            .padding(.horizontal, AstryxTokens.space.s5)
+            .padding(.top, 56)
+            .padding(.bottom, AstryxTokens.space.s6)
+        }
+        .foregroundStyle(ElderInk.words)
+        .background(PaywallLook.ground.ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
+        .onDisappear { ElderVoice.shared.hush() }
+    }
+}
+
 struct PaywallEntryStepView: View {
-    /// 無料期間がある人にだけ「はじめは、お金がいらない」と言う。
-    let hasTrial: Bool
+    /// ストアがこの人に出す無料の日数。ない人には、無料と言わない。
+    let trialDays: Int?
     let onPremium: () -> Void
     let onFree: () -> Void
 
-    private var line: String { hasTrial ? "offer.first" : "offer.plan" }
+    private var line: String { trialDays == nil ? "offer.plan" : "offer.first" }
+    private var go: String {
+        guard let trialDays else { return ui("d.try") }
+        let d = PaywallIntro.spelled(trialDays)
+        return L10n.t6(ja: "\(d)日間、無料でためす", en: "Try \(d) days free", es: "Probar \(d) días gratis",
+                       fr: "Essayer \(d) jours gratuits", de: "\(d) Tage kostenlos testen", ptBR: "Testar \(d) dias grátis")
+    }
 
     var body: some View {
-        ElderStage(face: "excited", text: ElderScript.text(line), note: ui("d.begin")) {
-            VStack(spacing: AstryxTokens.space.s4) {
-                Button(ui("d.free"), action: onFree).buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("paywall-entry-free")
-                Button(ui("d.try"), action: onPremium).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("paywall-entry-continue")
-            }
-        }
+        PaywallPage(title: ui("d.begin"), words: ElderScript.text(line), go: go, goID: "paywall-entry-continue",
+                    freeID: "paywall-entry-free", onGo: onPremium, onFree: onFree) {
+            ElderFace(face: "excited").frame(width: 170, height: 200)
+        } content: { EmptyView() } extra: { EmptyView() }
         .task(id: line) {
             try? await Task.sleep(nanoseconds: 1_200_000_000)
             if !Task.isCancelled { ElderVoice.shared.say(line) }
         }
-        .onDisappear { ElderVoice.shared.hush() }
     }
 }
 
 struct PaywallCompareStepView: View {
     let next: () -> Void
+    let onFree: () -> Void
 
+    /// アプリに本当にある違いだけを書く。
     private var rows: [(String, String, String)] {
-        [(ui("d.r1"), "✓", "✓"), (ui("d.r2"), "✓", "✓"),
+        [("", ui("d.colfree"), ui("d.coldeep")), (ui("d.r1"), "✓", "✓"), (ui("d.r2"), "✓", "✓"),
          (ui("d.r3"), ui("d.r3f"), ui("d.r3d"))]
     }
 
     var body: some View {
-        ElderPanel(title: ui("d.table"), text: ElderScript.text("offer.compare")) {
-            Grid(horizontalSpacing: AstryxTokens.space.s2, verticalSpacing: AstryxTokens.space.s4) {
-                GridRow {
-                    Text("").accessibilityHidden(true)
-                    Text(ui("d.colfree")).foregroundStyle(ElderInk.soft)
-                    Text(ui("d.coldeep")).foregroundStyle(ElderInk.lamp)
-                }
-                .font(AstryxTokens.font.supporting)
+        PaywallPage(title: ui("d.table"), words: ElderScript.text("offer.compare"), go: ui("next"), goID: "paywall-compare-continue",
+                    freeID: "paywall-compare-free", onGo: next, onFree: onFree) { EmptyView() } content: {
+            VStack(spacing: AstryxTokens.space.s0) {
                 ForEach(rows, id: \.0) { row in
-                    GridRow {
+                    HStack(spacing: AstryxTokens.space.s0) {
                         Text(row.0).frame(maxWidth: .infinity, alignment: .leading)
-                        Text(row.1).foregroundStyle(ElderInk.soft)
-                        Text(row.2).foregroundStyle(ElderInk.lamp)
+                        Text(row.1).frame(width: 84)
+                        Text(row.2).foregroundStyle(PaywallLook.glow).frame(width: 92).frame(maxHeight: .infinity).background(PaywallLook.card)
                     }
-                    .font(AstryxTokens.font.label)
+                    .font(.system(.subheadline, design: .rounded).weight(.bold))
+                    .multilineTextAlignment(.center)
+                    .frame(minHeight: AstryxTokens.size.touch)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .overlay(alignment: .bottom) { PaywallLook.rule.frame(height: 1) }
                     .accessibilityElement(children: .combine)
                 }
             }
-            .padding(AstryxTokens.space.s4)
-            .background(RoundedRectangle(cornerRadius: AstryxTokens.radius.container).fill(ElderInk.veil))
-        } footer: {
-            Button(ui("next"), action: next).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("paywall-compare-continue")
-        }
+        } extra: { EmptyView() }
         .task { ElderVoice.shared.say("offer.compare") }
-        .onDisappear { ElderVoice.shared.hush() }
     }
 }
 
 struct PaywallReminderStepView: View {
     let trialDays: Int
     let next: () -> Void
+    let onFree: () -> Void
+    @AppStorage(PaywallIntro.noticeKey) private var chosen = 2
+
+    private var notice: Int { chosen == 3 ? 3 : 2 }
 
     var body: some View {
-        ElderPanel(title: ui("d.remind"), text: ElderScript.text("offer.remind")) {
-            ElderCard(title: ui("d.today"), detail: ui("d.todaysub"), lit: true)
-            if trialDays > PaywallIntro.noticeDays {
-                ElderCard(title: PaywallIntro.dayLabel(after: trialDays - PaywallIntro.noticeDays), detail: ui("d.tell"))
+        PaywallPage(title: ui("d.remind"), words: ElderScript.text("offer.remind"), go: ui("d.price"), goID: "paywall-reminder-continue",
+                    freeID: "paywall-reminder-free", onGo: {
+            Task {
+                // 「知らせる」と約束するので、ここで通知の許可をたずねる。
+                _ = await NotificationScheduler.shared.requestAuthorizationIfNeeded()
+                next()
             }
-            ElderCard(title: PaywallIntro.dayLabel(after: trialDays), detail: ui("d.paid"))
-        } footer: {
-            Button(ui("d.price")) {
-                Task {
-                    // 「知らせる」と約束するので、ここで通知の許可をたずねる。
-                    _ = await NotificationScheduler.shared.requestAuthorizationIfNeeded()
-                    next()
+        }, onFree: onFree) { EmptyView() } content: {
+            VStack(spacing: AstryxTokens.space.s2) {
+                row(ui("d.today"), ui("d.todaysub"))
+                if trialDays > notice { row(PaywallIntro.inDays(trialDays - notice), ui("d.tell"), lit: true) }
+                row(PaywallIntro.inDays(trialDays), ui("d.paid"))
+            }
+        } extra: {
+            if trialDays > 3 {
+                Button { chosen = notice == 2 ? 3 : 2 } label: {
+                    Text(notice == 2
+                         ? L10n.t6(ja: "3日前がいい", en: "Make it 3 days before", es: "Mejor 3 días antes", fr: "Plutôt 3 jours avant", de: "Lieber 3 Tage vorher", ptBR: "Prefiro 3 dias antes")
+                         : L10n.t6(ja: "2日前がいい", en: "Make it 2 days before", es: "Mejor 2 días antes", fr: "Plutôt 2 jours avant", de: "Lieber 2 Tage vorher", ptBR: "Prefiro 2 dias antes"))
+                        .underline()
+                        .font(.system(.footnote, design: .rounded).weight(.bold))
+                        .foregroundStyle(PaywallLook.glow)
+                        .frame(minHeight: AstryxTokens.size.touch)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("paywall-reminder-days")
             }
-            .buttonStyle(ElderButtonStyle())
-            .accessibilityIdentifier("paywall-reminder-continue")
         }
         .task { ElderVoice.shared.say("offer.remind") }
-        .onDisappear { ElderVoice.shared.hush() }
+    }
+
+    private func row(_ day: String, _ detail: String, lit: Bool = false) -> some View {
+        HStack(spacing: AstryxTokens.space.s2) {
+            Text(day).foregroundStyle(lit ? ElderInk.onLamp : PaywallLook.glow).frame(width: 86, alignment: .leading)
+            Text(detail).frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .font(.system(.subheadline, design: .rounded).weight(lit ? .heavy : .semibold))
+        .foregroundStyle(lit ? ElderInk.onLamp : ElderInk.words)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(AstryxTokens.space.s3)
+        .background(RoundedRectangle(cornerRadius: AstryxTokens.radius.container).fill(lit ? ElderInk.lamp : PaywallLook.card))
+        .accessibilityElement(children: .combine)
     }
 }
