@@ -112,12 +112,13 @@ final class FutureSimulationTests: XCTestCase {
         defer { L10n.lang = original }
         L10n.lang = "ja"
 
-        let lv1 = TwinLevelMilestone.current(for: 25)
+        let lv1 = TwinLevelMilestone.current(for: 0)
         let lv2 = TwinLevelMilestone.current(for: 50)
         let lv3 = TwinLevelMilestone.current(for: 75)
-        let lv4 = TwinLevelMilestone.current(for: 92)
+        let lv4 = TwinLevelMilestone.current(for: 100)
 
         XCTAssertEqual([lv1.level, lv2.level, lv3.level, lv4.level], [1, 2, 3, 4])
+        XCTAssertEqual(TwinLevelMilestone.current(for: 99).level, 3, "All answered means all.")
         let latin = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz")
         for m in [lv1, lv2, lv3, lv4] {
             XCTAssertNil(m.title.rangeOfCharacter(from: latin), "Japanese milestone must not contain Latin chars: \(m.title)")

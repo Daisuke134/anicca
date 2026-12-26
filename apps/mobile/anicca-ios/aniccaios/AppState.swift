@@ -457,13 +457,6 @@ final class AppState: ObservableObject {
             refreshSyntheticUser()
         }
 
-        // v1.8.7: struggles no longer drive notifications. Widget keeps using them
-        // for back-compat; affirmation notifications are delivered remotely via APNs
-        // (backend), with no on-device scheduling.
-        if Set(previousProfile.struggles) != Set(profile.struggles) {
-            NudgeWidgetDataStore.sync(struggles: profile.struggles)
-        }
-
         if sync {
             Task {
                 await ProfileSyncService.shared.enqueue(profile: profile)

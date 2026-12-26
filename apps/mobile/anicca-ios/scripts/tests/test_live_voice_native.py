@@ -127,7 +127,7 @@ await checkRelease()
 
     def test_release_only_offers_existing_member_withdrawal(self):
         for name, marker in [("ChatView", "showVoice = true"), ("ChatView", "struct ChatVoiceSheet"),
-                             ("MainTabsView", "ChatVoiceSheet("), ("VoiceDuet", "struct VoiceDuet:"),
+                             ("VoiceDuet", "struct VoiceDuet:"),
                              ("LiveVoiceSession", "final class LiveVoiceSession:")]:
             source = read(name + ".swift")
             self.assertEqual(source.count(marker), 1)

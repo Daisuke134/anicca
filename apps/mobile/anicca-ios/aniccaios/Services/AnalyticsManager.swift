@@ -55,7 +55,37 @@ final class AnalyticsManager {
               case .verified(let transaction) = result else { return }
         if transaction.environment == .production { verifiedStore = "production" }
         if transaction.environment == .sandbox { verifiedStore = "sandbox" }
+        if transaction.environment == .production {
+            firstDownloadDay = Self.downloadDay(transaction.originalPurchaseDate)
+        }
         #endif
+    }
+
+    private static let testerAccount = "analytics.ranTestBuild"
+    private var firstDownloadDay: String?
+    private lazy var ranTestBuild = KeychainService.load(account: Self.testerAccount) != nil
+
+    /// Apple keeps the first download date across reinstalls and updates, so it tells a new person from a returning one.
+    static func downloadDay(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "UTC")
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: date)
+    }
+
+    static func audience(ranTestBuild: Bool, firstDownloadDay: String?) -> [String: MixpanelType] {
+        var values: [String: MixpanelType] = ["ran_test_build": ranTestBuild]
+        if let firstDownloadDay { values["first_download_day"] = firstDownloadDay }
+        return values
+    }
+
+    /// A phone that once ran a TestFlight or review build stays marked after it moves to the App Store build.
+    private func rememberTestBuild(_ environment: String) {
+        guard environment == "sandbox", !ranTestBuild else { return }
+        ranTestBuild = true
+        try? KeychainService.save(Data([1]), account: Self.testerAccount)
     }
 
     static func analyticsEnvironment(receiptName: String?, verifiedStore: String?, simulator: Bool) -> String {
@@ -94,6 +124,8 @@ final class AnalyticsManager {
             "device_region_code": Locale.current.region?.identifier ?? "unknown",
             "storefront_country_code": AppState.shared.currentStorefrontCountryCode ?? "unknown",
         ]
+        rememberTestBuild(environment)
+        values.merge(Self.audience(ranTestBuild: ranTestBuild, firstDownloadDay: firstDownloadDay)) { _, new in new }
         if let sha = Self.validationSHA(environment: environment, value: Bundle.main.object(forInfoDictionaryKey: "AniccaValidationSHA")) {
             values["validation_sha"] = sha
         }
@@ -188,6 +220,8 @@ final class AnalyticsManager {
             var properties = original
             properties["app_environment"] = store["app_environment"]
             properties["validation_sha"] = store["validation_sha"]
+            properties["ran_test_build"] = store["ran_test_build"]
+            properties["first_download_day"] = store["first_download_day"]
             if event == .firstObservedOpen {
                 guard let environment = store["app_environment"] as? String, environment != "unknown" else { continue }
                 UserDefaults.standard.set(true, forKey: V13Analytics.firstObservedOpenKey)
@@ -526,6 +560,9 @@ enum AnalyticsEvent: String {
 
     // Onboarding funnel (v3 — spec-185 Bible-compliant 20-step)
     case onboardingPaywallArrived = "onboarding_paywall_arrived"
+    case elderOffer = "elder_offer"
+    case elderPractice = "elder_practice"
+    case elderAnswer = "elder_answer"
     case onboardingStarted = "onboarding_started"
     case onboardingStepCompleted = "onboarding_step_completed"
     case onboardingStepViewed = "onboarding_step_viewed"
@@ -594,6 +631,7 @@ enum AnalyticsEvent: String {
 }
 
 enum AnalyticsScreenID: String, CaseIterable {
+    case v13Home = "v13.home"
     case v13Chat = "v13.chat"
     case v13Interview = "v13.interview"
     case v13Practice = "v13.practice"

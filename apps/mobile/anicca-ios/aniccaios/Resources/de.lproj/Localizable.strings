@@ -1324,7 +1324,7 @@
 "paywall_b_feature_personalized" = "Anicca lernt dich aus kurzen Fragen kennen";
 "paywall_b_feature_nudges" = "Kleine Tagesziele";
 "paywall_b_subtitle" = "Kurze Fragen und kleine Tagesziele";
-"paywall_b_title" = "Textchat mit Anicca";
+"paywall_b_title" = "Tiefer sitzen";
 "paywall_plan_cta_trial" = "Kostenlos starten";
 "paywall_plan_cta_no_trial" = "Reise beginnen";
 "paywall_plan_trust_trial" = "3 Tage kostenlos, dann %@. Jederzeit kündbar.";
@@ -1400,8 +1400,6 @@
 "growth_notification_settings" = "Mitteilungserlaubnis verwalten";
 
 /* Optional Premium after the free experience. */
-"soft_paywall_free_benefit" = "Ohne Anmeldung täglich 5 Nachrichten kostenlos senden";
-"soft_paywall_premium_benefit" = "Mit Pro weiterschreiben und monatlich oder jährlich zahlen";
 // Phase 1 personalization (2026-11-14)
 "growth_goal_focus" = "Fokus";
 "growth_name_title" = "Wie sollen wir dich nennen?";

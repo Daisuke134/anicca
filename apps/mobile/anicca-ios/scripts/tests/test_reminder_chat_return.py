@@ -21,12 +21,13 @@ struct UNCalendarNotificationTrigger {
     let fire: Date
     func nextTriggerDate() -> Date? { fire }
 }
+enum DailyWordPlan { static func defaults(count: Int) -> [Int] { [480] } }
 enum DecisionRecordBuilder { static func sha256Hex(_ value: String) -> String { value } }
 enum L10n {
     static func t6(ja: String, en: String, es: String, fr: String, de: String, ptBR: String) -> String { ja }
 }
 enum ConsentStore {
-    static var agreed = true, period = "first"
+    static var period = "first"
     static func revision() -> String { period }
 }
 final class DecisionRecorder {
@@ -76,9 +77,6 @@ MainActor.assumeIsolated {
     R.setPaused(false)
     precondition(!R.consumeChatReturn(evening))
     R.rememberChatReturn(evening, owner: "A")
-    ConsentStore.agreed = false
-    precondition(!R.consumeChatReturn(evening))
-    ConsentStore.agreed = true
     ConsentStore.period = "second"
     precondition(!R.consumeChatReturn(evening))
     R.rememberChatReturn(evening, owner: "A")
@@ -92,11 +90,12 @@ MainActor.assumeIsolated {
 
     def test_route(self):
         delegate = (APP / "AppDelegate.swift").read_text()
-        tabs = (APP / "V13/MainTabsView.swift").read_text()
+        room = (APP / "V13/Elder/ElderRoomView.swift").read_text()
         self.assertIn("plan.save(for: owner)\n                rememberChatReturn(notification.identifier, owner: owner)", PLANNER)
         opened = delegate.split("if !isDismiss {", 1)[1].split("completionHandler()", 1)[0]
         self.assertIn("response.actionIdentifier == UNNotificationDefaultActionIdentifier", opened)
         self.assertIn("ReminderPlanner.consumeChatReturn", opened)
-        self.assertIn("post(name: ReminderPlanner.openChat", opened)
+        self.assertLess(opened.index("ReminderPlanner.consumeChatReturn"), opened.index("ReminderPlanner.openedWord = alertBody"))
+        self.assertLess(opened.index("ReminderPlanner.openedWord = alertBody"), opened.index("post(name: ReminderPlanner.openChat"))
         self.assertIn("QuoteNavigationCoordinator.shared.request", opened)
-        self.assertIn(".onReceive(NotificationCenter.default.publisher(for: ReminderPlanner.openChat)) { _ in tab = 0 }", tabs)
+        self.assertIn(".onReceive(NotificationCenter.default.publisher(for: ReminderPlanner.openChat)) { _ in readOpenedWord() }", room)

@@ -109,7 +109,7 @@
       },
       "chosen_action_id": "local_reminder",
       "intervention_type": "other",
-      "policy_version": "v13-local-reminder-0800-2000",
+      "policy_version": "v13-daily-words-1",
       "backend": "device",
       "fallback": false,
       "is_synthetic": false,

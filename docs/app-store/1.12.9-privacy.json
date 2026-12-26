@@ -1,0 +1,13 @@
+{"schemaVersion": 1, "dataUsages": [
+  {"category": "NAME", "purposes": ["ANALYTICS", "PRODUCT_PERSONALIZATION", "APP_FUNCTIONALITY"], "dataProtections": ["DATA_LINKED_TO_YOU"]},
+  {"category": "EMAIL_ADDRESS", "purposes": ["ANALYTICS", "PRODUCT_PERSONALIZATION", "APP_FUNCTIONALITY"], "dataProtections": ["DATA_LINKED_TO_YOU"]},
+  {"category": "HEALTH", "purposes": ["PRODUCT_PERSONALIZATION", "APP_FUNCTIONALITY"], "dataProtections": ["DATA_LINKED_TO_YOU"]},
+  {"category": "COARSE_LOCATION", "purposes": ["ANALYTICS"], "dataProtections": ["DATA_LINKED_TO_YOU"]},
+  {"category": "AUDIO", "purposes": ["APP_FUNCTIONALITY"], "dataProtections": ["DATA_LINKED_TO_YOU"]},
+  {"category": "OTHER_USER_CONTENT", "purposes": ["PRODUCT_PERSONALIZATION", "APP_FUNCTIONALITY"], "dataProtections": ["DATA_LINKED_TO_YOU"]},
+  {"category": "USER_ID", "purposes": ["ANALYTICS", "APP_FUNCTIONALITY"], "dataProtections": ["DATA_LINKED_TO_YOU"]},
+  {"category": "DEVICE_ID", "purposes": ["ANALYTICS", "APP_FUNCTIONALITY"], "dataProtections": ["DATA_LINKED_TO_YOU"]},
+  {"category": "PURCHASE_HISTORY", "purposes": ["ANALYTICS", "APP_FUNCTIONALITY"], "dataProtections": ["DATA_LINKED_TO_YOU"]},
+  {"category": "PRODUCT_INTERACTION", "purposes": ["ANALYTICS", "APP_FUNCTIONALITY"], "dataProtections": ["DATA_LINKED_TO_YOU"]},
+  {"category": "ADVERTISING_DATA", "purposes": ["DEVELOPERS_ADVERTISING", "ANALYTICS"], "dataProtections": ["DATA_LINKED_TO_YOU"]}
+]}

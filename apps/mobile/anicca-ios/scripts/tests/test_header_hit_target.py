@@ -19,12 +19,12 @@ class HeaderTarget(unittest.TestCase):
 
     def test_settings_gate_requires_one_tap_and_real_editor(self):
         flow = (ROOT / "maestro/gate/05-settings-round-trip.yaml").read_text()
-        self.assertEqual(flow.count('id: "v13-menu-button"'), 1)
-        after = flow.split('id: "v13-menu-button"', 1)[1]
-        self.assertIn('retryTapIfNoChange: false', after.split('- extendedWaitUntil:', 1)[0])
+        self.assertEqual(flow.count('- tapOn: { id: "elder-menu"'), 1)
+        after = flow.split('- tapOn: { id: "elder-menu"', 1)[1]
+        self.assertIn('retryTapIfNoChange: false', after.split('\n', 1)[0])
         self.assertIn('v13-menu-goal', after.split('assertNotVisible:', 1)[1])
         for marker in ('v13-menu"', 'v13-menu-reminders"',
-                       'v13-menu-close"', 'v13-chat-input"', 'v13-chat-first-message"'):
+                       'v13-menu-close"', 'elder-main"', 'elder-words"'):
             self.assertIn(marker, after)
             after = after.split(marker, 1)[1]
 

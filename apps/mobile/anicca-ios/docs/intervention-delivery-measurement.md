@@ -44,7 +44,7 @@ into real cases (decision + delivery + outcome in the window).
 | --- | --- | --- |
 | `chat` (home tab) | A new non-comedy reply intersects the foreground chat viewport below the header | `shown`, then `responded` when the person writes next |
 | typed chat (signed pass) | Manager returns a matching pass receipt with an empty reply | A `no_send` decision with no delivery ID, display, response or rating |
-| `push` (08:00 / 20:00 local reminders, `ReminderPlanner`) | notification delivered | `notification_delivered`; `notification_opened` / `dismissed` from the tap handler; `app_opened` when the app opens within 30 min |
+| `push` (daily words at the times the person chose, `ReminderPlanner`) | notification delivered | `notification_delivered`; `notification_opened` / `dismissed` from the tap handler; `app_opened` when the app opens within 30 min |
 | goal checklist | No decision | The recorder allows `completed_step`, but the checklist does not send it. |
 
 A network reply ends the request, independently of exposure. Count delivery
