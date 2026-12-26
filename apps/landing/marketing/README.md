@@ -53,7 +53,9 @@ sole authorship, and historical revenue is not recurring revenue or profit.
 
 ## Home and benchmark navigation
 
-The home routes introduce Manager, ManagerBench and Anicca with three cards. Keep detailed results on /managerbench and /managerbench/ja. Preserve old chart links and both languages. The comparison page ranks models within each task and keeps missing Manager results unranked. For article changes, run `python3 apps/landing/marketing/scripts/render-bench.py --articles-only` to update the two comparison pages and their manifest entries. Omit the flag only when also rebuilding the homepage. Run the marketing tests before updating the publisher revision.
+The English home at `/` and `/en` and the Japanese home at `/ja` introduce the Anicca Buddhist app. The three localized screenshots show the morning teaching, daily practice and reflection in 1.13.0. Use the approved first three store images for each language at `/home/app-1130-{en,ja}-{1,2,3}.webp`. The landing project supplies these files. Keep the visible `version-note` while the App Store offers an earlier build. Remove it only after release on the store. Keep the App Store destination, campaign forwarding, locale switch, reviews and FAQ intact. Check the three manifest hashes, the images and layout on both phone and desktop, and the exported pages with the landing project's release check before updating its pinned revision.
+
+Keep detailed results on /managerbench and /managerbench/ja. Preserve old chart links and both languages. The comparison page ranks models within each task and keeps missing Manager results unranked. For article changes, run `python3 apps/landing/marketing/scripts/render-bench.py --articles-only` to update the two comparison pages and their manifest entries. The benchmark renderer does not own the current app homepages. Run the marketing tests before updating the publisher revision.
 
 The task overview follows search and category filters. Download the complete snapshot from the comparison page or read the embedded managerbench-data JSON. The export preserves task IDs, metric direction, units, samples, sources, notes, configuration names and original ranks. A rank is meaningful only within its task. Source licenses govern reuse. See benchmarks/managerbench/README.md for a local evaluation.
 
@@ -61,13 +63,17 @@ In the English and Japanese ManagerBench `#compare` sections, link to the online
 
 On both comparison pages, keep the model name, score and bar legible on narrow screens, including a 320px phone at 200% zoom. People who cannot open a mail link can copy the address and localized subject from the quote section. Display the same subject that the link prefills. Retain the four prompts, privacy reminder and paid services link. This comparison page update keeps the homepage, game and benchmark data unchanged.
 
-## River game on the homepage
+## Earlier homepage references
 
-The English and Japanese homepages link to the published Let Go game at #let-go. Show the original river frame from /home/let-go.jpg (landing public assets), the hold and release interaction and the optional play versus wait comparison. Ordinary play and device-only reflection stay separate from evaluation. Never infer relief from completion or media reach. Check both homepages and the immutable release after publication. The 30-second gameplay clip and the original mechanic follow the game's own walkthrough. No conversion baseline is available.
+The earlier homepage included the game and stream cards described below. These references document the previous layout and its iOS links. The current app homepages do not render those cards.
 
-## Stream access
+### River game
 
-The English and Japanese homepages link directly from the stream pilot card to Twitch, Twitch replays and the YouTube streams tab. The iOS menu also opens the streams tab. Avoid the channel /live redirect because it can send viewers to a stale waiting room. Keep the pilot status and label the [completed YouTube stream](https://www.youtube.com/watch?v=AxYXImQY-2o) as a replay in both languages. The links work without an Anicca account or player embeds. Platform access and replay availability may vary. Do not infer live status from the presence of a channel link.
+The previous homepages linked to the published Let Go game at #let-go. Show the original river frame from /home/let-go.jpg (landing public assets), the hold and release interaction and the optional play versus wait comparison. Ordinary play and device-only reflection stay separate from evaluation. Never infer relief from completion or media reach. Check both homepages and the immutable release after publication. The 30-second gameplay clip and the original mechanic follow the game's own walkthrough. No conversion baseline is available.
+
+### Stream access
+
+The previous homepages linked directly from the stream pilot card to Twitch, Twitch replays and the YouTube streams tab. The iOS menu also opens the streams tab. Avoid the channel /live redirect because it can send viewers to a stale waiting room. Keep the pilot status and label the [completed YouTube stream](https://www.youtube.com/watch?v=AxYXImQY-2o) as a replay in both languages. The links work without an Anicca account or player embeds. Platform access and replay availability may vary. Do not infer live status from the presence of a channel link.
 
 Below Twitch and YouTube, the iOS chat menu links to the published comedy sketch and social post through the homepage activities section. Use https://aniccaai.com/ja#surfaces for Japanese and https://aniccaai.com/en#surfaces for the other five app languages. Localize the label in all six languages. Leave planned audio shows and research out of the invitation.
 
