@@ -1,0 +1,126 @@
+{
+  "status": "PARTIAL_NO_PROMOTION",
+  "date": "2026-12-22 JST",
+  "main_base": "2fe9fc175c2f0adb6be32961cb76b359e2bdb730",
+  "main_skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "prior_tree_blob": "1857f4fc934945ccfeecba7b9936e1c9db5da4f2",
+  "source_feedback_blobs": {
+    "teacher": "ce4acf61fbeaef1fdd1c86866af7d74e98067a23",
+    "kaneko": "6c26deba72a978b29da3cfb1975a96d6993451ca",
+    "variety": "f6f6e5ba6dbeac3acacc213de9159b1ceb65371f",
+    "postshow": "978a9435b28c6a0ac8ae7be0b16c742abad864f9"
+  },
+  "execution": "Actual build(input) JavaScript executed in current tool; no standalone Node CLI execution. New authored dialogue in ChatGPT, not independent model calls or actual Skill ablation.",
+  "metrics": {
+    "families": 4,
+    "episodes": 8,
+    "ai_line_appearances": 32,
+    "distinct_ai_lines": 24,
+    "local_pairs": 4,
+    "episode_pairs": 4,
+    "position_counts": {
+      "next_beat": {
+        "repeat": 2,
+        "pivot": 2
+      },
+      "episode": {
+        "repeat": 2,
+        "pivot": 2
+      }
+    },
+    "ai_chars_per_episode": {
+      "repeat": [
+        81,
+        75,
+        78,
+        77
+      ],
+      "pivot": [
+        84,
+        94,
+        100,
+        70
+      ]
+    },
+    "mean_ai_chars": {
+      "repeat": 77.75,
+      "pivot": 87
+    },
+    "ratings": 0
+  },
+  "answer_key": [
+    {
+      "id": "next_beat-01",
+      "A": "repeat",
+      "B": "pivot",
+      "family": "locker"
+    },
+    {
+      "id": "episode-01",
+      "A": "pivot",
+      "B": "repeat",
+      "family": "locker"
+    },
+    {
+      "id": "next_beat-02",
+      "A": "pivot",
+      "B": "repeat",
+      "family": "noise"
+    },
+    {
+      "id": "episode-02",
+      "A": "repeat",
+      "B": "pivot",
+      "family": "noise"
+    },
+    {
+      "id": "next_beat-03",
+      "A": "repeat",
+      "B": "pivot",
+      "family": "album"
+    },
+    {
+      "id": "episode-03",
+      "A": "pivot",
+      "B": "repeat",
+      "family": "album"
+    },
+    {
+      "id": "next_beat-04",
+      "A": "pivot",
+      "B": "repeat",
+      "family": "expense"
+    },
+    {
+      "id": "episode-04",
+      "A": "repeat",
+      "B": "pivot",
+      "family": "expense"
+    }
+  ],
+  "model": "GPT-6.2 chat authoring; exact checkpoint not exposed",
+  "settings": {
+    "temperature": null,
+    "seed": null,
+    "independent_calls": 0
+  },
+  "fixed_stage": "NOT_RUN",
+  "unseen_holdout": "NOT_RUN",
+  "human": "NOT_MEASURED",
+  "judge": "NOT_MEASURED",
+  "audience": "NOT_MEASURED",
+  "new_open_weight_inference": 0,
+  "new_training": 0,
+  "paid_compute_usd": 0,
+  "publish": false,
+  "site_source": "products/anicca-products/apps/landing/app/research/page.tsx",
+  "site_source_blob": "33496650c63690bec7c86be5f183f2fe065e3f3e",
+  "blockers": [
+    "Mac mini online but Desktop Commander monthly quota returned explicit do not retry",
+    "Container torch available, no Transformers/tokenizers/HF cache; HF DNS failed",
+    "No independent judge/human results"
+  ],
+  "limitations": [
+    "The two conditions are author-authored contrasts, not old/new actual Skill outputs. Human replies are synthetic and may confound episode ratings. Local and episode preference may differ, not yet measured. No audio or real-world actions. New families relative to this run, not verified disjoint from all historic corpora. No training rights claim. Public dev only; do not use as holdout."
+  ]
+}

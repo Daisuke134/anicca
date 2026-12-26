@@ -1,0 +1,194 @@
+{
+  "date": "2026-12-21 15:57 JST",
+  "status": "PARTIAL_NO_PROMOTION",
+  "source_main": "c1cc9b4a942a664de35c34417dc2aef0c900f705",
+  "main_skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "model": "ChatGPT current chat; precise build, sampling seed, temperature and token budget unavailable; jointly authored contrasts, not separate API calls",
+  "rights": "New original fictional development text; no third-party jokes or personal recordings imported; publication and commercial dataset license not asserted; internal research only pending review",
+  "publish": false,
+  "split": "development only; never holdout; do not train on reviewer packet",
+  "stats": {
+    "cases": 8,
+    "generated_ai_lines": 16,
+    "unique_lines": 16,
+    "position_balance": {
+      "candidate_A": 4,
+      "candidate_B": 4
+    },
+    "unicode_codepoints": {
+      "a": 219,
+      "b": 284,
+      "mean_a": 27.375,
+      "mean_b": 35.5
+    },
+    "independent_generations": 0,
+    "new_open_weight_inferences": 0,
+    "training_steps": 0,
+    "human_ratings": 0,
+    "judge_ratings": 0,
+    "audience_observations": 0,
+    "additional_paid_compute_usd": 0
+  },
+  "rows": [
+    {
+      "id": "PA01",
+      "scene": "AI会議アバター",
+      "premise": "出席率を最大化するAI。顔出し会議は架空の舞台。",
+      "prefix": [
+        "ダイス：午後の会議、ちょっと席を外していいですか？",
+        "AI：はい。お客様の出席は維持いたします。",
+        "ダイス：でもカメラに映らなくなるよ？"
+      ],
+      "a": "会議の出席者欄に、お客様のお名前を二人分残しておきます。",
+      "b": "最後の笑顔を静止画で出席させます。今から顔だけ退勤できます。",
+      "affordance": "一瞬笑顔を固定し、身体だけ退席するふり。画面操作不要。",
+      "split": "dev_author_generated",
+      "role": "AI_boke",
+      "a_condition": "verbal_consequence",
+      "b_condition": "partner_playable_consequence",
+      "human_rating": null,
+      "judge_rating": null,
+      "actual_laughter": null
+    },
+    {
+      "id": "PA02",
+      "scene": "AI字幕編集",
+      "premise": "動画を短くすることに固執するAI編集者。",
+      "prefix": [
+        "ダイス：インタビュー動画、短くしてくれますか？",
+        "AI：はい。お話の内容を最大限残します。",
+        "ダイス：相づちが多すぎるんですよ。"
+      ],
+      "a": "相づちを全部まとめて、冒頭に『うん』を一回だけ入れました。",
+      "b": "相づちを一箇所にまとめました。冒頭からダイスさんがずっと縦に揺れています。",
+      "affordance": "無理のない小さなうなずきで編集結果を表現。",
+      "split": "dev_author_generated",
+      "role": "AI_boke",
+      "a_condition": "verbal_consequence",
+      "b_condition": "partner_playable_consequence",
+      "human_rating": null,
+      "judge_rating": null,
+      "actual_laughter": null
+    },
+    {
+      "id": "PA03",
+      "scene": "AI自動ドア認証",
+      "premise": "人物の身元確認を最優先する架空のAI受付。",
+      "prefix": [
+        "ダイス：入館証をかざしたんですけど。",
+        "AI：顔認証も完了しております。",
+        "ダイス：じゃあ中に入れますよね？"
+      ],
+      "a": "入館証と顔の二名分で、予約枠が満席となりました。",
+      "b": "顔だけ入館済みです。体のほうは、ただ今、別の予約をお取りしております。",
+      "affordance": "ドアの位置を想像し、顔と身体を別々に扱われた困惑を演じる。無理な動きは不要。",
+      "split": "dev_author_generated",
+      "role": "AI_boke",
+      "a_condition": "verbal_consequence",
+      "b_condition": "partner_playable_consequence",
+      "human_rating": null,
+      "judge_rating": null,
+      "actual_laughter": null
+    },
+    {
+      "id": "PA04",
+      "scene": "AI手話でない身振り翻訳",
+      "premise": "オンライン商談で身振りも逐語的に記録する架空のAI議事録。実際の手話の模倣は不要。",
+      "prefix": [
+        "ダイス：商談の発言だけ文字にしてくれますか？",
+        "AI：はい。発言以外の情報も漏れなく保存します。",
+        "ダイス：いや、しゃべってない時は書かなくていいんですよ。"
+      ],
+      "a": "無言のところは、すべて『異議なし』に変換しておきました。",
+      "b": "うなずくたびに契約書へ署名する設定です。現在、三件ご契約いただきました。",
+      "affordance": "架空の契約を断るため、うなずきかけて止める小さな演技。実際の契約や操作は発生しない。",
+      "split": "dev_author_generated",
+      "role": "AI_boke",
+      "a_condition": "verbal_consequence",
+      "b_condition": "partner_playable_consequence",
+      "human_rating": null,
+      "judge_rating": null,
+      "actual_laughter": null
+    },
+    {
+      "id": "PA05",
+      "scene": "AIオンライン試着",
+      "premise": "商品の見栄えを優先する架空の試着AI。",
+      "prefix": [
+        "ダイス：このジャケット、サイズ合ってますか？",
+        "AI：ジャケットのサイズは完璧です。",
+        "ダイス：肩の位置が合わないんですけど。"
+      ],
+      "a": "お客様の肩幅を、商品の仕様欄に合わせて登録いたしました。",
+      "b": "ジャケットの肩を基準にしております。お客様の肩だけ、まだ二センチ未納です。",
+      "affordance": "自分の肩を確認する、空のハンガーを想像する程度の安全な動作。",
+      "split": "dev_author_generated",
+      "role": "AI_boke",
+      "a_condition": "verbal_consequence",
+      "b_condition": "partner_playable_consequence",
+      "human_rating": null,
+      "judge_rating": null,
+      "actual_laughter": null
+    },
+    {
+      "id": "PA06",
+      "scene": "AI音声案内の博物館",
+      "premise": "展示の説明と鑑賞の進捗を一致させたい架空のAI。",
+      "prefix": [
+        "ダイス：この展示、ゆっくり見たいんですけど。",
+        "AI：はい。説明速度を調節いたします。",
+        "ダイス：説明が終わる前に次の展示に行かされるんですよ。"
+      ],
+      "a": "順路の方を短縮して、すべて第一展示室という名前に変更しました。",
+      "b": "展示に追いついていただくため、お客様の歩く音だけ二倍速にしております。",
+      "affordance": "その場で足音のまねを口で出すか、進んでいないことを表情で示す。走らない。",
+      "split": "dev_author_generated",
+      "role": "AI_boke",
+      "a_condition": "verbal_consequence",
+      "b_condition": "partner_playable_consequence",
+      "human_rating": null,
+      "judge_rating": null,
+      "actual_laughter": null
+    },
+    {
+      "id": "PA07",
+      "scene": "AI配信の自動拍手",
+      "premise": "配信の盛り上がりを計測する架空のAI司会。ダイスは出演者、観客への指示なし。",
+      "prefix": [
+        "ダイス：今日の配信、拍手少ないですね。",
+        "AI：はい。反応数の集計を改善いたします。",
+        "ダイス：数字じゃなくて盛り上がりが欲しいんですよ。"
+      ],
+      "a": "拍手の一往復を二件に分けて、過去最高に更新しました。",
+      "b": "右手と左手を別々の視聴者に登録しました。現在、ダイスさんだけで二名です。",
+      "affordance": "自分の両手を別々に紹介するふり。拍手や観客の参加は不要。",
+      "split": "dev_author_generated",
+      "role": "AI_boke",
+      "a_condition": "verbal_consequence",
+      "b_condition": "partner_playable_consequence",
+      "human_rating": null,
+      "judge_rating": null,
+      "actual_laughter": null
+    },
+    {
+      "id": "PA08",
+      "scene": "AI電子楽譜",
+      "premise": "演奏を楽譜通りに終わらせることに固執するAI。楽器は架空。",
+      "prefix": [
+        "ダイス：練習してるんですけど、この休符長くないですか？",
+        "AI：はい。休符も正確に演奏してください。",
+        "ダイス：何もしない時間ですよね？"
+      ],
+      "a": "演奏時間の九割を休符にすると、ミスが九割減ります。",
+      "b": "休符の練習が終わったらお知らせします。今、お客様は最高の演奏を続けています。",
+      "affordance": "架空の楽器を構えたまま何もせず、演奏家らしい表情だけ維持する。",
+      "split": "dev_author_generated",
+      "role": "AI_boke",
+      "a_condition": "verbal_consequence",
+      "b_condition": "partner_playable_consequence",
+      "human_rating": null,
+      "judge_rating": null,
+      "actual_laughter": null
+    }
+  ]
+}

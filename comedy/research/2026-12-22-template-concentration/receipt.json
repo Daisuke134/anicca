@@ -1,0 +1,287 @@
+{
+  "date": "2026-12-22 JST",
+  "status": "PARTIAL_NO_PROMOTION",
+  "source": {
+    "ref": "f57d4733150d902729e9d6cdba2f3f58f437f1ec",
+    "path": "comedy/research/2026-12-21-0055-balanced/public-outputs.jsonl",
+    "blob": "f576bb5708693c5f63b9b4e0cee5ec4cae174878",
+    "rights": "Existing screened synthetic development outputs; no third-party content imported; training and release rights not newly cleared"
+  },
+  "main_commit": "2fe9fc175c2f0adb6be32961cb76b359e2bdb730",
+  "main_skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "prior_candidate_tree_blob": "f9ecdf17a7bc453890c1ed7357d03f496615239e",
+  "historical_model": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+  "historical_revision": "8b403126fc14f14cfc99bb4cfa72ecbc129ea677",
+  "historical_skill_sha256": "182e81e7f011999232675d1710bc2d60a1f8b36e81958a81c1197ac1ff432cbc",
+  "historical_settings": {
+    "seed": 44,
+    "temperature": 0,
+    "max_tokens": 64,
+    "adapter_steps": 24
+  },
+  "paper": "https://arxiv.org/abs/2612.21459",
+  "execution": "V8 executed analyze() on fetched historical JSONL; CLI standalone not run",
+  "metrics": {
+    "primary": {
+      "base": {
+        "n": 28,
+        "meanNll": 3.0650131617273604,
+        "unique": 28,
+        "pairs": 378,
+        "exact": 0,
+        "prefixes": {
+          "2": 110,
+          "4": 10,
+          "8": 0
+        },
+        "sameRolePairs": 154,
+        "sameRoleExact": 0,
+        "repeatPrefix": 0,
+        "duplicates": [],
+        "meanChars": 15.964285714285714
+      },
+      "boke_only": {
+        "n": 28,
+        "meanNll": 2.7640452129500255,
+        "unique": 25,
+        "pairs": 378,
+        "exact": 6,
+        "prefixes": {
+          "2": 191,
+          "4": 6,
+          "8": 6
+        },
+        "sameRolePairs": 154,
+        "sameRoleExact": 3,
+        "repeatPrefix": 4,
+        "duplicates": [
+          [
+            "ではでは",
+            4
+          ]
+        ],
+        "meanChars": 16.25
+      },
+      "tsukkomi_only": {
+        "n": 28,
+        "meanNll": 2.9819883022989546,
+        "unique": 28,
+        "pairs": 378,
+        "exact": 0,
+        "prefixes": {
+          "2": 8,
+          "4": 2,
+          "8": 1
+        },
+        "sameRolePairs": 154,
+        "sameRoleExact": 0,
+        "repeatPrefix": 0,
+        "duplicates": [],
+        "meanChars": 13.857142857142858
+      },
+      "balanced": {
+        "n": 28,
+        "meanNll": 2.6870739672865187,
+        "unique": 26,
+        "pairs": 378,
+        "exact": 3,
+        "prefixes": {
+          "2": 191,
+          "4": 45,
+          "8": 4
+        },
+        "sameRolePairs": 154,
+        "sameRoleExact": 3,
+        "repeatPrefix": 10,
+        "duplicates": [
+          [
+            "ではでは",
+            3
+          ]
+        ],
+        "meanChars": 21.964285714285715
+      }
+    },
+    "fresh_on": {
+      "base": {
+        "n": 8,
+        "meanNll": 3.385489344596863,
+        "unique": 8,
+        "pairs": 28,
+        "exact": 0,
+        "prefixes": {
+          "2": 13,
+          "4": 0,
+          "8": 0
+        },
+        "sameRolePairs": 12,
+        "sameRoleExact": 0,
+        "repeatPrefix": 0,
+        "duplicates": [],
+        "meanChars": 14.25
+      },
+      "boke_only": {
+        "n": 8,
+        "meanNll": 3.1942225992679596,
+        "unique": 6,
+        "pairs": 28,
+        "exact": 3,
+        "prefixes": {
+          "2": 28,
+          "4": 3,
+          "8": 3
+        },
+        "sameRolePairs": 12,
+        "sameRoleExact": 1,
+        "repeatPrefix": 3,
+        "duplicates": [
+          [
+            "ではでは",
+            3
+          ]
+        ],
+        "meanChars": 14.375
+      },
+      "tsukkomi_only": {
+        "n": 8,
+        "meanNll": 3.1807700097560883,
+        "unique": 8,
+        "pairs": 28,
+        "exact": 0,
+        "prefixes": {
+          "2": 3,
+          "4": 1,
+          "8": 0
+        },
+        "sameRolePairs": 12,
+        "sameRoleExact": 0,
+        "repeatPrefix": 0,
+        "duplicates": [],
+        "meanChars": 16.625
+      },
+      "balanced": {
+        "n": 8,
+        "meanNll": 2.945534110069275,
+        "unique": 7,
+        "pairs": 28,
+        "exact": 1,
+        "prefixes": {
+          "2": 28,
+          "4": 15,
+          "8": 1
+        },
+        "sameRolePairs": 12,
+        "sameRoleExact": 1,
+        "repeatPrefix": 6,
+        "duplicates": [
+          [
+            "ではでは",
+            2
+          ]
+        ],
+        "meanChars": 22
+      }
+    },
+    "fresh_off": {
+      "base": {
+        "n": 8,
+        "meanNll": 3.405789703130722,
+        "unique": 8,
+        "pairs": 28,
+        "exact": 0,
+        "prefixes": {
+          "2": 12,
+          "4": 3,
+          "8": 0
+        },
+        "sameRolePairs": 12,
+        "sameRoleExact": 0,
+        "repeatPrefix": 0,
+        "duplicates": [],
+        "meanChars": 16
+      },
+      "boke_only": {
+        "n": 8,
+        "meanNll": 3.2018686830997467,
+        "unique": 6,
+        "pairs": 28,
+        "exact": 3,
+        "prefixes": {
+          "2": 28,
+          "4": 3,
+          "8": 3
+        },
+        "sameRolePairs": 12,
+        "sameRoleExact": 1,
+        "repeatPrefix": 3,
+        "duplicates": [
+          [
+            "ではでは",
+            3
+          ]
+        ],
+        "meanChars": 13.75
+      },
+      "tsukkomi_only": {
+        "n": 8,
+        "meanNll": 3.1926930248737335,
+        "unique": 8,
+        "pairs": 28,
+        "exact": 0,
+        "prefixes": {
+          "2": 1,
+          "4": 1,
+          "8": 0
+        },
+        "sameRolePairs": 12,
+        "sameRoleExact": 0,
+        "repeatPrefix": 0,
+        "duplicates": [],
+        "meanChars": 22.625
+      },
+      "balanced": {
+        "n": 8,
+        "meanNll": 2.948173850774765,
+        "unique": 6,
+        "pairs": 28,
+        "exact": 3,
+        "prefixes": {
+          "2": 28,
+          "4": 15,
+          "8": 3
+        },
+        "sameRolePairs": 12,
+        "sameRoleExact": 1,
+        "repeatPrefix": 6,
+        "duplicates": [
+          [
+            "ではでは",
+            3
+          ]
+        ],
+        "meanChars": 27.75
+      }
+    }
+  },
+  "limitations": [
+    "Public reused dev, not hidden holdout",
+    "Primary IDs 28 distinct nominal inputs, not independent scenario families by semantic audit",
+    "Fresh on/off analyzed separately, not repeated samples of same prompt",
+    "Normalized exact and truncated prefix equality are lexical diagnostics only; no semantic or within-prompt diversity claim",
+    "Prefix counts include shorter entire normalized strings when shorter than k; pair counts dependent",
+    "No causal training claim from checkpoint comparison"
+  ],
+  "new_inference": 0,
+  "new_training": 0,
+  "independent_judge": 0,
+  "independent_human": 0,
+  "fixed_stage": 0,
+  "audience": 0,
+  "additional_paid_compute_usd": 0,
+  "publish": false,
+  "site_source": "https://github.com/Daisuke134/anicca/blob/2fe9fc175c2f0adb6be32961cb76b359e2bdb730/products/anicca-products/apps/landing/app/research/page.tsx",
+  "blockers": [
+    "Desktop Commander monthly quota paused, no retry",
+    "Local torch installed; transformers/tokenizers/MLX/llama_cpp and HF cache absent; HF DNS temporary failure"
+  ]
+}

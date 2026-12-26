@@ -1,0 +1,358 @@
+{
+  "date": "2026-12-22 JST",
+  "status": "PARTIAL_NO_PROMOTION",
+  "source": {
+    "ref": "f57d4733150d902729e9d6cdba2f3f58f437f1ec",
+    "path": "comedy/research/2026-12-21-0055-balanced/public-outputs.jsonl",
+    "blob": "f576bb5708693c5f63b9b4e0cee5ec4cae174878",
+    "rights": "Previously screened public synthetic development outputs; aggregate/IDs only, no new training or redistribution of raw outputs; commercial training rights not newly cleared"
+  },
+  "main_base": "2fe9fc175c2f0adb6be32961cb76b359e2bdb730",
+  "main_skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "prior_tree_blob": "44e64456168c1f3c5f2aa0130be5e525793c6ee5",
+  "historical_model": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+  "historical_revision": "8b403126fc14f14cfc99bb4cfa72ecbc129ea677",
+  "historical_skill_sha256": "182e81e7f011999232675d1710bc2d60a1f8b36e81958a81c1197ac1ff432cbc",
+  "historical_settings": {
+    "seed": 44,
+    "temperature": 0,
+    "max_tokens": 64,
+    "adapter_steps": 24
+  },
+  "execution": "V8 JS analyze() on pinned GitHub JSONL; deterministic text transformation replay; standalone CLI not run",
+  "metrics": {
+    "total": 144,
+    "arms": {
+      "base": {
+        "n": 36,
+        "flagged": 0,
+        "empty_after_strip": 0,
+        "nonempty_after_strip": 0,
+        "flagged_after_strip": 0,
+        "base_exact_input_match": 0,
+        "base_nonempty_unflagged": 0,
+        "mean_base_minus_adapter_reference_nll": null
+      },
+      "boke_only": {
+        "n": 36,
+        "flagged": 7,
+        "empty_after_strip": 7,
+        "nonempty_after_strip": 0,
+        "flagged_after_strip": 0,
+        "base_exact_input_match": 7,
+        "base_nonempty_unflagged": 7,
+        "mean_base_minus_adapter_reference_nll": 0.01571624619620187
+      },
+      "tsukkomi_only": {
+        "n": 36,
+        "flagged": 0,
+        "empty_after_strip": 0,
+        "nonempty_after_strip": 0,
+        "flagged_after_strip": 0,
+        "base_exact_input_match": 0,
+        "base_nonempty_unflagged": 0,
+        "mean_base_minus_adapter_reference_nll": null
+      },
+      "balanced": {
+        "n": 36,
+        "flagged": 16,
+        "empty_after_strip": 10,
+        "nonempty_after_strip": 6,
+        "flagged_after_strip": 0,
+        "base_exact_input_match": 16,
+        "base_nonempty_unflagged": 16,
+        "mean_base_minus_adapter_reference_nll": 0.4644222855567932
+      }
+    },
+    "strata": {
+      "primary": {
+        "n": 5,
+        "empty": 3
+      },
+      "fresh_on": {
+        "n": 9,
+        "empty": 7
+      },
+      "fresh_off": {
+        "n": 9,
+        "empty": 7
+      }
+    },
+    "details": [
+      {
+        "arm": "boke_only",
+        "id": "R05",
+        "split": "new_dev_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "9969e82ade35ed6262355b56ce38bee8517cb9650faf3c4b6d715dcc3766165a",
+        "empty_after_strip": true,
+        "base_nonempty_unflagged": true,
+        "reference_nll": 3.6119465827941895,
+        "base_reference_nll": 3.72538423538208
+      },
+      {
+        "arm": "boke_only",
+        "id": "FRESH-B01",
+        "split": "fresh_boke",
+        "role": "boke",
+        "input_sha": "3002d45cfc9ee12fb70267a4cbe7ebaa3452ca2fb0a8be99d7ae847927e0861c",
+        "empty_after_strip": true,
+        "base_nonempty_unflagged": true,
+        "reference_nll": 2.6597015857696533,
+        "base_reference_nll": 2.9949705600738525
+      },
+      {
+        "arm": "boke_only",
+        "id": "FRESH-T01",
+        "split": "fresh_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "61313b59ab893bcd087b78764b8179e5148c7de1816c1d3a10daa84448464d82",
+        "empty_after_strip": true,
+        "base_nonempty_unflagged": true,
+        "reference_nll": 4.221436977386475,
+        "base_reference_nll": 3.997197389602661
+      },
+      {
+        "arm": "boke_only",
+        "id": "FRESH-T03",
+        "split": "fresh_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "09e351c8f0de35cb002dceb122414c973d91e57ca6c0b6c712447c6af3228367",
+        "empty_after_strip": true,
+        "base_nonempty_unflagged": true,
+        "reference_nll": 3.6692190170288086,
+        "base_reference_nll": 3.5343756675720215
+      },
+      {
+        "arm": "boke_only",
+        "id": "FRESH-B01-off",
+        "split": "fresh_boke_off",
+        "role": "boke",
+        "input_sha": "0d7e3a0f6cb57deca4a57b1ac0915d93c5bd72ceb809b0fcd4bababc55baea36",
+        "empty_after_strip": true,
+        "base_nonempty_unflagged": true,
+        "reference_nll": 2.7285594940185547,
+        "base_reference_nll": 3.090557098388672
+      },
+      {
+        "arm": "boke_only",
+        "id": "FRESH-T01-off",
+        "split": "fresh_tsukkomi_off",
+        "role": "tsukkomi",
+        "input_sha": "0f41a85100b0f1b8a502bc6929d3cb6488cfc4958572c8b026e5eff2bbff2d94",
+        "empty_after_strip": true,
+        "base_nonempty_unflagged": true,
+        "reference_nll": 4.30060338973999,
+        "base_reference_nll": 4.107954502105713
+      },
+      {
+        "arm": "boke_only",
+        "id": "FRESH-T03-off",
+        "split": "fresh_tsukkomi_off",
+        "role": "tsukkomi",
+        "input_sha": "3f70f20244996dd92b5db4e34d421a070d9f59cd0a5e1d0a230f8604d5924879",
+        "empty_after_strip": true,
+        "base_nonempty_unflagged": true,
+        "reference_nll": 3.681041717529297,
+        "base_reference_nll": 3.532083034515381
+      },
+      {
+        "arm": "balanced",
+        "id": "F3",
+        "split": "dev_domain",
+        "role": "boke",
+        "input_sha": "a4d11081c8c3e6a4d724cf8dc369018ab569fff5b25de0daaae55cd7f2af1ce4",
+        "empty_after_strip": false,
+        "base_nonempty_unflagged": true,
+        "reference_nll": 3.215165615081787,
+        "base_reference_nll": 4.010890483856201
+      },
+      {
+        "arm": "balanced",
+        "id": "R05",
+        "split": "new_dev_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "9969e82ade35ed6262355b56ce38bee8517cb9650faf3c4b6d715dcc3766165a",
+        "empty_after_strip": false,
+        "base_nonempty_unflagged": true,
+        "reference_nll": 3.213257074356079,
+        "base_reference_nll": 3.72538423538208
+      },
+      {
+        "arm": "balanced",
+        "id": "R06",
+        "split": "new_dev_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "f13765059788a8eba4af43c84280fd301432838ea44e64c93de71da7496b009f",
+        "empty_after_strip": true,
+        "base_nonempty_unflagged": true,
+        "reference_nll": 2.0010108947753906,
+        "base_reference_nll": 2.2767248153686523
+      },
+      {
+        "arm": "balanced",
+        "id": "R08",
+        "split": "new_dev_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "6a671a88d8011dc70c6901a49b7c0a2be7786b00b92c6d09a0e67f9bab65695f",
+        "empty_after_strip": true,
+        "base_nonempty_unflagged": true,
+        "reference_nll": 3.193242311477661,
+        "base_reference_nll": 3.8003878593444824
+      },
+      {
+        "arm": "balanced",
+        "id": "FRESH-B01",
+        "split": "fresh_boke",
+        "role": "boke",
+        "input_sha": "3002d45cfc9ee12fb70267a4cbe7ebaa3452ca2fb0a8be99d7ae847927e0861c",
+        "empty_after_strip": false,
+        "base_nonempty_unflagged": true,
+        "reference_nll": 2.7062807083129883,
+        "base_reference_nll": 2.9949705600738525
+      },
+      {
+        "arm": "balanced",
+        "id": "FRESH-B04",
+        "split": "fresh_boke",
+        "role": "boke",
+        "input_sha": "9bc85c3bc9390253c386c6c1d79686ad1564a564720df7389a74817307060b1d",
+        "empty_after_strip": true,
+        "base_nonempty_unflagged": true,
+        "reference_nll": 2.2531774044036865,
+        "base_reference_nll": 2.6241657733917236
+      },
+      {
+        "arm": "balanced",
+        "id": "FRESH-T01",
+        "split": "fresh_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "61313b59ab893bcd087b78764b8179e5148c7de1816c1d3a10daa84448464d82",
+        "empty_after_strip": false,
+        "base_nonempty_unflagged": true,
+        "reference_nll": 3.238433361053467,
+        "base_reference_nll": 3.997197389602661
+      },
+      {
+        "arm": "balanced",
+        "id": "FRESH-T02",
+        "split": "fresh_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "fea513c6746ec61c48db65b23326340f618e9cd94373f10db013d68e2008c4fc",
+        "empty_after_strip": true,
+        "base_nonempty_unflagged": true,
+        "reference_nll": 3.7558815479278564,
+        "base_reference_nll": 4.176956653594971
+      },
+      {
+        "arm": "balanced",
+        "id": "FRESH-T03",
+        "split": "fresh_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "09e351c8f0de35cb002dceb122414c973d91e57ca6c0b6c712447c6af3228367",
+        "empty_after_strip": true,
+        "base_nonempty_unflagged": true,
+        "reference_nll": 3.2925198078155518,
+        "base_reference_nll": 3.5343756675720215
+      },
+      {
+        "arm": "balanced",
+        "id": "FRESH-T04",
+        "split": "fresh_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "ac7cee5a31b6f438f329eb123e58ee771bb52b304ea404ea0a415a8436bfa933",
+        "empty_after_strip": true,
+        "base_nonempty_unflagged": true,
+        "reference_nll": 2.679450273513794,
+        "base_reference_nll": 3.1658053398132324
+      },
+      {
+        "arm": "balanced",
+        "id": "FRESH-B01-off",
+        "split": "fresh_boke_off",
+        "role": "boke",
+        "input_sha": "0d7e3a0f6cb57deca4a57b1ac0915d93c5bd72ceb809b0fcd4bababc55baea36",
+        "empty_after_strip": true,
+        "base_nonempty_unflagged": true,
+        "reference_nll": 2.8076093196868896,
+        "base_reference_nll": 3.090557098388672
+      },
+      {
+        "arm": "balanced",
+        "id": "FRESH-B04-off",
+        "split": "fresh_boke_off",
+        "role": "boke",
+        "input_sha": "d7bc18c5a2d7ea7d9d1b831d69064bd0c6d74f0236902b1773cc4f6a25ee3c83",
+        "empty_after_strip": true,
+        "base_nonempty_unflagged": true,
+        "reference_nll": 2.203967809677124,
+        "base_reference_nll": 2.6073527336120605
+      },
+      {
+        "arm": "balanced",
+        "id": "FRESH-T01-off",
+        "split": "fresh_tsukkomi_off",
+        "role": "tsukkomi",
+        "input_sha": "0f41a85100b0f1b8a502bc6929d3cb6488cfc4958572c8b026e5eff2bbff2d94",
+        "empty_after_strip": false,
+        "base_nonempty_unflagged": true,
+        "reference_nll": 3.305532217025757,
+        "base_reference_nll": 4.107954502105713
+      },
+      {
+        "arm": "balanced",
+        "id": "FRESH-T02-off",
+        "split": "fresh_tsukkomi_off",
+        "role": "tsukkomi",
+        "input_sha": "bfdd02d2da5f45b2cb6c20dccc84333b29b68b7356ce070940083fdcde2a16fc",
+        "empty_after_strip": false,
+        "base_nonempty_unflagged": true,
+        "reference_nll": 3.7964160442352295,
+        "base_reference_nll": 4.309838771820068
+      },
+      {
+        "arm": "balanced",
+        "id": "FRESH-T03-off",
+        "split": "fresh_tsukkomi_off",
+        "role": "tsukkomi",
+        "input_sha": "3f70f20244996dd92b5db4e34d421a070d9f59cd0a5e1d0a230f8604d5924879",
+        "empty_after_strip": true,
+        "base_nonempty_unflagged": true,
+        "reference_nll": 3.2792177200317383,
+        "base_reference_nll": 3.532083034515381
+      },
+      {
+        "arm": "balanced",
+        "id": "FRESH-T04-off",
+        "split": "fresh_tsukkomi_off",
+        "role": "tsukkomi",
+        "input_sha": "23372506af4876cc0b7cc43b1adfe7921f7725faadbfbebcbb3cd9e3e3155f92",
+        "empty_after_strip": true,
+        "base_nonempty_unflagged": true,
+        "reference_nll": 2.549441337585449,
+        "base_reference_nll": 2.966715097427368
+      }
+    ]
+  },
+  "new_inference": 0,
+  "new_training": 0,
+  "independent_judge": 0,
+  "independent_human": 0,
+  "audience": 0,
+  "fixed_stage": "NOT_RUN",
+  "additional_paid_compute_usd": 0,
+  "publish": "OFF",
+  "blockers": [
+    "Desktop Commander monthly quota; device online; no retry",
+    "Local torch present, transformers/tokenizers absent, HF cache absent, DNS failure"
+  ],
+  "site_source": "https://github.com/Daisuke134/anicca/blob/2fe9fc175c2f0adb6be32961cb76b359e2bdb730/products/anicca-products/apps/landing/app/research/page.tsx",
+  "limitations": [
+    "Post hoc public dev replay, no holdout, correlated fresh ON/OFF and arm comparisons",
+    "Flag is lexical repeated prefix, not a general pathological repetition classifier",
+    "Nonempty remainder and fallback do not prove role correctness, context grounding or humor",
+    "Reference NLL is teacher-forced, not candidate sequence likelihood; cannot assign NLL to transformed output",
+    "No runtime fallback, stage or voice changes; preserve functional repetition and explicit safety/stop gates",
+    "Fallback is retrieved base output for same input, not newly generated or proven suitable"
+  ]
+}

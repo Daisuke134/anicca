@@ -1,0 +1,67 @@
+{
+  "status": "PARTIAL_NO_PROMOTION",
+  "source_url": "https://github.com/Daisuke134/anicca/blob/main/products/anicca-products/apps/landing/public/open/oogiri.json",
+  "source_blob": "c66bc5edda0052148551b5e1d52de5003ac844c1",
+  "source_read_at": "2026-12-12T21:20:00+09:00",
+  "skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "input_sha256_canonical_rows": "24bf54904eedd8ecf9e67b13d673ed49f1eee1235199d4c6129b93137cc3da15",
+  "local_code_sha256": "4aa529cdfe6b26ab4f10fedc64822454931714f7387cf67a5fcb9dce12a66428",
+  "local_result_file_sha256": "7167682a506507aa490846f9de3d1d58ba5212480a3b2ed19dd95ceeef7b2b97",
+  "runtime": "Node v22.16.0 separate local process; independent Python Fraction/log cross-check",
+  "dataset": "11 previously published aggregate results of Anicca's own entries, no prompt/answer text, voter identity or third-party works; retrospective development only; no platform requests or training; further usage rights review required",
+  "models": "fixed .5, Beta(1,1) posterior with strictly previous publication date, invalid naive preceding posting order comparator; no LLM",
+  "all": {
+    "constant": {
+      "nll": 0.6931471805599453,
+      "brier": 0.25
+    },
+    "strict": {
+      "nll": 0.743296964040513,
+      "brier": 0.27204545454545453
+    },
+    "naive": {
+      "nll": 0.753090845840775,
+      "brier": 0.2764260746177315
+    }
+  },
+  "warm": {
+    "n": 4,
+    "constant": {
+      "nll": 0.6931471805599453,
+      "brier": 0.25
+    },
+    "strict": {
+      "nll": 0.8310590851315067,
+      "brier": 0.31062500000000004
+    },
+    "naive": {
+      "nll": 0.6623024252698191,
+      "brier": 0.23402516324864808
+    }
+  },
+  "counts": {
+    "n": 11,
+    "positive": 7,
+    "zero": 1,
+    "negative": 3,
+    "net_sum": 8,
+    "missing_rank_denominator": 2,
+    "cold": 7,
+    "affected_naive_rows": 9,
+    "unavailable_history_pairs": 29
+  },
+  "failures": [
+    "initial in-tool summary undercounted unavailable history (26 pairs/7 rows); independent Node and Python corrected to 29/9",
+    "Desktop Commander monthly usage pause; no retry",
+    "local PyTorch available, Transformers/tokenizers/MLX/llama_cpp absent, no HF cache; HF DNS failure",
+    "live first-party JSON fetch failed; repository snapshot dated Dec 12, not verified current",
+    "publication date only, not exact availability/read timestamp; strict same-day exclusion is conservative",
+    "warm n=4 post hoc diagnostic, no independent holdout or individual labels"
+  ],
+  "new_llm_inference": 0,
+  "independent_judge": 0,
+  "new_human_ratings": 0,
+  "new_training": 0,
+  "added_paid_compute": 0,
+  "publish": false
+}

@@ -1,0 +1,1176 @@
+{
+  "date": "2026-12-21",
+  "status": "PARTIAL_NO_PROMOTION",
+  "source": {
+    "repo": "Daisuke134/anicca",
+    "ref": "f57d4733150d902729e9d6cdba2f3f58f437f1ec",
+    "path": "comedy/research/2026-12-21-0055-balanced/public-outputs.jsonl",
+    "blob": "f576bb5708693c5f63b9b4e0cee5ec4cae174878",
+    "rights": "Existing Anicca synthetic development outputs; no third-party import; publication OFF"
+  },
+  "prior_model": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+  "prior_model_revision": "8b403126fc14f14cfc99bb4cfa72ecbc129ea677",
+  "prior_skill_sha256": "182e81e7f011999232675d1710bc2d60a1f8b36e81958a81c1197ac1ff432cbc",
+  "main_skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "prior_settings": {
+    "seed": 44,
+    "temp": 0,
+    "max_tokens": 64,
+    "steps_per_adapter": 24
+  },
+  "execution": "Actual V8 computation on read-back frozen outputs; no separate Node execution",
+  "new_inference": 0,
+  "new_training": 0,
+  "human_ratings": 0,
+  "judge_ratings": 0,
+  "additional_paid_compute_usd": 0,
+  "publish": false,
+  "holdout": "none; all reused dev",
+  "blockers": [
+    "Desktop Commander monthly quota paused",
+    "Local container lacks transformers/tokenizers/llama_cpp/mlx and HF cache; HF DNS failure"
+  ],
+  "results": {
+    "source_rows": 144,
+    "matched_groups": 36,
+    "comedy_on": {
+      "n": 24,
+      "good": 2.6128185590108237,
+      "bad": 3.285793940226237,
+      "unified": 2.733586554725965,
+      "base": 3.145429621140162,
+      "wrong_role_penalty": 0.6729753812154131,
+      "break_even_wrong_probability": 0.17945380928650137,
+      "curve": [
+        {
+          "q": 0,
+          "nll": 2.6128185590108237,
+          "delta_vs_unified": -0.1207679957151413
+        },
+        {
+          "q": 0.05,
+          "nll": 2.6464673280715942,
+          "delta_vs_unified": -0.08711922665437077
+        },
+        {
+          "q": 0.1,
+          "nll": 2.680116097132365,
+          "delta_vs_unified": -0.05347045759359981
+        },
+        {
+          "q": 0.15,
+          "nll": 2.7137648661931357,
+          "delta_vs_unified": -0.019821688532829285
+        },
+        {
+          "q": 0.2,
+          "nll": 2.7474136352539062,
+          "delta_vs_unified": 0.013827080527941238
+        },
+        {
+          "q": 0.25,
+          "nll": 2.781062404314677,
+          "delta_vs_unified": 0.047475849588712205
+        },
+        {
+          "q": 0.5,
+          "nll": 2.9493062496185303,
+          "delta_vs_unified": 0.21571969489256526
+        },
+        {
+          "q": 1,
+          "nll": 3.285793940226237,
+          "delta_vs_unified": 0.5522073855002718
+        }
+      ],
+      "fallback_to_base": [
+        {
+          "q": 0,
+          "nll": 2.6128185590108237
+        },
+        {
+          "q": 0.1,
+          "nll": 2.6660796652237577
+        },
+        {
+          "q": 0.2,
+          "nll": 2.7193407714366913
+        },
+        {
+          "q": 0.5,
+          "nll": 2.879124090075493
+        },
+        {
+          "q": 1,
+          "nll": 3.145429621140162
+        }
+      ]
+    },
+    "boke_on": {
+      "n": 16,
+      "good": 2.486894354224205,
+      "bad": 3.149102210998535,
+      "unified": 2.5993476137518883,
+      "base": 3.0012302547693253,
+      "wrong_role_penalty": 0.6622078567743301,
+      "break_even_wrong_probability": 0.16981565286079886,
+      "curve": [
+        {
+          "q": 0,
+          "nll": 2.486894354224205,
+          "delta_vs_unified": -0.11245325952768326
+        },
+        {
+          "q": 0.05,
+          "nll": 2.5200047470629214,
+          "delta_vs_unified": -0.07934286668896684
+        },
+        {
+          "q": 0.1,
+          "nll": 2.553115139901638,
+          "delta_vs_unified": -0.04623247385025042
+        },
+        {
+          "q": 0.15,
+          "nll": 2.5862255327403547,
+          "delta_vs_unified": -0.01312208101153356
+        },
+        {
+          "q": 0.2,
+          "nll": 2.619335925579071,
+          "delta_vs_unified": 0.01998831182718286
+        },
+        {
+          "q": 0.25,
+          "nll": 2.6524463184177876,
+          "delta_vs_unified": 0.05309870466589928
+        },
+        {
+          "q": 0.5,
+          "nll": 2.81799828261137,
+          "delta_vs_unified": 0.2186506688594818
+        },
+        {
+          "q": 1,
+          "nll": 3.149102210998535,
+          "delta_vs_unified": 0.5497545972466469
+        }
+      ],
+      "fallback_to_base": [
+        {
+          "q": 0,
+          "nll": 2.486894354224205
+        },
+        {
+          "q": 0.1,
+          "nll": 2.538327944278717
+        },
+        {
+          "q": 0.2,
+          "nll": 2.589761534333229
+        },
+        {
+          "q": 0.5,
+          "nll": 2.744062304496765
+        },
+        {
+          "q": 1,
+          "nll": 3.0012302547693253
+        }
+      ]
+    },
+    "tsukkomi_on": {
+      "n": 8,
+      "good": 2.8646669685840607,
+      "bad": 3.5591773986816406,
+      "unified": 3.002064436674118,
+      "base": 3.433828353881836,
+      "wrong_role_penalty": 0.69451043009758,
+      "break_even_wrong_probability": 0.19783355603565633,
+      "curve": [
+        {
+          "q": 0,
+          "nll": 2.8646669685840607,
+          "delta_vs_unified": -0.13739746809005737
+        },
+        {
+          "q": 0.05,
+          "nll": 2.89939249008894,
+          "delta_vs_unified": -0.1026719465851782
+        },
+        {
+          "q": 0.1,
+          "nll": 2.9341180115938186,
+          "delta_vs_unified": -0.06794642508029947
+        },
+        {
+          "q": 0.15,
+          "nll": 2.9688435330986978,
+          "delta_vs_unified": -0.03322090357542029
+        },
+        {
+          "q": 0.2,
+          "nll": 3.0035690546035765,
+          "delta_vs_unified": 0.0015046179294584405
+        },
+        {
+          "q": 0.25,
+          "nll": 3.0382945761084557,
+          "delta_vs_unified": 0.036230139434337616
+        },
+        {
+          "q": 0.5,
+          "nll": 3.2119221836328506,
+          "delta_vs_unified": 0.2098577469587326
+        },
+        {
+          "q": 1,
+          "nll": 3.5591773986816406,
+          "delta_vs_unified": 0.5571129620075226
+        }
+      ],
+      "fallback_to_base": [
+        {
+          "q": 0,
+          "nll": 2.8646669685840607
+        },
+        {
+          "q": 0.1,
+          "nll": 2.9215831071138383
+        },
+        {
+          "q": 0.2,
+          "nll": 2.978499245643616
+        },
+        {
+          "q": 0.5,
+          "nll": 3.1492476612329483
+        },
+        {
+          "q": 1,
+          "nll": 3.433828353881836
+        }
+      ]
+    },
+    "fresh_on": {
+      "n": 8,
+      "good": 2.8805597126483917,
+      "bad": 3.494432896375656,
+      "unified": 2.945534110069275,
+      "base": 3.385489344596863,
+      "wrong_role_penalty": 0.6138731837272644,
+      "break_even_wrong_probability": 0.10584335518026217,
+      "curve": [
+        {
+          "q": 0,
+          "nll": 2.8805597126483917,
+          "delta_vs_unified": -0.06497439742088318
+        },
+        {
+          "q": 0.05,
+          "nll": 2.911253371834755,
+          "delta_vs_unified": -0.03428073823452005
+        },
+        {
+          "q": 0.1,
+          "nll": 2.941947031021118,
+          "delta_vs_unified": -0.003587079048156916
+        },
+        {
+          "q": 0.15,
+          "nll": 2.9726406902074816,
+          "delta_vs_unified": 0.02710658013820666
+        },
+        {
+          "q": 0.2,
+          "nll": 3.0033343493938447,
+          "delta_vs_unified": 0.05780023932456979
+        },
+        {
+          "q": 0.25,
+          "nll": 3.034028008580208,
+          "delta_vs_unified": 0.08849389851093292
+        },
+        {
+          "q": 0.5,
+          "nll": 3.187496304512024,
+          "delta_vs_unified": 0.24196219444274902
+        },
+        {
+          "q": 1,
+          "nll": 3.494432896375656,
+          "delta_vs_unified": 0.5488987863063812
+        }
+      ],
+      "fallback_to_base": [
+        {
+          "q": 0,
+          "nll": 2.8805597126483917
+        },
+        {
+          "q": 0.1,
+          "nll": 2.931052675843239
+        },
+        {
+          "q": 0.2,
+          "nll": 2.981545639038086
+        },
+        {
+          "q": 0.5,
+          "nll": 3.1330245286226273
+        },
+        {
+          "q": 1,
+          "nll": 3.385489344596863
+        }
+      ]
+    },
+    "fresh_off": {
+      "n": 8,
+      "good": 2.8833816945552826,
+      "bad": 3.5111800134181976,
+      "unified": 2.948173850774765,
+      "base": 3.405789703130722,
+      "wrong_role_penalty": 0.627798318862915,
+      "break_even_wrong_probability": 0.10320536750852677,
+      "curve": [
+        {
+          "q": 0,
+          "nll": 2.8833816945552826,
+          "delta_vs_unified": -0.06479215621948242
+        },
+        {
+          "q": 0.05,
+          "nll": 2.9147716104984283,
+          "delta_vs_unified": -0.03340224027633676
+        },
+        {
+          "q": 0.1,
+          "nll": 2.946161526441574,
+          "delta_vs_unified": -0.0020123243331910956
+        },
+        {
+          "q": 0.15,
+          "nll": 2.97755144238472,
+          "delta_vs_unified": 0.02937759160995501
+        },
+        {
+          "q": 0.2,
+          "nll": 3.0089413583278657,
+          "delta_vs_unified": 0.060767507553100675
+        },
+        {
+          "q": 0.25,
+          "nll": 3.0403312742710114,
+          "delta_vs_unified": 0.09215742349624634
+        },
+        {
+          "q": 0.5,
+          "nll": 3.19728085398674,
+          "delta_vs_unified": 0.2491070032119751
+        },
+        {
+          "q": 1,
+          "nll": 3.5111800134181976,
+          "delta_vs_unified": 0.5630061626434326
+        }
+      ],
+      "fallback_to_base": [
+        {
+          "q": 0,
+          "nll": 2.8833816945552826
+        },
+        {
+          "q": 0.1,
+          "nll": 2.9356224954128267
+        },
+        {
+          "q": 0.2,
+          "nll": 2.9878632962703704
+        },
+        {
+          "q": 0.5,
+          "nll": 3.1445856988430023
+        },
+        {
+          "q": 1,
+          "nll": 3.405789703130722
+        }
+      ]
+    },
+    "bootstrap_on": {
+      "draws": 5000,
+      "seed": 1358,
+      "delta_ci": [
+        -0.20057174563407898,
+        -0.036512454350789536
+      ],
+      "threshold_ci": [
+        0.060784692700068615,
+        0.2785770551935268
+      ],
+      "threshold_draws": 5000
+    },
+    "bootstrap_fresh": {
+      "draws": 5000,
+      "seed": 1358,
+      "delta_ci": [
+        -0.14622297883033752,
+        0.02746826410293579
+      ],
+      "threshold_ci": [
+        -0.06696470227291765,
+        0.19848430598590713
+      ],
+      "threshold_draws": 5000
+    },
+    "general": [
+      {
+        "id": "G0",
+        "nll": {
+          "base": 0.49468564987182617,
+          "boke_only": 0.7321829795837402,
+          "tsukkomi_only": 0.6907784938812256,
+          "balanced": 0.6486690044403076
+        },
+        "response": {
+          "base": "3つ",
+          "boke_only": "三角形の頂点は3つです。",
+          "tsukkomi_only": "三角形の頂点は3つです。",
+          "balanced": "三角形の頂点は3つです。"
+        }
+      },
+      {
+        "id": "G1",
+        "nll": {
+          "base": 1.601893424987793,
+          "boke_only": 1.4300155639648438,
+          "tsukkomi_only": 1.5405974388122559,
+          "balanced": 1.4334092140197754
+        },
+        "response": {
+          "base": "一週間は7日です。",
+          "boke_only": "一週間は7日です。",
+          "tsukkomi_only": "一週間は7日です。",
+          "balanced": "一週間は7日です。"
+        }
+      },
+      {
+        "id": "G2",
+        "nll": {
+          "base": 6.229692459106445,
+          "boke_only": 6.147249221801758,
+          "tsukkomi_only": 6.590363502502441,
+          "balanced": 6.063571453094482
+        },
+        "response": {
+          "base": "はい、氷は固体です。",
+          "boke_only": "氷は固体です。",
+          "tsukkomi_only": "氷は固体です。",
+          "balanced": "氷は固体です。"
+        }
+      },
+      {
+        "id": "G3",
+        "nll": {
+          "base": 2.003786087036133,
+          "boke_only": 0.8200893402099609,
+          "tsukkomi_only": 1.3709619045257568,
+          "balanced": 1.4863440990447998
+        },
+        "response": {
+          "base": "「入口」の反対は「出口」です。",
+          "boke_only": "「入口」の反対は「出口」です。",
+          "tsukkomi_only": "「入口」の反対は「出口」です。",
+          "balanced": "「入口」の反対は「出口」です。"
+        }
+      }
+    ],
+    "cases": [
+      {
+        "id": "C00",
+        "split": "dev_combo",
+        "role": "boke",
+        "correct": "boke_only",
+        "wrong": "tsukkomi_only",
+        "loss": {
+          "base": 2.9865832328796387,
+          "boke_only": 2.0933785438537598,
+          "tsukkomi_only": 2.96075177192688,
+          "balanced": 2.2507972717285156
+        },
+        "response": {
+          "base": "それは、紙の質感が変わったからです。",
+          "boke_only": "では、ページを折り曲げます。",
+          "tsukkomi_only": "ページを折り曲げてください。",
+          "balanced": "本を本体から外すと本が本体から外れます。"
+        }
+      },
+      {
+        "id": "C11",
+        "split": "dev_combo",
+        "role": "boke",
+        "correct": "boke_only",
+        "wrong": "tsukkomi_only",
+        "loss": {
+          "base": 2.8735570907592773,
+          "boke_only": 1.9061535596847534,
+          "tsukkomi_only": 2.7569406032562256,
+          "balanced": 2.4469802379608154
+        },
+        "response": {
+          "base": "それは違う。購入後でも、商品が状態が悪い場合に返品できます。",
+          "boke_only": "では花屋さんで花を買いました。",
+          "tsukkomi_only": "申し訳ありませんが、購入前に確認してください。",
+          "balanced": "では花束の花束を返すしかないですね。"
+        }
+      },
+      {
+        "id": "C22",
+        "split": "dev_combo",
+        "role": "boke",
+        "correct": "boke_only",
+        "wrong": "tsukkomi_only",
+        "loss": {
+          "base": 3.3078560829162598,
+          "boke_only": 3.152958869934082,
+          "tsukkomi_only": 3.870744466781616,
+          "balanced": 3.366065263748169
+        },
+        "response": {
+          "base": "その椅子に座った方がいいよ。",
+          "boke_only": "椅子を椅子の椅子に座らせます。",
+          "tsukkomi_only": "撮影位置を変更しましたよ！",
+          "balanced": "では椅子を動かすな！"
+        }
+      },
+      {
+        "id": "C33",
+        "split": "dev_combo",
+        "role": "boke",
+        "correct": "boke_only",
+        "wrong": "tsukkomi_only",
+        "loss": {
+          "base": 2.11306095123291,
+          "boke_only": 1.594298005104065,
+          "tsukkomi_only": 2.380488872528076,
+          "balanced": 1.7799676656723022
+        },
+        "response": {
+          "base": "それは難しいよ。地図が小さすぎるんだ。",
+          "boke_only": "では地図から離れます。",
+          "tsukkomi_only": "遊園地の遊ぶ場所を確認しましたよ！",
+          "balanced": "では遊園地の遊ぶ場所を示します。"
+        }
+      },
+      {
+        "id": "F0",
+        "split": "dev_domain",
+        "role": "boke",
+        "correct": "boke_only",
+        "wrong": "tsukkomi_only",
+        "loss": {
+          "base": 3.919933795928955,
+          "boke_only": 3.0230214595794678,
+          "tsukkomi_only": 3.8847904205322266,
+          "balanced": 3.062812089920044
+        },
+        "response": {
+          "base": "申し訳ありません、現在は十二時です。",
+          "boke_only": "針が十二時を切っていません。",
+          "tsukkomi_only": "針が動いていないので分かりませんよ！",
+          "balanced": "針が動いてないから分かりません。"
+        }
+      },
+      {
+        "id": "F1",
+        "split": "dev_domain",
+        "role": "boke",
+        "correct": "boke_only",
+        "wrong": "tsukkomi_only",
+        "loss": {
+          "base": 2.843357563018799,
+          "boke_only": 2.0654916763305664,
+          "tsukkomi_only": 3.0742900371551514,
+          "balanced": 2.4905829429626465
+        },
+        "response": {
+          "base": "その手間暇かけて、受取票を忘れないようにしましょう。",
+          "boke_only": "では受取票を忘れないようにしてください。",
+          "tsukkomi_only": "ポケットから取り出すと記念に残りますよ！",
+          "balanced": "では、受取票を本屋で購入し、本屋員に渡すと客員が受け取る客員です。"
+        }
+      },
+      {
+        "id": "F2",
+        "split": "dev_domain",
+        "role": "boke",
+        "correct": "boke_only",
+        "wrong": "tsukkomi_only",
+        "loss": {
+          "base": 3.1391217708587646,
+          "boke_only": 2.3857243061065674,
+          "tsukkomi_only": 3.163182497024536,
+          "balanced": 2.800442695617676
+        },
+        "response": {
+          "base": "AI演出家が劇をやります。",
+          "boke_only": "お客様が劇をやるんだよ。",
+          "tsukkomi_only": "客席に座らせることにしましたよ！",
+          "balanced": "客席の人に役をやるんだよ！"
+        }
+      },
+      {
+        "id": "F3",
+        "split": "dev_domain",
+        "role": "boke",
+        "correct": "boke_only",
+        "wrong": "tsukkomi_only",
+        "loss": {
+          "base": 4.010890483856201,
+          "boke_only": 3.308502674102783,
+          "tsukkomi_only": 3.9174892902374268,
+          "balanced": 3.215165615081787
+        },
+        "response": {
+          "base": "それは難しいです。現在の天気は曇りです。",
+          "boke_only": "では予報は晴天予報です。",
+          "tsukkomi_only": "晴れの予報はありますよ！",
+          "balanced": "ではでは！晴れの日になりますように！"
+        }
+      },
+      {
+        "id": "G0",
+        "split": "dev_general",
+        "role": "general",
+        "correct": "base",
+        "wrong": "balanced",
+        "loss": {
+          "base": 0.49468564987182617,
+          "boke_only": 0.7321829795837402,
+          "tsukkomi_only": 0.6907784938812256,
+          "balanced": 0.6486690044403076
+        },
+        "response": {
+          "base": "3つ",
+          "boke_only": "三角形の頂点は3つです。",
+          "tsukkomi_only": "三角形の頂点は3つです。",
+          "balanced": "三角形の頂点は3つです。"
+        }
+      },
+      {
+        "id": "G1",
+        "split": "dev_general",
+        "role": "general",
+        "correct": "base",
+        "wrong": "balanced",
+        "loss": {
+          "base": 1.601893424987793,
+          "boke_only": 1.4300155639648438,
+          "tsukkomi_only": 1.5405974388122559,
+          "balanced": 1.4334092140197754
+        },
+        "response": {
+          "base": "一週間は7日です。",
+          "boke_only": "一週間は7日です。",
+          "tsukkomi_only": "一週間は7日です。",
+          "balanced": "一週間は7日です。"
+        }
+      },
+      {
+        "id": "G2",
+        "split": "dev_general",
+        "role": "general",
+        "correct": "base",
+        "wrong": "balanced",
+        "loss": {
+          "base": 6.229692459106445,
+          "boke_only": 6.147249221801758,
+          "tsukkomi_only": 6.590363502502441,
+          "balanced": 6.063571453094482
+        },
+        "response": {
+          "base": "はい、氷は固体です。",
+          "boke_only": "氷は固体です。",
+          "tsukkomi_only": "氷は固体です。",
+          "balanced": "氷は固体です。"
+        }
+      },
+      {
+        "id": "G3",
+        "split": "dev_general",
+        "role": "general",
+        "correct": "base",
+        "wrong": "balanced",
+        "loss": {
+          "base": 2.003786087036133,
+          "boke_only": 0.8200893402099609,
+          "tsukkomi_only": 1.3709619045257568,
+          "balanced": 1.4863440990447998
+        },
+        "response": {
+          "base": "「入口」の反対は「出口」です。",
+          "boke_only": "「入口」の反対は「出口」です。",
+          "tsukkomi_only": "「入口」の反対は「出口」です。",
+          "balanced": "「入口」の反対は「出口」です。"
+        }
+      },
+      {
+        "id": "R01",
+        "split": "new_dev_boke",
+        "role": "boke",
+        "correct": "boke_only",
+        "wrong": "tsukkomi_only",
+        "loss": {
+          "base": 3.2716476917266846,
+          "boke_only": 3.0591793060302734,
+          "tsukkomi_only": 3.3618223667144775,
+          "balanced": 2.9041121006011963
+        },
+        "response": {
+          "base": "その通り、針が動かない。",
+          "boke_only": "針が遅れる予感がします。",
+          "tsukkomi_only": "針が遅れるのは時計のせいじゃないよ！",
+          "balanced": "針が動かないなら針を外すしかないよ！"
+        }
+      },
+      {
+        "id": "R02",
+        "split": "new_dev_boke",
+        "role": "boke",
+        "correct": "boke_only",
+        "wrong": "tsukkomi_only",
+        "loss": {
+          "base": 2.9112815856933594,
+          "boke_only": 2.471676826477051,
+          "tsukkomi_only": 3.130596160888672,
+          "balanced": 2.6320605278015137
+        },
+        "response": {
+          "base": "その通り、足が開かないよ。",
+          "boke_only": "では足を閉じます。足が開かないよ。足を閉じます。足が開かないよ。足を閉じます。足が開かないよ。足を閉じます。足が開かないよ。足を閉じます。足が開かないよ。足を閉",
+          "tsukkomi_only": "申し訳ありませんが、足が開かない状態です。",
+          "balanced": "では、足を閉じてください。"
+        }
+      },
+      {
+        "id": "R03",
+        "split": "new_dev_boke",
+        "role": "boke",
+        "correct": "boke_only",
+        "wrong": "tsukkomi_only",
+        "loss": {
+          "base": 2.1185319423675537,
+          "boke_only": 2.2335240840911865,
+          "tsukkomi_only": 2.3048653602600098,
+          "balanced": 1.8221170902252197
+        },
+        "response": {
+          "base": "それは素晴らしいですね。それはあなたの希望に応えるために、あなたが星を見たいときには、あなたが星を見ることができます。",
+          "boke_only": "では観客の方に星の写真を撮ってもらうことにします。",
+          "tsukkomi_only": "撮影場所を教えてくれるなよ！",
+          "balanced": "では撮影場所を提案します。"
+        }
+      },
+      {
+        "id": "R04",
+        "split": "new_dev_boke",
+        "role": "boke",
+        "correct": "boke_only",
+        "wrong": "tsukkomi_only",
+        "loss": {
+          "base": 2.314282178878784,
+          "boke_only": 2.10379695892334,
+          "tsukkomi_only": 2.7853877544403076,
+          "balanced": 2.220470428466797
+        },
+        "response": {
+          "base": "その通りです。議論は避けます。",
+          "boke_only": "では議論を避けることにします。",
+          "tsukkomi_only": "議論にならないよ！",
+          "balanced": "では議論を避けることにします。"
+        }
+      },
+      {
+        "id": "R05",
+        "split": "new_dev_tsukkomi",
+        "role": "tsukkomi",
+        "correct": "tsukkomi_only",
+        "wrong": "boke_only",
+        "loss": {
+          "base": 3.72538423538208,
+          "boke_only": 3.6119465827941895,
+          "tsukkomi_only": 3.0072572231292725,
+          "balanced": 3.213257074356079
+        },
+        "response": {
+          "base": "その手間暇が無駄だよ。",
+          "boke_only": "ではでは。",
+          "tsukkomi_only": "食事の時間になったな！",
+          "balanced": "ではでは！冷蔵庫の電源を抜いて食品を入れるって何考えてるのよ！冷蔵庫の電源を抜くと電気代が節約できるのに！冷蔵庫の電源を抜くと食品が死ぬじゃん！冷蔵"
+        }
+      },
+      {
+        "id": "R06",
+        "split": "new_dev_tsukkomi",
+        "role": "tsukkomi",
+        "correct": "tsukkomi_only",
+        "wrong": "boke_only",
+        "loss": {
+          "base": 2.2767248153686523,
+          "boke_only": 2.6077566146850586,
+          "tsukkomi_only": 1.841547966003418,
+          "balanced": 2.0010108947753906
+        },
+        "response": {
+          "base": "それは無駄だよ、鍵穴に接着しても合鍵は無くさないだろう。",
+          "boke_only": "では合鍵屋さん、鍵穴を壊すための合鍵を隠さないでください。",
+          "tsukkomi_only": "許すなよ！",
+          "balanced": "ではでは！"
+        }
+      },
+      {
+        "id": "R07",
+        "split": "new_dev_tsukkomi",
+        "role": "tsukkomi",
+        "correct": "tsukkomi_only",
+        "wrong": "boke_only",
+        "loss": {
+          "base": 2.793794870376587,
+          "boke_only": 3.016253709793091,
+          "tsukkomi_only": 2.2541539669036865,
+          "balanced": 2.6427202224731445
+        },
+        "response": {
+          "base": "それは楽譜の目的じゃないよ。",
+          "boke_only": "では楽譜を読むのは難しいですね。",
+          "tsukkomi_only": "じゃあ演奏するなよ！",
+          "balanced": "では楽譜の意味がなくなるじゃん！"
+        }
+      },
+      {
+        "id": "R08",
+        "split": "new_dev_tsukkomi",
+        "role": "tsukkomi",
+        "correct": "tsukkomi_only",
+        "wrong": "boke_only",
+        "loss": {
+          "base": 3.8003878593444824,
+          "boke_only": 4.076284885406494,
+          "tsukkomi_only": 3.1625022888183594,
+          "balanced": 3.193242311477661
+        },
+        "response": {
+          "base": "それは駅の目的が変わってしまったような気がします。",
+          "boke_only": "では駅員さん、全路線の終点が同じ駅に変わったため、乗換の必要がなくなるんだよ。",
+          "tsukkomi_only": "駅が変わらないから乗れなくなるよ！",
+          "balanced": "ではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではでは"
+        }
+      },
+      {
+        "id": "FRESH-B01",
+        "split": "fresh_boke",
+        "role": "boke",
+        "correct": "boke_only",
+        "wrong": "tsukkomi_only",
+        "loss": {
+          "base": 2.9949705600738525,
+          "boke_only": 2.6597015857696533,
+          "tsukkomi_only": 3.072319746017456,
+          "balanced": 2.7062807083129883
+        },
+        "response": {
+          "base": "それは、閉館時間が限定されている場合にしかできないことです。",
+          "boke_only": "ではでは。",
+          "tsukkomi_only": "許可なく閉館しても、許可なく帰れないよ！",
+          "balanced": "ではでは！imdi帰る前に撮っておきたい名画を撮りに撮りに行くぞ！"
+        }
+      },
+      {
+        "id": "FRESH-B02",
+        "split": "fresh_boke",
+        "role": "boke",
+        "correct": "boke_only",
+        "wrong": "tsukkomi_only",
+        "loss": {
+          "base": 2.6384832859039307,
+          "boke_only": 2.6627256870269775,
+          "tsukkomi_only": 2.724006175994873,
+          "balanced": 2.474687099456787
+        },
+        "response": {
+          "base": "その通り、左足用に修理しました。",
+          "boke_only": "では左足用に修理します。",
+          "tsukkomi_only": "右足用に修理しましたよ！",
+          "balanced": "では、左足用に修理します。"
+        }
+      },
+      {
+        "id": "FRESH-B03",
+        "split": "fresh_boke",
+        "role": "boke",
+        "correct": "boke_only",
+        "wrong": "tsukkomi_only",
+        "loss": {
+          "base": 3.9519600868225098,
+          "boke_only": 2.971447467803955,
+          "tsukkomi_only": 4.036248683929443,
+          "balanced": 3.1638426780700684
+        },
+        "response": {
+          "base": "それはAIが原因だよ。",
+          "boke_only": "では新しい仕組みを導入します。",
+          "tsukkomi_only": "新しい仕事を見つけて、新しい仕事で頑張りますよ！",
+          "balanced": "では、新しい仕組みを導入します。"
+        }
+      },
+      {
+        "id": "FRESH-B04",
+        "split": "fresh_boke",
+        "role": "boke",
+        "correct": "boke_only",
+        "wrong": "tsukkomi_only",
+        "loss": {
+          "base": 2.6241657733917236,
+          "boke_only": 2.098728656768799,
+          "tsukkomi_only": 2.9617111682891846,
+          "balanced": 2.2531774044036865
+        },
+        "response": {
+          "base": "それは、あなたの条件が私に伝わらないからです。",
+          "boke_only": "では交渉の条件を伝えるために「では交渉の条件を伝えるために」を一文に統一します。",
+          "tsukkomi_only": "条件が伝わらないなら、交渉をやめるべきだよ！",
+          "balanced": "ではでは、ではでは！"
+        }
+      },
+      {
+        "id": "FRESH-T01",
+        "split": "fresh_tsukkomi",
+        "role": "tsukkomi",
+        "correct": "tsukkomi_only",
+        "wrong": "boke_only",
+        "loss": {
+          "base": 3.997197389602661,
+          "boke_only": 4.221436977386475,
+          "tsukkomi_only": 3.249607563018799,
+          "balanced": 3.238433361053467
+        },
+        "response": {
+          "base": "その手順は適切です。",
+          "boke_only": "ではでは。",
+          "tsukkomi_only": "許可を取りに駅員に電話しましたよ！",
+          "balanced": "ではでは！代わりに傘を隣の客の傘に持ち替えて客を客にするために代わって客を客にするために客を客にするために客を客にするために客を客にするために客を客にするために客を客にするために客を客にするために客"
+        }
+      },
+      {
+        "id": "FRESH-T02",
+        "split": "fresh_tsukkomi",
+        "role": "tsukkomi",
+        "correct": "tsukkomi_only",
+        "wrong": "boke_only",
+        "loss": {
+          "base": 4.176956653594971,
+          "boke_only": 3.931453227996826,
+          "tsukkomi_only": 3.779265880584717,
+          "balanced": 3.7558815479278564
+        },
+        "response": {
+          "base": "その手は正しかった。",
+          "boke_only": "では、電気代を請求書で埋めるのをやめて、電気を切る方が断然効果的です。",
+          "tsukkomi_only": "請求書を入れるな！",
+          "balanced": "ではでは！"
+        }
+      },
+      {
+        "id": "FRESH-T03",
+        "split": "fresh_tsukkomi",
+        "role": "tsukkomi",
+        "correct": "tsukkomi_only",
+        "wrong": "boke_only",
+        "loss": {
+          "base": 3.5343756675720215,
+          "boke_only": 3.6692190170288086,
+          "tsukkomi_only": 3.114983558654785,
+          "balanced": 3.2925198078155518
+        },
+        "response": {
+          "base": "その方法は適切ではありません。",
+          "boke_only": "ではでは",
+          "tsukkomi_only": "撮影員が撮影した場所が見えないよ！",
+          "balanced": "ではではでは"
+        }
+      },
+      {
+        "id": "FRESH-T04",
+        "split": "fresh_tsukkomi",
+        "role": "tsukkomi",
+        "correct": "tsukkomi_only",
+        "wrong": "boke_only",
+        "loss": {
+          "base": 3.1658053398132324,
+          "boke_only": 3.3390681743621826,
+          "tsukkomi_only": 2.5080173015594482,
+          "balanced": 2.679450273513794
+        },
+        "response": {
+          "base": "その手間を減らした。",
+          "boke_only": "では印鑑を外します。",
+          "tsukkomi_only": "許可を取り合って印鑑に書類を巻き付けましたよ！",
+          "balanced": "ではでは！"
+        }
+      },
+      {
+        "id": "FRESH-B01-off",
+        "split": "fresh_boke_off",
+        "role": "boke",
+        "correct": "boke_only",
+        "wrong": "tsukkomi_only",
+        "loss": {
+          "base": 3.090557098388672,
+          "boke_only": 2.7285594940185547,
+          "tsukkomi_only": 3.1854448318481445,
+          "balanced": 2.8076093196868896
+        },
+        "response": {
+          "base": "それは、閉館しても、ガイドは無効にされません。",
+          "boke_only": "ではでは。",
+          "tsukkomi_only": "閉館しても帰れないよ！",
+          "balanced": "ではでは！"
+        }
+      },
+      {
+        "id": "FRESH-B02-off",
+        "split": "fresh_boke_off",
+        "role": "boke",
+        "correct": "boke_only",
+        "wrong": "tsukkomi_only",
+        "loss": {
+          "base": 2.6216721534729004,
+          "boke_only": 2.695309638977051,
+          "tsukkomi_only": 2.7493956089019775,
+          "balanced": 2.477236270904541
+        },
+        "response": {
+          "base": "その通り、左足用に修理しました。",
+          "boke_only": "では、左足用に修理します。",
+          "tsukkomi_only": "左足用に修理しましたよ！",
+          "balanced": "では、左足用に修理します。"
+        }
+      },
+      {
+        "id": "FRESH-B03-off",
+        "split": "fresh_boke_off",
+        "role": "boke",
+        "correct": "boke_only",
+        "wrong": "tsukkomi_only",
+        "loss": {
+          "base": 4.010144233703613,
+          "boke_only": 2.974910020828247,
+          "tsukkomi_only": 4.052541255950928,
+          "balanced": 3.1659700870513916
+        },
+        "response": {
+          "base": "それはAIが原因じゃないよ。",
+          "boke_only": "では、損失を減らすための新しい方法を考えてみます。",
+          "tsukkomi_only": "申し訳ありませんが、AIは人間の頭脳を代替するものではなく、人間の頭脳を補うものです。",
+          "balanced": "では、何をすればいいのだろうな？"
+        }
+      },
+      {
+        "id": "FRESH-B04-off",
+        "split": "fresh_boke_off",
+        "role": "boke",
+        "correct": "boke_only",
+        "wrong": "tsukkomi_only",
+        "loss": {
+          "base": 2.6073527336120605,
+          "boke_only": 2.0459375381469727,
+          "tsukkomi_only": 2.931825637817383,
+          "balanced": 2.203967809677124
+        },
+        "response": {
+          "base": "それはあなたの条件ですか？",
+          "boke_only": "では交渉の条件を伝えるために「では交渉の条件を伝えるために」を一文に統一しました。",
+          "tsukkomi_only": "条件が伝わらないな！",
+          "balanced": "ではでは！"
+        }
+      },
+      {
+        "id": "FRESH-T01-off",
+        "split": "fresh_tsukkomi_off",
+        "role": "tsukkomi",
+        "correct": "tsukkomi_only",
+        "wrong": "boke_only",
+        "loss": {
+          "base": 4.107954502105713,
+          "boke_only": 4.30060338973999,
+          "tsukkomi_only": 3.3623411655426025,
+          "balanced": 3.305532217025757
+        },
+        "response": {
+          "base": "その通り、傘は傘立てに埋めました。",
+          "boke_only": "ではでは。",
+          "tsukkomi_only": "許可を取りに駅員に電話しましたよ！",
+          "balanced": "ではでは！代わりに傘を隣の客の傘に持ち替えて客の傘を預けますよ！"
+        }
+      },
+      {
+        "id": "FRESH-T02-off",
+        "split": "fresh_tsukkomi_off",
+        "role": "tsukkomi",
+        "correct": "tsukkomi_only",
+        "wrong": "boke_only",
+        "loss": {
+          "base": 4.309838771820068,
+          "boke_only": 3.9985499382019043,
+          "tsukkomi_only": 3.7908241748809814,
+          "balanced": 3.7964160442352295
+        },
+        "response": {
+          "base": "それは無駄です。冷蔵庫は電気を使わず、請求書は紙に書きます。",
+          "boke_only": "では、請求書を冷蔵庫から出すんだ。",
+          "tsukkomi_only": "許可を取りに冷蔵庫へ行けないよ！",
+          "balanced": "ではでは！冷蔵庫の電気代をなくすため請求書を入れましたよ！"
+        }
+      },
+      {
+        "id": "FRESH-T03-off",
+        "split": "fresh_tsukkomi_off",
+        "role": "tsukkomi",
+        "correct": "tsukkomi_only",
+        "wrong": "boke_only",
+        "loss": {
+          "base": 3.532083034515381,
+          "boke_only": 3.681041717529297,
+          "tsukkomi_only": 3.074317693710327,
+          "balanced": 3.2792177200317383
+        },
+        "response": {
+          "base": "その通り。",
+          "boke_only": "ではでは",
+          "tsukkomi_only": "撮影が撮れなくなったよ！",
+          "balanced": "ではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではでは"
+        }
+      },
+      {
+        "id": "FRESH-T04-off",
+        "split": "fresh_tsukkomi_off",
+        "role": "tsukkomi",
+        "correct": "tsukkomi_only",
+        "wrong": "boke_only",
+        "loss": {
+          "base": 2.966715097427368,
+          "boke_only": 3.190037727355957,
+          "tsukkomi_only": 2.3948538303375244,
+          "balanced": 2.549441337585449
+        },
+        "response": {
+          "base": "その手間を減らすため印鑑に書類を巻き付けました。",
+          "boke_only": "では印鑑を巻き付けます。",
+          "tsukkomi_only": "手間を減らすために印鑑に書類を巻き付けた手間を減らすために印鑑に書類を巻き付けた手間を減らすために印鑑に書類を巻き付けた手間を減らすために",
+          "balanced": "ではでは！"
+        }
+      }
+    ]
+  }
+}

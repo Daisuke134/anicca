@@ -1,0 +1,153 @@
+{
+  "status": "PARTIAL_NO_PROMOTION",
+  "source": "single ChatGPT GPT-6.2 session; exact build, sampling configuration and independent API receipt unavailable",
+  "skill_reference_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "main_reference": "2fe9fc175c2f0adb6be32961cb76b359e2bdb730",
+  "split": "original synthetic development only; no holdout, training or third-party text",
+  "rights": "original generated fiction; external dataset rights not cleared; publish OFF",
+  "input_sha256": "ea87c13616f0ae7a94ce83abeb48a6dbf2699b2380aa522a65940377cba44e43",
+  "review_sha256": "a31eef4f7c988eae7c0b6541fabd6c0bbf7fc1855019ff9c6ef34685c18bef45",
+  "families": 6,
+  "contexts": 12,
+  "authored_distinct_lines": 12,
+  "presentations": 24,
+  "lengths": {
+    "planned": [
+      19,
+      25,
+      21,
+      25,
+      30,
+      28
+    ],
+    "adapted": [
+      39,
+      31,
+      34,
+      33,
+      29,
+      33
+    ]
+  },
+  "mean_length": {
+    "planned": 24.666666666666668,
+    "adapted": 33.166666666666664
+  },
+  "adapted_A_per_context": {
+    "planned": 3,
+    "changed": 3
+  },
+  "key": [
+    {
+      "id": "4eca8195fae3",
+      "family": "queue",
+      "panel": "panel_2",
+      "context": "planned",
+      "A": "adapted",
+      "B": "planned"
+    },
+    {
+      "id": "24d182eca098",
+      "family": "queue",
+      "panel": "panel_1",
+      "context": "changed",
+      "A": "adapted",
+      "B": "planned"
+    },
+    {
+      "id": "5c61b9ced869",
+      "family": "backup",
+      "panel": "panel_2",
+      "context": "planned",
+      "A": "planned",
+      "B": "adapted"
+    },
+    {
+      "id": "df4af838abfd",
+      "family": "backup",
+      "panel": "panel_1",
+      "context": "changed",
+      "A": "planned",
+      "B": "adapted"
+    },
+    {
+      "id": "6a701386244a",
+      "family": "fitness",
+      "panel": "panel_2",
+      "context": "planned",
+      "A": "adapted",
+      "B": "planned"
+    },
+    {
+      "id": "cc640e61acae",
+      "family": "fitness",
+      "panel": "panel_1",
+      "context": "changed",
+      "A": "adapted",
+      "B": "planned"
+    },
+    {
+      "id": "b333c5cb747b",
+      "family": "exam",
+      "panel": "panel_1",
+      "context": "planned",
+      "A": "planned",
+      "B": "adapted"
+    },
+    {
+      "id": "867ea8bb0faf",
+      "family": "exam",
+      "panel": "panel_2",
+      "context": "changed",
+      "A": "planned",
+      "B": "adapted"
+    },
+    {
+      "id": "5931d3d281c7",
+      "family": "luggage",
+      "panel": "panel_1",
+      "context": "planned",
+      "A": "adapted",
+      "B": "planned"
+    },
+    {
+      "id": "ed6d7c48d8a6",
+      "family": "luggage",
+      "panel": "panel_2",
+      "context": "changed",
+      "A": "adapted",
+      "B": "planned"
+    },
+    {
+      "id": "eaba5401ef6e",
+      "family": "speech",
+      "panel": "panel_1",
+      "context": "planned",
+      "A": "planned",
+      "B": "adapted"
+    },
+    {
+      "id": "c7cc71181511",
+      "family": "speech",
+      "panel": "panel_2",
+      "context": "changed",
+      "A": "planned",
+      "B": "adapted"
+    }
+  ],
+  "independent_model_calls": 0,
+  "open_weight_training_runs": 0,
+  "human_ratings": 0,
+  "independent_judge_ratings": 0,
+  "voice_runs": 0,
+  "fixed_regression_runs": 0,
+  "additional_paid_compute_usd": 0,
+  "python": "3.13.5",
+  "limitations": [
+    "candidate author saw both contexts; not a native Skill ablation",
+    "reused lines across counterfactual contexts, not independent samples",
+    "length and author intent confounded",
+    "no human preference labels; no model improvement claim",
+    "fixed stage regression and novel holdout not run"
+  ]
+}

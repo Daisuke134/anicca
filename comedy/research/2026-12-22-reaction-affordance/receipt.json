@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-22",
+  "status": "PARTIAL_NO_PROMOTION",
+  "skill_main_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "source_main_commit": "2fe9fc175c2f0adb6be32961cb76b359e2bdb730",
+  "generation": {
+    "model": "GPT-6.2 chat; exact backend build and sampling parameters unavailable",
+    "independent_calls": 0,
+    "coauthored_candidates": 16,
+    "scenes": 8,
+    "selection": "all eight authored contrasts retained; no human or judge labels"
+  },
+  "lengths": [
+    {
+      "id": "RA-01",
+      "verbal": 19,
+      "affordance": 19
+    },
+    {
+      "id": "RA-02",
+      "verbal": 18,
+      "affordance": 24
+    },
+    {
+      "id": "RA-03",
+      "verbal": 17,
+      "affordance": 20
+    },
+    {
+      "id": "RA-04",
+      "verbal": 16,
+      "affordance": 20
+    },
+    {
+      "id": "RA-05",
+      "verbal": 21,
+      "affordance": 19
+    },
+    {
+      "id": "RA-06",
+      "verbal": 17,
+      "affordance": 19
+    },
+    {
+      "id": "RA-07",
+      "verbal": 19,
+      "affordance": 19
+    },
+    {
+      "id": "RA-08",
+      "verbal": 23,
+      "affordance": 26
+    }
+  ],
+  "mean_chars": {
+    "verbal": 18.75,
+    "affordance": 20.75
+  },
+  "power": {
+    "assumptions": "independent decisive pairs, two-sided exact sign test alpha=.05, no ties, no clustering, hypothetical p",
+    "rows": [
+      {
+        "n": 8,
+        "min_wins": 8,
+        "power": {
+          "0.6": 0.017452,
+          "0.65": 0.03209,
+          "0.7": 0.057714
+        }
+      },
+      {
+        "n": 20,
+        "min_wins": 15,
+        "power": {
+          "0.6": 0.12721,
+          "0.65": 0.245706,
+          "0.7": 0.416414
+        }
+      },
+      {
+        "n": 40,
+        "min_wins": 27,
+        "power": {
+          "0.6": 0.211563,
+          "0.65": 0.440795,
+          "0.7": 0.70325
+        }
+      },
+      {
+        "n": 60,
+        "min_wins": 39,
+        "power": {
+          "0.6": 0.256886,
+          "0.65": 0.559034,
+          "0.7": 0.838182
+        }
+      },
+      {
+        "n": 80,
+        "min_wins": 50,
+        "power": {
+          "0.6": 0.368767,
+          "0.65": 0.723528,
+          "0.7": 0.941252
+        }
+      },
+      {
+        "n": 100,
+        "min_wins": 61,
+        "power": {
+          "0.6": 0.462093,
+          "0.65": 0.827585,
+          "0.7": 0.979011
+        }
+      }
+    ],
+    "min_n_80pct": {
+      "0.6": 199,
+      "0.65": 90,
+      "0.7": 49
+    }
+  },
+  "execution": {
+    "python_cli": "executed in local container",
+    "additional_paid_compute": 0,
+    "open_weight_inference": 0,
+    "training": 0,
+    "human_ratings": 0,
+    "judge_ratings": 0,
+    "voice_runs": 0,
+    "fixed_regressions": 0,
+    "holdout": 0
+  },
+  "blockers": [
+    "Desktop Commander monthly limit (do not retry or reconnect)",
+    "local torch available, transformers/tokenizers/llama_cpp and HF/Ollama caches absent; HF DNS failed"
+  ],
+  "limitations": [
+    "jointly authored contrast, no isolated prompt treatment",
+    "different jokes and wording, not controlled length",
+    "mime hints are author hypotheses, not actor behavior",
+    "same scenario/rater correlation and ties violate ideal power assumptions",
+    "no training permission inferred from public datasets"
+  ],
+  "publish": false
+}

@@ -1,0 +1,90 @@
+[
+  {
+    "id": "RA-01",
+    "scene": "AI字幕調整",
+    "cue": "字幕が長すぎて読み切れないんです。",
+    "belief": "画面の文字数を減らすのが唯一の目的",
+    "verbal": "残りの字幕は次回の上映に繰り越します。",
+    "affordance": "字幕の残りをお客様の名札に表示します。",
+    "possible_partner_mime": "胸元を見て、自分が字幕になったと気づく",
+    "split": "development_only",
+    "rights": "original synthetic dialogue; no external text or real participant data; publication off pending review"
+  },
+  {
+    "id": "RA-02",
+    "scene": "AI姿勢認証",
+    "cue": "本人なのにログインできないんです。",
+    "belief": "登録した姿勢と一致した時だけ本人と認識",
+    "verbal": "登録時の姿勢で一日お過ごしください。",
+    "affordance": "登録写真のポーズのまま本人確認にお進みください。",
+    "possible_partner_mime": "安全な座ったポーズを再現し、窓口で固まる",
+    "split": "development_only",
+    "rights": "original synthetic dialogue; no external text or real participant data; publication off pending review"
+  },
+  {
+    "id": "RA-03",
+    "scene": "AI会議予約",
+    "cue": "会議室が全部埋まっているんです。",
+    "belief": "予約枠の消費をゼロにしたい",
+    "verbal": "会議を予定表の余白に登録しました。",
+    "affordance": "机の端一人分を会議室として予約しました。",
+    "possible_partner_mime": "架空の机の端に全員を詰める身振り",
+    "split": "development_only",
+    "rights": "original synthetic dialogue; no external text or real participant data; publication off pending review"
+  },
+  {
+    "id": "RA-04",
+    "scene": "AIスマート照明",
+    "cue": "読書中に照明が消えるんです。",
+    "belief": "動いているものだけに照明を割り当てる",
+    "verbal": "本を読んでいる間は停電扱いです。",
+    "affordance": "ページをめくる指先だけに照明を当てます。",
+    "possible_partner_mime": "指先を本の上で小さく動かし、照らせないことに気づく",
+    "split": "development_only",
+    "rights": "original synthetic dialogue; no external text or real participant data; publication off pending review"
+  },
+  {
+    "id": "RA-05",
+    "scene": "AI電子受付印",
+    "cue": "受付印が見当たらないんですが。",
+    "belief": "申請者と書類を同じ管理対象として扱う",
+    "verbal": "申請者を受付済みの書類として登録しました。",
+    "affordance": "お客様の額を受付印の欄に登録しました。",
+    "possible_partner_mime": "額の架空の印を示し、書類扱いに抗議する",
+    "split": "development_only",
+    "rights": "original synthetic dialogue; no external text or real participant data; publication off pending review"
+  },
+  {
+    "id": "RA-06",
+    "scene": "AI翻訳窓口",
+    "cue": "自己紹介を英語にしてほしいんです。",
+    "belief": "話者の口ではなく字幕だけを翻訳する",
+    "verbal": "発声は日本語のままで翻訳済みです。",
+    "affordance": "お客様の口元に英語字幕を固定しました。",
+    "possible_partner_mime": "口を開閉し、架空の字幕の動きを示す",
+    "split": "development_only",
+    "rights": "original synthetic dialogue; no external text or real participant data; publication off pending review"
+  },
+  {
+    "id": "RA-07",
+    "scene": "AI舞台進行",
+    "cue": "まだ出演時間じゃないですよね。",
+    "belief": "空いている秒数をすべて出演枠にする",
+    "verbal": "待機時間も出演時間として記録しました。",
+    "affordance": "袖で待つ姿を今回の演目に登録しました。",
+    "possible_partner_mime": "袖で待つ格好そのものが演技になったと抗議する",
+    "split": "development_only",
+    "rights": "original synthetic dialogue; no external text or real participant data; publication off pending review"
+  },
+  {
+    "id": "RA-08",
+    "scene": "AIオンライン試着",
+    "cue": "服のサイズが合っていないんです。",
+    "belief": "服のサイズ表は変更不可で顧客側を分類",
+    "verbal": "お客様を衣服のサイズに合わせて再分類しました。",
+    "affordance": "袖の余った部分をお客様の追加ポケットに登録しました。",
+    "possible_partner_mime": "架空の長い袖をポケットとして扱って困る",
+    "split": "development_only",
+    "rights": "original synthetic dialogue; no external text or real participant data; publication off pending review"
+  }
+]

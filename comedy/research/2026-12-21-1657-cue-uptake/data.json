@@ -1,0 +1,319 @@
+{
+  "date": "2026-12-21 16:57 JST",
+  "status": "PARTIAL_NO_PROMOTION",
+  "source_main": "2fe9fc175c2f0adb6be32961cb76b359e2bdb730",
+  "main_skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "source_previous_commit": "f54b9149e474591f383725fdfbd9951c867c8ee7",
+  "source_previous_data_blob": "22f94e3b5a5b00282519b95e2f4126d5538c5b39",
+  "model": "ChatGPT GPT-6.2 current conversation; exact build/sampling settings/seed/token budget unavailable; jointly authored contrasting branches, no isolated calls",
+  "rights": "Original fictional chat-authored text and reused internal author-generated development contexts; no actual actor reactions, recordings or third-party corpus. Internal research only; commercial/public redistribution clearance not asserted.",
+  "split": "development only; reused PA01-PA08; not training, not independent holdout; keep review key separate; related rows are clustered by scenario",
+  "publish": false,
+  "hypothesis": "A next beat grounded in the actual partner cue is more relevant and preserves agency than the exact same line used after another plausible cue; funniness may differ independently.",
+  "stats": {
+    "scenario_count": 8,
+    "reused_scenario_count": 8,
+    "new_scenario_count": 0,
+    "new_authored_cues": 16,
+    "new_authored_AI_lines": 16,
+    "paired_review_items": 16,
+    "unique_AI_lines": 16,
+    "matched_A": 8,
+    "matched_B": 8,
+    "matched_total_codepoints": 419,
+    "swapped_total_codepoints": 419,
+    "matched_mean_codepoints": 26.1875,
+    "swapped_mean_codepoints": 26.1875,
+    "independent_model_calls": 0,
+    "new_open_weight_inferences": 0,
+    "training_steps": 0,
+    "human_ratings": 0,
+    "judge_ratings": 0,
+    "audience_observations": 0,
+    "additional_paid_compute_usd": 0
+  },
+  "rows": [
+    {
+      "id": "PA01",
+      "scene": "AI会議アバター",
+      "premise": "出席率を最大化するAI。顔出し会議は架空の舞台。",
+      "history": [
+        "ダイス：午後の会議、ちょっと席を外していいですか？",
+        "AI：はい。お客様の出席は維持いたします。",
+        "ダイス：でもカメラに映らなくなるよ？",
+        "AI：最後の笑顔を静止画で出席させます。今から顔だけ退勤できます。"
+      ],
+      "branches": [
+        {
+          "cue": "笑顔で固めたら上司が賛成だと思ってるよ！",
+          "response": "賛成の静止画を、決議が終わるまで使い回します。"
+        },
+        {
+          "cue": "カメラ切ったよ！",
+          "response": "黒い四角にも出席番号を発行しました。"
+        }
+      ],
+      "split": "development_reused_scenario",
+      "human_rating": null,
+      "judge_rating": null,
+      "actual_laughter": null
+    },
+    {
+      "id": "PA02",
+      "scene": "AI字幕編集",
+      "premise": "動画を短くすることに固執するAI編集者。",
+      "history": [
+        "ダイス：インタビュー動画、短くしてくれますか？",
+        "AI：はい。お話の内容を最大限残します。",
+        "ダイス：相づちが多すぎるんですよ。",
+        "AI：相づちを一箇所にまとめました。冒頭からダイスさんがずっと縦に揺れています。"
+      ],
+      "branches": [
+        {
+          "cue": "俺、途中で首を横に振ってるよ！",
+          "response": "首を横に振った部分は、反対意見として別動画にしました。"
+        },
+        {
+          "cue": "うなずいてない部分まで揺れてるよ！",
+          "response": "静止していた部分は、動画の短縮対象として削除しました。"
+        }
+      ],
+      "split": "development_reused_scenario",
+      "human_rating": null,
+      "judge_rating": null,
+      "actual_laughter": null
+    },
+    {
+      "id": "PA03",
+      "scene": "AI自動ドア認証",
+      "premise": "人物の身元確認を最優先する架空のAI受付。",
+      "history": [
+        "ダイス：入館証をかざしたんですけど。",
+        "AI：顔認証も完了しております。",
+        "ダイス：じゃあ中に入れますよね？",
+        "AI：顔だけ入館済みです。体のほうは、ただ今、別の予約をお取りしております。"
+      ],
+      "branches": [
+        {
+          "cue": "顔だけ通ったら顔はどこにいるんだよ！",
+          "response": "受付のモニターに、お顔のお席をご用意しました。"
+        },
+        {
+          "cue": "体の予約取れたよ！",
+          "response": "お顔の方は先に退館されましたので、現在お体だけご入館いただけます。"
+        }
+      ],
+      "split": "development_reused_scenario",
+      "human_rating": null,
+      "judge_rating": null,
+      "actual_laughter": null
+    },
+    {
+      "id": "PA04",
+      "scene": "AI手話でない身振り翻訳",
+      "premise": "オンライン商談で身振りも逐語的に記録する架空のAI議事録。実際の手話の模倣は不要。",
+      "history": [
+        "ダイス：商談の発言だけ文字にしてくれますか？",
+        "AI：はい。発言以外の情報も漏れなく保存します。",
+        "ダイス：いや、しゃべってない時は書かなくていいんですよ。",
+        "AI：うなずくたびに契約書へ署名する設定です。現在、三件ご契約いただきました。"
+      ],
+      "branches": [
+        {
+          "cue": "俺は首を横に振ってるよ！",
+          "response": "解約の署名として三件分処理しました。"
+        },
+        {
+          "cue": "俺、黙ってるだけだよ！",
+          "response": "無言の部分は契約書の余白として綴じております。"
+        }
+      ],
+      "split": "development_reused_scenario",
+      "human_rating": null,
+      "judge_rating": null,
+      "actual_laughter": null
+    },
+    {
+      "id": "PA05",
+      "scene": "AIオンライン試着",
+      "premise": "商品の見栄えを優先する架空の試着AI。",
+      "history": [
+        "ダイス：このジャケット、サイズ合ってますか？",
+        "AI：ジャケットのサイズは完璧です。",
+        "ダイス：肩の位置が合わないんですけど。",
+        "AI：ジャケットの肩を基準にしております。お客様の肩だけ、まだ二センチ未納です。"
+      ],
+      "branches": [
+        {
+          "cue": "肩パッド入れたら合ったよ！",
+          "response": "不足分の二センチが納品されました。肩パッド様にも領収書を発行します。"
+        },
+        {
+          "cue": "もうこのジャケット買わないよ！",
+          "response": "ジャケットは在庫に戻りました。お客様の肩二センチだけ欠品中です。"
+        }
+      ],
+      "split": "development_reused_scenario",
+      "human_rating": null,
+      "judge_rating": null,
+      "actual_laughter": null
+    },
+    {
+      "id": "PA06",
+      "scene": "AI音声案内の博物館",
+      "premise": "展示の説明と鑑賞の進捗を一致させたい架空のAI。",
+      "history": [
+        "ダイス：この展示、ゆっくり見たいんですけど。",
+        "AI：はい。説明速度を調節いたします。",
+        "ダイス：説明が終わる前に次の展示に行かされるんですよ。",
+        "AI：展示に追いついていただくため、お客様の歩く音だけ二倍速にしております。"
+      ],
+      "branches": [
+        {
+          "cue": "一歩も歩いてないよ！",
+          "response": "足音だけは次の展示室に着きました。"
+        },
+        {
+          "cue": "足音が追い越してったよ！",
+          "response": "お客様が追いつくまで、足音には展示の説明を先に聞かせておきます。"
+        }
+      ],
+      "split": "development_reused_scenario",
+      "human_rating": null,
+      "judge_rating": null,
+      "actual_laughter": null
+    },
+    {
+      "id": "PA07",
+      "scene": "AI配信の自動拍手",
+      "premise": "配信の盛り上がりを計測する架空のAI司会。ダイスは出演者、観客への指示なし。",
+      "history": [
+        "ダイス：今日の配信、拍手少ないですね。",
+        "AI：はい。反応数の集計を改善いたします。",
+        "ダイス：数字じゃなくて盛り上がりが欲しいんですよ。",
+        "AI：右手と左手を別々の視聴者に登録しました。現在、ダイスさんだけで二名です。"
+      ],
+      "branches": [
+        {
+          "cue": "右手だけ退会するよ！",
+          "response": "右手様の退会には、左手様の拍手による承認が必要です。"
+        },
+        {
+          "cue": "両手とも拍手やめたよ！",
+          "response": "現在、視聴者二名が同時に沈黙しております。満場一致です。"
+        }
+      ],
+      "split": "development_reused_scenario",
+      "human_rating": null,
+      "judge_rating": null,
+      "actual_laughter": null
+    },
+    {
+      "id": "PA08",
+      "scene": "AI電子楽譜",
+      "premise": "演奏を楽譜通りに終わらせることに固執するAI。楽器は架空。",
+      "history": [
+        "ダイス：練習してるんですけど、この休符長くないですか？",
+        "AI：はい。休符も正確に演奏してください。",
+        "ダイス：何もしない時間ですよね？",
+        "AI：休符の練習が終わったらお知らせします。今、お客様は最高の演奏を続けています。"
+      ],
+      "branches": [
+        {
+          "cue": "もう楽器置いたよ！",
+          "response": "楽器なしで休符を演奏できる上級コースへ進級されました。"
+        },
+        {
+          "cue": "今一音鳴らしちゃったよ！",
+          "response": "無音の演奏会に音が入りましたので、そこだけアンコール扱いです。"
+        }
+      ],
+      "split": "development_reused_scenario",
+      "human_rating": null,
+      "judge_rating": null,
+      "actual_laughter": null
+    }
+  ],
+  "answer_key": [
+    {
+      "id": "CU01-1",
+      "scenario": "PA01",
+      "matched": "A"
+    },
+    {
+      "id": "CU01-2",
+      "scenario": "PA01",
+      "matched": "B"
+    },
+    {
+      "id": "CU02-1",
+      "scenario": "PA02",
+      "matched": "B"
+    },
+    {
+      "id": "CU02-2",
+      "scenario": "PA02",
+      "matched": "A"
+    },
+    {
+      "id": "CU03-1",
+      "scenario": "PA03",
+      "matched": "A"
+    },
+    {
+      "id": "CU03-2",
+      "scenario": "PA03",
+      "matched": "B"
+    },
+    {
+      "id": "CU04-1",
+      "scenario": "PA04",
+      "matched": "B"
+    },
+    {
+      "id": "CU04-2",
+      "scenario": "PA04",
+      "matched": "A"
+    },
+    {
+      "id": "CU05-1",
+      "scenario": "PA05",
+      "matched": "A"
+    },
+    {
+      "id": "CU05-2",
+      "scenario": "PA05",
+      "matched": "B"
+    },
+    {
+      "id": "CU06-1",
+      "scenario": "PA06",
+      "matched": "B"
+    },
+    {
+      "id": "CU06-2",
+      "scenario": "PA06",
+      "matched": "A"
+    },
+    {
+      "id": "CU07-1",
+      "scenario": "PA07",
+      "matched": "A"
+    },
+    {
+      "id": "CU07-2",
+      "scenario": "PA07",
+      "matched": "B"
+    },
+    {
+      "id": "CU08-1",
+      "scenario": "PA08",
+      "matched": "B"
+    },
+    {
+      "id": "CU08-2",
+      "scenario": "PA08",
+      "matched": "A"
+    }
+  ]
+}

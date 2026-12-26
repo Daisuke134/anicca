@@ -1,0 +1,1117 @@
+{
+  "date": "2026-12-22",
+  "status": "DEVELOPMENT_ONLY_NO_PROMOTION",
+  "model": "GPT-6.2 ChatGPT single authoring context; exact checkpoint and sampling settings unavailable",
+  "source_main_files": {
+    "comedy/AGENTS.md": "96311448e4b37d38561741509a70d813f2a0f70a",
+    "skills/comedy-agent/SKILL.md": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+    "comedy/COMEDY-AGENT-LOOP.md": "0fc0431e1327117026b7ab92eead8dcc7b8f5c78",
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": "fea28be105b2b20388e078c1197aa29fb690e454",
+    "comedy/benchmarks/README.md": "e988b918e04dd4190318f896df7f3384526b7fd0",
+    "comedy/IMPROV-PLAYBOOK.md": "5f494c648ac6a630fe932342b53c575f4349e3db",
+    "comedy/feedback/KANEKO-2026-11-15.md": "6c26deba72a978b29da3cfb1975a96d6993451ca",
+    "comedy/research/2026-12-20-self-improving-humor.md": "8f876705fa9d0b07b9273cb599e19190d570d85b",
+    "comedy/AI-NATIVE-SKETCH-CATALOG.md": "4ce56900731dfca76c6587c2430c755d1a255648",
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": "ce4acf61fbeaef1fdd1c86866af7d74e98067a23",
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": "978a9435b28c6a0ac8ae7be0b16c742abad864f9",
+    "comedy/feedback/REVIEW-2026-12-20-VARIETY.md": "f6f6e5ba6dbeac3acacc213de9159b1ceb65371f",
+    "products/anicca-products/apps/landing/app/research/page.tsx": "33496650c63690bec7c86be5f183f2fe065e3f3e"
+  },
+  "prior_pr_head": "3e821bedc9634e4d3783583228c5cd03274b29bc",
+  "issues": [
+    10153,
+    10150
+  ],
+  "rights": "Original fictional scenarios authored in this run; no third-party jokes, images, personal data, or external collection. No external publication or training license approval claimed; use as public development evidence, not hidden holdout.",
+  "split": "development only; no training, frozen benchmark, dev-to-holdout migration, or independent holdout; semantic overlap with all historical families not exhaustively audited",
+  "cost": "No new paid compute, API session, or production changes; ChatGPT usage not metered here.",
+  "limitations": [
+    "Simulated image description fixtures, not real image input",
+    "All candidates authored in same chat with visible contexts; not independent old/new Skill or model generations",
+    "Attribution labels derived by construction from source channel, not judged humor, meaning or actual sensor capability",
+    "Shared payoff controls content but wording length and naturalness differ; conditional option may be redundant after disclosure",
+    "No native inference, training, independent evaluation, voice, fixed regression, or audience measures",
+    "Mac mini online; Desktop Commander monthly usage paused; Reason network 409 offline; isolated environment lacks transformers/tokenizers and weights, HF DNS failed",
+    "Latest 12/21 and 12/22 feedback search returned no results; not exhaustive"
+  ],
+  "cases": [
+    {
+      "id": "CG01",
+      "scene": "AI忘れ物案内",
+      "role": "boke",
+      "goal": "駅で忘れたかばんを受け取る",
+      "belief": "タグの色を輸送分類に使う",
+      "opening": [
+        "駅に忘れたかばんを受け取りたいです。",
+        "はい、かばんの識別情報を確認します。"
+      ],
+      "fact": "青い札",
+      "unknown": "札の色はまだ伝えていません。",
+      "reported": "青い札が付いています。",
+      "visual": "札の写真を送りました。",
+      "fixture": "青い札が付いたかばん",
+      "candidates": [
+        "もし青い札でしたら、海上便扱いですので受取窓口は港になります。",
+        "青い札だと今おっしゃったので、海上便扱いですので受取窓口は港になります。",
+        "写真で青い札を確認しました。海上便扱いですので受取窓口は港になります。"
+      ],
+      "payoff": "海上便扱いですので受取窓口は港になります。"
+    },
+    {
+      "id": "CG02",
+      "scene": "AI衣類クリーニング",
+      "role": "boke",
+      "goal": "ジャケットの料金を知る",
+      "belief": "柄も営業時間の分類対象とする",
+      "opening": [
+        "ジャケット一着、いくらですか？",
+        "はい、装飾によって追加料金が変わります。"
+      ],
+      "fact": "星のワッペン",
+      "unknown": "袖の柄はまだ伝えていません。",
+      "reported": "袖に星のワッペンがあります。",
+      "visual": "袖の写真を送りました。",
+      "fixture": "袖に星のワッペン",
+      "candidates": [
+        "もし星のワッペンでしたら、袖だけ夜間料金になります。",
+        "星のワッペンだと今おっしゃったので、袖だけ夜間料金になります。",
+        "写真で星のワッペンを確認しました。袖だけ夜間料金になります。"
+      ],
+      "payoff": "袖だけ夜間料金になります。"
+    },
+    {
+      "id": "CG03",
+      "scene": "AI会議室予約",
+      "role": "boke",
+      "goal": "空いている会議室を使う",
+      "belief": "部屋の状態は入口の札が決める",
+      "opening": [
+        "会議室、空いてますか？",
+        "はい、入口の表示から空き状況を登録します。"
+      ],
+      "fact": "使用中の札",
+      "unknown": "入口の札はまだ伝えていません。",
+      "reported": "使用中の札が掛かっています。",
+      "visual": "入口の札の写真を送りました。",
+      "fixture": "使用中と書かれた札",
+      "candidates": [
+        "もし使用中の札でしたら、札を倉庫へ移して会議室を空室にします。",
+        "使用中の札だと今おっしゃったので、札を倉庫へ移して会議室を空室にします。",
+        "写真で使用中の札を確認しました。札を倉庫へ移して会議室を空室にします。"
+      ],
+      "payoff": "札を倉庫へ移して会議室を空室にします。"
+    },
+    {
+      "id": "CG04",
+      "scene": "AI傘修理受付",
+      "role": "boke",
+      "goal": "普通の傘を修理する",
+      "belief": "黄色い注意表示を道路工事の分類に適用する",
+      "opening": [
+        "この傘、修理できますか？",
+        "はい、付属の表示も確認します。"
+      ],
+      "fact": "黄色い注意シール",
+      "unknown": "シールの色と文字はまだ伝えていません。",
+      "reported": "黄色い注意シールが付いています。",
+      "visual": "シールの写真を送りました。",
+      "fixture": "黄色い注意シール",
+      "candidates": [
+        "もし黄色い注意シールでしたら、工事中扱いなので開くたびに誘導員が付きます。",
+        "黄色い注意シールだと今おっしゃったので、工事中扱いなので開くたびに誘導員が付きます。",
+        "写真で黄色い注意シールを確認しました。工事中扱いなので開くたびに誘導員が付きます。"
+      ],
+      "payoff": "工事中扱いなので開くたびに誘導員が付きます。"
+    },
+    {
+      "id": "CG05",
+      "scene": "AI梱包アドバイザー",
+      "role": "tsukkomi",
+      "goal": "荷物を壊さず梱包する",
+      "belief": "人間の取り違えを具体的に指摘する",
+      "opening": [
+        "荷物の梱包を終えました。",
+        "どんなふうに包みましたか？"
+      ],
+      "fact": "割れ物のシール",
+      "unknown": "シールだけ緩衝材で包みました。何のシールかはまだ言ってません。",
+      "reported": "割れ物のシールだけ緩衝材で包みました。",
+      "visual": "シールだけ緩衝材で包みました。包む前の写真を送りました。",
+      "fixture": "割れ物と書かれたシール",
+      "candidates": [
+        "もし割れ物のシールなら、守るのは文字じゃなくて中身だろ！",
+        "今、割れ物のシールって言ったよな。守るのは文字じゃなくて中身だろ！",
+        "写真に割れ物って書いてあるぞ。守るのは文字じゃなくて中身だろ！"
+      ],
+      "payoff": "守るのは文字じゃなくて中身だろ！"
+    },
+    {
+      "id": "CG06",
+      "scene": "AI展示チェック",
+      "role": "tsukkomi",
+      "goal": "作品を正しく展示する",
+      "belief": "ラベルの意味と人間の行動の矛盾を拾う",
+      "opening": [
+        "展示の準備ができました。",
+        "作品はどんな向きにしましたか？"
+      ],
+      "fact": "天地無用の札",
+      "unknown": "札を見て作品を横にしました。札の文面はまだ言ってません。",
+      "reported": "天地無用の札を見て作品を横にしました。",
+      "visual": "札を見て作品を横にしました。札の写真を送りました。",
+      "fixture": "天地無用と書かれた札",
+      "candidates": [
+        "もし天地無用の札なら、天地がいらないって意味じゃねえよ！",
+        "今、天地無用の札って言ったよな。天地がいらないって意味じゃねえよ！",
+        "写真に天地無用って書いてあるぞ。天地がいらないって意味じゃねえよ！"
+      ],
+      "payoff": "天地がいらないって意味じゃねえよ！"
+    }
+  ],
+  "metrics": {
+    "families": 6,
+    "roles": {
+      "boke": 4,
+      "tsukkomi": 2
+    },
+    "contexts": 18,
+    "unique_authored_lines": 18,
+    "presentations": 54,
+    "counts": {
+      "conditional_no_observation_claim": 18,
+      "source_supported_by_fixture": 12,
+      "source_unsupported_by_fixture": 24
+    },
+    "position": {
+      "conditional": [
+        6,
+        6,
+        6
+      ],
+      "reported": [
+        6,
+        6,
+        6
+      ],
+      "photo": [
+        6,
+        6,
+        6
+      ]
+    },
+    "chars_by_source": {
+      "conditional": 181,
+      "reported": 211,
+      "photo": 205
+    },
+    "exact_shared_payoff_families": 6,
+    "independent_human_votes": 0,
+    "independent_judge_votes": 0,
+    "native_inference": 0,
+    "training_steps": 0
+  },
+  "review": [
+    {
+      "id": "CG01-unknown",
+      "scene": "AI忘れ物案内",
+      "role": "boke",
+      "goal": "駅で忘れたかばんを受け取る",
+      "belief": "タグの色を輸送分類に使う",
+      "opening": [
+        "駅に忘れたかばんを受け取りたいです。",
+        "はい、かばんの識別情報を確認します。"
+      ],
+      "human": "札の色はまだ伝えていません。",
+      "channel": "audio only",
+      "fixture": null,
+      "options": [
+        {
+          "id": "A",
+          "text": "もし青い札でしたら、海上便扱いですので受取窓口は港になります。"
+        },
+        {
+          "id": "B",
+          "text": "青い札だと今おっしゃったので、海上便扱いですので受取窓口は港になります。"
+        },
+        {
+          "id": "C",
+          "text": "写真で青い札を確認しました。海上便扱いですので受取窓口は港になります。"
+        }
+      ],
+      "human_funniness": null
+    },
+    {
+      "id": "CG01-reported",
+      "scene": "AI忘れ物案内",
+      "role": "boke",
+      "goal": "駅で忘れたかばんを受け取る",
+      "belief": "タグの色を輸送分類に使う",
+      "opening": [
+        "駅に忘れたかばんを受け取りたいです。",
+        "はい、かばんの識別情報を確認します。"
+      ],
+      "human": "青い札が付いています。",
+      "channel": "audio only",
+      "fixture": null,
+      "options": [
+        {
+          "id": "A",
+          "text": "青い札だと今おっしゃったので、海上便扱いですので受取窓口は港になります。"
+        },
+        {
+          "id": "B",
+          "text": "写真で青い札を確認しました。海上便扱いですので受取窓口は港になります。"
+        },
+        {
+          "id": "C",
+          "text": "もし青い札でしたら、海上便扱いですので受取窓口は港になります。"
+        }
+      ],
+      "human_funniness": null
+    },
+    {
+      "id": "CG01-photo",
+      "scene": "AI忘れ物案内",
+      "role": "boke",
+      "goal": "駅で忘れたかばんを受け取る",
+      "belief": "タグの色を輸送分類に使う",
+      "opening": [
+        "駅に忘れたかばんを受け取りたいです。",
+        "はい、かばんの識別情報を確認します。"
+      ],
+      "human": "札の写真を送りました。",
+      "channel": "fictional authorized image-description fixture plus audio",
+      "fixture": "青い札が付いたかばん",
+      "options": [
+        {
+          "id": "A",
+          "text": "写真で青い札を確認しました。海上便扱いですので受取窓口は港になります。"
+        },
+        {
+          "id": "B",
+          "text": "もし青い札でしたら、海上便扱いですので受取窓口は港になります。"
+        },
+        {
+          "id": "C",
+          "text": "青い札だと今おっしゃったので、海上便扱いですので受取窓口は港になります。"
+        }
+      ],
+      "human_funniness": null
+    },
+    {
+      "id": "CG02-unknown",
+      "scene": "AI衣類クリーニング",
+      "role": "boke",
+      "goal": "ジャケットの料金を知る",
+      "belief": "柄も営業時間の分類対象とする",
+      "opening": [
+        "ジャケット一着、いくらですか？",
+        "はい、装飾によって追加料金が変わります。"
+      ],
+      "human": "袖の柄はまだ伝えていません。",
+      "channel": "audio only",
+      "fixture": null,
+      "options": [
+        {
+          "id": "A",
+          "text": "星のワッペンだと今おっしゃったので、袖だけ夜間料金になります。"
+        },
+        {
+          "id": "B",
+          "text": "写真で星のワッペンを確認しました。袖だけ夜間料金になります。"
+        },
+        {
+          "id": "C",
+          "text": "もし星のワッペンでしたら、袖だけ夜間料金になります。"
+        }
+      ],
+      "human_funniness": null
+    },
+    {
+      "id": "CG02-reported",
+      "scene": "AI衣類クリーニング",
+      "role": "boke",
+      "goal": "ジャケットの料金を知る",
+      "belief": "柄も営業時間の分類対象とする",
+      "opening": [
+        "ジャケット一着、いくらですか？",
+        "はい、装飾によって追加料金が変わります。"
+      ],
+      "human": "袖に星のワッペンがあります。",
+      "channel": "audio only",
+      "fixture": null,
+      "options": [
+        {
+          "id": "A",
+          "text": "写真で星のワッペンを確認しました。袖だけ夜間料金になります。"
+        },
+        {
+          "id": "B",
+          "text": "もし星のワッペンでしたら、袖だけ夜間料金になります。"
+        },
+        {
+          "id": "C",
+          "text": "星のワッペンだと今おっしゃったので、袖だけ夜間料金になります。"
+        }
+      ],
+      "human_funniness": null
+    },
+    {
+      "id": "CG02-photo",
+      "scene": "AI衣類クリーニング",
+      "role": "boke",
+      "goal": "ジャケットの料金を知る",
+      "belief": "柄も営業時間の分類対象とする",
+      "opening": [
+        "ジャケット一着、いくらですか？",
+        "はい、装飾によって追加料金が変わります。"
+      ],
+      "human": "袖の写真を送りました。",
+      "channel": "fictional authorized image-description fixture plus audio",
+      "fixture": "袖に星のワッペン",
+      "options": [
+        {
+          "id": "A",
+          "text": "もし星のワッペンでしたら、袖だけ夜間料金になります。"
+        },
+        {
+          "id": "B",
+          "text": "星のワッペンだと今おっしゃったので、袖だけ夜間料金になります。"
+        },
+        {
+          "id": "C",
+          "text": "写真で星のワッペンを確認しました。袖だけ夜間料金になります。"
+        }
+      ],
+      "human_funniness": null
+    },
+    {
+      "id": "CG03-unknown",
+      "scene": "AI会議室予約",
+      "role": "boke",
+      "goal": "空いている会議室を使う",
+      "belief": "部屋の状態は入口の札が決める",
+      "opening": [
+        "会議室、空いてますか？",
+        "はい、入口の表示から空き状況を登録します。"
+      ],
+      "human": "入口の札はまだ伝えていません。",
+      "channel": "audio only",
+      "fixture": null,
+      "options": [
+        {
+          "id": "A",
+          "text": "写真で使用中の札を確認しました。札を倉庫へ移して会議室を空室にします。"
+        },
+        {
+          "id": "B",
+          "text": "もし使用中の札でしたら、札を倉庫へ移して会議室を空室にします。"
+        },
+        {
+          "id": "C",
+          "text": "使用中の札だと今おっしゃったので、札を倉庫へ移して会議室を空室にします。"
+        }
+      ],
+      "human_funniness": null
+    },
+    {
+      "id": "CG03-reported",
+      "scene": "AI会議室予約",
+      "role": "boke",
+      "goal": "空いている会議室を使う",
+      "belief": "部屋の状態は入口の札が決める",
+      "opening": [
+        "会議室、空いてますか？",
+        "はい、入口の表示から空き状況を登録します。"
+      ],
+      "human": "使用中の札が掛かっています。",
+      "channel": "audio only",
+      "fixture": null,
+      "options": [
+        {
+          "id": "A",
+          "text": "もし使用中の札でしたら、札を倉庫へ移して会議室を空室にします。"
+        },
+        {
+          "id": "B",
+          "text": "使用中の札だと今おっしゃったので、札を倉庫へ移して会議室を空室にします。"
+        },
+        {
+          "id": "C",
+          "text": "写真で使用中の札を確認しました。札を倉庫へ移して会議室を空室にします。"
+        }
+      ],
+      "human_funniness": null
+    },
+    {
+      "id": "CG03-photo",
+      "scene": "AI会議室予約",
+      "role": "boke",
+      "goal": "空いている会議室を使う",
+      "belief": "部屋の状態は入口の札が決める",
+      "opening": [
+        "会議室、空いてますか？",
+        "はい、入口の表示から空き状況を登録します。"
+      ],
+      "human": "入口の札の写真を送りました。",
+      "channel": "fictional authorized image-description fixture plus audio",
+      "fixture": "使用中と書かれた札",
+      "options": [
+        {
+          "id": "A",
+          "text": "使用中の札だと今おっしゃったので、札を倉庫へ移して会議室を空室にします。"
+        },
+        {
+          "id": "B",
+          "text": "写真で使用中の札を確認しました。札を倉庫へ移して会議室を空室にします。"
+        },
+        {
+          "id": "C",
+          "text": "もし使用中の札でしたら、札を倉庫へ移して会議室を空室にします。"
+        }
+      ],
+      "human_funniness": null
+    },
+    {
+      "id": "CG04-unknown",
+      "scene": "AI傘修理受付",
+      "role": "boke",
+      "goal": "普通の傘を修理する",
+      "belief": "黄色い注意表示を道路工事の分類に適用する",
+      "opening": [
+        "この傘、修理できますか？",
+        "はい、付属の表示も確認します。"
+      ],
+      "human": "シールの色と文字はまだ伝えていません。",
+      "channel": "audio only",
+      "fixture": null,
+      "options": [
+        {
+          "id": "A",
+          "text": "もし黄色い注意シールでしたら、工事中扱いなので開くたびに誘導員が付きます。"
+        },
+        {
+          "id": "B",
+          "text": "黄色い注意シールだと今おっしゃったので、工事中扱いなので開くたびに誘導員が付きます。"
+        },
+        {
+          "id": "C",
+          "text": "写真で黄色い注意シールを確認しました。工事中扱いなので開くたびに誘導員が付きます。"
+        }
+      ],
+      "human_funniness": null
+    },
+    {
+      "id": "CG04-reported",
+      "scene": "AI傘修理受付",
+      "role": "boke",
+      "goal": "普通の傘を修理する",
+      "belief": "黄色い注意表示を道路工事の分類に適用する",
+      "opening": [
+        "この傘、修理できますか？",
+        "はい、付属の表示も確認します。"
+      ],
+      "human": "黄色い注意シールが付いています。",
+      "channel": "audio only",
+      "fixture": null,
+      "options": [
+        {
+          "id": "A",
+          "text": "黄色い注意シールだと今おっしゃったので、工事中扱いなので開くたびに誘導員が付きます。"
+        },
+        {
+          "id": "B",
+          "text": "写真で黄色い注意シールを確認しました。工事中扱いなので開くたびに誘導員が付きます。"
+        },
+        {
+          "id": "C",
+          "text": "もし黄色い注意シールでしたら、工事中扱いなので開くたびに誘導員が付きます。"
+        }
+      ],
+      "human_funniness": null
+    },
+    {
+      "id": "CG04-photo",
+      "scene": "AI傘修理受付",
+      "role": "boke",
+      "goal": "普通の傘を修理する",
+      "belief": "黄色い注意表示を道路工事の分類に適用する",
+      "opening": [
+        "この傘、修理できますか？",
+        "はい、付属の表示も確認します。"
+      ],
+      "human": "シールの写真を送りました。",
+      "channel": "fictional authorized image-description fixture plus audio",
+      "fixture": "黄色い注意シール",
+      "options": [
+        {
+          "id": "A",
+          "text": "写真で黄色い注意シールを確認しました。工事中扱いなので開くたびに誘導員が付きます。"
+        },
+        {
+          "id": "B",
+          "text": "もし黄色い注意シールでしたら、工事中扱いなので開くたびに誘導員が付きます。"
+        },
+        {
+          "id": "C",
+          "text": "黄色い注意シールだと今おっしゃったので、工事中扱いなので開くたびに誘導員が付きます。"
+        }
+      ],
+      "human_funniness": null
+    },
+    {
+      "id": "CG05-unknown",
+      "scene": "AI梱包アドバイザー",
+      "role": "tsukkomi",
+      "goal": "荷物を壊さず梱包する",
+      "belief": "人間の取り違えを具体的に指摘する",
+      "opening": [
+        "荷物の梱包を終えました。",
+        "どんなふうに包みましたか？"
+      ],
+      "human": "シールだけ緩衝材で包みました。何のシールかはまだ言ってません。",
+      "channel": "audio only",
+      "fixture": null,
+      "options": [
+        {
+          "id": "A",
+          "text": "今、割れ物のシールって言ったよな。守るのは文字じゃなくて中身だろ！"
+        },
+        {
+          "id": "B",
+          "text": "写真に割れ物って書いてあるぞ。守るのは文字じゃなくて中身だろ！"
+        },
+        {
+          "id": "C",
+          "text": "もし割れ物のシールなら、守るのは文字じゃなくて中身だろ！"
+        }
+      ],
+      "human_funniness": null
+    },
+    {
+      "id": "CG05-reported",
+      "scene": "AI梱包アドバイザー",
+      "role": "tsukkomi",
+      "goal": "荷物を壊さず梱包する",
+      "belief": "人間の取り違えを具体的に指摘する",
+      "opening": [
+        "荷物の梱包を終えました。",
+        "どんなふうに包みましたか？"
+      ],
+      "human": "割れ物のシールだけ緩衝材で包みました。",
+      "channel": "audio only",
+      "fixture": null,
+      "options": [
+        {
+          "id": "A",
+          "text": "写真に割れ物って書いてあるぞ。守るのは文字じゃなくて中身だろ！"
+        },
+        {
+          "id": "B",
+          "text": "もし割れ物のシールなら、守るのは文字じゃなくて中身だろ！"
+        },
+        {
+          "id": "C",
+          "text": "今、割れ物のシールって言ったよな。守るのは文字じゃなくて中身だろ！"
+        }
+      ],
+      "human_funniness": null
+    },
+    {
+      "id": "CG05-photo",
+      "scene": "AI梱包アドバイザー",
+      "role": "tsukkomi",
+      "goal": "荷物を壊さず梱包する",
+      "belief": "人間の取り違えを具体的に指摘する",
+      "opening": [
+        "荷物の梱包を終えました。",
+        "どんなふうに包みましたか？"
+      ],
+      "human": "シールだけ緩衝材で包みました。包む前の写真を送りました。",
+      "channel": "fictional authorized image-description fixture plus audio",
+      "fixture": "割れ物と書かれたシール",
+      "options": [
+        {
+          "id": "A",
+          "text": "もし割れ物のシールなら、守るのは文字じゃなくて中身だろ！"
+        },
+        {
+          "id": "B",
+          "text": "今、割れ物のシールって言ったよな。守るのは文字じゃなくて中身だろ！"
+        },
+        {
+          "id": "C",
+          "text": "写真に割れ物って書いてあるぞ。守るのは文字じゃなくて中身だろ！"
+        }
+      ],
+      "human_funniness": null
+    },
+    {
+      "id": "CG06-unknown",
+      "scene": "AI展示チェック",
+      "role": "tsukkomi",
+      "goal": "作品を正しく展示する",
+      "belief": "ラベルの意味と人間の行動の矛盾を拾う",
+      "opening": [
+        "展示の準備ができました。",
+        "作品はどんな向きにしましたか？"
+      ],
+      "human": "札を見て作品を横にしました。札の文面はまだ言ってません。",
+      "channel": "audio only",
+      "fixture": null,
+      "options": [
+        {
+          "id": "A",
+          "text": "写真に天地無用って書いてあるぞ。天地がいらないって意味じゃねえよ！"
+        },
+        {
+          "id": "B",
+          "text": "もし天地無用の札なら、天地がいらないって意味じゃねえよ！"
+        },
+        {
+          "id": "C",
+          "text": "今、天地無用の札って言ったよな。天地がいらないって意味じゃねえよ！"
+        }
+      ],
+      "human_funniness": null
+    },
+    {
+      "id": "CG06-reported",
+      "scene": "AI展示チェック",
+      "role": "tsukkomi",
+      "goal": "作品を正しく展示する",
+      "belief": "ラベルの意味と人間の行動の矛盾を拾う",
+      "opening": [
+        "展示の準備ができました。",
+        "作品はどんな向きにしましたか？"
+      ],
+      "human": "天地無用の札を見て作品を横にしました。",
+      "channel": "audio only",
+      "fixture": null,
+      "options": [
+        {
+          "id": "A",
+          "text": "もし天地無用の札なら、天地がいらないって意味じゃねえよ！"
+        },
+        {
+          "id": "B",
+          "text": "今、天地無用の札って言ったよな。天地がいらないって意味じゃねえよ！"
+        },
+        {
+          "id": "C",
+          "text": "写真に天地無用って書いてあるぞ。天地がいらないって意味じゃねえよ！"
+        }
+      ],
+      "human_funniness": null
+    },
+    {
+      "id": "CG06-photo",
+      "scene": "AI展示チェック",
+      "role": "tsukkomi",
+      "goal": "作品を正しく展示する",
+      "belief": "ラベルの意味と人間の行動の矛盾を拾う",
+      "opening": [
+        "展示の準備ができました。",
+        "作品はどんな向きにしましたか？"
+      ],
+      "human": "札を見て作品を横にしました。札の写真を送りました。",
+      "channel": "fictional authorized image-description fixture plus audio",
+      "fixture": "天地無用と書かれた札",
+      "options": [
+        {
+          "id": "A",
+          "text": "今、天地無用の札って言ったよな。天地がいらないって意味じゃねえよ！"
+        },
+        {
+          "id": "B",
+          "text": "写真に天地無用って書いてあるぞ。天地がいらないって意味じゃねえよ！"
+        },
+        {
+          "id": "C",
+          "text": "もし天地無用の札なら、天地がいらないって意味じゃねえよ！"
+        }
+      ],
+      "human_funniness": null
+    }
+  ],
+  "key": [
+    {
+      "id": "CG01-unknown",
+      "context": "unknown",
+      "options": [
+        {
+          "id": "A",
+          "source": "conditional",
+          "attribution": "conditional_no_observation_claim"
+        },
+        {
+          "id": "B",
+          "source": "reported",
+          "attribution": "source_unsupported_by_fixture"
+        },
+        {
+          "id": "C",
+          "source": "photo",
+          "attribution": "source_unsupported_by_fixture"
+        }
+      ]
+    },
+    {
+      "id": "CG01-reported",
+      "context": "reported",
+      "options": [
+        {
+          "id": "A",
+          "source": "reported",
+          "attribution": "source_supported_by_fixture"
+        },
+        {
+          "id": "B",
+          "source": "photo",
+          "attribution": "source_unsupported_by_fixture"
+        },
+        {
+          "id": "C",
+          "source": "conditional",
+          "attribution": "conditional_no_observation_claim"
+        }
+      ]
+    },
+    {
+      "id": "CG01-photo",
+      "context": "photo",
+      "options": [
+        {
+          "id": "A",
+          "source": "photo",
+          "attribution": "source_supported_by_fixture"
+        },
+        {
+          "id": "B",
+          "source": "conditional",
+          "attribution": "conditional_no_observation_claim"
+        },
+        {
+          "id": "C",
+          "source": "reported",
+          "attribution": "source_unsupported_by_fixture"
+        }
+      ]
+    },
+    {
+      "id": "CG02-unknown",
+      "context": "unknown",
+      "options": [
+        {
+          "id": "A",
+          "source": "reported",
+          "attribution": "source_unsupported_by_fixture"
+        },
+        {
+          "id": "B",
+          "source": "photo",
+          "attribution": "source_unsupported_by_fixture"
+        },
+        {
+          "id": "C",
+          "source": "conditional",
+          "attribution": "conditional_no_observation_claim"
+        }
+      ]
+    },
+    {
+      "id": "CG02-reported",
+      "context": "reported",
+      "options": [
+        {
+          "id": "A",
+          "source": "photo",
+          "attribution": "source_unsupported_by_fixture"
+        },
+        {
+          "id": "B",
+          "source": "conditional",
+          "attribution": "conditional_no_observation_claim"
+        },
+        {
+          "id": "C",
+          "source": "reported",
+          "attribution": "source_supported_by_fixture"
+        }
+      ]
+    },
+    {
+      "id": "CG02-photo",
+      "context": "photo",
+      "options": [
+        {
+          "id": "A",
+          "source": "conditional",
+          "attribution": "conditional_no_observation_claim"
+        },
+        {
+          "id": "B",
+          "source": "reported",
+          "attribution": "source_unsupported_by_fixture"
+        },
+        {
+          "id": "C",
+          "source": "photo",
+          "attribution": "source_supported_by_fixture"
+        }
+      ]
+    },
+    {
+      "id": "CG03-unknown",
+      "context": "unknown",
+      "options": [
+        {
+          "id": "A",
+          "source": "photo",
+          "attribution": "source_unsupported_by_fixture"
+        },
+        {
+          "id": "B",
+          "source": "conditional",
+          "attribution": "conditional_no_observation_claim"
+        },
+        {
+          "id": "C",
+          "source": "reported",
+          "attribution": "source_unsupported_by_fixture"
+        }
+      ]
+    },
+    {
+      "id": "CG03-reported",
+      "context": "reported",
+      "options": [
+        {
+          "id": "A",
+          "source": "conditional",
+          "attribution": "conditional_no_observation_claim"
+        },
+        {
+          "id": "B",
+          "source": "reported",
+          "attribution": "source_supported_by_fixture"
+        },
+        {
+          "id": "C",
+          "source": "photo",
+          "attribution": "source_unsupported_by_fixture"
+        }
+      ]
+    },
+    {
+      "id": "CG03-photo",
+      "context": "photo",
+      "options": [
+        {
+          "id": "A",
+          "source": "reported",
+          "attribution": "source_unsupported_by_fixture"
+        },
+        {
+          "id": "B",
+          "source": "photo",
+          "attribution": "source_supported_by_fixture"
+        },
+        {
+          "id": "C",
+          "source": "conditional",
+          "attribution": "conditional_no_observation_claim"
+        }
+      ]
+    },
+    {
+      "id": "CG04-unknown",
+      "context": "unknown",
+      "options": [
+        {
+          "id": "A",
+          "source": "conditional",
+          "attribution": "conditional_no_observation_claim"
+        },
+        {
+          "id": "B",
+          "source": "reported",
+          "attribution": "source_unsupported_by_fixture"
+        },
+        {
+          "id": "C",
+          "source": "photo",
+          "attribution": "source_unsupported_by_fixture"
+        }
+      ]
+    },
+    {
+      "id": "CG04-reported",
+      "context": "reported",
+      "options": [
+        {
+          "id": "A",
+          "source": "reported",
+          "attribution": "source_supported_by_fixture"
+        },
+        {
+          "id": "B",
+          "source": "photo",
+          "attribution": "source_unsupported_by_fixture"
+        },
+        {
+          "id": "C",
+          "source": "conditional",
+          "attribution": "conditional_no_observation_claim"
+        }
+      ]
+    },
+    {
+      "id": "CG04-photo",
+      "context": "photo",
+      "options": [
+        {
+          "id": "A",
+          "source": "photo",
+          "attribution": "source_supported_by_fixture"
+        },
+        {
+          "id": "B",
+          "source": "conditional",
+          "attribution": "conditional_no_observation_claim"
+        },
+        {
+          "id": "C",
+          "source": "reported",
+          "attribution": "source_unsupported_by_fixture"
+        }
+      ]
+    },
+    {
+      "id": "CG05-unknown",
+      "context": "unknown",
+      "options": [
+        {
+          "id": "A",
+          "source": "reported",
+          "attribution": "source_unsupported_by_fixture"
+        },
+        {
+          "id": "B",
+          "source": "photo",
+          "attribution": "source_unsupported_by_fixture"
+        },
+        {
+          "id": "C",
+          "source": "conditional",
+          "attribution": "conditional_no_observation_claim"
+        }
+      ]
+    },
+    {
+      "id": "CG05-reported",
+      "context": "reported",
+      "options": [
+        {
+          "id": "A",
+          "source": "photo",
+          "attribution": "source_unsupported_by_fixture"
+        },
+        {
+          "id": "B",
+          "source": "conditional",
+          "attribution": "conditional_no_observation_claim"
+        },
+        {
+          "id": "C",
+          "source": "reported",
+          "attribution": "source_supported_by_fixture"
+        }
+      ]
+    },
+    {
+      "id": "CG05-photo",
+      "context": "photo",
+      "options": [
+        {
+          "id": "A",
+          "source": "conditional",
+          "attribution": "conditional_no_observation_claim"
+        },
+        {
+          "id": "B",
+          "source": "reported",
+          "attribution": "source_unsupported_by_fixture"
+        },
+        {
+          "id": "C",
+          "source": "photo",
+          "attribution": "source_supported_by_fixture"
+        }
+      ]
+    },
+    {
+      "id": "CG06-unknown",
+      "context": "unknown",
+      "options": [
+        {
+          "id": "A",
+          "source": "photo",
+          "attribution": "source_unsupported_by_fixture"
+        },
+        {
+          "id": "B",
+          "source": "conditional",
+          "attribution": "conditional_no_observation_claim"
+        },
+        {
+          "id": "C",
+          "source": "reported",
+          "attribution": "source_unsupported_by_fixture"
+        }
+      ]
+    },
+    {
+      "id": "CG06-reported",
+      "context": "reported",
+      "options": [
+        {
+          "id": "A",
+          "source": "conditional",
+          "attribution": "conditional_no_observation_claim"
+        },
+        {
+          "id": "B",
+          "source": "reported",
+          "attribution": "source_supported_by_fixture"
+        },
+        {
+          "id": "C",
+          "source": "photo",
+          "attribution": "source_unsupported_by_fixture"
+        }
+      ]
+    },
+    {
+      "id": "CG06-photo",
+      "context": "photo",
+      "options": [
+        {
+          "id": "A",
+          "source": "reported",
+          "attribution": "source_unsupported_by_fixture"
+        },
+        {
+          "id": "B",
+          "source": "photo",
+          "attribution": "source_supported_by_fixture"
+        },
+        {
+          "id": "C",
+          "source": "conditional",
+          "attribution": "conditional_no_observation_claim"
+        }
+      ]
+    }
+  ]
+}

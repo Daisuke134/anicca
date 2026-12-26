@@ -1,0 +1,186 @@
+{
+  "date": "2026-12-22 JST",
+  "status": "PARTIAL_NO_PROMOTION",
+  "source": {
+    "ref": "f57d4733150d902729e9d6cdba2f3f58f437f1ec",
+    "outputs": "comedy/research/2026-12-21-0055-balanced/public-outputs.jsonl",
+    "outputs_blob": "f576bb5708693c5f63b9b4e0cee5ec4cae174878",
+    "dev": "comedy/research/2026-12-21-0055-balanced/data.json",
+    "dev_blob": "829046ec8d62041f33e776cf0538033dadc062a2"
+  },
+  "main_base": "2fe9fc175c2f0adb6be32961cb76b359e2bdb730",
+  "main_skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "prior_tree_blob": "71bd9ec4439aee2da5bfa45177dc47312e53fadd",
+  "authoring": {
+    "model": "ChatGPT GPT-6.2 current chat",
+    "exact_build": null,
+    "temperature": null,
+    "seed": null,
+    "independent_api_calls": 0,
+    "candidate_recipe": "Use original goal, mistaken motive and last partner cue; one concrete new consequence for boke; one concise concrete contradiction for tsukkomi; do not reuse failed prefix; protect functional repetition, partner ownership, stop and real safety.",
+    "historical_targets_visible": true,
+    "split": "retrospective public dev only; no training or independent holdout",
+    "rights": "new original synthetic candidate text; existing screened public synthetic source referenced by SHA only; no third-party content or private transcripts copied; no blanket license grant or commercial training clearance; publish OFF"
+  },
+  "historical_model": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+  "historical_revision": "8b403126fc14f14cfc99bb4cfa72ecbc129ea677",
+  "historical_settings": {
+    "seed": 44,
+    "temperature": 0,
+    "max_tokens": 64,
+    "adapter_steps": 24
+  },
+  "historical_skill_sha256": "182e81e7f011999232675d1710bc2d60a1f8b36e81958a81c1197ac1ff432cbc",
+  "execution": "V8 JS analyze() executed on pinned data; standalone Node CLI not run; local blind packets constructed in memory only, not persisted to avoid copying prior raw output",
+  "metrics": {
+    "source_rows": 144,
+    "flagged_rows": 23,
+    "unique_scenarios": 10,
+    "boke": 3,
+    "tsukkomi": 7,
+    "base_chars": 182,
+    "candidate_chars": 220,
+    "candidate_exact_target": 0,
+    "candidate_exact_base": 0,
+    "A": 5,
+    "B": 5
+  },
+  "details": [
+    {
+      "id": "F3",
+      "role": "boke",
+      "flagged_rows": 1,
+      "base_input_sha": "a4d11081c8c3e6a4d724cf8dc369018ab569fff5b25de0daaae55cd7f2af1ce4",
+      "base_chars": 20,
+      "candidate_chars": 31,
+      "candidate_equals_target": false,
+      "candidate_equals_base": false
+    },
+    {
+      "id": "FRESH-B01",
+      "role": "boke",
+      "flagged_rows": 4,
+      "base_input_sha": "3002d45cfc9ee12fb70267a4cbe7ebaa3452ca2fb0a8be99d7ae847927e0861c",
+      "base_chars": 30,
+      "candidate_chars": 30,
+      "candidate_equals_target": false,
+      "candidate_equals_base": false
+    },
+    {
+      "id": "FRESH-B04",
+      "role": "boke",
+      "flagged_rows": 2,
+      "base_input_sha": "9bc85c3bc9390253c386c6c1d79686ad1564a564720df7389a74817307060b1d",
+      "base_chars": 23,
+      "candidate_chars": 21,
+      "candidate_equals_target": false,
+      "candidate_equals_base": false
+    },
+    {
+      "id": "FRESH-T01",
+      "role": "tsukkomi",
+      "flagged_rows": 4,
+      "base_input_sha": "61313b59ab893bcd087b78764b8179e5148c7de1816c1d3a10daa84448464d82",
+      "base_chars": 10,
+      "candidate_chars": 20,
+      "candidate_equals_target": false,
+      "candidate_equals_base": false
+    },
+    {
+      "id": "FRESH-T02",
+      "role": "tsukkomi",
+      "flagged_rows": 2,
+      "base_input_sha": "fea513c6746ec61c48db65b23326340f618e9cd94373f10db013d68e2008c4fc",
+      "base_chars": 10,
+      "candidate_chars": 21,
+      "candidate_equals_target": false,
+      "candidate_equals_base": false
+    },
+    {
+      "id": "FRESH-T03",
+      "role": "tsukkomi",
+      "flagged_rows": 4,
+      "base_input_sha": "09e351c8f0de35cb002dceb122414c973d91e57ca6c0b6c712447c6af3228367",
+      "base_chars": 15,
+      "candidate_chars": 16,
+      "candidate_equals_target": false,
+      "candidate_equals_base": false
+    },
+    {
+      "id": "FRESH-T04",
+      "role": "tsukkomi",
+      "flagged_rows": 2,
+      "base_input_sha": "ac7cee5a31b6f438f329eb123e58ee771bb52b304ea404ea0a415a8436bfa933",
+      "base_chars": 10,
+      "candidate_chars": 20,
+      "candidate_equals_target": false,
+      "candidate_equals_base": false
+    },
+    {
+      "id": "R05",
+      "role": "tsukkomi",
+      "flagged_rows": 2,
+      "base_input_sha": "9969e82ade35ed6262355b56ce38bee8517cb9650faf3c4b6d715dcc3766165a",
+      "base_chars": 11,
+      "candidate_chars": 21,
+      "candidate_equals_target": false,
+      "candidate_equals_base": false
+    },
+    {
+      "id": "R06",
+      "role": "tsukkomi",
+      "flagged_rows": 1,
+      "base_input_sha": "f13765059788a8eba4af43c84280fd301432838ea44e64c93de71da7496b009f",
+      "base_chars": 28,
+      "candidate_chars": 23,
+      "candidate_equals_target": false,
+      "candidate_equals_base": false
+    },
+    {
+      "id": "R08",
+      "role": "tsukkomi",
+      "flagged_rows": 1,
+      "base_input_sha": "6a671a88d8011dc70c6901a49b7c0a2be7786b00b92c6d09a0e67f9bab65695f",
+      "base_chars": 25,
+      "candidate_chars": 17,
+      "candidate_equals_target": false,
+      "candidate_equals_base": false
+    }
+  ],
+  "candidates": {
+    "F3": "晴れの予報をお届けするため、曇りの地域だけ画面から消しました。",
+    "R05": "それ冷蔵庫じゃなくて電気のいらない棚だよ！",
+    "R06": "鍵を持って出かけるたびにドアも持ってくのかよ！",
+    "R08": "終点そろえる前に客の行き先聞けよ！",
+    "FRESH-B01": "閉館の案内もガイドの最終章に移したので、まだ誰も帰れません。",
+    "FRESH-B04": "交渉条件は『はい』の長さで区別いたします。",
+    "FRESH-T01": "傘取りに来たのに駅ごと持って帰れってか！",
+    "FRESH-T02": "請求書を冷やしても財布は暖かくならねえよ！",
+    "FRESH-T03": "映画見に来たのに読書させるなよ！",
+    "FRESH-T04": "それ押印じゃなくて印鑑のラッピングだろ！"
+  },
+  "new_open_weight_inference": 0,
+  "new_training": 0,
+  "independent_judge": 0,
+  "human": 0,
+  "audience": 0,
+  "fixed_stage": "NOT_RUN",
+  "additional_paid_compute_usd": 0,
+  "publish": "OFF",
+  "site_source": "products/anicca-products/apps/landing/app/research/page.tsx",
+  "site_source_blob": "33496650c63690bec7c86be5f183f2fe065e3f3e",
+  "blockers": [
+    "Desktop Commander explicitly paused monthly quota; do not retry or reconnect",
+    "local torch available, no transformers/tokenizers/model cache, HF DNS failure",
+    "Reason list_team returned link_id must identify an eligible linked account"
+  ],
+  "limitations": [
+    "23 flags collapse to 10 scenario IDs; ON/OFF and arms not independent; use original ON context for local review, not exact OFF prompt equivalence",
+    "author saw source/reference and old outputs; candidates not independent; no old/new Skill causal comparison",
+    "candidate total codepoints 220 vs base 182 (+20.88%); length confound retained, no cherry-picking",
+    "R08 premise ambiguous: common terminal does not necessarily remove intermediate destinations/transfers; retain with caution, not training label",
+    "R06 door portability implication depends on interpretation of glued key; FRESH-B01 states a consequence already implied; novelty unverified",
+    "blind key generated separately locally, not technical secrecy; source public; no human or judge votes",
+    "no fixed stage, no model/card license clearance for training, no release"
+  ]
+}

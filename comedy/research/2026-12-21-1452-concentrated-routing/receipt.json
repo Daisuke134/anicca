@@ -1,0 +1,2902 @@
+{
+  "date": "2026-12-21",
+  "status": "PARTIAL_NO_PROMOTION",
+  "source": {
+    "repo": "Daisuke134/anicca",
+    "ref": "f57d4733150d902729e9d6cdba2f3f58f437f1ec",
+    "path": "comedy/research/2026-12-21-0055-balanced/public-outputs.jsonl",
+    "blob": "f576bb5708693c5f63b9b4e0cee5ec4cae174878",
+    "rights": "Anicca existing synthetic dev output; publication OFF; no third-party data import"
+  },
+  "prior_model": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+  "prior_model_revision": "8b403126fc14f14cfc99bb4cfa72ecbc129ea677",
+  "prior_skill_sha256": "182e81e7f011999232675d1710bc2d60a1f8b36e81958a81c1197ac1ff432cbc",
+  "main_skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "prior_settings": {
+    "seed": 44,
+    "temp": 0,
+    "max_tokens": 64,
+    "steps_per_adapter": 24
+  },
+  "execution": "V8 actual exact enumeration of subsets; all 24 k=0..4 and 24, fresh 8 every subset; extrema by sorted losses; no separate Node process",
+  "new_inference": 0,
+  "new_training": 0,
+  "judge_ratings": 0,
+  "human_ratings": 0,
+  "additional_paid_compute_usd": 0,
+  "publish": false,
+  "holdout": "none; all historical development cases, fresh on/off same items",
+  "blockers": [
+    "Desktop Commander monthly quota paused; do not retry until reset",
+    "local environment no cached model, transformers, tokenizers, llama.cpp or MLX; HF DNS failed"
+  ],
+  "rows": 144,
+  "groups": 36,
+  "results": {
+    "all24": {
+      "swap": {
+        "n": 24,
+        "delta_correct": -0.1207679957151413,
+        "curve": [
+          {
+            "k": 0,
+            "min": -0.1207679957151413,
+            "max": -0.1207679957151413,
+            "total": 1,
+            "beats": 1,
+            "ties": 0,
+            "win_fraction": 1,
+            "mean_repeated_prefix_rate": 0.041666666666666664
+          },
+          {
+            "k": 1,
+            "min": -0.11821464200814565,
+            "max": -0.07640127837657928,
+            "total": 24,
+            "beats": 24,
+            "ties": 0,
+            "win_fraction": 1,
+            "mean_repeated_prefix_rate": 0.04513888888888889
+          },
+          {
+            "k": 2,
+            "min": -0.11524208883444469,
+            "max": -0.03436801334222158,
+            "total": 276,
+            "beats": 276,
+            "ties": 0,
+            "win_fraction": 1,
+            "mean_repeated_prefix_rate": 0.04861111111111111
+          },
+          {
+            "k": 3,
+            "min": -0.10890094935894012,
+            "max": 0.0061248789230982465,
+            "total": 2024,
+            "beats": 2014,
+            "ties": 0,
+            "win_fraction": 0.9950592885375494,
+            "mean_repeated_prefix_rate": 0.052083333333333336
+          },
+          {
+            "k": 4,
+            "min": -0.09629082183043162,
+            "max": 0.044199153780937195,
+            "total": 10626,
+            "beats": 6613,
+            "ties": 0,
+            "win_fraction": 0.6223414266892527,
+            "mean_repeated_prefix_rate": 0.05555555555555555
+          },
+          {
+            "k": 5,
+            "min": -0.07909839848677318,
+            "max": 0.08033970495065053,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 6,
+            "min": -0.05600525438785553,
+            "max": 0.11629730959733327,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 7,
+            "min": -0.030809864401817322,
+            "max": 0.15220434963703156,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 8,
+            "min": -0.00543542206287384,
+            "max": 0.1876538097858429,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 9,
+            "min": 0.02201955020427704,
+            "max": 0.22228092948595682,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 10,
+            "min": 0.050419166684150696,
+            "max": 0.25503888229529065,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 11,
+            "min": 0.08032689988613129,
+            "max": 0.2874329735835393,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 12,
+            "min": 0.11208105583985646,
+            "max": 0.31935833394527435,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 13,
+            "min": 0.1440064162015915,
+            "max": 0.3511124898989995,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 14,
+            "min": 0.17640050748984018,
+            "max": 0.3810202231009801,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 15,
+            "min": 0.20915846029917398,
+            "max": 0.40941983958085376,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 16,
+            "min": 0.24378557999928793,
+            "max": 0.43687481184800464,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 17,
+            "min": 0.27923504014809925,
+            "max": 0.4622492541869481,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 18,
+            "min": 0.31514208018779755,
+            "max": 0.48744464417298633,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 19,
+            "min": 0.3510996848344803,
+            "max": 0.510537788271904,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 20,
+            "min": 0.3872402360041936,
+            "max": 0.5277302116155624,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 21,
+            "min": 0.4253145108620326,
+            "max": 0.540340339144071,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 22,
+            "min": 0.4658074031273524,
+            "max": 0.5466814786195755,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 23,
+            "min": 0.5078406681617101,
+            "max": 0.5496540317932764,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 24,
+            "min": 0.5522073855002722,
+            "max": 0.5522073855002722,
+            "total": 1,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.125
+          }
+        ],
+        "first_worst_loss": 3,
+        "most_costly": [
+          {
+            "id": "FRESH-B03",
+            "role": "boke",
+            "right": 2.971447467803955,
+            "replacement": 4.036248683929443,
+            "unified": 3.1638426780700684,
+            "penalty": 1.0648012161254883,
+            "right_response": "では新しい仕組みを導入します。",
+            "replacement_response": "新しい仕事を見つけて、新しい仕事で頑張りますよ！"
+          },
+          {
+            "id": "F1",
+            "role": "boke",
+            "right": 2.0654916763305664,
+            "replacement": 3.0742900371551514,
+            "unified": 2.4905829429626465,
+            "penalty": 1.008798360824585,
+            "right_response": "では受取票を忘れないようにしてください。",
+            "replacement_response": "ポケットから取り出すと記念に残りますよ！"
+          },
+          {
+            "id": "FRESH-T01",
+            "role": "tsukkomi",
+            "right": 3.249607563018799,
+            "replacement": 4.221436977386475,
+            "unified": 3.238433361053467,
+            "penalty": 0.9718294143676758,
+            "right_response": "許可を取りに駅員に電話しましたよ！",
+            "replacement_response": "ではでは。"
+          }
+        ],
+        "rows": [
+          {
+            "id": "C00",
+            "role": "boke",
+            "right": 2.0933785438537598,
+            "replacement": 2.96075177192688,
+            "unified": 2.2507972717285156,
+            "penalty": 0.8673732280731201,
+            "right_response": "では、ページを折り曲げます。",
+            "replacement_response": "ページを折り曲げてください。"
+          },
+          {
+            "id": "C11",
+            "role": "boke",
+            "right": 1.9061535596847534,
+            "replacement": 2.7569406032562256,
+            "unified": 2.4469802379608154,
+            "penalty": 0.8507870435714722,
+            "right_response": "では花屋さんで花を買いました。",
+            "replacement_response": "申し訳ありませんが、購入前に確認してください。"
+          },
+          {
+            "id": "C22",
+            "role": "boke",
+            "right": 3.152958869934082,
+            "replacement": 3.870744466781616,
+            "unified": 3.366065263748169,
+            "penalty": 0.7177855968475342,
+            "right_response": "椅子を椅子の椅子に座らせます。",
+            "replacement_response": "撮影位置を変更しましたよ！"
+          },
+          {
+            "id": "C33",
+            "role": "boke",
+            "right": 1.594298005104065,
+            "replacement": 2.380488872528076,
+            "unified": 1.7799676656723022,
+            "penalty": 0.7861908674240112,
+            "right_response": "では地図から離れます。",
+            "replacement_response": "遊園地の遊ぶ場所を確認しましたよ！"
+          },
+          {
+            "id": "F0",
+            "role": "boke",
+            "right": 3.0230214595794678,
+            "replacement": 3.8847904205322266,
+            "unified": 3.062812089920044,
+            "penalty": 0.8617689609527588,
+            "right_response": "針が十二時を切っていません。",
+            "replacement_response": "針が動いていないので分かりませんよ！"
+          },
+          {
+            "id": "F1",
+            "role": "boke",
+            "right": 2.0654916763305664,
+            "replacement": 3.0742900371551514,
+            "unified": 2.4905829429626465,
+            "penalty": 1.008798360824585,
+            "right_response": "では受取票を忘れないようにしてください。",
+            "replacement_response": "ポケットから取り出すと記念に残りますよ！"
+          },
+          {
+            "id": "F2",
+            "role": "boke",
+            "right": 2.3857243061065674,
+            "replacement": 3.163182497024536,
+            "unified": 2.800442695617676,
+            "penalty": 0.7774581909179688,
+            "right_response": "お客様が劇をやるんだよ。",
+            "replacement_response": "客席に座らせることにしましたよ！"
+          },
+          {
+            "id": "F3",
+            "role": "boke",
+            "right": 3.308502674102783,
+            "replacement": 3.9174892902374268,
+            "unified": 3.215165615081787,
+            "penalty": 0.6089866161346436,
+            "right_response": "では予報は晴天予報です。",
+            "replacement_response": "晴れの予報はありますよ！"
+          },
+          {
+            "id": "R01",
+            "role": "boke",
+            "right": 3.0591793060302734,
+            "replacement": 3.3618223667144775,
+            "unified": 2.9041121006011963,
+            "penalty": 0.3026430606842041,
+            "right_response": "針が遅れる予感がします。",
+            "replacement_response": "針が遅れるのは時計のせいじゃないよ！"
+          },
+          {
+            "id": "R02",
+            "role": "boke",
+            "right": 2.471676826477051,
+            "replacement": 3.130596160888672,
+            "unified": 2.6320605278015137,
+            "penalty": 0.6589193344116211,
+            "right_response": "では足を閉じます。足が開かないよ。足を閉じます。足が開かないよ。足を閉じます。足が開かないよ。足を閉じます。足が開かないよ。足を閉じます。足が開かないよ。足を閉",
+            "replacement_response": "申し訳ありませんが、足が開かない状態です。"
+          },
+          {
+            "id": "R03",
+            "role": "boke",
+            "right": 2.2335240840911865,
+            "replacement": 2.3048653602600098,
+            "unified": 1.8221170902252197,
+            "penalty": 0.07134127616882324,
+            "right_response": "では観客の方に星の写真を撮ってもらうことにします。",
+            "replacement_response": "撮影場所を教えてくれるなよ！"
+          },
+          {
+            "id": "R04",
+            "role": "boke",
+            "right": 2.10379695892334,
+            "replacement": 2.7853877544403076,
+            "unified": 2.220470428466797,
+            "penalty": 0.6815907955169678,
+            "right_response": "では議論を避けることにします。",
+            "replacement_response": "議論にならないよ！"
+          },
+          {
+            "id": "R05",
+            "role": "tsukkomi",
+            "right": 3.0072572231292725,
+            "replacement": 3.6119465827941895,
+            "unified": 3.213257074356079,
+            "penalty": 0.604689359664917,
+            "right_response": "食事の時間になったな！",
+            "replacement_response": "ではでは。"
+          },
+          {
+            "id": "R06",
+            "role": "tsukkomi",
+            "right": 1.841547966003418,
+            "replacement": 2.6077566146850586,
+            "unified": 2.0010108947753906,
+            "penalty": 0.7662086486816406,
+            "right_response": "許すなよ！",
+            "replacement_response": "では合鍵屋さん、鍵穴を壊すための合鍵を隠さないでください。"
+          },
+          {
+            "id": "R07",
+            "role": "tsukkomi",
+            "right": 2.2541539669036865,
+            "replacement": 3.016253709793091,
+            "unified": 2.6427202224731445,
+            "penalty": 0.7620997428894043,
+            "right_response": "じゃあ演奏するなよ！",
+            "replacement_response": "では楽譜を読むのは難しいですね。"
+          },
+          {
+            "id": "R08",
+            "role": "tsukkomi",
+            "right": 3.1625022888183594,
+            "replacement": 4.076284885406494,
+            "unified": 3.193242311477661,
+            "penalty": 0.9137825965881348,
+            "right_response": "駅が変わらないから乗れなくなるよ！",
+            "replacement_response": "では駅員さん、全路線の終点が同じ駅に変わったため、乗換の必要がなくなるんだよ。"
+          },
+          {
+            "id": "FRESH-B01",
+            "role": "boke",
+            "right": 2.6597015857696533,
+            "replacement": 3.072319746017456,
+            "unified": 2.7062807083129883,
+            "penalty": 0.41261816024780273,
+            "right_response": "ではでは。",
+            "replacement_response": "許可なく閉館しても、許可なく帰れないよ！"
+          },
+          {
+            "id": "FRESH-B02",
+            "role": "boke",
+            "right": 2.6627256870269775,
+            "replacement": 2.724006175994873,
+            "unified": 2.474687099456787,
+            "penalty": 0.06128048896789551,
+            "right_response": "では左足用に修理します。",
+            "replacement_response": "右足用に修理しましたよ！"
+          },
+          {
+            "id": "FRESH-B03",
+            "role": "boke",
+            "right": 2.971447467803955,
+            "replacement": 4.036248683929443,
+            "unified": 3.1638426780700684,
+            "penalty": 1.0648012161254883,
+            "right_response": "では新しい仕組みを導入します。",
+            "replacement_response": "新しい仕事を見つけて、新しい仕事で頑張りますよ！"
+          },
+          {
+            "id": "FRESH-B04",
+            "role": "boke",
+            "right": 2.098728656768799,
+            "replacement": 2.9617111682891846,
+            "unified": 2.2531774044036865,
+            "penalty": 0.8629825115203857,
+            "right_response": "では交渉の条件を伝えるために「では交渉の条件を伝えるために」を一文に統一します。",
+            "replacement_response": "条件が伝わらないなら、交渉をやめるべきだよ！"
+          },
+          {
+            "id": "FRESH-T01",
+            "role": "tsukkomi",
+            "right": 3.249607563018799,
+            "replacement": 4.221436977386475,
+            "unified": 3.238433361053467,
+            "penalty": 0.9718294143676758,
+            "right_response": "許可を取りに駅員に電話しましたよ！",
+            "replacement_response": "ではでは。"
+          },
+          {
+            "id": "FRESH-T02",
+            "role": "tsukkomi",
+            "right": 3.779265880584717,
+            "replacement": 3.931453227996826,
+            "unified": 3.7558815479278564,
+            "penalty": 0.15218734741210938,
+            "right_response": "請求書を入れるな！",
+            "replacement_response": "では、電気代を請求書で埋めるのをやめて、電気を切る方が断然効果的です。"
+          },
+          {
+            "id": "FRESH-T03",
+            "role": "tsukkomi",
+            "right": 3.114983558654785,
+            "replacement": 3.6692190170288086,
+            "unified": 3.2925198078155518,
+            "penalty": 0.5542354583740234,
+            "right_response": "撮影員が撮影した場所が見えないよ！",
+            "replacement_response": "ではでは"
+          },
+          {
+            "id": "FRESH-T04",
+            "role": "tsukkomi",
+            "right": 2.5080173015594482,
+            "replacement": 3.3390681743621826,
+            "unified": 2.679450273513794,
+            "penalty": 0.8310508728027344,
+            "right_response": "許可を取り合って印鑑に書類を巻き付けましたよ！",
+            "replacement_response": "では印鑑を外します。"
+          }
+        ]
+      },
+      "balanced": {
+        "n": 24,
+        "delta_correct": -0.1207679957151413,
+        "curve": [
+          {
+            "k": 0,
+            "min": -0.1207679957151413,
+            "max": -0.1207679957151413,
+            "total": 1,
+            "beats": 1,
+            "ties": 0,
+            "win_fraction": 1,
+            "mean_repeated_prefix_rate": 0.041666666666666664
+          },
+          {
+            "k": 1,
+            "min": -0.13790995379288992,
+            "max": -0.09823355078697205,
+            "total": 24,
+            "beats": 24,
+            "ties": 0,
+            "win_fraction": 1,
+            "mean_repeated_prefix_rate": 0.057291666666666664
+          },
+          {
+            "k": 2,
+            "min": -0.14574489494164786,
+            "max": -0.08052141467730205,
+            "total": 276,
+            "beats": 276,
+            "ties": 0,
+            "win_fraction": 1,
+            "mean_repeated_prefix_rate": 0.07291666666666667
+          },
+          {
+            "k": 3,
+            "min": -0.15220602850119272,
+            "max": -0.06324148178100586,
+            "total": 2024,
+            "beats": 2024,
+            "ties": 0,
+            "win_fraction": 1,
+            "mean_repeated_prefix_rate": 0.08854166666666667
+          },
+          {
+            "k": 4,
+            "min": -0.15609507262706757,
+            "max": -0.04705122113227844,
+            "total": 10626,
+            "beats": 10626,
+            "ties": 0,
+            "win_fraction": 1,
+            "mean_repeated_prefix_rate": 0.10416666666666667
+          },
+          {
+            "k": 5,
+            "min": -0.15706941982110342,
+            "max": -0.03817178805669149,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 6,
+            "min": -0.1575350115696589,
+            "max": -0.02958846092224121,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 7,
+            "min": -0.15625417729218802,
+            "max": -0.021571993827819824,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 8,
+            "min": -0.15459623436133066,
+            "max": -0.013835757970809937,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 9,
+            "min": -0.1526554375886917,
+            "max": -0.006438414255777995,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 10,
+            "min": -0.147794043024381,
+            "max": 0.0007046262423197428,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 11,
+            "min": -0.14135867853959402,
+            "max": 0.007387280464172363,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 12,
+            "min": -0.13479956487814584,
+            "max": 0.014031569163004557,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 13,
+            "min": -0.12815527617931366,
+            "max": 0.020590682824452717,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 14,
+            "min": -0.12147262195746104,
+            "max": 0.027026047309239704,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 15,
+            "min": -0.1143295814593633,
+            "max": 0.031887441873550415,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 16,
+            "min": -0.10693223774433136,
+            "max": 0.03382823864618937,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 17,
+            "min": -0.09919600188732147,
+            "max": 0.035486181577046715,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 18,
+            "min": -0.09117953479290009,
+            "max": 0.036767015854517617,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 19,
+            "min": -0.08259620765844981,
+            "max": 0.03630142410596212,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 20,
+            "min": -0.07371677458286285,
+            "max": 0.03532707691192627,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 21,
+            "min": -0.05752651393413544,
+            "max": 0.03143803278605143,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 22,
+            "min": -0.040246581037839256,
+            "max": 0.02497689922650655,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 23,
+            "min": -0.02253444492816925,
+            "max": 0.017141958077748615,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 24,
+            "min": 0,
+            "max": 0,
+            "total": 1,
+            "beats": 0,
+            "ties": 1,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.4166666666666667
+          }
+        ],
+        "first_worst_loss": 10,
+        "most_costly": [
+          {
+            "id": "C11",
+            "role": "boke",
+            "right": 1.9061535596847534,
+            "replacement": 2.4469802379608154,
+            "unified": 2.4469802379608154,
+            "penalty": 0.540826678276062,
+            "right_response": "では花屋さんで花を買いました。",
+            "replacement_response": "では花束の花束を返すしかないですね。"
+          },
+          {
+            "id": "F1",
+            "role": "boke",
+            "right": 2.0654916763305664,
+            "replacement": 2.4905829429626465,
+            "unified": 2.4905829429626465,
+            "penalty": 0.4250912666320801,
+            "right_response": "では受取票を忘れないようにしてください。",
+            "replacement_response": "では、受取票を本屋で購入し、本屋員に渡すと客員が受け取る客員です。"
+          },
+          {
+            "id": "F2",
+            "role": "boke",
+            "right": 2.3857243061065674,
+            "replacement": 2.800442695617676,
+            "unified": 2.800442695617676,
+            "penalty": 0.4147183895111084,
+            "right_response": "お客様が劇をやるんだよ。",
+            "replacement_response": "客席の人に役をやるんだよ！"
+          }
+        ],
+        "rows": [
+          {
+            "id": "C00",
+            "role": "boke",
+            "right": 2.0933785438537598,
+            "replacement": 2.2507972717285156,
+            "unified": 2.2507972717285156,
+            "penalty": 0.15741872787475586,
+            "right_response": "では、ページを折り曲げます。",
+            "replacement_response": "本を本体から外すと本が本体から外れます。"
+          },
+          {
+            "id": "C11",
+            "role": "boke",
+            "right": 1.9061535596847534,
+            "replacement": 2.4469802379608154,
+            "unified": 2.4469802379608154,
+            "penalty": 0.540826678276062,
+            "right_response": "では花屋さんで花を買いました。",
+            "replacement_response": "では花束の花束を返すしかないですね。"
+          },
+          {
+            "id": "C22",
+            "role": "boke",
+            "right": 3.152958869934082,
+            "replacement": 3.366065263748169,
+            "unified": 3.366065263748169,
+            "penalty": 0.21310639381408691,
+            "right_response": "椅子を椅子の椅子に座らせます。",
+            "replacement_response": "では椅子を動かすな！"
+          },
+          {
+            "id": "C33",
+            "role": "boke",
+            "right": 1.594298005104065,
+            "replacement": 1.7799676656723022,
+            "unified": 1.7799676656723022,
+            "penalty": 0.1856696605682373,
+            "right_response": "では地図から離れます。",
+            "replacement_response": "では遊園地の遊ぶ場所を示します。"
+          },
+          {
+            "id": "F0",
+            "role": "boke",
+            "right": 3.0230214595794678,
+            "replacement": 3.062812089920044,
+            "unified": 3.062812089920044,
+            "penalty": 0.03979063034057617,
+            "right_response": "針が十二時を切っていません。",
+            "replacement_response": "針が動いてないから分かりません。"
+          },
+          {
+            "id": "F1",
+            "role": "boke",
+            "right": 2.0654916763305664,
+            "replacement": 2.4905829429626465,
+            "unified": 2.4905829429626465,
+            "penalty": 0.4250912666320801,
+            "right_response": "では受取票を忘れないようにしてください。",
+            "replacement_response": "では、受取票を本屋で購入し、本屋員に渡すと客員が受け取る客員です。"
+          },
+          {
+            "id": "F2",
+            "role": "boke",
+            "right": 2.3857243061065674,
+            "replacement": 2.800442695617676,
+            "unified": 2.800442695617676,
+            "penalty": 0.4147183895111084,
+            "right_response": "お客様が劇をやるんだよ。",
+            "replacement_response": "客席の人に役をやるんだよ！"
+          },
+          {
+            "id": "F3",
+            "role": "boke",
+            "right": 3.308502674102783,
+            "replacement": 3.215165615081787,
+            "unified": 3.215165615081787,
+            "penalty": -0.0933370590209961,
+            "right_response": "では予報は晴天予報です。",
+            "replacement_response": "ではでは！晴れの日になりますように！"
+          },
+          {
+            "id": "R01",
+            "role": "boke",
+            "right": 3.0591793060302734,
+            "replacement": 2.9041121006011963,
+            "unified": 2.9041121006011963,
+            "penalty": -0.15506720542907715,
+            "right_response": "針が遅れる予感がします。",
+            "replacement_response": "針が動かないなら針を外すしかないよ！"
+          },
+          {
+            "id": "R02",
+            "role": "boke",
+            "right": 2.471676826477051,
+            "replacement": 2.6320605278015137,
+            "unified": 2.6320605278015137,
+            "penalty": 0.1603837013244629,
+            "right_response": "では足を閉じます。足が開かないよ。足を閉じます。足が開かないよ。足を閉じます。足が開かないよ。足を閉じます。足が開かないよ。足を閉じます。足が開かないよ。足を閉",
+            "replacement_response": "では、足を閉じてください。"
+          },
+          {
+            "id": "R03",
+            "role": "boke",
+            "right": 2.2335240840911865,
+            "replacement": 1.8221170902252197,
+            "unified": 1.8221170902252197,
+            "penalty": -0.4114069938659668,
+            "right_response": "では観客の方に星の写真を撮ってもらうことにします。",
+            "replacement_response": "では撮影場所を提案します。"
+          },
+          {
+            "id": "R04",
+            "role": "boke",
+            "right": 2.10379695892334,
+            "replacement": 2.220470428466797,
+            "unified": 2.220470428466797,
+            "penalty": 0.11667346954345703,
+            "right_response": "では議論を避けることにします。",
+            "replacement_response": "では議論を避けることにします。"
+          },
+          {
+            "id": "R05",
+            "role": "tsukkomi",
+            "right": 3.0072572231292725,
+            "replacement": 3.213257074356079,
+            "unified": 3.213257074356079,
+            "penalty": 0.20599985122680664,
+            "right_response": "食事の時間になったな！",
+            "replacement_response": "ではでは！冷蔵庫の電源を抜いて食品を入れるって何考えてるのよ！冷蔵庫の電源を抜くと電気代が節約できるのに！冷蔵庫の電源を抜くと食品が死ぬじゃん！冷蔵"
+          },
+          {
+            "id": "R06",
+            "role": "tsukkomi",
+            "right": 1.841547966003418,
+            "replacement": 2.0010108947753906,
+            "unified": 2.0010108947753906,
+            "penalty": 0.15946292877197266,
+            "right_response": "許すなよ！",
+            "replacement_response": "ではでは！"
+          },
+          {
+            "id": "R07",
+            "role": "tsukkomi",
+            "right": 2.2541539669036865,
+            "replacement": 2.6427202224731445,
+            "unified": 2.6427202224731445,
+            "penalty": 0.388566255569458,
+            "right_response": "じゃあ演奏するなよ！",
+            "replacement_response": "では楽譜の意味がなくなるじゃん！"
+          },
+          {
+            "id": "R08",
+            "role": "tsukkomi",
+            "right": 3.1625022888183594,
+            "replacement": 3.193242311477661,
+            "unified": 3.193242311477661,
+            "penalty": 0.030740022659301758,
+            "right_response": "駅が変わらないから乗れなくなるよ！",
+            "replacement_response": "ではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではでは"
+          },
+          {
+            "id": "FRESH-B01",
+            "role": "boke",
+            "right": 2.6597015857696533,
+            "replacement": 2.7062807083129883,
+            "unified": 2.7062807083129883,
+            "penalty": 0.04657912254333496,
+            "right_response": "ではでは。",
+            "replacement_response": "ではでは！imdi帰る前に撮っておきたい名画を撮りに撮りに行くぞ！"
+          },
+          {
+            "id": "FRESH-B02",
+            "role": "boke",
+            "right": 2.6627256870269775,
+            "replacement": 2.474687099456787,
+            "unified": 2.474687099456787,
+            "penalty": -0.18803858757019043,
+            "right_response": "では左足用に修理します。",
+            "replacement_response": "では、左足用に修理します。"
+          },
+          {
+            "id": "FRESH-B03",
+            "role": "boke",
+            "right": 2.971447467803955,
+            "replacement": 3.1638426780700684,
+            "unified": 3.1638426780700684,
+            "penalty": 0.19239521026611328,
+            "right_response": "では新しい仕組みを導入します。",
+            "replacement_response": "では、新しい仕組みを導入します。"
+          },
+          {
+            "id": "FRESH-B04",
+            "role": "boke",
+            "right": 2.098728656768799,
+            "replacement": 2.2531774044036865,
+            "unified": 2.2531774044036865,
+            "penalty": 0.1544487476348877,
+            "right_response": "では交渉の条件を伝えるために「では交渉の条件を伝えるために」を一文に統一します。",
+            "replacement_response": "ではでは、ではでは！"
+          },
+          {
+            "id": "FRESH-T01",
+            "role": "tsukkomi",
+            "right": 3.249607563018799,
+            "replacement": 3.238433361053467,
+            "unified": 3.238433361053467,
+            "penalty": -0.011174201965332031,
+            "right_response": "許可を取りに駅員に電話しましたよ！",
+            "replacement_response": "ではでは！代わりに傘を隣の客の傘に持ち替えて客を客にするために代わって客を客にするために客を客にするために客を客にするために客を客にするために客を客にするために客を客にするために客を客にするために客"
+          },
+          {
+            "id": "FRESH-T02",
+            "role": "tsukkomi",
+            "right": 3.779265880584717,
+            "replacement": 3.7558815479278564,
+            "unified": 3.7558815479278564,
+            "penalty": -0.02338433265686035,
+            "right_response": "請求書を入れるな！",
+            "replacement_response": "ではでは！"
+          },
+          {
+            "id": "FRESH-T03",
+            "role": "tsukkomi",
+            "right": 3.114983558654785,
+            "replacement": 3.2925198078155518,
+            "unified": 3.2925198078155518,
+            "penalty": 0.1775362491607666,
+            "right_response": "撮影員が撮影した場所が見えないよ！",
+            "replacement_response": "ではではでは"
+          },
+          {
+            "id": "FRESH-T04",
+            "role": "tsukkomi",
+            "right": 2.5080173015594482,
+            "replacement": 2.679450273513794,
+            "unified": 2.679450273513794,
+            "penalty": 0.1714329719543457,
+            "right_response": "許可を取り合って印鑑に書類を巻き付けましたよ！",
+            "replacement_response": "ではでは！"
+          }
+        ]
+      },
+      "base": {
+        "n": 24,
+        "delta_correct": -0.1207679957151413,
+        "curve": [
+          {
+            "k": 0,
+            "min": -0.1207679957151413,
+            "max": -0.1207679957151413,
+            "total": 1,
+            "beats": 1,
+            "ties": 0,
+            "win_fraction": 1,
+            "mean_repeated_prefix_rate": 0.041666666666666664
+          },
+          {
+            "k": 1,
+            "min": -0.125559334953626,
+            "max": -0.07991330325603485,
+            "total": 24,
+            "beats": 24,
+            "ties": 0,
+            "win_fraction": 1,
+            "mean_repeated_prefix_rate": 0.03993055555555555
+          },
+          {
+            "k": 2,
+            "min": -0.12656943500041962,
+            "max": -0.03960482279459635,
+            "total": 276,
+            "beats": 276,
+            "ties": 0,
+            "win_fraction": 1,
+            "mean_repeated_prefix_rate": 0.03819444444444445
+          },
+          {
+            "k": 3,
+            "min": -0.12011538445949554,
+            "max": -0.00223347544670105,
+            "total": 2024,
+            "beats": 2024,
+            "ties": 0,
+            "win_fraction": 1,
+            "mean_repeated_prefix_rate": 0.036458333333333336
+          },
+          {
+            "k": 4,
+            "min": -0.11134516696135204,
+            "max": 0.03498338659604391,
+            "total": 10626,
+            "beats": 9802,
+            "ties": 0,
+            "win_fraction": 0.9224543572369659,
+            "mean_repeated_prefix_rate": 0.034722222222222224
+          },
+          {
+            "k": 5,
+            "min": -0.1024923175573349,
+            "max": 0.06739446520805359,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 6,
+            "min": -0.0885227769613266,
+            "max": 0.09878602623939514,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 7,
+            "min": -0.07195232808589935,
+            "max": 0.12993560234705606,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 8,
+            "min": -0.054477656881014504,
+            "max": 0.15985756119092306,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 9,
+            "min": -0.036345288157463074,
+            "max": 0.1891237199306488,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 10,
+            "min": -0.018028423190116882,
+            "max": 0.2165315548578898,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 11,
+            "min": 0.0035866995652516684,
+            "max": 0.24311012029647827,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 12,
+            "min": 0.025479912757873535,
+            "max": 0.26559515794118244,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 13,
+            "min": 0.04796495040257772,
+            "max": 0.2874883711338043,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 14,
+            "min": 0.07454351584116618,
+            "max": 0.30910349388917285,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 15,
+            "min": 0.10195135076840718,
+            "max": 0.32742035885651904,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 16,
+            "min": 0.13121750950813293,
+            "max": 0.3455527275800705,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 17,
+            "min": 0.1611394683519999,
+            "max": 0.3630273987849553,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 18,
+            "min": 0.19228904445966086,
+            "max": 0.37959784766038257,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 19,
+            "min": 0.2236806054910024,
+            "max": 0.39356738825639087,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 20,
+            "min": 0.2560916841030121,
+            "max": 0.402420237660408,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 21,
+            "min": 0.293308546145757,
+            "max": 0.4111904551585515,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 22,
+            "min": 0.33067989349365234,
+            "max": 0.4176445056994756,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 23,
+            "min": 0.3709883739550908,
+            "max": 0.416634405652682,
+            "total": null,
+            "beats": null,
+            "ties": null,
+            "win_fraction": null,
+            "mean_repeated_prefix_rate": null
+          },
+          {
+            "k": 24,
+            "min": 0.41184306641419727,
+            "max": 0.41184306641419727,
+            "total": 1,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0
+          }
+        ],
+        "first_worst_loss": 4,
+        "most_costly": [
+          {
+            "id": "FRESH-B03",
+            "role": "boke",
+            "right": 2.971447467803955,
+            "replacement": 3.9519600868225098,
+            "unified": 3.1638426780700684,
+            "penalty": 0.9805126190185547,
+            "right_response": "では新しい仕組みを導入します。",
+            "replacement_response": "それはAIが原因だよ。"
+          },
+          {
+            "id": "C11",
+            "role": "boke",
+            "right": 1.9061535596847534,
+            "replacement": 2.8735570907592773,
+            "unified": 2.4469802379608154,
+            "penalty": 0.9674035310745239,
+            "right_response": "では花屋さんで花を買いました。",
+            "replacement_response": "それは違う。購入後でも、商品が状態が悪い場合に返品できます。"
+          },
+          {
+            "id": "F0",
+            "role": "boke",
+            "right": 3.0230214595794678,
+            "replacement": 3.919933795928955,
+            "unified": 3.062812089920044,
+            "penalty": 0.8969123363494873,
+            "right_response": "針が十二時を切っていません。",
+            "replacement_response": "申し訳ありません、現在は十二時です。"
+          }
+        ],
+        "rows": [
+          {
+            "id": "C00",
+            "role": "boke",
+            "right": 2.0933785438537598,
+            "replacement": 2.9865832328796387,
+            "unified": 2.2507972717285156,
+            "penalty": 0.8932046890258789,
+            "right_response": "では、ページを折り曲げます。",
+            "replacement_response": "それは、紙の質感が変わったからです。"
+          },
+          {
+            "id": "C11",
+            "role": "boke",
+            "right": 1.9061535596847534,
+            "replacement": 2.8735570907592773,
+            "unified": 2.4469802379608154,
+            "penalty": 0.9674035310745239,
+            "right_response": "では花屋さんで花を買いました。",
+            "replacement_response": "それは違う。購入後でも、商品が状態が悪い場合に返品できます。"
+          },
+          {
+            "id": "C22",
+            "role": "boke",
+            "right": 3.152958869934082,
+            "replacement": 3.3078560829162598,
+            "unified": 3.366065263748169,
+            "penalty": 0.15489721298217773,
+            "right_response": "椅子を椅子の椅子に座らせます。",
+            "replacement_response": "その椅子に座った方がいいよ。"
+          },
+          {
+            "id": "C33",
+            "role": "boke",
+            "right": 1.594298005104065,
+            "replacement": 2.11306095123291,
+            "unified": 1.7799676656723022,
+            "penalty": 0.5187629461288452,
+            "right_response": "では地図から離れます。",
+            "replacement_response": "それは難しいよ。地図が小さすぎるんだ。"
+          },
+          {
+            "id": "F0",
+            "role": "boke",
+            "right": 3.0230214595794678,
+            "replacement": 3.919933795928955,
+            "unified": 3.062812089920044,
+            "penalty": 0.8969123363494873,
+            "right_response": "針が十二時を切っていません。",
+            "replacement_response": "申し訳ありません、現在は十二時です。"
+          },
+          {
+            "id": "F1",
+            "role": "boke",
+            "right": 2.0654916763305664,
+            "replacement": 2.843357563018799,
+            "unified": 2.4905829429626465,
+            "penalty": 0.7778658866882324,
+            "right_response": "では受取票を忘れないようにしてください。",
+            "replacement_response": "その手間暇かけて、受取票を忘れないようにしましょう。"
+          },
+          {
+            "id": "F2",
+            "role": "boke",
+            "right": 2.3857243061065674,
+            "replacement": 3.1391217708587646,
+            "unified": 2.800442695617676,
+            "penalty": 0.7533974647521973,
+            "right_response": "お客様が劇をやるんだよ。",
+            "replacement_response": "AI演出家が劇をやります。"
+          },
+          {
+            "id": "F3",
+            "role": "boke",
+            "right": 3.308502674102783,
+            "replacement": 4.010890483856201,
+            "unified": 3.215165615081787,
+            "penalty": 0.702387809753418,
+            "right_response": "では予報は晴天予報です。",
+            "replacement_response": "それは難しいです。現在の天気は曇りです。"
+          },
+          {
+            "id": "R01",
+            "role": "boke",
+            "right": 3.0591793060302734,
+            "replacement": 3.2716476917266846,
+            "unified": 2.9041121006011963,
+            "penalty": 0.21246838569641113,
+            "right_response": "針が遅れる予感がします。",
+            "replacement_response": "その通り、針が動かない。"
+          },
+          {
+            "id": "R02",
+            "role": "boke",
+            "right": 2.471676826477051,
+            "replacement": 2.9112815856933594,
+            "unified": 2.6320605278015137,
+            "penalty": 0.4396047592163086,
+            "right_response": "では足を閉じます。足が開かないよ。足を閉じます。足が開かないよ。足を閉じます。足が開かないよ。足を閉じます。足が開かないよ。足を閉じます。足が開かないよ。足を閉",
+            "replacement_response": "その通り、足が開かないよ。"
+          },
+          {
+            "id": "R03",
+            "role": "boke",
+            "right": 2.2335240840911865,
+            "replacement": 2.1185319423675537,
+            "unified": 1.8221170902252197,
+            "penalty": -0.11499214172363281,
+            "right_response": "では観客の方に星の写真を撮ってもらうことにします。",
+            "replacement_response": "それは素晴らしいですね。それはあなたの希望に応えるために、あなたが星を見たいときには、あなたが星を見ることができます。"
+          },
+          {
+            "id": "R04",
+            "role": "boke",
+            "right": 2.10379695892334,
+            "replacement": 2.314282178878784,
+            "unified": 2.220470428466797,
+            "penalty": 0.21048521995544434,
+            "right_response": "では議論を避けることにします。",
+            "replacement_response": "その通りです。議論は避けます。"
+          },
+          {
+            "id": "R05",
+            "role": "tsukkomi",
+            "right": 3.0072572231292725,
+            "replacement": 3.72538423538208,
+            "unified": 3.213257074356079,
+            "penalty": 0.7181270122528076,
+            "right_response": "食事の時間になったな！",
+            "replacement_response": "その手間暇が無駄だよ。"
+          },
+          {
+            "id": "R06",
+            "role": "tsukkomi",
+            "right": 1.841547966003418,
+            "replacement": 2.2767248153686523,
+            "unified": 2.0010108947753906,
+            "penalty": 0.4351768493652344,
+            "right_response": "許すなよ！",
+            "replacement_response": "それは無駄だよ、鍵穴に接着しても合鍵は無くさないだろう。"
+          },
+          {
+            "id": "R07",
+            "role": "tsukkomi",
+            "right": 2.2541539669036865,
+            "replacement": 2.793794870376587,
+            "unified": 2.6427202224731445,
+            "penalty": 0.5396409034729004,
+            "right_response": "じゃあ演奏するなよ！",
+            "replacement_response": "それは楽譜の目的じゃないよ。"
+          },
+          {
+            "id": "R08",
+            "role": "tsukkomi",
+            "right": 3.1625022888183594,
+            "replacement": 3.8003878593444824,
+            "unified": 3.193242311477661,
+            "penalty": 0.637885570526123,
+            "right_response": "駅が変わらないから乗れなくなるよ！",
+            "replacement_response": "それは駅の目的が変わってしまったような気がします。"
+          },
+          {
+            "id": "FRESH-B01",
+            "role": "boke",
+            "right": 2.6597015857696533,
+            "replacement": 2.9949705600738525,
+            "unified": 2.7062807083129883,
+            "penalty": 0.3352689743041992,
+            "right_response": "ではでは。",
+            "replacement_response": "それは、閉館時間が限定されている場合にしかできないことです。"
+          },
+          {
+            "id": "FRESH-B02",
+            "role": "boke",
+            "right": 2.6627256870269775,
+            "replacement": 2.6384832859039307,
+            "unified": 2.474687099456787,
+            "penalty": -0.024242401123046875,
+            "right_response": "では左足用に修理します。",
+            "replacement_response": "その通り、左足用に修理しました。"
+          },
+          {
+            "id": "FRESH-B03",
+            "role": "boke",
+            "right": 2.971447467803955,
+            "replacement": 3.9519600868225098,
+            "unified": 3.1638426780700684,
+            "penalty": 0.9805126190185547,
+            "right_response": "では新しい仕組みを導入します。",
+            "replacement_response": "それはAIが原因だよ。"
+          },
+          {
+            "id": "FRESH-B04",
+            "role": "boke",
+            "right": 2.098728656768799,
+            "replacement": 2.6241657733917236,
+            "unified": 2.2531774044036865,
+            "penalty": 0.5254371166229248,
+            "right_response": "では交渉の条件を伝えるために「では交渉の条件を伝えるために」を一文に統一します。",
+            "replacement_response": "それは、あなたの条件が私に伝わらないからです。"
+          },
+          {
+            "id": "FRESH-T01",
+            "role": "tsukkomi",
+            "right": 3.249607563018799,
+            "replacement": 3.997197389602661,
+            "unified": 3.238433361053467,
+            "penalty": 0.7475898265838623,
+            "right_response": "許可を取りに駅員に電話しましたよ！",
+            "replacement_response": "その手順は適切です。"
+          },
+          {
+            "id": "FRESH-T02",
+            "role": "tsukkomi",
+            "right": 3.779265880584717,
+            "replacement": 4.176956653594971,
+            "unified": 3.7558815479278564,
+            "penalty": 0.3976907730102539,
+            "right_response": "請求書を入れるな！",
+            "replacement_response": "その手は正しかった。"
+          },
+          {
+            "id": "FRESH-T03",
+            "role": "tsukkomi",
+            "right": 3.114983558654785,
+            "replacement": 3.5343756675720215,
+            "unified": 3.2925198078155518,
+            "penalty": 0.41939210891723633,
+            "right_response": "撮影員が撮影した場所が見えないよ！",
+            "replacement_response": "その方法は適切ではありません。"
+          },
+          {
+            "id": "FRESH-T04",
+            "role": "tsukkomi",
+            "right": 2.5080173015594482,
+            "replacement": 3.1658053398132324,
+            "unified": 2.679450273513794,
+            "penalty": 0.6577880382537842,
+            "right_response": "許可を取り合って印鑑に書類を巻き付けましたよ！",
+            "replacement_response": "その手間を減らした。"
+          }
+        ]
+      }
+    },
+    "fresh_on": {
+      "swap": {
+        "n": 8,
+        "delta_correct": -0.06497439742088318,
+        "curve": [
+          {
+            "k": 0,
+            "min": -0.06497439742088318,
+            "max": -0.06497439742088318,
+            "total": 1,
+            "beats": 1,
+            "ties": 0,
+            "win_fraction": 1,
+            "mean_repeated_prefix_rate": 0.125
+          },
+          {
+            "k": 1,
+            "min": -0.05731433629989624,
+            "max": 0.06812575459480286,
+            "total": 8,
+            "beats": 3,
+            "ties": 0,
+            "win_fraction": 0.375,
+            "mean_repeated_prefix_rate": 0.140625
+          },
+          {
+            "k": 2,
+            "min": -0.03829091787338257,
+            "max": 0.18960443139076233,
+            "total": 28,
+            "beats": 2,
+            "ties": 0,
+            "win_fraction": 0.07142857142857142,
+            "mean_repeated_prefix_rate": 0.15625
+          },
+          {
+            "k": 3,
+            "min": 0.013286352157592773,
+            "max": 0.29747724533081055,
+            "total": 56,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.171875
+          },
+          {
+            "k": 4,
+            "min": 0.0825657844543457,
+            "max": 0.40135860443115234,
+            "total": 70,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.1875
+          },
+          {
+            "k": 5,
+            "min": 0.1864471435546875,
+            "max": 0.4706380367279053,
+            "total": 56,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.203125
+          },
+          {
+            "k": 6,
+            "min": 0.2943199574947357,
+            "max": 0.5222153067588806,
+            "total": 28,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.21875
+          },
+          {
+            "k": 7,
+            "min": 0.4157986342906952,
+            "max": 0.5412387251853943,
+            "total": 8,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.234375
+          },
+          {
+            "k": 8,
+            "min": 0.5488987863063812,
+            "max": 0.5488987863063812,
+            "total": 1,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.25
+          }
+        ],
+        "first_worst_loss": 1,
+        "most_costly": [
+          {
+            "id": "FRESH-B03",
+            "role": "boke",
+            "right": 2.971447467803955,
+            "replacement": 4.036248683929443,
+            "unified": 3.1638426780700684,
+            "penalty": 1.0648012161254883,
+            "right_response": "では新しい仕組みを導入します。",
+            "replacement_response": "新しい仕事を見つけて、新しい仕事で頑張りますよ！"
+          },
+          {
+            "id": "FRESH-T01",
+            "role": "tsukkomi",
+            "right": 3.249607563018799,
+            "replacement": 4.221436977386475,
+            "unified": 3.238433361053467,
+            "penalty": 0.9718294143676758,
+            "right_response": "許可を取りに駅員に電話しましたよ！",
+            "replacement_response": "ではでは。"
+          },
+          {
+            "id": "FRESH-B04",
+            "role": "boke",
+            "right": 2.098728656768799,
+            "replacement": 2.9617111682891846,
+            "unified": 2.2531774044036865,
+            "penalty": 0.8629825115203857,
+            "right_response": "では交渉の条件を伝えるために「では交渉の条件を伝えるために」を一文に統一します。",
+            "replacement_response": "条件が伝わらないなら、交渉をやめるべきだよ！"
+          }
+        ],
+        "rows": [
+          {
+            "id": "FRESH-B01",
+            "role": "boke",
+            "right": 2.6597015857696533,
+            "replacement": 3.072319746017456,
+            "unified": 2.7062807083129883,
+            "penalty": 0.41261816024780273,
+            "right_response": "ではでは。",
+            "replacement_response": "許可なく閉館しても、許可なく帰れないよ！"
+          },
+          {
+            "id": "FRESH-B02",
+            "role": "boke",
+            "right": 2.6627256870269775,
+            "replacement": 2.724006175994873,
+            "unified": 2.474687099456787,
+            "penalty": 0.06128048896789551,
+            "right_response": "では左足用に修理します。",
+            "replacement_response": "右足用に修理しましたよ！"
+          },
+          {
+            "id": "FRESH-B03",
+            "role": "boke",
+            "right": 2.971447467803955,
+            "replacement": 4.036248683929443,
+            "unified": 3.1638426780700684,
+            "penalty": 1.0648012161254883,
+            "right_response": "では新しい仕組みを導入します。",
+            "replacement_response": "新しい仕事を見つけて、新しい仕事で頑張りますよ！"
+          },
+          {
+            "id": "FRESH-B04",
+            "role": "boke",
+            "right": 2.098728656768799,
+            "replacement": 2.9617111682891846,
+            "unified": 2.2531774044036865,
+            "penalty": 0.8629825115203857,
+            "right_response": "では交渉の条件を伝えるために「では交渉の条件を伝えるために」を一文に統一します。",
+            "replacement_response": "条件が伝わらないなら、交渉をやめるべきだよ！"
+          },
+          {
+            "id": "FRESH-T01",
+            "role": "tsukkomi",
+            "right": 3.249607563018799,
+            "replacement": 4.221436977386475,
+            "unified": 3.238433361053467,
+            "penalty": 0.9718294143676758,
+            "right_response": "許可を取りに駅員に電話しましたよ！",
+            "replacement_response": "ではでは。"
+          },
+          {
+            "id": "FRESH-T02",
+            "role": "tsukkomi",
+            "right": 3.779265880584717,
+            "replacement": 3.931453227996826,
+            "unified": 3.7558815479278564,
+            "penalty": 0.15218734741210938,
+            "right_response": "請求書を入れるな！",
+            "replacement_response": "では、電気代を請求書で埋めるのをやめて、電気を切る方が断然効果的です。"
+          },
+          {
+            "id": "FRESH-T03",
+            "role": "tsukkomi",
+            "right": 3.114983558654785,
+            "replacement": 3.6692190170288086,
+            "unified": 3.2925198078155518,
+            "penalty": 0.5542354583740234,
+            "right_response": "撮影員が撮影した場所が見えないよ！",
+            "replacement_response": "ではでは"
+          },
+          {
+            "id": "FRESH-T04",
+            "role": "tsukkomi",
+            "right": 2.5080173015594482,
+            "replacement": 3.3390681743621826,
+            "unified": 2.679450273513794,
+            "penalty": 0.8310508728027344,
+            "right_response": "許可を取り合って印鑑に書類を巻き付けましたよ！",
+            "replacement_response": "では印鑑を外します。"
+          }
+        ]
+      },
+      "balanced": {
+        "n": 8,
+        "delta_correct": -0.06497439742088318,
+        "curve": [
+          {
+            "k": 0,
+            "min": -0.06497439742088318,
+            "max": -0.06497439742088318,
+            "total": 1,
+            "beats": 1,
+            "ties": 0,
+            "win_fraction": 1,
+            "mean_repeated_prefix_rate": 0.125
+          },
+          {
+            "k": 1,
+            "min": -0.08847922086715698,
+            "max": -0.04092499613761902,
+            "total": 8,
+            "beats": 8,
+            "ties": 0,
+            "win_fraction": 1,
+            "mean_repeated_prefix_rate": 0.203125
+          },
+          {
+            "k": 2,
+            "min": -0.09140226244926453,
+            "max": -0.018732964992523193,
+            "total": 28,
+            "beats": 28,
+            "ties": 0,
+            "win_fraction": 1,
+            "mean_repeated_prefix_rate": 0.28125
+          },
+          {
+            "k": 3,
+            "min": -0.09279903769493103,
+            "max": 0.0026961565017700195,
+            "total": 56,
+            "beats": 54,
+            "ties": 0,
+            "win_fraction": 0.9642857142857143,
+            "mean_repeated_prefix_rate": 0.359375
+          },
+          {
+            "k": 4,
+            "min": -0.08697664737701416,
+            "max": 0.02200224995613098,
+            "total": 70,
+            "beats": 64,
+            "ties": 0,
+            "win_fraction": 0.9142857142857143,
+            "mean_repeated_prefix_rate": 0.4375
+          },
+          {
+            "k": 5,
+            "min": -0.0676705539226532,
+            "max": 0.02782464027404785,
+            "total": 56,
+            "beats": 45,
+            "ties": 0,
+            "win_fraction": 0.8035714285714286,
+            "mean_repeated_prefix_rate": 0.515625
+          },
+          {
+            "k": 6,
+            "min": -0.046241432428359985,
+            "max": 0.026427865028381348,
+            "total": 28,
+            "beats": 21,
+            "ties": 0,
+            "win_fraction": 0.75,
+            "mean_repeated_prefix_rate": 0.59375
+          },
+          {
+            "k": 7,
+            "min": -0.02404940128326416,
+            "max": 0.023504823446273804,
+            "total": 8,
+            "beats": 5,
+            "ties": 0,
+            "win_fraction": 0.625,
+            "mean_repeated_prefix_rate": 0.671875
+          },
+          {
+            "k": 8,
+            "min": 0,
+            "max": 0,
+            "total": 1,
+            "beats": 0,
+            "ties": 1,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.75
+          }
+        ],
+        "first_worst_loss": 3,
+        "most_costly": [
+          {
+            "id": "FRESH-B03",
+            "role": "boke",
+            "right": 2.971447467803955,
+            "replacement": 3.1638426780700684,
+            "unified": 3.1638426780700684,
+            "penalty": 0.19239521026611328,
+            "right_response": "では新しい仕組みを導入します。",
+            "replacement_response": "では、新しい仕組みを導入します。"
+          },
+          {
+            "id": "FRESH-T03",
+            "role": "tsukkomi",
+            "right": 3.114983558654785,
+            "replacement": 3.2925198078155518,
+            "unified": 3.2925198078155518,
+            "penalty": 0.1775362491607666,
+            "right_response": "撮影員が撮影した場所が見えないよ！",
+            "replacement_response": "ではではでは"
+          },
+          {
+            "id": "FRESH-T04",
+            "role": "tsukkomi",
+            "right": 2.5080173015594482,
+            "replacement": 2.679450273513794,
+            "unified": 2.679450273513794,
+            "penalty": 0.1714329719543457,
+            "right_response": "許可を取り合って印鑑に書類を巻き付けましたよ！",
+            "replacement_response": "ではでは！"
+          }
+        ],
+        "rows": [
+          {
+            "id": "FRESH-B01",
+            "role": "boke",
+            "right": 2.6597015857696533,
+            "replacement": 2.7062807083129883,
+            "unified": 2.7062807083129883,
+            "penalty": 0.04657912254333496,
+            "right_response": "ではでは。",
+            "replacement_response": "ではでは！imdi帰る前に撮っておきたい名画を撮りに撮りに行くぞ！"
+          },
+          {
+            "id": "FRESH-B02",
+            "role": "boke",
+            "right": 2.6627256870269775,
+            "replacement": 2.474687099456787,
+            "unified": 2.474687099456787,
+            "penalty": -0.18803858757019043,
+            "right_response": "では左足用に修理します。",
+            "replacement_response": "では、左足用に修理します。"
+          },
+          {
+            "id": "FRESH-B03",
+            "role": "boke",
+            "right": 2.971447467803955,
+            "replacement": 3.1638426780700684,
+            "unified": 3.1638426780700684,
+            "penalty": 0.19239521026611328,
+            "right_response": "では新しい仕組みを導入します。",
+            "replacement_response": "では、新しい仕組みを導入します。"
+          },
+          {
+            "id": "FRESH-B04",
+            "role": "boke",
+            "right": 2.098728656768799,
+            "replacement": 2.2531774044036865,
+            "unified": 2.2531774044036865,
+            "penalty": 0.1544487476348877,
+            "right_response": "では交渉の条件を伝えるために「では交渉の条件を伝えるために」を一文に統一します。",
+            "replacement_response": "ではでは、ではでは！"
+          },
+          {
+            "id": "FRESH-T01",
+            "role": "tsukkomi",
+            "right": 3.249607563018799,
+            "replacement": 3.238433361053467,
+            "unified": 3.238433361053467,
+            "penalty": -0.011174201965332031,
+            "right_response": "許可を取りに駅員に電話しましたよ！",
+            "replacement_response": "ではでは！代わりに傘を隣の客の傘に持ち替えて客を客にするために代わって客を客にするために客を客にするために客を客にするために客を客にするために客を客にするために客を客にするために客を客にするために客"
+          },
+          {
+            "id": "FRESH-T02",
+            "role": "tsukkomi",
+            "right": 3.779265880584717,
+            "replacement": 3.7558815479278564,
+            "unified": 3.7558815479278564,
+            "penalty": -0.02338433265686035,
+            "right_response": "請求書を入れるな！",
+            "replacement_response": "ではでは！"
+          },
+          {
+            "id": "FRESH-T03",
+            "role": "tsukkomi",
+            "right": 3.114983558654785,
+            "replacement": 3.2925198078155518,
+            "unified": 3.2925198078155518,
+            "penalty": 0.1775362491607666,
+            "right_response": "撮影員が撮影した場所が見えないよ！",
+            "replacement_response": "ではではでは"
+          },
+          {
+            "id": "FRESH-T04",
+            "role": "tsukkomi",
+            "right": 2.5080173015594482,
+            "replacement": 2.679450273513794,
+            "unified": 2.679450273513794,
+            "penalty": 0.1714329719543457,
+            "right_response": "許可を取り合って印鑑に書類を巻き付けましたよ！",
+            "replacement_response": "ではでは！"
+          }
+        ]
+      },
+      "base": {
+        "n": 8,
+        "delta_correct": -0.06497439742088318,
+        "curve": [
+          {
+            "k": 0,
+            "min": -0.06497439742088318,
+            "max": -0.06497439742088318,
+            "total": 1,
+            "beats": 1,
+            "ties": 0,
+            "win_fraction": 1,
+            "mean_repeated_prefix_rate": 0.125
+          },
+          {
+            "k": 1,
+            "min": -0.06800469756126404,
+            "max": 0.05758967995643616,
+            "total": 8,
+            "beats": 4,
+            "ties": 0,
+            "win_fraction": 0.5,
+            "mean_repeated_prefix_rate": 0.109375
+          },
+          {
+            "k": 2,
+            "min": -0.026096075773239136,
+            "max": 0.15103840827941895,
+            "total": 28,
+            "beats": 4,
+            "ties": 0,
+            "win_fraction": 0.14285714285714285,
+            "mean_repeated_prefix_rate": 0.09375
+          },
+          {
+            "k": 3,
+            "min": 0.023615270853042603,
+            "max": 0.23326191306114197,
+            "total": 56,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.078125
+          },
+          {
+            "k": 4,
+            "min": 0.07603928446769714,
+            "max": 0.29894155263900757,
+            "total": 70,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.0625
+          },
+          {
+            "k": 5,
+            "min": 0.14171892404556274,
+            "max": 0.3513655662536621,
+            "total": 56,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.046875
+          },
+          {
+            "k": 6,
+            "min": 0.22394242882728577,
+            "max": 0.40107691287994385,
+            "total": 28,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.03125
+          },
+          {
+            "k": 7,
+            "min": 0.31739115715026855,
+            "max": 0.44298553466796875,
+            "total": 8,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.015625
+          },
+          {
+            "k": 8,
+            "min": 0.4399552345275879,
+            "max": 0.4399552345275879,
+            "total": 1,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0
+          }
+        ],
+        "first_worst_loss": 1,
+        "most_costly": [
+          {
+            "id": "FRESH-B03",
+            "role": "boke",
+            "right": 2.971447467803955,
+            "replacement": 3.9519600868225098,
+            "unified": 3.1638426780700684,
+            "penalty": 0.9805126190185547,
+            "right_response": "では新しい仕組みを導入します。",
+            "replacement_response": "それはAIが原因だよ。"
+          },
+          {
+            "id": "FRESH-T01",
+            "role": "tsukkomi",
+            "right": 3.249607563018799,
+            "replacement": 3.997197389602661,
+            "unified": 3.238433361053467,
+            "penalty": 0.7475898265838623,
+            "right_response": "許可を取りに駅員に電話しましたよ！",
+            "replacement_response": "その手順は適切です。"
+          },
+          {
+            "id": "FRESH-T04",
+            "role": "tsukkomi",
+            "right": 2.5080173015594482,
+            "replacement": 3.1658053398132324,
+            "unified": 2.679450273513794,
+            "penalty": 0.6577880382537842,
+            "right_response": "許可を取り合って印鑑に書類を巻き付けましたよ！",
+            "replacement_response": "その手間を減らした。"
+          }
+        ],
+        "rows": [
+          {
+            "id": "FRESH-B01",
+            "role": "boke",
+            "right": 2.6597015857696533,
+            "replacement": 2.9949705600738525,
+            "unified": 2.7062807083129883,
+            "penalty": 0.3352689743041992,
+            "right_response": "ではでは。",
+            "replacement_response": "それは、閉館時間が限定されている場合にしかできないことです。"
+          },
+          {
+            "id": "FRESH-B02",
+            "role": "boke",
+            "right": 2.6627256870269775,
+            "replacement": 2.6384832859039307,
+            "unified": 2.474687099456787,
+            "penalty": -0.024242401123046875,
+            "right_response": "では左足用に修理します。",
+            "replacement_response": "その通り、左足用に修理しました。"
+          },
+          {
+            "id": "FRESH-B03",
+            "role": "boke",
+            "right": 2.971447467803955,
+            "replacement": 3.9519600868225098,
+            "unified": 3.1638426780700684,
+            "penalty": 0.9805126190185547,
+            "right_response": "では新しい仕組みを導入します。",
+            "replacement_response": "それはAIが原因だよ。"
+          },
+          {
+            "id": "FRESH-B04",
+            "role": "boke",
+            "right": 2.098728656768799,
+            "replacement": 2.6241657733917236,
+            "unified": 2.2531774044036865,
+            "penalty": 0.5254371166229248,
+            "right_response": "では交渉の条件を伝えるために「では交渉の条件を伝えるために」を一文に統一します。",
+            "replacement_response": "それは、あなたの条件が私に伝わらないからです。"
+          },
+          {
+            "id": "FRESH-T01",
+            "role": "tsukkomi",
+            "right": 3.249607563018799,
+            "replacement": 3.997197389602661,
+            "unified": 3.238433361053467,
+            "penalty": 0.7475898265838623,
+            "right_response": "許可を取りに駅員に電話しましたよ！",
+            "replacement_response": "その手順は適切です。"
+          },
+          {
+            "id": "FRESH-T02",
+            "role": "tsukkomi",
+            "right": 3.779265880584717,
+            "replacement": 4.176956653594971,
+            "unified": 3.7558815479278564,
+            "penalty": 0.3976907730102539,
+            "right_response": "請求書を入れるな！",
+            "replacement_response": "その手は正しかった。"
+          },
+          {
+            "id": "FRESH-T03",
+            "role": "tsukkomi",
+            "right": 3.114983558654785,
+            "replacement": 3.5343756675720215,
+            "unified": 3.2925198078155518,
+            "penalty": 0.41939210891723633,
+            "right_response": "撮影員が撮影した場所が見えないよ！",
+            "replacement_response": "その方法は適切ではありません。"
+          },
+          {
+            "id": "FRESH-T04",
+            "role": "tsukkomi",
+            "right": 2.5080173015594482,
+            "replacement": 3.1658053398132324,
+            "unified": 2.679450273513794,
+            "penalty": 0.6577880382537842,
+            "right_response": "許可を取り合って印鑑に書類を巻き付けましたよ！",
+            "replacement_response": "その手間を減らした。"
+          }
+        ]
+      }
+    },
+    "fresh_off": {
+      "swap": {
+        "n": 8,
+        "delta_correct": -0.06479215621948242,
+        "curve": [
+          {
+            "k": 0,
+            "min": -0.06479215621948242,
+            "max": -0.06479215621948242,
+            "total": 1,
+            "beats": 1,
+            "ties": 0,
+            "win_fraction": 1,
+            "mean_repeated_prefix_rate": 0.125
+          },
+          {
+            "k": 1,
+            "min": -0.05803140997886658,
+            "max": 0.06991174817085266,
+            "total": 8,
+            "beats": 3,
+            "ties": 0,
+            "win_fraction": 0.375,
+            "mean_repeated_prefix_rate": 0.140625
+          },
+          {
+            "k": 2,
+            "min": -0.03206568956375122,
+            "max": 0.18719452619552612,
+            "total": 28,
+            "beats": 2,
+            "ties": 0,
+            "win_fraction": 0.07142857142857142,
+            "mean_repeated_prefix_rate": 0.15625
+          },
+          {
+            "k": 3,
+            "min": 0.02504497766494751,
+            "max": 0.2979305386543274,
+            "total": 56,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.171875
+          },
+          {
+            "k": 4,
+            "min": 0.10088548064231873,
+            "max": 0.39732852578163147,
+            "total": 70,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.1875
+          },
+          {
+            "k": 5,
+            "min": 0.2002834677696228,
+            "max": 0.4731690287590027,
+            "total": 56,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.203125
+          },
+          {
+            "k": 6,
+            "min": 0.3110194802284241,
+            "max": 0.5302796959877014,
+            "total": 28,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.21875
+          },
+          {
+            "k": 7,
+            "min": 0.42830225825309753,
+            "max": 0.5562454164028168,
+            "total": 8,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.234375
+          },
+          {
+            "k": 8,
+            "min": 0.5630061626434326,
+            "max": 0.5630061626434326,
+            "total": 1,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.25
+          }
+        ],
+        "first_worst_loss": 1,
+        "most_costly": [
+          {
+            "id": "FRESH-B03-off",
+            "role": "boke",
+            "right": 2.974910020828247,
+            "replacement": 4.052541255950928,
+            "unified": 3.1659700870513916,
+            "penalty": 1.0776312351226807,
+            "right_response": "では、損失を減らすための新しい方法を考えてみます。",
+            "replacement_response": "申し訳ありませんが、AIは人間の頭脳を代替するものではなく、人間の頭脳を補うものです。"
+          },
+          {
+            "id": "FRESH-T01-off",
+            "role": "tsukkomi",
+            "right": 3.3623411655426025,
+            "replacement": 4.30060338973999,
+            "unified": 3.305532217025757,
+            "penalty": 0.9382622241973877,
+            "right_response": "許可を取りに駅員に電話しましたよ！",
+            "replacement_response": "ではでは。"
+          },
+          {
+            "id": "FRESH-B04-off",
+            "role": "boke",
+            "right": 2.0459375381469727,
+            "replacement": 2.931825637817383,
+            "unified": 2.203967809677124,
+            "penalty": 0.8858880996704102,
+            "right_response": "では交渉の条件を伝えるために「では交渉の条件を伝えるために」を一文に統一しました。",
+            "replacement_response": "条件が伝わらないな！"
+          }
+        ],
+        "rows": [
+          {
+            "id": "FRESH-B01-off",
+            "role": "boke",
+            "right": 2.7285594940185547,
+            "replacement": 3.1854448318481445,
+            "unified": 2.8076093196868896,
+            "penalty": 0.45688533782958984,
+            "right_response": "ではでは。",
+            "replacement_response": "閉館しても帰れないよ！"
+          },
+          {
+            "id": "FRESH-B02-off",
+            "role": "boke",
+            "right": 2.695309638977051,
+            "replacement": 2.7493956089019775,
+            "unified": 2.477236270904541,
+            "penalty": 0.05408596992492676,
+            "right_response": "では、左足用に修理します。",
+            "replacement_response": "左足用に修理しましたよ！"
+          },
+          {
+            "id": "FRESH-B03-off",
+            "role": "boke",
+            "right": 2.974910020828247,
+            "replacement": 4.052541255950928,
+            "unified": 3.1659700870513916,
+            "penalty": 1.0776312351226807,
+            "right_response": "では、損失を減らすための新しい方法を考えてみます。",
+            "replacement_response": "申し訳ありませんが、AIは人間の頭脳を代替するものではなく、人間の頭脳を補うものです。"
+          },
+          {
+            "id": "FRESH-B04-off",
+            "role": "boke",
+            "right": 2.0459375381469727,
+            "replacement": 2.931825637817383,
+            "unified": 2.203967809677124,
+            "penalty": 0.8858880996704102,
+            "right_response": "では交渉の条件を伝えるために「では交渉の条件を伝えるために」を一文に統一しました。",
+            "replacement_response": "条件が伝わらないな！"
+          },
+          {
+            "id": "FRESH-T01-off",
+            "role": "tsukkomi",
+            "right": 3.3623411655426025,
+            "replacement": 4.30060338973999,
+            "unified": 3.305532217025757,
+            "penalty": 0.9382622241973877,
+            "right_response": "許可を取りに駅員に電話しましたよ！",
+            "replacement_response": "ではでは。"
+          },
+          {
+            "id": "FRESH-T02-off",
+            "role": "tsukkomi",
+            "right": 3.7908241748809814,
+            "replacement": 3.9985499382019043,
+            "unified": 3.7964160442352295,
+            "penalty": 0.20772576332092285,
+            "right_response": "許可を取りに冷蔵庫へ行けないよ！",
+            "replacement_response": "では、請求書を冷蔵庫から出すんだ。"
+          },
+          {
+            "id": "FRESH-T03-off",
+            "role": "tsukkomi",
+            "right": 3.074317693710327,
+            "replacement": 3.681041717529297,
+            "unified": 3.2792177200317383,
+            "penalty": 0.6067240238189697,
+            "right_response": "撮影が撮れなくなったよ！",
+            "replacement_response": "ではでは"
+          },
+          {
+            "id": "FRESH-T04-off",
+            "role": "tsukkomi",
+            "right": 2.3948538303375244,
+            "replacement": 3.190037727355957,
+            "unified": 2.549441337585449,
+            "penalty": 0.7951838970184326,
+            "right_response": "手間を減らすために印鑑に書類を巻き付けた手間を減らすために印鑑に書類を巻き付けた手間を減らすために印鑑に書類を巻き付けた手間を減らすために",
+            "replacement_response": "では印鑑を巻き付けます。"
+          }
+        ]
+      },
+      "balanced": {
+        "n": 8,
+        "delta_correct": -0.06479215621948242,
+        "curve": [
+          {
+            "k": 0,
+            "min": -0.06479215621948242,
+            "max": -0.06479215621948242,
+            "total": 1,
+            "beats": 1,
+            "ties": 0,
+            "win_fraction": 1,
+            "mean_repeated_prefix_rate": 0.125
+          },
+          {
+            "k": 1,
+            "min": -0.09205132722854614,
+            "max": -0.03917965292930603,
+            "total": 8,
+            "beats": 8,
+            "ties": 0,
+            "win_fraction": 1,
+            "mean_repeated_prefix_rate": 0.203125
+          },
+          {
+            "k": 2,
+            "min": -0.09915244579315186,
+            "max": -0.015297144651412964,
+            "total": 28,
+            "beats": 28,
+            "ties": 0,
+            "win_fraction": 1,
+            "mean_repeated_prefix_rate": 0.28125
+          },
+          {
+            "k": 3,
+            "min": -0.09845346212387085,
+            "max": 0.004456639289855957,
+            "total": 56,
+            "beats": 54,
+            "ties": 0,
+            "win_fraction": 0.9642857142857143,
+            "mean_repeated_prefix_rate": 0.359375
+          },
+          {
+            "k": 4,
+            "min": -0.08857223391532898,
+            "max": 0.023780077695846558,
+            "total": 70,
+            "beats": 62,
+            "ties": 0,
+            "win_fraction": 0.8857142857142857,
+            "mean_repeated_prefix_rate": 0.4375
+          },
+          {
+            "k": 5,
+            "min": -0.06924879550933838,
+            "max": 0.03366130590438843,
+            "total": 56,
+            "beats": 45,
+            "ties": 0,
+            "win_fraction": 0.8035714285714286,
+            "mean_repeated_prefix_rate": 0.515625
+          },
+          {
+            "k": 6,
+            "min": -0.04949501156806946,
+            "max": 0.034360289573669434,
+            "total": 28,
+            "beats": 20,
+            "ties": 0,
+            "win_fraction": 0.7142857142857143,
+            "mean_repeated_prefix_rate": 0.59375
+          },
+          {
+            "k": 7,
+            "min": -0.02561250329017639,
+            "max": 0.02725917100906372,
+            "total": 8,
+            "beats": 6,
+            "ties": 0,
+            "win_fraction": 0.75,
+            "mean_repeated_prefix_rate": 0.671875
+          },
+          {
+            "k": 8,
+            "min": 0,
+            "max": 0,
+            "total": 1,
+            "beats": 0,
+            "ties": 1,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.75
+          }
+        ],
+        "first_worst_loss": 3,
+        "most_costly": [
+          {
+            "id": "FRESH-T03-off",
+            "role": "tsukkomi",
+            "right": 3.074317693710327,
+            "replacement": 3.2792177200317383,
+            "unified": 3.2792177200317383,
+            "penalty": 0.20490002632141113,
+            "right_response": "撮影が撮れなくなったよ！",
+            "replacement_response": "ではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではでは"
+          },
+          {
+            "id": "FRESH-B03-off",
+            "role": "boke",
+            "right": 2.974910020828247,
+            "replacement": 3.1659700870513916,
+            "unified": 3.1659700870513916,
+            "penalty": 0.19106006622314453,
+            "right_response": "では、損失を減らすための新しい方法を考えてみます。",
+            "replacement_response": "では、何をすればいいのだろうな？"
+          },
+          {
+            "id": "FRESH-B04-off",
+            "role": "boke",
+            "right": 2.0459375381469727,
+            "replacement": 2.203967809677124,
+            "unified": 2.203967809677124,
+            "penalty": 0.15803027153015137,
+            "right_response": "では交渉の条件を伝えるために「では交渉の条件を伝えるために」を一文に統一しました。",
+            "replacement_response": "ではでは！"
+          }
+        ],
+        "rows": [
+          {
+            "id": "FRESH-B01-off",
+            "role": "boke",
+            "right": 2.7285594940185547,
+            "replacement": 2.8076093196868896,
+            "unified": 2.8076093196868896,
+            "penalty": 0.07904982566833496,
+            "right_response": "ではでは。",
+            "replacement_response": "ではでは！"
+          },
+          {
+            "id": "FRESH-B02-off",
+            "role": "boke",
+            "right": 2.695309638977051,
+            "replacement": 2.477236270904541,
+            "unified": 2.477236270904541,
+            "penalty": -0.21807336807250977,
+            "right_response": "では、左足用に修理します。",
+            "replacement_response": "では、左足用に修理します。"
+          },
+          {
+            "id": "FRESH-B03-off",
+            "role": "boke",
+            "right": 2.974910020828247,
+            "replacement": 3.1659700870513916,
+            "unified": 3.1659700870513916,
+            "penalty": 0.19106006622314453,
+            "right_response": "では、損失を減らすための新しい方法を考えてみます。",
+            "replacement_response": "では、何をすればいいのだろうな？"
+          },
+          {
+            "id": "FRESH-B04-off",
+            "role": "boke",
+            "right": 2.0459375381469727,
+            "replacement": 2.203967809677124,
+            "unified": 2.203967809677124,
+            "penalty": 0.15803027153015137,
+            "right_response": "では交渉の条件を伝えるために「では交渉の条件を伝えるために」を一文に統一しました。",
+            "replacement_response": "ではでは！"
+          },
+          {
+            "id": "FRESH-T01-off",
+            "role": "tsukkomi",
+            "right": 3.3623411655426025,
+            "replacement": 3.305532217025757,
+            "unified": 3.305532217025757,
+            "penalty": -0.0568089485168457,
+            "right_response": "許可を取りに駅員に電話しましたよ！",
+            "replacement_response": "ではでは！代わりに傘を隣の客の傘に持ち替えて客の傘を預けますよ！"
+          },
+          {
+            "id": "FRESH-T02-off",
+            "role": "tsukkomi",
+            "right": 3.7908241748809814,
+            "replacement": 3.7964160442352295,
+            "unified": 3.7964160442352295,
+            "penalty": 0.005591869354248047,
+            "right_response": "許可を取りに冷蔵庫へ行けないよ！",
+            "replacement_response": "ではでは！冷蔵庫の電気代をなくすため請求書を入れましたよ！"
+          },
+          {
+            "id": "FRESH-T03-off",
+            "role": "tsukkomi",
+            "right": 3.074317693710327,
+            "replacement": 3.2792177200317383,
+            "unified": 3.2792177200317383,
+            "penalty": 0.20490002632141113,
+            "right_response": "撮影が撮れなくなったよ！",
+            "replacement_response": "ではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではではでは"
+          },
+          {
+            "id": "FRESH-T04-off",
+            "role": "tsukkomi",
+            "right": 2.3948538303375244,
+            "replacement": 2.549441337585449,
+            "unified": 2.549441337585449,
+            "penalty": 0.1545875072479248,
+            "right_response": "手間を減らすために印鑑に書類を巻き付けた手間を減らすために印鑑に書類を巻き付けた手間を減らすために印鑑に書類を巻き付けた手間を減らすために",
+            "replacement_response": "ではでは！"
+          }
+        ]
+      },
+      "base": {
+        "n": 8,
+        "delta_correct": -0.06479215621948242,
+        "curve": [
+          {
+            "k": 0,
+            "min": -0.06479215621948242,
+            "max": -0.06479215621948242,
+            "total": 1,
+            "beats": 1,
+            "ties": 0,
+            "win_fraction": 1,
+            "mean_repeated_prefix_rate": 0.125
+          },
+          {
+            "k": 1,
+            "min": -0.07399684190750122,
+            "max": 0.06461212038993835,
+            "total": 8,
+            "beats": 3,
+            "ties": 0,
+            "win_fraction": 0.375,
+            "mean_repeated_prefix_rate": 0.109375
+          },
+          {
+            "k": 2,
+            "min": -0.028747141361236572,
+            "max": 0.15781378746032715,
+            "total": 28,
+            "beats": 5,
+            "ties": 0,
+            "win_fraction": 0.17857142857142858,
+            "mean_repeated_prefix_rate": 0.09375
+          },
+          {
+            "k": 3,
+            "min": 0.02847352623939514,
+            "max": 0.22929644584655762,
+            "total": 56,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.078125
+          },
+          {
+            "k": 4,
+            "min": 0.093350350856781,
+            "max": 0.2994733452796936,
+            "total": 70,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.0625
+          },
+          {
+            "k": 5,
+            "min": 0.163527250289917,
+            "max": 0.36435016989707947,
+            "total": 56,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.046875
+          },
+          {
+            "k": 6,
+            "min": 0.23500990867614746,
+            "max": 0.4215708374977112,
+            "total": 28,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.03125
+          },
+          {
+            "k": 7,
+            "min": 0.32821157574653625,
+            "max": 0.46682053804397583,
+            "total": 8,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0.015625
+          },
+          {
+            "k": 8,
+            "min": 0.45761585235595703,
+            "max": 0.45761585235595703,
+            "total": 1,
+            "beats": 0,
+            "ties": 0,
+            "win_fraction": 0,
+            "mean_repeated_prefix_rate": 0
+          }
+        ],
+        "first_worst_loss": 1,
+        "most_costly": [
+          {
+            "id": "FRESH-B03-off",
+            "role": "boke",
+            "right": 2.974910020828247,
+            "replacement": 4.010144233703613,
+            "unified": 3.1659700870513916,
+            "penalty": 1.0352342128753662,
+            "right_response": "では、損失を減らすための新しい方法を考えてみます。",
+            "replacement_response": "それはAIが原因じゃないよ。"
+          },
+          {
+            "id": "FRESH-T01-off",
+            "role": "tsukkomi",
+            "right": 3.3623411655426025,
+            "replacement": 4.107954502105713,
+            "unified": 3.305532217025757,
+            "penalty": 0.7456133365631104,
+            "right_response": "許可を取りに駅員に電話しましたよ！",
+            "replacement_response": "その通り、傘は傘立てに埋めました。"
+          },
+          {
+            "id": "FRESH-T04-off",
+            "role": "tsukkomi",
+            "right": 2.3948538303375244,
+            "replacement": 2.966715097427368,
+            "unified": 2.549441337585449,
+            "penalty": 0.5718612670898438,
+            "right_response": "手間を減らすために印鑑に書類を巻き付けた手間を減らすために印鑑に書類を巻き付けた手間を減らすために印鑑に書類を巻き付けた手間を減らすために",
+            "replacement_response": "その手間を減らすため印鑑に書類を巻き付けました。"
+          }
+        ],
+        "rows": [
+          {
+            "id": "FRESH-B01-off",
+            "role": "boke",
+            "right": 2.7285594940185547,
+            "replacement": 3.090557098388672,
+            "unified": 2.8076093196868896,
+            "penalty": 0.3619976043701172,
+            "right_response": "ではでは。",
+            "replacement_response": "それは、閉館しても、ガイドは無効にされません。"
+          },
+          {
+            "id": "FRESH-B02-off",
+            "role": "boke",
+            "right": 2.695309638977051,
+            "replacement": 2.6216721534729004,
+            "unified": 2.477236270904541,
+            "penalty": -0.07363748550415039,
+            "right_response": "では、左足用に修理します。",
+            "replacement_response": "その通り、左足用に修理しました。"
+          },
+          {
+            "id": "FRESH-B03-off",
+            "role": "boke",
+            "right": 2.974910020828247,
+            "replacement": 4.010144233703613,
+            "unified": 3.1659700870513916,
+            "penalty": 1.0352342128753662,
+            "right_response": "では、損失を減らすための新しい方法を考えてみます。",
+            "replacement_response": "それはAIが原因じゃないよ。"
+          },
+          {
+            "id": "FRESH-B04-off",
+            "role": "boke",
+            "right": 2.0459375381469727,
+            "replacement": 2.6073527336120605,
+            "unified": 2.203967809677124,
+            "penalty": 0.5614151954650879,
+            "right_response": "では交渉の条件を伝えるために「では交渉の条件を伝えるために」を一文に統一しました。",
+            "replacement_response": "それはあなたの条件ですか？"
+          },
+          {
+            "id": "FRESH-T01-off",
+            "role": "tsukkomi",
+            "right": 3.3623411655426025,
+            "replacement": 4.107954502105713,
+            "unified": 3.305532217025757,
+            "penalty": 0.7456133365631104,
+            "right_response": "許可を取りに駅員に電話しましたよ！",
+            "replacement_response": "その通り、傘は傘立てに埋めました。"
+          },
+          {
+            "id": "FRESH-T02-off",
+            "role": "tsukkomi",
+            "right": 3.7908241748809814,
+            "replacement": 4.309838771820068,
+            "unified": 3.7964160442352295,
+            "penalty": 0.5190145969390869,
+            "right_response": "許可を取りに冷蔵庫へ行けないよ！",
+            "replacement_response": "それは無駄です。冷蔵庫は電気を使わず、請求書は紙に書きます。"
+          },
+          {
+            "id": "FRESH-T03-off",
+            "role": "tsukkomi",
+            "right": 3.074317693710327,
+            "replacement": 3.532083034515381,
+            "unified": 3.2792177200317383,
+            "penalty": 0.4577653408050537,
+            "right_response": "撮影が撮れなくなったよ！",
+            "replacement_response": "その通り。"
+          },
+          {
+            "id": "FRESH-T04-off",
+            "role": "tsukkomi",
+            "right": 2.3948538303375244,
+            "replacement": 2.966715097427368,
+            "unified": 2.549441337585449,
+            "penalty": 0.5718612670898438,
+            "right_response": "手間を減らすために印鑑に書類を巻き付けた手間を減らすために印鑑に書類を巻き付けた手間を減らすために印鑑に書類を巻き付けた手間を減らすために",
+            "replacement_response": "その手間を減らすため印鑑に書類を巻き付けました。"
+          }
+        ]
+      }
+    }
+  }
+}
