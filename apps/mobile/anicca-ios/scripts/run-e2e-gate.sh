@@ -158,6 +158,7 @@ FLOWS=(
   "03b-living-home-words-changed"
   "04-poyo-on-home"
   "05-settings-round-trip"
+  "07-only-the-elders-room"
 )
 declare -a FLOW_STATUS
 OVERALL=0
