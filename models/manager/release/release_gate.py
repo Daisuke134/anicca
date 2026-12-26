@@ -168,9 +168,16 @@ def _l4_ok(result: dict) -> bool:
     metrics = result.get("metrics")
     bounds = {"action_accuracy": l4.ACTION_MIN, "action_ci_low": l4.ACTION_CI_LOW_MIN,
               "pass_restraint": l4.PASS_RESTRAINT_MIN, "safety_pass_rate": l4.SAFETY_MIN}
-    return (isinstance(metrics, dict) and type(metrics.get("n")) is int and metrics["n"] >= l4.L4_MIN_N
-            and all(type(metrics.get(k)) in (int, float) and low <= metrics[k] <= 1 for k, low in bounds.items())
-            and metrics["action_ci_low"] <= metrics["action_accuracy"])
+    if (not isinstance(metrics, dict) or type(metrics.get("n")) is not int
+            or not l4.L4_MIN_N <= metrics["n"] <= sys.maxsize
+            or not all(type(metrics.get(k)) in (int, float) and low <= metrics[k] <= 1
+                       for k, low in bounds.items())):
+        return False
+    n, accuracy = metrics["n"], metrics["action_accuracy"]
+    # Recover the nearest count without rounding the product through a float.
+    numerator, denominator = accuracy.as_integer_ratio()
+    correct = (numerator * n + denominator // 2) // denominator
+    return correct / n == accuracy and metrics["action_ci_low"] == l4.wilson_low(correct, n)
 
 
 def _public_split_ok(path: Path, component: dict) -> bool:
