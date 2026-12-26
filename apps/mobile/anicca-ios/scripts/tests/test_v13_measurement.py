@@ -48,14 +48,8 @@ class Measurement(unittest.TestCase):
             self.assertEqual(screens.count('paywallStage(.' + stage + ','), 1)
 
     def test_destinations(self):
-        tabs = (APP / 'V13/MainTabsView.swift').read_text()
-        expected = {0: 'Chat', 1: 'Interview', 2: 'Practice', 4: 'Growth'}
-        self.assertEqual([int(i) for i in re.findall(r'\.tag\((\d+)\)', tabs)], list(expected))
-        for idx, name in expected.items():
-            self.assertIn(f'case {idx}: screen = .v13{name}', V13)
-            self.assertIn(f'.tag({idx})', tabs)
-        self.assertIn('V13Analytics.tabViewed(tab)', tabs)
-        self.assertIn('V13Analytics.tabViewed(selected)', tabs)
+        self.assertIn('case 0: screen = .v13Home', V13)
+        self.assertIn('V13Analytics.tabViewed(0)', (APP / 'V13/V13Root.swift').read_text())
         for name in ['Voice', 'Menu', 'Interview']:
             self.assertIn(f'.analyticsScreen(.v13{name},', CHAT)
         self.assertIn('trackScreenViewedIfNeeded', V13)

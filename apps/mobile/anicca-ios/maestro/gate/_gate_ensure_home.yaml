@@ -12,15 +12,12 @@ appId: ai.anicca.app.ios
 - runFlow:
     when:
       visible:
-        id: "v13-s00-continue"
-    commands:
-      - tapOn:
-          id: "v13-s00-continue"
-          retryTapIfNoChange: false
-      - extendedWaitUntil:
-          visible:
-            id: "v13-consent-agree"
-          timeout: 20000
+        id: "elder-words"
+      notVisible:
+        id: "elder-main"
+    file: _elder_first_minute.yaml
+- waitForAnimationToEnd:
+    timeout: 3000
 - runFlow:
     when:
       visible:
@@ -33,15 +30,8 @@ appId: ai.anicca.app.ios
           text: "許可しない|Don't Allow|Don’t Allow"
           optional: true
           retryTapIfNoChange: false
-- runFlow:
-    when:
-      visible:
-        id: "v13-consent-agree"
-    commands:
-      - tapOn:
-          id: "v13-consent-agree"
-          retryTapIfNoChange: false
 - tapOn:
     text: "許可しない|Don't Allow|Don’t Allow"
     optional: true
     retryTapIfNoChange: false
+- extendedWaitUntil: { visible: { id: "elder-main" }, timeout: 30000 }

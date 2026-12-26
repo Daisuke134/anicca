@@ -29,61 +29,35 @@ enum AppGroup {
     static var userDefaults: UserDefaults { cachedDefaults }
 }
 
-// MARK: - NudgeWidgetDataStore (read-only for widget)
+// MARK: - Today's counts (written by ElderWidgetStore in the app)
 
-enum NudgeWidgetDataStore {
-    private static let textsKey = "widget_nudge_texts"
-    private static let strugglesKey = "widget_user_struggles"
+struct ElderCounts {
+    var aware = 0, deeds = 0, days = 0
 
-    static func loadTexts() -> [String: [String]] {
-        guard let data = AppGroup.userDefaults.data(forKey: textsKey),
-              let texts = try? JSONDecoder().decode([String: [String]].self, from: data) else {
-            return [:]
-        }
-        return texts
-    }
-
-    static func loadStruggles() -> [String] {
-        AppGroup.userDefaults.stringArray(forKey: strugglesKey) ?? []
-    }
-}
-
-// MARK: - ProblemType (icon only — mirror of main app's ProblemType)
-
-enum ProblemType: String {
-    case stayingUpLate = "staying_up_late"
-    case cantWakeUp = "cant_wake_up"
-    case selfLoathing = "self_loathing"
-    case rumination = "rumination"
-    case procrastination = "procrastination"
-    case anxiety = "anxiety"
-    case lying = "lying"
-    case badMouthing = "bad_mouthing"
-    case pornAddiction = "porn_addiction"
-    case alcoholDependency = "alcohol_dependency"
-    case anger = "anger"
-    case obsessive = "obsessive"
-    case loneliness = "loneliness"
-
-    var icon: String {
-        switch self {
-        case .stayingUpLate: return "🌙"
-        case .cantWakeUp: return "☀️"
-        case .selfLoathing: return "🤍"
-        case .rumination: return "💭"
-        case .procrastination: return "⏰"
-        case .anxiety: return "🌊"
-        case .lying: return "🤥"
-        case .badMouthing: return "💬"
-        case .pornAddiction: return "🚫"
-        case .alcoholDependency: return "🍺"
-        case .anger: return "🔥"
-        case .obsessive: return "🔄"
-        case .loneliness: return "💙"
-        }
+    /// 日付が変わったら、今日の数は0に戻る。修行した日の合計は残る。
+    static func load(on date: Date, from store: UserDefaults = AppGroup.userDefaults) -> ElderCounts {
+        guard let saved = store.dictionary(forKey: "elder.widget") else { return ElderCounts() }
+        let day = DateFormatter()
+        day.calendar = Calendar(identifier: .gregorian)
+        day.locale = Locale(identifier: "en_US_POSIX")
+        day.dateFormat = "yyyy-MM-dd"
+        let today = saved["day"] as? String == day.string(from: date)
+        return ElderCounts(aware: today ? saved["aware"] as? Int ?? 0 : 0,
+                           deeds: today ? saved["deeds"] as? Int ?? 0 : 0,
+                           days: saved["days"] as? Int ?? 0)
     }
 }
 
+enum WidgetWords {
+    private static func pick(_ words: [String: String]) -> String {
+        let language = Locale.preferredLanguages.first ?? "en"
+        return words.first { language.hasPrefix($0.key) }?.value ?? words["en"] ?? ""
+    }
+    static var aware: String { pick(["ja": "気づき", "en": "Noticed", "es": "Notado", "fr": "Remarqué", "de": "Bemerkt", "pt": "Notou"]) }
+    static var deeds: String { pick(["ja": "善行", "en": "Good", "es": "Bien", "fr": "Bien", "de": "Gutes", "pt": "Bem"]) }
+    static var days: String { pick(["ja": "修行した日", "en": "Days practised", "es": "Días de práctica", "fr": "Jours de pratique", "de": "Übungstage", "pt": "Dias de prática"]) }
+    static var about: String { pick(["ja": "今日の気づきと善行、修行した日", "en": "Today’s noticing and good deeds, and your days of practice", "es": "Lo notado y el bien de hoy, y tus días de práctica", "fr": "Ce que tu as remarqué, le bien du jour et tes jours de pratique", "de": "Bemerktes und Gutes von heute und deine Übungstage", "pt": "O que notou, o bem de hoje e os seus dias de prática"]) }
+}
 
 // Widget extension has its own target; keep its palette aligned with AppTheme.
 enum WidgetAppearance {

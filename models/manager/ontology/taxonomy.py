@@ -6,6 +6,11 @@ SUFFERING_STATES = frozenset({
     'isolation',
     'overwhelm',
     'sleep_drift',
+    'clinging',
+    'worry',
+    'anger',
+    'regret',
+    'lonely',
 })
 
 SURFACES = frozenset({
@@ -16,6 +21,13 @@ SURFACES = frozenset({
     'game',
     'twitch',
     'comedy_room',
+    'x',
+    'tiktok',
+    'instagram',
+    'threads',
+    'youtube',
+    'bluesky',
+    'blog',
 })
 
 INTERVENTION_TYPES = frozenset({
@@ -25,6 +37,10 @@ INTERVENTION_TYPES = frozenset({
     'social_reachout',
     'comedy_spark',
     'mindful_pause',
+    'teaching',
+    'meditation',
+    'precept_review',
+    'good_deed',
     'no_send',
 })
 

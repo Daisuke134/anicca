@@ -38,7 +38,6 @@
 		84CC791A2EFAA90F005078AE /* AniccaNotificationService.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 84CC79132EFAA90F005078AE /* AniccaNotificationService.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		84DE437F2F090BDA00198F6C /* Mixpanel in Frameworks */ = {isa = PBXBuildFile; productRef = 84DE437E2F090BDA00198F6C /* Mixpanel */; };
 		95CE51F76BE712E891E85F2A /* ProblemNotificationSchedulerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D79CF80F4A02460444C7B3A5 /* ProblemNotificationSchedulerTests.swift */; };
-		A0714DDC2FC1D35400D7F9C7 /* Singular in Frameworks */ = {isa = PBXBuildFile; productRef = EF17B89AF1FF1936EB1AE58E /* Singular */; };
 		A2A557539B41673D5F86B4DD /* BetaDistributionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D65F6D43EDB935AF0AB2C0DD /* BetaDistributionTests.swift */; };
 		CD701234567890ABCDEF0001 /* ChatDeadlineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD701234567890ABCDEF0002 /* ChatDeadlineTests.swift */; };
 		C51216001147000000000001 /* ChatScrollPolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C51216001147000000000002 /* ChatScrollPolicyTests.swift */; };
@@ -161,6 +160,20 @@
 			);
 			target = 8400344C2EE52C5100A2F44C /* AniccaWidgetExtension */;
 		};
+		84E1DE012F0D222200C0FFEE /* Exceptions for "AniccaWidget" folder in "aniccaios" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				ElderPracticeAttributes.swift,
+			);
+			target = 8471AE7A2EB783E1002CECAA /* aniccaios */;
+		};
+		84E1DE022F0D222200C0FFEE /* Exceptions for "aniccaios" folder in "AniccaWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				DesignSystem/AstryxTokens.swift,
+			);
+			target = 8400344C2EE52C5100A2F44C /* AniccaWidgetExtension */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -168,6 +181,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				84F1C0DE2F0D111100C0FFEE /* Exceptions for "AniccaWidget" folder in "AniccaWidgetExtension" target */,
+				84E1DE012F0D222200C0FFEE /* Exceptions for "AniccaWidget" folder in "aniccaios" target */,
 			);
 			path = AniccaWidget;
 			sourceTree = "<group>";
@@ -176,6 +190,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				8471AF782EB7B8AF002CECAA /* Exceptions for "aniccaios" folder in "aniccaios" target */,
+				84E1DE022F0D222200C0FFEE /* Exceptions for "aniccaios" folder in "AniccaWidgetExtension" target */,
 			);
 			path = aniccaios;
 			sourceTree = "<group>";
@@ -205,7 +220,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				F61A00000000000000000001 /* RiveRuntime in Frameworks */,
-				A0714DDC2FC1D35400D7F9C7 /* Singular in Frameworks */,
 				840BA3AC2EC772EA005CDB8D /* RevenueCatUI in Frameworks */,
 				84DE437F2F090BDA00198F6C /* Mixpanel in Frameworks */,
 				840BA3B22EC77325005CDB8D /* WebRTC in Frameworks */,
@@ -405,7 +419,6 @@
 				840BA3AE2EC77316005CDB8D /* ComponentsKit */,
 				840BA3B12EC77325005CDB8D /* WebRTC */,
 				84DE437E2F090BDA00198F6C /* Mixpanel */,
-				EF17B89AF1FF1936EB1AE58E /* Singular */,
 			);
 			productName = aniccaios;
 			productReference = 8471AE7B2EB783E1002CECAA /* aniccaios.app */;
@@ -490,7 +503,6 @@
 				840BA3AD2EC77316005CDB8D /* XCRemoteSwiftPackageReference "ComponentsKit" */,
 				840BA3B02EC77325005CDB8D /* XCRemoteSwiftPackageReference "WebRTC" */,
 				84DE437B2F08F5D000198F6C /* XCRemoteSwiftPackageReference "mixpanel-swift" */,
-				C4B1D88B80DC2E78A575FFA4 /* XCRemoteSwiftPackageReference "Singular-iOS-SDK" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 8471AE7C2EB783E1002CECAA /* Products */;
@@ -1639,14 +1651,6 @@
 				version = 7.1.0;
 			};
 		};
-		C4B1D88B80DC2E78A575FFA4 /* XCRemoteSwiftPackageReference "Singular-iOS-SDK" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/singular-labs/Singular-iOS-SDK";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 12.9.2;
-			};
-		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -1679,11 +1683,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 84DE437B2F08F5D000198F6C /* XCRemoteSwiftPackageReference "mixpanel-swift" */;
 			productName = Mixpanel;
-		};
-		EF17B89AF1FF1936EB1AE58E /* Singular */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = C4B1D88B80DC2E78A575FFA4 /* XCRemoteSwiftPackageReference "Singular-iOS-SDK" */;
-			productName = Singular;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
