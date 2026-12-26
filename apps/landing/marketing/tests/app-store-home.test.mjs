@@ -14,6 +14,7 @@ for (const [route, lang] of [['/', 'en'], ['/en', 'en'], ['/ja', 'ja']]) {
     assert.deepEqual([...html.matchAll(/<img src="(\/home\/[^"]+\.webp)"/g)].map(m => m[1]),
       [1, 2, 3].map(n => '/home/app-1130-' + lang + '-' + n + '.webp'));
     assert.match(html, /id="version-note"[^>]*>[^<]*1\.13\.0/);
+    assert.ok(html.indexOf('id="version-note"') < html.indexOf('class="store"'));
     assert.ok(html.includes('https://apps.apple.com/app/id6755129214?ct=home_' + lang + '&amp;'));
   });
 }
