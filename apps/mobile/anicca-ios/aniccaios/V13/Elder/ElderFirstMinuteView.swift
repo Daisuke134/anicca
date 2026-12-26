@@ -5,7 +5,7 @@ struct ElderFirstMinuteView: View {
     @ObservedObject var record: ElderRecord
     let onDone: () -> Void
 
-    private enum Moment: Equatable { case start, hello, breathing(Int), drop, worry, level, promise(String), answer([String], after: Int) }
+    private enum Moment: Equatable { case start, hello, breathing(Int), drop, worry, level, promise(String), tomorrow, answer([String], after: Int) }
     @State private var moment = Moment.start
     @State private var noticed = false
     @State private var asking = false
@@ -15,9 +15,10 @@ struct ElderFirstMinuteView: View {
 
     /// 今日の鐘がまだ残っていれば「今日のうちに」、もう鳴り終わっていれば「明日の朝」。
     static func promise(at now: Date = Date()) -> String {
-        let time = Calendar.current.dateComponents([.hour, .minute], from: now)
-        let minute = (time.hour ?? 0) * 60 + (time.minute ?? 0)
-        return DailyWordPlan.defaults(count: 3).contains { $0 > minute + 5 } ? "first.promise.today" : "first.promise"
+        // 初回の標準時刻を試算するだけ。通知の予約は本人が許可したあと。
+        let today = ReminderPlanner.Schedule().fireDates(now: now, calendar: .current, authorized: true,
+                                                         minutes: DailyWordPlan.defaults(count: 3), days: 1)
+        return today.isEmpty ? "first.promise" : "first.promise.today"
     }
 
     var body: some View {
@@ -72,13 +73,22 @@ struct ElderFirstMinuteView: View {
                     Task { @MainActor in
                         let granted = await NotificationScheduler.shared.requestAuthorizationIfNeeded()
                         V13Analytics.morningVisit(granted ? "granted" : "denied")
-                        if granted { ReminderPlanner.scheduleNextDays() }
-                        onDone()
+                        guard granted else { onDone(); return }
+                        ReminderPlanner.scheduleNextDays()
+                        if line == "first.promise.today", Self.promise() == "first.promise" {
+                            moment = .tomorrow
+                        } else {
+                            onDone()
+                        }
                     }
                 }, declineButton: ui("notnow"), onDecline: {
                     V13Analytics.morningVisit("skipped")
                     onDone()
                 })
+                .disabled(asking)
+            case .tomorrow:
+                // 許可を待つ間に最後の鐘が過ぎたときだけ。もう一度許可を聞かない。
+                ElderTalk(ids: ["first.promise"], button: ui("next"), onDone: onDone, flows: true)
             }
         }
         .environmentObject(record)

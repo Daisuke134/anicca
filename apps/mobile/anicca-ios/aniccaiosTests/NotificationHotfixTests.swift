@@ -250,6 +250,16 @@ final class ReminderPlannerTests: XCTestCase {
         calendar.date(from: DateComponents(year: 2026, month: 3, day: day, hour: minute / 60, minute: minute % 60))!
     }
 
+    func testFirstVisitMatchesTheLastBellEvenInsideTheFinalFiveMinutes() {
+        let now = Calendar.current.date(from: DateComponents(year: 2026, month: 3, day: 7, hour: 20))!
+        for seconds in [-360, -300, -1, 0, 1] {
+            let asked = now.addingTimeInterval(TimeInterval(seconds))
+            let dates = ReminderPlanner.Schedule().fireDates(now: asked, calendar: .current, authorized: true,
+                                                            minutes: DailyWordPlan.defaults(count: 3), days: 1)
+            XCTAssertEqual(ElderFirstMinuteView.promise(at: asked), dates.isEmpty ? "first.promise" : "first.promise.today")
+        }
+    }
+
     func testOneWordEveryDayForTwoWeeksWithoutAReply() async {
         let plan = ReminderPlanner.Schedule()
         XCTAssertEqual(plan.fireDates(now: when(6, 7), calendar: calendar, authorized: true),
