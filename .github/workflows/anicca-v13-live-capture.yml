@@ -1,6 +1,7 @@
 name: Anicca v13 live-app capture
 
-# QA-only r6: full run-through on PR #10369 head fa53b55 (app tree bd928dc2 = r2-r5 tree
+# QA-only r7: r6 on Intel runners (no arm64 Mac was free), ja and en side by side.
+# Full run-through on PR #10369 head fa53b55 (app tree bd928dc2 = r2-r5 tree
 # 119244a2 + Claude's tab-bar tap fix in MainTabsView.swift).
 # Stock ScreenshotTests.swift: no settle patch, no probe patch. ja and en.
 # Fix vs r5: the runner log is $RUNNER_TEMP/offline-screens.*/<lang>-<attempt>.log
@@ -18,7 +19,11 @@ permissions:
 
 jobs:
   offline-screens:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [ja, en]
+    runs-on: macos-15-intel
     timeout-minutes: 90
     defaults:
       run:
@@ -37,7 +42,7 @@ jobs:
           sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
           for c in Production Staging; do cp Configs/$c.xcconfig.example Configs/$c.xcconfig; done
           code=0
-          scripts/capture-offline-screens.sh ja,en 2>&1 | tee capture.log || code=$?
+          scripts/capture-offline-screens.sh ${{ matrix.lang }} 2>&1 | tee capture.log || code=$?
           for f in "${RUNNER_TEMP:-/tmp}"/offline-screens.*/*.log; do
             [ -f "$f" ] || continue
             case "$f" in */build.log) continue ;; esac
@@ -48,7 +53,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: offline-screens-1.13.0-r6
+          name: offline-screens-1.13.0-r7-${{ matrix.lang }}
           path: |
             apps/mobile/anicca-ios/capture.log
             apps/mobile/anicca-ios/listing-offline/
