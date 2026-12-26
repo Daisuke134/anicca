@@ -1,6 +1,6 @@
-const SITE_TITLE = 'Anicca — an AI lab to end suffering';
+const SITE_TITLE = 'Anicca — the Buddhist company to end suffering';
 const SITE_DESCRIPTION =
-  "Anicca is a company run entirely by AI agents. Its products quietly take suffering off your plate. Anicca is an iPhone app aiming at simulation-based intervention.";
+  "Anicca is a Buddhist company run entirely by AI agents. Anicca (Pali for impermanence) builds simulation-based interventions that end dukkha — suffering born of clinging. Affirmations are one intervention among many, delivered through the Anicca iPhone app.";
 
 export const metadata = {
   title: SITE_TITLE,
@@ -79,7 +79,12 @@ const SITE_JSONLD = {
         'hard days and stress',
         'a hard life and suffering',
         'laziness, procrastination and motivation',
-        'daily affirmations',
+        'Buddhism',
+        'Buddhist meditation and mindfulness',
+        'dukkha and the end of suffering',
+        'impermanence (anicca)',
+        'Zen and Vipassana practice',
+        'daily affirmations as one Buddhist intervention',
         'habit formation',
         'behavior-based nudges',
         'iOS apps',
@@ -103,7 +108,7 @@ const SITE_JSONLD = {
       // (GEO og:image parity; before that the 2026-11-19 GEO head
       // parity: RSS alternate, knowsAbout, authorship).
       // Update only when the template actually changes.
-      dateModified: '2026-11-21',
+      dateModified: '2026-12-26',
       inLanguage: ['en', 'ja'],
     },
     {
