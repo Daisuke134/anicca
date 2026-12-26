@@ -41,7 +41,7 @@ test('home overlay publishes exactly the three approved Values and preserves the
    assert.match(section, ja ? /受け取っただけで完了にせず/ : /Acknowledging work isn’t the same as finishing it/);
    assert.match(section, ja ? /再発明は罪/ : /Reinvention is a sin/);
    assert.match(section, ja ? /証拠を見直して方向を変え/ : /go back to the evidence, change course/);
-   assert.match(section, ja ? /ゼロパーソンは[^。]+目標/ : /Our Zero Person goal/);
+   assert.match(section, ja ? /特定の端末に頼らず[^。]+目標/ : /Our goal is to keep work moving without making any one device a bottleneck/);
    assert.match(section, ja ? /必要な承認は残します/ : /human approval where it’s required/);
    assert.match(section, ja ? /使える方法や道具は再利用/ : /reuse proven methods/);
    assert.match(section, ja ? /人が判断の根拠を確かめ/ : /People can see what was decided, correct mistakes, and hold us accountable/);
