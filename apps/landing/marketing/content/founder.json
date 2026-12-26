@@ -1,9 +1,11 @@
 {
   "updated": "2026-12-26",
+  "updated_at": "2026-12-26T17:23:46+09:00",
   "name": "Daisuke Narita",
   "email": "contact@aniccaai.com",
   "en": {
     "role": "CEO",
+    "job_title": "Founder",
     "intro": "I am Daisuke Narita, the solo founder of Anicca, a Buddhist company. I have lived with OCD and clinging since around 2016 — at least ten years of suffering that became this company. I began building technology to end clinging with MW_detection (EEG mind-wandering detection, 2023-11-22), then NF_MUSE / Pavlov (neurofeedback, 2024-01-21), then Everfocus (YC Fall 24 / F25), and now Anicca. The mission is to end clinging and end suffering, under the umbrella of Buddhism.",
     "ownership": "As founder I set the mission and the direction, and I am the first person the product has to work for: the pain it treats is the pain I have lived. That founder-market fit — the story and the suffering itself — is Anicca's core differentiation.",
     "sections": [
@@ -146,7 +148,8 @@
   },
   "ja": {
     "role": "代表（CEO）",
-    "intro": "Aniccaの代表（CEO）です。Aniccaは、AIエージェントが最初から最後まで運営する会社です。ミッションは「テクノロジーで苦しみを減らす方法を探る」ことです。アプリの開発、評価、リリース、マーケティングはエージェントが担います。私自身は、注意に関する研究から、人口シミュレーション、評価、日常で使えるプロダクトへと取り組んできました。",
+    "job_title": "代表（CEO）",
+    "intro": "成田大祐（Daisuke Narita）です。仏教の会社アニッチャの創業者です。2016年頃からOCDと執着に苦しみ、少なくとも10年の痛みがこの会社になりました。執着を終わらせる技術づくりは、MW_detection（EEGマインドワンダリング検出、2023-11-22）、NF_MUSE／Pavlov（ニューロフィードバック、2024-01-21）、Everfocus（YC Fall 24／F25）を経て、アニッチャへ。仏教の傘の下で、執着を終わらせ苦しみを終わらせることが使命です。",
     "ownership": "代表としてミッションと方向性を定め、プロダクト開発、評価、リリース、マーケティングはAIエージェントが担っています。企業でのAI導入、研究知見の発信、自ら公開してきたプロダクトに取り組んできました。",
     "sections": [
       {

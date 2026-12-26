@@ -34,7 +34,7 @@ for (const file of ['index.html','en.html','ja.html','managerbench.html','manage
   if (home) {
     assert.ok(!containsRetiredSurvey(page), file+' contains a retired survey');
     assert.doesNotMatch(page, /Explore our work|Play Let Go|intervention dashboard|From chat to live comedy|data-hero-contract/, file+' still carries scattered home links');
-    assert.doesNotMatch(page, /data-bench=|data-combo=|aria-controls="home-|id="matched-pilot"/, file+' still contains comparison details');
+    assert.doesNotMatch(page, /data-bench=|data-combo=|aria-controls="home-|id="matched-pilot"|id="pathway"/, file+' still contains comparison details');
     const stores = [...page.matchAll(/<a class="store" href="([^"]+)"/g)].map(m => m[1]);
     const target = `https://apps.apple.com/app/id6755129214?ct=home_${lang}&amp;pt=93486075&amp;mt=8`;
     assert.deepEqual(stores, [target, target], file+' wrong store links');

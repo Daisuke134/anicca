@@ -18,8 +18,11 @@ for locale, filename, home, alternate in [('en','about.html','/en','/about/ja'),
     title='Daisuke Narita | '+d['role']; description=d['intro']
     body=''.join('<section class="section"><h2>'+E(s['title'])+'</h2><div class="founder-items">'+''.join('<article><h3>'+E(i['title'])+'</h3><p>'+E(i['text'])+'</p>'+('<div class="founder-links">'+' '.join('<a href="'+E(url,quote=True)+'">'+E(label)+'</a>' for label,url in i.get('links',[]))+'</div>' if i.get('links') else '')+'</article>' for i in s['items'])+'</div></section>' for s in d['sections'])
     org={"@type":"Organization","name":"Anicca","url":"https://aniccaai.com/"}
-    person={"@type":"Person","name":data['name'],"url":f"https://aniccaai.com{route}","jobTitle":d['role'],"description":d['intro'],"email":data['email'],"sameAs":["https://github.com/Daisuke134","https://jp.linkedin.com/in/daisuke-narita","https://advancedconsciousness.org/daisuke-narita/"],"worksFor":org,"founderOf":org}
-    ld=json.dumps({"@context":"https://schema.org","@type":"ProfilePage","dateModified":data['updated'],"mainEntity":person},ensure_ascii=False)
+    person={"@type":"Person","name":data['name'],"url":f"https://aniccaai.com{route}","jobTitle":d.get('job_title',d['role']),"description":d['intro'],"email":data['email'],"sameAs":["https://github.com/Daisuke134","https://jp.linkedin.com/in/daisuke-narita","https://advancedconsciousness.org/daisuke-narita/"],"worksFor":org,"founderOf":org}
+    ld_page={"@context":"https://schema.org","@type":"ProfilePage"}
+    if data.get('updated_at'): ld_page["dateModified"]=data['updated_at']
+    ld_page["mainEntity"]=person
+    ld=json.dumps(ld_page,ensure_ascii=False)
     if ja:
         inquiry_subject='Anicca — ご相談'
         inquiry_body='お名前／会社・立場:\nテーマ（プロダクト／研究／協業）:\n実現したいこと・時期／予算感:\n返信先メール:\n\n機密情報・第三者の個人データはメールに含めないでください。'
