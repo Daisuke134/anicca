@@ -7,18 +7,6 @@ tags: [e2e-gate]
     arguments:
       uiTesting: "true"
       ANICCA_LANG: en
-- repeat:
-    times: 5
-    commands:
-      - tapOn:
-          text: "Cancel"
-          optional: true
-      - waitForAnimationToEnd:
-          timeout: 1500
-- tapOn:
-    text: "許可しない|Don't Allow|Don’t Allow"
-    optional: true
-    retryTapIfNoChange: false
 - runFlow: _gate_ensure_home.yaml
 - extendedWaitUntil:
     visible:

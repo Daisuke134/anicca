@@ -7,6 +7,20 @@
 # all failed waiting for a home that was never reached).
 appId: ai.anicca.app.ios
 ---
+# The simulator has no Apple account, so the store may ask to sign in over the home. Every flow closes it here
+# (run 51961829491: gate 07 had no such step and could not see the button behind it).
+- repeat:
+    times: 5
+    commands:
+      - tapOn:
+          text: "Cancel"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 1500
+- tapOn:
+    text: "許可しない|Don't Allow|Don’t Allow"
+    optional: true
+    retryTapIfNoChange: false
 - waitForAnimationToEnd:
     timeout: 3000
 - runFlow:

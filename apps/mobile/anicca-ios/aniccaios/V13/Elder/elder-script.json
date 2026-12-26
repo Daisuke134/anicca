@@ -3278,6 +3278,17 @@
   "pt-BR": "dias seguidos"
  },
  {
+  "id": "ui.inrow.one",
+  "face": "",
+  "ref": "",
+  "ja": "日つづいた修行",
+  "en": "day of practice in a row",
+  "es": "día seguido",
+  "fr": "jour de pratique",
+  "de": "Tag in Folge",
+  "pt-BR": "dia seguido"
+ },
+ {
   "id": "ui.n.sermon",
   "face": "",
   "ref": "",

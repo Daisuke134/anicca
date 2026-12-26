@@ -223,13 +223,14 @@ struct ElderJarView: View {
 
     var body: some View {
         let days = progress.practiceDays
+        let shown = dropping && !landed ? max(0, row - 1) : row
         let jar = ElderPath.jar(days: dropping && !landed ? max(0, days - 1) : days)
         ElderPanel(title: ui("jar"), text: ElderScript.text(line)) {
             ElderJarArt(fill: jar.fill, falling: dropping && !landed)
                 .frame(maxWidth: 200 + CGFloat(min(jar.size, 6)) * 14)
             VStack(spacing: AstryxTokens.space.s0) {
-                Text("\(dropping && !landed ? max(0, row - 1) : row)").font(ElderFont.huge).elderThick(1.3).modifier(ElderPop(value: landed))
-                Text(ui("inrow")).font(ElderFont.count).elderThick()
+                Text("\(shown)").font(ElderFont.huge).elderThick(1.3).modifier(ElderPop(value: landed))
+                Text(shown == 1 ? ui("inrow.one") : ui("inrow")).font(ElderFont.count).elderThick()
             }
             .accessibilityElement(children: .combine)
             ElderSteps(done: dropping && !landed ? week - 1 : week, all: 7, numbers: true)
