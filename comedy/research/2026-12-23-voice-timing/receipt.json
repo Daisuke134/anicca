@@ -1,0 +1,130 @@
+{
+  "status": "DEV_ONLY_NO_PROMOTION",
+  "engine": "eSpeak text-to-speech: 1.48.15  16.Apr.15",
+  "script_sha256": "cc994bc74db8110c3ea8802cfadc859b2ee30216ecaf9769df62b4f6549afdba",
+  "script_git_blob": "509e03d3297ca136607349cf93c363ab53926e00",
+  "main_skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "skill_ablation": "NOT_RUN",
+  "sample_rate": 22050,
+  "inputs_file": "render.py:SCENES",
+  "rights": "new original authored synthetic English scripts; no third-party text, human voice, or dataset; internal research only; public license pending",
+  "conditions": {
+    "short_inserted_gap_frames": 3307,
+    "long_inserted_gap_frames": 14332,
+    "other_inserted_gap_frames": 5512,
+    "voice_AI": "en-us+m3",
+    "voice_simulated_human": "en-us+f3",
+    "speed": 165,
+    "pitch": 50,
+    "amplitude": 100
+  },
+  "rows": [
+    {
+      "scene": "printer",
+      "condition": "short",
+      "frames": 262458,
+      "gap_frames": 3307,
+      "speech_frames": 242615,
+      "speech_sha256": "9b75108aaa1c271f3688aaa48f8c930980203bf6710e3cba031ba3d31ddb890c",
+      "wav_sha256": "8e79ba985ebb07a606bf0100fd5a7790190f4dff67b4aad1703e8362db18e3af"
+    },
+    {
+      "scene": "printer",
+      "condition": "long",
+      "frames": 273483,
+      "gap_frames": 14332,
+      "speech_frames": 242615,
+      "speech_sha256": "9b75108aaa1c271f3688aaa48f8c930980203bf6710e3cba031ba3d31ddb890c",
+      "wav_sha256": "0b5b802a366a8e6f1e55d398e88b770557f9138e4330850f1f206f5cc3dd2353"
+    },
+    {
+      "scene": "museum",
+      "condition": "short",
+      "frames": 295959,
+      "gap_frames": 3307,
+      "speech_frames": 276116,
+      "speech_sha256": "22b0882a3f5701d8c74c00a30131a7c925285c69bc299c959f4688f7480420b7",
+      "wav_sha256": "b3522e25ec6a3934af0d905d611c5506ab8363b11b8f9e88f8be2f0bd0a2dffb"
+    },
+    {
+      "scene": "museum",
+      "condition": "long",
+      "frames": 306984,
+      "gap_frames": 14332,
+      "speech_frames": 276116,
+      "speech_sha256": "22b0882a3f5701d8c74c00a30131a7c925285c69bc299c959f4688f7480420b7",
+      "wav_sha256": "7811fa2dfb1454c4f5646b42a50c2ab488b50cebe2d7aa8be404f1ff986a1794"
+    },
+    {
+      "scene": "archive",
+      "condition": "short",
+      "frames": 282347,
+      "gap_frames": 3307,
+      "speech_frames": 262504,
+      "speech_sha256": "bf10ed3624cd52bb8a669e07d0022a92684041d1d89fb1870bcc3383d5af02db",
+      "wav_sha256": "fe05dccbf8c26c6870718d5680f3c23c4e3855475bc30ceb66fcaf0c5a5d6515"
+    },
+    {
+      "scene": "archive",
+      "condition": "long",
+      "frames": 293372,
+      "gap_frames": 14332,
+      "speech_frames": 262504,
+      "speech_sha256": "bf10ed3624cd52bb8a669e07d0022a92684041d1d89fb1870bcc3383d5af02db",
+      "wav_sha256": "3a1b4c84846bd47c30dd1c78f1916893f371642ee878ea421ecc96eea9e14b45"
+    },
+    {
+      "scene": "library",
+      "condition": "short",
+      "frames": 250084,
+      "gap_frames": 3307,
+      "speech_frames": 230241,
+      "speech_sha256": "e705151beadbd7703766b350df8bb2d47ce45f8e2c23fb4437bbc7962814f3a3",
+      "wav_sha256": "184b398594382f1db7b79e2eacc5d9fe2c5925fe35de885011f52645a62d846a"
+    },
+    {
+      "scene": "library",
+      "condition": "long",
+      "frames": 261109,
+      "gap_frames": 14332,
+      "speech_frames": 230241,
+      "speech_sha256": "e705151beadbd7703766b350df8bb2d47ce45f8e2c23fb4437bbc7962814f3a3",
+      "wav_sha256": "814b1ce04f90c8f94abcdae004b67d249b314b787fe1fdc8d32d8ffe0626ab0b"
+    }
+  ],
+  "repeat_identical": true,
+  "elapsed_seconds": 5.4431,
+  "blind_key": [
+    [
+      "P01",
+      "printer",
+      "long",
+      "short"
+    ],
+    [
+      "P02",
+      "museum",
+      "long",
+      "short"
+    ],
+    [
+      "P03",
+      "archive",
+      "short",
+      "long"
+    ],
+    [
+      "P04",
+      "library",
+      "short",
+      "long"
+    ]
+  ],
+  "split": "newly authored dev; overlap audit incomplete; no fixed bench or independent holdout",
+  "human": "NOT_MEASURED",
+  "teacher": "NOT_MEASURED",
+  "llm_judge": "NOT_MEASURED",
+  "audience": "NOT_MEASURED",
+  "additional_paid_compute": 0,
+  "artifacts": "8 WAVs and condition-hidden copies generated in local runtime, not uploaded to GitHub; code regenerates both. GitHub receipt is compact transcription of runtime JSON; local full JSON is in downloadable reproduction archive."
+}
