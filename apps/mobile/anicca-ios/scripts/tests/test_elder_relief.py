@@ -29,6 +29,7 @@ precondition(!relief.claim(7, day: 7, worry: "work", today: today, hardDay: nil)
 let saved = try JSONEncoder().encode(relief)
 relief = try JSONDecoder().decode(ElderRelief.self, from: saved)
 precondition(due(29) == nil && relief.avoidsMoney(on: today))
+if due(30) != nil { print("FAIL: a changed day count must not ask twice on the same day"); exit(1) }
 let later = "2026-01-30"
 precondition(!relief.avoidsMoney(on: later))
 precondition(relief.claim(30, day: 30, worry: "none", today: later, hardDay: nil))

@@ -7,7 +7,7 @@ struct ElderRelief: Codable, Equatable {
     var moneyDay: String?
 
     func due(day: Int, worry: String?, today: String, hardDay: String?) -> Int? {
-        guard day >= 7, worry != nil, today != hardDay, today != moneyDay else { return nil }
+        guard day >= 7, worry != nil, today != hardDay, today != shownDay, today != moneyDay else { return nil }
         let milestone = day >= 30 ? 30 : 7
         return milestone > lastMilestone ? milestone : nil
     }
