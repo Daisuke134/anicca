@@ -19,7 +19,7 @@ class HeaderTarget(unittest.TestCase):
 
     def test_settings_gate_requires_one_tap_and_real_editor(self):
         flow = (ROOT / "maestro/gate/05-settings-round-trip.yaml").read_text()
-        self.assertEqual(flow.count('- tapOn: { id: "elder-menu"'), 1)
+        self.assertEqual(flow.count('tapOn: { id: "elder-menu", retryTapIfNoChange: false }'), 2)  # settings, then plans
         after = flow.split('- tapOn: { id: "elder-menu"', 1)[1]
         self.assertIn('retryTapIfNoChange: false', after.split('\n', 1)[0])
         self.assertIn('v13-menu-goal', after.split('assertNotVisible:', 1)[1])

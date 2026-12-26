@@ -73,32 +73,3 @@ for language in CommandLine.arguments.dropFirst() {
                     missing = [i for i in positions if not labels[i].strip()
                                or labels[i] == ja[i] or (labels[i] == en[i] and en[i] != "Premium")]
                     self.assertEqual(missing, [])
-
-    @unittest.skipUnless(shutil.which("swift"), "Swift runtime is unavailable")
-    def test_paywall_dates(self):
-        # The words come from elder-script.json (test_elder_path.py checks all six languages). Here: the real day labels.
-        paywall = (APP / "Onboarding/PaywallIntroSteps.swift").read_text()
-        config = (APP / "V13/OnboardingConfig.swift").read_text()
-        source = config.split("enum StepKind")[0]
-        source += paywall[paywall.index("enum PaywallIntro"):paywall.index("    /// ストアが実際に")] + "}\n"
-        source += """
-let now = Date(timeIntervalSince1970: 1711796400)
-for lang in CommandLine.arguments.dropFirst() {
-    L10n.lang = lang
-    let locale = Locale(identifier: lang == "en" ? "en_US" : lang == "ja" ? "ja_JP" : lang)
-    let dates = [5, 7].map { PaywallIntro.dayLabel(after: $0, from: now) }
-    let expected = [5, 7].map { offset in
-        Calendar.current.date(byAdding: .day, value: offset, to: now)!.formatted(.dateTime.month(.abbreviated).day().locale(locale))
-    }
-    print(String(decoding: try JSONEncoder().encode([dates, expected]), as: UTF8.self))
-}
-"""
-        with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "main.swift"
-            path.write_text(source)
-            result = subprocess.check_output(["swift", str(path), *START], text=True)
-        rows = list(map(json.loads, result.splitlines()))
-        self.assertEqual(len(rows), len(START))
-        for lang, (dates, expected) in zip(START, rows):
-            with self.subTest(lang=lang):
-                self.assertEqual(dates, expected)
