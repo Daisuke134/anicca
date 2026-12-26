@@ -6,7 +6,7 @@
   python3 scripts/ship.py submit     1.13.0 202612261700   check, submit for review, and read the state back
 
 `check` replaces the person who used to look: the walk through the whole app and the Maestro gate passed on exactly
-this source, the store texts match the app, and the build waiting at Apple is this one.
+this source (or on a later commit that changed no part of the app), the store texts match the app, and the build waiting at Apple is this one.
 """
 import base64
 import json
@@ -18,6 +18,7 @@ import time
 REPO, APP, FOLDER = "Daisuke134/anicca", "6755129214", "apps/mobile/anicca-ios"
 PUBLISH = ".github/workflows/anicca-ios-publish-testflight.yml"
 WALK, GATE = "anicca-elder-walk.yml", "anicca-e2e-gate.yml"
+NOT_IN_THE_APP = ("docs/", f"{FOLDER}/maestro/", f"{FOLDER}/scripts/ship.py", f"{FOLDER}/scripts/store/", f"{FOLDER}/scripts/tests/")
 STALE = re.compile(r"\bAI guide\b|\bchat\b|チャット|\bguide\b|\bguía\b|宗教", re.I)
 
 
@@ -76,12 +77,19 @@ def testflight(version: str, build: str) -> None:
     print(f"Building {version} ({build}) from {commit[:9]}. About an hour.")
 
 
+def same_app(compared: dict) -> bool:
+    """A later commit that only mends a test, a document or this command still tests the same app."""
+    files = compared.get("files") or []
+    names = [n for f in files for n in (f["filename"], f.get("previous_filename")) if n]
+    return compared["status"] == "ahead" and 0 < len(files) < 300 and all(n.startswith(NOT_IN_THE_APP) for n in names)
+
+
 def problems(version: str, build: str) -> list:
     wrong = []
     source = api(f"commits/{tag(version, build)}")["parents"][0]["sha"]
     for name in (WALK, GATE):
-        runs = api(f"actions/workflows/{name}/runs?head_sha={source}&per_page=20")["workflow_runs"]
-        if not any(r["conclusion"] == "success" for r in runs):
+        runs = api(f"actions/workflows/{name}/runs?status=success&per_page=20")["workflow_runs"]
+        if not any(sha == source or same_app(api(f"compare/{source}...{sha}")) for sha in {r["head_sha"] for r in runs}):
             wrong.append(f"{name} has not passed on {source[:9]}")
 
     def asc(*command: str):

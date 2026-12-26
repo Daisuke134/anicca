@@ -36,6 +36,15 @@ class Ship(unittest.TestCase):
             self.assertTrue(ship.STALE.search(words))
         self.assertFalse(ship.STALE.search("Anicca – Buddhist AI Elder"))
 
+    def test_a_later_commit_counts_only_when_the_app_is_untouched(self):
+        def compared(*names, status="ahead"):
+            return {"status": status, "files": [{"filename": f"{ship.FOLDER}/{n}"} for n in names]}
+        self.assertTrue(ship.same_app(compared("maestro/gate/05.yaml", "scripts/ship.py")))
+        self.assertFalse(ship.same_app(compared("maestro/gate/05.yaml", "aniccaios/V13/A.swift")))
+        self.assertFalse(ship.same_app(compared("maestro/gate/05.yaml", status="diverged")))
+        self.assertFalse(ship.same_app({"status": "ahead", "files": [
+            {"filename": f"{ship.FOLDER}/maestro/a", "previous_filename": f"{ship.FOLDER}/aniccaios/a"}]}))
+
 
 if __name__ == "__main__":
     unittest.main()

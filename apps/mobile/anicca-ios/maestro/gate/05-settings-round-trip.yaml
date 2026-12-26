@@ -81,4 +81,9 @@ tags: [e2e-gate]
     direction: DOWN
     timeout: 15000
 - tapOn: { id: "paywall-stay-free", retryTapIfNoChange: false }
+# The elder answers the choice in one line, then the room is back.
+- extendedWaitUntil: { visible: { id: "elder-next" }, timeout: 20000 }
+- assertVisible: { text: ".*walk the path just as you are.*" }
+- takeScreenshot: "gate-05-plans-4-stay"
+- tapOn: { id: "elder-next", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "elder-main" }, timeout: 20000 }
