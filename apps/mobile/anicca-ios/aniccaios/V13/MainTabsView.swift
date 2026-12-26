@@ -14,11 +14,11 @@ struct MainTabsView: View {
         // under the dock. Reserve distinct layout space for both hit targets.
         VStack(spacing: 0) {
             TabView(selection: $tab) {
-                ElderRoomView(open: { tab = $0 }).id(account.chatGeneration).tag(0).toolbar(.hidden, for: .tabBar)
-                ChatView(showVoice: $showVoice, onGift: { tab = 4 }, onPractice: { tab = 2 }).id(account.chatGeneration).tag(3).toolbar(.hidden, for: .tabBar)
-                InterviewHomeView().tag(1).toolbar(.hidden, for: .tabBar)
-                PracticeView(onOpenChat: { tab = 3 }).id(account.chatGeneration).tag(2).toolbar(.hidden, for: .tabBar)
-                GrowthView().tag(4).toolbar(.hidden, for: .tabBar)
+                ElderRoomView(open: { tab = $0 }).id(account.chatGeneration).tag(0).noSystemTabBar()
+                ChatView(showVoice: $showVoice, onGift: { tab = 4 }, onPractice: { tab = 2 }).id(account.chatGeneration).tag(3).noSystemTabBar()
+                InterviewHomeView().tag(1).noSystemTabBar()
+                PracticeView(onOpenChat: { tab = 3 }).id(account.chatGeneration).tag(2).noSystemTabBar()
+                GrowthView().tag(4).noSystemTabBar()
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             if !keyboardVisible, tab != 0 {
@@ -78,6 +78,33 @@ struct MainTabsView: View {
         .accessibilityLabel(label)
         .accessibilityAddTraits(tab == index ? .isSelected : [])
         .accessibilityIdentifier("v13-tab-\(index)")
+    }
+}
+
+/// The system tab bar is hidden, but after a tab switch it can still sit over the bottom of the
+/// screen and take the taps meant for our own buttons. Turn its touches off as well.
+private struct TabBarTouchesOff: UIViewControllerRepresentable {
+    final class Controller: UIViewController {
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard let tabs = tabBarController else { return }
+            var bar: UIView? = tabs.tabBar
+            // The bar may sit in a wrapper of its own. Never touch a view that holds a tab's content.
+            while let view = bar, view !== tabs.view, !tabs.children.contains(where: { $0.viewIfLoaded?.isDescendant(of: view) == true }) {
+                view.isUserInteractionEnabled = false
+                bar = view.superview
+            }
+        }
+    }
+
+    func makeUIViewController(context: Context) -> Controller { Controller() }
+    func updateUIViewController(_ controller: Controller, context: Context) {}
+}
+
+private extension View {
+    func noSystemTabBar() -> some View {
+        toolbar(.hidden, for: .tabBar)
+            .background(TabBarTouchesOff().frame(width: 0, height: 0).accessibilityHidden(true))
     }
 }
 
