@@ -11,6 +11,8 @@ appId: ai.anicca.app.ios
       ANICCA_DIAGNOSTIC_INTAKE: "true"
 - repeat:
     times: 5
+    while:
+      visible: "Cancel"
     commands:
       - tapOn:
           text: "Cancel"
