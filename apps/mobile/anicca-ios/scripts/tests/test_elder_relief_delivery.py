@@ -1,4 +1,8 @@
 """Exercise the launch-to-check-in contract without a store account."""
+import plistlib
+import shutil
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -9,6 +13,42 @@ VIEW = (APP / "V13/Elder/ElderReliefView.swift").read_text()
 
 
 class ElderDelivery(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("swift"), "Swift runtime is unavailable")
+    def test_only_the_signed_trial_build_matches(self):
+        source = ANALYTICS[ANALYTICS.index("    static func validationSHA("):
+                           ANALYTICS.index("    var elderTestBuild:")]
+        fixture = """import Foundation
+enum Trial {
+""" + source + """
+}
+let sha = String(repeating: "a", count: 40)
+let flag = "1.14.0:99:" + sha
+let info = ["AniccaValidationSHA": sha, "CFBundleVersion": "99", "CFBundleShortVersionString": "1.14.0",
+            "AniccaElderReliefTrial": flag]
+precondition(Trial.elderTrialSHA(info) == sha)
+for key in info.keys {
+    var missing = info
+    missing[key] = nil
+    precondition(Trial.elderTrialSHA(missing) == nil)
+    for wrong in ["", "other", "$(UNSET)", info[key]! + "0"] {
+        missing[key] = wrong
+        precondition(Trial.elderTrialSHA(missing) == nil)
+    }
+}
+var malformed = info
+malformed["AniccaValidationSHA"] = String(repeating: "x", count: 40)
+malformed["AniccaElderReliefTrial"] = "1.14.0:99:" + malformed["AniccaValidationSHA"]!
+precondition(Trial.elderTrialSHA(malformed) == nil)
+"""
+        with tempfile.TemporaryDirectory() as folder:
+            script = Path(folder) / "main.swift"
+            script.write_text(fixture)
+            subprocess.run(["swift", str(script)], check=True)
+        with (APP / "Info.plist").open("rb") as source_plist:
+            self.assertEqual(plistlib.load(source_plist)["AniccaElderReliefTrial"], "$(ANICCA_ELDER_RELIEF_TRIAL)")
+        self.assertIn("Self.elderTrialSHA(Bundle.main.infoDictionary", ANALYTICS)
+        self.assertIn("Text(ElderReliefCopy.trialNotice)", VIEW)
+
     def test_wait_only_for_candidate_and_recheck_conditions_when_store_finishes(self):
         begin = ANALYTICS.split("func beginLaunchMeasurement()")[1].split("func resolveStoreEnvironment")[0]
         self.assertIn("checkingElderBuild = validationCandidate != nil", begin)

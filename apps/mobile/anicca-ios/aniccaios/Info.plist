@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>AniccaElderReliefTrial</key>
+	<string>$(ANICCA_ELDER_RELIEF_TRIAL)</string>
 	<key>AniccaValidationSHA</key>
 	<string>$(ANICCA_VALIDATION_SHA)</string>
 	<key>ANICCA_PROXY_BASE_URL</key>

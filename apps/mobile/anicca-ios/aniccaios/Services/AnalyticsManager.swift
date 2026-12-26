@@ -50,7 +50,7 @@ final class AnalyticsManager {
         #if DEBUG || targetEnvironment(simulator)
         return nil
         #else
-        return Self.validationSHA(environment: "sandbox", value: Bundle.main.object(forInfoDictionaryKey: "AniccaValidationSHA"))
+        return Self.elderTrialSHA(Bundle.main.infoDictionary ?? [:])
         #endif
     }
 
@@ -116,6 +116,16 @@ final class AnalyticsManager {
         guard environment == "simulator" || environment == "sandbox",
               let sha = value as? String, sha.utf8.count == 40,
               sha.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }) else { return nil }
+        return sha
+    }
+
+    /// 一般のTestFlightにもSHAが入る。参加者向けの一つの署名済みビルドに限る。
+    static func elderTrialSHA(_ info: [String: Any]) -> String? {
+        guard let sha = validationSHA(environment: "sandbox", value: info["AniccaValidationSHA"]),
+              let version = info["CFBundleShortVersionString"] as? String,
+              let build = info["CFBundleVersion"] as? String,
+              !version.isEmpty, !build.isEmpty,
+              info["AniccaElderReliefTrial"] as? String == "\(version):\(build):\(sha)" else { return nil }
         return sha
     }
 

@@ -29,6 +29,7 @@ func check(_ lang: String, _ worry: String, _ firstDay: String, _ labels: [Strin
     }
     precondition(Copy.skip == skip && Copy.local == local, lang)
     precondition(Copy.share.contains("Mixpanel") && Copy.share.contains(optional), lang)
+    precondition(Copy.trialNotice.contains("Mixpanel") && Copy.trialNotice.contains("ID"), lang)
 }
 
 check("ja", "自分を責める", "初日", ["軽くなった", "少し軽くなった", "変わらない", "重くなった"],

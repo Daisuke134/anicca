@@ -42,6 +42,7 @@ struct ElderReliefView: View {
                 ElderPanel(title: ElderReliefCopy.prompt(worry: visit.worry == "none" ? nil : ui("w." + visit.worry))) {
                     ElderFace(face: "happy").frame(height: 110).accessibilityHidden(true)
                     if offeredBuild != nil {
+                        Text(ElderReliefCopy.trialNotice).font(ElderFont.small)
                         Toggle(ElderReliefCopy.share, isOn: $share)
                             .font(ElderFont.small)
                             .accessibilityIdentifier("elder-relief-share")

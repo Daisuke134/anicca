@@ -82,6 +82,17 @@ enum ElderReliefCopy {
                 fr: "Passer cette question", de: "Frage überspringen", ptBR: "Pular esta pergunta")
     }
 
+    static var trialNotice: String {
+        L10n.t6(
+            ja: "この試験では回答しなくても、この画面を開いたことを利用者IDとともにMixpanelに送ります。",
+            en: "In this test, Mixpanel records this screen view with your user ID even if you skip.",
+            es: "En esta prueba, Mixpanel registra que abriste esta pantalla con tu ID de usuario, aunque no respondas.",
+            fr: "Pour ce test, Mixpanel enregistre l’ouverture de cet écran avec ton ID utilisateur, même sans réponse.",
+            de: "In diesem Test protokolliert Mixpanel den Aufruf mit deiner Nutzer-ID, auch wenn du nicht antwortest.",
+            ptBR: "Neste teste, o Mixpanel registra que você abriu esta tela com seu ID de usuário, mesmo sem responder."
+        )
+    }
+
     static var share: String {
         L10n.t6(
             ja: "この回答をMixpanelで共有する（任意）",
