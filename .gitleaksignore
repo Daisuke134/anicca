@@ -1343,3 +1343,5 @@ c9612b8504473e35623b037f98b967f7020e78bc:comedy/research/2026-12-17-consequence-
 9699dda961f4d75d2e7b689dfbde29a7a5fe2c6e:comedy/research/2026-12-17-control-echo-summary.json:generic-api-key:113
 8d951cc8fc062d40a8f353532ffca726bfe903fe:comedy/research/2026-12-17-public-domain-mask-summary.json:generic-api-key:71
 8d951cc8fc062d40a8f353532ffca726bfe903fe:comedy/research/2026-12-17-public-domain-mask-summary.json:generic-api-key:73
+# UserDefaults setting names ("v13.renewal.end" and three like it), not secrets; renamed in 28321d257.
+ac654a905ec686d6a17fd828e762bb7a4b696801:apps/mobile/anicca-ios/aniccaios/Onboarding/PaywallIntroSteps.swift:generic-api-key:47
