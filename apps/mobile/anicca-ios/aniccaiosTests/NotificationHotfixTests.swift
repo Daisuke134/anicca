@@ -260,6 +260,20 @@ final class ReminderPlannerTests: XCTestCase {
         }
     }
 
+    func testFirstVisitOnlyCorrectsToAnAcceptedMorning() {
+        let today = when(6, 20)
+        let first = "first.promise.today"
+        func corrects(_ line: String, _ fire: Date?) -> Bool {
+            ElderFirstMinuteView.movesToTomorrow(line, first: fire, now: today, calendar: calendar)
+        }
+        XCTAssertFalse(corrects(first, nil))
+        XCTAssertFalse(corrects(first, today))
+        XCTAssertTrue(corrects(first, when(7, 8)))
+        XCTAssertFalse(corrects("first.promise", when(7, 8)))
+        XCTAssertFalse(corrects(first, when(7, 20)))
+        XCTAssertFalse(corrects(first, when(8, 8)))
+    }
+
     func testOneWordEveryDayForTwoWeeksWithoutAReply() async {
         let plan = ReminderPlanner.Schedule()
         XCTAssertEqual(plan.fireDates(now: when(6, 7), calendar: calendar, authorized: true),

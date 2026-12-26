@@ -359,21 +359,26 @@ enum ReminderPlanner {
         .merge(with: NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange).map { _ in windowDays })
         .sink { scheduleNextDays(days: $0) }
 
-    nonisolated static func scheduleNextDays(days: Int = windowDays, name _: String = "", goal _: String = "") {
+    /// 待つ呼び出し元には、置き換わらなかった一回のうち最初に予約できた時刻だけを返す。
+    @discardableResult
+    nonisolated static func scheduleNextDays(days: Int = windowDays, name _: String = "", goal _: String = "") -> Task<Date?, Never> {
         Task { @MainActor in
             _ = observer
-            await replace(days: days)
+            return await replace(days: days)
         }
     }
 
     /// 複数の呼び出しが重なっても、最後の予約処理で旧版を含む自分の予約だけを置き換える。
-    @MainActor private static func replace(days: Int) async {
+    @MainActor private static func replace(days: Int) async -> Date? {
         requestedBatch = (days, DecisionRecorder.shared.surveyPermission)
-        guard !replacing else { return }
+        guard !replacing else { return nil }
+        var batches = 0
+        var first: Date?
         replacing = true
         defer { replacing = false }
         let center = UNUserNotificationCenter.current()
         while let (count, permission) = requestedBatch {
+            batches += 1
             requestedBatch = nil
             let expectedOwner = DecisionRecorder.shared.account()
             let revision = ConsentStore.revision()
@@ -437,8 +442,11 @@ enum ReminderPlanner {
                 plan.reserved.append(fire)
                 plan.save(for: owner)
                 rememberChatReturn(notification.identifier, owner: owner)
+                if first == nil { first = fire }
             }
+            if owner != DecisionRecorder.shared.account() || revision != ConsentStore.revision() { first = nil }
         }
+        return batches == 1 ? first : nil
     }
 
     /// アプリを開いたとき: 配信済みの通知を反応ログに記録する。record には (通知ID, 配信時刻, 30分以内に開いたか) を渡す。

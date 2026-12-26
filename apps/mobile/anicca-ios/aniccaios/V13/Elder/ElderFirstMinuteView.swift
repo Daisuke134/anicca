@@ -21,6 +21,12 @@ struct ElderFirstMinuteView: View {
         return today.isEmpty ? "first.promise" : "first.promise.today"
     }
 
+    static func movesToTomorrow(_ line: String, first: Date?, now: Date = Date(), calendar: Calendar = .current) -> Bool {
+        guard line == "first.promise.today", let first,
+              let tomorrow = calendar.date(byAdding: .day, value: 1, to: now) else { return false }
+        return calendar.isDate(first, inSameDayAs: tomorrow) && calendar.component(.hour, from: first) < 12
+    }
+
     var body: some View {
         Group {
             switch moment {
@@ -74,8 +80,8 @@ struct ElderFirstMinuteView: View {
                         let granted = await NotificationScheduler.shared.requestAuthorizationIfNeeded()
                         V13Analytics.morningVisit(granted ? "granted" : "denied")
                         guard granted else { onDone(); return }
-                        ReminderPlanner.scheduleNextDays()
-                        if line == "first.promise.today", Self.promise() == "first.promise" {
+                        let first = await ReminderPlanner.scheduleNextDays().value
+                        if Self.movesToTomorrow(line, first: first) {
                             moment = .tomorrow
                         } else {
                             onDone()
