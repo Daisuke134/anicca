@@ -54,7 +54,7 @@ struct MascotView: View {
     /// Soft circle behind the mascot that brightens on a hop and dims while
     /// waiting. Off where a background already carries the light (home Rive).
     var showsGlow: Bool = false
-    var glowColor: Color = Theme.green
+    var glowColor: Color = Theme.greenBright
     /// Every change to a non-nil value plays one hop with the
     /// `celebrateExpression` face and a haptic on landing. Pass a value that
     /// changes on a success moment; going back to nil plays nothing.

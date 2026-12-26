@@ -163,14 +163,23 @@ ${['fast', 'medium', 'slow'].map((d) => `    static let ${d}: Double = ${parseFl
   /// Astryx's text roles on Apple's text styles, so words grow with the person's text size.
   /// The pairs are the ones Astryx's own CSS uses (--_dynamic-type-*).
   enum font {
-    static let display = Font.system(.largeTitle, design: .serif)
-    static let heading1 = Font.system(.title, design: .serif, weight: .semibold)
-    static let heading2 = Font.system(.title2, design: .serif, weight: .semibold)
-    static let heading3 = Font.system(.title3, design: .serif, weight: .semibold)
-    static let heading4 = Font.system(.headline, design: .serif)
+    static var display: Font { heading(.largeTitle, .regular) }
+    static var heading1: Font { heading(.title1, .semibold) }
+    static var heading2: Font { heading(.title2, .semibold) }
+    static var heading3: Font { heading(.title3, .semibold) }
+    static var heading4: Font { heading(.headline, .semibold) }
     static let body = Font.body
     static let label = Font.body.weight(.medium)
     static let supporting = Font.footnote
+
+    /// Apple's serif for Latin letters and Mincho for Japanese, which the serif design alone doesn't give.
+    private static func heading(_ style: UIFont.TextStyle, _ weight: UIFont.Weight) -> Font {
+      let base = UIFontDescriptor.preferredFontDescriptor(withTextStyle: style)
+        .addingAttributes([.traits: [UIFontDescriptor.TraitKey.weight: weight]])
+      let mincho = UIFontDescriptor(name: weight == .regular ? "HiraMinProN-W3" : "HiraMinProN-W6", size: 0)
+      let serif = (base.withDesign(.serif) ?? base).addingAttributes([.cascadeList: [mincho]])
+      return Font(UIFont(descriptor: serif, size: 0))
+    }
   }
 }
 `,

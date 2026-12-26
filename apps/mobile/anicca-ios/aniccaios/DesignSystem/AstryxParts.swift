@@ -29,12 +29,13 @@ struct AstryxButtonStyle: ButtonStyle {
       .background(shape.fill(pressed ? AstryxTokens.color.overlayPressed : .clear))
       .background(shape.fill(fill))
       .background {
-        if variant == .primary {
+        if variant == .primary && isEnabled {
           shape.fill(AstryxTokens.color.accentEdge).offset(y: sinks ? 0 : Self.edgeDepth)
         }
       }
       .contentShape(shape)
       .offset(y: sinks ? Self.edgeDepth : 0)
+      .compositingGroup()  // fade the button as one piece, not layer by layer
       .opacity(isEnabled ? 1 : 0.5)
       .animation(reduceMotion ? nil : .easeOut(duration: AstryxTokens.duration.fast), value: pressed)
   }
