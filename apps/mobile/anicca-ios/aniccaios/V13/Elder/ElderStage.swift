@@ -203,6 +203,9 @@ struct ElderWords<Footer: View>: View {
                 .accessibilityIdentifier("elder-words")
             if let note, !note.isEmpty {
                 Text(note)
+                    #if DEBUG || ELDER_SCENES
+                    .accessibilityIdentifier("elder-note")
+                    #endif
                     .font(ElderFont.small)
                     .foregroundStyle(ElderInk.soft)
                     .multilineTextAlignment(.center)

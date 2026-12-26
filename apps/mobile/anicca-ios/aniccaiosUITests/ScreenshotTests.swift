@@ -399,13 +399,16 @@ final class OfflineScreensTests: XCTestCase {
         }
 
         // Scenes that come days or months later, opened directly (only the test build has this door)
+        @MainActor func openScene(_ scene: String) {
+            app.terminate()
+            app.launchArguments = ["-ANICCA_LANG", lang, "-AppleLanguages", "(\(lang))", "-AppleLocale", locale, "-elderScene", scene]
+            app.launch()
+        }
         let later = [("50-path", "elder-next"), ("51-ten", "elder-ten-plan"), ("52-month", "elder-next"),
                      ("53-vessels", "elder-next"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue")]
         for (name, ready) in later {
             let scene = String(name.dropFirst(3))
-            app.terminate()
-            app.launchArguments = ["-ANICCA_LANG", lang, "-AppleLanguages", "(\(lang))", "-AppleLocale", locale, "-elderScene", scene]
-            app.launch()
+            openScene(scene)
             XCTAssertTrue(element(ready).waitForExistence(timeout: 60), "The scene did not open: \(scene)")
             shot(name)
             if scene == "ten" {
@@ -418,6 +421,22 @@ final class OfflineScreensTests: XCTestCase {
                 XCTAssertTrue(element("paywall-compare-continue").waitForExistence(timeout: 10), "The table did not open.")
                 shot("57-compare")
             }
+        }
+
+        // The reference belongs to the precept after the sermon. Let the real speech advance to it.
+        for name in ["60-guest", "61-chou", "62-yoru", "63-arrows"] {
+            let scene = String(name.dropFirst(3))
+            openScene(scene)
+            XCTAssertTrue(element("elder-skip").waitForExistence(timeout: 60), "No sermon: \(scene)")
+            XCTAssertTrue(element("elder-next").waitForExistence(timeout: 90), "No final precept: \(scene)")
+            let note = element("elder-note")
+            if scene == "arrows" {
+                XCTAssertTrue(note.waitForExistence(timeout: 5))
+                XCTAssertEqual(note.label, "SN 36.6")
+            } else {
+                XCTAssertTrue(note.waitForNonExistence(timeout: 5), "Unexpected source: \(scene)")
+            }
+            shot(name)
         }
     }
 

@@ -21,6 +21,17 @@ class OfflineScreens(unittest.TestCase):
     def test_the_test_and_the_export_name_the_same_screens(self):
         self.assertEqual(tuple(re.findall(r'"(\d\d-[a-z-]+)"', SWIFT)), NAMES)
 
+    def test_sermon_end_notes_have_named_screens_and_a_positive_control(self):
+        script = json.loads((APP / "aniccaios/V13/Elder/elder-script.json").read_text())
+        names = ("60-guest", "61-chou", "62-yoru", "63-arrows")
+        for name in names:
+            with self.subTest(name=name):
+                prefix = "sermon." + name[3:] + "."
+                refs = [line["ref"] for line in script if line["id"].startswith(prefix)]
+                self.assertTrue(refs)
+                self.assertEqual(refs[-1], "SN 36.6" if name == "63-arrows" else "")
+                self.assertIn(name, NAMES)
+
     def test_a_stall_before_the_first_screen_is_tried_again(self):
         """The picture taken as proof of a failure is not a screen of the app."""
         script = (APP / "scripts/capture-offline-screens.sh").read_text()
