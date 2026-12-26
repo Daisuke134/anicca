@@ -18,12 +18,12 @@ def getdata(lang):
     add('clinging',t('Interventions','介入'), 'ClingingBench v2',
         t('When should Anicca stay quiet?','声をかけるか、そっとしておくか。'),
         t('Correct decisions','判断の正解数'),t('60 English scenarios · CPU','英語60場面・CPU'),
-        '/'+lang+'#clinging-v2','Anicca · ClingingBench v2',
+        '#clinging','Anicca · ClingingBench v2',
         t('Anicca wrote the cases and the reference answers. Sixteen cases overlap the earlier 18-case test. These scores measure agreement with those answers.','自社で作った問題と正解に対する一致数。16問は以前の18問と重複します。'),
         [('MIMESIS-9B',56),('Qwen3-4B',55),('Manager v2',54),('OSim-8B',53),('Halo v3',40),('UserLM-8B',35),('MIMESIS-4B',34)],'sixty')
     add('gpu',d['clinging']['kind'],'ClingingBench v2 · GPU',
         t('Did tuning improve the decision?','追加学習で判断は改善したか。'),d['clinging']['metric'],t('60 English scenarios · NVIDIA L4','英語60場面・NVIDIA L4'),
-        '/'+lang+'#gpu-v4','Anicca · ClingingBench v2',
+        '#gpu','Anicca · ClingingBench v2',
         t('A one-case difference on the same GPU setup. Do not pool this run with the CPU scores.','同じGPU設定での差は1問。CPU試験と合算しません。'),[('Qwen3-4B',55),('Manager v4',54)],'sixty')
     add('turn',t('Humor','笑い'),t('Live timing','発話のタイミング'),t('Can a cohost tell when it is their turn?','配信で自分の出番を見分けられるか。'),
         t('Pairs with both decisions correct','両方正解した組数'),t('24 pairs · 48 synthetic Japanese scenes','日本語の合成会話48件・24組'),
