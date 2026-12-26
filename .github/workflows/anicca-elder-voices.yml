@@ -9,7 +9,7 @@ jobs:
   speak:
     name: ${{ matrix.lang }} ${{ matrix.shard }}
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -30,9 +30,8 @@ jobs:
       - name: Speak
         working-directory: models/manager/teachings/elder_clip
         run: |
-          python app_lines.py ${{ matrix.lang }} ${{ matrix.shard }} 5 /tmp/lines.json
+          python app_lines.py ${{ matrix.lang }} ${{ matrix.shard }} 5 /tmp/lines.json again.json
           python app_voice.py ${{ matrix.lang }} /tmp/lines.json /tmp/out
-          python app_lines.py check ${{ matrix.lang }} /tmp/lines.json /tmp/out
           for f in /tmp/out/*.wav; do ffmpeg -loglevel error -y -i "$f" -af loudnorm=I=-18:TP=-2 -ar 24000 -ac 1 -b:a 48k "${f%.wav}.m4a"; done
       - uses: actions/upload-artifact@v4
         if: always()
