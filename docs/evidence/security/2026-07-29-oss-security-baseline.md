@@ -384,3 +384,14 @@ locations below are covered.
 `4ddabd2469215badc144736ff06365f716997d10:comedy/research/2026-12-15-full-skill-sft-factorial-summary.json:generic-api-key:9`
 `659ea269a6a5802ec021b854698a6678ac8aef5b:comedy/research/2026-12-15-scope-isolation-sft-summary.json:generic-api-key:7`
 `659ea269a6a5802ec021b854698a6678ac8aef5b:comedy/research/2026-12-15-scope-isolation-sft-summary.json:generic-api-key:9`
+
+### iOS trial reminder preferences in historical patches
+
+The history scan for #10380 flags the app's local renewal reminder
+preference name and a test that uses the same name. Check the two
+pinned patches independently against the UserDefaults call sites.
+Adjudicate only their exact commit, path, detector and line in the
+history baseline. Keep the current-tree scan, future edits and every
+other historical finding subject to the existing rules. Verify both
+original findings, their absence with the baseline, a new occurrence
+that still fails, and the full history job on GitHub.
