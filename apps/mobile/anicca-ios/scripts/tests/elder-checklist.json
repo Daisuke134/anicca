@@ -164,14 +164,14 @@
   "scene": "五戒",
   "what": "一問ずつの鏡と、進み棒",
   "file": "V13/Elder/ElderPractices.swift",
-  "proof": "steps(index)",
+  "proof": "steps: index",
   "picture": "11-precepts"
  },
  {
   "scene": "水がめ",
   "what": "一滴が落ち、数がふくらむ",
   "file": "V13/Elder/ElderPractices.swift",
-  "proof": "ElderPop(value: landed)",
+  "proof": "ElderFont.huge).modifier(ElderPop(value: landed)",
   "picture": "12-first-drop"
  },
  {

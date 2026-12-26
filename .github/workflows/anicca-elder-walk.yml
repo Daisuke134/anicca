@@ -38,7 +38,8 @@ jobs:
       fail-fast: false
       matrix:
         lang: [ja, en]
-    runs-on: macos-15-intel
+    # Not the Intel image: its simulator cannot draw the elder.
+    runs-on: macos-15
     timeout-minutes: 90
     defaults:
       run:
@@ -66,6 +67,9 @@ jobs:
           done
           grep -a -E "error:" capture.log | head -20 || true
           exit "$code"
+      - name: Put the approved experience and the app side by side
+        if: always()
+        run: python3 scripts/experience/compare.py "listing-offline/${{ matrix.lang }}" "listing-offline/${{ matrix.lang }}/compare.html"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

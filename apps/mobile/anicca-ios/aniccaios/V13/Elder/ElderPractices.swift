@@ -56,7 +56,7 @@ struct ElderSitView: View {
                            deep: true, ring: sitting.elapsed / sitting.total, speaker: false) {
                     VStack(spacing: AstryxTokens.space.s2) {
                         Text(remaining)
-                            .font(AstryxTokens.font.label.monospacedDigit())
+                            .font(ElderFont.label.monospacedDigit())
                             .foregroundStyle(ElderInk.soft)
                             .accessibilityIdentifier("elder-sit-left")
                         HStack(spacing: AstryxTokens.space.s2) {
@@ -110,7 +110,7 @@ struct ElderDeedView: View {
             ElderTalk(ids: [answer], button: ui("next"), onDone: { onDone(answer == "deed.done") },
                       joy: answer == "deed.done" ? ElderJoy(tile: 2) : nil, tracker: ElderTracker(record: record))
         } else if let deed = ElderPath.deed(record.memory, week: week, skip: skip, lines: ElderScript.lines) {
-            ElderStage(face: ElderScript.lines[deed.id]?.face ?? "happy", text: ElderScript.text(deed.id), note: ui("g." + deed.kind)) {
+            ElderStage(face: ElderScript.lines[deed.id]?.face ?? "happy", text: ElderScript.text(deed.id), tag: ui("g." + deed.kind)) {
                 VStack(spacing: AstryxTokens.space.s3) {
                     HStack(spacing: AstryxTokens.space.s2) {
                         Button(ui("another")) { skip += 1 }.accessibilityIdentifier("elder-deed-another")
@@ -158,12 +158,11 @@ struct ElderMirrorView: View {
             ElderTalk(ids: [reply], button: ui("next"), onDone: {
                 self.reply = nil
                 index += 1
-            }, flows: true)
-            .overlay(alignment: .top) { steps(index + 1) }
+            }, flows: true, steps: index + 1)
             .id(reply)
         } else {
             let id = "mirror.\(name).ask"
-            ElderStage(face: "happy", text: ElderScript.text(id), note: name == "cloud" ? ui("medicine") : ui("s." + name)) {
+            ElderStage(face: "happy", text: ElderScript.text(id), note: name == "cloud" ? ui("medicine") : ui("s." + name), steps: index) {
                 HStack(spacing: AstryxTokens.space.s2) {
                     Button(ui("hard")) { answer(kept: false) }
                         .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-mirror-hard")
@@ -172,15 +171,8 @@ struct ElderMirrorView: View {
                 }
             }
             .id(id)
-            .overlay(alignment: .top) { steps(index) }
             .task(id: id) { ElderVoice.shared.say(id) }
         }
-    }
-
-    private func steps(_ done: Int) -> some View {
-        ElderSteps(done: done, all: ElderPath.precepts.count)
-            .padding(.horizontal, AstryxTokens.space.s5)
-            .padding(.top, AstryxTokens.space.s12 + AstryxTokens.space.s3)
     }
 
     private func answer(kept: Bool) {
@@ -232,16 +224,16 @@ struct ElderJarView: View {
         ElderPanel(title: ui("jar"), text: ElderScript.text(line)) {
             ElderJarArt(fill: jar.fill, falling: dropping && !landed)
                 .frame(maxWidth: 220 + CGFloat(min(jar.size, 6)) * 14)
-            Text("\(days) / \(jar.holds)")
-                .font(AstryxTokens.font.heading2.monospacedDigit())
+            VStack(spacing: AstryxTokens.space.s0) {
+                Text("\(dropping && !landed ? max(0, row - 1) : row)").font(ElderFont.huge).modifier(ElderPop(value: landed))
+                Text(ui("inrow")).font(ElderFont.count)
+            }
+            .accessibilityElement(children: .combine)
+            ElderSteps(done: dropping && !landed ? week - 1 : week, all: 7, numbers: true)
+            Text("\(ui("days")) \(days) / \(jar.holds)")
+                .font(ElderFont.label.monospacedDigit())
                 .accessibilityLabel("\(ui("days")) \(days)")
                 .accessibilityIdentifier("elder-jar-days")
-                .modifier(ElderPop(value: landed))
-            ElderSteps(done: dropping && !landed ? week - 1 : week, all: 7, numbers: true)
-            HStack(spacing: AstryxTokens.space.s2) {
-                ElderCard(title: ui("days"), detail: "\(days)")
-                ElderCard(title: ui("inrow"), detail: "\(row)", lit: practisedToday)
-            }
             if !today.isEmpty {
                 ElderCard(title: L10n.t6(ja: "今日の一滴", en: "Today’s drop", es: "La gota de hoy", fr: "La goutte du jour", de: "Der Tropfen von heute", ptBR: "A gota de hoje"),
                           detail: today, lit: true)
@@ -266,7 +258,7 @@ struct ElderJarView: View {
     private var shelf: some View {
         let done = ElderPath.week(ending: ElderRecord.dayKey()).flatMap { record.memory.deeds[$0] ?? [] }
         return VStack(alignment: .leading, spacing: AstryxTokens.space.s2) {
-            Text(ui("week")).font(AstryxTokens.font.supporting).foregroundStyle(ElderInk.soft)
+            Text(ui("week")).font(ElderFont.small).foregroundStyle(ElderInk.soft)
             ForEach(ElderPath.deedKinds, id: \.self) { kind in
                 let count = done.filter { $0 == kind }.count
                 HStack(spacing: AstryxTokens.space.s3) {
@@ -274,7 +266,7 @@ struct ElderJarView: View {
                     ElderSteps(done: min(count, 7), all: 7).frame(maxWidth: .infinity)
                     Text("\(count)").monospacedDigit()
                 }
-                .font(AstryxTokens.font.label)
+                .font(ElderFont.label)
                 .foregroundStyle(ElderInk.words)
                 .accessibilityElement(children: .combine)
             }
@@ -362,7 +354,7 @@ struct ElderLearnedView: View {
                 HStack(spacing: AstryxTokens.space.s2) {
                     ElderCard(title: row.title + "  " + row.value, detail: row.change)
                     Button(ui("forget")) { record.remember(row.forget) }
-                        .font(AstryxTokens.font.supporting)
+                        .font(ElderFont.small)
                         .foregroundStyle(ElderInk.soft)
                         .frame(minWidth: AstryxTokens.size.touch, minHeight: AstryxTokens.size.touch)
                         .contentShape(Rectangle())

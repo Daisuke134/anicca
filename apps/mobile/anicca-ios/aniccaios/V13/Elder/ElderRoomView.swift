@@ -84,7 +84,7 @@ struct ElderRoomView: View {
                     Button(ui("hardnow")) { act = .hard }
                         .accessibilityIdentifier("elder-hard")
                 }
-                .buttonStyle(ElderButtonStyle(quiet: true))
+                .buttonStyle(ElderButtonStyle(faint: true))
             }
         }
         .task(id: homeLine + (opened ?? "")) {
@@ -322,13 +322,13 @@ struct ElderTracker: View {
         let shape = RoundedRectangle(cornerRadius: AstryxTokens.radius.element)
         return Button { onTap?(id) } label: {
             VStack(spacing: AstryxTokens.space.s0_5) {
-                Text(title).font(AstryxTokens.font.supporting).lineLimit(1).minimumScaleFactor(0.6)
-                Text(value ?? "–").font(AstryxTokens.font.heading4.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.6)
+                Text(title).font(ElderFont.small).lineLimit(1).minimumScaleFactor(0.6)
+                Text(value ?? "–").font(ElderFont.count.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.6)
             }
-            .foregroundStyle(value == nil ? ElderInk.words : ElderInk.onLamp)
+            .foregroundStyle(ElderInk.onLamp)
             .frame(maxWidth: .infinity, minHeight: AstryxTokens.size.touch)
             .padding(.vertical, AstryxTokens.space.s1)
-            .background(shape.fill(value == nil ? ElderInk.shade : ElderInk.lamp))
+            .background(shape.fill(value == nil ? ElderInk.words.opacity(0.94) : ElderInk.lamp))
             .contentShape(shape)
         }
         .buttonStyle(.plain)
@@ -506,7 +506,7 @@ private struct MonthView: View {
         ElderPanel(title: ui("month"), text: ElderScript.text("month.look")) {
             ForEach(Self.rows(record)) { row in
                 VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
-                    Text(ui(row.id)).font(AstryxTokens.font.supporting).foregroundStyle(ElderInk.soft)
+                    Text(ui(row.id)).font(ElderFont.small).foregroundStyle(ElderInk.soft)
                     bar(ui("pa.1"), row.first, of: max(row.first, row.last), lit: false)
                     bar(ui("wk.4"), row.last, of: max(row.first, row.last), lit: true)
                 }
@@ -521,11 +521,11 @@ private struct MonthView: View {
 
     private func bar(_ name: String, _ value: Int, of top: Int, lit: Bool) -> some View {
         HStack(spacing: AstryxTokens.space.s2) {
-            Text(name).font(AstryxTokens.font.supporting)
+            Text(name).font(ElderFont.small)
             ProgressView(value: Double(value), total: Double(max(top, 1)))
                 .tint(lit ? ElderInk.lamp : ElderInk.soft)
                 .accessibilityHidden(true)
-            Text("\(value)").font(AstryxTokens.font.label.monospacedDigit())
+            Text("\(value)").font(ElderFont.label.monospacedDigit())
         }
     }
 }

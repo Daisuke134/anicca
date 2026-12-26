@@ -45,27 +45,47 @@ enum ElderInk {
     static let clayEdge = Color(red: 0.663, green: 0.427, blue: 0.267)
     static let hollow = Color(red: 0.235, green: 0.165, blue: 0.125)
     static let shade = Color.black.opacity(0.42)
+    static let snowEdge = Color(red: 0.725, green: 0.702, blue: 0.651)
+    static let glow = Color(red: 0.969, green: 0.812, blue: 0.525)
+    /// 水がめ、道、覚えたことなど、カードの場面の緑。
+    static let leaf = Color(red: 0.106, green: 0.231, blue: 0.169)
 }
 
-/// 部屋の中のボタン。形と押し心地は AstryxButtonStyle と同じで、色だけ灯りの色。
+/// 見本と同じ、丸い文字。日本語は iPhone に入っているヒラギノ丸ゴ、ほかの言語は丸い欧文。字の大きさの設定にも従う。
+enum ElderFont {
+    static let words = make(21, .title3)
+    static let title = make(23, .title2)
+    static let label = make(17, .body)
+    static let count = make(18, .headline)
+    static let small = make(14, .footnote)
+    static let huge = make(66, .largeTitle)
+
+    private static func make(_ size: CGFloat, _ style: Font.TextStyle) -> Font {
+        if L10n.lang == "ja" { return .custom("HiraMaruProN-W4", size: size, relativeTo: style).bold() }
+        return size > 60 ? .system(size: size, weight: .heavy, design: .rounded) : .system(style, design: .rounded).weight(.bold)
+    }
+}
+
+/// 部屋の中のボタン。すすむ＝灯りの色、ほかの道＝白、いつでもある入口＝うすい色。
 struct ElderButtonStyle: ButtonStyle {
     var quiet = false
+    var faint = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: AstryxTokens.radius.container)
+        let shape = Capsule()
         let down = configuration.isPressed && !reduceMotion
         configuration.label
-            .font(AstryxTokens.font.label.weight(.bold))
+            .font(ElderFont.label)
             .multilineTextAlignment(.center)
-            .foregroundStyle(quiet ? ElderInk.words : ElderInk.onLamp)
+            .foregroundStyle(faint ? ElderInk.words : ElderInk.onLamp)
             .padding(.horizontal, AstryxTokens.space.s4)
-            .padding(.vertical, quiet ? AstryxTokens.space.s2 : AstryxTokens.space.s3)
+            .padding(.vertical, AstryxTokens.space.s2)
             .frame(maxWidth: .infinity, minHeight: AstryxTokens.size.touch)
-            .background(shape.fill(quiet ? ElderInk.veil : ElderInk.lamp))
-            .offset(y: down && !quiet ? 4 : 0)
-            .background { if !quiet { shape.fill(ElderInk.lampEdge).offset(y: 5) } }
-            .opacity(configuration.isPressed && quiet ? 0.6 : 1)
+            .background(shape.fill(faint ? ElderInk.veil : quiet ? ElderInk.words : ElderInk.lamp))
+            .offset(y: down && !faint ? 4 : 0)
+            .background { if !faint { shape.fill(quiet ? ElderInk.snowEdge : ElderInk.lampEdge).offset(y: 5) } }
+            .opacity(configuration.isPressed && faint ? 0.6 : 1)
             .contentShape(shape)
             .animation(reduceMotion ? nil : .easeOut(duration: AstryxTokens.duration.fast), value: configuration.isPressed)
     }
@@ -85,19 +105,28 @@ struct ElderFace: View {
     private var state: Int? { ["happy": 0, "sleepy": 2, "laughing": 3, "excited": 4][face] }
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            if let state {
-                AniccaMascotRive(mascotState: state)
-                    .aspectRatio(1, contentMode: .fit)
-                    .scaleEffect(1.18, anchor: .bottom)
-            } else {
-                Image("v13-" + face).resizable().scaledToFit()
+        // 枠は長老の体の形。絵のまわりの余白は枠の外へ出すので、足はいつも枠の下に着く。
+        Color.clear
+            .aspectRatio(757.0 / 1025.0, contentMode: .fit)
+            .overlay {
+                GeometryReader { g in
+                    let side = g.size.width * (state == nil ? 1.585 : 1.72)
+                    let sink = g.size.width * (state == nil ? 0.225 : 0.379)
+                    Group {
+                        if let state { AniccaMascotRive(mascotState: state) } else { Image("v13-" + face).resizable().scaledToFit() }
+                    }
+                    .frame(width: side, height: side)
+                    .position(x: g.size.width / 2, y: g.size.height + sink - side / 2)
+                }
             }
-        }
         .scaleEffect(x: breathing ? (deep ? 1.14 : 1.015) : 1, y: breathing ? (deep ? 1.14 : 0.985) : 1, anchor: .bottom)
         .animation(reduceMotion ? nil : .easeInOut(duration: deep ? Self.halfBreath : 3.6).repeatForever(autoreverses: true), value: breathing)
         .offset(y: lift)
-        .onAppear { breathing = !reduceMotion }
+        .task {
+            // 置き場所が決まってから息を始める。同時だと、場所の移動までくり返して、長老が浮いて見える。
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            breathing = !reduceMotion
+        }
         .task(id: face) {
             // うれしい顔の時は、ひとつ跳ねる。
             guard !reduceMotion, ["excited", "laughing"].contains(face) else { return }
