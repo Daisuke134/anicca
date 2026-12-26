@@ -13,7 +13,12 @@ for (const lang of ['ja','en']) {
   assert.match(cards[1][1],/\bid="leaderboard"/);
   assert.ok(cards[1][2].includes(lang==='ja'?'モデルを比較する':'Explore ManagerBench'));
   assert.equal(home.split('id="leaderboard"').length,2);
-  assert.equal((home.match(/<a\b[^>]*\shref="\/managerbench(?:\/ja)?"/g)||[]).length,1);
+  assert.equal((home.match(/<a\b[^>]*\shref="\/managerbench(?:\/ja)?"/g)||[]).length,2);
+  const foundation=home.slice(home.indexOf('id="model"'));
+  assert.ok(foundation.includes('href="'+route+'"'));
+  assert.ok(foundation.includes('href="https://github.com/Daisuke134/anicca/tree/main/evals/harbor/managerbench"'));
+  assert.ok(foundation.includes('href="https://github.com/Daisuke134/anicca/blob/main/LICENSE"'));
+  assert.ok(home.indexOf('id="surfaces"')<home.indexOf('id="model"'));
   for(const id of ['comedy','offer-words']){
    assert.ok(home.includes('href="'+route+'#'+id+'"'));
    assert.ok(a.includes('id="'+id+'"'));
