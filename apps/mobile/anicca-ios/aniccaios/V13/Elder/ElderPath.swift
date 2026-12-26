@@ -345,6 +345,20 @@ enum ElderPath {
         return max(0, days - 1)
     }
 
+    // MARK: 昼の鐘
+
+    /// 昼の鐘でたずねること。八日で一まわり。間の日は、ほかの言葉を届ける。
+    static let noonBells = ["bell.taste", "bell.open", "bell.walk", "bell.speech"]
+    /// いちばん長くいる場所で、出やすい心。その場所の人には、この鐘が八日に二度来る。
+    static let placeBells = ["work": "bell.speech", "family": "bell.speech", "school": "bell.open", "alone": "bell.open"]
+
+    static func noonBell(day: Int, place: String?) -> String? {
+        let turn = ((day % 8) + 8) % 8
+        if turn % 2 == 0 { return noonBells[turn / 2] }
+        guard let id = placeBells[place ?? ""], let index = noonBells.firstIndex(of: id) else { return nil }
+        return turn == (index * 2 + 3) % 8 ? id : nil
+    }
+
     // MARK: 鐘の時刻
 
     /// 最初の日に押した重さを、朝の言葉の題に変える。

@@ -2,6 +2,19 @@
 # entry; someone who onboarded the old way lands straight in the room. Never run directly.
 appId: ai.anicca.app.ios
 ---
+# Nothing starts until the first screen is answered.
+- extendedWaitUntil:
+    visible:
+      id: "elder-words"
+    timeout: 60000
+- runFlow:
+    when:
+      visible:
+        id: "elder-start-voice"
+    commands:
+      - tapOn:
+          id: "elder-start-voice"
+          retryTapIfNoChange: false
 - extendedWaitUntil:
     visible:
       id: "elder-pick-none"

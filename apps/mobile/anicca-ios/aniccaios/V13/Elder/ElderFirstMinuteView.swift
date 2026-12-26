@@ -5,8 +5,8 @@ struct ElderFirstMinuteView: View {
     @ObservedObject var record: ElderRecord
     let onDone: () -> Void
 
-    private enum Moment: Equatable { case hello, breathing(Int), drop, worry, level, promise(String), answer([String], after: Int) }
-    @State private var moment = Moment.hello
+    private enum Moment: Equatable { case start, hello, breathing(Int), drop, worry, level, promise(String), answer([String], after: Int) }
+    @State private var moment = Moment.start
     @State private var noticed = false
     @State private var asking = false
 
@@ -23,8 +23,14 @@ struct ElderFirstMinuteView: View {
     var body: some View {
         Group {
             switch moment {
+            case .start:
+                ElderStart { sound in
+                    UserDefaults.standard.set(sound, forKey: ElderVoice.enabledKey)
+                    V13Analytics.answered("sound", sound ? "on" : "off")
+                    moment = .hello
+                }
             case .hello:
-                ElderTalk(ids: ["first.hello", "first.breath"], button: ui("next"), onDone: { moment = .breathing(0) }, flows: true, walksIn: true)
+                ElderTalk(ids: ["first.hello", "first.breath"], button: ui("next"), onDone: { moment = .breathing(0) }, flows: true, hopsIn: true)
             case .breathing(let count):
                 let id = count % 2 == 0 ? "first.in" : "first.out"
                 ElderStage(face: "blink", text: ElderScript.text(id), deep: true) { Color.clear.frame(height: AstryxTokens.size.touch) }
@@ -78,5 +84,58 @@ struct ElderFirstMinuteView: View {
         .environmentObject(record)
         .transition(.opacity)
         .animation(.easeInOut(duration: AstryxTokens.duration.medium), value: moment)
+    }
+}
+
+/// いちばん最初の画面。声と鐘を出すかを、長老が話し出す前に選ぶ。あとからは、右上のスピーカーで変えられる。
+/// 声のない言語にはスピーカーのボタンがないので、「音なし」は出さない。
+private struct ElderStart: View {
+    let onStart: (Bool) -> Void
+    private let scene = ElderScene.now
+
+    var body: some View {
+        GeometryReader { space in
+            VStack(spacing: AstryxTokens.space.s3) {
+                Spacer()
+                ElderFace(face: "happy").frame(width: space.size.width * 0.46)
+                ViewThatFits(in: .vertical) {
+                    words
+                    ScrollView { words }
+                }
+                Button(ui("start.voice")) { onStart(true) }
+                    .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-start-voice")
+                if ElderVoice.speaks {
+                    Button(ui("start.quiet")) { onStart(false) }
+                        .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-start-quiet")
+                }
+                Spacer()
+            }
+            .padding(.horizontal, AstryxTokens.space.s5)
+            .frame(width: space.size.width, height: space.size.height)
+        }
+        .background {
+            ZStack {
+                scene.ground
+                Image(scene.image).resizable().scaledToFill()
+                Color.black.opacity(0.72)
+            }
+            .ignoresSafeArea()
+            .accessibilityHidden(true)
+        }
+        .environment(\.colorScheme, .dark)
+    }
+
+    private var words: some View {
+        Text(ElderPath.phrased(ui("start"), lang: L10n.lang))
+            .font(ElderFont.words)
+            .foregroundStyle(ElderInk.words)
+            .multilineTextAlignment(.center)
+            .lineSpacing(AstryxTokens.space.s2)
+            .fixedSize(horizontal: false, vertical: true)
+            .elderThick()
+            .elderRead(ui("start"))
+            .accessibilityIdentifier("elder-words")
+            .padding(.vertical, AstryxTokens.space.s4)
+            .frame(maxWidth: .infinity)
     }
 }

@@ -33,7 +33,7 @@ struct ElderSitView: View {
     var body: some View {
         Group {
             if sitting.phase == .finished {
-                ElderStage(scene: scene, face: ElderScript.lines[endLine]?.face ?? "laughing", text: ElderScript.text(endLine), joy: early ? nil : ElderJoy(tile: 1)) {
+                ElderStage(scene: scene, face: ElderScript.lines[endLine]?.face ?? "laughing", text: ElderScript.text(endLine), joy: early ? ElderJoy(drops: false) : ElderJoy(tile: 1)) {
                     VStack(spacing: AstryxTokens.space.s3) {
                         if plan.full > plan.minutes {
                             Button(ui("d.try"), action: onDeep).buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-deep")
@@ -53,7 +53,8 @@ struct ElderSitView: View {
             } else {
                 ElderStage(scene: scene, face: "blink", text: sitting.lineID.map(ElderScript.text) ?? ui("t." + plan.kind),
                            note: sitting.lineID == nil ? "\(plan.minutes) \(ui("minutes"))" : nil,
-                           deep: true, ring: sitting.elapsed / sitting.total, speaker: false) {
+                           deep: true, ring: sitting.elapsed / sitting.total, speaker: false,
+                           joy: sitting.phase == .running ? ElderJoy(drops: false) : nil) {
                     VStack(spacing: AstryxTokens.space.s2) {
                         Text(remaining)
                             .font(ElderFont.label.monospacedDigit())
@@ -65,6 +66,7 @@ struct ElderSitView: View {
                             Button(ui("stop")) {
                                 early = true
                                 count(sitting.stop())
+                                ElderVoice.shared.bell()
                             }
                             .accessibilityIdentifier("elder-sit-stop")
                         }
@@ -153,7 +155,7 @@ struct ElderMirrorView: View {
             ElderTalk(ids: ["mirror.open"], button: ui("look"), onDone: { index = 0 }, flows: true)
         } else if index >= ElderPath.precepts.count {
             ElderTalk(ids: [hard.isEmpty ? "mirror.all" : "mirror.some"], button: ui("next"), onDone: onDone,
-                      joy: ElderJoy(tile: 3))
+                      joy: ElderJoy(tile: 3), steps: ElderPath.precepts.count)
                 .onAppear { ElderVoice.shared.bell() }
         } else if let reply {
             ElderTalk(ids: [reply], button: ui("next"), onDone: {
@@ -241,16 +243,23 @@ struct ElderJarView: View {
             }
             shelf
         } footer: {
-            Button(ui("close"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-close")
+            Button(ui("next"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-close")
         }
         .overlay { if dropping, landed { ElderJoy() } }
         .task {
+            // しずくが落ち、数がふえて鐘が鳴ってから、長老が話す。
+            if dropping {
+                try? await Task.sleep(nanoseconds: 700_000_000)
+                guard !Task.isCancelled else { return }
+                withAnimation { landed = true }
+                ElderVoice.shared.drop()
+                try? await Task.sleep(nanoseconds: 900_000_000)
+                guard !Task.isCancelled else { return }
+                ElderVoice.shared.bell()
+                try? await Task.sleep(nanoseconds: 900_000_000)
+                guard !Task.isCancelled else { return }
+            }
             ElderVoice.shared.say(line)
-            guard dropping else { return }
-            try? await Task.sleep(nanoseconds: 700_000_000)
-            guard !Task.isCancelled else { return }
-            withAnimation { landed = true }
-            ElderVoice.shared.drop()
         }
         .onDisappear { ElderVoice.shared.hush() }
     }
@@ -287,16 +296,19 @@ struct ElderHardView: View {
             case nil:
                 ElderStage(face: "sad", text: ElderScript.text("hard.ask")) {
                     HStack(spacing: AstryxTokens.space.s2) {
-                        Button(ui("safe")) { safe = true }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-hard-safe")
+                        Button(ui("safe")) {
+                            record.notice()
+                            safe = true
+                        }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-hard-safe")
                         Button(ui("help")) { safe = false }.buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-hard-help")
                     }
                 }
                 .task { ElderVoice.shared.say("hard.ask") }
             case true?:
-                ElderStage(face: "blink", text: ElderScript.text("hard.safe"), deep: true) {
+                ElderStage(face: "blink", text: ElderScript.text("hard.safe"), deep: true, joy: ElderJoy(tile: 0)) {
                     VStack(spacing: AstryxTokens.space.s3) {
                         Button(ui("help")) { safe = false }.buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-hard-help")
-                        Button(ui("close"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-close")
+                        Button(ui("next"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-close")
                     }
                 }
                 .task { ElderVoice.shared.say("hard.safe") }
@@ -304,7 +316,7 @@ struct ElderHardView: View {
                 ElderPanel(title: ElderScript.text("hard.help")) {
                     CrisisSupportCard()
                 } footer: {
-                    Button(ui("close"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-close")
+                    Button(ui("next"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-close")
                 }
                 .task { ElderVoice.shared.say("hard.help") }
             }
@@ -364,7 +376,7 @@ struct ElderLearnedView: View {
                 }
             }
         } footer: {
-            Button(ui("close"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-close")
+            Button(ui("next"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-close")
         }
         .task { ElderVoice.shared.say("learn.end") }
         .onDisappear { ElderVoice.shared.hush() }

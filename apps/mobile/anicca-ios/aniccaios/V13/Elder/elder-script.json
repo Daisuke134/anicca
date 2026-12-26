@@ -2313,12 +2313,12 @@
   "id": "ui.look",
   "face": "",
   "ref": "",
-  "ja": "今日を見る",
-  "en": "Look at today",
-  "es": "Mirar el día",
-  "fr": "Revoir ma journée",
-  "de": "Den Tag ansehen",
-  "pt-BR": "Olhar o dia"
+  "ja": "五戒を振り返る",
+  "en": "Look back on the precepts",
+  "es": "Repasar los preceptos",
+  "fr": "Revoir les préceptes",
+  "de": "Vorsätze ansehen",
+  "pt-BR": "Rever os preceitos"
  },
  {
   "id": "ui.kept",
@@ -2643,23 +2643,23 @@
   "id": "ui.m.words",
   "face": "",
   "ref": "",
-  "ja": "人の言葉を思い返す朝に、先に会いに行く",
-  "en": "I come first on mornings that bring those words back",
-  "es": "Las mañanas en que vuelven esas palabras, iré primero",
-  "fr": "Les matins où ces mots reviennent, je viendrai en premier",
-  "de": "An Morgen, an denen diese Worte wiederkommen, bin ich zuerst da",
-  "pt-BR": "Nas manhãs em que essas palavras voltarem, eu venho primeiro"
+  "ja": "慈しみの瞑想を多めにする",
+  "en": "More of the meditation of kindness",
+  "es": "Más meditación de la bondad",
+  "fr": "Davantage de méditation de bienveillance",
+  "de": "Mehr Meditation der Güte",
+  "pt-BR": "Mais meditação da bondade"
  },
  {
   "id": "ui.m.work",
   "face": "",
   "ref": "",
-  "ja": "仕事が終わる時刻に、一息を渡す",
-  "en": "I bring one breath at the end of work",
-  "es": "Al terminar el trabajo, te acerco una respiración",
-  "fr": "À la fin du travail, je t’offre une respiration",
-  "de": "Zum Feierabend bringe ich dir einen Atemzug",
-  "pt-BR": "No fim do trabalho, levo uma respiração até você"
+  "ja": "夜、明日へ行った心を呼び戻す",
+  "en": "I call the mind back from tomorrow, at night",
+  "es": "Por la noche, llamo de vuelta a la mente que se fue al mañana",
+  "fr": "Le soir, je rappelle l’esprit parti vers demain",
+  "de": "Abends rufe ich den Geist aus dem Morgen zurück",
+  "pt-BR": "À noite, chamo de volta a mente que foi para o amanhã"
  },
  {
   "id": "ui.m.future",
@@ -2698,12 +2698,12 @@
   "id": "ui.m.none",
   "face": "",
   "ref": "",
-  "ja": "静かな時に、少し長く座る",
-  "en": "Sit a little longer while it is calm",
-  "es": "En los momentos de calma, sentarse un poco más",
-  "fr": "Quand tout est calme, rester assis un peu plus",
-  "de": "In ruhigen Zeiten etwas länger sitzen",
-  "pt-BR": "Nos momentos calmos, sentar um pouco mais"
+  "ja": "座る長さを、ここから伸ばす",
+  "en": "I lengthen your sits from here",
+  "es": "Desde aquí iré alargando tus sentadas",
+  "fr": "À partir d’ici, j’allongerai tes assises",
+  "de": "Von hier an verlängere ich dein Sitzen",
+  "pt-BR": "A partir daqui, vou aumentar o tempo sentado"
  },
  {
   "id": "ui.m.level",
@@ -3083,7 +3083,7 @@
   "id": "ui.d.r2",
   "face": "",
   "ref": "",
-  "ja": "五戒、善いこと、水がめ",
+  "ja": "五戒、善行、水がめ",
   "en": "Precepts, deeds, jar",
   "es": "Preceptos, obras, cántaro",
   "fr": "Préceptes, actes, jarre",
@@ -3281,7 +3281,7 @@
   "id": "ui.inrow",
   "face": "",
   "ref": "",
-  "ja": "つづいた日",
+  "ja": "日つづいた修行",
   "en": "days of practice in a row",
   "es": "días seguidos",
   "fr": "jours de suite",
@@ -3490,7 +3490,7 @@
   "id": "ui.month.deeds",
   "face": "",
   "ref": "",
-  "ja": "善いこと（週）",
+  "ja": "善行（週）",
   "en": "Good deeds per week",
   "es": "Buenas acciones por semana",
   "fr": "Bonnes actions par semaine",
@@ -3705,5 +3705,38 @@
   "fr": "Aller à l’écran d’arrêt",
   "de": "Zum Beenden-Bildschirm",
   "pt-BR": "Ir à tela para parar"
+ },
+ {
+  "id": "ui.start",
+  "face": "",
+  "ref": "",
+  "ja": "はじめてアプリを開く日から、執着がやわらぐまで。その道を歩きます。",
+  "en": "From the day you first open the app, until clinging has softened. Walk that path.",
+  "es": "Desde el día en que abres la app hasta que el apego se ablande. Recorre ese camino.",
+  "fr": "Du jour où vous ouvrez l’app jusqu’à ce que l’attachement s’adoucisse. Parcourez ce chemin.",
+  "de": "Vom Tag, an dem du die App zum ersten Mal öffnest, bis das Anhaften weicher wird. Geh diesen Weg.",
+  "pt-BR": "Do dia em que você abre o app até o apego se suavizar. Percorra esse caminho."
+ },
+ {
+  "id": "ui.start.voice",
+  "face": "",
+  "ref": "",
+  "ja": "声と鐘ありで始める",
+  "en": "Start with voice and bell",
+  "es": "Empezar con la campana",
+  "fr": "Commencer avec la cloche",
+  "de": "Mit Glocke beginnen",
+  "pt-BR": "Começar com o sino"
+ },
+ {
+  "id": "ui.start.quiet",
+  "face": "",
+  "ref": "",
+  "ja": "音なしで始める",
+  "en": "Start silently",
+  "es": "Empezar en silencio",
+  "fr": "Commencer en silence",
+  "de": "Lautlos beginnen",
+  "pt-BR": "Começar em silêncio"
  }
 ]
