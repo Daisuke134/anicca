@@ -1,12 +1,14 @@
 <!doctype html>
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>アニッチャ｜執着を手放す。</title><meta name="description" content="昨日の一言が、今も頭から離れない。毎日の声かけとチャットで、考えから少し離れて次の一歩を自分で選ぶ。">
+<title>アニッチャ｜手放す練習を、長老と毎日。</title><meta name="description" content="開くと、AIの長老アニッチャから声をかけます。朝の説法、気づきの鐘、一分の瞑想、五戒、今日の善いこと。毎日ひとつ、手放す練習をするiPhoneアプリ。">
 <meta name="robots" content="index,follow"><link rel="canonical" href="https://aniccaai.com/ja">
 <link rel="alternate" hreflang="en" href="https://aniccaai.com/en"><link rel="alternate" hreflang="ja" href="https://aniccaai.com/ja">
-<meta property="og:title" content="アニッチャ｜執着を手放す。"><meta property="og:description" content="昨日の一言が、今も頭から離れない。毎日の声かけとチャットで、考えから少し離れて次の一歩を自分で選ぶ。"><meta property="og:image" content="https://aniccaai.com/home/real-welcome-ja.webp"><meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="アニッチャ｜手放す練習を、長老と毎日。"><meta property="og:description" content="開くと、AIの長老アニッチャから声をかけます。朝の説法、気づきの鐘、一分の瞑想、五戒、今日の善いこと。毎日ひとつ、手放す練習をするiPhoneアプリ。"><meta property="og:image" content="https://aniccaai.com/home/app-1130-ja-1.webp"><meta property="og:locale" content="ja_JP">
 <link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/buddhism/anicca-web.tokens.css">
 <style>
+html{color-scheme:light}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#111112;background:#fcfcfc;line-height:1.6}
 a{color:#0064e0}header{display:flex;justify-content:space-between;align-items:center;max-width:1080px;margin:0 auto;padding:16px 20px}
 .brand{display:flex;gap:8px;align-items:center;color:#111;text-decoration:none;font-weight:700;font-size:20px}.brand img{width:32px;height:32px}
@@ -25,7 +27,8 @@ section{padding:56px 0 8px;text-align:center}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:left;margin-top:24px}
 .card{border:1px solid #dddfe3;border-radius:20px;padding:22px;background:#fff}
 .card h3{margin:0 0 8px}.card p{margin:0;color:#33383f}
-.n{display:inline-flex;width:28px;height:28px;border-radius:50%;background:#111;color:#fff;align-items:center;justify-content:center;font-weight:700;margin-bottom:10px}
+#version-note{margin:0 auto var(--spacing-4);max-width:34em}
+.n{display:inline-flex;min-width:var(--spacing-11);height:var(--spacing-7);padding:0 var(--spacing-3);border-radius:var(--radius-full);background:var(--color-on-light);color:var(--color-on-dark);align-items:center;justify-content:center;font-weight:700;margin-bottom:var(--spacing-3)}
 .stars{color:#e8a100;letter-spacing:2px}blockquote{margin:8px 0;font-size:17px}.who{color:#51565d;font-size:13px}
 .narrow{max-width:720px;margin:0 auto;padding:0 20px}.narrow p{color:#33383f}
 details{border-top:1px solid #dddfe3;padding:16px 4px;text-align:left}summary{font-weight:700;cursor:pointer}
@@ -33,49 +36,69 @@ details p{color:#33383f;margin:8px 0 0}
 .final{padding:64px 20px;text-align:center}
 footer{border-top:1px solid #dddfe3;margin-top:48px;padding:24px 20px;display:flex;flex-wrap:wrap;gap:14px;justify-content:center;color:#51565d;font-size:14px}
 footer a{color:#51565d}
-@media(max-width:680px){.grid{grid-template-columns:1fr}.shots img{width:48%}.shots img:last-child{display:none}nav a:not(.lang){display:none}}
-</style></head><body>
+#surfaces{display:flex;gap:var(--spacing-3);flex-wrap:wrap;justify-content:center}
+a:focus-visible,summary:focus-visible,.shots:focus-visible{outline:3px solid var(--color-text-accent);outline-offset:4px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media(max-width:680px){.grid{grid-template-columns:1fr}.shots{justify-content:flex-start;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:var(--spacing-5);padding-bottom:var(--spacing-3)}.shots img{flex:0 0 auto;width:59%;scroll-snap-align:start}h1{word-break:auto-phrase;text-wrap:balance}h2{word-break:auto-phrase;text-wrap:balance}nav a:not(.lang){display:none}}
+main section.wrap,main section.narrow{padding-top:calc(2 * var(--spacing-7))}</style></head><body>
 <header><a href="/ja" class="brand"><img src="/home/mascot.png" alt="">アニッチャ</a>
-<nav><a href="#app">アプリ</a><a href="#buddhism">仏教</a><a href="#faq">よくある質問</a><a class="lang" lang="en" href="/en">English</a></nav></header>
+<nav><a href="#app">アプリ</a><a href="#buddhism">仏教</a><a href="#faq">よくある質問</a><a href="/blog">記事</a><a class="lang" lang="en" href="/en">English</a></nav></header>
 <main>
 <section class="hero">
-<p class="kicker">つらい日のための仏教アプリ</p>
-<h1>苦しみを終わらせる。</h1>
-<p class="lead">アニッチャと、執着を手放す。考えが頭から離れないとき、話して、今日の小さな一歩を1つ選ぶ。</p>
+<p class="kicker">毎日の仏教アプリ</p>
+<h1>手放す練習を、長老と毎日。</h1>
+<p class="lead">開くと、AIの長老アニッチャから声をかけます。わたすのは、小さな修行をひとつだけ。</p>
+<p class="sub" id="version-note">ここでは、もうすぐ公開する1.13.0をご紹介します。いまダウンロードできるのは前の版です。</p>
 <a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_ja&amp;pt=93486075&amp;mt=8">iPhoneでアニッチャを試す →</a>
-<p class="sub">無料ダウンロード · iOS 17以降 · 6言語 · ★4.53（App Store 49件の評価）</p>
-<div class="shots"><img src="/home/real-welcome-ja.webp" width="603" height="1311" alt="アニッチャのウェルカム画面"><img src="/home/real-home-ja.webp" width="603" height="1311" alt="アニッチャのホーム画面"><img src="/home/real-interview-ja.webp" width="603" height="1311" alt="アニッチャの短いインタビュー画面"></div>
+<p class="sub">無料ダウンロード · iOS 16.6以降 · 6言語 · ★4.53（日本のApp Storeで49件の評価）</p>
+<div class="shots" tabindex="0" role="region" aria-label="アニッチャのアプリ画面"><img src="/home/app-1130-ja-1.webp" width="520" height="1127" alt="朝の説法。長老が、割れたコップの話をしている画面"><img src="/home/app-1130-ja-2.webp" width="520" height="1127" alt="気づきの鐘。「いま、何のために電話を開いた？」と聞くお知らせ"><img src="/home/app-1130-ja-3.webp" width="520" height="1127" alt="川のほとりで、長老といっしょに座る画面"></div>
 </section>
-<section id="app" class="wrap"><p class="kicker">アニッチャの使い方</p><h2>考えは、1つずつ。</h2>
+<section id="app" class="wrap"><p class="kicker">一日の流れ</p><h2>長老が、<span style="white-space:nowrap">ひとつずつ</span>わたす。</h2>
 <div class="grid">
-<article class="card"><span class="n">1</span><h3>引っかかっていることを言う</h3><p>昨日の一言が今も頭から離れない。まず、その1つを言葉にする。</p></article>
-<article class="card"><span class="n">2</span><h3>執着に気づく</h3><p>何を握りしめているのか、それが何を奪っているのかを一緒に見る。</p></article>
-<article class="card"><span class="n">3</span><h3>小さな一歩を1つ</h3><p>水を一杯、短い散歩、正直な一通。今日できそうなことを自分で選ぶ。</p></article>
-</div></section>
+<article class="card"><span class="n">朝</span><h3>短い説法を聞く</h3><p>「このコップは、もう割れている」。長老が声で、短い話をします。</p></article>
+<article class="card"><span class="n">昼</span><h3>気づきの鐘が鳴る</h3><p>「いま、何のために電話を開いた？」。ふと、我に返ります。</p></article>
+<article class="card"><span class="n">夜</span><h3>五戒をふり返る</h3><p>できた日も、できなかった日も、静かに見直します。</p></article>
+</div><p class="lead" style="margin-top:var(--spacing-6)">座るのは一分から。歩く瞑想と、今日の善いこともあります。修行した日は、水がめに一滴たまります。</p></section>
 <section id="buddhism" class="narrow"><p class="kicker">仏教に根ざす</p><h2>執着が緩むと、苦しみは終わる。</h2>
-<p>仏教は、苦しみ（dukkha）は無常（anicca）なものへの執着（upādāna）から生まれると説きます。四諦（<a href="https://suttacentral.net/sn56.11/en/sujato">SN 56.11</a>）の教えを毎日の実践に変えるのがアニッチャです。握りに気づき、緩め、慈悲（karuṇā）をもって動く。アファメーションは介入の1つにすぎません。<a href="/buddhism/">仏教の根を読む →</a></p></section>
-<section id="reviews" class="wrap"><p class="kicker">ユーザーの声</p><h2>App Store 4.53★（49件の実評価）。</h2>
+<p>仏教は、苦しみ（dukkha）は無常（anicca）なものへの執着（upādāna）から生まれると説きます。四諦（<a href="https://suttacentral.net/sn56.11/en/sujato">SN 56.11</a>）の教えを毎日の実践に変えるのがアニッチャです。握りに気づき、緩め、慈悲（karuṇā）をもって動く。<a href="/buddhism/">仏教の根を読む →</a></p></section>
+<section id="reviews" class="wrap"><p class="kicker">前の版を使った人の声</p><h2>日本のApp Storeで4.53★（49件の評価）</h2>
 <div class="grid">
 <article class="card"><div class="stars">★★★★★</div><blockquote>こういうアプリがほしかった！優しく寄り添ってくれるので、とても落ち着きます。</blockquote><p class="who">App Store · 日本 · 2026-11-23</p></article>
 <article class="card"><div class="stars">★★★★★</div><blockquote>行動を変えるのにとても良い</blockquote><p class="who">App Store · 日本 · 2026-11-15</p></article>
 <article class="card"><div class="stars">★★★★★</div><blockquote>リマインドだけじゃなく、実際にやり遂げるのを助けてくれるのが好きです！</blockquote><p class="who">App Store · 日本 · 2025-12-01</p></article>
 </div></section>
-<section class="narrow"><p class="kicker">無料、Premiumは任意</p><h2>まず無料で。効いたらアップグレード。</h2>
-<p>ダウンロードと基本のチェックインは無料です。Anicca Premiumは任意で、より深い毎日のサポートが加わります。失うストリークはなく、休んだ日に取り戻すものもありません。</p></section>
+<section class="narrow"><p class="kicker">無料、Premiumは任意</p><h2>大事な修行は、無料。</h2>
+<p>説法、気づきの鐘、五戒、今日の善いことと、一回15分までの瞑想は無料です。もっと長く座りたい人のために、有料プランがあります。</p></section>
 <section class="narrow"><p class="kicker">アニッチャが生まれた理由</p><h2>10年の痛みから作った。</h2>
 <p>アニッチャは仏教の会社です。創業者は成田大祐（Daisuke Narita）。2016年頃からOCDと執着に苦しんできました。2023年11月にEEGマインドワンダリング検出から技術づくりを始め、ニューロフィードバック、Everfocusを経て、今のアニッチャへ。まず創業者本人に効かなければ意味がありません。</p></section>
 <section id="faq" class="narrow"><p class="kicker">よくある質問</p><h2>疑問に答えます。</h2>
-<details><summary>アニッチャとは？</summary><p>つらい日のための仏教iPhoneアプリです。執着や反芻が離れないとき、一緒に話して今日の小さな一歩を選びます。</p></details>
-<details><summary>無料ですか？</summary><p>はい。無料でダウンロードでき、基本のチェックインは無料です。Premiumは任意です。</p></details>
-<details><summary>瞑想アプリですか？</summary><p>それだけではありません。瞑想は実践の1つ。アニッチャは、dukkhaと執着の仏教の教えに根ざし、その瞬間に言葉・小さな行動・沈黙で介入します。</p></details>
-<details><summary>対応言語と端末は？</summary><p>iPhone（iOS 17以降）、日本語・英語を含む6言語です。</p></details>
-<details><summary>治療や医療の代わりになりますか？</summary><p>なりません。アニッチャはセルフケアの伴走者であり、医療機器や専門的ケアの代替ではありません。</p></details>
+<details><summary>アニッチャとは？</summary><p>毎日ひとつ、手放す練習をするiPhoneアプリです。自分で選ばなくても、長老のほうから声をかけます。</p></details>
+<details><summary>長老は、本物のお坊さんですか？</summary><p>いいえ。AIのキャラクターで、声もAIで作っています。お坊さんでも、ブッダでもありません。</p></details>
+<details><summary>宗教ですか？</summary><p>いいえ。仏教の教えをもとにした練習のアプリで、宗教団体ではありません。だれでも使えます。</p></details>
+<details><summary>無料ですか？</summary><p>説法、鐘、五戒、善いことと、一回15分までの瞑想は無料です。有料プランは任意です。</p></details>
+<details><summary>対応言語と端末は？</summary><p>iPhone（iOS 16.6以降）。日本語、英語など6言語です。</p></details>
+<details><summary>治療や医療の代わりになりますか？</summary><p>なりません。つらさが続く時は、医師や相談窓口に話してください。</p></details>
 </section>
-<section class="final"><h2>執着を手放す。</h2><p class="lead">苦しみのある場所から始める。</p>
+<section class="final"><h2>今日の一滴を。</h2><p class="lead">一分から、始められます。</p>
 <a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_ja&amp;pt=93486075&amp;mt=8">iPhoneでアニッチャを試す →</a>
-<p class="sub">無料ダウンロード · iOS 17以降 · 6言語</p></section>
+<p class="sub">無料ダウンロード · iOS 16.6以降 · 6言語</p></section>
 </main>
-<footer><span>© 2026 アニッチャ · 苦しみを終わらせる。</span><a href="/buddhism/">仏教</a><a href="/letting-go-of-clinging/">執着を手放す</a><a href="/about/ja">創業者</a><a href="/blog">記事</a><a href="/open/">実数ダッシュボード</a><a href="/privacy/ja">プライバシー</a><a href="/terms/ja">利用規約</a><a class="lang" lang="en" href="/en">English</a></footer>
+<footer><span>© 2026 アニッチャ · 苦しみを終わらせる。</span><a href="/buddhism/">仏教</a><a href="/letting-go-of-clinging/">執着を手放す</a><a href="/about/ja">創業者</a><a href="/blog">記事</a><a href="/open/">実数ダッシュボード</a><a href="/privacy/ja">プライバシー</a><a href="/terms/ja">利用規約</a><a class="lang" lang="en" href="/en">English</a>
+<span id="surfaces"><a href="https://www.youtube.com/watch?v=DUs8cyg9I7k">コントを見る</a><a href="https://www.tiktok.com/@anicca.jp/photo/7718371198517660948">TikTok</a></span></footer>
+<script>
+(() => {
+  const charts = new Set(["jp", "kr", "us", "direct", "sample1", "sample2", "sample3", "humans", "teams", "steps-ab", "offer-ab", "steps-words", "offer-words", "comedy", "regret", "clinging", "gpu", "turn", "life", "net", "tides", "work", "tutor", "um", "individual", "distribution", "hbb", "simbench", "socsci", "eq-humor", "tact", "reach", "fdb_pause_syn", "fdb_pause_candor", "fdb_bc_tor", "fdb_bc_freq", "fdb_bc_jsd", "fdb_turn_tor", "fdb_turn_latency", "fdb_interrupt_tor", "fdb_interrupt_relevance", "fdb_interrupt_latency", "wvs66", "paired"]);
+  const sections = new Set(['matched-pilot','choice-study','push-pull','countries','manager-check','wvs-title']);
+  function followBookmark() {
+    const id = location.hash.slice(1);
+    const chart = id.startsWith('home-') && charts.has(id.slice(5));
+    const target = id === 'clinging-v2' ? 'clinging' : id === 'gpu-v4' ? 'gpu' : chart ? id.slice(5) : id === 'wvs-pick' ? 'countries' : sections.has(id) ? id : '';
+    if (target) location.replace('/managerbench/ja#' + target);
+  }
+  addEventListener('hashchange', followBookmark);
+  followBookmark();
+})();
+</script>
 <script id="store-campaign">
 (() => {
   const ct = new URLSearchParams(window.location.search).get('ct')?.trim();

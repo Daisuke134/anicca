@@ -1,25 +1,52 @@
-// Regression from 2026-12-15. Both publishers serve the same site, even on article-only changes.
-// 2026-12-26: the published home is app-first (app / buddhism / reviews / faq). The older
-// pathway/leaderboard/surfaces/model anchors no longer exist, so the guard now checks the current
-// structure. It still runs on the published build and still rejects a rolled-back or stale home.
+// Check the candidate immediately after the canonical overlay, before publisher injections.
+import { createHash } from "node:crypto";
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
 
-const out=process.argv[2] || 'out';
-const homeSections=['app','buddhism','reviews','faq'];
-for (const file of ['index.html','en.html','ja.html','managerbench.html','managerbench/ja.html']) {
-  const page=readFileSync(join(out,file),'utf8');
-  const home=!file.startsWith('managerbench');
-  const required=home?homeSections:['matched-pilot','countries','compare'];
-  for (const id of required) assert.ok(page.includes('id="'+id+'"'),file+' lacks #'+id);
-  if (!home) {
-    assert.equal(page.match(/data-combo="/g)?.length,3,file+' missing comparison');
-    continue;
+// D09 applies to the home overlay only. The research pages cite real surveys.
+function containsRetiredSurvey(page) {
+  const html = page.replace(/<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
+  const tags = /<[a-z][\w:-]*(?:[^<>"']|"[^"]*"|'[^']*')*>/gi;
+  for (const [tag] of html.matchAll(tags)) {
+    const attrs = /\s([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g;
+    for (const [, key, quoted, single, plain] of tag.matchAll(attrs)) {
+      const name = key.toLowerCase();
+      const value = (quoted ?? single ?? plain).trim().toLowerCase();
+      if (name === 'id' && value === 'survey') return true;
+      if (name === 'class' && value.split(/\s+/).includes('question')) return true;
+      if (name === 'href' && value.endsWith('#survey')) return true;
+    }
   }
-  assert.ok(page.includes('href="/buddhism/"'),file+' missing the Buddhism section link');
-  assert.ok(page.includes('href="/blog"'),file+' missing the articles link');
-  assert.doesNotMatch(page,/data-bench=|data-combo=|aria-controls="home-|id="matched-pilot"|id="pathway"/,file+' still contains comparison details');
-  assert.ok(!/利用者アンケートの設計|質問票の見本|Questionnaire preview only|Did it feel right for you\?/i.test(page),file+' contains a retired survey');
+  const copy = html.replace(tags, ' ').replace(/&nbsp;|\s+/gi, ' ');
+  return /利用者アンケートの設計|質問票の見本|利用\s*7\s*日後に聞く\s*3\s*問|Questionnaire preview only|Did it feel right for you\?|Preview the questionnaire|Three optional questions after seven days/i.test(copy);
+}
+
+const out=process.argv[2] || 'out';
+const {files} = JSON.parse(readFileSync(new URL('../route-manifest.json', import.meta.url)));
+for (const file of ['index.html','en.html','ja.html','managerbench.html','managerbench/ja.html']) {
+  const page = readFileSync(join(out, file), 'utf8');
+  const home = !file.startsWith('managerbench');
+  const lang = file.endsWith('ja.html') ? 'ja' : 'en';
+  assert.ok(page.includes(`<html lang="${lang}">`), file + ' wrong language');
+  const required = home ? ['app','buddhism','reviews','faq'] : ['matched-pilot','countries','compare'];
+  for (const id of required) assert.ok(page.includes('id="'+id+'"'), file+' lacks #'+id);
+  if (home) {
+    assert.ok(!containsRetiredSurvey(page), file+' contains a retired survey');
+    assert.doesNotMatch(page, /Explore our work|Play Let Go|intervention dashboard|From chat to live comedy|data-hero-contract/, file+' still carries scattered home links');
+    assert.doesNotMatch(page, /data-bench=|data-combo=|aria-controls="home-|id="matched-pilot"|id="pathway"/, file+' still contains comparison details');
+    const stores = [...page.matchAll(/<a class="store" href="([^"]+)"/g)].map(m => m[1]);
+    const target = `https://apps.apple.com/app/id6755129214?ct=home_${lang}&amp;pt=93486075&amp;mt=8`;
+    assert.deepEqual(stores, [target, target], file+' wrong store links');
+    const other = lang === 'ja' ? 'en' : 'ja';
+    assert.ok(page.includes(`<a class="lang" lang="${other}" href="/${other}">`), file+' missing language switch');
+    for (const path of ['/blog','/buddhism/','/letting-go-of-clinging/', '/privacy/'+lang, '/terms/'+lang]) {
+      assert.ok(page.includes(`<a href="${path}">`), file+' lacks '+path);
+    }
+  } else {
+    assert.equal(page.match(/data-combo="/g)?.length, 3, file+' missing comparison');
+  }
+  const entry = files.find(row => row.export_path === file);
+  assert.equal(createHash('sha256').update(page).digest('hex'), entry?.sha256, file+' stale export');
 }
 console.log('Both home locales and both ManagerBench pages passed the publication check.');
