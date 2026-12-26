@@ -127,6 +127,8 @@ echo "$OVERALL ${FLOW_STATUS[*]}"
             self.assertNotRegex(other, title)
         self.assertIn('text: "Cancel"', gate)
         self.assertNotIn("optional: true", gate)
+        # A relaunch opens the elder's room, so the gate must open chat itself, after the alert is gone.
+        self.assertGreater(gate.index('- tapOn: { id: "elder-talk"'), gate.index('text: "Cancel"'))
         self.assertNotIn("inputText:", gate)
         self.assertNotIn('text: "OK"', source)
         self.assertNotIn("- inputText:", source)

@@ -10,6 +10,9 @@ tags: [e2e-gate]
       ANICCA_LANG: en
 - waitForAnimationToEnd:
     timeout: 3000
+# The app opens in the elder's room. Chat is one tap away.
+- extendedWaitUntil: { visible: { id: "elder-talk" }, timeout: 30000 }
+- tapOn: { id: "elder-talk", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 30000 }
 # 1. Focus chat input so the software keyboard opens.
 - tapOn: { id: "v13-chat-input", retryTapIfNoChange: false }
@@ -31,6 +34,8 @@ tags: [e2e-gate]
 - extendedWaitUntil: { visible: { id: "v13-growth-share" }, timeout: 5000 }
 - extendedWaitUntil: { visible: { id: "v13-tab-0" }, timeout: 5000 }
 - tapOn: { id: "v13-tab-0", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "elder-main" }, timeout: 5000 }
+- tapOn: { id: "elder-talk", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 5000 }
 # 4. Verify Menu opens and shows the research consent toggle.
 - tapOn: { id: "v13-menu-button", retryTapIfNoChange: false }

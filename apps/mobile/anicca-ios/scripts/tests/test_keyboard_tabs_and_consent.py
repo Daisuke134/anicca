@@ -39,7 +39,7 @@ class KeyboardTabsAndConsentTest(unittest.TestCase):
         self.assertTrue(GATE_07.exists(), "Gate 07 Maestro flow must exist")
         flow = GATE_07.read_text(encoding="utf-8")
         for tab, destination in ((1, "v13-ivtab-start"), (2, "v13-practice-title"),
-                                 (4, "v13-growth-share"), (0, "v13-chat-input")):
+                                 (4, "v13-growth-share"), (0, "elder-main")):
             after = flow.split(f'tapOn: {{ id: "v13-tab-{tab}"', 1)[1].split("- tapOn:", 1)[0]
             self.assertIn(f'visible: {{ id: "{destination}"', after)
         self.assertIn('assertVisible: { id: "v13-research-consent", checked: false }', flow)

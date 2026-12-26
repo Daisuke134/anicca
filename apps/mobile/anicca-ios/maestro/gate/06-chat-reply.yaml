@@ -1,4 +1,4 @@
-# Last gate on the same fresh simulator. Gate 05 has already reached chat.
+# Last gate on the same fresh simulator. Gate 05 has already passed onboarding and consent.
 appId: ai.anicca.app.ios
 name: Gate 06 Feeling low sends once and clears the waiting state
 tags: [e2e-gate]
@@ -23,6 +23,9 @@ tags: [e2e-gate]
                 retryTapIfNoChange: false
             - waitForAnimationToEnd:
                 timeout: 1500
+# The app opens in the elder's room. Chat is one tap away.
+- extendedWaitUntil: { visible: { id: "elder-talk" }, timeout: 30000 }
+- tapOn: { id: "elder-talk", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 30000 }
 - assertVisible: { id: "v13-chat-first-message" }
 - assertNotVisible: { id: "v13-chat-reply" }
