@@ -129,22 +129,6 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
             NotificationScheduler.shared.recordDeliveredTemplate(
                 NotificationScheduler.shared.templateId(for: content)
             )
-            // V13 の朝夜リマインダー: 研究データへの同意があれば、判断+配信+開いた/閉じたを記録する (anicca#9758)。
-            if response.notification.request.identifier.hasPrefix(ReminderPlanner.idPrefix) {
-                let tappedAt = Date()
-                let delivered = response.notification.date
-                let id = response.notification.request.identifier
-                let generation = AppState.shared.chatGeneration
-                let permission = DecisionRecorder.shared.surveyPermission
-                Task { @MainActor in
-                    guard let permission, await DecisionRecorder.verifiedProduction(),
-                          AppState.shared.chatGeneration == generation,
-                          DecisionRecorder.shared.surveyPermission == permission else { return }
-                    DecisionRecorder.shared.pushReminder(caseId: id, deliveredAt: delivered,
-                        outcome: isDismiss ? "dismissed" : "notification_opened",
-                        outcomeAt: tappedAt, production: true)
-                }
-            }
             DecisionPointRecorder.shared.recordNotificationOutcome(
                 deliveryId: deliveryId,
                 messageId: quoteID,

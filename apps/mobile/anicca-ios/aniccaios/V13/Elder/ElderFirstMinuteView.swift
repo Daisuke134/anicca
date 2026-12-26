@@ -54,10 +54,15 @@ struct ElderFirstMinuteView: View {
                     guard !asking else { return }
                     asking = true
                     Task { @MainActor in
-                        if await NotificationScheduler.shared.requestAuthorizationIfNeeded() { ReminderPlanner.scheduleNextDays() }
+                        let granted = await NotificationScheduler.shared.requestAuthorizationIfNeeded()
+                        V13Analytics.morningVisit(granted ? "granted" : "denied")
+                        if granted { ReminderPlanner.scheduleNextDays() }
                         onDone()
                     }
-                }, declineButton: ui("notnow"), onDecline: onDone)
+                }, declineButton: ui("notnow"), onDecline: {
+                    V13Analytics.morningVisit("skipped")
+                    onDone()
+                })
             }
         }
         .transition(.opacity)

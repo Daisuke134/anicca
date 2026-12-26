@@ -186,18 +186,17 @@ struct V13MenuSheet: View {
                         .accessibilityIdentifier("v13-menu-activities")
                     }
                 }
-                Section(copy.text(UICopyIntent.menuData, fallback: L10n.t6(
-                    ja: "データの利用", en: "Data use",
-                    es: "Uso de datos", fr: "Utilisation des données",
-                    de: "Datennutzung", ptBR: "Uso de dados"))) {
-                    ResearchConsentToggle()
-                        .listRowInsets(EdgeInsets())
-                    #if !DEBUG
-                    if case .signedIn = account.authStatus, case let .member(id)? = ChatClient.currentOwner() {
+                // 研究用の送信は 1.13.0 で終わり。使い方の計測は、設定なしで全員に入る（プライバシーポリシー 3 と 5）。
+                #if !DEBUG
+                if case .signedIn = account.authStatus, case let .member(id)? = ChatClient.currentOwner() {
+                    Section(copy.text(UICopyIntent.menuData, fallback: L10n.t6(
+                        ja: "データの利用", en: "Data use",
+                        es: "Uso de datos", fr: "Utilisation des données",
+                        de: "Datennutzung", ptBR: "Uso de dados"))) {
                         VoiceConsentWithdrawal(owner: .member(id)).id(id)
                     }
-                    #endif
                 }
+                #endif
                 Section(copy.text(UICopyIntent.menuAbout, fallback: L10n.t6(
                     ja: "アプリについて", en: "About",
                     es: "Acerca de", fr: "À propos",

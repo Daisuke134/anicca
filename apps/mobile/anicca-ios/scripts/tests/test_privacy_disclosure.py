@@ -16,11 +16,12 @@ class PrivacyDisclosureTests(unittest.TestCase):
         granted = [path.name for path in APP.rglob("*.swift") if "ConsentStore.agree(" in path.read_text()]
         self.assertEqual(granted, [])
 
-    def test_research_summary_is_visible_and_the_full_text_is_one_tap_away(self):
-        src = (APP / "V13/ConsentView.swift").read_text().split("struct ResearchConsentToggle")[1]
-        summary, detail = src.split("DisclosureGroup {", 1)
-        self.assertIn("会話の本文・目標文・名前は含めません", summary)
-        self.assertIn("ハッシュ", detail.split('"v13-research-details"')[0])
+    def test_no_research_switch_and_no_new_research_uploads(self):
+        screens = "".join(path.read_text() for path in APP.rglob("*.swift"))
+        self.assertNotIn("v13-research-consent", screens)
+        self.assertNotIn("pushReminder(", (APP / "AppDelegate.swift").read_text())
+        # A withdrawal made offline in an older version must still reach the server.
+        self.assertIn("DecisionRecorder.shared.flushSoon()", (APP / "V13/Elder/ElderRoomView.swift").read_text())
 
     def test_no_ad_attribution_sdk_or_device_id_forwarding(self):
         for path in [*APP.rglob("*.swift"), *APP.rglob("*.h"), ROOT / "aniccaios.xcodeproj/project.pbxproj",

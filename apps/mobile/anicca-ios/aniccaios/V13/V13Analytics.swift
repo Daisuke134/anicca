@@ -75,6 +75,11 @@ enum V13Analytics {
         AnalyticsManager.shared.track(.elderPractice, properties: ["flow": flow, "practice": practice.rawValue, "voice": elderVoice])
     }
 
+    /// 「明日の朝、会いに行く」への答え。
+    static func morningVisit(_ result: String) {
+        AnalyticsManager.shared.track(.notificationPermissionResult, properties: ["flow": flow, "source": "first_minute", "result": result])
+    }
+
     /// 長老がホームで何をすすめたか。`elder_practice` と並べると、すすめた言葉で人が本当に動いた割合がわかる。
     /// すすめの種類と、声か字かだけを送る。
     static func offered(_ offer: String) {

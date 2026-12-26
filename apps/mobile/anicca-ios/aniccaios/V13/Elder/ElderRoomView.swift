@@ -253,6 +253,7 @@ struct ElderRoomView: View {
         hour = Calendar.current.component(.hour, from: Date())
         record.reload()
         ReminderPlanner.scheduleNextDays()
+        DecisionRecorder.shared.flushSoon() // 前の版で出した撤回を、サーバーへ届ける
         readOpenedWord()
         let missed = record.arrive()
         guard act == nil, opened == nil else { return }

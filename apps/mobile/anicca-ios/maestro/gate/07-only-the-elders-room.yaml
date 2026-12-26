@@ -18,13 +18,12 @@ tags: [e2e-gate]
 - assertNotVisible: { id: "v13-menu-interview" }
 - assertNotVisible: { id: "v13-menu-practice" }
 - assertNotVisible: { id: "v13-menu-share" }
-# The research toggle is off by default.
 - scrollUntilVisible:
     element:
-      id: "v13-research-consent"
+      id: "v13-menu-voice"
     direction: DOWN
     timeout: 15000
-- assertVisible: { id: "v13-research-consent", checked: false }
+- assertNotVisible: { id: "v13-research-consent" }
 - tapOn: { id: "v13-menu-close", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "elder-main" }, timeout: 5000 }
 - takeScreenshot: gate-07-only-the-elders-room

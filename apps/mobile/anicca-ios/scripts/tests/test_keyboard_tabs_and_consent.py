@@ -23,9 +23,9 @@ class KeyboardTabsAndConsentTest(unittest.TestCase):
         self.assertEqual(src.count('accessibilityIdentifier("v13-chat-dismiss-keyboard")'), 1)
         self.assertEqual(src.count('accessibilityIdentifier("v13-chat-send")'), 1)
 
-    def test_consent_view_uses_saved_opt_in_and_supports_revocation(self):
+    def test_recorder_still_honours_earlier_choices_and_withdrawals(self):
         src = CONSENT_VIEW.read_text(encoding="utf-8")
-        self.assertIn("struct ResearchConsentToggle: View", src)
+        self.assertNotIn("ResearchConsentToggle", src)
         self.assertNotIn("AIConsentView", src)
         # Disabling research consent in menu must continue working and queue withdrawals
         rec = RECORDER.read_text(encoding="utf-8")
@@ -37,7 +37,7 @@ class KeyboardTabsAndConsentTest(unittest.TestCase):
         flow = GATE_07.read_text(encoding="utf-8")
         for gone in ("elder-talk", "v13-tab-0", "v13-menu-talk", "v13-menu-interview", "v13-menu-practice", "v13-menu-share"):
             self.assertIn(f'assertNotVisible: {{ id: "{gone}" }}', flow)
-        self.assertIn('assertVisible: { id: "v13-research-consent", checked: false }', flow)
+        self.assertIn('assertNotVisible: { id: "v13-research-consent" }', flow)
 
 
 if __name__ == "__main__":
