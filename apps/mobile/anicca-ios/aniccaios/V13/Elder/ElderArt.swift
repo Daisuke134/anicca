@@ -45,6 +45,7 @@ enum ElderInk {
     static let clayEdge = Color(red: 0.663, green: 0.427, blue: 0.267)
     static let hollow = Color(red: 0.235, green: 0.165, blue: 0.125)
     static let shade = Color.black.opacity(0.42)
+    static let dusk = Color.black.opacity(0.72)
     static let snowEdge = Color(red: 0.725, green: 0.702, blue: 0.651)
     static let glow = Color(red: 0.969, green: 0.812, blue: 0.525)
     /// 水がめ、道、覚えたことなど、カードの場面の緑。

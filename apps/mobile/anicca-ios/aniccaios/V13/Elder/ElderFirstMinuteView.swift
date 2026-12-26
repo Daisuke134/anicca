@@ -110,7 +110,7 @@ private struct ElderStart: View {
             ZStack {
                 scene.ground
                 Image(scene.image).resizable().scaledToFill()
-                Color.black.opacity(0.72)
+                ElderInk.dusk
             }
             .ignoresSafeArea()
             .accessibilityHidden(true)
