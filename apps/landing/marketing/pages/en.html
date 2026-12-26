@@ -36,10 +36,13 @@ details p{color:#33383f;margin:8px 0 0}
 .final{padding:64px 20px;text-align:center}
 footer{border-top:1px solid #dddfe3;margin-top:48px;padding:24px 20px;display:flex;flex-wrap:wrap;gap:14px;justify-content:center;color:#51565d;font-size:14px}
 footer a{color:#51565d}
-@media(max-width:680px){.grid{grid-template-columns:1fr}.shots img{width:48%}.shots img:last-child{display:none}h1{word-break:auto-phrase;text-wrap:balance}h2{word-break:auto-phrase;text-wrap:balance}nav a:not(.lang){display:none}}
+#surfaces{display:flex;gap:var(--spacing-3);flex-wrap:wrap;justify-content:center}
+a:focus-visible,summary:focus-visible,.shots:focus-visible{outline:3px solid var(--color-text-accent);outline-offset:4px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media(max-width:680px){.grid{grid-template-columns:1fr}.shots{justify-content:flex-start;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:var(--spacing-5);padding-bottom:var(--spacing-3)}.shots img{flex:0 0 auto;width:59%;scroll-snap-align:start}h1{word-break:auto-phrase;text-wrap:balance}h2{word-break:auto-phrase;text-wrap:balance}nav a:not(.lang){display:none}}
 main section.wrap,main section.narrow{padding-top:calc(2 * var(--spacing-7))}</style></head><body>
 <header><a href="/en" class="brand"><img src="/home/mascot.png" alt="">Anicca</a>
-<nav><a href="#app">App</a><a href="#buddhism">Buddhism</a><a href="#faq">FAQ</a><a class="lang" lang="ja" href="/ja">日本語</a></nav></header>
+<nav><a href="#app">App</a><a href="#buddhism">Buddhism</a><a href="#faq">FAQ</a><a href="/blog">Articles</a><a class="lang" lang="ja" href="/ja">日本語</a></nav></header>
 <main>
 <section class="hero">
 <p class="kicker">A daily Buddhist practice app</p>
@@ -48,7 +51,7 @@ main section.wrap,main section.narrow{padding-top:calc(2 * var(--spacing-7))}</s
 <p class="sub" id="version-note">Preview of Anicca 1.13.0. The App Store still offers the previous version.</p>
 <a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_en&amp;pt=93486075&amp;mt=8">Try Anicca on iPhone →</a>
 <p class="sub">Free to download · iOS 16.6 or later · 6 languages · ★4.53 (49 ratings on the Japanese App Store)</p>
-<div class="shots"><img src="/home/app-1130-en-1.webp" width="520" height="1127" alt="Morning talk: the elder tells the story of the broken glass"><img src="/home/app-1130-en-2.webp" width="520" height="1127" alt="The bell: a notification asks why you opened your phone"><img src="/home/app-1130-en-3.webp" width="520" height="1127" alt="Sitting by the river with the elder"></div>
+<div class="shots" tabindex="0" role="region" aria-label="Anicca app screenshots"><img src="/home/app-1130-en-1.webp" width="520" height="1127" alt="Morning talk: the elder tells the story of the broken glass"><img src="/home/app-1130-en-2.webp" width="520" height="1127" alt="The bell: a notification asks why you opened your phone"><img src="/home/app-1130-en-3.webp" width="520" height="1127" alt="Sitting by the river with the elder"></div>
 </section>
 <section id="app" class="wrap"><p class="kicker">Your day with Anicca</p><h2>The elder gives you one thing at a time.</h2>
 <div class="grid">
@@ -80,7 +83,22 @@ main section.wrap,main section.narrow{padding-top:calc(2 * var(--spacing-7))}</s
 <a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_en&amp;pt=93486075&amp;mt=8">Try Anicca on iPhone →</a>
 <p class="sub">Free to download · iOS 16.6 or later · 6 languages</p></section>
 </main>
-<footer><span>© 2026 Anicca · End suffering.</span><a href="/buddhism/">Buddhism</a><a href="/letting-go-of-clinging/">Letting go of clinging</a><a href="/about">Founder</a><a href="/blog">Articles</a><a href="/open/">Open dashboard</a><a href="/privacy/en">Privacy</a><a href="/terms/en">Terms</a><a class="lang" lang="ja" href="/ja">日本語</a></footer>
+<footer><span>© 2026 Anicca · End suffering.</span><a href="/buddhism/">Buddhism</a><a href="/letting-go-of-clinging/">Letting go of clinging</a><a href="/about">Founder</a><a href="/blog">Articles</a><a href="/open/">Open dashboard</a><a href="/privacy/en">Privacy</a><a href="/terms/en">Terms</a><a class="lang" lang="ja" href="/ja">日本語</a>
+<span id="surfaces"><a href="https://www.youtube.com/watch?v=DUs8cyg9I7k">Watch a sketch</a><a href="https://www.tiktok.com/@anicca.jp/photo/7718371198517660948">TikTok</a></span></footer>
+<script>
+(() => {
+  const charts = new Set(["jp", "kr", "us", "direct", "sample1", "sample2", "sample3", "humans", "teams", "steps-ab", "offer-ab", "steps-words", "offer-words", "comedy", "regret", "clinging", "gpu", "turn", "life", "net", "tides", "work", "tutor", "um", "individual", "distribution", "hbb", "simbench", "socsci", "eq-humor", "tact", "reach", "fdb_pause_syn", "fdb_pause_candor", "fdb_bc_tor", "fdb_bc_freq", "fdb_bc_jsd", "fdb_turn_tor", "fdb_turn_latency", "fdb_interrupt_tor", "fdb_interrupt_relevance", "fdb_interrupt_latency", "wvs66", "paired"]);
+  const sections = new Set(['matched-pilot','choice-study','push-pull','countries','manager-check','wvs-title']);
+  function followBookmark() {
+    const id = location.hash.slice(1);
+    const chart = id.startsWith('home-') && charts.has(id.slice(5));
+    const target = id === 'clinging-v2' ? 'clinging' : id === 'gpu-v4' ? 'gpu' : chart ? id.slice(5) : id === 'wvs-pick' ? 'countries' : sections.has(id) ? id : '';
+    if (target) location.replace('/managerbench#' + target);
+  }
+  addEventListener('hashchange', followBookmark);
+  followBookmark();
+})();
+</script>
 <script id="store-campaign">
 (() => {
   const ct = new URLSearchParams(window.location.search).get('ct')?.trim();
