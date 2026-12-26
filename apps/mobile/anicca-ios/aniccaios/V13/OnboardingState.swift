@@ -18,12 +18,17 @@ final class OnboardingState: ObservableObject {
         var answers: [String: [String]]
         var texts: [String: String]
         var habits: [InferredHabit]?
+        var flow: Int?
+
+        /// 1.13.0 は全面リニューアル。前の版で終えた人も、長老の最初の一分から始める。答えは残す。
+        static let currentFlow = 2
+        var resumedStep: Int { flow == Self.currentFlow ? max(0, step) : 0 }
     }
 
     init() {
         if let data = UserDefaults.standard.data(forKey: Self.storeKey),
            let s = try? JSONDecoder().decode(Snapshot.self, from: data) {
-            step = max(0, s.step)
+            step = s.resumedStep
             points = s.points
             answers = s.answers
             texts = s.texts
@@ -53,7 +58,8 @@ final class OnboardingState: ObservableObject {
     }
 
     private func save() {
-        let s = Snapshot(step: step, points: points, answers: answers, texts: texts, habits: habits)
+        let s = Snapshot(step: step, points: points, answers: answers, texts: texts, habits: habits,
+                         flow: Snapshot.currentFlow)
         if let data = try? JSONEncoder().encode(s) {
             UserDefaults.standard.set(data, forKey: Self.storeKey)
         }

@@ -86,6 +86,31 @@ class Terminal(unittest.TestCase):
         self.assertEqual(output.splitlines(), ["[0, 1, 2, -1]", "3 30", "0 4",
                                                "1 10 [0] 0 1", "1 10 [0] 1 1", "1 10 [0] 0 1"])
 
+    @unittest.skipUnless(shutil.which("swift"), "Swift required")
+    def test_renewal_restarts_everyone_once_and_keeps_answers(self):
+        state = (V13 / "OnboardingState.swift").read_text()
+        self.assertIn("step = s.resumedStep", state)
+        self.assertIn("flow: Snapshot.currentFlow", state)
+        start = state.index("struct Snapshot: Codable")
+        snapshot = state[start:state.index("\n    }", start) + 6]
+        program = """
+        import Foundation
+        struct InferredHabit: Codable {}
+        """ + snapshot + """
+        func read(_ json: String) -> Snapshot {
+            try! JSONDecoder().decode(Snapshot.self, from: Data(json.utf8))
+        }
+        let old = read(#"{"step":1,"points":10,"answers":{"sleep":["late"]},"texts":{"name":"A"}}"#)
+        print(old.resumedStep, old.answers["sleep"]![0], old.texts["name"]!)
+        var done = old
+        done.flow = Snapshot.currentFlow
+        let reopened = try! JSONDecoder().decode(Snapshot.self, from: JSONEncoder().encode(done))
+        print(reopened.resumedStep)
+        """
+        output = subprocess.check_output(["swift", "-"], input=program, text=True)
+        self.assertEqual(output.splitlines(), ["0 late A", "1"])
+
+
 
 if __name__ == "__main__":
     unittest.main()
