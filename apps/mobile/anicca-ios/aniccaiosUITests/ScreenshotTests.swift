@@ -14,8 +14,13 @@ enum ElderFirstMinute {
             XCTAssertTrue(button.waitForExistence(timeout: seconds), "Missing \(id)", file: file, line: line)
             return button
         }
+        // A slow test machine can lose a tap made just as the screen appears. A person would tap again: once more, and the log says so.
         func press(_ button: XCUIElement) {
-            button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            let middle = button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            middle.tap()
+            guard !button.waitForNonExistence(timeout: 5) else { return }
+            print("elder-second-tap \(button)")
+            middle.tap()
         }
         // Nothing starts until the first screen is answered. The walk test has already answered it.
         let start = app.buttons.matching(identifier: "elder-start-voice").firstMatch
