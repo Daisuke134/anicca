@@ -113,7 +113,7 @@ struct RetentionOfferSheet: View {
             }
         } catch {
             loadFailed = true
-            errorMessage = error.localizedDescription
+            errorMessage = String(localized: "paywall_b_load_failed")
         }
     }
 
@@ -143,8 +143,8 @@ struct RetentionOfferSheet: View {
                     flowID: flowID, attemptID: attemptID,
                     errorCode: String((error as NSError).code)
                 )
+                errorMessage = String(localized: "paywall_b_purchase_failed")
             }
-            errorMessage = error.localizedDescription
         }
     }
 }
