@@ -96,14 +96,14 @@ struct PaywallFlowContainer: View {
     let onDismiss: () -> Void
     let flowID: String
     @State private var step: PaywallStep = .planSelection
-    /// 0 entry, 1 compare, 2 reminder, 3 = plan cards (existing view). Close at any point = stay free.
     /// Plans first (2026-12-19 P0): the paywall opens on the real RevenueCat plan
     /// cards so products load and are selectable on arrival. The former intro
     /// steps (Premium/Free entry, compare, 3-day trial reminder) sat in front of
     /// the plans; production users left there and no product load was recorded.
     /// The first run and the elder's own invitation open on the path instead
     /// (2026-12-25, owner: follow Duolingo). `paywallStage` counts where people leave.
-    @State private var intro: Int
+    @State private var stage: V13Analytics.PaywallStage
+    @State private var didDismiss = false
     @State private var trialDays: Int?
     @EnvironmentObject private var appState: AppState
 
@@ -112,7 +112,15 @@ struct PaywallFlowContainer: View {
         self.onPurchaseSuccess = onPurchaseSuccess
         self.onDismiss = onDismiss
         self.flowID = flowID
-        _intro = State(initialValue: plansFirst ? 3 : 0)
+        _stage = State(initialValue: plansFirst ? .plans : .entry)
+    }
+
+    private func dismissPaywall(_ by: V13Analytics.PaywallDismissal) {
+        guard flowID.hasPrefix("v13-") else { return onDismiss() }
+        guard !didDismiss else { return }
+        didDismiss = true
+        V13Analytics.paywallStage(stage, flowID: flowID, by: by)
+        onDismiss()
     }
 
     var body: some View {
@@ -123,20 +131,20 @@ struct PaywallFlowContainer: View {
             case .primer:
                 PaywallPrimerStepView(next: { step = .planSelection })
                     .transition(.opacity)
-            case .planSelection where intro == 0:
-                PaywallEntryStepView(trialDays: trialDays, onPremium: { intro = 1 }, onFree: onDismiss)
+            case .planSelection where stage == .entry:
+                PaywallEntryStepView(trialDays: trialDays, onPremium: { stage = .compare }, onFree: { dismissPaywall(.free) })
                     .onAppear { V13Analytics.paywallStage(.entry, flowID: flowID) }.transition(.opacity)
-            case .planSelection where intro == 1:
-                PaywallCompareStepView(next: { intro = trialDays == nil ? 3 : 2 }, onFree: onDismiss)
+            case .planSelection where stage == .compare:
+                PaywallCompareStepView(next: { stage = trialDays == nil ? .plans : .reminder }, onFree: { dismissPaywall(.free) })
                     .onAppear { V13Analytics.paywallStage(.compare, flowID: flowID) }.transition(.opacity)
-            case .planSelection where intro == 2:
-                PaywallReminderStepView(trialDays: trialDays ?? PaywallIntro.noticeDays, next: { intro = 3 }, onFree: onDismiss)
+            case .planSelection where stage == .reminder:
+                PaywallReminderStepView(trialDays: trialDays ?? PaywallIntro.noticeDays, next: { stage = .plans }, onFree: { dismissPaywall(.free) })
                     .onAppear { V13Analytics.paywallStage(.reminder, flowID: flowID) }.transition(.opacity)
             case .planSelection:
                 PaywallVariantBView(
                     variant: "b",
                     onPurchaseSuccess: onPurchaseSuccess,
-                    onDismiss: onDismiss,
+                    onDismiss: { dismissPaywall(.free) },
                     flowID: flowID
                 )
                     .onAppear { V13Analytics.paywallStage(.plans, flowID: flowID) }
@@ -147,7 +155,7 @@ struct PaywallFlowContainer: View {
                 flowID: flowID,
                 variant: PaywallGateVariant.resolve(offeringIdentifier: appState.cachedOffering?.identifier)
             ) {
-                Button(action: onDismiss) {
+                Button(action: { dismissPaywall(.close) }) {
                     Image(systemName: "xmark")
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(ElderInk.words)
@@ -166,12 +174,12 @@ struct PaywallFlowContainer: View {
         // Primer -> plan selection is on-screen movement: cross-fade with
         // the shared motion token instead of teleporting (AUDIT §8).
         .animation(AppMotion.move, value: step)
-        .animation(AppMotion.move, value: intro)
+        .animation(AppMotion.move, value: stage)
         // Start the real RevenueCat offering fetch as soon as the paywall
         // container appears, so the plan cards are ready when they render.
         .task {
             _ = await SubscriptionManager.shared.refreshOfferings()
-            if intro < 3 { trialDays = await PaywallIntro.trialDays(in: appState.cachedOffering) }
+            if stage != .plans { trialDays = await PaywallIntro.trialDays(in: appState.cachedOffering) }
         }
         .analyticsScreen(.paywall, flowID: flowID)
     }

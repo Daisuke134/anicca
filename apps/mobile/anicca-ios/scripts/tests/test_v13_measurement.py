@@ -47,6 +47,33 @@ class Measurement(unittest.TestCase):
         for stage in ('entry', 'compare', 'reminder', 'plans'):
             self.assertEqual(screens.count('paywallStage(.' + stage + ','), 1)
 
+    def test_paywall_dismissal_is_one_explicit_tap_at_the_current_stage(self):
+        screens = (APP / "Onboarding/OnboardingBibleViews.swift").read_text().split("struct PaywallFlowContainer")[1]
+        self.assertEqual(screens.count("onFree: { dismissPaywall(.free) }"), 3)
+        self.assertIn("onDismiss: { dismissPaywall(.free) }", screens)
+        self.assertIn("Button(action: { dismissPaywall(.close) })", screens)
+        self.assertIn("onPurchaseSuccess: onPurchaseSuccess", screens)
+        self.assertIn("plansFirst ? .plans : .entry", screens)
+        self.assertIn("trialDays == nil ? .plans : .reminder", screens)
+        self.assertEqual(screens.count("dismissPaywall(."), 5)
+        body = screens.split("private func dismissPaywall(")[1].split("\n    }")[0]
+        self.assertIn('guard flowID.hasPrefix("v13-") else { return onDismiss() }', body)
+        order = ["guard !didDismiss", "didDismiss = true", "paywallStage(stage, flowID: flowID, by: by)", "onDismiss()"]
+        positions = [body.rindex(step) for step in order]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_v13_paywall_actions_are_scoped_and_wait_for_store_context(self):
+        launch = MANAGER.split("private static func isLaunchMeasurement")[1].split("default:")[0]
+        payload = V13.split("static func paywallStage(")[1].split("\n    }")[0]
+        self.assertIn('guard flowID.hasPrefix("v13-") else { return }', payload)
+        self.assertIn("by == nil ? .paywallStageViewed : .onboardingPaywallDismissedFree", payload)
+        for event in (".paywallStageViewed", ".onboardingPaywallDismissedFree"):
+            self.assertIn(event, launch)
+            self.assertIn(event, payload)
+        self.assertIn('"stage": stage.rawValue', payload)
+        self.assertIn('"flow_id": flowID', payload)
+        self.assertIn('properties["by"] = by.rawValue', payload)
+
     def test_destinations(self):
         self.assertIn('case 0: screen = .v13Home', V13)
         self.assertIn('V13Analytics.tabViewed(0)', (APP / 'V13/V13Root.swift').read_text())

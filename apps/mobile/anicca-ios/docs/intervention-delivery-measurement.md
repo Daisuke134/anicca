@@ -27,6 +27,12 @@ It must match both `chat_attempt_started` and `chat_attempt_finished` with
 Silence, failed attempts, unseen replies and restored history produce no delivery.
 This event does not establish consent, reading or benefit.
 
+## V13 料金案内を閉じた操作
+
+`PaywallFlowContainer` で「無料のまま」または「×」を押した時に、閉じる直前に一度だけ既存の `onboarding_paywall_dismissed_free` を記録する。追加する項目は表示中の `stage`（`entry`、`compare`、`reminder`、`plans`）、操作 `by`（`free`、`close`）、表示イベントと同じ `flow_id` に限る。強制終了、画面の消失、購入、復元からは記録しない。操作の有無から離れた理由や契約状態は推定しない。
+
+V13の表示と操作は、起動時にストアの判定を待つ既存の経路に含める。初回案内の比較には `flow_id=v13-onboarding` を使い、長老の部屋と他の経路を分ける。対象の版とビルドに絞り、`production` かつ `ran_test_build=false` のみ本番として数える。未判定、受信前、測定機能のない版をゼロ件と扱わない。
+
 ## V13 research decision records (anicca#9758, Spec 1 v2)
 
 Code: `aniccaios/V13/DecisionRecorder.swift`. Wire contract: Spec 1 v2
