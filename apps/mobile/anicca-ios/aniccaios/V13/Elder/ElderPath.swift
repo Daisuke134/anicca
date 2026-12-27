@@ -341,6 +341,11 @@ enum ElderPath {
     /// いま、どの器か。0が椀、4が海。
     static func vessel(days: Int) -> Int { [7, 100, 300, 1000].firstIndex { days <= $0 } ?? 4 }
 
+    /// カメラの横に、つづく日を出すか。夕方からで、今日の修行がまだの時だけ。一日に一度なので、消した人にはその日もう出さない。
+    static func showsRow(row: Int, doneToday: Bool, hour: Int, shown: Bool) -> Bool {
+        row > 0 && !doneToday && hour >= 16 && !shown
+    }
+
     // MARK: 30日
 
     /// 歩きはじめの一週間と、四週目の合計。

@@ -21,6 +21,16 @@ struct PracticeProgress {
         let week: [Bool]
     }
 
+    /// A row that broke a few days ago. Three kinds of practice on one day join it again.
+    struct Mend: Equatable {
+        /// Days in the row before the gap.
+        let days: Int
+        /// Kinds practised today, out of `mendKinds`.
+        let done: Int
+    }
+    static let mendKinds = 3
+    static let mendGap = 3
+
     struct RecentDay: Equatable {
         let key: String
         /// nil means no meditation record; 0 means explicitly recorded zero.
@@ -38,6 +48,7 @@ struct PracticeProgress {
     let streaks: [Kind: Streak]
     /// Days with any practice, whatever the kind. An honest "that was hard" counts too.
     let practice: Streak
+    let mend: Mend?
 
     init(entries: [String: Entry], today: String) {
         // Stored keys are civil Gregorian days, not UTC event timestamps.
@@ -62,6 +73,7 @@ struct PracticeProgress {
         var reflections: Set<Date> = []
         var practiced: Set<Date> = []
         var done: [Kind: Set<Date>] = [:]
+        var kinds: [Date: Int] = [:]
         if let lastDay {
             for (key, entry) in entries {
                 guard let date = civil(key), date <= lastDay else { continue }
@@ -83,6 +95,8 @@ struct PracticeProgress {
                     practiced.insert(date)
                     done[.aware, default: []].insert(date)
                 }
+                kinds[date] = [Kind.aware, .deeds, .meditation].filter { done[$0]?.contains(date) == true }.count
+                    + (reflections.contains(date) ? 1 : 0)
             }
         }
 
@@ -101,33 +115,36 @@ struct PracticeProgress {
         reflectionDays = reflections.count
         practiceDays = practiced.count
 
-        func streak(_ days: Set<Date>) -> Streak {
+        func distance(_ from: Date, _ to: Date) -> Int { calendar.dateComponents([.day], from: from, to: to).day ?? .max }
+
+        func streak(_ days: Set<Date>, mending: Bool = false, on day: Date? = nil) -> Streak {
             var best = 0
             var run = 0
             var previous: Date?
             for date in days.sorted() {
-                if let previous, calendar.date(byAdding: .day, value: 1, to: previous) == date {
-                    run += 1
-                } else {
-                    run = 1
-                }
+                let gap = previous.map { distance($0, date) } ?? .max
+                let joined = mending && gap <= Self.mendGap + 1 && run > 1 && kinds[date, default: 0] >= Self.mendKinds
+                run = gap == 1 || joined ? run + 1 : 1
                 best = max(best, run)
                 previous = date
             }
-            guard let lastDay else { return Streak(current: 0, longest: best, doneToday: false, week: []) }
-            var consecutive = 0
+            guard let lastDay = day ?? lastDay else { return Streak(current: 0, longest: best, doneToday: false, week: []) }
             // Today remains open for practice; explicit zero is not a moral failure.
-            var cursor: Date? = days.contains(lastDay) ? lastDay : calendar.date(byAdding: .day, value: -1, to: lastDay)
-            while let date = cursor, days.contains(date) {
-                consecutive += 1
-                cursor = calendar.date(byAdding: .day, value: -1, to: date)
-            }
+            let standing = previous.map { distance($0, lastDay) <= 1 } ?? false
             let week = (-6...0).map { delta in
                 calendar.date(byAdding: .day, value: delta, to: lastDay).map(days.contains) ?? false
             }
-            return Streak(current: consecutive, longest: best, doneToday: days.contains(lastDay), week: week)
+            return Streak(current: standing ? run : 0, longest: best, doneToday: days.contains(lastDay), week: week)
         }
-        practice = streak(practiced)
+        practice = streak(practiced, mending: true)
+        if let lastDay, let last = practiced.filter({ $0 < lastDay }).max() {
+            let before = streak(practiced.filter { $0 <= last }, mending: true, on: last).current
+            let today = kinds[lastDay, default: 0]
+            mend = (2...Self.mendGap + 1).contains(distance(last, lastDay)) && before > 1 && today < Self.mendKinds
+                ? Mend(days: before, done: today) : nil
+        } else {
+            mend = nil
+        }
         streaks = Dictionary(uniqueKeysWithValues: Kind.allCases.map { ($0, streak(done[$0] ?? [])) })
         let meditation = streak(done[.meditation] ?? [])
         meditationDays = done[.meditation]?.count ?? 0

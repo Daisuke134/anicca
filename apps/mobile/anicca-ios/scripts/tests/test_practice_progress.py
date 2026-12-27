@@ -66,6 +66,26 @@ check(runs[.precepts]!.current == 1 && runs[.precepts]!.longest == 1 && !runs[.p
 check(runs[.precepts]!.week == [false,false,false,true,false,true,false], "week dots")
 check(runs[.deeds]!.current == 4 && runs[.deeds]!.doneToday, "kind acts run")
 check(runs[.aware]!.current == 1 && runs[.meditation]!.current == 0, "separate runs")
+// A gap of up to three days is joined by three kinds of practice on one day. Missed days are never counted.
+func some(_ kinds: Int) -> PracticeProgress.Entry { .init(precepts: kinds > 3 ? [0:false] : [:], deeds: kinds > 1 ? 1 : 0, minutes: kinds > 2 ? 5 : nil, aware: 1) }
+let run = ["2026-12-18":some(1),"2026-12-19":some(1),"2026-12-20":some(1)]
+func after(_ more: [String: PracticeProgress.Entry], _ today: String) -> PracticeProgress {
+    PracticeProgress(entries: run.merging(more) { $1 }, today: today)
+}
+check(after([:],"2026-12-21").mend == nil, "nothing to join while the row still stands")
+check(after([:],"2026-12-22").mend == .init(days: 3, done: 0), "one day missed can be joined")
+check(after([:],"2026-12-24").mend == .init(days: 3, done: 0), "three days missed can be joined")
+check(after([:],"2026-12-25").mend == nil, "four days missed starts anew")
+let two = after(["2026-12-24":some(2)],"2026-12-24")
+check(two.mend == .init(days: 3, done: 2) && two.practice.current == 1, "two kinds are not yet enough")
+let joined = after(["2026-12-24":some(3)],"2026-12-24")
+check(joined.practice.current == 4 && joined.practice.longest == 4 && joined.mend == nil, "three kinds join the row")
+check(joined.practiceDays == 4 && joined.practice.week == [true,true,true,false,false,false,true], "missed days stay missed")
+check(joined.streaks[.aware]!.current == 1, "each kind keeps its own run")
+check(after(["2026-12-24":some(4)],"2026-12-25").practice.current == 4, "the joined row still stands the next day")
+check(after(["2026-12-24":some(3)],"2026-12-26").mend == .init(days: 4, done: 0), "a joined row can be joined again")
+check(after(["2026-12-23":some(1),"2026-12-24":some(3)],"2026-12-24").practice.current == 2, "only the day of return joins")
+check(PracticeProgress(entries: ["2026-12-20":some(1)], today:"2026-12-22").mend == nil, "one day is not a row")
 print("practice-progress actual Swift checks passed")
 '''
 

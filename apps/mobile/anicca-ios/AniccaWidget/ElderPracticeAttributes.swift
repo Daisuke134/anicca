@@ -12,3 +12,13 @@ struct ElderPracticeAttributes: ActivityAttributes {
     var title: String
     var line: String
 }
+
+/// つづく日。今日の修行がまだの夕方にだけ出す。
+struct ElderRowAttributes: ActivityAttributes {
+    struct ContentState: Codable, Hashable {
+        var days: Int
+    }
+
+    var title: String
+    var line: String
+}

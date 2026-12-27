@@ -36,6 +36,14 @@ check(ElderPath.precept(heard: 0, hard: nil) == "lie", "first precept")
 check(ElderPath.precept(heard: 2, hard: "harm") == "harm", "a hard precept comes back")
 check(Set((0..<5).map { ElderPath.precept(heard: $0, hard: nil) }).count == 5, "all five precepts")
 
+// The row stands beside the camera only in the evening, before today's drop, and once a day.
+check(ElderPath.showsRow(row: 12, doneToday: false, hour: 16, shown: false), "evening, no drop yet")
+check(ElderPath.showsRow(row: 1, doneToday: false, hour: 23, shown: false), "one day is a row to keep")
+check(!ElderPath.showsRow(row: 12, doneToday: false, hour: 15, shown: false), "quiet in the daytime")
+check(!ElderPath.showsRow(row: 12, doneToday: true, hour: 20, shown: false), "quiet after practice")
+check(!ElderPath.showsRow(row: 0, doneToday: false, hour: 20, shown: false), "no row, nothing to show")
+check(!ElderPath.showsRow(row: 12, doneToday: false, hour: 20, shown: true), "swiped away stays away")
+
 // Home hands over one thing.
 typealias T = ElderPath.Today
 check(ElderPath.offer(hour: 7, today: T()) == .sermon, "morning sermon")

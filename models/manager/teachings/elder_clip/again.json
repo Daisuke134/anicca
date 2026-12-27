@@ -1,1 +1,38 @@
-{"ja": ["jar_empty", "return_3"]}
+{
+ "ja": [
+  "first_promise_today",
+  "level_daily",
+  "level_never",
+  "level_sometimes"
+ ],
+ "en": [
+  "first_promise_today",
+  "level_daily",
+  "level_never",
+  "level_sometimes"
+ ],
+ "es": [
+  "first_promise_today",
+  "level_daily",
+  "level_never",
+  "level_sometimes"
+ ],
+ "fr": [
+  "first_promise_today",
+  "level_daily",
+  "level_never",
+  "level_sometimes"
+ ],
+ "de": [
+  "first_promise_today",
+  "level_daily",
+  "level_never",
+  "level_sometimes"
+ ],
+ "pt-BR": [
+  "first_promise_today",
+  "level_daily",
+  "level_never",
+  "level_sometimes"
+ ]
+}

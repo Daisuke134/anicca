@@ -1,3 +1,4 @@
+import ActivityKit
 import Combine
 import Foundation
 
@@ -28,6 +29,17 @@ final class ElderRecord: ObservableObject {
                     .map { (Self.dayKey($0), day) }
             }, uniquingKeysWith: { first, _ in first })
         }
+        // 十二日つづけた人。mend は二日あいて今日ひとつした人、island は今日がまだの人。
+        let made = ["mend": [0] + Array(3...14), "island": Array(1...12)][UserDefaults.standard.string(forKey: "elderScene") ?? ""]
+        if let made {
+            days = Dictionary(uniqueKeysWithValues: made.compactMap { back in
+                Calendar.current.date(byAdding: .day, value: -back, to: Date()).map { date in
+                    var day = PracticeLog.Day()
+                    day.aware = 1
+                    return (Self.dayKey(date), day)
+                }
+            })
+        }
         #endif
         memory = ElderMemory.load(for: ChatClient.currentOwner())
         Self.showOutside(days)
@@ -35,8 +47,40 @@ final class ElderRecord: ObservableObject {
 
     private static func showOutside(_ days: [String: PracticeLog.Day]) {
         let key = dayKey(), today = days[key] ?? .init()
-        ElderWidgetStore.save(day: key, aware: today.aware ?? 0, deeds: today.deeds ?? 0,
-                              days: PracticeProgress(days: days, today: key).practiceDays)
+        let progress = PracticeProgress(days: days, today: key)
+        ElderWidgetStore.save(day: key, aware: today.aware ?? 0, deeds: today.deeds ?? 0, days: progress.practiceDays)
+        showRow(progress.practice, on: key)
+    }
+
+    /// カメラの横とロック画面の、つづく日。修行したら消す。
+    private static func showRow(_ practice: PracticeProgress.Streak, on day: String) {
+        if practice.doneToday || practice.current == 0 {
+            Task { for row in Activity<ElderRowAttributes>.activities { await row.end(nil, dismissalPolicy: .immediate) } }
+            return
+        }
+        let key = "v13.elder.rowShown"
+        var hour = Calendar.current.component(.hour, from: Date())
+        var shown = UserDefaults.standard.string(forKey: key) == day
+        #if DEBUG || ELDER_SCENES
+        if UserDefaults.standard.string(forKey: "elderScene") == "island" { hour = 20; shown = !Activity<ElderRowAttributes>.activities.isEmpty }
+        #endif
+        guard ElderPath.showsRow(row: practice.current, doneToday: false, hour: hour, shown: shown),
+              ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        let days = practice.current
+        let title = L10n.t6(ja: "\(days)日、つづいているね", en: days == 1 ? "1 day in a row" : "\(days) days in a row",
+                            es: days == 1 ? "1 día seguido" : "\(days) días seguidos", fr: days == 1 ? "1 jour de suite" : "\(days) jours de suite",
+                            de: days == 1 ? "1 Tag in Folge" : "\(days) Tage in Folge", ptBR: days == 1 ? "1 dia seguido" : "\(days) dias seguidos")
+        let line = L10n.t6(ja: "今日の一滴は、まだ。息をひとつ、しにおいで。", en: "No drop yet today. Come and take one breath.",
+                           es: "Hoy aún no hay gota. Ven a respirar una vez.", fr: "Pas encore de goutte aujourd’hui. Viens respirer une fois.",
+                           de: "Heute noch kein Tropfen. Komm, nimm einen Atemzug.", ptBR: "Ainda sem gota hoje. Venha respirar uma vez.")
+        let midnight = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: Date()))
+        // 前の日の表示が残っていたら、先に消す。アプリを開いていない時は出せないので、出せた日だけ覚える。
+        let old = Activity<ElderRowAttributes>.activities
+        Task { for row in old { await row.end(nil, dismissalPolicy: .immediate) } }
+        if (try? Activity.request(attributes: ElderRowAttributes(title: title, line: line),
+                                  content: .init(state: .init(days: days), staleDate: midnight))) != nil {
+            UserDefaults.standard.set(day, forKey: key)
+        }
     }
 
     private static func log() -> PracticeLog? {

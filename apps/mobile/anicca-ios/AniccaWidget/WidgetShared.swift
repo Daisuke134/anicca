@@ -62,6 +62,8 @@ enum WidgetWords {
 // Widget extension has its own target; keep its palette aligned with AppTheme.
 enum WidgetAppearance {
     static let accent = Color(red: 48 / 255, green: 92 / 255, blue: 69 / 255)
+    /// カメラの横は黒地。濃い緑では見えないので、いつも白。
+    static let water = AstryxTokens.color.onDark
     static let label = Color(red: 57 / 255, green: 54 / 255, blue: 52 / 255)
     static let background = Color(red: 241 / 255, green: 241 / 255, blue: 232 / 255)
     static let gradient = LinearGradient(

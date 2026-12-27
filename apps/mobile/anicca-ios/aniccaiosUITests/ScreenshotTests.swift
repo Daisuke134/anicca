@@ -422,7 +422,7 @@ final class OfflineScreensTests: XCTestCase {
         }
         let later = [("50-path", "elder-next"), ("51-ten", "elder-ten-plan"), ("52-month", "elder-next"),
                      ("53-vessels", "elder-next"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"),
-                     ("58-broken", "elder-jar-days")]
+                     ("58-broken", "elder-jar-days"), ("59-mend", "elder-jar-mend")]
         for (name, ready) in later {
             let scene = String(name.dropFirst(3))
             openScene(scene)
@@ -445,6 +445,17 @@ final class OfflineScreensTests: XCTestCase {
             }
         }
 
+        // Outside the app, the row stands beside the camera while today has no drop.
+        openScene("island")
+        XCTAssertTrue(element("elder-jar").waitForExistence(timeout: 60), "Home did not open: island")
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 20) || app.state == .runningBackgroundSuspended, "The app did not leave the screen.")
+        let limit = Date().addingTimeInterval(30)
+        while !islandIsWide(), Date() < limit { RunLoop.current.run(until: Date().addingTimeInterval(1)) }
+        RunLoop.current.run(until: Date().addingTimeInterval(1))
+        shot("64-island")
+        XCTAssertTrue(islandIsWide(), "The row did not appear beside the camera.")
+
         // The reference belongs to the precept after the sermon. Let the real speech advance to it.
         for name in ["60-guest", "61-chou", "62-yoru", "63-arrows"] {
             let scene = String(name.dropFirst(3))
@@ -460,6 +471,16 @@ final class OfflineScreensTests: XCTestCase {
             }
             shot(name)
         }
+    }
+
+    /// The black around the camera reaches a third of the way in only while something stands beside it.
+    @MainActor private func islandIsWide() -> Bool {
+        guard let image = XCUIScreen.main.screenshot().image.cgImage,
+              let dot = image.cropping(to: CGRect(x: image.width * 316 / 1000, y: image.height * 32 / 1000, width: 1, height: 1)) else { return false }
+        var rgba = [UInt8](repeating: 255, count: 4)
+        CGContext(data: &rgba, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(),
+                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)?.draw(dot, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        return rgba[..<3].allSatisfy { $0 < 24 }
     }
 
     @MainActor private func element(_ id: String) -> XCUIElement {
