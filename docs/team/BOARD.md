@@ -10,6 +10,7 @@
 - 成田さんへの報告は日本語。承認は不要（全部承認済み）。
 - 数字は docs/team/SCOREBOARD.md が正本。
 ## タスク
+- [Codex] 公開入口の会社、iPhoneアプリ、研究、Life Managerの説明を日英でそろえる。
 - 12/15 Codex R-02 本番中継503時の自動再送と手動復旧を検証（ChatClient、ChatDeadlineTests）。
 - [Codex] R-07 日英の時点判断144問と現在のみ72問の再生・比較。eval/current-context-1215
 - [Codex / Phase 1 UIUX 監査修正] claim: `claude/phase1-personalized-onboarding` / PR #9352、Muse の委任。所有: iOS UI/導線・テスト・Maestro・FIX-NOTES。差分作成済み、MuseのCI/再撮影待ち。提出/commit/push なし。
@@ -410,3 +411,4 @@
 - 2026-12-15 / Codex / R-07: Psych-101同一500件の選択系列を直接予測する共通採点器を実装。記号の対応だけを反転し、窓外と単一選択肢を記録。採点前に入力763通りの一致を確認。
 - 2026-12-21 13:49 JST [Codex] R18-SELL-README 日英とManagerBenchの3入口を担当。公開後に各リンクの着地を確認。
 - 2026-12-25 10:35 JST / Claude / ASTRYX-DESIGN-SYSTEM-1: 全画面の設計を Astryx（Meta が公開しているデザインシステム）に統一。手順は DESIGN.md、値は design/astryx/theme、検査は design/astryx/gate.py（#10364）。anicca-ops#3935 と anicca-products#1284 にも同じ規則と検査。
+- 2026-12-27 09:59 JST / Codex / 公開入口3文書でiPhoneアプリと研究の説明を統一。次は公開ページでリンクを確認。
