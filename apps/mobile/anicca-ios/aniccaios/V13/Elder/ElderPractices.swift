@@ -260,7 +260,8 @@ struct ElderJarView: View {
                 ElderCard(title: L10n.t6(ja: "今日の一滴", en: "Today’s drop", es: "La gota de hoy", fr: "La goutte du jour", de: "Der Tropfen von heute", ptBR: "A gota de hoje"),
                           detail: today, lit: true)
             }
-            shelf
+            // 案内が出る日は、棚卸しを休む。長老の言葉が、ボタンの下に隠れないように。
+            if progress.mend == nil { shelf }
         } footer: {
             Button(ui("next"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-close")
         }

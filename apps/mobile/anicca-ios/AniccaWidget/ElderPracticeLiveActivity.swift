@@ -85,7 +85,7 @@ struct ElderRowLiveActivity: Widget {
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Image(systemName: "drop.fill").foregroundStyle(WidgetAppearance.accent)
+                    Image(systemName: "drop.fill").foregroundStyle(WidgetAppearance.water)
                 }
                 DynamicIslandExpandedRegion(.center) {
                     if !context.isStale { Text(context.attributes.title).font(AstryxTokens.font.heading4) }
@@ -95,14 +95,14 @@ struct ElderRowLiveActivity: Widget {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } compactLeading: {
-                Image(systemName: "drop.fill").foregroundStyle(WidgetAppearance.accent)
+                Image(systemName: "drop.fill").foregroundStyle(WidgetAppearance.water)
             } compactTrailing: {
                 if !context.isStale { Text("\(context.state.days)").monospacedDigit() }
             } minimal: {
-                Image(systemName: "drop.fill").foregroundStyle(WidgetAppearance.accent)
+                Image(systemName: "drop.fill").foregroundStyle(WidgetAppearance.water)
             }
             .widgetURL(URL(string: "anicca://"))
-            .keylineTint(WidgetAppearance.accent)
+            .keylineTint(WidgetAppearance.water)
         }
     }
 }
