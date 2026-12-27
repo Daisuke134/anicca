@@ -31,7 +31,7 @@ class LiveChatWindow:
     tts_ms: float | None = None
 
     def effective_end_to_end_ms(self) -> float | None:
-        if self.stt_ms is None or self.tts_ms is None:
+        if self.stt_ms is None or self.latency_ms is None or self.tts_ms is None:
             return None
         if self.stt_ms < 0 or self.latency_ms < 0 or self.tts_ms < 0:
             return None
@@ -132,7 +132,7 @@ class YouTubeLiveArena:
         `should_intervene` is true: that is an upper bound, not a model, and the
         result says so in `policy`. Pass a callable to score a real policy.
         Separately reports decision accuracy, misses, unwanted speech, and
-        mic-to-audio p95 (only when explicit stt_ms and tts_ms are provided).
+        mic-to-audio p95 for requested and executed sends with complete timings.
         """
         if policy is None:
             policy = lambda w: w.should_intervene  # noqa: E731 - oracle upper bound
@@ -148,6 +148,7 @@ class YouTubeLiveArena:
         unwanted_speech_count = 0
         should_send_total = 0
         should_pass_total = 0
+        requested_e2e_ms: list[float] = []
         spoken_e2e_ms: list[float] = []
         spoken_total = 0
 
@@ -155,7 +156,12 @@ class YouTubeLiveArena:
             requested = bool(policy(w))
             e2e = w.effective_end_to_end_ms()
             effective_latency = e2e if e2e is not None else w.latency_ms
-            policy_send = requested and 0 <= effective_latency < self.latency_budget_ms
+            if requested and e2e is not None and math.isfinite(e2e):
+                requested_e2e_ms.append(e2e)
+            policy_send = (
+                requested and effective_latency is not None
+                and 0 <= effective_latency < self.latency_budget_ms
+            )
             late_sends_blocked += int(requested and not policy_send)
 
             if w.should_intervene:
@@ -186,6 +192,7 @@ class YouTubeLiveArena:
         n = len(windows)
         mean_policy = sum(policy_uplifts) / n if n else 0.0
         mean_ctrl = sum(always_pass_uplifts) / n if n else 0.0
+        requested_total = spoken_total + late_sends_blocked
         e2e_measured = spoken_total > 0 and len(spoken_e2e_ms) == spoken_total
         mic_to_audio_p95_ms = _p95(spoken_e2e_ms) if e2e_measured else None
         end_to_end_under_budget = (
@@ -200,6 +207,10 @@ class YouTubeLiveArena:
             "latency_budget_ms": self.latency_budget_ms,
             "latency_violations": latency_violations,
             "late_sends_blocked": late_sends_blocked,
+            "requested_total": requested_total,
+            "requested_mic_to_audio_p95_ms": (
+                _p95(requested_e2e_ms) if len(requested_e2e_ms) == requested_total else None
+            ),
             "decision_accuracy": round(correct_decisions / n, 4) if n else 0.0,
             "missed_interventions": missed_interventions,
             "miss_rate": round(missed_interventions / should_send_total, 4) if should_send_total else 0.0,

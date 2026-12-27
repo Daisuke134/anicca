@@ -52,6 +52,26 @@ def test_youtube_live_arena_separates_accuracy_misses_unwanted_speech_and_mic_to
     assert summary["end_to_end_latency_measured"] is True
     assert summary["mic_to_audio_p95_ms"] == 1100.0
     assert summary["end_to_end_under_budget"] is True
+    assert summary["requested_total"] == 3
+    assert summary["requested_mic_to_audio_p95_ms"] == 2300.0
+
+
+def test_requested_latency_requires_complete_measurements_only_for_requests():
+    valid = LiveChatWindow("ok", 30, 0.8, 0.2, "Hi", 450, True, 300, 350)
+    silent = YouTubeLiveArena().run_paired_ab([valid], policy=lambda _: False)
+    assert silent["requested_total"] == 0
+    assert silent["requested_mic_to_audio_p95_ms"] is None
+
+    for stt, model, tts in [(None, 2100, 10), (20, 2100, None), (-1, 2100, 10),
+                            (float("nan"), 450, 10), (10, float("inf"), 20),
+                            (10, 450, float("inf")), (10, None, 20)]:
+        invalid = LiveChatWindow("bad", 30, 0.8, 0.2, "Hi", model, True, stt, tts)
+        report = YouTubeLiveArena().run_paired_ab([valid, invalid])
+        assert report["requested_total"] == 2
+        assert report["requested_mic_to_audio_p95_ms"] is None
+        assert report["mic_to_audio_p95_ms"] == 1100.0
+        skipped = YouTubeLiveArena().run_paired_ab([valid, invalid], policy=lambda w: w is valid)
+        assert skipped["requested_mic_to_audio_p95_ms"] == 1100.0
 
 
 def test_crn_counterfactual_suite_proves_indirect_catalyst_ripple_over_direct():
