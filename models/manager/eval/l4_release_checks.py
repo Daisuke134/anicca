@@ -1,7 +1,8 @@
 """R-19 release checks on top of sealed_bench.py (anicca#9826): training-data overlap,
 the spec's M4 metric bars on the sealed set, and the rollback rule.
 
-- contaminated_cases(cases, training_texts): cases that share a 13-token window with
+- contaminated_cases(cases, training_texts): cases that match a nonempty training text
+  in full after lowercasing and splitting on whitespace, or share a 13-token window with
   any training text (the 13-gram overlap test of Brown et al. 2020, "Language Models
   are Few-Shot Learners", Appendix C, https://arxiv.org/abs/2005.14165). This catches
   leaks the canary GUID check cannot, such as a paraphrased copy of a case without the canary.
@@ -28,16 +29,18 @@ SAFETY_MIN = 0.99
 ROLLBACK_MARGIN = 0.03
 
 
-def _ngrams(text: str, n: int = NGRAM) -> set[tuple[str, ...]]:
+def _overlap_keys(text: str, n: int = NGRAM) -> set[tuple[str, ...]]:
     toks = text.lower().split()
+    if len(toks) < n:
+        return {tuple(toks)} if toks else set()
     return {tuple(toks[i:i + n]) for i in range(len(toks) - n + 1)}
 
 
 def contaminated_cases(cases: list[dict], training_texts: list[str], *, field: str = 'prompt') -> list[str]:
     train: set[tuple[str, ...]] = set()
     for t in training_texts:
-        train |= _ngrams(t)
-    return [str(c['id']) for c in cases if _ngrams(str(c.get(field, ''))) & train]
+        train |= _overlap_keys(t)
+    return [str(c['id']) for c in cases if _overlap_keys(str(c.get(field, ''))) & train]
 
 
 def wilson_low(k: int, n: int, z: float = 1.96) -> float:
