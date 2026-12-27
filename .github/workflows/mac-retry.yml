@@ -1,7 +1,7 @@
 name: Try again when no Mac was free
 
-# GitHub sometimes gives up before a Mac is free ("The job was not acquired by Runner"). Nothing was tested then, yet the
-# run turns red. Such a run starts again by itself, at most nine times (each wait is 15 to 40 minutes). A run where every job got a machine is left alone.
+# GitHub retries all failed jobs together. Leave genuine test failures for the next fix.
+# Retry at most nine times when the only unfinished jobs never got a Mac.
 on:
   workflow_run:
     workflows: ['Anicca elder walk', 'Anicca iOS build', 'Anicca E2E gate (Maestro)']
@@ -20,7 +20,11 @@ jobs:
       RUN: repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}
     steps:
       - run: |
-          never=$(gh api "$RUN/attempts/${{ github.event.workflow_run.run_attempt }}/jobs?per_page=100" \
-            --jq '[.jobs[] | select(.conclusion == "cancelled" and (.steps | length) == 0)] | length')
-          echo "jobs that never got a machine: $never"
-          if [ "$never" -gt 0 ]; then gh api -X POST "$RUN/rerun-failed-jobs"; fi
+          retry=$(gh api "$RUN/attempts/${{ github.event.workflow_run.run_attempt }}/jobs?per_page=100" \
+            --jq '.total_count == (.jobs | length) and
+              ([.jobs[] | select(.conclusion != "success" and .conclusion != "skipped")] |
+                length > 0 and all(.[];
+                  .conclusion == "cancelled" and .runner_id == 0 and .steps == [] and
+                  any(.labels[]?; startswith("macos-"))))')
+          echo "Only unassigned Mac jobs left: $retry"
+          if [ "$retry" = true ]; then gh api -X POST "$RUN/rerun-failed-jobs"; fi
