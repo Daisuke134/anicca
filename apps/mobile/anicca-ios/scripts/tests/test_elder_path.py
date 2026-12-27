@@ -17,6 +17,14 @@ func check(_ condition: @autoclosure () -> Bool, _ message: String) { if !condit
 let lines = ElderScript.decode(try! Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1])))
 check(lines.count > 250, "script decodes")
 
+// Coming back does not tell us why the person stayed away.
+for worry in [nil, "words", "none", "blame", "unknown"] as [String?] {
+    let welcome = ElderScript.returnLines(worry: worry, streak: 0)
+    let expected = worry == "blame" ? ["return.1", "worry.blame.1", "return.3"] : ["return.1", "return.3"]
+    check(welcome == expected && welcome.allSatisfy { lines[$0] != nil }, "welcome after time away")
+    let continuing = ElderScript.returnLines(worry: worry, streak: 1)
+    check(continuing == Array(expected.dropLast()), "no jar message when practice continued via notifications")
+}
 // Sermons: the first one meets the person; none repeats before all have been told.
 check(ElderPath.sermon(heard: 0, worry: "sleep") == "yoru", "first sermon fits the worry")
 check(ElderPath.sermon(heard: 0, worry: nil) == "glass", "first sermon without an answer")
@@ -60,6 +68,30 @@ for d in 0..<400 {
     check(!ElderScript.ids("sit." + deep.kind, in: lines).isEmpty, "guidance exists for " + deep.kind)
 }
 check(ElderPath.sit(days: 90, level: nil, worry: nil, hour: 23, deep: true).kind == "rest", "lying down at night")
+
+// The choice is for one daytime sit. The time and entitlement are checked again at the tap.
+let now = Date()
+check(ElderPath.hasDeepAccess(entitled: true, until: nil, now: now), "lifetime")
+check(ElderPath.hasDeepAccess(entitled: true, until: now.addingTimeInterval(1), now: now), "trial")
+check(!ElderPath.hasDeepAccess(entitled: true, until: now, now: now), "expired")
+check(!ElderPath.hasDeepAccess(entitled: false, until: nil, now: now), "no entitlement")
+let options = [5, 10, 15, 20, 30, 45, 60]
+check(ElderPath.sitLengths == options, "fixed lengths")
+for hour in [3, 4, 20, 21] {
+    for deep in [false, true] {
+        let allowed = deep && (4..<21).contains(hour)
+        check(ElderPath.canChooseLength(hour: hour, deep: deep) == allowed, "daytime only")
+        let automatic = ElderPath.sit(days: 0, level: nil, worry: nil, hour: hour, deep: deep)
+        for length in options + [0, 17, 61] {
+            let choice = ElderPath.sit(days: 0, level: nil, worry: nil, hour: hour, deep: deep, chosenMinutes: length)
+            let expected = allowed && options.contains(length) ? ElderPath.Sit(kind: automatic.kind, minutes: length, full: length) : automatic
+            check(choice == expected, "first day length")
+        }
+    }
+}
+let shorter = ElderPath.sit(days: 180, level: nil, worry: nil, hour: 8, deep: true, chosenMinutes: 5)
+check(shorter.minutes == 5 && shorter.full == 5, "short choice has no upsell")
+check(!ElderPath.canGoOn(.init(kind: "breath", minutes: 60, full: 60), deep: true), "one hour maximum")
 
 // Guidance never talks over itself or over the closing bell.
 let speak: (String) -> Double = { _ in 7 }
@@ -132,6 +164,8 @@ check(!ElderPath.canGoOn(.init(kind: "walk", minutes: 5, full: 5), deep: true), 
 // Someone who stopped is called less and less, and is never told they missed a day they did not miss.
 let gaps = zip(ElderPath.away, ElderPath.away.dropFirst()).map { $1.day - $0.day }
 check(gaps == gaps.sorted(), "calls get rarer")
+check(ElderPath.away.filter { $0.day == 4 }.map { $0.id } == ["sermon.chou.4"], "day four offers a breath without blame")
+check(!ElderPath.away.contains { $0.id == "away.3" }, "do not label someone's absence")
 check(ElderPath.away.allSatisfy { lines[$0.id] != nil && $0.day >= ElderPath.bellDays }, "away words exist")
 check(ElderPath.missed(from: "2026-12-31", to: "2027-01-01") == 0, "yesterday was not missed")
 check(ElderPath.missed(from: "2026-12-28", to: "2027-01-01") == 3, "three days")

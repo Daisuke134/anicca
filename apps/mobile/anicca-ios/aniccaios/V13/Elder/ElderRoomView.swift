@@ -16,6 +16,8 @@ struct ElderRoomView: View {
     @State private var noticed = false
     /// 「もう五分」で同じ瞑想を続ける時、新しい一座として始めるための番号。
     @State private var sitting = 0
+    @ObservedObject private var account = AppState.shared
+    @State private var choosingLength = false
     @State private var showMenu = false
     @State private var showPlans = false
     @State private var plansAfterMenu = false
@@ -52,9 +54,13 @@ struct ElderRoomView: View {
 
     private var offer: ElderPath.Offer { ElderPath.offer(hour: hour, today: record.today) }
 
-    private var plan: ElderPath.Sit {
+    private var deep: Bool {
+        ElderPath.hasDeepAccess(entitled: ChatView.isEntitled(), until: account.subscriptionInfo.currentPeriodEnd)
+    }
+
+    private func plan(chosenMinutes: Int? = nil) -> ElderPath.Sit {
         ElderPath.sit(days: record.memory.sitDays, level: record.memory.level, worry: record.memory.worry,
-                      hour: hour, deep: ChatView.isEntitled())
+                      hour: hour, deep: deep, chosenMinutes: chosenMinutes)
     }
 
     private var homeLine: String {
@@ -84,6 +90,7 @@ struct ElderRoomView: View {
         } footer: {
             VStack(spacing: AstryxTokens.space.s4) {
                 mainButton
+                if ElderPath.canChooseLength(hour: hour, deep: deep) { lengthButton }
                 if hour < 12, opened == nil, !noticed, record.memory.sermonDay == ElderRecord.dayKey() {
                     Button(ui("again")) { act = .sermon(ElderPath.sermon(heard: max(0, record.memory.sermonsHeard - 1), worry: record.memory.worry)) }
                         .buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-again")
@@ -110,6 +117,26 @@ struct ElderRoomView: View {
         }
     }
 
+    private var lengthButton: some View {
+        let title = L10n.t6(ja: "長さを選ぶ", en: "Choose the length", es: "Elegir duración",
+                            fr: "Choisir la durée", de: "Dauer wählen", ptBR: "Escolher a duração")
+        let question = L10n.t6(ja: "今日は、どれだけ座ろうか。短くてもいいんだよ。", en: "How long shall we sit today? Short is fine too.",
+                               es: "¿Cuánto meditamos hoy? Un ratito está bien.", fr: "Combien de temps méditer aujourd’hui ? Même un instant suffit.",
+                               de: "Wie lange sitzen wir heute? Kurz ist auch gut.", ptBR: "Quanto tempo vamos meditar hoje? Pode ser só um pouquinho.")
+        return Button(title) { choosingLength = true }
+            .buttonStyle(ElderButtonStyle(quiet: true))
+            .accessibilityIdentifier("elder-sit-length")
+            .confirmationDialog(question, isPresented: $choosingLength, titleVisibility: .visible) {
+                ForEach(ElderPath.sitLengths, id: \.self) { minutes in
+                    Button("\(minutes) \(ui("minutes"))") {
+                        hour = Calendar.current.component(.hour, from: Date())
+                        guard ElderPath.canChooseLength(hour: hour, deep: deep) else { return }
+                        act = .sit(plan(chosenMinutes: minutes))
+                    }
+                }
+            }
+    }
+
     private var jarLabel: String {
         let days = record.progress.practice.current
         return days == 0 ? ui("jar") : "\(ui("jar")) \(L10n.lang == "ja" ? dayCount(days) : "\(days)")"
@@ -127,7 +154,7 @@ struct ElderRoomView: View {
         ElderTracker(record: record) { id in
             switch id {
             case "aware": notice()
-            case "sit": act = .sit(plan)
+            case "sit": act = .sit(plan())
             case "deed": act = .deed
             default: act = .mirror
             }
@@ -142,7 +169,7 @@ struct ElderRoomView: View {
         } else {
             switch offer {
             case .sermon: main(ui("listen")) { act = .sermon(ElderPath.sermon(heard: record.memory.sermonsHeard, worry: record.memory.worry)) }
-            case .sit, .night: main("\(ui("sit"))  \(plan.minutes) \(ui("minutes"))") { act = .sit(plan) }
+            case .sit, .night: main("\(ui("sit"))  \(plan().minutes) \(ui("minutes"))") { act = .sit(plan()) }
             case .aware: main(ui("aware")) { notice() }
             case .deed: main(ui("show")) { act = .deed }
             case .mirror: main(ui("look")) { act = .mirror }
@@ -159,7 +186,7 @@ struct ElderRoomView: View {
 
     /// 歩く時間は5分から。座る長さが伸びれば、いっしょに伸びる。
     private var walk: ElderPath.Sit {
-        let sit = ElderPath.sit(days: record.memory.sitDays, level: record.memory.level, worry: nil, hour: 12, deep: ChatView.isEntitled())
+        let sit = ElderPath.sit(days: record.memory.sitDays, level: record.memory.level, worry: nil, hour: 12, deep: deep)
         return ElderPath.Sit(kind: "walk", minutes: max(5, sit.minutes), full: max(5, sit.full))
     }
 
@@ -178,7 +205,8 @@ struct ElderRoomView: View {
         case .first:
             ElderFirstMinuteView(record: record) { finish() }
         case .back:
-            ElderTalk(ids: ElderScript.ids("return"), button: ui("next")) { finish() }
+            ElderTalk(ids: ElderScript.returnLines(worry: record.memory.worry, streak: record.progress.practice.current),
+                      button: ui("next")) { finish() }
                 .onAppear { ElderVoice.shared.bell() }
         case .hundred:
             ElderTalk(ids: ElderScript.ids("hundred"), button: ui("next"), onDone: {
@@ -215,7 +243,8 @@ struct ElderRoomView: View {
             ElderSitView(plan: plan, record: record, onDeep: {
                 finish()
                 deepen()
-            }, onMore: ElderPath.canGoOn(plan, deep: ChatView.isEntitled()) ? {
+            }, onMore: ElderPath.canGoOn(plan, deep: deep) ? {
+                guard ElderPath.canGoOn(plan, deep: deep) else { return }
                 sitting += 1
                 self.act = .sit(ElderPath.Sit(kind: plan.kind, minutes: 5, full: 5, more: true))
             } : nil, onDone: { early in afterSit(plan, early: early) })
