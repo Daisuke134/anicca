@@ -264,13 +264,13 @@ final class OfflineScreensTests: XCTestCase {
     }
 
     /// The six languages of the app, with the words the walk waits for. scripts/tests/test_walk_languages.py keeps them equal to elder-script.json.
-    private static let walked: [String: (locale: String, breatheIn: String, breatheOut: String, listen: String)] = [
-        "ja": ("ja_JP", "吸って", "吐いて", "聞く"),
-        "en": ("en_US", "Breathe in", "And out", "Listen"),
-        "es": ("es_ES", "Inspira", "Y suelta el aire", "Escuchar"),
-        "fr": ("fr_FR", "Inspire", "Et expire", "Écouter"),
-        "de": ("de_DE", "Einatmen", "Und ausatmen", "Anhören"),
-        "pt-BR": ("pt_BR", "Inspire", "E solte o ar", "Ouvir"),
+    private static let walked: [String: (locale: String, breatheIn: String, breatheOut: String, listen: String, inRow: String)] = [
+        "ja": ("ja_JP", "吸って", "吐いて", "聞く", "日つづいた修行"),
+        "en": ("en_US", "Breathe in", "And out", "Listen", "days of practice in a row"),
+        "es": ("es_ES", "Inspira", "Y suelta el aire", "Escuchar", "días seguidos"),
+        "fr": ("fr_FR", "Inspire", "Et expire", "Écouter", "jours de suite"),
+        "de": ("de_DE", "Einatmen", "Und ausatmen", "Anhören", "Tage in Folge"),
+        "pt-BR": ("pt_BR", "Inspire", "E solte o ar", "Ouvir", "dias seguidos"),
     ]
 
     @MainActor
@@ -425,7 +425,7 @@ final class OfflineScreensTests: XCTestCase {
             shot(name)
             if scene == "broken" {
                 // Three days were missed: the row is zero, the total stays.
-                XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '0' AND (label CONTAINS 'つづいた' OR label CONTAINS 'in a row')")).firstMatch.exists, "The row did not go back to zero.")
+                XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '0' AND label CONTAINS %@", said.inRow)).firstMatch.exists, "The row did not go back to zero.")
                 XCTAssertTrue(element("elder-jar-days").label.hasSuffix(" 1"), "The practised days were lost.")
             }
             if scene == "ten" {

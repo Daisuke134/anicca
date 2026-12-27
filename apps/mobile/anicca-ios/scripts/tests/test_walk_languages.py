@@ -12,13 +12,14 @@ class WalkLanguages(unittest.TestCase):
         data = json.loads((ROOT / "aniccaios/V13/Elder/elder-script.json").read_text())
         rows = {r["id"]: r for r in (data if isinstance(data, list) else data["lines"])}
         test = (ROOT / "aniccaiosUITests/ScreenshotTests.swift").read_text()
-        found = re.findall(r'^ +"([\w-]+)": \("(\w+)", "([^"]+)", "([^"]+)", "([^"]+)"\),$', test, re.M)
+        found = re.findall(r'^ +"([\w-]+)": \("(\w+)", "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)"\),$', test, re.M)
         self.assertEqual({f[0] for f in found}, {"ja", "en", "es", "fr", "de", "pt-BR"})
-        for lang, locale, inward, outward, listen in found:
+        for lang, locale, inward, outward, listen, in_row in found:
             self.assertEqual(locale.split("_")[0], lang.split("-")[0])
             self.assertTrue(rows["first.in"][lang].startswith(inward), lang)
             self.assertTrue(rows["first.out"][lang].startswith(outward), lang)
             self.assertEqual(rows["ui.listen"][lang], listen)
+            self.assertEqual(rows["ui.inrow"][lang], in_row)
 
 
 if __name__ == "__main__":
