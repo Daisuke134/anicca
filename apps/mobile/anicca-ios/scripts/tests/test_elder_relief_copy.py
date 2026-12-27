@@ -30,6 +30,13 @@ func check(_ lang: String, _ worry: String, _ firstDay: String, _ labels: [Strin
     precondition(Copy.skip == skip && Copy.local == local, lang)
     let region = ["ja": "地域", "en": "region", "es": "región", "fr": "région", "de": "Region", "pt-BR": "região"]
     precondition(Copy.invitation.contains("Mixpanel") && Copy.invitation.contains(region[lang]!), lang)
+    let sameData = ["ja": "回答にも同じ情報", "en": "answer with those same details",
+                    "es": "respuesta con esos mismos datos", "fr": "réponse avec ces mêmes informations",
+                    "de": "Antwort mit denselben Angaben", "pt-BR": "resposta com esses mesmos dados"]
+    if !Copy.invitation.contains("App Store") || !Copy.invitation.contains(sameData[lang]!) {
+        print("Missing disclosure for the optional answer in \(lang)")
+        exit(1)
+    }
     precondition(!Copy.permission.isEmpty && !Copy.onDevice.isEmpty && !Copy.allowView.isEmpty && Copy.onDevice != Copy.allowView, lang)
     precondition(Copy.share.contains("Mixpanel") && Copy.share.contains(optional), lang)
     precondition(Copy.trialNotice.contains("Mixpanel") && Copy.trialNotice.contains("ID"), lang)
