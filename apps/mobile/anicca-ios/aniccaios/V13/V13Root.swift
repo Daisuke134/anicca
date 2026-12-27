@@ -6,7 +6,10 @@ struct V13Root: View {
     @ObservedObject private var account = AppState.shared
     var body: some View {
         ZStack {
-            Theme.bg.ignoresSafeArea()
+            // 部屋では、画面が入れかわる一瞬にこの地が見える。白く光らないよう、部屋の色にする。
+            (state.step < OnboardingConfig.steps.count ? Theme.bg : ElderScene.now.ground)
+                .ignoresSafeArea()
+                .transaction { $0.animation = nil }
             if state.step < OnboardingConfig.steps.count {
                 OnboardingView()
             } else {
