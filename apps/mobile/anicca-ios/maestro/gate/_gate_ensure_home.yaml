@@ -25,6 +25,21 @@ appId: ai.anicca.app.ios
     retryTapIfNoChange: false
 - waitForAnimationToEnd:
     timeout: 3000
+# From the second day the elder first asks where the day is spent. A run that passes midnight meets it
+# (run 52022360260: gates 05 and 07 started at 00:01 and waited for the first day's question).
+- runFlow:
+    when:
+      visible:
+        id: "elder-pick-alone"
+    commands:
+      - tapOn:
+          id: "elder-pick-alone"
+          retryTapIfNoChange: false
+      - extendedWaitUntil: { visible: { id: "elder-next" }, timeout: 60000 }
+      - tapOn:
+          id: "elder-next"
+          retryTapIfNoChange: false
+      - extendedWaitUntil: { visible: { id: "elder-main" }, timeout: 30000 }
 - runFlow:
     when:
       visible:
