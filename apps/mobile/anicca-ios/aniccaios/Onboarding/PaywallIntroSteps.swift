@@ -84,7 +84,7 @@ enum RenewalNotice {
         guard fire > Date() else { return }
         let content = UNMutableNotificationContent()
         content.title = L10n.t("アニッチャ", "Anicca")
-        content.body = ElderScript.text(trial ? "offer.ending" : "offer.renew")
+        content.body = ElderScript.notice(trial ? "offer.ending" : "offer.renew")?.text ?? ""
         content.sound = ReminderPlanner.bellSound
         let trigger = UNCalendarNotificationTrigger(
             dateMatching: calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire), repeats: false)

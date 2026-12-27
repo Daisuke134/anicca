@@ -30,6 +30,8 @@ tags: [e2e-gate]
 - extendedWaitUntil: { notVisible: { id: "v13-menu" }, timeout: 10000 }
 - repeat:
     times: 5
+    while:
+      visible: "Cancel"
     commands:
       - tapOn:
           text: "Cancel"

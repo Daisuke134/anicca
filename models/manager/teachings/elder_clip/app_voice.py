@@ -1,8 +1,8 @@
-"""Speak the elder in the app and in new videos: ``python3 app_voice.py ja|en IN.json OUT``. IN.json is ``{"name": "text"}``.
+"""Speak the elder in the app and in new videos: ``python3 app_voice.py ja|en|es|fr|de|pt-BR IN.json OUT``. IN.json is ``{"name": "text"}``.
 
 The founder decided on 2026-12-25: the app and every new video use the first old monk (this file). The small mascot
 (voice.py) is liked too and stays; videos already scheduled with it go out. Japanese is VOICEVOX speaker 53, credited in the app menu as "VOICEVOX:麒ヶ島宗麟"; run its engine
-on port 50021 first. English is cloned with Qwen3-TTS (Apache-2.0) from voices/app-en.flac, a voice designed from a
+on port 50021 first. The other languages are the same monk: cloned with Qwen3-TTS (Apache-2.0) from voices/app-en.flac, a voice designed from a
 written description and not copied from a person. Needs ffmpeg. Existing files in OUT are kept, so a stopped run goes on.
 """
 import json
@@ -16,6 +16,7 @@ import voice
 
 ENGINE = os.environ.get('VOICEVOX_URL', 'http://127.0.0.1:50021')
 SPEAKER = 53
+CLEAR, TRIES = .93, 6  # a line is spoken again until it is heard as written, at most this often
 # a little warmth and a small room, then even loudness
 ROOM = ('equalizer=f=220:t=q:w=1:g=2,equalizer=f=6500:t=q:w=1:g=-3,aecho=0.9:0.5:28|47:0.10|0.06,'
         'loudnorm=I=-18:TP=-2')
@@ -27,7 +28,7 @@ SAY = {
     '十回だけ': 'じゅっかいだけ', '今日': 'きょう', '明日': 'あした', '昨日': 'きのう', 'AI': 'エーアイ', '戒は': 'かいは',
     '十日': 'とおか', 'お腹': 'おなか', '慈しみ': 'いつくしみ', 'ひと言': 'ひとこと', '伏せて': 'ふせて',
     '林の葉は': 'ハヤシノハワ', '手の中の葉': 'てのなかのは', '射る': 'いる', '射なく': 'いなく', '鐘': 'かね', '着いた': 'ついた',
-    '一歩': 'いっぽ', '……': '、', '「': '', '」': '',
+    '空だ': 'カラだ', '空に': 'カラに', '一歩': 'いっぽ', '……': '、', '「': '', '」': '',
 }
 
 
@@ -55,26 +56,58 @@ def japanese(lines, out):
         print(name, query['kana'], flush=True)  # read this: a wrong reading shows here
 
 
-def english(lines, out):
+LANGUAGES = {'en': 'English', 'es': 'Spanish', 'fr': 'French', 'de': 'German', 'pt-BR': 'Portuguese'}
+NAME = {'en': 'Ahneecha', 'es': 'Anicha', 'fr': 'Anitcha', 'de': 'Anitscha', 'pt-BR': 'Anitcha'}  # how Anicca is said
+
+
+def spoken(text, lang):
+    return voice.spoken(text, 'en') if lang == 'en' else text.replace('Anicca', NAME[lang])
+
+
+def number(cpuinfo):
+    """Half precision only where the processor has it: without it one shard ran three hours instead of ten minutes."""
+    return 'bfloat16' if 'avx512_bf16' in cpuinfo else 'float32'
+
+
+def cloned(lines, out, lang):
     import soundfile
     import torch
     from qwen_tts import Qwen3TTSModel
 
+    from app_lines import ear
+
+    cpuinfo = open('/proc/cpuinfo').read() if os.path.exists('/proc/cpuinfo') else ''
     model = Qwen3TTSModel.from_pretrained(os.environ.get('ELDER_VOICE_MODEL', 'Qwen/Qwen3-TTS-12Hz-0.6B-Base'),
                                           device_map='cuda' if torch.cuda.is_available() else 'cpu',
-                                          dtype=torch.bfloat16)
-    prompt = model.create_voice_clone_prompt(ref_audio=f'{voice.HERE}/voices/app-en.flac', ref_text=voice.SAID['en'])
-    names = sorted(lines, key=lambda name: len(lines[name]))
-    for start in range(0, len(names), 6):
-        batch = names[start:start + 6]
-        texts = [voice.spoken(lines[name], 'en') for name in batch]
-        torch.manual_seed(5)
-        sounds, rate = model.generate_voice_clone(text=texts, language=['English'] * len(batch),
-                                                  voice_clone_prompt=prompt,
-                                                  max_new_tokens=max(map(voice.limit, texts)))
-        for name, sound in zip(batch, sounds):
-            soundfile.write(f'{out}/{name}.wav', sound, rate)
-            print(name, flush=True)
+                                          dtype=torch.bfloat16 if torch.cuda.is_available() else getattr(torch, number(cpuinfo)))
+    ref = dict(ref_audio=f'{voice.HERE}/voices/app-en.flac', ref_text=voice.SAID['en'])
+    # The reference speaks English. When a line comes out with its accent, only the voice itself is taken from it.
+    prompts = [model.create_voice_clone_prompt(**ref), model.create_voice_clone_prompt(**ref, x_vector_only_mode=True)]
+    hear, best = ear(lang), {}
+    todo = sorted(lines, key=lambda name: len(lines[name]))
+    for attempt in range(TRIES):
+        for start in range(0, len(todo), 6):
+            batch = todo[start:start + 6]
+            texts = [spoken(lines[name], lang) for name in batch]
+            torch.manual_seed(5 + attempt)
+            sounds, rate = model.generate_voice_clone(text=texts, language=[LANGUAGES[lang]] * len(batch),
+                                                      voice_clone_prompt=prompts[attempt % 2],
+                                                      max_new_tokens=max(int(12.5 * (4 + len(t) * .12)) for t in texts))
+            for name, sound in zip(batch, sounds):
+                soundfile.write(f'{out}/{name}.try.wav', sound, rate)
+                result = hear(f'{out}/{name}.try.wav', lines[name], spoken(lines[name], lang))
+                if name not in best or result['same'] > best[name]['same']:
+                    best[name] = dict(result, attempt=attempt)
+                    os.replace(f'{out}/{name}.try.wav', f'{out}/{name}.wav')
+                else:
+                    os.remove(f'{out}/{name}.try.wav')
+                print(attempt, best[name]['same'], name, '|', lines[name], '|', best[name]['heard'], flush=True)
+        todo = [name for name in todo if best[name]['same'] < CLEAR]
+        if not todo:
+            break
+    with open(f'{out}/heard.json', 'w', encoding='utf-8') as f:
+        json.dump(best, f, ensure_ascii=False, indent=1)
+    print('still unclear', todo)
 
 
 def main():
@@ -82,7 +115,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     with open(source, encoding='utf-8') as f:
         lines = {k: v for k, v in json.load(f).items() if not os.path.exists(f'{out}/{k}.wav')}
-    {'ja': japanese, 'en': english}[lang](lines, out)
+    japanese(lines, out) if lang == 'ja' else cloned(lines, out, lang)
 
 
 if __name__ == '__main__':

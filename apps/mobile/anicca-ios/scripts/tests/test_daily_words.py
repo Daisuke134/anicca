@@ -40,9 +40,29 @@ class DailyWords(unittest.TestCase):
             self.assertEqual(len(set(texts)), len(texts), locale)
             for word in self.words:
                 with self.subTest(word=word["id"], locale=locale):
-                    self.assertTrue(0 < len(word[locale]) <= (60 if locale == "ja" else 125))
+                    self.assertTrue(0 < len(word[locale]) <= (32 if locale == "ja" else 70))
                     if locale != "ja":
                         self.assertNotRegex(word[locale], r"[ぁ-んァ-ヶ一-龠]")
+
+    def test_every_bell_call_and_renewal_notice_fits_the_banner(self):
+        """An iPhone banner shows two lines. The founder saw a longer text cut off with "…" on 2026-12-27."""
+        rows = {row["id"]: row for row in json.loads((V13 / "Elder/elder-script.json").read_text())}
+        path = (V13 / "Elder/ElderPath.swift").read_text()
+        ids = set(re.findall(r'"((?:bell|away|home)\.[a-z0-9]+)"', path)) | {"offer.ending", "offer.renew"}
+        away = path.split("static let away:", 1)[1].split("static let bellDays", 1)[0]
+        ids.update(re.findall(r'\(\d+,\s*"([^"]+)"\)', away))
+        self.assertIn("sermon.chou.4", ids)
+        self.assertGreaterEqual(len(ids), 11)
+        for key in ids:
+            row = rows.get("ui.push." + key) or rows[key]
+            for locale in LOCALES:
+                with self.subTest(line=key, locale=locale):
+                    self.assertTrue(0 < len(row[locale]) <= (32 if locale == "ja" else 70), row[locale])
+        for path in ("V13/OnboardingState.swift", "Onboarding/PaywallIntroSteps.swift"):
+            source = (APP / "aniccaios" / path).read_text()
+            for body in re.findall(r"content\.body = (.+)", source):
+                self.assertTrue("ElderScript.notice(" in body or body == "word.text", body)
+        self.assertNotIn("ElderScript.lines[", (V13 / "OnboardingState.swift").read_text())
 
     def test_every_word_names_the_teaching_it_is_based_on(self):
         for word in self.words:
