@@ -24,8 +24,10 @@ xcodebuild test \
   -project aniccaios.xcodeproj \
   -scheme aniccaios \
   -destination "platform=iOS Simulator,name=${SIM}" \
-  -only-testing:aniccaiosUITests/PaywallStoreKitScreenshotTests \
+  "-only-testing:aniccaiosUITests/PaywallStoreKitScreenshotTests${PAYWALL_TEST:+/$PAYWALL_TEST}" \
   -resultBundlePath "$PROOF_DIR/PaywallStoreKit.xcresult" \
+  INFOPLIST_KEY_ANICCA_PROXY_BASE_URL=http://127.0.0.1:9 \
+  INFOPLIST_KEY_POSTHOG_API_KEY=offline-qa-unassigned INFOPLIST_KEY_MIXPANEL_TOKEN=REPLACE_ME \
   CODE_SIGNING_ALLOWED=NO
 status=$?
 set -e

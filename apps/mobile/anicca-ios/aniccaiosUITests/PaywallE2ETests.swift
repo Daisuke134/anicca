@@ -136,6 +136,32 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
         try capture(lang: "en", locale: "en_US", name: "paywall-en", annualName: "Annual Plan", monthlyName: "Monthly Plan", trialMarker: "free")
     }
 
+    /// Buys the annual trial in the local StoreKit session, with no account and no charge. The page after it
+    /// must show the day the purchase really ends.
+    @MainActor
+    func testTrialPurchaseShowsItsDays() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-resetOnLaunch", "--screenshot-paywall", "-screenshot-paywall", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        openPaywall(app)
+        let buy = app.buttons["paywall-plan-cta"]
+        XCTAssertTrue(buy.waitForExistence(timeout: 90), "no purchase button. \(Self.snapshot(app))")
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: buy)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 90), .completed, "plans did not load. \(Self.snapshot(app))")
+        try Self.writeScreen(app, name: "trial-1-before")
+        Self.tap(buy, in: app)
+        let go = app.buttons["paywall-begun-continue"]
+        let shown = go.waitForExistence(timeout: 90)
+        try Self.writeScreen(app, name: "trial-2-after")
+        let bought = try XCTUnwrap(session?.allTransactions().first, "nothing was bought. \(Self.snapshot(app))")
+        XCTAssertTrue(shown, "the trial page did not open. \(Self.snapshot(app))")
+        let end = try XCTUnwrap(bought.expirationDate).formatted(.dateTime.month(.abbreviated).day().locale(Locale(identifier: "en")))
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", end)).firstMatch.exists,
+                      "the page does not show \(end). \(Self.snapshot(app))")
+        Self.tap(go, in: app)
+        XCTAssertTrue(go.waitForNonExistence(timeout: 20), "the trial page did not close")
+    }
+
     /// Offerings never arrive, so the paywall must show retry and still close.
     @MainActor
     func testPaywallLoadFailureKeepsCloseAndRetry() throws {
