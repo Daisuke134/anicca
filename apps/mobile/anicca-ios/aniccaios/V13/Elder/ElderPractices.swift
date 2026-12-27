@@ -198,6 +198,8 @@ struct ElderJarView: View {
     let dropping: Bool
     let onDone: () -> Void
     @State private var landed = false
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var firstDropDay: String?
 
     private var progress: PracticeProgress { record.progress }
     private var practisedToday: Bool { progress.practice.doneToday }
@@ -240,12 +242,17 @@ struct ElderJarView: View {
             }
             shelf
         } footer: {
-            Button(ui("next"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-close")
+            Button(ui("next")) {
+                firstDropDay = nil
+                onDone()
+            }
+            .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-close")
         }
         .overlay { if dropping, landed { ElderJoy() } }
         .task {
             // しずくが落ち、数がふえて鐘が鳴ってから、長老が話す。
             if dropping {
+                if !landed, scenePhase == .active { firstDropDay = ElderRecord.dayKey() }
                 try? await Task.sleep(nanoseconds: 700_000_000)
                 guard !Task.isCancelled else { return }
                 withAnimation { landed = true }
@@ -258,7 +265,23 @@ struct ElderJarView: View {
             }
             ElderVoice.shared.say(line)
         }
-        .onDisappear { ElderVoice.shared.hush() }
+        .task(id: landed) {
+            guard landed, firstDropDay != nil else { return }
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            guard !Task.isCancelled, scenePhase == .active,
+                  ReviewPromptPolicy.isJarMoment(firstDropDay: firstDropDay, today: ElderRecord.dayKey(),
+                                                 practiceDays: record.progress.practiceDays, hardDay: record.memory.hardDay)
+            else { return }
+            firstDropDay = nil
+            ReviewPromptCoordinator.shared.requestReviewIfAppropriate()
+        }
+        .onChange(of: scenePhase) { phase in
+            if phase != .active { firstDropDay = nil }
+        }
+        .onDisappear {
+            firstDropDay = nil
+            ElderVoice.shared.hush()
+        }
     }
 
     /// 善いことの棚卸し。今週、どの種類をいくつ行ったか。

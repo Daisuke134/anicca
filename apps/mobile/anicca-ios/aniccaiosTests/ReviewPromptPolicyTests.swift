@@ -13,6 +13,18 @@ final class ReviewPromptPolicyTests: XCTestCase {
         calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour))!
     }
 
+    func test_jarRequiresTodaysFirstDropAndThreePracticeDays() {
+        func eligible(_ drop: String?, days: Int, hardDay: String? = nil) -> Bool {
+            ReviewPromptPolicy.isJarMoment(firstDropDay: drop, today: "today", practiceDays: days, hardDay: hardDay)
+        }
+        XCTAssertFalse(eligible(nil, days: 5))
+        XCTAssertFalse(eligible("yesterday", days: 5))
+        XCTAssertFalse(eligible("today", days: 2))
+        XCTAssertFalse(eligible("today", days: 3, hardDay: "today"))
+        XCTAssertTrue(eligible("today", days: 3, hardDay: "yesterday"))
+        XCTAssertTrue(eligible("today", days: 4))
+    }
+
     // MARK: - shouldRequestReview
 
     func test_shouldRequest_false_onFirstLaunch_zeroDays() {
