@@ -134,6 +134,15 @@ Apple purchase authentication, cancellation and return from Restore Purchases.
 The latter does not authenticate a Sandbox Apple Account or prove a completed
 purchase/paid-entitlement restoration. Maestro requires Java 17 or newer.
 
+## When a Mac is unavailable
+
+`.github/workflows/mac-retry.yml` can retry a failed walk, build, or Maestro
+run up to nine times. It reads the complete job list for that attempt.
+Every job other than a success or a skip must be a cancelled macOS job
+with no assigned runner and no steps. A test failure, a partial job list
+or a cancellation after assignment stops automatic retries. Fix a real
+failure first because GitHub reruns all failed jobs together.
+
 ## Phase 1 UI/UX audit capture
 
 Run `.github/workflows/anicca-ios-build.yml` with `run_maestro=false` for the build
