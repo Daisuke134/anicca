@@ -61,6 +61,30 @@ for d in 0..<400 {
 }
 check(ElderPath.sit(days: 90, level: nil, worry: nil, hour: 23, deep: true).kind == "rest", "lying down at night")
 
+// The choice is for one daytime sit. The time and entitlement are checked again at the tap.
+let now = Date()
+check(ElderPath.hasDeepAccess(entitled: true, until: nil, now: now), "lifetime")
+check(ElderPath.hasDeepAccess(entitled: true, until: now.addingTimeInterval(1), now: now), "trial")
+check(!ElderPath.hasDeepAccess(entitled: true, until: now, now: now), "expired")
+check(!ElderPath.hasDeepAccess(entitled: false, until: nil, now: now), "no entitlement")
+let options = [5, 10, 15, 20, 30, 45, 60]
+check(ElderPath.sitLengths == options, "fixed lengths")
+for hour in [3, 4, 20, 21] {
+    for deep in [false, true] {
+        let allowed = deep && (4..<21).contains(hour)
+        check(ElderPath.canChooseLength(hour: hour, deep: deep) == allowed, "daytime only")
+        let automatic = ElderPath.sit(days: 0, level: nil, worry: nil, hour: hour, deep: deep)
+        for length in options + [0, 17, 61] {
+            let choice = ElderPath.sit(days: 0, level: nil, worry: nil, hour: hour, deep: deep, chosenMinutes: length)
+            let expected = allowed && options.contains(length) ? ElderPath.Sit(kind: automatic.kind, minutes: length, full: length) : automatic
+            check(choice == expected, "first day length")
+        }
+    }
+}
+let shorter = ElderPath.sit(days: 180, level: nil, worry: nil, hour: 8, deep: true, chosenMinutes: 5)
+check(shorter.minutes == 5 && shorter.full == 5, "short choice has no upsell")
+check(!ElderPath.canGoOn(.init(kind: "breath", minutes: 60, full: 60), deep: true), "one hour maximum")
+
 // Guidance never talks over itself or over the closing bell.
 let speak: (String) -> Double = { _ in 7 }
 for kind in ["breath", "body", "feel", "mind", "kind", "rest", "just", "walk"] {
