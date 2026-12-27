@@ -109,7 +109,7 @@ class GrpoTrainingRecord:
     ontology: Dict[str, str]
     intervention_spec_key: str
     target_outcome: str
-    target_outcome_verified: bool
+    target_outcome_verified: None  # No behavior is observed in a synthetic rollout.
     raw_reward: float
     grpo_advantage: float
     is_synthetic: bool = True
@@ -232,19 +232,12 @@ def rollout_ontology_bound_group(
             while not done:
                 action = policy_fn(obs)
                 decision = map_observation_to_ontology(obs, action)
-                next_obs, reward, terminated, truncated, info = env.step(action)
+                next_obs, reward, terminated, truncated, _ = env.step(action)
                 done = terminated or truncated
                 ontology_validated_steps += 1
                 total_return += reward
 
-                # Bind observed synthetic outcome: only positive non-interrupt helpful steps count as target outcome.
-                observed_outcome = (
-                    decision.target_outcome
-                    if (action.kind == "send" and reward > 0 and not info.get("false_interrupt"))
-                    else intervention_specs.OUTCOME_APP_OPEN
-                )
-                outcome_check = verify_outcome_against_spec(decision.intervention_spec_key, observed_outcome)
-
+                # A simulated response score cannot attest to logging or keeping a plan.
                 step_buffer.append(
                     {
                         "policy_name": policy_name,
@@ -262,7 +255,6 @@ def rollout_ontology_bound_group(
                         },
                         "intervention_spec_key": decision.intervention_spec_key,
                         "target_outcome": decision.target_outcome,
-                        "target_outcome_verified": bool(outcome_check["counts_as_success"]),
                         "raw_reward": round(float(reward), 4),
                     }
                 )
@@ -296,7 +288,7 @@ def rollout_ontology_bound_group(
             ontology=row["ontology"],
             intervention_spec_key=row["intervention_spec_key"],
             target_outcome=row["target_outcome"],
-            target_outcome_verified=row["target_outcome_verified"],
+            target_outcome_verified=None,
             raw_reward=row["raw_reward"],
             grpo_advantage=advantages_by_idx[idx],
             is_synthetic=True,
@@ -325,12 +317,17 @@ def rollout_ontology_bound_group(
 
 def export_grpo_posttraining_jsonl(records: Sequence[Dict[str, Any]], output_path: Path) -> Path:
     """Export ontology-bound GRPO training records as deterministic JSONL (strictly is_synthetic=True)."""
+    # Validate the full batch before replacing an existing export.
+    lines = []
+    for rec in records:
+        if rec.get("is_synthetic") is not True:
+            raise ValueError("Refusing to export record without explicit is_synthetic=True tag")
+        if "target_outcome_verified" not in rec or rec["target_outcome_verified"] is not None:
+            raise ValueError("Synthetic target outcomes must be explicitly unobserved")
+        lines.append(json.dumps(rec, ensure_ascii=False) + "\n")
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("w", encoding="utf-8") as fh:
-        for rec in records:
-            if rec.get("is_synthetic") is not True:
-                raise ValueError("Refusing to export record without explicit is_synthetic=True tag")
-            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        fh.writelines(lines)
     return output_path
 
 
@@ -368,6 +365,7 @@ def run_closed_loop_pipeline(export_jsonl_path: Optional[Path] = None) -> Dict[s
         "nibbling_audit_passed": bool(nibbling_audit["passed"]),
         "grpo_collapse_audit": rollout["grpo_collapse_audit"],
         "grpo_record_count": len(rollout["records"]),
+        "target_outcomes_unobserved": sum(r["target_outcome_verified"] is None for r in rollout["records"]),
         "harbor_managerbench_tasks": len(harbor_rows),
         "exported_jsonl": exported_path,
     }

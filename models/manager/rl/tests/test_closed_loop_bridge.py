@@ -52,6 +52,32 @@ class TestClosedLoopBridge(unittest.TestCase):
         matched = verify_outcome_against_spec("self_monitoring", "self_log")
         self.assertTrue(matched["counts_as_success"])
 
+    def test_reward_is_not_an_observation_of_target_behavior(self) -> None:
+        records = rollout_ontology_bound_group()["records"]
+        self.assertTrue(any(r["action_kind"] == "send" and r["raw_reward"] > 0 for r in records))
+        self.assertTrue(any(r["action_kind"] == "pass" for r in records))
+        for row in records:
+            self.assertTrue(row["target_outcome"])
+            self.assertIsNone(row["target_outcome_verified"])
+        receipt = run_closed_loop_pipeline()
+        self.assertEqual(receipt["target_outcomes_unobserved"], len(records))
+
+    def test_reject_observed_or_unmarked_rows_before_starting_export(self) -> None:
+        record = rollout_ontology_bound_group()["records"][0]
+        good = dict(record, target_outcome_verified=None)
+        missing = good.copy()
+        del missing["target_outcome_verified"]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "saved.jsonl"
+            for bad in (dict(good, target_outcome_verified=True),
+                        dict(good, target_outcome_verified=False),
+                        missing, dict(good, is_synthetic=False)):
+                with self.subTest(row=bad):
+                    path.write_text("previous\n", encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        export_grpo_posttraining_jsonl([good, bad], path)
+                    self.assertEqual(path.read_text(encoding="utf-8"), "previous\n")
+
     def test_rollout_and_grpo_export_roundtrip(self) -> None:
         rollout = rollout_ontology_bound_group()
         self.assertTrue(rollout["ok"])
