@@ -151,12 +151,17 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
         try Self.writeScreen(app, name: "trial-1-before")
         Self.tap(buy, in: app)
         // Xcode's own sheet ("For testing purposes only. You will not be charged"). Another process draws it.
-        let sheet = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Subscribe"]
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let sheet = springboard.buttons["Subscribe"]
         if sheet.waitForExistence(timeout: 30) {
             sheet.tap()
         } else {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.944)).tap()
         }
+        // "You're all set." The purchase returns to the app only after OK.
+        let done = springboard.buttons["OK"]
+        if done.waitForExistence(timeout: 60) { done.tap() }
+        try Self.writeScreen(app, name: "trial-1b-done")
         let go = app.buttons["paywall-begun-continue"]
         let shown = go.waitForExistence(timeout: 90)
         try Self.writeScreen(app, name: "trial-2-after")
