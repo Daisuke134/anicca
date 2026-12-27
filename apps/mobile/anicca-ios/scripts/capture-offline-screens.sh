@@ -5,9 +5,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 case "${1:-}" in
-  ja|en) languages=("$1") ;;
+  ja|en|es|fr|de|pt-BR) languages=("$1") ;;
   ja,en) languages=(ja en) ;;
-  *) echo 'Expected ja, en or ja,en' >&2; exit 2 ;;
+  *) echo 'Expected one of ja, en, es, fr, de, pt-BR, or ja,en' >&2; exit 2 ;;
 esac
 work=$(mktemp -d "${RUNNER_TEMP:-/tmp}/offline-screens.XXXXXXXX")
 out=listing-offline
