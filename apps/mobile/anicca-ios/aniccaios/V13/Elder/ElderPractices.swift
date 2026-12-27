@@ -192,7 +192,7 @@ struct ElderMirrorView: View {
     }
 }
 
-/// 水がめ。つづいた日が一滴ずつたまる。一日あくと空に戻る。修行した日の合計だけは残る。
+/// 水がめ。つづいた日が一滴ずつたまる。一日あくと空に戻る。三日までのあいだなら、同じ日の三種類の修行でつながる。修行した日の合計は残る。
 struct ElderJarView: View {
     @ObservedObject var record: ElderRecord
     let dropping: Bool
@@ -217,6 +217,20 @@ struct ElderJarView: View {
             .filter { $0.0 }.map { $0.1 }.joined(separator: L10n.lang == "ja" ? "、" : ", ")
     }
 
+    private func mendTitle(_ days: Int) -> String {
+        L10n.t6(ja: "前の\(days)日と、つながる道があるよ", en: "Your \(days) days can still join up",
+                es: "Tus \(days) días aún pueden unirse", fr: "Tes \(days) jours peuvent encore se rejoindre",
+                de: "Deine \(days) Tage können sich noch verbinden", ptBR: "Seus \(days) dias ainda podem se unir")
+    }
+    private var mendDetail: String {
+        L10n.t6(ja: "気づき、瞑想、善行、五戒。今日、三つするとつながる。しなくても、いい。",
+                en: "Noticing, sitting, a good deed, the precepts. Any three today will join them. It is fine not to.",
+                es: "Notar, sentarte, una buena acción, los preceptos. Tres hoy los unen. También está bien no hacerlo.",
+                fr: "Remarquer, t’asseoir, une bonne action, les préceptes. Trois aujourd’hui les relient. Ne pas le faire est bien aussi.",
+                de: "Bemerken, sitzen, eine gute Tat, die Vorsätze. Drei davon heute verbinden sie. Es ist auch gut, es zu lassen.",
+                ptBR: "Notar, sentar, uma boa ação, os preceitos. Três hoje os unem. Também está tudo bem não fazer.")
+    }
+
     var body: some View {
         let days = progress.practiceDays
         let shown = dropping && !landed ? max(0, row - 1) : row
@@ -234,6 +248,14 @@ struct ElderJarView: View {
                 .font(ElderFont.label.monospacedDigit())
                 .accessibilityLabel("\(ui("days")) \(days)")
                 .accessibilityIdentifier("elder-jar-days")
+            if let mend = progress.mend {
+                VStack(spacing: AstryxTokens.space.s2) {
+                    ElderCard(title: mendTitle(mend.days), detail: mendDetail)
+                    ElderSteps(done: mend.done, all: PracticeProgress.mendKinds)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("elder-jar-mend")
+            }
             if !today.isEmpty {
                 ElderCard(title: L10n.t6(ja: "今日の一滴", en: "Today’s drop", es: "La gota de hoy", fr: "La goutte du jour", de: "Der Tropfen von heute", ptBR: "A gota de hoje"),
                           detail: today, lit: true)

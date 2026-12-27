@@ -210,6 +210,13 @@
   "picture": "12-first-drop"
  },
  {
+  "scene": "水がめ",
+  "what": "三日までのあいだなら、同じ日の三種類の修行でつながる。しなくてもいいと言う",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "elder-jar-mend",
+  "picture": "59-mend"
+ },
+ {
   "scene": "いま、つらい",
   "what": "安全かを先に聞き、助けにつなぐ",
   "file": "V13/Elder/ElderPractices.swift",

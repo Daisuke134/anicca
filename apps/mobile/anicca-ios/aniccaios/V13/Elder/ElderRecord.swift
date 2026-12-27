@@ -28,6 +28,16 @@ final class ElderRecord: ObservableObject {
                     .map { (Self.dayKey($0), day) }
             }, uniquingKeysWith: { first, _ in first })
         }
+        // 十二日つづけて、二日あいた人。今日はもう一つした。水がめに、つなぎ直す案内が出る。
+        if UserDefaults.standard.string(forKey: "elderScene") == "mend" {
+            days = Dictionary(uniqueKeysWithValues: ([0] + Array(3...14)).compactMap { back in
+                Calendar.current.date(byAdding: .day, value: -back, to: Date()).map { date in
+                    var day = PracticeLog.Day()
+                    day.aware = 1
+                    return (Self.dayKey(date), day)
+                }
+            })
+        }
         #endif
         memory = ElderMemory.load(for: ChatClient.currentOwner())
         Self.showOutside(days)
