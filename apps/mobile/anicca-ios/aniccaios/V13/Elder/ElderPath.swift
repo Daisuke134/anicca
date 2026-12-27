@@ -188,6 +188,15 @@ enum ElderPath {
     // MARK: 座る長さと種類
 
     static let freeMinutes = 15
+    static let sitLengths = [5, 10, 15, 20, 30, 45, 60]
+
+    static func hasDeepAccess(entitled: Bool, until: Date?, now: Date = Date()) -> Bool {
+        entitled && (until.map { $0 > now } ?? true)
+    }
+
+    static func canChooseLength(hour: Int, deep: Bool) -> Bool {
+        deep && (4..<21).contains(hour)
+    }
 
     struct Sit: Equatable {
         let kind: String
@@ -198,7 +207,7 @@ enum ElderPath {
         var more = false
     }
 
-    static func sit(days: Int, level: String?, worry: String?, hour: Int, deep: Bool) -> Sit {
+    static func sit(days: Int, level: String?, worry: String?, hour: Int, deep: Bool, chosenMinutes: Int? = nil) -> Sit {
         let n = walked(days: days, level: level)
         let full: Int
         switch n {
@@ -229,6 +238,9 @@ enum ElderPath {
         var kind = order[n % order.count]
         // 人の言葉に傷ついている人、自分を責める人には、慈しみを多めに。
         if ["words", "blame"].contains(worry ?? ""), n >= 3, n % 3 == 0 { kind = "kind" }
+        if let chosenMinutes, canChooseLength(hour: hour, deep: deep), sitLengths.contains(chosenMinutes) {
+            return Sit(kind: kind, minutes: chosenMinutes, full: chosenMinutes)
+        }
         return Sit(kind: kind, minutes: minutes, full: full)
     }
 
