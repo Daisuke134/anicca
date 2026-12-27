@@ -24,6 +24,7 @@ struct ElderReliefView: View {
     let onDone: (Bool) -> Void
     @Environment(\.scenePhase) private var phase
     @State private var presented = false
+    @State private var invitationBuild: String?
     @State private var offeredBuild: String?
     @State private var share = false
     @State private var response = ElderRelief.Response()
@@ -38,7 +39,18 @@ struct ElderReliefView: View {
                         .buttonStyle(ElderButtonStyle())
                         .accessibilityIdentifier("elder-relief-next")
                 }
-            } else {
+            } else if invitationBuild != nil {
+                ElderPanel(title: ElderReliefCopy.permission) {
+                    Text(ElderReliefCopy.invitation).font(ElderFont.small)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button(ElderReliefCopy.onDevice) { show(phase, shareView: false) }
+                        .buttonStyle(ElderButtonStyle(quiet: true))
+                        .accessibilityIdentifier("elder-relief-local")
+                    Button(ElderReliefCopy.allowView) { show(phase, shareView: true) }
+                        .buttonStyle(ElderButtonStyle(quiet: true))
+                        .accessibilityIdentifier("elder-relief-allow-view")
+                } footer: { EmptyView() }
+            } else if presented {
                 ElderPanel(title: ElderReliefCopy.prompt(worry: visit.worry == "none" ? nil : ui("w." + visit.worry))) {
                     ElderFace(face: "happy").frame(height: 110).accessibilityHidden(true)
                     if offeredBuild != nil {
@@ -59,14 +71,16 @@ struct ElderReliefView: View {
                         .buttonStyle(ElderButtonStyle(faint: true))
                         .accessibilityIdentifier("elder-relief-skip")
                 }
-                .disabled(!presented || response.isClosed)
+                .disabled(response.isClosed)
+            } else {
+                Color.clear
             }
         }
         .onAppear { show(phase) }
         .onChange(of: phase) { if $0 == .active { show($0) } else { share = false } }
     }
 
-    private func show(_ phase: ScenePhase) {
+    private func show(_ phase: ScenePhase, shareView: Bool? = nil) {
         guard phase == .active, !response.isClosed else { return }
         guard visit.current(ElderMemory.load(for: visit.owner)),
               !RenewalNotice.scheduledToday(), RenewalNotice.due() == nil else {
@@ -74,6 +88,11 @@ struct ElderReliefView: View {
             return
         }
         guard !presented else { return }
+        let build = AnalyticsManager.shared.elderTestBuild
+        if shareView == nil, let build {
+            invitationBuild = build
+            return
+        }
         var claimed = false
         let day = record.dayNumber
         record.remember { memory in
@@ -84,8 +103,9 @@ struct ElderReliefView: View {
             if claimed { memory.relief = relief }
         }
         guard claimed else { onDone(false); return }
+        offeredBuild = shareView == true && invitationBuild == build ? build : nil
+        invitationBuild = nil
         presented = true
-        offeredBuild = AnalyticsManager.shared.elderTestBuild
         if offeredBuild != nil { V13Analytics.offered(question, textOnly: true) }
     }
 

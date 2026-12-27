@@ -82,6 +82,33 @@ enum ElderReliefCopy {
                 fr: "Passer cette question", de: "Frage überspringen", ptBR: "Pular esta pergunta")
     }
 
+    static var permission: String {
+        L10n.t6(ja: "この質問の表示を記録してもいいですか？", en: "May we record this question being shown?",
+                es: "¿Podemos registrar que se mostró esta pregunta?", fr: "Peut-on enregistrer l’affichage de cette question ?",
+                de: "Dürfen wir erfassen, dass du diese Frage siehst?", ptBR: "Podemos registrar que esta pergunta foi exibida?")
+    }
+
+    static var invitation: String {
+        L10n.t6(
+            ja: "この試験で許可すると、答えずに進んでも、質問の表示を利用者ID、セッションID、アプリの版、言語、地域、時刻などとともにMixpanelへ送ります。回答は次の画面で共有をオンにして選んだときだけ送ります。端末の履歴を消しても、送信済みの記録は消えません。",
+            en: "If you agree, this test sends the question view to Mixpanel even if you skip it. It includes your user and session IDs, app version, language, region and time. Your answer is sent only if you switch on sharing and choose an answer on the next screen. Clearing your device history won’t erase data already sent.",
+            es: "Si aceptas, esta prueba envía a Mixpanel que viste la pregunta, aunque la saltes, junto con tus ID de usuario y sesión, la versión de la app, el idioma, la región y la hora. Solo se envía tu respuesta si activas la opción de compartir y eliges una respuesta en la pantalla siguiente. Borrar el historial del dispositivo no borra los datos enviados.",
+            fr: "Si tu acceptes, ce test signale à Mixpanel que tu as vu la question, même si tu la passes, avec tes identifiants d’utilisateur et de session, la version de l’app, la langue, la région et l’heure. Ta réponse ne sera envoyée que si tu actives le partage et choisis une réponse à l’écran suivant. Effacer l’historique de l’appareil ne supprime pas les données envoyées.",
+            de: "Wenn du zustimmst, sendet dieser Test den Aufruf der Frage an Mixpanel, auch wenn du sie überspringst. Dazu gehören Nutzer- und Sitzungs-ID, App-Version, Sprache, Region und Uhrzeit. Deine Antwort wird nur gesendet, wenn du auf der nächsten Seite das Teilen einschaltest und eine Antwort wählst. Das Löschen des Verlaufs auf deinem Gerät löscht bereits gesendete Daten nicht.",
+            ptBR: "Se você permitir, este teste informa ao Mixpanel que a pergunta foi exibida, mesmo que você a pule. Inclui seus IDs de usuário e de sessão, a versão do app, o idioma, a região e o horário. Sua resposta só é enviada se você ativar o compartilhamento e escolher uma resposta na próxima tela. Apagar o histórico do aparelho não apaga os dados já enviados."
+        )
+    }
+
+    static var onDevice: String {
+        L10n.t6(ja: "送らずに続ける", en: "Continue without sending", es: "Continuar sin enviar",
+                fr: "Continuer sans envoyer", de: "Ohne Senden fortfahren", ptBR: "Continuar sem enviar")
+    }
+
+    static var allowView: String {
+        L10n.t6(ja: "表示の記録を許可する", en: "Allow view recording", es: "Permitir el registro de la vista",
+                fr: "Autoriser l’enregistrement de l’affichage", de: "Aufruf erfassen lassen", ptBR: "Permitir o registro da exibição")
+    }
+
     static var trialNotice: String {
         L10n.t6(
             ja: "この試験では回答しなくても、この画面を開いたことを利用者IDとともにMixpanelに送ります。",

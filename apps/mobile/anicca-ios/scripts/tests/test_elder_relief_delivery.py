@@ -126,8 +126,69 @@ precondition(a.elderTestBuild == nil)
         self.assertEqual(arrive.count("askIfDue(phase)"), 2)
         self.assertIn("private func askIfDue(_ phase: ScenePhase)", ROOM)
         self.assertIn("if $0 == .active { show($0) }", VIEW)
-        self.assertIn("private func show(_ phase: ScenePhase)", VIEW)
+        self.assertIn("private func show(_ phase: ScenePhase, shareView: Bool? = nil)", VIEW)
         self.assertIn("guard phase == .active, !response.isClosed", VIEW)
+
+    @unittest.skipUnless(shutil.which("swift"), "Swift runtime is unavailable")
+    def test_question_waits_for_choice_and_checks_trial_again(self):
+        self.assertIn("show(phase, shareView: false)", VIEW)
+        self.assertIn("show(phase, shareView: true)", VIEW)
+        self.assertIn("else if presented {", VIEW)
+        show = VIEW[VIEW.index("    private func show("):VIEW.index("    private func submit(")]
+        fixture = (APP / "V13/Elder/ElderRelief.swift").read_text() + """
+enum ScenePhase { case active, inactive }
+struct ElderMemory {
+    var worry: String? = "none", hardDay: String?, relief: ElderRelief?
+    static func load(for owner: String) -> Self { Self() }
+}
+enum RenewalNotice {
+    static func scheduledToday() -> Bool { false }
+    static func due() -> Bool? { nil }
+}
+class AnalyticsManager {
+    static let shared = AnalyticsManager()
+    var elderTestBuild: String?
+}
+enum V13Analytics {
+    static var views = 0
+    static func offered(_ name: String, textOnly: Bool) { views += 1 }
+}
+class Screen {
+    let owner = "user", milestone = 7, today = "today", dayNumber = 7, question = "relief_7"
+    var visit: Screen { self }
+    var record: Screen { self }
+    var memory = ElderMemory(), response = ElderRelief.Response(), valid = true
+    var presented = false, offeredBuild: String?, invitationBuild: String?, closed = false
+    func current(_ memory: ElderMemory) -> Bool { valid }
+    func remember(_ edit: (inout ElderMemory) -> Void) { edit(&memory) }
+    func onDone(_ hard: Bool) { closed = true }
+    func open(_ decision: Bool? = nil) { show(.active, shareView: decision) }
+""" + show + """
+}
+let a = AnalyticsManager.shared
+let normal = Screen()
+normal.open()
+precondition(normal.presented && normal.offeredBuild == nil && V13Analytics.views == 0)
+for i in 0..<4 {
+    let s = Screen()
+    a.elderTestBuild = "signed"
+    s.open()
+    s.open()
+    precondition(s.invitationBuild == "signed" && !s.presented && s.memory.relief == nil && V13Analytics.views == 0)
+    if i == 0 { s.valid = false }
+    if i == 1 { a.elderTestBuild = "changed" }
+    s.open(i != 2)
+    if i == 0 { precondition(s.closed && !s.presented && V13Analytics.views == 0); continue }
+    precondition(s.presented && s.memory.relief?.avoidsMoney(on: s.today) == true && s.invitationBuild == nil)
+    s.open(true)
+    precondition(s.offeredBuild == (i == 3 ? "signed" : nil))
+    precondition(V13Analytics.views == (i == 3 ? 1 : 0))
+}
+"""
+        with tempfile.TemporaryDirectory() as folder:
+            script = Path(folder) / "main.swift"
+            script.write_text(fixture)
+            subprocess.run(["swift", str(script)], check=True)
 
     def test_no_extra_answer_fields_or_identity_drift(self):
         self.assertIn("ChatClient.currentOwner() == owner", VIEW)
