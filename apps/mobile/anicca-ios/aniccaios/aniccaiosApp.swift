@@ -29,6 +29,7 @@ struct aniccaiosApp: App {
                 // so the backend can stop nudges after 7 inactive days (#1004).
                 .task(id: scenePhase) {
                     guard scenePhase == .active else { return }
+                    ReviewPromptCoordinator.shared.recordAppOpen()
                     await PushTokenService.shared.recordAppOpen()
                 }
                 .onOpenURL { url in
