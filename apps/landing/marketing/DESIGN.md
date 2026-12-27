@@ -4,7 +4,7 @@ What a page says, how it is laid out and how it is checked. Colors, text sizes, 
 
 ## App home, EN and JA
 
-Keep the welcome page focused on Buddhist practice and one iPhone app. Make the preview version visible before the first install link while the store offers an older version. Show three real localized stills, always preserve the full aspect ratio, and keep all three accessible at phone widths. Use a single campaign through both install links and language changes. Provide working keyboard focus and reduced motion. Leave survey recruitment, autoplay, game teasers and sales of consulting services outside this page.
+Keep the welcome page focused on Buddhist practice and one iPhone app. Keep the space before the first install link clear of the retired 1.13.0 preview notice. Show three real localized stills, always preserve the full aspect ratio, and keep all three accessible at phone widths. Use a single campaign through both install links and language changes. Provide working keyboard focus and reduced motion. Leave survey recruitment, autoplay, game teasers and sales of consulting services outside this page.
 
 Keep the app's existing `#surfaces` destination in the footer. Keep old research bookmarks pointing to real evidence on the separate comparison page. Never equate a prediction error or a click with relief.
 
